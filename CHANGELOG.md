@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed missing seasonal rain and Terrain previews on Planetsmith 2.2.0 wet-world tiles with raw monsoon strengths above 1. The API returns the raw strength and keeps the derived rain share within 0–1.
+
 ## 1.0.0 · 14 December 2026
 
 ### Added

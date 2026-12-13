@@ -656,6 +656,13 @@ python3 tests/ReleaseChecks/compare_survival.py \
 
 ---
 
+### Task 09 wet-world fix · 14 December 2026 · Codex
+
+- R1b, R2, R3b and the earlier compatibility and performance evidence used Planetsmith 2.0.1 (`63a723e`). R4–R6 were paused at the owner's direction. The checkout had no tracked R4–R6 work to commit. GitHub's PR and check status was unavailable.
+- For this fix, the Planetsmith 2.2.0 (`1ca627b`) checkout and 1.7 Workshop DLLs matched SHA-256 `b7319d9ae00b88cdbb4826a3a011edf130da88d6a78ffd9c4c521c4e002e2e54`. The wet-world scenario used windowed RimWorld 1.7.5028 rev893, Core, Harmony, Workshop Planetsmith, RimLogging, Pickle and Local Weather under Balanced. World `local-weather-parity-beta`, RNG seed `5122`, 30% coverage, VeryHigh rainfall.
+- On 2.2.0, Pickle `t5omuz3m` aborted at launch when the sandbox denied access to the game's player log. `1tpjo8v9` then reproduced missing strength and share before the reader fix. `f14sr4yz` passed after the change and logged zero game errors. Tile `116869` (36.72° E, 18.05° N, TropicalRainforest) reported raw strength 1.6528 and share 70.18%. The Terrain row formatter produced the strong seasonal rain preview. Live midsummer Rain commonality was 7.4798 against 4.9588 from the unpatched game.
+- The owner approved changing only the raw strength range in runtime source. It now accepts finite nonnegative values. The share remains bounded to 0–1. The API and compatibility docs record the new range. Core, R1b and survival reruns on 2.2.0 precede R4–R6. The owner asked to keep all preset settings and the current release version.
+
 ## Addendum — review by Claude, 13 December 2026
 
 Review only. Nothing has been built or tested in the game. The sections above are unchanged; where this addendum suggests something different, it is a recommendation until the owner accepts it.

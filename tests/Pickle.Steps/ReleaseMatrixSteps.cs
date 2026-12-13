@@ -886,7 +886,8 @@ public static class ReleaseMatrixSteps
 
     // ---- Shared world/colony helpers ----
 
-    private static async Task GenerateWorldAndStartColony(PickleContext ctx, string seed, Func<PlanetTile> pickTile)
+    internal static async Task GenerateWorldAndStartColony(PickleContext ctx, string seed, Func<PlanetTile> pickTile,
+        OverallRainfall rainfall = OverallRainfall.Normal)
     {
         foreach (Dialog_MessageBox dialog in Find.WindowStack.Windows.OfType<Dialog_MessageBox>().ToList())
             dialog.Close(doCloseSound: false);
@@ -909,7 +910,7 @@ public static class ReleaseMatrixSteps
                 Find.Scenario.PreConfigure();
                 Current.Game.storyteller = new Storyteller(StorytellerDefOf.Cassandra, DifficultyDefOf.Easy);
                 PlanetsmithWorldParameters.Pending = new PlanetsmithWorldSettings();
-                Current.Game.World = WorldGenerator.GenerateWorld(0.3f, seed, OverallRainfall.Normal,
+                Current.Game.World = WorldGenerator.GenerateWorld(0.3f, seed, rainfall,
                     OverallTemperature.Normal, OverallPopulation.Normal, LandmarkDensity.Normal);
                 Find.GameInitData.startingTile = pickTile();
                 Find.GameInitData.mapSize = MapSize;

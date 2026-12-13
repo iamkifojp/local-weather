@@ -6,10 +6,12 @@
 - **Required dependencies (load order):**
   1. `brrainz.harmony` — Harmony (`3.0.5.0` tested)
   2. `ludeon.rimworld` — Core (and official DLCs)
-  3. `aspctt.planetsmith` — Planetsmith (`2.0.1` tested)
+  3. `aspctt.planetsmith` — Planetsmith (`2.0.1` at `63a723e`, `2.2.0` at `1ca627b`)
   4. `iamkifojp.planetsmithlocalweather` — Planetsmith Local Weather (`1.0.0`)
 
 Load any optional consumer mods after `iamkifojp.planetsmithlocalweather` if they bind at static initialization time.
+
+The compatibility runs below used Planetsmith 2.0.1 unless a 2.2.0 rerun is listed in [TEST_RESULTS.md](TEST_RESULTS.md). On 2.2.0, Local Weather accepts raw monsoon strengths above 1 on wet planets and keeps the derived rainfall share within 0–1.
 
 ## Tested DLCs
 

@@ -57,12 +57,14 @@ public readonly record struct TileClimate(
     float RainShadow,              // dimensionless Planetsmith field
     float CoastalAnomaly,          // signed (-1..+1, negative = cold upwelling)
     float DrainageIndex,           // dimensionless Planetsmith field
-    float MonsoonStrength,         // raw Planetsmith monsoon field
+    float MonsoonStrength,         // finite raw Planetsmith monsoon strength, >= 0
     float MonsoonShare,            // tuned monsoon rainfall / positive annual rainfall [0..1]
     float WinterMinimumCelsius,    // °C
     float SummerMaximumCelsius,    // °C
     float CoastalInfluence);       // active world's coastal influence dial
 ```
+
+Planetsmith 2.2.0 can report `MonsoonStrength` above 1 on wet planets. The API returns that raw value and bounds the derived `MonsoonShare` to 0–1.
 
 ### `TryGetSeason(PlanetTile tile, int absTick, out SeasonSample season)`
 

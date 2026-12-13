@@ -48,7 +48,8 @@ internal static class TileClimateReader
         float shadow = ReadField(PlanetsmithClimateCache.RainShadow, ClimateFields.RainShadow);
         float coast = ReadField(PlanetsmithClimateCache.CoastalAnomaly, ClimateFields.CoastalAnomaly, minimum: -1f);
         float drainage = ReadField(PlanetsmithClimateCache.FlowAccumulation, ClimateFields.Drainage);
-        float rawMonsoon = ReadField(PlanetsmithClimateCache.MonsoonStrength, ClimateFields.MonsoonStrength);
+        float rawMonsoon = ReadField(PlanetsmithClimateCache.MonsoonStrength, ClimateFields.MonsoonStrength,
+            maximum: float.MaxValue);
 
         float share = 0f;
         const ClimateFields shareInputs = ClimateFields.AnnualRainfall | ClimateFields.MonsoonStrength;
