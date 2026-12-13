@@ -17,14 +17,14 @@ Feature: Local Weather release matrix checks
 
   @weather-matrix
   Scenario: Elapsed weather matrix across six climate archetypes
-    Given the release-matrix world and six climate archetypes
-    Then a 60-day smoke and 5-year elapsed weather matrix matches the expected seasonal, coastal, desert, snow, storm and fire-relief behavior
+    Given the main menu is open
+    Then I run the paired elapsed weather matrix with all four release setups
     And no errors were logged
 
   @wider-presets
   Scenario: Evaluate wider presets hourly farming and cold exposure
-    Given the release-matrix world for wider-preset evaluation
-    Then I evaluate Gentle, Balanced, Realistic and Extreme hourly crop growth and cold exposure across temperate forests and named sites
+    Given the main menu is open
+    Then I evaluate all wider presets using the game's hourly outdoor temperature
     And no errors were logged
 
   @requires:Odyssey

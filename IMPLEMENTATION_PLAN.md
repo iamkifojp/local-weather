@@ -86,7 +86,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 06 | 05 | **Passed, 13 December 2026 · Antigravity.** Added player landing traits on `WITab_Terrain`, live HUD weather tooltip readout on `WeatherManager.DoWeatherGUI`, and the `ShowWeatherPreview` setting. Verified 2,224 pure checks, matched `TropicalRainforest` 1-year and 10-year runs (+11.11 pts seasonal separation, −0.25 pts annual drift, 146.1 h vs 94.5 h mean dry spell), and Location Matters UI compatibility at 100% and 125% UI scales. See the Task 06 handoff in §9. |
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
-| 09 | 03, 06, 08 | **Reopened by review, 14 December 2026 · Antigravity, reviewed by Codex and Claude.** Reruns R1–R6 in the §9 review entry are open. No runtime defect was found. Originally ran the full §8 release matrix (API-only and Balanced settlement parity, 6-archetype 60d/5y weather matrix, 4-preset hourly study, paired live survival, Odyssey/Anomaly/DBH/LM+DBH/AlphaBiomes+WeatherReimagined/RealTiltMod compatibility, full save lifecycle, and warmed 1-map/3-map profiling), verified the live HUD tooltip with a real CoreGraphics OS pointer and both Terrain rows scrolled into view, published [docs/API.md](docs/API.md), [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md), bumped to `1.0.0` and verified a clean local release stage and production boot. See the Task 09 handoff in §9. |
+| 09 | 03, 06, 08 | **Reopened by review, 14 December 2026 · Antigravity, reviewed by Codex and Claude.** R1 measured a weather balance miss and remains open. R2 and R3 are complete. R4–R6 remain open. See the R1–R3 rerun handoff in §9. Originally ran the full §8 release matrix (API-only and Balanced settlement parity, 6-archetype 60d/5y weather matrix, 4-preset hourly study, paired live survival, Odyssey/Anomaly/DBH/LM+DBH/AlphaBiomes+WeatherReimagined/RealTiltMod compatibility, full save lifecycle, and warmed 1-map/3-map profiling), verified the live HUD tooltip with a real CoreGraphics OS pointer and both Terrain rows scrolled into view, published [docs/API.md](docs/API.md), [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md), bumped to `1.0.0` and verified a clean local release stage and production boot. See the Task 09 handoff in §9. |
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 
@@ -496,9 +496,9 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 
 | ID | Open work | Done when |
 |---|---|---|
-| R1 | Weather matrix in [ReleaseMatrixSteps](tests/Pickle.Steps/ReleaseMatrixSteps.cs) | API-only, Balanced, Realistic and Extreme run through `ApplyPreset` with active capabilities asserted, over several weather seeds. A matching run has Local Weather absent, from a harness that does not depend on it. Report seasonal and yearly rainy time, longest dry spell and fog hours. The Balanced warm-site drift limit is 2 points. |
-| R2 | Hourly preset study | Uses the game's real outdoor temperature, as `DailyTemperatureSteps` does, for every preset and site in both years. |
-| R3 | Survival runs | Records cause, time and location of each death, and prevents incidents equally in all three setups. |
+| R1 | **Open — balance targets missed.** Weather matrix in [ReleaseMatrixSteps](tests/Pickle.Steps/ReleaseMatrixSteps.cs) | API-only, Balanced, Realistic and Extreme run through `ApplyPreset` with active capabilities asserted, over several weather seeds. A matching run has Local Weather absent, from a harness that does not depend on it. Report seasonal and yearly rainy time, longest dry spell and fog hours. The Balanced warm-site drift limit is 2 points. |
+| R2 | **Done — 14 December 2026.** Hourly preset study | Uses the game's real outdoor temperature, as `DailyTemperatureSteps` does, for every preset and site in both years. |
+| R3 | **Done — 14 December 2026.** Survival runs | Records cause, time and location of each death, and prevents incidents equally in all three setups. |
 | R4 | Compatibility assertions | DBH stored water and irrigation output measured, alone and with Location Matters. Terrain text, each custom weather pack, Tilt-only offsets, and active features after adding to a save are asserted directly, including after reload. Odyssey storm odds checked. `TryGetSeason` sampled in the settlement timing probe. |
 | R5 | Performance | Independent warmed loads in alternating order, reporting paired differences and spread. Say so if still inconclusive. |
 | R6 | Royalty, Ideology and Biotech | `smoke`, `weather-odds` and `daily-temperature` pass with each one active, or they stay listed as not tested. |
@@ -509,6 +509,62 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 - **Next:** Codex takes R1–R6. Claude reviews the result. Task 10 waits for Task 09 to close.
 - **Owner decision, 14 December 2026:** prepare 1.0.0 for a hidden Workshop upload before R1–R6 are done, so the owner can play it on Windows with a list of more than 380 mods. R1–R6 stay open and this does not close Task 09. The owner uploads. The build has no `About/Preview.png` yet. Record what the Windows session covers, with the game log, when the owner reports back.
 - **Hidden test upload, 14 December 2026 · Owner:** built from `e9c0f96` (tag `v1.0.0-hidden.1`) and uploaded as Workshop item [3855699905](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905). Steam's local log shows the upload finished `OK` with manifest `1160121373151268782`, and Steam's public query could not see the item, as expected while hidden. `LocalWeather.dll` SHA-256 is `256f620e3676162fa7373b4f02da1e2d92c6bae6f78d9dfe5227757fe9b6f7f1`. The package was not started in game before upload. The item ID is now in `Mod/About/PublishedFileId.txt`, and RimWorld's `Mods` link points back to `Mod/`.
+
+### Task 09 review R1–R3 · R1 open, R2 and R3 done · 14 December 2026 · Codex
+
+- **Starting state.** `main` was at `f84ef3f`. Runtime, test code and test docs matched `90e8e99`. Preserved the two later owner commits and the untracked presentation proposal. Tasks 01–08 were passed in §5 and §9. No earlier unresolved prerequisite was found. `gh pr list --state open --limit 10` and `gh run list --limit 5` could not connect. `gh auth status` reported an invalid token. The GitHub connector returned 422 on repository PR search and 404 on the baseline commit status. Remote PR/check status is unavailable.
+- **R1 open.** The two harnesses share an elapsed weather sampler with six fixed original tiles, weather seeds `5122`, `5123`, `5124`, and start game/absolute tick `600000`/`617500`. API-only matched the mod-absent result in all 108 rows. The real presets and their active capabilities were verified. Balanced seed `5124` exceeded the 2-point warm-site yearly rainy-time drift limit at the tropical (−4.14 points) and southern (−2.74 points) sites. Seed `5123` missed tropical seasonal separation (+2.86 vs +5 points), cold-coast fog (70.5h in both setups), and mixed-site snow (53.1h vs 16.0h). The same five failures reproduced at the gate. The test records each year and each 300-day aggregate. It uses the game's chooser and outdoor temperature at 250-tick resolution, without the full live transition or lightning lifecycle. [Measured weather and thresholds](docs/TEST_RESULTS.md#paired-6-archetype-elapsed-weather-matrix)
+- **R2 done.** Both years on all 153 temperate samples and all five named sites used RimWorld's outdoor temperature with the daily random term. Balanced met the existing 5% crop-growth and sowing thresholds and added no warm-month cold-risk hours. Realistic added cold risk in one warm tile-month in 5501. Extreme missed growth in both years and sowable hours in 5502. [Measured hourly study](docs/TEST_RESULTS.md#wider-preset-hourly-evaluation-153-temperate-forest-tiles--2-years)
+- **R3 done.** All three setups shared the four original sites, caravan tiles, start ticks and weather seeds. The harness disables incidents and autosaves in every setup and records the death call's cause, tick and map cell or caravan for fixture pawns. Each gate report recorded 0 deaths and 0 attempted incident executions. The nonempty death path was not exercised by these windows, and previous deaths still lack a cause. Pawn position samples show considerable movement. At the autumn temperate interior, 8/10 crops survived absent, 10/10 API-only and 6/10 Balanced. This run did not isolate crop-loss causes or establish ordinary farm viability. [Measured survival](docs/TEST_RESULTS.md#paired-live-colony-survival-4-sites--two-48-hour-real-tick-windows)
+- **Isolation.** The matrix and hourly scenario restore the exact Local Weather settings in `finally`. All affected scenarios discard the test world and return to the main menu on success or failure. Survival also restores the storyteller flag and removes its test patches. Only test code, features and test documentation changed. The three Local Weather preset files stayed byte-for-byte identical to their source profiles. The temporary ConsumerSmoke link was removed and RimWorld's `Mods/PlanetsmithLocalWeather` resolves to `Mod/`.
+- **Selected and skipped.** Focused Core weather, hourly and survival runs checked the changed test paths, then one gate covered all six affected scenario/profile combinations. The HUD pointer, compatibility and DLC profiles, save lifecycle, settlement parity and profiling were out of scope. The full gate had 5 passed and 1 failed scenario/profile combination, with 0 skips/flakes and no game errors in the gate logs. R4–R6 remain with the next session. Seasonal balance and the late-autumn crop losses need review before making release claims. Windows, real-time multi-year play, lightning and full live weather transitions, and off-main-thread map generation remain unverified. The release stage and Task 10 remain pending.
+
+| Phase | Profile / filter | Run ID | Result |
+|---|---|---|---|
+| Focus | `present` / `@wider-presets` | `pickle-gxmd4ps8` | 1/1. Startup logged a game UI `Prefs.get_UIScale` exception during scroll dispatch before mod loading and scenario startup. Absent from gate. |
+| Focus | `absent` / `@weather-matrix-absent` | `pickle-fxq5qnfi` | 1/1. |
+| Focus | `present` / `@weather-matrix` | `pickle-4c9yqz7r` | 0/1. The five Balanced target misses listed above. |
+| Focus | `absent` / `survival-paired.feature` | `pickle-4sv7k2qp` | 0/1. The 240,000 manual ticks queued a vanilla autosave, and `SurfaceLayer.SerializeRoads` logged “Couldn't find valid neighbor for road piece.” Scoped out autosave in each disposable test world. |
+| Focus retry | `absent` / `survival-paired.feature` | `pickle-9_5jv270` | 1/1. |
+| Gate | `present` / `@weather-matrix,@wider-presets` | `pickle-8di2dz80` | 1/2. Hourly passed. Weather repeated the five Balanced misses. |
+| Gate | `absent` / `@weather-matrix-absent,survival-paired.feature` | `pickle-xwwi787y` | 2/2. |
+| Gate | `apionly` / `survival-paired.feature` | `pickle-bdcbgqtf` | 1/1. |
+| Gate | `balanced` / `survival-paired.feature` | `pickle-cpotz6yz` | 1/1. |
+
+The focused standalone ConsumerSmoke build first failed with CS1739 and CS1729 because its report record declarations still used the old constructor shapes. Updated the declarations before the first focused survival launch. The final builds all reported 0 warnings and 0 errors. Climate.Tests reported 3,539 passed and 0 failed.
+
+The following commands use the same isolated profiles. Their `Config` directories carry `Prefs.xml`, `ModsConfig.xml` and the preset XML where present. Profiles were copied from `.local/gamedata-task09-surv-balanced` for `present` and `balanced`, `.local/gamedata-task09-surv-absent` for `absent`, and `.local/gamedata-task09-surv-apionly` for `apionly`. All have fullscreen disabled and resolution `1280×820`. The load order is Harmony, Core, Planetsmith, RimLogging, Pickle, Local Weather when present, then ConsumerSmoke.
+
+```bash
+export DOTNET_CLI_HOME=/tmp/local-weather-task09-dotnet
+export DOTNET_NOLOGO=1
+for project in src/LocalWeather.csproj tests/Climate.Tests/LocalWeather.Climate.Tests.csproj tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj tests/Parity.Steps/LocalWeather.Parity.Steps.csproj tests/Pickle.Steps/LocalWeather.Steps.csproj; do
+  /opt/homebrew/opt/dotnet@10/bin/dotnet build "$project" -c Release --disable-build-servers -warnaserror || exit
+done
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-build
+
+rimworld_dir="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld"
+consumer_link="$rimworld_dir/Mods/LocalWeatherConsumerSmoke-task09-review"
+ln -s "$PWD/tests/ConsumerSmoke/Mod" "$consumer_link" || exit
+trap 'unlink "$consumer_link"' EXIT
+rimworld_exe="$rimworld_dir/RimWorld.app/Contents/MacOS/RimWorld"
+run_pickle() {
+  python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile ".local/task09-r1-r3/$1" --reports .local/test-runs --filter "$2" --seed 5122 --minutes 12
+}
+# Focused commands, run in order during development. The survival command was repeated after the autosave fix.
+run_pickle present '@wider-presets'
+run_pickle absent '@weather-matrix-absent'
+run_pickle present '@weather-matrix'
+run_pickle absent survival-paired.feature
+
+# Full gate, continue after the known weather target failure so every profile runs.
+run_pickle present '@weather-matrix,@wider-presets'
+run_pickle absent '@weather-matrix-absent,survival-paired.feature'
+run_pickle apionly survival-paired.feature
+run_pickle balanced survival-paired.feature
+
+python3 tests/ReleaseChecks/compare_weather_matrix.py .local/task09-r1-r3/absent/weather-matrix-absent.json .local/task09-r1-r3/present/weather-matrix-present.json
+```
 
 ---
 

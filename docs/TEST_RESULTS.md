@@ -8,7 +8,7 @@
 - **Test tools:** RimLogging (`3733484696`), Pickle (`3791648678`), runner seed `5122`
 - **Load order:** Harmony → Core → (optional DLCs) → (VEF if needed) → Planetsmith → (optional compat mods) → RimLogging → Pickle → Planetsmith Local Weather → (optional test harness)
 
-> **Review status (14 December 2026):** An independent Codex review of Task 09 found that some checks proved less than this page first said. The wording below has been corrected, and the affected checks are marked **rerun pending**. See the Task 09 review entry in [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) §9.
+> **Review status (14 December 2026):** The corrected weather matrix reproduced a Balanced rain calibration miss. The hourly and survival reruns are reported below. See the Task 09 review and handoff in [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) §9.
 
 ---
 
@@ -36,62 +36,105 @@ All four Task 09 profiles (`API-only`, `API-only + Location Matters`, `Balanced`
 
 ## 3. Core Regression & 6-Archetype Elapsed Weather Matrix
 
-Core suite passed **9/9** (`pickle-422nylma`, 0 errors/skips/flakes) covering `smoke`, `tile-climate`, `settlement-timing`, `weather-odds`, `landing-and-weather`, `daily-temperature`, `settings`, `@weather-matrix`, and `@wider-presets`. A post-review scoped Core regression (`pickle-6pqp5b8h`, **4/4** passed) verified exposing `Realistic` and `Extreme` in `settings.feature` (keeping `Balanced` as default) alongside `smoke`, `weather-odds`, and `daily-temperature`.
+The original Task 09 Core suite passed **9/9** (`pickle-422nylma`, 0 errors/skips/flakes) covering `smoke`, `tile-climate`, `settlement-timing`, `weather-odds`, `landing-and-weather`, `daily-temperature`, `settings`, `@weather-matrix`, and `@wider-presets`. A post-review scoped Core regression (`pickle-6pqp5b8h`, **4/4** passed) verified exposing `Realistic` and `Extreme` in `settings.feature` (keeping `Balanced` as default) alongside `smoke`, `weather-odds`, and `daily-temperature`.
 
-### 6-Archetype Elapsed Weather Matrix (`local-weather-parity-beta`, 30% coverage, seed `5122`)
+### Paired 6-Archetype Elapsed Weather Matrix
 
-**Rerun pending.** The control here is Balanced with seasonal rain and coastal fog switched off. Balanced day–night temperatures stayed on in both columns, so this is not a true `API only` or mod-absent control. Near freezing, that can affect which weather is eligible and how long it lasts. The matrix used one random seed and did not run `Realistic` or `Extreme`.
+RimWorld generated the same 30%-coverage world (`local-weather-parity-beta`, worldgen seed `5122`) on both Core profiles. All five configurations used the six fixed maps, start game tick `600000` (absolute tick `617500`), and weather seeds `5122`, `5123`, `5124`. The present harness applied `ApiOnly`, `Balanced`, `Realistic`, and `Extreme` through `ApplyPreset`. API-only advertised the four read APIs, and each gameplay preset advertised seasonal rain, coastal fog, and day–night temperature as active. ConsumerSmoke ran the other control with Local Weather absent. All **108** absent/API-only measurements matched field for field. The test checked the existing 300-day targets on each seed and enforced a **2-point** warm-site drift limit. [Mod-absent Pickle verdict](../.local/test-runs/pickle-xwwi787y/pickle-reports/summary.json) · [Mod-present Pickle verdict](../.local/test-runs/pickle-8di2dz80/pickle-reports/summary.json)
 
-| Archetype | Tile & Coordinates | Biome / Climate | 60-Day (rain/fog off → `Balanced`) | 5-Year / 300d (rain/fog off → `Balanced`) |
-|---|---|---|---|---|
-| **Tropical monsoon** | `53393` (`-22.04°, 17.39°`) | `TropicalRainforest`, `2047 mm`, share `63.3%`, coast `+1.00` | Ann `25.61% → 25.51%`, Sep `+3.53 → +12.01` pts, DryW `109.7h → 115.9h` | Ann `18.78% → 19.91%`, Sep `+4.92 → +11.42` pts, DryW `136.9h → 154.4h` (max `417.4h → 570.4h`), `rainRateH 1352.7 → 1433.7`, `storm 276.0h → 260.9h` |
-| **Non-monsoon control** | `39151` (`10.38°, 2.99°`) | `TropicalRainforest`, `2047 mm`, share `0.0%`, coast `0.00` | Bit-for-bit identical (`25.61%`, Sep `+3.53` pts) | Bit-for-bit identical (`18.78%`, Sep `+4.92` pts, `storm 276.0h`) |
-| **Southern monsoon** | `65731` (`10.18°, -12.46°`) | `TemperateForest`, `1306 mm`, share `69.9%`, coast `-1.00` | Ann `17.66% → 13.61%`, Sep `+8.21 → +16.31` pts, Fog `88.6h → 98.2h` | Ann `13.12% → 11.74%`, Sep `−5.69 → +7.97` pts (local summer reversed), Fog `339.2h → 546.3h`, DryW `126.0h → 195.3h` |
-| **Cold upwelling coast** | `10428` (`51.36°, 37.94°`) | `TemperateForest`, `359 mm`, `6.6 °C`, share `35.1%`, coast `-1.00` | Ann `4.15% → 4.15%`, Snow `36.0h → 36.0h` | Ann `2.53% → 2.61%`, Fog `149.5h → 175.3h`, Snow `86.0h → 95.8h` (`snowRateH 91.2 → 97.5`) |
-| **Desert upwelling coast** | `8689` (`-26.58°, 36.79°`) | `Desert`, `420 mm`, `8.2 °C`, share `39.0%`, coast `-1.00` | Fog `0.0h → 0.0h`, Ann `7.30% → 7.30%` | Fog `0.0h → 0.0h`, Ann `2.63% → 2.63%`, Snow `56.1h → 56.1h` |
-| **Mixed snow / rain** | `94487` (`36.02°, 27.16°`) | `Desert`, `371 mm`, `10.0 °C`, share `63.9%`, coast `0.00` | Ann `3.32% → 7.30%` (rain in summer, 0 snow in 60d) | Ann `1.23% → 2.48%`, Sep `+2.24 → +4.74` pts, Snow `27.8h → 27.8h` (`snowRateH 27.5 → 27.5`) |
+| Site | Tile (longitude, latitude) | Biome |
+|---|---|---|
+| Tropical monsoon | `53393` (-22.04°, 17.39°) | `TropicalRainforest` |
+| Non-monsoon control | `39151` (10.38°, 2.99°) | `TropicalRainforest` |
+| Southern monsoon | `65731` (10.18°, -12.46°) | `TemperateForest` |
+| Cold upwelling coast | `10428` (51.36°, 37.94°) | `TemperateForest` |
+| Desert upwelling coast | `8689` (-26.58°, 36.79°) | `Desert` |
+| Mixed snow/rain | `94487` (36.02°, 27.16°) | `Desert` |
 
-- **Yearly rainy time:** it moved by +1.13 points at the tropical monsoon site and −1.38 at the southern one, inside the provisional 2-point target for warm sites. The test itself allowed 2.5 points. At the dry mixed snow/rain site it roughly doubled, from 1.23% to 2.48%. Do not describe yearly rain as unchanged everywhere.
-- **Not measured:** lightning strikes, incident periods and the game's full weather transitions. Storm figures are hours of storm weather, and daylight is astronomical.
-- **Fire-relief bypass (dry season on `53393`):** With `LargeFireDangerPresent = true`, `Rain` commonality stayed `46.592` (exact unpatched vanilla `46.592`).
+Rain percentages and fog hours average the three seeds. Yearly and seasonal percentages pool each seed's five years. The longest dry spell is the largest uninterrupted stretch across the three 300-day runs, including spells that crossed a season or year boundary. The reports contain all individual years and seeds, seasonal fog and dry spells, snow, storm hours, interpolated precipitation, weather starts, and daylight. [Absent measurements](../.local/task09-r1-r3/absent/weather-matrix-absent.json) · [Present measurements](../.local/task09-r1-r3/present/weather-matrix-present.json)
+
+| Site (tile) | Preset | First 60 days rainy | Yearly rainy | Summer / winter rainy | Longest dry spell | Fog per 300d |
+|---|---|---:|---:|---:|---:|---:|
+| Tropical monsoon (53393) | Absent / API-only | 20.63% | 20.38% | 19.09% / 21.66% | 793.2h | 326.8h |
+| Tropical monsoon (53393) | Balanced | 21.02% | 18.78% | 22.29% / 15.27% | 882.9h | 248.1h |
+| Tropical monsoon (53393) | Realistic | 19.86% | 18.29% | 22.62% / 13.97% | 882.9h | 216.3h |
+| Tropical monsoon (53393) | Extreme | 17.71% | 16.50% | 22.73% / 10.28% | 950.5h | 214.3h |
+| Non-monsoon control (39151) | Absent / API-only | 20.63% | 20.38% | 19.09% / 21.66% | 793.2h | 326.8h |
+| Non-monsoon control (39151) | Balanced | 20.63% | 20.38% | 19.09% / 21.66% | 793.2h | 326.8h |
+| Non-monsoon control (39151) | Realistic | 20.63% | 20.38% | 19.09% / 21.66% | 793.2h | 326.8h |
+| Non-monsoon control (39151) | Extreme | 20.63% | 20.38% | 19.09% / 21.66% | 793.2h | 326.8h |
+| Southern monsoon (65731) | Absent / API-only | 14.52% | 15.12% | 15.87% / 14.37% | 882.9h | 370.4h |
+| Southern monsoon (65731) | Balanced | 11.56% | 13.68% | 19.07% / 8.30% | 1369.4h | 583.8h |
+| Southern monsoon (65731) | Realistic | 11.21% | 13.64% | 20.09% / 7.18% | 844.8h | 596.3h |
+| Southern monsoon (65731) | Extreme | 14.29% | 14.87% | 25.05% / 4.69% | 989.0h | 548.5h |
+| Cold upwelling coast (10428) | Absent / API-only | 2.18% | 2.71% | 4.16% / 1.26% | 2936.4h | 125.3h |
+| Cold upwelling coast (10428) | Balanced | 3.23% | 2.70% | 4.44% / 0.96% | 2374.3h | 163.8h |
+| Cold upwelling coast (10428) | Realistic | 3.22% | 3.11% | 5.10% / 1.11% | 2331.4h | 182.7h |
+| Cold upwelling coast (10428) | Extreme | 3.41% | 3.26% | 5.79% / 0.73% | 1614.5h | 231.7h |
+| Desert upwelling coast (8689) | Absent / API-only | 3.40% | 2.37% | 3.93% / 0.80% | 2696.6h | 0.0h |
+| Desert upwelling coast (8689) | Balanced | 3.53% | 2.67% | 4.65% / 0.69% | 2647.2h | 0.0h |
+| Desert upwelling coast (8689) | Realistic | 3.53% | 2.64% | 4.63% / 0.64% | 2646.5h | 0.0h |
+| Desert upwelling coast (8689) | Extreme | 2.48% | 2.81% | 4.92% / 0.69% | 2352.3h | 0.0h |
+| Mixed snow/rain (94487) | Absent / API-only | 1.40% | 1.58% | 2.56% / 0.60% | 2977.9h | 0.0h |
+| Mixed snow/rain (94487) | Balanced | 3.48% | 2.66% | 4.71% / 0.62% | 2608.8h | 0.0h |
+| Mixed snow/rain (94487) | Realistic | 2.43% | 2.39% | 4.24% / 0.53% | 2398.6h | 0.0h |
+| Mixed snow/rain (94487) | Extreme | 2.43% | 2.68% | 4.86% / 0.51% | 2398.9h | 0.0h |
+
+**R1 remains open.** Balanced missed five 300-day targets.
+
+| Site | Seed | Measured result | Target |
+|---|---:|---|---|
+| Tropical monsoon | 5123 | +2.86 points summer-to-winter rain separation | At least +5.00 points |
+| Tropical monsoon | 5124 | −4.14 points yearly rainy time vs absent | Within 2.00 points |
+| Southern monsoon | 5124 | −2.74 points yearly rainy time vs absent | Within 2.00 points |
+| Cold upwelling coast | 5123 | 70.5h of fog in both setups | More fog than control |
+| Mixed snow/rain | 5123 | 53.1h of snow vs 16.0h in control | Difference below 24.0h |
+
+The non-monsoon control matched the baseline and the desert coast had 0h of fog under every preset. The large-fire bypass matched unpatched Rain commonality (`46.592`). The run stepped the game's weather choice and duration logic at 250-tick intervals. Lightning and the full live transition and incident lifecycle remain open.
 
 ---
 
 ## 4. Real-Time Paired Survival & Wider-Preset Evaluation
 
-### Paired Live-Colony Survival (4 Sites × Two 48-Hour Real-Tick Windows, `local-weather-parity-beta`)
+### Paired Live-Colony Survival (4 Sites × Two 48-Hour Real-Tick Windows)
 
-Measured via real `TickManager.DoSingleTick()` (`120,000` ticks in `Midsummer` day 20 + `120,000` ticks in `AutumnShoulder` day 40) across `Absent` (`pickle-6rfcy38y`), `API-only` (`pickle-bwznsyzp`), and `Balanced` (`pickle-no23tuy5`), using granite walls, walled crop plots (`5 Plant_Rice` + `5 Plant_Potato`, starting growth `0.100`), a powered `Heater` (target `21 °C`), and two world caravans:
+**R3 complete.** ConsumerSmoke used the same `local-weather-parity-beta` world (30% coverage, worldgen seed `5122`), four maps and two caravan tiles in all setups. It drove `TickManager.DoSingleTick()` for 120,000 ticks per window. Midsummer started at game tick `1200000` (absolute `1520000`, weather seed `5122`) and AutumnShoulder at game tick `2400000` (absolute `2720000`, weather seed `5123`). Storyteller scheduling and incident execution were disabled in all three setups. No incident execution was attempted. [Absent](../.local/test-runs/pickle-xwwi787y/pickle-reports/summary.json) · [API-only](../.local/test-runs/pickle-bdcbgqtf/pickle-reports/summary.json) · [Balanced](../.local/test-runs/pickle-cpotz6yz/pickle-reports/summary.json)
 
-| Site (`Tile`) | Window | `Absent` Out °C (Mean) / Crops / Growth | `API-only` Out °C (Mean) / Crops / Growth | `Balanced` Out °C (Mean) / Crops / Growth |
+Each cell shows outdoor temperature range in °C, surviving crops, and mean growth among surviving crops. Each plot started with five rice and five potato plants at growth `0.100`. The powered indoor heater targeted `21 °C`. [Absent measurements](../.local/task09-r1-r3/absent/survival-report.json) · [API-only measurements](../.local/task09-r1-r3/apionly/survival-report.json) · [Balanced measurements](../.local/task09-r1-r3/balanced/survival-report.json)
+
+| Site (tile) | Window | Absent | API-only | Balanced |
 |---|---|---|---|---|
-| **Temperate coast** (`13527`) | Midsummer | `12.7..28.6` (`20.6`) / `10/10` / `0.133` | `12.7..28.6` (`20.6`) / `10/10` / `0.133` | `13.8..27.5` (`20.6`) / `10/10` / `0.133` |
-| **Temperate interior** (`43654`) | Midsummer | `17.8..34.1` (`25.5`) / `10/10` / `0.135` | `17.8..34.1` (`25.5`) / `10/10` / `0.132` | `16.8..35.1` (`25.5`) / `10/10` / `0.136` |
-| **Frost margin** (`25676`) | Midsummer | `2.5..19.1` (`11.1`) / `10/10` / `0.130` | `2.5..19.1` (`11.1`) / `10/10` / `0.130` | `3.6..18.1` (`11.1`) / `10/10` / `0.130` |
-| **Desert interior** (`50893`) | Midsummer | `15.8..32.0` (`23.5`) / `10/10` / `0.354` | `15.8..32.0` (`23.5`) / `10/10` / `0.354` | `14.7..33.1` (`23.5`) / `10/10` / `0.354` |
-| **Temperate coast** (`13527`) | AutumnShoulder | `−8.1..11.4` (`1.7`) / `10/10` / `0.120` | `−8.1..11.4` (`1.7`) / `10/10` / `0.120` | `−7.1..10.4` (`1.7`) / `10/10` / `0.120` |
-| **Temperate interior** (`43654`) | AutumnShoulder | `−11.8..3.9` (`−4.2`) / `10/10` / `0.103` | `−11.8..3.9` (`−4.2`) / `10/10` / `0.103` | `−12.9..5.0` (`−4.2`) / `10/10` / `0.104` |
-| **Frost margin** (`25676`) | AutumnShoulder | `−21.0..−6.0` (`−13.1`) / `10/10` / `0.100` | `−21.0..−6.0` (`−13.1`) / `10/10` / `0.100` | `−19.9..−7.0` (`−13.1`) / `10/10` / `0.100` |
-| **Desert interior** (`50893`) | AutumnShoulder | `−6.1..7.4` (`0.5`) / `10/10` / `0.220` | `−6.1..7.4` (`0.5`) / `10/10` / `0.220` | `−7.2..8.4` (`0.5`) / `10/10` / `0.227` |
+| Temperate coast (13527) | Midsummer | 12.7 to 28.6 / 10/10 / 0.133 | 12.7 to 28.6 / 10/10 / 0.133 | 13.8 to 27.5 / 10/10 / 0.133 |
+| Temperate interior (43654) | Midsummer | 17.8 to 34.1 / 10/10 / 0.345 | 17.8 to 34.1 / 10/10 / 0.347 | 16.8 to 35.1 / 10/10 / 0.345 |
+| Frost margin (25676) | Midsummer | 2.5 to 19.1 / 10/10 / 0.130 | 2.5 to 19.1 / 10/10 / 0.130 | 3.6 to 18.1 / 10/10 / 0.130 |
+| Desert interior (50893) | Midsummer | 15.8 to 32.0 / 10/10 / 0.133 | 15.8 to 32.0 / 10/10 / 0.133 | 14.7 to 33.1 / 10/10 / 0.133 |
+| Temperate coast (13527) | AutumnShoulder | −8.1 to 11.4 / 10/10 / 0.120 | −8.1 to 11.4 / 10/10 / 0.120 | −7.1 to 10.4 / 10/10 / 0.120 |
+| Temperate interior (43654) | AutumnShoulder | −11.8 to 3.9 / 8/10 / 0.129 | −11.8 to 3.9 / 10/10 / 0.127 | −12.9 to 5.0 / 6/10 / 0.140 |
+| Frost margin (25676) | AutumnShoulder | −21.0 to −6.0 / 10/10 / 0.100 | −21.0 to −6.0 / 10/10 / 0.100 | −19.9 to −7.0 / 10/10 / 0.100 |
+| Desert interior (50893) | AutumnShoulder | −6.1 to 7.4 / 10/10 / 0.115 | −6.1 to 7.4 / 10/10 / 0.116 | −7.2 to 8.4 / 10/10 / 0.116 |
 
-- **Caravans:** Off-map caravan stayed identical across all three runs (`24.70..26.69 °C` Midsummer, `−1.37..−0.16 °C` AutumnShoulder). On-map caravan on tile `13527` matched the colony's outdoor temperatures (`12.73..28.56 °C` Absent/API-only vs `13.77..27.51 °C` Balanced in Midsummer; `−8.11..11.38 °C` vs `−7.06..10.35 °C` in AutumnShoulder).
-- **Thermal health & heating:** `Heater` held indoor rooms around `14–21 °C` in `AutumnShoulder` (`5.6–19.9 °C` at `frost margin`). No heatstroke was recorded. Peak hypothermia severity was `0.337` outdoors and `0.323` indoors, both at `frost margin` under `Balanced`; the `Absent` peaks were `0.087` and `0.073`.
-- **Pawn deaths (rerun pending):** seven test pawns died in `AutumnShoulder`, five under `API-only`, two under `Balanced` and none under `Absent`. The harness recorded neither the cause of death nor whether pawns stayed in their rooms, so temperature can be neither blamed nor ruled out.
+- **Deaths and exposure.** Zero of the ten fixture pawns died in any setup. The recorder captures game and absolute tick, tile and map cell or caravan, and the damage or hediff passed to the game's death call. This rerun produced no death record and leaves the causes of the seven earlier deaths unresolved. Location samples show pawns frequently left their assigned exposure. In Midsummer the indoor pawn was outside the room for 453–471 of 480 samples per site, depending on site and setup. In autumn at the frost margin, the outdoor pawn was sheltered for 469–472 of 480 samples. The highest hypothermia severity was 0.267 under Balanced at the autumn temperate coast. No heatstroke occurred.
+- **Crops.** Autumn survival at the temperate interior was 8/10 absent, 10/10 API-only, and 6/10 Balanced. Crop loss causes were outside this check. The difference between the two controls and the single pair of short windows leave attribution and ordinary farm viability unresolved.
+- **Caravans.** The mapless caravan on tile `0` had the same temperatures in all setups, `24.70–26.69 °C` in Midsummer and `−1.37 to −0.16 °C` in AutumnShoulder. The caravan on colony tile `13527` followed the colony's outdoor range in each setup.
 
-### Wider-Preset Hourly Evaluation (153 Temperate Forest Tiles × 2 Years, `5501`–`5502`)
+### Wider-Preset Hourly Evaluation (153 Temperate Forest Tiles × 2 Years)
 
-Evaluated to inform exposing `Realistic` and `Extreme` alongside `Balanced` (default).
+**R2 complete.** Both local years (`5501` and `5502`) used the game's `TileTemperaturesComp.OutdoorTemperatureAt`, including its random daily variation. The study applied each real preset, measured every temperate sample and all five named sites under each preset, and used API-only as its hourly comparison. The forest ranges cover rice, potato and corn. Named sites were temperate coast `13527`, temperate interior `43654`, frost margin `25676`, cold interior `91880`, and desert interior `50893`. [Pickle verdict](../.local/test-runs/pickle-8di2dz80/pickle-reports/summary.json) · [Named-site temperatures, frost, heat, crop growth and sowing hours](../.local/test-runs/pickle-8di2dz80/stdout.log)
 
-**Rerun pending.** This study adds the seasonal and day–night terms but leaves out the game's random daily temperature variation, so it can miss hours that cross a heat or frost threshold. Sampling the game's real outdoor temperature for `Balanced` gave growth minima of `−2.39%` and `−2.11%` in the two years, against `−2.22%` here. The desert column covers year `5501` only. The study covers temperature, not the rain or fog strengths of the wider presets.
+| Preset | Local year | Growth Δ | Sowable hours Δ | Warm tile-months with extra <−10 °C hours | Desert hours >36 °C / <−10 °C |
+|---|---:|---:|---:|---:|---:|
+| API-only | 5501 | 0.00% to 0.00% | 0.00% to 0.00% | 0 | 11h / 0h |
+| Gentle | 5501 | −0.77% to +0.57% | −0.93% to +0.96% | 0 | 14h / 0h |
+| Balanced | 5501 | −2.39% to +1.68% | −1.39% to +2.00% | 0 | 20h / 1h |
+| Realistic | 5501 | −3.74% to +2.57% | −2.32% to +3.49% | 1 | 38h / 13h |
+| Extreme | 5501 | −5.53% to +3.61% | −2.74% to +4.81% | 2 | 63h / 28h |
+| API-only | 5502 | 0.00% to 0.00% | 0.00% to 0.00% | 0 | 16h / 0h |
+| Gentle | 5502 | −0.67% to +0.64% | −0.56% to +0.98% | 0 | 22h / 0h |
+| Balanced | 5502 | −2.11% to +1.63% | −1.41% to +1.86% | 0 | 29h / 0h |
+| Realistic | 5502 | −3.84% to +2.70% | −2.08% to +4.33% | 0 | 56h / 9h |
+| Extreme | 5502 | −5.23% to +4.02% | −2.59% to +5.83% | 0 | 70h / 30h |
 
-| Preset Trial | Intensity / Bounds | 153-Tile Growth Δ | 153-Tile Sowable Δ | Warm-Month `<-10 °C` Increases | Desert Interior `50893` (`hot>36 °C` / `<−10 °C`) |
-|---|---|---|---|---:|---|
-| **Gentle** (exposed) | `1.00` / `0.95–1.05` | `−0.74%..+0.54%` | `−0.98%..+0.85%` | `0` | `0h` / `0h` (factor `1.050`) |
-| **Balanced** (exposed, default) | `1.00` / `0.85–1.15` | `−2.22%..+1.55%` | `−2.31%..+2.23%` | `0` | `8h` / `0h` (factor `1.150`) |
-| **Realistic** (exposed) | `1.00` / `0.65–1.45` | `−4.41%..+1.98%` | `−3.46%..+4.43%` | `0` | `46h` / `9h` (factor `1.427`) |
-| **Extreme** (exposed) | `1.50` / `0.55–1.60` | `−6.15%..+3.12%` | `−4.23%..+6.27%` | `0` | `66h` / `31h` (factor `1.600`) |
-
-> Per owner decision, `Balanced` remains the default while both `Realistic` and `Extreme` (plus widened advanced day–night slider bounds up to `150%` strength and `0.55×–1.60×`) are selectable in Mod Options for players who want stronger regional variation.
+Balanced stayed within the 5% growth and sowing limits and added zero warm-month cold-risk hours. Realistic stayed within the percentage limits but increased cold risk in one warm tile-month in 5501. Extreme fell below the growth limit in both years, exceeded the sowing-hours limit in 5502, and increased cold risk in two warm tile-months in 5501.
 
 ---
 
@@ -138,6 +181,8 @@ Evaluated to inform exposing `Realistic` and `Extreme` alongside `Balanced` (def
 
 ## 8. Reproduction Commands & Coverage Gaps
 
+The Task 09 review handoff in [§9 of the plan](../IMPLEMENTATION_PLAN.md#9-working-across-coding-tools) has the exact R1–R3 commands, profiles and run IDs. The commands below are for the original Core and UI regression coverage.
+
 ```bash
 DOTNET_CLI_HOME=/tmp/dotnet-cli-home /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --disable-build-servers
 python3 weather_sanity.py
@@ -147,7 +192,7 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 
 **Coverage gaps:**
 - Royalty, Ideology and Biotech have not been active in any test profile.
-- The checks marked **rerun pending** above.
+- R1 needs a decision on the measured weather calibration misses. R4–R6 and the other checks marked **rerun pending** remain open.
 - No dedicated Odyssey storm run; lightning, incident periods and full weather transitions were not measured.
 - Windows x64 runtime has not been tested locally (macOS arm64 only).
 - Multi-year continuous map simulation relies on deterministic `WeatherDecider` stepping (`60d` / `300d` / `600d`) and paired `48h` real-tick windows (`Midsummer`, `AutumnShoulder`) rather than multi-year real-time play.

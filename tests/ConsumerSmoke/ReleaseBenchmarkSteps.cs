@@ -8,6 +8,8 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
+using HarmonyLib;
+using LocalWeatherReleaseChecks;
 using PlanetsmithLocalWeather;
 using RimWorld;
 using RimWorld.Planet;
@@ -351,10 +353,104 @@ public static class ReleaseBenchmarkSteps
         double OffsetFromSunCycleNsPerCall, long OffsetFromSunCycleAllocBytes,
         double Sink);
 
+    [Then("I run the paired elapsed weather matrix with Local Weather absent", TimeoutSeconds = 240)]
+    public static async Task MeasureAbsentWeather(PickleContext ctx)
+    {
+        ctx.Require(!LocalWeatherLoaded, "The absent weather control must run without Local Weather.");
+        try
+        {
+            await GenerateWorldAndStartColony(ctx, ElapsedWeatherMatrix.WorldSeed, () => ElapsedWeatherMatrix.FirstTile);
+            var maps = ElapsedWeatherMatrix.OpenMaps(ctx);
+            ElapsedWeatherMatrix.WriteReport("weather-matrix-absent.json", ElapsedWeatherMatrix.Measure("Absent", maps));
+        }
+        finally
+        {
+            await DiscardTestGame(ctx);
+        }
+    }
+
+    private static async Task DiscardTestGame(PickleContext ctx)
+    {
+        GenScene.GoToMainMenu();
+        await ctx.WaitUntil(() => Current.ProgramState == ProgramState.Entry && Current.Game == null &&
+            !LongEventHandler.AnyEventNowOrWaiting, 30f);
+    }
+
     // ---- 2. Paired real-time survival across four climate sites ----
+
+    private static readonly MethodInfo getRandState = AccessTools.PropertyGetter(typeof(Rand), "StateCompressed");
+    private static readonly MethodInfo setRandState = AccessTools.PropertySetter(typeof(Rand), "StateCompressed");
+    private static readonly Dictionary<Pawn, string> trackedPawns = [];
+    private static readonly List<PawnDeath> deaths = [];
+    private static readonly SortedDictionary<string, int> blockedIncidents = new(StringComparer.Ordinal);
+    private static string survivalWindow = "Setup";
 
     [Then("I measure paired real-time survival across four climate sites and write the survival report", TimeoutSeconds = 360)]
     public static async Task MeasureSurvival(PickleContext ctx)
+    {
+        Harmony patches = new("iamkifojp.planetsmithlocalweather.consumersmoke.survival");
+        bool storytellerEnabled = DebugSettings.enableStoryteller;
+        try
+        {
+            DebugSettings.enableStoryteller = false;
+            patches.Patch(AccessTools.Method(typeof(IncidentWorker), nameof(IncidentWorker.TryExecute)),
+                prefix: new HarmonyMethod(typeof(ReleaseBenchmarkSteps), nameof(BlockIncident)));
+            // The disposable colonies have no save lifecycle. Do not let manually driven ticks queue disk writes.
+            patches.Patch(AccessTools.Method(typeof(Autosaver), nameof(Autosaver.AutosaverTick)),
+                prefix: new HarmonyMethod(typeof(ReleaseBenchmarkSteps), nameof(SkipAutosave)));
+            patches.Patch(AccessTools.Method(typeof(Pawn), nameof(Pawn.Kill)),
+                prefix: new HarmonyMethod(typeof(ReleaseBenchmarkSteps), nameof(SampleDeath)),
+                postfix: new HarmonyMethod(typeof(ReleaseBenchmarkSteps), nameof(RecordDeath)));
+            await MeasureSurvivalWindows(ctx);
+        }
+        finally
+        {
+            patches.UnpatchAll(patches.Id);
+            DebugSettings.enableStoryteller = storytellerEnabled;
+            trackedPawns.Clear();
+            deaths.Clear();
+            blockedIncidents.Clear();
+            survivalWindow = "Setup";
+            await DiscardTestGame(ctx);
+        }
+    }
+
+    private static bool SkipAutosave() => false;
+
+    private static bool BlockIncident(IncidentWorker __instance, ref bool __result)
+    {
+        string name = __instance.def.defName;
+        blockedIncidents[name] = blockedIncidents.GetValueOrDefault(name) + 1;
+        __result = false;
+        return false;
+    }
+
+    private static void SampleDeath(Pawn __instance, DamageInfo? dinfo, Hediff? exactCulprit, out PawnDeath? __state)
+    {
+        __state = null;
+        if (__instance.Dead || !trackedPawns.TryGetValue(__instance, out string? role))
+            return;
+
+        Map? map = __instance.MapHeld;
+        Caravan? caravan = __instance.GetCaravan();
+        PlanetTile tile = map?.Tile ?? caravan?.Tile ?? PlanetTile.Invalid;
+        string? cell = map == null ? null : __instance.PositionHeld.ToString();
+        string health = string.Join(", ", __instance.health.hediffSet.hediffs.Select(h =>
+            $"{h.def.defName} ({h.Part?.def.defName ?? "whole body"}, severity {h.Severity:F3})"));
+        __state = new PawnDeath(survivalWindow, role, __instance.ThingID, GenTicks.TicksGame, GenTicks.TicksAbs,
+            tile.tileId, map?.uniqueID, cell, caravan?.ID, dinfo?.Def.defName, dinfo?.Instigator?.ThingID,
+            exactCulprit?.def.defName, __instance.AmbientTemperature, health);
+    }
+
+    private static void RecordDeath(Pawn __instance, PawnDeath? __state)
+    {
+        if (__state == null || !__instance.Dead)
+            return;
+        deaths.Add(__state);
+        Log.Message("[Local Weather survival death] " + JsonSerializer.Serialize(__state));
+    }
+
+    private static async Task MeasureSurvivalWindows(PickleContext ctx)
     {
         string modeLabel = LocalWeatherLoaded ? DescribeLocalWeatherState() : "Absent";
         Dictionary<string, PlanetTile> sites = [];
@@ -392,116 +488,161 @@ public static class ReleaseBenchmarkSteps
             return sites["temperate coast"];
         });
 
+        ctx.Require(sites.Values.Select(tile => tile.tileId).SequenceEqual(new[] { 13527, 43654, 25676, 50893 }),
+            "Expected the four original paired survival tiles.");
+        Find.TickManager.Pause();
         List<SurvivalSetup> setups = [];
-        foreach (var (name, tile) in sites)
+        Pawn awayCaravanPawn, localCaravanPawn;
+        int awayTileId;
+        using (Rand.Block(ElapsedWeatherMatrix.WorldgenSeed))
         {
-            Map map = Current.Game.FindMap(tile);
-            if (map == null)
+            foreach (var (name, tile) in sites)
             {
-                SettleUtility.AddNewHome(tile, Faction.OfPlayer);
-                map = GetOrGenerateMapUtility.GetOrGenerateMap(tile, new IntVec3(MapSize, 1, MapSize), null);
+                Map map = Current.Game.FindMap(tile);
+                if (map == null)
+                {
+                    SettleUtility.AddNewHome(tile, Faction.OfPlayer);
+                    map = GetOrGenerateMapUtility.GetOrGenerateMap(tile, new IntVec3(MapSize, 1, MapSize), null);
+                }
+                SurvivalSetup setup = BuildSurvivalRig(ctx, name, map);
+                trackedPawns.Add(setup.OutdoorPawn, $"{name} outdoor");
+                trackedPawns.Add(setup.IndoorPawn, $"{name} indoor");
+                setups.Add(setup);
             }
-            setups.Add(BuildSurvivalRig(ctx, name, map));
-        }
 
-        // Create two caravans: one away on a mapless tile, one on temperate coast's tile.
-        PlanetTile awayTile = sites["frost margin"];
-        PlanetLayer surf = Find.WorldGrid.Surface;
-        for (int i = 0; i < surf.TilesCount; i++)
-        {
-            PlanetTile t = new(i);
-            if (!surf.Tiles[i].WaterCovered && Current.Game.FindMap(t) == null && TileFinder.IsValidTileForNewSettlement(t))
+            // Create two caravans: one away on a mapless tile, one on temperate coast's tile.
+            PlanetTile awayTile = sites["frost margin"];
+            PlanetLayer surf = Find.WorldGrid.Surface;
+            for (int i = 0; i < surf.TilesCount; i++)
             {
-                awayTile = t;
-                break;
+                PlanetTile t = new(i);
+                if (!surf.Tiles[i].WaterCovered && Current.Game.FindMap(t) == null && TileFinder.IsValidTileForNewSettlement(t))
+                {
+                    awayTile = t;
+                    break;
+                }
             }
-        }
-        Pawn awayCaravanPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-        Caravan awayCaravan = CaravanMaker.MakeCaravan([awayCaravanPawn], Faction.OfPlayer, awayTile, addToWorldPawnsIfNotAlready: true);
-        Thing mealsAway = ThingMaker.MakeThing(ThingDefOf.MealSurvivalPack);
-        mealsAway.stackCount = 20;
-        CaravanInventoryUtility.GiveThing(awayCaravan, mealsAway);
+            awayTileId = awayTile.tileId;
+            awayCaravanPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            Caravan awayCaravan = CaravanMaker.MakeCaravan([awayCaravanPawn], Faction.OfPlayer, awayTile, addToWorldPawnsIfNotAlready: true);
+            Thing mealsAway = ThingMaker.MakeThing(ThingDefOf.MealSurvivalPack);
+            mealsAway.stackCount = 20;
+            CaravanInventoryUtility.GiveThing(awayCaravan, mealsAway);
 
-        Pawn localCaravanPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-        Caravan localCaravan = CaravanMaker.MakeCaravan([localCaravanPawn], Faction.OfPlayer, sites["temperate coast"], addToWorldPawnsIfNotAlready: true);
-        Thing mealsLocal = ThingMaker.MakeThing(ThingDefOf.MealSurvivalPack);
-        mealsLocal.stackCount = 20;
-        CaravanInventoryUtility.GiveThing(localCaravan, mealsLocal);
-        await ctx.WaitFrames(2);
+            localCaravanPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            Caravan localCaravan = CaravanMaker.MakeCaravan([localCaravanPawn], Faction.OfPlayer, sites["temperate coast"], addToWorldPawnsIfNotAlready: true);
+            Thing mealsLocal = ThingMaker.MakeThing(ThingDefOf.MealSurvivalPack);
+            mealsLocal.stackCount = 20;
+            CaravanInventoryUtility.GiveThing(localCaravan, mealsLocal);
+            trackedPawns.Add(awayCaravanPawn, "mapless caravan");
+            trackedPawns.Add(localCaravanPawn, "caravan on temperate coast");
+        }
 
         // Run two 2-day (120,000-tick) real-tick windows in RimWorld's 60-day year: Midsummer (day 20) and AutumnShoulder (day 40).
         List<SurvivalWindowResult> windows = [];
-        int baseTick = Find.TickManager.TicksGame;
-        foreach (var window in new[] { ("Midsummer", 20), ("AutumnShoulder", 40) })
+        foreach (var (window, day, weatherSeed) in new[] { ("Midsummer", 20, 5122), ("AutumnShoulder", 40, 5123) })
         {
-            int startTick = baseTick + window.Item2 * GenDate.TicksPerDay;
+            survivalWindow = window;
+            int startTick = day * GenDate.TicksPerDay;
             Find.TickManager.DebugSetTicksGame(startTick);
+            int startAbsTick = GenTicks.TicksAbs;
             Find.World.tileTemperatures.ClearCaches();
-            Find.World.gameConditionManager.ActiveConditions.Clear();
-            foreach (SurvivalSetup s in setups)
+            ctx.Require(Find.World.gameConditionManager.ActiveConditions.Count == 0,
+                "Unexpected world condition in the incident-free survival test.");
+            using (Rand.Block(weatherSeed))
             {
-                s.Map.gameConditionManager.ActiveConditions.Clear();
-                foreach (Fire fire in s.Map.listerThings.ThingsOfDef(ThingDefOf.Fire).OfType<Fire>().ToList())
-                    fire.Destroy();
-                foreach (Room r in s.Map.regionGrid.AllRooms)
-                    r.TempTracker.EqualizeTemperature();
-                s.Map.skyManager.SkyManagerUpdate();
-                PlantFreshCrops(s);
-                ResetPawnVitals(s.OutdoorPawn);
-                ResetPawnVitals(s.IndoorPawn);
-                s.GeneratorFuel?.Refuel(75f);
+                foreach (SurvivalSetup s in setups)
+                {
+                    ctx.Require(s.Map.gameConditionManager.ActiveConditions.Count == 0 && s.Map.weatherDecider.ClearWeatherAllowed,
+                        $"Expected no active conditions and Clear weather available at {s.Name}.");
+                    s.Map.weatherDecider = new WeatherDecider(s.Map);
+                    s.Map.weatherManager.curWeather = s.Map.weatherManager.lastWeather = WeatherDefOf.Clear;
+                    s.Map.weatherManager.curWeatherAge = 0;
+                    s.Map.weatherManager.ResetSkyTargetLerpCache();
+                    foreach (Fire fire in s.Map.listerThings.ThingsOfDef(ThingDefOf.Fire).OfType<Fire>().ToList())
+                        fire.Destroy();
+                    foreach (Room r in s.Map.regionGrid.AllRooms)
+                        r.TempTracker.EqualizeTemperature();
+                    s.Map.skyManager.SkyManagerUpdate();
+                    PlantFreshCrops(s);
+                    ResetPawnVitals(s.OutdoorPawn);
+                    ResetPawnVitals(s.IndoorPawn);
+                    s.GeneratorFuel?.Refuel(75f);
+                }
+                ResetPawnVitals(awayCaravanPawn);
+                ResetPawnVitals(localCaravanPawn);
             }
-            ResetPawnVitals(awayCaravanPawn);
-            ResetPawnVitals(localCaravanPawn);
 
             Dictionary<string, SurvivalSiteAccumulator> acc = setups.ToDictionary(s => s.Name, _ => new SurvivalSiteAccumulator());
-            double awayCaravanMin = double.MaxValue, awayCaravanMax = double.MinValue;
-            double localCaravanMin = double.MaxValue, localCaravanMax = double.MinValue;
-
+            var awayCaravanTemperature = new TemperatureRange();
+            var localCaravanTemperature = new TemperatureRange();
+            ulong stream;
+            using (Rand.Block(weatherSeed))
+                stream = (ulong)getRandState.Invoke(null, null)!;
             const int totalWindowTicks = 120000; // 48 game hours
-            for (int t = 0; t < totalWindowTicks; t++)
+            const int batchTicks = 10000;
+            for (int batch = 0; batch < totalWindowTicks; batch += batchTicks)
             {
-                Find.TickManager.DoSingleTick();
-                if (t % 250 == 0)
+                Rand.PushState();
+                try
                 {
-                    foreach (SurvivalSetup s in setups)
+                    setRandState.Invoke(null, [stream]);
+                    for (int t = batch; t < batch + batchTicks; t++)
                     {
-                        s.Map.skyManager.SkyManagerUpdate();
-                        SurvivalSiteAccumulator a = acc[s.Name];
-                        float outC = s.Map.mapTemperature.OutdoorTemp;
-                        float inC = s.Room.Temperature;
-                        a.OutdoorSamples++;
-                        a.OutdoorSum += outC;
-                        a.OutdoorMin = Math.Min(a.OutdoorMin, outC);
-                        a.OutdoorMax = Math.Max(a.OutdoorMax, outC);
-                        a.IndoorSum += inC;
-                        a.IndoorMin = Math.Min(a.IndoorMin, inC);
-                        a.IndoorMax = Math.Max(a.IndoorMax, inC);
-                        if (s.Heater.operatingAtHighPower)
-                            a.HeaterHighPowerSamples++;
-                        a.MaxOutdoorHypo = Math.Max(a.MaxOutdoorHypo, HediffSeverity(s.OutdoorPawn, HediffDefOf.Hypothermia));
-                        a.MaxOutdoorHeat = Math.Max(a.MaxOutdoorHeat, HediffSeverity(s.OutdoorPawn, HediffDefOf.Heatstroke));
-                        a.MaxIndoorHypo = Math.Max(a.MaxIndoorHypo, HediffSeverity(s.IndoorPawn, HediffDefOf.Hypothermia));
-                        a.MaxIndoorHeat = Math.Max(a.MaxIndoorHeat, HediffSeverity(s.IndoorPawn, HediffDefOf.Heatstroke));
+                        Find.TickManager.DoSingleTick();
+                        if (t % 250 == 0)
+                        {
+                            foreach (SurvivalSetup s in setups)
+                            {
+                                s.Map.skyManager.SkyManagerUpdate();
+                                SurvivalSiteAccumulator a = acc[s.Name];
+                                float outC = s.Map.mapTemperature.OutdoorTemp;
+                                float inC = s.IndoorCell.GetRoom(s.Map).Temperature;
+                                a.OutdoorSamples++;
+                                a.OutdoorSum += outC;
+                                a.OutdoorMin = Math.Min(a.OutdoorMin, outC);
+                                a.OutdoorMax = Math.Max(a.OutdoorMax, outC);
+                                a.IndoorSum += inC;
+                                a.IndoorMin = Math.Min(a.IndoorMin, inC);
+                                a.IndoorMax = Math.Max(a.IndoorMax, inC);
+                                if (s.Heater.operatingAtHighPower)
+                                    a.HeaterHighPowerSamples++;
+                                a.MaxOutdoorHypo = Math.Max(a.MaxOutdoorHypo, HediffSeverity(s.OutdoorPawn, HediffDefOf.Hypothermia));
+                                a.MaxOutdoorHeat = Math.Max(a.MaxOutdoorHeat, HediffSeverity(s.OutdoorPawn, HediffDefOf.Heatstroke));
+                                a.MaxIndoorHypo = Math.Max(a.MaxIndoorHypo, HediffSeverity(s.IndoorPawn, HediffDefOf.Hypothermia));
+                                a.MaxIndoorHeat = Math.Max(a.MaxIndoorHeat, HediffSeverity(s.IndoorPawn, HediffDefOf.Heatstroke));
+                                if (!s.IndoorPawn.Dead && (!s.IndoorPawn.Spawned ||
+                                    !s.IndoorArea.Contains(s.IndoorPawn.Position)))
+                                    a.IndoorPawnAwaySamples++;
+                                if (!s.OutdoorPawn.Dead && (!s.OutdoorPawn.Spawned || s.OutdoorPawn.GetRoom()?.PsychologicallyOutdoors == false))
+                                    a.OutdoorPawnShelteredSamples++;
+                            }
+                            awayCaravanTemperature.Observe(awayCaravanPawn);
+                            localCaravanTemperature.Observe(localCaravanPawn);
+                        }
+                        if (t % 5000 == 0)
+                        {
+                            foreach (SurvivalSetup s in setups)
+                            {
+                                TopUpNeeds(s.OutdoorPawn);
+                                TopUpNeeds(s.IndoorPawn);
+                                s.GeneratorFuel?.Refuel(75f);
+                            }
+                            TopUpNeeds(awayCaravanPawn);
+                            TopUpNeeds(localCaravanPawn);
+                        }
                     }
-                    awayCaravanMin = Math.Min(awayCaravanMin, awayCaravanPawn.AmbientTemperature);
-                    awayCaravanMax = Math.Max(awayCaravanMax, awayCaravanPawn.AmbientTemperature);
-                    localCaravanMin = Math.Min(localCaravanMin, localCaravanPawn.AmbientTemperature);
-                    localCaravanMax = Math.Max(localCaravanMax, localCaravanPawn.AmbientTemperature);
+                    stream = (ulong)getRandState.Invoke(null, null)!;
                 }
-                if (t % 5000 == 0)
+                finally
                 {
-                    foreach (SurvivalSetup s in setups)
-                    {
-                        TopUpNeeds(s.OutdoorPawn);
-                        TopUpNeeds(s.IndoorPawn);
-                        s.GeneratorFuel?.Refuel(75f);
-                    }
-                    TopUpNeeds(awayCaravanPawn);
-                    TopUpNeeds(localCaravanPawn);
+                    Rand.PopState();
                 }
-                if (t > 0 && t % 10000 == 0)
-                    await ctx.WaitFrames(1);
+
+                int expectedTick = startTick + batch + batchTicks;
+                Find.TickManager.Pause();
+                await ctx.WaitFrames(1);
+                ctx.Require(GenTicks.TicksGame == expectedTick, $"Expected {window} tick {expectedTick}, got {GenTicks.TicksGame}.");
             }
 
             List<SurvivalSiteSummary> siteSummaries = [];
@@ -528,18 +669,16 @@ public static class ReleaseBenchmarkSteps
                     MaxOutdoorHypothermia: a.MaxOutdoorHypo,
                     MaxOutdoorHeatstroke: a.MaxOutdoorHeat,
                     MaxIndoorHypothermia: a.MaxIndoorHypo,
-                    MaxIndoorHeatstroke: a.MaxIndoorHeat));
+                    MaxIndoorHeatstroke: a.MaxIndoorHeat,
+                    IndoorPawnAwaySamples: a.IndoorPawnAwaySamples,
+                    OutdoorPawnShelteredSamples: a.OutdoorPawnShelteredSamples));
             }
-            windows.Add(new SurvivalWindowResult(window.Item1, siteSummaries, awayCaravanMin, awayCaravanMax, localCaravanMin, localCaravanMax));
+            windows.Add(new SurvivalWindowResult(window, startTick, startAbsTick, weatherSeed, siteSummaries,
+                awayCaravanTemperature.Min, awayCaravanTemperature.Max, localCaravanTemperature.Min, localCaravanTemperature.Max));
         }
 
-        if (!awayCaravan.Destroyed)
-            awayCaravan.Destroy();
-        if (!localCaravan.Destroyed)
-            localCaravan.Destroy();
-        await ctx.WaitFrames(2);
-
-        SurvivalReport report = new(modeLabel, LocalWeatherLoaded, windows);
+        SurvivalReport report = new(modeLabel, LocalWeatherLoaded, BetaSeed, ElapsedWeatherMatrix.WorldgenSeed,
+            awayTileId, sites["temperate coast"].tileId, windows, deaths, blockedIncidents);
         string outPath = Path.Combine(GenFilePaths.SaveDataFolderPath, "survival-report.json");
         File.WriteAllText(outPath, JsonSerializer.Serialize(report, JsonOptions));
         foreach (var w in windows)
@@ -552,11 +691,35 @@ public static class ReleaseBenchmarkSteps
                             $"hypo={s.MaxOutdoorHypothermia:F3} heat={s.MaxOutdoorHeatstroke:F3} dead={s.OutdoorPawnDead}/{s.IndoorPawnDead}");
             }
         }
+        int deadCount = trackedPawns.Keys.Count(pawn => pawn.Dead);
+        ctx.Assert(deadCount == deaths.Count, $"Expected {deadCount} recorded fixture-pawn deaths, got {deaths.Count}.");
+        ctx.Assert(deaths.All(death => death.Tile >= 0 && (death.MapId != null || death.CaravanId != null) &&
+            (death.Damage != null || death.Hediff != null)),
+            "A fixture-pawn death lacked a game-reported cause or location. See survival-report.json.");
     }
+
+    private sealed class TemperatureRange
+    {
+        internal double? Min, Max;
+
+        internal void Observe(Pawn pawn)
+        {
+            if (pawn.Dead)
+                return;
+            float temperature = pawn.AmbientTemperature;
+            Min = Math.Min(Min ?? temperature, temperature);
+            Max = Math.Max(Max ?? temperature, temperature);
+        }
+    }
+
+    private sealed record PawnDeath(string Window, string Role, string Pawn, int GameTick, int AbsTick,
+        int Tile, int? MapId, string? Cell, int? CaravanId, string? Damage, string? Instigator,
+        string? Hediff, float AmbientC, string Health);
 
     private sealed record SurvivalSetup(
         string Name, Map Map, List<(IntVec3 Cell, ThingDef Def)> CropSlots, List<Plant> Crops,
-        Pawn OutdoorPawn, Pawn IndoorPawn, Room Room, CompTempControl Heater, CompRefuelable? GeneratorFuel);
+        Pawn OutdoorPawn, Pawn IndoorPawn, IntVec3 IndoorCell, CellRect IndoorArea,
+        CompTempControl Heater, CompRefuelable? GeneratorFuel);
 
     private static SurvivalSetup BuildSurvivalRig(PickleContext ctx, string name, Map map)
     {
@@ -666,7 +829,8 @@ public static class ReleaseBenchmarkSteps
 
         map.powerNetManager.UpdatePowerNetsAndConnections_First();
         map.regionAndRoomUpdater.RebuildAllRegionsAndRooms();
-        Room room = new IntVec3(origin.x + 1, 0, origin.z + 1).GetRoom(map);
+        IntVec3 indoorCell = new(origin.x + 1, 0, origin.z + 1);
+        Room room = indoorCell.GetRoom(map);
         ctx.Require(room != null && !room.PsychologicallyOutdoors, $"Expected enclosed room on {name}.");
 
         Zone_Growing zone = new(map.zoneManager);
@@ -689,10 +853,11 @@ public static class ReleaseBenchmarkSteps
         outdoorPawn.drafter.Drafted = true;
 
         Pawn indoorPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-        GenSpawn.Spawn(indoorPawn, new IntVec3(origin.x + 1, 0, origin.z + 2), map);
+        GenSpawn.Spawn(indoorPawn, indoorCell + IntVec3.North, map);
         indoorPawn.drafter.Drafted = true;
 
-        return new SurvivalSetup(name, map, cropSlots, [], outdoorPawn, indoorPawn, room!, heater, genFuel);
+        CellRect indoorArea = new(origin.x + 1, origin.z + 1, 3, 3);
+        return new SurvivalSetup(name, map, cropSlots, [], outdoorPawn, indoorPawn, indoorCell, indoorArea, heater, genFuel);
     }
 
     private static void PlantFreshCrops(SurvivalSetup s)
@@ -737,7 +902,7 @@ public static class ReleaseBenchmarkSteps
 
     private sealed class SurvivalSiteAccumulator
     {
-        internal int OutdoorSamples, HeaterHighPowerSamples;
+        internal int OutdoorSamples, HeaterHighPowerSamples, IndoorPawnAwaySamples, OutdoorPawnShelteredSamples;
         internal double OutdoorSum, OutdoorMin = double.MaxValue, OutdoorMax = double.MinValue;
         internal double IndoorSum, IndoorMin = double.MaxValue, IndoorMax = double.MinValue;
         internal float MaxOutdoorHypo, MaxOutdoorHeat, MaxIndoorHypo, MaxIndoorHeat;
@@ -748,13 +913,16 @@ public static class ReleaseBenchmarkSteps
         double IndoorMinC, double IndoorMeanC, double IndoorMaxC, double HeaterHighPowerPct,
         int AliveCrops, int TotalCrops, double MeanCropGrowth,
         bool OutdoorPawnDead, bool IndoorPawnDead,
-        float MaxOutdoorHypothermia, float MaxOutdoorHeatstroke, float MaxIndoorHypothermia, float MaxIndoorHeatstroke);
+        float MaxOutdoorHypothermia, float MaxOutdoorHeatstroke, float MaxIndoorHypothermia, float MaxIndoorHeatstroke,
+        int IndoorPawnAwaySamples, int OutdoorPawnShelteredSamples);
 
-    private sealed record SurvivalWindowResult(
-        string Window, List<SurvivalSiteSummary> Sites,
-        double AwayCaravanMinC, double AwayCaravanMaxC, double LocalCaravanMinC, double LocalCaravanMaxC);
+    private sealed record SurvivalWindowResult(string Window, int StartGameTick, int StartAbsTick, int WeatherSeed,
+        List<SurvivalSiteSummary> Sites, double? AwayCaravanMinC, double? AwayCaravanMaxC,
+        double? LocalCaravanMinC, double? LocalCaravanMaxC);
 
-    private sealed record SurvivalReport(string Mode, bool LocalWeatherLoaded, List<SurvivalWindowResult> Windows);
+    private sealed record SurvivalReport(string Mode, bool LocalWeatherLoaded, string World, int WorldgenSeed,
+        int AwayTile, int LocalTile, List<SurvivalWindowResult> Windows, List<PawnDeath> Deaths,
+        SortedDictionary<string, int> BlockedIncidents);
 
     // ---- 3. Save lifecycle helpers ----
 

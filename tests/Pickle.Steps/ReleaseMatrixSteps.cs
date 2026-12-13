@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using HarmonyLib;
 using Planetsmith;
+using LocalWeatherReleaseChecks;
 using RimWorld;
 using RimWorld.Planet;
 using RimWorks.Pickle;
@@ -22,10 +23,8 @@ namespace PlanetsmithLocalWeather.Tests;
 [PickleSteps]
 public static class ReleaseMatrixSteps
 {
-    private const string Seed = "local-weather-parity-beta";
+    private const string Seed = ElapsedWeatherMatrix.WorldSeed;
     private const int MapSize = 75;
-    private const int StepTicks = 250; // 0.1 game hour
-    private const double HoursPerStep = StepTicks / (double)GenDate.TicksPerHour;
     private const int Hour = GenDate.TicksPerHour;
     private const int HoursPerYear = GenDate.TicksPerYear / Hour;
     private const int FirstStudyYear = GenDate.DefaultStartingYear + 1;
@@ -34,9 +33,6 @@ public static class ReleaseMatrixSteps
     private static readonly FieldInfo scrollPosField = AccessTools.DeclaredField(typeof(WITab_Terrain), "scrollPosition");
     private static readonly FieldInfo activeTipsField = AccessTools.DeclaredField(typeof(TooltipHandler), "activeTips");
     private static readonly FieldInfo fireDangerField = AccessTools.DeclaredField(typeof(FireWatcher), "fireDanger");
-    private static readonly FieldInfo curWeatherDurationField = AccessTools.DeclaredField(typeof(WeatherDecider), "curWeatherDuration");
-    private static readonly FieldInfo rainAllowedAgainField = AccessTools.DeclaredField(typeof(WeatherDecider), "ticksWhenRainAllowedAgain");
-    private static readonly MethodInfo chooseNextWeatherMethod = AccessTools.DeclaredMethod(typeof(WeatherDecider), "ChooseNextWeather");
     private static readonly MethodInfo oddsMethod = AccessTools.DeclaredMethod(typeof(WeatherDecider), "CurrentWeatherCommonality");
     private static readonly MethodInfo offsetMethod = AccessTools.DeclaredMethod(typeof(GenTemperature), "OffsetFromSunCycle");
 
@@ -46,7 +42,6 @@ public static class ReleaseMatrixSteps
     private static Harmony? pointerHarmony;
     private static CGPoint? savedOsCursor;
 
-    private static readonly Dictionary<string, PlanetTile> archetypes = [];
     private static readonly List<PlanetTile> forestSample = [];
     private static readonly Dictionary<string, PlanetTile> tempSites = [];
 
@@ -371,373 +366,113 @@ public static class ReleaseMatrixSteps
 
     // ---- 2. Elapsed weather matrix across six climate archetypes ----
 
-    [Given("the release-matrix world and six climate archetypes", TimeoutSeconds = 170)]
-    public static async Task StartWeatherMatrixWorld(PickleContext ctx)
+    [Then("I run the paired elapsed weather matrix with all four release setups", TimeoutSeconds = 300)]
+    public static async Task VerifyElapsedWeatherMatrix(PickleContext ctx)
     {
-        PrepareControls();
-        Settings.ApplyPreset(WeatherPreset.Balanced);
-        await GenerateWorldAndStartColony(ctx, Seed, () =>
-        {
-            archetypes.Clear();
-            PlanetLayer surface = Find.WorldGrid.Surface;
-            List<(PlanetTile Tile, Tile Data, TileClimate Climate)> rainNorth = [];
-            List<(PlanetTile Tile, TileClimate Climate)> rainSouth = [];
-            List<(PlanetTile Tile, TileClimate Climate)> coldCoast = [];
-            List<(PlanetTile Tile, TileClimate Climate)> desertCoast = [];
-            List<(PlanetTile Tile, Tile Data, TileClimate Climate)> mixedSnow = [];
-
-            for (int i = 0; i < surface.TilesCount; i++)
-            {
-                PlanetTile tile = new(i);
-                Tile data = surface.Tiles[i];
-                if (data.WaterCovered || data.PrimaryBiome == null ||
-                    !TileClimateReader.TryGetTileClimate(tile, out TileClimate climate))
-                    continue;
-
-                bool settleable = TileFinder.IsValidTileForNewSettlement(tile);
-                bool allowsRain = KnownWeather.BiomeAllowsRain(data.PrimaryBiome, climate.AnnualRainfallMm);
-                bool allowsFog = KnownWeather.BiomeAllowsFog(data.PrimaryBiome, climate.AnnualRainfallMm);
-                float lat = Find.WorldGrid.LongLatOf(tile).y;
-
-                if (settleable && data.PrimaryBiome == BiomeDefOf.TropicalRainforest && allowsRain &&
-                    climate.Has(ClimateFields.MonsoonShare | ClimateFields.SeasonalTemperatures | ClimateFields.CoastalAnomaly) &&
-                    climate.WinterMinimumCelsius >= 8f && climate.CoastalAnomaly >= 0f)
-                {
-                    rainNorth.Add((tile, data, climate));
-                }
-
-                if (settleable && lat < -8f && allowsRain &&
-                    climate.Has(ClimateFields.MonsoonShare | ClimateFields.SeasonalTemperatures) &&
-                    climate.MonsoonShare >= 0.45f && climate.WinterMinimumCelsius >= 5f)
-                {
-                    rainSouth.Add((tile, climate));
-                }
-
-                if (settleable && allowsFog && climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence) &&
-                    climate.CoastalAnomaly <= -0.5f && climate.AnnualMeanCelsius < 18f)
-                {
-                    coldCoast.Add((tile, climate));
-                }
-
-                if (data.PrimaryBiome == BiomeDefOf.Desert && !allowsFog &&
-                    climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence) &&
-                    climate.CoastalAnomaly <= -0.4f)
-                {
-                    desertCoast.Add((tile, climate));
-                }
-
-                if (settleable && allowsRain &&
-                    climate.Has(ClimateFields.MonsoonShare | ClimateFields.AnnualTemperature))
-                {
-                    float amp = Math.Abs(GenTemperature.SeasonalShiftAmplitudeAt(tile));
-                    if (amp >= 4f && climate.AnnualMeanCelsius - amp <= -2f && climate.AnnualMeanCelsius + amp >= 12f)
-                        mixedSnow.Add((tile, data, climate));
-                }
-            }
-
-            var high = rainNorth.Where(c => c.Climate.MonsoonShare >= 0.60f).ToList();
-            var low = rainNorth.Where(c => c.Climate.MonsoonShare <= 0.05f).ToList();
-            float bestDiff = float.MaxValue;
-            foreach (var h in high)
-            {
-                foreach (var l in low)
-                {
-                    float diff = Math.Abs(h.Climate.AnnualRainfallMm - l.Climate.AnnualRainfallMm);
-                    if (diff < bestDiff)
-                    {
-                        bestDiff = diff;
-                        archetypes["tropical_monsoon"] = h.Tile;
-                        archetypes["non_monsoon_control"] = l.Tile;
-                    }
-                }
-            }
-
-            archetypes["southern_monsoon"] = rainSouth.OrderByDescending(c => c.Climate.MonsoonShare).First().Tile;
-            archetypes["cold_coast"] = coldCoast.OrderBy(c => c.Climate.CoastalAnomaly).ThenBy(c => c.Climate.AnnualMeanCelsius).First().Tile;
-            archetypes["desert_coast"] = desertCoast.OrderBy(c => c.Climate.CoastalAnomaly).First().Tile;
-            archetypes["mixed_snow_rain"] = mixedSnow.OrderByDescending(c => c.Climate.MonsoonShare).First().Tile;
-
-            foreach (var (name, tile) in archetypes)
-            {
-                ctx.Require(tile.Valid, $"Missing archetype {name}.");
-                TileClimateReader.TryGetTileClimate(tile, out TileClimate c);
-                Vector2 ll = Find.WorldGrid.LongLatOf(tile);
-                Log.Message($"[Local Weather matrix] site {name}: tile {tile.tileId} ({ll.x:F2}°, {ll.y:F2}°) {tile.Tile.PrimaryBiome.defName} " +
-                            $"rain={c.AnnualRainfallMm:F0}mm mean={c.AnnualMeanCelsius:F1}°C share={c.MonsoonShare:P1} coast={c.CoastalAnomaly:F2}");
-            }
-            return archetypes["tropical_monsoon"];
-        });
-    }
-
-    [Then("a 60-day smoke and 5-year elapsed weather matrix matches the expected seasonal, coastal, desert, snow, storm and fire-relief behavior", TimeoutSeconds = 180)]
-    public static void VerifyElapsedWeatherMatrix(PickleContext ctx)
-    {
-        List<Map> extraMaps = [];
+        var settings = CaptureSettings();
         try
         {
-            Dictionary<string, Map> maps = new() { ["tropical_monsoon"] = Find.CurrentMap };
-            foreach (var (name, tile) in archetypes)
+            PrepareControls();
+            ApplyStudyPreset(ctx, WeatherPreset.ApiOnly);
+            await GenerateWorldAndStartColony(ctx, Seed, () => ElapsedWeatherMatrix.FirstTile);
+            var maps = ElapsedWeatherMatrix.OpenMaps(ctx);
+            List<ElapsedWeatherMatrix.Row> rows = [];
+            foreach (WeatherPreset preset in new[] { WeatherPreset.ApiOnly, WeatherPreset.Balanced, WeatherPreset.Realistic, WeatherPreset.Extreme })
             {
-                if (maps.ContainsKey(name))
-                    continue;
-                if (Find.WorldObjects.MapParentAt(tile) == null)
-                    SettleUtility.AddNewHome(tile, Faction.OfPlayer);
-                Map m = GetOrGenerateMapUtility.GetOrGenerateMap(tile, new IntVec3(MapSize, 1, MapSize), null);
-                extraMaps.Add(m);
-                maps[name] = m;
+                ApplyStudyPreset(ctx, preset);
+                rows.AddRange(ElapsedWeatherMatrix.Measure(preset.ToString(), maps));
             }
+            ElapsedWeatherMatrix.WriteReport("weather-matrix-present.json", rows);
 
-            foreach (var (name, map) in maps)
+            ApplyStudyPreset(ctx, WeatherPreset.Balanced);
+            CheckFireRelief(ctx, maps["tropical_monsoon"]);
+
+            List<string> failures = [];
+            var baselines = rows.Where(r => r.Preset == nameof(WeatherPreset.ApiOnly) && r.ElapsedYear == 0)
+                .ToDictionary(r => (r.Site, r.WeatherSeed));
+            foreach (var balanced in rows.Where(r => r.Preset == nameof(WeatherPreset.Balanced) && r.ElapsedYear == 0))
             {
-                MatrixRun smokeCtrl = RunWeatherMatrix(map, 60, enabled: false, seed: 5122);
-                MatrixRun smokeBal = RunWeatherMatrix(map, 60, enabled: true, seed: 5122);
-                MatrixRun ctrl5y = RunWeatherMatrix(map, 300, enabled: false, seed: 5122);
-                MatrixRun bal5y = RunWeatherMatrix(map, 300, enabled: true, seed: 5122);
-
-                LogMatrixRow(name, "60d", smokeCtrl, smokeBal);
-                LogMatrixRow(name, "5y", ctrl5y, bal5y);
-
-                switch (name)
+                var control = baselines[(balanced.Site, balanced.WeatherSeed)];
+                double drift = balanced.RainPct - control.RainPct;
+                bool passed = balanced.Site switch
                 {
-                    case "tropical_monsoon":
-                    case "southern_monsoon":
-                        ctx.Assert(bal5y.SeparationPoints >= 5.0 && Math.Abs(bal5y.AnnualRainPct - ctrl5y.AnnualRainPct) <= 2.5,
-                            $"{name} 5y failed: sep={bal5y.SeparationPoints:F2}, drift={bal5y.AnnualRainPct - ctrl5y.AnnualRainPct:F2}");
-                        break;
-                    case "non_monsoon_control":
-                        ctx.Assert(Math.Abs(bal5y.AnnualRainPct - ctrl5y.AnnualRainPct) < 0.01 &&
-                                   Math.Abs(bal5y.SeparationPoints - ctrl5y.SeparationPoints) < 0.01,
-                            $"{name} should match API-only control: {bal5y.AnnualRainPct:F2} vs {ctrl5y.AnnualRainPct:F2}");
-                        break;
-                    case "cold_coast":
-                        ctx.Assert(bal5y.FogHours > ctrl5y.FogHours,
-                            $"cold_coast Fog should rise under Balanced: {bal5y.FogHours:F1}h vs {ctrl5y.FogHours:F1}h");
-                        break;
-                    case "desert_coast":
-                        ctx.Assert(bal5y.FogHours == 0 && ctrl5y.FogHours == 0,
-                            $"desert_coast Fog must stay 0h: bal={bal5y.FogHours:F1}, ctrl={ctrl5y.FogHours:F1}");
-                        break;
-                    case "mixed_snow_rain":
-                        ctx.Assert(bal5y.SnowHours > 0 && Math.Abs(bal5y.SnowHours - ctrl5y.SnowHours) < ctrl5y.SnowHours * 0.25 + 20,
-                            $"mixed_snow_rain snow hours: bal={bal5y.SnowHours:F1}, ctrl={ctrl5y.SnowHours:F1}");
-                        break;
-                }
+                    "tropical_monsoon" or "southern_monsoon" =>
+                        balanced.SeparationPoints >= 5.0 && Math.Abs(drift) <= 2.0,
+                    "non_monsoon_control" => Math.Abs(drift) < 0.01 &&
+                        Math.Abs((balanced.SeparationPoints - control.SeparationPoints) ?? double.NaN) < 0.01,
+                    "cold_coast" => balanced.FogHours > control.FogHours,
+                    "desert_coast" => balanced.FogHours == 0 && control.FogHours == 0,
+                    "mixed_snow_rain" => balanced.SnowHours > 0 &&
+                        Math.Abs(balanced.SnowHours - control.SnowHours) < control.SnowHours * 0.25 + 20,
+                    _ => throw new InvalidOperationException($"Unexpected weather site {balanced.Site}"),
+                };
+                if (!passed)
+                    failures.Add($"{balanced.Site} seed {balanced.WeatherSeed}: Balanced drift={drift:+0.00;-0.00;0.00} points, " +
+                        $"separation={balanced.SeparationPoints:F2} (API-only {control.SeparationPoints:F2}), " +
+                        $"fog={balanced.FogHours:F1}/{control.FogHours:F1}h, snow={balanced.SnowHours:F1}/{control.SnowHours:F1}h");
             }
-
-            // Fire-relief bypass check on tropical_monsoon in dry season.
-            Map monsoon = maps["tropical_monsoon"];
-            int savedTicks = Find.TickManager.TicksGame;
-            float savedFire = (float)fireDangerField.GetValue(monsoon.fireWatcher)!;
-            try
-            {
-                Settings.ApplyPreset(WeatherPreset.Balanced);
-                int dryTick = FindExtremePhaseTick(monsoon.Tile, savedTicks, summer: false);
-                Find.TickManager.DebugSetTicksGame(dryTick);
-                fireDangerField.SetValue(monsoon.fireWatcher, 120f);
-                WeatherDef rain = WeatherDef.Named("Rain");
-                float withFire = (float)oddsMethod.Invoke(monsoon.weatherDecider, [rain])!;
-                float unpatched = UnpatchedOdds(monsoon.weatherDecider, rain);
-                ctx.Assert(Math.Abs(withFire - unpatched) < 1e-4f,
-                    $"Fire relief should keep unpatched rain odds in dry season: {withFire} vs {unpatched}.");
-                Log.Message($"[Local Weather matrix] fire relief dry-season Rain odds: {withFire:F3} (unpatched {unpatched:F3})");
-            }
-            finally
-            {
-                fireDangerField.SetValue(monsoon.fireWatcher, savedFire);
-                Find.TickManager.DebugSetTicksGame(savedTicks);
-            }
+            ctx.Assert(failures.Count == 0, "Weather matrix targets missed: " + string.Join("; ", failures));
         }
         finally
         {
-            Settings.ApplyPreset(WeatherPreset.Balanced);
-            foreach (Map m in extraMaps)
-            {
-                MapParent parent = m.Parent;
-                Current.Game.DeinitAndRemoveMap(m, notifyPlayer: false);
-                if (parent != null && Find.WorldObjects.Contains(parent))
-                    Find.WorldObjects.Remove(parent);
-            }
+            await RestoreStudy(ctx, settings);
         }
     }
 
-    private sealed class MatrixSeason
+    private static void CheckFireRelief(PickleContext ctx, Map monsoon)
     {
-        internal double TotalHours, RainHours, FogHours, SnowHours, StormHours, RainRateH, SnowRateH, DaylightH, DarkH;
-        internal double TotalDryH, LongestDryH;
-        internal int DrySpells;
-        internal readonly Dictionary<string, int> Starts = new(StringComparer.Ordinal);
-        internal readonly Dictionary<string, double> Hours = new(StringComparer.Ordinal);
-    }
-
-    private sealed class MatrixRun
-    {
-        internal readonly MatrixSeason Summer = new();
-        internal readonly MatrixSeason Winter = new();
-        internal double AnnualHours => Summer.TotalHours + Winter.TotalHours;
-        internal double AnnualRainPct => AnnualHours > 0 ? 100.0 * (Summer.RainHours + Winter.RainHours) / AnnualHours : 0.0;
-        internal double SummerRainPct => Summer.TotalHours > 0 ? 100.0 * Summer.RainHours / Summer.TotalHours : 0.0;
-        internal double WinterRainPct => Winter.TotalHours > 0 ? 100.0 * Winter.RainHours / Winter.TotalHours : 0.0;
-        internal double SeparationPoints => SummerRainPct - WinterRainPct;
-        internal double FogHours => Summer.FogHours + Winter.FogHours;
-        internal double SnowHours => Summer.SnowHours + Winter.SnowHours;
-    }
-
-    private static MatrixRun RunWeatherMatrix(Map map, int days, bool enabled, int seed)
-    {
-        MatrixRun run = new();
-        WeatherManager manager = map.weatherManager;
-        WeatherDecider decider = map.weatherDecider;
-
         int savedTicks = Find.TickManager.TicksGame;
-        WeatherDef savedCur = manager.curWeather;
-        WeatherDef savedLast = manager.lastWeather;
-        int savedAge = manager.curWeatherAge;
-        int savedDuration = (int)curWeatherDurationField.GetValue(decider)!;
-        object savedRainTick = rainAllowedAgainField.GetValue(decider)!;
-
-        Settings.SeasonalRain = enabled;
-        Settings.CoastalFog = enabled;
-        Rand.PushState(seed);
+        float savedFire = (float)fireDangerField.GetValue(monsoon.fireWatcher)!;
         try
         {
-            int simTicks = savedTicks + 10 * GenDate.TicksPerDay;
-            Find.TickManager.DebugSetTicksGame(simTicks);
+            Find.TickManager.DebugSetTicksGame(FindExtremePhaseTick(monsoon.Tile, ElapsedWeatherMatrix.StartGameTick, summer: false));
             Find.World.tileTemperatures.ClearCaches();
-            rainAllowedAgainField.SetValue(decider, 0);
-            WeatherDef initial = (WeatherDef)chooseNextWeatherMethod.Invoke(decider, null)!;
-            manager.lastWeather = initial;
-            manager.curWeather = initial;
-            manager.curWeatherAge = 0;
-            curWeatherDurationField.SetValue(decider, initial.durationRange.RandomInRange);
-
-            int totalSteps = days * (GenDate.TicksPerDay / StepTicks);
-            bool prevSummer = IsSummer(map.Tile);
-            bool inDry = KnownWeather.FeatureFor(manager.curWeather) != WeatherFeature.SeasonalRain;
-            double curDryH = 0.0;
-            Increment(prevSummer ? run.Summer.Starts : run.Winter.Starts, manager.curWeather.defName, 1);
-
-            for (int step = 0; step < totalSteps; step++)
-            {
-                simTicks += StepTicks;
-                Find.TickManager.DebugSetTicksGame(simTicks);
-                Find.World.tileTemperatures.WorldComponentTick();
-                manager.curWeatherAge += StepTicks;
-
-                bool summer = IsSummer(map.Tile);
-                if (summer != prevSummer)
-                {
-                    if (inDry && curDryH > 0.0)
-                    {
-                        CloseDry(prevSummer ? run.Summer : run.Winter, curDryH);
-                        curDryH = 0.0;
-                    }
-                    prevSummer = summer;
-                }
-
-                MatrixSeason s = summer ? run.Summer : run.Winter;
-                WeatherDef cur = manager.curWeather;
-                s.TotalHours += HoursPerStep;
-                Increment(s.Hours, cur.defName, HoursPerStep);
-
-                bool isRain = KnownWeather.FeatureFor(cur) == WeatherFeature.SeasonalRain;
-                if (isRain)
-                {
-                    s.RainHours += HoursPerStep;
-                    if (inDry && curDryH > 0.0)
-                    {
-                        CloseDry(s, curDryH);
-                        curDryH = 0.0;
-                    }
-                    inDry = false;
-                }
-                else
-                {
-                    inDry = true;
-                    curDryH += HoursPerStep;
-                }
-
-                if (cur == KnownWeather.FogDef)
-                    s.FogHours += HoursPerStep;
-                if (cur.snowRate > 0f)
-                    s.SnowHours += HoursPerStep;
-                if (cur.defName is "RainyThunderstorm" or "DryThunderstorm")
-                    s.StormHours += HoursPerStep;
-
-                s.RainRateH += manager.RainRate * HoursPerStep;
-                s.SnowRateH += manager.SnowRate * HoursPerStep;
-                if (GenCelestial.CelestialSunGlow(map.Tile, GenTicks.TicksAbs) > 0.5f)
-                    s.DaylightH += HoursPerStep;
-                else
-                    s.DarkH += HoursPerStep;
-
-                int duration = (int)curWeatherDurationField.GetValue(decider)!;
-                if (map.fireWatcher.LargeFireDangerPresent ||
-                    !cur.temperatureRange.Includes(map.mapTemperature.OutdoorTemp) ||
-                    (ModsConfig.AnomalyActive && map.gameConditionManager.BrightnessChanging))
-                {
-                    duration = (int)(duration * 0.25f);
-                }
-
-                if (manager.curWeatherAge > duration)
-                {
-                    WeatherDef next = (WeatherDef)chooseNextWeatherMethod.Invoke(decider, null)!;
-                    manager.lastWeather = cur;
-                    manager.curWeather = next;
-                    manager.curWeatherAge = 0;
-                    curWeatherDurationField.SetValue(decider, next.durationRange.RandomInRange);
-                    Increment(s.Starts, next.defName, 1);
-                }
-            }
-
-            if (inDry && curDryH > 0.0)
-                CloseDry(prevSummer ? run.Summer : run.Winter, curDryH);
-
-            return run;
+            fireDangerField.SetValue(monsoon.fireWatcher, 120f);
+            WeatherDef rain = WeatherDef.Named("Rain");
+            float withFire = (float)oddsMethod.Invoke(monsoon.weatherDecider, [rain])!;
+            float unpatched = UnpatchedOdds(monsoon.weatherDecider, rain);
+            ctx.Assert(Math.Abs(withFire - unpatched) < 1e-4f,
+                $"Fire relief should keep unpatched rain odds in dry season: {withFire} vs {unpatched}.");
+            Log.Message($"[Local Weather matrix] fire relief dry-season Rain odds: {withFire:F3} (unpatched {unpatched:F3})");
         }
         finally
         {
-            Rand.PopState();
-            Settings.ApplyPreset(WeatherPreset.Balanced);
-            manager.curWeather = savedCur;
-            manager.lastWeather = savedLast;
-            manager.curWeatherAge = savedAge;
-            curWeatherDurationField.SetValue(decider, savedDuration);
-            rainAllowedAgainField.SetValue(decider, savedRainTick);
+            fireDangerField.SetValue(monsoon.fireWatcher, savedFire);
             Find.TickManager.DebugSetTicksGame(savedTicks);
             Find.World.tileTemperatures.ClearCaches();
         }
     }
 
-    private static void LogMatrixRow(string site, string span, MatrixRun ctrl, MatrixRun bal)
+    private static void ApplyStudyPreset(PickleContext ctx, WeatherPreset preset)
     {
-        double meanDryCtrlW = ctrl.Winter.DrySpells > 0 ? ctrl.Winter.TotalDryH / ctrl.Winter.DrySpells : 0;
-        double meanDryBalW = bal.Winter.DrySpells > 0 ? bal.Winter.TotalDryH / bal.Winter.DrySpells : 0;
-        Log.Message(
-            $"[Local Weather matrix] {site} {span} | " +
-            $"API-only: ann={ctrl.AnnualRainPct:F2}% S/W={ctrl.SummerRainPct:F2}/{ctrl.WinterRainPct:F2}% (sep={ctrl.SeparationPoints:+0.00;-0.00}) " +
-            $"fog={ctrl.FogHours:F1}h snow={ctrl.SnowHours:F1}h storm={ctrl.Summer.StormHours + ctrl.Winter.StormHours:F1}h " +
-            $"rainRateH={ctrl.Summer.RainRateH + ctrl.Winter.RainRateH:F1} snowRateH={ctrl.Summer.SnowRateH + ctrl.Winter.SnowRateH:F1} " +
-            $"dryW={meanDryCtrlW:F1}h(max {ctrl.Winter.LongestDryH:F1}h) day/dark={ctrl.Summer.DaylightH + ctrl.Winter.DaylightH:F0}/{ctrl.Summer.DarkH + ctrl.Winter.DarkH:F0}h starts={FormatStarts(ctrl)} | " +
-            $"Balanced: ann={bal.AnnualRainPct:F2}% S/W={bal.SummerRainPct:F2}/{bal.WinterRainPct:F2}% (sep={bal.SeparationPoints:+0.00;-0.00}) " +
-            $"fog={bal.FogHours:F1}h snow={bal.SnowHours:F1}h storm={bal.Summer.StormHours + bal.Winter.StormHours:F1}h " +
-            $"rainRateH={bal.Summer.RainRateH + bal.Winter.RainRateH:F1} snowRateH={bal.Summer.SnowRateH + bal.Winter.SnowRateH:F1} " +
-            $"dryW={meanDryBalW:F1}h(max {bal.Winter.LongestDryH:F1}h) day/dark={bal.Summer.DaylightH + bal.Winter.DaylightH:F0}/{bal.Summer.DarkH + bal.Winter.DarkH:F0}h starts={FormatStarts(bal)}");
+        Settings.ApplyPreset(preset);
+        const WeatherCapabilities queries = WeatherCapabilities.TileClimate | WeatherCapabilities.Seasons |
+            WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers;
+        const WeatherCapabilities gameplay = WeatherCapabilities.SeasonalRain | WeatherCapabilities.CoastalFog |
+            WeatherCapabilities.DailyTemperature;
+        WeatherCapabilities expected = preset == WeatherPreset.ApiOnly ? queries : queries | gameplay;
+        ctx.Require(Settings.Preset == preset && LocalWeatherAPI.Capabilities.Active == expected,
+            $"Expected {preset} with {expected}, got {Settings.Preset} with {LocalWeatherAPI.Capabilities.Active}.");
+        Log.Message($"[Local Weather release] {preset} active capabilities: {expected}");
+    }
 
-        static string FormatStarts(MatrixRun r)
-        {
-            var keys = r.Summer.Starts.Keys.Union(r.Winter.Starts.Keys).OrderBy(k => k);
-            return string.Join(",", keys.Select(k =>
-                $"{k}:{r.Summer.Starts.GetValueOrDefault(k)}/{r.Winter.Starts.GetValueOrDefault(k)}"));
-        }
+    private static (FieldInfo Field, object? Value)[] CaptureSettings() =>
+        typeof(LocalWeatherSettings).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic |
+            BindingFlags.DeclaredOnly).Select(field => (field, field.GetValue(Settings))).ToArray();
+
+    private static async Task RestoreStudy(PickleContext ctx, (FieldInfo Field, object? Value)[] settings)
+    {
+        foreach (var (field, value) in settings)
+            field.SetValue(Settings, value);
+        GenScene.GoToMainMenu();
+        await ctx.WaitUntil(() => Current.ProgramState == ProgramState.Entry && Current.Game == null &&
+            !LongEventHandler.AnyEventNowOrWaiting, 30f);
     }
 
     // ---- 3. Wider presets hourly farming and cold exposure ----
 
-    [Given("the release-matrix world for wider-preset evaluation", TimeoutSeconds = 170)]
-    public static async Task StartWiderPresetWorld(PickleContext ctx)
-    {
-        PrepareControls();
-        await GenerateWorldAndStartColony(ctx, Seed, () =>
+    private static Task StartWiderPresetWorld(PickleContext ctx) =>
+        GenerateWorldAndStartColony(ctx, Seed, () =>
         {
             forestSample.Clear();
             tempSites.Clear();
@@ -761,68 +496,79 @@ public static class ReleaseMatrixSteps
                 .OrderByDescending(t => t.Climate.Continentality).ThenBy(t => t.Climate.AridityRatio).First().Tile;
 
             const int sampleCount = 150;
-            foreach (int i in Enumerable.Range(0, Math.Min(sampleCount, forest.Count)))
-                forestSample.Add(forest[(int)((long)i * (forest.Count - 1) / (Math.Min(sampleCount, forest.Count) - 1))].Tile);
+            ctx.Require(forest.Count >= sampleCount, $"Expected at least {sampleCount} valid temperate forest tiles.");
+            for (int i = 0; i < sampleCount; i++)
+                forestSample.Add(forest[(int)((long)i * (forest.Count - 1) / (sampleCount - 1))].Tile);
 
             return tempSites["temperate coast"];
         });
-    }
 
-    [Then("I evaluate Gentle, Balanced, Realistic and Extreme hourly crop growth and cold exposure across temperate forests and named sites", TimeoutSeconds = 180)]
-    public static void EvaluateWiderPresets(PickleContext ctx)
+    [Then("I evaluate all wider presets using the game's hourly outdoor temperature", TimeoutSeconds = 240)]
+    public static async Task EvaluateWiderPresets(PickleContext ctx)
     {
-        var trialPresets = new (string Name, float Intensity, float Min, float Max)[]
+        var settings = CaptureSettings();
+        try
         {
-            ("Gentle", WeatherTuning.Gentle.SwingIntensity, WeatherTuning.Gentle.MinimumSwingFactor, WeatherTuning.Gentle.MaximumSwingFactor),
-            ("Balanced", WeatherTuning.Balanced.SwingIntensity, WeatherTuning.Balanced.MinimumSwingFactor, WeatherTuning.Balanced.MaximumSwingFactor),
-            ("Realistic", WeatherTuning.Realistic.SwingIntensity, WeatherTuning.Realistic.MinimumSwingFactor, WeatherTuning.Realistic.MaximumSwingFactor),
-            ("Extreme", WeatherTuning.Extreme.SwingIntensity, WeatherTuning.Extreme.MinimumSwingFactor, WeatherTuning.Extreme.MaximumSwingFactor),
-        };
+            ApplyStudyPreset(ctx, WeatherPreset.Balanced);
+            await StartWiderPresetWorld(ctx);
 
-        PlanetTile[] allForestTiles = [.. forestSample.Append(tempSites["temperate coast"]).Append(tempSites["temperate interior"]).Append(tempSites["frost margin"]).Distinct()];
-        ThingDef[] crops = [ThingDef.Named("Plant_Rice"), ThingDef.Named("Plant_Potato"), ThingDef.Named("Plant_Corn")];
+            PlanetTile[] allForestTiles = [.. forestSample.Append(tempSites["temperate coast"])
+                .Append(tempSites["temperate interior"]).Append(tempSites["frost margin"]).Distinct()];
+            ctx.Require(allForestTiles.Length == 153 && tempSites.Count == 5,
+                $"Expected the original 153 temperate samples and five named sites, got {allForestTiles.Length} and {tempSites.Count}.");
+            PlanetTile[] allTiles = [.. allForestTiles.Union(tempSites.Values)];
+            ThingDef[] crops = [ThingDef.Named("Plant_Rice"), ThingDef.Named("Plant_Potato"), ThingDef.Named("Plant_Corn")];
+            WeatherPreset[] presets = [WeatherPreset.ApiOnly, WeatherPreset.Gentle, WeatherPreset.Balanced,
+                WeatherPreset.Realistic, WeatherPreset.Extreme];
 
-        foreach (var preset in trialPresets)
-        {
             for (int year = FirstStudyYear; year <= FirstStudyYear + 1; year++)
             {
-                List<float> growthDeltas = [];
-                List<float> sowDeltas = [];
-                int warmColdRiskInc = 0;
-
-                foreach (PlanetTile tile in allForestTiles)
+                ApplyStudyPreset(ctx, WeatherPreset.ApiOnly);
+                var control = allTiles.ToDictionary(tile => tile, tile => MeasureHourly(tile, year, crops));
+                foreach (WeatherPreset preset in presets)
                 {
-                    HourlyMetrics ctrl = MeasureHourly(tile, year, 1.0f, 1.0f, 1.0f, crops);
-                    HourlyMetrics test = MeasureHourly(tile, year, preset.Intensity, preset.Min, preset.Max, crops);
-                    for (int m = 0; m < 12; m++)
+                    ApplyStudyPreset(ctx, preset);
+                    var trial = preset == WeatherPreset.ApiOnly ? control :
+                        allTiles.ToDictionary(tile => tile, tile => MeasureHourly(tile, year, crops));
+
+                    List<float> growthDeltas = [];
+                    List<float> sowDeltas = [];
+                    int warmColdRiskInc = 0;
+                    foreach (PlanetTile tile in allForestTiles)
                     {
-                        if (test.WarmColdRisk[m] > ctrl.WarmColdRisk[m])
-                            warmColdRiskInc++;
+                        HourlyMetrics baseline = control[tile], test = trial[tile];
+                        for (int month = 0; month < 12; month++)
+                        {
+                            if (test.WarmColdRisk[month] > baseline.WarmColdRisk[month])
+                                warmColdRiskInc++;
+                        }
+                        for (int crop = 0; crop < crops.Length; crop++)
+                        {
+                            ctx.Require(baseline.Growth[crop] > 0 && baseline.SowHours[crop] > 0,
+                                $"Expected {crops[crop].defName} to grow at tile {tile.tileId} in {year}.");
+                            growthDeltas.Add((float)(test.Growth[crop] / baseline.Growth[crop] - 1.0) * 100f);
+                            sowDeltas.Add((test.SowHours[crop] / (float)baseline.SowHours[crop] - 1f) * 100f);
+                        }
                     }
-                    for (int c = 0; c < crops.Length; c++)
+
+                    Log.Message($"[Local Weather presets] {preset} year {year} on {allForestTiles.Length} temperate forests: " +
+                                $"growth {growthDeltas.Min():F2}%..{growthDeltas.Max():F2}%, " +
+                                $"sowable {sowDeltas.Min():F2}%..{sowDeltas.Max():F2}%, warm-month<-10C increases={warmColdRiskInc}");
+                    foreach (var (name, tile) in tempSites)
                     {
-                        growthDeltas.Add((float)(test.Growth[c] / ctrl.Growth[c] - 1.0) * 100f);
-                        sowDeltas.Add((test.SowHours[c] / (float)ctrl.SowHours[c] - 1f) * 100f);
+                        HourlyMetrics sample = trial[tile];
+                        var coordinates = Find.WorldGrid.LongLatOf(tile);
+                        Log.Message($"[Local Weather presets] site {name} ({tile.tileId}, {coordinates.x:F2}°, {coordinates.y:F2}°) {preset} {year}: " +
+                                    $"low={sample.Low:F1}C high={sample.High:F1}C below0={sample.BelowZero}h (warm={sample.WarmBelowZero}h) " +
+                                    $"below-10={sample.ColdRisk}h (warm={sample.WarmColdRisk.Sum()}h) hot>36={sample.HotExposure}h, " +
+                                    string.Join(", ", crops.Select((crop, i) => $"{crop.defName} growth={sample.Growth[i]:F2} sow={sample.SowHours[i]}h")));
                     }
                 }
-
-                Log.Message($"[Local Weather presets] {preset.Name} (intensity={preset.Intensity:F2}, bounds={preset.Min:F2}-{preset.Max:F2}) " +
-                            $"year {year} on {allForestTiles.Length} temperate forests: " +
-                            $"growth {growthDeltas.Min():F2}%..{growthDeltas.Max():F2}%, " +
-                            $"sowable {sowDeltas.Min():F2}%..{sowDeltas.Max():F2}%, " +
-                            $"warm-month<-10C increases={warmColdRiskInc}");
             }
-
-            foreach (var (name, tile) in tempSites)
-            {
-                HourlyMetrics s = MeasureHourly(tile, FirstStudyYear, preset.Intensity, preset.Min, preset.Max, crops);
-                TileClimateReader.TryGetTileClimate(tile, out TileClimate climate);
-                float factor = TemperatureTendency.DailySwingFactor(climate.Continentality, climate.AridityRatio,
-                    preset.Intensity, preset.Min, preset.Max);
-                Log.Message($"[Local Weather presets] site {name} ({tile.tileId}) {preset.Name} factor={factor:F3}: " +
-                            $"low={s.Low:F1}C high={s.High:F1}C below0={s.BelowZero}h (warm={s.WarmBelowZero}h) " +
-                            $"below-10={s.ColdRisk}h (warm={s.WarmColdRisk.Sum()}h) hot>36={s.HotExposure}h");
-            }
+        }
+        finally
+        {
+            await RestoreStudy(ctx, settings);
         }
     }
 
@@ -835,10 +581,8 @@ public static class ReleaseMatrixSteps
         internal readonly int[] SowHours = new int[3];
     }
 
-    private static HourlyMetrics MeasureHourly(PlanetTile tile, int year, float intensity, float minFactor, float maxFactor, ThingDef[] crops)
+    private static HourlyMetrics MeasureHourly(PlanetTile tile, int year, ThingDef[] crops)
     {
-        TileClimateReader.TryGetTileClimate(tile, out TileClimate climate);
-        float factor = TemperatureTendency.DailySwingFactor(climate.Continentality, climate.AridityRatio, intensity, minFactor, maxFactor);
         float longitude = Find.WorldGrid.LongLatOf(tile).x;
         float[] months = [.. Enumerable.Range(0, 12).Select(m => GenTemperature.AverageTemperatureAtTileForTwelfth(tile, (Twelfth)m))];
         HourlyMetrics m = new();
@@ -846,9 +590,7 @@ public static class ReleaseMatrixSteps
         for (int hour = 0; hour < HoursPerYear; hour++)
         {
             int tick = start + hour * Hour;
-            float seasonal = GenTemperature.GetTemperatureFromSeasonAtTile(tick, tile);
-            float sun = UnpatchedOffset(tick, tile);
-            float temperature = seasonal + sun * factor;
+            float temperature = Find.World.tileTemperatures.OutdoorTemperatureAt(tile, tick);
             int month = (int)GenDate.Twelfth(tick, longitude);
             bool warmMonth = months[month] >= 6f;
 
@@ -1232,20 +974,4 @@ public static class ReleaseMatrixSteps
         return best;
     }
 
-    private static bool IsSummer(PlanetTile tile) =>
-        WeatherOdds.TryGetSummerPhase(tile, GenTicks.TicksAbs, out float phase) && phase >= 0f;
-
-    private static void CloseDry(MatrixSeason s, double hours)
-    {
-        s.DrySpells++;
-        s.TotalDryH += hours;
-        if (hours > s.LongestDryH)
-            s.LongestDryH = hours;
-    }
-
-    private static void Increment<TKey>(Dictionary<TKey, int> map, TKey key, int delta) where TKey : notnull =>
-        map[key] = map.TryGetValue(key, out int cur) ? cur + delta : delta;
-
-    private static void Increment<TKey>(Dictionary<TKey, double> map, TKey key, double delta) where TKey : notnull =>
-        map[key] = map.TryGetValue(key, out double cur) ? cur + delta : delta;
 }
