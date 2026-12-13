@@ -160,6 +160,8 @@ Next task and first action
 
 **Plugin and workflow import · 13 December 2026 · Antigravity** — Created the global Antigravity plugin `~/.gemini/config/plugins/rimworld-modding/` (`rules/AGENTS.md` plus `rimworld-mod-dev`, `rimworld-workshop-release`, and `rimworld-media-capture` skills) adapted from the owner's Claude rules, memories, Glycogen/Just Pedal build and packaging setups, Pickle/Quickstarts docs, and media-capture skill. Enriched `docs/DEVELOPMENT.md` and `docs/rimworld-mod-workflow/` (`--mode` flag in `run_pickle.py`, `ilspycmd` invocation, Pickle step assembly list, and Workshop local-vs-subscribed profile note). Task 01 remains open; no mod code written.
 
+**Identity and licence decided · 13 December 2026 · Claude** — The owner chose `iamkifojp.planetsmithlocalweather` as the `<packageId>` and GPL-3.0-or-later as the licence. Use the same string as the Harmony ID. Added `LICENSE`. The `Mod` subclass name and `CHANGELOG.md` are left for task 01, which remains open. Next: confirm Planetsmith is installed in the game, then scaffold the mod.
+
 ---
 
 ## Addendum — review by Claude, 13 December 2026
@@ -180,7 +182,7 @@ Review only. Nothing has been built or tested in the game. The sections above ar
 3. **Correction to §3: .NET 10 is installed.** SDK 10.0.404 and runtime 10.0.15 are at `/opt/homebrew/opt/dotnet@10`. The default `dotnet` command shows only .NET 11. Exact-target tests can run here.
 4. **Start from a working build setup.** Glycogen already builds for 1.7 on this Mac. Reuse its `Directory.Build.props`, project files and test project layout. It compiles as `net8.0` against the .NET 10 reference assemblies; plain `net10.0` with the .NET 10 SDK should also work, but has not been tried here.
 5. **Name the in-game test tools.** Use Pickle and Quickstarts (both installed), with a separate save folder through `-savedatafolder` so the owner's mod list is untouched. Both need RimLogging. Planetsmith's `tests/Run-Tests.ps1` is written for Windows paths and `RimWorld.exe`, so it needs porting before use on this Mac.
-6. **Licence.** §3 leaves this open. Planetsmith is GPL-3.0-or-later and this mod links to it. Recommendation: use the same licence and publish the source. Owner to decide before the first public build.
+6. **Licence.** §3 leaves this open. Planetsmith is GPL-3.0-or-later and this mod links to it. **Owner decision, 13 December 2026:** GPL-3.0-or-later. The licence text is in [LICENSE](LICENSE). Publish the source with the first public build.
 
 ### C. During tasks 02–06
 
