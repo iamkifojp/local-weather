@@ -19,6 +19,8 @@
 - Added a live weather hover tooltip on the colony weather label and a setting to toggle landing traits and live weather notes.
 - Days and nights now differ by location. Damp places near the sea change less between day and night, and dry or inland places change more, by up to about 1 °C at any hour. Average temperatures and the growing period stay the same.
 - Added a setting for local day and night temperatures, and a Terrain tab row where the difference is noticeable.
+- Added Balanced, Gentle and API-only presets, together with advanced weather controls, independent developer diagnostics and section resets. Advanced day–night controls stay within the tested Balanced limits.
+- Added the public read-only Local Weather API v1 for tile climate, season, live conditions and intended modifiers. The API-only preset keeps these queries available with neutral gameplay factors.
 
 ### Fixed
 
@@ -26,6 +28,7 @@
 - The weather hook validates its map field at startup and keeps the original weight if scaling overflows or rounds to zero. The developer log labels weights as candidates.
 - The weather-odds test fixture now requires recorded seasonal temperatures and the climate fields used to score a site.
 - The daily temperature hook reads just the two climate fields it needs. The Terrain preview includes both 5% boundaries, and settings describe when outdoor readings and pasture estimates update.
+- Earlier settings files keep their switches and inherit Balanced strengths. Custom values are validated on load, including explicit zero strengths.
 
 ### Verified · 13 December 2026
 
@@ -39,3 +42,8 @@
 - Task 06 passed all 2,224 climate checks, Core Pickle runs (4/4), and Location Matters UI runs (2/2) at 100% and 125% UI scale, confirming matched tropical seasonal separation (+11.11 percentage points, −0.25 points annual drift, and longer winter dry spells over 10 years).
 - Task 07 passed all 3,524 climate checks and the windowed Pickle runs on Core (5/5), Odyssey (3/3) and Location Matters (2/2) with temperature on. Yearly growth on 153 temperate forest tiles stayed within 2.2% of normal, and settlements matched the Task 03 controls exactly in all nine worlds.
 - The Task 07 review passed 3,526 climate checks and fresh windowed Pickle runs on Core (5/5), Odyssey (3/3) and Location Matters (3/3). The yearly farming checks, freezing-point rain and snow transitions, real Odyssey pocket temperature, zero-allocation hook check and nine settlement parity comparisons passed.
+
+### Verified · 14 December 2026
+
+- Task 08 passed 3,532 climate checks and windowed Pickle on Core (6/6), Odyssey (3/3) and Location Matters (2/2). Core covered legacy settings, zero strengths, both reset paths and API-only play through a save reload.
+- The independent consumer passed with Local Weather installed and with it absent.

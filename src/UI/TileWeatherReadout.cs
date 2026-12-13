@@ -32,6 +32,7 @@ internal static class TileWeatherReadout
             return false;
 
         bool hookActive = WeatherOddsPatch.IsActive;
+        WeatherTuning tuning = settings.Tuning;
         float amplitude = GenTemperature.SeasonalShiftAmplitudeAt(tile);
         float rainfall = climate.Has(ClimateFields.AnnualRainfall) ? climate.AnnualRainfallMm : tileData.rainfall;
         float annualMean = climate.Has(ClimateFields.AnnualTemperature) ? climate.AnnualMeanCelsius : tileData.temperature;
@@ -45,15 +46,15 @@ internal static class TileWeatherReadout
             monsoonShare: climate.MonsoonShare,
             seasonalAmplitude: amplitude,
             annualMeanCelsius: annualMean,
-            rainContrast: LocalWeatherSettings.RainContrast,
-            minRainFactor: LocalWeatherSettings.MinimumRainFactor,
-            maxRainFactor: LocalWeatherSettings.MaximumRainFactor,
+            rainContrast: tuning.RainContrast,
+            minRainFactor: tuning.MinimumRainFactor,
+            maxRainFactor: tuning.MaximumRainFactor,
             fogEnabled: settings.CoastalFog && hookActive,
             biomeAllowsFog: biomeAllowsFog,
             hasCoastalData: climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence),
             coastalAnomaly: climate.CoastalAnomaly,
             coastalInfluence: climate.CoastalInfluence,
-            maxFogBoost: LocalWeatherSettings.MaximumFogBoost);
+            maxFogBoost: tuning.MaximumFogBoost);
         return true;
     }
 

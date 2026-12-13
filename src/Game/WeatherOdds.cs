@@ -4,7 +4,7 @@ using Verse;
 
 namespace PlanetsmithLocalWeather;
 
-internal enum WeatherFeature
+public enum WeatherFeature
 {
     None,
     SeasonalRain,
@@ -12,7 +12,7 @@ internal enum WeatherFeature
 }
 
 /// <summary>Why a factor has its value. Every reason except Applied comes with a factor of exactly 1.</summary>
-internal enum FactorReason
+public enum FactorReason
 {
     Applied,
     WeatherNotAdjusted,
@@ -67,7 +67,7 @@ internal static class WeatherOdds
         WeatherTendency.TryGetSummerPhase(GenTemperature.OffsetFromSeasonCycle(absTick, tile),
             GenTemperature.SeasonalShiftAmplitudeAt(tile), out phase);
 
-    /// <summary>The tile's factor for a feature at a given time, before any map conditions or settings.</summary>
+    /// <summary>The tile's factor at the configured strength, before map conditions and feature switches.</summary>
     internal static float TileFactor(WeatherFeature feature, PlanetTile tile, int absTick, out FactorReason reason)
     {
         float factor = 1f;
@@ -75,6 +75,7 @@ internal static class WeatherOdds
         if (!TileClimateReader.TryGetTileClimate(tile, out TileClimate climate))
             return factor;
 
+        WeatherTuning tuning = LocalWeatherMod.Settings.Tuning;
         if (feature == WeatherFeature.SeasonalRain)
         {
             if (!climate.Has(ClimateFields.MonsoonShare))
@@ -86,8 +87,8 @@ internal static class WeatherOdds
                 return factor;
             }
 
-            factor = WeatherTendency.RainFactor(climate.MonsoonShare, phase, LocalWeatherSettings.RainContrast,
-                LocalWeatherSettings.MinimumRainFactor, LocalWeatherSettings.MaximumRainFactor);
+            factor = WeatherTendency.RainFactor(climate.MonsoonShare, phase, tuning.RainContrast,
+                tuning.MinimumRainFactor, tuning.MaximumRainFactor);
         }
         else if (feature == WeatherFeature.CoastalFog)
         {
@@ -95,7 +96,7 @@ internal static class WeatherOdds
                 return factor;
 
             factor = WeatherTendency.FogFactor(climate.CoastalAnomaly, climate.CoastalInfluence,
-                LocalWeatherSettings.MaximumFogBoost);
+                tuning.MaximumFogBoost);
         }
 
         reason = factor == 1f ? FactorReason.NoLocalEffect : FactorReason.Applied;
@@ -109,7 +110,7 @@ internal static class WeatherOdds
             return Neutral(FactorReason.WeatherNotAdjusted);
 
         LocalWeatherSettings settings = LocalWeatherMod.Settings;
-        if (!(feature == WeatherFeature.SeasonalRain ? settings.SeasonalRain : settings.CoastalFog))
+        if (!(feature == WeatherFeature.SeasonalRain ? settings.RainActive : settings.FogActive))
             return Neutral(FactorReason.FeatureOff);
         if (!WeatherOddsPatch.IsActive)
             return Neutral(FactorReason.HookInactive);

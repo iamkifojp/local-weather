@@ -115,8 +115,8 @@ public static class DailyTemperatureSteps
         {
             float[] sorted = [.. group.Select(t => t.Factor).OrderBy(f => f)];
             Log.Message($"[Local Weather test] factor {group.Key}: n={sorted.Length} p10={At(0.1f):F3} p50={At(0.5f):F3} p90={At(0.9f):F3} " +
-                $"at minimum {sorted.Count(f => f <= LocalWeatherSettings.MinimumSwingFactor) * 100f / sorted.Length:F0}% " +
-                $"at maximum {sorted.Count(f => f >= LocalWeatherSettings.MaximumSwingFactor) * 100f / sorted.Length:F0}%");
+                $"at minimum {sorted.Count(f => f <= WeatherTuning.Balanced.MinimumSwingFactor) * 100f / sorted.Length:F0}% " +
+                $"at maximum {sorted.Count(f => f >= WeatherTuning.Balanced.MaximumSwingFactor) * 100f / sorted.Length:F0}%");
             float At(float share) => sorted[(int)(share * (sorted.Length - 1))];
         }
 
@@ -149,7 +149,7 @@ public static class DailyTemperatureSteps
         foreach (PlanetTile tile in sites.Values.Concat(forests))
         {
             SwingModifier swing = TemperatureSwing.ForTile(tile);
-            ctx.Assert(swing.Factor is >= LocalWeatherSettings.MinimumSwingFactor and <= LocalWeatherSettings.MaximumSwingFactor &&
+            ctx.Assert(swing.Factor >= WeatherTuning.Balanced.MinimumSwingFactor && swing.Factor <= WeatherTuning.Balanced.MaximumSwingFactor &&
                 (swing.Reason == FactorReason.Applied) == (swing.Factor != 1f), $"Unexpected factor on {tile}: {swing}");
             sawLess |= swing.Factor < 1f;
             sawMore |= swing.Factor > 1f;

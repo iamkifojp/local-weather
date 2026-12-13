@@ -47,7 +47,7 @@ internal static class TileClimateInspector
             }
         }
 
-        if (!Prefs.DevMode)
+        if (!Prefs.DevMode || !LocalWeatherMod.Settings.Diagnostics)
             return;
 
         listing.GapLine();

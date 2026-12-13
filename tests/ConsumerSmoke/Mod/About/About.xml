@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Local Weather API Consumer Smoke Test</name>
+  <author>iamkifojp</author>
+  <packageId>iamkifojp.planetsmithlocalweather.consumersmoke</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <description>Development-only test of optional Local Weather API integration.</description>
+  <modDependencies>
+    <li>
+      <packageId>rimworks.pickle</packageId>
+      <displayName>Pickle</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3791648678</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>rimworks.pickle</li>
+    <li>iamkifojp.planetsmithlocalweather</li>
+  </loadAfter>
+</ModMetaData>

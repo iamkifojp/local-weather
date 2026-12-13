@@ -40,7 +40,8 @@ internal static class LiveWeatherReadoutPatch
             (!Mouse.IsOver(__0) && !DebugViewSettings.drawTooltipEdges))
             return;
 
-        if (LocalWeatherMod.Settings is not { ShowWeatherPreview: true } && !Prefs.DevMode)
+        if (LocalWeatherMod.Settings is not { } settings ||
+            (!settings.ShowWeatherPreview && !(Prefs.DevMode && settings.Diagnostics)))
             return;
 
         try

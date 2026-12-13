@@ -33,8 +33,16 @@ internal static class WeatherOddsInspector
     }
 
     [DebugAction("Local Weather", "Log weather odds", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+    private static DebugActionNode WeatherOddsAction() => new("Log weather odds", action: LogOdds)
+    {
+        visibilityGetter = () => LocalWeatherMod.Settings.Diagnostics,
+    };
+
     private static void LogOdds()
     {
+        if (!LocalWeatherMod.Settings.Diagnostics)
+            return;
+
         Map map = Find.CurrentMap;
         StringBuilder text = new("[Planetsmith Local Weather] ");
         text.Append("Candidate weather weights on tile ").Append(map.Tile);

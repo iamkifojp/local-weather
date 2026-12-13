@@ -3,7 +3,7 @@ using System;
 namespace PlanetsmithLocalWeather;
 
 [Flags]
-internal enum ClimateFields
+public enum ClimateFields
 {
     None = 0,
     AnnualRainfall = 1 << 0,
@@ -20,7 +20,7 @@ internal enum ClimateFields
     All = (1 << 11) - 1,
 }
 
-internal readonly record struct TileClimate(
+public readonly record struct TileClimate(
     ClimateFields Available,
     float AnnualRainfallMm,
     float AnnualMeanCelsius,
@@ -35,5 +35,5 @@ internal readonly record struct TileClimate(
     float SummerMaximumCelsius,
     float CoastalInfluence)
 {
-    internal bool Has(ClimateFields fields) => (Available & fields) == fields;
+    public bool Has(ClimateFields fields) => (Available & fields) == fields;
 }

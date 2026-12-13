@@ -24,6 +24,7 @@ Rain();
 Fog();
 Preview();
 DailySwing();
+Tuning();
 Weights();
 NoAllocation();
 Baseline();
@@ -43,6 +44,21 @@ void Check(bool condition, string message)
 
 void Near(double actual, double expected, double tolerance, string message) =>
     Check(Math.Abs(actual - expected) <= tolerance, $"{message}: expected {expected} ± {tolerance}, got {actual}");
+
+void Tuning()
+{
+    Check(WeatherTuning.ApiOnly.Normalize() == WeatherTuning.ApiOnly, "API-only zero strengths survive normalization");
+    Check(WeatherTuning.Gentle.Normalize() == WeatherTuning.Gentle, "Gentle survives normalization");
+    Check(WeatherTuning.Balanced.Normalize() == WeatherTuning.Balanced, "Balanced survives normalization");
+    WeatherTuning corrupt = new(float.NaN, float.NegativeInfinity, float.PositiveInfinity, float.NaN,
+        float.PositiveInfinity, float.NaN, float.NegativeInfinity);
+    Check(corrupt.Normalize() == WeatherTuning.Balanced, "nonfinite settings fall back to Balanced");
+    WeatherTuning wide = new(10f, 0f, 10f, 10f, 10f, 0f, 10f);
+    Check(wide.Normalize() == new WeatherTuning(1.75f, 0.10f, 2.50f, 0.75f, 1f, 0.85f, 1.15f),
+        "loaded settings stay within allowed weather and temperature limits");
+    WeatherTuning reversed = new(-1f, 2f, 0f, -1f, -1f, 2f, 0f);
+    Check(reversed.Normalize() == WeatherTuning.ApiOnly, "limits on the wrong side of neutral clamp to neutral");
+}
 
 void Share()
 {

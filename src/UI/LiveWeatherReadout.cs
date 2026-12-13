@@ -18,7 +18,7 @@ internal static class LiveWeatherReadout
             !TileClimateReader.TryGetRootSurface(map.Tile, out _, out _))
             return null;
 
-        bool dev = Prefs.DevMode;
+        bool dev = Prefs.DevMode && settings.Diagnostics;
         if (!settings.ShowWeatherPreview && !dev)
             return null;
 

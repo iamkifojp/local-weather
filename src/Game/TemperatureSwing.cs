@@ -17,7 +17,7 @@ internal static class TemperatureSwing
     /// <summary>The factor in effect on a tile. The game asks by tile, so maps cannot be told apart here.</summary>
     internal static SwingModifier ForTile(PlanetTile tile)
     {
-        if (!LocalWeatherMod.Settings.DailyTemperature)
+        if (!LocalWeatherMod.Settings.SwingActive)
             return new SwingModifier(1f, FactorReason.FeatureOff);
         if (!TemperatureSwingPatch.IsActive)
             return new SwingModifier(1f, FactorReason.HookInactive);
@@ -42,15 +42,16 @@ internal static class TemperatureSwing
         return true;
     }
 
-    /// <summary>The tile's factor from its climate alone, ignoring the player's switch.</summary>
+    /// <summary>The tile's factor at the configured strength, ignoring the feature switch.</summary>
     internal static float TileFactor(PlanetTile tile, out FactorReason reason)
     {
         reason = FactorReason.ClimateUnavailable;
         if (!TileClimateReader.TryGetSwingInputs(tile, out float inland, out float aridity))
             return 1f;
 
+        WeatherTuning tuning = LocalWeatherMod.Settings.Tuning;
         float factor = TemperatureTendency.DailySwingFactor(inland, aridity,
-            LocalWeatherSettings.SwingIntensity, LocalWeatherSettings.MinimumSwingFactor, LocalWeatherSettings.MaximumSwingFactor);
+            tuning.SwingIntensity, tuning.MinimumSwingFactor, tuning.MaximumSwingFactor);
         reason = factor == 1f ? FactorReason.NoLocalEffect : FactorReason.Applied;
         return factor;
     }

@@ -33,7 +33,7 @@ internal static class TemperatureSwingPatch
 
     private static void ScaleOffset(PlanetTile __1, ref float __result)
     {
-        if (!IsActive || LocalWeatherMod.Settings is not { DailyTemperature: true })
+        if (!IsActive || LocalWeatherMod.Settings is not { SwingActive: true })
             return;
 
         try

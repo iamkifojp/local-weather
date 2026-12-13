@@ -15,7 +15,7 @@ using Verse.Profile;
 namespace PlanetsmithLocalWeather.Tests;
 
 [PickleSteps]
-public static class WeatherOddsSteps
+public static partial class WeatherOddsSteps
 {
     private const string Seed = "local-weather-parity-beta";
     private const int MapSize = 75;

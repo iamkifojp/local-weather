@@ -1,6 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <LocalWeather_SettingsNote>These settings apply to all saves. Rain and fog odds update at the next weather selection. Outdoor temperatures update at the next temperature refresh. Reload the map to update its pasture growth estimates.</LocalWeather_SettingsNote>
+  <LocalWeather_Preset>Preset ({0})</LocalWeather_Preset>
+  <LocalWeather_PresetBalanced>Balanced</LocalWeather_PresetBalanced>
+  <LocalWeather_PresetGentle>Gentle</LocalWeather_PresetGentle>
+  <LocalWeather_PresetApiOnly>API only</LocalWeather_PresetApiOnly>
+  <LocalWeather_PresetCustom>Custom</LocalWeather_PresetCustom>
+  <LocalWeather_PresetBalancedTip>Use the standard local rain, fog and day–night settings.</LocalWeather_PresetBalancedTip>
+  <LocalWeather_PresetGentleTip>Use smaller changes in rain odds, fog odds and day–night temperatures.</LocalWeather_PresetGentleTip>
+  <LocalWeather_PresetApiOnlyTip>Turn off gameplay changes and weather readouts. Other mods can still read the local climate.</LocalWeather_PresetApiOnlyTip>
+  <LocalWeather_ResetAll>Reset all to Balanced</LocalWeather_ResetAll>
+  <LocalWeather_ResetRain>Reset seasonal rain</LocalWeather_ResetRain>
+  <LocalWeather_ResetFog>Reset coastal fog</LocalWeather_ResetFog>
+  <LocalWeather_ResetTemperature>Reset day–night temperatures</LocalWeather_ResetTemperature>
+  <LocalWeather_ResetProtections>Reset protections</LocalWeather_ResetProtections>
+  <LocalWeather_ResetDisplay>Reset display</LocalWeather_ResetDisplay>
+  <LocalWeather_ShowAdvanced>Show advanced settings</LocalWeather_ShowAdvanced>
+  <LocalWeather_HideAdvanced>Hide advanced settings</LocalWeather_HideAdvanced>
+  <LocalWeather_Protections>Weather protections</LocalWeather_Protections>
+  <LocalWeather_Display>Weather display</LocalWeather_Display>
+  <LocalWeather_Value>{0} ({1})</LocalWeather_Value>
+  <LocalWeather_RainContrast>Seasonal contrast</LocalWeather_RainContrast>
+  <LocalWeather_RainContrastTip>Scales how strongly the monsoon changes rain odds over the year. Zero leaves rain odds at their usual values.</LocalWeather_RainContrastTip>
+  <LocalWeather_RainMin>Minimum rain multiplier</LocalWeather_RainMin>
+  <LocalWeather_RainMinTip>The lowest fraction of the game's usual rain weight a dry season can produce.</LocalWeather_RainMinTip>
+  <LocalWeather_RainMax>Maximum rain multiplier</LocalWeather_RainMax>
+  <LocalWeather_RainMaxTip>The highest multiple of the game's usual rain weight a wet season can produce.</LocalWeather_RainMaxTip>
+  <LocalWeather_FogBoost>Maximum fog boost</LocalWeather_FogBoost>
+  <LocalWeather_FogBoostTip>The largest percentage increase in the game's fog weight on a coast cooled by a cold current.</LocalWeather_FogBoostTip>
+  <LocalWeather_SwingIntensity>Day–night strength</LocalWeather_SwingIntensity>
+  <LocalWeather_SwingIntensityTip>How strongly local climate affects the normal day–night temperature difference. Zero keeps the usual difference.</LocalWeather_SwingIntensityTip>
+  <LocalWeather_SwingMin>Minimum day–night multiplier</LocalWeather_SwingMin>
+  <LocalWeather_SwingMinTip>The lowest fraction of the usual day–night temperature difference a local climate can produce.</LocalWeather_SwingMinTip>
+  <LocalWeather_SwingMax>Maximum day–night multiplier</LocalWeather_SwingMax>
+  <LocalWeather_SwingMaxTip>The highest multiple of the usual day–night temperature difference a local climate can produce.</LocalWeather_SwingMaxTip>
+  <LocalWeather_Diagnostics>Show developer diagnostics</LocalWeather_Diagnostics>
+  <LocalWeather_DiagnosticsTip>Show climate data, current factors and the weather odds log action while developer mode is on.</LocalWeather_DiagnosticsTip>
   <LocalWeather_SeasonalRain>Seasonal rain</LocalWeather_SeasonalRain>
   <LocalWeather_SeasonalRainTip>Where Planetsmith's monsoon brings part of the year's rain, rain is more likely in summer and less likely in winter.</LocalWeather_SeasonalRainTip>
   <LocalWeather_CoastalFog>Coastal fog</LocalWeather_CoastalFog>

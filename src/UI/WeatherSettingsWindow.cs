@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+internal sealed class WeatherSettingsWindow
+{
+    private bool expanded;
+    private Vector2 scroll;
+    private float contentHeight = 300f;
+
+    internal void Draw(Rect area, LocalWeatherSettings settings)
+    {
+        Listing_Standard header = new() { maxOneColumn = true };
+        header.Begin(area);
+        header.Label("LocalWeather_SettingsNote".Translate());
+        Rect buttons = header.GetRect(30f);
+        Rect preset = buttons.LeftPart(0.57f);
+        Rect reset = buttons.RightPart(0.40f);
+        if (Widgets.ButtonText(preset, "LocalWeather_Preset".Translate(PresetLabel(settings.Preset))))
+        {
+            List<FloatMenuOption> options = [];
+            foreach (WeatherPreset selection in new[] { WeatherPreset.ApiOnly, WeatherPreset.Gentle, WeatherPreset.Balanced })
+                options.Add(new FloatMenuOption(PresetLabel(selection), () => settings.ApplyPreset(selection))
+                {
+                    tooltip = new TipSignal(("LocalWeather_Preset" + selection + "Tip").Translate()),
+                });
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+        if (Widgets.ButtonText(reset, "LocalWeather_ResetAll".Translate()))
+            settings.ApplyPreset(WeatherPreset.Balanced);
+        header.GapLine();
+        header.End();
+
+        Rect viewport = new(area.x, area.y + header.CurHeight, area.width, area.height - header.CurHeight);
+        // Reserve the scrollbar width so the controls do not shift when opening Advanced.
+        Listing_Standard listing = new() { maxOneColumn = true };
+        Rect content = new(0f, 0f, viewport.width - 20f, contentHeight);
+        Widgets.BeginScrollView(viewport, ref scroll, content);
+        listing.Begin(content);
+
+        Toggle("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
+        Toggle("LocalWeather_CoastalFog", ref settings.CoastalFog);
+        Toggle("LocalWeather_DailyTemperature", ref settings.DailyTemperature);
+        listing.GapLine();
+        Toggle("LocalWeather_ProtectLargeFires", ref settings.ProtectLargeFires);
+        Toggle("LocalWeather_ProtectDroughts", ref settings.ProtectDroughts);
+        listing.GapLine();
+        Toggle("LocalWeather_ShowWeatherPreview", ref settings.ShowWeatherPreview);
+        Toggle("LocalWeather_Diagnostics", ref settings.Diagnostics);
+        listing.Gap();
+        if (listing.ButtonText((expanded ? "LocalWeather_HideAdvanced" : "LocalWeather_ShowAdvanced").Translate()))
+            expanded = !expanded;
+
+        if (expanded)
+        {
+            WeatherTuning current = settings.Tuning;
+            WeatherTuning defaults = WeatherTuning.Balanced;
+
+            bool resetRain = Section("LocalWeather_SeasonalRain", "LocalWeather_ResetRain");
+            float contrast = Slider("LocalWeather_RainContrast", current.RainContrast, 0f, WeatherTuning.RainContrastLimit, "0.00");
+            float rainMin = Slider("LocalWeather_RainMin", current.MinimumRainFactor, WeatherTuning.RainFactorFloor, 1f, "0.00'×'");
+            float rainMax = Slider("LocalWeather_RainMax", current.MaximumRainFactor, 1f, WeatherTuning.RainFactorCeiling, "0.00'×'");
+
+            bool resetFog = Section("LocalWeather_CoastalFog", "LocalWeather_ResetFog");
+            float fog = Slider("LocalWeather_FogBoost", current.MaximumFogBoost, 0f, WeatherTuning.FogBoostLimit, "P0");
+
+            bool resetSwing = Section("LocalWeather_DailyTemperature", "LocalWeather_ResetTemperature");
+            float swing = Slider("LocalWeather_SwingIntensity", current.SwingIntensity, 0f, defaults.SwingIntensity, "P0");
+            float swingMin = Slider("LocalWeather_SwingMin", current.MinimumSwingFactor, defaults.MinimumSwingFactor, 1f, "0.00'×'");
+            float swingMax = Slider("LocalWeather_SwingMax", current.MaximumSwingFactor, 1f, defaults.MaximumSwingFactor, "0.00'×'");
+
+            settings.SetTuning(new WeatherTuning(
+                resetRain ? defaults.RainContrast : contrast,
+                resetRain ? defaults.MinimumRainFactor : rainMin,
+                resetRain ? defaults.MaximumRainFactor : rainMax,
+                resetFog ? defaults.MaximumFogBoost : fog,
+                resetSwing ? defaults.SwingIntensity : swing,
+                resetSwing ? defaults.MinimumSwingFactor : swingMin,
+                resetSwing ? defaults.MaximumSwingFactor : swingMax));
+
+            if (Section("LocalWeather_Protections", "LocalWeather_ResetProtections"))
+            {
+                settings.ProtectLargeFires = settings.ProtectDroughts = true;
+                settings.MarkCustom();
+            }
+            if (Section("LocalWeather_Display", "LocalWeather_ResetDisplay"))
+            {
+                settings.ShowWeatherPreview = settings.Diagnostics = true;
+                settings.MarkCustom();
+            }
+
+            if (resetRain || resetFog || resetSwing)
+            {
+                settings.SeasonalRain |= resetRain;
+                settings.CoastalFog |= resetFog;
+                settings.DailyTemperature |= resetSwing;
+                settings.MarkCustom();
+            }
+        }
+
+        contentHeight = listing.CurHeight;
+        listing.End();
+        Widgets.EndScrollView();
+
+        void Toggle(string key, ref bool value)
+        {
+            bool previous = value;
+            listing.CheckboxLabeled(key.Translate(), ref value, (key + "Tip").Translate());
+            if (previous != value)
+                settings.MarkCustom();
+        }
+
+        bool Section(string key, string resetKey)
+        {
+            listing.GapLine();
+            Rect row = listing.GetRect(26f);
+            Widgets.Label(row.LeftPart(0.68f), key.Translate());
+            return Widgets.ButtonText(row.RightPart(0.30f), resetKey.Translate());
+        }
+
+        float Slider(string key, float value, float min, float max, string format)
+        {
+            Rect row = listing.GetRect(26f);
+            Widgets.Label(row.LeftPart(0.57f), "LocalWeather_Value".Translate(key.Translate(), value.ToString(format)));
+            TooltipHandler.TipRegion(row, (key + "Tip").Translate());
+            float adjusted = Widgets.HorizontalSlider(row.RightPart(0.39f), value, min, max, middleAlignment: true);
+            return adjusted == value ? value : MathF.Round(adjusted * 100f) / 100f;
+        }
+    }
+
+    private static string PresetLabel(WeatherPreset preset) => ("LocalWeather_Preset" + preset).Translate();
+}

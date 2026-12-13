@@ -6,6 +6,8 @@ namespace PlanetsmithLocalWeather;
 
 internal sealed class LocalWeatherMod : Mod
 {
+    private readonly WeatherSettingsWindow settingsWindow = new();
+
     internal static LocalWeatherSettings Settings { get; private set; } = new();
 
     public LocalWeatherMod(ModContentPack content) : base(content)
@@ -21,5 +23,5 @@ internal sealed class LocalWeatherMod : Mod
 
     public override string SettingsCategory() => Content.Name;
 
-    public override void DoSettingsWindowContents(Rect inRect) => Settings.Draw(inRect);
+    public override void DoSettingsWindowContents(Rect inRect) => settingsWindow.Draw(inRect, Settings);
 }

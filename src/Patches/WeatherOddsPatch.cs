@@ -36,7 +36,7 @@ internal static class WeatherOddsPatch
 
     private static void AdjustOdds(WeatherDef __0, Map ___map, ref float __result)
     {
-        if (!IsActive || !(__result > 0f))
+        if (!IsActive || !(__result > 0f) || LocalWeatherMod.Settings is { RainActive: false, FogActive: false })
             return;
 
         try
