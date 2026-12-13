@@ -132,7 +132,7 @@ public static class SettlementParitySteps
             Log.Message($"[Local Weather parity] mode={modeName} seed={seed} tiles={run1.TilesCount} " +
                         $"npc={run1.NpcSettlements.Count} biomes={run1.BiomeDigestSha256[..12]} " +
                         $"rain={run1.RainfallDigestSha256[..12]} temp={run1.TemperatureDigestSha256[..12]} " +
-                        $"seasonal={run1.SampledSeasonalDigestSha256[..12]}");
+                        $"seasonal={run1.SampledSeasonalDigestSha256[..12]} dayNightChange={run1.LargestDayNightChange:F3}");
 
             canonicalWorlds.Add(run1);
         }
@@ -234,6 +234,19 @@ public static class SettlementParitySteps
             }
         }
 
+        // Proof of which temperature code ran: the largest gap from the unmodified game's day–night formula.
+        float swingChange = 0f;
+        foreach (int tileId in seasonalTiles)
+        {
+            PlanetTile pt = new(tileId, surface);
+            for (int hour = 0; hour < 24; hour++)
+            {
+                float day = GenDate.DayPercent(hour * GenDate.TicksPerHour, world.grid.LongLatOf(pt).x);
+                float usual = MathF.Cos(MathF.PI * 2f * (day + 0.32f)) * 7f;
+                swingChange = Math.Max(swingChange, Math.Abs(GenTemperature.OffsetFromSunCycle(hour * GenDate.TicksPerHour, pt) - usual));
+            }
+        }
+
         List<DesirabilitySample> desirabilitySamples = [];
         if (lm != null)
         {
@@ -260,7 +273,8 @@ public static class SettlementParitySteps
             TemperatureDigestSha256: Convert.ToHexString(tempHasher.GetHashAndReset()),
             SampledSeasonalDigestSha256: Convert.ToHexString(seasonalHasher.GetHashAndReset()),
             NpcSettlements: npcSettlements,
-            SampledDesirability: desirabilitySamples);
+            SampledDesirability: desirabilitySamples,
+            LargestDayNightChange: swingChange);
     }
 
     private static SettlementSnapshot CaptureSettlement(Settlement s, PlanetLayer surface, LocationMattersBridge? lm)
@@ -501,7 +515,8 @@ public static class SettlementParitySteps
         string TemperatureDigestSha256,
         string SampledSeasonalDigestSha256,
         List<SettlementSnapshot> NpcSettlements,
-        List<DesirabilitySample> SampledDesirability);
+        List<DesirabilitySample> SampledDesirability,
+        float LargestDayNightChange);
 
     internal sealed record SettlementSnapshot(
         int Id,

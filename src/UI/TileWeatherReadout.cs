@@ -159,5 +159,25 @@ internal static class TileWeatherReadout
 
         if (TryFormat(tile, tileData, out string valueText, out string tooltipText))
             listing.LabelDouble("LocalWeather_TileLabel".Translate(), valueText, tooltipText);
+
+        if (TryFormatSwing(tile, tileData, out string swingText, out string swingTip))
+            listing.LabelDouble("LocalWeather_SwingLabel".Translate(), swingText, swingTip);
+    }
+
+    internal static bool TryFormatSwing(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText)
+    {
+        valueText = tooltipText = string.Empty;
+        if (tileData is not { WaterCovered: false } || tileData.PrimaryBiome?.constantOutdoorTemperature != null)
+            return false;
+
+        float factor = TemperatureSwing.ForTile(tile).Factor;
+        if (!TemperatureTendency.IsNoticeable(factor))
+            return false;
+
+        const float usual = TemperatureSwing.UsualSwingCelsius;
+        valueText = "LocalWeather_SwingValue".Translate((usual * factor).ToStringTemperatureOffset("F0"),
+            usual.ToStringTemperatureOffset("F0"));
+        tooltipText = (factor > 1f ? "LocalWeather_SwingLargerTip" : "LocalWeather_SwingSmallerTip").Translate();
+        return true;
     }
 }

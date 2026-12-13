@@ -334,7 +334,10 @@ public static class LandingAndWeatherSteps
     private static async Task VerifyTerrainTabRendering(PickleContext ctx, bool expectTraits)
     {
         bool originalDevMode = Prefs.DevMode;
+        bool originalTemperature = Settings.DailyTemperature;
         Prefs.DevMode = false;
+        // The day–night row has its own checks. This one measures the rain and fog row.
+        Settings.DailyTemperature = false;
         try
         {
             WorldInspectPane pane = Find.WorldInterface.inspectPane;
@@ -389,6 +392,7 @@ public static class LandingAndWeatherSteps
         finally
         {
             Prefs.DevMode = originalDevMode;
+            Settings.DailyTemperature = originalTemperature;
             Settings.ShowWeatherPreview = true;
         }
     }

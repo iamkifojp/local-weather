@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LocalWeather_SettingsNote>These settings apply to all saves and take effect the next time the weather changes. The current weather is left alone.</LocalWeather_SettingsNote>
+  <LocalWeather_SettingsNote>These settings apply to all saves. Rain and fog settings take effect the next time the weather changes, and the current weather is left alone. Temperature settings take effect right away.</LocalWeather_SettingsNote>
   <LocalWeather_SeasonalRain>Seasonal rain</LocalWeather_SeasonalRain>
   <LocalWeather_SeasonalRainTip>Where Planetsmith's monsoon brings part of the year's rain, rain is more likely in summer and less likely in winter.</LocalWeather_SeasonalRainTip>
   <LocalWeather_CoastalFog>Coastal fog</LocalWeather_CoastalFog>
   <LocalWeather_CoastalFogTip>Fog is more likely on coasts cooled by a cold current, if their biome already allows fog.</LocalWeather_CoastalFogTip>
+  <LocalWeather_DailyTemperature>Local day and night temperatures</LocalWeather_DailyTemperature>
+  <LocalWeather_DailyTemperatureTip>Coasts and damp places change less between day and night. Dry places far from the sea get warmer days and colder nights. Daily and monthly averages stay the same.</LocalWeather_DailyTemperatureTip>
   <LocalWeather_ProtectLargeFires>Use normal odds during large fires</LocalWeather_ProtectLargeFires>
   <LocalWeather_ProtectLargeFiresTip>The game makes rain much more likely while a large fire is burning. Keep this on so a dry season can't weaken that.</LocalWeather_ProtectLargeFiresTip>
   <LocalWeather_ProtectDroughts>Use normal odds during droughts</LocalWeather_ProtectDroughts>
@@ -23,6 +25,10 @@
   <LocalWeather_TraitCoastalFog>Coastal fog</LocalWeather_TraitCoastalFog>
   <LocalWeather_TraitCoastalFogTip>Fog is more frequent here because of cold coastal water.</LocalWeather_TraitCoastalFogTip>
   <LocalWeather_TraitCombine>{0} · {1}</LocalWeather_TraitCombine>
+  <LocalWeather_SwingLabel>Day–night difference</LocalWeather_SwingLabel>
+  <LocalWeather_SwingValue>{0} (usually {1})</LocalWeather_SwingValue>
+  <LocalWeather_SwingLargerTip>Days are warmer and nights colder than usual. Average temperatures and the growing period don't change, so a frost can come on a night when they suggest it's warm enough.</LocalWeather_SwingLargerTip>
+  <LocalWeather_SwingSmallerTip>Days are cooler and nights milder than usual. Average temperatures and the growing period don't change.</LocalWeather_SwingSmallerTip>
   <LocalWeather_HudTitle>Local Weather</LocalWeather_HudTitle>
   <LocalWeather_LiveRainWetter>Wet season: rain is more likely now.</LocalWeather_LiveRainWetter>
   <LocalWeather_LiveRainDrier>Dry season: rain is less likely now.</LocalWeather_LiveRainDrier>

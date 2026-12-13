@@ -76,6 +76,8 @@ internal static class LiveWeatherReadout
                 sb.AppendLine($"Rain odds: ×{rainMod.WeatherFactor.ToString("0.00", CultureInfo.CurrentCulture)} ({rainMod.Reason})");
             if (hasFogMod)
                 sb.AppendLine($"Fog odds: ×{fogMod.WeatherFactor.ToString("0.00", CultureInfo.CurrentCulture)} ({fogMod.Reason})");
+            if (TemperatureSwing.TryGetModifier(map, out SwingModifier swing))
+                sb.AppendLine($"Day–night swing: ×{swing.Factor.ToString("0.00", CultureInfo.CurrentCulture)} ({swing.Reason})");
             if (hasConditions)
             {
                 sb.AppendLine($"Rain rate {conditions.RainRate.ToString("0.00", CultureInfo.CurrentCulture)}, " +

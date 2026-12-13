@@ -77,6 +77,8 @@ internal static class TileClimateInspector
             : "Unavailable");
         DrawFactor("Rain factor now", WeatherFeature.SeasonalRain);
         DrawFactor("Fog factor", WeatherFeature.CoastalFog);
+        SwingModifier swing = TemperatureSwing.ForTile(__1);
+        listing.LabelDouble("Day–night factor", $"{swing.Factor.ToString("0.000", CultureInfo.CurrentCulture)} ({swing.Reason})");
 
         void DrawFactor(string label, WeatherFeature feature)
         {

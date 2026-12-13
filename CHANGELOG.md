@@ -17,6 +17,8 @@
 - Added internal queries for a map's current conditions and for the weather changes in effect, plus a "Log weather odds" developer action.
 - Added landing weather traits on the world tile Terrain tab (omitting low-share noise, ineligible biomes and dry-winter wording where winters freeze).
 - Added a live weather hover tooltip on the colony weather label and a setting to toggle landing traits and live weather notes.
+- Days and nights now differ by location. Damp places near the sea change less between day and night, and dry or inland places change more, by up to about 1 °C at any hour. Average temperatures and the growing period stay the same.
+- Added a setting for local day and night temperatures, and a Terrain tab row where the difference is noticeable.
 
 ### Fixed
 
@@ -34,3 +36,4 @@
 - Task 05 passed on Core and with Odyssey. Live weather odds matched an unpatched copy of the game's method times the reported factor through a full year in both hemispheres, and again after saving and reloading. Forced weather, fire relief, drought and random draws were unaffected.
 - The Task 05 review fixes passed a clean .NET 10 build, all 2,191 climate checks and fresh windowed Pickle runs on Core (4/4) and Odyssey (2/2).
 - Task 06 passed all 2,224 climate checks, Core Pickle runs (4/4), and Location Matters UI runs (2/2) at 100% and 125% UI scale, confirming matched tropical seasonal separation (+11.11 percentage points, −0.25 points annual drift, and longer winter dry spells over 10 years).
+- Task 07 passed all 3,524 climate checks and the windowed Pickle runs on Core (5/5), Odyssey (3/3) and Location Matters (2/2) with temperature on. Yearly growth on 153 temperate forest tiles stayed within 2.2% of normal, and settlements matched the Task 03 controls exactly in all nine worlds.

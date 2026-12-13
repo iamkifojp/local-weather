@@ -23,6 +23,7 @@ RecordedSeasons();
 Rain();
 Fog();
 Preview();
+DailySwing();
 Weights();
 NoAllocation();
 Baseline();
@@ -287,6 +288,64 @@ void Weights()
         Check(WeatherTendency.Apply(2f, factor) == 2f, $"factor {factor} cannot change a weight");
 }
 
+void DailySwing()
+{
+    static float Balanced(float inland, float aridity) => TemperatureTendency.DailySwingFactor(inland, aridity, 1f, 0.85f, 1.15f);
+    static float Raw(float inland, float aridity, float intensity = 1f) =>
+        TemperatureTendency.DailySwingFactor(inland, aridity, intensity, 0.1f, 10f);
+
+    Near(Raw(0f, 0.8f), 0.65, 1e-6, "damp coast");
+    Near(Raw(1f, 0f), 1.45, 1e-6, "dry interior");
+    Near(Raw(1f, 3f), 1.25, 1e-6, "damp interior");
+    Near(Raw(0.5f, 0.4f), 1.05, 1e-6, "half way on both");
+    Near(Raw(1f, 0f, 0.5f), 1.225, 1e-6, "half intensity halves the change");
+    Near(Raw(0f, 0.8f, 0.5f), 0.825, 1e-6, "half intensity halves a reduction");
+    Check(Balanced(0f, 3f) == 0.85f && Balanced(1f, 0f) == 1.15f, "Balanced bounds");
+    // Planetsmith's frozen ground reads as very damp, so it never gets the dry boost.
+    Check(Raw(0.5f, 3f) == Raw(0.5f, 0.8f), "dampness stops counting at 0.8");
+
+    float previousInland = 0f;
+    for (float inland = 0f; inland <= 1f; inland += 0.05f)
+    {
+        float previousAridity = float.MaxValue;
+        Check(Raw(inland, 1f) > previousInland, $"swing grows inland at {inland}");
+        previousInland = Raw(inland, 1f);
+        for (float aridity = 0f; aridity <= 3f; aridity += 0.1f)
+        {
+            float factor = Balanced(inland, aridity);
+            Check(factor is >= 0.85f and <= 1.15f, $"bounded at {inland}, {aridity}");
+            Check(Raw(inland, aridity) <= previousAridity, $"swing shrinks with damp at {inland}, {aridity}");
+            previousAridity = Raw(inland, aridity);
+        }
+    }
+
+    foreach (float bad in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity, -0.01f })
+    {
+        Check(Balanced(bad, 0.5f) == 1f, $"continentality {bad}");
+        Check(Balanced(0f, bad) == 1f, $"aridity {bad}");
+        Check(TemperatureTendency.DailySwingFactor(0f, 1f, bad, 0.85f, 1.15f) == 1f, $"intensity {bad}");
+        Check(TemperatureTendency.DailySwingFactor(0f, 1f, 1f, bad, 1.15f) == 1f, $"minimum {bad}");
+        Check(TemperatureTendency.DailySwingFactor(0f, 1f, 1f, 0.85f, bad) == 1f, $"maximum {bad}");
+    }
+    Check(Balanced(1.01f, 0.5f) == 1f, "continentality above 1");
+    Check(TemperatureTendency.DailySwingFactor(0f, 1f, 0f, 0.85f, 1.15f) == 1f, "zero intensity is exact");
+    Check(TemperatureTendency.DailySwingFactor(0f, 1f, 1f, 0f, 1.15f) == 1f, "zero minimum is rejected");
+    Check(TemperatureTendency.DailySwingFactor(0f, 1f, 1f, 1.1f, 1.15f) == 1f, "minimum above 1 is rejected");
+    Check(TemperatureTendency.DailySwingFactor(1f, 0f, 1f, 0.85f, 0.9f) == 1f, "maximum below 1 is rejected");
+    Check(TemperatureTendency.DailySwingFactor(1f, 0f, 1f, 1f, 1f) == 1f, "API-only bounds are exact");
+
+    // The installed game's formula: GenTemperature.OffsetFromSunCycle.
+    foreach (float factor in new[] { Balanced(0f, 1f), 1f, Balanced(1f, 0f), 1.6f })
+    {
+        float[] offsets = [.. Enumerable.Range(0, 24).Select(hour => MathF.Cos(MathF.PI * 2f * (hour / 24f + 0.32f)) * 7f * factor)];
+        Near(offsets.Average(), 0, 1e-5, $"24-hour mean at factor {factor}");
+    }
+
+    Check(!TemperatureTendency.IsNoticeable(1f) && !TemperatureTendency.IsNoticeable(1.04f) && !TemperatureTendency.IsNoticeable(float.NaN),
+        "small swings stay off the Terrain tab");
+    Check(TemperatureTendency.IsNoticeable(0.85f) && TemperatureTendency.IsNoticeable(1.15f), "large swings show on the Terrain tab");
+}
+
 void NoAllocation()
 {
     float total = Calculate();
@@ -302,6 +361,7 @@ void NoAllocation()
         TileWeatherPreview preview = WeatherPreview.EvaluateTile(true, true, true, share, 5f, 25f, 1f, 0.25f, 1.75f,
             true, true, true, -0.5f, 1f, 0.25f);
         _ = WeatherPreview.EvaluateLiveRain(preview.Rain, 1.3f, true, 25f);
+        _ = TemperatureTendency.DailySwingFactor(0.4f, 0.5f, 1f, 0.85f, 1.15f);
         return WeatherTendency.Apply(2f, WeatherTendency.RainFactor(share, phase, 1f, 0.25f, 1.75f)) +
             WeatherTendency.Apply(1f, WeatherTendency.FogFactor(-0.5f, 1f, 0.25f));
     }

@@ -84,9 +84,9 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 04 | 02 | **Passed, 13 December 2026 · Claude.** Added pure share, season, rain, fog and weight calculations in `src/Climate` and a game-free test program. Verified both hemispheres, annual wrap, zero intensity, zero monsoon tuning and malformed inputs, using recorded tiles, and reproduced the §6 baseline. Not yet connected to the game. See the Task 04 handoff in §9. |
 | 05 | 04 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Connected seasonal rain and coastal fog to the game's weather odds, with four opt-out switches and internal condition and modifier queries. Live odds matched an unpatched copy of the game's method times the reported factor through a full year in both hemispheres. All five review findings were fixed and the Core and Odyssey regressions passed again. See the Task 05 handoff and review in §9. |
 | 06 | 05 | **Passed, 13 December 2026 · Antigravity.** Added player landing traits on `WITab_Terrain`, live HUD weather tooltip readout on `WeatherManager.DoWeatherGUI`, and the `ShowWeatherPreview` setting. Verified 2,224 pure checks, matched `TropicalRainforest` 1-year and 10-year runs (+11.11 pts seasonal separation, −0.25 pts annual drift, 146.1 h vs 94.5 h mean dry spell), and Location Matters UI compatibility at 100% and 125% UI scales. See the Task 06 handoff in §9. |
-| 07 | 06 | Add independent temperature patch and tests. Compare hourly extremes, planting and growth, map and caravan effects, and unchanged seasonal averages. Keep disabled if acceptance fails. |
+| 07 | 06 | **Passed, 13 December 2026 · Claude.** Added an independent day–night temperature patch, on by default at Balanced. It moves any hour by at most 1.05 °C and leaves daily, monthly and yearly averages unchanged. All eight acceptance criteria passed, including temperate farming and settlement parity with the patch live. Awaiting a cross-tool hook review. See the Task 07 handoff in §9. |
 | 08 | 05, 07 decision | Implement presets, advanced controls, reset, serialization, migration and API-only mode. Confirm zero settings and save reload. Run optional consumer smoke test. |
-| 09 | 03, 06, 08 | Run release matrix, profile and publish API examples and limitations in the project. Package locally. No Workshop upload as part of this plan. |
+| 09 | 03, 06, 08 | Run release matrix, check the live weather tooltip with a real pointer, profile and publish API examples and limitations in the project. Package locally. No Workshop upload as part of this plan. |
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 
@@ -339,6 +339,60 @@ DOTNET_CLI_HOME=/tmp/dotnet-cli-home /opt/homebrew/opt/dotnet@10/bin/dotnet run 
 rimworld_exe="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS/RimWorld"
 python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task06 --reports .local/test-runs --filter smoke.feature,tile-climate.feature,weather-odds.feature,landing-and-weather.feature --seed 5122 --minutes 8
 python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task06-lm --reports .local/test-runs --filter smoke.feature,landing-and-weather.feature --seed 5122 --minutes 8
+```
+
+### Task 07 · Passed · 13 December 2026 · Claude
+
+- **Prerequisite review:** Tasks 01–06 had no unfinished work. `main` matched `origin/main` at `ff86425`, GitHub had no pull requests, issues or workflow runs, all three projects rebuilt with zero warnings and all 2,224 climate checks passed. The Task 06 logs and screenshots support its recorded figures. Claude reviewed Task 06's `DoWeatherGUI` hook, which had no recorded cross-tool review, and found no problems. Hovering over the live tooltip with a real pointer had no owning gate and now belongs to Task 09.
+- **Acceptance criteria, set before any game run.** The switch stayed off by default until all of these passed:
+  1. Monthly averages and the tile's yearly minimum and maximum are identical with the feature on, off and unpatched.
+  2. The 24-hour mean of the offset moves by under 0.001 °C, and no hour moves by more than 1.05 °C (15% of the game's 7 °C).
+  3. With the feature off, every offset equals an unpatched copy of the game's method exactly.
+  4. Across temperate forest sites, yearly growth and sowable hours for rice, potatoes and corn stay within 5% of control at every site sampled.
+  5. No sampled temperate forest site gains crop-killing hours (below −10 °C) in a month whose average is at least 6 °C.
+  6. A caravan away from any map keeps exactly its normal temperature, and one on a map's tile matches that map.
+  7. Settlement parity still matches the Task 03 controls, with proof that the patch was live in those runs.
+  8. The existing Local Weather scenarios still pass with the feature on.
+- **Added:** the pure [swing factor](src/Climate/TemperatureTendency.cs), the [shared calculation and modifier query](src/Game/TemperatureSwing.cs), the [GenTemperature.OffsetFromSunCycle hook](src/Patches/TemperatureSwingPatch.cs), a "Local day and night temperatures" setting, a "Day–night difference" row on the Terrain tab, developer readouts, and [tests](Mod/Pickle/Features/daily-temperature.feature) with their [steps](tests/Pickle.Steps/DailyTemperatureSteps.cs). The parity harness now records the largest day–night change it saw, and `compare_parity.py --require-temperature` fails if the patch was not live.
+- **Decision for Task 08: temperature ships, on by default at Balanced.** The owner can change this by changing the default in `LocalWeatherSettings`.
+- **Choices made here:**
+  - Antigravity addendum B5: one factor covers the whole day, with limits on the factor only. Separate day and night °C limits were dropped because they would move the daily average.
+  - The Terrain row appears when the change is at least 5%. Its "usually 14°C" is the unmodded game's swing, so it would be wrong beside another mod that changes that swing.
+  - Frozen ground counts as damp in Planetsmith's data, so cold places never get the extra dry-air swing (addendum B6). Cold interiors still swing more because they are far from the sea.
+- **What the game does with it:** the sun-cycle offset feeds outdoor temperature on maps. Monthly averages, the growing period and desirability use seasonal temperatures only. Caravans away from a map also use only those, with or without this mod, so the feature never affects them.
+- **Runs:** RimWorld 1.7.5028 rev893, macOS arm64, Planetsmith 2.0.1, windowed, seed 5122, temperature on. Both builds had zero warnings and all 3,524 climate checks passed.
+  - [Core 5/5](.local/test-runs/pickle-a_eipduq/pickle-reports/summary.json), [Odyssey 3/3](.local/test-runs/pickle-53hkb741/pickle-reports/summary.json) and [Location Matters 2/2](.local/test-runs/pickle-eu07080f/pickle-reports/summary.json). After the default changed, [Core startup and temperature 2/2](.local/test-runs/pickle-kv36wq6d/pickle-reports/summary.json) on a profile with no saved settings.
+  - Parity passed [without](.local/test-runs/pickle-z68ttq8s/pickle-reports/summary.json) and [with Location Matters](.local/test-runs/pickle-zdnm21cl/pickle-reports/summary.json), including the zero biome weight. All nine worlds matched the Task 03 controls exactly while the patch was changing temperatures by up to 1.046 °C.
+  - Each log has one initialization. The only startup error is the known duplicate Simple Sidearms copy. Each temperature and weather scenario also logs the one warning its injected failure expects.
+  - Skipped: `settlement-timing.feature`, because no generation or reader code changed.
+- **Farming (153 temperate forest tiles, 120 days each, world `local-weather-parity-beta` at 30%):** growth changed by −2.2% to +1.4% on Core and −2.1% to +1.6% with Odyssey. Sowable hours changed by −1.1% to +1.8% and −1.7% to +2.2%. No tile gained crop-killing hours in a warm month. Rice, potatoes and corn have the same temperature limits in Core, so this tests one temperature response, not three.
+- **Named sites on Core, 2,880 hours, off → on:**
+
+  | Site | Factor | Low °C | High °C | Hours below 0 °C | Same, in warm months | Hours above 36 °C |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Temperate, 6 tiles inland (13527) | 0.85 | −10.9 → −9.8 | 34.4 → 33.3 | 432 → 408 | 15 → 5 | 0 → 0 |
+  | Temperate interior (43654) | 1.15 | −15.6 → −16.6 | 38.0 → 39.0 | 611 → 600 | 52 → 61 | 20 → 35 |
+  | Frost margin (25676) | 0.85 | −23.3 → −22.3 | 28.3 → 27.3 | 1,406 → 1,409 | 15 → 11 | 0 → 0 |
+  | Cold interior (91880) | 1.15 | −35.1 → −36.2 | 30.9 → 31.9 | 1,572 → 1,585 | 5 → 15 | 0 → 0 |
+  | Desert interior (50893) | 1.15 | −9.0 → −10.1 | 38.9 → 39.9 | 390 → 418 | 14 → 23 | 34 → 50 |
+
+- **For Task 08:** 26% of settleable land sits at Balanced's lower limit and 49% at its upper limit, so most places get one of two strengths. Realistic and Extreme have wider limits and have not been tested in the game. Repeat the farming check before offering them. Switching the setting does not refresh the game's stored pasture growth estimates until the map reloads.
+- **Cost:** one read takes about 170–190 ns instead of 30 ns and allocates nothing. The game reads it about once a second for each tile in use, so no cache was added.
+- **Earlier failed runs:** `pickle-j17nt5gh` failed because the test read a room's stored temperature after jumping the clock. `pickle-wvku0u6f` failed because the new modifier query looked up the biome before checking for a pocket map. The query was fixed.
+- **Known limit:** maps are generated off the main thread, where the tile reader is unavailable. Temperatures during generation use the normal swing until the next refresh, within 60 ticks.
+- **Not covered:** a colony played in real time, actual pawn health and indoor heating (exposure was counted from hourly temperatures), a real pocket map, other temperature mods, other DLC, Windows, and adding or removing the mod on an existing save.
+- **Next:** have Codex or Antigravity review the `OffsetFromSunCycle` hook, then start Task 08.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --nologo --disable-build-servers
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Parity.Steps/LocalWeather.Parity.Steps.csproj -c Release --nologo --disable-build-servers
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task07 --reports .local/test-runs --filter smoke.feature,tile-climate.feature,weather-odds.feature,landing-and-weather.feature,daily-temperature.feature --seed 5122 --minutes 8
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task07-odyssey --reports .local/test-runs --filter smoke.feature,weather-odds.feature,daily-temperature.feature --seed 5122 --minutes 8
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task07-lm --reports .local/test-runs --filter smoke.feature,landing-and-weather.feature --seed 5122 --minutes 8
+# Link tests/Parity.Steps/Mod into RimWorld's Mods folder as in Task 03, and remove it afterwards. Repeat with the -lm profiles.
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task07-parity --reports .local/test-runs --filter settlement-parity.feature --seed 5122 --minutes 8
+python3 tests/Parity.Steps/compare_parity.py --require-temperature --control .local/gamedata-task03-control/parity-snapshot.json --treatment .local/gamedata-task07-parity/parity-snapshot.json --label "Absent vs LocalWeather+temperature"
 ```
 
 ---

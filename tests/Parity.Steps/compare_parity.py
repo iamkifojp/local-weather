@@ -50,6 +50,8 @@ def main() -> int:
     parser.add_argument("--control", required=True, type=Path)
     parser.add_argument("--treatment", required=True, type=Path)
     parser.add_argument("--label", default="control vs treatment")
+    parser.add_argument("--require-temperature", action="store_true",
+                        help="fail unless the treatment worlds had Local Weather's day-night change active")
     args = parser.parse_args()
 
     control = json.loads(args.control.read_text(encoding="utf-8"))
@@ -98,11 +100,17 @@ def main() -> int:
                     file=sys.stderr,
                 )
                 return 1
+            change = wb.get("LargestDayNightChange", 0.0)
+            if args.require_temperature and change < 0.5:
+                print(f"FAIL [{args.label}] mode={mode_name} seed={wa['Seed']}: day-night change was not active ({change})",
+                      file=sys.stderr)
+                return 1
             print(
                 f"  MATCH mode={mode_name} seed={wa['Seed']} tiles={wa['TilesCount']} "
                 f"npc={len(wa['NpcSettlements'])} desSamples={len(wa['SampledDesirability'])} "
                 f"biome={wa['BiomeDigestSha256'][:12]} rain={wa['RainfallDigestSha256'][:12]} "
-                f"temp={wa['TemperatureDigestSha256'][:12]} seasonal={wa['SampledSeasonalDigestSha256'][:12]}"
+                f"temp={wa['TemperatureDigestSha256'][:12]} seasonal={wa['SampledSeasonalDigestSha256'][:12]} "
+                f"dayNightChange={change:.3f}"
             )
 
     print(f"PASS [{args.label}] 100% parity verified across {len(c_modes)} mode(s).")
