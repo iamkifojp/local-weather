@@ -17,6 +17,7 @@ Feature: Local Weather release matrix checks
 
   @weather-matrix
   Scenario: Elapsed weather matrix across six climate archetypes
+    # The paired gate also requires weather-matrix-absent.feature and compare_weather_matrix.py.
     Given the main menu is open
     Then I run the paired elapsed weather matrix with all four release setups
     And no errors were logged

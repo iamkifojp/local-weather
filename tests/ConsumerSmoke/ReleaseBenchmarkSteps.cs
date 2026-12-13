@@ -353,7 +353,7 @@ public static class ReleaseBenchmarkSteps
         double OffsetFromSunCycleNsPerCall, long OffsetFromSunCycleAllocBytes,
         double Sink);
 
-    [Then("I run the paired elapsed weather matrix with Local Weather absent", TimeoutSeconds = 240)]
+    [Then("I run the paired elapsed weather matrix with Local Weather absent", TimeoutSeconds = 600)]
     public static async Task MeasureAbsentWeather(PickleContext ctx)
     {
         ctx.Require(!LocalWeatherLoaded, "The absent weather control must run without Local Weather.");

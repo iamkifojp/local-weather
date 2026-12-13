@@ -20,7 +20,9 @@ internal static class ElapsedWeatherMatrix
     private const int MapSize = 75;
     private const int StepTicks = 250;
     private const double HoursPerStep = StepTicks / (double)GenDate.TicksPerHour;
-    private static readonly int[] weatherSeeds = [5122, 5123, 5124];
+    private const int FirstWeatherSeed = 5122;
+    private const int WarmSiteSeedCount = 200;
+    private const int OtherSiteSeedCount = 100;
 
     // Preserve the six tiles used in the original Task 09 run so both processes sample exactly the same sites.
     private static readonly (string Name, int TileId, string Biome)[] sites =
@@ -75,8 +77,11 @@ internal static class ElapsedWeatherMatrix
     {
         List<Row> rows = [];
         foreach (var (name, map) in maps)
-        foreach (int seed in weatherSeeds)
-            Sample(rows, preset, name, map, seed);
+        {
+            int count = name is "tropical_monsoon" or "southern_monsoon" ? WarmSiteSeedCount : OtherSiteSeedCount;
+            for (int seed = FirstWeatherSeed; seed < FirstWeatherSeed + count; seed++)
+                Sample(rows, preset, name, map, seed);
+        }
         return rows;
     }
 
