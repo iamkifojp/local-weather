@@ -156,6 +156,10 @@ Next task and first action
 
 **Initial handoff** — Planning only. Task 01 is ready. Verify net10 targeting and runtime, then build the empty 1.7 module. First player-facing checkpoint is task 06. No game code, metadata or release package has been created yet.
 
+**Workflow setup · 13 December 2026 · Codex** — Added [repository instructions](AGENTS.md), the [build and test setup](docs/DEVELOPMENT.md) and a [reusable RimWorld workflow](docs/rimworld-mod-workflow/SKILL.md). A temporary `net10.0` Release probe built against the installed RimWorld, Harmony and Planetsmith references with only the probe DLL in its output. `python3 weather_sanity.py` reproduced the baseline. The Pickle runner was exercised with simulated process and report outcomes. Task 01 remains open for the real mod scaffold, test profile and live startup check.
+
+**Plugin and workflow import · 13 December 2026 · Antigravity** — Created the global Antigravity plugin `~/.gemini/config/plugins/rimworld-modding/` (`rules/AGENTS.md` plus `rimworld-mod-dev`, `rimworld-workshop-release`, and `rimworld-media-capture` skills) adapted from the owner's Claude rules, memories, Glycogen/Just Pedal build and packaging setups, Pickle/Quickstarts docs, and media-capture skill. Enriched `docs/DEVELOPMENT.md` and `docs/rimworld-mod-workflow/` (`--mode` flag in `run_pickle.py`, `ilspycmd` invocation, Pickle step assembly list, and Workshop local-vs-subscribed profile note). Task 01 remains open; no mod code written.
+
 ---
 
 ## Addendum — review by Claude, 13 December 2026
@@ -204,3 +208,44 @@ Review only. Nothing has been built or tested in the game. The sections above ar
 ### E. Open questions
 
 - For the Planetsmith author: are seasonal weather changes planned in Planetsmith itself, and will the public climate fields stay stable?
+
+---
+
+## Addendum — review by Antigravity, 13 December 2026
+
+Review only, cross-checked against the local Planetsmith 2.0.1 checkout (`../planetsmith`). No code was written and no game tests were run. The sections above are unchanged; items below are recommendations until the owner accepts them.
+
+### A. Verified against Planetsmith 2.0.1 source
+
+1. **`CoastalAnomaly` semantics and biome mismatch for coastal fog.**
+   - In `OceanCurrentPass.cs`, `CoastalAnomaly` is a dimensionless value in `[−1, +1]` (not °C, despite a stale comment in `PlanetsmithClimateCache.cs`), and is stored **unscaled** by `context.Tuning.coastalInfluence` (same pattern as `MonsoonStrength`). Decide whether fog should scale continuously with `coastalInfluence` or only gate on `> 0`.
+   - More importantly, negative `CoastalAnomaly` only occurs on subtropical offshore-wind upwelling coasts (`12°–38°` latitude, ≤3 tiles inland), where `OceanCurrentPass` also suppresses rainfall by up to 55%. Those tiles skew heavily toward Desert/ExtremeDesert (where Core `Fog` is ineligible) or AridShrubland, while cool humid maritime coasts (`Cfb`/`Cfc`, onshore winds) have **positive** `CoastalAnomaly`. In task 02, sample how many `CoastalAnomaly < 0` tiles actually land on biomes with eligible `Fog`, and decide whether coastal fog should remain upwelling-only or also cover cool onshore maritime coasts.
+2. **Do not gate seasonal rain on `PlanetsmithSeasons.IsActive`.**
+   - §4 says *"Check the active seasons separately for seasonal effects."* In `PlanetsmithSeasons.cs` and `ModCompatibility.cs`, Planetsmith intentionally leaves `IsActive == false` whenever Realistic Axial Tilt is installed (even though `MonsoonPass` still runs using RAT's axial tilt and `KoppenMapMode.cs` still classifies monsoons via `GenTemperature.SeasonalShiftAmplitudeAt`).
+   - Gating seasonal rain on `PlanetsmithSeasons.IsActive` would silently disable monsoons for Realistic Axial Tilt users and for older saves that carry `PlanetsmithClimateCache` without the seasons flag. Derive seasonal phase directly from `GenTemperature.OffsetFromSeasonCycle` / `|GenTemperature.SeasonalShiftAmplitudeAt|`, using a small amplitude guard (e.g. `0.05–0.1°C`, lower than `KoppenMapMode`'s `1°C` threshold so low-tilt tropical monsoons are not zeroed out).
+3. **Settlement timing (task 03) and partial-failure guards.**
+   - `PlanetsmithGeneration.RunPostTerrain` stores `PlanetsmithClimateCache` at the end of `WorldGenStep_Terrain` (before `WorldGenStep_Factions`), so the cache is expected to be populated by first NPC settlement placement unless another mod reorders generation steps. Task 03's probe is still useful to confirm this with Location Matters active.
+   - `RunPostTerrain` catches per-pass exceptions and still calls `PlanetsmithClimateCache.Store(context)`, so a failed pass can leave default placeholders (such as `GenerationContext.UNSET_SEASONAL_TEMPERATURE = 999f`). Also null-check `PlanetsmithWorldParameters.Active` and `.tuning` (`GenerationContext` itself falls back with `world.tuning ?? new ClimateTuning()`).
+
+### B. Design and math items to resolve in tasks 04–07
+
+4. **Avoid `WorldComponent`, `MapComponent`, and `GameComponent` for caching.**
+   - RimWorld automatically instantiates and serializes every concrete `*Component` subclass into save XML even with an empty `ExposeData()`, which produces red load errors if the mod is later removed. To meet §1/§8 (*"no new save references"*, clean add/remove), keep any derived caches in static state keyed on `Find.World` and `object.ReferenceEquals` against a Planetsmith cache array (e.g. `PlanetsmithClimateCache.Continentality`) rather than adding a RimWorld component.
+5. **Resolve the mean-preservation contradiction in §6 temperature limits.**
+   - §6 specifies both *"optional asymmetric °C limits on the amplitude change"* and *"Keep one scalar for the entire cycle to preserve its mean."* A single scalar scales day and night symmetrically and preserves the 24-hour mean; asymmetric day/night °C limits shift the mean. Choose either a symmetric `±Δ°C` amplitude cap (preserving the mean) or explicitly document the mean shift if an asymmetric frost floor is preferred.
+6. **Cold dry interiors and `AridityIndex` in the temperature formula.**
+   - `AridityPass.cs` clamps biotemperature at `0°C` with a `60 mm` minimum evaporation floor, so sub-freezing dry interiors saturate toward `AridityIndex = 3.0` (maximum humid) and get `0` from `1 − clamp01(aridity / 0.8)`. Document this as expected behavior (helpful for cold-biome survivability) so it is not misread as a bug during task 07.
+7. **Freezing-winter monsoon asymmetry (`Cwa`/`Cwb`/`Dwa`/`Dwb`).**
+   - Scaling `Rain`, `FoggyRain` and `RainyThunderstorm` while leaving `SnowGentle` and `SnowHard` unchanged means monsoon tiles with sub-zero winters get wetter summers without drier winters (since vanilla already zeroes rain below freezing). In tasks 04–06, decide whether snow stays untouched in 1.0—and if so, avoid displaying *"Expect longer dry spells in winter"* on freezing-winter tiles in the landing preview.
+8. **Asymmetric floor clipping in Realistic and Extreme rain presets.**
+   - Under `1 + 0.75 × share × phase × contrast`, Balanced (`contrast = 1`) never reaches `[0.25, 1.75]`, while Realistic (`1.25`) and Extreme (`1.75`) clip heavily against the winter floor (`0.15` / `0.10`) without clipping in summer, pushing annual rainy time upward and flattening winter contrast. In task 04, compare the linear formula against a log-symmetric curve (e.g. `base^(share × phase × contrast)`) in `weather_sanity.py` alongside Claude's one-year noticeability check.
+9. **Hook resilience, hot-path cost and DLC guards.**
+   - Register Harmony patches explicitly per feature (rather than `PatchAll`) so one signature break disables only that feature, and keep hooks attached behind a fast `bool` guard so §7 live settings toggles take effect without a restart.
+   - `GenTemperature.OffsetFromSunCycle` runs on a much hotter path than `WeatherDecider.CurrentWeatherCommonality` (maps, caravans and tile tooltips) and receives only `PlanetTile` (no `Map`), so pocket maps sharing a parent surface tile cannot be distinguished there; verify 1.7 pocket-map `PlanetTile` behavior in task 07 and keep the postfix allocation-free.
+   - Match vanilla's exact fire-rescue predicate (`map.fireWatcher.LargeFireDangerPresent`) and resolve Odyssey's drought `GameConditionDef` via `DefDatabase<GameConditionDef>.GetNamedSilentFail` so Core-only installs without Odyssey stay clean.
+
+### C. Before starting task 01
+
+10. **Commit the pending workflow setup first.** `git status` currently shows uncommitted changes to `IMPLEMENTATION_PLAN.md` plus untracked `AGENTS.md` and `docs/`. Commit the preparation baseline on `main` so task 01 begins from a clean working tree.
+11. **Lock in `<packageId>`, Harmony ID, `Mod` subclass name and licence up front.** RimWorld keys `ModSettings` filenames and Pickle `ModsConfig.xml` profiles on `<packageId>` and the `Mod` class name; settling them (plus GPL-3.0-or-later `LICENSE` and `CHANGELOG.md`) before task 01 avoids renames across metadata, settings and test profiles.
+12. **Do not rely on `global.json` for `.NET 10` on this Mac.** Because Homebrew's `dotnet@10` is keg-only and separate from the default `.NET 11` host, keep invoking `/opt/homebrew/opt/dotnet@10/bin/dotnet` explicitly (or via a small repo build script) across all three harnesses.
