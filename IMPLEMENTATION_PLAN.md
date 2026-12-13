@@ -155,3 +155,53 @@ Next task and first action
 ```
 
 **Initial handoff** — Planning only. Task 01 is ready. Verify net10 targeting and runtime, then build the empty 1.7 module. First player-facing checkpoint is task 06. No game code, metadata or release package has been created yet.
+
+---
+
+## Addendum — review by Claude, 13 December 2026
+
+Review only. Nothing has been built or tested in the game. The sections above are unchanged; where this addendum suggests something different, it is a recommendation until the owner accepts it.
+
+### A. Confirmed
+
+- The weather, sun-cycle, season-cycle and Terrain tab methods in §6 exist as described. The files holding them are identical in the Job Posting decompile and the Glycogen decompile.
+- `python3 weather_sanity.py` reproduces the figures in `design_review.md`.
+- The signed seasonal offset divided by the absolute amplitude gives +1 at local summer in both hemispheres, so no second flip is needed.
+- `Mod/1.7/Assemblies/Planetsmith.dll` is present in the Planetsmith checkout, so the compile reference works.
+
+### B. Before or during task 01
+
+1. **Git.** The folder was not a repository. It now is, on `main`. If several tools build the whole mod independently, give each its own clone or branch. The one-writer-per-file rule in §9 only suits shared work on one version.
+2. **Planetsmith is not installed in the game on this Mac.** It is in neither the Workshop folder (item 3773634615) nor RimWorld's `Mods` folder. Subscribe to it or link the checkout's `Mod` folder before the load test.
+3. **Correction to §3: .NET 10 is installed.** SDK 10.0.404 and runtime 10.0.15 are at `/opt/homebrew/opt/dotnet@10`. The default `dotnet` command shows only .NET 11. Exact-target tests can run here.
+4. **Start from a working build setup.** Glycogen already builds for 1.7 on this Mac. Reuse its `Directory.Build.props`, project files and test project layout. It compiles as `net8.0` against the .NET 10 reference assemblies; plain `net10.0` with the .NET 10 SDK should also work, but has not been tried here.
+5. **Name the in-game test tools.** Use Pickle and Quickstarts (both installed), with a separate save folder through `-savedatafolder` so the owner's mod list is untouched. Both need RimLogging. Planetsmith's `tests/Run-Tests.ps1` is written for Windows paths and `RimWorld.exe`, so it needs porting before use on this Mac.
+6. **Licence.** §3 leaves this open. Planetsmith is GPL-3.0-or-later and this mod links to it. Recommendation: use the same licence and publish the source. Owner to decide before the first public build.
+
+### C. During tasks 02–06
+
+7. **The rain effect may be too subtle to notice.** The sanity script reports 30-year averages, but players see one year at a time. Re-running its `trial` model with `YEARS = 1` and 3,000 seeds per row gave:
+
+   | Annual mm / strength | Monsoon share | Mean summer minus winter rainy time | Years with a wetter summer |
+   |---|---:|---:|---:|
+   | 1,400 / 1.0 | 1.00 | 12.2 points | 88% |
+   | 2,000 / 0.75 | 0.53 | 7.3 points | 74% |
+   | 2,600 / 0.6 | 0.32 | 5.1 points | 66% |
+   | 2,000 / 0 (control) | 0 | 0.5 points | 52% |
+
+   This is the same simplified model, with the limits listed in `design_review.md`. Planetsmith adds monsoon rain on top of a tile's other rain, so a share of 1.0 needs almost no other rainfall and is probably rare. In task 02, record the real spread of rainfall, strength and share over several worlds. Before fixing the presets in §7, add a one-year target, such as the share of years in which summer is clearly wetter at a strong monsoon site.
+8. **Keep the API internal until task 06.** No other mod uses it yet, and a public v1 is hard to change. Build the tile reader in task 02 as internal code, then publish only what a real consumer needs.
+9. **The landing preview overlaps with Planetsmith.** Planetsmith already postfixes `WITab_Terrain.ListTemperatureDetails` and lists climate zone, moisture, distance from the sea, wind, monsoon, rain shadow and coastal current. Add only what those mean in play, such as "Expect dry winters", and check the line order with both patches active.
+10. **Read each Planetsmith array once per query.** World generation runs on another thread, and the arrays can be replaced when the world changes. Copy the array reference to a local variable, check it, then read from it, as `PlanetsmithSeasons.TryGetSwing` does.
+
+### D. Workflow rules to carry over
+
+- Before starting a new task group, check earlier ones for open items, report them to the owner, and wait for an answer if anything is open.
+- Normal work stays on `main`. Showcase capture code lives only on `showcase-capture`, which is never merged into `main`.
+- Choose test runs by what a change affects, rather than rerunning everything.
+- The owner does the Steam Workshop upload. Tools only prepare the files and change notes.
+
+### E. Open questions
+
+- For the owner: will the three tools share one version, or each build their own?
+- For the Planetsmith author: are seasonal weather changes planned in Planetsmith itself, and will the public climate fields stay stable?
