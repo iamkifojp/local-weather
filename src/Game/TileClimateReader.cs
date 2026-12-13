@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Planetsmith;
 using Planetsmith.Generation;
 using Planetsmith.Generation.Passes;
@@ -24,17 +25,12 @@ internal static class TileClimateReader
     internal static bool TryGetTileClimate(PlanetTile tile, out TileClimate climate)
     {
         climate = default;
-        if (!UnityData.IsInMainThread || !tile.Valid || !PlanetsmithClimateCache.IsValid)
-            return false;
-
-        World? world = Find.World;
-        if (world?.grid?.Surface is not { IsRootSurface: true } surface || !IsCurrentWorld(world))
+        if (!TryGetRootSurface(tile, out World? world, out PlanetLayer? surface) ||
+            !PlanetsmithClimateCache.IsValid)
             return false;
 
         int tileId = tile.tileId;
         int tileCount = surface.TilesCount;
-        if (tileId >= tileCount || tileId >= surface.Tiles.Count || !IsOnSurface(tile, surface))
-            return false;
 
         float[]? continentality = PlanetsmithClimateCache.Continentality;
         Source? binding = continentality == null ? null : GetSource(world, continentality);
@@ -97,6 +93,21 @@ internal static class TileClimateReader
 
         float ReadField(float[]? values, ClimateFields field, float minimum = 0f, float maximum = 1f) =>
             ReadValue(AtTile(values), minimum, maximum, field, ref available);
+    }
+
+    /// <summary>Validates a tile against the active root surface without requiring a Planetsmith cache.</summary>
+    internal static bool TryGetRootSurface(PlanetTile tile,
+        [NotNullWhen(true)] out World? world, [NotNullWhen(true)] out PlanetLayer? surface)
+    {
+        world = null;
+        surface = null;
+        if (!UnityData.IsInMainThread || !tile.Valid)
+            return false;
+
+        world = Find.World;
+        surface = world?.grid?.Surface;
+        return world != null && surface is { IsRootSurface: true } && IsCurrentWorld(world) &&
+            tile.tileId < surface.TilesCount && tile.tileId < surface.Tiles.Count && IsOnSurface(tile, surface);
     }
 
     private static bool IsCurrentWorld(World world) => ReferenceEquals(world, Find.World) &&

@@ -21,6 +21,9 @@ internal static class WeatherOddsPatch
             var target = AccessTools.DeclaredMethod(typeof(WeatherDecider), "CurrentWeatherCommonality", [typeof(WeatherDef)]);
             if (target is not { IsStatic: false } || target.ReturnType != typeof(float))
                 throw new MissingMethodException(typeof(WeatherDecider).FullName, "CurrentWeatherCommonality");
+            var mapField = AccessTools.DeclaredField(typeof(WeatherDecider), "map");
+            if (mapField is not { IsStatic: false } || mapField.FieldType != typeof(Map))
+                throw new MissingFieldException(typeof(WeatherDecider).FullName, "map");
 
             harmony.Patch(target, postfix: new HarmonyMethod(typeof(WeatherOddsPatch), nameof(AdjustOdds)));
             IsActive = true;

@@ -9,14 +9,14 @@ using Verse;
 
 namespace PlanetsmithLocalWeather;
 
-/// <summary>Developer readout of the odds the game will use for a map's next weather.</summary>
+/// <summary>Developer readout of the weights used when the game draws a map's weather.</summary>
 internal static class WeatherOddsInspector
 {
     internal readonly record struct Row(WeatherDef Weather, float Odds, WeatherModifiers Modifiers);
 
     private static readonly Func<WeatherDecider, WeatherDef, float>? readOdds = CreateReader();
 
-    /// <summary>One row per weather, with the game's final odds and the factor already included in them.</summary>
+    /// <summary>One row per candidate weather, with its final weight and Local Weather's intended factor.</summary>
     internal static List<Row> Read(Map map)
     {
         List<Row> rows = [];
@@ -37,7 +37,7 @@ internal static class WeatherOddsInspector
     {
         Map map = Find.CurrentMap;
         StringBuilder text = new("[Planetsmith Local Weather] ");
-        text.Append("Odds for the next weather on tile ").Append(map.Tile);
+        text.Append("Candidate weather weights on tile ").Append(map.Tile);
         if (MapConditions.TryGet(map, out MapConditions now))
         {
             text.Append($". Now {now.Weather.defName}, {now.OutdoorCelsius:0.0} °C, rain rate {now.RainRate:0.00}, ")

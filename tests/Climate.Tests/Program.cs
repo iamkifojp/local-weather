@@ -214,6 +214,9 @@ void Weights()
 {
     Check(WeatherTendency.Apply(2f, 1.5f) == 3f, "eligible weight scales");
     Check(WeatherTendency.Apply(1.7f, 1f) == 1.7f, "neutral factor is exact");
+    Check(WeatherTendency.Apply(float.MaxValue, 1.25f) == float.MaxValue, "overflow keeps the original weight");
+    Check(WeatherTendency.Apply(float.Epsilon, 0.25f) == float.Epsilon, "underflow keeps the original weight");
+    Check(WeatherTendency.Apply(float.Epsilon, 2f) == 2f * float.Epsilon, "a usable subnormal weight still scales");
     foreach (float weight in new[] { 0f, -1f, float.NaN, float.PositiveInfinity })
         Check(WeatherTendency.Apply(weight, 1.5f).Equals(weight), $"weight {weight} is left alone");
     foreach (float factor in new[] { 0f, -1f, float.NaN, float.PositiveInfinity })

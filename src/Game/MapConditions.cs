@@ -15,12 +15,14 @@ internal readonly record struct MapConditions(
     float WindSpeed,
     int SampleAbsTick)
 {
-    /// <summary>Returns false off the main thread, without a live map, or before its first weather is chosen.</summary>
+    /// <summary>Samples an initialized surface map on the main thread once its first weather is chosen.</summary>
     internal static bool TryGet(Map? map, out MapConditions conditions)
     {
         conditions = default;
-        if (!UnityData.IsInMainThread || map is not { Disposed: false } ||
-            map.weatherManager is not { curWeather: not null, lastWeather: not null } weather)
+        if (!UnityData.IsInMainThread || Current.Game?.tickManager == null ||
+            map is not { Disposed: false, IsPocketMap: false, mapTemperature: not null, windManager: not null } ||
+            map.weatherManager is not { curWeather: not null, lastWeather: not null } weather ||
+            !TileClimateReader.TryGetRootSurface(map.Tile, out _, out _))
             return false;
 
         conditions = new MapConditions(map.mapTemperature.OutdoorTemp, weather.curWeather, weather.RainRate,

@@ -16,6 +16,12 @@
 - Added settings to turn seasonal rain and coastal fog on or off, and to keep the game's normal odds during large fires and droughts.
 - Added internal queries for a map's current conditions and for the weather changes in effect, plus a "Log weather odds" developer action.
 
+### Fixed
+
+- Season and map queries now handle invalid tiles and partially initialized maps. Outdoor conditions are available on initialized surface maps outside pockets.
+- The weather hook validates its map field at startup and keeps the original weight if scaling overflows or rounds to zero. The developer log labels weights as candidates.
+- The weather-odds test fixture now requires recorded seasonal temperatures and the climate fields used to score a site.
+
 ### Verified · 13 December 2026
 
 - Both Release projects built with zero warnings and errors. The runtime output contained only `LocalWeather.dll`.
@@ -24,3 +30,4 @@
 - Task 03 passed all four windowed Pickle profiles (0 errors) and paired-world parity checks across three 30% seeds with and without Location Matters (including zeroed `TemperateForest` weight), confirming full 10-field cache availability at first NPC placement, zero RNG drift, and 100% bit-for-bit settlement parity.
 - Task 04 passed all 2,188 climate checks on .NET 10, covering recorded tiles in both hemispheres, zero settings, malformed input and the planning baseline. The rebuilt mod also passed the startup and tile climate scenarios on five seeds. No game code calls the calculations yet.
 - Task 05 passed on Core and with Odyssey. Live weather odds matched an unpatched copy of the game's method times the reported factor through a full year in both hemispheres, and again after saving and reloading. Forced weather, fire relief, drought and random draws were unaffected.
+- The Task 05 review fixes passed a clean .NET 10 build, all 2,191 climate checks and fresh windowed Pickle runs on Core (4/4) and Odyssey (2/2).

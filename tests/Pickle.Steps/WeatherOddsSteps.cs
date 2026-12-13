@@ -70,9 +70,10 @@ public static class WeatherOddsSteps
                 PlanetsmithWorldParameters.Pending = new PlanetsmithWorldSettings();
                 Current.Game.World = WorldGenerator.GenerateWorld(0.3f, Seed, OverallRainfall.Normal,
                     OverallTemperature.Normal, OverallPopulation.Normal, LandmarkDensity.Normal);
-                Find.GameInitData.startingTile = BestTile(north: true, RainNames, climate => climate.CoastalAnomaly < 0f ? 0f : climate.MonsoonShare);
-                south = BestTile(north: false, RainNames, climate => climate.CoastalAnomaly < 0f ? 0f : climate.MonsoonShare);
-                coast = BestTile(north: null, ["Fog"], climate => -climate.CoastalAnomaly);
+                const ClimateFields monsoonFields = ClimateFields.CoastalAnomaly | ClimateFields.MonsoonShare;
+                Find.GameInitData.startingTile = BestTile(north: true, RainNames, monsoonFields, MonsoonScore);
+                south = BestTile(north: false, RainNames, monsoonFields, MonsoonScore);
+                coast = BestTile(north: null, ["Fog"], ClimateFields.CoastalAnomaly, climate => -climate.CoastalAnomaly);
                 Find.GameInitData.mapSize = MapSize;
                 Find.Scenario.PostIdeoChosen();
                 PageUtility.InitGameStart();
@@ -105,7 +106,11 @@ public static class WeatherOddsSteps
         }
     }
 
-    private static PlanetTile BestTile(bool? north, string[] weathers, Func<TileClimate, float> score)
+    private static float MonsoonScore(TileClimate climate) =>
+        climate.CoastalAnomaly < 0f ? 0f : climate.MonsoonShare;
+
+    private static PlanetTile BestTile(bool? north, string[] weathers, ClimateFields scoreFields,
+        Func<TileClimate, float> score)
     {
         PlanetTile best = PlanetTile.Invalid;
         float bestScore = 0f;
@@ -115,14 +120,18 @@ public static class WeatherOddsSteps
             PlanetTile tile = new(i);
             Tile data = surface.Tiles[i];
             if (data.elevation <= 0f || north is { } wanted && (Find.WorldGrid.LongLatOf(tile).y > 0f) != wanted ||
-                !TileClimateReader.TryGetTileClimate(tile, out TileClimate climate) || !(score(climate) > bestScore) ||
-                climate.WinterMinimumCelsius < 8f || !weathers.All(name =>
+                !TileClimateReader.TryGetTileClimate(tile, out TileClimate climate) ||
+                !climate.Has(scoreFields | ClimateFields.SeasonalTemperatures) || climate.WinterMinimumCelsius < 8f)
+                continue;
+
+            float candidateScore = score(climate);
+            if (!(candidateScore > bestScore) || !weathers.All(name =>
                     data.PrimaryBiome.baseWeatherCommonalities.Any(r => r.weather.defName == name && r.commonality > 0f)) ||
                 !TileFinder.IsValidTileForNewSettlement(tile))
                 continue;
 
             best = tile;
-            bestScore = score(climate);
+            bestScore = candidateScore;
         }
 
         return best;
@@ -306,10 +315,19 @@ public static class WeatherOddsSteps
 
             map.info.isPocketMap = true;
             WeatherModifiers pocket = Modifiers(ctx, map, "Rain");
+            ctx.Assert(!MapConditions.TryGet(map, out _), "Pocket maps must not expose outdoor weather conditions.");
             map.info.isPocketMap = false;
             ctx.Assert(pocket is { WeatherFactor: 1f, Reason: FactorReason.PocketMap }, $"Pocket maps must be left alone. {pocket}");
             ctx.Assert(!WeatherOdds.TryGetModifiers(null, rain, out _) && !WeatherOdds.TryGetModifiers(map, null, out _),
                 "Missing arguments must return unavailable.");
+            ctx.Assert(!WeatherOdds.TryGetModifiers(new Map(), rain, out _),
+                "A map without initialized weather dependencies must return unavailable.");
+
+            PlanetTile outOfBounds = new(Find.WorldGrid.Surface.TilesCount, Find.WorldGrid.Surface);
+            PlanetTile missingLayer = new(0, int.MaxValue);
+            int now = GenTicks.TicksAbs;
+            ctx.Assert(!WeatherOdds.TryGetSummerPhase(outOfBounds, now, out _) &&
+                !WeatherOdds.TryGetSummerPhase(missingLayer, now, out _), "Invalid surface tiles must return no season.");
         }
         finally
         {
@@ -415,6 +433,15 @@ public static class WeatherOddsSteps
             ctx.Assert(MapConditions.TryGet(map, out MapConditions now), "Expected conditions on a live map.");
             ctx.Assert(now == new MapConditions(map.mapTemperature.OutdoorTemp, manager.curWeather, 0.5f, 0.6f,
                 map.windManager.WindSpeed, Find.TickManager.TicksAbs), $"Unexpected conditions. {now}");
+
+            Map incomplete = new();
+            incomplete.weatherManager = new WeatherManager(incomplete)
+            {
+                curWeather = WeatherDefOf.Clear,
+                lastWeather = WeatherDefOf.Clear,
+            };
+            ctx.Assert(!MapConditions.TryGet(incomplete, out _),
+                "Weather alone must not make a partially initialized map queryable.");
 
             manager.curWeather = null;
             ctx.Assert(!MapConditions.TryGet(map, out _) && !MapConditions.TryGet(null, out _),

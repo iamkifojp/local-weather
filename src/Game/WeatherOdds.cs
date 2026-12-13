@@ -43,7 +43,9 @@ internal static class WeatherOdds
     internal static bool TryGetModifiers(Map? map, WeatherDef? weather, out WeatherModifiers modifiers)
     {
         modifiers = default;
-        if (!UnityData.IsInMainThread || map is not { Disposed: false } || weather == null)
+        if (!UnityData.IsInMainThread || weather == null ||
+            map is not { Disposed: false, fireWatcher: not null, gameConditionManager: not null } ||
+            Current.Game?.tickManager == null || Find.World?.gameConditionManager == null)
             return false;
 
         modifiers = Evaluate(map, weather);
@@ -57,10 +59,13 @@ internal static class WeatherOdds
     internal static bool TryGetSummerPhase(PlanetTile tile, int absTick, out float phase)
     {
         phase = 0f;
-        return UnityData.IsInMainThread && tile.Valid && Find.World != null &&
-            WeatherTendency.TryGetSummerPhase(GenTemperature.OffsetFromSeasonCycle(absTick, tile),
-                GenTemperature.SeasonalShiftAmplitudeAt(tile), out phase);
+        return TileClimateReader.TryGetRootSurface(tile, out _, out _) &&
+            TryReadSummerPhase(tile, absTick, out phase);
     }
+
+    private static bool TryReadSummerPhase(PlanetTile tile, int absTick, out float phase) =>
+        WeatherTendency.TryGetSummerPhase(GenTemperature.OffsetFromSeasonCycle(absTick, tile),
+            GenTemperature.SeasonalShiftAmplitudeAt(tile), out phase);
 
     /// <summary>The tile's factor for a feature at a given time, before any map conditions or settings.</summary>
     internal static float TileFactor(WeatherFeature feature, PlanetTile tile, int absTick, out FactorReason reason)
@@ -75,7 +80,7 @@ internal static class WeatherOdds
             if (!climate.Has(ClimateFields.MonsoonShare))
                 return factor;
 
-            if (!TryGetSummerPhase(tile, absTick, out float phase))
+            if (!TryReadSummerPhase(tile, absTick, out float phase))
             {
                 reason = FactorReason.SeasonUnavailable;
                 return factor;

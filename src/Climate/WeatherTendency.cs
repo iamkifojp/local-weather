@@ -65,9 +65,15 @@ internal static class WeatherTendency
         return 1f + maximumBoost * Math.Min(-coastalAnomaly * coastalInfluence, 1f);
     }
 
-    /// <summary>Scales a weight the game has already allowed. Zero and unusable weights are returned untouched.</summary>
-    internal static float Apply(float weight, float factor) =>
-        IsPositive(weight) && IsPositive(factor) ? weight * factor : weight;
+    /// <summary>Scales a weight the game has already allowed if the result stays positive and finite.</summary>
+    internal static float Apply(float weight, float factor)
+    {
+        if (!IsPositive(weight) || !IsPositive(factor))
+            return weight;
+
+        float scaled = weight * factor;
+        return IsPositive(scaled) ? scaled : weight;
+    }
 
     private static bool IsPositive(float value) => value > 0f && float.IsFinite(value);
 }
