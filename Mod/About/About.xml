@@ -10,7 +10,7 @@
   <description>Connects Planetsmith's world climate to your colony's local weather, coastal fog, and day-night temperature swings without altering biome generation, world rainfall totals, or NPC settlements.
 
 Features:
-- Seasonal rains in monsoon regions (wetter summers, drier winters) while preserving annual balance and fire/drought safeguards.
+- Seasonal rains in monsoon regions (wetter summers, drier winters), with the game's normal rain odds kept during large fires and droughts.
 - More frequent sea fog on cold-current coasts where the biome allows fog.
 - Location-driven day-night temperature swings (calmer on damp coasts, wider in dry continental interiors) with unchanged monthly averages and growing periods.
 - Plain-English landing previews on the Terrain tab and a live HUD weather hover tooltip.

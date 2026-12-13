@@ -18,25 +18,25 @@ Load any optional consumer mods after `iamkifojp.planetsmithlocalweather` if the
 | **Core** | Compatible | Full seasonal rain, coastal fog, day–night temperature swing, landing preview, live HUD tooltip, presets. |
 | **Odyssey** | Compatible | Real `Drought` bypasses coastal fog (rain already zeroed by Odyssey). Real `AncientHatch` pocket maps and `Orbit` asteroid maps keep unpatched vanilla temperatures and neutral modifiers across save/reload and removal. |
 | **Anomaly** | Compatible | All 7 Anomaly `WeatherDef`s (`UnnaturalDarkness_Stage1`, `UnnaturalDarkness_Stage2`, `BloodRain`, `Undercave`, `MetalHell`, `UnnaturalFog`, `GrayPall`) remain untouched (`WeatherFactor = 1.0`, `WeatherNotAdjusted`, exact vanilla odds). |
-| Royalty / Ideology / Biotech | Compatible (no climate hooks) | No conflicts observed; `knownExpansions` compatible. |
+| Royalty / Ideology / Biotech | **Not tested** | Not active in any test profile. Local Weather has no code specific to them, and no conflict is expected. |
 
 ## Tested Third-Party Mods
 
 | Mod | Package ID / Workshop | Tested Version | Notes |
 |---|---|---|---|
 | **Location Matters** | `BlackPhoenix.locationmatters` (`3840582600`) | 1.7 Workshop | Bit-for-bit identical NPC settlement placement, `Desirability` scores, and custom zeroed biome weights (`TemperateForest = 0`) in both `API only` and `Balanced`. Terrain tab `Local weather` and `Day–night difference` rows render cleanly at `100%` and `125%` UI scale alongside the `Desirability` gizmo. |
-| **Dubs Bad Hygiene** | `Dubwise.DubsBadHygiene` (`836308268`) | `3.2.3260` | Tested alone and alongside Location Matters, with DBH `RainIrrigation` both `off` and `on`. Local Weather applies zero patches to DBH; DBH reads vanilla `WeatherManager.RainRate` normally. |
-| **Alpha Biomes** | `sarg.alphabiomes` (`1841354677`) + `OskarPotocki.VanillaFactionsExpanded.Core` (`2023507013`) | 1.7 Workshop | Custom biomes format cleanly in the Terrain tab; custom `WeatherDef`s (`AB_*`) remain untouched (`WeatherFactor = 1.0`). |
-| **Weather Reimagined** | `EvilEyeGuy.WeatherReimagined` (`3838111458`) | 1.7 Workshop | Verified alongside Alpha Biomes; custom weather definitions remain untouched (`WeatherFactor = 1.0`, exact vanilla odds). |
-| **Tilt the Planet! - Realism Overhaul** | `sjaandi.realtiltmod` (`3520836521`) | 1.7 Workshop | Tested with Local Weather's `Local day and night temperatures` toggle turned **off**. `OffsetFromSunCycle` returns `Tilt the Planet!`'s values intact while Local Weather seasonal rain/fog continue working. |
+| **Dubs Bad Hygiene** | `Dubwise.DubsBadHygiene` (`836308268`) | `3.2.3260` | Ran without errors with `RainIrrigation` `off` and `on`, and alongside Location Matters (startup, landing and temperature checks only). Local Weather applies zero patches to DBH. Water collected and irrigation output have not been measured yet. |
+| **Alpha Biomes** | `sarg.alphabiomes` (`1841354677`) + `OskarPotocki.VanillaFactionsExpanded.Core` (`2023507013`) | 1.7 Workshop | Reading 20 custom-biome tiles caused no exceptions. Custom `WeatherDef`s keep their normal odds (`WeatherFactor = 1.0`). |
+| **Weather Reimagined** | `EvilEyeGuy.WeatherReimagined` (`3838111458`) | 1.7 Workshop | Ran alongside Alpha Biomes. The 11 custom weather definitions found across both mods kept their exact odds; they were not checked per mod. |
+| **Tilt the Planet! - Realism Overhaul** | `sjaandi.realtiltmod` (`3520836521`) | 1.7 Workshop | Tested with Local Weather's `Local day and night temperatures` toggle turned **off**. Daily offsets still differed from vanilla, and the toggle stayed off after a reload. The values have not been compared with a Tilt-only game. |
 
 > **Using other temperature mods:** Local Weather modifies `GenTemperature.OffsetFromSunCycle` with a single multiplicative factor (`0.85`–`1.15` in `Balanced`, `0.65`–`1.45` in `Realistic`, `0.55`–`1.60` in `Extreme`). If you use another mod that replaces or reshapes daily temperature curves (such as `Tilt the Planet!`), disable **Local day and night temperatures** in Local Weather's Mod Options.
 
 ## Save Safety & Lifecycle
 
 - **Zero save state:** Local Weather registers no `WorldComponent`, `MapComponent`, `GameComponent`, or custom `Def`s. Inspecting a saved `.rws` file shows `iamkifojp.planetsmithlocalweather` only in `<modIds>` / `<modNames>`.
-- **Safe to add mid-save:** Dropping Local Weather into an existing Planetsmith save immediately activates climate queries, weather odds, and day–night swings on all existing surface maps.
-- **Safe to remove mid-save:** Removing Local Weather from Core, Location Matters, or Odyssey (including orbital and pocket maps) saves cleanly with zero load/round-trip errors.
+- **Safe to add mid-save:** Dropping Local Weather into an existing Planetsmith save loaded cleanly in testing, and climate, condition and modifier queries worked at once on all existing surface maps. The test did not separately confirm that the gameplay changes were active.
+- **Safe to remove mid-save:** Core, Location Matters and Odyssey colonies (including orbital and pocket maps) loaded, ran and saved again without Local Weather, with no new errors.
 - **Older non-Planetsmith saves:** Loading a Core-only save created without Planetsmith logs zero unhandled exceptions; `TryGetTileClimate` returns `false` and gameplay hooks stay neutral (`ClimateUnavailable`).
 
 ## Known Limitations

@@ -11,19 +11,21 @@ Package ID: `iamkifojp.planetsmithlocalweather` (RimWorld 1.7)
 - **Main-thread rule:** Every query that reads RimWorld game objects or `PlanetsmithClimateCache` (`TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers`) must be called on RimWorld's main thread (`UnityData.IsInMainThread`).
 - **Zero-side-effect guarantee:** Queries never allocate or log during normal lookups, never draw from `Verse.Rand`, never trigger world generation, and never call the patched `WeatherDecider.CurrentWeatherCommonality` method.
 - **No permanent negative caching:** If a query returns `false` (for example, too early during world generation), retry later once `Find.World` and Planetsmith's climate cache are ready.
-- **`API only` preset:** Selecting `API only` disables all gameplay weather/temperature changes and player-facing UI additions while keeping `TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, and `TryGetModifiers` active (`Modifiers` reports `WeatherFactor = 1f` and `DailySwingFactor = 1f` with `FactorReason.FeatureOff`).
+- **`API only` preset:** Selecting `API only` disables all gameplay weather/temperature changes and player-facing UI additions while keeping `TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, and `TryGetModifiers` active (`Modifiers` reports `WeatherFactor = 1f` and `DailySwingFactor = 1f`). The reason is usually `FactorReason.FeatureOff`. A weather Local Weather never adjusts, such as `Clear`, reports `WeatherNotAdjusted` whatever the settings.
 
 ## Safe Load Timing
 
 | Stage | `TryGetTileClimate` | `TryGetSeason` | `TryGetConditions` / `TryGetModifiers` |
 |---|---|---|---|
 | Before `World` exists (main menu) | `false` | `false` | `false` |
-| During `BiomePass` in worldgen | `false` | `false` (climate cache not yet populated) | `false` |
-| First NPC settlement (`TileFinder.RandomSettlementTileFor`) & post-worldgen | `true` (all 11 `ClimateFields` when Planetsmith generated the world) | `true` | `false` until a surface map is initialized |
+| During `BiomePass` in worldgen | `false` (climate cache not yet populated) | Not guaranteed. It can return `true` with only the seasonal phase, so check `HasSummerPhase` and `HasPotentialRainFactor` | `false` |
+| First NPC settlement (`TileFinder.RandomSettlementTileFor`) & post-worldgen | `true` (all 11 `ClimateFields` when Planetsmith generated the world) | `true` (climate data is enough; check `HasSummerPhase`) | `false` until a surface map is initialized |
 | Initialized surface colony map | `true` | `true` | `true` |
 | Orbital map (`Orbit` layer) | `false` | `false` | `TryGetConditions`: `false`; `TryGetModifiers`: `true` with neutral `1f` factors |
 | Pocket map (`map.IsPocketMap`) | `N/A` (invalid tile) | `N/A` | `TryGetConditions`: `false`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.PocketMap`) |
-| Legacy save created without Planetsmith | `false` | `true` (game season phase only; `HasPotentialRainFactor = false`) | `TryGetConditions`: `true`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.ClimateUnavailable`) |
+| Legacy save created without Planetsmith | `false` | `true` with the season phase only (`HasPotentialRainFactor = false`), or `false` where the tile has almost no seasonal temperature change | `TryGetConditions`: `true`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.ClimateUnavailable`) |
+
+> The settlement timing test covers `TryGetTileClimate` only. `TryGetSeason` during world generation is described from the code.
 
 > **Known limit:** Colony maps created when a caravan settles or camps can run map generation off the main thread, where `LocalWeatherAPI` queries return `false` until the map is accessed on the main thread.
 
@@ -64,7 +66,7 @@ public readonly record struct TileClimate(
 
 ### `TryGetSeason(PlanetTile tile, int absTick, out SeasonSample season)`
 
-Samples RimWorld's seasonal cycle at `absTick` on root-surface tiles.
+Samples RimWorld's seasonal cycle at `absTick` on root-surface tiles. Returns `true` when either the seasonal phase or the tile climate is available, so check both `Has...` flags before using the values.
 
 ```csharp
 public readonly record struct SeasonSample(

@@ -8,6 +8,8 @@
 - **Test tools:** RimLogging (`3733484696`), Pickle (`3791648678`), runner seed `5122`
 - **Load order:** Harmony → Core → (optional DLCs) → (VEF if needed) → Planetsmith → (optional compat mods) → RimLogging → Pickle → Planetsmith Local Weather → (optional test harness)
 
+> **Review status (14 December 2026):** An independent Codex review of Task 09 found that some checks proved less than this page first said. The wording below has been corrected, and the affected checks are marked **rerun pending**. See the Task 09 review entry in [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) §9.
+
 ---
 
 ## 1. Pure Logic & Rain Calibration
@@ -38,7 +40,9 @@ Core suite passed **9/9** (`pickle-422nylma`, 0 errors/skips/flakes) covering `s
 
 ### 6-Archetype Elapsed Weather Matrix (`local-weather-parity-beta`, 30% coverage, seed `5122`)
 
-| Archetype | Tile & Coordinates | Biome / Climate | 60-Day (`API-only` → `Balanced`) | 5-Year / 300d (`API-only` → `Balanced`) |
+**Rerun pending.** The control here is Balanced with seasonal rain and coastal fog switched off. Balanced day–night temperatures stayed on in both columns, so this is not a true `API only` or mod-absent control. Near freezing, that can affect which weather is eligible and how long it lasts. The matrix used one random seed and did not run `Realistic` or `Extreme`.
+
+| Archetype | Tile & Coordinates | Biome / Climate | 60-Day (rain/fog off → `Balanced`) | 5-Year / 300d (rain/fog off → `Balanced`) |
 |---|---|---|---|---|
 | **Tropical monsoon** | `53393` (`-22.04°, 17.39°`) | `TropicalRainforest`, `2047 mm`, share `63.3%`, coast `+1.00` | Ann `25.61% → 25.51%`, Sep `+3.53 → +12.01` pts, DryW `109.7h → 115.9h` | Ann `18.78% → 19.91%`, Sep `+4.92 → +11.42` pts, DryW `136.9h → 154.4h` (max `417.4h → 570.4h`), `rainRateH 1352.7 → 1433.7`, `storm 276.0h → 260.9h` |
 | **Non-monsoon control** | `39151` (`10.38°, 2.99°`) | `TropicalRainforest`, `2047 mm`, share `0.0%`, coast `0.00` | Bit-for-bit identical (`25.61%`, Sep `+3.53` pts) | Bit-for-bit identical (`18.78%`, Sep `+4.92` pts, `storm 276.0h`) |
@@ -47,6 +51,8 @@ Core suite passed **9/9** (`pickle-422nylma`, 0 errors/skips/flakes) covering `s
 | **Desert upwelling coast** | `8689` (`-26.58°, 36.79°`) | `Desert`, `420 mm`, `8.2 °C`, share `39.0%`, coast `-1.00` | Fog `0.0h → 0.0h`, Ann `7.30% → 7.30%` | Fog `0.0h → 0.0h`, Ann `2.63% → 2.63%`, Snow `56.1h → 56.1h` |
 | **Mixed snow / rain** | `94487` (`36.02°, 27.16°`) | `Desert`, `371 mm`, `10.0 °C`, share `63.9%`, coast `0.00` | Ann `3.32% → 7.30%` (rain in summer, 0 snow in 60d) | Ann `1.23% → 2.48%`, Sep `+2.24 → +4.74` pts, Snow `27.8h → 27.8h` (`snowRateH 27.5 → 27.5`) |
 
+- **Yearly rainy time:** it moved by +1.13 points at the tropical monsoon site and −1.38 at the southern one, inside the provisional 2-point target for warm sites. The test itself allowed 2.5 points. At the dry mixed snow/rain site it roughly doubled, from 1.23% to 2.48%. Do not describe yearly rain as unchanged everywhere.
+- **Not measured:** lightning strikes, incident periods and the game's full weather transitions. Storm figures are hours of storm weather, and daylight is astronomical.
 - **Fire-relief bypass (dry season on `53393`):** With `LargeFireDangerPresent = true`, `Rain` commonality stayed `46.592` (exact unpatched vanilla `46.592`).
 
 ---
@@ -69,11 +75,14 @@ Measured via real `TickManager.DoSingleTick()` (`120,000` ticks in `Midsummer` d
 | **Desert interior** (`50893`) | AutumnShoulder | `−6.1..7.4` (`0.5`) / `10/10` / `0.220` | `−6.1..7.4` (`0.5`) / `10/10` / `0.220` | `−7.2..8.4` (`0.5`) / `10/10` / `0.227` |
 
 - **Caravans:** Off-map caravan stayed identical across all three runs (`24.70..26.69 °C` Midsummer, `−1.37..−0.16 °C` AutumnShoulder). On-map caravan on tile `13527` matched the colony's outdoor temperatures (`12.73..28.56 °C` Absent/API-only vs `13.77..27.51 °C` Balanced in Midsummer; `−8.11..11.38 °C` vs `−7.06..10.35 °C` in AutumnShoulder).
-- **Thermal health & heating:** `Heater` held indoor rooms around `14–21 °C` in `AutumnShoulder` (`5.6–19.9 °C` at `frost margin`). Zero temperature-caused deaths (`MaxOutdoorHeatstroke = 0.000`, `MaxIndoorHypothermia = 0.000`, `MaxOutdoorHypothermia` max `0.337`); occasional `Dead=True` in `AutumnShoulder` across `API-only` and `Balanced` came from random `Easy`-difficulty raid/wildlife events unrelated to thermal exposure.
+- **Thermal health & heating:** `Heater` held indoor rooms around `14–21 °C` in `AutumnShoulder` (`5.6–19.9 °C` at `frost margin`). No heatstroke was recorded. Peak hypothermia severity was `0.337` outdoors and `0.323` indoors, both at `frost margin` under `Balanced`; the `Absent` peaks were `0.087` and `0.073`.
+- **Pawn deaths (rerun pending):** seven test pawns died in `AutumnShoulder`, five under `API-only`, two under `Balanced` and none under `Absent`. The harness recorded neither the cause of death nor whether pawns stayed in their rooms, so temperature can be neither blamed nor ruled out.
 
 ### Wider-Preset Hourly Evaluation (153 Temperate Forest Tiles × 2 Years, `5501`–`5502`)
 
-Evaluated to inform exposing `Realistic` and `Extreme` alongside `Balanced` (default):
+Evaluated to inform exposing `Realistic` and `Extreme` alongside `Balanced` (default).
+
+**Rerun pending.** This study adds the seasonal and day–night terms but leaves out the game's random daily temperature variation, so it can miss hours that cross a heat or frost threshold. Sampling the game's real outdoor temperature for `Balanced` gave growth minima of `−2.39%` and `−2.11%` in the two years, against `−2.22%` here. The desert column covers year `5501` only. The study covers temperature, not the rain or fog strengths of the wider presets.
 
 | Preset Trial | Intensity / Bounds | 153-Tile Growth Δ | 153-Tile Sowable Δ | Warm-Month `<-10 °C` Increases | Desert Interior `50893` (`hot>36 °C` / `<−10 °C`) |
 |---|---|---|---|---:|---|
@@ -92,13 +101,13 @@ Evaluated to inform exposing `Realistic` and `Extreme` alongside `Balanced` (def
 |---|---|---|---|
 | **Odyssey** (`smoke`, `weather-odds`, `daily-temperature`, orbit+pocket lifecycle) | `pickle-ve_gnis5` | `4/4` | Real `Drought` bypasses fog; `AsteroidBasic` orbit map (`0,1`, `250×250`) and `AncientHatch` pocket (`-1,0`) stay neutral across save reload + 600 ticks |
 | **Anomaly** (`smoke`, `weather-odds`, `daily-temperature`, Anomaly weather defs) | `pickle-9dq1dtr2` | `4/4` | All 7 Anomaly `WeatherDef`s untouched (`WeatherFactor = 1`, exact vanilla odds) |
-| **Dubs Bad Hygiene** `3.2.3260` (`smoke`, `weather-odds`, `daily-temperature`, DBH) | `pickle-pkfsir50` | `4/4` | `RainIrrigation` off/on × 1,200 ticks + reload; 0 LW patches on DBH |
-| **Location Matters + DBH** (`smoke`, `landing-and-weather`, `daily-temperature`) | `pickle-kzwu8mcb` | `3/3` | Clean coexistence across UI, landing traits, and temperatures |
-| **Alpha Biomes + Weather Reimagined + VEF** (`smoke`, custom pack) | `pickle-0wizx5wo` | `2/2` | 20 Alpha Biomes tiles format cleanly; 11 custom `WeatherDef`s untouched across reload |
-| **Tilt the Planet!** (`smoke`, `DailyTemperature = false`) | `pickle-qs1wun0o` | `2/2` | `Tilt the Planet!` offsets preserved (`maxDiffFromVanilla = 0.49 °C`) across reload while LW rain/fog remain active |
+| **Dubs Bad Hygiene** `3.2.3260` (`smoke`, `weather-odds`, `daily-temperature`, DBH) | `pickle-pkfsir50` | `4/4` | `RainIrrigation` off/on × 1,200 ticks + reload without errors; 0 LW patches on DBH. Water collected and irrigation output were not measured (**rerun pending**) |
+| **Location Matters + DBH** (`smoke`, `landing-and-weather`, `daily-temperature`) | `pickle-kzwu8mcb` | `3/3` | Clean coexistence across UI, landing traits, and temperatures. Rain irrigation was not exercised in this combination |
+| **Alpha Biomes + Weather Reimagined + VEF** (`smoke`, custom pack) | `pickle-0wizx5wo` | `2/2` | 20 Alpha Biomes tiles formatted without exceptions (text not checked); odds for 11 custom `WeatherDef`s untouched before reload, no errors after it |
+| **Tilt the Planet!** (`smoke`, `DailyTemperature = false`) | `pickle-qs1wun0o` | `2/2` | Non-vanilla daily offsets present with LW temperature off (`maxDiffFromVanilla = 0.49 °C`), and LW temperature stays off after reload. Not compared with a Tilt-only baseline; LW rain/fog not checked here |
 | **Consumer API v1** (present & absent) | `pickle-v31x3bhe`, `pickle-oz32glm2` | `1/1`, `1/1` | `OptionalClimate` reads tile `4000` when present and degrades cleanly when absent |
-| **Add LW to existing Planetsmith save** + **Older Core-only save** | `pickle-2hsgqc1x`, `pickle-wuvbzbc3` | `1/1`, `2/2` | `perf-3map.rws` activates LW immediately on reload; `local-weather-added.rws` XML lists LW only in `<modIds>`/`<modNames>` (4 lines total); `core-only-legacy.rws` stays safely neutral |
-| **Remove LW (Core, Odyssey orbit+pocket, Location Matters)** | `pickle-udqesuhv`, `pickle-hxbf_93q`, `pickle-39_zhs7a`, `pickle-tu_hhm0r`, `pickle-5oe2tvrs` | `5/5` runs | Clean load, ticks, and round-trip save after removing Local Weather |
+| **Add LW to existing Planetsmith save** + **Older Core-only save** | `pickle-2hsgqc1x`, `pickle-wuvbzbc3` | `1/1`, `2/2` | `perf-3map.rws` answers climate, condition and modifier queries on reload (active gameplay features not asserted); `local-weather-added.rws` XML lists LW only in `<modIds>`/`<modNames>` (4 lines total); `core-only-legacy.rws` stays safely neutral |
+| **Remove LW (Core, Odyssey orbit+pocket, Location Matters)** | `pickle-udqesuhv`, `pickle-hxbf_93q`, `pickle-39_zhs7a`, `pickle-tu_hhm0r`, `pickle-5oe2tvrs` | `5/5` runs | Two runs create the saves and three load them without Local Weather, tick, and save again cleanly |
 
 ---
 
@@ -116,7 +125,7 @@ Evaluated to inform exposing `Realistic` and `Extreme` alongside `Balanced` (def
 | **`OffsetFromSunCycle` (200k calls)** | `43.8 ns/call` (`40 B`) | `63.8 ns/call` (`0 B`) | `229.4 ns/call` (`0 B`) |
 | **`CurrentWeatherCommonality` (200k, reflection)** | `384.1 ns/call` | `367.6 ns/call` | `968.8 ns/call` |
 
-> Normal run-to-run GC/JIT noise across blocks (`1-map` block medians `0.10–0.21 ms`) exceeds any per-tick cost of Local Weather; no measurable overhead above the `< 1%` target and **0 bytes allocated** in the hot temperature hook.
+> **Inconclusive against the `< 1%` target; rerun pending.** Each setup was measured in three consecutive blocks from one loaded save. Block medians ranged over `0.13–0.20 ms` on one map and `0.10–0.21 ms` on three, far more than 1%. `API-only` was 1.9% above `Absent` on one map, while `Balanced` was below it. The **0 bytes allocated** over 200,000 calls to the temperature hook is supported.
 
 ---
 
@@ -137,6 +146,9 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 ```
 
 **Coverage gaps:**
+- Royalty, Ideology and Biotech have not been active in any test profile.
+- The checks marked **rerun pending** above.
+- No dedicated Odyssey storm run; lightning, incident periods and full weather transitions were not measured.
 - Windows x64 runtime has not been tested locally (macOS arm64 only).
 - Multi-year continuous map simulation relies on deterministic `WeatherDecider` stepping (`60d` / `300d` / `600d`) and paired `48h` real-tick windows (`Midsummer`, `AutumnShoulder`) rather than multi-year real-time play.
 - Off-main-thread caravan camp/settle map creation remains code-inspected rather than live-tested.

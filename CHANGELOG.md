@@ -19,9 +19,9 @@
 - Added internal queries for a map's current conditions and for the weather changes in effect, plus a "Log weather odds" developer action.
 - Added landing weather traits on the world tile Terrain tab (omitting low-share noise, ineligible biomes and dry-winter wording where winters freeze).
 - Added a live weather hover tooltip on the colony weather label and a setting to toggle landing traits and live weather notes.
-- Days and nights now differ by location. Damp places near the sea change less between day and night, and dry or inland places change more, by up to about 1 °C at any hour. Average temperatures and the growing period stay the same.
+- Days and nights now differ by location. Damp places near the sea change less between day and night, and dry or inland places change more. The largest change at any hour is about 1 °C on Balanced, 3 °C on Realistic and 4 °C on Extreme. Average temperatures and the growing period stay the same.
 - Added a setting for local day and night temperatures, and a Terrain tab row where the difference is noticeable.
-- Added Balanced (default), Gentle, Realistic, Extreme and API-only presets, together with advanced weather controls (seasonal rain, coastal fog, and day–night controls bounded to Extreme's tested `0%–150%` / `0.55×–1.60×` limits), independent developer diagnostics and Balanced section/global resets.
+- Added Balanced (default), Gentle, Realistic, Extreme and API-only presets, together with advanced weather controls (seasonal rain, coastal fog, and day–night controls bounded to Extreme's `0%–150%` / `0.55×–1.60×` limits), independent developer diagnostics and Balanced section/global resets.
 - Added the public read-only Local Weather API v1 for tile climate, season, live conditions and intended modifiers. The API-only preset keeps these queries available with neutral gameplay factors.
 
 ### Changed
@@ -35,6 +35,7 @@
 - The weather-odds test fixture now requires recorded seasonal temperatures and the climate fields used to score a site.
 - The daily temperature hook reads just the two climate fields it needs. The Terrain preview includes both 5% boundaries, and settings describe when outdoor readings and pasture estimates update.
 - Earlier settings files keep their switches and inherit Balanced strengths. Custom values are validated on load, including explicit zero strengths.
+- Corrected compatibility, performance, survival and API statements that the Task 09 tests did not support, and removed the claim that yearly rain balance is preserved from the mod description.
 - Choosing API only, Gentle or Balanced now stays in effect when a later version adds settings or adjusts a preset. Custom setups keep all their own values, and an unreadable strength in the settings file falls back to Balanced.
 
 ### Verified · 13 December 2026
@@ -55,8 +56,8 @@
 - Task 08 passed 3,532 climate checks and windowed Pickle on Core (6/6), Odyssey (3/3) and Location Matters (2/2). Core covered legacy settings, zero strengths, both reset paths and API-only play through a save reload.
 - The independent consumer passed with Local Weather installed and with it absent.
 - Task 08 review follow-up passed windowed Pickle on Core (6/6). A colony saved with Local Weather loaded, ran and saved again with the mod removed.
-- Task 09 release gate passed on macOS arm64 (`RimWorld 1.7.5028 rev893`, Planetsmith `2.0.1`, Harmony `3.0.5.0`):
+- Task 09 release checks ran on macOS arm64 (`RimWorld 1.7.5028 rev893`, Planetsmith `2.0.1`, Harmony `3.0.5.0`). A later review reopened the gate, and corrected weather, preset, survival, performance and compatibility runs are pending:
   - 100% settlement parity across `API-only` and `Balanced` with and without `Location Matters`.
   - Core full regression and 6-archetype 60d/5y weather matrix (`9/9`), watch-mode real-pointer HUD tooltip and dual-row Terrain UI (`1/1`), Odyssey (`4/4`), Anomaly (`4/4`), Dubs Bad Hygiene `3.2.3260` (`4/4`), Location Matters + DBH (`3/3`), Alpha Biomes + Weather Reimagined (`2/2`), and `Tilt the Planet!` (`2/2` with Local Weather daily temperatures off).
-  - Paired warmed 1-map/3-map profiling (`0` measurable overhead, `0 B` in 200k `OffsetFromSunCycle` calls), paired real-time survival (`10/10` crops alive across all 4 sites, `0` thermal deaths), save lifecycle (add-to-save, legacy Core-only save, Odyssey/LM/Core removal), clean `1.0.0` allowlist zip packaging, and staged production boot verification.
+  - Paired warmed 1-map/3-map profiling (inconclusive at the 1% target, `0 B` in 200k `OffsetFromSunCycle` calls), paired real-time survival (`10/10` crops alive across all 4 sites; seven pawn deaths with no recorded cause), save lifecycle (add-to-save, legacy Core-only save, Odyssey/LM/Core removal), clean `1.0.0` allowlist zip packaging, and staged production boot verification.
   - Owner follow-up exposing `Realistic` and `Extreme` presets (with `Balanced` preserved as default): passed `3,539` climate checks, `4` Release builds (`0` warnings/errors), scoped Core Pickle (`4/4` covering `smoke`, `weather-odds`, `daily-temperature`, and 5-preset `settings`), visually verified widened settings sliders, re-staged `1.0.0` zip (`73d8ea9a812b33cda7f47ccabbfd5e0f4ef849fa8254a108d8e8517ea1e7f2d7`), and verified clean staged production boot (`1` init, `0` unexpected errors).
