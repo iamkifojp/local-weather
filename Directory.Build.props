@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <SteamAppsDir Condition="'$(SteamAppsDir)' == ''">$(HOME)/Library/Application Support/Steam/steamapps</SteamAppsDir>
+    <RimWorld17Dir Condition="'$(RimWorld17Dir)' == ''">$(SteamAppsDir)/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorld17Dir>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <SteamAppsDir Condition="'$(SteamAppsDir)' == ''">$(MSBuildProgramFiles32)/Steam/steamapps</SteamAppsDir>
+    <RimWorld17Dir Condition="'$(RimWorld17Dir)' == ''">$(SteamAppsDir)/common/RimWorld</RimWorld17Dir>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <WorkshopDir Condition="'$(WorkshopDir)' == ''">$(SteamAppsDir)/workshop/content/294100</WorkshopDir>
+    <HarmonyDir Condition="'$(HarmonyDir)' == ''">$(WorkshopDir)/2009463077/1.7/Assemblies</HarmonyDir>
+    <PlanetsmithDir Condition="'$(PlanetsmithDir)' == ''">$(MSBuildThisFileDirectory)../planetsmith/Mod/1.7/Assemblies</PlanetsmithDir>
+    <PickleDir Condition="'$(PickleDir)' == ''">$(WorkshopDir)/3791648678/1.7/Assemblies</PickleDir>
+  </PropertyGroup>
+</Project>

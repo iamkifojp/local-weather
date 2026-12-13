@@ -4,7 +4,7 @@
 
 The first playable milestone is a pair of tropical colonies with the same biome and similar annual rainfall. At landing, the player can see which site concentrates rain in summer. After landing, the difference shows up in the game's weather, fire risk and, when enabled, rain-fed irrigation. A faction mod can ask about either tile without generating a map.
 
-This is the working plan for Claude, Antigravity and Codex. All implementation tasks are open. The [original proposal](planetsmith_local_weather_design_proposal.md) records the initial concept. The [review](design_review.md) explains the changes and the [experiment](weather_sanity.py) supplies a reproducible starting point. Numerical values below are trial settings and release targets, subject to playtesting.
+This is the working plan for Claude, Antigravity and Codex. Task status is recorded in §5. The [original proposal](planetsmith_local_weather_design_proposal.md) records the initial concept. The [review](design_review.md) explains the changes and the [experiment](weather_sanity.py) supplies a reproducible starting point. Numerical values below are trial settings and release targets, subject to playtesting.
 
 ## 1. Ownership and scope
 
@@ -78,7 +78,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 
 | ID | Needs | Work and acceptance check |
 |---|---|---|
-| 01 | — | Scaffold project and metadata. Build an empty mod, load it with only dependencies and verify one initialization message, no new errors and no bundled dependencies. Record exact versions and build commands. |
+| 01 | — | **Passed, 13 December 2026 · Codex.** Built the empty 1.7 mod and verified one initialization message, zero startup errors and no bundled dependencies. See the Task 01 handoff in §9. |
 | 02 | 01 | Implement tile reader and v1 geographic API. Add dev-only selected-tile inspection. Compare known fields with Planetsmith overlays before landing, after loading and after switching worlds. Confirm early calls fail safely. |
 | 03 | 02 | Add read-only settlement timing probe for development only. Sample cache availability at first NPC placement without consuming RNG. Run the paired-world check in §8 with Location Matters. Remove or exclude probe from release. |
 | 04 | 02 | Write pure seasonal and fog calculations plus tests. Feed synthetic and recorded inputs. Check both hemispheres, annual wrap, zero intensity, zero monsoon tuning and malformed inputs. Reproduce §6 baseline. |
@@ -161,6 +161,27 @@ Next task and first action
 **Plugin and workflow import · 13 December 2026 · Antigravity** — Created the global Antigravity plugin `~/.gemini/config/plugins/rimworld-modding/` (`rules/AGENTS.md` plus `rimworld-mod-dev`, `rimworld-workshop-release`, and `rimworld-media-capture` skills) adapted from the owner's Claude rules, memories, Glycogen/Just Pedal build and packaging setups, Pickle/Quickstarts docs, and media-capture skill. Enriched `docs/DEVELOPMENT.md` and `docs/rimworld-mod-workflow/` (`--mode` flag in `run_pickle.py`, `ilspycmd` invocation, Pickle step assembly list, and Workshop local-vs-subscribed profile note). Task 01 remains open; no mod code written.
 
 **Identity and licence decided · 13 December 2026 · Claude** — The owner chose `iamkifojp.planetsmithlocalweather` as the `<packageId>` and GPL-3.0-or-later as the licence. Use the same string as the Harmony ID. Added `LICENSE`. The `Mod` subclass name and `CHANGELOG.md` are left for task 01, which remains open. Next: confirm Planetsmith is installed in the game, then scaffold the mod.
+
+### Task 01 · Passed · 13 December 2026 · Codex
+
+- Added the [runtime project](src/LocalWeather.csproj), [shared build properties](Directory.Build.props), [metadata](Mod/About/About.xml), [load folders](Mod/LoadFolders.xml), [Pickle steps](tests/Pickle.Steps/LocalWeather.Steps.csproj) and [changelog](CHANGELOG.md). The development version is 0.1.0 and `PlanetsmithLocalWeather.LocalWeatherMod` is the startup class. It emits a single message and applies no patches.
+- Tested macOS arm64 with .NET SDK 10.0.404 and host runtime 10.0.15, RimWorld 1.7.5028 rev893 with Waylith CLR 10.0.15, Harmony mod 3.0.5.0 with library 3.0.0.0-rc.11, and Planetsmith 2.0.1 at `63a723e`. The [local build setup](docs/DEVELOPMENT.md) uses the sibling checkout for compilation. The installed Workshop Planetsmith DLL matched it byte for byte (SHA-256 `e5f556b921713ece20ed1373c8353f1f96816514bd5dfa5dc0ec8a68f8ba73d2`). The Pickle run used Workshop Pickle 3791648678 and RimLogging 3733484696, both with assembly version 1.0.0.0.
+- Both Release projects built with zero warnings and zero errors. Output inspection found `LocalWeather.dll` under `Mod/1.7/Assemblies` and `LocalWeather.Steps.dll` under `Mod/Pickle/Assemblies`. No other DLLs were present. `python3 weather_sanity.py` reproduced the planning baseline.
+- Production and control boots used Harmony → Core → Planetsmith, with Local Weather last in the production profile. Both reached the Planetsmith startup marker and ran for six more seconds before the probe stopped them. Production logged one Local Weather initialization and control logged zero. Both logged zero errors and the same seven metadata warnings from inactive installed mods. [Production log](.local/test-runs/production.log), [control log](.local/test-runs/production-control.log).
+- The [startup scenario](Mod/Pickle/Features/smoke.feature) passed 1/1 with zero failures, skips or flakes and exit 0. It verified the main menu, required mods and their load order, one Local Weather mod instance, and no startup errors. Captured output contained one initialization message and the same seven metadata warnings. Pickle and RimLogging were the only additions to the production mod set. [Pickle summary](.local/test-runs/pickle-opb2_i5o/pickle-reports/summary.json), [Pickle stdout](.local/test-runs/pickle-opb2_i5o/stdout.log).
+- Coverage was Core-only startup. No colony, world seed, DLC, compatibility, Windows or save lifecycle checks were run. Quickstarts was skipped because the scenario uses the main menu. Climate and consumer tests start with their respective implementation tasks. PR and check status was unavailable to this session at the planning baseline.
+- Next up is Task 02. Verify the installed Planetsmith cache signatures, then implement the internal tile reader and compare it with Planetsmith's overlays.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --nologo
+/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --nologo --no-restore
+rimworld_exe="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS/RimWorld"
+# Launch these production profiles one at a time.
+"$rimworld_exe" "-savedatafolder=$PWD/.local/gamedata-production-control"
+"$rimworld_exe" "-savedatafolder=$PWD/.local/gamedata-production"
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" \
+  --profile .local/gamedata --reports .local/test-runs --filter smoke.feature --minutes 3
+```
 
 ---
 

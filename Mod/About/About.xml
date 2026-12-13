@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Planetsmith Local Weather</name>
+  <author>iamkifojp</author>
+  <packageId>iamkifojp.planetsmithlocalweather</packageId>
+  <modVersion>0.1.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>Development scaffold for local weather based on Planetsmith climate data.</description>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>aspctt.planetsmith</packageId>
+      <displayName>Planetsmith</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3773634615</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>aspctt.planetsmith</li>
+  </loadAfter>
+</ModMetaData>

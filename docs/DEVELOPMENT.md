@@ -15,7 +15,16 @@ RimWorld 1.7 uses Waylith and .NET 10. Use `/opt/homebrew/opt/dotnet@10/bin/dotn
 | Workshop test tools | Pickle `3791648678` and Quickstarts `3793646067`; both declare RimLogging |
 | ILSpy CLI | `~/.dotnet/tools/ilspycmd` |
 
-For Task 01, use a shared `Directory.Build.props` above runtime and test projects to provide overridable paths (with macOS and Windows defaults, e.g., `Net10RefDir`, `RimWorld17Dir`, `WorkshopDir`). Build against these assemblies with `Private=false`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, and `<PathMap>` so local paths are stripped from stack traces. Build the runtime DLL into `Mod/1.7/Assemblies` and keep the steps output under `Mod/Pickle/Assemblies`, referencing the four Pickle step assemblies (`RimWorks.Pickle`, `RimWorks.Pickle.Core`, `RimWorks.Pickle.Host.RimWorld`, `RimWorks.Pickle.Vanilla`) plus the runtime project with `Private=false`. Put features under `Mod/Pickle/Features`, because `Mod/` is what RimWorld loads. Use `tests/Climate.Tests` for pure calculations and `tests/ConsumerSmoke` for the API per the plan.
+Build the runtime and the Pickle steps from the repository root.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release
+```
+
+On Windows, use the .NET 10 `dotnet` host. [Directory.Build.props](../Directory.Build.props) provides macOS and Windows defaults. Override `SteamAppsDir` for another Steam library, or pass `-p:RimWorld17Dir=...`, `-p:WorkshopDir=...`, `-p:HarmonyDir=...`, `-p:PlanetsmithDir=...` or `-p:PickleDir=...` individually. The SDK supplies its own .NET 10 reference pack.
+
+The runtime build outputs `Mod/1.7/Assemblies/LocalWeather.dll`. The steps build also outputs `Mod/Pickle/Assemblies/LocalWeather.Steps.dll`. Game and mod references are compile-only. The runtime assembly carries mapped source paths in its embedded debug symbols. Put features under `Mod/Pickle/Features`, where Pickle discovers them from the installed mod root. The pure climate tests and independent API consumer belong in `tests/Climate.Tests` and `tests/ConsumerSmoke` when those features are implemented.
 
 Inspect a version-matched decompile and installed XML before choosing a hook; keep local decompilation under `.local/decompiled` using:
 
@@ -29,7 +38,15 @@ Antigravity also shares these reusable rules, dev/release skills, and full media
 
 ## Test profiles and launch
 
-Use `.local/gamedata` for the baseline profile and a separate directory for each compatibility mod set. Prepare the profile's `Config/ModsConfig.xml` with Core and the intended DLCs, Harmony followed by dependent mods, RimLogging, Pickle, Quickstarts, Planetsmith and Local Weather in dependency order. Check the actual manifests. Enable dev mode in the test profile if required. Once runtime artifacts exist, link their `Mod/` directories into RimWorld's Mods folder. Check game logs for the loaded paths and avoid duplicate subscribed copies in the test profile. Use a different save-data folder from the owner's play profile.
+Use `.local/gamedata` for Pickle and a separate save-data directory for each production or compatibility profile. Link this project's `Mod/` into RimWorld's local `Mods` directory. Use one installed copy of Planetsmith. Its Workshop copy can serve the live test when it matches the checkout DLL used for compilation.
+
+For Task 01, use these package IDs in `Config/ModsConfig.xml` under `activeMods`, in order. List all installed DLCs under `knownExpansions` to keep them inactive in these Core-only profiles.
+
+| Profile | Active packages |
+|---|---|
+| `.local/gamedata-production-control` | `brrainz.harmony`, `ludeon.rimworld`, `aspctt.planetsmith` |
+| `.local/gamedata-production` | Same as control, then `iamkifojp.planetsmithlocalweather` |
+| `.local/gamedata` | Same as control, then `rimworks.rimlogging`, `rimworks.pickle`, `iamkifojp.planetsmithlocalweather` |
 
 From the repository root, run the smoke feature after the profile and feature exist. Replace the filter for other scoped runs.
 
@@ -40,7 +57,7 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py \
   --reports .local/test-runs --filter smoke.feature
 ```
 
-For Task 01, confirm a clean load with the production dependencies and use the isolated test profile for any automated check. For later climate tests, record the world seed, coordinates, DLC and exact mod set. Use a known world fixture or deterministic generator for geographic comparisons. Use `python3 weather_sanity.py` for the existing math baseline. At a release gate, follow the matrix in §8 of the plan and review logs alongside the reports.
+Task 01's Pickle scenario checks the main menu, required mods and their load order, the Local Weather mod instance and startup errors. Confirm that `[Planetsmith Local Weather] Initialized.` appears once in the run's `stdout.log`. The production profile should also log it once, with no new startup errors compared with the control. Quickstarts is useful when a scenario needs a colony. For later climate tests, record the world seed, coordinates, DLC and exact mod set. Use a known world fixture or deterministic generator for geographic comparisons. Run `python3 weather_sanity.py` for the existing math baseline. At a release gate, follow the matrix in §8 of the plan and review logs alongside the reports.
 
 ## Release and showcase
 
