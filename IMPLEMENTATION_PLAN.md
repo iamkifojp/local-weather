@@ -504,10 +504,11 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 | R6 | Royalty, Ideology and Biotech | `smoke`, `weather-odds` and `daily-temperature` pass with each one active, or they stay listed as not tested. |
 
 - **Owner decisions still needed:** accept or close the gaps for Windows, multi-year real-time play, maps generated off the main thread, lightning counts and the game's full weather transitions.
-- **Package:** the staged `1.0.0` folder and zip are out of date, because the description and tooltip changed. Rebuild them from a clean `main` commit after R1–R6. Nothing has been uploaded.
+- **Package:** the Task 09 stage is out of date. The hidden test build below replaced it. Build a new package from a clean `main` commit after R1–R6, before the item is made public.
 - **Design proposal:** the owner updated `planetsmith_local_weather_design_proposal.md` to the Workshop media proposal and chose to keep it. The original concept stays in Git at `d15f8f7`.
 - **Next:** Codex takes R1–R6. Claude reviews the result. Task 10 waits for Task 09 to close.
 - **Owner decision, 14 December 2026:** prepare 1.0.0 for a hidden Workshop upload before R1–R6 are done, so the owner can play it on Windows with a list of more than 380 mods. R1–R6 stay open and this does not close Task 09. The owner uploads. The build has no `About/Preview.png` yet. Record what the Windows session covers, with the game log, when the owner reports back.
+- **Hidden test upload, 14 December 2026 · Owner:** built from `e9c0f96` (tag `v1.0.0-hidden.1`) and uploaded as Workshop item [3855699905](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905). Steam's local log shows the upload finished `OK` with manifest `1160121373151268782`, and Steam's public query could not see the item, as expected while hidden. `LocalWeather.dll` SHA-256 is `256f620e3676162fa7373b4f02da1e2d92c6bae6f78d9dfe5227757fe9b6f7f1`. The package was not started in game before upload. The item ID is now in `Mod/About/PublishedFileId.txt`, and RimWorld's `Mods` link points back to `Mod/`.
 
 ---
 
