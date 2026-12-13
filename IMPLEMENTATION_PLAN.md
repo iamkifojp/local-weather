@@ -171,7 +171,7 @@ Review only. Nothing has been built or tested in the game. The sections above ar
 
 ### B. Before or during task 01
 
-1. **Git.** The folder was not a repository. It now is, on `main`. If several tools build the whole mod independently, give each its own clone or branch. The one-writer-per-file rule in §9 only suits shared work on one version.
+1. **Git.** The folder was not a repository. It now is, on `main`. **Owner decision, 13 December 2026:** Claude, Codex and Antigravity work on one shared version, so §9 applies. Because they share one folder, recommended practice is one tool editing at a time: check `git status` and the latest handoff entry before starting, then commit the work and add a handoff entry before another tool takes over. If two tools need to work at once, give the second its own branch in a separate git worktree.
 2. **Planetsmith is not installed in the game on this Mac.** It is in neither the Workshop folder (item 3773634615) nor RimWorld's `Mods` folder. Subscribe to it or link the checkout's `Mod` folder before the load test.
 3. **Correction to §3: .NET 10 is installed.** SDK 10.0.404 and runtime 10.0.15 are at `/opt/homebrew/opt/dotnet@10`. The default `dotnet` command shows only .NET 11. Exact-target tests can run here.
 4. **Start from a working build setup.** Glycogen already builds for 1.7 on this Mac. Reuse its `Directory.Build.props`, project files and test project layout. It compiles as `net8.0` against the .NET 10 reference assemblies; plain `net10.0` with the .NET 10 SDK should also work, but has not been tried here.
@@ -203,5 +203,4 @@ Review only. Nothing has been built or tested in the game. The sections above ar
 
 ### E. Open questions
 
-- For the owner: will the three tools share one version, or each build their own?
 - For the Planetsmith author: are seasonal weather changes planned in Planetsmith itself, and will the public climate fields stay stable?
