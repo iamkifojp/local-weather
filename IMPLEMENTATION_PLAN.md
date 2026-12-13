@@ -376,10 +376,12 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
   | Cold interior (91880) | 1.15 | −35.1 → −36.2 | 30.9 → 31.9 | 1,572 → 1,585 | 5 → 15 | 0 → 0 |
   | Desert interior (50893) | 1.15 | −9.0 → −10.1 | 38.9 → 39.9 | 390 → 418 | 14 → 23 | 34 → 50 |
 
+- **Limits of the evidence for on by default:** the pass limits cover crops and cold on temperate forest only. Heat and other biomes were measured without a limit. Hot hours and warm-month frosts rose at the inland sites above.
 - **For Task 08:** 26% of settleable land sits at Balanced's lower limit and 49% at its upper limit, so most places get one of two strengths. Realistic and Extreme have wider limits and have not been tested in the game. Repeat the farming check before offering them. Switching the setting does not refresh the game's stored pasture growth estimates until the map reloads.
 - **Cost:** one read takes about 170–190 ns instead of 30 ns and allocates nothing. The game reads it about once a second for each tile in use, so no cache was added.
 - **Earlier failed runs:** `pickle-j17nt5gh` failed because the test read a room's stored temperature after jumping the clock. `pickle-wvku0u6f` failed because the new modifier query looked up the biome before checking for a pocket map. The query was fixed.
-- **Known limit:** maps are generated off the main thread, where the tile reader is unavailable. Temperatures during generation use the normal swing until the next refresh, within 60 ticks.
+- **Known limit:** maps are generated off the main thread, where the tile reader is unavailable. Temperatures during generation use the normal swing until the next refresh, within 60 ticks. This comes from reading the decompiled code and has no test.
+- **Terrain tab:** screenshots show the new row displaying cleanly on Core at 100% scale. On tiles with many rows, such as the Task 06 monsoon coast, it sits below the visible area and needs scrolling, at both 100% and 125% with Location Matters. No screenshot shows both Local Weather rows together.
 - **Not covered:** a colony played in real time, actual pawn health and indoor heating (exposure was counted from hourly temperatures), a real pocket map, other temperature mods, other DLC, Windows, and adding or removing the mod on an existing save.
 - **Next:** have Codex or Antigravity review the `OffsetFromSunCycle` hook, then start Task 08.
 
