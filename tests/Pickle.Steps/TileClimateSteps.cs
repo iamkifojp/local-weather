@@ -122,13 +122,13 @@ public static class TileClimateSteps
         Tile vanilla = tile.Tile;
         float monsoonRain = MonsoonPass.RainfallAt(PlanetsmithClimateCache.MonsoonStrength![id],
             PlanetsmithWorldParameters.Active.tuning);
-        ClimateFields all = (ClimateFields)((1 << 10) - 1);
-        TileClimate expected = new(all, vanilla.rainfall, vanilla.temperature,
+        TileClimate expected = new(ClimateFields.All, vanilla.rainfall, vanilla.temperature,
             PlanetsmithClimateCache.Continentality![id], PlanetsmithClimateCache.AridityIndex![id],
             PlanetsmithClimateCache.RainShadow![id], PlanetsmithClimateCache.CoastalAnomaly![id],
             PlanetsmithClimateCache.FlowAccumulation![id], PlanetsmithClimateCache.MonsoonStrength[id],
             vanilla.rainfall > 0f ? Math.Clamp(monsoonRain / vanilla.rainfall, 0f, 1f) : 0f,
-            PlanetsmithClimateCache.WinterMinimumTemperature![id], PlanetsmithClimateCache.SummerMaximumTemperature![id]);
+            PlanetsmithClimateCache.WinterMinimumTemperature![id], PlanetsmithClimateCache.SummerMaximumTemperature![id],
+            PlanetsmithWorldParameters.Active.tuning.coastalInfluence);
         var location = tile.Layer.LongLatOf(tile);
         string sample = $"{Find.World.info.seedString} tile {id} ({location.x:F3}°, {location.y:F3}°) {actual}";
         ctx.Assert(actual == expected, $"{sample}. Expected {expected}.");

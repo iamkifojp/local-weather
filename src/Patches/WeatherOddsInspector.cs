@@ -1,0 +1,62 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using HarmonyLib;
+using LudeonTK;
+using RimWorld;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>Developer readout of the odds the game will use for a map's next weather.</summary>
+internal static class WeatherOddsInspector
+{
+    internal readonly record struct Row(WeatherDef Weather, float Odds, WeatherModifiers Modifiers);
+
+    private static readonly Func<WeatherDecider, WeatherDef, float>? readOdds = CreateReader();
+
+    /// <summary>One row per weather, with the game's final odds and the factor already included in them.</summary>
+    internal static List<Row> Read(Map map)
+    {
+        List<Row> rows = [];
+        if (readOdds == null)
+            return rows;
+
+        foreach (WeatherDef weather in DefDatabase<WeatherDef>.AllDefsListForReading)
+        {
+            if (WeatherOdds.TryGetModifiers(map, weather, out WeatherModifiers modifiers))
+                rows.Add(new Row(weather, readOdds(map.weatherDecider, weather), modifiers));
+        }
+
+        return rows;
+    }
+
+    [DebugAction("Local Weather", "Log weather odds", allowedGameStates = AllowedGameStates.PlayingOnMap)]
+    private static void LogOdds()
+    {
+        Map map = Find.CurrentMap;
+        StringBuilder text = new("[Planetsmith Local Weather] ");
+        text.Append("Odds for the next weather on tile ").Append(map.Tile);
+        if (MapConditions.TryGet(map, out MapConditions now))
+        {
+            text.Append($". Now {now.Weather.defName}, {now.OutdoorCelsius:0.0} °C, rain rate {now.RainRate:0.00}, ")
+                .Append($"snow rate {now.SnowRate:0.00}, wind speed {now.WindSpeed:0.00}");
+        }
+
+        text.AppendLine();
+        if (WeatherOdds.TryGetSummerPhase(map.Tile, GenTicks.TicksAbs, out float phase))
+            text.AppendLine($"Summer phase {phase:+0.00;-0.00;0.00} (+1 midsummer, -1 midwinter)");
+        foreach (Row row in Read(map).Where(row => row.Odds > 0f).OrderByDescending(row => row.Odds))
+            text.AppendLine($"{row.Weather.defName}: {row.Odds:0.000} (factor {row.Modifiers.WeatherFactor:0.000}, {row.Modifiers.Reason})");
+        Log.Message(text.ToString().TrimEnd());
+    }
+
+    private static Func<WeatherDecider, WeatherDef, float>? CreateReader()
+    {
+        var method = AccessTools.DeclaredMethod(typeof(WeatherDecider), "CurrentWeatherCommonality", [typeof(WeatherDef)]);
+        return method is { IsStatic: false } && method.ReturnType == typeof(float)
+            ? AccessTools.MethodDelegate<Func<WeatherDecider, WeatherDef, float>>(method)
+            : null;
+    }
+}

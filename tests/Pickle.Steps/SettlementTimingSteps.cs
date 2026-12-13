@@ -17,7 +17,7 @@ namespace PlanetsmithLocalWeather.Tests;
 [PickleSteps]
 public static class SettlementTimingSteps
 {
-    private const ClimateFields AllClimateFields = (ClimateFields)((1 << 10) - 1);
+    private const ClimateFields AllClimateFields = ClimateFields.All;
     private const float PlanetCoverage = 0.3f;
     private const int SeasonalSampleCount = 60;
     private const int DesirabilitySampleCount = 24;

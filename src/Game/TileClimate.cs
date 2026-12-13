@@ -16,6 +16,8 @@ internal enum ClimateFields
     MonsoonStrength = 1 << 7,
     MonsoonShare = 1 << 8,
     SeasonalTemperatures = 1 << 9,
+    CoastalInfluence = 1 << 10,
+    All = (1 << 11) - 1,
 }
 
 internal readonly record struct TileClimate(
@@ -30,7 +32,8 @@ internal readonly record struct TileClimate(
     float MonsoonStrength,
     float MonsoonShare,
     float WinterMinimumCelsius,
-    float SummerMaximumCelsius)
+    float SummerMaximumCelsius,
+    float CoastalInfluence)
 {
     internal bool Has(ClimateFields fields) => (Available & fields) == fields;
 }

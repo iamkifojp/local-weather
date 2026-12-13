@@ -12,9 +12,9 @@ namespace PlanetsmithLocalWeather.Tests;
 internal sealed class SettlementTimingProbe : IDisposable
 {
     private const string ProbeHarmonyId = "iamkifojp.planetsmithlocalweather.devprobe.task03";
-    private const ClimateFields AllClimateFields = (ClimateFields)((1 << 10) - 1);
+    private const ClimateFields AllClimateFields = ClimateFields.All;
 
-    private static readonly Func<ulong> getRandState =
+    internal static readonly Func<ulong> getRandState =
         AccessTools.MethodDelegate<Func<ulong>>(
             AccessTools.PropertyGetter(typeof(Rand), "StateCompressed")
             ?? throw new MissingMemberException(typeof(Rand).FullName, "StateCompressed"));

@@ -82,7 +82,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 02 | 01 | **Passed, 13 December 2026 · Codex.** Implemented the internal geographic reader and dev-only Terrain inspector. Verified Planetsmith field parity before landing, after loading and after switching worlds. Early and invalid queries returned unavailable. See the Task 02 handoff in §9. |
 | 03 | 02 | **Passed, 13 December 2026 · Antigravity.** Added a dev-only settlement timing probe in the Pickle steps assembly (excluded from `LocalWeather.dll`) and a standalone parity harness. Verified cache unavailability during `BiomePass`, full 10-field availability at first NPC placement with zero RNG drift, and 100% paired-world parity across three fixed seeds with and without Location Matters (including zeroed `TemperateForest` weight). See the Task 03 handoff in §9. |
 | 04 | 02 | **Passed, 13 December 2026 · Claude.** Added pure share, season, rain, fog and weight calculations in `src/Climate` and a game-free test program. Verified both hemispheres, annual wrap, zero intensity, zero monsoon tuning and malformed inputs, using recorded tiles, and reproduced the §6 baseline. Not yet connected to the game. See the Task 04 handoff in §9. |
-| 05 | 04 | Add weather postfix, opt-out settings, condition and modifier API. Compare the inspector to actual weights. Verify forced weather, eligibility zeroes, fire protection, drought, unknown definitions and no extra random draws. |
+| 05 | 04 | **Passed, 13 December 2026 · Claude.** Connected seasonal rain and coastal fog to the game's weather odds, with four opt-out switches and internal condition and modifier queries. Live odds matched an unpatched copy of the game's method times the reported factor through a full year in both hemispheres. Verified forced weather, ruled-out weather, fire protection, drought, unknown definitions and random draws, on Core and with Odyssey. See the Task 05 handoff in §9. |
 | 06 | 05 | **First playable build.** Add landing traits and live readout. Compare two matched sites across a wet and dry season. Record duration and dry spells. Check tile UI alongside Location Matters at two UI scales. |
 | 07 | 06 | Add independent temperature patch and tests. Compare hourly extremes, planting and growth, map and caravan effects, and unchanged seasonal averages. Keep disabled if acceptance fails. |
 | 08 | 05, 07 decision | Implement presets, advanced controls, reset, serialization, migration and API-only mode. Confirm zero settings and save reload. Run optional consumer smoke test. |
@@ -272,6 +272,37 @@ python3 tests/Parity.Steps/compare_parity.py --control .local/gamedata-task03-co
 python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task02 --reports .local/test-runs --filter smoke.feature,tile-climate.feature --seed 5122 --minutes 3
 /opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --nologo --disable-build-servers
 python3 weather_sanity.py
+```
+
+### Task 05 · Passed · 13 December 2026 · Claude
+
+- **Prerequisite review:** Tasks 01–04 had no unfinished work. `main` matched `origin/main` at `499787a`, GitHub had no pull requests, issues or workflow runs, all three projects rebuilt with zero warnings and the 2,188 climate checks passed. **Owner decisions, 13 December 2026:** the four Task 04 choices marked "open to the owner's change" are accepted. The unproven Task 02 pawn-generator failure is accepted as an open item to watch. `tile-climate.feature` passed in all three runs that included it today.
+- **Added:** the [weather hook](src/Patches/WeatherOddsPatch.cs), the [shared odds calculation and modifier query](src/Game/WeatherOdds.cs), the [conditions query](src/Game/MapConditions.cs), [settings](src/Settings/LocalWeatherSettings.cs) with [English labels](Mod/Languages/English/Keyed/LocalWeather.xml), a [developer odds log](src/Patches/WeatherOddsInspector.cs), and [tests](Mod/Pickle/Features/weather-odds.feature) with their [steps](tests/Pickle.Steps/WeatherOddsSteps.cs). The Terrain tab's developer section also shows the season, rain factor and fog factor. The tile reader now uses `WeatherTendency.MonsoonShare` and reads the world's coastal influence dial as an eleventh field.
+- **How it works:** a postfix on `WeatherDecider.CurrentWeatherCommonality` multiplies odds that are already positive. The hook, query and diagnostics share one calculation. Only Rain, FoggyRain, RainyThunderstorm and Fog are adjusted, matched by definition, because hard snow, blizzards, toxic rain and blood rain also have a rain rate. Numbers are fixed at Balanced until Task 08.
+- **Choices made here:**
+  - Both queries stay internal, following the owner's Task 02 direction. There is no public `LocalWeatherAPI` yet. The modifier query covers weather only, and Task 07 adds the daily temperature factor.
+  - The phase comes from the game's own seasonal offset, without checking `PlanetsmithSeasons.IsActive`.
+  - Odyssey already zeroes rain in both drought stages, so drought protection only changes fog.
+  - If the hook throws while running, for example after a Planetsmith update, it logs one warning and turns itself off for the session. Otherwise the game could never choose new weather.
+- **Known limit:** maps made when a caravan settles or camps are generated off the main thread, where the reader is unavailable. Their opening weather uses the game's normal odds, and later weather is adjusted. This comes from reading the decompiled code and has no test.
+- **Checks:** RimWorld 1.7.5028 rev893, macOS arm64, Planetsmith 2.0.1, windowed, seed 5122. Final runs passed 4/4 on Core ([summary](.local/test-runs/pickle-4br4mavg/pickle-reports/summary.json)) and 2/2 with Odyssey ([summary](.local/test-runs/pickle-p8m4a08l/pickle-reports/summary.json)), with one initialization each. The only error line in either log is RimWorld reporting a duplicate installed copy of Simple Sidearms, which was not active.
+  - The colony test uses world `local-weather-parity-beta` at 30% coverage with three maps: tile 33113 (24.7° N, share 91%), tile 7251 (11.9° S, share 50%) and tile 2240 (17.0° N, anomaly −1). With Odyssey, tile 7251 is Grasslands instead of AridShrubland.
+  - The control is a Harmony reverse patch of the original method, so it contains no patches. Every weather was compared for exact equality in all 12 months, then again after saving and reloading. All four adjusted weathers had positive odds at some point in the year.
+  - Rain was favoured in each map's warmest month and disfavoured in its coldest, with opposite phases north and south. This closes Task 04's live sign check.
+  - Over 500 seeded choices, the random state afterwards always matched the control. With both features off, every choice matched too. With them on, 68 (Core) and 67 (Odyssey) choices changed at midsummer on tile 33113.
+  - Large fires kept the full 15× rain odds in the dry season (1.416 to 21.235). Core has no drought definition, so that run used a stand-in with the game's drought class. The Odyssey run used the real one.
+  - Also passed: forced weather, rain the game had switched off, another mod's rain, snow in summer, pocket-map handling (by setting the map's flag briefly), the failure fallback, and settings saved and read back.
+- **Earlier failed runs:** `pickle-4gn9e_y6` failed because the fixture picked three foggy coasts. `pickle-av00wa5_` failed because the test counted warnings in the wrong place. Both were test faults and the mod code did not change between them and the passing runs.
+- **Skipped:** settlement parity and Location Matters, since no generation or placement code changed. Parity with weather active belongs to Task 09's matrix.
+- **Not covered:** weather over real elapsed time, dry spells and how noticeable the seasons feel (Task 06), a real pocket or orbital map, Anomaly and other DLC, other weather mods, adding or removing the mod on an existing save, Windows, and timing. Runs that quit with a colony open log "not freed before shutdown" engine warnings. Glycogen's older logs contain them too.
+- **Review wanted:** §9 asks for a different tool to review Harmony hooks. Codex or Antigravity should look at `WeatherOddsPatch.cs` and `WeatherOdds.cs`.
+- Next up is Task 06, the first playable build. Choose a high-share site and a matched low-share site, then add the landing text. Word it only for effects that are switched on, and leave out winter dry spells where winters freeze.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --nologo --disable-build-servers
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task05 --reports .local/test-runs --filter smoke.feature,tile-climate.feature,settlement-timing.feature,weather-odds.feature --seed 5122 --minutes 7
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task05-odyssey --reports .local/test-runs --filter smoke.feature,weather-odds.feature --seed 5122 --minutes 7
 ```
 
 ---

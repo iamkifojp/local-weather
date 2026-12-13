@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LocalWeather_SettingsNote>These settings apply to all saves and take effect the next time the weather changes. The current weather is left alone.</LocalWeather_SettingsNote>
+  <LocalWeather_SeasonalRain>Seasonal rain</LocalWeather_SeasonalRain>
+  <LocalWeather_SeasonalRainTip>Where Planetsmith's monsoon brings part of the year's rain, rain is more likely in summer and less likely in winter.</LocalWeather_SeasonalRainTip>
+  <LocalWeather_CoastalFog>Coastal fog</LocalWeather_CoastalFog>
+  <LocalWeather_CoastalFogTip>Fog is more likely on coasts cooled by a cold current, if their biome already allows fog.</LocalWeather_CoastalFogTip>
+  <LocalWeather_ProtectLargeFires>Use normal odds during large fires</LocalWeather_ProtectLargeFires>
+  <LocalWeather_ProtectLargeFiresTip>The game makes rain much more likely while a large fire is burning. Keep this on so a dry season can't weaken that.</LocalWeather_ProtectLargeFiresTip>
+  <LocalWeather_ProtectDroughts>Use normal odds during droughts</LocalWeather_ProtectDroughts>
+  <LocalWeather_ProtectDroughtsTip>The game already stops rain during an Odyssey drought. Keep this on to leave fog at its normal odds too.</LocalWeather_ProtectDroughtsTip>
+</LanguageData>

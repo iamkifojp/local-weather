@@ -65,7 +65,7 @@ internal static class TileClimateReader
                 float monsoonRain = MonsoonPass.RainfallAt(rawMonsoon, tuning);
                 if (float.IsFinite(monsoonRain) && monsoonRain >= 0f)
                 {
-                    share = Math.Clamp(monsoonRain / rain, 0f, 1f);
+                    share = WeatherTendency.MonsoonShare(monsoonRain, rain);
                     available |= ClimateFields.MonsoonShare;
                 }
             }
@@ -77,6 +77,10 @@ internal static class TileClimateReader
             summer < GenerationContext.UNSET_SEASONAL_TEMPERATURE)
             available |= ClimateFields.SeasonalTemperatures;
 
+        // The world's dial for coastal currents. Planetsmith stores the anomaly without it.
+        float influence = ReadValue(tuning?.coastalInfluence ?? float.NaN, 0f, float.MaxValue,
+            ClimateFields.CoastalInfluence, ref available);
+
         // Planetsmith replaces the arrays during generation and load. Verify the generation
         // again after taking the local references so a read cannot mix their values.
         if (available == ClimateFields.None || !PlanetsmithClimateCache.IsValid ||
@@ -86,7 +90,7 @@ internal static class TileClimateReader
 
         source = binding;
         climate = new TileClimate(available, rain, temperature, inland, aridity, shadow, coast,
-            drainage, rawMonsoon, share, winter, summer);
+            drainage, rawMonsoon, share, winter, summer, influence);
         return true;
 
         float AtTile(float[]? values) => values?.Length == tileCount ? values[tileId] : float.NaN;

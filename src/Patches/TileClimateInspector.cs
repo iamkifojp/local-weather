@@ -54,6 +54,20 @@ internal static class TileClimateInspector
         Draw("Tuned monsoon share", ClimateFields.MonsoonShare, climate.MonsoonShare, "P1");
         Draw("Winter minimum", ClimateFields.SeasonalTemperatures, climate.WinterMinimumCelsius, "0.0 '°C'");
         Draw("Summer maximum", ClimateFields.SeasonalTemperatures, climate.SummerMaximumCelsius, "0.0 '°C'");
+        Draw("Coastal influence", ClimateFields.CoastalInfluence, climate.CoastalInfluence, "0.00");
+
+        int now = GenTicks.TicksAbs;
+        listing.LabelDouble("Summer phase now", WeatherOdds.TryGetSummerPhase(__1, now, out float phase)
+            ? phase.ToString("+0.00;-0.00;0.00", CultureInfo.CurrentCulture)
+            : "Unavailable");
+        DrawFactor("Rain factor now", WeatherFeature.SeasonalRain);
+        DrawFactor("Fog factor", WeatherFeature.CoastalFog);
+
+        void DrawFactor(string label, WeatherFeature feature)
+        {
+            float factor = WeatherOdds.TileFactor(feature, __1, now, out FactorReason reason);
+            listing.LabelDouble(label, $"{factor.ToString("0.000", CultureInfo.CurrentCulture)} ({reason})");
+        }
 
         void Draw(string label, ClimateFields field, float value, string format) =>
             listing.LabelDouble(label, climate.Has(field) ? value.ToString(format, CultureInfo.CurrentCulture) : "Unavailable");

@@ -1,0 +1,150 @@
+using RimWorld;
+using RimWorld.Planet;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+internal enum WeatherFeature
+{
+    None,
+    SeasonalRain,
+    CoastalFog,
+}
+
+/// <summary>Why a factor has its value. Every reason except Applied comes with a factor of exactly 1.</summary>
+internal enum FactorReason
+{
+    Applied,
+    WeatherNotAdjusted,
+    FeatureOff,
+    HookInactive,
+    PocketMap,
+    LargeFire,
+    Drought,
+    ClimateUnavailable,
+    SeasonUnavailable,
+    NoLocalEffect,
+}
+
+internal readonly record struct WeatherModifiers(WeatherFeature Feature, float WeatherFactor, FactorReason Reason);
+
+/// <summary>
+/// Works out how Local Weather changes one weather's odds. The live patch, the modifier query and the
+/// diagnostics all use this, so they cannot disagree. It never reads the game's patched odds and never
+/// draws random numbers.
+/// </summary>
+internal static class WeatherOdds
+{
+    /// <summary>
+    /// The factor Local Weather intends for this weather on this map now. It says nothing about whether the
+    /// game allows the weather, and the game skips the odds entirely while a condition forces the weather.
+    /// Returns false off the main thread or without a live map.
+    /// </summary>
+    internal static bool TryGetModifiers(Map? map, WeatherDef? weather, out WeatherModifiers modifiers)
+    {
+        modifiers = default;
+        if (!UnityData.IsInMainThread || map is not { Disposed: false } || weather == null)
+            return false;
+
+        modifiers = Evaluate(map, weather);
+        return true;
+    }
+
+    /// <summary>
+    /// Local season from −1 (midwinter) to +1 (midsummer). Uses the game's own seasonal offset, so it follows
+    /// Planetsmith, vanilla or another mod's seasons, whichever is in play.
+    /// </summary>
+    internal static bool TryGetSummerPhase(PlanetTile tile, int absTick, out float phase)
+    {
+        phase = 0f;
+        return UnityData.IsInMainThread && tile.Valid && Find.World != null &&
+            WeatherTendency.TryGetSummerPhase(GenTemperature.OffsetFromSeasonCycle(absTick, tile),
+                GenTemperature.SeasonalShiftAmplitudeAt(tile), out phase);
+    }
+
+    /// <summary>The tile's factor for a feature at a given time, before any map conditions or settings.</summary>
+    internal static float TileFactor(WeatherFeature feature, PlanetTile tile, int absTick, out FactorReason reason)
+    {
+        float factor = 1f;
+        reason = FactorReason.ClimateUnavailable;
+        if (!TileClimateReader.TryGetTileClimate(tile, out TileClimate climate))
+            return factor;
+
+        if (feature == WeatherFeature.SeasonalRain)
+        {
+            if (!climate.Has(ClimateFields.MonsoonShare))
+                return factor;
+
+            if (!TryGetSummerPhase(tile, absTick, out float phase))
+            {
+                reason = FactorReason.SeasonUnavailable;
+                return factor;
+            }
+
+            factor = WeatherTendency.RainFactor(climate.MonsoonShare, phase, LocalWeatherSettings.RainContrast,
+                LocalWeatherSettings.MinimumRainFactor, LocalWeatherSettings.MaximumRainFactor);
+        }
+        else if (feature == WeatherFeature.CoastalFog)
+        {
+            if (!climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence))
+                return factor;
+
+            factor = WeatherTendency.FogFactor(climate.CoastalAnomaly, climate.CoastalInfluence,
+                LocalWeatherSettings.MaximumFogBoost);
+        }
+
+        reason = factor == 1f ? FactorReason.NoLocalEffect : FactorReason.Applied;
+        return factor;
+    }
+
+    private static WeatherModifiers Evaluate(Map map, WeatherDef weather)
+    {
+        WeatherFeature feature = KnownWeather.FeatureFor(weather);
+        if (feature == WeatherFeature.None)
+            return Neutral(FactorReason.WeatherNotAdjusted);
+
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        if (!(feature == WeatherFeature.SeasonalRain ? settings.SeasonalRain : settings.CoastalFog))
+            return Neutral(FactorReason.FeatureOff);
+        if (!WeatherOddsPatch.IsActive)
+            return Neutral(FactorReason.HookInactive);
+
+        // A pocket map can share its parent's tile, but it has no sky.
+        if (map.IsPocketMap)
+            return Neutral(FactorReason.PocketMap);
+
+        // Same test the game uses before it multiplies rain odds by 15.
+        if (settings.ProtectLargeFires && map.fireWatcher.LargeFireDangerPresent)
+            return Neutral(FactorReason.LargeFire);
+
+        // Covers Odyssey's hidden first stage too. The class exists without the DLC.
+        if (settings.ProtectDroughts && map.gameConditionManager.GetActiveCondition<GameCondition_Drought>() != null)
+            return Neutral(FactorReason.Drought);
+
+        float factor = TileFactor(feature, map.Tile, GenTicks.TicksAbs, out FactorReason reason);
+        return new WeatherModifiers(feature, factor, reason);
+
+        WeatherModifiers Neutral(FactorReason reason) => new(feature, 1f, reason);
+    }
+}
+
+/// <summary>
+/// The only weathers Local Weather adjusts, matched by definition. Rain rate is not a safe test because hard
+/// snow, blizzards, toxic rain and blood rain also have one.
+/// </summary>
+[StaticConstructorOnStartup]
+internal static class KnownWeather
+{
+    // Missing if another mod removes them. That weather is then simply left alone.
+    private static readonly WeatherDef? rain = DefDatabase<WeatherDef>.GetNamedSilentFail("Rain");
+    private static readonly WeatherDef? foggyRain = DefDatabase<WeatherDef>.GetNamedSilentFail("FoggyRain");
+    private static readonly WeatherDef? rainyThunderstorm = DefDatabase<WeatherDef>.GetNamedSilentFail("RainyThunderstorm");
+    private static readonly WeatherDef? fog = DefDatabase<WeatherDef>.GetNamedSilentFail("Fog");
+
+    internal static WeatherFeature FeatureFor(WeatherDef weather)
+    {
+        if (weather == rain || weather == foggyRain || weather == rainyThunderstorm)
+            return WeatherFeature.SeasonalRain;
+        return weather == fog ? WeatherFeature.CoastalFog : WeatherFeature.None;
+    }
+}

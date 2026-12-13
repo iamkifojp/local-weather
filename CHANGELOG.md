@@ -10,8 +10,11 @@
 - Added a Local Weather diagnostics section to the selected tile's Terrain tab in developer mode.
 - Added a dev-only settlement timing probe in the Pickle steps assembly (excluded from `LocalWeather.dll`) to check cache availability during world and faction generation without consuming RNG.
 - Added a standalone three-seed paired-world settlement parity harness supporting Location Matters desirability, settlement levels, and custom biome weights.
-- Added the seasonal rain, coastal fog and weight calculations as pure code. They are not connected to the game's weather yet.
+- Added the seasonal rain, coastal fog and weight calculations as pure code.
 - Added a game-free climate test program, with a C# port of `weather_sanity.py` and a preset comparison report.
+- Rain is now more likely in summer and less likely in winter where Planetsmith's monsoon brings part of the year's rain. Fog is more likely on coasts cooled by a cold current, if the biome allows fog.
+- Added settings to turn seasonal rain and coastal fog on or off, and to keep the game's normal odds during large fires and droughts.
+- Added internal queries for a map's current conditions and for the weather changes in effect, plus a "Log weather odds" developer action.
 
 ### Verified · 13 December 2026
 
@@ -20,3 +23,4 @@
 - Task 02 passed both windowed Pickle scenarios. The reader matched Planetsmith's values through generation, save/load and a world switch. The Terrain tab added diagnostic rows only with developer mode enabled.
 - Task 03 passed all four windowed Pickle profiles (0 errors) and paired-world parity checks across three 30% seeds with and without Location Matters (including zeroed `TemperateForest` weight), confirming full 10-field cache availability at first NPC placement, zero RNG drift, and 100% bit-for-bit settlement parity.
 - Task 04 passed all 2,188 climate checks on .NET 10, covering recorded tiles in both hemispheres, zero settings, malformed input and the planning baseline. The rebuilt mod also passed the startup and tile climate scenarios on five seeds. No game code calls the calculations yet.
+- Task 05 passed on Core and with Odyssey. Live weather odds matched an unpatched copy of the game's method times the reported factor through a full year in both hemispheres, and again after saving and reloading. Forced weather, fire relief, drought and random draws were unaffected.

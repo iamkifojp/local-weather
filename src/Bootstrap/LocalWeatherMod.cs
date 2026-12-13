@@ -1,13 +1,23 @@
 using HarmonyLib;
+using UnityEngine;
 using Verse;
 
 namespace PlanetsmithLocalWeather;
 
 internal sealed class LocalWeatherMod : Mod
 {
+    internal static LocalWeatherSettings Settings { get; private set; } = new();
+
     public LocalWeatherMod(ModContentPack content) : base(content)
     {
-        TileClimateInspector.Install(new Harmony("iamkifojp.planetsmithlocalweather"));
+        Settings = GetSettings<LocalWeatherSettings>();
+        Harmony harmony = new("iamkifojp.planetsmithlocalweather");
+        TileClimateInspector.Install(harmony);
+        WeatherOddsPatch.Install(harmony);
         Log.Message("[Planetsmith Local Weather] Initialized.");
     }
+
+    public override string SettingsCategory() => Content.Name;
+
+    public override void DoSettingsWindowContents(Rect inRect) => Settings.Draw(inRect);
 }
