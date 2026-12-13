@@ -79,7 +79,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | ID | Needs | Work and acceptance check |
 |---|---|---|
 | 01 | — | **Passed, 13 December 2026 · Codex.** Built the empty 1.7 mod and verified one initialization message, zero startup errors and no bundled dependencies. See the Task 01 handoff in §9. |
-| 02 | 01 | Implement tile reader and v1 geographic API. Add dev-only selected-tile inspection. Compare known fields with Planetsmith overlays before landing, after loading and after switching worlds. Confirm early calls fail safely. |
+| 02 | 01 | **Passed, 13 December 2026 · Codex.** Implemented the internal geographic reader and dev-only Terrain inspector. Verified Planetsmith field parity before landing, after loading and after switching worlds. Early and invalid queries returned unavailable. See the Task 02 handoff in §9. |
 | 03 | 02 | Add read-only settlement timing probe for development only. Sample cache availability at first NPC placement without consuming RNG. Run the paired-world check in §8 with Location Matters. Remove or exclude probe from release. |
 | 04 | 02 | Write pure seasonal and fog calculations plus tests. Feed synthetic and recorded inputs. Check both hemispheres, annual wrap, zero intensity, zero monsoon tuning and malformed inputs. Reproduce §6 baseline. |
 | 05 | 04 | Add weather postfix, opt-out settings, condition and modifier API. Compare the inspector to actual weights. Verify forced weather, eligibility zeroes, fire protection, drought, unknown definitions and no extra random draws. |
@@ -181,6 +181,25 @@ rimworld_exe="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/
 "$rimworld_exe" "-savedatafolder=$PWD/.local/gamedata-production"
 python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" \
   --profile .local/gamedata --reports .local/test-runs --filter smoke.feature --minutes 3
+```
+
+### Task 02 · Passed · 13 December 2026 · Codex
+
+- Added the [internal tile reader](src/Game/TileClimateReader.cs), [immutable climate snapshot](src/Game/TileClimate.cs) and [Terrain inspector](src/Patches/TileClimateInspector.cs). The contract stays internal at the owner's direction. The static binding uses weak references to the active world, Planetsmith's continentality array and its settings component. Reads use the current root surface and return independent availability flags. The inspector is gated by `Prefs.DevMode` and its Harmony postfix runs after Planetsmith's `WITab_Terrain.ListTemperatureDetails` postfix. Local Weather adds no serialized components.
+- Prerequisite review found Task 01 complete in the plan, source, Git and local smoke evidence. GitHub PR and check status was unavailable. The installed and sibling Planetsmith 2.0.1 DLLs still matched byte for byte.
+- Built the runtime and Pickle steps in Release with .NET 10.0.404 and zero warnings or errors. Runtime output contained `LocalWeather.dll` only. `python3 weather_sanity.py` reproduced the baseline.
+- Ran [startup](Mod/Pickle/Features/smoke.feature) and [tile climate](Mod/Pickle/Features/tile-climate.feature) in a windowed macOS arm64 RimWorld 1.7.5028 rev893 profile at UI scale 100%. Load order was Harmony, Core, Planetsmith 2.0.1, RimLogging, Pickle, Local Weather. Pickle passed 2/2 with zero failures, skips or flakes and game exit 0. No startup or scenario errors were logged. The Terrain tab's scroll content measured 567 without dev mode and 865 with it. [Summary](.local/test-runs/pickle-vbvlb55u/pickle-reports/summary.json), [stdout](.local/test-runs/pickle-vbvlb55u/stdout.log).
+- Both fixtures used 10% coverage and normal world temperature, rainfall, population and landmarks. On seed `local-weather-monsoon`, tile 4984 at 29.138° N, 1.957° W returned 1819.069 mm/year, raw monsoon strength 0.4533 and a tuned share of 34.88%. The reloaded tile returned 1819 mm/year and 34.89%, within vanilla tile and Planetsmith half-float save precision. Tile 60 returned a signed coastal anomaly of −1. On seed `local-weather-second-world`, the same tile ID returned 289.946 mm/year and zero monsoon share. Comparisons used the vanilla tile properties and Planetsmith's overlay inputs and monsoon formula. The scenario also checked missing or invalid tile IDs, a pre-restore query, the `999f` seasonal sentinel, nonfinite aridity and zero tuning with positive raw monsoon strength.
+- The world-only fixture logged two vanilla warnings about a missing pawn relation on reload. Coverage was Core-only and map-free. Quickstarts, full colony save/load, legacy saves, orbit and pocket maps, DLC, Windows and cross-mod layout remain outside this run.
+- Task 03 can now check settlement-generation timing with the internal reader and the §8 Location Matters baseline.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --nologo --no-restore
+rimworld_exe="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS/RimWorld"
+# Use a copy of the Pickle profile with fullscreen disabled and a nonzero window size.
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" \
+  --profile .local/gamedata-task02 --reports .local/test-runs \
+  --filter smoke.feature,tile-climate.feature --seed 5122 --minutes 5
 ```
 
 ---

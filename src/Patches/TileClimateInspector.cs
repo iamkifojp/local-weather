@@ -1,0 +1,61 @@
+using System;
+using System.Globalization;
+using HarmonyLib;
+using RimWorld.Planet;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+internal static class TileClimateInspector
+{
+    internal static void Install(Harmony harmony)
+    {
+        try
+        {
+            var target = AccessTools.DeclaredMethod(typeof(WITab_Terrain), "ListTemperatureDetails",
+                [typeof(Listing_Standard), typeof(PlanetTile), typeof(Tile)]);
+            if (target is not { IsStatic: true } || target.ReturnType != typeof(void))
+                throw new MissingMethodException(typeof(WITab_Terrain).FullName, "ListTemperatureDetails");
+
+            var postfix = new HarmonyMethod(typeof(TileClimateInspector), nameof(AppendClimate))
+            {
+                after = ["aspctt.planetsmith"],
+            };
+            harmony.Patch(target, postfix: postfix);
+        }
+        catch (Exception exception)
+        {
+            Log.Warning($"[Planetsmith Local Weather] Terrain diagnostics are unavailable. {exception.Message}");
+        }
+    }
+
+    private static void AppendClimate(Listing_Standard __0, PlanetTile __1)
+    {
+        if (!Prefs.DevMode)
+            return;
+
+        Listing_Standard listing = __0;
+        listing.GapLine();
+        listing.Label("Local Weather (dev)");
+        if (!TileClimateReader.TryGetTileClimate(__1, out TileClimate climate))
+        {
+            listing.Label("Tile climate unavailable");
+            return;
+        }
+
+        Draw("Annual rainfall", ClimateFields.AnnualRainfall, climate.AnnualRainfallMm, "0.0 'mm/year'");
+        Draw("Annual mean temperature", ClimateFields.AnnualTemperature, climate.AnnualMeanCelsius, "0.0 '°C'");
+        Draw("Continentality", ClimateFields.Continentality, climate.Continentality, "0.000");
+        Draw("Aridity ratio", ClimateFields.Aridity, climate.AridityRatio, "0.000");
+        Draw("Rain shadow", ClimateFields.RainShadow, climate.RainShadow, "P1");
+        Draw("Coastal anomaly", ClimateFields.CoastalAnomaly, climate.CoastalAnomaly, "+0.000;-0.000;0.000");
+        Draw("Drainage index", ClimateFields.Drainage, climate.DrainageIndex, "0.000");
+        Draw("Raw monsoon strength", ClimateFields.MonsoonStrength, climate.MonsoonStrength, "0.000");
+        Draw("Tuned monsoon share", ClimateFields.MonsoonShare, climate.MonsoonShare, "P1");
+        Draw("Winter minimum", ClimateFields.SeasonalTemperatures, climate.WinterMinimumCelsius, "0.0 '°C'");
+        Draw("Summer maximum", ClimateFields.SeasonalTemperatures, climate.SummerMaximumCelsius, "0.0 '°C'");
+
+        void Draw(string label, ClimateFields field, float value, string format) =>
+            listing.LabelDouble(label, climate.Has(field) ? value.ToString(format, CultureInfo.CurrentCulture) : "Unavailable");
+    }
+}

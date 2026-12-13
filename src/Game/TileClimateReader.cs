@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+using Planetsmith;
+using Planetsmith.Generation;
+using Planetsmith.Generation.Passes;
+using RimWorld.Planet;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+internal static class TileClimateReader
+{
+    private sealed class Source(World world, float[] continentality, PlanetsmithWorldComponent parameters)
+    {
+        internal readonly System.WeakReference<World> World = new(world);
+        internal readonly System.WeakReference<float[]> Continentality = new(continentality);
+        internal readonly System.WeakReference<PlanetsmithWorldComponent> Parameters = new(parameters);
+    }
+
+    // Weak references let the game release the previous world and arrays even if nobody queries again.
+    private static Source? source;
+
+    /// <summary>Reads the active world's root surface on the main thread. Inspect Available before using fields.</summary>
+    internal static bool TryGetTileClimate(PlanetTile tile, out TileClimate climate)
+    {
+        climate = default;
+        if (!UnityData.IsInMainThread || !tile.Valid || !PlanetsmithClimateCache.IsValid)
+            return false;
+
+        World? world = Find.World;
+        if (world?.grid?.Surface is not { IsRootSurface: true } surface || !IsCurrentWorld(world))
+            return false;
+
+        int tileId = tile.tileId;
+        int tileCount = surface.TilesCount;
+        if (tileId >= tileCount || tileId >= surface.Tiles.Count || !IsOnSurface(tile, surface))
+            return false;
+
+        float[]? continentality = PlanetsmithClimateCache.Continentality;
+        Source? binding = continentality == null ? null : GetSource(world, continentality);
+        if (binding == null || !binding.Parameters.TryGetTarget(out var parameters) ||
+            surface.Tiles[tileId] is not { } data)
+            return false;
+
+        ClimateTuning? tuning = parameters.Settings?.tuning;
+        ClimateFields available = ClimateFields.None;
+
+        float rain = ReadValue(data.rainfall, 0f, float.MaxValue, ClimateFields.AnnualRainfall, ref available);
+        float temperature = ReadValue(data.temperature, float.MinValue, float.MaxValue, ClimateFields.AnnualTemperature, ref available);
+        float inland = ReadField(continentality, ClimateFields.Continentality);
+        float aridity = ReadField(PlanetsmithClimateCache.AridityIndex, ClimateFields.Aridity, maximum: 3f);
+        float shadow = ReadField(PlanetsmithClimateCache.RainShadow, ClimateFields.RainShadow);
+        float coast = ReadField(PlanetsmithClimateCache.CoastalAnomaly, ClimateFields.CoastalAnomaly, minimum: -1f);
+        float drainage = ReadField(PlanetsmithClimateCache.FlowAccumulation, ClimateFields.Drainage);
+        float rawMonsoon = ReadField(PlanetsmithClimateCache.MonsoonStrength, ClimateFields.MonsoonStrength);
+
+        float share = 0f;
+        const ClimateFields shareInputs = ClimateFields.AnnualRainfall | ClimateFields.MonsoonStrength;
+        if ((available & shareInputs) == shareInputs)
+        {
+            if (rain == 0f)
+                available |= ClimateFields.MonsoonShare;
+            else if (tuning != null && float.IsFinite(tuning.monsoonStrength) && tuning.monsoonStrength >= 0f)
+            {
+                float monsoonRain = MonsoonPass.RainfallAt(rawMonsoon, tuning);
+                if (float.IsFinite(monsoonRain) && monsoonRain >= 0f)
+                {
+                    share = Math.Clamp(monsoonRain / rain, 0f, 1f);
+                    available |= ClimateFields.MonsoonShare;
+                }
+            }
+        }
+
+        float winter = AtTile(PlanetsmithClimateCache.WinterMinimumTemperature);
+        float summer = AtTile(PlanetsmithClimateCache.SummerMaximumTemperature);
+        if (float.IsFinite(winter) && float.IsFinite(summer) && winter <= summer &&
+            summer < GenerationContext.UNSET_SEASONAL_TEMPERATURE)
+            available |= ClimateFields.SeasonalTemperatures;
+
+        // Planetsmith replaces the arrays during generation and load. Verify the generation
+        // again after taking the local references so a read cannot mix their values.
+        if (available == ClimateFields.None || !PlanetsmithClimateCache.IsValid ||
+            !ReferenceEquals(continentality, PlanetsmithClimateCache.Continentality) ||
+            !IsCurrentWorld(world))
+            return false;
+
+        source = binding;
+        climate = new TileClimate(available, rain, temperature, inland, aridity, shadow, coast,
+            drainage, rawMonsoon, share, winter, summer);
+        return true;
+
+        float AtTile(float[]? values) => values?.Length == tileCount ? values[tileId] : float.NaN;
+
+        float ReadField(float[]? values, ClimateFields field, float minimum = 0f, float maximum = 1f) =>
+            ReadValue(AtTile(values), minimum, maximum, field, ref available);
+    }
+
+    private static bool IsCurrentWorld(World world) => ReferenceEquals(world, Find.World) &&
+        (Current.CreatingWorld is not { } creating || ReferenceEquals(world, creating));
+
+    private static bool IsOnSurface(PlanetTile tile, PlanetLayer surface)
+    {
+        try
+        {
+            return ReferenceEquals(tile.Layer, surface);
+        }
+        catch (KeyNotFoundException)
+        {
+            // PlanetTile.Valid only checks the tile index. Layer can refer to a missing layer ID.
+            return false;
+        }
+    }
+
+    private static Source? GetSource(World world, float[] continentality)
+    {
+        if (source is { } previous && previous.Continentality.TryGetTarget(out var previousArray) &&
+            ReferenceEquals(continentality, previousArray))
+        {
+            return previous.World.TryGetTarget(out var previousWorld) && ReferenceEquals(world, previousWorld)
+                ? previous
+                : null;
+        }
+
+        var parameters = world.GetComponent<PlanetsmithWorldComponent>();
+        return parameters == null ? null : new Source(world, continentality, parameters);
+    }
+
+    private static float ReadValue(float value, float minimum, float maximum, ClimateFields field, ref ClimateFields available)
+    {
+        if (!float.IsFinite(value) || value < minimum || value > maximum)
+            return 0f;
+
+        available |= field;
+        return value;
+    }
+}
