@@ -127,7 +127,7 @@ The non-monsoon control matched the baseline and the desert coast had 0h of fog 
 
 All three setups ran on the four fixed Core sites with 50 rice and 50 potato plants per site per window. The frost thresholds spanned the vanilla −18 to −10 °C range below each species' growth minimum, with the same threshold by plot slot across all three setups. The plots stayed open to the sky. Every survivor received 60 long ticks per window, and the midsummer crops developed on all four maps. The crop traces give the temperature, light, room and outdoor-temperature flag at each long tick and each loss. [Absent run `pickle-sfv4403l`](../.local/test-runs/pickle-sfv4403l/pickle-reports/summary.json) · [API-only run `pickle-hwzt_phd`](../.local/test-runs/pickle-hwzt_phd/pickle-reports/summary.json) · [Balanced run `pickle-_tpzrwum`](../.local/test-runs/pickle-_tpzrwum/pickle-reports/summary.json)
 
-**Owner decision pending.** Balanced lost 14 additional crops to cold at the temperate interior in autumn. In the absent and API-only controls, 22 of 100 died. Under Balanced, 36 of 100 died, including all 22 matching control losses. The minimum outdoor temperature fell from −11.81 to −12.86 °C. No other site or window had additional Balanced losses. [Paired crop differences and growth among joint survivors](../.local/task09-r1b-r3b/survival-comparison.txt)
+**Accepted by the owner on 14 December 2026 as intended behaviour.** Balanced lost 14 additional crops to cold at the temperate interior in autumn. In the absent and API-only controls, 22 of 100 died. Under Balanced, 36 of 100 died, including all 22 matching control losses. The minimum outdoor temperature fell from −11.81 to −12.86 °C. No other site or window had additional Balanced losses. [Paired crop differences and growth among joint survivors](../.local/task09-r1b-r3b/survival-comparison.txt)
 
 | Window and site | Absent lost | API-only lost | Balanced lost | Balanced minus absent | Balanced minus absent minimum outdoor °C |
 |---|---:|---:|---:|---:|---:|
@@ -252,7 +252,7 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 
 **Coverage gaps:**
 - Royalty, Ideology and Biotech have not been active in any test profile.
-- R4–R6 and the other checks marked **rerun pending** remain open. The owner has the Balanced autumn interior crop losses to review. The two survival windows leave ordinary farm viability across multiple seasons open.
+- R4–R6 and the other checks marked **rerun pending** remain open. The two survival windows leave ordinary farm viability across multiple seasons open.
 - No dedicated Odyssey storm run; lightning, incident periods and full weather transitions were not measured.
 - Windows x64 runtime has not been tested locally (macOS arm64 only).
 - Multi-year continuous map simulation relies on deterministic `WeatherDecider` stepping (`60d` / `300d` / `600d`) and paired `48h` real-tick windows (`Midsummer`, `AutumnShoulder`) rather than multi-year real-time play.
