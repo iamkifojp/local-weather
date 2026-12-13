@@ -385,7 +385,7 @@ public static class ReleaseBenchmarkSteps
     private static readonly SortedDictionary<string, int> blockedIncidents = new(StringComparer.Ordinal);
     private static string survivalWindow = "Setup";
 
-    [Then("I measure paired real-time survival across four climate sites and write the survival report", TimeoutSeconds = 360)]
+    [Then("I measure paired real-time survival across four climate sites and write the survival report", TimeoutSeconds = 600)]
     public static async Task MeasureSurvival(PickleContext ctx)
     {
         Harmony patches = new("iamkifojp.planetsmithlocalweather.consumersmoke.survival");
@@ -401,11 +401,13 @@ public static class ReleaseBenchmarkSteps
             patches.Patch(AccessTools.Method(typeof(Pawn), nameof(Pawn.Kill)),
                 prefix: new HarmonyMethod(typeof(ReleaseBenchmarkSteps), nameof(SampleDeath)),
                 postfix: new HarmonyMethod(typeof(ReleaseBenchmarkSteps), nameof(RecordDeath)));
+            SurvivalCropProbe.Install(patches);
             await MeasureSurvivalWindows(ctx);
         }
         finally
         {
             patches.UnpatchAll(patches.Id);
+            SurvivalCropProbe.Clear();
             DebugSettings.enableStoryteller = storytellerEnabled;
             trackedPawns.Clear();
             deaths.Clear();
@@ -540,6 +542,8 @@ public static class ReleaseBenchmarkSteps
 
         // Run two 2-day (120,000-tick) real-tick windows in RimWorld's 60-day year: Midsummer (day 20) and AutumnShoulder (day 40).
         List<SurvivalWindowResult> windows = [];
+        List<string> failures = [];
+        (float Temperature, int GameTick) coldestFrostSample = (float.PositiveInfinity, 0);
         foreach (var (window, day, weatherSeed) in new[] { ("Midsummer", 20, 5122), ("AutumnShoulder", 40, 5123) })
         {
             survivalWindow = window;
@@ -551,6 +555,7 @@ public static class ReleaseBenchmarkSteps
                 "Unexpected world condition in the incident-free survival test.");
             using (Rand.Block(weatherSeed))
             {
+                SurvivalCropProbe.Clear();
                 foreach (SurvivalSetup s in setups)
                 {
                     ctx.Require(s.Map.gameConditionManager.ActiveConditions.Count == 0 && s.Map.weatherDecider.ClearWeatherAllowed,
@@ -590,6 +595,14 @@ public static class ReleaseBenchmarkSteps
                     for (int t = batch; t < batch + batchTicks; t++)
                     {
                         Find.TickManager.DoSingleTick();
+                        foreach (SurvivalSetup s in setups)
+                        {
+                            SurvivalSiteAccumulator a = acc[s.Name];
+                            if (!s.IndoorPawn.Dead && !InExposureArea(s.IndoorPawn, s.Map, s.IndoorArea))
+                                a.IndoorPawnAwayTicks++;
+                            if (!s.OutdoorPawn.Dead && !InExposureArea(s.OutdoorPawn, s.Map, s.OutdoorArea))
+                                a.OutdoorPawnAwayTicks++;
+                        }
                         if (t % 250 == 0)
                         {
                             foreach (SurvivalSetup s in setups)
@@ -602,6 +615,8 @@ public static class ReleaseBenchmarkSteps
                                 a.OutdoorSum += outC;
                                 a.OutdoorMin = Math.Min(a.OutdoorMin, outC);
                                 a.OutdoorMax = Math.Max(a.OutdoorMax, outC);
+                                if (s.Name == "frost margin" && outC < coldestFrostSample.Temperature)
+                                    coldestFrostSample = (outC, GenTicks.TicksGame);
                                 a.IndoorSum += inC;
                                 a.IndoorMin = Math.Min(a.IndoorMin, inC);
                                 a.IndoorMax = Math.Max(a.IndoorMax, inC);
@@ -611,10 +626,9 @@ public static class ReleaseBenchmarkSteps
                                 a.MaxOutdoorHeat = Math.Max(a.MaxOutdoorHeat, HediffSeverity(s.OutdoorPawn, HediffDefOf.Heatstroke));
                                 a.MaxIndoorHypo = Math.Max(a.MaxIndoorHypo, HediffSeverity(s.IndoorPawn, HediffDefOf.Hypothermia));
                                 a.MaxIndoorHeat = Math.Max(a.MaxIndoorHeat, HediffSeverity(s.IndoorPawn, HediffDefOf.Heatstroke));
-                                if (!s.IndoorPawn.Dead && (!s.IndoorPawn.Spawned ||
-                                    !s.IndoorArea.Contains(s.IndoorPawn.Position)))
-                                    a.IndoorPawnAwaySamples++;
-                                if (!s.OutdoorPawn.Dead && (!s.OutdoorPawn.Spawned || s.OutdoorPawn.GetRoom()?.PsychologicallyOutdoors == false))
+                                if (!s.IndoorPawn.Dead && !HasExposure(s.IndoorPawn, outdoors: false))
+                                    a.IndoorPawnUnroofedSamples++;
+                                if (!s.OutdoorPawn.Dead && !HasExposure(s.OutdoorPawn, outdoors: true))
                                     a.OutdoorPawnShelteredSamples++;
                             }
                             awayCaravanTemperature.Observe(awayCaravanPawn);
@@ -670,11 +684,40 @@ public static class ReleaseBenchmarkSteps
                     MaxOutdoorHeatstroke: a.MaxOutdoorHeat,
                     MaxIndoorHypothermia: a.MaxIndoorHypo,
                     MaxIndoorHeatstroke: a.MaxIndoorHeat,
-                    IndoorPawnAwaySamples: a.IndoorPawnAwaySamples,
+                    IndoorPawnAwayTicks: a.IndoorPawnAwayTicks,
+                    OutdoorPawnAwayTicks: a.OutdoorPawnAwayTicks,
+                    IndoorPawnUnroofedSamples: a.IndoorPawnUnroofedSamples,
                     OutdoorPawnShelteredSamples: a.OutdoorPawnShelteredSamples));
+                if (a.IndoorPawnAwayTicks + a.OutdoorPawnAwayTicks +
+                    a.IndoorPawnUnroofedSamples + a.OutdoorPawnShelteredSamples > 0)
+                    failures.Add($"{window} {s.Name}: a pawn left its assigned exposure.");
             }
             windows.Add(new SurvivalWindowResult(window, startTick, startAbsTick, weatherSeed, siteSummaries,
                 awayCaravanTemperature.Min, awayCaravanTemperature.Max, localCaravanTemperature.Min, localCaravanTemperature.Max));
+            var crops = SurvivalCropProbe.Write(window);
+            foreach (var site in crops.GroupBy(crop => crop.Site))
+            {
+                if (site.Count() != SurvivalCropCount || site.Any(crop => !SurvivalCropProbe.IsOutdoor(crop.Initial) ||
+                    crop.LongTicks.Any(reading => !SurvivalCropProbe.IsOutdoor(reading)) ||
+                    (crop.Final != null && !SurvivalCropProbe.IsOutdoor(crop.Final)) || crop.RoofChanges.Count > 0))
+                    failures.Add($"{window} {site.Key}: expected {SurvivalCropCount} consistently outdoor crops.");
+                if (site.Any(crop => crop.Final != null
+                    ? crop.Loss != null || crop.LongTicks.Count != totalWindowTicks / GenTicks.TickLongInterval
+                    : crop.Loss == null || crop.Loss.Cause == "Unclassified" || !SurvivalCropProbe.IsOutdoor(crop.Loss.AtLoss)))
+                    failures.Add($"{window} {site.Key}: missing long ticks or a crop-loss cause.");
+                if (window == "Midsummer" && !site.Any(crop => crop.Final?.Growth > crop.Initial.Growth))
+                    failures.Add($"{window} {site.Key}: no crops developed.");
+            }
+            if (!LocalWeatherLoaded && window == "AutumnShoulder" &&
+                crops.Any(crop => crop.Site == "frost margin" && crop.Loss?.Cause != "Cold"))
+                failures.Add("Absent frost-margin autumn crops did not all die of cold.");
+        }
+
+        if (!LocalWeatherLoaded)
+        {
+            SurvivalSetup frost = setups.Single(s => s.Name == "frost margin");
+            ProveFrostLoss(frost, coldestFrostSample.GameTick, failures);
+            ExerciseDeathRecorder(setups[0], failures);
         }
 
         SurvivalReport report = new(modeLabel, LocalWeatherLoaded, BetaSeed, ElapsedWeatherMatrix.WorldgenSeed,
@@ -692,10 +735,67 @@ public static class ReleaseBenchmarkSteps
             }
         }
         int deadCount = trackedPawns.Keys.Count(pawn => pawn.Dead);
-        ctx.Assert(deadCount == deaths.Count, $"Expected {deadCount} recorded fixture-pawn deaths, got {deaths.Count}.");
-        ctx.Assert(deaths.All(death => death.Tile >= 0 && (death.MapId != null || death.CaravanId != null) &&
-            (death.Damage != null || death.Hediff != null)),
-            "A fixture-pawn death lacked a game-reported cause or location. See survival-report.json.");
+        if (deadCount != deaths.Count)
+            failures.Add($"Expected {deadCount} recorded fixture-pawn deaths, got {deaths.Count}.");
+        if (deaths.Any(death => death.Tile < 0 || (death.MapId == null && death.CaravanId == null) ||
+            (death.Damage == null && death.Hediff == null)))
+            failures.Add("A fixture-pawn death lacked a game-reported cause or location.");
+        ctx.Assert(failures.Count == 0, string.Join(" ", failures) + " See survival-report.json and survival-crops-*.json.");
+    }
+
+    private static bool InExposureArea(Pawn pawn, Map map, CellRect area) =>
+        pawn.Spawned && pawn.Map == map && area.Contains(pawn.Position);
+
+    private static bool HasExposure(Pawn pawn, bool outdoors) => pawn.Spawned &&
+        pawn.Position.Roofed(pawn.Map) != outdoors && pawn.GetRoom()?.UsesOutdoorTemperature == outdoors;
+
+    private static void ProveFrostLoss(SurvivalSetup frost, int gameTick, List<string> failures)
+    {
+        const float controlTemperatureC = -21f;
+        int savedTick = GenTicks.TicksGame;
+        Room room = frost.OutdoorArea.CenterCell.GetRoom(frost.Map);
+        float savedTemperature = room.Temperature;
+        try
+        {
+            SurvivalCropProbe.Clear();
+            Find.TickManager.DebugSetTicksGame(gameTick);
+            Find.World.tileTemperatures.ClearCaches();
+            // Replay the coldest sampled tick and set the control cell to exactly −21 °C.
+            // SpawnSetup checks cold immediately, before the next outdoor room update.
+            room.Temperature = controlTemperatureC;
+            var cells = frost.OutdoorArea.Cells.Where(cell => cell.GetFirstPawn(frost.Map) == null).Take(2).ToArray();
+            for (int i = 0; i < cells.Length; i++)
+            {
+                ThingDef def = frost.CropSlots[i].Def;
+                SpawnTrackedCrop(frost.Name, frost.Map, cells[i], def, i, def.plant.minGrowthTemperature - 18f);
+            }
+            var probes = SurvivalCropProbe.Write("FrostControl");
+            if (probes.Count != 2 || probes.Any(crop => crop.Final != null || crop.Loss is not
+                { Cause: "Cold", AtLoss: { TemperatureC: controlTemperatureC, UsesOutdoorTemperature: true, Roofed: false } }))
+                failures.Add("Absent frost control: both open-air probe crops must die of cold at exactly −21 °C.");
+        }
+        finally
+        {
+            room.Temperature = savedTemperature;
+            Find.TickManager.DebugSetTicksGame(savedTick);
+            Find.World.tileTemperatures.ClearCaches();
+        }
+    }
+
+    private static void ExerciseDeathRecorder(SurvivalSetup setup, List<string> failures)
+    {
+        survivalWindow = "DeathRecorderControl";
+        using var rng = Rand.Block(5122);
+        Pawn probe = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+        IntVec3 cell = setup.OutdoorArea.Cells.First(c => c.GetFirstPawn(setup.Map) == null);
+        GenSpawn.Spawn(probe, cell, setup.Map);
+        trackedPawns.Add(probe, "death recorder probe");
+        int count = deaths.Count;
+        probe.Kill(new DamageInfo(DamageDefOf.Blunt, 100f));
+        if (!probe.Dead || deaths.Count != count + 1 || deaths[^1] is not { Damage: "Blunt", Window: "DeathRecorderControl" } death ||
+            death.Pawn != probe.ThingID || death.GameTick != GenTicks.TicksGame || death.AbsTick != GenTicks.TicksAbs ||
+            death.Tile != setup.Map.Tile.tileId || death.MapId != setup.Map.uniqueID || death.Cell != cell.ToString())
+            failures.Add("Death recorder control did not capture the scripted Blunt death with its exact time and location.");
     }
 
     private sealed class TemperatureRange
@@ -718,163 +818,143 @@ public static class ReleaseBenchmarkSteps
 
     private sealed record SurvivalSetup(
         string Name, Map Map, List<(IntVec3 Cell, ThingDef Def)> CropSlots, List<Plant> Crops,
-        Pawn OutdoorPawn, Pawn IndoorPawn, IntVec3 IndoorCell, CellRect IndoorArea,
+        Pawn OutdoorPawn, Pawn IndoorPawn, IntVec3 IndoorCell, CellRect IndoorArea, CellRect OutdoorArea,
         CompTempControl Heater, CompRefuelable? GeneratorFuel);
+
+    private const int CropPlotSide = 10;
+    private const int SurvivalCropCount = CropPlotSide * CropPlotSide;
 
     private static SurvivalSetup BuildSurvivalRig(PickleContext ctx, string name, Map map)
     {
-        IntVec3 center = new(map.Size.x / 2, 0, map.Size.z / 2);
-        // Pick a clear 11x11 pad near center.
-        IntVec3 origin = center;
-        foreach (IntVec3 c in CellRect.CenteredOn(center, 15))
+        IntVec3 center = map.Center;
+        const int padWidth = 18, padHeight = 13;
+        CellRect pad = CellRect.CenteredOn(center, 27)
+            .Select(cell => new CellRect(cell.x, cell.z, padWidth, padHeight))
+            .Where(candidate => candidate.Cells.All(cell => cell.InBounds(map) && cell.GetFirstPawn(map) == null &&
+                cell.GetThingList(map).All(thing => thing.def.destroyable || thing.def.passability != Traversability.Impassable)))
+            .OrderBy(candidate => candidate.Cells.Count(cell => !cell.Standable(map)))
+            .ThenBy(candidate => candidate.CenterCell.DistanceToSquared(center))
+            .FirstOrDefault();
+        ctx.Require(pad.Width == padWidth, $"No usable {padWidth}×{padHeight} survival pad on {name}.");
+
+        foreach (IntVec3 cell in pad)
         {
-            if (c.x < 6 || c.z < 6 || c.x > map.Size.x - 12 || c.z > map.Size.z - 12)
-                continue;
-            bool ok = true;
-            for (int dx = 0; dx < 10 && ok; dx++)
-                for (int dz = 0; dz < 10 && ok; dz++)
-                {
-                    IntVec3 p = new(c.x + dx, 0, c.z + dz);
-                    if (!p.Standable(map))
-                        ok = false;
-                }
-            if (ok)
-            {
-                origin = c;
-                break;
-            }
+            foreach (Thing thing in cell.GetThingList(map).ToList())
+                if (thing.def.destroyable)
+                    thing.Destroy();
+            map.roofGrid.SetRoof(cell, null);
+            map.terrainGrid.SetTerrain(cell, TerrainDefOf.Soil);
         }
 
-        // Clear existing things in the 10x10 area.
-        for (int dx = 0; dx < 10; dx++)
-        {
-            for (int dz = 0; dz < 10; dz++)
-            {
-                IntVec3 cell = new(origin.x + dx, 0, origin.z + dz);
-                foreach (Thing t in cell.GetThingList(map).ToList())
-                {
-                    if (t.def.destroyable)
-                        t.Destroy();
-                }
-                map.roofGrid.SetRoof(cell, null);
-                map.terrainGrid.SetTerrain(cell, TerrainDefOf.Soil);
-            }
-        }
+        CellRect plot = new(pad.minX + 1, pad.minZ + 1, CropPlotSide, CropPlotSide);
+        CellRect indoorArea = new(pad.minX + 14, pad.minZ + 1, 3, 3);
+        CellRect outdoorArea = new(pad.minX + 14, pad.minZ + 9, 3, 3);
+        ThingDef granite = ThingDef.Named("BlocksGranite");
+        Enclose(plot, roof: false);
+        Enclose(outdoorArea, roof: false);
+        Enclose(indoorArea, roof: true);
 
-        // Build 5x5 walled roofed room at (origin.x..origin.x+4, origin.z..origin.z+4).
-        ThingDef wallDef = ThingDefOf.Wall;
-        ThingDef stuff = ThingDef.Named("BlocksGranite");
-        ThingDef doorStuff = ThingDefOf.WoodLog;
-        for (int dx = 0; dx < 5; dx++)
-        {
-            for (int dz = 0; dz < 5; dz++)
-            {
-                IntVec3 cell = new(origin.x + dx, 0, origin.z + dz);
-                map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
-                bool edge = dx == 0 || dx == 4 || dz == 0 || dz == 4;
-                if (edge)
-                {
-                    ThingDef buildDef = (dx == 2 && dz == 4) ? ThingDefOf.Door : wallDef;
-                    Thing wall = ThingMaker.MakeThing(buildDef, buildDef == ThingDefOf.Door ? doorStuff : stuff);
-                    wall.SetFaction(Faction.OfPlayer);
-                    GenSpawn.Spawn(wall, cell, map);
-                }
-            }
-        }
-
-        // Generator outside at (origin.x + 1, origin.z - 2).
-        IntVec3 genCell = new(origin.x + 1, 0, origin.z - 2);
-        foreach (Thing t in genCell.GetThingList(map).ToList())
-            if (t.def.destroyable) t.Destroy();
-        Thing gen = ThingMaker.MakeThing(ThingDef.Named("WoodFiredGenerator"));
-        gen.SetFaction(Faction.OfPlayer);
-        GenSpawn.Spawn(gen, genCell, map);
-        CompRefuelable? genFuel = gen.TryGetComp<CompRefuelable>();
+        IntVec3 indoorCell = indoorArea.CenterCell;
+        IntVec3 genCell = new(indoorCell.x - 1, 0, pad.minZ + 6);
+        Thing generator = ThingMaker.MakeThing(ThingDef.Named("WoodFiredGenerator"));
+        generator.SetFaction(Faction.OfPlayer);
+        GenSpawn.Spawn(generator, genCell, map);
+        CompRefuelable? genFuel = generator.TryGetComp<CompRefuelable>();
         genFuel?.Refuel(75f);
 
-        for (int z = genCell.z; z <= origin.z + 2; z++)
+        for (int z = indoorCell.z; z <= genCell.z; z++)
         {
-            IntVec3 conduitCell = new(origin.x + 2, 0, z);
-            if (conduitCell.GetFirstBuilding(map) == null)
-                GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.PowerConduit), conduitCell, map);
+            IntVec3 cell = new(indoorCell.x, 0, z);
+            if (cell.GetFirstBuilding(map) == null)
+                GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.PowerConduit), cell, map);
         }
-        IntVec3 conduitConn = new(origin.x + 1, 0, genCell.z);
-        if (conduitConn.GetFirstBuilding(map) == null)
-            GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.PowerConduit), conduitConn, map);
-
-        IntVec3 heaterCell = new(origin.x + 2, 0, origin.z + 2);
         Thing heaterThing = ThingMaker.MakeThing(ThingDef.Named("Heater"));
         heaterThing.SetFaction(Faction.OfPlayer);
-        GenSpawn.Spawn(heaterThing, heaterCell, map);
+        GenSpawn.Spawn(heaterThing, indoorCell, map);
         CompTempControl heater = heaterThing.TryGetComp<CompTempControl>()!;
         heater.TargetTemperature = 21f;
 
-        // Fence off an unroofed 2x5 garden at origin.x + 6..7, origin.z + 1..5 to protect from grazing wildlife.
-        for (int dx = 5; dx <= 8; dx++)
-        {
-            for (int dz = 0; dz <= 6; dz++)
-            {
-                if (dx == 5 || dx == 8 || dz == 0 || dz == 6)
-                {
-                    IntVec3 wallCell = new(origin.x + dx, 0, origin.z + dz);
-                    if (wallCell.GetFirstBuilding(map) == null)
-                    {
-                        Thing fence = ThingMaker.MakeThing(wallDef, stuff);
-                        fence.SetFaction(Faction.OfPlayer);
-                        GenSpawn.Spawn(fence, wallCell, map);
-                    }
-                }
-            }
-        }
-
         map.powerNetManager.UpdatePowerNetsAndConnections_First();
         map.regionAndRoomUpdater.RebuildAllRegionsAndRooms();
-        IntVec3 indoorCell = new(origin.x + 1, 0, origin.z + 1);
-        Room room = indoorCell.GetRoom(map);
-        ctx.Require(room != null && !room.PsychologicallyOutdoors, $"Expected enclosed room on {name}.");
+        ctx.Require(indoorCell.GetRoom(map)?.UsesOutdoorTemperature == false && indoorCell.Roofed(map),
+            $"Expected a fully roofed indoor room at {name}.");
+        ctx.Require(plot.Cells.Concat(outdoorArea.Cells).All(cell =>
+                !cell.Roofed(map) && cell.GetRoom(map)?.UsesOutdoorTemperature == true),
+            $"Expected open sky and outdoor temperature at the {name} crop and pawn cells.");
 
         Zone_Growing zone = new(map.zoneManager);
         map.zoneManager.RegisterZone(zone);
         List<(IntVec3 Cell, ThingDef Def)> cropSlots = [];
         ThingDef rice = ThingDef.Named("Plant_Rice");
         ThingDef potato = ThingDef.Named("Plant_Potato");
-        for (int dz = 1; dz <= 5; dz++)
+        foreach (IntVec3 cell in plot)
         {
-            IntVec3 c1 = new(origin.x + 6, 0, origin.z + dz);
-            IntVec3 c2 = new(origin.x + 7, 0, origin.z + dz);
-            zone.AddCell(c1);
-            zone.AddCell(c2);
-            cropSlots.Add((c1, rice));
-            cropSlots.Add((c2, potato));
+            zone.AddCell(cell);
+            cropSlots.Add((cell, cropSlots.Count % 2 == 0 ? rice : potato));
         }
 
-        Pawn outdoorPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-        GenSpawn.Spawn(outdoorPawn, new IntVec3(origin.x + 9, 0, origin.z + 2), map);
-        outdoorPawn.drafter.Drafted = true;
+        Pawn outdoorPawn = SpawnExposurePawn(outdoorArea.CenterCell);
+        Pawn indoorPawn = SpawnExposurePawn(indoorCell + IntVec3.North);
 
-        Pawn indoorPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
-        GenSpawn.Spawn(indoorPawn, indoorCell + IntVec3.North, map);
-        indoorPawn.drafter.Drafted = true;
+        return new SurvivalSetup(name, map, cropSlots, [], outdoorPawn, indoorPawn, indoorCell, indoorArea,
+            outdoorArea, heater, genFuel);
 
-        CellRect indoorArea = new(origin.x + 1, origin.z + 1, 3, 3);
-        return new SurvivalSetup(name, map, cropSlots, [], outdoorPawn, indoorPawn, indoorCell, indoorArea, heater, genFuel);
+        void Enclose(CellRect interior, bool roof)
+        {
+            foreach (IntVec3 cell in interior.ExpandedBy(1))
+            {
+                if (roof)
+                    map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
+                if (!interior.Contains(cell))
+                {
+                    Thing wall = ThingMaker.MakeThing(ThingDefOf.Wall, granite);
+                    wall.SetFaction(Faction.OfPlayer);
+                    GenSpawn.Spawn(wall, cell, map);
+                }
+                else if (!roof)
+                {
+                    map.areaManager.NoRoof[cell] = true;
+                    map.areaManager.BuildRoof[cell] = false;
+                }
+            }
+        }
+
+        Pawn SpawnExposurePawn(IntVec3 cell)
+        {
+            Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+            GenSpawn.Spawn(pawn, cell, map);
+            pawn.drafter.Drafted = true;
+            return pawn;
+        }
     }
 
-    private static void PlantFreshCrops(SurvivalSetup s)
+    private static void PlantFreshCrops(SurvivalSetup setup)
     {
-        foreach (Plant old in s.Crops)
-        {
+        foreach (Plant old in setup.Crops)
             if (!old.Destroyed)
                 old.Destroy();
-        }
-        s.Crops.Clear();
-        foreach (var (cell, def) in s.CropSlots)
+        setup.Crops.Clear();
+
+        for (int slot = 0; slot < setup.CropSlots.Count; slot++)
         {
-            Plant p = (Plant)GenSpawn.Spawn(def, cell, s.Map);
-            p.sown = true;
-            p.Growth = 0.10f;
-            s.Crops.Add(p);
+            var (cell, def) = setup.CropSlots[slot];
+            // The game uses a uniform −18 to −10 °C offset from the species' minimum
+            // growth temperature. Use one fixed midpoint per stratum for each species.
+            float fraction = (slot / 2 + 0.5f) / (SurvivalCropCount / 2);
+            float threshold = def.plant.minGrowthTemperature - 18f + 8f * fraction;
+            setup.Crops.Add(SpawnTrackedCrop(setup.Name, setup.Map, cell, def, slot, threshold));
         }
+    }
+
+    private static Plant SpawnTrackedCrop(string site, Map map, IntVec3 cell, ThingDef def, int slot, float threshold)
+    {
+        Plant plant = (Plant)ThingMaker.MakeThing(def);
+        plant.sown = true;
+        plant.Growth = 0.10f;
+        SurvivalCropProbe.Track(plant, site, map, cell, slot, threshold);
+        GenSpawn.Spawn(plant, cell, map);
+        SurvivalCropProbe.RecordSpawn(plant);
+        return plant;
     }
 
     private static void ResetPawnVitals(Pawn p)
@@ -902,7 +982,8 @@ public static class ReleaseBenchmarkSteps
 
     private sealed class SurvivalSiteAccumulator
     {
-        internal int OutdoorSamples, HeaterHighPowerSamples, IndoorPawnAwaySamples, OutdoorPawnShelteredSamples;
+        internal int OutdoorSamples, HeaterHighPowerSamples, IndoorPawnAwayTicks, OutdoorPawnAwayTicks,
+            IndoorPawnUnroofedSamples, OutdoorPawnShelteredSamples;
         internal double OutdoorSum, OutdoorMin = double.MaxValue, OutdoorMax = double.MinValue;
         internal double IndoorSum, IndoorMin = double.MaxValue, IndoorMax = double.MinValue;
         internal float MaxOutdoorHypo, MaxOutdoorHeat, MaxIndoorHypo, MaxIndoorHeat;
@@ -914,7 +995,7 @@ public static class ReleaseBenchmarkSteps
         int AliveCrops, int TotalCrops, double MeanCropGrowth,
         bool OutdoorPawnDead, bool IndoorPawnDead,
         float MaxOutdoorHypothermia, float MaxOutdoorHeatstroke, float MaxIndoorHypothermia, float MaxIndoorHeatstroke,
-        int IndoorPawnAwaySamples, int OutdoorPawnShelteredSamples);
+        int IndoorPawnAwayTicks, int OutdoorPawnAwayTicks, int IndoorPawnUnroofedSamples, int OutdoorPawnShelteredSamples);
 
     private sealed record SurvivalWindowResult(string Window, int StartGameTick, int StartAbsTick, int WeatherSeed,
         List<SurvivalSiteSummary> Sites, double? AwayCaravanMinC, double? AwayCaravanMaxC,

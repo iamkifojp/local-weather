@@ -86,7 +86,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 06 | 05 | **Passed, 13 December 2026 · Antigravity.** Added player landing traits on `WITab_Terrain`, live HUD weather tooltip readout on `WeatherManager.DoWeatherGUI`, and the `ShowWeatherPreview` setting. Verified 2,224 pure checks, matched `TropicalRainforest` 1-year and 10-year runs (+11.11 pts seasonal separation, −0.25 pts annual drift, 146.1 h vs 94.5 h mean dry spell), and Location Matters UI compatibility at 100% and 125% UI scales. See the Task 06 handoff in §9. |
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
-| 09 | 03, 06, 08 | **Reopened by review, 14 December 2026 · Antigravity, reviewed by Codex and Claude.** R2 is complete. R1 and R3 need the follow-up in the §9 review of the R1–R3 rerun. R4–R6 remain open. Originally ran the full §8 release matrix (API-only and Balanced settlement parity, 6-archetype 60d/5y weather matrix, 4-preset hourly study, paired live survival, Odyssey/Anomaly/DBH/LM+DBH/AlphaBiomes+WeatherReimagined/RealTiltMod compatibility, full save lifecycle, and warmed 1-map/3-map profiling), verified the live HUD tooltip with a real CoreGraphics OS pointer and both Terrain rows scrolled into view, published [docs/API.md](docs/API.md), [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md), bumped to `1.0.0` and verified a clean local release stage and production boot. See the Task 09 handoff in §9. |
+| 09 | 03, 06, 08 | **Reopened by review, 14 December 2026 · Antigravity, reviewed by Codex and Claude.** R2 is accepted, and R1b and the R3b rig checks passed on 14 December 2026. Balanced lost 14 additional autumn crops to cold at the temperate interior, pending owner review. R4–R6 remain open. Originally ran the full §8 release matrix (API-only and Balanced settlement parity, 6-archetype 60d/5y weather matrix, 4-preset hourly study, paired live survival, Odyssey/Anomaly/DBH/LM+DBH/AlphaBiomes+WeatherReimagined/RealTiltMod compatibility, full save lifecycle, and warmed 1-map/3-map profiling), verified the live HUD tooltip with a real CoreGraphics OS pointer and both Terrain rows scrolled into view, published [docs/API.md](docs/API.md), [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) and [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md), bumped to `1.0.0` and verified a clean local release stage and production boot. See the Task 09 handoff in §9. |
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 
@@ -579,6 +579,71 @@ python3 tests/ReleaseChecks/compare_weather_matrix.py .local/task09-r1-r3/absent
 | R3b | Make the survival rig test crops and people | Find out why crops on three maps do not develop, and prove the fix with counted long ticks and recorded temperatures at the plants. Crops at −21 °C must die in the absent control. Use at least 100 crops per site with the same thresholds in all setups, and record the cause of each loss. Keep the outdoor pawn outside and the indoor pawn inside, and assert it. Exercise the death recorder once. Report Balanced against absent as a difference. Any extra crop loss goes to the owner. |
 
 - **Next:** Codex takes R1b and R3b, then R4–R6. No preset or `src/` change before R1b is reviewed.
+
+
+### Task 09 follow-ups · R1b passed, R3b rig passed · 14 December 2026 · Codex
+
+- **Starting state.** `main` was at `6c62b25` with one writer. Tasks 01–08 were complete and R2 was accepted in the plan and Git evidence. The CLI could not connect to GitHub. The connector returned 422 for PR search and 404 for the baseline status request. The owner assigned R1b and R3b here and deferred R4–R6 to the next session.
+- **R1b passed.** Seed lists, per-seed pairing, limits and verdict rules were committed at `269bc82` before either full run. The five setups shared 200 seeds per warm site and 100 per other site. The 4,800 absent/API-only rows matched exactly, including the individual years. The warm-site drift and separation intervals and cold-coast fog interval passed. The non-monsoon control, zero desert fog and fire-relief bypass passed. The mixed site's rain and snow differences are descriptive. [Estimates and 95% intervals](docs/TEST_RESULTS.md#r1b--passed--14-december-2026)
+- **R3b diagnosis.** Instrumented the original rig before editing its layout. All 40 midsummer crops received their 60 vanilla long ticks. The cultivated enclosures triggered auto-roof designations. Roof-job stacks showed why three plots lost daylight. Their rooms crossed the outdoor-temperature cutoff once nine cells were roofed, so the vanilla cold death check skipped those three plots. The temperate interior stayed open. The fix designates both the 100-cell crop plot and the outdoor pawn's pen as no-roof areas, and encloses the indoor pawn in a roofed heated room. It pairs 50 rice and 50 potato thresholds by plot slot within the vanilla threshold range. The test records each long tick, cell temperature, light, room, outdoor-temperature flag and destruction cause, and checks pawn positions every tick and exposure every 250 ticks. [Diagnosis and measurements](docs/TEST_RESULTS.md#paired-live-colony-survival-4-sites--two-48-hour-real-tick-windows)
+- **R3b rig passed.** All four maps grew midsummer crops, every surviving crop ran 60 long ticks per window, and the live pawns stayed in their assigned exposure. All 100 mod-absent frost-margin autumn plants died of cold at spawn. Both separate unroofed control crops died at exactly −21 °C, and the absent profile exercised the death recorder once with a scripted Blunt death. All setups had a natural frost-margin hypothermia death. The absent profile also had a temperate-interior frostbite death. Incident execution attempts were zero.
+- **Owner decision pending on Balanced crop loss.** Autumn temperate interior lost **36/100** with Balanced and **22/100** in each control, a matched difference of **+14 cold deaths**. Minimum outdoor temperature changed by −1.04 °C from absent. All other crop-loss differences were zero. [Paired differences](.local/task09-r1b-r3b/survival-comparison.txt)
+- **Coverage.** Selected Core elapsed-weather reports for the absent and four present setups, plus the Core survival diagnostic, focused proof and three paired gate profiles. Skipped the accepted hourly study and the HUD, settlement parity, save lifecycle, compatibility, performance and DLC suites because their paths were outside these two test changes. The elapsed weather sampler still omits live lightning, full transitions and incidents. Two 48-game-hour windows leave multi-season survival and general farm viability open. Windows and off-main-thread map generation remain open. R4–R6 are for the next session and Task 10 still waits for Task 09.
+- **Isolation.** The windowed profiles used `1280×820`, with Harmony, Core, Planetsmith, RimLogging, Pickle, Local Weather where present, and ConsumerSmoke at the end. The existing `Mods/PlanetsmithLocalWeather` link resolved to this repo's `Mod/` after the runs. The temporary ConsumerSmoke link was removed. The Local Weather preset XML files still matched their source profiles byte for byte, and runtime source files were outside the commits. Gate logs had zero errors and the present profiles logged one Local Weather initialization each. The logs also recorded dependency metadata warnings for inactive mods and Waylith shutdown allocation warnings. The release and Workshop work remains outside this handoff.
+
+| Phase and profile | Filter | Run ID | Result |
+|---|---|---|---|
+| Old rig, absent | `survival-paired.feature` | `pickle-jk6o6wty` | Failed in autumn when the first logger dereferenced the map of a crop that died at spawn. Midsummer traces covered all four maps. |
+| Weather, absent | `@weather-matrix-absent` | `pickle-l77fjxa9` | 1/1 in 38.6 s. |
+| Weather, present | `@weather-matrix` | `pickle-bcjsdwny` | Failed after Pickle's 120-second per-scenario watchdog tripped in Extreme. Added the runner's `--scenario-seconds` option. |
+| Old rig, absent with roof and spawn-loss traces | `survival-paired.feature` | `pickle-f1jc1v85` | 1/1. The diagnostic reproduced the invalid crop exposure and traced roof construction to the game's build-roof job. |
+| Repaired rig, absent focus | `survival-paired.feature` | `pickle-qjatdhxc` | Failed to find an entirely standable 18×13 coast pad. Allowed clearable terrain and preferred the fewest initially impassable cells. |
+| Weather retry, present | `@weather-matrix` | `pickle-o2rc5jmd` | 1/1 in 152.3 s. The fixed comparison exited 0. |
+| Repaired rig, absent focus retry | `survival-paired.feature` | `pickle-tnhf3zov` | Frost target failed. The natural sample minimum was −20.98 °C, so the first positive-control setup did not reach −21 °C. All 100 study crops had already died of cold. Added a separate exact-temperature probe. |
+| Exact frost and recorder proof, absent focus | `survival-paired.feature` | `pickle-r2n4m76p` | 1/1. Both probe plants died at exactly −21 °C and the scripted death record matched cause, time and location. |
+| Survival gate, absent | `survival-paired.feature` | `pickle-sfv4403l` | 1/1. Both positive controls passed. |
+| Survival gate, API-only | `survival-paired.feature` | `pickle-hwzt_phd` | 1/1. Same crop losses as absent in every matched slot. |
+| Survival gate, Balanced | `survival-paired.feature` | `pickle-_tpzrwum` | 1/1. The paired comparison exited 0 and reported the additional autumn crop losses. |
+
+The weather and survival gate passed 5/5 scenario-profile combinations, with zero skips or flakes. The final build log covered all five Release builds with zero warnings and errors. `tests/Climate.Tests` reported 3,539 passed and 0 failed. [Build and climate log](.local/task09-r1b-r3b/build-and-climate.txt)
+
+```bash
+export DOTNET_CLI_HOME=/tmp/local-weather-r1b-r3b-dotnet DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
+for project in src/LocalWeather.csproj tests/Climate.Tests/LocalWeather.Climate.Tests.csproj tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj tests/Parity.Steps/LocalWeather.Parity.Steps.csproj tests/Pickle.Steps/LocalWeather.Steps.csproj; do
+  /opt/homebrew/opt/dotnet@10/bin/dotnet build "$project" -c Release --disable-build-servers -warnaserror || exit
+done
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-build
+
+# Profile Config directories were copied from the matching .local/task09-r1-r3 profiles.
+# The diagnose, diagnose-roof and survival-focus profiles used the absent Config.
+rimworld_dir="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld"
+rimworld_exe="$rimworld_dir/RimWorld.app/Contents/MacOS/RimWorld"
+consumer_link="$rimworld_dir/Mods/LocalWeatherConsumerSmoke-r1b-r3b"
+[ "$(realpath "$rimworld_dir/Mods/PlanetsmithLocalWeather")" = "$PWD/Mod" ] || exit
+ln -s "$PWD/tests/ConsumerSmoke/Mod" "$consumer_link" || exit
+trap 'unlink "$consumer_link"' EXIT
+run_pickle() {
+  python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" \
+    --profile ".local/task09-r1b-r3b/$1" --reports .local/test-runs --filter "$2" --seed 5122 --minutes "$3" "${@:4}"
+}
+# The old-rig invocations used the diagnostic build at the test-mod link.
+# The second diagnostic build and its source snapshot live under old-rig-mod and old-rig-source.
+run_pickle diagnose survival-paired.feature 12
+run_pickle absent @weather-matrix-absent 15
+run_pickle present @weather-matrix 25
+run_pickle diagnose-roof survival-paired.feature 12 --scenario-seconds 600
+run_pickle present @weather-matrix 25 --scenario-seconds 1250
+run_pickle survival-focus survival-paired.feature 12 --scenario-seconds 600
+# The survival focus command was run three times as the fixture changed.
+for profile in absent apionly balanced; do
+  run_pickle "$profile" survival-paired.feature 12 --scenario-seconds 600
+done
+
+python3 tests/ReleaseChecks/compare_weather_matrix.py \
+  .local/task09-r1b-r3b/absent/weather-matrix-absent.json .local/task09-r1b-r3b/present/weather-matrix-present.json
+python3 tests/ReleaseChecks/compare_survival.py \
+  .local/task09-r1b-r3b/absent .local/task09-r1b-r3b/apionly .local/task09-r1b-r3b/balanced
+```
 
 ---
 

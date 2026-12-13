@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--filter", required=True, help="Pickle scenario filter")
     parser.add_argument("--mode", choices=("fast", "watch"), default="fast", help="Pickle runner mode")
     parser.add_argument("--minutes", type=int, default=20, help="Pickle watchdog in minutes")
+    parser.add_argument("--scenario-seconds", type=int, help="override Pickle's per-scenario watchdog in seconds")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--expected-skips", type=int, default=0)
     args = parser.parse_args()
@@ -29,6 +30,8 @@ def main():
         parser.error(f"prepare the isolated ModsConfig.xml under {profile / 'Config'} first")
     if not args.filter.strip() or args.minutes < 1 or args.expected_skips < 0:
         parser.error("supply a filter, positive watchdog and nonnegative expected skip count")
+    if args.scenario_seconds is not None and args.scenario_seconds < 1:
+        parser.error("supply a positive per-scenario watchdog")
 
     reports = args.reports.expanduser().resolve()
     reports.mkdir(parents=True, exist_ok=True)
@@ -45,6 +48,8 @@ def main():
     ]
     if args.seed is not None:
         command.append(f"-pickle-seed={args.seed}")
+    if args.scenario_seconds is not None:
+        command.append(f"-pickle-scenario-timeout={args.scenario_seconds}")
 
     print(f"Profile {profile}\nRun directory {run_dir}", flush=True)
     try:

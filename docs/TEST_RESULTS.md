@@ -40,6 +40,31 @@ The original Task 09 Core suite passed **9/9** (`pickle-422nylma`, 0 errors/skip
 
 ### Paired 6-Archetype Elapsed Weather Matrix
 
+#### R1b · Passed · 14 December 2026
+
+The Core matrix used 200 fixed weather seeds at each warm site and 100 at each other site, in each of five setups. Commit `269bc82` fixed the seeds and decision rules before launch. Each 95% Student t interval uses one five-year paired difference per seed. Seasonal separation is the change in summer-minus-winter rainy-time share against the mod-absent control. Pickle passed in both profiles, and the comparison verified exact absent/API-only equality in all 4,800 rows and matched the fixtures in all 19,200 present rows. [Absent run `pickle-l77fjxa9`](../.local/test-runs/pickle-l77fjxa9/pickle-reports/summary.json) · [Present run `pickle-o2rc5jmd`](../.local/test-runs/pickle-o2rc5jmd/pickle-reports/summary.json) · [All paired estimates by preset and site](../.local/task09-r1b-r3b/weather-comparison.txt)
+
+| Balanced target | Seeds | Mean difference [95% CI] | Result |
+|---|---:|---:|---|
+| Tropical annual rainy time within ±2 points | 200 | −0.342 [−0.620, −0.065] points | Pass |
+| Tropical seasonal separation gain ≥5 points | 200 | +8.615 [+8.022, +9.208] points | Pass |
+| Southern annual rainy time within ±2 points | 200 | −0.294 [−0.574, −0.014] points | Pass |
+| Southern seasonal separation gain ≥5 points | 200 | +7.426 [+6.815, +8.037] points | Pass |
+| Cold-coast fog gain >0 hours | 100 | +22.231 [+7.865, +36.597] hours | Pass |
+| Non-monsoon control rain and separation | 100 | 0 on every seed | Pass |
+| Desert-coast fog | 100 | 0 hours in both setups on every seed | Pass |
+
+The fire-relief bypass returned `46.592` for Rain at the dry-season tropical site, matching the unpatched odds at the displayed precision. The comparison also reports summer and winter rain, longest dry spell, fog and snow for every setup. [Present test log](../.local/test-runs/pickle-o2rc5jmd/stdout.log)
+
+| Mixed snow/rain site, 100 seeds | Annual rainy time difference [95% CI], points | Snow difference [95% CI], hours |
+|---|---:|---:|
+| API-only | 0 [0, 0] | 0 [0, 0] |
+| Balanced | +0.294 [+0.152, +0.437] | +1.454 [−3.580, +6.488] |
+| Realistic | +0.329 [+0.173, +0.486] | +2.604 [−2.440, +7.648] |
+| Extreme | +0.429 [+0.261, +0.597] | +2.718 [−2.219, +7.655] |
+
+#### Earlier three-seed rerun · Historical evidence
+
 RimWorld generated the same 30%-coverage world (`local-weather-parity-beta`, worldgen seed `5122`) on both Core profiles. All five configurations used the six fixed maps, start game tick `600000` (absolute tick `617500`), and weather seeds `5122`, `5123`, `5124`. The present harness applied `ApiOnly`, `Balanced`, `Realistic`, and `Extreme` through `ApplyPreset`. API-only advertised the four read APIs, and each gameplay preset advertised seasonal rain, coastal fog, and day–night temperature as active. ConsumerSmoke ran the other control with Local Weather absent. All **108** absent/API-only measurements matched field for field. The test checked the existing 300-day targets on each seed and enforced a **2-point** warm-site drift limit. [Mod-absent Pickle verdict](../.local/test-runs/pickle-xwwi787y/pickle-reports/summary.json) · [Mod-present Pickle verdict](../.local/test-runs/pickle-8di2dz80/pickle-reports/summary.json)
 
 | Site | Tile (longitude, latitude) | Biome |
@@ -80,7 +105,7 @@ Rain percentages and fog hours average the three seeds. Yearly and seasonal perc
 | Mixed snow/rain (94487) | Realistic | 2.43% | 2.39% | 4.24% / 0.53% | 2398.6h | 0.0h |
 | Mixed snow/rain (94487) | Extreme | 2.43% | 2.68% | 4.86% / 0.51% | 2398.9h | 0.0h |
 
-**Undecided; follow-up R1b pending.** Balanced missed five 300-day targets on single seeds. That does not show a fault, because random variation between seeds is larger than the limits: with Local Weather absent, the tropical site's summer-to-winter gap ranged from +4.92 to −6.44 points. Mean Balanced drift was −1.59 points (tropical) and −1.44 (southern), with 95% intervals of about ±6.6 and ±3.2. These runs neither confirm nor rule out the 2-point target. The averages in the table above carry the same uncertainty.
+**Undecided in this rerun.** Balanced missed five 300-day targets on single seeds. With Local Weather absent, the tropical site's summer-to-winter gap ranged from +4.92 to −6.44 points. Mean Balanced drift was −1.59 points (tropical) and −1.44 (southern), with 95% intervals of about ±6.6 and ±3.2. The R1b results above supersede this three-seed verdict.
 
 | Site | Seed | Measured result | Target |
 |---|---:|---|---|
@@ -98,7 +123,40 @@ The non-monsoon control matched the baseline and the desert coast had 0h of fog 
 
 ### Paired Live-Colony Survival (4 Sites × Two 48-Hour Real-Tick Windows)
 
-**Follow-up R3b pending. Do not use the crop or exposure results below.** In each setup, crops developed normally at only one of the four sites, and crops at the frost margin survived −21 °C, which should kill them. Pawns often left their assigned places. The incident blocking and temperature ranges are sound.
+#### R3b · Rig passed · 14 December 2026
+
+All three setups ran on the four fixed Core sites with 50 rice and 50 potato plants per site per window. The frost thresholds spanned the vanilla −18 to −10 °C range below each species' growth minimum, with the same threshold by plot slot across all three setups. The plots stayed open to the sky. Every survivor received 60 long ticks per window, and the midsummer crops developed on all four maps. The crop traces give the temperature, light, room and outdoor-temperature flag at each long tick and each loss. [Absent run `pickle-sfv4403l`](../.local/test-runs/pickle-sfv4403l/pickle-reports/summary.json) · [API-only run `pickle-hwzt_phd`](../.local/test-runs/pickle-hwzt_phd/pickle-reports/summary.json) · [Balanced run `pickle-_tpzrwum`](../.local/test-runs/pickle-_tpzrwum/pickle-reports/summary.json)
+
+**Owner decision pending.** Balanced lost 14 additional crops to cold at the temperate interior in autumn. In the absent and API-only controls, 22 of 100 died. Under Balanced, 36 of 100 died, including all 22 matching control losses. The minimum outdoor temperature fell from −11.81 to −12.86 °C. No other site or window had additional Balanced losses. [Paired crop differences and growth among joint survivors](../.local/task09-r1b-r3b/survival-comparison.txt)
+
+| Window and site | Absent lost | API-only lost | Balanced lost | Balanced minus absent | Balanced minus absent minimum outdoor °C |
+|---|---:|---:|---:|---:|---:|
+| Midsummer, temperate coast | 0 | 0 | 0 | 0 | +1.04 |
+| Midsummer, temperate interior | 0 | 0 | 0 | 0 | −1.05 |
+| Midsummer, frost margin | 0 | 0 | 0 | 0 | +1.03 |
+| Midsummer, desert interior | 0 | 0 | 0 | 0 | −1.05 |
+| Autumn, temperate coast | 0 | 0 | 0 | 0 | +1.05 |
+| Autumn, temperate interior | 22 | 22 | 36 | +14 | −1.04 |
+| Autumn, frost margin | 100 | 100 | 100 | 0 | +1.03 |
+| Autumn, desert interior | 0 | 0 | 0 | 0 | −1.05 |
+
+- **Frost proof.** On the absent frost-margin map, all 100 autumn study crops died of cold at planting as the outdoor temperature reached −20.98 °C. A separate positive control replayed the coldest sampled tick and set the unroofed pen's cell temperature to exactly −21 °C. One rice and one potato died during the game's spawn-time cold check. Both plants had the coldest tested threshold, −18 °C. [Absent autumn crop trace](../.local/task09-r1b-r3b/absent/survival-crops-AutumnShoulder.json) · [Exact −21 °C probe trace](../.local/task09-r1b-r3b/absent/survival-crops-FrostControl.json)
+- **Pawn exposure and deaths.** No live fixture pawn left its assigned pen or room in the per-tick checks, and the roof and outdoor-temperature checks matched every exposure sample. No indoor or caravan pawn died. The frost-margin outdoor pawn died of hypothermia in all three autumn runs. The absent temperate-interior outdoor pawn also died of frostbite. The separate absent death-recorder control logged one scripted Blunt death, including exact tick, cause and location. No incident execution was attempted. [Absent report](../.local/task09-r1b-r3b/absent/survival-report.json) · [API-only report](../.local/task09-r1b-r3b/apionly/survival-report.json) · [Balanced report](../.local/task09-r1b-r3b/balanced/survival-report.json)
+
+#### R3b · Diagnosis before the rig change
+
+In the old rig, all 40 midsummer crops received exactly 60 long ticks. The 2×5 crop plots were enclosed by player-built walls, so RimWorld marked them for roofing. `JobDriver_BuildRoof.DoEffect` appeared in the roof-change stacks at three sites. Pawns roofed nine of ten crop cells on each of those maps. Each plot then had one open cell, below the three open cells needed for a ten-cell room to keep using outdoor temperature. The roofs blocked daylight and the game's cold leaf-loss check requires a room that uses outdoor temperature. The temperate interior stayed fully open throughout that run. Only that map's whole crop plot grew, and the roofed frost-margin plot kept all ten crops by the time its outdoor temperature reached −20.98 °C. [Diagnostic run `pickle-f1jc1v85`](../.local/test-runs/pickle-f1jc1v85/pickle-reports/summary.json) · [Midsummer long ticks and roof-change stacks](../.local/task09-r1b-r3b/diagnose-roof/survival-crops-Midsummer.json) · [Autumn crop trace](../.local/task09-r1b-r3b/diagnose-roof/survival-crops-AutumnShoulder.json)
+
+| Old rig site | Long ticks per crop | Roofed cells after midsummer | Long ticks using outdoor temperature | Mean ground glow | Final mean growth |
+|---|---:|---:|---:|---:|---:|
+| Temperate coast | 60 | 9/10 | 0/600 | 0.058 | 0.133 |
+| Temperate interior | 60 | 0/10 | 600/600 | 0.579 | 0.345 |
+| Frost margin | 60 | 9/10 | 10/600 | 0.061 | 0.130 |
+| Desert interior | 60 | 9/10 | 0/600 | 0.058 | 0.133 |
+
+#### Earlier R3 rerun · Historical evidence
+
+**The historical crop and exposure results below had an invalid fixture.** Roof construction affected crops at three sites, and pawns frequently left their assigned places. The incident blocking and temperature ranges remain evidence for the earlier runs.
 
 ConsumerSmoke used the same `local-weather-parity-beta` world (30% coverage, worldgen seed `5122`), four maps and two caravan tiles in all setups. It drove `TickManager.DoSingleTick()` for 120,000 ticks per window. Midsummer started at game tick `1200000` (absolute `1520000`, weather seed `5122`) and AutumnShoulder at game tick `2400000` (absolute `2720000`, weather seed `5123`). Storyteller scheduling and incident execution were disabled in all three setups. No incident execution was attempted. [Absent](../.local/test-runs/pickle-xwwi787y/pickle-reports/summary.json) · [API-only](../.local/test-runs/pickle-bdcbgqtf/pickle-reports/summary.json) · [Balanced](../.local/test-runs/pickle-cpotz6yz/pickle-reports/summary.json)
 
@@ -183,18 +241,18 @@ Balanced stayed within the 5% growth and sowing limits and added zero warm-month
 
 ## 8. Reproduction Commands & Coverage Gaps
 
-The Task 09 review handoff in [§9 of the plan](../IMPLEMENTATION_PLAN.md#9-working-across-coding-tools) has the exact R1–R3 commands, profiles and run IDs. The commands below are for the original Core and UI regression coverage.
+The Task 09 review handoffs in [§9 of the plan](../IMPLEMENTATION_PLAN.md#9-working-across-coding-tools) have the exact commands, profiles and run IDs for R1–R3 and the R1b and R3b follow-ups. The commands below cover the earlier Core and UI regressions. The current weather matrix runs separately with the timeout and paired comparison from the R1b handoff.
 
 ```bash
 DOTNET_CLI_HOME=/tmp/dotnet-cli-home /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --disable-build-servers
 python3 weather_sanity.py
-python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task09-core --reports .local/test-runs --filter 'smoke.feature,tile-climate.feature,settlement-timing.feature,weather-odds.feature,landing-and-weather.feature,daily-temperature.feature,settings.feature,@weather-matrix,@wider-presets' --seed 5122 --minutes 12
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task09-core --reports .local/test-runs --filter 'smoke.feature,tile-climate.feature,settlement-timing.feature,weather-odds.feature,landing-and-weather.feature,daily-temperature.feature,settings.feature,@wider-presets' --seed 5122 --minutes 12
 python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task09-core --reports .local/test-runs --mode watch --filter '@real-pointer' --seed 5122 --minutes 4
 ```
 
 **Coverage gaps:**
 - Royalty, Ideology and Biotech have not been active in any test profile.
-- R1b (weather over enough seeds), R3b (a working crop and exposure test), R4–R6 and the other checks marked **rerun pending** remain open.
+- R4–R6 and the other checks marked **rerun pending** remain open. The owner has the Balanced autumn interior crop losses to review. The two survival windows leave ordinary farm viability across multiple seasons open.
 - No dedicated Odyssey storm run; lightning, incident periods and full weather transitions were not measured.
 - Windows x64 runtime has not been tested locally (macOS arm64 only).
 - Multi-year continuous map simulation relies on deterministic `WeatherDecider` stepping (`60d` / `300d` / `600d`) and paired `48h` real-tick windows (`Midsummer`, `AutumnShoulder`) rather than multi-year real-time play.
