@@ -24,6 +24,7 @@ public static class WeatherOddsSteps
     private static readonly MethodInfo oddsMethod = AccessTools.DeclaredMethod(typeof(WeatherDecider), "CurrentWeatherCommonality");
     private static readonly MethodInfo chooseMethod = AccessTools.DeclaredMethod(typeof(WeatherDecider), "ChooseNextWeather");
     private static readonly FieldInfo fireDanger = AccessTools.DeclaredField(typeof(FireWatcher), "fireDanger");
+    private static readonly FieldInfo rainAllowedAgain = AccessTools.DeclaredField(typeof(WeatherDecider), "ticksWhenRainAllowedAgain");
     private static bool unpatchedReady;
 
     private static LocalWeatherSettings Settings => LocalWeatherMod.Settings;
@@ -144,6 +145,8 @@ public static class WeatherOddsSteps
                 {
                     GoToMonth(start, month);
                     CheckOdds(ctx, map, $"month {month}", seenPositive);
+                    ctx.Assert(Odds(map, WeatherDef.Named("FoggyRain")) > 0f,
+                        $"Rain was ruled out in month {month} on {map.Tile}, so its odds were not tested.");
 
                     WeatherModifiers rain = Modifiers(ctx, map, "Rain");
                     ctx.Assert(WeatherOdds.TryGetSummerPhase(map.Tile, GenTicks.TicksAbs, out float phase),
@@ -278,6 +281,9 @@ public static class WeatherOddsSteps
         WeatherDef unknown = new() { defName = "LocalWeatherTest_UnknownRain", rainRate = 1f, favorability = Favorability.Good };
         WeatherCommonalityRecord record = new() { weather = unknown, commonality = 2f };
         GameCondition? forced = null;
+
+        // Saved with the map. DisableRainFor would leave a later tick behind once the clock goes back.
+        object originalRainTick = rainAllowedAgain.GetValue(map.weatherDecider)!;
         try
         {
             GoToWarmestMonth(map, start);
@@ -290,7 +296,7 @@ public static class WeatherOddsSteps
                 "Snow in summer must stay ruled out.");
             map.weatherDecider.DisableRainFor(60000);
             ctx.Assert(Odds(map, rain) == 0f && Modifiers(ctx, map, "Rain").WeatherFactor > 1f, "Rain the game has switched off must stay off.");
-            map.weatherDecider.DisableRainFor(0);
+            rainAllowedAgain.SetValue(map.weatherDecider, originalRainTick);
             ctx.Assert(Odds(map, rain) > 0f, "Rain should return once the game allows it.");
 
             forced = Register(map, new GameCondition_ForceWeather { def = TestCondition(preventRain: false), weather = hardSnow });
@@ -309,7 +315,7 @@ public static class WeatherOddsSteps
         {
             map.info.isPocketMap = false;
             map.Biome.baseWeatherCommonalities.Remove(record);
-            map.weatherDecider.DisableRainFor(0);
+            rainAllowedAgain.SetValue(map.weatherDecider, originalRainTick);
             Remove(map, forced);
             SetTicks(start);
         }
