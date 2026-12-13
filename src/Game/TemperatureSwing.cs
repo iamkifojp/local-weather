@@ -46,11 +46,10 @@ internal static class TemperatureSwing
     internal static float TileFactor(PlanetTile tile, out FactorReason reason)
     {
         reason = FactorReason.ClimateUnavailable;
-        if (!TileClimateReader.TryGetTileClimate(tile, out TileClimate climate) ||
-            !climate.Has(ClimateFields.Continentality | ClimateFields.Aridity))
+        if (!TileClimateReader.TryGetSwingInputs(tile, out float inland, out float aridity))
             return 1f;
 
-        float factor = TemperatureTendency.DailySwingFactor(climate.Continentality, climate.AridityRatio,
+        float factor = TemperatureTendency.DailySwingFactor(inland, aridity,
             LocalWeatherSettings.SwingIntensity, LocalWeatherSettings.MinimumSwingFactor, LocalWeatherSettings.MaximumSwingFactor);
         reason = factor == 1f ? FactorReason.NoLocalEffect : FactorReason.Applied;
         return factor;

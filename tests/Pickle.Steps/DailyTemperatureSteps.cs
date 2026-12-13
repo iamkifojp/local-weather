@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using HarmonyLib;
 using Planetsmith;
+using Planetsmith.Generation;
 using RimWorld;
 using RimWorld.Planet;
 using RimWorks.Pickle;
@@ -22,11 +23,14 @@ public static class DailyTemperatureSteps
     private const string Seed = "local-weather-parity-beta";
     private const int MapSize = 75;
     private const int Hour = GenDate.TicksPerHour;
-    private const int StudyDays = 120;
+    private const int FirstStudyYear = GenDate.DefaultStartingYear + 1;
+    private const int StudyYears = 2;
+    private const int HoursPerYear = GenDate.TicksPerYear / Hour;
     private const int ForestSample = 150;
     private const float LargestShift = 1.05f + 1e-4f;
 
     private static readonly MethodInfo offsetMethod = AccessTools.DeclaredMethod(typeof(GenTemperature), "OffsetFromSunCycle");
+    private static readonly MethodInfo oddsMethod = AccessTools.DeclaredMethod(typeof(WeatherDecider), "CurrentWeatherCommonality");
     private static readonly MethodInfo setActive = AccessTools.PropertySetter(typeof(TemperatureSwingPatch), nameof(TemperatureSwingPatch.IsActive));
     private static readonly Dictionary<string, PlanetTile> sites = [];
     private static readonly List<PlanetTile> forests = [];
@@ -162,7 +166,10 @@ public static class DailyTemperatureSteps
         }
         ctx.Assert(sawLess && sawMore, "The fixture should cover both smaller and larger swings.");
 
-        foreach (PlanetTile bad in new[] { PlanetTile.Invalid, new PlanetTile(5, 987654) })
+        ctx.Assert(GenTemperature.OffsetFromSunCycle(Hour, PlanetTile.Invalid) == Unpatched(Hour, PlanetTile.Invalid),
+            "The game's invalid-tile sentinel should keep its original offset.");
+        // Vanilla can reject bad indexes and missing layer IDs before the postfix runs.
+        foreach (PlanetTile bad in new[] { PlanetTile.Invalid, new PlanetTile(Find.WorldGrid.Surface.TilesCount), new PlanetTile(5, 987654) })
             ctx.Assert(TemperatureSwing.ForTile(bad) is { Factor: 1f, Reason: FactorReason.ClimateUnavailable }, $"{bad} should be neutral.");
         int otherLayers = 0;
         foreach (PlanetLayer layer in Find.WorldGrid.PlanetLayers.Values.Where(l => !l.IsRootSurface))
@@ -174,6 +181,61 @@ public static class DailyTemperatureSteps
         }
         ctx.Assert(otherLayers > 0 || !ModsConfig.OdysseyActive, "Odyssey worlds should have another layer to check.");
         Log.Message($"[Local Weather test] offsets checked on {sites.Count + forests.Count} tiles and {otherLayers} other layers");
+    }
+
+    [Then("missing and malformed swing inputs preserve the original solar offset")]
+    public static void CheckSwingInputs(PickleContext ctx)
+    {
+        PlanetTile tile = sites["dry interior"];
+        int id = tile.tileId;
+        float[] inland = PlanetsmithClimateCache.Continentality!;
+        float[] aridity = PlanetsmithClimateCache.AridityIndex!;
+        float[] winter = PlanetsmithClimateCache.WinterMinimumTemperature!;
+        float oldInland = inland[id], oldAridity = aridity[id], oldWinter = winter[id];
+        var setAridity = AccessTools.PropertySetter(typeof(PlanetsmithClimateCache), nameof(PlanetsmithClimateCache.AridityIndex));
+        int tick = ColdestTick(tile, 0) + GenTicks.TicksAbs - Find.TickManager.TicksGame;
+        float vanilla = Unpatched(tick, tile);
+        SwingModifier original = TemperatureSwing.ForTile(tile);
+        ctx.Require(original.Reason == FactorReason.Applied && vanilla != 0f, "Expected a nonzero solar offset and an active swing.");
+        try
+        {
+            foreach (float bad in new[] { GenerationContext.UNSET_SEASONAL_TEMPERATURE, float.NaN, float.PositiveInfinity })
+            {
+                inland[id] = bad;
+                AssertNeutral("continentality");
+                inland[id] = oldInland;
+                aridity[id] = bad;
+                AssertNeutral("aridity");
+                aridity[id] = oldAridity;
+            }
+
+            setAridity.Invoke(null, [null]);
+            AssertNeutral("missing aridity array");
+            setAridity.Invoke(null, [new float[1]]);
+            AssertNeutral("wrong-sized aridity array");
+            setAridity.Invoke(null, [aridity]);
+
+            winter[id] = GenerationContext.UNSET_SEASONAL_TEMPERATURE;
+            ctx.Assert(TemperatureSwing.ForTile(tile) == original, "An unset seasonal field should be independent of the swing.");
+            inland[id] = 0.5f;
+            aridity[id] = 3f;
+            ctx.Assert(TemperatureSwing.ForTile(tile).Factor ==
+                TemperatureTendency.DailySwingFactor(0.5f, 0.8f, 1f, 0.85f, 1.15f),
+                "A saturated aridity value should be valid and give no dry-air boost.");
+        }
+        finally
+        {
+            setAridity.Invoke(null, [aridity]);
+            inland[id] = oldInland;
+            aridity[id] = oldAridity;
+            winter[id] = oldWinter;
+        }
+
+        void AssertNeutral(string input)
+        {
+            ctx.Assert(TemperatureSwing.ForTile(tile) is { Factor: 1f, Reason: FactorReason.ClimateUnavailable } &&
+                GenTemperature.OffsetFromSunCycle(tick, tile) == vanilla, $"{input} should fall back to the game's original solar offset.");
+        }
     }
 
     [Then("averages, yearly extremes and the growing period stay the same", TimeoutSeconds = 30)]
@@ -244,32 +306,40 @@ public static class DailyTemperatureSteps
     {
         internal readonly Crop[] Crops = [.. new[] { "Plant_Rice", "Plant_Potato", "Plant_Corn" }.Select(n => new Crop(n, ThingDef.Named(n)))];
         internal float Lowest = float.MaxValue, Highest = float.MinValue;
-        internal int BelowFreezing, KillHours, WarmMonthKillHours, WarmMonthFrostHours, ColdExposure, HotExposure;
+        internal readonly int[] WarmMonthColdRiskHours = new int[12];
+        internal int BelowFreezing, ColdRiskHours, WarmMonthFrostHours, ColdExposure, HotExposure;
         internal double HeatingDegreeHours;
     }
 
     /// <summary>
-    /// Two years of the game's own hourly outdoor temperatures, turned into growth with its own curves.
+    /// One local year of the game's hourly outdoor temperatures, turned into growth with its own curves.
     /// Crops rest before 06:00 and after about 19:12, as in Plant.Resting.
     /// </summary>
-    private static Study Run(PlanetTile tile, bool enabled)
+    private static Study Run(PlanetTile tile, int localYear, bool enabled)
     {
         Settings.DailyTemperature = enabled;
-        Find.World.tileTemperatures.ClearCaches();
         float longitude = Find.WorldGrid.LongLatOf(tile).x;
         float[] months = [.. Enumerable.Range(0, 12).Select(m => GenTemperature.AverageTemperatureAtTileForTwelfth(tile, (Twelfth)m))];
         Study study = new();
-        for (int hour = 0; hour < StudyDays * 24; hour++)
+        int start = (localYear - GenDate.DefaultStartingYear) * GenDate.TicksPerYear -
+            (int)GenDate.LocalTicksOffsetFromLongitude(longitude);
+        for (int hour = 0; hour < HoursPerYear; hour++)
         {
-            int tick = hour * Hour;
+            int tick = start + hour * Hour;
             float temperature = Find.World.tileTemperatures.OutdoorTemperatureAt(tile, tick);
-            bool warmMonth = months[tick / GenDate.TicksPerTwelfth % 12] >= 6f;
+            int month = (int)GenDate.Twelfth(tick, longitude);
+            bool warmMonth = months[month] >= 6f;
             study.Lowest = Math.Min(study.Lowest, temperature);
             study.Highest = Math.Max(study.Highest, temperature);
             study.BelowFreezing += temperature < 0f ? 1 : 0;
             study.WarmMonthFrostHours += temperature < 0f && warmMonth ? 1 : 0;
-            study.KillHours += temperature < -10f ? 1 : 0;
-            study.WarmMonthKillHours += temperature < -10f && warmMonth ? 1 : 0;
+            if (temperature < -10f)
+            {
+                // This counts exposure to the warm end of the crops' seeded cold-damage range.
+                study.ColdRiskHours++;
+                if (warmMonth)
+                    study.WarmMonthColdRiskHours[month]++;
+            }
             // Safe range of an unclothed human: comfortable 16–26 °C, plus the game's 10 °C margin.
             study.ColdExposure += temperature < 6f ? 1 : 0;
             study.HotExposure += temperature > 36f ? 1 : 0;
@@ -288,28 +358,106 @@ public static class DailyTemperatureSteps
         return study;
     }
 
+    [Then("near freezing the game's own thresholds control rain and snow")]
+    public static void CheckFreezingWeather(PickleContext ctx)
+    {
+        Map map = Find.Maps.Single(m => m.Tile == sites["temperate coast"]);
+        WeatherManager manager = map.weatherManager;
+        int start = Find.TickManager.TicksGame;
+        int absOffset = GenTicks.TicksAbs - start;
+        bool temperature = Settings.DailyTemperature, rain = Settings.SeasonalRain, fog = Settings.CoastalFog;
+        WeatherDef originalWeather = manager.curWeather, originalLast = manager.lastWeather;
+        int originalAge = manager.curWeatherAge;
+        Rand.PushState(5122);
+        try
+        {
+            Settings.SeasonalRain = Settings.CoastalFog = false;
+            foreach (WeatherDef weather in new[] { WeatherDef.Named("Rain"), WeatherDef.Named("SnowGentle") })
+            {
+                int crossing = -1;
+                for (int tick = start; tick < start + GenDate.TicksPerYear; tick += Hour)
+                {
+                    Settings.DailyTemperature = false;
+                    float off = Find.World.tileTemperatures.OutdoorTemperatureAt(map.Tile, tick + absOffset);
+                    Settings.DailyTemperature = true;
+                    float on = Find.World.tileTemperatures.OutdoorTemperatureAt(map.Tile, tick + absOffset);
+                    if (weather.temperatureRange.Includes(off) != weather.temperatureRange.Includes(on))
+                    {
+                        crossing = tick;
+                        break;
+                    }
+                }
+
+                ctx.Require(crossing >= 0, $"Expected the solar offset to cross {weather.defName}'s temperature threshold.");
+                foreach (bool enabled in new[] { false, true })
+                {
+                    Set(crossing, enabled);
+                    float outdoor = map.mapTemperature.OutdoorTemp;
+                    bool eligible = weather.temperatureRange.Includes(outdoor);
+                    var decider = new WeatherDecider(map);
+                    manager.curWeather = manager.lastWeather = WeatherDefOf.Clear;
+                    float weight = (float)oddsMethod.Invoke(decider, [weather])!;
+                    ctx.Assert((weight > 0f) == eligible, $"{weather.defName} at {outdoor:F2} °C has weight {weight}.");
+
+                    // A new decider allows 10,000 ticks, shortened to 2,500 when the temperature is out of range.
+                    manager.curWeather = manager.lastWeather = weather;
+                    manager.curWeatherAge = 3000;
+                    decider.WeatherDeciderTick();
+                    ctx.Assert(eligible ? manager.curWeatherAge == 3000 : manager.curWeatherAge == 0,
+                        $"{weather.defName} at {outdoor:F2} °C should follow vanilla's duration rule.");
+                    Log.Message($"[Local Weather test] {weather.defName}, temperature {(enabled ? "on" : "off")}: {outdoor:F2} °C, weight {weight:F3}, age {manager.curWeatherAge}");
+                }
+            }
+        }
+        finally
+        {
+            manager.curWeather = originalWeather;
+            manager.lastWeather = originalLast;
+            manager.curWeatherAge = originalAge;
+            manager.ResetSkyTargetLerpCache();
+            Settings.SeasonalRain = rain;
+            Settings.CoastalFog = fog;
+            Set(start, temperature);
+            Rand.PopState();
+        }
+    }
+
     [Then("temperate farms stay within the acceptance limits", TimeoutSeconds = 120)]
     public static void CheckFarms(PickleContext ctx)
     {
-        List<(PlanetTile Tile, float Growth, float Sow, int Kill)> results = [];
-        foreach (PlanetTile tile in forests.Append(sites["temperate coast"]).Append(sites["temperate interior"]).Append(sites["frost margin"]))
+        PlanetTile[] tiles = [.. forests.Append(sites["temperate coast"]).Append(sites["temperate interior"]).Append(sites["frost margin"]).Distinct()];
+        for (int year = FirstStudyYear; year < FirstStudyYear + StudyYears; year++)
         {
-            Study off = Run(tile, false), on = Run(tile, true);
-            for (int i = 0; i < off.Crops.Length; i++)
+            List<float> growth = [], sow = [];
+            int increases = 0;
+            foreach (PlanetTile tile in tiles)
             {
-                ctx.Require(off.Crops[i].Growth > 0 && off.Crops[i].SowHours > 0, $"{off.Crops[i].Name} should grow on {tile}.");
-                results.Add((tile, (float)(on.Crops[i].Growth / off.Crops[i].Growth - 1) * 100f,
-                    (on.Crops[i].SowHours / (float)off.Crops[i].SowHours - 1f) * 100f, on.WarmMonthKillHours - off.WarmMonthKillHours));
-            }
-        }
+                Study off = Run(tile, year, false), on = Run(tile, year, true);
+                for (int month = 0; month < on.WarmMonthColdRiskHours.Length; month++)
+                {
+                    int delta = on.WarmMonthColdRiskHours[month] - off.WarmMonthColdRiskHours[month];
+                    if (delta > 0)
+                        increases++;
+                    ctx.Assert(delta <= 0, $"{tile} in year {year}, twelfth {month + 1}, gained {delta} hours of cold risk below −10 °C.");
+                }
 
-        float[] growth = [.. results.Select(r => r.Growth).OrderBy(v => v)], sow = [.. results.Select(r => r.Sow).OrderBy(v => v)];
-        Log.Message($"[Local Weather test] farms on {results.Count / 3} temperate forest tiles, {StudyDays} days, three crops: " +
-            $"growth change min {growth[0]:F2}% median {growth[growth.Length / 2]:F2}% max {growth[^1]:F2}%, " +
-            $"sowable hours min {sow[0]:F2}% median {sow[sow.Length / 2]:F2}% max {sow[^1]:F2}%, " +
-            $"tiles gaining crop-killing hours in warm months {results.Where(r => r.Kill > 0).Select(r => r.Tile).Distinct().Count()}");
-        foreach (var (tile, g, s, kill) in results)
-            ctx.Assert(Math.Abs(g) <= 5f && Math.Abs(s) <= 5f && kill <= 0, $"{tile} is outside the limits: growth {g:F2}%, sowable hours {s:F2}%, crop-killing hours {kill:+0;-0;0}.");
+                for (int i = 0; i < off.Crops.Length; i++)
+                {
+                    Crop control = off.Crops[i], changed = on.Crops[i];
+                    ctx.Require(control.Growth > 0 && control.SowHours > 0, $"{control.Name} should grow on {tile} in {year}.");
+                    float g = (float)(changed.Growth / control.Growth - 1) * 100f;
+                    float s = (changed.SowHours / (float)control.SowHours - 1f) * 100f;
+                    growth.Add(g);
+                    sow.Add(s);
+                    ctx.Assert(Math.Abs(g) <= 5f && Math.Abs(s) <= 5f,
+                        $"{tile} {control.Name} in {year}: growth {g:F2}%, sowable hours {s:F2}%.");
+                }
+            }
+
+            Log.Message($"[Local Weather test] farms on {tiles.Length} temperate forest tiles in local year {year}: " +
+                $"growth {growth.Min():F2}% to {growth.Max():F2}%, sowable hours {sow.Min():F2}% to {sow.Max():F2}%, " +
+                $"{increases} tile-months with increased cold risk in warm months");
+        }
     }
 
     [Then("I log hourly extremes for the named sites", TimeoutSeconds = 30)]
@@ -317,13 +465,16 @@ public static class DailyTemperatureSteps
     {
         foreach (var (name, tile) in sites)
         {
-            foreach (bool enabled in new[] { false, true })
+            for (int year = FirstStudyYear; year < FirstStudyYear + StudyYears; year++)
             {
-                Study s = Run(tile, enabled);
-                Log.Message($"[Local Weather test] {name} {(enabled ? "on " : "off")}: low {s.Lowest:F1} high {s.Highest:F1} °C, hours below 0 {s.BelowFreezing} " +
-                    $"(warm months {s.WarmMonthFrostHours}), below -10 {s.KillHours} (warm months {s.WarmMonthKillHours}), " +
-                    $"unsafe cold {s.ColdExposure}, unsafe heat {s.HotExposure}, heating {s.HeatingDegreeHours:F0} degree-hours, " +
-                    string.Join(", ", s.Crops.Select(c => $"{c.Name[6..]} growth {c.Growth:F0} sow {c.SowHours}")));
+                foreach (bool enabled in new[] { false, true })
+                {
+                    Study s = Run(tile, year, enabled);
+                    Log.Message($"[Local Weather test] {name} {year} {(enabled ? "on " : "off")}: low {s.Lowest:F1} high {s.Highest:F1} °C, hours below 0 {s.BelowFreezing} " +
+                        $"(warm months {s.WarmMonthFrostHours}), below -10 {s.ColdRiskHours} (warm months {s.WarmMonthColdRiskHours.Sum()}), " +
+                        $"unsafe cold {s.ColdExposure}, unsafe heat {s.HotExposure}, heating {s.HeatingDegreeHours:F0} degree-hours, " +
+                        string.Join(", ", s.Crops.Select(c => $"{c.Name[6..]} growth {c.Growth:F0} sow {c.SowHours}")));
+                }
             }
         }
     }
@@ -399,6 +550,43 @@ public static class DailyTemperatureSteps
         }
     }
 
+    [Then("an Odyssey pocket map keeps its fixed outdoor temperature", TimeoutSeconds = 45)]
+    public static void CheckPocketMap(PickleContext ctx)
+    {
+        if (!ModsConfig.OdysseyActive)
+            return;
+
+        Map surface = Find.Maps.Single(m => m.Tile == sites["temperate coast"]);
+        IntVec3 entrance = surface.AllCells.First(cell =>
+            CellRect.CenteredOn(cell, 1).All(c => c.InBounds(surface) && c.Standable(surface) && !c.Roofed(surface)));
+        var hatch = (AncientHatch)GenSpawn.Spawn(ThingDef.Named("AncientHatch"), entrance, surface);
+        MapGeneratorDef generator = hatch.def.portal.pocketMapGenerator;
+        bool original = Settings.DailyTemperature;
+        Map? pocket = null;
+        try
+        {
+            pocket = hatch.GetOtherMap();
+            ctx.Assert(pocket.IsPocketMap && pocket.PocketMapParent.sourceMap == surface && !pocket.Tile.Valid,
+                "A vanilla Odyssey pocket should link back to the surface map through its parent and have an invalid tile.");
+            foreach (bool enabled in new[] { false, true })
+            {
+                Settings.DailyTemperature = enabled;
+                ctx.Assert(pocket.mapTemperature.OutdoorTemp == generator.pocketMapProperties.temperature &&
+                    TemperatureSwing.TryGetModifier(pocket, out SwingModifier swing) &&
+                    swing is { Factor: 1f, Reason: FactorReason.PocketMap },
+                    "The pocket should use its generator's fixed temperature with the setting on or off.");
+            }
+            Log.Message($"[Local Weather test] Odyssey pocket {pocket.Tile}: {pocket.mapTemperature.OutdoorTemp:F1} °C with either setting");
+        }
+        finally
+        {
+            Settings.DailyTemperature = original;
+            if (pocket != null)
+                PocketMapUtility.DestroyPocketMap(pocket);
+            hatch.DeSpawn();
+        }
+    }
+
     [Then("reading the offset draws no random numbers and allocates nothing", TimeoutSeconds = 30)]
     public static void CheckCost(PickleContext ctx)
     {
@@ -418,7 +606,7 @@ public static class DailyTemperatureSteps
         Rand.PopState();
         double control = Loop(live: false);
         ctx.Assert(next == untouched, "The random state should not move.");
-        ctx.Assert(bytes < 1000, $"{calls} reads allocated {bytes} bytes.");
+        ctx.Assert(bytes == 0, $"{calls} reads allocated {bytes} bytes.");
         Log.Message($"[Local Weather test] offset read: game {control:F0} ns, with Local Weather {live:F0} ns, {bytes} bytes over {calls} reads ({total:F0})");
 
         double Loop(bool live)
@@ -457,7 +645,7 @@ public static class DailyTemperatureSteps
     public static void CheckFailure(PickleContext ctx)
     {
         Harmony harmony = new("iamkifojp.planetsmithlocalweather.tests.failure");
-        MethodInfo reader = AccessTools.DeclaredMethod(typeof(TileClimateReader), nameof(TileClimateReader.TryGetTileClimate));
+        MethodInfo reader = AccessTools.DeclaredMethod(typeof(TileClimateReader), nameof(TileClimateReader.TryGetSwingInputs));
         PlanetTile tile = sites["dry interior"];
         try
         {

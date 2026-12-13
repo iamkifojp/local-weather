@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LocalWeather_SettingsNote>These settings apply to all saves. Rain and fog settings take effect the next time the weather changes, and the current weather is left alone. Temperature settings take effect right away.</LocalWeather_SettingsNote>
+  <LocalWeather_SettingsNote>These settings apply to all saves. Rain and fog odds update at the next weather selection. Outdoor temperatures update at the next temperature refresh. Reload the map to update its pasture growth estimates.</LocalWeather_SettingsNote>
   <LocalWeather_SeasonalRain>Seasonal rain</LocalWeather_SeasonalRain>
   <LocalWeather_SeasonalRainTip>Where Planetsmith's monsoon brings part of the year's rain, rain is more likely in summer and less likely in winter.</LocalWeather_SeasonalRainTip>
   <LocalWeather_CoastalFog>Coastal fog</LocalWeather_CoastalFog>

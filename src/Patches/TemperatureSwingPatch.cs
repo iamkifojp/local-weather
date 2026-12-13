@@ -38,7 +38,7 @@ internal static class TemperatureSwingPatch
 
         try
         {
-            __result *= TemperatureSwing.ForTile(__1).Factor;
+            __result *= TemperatureSwing.TileFactor(__1, out _);
         }
         catch (Exception exception)
         {

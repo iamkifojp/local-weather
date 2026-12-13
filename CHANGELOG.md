@@ -25,6 +25,7 @@
 - Season and map queries now handle invalid tiles and partially initialized maps. Outdoor conditions are available on initialized surface maps outside pockets.
 - The weather hook validates its map field at startup and keeps the original weight if scaling overflows or rounds to zero. The developer log labels weights as candidates.
 - The weather-odds test fixture now requires recorded seasonal temperatures and the climate fields used to score a site.
+- The daily temperature hook reads just the two climate fields it needs. The Terrain preview includes both 5% boundaries, and settings describe when outdoor readings and pasture estimates update.
 
 ### Verified · 13 December 2026
 
@@ -37,3 +38,4 @@
 - The Task 05 review fixes passed a clean .NET 10 build, all 2,191 climate checks and fresh windowed Pickle runs on Core (4/4) and Odyssey (2/2).
 - Task 06 passed all 2,224 climate checks, Core Pickle runs (4/4), and Location Matters UI runs (2/2) at 100% and 125% UI scale, confirming matched tropical seasonal separation (+11.11 percentage points, −0.25 points annual drift, and longer winter dry spells over 10 years).
 - Task 07 passed all 3,524 climate checks and the windowed Pickle runs on Core (5/5), Odyssey (3/3) and Location Matters (2/2) with temperature on. Yearly growth on 153 temperate forest tiles stayed within 2.2% of normal, and settlements matched the Task 03 controls exactly in all nine worlds.
+- The Task 07 review passed 3,526 climate checks and fresh windowed Pickle runs on Core (5/5), Odyssey (3/3) and Location Matters (3/3). The yearly farming checks, freezing-point rain and snow transitions, real Odyssey pocket temperature, zero-allocation hook check and nine settlement parity comparisons passed.

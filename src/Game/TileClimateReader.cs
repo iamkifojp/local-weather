@@ -79,9 +79,7 @@ internal static class TileClimateReader
 
         // Planetsmith replaces the arrays during generation and load. Verify the generation
         // again after taking the local references so a read cannot mix their values.
-        if (available == ClimateFields.None || !PlanetsmithClimateCache.IsValid ||
-            !ReferenceEquals(continentality, PlanetsmithClimateCache.Continentality) ||
-            !IsCurrentWorld(world))
+        if (available == ClimateFields.None || !IsCurrentCache(world, continentality))
             return false;
 
         source = binding;
@@ -89,10 +87,40 @@ internal static class TileClimateReader
             drainage, rawMonsoon, share, winter, summer, influence);
         return true;
 
-        float AtTile(float[]? values) => values?.Length == tileCount ? values[tileId] : float.NaN;
+        float AtTile(float[]? values) => ReadArrayValue(values, tileCount, tileId);
 
         float ReadField(float[]? values, ClimateFields field, float minimum = 0f, float maximum = 1f) =>
             ReadValue(AtTile(values), minimum, maximum, field, ref available);
+    }
+
+    /// <summary>Reads just the two Planetsmith inputs needed by the outdoor temperature hook.</summary>
+    internal static bool TryGetSwingInputs(PlanetTile tile, out float inland, out float aridity)
+    {
+        inland = aridity = 0f;
+        if (!TryGetRootSurface(tile, out World? world, out PlanetLayer? surface) ||
+            !PlanetsmithClimateCache.IsValid || surface.Tiles[tile.tileId] == null)
+            return false;
+
+        float[]? continentality = PlanetsmithClimateCache.Continentality;
+        float[]? aridityIndex = PlanetsmithClimateCache.AridityIndex;
+        if (continentality == null || aridityIndex == null)
+            return false;
+
+        int tileCount = surface.TilesCount;
+        float inlandValue = ReadArrayValue(continentality, tileCount, tile.tileId);
+        float aridityValue = ReadArrayValue(aridityIndex, tileCount, tile.tileId);
+        if (!InRange(inlandValue, 0f, 1f) || !InRange(aridityValue, 0f, 3f))
+            return false;
+
+        Source? binding = GetSource(world, continentality);
+        if (binding == null || !IsCurrentCache(world, continentality) ||
+            !ReferenceEquals(aridityIndex, PlanetsmithClimateCache.AridityIndex))
+            return false;
+
+        source = binding;
+        inland = inlandValue;
+        aridity = aridityValue;
+        return true;
     }
 
     /// <summary>Validates a tile against the active root surface without requiring a Planetsmith cache.</summary>
@@ -112,6 +140,10 @@ internal static class TileClimateReader
 
     private static bool IsCurrentWorld(World world) => ReferenceEquals(world, Find.World) &&
         (Current.CreatingWorld is not { } creating || ReferenceEquals(world, creating));
+
+    private static bool IsCurrentCache(World world, float[]? continentality) =>
+        PlanetsmithClimateCache.IsValid && ReferenceEquals(continentality, PlanetsmithClimateCache.Continentality) &&
+        IsCurrentWorld(world);
 
     private static bool IsOnSurface(PlanetTile tile, PlanetLayer surface)
     {
@@ -142,10 +174,16 @@ internal static class TileClimateReader
 
     private static float ReadValue(float value, float minimum, float maximum, ClimateFields field, ref ClimateFields available)
     {
-        if (!float.IsFinite(value) || value < minimum || value > maximum)
+        if (!InRange(value, minimum, maximum))
             return 0f;
 
         available |= field;
         return value;
     }
+
+    private static bool InRange(float value, float minimum, float maximum) =>
+        float.IsFinite(value) && value >= minimum && value <= maximum;
+
+    private static float ReadArrayValue(float[]? values, int tileCount, int tileId) =>
+        values?.Length == tileCount ? values[tileId] : float.NaN;
 }

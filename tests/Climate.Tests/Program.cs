@@ -344,6 +344,9 @@ void DailySwing()
     Check(!TemperatureTendency.IsNoticeable(1f) && !TemperatureTendency.IsNoticeable(1.04f) && !TemperatureTendency.IsNoticeable(float.NaN),
         "small swings stay off the Terrain tab");
     Check(TemperatureTendency.IsNoticeable(0.85f) && TemperatureTendency.IsNoticeable(1.15f), "large swings show on the Terrain tab");
+    Check(TemperatureTendency.IsNoticeable(0.95f) && TemperatureTendency.IsNoticeable(1.05f), "both 5% endpoints show on the Terrain tab");
+    Check(!TemperatureTendency.IsNoticeable(MathF.BitIncrement(0.95f)) &&
+        !TemperatureTendency.IsNoticeable(MathF.BitDecrement(1.05f)), "values just below a 5% change stay off the Terrain tab");
 }
 
 void NoAllocation()

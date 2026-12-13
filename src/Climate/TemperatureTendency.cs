@@ -37,5 +37,5 @@ internal static class TemperatureTendency
     }
 
     internal static bool IsNoticeable(float factor) =>
-        float.IsFinite(factor) && Math.Abs(factor - 1f) >= PreviewThreshold;
+        float.IsFinite(factor) && (factor <= 1f - PreviewThreshold || factor >= 1f + PreviewThreshold);
 }
