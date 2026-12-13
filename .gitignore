@@ -1,0 +1,44 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.binlog
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+
+# Built mod and test assemblies (made by dotnet build)
+Mod/**/Assemblies/*
+Pickle/Assemblies/*
+
+# Local work: decompiled game code, test save data, release staging. Never commit.
+.local/
+Decompiled/
+
+# Test reports and logs
+pickle-reports/
+qs-report.json
+qs-junit.xml
+*.log
+RimLogging-*.ndjson
+
+# Captures and recordings
+ShowcaseOutput/
+*.mp4
+*.mov
+*.gif
+*.webm
+*.mkv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~

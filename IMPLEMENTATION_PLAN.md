@@ -1,0 +1,157 @@
+# Planetsmith Local Weather — implementation plan
+
+**Planning baseline · 13 December 2026 · RimWorld 1.7 first**
+
+The first playable milestone is a pair of tropical colonies with the same biome and similar annual rainfall. At landing, the player can see which site concentrates rain in summer. After landing, the difference shows up in the game's weather, fire risk and, when enabled, rain-fed irrigation. A faction mod can ask about either tile without generating a map.
+
+This is the working plan for Claude, Antigravity and Codex. All implementation tasks are open. The [original proposal](planetsmith_local_weather_design_proposal.md) records the initial concept. The [review](design_review.md) explains the changes and the [experiment](weather_sanity.py) supplies a reproducible starting point. Numerical values below are trial settings and release targets, subject to playtesting.
+
+## 1. Ownership and scope
+
+| Owner | Decisions |
+|---|---|
+| Planetsmith | Planet generation, biome scoring, annual temperature and rainfall, climate fields and seasonal amplitude |
+| Local Weather | Translate those fields into local tendencies, adjust eligible weather odds and optionally daily temperature swings, describe effects and expose read-only observations |
+| RimWorld | Weather eligibility, random selection, duration, transitions, fires, incidents, health and tile validity |
+| Settlement and faction mods | Where factions settle, what they value, wealth, defenses, raids and settlement layouts |
+| Water, farming and heat mods | Soil moisture, irrigation, water collection, thirst, ventilation, indoor temperatures and health effects |
+
+No biome reassignment, edits to shared Defs, extra planetary grids, per-pawn or per-cell loops, new saved weather state or background world simulation. Use normal mod settings for preferences. Leave existing weather and its remaining duration alone when toggling features. Never use the private Atmosphere Overhaul project as a code source.
+
+**Version 1.0** includes the tile API, current conditions and modifier queries, seasonal rain, coastal fog, landing preview, diagnostics, presets and independent controls. Develop temperature as a separable option with a release gate. Ship weather alone if temperature fails. **1.1** targets wind and optional moisture estimates. **1.2** tests storm mix and persistence. A separate settlement integration is conditional on demand and an appropriate extension point. No 1.6 support claim until a separate build and test pass.
+
+## 2. Settlement generation and Location Matters
+
+Three decisions occur at different times.
+
+1. **Create the terrain.** In Planetsmith commit `63a723e`, `src/Generation/PlanetsmithGeneration.cs` runs BiomePass before storing the climate cache and marking seasons. A caller asking during generation may be too early. Return unavailable immediately, never create a world or run a pass to satisfy a query. Verify the first usable point during faction generation in a diagnostic build.
+2. **Place a base.** In Job Posting's `Decompiled/RimWorld.Planet/TileFinder.cs`, RandomSettlementTileFor samples candidate tiles, considers biome eligibility and settlementSelectionWeight, optionally applies a faction's minimum temperature curve, and checks validity. The same path serves player starts, roads and ancient sites. The installed Location Matters (`BlackPhoenix.locationmatters`, Workshop 3840582600) applies configurable biome weights in `Source/BiomeWeights.cs`. Leave all these weights, validators and calls untouched.
+3. **Value a base.** Location Matters `Source/Desirability.cs` uses twelve seasonal averages, the annual mean, temperature extremes by month, rainfall and terrain. Its LocationMattersWorldComponent uses desirability for settlement levels. Vanilla GenTemperature's monthly averages and minimum sample the seasonal curve. Our daily swing should leave those values unchanged. A site may have higher nocturnal frost exposure without losing a point of desirability. Explain that distinction in the preview.
+
+**Integration decision.** Offer stable climate facts, with no single settlement suitability score. An agricultural faction may prefer even rainfall, while another might welcome a predictable wet season. For two otherwise identical sites with 2,000 mm/year and default tuning, strengths 0 and 0.75 give monsoon shares 0 and 0.525. A consumer can distinguish them without scoring annual rainfall twice. Location Matters will not automatically consume the new fields.
+
+**Future adapter experiment.** Only pursue if a consumer can accept extra factors safely. Prefer its own extension point or an upstream contribution. Prototype a read-only breakdown first. For an explicitly enabled new-world placement experiment, modify positive NPC candidate weights only, with faction-defined preferences and a provisional 0.9–1.1 multiplier. Preserve zeroes, null factions, player starts and validators. Never move existing bases or change prosperity, raids or loot implicitly. Skip when data is absent or another placement system owns the choice. If implementation needs a global TileFinder replacement or compiler-generated lambda patch, stop at the API. [Faction choose biomes](https://steamcommunity.com/workshop/filedetails/?id=3556493424&l=english) is another example of user-defined faction preferences. Confirm version support before testing.
+
+## 3. Build and project layout
+
+Reference baseline checked locally — RimWorld 1.7.5028 rev893, Planetsmith 2.0.1, Dubs Bad Hygiene 3.2.3260 and the installed Location Matters source. Recheck assembly signatures before patching. The decompiled reference may diverge from the installed build.
+
+- Target `net10.0` like Planetsmith 1.7. This Mac has SDK 11.0.100 and a cached Microsoft.NETCore.App.Ref 10.0.15 package. The default dotnet host lists only runtime 11.0.0. Verify restore and compilation separately. Run pure tests on an available compatible target and use a .NET 10 runtime for exact-target tests. Verify the mod inside RimWorld before release. For 1.6, Planetsmith freezes at 1.3.0. Do not share the 1.7 binary.
+- Resolve paths through overridable MSBuild properties. On this Mac, under Steam's steamapps, use `common/RimWorld/RimWorld.app/Contents/MacOS` for Assembly-CSharp, UnityStubs and Waylith, and `workshop/content/294100/2009463077/1.7/Assemblies` for 0Harmony. Reference `../planetsmith/Mod/1.7/Assemblies/Planetsmith.dll` as a binary. All references have Private=false. Do not build into either reference checkout.
+- Declare Harmony and aspctt.planetsmith as required dependencies and load after them. No direct DBH or Location Matters references. Choose a unique package and Harmony ID before first public build. Confirm licensing and attribution before distribution. Use original code and ship no vendor binaries or decompiled source.
+
+Proposed paths, created incrementally by the tasks below.
+
+| Path | Responsibility |
+|---|---|
+| Mod/About, Mod/1.7/Assemblies, Mod/Languages/English/Keyed | Metadata, release DLL and translated labels |
+| src/LocalWeather.csproj, src/Bootstrap | Build and feature-specific patch discovery |
+| src/Climate | Pure calculations with scalar inputs, no game objects |
+| src/Game | Cache reader, weather classification, phase, map guards |
+| src/Api | Versioned public snapshots and capability queries |
+| src/Patches | Thin game hooks, one file per feature |
+| src/Settings, src/UI | Preferences, tile readout, dev inspector |
+| tests/Climate.Tests, tests/ConsumerSmoke | Pure unit tests and independent API consumer |
+| docs/API.md, docs/COMPATIBILITY.md, docs/TEST_RESULTS.md | Consumer examples, tested versions, reproduction evidence |
+
+## 4. Data flow and public contract
+
+Use one calculation path for tile preview, live patches, API and diagnostics. Resolve inputs through a narrow adapter to Planetsmith. Keep Planetsmith arrays internal and read-only. Avoid copying arrays or retaining references across world changes.
+
+| Proposed public entry on LocalWeatherAPI v1 | Meaning |
+|---|---|
+| TryGetTileClimate(PlanetTile, out TileClimate) | Map-free, constant-time geographic query. Annual rainfall in mm/year, annual mean °C, continentality, aridity ratio, rain shadow, signed coastal anomaly, drainage index, tuned monsoon share and availability flags |
+| TryGetSeason(PlanetTile, int absTick, out SeasonSample) | Local summer phase −1 to +1, potential rainfall bias and phase availability at a specified time |
+| TryGetConditions(Map, out Conditions) | Observed outdoor °C, current weather identity, interpolated vanilla RainRate and SnowRate, game wind speed and sample tick |
+| TryGetModifiers(Map, WeatherDef, out Modifiers) | Our current intended weather and diurnal factors, enabled/bypassed flags and reason. Never call the patched weight calculator here |
+| ApiVersion, Capabilities | Stable major version, supported features and which are active. Add optional capabilities without changing v1 meanings |
+
+- Provide immutable value snapshots and named units. Keep raw RainRate and SnowRate separate. Both can be positive in snow or transitions. No conversion to physical mm/hour. Aridity can exceed one. Never use zero to signal missing data. Use Try methods plus per-field flags for partial results. No normal query logs or RNG draws.
+- Validate active world, tile.Valid, layer and root surface, cache validity, each required field, bounds and finiteness. Skip pocket maps for map features. Never require Find.CurrentMap for a tile query. Do not block geographic data on PlanetsmithSeasons.IsActive. Check the active seasons separately for seasonal effects. If generation timing is uncertain, return unavailable and let callers retry later. Never cache a failed result permanently.
+- Keep annual traits independent of current weather, player difficulty and elapsed time. Derive expensive Köppen summaries only on explicit inspection if needed. Avoid twelve monthly samples per candidate. Represent biome identity separately from predicted weather. API-only mode returns data and neutral applied factors.
+- Make game-object queries main-thread only. Document safe load timing, optional dependency discovery, a one-time cached binding example and how consumers handle missing or mismatched versions. Test a consumer with Local Weather present and absent. Avoid per-query reflection, event subscriptions and hard dependencies on other submods.
+- Later add a separate wind sample with prevailing direction, coordinate convention and speed in game units. Label estimated moisture and evaporation as dimensionless indices until validated. Do not advertise measured relative humidity, forecast accuracy or wind chill from game units.
+
+## 5. Delivery sequence
+
+Each row is a handoff unit. Complete prerequisites and record evidence before starting dependent work. Initial status for every task is **open**.
+
+| ID | Needs | Work and acceptance check |
+|---|---|---|
+| 01 | — | Scaffold project and metadata. Build an empty mod, load it with only dependencies and verify one initialization message, no new errors and no bundled dependencies. Record exact versions and build commands. |
+| 02 | 01 | Implement tile reader and v1 geographic API. Add dev-only selected-tile inspection. Compare known fields with Planetsmith overlays before landing, after loading and after switching worlds. Confirm early calls fail safely. |
+| 03 | 02 | Add read-only settlement timing probe for development only. Sample cache availability at first NPC placement without consuming RNG. Run the paired-world check in §8 with Location Matters. Remove or exclude probe from release. |
+| 04 | 02 | Write pure seasonal and fog calculations plus tests. Feed synthetic and recorded inputs. Check both hemispheres, annual wrap, zero intensity, zero monsoon tuning and malformed inputs. Reproduce §6 baseline. |
+| 05 | 04 | Add weather postfix, opt-out settings, condition and modifier API. Compare the inspector to actual weights. Verify forced weather, eligibility zeroes, fire protection, drought, unknown definitions and no extra random draws. |
+| 06 | 05 | **First playable build.** Add landing traits and live readout. Compare two matched sites across a wet and dry season. Record duration and dry spells. Check tile UI alongside Location Matters at two UI scales. |
+| 07 | 06 | Add independent temperature patch and tests. Compare hourly extremes, planting and growth, map and caravan effects, and unchanged seasonal averages. Keep disabled if acceptance fails. |
+| 08 | 05, 07 decision | Implement presets, advanced controls, reset, serialization, migration and API-only mode. Confirm zero settings and save reload. Run optional consumer smoke test. |
+| 09 | 03, 06, 08 | Run release matrix, profile and publish API examples and limitations in the project. Package locally. No Workshop upload as part of this plan. |
+| 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
+| 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
+
+## 6. Calculation and hook details
+
+**Rain.** Match Planetsmith's KoppenMapMode. Use MonsoonPass.RainfallAt(strength, PlanetsmithWorldParameters.Active.tuning), divided by positive tile rainfall and clamped to [0,1]. Neutral on zero rainfall or invalid data. Respect zero tuning even with nonzero raw strength. For live season phase use the signed seasonal offset divided by absolute amplitude, clamped to [−1,1], aligned with the game's seasonal cycle. Neutral with negligible amplitude or unavailable seasonal data. Avoid a second hemisphere flip. Never infer summer from a permanent-summer UI label.
+
+```text
+rainFactor = clamp(1 + 0.75 × share × phase × contrast, presetMin, presetMax)
+newWeight = positiveOriginalWeight × rainFactor
+```
+
+Patch the private RimWorld.WeatherDecider.CurrentWeatherCommonality(WeatherDef) result using its instance map. Validate target and map field at startup. Disable only the failed feature and warn once if signatures change. Resolve known Def identities at startup. Start with Rain, FoggyRain and RainyThunderstorm. Keep Clear, snow, unknown weather, DLC storms and dry lightning unchanged initially. No rerolls or edits to eligibility. Bypass large fires and active Odyssey drought by default. Preserve forced weather and tutorial behavior. Do not infer that other mods' normalized probabilities stay fixed.
+
+**Fog.** For eligible Fog only, test a multiplier of 1 + fogStrength × clamp01(−coastalAnomaly) with a neutral result when coastal influence is disabled. Check the actual tuning and cache semantics. No fog creation, morning cancellation or stacked FoggyRain boosts. Defer valley fog until drainage proves useful.
+
+**Preview.** Inspect RimWorld.Planet.WITab_Terrain.ListTemperatureDetails as a candidate for a small appended listing row. Verify layout and patch compatibility. Use a separate optional info pane if unsafe. Example for strong seasonality — “Rain is more likely in summer. Expect longer dry spells in winter.” Only describe eligible, enabled changes. Never promise specific weather. Show reasons for neutral factors in dev mode only.
+
+**Temperature.** Postfix Verse.GenTemperature.OffsetFromSunCycle(int absTick, PlanetTile tile). Trial raw factor = 0.65 + 0.60 × continentality + 0.20 × (1 − clamp01(aridity / 0.8)). Interpolate from 1 by intensity, then clamp by preset and optional asymmetric °C limits on the amplitude change. Keep one scalar for the entire cycle to preserve its mean. Do not clamp actual outdoor temperatures. Check the tile-only path outside loaded colonies and shared tile contexts. No modifications to monthly means, seasonal amplitude, health or crops.
+
+**Wind after 1.0.** Investigate Verse.WindManager.BaseWindSpeedAt(int) before weather, minima and wind sources. Cache exposure per map, preserve original base bounds and validate game-condition minima. Verify speed effects on power and water independently. Transform Planetsmith WindModel.PrevailingWind into local east/north and document whether direction means “from” or “toward”. No assumed monsoon reversal.
+
+## 7. Player controls
+
+Offer preset selection, per-system toggles, advanced sliders with units, explanatory tooltips and reset per section. Manual edits select Custom. Treat the following as starting experiments, with unavailable options hidden or explicitly disabled.
+
+| Preset | Rain contrast | Rain factor bounds | Max fog boost | Daily swing factor bounds |
+|---|---:|---:|---:|---:|
+| API only | 0 | 1–1 | 0% | 1–1 |
+| Gentle | 0.5 | 0.70–1.30 | 10% | 0.95–1.05 |
+| Balanced, default | 1 | 0.25–1.75 | 25% | 0.85–1.15 |
+| Realistic | 1.25 | 0.15–2.00 | 50% | 0.65–1.45 |
+| Extreme | 1.75 | 0.10–2.50 | 75% | 0.55–1.60 |
+
+For Extreme, trial temperature intensity 1.5 before clamping, otherwise the wider bounds have little effect. Realistic means stronger geographic variation, with no claim of physical validation. Keep emergency protections independent of intensity. Preserve vanilla zeroes and forced conditions in every mode. Provide separate switches for preview, rain, fog, temperature, fire/drought bypasses and diagnostics. API-only disables gameplay and hides UI additions by default. Apply preferences on the next relevant calculation, invalidate derived caches, and never force an immediate weather roll. Warn that global settings affect other saves. Test save/reload and reset.
+
+## 8. Evidence required for release
+
+Record game, dependency and mod versions, load order, seed, world settings, coordinates, DLC, preset, duration, measurements and logs. Compare against **Planetsmith with Local Weather absent**, holding other mods fixed. API-only is a second control.
+
+| Check | Method and decision |
+|---|---|
+| Pure logic | Test invalid arrays, NaN, neutral inputs, monotonicity, bounded extremes, direction of seasons and mean of the 24-hour offset. Test independent flags. No random draw or allocation per hot query. |
+| Settlement parity | Generate at least three fixed seeds twice to establish repeatability, then compare absent, API-only and Balanced. Repeat with Location Matters and a custom zero biome weight. Compare biome, rainfall, seasonal averages, NPC tile/faction lists, sampled desirability breakdowns and levels. Repeat with temperature enabled. Investigate differences against baseline variability before claiming compatibility. |
+| Rain calibration | Run python3 weather_sanity.py. At 1,400 mm and strength 1, baseline annual rainy time is about 15.3%, trial 14.6%, with trial warm/cool halves 20.4% and 8.7%. This independent model omits game transitions and incidents. Port cases to C# and replay captured weights. Provisional Balanced target within 2 percentage points annually for warm fixtures, with at least 5 points of seasonal separation at high share. |
+| In-game weather | Observe matched tropical sites, reversed hemispheres, cold coast, desert without Fog, mixed snow/rain and a non-monsoon control. Start with a 60-day smoke run, then repeat seeds and years for balance. Split durations at season boundaries. Track weather starts, hours, dry spells, interpolated precipitation, lightning, fire relief and daylight. Separate incident periods. |
+| Survival | Check temperate coast, continental interior, frost margin and desert. Record hourly thresholds, sowing windows, crop growth and losses, pawn exposure, heating and caravan temperatures. Balanced should preserve ordinary farm viability in matched temperate runs. If repeated losses emerge, narrow the bounds or default temperature off. No immunity to extreme conditions. |
+| Compatibility | Core plus dependencies, Odyssey drought and storms, Anomaly restrictions, DBH rain irrigation off/on, Location Matters alone and together, a custom biome/weather pack, then another temperature mod with our temperature disabled. Verify collection, irrigation, weather transitions and snow. Never patch DBH fertility or double-apply rainfall. |
+| Save lifecycle | New world, existing copy with climate fields, older save without them, two colonies, orbit, pocket map, world switch, add/remove on copies. No new save references, stale data or unhandled exceptions. |
+| Performance | Compare repeated warmed runs on the same saves at one and three maps. Record median and tail tick time, allocations, weather selection time and generation time. Provisional goal under 1% median overhead with no steady per-tick allocation. Report noisy or inconclusive results. Disable diagnostics for timing. |
+
+Release only the features with evidence. If weather balance fails, retune and rerun. If the settlement probe finds the cache unavailable, document the supported timing and leave placement unmodified. If no suitable UI hook exists, use a separate readout. Preserve the API-only escape hatch.
+
+## 9. Working across coding tools
+
+Use this document as the shared task list. Pick one open ID with prerequisites met, mark it active and list the files in scope. One writer per file at a time. Keep the reference projects read-only. Any of the three tools can implement, test or review. Rotate reviewers for Harmony hooks, public API changes and save behavior. Keep changes small enough that one feature can be disabled independently.
+
+At each handoff append a short entry below. Update the task's status and link the actual tests. Distinguish a successful compile from a live game test. If a finding changes a public contract or feature boundary, record the decision here before dependent tasks proceed.
+
+```text
+ID / status / date / tool
+Changed files and decision
+Checks run, exact commands and results
+Unverified behavior, blockers or risks
+Next task and first action
+```
+
+**Initial handoff** — Planning only. Task 01 is ready. Verify net10 targeting and runtime, then build the empty 1.7 module. First player-facing checkpoint is task 06. No game code, metadata or release package has been created yet.
