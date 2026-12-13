@@ -452,6 +452,66 @@ public static class ReleaseBenchmarkSteps
         Log.Message("[Local Weather survival death] " + JsonSerializer.Serialize(__state));
     }
 
+    [Given("I audit the fixed survival tiles using the original climate rankings", TimeoutSeconds = 170)]
+    public static async Task AuditSurvivalSites(PickleContext ctx)
+    {
+        await GenerateWorldAndStartColony(ctx, BetaSeed, () =>
+        {
+            Dictionary<string, PlanetTile> sites = SelectSurvivalSites(ctx);
+            RequireSurvivalSites(ctx, sites);
+            return sites["temperate coast"];
+        });
+        await DiscardTestGame(ctx);
+    }
+
+    private static Dictionary<string, PlanetTile> SelectSurvivalSites(PickleContext ctx)
+    {
+        Dictionary<string, PlanetTile> sites = [];
+        var (_, _, continentality, aridity) = ReadPlanetsmithArrays();
+        ctx.Require(continentality != null && aridity != null, "Expected Planetsmith climate arrays.");
+
+        PlanetLayer surface = Find.WorldGrid.Surface;
+        List<(PlanetTile Tile, Tile Data, float Factor, float Inland, float Arid)> forest = [];
+        List<(PlanetTile Tile, Tile Data, float Inland, float Arid)> desert = [];
+
+        for (int i = 0; i < surface.TilesCount; i++)
+        {
+            PlanetTile tile = new(i);
+            Tile data = surface.Tiles[i];
+            if (data.WaterCovered || !TileFinder.IsValidTileForNewSettlement(tile))
+                continue;
+            float c = continentality![i];
+            float a = aridity![i];
+            if (!float.IsFinite(c) || !float.IsFinite(a))
+                continue;
+            if (data.PrimaryBiome == BiomeDefOf.TemperateForest)
+                forest.Add((tile, data, SwingFactorFormula(c, a), c, a));
+            else if (data.PrimaryBiome == BiomeDefOf.Desert)
+                desert.Add((tile, data, c, a));
+        }
+
+        sites["temperate coast"] = forest.OrderBy(t => t.Factor).ThenBy(t => Math.Abs(t.Data.temperature - 12f)).First().Tile;
+        sites["temperate interior"] = forest.OrderByDescending(t => t.Factor).ThenBy(t => Math.Abs(t.Data.temperature - 12f)).First().Tile;
+        sites["frost margin"] = forest.OrderBy(t => t.Data.temperature).First().Tile;
+        sites["desert interior"] = desert.OrderByDescending(t => t.Inland).ThenBy(t => t.Arid).First().Tile;
+
+        foreach (var (name, tile) in sites)
+        {
+            int id = tile.tileId;
+            Log.Message($"[Local Weather survival fixture] {name}: tile {id}, {Find.WorldGrid.LongLatOf(tile)}, " +
+                $"{tile.Tile.PrimaryBiome.defName}, mean {tile.Tile.temperature:F2} °C, " +
+                $"inland {continentality![id]:F3}, aridity {aridity![id]:F3}, " +
+                $"swing factor {SwingFactorFormula(continentality[id], aridity[id]):F3}.");
+        }
+        return sites;
+    }
+
+    private static void RequireSurvivalSites(PickleContext ctx, Dictionary<string, PlanetTile> sites)
+    {
+        ctx.Require(sites.Values.Select(tile => tile.tileId).SequenceEqual(new[] { 13527, 43654, 25676, 50893 }),
+            "Expected the four locked paired survival tiles. See the fixture rankings in the game log.");
+    }
+
     private static async Task MeasureSurvivalWindows(PickleContext ctx)
     {
         string modeLabel = LocalWeatherLoaded ? DescribeLocalWeatherState() : "Absent";
@@ -459,39 +519,11 @@ public static class ReleaseBenchmarkSteps
 
         await GenerateWorldAndStartColony(ctx, BetaSeed, () =>
         {
-            var (_, _, continentality, aridity) = ReadPlanetsmithArrays();
-            ctx.Require(continentality != null && aridity != null, "Expected Planetsmith climate arrays.");
-
-            PlanetLayer surface = Find.WorldGrid.Surface;
-            List<(PlanetTile Tile, Tile Data, float Factor, float Inland, float Arid)> forest = [];
-            List<(PlanetTile Tile, Tile Data, float Inland, float Arid)> desert = [];
-
-            for (int i = 0; i < surface.TilesCount; i++)
-            {
-                PlanetTile tile = new(i);
-                Tile data = surface.Tiles[i];
-                if (data.WaterCovered || !TileFinder.IsValidTileForNewSettlement(tile))
-                    continue;
-                float c = continentality![i];
-                float a = aridity![i];
-                if (!float.IsFinite(c) || !float.IsFinite(a))
-                    continue;
-                if (data.PrimaryBiome == BiomeDefOf.TemperateForest)
-                    forest.Add((tile, data, SwingFactorFormula(c, a), c, a));
-                else if (data.PrimaryBiome == BiomeDefOf.Desert)
-                    desert.Add((tile, data, c, a));
-            }
-
-            sites["temperate coast"] = forest.OrderBy(t => t.Factor).ThenBy(t => Math.Abs(t.Data.temperature - 12f)).First().Tile;
-            sites["temperate interior"] = forest.OrderByDescending(t => t.Factor).ThenBy(t => Math.Abs(t.Data.temperature - 12f)).First().Tile;
-            sites["frost margin"] = forest.OrderBy(t => t.Data.temperature).First().Tile;
-            sites["desert interior"] = desert.OrderByDescending(t => t.Inland).ThenBy(t => t.Arid).First().Tile;
-
+            sites = SelectSurvivalSites(ctx);
+            RequireSurvivalSites(ctx, sites);
             return sites["temperate coast"];
         });
 
-        ctx.Require(sites.Values.Select(tile => tile.tileId).SequenceEqual(new[] { 13527, 43654, 25676, 50893 }),
-            "Expected the four original paired survival tiles.");
         Find.TickManager.Pause();
         List<SurvivalSetup> setups = [];
         Pawn awayCaravanPawn, localCaravanPawn;

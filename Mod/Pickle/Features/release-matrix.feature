@@ -15,6 +15,11 @@ Feature: Local Weather release matrix checks
     And I restore the real OS pointer
     And no errors were logged
 
+  @weather-fixtures
+  Scenario: Audit climate before running the weather matrix
+    Given I audit the fixed weather matrix tiles against their original climate criteria
+    Then no errors were logged
+
   @weather-matrix
   Scenario: Elapsed weather matrix across six climate archetypes
     # The paired gate also requires weather-matrix-absent.feature and compare_weather_matrix.py.

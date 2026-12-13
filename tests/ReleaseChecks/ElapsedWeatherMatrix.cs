@@ -25,7 +25,7 @@ internal static class ElapsedWeatherMatrix
     private const int OtherSiteSeedCount = 100;
 
     // Preserve the six tiles used in the original Task 09 run so both processes sample exactly the same sites.
-    private static readonly (string Name, int TileId, string Biome)[] sites =
+    internal static readonly (string Name, int TileId, string Biome)[] Sites =
     [
         ("tropical_monsoon", 53393, "TropicalRainforest"),
         ("non_monsoon_control", 39151, "TropicalRainforest"),
@@ -40,7 +40,7 @@ internal static class ElapsedWeatherMatrix
     private static readonly FieldInfo rainCooldownField = typeof(WeatherDecider).GetField("ticksWhenRainAllowedAgain", PrivateInstance)!;
     private static readonly MethodInfo chooseNext = typeof(WeatherDecider).GetMethod("ChooseNextWeather", PrivateInstance)!;
 
-    internal static PlanetTile FirstTile => new(sites[0].TileId);
+    internal static PlanetTile FirstTile => new(Sites[0].TileId);
 
     internal static Dictionary<string, Map> OpenMaps(PickleContext ctx)
     {
@@ -48,7 +48,7 @@ internal static class ElapsedWeatherMatrix
         Rand.PushState(WorldgenSeed);
         try
         {
-            foreach (var (name, id, biome) in sites)
+            foreach (var (name, id, biome) in Sites)
             {
                 PlanetTile tile = new(id);
                 ctx.Require(tile.Valid && tile.Tile.PrimaryBiome.defName == biome,

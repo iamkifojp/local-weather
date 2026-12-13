@@ -1,12 +1,14 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using HarmonyLib;
 using Planetsmith;
 using Planetsmith.Generation;
 using Planetsmith.Generation.Passes;
 using RimWorld;
 using RimWorld.Planet;
 using RimWorks.Pickle;
+using UnityEngine;
 using Verse;
 
 namespace PlanetsmithLocalWeather.Tests;
@@ -80,4 +82,30 @@ public static partial class WeatherOddsSteps
             SetTicks(start);
         }
     }
+
+    [When("I open the wet-world tile Terrain tab", TimeoutSeconds = 30)]
+    public static async Task OpenWetWorldTerrain(PickleContext ctx)
+    {
+        PlanetTile tile = Find.CurrentMap.Tile;
+        Prefs.DevMode = false;
+        Settings.ShowWeatherPreview = true;
+        CameraJumper.TryShowWorld();
+        await ctx.WaitUntil(() => WorldRendererUtility.WorldSelected && Find.WorldInterface.everReset, 10f);
+        Find.MainTabsRoot?.EscapeCurrentTab(playSound: false);
+        Find.WorldSelector.ClearSelection();
+        Find.WorldSelector.SelectedLayer = tile.Layer;
+        Find.WorldSelector.SelectedTile = tile;
+        Find.WorldInterface.inspectPane.OpenTabType = typeof(WITab_Terrain);
+        Find.WorldCameraDriver.JumpTo(tile);
+        await ctx.WaitUntil(() => Find.WindowStack.IsOpen<WorldInspectPane>(), 10f);
+        await ctx.WaitFrames(4);
+        var tab = Find.WorldInterface.inspectPane.CurTabs.OfType<WITab_Terrain>().Single();
+        var drawHeight = AccessTools.DeclaredField(typeof(WITab_Terrain), "lastDrawnHeight");
+        float height = (float)drawHeight.GetValue(tab)!;
+        ctx.Assert(height > 0f, "Expected the selected tile’s Terrain tab to draw.");
+        AccessTools.DeclaredField(typeof(WITab_Terrain), "scrollPosition")
+            .SetValue(tab, new Vector2(0f, Mathf.Max(0f, height - 470f)));
+        await ctx.WaitFrames(4);
+    }
+
 }

@@ -663,6 +663,12 @@ python3 tests/ReleaseChecks/compare_survival.py \
 - On 2.2.0, Pickle `t5omuz3m` aborted at launch when the sandbox denied access to the game's player log. `1tpjo8v9` then reproduced missing strength and share before the reader fix. `f14sr4yz` passed after the change and logged zero game errors. Tile `116869` (36.72° E, 18.05° N, TropicalRainforest) reported raw strength 1.6528 and share 70.18%. The Terrain row formatter produced the strong seasonal rain preview. Live midsummer Rain commonality was 7.4798 against 4.9588 from the unpatched game.
 - The owner approved changing only the raw strength range in runtime source. It now accepts finite nonnegative values. The share remains bounded to 0–1. The API and compatibility docs record the new range. Core, R1b and survival reruns on 2.2.0 precede R4–R6. The owner asked to keep all preset settings and the current release version.
 
+### Task 09 Core, R1b and R3b on 2.2.0 · Passed · 14 December 2026 · Codex
+
+- The weather eligibility and survival rankings audits passed before measurement on Planetsmith 2.2.0 (`1ca627b`). All original tiles remained eligible and no tile was replaced. The repeated wet-world test captured the Terrain row “Summer rains, drier winters.”
+- The six Core feature runs and 3,539 game-free checks passed. R1b passed the locked comparison and fire bypass. All 24,000 weather rows matched the baseline evidence from 2.0.1 (`63a723e`). The three survival profiles paired and passed, reproducing the owner's accepted extra 14 Balanced inland autumn frost losses. Presets stayed as configured. See [run IDs and measurements](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026).
+- Ran the default Pickle runner windowed with a 1280×820 profile, seed 5122, filters `@weather-fixtures`, `@survival-fixtures`, `@weather-matrix-absent`, `@weather-matrix` and `@survival-profile`. The present matrix used a 1,250-second watchdog. Both original Python comparators exited zero. Successful runs logged no game errors. Usual inactive mod metadata and Waylith shutdown warnings were present. Live multi-year weather transitions, Windows and ordinary multi-season farm viability remain outside the reruns.
+
 ## Addendum — review by Claude, 13 December 2026
 
 Review only. Nothing has been built or tested in the game. The sections above are unchanged; where this addendum suggests something different, it is a recommendation until the owner accepts it.

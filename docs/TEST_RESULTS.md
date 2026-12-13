@@ -8,9 +8,27 @@
 - **Test tools:** RimLogging (`3733484696`), Pickle (`3791648678`), runner seed `5122`
 - **Load order:** Harmony → Core → (optional DLCs) → (VEF if needed) → Planetsmith → (optional compat mods) → RimLogging → Pickle → Planetsmith Local Weather → (optional test harness)
 
-> **Review status (14 December 2026):** The hourly preset rerun is complete. The weather matrix rerun used too few seeds to decide the balance targets, and the survival rerun did not test crops or exposure properly. Both have a follow-up pending. See the Task 09 review and handoff in [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) §9.
+> **Review status (14 December 2026):** R1b, R2 and R3b were accepted on Planetsmith 2.0.1. The 2.2.0 rerun and the remaining R4–R6 work are tracked in the [Task 09 handoffs](../IMPLEMENTATION_PLAN.md#9-working-across-coding-tools).
 
 ---
+
+## Planetsmith 2.2.0 rerun · 14 December 2026
+
+Runs in this section used the 1.7 Workshop DLL for Planetsmith 2.2.0, matched to checkout `1ca627b`. Earlier game evidence in this document used Planetsmith 2.0.1 (`63a723e`). The pure tests and Python checks run without Planetsmith loaded.
+
+| Check | Pickle run | Result |
+|---|---|---|
+| VeryHigh monsoon before the fix | `pickle-1tpjo8v9` | Reproduced the missing raw strength and rain share on tile 116869. An earlier sandboxed attempt (`pickle-t5omuz3m`) aborted before mod load. |
+| VeryHigh monsoon after the fix | `pickle-f14sr4yz`, `pickle-fgjmm8fm` | API strength 1.6528, share 70.18%, live midsummer Rain odds 7.4798 against the unpatched 4.9588. The [Terrain tab screenshot](../.local/task09-ps220/pickle/pickle-fgjmm8fm/pickle-reports/screenshots/manual--wet-world-monsoon-terrain--step0.png) shows “Summer rains, drier winters.” |
+| Core smoke, tile climate, weather odds, daily temperature, settings, landing and weather | `pickle-4idnj2cx`, `pickle-uxk5_msc`, `pickle-ckj0s5d4`, `pickle-au7d20bg`, `pickle-7dn0qxgf`, `pickle-b87vjlrf` | All six passed. |
+| R1b weather fixture audit | `pickle-o9docxlg` | All six locked tiles still meet their original climate criteria. The matched tropical sites differ by 0.014 mm annual rainfall. No replacements. |
+| R3b survival fixture audit | `pickle-xdomfgc2` | The original four climate rankings still select tiles 13527, 43654, 25676 and 50893. No replacements. |
+| R1b matrix, absent and four present setups | `pickle-93hpfpkw`, `pickle-ujne6wzf` | Both runs and the locked comparison passed. The 4,800 absent and 19,200 present rows match their 2.0.1 counterparts exactly. |
+| R3b survival, absent, API-only and Balanced | `pickle-wfhhh7ac`, `pickle-2l6n2_ge`, `pickle-z6qs3va0` | All three passed and paired. Balanced reproduced 36 autumn cold losses at the temperate interior versus 22 in each control. No other site or window had additional Balanced losses. [Paired results](../.local/task09-ps220/survival-comparison.txt) |
+
+Balanced warm-site annual rain drift was −0.34 points (95% interval −0.62 to −0.07) at the tropical site and −0.29 (−0.57 to −0.01) at the southern site. Seasonal separation gained 8.62 points (8.02 to 9.21) and 7.43 (6.82 to 8.04). Cold-coast fog rose 22.23 hours (7.87 to 36.60). API-only matched absent in every paired row. The non-monsoon control, zero desert fog and fire-relief bypass also passed. The mixed site's rain rose 0.29 points (0.15 to 0.44) and snow rose 1.45 hours (−3.58 to 6.49) under Balanced. [All R1b estimates](../.local/task09-ps220/weather-comparison.txt)
+
+All five Release projects built with warnings treated as errors. The standalone climate suite passed 3,539 checks.
 
 ## 1. Pure Logic & Rain Calibration
 
