@@ -4,7 +4,7 @@
 
 The first playable milestone is a pair of tropical colonies with the same biome and similar annual rainfall. At landing, the player can see which site concentrates rain in summer. After landing, the difference shows up in the game's weather, fire risk and, when enabled, rain-fed irrigation. A faction mod can ask about either tile without generating a map.
 
-This is the working plan for Claude, Antigravity and Codex. Task status is recorded in §5. The [original proposal](planetsmith_local_weather_design_proposal.md) records the initial concept. The [review](design_review.md) explains the changes and the [experiment](weather_sanity.py) supplies a reproducible starting point. Numerical values below are trial settings and release targets, subject to playtesting.
+This is the working plan for Claude, Antigravity and Codex. Task status is recorded in §5. The original concept is in Git (`git show d15f8f7:planetsmith_local_weather_design_proposal.md`). That file now holds the [Workshop presentation proposal](planetsmith_local_weather_design_proposal.md), by owner decision on 14 December 2026. The [review](design_review.md) explains the changes and the [experiment](weather_sanity.py) supplies a reproducible starting point. Numerical values below are trial settings and release targets, subject to playtesting.
 
 ## 1. Ownership and scope
 
@@ -505,8 +505,9 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 
 - **Owner decisions still needed:** accept or close the gaps for Windows, multi-year real-time play, maps generated off the main thread, lightning counts and the game's full weather transitions.
 - **Package:** the staged `1.0.0` folder and zip are out of date, because the description and tooltip changed. Rebuild them from a clean `main` commit after R1–R6. Nothing has been uploaded.
-- **Uncommitted file, left alone:** `planetsmith_local_weather_design_proposal.md` was overwritten with a Workshop media proposal. The original is in Git. The owner decides where the new text goes.
+- **Design proposal:** the owner updated `planetsmith_local_weather_design_proposal.md` to the Workshop media proposal and chose to keep it. The original concept stays in Git at `d15f8f7`.
 - **Next:** Codex takes R1–R6. Claude reviews the result. Task 10 waits for Task 09 to close.
+- **Owner decision, 14 December 2026:** prepare 1.0.0 for a hidden Workshop upload before R1–R6 are done, so the owner can play it on Windows with a list of more than 380 mods. R1–R6 stay open and this does not close Task 09. The owner uploads. The build has no `About/Preview.png` yet. Record what the Windows session covers, with the game log, when the owner reports back.
 
 ---
 
