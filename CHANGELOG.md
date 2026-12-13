@@ -15,6 +15,8 @@
 - Rain is now more likely in summer and less likely in winter where Planetsmith's monsoon brings part of the year's rain. Fog is more likely on coasts cooled by a cold current, if the biome allows fog.
 - Added settings to turn seasonal rain and coastal fog on or off, and to keep the game's normal odds during large fires and droughts.
 - Added internal queries for a map's current conditions and for the weather changes in effect, plus a "Log weather odds" developer action.
+- Added landing weather traits on the world tile Terrain tab (omitting low-share noise, ineligible biomes and dry-winter wording where winters freeze).
+- Added a live weather hover tooltip on the colony weather label and a setting to toggle landing traits and live weather notes.
 
 ### Fixed
 
@@ -31,3 +33,4 @@
 - Task 04 passed all 2,188 climate checks on .NET 10, covering recorded tiles in both hemispheres, zero settings, malformed input and the planning baseline. The rebuilt mod also passed the startup and tile climate scenarios on five seeds. No game code calls the calculations yet.
 - Task 05 passed on Core and with Odyssey. Live weather odds matched an unpatched copy of the game's method times the reported factor through a full year in both hemispheres, and again after saving and reloading. Forced weather, fire relief, drought and random draws were unaffected.
 - The Task 05 review fixes passed a clean .NET 10 build, all 2,191 climate checks and fresh windowed Pickle runs on Core (4/4) and Odyssey (2/2).
+- Task 06 passed all 2,224 climate checks, Core Pickle runs (4/4), and Location Matters UI runs (2/2) at 100% and 125% UI scale, confirming matched tropical seasonal separation (+11.11 percentage points, −0.25 points annual drift, and longer winter dry spells over 10 years).

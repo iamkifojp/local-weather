@@ -16,6 +16,7 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal bool CoastalFog = true;
     internal bool ProtectLargeFires = true;
     internal bool ProtectDroughts = true;
+    internal bool ShowWeatherPreview = true;
 
     public override void ExposeData()
     {
@@ -24,6 +25,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         Scribe_Values.Look(ref CoastalFog, "coastalFog", true);
         Scribe_Values.Look(ref ProtectLargeFires, "protectLargeFires", true);
         Scribe_Values.Look(ref ProtectDroughts, "protectDroughts", true);
+        Scribe_Values.Look(ref ShowWeatherPreview, "showWeatherPreview", true);
     }
 
     internal void Draw(Rect area)
@@ -37,6 +39,8 @@ internal sealed class LocalWeatherSettings : ModSettings
         listing.GapLine();
         Toggle("LocalWeather_ProtectLargeFires", ref ProtectLargeFires);
         Toggle("LocalWeather_ProtectDroughts", ref ProtectDroughts);
+        listing.GapLine();
+        Toggle("LocalWeather_ShowWeatherPreview", ref ShowWeatherPreview);
         listing.End();
 
         void Toggle(string key, ref bool value) =>

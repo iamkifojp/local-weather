@@ -8,6 +8,8 @@ namespace PlanetsmithLocalWeather;
 
 internal static class TileClimateInspector
 {
+    private static bool warnedPreview;
+
     internal static void Install(Harmony harmony)
     {
         try
@@ -29,12 +31,25 @@ internal static class TileClimateInspector
         }
     }
 
-    private static void AppendClimate(Listing_Standard __0, PlanetTile __1)
+    private static void AppendClimate(Listing_Standard __0, PlanetTile __1, Tile __2)
     {
+        Listing_Standard listing = __0;
+        try
+        {
+            TileWeatherReadout.DrawTerrainRow(listing, __1, __2);
+        }
+        catch (Exception exception)
+        {
+            if (!warnedPreview)
+            {
+                warnedPreview = true;
+                Log.Warning($"[Planetsmith Local Weather] Terrain weather readout failed. {exception.Message}");
+            }
+        }
+
         if (!Prefs.DevMode)
             return;
 
-        Listing_Standard listing = __0;
         listing.GapLine();
         listing.Label("Local Weather (dev)");
         if (!TileClimateReader.TryGetTileClimate(__1, out TileClimate climate))

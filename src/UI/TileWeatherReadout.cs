@@ -1,0 +1,163 @@
+using System;
+using RimWorld.Planet;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>
+/// Formats the player-facing weather trait row for the Terrain tab. Uses the exact same
+/// rules and settings as live weather odds so the landing preview never promises disabled
+/// or ineligible effects. Caches the last formatted strings to avoid per-frame allocations.
+/// </summary>
+internal static class TileWeatherReadout
+{
+    private static System.WeakReference<World>? cachedWorld;
+    private static PlanetTile cachedTile;
+    private static System.WeakReference<Tile>? cachedTileData;
+    private static TileWeatherPreview cachedPreview;
+    private static bool cachedRainSetting;
+    private static bool cachedFogSetting;
+    private static bool cachedHookActive;
+    private static bool cachedHasResult;
+    private static string cachedValue = string.Empty;
+    private static string cachedTooltip = string.Empty;
+
+    internal static bool TryEvaluate(PlanetTile tile, Tile? tileData, out TileWeatherPreview preview)
+    {
+        preview = default;
+        if (tileData == null || tileData.WaterCovered || !TileClimateReader.TryGetTileClimate(tile, out TileClimate climate))
+            return false;
+
+        if (LocalWeatherMod.Settings is not { } settings)
+            return false;
+
+        bool hookActive = WeatherOddsPatch.IsActive;
+        float amplitude = GenTemperature.SeasonalShiftAmplitudeAt(tile);
+        float rainfall = climate.Has(ClimateFields.AnnualRainfall) ? climate.AnnualRainfallMm : tileData.rainfall;
+        float annualMean = climate.Has(ClimateFields.AnnualTemperature) ? climate.AnnualMeanCelsius : tileData.temperature;
+        bool biomeAllowsRain = KnownWeather.BiomeAllowsRain(tileData.PrimaryBiome, rainfall);
+        bool biomeAllowsFog = KnownWeather.BiomeAllowsFog(tileData.PrimaryBiome, rainfall);
+
+        preview = WeatherPreview.EvaluateTile(
+            rainEnabled: settings.SeasonalRain && hookActive,
+            biomeAllowsRain: biomeAllowsRain,
+            hasMonsoonShare: climate.Has(ClimateFields.MonsoonShare),
+            monsoonShare: climate.MonsoonShare,
+            seasonalAmplitude: amplitude,
+            annualMeanCelsius: annualMean,
+            rainContrast: LocalWeatherSettings.RainContrast,
+            minRainFactor: LocalWeatherSettings.MinimumRainFactor,
+            maxRainFactor: LocalWeatherSettings.MaximumRainFactor,
+            fogEnabled: settings.CoastalFog && hookActive,
+            biomeAllowsFog: biomeAllowsFog,
+            hasCoastalData: climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence),
+            coastalAnomaly: climate.CoastalAnomaly,
+            coastalInfluence: climate.CoastalInfluence,
+            maxFogBoost: LocalWeatherSettings.MaximumFogBoost);
+        return true;
+    }
+
+    internal static bool TryFormat(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText)
+    {
+        valueText = string.Empty;
+        tooltipText = string.Empty;
+        if (!TryEvaluate(tile, tileData, out TileWeatherPreview preview))
+            return false;
+
+        World? world = Find.World;
+        bool rainOn = LocalWeatherMod.Settings?.SeasonalRain ?? false;
+        bool fogOn = LocalWeatherMod.Settings?.CoastalFog ?? false;
+        bool hookActive = WeatherOddsPatch.IsActive;
+
+        if (world != null && tileData != null &&
+            cachedWorld != null && cachedWorld.TryGetTarget(out World? prevWorld) && ReferenceEquals(prevWorld, world) &&
+            cachedTile == tile &&
+            cachedTileData != null && cachedTileData.TryGetTarget(out Tile? prevTileData) && ReferenceEquals(prevTileData, tileData) &&
+            cachedRainSetting == rainOn && cachedFogSetting == fogOn && cachedHookActive == hookActive &&
+            cachedPreview == preview)
+        {
+            valueText = cachedValue;
+            tooltipText = cachedTooltip;
+            return cachedHasResult;
+        }
+
+        string? rainValue = null;
+        string? rainTip = null;
+        switch (preview.Rain)
+        {
+            case RainPreviewKind.StrongSeasonal:
+                rainValue = "LocalWeather_TraitStrongSeasonal".Translate();
+                rainTip = "LocalWeather_TraitStrongSeasonalTip".Translate();
+                break;
+            case RainPreviewKind.ModerateSeasonal:
+                rainValue = "LocalWeather_TraitModerateSeasonal".Translate();
+                rainTip = "LocalWeather_TraitModerateSeasonalTip".Translate();
+                break;
+            case RainPreviewKind.StrongWetSummer:
+                rainValue = "LocalWeather_TraitStrongWetSummer".Translate();
+                rainTip = "LocalWeather_TraitStrongWetSummerTip".Translate();
+                break;
+            case RainPreviewKind.ModerateWetSummer:
+                rainValue = "LocalWeather_TraitModerateWetSummer".Translate();
+                rainTip = "LocalWeather_TraitModerateWetSummerTip".Translate();
+                break;
+        }
+
+        string? fogValue = null;
+        string? fogTip = null;
+        if (preview.Fog == FogPreviewKind.MoreFrequent)
+        {
+            fogValue = "LocalWeather_TraitCoastalFog".Translate();
+            fogTip = "LocalWeather_TraitCoastalFogTip".Translate();
+        }
+
+        bool hasResult;
+        if (rainValue != null && fogValue != null)
+        {
+            valueText = "LocalWeather_TraitCombine".Translate(rainValue, fogValue);
+            tooltipText = $"{rainTip}\n\n{fogTip}";
+            hasResult = true;
+        }
+        else if (rainValue != null)
+        {
+            valueText = rainValue;
+            tooltipText = rainTip!;
+            hasResult = true;
+        }
+        else if (fogValue != null)
+        {
+            valueText = fogValue;
+            tooltipText = fogTip!;
+            hasResult = true;
+        }
+        else
+        {
+            hasResult = false;
+        }
+
+        if (world != null && tileData != null)
+        {
+            cachedWorld = new System.WeakReference<World>(world);
+            cachedTile = tile;
+            cachedTileData = new System.WeakReference<Tile>(tileData);
+            cachedPreview = preview;
+            cachedRainSetting = rainOn;
+            cachedFogSetting = fogOn;
+            cachedHookActive = hookActive;
+            cachedHasResult = hasResult;
+            cachedValue = valueText;
+            cachedTooltip = tooltipText;
+        }
+
+        return hasResult;
+    }
+
+    internal static void DrawTerrainRow(Listing_Standard listing, PlanetTile tile, Tile? tileData)
+    {
+        if (LocalWeatherMod.Settings is not { ShowWeatherPreview: true })
+            return;
+
+        if (TryFormat(tile, tileData, out string valueText, out string tooltipText))
+            listing.LabelDouble("LocalWeather_TileLabel".Translate(), valueText, tooltipText);
+    }
+}

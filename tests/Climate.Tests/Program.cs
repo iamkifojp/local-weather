@@ -22,6 +22,7 @@ Phase();
 RecordedSeasons();
 Rain();
 Fog();
+Preview();
 Weights();
 NoAllocation();
 Baseline();
@@ -210,6 +211,69 @@ void Fog()
         "negative influence or boost");
 }
 
+void Preview()
+{
+    TileWeatherPreview Eval(
+        bool rainOn = true, bool biomeRain = true, bool hasShare = true, float share = 0.75f,
+        float amp = 5f, float mean = 25f, float contrast = 1f, float min = 0.25f, float max = 1.75f,
+        bool fogOn = true, bool biomeFog = true, bool hasCoast = true, float anomaly = 0f,
+        float influence = 1f, float maxBoost = 0.25f) =>
+        WeatherPreview.EvaluateTile(rainOn, biomeRain, hasShare, share, amp, mean, contrast, min, max,
+            fogOn, biomeFog, hasCoast, anomaly, influence, maxBoost);
+
+    TileWeatherPreview strong = Eval(share: 0.75f, amp: 5f, mean: 25f);
+    Check(strong.Rain == RainPreviewKind.StrongSeasonal && strong.Fog == FogPreviewKind.None && strong.HasAny,
+        $"strong seasonal tropical site: {strong}");
+    Near(strong.SummerRainFactor, 1.5625, 1e-6, "strong summer factor");
+    Near(strong.WinterRainFactor, 0.4375, 1e-6, "strong winter factor");
+
+    Check(Eval(share: 0.35f, amp: 5f, mean: 25f).Rain == RainPreviewKind.ModerateSeasonal, "moderate seasonal site");
+    Check(Eval(share: 0.20f, amp: 5f, mean: 25f) is { Rain: RainPreviewKind.None, HasAny: false }, "low share stays silent");
+
+    Check(Eval(share: 0.75f, amp: 15f, mean: 10f).Rain == RainPreviewKind.StrongWetSummer,
+        "freezing winter omits dry-winter claim (strong)");
+    Check(Eval(share: 0.35f, amp: 15f, mean: 10f).Rain == RainPreviewKind.ModerateWetSummer,
+        "freezing winter omits dry-winter claim (moderate)");
+    Check(Eval(share: 0.75f, amp: -15f, mean: 10f).Rain == RainPreviewKind.StrongWetSummer,
+        "southern hemisphere negative amplitude uses abs amplitude");
+    Check(Eval(share: 0.75f, amp: 10f, mean: -15f).Rain == RainPreviewKind.None, "all-freezing tile omits rain trait");
+    Check(Eval(share: 0.75f, amp: 0.05f, mean: 25f).Rain == RainPreviewKind.None, "negligible amplitude omits rain trait");
+
+    Check(Eval(rainOn: false).Rain == RainPreviewKind.None, "rain disabled omits rain trait");
+    Check(Eval(biomeRain: false).Rain == RainPreviewKind.None, "ineligible biome omits rain trait");
+    Check(Eval(hasShare: false).Rain == RainPreviewKind.None, "missing share omits rain trait");
+    Check(Eval(contrast: 0f).Rain == RainPreviewKind.None, "API-only zero contrast omits rain trait");
+
+    TileWeatherPreview fog = Eval(share: 0f, anomaly: -0.8f);
+    Check(fog is { Rain: RainPreviewKind.None, Fog: FogPreviewKind.MoreFrequent, HasAny: true }, $"coastal fog: {fog}");
+    Near(fog.FogFactor, 1.20, 1e-6, "coastal fog factor");
+
+    Check(Eval(share: 0f, anomaly: -0.1f).Fog == FogPreviewKind.None, "tiny fog boost stays silent");
+    Check(Eval(share: 0f, anomaly: 0.8f).Fog == FogPreviewKind.None, "warm coast omits fog trait");
+    Check(Eval(share: 0f, anomaly: -0.8f, influence: 0f).Fog == FogPreviewKind.None, "zero coastal influence omits fog trait");
+    Check(Eval(share: 0f, anomaly: -0.8f, fogOn: false).Fog == FogPreviewKind.None, "fog disabled omits fog trait");
+    Check(Eval(share: 0f, anomaly: -0.8f, biomeFog: false).Fog == FogPreviewKind.None, "desert omits fog trait");
+    Check(Eval(share: 0f, anomaly: -0.8f, hasCoast: false).Fog == FogPreviewKind.None, "missing coastal data omits fog trait");
+
+    TileWeatherPreview both = Eval(share: 0.75f, anomaly: -0.8f);
+    Check(both is { Rain: RainPreviewKind.StrongSeasonal, Fog: FogPreviewKind.MoreFrequent, HasAny: true }, "combined rain and fog");
+
+    foreach (float bad in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+    {
+        TileWeatherPreview badPreview = Eval(share: bad, amp: bad, mean: bad, anomaly: bad);
+        Check(!badPreview.HasAny && badPreview.SummerRainFactor == 1f && badPreview.WinterRainFactor == 1f && badPreview.FogFactor == 1f,
+            $"malformed preview input {bad}");
+    }
+
+    Check(WeatherPreview.EvaluateLiveRain(RainPreviewKind.StrongSeasonal, 1.45f, true, 25f) == LiveRainState.WetterNow, "live wet season");
+    Check(WeatherPreview.EvaluateLiveRain(RainPreviewKind.StrongSeasonal, 0.55f, true, 25f) == LiveRainState.DrierNow, "live dry season");
+    Check(WeatherPreview.EvaluateLiveRain(RainPreviewKind.StrongSeasonal, 1.05f, true, 25f) == LiveRainState.NearAverage, "live transition season");
+    Check(WeatherPreview.EvaluateLiveRain(RainPreviewKind.StrongSeasonal, 0.55f, true, -2f) == LiveRainState.None, "live freezing outdoors silent");
+    Check(WeatherPreview.EvaluateLiveRain(RainPreviewKind.StrongSeasonal, 1.45f, false, 25f) == LiveRainState.None, "live unapplied silent");
+    Check(WeatherPreview.EvaluateLiveRain(RainPreviewKind.None, 1.45f, true, 25f) == LiveRainState.None, "live low-share silent");
+    Check(WeatherPreview.EvaluateLiveRain(RainPreviewKind.StrongSeasonal, float.NaN, true, 25f) == LiveRainState.None, "live NaN factor silent");
+}
+
 void Weights()
 {
     Check(WeatherTendency.Apply(2f, 1.5f) == 3f, "eligible weight scales");
@@ -235,6 +299,9 @@ void NoAllocation()
     {
         WeatherTendency.TryGetSummerPhase(3f, -5f, out float phase);
         float share = WeatherTendency.MonsoonShare(700f, 1400f);
+        TileWeatherPreview preview = WeatherPreview.EvaluateTile(true, true, true, share, 5f, 25f, 1f, 0.25f, 1.75f,
+            true, true, true, -0.5f, 1f, 0.25f);
+        _ = WeatherPreview.EvaluateLiveRain(preview.Rain, 1.3f, true, 25f);
         return WeatherTendency.Apply(2f, WeatherTendency.RainFactor(share, phase, 1f, 0.25f, 1.75f)) +
             WeatherTendency.Apply(1f, WeatherTendency.FogFactor(-0.5f, 1f, 0.25f));
     }

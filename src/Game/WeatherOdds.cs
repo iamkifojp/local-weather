@@ -146,10 +146,37 @@ internal static class KnownWeather
     private static readonly WeatherDef? rainyThunderstorm = DefDatabase<WeatherDef>.GetNamedSilentFail("RainyThunderstorm");
     private static readonly WeatherDef? fog = DefDatabase<WeatherDef>.GetNamedSilentFail("Fog");
 
+    internal static WeatherDef? RepresentativeRain => rain ?? foggyRain ?? rainyThunderstorm;
+    internal static WeatherDef? FogDef => fog;
+
     internal static WeatherFeature FeatureFor(WeatherDef weather)
     {
         if (weather == rain || weather == foggyRain || weather == rainyThunderstorm)
             return WeatherFeature.SeasonalRain;
         return weather == fog ? WeatherFeature.CoastalFog : WeatherFeature.None;
+    }
+
+    internal static bool BiomeAllowsRain(BiomeDef? biome, float rainfallMm) =>
+        BiomeAllows(biome, rainfallMm, WeatherFeature.SeasonalRain);
+
+    internal static bool BiomeAllowsFog(BiomeDef? biome, float rainfallMm) =>
+        BiomeAllows(biome, rainfallMm, WeatherFeature.CoastalFog);
+
+    private static bool BiomeAllows(BiomeDef? biome, float rainfallMm, WeatherFeature feature)
+    {
+        if (biome?.baseWeatherCommonalities is not { } records || !float.IsFinite(rainfallMm) || rainfallMm < 0f)
+            return false;
+
+        for (int i = 0; i < records.Count; i++)
+        {
+            WeatherCommonalityRecord record = records[i];
+            if (record.weather == null || FeatureFor(record.weather) != feature || !(record.commonality > 0f))
+                continue;
+            if (record.weather.commonalityRainfallFactor == null ||
+                record.weather.commonalityRainfallFactor.Evaluate(rainfallMm) > 0f)
+                return true;
+        }
+
+        return false;
     }
 }

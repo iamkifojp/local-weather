@@ -9,4 +9,23 @@
   <LocalWeather_ProtectLargeFiresTip>The game makes rain much more likely while a large fire is burning. Keep this on so a dry season can't weaken that.</LocalWeather_ProtectLargeFiresTip>
   <LocalWeather_ProtectDroughts>Use normal odds during droughts</LocalWeather_ProtectDroughts>
   <LocalWeather_ProtectDroughtsTip>The game already stops rain during an Odyssey drought. Keep this on to leave fog at its normal odds too.</LocalWeather_ProtectDroughtsTip>
+  <LocalWeather_ShowWeatherPreview>Show landing traits and live weather readout</LocalWeather_ShowWeatherPreview>
+  <LocalWeather_ShowWeatherPreviewTip>Show local weather traits on the world tile Terrain tab and seasonal notes when hovering over the weather label during play.</LocalWeather_ShowWeatherPreviewTip>
+  <LocalWeather_TileLabel>Local weather</LocalWeather_TileLabel>
+  <LocalWeather_TraitStrongSeasonal>Summer rains, drier winters</LocalWeather_TraitStrongSeasonal>
+  <LocalWeather_TraitStrongSeasonalTip>Rain is more likely in summer. Expect longer dry spells in winter.</LocalWeather_TraitStrongSeasonalTip>
+  <LocalWeather_TraitModerateSeasonal>Wetter summers, drier winters</LocalWeather_TraitModerateSeasonal>
+  <LocalWeather_TraitModerateSeasonalTip>Rain is somewhat more likely in summer and less likely in winter.</LocalWeather_TraitModerateSeasonalTip>
+  <LocalWeather_TraitStrongWetSummer>Wetter summers</LocalWeather_TraitStrongWetSummer>
+  <LocalWeather_TraitStrongWetSummerTip>Rain is more likely in summer. Winters freeze here, so snow is left unchanged.</LocalWeather_TraitStrongWetSummerTip>
+  <LocalWeather_TraitModerateWetSummer>Wetter summers</LocalWeather_TraitModerateWetSummer>
+  <LocalWeather_TraitModerateWetSummerTip>Rain is somewhat more likely in summer. Winters freeze here, so snow is left unchanged.</LocalWeather_TraitModerateWetSummerTip>
+  <LocalWeather_TraitCoastalFog>Coastal fog</LocalWeather_TraitCoastalFog>
+  <LocalWeather_TraitCoastalFogTip>Fog is more frequent here because of cold coastal water.</LocalWeather_TraitCoastalFogTip>
+  <LocalWeather_TraitCombine>{0} · {1}</LocalWeather_TraitCombine>
+  <LocalWeather_HudTitle>Local Weather</LocalWeather_HudTitle>
+  <LocalWeather_LiveRainWetter>Wet season: rain is more likely now.</LocalWeather_LiveRainWetter>
+  <LocalWeather_LiveRainDrier>Dry season: rain is less likely now.</LocalWeather_LiveRainDrier>
+  <LocalWeather_LiveRainAverage>Seasonal rain: near average right now.</LocalWeather_LiveRainAverage>
+  <LocalWeather_LiveFog>Coastal fog: fog is more frequent here.</LocalWeather_LiveFog>
 </LanguageData>
