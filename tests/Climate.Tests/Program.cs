@@ -1,0 +1,314 @@
+using System;
+using System.Linq;
+using PlanetsmithLocalWeather;
+using PlanetsmithLocalWeather.Tests;
+
+// Run with no arguments for the checks, or with "report" to compare rain curves and presets.
+// Exit code 1 means at least one check failed.
+
+const float Full = 1f;
+const int Day = 60000;
+const int Year = 60 * Day;
+int passed = 0, failed = 0;
+
+if (args is ["report"])
+{
+    Report();
+    return 0;
+}
+
+Share();
+Phase();
+RecordedSeasons();
+Rain();
+Fog();
+Weights();
+NoAllocation();
+Baseline();
+Console.WriteLine($"{passed} passed, {failed} failed");
+return failed == 0 ? 0 : 1;
+
+void Check(bool condition, string message)
+{
+    if (condition)
+    {
+        passed++;
+        return;
+    }
+    failed++;
+    Console.WriteLine($"FAIL {message}");
+}
+
+void Near(double actual, double expected, double tolerance, string message) =>
+    Check(Math.Abs(actual - expected) <= tolerance, $"{message}: expected {expected} ± {tolerance}, got {actual}");
+
+void Share()
+{
+    // Planetsmith brings 1400 mm × raw strength × the world's monsoon tuning.
+    // Recorded on seeds local-weather-monsoon and local-weather-second-world, tile 4984 (Task 02).
+    Near(WeatherTendency.MonsoonShare(1400f * 0.4533f, 1819.069f), 0.3488, 0.0001, "recorded monsoon tile share");
+    Check(WeatherTendency.MonsoonShare(0f, 289.946f) == 0f, "recorded zero-tuning tile share");
+    Near(WeatherTendency.MonsoonShare(1400f * 0.75f, 2000f), 0.525, 1e-6, "plan §2 share");
+    Check(WeatherTendency.MonsoonShare(1400f * 0.9f * 0f, 2000f) == 0f, "zero tuning on a strong tile");
+    Check(WeatherTendency.MonsoonShare(2100f, 1400f) == 1f, "share is capped at 1");
+    foreach (float bad in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity, -1f, 0f })
+    {
+        Check(WeatherTendency.MonsoonShare(bad, 1000f) == 0f, $"monsoon rain {bad}");
+        Check(WeatherTendency.MonsoonShare(1000f, bad) == 0f, $"annual rain {bad}");
+    }
+}
+
+// The installed game's formula: GenTemperature.OffsetFromSeasonCycle, coldest at the start of twelfth 11.
+static float GameOffset(int absTick, float signedAmplitude) =>
+    MathF.Cos(MathF.PI * 2f * (absTick / 60000f % 60f / 60f - 10f / 12f)) * -signedAmplitude;
+
+float PhaseAt(int absTick, float amplitude)
+{
+    Check(WeatherTendency.TryGetSummerPhase(GameOffset(absTick, amplitude), amplitude, out float phase),
+        $"phase available at {absTick} with amplitude {amplitude}");
+    return phase;
+}
+
+void Phase()
+{
+    Near(PhaseAt(20 * Day, 12f), 1, 1e-5, "northern midsummer");
+    Near(PhaseAt(50 * Day, 12f), -1, 1e-5, "northern midwinter");
+    Near(PhaseAt(20 * Day, -12f), -1, 1e-5, "southern midwinter");
+    Near(PhaseAt(50 * Day, -12f), 1, 1e-5, "southern midsummer");
+    Near(PhaseAt(5 * Day, 12f), 0, 1e-5, "spring midpoint");
+
+    for (int day = 0; day <= 60; day += 3)
+    {
+        float north = PhaseAt(day * Day, 8f);
+        Near(PhaseAt(day * Day, -8f), -north, 1e-6, $"hemispheres oppose on day {day}");
+        Near(PhaseAt(day * Day, 0.5f), north, 1e-5, $"phase ignores the size of the swing on day {day}");
+        Near(PhaseAt(day * Day + 7 * Year, 8f), north, 1e-4, $"phase repeats after seven years on day {day}");
+    }
+    Near(PhaseAt(Year - 1, 8f), PhaseAt(Year, 8f), 1e-4, "no jump at the new year");
+
+    float limit = WeatherTendency.MinimumSeasonalAmplitude;
+    Check(WeatherTendency.TryGetSummerPhase(limit, limit, out float edge) && edge == 1f, "smallest usable swing");
+    Check(WeatherTendency.TryGetSummerPhase(9f, 3f, out float above) && above == 1f, "phase capped at +1");
+    Check(WeatherTendency.TryGetSummerPhase(-9f, 3f, out float below) && below == -1f, "phase capped at −1");
+    foreach (var (offset, amplitude) in new[]
+    {
+        (1f, 0f), (1f, limit * 0.99f), (1f, -limit * 0.99f), (float.NaN, 5f), (1f, float.NaN),
+        (float.PositiveInfinity, 5f), (1f, float.NegativeInfinity),
+    })
+    {
+        Check(!WeatherTendency.TryGetSummerPhase(offset, amplitude, out float phase) && phase == 0f,
+            $"unavailable phase for offset {offset}, amplitude {amplitude}");
+    }
+}
+
+// Monthly averages recorded from GenTemperature in RimWorld 1.7.5028 during Task 03 (30% coverage).
+// They confirm the season formula above and the hemisphere signs against real game output.
+void RecordedSeasons()
+{
+    var tiles = new (string Name, int Hemisphere, float Mean, float[] Months)[]
+    {
+        ("alpha 5215", 1, 21.89043f,
+            [20.34424f, 24.14989f, 27.35012f, 29.08743f, 28.89631f, 26.82797f, 23.43662f, 19.63097f, 16.43074f, 14.69344f, 14.88456f, 16.9529f]),
+        ("gamma 44497", 1, -3.660649f,
+            [-7.821033f, 2.418966f, 11.02994f, 15.70458f, 15.19032f, 9.624957f, 0.4997331f, -9.740266f, -18.35124f, -23.02588f, -22.51162f, -16.94626f]),
+        ("alpha 63252", -1, 27.06345f,
+            [27.93627f, 25.78799f, 23.98149f, 23.00078f, 23.10867f, 24.27624f, 26.19064f, 28.3389f, 30.14542f, 31.12612f, 31.01823f, 29.85066f]),
+        ("beta 10177", -1, 32.35806f,
+            [33.10015f, 31.27363f, 29.73768f, 28.90386f, 28.99558f, 29.98828f, 31.61597f, 33.44249f, 34.97844f, 35.81226f, 35.72054f, 34.72785f]),
+    };
+    foreach (var (name, hemisphere, mean, months) in tiles)
+    {
+        // Fit the size of the swing from its range, then predict all twelve months with the expected sign.
+        double[] shape = [.. Enumerable.Range(0, 12).Select(month => MonthOffset(month, 1f))];
+        float amplitude = (float)((months.Max() - months.Min()) / (shape.Max() - shape.Min())) * hemisphere;
+        for (int month = 0; month < 12; month++)
+        {
+            Near(mean + MonthOffset(month, amplitude), months[month], 0.01, $"{name} recorded month {month + 1}");
+            if (Math.Abs(months[month] - mean) < 0.1f)
+                continue;
+            Check(WeatherTendency.TryGetSummerPhase(months[month] - mean, amplitude, out float phase) &&
+                Math.Sign(phase) == Math.Sign(months[month] - mean), $"{name} warm months are summer, month {month + 1}");
+        }
+    }
+
+    static double MonthOffset(int month, float amplitude) =>
+        Enumerable.Range(0, 120).Average(i => GameOffset(300000 * month + 30000 + 2500 * i, amplitude));
+}
+
+void Rain()
+{
+    float Balanced(float share, float phase) => WeatherTendency.RainFactor(share, phase, 1f, 0.25f, 1.75f);
+
+    Check(Balanced(Full, 1f) == 1.75f && Balanced(Full, -1f) == 0.25f, "full-strength summer and winter");
+    Near(Balanced(0.525f, 1f), 1.39375, 1e-6, "plan §2 tile in summer");
+    Check(Balanced(0f, 1f) == 1f && Balanced(Full, 0f) == 1f, "no monsoon or mid-season is neutral");
+    Check(WeatherTendency.RainFactor(Full, 1f, 0f, 1f, 1f) == 1f, "API-only preset is neutral");
+    Check(WeatherTendency.RainFactor(Full, 1f, 0f, 0.1f, 2.5f) == 1f, "zero contrast is neutral with wide bounds");
+    Check(Balanced(5f, 5f) == 1.75f && Balanced(5f, -5f) == 0.25f, "out-of-range share and phase are limited");
+
+    foreach (var (name, contrast, minimum, maximum) in Presets())
+    {
+        float previous = 0f;
+        for (int step = -20; step <= 20; step++)
+        {
+            float phase = step / 20f;
+            float factor = WeatherTendency.RainFactor(Full, phase, contrast, minimum, maximum);
+            Check(factor >= minimum && factor <= maximum && factor >= previous, $"{name} bounded and rising at phase {phase}");
+            previous = factor;
+            for (int s = 1; s <= 10; s++)
+            {
+                float weak = WeatherTendency.RainFactor((s - 1) / 10f, phase, contrast, minimum, maximum);
+                float strong = WeatherTendency.RainFactor(s / 10f, phase, contrast, minimum, maximum);
+                Check(phase >= 0f ? strong >= weak : strong <= weak, $"{name} grows with share {s / 10f} at phase {phase}");
+            }
+        }
+    }
+
+    float[] bad = [float.NaN, float.PositiveInfinity, float.NegativeInfinity];
+    foreach (float value in bad)
+    {
+        Check(Balanced(value, 1f) == 1f, $"share {value}");
+        Check(Balanced(Full, value) == 1f, $"phase {value}");
+        Check(WeatherTendency.RainFactor(Full, 1f, value, 0.25f, 1.75f) == 1f, $"contrast {value}");
+        Check(WeatherTendency.RainFactor(Full, 1f, 1f, value, 1.75f) == 1f, $"minimum {value}");
+        Check(WeatherTendency.RainFactor(Full, 1f, 1f, 0.25f, value) == 1f, $"maximum {value}");
+    }
+    Check(Balanced(-0.5f, 1f) == 1f, "negative share");
+    Check(WeatherTendency.RainFactor(Full, 1f, -1f, 0.25f, 1.75f) == 1f, "negative contrast never reverses the seasons");
+    Check(WeatherTendency.RainFactor(Full, -1f, 1f, 0f, 1.75f) == 1f, "zero minimum would remove rain");
+    Check(WeatherTendency.RainFactor(Full, 1f, 1f, 1.75f, 0.25f) == 1f, "swapped bounds");
+    Check(WeatherTendency.RainFactor(Full, 1f, 1f, 1.2f, 1.75f) == 1f, "minimum above neutral");
+    Check(WeatherTendency.RainFactor(Full, 1f, 1f, 0.25f, 0.9f) == 1f, "maximum below neutral");
+    Check(WeatherTendency.RainFactor(Full, 1f, float.MaxValue, 0.25f, 1.75f) == 1.75f, "huge contrast stays bounded");
+}
+
+void Fog()
+{
+    // Tile 60 on seed local-weather-monsoon recorded an anomaly of −1 (Task 02).
+    Check(WeatherTendency.FogFactor(-1f, 1f, 0.25f) == 1.25f, "recorded upwelling coast");
+    Near(WeatherTendency.FogFactor(-0.5f, 1f, 0.25f), 1.125, 1e-6, "weaker upwelling");
+    Near(WeatherTendency.FogFactor(-1f, 0.5f, 0.25f), 1.125, 1e-6, "coastal influence halved");
+    Check(WeatherTendency.FogFactor(-1f, 2f, 0.25f) == 1.25f, "raised influence stays within the boost");
+    Check(WeatherTendency.FogFactor(-1f, 0f, 0.25f) == 1f, "coastal influence off");
+    Check(WeatherTendency.FogFactor(-1f, 1f, 0f) == 1f, "zero intensity");
+    Check(WeatherTendency.FogFactor(1f, 1f, 0.25f) == 1f && WeatherTendency.FogFactor(0f, 1f, 0.25f) == 1f,
+        "mild and inland tiles unchanged");
+    float previous = 1f;
+    for (int step = 0; step <= 20; step++)
+    {
+        float factor = WeatherTendency.FogFactor(-step / 20f, 1f, 0.75f);
+        Check(factor >= previous && factor <= 1.75f, $"fog rises with upwelling at {step / 20f}");
+        previous = factor;
+    }
+    foreach (float value in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+    {
+        Check(WeatherTendency.FogFactor(value, 1f, 0.25f) == 1f, $"anomaly {value}");
+        Check(WeatherTendency.FogFactor(-1f, value, 0.25f) == 1f, $"influence {value}");
+        Check(WeatherTendency.FogFactor(-1f, 1f, value) == 1f, $"boost {value}");
+    }
+    Check(WeatherTendency.FogFactor(-1f, -1f, 0.25f) == 1f && WeatherTendency.FogFactor(-1f, 1f, -0.25f) == 1f,
+        "negative influence or boost");
+}
+
+void Weights()
+{
+    Check(WeatherTendency.Apply(2f, 1.5f) == 3f, "eligible weight scales");
+    Check(WeatherTendency.Apply(1.7f, 1f) == 1.7f, "neutral factor is exact");
+    foreach (float weight in new[] { 0f, -1f, float.NaN, float.PositiveInfinity })
+        Check(WeatherTendency.Apply(weight, 1.5f).Equals(weight), $"weight {weight} is left alone");
+    foreach (float factor in new[] { 0f, -1f, float.NaN, float.PositiveInfinity })
+        Check(WeatherTendency.Apply(2f, factor) == 2f, $"factor {factor} cannot change a weight");
+}
+
+void NoAllocation()
+{
+    float total = Calculate();
+    long before = GC.GetAllocatedBytesForCurrentThread();
+    for (int i = 0; i < 10000; i++)
+        total += Calculate();
+    Check(GC.GetAllocatedBytesForCurrentThread() == before && total > 0f, "hot path allocates nothing");
+
+    static float Calculate()
+    {
+        WeatherTendency.TryGetSummerPhase(3f, -5f, out float phase);
+        float share = WeatherTendency.MonsoonShare(700f, 1400f);
+        return WeatherTendency.Apply(2f, WeatherTendency.RainFactor(share, phase, 1f, 0.25f, 1.75f)) +
+            WeatherTendency.Apply(1f, WeatherTendency.FogFactor(-0.5f, 1f, 0.25f));
+    }
+}
+
+// Reproduces design_review.md and the one-year view from the plan's Claude addendum C. Both models sample
+// randomly with different generators. Single years vary a lot (about 11 points between seeds), so those
+// references come from weather_sanity.py's trial model rerun with YEARS = 1 and 30,000 seeds. The addendum's
+// 3,000-seed table reads up to 0.4 points higher.
+void Baseline()
+{
+    static float Neutral(float share, float phase) => WeatherTendency.RainFactor(share, phase, 0f, 0.25f, 1.75f);
+    static float Balanced(float share, float phase) => WeatherTendency.RainFactor(share, phase, 1f, 0.25f, 1.75f);
+
+    foreach (var (mm, strength, curve, summer, winter) in new (int, float, WeatherSimulation.RainCurve, double, double)[]
+    {
+        (1400, 1f, Neutral, 15.3, 15.3), (1400, 1f, Balanced, 20.4, 8.7),
+        (2600, 0.6f, Neutral, 20.9, 20.9), (2600, 0.6f, Balanced, 23.0, 18.5),
+        (4000, 1f, Neutral, 26.1, 25.9), (4000, 1f, Balanced, 28.8, 22.8),
+    })
+    {
+        string name = $"{mm} mm, strength {strength}, {(curve == Neutral ? "baseline" : "Balanced")}";
+        var (run, _) = WeatherSimulation.Average(mm, strength, curve, years: 30, seeds: 100);
+        Console.WriteLine($"{name}: summer {run.Summer:F2}%, winter {run.Winter:F2}%, annual {run.Annual:F2}%");
+        Near(run.Summer, summer, 0.6, $"{name} summer");
+        Near(run.Winter, winter, 0.6, $"{name} winter");
+        if (curve == Balanced)
+        {
+            var (control, _) = WeatherSimulation.Average(mm, strength, Neutral, years: 30, seeds: 100);
+            Near(run.Annual, control.Annual, 2.0, $"{name} annual drift target");
+            Check(mm != 1400 || run.Separation >= 5, $"{name} seasonal separation target");
+        }
+    }
+
+    foreach (var (mm, strength, separation, wetter) in new[]
+    {
+        (1400, 1f, 11.83, 86.8), (2000, 0.75f, 7.01, 72.9), (2600, 0.6f, 4.77, 65.3), (2000, 0f, 0.16, 50.6),
+    })
+    {
+        string name = $"{mm} mm, strength {strength}, single years";
+        var (run, wetterSummers) = WeatherSimulation.Average(mm, strength, Balanced, years: 1, seeds: 30000);
+        Console.WriteLine($"{name}: summer minus winter {run.Separation:F2} points, wetter summer in {wetterSummers:F1}% of years");
+        Near(run.Separation, separation, 0.3, $"{name} separation");
+        Near(wetterSummers, wetter, 1.2, $"{name} wetter summers");
+    }
+}
+
+static (string Name, float Contrast, float Minimum, float Maximum)[] Presets() =>
+[
+    ("Gentle", 0.5f, 0.7f, 1.3f),
+    ("Balanced", 1f, 0.25f, 1.75f),
+    ("Realistic", 1.25f, 0.15f, 2f),
+    ("Extreme", 1.75f, 0.1f, 2.5f),
+];
+
+// Compares the plan's linear rain curve with a log-symmetric one: base^(share × phase × contrast).
+void Report()
+{
+    // The last three shares are the median-to-p90 range measured on monsoon land in Task 03.
+    var tiles = new[] { (1400, 1f), (1600, 0.857f), (2000, 0.414f), (2000, 0.186f) };
+    Console.WriteLine("share  preset     curve     summer%  winter%  drift  separation  wetter summers (one-year runs)");
+    foreach (var (mm, strength) in tiles)
+    {
+        float share = WeatherTendency.MonsoonShare(1400f * strength, mm);
+        var (control, controlWetter) = WeatherSimulation.Average(mm, strength, (_, _) => 1f, years: 1, seeds: 30000);
+        Console.WriteLine($"{share:F2}   {"none",-10} {"-",-8} {control.Summer,7:F1} {control.Winter,8:F1} {0,6:F1} {control.Separation,11:F1} {controlWetter,11:F0}%");
+        foreach (var (name, contrast, minimum, maximum) in Presets())
+        {
+            Row(name, "linear", (s, p) => WeatherTendency.RainFactor(s, p, contrast, minimum, maximum));
+            Row(name, "log 1.75", (s, p) => Math.Clamp(MathF.Pow(1.75f, s * p * contrast), minimum, maximum));
+            Row(name, "log 3", (s, p) => Math.Clamp(MathF.Pow(3f, s * p * contrast), minimum, maximum));
+        }
+
+        void Row(string name, string label, WeatherSimulation.RainCurve curve)
+        {
+            var (run, wetter) = WeatherSimulation.Average(mm, strength, curve, years: 1, seeds: 30000);
+            Console.WriteLine($"{share:F2}   {name,-10} {label,-8} {run.Summer,7:F1} {run.Winter,8:F1} {run.Annual - control.Annual,6:F1} {run.Separation,11:F1} {wetter,11:F0}%");
+        }
+    }
+}

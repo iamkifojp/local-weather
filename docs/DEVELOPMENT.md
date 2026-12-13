@@ -24,7 +24,15 @@ Build the runtime and the Pickle steps from the repository root.
 
 On Windows, use the .NET 10 `dotnet` host. [Directory.Build.props](../Directory.Build.props) provides macOS and Windows defaults. Override `SteamAppsDir` for another Steam library, or pass `-p:RimWorld17Dir=...`, `-p:WorkshopDir=...`, `-p:HarmonyDir=...`, `-p:PlanetsmithDir=...` or `-p:PickleDir=...` individually. The SDK supplies its own .NET 10 reference pack.
 
-The runtime build outputs `Mod/1.7/Assemblies/LocalWeather.dll`. The steps build also outputs `Mod/Pickle/Assemblies/LocalWeather.Steps.dll`. Game and mod references are compile-only. The runtime assembly carries mapped source paths in its embedded debug symbols. Put features under `Mod/Pickle/Features`, where Pickle discovers them from the installed mod root. The pure climate tests and independent API consumer belong in `tests/Climate.Tests` and `tests/ConsumerSmoke` when those features are implemented.
+The runtime build outputs `Mod/1.7/Assemblies/LocalWeather.dll`. The steps build also outputs `Mod/Pickle/Assemblies/LocalWeather.Steps.dll`. Game and mod references are compile-only. The runtime assembly carries mapped source paths in its embedded debug symbols. Put features under `Mod/Pickle/Features`, where Pickle discovers them from the installed mod root. The independent API consumer belongs in `tests/ConsumerSmoke` when that feature is implemented.
+
+`tests/Climate.Tests` is a console program that compiles `src/Climate` directly, so it runs in a few seconds without the game. Exit code 1 means a check failed. Keep `src/Climate` free of RimWorld, Unity and Planetsmith types so this stays possible.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release
+```
+
+Add `-- report` to compare every preset and rain curve over single years. Use it when tuning §7 of the plan.
 
 Inspect a version-matched decompile and installed XML before choosing a hook; keep local decompilation under `.local/decompiled` using:
 

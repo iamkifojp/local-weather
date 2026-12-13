@@ -81,7 +81,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 01 | — | **Passed, 13 December 2026 · Codex.** Built the empty 1.7 mod and verified one initialization message, zero startup errors and no bundled dependencies. See the Task 01 handoff in §9. |
 | 02 | 01 | **Passed, 13 December 2026 · Codex.** Implemented the internal geographic reader and dev-only Terrain inspector. Verified Planetsmith field parity before landing, after loading and after switching worlds. Early and invalid queries returned unavailable. See the Task 02 handoff in §9. |
 | 03 | 02 | **Passed, 13 December 2026 · Antigravity.** Added a dev-only settlement timing probe in the Pickle steps assembly (excluded from `LocalWeather.dll`) and a standalone parity harness. Verified cache unavailability during `BiomePass`, full 10-field availability at first NPC placement with zero RNG drift, and 100% paired-world parity across three fixed seeds with and without Location Matters (including zeroed `TemperateForest` weight). See the Task 03 handoff in §9. |
-| 04 | 02 | Write pure seasonal and fog calculations plus tests. Feed synthetic and recorded inputs. Check both hemispheres, annual wrap, zero intensity, zero monsoon tuning and malformed inputs. Reproduce §6 baseline. |
+| 04 | 02 | **Passed, 13 December 2026 · Claude.** Added pure share, season, rain, fog and weight calculations in `src/Climate` and a game-free test program. Verified both hemispheres, annual wrap, zero intensity, zero monsoon tuning and malformed inputs, using recorded tiles, and reproduced the §6 baseline. Not yet connected to the game. See the Task 04 handoff in §9. |
 | 05 | 04 | Add weather postfix, opt-out settings, condition and modifier API. Compare the inspector to actual weights. Verify forced weather, eligibility zeroes, fire protection, drought, unknown definitions and no extra random draws. |
 | 06 | 05 | **First playable build.** Add landing traits and live readout. Compare two matched sites across a wet and dry season. Record duration and dry spells. Check tile UI alongside Location Matters at two UI scales. |
 | 07 | 06 | Add independent temperature patch and tests. Compare hourly extremes, planting and growth, map and caravan effects, and unchanged seasonal averages. Keep disabled if acceptance fails. |
@@ -234,6 +234,39 @@ python3 tests/Parity.Steps/compare_parity.py --control .local/gamedata-task03-co
 python3 tests/Parity.Steps/compare_parity.py --control .local/gamedata-task03-control/parity-snapshot.json --treatment .local/gamedata-task03-treatment/probe-parity-snapshot.json --label "Core+Planetsmith: Absent vs LocalWeather+Probe"
 python3 tests/Parity.Steps/compare_parity.py --control .local/gamedata-task03-control-lm/parity-snapshot.json --treatment .local/gamedata-task03-treatment-lm/parity-snapshot.json --label "Core+Planetsmith+LM: Absent vs LocalWeather"
 python3 tests/Parity.Steps/compare_parity.py --control .local/gamedata-task03-control-lm/parity-snapshot.json --treatment .local/gamedata-task03-treatment-lm/probe-parity-snapshot.json --label "Core+Planetsmith+LM: Absent vs LocalWeather+Probe"
+```
+
+### Task 04 · Passed · 13 December 2026 · Claude
+
+- Prerequisite review found nothing open in Tasks 01–03. `main` matched `origin/main` at `e444ea6`, GitHub had no pull requests, issues or workflow runs, the recorded Pickle summaries all passed, all three projects rebuilt with zero warnings, and `compare_parity.py` matched again on the four saved snapshot pairs. Their recorded coverage gaps belong to later tasks.
+- Added [WeatherTendency](src/Climate/WeatherTendency.cs) and the [climate tests](tests/Climate.Tests/Program.cs) with a [C# port of weather_sanity.py](tests/Climate.Tests/WeatherSimulation.cs) that uses the runtime's own rain and weight code. Updated the [development setup](docs/DEVELOPMENT.md) and [changelog](CHANGELOG.md). The calculations take plain numbers, never throw or allocate, and return exactly 1 for missing or malformed input.
+- **Choices made here, open to the owner's change:**
+  - Season phase is unavailable when the seasonal swing is under 0.1 °C either side of the mean. Planetsmith's monsoon needs a 7 °C swing for full strength, so tiles below the guard have almost none.
+  - Fog scales with the world's coastal influence dial, capped at the preset's maximum boost, instead of only switching off at zero. This matches how the monsoon share uses its dial. Fog still applies to upwelling coasts only, as §6 says.
+  - Rain bounds must satisfy 0 < minimum ≤ 1 ≤ maximum, otherwise the factor is neutral. A zero minimum would remove weather the game allows.
+  - Kept §6's linear rain curve. Snow is untouched, so wording for freezing winters stays open for Task 06.
+- **Checks:** 2,188 passed, 0 failed. Recorded inputs were Task 02's tile 4984 (share 34.88%, and 0 in the zero-tuning world) and tile 60 (anomaly −1), plus monthly averages for two northern and two southern tiles from Task 03. Those monthly averages confirm the season formula and hemisphere signs to 0.01 °C. Six deliberate faults were tried in scratch copies. Five were caught, and a check was added for the sixth, a maximum bound below 1.
+- **Baseline (30 years × 100 seeds):** at 1,400 mm and strength 1, summer/winter/annual rainy time is 15.2/15.4/15.3% without the mod and 20.4/8.8/14.6% on Balanced. The 2,600 mm and 4,000 mm rows also matched the review within 0.6 points. Balanced meets §8's provisional targets in this model (annual drift within 2 points, at least 5 points of separation at high share).
+- **Correction to addendum C7:** its one-year table came from 3,000 seeds and reads slightly high. Both models agree at 30,000 seeds: separations of 11.8, 7.0, 4.7–4.8 and 0.1–0.2 points, with wetter summers in 87%, 73%, 65% and 50% of years. The tests use these values.
+- **For Tasks 06 and 08 (one-year model, linear curve, percentage of years with a wetter summer):**
+
+  | Monsoon share | Where it falls in Task 03's worlds | Gentle | Balanced | Realistic | Extreme |
+  |---|---|---:|---:|---:|---:|
+  | 1.00 | above every recorded tile | 68% | 86% | 92% | 97% |
+  | 0.75 | about the 90th percentile of monsoon land | 65% | 80% | 85% | 94% |
+  | 0.29 | median in the most monsoonal world | 57% | 63% | 66% | 72% |
+  | 0.13 | median in the least monsoonal world | 53% | 56% | 57% | 60% |
+
+  A typical monsoon tile shows little within one year, even on Extreme. Choose high-share sites for the first playable comparison and keep seasonal wording off low-share tiles.
+- **Curve comparison (Antigravity addendum B8):** winter clipping did not push annual rain up. The linear curve drifts down by up to 1.2 points. A log curve with base 1.75 gives less seasonal contrast. Base 3 gives more, with annual drift up to +1.6 points on Extreme. Reconsider base 3 in Task 08 if playtests find the seasons too subtle.
+- **Not covered:** no Pickle scenario was run, since no game code calls the calculations and `src/Game` and `src/Patches` are unchanged. The simulation leaves out weather transitions, incidents, snow and cold-season eligibility. The 24-hour temperature mean in §8 belongs to Task 07. Task 03 recorded the spread of monsoon share, but the spread of annual rainfall and raw strength asked for in C7 is still unrecorded.
+- Next up is Task 05. First replace the share formula inside `TileClimateReader` with `WeatherTendency.MonsoonShare` so there is one copy, and rerun `tile-climate.feature`. Then read the phase from `GenTemperature.OffsetFromSeasonCycle` and `SeasonalShiftAmplitudeAt`, without checking `PlanetsmithSeasons.IsActive`.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release -- report
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --nologo --disable-build-servers
+python3 weather_sanity.py
 ```
 
 ---

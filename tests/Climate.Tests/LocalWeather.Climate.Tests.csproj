@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A console program with no package or game references. It compiles the runtime's pure climate source. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PlanetsmithLocalWeather.Tests</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../src/Climate/*.cs" Link="Climate/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
