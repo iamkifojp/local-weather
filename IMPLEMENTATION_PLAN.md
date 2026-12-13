@@ -354,7 +354,7 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
   7. Settlement parity still matches the Task 03 controls, with proof that the patch was live in those runs.
   8. The existing Local Weather scenarios still pass with the feature on.
 - **Added:** the pure [swing factor](src/Climate/TemperatureTendency.cs), the [shared calculation and modifier query](src/Game/TemperatureSwing.cs), the [GenTemperature.OffsetFromSunCycle hook](src/Patches/TemperatureSwingPatch.cs), a "Local day and night temperatures" setting, a "Day–night difference" row on the Terrain tab, developer readouts, and [tests](Mod/Pickle/Features/daily-temperature.feature) with their [steps](tests/Pickle.Steps/DailyTemperatureSteps.cs). The parity harness now records the largest day–night change it saw, and `compare_parity.py --require-temperature` fails if the patch was not live.
-- **Decision for Task 08: temperature ships, on by default at Balanced.** The owner can change this by changing the default in `LocalWeatherSettings`.
+- **Owner decision, 13 December 2026:** temperature ships, on by default at Balanced. The owner confirmed this after seeing the rise in hot hours and warm-month frosts at inland sites. This settles the Task 07 decision that Task 08 needs.
 - **Choices made here:**
   - Antigravity addendum B5: one factor covers the whole day, with limits on the factor only. Separate day and night °C limits were dropped because they would move the daily average.
   - The Terrain row appears when the change is at least 5%. Its "usually 14°C" is the unmodded game's swing, so it would be wrong beside another mod that changes that swing.
