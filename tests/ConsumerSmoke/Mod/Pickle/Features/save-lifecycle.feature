@@ -1,5 +1,12 @@
 Feature: Save lifecycle across add, legacy, Odyssey and Location Matters
 
+  @requires:sjaandi.realtiltmod
+  @tilt-only
+  Scenario: Sample one day on an existing save with Tilt only
+    Given the save file "perf-1map" is loaded
+    Then I record Tilt-only hourly offsets from the loaded benchmark save
+    And no errors were logged
+
   @requires:aspctt.planetsmith
   @requires:iamkifojp.planetsmithlocalweather
   Scenario: Add Local Weather to an existing Planetsmith save

@@ -137,6 +137,15 @@ public static class SettlementTimingSteps
                 $"Expected all {probe.NpcPlacementCount} NPC placements to have full climate availability on {seed} ({modeName}).");
             ctx.Assert(!probe.AnyRngDrift, $"Expected zero RNG drift across all probe queries on {seed} ({modeName}).");
 
+            ctx.Assert(!probe.EarlySeasonAvailable || probe.EarlySeason is
+                { HasSummerPhase: true, HasPotentialRainFactor: false, SampleAbsTick: 600000 },
+                $"Expected no rain factor during BiomePass on {seed} ({modeName}). Got {probe.EarlySeason}.");
+            ctx.Assert(probe.FirstNpcSeasonAvailable && probe.FirstNpcSeason is
+                { HasSummerPhase: true, HasPotentialRainFactor: true, SampleAbsTick: 600000, SummerPhase: >= -1f and <= 1f },
+                $"Expected a tile season at first NPC placement on {seed} ({modeName}). Got {probe.FirstNpcSeason}.");
+            Log.Message($"[Local Weather probe] {seed} ({modeName}) early season={probe.EarlySeasonAvailable}, " +
+                        $"first NPC sample={probe.FirstNpcSeason}");
+
             Log.Message($"[Local Weather probe] mode={modeName} seed={seed} earlyAvail={probe.EarlyTryResult} " +
                         $"firstNpc={probe.FirstNpcFactionDef}@tile{probe.FirstNpcTileId} " +
                         $"npcCount={probe.NpcPlacementCount} prefixAvail={probe.FirstNpcPrefixAvailable} " +

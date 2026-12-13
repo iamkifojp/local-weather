@@ -8,13 +8,13 @@
 - **Test tools:** RimLogging (`3733484696`), Pickle (`3791648678`), runner seed `5122`
 - **Load order:** Harmony → Core → (optional DLCs) → (VEF if needed) → Planetsmith → (optional compat mods) → RimLogging → Pickle → Planetsmith Local Weather → (optional test harness)
 
-> **Review status (14 December 2026):** R1b, R2 and R3b were accepted on Planetsmith 2.0.1. The 2.2.0 rerun and the remaining R4–R6 work are tracked in the [Task 09 handoffs](../IMPLEMENTATION_PLAN.md#9-working-across-coding-tools).
+> **Review status (14 December 2026):** R1b, R2 and R3b were accepted on Planetsmith 2.0.1. The 2.2.0 reruns passed R4 and R6. R5 recorded a three-map performance target miss. See the record in the [Task 09 handoffs](../IMPLEMENTATION_PLAN.md#9-working-across-coding-tools).
 
 ---
 
 ## Planetsmith 2.2.0 rerun · 14 December 2026
 
-Runs in this section used the 1.7 Workshop DLL for Planetsmith 2.2.0, matched to checkout `1ca627b`. Earlier game evidence in this document used Planetsmith 2.0.1 (`63a723e`). The pure tests and Python checks run without Planetsmith loaded.
+Game runs in this section used the 1.7 Workshop DLL for Planetsmith 2.2.0, matched to checkout `1ca627b`, whenever Planetsmith was enabled. The original runs in the numbered sections used Planetsmith 2.0.1 (`63a723e`) when enabled. The pure tests, Python comparisons and Core-only legacy save creation used no Planetsmith DLL.
 
 | Check | Pickle run | Result |
 |---|---|---|
@@ -29,6 +29,57 @@ Runs in this section used the 1.7 Workshop DLL for Planetsmith 2.2.0, matched to
 Balanced warm-site annual rain drift was −0.34 points (95% interval −0.62 to −0.07) at the tropical site and −0.29 (−0.57 to −0.01) at the southern site. Seasonal separation gained 8.62 points (8.02 to 9.21) and 7.43 (6.82 to 8.04). Cold-coast fog rose 22.23 hours (7.87 to 36.60). API-only matched absent in every paired row. The non-monsoon control, zero desert fog and fire-relief bypass also passed. The mixed site's rain rose 0.29 points (0.15 to 0.44) and snow rose 1.45 hours (−3.58 to 6.49) under Balanced. [All R1b estimates](../.local/task09-ps220/weather-comparison.txt)
 
 All five Release projects built with warnings treated as errors. The standalone climate suite passed 3,539 checks.
+
+
+### Compatibility and DLCs on 2.2.0
+
+| Profile | Pickle run | Result |
+|---|---|---|
+| Royalty only | `pickle-3s_upro0` | 3/3, smoke, weather odds and daily temperature. |
+| Ideology only | `pickle-0zul8ei9` | 3/3, same checks. |
+| Biotech only | `pickle-p_4lwqny` | 3/3, same checks. |
+| Core hourly preset study | `pickle-dfn3fc73` | 1/1. Sampled 153 temperate tiles and five named sites across both local years. Balanced stayed within ±2.29% and added no warm-month cold-risk hours. Extreme missed the 5% growth bound both years and the sowing bound in year 5502. |
+| DBH and DBH + Location Matters | `pickle-i9xjfqi8`, `pickle-29s9rtwo`, `pickle-rjkqswm0`, `pickle-0_f2o26p` | Four-scenario suites and both standalone weather-odds reruns passed. DBH collection and irrigation matched with seasonal odds off and on, before and after reload. At rain rate 1, the Water Butt gained one unit per interval. With irrigation enabled, the measured soil gain was 1.50 units in DBH and 1.74 or 1.98 with Location Matters. With irrigation disabled it stayed at zero. Clear weather gave zero across both outputs. The fixture directly stepped the DBH collector and cell-update methods at a fixed rain rate. |
+| Alpha Biomes + Weather Reimagined | `pickle-j5g4hdmh` | 2/2. Eleven Alpha Biomes weather definitions kept exact game odds and neutral modifiers. Twenty custom-biome tiles formatted cleanly. Weather Reimagined supplied the Rain overlay before and after reload. |
+| Anomaly | `pickle-hkffie9s` | 4/4. All seven Anomaly weather definitions retained vanilla odds and neutral modifiers. |
+| Odyssey | `pickle-xd5jk_8z`, `pickle-ljzzicwi` | 4/4 for the DLC suite and 1/1 for the positive storm check. Sandstorm, Blizzard and TorrentialRain kept exact live and game odds before and after reload. The second run used temporary positive biome weights because all three storms had zero natural odds on the lifecycle map. |
+| Settlement timing | `pickle-f2k8f2eg`, `pickle-u_axhb0o` | Core and Location Matters passed. Early calls exposed the phase with no rain factor. The first NPC placement exposed both, with zero RNG drift. |
+| Terrain and real-pointer HUD | `pickle-ni4gwlot`, `pickle-nuad_s4a` | Core and Location Matters + DBH passed. The exact seasonal rain, coastal fog and day–night values were asserted before and after reload. The Location Matters landing check also rendered the Desirability gizmo next to the Terrain tab at 100% and 125% scale. |
+| Settlement parity | `pickle-lce9csdh`, `pickle-5e3_mnc8`, `pickle-obuhffrt`, `pickle-1ltjpv4h`, `pickle-0jaq8ag5`, `pickle-4ocslsh0` | All six profiles and all four comparisons passed. Absent, API-only and Balanced matched across three seeds, with Location Matters default and zero TemperateForest weights also covered. |
+| Tilt the Planet! | `pickle-v5lexdwt`, `pickle-aap8jzv4`, `pickle-kjaxrll6` | Created a Tilt-only save and verified all 24 hourly offsets bit for bit with Local Weather temperatures disabled, before and after reload. The first comparison (`pickle-m1xw6bwj`) missed the Harmony control setup on save load. The second (`pickle-38wjodak`) exposed precision loss in JSON float serialization. The final paired comparison serialized float bits and passed. |
+| Optional API consumer | `pickle-2y7sh_vf`, `pickle-tct3x1ko` | The independent consumer bound API v1 when Local Weather was active and returned unavailable with Local Weather absent. |
+| Save lifecycle | `pickle-txxbt7l7`, `pickle-_k3bh3bn`, `pickle-4ggrgl53`, `pickle-v3lcilk6`, `pickle-_43ng14g`, `pickle-bb43e23s`, `pickle-spcap590`, `pickle-u6qkeiuc` | Core legacy creation and continuation, removal on Core, Location Matters and Odyssey, and adding to a previously generated 2.2.0 save all passed. On the added save all three gameplay capabilities were enabled and each produced a non-neutral modifier across the three maps, before and after reload. The Local Weather package ID appeared only in save metadata. |
+
+The DLC checks cover isolated profiles. Royalty, Ideology and Biotech interactions with each other and with third-party mods were outside this gate.
+
+### R5 paired performance on 2.2.0
+
+Four blocks independently launched Absent, API-only and Balanced against byte-identical one-map and three-map saves. Blocks 2 and 4 reversed the setup order. Each save warmed for 600 ticks, then measured 9,000 ticks in three blocks. Diagnostics were off. All 36 Pickle scenarios completed.
+
+| Block | Absent | API-only | Balanced |
+|---|---|---|---|
+| 1 | `pickle-o76ruu9i` | `pickle-26umfkmi` | `pickle-a1ruepr9` |
+| 2 | `pickle-0q8hyvqx` | `pickle-c65yihz3` | `pickle-yvnejg35` |
+| 3 | `pickle-ugipkrr_` | `pickle-3g4bcku0` | `pickle-fzsyesod` |
+| 4 | `pickle-qul5q02i` | `pickle-lbqedqaj` | `pickle-qnv20w9o` |
+
+Paired differences are treatment minus Absent within each block. Ranges are the observed minimum and maximum.
+
+| Map count | Metric | Absent median | API-only paired median [range] | Balanced paired median [range] |
+|---|---|---:|---:|---:|
+| 1 | Median tick | 0.06900 ms | +0.15% [−0.58%, +3.18%] | −0.72% [−1.01%, +1.75%] |
+| 1 | p95 tick | 0.11340 ms | +0.00185 [−0.00040, +0.00550] ms | +0.00065 [−0.00090, +0.00090] ms |
+| 1 | p99 tick | 0.19500 ms | +0.00885 [+0.00240, +0.01470] ms | +0.00480 [−0.00320, +0.01140] ms |
+| 1 | Process bytes/tick | 1,119 B | +16.34 [−6.66, +24.94] B | +1.18 [−5.80, +11.13] B |
+| 3 | Median tick | 0.08215 ms | +8.65% [0.00%, +16.79%] | +7.31% [+0.24%, +9.76%] |
+| 3 | p95 tick | 0.13450 ms | +0.00840 [−0.00090, +0.02120] ms | +0.00830 [−0.00140, +0.01250] ms |
+| 3 | p99 tick | 0.20040 ms | +0.01035 [−0.00680, +0.02890] ms | +0.01025 [−0.00570, +0.01420] ms |
+| 3 | Process bytes/tick | 1,219 B | −10.80 [−63.60, +24.97] B | −4.96 [−62.25, +22.13] B |
+
+**One map was inconclusive. Three maps missed the provisional under-1% target on the measured median.** Balanced increased the median by 0.00600 ms in three maps. Three of four Balanced pairs exceeded 1%. API-only also showed higher three-map median times. This experiment leaves the source of the difference unresolved. The direct solar-offset loop measured 0 B over 200,000 calls in all eight present runs. Process-wide allocation sampling leaves the whole-tick allocation claim inconclusive.
+
+Balanced weather selection commonality added a paired median 248 ns per call (231–337 ns) in the reflection-based microbenchmark. The solar offset hook added 102 ns (93–105 ns). The median paired worldgen difference was −11 ms (−174 to +196 ms). The [full performance comparison](../.local/task09-ps220/perf-comparison.txt) includes all individual values.
+
 
 ## 1. Pure Logic & Rain Calibration
 
@@ -222,7 +273,7 @@ Balanced stayed within the 5% growth and sowing limits and added zero warm-month
 |---|---|---|---|
 | **Odyssey** (`smoke`, `weather-odds`, `daily-temperature`, orbit+pocket lifecycle) | `pickle-ve_gnis5` | `4/4` | Real `Drought` bypasses fog; `AsteroidBasic` orbit map (`0,1`, `250×250`) and `AncientHatch` pocket (`-1,0`) stay neutral across save reload + 600 ticks |
 | **Anomaly** (`smoke`, `weather-odds`, `daily-temperature`, Anomaly weather defs) | `pickle-9dq1dtr2` | `4/4` | All 7 Anomaly `WeatherDef`s untouched (`WeatherFactor = 1`, exact vanilla odds) |
-| **Dubs Bad Hygiene** `3.2.3260` (`smoke`, `weather-odds`, `daily-temperature`, DBH) | `pickle-pkfsir50` | `4/4` | `RainIrrigation` off/on × 1,200 ticks + reload without errors; 0 LW patches on DBH. Water collected and irrigation output were not measured (**rerun pending**) |
+| **Dubs Bad Hygiene** `3.2.3260` (`smoke`, `weather-odds`, `daily-temperature`, DBH) | `pickle-pkfsir50` | `4/4` | `RainIrrigation` off/on × 1,200 ticks + reload without errors; 0 LW patches on DBH. Output measurements appear in the 2.2.0 rerun above |
 | **Location Matters + DBH** (`smoke`, `landing-and-weather`, `daily-temperature`) | `pickle-kzwu8mcb` | `3/3` | Clean coexistence across UI, landing traits, and temperatures. Rain irrigation was not exercised in this combination |
 | **Alpha Biomes + Weather Reimagined + VEF** (`smoke`, custom pack) | `pickle-0wizx5wo` | `2/2` | 20 Alpha Biomes tiles formatted without exceptions (text not checked); odds for 11 custom `WeatherDef`s untouched before reload, no errors after it |
 | **Tilt the Planet!** (`smoke`, `DailyTemperature = false`) | `pickle-qs1wun0o` | `2/2` | Non-vanilla daily offsets present with LW temperature off (`maxDiffFromVanilla = 0.49 °C`), and LW temperature stays off after reload. Not compared with a Tilt-only baseline; LW rain/fog not checked here |
@@ -246,7 +297,7 @@ Balanced stayed within the 5% growth and sowing limits and added zero warm-month
 | **`OffsetFromSunCycle` (200k calls)** | `43.8 ns/call` (`40 B`) | `63.8 ns/call` (`0 B`) | `229.4 ns/call` (`0 B`) |
 | **`CurrentWeatherCommonality` (200k, reflection)** | `384.1 ns/call` | `367.6 ns/call` | `968.8 ns/call` |
 
-> **Inconclusive against the `< 1%` target; rerun pending.** Each setup was measured in three consecutive blocks from one loaded save. Block medians ranged over `0.13–0.20 ms` on one map and `0.10–0.21 ms` on three, far more than 1%. `API-only` was 1.9% above `Absent` on one map, while `Balanced` was below it. The **0 bytes allocated** over 200,000 calls to the temperature hook is supported.
+> **Historical Planetsmith 2.0.1 result.** The [2.2.0 paired measurements](#r5-paired-performance-on-220) supersede this comparison. The original measurements were inconclusive against the `< 1%` target. Each setup was measured in three consecutive blocks from one loaded save. Block medians ranged over `0.13–0.20 ms` on one map and `0.10–0.21 ms` on three, far more than 1%. `API-only` was 1.9% above `Absent` on one map, while `Balanced` was below it. The **0 bytes allocated** over 200,000 calls to the temperature hook is supported.
 
 ---
 
@@ -269,9 +320,9 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 ```
 
 **Coverage gaps:**
-- Royalty, Ideology and Biotech have not been active in any test profile.
-- R4–R6 and the other checks marked **rerun pending** remain open. The two survival windows leave ordinary farm viability across multiple seasons open.
-- No dedicated Odyssey storm run; lightning, incident periods and full weather transitions were not measured.
+- Royalty, Ideology and Biotech were tested individually on 2.2.0. The combined DLC stack remains outside this matrix.
+- The three-map performance result missed the provisional target. The two survival windows leave ordinary farm viability across multiple seasons open.
+- Odyssey storm odds were checked on a controlled fixture. Lightning, incident periods and full live weather transitions remain outside the weather matrix.
 - Windows x64 runtime has not been tested locally (macOS arm64 only).
 - Multi-year continuous map simulation relies on deterministic `WeatherDecider` stepping (`60d` / `300d` / `600d`) and paired `48h` real-tick windows (`Midsummer`, `AutumnShoulder`) rather than multi-year real-time play.
 - Off-main-thread caravan camp/settle map creation remains code-inspected rather than live-tested.

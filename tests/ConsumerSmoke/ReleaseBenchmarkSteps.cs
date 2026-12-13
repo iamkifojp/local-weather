@@ -126,6 +126,13 @@ public static class ReleaseBenchmarkSteps
     private static void AssertLocalWeatherOnMaps(PickleContext ctx)
     {
         ctx.Assert(LocalWeatherAPI.ApiVersion == 1, "Expected LocalWeatherAPI v1.");
+        const WeatherCapabilities gameplay = WeatherCapabilities.SeasonalRain |
+            WeatherCapabilities.CoastalFog | WeatherCapabilities.DailyTemperature;
+        ctx.Assert((LocalWeatherAPI.Capabilities.Active & gameplay) == gameplay,
+            "Expected all Balanced gameplay capabilities active after adding Local Weather.");
+        bool rainApplied = false;
+        bool fogApplied = false;
+        bool temperatureApplied = false;
         foreach (Map map in Find.Maps)
         {
             ctx.Assert(LocalWeatherAPI.TryGetTileClimate(map.Tile, out TileClimate climate) &&
@@ -133,9 +140,31 @@ public static class ReleaseBenchmarkSteps
                 $"Expected tile climate on map {map.Tile}.");
             ctx.Assert(LocalWeatherAPI.TryGetConditions(map, out Conditions cond) && !string.IsNullOrEmpty(cond.WeatherDefName),
                 $"Expected live conditions on map {map.Tile}.");
-            ctx.Assert(LocalWeatherAPI.TryGetModifiers(map, WeatherDef.Named("Rain"), out Modifiers mods),
-                $"Expected live modifiers on map {map.Tile}.");
+            int start = Find.TickManager.TicksGame;
+            try
+            {
+                for (int day = 0; day < 60; day += 5)
+                {
+                    Find.TickManager.DebugSetTicksGame(start + day * GenDate.TicksPerDay);
+                    ctx.Assert(LocalWeatherAPI.TryGetModifiers(map, WeatherDef.Named("Rain"), out Modifiers rain) &&
+                               rain.WeatherEnabled && rain.DailySwingEnabled,
+                        $"Expected enabled rain and temperature modifiers on map {map.Tile}. Got {rain}.");
+                    ctx.Assert(LocalWeatherAPI.TryGetModifiers(map, WeatherDef.Named("Fog"), out Modifiers fog) &&
+                               fog.WeatherEnabled,
+                        $"Expected an enabled fog modifier on map {map.Tile}. Got {fog}.");
+                    rainApplied |= rain.WeatherReason == FactorReason.Applied && rain.WeatherFactor != 1f;
+                    fogApplied |= fog.WeatherReason == FactorReason.Applied && fog.WeatherFactor != 1f;
+                    temperatureApplied |= rain.DailySwingReason == FactorReason.Applied && rain.DailySwingFactor != 1f;
+                }
+            }
+            finally
+            {
+                Find.TickManager.DebugSetTicksGame(start);
+            }
         }
+        ctx.Assert(rainApplied && fogApplied && temperatureApplied,
+            $"Expected actual effects across the loaded maps. Rain={rainApplied}, fog={fogApplied}, temperature={temperatureApplied}.");
+        Log.Message($"[Local Weather compat] added-save effects rain={rainApplied}, fog={fogApplied}, temperature={temperatureApplied}.");
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -149,6 +178,19 @@ public static class ReleaseBenchmarkSteps
                        mods.WeatherFactor == 1f && mods.DailySwingFactor == 1f,
                 $"Expected neutral modifiers without Planetsmith cache on map {map.Tile}, got {mods}.");
         }
+    }
+
+    [Then("I record Tilt-only hourly offsets from the loaded benchmark save")]
+    public static void RecordTiltOnly(PickleContext ctx)
+    {
+        ctx.Require(!LocalWeatherLoaded && ModsConfig.IsActive("sjaandi.realtiltmod"),
+            "Expected Tilt without Local Weather.");
+        TiltOffsetSample sample = TiltOffsetSample.Read(Find.CurrentMap);
+        ctx.Assert(sample.OffsetBits.Distinct().Count() > 1 &&
+                   sample.OffsetBits.All(bits => float.IsFinite(BitConverter.Int32BitsToSingle(bits))),
+            "Expected finite and varying Tilt offsets.");
+        File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, "tilt-only-offsets.json"),
+            JsonSerializer.Serialize(sample, JsonOptions));
     }
 
     // ---- 1. Performance benchmark saves & runs ----

@@ -25,6 +25,10 @@ internal sealed class SettlementTimingProbe : IDisposable
     internal bool BiomePassPrefixHit { get; private set; }
     internal bool EarlyCacheIsValid { get; private set; }
     internal bool EarlySeasonsIsActive { get; private set; }
+    internal bool EarlySeasonAvailable { get; private set; }
+    internal SeasonSample EarlySeason { get; private set; }
+    internal bool FirstNpcSeasonAvailable { get; private set; }
+    internal SeasonSample FirstNpcSeason { get; private set; }
     internal bool EarlyTryResult { get; private set; }
     internal bool EarlyClimateIsDefault { get; private set; }
     internal bool EarlyRngUnchanged { get; private set; }
@@ -89,6 +93,8 @@ internal sealed class SettlementTimingProbe : IDisposable
         probe.EarlySeasonsIsActive = PlanetsmithSeasons.IsActive;
         probe.EarlyTryResult = TileClimateReader.TryGetTileClimate(new PlanetTile(0, context.Layer), out TileClimate earlyClimate);
         probe.EarlyClimateIsDefault = earlyClimate == default;
+        probe.EarlySeasonAvailable = LocalWeatherAPI.TryGetSeason(new PlanetTile(0, context.Layer), 600000, out SeasonSample season);
+        probe.EarlySeason = season;
         bool rngMatches = getRandState() == rngBefore;
         probe.EarlyRngUnchanged = rngMatches;
         if (!rngMatches)
@@ -113,6 +119,9 @@ internal sealed class SettlementTimingProbe : IDisposable
         probe.FirstNpcPrefixIsCreatingWorld = Current.CreatingWorld != null && ReferenceEquals(Find.World, Current.CreatingWorld);
         probe.FirstNpcPrefixAvailable = TileClimateReader.TryGetTileClimate(new PlanetTile(sampleTileId, layer), out TileClimate sampleClimate);
         probe.FirstNpcPrefixFlags = sampleClimate.Available;
+        probe.FirstNpcSeasonAvailable = LocalWeatherAPI.TryGetSeason(new PlanetTile(sampleTileId, layer),
+            600000, out SeasonSample season);
+        probe.FirstNpcSeason = season;
         if (getRandState() != rngBefore)
             probe.AnyRngDrift = true;
     }

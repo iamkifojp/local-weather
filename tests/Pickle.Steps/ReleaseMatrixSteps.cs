@@ -2,11 +2,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using System.Text.Json;
 using HarmonyLib;
 using Planetsmith;
 using LocalWeatherReleaseChecks;
@@ -21,7 +23,7 @@ using Waylith;
 namespace PlanetsmithLocalWeather.Tests;
 
 [PickleSteps]
-public static class ReleaseMatrixSteps
+public static partial class ReleaseMatrixSteps
 {
     private const string Seed = ElapsedWeatherMatrix.WorldSeed;
     private const int MapSize = 75;
@@ -231,6 +233,12 @@ public static class ReleaseMatrixSteps
             "Expected Local weather row text.");
         ctx.Assert(TileWeatherReadout.TryFormatSwing(dualRowTile, dualRowTile.Tile, out string swingVal, out _),
             "Expected Day-night difference row text.");
+        string expectedWeather = "LocalWeather_TraitCombine".Translate(
+            "LocalWeather_TraitStrongSeasonal".Translate(), "LocalWeather_TraitCoastalFog".Translate());
+        string expectedSwing = "LocalWeather_SwingValue".Translate(
+            12f.ToStringTemperatureOffset("F0"), 14f.ToStringTemperatureOffset("F0"));
+        ctx.Assert(weatherVal == expectedWeather && swingVal == expectedSwing,
+            $"Unexpected Terrain text on {dualRowTile}. Weather '{weatherVal}', swing '{swingVal}'.");
 
         drawHeightField.SetValue(tab!, 0f);
         await ctx.WaitUntil(() => (float)drawHeightField.GetValue(tab!)! > 0f, 5f);
@@ -774,42 +782,26 @@ public static class ReleaseMatrixSteps
             }
         }
 
-        Map map = Find.CurrentMap;
-        map.weatherManager.TransitionTo(WeatherDef.Named("Rain"));
-        map.weatherManager.curWeatherAge = 4000;
-        bool origIrr = (bool)rainIrrField!.GetValue(dbhSettings)!;
-        try
-        {
-            foreach (bool irr in new[] { false, true })
-            {
-                rainIrrField.SetValue(dbhSettings, irr);
-                for (int i = 0; i < 1200; i++)
-                    Find.TickManager.DoSingleTick();
-                ctx.Assert(LocalWeatherAPI.TryGetConditions(map, out Conditions cond) && cond.RainRate > 0f,
-                    $"Expected positive RainRate during Rain with DBH RainIrrigation={irr}.");
-            }
-            Log.Message("[Local Weather compat] DBH RainIrrigation off/on passed cleanly.");
-        }
-        finally
-        {
-            rainIrrField.SetValue(dbhSettings, origIrr);
-        }
+        MeasureDbhRainOutput(ctx, Find.CurrentMap, dbhSettings!, rainIrrField!);
     }
 
     [Then("custom biomes render cleanly and custom weather definitions stay untouched", TimeoutSeconds = 60)]
     public static void VerifyCustomBiomeAndWeatherPack(PickleContext ctx)
     {
         Map map = Find.CurrentMap;
+        const string alphaBiomes = "sarg.alphabiomes";
+        const string weatherReimagined = "evileyeguy.weatherreimagined";
+        ctx.Require(ModsConfig.IsActive(alphaBiomes) && ModsConfig.IsActive(weatherReimagined),
+            "Expected both weather packs to be active.");
         List<WeatherDef> customWeathers = DefDatabase<WeatherDef>.AllDefsListForReading
-            .Where(w =>
-            {
-                string? pkg = w.modContentPack?.PackageIdPlayerFacing;
-                return !string.IsNullOrEmpty(pkg) &&
-                       !pkg.Equals("ludeon.rimworld", StringComparison.OrdinalIgnoreCase) &&
-                       !pkg.StartsWith("ludeon.rimworld.", StringComparison.OrdinalIgnoreCase);
-            })
+            .Where(w => string.Equals(w.modContentPack?.PackageIdPlayerFacing, alphaBiomes, StringComparison.OrdinalIgnoreCase))
             .ToList();
-        ctx.Require(customWeathers.Count > 0, "Expected at least one custom WeatherDef from Alpha Biomes / Weather Reimagined.");
+        ctx.Require(customWeathers.Count > 0, "Expected Alpha Biomes WeatherDefs.");
+        WeatherDef rain = WeatherDef.Named("Rain");
+        ctx.Assert(rain.overlayClasses.Any(type => type.FullName == "LivingWeather.Ueberlagerung_Regen") &&
+                   LocalWeatherAPI.TryGetModifiers(map, rain, out Modifiers rainModifier) &&
+                   rainModifier.WeatherFeature == WeatherFeature.SeasonalRain,
+            "Weather Reimagined must supply the Rain overlay while Local Weather recognizes the underlying Rain definition.");
 
         foreach (WeatherDef w in customWeathers)
         {
@@ -837,12 +829,14 @@ public static class ReleaseMatrixSteps
             }
         }
         ctx.Assert(abTilesChecked > 0, "Expected Alpha Biomes tiles on generated world.");
-        Log.Message($"[Local Weather compat] checked {abTilesChecked} Alpha Biomes tiles and {customWeathers.Count} custom WeatherDefs.");
+        Log.Message($"[Local Weather compat] checked {abTilesChecked} Alpha Biomes tiles, " +
+            $"{customWeathers.Count} Alpha Biomes WeatherDefs, and the Weather Reimagined Rain overlay.");
     }
 
     [When("I disable Local Weather daily temperatures and verify the other temperature mod", TimeoutSeconds = 60)]
     public static void VerifyOtherTemperatureMod(PickleContext ctx)
     {
+        PrepareControls();
         ctx.Require(ModsConfig.IsActive("sjaandi.realtiltmod"), "RealTiltMod must be active.");
         Type? modType = AccessTools.TypeByName("RealTiltMod.RealTiltMod");
         object? rtSettings = AccessTools.DeclaredField(modType, "settings")?.GetValue(null);
@@ -865,6 +859,7 @@ public static class ReleaseMatrixSteps
         float maxDiffFromVanilla = Enumerable.Range(0, 24)
             .Max(h => Math.Abs(samples[h] - UnpatchedOffset(GenTicks.TicksAbs + h * Hour, map.Tile)));
         ctx.Assert(maxDiffFromVanilla > 0.01f, $"Expected RealTilt to supply non-vanilla solar offsets (maxDiff={maxDiffFromVanilla}).");
+        CheckTiltBaseline(ctx, map);
         Log.Message($"[Local Weather compat] RealTilt active while LW temperature disabled (maxDiffFromVanilla={maxDiffFromVanilla:F2} °C).");
     }
 
@@ -877,11 +872,25 @@ public static class ReleaseMatrixSteps
             ctx.Assert(LocalWeatherAPI.TryGetModifiers(reloaded, WeatherDef.Named("Rain"), out Modifiers after) &&
                        !after.DailySwingEnabled && after.DailySwingFactor == 1f,
                 $"Expected DailyTemperature=false preserved after reload, got {after}.");
+            CheckTiltBaseline(ctx, reloaded);
         }
         finally
         {
             Settings.ApplyPreset(WeatherPreset.Balanced);
         }
+    }
+
+    private static void CheckTiltBaseline(PickleContext ctx, Map map)
+    {
+        string path = Path.Combine(GenFilePaths.SaveDataFolderPath, "tilt-only-offsets.json");
+        ctx.Require(File.Exists(path), "Expected the offset baseline from a Tilt-only load of this save.");
+        var expected = JsonSerializer.Deserialize<TiltOffsetSample>(File.ReadAllText(path))!;
+        TiltOffsetSample actual = TiltOffsetSample.Read(map);
+        ctx.Assert(actual.Tile == expected.Tile && actual.StartAbsTick == expected.StartAbsTick &&
+                   actual.OffsetBits.SequenceEqual(expected.OffsetBits),
+            $"Tilt offsets changed on tile {actual.Tile}. Expected float bits {string.Join(", ", expected.OffsetBits)}. " +
+            $"Observed {string.Join(", ", actual.OffsetBits)}.");
+        Log.Message($"[Local Weather compat] matched all {actual.OffsetBits.Length} Tilt-only offsets on tile {actual.Tile}.");
     }
 
     // ---- Shared world/colony helpers ----

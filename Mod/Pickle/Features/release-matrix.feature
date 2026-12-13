@@ -13,6 +13,9 @@ Feature: Local Weather release matrix checks
     When I enable developer diagnostics and refresh the real-pointer HUD tooltip
     And I take a screenshot "task09-live-hud-tooltip-dev"
     And I restore the real OS pointer
+    And I save and reload
+    And I inspect the dual-row tile on the world map with both rows scrolled into view
+    Then both Local weather and Day-night difference rows are visible on the Terrain tab
     And no errors were logged
 
   @weather-fixtures
@@ -38,8 +41,10 @@ Feature: Local Weather release matrix checks
     Given the release-matrix world and colony for Odyssey lifecycle
     When I open an Odyssey orbital map and real pocket map
     Then the Odyssey orbital map and real pocket map stay neutral
+    And Odyssey storm odds stay at the game values
     When I save and reload as "local-weather-odyssey-lifecycle"
     Then the Odyssey orbital map and real pocket map stay neutral
+    And Odyssey storm odds stay at the game values
     When I wait 600 ticks
     Then no errors were logged
 
@@ -54,18 +59,21 @@ Feature: Local Weather release matrix checks
     Given the release-matrix world and colony for compatibility
     Then Dubs Bad Hygiene runs with rain irrigation off and on without interference
     When I save and reload
-    Then no errors were logged
+    Then Dubs Bad Hygiene runs with rain irrigation off and on without interference
+    And no errors were logged
 
   @requires:sarg.alphabiomes
   Scenario: Custom biomes and custom weather packs
     Given the release-matrix world with custom biomes and weather packs
     Then custom biomes render cleanly and custom weather definitions stay untouched
     When I save and reload
-    Then no errors were logged
+    Then custom biomes render cleanly and custom weather definitions stay untouched
+    And no errors were logged
 
   @requires:sjaandi.realtiltmod
+  @tilt-paired
   Scenario: Other temperature mod with Local Weather temperature disabled
-    Given the release-matrix world and colony for compatibility
+    Given the save file "perf-1map" is loaded
     When I disable Local Weather daily temperatures and verify the other temperature mod
     And I save and reload
     Then Local Weather daily temperatures stay disabled after reload

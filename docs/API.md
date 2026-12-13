@@ -25,7 +25,7 @@ Package ID: `iamkifojp.planetsmithlocalweather` (RimWorld 1.7)
 | Pocket map (`map.IsPocketMap`) | `N/A` (invalid tile) | `N/A` | `TryGetConditions`: `false`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.PocketMap`) |
 | Legacy save created without Planetsmith | `false` | `true` with the season phase only (`HasPotentialRainFactor = false`), or `false` where the tile has almost no seasonal temperature change | `TryGetConditions`: `true`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.ClimateUnavailable`) |
 
-> The settlement timing test covers `TryGetTileClimate` only. `TryGetSeason` during world generation is described from the code.
+> On Planetsmith 2.2.0, the settlement timing probe sampled both queries on three fixed seeds. During `BiomePass`, the season query returned a phase without a potential rain factor. At first NPC placement it returned both values. The probe observed no RNG drift.
 
 > **Known limit:** Colony maps created when a caravan settles or camps can run map generation off the main thread, where `LocalWeatherAPI` queries return `false` until the map is accessed on the main thread.
 
