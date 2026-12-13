@@ -13,6 +13,7 @@
     <Reference Include="Assembly-CSharp" HintPath="$(RimWorld17Dir)/Assembly-CSharp.dll" Private="false" />
     <Reference Include="Planetsmith" HintPath="$(PlanetsmithDir)/Planetsmith.dll" Private="false" />
     <Reference Include="UnityStubs" HintPath="$(RimWorld17Dir)/UnityStubs.dll" Private="false" />
+    <Reference Include="Waylith" HintPath="$(RimWorld17Dir)/Waylith.dll" Private="false" />
     <Reference Include="RimWorks.Pickle" HintPath="$(PickleDir)/RimWorks.Pickle.dll" Private="false" />
     <Reference Include="RimWorks.Pickle.Core" HintPath="$(PickleDir)/RimWorks.Pickle.Core.dll" Private="false" />
     <Reference Include="RimWorks.Pickle.Host.RimWorld" HintPath="$(PickleDir)/RimWorks.Pickle.Host.RimWorld.dll" Private="false" />

@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 · 14 December 2026
 
 ### Added
 
+- Published public API, compatibility, and release verification documentation in [docs/API.md](docs/API.md), [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md), and [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
+- Added release-gate verification suites covering the 6-archetype elapsed weather matrix, 4-preset hourly farming/exposure evaluation, real-pointer HUD tooltip hover, DLC and third-party mod compatibility, warmed 1-map and 3-map performance profiling, paired real-time survival, and full save lifecycle (`add`, legacy non-Planetsmith save, Odyssey orbit/pocket removal, Location Matters removal).
 - Added the RimWorld 1.7 mod scaffold, with Harmony and Planetsmith declared as required dependencies.
 - Added .NET 10 builds for the runtime and separate Pickle steps, plus a main-menu startup smoke test.
 - Added a map-free internal reader for Planetsmith tile climate, with per-field availability and static caching tied to the active world.
@@ -21,6 +23,10 @@
 - Added a setting for local day and night temperatures, and a Terrain tab row where the difference is noticeable.
 - Added Balanced, Gentle and API-only presets, together with advanced weather controls, independent developer diagnostics and section resets. Advanced day–night controls stay within the tested Balanced limits.
 - Added the public read-only Local Weather API v1 for tile climate, season, live conditions and intended modifiers. The API-only preset keeps these queries available with neutral gameplay factors.
+
+### Changed
+
+- Updated mod metadata and assembly version to `1.0.0` with a player-facing description for the `Balanced`, `Gentle`, `API only`, and `Custom` presets.
 
 ### Fixed
 
@@ -48,4 +54,8 @@
 
 - Task 08 passed 3,532 climate checks and windowed Pickle on Core (6/6), Odyssey (3/3) and Location Matters (2/2). Core covered legacy settings, zero strengths, both reset paths and API-only play through a save reload.
 - The independent consumer passed with Local Weather installed and with it absent.
-- The Task 08 review follow-up passed windowed Pickle on Core (6/6). A colony saved with Local Weather loaded, ran and saved again with the mod removed.
+- Task 08 review follow-up passed windowed Pickle on Core (6/6). A colony saved with Local Weather loaded, ran and saved again with the mod removed.
+- Task 09 release gate passed on macOS arm64 (`RimWorld 1.7.5028 rev893`, Planetsmith `2.0.1`, Harmony `3.0.5.0`):
+  - 100% settlement parity across `API-only` and `Balanced` with and without `Location Matters`.
+  - Core full regression and 6-archetype 60d/5y weather matrix (`9/9`), watch-mode real-pointer HUD tooltip and dual-row Terrain UI (`1/1`), Odyssey (`4/4`), Anomaly (`4/4`), Dubs Bad Hygiene `3.2.3260` (`4/4`), Location Matters + DBH (`3/3`), Alpha Biomes + Weather Reimagined (`2/2`), and `Tilt the Planet!` (`2/2` with Local Weather daily temperatures off).
+  - Paired warmed 1-map/3-map profiling (`0` measurable overhead, `0 B` in 200k `OffsetFromSunCycle` calls), paired real-time survival (`10/10` crops alive across all 4 sites, `0` thermal deaths), save lifecycle (add-to-save, legacy Core-only save, Odyssey/LM/Core removal), clean `1.0.0` allowlist zip packaging (`bd45f4e9f39f2d9609f2b38e050c738f58811659e0ba494586d2b0c439d534e8`), and staged production boot verification.

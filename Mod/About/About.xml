@@ -3,11 +3,19 @@
   <name>Planetsmith Local Weather</name>
   <author>iamkifojp</author>
   <packageId>iamkifojp.planetsmithlocalweather</packageId>
-  <modVersion>0.1.0</modVersion>
+  <modVersion>1.0.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>Development scaffold for local weather based on Planetsmith climate data.</description>
+  <description>Connects Planetsmith's world climate to your colony's local weather, coastal fog, and day-night temperature swings without altering biome generation, world rainfall totals, or NPC settlements.
+
+Features:
+- Seasonal rains in monsoon regions (wetter summers, drier winters) while preserving annual balance and fire/drought safeguards.
+- More frequent sea fog on cold-current coasts where the biome allows fog.
+- Location-driven day-night temperature swings (calmer on damp coasts, wider in dry continental interiors) with unchanged monthly averages and growing periods.
+- Plain-English landing previews on the Terrain tab and a live HUD weather hover tooltip.
+- Balanced, Gentle, API only, and Custom presets plus independent feature toggles.
+- Zero custom save data (safe to add or remove mid-save) and a read-only v1 API for other mods.</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>

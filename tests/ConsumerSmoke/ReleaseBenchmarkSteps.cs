@@ -1,0 +1,900 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+using PlanetsmithLocalWeather;
+using RimWorld;
+using RimWorld.Planet;
+using RimWorks.Pickle;
+using UnityEngine;
+using Verse;
+using Verse.Profile;
+
+namespace LocalWeatherConsumer;
+
+[PickleSteps]
+public static class ReleaseBenchmarkSteps
+{
+    private const string BetaSeed = "local-weather-parity-beta";
+    private const int MapSize = 75;
+    private static readonly string[] ParitySeeds =
+    [
+        "local-weather-parity-alpha",
+        "local-weather-parity-beta",
+        "local-weather-parity-gamma",
+    ];
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        DefaultIgnoreCondition = JsonIgnoreCondition.Never,
+    };
+
+    private static bool LocalWeatherLoaded =>
+        ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") != null;
+
+    private static bool PlanetsmithLoaded =>
+        ModLister.GetActiveModWithIdentifier("aspctt.planetsmith") != null;
+
+    // ---- Reflection bridges for optional Planetsmith & Local Weather ----
+
+    private static object? PushDefaultPlanetsmithPending()
+    {
+        if (!PlanetsmithLoaded)
+            return null;
+        Type? paramType = FindType("Planetsmith.PlanetsmithWorldParameters");
+        Type? settingsType = FindType("Planetsmith.PlanetsmithWorldSettings");
+        PropertyInfo? pendingProp = paramType?.GetProperty("Pending", BindingFlags.Public | BindingFlags.Static);
+        if (pendingProp == null || settingsType == null)
+            return null;
+        object? previous = pendingProp.GetValue(null);
+        pendingProp.SetValue(null, Activator.CreateInstance(settingsType));
+        return previous;
+    }
+
+    private static void PopPlanetsmithPending(object? previous)
+    {
+        if (!PlanetsmithLoaded)
+            return;
+        Type? paramType = FindType("Planetsmith.PlanetsmithWorldParameters");
+        PropertyInfo? pendingProp = paramType?.GetProperty("Pending", BindingFlags.Public | BindingFlags.Static);
+        pendingProp?.SetValue(null, previous);
+    }
+
+    private static (float[]? Monsoon, float[]? Coastal, float[]? Continentality, float[]? Aridity) ReadPlanetsmithArrays()
+    {
+        Type? cache = FindType("Planetsmith.Generation.PlanetsmithClimateCache");
+        if (cache == null)
+            return default;
+        return (
+            GetArray(cache, "MonsoonStrength"),
+            GetArray(cache, "CoastalAnomaly"),
+            GetArray(cache, "Continentality"),
+            GetArray(cache, "AridityIndex")
+        );
+
+        static float[]? GetArray(Type t, string name) =>
+            t.GetProperty(name, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null) as float[];
+    }
+
+    private static Type? FindType(string fullName)
+    {
+        foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            Type? t = asm.GetType(fullName, throwOnError: false);
+            if (t != null)
+                return t;
+        }
+        return null;
+    }
+
+    private static float SwingFactorFormula(float continentality, float aridity)
+    {
+        float damp = Mathf.Clamp01(aridity / 0.8f);
+        float raw = 0.65f + 0.60f * continentality + 0.20f * (1f - damp);
+        return Math.Clamp(raw, 0.85f, 1.15f);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void DisableDiagnosticsForBenchmark()
+    {
+        Type? modType = FindType("PlanetsmithLocalWeather.LocalWeatherMod");
+        PropertyInfo? settingsProp = modType?.GetProperty("Settings", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        object? settings = settingsProp?.GetValue(null);
+        if (settings == null)
+            return;
+        FieldInfo? diagField = settings.GetType().GetField("Diagnostics", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+        diagField?.SetValue(settings, false);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string DescribeLocalWeatherState()
+    {
+        CapabilitySnapshot caps = LocalWeatherAPI.Capabilities;
+        return $"v{LocalWeatherAPI.ApiVersion} active={caps.Active}";
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void AssertLocalWeatherOnMaps(PickleContext ctx)
+    {
+        ctx.Assert(LocalWeatherAPI.ApiVersion == 1, "Expected LocalWeatherAPI v1.");
+        foreach (Map map in Find.Maps)
+        {
+            ctx.Assert(LocalWeatherAPI.TryGetTileClimate(map.Tile, out TileClimate climate) &&
+                       climate.Has(ClimateFields.AnnualRainfall | ClimateFields.AnnualTemperature),
+                $"Expected tile climate on map {map.Tile}.");
+            ctx.Assert(LocalWeatherAPI.TryGetConditions(map, out Conditions cond) && !string.IsNullOrEmpty(cond.WeatherDefName),
+                $"Expected live conditions on map {map.Tile}.");
+            ctx.Assert(LocalWeatherAPI.TryGetModifiers(map, WeatherDef.Named("Rain"), out Modifiers mods),
+                $"Expected live modifiers on map {map.Tile}.");
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void AssertClimateUnavailableOnMaps(PickleContext ctx)
+    {
+        foreach (Map map in Find.Maps)
+        {
+            ctx.Assert(!LocalWeatherAPI.TryGetTileClimate(map.Tile, out _),
+                $"Expected climate unavailable without Planetsmith cache on map {map.Tile}.");
+            ctx.Assert(LocalWeatherAPI.TryGetModifiers(map, WeatherDef.Named("Rain"), out Modifiers mods) &&
+                       mods.WeatherFactor == 1f && mods.DailySwingFactor == 1f,
+                $"Expected neutral modifiers without Planetsmith cache on map {map.Tile}, got {mods}.");
+        }
+    }
+
+    // ---- 1. Performance benchmark saves & runs ----
+
+    [Then("I create 1-map and 3-map benchmark saves on {string}", TimeoutSeconds = 170)]
+    public static async Task CreateBenchmarkSaves(PickleContext ctx, string seed)
+    {
+        List<PlanetTile> tiles = await StartWorldAndPickThreeMaps(ctx, seed);
+        GameDataSaveLoader.SaveGame("perf-1map");
+        await ctx.WaitFrames(2);
+
+        for (int i = 1; i < tiles.Count; i++)
+        {
+            SettleUtility.AddNewHome(tiles[i], Faction.OfPlayer);
+            GetOrGenerateMapUtility.GetOrGenerateMap(tiles[i], new IntVec3(MapSize, 1, MapSize), null);
+        }
+        ctx.Require(Find.Maps.Count == 3, $"Expected 3 maps, got {Find.Maps.Count}.");
+        GameDataSaveLoader.SaveGame("perf-3map");
+        await ctx.WaitFrames(2);
+        Log.Message($"[Local Weather perf] Created perf-1map (tile {tiles[0].tileId}) and perf-3map (tiles {string.Join(",", tiles.Select(t => t.tileId))}).");
+    }
+
+    private static List<double>? pendingWorldGenMs;
+    private static PerfColonyResult? pendingOneMap;
+
+    [Then("I measure 30% worldgen timing across three parity seeds", TimeoutSeconds = 180)]
+    public static void MeasureWorldGen(PickleContext ctx)
+    {
+        if (LocalWeatherLoaded)
+            DisableDiagnosticsForBenchmark();
+
+        List<double> worldGenMs = [];
+        foreach (string seed in ParitySeeds)
+        {
+            object? prevPending = PushDefaultPlanetsmithPending();
+            try
+            {
+                MemoryUtility.ClearAllMapsAndWorld();
+                Current.ProgramState = ProgramState.Entry;
+                Current.Game = new Game
+                {
+                    InitData = new GameInitData(),
+                    Scenario = ScenarioDefOf.Crashlanded.scenario,
+                };
+                Find.Scenario.PreConfigure();
+                Current.Game.storyteller = new Storyteller(StorytellerDefOf.Cassandra, DifficultyDefOf.Easy);
+                Rand.PushState(5122);
+                Stopwatch sw = Stopwatch.StartNew();
+                try
+                {
+                    Current.Game.World = WorldGenerator.GenerateWorld(0.3f, seed, OverallRainfall.Normal,
+                        OverallTemperature.Normal, OverallPopulation.Normal, LandmarkDensity.Normal);
+                }
+                finally
+                {
+                    sw.Stop();
+                    Rand.PopState();
+                }
+                worldGenMs.Add(sw.Elapsed.TotalMilliseconds);
+            }
+            finally
+            {
+                Find.World?.Dispose();
+                Current.Game = null;
+                Game.ClearCaches();
+                PopPlanetsmithPending(prevPending);
+            }
+        }
+        pendingWorldGenMs = worldGenMs;
+        Log.Message($"[Local Weather perf] worldgen 30% med={Percentile(worldGenMs, 0.5):F1}ms ({string.Join(", ", worldGenMs.Select(m => $"{m:F1}"))})");
+    }
+
+    [Then("I measure warmed colony tick performance for {int} map", TimeoutSeconds = 180)]
+    public static void MeasureOneMapPerf(PickleContext ctx, int expectedMaps)
+    {
+        if (LocalWeatherLoaded)
+            DisableDiagnosticsForBenchmark();
+        pendingOneMap = BenchmarkLoadedMaps(ctx, expectedMaps);
+        Log.Message($"[Local Weather perf] {expectedMaps}-map med={pendingOneMap.MedianTickMs:F4}ms p95={pendingOneMap.P95TickMs:F4}ms alloc/tick={pendingOneMap.BytesPerTick:F1}B");
+    }
+
+    [Then("I measure warmed colony tick performance for {int} maps and write the benchmark report", TimeoutSeconds = 180)]
+    public static void MeasureThreeMapPerfAndReport(PickleContext ctx, int expectedMaps)
+    {
+        string modeLabel = "Absent";
+        if (LocalWeatherLoaded)
+        {
+            DisableDiagnosticsForBenchmark();
+            modeLabel = DescribeLocalWeatherState();
+        }
+
+        PerfColonyResult threeMap = BenchmarkLoadedMaps(ctx, expectedMaps);
+        List<double> worldGenMs = pendingWorldGenMs ?? [];
+        PerfColonyResult oneMap = pendingOneMap ?? threeMap;
+
+        Map sampleMap = Find.Maps[0];
+        MethodInfo oddsMethod = typeof(WeatherDecider).GetMethod("CurrentWeatherCommonality", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        WeatherDef rain = WeatherDef.Named("Rain");
+        double oddsSink = 0;
+        for (int i = 0; i < 2000; i++)
+            oddsSink += (float)oddsMethod.Invoke(sampleMap.weatherDecider, [rain])!;
+        long oddsAllocBefore = GC.GetAllocatedBytesForCurrentThread();
+        Stopwatch oddsSw = Stopwatch.StartNew();
+        for (int i = 0; i < 200000; i++)
+            oddsSink += (float)oddsMethod.Invoke(sampleMap.weatherDecider, [rain])!;
+        oddsSw.Stop();
+        long oddsAlloc = GC.GetAllocatedBytesForCurrentThread() - oddsAllocBefore;
+
+        float sunSink = 0f;
+        PlanetTile sampleTile = sampleMap.Tile;
+        for (int i = 0; i < 2000; i++)
+            sunSink += GenTemperature.OffsetFromSunCycle(i, sampleTile);
+        long sunAllocBefore = GC.GetAllocatedBytesForCurrentThread();
+        Stopwatch sunSw = Stopwatch.StartNew();
+        for (int i = 0; i < 200000; i++)
+            sunSink += GenTemperature.OffsetFromSunCycle(i, sampleTile);
+        sunSw.Stop();
+        long sunAlloc = GC.GetAllocatedBytesForCurrentThread() - sunAllocBefore;
+
+        PerfReport report = new(
+            Mode: modeLabel,
+            LocalWeatherLoaded: LocalWeatherLoaded,
+            WorldGen30PctMs: worldGenMs,
+            WorldGenMedianMs: worldGenMs.Count > 0 ? Percentile(worldGenMs, 0.5) : 0.0,
+            OneMap: oneMap,
+            ThreeMap: threeMap,
+            WeatherOddsNsPerCall: oddsSw.Elapsed.TotalNanoseconds / 200000.0,
+            WeatherOddsAllocBytes: oddsAlloc,
+            OffsetFromSunCycleNsPerCall: sunSw.Elapsed.TotalNanoseconds / 200000.0,
+            OffsetFromSunCycleAllocBytes: sunAlloc,
+            Sink: oddsSink + sunSink);
+
+        string outPath = Path.Combine(GenFilePaths.SaveDataFolderPath, "perf-report.json");
+        File.WriteAllText(outPath, JsonSerializer.Serialize(report, JsonOptions));
+        Log.Message($"[Local Weather perf] {modeLabel} | worldgen med={report.WorldGenMedianMs:F1}ms | " +
+                    $"1-map med={oneMap.MedianTickMs:F4}ms p95={oneMap.P95TickMs:F4}ms p99={oneMap.P99TickMs:F4}ms alloc/tick={oneMap.BytesPerTick:F1}B | " +
+                    $"3-map med={threeMap.MedianTickMs:F4}ms p95={threeMap.P95TickMs:F4}ms p99={threeMap.P99TickMs:F4}ms alloc/tick={threeMap.BytesPerTick:F1}B | " +
+                    $"sun={report.OffsetFromSunCycleNsPerCall:F0}ns ({sunAlloc}B) odds={report.WeatherOddsNsPerCall:F0}ns");
+    }
+
+    private static PerfColonyResult BenchmarkLoadedMaps(PickleContext ctx, int expectedMaps)
+    {
+        ctx.Require(Find.Maps.Count == expectedMaps, $"Expected {expectedMaps} maps, got {Find.Maps.Count}.");
+
+        // Warmup 600 ticks
+        for (int i = 0; i < 600; i++)
+            Find.TickManager.DoSingleTick();
+
+        const int blocks = 3;
+        const int ticksPerBlock = 3000;
+        List<double> allTickMs = new(blocks * ticksPerBlock);
+        List<double> blockMedians = [];
+        List<long> blockAllocs = [];
+
+        for (int b = 0; b < blocks; b++)
+        {
+            List<double> blockTicks = new(ticksPerBlock);
+            long allocBefore = GC.GetTotalAllocatedBytes(precise: true);
+            for (int t = 0; t < ticksPerBlock; t++)
+            {
+                long t0 = Stopwatch.GetTimestamp();
+                Find.TickManager.DoSingleTick();
+                double ms = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+                blockTicks.Add(ms);
+                allTickMs.Add(ms);
+            }
+            long allocAfter = GC.GetTotalAllocatedBytes(precise: true);
+            blockMedians.Add(Percentile(blockTicks, 0.5));
+            blockAllocs.Add(Math.Max(0L, allocAfter - allocBefore));
+        }
+
+        double totalAlloc = blockAllocs.Sum();
+        return new PerfColonyResult(
+            Maps: expectedMaps,
+            MeasuredTicks: allTickMs.Count,
+            MedianTickMs: Percentile(allTickMs, 0.5),
+            MeanTickMs: allTickMs.Average(),
+            P95TickMs: Percentile(allTickMs, 0.95),
+            P99TickMs: Percentile(allTickMs, 0.99),
+            MaxTickMs: allTickMs.Max(),
+            BlockMediansMs: blockMedians,
+            BlockAllocatedBytes: blockAllocs,
+            BytesPerTick: totalAlloc / allTickMs.Count);
+    }
+
+    private static double Percentile(List<double> values, double p)
+    {
+        List<double> sorted = [.. values];
+        sorted.Sort();
+        int idx = Math.Clamp((int)Math.Round(p * (sorted.Count - 1)), 0, sorted.Count - 1);
+        return sorted[idx];
+    }
+
+    private sealed record PerfColonyResult(
+        int Maps, int MeasuredTicks, double MedianTickMs, double MeanTickMs, double P95TickMs, double P99TickMs, double MaxTickMs,
+        List<double> BlockMediansMs, List<long> BlockAllocatedBytes, double BytesPerTick);
+
+    private sealed record PerfReport(
+        string Mode, bool LocalWeatherLoaded, List<double> WorldGen30PctMs, double WorldGenMedianMs,
+        PerfColonyResult OneMap, PerfColonyResult ThreeMap,
+        double WeatherOddsNsPerCall, long WeatherOddsAllocBytes,
+        double OffsetFromSunCycleNsPerCall, long OffsetFromSunCycleAllocBytes,
+        double Sink);
+
+    // ---- 2. Paired real-time survival across four climate sites ----
+
+    [Then("I measure paired real-time survival across four climate sites and write the survival report", TimeoutSeconds = 360)]
+    public static async Task MeasureSurvival(PickleContext ctx)
+    {
+        string modeLabel = LocalWeatherLoaded ? DescribeLocalWeatherState() : "Absent";
+        Dictionary<string, PlanetTile> sites = [];
+
+        await GenerateWorldAndStartColony(ctx, BetaSeed, () =>
+        {
+            var (_, _, continentality, aridity) = ReadPlanetsmithArrays();
+            ctx.Require(continentality != null && aridity != null, "Expected Planetsmith climate arrays.");
+
+            PlanetLayer surface = Find.WorldGrid.Surface;
+            List<(PlanetTile Tile, Tile Data, float Factor, float Inland, float Arid)> forest = [];
+            List<(PlanetTile Tile, Tile Data, float Inland, float Arid)> desert = [];
+
+            for (int i = 0; i < surface.TilesCount; i++)
+            {
+                PlanetTile tile = new(i);
+                Tile data = surface.Tiles[i];
+                if (data.WaterCovered || !TileFinder.IsValidTileForNewSettlement(tile))
+                    continue;
+                float c = continentality![i];
+                float a = aridity![i];
+                if (!float.IsFinite(c) || !float.IsFinite(a))
+                    continue;
+                if (data.PrimaryBiome == BiomeDefOf.TemperateForest)
+                    forest.Add((tile, data, SwingFactorFormula(c, a), c, a));
+                else if (data.PrimaryBiome == BiomeDefOf.Desert)
+                    desert.Add((tile, data, c, a));
+            }
+
+            sites["temperate coast"] = forest.OrderBy(t => t.Factor).ThenBy(t => Math.Abs(t.Data.temperature - 12f)).First().Tile;
+            sites["temperate interior"] = forest.OrderByDescending(t => t.Factor).ThenBy(t => Math.Abs(t.Data.temperature - 12f)).First().Tile;
+            sites["frost margin"] = forest.OrderBy(t => t.Data.temperature).First().Tile;
+            sites["desert interior"] = desert.OrderByDescending(t => t.Inland).ThenBy(t => t.Arid).First().Tile;
+
+            return sites["temperate coast"];
+        });
+
+        List<SurvivalSetup> setups = [];
+        foreach (var (name, tile) in sites)
+        {
+            Map map = Current.Game.FindMap(tile);
+            if (map == null)
+            {
+                SettleUtility.AddNewHome(tile, Faction.OfPlayer);
+                map = GetOrGenerateMapUtility.GetOrGenerateMap(tile, new IntVec3(MapSize, 1, MapSize), null);
+            }
+            setups.Add(BuildSurvivalRig(ctx, name, map));
+        }
+
+        // Create two caravans: one away on a mapless tile, one on temperate coast's tile.
+        PlanetTile awayTile = sites["frost margin"];
+        PlanetLayer surf = Find.WorldGrid.Surface;
+        for (int i = 0; i < surf.TilesCount; i++)
+        {
+            PlanetTile t = new(i);
+            if (!surf.Tiles[i].WaterCovered && Current.Game.FindMap(t) == null && TileFinder.IsValidTileForNewSettlement(t))
+            {
+                awayTile = t;
+                break;
+            }
+        }
+        Pawn awayCaravanPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+        Caravan awayCaravan = CaravanMaker.MakeCaravan([awayCaravanPawn], Faction.OfPlayer, awayTile, addToWorldPawnsIfNotAlready: true);
+        Thing mealsAway = ThingMaker.MakeThing(ThingDefOf.MealSurvivalPack);
+        mealsAway.stackCount = 20;
+        CaravanInventoryUtility.GiveThing(awayCaravan, mealsAway);
+
+        Pawn localCaravanPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+        Caravan localCaravan = CaravanMaker.MakeCaravan([localCaravanPawn], Faction.OfPlayer, sites["temperate coast"], addToWorldPawnsIfNotAlready: true);
+        Thing mealsLocal = ThingMaker.MakeThing(ThingDefOf.MealSurvivalPack);
+        mealsLocal.stackCount = 20;
+        CaravanInventoryUtility.GiveThing(localCaravan, mealsLocal);
+        await ctx.WaitFrames(2);
+
+        // Run two 2-day (120,000-tick) real-tick windows in RimWorld's 60-day year: Midsummer (day 20) and AutumnShoulder (day 40).
+        List<SurvivalWindowResult> windows = [];
+        int baseTick = Find.TickManager.TicksGame;
+        foreach (var window in new[] { ("Midsummer", 20), ("AutumnShoulder", 40) })
+        {
+            int startTick = baseTick + window.Item2 * GenDate.TicksPerDay;
+            Find.TickManager.DebugSetTicksGame(startTick);
+            Find.World.tileTemperatures.ClearCaches();
+            Find.World.gameConditionManager.ActiveConditions.Clear();
+            foreach (SurvivalSetup s in setups)
+            {
+                s.Map.gameConditionManager.ActiveConditions.Clear();
+                foreach (Fire fire in s.Map.listerThings.ThingsOfDef(ThingDefOf.Fire).OfType<Fire>().ToList())
+                    fire.Destroy();
+                foreach (Room r in s.Map.regionGrid.AllRooms)
+                    r.TempTracker.EqualizeTemperature();
+                s.Map.skyManager.SkyManagerUpdate();
+                PlantFreshCrops(s);
+                ResetPawnVitals(s.OutdoorPawn);
+                ResetPawnVitals(s.IndoorPawn);
+                s.GeneratorFuel?.Refuel(75f);
+            }
+            ResetPawnVitals(awayCaravanPawn);
+            ResetPawnVitals(localCaravanPawn);
+
+            Dictionary<string, SurvivalSiteAccumulator> acc = setups.ToDictionary(s => s.Name, _ => new SurvivalSiteAccumulator());
+            double awayCaravanMin = double.MaxValue, awayCaravanMax = double.MinValue;
+            double localCaravanMin = double.MaxValue, localCaravanMax = double.MinValue;
+
+            const int totalWindowTicks = 120000; // 48 game hours
+            for (int t = 0; t < totalWindowTicks; t++)
+            {
+                Find.TickManager.DoSingleTick();
+                if (t % 250 == 0)
+                {
+                    foreach (SurvivalSetup s in setups)
+                    {
+                        s.Map.skyManager.SkyManagerUpdate();
+                        SurvivalSiteAccumulator a = acc[s.Name];
+                        float outC = s.Map.mapTemperature.OutdoorTemp;
+                        float inC = s.Room.Temperature;
+                        a.OutdoorSamples++;
+                        a.OutdoorSum += outC;
+                        a.OutdoorMin = Math.Min(a.OutdoorMin, outC);
+                        a.OutdoorMax = Math.Max(a.OutdoorMax, outC);
+                        a.IndoorSum += inC;
+                        a.IndoorMin = Math.Min(a.IndoorMin, inC);
+                        a.IndoorMax = Math.Max(a.IndoorMax, inC);
+                        if (s.Heater.operatingAtHighPower)
+                            a.HeaterHighPowerSamples++;
+                        a.MaxOutdoorHypo = Math.Max(a.MaxOutdoorHypo, HediffSeverity(s.OutdoorPawn, HediffDefOf.Hypothermia));
+                        a.MaxOutdoorHeat = Math.Max(a.MaxOutdoorHeat, HediffSeverity(s.OutdoorPawn, HediffDefOf.Heatstroke));
+                        a.MaxIndoorHypo = Math.Max(a.MaxIndoorHypo, HediffSeverity(s.IndoorPawn, HediffDefOf.Hypothermia));
+                        a.MaxIndoorHeat = Math.Max(a.MaxIndoorHeat, HediffSeverity(s.IndoorPawn, HediffDefOf.Heatstroke));
+                    }
+                    awayCaravanMin = Math.Min(awayCaravanMin, awayCaravanPawn.AmbientTemperature);
+                    awayCaravanMax = Math.Max(awayCaravanMax, awayCaravanPawn.AmbientTemperature);
+                    localCaravanMin = Math.Min(localCaravanMin, localCaravanPawn.AmbientTemperature);
+                    localCaravanMax = Math.Max(localCaravanMax, localCaravanPawn.AmbientTemperature);
+                }
+                if (t % 5000 == 0)
+                {
+                    foreach (SurvivalSetup s in setups)
+                    {
+                        TopUpNeeds(s.OutdoorPawn);
+                        TopUpNeeds(s.IndoorPawn);
+                        s.GeneratorFuel?.Refuel(75f);
+                    }
+                    TopUpNeeds(awayCaravanPawn);
+                    TopUpNeeds(localCaravanPawn);
+                }
+                if (t > 0 && t % 10000 == 0)
+                    await ctx.WaitFrames(1);
+            }
+
+            List<SurvivalSiteSummary> siteSummaries = [];
+            foreach (SurvivalSetup s in setups)
+            {
+                SurvivalSiteAccumulator a = acc[s.Name];
+                int aliveCrops = s.Crops.Count(p => !p.Destroyed && p.Spawned);
+                double meanGrowth = aliveCrops > 0 ? s.Crops.Where(p => !p.Destroyed && p.Spawned).Average(p => p.Growth) : 0.0;
+                siteSummaries.Add(new SurvivalSiteSummary(
+                    Site: s.Name,
+                    TileId: s.Map.Tile.tileId,
+                    OutdoorMinC: a.OutdoorMin,
+                    OutdoorMeanC: a.OutdoorSum / a.OutdoorSamples,
+                    OutdoorMaxC: a.OutdoorMax,
+                    IndoorMinC: a.IndoorMin,
+                    IndoorMeanC: a.IndoorSum / a.OutdoorSamples,
+                    IndoorMaxC: a.IndoorMax,
+                    HeaterHighPowerPct: 100.0 * a.HeaterHighPowerSamples / a.OutdoorSamples,
+                    AliveCrops: aliveCrops,
+                    TotalCrops: s.Crops.Count,
+                    MeanCropGrowth: meanGrowth,
+                    OutdoorPawnDead: s.OutdoorPawn.Dead,
+                    IndoorPawnDead: s.IndoorPawn.Dead,
+                    MaxOutdoorHypothermia: a.MaxOutdoorHypo,
+                    MaxOutdoorHeatstroke: a.MaxOutdoorHeat,
+                    MaxIndoorHypothermia: a.MaxIndoorHypo,
+                    MaxIndoorHeatstroke: a.MaxIndoorHeat));
+            }
+            windows.Add(new SurvivalWindowResult(window.Item1, siteSummaries, awayCaravanMin, awayCaravanMax, localCaravanMin, localCaravanMax));
+        }
+
+        if (!awayCaravan.Destroyed)
+            awayCaravan.Destroy();
+        if (!localCaravan.Destroyed)
+            localCaravan.Destroy();
+        await ctx.WaitFrames(2);
+
+        SurvivalReport report = new(modeLabel, LocalWeatherLoaded, windows);
+        string outPath = Path.Combine(GenFilePaths.SaveDataFolderPath, "survival-report.json");
+        File.WriteAllText(outPath, JsonSerializer.Serialize(report, JsonOptions));
+        foreach (var w in windows)
+        {
+            foreach (var s in w.Sites)
+            {
+                Log.Message($"[Local Weather survival] {modeLabel} {w.Window} {s.Site} ({s.TileId}): " +
+                            $"out={s.OutdoorMinC:F1}..{s.OutdoorMaxC:F1}C in={s.IndoorMinC:F1}..{s.IndoorMaxC:F1}C " +
+                            $"heater={s.HeaterHighPowerPct:F0}% crops={s.AliveCrops}/{s.TotalCrops} (g={s.MeanCropGrowth:F3}) " +
+                            $"hypo={s.MaxOutdoorHypothermia:F3} heat={s.MaxOutdoorHeatstroke:F3} dead={s.OutdoorPawnDead}/{s.IndoorPawnDead}");
+            }
+        }
+    }
+
+    private sealed record SurvivalSetup(
+        string Name, Map Map, List<(IntVec3 Cell, ThingDef Def)> CropSlots, List<Plant> Crops,
+        Pawn OutdoorPawn, Pawn IndoorPawn, Room Room, CompTempControl Heater, CompRefuelable? GeneratorFuel);
+
+    private static SurvivalSetup BuildSurvivalRig(PickleContext ctx, string name, Map map)
+    {
+        IntVec3 center = new(map.Size.x / 2, 0, map.Size.z / 2);
+        // Pick a clear 11x11 pad near center.
+        IntVec3 origin = center;
+        foreach (IntVec3 c in CellRect.CenteredOn(center, 15))
+        {
+            if (c.x < 6 || c.z < 6 || c.x > map.Size.x - 12 || c.z > map.Size.z - 12)
+                continue;
+            bool ok = true;
+            for (int dx = 0; dx < 10 && ok; dx++)
+                for (int dz = 0; dz < 10 && ok; dz++)
+                {
+                    IntVec3 p = new(c.x + dx, 0, c.z + dz);
+                    if (!p.Standable(map))
+                        ok = false;
+                }
+            if (ok)
+            {
+                origin = c;
+                break;
+            }
+        }
+
+        // Clear existing things in the 10x10 area.
+        for (int dx = 0; dx < 10; dx++)
+        {
+            for (int dz = 0; dz < 10; dz++)
+            {
+                IntVec3 cell = new(origin.x + dx, 0, origin.z + dz);
+                foreach (Thing t in cell.GetThingList(map).ToList())
+                {
+                    if (t.def.destroyable)
+                        t.Destroy();
+                }
+                map.roofGrid.SetRoof(cell, null);
+                map.terrainGrid.SetTerrain(cell, TerrainDefOf.Soil);
+            }
+        }
+
+        // Build 5x5 walled roofed room at (origin.x..origin.x+4, origin.z..origin.z+4).
+        ThingDef wallDef = ThingDefOf.Wall;
+        ThingDef stuff = ThingDef.Named("BlocksGranite");
+        ThingDef doorStuff = ThingDefOf.WoodLog;
+        for (int dx = 0; dx < 5; dx++)
+        {
+            for (int dz = 0; dz < 5; dz++)
+            {
+                IntVec3 cell = new(origin.x + dx, 0, origin.z + dz);
+                map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
+                bool edge = dx == 0 || dx == 4 || dz == 0 || dz == 4;
+                if (edge)
+                {
+                    ThingDef buildDef = (dx == 2 && dz == 4) ? ThingDefOf.Door : wallDef;
+                    Thing wall = ThingMaker.MakeThing(buildDef, buildDef == ThingDefOf.Door ? doorStuff : stuff);
+                    wall.SetFaction(Faction.OfPlayer);
+                    GenSpawn.Spawn(wall, cell, map);
+                }
+            }
+        }
+
+        // Generator outside at (origin.x + 1, origin.z - 2).
+        IntVec3 genCell = new(origin.x + 1, 0, origin.z - 2);
+        foreach (Thing t in genCell.GetThingList(map).ToList())
+            if (t.def.destroyable) t.Destroy();
+        Thing gen = ThingMaker.MakeThing(ThingDef.Named("WoodFiredGenerator"));
+        gen.SetFaction(Faction.OfPlayer);
+        GenSpawn.Spawn(gen, genCell, map);
+        CompRefuelable? genFuel = gen.TryGetComp<CompRefuelable>();
+        genFuel?.Refuel(75f);
+
+        for (int z = genCell.z; z <= origin.z + 2; z++)
+        {
+            IntVec3 conduitCell = new(origin.x + 2, 0, z);
+            if (conduitCell.GetFirstBuilding(map) == null)
+                GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.PowerConduit), conduitCell, map);
+        }
+        IntVec3 conduitConn = new(origin.x + 1, 0, genCell.z);
+        if (conduitConn.GetFirstBuilding(map) == null)
+            GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.PowerConduit), conduitConn, map);
+
+        IntVec3 heaterCell = new(origin.x + 2, 0, origin.z + 2);
+        Thing heaterThing = ThingMaker.MakeThing(ThingDef.Named("Heater"));
+        heaterThing.SetFaction(Faction.OfPlayer);
+        GenSpawn.Spawn(heaterThing, heaterCell, map);
+        CompTempControl heater = heaterThing.TryGetComp<CompTempControl>()!;
+        heater.TargetTemperature = 21f;
+
+        // Fence off an unroofed 2x5 garden at origin.x + 6..7, origin.z + 1..5 to protect from grazing wildlife.
+        for (int dx = 5; dx <= 8; dx++)
+        {
+            for (int dz = 0; dz <= 6; dz++)
+            {
+                if (dx == 5 || dx == 8 || dz == 0 || dz == 6)
+                {
+                    IntVec3 wallCell = new(origin.x + dx, 0, origin.z + dz);
+                    if (wallCell.GetFirstBuilding(map) == null)
+                    {
+                        Thing fence = ThingMaker.MakeThing(wallDef, stuff);
+                        fence.SetFaction(Faction.OfPlayer);
+                        GenSpawn.Spawn(fence, wallCell, map);
+                    }
+                }
+            }
+        }
+
+        map.powerNetManager.UpdatePowerNetsAndConnections_First();
+        map.regionAndRoomUpdater.RebuildAllRegionsAndRooms();
+        Room room = new IntVec3(origin.x + 1, 0, origin.z + 1).GetRoom(map);
+        ctx.Require(room != null && !room.PsychologicallyOutdoors, $"Expected enclosed room on {name}.");
+
+        Zone_Growing zone = new(map.zoneManager);
+        map.zoneManager.RegisterZone(zone);
+        List<(IntVec3 Cell, ThingDef Def)> cropSlots = [];
+        ThingDef rice = ThingDef.Named("Plant_Rice");
+        ThingDef potato = ThingDef.Named("Plant_Potato");
+        for (int dz = 1; dz <= 5; dz++)
+        {
+            IntVec3 c1 = new(origin.x + 6, 0, origin.z + dz);
+            IntVec3 c2 = new(origin.x + 7, 0, origin.z + dz);
+            zone.AddCell(c1);
+            zone.AddCell(c2);
+            cropSlots.Add((c1, rice));
+            cropSlots.Add((c2, potato));
+        }
+
+        Pawn outdoorPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+        GenSpawn.Spawn(outdoorPawn, new IntVec3(origin.x + 9, 0, origin.z + 2), map);
+        outdoorPawn.drafter.Drafted = true;
+
+        Pawn indoorPawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+        GenSpawn.Spawn(indoorPawn, new IntVec3(origin.x + 1, 0, origin.z + 2), map);
+        indoorPawn.drafter.Drafted = true;
+
+        return new SurvivalSetup(name, map, cropSlots, [], outdoorPawn, indoorPawn, room!, heater, genFuel);
+    }
+
+    private static void PlantFreshCrops(SurvivalSetup s)
+    {
+        foreach (Plant old in s.Crops)
+        {
+            if (!old.Destroyed)
+                old.Destroy();
+        }
+        s.Crops.Clear();
+        foreach (var (cell, def) in s.CropSlots)
+        {
+            Plant p = (Plant)GenSpawn.Spawn(def, cell, s.Map);
+            p.sown = true;
+            p.Growth = 0.10f;
+            s.Crops.Add(p);
+        }
+    }
+
+    private static void ResetPawnVitals(Pawn p)
+    {
+        if (p.Dead)
+            return;
+        foreach (Hediff h in p.health.hediffSet.hediffs.Where(h =>
+            h.def == HediffDefOf.Hypothermia || h.def == HediffDefOf.Heatstroke || h.def == HediffDefOf.Malnutrition).ToList())
+            p.health.RemoveHediff(h);
+        TopUpNeeds(p);
+    }
+
+    private static void TopUpNeeds(Pawn p)
+    {
+        if (p.Dead)
+            return;
+        if (p.needs?.food != null)
+            p.needs.food.CurLevelPercentage = 1f;
+        if (p.needs?.rest != null)
+            p.needs.rest.CurLevelPercentage = 1f;
+    }
+
+    private static float HediffSeverity(Pawn p, HediffDef def) =>
+        p.health.hediffSet.GetFirstHediffOfDef(def)?.Severity ?? 0f;
+
+    private sealed class SurvivalSiteAccumulator
+    {
+        internal int OutdoorSamples, HeaterHighPowerSamples;
+        internal double OutdoorSum, OutdoorMin = double.MaxValue, OutdoorMax = double.MinValue;
+        internal double IndoorSum, IndoorMin = double.MaxValue, IndoorMax = double.MinValue;
+        internal float MaxOutdoorHypo, MaxOutdoorHeat, MaxIndoorHypo, MaxIndoorHeat;
+    }
+
+    private sealed record SurvivalSiteSummary(
+        string Site, int TileId, double OutdoorMinC, double OutdoorMeanC, double OutdoorMaxC,
+        double IndoorMinC, double IndoorMeanC, double IndoorMaxC, double HeaterHighPowerPct,
+        int AliveCrops, int TotalCrops, double MeanCropGrowth,
+        bool OutdoorPawnDead, bool IndoorPawnDead,
+        float MaxOutdoorHypothermia, float MaxOutdoorHeatstroke, float MaxIndoorHypothermia, float MaxIndoorHeatstroke);
+
+    private sealed record SurvivalWindowResult(
+        string Window, List<SurvivalSiteSummary> Sites,
+        double AwayCaravanMinC, double AwayCaravanMaxC, double LocalCaravanMinC, double LocalCaravanMaxC);
+
+    private sealed record SurvivalReport(string Mode, bool LocalWeatherLoaded, List<SurvivalWindowResult> Windows);
+
+    // ---- 3. Save lifecycle helpers ----
+
+    [Then("Local Weather queries and modifiers are active on all maps")]
+    public static void CheckLocalWeatherOnAllMaps(PickleContext ctx)
+    {
+        ctx.Require(LocalWeatherLoaded, "Local Weather must be active.");
+        AssertLocalWeatherOnMaps(ctx);
+    }
+
+    [Then("I create and save a Core-only colony {string}", TimeoutSeconds = 170)]
+    public static async Task CreateCoreOnlySave(PickleContext ctx, string saveName)
+    {
+        await GenerateWorldAndStartColony(ctx, BetaSeed, () =>
+        {
+            PlanetLayer surface = Find.WorldGrid.Surface;
+            for (int i = 0; i < surface.TilesCount; i++)
+            {
+                PlanetTile t = new(i);
+                if (!surface.Tiles[i].WaterCovered && TileFinder.IsValidTileForNewSettlement(t))
+                    return t;
+            }
+            return new PlanetTile(0);
+        });
+        GameDataSaveLoader.SaveGame(saveName);
+        await ctx.WaitFrames(2);
+    }
+
+    [Then("missing Planetsmith climate fields stay safely unavailable")]
+    public static void CheckMissingPlanetsmithFields(PickleContext ctx)
+    {
+        ctx.Require(LocalWeatherLoaded, "Local Weather must be active.");
+        AssertClimateUnavailableOnMaps(ctx);
+    }
+
+    [Then("I create and save a Location Matters colony {string}", TimeoutSeconds = 170)]
+    public static async Task CreateLmColony(PickleContext ctx, string saveName)
+    {
+        await StartWorldAndPickThreeMaps(ctx, BetaSeed);
+        GameDataSaveLoader.SaveGame(saveName);
+        await ctx.WaitFrames(2);
+    }
+
+    // ---- Shared colony/world helpers ----
+
+    private static async Task<List<PlanetTile>> StartWorldAndPickThreeMaps(PickleContext ctx, string seed)
+    {
+        List<PlanetTile> picked = [];
+        await GenerateWorldAndStartColony(ctx, seed, () =>
+        {
+            var (monsoon, coastal, _, _) = ReadPlanetsmithArrays();
+            PlanetLayer surface = Find.WorldGrid.Surface;
+            PlanetTile north = PlanetTile.Invalid, south = PlanetTile.Invalid, coast = PlanetTile.Invalid;
+            float bestN = float.MinValue, bestS = float.MinValue, bestC = float.MaxValue;
+
+            for (int i = 0; i < surface.TilesCount; i++)
+            {
+                PlanetTile t = new(i);
+                Tile d = surface.Tiles[i];
+                if (d.WaterCovered || !TileFinder.IsValidTileForNewSettlement(t))
+                    continue;
+                float lat = Find.WorldGrid.LongLatOf(t).y;
+                float m = monsoon != null ? monsoon[i] : 0f;
+                float c = coastal != null ? coastal[i] : 0f;
+                if (d.PrimaryBiome == BiomeDefOf.TropicalRainforest && lat > 0f && m > bestN)
+                {
+                    bestN = m;
+                    north = t;
+                }
+                if (d.PrimaryBiome == BiomeDefOf.TropicalRainforest && lat < 0f && m > bestS)
+                {
+                    bestS = m;
+                    south = t;
+                }
+                if (d.PrimaryBiome == BiomeDefOf.TemperateForest && c < bestC)
+                {
+                    bestC = c;
+                    coast = t;
+                }
+            }
+
+            if (!south.Valid)
+            {
+                for (int i = 0; i < surface.TilesCount; i++)
+                {
+                    PlanetTile t = new(i);
+                    Tile d = surface.Tiles[i];
+                    if (!d.WaterCovered && TileFinder.IsValidTileForNewSettlement(t) && Find.WorldGrid.LongLatOf(t).y < 0f)
+                    {
+                        south = t;
+                        break;
+                    }
+                }
+            }
+            ctx.Require(north.Valid && south.Valid && coast.Valid, "Failed to find 3 benchmark tiles.");
+            picked.Add(north);
+            picked.Add(south);
+            picked.Add(coast);
+            return north;
+        });
+        return picked;
+    }
+
+    private static async Task GenerateWorldAndStartColony(PickleContext ctx, string seed, Func<PlanetTile> pickTile)
+    {
+        await ctx.WaitUntil(() => !LongEventHandler.AnyEventNowOrWaiting, 30f);
+        Game? previous = Current.Game;
+        object? previousPending = PushDefaultPlanetsmithPending();
+
+        LongEventHandler.QueueLongEvent(() =>
+        {
+            MemoryUtility.ClearAllMapsAndWorld();
+            Rand.PushState(5122);
+            try
+            {
+                Current.ProgramState = ProgramState.Entry;
+                Current.Game = new Game
+                {
+                    InitData = new GameInitData(),
+                    Scenario = ScenarioDefOf.Crashlanded.scenario,
+                };
+                Find.Scenario.PreConfigure();
+                Current.Game.storyteller = new Storyteller(StorytellerDefOf.Cassandra, DifficultyDefOf.Easy);
+                Current.Game.World = WorldGenerator.GenerateWorld(0.3f, seed, OverallRainfall.Normal,
+                    OverallTemperature.Normal, OverallPopulation.Normal, LandmarkDensity.Normal);
+                Find.GameInitData.startingTile = pickTile();
+                Find.GameInitData.mapSize = MapSize;
+                Find.Scenario.PostIdeoChosen();
+                PageUtility.InitGameStart();
+            }
+            finally
+            {
+                Rand.PopState();
+                PopPlanetsmithPending(previousPending);
+            }
+        }, "GeneratingMap", false, GameAndMapInitExceptionHandlers.ErrorWhileGeneratingMap);
+
+        await ctx.WaitUntil(() => Current.Game != null && !ReferenceEquals(Current.Game, previous) &&
+            Current.ProgramState == ProgramState.Playing && !LongEventHandler.AnyEventNowOrWaiting &&
+            Find.CurrentMap != null, 120f);
+        await ctx.WaitTicks(2);
+    }
+}
