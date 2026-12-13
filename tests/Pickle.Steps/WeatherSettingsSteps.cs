@@ -27,18 +27,35 @@ public static partial class WeatherOddsSteps
                 ctx.Assert(read.Preset == preset && read.Tuning == Settings.Tuning, $"Round-trip {preset}: got {read.Preset}, {read.Tuning}.");
             }
 
-            File.WriteAllText(SettingsPath, """
-                <SettingsBlock><ModSettings Class="PlanetsmithLocalWeather.LocalWeatherSettings">
-                  <seasonalRain>False</seasonalRain>
-                  <protectDroughts>False</protectDroughts>
-                  <showWeatherPreview>False</showWeatherPreview>
-                </ModSettings></SettingsBlock>
+            LocalWeatherSettings legacy = ReadSettingsText("""
+                <seasonalRain>False</seasonalRain>
+                <protectDroughts>False</protectDroughts>
+                <showWeatherPreview>False</showWeatherPreview>
                 """);
-            LocalWeatherSettings legacy = ReadSettingsFile();
             ctx.Assert(legacy is { Preset: WeatherPreset.Custom, SeasonalRain: false, CoastalFog: true,
                 DailyTemperature: true, ProtectLargeFires: true, ProtectDroughts: false,
                 ShowWeatherPreview: false, Diagnostics: true } && legacy.Tuning == WeatherTuning.Balanced,
                 $"Legacy opt-outs should survive with the old Balanced strength. Got {legacy.Preset}, {legacy.Tuning}.");
+
+            LocalWeatherSettings outdated = ReadSettingsText("<preset>Gentle</preset><rainContrast>0.4</rainContrast>");
+            ctx.Assert(outdated.Preset == WeatherPreset.Gentle && outdated.Tuning == WeatherTuning.Gentle,
+                $"A named preset should use its current strengths. Got {outdated.Preset}, {outdated.Tuning}.");
+
+            // Every toggle is missing here, as a toggle added by a later version would be.
+            LocalWeatherSettings apiOnly = ReadSettingsText("<preset>ApiOnly</preset>");
+            ctx.Assert(apiOnly is { Preset: WeatherPreset.ApiOnly, SeasonalRain: false, CoastalFog: false,
+                DailyTemperature: false, ShowWeatherPreview: false, Diagnostics: false } && apiOnly.Tuning == WeatherTuning.ApiOnly,
+                $"Settings missing from an API-only file should stay off. Got {apiOnly.Preset}, {apiOnly.Tuning}.");
+
+            LocalWeatherSettings unreadable = ReadSettingsText(
+                "<preset>Custom</preset><rainContrast>abc</rainContrast><maximumRainFactor /><maximumFogBoost>0.5</maximumFogBoost>");
+            ctx.Assert(unreadable.Preset == WeatherPreset.Custom &&
+                unreadable.Tuning == WeatherTuning.Balanced with { MaximumFogBoost = 0.5f },
+                $"An unreadable strength should use Balanced and keep the others. Got {unreadable.Preset}, {unreadable.Tuning}.");
+
+            LocalWeatherSettings unknown = ReadSettingsText("<preset>Unknown</preset><coastalFog>False</coastalFog>");
+            ctx.Assert(unknown is { Preset: WeatherPreset.Custom, CoastalFog: false, SeasonalRain: true },
+                $"An unknown preset should keep its own values as Custom. Got {unknown.Preset}.");
 
             Settings.ApplyPreset(WeatherPreset.Gentle);
             Settings.SetTuning(WeatherTuning.Gentle with { RainContrast = 0f, MaximumFogBoost = 0f, SwingIntensity = 0f });
@@ -47,6 +64,9 @@ public static partial class WeatherOddsSteps
             LocalWeatherSettings custom = ReadSettingsFile();
             ctx.Assert(custom.Preset == WeatherPreset.Custom && !custom.Diagnostics && custom.Tuning == Settings.Tuning,
                 $"Custom strengths, including zero, should survive round-trip. Got {custom.Preset}, {custom.Tuning}.");
+            string written = File.ReadAllText(SettingsPath);
+            ctx.Assert(written.Contains("<coastalFog>True</coastalFog>") && written.Contains("<maximumRainFactor>"),
+                "Custom should record values that match the defaults, so a later default change cannot alter them.");
         }
         finally
         {
@@ -173,6 +193,16 @@ public static partial class WeatherOddsSteps
         Map coast = Find.Maps.Single(IsCoast);
         ctx.Assert(Modifiers(ctx, coast, "Fog").WeatherFactor > 1f, "Reset should restore the normal coastal fog boost.");
         CheckOdds(ctx, coast, "after reset");
+    }
+
+    private static LocalWeatherSettings ReadSettingsText(string values)
+    {
+        File.WriteAllText(SettingsPath, $"""
+            <SettingsBlock><ModSettings Class="PlanetsmithLocalWeather.LocalWeatherSettings">
+            {values}
+            </ModSettings></SettingsBlock>
+            """);
+        return ReadSettingsFile();
     }
 
     private static LocalWeatherSettings ReadSettingsFile() =>

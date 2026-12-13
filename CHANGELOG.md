@@ -29,6 +29,7 @@
 - The weather-odds test fixture now requires recorded seasonal temperatures and the climate fields used to score a site.
 - The daily temperature hook reads just the two climate fields it needs. The Terrain preview includes both 5% boundaries, and settings describe when outdoor readings and pasture estimates update.
 - Earlier settings files keep their switches and inherit Balanced strengths. Custom values are validated on load, including explicit zero strengths.
+- Choosing API only, Gentle or Balanced now stays in effect when a later version adds settings or adjusts a preset. Custom setups keep all their own values, and an unreadable strength in the settings file falls back to Balanced.
 
 ### Verified · 13 December 2026
 
@@ -47,3 +48,4 @@
 
 - Task 08 passed 3,532 climate checks and windowed Pickle on Core (6/6), Odyssey (3/3) and Location Matters (2/2). Core covered legacy settings, zero strengths, both reset paths and API-only play through a save reload.
 - The independent consumer passed with Local Weather installed and with it absent.
+- The Task 08 review follow-up passed windowed Pickle on Core (6/6). A colony saved with Local Weather loaded, ran and saved again with the mod removed.

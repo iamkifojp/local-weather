@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Verse;
 
 namespace PlanetsmithLocalWeather;
@@ -46,33 +47,56 @@ internal sealed class LocalWeatherSettings : ModSettings
     public override void ExposeData()
     {
         base.ExposeData();
-        Scribe_Values.Look(ref SeasonalRain, "seasonalRain", true);
-        Scribe_Values.Look(ref CoastalFog, "coastalFog", true);
-        Scribe_Values.Look(ref DailyTemperature, "dailyTemperature", true);
-        Scribe_Values.Look(ref ProtectLargeFires, "protectLargeFires", true);
-        Scribe_Values.Look(ref ProtectDroughts, "protectDroughts", true);
-        Scribe_Values.Look(ref ShowWeatherPreview, "showWeatherPreview", true);
-        Scribe_Values.Look(ref Diagnostics, "diagnostics", true);
+        // Write every value, so changing a default later cannot alter a player's Custom settings.
+        Scribe_Values.Look(ref SeasonalRain, "seasonalRain", true, forceSave: true);
+        Scribe_Values.Look(ref CoastalFog, "coastalFog", true, forceSave: true);
+        Scribe_Values.Look(ref DailyTemperature, "dailyTemperature", true, forceSave: true);
+        Scribe_Values.Look(ref ProtectLargeFires, "protectLargeFires", true, forceSave: true);
+        Scribe_Values.Look(ref ProtectDroughts, "protectDroughts", true, forceSave: true);
+        Scribe_Values.Look(ref ShowWeatherPreview, "showWeatherPreview", true, forceSave: true);
+        Scribe_Values.Look(ref Diagnostics, "diagnostics", true, forceSave: true);
 
-        // Older files only contain the original toggles. Their strengths were always Balanced.
-        string presetName = Preset.ToString();
-        Scribe_Values.Look(ref presetName, "preset", nameof(WeatherPreset.Balanced));
+        string? presetName = Preset.ToString();
+        Scribe_Values.Look(ref presetName, "preset", null, forceSave: true);
         WeatherTuning defaults = WeatherTuning.Balanced;
-        var (contrast, rainMin, rainMax, fog, swing, swingMin, swingMax) = Tuning;
-        Scribe_Values.Look(ref contrast, "rainContrast", defaults.RainContrast);
-        Scribe_Values.Look(ref rainMin, "minimumRainFactor", defaults.MinimumRainFactor);
-        Scribe_Values.Look(ref rainMax, "maximumRainFactor", defaults.MaximumRainFactor);
-        Scribe_Values.Look(ref fog, "maximumFogBoost", defaults.MaximumFogBoost);
-        Scribe_Values.Look(ref swing, "swingIntensity", defaults.SwingIntensity);
-        Scribe_Values.Look(ref swingMin, "minimumSwingFactor", defaults.MinimumSwingFactor);
-        Scribe_Values.Look(ref swingMax, "maximumSwingFactor", defaults.MaximumSwingFactor);
+        WeatherTuning tuning = new(
+            Strength(Tuning.RainContrast, "rainContrast", defaults.RainContrast),
+            Strength(Tuning.MinimumRainFactor, "minimumRainFactor", defaults.MinimumRainFactor),
+            Strength(Tuning.MaximumRainFactor, "maximumRainFactor", defaults.MaximumRainFactor),
+            Strength(Tuning.MaximumFogBoost, "maximumFogBoost", defaults.MaximumFogBoost),
+            Strength(Tuning.SwingIntensity, "swingIntensity", defaults.SwingIntensity),
+            Strength(Tuning.MinimumSwingFactor, "minimumSwingFactor", defaults.MinimumSwingFactor),
+            Strength(Tuning.MaximumSwingFactor, "maximumSwingFactor", defaults.MaximumSwingFactor));
 
-        if (Scribe.mode == LoadSaveMode.LoadingVars)
+        if (Scribe.mode != LoadSaveMode.LoadingVars)
+            return;
+
+        Tuning = tuning.Normalize();
+        if (presetName == null)
         {
-            Tuning = new WeatherTuning(contrast, rainMin, rainMax, fog, swing, swingMin, swingMax).Normalize();
-            preset = Enum.TryParse(presetName, out WeatherPreset parsed) && Enum.IsDefined(parsed) ? parsed : WeatherPreset.Custom;
+            // Older files have no preset name if they hold Balanced or only the original toggles.
+            preset = WeatherPreset.Balanced;
             preset = Preset;
         }
+        else if (Enum.TryParse(presetName, out WeatherPreset parsed) && Enum.IsDefined(parsed) && parsed != WeatherPreset.Custom)
+        {
+            // A named preset means its current values, including settings added since the file was written.
+            ApplyPreset(parsed);
+        }
+        else
+        {
+            preset = WeatherPreset.Custom;
+        }
+    }
+
+    /// <summary>Reads as text because the game turns an unreadable number into 0, which would switch a feature off.</summary>
+    private static float Strength(float value, string label, float fallback)
+    {
+        string? text = value.ToString("G9", CultureInfo.InvariantCulture);
+        Scribe_Values.Look(ref text, label, null, forceSave: true);
+        if (Scribe.mode != LoadSaveMode.LoadingVars)
+            return value;
+        return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) ? parsed : fallback;
     }
 
     internal void ApplyPreset(WeatherPreset selection)
