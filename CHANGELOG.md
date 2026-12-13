@@ -5,6 +5,7 @@
 - Fixed missing seasonal rain and Terrain previews on Planetsmith 2.2.0 wet-world tiles with raw monsoon strengths above 1. The API returns the raw strength and keeps the derived rain share within 0–1. Verified the API, the rendered Terrain tab and live odds on a VeryHigh rainfall world.
 - Revalidated the Core regressions, R1b weather matrix and three paired survival profiles on Planetsmith 2.2.0 using the original sites and pass rules.
 - Verified compatibility, save lifecycle and the three individual DLC profiles on Planetsmith 2.2.0. Repeated warmed profiling measured a three-map overhead above the provisional target.
+- Added three-map call counts and within-process hook comparisons. The earlier slowdown did not track gameplay hooks. Repeat noise prevented a 1% verdict.
 
 ## 1.0.0 · 14 December 2026
 

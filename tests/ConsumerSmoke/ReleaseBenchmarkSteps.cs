@@ -331,6 +331,139 @@ public static class ReleaseBenchmarkSteps
                     $"sun={report.OffsetFromSunCycleNsPerCall:F0}ns ({sunAlloc}B) odds={report.WeatherOddsNsPerCall:F0}ns");
     }
 
+    private const string RuntimeOwner = "iamkifojp.planetsmithlocalweather";
+    private const string CounterOwner = RuntimeOwner + ".consumersmoke.r5";
+    private const int WarmTicks = 9000, SampleTicks = 9000;
+    private static int solarCalls, oddsCalls;
+    private static void CountSolar() => solarCalls++;
+    private static void CountOdds() => oddsCalls++;
+
+    private static object Snapshot() => new
+    {
+        Tick = GenTicks.TicksGame,
+        Maps = Find.Maps.Select(m => new
+        {
+            m.uniqueID,
+            Things = m.listerThings.AllThings.Count,
+            Pawns = m.mapPawns.AllPawnsSpawned.Count,
+            Colonists = m.mapPawns.FreeColonistsSpawned.Count,
+            Jobs = m.mapPawns.AllPawnsSpawned.GroupBy(p => p.CurJob?.def.defName ?? "Idle")
+                .ToDictionary(g => g.Key, g => g.Count()),
+            Weather = m.weatherManager.curWeather.defName
+        }).ToArray()
+    };
+
+    [Then("I run R5 block {int} in {string} mode", TimeoutSeconds = 60)]
+    public static void DiagnoseTicks(PickleContext ctx, int block, string mode)
+    {
+        ctx.Require(Find.Maps.Count == 3 && UnityData.IsInMainThread, "Expected three maps on main thread.");
+        // Count runs install prefixes in dedicated launches. Timed launches never install them.
+        bool count = mode == "Count";
+        bool remove = mode == "Removed";
+        ctx.Require(LocalWeatherLoaded || mode == "Fresh", "Only Fresh allows an absent mod.");
+        var targets = new[]
+        {
+            AccessTools.DeclaredMethod(typeof(GenTemperature), "OffsetFromSunCycle", [typeof(int), typeof(PlanetTile)]),
+            AccessTools.DeclaredMethod(typeof(WeatherDecider), "CurrentWeatherCommonality", [typeof(WeatherDef)])
+        };
+        static MethodInfo? Hook(MethodInfo target) =>
+            Harmony.GetPatchInfo(target)?.Postfixes.SingleOrDefault(p => p.owner == RuntimeOwner)?.PatchMethod;
+        static bool HasCounter(MethodInfo target) =>
+            Harmony.GetPatchInfo(target)?.Owners.Contains(CounterOwner) == true;
+
+        var hooks = targets.Select(Hook).ToArray();
+        ctx.Require(hooks.All(h => (h != null) == LocalWeatherLoaded) && !targets.Any(HasCounter),
+            "Unexpected initial hook set.");
+        var runtime = new Harmony(RuntimeOwner);
+        var counter = new Harmony(CounterOwner);
+        var settings = LocalWeatherLoaded
+            ? AccessTools.Property(FindType("PlanetsmithLocalWeather.LocalWeatherMod"), "Settings") : null;
+        object? original = settings?.GetValue(null);
+        try
+        {
+            if (LocalWeatherLoaded)
+            {
+                // Swap a temporary settings instance, leaving the saved settings object untouched.
+                Type type = original!.GetType();
+                string preset = mode switch
+                {
+                    "Count" or "Fresh" => AccessTools.Property(type, "Preset").GetValue(original)!.ToString()!,
+                    "Removed" => "ApiOnly",
+                    _ => mode
+                };
+                ctx.Require(preset is "ApiOnly" or "Balanced", $"Unexpected R5 preset {preset}.");
+                var apply = AccessTools.Method(type, "ApplyPreset");
+                object temporary = Activator.CreateInstance(type)!;
+                apply.Invoke(temporary, [Enum.Parse(apply.GetParameters()[0].ParameterType, preset)]);
+                settings!.SetValue(null, temporary);
+                DisableDiagnosticsForBenchmark();
+                ctx.Require(AccessTools.Field(type, "Diagnostics").GetValue(temporary) is false, "Diagnostics enabled.");
+            }
+            if (remove)
+                foreach (var target in targets)
+                    runtime.Unpatch(target, HarmonyPatchType.Postfix, RuntimeOwner);
+            if (count)
+            {
+                counter.Patch(targets[0], prefix: new HarmonyMethod(typeof(ReleaseBenchmarkSteps), nameof(CountSolar)));
+                counter.Patch(targets[1], prefix: new HarmonyMethod(typeof(ReleaseBenchmarkSteps), nameof(CountOdds)));
+            }
+            ctx.Require(targets.All(t => HasCounter(t) == count && (Hook(t) != null) == (LocalWeatherLoaded && !remove)),
+                "Unexpected R5 instrumentation.");
+            string state = LocalWeatherLoaded ? DescribeLocalWeatherState() : "Absent";
+            using var rng = Rand.Block(5122);
+            // Pickle advances a variable number of ticks while the loaded map fades in.
+            int initialTick = GenTicks.TicksGame;
+            var initial = Snapshot();
+            int[]? sun = count ? new int[WarmTicks + SampleTicks] : null;
+            int[]? odds = count ? new int[WarmTicks + SampleTicks] : null;
+            long[]? elapsed = count ? null : new long[WarmTicks + SampleTicks];
+            Run(0, WarmTicks);
+            var start = Snapshot();
+            Run(WarmTicks, WarmTicks + SampleTicks);
+            var report = new
+            {
+                Mode = mode, State = state, WarmTicks, Stopwatch.Frequency,
+                Initial = initial, Start = start, End = Snapshot(), Sun = sun, Odds = odds, Elapsed = elapsed
+            };
+            File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, $"r5-{block}.json"),
+                JsonSerializer.Serialize(report, JsonOptions));
+            ctx.Require(GenTicks.TicksGame == initialTick + WarmTicks + SampleTicks, "Incomplete tick block.");
+
+            void Run(int first, int end)
+            {
+                for (int i = first; i < end; i++)
+                {
+                    if (count)
+                    {
+                        solarCalls = oddsCalls = 0;
+                        Find.TickManager.DoSingleTick();
+                        sun![i] = solarCalls;
+                        odds![i] = oddsCalls;
+                    }
+                    else
+                    {
+                        long before = Stopwatch.GetTimestamp();
+                        Find.TickManager.DoSingleTick();
+                        elapsed![i] = Stopwatch.GetTimestamp() - before;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            settings?.SetValue(null, original);
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (count)
+                    counter.Unpatch(targets[i], HarmonyPatchType.Prefix, CounterOwner);
+                if (remove && Hook(targets[i]) == null)
+                    runtime.Patch(targets[i], postfix: new HarmonyMethod(hooks[i]));
+            }
+            ctx.Require(!targets.Any(HasCounter) && hooks.SequenceEqual(targets.Select(Hook)) &&
+                ReferenceEquals(settings?.GetValue(null), original), "R5 cleanup failed.");
+        }
+    }
+
     private static PerfColonyResult BenchmarkLoadedMaps(PickleContext ctx, int expectedMaps)
     {
         ctx.Require(Find.Maps.Count == expectedMaps, $"Expected {expectedMaps} maps, got {Find.Maps.Count}.");

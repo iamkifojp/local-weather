@@ -81,6 +81,58 @@ Paired differences are treatment minus Absent within each block. Ranges are the 
 Balanced weather selection commonality added a paired median 248 ns per call (231–337 ns) in the reflection-based microbenchmark. The solar offset hook added 102 ns (93–105 ns). The median paired worldgen difference was −11 ms (−174 to +196 ms). The [full performance comparison](../.local/task09-ps220/perf-comparison.txt) includes all individual values.
 
 
+### R5 three-map diagnosis · 14 December 2026
+
+**The gameplay hooks do not explain the prior 0.00600 ms gap at this resolution.** The same-state spread makes the 1% goal unresolvable here. Task 09 stays open. The largest repeatable pattern follows launch position. Every first block took about 0.104 ms per tick, whichever state ran first. Later blocks in those processes fell to about 0.020 ms. This points to process warmup or other run-order effects. The experiment cannot identify a particular compiler, scheduling or hardware mechanism.
+
+#### Protocol and controls
+
+The [rules recorded before timing](../IMPLEMENTATION_PLAN.md#r5-analysis-rules) use the prior paired microbenchmarks above. Windowed Core on RimWorld 1.7.5028 rev893 loaded Harmony, Core, Planetsmith 2.2.0, RimLogging, Pickle, optionally Local Weather, and ConsumerSmoke in that order. The mod runtime came from `da630ce`. The Steam client was unavailable to RimWorld. Initial counter attempt `pickle-mkv2u1ux` could not load Harmony and was stopped before any block or summary. For all retries and measurements the same installed Workshop dependencies were linked locally. The Planetsmith DLL matched the checkout (SHA-256 prefix `b7319d9a`). Successful logs contained Steam initialization and Unity shutdown allocation warnings. Neither is a measure of per-tick allocation.
+
+Each profile used a copy of the matching `.local/task09-ps220/perf-*/Config` (API-only for switches) and the Absent `perf-3map.rws` (SHA-256 `06ca621e82c23ed65d7cc3c626dc1455595936c908a8375f3abde850ca367c83`). Pickle seed 5122, fast mode, one game at a time. Before each block Pickle reloaded the save. The step then applied the condition, disabled diagnostics and reset Verse RNG to 5122 for 9,000 warmup and 9,000 measured calls to `DoSingleTick`. Each block restored settings and patches in a finally block. [Local evidence](../.local/task09-r5-diagnosis/) contains the runner, profiles, Pickle logs and `<profile>/r5-<block>.json` with 18,000 ordered count or stopwatch buckets and per-map snapshots before warmup, before measurement and at the end. Divide elapsed values by Frequency for seconds. No trimming or discarded completed blocks.
+
+#### Call counts
+
+Separate `@r5-count` launches used test-only Harmony prefixes and no stopwatch. API-only `pickle-4bm9gv2j` and Balanced `pickle-f8way2d2` each recorded 480 solar calls and 10 weather calls over the measured 9,000 ticks. Both began at game tick 29. Prefixes were removed and checked before exit. Timing used fresh processes without counters.
+
+| Hook | Calls/tick median, mean, p95, max | API-only ns/call → mean ns/tick | Balanced ns/call → mean ns/tick |
+|---|---|---|---|
+| GenTemperature.OffsetFromSunCycle | 0, 0.053333, 0, 4 | 15.83625 → 0.8446 | 101.85850 → 5.4325 |
+| WeatherDecider.CurrentWeatherCommonality | 0, 0.001111, 0, 10 | 0.53625 → 0.0006 | 248.22775 → 0.2758 |
+
+Mean counts times prior median paired increments give **0.845 ns/tick for API-only and 5.708 ns/tick for Balanced**. Even the latter is under 1% of the 800 ns budget and under 0.1% of the 6,000 ns observed gap. This estimates direct work only. The reflection-based odds loop had a noisy API-only increment spanning zero. The sum of mean costs does not predict the exact median or indirect simulation changes.
+
+#### Within-process switches
+
+Each row is one fresh launch of `@r5-switch-1`, `-2` or `-3`. R keeps Local Weather loaded in API-only with just the two gameplay postfixes removed. A has both hooks in API-only and B has both in Balanced. Units below are µs/tick. Differences compare the averages of each state's two block medians within the launch.
+
+| Pickle run | Order | Six block medians in order | A−R | B−R |
+|---|---|---|---:|---:|
+| `pickle-kuflt0y0` | RABRAB | 104.958, 84.7705, 20.375, 19.625, 20.375, 19.833 | −9.71875 | −42.1875 |
+| `pickle-s76vsbm4` | ABRABR | 103.333, 27.750, 20.541, 20.208, 20.958, 19.834 | +41.583 | +4.1665 |
+| `pickle-5eoa80vg` | BRABRA | 103.250, 41.375, 20.208, 20.333, 21.125, 19.833 | −11.2295 | +30.5415 |
+
+A−R median −9.719 µs [−11.230, +41.583], B−R +4.167 µs [−42.188, +30.542]. Both changed sign and fell within the maximum absolute same-state change of **85.333 µs** (nine repeats, median 20.250, minimum 0.375). Both count estimates were below 0.8 µs, triggering the fresh comparison. The noise alone exceeds 1% by more than two orders of magnitude.
+
+The 3,000-tick segment medians show incomplete settling. First measured minus last warm was +0.073 µs median [−59.563, +1.625], exceeding 0.8 µs in absolute value in 5/18 blocks. Last minus first measured was −3.094 µs [−72.146, −1.374], exceeding 0.8 µs in all 18. Neither change exceeded the repeat maximum. In launch 1 block 2 the six medians were 103.229, 115.105, 120.792, 103.271, 89.042 and 31.125 µs.
+
+Pickle's loader advanced the tick-6 save to 30–31 on first load and 39 thereafter. The RNG reset cannot undo that phase difference. All switched snapshots had 29 spawned pawns, three free colonists and 29 current jobs. Total things began at 8,168, ranged from 8,169–8,180 after warmup and ended at 8,164–8,184. Job mixes differed across all 18 measurement starts. Weather began measurement Clear/Rain/Clear, ending that way 14 times and with Rain or Fog on map one twice each. Even repeated states diverged.
+
+#### Fresh launches
+
+Each `@r5-fresh` process measured one block. Even pairs launched API-only first. Times are µs/tick.
+
+| Pair | Absent run | Median | API-only run | Median | API-only − Absent |
+|---|---|---:|---|---:|---:|
+| 1 | `pickle-ssxlxeo9` | 103.667 | `pickle-gx2rme24` | 104.083 | +0.416 |
+| 2 | `pickle-h0ol4dz8` | 103.916 | `pickle-7zbflun3` | 108.208 | +4.292 |
+| 3 | `pickle-x_0qzms_` | 104.6875 | `pickle-d43u2xec` | 103.166 | −1.5215 |
+| 4 | `pickle-wut953yq` | 103.875 | `pickle-cz2lxc6r` | 104.625 | +0.750 |
+
+The prior API-only gap did **not** persist under the locked rule. Paired median +0.583 µs [−1.5215, +4.292], or +0.56% [−1.45%, +4.13%]. Three pairs were positive. Only one exceeded +1%. The first measured segment differed from the last warm by −4.135 µs median [−5.750, +5.730] and the last measured from the first by −11.105 µs [−23.855, −10.125]. All 16 absolute changes exceeded 0.8 µs and none exceeded switched repeat noise.
+
+Initial ticks were 29–31. Every snapshot had 29 pawns with jobs, three free colonists and Clear/Rain/Clear weather. Things rose from 8,168 to 8,170–8,176 before measurement and ended at 8,164–8,174. Job mixes at measurement start differed in all eight launches. This comparison changes the warmup, preceding workload and Steam availability from the historical experiment. It cannot isolate which changed the result. These checks leave one-map performance, whole-tick allocations and other colony sizes unresolved. No runtime optimization is supported by these data.
+
 ## 1. Pure Logic & Rain Calibration
 
 - **`tests/Climate.Tests` (`LocalWeather.Climate.Tests.csproj`):** **3,539 passed, 0 failed**. Covers invalid/NaN/infinite inputs, zero intensity and zero monsoon tuning, monotonicity, bounded extremes (including `Realistic` and `Extreme`), hemisphere sign alignment, 24-hour mean preservation, and landing preview thresholds.
