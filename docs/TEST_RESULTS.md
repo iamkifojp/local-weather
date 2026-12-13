@@ -8,7 +8,7 @@
 - **Test tools:** RimLogging (`3733484696`), Pickle (`3791648678`), runner seed `5122`
 - **Load order:** Harmony → Core → (optional DLCs) → (VEF if needed) → Planetsmith → (optional compat mods) → RimLogging → Pickle → Planetsmith Local Weather → (optional test harness)
 
-> **Review status (14 December 2026):** The corrected weather matrix reproduced a Balanced rain calibration miss. The hourly and survival reruns are reported below. See the Task 09 review and handoff in [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) §9.
+> **Review status (14 December 2026):** The hourly preset rerun is complete. The weather matrix rerun used too few seeds to decide the balance targets, and the survival rerun did not test crops or exposure properly. Both have a follow-up pending. See the Task 09 review and handoff in [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md) §9.
 
 ---
 
@@ -80,7 +80,7 @@ Rain percentages and fog hours average the three seeds. Yearly and seasonal perc
 | Mixed snow/rain (94487) | Realistic | 2.43% | 2.39% | 4.24% / 0.53% | 2398.6h | 0.0h |
 | Mixed snow/rain (94487) | Extreme | 2.43% | 2.68% | 4.86% / 0.51% | 2398.9h | 0.0h |
 
-**R1 remains open.** Balanced missed five 300-day targets.
+**Undecided; follow-up R1b pending.** Balanced missed five 300-day targets on single seeds. That does not show a fault, because random variation between seeds is larger than the limits: with Local Weather absent, the tropical site's summer-to-winter gap ranged from +4.92 to −6.44 points. Mean Balanced drift was −1.59 points (tropical) and −1.44 (southern), with 95% intervals of about ±6.6 and ±3.2. These runs neither confirm nor rule out the 2-point target. The averages in the table above carry the same uncertainty.
 
 | Site | Seed | Measured result | Target |
 |---|---:|---|---|
@@ -98,7 +98,9 @@ The non-monsoon control matched the baseline and the desert coast had 0h of fog 
 
 ### Paired Live-Colony Survival (4 Sites × Two 48-Hour Real-Tick Windows)
 
-**R3 complete.** ConsumerSmoke used the same `local-weather-parity-beta` world (30% coverage, worldgen seed `5122`), four maps and two caravan tiles in all setups. It drove `TickManager.DoSingleTick()` for 120,000 ticks per window. Midsummer started at game tick `1200000` (absolute `1520000`, weather seed `5122`) and AutumnShoulder at game tick `2400000` (absolute `2720000`, weather seed `5123`). Storyteller scheduling and incident execution were disabled in all three setups. No incident execution was attempted. [Absent](../.local/test-runs/pickle-xwwi787y/pickle-reports/summary.json) · [API-only](../.local/test-runs/pickle-bdcbgqtf/pickle-reports/summary.json) · [Balanced](../.local/test-runs/pickle-cpotz6yz/pickle-reports/summary.json)
+**Follow-up R3b pending. Do not use the crop or exposure results below.** In each setup, crops developed normally at only one of the four sites, and crops at the frost margin survived −21 °C, which should kill them. Pawns often left their assigned places. The incident blocking and temperature ranges are sound.
+
+ConsumerSmoke used the same `local-weather-parity-beta` world (30% coverage, worldgen seed `5122`), four maps and two caravan tiles in all setups. It drove `TickManager.DoSingleTick()` for 120,000 ticks per window. Midsummer started at game tick `1200000` (absolute `1520000`, weather seed `5122`) and AutumnShoulder at game tick `2400000` (absolute `2720000`, weather seed `5123`). Storyteller scheduling and incident execution were disabled in all three setups. No incident execution was attempted. [Absent](../.local/test-runs/pickle-xwwi787y/pickle-reports/summary.json) · [API-only](../.local/test-runs/pickle-bdcbgqtf/pickle-reports/summary.json) · [Balanced](../.local/test-runs/pickle-cpotz6yz/pickle-reports/summary.json)
 
 Each cell shows outdoor temperature range in °C, surviving crops, and mean growth among surviving crops. Each plot started with five rice and five potato plants at growth `0.100`. The powered indoor heater targeted `21 °C`. [Absent measurements](../.local/task09-r1-r3/absent/survival-report.json) · [API-only measurements](../.local/task09-r1-r3/apionly/survival-report.json) · [Balanced measurements](../.local/task09-r1-r3/balanced/survival-report.json)
 
@@ -192,7 +194,7 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 
 **Coverage gaps:**
 - Royalty, Ideology and Biotech have not been active in any test profile.
-- R1 needs a decision on the measured weather calibration misses. R4–R6 and the other checks marked **rerun pending** remain open.
+- R1b (weather over enough seeds), R3b (a working crop and exposure test), R4–R6 and the other checks marked **rerun pending** remain open.
 - No dedicated Odyssey storm run; lightning, incident periods and full weather transitions were not measured.
 - Windows x64 runtime has not been tested locally (macOS arm64 only).
 - Multi-year continuous map simulation relies on deterministic `WeatherDecider` stepping (`60d` / `300d` / `600d`) and paired `48h` real-tick windows (`Midsummer`, `AutumnShoulder`) rather than multi-year real-time play.
