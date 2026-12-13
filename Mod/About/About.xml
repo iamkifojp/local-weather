@@ -14,7 +14,7 @@ Features:
 - More frequent sea fog on cold-current coasts where the biome allows fog.
 - Location-driven day-night temperature swings (calmer on damp coasts, wider in dry continental interiors) with unchanged monthly averages and growing periods.
 - Plain-English landing previews on the Terrain tab and a live HUD weather hover tooltip.
-- Balanced, Gentle, API only, and Custom presets plus independent feature toggles.
+- Balanced (default), Gentle, Realistic, Extreme, API only, and Custom presets plus independent feature toggles.
 - Zero custom save data (safe to add or remove mid-save) and a read-only v1 API for other mods.</description>
   <modDependencies>
     <li>

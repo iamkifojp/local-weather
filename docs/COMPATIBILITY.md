@@ -30,7 +30,7 @@ Load any optional consumer mods after `iamkifojp.planetsmithlocalweather` if the
 | **Weather Reimagined** | `EvilEyeGuy.WeatherReimagined` (`3838111458`) | 1.7 Workshop | Verified alongside Alpha Biomes; custom weather definitions remain untouched (`WeatherFactor = 1.0`, exact vanilla odds). |
 | **Tilt the Planet! - Realism Overhaul** | `sjaandi.realtiltmod` (`3520836521`) | 1.7 Workshop | Tested with Local Weather's `Local day and night temperatures` toggle turned **off**. `OffsetFromSunCycle` returns `Tilt the Planet!`'s values intact while Local Weather seasonal rain/fog continue working. |
 
-> **Using other temperature mods:** Local Weather modifies `GenTemperature.OffsetFromSunCycle` with a single multiplicative factor (`0.85`–`1.15` in `Balanced`). If you use another mod that replaces or reshapes daily temperature curves (such as `Tilt the Planet!`), disable **Local day and night temperatures** in Local Weather's Mod Options.
+> **Using other temperature mods:** Local Weather modifies `GenTemperature.OffsetFromSunCycle` with a single multiplicative factor (`0.85`–`1.15` in `Balanced`, `0.65`–`1.45` in `Realistic`, `0.55`–`1.60` in `Extreme`). If you use another mod that replaces or reshapes daily temperature curves (such as `Tilt the Planet!`), disable **Local day and night temperatures** in Local Weather's Mod Options.
 
 ## Save Safety & Lifecycle
 
@@ -43,5 +43,5 @@ Load any optional consumer mods after `iamkifojp.planetsmithlocalweather` if the
 
 - **Off-main-thread map generation:** Caravan-settled or camp maps generated off the main thread use vanilla opening weather and daily swings until the next main-thread refresh (within 60 ticks for temperature, next roll for weather).
 - **Terrain `usually 14°C` comparison:** The `Day–night difference` row compares against vanilla's 14 °C peak-to-trough swing and turns off when **Local day and night temperatures** is disabled.
-- **Preset bounds in v1.0:** `Gentle`, `Balanced`, `API only`, and `Custom` are exposed in v1.0. `Realistic` and `Extreme` remain unexposed pending owner review of wider-swing survival results (see [TEST_RESULTS.md](TEST_RESULTS.md)).
+- **Preset bounds in v1.0:** `Balanced` is the default, while `API only`, `Gentle`, `Realistic`, `Extreme`, and `Custom` are all available in Mod Options (wider-swing hourly data in [TEST_RESULTS.md](TEST_RESULTS.md)).
 - **Platform tested:** All automated and live tests ran on **macOS arm64** (`1.7.5028 rev893`); Windows x64 runtime has not been executed locally.

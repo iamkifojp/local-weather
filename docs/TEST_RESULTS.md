@@ -12,7 +12,7 @@
 
 ## 1. Pure Logic & Rain Calibration
 
-- **`tests/Climate.Tests` (`LocalWeather.Climate.Tests.csproj`):** **3,532 passed, 0 failed**. Covers invalid/NaN/infinite inputs, zero intensity and zero monsoon tuning, monotonicity, bounded extremes, hemisphere sign alignment, 24-hour mean preservation, and landing preview thresholds.
+- **`tests/Climate.Tests` (`LocalWeather.Climate.Tests.csproj`):** **3,539 passed, 0 failed**. Covers invalid/NaN/infinite inputs, zero intensity and zero monsoon tuning, monotonicity, bounded extremes (including `Realistic` and `Extreme`), hemisphere sign alignment, 24-hour mean preservation, and landing preview thresholds.
 - **`python3 weather_sanity.py` + C# port (`WeatherSimulation.cs`):**
   - 1,400 mm/year, strength `1.0` (30-year × 100-seed C# baseline): baseline summer/winter/annual `15.18% / 15.37% / 15.27%` vs Balanced `20.37% / 8.84% / 14.60%` (`−0.67` pts annual drift, `+11.53` pts separation; Python trial `14.56%` annual, `20.43% / 8.69%`).
   - Single-year C# model at `1,400 mm / 1.0`: `+11.78` pts separation, wetter summer in `86.5%` of years. At `2,000 mm / 0.75`: `+6.98` pts, wetter summer in `72.6%`. At `2,600 mm / 0.6`: `+4.67` pts, wetter summer in `64.7%`.
@@ -34,7 +34,7 @@ All four Task 09 profiles (`API-only`, `API-only + Location Matters`, `Balanced`
 
 ## 3. Core Regression & 6-Archetype Elapsed Weather Matrix
 
-Core suite passed **9/9** (`pickle-422nylma`, 0 errors/skips/flakes) covering `smoke`, `tile-climate`, `settlement-timing`, `weather-odds`, `landing-and-weather`, `daily-temperature`, `settings`, `@weather-matrix`, and `@wider-presets`.
+Core suite passed **9/9** (`pickle-422nylma`, 0 errors/skips/flakes) covering `smoke`, `tile-climate`, `settlement-timing`, `weather-odds`, `landing-and-weather`, `daily-temperature`, `settings`, `@weather-matrix`, and `@wider-presets`. A post-review scoped Core regression (`pickle-6pqp5b8h`, **4/4** passed) verified exposing `Realistic` and `Extreme` in `settings.feature` (keeping `Balanced` as default) alongside `smoke`, `weather-odds`, and `daily-temperature`.
 
 ### 6-Archetype Elapsed Weather Matrix (`local-weather-parity-beta`, 30% coverage, seed `5122`)
 
@@ -73,16 +73,16 @@ Measured via real `TickManager.DoSingleTick()` (`120,000` ticks in `Midsummer` d
 
 ### Wider-Preset Hourly Evaluation (153 Temperate Forest Tiles × 2 Years, `5501`–`5502`)
 
-Evaluated to inform whether `Realistic` and `Extreme` should be exposed in a future update:
+Evaluated to inform exposing `Realistic` and `Extreme` alongside `Balanced` (default):
 
 | Preset Trial | Intensity / Bounds | 153-Tile Growth Δ | 153-Tile Sowable Δ | Warm-Month `<-10 °C` Increases | Desert Interior `50893` (`hot>36 °C` / `<−10 °C`) |
 |---|---|---|---|---:|---|
 | **Gentle** (exposed) | `1.00` / `0.95–1.05` | `−0.74%..+0.54%` | `−0.98%..+0.85%` | `0` | `0h` / `0h` (factor `1.050`) |
 | **Balanced** (exposed, default) | `1.00` / `0.85–1.15` | `−2.22%..+1.55%` | `−2.31%..+2.23%` | `0` | `8h` / `0h` (factor `1.150`) |
-| **Realistic** (unexposed) | `1.00` / `0.65–1.45` | `−4.41%..+1.98%` | `−3.46%..+4.43%` | `0` | `46h` / `9h` (factor `1.427`) |
-| **Extreme** (unexposed) | `1.50` / `0.55–1.60` | `−6.15%..+3.12%` | `−4.23%..+6.27%` | `0` | `66h` / `31h` (factor `1.600`) |
+| **Realistic** (exposed) | `1.00` / `0.65–1.45` | `−4.41%..+1.98%` | `−3.46%..+4.43%` | `0` | `46h` / `9h` (factor `1.427`) |
+| **Extreme** (exposed) | `1.50` / `0.55–1.60` | `−6.15%..+3.12%` | `−4.23%..+6.27%` | `0` | `66h` / `31h` (factor `1.600`) |
 
-> `Realistic` stays within the provisional `±5%` temperate-forest farming envelope, whereas `Extreme` exceeds it (`−6.15%` growth, `+6.27%` sowable hours) and increases desert extremes sharply (`66h > 36 °C`, `31h < −10 °C`). Both remain hidden in `v1.0.0` pending owner review.
+> Per owner decision, `Balanced` remains the default while both `Realistic` and `Extreme` (plus widened advanced day–night slider bounds up to `150%` strength and `0.55×–1.60×`) are selectable in Mod Options for players who want stronger regional variation.
 
 ---
 

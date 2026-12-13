@@ -22,7 +22,7 @@ internal sealed class WeatherSettingsWindow
         if (Widgets.ButtonText(preset, "LocalWeather_Preset".Translate(PresetLabel(settings.Preset))))
         {
             List<FloatMenuOption> options = [];
-            foreach (WeatherPreset selection in new[] { WeatherPreset.ApiOnly, WeatherPreset.Gentle, WeatherPreset.Balanced })
+            foreach (WeatherPreset selection in new[] { WeatherPreset.ApiOnly, WeatherPreset.Gentle, WeatherPreset.Balanced, WeatherPreset.Realistic, WeatherPreset.Extreme })
                 options.Add(new FloatMenuOption(PresetLabel(selection), () => settings.ApplyPreset(selection))
                 {
                     tooltip = new TipSignal(("LocalWeather_Preset" + selection + "Tip").Translate()),
@@ -68,9 +68,9 @@ internal sealed class WeatherSettingsWindow
             float fog = Slider("LocalWeather_FogBoost", current.MaximumFogBoost, 0f, WeatherTuning.FogBoostLimit, "P0");
 
             bool resetSwing = Section("LocalWeather_DailyTemperature", "LocalWeather_ResetTemperature");
-            float swing = Slider("LocalWeather_SwingIntensity", current.SwingIntensity, 0f, defaults.SwingIntensity, "P0");
-            float swingMin = Slider("LocalWeather_SwingMin", current.MinimumSwingFactor, defaults.MinimumSwingFactor, 1f, "0.00'×'");
-            float swingMax = Slider("LocalWeather_SwingMax", current.MaximumSwingFactor, 1f, defaults.MaximumSwingFactor, "0.00'×'");
+            float swing = Slider("LocalWeather_SwingIntensity", current.SwingIntensity, 0f, WeatherTuning.SwingIntensityLimit, "P0");
+            float swingMin = Slider("LocalWeather_SwingMin", current.MinimumSwingFactor, WeatherTuning.SwingFactorFloor, 1f, "0.00'×'");
+            float swingMax = Slider("LocalWeather_SwingMax", current.MaximumSwingFactor, 1f, WeatherTuning.SwingFactorCeiling, "0.00'×'");
 
             settings.SetTuning(new WeatherTuning(
                 resetRain ? defaults.RainContrast : contrast,

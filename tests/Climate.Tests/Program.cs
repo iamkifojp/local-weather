@@ -50,11 +50,13 @@ void Tuning()
     Check(WeatherTuning.ApiOnly.Normalize() == WeatherTuning.ApiOnly, "API-only zero strengths survive normalization");
     Check(WeatherTuning.Gentle.Normalize() == WeatherTuning.Gentle, "Gentle survives normalization");
     Check(WeatherTuning.Balanced.Normalize() == WeatherTuning.Balanced, "Balanced survives normalization");
+    Check(WeatherTuning.Realistic.Normalize() == WeatherTuning.Realistic, "Realistic survives normalization");
+    Check(WeatherTuning.Extreme.Normalize() == WeatherTuning.Extreme, "Extreme survives normalization");
     WeatherTuning corrupt = new(float.NaN, float.NegativeInfinity, float.PositiveInfinity, float.NaN,
         float.PositiveInfinity, float.NaN, float.NegativeInfinity);
     Check(corrupt.Normalize() == WeatherTuning.Balanced, "nonfinite settings fall back to Balanced");
     WeatherTuning wide = new(10f, 0f, 10f, 10f, 10f, 0f, 10f);
-    Check(wide.Normalize() == new WeatherTuning(1.75f, 0.10f, 2.50f, 0.75f, 1f, 0.85f, 1.15f),
+    Check(wide.Normalize() == WeatherTuning.Extreme,
         "loaded settings stay within allowed weather and temperature limits");
     WeatherTuning reversed = new(-1f, 2f, 0f, -1f, -1f, 2f, 0f);
     Check(reversed.Normalize() == WeatherTuning.ApiOnly, "limits on the wrong side of neutral clamp to neutral");
@@ -317,6 +319,17 @@ void DailySwing()
     Near(Raw(1f, 0f, 0.5f), 1.225, 1e-6, "half intensity halves the change");
     Near(Raw(0f, 0.8f, 0.5f), 0.825, 1e-6, "half intensity halves a reduction");
     Check(Balanced(0f, 3f) == 0.85f && Balanced(1f, 0f) == 1.15f, "Balanced bounds");
+    Check(TemperatureTendency.DailySwingFactor(0f, 0.8f, WeatherTuning.Realistic.SwingIntensity,
+        WeatherTuning.Realistic.MinimumSwingFactor, WeatherTuning.Realistic.MaximumSwingFactor) is >= 0.65f and <= 1.45f,
+        "Realistic damp coast within bounds");
+    Near(TemperatureTendency.DailySwingFactor(0f, 0.8f, WeatherTuning.Realistic.SwingIntensity,
+        WeatherTuning.Realistic.MinimumSwingFactor, WeatherTuning.Realistic.MaximumSwingFactor), 0.65, 1e-6, "Realistic damp coast");
+    Near(TemperatureTendency.DailySwingFactor(1f, 0f, WeatherTuning.Realistic.SwingIntensity,
+        WeatherTuning.Realistic.MinimumSwingFactor, WeatherTuning.Realistic.MaximumSwingFactor), 1.45, 1e-6, "Realistic dry interior");
+    Near(TemperatureTendency.DailySwingFactor(0f, 0.8f, WeatherTuning.Extreme.SwingIntensity,
+        WeatherTuning.Extreme.MinimumSwingFactor, WeatherTuning.Extreme.MaximumSwingFactor), 0.55, 1e-6, "Extreme damp coast");
+    Near(TemperatureTendency.DailySwingFactor(1f, 0f, WeatherTuning.Extreme.SwingIntensity,
+        WeatherTuning.Extreme.MinimumSwingFactor, WeatherTuning.Extreme.MaximumSwingFactor), 1.60, 1e-6, "Extreme dry interior");
     // Planetsmith's frozen ground reads as very damp, so it never gets the dry boost.
     Check(Raw(0.5f, 3f) == Raw(0.5f, 0.8f), "dampness stops counting at 0.8");
 

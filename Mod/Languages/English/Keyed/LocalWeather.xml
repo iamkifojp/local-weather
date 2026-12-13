@@ -4,10 +4,14 @@
   <LocalWeather_Preset>Preset ({0})</LocalWeather_Preset>
   <LocalWeather_PresetBalanced>Balanced</LocalWeather_PresetBalanced>
   <LocalWeather_PresetGentle>Gentle</LocalWeather_PresetGentle>
+  <LocalWeather_PresetRealistic>Realistic</LocalWeather_PresetRealistic>
+  <LocalWeather_PresetExtreme>Extreme</LocalWeather_PresetExtreme>
   <LocalWeather_PresetApiOnly>API only</LocalWeather_PresetApiOnly>
   <LocalWeather_PresetCustom>Custom</LocalWeather_PresetCustom>
   <LocalWeather_PresetBalancedTip>Use the standard local rain, fog and day–night settings.</LocalWeather_PresetBalancedTip>
   <LocalWeather_PresetGentleTip>Use smaller changes in rain odds, fog odds and day–night temperatures.</LocalWeather_PresetGentleTip>
+  <LocalWeather_PresetRealisticTip>Use stronger seasonal rain, coastal fog and day–night temperature swings within realistic limits.</LocalWeather_PresetRealisticTip>
+  <LocalWeather_PresetExtremeTip>Push seasonal rain, coastal fog and day–night temperature swings to strong extremes, with hotter days and sharper night frosts in dry interiors.</LocalWeather_PresetExtremeTip>
   <LocalWeather_PresetApiOnlyTip>Turn off gameplay changes and weather readouts. Other mods can still read the local climate.</LocalWeather_PresetApiOnlyTip>
   <LocalWeather_ResetAll>Reset all to Balanced</LocalWeather_ResetAll>
   <LocalWeather_ResetRain>Reset seasonal rain</LocalWeather_ResetRain>

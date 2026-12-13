@@ -19,7 +19,10 @@ public static partial class WeatherOddsSteps
     {
         try
         {
-            foreach (WeatherPreset preset in new[] { WeatherPreset.Balanced, WeatherPreset.Gentle, WeatherPreset.ApiOnly })
+            foreach (WeatherPreset preset in new[]
+            {
+                WeatherPreset.Balanced, WeatherPreset.Gentle, WeatherPreset.Realistic, WeatherPreset.Extreme, WeatherPreset.ApiOnly
+            })
             {
                 Settings.ApplyPreset(preset);
                 WeatherMod.WriteSettings();
@@ -40,6 +43,9 @@ public static partial class WeatherOddsSteps
             LocalWeatherSettings outdated = ReadSettingsText("<preset>Gentle</preset><rainContrast>0.4</rainContrast>");
             ctx.Assert(outdated.Preset == WeatherPreset.Gentle && outdated.Tuning == WeatherTuning.Gentle,
                 $"A named preset should use its current strengths. Got {outdated.Preset}, {outdated.Tuning}.");
+            LocalWeatherSettings outdatedExtreme = ReadSettingsText("<preset>Extreme</preset><swingIntensity>1.0</swingIntensity>");
+            ctx.Assert(outdatedExtreme.Preset == WeatherPreset.Extreme && outdatedExtreme.Tuning == WeatherTuning.Extreme,
+                $"Named Extreme should use its current strengths. Got {outdatedExtreme.Preset}, {outdatedExtreme.Tuning}.");
 
             // Every toggle is missing here, as a toggle added by a later version would be.
             LocalWeatherSettings apiOnly = ReadSettingsText("<preset>ApiOnly</preset>");
@@ -75,7 +81,7 @@ public static partial class WeatherOddsSteps
         }
     }
 
-    [Then("Gentle and zero custom strengths reach the live calculations")]
+    [Then("presets and zero custom strengths reach the live calculations")]
     public static void CheckTuning(PickleContext ctx)
     {
         Map monsoon = Find.Maps.First(map => !IsCoast(map));
@@ -86,6 +92,8 @@ public static partial class WeatherOddsSteps
             GoToWarmestMonth(monsoon, ticks);
             float balancedRain = Modifiers(ctx, monsoon, "Rain").WeatherFactor;
             float balancedFog = Modifiers(ctx, coast, "Fog").WeatherFactor;
+            float balancedCoastSwing = TemperatureSwing.ForTile(coast.Tile).Factor;
+
             Settings.ApplyPreset(WeatherPreset.Gentle);
             float gentleRain = Modifiers(ctx, monsoon, "Rain").WeatherFactor;
             float gentleFog = Modifiers(ctx, coast, "Fog").WeatherFactor;
@@ -93,6 +101,26 @@ public static partial class WeatherOddsSteps
                 $"Expected smaller changes on Gentle. Rain {gentleRain} vs {balancedRain}, fog {gentleFog} vs {balancedFog}.");
             CheckOdds(ctx, monsoon, "Gentle");
             CheckOdds(ctx, coast, "Gentle");
+
+            Settings.ApplyPreset(WeatherPreset.Realistic);
+            float realisticRain = Modifiers(ctx, monsoon, "Rain").WeatherFactor;
+            float realisticFog = Modifiers(ctx, coast, "Fog").WeatherFactor;
+            float realisticCoastSwing = TemperatureSwing.ForTile(coast.Tile).Factor;
+            ctx.Assert(realisticRain > balancedRain && realisticFog > balancedFog &&
+                MathF.Abs(realisticCoastSwing - 1f) >= MathF.Abs(balancedCoastSwing - 1f),
+                $"Expected stronger changes on Realistic. Rain {realisticRain} vs {balancedRain}, fog {realisticFog} vs {balancedFog}, coast swing {realisticCoastSwing} vs {balancedCoastSwing}.");
+            CheckOdds(ctx, monsoon, "Realistic");
+            CheckOdds(ctx, coast, "Realistic");
+
+            Settings.ApplyPreset(WeatherPreset.Extreme);
+            float extremeRain = Modifiers(ctx, monsoon, "Rain").WeatherFactor;
+            float extremeFog = Modifiers(ctx, coast, "Fog").WeatherFactor;
+            float extremeCoastSwing = TemperatureSwing.ForTile(coast.Tile).Factor;
+            ctx.Assert(extremeRain > realisticRain && extremeFog > realisticFog &&
+                MathF.Abs(extremeCoastSwing - 1f) > MathF.Abs(balancedCoastSwing - 1f),
+                $"Expected strongest changes on Extreme. Rain {extremeRain} vs {realisticRain}, fog {extremeFog} vs {realisticFog}, coast swing {extremeCoastSwing} vs {balancedCoastSwing}.");
+            CheckOdds(ctx, monsoon, "Extreme");
+            CheckOdds(ctx, coast, "Extreme");
 
             Settings.SetTuning(WeatherTuning.Gentle with { RainContrast = 0f, MaximumFogBoost = 0f, SwingIntensity = 0f });
             ctx.Assert(Settings is { Preset: WeatherPreset.Custom, SeasonalRain: true, CoastalFog: true, DailyTemperature: true } &&
@@ -135,12 +163,14 @@ public static partial class WeatherOddsSteps
         FloatMenu menu = Find.WindowStack.FloatMenu;
         ctx.Require(menu != null, "The preset button should open a menu.");
         var options = (List<FloatMenuOption>)AccessTools.Field(typeof(FloatMenu), "options").GetValue(menu)!;
-        ctx.Assert(options.Select(o => o.Label).ToHashSet().SetEquals(new[]
+        ctx.Assert(options.Select(o => o.Label).SequenceEqual(new[]
         {
             "LocalWeather_PresetApiOnly".Translate().Resolve(),
             "LocalWeather_PresetGentle".Translate().Resolve(),
             "LocalWeather_PresetBalanced".Translate().Resolve(),
-        }), "The preset menu should show the three available choices.");
+            "LocalWeather_PresetRealistic".Translate().Resolve(),
+            "LocalWeather_PresetExtreme".Translate().Resolve(),
+        }), "The preset menu should show all five choices in order.");
         Map map = Find.CurrentMap;
         var manager = map.weatherManager;
         var prior = (manager.curWeather, manager.curWeatherAge);

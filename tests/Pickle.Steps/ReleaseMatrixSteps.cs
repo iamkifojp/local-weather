@@ -773,10 +773,10 @@ public static class ReleaseMatrixSteps
     {
         var trialPresets = new (string Name, float Intensity, float Min, float Max)[]
         {
-            ("Gentle", 1.0f, 0.95f, 1.05f),
-            ("Balanced", 1.0f, 0.85f, 1.15f),
-            ("Realistic", 1.0f, 0.65f, 1.45f),
-            ("Extreme", 1.5f, 0.55f, 1.60f),
+            ("Gentle", WeatherTuning.Gentle.SwingIntensity, WeatherTuning.Gentle.MinimumSwingFactor, WeatherTuning.Gentle.MaximumSwingFactor),
+            ("Balanced", WeatherTuning.Balanced.SwingIntensity, WeatherTuning.Balanced.MinimumSwingFactor, WeatherTuning.Balanced.MaximumSwingFactor),
+            ("Realistic", WeatherTuning.Realistic.SwingIntensity, WeatherTuning.Realistic.MinimumSwingFactor, WeatherTuning.Realistic.MaximumSwingFactor),
+            ("Extreme", WeatherTuning.Extreme.SwingIntensity, WeatherTuning.Extreme.MinimumSwingFactor, WeatherTuning.Extreme.MaximumSwingFactor),
         };
 
         PlanetTile[] allForestTiles = [.. forestSample.Append(tempSites["temperate coast"]).Append(tempSites["temperate interior"]).Append(tempSites["frost margin"]).Distinct()];

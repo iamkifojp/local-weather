@@ -8,6 +8,8 @@ internal enum WeatherPreset
 {
     Balanced,
     Gentle,
+    Realistic,
+    Extreme,
     ApiOnly,
     Custom,
 }
@@ -126,6 +128,8 @@ internal sealed class LocalWeatherSettings : ModSettings
     {
         WeatherPreset.ApiOnly => WeatherTuning.ApiOnly,
         WeatherPreset.Gentle => WeatherTuning.Gentle,
+        WeatherPreset.Realistic => WeatherTuning.Realistic,
+        WeatherPreset.Extreme => WeatherTuning.Extreme,
         _ => WeatherTuning.Balanced,
     };
 }

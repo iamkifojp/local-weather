@@ -21,12 +21,12 @@
 - Added a live weather hover tooltip on the colony weather label and a setting to toggle landing traits and live weather notes.
 - Days and nights now differ by location. Damp places near the sea change less between day and night, and dry or inland places change more, by up to about 1 °C at any hour. Average temperatures and the growing period stay the same.
 - Added a setting for local day and night temperatures, and a Terrain tab row where the difference is noticeable.
-- Added Balanced, Gentle and API-only presets, together with advanced weather controls, independent developer diagnostics and section resets. Advanced day–night controls stay within the tested Balanced limits.
+- Added Balanced (default), Gentle, Realistic, Extreme and API-only presets, together with advanced weather controls (seasonal rain, coastal fog, and day–night controls bounded to Extreme's tested `0%–150%` / `0.55×–1.60×` limits), independent developer diagnostics and Balanced section/global resets.
 - Added the public read-only Local Weather API v1 for tile climate, season, live conditions and intended modifiers. The API-only preset keeps these queries available with neutral gameplay factors.
 
 ### Changed
 
-- Updated mod metadata and assembly version to `1.0.0` with a player-facing description for the `Balanced`, `Gentle`, `API only`, and `Custom` presets.
+- Updated mod metadata and assembly version to `1.0.0` with a player-facing description for the `Balanced` (default), `Gentle`, `Realistic`, `Extreme`, `API only`, and `Custom` presets.
 
 ### Fixed
 
@@ -58,4 +58,5 @@
 - Task 09 release gate passed on macOS arm64 (`RimWorld 1.7.5028 rev893`, Planetsmith `2.0.1`, Harmony `3.0.5.0`):
   - 100% settlement parity across `API-only` and `Balanced` with and without `Location Matters`.
   - Core full regression and 6-archetype 60d/5y weather matrix (`9/9`), watch-mode real-pointer HUD tooltip and dual-row Terrain UI (`1/1`), Odyssey (`4/4`), Anomaly (`4/4`), Dubs Bad Hygiene `3.2.3260` (`4/4`), Location Matters + DBH (`3/3`), Alpha Biomes + Weather Reimagined (`2/2`), and `Tilt the Planet!` (`2/2` with Local Weather daily temperatures off).
-  - Paired warmed 1-map/3-map profiling (`0` measurable overhead, `0 B` in 200k `OffsetFromSunCycle` calls), paired real-time survival (`10/10` crops alive across all 4 sites, `0` thermal deaths), save lifecycle (add-to-save, legacy Core-only save, Odyssey/LM/Core removal), clean `1.0.0` allowlist zip packaging (`bd45f4e9f39f2d9609f2b38e050c738f58811659e0ba494586d2b0c439d534e8`), and staged production boot verification.
+  - Paired warmed 1-map/3-map profiling (`0` measurable overhead, `0 B` in 200k `OffsetFromSunCycle` calls), paired real-time survival (`10/10` crops alive across all 4 sites, `0` thermal deaths), save lifecycle (add-to-save, legacy Core-only save, Odyssey/LM/Core removal), clean `1.0.0` allowlist zip packaging, and staged production boot verification.
+  - Owner follow-up exposing `Realistic` and `Extreme` presets (with `Balanced` preserved as default): passed `3,539` climate checks, `4` Release builds (`0` warnings/errors), scoped Core Pickle (`4/4` covering `smoke`, `weather-odds`, `daily-temperature`, and 5-preset `settings`), visually verified widened settings sliders, re-staged `1.0.0` zip (`73d8ea9a812b33cda7f47ccabbfd5e0f4ef849fa8254a108d8e8517ea1e7f2d7`), and verified clean staged production boot (`1` init, `0` unexpected errors).
