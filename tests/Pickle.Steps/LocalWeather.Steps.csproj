@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/LocalWeather.csproj" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(HarmonyDir)/0Harmony.dll" Private="false" />
     <Reference Include="Assembly-CSharp" HintPath="$(RimWorld17Dir)/Assembly-CSharp.dll" Private="false" />
     <Reference Include="Planetsmith" HintPath="$(PlanetsmithDir)/Planetsmith.dll" Private="false" />
     <Reference Include="UnityStubs" HintPath="$(RimWorld17Dir)/UnityStubs.dll" Private="false" />

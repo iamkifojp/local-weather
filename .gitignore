@@ -12,6 +12,7 @@ obj/
 # Built mod and test assemblies (made by dotnet build)
 Mod/**/Assemblies/*
 Pickle/Assemblies/*
+**/Pickle/Assemblies/*
 
 # Local work: decompiled game code, test save data, release staging. Never commit.
 .local/

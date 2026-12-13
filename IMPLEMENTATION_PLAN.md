@@ -80,7 +80,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 |---|---|---|
 | 01 | — | **Passed, 13 December 2026 · Codex.** Built the empty 1.7 mod and verified one initialization message, zero startup errors and no bundled dependencies. See the Task 01 handoff in §9. |
 | 02 | 01 | **Passed, 13 December 2026 · Codex.** Implemented the internal geographic reader and dev-only Terrain inspector. Verified Planetsmith field parity before landing, after loading and after switching worlds. Early and invalid queries returned unavailable. See the Task 02 handoff in §9. |
-| 03 | 02 | Add read-only settlement timing probe for development only. Sample cache availability at first NPC placement without consuming RNG. Run the paired-world check in §8 with Location Matters. Remove or exclude probe from release. |
+| 03 | 02 | **Passed, 13 December 2026 · Antigravity.** Added a dev-only settlement timing probe in the Pickle steps assembly (excluded from `LocalWeather.dll`) and a standalone parity harness. Verified cache unavailability during `BiomePass`, full 10-field availability at first NPC placement with zero RNG drift, and 100% paired-world parity across three fixed seeds with and without Location Matters (including zeroed `TemperateForest` weight). See the Task 03 handoff in §9. |
 | 04 | 02 | Write pure seasonal and fog calculations plus tests. Feed synthetic and recorded inputs. Check both hemispheres, annual wrap, zero intensity, zero monsoon tuning and malformed inputs. Reproduce §6 baseline. |
 | 05 | 04 | Add weather postfix, opt-out settings, condition and modifier API. Compare the inspector to actual weights. Verify forced weather, eligibility zeroes, fire protection, drought, unknown definitions and no extra random draws. |
 | 06 | 05 | **First playable build.** Add landing traits and live readout. Compare two matched sites across a wet and dry season. Record duration and dry spells. Check tile UI alongside Location Matters at two UI scales. |
@@ -200,6 +200,40 @@ rimworld_exe="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/
 python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" \
   --profile .local/gamedata-task02 --reports .local/test-runs \
   --filter smoke.feature,tile-climate.feature --seed 5122 --minutes 5
+```
+
+### Task 03 · Passed · 13 December 2026 · Antigravity
+
+- Prerequisite audit found Tasks 01 and 02 complete against §5, code, Planetsmith 2.0.1 source, Git (`main` at `f56c8a8`), and local logs; online PR/check status was not queried offline.
+- Added the dev-only [settlement timing probe](tests/Pickle.Steps/SettlementTimingProbe.cs), [timing steps](tests/Pickle.Steps/SettlementTimingSteps.cs), [timing feature](Mod/Pickle/Features/settlement-timing.feature), and [Harmony test reference](tests/Pickle.Steps/LocalWeather.Steps.csproj), plus the standalone [parity harness](tests/Parity.Steps/LocalWeather.Parity.Steps.csproj), [parity steps](tests/Parity.Steps/SettlementParitySteps.cs), [parity feature](tests/Parity.Steps/Mod/Pickle/Features/settlement-parity.feature), [harness metadata](tests/Parity.Steps/Mod/About/About.xml), [harness keyed label](tests/Parity.Steps/Mod/Languages/English/Keyed/ParityHarness.xml), and [snapshot comparator](tests/Parity.Steps/compare_parity.py). Updated [.gitignore](.gitignore) to exclude `**/Pickle/Assemblies/*`. Left `src/` and [LocalWeather.dll](Mod/1.7/Assemblies/LocalWeather.dll) untouched and verified via `ilspycmd -l class` that the runtime assembly contains zero probe code.
+- Built runtime, Pickle steps, and parity steps in Release with .NET 10.0.404 (`--disable-build-servers`) with zero warnings and errors. Ran four windowed (`1120x760`, `--seed 5122`) Core-only profiles on macOS arm64, RimWorld 1.7.5028 rev893, Harmony 3.0.5.0 / 3.0.0.0-rc.11, Planetsmith 2.0.1, Location Matters (`BlackPhoenix.locationmatters`, Workshop 3840582600), RimLogging, and Pickle:
+  - Control (`.local/gamedata-task03-control`, [summary](.local/test-runs/pickle-l9503c1b/pickle-reports/summary.json), [stdout](.local/test-runs/pickle-l9503c1b/stdout.log)): `settlement-parity.feature` 1/1 passed, exit 0, 0 errors, 0 non-metadata warnings.
+  - Control-LM (`.local/gamedata-task03-control-lm`, [summary](.local/test-runs/pickle-io6byzc4/pickle-reports/summary.json), [stdout](.local/test-runs/pickle-io6byzc4/stdout.log)): `settlement-parity.feature` 1/1 passed, exit 0, 0 errors, 0 non-metadata warnings.
+  - Treatment (`.local/gamedata-task03-treatment`, [summary](.local/test-runs/pickle-0vvvdnjt/pickle-reports/summary.json), [stdout](.local/test-runs/pickle-0vvvdnjt/stdout.log)): `smoke.feature,tile-climate.feature,settlement-timing.feature,settlement-parity.feature` 4/4 passed, exit 0, 0 errors, 0 non-metadata warnings.
+  - Treatment-LM (`.local/gamedata-task03-treatment-lm`, [summary](.local/test-runs/pickle-_z5u9dx3/pickle-reports/summary.json), [stdout](.local/test-runs/pickle-_z5u9dx3/stdout.log)): `smoke.feature,settlement-timing.feature,settlement-parity.feature` 3/3 passed (`tile-climate.feature` skipped on LM since cache save/reload is independent of LM and `src/` was untouched), exit 0, 0 errors, 0 non-metadata warnings.
+  - Removed the temporary `LocalWeatherParityHarness` symlink from RimWorld `Mods/` after the runs completed.
+- Probe findings: `BiomePass.Run` prefix observed `PlanetsmithClimateCache.IsValid == false` and `TileClimateReader.TryGetTileClimate == false` (default snapshot, 0 RNG drift). `TileFinder.RandomSettlementTileFor` first NPC prefix and all NPC postfixes (91–101 NPC settlements across default and zero-weight modes) observed `PlanetsmithClimateCache.IsValid == true`, `PlanetsmithSeasons.IsActive == true`, all 10 `ClimateFields`, and 0 RNG drift.
+- Parity findings (`compare_parity.py`): 100% repeatability (`run 1 == run 2`) and 100% bit-for-bit match across all three seeds (`local-weather-parity-alpha`, `local-weather-parity-beta`, `local-weather-parity-gamma`, 30% coverage, 119,904 tiles) for Local Weather absent vs present and absent vs present + probe, both without and with Location Matters (default weights and `TemperateForest = 0`, confirming 0 NPC settlements in `TemperateForest`).
+- Addendum climate distribution observations for Task 04: across the three seeds (54,782–66,161 land tiles), monsoon tiles covered 27%–42% of land (`20,913`, `25,002`, `17,812` tiles) with median `MonsoonShare` 12.9%–29.3%, p90 69.9%–82.5%, max 95.8%–96.6%; `CoastalAnomaly < 0` land tiles were 74%–95% `Fog`-eligible (`1125/1521`, `1107/1160`, `988/1256`, predominantly `TemperateForest` and `TemperateSwamp`, with `Desert` at 5%–26%).
+- Coverage gaps: Core-only (no DLCs), weather/Balanced/temperature modes are not yet implemented (parity will be re-checked in Tasks 07 and 09), and runs are macOS arm64 only.
+- Next up is Task 04: write pure seasonal rain and coastal fog calculations plus unit tests reproducing the §6 baseline.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet build-server shutdown
+/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --nologo --disable-build-servers
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --nologo --disable-build-servers
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Parity.Steps/LocalWeather.Parity.Steps.csproj -c Release --nologo --disable-build-servers
+rimworld_exe="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS/RimWorld"
+ln -s "$PWD/tests/Parity.Steps/Mod" "$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/Mods/LocalWeatherParityHarness"
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task03-control --reports .local/test-runs --filter settlement-parity.feature --seed 5122 --minutes 5
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task03-control-lm --reports .local/test-runs --filter settlement-parity.feature --seed 5122 --minutes 5
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task03-treatment --reports .local/test-runs --filter smoke.feature,tile-climate.feature,settlement-timing.feature,settlement-parity.feature --seed 5122 --minutes 5
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/gamedata-task03-treatment-lm --reports .local/test-runs --filter smoke.feature,settlement-timing.feature,settlement-parity.feature --seed 5122 --minutes 5
+rm "$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/Mods/LocalWeatherParityHarness"
+python3 tests/Parity.Steps/compare_parity.py --control .local/gamedata-task03-control/parity-snapshot.json --treatment .local/gamedata-task03-treatment/parity-snapshot.json --label "Core+Planetsmith: Absent vs LocalWeather"
+python3 tests/Parity.Steps/compare_parity.py --control .local/gamedata-task03-control/parity-snapshot.json --treatment .local/gamedata-task03-treatment/probe-parity-snapshot.json --label "Core+Planetsmith: Absent vs LocalWeather+Probe"
+python3 tests/Parity.Steps/compare_parity.py --control .local/gamedata-task03-control-lm/parity-snapshot.json --treatment .local/gamedata-task03-treatment-lm/parity-snapshot.json --label "Core+Planetsmith+LM: Absent vs LocalWeather"
+python3 tests/Parity.Steps/compare_parity.py --control .local/gamedata-task03-control-lm/parity-snapshot.json --treatment .local/gamedata-task03-treatment-lm/probe-parity-snapshot.json --label "Core+Planetsmith+LM: Absent vs LocalWeather+Probe"
 ```
 
 ---
