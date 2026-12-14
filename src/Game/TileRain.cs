@@ -96,6 +96,9 @@ internal static class TileRain
         float swing = TemperatureSwing.ForTile(tile).Factor;
         float fog = options.Fog ? WeatherOdds.TileFactor(WeatherFeature.CoastalFog, tile, start, out _) : 1;
         var temperatures = Find.World.tileTemperatures;
+        bool landing = Current.ProgramState != ProgramState.Playing;
+        var variation = landing ? LandingTemperature.ForTile(tile) : null;
+        if (landing && variation == null) return null;
         for (int i = 0; i < year; i++)
         {
             int tick = start + i * interval + interval / 2;
@@ -104,7 +107,8 @@ internal static class TileRain
             float rain = options.Rain ? WeatherOdds.TileFactor(WeatherFeature.SeasonalRain, tile, tick, out _) : 1;
             for (int y = 0; y < years; y++)
             {
-                float daily = season + temperatures.OffsetFromDailyRandomVariation(tile, tick + y * GenDate.TicksPerYear);
+                int sampleTick = tick + y * GenDate.TicksPerYear;
+                float daily = season + (variation?.Invoke(sampleTick) ?? temperatures.OffsetFromDailyRandomVariation(tile, sampleTick));
                 // Undo only our own multiplier for the absent trajectory.
                 baseline[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (daily + sun / swing), 1, 1);
                 local[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (daily + sun), rain, fog);

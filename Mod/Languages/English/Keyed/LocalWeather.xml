@@ -77,4 +77,18 @@
   <LocalWeather_LiveRainDrier>Dry season: rain is less likely now.</LocalWeather_LiveRainDrier>
   <LocalWeather_LiveRainAverage>Seasonal rain: near average right now.</LocalWeather_LiveRainAverage>
   <LocalWeather_LiveFog>Coastal fog: fog is more frequent here.</LocalWeather_LiveFog>
+  <LocalWeather_SeasonNotices>Show wet and dry season notices</LocalWeather_SeasonNotices>
+  <LocalWeather_SeasonNoticesTip>Tell me when a colony enters a distinctly wetter or drier half of the year. Requires seasonal rain.</LocalWeather_SeasonNoticesTip>
+  <LocalWeather_TypicalRain>Typical time raining</LocalWeather_TypicalRain>
+  <LocalWeather_AnnualRain>(yearly average {0}%)</LocalWeather_AnnualRain>
+  <LocalWeather_RainTime>{0}% · {1} days</LocalWeather_RainTime>
+  <LocalWeather_Wetter>(wetter)</LocalWeather_Wetter>
+  <LocalWeather_Drier>(drier)</LocalWeather_Drier>
+  <LocalWeather_Average>(average)</LocalWeather_Average>
+  <LocalWeather_UncertainRain>Rain uncertain</LocalWeather_UncertainRain>
+  <LocalWeather_RainLimits>Days show total rain time out of 15. Excludes snow, fires, droughts, other events and the first eight days.</LocalWeather_RainLimits>
+  <LocalWeather_WetStart>{0} enters its wetter half of the year.</LocalWeather_WetStart>
+  <LocalWeather_DryStart>{0} enters its drier half of the year.</LocalWeather_DryStart>
+  <LocalWeather_WetChange>{0} enters its wet season. Rain typically falls {1}% of the time, up from {2}%.</LocalWeather_WetChange>
+  <LocalWeather_DryChange>{0} enters its dry season. Rain typically falls {1}% of the time, down from {2}%.</LocalWeather_DryChange>
 </LanguageData>

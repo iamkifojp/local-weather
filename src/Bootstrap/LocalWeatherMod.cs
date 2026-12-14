@@ -16,6 +16,8 @@ internal sealed class LocalWeatherMod : Mod
         Harmony harmony = new("iamkifojp.planetsmithlocalweather");
         TileClimateInspector.Install(harmony);
         WeatherOddsPatch.Install(harmony);
+        LandingTemperature.Install();
+        SeasonNotice.Install(harmony);
         TemperatureSwingPatch.Install(harmony);
         LiveWeatherReadoutPatch.Install(harmony);
         Log.Message("[Planetsmith Local Weather] Initialized.");

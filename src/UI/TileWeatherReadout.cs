@@ -16,6 +16,7 @@ internal static class TileWeatherReadout
     private static System.WeakReference<Tile>? cachedTileData;
     private static TileWeatherPreview cachedPreview;
     private static SwingModifier cachedSwing;
+    private static RainYear? cachedYear;
     private static string cachedLine = string.Empty;
     private static bool cachedRainSetting;
     private static bool cachedFogSetting;
@@ -77,6 +78,7 @@ internal static class TileWeatherReadout
         if (swing.Reason == FactorReason.ClimateUnavailable)
             return false;
 
+        RainYear? year = TileRain.ForTile(tile);
         World? world = Find.World;
         bool rainOn = LocalWeatherMod.Settings?.SeasonalRain ?? false;
         bool fogOn = LocalWeatherMod.Settings?.CoastalFog ?? false;
@@ -87,7 +89,7 @@ internal static class TileWeatherReadout
             cachedTile == tile &&
             cachedTileData != null && cachedTileData.TryGetTarget(out Tile? prevTileData) && ReferenceEquals(prevTileData, tileData) &&
             cachedRainSetting == rainOn && cachedFogSetting == fogOn && cachedHookActive == hookActive &&
-            cachedPreview == preview && cachedSwing == swing)
+            ReferenceEquals(cachedYear, year) && cachedPreview == preview && cachedSwing == swing)
         {
             valueText = rainFogOnly ? cachedValue : cachedLine;
             tooltipText = cachedTooltip;
@@ -149,12 +151,16 @@ internal static class TileWeatherReadout
             valueText = "LocalWeather_TraitNeutral".Translate();
         }
 
+        if (year != null)
+            tooltipText = tooltipText.Length == 0 ? RainText.Tooltip(year) : $"{tooltipText}\n\n{RainText.Tooltip(year)}";
+
         string line = "LocalWeather_TerrainLine".Translate(valueText);
         if (world != null && tileData != null)
         {
             cachedWorld = new System.WeakReference<World>(world);
             cachedTile = tile;
             cachedTileData = new System.WeakReference<Tile>(tileData);
+            cachedYear = year;
             cachedPreview = preview;
             cachedSwing = swing;
             cachedLine = line;

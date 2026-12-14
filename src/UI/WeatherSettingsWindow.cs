@@ -51,6 +51,8 @@ internal sealed class WeatherSettingsWindow
         Toggle("LocalWeather_ShowWeatherPreview", ref settings.ShowWeatherPreview);
         listing.CheckboxLabeled("LocalWeather_Diagnostics".Translate(), ref settings.Diagnostics,
             "LocalWeather_DiagnosticsTip".Translate());
+        listing.CheckboxLabeled("LocalWeather_SeasonNotices".Translate(), ref settings.SeasonNotices,
+            "LocalWeather_SeasonNoticesTip".Translate());
         listing.Gap();
         if (listing.ButtonText((expanded ? "LocalWeather_HideAdvanced" : "LocalWeather_ShowAdvanced").Translate()))
             expanded = !expanded;

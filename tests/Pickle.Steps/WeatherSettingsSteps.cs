@@ -21,8 +21,8 @@ public static partial class WeatherOddsSteps
     {
         try
         {
-            ctx.Assert(new LocalWeatherSettings() is { Preset: WeatherPreset.Balanced, Diagnostics: false } &&
-                ReadSettingsText("") is { Preset: WeatherPreset.Balanced, Diagnostics: false },
+            ctx.Assert(new LocalWeatherSettings() is { Preset: WeatherPreset.Balanced, Diagnostics: false, SeasonNotices: true } &&
+                ReadSettingsText("") is { Preset: WeatherPreset.Balanced, Diagnostics: false, SeasonNotices: true },
                 "A new installation and an empty settings file should default to Balanced with diagnostics off.");
             foreach (WeatherPreset preset in new[]
             {
@@ -31,6 +31,7 @@ public static partial class WeatherOddsSteps
             {
                 foreach (bool diagnostics in new[] { false, true })
                 {
+                    Settings.SeasonNotices = diagnostics;
                     Settings.Diagnostics = diagnostics;
                     Settings.ApplyPreset(preset);
                     ctx.Assert(Settings.Diagnostics == diagnostics, $"Selecting {preset} changed diagnostics from {diagnostics}.");
@@ -38,7 +39,7 @@ public static partial class WeatherOddsSteps
                     ctx.Assert(Settings.Preset == preset, $"Changing diagnostics to {!diagnostics} changed {preset} to {Settings.Preset}.");
                     WeatherMod.WriteSettings();
                     LocalWeatherSettings read = ReadSettingsFile();
-                    ctx.Assert(read.Preset == preset && read.Tuning == Settings.Tuning && read.Diagnostics == !diagnostics,
+                    ctx.Assert(read.Preset == preset && read.Tuning == Settings.Tuning && read.Diagnostics == !diagnostics && read.SeasonNotices == diagnostics,
                         $"Round-trip {preset}: got {read.Preset}, {read.Tuning}, diagnostics {read.Diagnostics}.");
                 }
             }
@@ -54,7 +55,7 @@ public static partial class WeatherOddsSteps
                 ShowWeatherPreview: false, Diagnostics: false } && legacy.Tuning == WeatherTuning.Balanced,
                 $"Legacy opt-outs should survive with the old Balanced strength. Got {legacy.Preset}, {legacy.Tuning}.");
             ctx.Assert(ReadSettingsText("<preset>Balanced</preset><diagnostics>True</diagnostics>") is
-                { Preset: WeatherPreset.Balanced, Diagnostics: false }, "The old key must also be ignored in named presets.");
+                { Preset: WeatherPreset.Balanced, Diagnostics: false, SeasonNotices: true }, "The old key must also be ignored in named presets.");
 
             LocalWeatherSettings outdated = ReadSettingsText("<preset>Gentle</preset><rainContrast>0.4</rainContrast>");
             ctx.Assert(outdated.Preset == WeatherPreset.Gentle && outdated.Tuning == WeatherTuning.Gentle,
@@ -226,7 +227,7 @@ public static partial class WeatherOddsSteps
     [Then("the display reset turns diagnostics off and restores the preview")]
     public static void CheckDisplayReset(PickleContext ctx)
     {
-        ctx.Assert(Settings.ShowWeatherPreview && !Settings.Diagnostics && Settings.Preset == WeatherPreset.Custom,
+        ctx.Assert(Settings.SeasonNotices && Settings.ShowWeatherPreview && !Settings.Diagnostics && Settings.Preset == WeatherPreset.Custom,
             "Reset Display should restore the preview and turn diagnostics off while keeping the other custom settings.");
     }
 
@@ -305,8 +306,8 @@ public static partial class WeatherOddsSteps
     [Then("the reset restores Balanced on disk and in the live calculations")]
     public static void CheckReset(PickleContext ctx)
     {
-        ctx.Assert(Settings is { Preset: WeatherPreset.Balanced, Diagnostics: false } &&
-            ReadSettingsFile() is { Preset: WeatherPreset.Balanced, Diagnostics: false },
+        ctx.Assert(Settings is { Preset: WeatherPreset.Balanced, Diagnostics: false, SeasonNotices: true } &&
+            ReadSettingsFile() is { Preset: WeatherPreset.Balanced, Diagnostics: false, SeasonNotices: true },
             "Reset All should restore Balanced with diagnostics off and closing the dialog should write it.");
         Map coast = Find.Maps.Single(IsCoast);
         ctx.Assert(Modifiers(ctx, coast, "Fog").WeatherFactor > 1f, "Reset should restore the normal coastal fog boost.");

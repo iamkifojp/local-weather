@@ -19,6 +19,23 @@ public static partial class LandingAndWeatherSteps
     private static readonly List<(string Text, Rect Area)> observedLabels = [];
     private static readonly List<string> observedRowLabels = [];
     private static bool observedFrame;
+    private static bool hover;
+    // Simulate a hover only during the first Terrain label, without moving the OS pointer.
+    private static void HoverLine(ref bool __result)
+    {
+        if (hover && observedListing != null && observedLabels.Count == 0)
+            __result = true;
+    }
+    private static Rect tooltipRect;
+    private static string? tooltipText;
+
+    private static void CaptureTip(ActiveTip __instance, Vector2 __0)
+    {
+        if (__instance.signal.text?.Contains("Typical time raining") != true) return;
+        tooltipRect = __instance.TipRect;
+        tooltipRect.position = __0;
+        tooltipText = __instance.signal.text;
+    }
 
     [Given("the starting-site page is open on the terrain weather fixtures", TimeoutSeconds = 170)]
     public static Task StartTerrainWeatherFixtures(PickleContext ctx)
@@ -44,6 +61,8 @@ public static partial class LandingAndWeatherSteps
     private static async Task CheckWeatherLineAtScales(PickleContext ctx, string stage)
     {
         Harmony probe = new("localweather.tests.terrain-order");
+        var mouse = AccessTools.Method(typeof(Mouse), nameof(Mouse.IsOver), [typeof(Rect)]);
+        var tip = AccessTools.Method(typeof(ActiveTip), nameof(ActiveTip.DrawTooltip));
         var draw = AccessTools.DeclaredMethod(typeof(WITab_Terrain), "DrawScrollContents");
         var label = AccessTools.DeclaredMethod(typeof(Listing_Standard), "Label", [typeof(string), typeof(float), typeof(TipSignal?)]);
         var doubleLabel = AccessTools.DeclaredMethod(typeof(Listing_Standard), "LabelDouble", [typeof(string), typeof(string), typeof(string)]);
@@ -53,7 +72,9 @@ public static partial class LandingAndWeatherSteps
         UiSteps ui = new();
         try
         {
+            probe.Patch(tip, prefix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(CaptureTip)));
             probe.Patch(draw, prefix: begin, postfix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(EndWeatherLineCapture)));
+            probe.Patch(mouse, postfix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(HoverLine)));
             probe.Patch(label, postfix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(RecordTerrainLabel)));
             probe.Patch(doubleLabel, postfix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(RecordTerrainRowLabel)));
             Prefs.DevMode = false;
@@ -80,7 +101,17 @@ public static partial class LandingAndWeatherSteps
                     await WaitForDraw();
                     CheckLabels(ctx, tile, expected, contains, $"{stage}, {site}, {scale}%");
                     if (scale == 150 || site == "seasonal")
-                        await ui.TakeScreenshot(ctx, $"task12a-{stage}-{site}-{scale}");
+                        await ui.TakeScreenshot(ctx, $"line-{stage}-{site}-{scale}");
+                    if (site != "seasonal") return;
+                    tooltipText = null;
+                    hover = true;
+                    await ctx.WaitUntil(() => tooltipText != null, 5f);
+                    ctx.Assert(tooltipRect.xMin >= 0 && tooltipRect.yMin >= 0 &&
+                        tooltipRect.xMax <= UI.screenWidth && tooltipRect.yMax <= UI.screenHeight &&
+                        tooltipText!.Contains("Decembary") && tooltipText.Contains("first eight days"),
+                        $"Tooltip {tooltipRect} at {scale}% on {UI.screenWidth}x{UI.screenHeight}: {tooltipText}");
+                    await ui.TakeScreenshot(ctx, $"tooltip-{stage}-{site}-{scale}");
+                    hover = false;
                 }
             }
 
@@ -100,6 +131,9 @@ public static partial class LandingAndWeatherSteps
         }
         finally
         {
+            hover = false;
+            probe.Unpatch(mouse, HarmonyPatchType.All, probe.Id);
+            probe.Unpatch(tip, HarmonyPatchType.All, probe.Id);
             probe.Unpatch(draw, HarmonyPatchType.All, probe.Id);
             probe.Unpatch(label, HarmonyPatchType.All, probe.Id);
             probe.Unpatch(doubleLabel, HarmonyPatchType.All, probe.Id);

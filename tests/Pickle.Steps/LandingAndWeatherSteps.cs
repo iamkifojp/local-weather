@@ -266,7 +266,7 @@ public static partial class LandingAndWeatherSteps
             ctx.Assert(TileWeatherReadout.TryFormat(siteMonsoon, siteMonsoon.Tile, out string monsoonValue, out string monsoonTip),
                 "Expected landing traits on the high-monsoon tropical site.");
             ctx.Assert(monsoonValue == "LocalWeather_TerrainLine".Translate("LocalWeather_TraitStrongSeasonal".Translate()) &&
-                       monsoonTip == "LocalWeather_TraitStrongSeasonalTip".Translate(),
+                       monsoonTip.StartsWith("LocalWeather_TraitStrongSeasonalTip".Translate()) && monsoonTip.Contains("Typical time raining"),
                 $"Unexpected monsoon landing traits: '{monsoonValue}' / '{monsoonTip}'.");
 
             CheckSwingSummary(siteControl, "LocalWeather_TraitLargerSwing");
@@ -285,7 +285,7 @@ public static partial class LandingAndWeatherSteps
                 bool hasRow = TileWeatherReadout.TryFormatSwing(tile, tile.Tile, out _, out string rowTip);
                 ctx.Assert(hasRow == (key != "LocalWeather_TraitNeutral") &&
                     TileWeatherReadout.TryFormat(tile, tile.Tile, out string line, out string tip) &&
-                    line == "LocalWeather_TerrainLine".Translate(key.Translate()) && tip == rowTip,
+                    line == "LocalWeather_TerrainLine".Translate(key.Translate()) && tip.StartsWith(rowTip),
                     $"Expected {key} and matching tooltip on {tile}.");
                 ctx.Assert(!TileWeatherReadout.TryFormat(tile, tile.Tile, out _, out _, rainFogOnly: true),
                     $"Fallback should omit the weather row on {tile}.");

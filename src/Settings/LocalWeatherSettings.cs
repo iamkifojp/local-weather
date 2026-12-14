@@ -26,6 +26,7 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal bool ProtectDroughts = true;
     internal bool ShowWeatherPreview = true;
     internal bool Diagnostics;
+    internal bool SeasonNotices = true;
 
     internal WeatherTuning Tuning { get; private set; } = WeatherTuning.Balanced;
     internal bool RainActive => SeasonalRain && Tuning.RainContrast > 0f &&
@@ -56,6 +57,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         Scribe_Values.Look(ref ProtectLargeFires, "protectLargeFires", true, forceSave: true);
         Scribe_Values.Look(ref ProtectDroughts, "protectDroughts", true, forceSave: true);
         Scribe_Values.Look(ref ShowWeatherPreview, "showWeatherPreview", true, forceSave: true);
+        Scribe_Values.Look(ref SeasonNotices, "seasonNotices", true, forceSave: true);
         // The old key recorded the previous default even when the player had never opted in.
         Scribe_Values.Look(ref Diagnostics, "developerDiagnostics", false, forceSave: true);
 
@@ -116,6 +118,7 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal void ResetAll()
     {
         ApplyPreset(WeatherPreset.Balanced);
+        SeasonNotices = true;
         Diagnostics = false;
     }
 
@@ -126,6 +129,7 @@ internal sealed class LocalWeatherSettings : ModSettings
             ShowWeatherPreview = true;
             MarkCustom();
         }
+        SeasonNotices = true;
         Diagnostics = false;
     }
 

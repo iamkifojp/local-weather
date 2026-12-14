@@ -90,7 +90,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
-| 12b | 12a | **Active · [Part 1 revised, awaiting review](#part-1-review--15-december-2026) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
+| 12b | 12a | **Part 1 accepted · [Part 2 passed, awaiting review](#task-12b-part-2--passed-awaiting-review--15-december-2026--codex) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
 | 12c | 12b | **Direction settled, build not approved.** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
 
 ## 6. Calculation and hook details
@@ -865,7 +865,36 @@ Coverage limits remain. The weather matrix advances in 250-tick steps and measur
 
 [Windowed Pickle reports](.local/expiry/pickle/) show eight development passes and 28 final passes with zero skips, flakes and logged errors. The final gate covered four matrix runs, ten save lifecycle checks, eight Core regressions including settings and Terrain, and six settlement runs. [All four parity comparisons](.local/expiry/parity.txt) matched on three worlds, including Location Matters and the zero TemperateForest weight. As before, logs included Steam and shutdown warnings, a missing pawn relation during tile-climate reload, and injected hook failure warnings. Frozen hashes still matched after the gate.
 
-**Next action** is owner review of the part 1 fix before part 2. No Terrain numbers, season notices or Task 09 test changes in this commit. Keep the release on hold.
+**Owner acceptance · 15 December 2026.** Part 1 accepted at `fbbb91b`. Claude independently recomputed all 528 rows and tested `RainEstimate` on 60 unseen climates with no misses among displayed numbers.
+
+### Task 12b part 2 · passed, awaiting review · 15 December 2026 · Codex
+
+Scope covers Terrain tooltip, clock hook, settings and English strings, Pickle and handoff. Task 09 caravan and lightning checks stay in part 3 pending review. Release remains on hold.
+
+**Fixed before testing.** At local midnight starting Aprimay or Septober, compare the two adjacent quadrum pairs from Local Weather's own typical year. Require a seasonal rain trait and an unrounded difference of at least **5 percentage points**. Core Balanced game measurements in [.local/expiry/final.txt](.local/expiry/final.txt) separate 53393 by 6.58 points, 65731 by 6.33 in the opposite direction and control 39151 by 0.32. Five clears twice the two-point tolerance. Where a quadrum is withheld, use the existing moderate-or-strong trait (at least 20% summer/winter weight change) as the qualitative threshold, using the signed local season for direction. Never infer a percentage from a withheld value. Without a year at all, retain the Terrain wording and suppress notices per §I.
+
+**Implementation and review notes.** [RainText](src/UI/RainText.cs) reads only `Local[].TypicalRain`. [Terrain](src/UI/TileWeatherReadout.cs) retains its short trait line. Its cached tooltip gives whole percentages, tenths of a day per 15 days, a comparison with the site's own year and exclusions. With any missing quadrum it keeps the other rows but omits the yearly average and comparison. A missing year preserves the entire old tooltip.
+
+- [Verified] [SeasonNotice](src/Patches/SeasonNotice.cs) runs after `TickManager.DoSingleTick` advances the clock, checking player homes only on whole hours. A colony gets one named Core NeutralEvent message at its local boundary. No archived message, saved component or catch-up on load. Debug clock jumps that skip midnight skip that notice. The independent, default-on setting survives presets and resets with Display or Reset All. Changed bootstrap, settings, settings window and English keyed text.
+- [Verified] The first landing run logged an unset clock in `CachedTileTemperatureData.CheckCache`. [LandingTemperature](src/Game/LandingTemperature.cs) reverse-patches a private constructor for [TileRain](src/Game/TileRain.cs) before play, removing only its final clock-dependent refresh from the copy. No change to the game's constructor. A changed signature or final call can disable pre-landing numbers. Compared 720 daily offsets per site on the six original tiles with the live reader, all equal. The accepted estimator and in-play calculation remain unchanged.
+- [Season cases](tests/Pickle.Steps/SeasonNoticeSteps.cs) exercise 53393 Hilltown (22% vs 15%) and 65731 Bayview (10% vs 17%), both directions, independent longitude, settings off, seasonal rain off, API only, saves either side, the five-point boundary, neutral 39151 and mixed 10428. Neutral and worded cases exercise the formatter. Foreign Harmony owner tested on a fresh calculation after a preset change. As in part 1, patches added after a year was cached require invalidation. Odyssey Windy 233 has no estimate. The hourly check allocated zero bytes over 1,000 calls on two maps. [Removal](tests/ConsumerSmoke/Mod/Pickle/Features/season-removal.feature) continued the post-notice save for 3,000 ticks and round-tripped without Local Weather.
+- [Terrain](tests/Pickle.Steps/TerrainWeatherLineSteps.cs) tests line order and visibility plus rendered seasonal tooltip bounds and content on 26758 (17.52° N, 21.78° W) at 100%, 125% and 150%, before landing and during play, with and without Location Matters. Direct input simulation timed out during development. The final test simulates `Mouse.IsOver` on the first label during drawing and observes the game's own ActiveTip. Physical pointer placement is unverified. [Screenshots](.local/part2/screenshots/) include the [line](.local/part2/screenshots/line-landing-seasonal-100.png), [tooltip](.local/part2/screenshots/lm-tooltip-colony-seasonal-150.png) and [notice](.local/part2/screenshots/wet-season.png). Updated landing and settings assertions.
+
+Windowed macOS, 1280×820, RimWorld 1.7.5028 rev893, Harmony, Core, optional Odyssey, Planetsmith 2.2.1, optional Location Matters, RimLogging, Pickle, Local Weather, harness where applicable. See [profile configs and logs](.local/part2/). Balanced, normal 30% world `local-weather-parity-beta`, seed 5122, 75×75 colonies, coordinates in part 1. [Gate log](.local/part2/gate.log), [report index](.local/part2/results.txt), [raw reports](.local/part2/pickle/), [parity](.local/part2/parity.txt).
+
+```zsh
+base=.local/part2
+zsh "$base/build.sh" src/LocalWeather.csproj tests/{Pickle.Steps,ConsumerSmoke,Parity.Steps}/*.csproj
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release
+python3 -B tests/ReleaseChecks/test_quadrums.py
+zsh "$base/run.sh" gate > "$base/gate.log" 2>&1
+python3 "$base/check.py" > "$base/results.txt"
+source "$base/parity.sh" > "$base/parity.txt"
+```
+
+**Gate · 15 December 2026.** Four Release builds, 3,563 pure checks, three Python tests and all 28 windowed runs passed with no skips, flakes or logged errors. Four new profile checks, ten lifecycle runs, eight Core regressions and six settlement runs. All four parity comparisons matched across three worlds, including Location Matters with zero TemperateForest weight. Warnings included Steam and shutdown messages, a missing pawn relation, the injected patch failures and an unresolved LayoutRoom_0 reference in Odyssey both with and without Local Weather. The 528-row calibration, Windows, survival, unrelated compatibility packs and whole-tick timing were outside this display and notice gate.
+
+**Next action** is owner review before part 3. No push or release. The two Task 09 gaps stay deferred.
 
 ## Addendum — review by Claude, 13 December 2026
 
