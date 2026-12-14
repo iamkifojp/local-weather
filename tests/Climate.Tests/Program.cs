@@ -478,22 +478,48 @@ void Report()
 
 void Quadrums()
 {
-    WeatherChoice clear = new(1, 1, true, -100, 100, false, false);
-    WeatherChoice rain = new(1, 2, false, 0, 100, true, false, ScaleRain: true);
-    WeatherChoice snow = new(1, 2, false, -100, -0.5f, false, true);
-    ClimateSample warm = new(1, 1, 1);
-    Check(RainEstimate.TryAverage([clear, rain, snow], [warm, new(-5, 1, 1)], out var mixed),
-        "Below-freezing mean still permits rain");
-    Near(mixed.Rain, 0.25, 1e-10, "Non-repeatable rain with double duration");
-    Near(mixed.Snow, 0.25, 1e-10, "Snow is separate");
-    Check(RainEstimate.TryAverage([clear, rain], [new(0, 2, 1)], out var wet), "Inclusive temperature boundary");
-    Near(wet.Rain, 4.0 / 7, 1e-10, "Seasonal odds before repeat correction");
-    Check(RainEstimate.TryAverage([clear, rain with { Repeatable = true }], [warm], out var repeat),
-        "Repeatable weather");
-    Near(repeat.Rain, 2.0 / 3, 1e-10, "Repeatable duration weighting");
-    Check(!RainEstimate.TryAverage([rain], [warm], out _), "No legal successor");
-    Check(!RainEstimate.TryAverage([clear], [], out _), "Missing temperatures");
-    Check(!RainEstimate.TryAverage([clear with { Weight = double.NaN }], [warm], out _), "Bad odds");
-    Check(!RainEstimate.TryAverage([clear with { MeanTicks = 0 }], [warm], out _), "Bad duration");
-    Check(!RainEstimate.TryAverage([clear], [warm with { Temperature = float.NaN }], out _), "Bad temperature");
+    WeatherChoice clear = new(1, 10, 10, true, -100, 100, false, false);
+    WeatherChoice rain = new(1, 20, 20, false, 0, 100, true, false, ScaleRain: true);
+    WeatherChoice snow = new(1, 20, 20, false, -100, -0.5f, false, true);
+    ClimateSample warm = new(1, 1, 1), cold = new(-5, 1, 1);
+    var result = new Precipitation[4];
+    bool Run(WeatherChoice[] choices, ClimateSample[] samples) =>
+        RainEstimate.TryYear(choices, samples, 1, samples.Length / 4, result);
+    ClimateSample[] constant = Enumerable.Repeat(warm, 4000).ToArray();
+    Check(Run([clear, rain, snow], constant), "Stationary climate");
+    Near(result[0].Rain, 0.5, 1e-10, "Non-repeatable rain with double duration");
+    Near(result[0].Snow, 0, 1e-10, "Snow excluded");
+    Check(Run([clear, rain], Enumerable.Repeat(new ClimateSample(0, 2, 1), 4000).ToArray()),
+        "Inclusive temperature boundary");
+    Near(result[0].Rain, 4.0 / 7, 1e-10, "Seasonal odds before repeat correction");
+    Check(Run([clear, rain with { Repeatable = true }], constant), "Repeatable weather");
+    Near(result[0].Rain, 2.0 / 3, 1e-10, "Repeatable duration weighting");
+
+    // Each 20-step block starts in rain. Freezing begins at age 2, so the spell
+    // survives to age 5. Snow then lasts until the next warm block at age 15.
+    var freeze = Enumerable.Range(0, 80).Select(i => i % 20 < 2 ? warm : cold).ToArray();
+    var liquid = rain with { Repeatable = true };
+    var frozen = snow with { Repeatable = true };
+    Check(Run([liquid, frozen], freeze), "Freezing during an active spell");
+    Near(result[0].Rain, 0.25, 1e-10, "Rain continues until quarter duration");
+    Near(result[0].Snow, 0.75, 1e-10, "Snow expires immediately after late thaw");
+    Check(result[0].TypicalRain == null, "Rare thaw windows use words");
+    var brief = Enumerable.Range(0, 80).Select(i => i % 20 == 2 ? cold : warm).ToArray();
+    Check(Run([liquid, frozen], brief), "Short freeze before quarter duration");
+    Near(result[0].Rain, 1, 1e-10, "Early transient freeze does not truncate rain");
+    Check(result[0].TypicalRain == 1, "Rain stays reportable with brief freezing");
+    var wrap = Enumerable.Repeat(cold, 80).ToArray();
+    wrap[^1] = warm;
+    Check(Run([liquid, frozen with { MinTicks = 1, MaxTicks = 1 }], wrap), "New year carryover");
+    Near(result[0].Rain, 4.0 / 20, 1e-10, "Late Decembary rain continues into Aprimay");
+    Near(result[3].Rain, 1.0 / 20, 1e-10, "Only the start belongs to Decembary");
+
+    var rare = liquid with { Weight = 0.01, MinTicks = 1, MaxTicks = 1 };
+    Check(Run([clear with { MinTicks = 1, MaxTicks = 1 }, rare], brief), "Rare intermittent rain");
+    Check(result[0].Rain is > 0 and < 0.02 && result[0].TypicalRain == null, "Intermittent small share uses words");
+    Check(!Run([rain], constant), "No legal successor");
+    Check(!Run([clear], []), "Missing temperatures");
+    Check(!Run([clear with { Weight = double.NaN }], constant), "Bad odds");
+    Check(!Run([clear with { MinTicks = 0 }], constant), "Bad duration");
+    Check(!Run([clear], [warm, cold, warm, warm with { Temperature = float.NaN }]), "Bad temperature");
 }

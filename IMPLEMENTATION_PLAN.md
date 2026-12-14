@@ -90,7 +90,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
-| 12b | 12a | **Active · [Part 1 passed, awaiting review](#task-12b-part-1--rain-calculation--15-december-2026--codex) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
+| 12b | 12a | **Active · [Part 1 revised, awaiting review](#part-1-review--15-december-2026) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
 | 12c | 12b | **Direction settled, build not approved.** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
 
 ## 6. Calculation and hook details
@@ -807,6 +807,65 @@ python3 -B tests/ReleaseChecks/compare_quadrums.py "$base"/{absent,matrix-core,o
 
 - Release builds passed, 3,551 pure checks passed. [Pickle reports](.local/task12b/pickle/) show 28 final passes, no skips, flakes or logged errors. Eight Core regressions covered smoke, tile climate, settings, weather odds, daily temperature, landing, wet world and Terrain. Six settlement runs gave [four matching comparisons](.local/task12b/parity.txt) on three seeds including Location Matters and zero TemperateForest weight. Four matrix runs covered mapless queries, foreign patch fallback, unchanged game RNG and zero allocations in 1,000 cached queries per preset/site on each present profile. Ten lifecycle runs covered legacy Core, removal, Location Matters, Odyssey orbit and pocket, and adding to a three-map save. Logs included Steam and shutdown warnings, intentional hook failure probes and a pawn relation warning in the tile-climate reload. Skipped unrelated compatibility packs, survival, pointer UI and whole-tick profiling for this calculation-only change.
 - Stop for owner review. After acceptance, part 2 adds Terrain rain numbers and the opt-in/out season notice using the shared estimates. Choose and record the notice threshold then. Part 3 covers caravan settle/camp and live transitions with lightning. Each part gets a separate handoff and commit.
+
+#### Part 1 review · 15 December 2026
+
+Claude accepted the warm results at `99dd0ca`. The stationary model ignores the game's quarter-duration expiry outside the temperature range. The original six lacked wet freezing sites. Before measuring, retain the 2.00-point absolute ceiling and require estimates between ⅔ and 1.5 times measured rain inclusive unless both shares are strictly below 1%. Suppress unreliable quadrums using climate inputs. Select four additional land tiles above 800 mm with seasonal lows below zero, targeting 900, 1,200, 1,600 and 2,000 mm, plus a mild freeze-prone tile targeting 1,100 mm, 15 °C and 5–26 °C. Use climate alone, before viewing estimates. Check uncached cost against 10 ms and inspect Odyssey conditions. Freeze before repeating all sites with fresh seeds.
+
+Before running the old estimator, surveyed both profiles and selected shared settleable land by minimum squared distance in 100 mm and °C units to (rain, mean, seasonal amplitude) targets (900,6,17), (1200,9,15), (1600,5,15), (2000,10,14), (1100,15.5,10.5). Excluded Windy for the incident-free matrix. All five are TemperateForest. [Selection script](.local/expiry/select.py)
+
+| Tile | mm | Mean °C | Seasonal low to high °C |
+|---|---:|---:|---:|
+| 79912 | 912 | 6.36 | −10.91 to 23.63 |
+| 13726 | 1189 | 9.04 | −5.26 to 23.34 |
+| 99466 | 1565 | 4.78 | −9.94 to 19.49 |
+| 91324 | 1998 | 9.95 | −3.07 to 22.97 |
+| 62884 | 1104 | 15.32 | 5.05 to 25.59 |
+
+**Frozen rule before the final run.** Use words when rain is temperature-eligible for less than half the quadrum, or when eligibility is intermittent and the modeled share is below 2%. Brief thaws and rare precipitation make ratios especially sensitive to day-to-day variation. Apply separately to each quadrum and settings combination without checking any tile ID. Use words throughout tiles with added game conditions. Final seeds 953100–953299, five years each, all 11 tiles, Core and Odyssey, absent and all five named presets. Report suppressed raw misses as well as failures of displayed estimates.
+
+**Review fix and verification · Codex · 15 December 2026**
+
+- Verified the two original runtime file hashes before running the expanded [baseline](.local/expiry/before.txt) on seeds 812300–812499. The unchanged calculation missed 100 of 528 rows, including 66 outside the absolute tolerance. In Core Decembary without Local Weather, tile 91324 gave 7.63% against 2.66%, and mild 62884 gave 10.32% against 6.28%. Even a seasonal mean above 0 °C can include freezing nights.
+- `RainEstimate.TryYear` now moves probability through successive two-hour intervals for all sites. Each draw respects repeat restrictions and uses eight equally weighted midpoints of the loaded duration range. Each portion ends at the earlier of normal expiry and the first out-of-range sample after a quarter of that duration. A lead-in quadrum carries ongoing weather across New Year. `TileRain` samples the actual seasonal, solar and daily offsets over five continuous years. No game RNG or new runtime hooks. Use `TypicalRain` for display in part 2. A null value means words. Raw rain and snow remain available to tests.
+- In the installed Odyssey XML, `WindyMutator` adds `WindyGameCondition` as well as increasing Windy odds. [GameCondition_Windy.WeatherCommonalityFactor](.local/expiry/RimWorld.GameCondition_Windy.cs) returns zero for Fog and FoggyRain. The estimator declines all mutators with additional game conditions, including unknown mod conditions. Odyssey Pickle verified the fallback on tile 233. The other mutator workers still supply odds.
+- Development replay on the old seeds gave [zero raw misses](.local/expiry/dev.txt). Froze the [runtime and gate hashes](.local/expiry/frozen.sha256) before fresh seeds. The [final comparison](.local/expiry/final.txt) passed **528/528** raw estimates under both limits. The climate rule conservatively suppressed 84 of these, all Decembary on 10428, 8689, 94487, 79912, 13726, 99466 and 91324. Worst overall error was 0.909 points on Core 91324 Balanced in Decembary. The largest error eligible for a number was 0.856 points on Odyssey 13726 Gentle in Aprimay. Core 10428 in Decembary now gives 0.58% against 0.50% without adjustments. The mild site gives 6.82% against 6.27%.
+- Same windowed setup, world, order and settings as above. [Core absent](.local/expiry/pickle/pickle-45rbk0np/pickle-reports/summary.json), [Odyssey absent](.local/expiry/pickle/pickle-j074wt4q/pickle-reports/summary.json), [Core present](.local/expiry/pickle/pickle-6orn7r14/pickle-reports/summary.json) and [Odyssey present](.local/expiry/pickle/pickle-bsw4ntig/pickle-reports/summary.json) passed, with all 4,400 absent/API-only seed pairs identical. The harness timed each first call after a tile or settings change including input reads and both trajectories. Core median/worst 1.069/4.472 ms, Odyssey 1.199/4.379 ms, combined 1.143/4.472 ms (110 calls). Repeating each lookup 1,000 times allocated zero bytes. Verified unchanged RNG and mapless readings. These timings are from this Mac only.
+
+| Tile | Latitude, longitude | Max Core error (points) | Max Odyssey error (points) |
+|---|---|---:|---:|
+| 53393 | 17.39, −22.04 | 0.494 | 0.697 |
+| 39151 | 2.99, 10.38 | 0.509 | 0.375 |
+| 65731 | −12.46, 10.18 | 0.585 | 0.625 |
+| 10428 | 37.94, 51.36 | 0.309 | 0.397 |
+| 8689 | 36.79, −26.58 | 0.350 | 0.365 |
+| 94487 | 27.16, 36.02 | 0.490 | 0.243 |
+| 79912 | 43.40, −34.67 | 0.379 | 0.201 |
+| 13726 | 43.20, −45.68 | 0.783 | 0.856 |
+| 99466 | 46.40, −47.36 | 0.589 | 0.440 |
+| 91324 | 43.98, −53.33 | 0.909 | 0.652 |
+| 62884 | 29.23, −39.35 | 0.723 | 0.790 |
+
+The climate survey used temporary [Pickle steps](.local/expiry/ClimateSurvey.cs) and a [feature](.local/expiry/climate-survey.feature) removed from the build before the baseline. The old-seed comparison is preserved with the [original reports](.local/expiry/before/). Run the final gate with the prepared local profiles as follows.
+
+```zsh
+base=.local/expiry
+zsh "$base/build.sh" src/LocalWeather.csproj tests/{Pickle.Steps,ConsumerSmoke,Parity.Steps}/*.csproj
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release
+python3 -B tests/ReleaseChecks/test_quadrums.py
+zsh "$base/run.sh" gate
+shasum -a 256 -c "$base/frozen.sha256"
+python3 -B tests/ReleaseChecks/compare_quadrums.py "$base"/{absent,matrix-core,odyssey-absent,matrix-odyssey} > "$base/final.txt"
+source "$base/parity.sh" > "$base/parity.txt"
+```
+
+All four Release builds, 3,563 pure checks and the Python tolerance boundary tests passed. On a copy of the final reports, changing only the Core 91324 Balanced Decembary estimate to 4% produced a ratio-only miss. The checker accepted that row with words and rejected it with a number.
+
+Coverage limits remain. The weather matrix advances in 250-tick steps and measures occupancy. The estimator approximates timings with discrete samples, and the conservative climate rule has no guarantee on other worlds or custom weather packs. There were no raw misses in the final sample to measure the rule's sensitivity against. Snow stays diagnostic. Windows, whole-tick profiling, survival, pointer UI and unrelated compatibility packs were outside this fix.
+
+[Windowed Pickle reports](.local/expiry/pickle/) show eight development passes and 28 final passes with zero skips, flakes and logged errors. The final gate covered four matrix runs, ten save lifecycle checks, eight Core regressions including settings and Terrain, and six settlement runs. [All four parity comparisons](.local/expiry/parity.txt) matched on three worlds, including Location Matters and the zero TemperateForest weight. As before, logs included Steam and shutdown warnings, a missing pawn relation during tile-climate reload, and injected hook failure warnings. Frozen hashes still matched after the gate.
+
+**Next action** is owner review of the part 1 fix before part 2. No Terrain numbers, season notices or Task 09 test changes in this commit. Keep the release on hold.
 
 ## Addendum — review by Claude, 13 December 2026
 

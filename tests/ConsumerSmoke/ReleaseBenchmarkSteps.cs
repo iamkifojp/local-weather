@@ -535,7 +535,7 @@ public static class ReleaseBenchmarkSteps
         try
         {
             await GenerateWorldAndStartColony(ctx, ElapsedWeatherMatrix.WorldSeed, () => ElapsedWeatherMatrix.FirstTile);
-            var maps = ElapsedWeatherMatrix.OpenMaps(ctx, useOdysseyBiomes: true);
+            var maps = ElapsedWeatherMatrix.OpenMaps(ctx, quadrumStudy: true);
             ElapsedWeatherMatrix.WriteReport("quadrums.json", ElapsedWeatherMatrix.MeasureQuadrums("Absent", maps));
         }
         finally

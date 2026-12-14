@@ -49,6 +49,12 @@ internal static class TileRain
             (options.Fog && !climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence)))
             return null;
 
+        // Permanent map conditions can veto the biome odds before mutators run.
+        // Odyssey Windy, for example, suppresses Fog and FoggyRain.
+        foreach (var mutator in data.Mutators)
+            if (mutator.additionalGameConditions is { Count: > 0 })
+                return null;
+
         List<WeatherChoice> choices = [];
         foreach (var def in DefDatabase<WeatherDef>.AllDefsListForReading)
         {
@@ -68,7 +74,7 @@ internal static class TileRain
             var feature = KnownWeather.FeatureFor(def);
             var duration = def.durationRange;
             if (duration.min <= 0 || duration.max < duration.min) return null;
-            choices.Add(new(weight, (duration.min + (double)duration.max) / 2, def.repeatable,
+            choices.Add(new(weight, duration.min, duration.max, def.repeatable,
                 def.temperatureRange.min, def.temperatureRange.max, def.rainRate > 0 && def.snowRate <= 0,
                 def.snowRate > 0, feature == WeatherFeature.SeasonalRain, feature == WeatherFeature.CoastalFog));
         }
@@ -77,36 +83,36 @@ internal static class TileRain
 
     private static RainYear? SampleYear(PlanetTile tile, Tile data, WeatherChoice[] choices)
     {
-        const int interval = GenDate.TicksPerHour * 3;
+        const int interval = GenDate.TicksPerHour * 2;
         const int years = 5;
-        const int count = years * GenDate.TicksPerQuadrum / interval;
-        var baseline = new ClimateSample[count];
-        var local = new ClimateSample[count];
+        const int quarter = GenDate.TicksPerQuadrum / interval;
+        const int year = GenDate.TicksPerYear / interval;
+        var baseline = new ClimateSample[years * year];
+        var local = new ClimateSample[years * year];
         var absent = new Precipitation[4];
         var adjusted = new Precipitation[4];
         float longitude = Find.WorldGrid.LongLatOf(tile).x;
         int start = GenDate.TicksPerYear - (int)GenDate.LocalTicksOffsetFromLongitude(longitude);
         float swing = TemperatureSwing.ForTile(tile).Factor;
         float fog = options.Fog ? WeatherOdds.TileFactor(WeatherFeature.CoastalFog, tile, start, out _) : 1;
-        for (int quarter = 0; quarter < 4; quarter++)
+        var temperatures = Find.World.tileTemperatures;
+        for (int i = 0; i < year; i++)
         {
-            int first = start + quarter * GenDate.TicksPerQuadrum;
-            int q = (int)GenDate.Quadrum(first, longitude);
-            for (int i = 0; i < count; i++)
+            int tick = start + i * interval + interval / 2;
+            float season = GenTemperature.GetTemperatureFromSeasonAtTile(tick, tile);
+            float sun = GenTemperature.OffsetFromSunCycle(tick, tile);
+            float rain = options.Rain ? WeatherOdds.TileFactor(WeatherFeature.SeasonalRain, tile, tick, out _) : 1;
+            for (int y = 0; y < years; y++)
             {
-                int tick = first + i / years * interval + interval / 2;
-                float season = GenTemperature.GetTemperatureFromSeasonAtTile(tick, tile);
-                float variation = Find.World.tileTemperatures.OffsetFromDailyRandomVariation(tile, tick + i % years * GenDate.TicksPerYear);
-                float sun = GenTemperature.OffsetFromSunCycle(tick, tile);
-                float rain = options.Rain ? WeatherOdds.TileFactor(WeatherFeature.SeasonalRain, tile, tick, out _) : 1;
-                // The loaded sun offset already includes our multiplier. Undo only our own contribution.
-                baseline[i] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (season + variation + sun / swing), 1, 1);
-                local[i] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (season + variation + sun), rain, fog);
+                float daily = season + temperatures.OffsetFromDailyRandomVariation(tile, tick + y * GenDate.TicksPerYear);
+                // Undo only our own multiplier for the absent trajectory.
+                baseline[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (daily + sun / swing), 1, 1);
+                local[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (daily + sun), rain, fog);
             }
-            if (!RainEstimate.TryAverage(choices, baseline, out absent[q]) ||
-                !RainEstimate.TryAverage(choices, local, out adjusted[q]))
-                return null;
         }
+        if (!RainEstimate.TryYear(choices, baseline, interval, quarter, absent) ||
+            !RainEstimate.TryYear(choices, local, interval, quarter, adjusted))
+            return null;
         return new(Array.AsReadOnly(absent), Array.AsReadOnly(adjusted));
     }
 }

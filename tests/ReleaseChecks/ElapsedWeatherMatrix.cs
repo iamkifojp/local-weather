@@ -35,6 +35,16 @@ internal static class ElapsedWeatherMatrix
         ("mixed_snow_rain", 94487, "Desert"),
     ];
 
+    internal static readonly (string Name, int TileId, string Biome)[] QuadrumSites =
+    [
+        .. Sites,
+        ("wet_900", 79912, "TemperateForest"),
+        ("wet_1200", 13726, "TemperateForest"),
+        ("wet_1600", 99466, "TemperateForest"),
+        ("wet_2000", 91324, "TemperateForest"),
+        ("mild_1100", 62884, "TemperateForest"),
+    ];
+
     private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
     private static readonly FieldInfo durationField = typeof(WeatherDecider).GetField("curWeatherDuration", PrivateInstance)!;
     private static readonly FieldInfo rainCooldownField = typeof(WeatherDecider).GetField("ticksWhenRainAllowedAgain", PrivateInstance)!;
@@ -42,19 +52,19 @@ internal static class ElapsedWeatherMatrix
 
     internal static PlanetTile FirstTile => new(Sites[0].TileId);
 
-    internal static Dictionary<string, Map> OpenMaps(PickleContext ctx, bool useOdysseyBiomes = false)
+    internal static Dictionary<string, Map> OpenMaps(PickleContext ctx, bool quadrumStudy = false)
     {
         Dictionary<string, Map> maps = [];
         Rand.PushState(WorldgenSeed);
         try
         {
-            foreach (var (name, id, biome) in Sites)
+            foreach (var (name, id, biome) in quadrumStudy ? QuadrumSites : Sites)
             {
                 PlanetTile tile = new(id);
                 // Odyssey can replace the Core biome on the same surface tile. Keep the ID
                 // fixed and compare the actual biome between paired runs in each DLC profile.
                 ctx.Require(tile.Valid && !tile.Tile.WaterCovered && tile.Tile.PrimaryBiome != null &&
-                    ((useOdysseyBiomes && ModsConfig.OdysseyActive) || tile.Tile.PrimaryBiome.defName == biome),
+                    ((quadrumStudy && ModsConfig.OdysseyActive) || tile.Tile.PrimaryBiome.defName == biome),
                     $"Expected {WorldSeed} tile {id} ({name}) to be land with a valid biome (Core: {biome}).");
                 Map? map = Current.Game.FindMap(tile);
                 if (map == null)
@@ -123,7 +133,7 @@ internal static class ElapsedWeatherMatrix
                     quadrums[i] = (int)GenDate.Quadrum(tick, location.x);
                 }
 
-                for (int seed = 812300; seed < 812500; seed++)
+                for (int seed = 953100; seed < 953300; seed++)
                 {
                     using var state = Rand.Block(seed);
                     temperatures.ClearCaches();

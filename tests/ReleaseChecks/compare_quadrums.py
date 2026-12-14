@@ -4,13 +4,23 @@ import json
 import math
 from itertools import product
 from pathlib import Path
+from statistics import median
 
-from compare_weather_matrix import SITES
+from compare_weather_matrix import SITES as ORIGINAL
+
+SITES = {**ORIGINAL, "wet_900": 79912, "wet_1200": 13726, "wet_1600": 99466,
+         "wet_2000": 91324, "mild_1100": 62884}
 
 PRESETS = ("ApiOnly", "Gentle", "Balanced", "Realistic", "Extreme")
-SEEDS = range(812300, 812500)
+SEEDS = range(953100, 953300)
 LIMIT = 2.00
 QUADRUMS = ("Aprimay", "Jugust", "Septober", "Decembary")
+
+
+def fails_rain_limits(predicted, actual):
+    if abs(predicted - actual) > LIMIT:
+        return True
+    return max(predicted, actual) >= 1 and (predicted > 1.5 * actual or actual > 1.5 * predicted)
 
 
 def load(directory, filename, presets, odyssey):
@@ -43,6 +53,12 @@ def compare(control, present, odyssey, misses):
     trials = load(present, "quadrums.json", PRESETS, odyssey)
     predictions = load(present, "estimates.json", PRESETS, odyssey)
     print("Odyssey" if odyssey else "Core")
+    timings = [row["Milliseconds"] for row in predictions.values()]
+    if any(not math.isfinite(t) or t <= 0 for t in timings):
+        raise ValueError("Missing uncached timing")
+    print(f"Uncached n={len(timings)}, median {median(timings):.4f} ms, worst {max(timings):.4f} ms")
+    words = set()
+    raw_misses = 0
     for site, tile in SITES.items():
         baseline = predictions["ApiOnly", site]["Year"]["Absent"]
         for preset in PRESETS:
@@ -50,6 +66,8 @@ def compare(control, present, odyssey, misses):
             if preset == "ApiOnly" and year["Local"] != baseline:
                 raise ValueError(f"{tile}: API-only estimate changed")
             for q in range(4):
+                if year["Absent"][q]["Reliable"] != baseline[q]["Reliable"]:
+                    raise ValueError(f"{tile}: absent fallback depends on {preset}")
                 for kind in ("Rain", "Snow"):
                     if not math.isclose(year["Absent"][q][kind], baseline[q][kind], abs_tol=1e-6):
                         raise ValueError(f"{tile}: absent prediction depends on {preset}")
@@ -65,6 +83,12 @@ def compare(control, present, odyssey, misses):
             rows = absent if preset == "Absent" else trials
             estimate = baseline if preset == "Absent" else predictions[preset, site]["Year"]["Local"]
             for q, name in enumerate(QUADRUMS):
+                reportable = estimate[q]["TypicalRain"]
+                expected = estimate[q]["Rain"] if estimate[q]["Reliable"] else None
+                if reportable != expected:
+                    raise ValueError(f"{tile}: incompatible rain fallback")
+                if reportable is None:
+                    words.add((tile, preset, name))
                 values = []
                 for kind in ("Rain", "Snow"):
                     measured = sum(rows[preset, site, seed][kind + "Ticks"][q] for seed in SEEDS)
@@ -75,9 +99,14 @@ def compare(control, present, odyssey, misses):
                     values.append(f"{kind} {predicted:.4f}/{actual:.4f}")
                     if kind == "Rain":
                         error = abs(predicted - actual)
-                        if error > LIMIT:
-                            misses.add(tile)
-                print(tile, preset, name, *values, f"error {error:.5f}")
+                        failed = fails_rain_limits(predicted, actual)
+                        raw_misses += failed
+                        if failed and reportable is not None:
+                            misses.add((odyssey, tile, preset, name))
+                print(tile, preset, name, *values, f"error {error:.5f}", "miss" if failed else "pass",
+                      "words" if reportable is None else "number")
+    print(f"Raw misses {raw_misses}, words only {len(words)}", sorted(words))
+    return timings
 
 
 if __name__ == "__main__":
@@ -87,7 +116,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     misses = set()
     print("Percent of time, estimate/game. Error in rain percentage points.")
-    compare(args.absent, args.core, False, misses)
-    compare(args.odyssey_absent, args.odyssey, True, misses)
-    print("Words only:", sorted(misses))
+    times = compare(args.absent, args.core, False, misses)
+    times += compare(args.odyssey_absent, args.odyssey, True, misses)
+    print(f"Combined n={len(times)}, median {median(times):.4f} ms, worst {max(times):.4f} ms")
+    print("Out-of-tolerance numbers:", sorted(misses))
     raise SystemExit(bool(misses))
