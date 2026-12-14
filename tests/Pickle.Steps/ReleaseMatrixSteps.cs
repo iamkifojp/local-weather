@@ -183,7 +183,7 @@ public static partial class ReleaseMatrixSteps
                 Tile data = surface.Tiles[i];
                 if (data.WaterCovered || data.PrimaryBiome == null || !TileFinder.IsValidTileForNewSettlement(tile))
                     continue;
-                if (!TileWeatherReadout.TryFormat(tile, data, out _, out _, includeNeutral: false) ||
+                if (!TileWeatherReadout.TryFormat(tile, data, out _, out _, rainFogOnly: true) ||
                     !TileWeatherReadout.TryFormatSwing(tile, data, out _, out _))
                     continue;
                 TileClimateReader.TryGetTileClimate(tile, out TileClimate climate);
@@ -229,7 +229,7 @@ public static partial class ReleaseMatrixSteps
         WITab_Terrain? tab = pane.CurTabs?.OfType<WITab_Terrain>().FirstOrDefault();
         ctx.Require(tab != null, "Expected WITab_Terrain on the world inspect pane.");
 
-        ctx.Assert(TileWeatherReadout.TryFormat(dualRowTile, dualRowTile.Tile, out string weatherVal, out _),
+        ctx.Assert(TileWeatherReadout.TryFormat(dualRowTile, dualRowTile.Tile, out string weatherVal, out _, rainFogOnly: true),
             "Expected Local weather row text.");
         ctx.Assert(TileWeatherReadout.TryFormatSwing(dualRowTile, dualRowTile.Tile, out string swingVal, out _),
             "Expected Day-night difference row text.");

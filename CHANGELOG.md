@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Developer diagnostics are off by default and after Reset All or Reset Display. The checkbox keeps its own setting across presets. Existing users who want diagnostics can opt in again.
-- Terrain shows one short weather line below the biome name. Land with no noticeable rain or fog effect shows “Little local change here.” The preview stays hidden on water, without usable climate data, and in API-only mode.
+- Terrain shows one short weather line below the biome name. The “Local weather:” line describes hotter days and colder nights or cooler days and milder nights when rain and fog are unremarkable. “Little local change here.” appears only when all three effects are unremarkable. The preview stays hidden on water, without usable climate data, and in API-only mode.
+- The 15 December review fix passed both Terrain profiles at all three scales, plus landing, settings and daily temperature. The line updates immediately when the day–night setting or strength changes.
 - Verified Task 12a on RimWorld 1.7 with Planetsmith 2.2.1. Nine Pickle profile and feature pairs passed, including Terrain at 100%, 125% and 150% before landing and during play, with and without Location Matters. All 3,539 climate checks passed. [Task 12a handoff](IMPLEMENTATION_PLAN.md#task-12a--passed-awaiting-owner-review--15-december-2026--codex)
 - Fixed missing seasonal rain and Terrain previews on Planetsmith 2.2.0 wet-world tiles with raw monsoon strengths above 1. The API returns the raw strength and keeps the derived rain share within 0–1. Verified the API, the rendered Terrain tab and live odds on a VeryHigh rainfall world.
 - Revalidated the Core regressions, R1b weather matrix and three paired survival profiles on Planetsmith 2.2.0 using the original sites and pass rules.

@@ -15,6 +15,8 @@ internal static class TileWeatherReadout
     private static PlanetTile cachedTile;
     private static System.WeakReference<Tile>? cachedTileData;
     private static TileWeatherPreview cachedPreview;
+    private static SwingModifier cachedSwing;
+    private static string cachedLine = string.Empty;
     private static bool cachedRainSetting;
     private static bool cachedFogSetting;
     private static bool cachedHookActive;
@@ -56,19 +58,23 @@ internal static class TileWeatherReadout
             coastalAnomaly: climate.CoastalAnomaly,
             coastalInfluence: climate.CoastalInfluence,
             maxFogBoost: tuning.MaximumFogBoost);
-        // A neutral preview needs enough data to assess every active, eligible effect.
+        // The Terrain summary needs enough data to assess every active, eligible effect.
         bool rainUnknown = settings.RainActive && (!float.IsFinite(rainfall) ||
             (biomeAllowsRain && (!hasMonsoonShare || !float.IsFinite(amplitude) || !float.IsFinite(annualMean))));
         bool fogUnknown = settings.FogActive && (!float.IsFinite(rainfall) || (biomeAllowsFog && !hasCoastalData));
-        return preview.HasAny || !(rainUnknown || fogUnknown);
+        return !(rainUnknown || fogUnknown);
     }
 
     internal static bool TryFormat(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText,
-        bool includeNeutral = true)
+        bool rainFogOnly = false)
     {
         valueText = string.Empty;
         tooltipText = string.Empty;
-        if (!TryEvaluate(tile, tileData, out TileWeatherPreview preview) || (!includeNeutral && !preview.HasAny))
+        if (!TryEvaluate(tile, tileData, out TileWeatherPreview preview) || (rainFogOnly && !preview.HasAny))
+            return false;
+
+        SwingModifier swing = TerrainSwing(tile, tileData);
+        if (swing.Reason == FactorReason.ClimateUnavailable)
             return false;
 
         World? world = Find.World;
@@ -81,9 +87,9 @@ internal static class TileWeatherReadout
             cachedTile == tile &&
             cachedTileData != null && cachedTileData.TryGetTarget(out Tile? prevTileData) && ReferenceEquals(prevTileData, tileData) &&
             cachedRainSetting == rainOn && cachedFogSetting == fogOn && cachedHookActive == hookActive &&
-            cachedPreview == preview)
+            cachedPreview == preview && cachedSwing == swing)
         {
-            valueText = cachedValue;
+            valueText = rainFogOnly ? cachedValue : cachedLine;
             tooltipText = cachedTooltip;
             return true;
         }
@@ -133,17 +139,25 @@ internal static class TileWeatherReadout
             valueText = fogValue;
             tooltipText = fogTip!;
         }
+        else if (TemperatureTendency.IsNoticeable(swing.Factor))
+        {
+            valueText = (swing.Factor > 1f ? "LocalWeather_TraitLargerSwing" : "LocalWeather_TraitSmallerSwing").Translate();
+            tooltipText = SwingTooltip(swing.Factor);
+        }
         else
         {
             valueText = "LocalWeather_TraitNeutral".Translate();
         }
 
+        string line = "LocalWeather_TerrainLine".Translate(valueText);
         if (world != null && tileData != null)
         {
             cachedWorld = new System.WeakReference<World>(world);
             cachedTile = tile;
             cachedTileData = new System.WeakReference<Tile>(tileData);
             cachedPreview = preview;
+            cachedSwing = swing;
+            cachedLine = line;
             cachedRainSetting = rainOn;
             cachedFogSetting = fogOn;
             cachedHookActive = hookActive;
@@ -151,23 +165,30 @@ internal static class TileWeatherReadout
             cachedTooltip = tooltipText;
         }
 
+        if (!rainFogOnly)
+            valueText = line;
         return true;
     }
+
+    private static SwingModifier TerrainSwing(PlanetTile tile, Tile? data) =>
+        data is { WaterCovered: false } && data.PrimaryBiome?.constantOutdoorTemperature == null
+            ? TemperatureSwing.ForTile(tile)
+            : new SwingModifier(1f, FactorReason.NoLocalEffect);
+
+    private static string SwingTooltip(float factor) =>
+        (factor > 1f ? "LocalWeather_SwingLargerTip" : "LocalWeather_SwingSmallerTip").Translate();
 
     internal static bool TryFormatSwing(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText)
     {
         valueText = tooltipText = string.Empty;
-        if (tileData is not { WaterCovered: false } || tileData.PrimaryBiome?.constantOutdoorTemperature != null)
-            return false;
-
-        float factor = TemperatureSwing.ForTile(tile).Factor;
+        float factor = TerrainSwing(tile, tileData).Factor;
         if (!TemperatureTendency.IsNoticeable(factor))
             return false;
 
         const float usual = TemperatureSwing.UsualSwingCelsius;
         valueText = "LocalWeather_SwingValue".Translate((usual * factor).ToStringTemperatureOffset("F0"),
             usual.ToStringTemperatureOffset("F0"));
-        tooltipText = (factor > 1f ? "LocalWeather_SwingLargerTip" : "LocalWeather_SwingSmallerTip").Translate();
+        tooltipText = SwingTooltip(factor);
         return true;
     }
 }

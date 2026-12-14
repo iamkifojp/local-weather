@@ -79,7 +79,7 @@ internal static class TileClimateInspector
         {
             if (LocalWeatherMod.Settings.ShowWeatherPreview)
             {
-                if (!hasTopWeatherLine && TileWeatherReadout.TryFormat(__1, __2, out string weather, out string tip, includeNeutral: false))
+                if (!hasTopWeatherLine && TileWeatherReadout.TryFormat(__1, __2, out string weather, out string tip, rainFogOnly: true))
                     listing.LabelDouble("LocalWeather_TileLabel".Translate(), weather, tip);
 
                 if (TileWeatherReadout.TryFormatSwing(__1, __2, out string swingText, out string swingTip))

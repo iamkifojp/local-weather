@@ -53,6 +53,9 @@
   <LocalWeather_ShowWeatherPreview>Show landing traits and live weather readout</LocalWeather_ShowWeatherPreview>
   <LocalWeather_ShowWeatherPreviewTip>Show local weather traits on the world tile Terrain tab and seasonal notes when hovering over the weather label during play.</LocalWeather_ShowWeatherPreviewTip>
   <LocalWeather_TileLabel>Local weather</LocalWeather_TileLabel>
+  <LocalWeather_TerrainLine>Local weather: {0}</LocalWeather_TerrainLine>
+  <LocalWeather_TraitLargerSwing>Hotter days, colder nights</LocalWeather_TraitLargerSwing>
+  <LocalWeather_TraitSmallerSwing>Cooler days, milder nights</LocalWeather_TraitSmallerSwing>
   <LocalWeather_TraitNeutral>Little local change here.</LocalWeather_TraitNeutral>
   <LocalWeather_TraitStrongSeasonal>Summer rains, drier winters</LocalWeather_TraitStrongSeasonal>
   <LocalWeather_TraitStrongSeasonalTip>Rain is more likely in summer. Expect longer dry spells in winter.</LocalWeather_TraitStrongSeasonalTip>

@@ -13,6 +13,8 @@ namespace PlanetsmithLocalWeather.Tests;
 
 public static partial class LandingAndWeatherSteps
 {
+    private static PlanetTile smallerSwingTile;
+    private static PlanetTile neutralTile;
     private static Listing_Standard? observedListing;
     private static readonly List<(string Text, Rect Area)> observedLabels = [];
     private static readonly List<string> observedRowLabels = [];
@@ -61,7 +63,13 @@ public static partial class LandingAndWeatherSteps
                 await ui.InterfaceScaleIs(ctx, scale);
                 await CheckTile(siteMonsoon, "LocalWeather_TraitStrongSeasonal".Translate(), "seasonal");
                 await CheckTile(coastalFogTile, "LocalWeather_TraitCoastalFog".Translate(), "foggy", contains: true);
-                await CheckTile(siteControl, "LocalWeather_TraitNeutral".Translate(), "neutral");
+                await CheckTile(siteControl, "LocalWeather_TraitLargerSwing".Translate(), "larger");
+                Settings.DailyTemperature = false;
+                await WaitForDraw();
+                CheckLabels(ctx, siteControl, "LocalWeather_TraitNeutral".Translate(), false, $"{stage}, swing off, {scale}%");
+                Settings.DailyTemperature = true;
+                await CheckTile(smallerSwingTile, "LocalWeather_TraitSmallerSwing".Translate(), "smaller");
+                await CheckTile(neutralTile, "LocalWeather_TraitNeutral".Translate(), "neutral");
                 await CheckTile(water, null, "water");
 
                 async Task CheckTile(PlanetTile tile, string? expected, string site, bool contains = false)
@@ -102,6 +110,24 @@ public static partial class LandingAndWeatherSteps
         }
     }
 
+    private static PlanetTile FindSwingFixture(bool smaller)
+    {
+        foreach (Tile data in Find.WorldGrid.Surface.Tiles)
+        {
+            if (data.WaterCovered || data.PrimaryBiome?.constantOutdoorTemperature != null ||
+                !TileWeatherReadout.TryEvaluate(data.tile, data, out var preview) || preview.HasAny)
+                continue;
+
+            SwingModifier swing = TemperatureSwing.ForTile(data.tile);
+            if (swing.Reason is not (FactorReason.Applied or FactorReason.NoLocalEffect))
+                continue;
+            bool noticeable = TemperatureTendency.IsNoticeable(swing.Factor);
+            if (smaller ? noticeable && swing.Factor < 1f : !noticeable)
+                return data.tile;
+        }
+        throw new System.InvalidOperationException($"Missing swing fixture (smaller={smaller}).");
+    }
+
     private static void CheckLabels(PickleContext ctx, PlanetTile tile, string? expected, bool contains, string stage)
     {
         string description = tile.Tile.PrimaryBiome.description;
@@ -111,6 +137,9 @@ public static partial class LandingAndWeatherSteps
         if (expected != null)
         {
             var (text, area) = observedLabels[0];
+            ctx.Assert(text.StartsWith("Local weather: "), $"Missing weather prefix on '{text}'.");
+            if (!contains)
+                expected = "LocalWeather_TerrainLine".Translate(expected);
             ctx.Assert(contains ? text.Contains(expected) : text == expected, $"Expected '{expected}', got '{text}' ({stage}).");
             ctx.Assert(area.yMin == 0f && area.yMax <= 50f,
                 $"Expected the weather line at the top of the unscrolled listing ({stage}). Local rect {area}.");
@@ -119,7 +148,10 @@ public static partial class LandingAndWeatherSteps
 
         ctx.Assert(!observedRowLabels.Contains("LocalWeather_TileLabel".Translate()), $"The old weather row was drawn ({stage}).");
         bool showSwing = Settings.ShowWeatherPreview && TileWeatherReadout.TryFormatSwing(tile, tile.Tile, out _, out _);
-        ctx.Assert(observedRowLabels.Contains("LocalWeather_SwingLabel".Translate()) == showSwing,
+        bool hasSwingRow = observedRowLabels.Contains("LocalWeather_SwingLabel".Translate());
+        ctx.Assert(!hasSwingRow || !observedLabels.Any(row => row.Text.Contains("LocalWeather_TraitNeutral".Translate())),
+            $"Neutral weather contradicts the day–night row ({stage}).");
+        ctx.Assert(hasSwingRow == showSwing,
             $"Expected Day–night difference row visibility {showSwing} ({stage}).");
         Log.Message($"[Local Weather test] {stage}, tile {tile.tileId}, weather line '{expected ?? "hidden"}'.");
     }
