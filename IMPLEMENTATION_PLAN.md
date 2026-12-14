@@ -714,8 +714,16 @@ Reviewed `032047c` from the raw output, test code and decompiled game code, with
 - **Windows.** The owner has loaded the hidden build on Windows and seen the Terrain tab rows. A fuller test session is planned for later on 14 December. Record its coverage and log when reported.
 - **Multi-year real-time play** will not be done. Accepted as a gap.
 - **To be automated, not played by the owner:** (a) the opening weather and temperature of maps made when a caravan settles or camps, which the game generates off the main thread, and (b) live weather changes and lightning in a fast-forwarded colony.
-- **Planetsmith's author** has given the go-ahead for this mod, as reported by the owner. The author's instructions have not reached this repository yet. Check them before Task 10 relies on anything beyond the documented climate fields.
+- **Planetsmith's author (Aspct)** has given the go-ahead in a Workshop comment, pasted here by the owner. See the guidance check below.
 - **Landing screen feedback.** The numbers on the Terrain tab mean little to an ordinary player. The mod's value must be clear while choosing a landing site. The owner's updated proposal (`steam_workshop_presentation_media_proposal.md`) and mockup image are design input for this, not only for the Workshop page. Both are still untracked.
+
+#### Planetsmith author guidance · checked 14 December 2026 · Claude
+
+- **Scope.** Planetsmith covers climate and seasons, with no current plans for daily weather, so the two mods do not overlap.
+- **Rain: matches.** The game already weights rain and fog by annual rainfall, monsoon included, so we should move rain into summer and not add more. Balanced changed annual rainy time by −0.34 and −0.29 points at the two monsoon sites while raising seasonal separation by 8.62 and 7.43.
+- **Daily temperature: matches.** Planetsmith leaves the day–night swing the same on every tile.
+- **Fields: mostly matches.** The eight cache fields keep their names. Values can change between versions, but a generated world keeps its own. We also use `MonsoonPass.RainfallAt`, `PlanetsmithWorldComponent.Settings.tuning` and `GenerationContext.UNSET_SEASONAL_TEMPERATURE`, which are not on the documented list. If a future version removes them, our weather and temperature changes can switch off with a warning. Recheck them on every Planetsmith update, and ask the author before Task 10 depends on `WindModel` or `StormTrack`.
+- **Licence: compatible, release work left.** Our GPL-3.0-or-later licence fits Planetsmith's. The GitHub repository is private, and the packaged mod has no licence file or notice. Before the Workshop item goes public, make the source available to everyone who can download it, and add `LICENSE`, a licence notice and the source link to the package.
 
 #### Task 12 proposal · awaiting the owner
 
