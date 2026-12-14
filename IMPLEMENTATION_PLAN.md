@@ -993,7 +993,7 @@ The stated goal is letting an ordinary player compare two landing sites and unde
 
 ## Landing forecast · three reviews compared · 14 December 2026 · Claude
 
-**Status: recommendation. The owner has not approved it yet. Do not build from it.** Review and code reading only, with no game runs.
+**Status: the owner has settled the direction (see H). Building has not been approved yet.** Review and code reading only, with no game runs.
 
 ### A. Three kinds of player · from the owner
 
@@ -1019,11 +1019,33 @@ The original proposal served only the second group.
 - **The fire card was misleading.** Large fires still bring the game's emergency rain, because our protection is on by default. Say “Longer dry spells between rains are possible.”
 - **Call the tab Weather.** “Forecast” suggests tomorrow's weather.
 
-### D. Where the reviewers differ: rain numbers
+### D. Rain numbers
 
-Codex would leave day counts out of the first version. Antigravity would show typical wet time. Antigravity's formula for long-run weather shares is sound: it matched a brute-force calculation for one set of fixed odds. It does not cover freezing weather, the first eight days or other mods' changes.
+**Owner decision, 14 December 2026:** show rain as a number, not only as “a lot” or “a little”. This replaces the earlier recommendation to start with words and bars alone.
 
-**Recommendation:** the first version uses words and simple drier / usual / wetter bars. Build the calculation separately and show “typical time in rain” only after it passes tolerances fixed in advance, using matching quadrum totals.
+**Show the share of time it rains in each quadrum**, for example “Raining about 22% of the time”. Add the day equivalent (“about 3 days' worth in a 15-day quadrum”) and the local comparison (drier or wetter than this site's yearly average).
+
+**Desk check.** Antigravity's formula was compared with the saved 2.2.0 weather matrix for the tropical site, tile 53393 (200 seeds × 5 years per preset). The formula used Core's weather odds and mean durations, with 2,047 mm of annual rain.
+
+| Preset | Calculated summer / winter half | Measured in the game | Largest gap |
+|---|---|---|---|
+| Local Weather absent | 18.5% / 18.5% | 18.1% / 18.5% | 0.3 points |
+| Balanced | 22.2% / 14.0% | 22.1% / 13.9% | 0.1 points |
+| Realistic | 23.0% / 12.8% | 23.0% / 12.5% | 0.3 points |
+| Extreme | 24.6% / 10.0% | 24.8% / 9.6% | 0.4 points |
+
+- **Limit of this check:** the saved rows do not include the tile's monsoon share, so 0.615 was fitted to Balanced. The absent, Realistic and Extreme rows are therefore the real test. One warm Core site is not enough for release.
+- **Single quadrums vary widely.** A separate simulation at 18% gave an average of 2.8 days' worth of rain per quadrum, with the middle 80% of quadrums between 0.5 and 5.2. Say “typical”, and never present the number as a forecast.
+- **Rainy time is not the number of rainy days.** At 18%, about 5 of 15 days saw some rain in that simulation. Do not call 2.8 days' worth “3 rainy days”.
+
+**Before it ships**
+
+1. Read the odds from the game and loaded mods, including Odyssey's extra weathers and map features. Do not hardcode Core's values.
+2. Handle freezing sites, where the game blocks rain and allows snow. Label snow separately.
+3. Check quadrum totals in the game against tolerances fixed in advance, on warm, dry, cold and southern sites, in Core and Odyssey.
+4. Fall back to words wherever the number cannot be worked out reliably.
+
+Fires, droughts, other events and the first eight days are not included, and the tooltip should say so.
 
 ### E. Filter mods
 
@@ -1062,7 +1084,7 @@ The Workshop page links to [m00nl1ght's repository](https://github.com/m00nl1ght
 **Shared approach**
 
 - **Precedent.** Geological Landforms patches Prepare Landing to work with it, and before 1.6 added its own filter that way.
-- **Offer plain traits, not raw numbers:** wet summers, dry winters, foggy coast, mild days and nights, big day–night swings, and little local change. These do not depend on the rain numbers in D.
+- **Offer plain traits, not raw numbers:** wet summers, dry winters, foggy coast, mild days and nights, big day–night swings, and little local change. Filter support now comes after the rain numbers, so a rain percentage range can be offered too.
 - **Prepare them once per world and settings change on the main thread**, then share a read-only copy. All three adapters read the same copy, which also covers Prepare Landing's background searches.
 - **Keep each adapter optional and separate**, so a change in one filter mod cannot affect the others or the weather itself.
 - **Use our own code only.** Landing Tile Filter and Rim Embark include no licence file, so copy nothing from them.
@@ -1070,20 +1092,29 @@ The Workshop page links to [m00nl1ght's repository](https://github.com/m00nl1ght
 
 ### F. Players who take any tile
 
-Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy to miss. Wind and storms matter most to this group. Also consider a short notice when a colony's wet or dry season begins, which can be switched off. It would need a way to avoid repeats after loading without adding save data.
+Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy to miss. Wind and storms matter most to this group.
 
-### G. Recommended order
+**Season notice · owner decision, 14 December 2026:** build it together with the rain numbers and use the same calculation, for example “The wet season has begun. Expect rain about 22% of the time, up from 14%.”
+
+- Show it only where the two seasons clearly differ, and let players switch it off.
+- Send it at the moment the season changes during play. Loading a save then repeats nothing, and no save data is needed.
+
+### G. Order
 
 1. **Quick cleanup:** diagnostics off and separate from presets, and the plain weather line near the top of Terrain.
-2. **Weather tab** with the year view and pinned comparison.
-3. **Filter support:** shared traits, then Rim Embark, Landing Tile Filter and Prepare Landing, as decided in E.
-4. **Wind** (Task 10), then **storms** (Task 11), each adding to the tab and traits, plus the season notice.
-5. **Release.**
+2. **Rain numbers and season notice**, from one shared calculation.
+3. **Weather tab** with the year view, rain numbers and pinned comparison.
+4. **Wind** (Task 10), then **storms** (Task 11), each adding to the tab.
+5. **Filter support**, last: Rim Embark, Landing Tile Filter, then Prepare Landing. Filters can then cover rain, wind and storms in one pass.
+6. **Release.**
 
-The rain calculation and the two remaining Task 09 tests run alongside steps 1–3.
+Storms may change how often it rains, so repeat the rain number checks after Task 11.
 
-### H. Decisions for the owner
+**Still open from Task 09:** two automated tests (opening weather on a caravan map, and live weather changes with lightning) and the owner's Windows session.
 
-1. Approve the order in G, including filter support before wind and storms. The three filter mods and their order are already decided (E).
-2. Leave rain numbers out of the first version, as in D.
-3. Include the season notice, or leave play to the existing tooltip.
+### H. Owner decisions · 14 December 2026
+
+1. **Order:** as in G, with filter support last.
+2. **Rain numbers:** include them, as in D.
+3. **Season notice:** include it, together with the rain numbers.
+4. **Not yet given:** approval to start building.
