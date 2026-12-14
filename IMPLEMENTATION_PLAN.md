@@ -990,3 +990,71 @@ Before building Task 12, however, several parts of the proposal need to change: 
 **Add a one-click "Pin to compare" toggle inside the `Weather` tab.**
 
 The stated goal is letting an ordinary player compare two landing sites and understand how colony life will differ between them. Without pinning, RimWorld forces players to click Site A, memorize its chart and cards, click Site B, and bounce back and forth—turning comparison into mental arithmetic. Letting the player pin one candidate site and rendering the currently selected tile alongside a faint ghost comparison (e.g., pinned site's rain bars/temp band or compact inline deltas like `"+1.5 rainy days in summer · −2 °C colder nights vs. pinned site"`) makes the mod's value unmistakable in two clicks and directly delivers on what players actually do while choosing a landing site.
+
+## Landing forecast · three reviews compared · 14 December 2026 · Claude
+
+**Status: recommendation. The owner has not approved it yet. Do not build from it.** Review and code reading only, with no game runs.
+
+### A. Three kinds of player · from the owner
+
+| Player | How they land | What the mod must do for them |
+|---|---|---|
+| **Takes any tile** | Every site is a fun challenge | The weather itself is the game. It must be noticeable and understandable during play. |
+| **Compares a few** (probably most players, in the owner's view) | Reads the terrain info for several sites | Say in plain words how two sites differ. |
+| **Filters the planet** (the owner plays this way) | Uses Prepare Landing or a similar mod to find the best tile | Let those tools search by our weather. |
+
+The original proposal served only the second group.
+
+### B. What all reviews agree on
+
+- Make the weather readable before adding wind and storms.
+- Use four quadrums for rain, local seasons that follow latitude, and no codes or raw factors.
+- Let the player pin one site and compare it with the next. Both reviewers rated this the most useful addition.
+- Turn diagnostics off by default and separate them from presets. Today, switching diagnostics off turns the preset into Custom.
+
+### C. Corrections to my proposal
+
+- **Do not open our tab by default.** Keep Terrain open, because players check stone, growing period and roads there. Put one plain weather line near the top of it, with a link to the full tab.
+- **“The mod does not change storms” was wrong.** Rainy thunderstorms already shift with the seasons, alongside Rain and Foggy rain. Storm strength and lightning within a storm do not change.
+- **The fire card was misleading.** Large fires still bring the game's emergency rain, because our protection is on by default. Say “Longer dry spells between rains are possible.”
+- **Call the tab Weather.** “Forecast” suggests tomorrow's weather.
+
+### D. Where the reviewers differ: rain numbers
+
+Codex would leave day counts out of the first version. Antigravity would show typical wet time. Antigravity's formula for long-run weather shares is sound: it matched a brute-force calculation for one set of fixed odds. It does not cover freezing weather, the first eight days or other mods' changes.
+
+**Recommendation:** the first version uses words and simple drier / usual / wetter bars. Build the calculation separately and show “typical time in rain” only after it passes tolerances fixed in advance, using matching quadrum totals.
+
+### E. Filter mods
+
+Checked in Rim Embark 1.5.0 (installed, decompiled) and the [Prepare Landing source updated for 1.7](https://github.com/aemonke/PrepareLanding). Landing Tile Filter was not inspected.
+
+| Tool | Can it use our data? | Work |
+|---|---|---|
+| **Rim Embark** | **Yes, fairly easily.** Its filter lists are public and open to additions, and it reads tiles in small steps from its update loop. | Optional adapter that adds our filters when both mods are active. Clear its cached results when our settings change. |
+| **Prepare Landing** | **Possible, harder.** Filters are fixed in its constructor, with no way for other mods to register one. Normal searches run in the background, where our API returns no data. | Offer its maintainer a change that accepts filters from other mods. Patching it ourselves is the fallback. |
+
+- **Precedent.** Geological Landforms patches Prepare Landing to work with it, and before 1.6 added its own filter that way.
+- **Offer plain traits, not raw numbers:** wet summers, dry winters, foggy coast, mild days and nights, big day–night swings, and little local change. These do not depend on the rain numbers in D.
+- **Prepare them once per world and settings change on the main thread**, then share a read-only copy. This also fixes background searches.
+- **Rejected:** adding our weather as map features (`TileMutatorDef`). Both tools would list them at once, but it would write to the world and the save, and could affect map generation.
+
+### F. Players who take any tile
+
+Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy to miss. Wind and storms matter most to this group. Also consider a short notice when a colony's wet or dry season begins, which can be switched off. It would need a way to avoid repeats after loading without adding save data.
+
+### G. Recommended order
+
+1. **Quick cleanup:** diagnostics off and separate from presets, and the plain weather line near the top of Terrain.
+2. **Weather tab** with the year view and pinned comparison.
+3. **Filter support:** shared traits, then the Rim Embark adapter, then an offer to Prepare Landing.
+4. **Wind** (Task 10), then **storms** (Task 11), each adding to the tab and traits, plus the season notice.
+5. **Release.**
+
+The rain calculation and the two remaining Task 09 tests run alongside steps 1–3.
+
+### H. Decisions for the owner
+
+1. Approve the order in G, including filter support before wind and storms.
+2. Leave rain numbers out of the first version, as in D.
+3. Include the season notice, or leave play to the existing tooltip.
