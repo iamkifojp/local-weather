@@ -30,7 +30,7 @@ internal sealed class WeatherSettingsWindow
             Find.WindowStack.Add(new FloatMenu(options));
         }
         if (Widgets.ButtonText(reset, "LocalWeather_ResetAll".Translate()))
-            settings.ApplyPreset(WeatherPreset.Balanced);
+            settings.ResetAll();
         header.GapLine();
         header.End();
 
@@ -49,7 +49,8 @@ internal sealed class WeatherSettingsWindow
         Toggle("LocalWeather_ProtectDroughts", ref settings.ProtectDroughts);
         listing.GapLine();
         Toggle("LocalWeather_ShowWeatherPreview", ref settings.ShowWeatherPreview);
-        Toggle("LocalWeather_Diagnostics", ref settings.Diagnostics);
+        listing.CheckboxLabeled("LocalWeather_Diagnostics".Translate(), ref settings.Diagnostics,
+            "LocalWeather_DiagnosticsTip".Translate());
         listing.Gap();
         if (listing.ButtonText((expanded ? "LocalWeather_HideAdvanced" : "LocalWeather_ShowAdvanced").Translate()))
             expanded = !expanded;
@@ -87,10 +88,7 @@ internal sealed class WeatherSettingsWindow
                 settings.MarkCustom();
             }
             if (Section("LocalWeather_Display", "LocalWeather_ResetDisplay"))
-            {
-                settings.ShowWeatherPreview = settings.Diagnostics = true;
-                settings.MarkCustom();
-            }
+                settings.ResetDisplay();
 
             if (resetRain || resetFog || resetSwing)
             {

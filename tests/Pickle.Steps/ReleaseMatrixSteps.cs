@@ -183,7 +183,7 @@ public static partial class ReleaseMatrixSteps
                 Tile data = surface.Tiles[i];
                 if (data.WaterCovered || data.PrimaryBiome == null || !TileFinder.IsValidTileForNewSettlement(tile))
                     continue;
-                if (!TileWeatherReadout.TryFormat(tile, data, out _, out _) ||
+                if (!TileWeatherReadout.TryFormat(tile, data, out _, out _, includeNeutral: false) ||
                     !TileWeatherReadout.TryFormatSwing(tile, data, out _, out _))
                     continue;
                 TileClimateReader.TryGetTileClimate(tile, out TileClimate climate);
@@ -201,7 +201,7 @@ public static partial class ReleaseMatrixSteps
         });
     }
 
-    [When("I inspect the dual-row tile on the world map with both rows scrolled into view", TimeoutSeconds = 30)]
+    [When("I inspect the dual-row tile on the world map", TimeoutSeconds = 30)]
     public static async Task InspectDualRowOnWorldMap(PickleContext ctx)
     {
         foreach (Dialog_NodeTree dialog in Find.WindowStack.Windows.OfType<Dialog_NodeTree>().ToList())
@@ -222,7 +222,7 @@ public static partial class ReleaseMatrixSteps
         await ctx.WaitFrames(4);
     }
 
-    [Then("both Local weather and Day-night difference rows are visible on the Terrain tab", TimeoutSeconds = 30)]
+    [Then("the weather line and Day-night difference row are available on the Terrain tab", TimeoutSeconds = 30)]
     public static async Task VerifyBothTerrainRows(PickleContext ctx)
     {
         WorldInspectPane pane = Find.WorldInterface.inspectPane;
@@ -243,7 +243,7 @@ public static partial class ReleaseMatrixSteps
         drawHeightField.SetValue(tab!, 0f);
         await ctx.WaitUntil(() => (float)drawHeightField.GetValue(tab!)! > 0f, 5f);
         float height = (float)drawHeightField.GetValue(tab!)!;
-        scrollPosField.SetValue(tab!, new Vector2(0f, Mathf.Max(0f, height - 470f)));
+        scrollPosField.SetValue(tab!, Vector2.zero);
         await ctx.WaitFrames(4);
         Log.Message($"[Local Weather test] dual-row tile {dualRowTile.tileId}: height={height:F1}, " +
                     $"weather='{weatherVal}', swing='{swingVal}'");

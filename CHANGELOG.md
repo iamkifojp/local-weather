@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Developer diagnostics are off by default and after Reset All or Reset Display. The checkbox keeps its own setting across presets. Existing users who want diagnostics can opt in again.
+- Terrain shows one short weather line below the biome name. Land with no noticeable rain or fog effect shows “Little local change here.” The preview stays hidden on water, without usable climate data, and in API-only mode.
+- Verified Task 12a on RimWorld 1.7 with Planetsmith 2.2.1. Nine Pickle profile and feature pairs passed, including Terrain at 100%, 125% and 150% before landing and during play, with and without Location Matters. All 3,539 climate checks passed. [Task 12a handoff](IMPLEMENTATION_PLAN.md#task-12a--passed-awaiting-owner-review--15-december-2026--codex)
 - Fixed missing seasonal rain and Terrain previews on Planetsmith 2.2.0 wet-world tiles with raw monsoon strengths above 1. The API returns the raw strength and keeps the derived rain share within 0–1. Verified the API, the rendered Terrain tab and live odds on a VeryHigh rainfall world.
 - Revalidated the Core regressions, R1b weather matrix and three paired survival profiles on Planetsmith 2.2.0 using the original sites and pass rules.
 - Verified compatibility, save lifecycle and the three individual DLC profiles on Planetsmith 2.2.0. Repeated warmed profiling measured a three-map overhead above the provisional target.

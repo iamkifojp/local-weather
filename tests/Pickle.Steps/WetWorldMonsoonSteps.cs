@@ -104,7 +104,7 @@ public static partial class WeatherOddsSteps
         float height = (float)drawHeight.GetValue(tab)!;
         ctx.Assert(height > 0f, "Expected the selected tile’s Terrain tab to draw.");
         AccessTools.DeclaredField(typeof(WITab_Terrain), "scrollPosition")
-            .SetValue(tab, new Vector2(0f, Mathf.Max(0f, height - 470f)));
+            .SetValue(tab, Vector2.zero);
         await ctx.WaitFrames(4);
     }
 

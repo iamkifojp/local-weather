@@ -3,8 +3,8 @@ Feature: Local Weather release matrix checks
   @real-pointer
   Scenario: Verify real-pointer live HUD tooltip and dual-row Terrain tab
     Given a world and colony with a dual-row terrain tile
-    When I inspect the dual-row tile on the world map with both rows scrolled into view
-    Then both Local weather and Day-night difference rows are visible on the Terrain tab
+    When I inspect the dual-row tile on the world map
+    Then the weather line and Day-night difference row are available on the Terrain tab
     And I take a screenshot "task09-terrain-both-rows"
     When I return to the dual-row colony in summer
     And I move the real OS pointer over the live HUD weather label
@@ -14,8 +14,8 @@ Feature: Local Weather release matrix checks
     And I take a screenshot "task09-live-hud-tooltip-dev"
     And I restore the real OS pointer
     And I save and reload
-    And I inspect the dual-row tile on the world map with both rows scrolled into view
-    Then both Local weather and Day-night difference rows are visible on the Terrain tab
+    And I inspect the dual-row tile on the world map
+    Then the weather line and Day-night difference row are available on the Terrain tab
     And no errors were logged
 
   @weather-fixtures

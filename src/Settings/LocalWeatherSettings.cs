@@ -25,7 +25,7 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal bool ProtectLargeFires = true;
     internal bool ProtectDroughts = true;
     internal bool ShowWeatherPreview = true;
-    internal bool Diagnostics = true;
+    internal bool Diagnostics;
 
     internal WeatherTuning Tuning { get; private set; } = WeatherTuning.Balanced;
     internal bool RainActive => SeasonalRain && Tuning.RainContrast > 0f &&
@@ -41,7 +41,7 @@ internal sealed class LocalWeatherSettings : ModSettings
             bool enabled = preset != WeatherPreset.ApiOnly;
             return preset != WeatherPreset.Custom && Tuning == PresetTuning(preset) &&
                 SeasonalRain == enabled && CoastalFog == enabled && DailyTemperature == enabled &&
-                ShowWeatherPreview == enabled && Diagnostics == enabled && ProtectLargeFires && ProtectDroughts
+                ShowWeatherPreview == enabled && ProtectLargeFires && ProtectDroughts
                 ? preset : WeatherPreset.Custom;
         }
     }
@@ -56,7 +56,8 @@ internal sealed class LocalWeatherSettings : ModSettings
         Scribe_Values.Look(ref ProtectLargeFires, "protectLargeFires", true, forceSave: true);
         Scribe_Values.Look(ref ProtectDroughts, "protectDroughts", true, forceSave: true);
         Scribe_Values.Look(ref ShowWeatherPreview, "showWeatherPreview", true, forceSave: true);
-        Scribe_Values.Look(ref Diagnostics, "diagnostics", true, forceSave: true);
+        // The old key recorded the previous default even when the player had never opted in.
+        Scribe_Values.Look(ref Diagnostics, "developerDiagnostics", false, forceSave: true);
 
         string? presetName = Preset.ToString();
         Scribe_Values.Look(ref presetName, "preset", null, forceSave: true);
@@ -108,8 +109,24 @@ internal sealed class LocalWeatherSettings : ModSettings
 
         preset = selection;
         Tuning = PresetTuning(selection);
-        SeasonalRain = CoastalFog = DailyTemperature = ShowWeatherPreview = Diagnostics = selection != WeatherPreset.ApiOnly;
+        SeasonalRain = CoastalFog = DailyTemperature = ShowWeatherPreview = selection != WeatherPreset.ApiOnly;
         ProtectLargeFires = ProtectDroughts = true;
+    }
+
+    internal void ResetAll()
+    {
+        ApplyPreset(WeatherPreset.Balanced);
+        Diagnostics = false;
+    }
+
+    internal void ResetDisplay()
+    {
+        if (!ShowWeatherPreview)
+        {
+            ShowWeatherPreview = true;
+            MarkCustom();
+        }
+        Diagnostics = false;
     }
 
     internal void MarkCustom() => preset = WeatherPreset.Custom;

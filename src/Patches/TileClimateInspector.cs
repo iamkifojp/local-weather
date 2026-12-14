@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using HarmonyLib;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 
 namespace PlanetsmithLocalWeather;
@@ -9,9 +10,28 @@ namespace PlanetsmithLocalWeather;
 internal static class TileClimateInspector
 {
     private static bool warnedPreview;
+    private static Func<WITab, PlanetTile>? selectedTile;
+    private static bool hasTopWeatherLine;
 
     internal static void Install(Harmony harmony)
     {
+        try
+        {
+            var target = AccessTools.DeclaredMethod(typeof(WITab_Terrain), "DrawScrollContents",
+                [typeof(Listing_Standard), typeof(Rect)]);
+            if (target is not { IsStatic: false } || target.ReturnType != typeof(void))
+                throw new MissingMethodException(typeof(WITab_Terrain).FullName, "DrawScrollContents");
+
+            selectedTile = AccessTools.MethodDelegate<Func<WITab, PlanetTile>>(
+                AccessTools.DeclaredPropertyGetter(typeof(WITab), "SelPlanetTile"));
+            harmony.Patch(target, prefix: new HarmonyMethod(typeof(TileClimateInspector), nameof(PrependWeatherLine)));
+            hasTopWeatherLine = true;
+        }
+        catch (Exception exception)
+        {
+            Log.Warning($"[Planetsmith Local Weather] Terrain weather line could not move above the biome description. {exception.Message}");
+        }
+
         try
         {
             var target = AccessTools.DeclaredMethod(typeof(WITab_Terrain), "ListTemperatureDetails",
@@ -31,20 +51,44 @@ internal static class TileClimateInspector
         }
     }
 
+    private static void PrependWeatherLine(WITab_Terrain __instance, Listing_Standard __0)
+    {
+        if (!hasTopWeatherLine || !LocalWeatherMod.Settings.ShowWeatherPreview)
+            return;
+
+        try
+        {
+            PlanetTile tile = selectedTile!(__instance);
+            if (tile.Valid && TileWeatherReadout.TryFormat(tile, tile.Tile, out string text, out string tooltip))
+            {
+                __0.Label(text, tipSignal: tooltip.Length > 0 ? new TipSignal(tooltip) : null);
+                __0.Gap(4f);
+            }
+        }
+        catch (Exception exception)
+        {
+            hasTopWeatherLine = false;
+            WarnPreview(exception);
+        }
+    }
+
     private static void AppendClimate(Listing_Standard __0, PlanetTile __1, Tile __2)
     {
         Listing_Standard listing = __0;
         try
         {
-            TileWeatherReadout.DrawTerrainRow(listing, __1, __2);
+            if (LocalWeatherMod.Settings.ShowWeatherPreview)
+            {
+                if (!hasTopWeatherLine && TileWeatherReadout.TryFormat(__1, __2, out string weather, out string tip, includeNeutral: false))
+                    listing.LabelDouble("LocalWeather_TileLabel".Translate(), weather, tip);
+
+                if (TileWeatherReadout.TryFormatSwing(__1, __2, out string swingText, out string swingTip))
+                    listing.LabelDouble("LocalWeather_SwingLabel".Translate(), swingText, swingTip);
+            }
         }
         catch (Exception exception)
         {
-            if (!warnedPreview)
-            {
-                warnedPreview = true;
-                Log.Warning($"[Planetsmith Local Weather] Terrain weather readout failed. {exception.Message}");
-            }
+            WarnPreview(exception);
         }
 
         if (!Prefs.DevMode || !LocalWeatherMod.Settings.Diagnostics)
@@ -88,5 +132,14 @@ internal static class TileClimateInspector
 
         void Draw(string label, ClimateFields field, float value, string format) =>
             listing.LabelDouble(label, climate.Has(field) ? value.ToString(format, CultureInfo.CurrentCulture) : "Unavailable");
+    }
+
+    private static void WarnPreview(Exception exception)
+    {
+        if (warnedPreview)
+            return;
+
+        warnedPreview = true;
+        Log.Warning($"[Planetsmith Local Weather] Terrain weather readout failed. {exception.Message}");
     }
 }

@@ -1,0 +1,151 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using HarmonyLib;
+using RimWorld;
+using RimWorld.Planet;
+using RimWorks.Pickle;
+using RimWorks.Pickle.Vanilla;
+using UnityEngine;
+using Verse;
+
+namespace PlanetsmithLocalWeather.Tests;
+
+public static partial class LandingAndWeatherSteps
+{
+    private static Listing_Standard? observedListing;
+    private static readonly List<(string Text, Rect Area)> observedLabels = [];
+    private static readonly List<string> observedRowLabels = [];
+    private static bool observedFrame;
+
+    [Given("the starting-site page is open on the terrain weather fixtures", TimeoutSeconds = 170)]
+    public static Task StartTerrainWeatherFixtures(PickleContext ctx)
+    {
+        Settings.ResetAll();
+        return StartFixtureWorld(ctx, beforeLanding: true);
+    }
+
+    [When("I land at the terrain weather fixture colony", TimeoutSeconds = 150)]
+    public static Task LandAtWeatherFixture(PickleContext ctx)
+    {
+        Find.WindowStack.WindowOfType<Page_SelectStartingSite>().Close(doCloseSound: false);
+        StartFixtureColony();
+        return WaitForFixtureColony(ctx);
+    }
+
+    [Then("the Terrain weather line fits at every UI scale before landing", TimeoutSeconds = 150)]
+    public static Task CheckStartingSiteWeatherLine(PickleContext ctx) => CheckWeatherLineAtScales(ctx, "landing");
+
+    [Then("the Terrain weather line fits at every UI scale during play", TimeoutSeconds = 150)]
+    public static Task CheckColonyWeatherLine(PickleContext ctx) => CheckWeatherLineAtScales(ctx, "colony");
+
+    private static async Task CheckWeatherLineAtScales(PickleContext ctx, string stage)
+    {
+        Harmony probe = new("localweather.tests.terrain-order");
+        var draw = AccessTools.DeclaredMethod(typeof(WITab_Terrain), "DrawScrollContents");
+        var label = AccessTools.DeclaredMethod(typeof(Listing_Standard), "Label", [typeof(string), typeof(float), typeof(TipSignal?)]);
+        var doubleLabel = AccessTools.DeclaredMethod(typeof(Listing_Standard), "LabelDouble", [typeof(string), typeof(string), typeof(string)]);
+        var begin = new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(BeginWeatherLineCapture)) { priority = Priority.First };
+        float originalScale = Prefs.UIScale;
+        bool originalDevMode = Prefs.DevMode;
+        UiSteps ui = new();
+        try
+        {
+            probe.Patch(draw, prefix: begin, postfix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(EndWeatherLineCapture)));
+            probe.Patch(label, postfix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(RecordTerrainLabel)));
+            probe.Patch(doubleLabel, postfix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(RecordTerrainRowLabel)));
+            Prefs.DevMode = false;
+            PlanetTile water = Find.WorldGrid.Surface.Tiles.First(t => t.WaterCovered).tile;
+            foreach (int scale in new[] { 100, 125, 150 })
+            {
+                await ui.InterfaceScaleIs(ctx, scale);
+                await CheckTile(siteMonsoon, "LocalWeather_TraitStrongSeasonal".Translate(), "seasonal");
+                await CheckTile(coastalFogTile, "LocalWeather_TraitCoastalFog".Translate(), "foggy", contains: true);
+                await CheckTile(siteControl, "LocalWeather_TraitNeutral".Translate(), "neutral");
+                await CheckTile(water, null, "water");
+
+                async Task CheckTile(PlanetTile tile, string? expected, string site, bool contains = false)
+                {
+                    await OpenWorldTerrainTab(ctx, tile, scale / 100f);
+                    WITab_Terrain tab = Find.WorldInterface.inspectPane.CurTabs.OfType<WITab_Terrain>().Single();
+                    AccessTools.DeclaredField(typeof(WITab_Terrain), "scrollPosition").SetValue(tab, Vector2.zero);
+                    await WaitForDraw();
+                    CheckLabels(ctx, tile, expected, contains, $"{stage}, {site}, {scale}%");
+                    if (scale == 150 || site == "seasonal")
+                        await ui.TakeScreenshot(ctx, $"task12a-{stage}-{site}-{scale}");
+                }
+            }
+
+            await OpenWorldTerrainTab(ctx, siteMonsoon, Prefs.UIScale);
+            Settings.ShowWeatherPreview = false;
+            await WaitForDraw();
+            CheckLabels(ctx, siteMonsoon, null, false, $"{stage}, preview off");
+            Settings.ApplyPreset(WeatherPreset.ApiOnly);
+            await WaitForDraw();
+            CheckLabels(ctx, siteMonsoon, null, false, $"{stage}, API only");
+
+            async Task WaitForDraw()
+            {
+                observedFrame = false;
+                await ctx.WaitUntil(() => observedFrame && observedLabels.Count > 0, 10f);
+            }
+        }
+        finally
+        {
+            probe.Unpatch(draw, HarmonyPatchType.All, probe.Id);
+            probe.Unpatch(label, HarmonyPatchType.All, probe.Id);
+            probe.Unpatch(doubleLabel, HarmonyPatchType.All, probe.Id);
+            observedListing = null;
+            Settings.ResetAll();
+            Prefs.DevMode = originalDevMode;
+            await ui.InterfaceScaleIs(ctx, Mathf.RoundToInt(originalScale * 100f));
+        }
+    }
+
+    private static void CheckLabels(PickleContext ctx, PlanetTile tile, string? expected, bool contains, string stage)
+    {
+        string description = tile.Tile.PrimaryBiome.description;
+        int descriptionIndex = expected == null ? 0 : 1;
+        ctx.Assert(observedLabels.Count > descriptionIndex && observedLabels[descriptionIndex].Text == description,
+            $"Expected the biome description at index {descriptionIndex} ({stage}). First label: '{observedLabels[0].Text}'.");
+        if (expected != null)
+        {
+            var (text, area) = observedLabels[0];
+            ctx.Assert(contains ? text.Contains(expected) : text == expected, $"Expected '{expected}', got '{text}' ({stage}).");
+            ctx.Assert(area.yMin == 0f && area.yMax <= 50f,
+                $"Expected the weather line at the top of the unscrolled listing ({stage}). Local rect {area}.");
+            ctx.Assert(observedLabels.Count(row => row.Text == text) == 1, $"The weather line was drawn more than once ({stage}).");
+        }
+
+        ctx.Assert(!observedRowLabels.Contains("LocalWeather_TileLabel".Translate()), $"The old weather row was drawn ({stage}).");
+        bool showSwing = Settings.ShowWeatherPreview && TileWeatherReadout.TryFormatSwing(tile, tile.Tile, out _, out _);
+        ctx.Assert(observedRowLabels.Contains("LocalWeather_SwingLabel".Translate()) == showSwing,
+            $"Expected Day–night difference row visibility {showSwing} ({stage}).");
+        Log.Message($"[Local Weather test] {stage}, tile {tile.tileId}, weather line '{expected ?? "hidden"}'.");
+    }
+
+    private static void BeginWeatherLineCapture(Listing_Standard __0)
+    {
+        observedListing = __0;
+        observedLabels.Clear();
+        observedRowLabels.Clear();
+    }
+
+    private static void RecordTerrainLabel(Listing_Standard __instance, string __0, Rect __result)
+    {
+        if (ReferenceEquals(__instance, observedListing))
+            observedLabels.Add((__0, __result));
+    }
+
+    private static void RecordTerrainRowLabel(Listing_Standard __instance, string __0)
+    {
+        if (ReferenceEquals(__instance, observedListing))
+            observedRowLabels.Add(__0);
+    }
+
+    private static void EndWeatherLineCapture()
+    {
+        observedFrame = true;
+        observedListing = null;
+    }
+}

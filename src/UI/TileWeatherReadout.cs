@@ -18,7 +18,6 @@ internal static class TileWeatherReadout
     private static bool cachedRainSetting;
     private static bool cachedFogSetting;
     private static bool cachedHookActive;
-    private static bool cachedHasResult;
     private static string cachedValue = string.Empty;
     private static string cachedTooltip = string.Empty;
 
@@ -38,11 +37,13 @@ internal static class TileWeatherReadout
         float annualMean = climate.Has(ClimateFields.AnnualTemperature) ? climate.AnnualMeanCelsius : tileData.temperature;
         bool biomeAllowsRain = KnownWeather.BiomeAllowsRain(tileData.PrimaryBiome, rainfall);
         bool biomeAllowsFog = KnownWeather.BiomeAllowsFog(tileData.PrimaryBiome, rainfall);
+        bool hasMonsoonShare = climate.Has(ClimateFields.MonsoonShare);
+        bool hasCoastalData = climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence);
 
         preview = WeatherPreview.EvaluateTile(
             rainEnabled: settings.SeasonalRain && hookActive,
             biomeAllowsRain: biomeAllowsRain,
-            hasMonsoonShare: climate.Has(ClimateFields.MonsoonShare),
+            hasMonsoonShare: hasMonsoonShare,
             monsoonShare: climate.MonsoonShare,
             seasonalAmplitude: amplitude,
             annualMeanCelsius: annualMean,
@@ -51,18 +52,23 @@ internal static class TileWeatherReadout
             maxRainFactor: tuning.MaximumRainFactor,
             fogEnabled: settings.CoastalFog && hookActive,
             biomeAllowsFog: biomeAllowsFog,
-            hasCoastalData: climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence),
+            hasCoastalData: hasCoastalData,
             coastalAnomaly: climate.CoastalAnomaly,
             coastalInfluence: climate.CoastalInfluence,
             maxFogBoost: tuning.MaximumFogBoost);
-        return true;
+        // A neutral preview needs enough data to assess every active, eligible effect.
+        bool rainUnknown = settings.RainActive && (!float.IsFinite(rainfall) ||
+            (biomeAllowsRain && (!hasMonsoonShare || !float.IsFinite(amplitude) || !float.IsFinite(annualMean))));
+        bool fogUnknown = settings.FogActive && (!float.IsFinite(rainfall) || (biomeAllowsFog && !hasCoastalData));
+        return preview.HasAny || !(rainUnknown || fogUnknown);
     }
 
-    internal static bool TryFormat(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText)
+    internal static bool TryFormat(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText,
+        bool includeNeutral = true)
     {
         valueText = string.Empty;
         tooltipText = string.Empty;
-        if (!TryEvaluate(tile, tileData, out TileWeatherPreview preview))
+        if (!TryEvaluate(tile, tileData, out TileWeatherPreview preview) || (!includeNeutral && !preview.HasAny))
             return false;
 
         World? world = Find.World;
@@ -79,7 +85,7 @@ internal static class TileWeatherReadout
         {
             valueText = cachedValue;
             tooltipText = cachedTooltip;
-            return cachedHasResult;
+            return true;
         }
 
         string? rainValue = null;
@@ -112,28 +118,24 @@ internal static class TileWeatherReadout
             fogTip = "LocalWeather_TraitCoastalFogTip".Translate();
         }
 
-        bool hasResult;
         if (rainValue != null && fogValue != null)
         {
             valueText = "LocalWeather_TraitCombine".Translate(rainValue, fogValue);
             tooltipText = $"{rainTip}\n\n{fogTip}";
-            hasResult = true;
         }
         else if (rainValue != null)
         {
             valueText = rainValue;
             tooltipText = rainTip!;
-            hasResult = true;
         }
         else if (fogValue != null)
         {
             valueText = fogValue;
             tooltipText = fogTip!;
-            hasResult = true;
         }
         else
         {
-            hasResult = false;
+            valueText = "LocalWeather_TraitNeutral".Translate();
         }
 
         if (world != null && tileData != null)
@@ -145,24 +147,11 @@ internal static class TileWeatherReadout
             cachedRainSetting = rainOn;
             cachedFogSetting = fogOn;
             cachedHookActive = hookActive;
-            cachedHasResult = hasResult;
             cachedValue = valueText;
             cachedTooltip = tooltipText;
         }
 
-        return hasResult;
-    }
-
-    internal static void DrawTerrainRow(Listing_Standard listing, PlanetTile tile, Tile? tileData)
-    {
-        if (LocalWeatherMod.Settings is not { ShowWeatherPreview: true })
-            return;
-
-        if (TryFormat(tile, tileData, out string valueText, out string tooltipText))
-            listing.LabelDouble("LocalWeather_TileLabel".Translate(), valueText, tooltipText);
-
-        if (TryFormatSwing(tile, tileData, out string swingText, out string swingTip))
-            listing.LabelDouble("LocalWeather_SwingLabel".Translate(), swingText, swingTip);
+        return true;
     }
 
     internal static bool TryFormatSwing(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText)

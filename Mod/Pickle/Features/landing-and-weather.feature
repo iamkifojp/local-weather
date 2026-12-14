@@ -10,7 +10,7 @@ Feature: Local Weather landing traits, live readout and matched-site weather
     Then the Terrain tab shows the landing traits cleanly
     And I take a screenshot "task06-terrain-scale-125"
     When I inspect the matched low-monsoon site on the world map at 100% UI scale
-    Then the Terrain tab omits weather traits cleanly
+    Then the Terrain tab shows the landing traits cleanly
     And I take a screenshot "task06-terrain-control"
     And I return from the world map to the colony
     Then the live weather readout reflects season, fog, settings and bypasses

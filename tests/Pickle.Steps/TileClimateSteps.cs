@@ -49,14 +49,20 @@ public static class TileClimateSteps
             first.ExposeData();
             Scribe.saver.FinalizeSaving();
 
+            float[]? previousContinentality = PlanetsmithClimateCache.Continentality;
             StartBlankGame();
             Current.ProgramState = ProgramState.MapInitializing;
             Scribe.loader.InitLoading(path);
             ScribeMetaHeaderUtility.LoadGameDataHeader(ScribeMetaHeaderUtility.ScribeHeaderMode.Map, false);
             loaded = new World();
             Current.Game.World = loaded;
+            CheckUnavailable(ctx, tile, "before reading the saved world");
             loaded.ExposeData();
-            CheckUnavailable(ctx, tile, "before the saved fields are published");
+            // Planetsmith 2.2.1 publishes during LoadingVars. Older versions can wait until PostLoadInit.
+            if (PlanetsmithClimateCache.IsValid && !ReferenceEquals(previousContinentality, PlanetsmithClimateCache.Continentality))
+                CheckValues(ctx, tile);
+            else
+                CheckUnavailable(ctx, tile, "while the saved fields await publication");
             Scribe.loader.crossRefs.RegisterForCrossRefResolve(loaded);
             loaded.FinalizeInit(true);
             Scribe.loader.FinalizeLoading();
@@ -168,24 +174,35 @@ public static class TileClimateSteps
     {
         Find.World.UI.SelectedTile = tile;
         bool originalDevMode = Prefs.DevMode;
+        bool originalDiagnostics = LocalWeatherMod.Settings.Diagnostics;
         TerrainDrawWindow window = new();
         Find.WindowStack.Add(window);
         try
         {
             Prefs.DevMode = false;
+            ctx.Assert(!LocalWeatherMod.Settings.Diagnostics, "A fresh profile should start with diagnostics off.");
             await ctx.WaitUntil(() => window.DrawnHeight > 0f);
             float regularHeight = window.DrawnHeight;
             Prefs.DevMode = true;
             window.DrawnHeight = 0f;
             await ctx.WaitUntil(() => window.DrawnHeight > 0f);
-            ctx.Assert(window.DrawnHeight > regularHeight + 100f,
-                $"Expected diagnostics to extend the selected Terrain tab only in dev mode. " +
-                $"Heights without and with dev mode were {regularHeight} and {window.DrawnHeight}.");
-            Log.Message($"[Local Weather test] Terrain tab height without and with dev mode: {regularHeight}, {window.DrawnHeight}.");
+            float developerHeight = window.DrawnHeight;
+            // Vanilla adds the debug tile ID when Developer Mode is on.
+            ctx.Assert(developerHeight - regularHeight is > 0f and < 40f,
+                $"Only the vanilla developer row should be added by default ({regularHeight} to {developerHeight}).");
+            LocalWeatherMod.Settings.Diagnostics = true;
+            window.DrawnHeight = 0f;
+            await ctx.WaitUntil(() => window.DrawnHeight > 0f);
+            ctx.Assert(window.DrawnHeight > developerHeight + 100f, "Opting in should add the Local Weather developer rows.");
+            Prefs.DevMode = false;
+            window.DrawnHeight = 0f;
+            await ctx.WaitUntil(() => window.DrawnHeight > 0f);
+            ctx.Assert(window.DrawnHeight == regularHeight, "Disabling Developer Mode should hide the opted-in rows again.");
         }
         finally
         {
             Prefs.DevMode = originalDevMode;
+            LocalWeatherMod.Settings.Diagnostics = originalDiagnostics;
             window.Close(doCloseSound: false);
         }
     }

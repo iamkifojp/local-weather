@@ -10,9 +10,16 @@ Feature: Local Weather presets and settings migration
     And I take a screenshot "task08-advanced-settings"
     And I click button keyed "LocalWeather_ResetRain"
     Then the section reset restores only seasonal rain
-    When I click button keyed "LocalWeather_HideAdvanced"
+    When I disable the weather preview
+    And I enable Local Weather diagnostics
+    And I scroll to the display reset
+    And I click button keyed "LocalWeather_ResetDisplay"
+    Then the display reset turns diagnostics off and restores the preview
+    When I scroll to the top of the Local Weather settings
+    And I click button keyed "LocalWeather_HideAdvanced"
     And I click button "Preset (Custom)"
     And I select API only from the Local Weather preset menu
+    And I enable Local Weather diagnostics
     And I close all dialogs
     Then API-only mode preserves observations and uses the game's odds
     When I save and reload

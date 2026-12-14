@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using HarmonyLib;
 using RimWorks.Pickle;
+using UnityEngine;
 using Verse;
 
 namespace PlanetsmithLocalWeather.Tests;
@@ -19,26 +21,40 @@ public static partial class WeatherOddsSteps
     {
         try
         {
+            ctx.Assert(new LocalWeatherSettings() is { Preset: WeatherPreset.Balanced, Diagnostics: false } &&
+                ReadSettingsText("") is { Preset: WeatherPreset.Balanced, Diagnostics: false },
+                "A new installation and an empty settings file should default to Balanced with diagnostics off.");
             foreach (WeatherPreset preset in new[]
             {
                 WeatherPreset.Balanced, WeatherPreset.Gentle, WeatherPreset.Realistic, WeatherPreset.Extreme, WeatherPreset.ApiOnly
             })
             {
-                Settings.ApplyPreset(preset);
-                WeatherMod.WriteSettings();
-                LocalWeatherSettings read = ReadSettingsFile();
-                ctx.Assert(read.Preset == preset && read.Tuning == Settings.Tuning, $"Round-trip {preset}: got {read.Preset}, {read.Tuning}.");
+                foreach (bool diagnostics in new[] { false, true })
+                {
+                    Settings.Diagnostics = diagnostics;
+                    Settings.ApplyPreset(preset);
+                    ctx.Assert(Settings.Diagnostics == diagnostics, $"Selecting {preset} changed diagnostics from {diagnostics}.");
+                    Settings.Diagnostics = !diagnostics;
+                    ctx.Assert(Settings.Preset == preset, $"Changing diagnostics to {!diagnostics} changed {preset} to {Settings.Preset}.");
+                    WeatherMod.WriteSettings();
+                    LocalWeatherSettings read = ReadSettingsFile();
+                    ctx.Assert(read.Preset == preset && read.Tuning == Settings.Tuning && read.Diagnostics == !diagnostics,
+                        $"Round-trip {preset}: got {read.Preset}, {read.Tuning}, diagnostics {read.Diagnostics}.");
+                }
             }
 
             LocalWeatherSettings legacy = ReadSettingsText("""
                 <seasonalRain>False</seasonalRain>
                 <protectDroughts>False</protectDroughts>
                 <showWeatherPreview>False</showWeatherPreview>
+                <diagnostics>True</diagnostics>
                 """);
             ctx.Assert(legacy is { Preset: WeatherPreset.Custom, SeasonalRain: false, CoastalFog: true,
                 DailyTemperature: true, ProtectLargeFires: true, ProtectDroughts: false,
-                ShowWeatherPreview: false, Diagnostics: true } && legacy.Tuning == WeatherTuning.Balanced,
+                ShowWeatherPreview: false, Diagnostics: false } && legacy.Tuning == WeatherTuning.Balanced,
                 $"Legacy opt-outs should survive with the old Balanced strength. Got {legacy.Preset}, {legacy.Tuning}.");
+            ctx.Assert(ReadSettingsText("<preset>Balanced</preset><diagnostics>True</diagnostics>") is
+                { Preset: WeatherPreset.Balanced, Diagnostics: false }, "The old key must also be ignored in named presets.");
 
             LocalWeatherSettings outdated = ReadSettingsText("<preset>Gentle</preset><rainContrast>0.4</rainContrast>");
             ctx.Assert(outdated.Preset == WeatherPreset.Gentle && outdated.Tuning == WeatherTuning.Gentle,
@@ -73,10 +89,12 @@ public static partial class WeatherOddsSteps
             string written = File.ReadAllText(SettingsPath);
             ctx.Assert(written.Contains("<coastalFog>True</coastalFog>") && written.Contains("<maximumRainFactor>"),
                 "Custom should record values that match the defaults, so a later default change cannot alter them.");
+            ctx.Assert(written.Contains("<developerDiagnostics>False</developerDiagnostics>") && !written.Contains("<diagnostics>"),
+                "Only the new key should be written.");
         }
         finally
         {
-            Settings.ApplyPreset(WeatherPreset.Balanced);
+            Settings.ResetAll();
             WeatherMod.WriteSettings();
         }
     }
@@ -144,6 +162,74 @@ public static partial class WeatherOddsSteps
         ctx.Assert(Settings.Preset == WeatherPreset.Custom, "Editing Gentle should select Custom.");
     }
 
+    [When("I enable Local Weather diagnostics")]
+    public static async Task EnableDiagnostics(PickleContext ctx)
+    {
+        WeatherPreset previous = Settings.Preset;
+        await ClickSetting(ctx, "LocalWeather_Diagnostics");
+        ctx.Assert(Settings.Diagnostics && Settings.Preset == previous,
+            $"Clicking the diagnostics checkbox should opt in and keep {previous}.");
+    }
+
+    [When("I disable the weather preview")]
+    public static async Task DisablePreview(PickleContext ctx)
+    {
+        await ClickSetting(ctx, "LocalWeather_ShowWeatherPreview");
+        ctx.Assert(!Settings.ShowWeatherPreview, "The preview must be off before testing Reset Display.");
+    }
+
+    [When("I scroll to the display reset")]
+    public static Task ScrollToDisplayReset(PickleContext ctx) => ScrollSettings(ctx, 1000f);
+
+    [When("I scroll to the top of the Local Weather settings")]
+    public static Task ScrollToSettingsTop(PickleContext ctx) => ScrollSettings(ctx, 0f);
+
+    private static async Task ScrollSettings(PickleContext ctx, float position)
+    {
+        object window = AccessTools.DeclaredField(typeof(LocalWeatherMod), "settingsWindow").GetValue(WeatherMod)!;
+        AccessTools.DeclaredField(typeof(WeatherSettingsWindow), "scroll").SetValue(window, new Vector2(0f, position));
+        await ctx.WaitFrames(3);
+    }
+
+    private static async Task ClickSetting(PickleContext ctx, string key)
+    {
+        var target = AccessTools.DeclaredMethod(typeof(Widgets), nameof(Widgets.CheckboxLabeled));
+        Harmony capture = new("localweather.tests.settings-checkbox");
+        capture.Patch(target, prefix: new HarmonyMethod(typeof(WeatherOddsSteps), nameof(ClickWeatherCheckbox)));
+        try
+        {
+            await ctx.Click(key);
+        }
+        finally
+        {
+            capture.Unpatch(target, HarmonyPatchType.Prefix, capture.Id);
+        }
+    }
+
+    private static void ClickWeatherCheckbox(Rect __0, string __1, ref bool __2)
+    {
+        string key;
+        if (__1 == "LocalWeather_Diagnostics".Translate())
+            key = "LocalWeather_Diagnostics";
+        else if (__1 == "LocalWeather_ShowWeatherPreview".Translate())
+            key = "LocalWeather_ShowWeatherPreview";
+        else
+            return;
+
+        // Pickle sends its synthetic click through ButtonInvisible. Let the settings window
+        // observe that change through the same ref bool as the game's draggable checkbox.
+        PickleUI.Tag(key, __0);
+        if (Widgets.ButtonInvisible(__0, doMouseoverSound: false))
+            __2 = !__2;
+    }
+
+    [Then("the display reset turns diagnostics off and restores the preview")]
+    public static void CheckDisplayReset(PickleContext ctx)
+    {
+        ctx.Assert(Settings.ShowWeatherPreview && !Settings.Diagnostics && Settings.Preset == WeatherPreset.Custom,
+            "Reset Display should restore the preview and turn diagnostics off while keeping the other custom settings.");
+    }
+
     [Then("the section reset restores only seasonal rain")]
     public static void CheckSectionReset(PickleContext ctx)
     {
@@ -186,7 +272,8 @@ public static partial class WeatherOddsSteps
         var capabilities = LocalWeatherAPI.Capabilities;
         const WeatherCapabilities gameplay = WeatherCapabilities.SeasonalRain | WeatherCapabilities.CoastalFog |
             WeatherCapabilities.DailyTemperature;
-        ctx.Assert(Settings.Preset == WeatherPreset.ApiOnly && ReadSettingsFile().Preset == WeatherPreset.ApiOnly &&
+        ctx.Assert(Settings is { Preset: WeatherPreset.ApiOnly, Diagnostics: true } &&
+            ReadSettingsFile() is { Preset: WeatherPreset.ApiOnly, Diagnostics: true } &&
             (capabilities.Active & gameplay) == 0 && (capabilities.Supported & gameplay) == gameplay,
             $"API-only should be recorded with neutral gameplay capabilities. Got {capabilities}.");
         ctx.Assert(LocalWeatherAPI.TryGetTileClimate(map.Tile, out TileClimate climate) && climate.Has(ClimateFields.MonsoonShare) &&
@@ -206,8 +293,8 @@ public static partial class WeatherOddsSteps
         try
         {
             Prefs.DevMode = true;
-            ctx.Assert(LiveWeatherReadout.BuildTooltip(map) == null && !Settings.ShowWeatherPreview && !Settings.Diagnostics,
-                "API only should suppress player and developer weather readouts.");
+            ctx.Assert(!Settings.ShowWeatherPreview && LiveWeatherReadout.BuildTooltip(map)?.Contains("Summer phase:") == true,
+                "API only should keep opted-in developer information with the player preview off.");
         }
         finally
         {
@@ -218,8 +305,9 @@ public static partial class WeatherOddsSteps
     [Then("the reset restores Balanced on disk and in the live calculations")]
     public static void CheckReset(PickleContext ctx)
     {
-        ctx.Assert(Settings.Preset == WeatherPreset.Balanced && ReadSettingsFile().Preset == WeatherPreset.Balanced,
-            "The reset button should restore Balanced and closing the dialog should write it.");
+        ctx.Assert(Settings is { Preset: WeatherPreset.Balanced, Diagnostics: false } &&
+            ReadSettingsFile() is { Preset: WeatherPreset.Balanced, Diagnostics: false },
+            "Reset All should restore Balanced with diagnostics off and closing the dialog should write it.");
         Map coast = Find.Maps.Single(IsCoast);
         ctx.Assert(Modifiers(ctx, coast, "Fog").WeatherFactor > 1f, "Reset should restore the normal coastal fog boost.");
         CheckOdds(ctx, coast, "after reset");

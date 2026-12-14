@@ -15,7 +15,7 @@ using Verse.Profile;
 namespace PlanetsmithLocalWeather.Tests;
 
 [PickleSteps]
-public static class LandingAndWeatherSteps
+public static partial class LandingAndWeatherSteps
 {
     private const string Seed = "local-weather-parity-beta";
     private const int MapSize = 75;
@@ -66,7 +66,9 @@ public static class LandingAndWeatherSteps
     }
 
     [Given("a world and colony with matched tropical sites, a foggy coast, a dry coast and a freezing monsoon site", TimeoutSeconds = 170)]
-    public static async Task StartWorldAndColony(PickleContext ctx)
+    public static Task StartWorldAndColony(PickleContext ctx) => StartFixtureWorld(ctx, beforeLanding: false);
+
+    private static async Task StartFixtureWorld(PickleContext ctx, bool beforeLanding)
     {
         savedUiScale = Prefs.UIScale;
         inspectedMonsoon = null;
@@ -87,16 +89,17 @@ public static class LandingAndWeatherSteps
                     Scenario = ScenarioDefOf.Crashlanded.scenario,
                 };
                 Find.Scenario.PreConfigure();
+                Find.GameInitData.ResetWorldRelatedMapInitData();
                 Current.Game.storyteller = new Storyteller(StorytellerDefOf.Cassandra, DifficultyDefOf.Easy);
                 PlanetsmithWorldParameters.Pending = new PlanetsmithWorldSettings();
                 Current.Game.World = WorldGenerator.GenerateWorld(0.3f, Seed, OverallRainfall.Normal,
                     OverallTemperature.Normal, OverallPopulation.Normal, LandmarkDensity.Normal);
 
                 SelectFixtureTiles(ctx);
-                Find.GameInitData.startingTile = siteControl;
-                Find.GameInitData.mapSize = MapSize;
-                Find.Scenario.PostIdeoChosen();
-                PageUtility.InitGameStart();
+                if (beforeLanding)
+                    Find.WindowStack.Add(new Page_SelectStartingSite());
+                else
+                    StartFixtureColony();
             }
             finally
             {
@@ -106,12 +109,36 @@ public static class LandingAndWeatherSteps
         }, "GeneratingMap", false, GameAndMapInitExceptionHandlers.ErrorWhileGeneratingMap);
 
         await ctx.WaitUntil(() => Current.Game != null && !ReferenceEquals(Current.Game, previous) &&
-            Current.ProgramState == ProgramState.Playing && !LongEventHandler.AnyEventNowOrWaiting &&
-            Find.CurrentMap != null, 120f);
-        await ctx.WaitTicks(2);
+            !LongEventHandler.AnyEventNowOrWaiting, 120f);
+        if (beforeLanding)
+        {
+            await ctx.WaitUntil(() => WorldRendererUtility.WorldSelected && Find.WorldInterface.everReset &&
+                Find.WindowStack.IsOpen<Page_SelectStartingSite>(), 30f);
+            ctx.Require(Current.ProgramState == ProgramState.Entry && Find.CurrentMap == null,
+                "The landing check must run on the starting-site page before a colony exists.");
+        }
+        else
+        {
+            await WaitForFixtureColony(ctx);
+        }
 
         foreach (PlanetTile tile in new[] { siteMonsoon, siteControl, coastalFogTile, desertCoastTile, freezingMonsoonTile })
             ctx.Require(tile.Valid, $"Missing required Task 06 fixture tile on {Seed}.");
+    }
+
+    private static void StartFixtureColony()
+    {
+        Find.GameInitData.startingTile = siteControl;
+        Find.GameInitData.mapSize = MapSize;
+        Find.Scenario.PostIdeoChosen();
+        PageUtility.InitGameStart();
+    }
+
+    private static async Task WaitForFixtureColony(PickleContext ctx)
+    {
+        await ctx.WaitUntil(() => Current.ProgramState == ProgramState.Playing &&
+            !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null, 120f);
+        await ctx.WaitTicks(2);
     }
 
     private static void SelectFixtureTiles(PickleContext ctx)
@@ -238,8 +265,11 @@ public static class LandingAndWeatherSteps
                        monsoonTip == "LocalWeather_TraitStrongSeasonalTip".Translate(),
                 $"Unexpected monsoon landing traits: '{monsoonValue}' / '{monsoonTip}'.");
 
-            ctx.Assert(!TileWeatherReadout.TryFormat(siteControl, siteControl.Tile, out _, out _),
-                "Low-monsoon control site must not display seasonal traits.");
+            ctx.Assert(TileWeatherReadout.TryFormat(siteControl, siteControl.Tile, out string neutral, out string neutralTip) &&
+                neutral == "LocalWeather_TraitNeutral".Translate() && neutralTip.Length == 0,
+                "Low-monsoon control site should display only the neutral line.");
+            ctx.Assert(!TileWeatherReadout.TryFormat(PlanetTile.Invalid, siteControl.Tile, out _, out _),
+                "The preview must stay hidden when tile climate is unavailable.");
 
             ctx.Assert(TileWeatherReadout.TryFormat(coastalFogTile, coastalFogTile.Tile, out string fogValue, out string fogTip),
                 "Expected landing traits on the foggy coast.");
@@ -259,8 +289,9 @@ public static class LandingAndWeatherSteps
 
             // Independent feature toggles must immediately update the landing preview.
             Settings.SeasonalRain = false;
-            ctx.Assert(!TileWeatherReadout.TryFormat(siteMonsoon, siteMonsoon.Tile, out _, out _),
-                "Disabling seasonal rain must remove rain traits from the landing preview.");
+            ctx.Assert(TileWeatherReadout.TryFormat(siteMonsoon, siteMonsoon.Tile, out string rainOff, out _) &&
+                rainOff == "LocalWeather_TraitNeutral".Translate(),
+                "Disabling seasonal rain should leave only the neutral line at the monsoon site.");
             ctx.Assert(TileWeatherReadout.TryFormat(coastalFogTile, coastalFogTile.Tile, out string fogOnlyValue, out _),
                 "Disabling seasonal rain must keep coastal fog traits.");
             ctx.Assert(fogOnlyValue == "LocalWeather_TraitCoastalFog".Translate(),
@@ -312,7 +343,8 @@ public static class LandingAndWeatherSteps
 
         CameraJumper.TryShowWorld();
         await ctx.WaitUntil(() => WorldRendererUtility.WorldSelected && Find.WorldInterface.everReset, 10f);
-        Find.MainTabsRoot?.EscapeCurrentTab(playSound: false);
+        if (Current.ProgramState == ProgramState.Playing)
+            Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
         Prefs.UIScale = uiScale;
         Find.WorldSelector.ClearSelection();
         Find.WorldSelector.SelectedLayer = tile.Layer;
@@ -324,14 +356,7 @@ public static class LandingAndWeatherSteps
     }
 
     [Then("the Terrain tab shows the landing traits cleanly", TimeoutSeconds = 30)]
-    public static Task CheckTerrainTabShowsTraits(PickleContext ctx) =>
-        VerifyTerrainTabRendering(ctx, expectTraits: true);
-
-    [Then("the Terrain tab omits weather traits cleanly", TimeoutSeconds = 30)]
-    public static Task CheckTerrainTabOmitsTraits(PickleContext ctx) =>
-        VerifyTerrainTabRendering(ctx, expectTraits: false);
-
-    private static async Task VerifyTerrainTabRendering(PickleContext ctx, bool expectTraits)
+    public static async Task CheckTerrainTabShowsTraits(PickleContext ctx)
     {
         bool originalDevMode = Prefs.DevMode;
         bool originalTemperature = Settings.DailyTemperature;
@@ -362,16 +387,8 @@ public static class LandingAndWeatherSteps
             float heightOn = (float)drawHeightField.GetValue(terrainTab!)!;
 
             ctx.Assert(float.IsFinite(heightOn) && heightOn > 0f, $"Terrain tab height should be positive, got {heightOn}.");
-            if (expectTraits)
-            {
-                ctx.Assert(heightOn > heightOff + 10f,
-                    $"Expected landing traits to extend WITab_Terrain at UIScale {Prefs.UIScale:F2} ({heightOff} -> {heightOn}).");
-            }
-            else
-            {
-                ctx.Assert(Math.Abs(heightOn - heightOff) < 0.01f,
-                    $"Expected control tile WITab_Terrain height unchanged ({heightOff} vs {heightOn}).");
-            }
+            ctx.Assert(heightOn > heightOff + 10f,
+                $"Expected a weather line to extend WITab_Terrain at UIScale {Prefs.UIScale:F2} ({heightOff} -> {heightOn}).");
 
             if (ModsConfig.IsActive("BlackPhoenix.locationmatters"))
             {
@@ -424,6 +441,7 @@ public static class LandingAndWeatherSteps
         Map coastMap = Find.Maps.Single(m => m.Tile == coastalFogTile);
         int start = Find.TickManager.TicksGame;
         bool originalDevMode = Prefs.DevMode;
+        bool originalDiagnostics = Settings.Diagnostics;
         object originalFire = fireDangerField.GetValue(monsoonMap.fireWatcher)!;
         GameCondition? drought = null;
 
@@ -448,6 +466,9 @@ public static class LandingAndWeatherSteps
             ctx.Assert(LiveWeatherReadout.BuildTooltip(monsoonMap) == null,
                 "Player live readout must go quiet when a large fire bypasses seasonal rain.");
             Prefs.DevMode = true;
+            ctx.Assert(LiveWeatherReadout.BuildTooltip(monsoonMap) == null,
+                "Developer Mode alone should leave Local Weather diagnostics hidden.");
+            Settings.Diagnostics = true;
             string? fireDevTip = LiveWeatherReadout.BuildTooltip(monsoonMap);
             ctx.Assert(fireDevTip != null && fireDevTip.Contains("LargeFire", StringComparison.Ordinal),
                 $"Expected LargeFire reason in dev live readout, got '{fireDevTip}'.");
@@ -492,6 +513,7 @@ public static class LandingAndWeatherSteps
         finally
         {
             Prefs.DevMode = originalDevMode;
+            Settings.Diagnostics = originalDiagnostics;
             fireDangerField.SetValue(monsoonMap.fireWatcher, originalFire);
             if (drought != null && coastMap.gameConditionManager.ActiveConditions.Contains(drought))
                 coastMap.gameConditionManager.OnConditionEnd(drought);
