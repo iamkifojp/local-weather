@@ -42,7 +42,7 @@ internal static class ElapsedWeatherMatrix
 
     internal static PlanetTile FirstTile => new(Sites[0].TileId);
 
-    internal static Dictionary<string, Map> OpenMaps(PickleContext ctx)
+    internal static Dictionary<string, Map> OpenMaps(PickleContext ctx, bool useOdysseyBiomes = false)
     {
         Dictionary<string, Map> maps = [];
         Rand.PushState(WorldgenSeed);
@@ -51,8 +51,11 @@ internal static class ElapsedWeatherMatrix
             foreach (var (name, id, biome) in Sites)
             {
                 PlanetTile tile = new(id);
-                ctx.Require(tile.Valid && tile.Tile.PrimaryBiome.defName == biome,
-                    $"Expected {WorldSeed} tile {id} ({name}) to be {biome}.");
+                // Odyssey can replace the Core biome on the same surface tile. Keep the ID
+                // fixed and compare the actual biome between paired runs in each DLC profile.
+                ctx.Require(tile.Valid && !tile.Tile.WaterCovered && tile.Tile.PrimaryBiome != null &&
+                    ((useOdysseyBiomes && ModsConfig.OdysseyActive) || tile.Tile.PrimaryBiome.defName == biome),
+                    $"Expected {WorldSeed} tile {id} ({name}) to be land with a valid biome (Core: {biome}).");
                 Map? map = Current.Game.FindMap(tile);
                 if (map == null)
                 {
@@ -85,7 +88,84 @@ internal static class ElapsedWeatherMatrix
         return rows;
     }
 
-    internal static void WriteReport(string fileName, List<Row> rows) =>
+    // Separate from the historical half-year gate, which keeps its original seeds and rain definition.
+    internal sealed record QuadrumRow(string Preset, string Site, int Tile, string Biome, float Longitude,
+        float Latitude, bool Odyssey, int Seed, int StartAbsTick, int[] TotalTicks, int[] RainTicks, int[] SnowTicks);
+
+    internal static List<QuadrumRow> MeasureQuadrums(string preset, Dictionary<string, Map> maps)
+    {
+        List<QuadrumRow> rows = [];
+        foreach (var (site, map) in maps)
+        {
+            var clock = Find.TickManager;
+            var manager = map.weatherManager;
+            var decider = map.weatherDecider;
+            var original = (clock.TicksGame, manager.curWeather, manager.curWeatherAge, Cooldown: rainCooldownField.GetValue(decider));
+            var location = Find.WorldGrid.LongLatOf(map.Tile);
+            const int steps = 5 * GenDate.TicksPerYear / StepTicks;
+            try
+            {
+                clock.DebugSetTicksGame(StartGameTick);
+                // Align the sampling grid with every local quadrum boundary.
+                int firstTick = StartGameTick + (StepTicks - clock.TicksAbs % StepTicks) % StepTicks;
+                clock.DebugSetTicksGame(firstTick);
+                int start = clock.TicksAbs;
+                var temperatures = Find.World.tileTemperatures;
+                temperatures.ClearCaches();
+                rainCooldownField.SetValue(decider, 0);
+                // Incident-free temperatures and calendar boundaries are identical across seeds.
+                float[] outdoor = new float[steps];
+                int[] quadrums = new int[steps];
+                for (int i = 0; i < steps; i++)
+                {
+                    int tick = start + i * StepTicks;
+                    outdoor[i] = map.Biome.constantOutdoorTemperature ?? temperatures.OutdoorTemperatureAt(map.Tile, tick);
+                    quadrums[i] = (int)GenDate.Quadrum(tick, location.x);
+                }
+
+                for (int seed = 812300; seed < 812500; seed++)
+                {
+                    using var state = Rand.Block(seed);
+                    temperatures.ClearCaches();
+                    manager.curWeather = WeatherDefOf.Clear;
+                    int[] total = new int[4], rain = new int[4], snow = new int[4];
+                    int step = 0;
+                    while (step < steps)
+                    {
+                        clock.DebugSetTicksGame(firstTick + step * StepTicks);
+                        temperatures.WorldComponentTick();
+                        var weather = (WeatherDef)chooseNext.Invoke(decider, null)!;
+                        manager.curWeather = weather;
+                        int duration = weather.durationRange.RandomInRange;
+                        int began = step;
+                        do
+                        {
+                            int q = quadrums[step++];
+                            total[q] += StepTicks;
+                            if (weather.snowRate > 0) snow[q] += StepTicks;
+                            else if (weather.rainRate > 0) rain[q] += StepTicks;
+                            manager.curWeatherAge = (step - began) * StepTicks;
+                        }
+                        while (step < steps && manager.curWeatherAge <= duration &&
+                            (manager.curWeatherAge <= (int)(duration * 0.25f) || weather.temperatureRange.Includes(outdoor[step])));
+                    }
+                    rows.Add(new(preset, site, map.Tile.tileId, map.Biome.defName, location.x, location.y,
+                        ModsConfig.OdysseyActive, seed, start, total, rain, snow));
+                }
+            }
+            finally
+            {
+                manager.curWeather = original.curWeather;
+                manager.curWeatherAge = original.curWeatherAge;
+                rainCooldownField.SetValue(decider, original.Cooldown);
+                clock.DebugSetTicksGame(original.TicksGame);
+                Find.World.tileTemperatures.ClearCaches();
+            }
+        }
+        return rows;
+    }
+
+    internal static void WriteReport<T>(string fileName, List<T> rows) =>
         File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, fileName),
             JsonSerializer.Serialize(rows, new JsonSerializerOptions { WriteIndented = true }));
 

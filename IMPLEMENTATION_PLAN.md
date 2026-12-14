@@ -89,8 +89,8 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, two test gaps open · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. Maps made by a caravan, and live weather transitions with lightning, still need automated tests. The owner has allowed Tasks 10 and 11 to start with these open. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
-| 12a | 09 | **Passed · awaiting owner review · 15 December 2026 · Codex.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
-| 12b | 12a | **Waiting for owner review of 12a.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
+| 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
+| 12b | 12a | **Active · [Part 1 passed, awaiting review](#task-12b-part-1--rain-calculation--15-december-2026--codex) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
 | 12c | 12b | **Direction settled, build not approved.** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
 
 ## 6. Calculation and hook details
@@ -774,6 +774,40 @@ zsh .local/task12a/run.sh core landing-and-weather.feature
 
 - Next action is owner review of this commit. After approval, begin 12b by recording the measurement tolerances before testing and keep the two deferred Task 09 automation cases in scope.
 
+### Task 12b part 1 · Rain calculation · 15 December 2026 · Codex
+
+- Owner accepted 12a at `14b7d6a` on main and origin/main. Prior tasks 01–08 passed, Task 09 R1–R6 accepted with whole-tick cost inconclusive and two tests deferred to part 3. GitHub had no open PRs, runs, checks or statuses. Public release stays on hold.
+- Set the [part 1 tolerance](#task-12b--rain-numbers-and-season-notice) before measurement. [RainEstimate](src/Climate/RainEstimate.cs) weights legal successors and mean durations for each temperature sample. [TileRain](src/Game/TileRain.cs) reads loaded biome odds, rainfall curves, all weather definitions and tile mutators. It evaluates baseline and local temperatures every three hours across five years, including daily variation. Only the same weather definitions as gameplay get seasonal or fog scaling. Rain counts all positive liquid rates without snow. Unusable inputs and foreign odds patches at calculation time suppress the estimate. Results are cached by world, tile and gameplay settings. No new tick hook, save data or UI.
+- [ElapsedWeatherMatrix](tests/ReleaseChecks/ElapsedWeatherMatrix.cs), both Pickle features and their steps add dedicated quadrum runs alongside the old half-year gate. In windowed macOS 1280×820, RimWorld 1.7.5028 rev893 loaded Harmony 3.0.5.0, Core, optional Odyssey, Planetsmith 2.2.1, RimLogging, Pickle, optional Local Weather and ConsumerSmoke. Normal settings, 30% world `local-weather-parity-beta`, generation and Pickle seed 5122, 75×75 maps. Fresh weather seeds 812300–812499 per site and configuration, five years each starting on game day 10. Used the game's ChooseNextWeather and duration draws, checking temperature expiry every 250 ticks and splitting time at local quadrum boundaries. This measures weather occupancy without incidents or opening restrictions. It does not simulate individual live lightning events or interpolated precipitation.
+- [Core absent](.local/task12b/pickle/pickle-eq7ebn9w/pickle-reports/summary.json) and [present](.local/task12b/pickle/pickle-tohl2zc0/pickle-reports/summary.json) passed. Odyssey's first pair `7m1kwhsi` and `ornnl7bk` stopped on the Core biome expectation for 65731. Preserved all tile IDs and checked matching biomes within each DLC pair. [Odyssey absent](.local/task12b/pickle/pickle-ylx_s__9/pickle-reports/summary.json) and [present](.local/task12b/pickle/pickle-4y41h4jy/pickle-reports/summary.json) passed with unchanged estimator and seeds. The [comparison](.local/task12b/comparison.txt) checked all 288 rain shares across absent, API-only, Gentle, Balanced, Realistic and Extreme. All 2,400 absent/API-only seed pairs matched exactly. No site requires words for rain. A separate negative check on copied reports rejected an omitted seed and flagged a forced outlier on 94487 for words only.
+
+| Tile | Latitude, longitude | Core / Odyssey biome | Max error Core (points) | Max error Odyssey (points) |
+|---|---|---|---:|---:|
+| 53393 | 17.39, −22.04 | TropicalRainforest | 0.877 | 1.061 |
+| 39151 | 2.99, 10.38 | TropicalRainforest | 0.398 | 0.426 |
+| 65731 | −12.46, 10.18 | TemperateForest / Grasslands | 0.996 | 0.515 |
+| 10428 | 37.94, 51.36 | TemperateForest | 1.111 | 1.075 |
+| 8689 | 36.79, −26.58 | Desert | 1.015 | 1.046 |
+| 94487 | 27.16, 36.02 | Desert / LavaField | 0.951 | 1.008 |
+
+- The worst rain case was Core 10428 in Decembary without adjustments, 1.60% estimated versus 0.49% measured. Snow is diagnostic only. Its largest error was 6.27 points on Odyssey 8689. The stationary calculation does not model early expiry as temperatures cross eligibility limits. Keep snow qualitative. Other worlds, custom weather packs, patches installed after caching and Windows remain unverified.
+- Build and gate commands from the checkout, using [isolated profiles and local scripts](.local/task12b/). The build wrapper uses the .NET 10 host with Release and the installed Workshop Planetsmith DLL. The retry command ran only the corrected Odyssey pair and the save suite.
+
+```zsh
+base=.local/task12b
+zsh "$base/build.sh" src/LocalWeather.csproj tests/{Pickle.Steps,ConsumerSmoke,Parity.Steps}/*.csproj
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release
+zsh "$base/run.sh" regress
+source "$base/parity.sh" > "$base/parity.txt"
+zsh "$base/run.sh" matrix
+zsh "$base/run.sh" retry
+shasum -a 256 -c "$base/frozen.sha256"
+python3 -B tests/ReleaseChecks/compare_quadrums.py "$base"/{absent,matrix-core,odyssey-absent,matrix-odyssey} > "$base/comparison.txt"
+```
+
+- Release builds passed, 3,551 pure checks passed. [Pickle reports](.local/task12b/pickle/) show 28 final passes, no skips, flakes or logged errors. Eight Core regressions covered smoke, tile climate, settings, weather odds, daily temperature, landing, wet world and Terrain. Six settlement runs gave [four matching comparisons](.local/task12b/parity.txt) on three seeds including Location Matters and zero TemperateForest weight. Four matrix runs covered mapless queries, foreign patch fallback, unchanged game RNG and zero allocations in 1,000 cached queries per preset/site on each present profile. Ten lifecycle runs covered legacy Core, removal, Location Matters, Odyssey orbit and pocket, and adding to a three-map save. Logs included Steam and shutdown warnings, intentional hook failure probes and a pawn relation warning in the tile-climate reload. Skipped unrelated compatibility packs, survival, pointer UI and whole-tick profiling for this calculation-only change.
+- Stop for owner review. After acceptance, part 2 adds Terrain rain numbers and the opt-in/out season notice using the shared estimates. Choose and record the notice threshold then. Part 3 covers caravan settle/camp and live transitions with lightning. Each part gets a separate handoff and commit.
+
 ## Addendum — review by Claude, 13 December 2026
 
 Review only. Nothing has been built or tested in the game. The sections above are unchanged; where this addendum suggests something different, it is a recommendation until the owner accepts it.
@@ -1233,4 +1267,4 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 
 **For both tasks:** follow §9 for handoffs, update `CHANGELOG.md`, use windowed mode, and list the chosen and skipped Pickle runs before testing. The public release stays on hold. The owner's two untracked design files in the repository root are not part of this work, so leave them out of commits.
 
-**First action:** set 12a to active in §5, then reproduce the diagnostics and preset coupling in the settings tests.
+**12b part 1 · fixed before measurement · 15 December 2026.** Scope is src/Climate, src/Game, pure tests, Pickle matrix and comparisons, plan and changelog. For each of the six sites require absolute error ≤2.00 percentage points in **every** calendar quadrum for rainy time, comparing unrounded shares against duration split at boundaries over at least 200 fresh weather seeds × 5 full years per combination. Check Core and Odyssey separately, absent and every gameplay preset. No pooling across quadrums, presets, sites or DLC. A site missing any check gets words only. Count rain weather occupancy, excluding snow, incidents and opening restrictions. Report snow separately as diagnostic only. Freeze the estimator before the final seed set. Stop for owner review before UI and notices. The two accepted Task 09 deferrals follow in part 3.

@@ -528,6 +528,22 @@ public static class ReleaseBenchmarkSteps
         double OffsetFromSunCycleNsPerCall, long OffsetFromSunCycleAllocBytes,
         double Sink);
 
+    [Then("I run the quadrum matrix with Local Weather absent", TimeoutSeconds = 600)]
+    public static async Task MeasureAbsentQuadrums(PickleContext ctx)
+    {
+        ctx.Require(!LocalWeatherLoaded, "The absent weather control must run without Local Weather.");
+        try
+        {
+            await GenerateWorldAndStartColony(ctx, ElapsedWeatherMatrix.WorldSeed, () => ElapsedWeatherMatrix.FirstTile);
+            var maps = ElapsedWeatherMatrix.OpenMaps(ctx, useOdysseyBiomes: true);
+            ElapsedWeatherMatrix.WriteReport("quadrums.json", ElapsedWeatherMatrix.MeasureQuadrums("Absent", maps));
+        }
+        finally
+        {
+            await DiscardTestGame(ctx);
+        }
+    }
+
     [Then("I run the paired elapsed weather matrix with Local Weather absent", TimeoutSeconds = 600)]
     public static async Task MeasureAbsentWeather(PickleContext ctx)
     {

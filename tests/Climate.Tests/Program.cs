@@ -26,6 +26,7 @@ Preview();
 DailySwing();
 Tuning();
 Weights();
+Quadrums();
 NoAllocation();
 Baseline();
 Console.WriteLine($"{passed} passed, {failed} failed");
@@ -473,4 +474,26 @@ void Report()
             Console.WriteLine($"{share:F2}   {name,-10} {label,-8} {run.Summer,7:F1} {run.Winter,8:F1} {run.Annual - control.Annual,6:F1} {run.Separation,11:F1} {wetter,11:F0}%");
         }
     }
+}
+
+void Quadrums()
+{
+    WeatherChoice clear = new(1, 1, true, -100, 100, false, false);
+    WeatherChoice rain = new(1, 2, false, 0, 100, true, false, ScaleRain: true);
+    WeatherChoice snow = new(1, 2, false, -100, -0.5f, false, true);
+    ClimateSample warm = new(1, 1, 1);
+    Check(RainEstimate.TryAverage([clear, rain, snow], [warm, new(-5, 1, 1)], out var mixed),
+        "Below-freezing mean still permits rain");
+    Near(mixed.Rain, 0.25, 1e-10, "Non-repeatable rain with double duration");
+    Near(mixed.Snow, 0.25, 1e-10, "Snow is separate");
+    Check(RainEstimate.TryAverage([clear, rain], [new(0, 2, 1)], out var wet), "Inclusive temperature boundary");
+    Near(wet.Rain, 4.0 / 7, 1e-10, "Seasonal odds before repeat correction");
+    Check(RainEstimate.TryAverage([clear, rain with { Repeatable = true }], [warm], out var repeat),
+        "Repeatable weather");
+    Near(repeat.Rain, 2.0 / 3, 1e-10, "Repeatable duration weighting");
+    Check(!RainEstimate.TryAverage([rain], [warm], out _), "No legal successor");
+    Check(!RainEstimate.TryAverage([clear], [], out _), "Missing temperatures");
+    Check(!RainEstimate.TryAverage([clear with { Weight = double.NaN }], [warm], out _), "Bad odds");
+    Check(!RainEstimate.TryAverage([clear with { MeanTicks = 0 }], [warm], out _), "Bad duration");
+    Check(!RainEstimate.TryAverage([clear], [warm with { Temperature = float.NaN }], out _), "Bad temperature");
 }

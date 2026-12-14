@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a cached estimate of typical rainy time by local quadrum with and without Local Weather. No display or gameplay changes yet. On 15 December 2026 all 288 Core and Odyssey rain comparisons passed the fixed 2-point limit, with a maximum error of 1.11 points. Snow remains diagnostic only. All 3,551 pure checks and 28 final windowed Pickle runs passed. [Task 12b part 1](IMPLEMENTATION_PLAN.md#task-12b-part-1--rain-calculation--15-december-2026--codex)
+
 - Developer diagnostics are off by default and after Reset All or Reset Display. The checkbox keeps its own setting across presets. Existing users who want diagnostics can opt in again.
 - Terrain shows one short weather line below the biome name. The “Local weather:” line describes hotter days and colder nights or cooler days and milder nights when rain and fog are unremarkable. “Little local change here.” appears only when all three effects are unremarkable. The preview stays hidden on water, without usable climate data, and in API-only mode.
 - The 15 December review fix passed both Terrain profiles at all three scales, plus landing, settings and daily temperature. The line updates immediately when the day–night setting or strength changes.

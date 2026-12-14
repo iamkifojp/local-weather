@@ -78,3 +78,9 @@ Feature: Local Weather release matrix checks
     And I save and reload
     Then Local Weather daily temperatures stay disabled after reload
     And no errors were logged
+
+  @quadrums
+  Scenario: Collect typical precipitation and game totals for every preset
+    Given the main menu is open
+    Then I compare cached estimates with the quadrum matrix
+    And no errors were logged
