@@ -89,7 +89,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 09 | 03, 06, 08 | **R1–R6 accepted · two test gaps and the Windows session open · 14 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. Maps made by a caravan, and live weather transitions with lightning, still need automated tests. The owner has allowed Tasks 10 and 11 to start with these open. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
-| 12 | 09 | **Proposed, not approved.** Landing forecast that a player with no climate knowledge can read before choosing a site. See the owner decisions of 14 December 2026 in §9. |
+| 12 | 09 | **Proposed, not approved.** Landing forecast that a player with no climate knowledge can read before choosing a site. See the [addendum](#addendum--landing-forecast-proposal-14-december-2026). |
 
 ## 6. Calculation and hook details
 
@@ -725,13 +725,7 @@ Reviewed `032047c` from the raw output, test code and decompiled game code, with
 - **Fields: mostly matches.** The eight cache fields keep their names. Values can change between versions, but a generated world keeps its own. We also use `MonsoonPass.RainfallAt`, `PlanetsmithWorldComponent.Settings.tuning` and `GenerationContext.UNSET_SEASONAL_TEMPERATURE`, which are not on the documented list. If a future version removes them, our weather and temperature changes can switch off with a warning. Recheck them on every Planetsmith update, and ask the author before Task 10 depends on `WindModel` or `StormTrack`.
 - **Licence: compatible, release work left.** Our GPL-3.0-or-later licence fits Planetsmith's. The GitHub repository is private, and the packaged mod has no licence file or notice. Before the Workshop item goes public, make the source available to everyone who can download it, and add `LICENSE`, a licence notice and the source link to the package.
 
-#### Task 12 proposal · awaiting the owner
-
-- Add a Forecast tab that opens by default on the landing screen: a one-line summary in plain words, a year chart, and up to four cards saying what the weather means for a colony. Move developer numbers out of sight by default. Diagnostics currently default to on and appear whenever developer mode is on.
-- Show rain as expected rainy days per quadrum, worked out from the game's own weather odds with our factors applied. Do not show monthly millimetres. Neither the game nor Planetsmith simulates them.
-- Claims in the mockup that the mod cannot support today: heavier storms and frequent lightning (Task 11), crops watered by rain (the base game has no such effect), morning fog (our fog has no time of day), and "+21% fog" as a player-facing amount (it is a change in odds).
-- Leave room for wind and storms, so Tasks 10 and 11 each add to the forecast.
-- Planetsmith promises stable names only for `PlanetsmithClimateCache`, `IsValid` and its eight fields. `WindModel`, `StormTrack` and the climate-zone code are outside that promise.
+Task 12 is proposed in the [landing forecast addendum](#addendum--landing-forecast-proposal-14-december-2026) at the end of this plan.
 
 ## Addendum — review by Claude, 13 December 2026
 
@@ -820,3 +814,64 @@ Review only, cross-checked against the local Planetsmith 2.0.1 checkout (`../pla
 10. **Commit the pending workflow setup first.** `git status` currently shows uncommitted changes to `IMPLEMENTATION_PLAN.md` plus untracked `AGENTS.md` and `docs/`. Commit the preparation baseline on `main` so task 01 begins from a clean working tree.
 11. **Lock in `<packageId>`, Harmony ID, `Mod` subclass name and licence up front.** RimWorld keys `ModSettings` filenames and Pickle `ModsConfig.xml` profiles on `<packageId>` and the `Mod` class name; settling them (plus GPL-3.0-or-later `LICENSE` and `CHANGELOG.md`) before task 01 avoids renames across metadata, settings and test profiles.
 12. **Do not rely on `global.json` for `.NET 10` on this Mac.** Because Homebrew's `dotnet@10` is keg-only and separate from the default `.NET 11` host, keep invoking `/opt/homebrew/opt/dotnet@10/bin/dotnet` explicitly (or via a small repo build script) across all three harnesses.
+
+---
+
+## Addendum — landing forecast proposal, 14 December 2026
+
+**Status: proposal by Claude. The owner likes the direction and wants a second and third opinion from Codex and Antigravity before deciding. Do not build it yet.**
+
+### A. The problem
+
+The owner tried the hidden build on Windows. On the landing screen our contribution is a few rows in the Terrain tab, and the numbers mean little to someone who does not follow geography or weather. Choosing a landing site is when this mod is worth the most. If players cannot read the local weather then, they land blind and wait to see what comes, as in the base game.
+
+**Goal:** a player with no climate knowledge can look at two sites and say how their weather will differ and what that means for a colony.
+
+Design input from the owner, in the repository root and untracked: `steam_workshop_presentation_media_proposal.md` (§2 is the in-game part) and `Gemini_Generated_Image_v9hx23v9hx23v9hx.jpeg`.
+
+### B. Task 12 — Forecast tab
+
+1. **A Forecast tab** beside Terrain and Planet. It opens by default on the landing screen. The game currently opens Terrain there, in `WorldInterface.Reset`.
+2. **One line in plain words**, such as “Wet summers, dry winters, foggy coast.”
+3. **A year chart** with expected rainy days per quadrum, and typical day highs and night lows.
+4. **Up to four cards** saying what it means for the colony, such as “Dry winters: fires are less likely to be rained out.” Show only effects that are enabled and apply to the tile.
+5. **No raw factors.** Turn developer diagnostics off by default. They default to on and add about 17 rows whenever developer mode is on. Decide how existing settings files should be treated.
+
+**Rainy days** come from the game's own weather odds and durations for the tile, with our factors applied. The live method needs a loaded map, so this needs a separate read-only calculation, checked against the weather matrix results. This is the main technical risk. Calculate once per selected tile and settings change, never every frame.
+
+### C. Changes needed to the mockup
+
+| Mockup | Problem | Use instead |
+|---|---|---|
+| Rain in millimetres per month | The game does not simulate it | Expected rainy days |
+| Heavier storms, frequent lightning | The mod does not change storms | Leave out until Task 11 |
+| Crops watered by rain | Rain does not water crops in the base game | Leave out |
+| Morning fog, “+21%” | Our fog has no time of day, and 21% is a change in odds | “Fog is more common here” |
+| Climate codes such as “Cwa”, “upwelling”, “monsoon share” | Specialist terms | Everyday words |
+
+### D. Suggested order
+
+1. **Task 12**, with the rain, fog and temperature effects that already exist.
+2. **Task 10, wind**, adding to the forecast.
+3. **Task 11, storms**, adding to the forecast.
+4. **Release** with a new package and the licence steps in §9.
+
+Forecast first, because wind and storms would otherwise be two more features players cannot see. The two automated tests left from Task 09 can run alongside it: opening weather on caravan maps, and live weather changes with lightning.
+
+### E. Suggested acceptance checks
+
+- Rainy days agree with the weather matrix for the six test sites, within a tolerance set before measuring.
+- The tab matches live behavior in every preset, hides in API only, and never describes a disabled effect.
+- It stays readable at 100%, 125% and 150% UI scale, with and without Location Matters, before landing and during play.
+- The owner can compare two sites and describe the difference without help.
+
+### F. Questions for Codex and Antigravity
+
+1. Is Forecast, then wind, then storms the right order? If not, what should change?
+2. Can rainy days be predicted reliably for a tile without a map? Consider weather durations, the non-repeat rule, temperature limits, tile mutators, the early-game weather limit and other mods. How should uncertainty be shown?
+3. Is a separate tab that opens by default the best place, or would players be better served by something always visible or a map overlay?
+4. Should it use four quadrums or twelve shorter periods?
+5. Does anything in the text or mockup still promise more than the mod does?
+6. What is missing that would help a player choose between two sites?
+
+**How to respond:** read this addendum, the two design files and the current UI code in `src/UI` and `src/Patches`. Add your own dated section below and leave the text above unchanged. Give a verdict, answers to the questions, and anything you disagree with, with evidence. Review only, no code. Work one at a time, because the checkout is shared, and commit only your section to this plan. The owner decides after both reviews.
