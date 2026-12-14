@@ -86,9 +86,10 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 06 | 05 | **Passed, 13 December 2026 · Antigravity.** Added player landing traits on `WITab_Terrain`, live HUD weather tooltip readout on `WeatherManager.DoWeatherGUI`, and the `ShowWeatherPreview` setting. Verified 2,224 pure checks, matched `TropicalRainforest` 1-year and 10-year runs (+11.11 pts seasonal separation, −0.25 pts annual drift, 146.1 h vs 94.5 h mean dry spell), and Location Matters UI compatibility at 100% and 125% UI scales. See the Task 06 handoff in §9. |
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
-| 09 | 03, 06, 08 | **Three-map performance target open · 14 December 2026.** Core, R1b, R2, R3b, R4 compatibility and R6 DLC checks reran on Planetsmith 2.2.0. The owner previously accepted Balanced's extra inland frost losses on 2.0.1, and the same losses reproduced on 2.2.0. R5 completed the repeated paired profiling. Balanced's three-map median missed the provisional under-1% overhead target and the one-map result was inconclusive. See the Task 09 handoffs in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
+| 09 | 03, 06, 08 | **R1–R6 accepted · two test gaps and the Windows session open · 14 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. Maps made by a caravan, and live weather transitions with lightning, still need automated tests. The owner has allowed Tasks 10 and 11 to start with these open. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
+| 12 | 09 | **Proposed, not approved.** Landing forecast that a player with no climate knowledge can read before choosing a site. See the owner decisions of 14 December 2026 in §9. |
 
 ## 6. Calculation and hook details
 
@@ -697,6 +698,32 @@ Claude reviewed 324807d, 96f497a and da630ce on 14 December 2026 from code and s
 - [Three-map results and all run IDs](docs/TEST_RESULTS.md#r5-three-map-diagnosis--14-december-2026). The first launch failed before measurement when RimWorld could not initialize Steam. Temporarily linking the four installed Workshop dependencies allowed 13/13 subsequent windowed Core runs to pass. The saved runner is `.local/task09-r5-diagnosis/run.sh`. With that path as `runner`, commands were `zsh "$runner" count` (failed), `zsh "$runner" count-retry-apionly apionly @r5-count`, `zsh "$runner" count-balanced balanced @r5-count`, `zsh "$runner" switch` and `zsh "$runner" fresh`. All temporary links were removed and `Mods/PlanetsmithLocalWeather` verified against this checkout. Skipped one-map, world generation, direct microbenchmarks and other gameplay, parity, compatibility and DLC suites because this test-only follow-up isolates three-map ticks and reuses the earlier paired hook costs.
 - With `dotnet=/opt/homebrew/opt/dotnet@10/bin/dotnet`, ran `for proj in src/*.csproj tests/*/*.csproj; do "$dotnet" build "$proj" -c Release -warnaserror --no-restore; done` (all five clean) and `"$dotnet" run --project tests/Climate.Tests -c Release --no-build` (3,539 passed).
 - Direct estimates of 0.845 and 5.708 ns/tick and the within-noise switches rule out the gameplay hooks as the explanation under the recorded rules. The fresh API-only gap was inconsistent (+0.583 µs median). Launch position dominated and the simulations diverged. Repeat noise of 85.333 µs prevents a 1% verdict. No runtime fix is justified. Task 09 remains open for the owner's decision on accepting this uncertainty or requiring a more stable benchmark. Task 10 waits.
+
+### Review of the R5 diagnosis · accepted · 14 December 2026 · Claude
+
+Reviewed `032047c` from the raw output, test code and decompiled game code, with no game reruns. The call counts, block medians and differences all recomputed to the reported values.
+
+- **The hooks did not cause the gap.** `TileTemperaturesComp` caches outdoor temperature and refreshes it every 60 ticks per tile, which matches the 480 calls in 9,000 ticks. The cost grows with map tiles in use and not with colonists.
+- **The 85 µs noise figure comes from warm-up.** It includes the first two blocks of each launch, before timings settled. In blocks 3–6 the mean medians were 20.28 µs with the hooks removed, 20.16 µs API-only and 20.38 µs Balanced, with a 1.5 µs spread between identical states. This split was chosen after seeing the data, so it supports the conclusion and is not a pass.
+- **Limits.** The fresh Absent and API-only launches measured only the slow first block. The analysis rules were committed together with the results, so Git cannot show they came first.
+
+### Owner decisions · 14 December 2026
+
+- **R5 accepted** on the basis above. The whole-tick 1% test stays inconclusive.
+- **Public release on hold.** Continue with Tasks 10 and 11 first, and make the mod readable for ordinary players. The hidden Workshop build predates the wet-world fix.
+- **Windows.** The owner has loaded the hidden build on Windows and seen the Terrain tab rows. A fuller test session is planned for later on 14 December. Record its coverage and log when reported.
+- **Multi-year real-time play** will not be done. Accepted as a gap.
+- **To be automated, not played by the owner:** (a) the opening weather and temperature of maps made when a caravan settles or camps, which the game generates off the main thread, and (b) live weather changes and lightning in a fast-forwarded colony.
+- **Planetsmith's author** has given the go-ahead for this mod, as reported by the owner. The author's instructions have not reached this repository yet. Check them before Task 10 relies on anything beyond the documented climate fields.
+- **Landing screen feedback.** The numbers on the Terrain tab mean little to an ordinary player. The mod's value must be clear while choosing a landing site. The owner's updated proposal (`steam_workshop_presentation_media_proposal.md`) and mockup image are design input for this, not only for the Workshop page. Both are still untracked.
+
+#### Task 12 proposal · awaiting the owner
+
+- Add a Forecast tab that opens by default on the landing screen: a one-line summary in plain words, a year chart, and up to four cards saying what the weather means for a colony. Move developer numbers out of sight by default. Diagnostics currently default to on and appear whenever developer mode is on.
+- Show rain as expected rainy days per quadrum, worked out from the game's own weather odds with our factors applied. Do not show monthly millimetres. Neither the game nor Planetsmith simulates them.
+- Claims in the mockup that the mod cannot support today: heavier storms and frequent lightning (Task 11), crops watered by rain (the base game has no such effect), morning fog (our fog has no time of day), and "+21% fog" as a player-facing amount (it is a change in odds).
+- Leave room for wind and storms, so Tasks 10 and 11 each add to the forecast.
+- Planetsmith promises stable names only for `PlanetsmithClimateCache`, `IsValid` and its eight fields. `WindModel`, `StormTrack` and the climate-zone code are outside that promise.
 
 ## Addendum — review by Claude, 13 December 2026
 

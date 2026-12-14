@@ -133,6 +133,8 @@ The prior API-only gap did **not** persist under the locked rule. Paired median 
 
 Initial ticks were 29–31. Every snapshot had 29 pawns with jobs, three free colonists and Clear/Rain/Clear weather. Things rose from 8,168 to 8,170–8,176 before measurement and ended at 8,164–8,174. Job mixes at measurement start differed in all eight launches. This comparison changes the warmup, preceding workload and Steam availability from the historical experiment. It cannot isolate which changed the result. These checks leave one-map performance, whole-tick allocations and other colony sizes unresolved. No runtime optimization is supported by these data.
 
+**Review, 14 December 2026.** The raw data reproduced these results. The 85.333 µs repeat noise includes the first two blocks of each launch, before timings settled. In blocks 3–6 the mean medians were 20.28 µs (hooks removed), 20.16 µs (API-only) and 20.38 µs (Balanced), and identical states differed by up to 1.5 µs. That split was made after the results were known. The owner accepted R5 with the whole-tick 1% test unresolved. [Review and decision](../IMPLEMENTATION_PLAN.md#review-of-the-r5-diagnosis--accepted--14-december-2026--claude)
+
 ## 1. Pure Logic & Rain Calibration
 
 - **`tests/Climate.Tests` (`LocalWeather.Climate.Tests.csproj`):** **3,539 passed, 0 failed**. Covers invalid/NaN/infinite inputs, zero intensity and zero monsoon tuning, monotonicity, bounded extremes (including `Realistic` and `Extreme`), hemisphere sign alignment, 24-hour mean preservation, and landing preview thresholds.
