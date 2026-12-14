@@ -1027,17 +1027,46 @@ Codex would leave day counts out of the first version. Antigravity would show ty
 
 ### E. Filter mods
 
-Checked in Rim Embark 1.5.0 (installed, decompiled) and the [Prepare Landing source updated for 1.7](https://github.com/aemonke/PrepareLanding). Landing Tile Filter was not inspected.
+**Owner decision, 14 December 2026:** support three filter mods, built in this order: Rim Embark, Landing Tile Filter, Prepare Landing. This sets the targets and their order. It is not approval to start building.
 
-| Tool | Can it use our data? | Work |
-|---|---|---|
-| **Rim Embark** | **Yes, fairly easily.** Its filter lists are public and open to additions, and it reads tiles in small steps from its update loop. | Optional adapter that adds our filters when both mods are active. Clear its cached results when our settings change. |
-| **Prepare Landing** | **Possible, harder.** Filters are fixed in its constructor, with no way for other mods to register one. Normal searches run in the background, where our API returns no data. | Offer its maintainer a change that accepts filters from other mods. Patching it ourselves is the fallback. |
+**Audience.** Steam figures read on 14 December 2026, for mods tagged 1.7. Steam does not split subscribers by game version.
+
+| Mod | Subscribers now | Ever subscribed | Average new per day since release |
+|---|---|---|---|
+| [Prepare Landing (Continued)](https://steamcommunity.com/sharedfiles/filedetails/?id=3221125358) | 34,017 | 65,363 | about 67 |
+| [Landing Tile Filter](https://steamcommunity.com/sharedfiles/filedetails/?id=3745223377) | 29,674 | 52,478 | about 288 |
+| [Rim Embark](https://steamcommunity.com/sharedfiles/filedetails/?id=3829585169) | 6,325 | 8,379 | about 182 |
+
+RimKeeper (728), Landfall (587), Terrain Finder (301), Tile Atlas (71) and World Feature Highlighter (49) get no adapter of their own. Planetsmith has 16,238 subscribers. How many of them use a filter mod is unknown.
+
+**What each one needs.** From reading code only; nothing has been built or run. Rim Embark 1.5.0 and Landing Tile Filter's 1.7 build were decompiled from the installed copies.
+
+| Order | Mod | Can it use our data? | Work |
+|---|---|---|---|
+| 1 | **Rim Embark** | **Yes, fairly easily.** Its filter lists are public and open to additions, and it reads tiles in small steps from its update loop. | Optional adapter that adds our filters when both mods are active. Clear its cached results when our settings change. |
+| 2 | **Landing Tile Filter** | **Yes, with patches.** Its filters are fixed in code, with no way for other mods to add one. It searches in small steps from the game's normal update, so our API can answer directly. | Patch its tile checks and filter panel, or ask the author, Lucius, for a way to register filters. See below. |
+| 3 | **Prepare Landing** | **Possible, harder.** Filters are fixed in its constructor. Normal searches run in the background, where our API returns no data. | Offer the maintainer a change that accepts filters from other mods. Patching it ourselves is the fallback. |
+
+**Landing Tile Filter details**
+
+- It has two search modes with separate checks: exact matches, and closest matches with a score. Our filter must apply to both. Start with a strict yes/no rule in each, and leave the score alone.
+- The checks are in a private class, so an update could break our patches. If a patch target is missing, skip the whole adapter and log one message.
+- Its filter panel is one scrolling list, so our options can be added at the end with a small patch.
+- Its presets, Clear button and “search changed” check know only its own filters. Ours need matching handling, or a preset would silently drop the weather choice.
+- It already lets players pin tiles. It saves them with the world, so our own pin and compare should not copy that approach: our plan adds no save data.
+
+**Prepare Landing source**
+
+The Workshop page links to [m00nl1ght's repository](https://github.com/m00nl1ght-dev/PrepareLanding), whose main branch has no 1.7 update. The 1.7 code read here is in [aemonke's copy](https://github.com/aemonke/PrepareLanding). Confirm which one the Workshop version is built from before offering a change.
+
+**Shared approach**
 
 - **Precedent.** Geological Landforms patches Prepare Landing to work with it, and before 1.6 added its own filter that way.
 - **Offer plain traits, not raw numbers:** wet summers, dry winters, foggy coast, mild days and nights, big day–night swings, and little local change. These do not depend on the rain numbers in D.
-- **Prepare them once per world and settings change on the main thread**, then share a read-only copy. This also fixes background searches.
-- **Rejected:** adding our weather as map features (`TileMutatorDef`). Both tools would list them at once, but it would write to the world and the save, and could affect map generation.
+- **Prepare them once per world and settings change on the main thread**, then share a read-only copy. All three adapters read the same copy, which also covers Prepare Landing's background searches.
+- **Keep each adapter optional and separate**, so a change in one filter mod cannot affect the others or the weather itself.
+- **Use our own code only.** Landing Tile Filter and Rim Embark include no licence file, so copy nothing from them.
+- **Rejected:** adding our weather as map features (`TileMutatorDef`). Filter mods would list them at once, but it would write to the world and the save, and could affect map generation.
 
 ### F. Players who take any tile
 
@@ -1047,7 +1076,7 @@ Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy 
 
 1. **Quick cleanup:** diagnostics off and separate from presets, and the plain weather line near the top of Terrain.
 2. **Weather tab** with the year view and pinned comparison.
-3. **Filter support:** shared traits, then the Rim Embark adapter, then an offer to Prepare Landing.
+3. **Filter support:** shared traits, then Rim Embark, Landing Tile Filter and Prepare Landing, as decided in E.
 4. **Wind** (Task 10), then **storms** (Task 11), each adding to the tab and traits, plus the season notice.
 5. **Release.**
 
@@ -1055,6 +1084,6 @@ The rain calculation and the two remaining Task 09 tests run alongside steps 1�
 
 ### H. Decisions for the owner
 
-1. Approve the order in G, including filter support before wind and storms.
+1. Approve the order in G, including filter support before wind and storms. The three filter mods and their order are already decided (E).
 2. Leave rain numbers out of the first version, as in D.
 3. Include the season notice, or leave play to the existing tooltip.
