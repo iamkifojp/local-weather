@@ -377,7 +377,7 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 - Royalty, Ideology and Biotech were tested individually on 2.2.0. The combined DLC stack remains outside this matrix.
 - The three-map performance result missed the provisional target. The two survival windows leave ordinary farm viability across multiple seasons open.
 - Odyssey storm odds were checked on a controlled fixture. Lightning, incident periods and full live weather transitions remain outside the weather matrix.
-- Windows x64 runtime has not been tested locally (macOS arm64 only).
+- Automated tests ran on macOS arm64 only. On Windows, the owner reported a 5-day colony with more than 390 mods and no issues (15 December 2026). The log has not been reviewed.
 - Multi-year continuous map simulation relies on deterministic `WeatherDecider` stepping (`60d` / `300d` / `600d`) and paired `48h` real-tick windows (`Midsummer`, `AutumnShoulder`) rather than multi-year real-time play.
 - Off-main-thread caravan camp/settle map creation remains code-inspected rather than live-tested.
 - Steam Workshop `About/Preview.png` and gallery media belong to `showcase-capture` (deferred to owner/capture phase).

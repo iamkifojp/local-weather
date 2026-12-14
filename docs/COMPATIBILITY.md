@@ -48,4 +48,4 @@ The original compatibility runs used Planetsmith 2.0.1. The [2.2.0 rerun](TEST_R
 - **Off-main-thread map generation:** Caravan-settled or camp maps generated off the main thread use vanilla opening weather and daily swings until the next main-thread refresh (within 60 ticks for temperature, next roll for weather).
 - **Terrain `usually 14°C` comparison:** The `Day–night difference` row compares against vanilla's 14 °C peak-to-trough swing and turns off when **Local day and night temperatures** is disabled.
 - **Preset bounds in v1.0:** `Balanced` is the default, while `API only`, `Gentle`, `Realistic`, `Extreme`, and `Custom` are all available in Mod Options (wider-swing hourly data in [TEST_RESULTS.md](TEST_RESULTS.md)).
-- **Platform tested:** All automated and live tests ran on **macOS arm64** (`1.7.5028 rev893`); Windows x64 runtime has not been executed locally.
+- **Platform tested:** All automated and live tests ran on **macOS arm64** (`1.7.5028 rev893`); on Windows, the owner reported a 5-day colony with more than 390 mods and no issues (15 December 2026). No automated tests have run there, and the log has not been reviewed.

@@ -86,10 +86,12 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 06 | 05 | **Passed, 13 December 2026 · Antigravity.** Added player landing traits on `WITab_Terrain`, live HUD weather tooltip readout on `WeatherManager.DoWeatherGUI`, and the `ShowWeatherPreview` setting. Verified 2,224 pure checks, matched `TropicalRainforest` 1-year and 10-year runs (+11.11 pts seasonal separation, −0.25 pts annual drift, 146.1 h vs 94.5 h mean dry spell), and Location Matters UI compatibility at 100% and 125% UI scales. See the Task 06 handoff in §9. |
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
-| 09 | 03, 06, 08 | **R1–R6 accepted · two test gaps and the Windows session open · 14 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. Maps made by a caravan, and live weather transitions with lightning, still need automated tests. The owner has allowed Tasks 10 and 11 to start with these open. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
+| 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, two test gaps open · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. Maps made by a caravan, and live weather transitions with lightning, still need automated tests. The owner has allowed Tasks 10 and 11 to start with these open. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
-| 12 | 09 | **Proposed, not approved.** Landing forecast that a player with no climate knowledge can read before choosing a site. See the [addendum](#addendum--landing-forecast-proposal-14-december-2026). |
+| 12a | 09 | **Ready for Codex · approved 15 December 2026.** Quick cleanup: developer diagnostics off by default and separate from presets, and one plain weather line at the top of the Terrain tab. See the [Task 12a brief](#task-12a--quick-cleanup). |
+| 12b | 12a | **Ready once 12a passes · approved 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
+| 12c | 12b | **Direction settled, build not approved.** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
 
 ## 6. Calculation and hook details
 
@@ -711,7 +713,7 @@ Reviewed `032047c` from the raw output, test code and decompiled game code, with
 
 - **R5 accepted** on the basis above. The whole-tick 1% test stays inconclusive.
 - **Public release on hold.** Continue with Tasks 10 and 11 first, and make the mod readable for ordinary players. The hidden Workshop build predates the wet-world fix.
-- **Windows.** The owner has loaded the hidden build on Windows and seen the Terrain tab rows. A fuller test session is planned for later on 14 December. Record its coverage and log when reported.
+- **Windows.** The owner has loaded the hidden build on Windows and seen the Terrain tab rows. A fuller session was reported on 15 December. See the [Windows colony run](#windows-colony-run--reported-15-december-2026).
 - **Multi-year real-time play** will not be done. Accepted as a gap.
 - **To be automated, not played by the owner:** (a) the opening weather and temperature of maps made when a caravan settles or camps, which the game generates off the main thread, and (b) live weather changes and lightning in a fast-forwarded colony.
 - **Planetsmith's author (Aspct)** has given the go-ahead in a Workshop comment, pasted here by the owner. See the guidance check below.
@@ -725,7 +727,22 @@ Reviewed `032047c` from the raw output, test code and decompiled game code, with
 - **Fields: mostly matches.** The eight cache fields keep their names. Values can change between versions, but a generated world keeps its own. We also use `MonsoonPass.RainfallAt`, `PlanetsmithWorldComponent.Settings.tuning` and `GenerationContext.UNSET_SEASONAL_TEMPERATURE`, which are not on the documented list. If a future version removes them, our weather and temperature changes can switch off with a warning. Recheck them on every Planetsmith update, and ask the author before Task 10 depends on `WindModel` or `StormTrack`.
 - **Licence: compatible, release work left.** Our GPL-3.0-or-later licence fits Planetsmith's. The GitHub repository is private, and the packaged mod has no licence file or notice. Before the Workshop item goes public, make the source available to everyone who can download it, and add `LICENSE`, a licence notice and the source link to the package.
 
-Task 12 is proposed in the [landing forecast addendum](#addendum--landing-forecast-proposal-14-december-2026) at the end of this plan.
+#### Windows colony run · reported 15 December 2026
+
+- **Owner's report.** A 5-day colony on the Windows PC with more than 390 mods, with no issues. As expected, the owner could not see how local weather was working.
+- **Screenshot.** Temperate forest at 31.54°N 2.10°E, 1,098 mm of rain with 394 mm from the monsoon. Both of our Terrain rows appear below Planetsmith's: “Wetter summers, drier winters” and “12C (usually 14C)”. Location Matters' Desirability button is also on screen.
+- **Expected effect on that tile.** On Balanced, the monsoon share of 0.36 changes rain odds by at most ±27%, at midsummer and midwinter. A desk simulation with Core's temperate forest odds (40,000 runs per case, no snow, events, DLC or other mods) gave:
+
+  | Case | Raining, first 5 days | 5-day runs with no rain | Raining, a later 15-day quadrum |
+  |---|---|---|---|
+  | Local Weather absent | 10.9% | 62% | 12.0% |
+  | Balanced, midsummer odds throughout | 13.4% | 55% | 14.7% |
+  | Balanced, midwinter odds throughout | 8.3% | 70% | 9.2% |
+
+  A 5-day run therefore cannot show a player the difference. Even a full quadrum varies by more than the mod's change. This supports showing the rain numbers and season notice in the game.
+- **Not covered.** The game log, mod list, DLC, preset, build version and start season were not supplied. The run does not cover a season change, save and reload, or performance measurements.
+
+Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this plan.
 
 ## Addendum — review by Claude, 13 December 2026
 
@@ -993,7 +1010,7 @@ The stated goal is letting an ordinary player compare two landing sites and unde
 
 ## Landing forecast · three reviews compared · 14 December 2026 · Claude
 
-**Status: the owner has settled the direction (see H). Building has not been approved yet.** Review and code reading only, with no game runs.
+**Status: the owner has settled the direction (see H). Steps 1 and 2 are approved to build (see I). The rest is not approved yet.** Review and code reading only, with no game runs.
 
 ### A. Three kinds of player · from the owner
 
@@ -1110,11 +1127,80 @@ Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy 
 
 Storms may change how often it rains, so repeat the rain number checks after Task 11.
 
-**Still open from Task 09:** two automated tests (opening weather on a caravan map, and live weather changes with lightning) and the owner's Windows session.
+**Still open from Task 09:** two automated tests (opening weather on a caravan map, and live weather changes with lightning). The owner's Windows session was reported on 15 December.
 
 ### H. Owner decisions · 14 December 2026
 
 1. **Order:** as in G, with filter support last.
 2. **Rain numbers:** include them, as in D.
 3. **Season notice:** include it, together with the rain numbers.
-4. **Not yet given:** approval to start building.
+4. **Approval to build:** given on 15 December for steps 1 and 2 only. See I.
+
+### I. Build briefs for steps 1 and 2 · 15 December 2026
+
+**Owner decision:** build steps 1 and 2, with Codex as the intended builder. Do 12a first and hand it off as its own commit, then 12b. Steps 3–6 in G still need approval. Sections D, F and H stay in force. These briefs turn them into tasks, and where they go further they are proposals the builder may change with a recorded reason.
+
+**Status of earlier work, checked 15 December 2026.** Tasks 01–08 passed. Task 09 R1–R6 are accepted and the Windows run is recorded in §9. Two automated Task 09 tests are still missing, and the owner has accepted starting new work with them open. Write them alongside 12b:
+
+- the opening weather and temperature on maps made when a caravan settles or camps
+- live weather changes and lightning in a fast-forwarded colony.
+
+#### Task 12a · Quick cleanup
+
+**Diagnostics**
+
+- Off by default, on new installs and after either settings reset (Reset all, and the Display section's reset). Only the player's checkbox turns it on.
+- Separate from presets. Choosing a preset leaves it alone, and changing it never turns the preset into Custom. Today `Preset`, `ApplyPreset` and the settings window's shared `Toggle` all tie them together.
+- **Existing settings files.** Every saved file holds `diagnostics` as True whether or not the player chose it. Save the choice under a new key with a default of off and ignore the old one. Anyone who wants diagnostics ticks the box once. This replaces the review advice to keep stored choices, which cannot tell a choice from the old default.
+- Keep the C# field name `Diagnostics`. The ConsumerSmoke benchmark finds it by reflection.
+
+**Plain weather line**
+
+- Draw it directly under the biome name, above the description. `WITab_Terrain.FillTab` calls `DrawScrollContents(Listing_Standard, Rect)`, which starts with the description, so a prefix there is the likely hook. The tab measures the listing height afterwards. Validate the target as the other patches do. If it is missing, warn once and keep today's row.
+- Use the existing evaluation in `TileWeatherReadout`, so the line never describes an effect that is switched off or does not apply.
+- Where the site has no clear local effect, say so, for example “Little local change here.” Say nothing about an effect when climate data is unavailable, and draw nothing on water.
+- Remove the lower “Local weather” row, so the same words do not appear twice. Keep “Day–night difference” where it is.
+- Hide the line in API only and when the preview setting is off. Leave the link to the full tab for 12c, because the tab does not exist yet.
+
+**Done when**
+
+- A new install shows no developer rows, with RimWorld's developer mode on or off.
+- Settings tests cover a new file, an old file with `diagnostics` True, every preset with diagnostics both on and off, both resets, and a save and reload. Some checks in `WeatherSettingsSteps` assert the old coupling and need changing.
+- The line is visible without scrolling, before landing and during play, at 100%, 125% and 150% UI scale, with and without Location Matters. Check a seasonal, a foggy, a neutral and a water tile.
+
+#### Task 12b · Rain numbers and season notice
+
+**One shared calculation**
+
+- A pure, read-only estimate in `src/Climate`: the typical share of time it rains in each quadrum on a tile, with and without Local Weather. It takes weather odds, mean durations, repeat rules and temperature limits as plain inputs, uses no game random numbers, and needs no map.
+- A game-side reader supplies those inputs from the loaded game and mods, including rainfall curves, Odyssey's extra weathers and tile features. Hardcode none of Core's values.
+- Start from Antigravity's closed formula in its answer 2 above. It matched the tropical site within 0.4 points by half-year.
+- Near freezing, account for temperatures through the day and from day to day. A quadrum whose average is below 0 °C can still have rain. Label snow separately.
+- Where the number cannot be worked out reliably, including when another mod patches `CurrentWeatherCommonality`, use words alone.
+- Calculate once per tile, world and settings change, never every frame. Task 11 may change weather durations, so keep the inputs replaceable.
+
+**Rain numbers**
+
+- Add them to the weather line or its tooltip on the Terrain tab. The full four-quadrum view belongs to 12c.
+- Follow D: “Raining about 22% of the time”, the day equivalent, and the comparison with this site's yearly average. Say “typical”. Never call it a forecast or a number of rainy days. The tooltip names what is left out: fires, droughts, other events and the first eight days.
+
+**Season notice**
+
+- For example: “The wet season has begun. Expect rain about 22% of the time, up from 14%.” Its numbers come from the same calculation.
+- Send it once when a colony's local season passes into its wetter or drier half. Use the tile's own season, so it works in the south.
+- Show it only where the two halves clearly differ. Choose the threshold from the measured results and record it. Send nothing in API only, with seasonal rain off, or where the number is unavailable.
+- Add its own on/off setting, on by default, with text in the language file.
+- Add no save data. Detect the change from the clock while playing, so loading a save repeats nothing. If it uses a letter or an archived message, the game saves that entry, so use only the game's own definitions and check that a save containing one still loads after Local Weather is removed.
+- With several colonies, each is judged on its own tile and the notice names the colony.
+
+**Done when**
+
+- Tolerances are written in this plan **before** measuring. Suggested start: within 2 percentage points per quadrum at each site where a number is shown, averaged over at least 200 seeds × 5 years. Use fresh seeds for the final check.
+- Quadrum totals match the game on the six recorded weather sites (53393, 39151, 65731, 10428, 8689, 94487), in Core and Odyssey, with Local Weather absent and in every gameplay preset. `ElapsedWeatherMatrix` records half-years today and needs quadrum totals. Sites that miss the tolerance show words instead.
+- Notice tests cover both hemispheres, both directions, two colonies, a neutral site, the setting off, API only, reload just before and just after the change, and removing the mod.
+- The calculation adds no steady per-tick memory use, and existing Core, settings, settlement parity and save lifecycle checks still pass.
+- The two Task 09 tests above pass, or their remaining gaps are recorded.
+
+**For both tasks:** follow §9 for handoffs, update `CHANGELOG.md`, use windowed mode, and list the chosen and skipped Pickle runs before testing. The public release stays on hold. The owner's two untracked design files in the repository root are not part of this work, so leave them out of commits.
+
+**First action:** set 12a to active in §5, then reproduce the diagnostics and preset coupling in the settings tests.
