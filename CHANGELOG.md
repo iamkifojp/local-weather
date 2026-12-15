@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Weather tab now plots typical rain time and average day and night temperatures by quadrum. Pinned sites share the same scales. A pale line marks freezing and a question mark flags uncertain rain.
+- On 16 December 2026, 3,570 pure checks and three windowed Weather tab runs passed. Reviewed Celsius and Fahrenheit comparisons on warm and freezing sites. [Climograph evidence](IMPLEMENTATION_PLAN.md#task-12c1--climograph)
+
 - Open Weather from the Terrain weather line or the new tab. Pin a site and select another to compare typical rain time by quadrum, local seasons and whether each site has distinct wet and dry seasons. Pins last for the current world session.
 - On 16 December 2026, 3,570 pure checks and eight windowed Pickle scenarios passed. Checked the tab before and after landing with Core, all DLCs and Rim Embark, plus Terrain and season letters. [Weather tab evidence](IMPLEMENTATION_PLAN.md#task-12c--weather-tab--16-december-2026--codex)
 

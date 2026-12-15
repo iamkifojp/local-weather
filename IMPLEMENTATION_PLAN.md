@@ -92,7 +92,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
 | 12c | 12b | **[Passed, owner approved proceeding to 12c.1 · 16 December 2026](#task-12c--weather-tab--16-december-2026--codex).** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
-| 12c.1 | 12c | **Active · Codex · 16 December 2026.** [Climograph](#task-12c1--climograph) before wind. |
+| 12c.1 | 12c | **Passed, awaiting owner review · Codex · 16 December 2026.** [Climograph](#task-12c1--climograph) before wind. |
 
 ## 6. Calculation and hook details
 
@@ -1066,6 +1066,12 @@ On 16 December 2026 the owner approved proceeding from 12c at e054611. No open P
 - Plot average daytime temperature in orange and nighttime temperature in light blue. Use the game's temperature unit on the left axis and mark freezing. Include the active day–night adjustment once. Document how the averages are calculated.
 - Keep wet and dry season information above the chart and detailed values below. Share both axis ranges across pinned comparisons. Cache samples and refresh on settings and world changes.
 - Check a warm and a freezing site, temperature units, adjustment on/off, missing rain, and comparison before and after landing at 100%, 125% and 150%. Review screenshots. No gameplay changes. Wind, storms, filters and release stay on hold.
+
+**12c.1 handoff · 16 December 2026 · Codex.** Pushed 12c and the plan through 2b57749 before implementation. [Climograph](src/UI/Climograph.cs) samples the midpoint of each local hour over a year. Day is 06:00–18:00 and night is the remaining hours. Means include seasonal temperature and the already adjusted solar offset, or the biome's fixed outdoor temperature. Daily noise and events are excluded. These are averages, not frost predictions. [WeatherTab](src/UI/WeatherTab.cs) caches both sites, shares the axes and retains detail below the graph. Missing rain gets a question mark. English XML supplies the legend and explanation.
+
+Same Mac, dependencies, profiles and fixtures as 12c, including cold tile 51814. .NET 10 `build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` rebuilt both assemblies cleanly. `run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-build` [3,570 passed](.local/guard/chart-pure.log). After Core development run 0ehxegtt, enlarged the labels. Final windowed `zsh .local/guard/run.sh core/weather-tab all/weather-tab embark/weather-tab` passed [Core](.local/guard/pickle/pickle-4r2ag37p), [all DLC](.local/guard/pickle/pickle-le0bv12l) and [Rim Embark](.local/guard/pickle/pickle-prea5iul), three passes, zero skips or flakes, exits zero. Only Steam, shutdown allocation and vanilla scatter warnings. [Steps](tests/Pickle.Steps/WeatherTabSteps.cs) cover swing on/off, shared scale, missing rain and comparison before and after landing. Reviewed screenshots at 100% and 150% in Celsius and 125% in Fahrenheit. The cold site's uncertain Decembary retained both temperatures.
+
+No Windows, Kelvin or physical click check. Details scroll when space runs out. Skipped Terrain, notices, simulation, settlement, profiling, saves and full release matrix because only chart sampling and UI changed. Next action is owner review of 12c.1 before wind.
 
 ## Addendum — review by Claude, 13 December 2026
 

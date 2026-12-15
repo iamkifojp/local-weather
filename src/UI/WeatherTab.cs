@@ -52,7 +52,7 @@ internal sealed class WeatherTab : WITab
             Notify_ClearingAllMapsMemory();
             world = new(Find.World);
         }
-        size = new Vector2(Math.Min(UI.screenWidth, Comparing ? 610f : 440f), Math.Min(530f, PaneTopY - 32f));
+        size = new Vector2(Math.Min(UI.screenWidth, Comparing ? 780f : 460f), Math.Min(650f, PaneTopY - 32f));
     }
 
     private bool Comparing => pinned.Valid && pinned != SelPlanetTile;
@@ -75,14 +75,18 @@ internal sealed class WeatherTab : WITab
 
     private sealed class Site(PlanetTile tile, RainYear? year, RainCompatibility? policy, string? reason)
     {
-        internal readonly string[] Rows = Describe(tile, year, policy);
-        internal double? Share(int index) => index is >= 4 and <= 7 ? year?.Local[index - 4].TypicalRain : null;
+        private readonly TemperatureDisplayMode units = Prefs.TemperatureMode;
+        private readonly SwingModifier swing = TemperatureSwing.ForTile(tile);
+        internal readonly Climograph Chart = new(tile, year);
+        private string[]? rows;
+        internal string[] Rows => rows ??= Describe(tile, year, policy, Chart);
         internal readonly int? Average = year != null && RainText.Annual(year) is double avg ? RainText.Percent(avg) : null;
 
         internal bool Matches(PlanetTile other, RainYear? data, RainCompatibility? rules, string? why) =>
-            tile == other && ReferenceEquals(year, data) && ReferenceEquals(policy, rules) && reason == why;
+            tile == other && units == Prefs.TemperatureMode && swing == TemperatureSwing.ForTile(tile) &&
+            ReferenceEquals(year, data) && ReferenceEquals(policy, rules) && reason == why;
 
-        private static string[] Describe(PlanetTile tile, RainYear? year, RainCompatibility? policy)
+        private static string[] Describe(PlanetTile tile, RainYear? year, RainCompatibility? policy, Climograph chart)
         {
             TileWeatherReadout.TryFormat(tile, tile.Tile, out string summary, out string tip);
             var location = Find.WorldGrid.LongLatOf(tile);
@@ -91,15 +95,15 @@ internal sealed class WeatherTab : WITab
             rows[1] = summary;
             rows[2] = Seasons(tile, year);
             rows[3] = year == null ? tip : "LocalWeather_TypicalRain".Translate().ToString();
-            if (year != null)
+            if (year != null && RainText.Annual(year) is double annual)
+                rows[3] += " " + "LocalWeather_AnnualRain".Translate(RainText.Percent(annual));
+            for (int i = 0; i < 4; i++)
             {
-                if (RainText.Annual(year) is double annual)
-                    rows[3] += " " + "LocalWeather_AnnualRain".Translate(RainText.Percent(annual));
-                for (int i = 0; i < 4; i++)
-                {
-                    var q = QuadrumUtility.QuadrumsInChronologicalOrder[i];
-                    rows[4 + i] = $"{q.Label()} · {q.GetSeason(location).LabelCap()}\n{RainText.Quarter(year, i)}";
-                }
+                var q = QuadrumUtility.QuadrumsInChronologicalOrder[i];
+                var (day, night, _) = chart.Values(i);
+                string temperatures = "LocalWeather_DayNight".Translate(day.ToStringTemperature(), night.ToStringTemperature());
+                rows[4 + i] = $"{q.Label()} · {q.GetSeason(location).LabelCap()}\n{temperatures}";
+                if (year != null) rows[4 + i] += "\n" + RainText.Quarter(year, i);
             }
             rows[8] = policy?.Events == true && year != null ? "LocalWeather_RainEvents".Translate().ToString() : "";
             return rows;
@@ -142,9 +146,16 @@ internal sealed class WeatherTab : WITab
             }
             for (int i = 0; i < left.Rows.Length; i++)
             {
-                float h = Draw(0, y, column, left.Rows[i], i is 0 or 2 or 3, i == 2, left.Share(i));
+                if (i == 3)
+                {
+                    var scale = left.Chart.SharedScale(right?.Chart);
+                    left.Chart.Draw(0, y, column, scale);
+                    right?.Chart.Draw(column + 16, y, column, scale);
+                    y += Climograph.Height;
+                }
+                float h = Draw(0, y, column, left.Rows[i], i is 0 or 2 or 3, i == 2);
                 if (right != null)
-                    h = Math.Max(h, Draw(column + 16, y, column, right.Rows[i], i is 0 or 2 or 3, i == 2, right.Share(i)));
+                    h = Math.Max(h, Draw(column + 16, y, column, right.Rows[i], i is 0 or 2 or 3, i == 2));
                 y += h;
             }
             height = y + Draw(0, y, width, "LocalWeather_RainLimits".Translate(), false);
@@ -152,7 +163,7 @@ internal sealed class WeatherTab : WITab
         finally { Widgets.EndScrollView(); }
     }
 
-    private static float Draw(float x, float y, float width, string? text, bool highlight, bool threshold = false, double? share = null)
+    private static float Draw(float x, float y, float width, string? text, bool highlight, bool threshold = false)
     {
         if (string.IsNullOrEmpty(text)) return 0;
         float h = Text.CalcHeight(text, width - 12) + 6;
@@ -160,14 +171,6 @@ internal sealed class WeatherTab : WITab
         if (highlight) Widgets.DrawLightHighlight(row);
         Widgets.Label(new Rect(x + 6, y + 3, width - 12, h), text);
         if (threshold) TooltipHandler.TipRegion(row, "LocalWeather_Threshold".Translate());
-        if (share is double fraction)
-        {
-            Rect bar = new(x + 6, y + h - 2, width - 12, 4);
-            Widgets.DrawBoxSolid(bar, new Color(.22f, .25f, .28f));
-            bar.width *= (float)fraction;
-            Widgets.DrawBoxSolid(bar, new Color(.38f, .75f, .91f));
-            h += 5;
-        }
         return h + 2;
     }
 }
