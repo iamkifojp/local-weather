@@ -51,7 +51,7 @@
   <LocalWeather_ProtectDroughts>Use normal odds during droughts</LocalWeather_ProtectDroughts>
   <LocalWeather_ProtectDroughtsTip>The game already stops rain during an Odyssey drought. Keep this on to leave fog at its normal odds too.</LocalWeather_ProtectDroughtsTip>
   <LocalWeather_ShowWeatherPreview>Show landing traits and live weather readout</LocalWeather_ShowWeatherPreview>
-  <LocalWeather_ShowWeatherPreviewTip>Show local weather traits on the world tile Terrain tab and seasonal notes when hovering over the weather label during play.</LocalWeather_ShowWeatherPreviewTip>
+  <LocalWeather_ShowWeatherPreviewTip>Show local weather traits on the Terrain and Weather tabs and seasonal notes when hovering over the weather label during play.</LocalWeather_ShowWeatherPreviewTip>
   <LocalWeather_TileLabel>Local weather</LocalWeather_TileLabel>
   <LocalWeather_TerrainRain>{0} · rain {1}% of the time</LocalWeather_TerrainRain>
   <LocalWeather_TerrainLine>Local weather: {0}</LocalWeather_TerrainLine>
@@ -105,4 +105,17 @@
   <LocalWeather_DryLetter>Dry season</LocalWeather_DryLetter>
   <LocalWeather_WetLetterMore>Rain stays more likely than usual here for about the next half year. These are typical figures: actual weather varies, and events such as droughts can override them.</LocalWeather_WetLetterMore>
   <LocalWeather_DryLetterMore>Rain stays less likely than usual here for about the next half year. These are typical figures: actual weather varies, and events such as droughts can override them.</LocalWeather_DryLetterMore>
+  <LocalWeather_Tab>Weather</LocalWeather_Tab>
+  <LocalWeather_Pin>Pin site</LocalWeather_Pin>
+  <LocalWeather_Clear>Unpin</LocalWeather_Clear>
+  <LocalWeather_Selected>Selected</LocalWeather_Selected>
+  <LocalWeather_Pinned>Pinned</LocalWeather_Pinned>
+  <LocalWeather_Distinct>Distinct wet and dry seasons</LocalWeather_Distinct>
+  <LocalWeather_Steady>No distinct wet and dry seasons</LocalWeather_Steady>
+  <LocalWeather_Unknown>Wet and dry seasons uncertain</LocalWeather_Unknown>
+  <LocalWeather_Contrast>Wet half {0}% · dry half {1}%</LocalWeather_Contrast>
+  <LocalWeather_Threshold>Wet and dry seasons are distinct when seasonal rain is active and the warmer half of the year has at least five percentage points more rain time than the cooler half.</LocalWeather_Threshold>
+  <LocalWeather_MoreRain>Selected site has more rain overall ({0}% vs {1}%).</LocalWeather_MoreRain>
+  <LocalWeather_LessRain>Selected site has less rain overall ({0}% vs {1}%).</LocalWeather_LessRain>
+  <LocalWeather_SameRain>Both sites average about {0}% rain time.</LocalWeather_SameRain>
 </LanguageData>

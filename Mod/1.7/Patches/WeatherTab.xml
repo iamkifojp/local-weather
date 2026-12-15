@@ -1,0 +1,7 @@
+<Patch>
+  <Operation Class="PatchOperationInsert">
+    <xpath>Defs/PlanetLayerDef/worldTabs/li[text()="WITab_Terrain"] | Defs/WorldObjectDef/inspectorTabs/li[text()="WITab_Terrain"]</xpath>
+    <order>Append</order>
+    <value><li>PlanetsmithLocalWeather.WeatherTab</li></value>
+  </Operation>
+</Patch>

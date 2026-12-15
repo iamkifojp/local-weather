@@ -108,6 +108,12 @@ public static partial class ReleaseMatrixSteps
             tip.Contains(odyssey ? "Septober  2%" : "Septober  3%") &&
             tip.Contains("Decembary  Rain uncertain") && !tip.Contains("yearly average"), tip);
         var year = TileRain.ForTile(mixed)!;
+        foreach (var tile in new[] { North, South })
+            ctx.Assert(WeatherTab.Seasons(tile, TileRain.ForTile(tile)).StartsWith("Distinct wet and dry seasons"),
+                $"Expected season letters at {tile}");
+        ctx.Assert(WeatherTab.Seasons(mixed, year).Contains("uncertain"), "Uncertain half-year");
+        ctx.Assert(WeatherTab.Seasons(new(39151), TileRain.ForTile(new(39151))).StartsWith("No distinct"),
+            "Neutral season label");
         ctx.Assert(RainText.Notice(year, 1, true, "Hilltown") == "Hilltown enters its wetter half of the year." &&
             RainText.Notice(year, 7, false, "Bayview") == "Bayview enters its drier half of the year.", "Worded notice");
         ctx.Assert(RainText.Notice(TileRain.ForTile(new(39151))!, 1, true, "Control") == null, "Neutral site");

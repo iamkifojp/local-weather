@@ -81,7 +81,15 @@ internal static class TileClimateInspector
                     finally { Text.Font = previous; }
                     if (listing.CurHeight < height) listing.Gap(height - listing.CurHeight);
                 }
-                listing.Label(text, tipSignal: tooltip.Length > 0 ? new TipSignal(tooltip) : null);
+                Rect line = listing.Label(text, tipSignal: tooltip.Length > 0 ? new TipSignal(tooltip) : null);
+                if (Find.WorldInterface.inspectPane.CurTabs is { } tabs)
+                    foreach (var candidate in tabs)
+                        if (candidate is WeatherTab weather && weather.IsVisible)
+                        {
+                            Widgets.DrawHighlightIfMouseover(line);
+                            if (Widgets.ButtonInvisible(line)) weather.Open();
+                            break;
+                        }
                 listing.Gap(4f);
             }
         }
