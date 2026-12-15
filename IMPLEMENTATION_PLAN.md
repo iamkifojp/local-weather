@@ -91,7 +91,8 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
-| 12c | 12b | **[Passed, awaiting owner review · 16 December 2026](#task-12c--weather-tab--16-december-2026--codex).** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
+| 12c | 12b | **[Passed, owner approved proceeding to 12c.1 · 16 December 2026](#task-12c--weather-tab--16-december-2026--codex).** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
+| 12c.1 | 12c | **Active · Codex · 16 December 2026.** [Climograph](#task-12c1--climograph) before wind. |
 
 ## 6. Calculation and hook details
 
@@ -1056,6 +1057,15 @@ Mac, same dependencies as the Anomaly follow-up. Windowed profiles, seed 5122, n
 - [Weather scenario](Mod/Pickle/Features/weather-tab.feature) passed before landing and in play on [Core](.local/guard/pickle/pickle-f3l42251), [all DLC](.local/guard/pickle/pickle-ju1l2ta6) and [Rim Embark](.local/guard/pickle/pickle-lyjwd2l_). Reviewed comparison screenshots at 100%, 125% and 150%. Core sites near 7.2°N 18.7°W and 17.5°N 21.8°W both averaged 18%, only the latter had distinct halves (22% and 14%). [Terrain with Rim Embark](.local/guard/pickle/pickle-zigsj1tr) and [Core Terrain](.local/guard/pickle/pickle-na6h89oz) passed.
 - [Core letters](.local/guard/pickle/pickle-l9ci0ldm) passed all three applicable scenarios. Both hemispheres, neutral and uncertain labels checked. One wet letter after 7,777 ticks showed 22% versus 14%. The Windy case requires Odyssey. Across six runs, eight passed, one expected skip, no flakes, all exits zero. Logs included the deliberate unknown odds patch, Steam initialization and shutdown allocation warnings and a vanilla AncientExostriderRemains placement warning. No unexpected Local Weather errors.
 - Checks use the open and pin handlers directly. Physical clicks, Windows, translations and the full release matrix remain unverified. Skipped unrelated gameplay, survival, settlement, profiling, balance, removal and compatibility runs for this UI change. Next action is owner review of the tab and comparison.
+
+#### Task 12c.1 · Climograph
+
+On 16 December 2026 the owner approved proceeding from 12c at e054611. No open PRs or listed Actions runs. The prior Windows and physical click coverage gaps carry forward. Scope is the Weather tab, read-only temperature sampling, English labels, Pickle checks, plan and changelog.
+
+- Plot the four quadrums in calendar order. Blue bars use typical percentage of time raining on the right axis. Leave unreliable estimates blank and explain missing data.
+- Plot average daytime temperature in orange and nighttime temperature in light blue. Use the game's temperature unit on the left axis and mark freezing. Include the active day–night adjustment once. Document how the averages are calculated.
+- Keep wet and dry season information above the chart and detailed values below. Share both axis ranges across pinned comparisons. Cache samples and refresh on settings and world changes.
+- Check a warm and a freezing site, temperature units, adjustment on/off, missing rain, and comparison before and after landing at 100%, 125% and 150%. Review screenshots. No gameplay changes. Wind, storms, filters and release stay on hold.
 
 ## Addendum — review by Claude, 13 December 2026
 
