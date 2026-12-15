@@ -92,7 +92,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
 | 12c | 12b | **[Passed, owner approved proceeding to 12c.1 · 16 December 2026](#task-12c--weather-tab--16-december-2026--codex).** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
-| 12c.1 | 12c | **Passed, awaiting owner review · Codex · 16 December 2026.** [Climograph](#task-12c1--climograph) before wind. |
+| 12c.1 | 12c | **Accepted by the owner at `f8acefa` · 16 December 2026.** [Climograph](#task-12c1--climograph) with the legend follow-up. The Weather tab (step 3 of the forecast order) is finished. Wind (Task 10) has not started and needs the owner's go-ahead. |
 
 ## 6. Calculation and hook details
 
@@ -1076,6 +1076,8 @@ No Windows, Kelvin or physical click check. Details scroll when space runs out. 
 **12c.1 legend follow-up · 16 December 2026 · Codex.** In [Climograph](src/UI/Climograph.cs), rain bars and the square legend key share 55% opacity. Temperature lines use round points and the legend uses larger dots centered on short lines. The existing automatic width and fixed height remain. No calculations changed.
 
 .NET 10 `build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` built both assemblies without warnings. Same windowed Mac fixtures and seed as above. `zsh .local/guard/run.sh core/weather-tab all/weather-tab embark/weather-tab` passed all three before and after landing, no skips or flakes, exits zero. Reviewed [Core 100%](.local/guard/pickle/pickle-yavl9v65), [Rim Embark 125%](.local/guard/pickle/pickle-oo4pn9ln) and [all DLC 150%](.local/guard/pickle/pickle-jpf2whf1) screenshots. Same Steam, shutdown and scatter warnings. Skipped pure, gameplay, save and release matrices for drawing-only changes. Windows still unverified. Next action is owner review.
+
+**Accepted 16 December 2026 at `f8acefa`.** The owner declared the Weather tab finished, covering 12c, 12c.1 and the legend follow-up. Carried forward as open coverage gaps, not blockers: no Windows run of the Weather tab, rain numbers or season letters; no physical clicks on the tab, pin or letters; no Kelvin check; translations beyond English; the full release matrix; the unexplained Odyssey WorldPawnsTick failure from 12b part 2; and the inconclusive whole-tick 1% profiling test from Task 09. Tasks 10–11, filter support and the release stay on hold until the owner approves the next step.
 
 ## Addendum — review by Claude, 13 December 2026
 
