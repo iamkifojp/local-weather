@@ -93,6 +93,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
 | 12c | 12b | **[Passed, owner approved proceeding to 12c.1 · 16 December 2026](#task-12c--weather-tab--16-december-2026--codex).** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
 | 12c.1 | 12c | **Accepted by the owner at `f8acefa` · 16 December 2026.** [Climograph](#task-12c1--climograph) with the legend follow-up. The Weather tab (step 3 of the forecast order) is finished. Wind (Task 10) has not started and needs the owner's go-ahead. |
+| 13 | 10, 11, filter support | **Translation, the last step before release.** Add Simplified Chinese (`ChineseSimplified`) and Japanese (`Japanese`) for all player-facing text: the keyed strings, letters, tab and settings labels, and the About description. Developer diagnostics stay English. Start only once the English text is final. Use Planetsmith's Chinese terms where they overlap, and the game's official terms in both languages. Check layout at 100%, 125% and 150% in each language, because Chinese and Japanese labels differ in width. The owner reviews the Chinese. |
 
 ## 6. Calculation and hook details
 
@@ -1457,8 +1458,9 @@ Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy 
 2. **Rain numbers and season notice**, from one shared calculation.
 3. **Weather tab** with the year view, rain numbers and pinned comparison.
 4. **Wind** (Task 10), then **storms** (Task 11), each adding to the tab.
-5. **Filter support**, last: Rim Embark, Landing Tile Filter, then Prepare Landing. Filters can then cover rain, wind and storms in one pass.
-6. **Release.**
+5. **Filter support**: Rim Embark, Landing Tile Filter, then Prepare Landing. Filters can then cover rain, wind and storms in one pass.
+6. **Translation** into Simplified Chinese and Japanese (Task 13), once the English text is final.
+7. **Release.**
 
 Storms may change how often it rains, so repeat the rain number checks after Task 11.
 
@@ -1470,6 +1472,7 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 2. **Rain numbers:** include them, as in D.
 3. **Season notice:** include it, together with the rain numbers.
 4. **Approval to build:** given on 15 December for steps 1 and 2 only. See I.
+5. **Languages · 16 December 2026:** the mod ships in English, Simplified Chinese and Japanese, as all the owner's mods will from now on. Translation is the last step before release (G step 6, Task 13). The owner is a native Simplified Chinese speaker and reviews the Chinese. Planetsmith 2.2.1 has a partial community Simplified Chinese translation (84 of 161 entries) and no Japanese.
 
 ### I. Build briefs for steps 1 and 2 · 15 December 2026
 
