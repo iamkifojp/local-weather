@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using HarmonyLib;
 using LocalWeatherReleaseChecks;
+using Planetsmith.Generation;
 using RimWorld;
 using RimWorld.Planet;
 using RimWorks.Pickle;
@@ -81,7 +82,7 @@ public static partial class ReleaseMatrixSteps
             c => c.defName == "WindyGameCondition") == true), "Windy fixture changed");
         ctx.Assert(TileRain.ForTile(tile) == null && TileWeatherReadout.TryFormat(tile, tile.Tile,
             out string line, out string tip) && line.StartsWith("Local weather: ") &&
-            !tip.Contains("Typical time raining") && !tip.Contains('%'), "Windy Terrain should retain the original wording");
+            tip.Contains("Windy") && !tip.Contains("Typical time raining") && !tip.Contains('%'), "Windy Terrain should retain the original wording");
     }
 
     [Then("local rain numbers and wording respect uncertainty and foreign odds")]
@@ -122,6 +123,29 @@ public static partial class ReleaseMatrixSteps
         ctx.Assert(RainText.Notice(Pair(.15), 1, true, "A") != null &&
             RainText.Notice(Pair(.14999), 1, true, "A") == null &&
             RainText.Notice(Pair(.15), 1, false, "A") == null, "Five-point threshold and direction");
+
+        if (ModsConfig.AnomalyActive && odyssey)
+        {
+            var colony = Current.Game.FindMap(North);
+            var level = AccessTools.Field(typeof(GameComponent_Anomaly), "highestLevelReached");
+            int original = Find.Anomaly.HighestLevelReached;
+            string? before = SeasonNotice.ForMap(colony, 1, true);
+            try
+            {
+                level.SetValue(Find.Anomaly, 1);
+                ctx.Assert(SeasonNotice.ForMap(colony, 1, true) is { } after && after != before &&
+                    TileWeatherReadout.TryFormat(North, North.Tile, out _, out string raised) && raised.Contains("Jugust  23%"),
+                    "Expected updated notice and Terrain table after unlocking Gray Pall");
+            }
+            finally
+            {
+                level.SetValue(Find.Anomaly, original);
+            }
+        }
+        CheckRainFailures(ctx);
+        // Rebuild the Balanced cache after restoring the deliberately malformed
+        // Realistic inputs, before installing the temporary VEE postfix.
+        ctx.Require(TileRain.ForTile(North) != null, "Expected restored Balanced estimate");
 
         var events = new Harmony("Kikohi.VanillaEventExpanded");
         var growth = new Harmony("Helixien.ReGrowthCore");
@@ -182,6 +206,42 @@ public static partial class ReleaseMatrixSteps
             foreach (var owner in new[] { foreign, growth, events })
                 owner.Unpatch(oddsMethod, HarmonyPatchType.All, owner.Id);
             settings.ResetAll();
+        }
+    }
+
+    private static void CheckRainFailures(PickleContext ctx)
+    {
+        var clear = WeatherDefOf.Clear;
+        var duration = clear.durationRange;
+        var temperatures = clear.temperatureRange;
+        var strengths = PlanetsmithClimateCache.MonsoonStrength!;
+        float strength = strengths[North.tileId];
+        var settings = LocalWeatherMod.Settings;
+        try
+        {
+            strengths[North.tileId] = float.NaN;
+            Check("climate or biome data is missing");
+            strengths[North.tileId] = strength;
+            settings.ApplyPreset(WeatherPreset.Gentle);
+            clear.durationRange = new IntRange(0, 0);
+            Check("duration is invalid");
+            clear.durationRange = duration;
+            settings.ApplyPreset(WeatherPreset.Realistic);
+            clear.temperatureRange = new FloatRange(float.NaN, 100);
+            Check("seasonal sampling failed");
+        }
+        finally
+        {
+            strengths[North.tileId] = strength;
+            clear.durationRange = duration;
+            clear.temperatureRange = temperatures;
+            settings.ResetAll();
+        }
+
+        void Check(string reason)
+        {
+            ctx.Assert(TileWeatherReadout.TryFormat(North, North.Tile, out string line, out string tip) &&
+                !line.Contains('%') && tip.Contains(reason), $"Expected {reason}, got {line} / {tip}");
         }
     }
 

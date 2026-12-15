@@ -21,6 +21,7 @@ public static partial class ReleaseMatrixSteps
         {
             ApplyStudyPreset(ctx, WeatherPreset.ApiOnly);
             await GenerateWorldAndStartColony(ctx, Seed, () => ElapsedWeatherMatrix.FirstTile);
+            if (ModsConfig.AnomalyActive) ElapsedWeatherMatrix.ConfigureAnomaly(ctx);
             CheckForeignPatch(ctx);
             if (ModsConfig.OdysseyActive)
             {

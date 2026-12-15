@@ -52,8 +52,19 @@ internal static class ElapsedWeatherMatrix
 
     internal static PlanetTile FirstTile => new(Sites[0].TileId);
 
+    internal static void ConfigureAnomaly(PickleContext ctx)
+    {
+        bool ambient = Environment.GetEnvironmentVariable("LW_AMBIENT") == "1";
+        Find.Storyteller.difficulty.AnomalyPlaystyleDef = ambient
+            ? AnomalyPlaystyleDefOf.AmbientHorror : AnomalyPlaystyleDefOf.Standard;
+        ctx.Require(Find.Anomaly.HighestLevelReached == 0 && Find.Anomaly.AmbientHorrorMode == ambient,
+            "Expected a fresh Anomaly game with the requested playstyle");
+    }
+
     internal static Dictionary<string, Map> OpenMaps(PickleContext ctx, bool quadrumStudy = false)
     {
+        if (quadrumStudy && ModsConfig.AnomalyActive)
+            ConfigureAnomaly(ctx);
         Dictionary<string, Map> maps = [];
         Rand.PushState(WorldgenSeed);
         try
@@ -136,6 +147,7 @@ internal static class ElapsedWeatherMatrix
                     quadrums[i] = (int)GenDate.Quadrum(tick, location.x);
                 }
 
+                int pall = 0;
                 for (int seed = 967100; seed < 967300; seed++)
                 {
                     using var state = Rand.Block(seed);
@@ -149,6 +161,7 @@ internal static class ElapsedWeatherMatrix
                         clock.DebugSetTicksGame(firstTick + step * StepTicks);
                         temperatures.WorldComponentTick();
                         var weather = (WeatherDef)chooseNext.Invoke(decider, null)!;
+                        if (weather.defName == "GrayPall") pall++;
                         manager.curWeather = weather;
                         int duration = weather.durationRange.RandomInRange;
                         int began = step;
@@ -170,6 +183,8 @@ internal static class ElapsedWeatherMatrix
                     rows.Add(new(preset, site, map.Tile.tileId, map.Biome.defName, location.x, location.y,
                         ModsConfig.OdysseyActive, seed, start, total, rain, snow, half, halfRain, halfSnow));
                 }
+                if (ModsConfig.AnomalyActive)
+                    Log.Message($"[Quadrums] {preset} {site} ambient={Find.Anomaly.AmbientHorrorMode} GrayPall={pall}");
             }
             finally
             {

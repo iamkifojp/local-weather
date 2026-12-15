@@ -14,24 +14,37 @@ internal sealed record RainYear(IReadOnlyList<Precipitation> Absent, IReadOnlyLi
 
 internal static class TileRain
 {
-    private readonly record struct Options(WeatherTuning Tuning, bool Rain, bool Fog, bool Swing);
+    private readonly record struct Options(WeatherTuning Tuning, bool Rain, bool Fog, bool Swing,
+        int HighestLevel, bool AmbientHorror);
+    private readonly record struct Result(RainYear? Year, string? Reason);
     private static System.WeakReference<World>? world;
     private static Options options;
     private static RainCompatibility compatibility = new();
-    private static readonly Dictionary<int, RainYear?> cache = new();
+    private static readonly Dictionary<int, Result> cache = new();
 
-    internal static RainYear? ForTile(PlanetTile tile) => ForTile(tile, out _);
+    internal static RainYear? ForTile(PlanetTile tile) => ForTile(tile, out _, out _);
 
-    internal static RainYear? ForTile(PlanetTile tile, out RainCompatibility? policy)
+    internal static RainYear? ForTile(PlanetTile tile, out RainCompatibility? policy, out string? reason)
     {
         policy = null;
+        reason = "LocalWeather_RainUnavailable";
         if (!TileClimateReader.TryGetRootSurface(tile, out var current, out var surface) ||
             surface.Tiles[tile.tileId] is not { WaterCovered: false } data ||
             !WeatherOddsPatch.IsActive || !TemperatureSwingPatch.IsActive)
             return null;
 
         var settings = LocalWeatherMod.Settings;
-        Options active = new(settings.Tuning, settings.RainActive, settings.FogActive, settings.SwingActive);
+        // Setup installs the storyteller before site selection. Find.Anomaly itself
+        // dereferences Current.Game, and its mode getter assumes a storyteller.
+        int level = 0;
+        bool ambient = false;
+        if (ModsConfig.AnomalyActive && Current.Game != null)
+        {
+            level = Find.Anomaly?.HighestLevelReached ?? 0;
+            ambient = Find.Storyteller?.difficulty?.AnomalyPlaystyleDef == AnomalyPlaystyleDefOf.AmbientHorror;
+        }
+        Options active = new(settings.Tuning, settings.RainActive, settings.FogActive, settings.SwingActive,
+            level, ambient);
         if (world == null || !world.TryGetTarget(out var previous) || previous != current || options != active || compatibility.Changed())
         {
             world = new(current);
@@ -41,31 +54,39 @@ internal static class TileRain
         }
         policy = compatibility;
         if (policy.Blockers != null) return null;
-        if (cache.TryGetValue(tile.tileId, out var year))
-            return year;
-        if (!TileClimateReader.TryGetTileClimate(tile, out var climate))
-            return null; // The climate cache may still be loading.
-        return cache[tile.tileId] = Read(tile, data, climate);
+        if (!cache.TryGetValue(tile.tileId, out var result))
+        {
+            reason = "LocalWeather_RainClimate";
+            if (!TileClimateReader.TryGetTileClimate(tile, out var climate))
+                return null; // Retry while the climate cache is loading.
+            result = cache[tile.tileId] = Read(tile, data, climate);
+        }
+        reason = result.Reason;
+        return result.Year;
     }
 
-    private static RainYear? Read(PlanetTile tile, Tile data, TileClimate climate)
+    private static Result Read(PlanetTile tile, Tile data, TileClimate climate)
     {
         if (data.PrimaryBiome?.baseWeatherCommonalities is not { } records ||
             !climate.Has(ClimateFields.AnnualRainfall | ClimateFields.AnnualTemperature) ||
             (options.Rain && !climate.Has(ClimateFields.MonsoonShare)) ||
             (options.Fog && !climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence)))
-            return null;
+            return new(null, "LocalWeather_RainClimate");
 
         // Permanent map conditions can veto the biome odds before mutators run.
         // Odyssey Windy, for example, suppresses Fog and FoggyRain.
         foreach (var mutator in data.Mutators)
             if (mutator.additionalGameConditions is { Count: > 0 })
-                return null;
+                return new(null, mutator.additionalGameConditions.Exists(c => c.defName == "WindyGameCondition")
+                    ? "LocalWeather_RainWindy" : "LocalWeather_RainCondition");
 
         List<WeatherChoice> choices = [];
         bool removedRain = false, removedSeasonal = false;
         foreach (var def in DefDatabase<WeatherDef>.AllDefsListForReading)
         {
+            if (ModsConfig.AnomalyActive && def.minMonolithLevel > options.HighestLevel &&
+                !(def.canOccurInAmbientHorror && options.AmbientHorror))
+                continue;
             float weight = 0;
             foreach (var record in records)
             {
@@ -85,17 +106,18 @@ internal static class TileRain
                 removedSeasonal |= feature == WeatherFeature.SeasonalRain;
                 continue;
             }
-            if (ModsConfig.AnomalyActive && def.minMonolithLevel > 0)
-                return null;
             var duration = def.durationRange;
-            if (duration.min <= 0 || duration.max < duration.min) return null;
+            if (duration.min <= 0 || duration.max < duration.min)
+                return new(null, "LocalWeather_RainInvalidWeather");
             choices.Add(new(weight, duration.min, duration.max, def.repeatable,
                 def.temperatureRange.min, def.temperatureRange.max, rain,
                 def.snowRate > 0, feature == WeatherFeature.SeasonalRain, feature == WeatherFeature.CoastalFog));
         }
         var year = SampleYear(tile, data, choices.ToArray(), removedRain && !choices.Exists(c => c.Rain));
-        return removedSeasonal && !choices.Exists(c => c.ScaleRain) && year != null
-            ? year with { SeasonalRainDisabled = true } : year;
+        if (year == null) return new(null, "LocalWeather_RainSampling");
+        if (removedSeasonal && !choices.Exists(c => c.ScaleRain))
+            year = year with { SeasonalRainDisabled = true };
+        return new(year, null);
     }
 
     private static RainYear? SampleYear(PlanetTile tile, Tile data, WeatherChoice[] choices, bool rainDisabled)

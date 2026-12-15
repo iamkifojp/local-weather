@@ -18,6 +18,7 @@ internal static class TileWeatherReadout
     private static SwingModifier cachedSwing;
     private static RainCompatibility? cachedPolicy;
     private static RainYear? cachedYear;
+    private static string? cachedReason;
     private static string cachedLine = string.Empty;
     private static bool cachedRainSetting;
     private static bool cachedFogSetting;
@@ -72,14 +73,19 @@ internal static class TileWeatherReadout
     {
         valueText = string.Empty;
         tooltipText = string.Empty;
-        if (!TryEvaluate(tile, tileData, out TileWeatherPreview preview) || (rainFogOnly && !preview.HasAny))
+        if (tileData is not { WaterCovered: false } || !TileClimateReader.TryGetRootSurface(tile, out _, out _))
             return false;
-
         SwingModifier swing = TerrainSwing(tile, tileData);
-        if (swing.Reason == FactorReason.ClimateUnavailable)
-            return false;
+        if (!TryEvaluate(tile, tileData, out TileWeatherPreview preview) || swing.Reason == FactorReason.ClimateUnavailable)
+        {
+            if (rainFogOnly) return false;
+            valueText = "LocalWeather_TerrainLine".Translate("LocalWeather_ClimateUnavailable".Translate());
+            tooltipText = "LocalWeather_RainClimate".Translate();
+            return true;
+        }
+        if (rainFogOnly && !preview.HasAny) return false;
 
-        RainYear? year = TileRain.ForTile(tile, out var policy);
+        RainYear? year = TileRain.ForTile(tile, out var policy, out var reason);
         if (year?.SeasonalRainDisabled == true)
             preview = preview with { Rain = RainPreviewKind.None };
         World? world = Find.World;
@@ -92,7 +98,8 @@ internal static class TileWeatherReadout
             cachedTile == tile &&
             cachedTileData != null && cachedTileData.TryGetTarget(out Tile? prevTileData) && ReferenceEquals(prevTileData, tileData) &&
             cachedRainSetting == rainOn && cachedFogSetting == fogOn && cachedHookActive == hookActive &&
-            ReferenceEquals(cachedPolicy, policy) && ReferenceEquals(cachedYear, year) && cachedPreview == preview && cachedSwing == swing)
+            cachedReason == reason && ReferenceEquals(cachedPolicy, policy) && ReferenceEquals(cachedYear, year) &&
+            cachedPreview == preview && cachedSwing == swing)
         {
             valueText = rainFogOnly ? cachedValue : cachedLine;
             tooltipText = cachedTooltip;
@@ -165,6 +172,11 @@ internal static class TileWeatherReadout
             // RimWorld capitalizes format arguments after a colon, including owner IDs.
             tooltipText += "LocalWeather_RainBlocked".Translate() + " " + names;
         }
+        else if (reason != null)
+        {
+            if (tooltipText.Length > 0) tooltipText += "\n\n";
+            tooltipText += reason.Translate();
+        }
 
         string line = "LocalWeather_TerrainLine".Translate(valueText);
         if (year != null) line = RainText.WithRange(line, year);
@@ -174,6 +186,7 @@ internal static class TileWeatherReadout
             cachedTile = tile;
             cachedTileData = new System.WeakReference<Tile>(tileData);
             cachedYear = year;
+            cachedReason = reason;
             cachedPolicy = policy;
             cachedPreview = preview;
             cachedSwing = swing;

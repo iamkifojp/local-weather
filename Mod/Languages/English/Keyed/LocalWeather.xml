@@ -86,8 +86,15 @@
   <LocalWeather_Wetter>(wetter)</LocalWeather_Wetter>
   <LocalWeather_Drier>(drier)</LocalWeather_Drier>
   <LocalWeather_Average>(average)</LocalWeather_Average>
-  <LocalWeather_UncertainRain>Rain uncertain</LocalWeather_UncertainRain>
+  <LocalWeather_UncertainRain>Rain uncertain (too few suitable periods)</LocalWeather_UncertainRain>
   <LocalWeather_RainEvents>Events can temporarily override these numbers.</LocalWeather_RainEvents>
+  <LocalWeather_ClimateUnavailable>Climate data unavailable</LocalWeather_ClimateUnavailable>
+  <LocalWeather_RainClimate>Rain estimate unavailable because climate or biome data is missing.</LocalWeather_RainClimate>
+  <LocalWeather_RainWindy>Permanent Windy conditions change weather odds here, so rain cannot be estimated.</LocalWeather_RainWindy>
+  <LocalWeather_RainCondition>A permanent map condition may change weather odds, so rain cannot be estimated.</LocalWeather_RainCondition>
+  <LocalWeather_RainInvalidWeather>Rain estimate unavailable because a weather duration is invalid.</LocalWeather_RainInvalidWeather>
+  <LocalWeather_RainSampling>Rain estimate unavailable because seasonal sampling failed.</LocalWeather_RainSampling>
+  <LocalWeather_RainUnavailable>Rain estimate unavailable because weather or temperature adjustments could not load.</LocalWeather_RainUnavailable>
   <LocalWeather_RainBlocked>Rain numbers are off because another mod changes weather odds:</LocalWeather_RainBlocked>
   <LocalWeather_RainLimits>Days show total rain time out of 15. Excludes snow, fires, droughts, other events and the first eight days.</LocalWeather_RainLimits>
   <LocalWeather_WetStart>{0} enters its wetter half of the year.</LocalWeather_WetStart>
