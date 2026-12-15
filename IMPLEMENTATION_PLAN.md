@@ -87,7 +87,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
 | 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, both deferred tests passed · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. [Caravan arrivals and live thunderstorms](#task-09--caravan-maps-and-live-storms--15-december-2026--codex) passed in Core and Odyssey. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
-| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). Regional speed, direction, shelter and power reliability. Author guidance received for 10b. Add optional estimates only after defining a consumer, units, calibration and limits. |
+| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [Claude's review and owner direction](#wind-roadmap-review--16-december-2026--claude) apply before 10b. Regional speed, direction, shelter and power reliability. Author guidance received for 10b. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
@@ -112,7 +112,7 @@ Patch the private RimWorld.WeatherDecider.CurrentWeatherCommonality(WeatherDef) 
 
 **Temperature.** Postfix Verse.GenTemperature.OffsetFromSunCycle(int absTick, PlanetTile tile). Use raw factor = 0.65 + 0.60 × continentality + 0.20 × (1 − clamp01(aridity / 0.8)). Interpolate from 1 by intensity and clamp the factor to the preset's bounds. Apply that one scalar to the solar offset at every hour to preserve its mean. The seasonal calculation and its monthly averages stay the same. RimWorld still evaluates the resulting outdoor temperature against its weather, plant and health thresholds. Check the tile-only path outside loaded colonies and in shared tile contexts.
 
-**[Regional wind](#task-10-wind-roadmap).** The prototype verified a postfix on `Verse.WindManager.BaseWindSpeedAt(int)` before weather, minima and wind sources. Preserve the original base bounds. Cache geographic exposure per map. Use [Aspct’s guidance](#aspct-on-climate-and-wind) for the year-round prevailing vector. Local Weather owns any time-varying departures. Apply regional shelter once to map wind speed. Keep each building’s own output and clearance rules.
+**[Regional wind](#task-10-wind-roadmap).** The prototype verified a postfix on `Verse.WindManager.BaseWindSpeedAt(int)` before weather, minima and wind sources. Preserve the original base bounds. Compute geographic exposure on demand per tile with one pure function shared by the landing forecast and live maps, with no planetary grid or saved state ([review point 1](#wind-roadmap-review--16-december-2026--claude)). Use [Aspct’s guidance](#aspct-on-climate-and-wind) for the year-round prevailing vector. Local Weather owns any time-varying departures. Apply regional shelter once to map wind speed. Keep each building’s own output and clearance rules.
 
 ## 7. Player controls
 
@@ -1140,6 +1140,44 @@ zsh .local/wind/run.sh core/wind-trial dbh/wind-trial odyssey/wind-trial core/sm
 **Scope limits.** Individual turbine alignment and building wind shadows would require a separate opt-in experiment. Cell-by-cell airflow, pressure and fluid simulation are outside Local Weather. Keep optional moisture estimates deferred until their consumer, units, calibration and limits are defined. Storm-specific wind belongs to Task 11. Filter support follows storms. Task 13 translates the final English text into Simplified Chinese and Japanese last.
 
 **Handoff · 16 December 2026 · Codex.** Plan only. No runtime changes or Pickle runs. Next, use the 10a controls to start 10b with a read-only comparison of Planetsmith’s prevailing directions and geographic exposure at fixed sites. The public release remains on hold.
+
+#### Wind roadmap review · 16 December 2026 · Claude
+
+**Accepted by the owner on 16 December 2026.** Review of `402f9f6` against the code, Planetsmith 2.2.0 source, the installed Workshop mods and `779c008`. Codex takes these points up before or during 10b. Where they differ from the roadmap table above, these points govern.
+
+**Owner direction.** In the owner's words:
+
+> I think our mod should follow and enhance the general strength of the Planetsmith mod, bring out its underlying structure into the local tile. Try to avoid adding too much flavour details that does not match what is being simulated in the Planetsmith overlay on the World interface. That said, a local weather mod like ours need to make sure our wind and rain simulation is compelling, immersive and believable so players won't mind paying tick tax to run Planetsmith: Local Weather.
+
+How this applies to wind:
+
+- Every wind effect should trace back to something Planetsmith simulates and shows on its world overlay: the prevailing belts, the storm track, the terrain, coastlines and rain shadow. A player who reads the overlay should be able to predict what the colony gets.
+- Drop departures that the overlay cannot explain, such as seasonal reversals, invented local wind names or gust behaviour that has no source. Live variation in 10c is acceptable only where it makes the prevailing pattern feel real. It must not become a separate story.
+- Being believable is the bar the cost has to clear. A wind change that players cannot notice in turbine output, pump capacity or the Weather tab does not justify its tick cost. Measure both in 10e, and cut any part whose effect is not worth what it costs to run.
+
+**Confirmed.**
+
+- The 10b direction formula matches Planetsmith's `WindModel.EastTangent` and `PrevailingWind`. East = normalize(c × up), north = east × c, the vector points **toward** the destination, and it is zero at the poles.
+- Aspct's guidance is already applied: `IsValid`, the saved tuning and `UNSET_SEASONAL_TEMPERATURE` in [TileClimateReader](src/Game/TileClimateReader.cs).
+- 3,777 pure checks pass. There are no open PRs. `779c008` and `402f9f6` are not pushed.
+
+**Required changes to the roadmap.**
+
+1. **Keep within §1's limits.** §1 forbids extra planetary grids, new saved weather state and background world simulation. Compute exposure on demand for each tile shown (landing selection, pinned sites, colony maps), not for the whole planet. Use one pure tile function for both the landing forecast and the live map, so the two always agree. A tile without a map must give the same answer as the map later settled on it. Live departures in 10c must be a pure function of the tick passed to `BaseWindSpeedAt`, the map's tile and a fixed seed, so a reload repeats them without saving anything. §6 has been updated to match.
+2. **Move the Atmosphere Overhaul check to 10b.** The installed Workshop build (3830470974) transpiles `WindManager.WindManagerTick` and reads map wind speed as its own ambient wind. It does not name `BaseWindSpeedAt`, so our change would flow into its airflow. A short read-only look in 10b is needed before 10c is designed. Use the public Workshop build and live behaviour only. §1 forbids the private project as a code source.
+3. **Restore the 10a follow-up.** `779c008` said to test more sites and seeds before choosing settings. Do that before 10b–10d rely on the ±10% curve. The present evidence is two tiles and one seed.
+4. **Set limits and measures first.** Before 10c, record (a) a cap on the total effect, such as annual turbine output within ±X % of vanilla at Balanced (the owner sets X, in the way temperature uses ≤1.05 °C); (b) the calm threshold, reliability bands and tolerances now in 10e; and (c) acceptance numbers for 10c and 10d.
+5. **Gusts must reach the equipment.** Turbines and DBH pumps read wind every 250 ticks, and vanilla noise already makes gusts and lulls. 10c must say whether Local Weather adds variance or only shapes the existing noise. Drop any variation faster than the equipment can register.
+6. **Count each barrier once.** Decide whether the continentality factor stays when 10d's directional exposure arrives. Both reward the coast. Prefer one model that derives from Planetsmith's structure.
+7. **Use Planetsmith's own inputs and labels.** Add `PlanetsmithClimateCache.RainShadow` as an exposure input in 10b. Our "from X" compass label must equal Planetsmith's Terrain tab line (`WindMapMode.Describe`) on every tested tile, in both hemispheres and across belt boundaries. Planetsmith's code notes a past bug that reversed every wind.
+8. **Limit the interface to what Aspct confirmed.** Use `WindModel.PrevailingWind` and `PlanetsmithClimateCache.StormTrack`. Compute east, belts and upwind sources ourselves, or ask Aspct before depending on `EastTangent`, `BeltAt`, `UpwindGraph` or `WindMapMode`. Confirm the `PrevailingWind` signature against the installed 2.2.1 DLL. This review read the 2.2.0 source.
+9. **Keep VFE Power unverified until measured.** The roadmap states that Vanilla Furniture Expanded – Power reads the same map speed, without evidence. Keep it marked unverified until 10e.
+
+**Open owner decisions.**
+
+- Whether wind is on by default for existing saves and in each preset. See the API-only risk under Task 08.
+- The effect cap X in point 4.
+- Whether the owner approved stages 10a–10g as written, or wind in general only. The roadmap header records approval.
 
 ## Addendum — review by Claude, 13 December 2026
 
