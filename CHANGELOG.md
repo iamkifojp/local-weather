@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tested [experimental wind scaling](IMPLEMENTATION_PLAN.md#task-10--wind-prototype) in Pickle only. On 16 December 2026, 3,777 pure checks and four windowed runs passed, including turbine output, Dubs Bad Hygiene pump capacity and Odyssey’s Windy minimum. Gameplay is unchanged.
+
 - The Weather chart now uses translucent rain bars and a matching square in the legend. Day and night use round markers on both the lines and legend. On 16 December 2026, all three windowed Weather tab runs passed and screenshots were checked at 100%, 125% and 150%.
 
 - The Weather tab now plots typical rain time and average day and night temperatures by quadrum. Pinned sites share the same scales. A pale line marks freezing and a question mark flags uncertain rain.

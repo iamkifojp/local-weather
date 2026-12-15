@@ -27,6 +27,7 @@ DailySwing();
 Tuning();
 Weights();
 Quadrums();
+Wind();
 NoAllocation();
 Baseline();
 Console.WriteLine($"{passed} passed, {failed} failed");
@@ -45,6 +46,25 @@ void Check(bool condition, string message)
 
 void Near(double actual, double expected, double tolerance, string message) =>
     Check(Math.Abs(actual - expected) <= tolerance, $"{message}: expected {expected} ± {tolerance}, got {actual}");
+
+void Wind()
+{
+    foreach (float invalid in new[] { float.NaN, float.PositiveInfinity, -1f, 2f })
+    {
+        Check(WindTrial.Factor(invalid) == 1f, "invalid exposure");
+        Check(WindTrial.Adjust(0.5f, invalid) == 0.5f, "invalid factor");
+    }
+    Check(WindTrial.Adjust(0f, 1.1f) == 0f, "calm");
+    Check(WindTrial.Adjust(0.04f, 0.9f) == 0.04f && WindTrial.Adjust(2f, 1.1f) == 2f, "clamps");
+    for (int i = 4; i <= 200; i++)
+    {
+        float speed = i / 100f;
+        float exposed = WindTrial.Adjust(speed, WindTrial.Factor(0f));
+        float sheltered = WindTrial.Adjust(speed, WindTrial.Factor(1f));
+        Check(WindTrial.Adjust(speed, WindTrial.Factor(0.5f)) == speed &&
+            0.04f <= sheltered && sheltered <= speed && speed <= exposed && exposed <= 2f, "wind order");
+    }
+}
 
 void Tuning()
 {

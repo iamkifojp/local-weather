@@ -8,5 +8,6 @@
 
   <ItemGroup>
     <Compile Include="../../src/Climate/*.cs" Link="Climate/%(Filename)%(Extension)" />
+    <Compile Include="../Pickle.Steps/WindTrial.cs" Link="WindTrial.cs" />
   </ItemGroup>
 </Project>
