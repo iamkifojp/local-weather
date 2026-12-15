@@ -44,7 +44,16 @@ public static partial class WeatherOddsSteps
     }
 
     [Given("a colony on a northern monsoon tile with maps on a southern monsoon tile and a foggy coast", TimeoutSeconds = 170)]
-    public static async Task StartColony(PickleContext ctx)
+    public static Task StartColony(PickleContext ctx) => StartWeatherWorld(ctx, true);
+
+    [Given("a single Balanced monsoon colony", TimeoutSeconds = 170)]
+    public static Task SingleColony(PickleContext ctx)
+    {
+        Settings.ApplyPreset(WeatherPreset.Balanced);
+        return StartWeatherWorld(ctx, false);
+    }
+
+    private static async Task StartWeatherWorld(PickleContext ctx, bool extraMaps)
     {
         PrepareControl();
         await ctx.WaitUntil(() => !LongEventHandler.AnyEventNowOrWaiting, 30f);
@@ -89,6 +98,9 @@ public static partial class WeatherOddsSteps
             Current.ProgramState == ProgramState.Playing && !LongEventHandler.AnyEventNowOrWaiting &&
             Find.CurrentMap != null, 120f);
         await ctx.WaitTicks(2);
+
+        if (!extraMaps)
+            return;
 
         foreach (PlanetTile tile in new[] { south, coast })
         {

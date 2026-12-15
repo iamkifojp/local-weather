@@ -86,11 +86,11 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 06 | 05 | **Passed, 13 December 2026 · Antigravity.** Added player landing traits on `WITab_Terrain`, live HUD weather tooltip readout on `WeatherManager.DoWeatherGUI`, and the `ShowWeatherPreview` setting. Verified 2,224 pure checks, matched `TropicalRainforest` 1-year and 10-year runs (+11.11 pts seasonal separation, −0.25 pts annual drift, 146.1 h vs 94.5 h mean dry spell), and Location Matters UI compatibility at 100% and 125% UI scales. See the Task 06 handoff in §9. |
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
-| 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, two test gaps open · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. Maps made by a caravan, and live weather transitions with lightning, still need automated tests. The owner has allowed Tasks 10 and 11 to start with these open. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
+| 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, both deferred tests passed · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. [Caravan arrivals and live thunderstorms](#task-09--caravan-maps-and-live-storms--15-december-2026--codex) passed in Core and Odyssey. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
-| 12b | 12a | **Part 1 accepted · [Part 2 fixed, awaiting review](#task-12b-part-2--passed-awaiting-review--15-december-2026--codex) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
+| 12b | 12a | **Parts 1 and 2 accepted · [Part 3 passed, awaiting review](#task-12b-part-3--passed-awaiting-review--15-december-2026--codex) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
 | 12c | 12b | **Direction settled, build not approved.** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
 
 ## 6. Calculation and hook details
@@ -719,6 +719,14 @@ Reviewed `032047c` from the raw output, test code and decompiled game code, with
 - **Planetsmith's author (Aspct)** has given the go-ahead in a Workshop comment, pasted here by the owner. See the guidance check below.
 - **Landing screen feedback.** The numbers on the Terrain tab mean little to an ordinary player. The mod's value must be clear while choosing a landing site. The owner's updated proposal (`steam_workshop_presentation_media_proposal.md`) and mockup image are design input for this, not only for the Workshop page. Both are still untracked.
 
+#### Task 09 · Caravan maps and live storms · 15 December 2026 · Codex
+
+Both deferred checks passed on Core and Core plus Odyssey. See [12b part 3](#task-12b-part-3--passed-awaiting-review--15-december-2026--codex) for the fixture, commands, logs and regressions. R5 stays inconclusive and multi-year live play remains out of scope.
+
+- Generated a colonist and caravan at each destination. Called Settle directly and invoked the enabled Set Up Camp action. Verified entry into the correct map. On tile 65731 (12.459° S, 10.182° E) settlement opened at 23.667 °C. Camp on 39089 (12.765° S, 10.707° E) opened at 34.337 °C. Both profiles drew Clear for previous and current weather at both sites. All worker weight calls per map (20 Core, 36 Odyssey) matched the unpatched game. Outdoor temperature matched the normal swing within 0.001 °C. The cache refreshed with the Balanced ×0.85 solar offset at +60 ticks and local rain odds applied on both maps. Travel and settlement UI limits were outside this test.
+- Fast-forwarded full colony ticks on 33113 (24.658° N, 8.838° E). Backdated settlement to lift the eight-day restriction and started incompatible hard snow on a warm map. It lasted through tick 2,500 of the 10,000-tick opening duration and expired on 2,501. The rainy thunderstorm weight changed from 0.707841 to 0.5209605. Core drew the storm on expiry. Odyssey used seed 5212 for a further StartNextWeather draw. Neither forced lightning nor shortened storms.
+- Rain interpolation passed at 2,000 and 4,000 ticks. The storm ended one tick past its drawn duration in each run. Core drew 36,107 ticks then Clear, Odyssey 31,031 then Fog. Each logged 25 completed lightning strikes. At the next live draw two weight calls changed in each profile and all 10 Core and 19 Odyssey calls matched the control times the reported factor. These are exercised cases, not estimates of storm frequency or fire impact.
+
 #### Planetsmith author guidance · checked 14 December 2026 · Claude
 
 - **Scope.** Planetsmith covers climate and seasons, with no current plans for daily weather, so the two mods do not overlap.
@@ -867,7 +875,7 @@ Coverage limits remain. The weather matrix advances in 250-tick steps and measur
 
 **Owner acceptance · 15 December 2026.** Part 1 accepted at `fbbb91b`. Claude independently recomputed all 528 rows and tested `RainEstimate` on 60 unseen climates with no misses among displayed numbers.
 
-### Task 12b part 2 · passed, awaiting review · 15 December 2026 · Codex
+### Task 12b part 2 · accepted · 15 December 2026 · Codex
 
 Scope covers Terrain tooltip, clock hook, settings and English strings, Pickle and handoff. Task 09 caravan and lightning checks stay in part 3 pending review. Release remains on hold.
 
@@ -930,7 +938,27 @@ python3 "$base/reports.py" > "$base/results.txt"
 
 The separate Odyssey orbit/pocket removal check [failed once](.local/phase/pickle/pickle-tiokamaz/pickle-reports/summary.json) in RimWorld’s WorldPawnsTick with an out-of-range index. Local Weather was absent. Preserved [the original save](.local/phase/original.rws). Two byte-identical retries passed, though [the second log](.local/phase/pickle/pickle-q0z9l4t1/stdout.log) had an unrelated startup null reference in Prefs.get_UIScale before the scenario. A newly generated Odyssey save and its removal both passed cleanly. See [recheck.sh](.local/phase/recheck.sh) and [results](.local/phase/recheck.log). Cause unconfirmed. No error allowance added. Other logs include Steam and shutdown warnings, a pawn relation warning and intentional hook failure tests. The post-notice two-colony removal passed both times. Windows, survival, other mod packs, physical pointer placement and whole-tick profiling remain outside this fix.
 
-**Next action** is owner review before part 3. No push or release. The two Task 09 gaps stay deferred.
+**Accepted 15 December 2026 at `71b54a2`.** Claude recomputed all 264 half-years and checked notice timing over 595 game years, finding one sign change per crossing.
+
+### Task 12b part 3 · passed, awaiting review · 15 December 2026 · Codex
+
+- Tasks 01–08 passed, Task 09 R1–R6 accepted, 12a and 12b parts 1–2 accepted. At `71b54a2` main matched origin/main and GitHub showed no open PRs, runs, checks or statuses. The two owner design files remain untracked.
+- [Live weather scenarios](Mod/Pickle/Features/live-weather.feature) use the [single-map fixture](tests/Pickle.Steps/WeatherOddsSteps.cs) and [temporary observers](tests/Pickle.Steps/LiveWeatherSteps.cs). No shipped code changed. The control is the unpatched game method in the same process and the game's solar formula. No new absent or API-only balance comparison.
+- macOS windowed 1280×820, RimWorld 1.7.5028 rev893, Harmony 3.0.5.0, Core, optional Odyssey, Planetsmith 2.2.1, RimLogging, Pickle, Local Weather Balanced. Pickle and generation seed 5122, 30% normal world `local-weather-parity-beta`, 75×75 starting colony. Caravan arrivals use the game's settlement and camp sizes. See the [Task 09 results](#task-09--caravan-maps-and-live-storms--15-december-2026--codex).
+- Release build clean and 3,570 pure checks passed. Commands from the repository root with the [local windowed runner](.local/live/run.sh) and [raw reports](.local/live/pickle/).
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release
+zsh .local/live/run.sh live-weather
+zsh .local/live/run.sh live-weather weather-odds daily-temperature
+# Rebuild steps after correcting the test's count, then repeat the affected feature.
+zsh .local/live/run.sh live-weather
+```
+
+- Focused runs passed (`v_hxq5kv`, `add6xg6k`). A stricter call count failed on Core and Odyssey (`b_6ou1hf`, `smj2caq_`). RimWorld's weighted draw totals all candidates and scans again through the selected one. The first assertion counted only the total pass. Corrected the expected count for both opening draws and the live draw. No error allowances.
+- Final coverage was 8/8 scenarios across six windowed launches, game exit 0, no skips or flakes. Report directories under the raw reports link start with `pickle-`. Core and Odyssey respectively passed live-weather (`obwnr2zo`, `4fh_jgwt`), weather-odds (`sul4odxy`, `ywby9pz7`) and daily-temperature (`1pyhsidz`, `zn7hdg8o`). Logs had no unexpected errors. Steam and shutdown warnings and the regressions' deliberate hook failure warnings remain. Removed temporary test links.
+- Skipped UI, settings, standalone save lifecycle, settlement parity, balance, survival, profiling and other compatibility runs because this change only adds Pickle coverage. The odds and temperature regressions include reloads. No Windows rerun. Stop for owner review. No push, release or 12c work.
 
 ## Addendum — review by Claude, 13 December 2026
 
@@ -1315,7 +1343,7 @@ Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy 
 
 Storms may change how often it rains, so repeat the rain number checks after Task 11.
 
-**Still open from Task 09:** two automated tests (opening weather on a caravan map, and live weather changes with lightning). The owner's Windows session was reported on 15 December.
+**Task 09 update:** both automated tests passed in 12b part 3. The owner's Windows session was reported on 15 December.
 
 ### H. Owner decisions · 14 December 2026
 
@@ -1328,7 +1356,7 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 
 **Owner decision:** build steps 1 and 2, with Codex as the intended builder. Do 12a first and hand it off as its own commit, then 12b. Steps 3–6 in G still need approval. Sections D, F and H stay in force. These briefs turn them into tasks, and where they go further they are proposals the builder may change with a recorded reason.
 
-**Status of earlier work, checked 15 December 2026.** Tasks 01–08 passed. Task 09 R1–R6 are accepted and the Windows run is recorded in §9. Two automated Task 09 tests are still missing, and the owner has accepted starting new work with them open. Write them alongside 12b:
+**Status of earlier work, checked 15 December 2026.** Tasks 01–08 passed. Task 09 R1–R6 are accepted and the Windows run is recorded in §9. The owner accepted starting with two deferred Task 09 tests. Both passed in [12b part 3](#task-12b-part-3--passed-awaiting-review--15-december-2026--codex).
 
 - the opening weather and temperature on maps made when a caravan settles or camps
 - live weather changes and lightning in a fast-forwarded colony.
