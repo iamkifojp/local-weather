@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Season notices are now letters ("Wet season" or "Dry season") that stay in the letter stack until the player dismisses them, instead of gray messages that fade within seconds. Clicking one jumps to the colony. The letter adds that the change lasts about half a year and that events can override it. It uses the game's own letter type, so saves that hold one still load without Local Weather.
+- On 16 December 2026 the owner confirmed the Terrain rain range and table and unchanged Rim Embark clicks on Windows, and accepted the 12b follow-up and Anomaly fix. Notice tests now read the letter stack. A new windowed scenario lets the game play through a colony's season change at top speed. [Season letter evidence](IMPLEMENTATION_PLAN.md#season-notice-letters--16-december-2026--claude)
+
 - Fixed missing Terrain rain tables and season notices with Anomaly. Gray Pall now enters the estimate when the monolith level or Ambient Horror allows it. Changing either refreshes the estimate. Terrain explains permanent Windy conditions, missing data, invalid weather durations, sampling failures and uncertain quadrums.
 - On 15 December 2026, Standard matched the accepted Odyssey estimates at all 11 sites. Standard and Ambient Horror passed all 528 quadrum and 264 half-year comparisons against the game. All 24 applicable windowed Pickle scenarios passed, including Core, Odyssey, all five DLCs, VEE, ReGrowth and Rim Embark. [12b Anomaly evidence](IMPLEMENTATION_PLAN.md#anomaly-and-hidden3--15-december-2026--codex--awaiting-owner-review)
 

@@ -45,7 +45,7 @@ internal static class SeasonNotice
                 const int twelfth = GenDate.TicksPerYear / 12;
                 int start = (tick % GenDate.TicksPerYear + twelfth / 2) / twelfth % 12;
                 if (ForMap(map, start, now >= 0) is string text)
-                    Messages.Message(text, MessageTypeDefOf.NeutralEvent, historical: false);
+                    Send(map, text, now >= 0);
             }
         }
         catch (Exception error) { Disable(error); }
@@ -58,6 +58,16 @@ internal static class SeasonNotice
             preview.Rain == RainPreviewKind.None || TileRain.ForTile(tile) is not { } year)
             return null;
         return RainText.Notice(year, start, wet, map.Parent.LabelCap);
+    }
+
+    // A letter stays in the stack until the player dismisses it. It uses only the
+    // game's own letter type, so a save that holds one loads without this mod.
+    private static void Send(Map map, string text, bool wet)
+    {
+        string label = (wet ? "LocalWeather_WetLetter" : "LocalWeather_DryLetter").Translate();
+        string more = (wet ? "LocalWeather_WetLetterMore" : "LocalWeather_DryLetterMore").Translate();
+        Find.LetterStack.ReceiveLetter(label, text + "\n\n" + more, LetterDefOf.NeutralEvent,
+            new LookTargets(map.Parent));
     }
 
     private static void Disable(Exception error)

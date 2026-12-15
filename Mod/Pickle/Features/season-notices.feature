@@ -21,3 +21,8 @@ Feature: Typical rain and local season changes
     Given the main menu is open
     Then the Windy tile keeps its original weather wording
     And no errors were logged
+
+  Scenario: A colony plays through its season change
+    Given the main menu is open
+    Then a colony playing through its season change gets one notice
+    And no errors were logged

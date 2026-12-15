@@ -101,4 +101,8 @@
   <LocalWeather_DryStart>{0} enters its drier half of the year.</LocalWeather_DryStart>
   <LocalWeather_WetChange>{0} enters its wet season. Rain typically falls {1}% of the time, up from {2}%.</LocalWeather_WetChange>
   <LocalWeather_DryChange>{0} enters its dry season. Rain typically falls {1}% of the time, down from {2}%.</LocalWeather_DryChange>
+  <LocalWeather_WetLetter>Wet season</LocalWeather_WetLetter>
+  <LocalWeather_DryLetter>Dry season</LocalWeather_DryLetter>
+  <LocalWeather_WetLetterMore>Rain stays more likely than usual here for about the next half year. These are typical figures: actual weather varies, and events such as droughts can override them.</LocalWeather_WetLetterMore>
+  <LocalWeather_DryLetterMore>Rain stays less likely than usual here for about the next half year. These are typical figures: actual weather varies, and events such as droughts can override them.</LocalWeather_DryLetterMore>
 </LanguageData>

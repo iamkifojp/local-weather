@@ -46,7 +46,7 @@ public static partial class ReleaseMatrixSteps
         foreach (bool wet in new[] { true, false })
         {
             tick = Crossing(tick, north.Tile);
-            Messages.Clear();
+            ClearNotices();
             At(tick - 1);
             Find.TickManager.DoSingleTick();
             CheckHalf(ctx, tick, wet, north, south, moderate: true);
@@ -262,9 +262,20 @@ public static partial class ReleaseMatrixSteps
     private static void At(int tick) =>
         Find.TickManager.DebugSetTicksGame(tick - Find.TickManager.gameStartAbsTick);
 
+    private static IEnumerable<ChoiceLetter> NoticeLetters() =>
+        Find.LetterStack.LettersListForReading.OfType<ChoiceLetter>()
+            .Where(l => l.Text.RawText.Contains(" enters its "));
+
+    // The first paragraph is the sentence; the second explains what it means.
     private static string[] Notices() =>
-        ((List<Message>)AccessTools.Field(typeof(Messages), "liveMessages").GetValue(null)!)
-        .Select(m => m.text).Where(t => t.Contains(" enters its ")).ToArray();
+        NoticeLetters().Select(l => l.Text.RawText.Split("\n\n")[0]).ToArray();
+
+    private static void ClearNotices()
+    {
+        foreach (var letter in NoticeLetters().ToList()) Find.LetterStack.RemoveLetter(letter);
+    }
+
+    private static int lettersAtSave;
 
     private static void CheckHalf(PickleContext ctx, int start, bool northWet, Map north, Map south, bool moderate)
     {
@@ -320,7 +331,7 @@ public static partial class ReleaseMatrixSteps
         int second = Crossing(first, North);
         void Cross(int tick, bool enabled = false)
         {
-            Messages.Clear();
+            ClearNotices();
             At(tick - 1);
             Find.TickManager.DoSingleTick();
             if (!enabled) ctx.Assert(Notices().Length == 0, $"Unexpected notice at {tick}");
@@ -350,7 +361,7 @@ public static partial class ReleaseMatrixSteps
         Cross(second, true);
         CheckHalf(ctx, second, false, Current.Game.FindMap(North), Current.Game.FindMap(South), moderate: false);
 
-        Messages.Clear();
+        ClearNotices();
         At(first - 60);
     }
 
@@ -363,12 +374,57 @@ public static partial class ReleaseMatrixSteps
             Current.Game.FindMap(North), Current.Game.FindMap(South), moderate: false);
         At(original);
         await new UiSteps().TakeScreenshot(ctx, "wet-season");
+        // Keep the letters in the save, so reload and removal tests carry them.
+        lettersAtSave = Notices().Length;
+    }
+
+    // Unlike the checks above, this lets the game itself play through the
+    // change at top speed instead of stepping the clock one tick by hand.
+    [Then("a colony playing through its season change gets one notice", TimeoutSeconds = 600)]
+    public static async Task PlayThroughChange(PickleContext ctx)
+    {
+        LocalWeatherMod.Settings.ResetAll();
+        await GenerateWorldAndStartColony(ctx, Seed, () => North);
+        int crossing = Crossing(GenDate.TicksPerYear, North);
+        At(crossing - 3 * GenDate.TicksPerHour);
+        ClearNotices();
+        int before = GenTicks.TicksAbs;
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
+        var seen = new List<string>();
+        while (GenTicks.TicksAbs < crossing + 3 * GenDate.TicksPerHour)
+        {
+            await ctx.WaitTicks(250);
+            foreach (string text in Notices())
+                if (!seen.Contains(text)) seen.Add(text);
+            if (seen.Count > 0 && GenTicks.TicksAbs > crossing + 60) break;
+        }
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+        Log.Message($"[LocalWeather test] Played {GenTicks.TicksAbs - before} ticks through tick {crossing}: {string.Join(" | ", seen)}");
+        ctx.Require(GenTicks.TicksAbs - before > 3 * GenDate.TicksPerHour, "The game did not play through the change");
+        // The notice names the colony with the label the game shows, which may
+        // be the generated name rather than the one assigned above.
+        string colony = Find.Maps.First(m => m.IsPlayerHome && m.Tile == North).Parent.LabelCap;
+        ctx.Assert(seen.Count == 1 && seen[0] == $"{colony} enters its wet season. Rain typically falls 22% of the time, up from {(ModsConfig.OdysseyActive ? 15 : 14)}%.",
+            $"Expected one {colony} wet season notice: {string.Join(" | ", seen)}");
+        var letter = NoticeLetters().Single();
+        ctx.Assert(letter.def == LetterDefOf.NeutralEvent && letter.Label == "LocalWeather_WetLetter".Translate() &&
+            letter.Text.RawText.EndsWith("LocalWeather_WetLetterMore".Translate()) &&
+            letter.lookTargets.PrimaryTarget.WorldObject == Find.Maps.First(m => m.Tile == North).Parent,
+            $"Unexpected letter: {letter.def.defName} {letter.Label} {letter.Text}");
+        await new UiSteps().TakeScreenshot(ctx, "played-through");
+        // The letter stays until the player dismisses it, and is not sent again.
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Ultrafast;
+        int until = GenTicks.TicksAbs + 2 * GenDate.TicksPerHour;
+        while (GenTicks.TicksAbs < until) await ctx.WaitTicks(500);
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+        ctx.Assert(NoticeLetters().SequenceEqual(new[] { letter }), "Letter repeated or went away without being dismissed");
     }
 
     [Then("the wet season notice does not repeat")]
     public static async Task CheckNoRepeat(PickleContext ctx)
     {
         await ctx.WaitTicks(100);
-        ctx.Assert(Notices().Length == 0, "Repeated wet season notice");
+        ctx.Assert(Notices().Length == lettersAtSave && lettersAtSave == 2,
+            $"Expected the two saved letters and no repeat: {string.Join(" | ", Notices())}");
     }
 }
