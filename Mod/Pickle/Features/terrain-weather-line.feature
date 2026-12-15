@@ -1,6 +1,6 @@
 Feature: The Terrain tab weather line
 
-  Scenario: Show one weather line above the biome description at each supported scale
+  Scenario: Show one weather line clear of the biome filter at each supported scale
     Given the main menu is open
     And the starting-site page is open on the terrain weather fixtures
     Then the Terrain weather line fits at every UI scale before landing

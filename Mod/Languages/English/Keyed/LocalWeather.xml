@@ -87,6 +87,8 @@
   <LocalWeather_Drier>(drier)</LocalWeather_Drier>
   <LocalWeather_Average>(average)</LocalWeather_Average>
   <LocalWeather_UncertainRain>Rain uncertain</LocalWeather_UncertainRain>
+  <LocalWeather_RainEvents>Events can temporarily override these numbers.</LocalWeather_RainEvents>
+  <LocalWeather_RainBlocked>Rain numbers are off because another mod changes weather odds:</LocalWeather_RainBlocked>
   <LocalWeather_RainLimits>Days show total rain time out of 15. Excludes snow, fires, droughts, other events and the first eight days.</LocalWeather_RainLimits>
   <LocalWeather_WetStart>{0} enters its wetter half of the year.</LocalWeather_WetStart>
   <LocalWeather_DryStart>{0} enters its drier half of the year.</LocalWeather_DryStart>

@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -9,17 +7,24 @@ using Verse;
 namespace PlanetsmithLocalWeather;
 
 internal sealed record RainYear(IReadOnlyList<Precipitation> Absent, IReadOnlyList<Precipitation> Local,
-    IReadOnlyList<Precipitation> AbsentTwelfths, IReadOnlyList<Precipitation> LocalTwelfths);
+    IReadOnlyList<Precipitation> AbsentTwelfths, IReadOnlyList<Precipitation> LocalTwelfths)
+{
+    internal bool SeasonalRainDisabled { get; init; }
+}
 
 internal static class TileRain
 {
     private readonly record struct Options(WeatherTuning Tuning, bool Rain, bool Fog, bool Swing);
     private static System.WeakReference<World>? world;
     private static Options options;
+    private static RainCompatibility compatibility = new();
     private static readonly Dictionary<int, RainYear?> cache = new();
 
-    internal static RainYear? ForTile(PlanetTile tile)
+    internal static RainYear? ForTile(PlanetTile tile) => ForTile(tile, out _);
+
+    internal static RainYear? ForTile(PlanetTile tile, out RainCompatibility? policy)
     {
+        policy = null;
         if (!TileClimateReader.TryGetRootSurface(tile, out var current, out var surface) ||
             surface.Tiles[tile.tileId] is not { WaterCovered: false } data ||
             !WeatherOddsPatch.IsActive || !TemperatureSwingPatch.IsActive)
@@ -27,12 +32,15 @@ internal static class TileRain
 
         var settings = LocalWeatherMod.Settings;
         Options active = new(settings.Tuning, settings.RainActive, settings.FogActive, settings.SwingActive);
-        if (world == null || !world.TryGetTarget(out var previous) || previous != current || options != active)
+        if (world == null || !world.TryGetTarget(out var previous) || previous != current || options != active || compatibility.Changed())
         {
             world = new(current);
             options = active;
             cache.Clear();
+            compatibility = RainCompatibility.Inspect();
         }
+        policy = compatibility;
+        if (policy.Blockers != null) return null;
         if (cache.TryGetValue(tile.tileId, out var year))
             return year;
         if (!TileClimateReader.TryGetTileClimate(tile, out var climate))
@@ -42,9 +50,7 @@ internal static class TileRain
 
     private static RainYear? Read(PlanetTile tile, Tile data, TileClimate climate)
     {
-        var method = AccessTools.DeclaredMethod(typeof(WeatherDecider), "CurrentWeatherCommonality", [typeof(WeatherDef)]);
-        if (method == null || Harmony.GetPatchInfo(method)?.Owners.Any(id => id != "iamkifojp.planetsmithlocalweather") != false ||
-            data.PrimaryBiome?.baseWeatherCommonalities is not { } records ||
+        if (data.PrimaryBiome?.baseWeatherCommonalities is not { } records ||
             !climate.Has(ClimateFields.AnnualRainfall | ClimateFields.AnnualTemperature) ||
             (options.Rain && !climate.Has(ClimateFields.MonsoonShare)) ||
             (options.Fog && !climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence)))
@@ -57,6 +63,7 @@ internal static class TileRain
                 return null;
 
         List<WeatherChoice> choices = [];
+        bool removedRain = false, removedSeasonal = false;
         foreach (var def in DefDatabase<WeatherDef>.AllDefsListForReading)
         {
             float weight = 0;
@@ -70,19 +77,28 @@ internal static class TileRain
             foreach (var mutator in data.Mutators)
                 mutator.Worker?.MutateWeatherCommonalityFor(def, tile, ref weight);
             if (weight == 0) continue;
+            bool rain = def.rainRate > 0 && def.snowRate <= 0;
+            var feature = KnownWeather.FeatureFor(def);
+            if (compatibility.Disabled(def.defName))
+            {
+                removedRain |= rain;
+                removedSeasonal |= feature == WeatherFeature.SeasonalRain;
+                continue;
+            }
             if (ModsConfig.AnomalyActive && def.minMonolithLevel > 0)
                 return null;
-            var feature = KnownWeather.FeatureFor(def);
             var duration = def.durationRange;
             if (duration.min <= 0 || duration.max < duration.min) return null;
             choices.Add(new(weight, duration.min, duration.max, def.repeatable,
-                def.temperatureRange.min, def.temperatureRange.max, def.rainRate > 0 && def.snowRate <= 0,
+                def.temperatureRange.min, def.temperatureRange.max, rain,
                 def.snowRate > 0, feature == WeatherFeature.SeasonalRain, feature == WeatherFeature.CoastalFog));
         }
-        return SampleYear(tile, data, choices.ToArray());
+        var year = SampleYear(tile, data, choices.ToArray(), removedRain && !choices.Exists(c => c.Rain));
+        return removedSeasonal && !choices.Exists(c => c.ScaleRain) && year != null
+            ? year with { SeasonalRainDisabled = true } : year;
     }
 
-    private static RainYear? SampleYear(PlanetTile tile, Tile data, WeatherChoice[] choices)
+    private static RainYear? SampleYear(PlanetTile tile, Tile data, WeatherChoice[] choices, bool rainDisabled)
     {
         const int interval = GenDate.TicksPerHour * 2;
         const int years = 5;
@@ -120,6 +136,14 @@ internal static class TileRain
         if (!RainEstimate.TryYear(choices, baseline, interval, quarter, absent, absentMonths, start) ||
             !RainEstimate.TryYear(choices, local, interval, quarter, adjusted, localMonths, start))
             return null;
+        // No eligible samples normally means uncertain thaw dates. A settings
+        // veto on every rain choice instead gives a known zero in both years.
+        if (rainDisabled)
+        {
+            foreach (var periods in new[] { absent, adjusted, absentMonths, localMonths })
+                for (int i = 0; i < periods.Length; i++)
+                    periods[i] = periods[i] with { Reliable = true };
+        }
         return new(Array.AsReadOnly(absent), Array.AsReadOnly(adjusted),
             Array.AsReadOnly(absentMonths), Array.AsReadOnly(localMonths));
     }

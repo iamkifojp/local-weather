@@ -20,10 +20,19 @@ public static partial class LandingAndWeatherSteps
     private static readonly List<string> observedRowLabels = [];
     private static bool observedFrame;
     private static bool hover;
-    // Simulate a hover only during the first Terrain label, without moving the OS pointer.
+    private static bool embark;
+    private static Rect? biomeTarget;
+
+    private static void CaptureBiomeTarget(Rect __0, TipSignal __1)
+    {
+        if (observedListing != null && observedLabels.Count == 0 &&
+            __1.text?.Contains("Left click: include") == true)
+            biomeTarget = __0;
+    }
+
     private static void HoverLine(ref bool __result)
     {
-        if (hover && observedListing != null && observedLabels.Count == 0)
+        if (hover && observedListing != null && observedLabels.Count == (embark ? 1 : 0))
             __result = true;
     }
     private static Rect tooltipRect;
@@ -61,6 +70,8 @@ public static partial class LandingAndWeatherSteps
     private static async Task CheckWeatherLineAtScales(PickleContext ctx, string stage)
     {
         Harmony probe = new("localweather.tests.terrain-order");
+        embark = ModsConfig.IsActive("kechna.rimembark");
+        var region = AccessTools.Method(typeof(TooltipHandler), nameof(TooltipHandler.TipRegion), [typeof(Rect), typeof(TipSignal)]);
         var mouse = AccessTools.Method(typeof(Mouse), nameof(Mouse.IsOver), [typeof(Rect)]);
         var tip = AccessTools.Method(typeof(ActiveTip), nameof(ActiveTip.DrawTooltip));
         var draw = AccessTools.DeclaredMethod(typeof(WITab_Terrain), "DrawScrollContents");
@@ -72,6 +83,7 @@ public static partial class LandingAndWeatherSteps
         UiSteps ui = new();
         try
         {
+            if (embark) probe.Patch(region, prefix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(CaptureBiomeTarget)));
             probe.Patch(tip, prefix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(CaptureTip)));
             probe.Patch(draw, prefix: begin, postfix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(EndWeatherLineCapture)));
             probe.Patch(mouse, postfix: new HarmonyMethod(typeof(LandingAndWeatherSteps), nameof(HoverLine)));
@@ -110,6 +122,8 @@ public static partial class LandingAndWeatherSteps
                         tooltipRect.xMax <= UI.screenWidth && tooltipRect.yMax <= UI.screenHeight &&
                         tooltipText!.Contains("Decembary") && tooltipText.Contains("first eight days"),
                         $"Tooltip {tooltipRect} at {scale}% on {UI.screenWidth}x{UI.screenHeight}: {tooltipText}");
+                    if (ModsConfig.IsActive("vanillaexpanded.vee"))
+                        ctx.Assert(tooltipText!.Contains("Events can temporarily override"), "Missing VEE note");
                     await ui.TakeScreenshot(ctx, $"tooltip-{stage}-{site}-{scale}");
                     hover = false;
                 }
@@ -132,6 +146,7 @@ public static partial class LandingAndWeatherSteps
         finally
         {
             hover = false;
+            if (embark) probe.Unpatch(region, HarmonyPatchType.All, probe.Id);
             probe.Unpatch(mouse, HarmonyPatchType.All, probe.Id);
             probe.Unpatch(tip, HarmonyPatchType.All, probe.Id);
             probe.Unpatch(draw, HarmonyPatchType.All, probe.Id);
@@ -165,12 +180,12 @@ public static partial class LandingAndWeatherSteps
     private static void CheckLabels(PickleContext ctx, PlanetTile tile, string? expected, bool contains, string stage)
     {
         string description = tile.Tile.PrimaryBiome.description;
-        int descriptionIndex = expected == null ? 0 : 1;
+        int descriptionIndex = expected == null || embark ? 0 : 1;
         ctx.Assert(observedLabels.Count > descriptionIndex && observedLabels[descriptionIndex].Text == description,
             $"Expected the biome description at index {descriptionIndex} ({stage}). First label: '{observedLabels[0].Text}'.");
         if (expected != null)
         {
-            var (text, area) = observedLabels[0];
+            var (text, area) = observedLabels[embark ? 1 : 0];
             ctx.Assert(text.StartsWith("Local weather: "), $"Missing weather prefix on '{text}'.");
             if (!contains)
                 expected = "LocalWeather_TerrainLine".Translate(expected);
@@ -180,8 +195,11 @@ public static partial class LandingAndWeatherSteps
                 $"Wrong range visibility on '{text}' ({stage}).");
             if (numbers && !contains) expected = RainText.WithRange(expected, year!);
             ctx.Assert(contains ? text.Contains(expected) : text == expected, $"Expected '{expected}', got '{text}' ({stage}).");
-            ctx.Assert(area.yMin == 0f && area.yMax <= 50f,
-                $"Expected the weather line at the top of the unscrolled listing ({stage}). Local rect {area}.");
+            ctx.Assert(area.height <= 50f && (embark ? area.yMin >= observedLabels[0].Area.yMax : area.yMin == 0f),
+                $"Unexpected weather position ({stage}). Local rect {area}.");
+            if (embark && stage.StartsWith("landing"))
+                ctx.Assert(biomeTarget is Rect target && target.width > 0 && target.height > 0 && !area.Overlaps(target),
+                    $"Rim Embark biome target {biomeTarget} must be present and clear of {area} ({stage}).");
             ctx.Assert(observedLabels.Count(row => row.Text == text) == 1, $"The weather line was drawn more than once ({stage}).");
         }
 
@@ -197,6 +215,7 @@ public static partial class LandingAndWeatherSteps
 
     private static void BeginWeatherLineCapture(Listing_Standard __0)
     {
+        biomeTarget = null;
         observedListing = __0;
         observedLabels.Clear();
         observedRowLabels.Clear();

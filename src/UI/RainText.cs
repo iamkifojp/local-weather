@@ -61,6 +61,7 @@ internal static class RainText
 
     internal static string? Notice(RainYear year, int start, bool wet, string colony)
     {
+        if (year.SeasonalRainDisabled) return null;
         double? current = Half(year, start);
         double? previous = Half(year, start + 6);
         if (current is not double now || previous is not double then)

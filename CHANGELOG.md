@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Restored typical rain numbers and eligible season notices with Vanilla Events Expanded and ReGrowth 2. The tooltip explains event overrides and names unsupported weather mods. Disabled weathers now count as zero weight. With Rim Embark loaded, the weather line sits below the biome description so the biome filter no longer covers it.
+- On 15 December 2026, 3,570 pure checks and nine applicable windowed Pickle scenarios passed, including the three mods together, Terrain at three scales, settings and Core and Odyssey notices. [Task 12b follow-up](IMPLEMENTATION_PLAN.md#task-12b-follow-up--awaiting-review--15-december-2026--codex)
+
 - Added windowed Core and Odyssey tests for caravan settlement, camping and live thunderstorms. On 15 December 2026 both map types used normal opening weather and temperatures, then local effects applied by tick 60. Verified early snow expiry, rain transitions, live odds and 25 lightning strikes per final storm. All eight selected scenarios and 3,570 pure checks passed. No gameplay changes. [Task 12b part 3 handoff](IMPLEMENTATION_PLAN.md#task-12b-part-3--accepted--15-december-2026--codex)
 
 - Terrain’s weather tooltip shows typical rain time and equivalent days by quadrum. Uncertain quadrums keep words. Colonies announce distinct wet and dry seasons when their local summer phase changes sign. The comparison uses the six twelfths on each side of that crossing and switches to words when either half is uncertain. Terrain shows the lowest and highest reliable quadrum percentages when all four are available. The notice setting defaults to on. Messages leave no archive entry.

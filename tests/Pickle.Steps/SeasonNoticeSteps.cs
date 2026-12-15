@@ -9,6 +9,8 @@ using RimWorld.Planet;
 using RimWorks.Pickle;
 using RimWorks.Pickle.Vanilla;
 using Verse;
+using EventsPatch = VEE.VEE_WeatherDecider_CurrentWeatherCommonality_Patch;
+using GrowthPatch = ReGrowthCore.WeatherDecider_CurrentWeatherCommonality_Patch;
 
 namespace PlanetsmithLocalWeather.Tests;
 
@@ -93,40 +95,93 @@ public static partial class ReleaseMatrixSteps
                 ctx.Assert(variation(t) == Find.World.tileTemperatures.OffsetFromDailyRandomVariation(tile, t),
                     $"Pre-landing daily temperature differs at {tile}, {t}");
         }
+        // Balanced fixtures from the accepted 12b matrix. Odyssey changes
+        // the candidate weathers and therefore the rounded shares.
+        bool odyssey = ModsConfig.OdysseyActive;
+        string expectedRange = odyssey ? "13–24%" : "12–24%";
+        int average = odyssey ? 19 : 18;
         PlanetTile mixed = new(10428);
         ctx.Assert(TileWeatherReadout.TryFormat(mixed, mixed.Tile, out string mixedLine, out string tip) && !mixedLine.Contains("%") &&
-            tip.Contains("Aprimay  4%") && tip.Contains("Jugust  6%") && tip.Contains("Septober  3%") &&
+            tip.Contains(odyssey ? "Aprimay  3%" : "Aprimay  4%") &&
+            tip.Contains(odyssey ? "Jugust  5%" : "Jugust  6%") &&
+            tip.Contains(odyssey ? "Septober  2%" : "Septober  3%") &&
             tip.Contains("Decembary  Rain uncertain") && !tip.Contains("yearly average"), tip);
         var year = TileRain.ForTile(mixed)!;
         ctx.Assert(RainText.Notice(year, 1, true, "Hilltown") == "Hilltown enters its wetter half of the year." &&
             RainText.Notice(year, 7, false, "Bayview") == "Bayview enters its drier half of the year.", "Worded notice");
         ctx.Assert(RainText.Notice(TileRain.ForTile(new(39151))!, 1, true, "Control") == null, "Neutral site");
         ctx.Assert(TileWeatherReadout.TryFormat(North, North.Tile, out string range, out string full) &&
-            range.EndsWith(" · rain 12–24% of the time") &&
-            full.Contains("yearly average 18%") && full.Contains("Jugust  24%") && full.Contains("3.6 days") &&
+            range.EndsWith($" · rain {expectedRange} of the time") &&
+            full.Contains($"yearly average {average}%") && full.Contains("Jugust  24%") && full.Contains("3.6 days") &&
             full.Contains("(wetter)") && full.Contains("(drier)"), full);
 
         ctx.Assert(RainText.WithRange("Control", TileRain.ForTile(new(39151))!) ==
-            "Control · rain 18% of the time", "Equal rounded endpoints");
+            $"Control · rain {average}% of the time", "Equal rounded endpoints");
         static RainYear Pair(double share) => new([], [], [], Enumerable.Range(0, 12)
             .Select(i => new Precipitation(i is >= 1 and <= 6 ? share : .10, 0, true)).ToArray());
         ctx.Assert(RainText.Notice(Pair(.15), 1, true, "A") != null &&
             RainText.Notice(Pair(.14999), 1, true, "A") == null &&
             RainText.Notice(Pair(.15), 1, false, "A") == null, "Five-point threshold and direction");
 
+        var events = new Harmony("Kikohi.VanillaEventExpanded");
+        var growth = new Harmony("Helixien.ReGrowthCore");
         var foreign = new Harmony("localweather.tests.other-odds");
+        ctx.Require(!Harmony.GetPatchInfo(oddsMethod).Owners.Any(id =>
+            id == events.Id || id == growth.Id || id == foreign.Id), "Fake patch owners require an isolated profile");
+        var settings = LocalWeatherMod.Settings;
+        var map = Current.Game.FindMap(North);
+        var states = GrowthPatch.Handle.weatherDefStates!;
         try
         {
-            foreign.Patch(oddsMethod, postfix: new HarmonyMethod(typeof(ReleaseMatrixSteps), nameof(OtherOdds)));
-            LocalWeatherMod.Settings.ApplyPreset(WeatherPreset.Realistic);
+            events.Patch(oddsMethod, postfix: new HarmonyMethod(typeof(EventsPatch), nameof(EventsPatch.Postfix)));
+            settings.ApplyPreset(WeatherPreset.Realistic);
             ctx.Assert(TileWeatherReadout.TryFormat(North, North.Tile, out string line, out string words) &&
-                line.Contains("Summer rains") && words == "LocalWeather_TraitStrongSeasonalTip".Translate() &&
-                SeasonNotice.ForMap(Current.Game.FindMap(North), 1, true) == null, "Foreign odds must leave only the trait");
+                line.Contains('%') && words.Contains("Events can temporarily override") &&
+                SeasonNotice.ForMap(map, 1, true) != null, "VEE should preserve typical rain and notices");
+
+            growth.Patch(oddsMethod, postfix: new HarmonyMethod(typeof(GrowthPatch), nameof(GrowthPatch.Postfix)));
+            settings.ResetAll();
+            states["Rain"] = true;
+            var normal = TileRain.ForTile(North)!;
+            ctx.Require(normal != null && RainText.WithRange("", normal).Contains(expectedRange) &&
+                SeasonNotice.ForMap(map, 1, true) != null, "Combined patches with rain enabled");
+            states["Rain"] = false;
+            var reduced = TileRain.ForTile(North)!;
+            ctx.Assert(reduced.Local.Sum(q => q.Rain) < normal!.Local.Sum(q => q.Rain) &&
+                reduced.Absent.Sum(q => q.Rain) < normal.Absent.Sum(q => q.Rain), "Disabling Rain must reduce both estimates");
+            foreach (var def in DefDatabase<WeatherDef>.AllDefsListForReading)
+                if (def.rainRate > 0 && def.snowRate <= 0) states[def.defName] = false;
+            ctx.Assert(TileWeatherReadout.TryFormat(North, North.Tile, out line, out words) &&
+                line.EndsWith("rain 0% of the time") && !line.Contains("Summer rains") &&
+                TileRain.ForTile(North)!.Absent.All(q => q.TypicalRain == 0) &&
+                SeasonNotice.ForMap(map, 1, true) == null, $"All rain disabled: {line}");
+
+            states.Clear();
+            ctx.Assert(TileRain.ForTile(North)!.Local.SequenceEqual(normal!.Local), "Missing keys must restore rain");
+            foreign.Patch(oddsMethod, postfix: new HarmonyMethod(typeof(ReleaseMatrixSteps), nameof(OtherOdds)));
+            settings.ApplyPreset(WeatherPreset.Realistic);
+            ctx.Assert(TileWeatherReadout.TryFormat(North, North.Tile, out line, out words) &&
+                line.Contains("Summer rains") && !line.Contains('%') &&
+                words.Contains("Rain numbers are off because another mod changes weather odds: " + foreign.Id) &&
+                SeasonNotice.ForMap(map, 1, true) == null, $"Unknown odds owner: {words}");
+            foreign.Unpatch(oddsMethod, HarmonyPatchType.All, foreign.Id);
+            GrowthPatch.Handle.weatherDefStates = null;
+            settings.ResetAll();
+            ctx.Assert(TileWeatherReadout.TryFormat(North, North.Tile, out line, out words) &&
+                !line.Contains('%') && words.Contains(growth.Id) && TileRain.ForTile(North) == null,
+                $"Unreadable ReGrowth settings: {words}");
+            GrowthPatch.Handle.weatherDefStates = states;
+            events.Patch(oddsMethod, postfix: new HarmonyMethod(typeof(ReleaseMatrixSteps), nameof(OtherOdds)));
+            settings.ApplyPreset(WeatherPreset.Realistic);
+            ctx.Assert(TileRain.ForTile(North) == null, "A known owner with another patch must fail closed");
         }
         finally
         {
-            foreign.Unpatch(oddsMethod, HarmonyPatchType.All, foreign.Id);
-            LocalWeatherMod.Settings.ResetAll();
+            GrowthPatch.Handle.weatherDefStates = states;
+            states.Clear();
+            foreach (var owner in new[] { foreign, growth, events })
+                owner.Unpatch(oddsMethod, HarmonyPatchType.All, owner.Id);
+            settings.ResetAll();
         }
     }
 
@@ -156,8 +211,9 @@ public static partial class ReleaseMatrixSteps
         var notices = Notices();
         ctx.Require(notices.Length == 2, $"Expected both colonies at {start}: {string.Join(", ", notices)}");
         int end = Crossing(start, north.Tile);
-        CheckMap(north, northWet, "Hilltown", 22, 14);
-        CheckMap(south, !northWet, "Bayview", 17, 10);
+        CheckMap(north, northWet, "Hilltown", 22, ModsConfig.OdysseyActive ? 15 : 14);
+        if (ModsConfig.OdysseyActive) CheckMap(south, !northWet, "Bayview", 11, 6);
+        else CheckMap(south, !northWet, "Bayview", 17, 10);
 
         void CheckMap(Map map, bool wet, string name, int high, int low)
         {

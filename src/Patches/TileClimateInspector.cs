@@ -11,25 +11,30 @@ internal static class TileClimateInspector
 {
     private static bool warnedPreview;
     private static Func<WITab, PlanetTile>? selectedTile;
-    private static bool hasTopWeatherLine;
+    private static bool hasWeatherLine;
 
     internal static void Install(Harmony harmony)
     {
         try
         {
-            var target = AccessTools.DeclaredMethod(typeof(WITab_Terrain), "DrawScrollContents",
+            // Rim Embark hit-tests the biome title at listing-local y=0. Use the
+            // next section boundary so the description occupies that space.
+            bool embark = ModsConfig.IsActive("kechna.rimembark");
+            var target = embark ? AccessTools.DeclaredMethod(typeof(WITab_Terrain), "ListGeometricDetails",
+                [typeof(Listing_Standard), typeof(Tile), typeof(PlanetTile)]) :
+                AccessTools.DeclaredMethod(typeof(WITab_Terrain), "DrawScrollContents",
                 [typeof(Listing_Standard), typeof(Rect)]);
-            if (target is not { IsStatic: false } || target.ReturnType != typeof(void))
-                throw new MissingMethodException(typeof(WITab_Terrain).FullName, "DrawScrollContents");
+            if (target == null || target.IsStatic != embark || target.ReturnType != typeof(void))
+                throw new MissingMethodException(typeof(WITab_Terrain).FullName, embark ? "ListGeometricDetails" : "DrawScrollContents");
 
-            selectedTile = AccessTools.MethodDelegate<Func<WITab, PlanetTile>>(
+            if (!embark) selectedTile = AccessTools.MethodDelegate<Func<WITab, PlanetTile>>(
                 AccessTools.DeclaredPropertyGetter(typeof(WITab), "SelPlanetTile"));
-            harmony.Patch(target, prefix: new HarmonyMethod(typeof(TileClimateInspector), nameof(PrependWeatherLine)));
-            hasTopWeatherLine = true;
+            harmony.Patch(target, prefix: new HarmonyMethod(typeof(TileClimateInspector), embark ? nameof(AfterDescription) : nameof(PrependWeatherLine)));
+            hasWeatherLine = true;
         }
         catch (Exception exception)
         {
-            Log.Warning($"[Planetsmith Local Weather] Terrain weather line could not move above the biome description. {exception.Message}");
+            Log.Warning($"[Planetsmith Local Weather] Terrain weather line could not move to its usual position. {exception.Message}");
         }
 
         try
@@ -51,23 +56,38 @@ internal static class TileClimateInspector
         }
     }
 
-    private static void PrependWeatherLine(WITab_Terrain __instance, Listing_Standard __0)
+    private static void PrependWeatherLine(WITab_Terrain __instance, Listing_Standard __0) =>
+        DrawWeatherLine(__0, default, __instance);
+
+    private static void AfterDescription(Listing_Standard __0, PlanetTile __2) =>
+        DrawWeatherLine(__0, __2, null);
+
+    private static void DrawWeatherLine(Listing_Standard listing, PlanetTile tile, WITab? tab)
     {
-        if (!hasTopWeatherLine || !LocalWeatherMod.Settings.ShowWeatherPreview)
+        if (!hasWeatherLine || !LocalWeatherMod.Settings.ShowWeatherPreview)
             return;
 
         try
         {
-            PlanetTile tile = selectedTile!(__instance);
+            if (tab != null) tile = selectedTile!(tab);
             if (tile.Valid && TileWeatherReadout.TryFormat(tile, tile.Tile, out string text, out string tooltip))
             {
-                __0.Label(text, tipSignal: tooltip.Length > 0 ? new TipSignal(tooltip) : null);
-                __0.Gap(4f);
+                if (tab == null)
+                {
+                    // Even a modded biome with an empty description must clear the title.
+                    var previous = Text.Font;
+                    float height;
+                    try { Text.Font = GameFont.Medium; height = Text.LineHeight; }
+                    finally { Text.Font = previous; }
+                    if (listing.CurHeight < height) listing.Gap(height - listing.CurHeight);
+                }
+                listing.Label(text, tipSignal: tooltip.Length > 0 ? new TipSignal(tooltip) : null);
+                listing.Gap(4f);
             }
         }
         catch (Exception exception)
         {
-            hasTopWeatherLine = false;
+            hasWeatherLine = false;
             WarnPreview(exception);
         }
     }
@@ -79,7 +99,7 @@ internal static class TileClimateInspector
         {
             if (LocalWeatherMod.Settings.ShowWeatherPreview)
             {
-                if (!hasTopWeatherLine && TileWeatherReadout.TryFormat(__1, __2, out string weather, out string tip, rainFogOnly: true))
+                if (!hasWeatherLine && TileWeatherReadout.TryFormat(__1, __2, out string weather, out string tip, rainFogOnly: true))
                     listing.LabelDouble("LocalWeather_TileLabel".Translate(), weather, tip);
 
                 if (TileWeatherReadout.TryFormatSwing(__1, __2, out string swingText, out string swingTip))
