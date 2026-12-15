@@ -517,6 +517,22 @@ void Quadrums()
     var rare = liquid with { Weight = 0.01, MinTicks = 1, MaxTicks = 1 };
     Check(Run([clear with { MinTicks = 1, MaxTicks = 1 }, rare], brief), "Rare intermittent rain");
     Check(result[0].Rain is > 0 and < 0.02 && result[0].TypicalRain == null, "Intermittent small share uses words");
+    // Local midnight one tick before an absolute twelfth boundary, with two-tick
+    // intervals. The first rain sample splits between the last and first months
+    // when the local year starts one tick before the absolute year.
+    var months = new Precipitation[12];
+    var shifted = Enumerable.Repeat(cold, 24).ToArray();
+    shifted[0] = warm;
+    WeatherChoice[] instant = [liquid with { MinTicks = 2, MaxTicks = 2 },
+        frozen with { MinTicks = 2, MaxTicks = 2 }];
+    var original = new Precipitation[4];
+    Check(RainEstimate.TryYear(instant, shifted, 2, 6, original), "Quadrums alone");
+    Check(RainEstimate.TryYear(instant, shifted, 2, 6, result, months, 47), "Offset twelfths");
+    Check(original.SequenceEqual(result), "Twelfths leave quadrums unchanged");
+    Near(months[0].Rain, .25, 1e-12, "Rain after absolute New Year");
+    Near(months[11].Rain, .25, 1e-12, "Rain before absolute New Year");
+    Check(months.All(m => m.TypicalRain == null), "Sparse months are withheld");
+    Check(!RainEstimate.TryYear(instant, shifted, 2, 6, result, new Precipitation[11]), "Missing twelfth");
     Check(!Run([rain], constant), "No legal successor");
     Check(!Run([clear], []), "Missing temperatures");
     Check(!Run([clear with { Weight = double.NaN }], constant), "Bad odds");

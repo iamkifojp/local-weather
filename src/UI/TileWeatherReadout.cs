@@ -155,6 +155,7 @@ internal static class TileWeatherReadout
             tooltipText = tooltipText.Length == 0 ? RainText.Tooltip(year) : $"{tooltipText}\n\n{RainText.Tooltip(year)}";
 
         string line = "LocalWeather_TerrainLine".Translate(valueText);
+        if (year != null) line = RainText.WithRange(line, year);
         if (world != null && tileData != null)
         {
             cachedWorld = new System.WeakReference<World>(world);

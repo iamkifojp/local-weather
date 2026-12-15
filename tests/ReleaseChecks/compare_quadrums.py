@@ -12,7 +12,7 @@ SITES = {**ORIGINAL, "wet_900": 79912, "wet_1200": 13726, "wet_1600": 99466,
          "wet_2000": 91324, "mild_1100": 62884}
 
 PRESETS = ("ApiOnly", "Gentle", "Balanced", "Realistic", "Extreme")
-SEEDS = range(953100, 953300)
+SEEDS = range(967100, 967300)
 LIMIT = 2.00
 QUADRUMS = ("Aprimay", "Jugust", "Septober", "Decembary")
 
@@ -35,8 +35,13 @@ def load(directory, filename, presets, odyssey):
             key += (row["Seed"],)
             if row["Odyssey"] != odyssey or row["TotalTicks"] != [5 * 900000] * 4:
                 raise ValueError(f"{path}: incorrect DLC or duration for {key}")
-            for q, total in enumerate(row["TotalTicks"]):
-                rain, snow = row["RainTicks"][q], row["SnowTicks"][q]
+            if row["HalfTicks"] != [5 * 1800000] * 2:
+                raise ValueError(f"{path}: incorrect half-year duration for {key}")
+            for kind in ("RainTicks", "SnowTicks"):
+                if sum(row[kind]) != sum(row["Half" + kind]):
+                    raise ValueError(f"{path}: unequal annual totals for {key}")
+            for q, total in enumerate(row["TotalTicks"] + row["HalfTicks"]):
+                rain, snow = (row["RainTicks"] + row["HalfRainTicks"])[q], (row["SnowTicks"] + row["HalfSnowTicks"])[q]
                 if min(rain, snow) < 0 or rain + snow > total:
                     raise ValueError(f"{path}: invalid precipitation for {key}")
         if key in rows:
@@ -46,6 +51,24 @@ def load(directory, filename, presets, odyssey):
     if rows.keys() != expected:
         raise ValueError(f"{path}: incomplete or unexpected matrix")
     return rows
+
+
+def periods(year, key, north):
+    quarters = year[key]
+    months = year[key + "Twelfths"]
+    if len(quarters) != 4 or len(months) != 12:
+        raise ValueError("Incomplete year")
+    for kind in ("Rain", "Snow"):
+        if not math.isclose(sum(q[kind] for q in quarters) * 3, sum(m[kind] for m in months), abs_tol=1e-10):
+            raise ValueError("Twelfths changed annual precipitation")
+    halves = []
+    for start in ((1, 7) if north else (7, 1)):
+        group = (months * 2)[start:start + 6]
+        half = {k: sum(m[k] for m in group) / 6 for k in ("Rain", "Snow")}
+        half["Reliable"] = all(m["Reliable"] for m in group)
+        half["TypicalRain"] = half["Rain"] if half["Reliable"] else None
+        halves.append(half)
+    return quarters + halves
 
 
 def compare(control, present, odyssey, misses):
@@ -60,16 +83,18 @@ def compare(control, present, odyssey, misses):
     words = set()
     raw_misses = 0
     for site, tile in SITES.items():
-        baseline = predictions["ApiOnly", site]["Year"]["Absent"]
+        north = absent["Absent", site, SEEDS.start]["Latitude"] > 0
+        baseline = periods(predictions["ApiOnly", site]["Year"], "Absent", north)
         for preset in PRESETS:
             year = predictions[preset, site]["Year"]
-            if preset == "ApiOnly" and year["Local"] != baseline:
+            if preset == "ApiOnly" and periods(year, "Local", north) != baseline:
                 raise ValueError(f"{tile}: API-only estimate changed")
-            for q in range(4):
-                if year["Absent"][q]["Reliable"] != baseline[q]["Reliable"]:
+            control_year = periods(year, "Absent", north)
+            for q in range(6):
+                if control_year[q]["Reliable"] != baseline[q]["Reliable"]:
                     raise ValueError(f"{tile}: absent fallback depends on {preset}")
                 for kind in ("Rain", "Snow"):
-                    if not math.isclose(year["Absent"][q][kind], baseline[q][kind], abs_tol=1e-6):
+                    if not math.isclose(control_year[q][kind], baseline[q][kind], abs_tol=1e-6):
                         raise ValueError(f"{tile}: absent prediction depends on {preset}")
             for seed in SEEDS:
                 row = trials[preset, site, seed]
@@ -81,8 +106,8 @@ def compare(control, present, odyssey, misses):
 
         for preset in ("Absent", *PRESETS):
             rows = absent if preset == "Absent" else trials
-            estimate = baseline if preset == "Absent" else predictions[preset, site]["Year"]["Local"]
-            for q, name in enumerate(QUADRUMS):
+            estimate = baseline if preset == "Absent" else periods(predictions[preset, site]["Year"], "Local", north)
+            for q, name in enumerate(QUADRUMS + ("Warm", "Cool")):
                 reportable = estimate[q]["TypicalRain"]
                 expected = estimate[q]["Rain"] if estimate[q]["Reliable"] else None
                 if reportable != expected:
@@ -91,8 +116,9 @@ def compare(control, present, odyssey, misses):
                     words.add((tile, preset, name))
                 values = []
                 for kind in ("Rain", "Snow"):
-                    measured = sum(rows[preset, site, seed][kind + "Ticks"][q] for seed in SEEDS)
-                    actual = 100 * measured / (len(SEEDS) * 5 * 900000)
+                    field = ("Half" if q >= 4 else "") + kind + "Ticks"
+                    measured = sum(rows[preset, site, seed][field][q % 4] for seed in SEEDS)
+                    actual = 100 * measured / (len(SEEDS) * 5 * (1800000 if q >= 4 else 900000))
                     predicted = 100 * estimate[q][kind]
                     if not 0 <= predicted <= 100:
                         raise ValueError(f"{tile}: invalid {kind} estimate")

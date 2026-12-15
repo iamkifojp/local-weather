@@ -1,10 +1,19 @@
 """Boundary cases for the unrounded percentage-point and ratio checks."""
 import unittest
 
-from compare_quadrums import fails_rain_limits
+from compare_quadrums import fails_rain_limits, periods
 
 
 class RainLimits(unittest.TestCase):
+    def test_phase_halves_wrap_and_reverse(self):
+        months = [dict(Rain=i / 100, Snow=0, Reliable=i != 0) for i in range(12)]
+        year = {"Local": [dict(Rain=.055, Snow=0)] * 4, "LocalTwelfths": months}
+        warm, cool = periods(year, "Local", True)[4:]
+        self.assertAlmostEqual(warm["TypicalRain"], .035)
+        self.assertAlmostEqual(cool["Rain"], .075)
+        self.assertIsNone(cool["TypicalRain"])
+        self.assertEqual(periods(year, "Local", False)[4:], [cool, warm])
+
     def test_inclusive_limits(self):
         for predicted, actual in [(2, 3), (3, 2), (12, 10), (10, 12)]:
             self.assertFalse(fails_rain_limits(predicted, actual))

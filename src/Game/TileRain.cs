@@ -8,7 +8,8 @@ using Verse;
 
 namespace PlanetsmithLocalWeather;
 
-internal sealed record RainYear(IReadOnlyList<Precipitation> Absent, IReadOnlyList<Precipitation> Local);
+internal sealed record RainYear(IReadOnlyList<Precipitation> Absent, IReadOnlyList<Precipitation> Local,
+    IReadOnlyList<Precipitation> AbsentTwelfths, IReadOnlyList<Precipitation> LocalTwelfths);
 
 internal static class TileRain
 {
@@ -91,6 +92,8 @@ internal static class TileRain
         var local = new ClimateSample[years * year];
         var absent = new Precipitation[4];
         var adjusted = new Precipitation[4];
+        var absentMonths = new Precipitation[12];
+        var localMonths = new Precipitation[12];
         float longitude = Find.WorldGrid.LongLatOf(tile).x;
         int start = GenDate.TicksPerYear - (int)GenDate.LocalTicksOffsetFromLongitude(longitude);
         float swing = TemperatureSwing.ForTile(tile).Factor;
@@ -114,9 +117,10 @@ internal static class TileRain
                 local[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (daily + sun), rain, fog);
             }
         }
-        if (!RainEstimate.TryYear(choices, baseline, interval, quarter, absent) ||
-            !RainEstimate.TryYear(choices, local, interval, quarter, adjusted))
+        if (!RainEstimate.TryYear(choices, baseline, interval, quarter, absent, absentMonths, start) ||
+            !RainEstimate.TryYear(choices, local, interval, quarter, adjusted, localMonths, start))
             return null;
-        return new(Array.AsReadOnly(absent), Array.AsReadOnly(adjusted));
+        return new(Array.AsReadOnly(absent), Array.AsReadOnly(adjusted),
+            Array.AsReadOnly(absentMonths), Array.AsReadOnly(localMonths));
     }
 }

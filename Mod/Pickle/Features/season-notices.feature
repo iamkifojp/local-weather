@@ -11,6 +11,11 @@ Feature: Typical rain and local season changes
     Then the wet season notice does not repeat
     And no errors were logged
 
+  Scenario: Moderate monsoons in both hemispheres
+    Given the main menu is open
+    Then both moderate monsoon colonies agree with the HUD throughout the year
+    And no errors were logged
+
   @requires:Odyssey
   Scenario: A permanent weather condition leaves the old Terrain wording intact
     Given the main menu is open

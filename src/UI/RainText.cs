@@ -9,12 +9,12 @@ internal static class RainText
 {
     private static int Percent(double share) => (int)Math.Round(100 * share, MidpointRounding.AwayFromZero);
 
-    private static double? Half(RainYear year, int start) =>
+    private static double? QuadrumPair(RainYear year, int start) =>
         (year.Local[start].TypicalRain + year.Local[start + 1].TypicalRain) / 2;
 
     internal static string Tooltip(RainYear year)
     {
-        double? annual = (Half(year, 0) + Half(year, 2)) / 2;
+        double? annual = (QuadrumPair(year, 0) + QuadrumPair(year, 2)) / 2;
         StringBuilder text = new("LocalWeather_TypicalRain".Translate().ToString());
         if (annual.HasValue)
             text.Append(" ").Append("LocalWeather_AnnualRain".Translate(Percent(annual.Value)).ToString());
@@ -38,17 +38,39 @@ internal static class RainText
         return text.Append("\n\n").Append("LocalWeather_RainLimits".Translate().ToString()).ToString();
     }
 
-    internal static string? Notice(RainYear year, bool firstHalf, bool northern, string colony)
+    internal static string WithRange(string line, RainYear year)
     {
-        double? current = Half(year, firstHalf ? 0 : 2);
-        double? previous = Half(year, firstHalf ? 2 : 0);
-        if (current is not double now || previous is not double then)
-            return (firstHalf == northern ? "LocalWeather_WetStart" : "LocalWeather_DryStart").Translate(colony);
+        int low = 100, high = 0;
+        foreach (var quarter in year.Local)
+        {
+            if (quarter.TypicalRain is not double share) return line;
+            int value = Percent(share);
+            low = Math.Min(low, value);
+            high = Math.Max(high, value);
+        }
+        return "LocalWeather_TerrainRain".Translate(line.TrimEnd('.'), low == high ? low.ToString() : $"{low}–{high}");
+    }
 
-        // Allow for binary subtraction at exactly five percentage points.
-        if (Math.Abs(now - then) + 1e-12 < 0.05)
+    private static double? Half(RainYear year, int start)
+    {
+        double? sum = 0;
+        for (int i = 0; i < 6; i++)
+            sum += year.LocalTwelfths[(start + i) % 12].TypicalRain;
+        return sum / 6;
+    }
+
+    internal static string? Notice(RainYear year, int start, bool wet, string colony)
+    {
+        double? current = Half(year, start);
+        double? previous = Half(year, start + 6);
+        if (current is not double now || previous is not double then)
+            return (wet ? "LocalWeather_WetStart" : "LocalWeather_DryStart").Translate(colony);
+
+        // Never announce a direction opposite the live modifier. Allow for
+        // binary subtraction at exactly five percentage points.
+        if ((wet ? now - then : then - now) + 1e-12 < 0.05)
             return null;
-        return (now > then ? "LocalWeather_WetChange" : "LocalWeather_DryChange")
+        return (wet ? "LocalWeather_WetChange" : "LocalWeather_DryChange")
             .Translate(colony, Percent(now), Percent(then));
     }
 }

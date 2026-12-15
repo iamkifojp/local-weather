@@ -100,7 +100,8 @@ internal static class ElapsedWeatherMatrix
 
     // Separate from the historical half-year gate, which keeps its original seeds and rain definition.
     internal sealed record QuadrumRow(string Preset, string Site, int Tile, string Biome, float Longitude,
-        float Latitude, bool Odyssey, int Seed, int StartAbsTick, int[] TotalTicks, int[] RainTicks, int[] SnowTicks);
+        float Latitude, bool Odyssey, int Seed, int StartAbsTick, int[] TotalTicks, int[] RainTicks, int[] SnowTicks,
+        int[] HalfTicks, int[] HalfRainTicks, int[] HalfSnowTicks);
 
     internal static List<QuadrumRow> MeasureQuadrums(string preset, Dictionary<string, Map> maps)
     {
@@ -125,20 +126,23 @@ internal static class ElapsedWeatherMatrix
                 rainCooldownField.SetValue(decider, 0);
                 // Incident-free temperatures and calendar boundaries are identical across seeds.
                 float[] outdoor = new float[steps];
-                int[] quadrums = new int[steps];
+                int[] quadrums = new int[steps], halves = new int[steps];
                 for (int i = 0; i < steps; i++)
                 {
                     int tick = start + i * StepTicks;
                     outdoor[i] = map.Biome.constantOutdoorTemperature ?? temperatures.OutdoorTemperatureAt(map.Tile, tick);
+                    // Use the game phase independently of the estimator's twelfth indexes.
+                    halves[i] = GenTemperature.OffsetFromSeasonCycle(tick + StepTicks / 2, map.Tile) > 0 ? 0 : 1;
                     quadrums[i] = (int)GenDate.Quadrum(tick, location.x);
                 }
 
-                for (int seed = 953100; seed < 953300; seed++)
+                for (int seed = 967100; seed < 967300; seed++)
                 {
                     using var state = Rand.Block(seed);
                     temperatures.ClearCaches();
                     manager.curWeather = WeatherDefOf.Clear;
                     int[] total = new int[4], rain = new int[4], snow = new int[4];
+                    int[] half = new int[2], halfRain = new int[2], halfSnow = new int[2];
                     int step = 0;
                     while (step < steps)
                     {
@@ -150,6 +154,10 @@ internal static class ElapsedWeatherMatrix
                         int began = step;
                         do
                         {
+                            int h = halves[step];
+                            half[h] += StepTicks;
+                            if (weather.snowRate > 0) halfSnow[h] += StepTicks;
+                            else if (weather.rainRate > 0) halfRain[h] += StepTicks;
                             int q = quadrums[step++];
                             total[q] += StepTicks;
                             if (weather.snowRate > 0) snow[q] += StepTicks;
@@ -160,7 +168,7 @@ internal static class ElapsedWeatherMatrix
                             (manager.curWeatherAge <= (int)(duration * 0.25f) || weather.temperatureRange.Includes(outdoor[step])));
                     }
                     rows.Add(new(preset, site, map.Tile.tileId, map.Biome.defName, location.x, location.y,
-                        ModsConfig.OdysseyActive, seed, start, total, rain, snow));
+                        ModsConfig.OdysseyActive, seed, start, total, rain, snow, half, halfRain, halfSnow));
                 }
             }
             finally

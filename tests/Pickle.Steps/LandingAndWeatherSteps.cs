@@ -265,7 +265,7 @@ public static partial class LandingAndWeatherSteps
         {
             ctx.Assert(TileWeatherReadout.TryFormat(siteMonsoon, siteMonsoon.Tile, out string monsoonValue, out string monsoonTip),
                 "Expected landing traits on the high-monsoon tropical site.");
-            ctx.Assert(monsoonValue == "LocalWeather_TerrainLine".Translate("LocalWeather_TraitStrongSeasonal".Translate()) &&
+            ctx.Assert(monsoonValue.StartsWith("LocalWeather_TerrainLine".Translate("LocalWeather_TraitStrongSeasonal".Translate())) &&
                        monsoonTip.StartsWith("LocalWeather_TraitStrongSeasonalTip".Translate()) && monsoonTip.Contains("Typical time raining"),
                 $"Unexpected monsoon landing traits: '{monsoonValue}' / '{monsoonTip}'.");
 
@@ -285,7 +285,7 @@ public static partial class LandingAndWeatherSteps
                 bool hasRow = TileWeatherReadout.TryFormatSwing(tile, tile.Tile, out _, out string rowTip);
                 ctx.Assert(hasRow == (key != "LocalWeather_TraitNeutral") &&
                     TileWeatherReadout.TryFormat(tile, tile.Tile, out string line, out string tip) &&
-                    line == "LocalWeather_TerrainLine".Translate(key.Translate()) && tip.StartsWith(rowTip),
+                    line.StartsWith("LocalWeather_TerrainLine".Translate(key.Translate()).ToString().TrimEnd('.')) && tip.StartsWith(rowTip),
                     $"Expected {key} and matching tooltip on {tile}.");
                 ctx.Assert(!TileWeatherReadout.TryFormat(tile, tile.Tile, out _, out _, rainFogOnly: true),
                     $"Fallback should omit the weather row on {tile}.");
@@ -313,11 +313,11 @@ public static partial class LandingAndWeatherSteps
             // Independent feature toggles must immediately update the landing preview.
             Settings.SeasonalRain = false;
             ctx.Assert(TileWeatherReadout.TryFormat(siteMonsoon, siteMonsoon.Tile, out string rainOff, out _) &&
-                rainOff == "LocalWeather_TerrainLine".Translate("LocalWeather_TraitSmallerSwing".Translate()),
+                rainOff.StartsWith("LocalWeather_TerrainLine".Translate("LocalWeather_TraitSmallerSwing".Translate())),
                 "Disabling seasonal rain should reveal the smaller temperature swing at the monsoon site.");
             ctx.Assert(TileWeatherReadout.TryFormat(coastalFogTile, coastalFogTile.Tile, out string fogOnlyValue, out _),
                 "Disabling seasonal rain must keep coastal fog traits.");
-            ctx.Assert(fogOnlyValue == "LocalWeather_TerrainLine".Translate("LocalWeather_TraitCoastalFog".Translate()),
+            ctx.Assert(fogOnlyValue.StartsWith("LocalWeather_TerrainLine".Translate("LocalWeather_TraitCoastalFog".Translate())),
                 $"Expected fog-only text when rain is off, got '{fogOnlyValue}'.");
 
             Settings.SeasonalRain = true;

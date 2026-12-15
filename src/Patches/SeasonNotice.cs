@@ -21,8 +21,8 @@ internal static class SeasonNotice
         catch (Exception error) { Disable(error); }
     }
 
-    // The game advances the clock before this callback. Longitude offsets are whole
-    // hours, so only an hour boundary can be midnight. Loading never invokes a tick.
+    // Compare adjacent ticks of the same clock as the HUD. A reload has no
+    // previous session state to restore and cannot replay an earlier crossing.
     internal static void AfterTick()
     {
         if (disabled || LocalWeatherMod.Settings is not { SeasonNotices: true, RainActive: true })
@@ -30,30 +30,34 @@ internal static class SeasonNotice
         try
         {
             int tick = GenTicks.TicksAbs;
-            if (tick % GenDate.TicksPerHour != 0) return;
+            if (tick <= 0) return;
             var maps = Find.Maps;
             for (int i = 0; i < maps.Count; i++)
             {
                 var map = maps[i];
-                if (!map.IsPlayerHome || !TileClimateReader.TryGetRootSurface(map.Tile, out _, out _))
+                if (!map.IsPlayerHome ||
+                    !WeatherOdds.TryGetSummerPhase(map.Tile, tick - 1, out float before) ||
+                    !WeatherOdds.TryGetSummerPhase(map.Tile, tick, out float now) ||
+                    (before >= 0) == (now >= 0))
                     continue;
-                long local = tick + GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(map.Tile).x);
-                if (local % (GenDate.TicksPerYear / 2) != 0) continue;
-                if (ForMap(map, local % GenDate.TicksPerYear == 0) is string text)
+
+                // The game's float cosine can cross a few ticks either side of the boundary.
+                const int twelfth = GenDate.TicksPerYear / 12;
+                int start = (tick % GenDate.TicksPerYear + twelfth / 2) / twelfth % 12;
+                if (ForMap(map, start, now >= 0) is string text)
                     Messages.Message(text, MessageTypeDefOf.NeutralEvent, historical: false);
             }
         }
         catch (Exception error) { Disable(error); }
     }
 
-    internal static string? ForMap(Map map, bool firstHalf)
+    internal static string? ForMap(Map map, int start, bool wet)
     {
         var tile = map.Tile;
         if (!TileWeatherReadout.TryEvaluate(tile, tile.Tile, out var preview) ||
             preview.Rain == RainPreviewKind.None || TileRain.ForTile(tile) is not { } year)
             return null;
-        return RainText.Notice(year, firstHalf, GenTemperature.SeasonalShiftAmplitudeAt(tile) > 0,
-            map.Parent.LabelCap);
+        return RainText.Notice(year, start, wet, map.Parent.LabelCap);
     }
 
     private static void Disable(Exception error)

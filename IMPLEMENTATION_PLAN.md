@@ -90,7 +90,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
-| 12b | 12a | **Part 1 accepted · [Part 2 passed, awaiting review](#task-12b-part-2--passed-awaiting-review--15-december-2026--codex) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
+| 12b | 12a | **Part 1 accepted · [Part 2 fixed, awaiting review](#task-12b-part-2--passed-awaiting-review--15-december-2026--codex) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
 | 12c | 12b | **Direction settled, build not approved.** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
 
 ## 6. Calculation and hook details
@@ -893,6 +893,42 @@ source "$base/parity.sh" > "$base/parity.txt"
 ```
 
 **Gate · 15 December 2026.** Four Release builds, 3,563 pure checks, three Python tests and all 28 windowed runs passed with no skips, flakes or logged errors. Four new profile checks, ten lifecycle runs, eight Core regressions and six settlement runs. All four parity comparisons matched across three worlds, including Location Matters with zero TemperateForest weight. Warnings included Steam and shutdown messages, a missing pawn relation, the injected patch failures and an unresolved LayoutRoom_0 reference in Odyssey both with and without Local Weather. The 528-row calibration, Windows, survival, unrelated compatibility packs and whole-tick timing were outside this display and notice gate.
+
+**Claude review of `02f23d5` · 15 December 2026.** Tooltip accepted. Calendar notices contradicted the HUD on 53393 (phase −0.5 on 1 Aprimay). Scope includes RainEstimate, TileRain, notice, Terrain, keyed strings, pure and Pickle tests, matrix comparator and handoff. Before measurement, retain the part 1 limits per unrounded half and quadrum (≤2 points and ratio ≤1.5 unless both below 1%), 11 sites × Core/Odyssey × absent/API only/four gameplay presets, fresh seeds 967100–967299 × five years. Keep the five-point notice threshold.
+
+**Review follow-up · 15 December 2026 · Codex.** This supersedes the calendar trigger and quadrum-pair notice percentages above. [SeasonNotice](src/Patches/SeasonNotice.cs) compares the sign of each home tile’s summer phase on adjacent absolute ticks. Zero belongs to the nonnegative half. No saved flag or catch-up. On this game build the cosine uses absolute time, so opposite hemispheres cross together in opposite directions, independent of longitude. Only after detecting the change do we round to the nearest twelfth boundary to absorb cosine precision error.
+
+[RainEstimate](src/Climate/RainEstimate.cs) accumulates twelve absolute twelfths alongside the original local quadrums, splitting two-hour intervals at odd-hour offsets. [TileRain](src/Game/TileRain.cs) caches both sets for absent and active weather. [RainText](src/UI/RainText.cs) averages six twelfths per half, wrapping through New Year. Any withheld twelfth gives words for both halves. The moderate-or-strong trait requirement still applies and a missing year still suppresses notices. A numerical change must clear five unrounded points in the direction of the HUD. [Terrain](src/UI/TileWeatherReadout.cs) adds the rounded quadrum range, or one percentage when equal, only if all four values are reliable. No changes to the odds, save schema or tooltip wording.
+
+**Fresh evidence.** Same Mac, game, mod order, world, colony size and coordinates as above. [Four windowed runs](.local/phase/matrix.log) used the frozen estimator, [game harness](tests/ReleaseChecks/ElapsedWeatherMatrix.cs) and [comparison](tests/ReleaseChecks/compare_quadrums.py). Each 250-tick occupancy interval is assigned by the game’s phase at its midpoint. All 264 half-years and 528 quadrums passed both limits, including raw values withheld from display. Worst half errors were 0.6001 points in Core and 0.7641 in Odyssey. Worst quadrum errors were 0.9563 and 1.2410 respectively. All 4,400 absent/API-only seed pairs matched. Both quadrum trajectories matched the part 1 JSON exactly for all 110 estimates. [Full results](.local/phase/final.txt).
+
+| Core Balanced | Warm estimate / game | Cool estimate / game | Notice |
+|---|---:|---:|---|
+| 53393 Hilltown | 22.27% / 22.27% | 13.88% / 14.21% | 22% vs 14% |
+| 65731 Bayview | 17.18% / 17.19% | 9.72% / 9.65% | 17% vs 10% |
+
+[Notice tests](tests/Pickle.Steps/SeasonNoticeSteps.cs) check both transitions, both hemispheres, independent colony names, the old local calendar boundaries, settings, API only, reload either side, post-notice removal and zero allocated bytes over 1,000 ordinary two-map checks. At each notice, test the HUD decision every tick under rain-eligible conditions until the next crossing and read the formatted map tooltip hourly plus the last tick. [Terrain checks](tests/Pickle.Steps/TerrainWeatherLineSteps.cs) cover the new suffix at 100%, 125% and 150%, landing and in play, Core and Location Matters. The example wraps to two lines within one visible label. An initial neutral label had a period before the separator and capitalized Rain. Removed the period before appending the suffix. [Screenshots](.local/phase/screenshots/).
+
+**Reproduce** with the isolated [.local/phase profiles](.local/phase/). The four calibration runs preceded UI changes. Estimator and measurement harness hashes stayed frozen. After the main gate, the notice steps replaced the reduced-contrast trial with separate Balanced fixtures and repeated the affected scenarios.
+
+```zsh
+base=.local/phase
+zsh "$base/build.sh" src/LocalWeather.csproj tests/{Pickle.Steps,ConsumerSmoke,Parity.Steps}/*.csproj
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release
+python3 -B tests/ReleaseChecks/test_quadrums.py
+zsh "$base/run.sh" matrix > "$base/matrix.log" 2>&1
+shasum -a 256 -c "$base/frozen.sha256"
+python3 -B tests/ReleaseChecks/compare_quadrums.py "$base"/{absent,matrix-core,odyssey-absent,matrix-odyssey} > "$base/final.txt"
+python3 "$base/identity.py"
+zsh "$base/run.sh" gate > "$base/gate.log" 2>&1
+source "$base/parity.sh" > "$base/parity.txt"
+zsh "$base/notices.sh" > "$base/notices.log" 2>&1
+python3 "$base/reports.py" > "$base/results.txt"
+```
+
+**Results and limits.** Four Release builds, 3,570 pure checks and four Python tests passed. [Windowed index](.local/phase/results.txt) and [raw reports](.local/phase/pickle/) include four calibration passes, 27/28 initial gate passes, four diagnostic passes and three final notice/removal passes. No skips. Balanced moderate rainforest sites 477 (15.58° N, 16.50° E) and 792 (12.82° S, 11.75° E) passed both directions. The [eight Core checks](.local/phase/gate.log) passed and [four settlement comparisons](.local/phase/parity.txt) matched, including Location Matters and zero TemperateForest weight.
+
+The separate Odyssey orbit/pocket removal check [failed once](.local/phase/pickle/pickle-tiokamaz/pickle-reports/summary.json) in RimWorld’s WorldPawnsTick with an out-of-range index. Local Weather was absent. Preserved [the original save](.local/phase/original.rws). Two byte-identical retries passed, though [the second log](.local/phase/pickle/pickle-q0z9l4t1/stdout.log) had an unrelated startup null reference in Prefs.get_UIScale before the scenario. A newly generated Odyssey save and its removal both passed cleanly. See [recheck.sh](.local/phase/recheck.sh) and [results](.local/phase/recheck.log). Cause unconfirmed. No error allowance added. Other logs include Steam and shutdown warnings, a pawn relation warning and intentional hook failure tests. The post-notice two-colony removal passed both times. Windows, survival, other mod packs, physical pointer placement and whole-tick profiling remain outside this fix.
 
 **Next action** is owner review before part 3. No push or release. The two Task 09 gaps stay deferred.
 

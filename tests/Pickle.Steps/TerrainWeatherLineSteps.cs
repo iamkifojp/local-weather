@@ -174,6 +174,11 @@ public static partial class LandingAndWeatherSteps
             ctx.Assert(text.StartsWith("Local weather: "), $"Missing weather prefix on '{text}'.");
             if (!contains)
                 expected = "LocalWeather_TerrainLine".Translate(expected);
+            var year = TileRain.ForTile(tile);
+            bool numbers = year != null && year.Local.All(q => q.TypicalRain.HasValue);
+            ctx.Assert(text.Contains(" · rain ") == numbers && (!stage.Contains("seasonal") || numbers),
+                $"Wrong range visibility on '{text}' ({stage}).");
+            if (numbers && !contains) expected = RainText.WithRange(expected, year!);
             ctx.Assert(contains ? text.Contains(expected) : text == expected, $"Expected '{expected}', got '{text}' ({stage}).");
             ctx.Assert(area.yMin == 0f && area.yMax <= 50f,
                 $"Expected the weather line at the top of the unscrolled listing ({stage}). Local rect {area}.");

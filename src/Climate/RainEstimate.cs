@@ -21,11 +21,12 @@ internal static class RainEstimate
     // Samples run continuously from the start of Aprimay. Use the last quadrum as a
     // lead-in so the first measured interval can include weather from the previous year.
     internal static bool TryYear(WeatherChoice[] choices, ClimateSample[] samples, int interval,
-        int stepsPerQuadrum, Precipitation[] result)
+        int stepsPerQuadrum, Precipitation[] result, Precipitation[]? twelfths = null, int startTick = 0)
     {
         int n = choices.Length;
         if (interval <= 0 || stepsPerQuadrum <= 0 || samples.Length == 0 || n == 0 ||
-            samples.Length % (4L * stepsPerQuadrum) != 0 || result.Length != 4)
+            samples.Length % (4L * stepsPerQuadrum) != 0 || result.Length != 4 ||
+            (twelfths != null && (twelfths.Length != 12 || stepsPerQuadrum % 3 != 0 || startTick < 0)))
             return false;
         foreach (var choice in choices)
             if (!double.IsFinite(choice.Weight) || choice.Weight < 0 ||
@@ -45,7 +46,7 @@ internal static class RainEstimate
         try
         {
             Array.Clear(due, 0, length * n);
-            return Advance(choices, samples, interval, stepsPerQuadrum, length, result, due, invalid);
+            return Advance(choices, samples, interval, stepsPerQuadrum, length, result, due, invalid, twelfths, startTick);
         }
         finally
         {
@@ -55,7 +56,7 @@ internal static class RainEstimate
     }
 
     private static bool Advance(WeatherChoice[] choices, ClimateSample[] samples, int interval, int quarter,
-        int length, Precipitation[] result, double[] due, int[] invalid)
+        int length, Precipitation[] result, double[] due, int[] invalid, Precipitation[]? twelfths, int startTick)
     {
         int n = choices.Length;
         var durations = new (int Normal, int Early)[n * Bins];
@@ -80,8 +81,9 @@ internal static class RainEstimate
         }
 
         double[] weights = new double[n], excluded = new double[n];
-        double[] rain = new double[4], snow = new double[4];
-        int[] eligible = new int[4];
+        var quadrums = new Totals[4];
+        var months = new Totals[12];
+        long monthTicks = (long)quarter * interval / 3;
         double wet = 0, frozen = 0;
         for (int t = 0; t < length; t++)
         {
@@ -129,21 +131,47 @@ internal static class RainEstimate
             }
             if (t < quarter) continue;
             int q = (t - quarter) / quarter % 4;
-            rain[q] += wet;
-            snow[q] += frozen;
-            if (allowsRain) eligible[q]++;
+            quadrums[q].Add(wet, frozen, allowsRain, 1);
+            if (twelfths == null) continue;
+
+            // Quadrums follow local midnight. The seasonal cycle uses absolute ticks.
+            // An odd longitude offset can split a two-hour sample across two twelfths.
+            long tick = startTick + (long)(t - quarter) * interval;
+            int month = (int)(tick / monthTicks % 12);
+            long first = Math.Min(interval, monthTicks - tick % monthTicks);
+            months[month].Add(wet, frozen, allowsRain, first);
+            if (first < interval)
+                months[(month + 1) % 12].Add(wet, frozen, allowsRain, interval - first);
         }
 
-        int count = samples.Length / 4;
         for (int q = 0; q < 4; q++)
-        {
-            double share = Math.Clamp(rain[q] / count, 0, 1);
-            if (!double.IsFinite(share) || !double.IsFinite(snow[q])) return false;
-            // Sparse thaw windows are sensitive to daily variation and sampling phase.
-            // Use words when rain is blocked most of the time or intermittent and rare.
-            bool reliable = eligible[q] == count || (eligible[q] * 2 >= count && share >= 0.02);
-            result[q] = new(share, Math.Clamp(snow[q] / count, 0, 1), reliable);
-        }
+            if (!quadrums[q].Read(out result[q])) return false;
+        if (twelfths != null)
+            for (int m = 0; m < 12; m++)
+                if (!months[m].Read(out twelfths[m])) return false;
         return true;
+    }
+
+    private struct Totals
+    {
+        private double rain, snow;
+        private long eligible, count;
+
+        internal void Add(double wet, double frozen, bool allowsRain, long duration)
+        {
+            count += duration;
+            rain += wet * duration;
+            snow += frozen * duration;
+            if (allowsRain) eligible += duration;
+        }
+
+        internal readonly bool Read(out Precipitation result)
+        {
+            double share = Math.Clamp(rain / count, 0, 1);
+            // Sparse thaw windows are sensitive to daily variation and sampling phase.
+            bool reliable = eligible == count || (eligible * 2 >= count && share >= 0.02);
+            result = new(share, Math.Clamp(snow / count, 0, 1), reliable);
+            return double.IsFinite(share) && double.IsFinite(snow);
+        }
     }
 }
