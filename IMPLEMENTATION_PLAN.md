@@ -1073,6 +1073,10 @@ Same Mac, dependencies, profiles and fixtures as 12c, including cold tile 51814.
 
 No Windows, Kelvin or physical click check. Details scroll when space runs out. Skipped Terrain, notices, simulation, settlement, profiling, saves and full release matrix because only chart sampling and UI changed. Next action is owner review of 12c.1 before wind.
 
+**12c.1 legend follow-up · 16 December 2026 · Codex.** In [Climograph](src/UI/Climograph.cs), rain bars and the square legend key share 55% opacity. Temperature lines use round points and the legend uses larger dots centered on short lines. The existing automatic width and fixed height remain. No calculations changed.
+
+.NET 10 `build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` built both assemblies without warnings. Same windowed Mac fixtures and seed as above. `zsh .local/guard/run.sh core/weather-tab all/weather-tab embark/weather-tab` passed all three before and after landing, no skips or flakes, exits zero. Reviewed [Core 100%](.local/guard/pickle/pickle-yavl9v65), [Rim Embark 125%](.local/guard/pickle/pickle-oo4pn9ln) and [all DLC 150%](.local/guard/pickle/pickle-jpf2whf1) screenshots. Same Steam, shutdown and scatter warnings. Skipped pure, gameplay, save and release matrices for drawing-only changes. Windows still unverified. Next action is owner review.
+
 ## Addendum — review by Claude, 13 December 2026
 
 Review only. Nothing has been built or tested in the game. The sections above are unchanged; where this addendum suggests something different, it is a recommendation until the owner accepts it.

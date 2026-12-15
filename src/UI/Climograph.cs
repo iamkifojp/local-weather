@@ -9,7 +9,7 @@ namespace PlanetsmithLocalWeather;
 internal sealed class Climograph
 {
     internal const float Height = 204f;
-    private static readonly Color Rain = new(.16f, .46f, .79f);
+    private static readonly Color Rain = new(.16f, .46f, .79f, .55f);
     private static readonly Color Day = new(1f, .65f, .28f);
     private static readonly Color Night = new(.58f, .91f, 1f);
     private readonly float[] day = new float[4], night = new float[4];
@@ -18,6 +18,28 @@ internal sealed class Climograph
     private readonly string[] temperatures = new string[5], percentages = new string[5];
     private readonly string[] labels = new string[4];
     internal readonly record struct Scale(float Low, float Step, int RainStep);
+
+    // RimWorld 1.7 ignores the border radius on GUI.DrawTexture.
+    private static readonly Texture2D Dot = CreateDot();
+
+    private static Texture2D CreateDot()
+    {
+        const int size = 32;
+        var texture = new Texture2D(size, size, TextureFormat.ARGB32, false);
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = x + .5f - size / 2, dy = y + .5f - size / 2;
+                float opacity = Mathf.Clamp01(size / 2 - MathF.Sqrt(dx * dx + dy * dy));
+                texture.SetPixel(x, y, new Color(1, 1, 1, opacity));
+            }
+        texture.Apply();
+        return texture;
+    }
+
+    private static void Marker(Vector2 point, float radius, Color color) =>
+        GUI.DrawTexture(new Rect(point.x - radius, point.y - radius, radius * 2, radius * 2),
+            Dot, ScaleMode.StretchToFill, true, 1f, color, 0f, 0f);
 
     internal Climograph(PlanetTile tile, RainYear? year)
     {
@@ -95,7 +117,7 @@ internal sealed class Climograph
             Text.Anchor = TextAnchor.MiddleCenter;
             Key(0, Day, "LocalWeather_Day");
             Key(1, Night, "LocalWeather_Night");
-            Key(2, Rain, "LocalWeather_RainShare");
+            Key(2, Rain, "LocalWeather_RainShare", bar: true);
             for (int i = 0; i <= 4; i++)
             {
                 float temp = scale.Low + i * scale.Step;
@@ -121,11 +143,18 @@ internal sealed class Climograph
         }
         finally { Text.Anchor = anchor; Text.Font = font; }
 
-        void Key(int index, Color color, string key)
+        void Key(int index, Color color, string key, bool bar = false)
         {
             float center = x + (index + .5f) * width / 3;
-            Widgets.DrawBoxSolid(new Rect(center - 35, y + 12, 12, 4), color);
-            Widgets.Label(new Rect(center - 22, y + 3, 64, 22), key.Translate());
+            Vector2 symbol = new(center - 23, y + 14);
+            if (bar)
+                Widgets.DrawBoxSolid(new Rect(symbol.x - 7, symbol.y - 7, 14, 14), color);
+            else
+            {
+                Widgets.DrawBoxSolid(new Rect(symbol.x - 16, symbol.y - 1, 32, 2), color);
+                Marker(symbol, 6, color);
+            }
+            Widgets.Label(new Rect(center - 10, y + 3, 58, 22), key.Translate());
         }
 
         void Curve(float[] values, Color color)
@@ -134,7 +163,7 @@ internal sealed class Climograph
             {
                 Vector2 point = new(X(q), Y(values[q]));
                 if (q > 0) Widgets.DrawLine(new Vector2(X(q - 1), Y(values[q - 1])), point, color, 2);
-                Widgets.DrawBoxSolid(new Rect(point.x - 3, point.y - 3, 6, 6), color);
+                Marker(point, 3.5f, color);
             }
         }
     }

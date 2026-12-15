@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Weather chart now uses translucent rain bars and a matching square in the legend. Day and night use round markers on both the lines and legend. On 16 December 2026, all three windowed Weather tab runs passed and screenshots were checked at 100%, 125% and 150%.
+
 - The Weather tab now plots typical rain time and average day and night temperatures by quadrum. Pinned sites share the same scales. A pale line marks freezing and a question mark flags uncertain rain.
 - On 16 December 2026, 3,570 pure checks and three windowed Weather tab runs passed. Reviewed Celsius and Fahrenheit comparisons on warm and freezing sites. [Climograph evidence](IMPLEMENTATION_PLAN.md#task-12c1--climograph)
 
