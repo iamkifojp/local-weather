@@ -90,7 +90,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 10 | 09 | Prototype wind independently, check DBH pumps and turbines. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
-| 12b | 12a | **Parts 1 and 2 accepted · [Part 3 passed, awaiting review](#task-12b-part-3--passed-awaiting-review--15-december-2026--codex) · 15 December 2026.** Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
+| 12b | 12a | **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
 | 12c | 12b | **Direction settled, build not approved.** Weather tab with the year view, rain numbers and pinned comparison. See the [forecast plan](#landing-forecast--three-reviews-compared--14-december-2026--claude), which also covers wind, storms and filter support in order. |
 
 ## 6. Calculation and hook details
@@ -721,7 +721,7 @@ Reviewed `032047c` from the raw output, test code and decompiled game code, with
 
 #### Task 09 · Caravan maps and live storms · 15 December 2026 · Codex
 
-Both deferred checks passed on Core and Core plus Odyssey. See [12b part 3](#task-12b-part-3--passed-awaiting-review--15-december-2026--codex) for the fixture, commands, logs and regressions. R5 stays inconclusive and multi-year live play remains out of scope.
+Both deferred checks passed on Core and Core plus Odyssey. See [12b part 3](#task-12b-part-3--accepted--15-december-2026--codex) for the fixture, commands, logs and regressions. R5 stays inconclusive and multi-year live play remains out of scope.
 
 - Generated a colonist and caravan at each destination. Called Settle directly and invoked the enabled Set Up Camp action. Verified entry into the correct map. On tile 65731 (12.459° S, 10.182° E) settlement opened at 23.667 °C. Camp on 39089 (12.765° S, 10.707° E) opened at 34.337 °C. Both profiles drew Clear for previous and current weather at both sites. All worker weight calls per map (20 Core, 36 Odyssey) matched the unpatched game. Outdoor temperature matched the normal swing within 0.001 °C. The cache refreshed with the Balanced ×0.85 solar offset at +60 ticks and local rain odds applied on both maps. Travel and settlement UI limits were outside this test.
 - Fast-forwarded full colony ticks on 33113 (24.658° N, 8.838° E). Backdated settlement to lift the eight-day restriction and started incompatible hard snow on a warm map. It lasted through tick 2,500 of the 10,000-tick opening duration and expired on 2,501. The rainy thunderstorm weight changed from 0.707841 to 0.5209605. Core drew the storm on expiry. Odyssey used seed 5212 for a further StartNextWeather draw. Neither forced lightning nor shortened storms.
@@ -940,7 +940,7 @@ The separate Odyssey orbit/pocket removal check [failed once](.local/phase/pickl
 
 **Accepted 15 December 2026 at `71b54a2`.** Claude recomputed all 264 half-years and checked notice timing over 595 game years, finding one sign change per crossing.
 
-### Task 12b part 3 · passed, awaiting review · 15 December 2026 · Codex
+### Task 12b part 3 · accepted · 15 December 2026 · Codex
 
 - Tasks 01–08 passed, Task 09 R1–R6 accepted, 12a and 12b parts 1–2 accepted. At `71b54a2` main matched origin/main and GitHub showed no open PRs, runs, checks or statuses. The two owner design files remain untracked.
 - [Live weather scenarios](Mod/Pickle/Features/live-weather.feature) use the [single-map fixture](tests/Pickle.Steps/WeatherOddsSteps.cs) and [temporary observers](tests/Pickle.Steps/LiveWeatherSteps.cs). No shipped code changed. The control is the unpatched game method in the same process and the game's solar formula. No new absent or API-only balance comparison.
@@ -959,6 +959,8 @@ zsh .local/live/run.sh live-weather
 - Focused runs passed (`v_hxq5kv`, `add6xg6k`). A stricter call count failed on Core and Odyssey (`b_6ou1hf`, `smj2caq_`). RimWorld's weighted draw totals all candidates and scans again through the selected one. The first assertion counted only the total pass. Corrected the expected count for both opening draws and the live draw. No error allowances.
 - Final coverage was 8/8 scenarios across six windowed launches, game exit 0, no skips or flakes. Report directories under the raw reports link start with `pickle-`. Core and Odyssey respectively passed live-weather (`obwnr2zo`, `4fh_jgwt`), weather-odds (`sul4odxy`, `ywby9pz7`) and daily-temperature (`1pyhsidz`, `zn7hdg8o`). Logs had no unexpected errors. Steam and shutdown warnings and the regressions' deliberate hook failure warnings remain. Removed temporary test links.
 - Skipped UI, settings, standalone save lifecycle, settlement parity, balance, survival, profiling and other compatibility runs because this change only adds Pickle coverage. The odds and temperature regressions include reloads. No Windows rerun. Stop for owner review. No push, release or 12c work.
+
+**Accepted 15 December 2026 at `1a4f888`.** Claude read the new steps, rebuilt the mod and steps without warnings, reran 3,570 pure checks and confirmed the six final reports passed. Still open: Windows has not run the rain numbers or season notices, and the tooltip has only had simulated hover. The owner plans a Windows session next. The Odyssey WorldPawnsTick failure from part 2 remains unexplained. 12c, Tasks 10–11 and the release stay on hold.
 
 ## Addendum — review by Claude, 13 December 2026
 
@@ -1356,7 +1358,7 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 
 **Owner decision:** build steps 1 and 2, with Codex as the intended builder. Do 12a first and hand it off as its own commit, then 12b. Steps 3–6 in G still need approval. Sections D, F and H stay in force. These briefs turn them into tasks, and where they go further they are proposals the builder may change with a recorded reason.
 
-**Status of earlier work, checked 15 December 2026.** Tasks 01–08 passed. Task 09 R1–R6 are accepted and the Windows run is recorded in §9. The owner accepted starting with two deferred Task 09 tests. Both passed in [12b part 3](#task-12b-part-3--passed-awaiting-review--15-december-2026--codex).
+**Status of earlier work, checked 15 December 2026.** Tasks 01–08 passed. Task 09 R1–R6 are accepted and the Windows run is recorded in §9. The owner accepted starting with two deferred Task 09 tests. Both passed in [12b part 3](#task-12b-part-3--accepted--15-december-2026--codex).
 
 - the opening weather and temperature on maps made when a caravan settles or camps
 - live weather changes and lightning in a fast-forwarded colony.
