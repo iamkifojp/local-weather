@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added the wind preset ladder to the plan (Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%) and gravship storm chasing to the Task 11 hurricane notes. Plan only, no code changed.
+
 - Recorded the owner's Gate A decision and revised the [wind roadmap](IMPLEMENTATION_PLAN.md#revision-after-gate-a--16-december-2026--claude). Wind speed will follow Planetsmith's belts, sea exposure, monsoon season and temperature and moisture contrasts. Balanced stays within 10% of vanilla energy, and a slider allows up to 30%. Added the 10a survey brief and design notes for local-map hurricanes in Task 11. Plan only, no code changed.
 
 - Reviewed the [10b-3 wind evidence](IMPLEMENTATION_PLAN.md#review-of-10b-3-and-gate-a-recommendation--16-december-2026--claude) and recommended a narrowed speed trial for Gate A. Open water upwind is a distinction players can read from the wind arrows. Rain shadow does not mark shelter: the exposed summit is the driest site. On 16 December 2026, 3,803 pure checks passed and the steps build was clean. Gameplay is unchanged.

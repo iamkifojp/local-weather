@@ -1155,6 +1155,7 @@ Rain shadow and continentality are not inputs. Continentality stays the 10a comp
 **Strength.** Off gives exact vanilla.
 - **Balanced** is vanilla with a 10% flavour: annual energy within ±10% of vanilla at every tested site, using the existing paired ceiling.
 - **Slider.** Players can raise the strength up to ±30%. Each setting must hold its own ceiling at every site.
+- **Preset ladder · owner decision · 16 December 2026.** Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%, with the slider for values in between. Keep 30% as the maximum unless 10e shows it is still not noticeable. The upside is smaller than the downside: the turbine's output cap cuts the gain at windy sites, while −30% asks for about 43% more turbines. 10e measures every rung.
 
 Fresh and existing installations follow the owner's defaults below.
 
@@ -1484,6 +1485,7 @@ Clean build and 3,803 pure checks passed. [Smoke](.local/wind/pickle/pickle-ofi6
 - **Rolls.** Each roll is a deterministic function of the world seed, the year, the season and a coarse ocean region. Every colony inside one storm's swath is hit by the same storm, with no saved state, and the roll repeats after a reload. Rolls run only when conditions are ripe: late summer and warm sea.
 - **Timing.** No movement is simulated. Rather than hitting every tile at once, delay each map's arrival by its distance along the path, from hours to about a day. A warning letter can go out ahead.
 - **Effect.** A game condition on each affected map, using the game's own storm weathers and high wind. Optional, with its own setting.
+- **Gravship storm chasing · owner direction · 16 December 2026.** With Odyssey, a gravship colony chooses where to land, so a hurricane season it can forecast becomes a choice: chase the storm or flee it. The deterministic rolls already decide in advance which tiles a storm hits and when. Show this as a warning or forecast on the tile, not as a moving storm on Planetsmith's map. Chasing needs a reward worth the risk, such as a turbine surge or fire-quenching rain, against damage or a hazardous landing. Orbit and pocket maps never get hurricanes.
 - **Checks when scoped.** §1 still holds: no background world simulation and no planetary grid at runtime. Dynamic Atmosphere already simulates moving hurricanes, and the owner has deferred the decision on it. Revisit that decision when Task 11 starts.
 
 **Next.** Codex reviews the [revision after Gate A](#revision-after-gate-a--16-december-2026--claude) and the 10a brief, then Antigravity runs 10a.
