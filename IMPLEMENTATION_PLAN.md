@@ -87,7 +87,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
 | 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, both deferred tests passed · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. [Caravan arrivals and live thunderstorms](#task-09--caravan-maps-and-live-storms--15-december-2026--codex) passed in Core and Odyssey. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
-| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [10b-1 accepted with the owner’s first-save rule](#review-of-10b-1--accepted--16-december-2026--claude). [10b-2 Atmosphere Overhaul audit passed and reviewed, the owner declared it incompatible and asked for noticeable dynamic wind, so the roadmap needs revising before 10c](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude). [10b-3 evidence table passed](#10b-3--wind-evidence--16-december-2026--codex). [Claude recommends a narrowed speed trial](#review-of-10b-3-and-gate-a-recommendation--16-december-2026--claude). [Gate A decided](#gate-a--owner-decisions--16-december-2026): speed trial with a belt-based model, Balanced as vanilla with a 10% flavour, a slider up to 30%. [Roadmap revised and 10a brief written](#revision-after-gate-a--16-december-2026--claude) and [reviewed by Codex](#gate-a-roadmap-and-10a-brief-review--16-december-2026--codex). **[10a measurement review accepted](#10a-follow-up-review--16-december-2026--codex).** [Owner put Monsoon into 10c](#owner-decision-on-monsoon--16-december-2026) and exempted seasonal scores from the 3% annual check. [Planetsmith 2.3.1 Core regression passed](#planetsmith-231-core-regression--passed--16-december-2026--claude). [10c review passed under the owner-approved reload criterion](#10c-review--16-december-2026--codex). It ships dormant. [10d measured, Gate B open](#10d--gate-b--17-december-2026--codex). Add optional estimates only after defining a consumer, units, calibration and limits. |
+| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [10b-1 accepted with the owner’s first-save rule](#review-of-10b-1--accepted--16-december-2026--claude). [10b-2 Atmosphere Overhaul audit passed and reviewed, the owner declared it incompatible and asked for noticeable dynamic wind, so the roadmap needs revising before 10c](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude). [10b-3 evidence table passed](#10b-3--wind-evidence--16-december-2026--codex). [Claude recommends a narrowed speed trial](#review-of-10b-3-and-gate-a-recommendation--16-december-2026--claude). [Gate A decided](#gate-a--owner-decisions--16-december-2026): speed trial with a belt-based model, Balanced as vanilla with a 10% flavour, a slider up to 30%. [Roadmap revised and 10a brief written](#revision-after-gate-a--16-december-2026--claude) and [reviewed by Codex](#gate-a-roadmap-and-10a-brief-review--16-december-2026--codex). **[10a measurement review accepted](#10a-follow-up-review--16-december-2026--codex).** [Owner put Monsoon into 10c](#owner-decision-on-monsoon--16-december-2026) and exempted seasonal scores from the 3% annual check. [Planetsmith 2.3.1 Core regression passed](#planetsmith-231-core-regression--passed--16-december-2026--claude). [10c review passed under the owner-approved reload criterion](#10c-review--16-december-2026--codex). It ships dormant. [10d measured, Gate B open](#10d--gate-b--17-december-2026--codex). [Claude’s review confirmed the misses](#review-of-10d--passed-gate-b-for-the-owner--17-december-2026--claude). **Gate B awaits the owner.** Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
@@ -1783,6 +1783,46 @@ python3 tests/ReleaseChecks/compare_wind_energy.py .local/wind/10d
 ```
 
 **Limits and next action.** The changing replay advances weather age and calls the decider once per 250 ticks. All three strong monsoon sites are northern. Noise depends on map identity. These are paired controls with wind off. Fresh seeds, absent/API-only profiles, equipment and performance belong to 10e. Unchanged UI, settlement, DLC and compatibility suites wait for 10g. Claude should review the comparisons before the owner decides Gate B. Recommend retaining Belt and withholding Exposure and Monsoon unless a revised trial clears the same thresholds. No runtime change or 10e start.
+
+##### Review of 10d · passed, Gate B for the owner · 17 December 2026 · Claude
+
+**Verdict.** The measurement is sound and the misses are real. Nothing found changes Codex's numbers or verdict.
+
+**What I checked.**
+- **Script.** I reran [compare_wind_energy.py](tests/ReleaseChecks/compare_wind_energy.py) on the preserved CSVs. It exits 1 and its output matches [results.txt](.local/wind/10d/results.txt) byte for byte.
+- **Arithmetic.** I recomputed every summary independently from the delta columns the game wrote (`annualDeltaPct`, `qNDeltaPct`), not from Wh. All ranges and miss counts agree.
+- **Build and pure checks.** The steps project built clean in Release and 8,909 pure checks passed.
+- **Pickle runs.** I did not rerun them. The step code is unchanged since Codex's run and the review needed only its CSVs.
+- **Step code.**
+  - Monotonic checks cover Belt both ways, isolated Exposure, actual Exposure over actual Belt, and Monsoon over the pair.
+  - Live-hook parity sets the real strength and restores it in `finally`.
+  - The new `if (regional) continue;` sits inside the per-fixture `try`, so map teardown still runs and the CSV write after the loop is unaffected.
+  - The "pair" arm zeroes both Monsoon scores. It still matches the brief's "summer to zero", because `MonsoonPair` always returns a winter score of 0.
+- **Clamp.** At the three strong monsoon tiles Σ wS peaks at 0.635–0.756, so `clamp(…, −1, 1)` never trims Monsoon there. At the sea-facing coasts Belt ≈ 1 and Exposure = 1 already reach 1.0, so the clamp hides their small Monsoon scores but not Exposure.
+- **Brief.**
+  - The run follows the 10d rule as revised after Gate A, and the [owner's Monsoon decision](#owner-decision-on-monsoon--16-december-2026).
+  - It uses the frozen 10a parameters (0.60/0.40/0.45, radius 1, 3 points at Balanced and 8 at 30%) and pairs on one map instance without reload.
+  - It deviates from the brief only on who ran it: Codex instead of Antigravity, which the owner assigned.
+  - Codex judged Exposure at all 34 sites, which is stricter than the roadmap's "representative" fixtures. The representative sea-facing coast with its actual Belt also misses on 2 of 3 worlds, so the result is the same.
+
+**The misses are structural, not noise.**
+- **Different noise, same result.** 10d drew a different noise seed from 10a: beta's monsoon site was −1171205721 in 10a and 1097350530 in 10d. Beta's changing-weather Monsoon spread still came out at 2.596 against 2.599 in 10a.
+- **Changing weather brings more cap time.** Vanilla time at the turbine cap roughly doubles in changing weather, from a mean of 3.35% to 7.05% of samples. The seven sites with the most cap time all miss on Exposure, and the eighth miss ranks ninth.
+- **Why the effect shrinks.** Windier weather raises the vanilla denominator and pushes extra speed past the cap, so the same 4% speed change yields less than 3% energy.
+- **Margins.**
+  - Exposure falls short by at most 0.107 points.
+  - Monsoon falls short by 0.34–0.46 points at Balanced and 0.24–0.89 at 30%.
+  - Belt clears with 4.8–7.0 points to spare.
+
+**What Gate B decides.** Withholding Exposure and Monsoon is a runtime change. The dormant 10c hook combines all three scores, so their weights or scores would have to go to zero, and the 10c parity and reload checks would need rerunning before 10e. Belt alone is a fixed multiplier per tile on vanilla's moving wind, with no seasonal or weather-linked change from Local Weather. The owner [asked for noticeable dynamic wind](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude) and put Monsoon in personally. The options are:
+
+1. **Belt only.** This is Codex's recommendation and follows the frozen thresholds. It ships a static regional difference.
+2. **Keep all three under a recorded deferral.** Exposure and Monsoon pass in Clear on every site and miss in changing weather by the margins above. This relaxes a frozen criterion, so the owner would have to record it.
+3. **Revise and re-measure.** Any revised trial has to clear the same thresholds. Two constraints apply:
+   - Raising the Exposure weight would be clamped at windward westerly coasts, where Belt plus Exposure already reach 1.0.
+   - Raising Balanced above 10% would reopen a Gate A decision.
+
+**Open items.** Codex's 10d commit `7149a3e` and this review are on `main` and not pushed. The release stays on hold. 10e has not started. Stopped at Gate B: no runtime change was made.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
