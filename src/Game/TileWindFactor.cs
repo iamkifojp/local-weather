@@ -21,6 +21,7 @@ internal static class TileWindFactor
         internal World? World;
         internal StormTrack? Track;
         internal float[]? Monsoon;
+        internal bool CacheValid;
         internal int TileId = -1;
         internal bool Available;
         internal RegionalWindScores Scores;
@@ -142,13 +143,15 @@ internal static class TileWindFactor
     private static bool IsCurrent(MapState state, PlanetTile tile) =>
         state.TileId == tile.tileId && ReferenceEquals(state.World, Find.World) &&
         ReferenceEquals(state.Track, PlanetsmithClimateCache.StormTrack) &&
-        ReferenceEquals(state.Monsoon, PlanetsmithClimateCache.MonsoonStrength);
+        ReferenceEquals(state.Monsoon, PlanetsmithClimateCache.MonsoonStrength) &&
+        state.CacheValid == PlanetsmithClimateCache.IsValid;
 
     private static void Refresh(MapState state, PlanetTile tile)
     {
         state.World = Find.World;
         state.Track = PlanetsmithClimateCache.StormTrack;
         state.Monsoon = PlanetsmithClimateCache.MonsoonStrength;
+        state.CacheValid = PlanetsmithClimateCache.IsValid;
         state.TileId = tile.tileId;
         state.CachedDay = long.MinValue;
         state.CachedStrength = float.NaN;

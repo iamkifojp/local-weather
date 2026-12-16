@@ -7,6 +7,7 @@ using LocalWeatherReleaseChecks;
 using RimWorld;
 using RimWorld.Planet;
 using RimWorks.Pickle;
+using UnityEngine;
 using Verse;
 using Verse.Noise;
 
@@ -75,6 +76,48 @@ public static class WindHookSteps
             scores.MonsoonWinter.Bits() == survey.MonsoonWinter.Bits() && scores.MonsoonSummer.Bits() == survey.MonsoonSummer.Bits(),
             $"Scores {scores} differ from the survey {survey}.");
         float longitude = Find.WorldGrid.LongLatOf(tile).x;
+
+        // Every land tile, not just the colony: the shipped scores must equal the survey's.
+        if (k == 0.10f)
+        {
+            PlanetLayer surface = Find.WorldGrid.Surface;
+            var scratch = new WindNeighborSample[128];
+            int land = 0, exposed = 0, monsoon = 0, mismatched = 0, south = 0;
+            for (int id = 0; id < surface.TilesCount; id++)
+            {
+                if (surface.Tiles[id].WaterCovered)
+                    continue;
+                land++;
+                var other = new PlanetTile(id, surface);
+                WindTileScores want = buffers.EvaluateTile(id, 1, scratch).Scores;
+                if (!TileWindFactor.TryGetScores(other, out RegionalWindScores got) || got.Belt.Bits() != want.Belt.Bits() ||
+                    got.Exposure.Bits() != want.Exposure.Bits() || got.MonsoonSummer.Bits() != want.MonsoonSummer.Bits() ||
+                    got.MonsoonWinter.Bits() != want.MonsoonWinter.Bits())
+                {
+                    if (mismatched++ < 5)
+                        ctx.Assert(false, $"Tile {id}: {got} vs survey {want}.");
+                    continue;
+                }
+                if (got.Exposure == 1f) exposed++;
+                if (got.MonsoonSummer > 0f) monsoon++;
+
+                // Season phase on a spread of tiles, including the southern hemisphere.
+                Vector2 ll = surface.LongLatOf(id);
+                if (id % 997 == 0 || (ll.y < 0f && south < 20))
+                {
+                    if (ll.y < 0f) south++;
+                    foreach (int t in new[] { Find.TickManager.TicksAbs, Find.TickManager.TicksAbs + 17 * 60000 + 1234, Find.TickManager.TicksAbs + 41 * 60000 })
+                    {
+                        float a = TileWindFactor.SummerPhaseAt(other, t, out bool ha);
+                        float b = WindSurveySteps.SummerPhaseForTick(other, ll.x, t, out bool hb);
+                        ctx.Assert(ha == hb && a.Bits() == b.Bits(), $"Phase on tile {id} at {t}: {a} vs {b}.");
+                    }
+                }
+            }
+            Log.Message($"[Local Weather test] wind scores on {land} land tiles: {mismatched} differ, {exposed} exposed, {monsoon} monsoon, {south} southern phase tiles.");
+            ctx.Assert(mismatched == 0, $"{mismatched} land tiles differ from the survey.");
+            ctx.Assert(exposed > 0 && monsoon > 0 && south > 0, $"Expected exposed ({exposed}), monsoon ({monsoon}) and southern ({south}) tiles.");
+        }
 
         int start = Find.TickManager.TicksAbs;
         int[] ticks = YearTicks(start);
@@ -153,7 +196,10 @@ public static class WindHookSteps
             float adjusted = Live(map, moderate + offset);
             float clear = Tick(WeatherDefOf.Clear);
             ctx.Assert(clear == adjusted, $"Clear wind {clear} should equal the adjusted base {adjusted}.");
-            equipment.Read(ctx, clear);
+            var reading = equipment.Read(ctx, clear);
+            if (ModsConfig.IsActive("dubwise.dubsbadhygiene"))
+                ctx.Assert(reading.Capacity is > 0f, "Expected a Dubs Bad Hygiene wind pump reading.");
+            Log.Message($"[Local Weather test] adjusted clear wind {clear}: turbine {reading.Watts} W, pump {reading.Capacity?.ToString() ?? "absent"}.");
             WeatherDef rainDef = WeatherDef.Named("Rain");
             float rain = Tick(rainDef);
             ctx.Assert(rain == adjusted * weather.CurWindSpeedFactor, $"Rain wind {rain} should scale the adjusted base.");
