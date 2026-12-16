@@ -49,6 +49,20 @@ void Near(double actual, double expected, double tolerance, string message) =>
 
 void Wind()
 {
+    WindNeighbor[] neighbors = [new(1, -1f, true, 5f), new(3, 0.9f, false, 10f), new(2, 0.9f, true, -10f)];
+    for (int i = 0; i < 8; i++)
+    {
+        float boundary = 45f * i + 22.5f;
+        foreach (float delta in new[] { -0.001f, 0f, 0.001f })
+        {
+            int expected = (i + (delta < 0 ? 0 : delta > 0 ? 1 : i % 2)) % 8;
+            Check(PrevailingWind.Evaluate(boundary + delta, neighbors, 0.4f) ==
+                new PrevailingWind(expected, neighbors[2], 0.4f), $"source boundary {boundary + delta}");
+        }
+    }
+    Check(PrevailingWind.Evaluate(360f, neighbors[..1], null) == new PrevailingWind(0, null, null),
+        "north wrap without upwind evidence");
+    Check(PrevailingWind.Evaluate(float.NaN, [], null) == null, "missing heading");
     foreach (float invalid in new[] { float.NaN, float.PositiveInfinity, -1f, 2f })
     {
         Check(WindTrial.Factor(invalid) == 1f, "invalid exposure");

@@ -87,7 +87,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
 | 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, both deferred tests passed · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. [Caravan arrivals and live thunderstorms](#task-09--caravan-maps-and-live-storms--15-december-2026--codex) passed in Core and Odyssey. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
-| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). Next finish the [10b wind inventory](#10b-wind-inventory) before extending 10a. Use Planetsmith’s prevailing direction and test a single bounded exposure adjustment against vanilla output. Add optional estimates only after defining a consumer, units, calibration and limits. |
+| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [10b-1 Terrain parity verified with a first-save exception](#10b-1--terrain-wind-direction--16-december-2026--codex). Next finish the [10b wind inventory](#10b-wind-inventory) before extending 10a. Use Planetsmith’s prevailing direction and test a single bounded exposure adjustment against vanilla output. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
@@ -1203,6 +1203,37 @@ Planetsmith supplies no local wind speed. Rain shadow records moisture depletion
 - Run only one windowed RimWorld at a time on this Mac. Only code-only or read-only work runs in parallel, in its own worktree.
 - Neon Low runs only a fixed list of runs from Neon High. It changes no thresholds, fixtures or code, stops and reports on any failure, and links raw Pickle logs for every number.
 - Each step's writer adds a §9 handoff and a `CHANGELOG.md` entry, then commits before the next tool starts.
+
+##### 10b-1 · Terrain wind direction · 16 December 2026 · Codex
+
+**Terrain parity verified, strict reload identity open for owner decision and Claude review.** Reviewed §5, history and code at `63914cc`. No open PRs, status contexts or check runs. Earlier acceptances and deferrals in the delegation above stand.
+
+[TileWindReader](src/Game/TileWindReader.cs) checks cache validity and the existing surface binding, reads the saved track and asks Planetsmith for the toward vector. Reject zero wind before RimWorld can turn it into north. Use the game's heading to the source at 1% of the layer radius to preserve Terrain rounding. [Pure calculation](src/Climate/PrevailingWind.cs) rounds clockwise to even and selects the closest upwind tangent among at most six immediate neighbours, breaking ties by lower tile ID. Water, relative elevation and saved shadow are observations only. No retained wind cache, new dependency, runtime patch, speed, UI, save or API change.
+
+[Pure tests](tests/Climate.Tests/Program.cs) cover both sides and ties at all eight compass boundaries. [Pickle feature](Mod/Pickle/Features/wind-direction.feature) and [steps](tests/Pickle.Steps/WindDirectionSteps.cs) capture the English Prevailing wind row at Listing_Standard.LabelDouble before landing, in a colony and after reload. Core profile and build as in the wind prototype above, 1280×820 window, seed local-weather-parity-beta, 5122, 30%, normal settings, Balanced. The legacy case uses a disposable world with zero track samples and reloads a copy stripped of both track nodes. No historical player save tested.
+
+Build and checks from the repository root:
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$dotnet10" run --project tests/Climate.Tests -c Release --no-restore
+"$dotnet10" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
+zsh .local/wind/run.sh core/wind-direction core/tile-climate
+zsh .local/wind/run.sh core/wind-direction
+```
+
+Clean runtime and steps build, 3,803 pure checks passed. [Tile climate](.local/wind/pickle/pickle-eyb6o04z) 1/1 passed with the known world-only pawn reference warnings. Direct launch without temporary Workshop links failed to find Harmony. [Fixture search](.local/wind/pickle/pickle-9uq5wszn) missed the southern hemisphere. Added tile 65731. [First lifecycle run](.local/wind/pickle/pickle-h6l96xuz) exposed Terrain drift on 53860 and the legacy fixture needed RimWorld’s Deflate XML suffixes.
+
+[Precision diagnostic](.local/wind/pickle/pickle-y82ft4um) 42/42 rendered rows agreed. First reload reproduced every sample of the track after Mathf.FloatToHalf and HalfToFloat. **Strict identity failed on 1 of 14 fixtures.** At tile 53860 (25.89861° E, 43.62816° N) the original heading was 0.00107° below the W/NW boundary. Terrain itself changed from W to NW. Neighbour 53862 stayed upwind. Rounding the track in advance would disagree with Terrain before saving. Preserving the old label would disagree after loading. The diagnostic follows Terrain and permits only this observed first-save crossing in the final regression. Raw elevation and shadow values also have save precision limits. No speed inference follows from this sample.
+
+| Track | 30° below / above | 60° below / above | Compass below / above | South / colony |
+|---|---|---|---|---|
+| Generated | 24726 / 62899 | 40550 / 2768 | 53860 / 43924 | 65731 / 100797 |
+| Straight | 28063 / 77723 | 22485 / 16543 | Exact ties covered in pure tests | 65731 / 100797 |
+
+[Final direction run](.local/wind/pickle/pickle-a13qwip_) after repeating `zsh .local/wind/run.sh core/wind-direction` with a second curved-track reload. 2/2 scenarios passed under the documented diagnostic allowance. 50/50 Terrain readings matched, both pole vectors withheld, 14/14 stable through landing, 13/14 stable on first reload, 8/8 stable on repeat reload. All selected final runs exited 0, no skips or flakes. Steam initialization and shutdown allocation warnings. Skipped equipment, speed, UI layout, DLC and compatibility suites because those paths are unchanged. Full matrix due at 10g.
+
+**Next.** Claude reviews the direction reader and the save-precision evidence. Owner decision pending on tracking Terrain when its own label changes. Recommend matching Terrain at every stage and requiring stability once saved. No change to the acceptance criterion assumed. Windowed test slot released for Claude’s independent 10b-2 audit. Gate A remains open.
 
 #### Wind roadmap review · 16 December 2026 · Claude
 

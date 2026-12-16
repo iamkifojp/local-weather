@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a read-only [prevailing wind calculation](IMPLEMENTATION_PLAN.md#10b-1--terrain-wind-direction--16-december-2026--codex). On 16 December 2026, 3,803 pure checks and three windowed Core scenarios passed. All 50 readings matched Terrain. One of 14 fixtures shifted from W to NW on first reload along with Planetsmith’s own label. Acceptance remains open. Gameplay is unchanged.
+
 - Tested [experimental wind scaling](IMPLEMENTATION_PLAN.md#task-10--wind-prototype) in Pickle only. On 16 December 2026, 3,777 pure checks and four windowed runs passed, including turbine output, Dubs Bad Hygiene pump capacity and Odyssey’s Windy minimum. Gameplay is unchanged.
 
 - The Weather chart now uses translucent rain bars and a matching square in the legend. Day and night use round markers on both the lines and legend. On 16 December 2026, all three windowed Weather tab runs passed and screenshots were checked at 100%, 125% and 150%.
