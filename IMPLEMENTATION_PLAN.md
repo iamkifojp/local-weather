@@ -1360,7 +1360,7 @@ The run script prints FAILED for neighbour-mods only because each profile skips 
 
 - At colony tile 33113 Planetsmith's prevailing wind comes from the east (octant 2). Dynamic Atmosphere's `Api.PlanetWindAt` returned (0.385, −0.090) and its map wind (0.786, 0). Read as x east, y north, its wind blows toward the east, opposite to Planetsmith's. The convention is assumed, and a still screenshot cannot show drift.
 
-**Owner decision · 16 December 2026.** Document Predictable Weather's lag as a known limitation. Do not compensate for it in code. **Still open:** whether Dynamic Atmosphere's opposite wind matters enough to check visually.
+**Owner decision · 16 December 2026.** Document Predictable Weather's lag as a known limitation. Do not compensate for it in code. **Deferred by the owner on 16 December 2026:** Dynamic Atmosphere, to revisit later. The owner's view is that players should not load two atmospheric simulations, so a later decision may declare it incompatible. Until then it stays listed as compatible.
 
 **Gaps.** One seed and one colony each. Forecast length other than 7 days, reload, Windows and both mods together were not tested. Dynamic Atmosphere's hurricanes were not triggered.
 
