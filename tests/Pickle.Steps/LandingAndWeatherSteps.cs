@@ -68,7 +68,7 @@ public static partial class LandingAndWeatherSteps
     [Given("a world and colony with matched tropical sites, a foggy coast, a dry coast and a freezing monsoon site", TimeoutSeconds = 170)]
     public static Task StartWorldAndColony(PickleContext ctx) => StartFixtureWorld(ctx, beforeLanding: false);
 
-    private static async Task StartFixtureWorld(PickleContext ctx, bool beforeLanding, bool ambient = false)
+    private static async Task StartFixtureWorld(PickleContext ctx, bool beforeLanding, bool ambient = false, float coverage = 0.3f)
     {
         savedUiScale = Prefs.UIScale;
         inspectedMonsoon = null;
@@ -94,7 +94,7 @@ public static partial class LandingAndWeatherSteps
                 if (ambient)
                     Find.Storyteller.difficulty.AnomalyPlaystyleDef = AnomalyPlaystyleDefOf.AmbientHorror;
                 PlanetsmithWorldParameters.Pending = new PlanetsmithWorldSettings();
-                Current.Game.World = WorldGenerator.GenerateWorld(0.3f, Seed, OverallRainfall.Normal,
+                Current.Game.World = WorldGenerator.GenerateWorld(coverage, Seed, OverallRainfall.Normal,
                     OverallTemperature.Normal, OverallPopulation.Normal, LandmarkDensity.Normal);
 
                 SelectFixtureTiles(ctx);

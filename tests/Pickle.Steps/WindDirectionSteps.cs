@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using HarmonyLib;
 using Planetsmith.Generation;
+using Planetsmith.Overlay;
 using RimWorld;
 using RimWorld.Planet;
 using RimWorks.Pickle;
@@ -51,13 +52,19 @@ public static partial class LandingAndWeatherSteps
         ctx.Assert(TileWindReader.Read(PlanetTile.Invalid) == null, "Invalid tile returned a heading.");
 
         // Fixed land pairs immediately below and above each transition on parity-beta.
-        int[] sites = shape == "curved"
-            ? [24726, 62899, 40550, 2768, 53860, 43924, 65731, siteControl.tileId]
-            : [28063, 77723, 22485, 16543, 65731, siteControl.tileId];
-        for (int i = 0; i < sites.Length - 2; i++)
+        int[] boundaries = shape switch
         {
-            int id = sites[i];
+            "global" => [256266, 429098, 540818, 203348, 383346, 283107],
+            "curved" => [24726, 62899, 40550, 2768, 53860, 43924],
+            "straight" => [28063, 77723, 22485, 16543],
+            _ => throw new ArgumentException(shape)
+        };
+        for (int i = 0; i < boundaries.Length; i++)
+        {
+            int id = boundaries[i];
             Vector2 ll = layer.LongLatOf(id);
+            if (shape == "global")
+                ctx.Require(ll.y < 0 && track.BeltLatitude(ll) < 0, $"Expected southern boundary at {id}.");
             float delta = Math.Abs(track.BeltLatitude(ll)) - (i < 2 ? 30f : 60f);
             if (i >= 4)
             {
@@ -68,6 +75,9 @@ public static partial class LandingAndWeatherSteps
             ctx.Require(Math.Abs(delta) < 0.02f && (i % 2 == 0 ? delta < 0 : delta > 0),
                 $"Tile {id} no longer brackets the transition: {delta}°.");
         }
+        int[] sites = shape == "global"
+            ? [.. boundaries, .. evidenceSites, siteControl.tileId]
+            : [.. boundaries, 65731, siteControl.tileId];
         ctx.Require(sites.Any(id => layer.LongLatOf(id).y < 0) && sites.Any(id => layer.LongLatOf(id).y > 0),
             "Missing hemisphere.");
         await CompareWinds(ctx, sites, true);
@@ -115,12 +125,26 @@ public static partial class LandingAndWeatherSteps
                 var reading = (sample.FromOctant, adjacent.Id, adjacent.Water, windLine!);
                 Log.Message($"[Wind parity] {id} {tile.Layer.LongLatOf(tile)} {reading} delta={adjacent.ElevationDelta} shadow={sample.RainShadow}");
                 ctx.Assert(windLine!.EndsWith(suffix, StringComparison.Ordinal), $"{id}: {windLine} expected {suffix}");
+                if (id is 53860 or 283107)
+                {
+                    var center = tile.Layer.GetTileCenter(tile);
+                    var ll = tile.Layer.LongLatOf(tile);
+                    float Heading(StormTrack track) => tile.Layer.GetHeadingFromTo(center,
+                        center - WindModel.PrevailingWind(center, ll, track) * tile.Layer.Radius * 0.01f);
+                    float saved = Heading(expectedTrack!);
+                    Log.Message($"[Wind boundary] {id} now={Heading(PlanetsmithClimateCache.StormTrack)} saved={saved}");
+                    if (reloaded)
+                        ctx.Assert(Mathf.RoundToInt(saved / 45f) % 8 == sample.FromOctant, $"Unexpected saved heading at {id}.");
+                }
+                if (evidenceSites.Contains(id))
+                    CheckWindEvidence(ctx, tile, sample);
                 if (record) windPreview.Add(id, reading);
                 else if (windPreview[id] != reading)
                 {
                     var before = windPreview[id];
-                    // Only this measured first-save crossing is allowed. All subsequent reads must agree.
-                    ctx.Assert(reloaded && id == 53860 && before.From == 6 && sample.FromOctant == 7 &&
+                    // Limit the first-save exception to the two measured Terrain crossings.
+                    bool crossing = (id, before.From, sample.FromOctant) is (53860, 6, 7) or (283107, 6, 5);
+                    ctx.Assert(reloaded && crossing &&
                         before.Text != windLine && before.Neighbor == adjacent.Id && before.Water == adjacent.Water,
                         $"{id}: {before} changed to {reading}");
                     windPreview[id] = reading;
@@ -142,5 +166,63 @@ public static partial class LandingAndWeatherSteps
         foreach (string key in new[] { "stormTrackNorthDeflate", "stormTrackSouthDeflate" })
             xml.Descendants(key).Single().Remove();
         xml.Save(GenFilePaths.FilePathForSavedGame("lw-wind-legacy"));
+    }
+
+    [Given("the starting-site page is open on the wind globe", TimeoutSeconds = 240)]
+    public static Task StartWindGlobe(PickleContext ctx)
+    {
+        Settings.ResetAll();
+        return StartFixtureWorld(ctx, beforeLanding: true, coverage: 1f);
+    }
+
+    // Matched coasts, plain, windward slope, summit, lee and two distant shadows.
+    private static readonly int[] evidenceSites = [382205, 247961, 337268, 93356, 224577, 494549, 142641, 501532];
+
+    private static void CheckWindEvidence(PickleContext ctx, PlanetTile tile, PrevailingWind wind)
+    {
+        int id = tile.tileId;
+        var layer = tile.Layer;
+        var data = tile.Tile;
+        var up = wind.Upwind!.Value;
+        var ll = layer.LongLatOf(tile);
+        var center = layer.GetTileCenter(tile);
+        var toward = WindModel.PrevailingWind(center, ll, PlanetsmithClimateCache.StormTrack);
+        var neighbors = Enumerable.Range(0, layer.GetTileNeighborCount(tile))
+            .Select(i => layer.GetTileNeighbor(tile, i)).ToArray();
+        var water = neighbors.Where(n => n.Tile.WaterCovered).ToArray();
+        float relief = neighbors.Max(n => n.Tile.elevation) - data.elevation;
+        string seas = string.Join(",", water.Select(n =>
+            $"{n.tileId}/{n.Tile.PrimaryBiome.defName}/{Vector3.Dot(toward, (layer.GetTileCenter(n) - center).normalized):F3}"));
+
+        // Test-only access to the overlay's actual tile colours. Restore the previous mode.
+        var previous = PlanetsmithOverlay.Mode;
+        Color32 belt, shadow;
+        try
+        {
+            PlanetsmithOverlay.SetMode(OverlayMode.Wind);
+            belt = PlanetsmithOverlay.ColorFor(layer, id, data);
+            PlanetsmithOverlay.SetMode(OverlayMode.RainShadow);
+            shadow = PlanetsmithOverlay.ColorFor(layer, id, data);
+        }
+        finally
+        {
+            PlanetsmithOverlay.SetMode(previous);
+        }
+        string description = WindMapMode.Describe(layer, id);
+        Log.Message($"[Wind evidence] {id} {ll.x:F4},{ll.y:F4} {description} belt={belt} shadow={shadow} " +
+            $"elev={data.elevation} rain={data.rainfall} relief={relief} water=[{seas}] align={up.Alignment} len={toward.magnitude}");
+        ctx.Assert(description == windLine && belt.Equals(WindMapMode.ColorFor(layer, id, data)) &&
+            wind.RainShadow.HasValue && Mathf.Abs(toward.magnitude - 1f) < 0.0001f, $"Invalid overlay at {id}.");
+        ctx.Assert(id switch
+        {
+            382205 => up.Water && layer.Tiles[up.Id].PrimaryBiome == BiomeDefOf.Ocean,
+            247961 => !up.Water && water.Any(n => n.Tile.PrimaryBiome == BiomeDefOf.Ocean &&
+                Vector3.Dot(toward, (layer.GetTileCenter(n) - center).normalized) > 0.95f),
+            337268 => Math.Abs(up.ElevationDelta) < 10 && relief < 25,
+            93356 => up.ElevationDelta < -250,
+            224577 => data.elevation > 2700 && relief < 0 && wind.RainShadow > 0.7f,
+            494549 => up.ElevationDelta > 250,
+            _ => relief < 25 && data.rainfall < 200 && wind.RainShadow > 0.02f
+        } && (id is 382205 or 247961 || water.Length == 0), $"Wind fixture changed at {id}.");
     }
 }

@@ -87,7 +87,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
 | 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, both deferred tests passed · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. [Caravan arrivals and live thunderstorms](#task-09--caravan-maps-and-live-storms--15-december-2026--codex) passed in Core and Odyssey. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
-| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [10b-1 accepted with the owner’s first-save rule](#review-of-10b-1--accepted--16-december-2026--claude). [10b-2 Atmosphere Overhaul audit passed and reviewed, the owner declared it incompatible and asked for noticeable dynamic wind, so the roadmap needs revising before 10c](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude). Next finish the [10b wind inventory](#10b-wind-inventory) before extending 10a. Use Planetsmith’s prevailing direction and test a single bounded exposure adjustment against vanilla output. Add optional estimates only after defining a consumer, units, calibration and limits. |
+| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [10b-1 accepted with the owner’s first-save rule](#review-of-10b-1--accepted--16-december-2026--claude). [10b-2 Atmosphere Overhaul audit passed and reviewed, the owner declared it incompatible and asked for noticeable dynamic wind, so the roadmap needs revising before 10c](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude). [10b-3 evidence table passed](#10b-3--wind-evidence--16-december-2026--codex). Claude’s recommendation and Gate A remain open before extending 10a. Use Planetsmith’s prevailing direction and test a single bounded exposure adjustment against vanilla output. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
@@ -1311,6 +1311,45 @@ Reviewed `a26fbf0`, `545b3b1` and `912365a`. The [paired readings](.local/wind/p
 - No non-Pickle launch or Windows check. Reused the unchanged wind audit evidence. Direction, DLC, saves and balance are unaffected. Prior tasks accepted, no open PRs or GitHub checks reported. Existing release gaps stand.
 
 **Next.** 10b-3 evidence table including southern boundaries. Gate A remains open. Revisit dynamic wind before 10c.
+
+##### 10b-3 · Wind evidence · 16 December 2026 · Codex
+
+**Evidence for Gate A.** Checked §5, the direction reader, incompatibility code and history through `0340546`. No open PRs, status contexts or check runs. Earlier acceptances and deferrals stand, including Dynamic Atmosphere. Workshop Planetsmith updated to 2.3.1. Only the [Pickle feature](Mod/Pickle/Features/wind-direction.feature), [wind steps](tests/Pickle.Steps/WindDirectionSteps.cs), [optional world coverage](tests/Pickle.Steps/LandingAndWeatherSteps.cs), plan and changelog changed.
+
+**Observed before landing.** Full globe, local-weather-parity-beta. Coordinates are longitude then latitude in degrees, east and north positive. The test reads Wind and Rain Shadow tile colours from the active overlay code and captures the rendered Terrain row. These are tile values, not screenshot samples or an arrow at every tile. W means “Westerlies, from W” (RGB 240/163/46), NE means “Polar easterlies, from NE” (133/117/224). All vectors had unit length within 0.0001. Shadow is saved moisture depletion, followed by its overlay RGB. Δ is the nearest upwind neighbour’s elevation minus the site's. Only 382204 is water.
+
+| Tile | Longitude, latitude | Wind | Elevation m | Rain mm/y | Shadow % · RGB | Upwind tile · Δ m |
+|---|---|---|---:|---:|---|---|
+| 382205 | 175.9096, 45.0648 | W | 18.3 | 1105 | 0 · 71/71/76 | 382204 ocean · −22.5 |
+| 247961 | 59.1826, 44.9793 | W | 17.7 | 631 | 0.0022 · 71/71/77 | 8523 · +6.8 |
+| 337268 | −61.1444, −31.7389 | W | 399.6 | 300 | 0 · 71/71/76 | 67148 · −4.5 |
+| 93356 | 143.2403, 29.2089 | W | 2667.8 | 362 | 60.30 · 217/150/70 | 494534 · −266.8 |
+| 224577 | 143.5139, 29.3673 | W | 2780.7 | 197 | 71.23 · 208/124/59 | 93356 · −112.9 |
+| 494549 | 144.6159, 29.9955 | W | 2318.2 | 298 | 20.68 · 180/192/114 | 494548 · +286.5 |
+| 142641 | 38.7353, 34.9033 | W | 622.8 | 157 | 2.84 · 110/132/105 | 273861 · −40.8 |
+| 501532 | 168.0904, −73.6099 | NE | 837.7 | 196 | 13.93 · 163/186/120 | 501531 · +17.6 |
+
+**Inference for review.** The two temperate coasts have the same wind reading. At 382205 the ocean is directly upwind, while at 247961 ocean tile 459995 is downwind (alignment 0.990). The latter has little local rise. Offshore alone does not establish shelter. Compare the inland plain 337268 with the rising slope 93356, exposed summit 224577 and lee 494549. Every neighbour of the summit is at least 82 m lower, yet its shadow exceeds the lee's. At the two dry sites the highest neighbour is only 6 and 18 m above the site. In the [discovery survey](.local/wind/core/sites.csv), eight successive nearest-upwind steps reach 498909 (1048 m) and 274349 (1371 m) respectively. This illustrates distant relief without identifying the exact moisture source. The regression reads only immediate neighbours. Neither the shadow nor the belt measures local wind speed.
+
+**Persistence.** Across preview, landing and two reloads, all eight sites kept both overlay colours, the Terrain description, upwind ID, water status and terrain contrast. Raw readings matched through landing and between reloads. First save rounded elevation and rainfall to whole units and changed shadow by at most 0.00015 absolute on these sites. Do not rely on raw float identity.
+
+**Southern boundaries.** On the generated southern track, 256266 / 429098 bracket −30° (E / W), 540818 / 203348 bracket −60° (SW / SE), and 383346 / 283107 bracket 247.5° (SW / W at preview). The belt coordinates include track displacement. The [initial run](.local/wind/pickle/pickle-0y530cei) failed 1 of 3 because Terrain at 283107 shifted W → SW on first reload. The accepted first-save rule now checks both observed crossings against the predicted half-precision track. At 283107 the heading moved 247.5127° → 247.4052° with neighbour 283111 unchanged. At 53860 it moved 292.4989° → 292.5054° with neighbour 53862 unchanged. The shift can exceed 0.1°. Neither changed again. Keep the 10d saved-precision requirement.
+
+**Reproduction.** Mac, windowed 1280×820, Harmony 3.0.5.0, Core 1.7.5028 rev893, Planetsmith 2.3.1, RimLogging 3733484696, Pickle 3791648678, Local Weather 1.0.0 Balanced, in that order. Seed 5122, default Planetsmith, normal world settings, parity-beta 30% curved and simulated legacy (colony 100797), 100% generated track (3217). No time-series trial.
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$dotnet10" run --project tests/Climate.Tests -c Release --no-restore
+"$dotnet10" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
+zsh .local/wind/run.sh core/smoke core/tile-climate
+zsh .local/wind/run.sh core/wind-direction
+```
+
+Clean build and 3,803 pure checks passed. [Smoke](.local/wind/pickle/pickle-ofi65nnk) and [tile climate](.local/wind/pickle/pickle-y1zqpx33) each passed 1/1. [One-off full-globe discovery](.local/wind/pickle/pickle-42_u4lz0) passed 1/1. Removed the survey scan after selecting fixed sites. The initial direction launch and [first passing rerun](.local/wind/pickle/pickle-99s5ni8z) logged a pre-scenario OnGUI exception in Prefs.UIScale during Waylith scroll handling.
+
+[Final wind log](.local/wind/pickle/pickle-bhbddz5r/stdout.log) and [summary](.local/wind/pickle/pickle-bhbddz5r/pickle-reports/summary.json) passed 3/3 with no errors, 110/110 Terrain matches and 32 overlay pairs. The globe scenario took 16.4 s. All final runs exited 0 without skips or flakes. Installed mod metadata and shutdown allocation warnings remain. One seed, Core only. No equipment, DLC, compatibility or balance runs for this test-only change. Broader 2.3.1 Core regression still due before 10c and full matrix at 10g.
+
+**Next.** Claude writes the Gate A recommendation using these observations. Owner decides whether to trial speed or retain direction alone. No hook or speed rule introduced.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
