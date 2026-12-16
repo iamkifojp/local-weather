@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reviewed the [10b-3 wind evidence](IMPLEMENTATION_PLAN.md#review-of-10b-3-and-gate-a-recommendation--16-december-2026--claude) and recommended a narrowed speed trial for Gate A. Open water upwind is a distinction players can read from the wind arrows. Rain shadow does not mark shelter: the exposed summit is the driest site. On 16 December 2026, 3,803 pure checks passed and the steps build was clean. Gameplay is unchanged.
+
 - Compared [eight wind sites](IMPLEMENTATION_PLAN.md#10b-3--wind-evidence--16-december-2026--codex) on Planetsmith 2.3.1 and added southern belt and compass tests. On 16 December 2026, 3,803 pure checks and five windowed Core scenarios passed. All 110 readings matched Terrain, including two first-save compass changes. Both stayed stable on the second reload. Gameplay is unchanged.
 
 - Tested Predictable Weather and Dynamic Atmosphere alongside Local Weather. Neither patches Local Weather's hooks, and rain numbers stay on. Predictable Weather's forecast carries Local Weather's odds, but it decides each weather about a week ahead, so local seasonal rain arrives about 7.5–7.9 days late and a new map's local effects start about a week after settling. Dynamic Atmosphere passed the live odds, caravan, storm and season-letter scenarios. Its own jet stream may blow against Planetsmith's prevailing wind. On 16 December 2026, ten windowed runs, with test-assumption failures explained in the [plan](IMPLEMENTATION_PLAN.md#predictable-weather-and-dynamic-atmosphere-in-game--16-december-2026--claude). Gameplay is unchanged.
