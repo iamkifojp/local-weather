@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reviewed the [Gate A wind roadmap and 10a survey](IMPLEMENTATION_PLAN.md#gate-a-roadmap-and-10a-brief-review--16-december-2026--codex). Clarified save precision, the 30% test path, paired turbine measurements and all four presets. Added checks for gravship landings during storms. Documentation only, 16 December 2026.
+
 - Added the wind preset ladder to the plan (Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%) and gravship storm chasing to the Task 11 hurricane notes. Plan only, no code changed.
 
 - Recorded the owner's Gate A decision and revised the [wind roadmap](IMPLEMENTATION_PLAN.md#revision-after-gate-a--16-december-2026--claude). Wind speed will follow Planetsmith's belts, sea exposure, monsoon season and temperature and moisture contrasts. Balanced stays within 10% of vanilla energy, and a slider allows up to 30%. Added the 10a survey brief and design notes for local-map hurricanes in Task 11. Plan only, no code changed.
