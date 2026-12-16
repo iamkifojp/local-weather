@@ -1731,6 +1731,24 @@ Two later attempts failed only on the coverage check's southern-tile threshold (
 
 **Evidence affected.** All earlier game evidence, through Codex's 10c review, was recorded on 1.7.5028 and loaded the repo copy. Only `smoke` and `wind-hook` have run on 1.7.5041. Rerun the Core regression on 1.7.5041 before 10d's measurements; the Harmony target `WindManager.BaseWindSpeedAt` and its `map` field still resolve, since `wind-hook` passed.
 
+##### RimWorld 1.7.5041 Core regression · passed · 17 December 2026 · Claude
+
+RimWorld 1.7.5041 rev1065, Planetsmith 2.3.1, Core profile, windowed, seed 5122, Local Weather loaded from the repo link in `RimWorld.app/Mods`.
+
+| Scenario | Result |
+|---|---|
+| smoke, tile-climate, landing-and-weather, weather-odds, wet-world-monsoon, daily-temperature, settings, terrain-weather-line, weather-tab, wind-trial | 1/1 each |
+| live-weather | 2/2 |
+| wind-direction, wind-survey | 3/3 each |
+| season-notices | 3/4 with the expected skip, after the fix below |
+| wind-hook (run earlier the same day) | 1/1 |
+
+**season-notices failed 3 of 4 in the batch run, then passed alone.** The first failure was "Stack empty" from `Rand.PopState` while the second colony's map was generated, with `Random state stack is not empty` warnings from the main thread at the same moment; the other two failures followed in the same game. The owner reported that the game's "name your colony" prompt was holding scenarios until someone pressed Enter, on 1.7.5028 as well. The game opens it once a colony is 4.3 days old and its faction or a home is unnamed, and the long scenarios reach that age. Added [NamingPromptSteps](tests/Pickle.Steps/NamingPromptSteps.cs): a test-only Harmony prefix, installed before the first scenario, that makes `NamePlayerFactionAndSettlementUtility.CanNameAnythingNow` return false. Nothing ships to players. With it, `season-notices` passed 3/4 with the expected skip ([run](.local/wind/pickle/pickle-vfs_6tzm)), and the log shows no naming dialog. The owner had been asked not to press Enter during that run. The batch failure was not reproduced, so the link between the prompt and the `Rand` error is likely but unproven.
+
+**Earlier evidence.** Earlier long scenarios may have depended on the owner dismissing the prompt in time. The results stand, since each passed, but they were not fully unattended.
+
+**Skipped:** release-matrix, settlement-timing, anomaly-rain, the Odyssey, DBH, neighbour-mods, incompatible-mods and Atmosphere Overhaul profiles, and wind-atmosphere. These belong to the 10g gate or cover code that has not changed.
+
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
 The owner asked whether [Planetsmith - Settlements Addon](https://steamcommunity.com/sharedfiles/filedetails/?id=3856908241) ([source](https://github.com/aspctt/planetsmith-addon-settlements), GPL-3.0, 1.0.1) needs factoring in. Read its README, About.xml and land survey source, the Planetsmith 2.3.0 and 2.3.1 release notes and the [guide](https://aspctt.github.io/planetsmith/). Not installed or run.
