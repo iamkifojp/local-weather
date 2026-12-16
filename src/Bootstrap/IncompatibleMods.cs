@@ -20,9 +20,6 @@ internal static class IncompatibleMods
 
     private static bool announced;
 
-    // The notice shown this launch, for tests.
-    internal static Dialog_MessageBox? Notice { get; private set; }
-
     // The main menu builds a new window stack after mods load, so the notice waits for it. Once per launch.
     internal static void Install(Harmony harmony) =>
         harmony.Patch(AccessTools.Method(typeof(MainMenuDrawer), nameof(MainMenuDrawer.Init)),
@@ -34,8 +31,8 @@ internal static class IncompatibleMods
             return;
         announced = true;
         Log.Warning($"[Planetsmith Local Weather] Not compatible with {name}. It runs its own wind and rain, so Local Weather's rain odds, forecast and season notices will not match its weather.");
-        Notice = new Dialog_MessageBox("LocalWeather_IncompatibleAtmosphereOverhaul".Translate(name),
+        var notice = new Dialog_MessageBox("LocalWeather_IncompatibleAtmosphereOverhaul".Translate(name),
             title: "LocalWeather_IncompatibleTitle".Translate());
-        Find.WindowStack.Add(Notice);
+        Find.WindowStack.Add(notice);
     }
 }

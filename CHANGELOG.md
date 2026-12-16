@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Declared Atmosphere Overhaul incompatible. The mod list shows it, and a notice opens at the main menu once per launch while both are active, because Atmosphere Overhaul runs its own wind and rain. On 16 December 2026, the notice test passed with and without Atmosphere Overhaul. Gameplay is unchanged.
+- Declared Atmosphere Overhaul incompatible. The mod list shows it, and a notice opens at the main menu once per launch while both are active, because Atmosphere Overhaul runs its own wind and rain. On 16 December 2026, two windowed startup tests confirmed one original dialog with Atmosphere Overhaul and none on Core. All 3,803 pure checks passed. Gameplay is unchanged.
 
 - Audited [Atmosphere Overhaul’s wind](IMPLEMENTATION_PLAN.md#10b-2--atmosphere-overhaul-audit--16-december-2026--claude) in a test scenario only. On 16 December 2026, one windowed run passed: Atmosphere Overhaul reads map wind but powers turbines from its own simulation, and a 10% base wind change did not reach its wind. Gameplay is unchanged.
 
