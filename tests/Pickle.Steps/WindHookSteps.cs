@@ -1,0 +1,238 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using HarmonyLib;
+using LocalWeatherReleaseChecks;
+using RimWorld;
+using RimWorld.Planet;
+using RimWorks.Pickle;
+using Verse;
+using Verse.Noise;
+
+namespace PlanetsmithLocalWeather.Tests;
+
+/// <summary>Task 10c: the live regional wind hook, checked in isolation against the game and the 10a survey path.</summary>
+[PickleSteps]
+public static class WindHookSteps
+{
+    private const int Hour = 2500;
+    private const int YearHours = 60 * 24;
+    private static readonly MethodInfo BaseWindSpeedAt =
+        AccessTools.DeclaredMethod(typeof(WindManager), "BaseWindSpeedAt", [typeof(int)])!;
+    private static readonly FieldInfo WindNoise = AccessTools.Field(typeof(WindManager), "windNoise")!;
+
+    private static int recordedStart;
+    private static float[]? recorded;
+    private static float[]? recordedFactors;
+    private static float[]? recordedOriginal;
+    private static RegionalWindScores recordedScores;
+
+    [Given("a disposable colony for the wind hook", TimeoutSeconds = 180)]
+    public static Task Start(PickleContext ctx) =>
+        ReleaseMatrixSteps.GenerateWorldAndStartColony(ctx, ElapsedWeatherMatrix.WorldSeed,
+            () => new PlanetTile(ModsConfig.OdysseyActive ? 39151 : 53393));
+
+    [Then("the dormant wind hook leaves base wind exactly as the game makes it", TimeoutSeconds = 60)]
+    public static void Dormant(PickleContext ctx)
+    {
+        Map map = Find.CurrentMap;
+        ctx.Require(WindSpeedPatch.IsActive, "The wind hook did not install.");
+        ctx.Require(TileWindFactor.Strength == 0f, "Regional wind should start dormant.");
+        int start = Find.TickManager.TicksAbs;
+        int[] ticks = YearTicks(start);
+
+        ctx.Assert(ticks.All(t => Live(map, t).Bits() == Original(map, t).Bits()), "Dormant hook changed base wind.");
+
+        // API-only switches regional wind off whatever the internal strength.
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        WeatherPreset before = settings.Preset;
+        try
+        {
+            TileWindFactor.Strength = RegionalWind.MaximumStrength;
+            settings.ApplyPreset(WeatherPreset.ApiOnly);
+            ctx.Assert(TileWindFactor.ActiveStrength == 0f, "API-only should give zero strength.");
+            ctx.Assert(ticks.All(t => Live(map, t).Bits() == Original(map, t).Bits()), "API-only changed base wind.");
+        }
+        finally
+        {
+            TileWindFactor.Strength = 0f;
+            settings.ApplyPreset(before == WeatherPreset.Custom ? WeatherPreset.Balanced : before);
+        }
+    }
+
+    [Then("regional wind matches the 10a survey path at strength {float}", TimeoutSeconds = 120)]
+    public static void MatchesSurvey(PickleContext ctx, float k)
+    {
+        Map map = Find.CurrentMap;
+        PlanetTile tile = map.Tile;
+        ctx.Require(TileWindFactor.TryGetScores(tile, out RegionalWindScores scores), "Expected regional wind inputs.");
+
+        // Independent 10a path: whole-world saved-precision buffers and the survey's own season phase.
+        var buffers = new WindSurveySteps.WorldBuffers(Find.WorldGrid.Surface);
+        WindTileScores survey = buffers.EvaluateTile(tile.tileId, 1, new WindNeighborSample[128]).Scores;
+        ctx.Assert(scores.Belt.Bits() == survey.Belt.Bits() && scores.Exposure.Bits() == survey.Exposure.Bits() &&
+            scores.MonsoonWinter.Bits() == survey.MonsoonWinter.Bits() && scores.MonsoonSummer.Bits() == survey.MonsoonSummer.Bits(),
+            $"Scores {scores} differ from the survey {survey}.");
+        float longitude = Find.WorldGrid.LongLatOf(tile).x;
+
+        int start = Find.TickManager.TicksAbs;
+        int[] ticks = YearTicks(start);
+        float[] expected = new float[ticks.Length];
+        int changed = 0;
+        for (int i = 0; i < ticks.Length; i++)
+        {
+            float phase = WindSurveySteps.SummerPhaseForTick(tile, longitude, ticks[i], out bool hasSeason);
+            float factor = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, survey, phase, hasSeason, k);
+            ctx.Assert(factor >= 1f - k && factor <= 1f + k, $"Factor {factor} outside ±{k}.");
+            expected[i] = WindTrial.Adjust(Original(map, ticks[i]), factor, k);
+        }
+
+        ulong rand = SettlementTimingProbe.getRandState();
+        try
+        {
+            TileWindFactor.Strength = k;
+            float[] inOrder = ticks.Select(t => Live(map, t)).ToArray();
+            // Reverse, then a stride through the year: a later query must never change an earlier one.
+            int[] order = Enumerable.Range(0, ticks.Length).Select(i => (int)((i * 7919L) % ticks.Length)).Reverse().ToArray();
+            float[] shuffled = new float[ticks.Length];
+            foreach (int i in order)
+                shuffled[i] = Live(map, ticks[i]);
+
+            for (int i = 0; i < ticks.Length; i++)
+            {
+                ctx.Assert(inOrder[i].Bits() == expected[i].Bits(), $"Tick {ticks[i]}: hook {inOrder[i]}, survey {expected[i]}.");
+                ctx.Assert(shuffled[i].Bits() == inOrder[i].Bits(), $"Tick {ticks[i]} changed with call order.");
+                ctx.Assert(inOrder[i] is >= RegionalWind.MinimumSpeed and <= RegionalWind.MaximumSpeed, $"Speed {inOrder[i]} out of range.");
+                if (inOrder[i] != Original(map, ticks[i]))
+                    changed++;
+            }
+            ctx.Assert(changed > 0, "Expected regional wind to change some base speeds.");
+            ctx.Assert(SettlementTimingProbe.getRandState() == rand, "Regional wind drew random numbers.");
+
+            if (k == RegionalWind.MaximumStrength)
+            {
+                recordedStart = start;
+                recorded = inOrder;
+                recordedFactors = ticks.Select(t => TileWindFactor.ForMap(map, t, k)).ToArray();
+                recordedOriginal = ticks.Select(t => Original(map, t)).ToArray();
+                recordedScores = scores;
+            }
+            Log.Message($"[Local Weather test] wind hook tile={tile} k={k} scores={scores} changed={changed}/{ticks.Length} " +
+                $"mean {ticks.Average(t => Original(map, t)):F4} -> {inOrder.Average():F4}");
+        }
+        finally
+        {
+            TileWindFactor.Strength = 0f;
+        }
+    }
+
+    [Then("weather, minimums and wind equipment still follow the adjusted base wind", TimeoutSeconds = 60)]
+    public static void Downstream(PickleContext ctx)
+    {
+        Map map = Find.CurrentMap;
+        WindManager wind = map.windManager;
+        WeatherManager weather = map.weatherManager;
+        int startGame = Find.TickManager.TicksGame;
+        int offset = Find.TickManager.TicksAbs - startGame;
+        WeatherDef current = weather.curWeather, last = weather.lastWeather;
+        var equipment = new WindTrialSteps.Equipment(map);
+        try
+        {
+            TileWindFactor.Strength = RegionalWind.MaximumStrength;
+            int moderate = Enumerable.Range(0, YearHours).Select(h => startGame + h * Hour)
+                .First(t => Live(map, t + offset) is > 0.5f and < 1f && Live(map, t + offset) != Original(map, t + offset));
+            float Tick(WeatherDef def)
+            {
+                weather.curWeather = weather.lastWeather = def;
+                Find.TickManager.DebugSetTicksGame(moderate);
+                wind.WindManagerTick();
+                return wind.WindSpeed;
+            }
+
+            float adjusted = Live(map, moderate + offset);
+            float clear = Tick(WeatherDefOf.Clear);
+            ctx.Assert(clear == adjusted, $"Clear wind {clear} should equal the adjusted base {adjusted}.");
+            equipment.Read(ctx, clear);
+            WeatherDef rainDef = WeatherDef.Named("Rain");
+            float rain = Tick(rainDef);
+            ctx.Assert(rain == adjusted * weather.CurWindSpeedFactor, $"Rain wind {rain} should scale the adjusted base.");
+            equipment.Read(ctx, rain);
+
+            if (ModsConfig.OdysseyActive)
+            {
+                var windy = GameConditionMaker.MakeConditionPermanent(DefDatabase<GameConditionDef>.GetNamed("WindyGameCondition"));
+                map.gameConditionManager.RegisterCondition(windy);
+                try
+                {
+                    float minimum = Tick(WeatherDefOf.Clear);
+                    ctx.Assert(minimum >= 1.5f, $"Windy fell to {minimum}.");
+                    equipment.Read(ctx, minimum);
+                }
+                finally { windy.End(); }
+            }
+        }
+        finally
+        {
+            TileWindFactor.Strength = 0f;
+            Find.TickManager.DebugSetTicksGame(startGame);
+            weather.curWeather = current;
+            weather.lastWeather = last;
+            wind.WindManagerTick();
+        }
+    }
+
+    // The game seeds its wind noise from the map object's hash, so vanilla base wind itself changes on reload.
+    // The regional factor is what must repeat, applied to whatever noise the game now makes.
+    [Then("regional wind repeats the recorded factors after reload", TimeoutSeconds = 60)]
+    public static void AfterReload(PickleContext ctx)
+    {
+        Map map = Find.CurrentMap;
+        ctx.Require(recorded != null && recordedFactors != null && recordedOriginal != null, "Nothing was recorded before saving.");
+        ctx.Require(TileWindFactor.TryGetScores(map.Tile, out RegionalWindScores scores) && scores == recordedScores,
+            $"Scores changed on reload: {scores} vs {recordedScores}.");
+        int[] ticks = YearTicks(recordedStart);
+        try
+        {
+            float k = RegionalWind.MaximumStrength;
+            TileWindFactor.Strength = k;
+            int noiseChanged = 0;
+            for (int i = 0; i < ticks.Length; i++)
+            {
+                float original = Original(map, ticks[i]);
+                if (original != recordedOriginal![i])
+                    noiseChanged++;
+                ctx.Assert(TileWindFactor.ForMap(map, ticks[i], k).Bits() == recordedFactors![i].Bits(),
+                    $"Factor at tick {ticks[i]} differs after reload.");
+                ctx.Assert(Live(map, ticks[i]).Bits() == RegionalWind.Adjust(original, recordedFactors[i], k).Bits(),
+                    $"Tick {ticks[i]} is not the game's new speed times the recorded factor.");
+                if (original == recordedOriginal[i])
+                    ctx.Assert(Live(map, ticks[i]).Bits() == recorded![i].Bits(), $"Tick {ticks[i]} differs with unchanged noise.");
+            }
+            Log.Message($"[Local Weather test] vanilla base wind changed at {noiseChanged}/{ticks.Length} ticks on reload; factors repeated.");
+        }
+        finally
+        {
+            TileWindFactor.Strength = 0f;
+        }
+        ctx.Assert(ticks.All(t => Live(map, t).Bits() == Original(map, t).Bits()), "Dormant hook changed base wind after reload.");
+    }
+
+    // A year of hourly samples plus two days either side of the year boundary.
+    private static int[] YearTicks(int start)
+    {
+        int wrap = (start / (YearHours * Hour) + 1) * YearHours * Hour;
+        return Enumerable.Range(0, YearHours).Select(h => start + h * Hour)
+            .Concat(Enumerable.Range(-48, 96).Select(h => wrap + h * Hour + 1250)).ToArray();
+    }
+
+    private static float Live(Map map, int ticksAbs) => (float)BaseWindSpeedAt.Invoke(map.windManager, [ticksAbs])!;
+
+    private static float Original(Map map, int ticksAbs)
+    {
+        Live(map, ticksAbs); // makes sure the game has built its noise
+        return (float)((ModuleBase)WindNoise.GetValue(map.windManager)!).GetValue(ticksAbs, 0.0, 0.0);
+    }
+
+    private static int Bits(this float value) => BitConverter.SingleToInt32Bits(value);
+}

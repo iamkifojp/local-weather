@@ -19,6 +19,7 @@ internal sealed class LocalWeatherMod : Mod
         LandingTemperature.Install();
         SeasonNotice.Install(harmony);
         TemperatureSwingPatch.Install(harmony);
+        WindSpeedPatch.Install(harmony);
         LiveWeatherReadoutPatch.Install(harmony);
         IncompatibleMods.Install(harmony);
         Log.Message("[Planetsmith Local Weather] Initialized.");

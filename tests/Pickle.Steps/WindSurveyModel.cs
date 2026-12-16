@@ -53,17 +53,6 @@ internal static class WindSurveyModel
     // Empirical clamped mean of RimWorld 1.7 WindManager.BaseWindSpeedAt (Perlin ScaleBias(1.5, 0.5) clamped [0.04, 2]).
     internal const float ReferenceMean = 0.55f;
 
-    private static readonly (float Lat, float Score)[] BeltControlPoints =
-    [
-        (0f, -0.80f),
-        (15f, 0.15f),
-        (30f, -0.75f),
-        (47f, 1.00f),
-        (60f, 0.10f),
-        (75f, 0.35f),
-        (90f, -0.20f),
-    ];
-
     private static readonly (float Lat, float Gain)[] CharacterControlPoints =
     [
         (0f, 1.00f),
@@ -75,7 +64,7 @@ internal static class WindSurveyModel
     ];
 
     // IEEE 754 binary16 round-trip matching PlanetsmithClimateCache.Encode/Decode (Mathf.FloatToHalf/HalfToFloat).
-    internal static float QuantizeHalf(float value) => (float)(Half)value;
+    internal static float QuantizeHalf(float value) => RegionalWind.QuantizeHalf(value);
 
     // Exact match to RimWorld.SurfaceLayer.TilesToRawData / RawDataToTiles for tileElevation.
     internal static float QuantizeElevation(float elevation, bool waterCovered)
@@ -110,10 +99,8 @@ internal static class WindSurveyModel
         return temperature + cooling;
     }
 
-    internal static float BeltScore(float beltLatitude) =>
-        float.IsFinite(beltLatitude)
-            ? InterpolateCosine(Math.Clamp(MathF.Abs(beltLatitude), 0f, 90f), BeltControlPoints)
-            : 0f;
+    // Belt, exposure, monsoon and the seasonal blend are the shipped functions, so 10a's numbers stay reproducible.
+    internal static float BeltScore(float beltLatitude) => RegionalWind.BeltScore(beltLatitude);
 
     internal static float CharacterGain(float beltLatitude) =>
         float.IsFinite(beltLatitude)
@@ -121,15 +108,10 @@ internal static class WindSurveyModel
             : 1f;
 
     internal static float ExposureScore(bool hasUpwind, bool upwindIsWater) =>
-        hasUpwind && upwindIsWater ? 1f : 0f;
+        RegionalWind.ExposureScore(hasUpwind, upwindIsWater);
 
-    internal static (float Winter, float Summer) MonsoonPair(float rawMonsoon, float monsoonTuning)
-    {
-        if (!float.IsFinite(rawMonsoon) || rawMonsoon <= 0f || !float.IsFinite(monsoonTuning) || monsoonTuning <= 0f)
-            return (0f, 0f);
-        float effective = Math.Clamp(rawMonsoon * monsoonTuning, 0f, 1f);
-        return (0f, effective);
-    }
+    internal static (float Winter, float Summer) MonsoonPair(float rawMonsoon, float monsoonTuning) =>
+        RegionalWind.MonsoonPair(rawMonsoon, monsoonTuning);
 
     internal static float TempContrastScoreFromGradient(float gradient) =>
         float.IsFinite(gradient) && gradient > 0f
@@ -200,13 +182,8 @@ internal static class WindSurveyModel
         return (MoistureContrastScoreFromGradient(gradAll), MoistureContrastScoreFromGradient(gradLand));
     }
 
-    internal static float CombineSeasonal(float winterValue, float summerValue, float summerPhase, bool hasSeason)
-    {
-        if (!hasSeason || !float.IsFinite(summerPhase) || !float.IsFinite(winterValue) || !float.IsFinite(summerValue))
-            return 0f;
-        float p = Math.Clamp(summerPhase, -1f, 1f);
-        return 0.5f * (1f - p) * winterValue + 0.5f * (1f + p) * summerValue;
-    }
+    internal static float CombineSeasonal(float winterValue, float summerValue, float summerPhase, bool hasSeason) =>
+        RegionalWind.CombineSeasonal(winterValue, summerValue, summerPhase, hasSeason);
 
     internal static float CombineFactor(
         WindWeights weights,

@@ -29,6 +29,7 @@ Weights();
 Quadrums();
 Wind();
 WindSurvey();
+RegionalWindModel();
 NoAllocation();
 Baseline();
 Console.WriteLine($"{passed} passed, {failed} failed");
@@ -87,6 +88,59 @@ void Wind()
     Check(WindTrial.Adjust(1f, 1.15f, 0.10f) == 1f, "10% guard rejects 1.15");
     Check(WindTrial.Factor(0f, 0.30f) == 1.30f && WindTrial.Factor(1f, 0.30f) == 0.70f &&
         WindTrial.Factor(0.5f, 0.30f) == 1f && WindTrial.Factor(0f, 0f) == 1f, "30% continentality factor");
+}
+
+void RegionalWindModel()
+{
+    // The shipped factor must equal 10a's Proposed3Score arm bit for bit.
+    float[] belts = [-0.80f, -0.75f, -0.3f, 0f, 0.15f, 0.6f, 1f];
+    float[] phases = [-1f, -0.966f, -0.5f, 0f, 0.259f, 0.707f, 1f];
+    float[] monsoons = [0f, 0.2f, 0.8f, 1f];
+    float[] strengths = [0f, 0.05f, 0.10f, 0.20f, 0.30f];
+    int compared = 0;
+    foreach (float belt in belts)
+    foreach (float exposure in new[] { 0f, 1f })
+    foreach (float monsoon in monsoons)
+    foreach (float phase in phases)
+    foreach (bool hasSeason in new[] { true, false })
+    foreach (float k in strengths)
+    {
+        var survey = new WindTileScores(belt, exposure, 0f, monsoon, 0.4f, 0.6f, 0.3f, 0.5f, 0.7f, 0.2f, 1f);
+        float expected = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, survey, phase, hasSeason, k);
+        float actual = RegionalWind.Factor(new RegionalWindScores(belt, exposure, 0f, monsoon), phase, hasSeason, k);
+        if (BitConverter.SingleToInt32Bits(actual) != BitConverter.SingleToInt32Bits(expected))
+            Check(false, $"regional factor parity belt {belt} exposure {exposure} monsoon {monsoon} phase {phase} season {hasSeason} k {k}: {actual} vs {expected}");
+        compared++;
+        Check(actual >= 1f - k && actual <= 1f + k, $"regional factor bounded at k {k}");
+        if (k == 0f)
+            Check(actual == 1f, "zero strength is exactly neutral");
+    }
+    Check(compared == 7 * 2 * 4 * 7 * 2 * 5, "regional parity grid size");
+
+    var neutral = new RegionalWindScores(0f, 0f, 0f, 0f);
+    Check(RegionalWind.Factor(neutral, 1f, true, 0.30f) == 1f, "neutral scores give exactly 1");
+    foreach (float bad in new[] { float.NaN, float.PositiveInfinity, -0.01f, 0.31f })
+        Check(RegionalWind.Factor(new RegionalWindScores(1f, 1f, 0f, 1f), 1f, true, bad) == 1f, $"invalid strength {bad}");
+    Check(RegionalWind.Factor(new RegionalWindScores(float.NaN, 0f, 0f, 0f), 0f, true, 0.10f) == 1f, "invalid score");
+    Check(RegionalWind.Factor(new RegionalWindScores(1f, 1f, 0f, 1f), 1f, true, 0.30f) == 1.30f, "strong site saturates at 1 + k");
+    Check(RegionalWind.Factor(new RegionalWindScores(-0.80f, 0f, 0f, 0f), 0f, true, 0.10f) == 1f + 0.10f * (0.60f * -0.80f),
+        "doldrums at Balanced");
+
+    // Monsoon raises only the wet season.
+    var monsoonSite = new RegionalWindScores(0f, 0f, 0f, 1f);
+    Check(RegionalWind.Factor(monsoonSite, -1f, true, 0.10f) == 1f, "monsoon winter neutral");
+    Check(RegionalWind.Factor(monsoonSite, 1f, true, 0.10f) == 1f + 0.10f * 0.45f, "monsoon summer");
+    Check(RegionalWind.Factor(monsoonSite, 1f, false, 0.10f) == 1f, "no season, no monsoon");
+
+    Check(RegionalWind.Adjust(1f, 0.70f, 0.30f) == 0.70f && RegionalWind.Adjust(1f, 1.30f, 0.30f) == 1.30f, "30% endpoints reach the speed");
+    Check(RegionalWind.Adjust(1f, 1.31f, 0.30f) == 1f && RegionalWind.Adjust(1f, 0.89f, 0.10f) == 1f, "out-of-bound factor falls back");
+    Check(RegionalWind.Adjust(0.03f, 1.1f, 0.10f) == 0.03f && RegionalWind.Adjust(2.1f, 0.9f, 0.10f) == 2.1f, "out-of-range speed untouched");
+    Check(RegionalWind.Adjust(0.04f, 0.9f, 0.10f) == 0.04f && RegionalWind.Adjust(2f, 1.1f, 0.10f) == 2f, "result clamped to the game's range");
+    Check(RegionalWind.Adjust(0.5f, 1f, 0.30f) == 0.5f && RegionalWind.Adjust(0.5f, 1.05f, 0f) == 0.5f, "neutral and zero strength untouched");
+    for (float speed = 0.04f; speed <= 2f; speed += 0.0137f)
+        Check(RegionalWind.Adjust(speed, 1.1f, 0.10f) == WindTrial.Adjust(speed, 1.1f, 0.10f) &&
+            RegionalWind.Adjust(speed, 0.7f, 0.30f) == WindTrial.Adjust(speed, 0.7f, 0.30f), $"adjust matches the trial at {speed}");
+    Check(RegionalWind.QuantizeHalf(0.1f) == (float)(Half)0.1f, "half rounding");
 }
 
 void WindSurvey()

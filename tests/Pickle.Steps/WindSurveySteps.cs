@@ -91,7 +91,7 @@ public static class WindSurveySteps
 
     private static float QuantizeCache(float v) => Mathf.HalfToFloat(Mathf.FloatToHalf(v));
 
-    private static float SummerPhaseForTick(PlanetTile tile, float longitude, int absTick, out bool hasSeason)
+    internal static float SummerPhaseForTick(PlanetTile tile, float longitude, int absTick, out bool hasSeason)
     {
         // Keyed purely to the supplied absTick's local day midpoint so future queries never affect past queries.
         long offset = GenDate.LocalTicksOffsetFromLongitude(longitude);
@@ -105,7 +105,7 @@ public static class WindSurveySteps
         return hasSeason ? WindSurveyModel.QuantizeHalf(phase) : 0f;
     }
 
-    private sealed class WorldBuffers
+    internal sealed class WorldBuffers
     {
         internal readonly PlanetLayer Layer;
         internal readonly StormTrack HalfTrack;
@@ -621,6 +621,7 @@ public static class WindSurveySteps
         var prevLast = weather.lastWeather;
         try
         {
+            ctx.Require(TileWindFactor.ActiveStrength == 0f, "Regional wind must be off before a test postfix on base wind.");
             harmony.Patch(BaseWindSpeedAtMethod, postfix: new HarmonyMethod(typeof(WindSurveySteps), nameof(PostfixBaseWind)));
             patchTarget = wind;
             weather.curWeather = weather.lastWeather = WeatherDefOf.Clear;
@@ -841,6 +842,7 @@ public static class WindSurveySteps
     {
         string outDir = OutputDir();
         var harmony = new Harmony("iamkifojp.localweather.tests.wind10a.paired");
+        ctx.Require(TileWindFactor.ActiveStrength == 0f, "Regional wind must be off before a test postfix on base wind.");
         harmony.Patch(BaseWindSpeedAtMethod, postfix: new HarmonyMethod(typeof(WindSurveySteps), nameof(PostfixBaseWind)));
 
         try

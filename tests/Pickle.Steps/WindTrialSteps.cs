@@ -58,6 +58,7 @@ public static class WindTrialSteps
             var equipment = new Equipment(map);
             var baseline = equipment.Read(ctx, Sample(moderate));
 
+            ctx.Require(TileWindFactor.ActiveStrength == 0f, "Regional wind must be off before a test postfix on base wind.");
             harmony.Patch(method, postfix: new HarmonyMethod(typeof(WindTrialSteps), nameof(Adjust)));
             factor = WindTrial.Factor(climate.Continentality);
             target = wind;
@@ -99,7 +100,7 @@ public static class WindTrialSteps
         }
     }
 
-    private sealed class Equipment
+    internal sealed class Equipment
     {
         private readonly CompPowerPlantWind turbine;
         private readonly ThingComp? pump;
