@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Measured regional wind on 34 maps in Clear and changing weather on 17 December 2026. Belt passed. In changing weather, Exposure missed the annual target on 8 maps and Monsoon missed both seasonal targets on all three strong monsoon sites. Every energy ceiling held. All five wind scenarios and 8,909 pure checks passed. The wind hook remains dormant pending Gate B.
+
 - Reran the Core regression on RimWorld 1.7.5041 on 17 December 2026: all 15 scenarios passed, with season-notices' expected skip. Test colonies no longer stop at the game's "name your colony" prompt, which had been waiting for someone to press Enter. This is a test-only change.
 
 - The wind hook test now saves every Local Weather setting before it runs and restores all of them afterwards, even if a step fails, so a Custom profile is never left changed. Passed on Balanced and on a Custom copy of the Core profile with RimWorld 1.7.5041, 17 December 2026. Also recorded that RimWorld 1.7.5041 reads local mods from `RimWorld.app/Mods`.
