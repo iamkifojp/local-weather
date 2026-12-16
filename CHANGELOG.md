@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Completed the test-only [10a wind survey and paired 250-tick energy trials](IMPLEMENTATION_PLAN.md#10a--belt-exposure-and-contrast-survey--16-december-2026--antigravity) across four worlds (3×30% + 1×100%) on Planetsmith 2.3.1. `Belt`, `Exposure`, and `Monsoon` survive (`w = 0.60 / 0.40 / 0.45`, immediate upwind neighbour only); `TempContrast`, `MoistContrast`, and `Character` shaping are cut (character shaping breached the ±10% Balanced ceiling on sea-facing coasts). On 16 December 2026, 4,038 pure checks and four windowed Core Pickle runs passed with zero errors. Gameplay is unchanged.
+
 - Reviewed the [Gate A wind roadmap and 10a survey](IMPLEMENTATION_PLAN.md#gate-a-roadmap-and-10a-brief-review--16-december-2026--codex). Clarified save precision, the 30% test path, paired turbine measurements and all four presets. Added checks for gravship landings during storms. Documentation only, 16 December 2026.
 
 - Added the wind preset ladder to the plan (Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%) and gravship storm chasing to the Task 11 hurricane notes. Plan only, no code changed.

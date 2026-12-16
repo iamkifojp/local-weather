@@ -28,6 +28,7 @@ Tuning();
 Weights();
 Quadrums();
 Wind();
+WindSurvey();
 NoAllocation();
 Baseline();
 Console.WriteLine($"{passed} passed, {failed} failed");
@@ -78,6 +79,96 @@ void Wind()
         Check(WindTrial.Adjust(speed, WindTrial.Factor(0.5f)) == speed &&
             0.04f <= sheltered && sheltered <= speed && speed <= exposed && exposed <= 2f, "wind order");
     }
+    // Parameterized 30% strength endpoints and fallbacks
+    Check(WindTrial.Adjust(1f, 0.70f, 0.30f) == 0.70f, "30% lower endpoint reaches result");
+    Check(WindTrial.Adjust(1f, 1.30f, 0.30f) == 1.30f, "30% upper endpoint reaches result");
+    Check(WindTrial.Adjust(1f, 0.69f, 0.30f) == 1f, "below 30% lower endpoint falls back");
+    Check(WindTrial.Adjust(1f, 1.31f, 0.30f) == 1f, "above 30% upper endpoint falls back");
+    Check(WindTrial.Adjust(1f, 1.15f, 0.10f) == 1f, "10% guard rejects 1.15");
+    Check(WindTrial.Factor(0f, 0.30f) == 1.30f && WindTrial.Factor(1f, 0.30f) == 0.70f &&
+        WindTrial.Factor(0.5f, 0.30f) == 1f && WindTrial.Factor(0f, 0f) == 1f, "30% continentality factor");
+}
+
+void WindSurvey()
+{
+    // Belt score control points, symmetry, bounds and invalid inputs
+    Near(WindSurveyModel.BeltScore(0f), -0.80, 1e-6, "belt doldrums");
+    Near(WindSurveyModel.BeltScore(15f), 0.15, 1e-6, "belt trade winds");
+    Near(WindSurveyModel.BeltScore(30f), -0.75, 1e-6, "belt horse latitudes");
+    Near(WindSurveyModel.BeltScore(47f), 1.00, 1e-6, "belt storm track");
+    Near(WindSurveyModel.BeltScore(60f), 0.10, 1e-6, "belt polar front");
+    Near(WindSurveyModel.BeltScore(75f), 0.35, 1e-6, "belt polar easterlies");
+    Near(WindSurveyModel.BeltScore(90f), -0.20, 1e-6, "belt pole");
+    for (int lat = 0; lat <= 90; lat++)
+    {
+        float n = WindSurveyModel.BeltScore(lat);
+        float s = WindSurveyModel.BeltScore(-lat);
+        Check(n == s && n is >= -1f and <= 1f, $"belt symmetry and range at {lat}");
+        float g = WindSurveyModel.CharacterGain(lat);
+        Check(g == WindSurveyModel.CharacterGain(-lat) && g is >= 0.8f and <= 1.2f, $"character gain at {lat}");
+    }
+    foreach (float bad in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+    {
+        Check(WindSurveyModel.BeltScore(bad) == 0f, $"belt invalid {bad}");
+        Check(WindSurveyModel.CharacterGain(bad) == 1f, $"character invalid {bad}");
+        Check(WindSurveyModel.TempContrastScoreFromGradient(bad) == 0f, $"temp contrast invalid {bad}");
+        Check(WindSurveyModel.MoistureContrastScoreFromGradient(bad) == 0f, $"moist contrast invalid {bad}");
+    }
+
+    // Exposure
+    Check(WindSurveyModel.ExposureScore(true, true) == 1f &&
+        WindSurveyModel.ExposureScore(true, false) == 0f &&
+        WindSurveyModel.ExposureScore(false, true) == 0f, "exposure score");
+
+    // Monsoon two-value seasonal pair
+    Check(WindSurveyModel.MonsoonPair(0.8f, 1f) == (0f, 0.8f), "monsoon normal");
+    Check(WindSurveyModel.MonsoonPair(1.5f, 1f) == (0f, 1f), "monsoon clamped to 1");
+    Check(WindSurveyModel.MonsoonPair(0.8f, 0f) == (0f, 0f), "monsoon zero tuning");
+    Check(WindSurveyModel.MonsoonPair(float.NaN, 1f) == (0f, 0f), "monsoon NaN");
+
+    // Quantization & elevation lapse-rate add-back
+    Check(WindSurveyModel.QuantizeElevation(0.2f, false) == 1f, "land minimum 1m");
+    Check(WindSurveyModel.QuantizeElevation(-120.4f, true) == -120f, "water elevation");
+    Near(WindSurveyModel.QuantizeAnnualTemperature(14.34f), 14.3, 1e-4, "annual temp tenths");
+    Near(WindSurveyModel.SeaLevelTemperature(10f, 200f, 1f), 10.0, 1e-6, "below 250m no lapse");
+    Near(WindSurveyModel.SeaLevelTemperature(10f, 2250f, 1f), 22.0, 1e-5, "2250m adds 12C");
+    Near(WindSurveyModel.SeaLevelTemperature(10f, 2250f, 0f), 10.0, 1e-6, "zero elevationCooling adds 0");
+    Near(WindSurveyModel.SeaLevelTemperature(10f, 10000f, 1f), 55.0, 1e-5, "lapse capped at 45C");
+    Check(float.IsNaN(WindSurveyModel.SeaLevelTemperature(10f, 2250f, 1f, supportsStandardLapse: false)), "unsupported lapse returns NaN");
+
+    // Contrast all-neighbors vs land-only
+    WindNeighborSample[] mix =
+    [
+        new(15f, 25f, 3f, 1, IsWater: true),
+        new(11f, 21f, 0.5f, 1, IsWater: false),
+    ];
+    var (tAll, tLand) = WindSurveyModel.ComputeTempContrast(10f, mix, summer: false);
+    Check(tAll > tLand && tAll is >= 0f and <= 1f && tLand is >= 0f and <= 1f, "temp contrast all vs land");
+    var (mAll, mLand) = WindSurveyModel.ComputeMoistureContrast(0.5f, mix);
+    Check(mAll > 0f && mLand == 0f, "moisture contrast coastal ocean jump vs flat land");
+
+    // Seasonal combiner out-of-order & missing season
+    Near(WindSurveyModel.CombineSeasonal(0.2f, 0.8f, 1f, true), 0.8, 1e-6, "midsummer");
+    Near(WindSurveyModel.CombineSeasonal(0.2f, 0.8f, -1f, true), 0.2, 1e-6, "midwinter");
+    Near(WindSurveyModel.CombineSeasonal(0.2f, 0.8f, 0f, true), 0.5, 1e-6, "equinox");
+    Check(WindSurveyModel.CombineSeasonal(0.2f, 0.8f, 1f, false) == 0f, "no season is neutral");
+
+    // Combined factor bounds and neutral bypass
+    var high = new WindTileScores(1f, 1f, 0f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1.2f);
+    var low = new WindTileScores(-0.8f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0.8f);
+    Near(WindSurveyModel.CombineFactor(WindWeights.Default, high, 1f, true, 0.10f), 1.10, 1e-6, "Balanced upper clamp");
+    Near(WindSurveyModel.CombineFactor(WindWeights.Default, high, 1f, true, 0.30f), 1.30, 1e-6, "30% upper clamp");
+    Check(WindSurveyModel.CombineFactor(WindWeights.Default, high, 1f, true, 0f) == 1f, "zero strength exact 1");
+    Check(WindSurveyModel.CombineFactor(WindWeights.Default, low, 0f, true, 0.10f) is >= 0.90f and < 1f, "low belt below 1");
+
+    // Character shaping & order of operations
+    Check(WindSurveyModel.ShapeAndScale(0.8f, 1f, 1f) == 0.8f, "neutral shape and scale exact");
+    Check(WindSurveyModel.ShapeAndScale(0.8f, 1.2f, 1.2f, maxStrength: 0f) == 0.8f, "zero strength bypasses shaping");
+    float steady = WindSurveyModel.ShapeAndScale(1.0f, 1f, 0.8f);
+    float gusty = WindSurveyModel.ShapeAndScale(1.0f, 1f, 1.2f);
+    Check(steady < 1.0f && gusty > 1.0f && steady >= 0.04f && gusty <= 2f, "character narrowing vs widening");
+    Near(WindSurveyModel.ShapeAndScale(1.0f, 0.70f, 1f), 0.70, 1e-6, "ShapeAndScale 0.70 endpoint");
+    Near(WindSurveyModel.ShapeAndScale(1.0f, 1.30f, 1f), 1.30, 1e-6, "ShapeAndScale 1.30 endpoint");
 }
 
 void Tuning()
