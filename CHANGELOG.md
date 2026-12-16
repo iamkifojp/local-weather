@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reran the Core regression on Planetsmith 2.3.1. On 16 December 2026, all 4,043 pure checks and 12 windowed Core scenarios passed. One daily-temperature check still expected the Terrain line to disappear when climate data is missing; it now expects the "Climate data unavailable" line shown since 15 December. Gameplay is unchanged.
+
 - Recorded the owner's decision to carry Monsoon into the wind hook alongside wind belts and sea exposure. Monsoon is judged by its seasonal difference rather than the 3% annual difference, and still within the annual energy limit. Plan only, 16 December 2026.
 
 - [Reviewed the 10a follow-up](IMPLEMENTATION_PLAN.md#10a-follow-up-review--16-december-2026--codex) on 16 December 2026. All 55 paired histories met the annual energy limits. Comparing matching quadrums showed that Monsoon cleared the seasonal threshold in Clear weather but fell short in changing weather. Its annual effect remains below the Balanced target. Verified 4,043 pure checks and eight recorded Core scenarios.

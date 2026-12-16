@@ -233,8 +233,10 @@ public static class DailyTemperatureSteps
 
         void AssertNeutral(string input)
         {
-            ctx.Assert(!TileWeatherReadout.TryFormat(tile, tile.Tile, out _, out _),
-                $"Missing {input} should suppress the Terrain summary.");
+            // Since fa066c6 the Terrain line says the climate is unavailable instead of disappearing.
+            ctx.Assert(TileWeatherReadout.TryFormat(tile, tile.Tile, out string line, out _) &&
+                line == "LocalWeather_TerrainLine".Translate("LocalWeather_ClimateUnavailable".Translate()).ToString(),
+                $"Missing {input} should show the unavailable Terrain line.");
             ctx.Assert(TemperatureSwing.ForTile(tile) is { Factor: 1f, Reason: FactorReason.ClimateUnavailable } &&
                 GenTemperature.OffsetFromSunCycle(tick, tile) == vanilla, $"{input} should fall back to the game's original solar offset.");
         }
