@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The wind hook test now saves every Local Weather setting before it runs and restores all of them afterwards, even if a step fails, so a Custom profile is never left changed. Passed on Balanced and on a Custom copy of the Core profile with RimWorld 1.7.5041, 17 December 2026. Also recorded that RimWorld 1.7.5041 reads local mods from `RimWorld.app/Mods`.
+
 - Recorded Aspct's confirmation that the storm track members the wind hook uses are stable, and his advice to round into new arrays, which the hook already does. Plan only, 17 December 2026.
 
 - [Reviewed the dormant wind hook](IMPLEMENTATION_PLAN.md#10c-review--16-december-2026--codex) on 16 December 2026. All 8,909 pure checks and eight windowed scenarios passed. A separate Core probe verified neutral and boundary factors, local wind sources and recovery after missing climate data. Player wind remains off pending dependency confirmation and balance and performance checks.

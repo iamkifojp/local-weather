@@ -28,6 +28,43 @@ public static class WindHookSteps
     private static float[]? recordedFactors;
     private static float[]? recordedOriginal;
     private static RegionalWindScores recordedScores;
+    private static (FieldInfo Field, object? Value)[]? settingsBefore;
+
+    // Every field the settings class declares, including the private preset and the tuning's backing field.
+    private static readonly FieldInfo[] SettingsFields = typeof(LocalWeatherSettings)
+        .GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+
+    [BeforeScenario("@wind-hook")]
+    public static void UseKnownPreset()
+    {
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        settingsBefore = SettingsFields.Select(f => (f, f.GetValue(settings))).ToArray();
+        TileWindFactor.Strength = 0f;
+        settings.ApplyPreset(WeatherPreset.Balanced);
+    }
+
+    // Runs even when a step fails, so a profile's own settings, Custom included, are never left changed.
+    [AfterScenario("@wind-hook")]
+    public static void RestoreSettings()
+    {
+        TileWindFactor.Strength = 0f;
+        if (settingsBefore == null)
+            return;
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        foreach (var (field, value) in settingsBefore)
+            field.SetValue(settings, value);
+    }
+
+    [Then("the settings from before the scenario are restored exactly")]
+    public static void SettingsRestored(PickleContext ctx)
+    {
+        ctx.Require(settingsBefore != null, "No settings snapshot was taken.");
+        RestoreSettings();
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        foreach (var (field, value) in settingsBefore!)
+            ctx.Assert(Equals(field.GetValue(settings), value), $"Setting {field.Name} was not restored.");
+        ctx.Assert(TileWindFactor.Strength == 0f, "Regional wind should be dormant again.");
+    }
 
     [Given("a disposable colony for the wind hook", TimeoutSeconds = 180)]
     public static Task Start(PickleContext ctx) =>
@@ -47,7 +84,7 @@ public static class WindHookSteps
 
         // API-only switches regional wind off whatever the internal strength.
         LocalWeatherSettings settings = LocalWeatherMod.Settings;
-        WeatherPreset before = settings.Preset;
+        ctx.Require(settings.Preset == WeatherPreset.Balanced, "The scenario should start on Balanced.");
         try
         {
             TileWindFactor.Strength = RegionalWind.MaximumStrength;
@@ -58,7 +95,8 @@ public static class WindHookSteps
         finally
         {
             TileWindFactor.Strength = 0f;
-            settings.ApplyPreset(before == WeatherPreset.Custom ? WeatherPreset.Balanced : before);
+            // Back to the known gameplay preset for the active steps. The scenario's own settings return afterwards.
+            settings.ApplyPreset(WeatherPreset.Balanced);
         }
     }
 

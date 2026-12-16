@@ -1721,6 +1721,16 @@ Two later attempts failed only on the coverage check's southern-tile threshold (
 
 **Next.** Freeze the 10d comparisons using the same map instance for each pair. The incompatible Atmosphere Overhaul and unrelated weather and UI suites were skipped. Older straight-track saves, orbit, pocket maps, multiple maps and performance remain for later gates. No release approval.
 
+##### 10c test fix and RimWorld 1.7.5041 · 17 December 2026 · Claude
+
+**Codex's test issue is fixed.** [WindHookSteps](tests/Pickle.Steps/WindHookSteps.cs) now snapshots every field `LocalWeatherSettings` declares in a `[BeforeScenario("@wind-hook")]` hook, then applies Balanced for the active steps. An `[AfterScenario("@wind-hook")]` hook puts every field back, and Pickle runs it even when a step fails. A new last step, "the settings from before the scenario are restored exactly", restores and asserts each field and that regional wind is dormant again. `Dormant` now requires Balanced at the start and reapplies Balanced afterwards, instead of mapping Custom to Balanced.
+
+**Checks.** Steps build with zero warnings or errors. On RimWorld 1.7.5041 rev1065 and Planetsmith 2.3.1, `core/smoke` and `core/wind-hook` passed ([wind-hook](.local/wind/pickle/pickle-9jh97_0x)). A temporary copy of the Core profile set to Custom (`rainContrast` 1.3, `maximumFogBoost` 0.4, season notices off) also passed `wind-hook`, and its settings file was byte-identical afterwards. The copy was then deleted.
+
+**RimWorld 1.7.5041 moved the local mods folder.** Steam updated RimWorld from 1.7.5028 rev893 to 1.7.5041 rev1065 on 17 December 2026. The game now reads local mods from `RimWorld.app/Mods`, the parent of its new `RimWorld.app/Data`, instead of `RimWorld/Mods` beside the app. Local links in the old folder are no longer loaded. Two runs that morning loaded the owner's hidden Workshop upload (3855699905, no `Pickle` folder, older DLL) and found no Local Weather scenarios; after the owner unsubscribed it, Local Weather did not load at all. Added a `PlanetsmithLocalWeather` link in `RimWorld.app/Mods` and pointed the four `.local/wind` runners there. The old link stays in place. The Workshop release staging step in [workshop.md](docs/rimworld-mod-workflow/references/workshop.md) must use the new folder. A Steam update or file check may remove links inside the app, so check the folder before each test session.
+
+**Evidence affected.** All earlier game evidence, through Codex's 10c review, was recorded on 1.7.5028 and loaded the repo copy. Only `smoke` and `wind-hook` have run on 1.7.5041. Rerun the Core regression on 1.7.5041 before 10d's measurements; the Harmony target `WindManager.BaseWindSpeedAt` and its `map` field still resolve, since `wind-hook` passed.
+
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
 The owner asked whether [Planetsmith - Settlements Addon](https://steamcommunity.com/sharedfiles/filedetails/?id=3856908241) ([source](https://github.com/aspctt/planetsmith-addon-settlements), GPL-3.0, 1.0.1) needs factoring in. Read its README, About.xml and land survey source, the Planetsmith 2.3.0 and 2.3.1 release notes and the [guide](https://aspctt.github.io/planetsmith/). Not installed or run.
