@@ -87,7 +87,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
 | 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, both deferred tests passed · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. [Caravan arrivals and live thunderstorms](#task-09--caravan-maps-and-live-storms--15-december-2026--codex) passed in Core and Odyssey. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
-| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [10b-1 accepted with the owner’s first-save rule](#review-of-10b-1--accepted--16-december-2026--claude). Next finish the [10b wind inventory](#10b-wind-inventory) before extending 10a. Use Planetsmith’s prevailing direction and test a single bounded exposure adjustment against vanilla output. Add optional estimates only after defining a consumer, units, calibration and limits. |
+| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [10b-1 accepted with the owner’s first-save rule](#review-of-10b-1--accepted--16-december-2026--claude). [10b-2 Atmosphere Overhaul audit passed, decisions pending](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude). Next finish the [10b wind inventory](#10b-wind-inventory) before extending 10a. Use Planetsmith’s prevailing direction and test a single bounded exposure adjustment against vanilla output. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
@@ -1249,6 +1249,45 @@ Reviewed `5122bd1` against the code, a fresh decompile of the installed Planetsm
 **Carried to 10d.** Any speed or exposure effect must use the storm track rounded to saved precision with `Mathf.FloatToHalf` and `Mathf.HalfToFloat`, for the speed calculation as well as the upwind-neighbour choice. Rounding is idempotent, so speed stays identical before and after the first save even where the label crosses a boundary. The upwind neighbour did not change in the runs, but a near tie could flip at first save in the same way.
 
 **Next.** 10b-2 is Claude's Atmosphere Overhaul audit, followed by Codex's 10b-3 evidence table with the southern fixtures added. Gate A remains open.
+
+##### 10b-2 · Atmosphere Overhaul audit · 16 December 2026 · Claude
+
+**Owner direction · 16 December 2026.** Local Weather does not need feature parity with Atmosphere Overhaul. Atmosphere Overhaul is built on a very different framework. This audit only establishes compatibility: which mod controls map wind speed, whether our change would reach its systems or apply twice, and how the two behave when loaded together. It does not adopt Atmosphere Overhaul's features, models or presentation as targets for Local Weather.
+
+**Result · passed, owner decisions pending.** Static reading of the public Workshop build 3830470974 (1.7 assemblies dated 30 November 2026, ILSpy 11.2) and one windowed observation. No runtime or settings change. The private project was not used.
+
+**Static findings.**
+
+- **Atmosphere Overhaul reads map wind and never writes it.** Its `WindManagerTick` transpiler replaces only the plant-sway speed read and the sway shader call. Nothing in it patches `BaseWindSpeedAt` or the `WindSpeed` getter, so Local Weather's base-speed change cannot be applied twice.
+- **Its own simulation owns wind, turbines and weather by default.** Defaults are the simulator weather engine (`weatherEngine` 0) and `globalDrivesMapWeather` on.
+  - Ambient map wind comes from its global atmosphere sample first. Only without a sample does its vanilla-derived engine use `map.windManager.WindSpeed × 10` m/s, with a seeded rotating heading of its own rather than Planetsmith's.
+  - On every map with its component, `CompPowerPlantWind` power comes from its cell-level wind field, scaled by air density and the turbine's facing. It also replaces blockage checks and rescales `PowerPercent`.
+  - A priority-0 prefix skips vanilla `WeatherDeciderTick` whenever its global simulation supplies precipitation. Vanilla weather selection then stops, and with it Local Weather's `CurrentWeatherCommonality` rain and fog adjustment.
+  - It also patches `MapTemperature.OutdoorTemp` and `SeasonalTemp`. The effect on Local Weather's day–night patch is unverified.
+- **Not patched.** DBH wind pumps keep reading vanilla map wind. Its DBH compatibility assembly patches water storage, ceiling fans and needs only.
+- **Tile IDs differ.** On a new world it builds the full globe whatever the coverage: 590,492 tiles at 30% instead of 119,904. Fixture tile IDs do not carry over. Saved partial worlds are expanded on load, and the old tiles keep their IDs.
+
+**Observation.** [AO audit run](.local/wind/pickle/pickle-spudoe0m) on Mac, 1280×820 window. Harmony → Core → Workshop Planetsmith 2.2.1 → Atmosphere Overhaul → RimLogging → Pickle → Local Weather defaults (Balanced). Seed local-weather-parity-beta, 30%, normal settings. The wind trial's tile 53393 is ocean on the full-globe world, so the [scenario](Mod/Pickle/Features/wind-atmosphere.feature) and [steps](tests/Pickle.Steps/AtmosphereWindSteps.cs) settle the nearest valid land tile, 133482 at (−21.78°, 17.52°), tropical rainforest. They read Atmosphere Overhaul by reflection only.
+
+- Its GPU global climate ran through WebGPU on Metal (Apple M5). After two game hours, the global sample was available and it was driving map weather.
+- Map wind was 0.214 in game units while its ambient wind was 11.76 m/s. Turbine cell winds were 4.5–10.0 m/s and an unobstructed vanilla turbine produced 1,130.8 W. Vanilla's formula at that map wind would give about 490 W.
+- A temporary ×1.10 postfix on `BaseWindSpeedAt` moved map wind from 0.21452 to 0.23597 at the same tick, but left its ambient wind unchanged at 11.762939 m/s. Switching it to its vanilla-derived engine gave the same result, because the global sample still takes precedence.
+- 1/1 passed with no errors logged, game exit 0. Two earlier attempts failed in the test itself: the ocean fixture, then a reflection lookup. Neither involved Local Weather code.
+
+**Conclusion for 10c.** Atmosphere Overhaul controls turbine output and ambient wind on its maps, so a Local Weather speed change would not reach turbines there. It would still reach DBH pumps and anything else that reads vanilla map wind, which would give an inconsistent story. Recommend bypassing the speed adjustment, neutral factor, whenever Atmosphere Overhaul is active. Keep the Planetsmith direction label, describe it as prevailing, and do not try to match Atmosphere Overhaul's own heading. Per the owner's direction, there is no attempt at parity.
+
+**Open for the owner.**
+
+1. Approve the 10c bypass above.
+2. Rain and temperature, outside Task 10. With default settings, Atmosphere Overhaul replaces vanilla weather selection, so Local Weather's seasonal rain and fog odds, and the landing forecast built on them, do not describe weather on its maps. Decide whether to document this as a known limitation in `docs/COMPATIBILITY.md` and the Weather tab, or to investigate further. The temperature interaction is unverified.
+
+**Coverage gaps.** One seed, one tile, two game hours, Core only, Mac. No DBH, reload, Windows or Atmosphere Overhaul settings beyond the weather engine switch. The no-sample vanilla-derivation path was read but not exercised. 10g fixtures must use coordinates when Atmosphere Overhaul is loaded.
+
+```sh
+# .local/wind/run-ao.sh is run.sh plus a temporary link to Workshop item 3830470974.
+# The .local/wind/ao profile is the core profile with acutus.atmosphereoverhaul.release after Planetsmith.
+zsh .local/wind/run-ao.sh ao/wind-atmosphere
+```
 
 #### Wind roadmap review · 16 December 2026 · Claude
 
