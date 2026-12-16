@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using RimWorld;
@@ -7,16 +8,40 @@ using Verse;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>
-/// Announces mods whose own weather simulation replaces what Local Weather changes and forecasts.
-/// The owner declared Atmosphere Overhaul incompatible on 16 December 2026: it runs its own wind and rain.
+/// Announces mods whose own weather rules replace or stack on what Local Weather changes and forecasts.
+/// The owner declared each one incompatible on 16 December 2026. See docs/COMPATIBILITY.md.
 /// </summary>
 internal static class IncompatibleMods
 {
-    internal const string AtmosphereOverhaulPrefix = "acutus.atmosphereoverhaul";
+    // Package ID or prefix, whether it is a prefix, and the keyed reason. Match About.xml's incompatibleWith.
+    private static readonly (string Id, bool Prefix, string Reason)[] Known =
+    [
+        ("acutus.atmosphereoverhaul", true, "LocalWeather_IncompatibleAtmosphereOverhaul"),
+        ("mlie.seasonalweather", false, "LocalWeather_IncompatibleSeasonalWeather"),
+        ("hali.npsweathereffects", false, "LocalWeather_IncompatibleNpsWeatherEffects"),
+    ];
 
-    internal static string? ActiveAtmosphereOverhaul() =>
-        ModLister.AllInstalledMods.FirstOrDefault(m => m.Active &&
-            m.PackageIdNonUnique.StartsWith(AtmosphereOverhaulPrefix, StringComparison.OrdinalIgnoreCase))?.Name;
+    /// <summary>Active incompatible mods in load order, as display name and reason key.</summary>
+    internal static List<(string Name, string Reason)> Active()
+    {
+        var found = new List<(string, string)>();
+        foreach (var mod in ModLister.AllInstalledMods.Where(m => m.Active))
+        {
+            string id = mod.PackageIdNonUnique;
+            foreach (var (known, prefix, reason) in Known)
+                if (prefix ? id.StartsWith(known, StringComparison.OrdinalIgnoreCase)
+                           : id.Equals(known, StringComparison.OrdinalIgnoreCase))
+                {
+                    found.Add((mod.Name, reason));
+                    break;
+                }
+        }
+        return found;
+    }
+
+    internal static string NoticeText(List<(string Name, string Reason)> active) =>
+        string.Join("\n\n", active.Select(m => (string)m.Reason.Translate(m.Name))) +
+        "\n\n" + "LocalWeather_IncompatibleAdvice".Translate();
 
     private static bool announced;
 
@@ -27,12 +52,13 @@ internal static class IncompatibleMods
 
     private static void Announce()
     {
-        if (announced || ActiveAtmosphereOverhaul() is not { } name)
+        if (announced)
+            return;
+        var active = Active();
+        if (active.Count == 0)
             return;
         announced = true;
-        Log.Warning($"[Planetsmith Local Weather] Not compatible with {name}. It runs its own wind and rain, so Local Weather's rain odds, forecast and season notices will not match its weather.");
-        var notice = new Dialog_MessageBox("LocalWeather_IncompatibleAtmosphereOverhaul".Translate(name),
-            title: "LocalWeather_IncompatibleTitle".Translate());
-        Find.WindowStack.Add(notice);
+        Log.Warning($"[Planetsmith Local Weather] Not compatible with {string.Join(", ", active.Select(m => m.Name))}. Their weather rules replace or stack on Local Weather's rain odds, so its forecast and season notices will not match the weather.");
+        Find.WindowStack.Add(new Dialog_MessageBox(NoticeText(active), title: "LocalWeather_IncompatibleTitle".Translate()));
     }
 }

@@ -17,7 +17,7 @@ Features:
 - Balanced (default), Gentle, Realistic, Extreme, API only, and Custom presets plus independent feature toggles.
 - Zero custom save data (safe to add or remove mid-save) and a read-only v1 API for other mods.
 
-Not compatible with Atmosphere Overhaul, which runs its own wind and rain.</description>
+Not compatible with Atmosphere Overhaul, which runs its own wind and rain, or with Seasonal Weather and Nature's Pretty Sweet: Weather Effects, which set each biome's weather by calendar season.</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -36,5 +36,7 @@ Not compatible with Atmosphere Overhaul, which runs its own wind and rain.</desc
   </loadAfter>
   <incompatibleWith>
     <li>acutus.AtmosphereOverhaul.release</li>
+    <li>Mlie.SeasonalWeather</li>
+    <li>Hali.NPSWeatherEffects</li>
   </incompatibleWith>
 </ModMetaData>

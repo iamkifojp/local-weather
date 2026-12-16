@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Declared Seasonal Weather (Continued) and Nature's Pretty Sweet: Weather Effects incompatible, alongside Atmosphere Overhaul. Both set each biome's weather by calendar season, which would stack a second season on Local Weather's seasonal rain and, with NPS, silently change the Weather tab forecast. The mod list shows them, and one notice at the main menu lists every active incompatible mod. On 16 December 2026, three windowed startup tests passed (both mods, Atmosphere Overhaul, Core) and all 3,803 pure checks passed. Gameplay is unchanged. A new [weather mods survey](docs/WEATHER_MODS_SURVEY.md) records what other weather mods do.
+
 - Declared Atmosphere Overhaul incompatible. The mod list shows it, and a notice opens at the main menu once per launch while both are active, because Atmosphere Overhaul runs its own wind and rain. On 16 December 2026, two windowed startup tests confirmed one original dialog with Atmosphere Overhaul and none on Core. All 3,803 pure checks passed. Gameplay is unchanged.
 
 - Audited [Atmosphere Overhaul’s wind](IMPLEMENTATION_PLAN.md#10b-2--atmosphere-overhaul-audit--16-december-2026--claude) in a test scenario only. On 16 December 2026, one windowed run passed: Atmosphere Overhaul reads map wind but powers turbines from its own simulation, and a 10% base wind change did not reach its wind. Gameplay is unchanged.
