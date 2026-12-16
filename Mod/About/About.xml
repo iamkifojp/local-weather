@@ -15,7 +15,9 @@ Features:
 - Location-driven day-night temperature swings (calmer on damp coasts, wider in dry continental interiors) with unchanged monthly averages and growing periods.
 - Plain-English landing previews on the Terrain tab and a live HUD weather hover tooltip.
 - Balanced (default), Gentle, Realistic, Extreme, API only, and Custom presets plus independent feature toggles.
-- Zero custom save data (safe to add or remove mid-save) and a read-only v1 API for other mods.</description>
+- Zero custom save data (safe to add or remove mid-save) and a read-only v1 API for other mods.
+
+Not compatible with Atmosphere Overhaul, which runs its own wind and rain.</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -32,4 +34,7 @@ Features:
     <li>brrainz.harmony</li>
     <li>aspctt.planetsmith</li>
   </loadAfter>
+  <incompatibleWith>
+    <li>acutus.AtmosphereOverhaul.release</li>
+  </incompatibleWith>
 </ModMetaData>

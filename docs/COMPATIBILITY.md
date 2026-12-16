@@ -36,6 +36,12 @@ The original compatibility runs used Planetsmith 2.0.1. The [2.2.0 rerun](TEST_R
 
 > **Using other temperature mods:** Local Weather modifies `GenTemperature.OffsetFromSunCycle` with a single multiplicative factor (`0.85`–`1.15` in `Balanced`, `0.65`–`1.45` in `Realistic`, `0.55`–`1.60` in `Extreme`). If you use another mod that replaces or reshapes daily temperature curves (such as `Tilt the Planet!`), disable **Local day and night temperatures** in Local Weather's Mod Options.
 
+## Incompatible Mods
+
+| Mod | Package ID / Workshop | Decision | Notes |
+|---|---|---|---|
+| **Atmosphere Overhaul** | `acutus.AtmosphereOverhaul.release` (`3830470974`) | Incompatible, declared 16 December 2026 | Runs its own wind and rain. With its defaults it powers wind turbines from its own wind field and skips the game's weather selection whenever its global simulation supplies rain, so Local Weather's rain odds, Weather tab forecast and season notices do not match its weather. A 10% base wind change did not reach its wind. Listed in `incompatibleWith`, and a notice opens at the main menu once per launch while both are active. See the [10b-2 audit](../IMPLEMENTATION_PLAN.md#10b-2--atmosphere-overhaul-audit--16-december-2026--claude). |
+
 ## Save Safety & Lifecycle
 
 - **Zero save state:** Local Weather registers no `WorldComponent`, `MapComponent`, `GameComponent`, or custom `Def`s. Inspecting a saved `.rws` file shows `iamkifojp.planetsmithlocalweather` only in `<modIds>` / `<modNames>`.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Declared Atmosphere Overhaul incompatible. The mod list shows it, and a notice opens at the main menu once per launch while both are active, because Atmosphere Overhaul runs its own wind and rain. On 16 December 2026, the notice test passed with and without Atmosphere Overhaul. Gameplay is unchanged.
+
 - Audited [Atmosphere Overhaul’s wind](IMPLEMENTATION_PLAN.md#10b-2--atmosphere-overhaul-audit--16-december-2026--claude) in a test scenario only. On 16 December 2026, one windowed run passed: Atmosphere Overhaul reads map wind but powers turbines from its own simulation, and a 10% base wind change did not reach its wind. Gameplay is unchanged.
 
 - Added a read-only [prevailing wind calculation](IMPLEMENTATION_PLAN.md#10b-1--terrain-wind-direction--16-december-2026--codex). On 16 December 2026, 3,803 pure checks and three windowed Core scenarios passed. All 50 readings matched Terrain. One of 14 fixtures shifted from W to NW on first reload along with Planetsmith’s own label. Accepted after Claude’s review on 16 December 2026: the label follows Terrain at every stage and stays fixed after the first save. Gameplay is unchanged.

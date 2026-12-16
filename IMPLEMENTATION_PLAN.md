@@ -1289,11 +1289,26 @@ Reviewed `5122bd1` against the code, a fresh decompile of the installed Planetsm
 - **Wind and rain must be noticeable in every playthrough.** Atmosphere Overhaul shows that dynamic wind makes players notice it. Local Weather's wind and rain should do the same. Ideas from Atmosphere Overhaul may be considered, but its model is a cell-based simulation and differs in many ways. Use only its public behaviour and ideas, never its code.
 - **Roadmap conflict to resolve before 10c.** The [roadmap](#task-10-wind-roadmap) currently says one map-wide speed and one prevailing direction, and drops a second noise process, seasonal cycles, invented gusts and special calm events. The new direction asks for wind dynamic enough to notice. Revise the 10c–10e scope and limits before 10c starts. The earlier direction still applies: variation should trace back to what Planetsmith simulates, and it must justify its tick cost.
 
+**Incompatibility declared · 16 December 2026 · Claude.** The owner chose both mechanisms. [About.xml](Mod/About/About.xml) lists `acutus.AtmosphereOverhaul.release` under `incompatibleWith` and its description says so. [IncompatibleMods](src/Bootstrap/IncompatibleMods.cs) postfixes `MainMenuDrawer.Init`, logs one warning and opens one keyed notice per launch when any active package ID starts with `acutus.atmosphereoverhaul`. Gameplay features keep running. [COMPATIBILITY](docs/COMPATIBILITY.md#incompatible-mods) records the decision.
+
+- **Checks.** Clean runtime and steps builds, 3,803 pure checks. [Incompatible mods](Mod/Pickle/Features/incompatible-mods.feature) passed 1/1 in the [Atmosphere Overhaul profile](.local/wind/pickle/pickle-g_e34swu) with the expected title and text, and 1/1 in the [Core profile](.local/wind/pickle/pickle-jqscbdl4) with no notice. No errors logged.
+- **Gap.** The runner's main-menu step closes open dialogs before the check, so the test confirms the notice was created and reopens it for a [screenshot](.local/wind/pickle/pickle-g_e34swu/pickle-reports/screenshots/manual--incompatible-notice--step0.png). A normal launch without Pickle was not observed. Two earlier attempts showed only the log warning: the first opened the dialog before the main menu built its window stack. Text is English only until Task 13.
+
 ```sh
 # .local/wind/run-ao.sh is run.sh plus a temporary link to Workshop item 3830470974.
 # The .local/wind/ao profile is the core profile with acutus.atmosphereoverhaul.release after Planetsmith.
 zsh .local/wind/run-ao.sh ao/wind-atmosphere
 ```
+
+##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
+
+The owner asked whether [Planetsmith - Settlements Addon](https://steamcommunity.com/sharedfiles/filedetails/?id=3856908241) ([source](https://github.com/aspctt/planetsmith-addon-settlements), GPL-3.0, 1.0.1) needs factoring in. Read its README, About.xml and land survey source, the Planetsmith 2.3.0 and 2.3.1 release notes and the [guide](https://aspctt.github.io/planetsmith/). Not installed or run.
+
+- **The addon itself: no conflict expected.** It replaces faction settlement placement and road layout during world generation. Its land survey reads `tile.temperature`, `tile.rainfall` and `GenTemperature.SeasonalShiftAmplitudeAt`. Local Weather patches none of these, and nothing of ours runs during world generation. Add it to the 10g settlement-parity row, absent against present, as a confirmation.
+- **Planetsmith 2.3.x is out, but this Mac still has 2.2.1.** The addon requires 2.3.0 or newer. 2.3.0 says worlds generate exactly as in 2.2.1, and 2.3.1 changes only height-limited biomes. Local Weather's tests and the Task 10 evidence so far are on 2.2.1. Once the Workshop copy updates, rerun the pure checks, the wind-direction scenario and the Core regressions before 10c.
+- **Our interfaces are now documented.** The 2.3.0 guide lists the five members Local Weather relies on beyond the eight cache fields: `PlanetsmithWorldComponent.Settings.tuning`, `MonsoonPass.RainfallAt`, `GenerationContext.UNSET_SEASONAL_TEMPERATURE`, `WindModel.PrevailingWind` and `PlanetsmithClimateCache.StormTrack`. It promises that names and meanings stay, and that values never change on an existing world. This closes the 14 December risk about undocumented members. The guide gives no wind speed, which matches 10b.
+- **Opportunity for the owner to consider.** Planetsmith 2.3.0 lets mods register as addons, with per-planet settings behind a button in the Planetsmith window (kept in presets and saves) and extra world map modes. A Local Weather map mode, for example seasonal rain or wind exposure, would show the weather while choosing a site, which serves the landing-screen goal. Per-planet settings would change the current rule that settings apply across saves. Neither is planned yet.
+- **Compatibility list.** The guide names Settlements Addon as made for Planetsmith and Realistic Planets and Tilt the Planet as incompatible. It does not mention Atmosphere Overhaul.
 
 #### Wind roadmap review · 16 December 2026 · Claude
 
