@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recorded the owner's decision to carry Monsoon into the wind hook alongside wind belts and sea exposure. Monsoon is judged by its seasonal difference rather than the 3% annual difference, and still within the annual energy limit. Plan only, 16 December 2026.
+
 - [Reviewed the 10a follow-up](IMPLEMENTATION_PLAN.md#10a-follow-up-review--16-december-2026--codex) on 16 December 2026. All 55 paired histories met the annual energy limits. Comparing matching quadrums showed that Monsoon cleared the seasonal threshold in Clear weather but fell short in changing weather. Its annual effect remains below the Balanced target. Verified 4,043 pure checks and eight recorded Core scenarios.
 
 - Confirmed the proposed `0.60 / 0.40 / 0.45` (`Belt` / `Exposure` / `Monsoon`) wind weights in the [10a follow-up](IMPLEMENTATION_PLAN.md#10a-follow-up--proposed-weights-authentic-weather-transitions-and-reproducibility--16-december-2026--antigravity) with matched two-score controls, authentic `WeatherDeciderTick` / `WeatherManager` transition interpolation, reflected Perlin seeds, absolute starting ticks, raw quadrum Wh, unrounded ceiling checks, positive response checks, and direct quantized-input reload parity. On 16 December 2026, 4,043 pure checks and four windowed Core Pickle runs passed with zero errors. Gameplay is unchanged.
