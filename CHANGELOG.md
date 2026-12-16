@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tested Predictable Weather and Dynamic Atmosphere alongside Local Weather. Neither patches Local Weather's hooks, and rain numbers stay on. Predictable Weather's forecast carries Local Weather's odds, but it decides each weather about a week ahead, so local seasonal rain arrives about 7.5–7.9 days late and a new map's local effects start about a week after settling. Dynamic Atmosphere passed the live odds, caravan, storm and season-letter scenarios. Its own jet stream may blow against Planetsmith's prevailing wind. On 16 December 2026, ten windowed runs, with test-assumption failures explained in the [plan](IMPLEMENTATION_PLAN.md#predictable-weather-and-dynamic-atmosphere-in-game--16-december-2026--claude). Gameplay is unchanged.
+
 - Declared Seasonal Weather (Continued) and Nature's Pretty Sweet: Weather Effects incompatible, alongside Atmosphere Overhaul. Both set each biome's weather by calendar season, which would stack a second season on Local Weather's seasonal rain and, with NPS, silently change the Weather tab forecast. The mod list shows them, and one notice at the main menu lists every active incompatible mod. On 16 December 2026, three windowed startup tests passed (both mods, Atmosphere Overhaul, Core) and all 3,803 pure checks passed. Gameplay is unchanged. A new [weather mods survey](docs/WEATHER_MODS_SURVEY.md) records what other weather mods do.
 
 - Declared Atmosphere Overhaul incompatible. The mod list shows it, and a notice opens at the main menu once per launch while both are active, because Atmosphere Overhaul runs its own wind and rain. On 16 December 2026, two windowed startup tests confirmed one original dialog with Atmosphere Overhaul and none on Core. All 3,803 pure checks passed. Gameplay is unchanged.

@@ -1334,6 +1334,36 @@ The owner asked whether [Planetsmith - Settlements Addon](https://steamcommunity
 - `zsh .local/wind/run-incompat.sh seasonal/incompatible-mods ao/incompatible-mods core/incompatible-mods` on Mac, windowed 1.7.5028 rev893, Planetsmith 2.2.1, Pickle seed 5122. `run-incompat.sh` is `run-ao.sh` plus temporary links to 2045114229 and 3838152996. The `.local/wind/seasonal` profile is the AO profile with both mods in place of Atmosphere Overhaul. [Both mods](.local/wind/pickle/pickle-lz5ocyuc) logged one warning and opened one notice naming both ([screenshot](.local/wind/pickle/pickle-lz5ocyuc/pickle-reports/screenshots/manual--incompatible-notice--step0.png)). [Atmosphere Overhaul](.local/wind/pickle/pickle-qt2icxjq) opened one notice naming it. [Core](.local/wind/pickle/pickle-j9r21_m4) had none. Each 1/1, exit 0, no errors.
 - **Gaps.** Each new mod was not tested alone or with Atmosphere Overhaul at the same time. No normal launch without Pickle, no Windows run. Text is English only until Task 13.
 
+##### Predictable Weather and Dynamic Atmosphere in game · 16 December 2026 · Claude
+
+**Owner request.** Test both alongside Local Weather. New [scenario](Mod/Pickle/Features/neighbour-mods.feature) and [steps](tests/Pickle.Steps/NeighbourModsSteps.cs) read both mods by reflection only. Profiles `.local/wind/pw` and `.local/wind/da` are the core profile with one mod after Planetsmith. `run-neighbours.sh` is `run-ao.sh` plus links to 3854587272 and 3808191148. Mac, windowed 1.7.5028 rev893, Planetsmith 2.2.1, seed 5122, Balanced.
+
+**Selected runs.** neighbour-mods with each mod, then weather-odds, live-weather and the season-change colony (live-notice) with each mod. Skipped daily temperature, Weather tab and Terrain UI, because the hook check shows neither mod patches those methods.
+
+| Run | Predictable Weather | Dynamic Atmosphere |
+|---|---|---|
+| neighbour-mods | [Passed](.local/wind/pickle/pickle-k5spjpe3) | [Passed](.local/wind/pickle/pickle-8c4czjbv) |
+| weather-odds | [Failed](.local/wind/pickle/pickle-ihk8u45d), test assumption | [Passed](.local/wind/pickle/pickle-czo8kiql) |
+| live-weather | [Failed 2/2](.local/wind/pickle/pickle-0qcc18sg), test assumptions, then covered by the settle step | [Passed 2/2](.local/wind/pickle/pickle-qs9y8oxh) |
+| live-notice | [Passed](.local/wind/pickle/pickle-x25nh2yw) | [Passed](.local/wind/pickle/pickle-bgeydr87) |
+
+The run script prints FAILED for neighbour-mods only because each profile skips the other mod's scenario. No errors were logged in the passing runs.
+
+**Predictable Weather.** Prefixes `ChooseNextWeather`, `StartInitialWeather` and `StartNextWeather`. None of Local Weather's hooks. Rain numbers stay on.
+
+- Its queue is rolled through the game's own chooser, so all 60–65 odds reads matched the game, with rain ×1.659 in the warmest month and ×0.341 in the coldest.
+- Each weather is rolled when it joins the queue. Over 12 days at the default 7-day forecast, weathers rolled during play started 7.49–8.39 days later. The means were 7.85 and 7.45 days in two runs, about 45° of the local season. Local seasonal rain, and the Weather tab's quadrum numbers in practice, lag by that much. Season letters follow the clock, so they come about a week before the rain changes.
+- A newly settled map's first queue (5 entries) was rolled on the generation thread, where Local Weather keeps the game's odds. All came from the biome's own list, so its temperature-only fallback did not fire. Local effects begin about a week after settling.
+- The weather-odds and live-weather failures come from the tests calling `ChooseNextWeather` directly. Predictable Weather answers from its queue without drawing random numbers, so the random-draw comparison and the storm seed search fail, and the opening-odds probe sees nothing. Gameplay is not affected.
+
+**Dynamic Atmosphere.** Patches `WeatherEventMakerTick` (lightning placement), `DrawAllWeather`, `GameConditionManagerDraw`, `RoofGrid.SetRoof`, two global control panels and `UIRootUpdate`. None of Local Weather's hooks. All selected regressions passed.
+
+- At colony tile 33113 Planetsmith's prevailing wind comes from the east (octant 2). Dynamic Atmosphere's `Api.PlanetWindAt` returned (0.385, −0.090) and its map wind (0.786, 0). Read as x east, y north, its wind blows toward the east, opposite to Planetsmith's. The convention is assumed, and a still screenshot cannot show drift.
+
+**Open for the owner.** Whether to compensate for Predictable Weather's lag by evaluating the season at the tick a queued weather will start, and whether Dynamic Atmosphere's opposite wind matters enough to check visually.
+
+**Gaps.** One seed and one colony each. Forecast length other than 7 days, reload, Windows and both mods together were not tested. Dynamic Atmosphere's hurricanes were not triggered.
+
 #### Wind roadmap review · 16 December 2026 · Claude
 
 **Accepted by the owner on 16 December 2026.** Review of `402f9f6` against the code, Planetsmith 2.2.0 source, the installed Workshop mods and `779c008`. The [revised roadmap](#task-10-wind-roadmap) incorporates these points. The review below records the original findings.
