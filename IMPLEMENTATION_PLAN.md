@@ -1123,6 +1123,21 @@ zsh .local/wind/run.sh core/wind-trial dbh/wind-trial odyssey/wind-trial core/sm
 - Task 10b may use `WindModel.PrevailingWind` and `PlanetsmithClimateCache.StormTrack`. Straight belts are valid on older worlds. Monsoon strength implies no reversal.
 - The author sees no conflict with Local Weather. If appending beneath Planetsmith’s climate rows, use a lower-priority postfix on `WITab_Terrain.ListTemperatureDetails`. Keep the accepted Terrain layout and put the wind comparison on the Weather tab.
 
+#### Aspct on the storm track · 17 December 2026
+
+**Owner-supplied Steam reply from [Aspct](https://steamcommunity.com/id/aspctt), answering the 10c dependency question.**
+
+> @kifo Yes, all of those are safe. BeltLatitude, the StormTrack(north, south) constructor and the North and South arrays will keep their names. They mean in order: 360 samples per hemisphere, one per degree of longitude starting at 180 west, each the degrees the belts are carried toward that hemisphere's pole. Saves already rely on the arrays meaning exactly that, so they couldn't change anyway. I'll add them to the guide's list.
+>
+> Building your own track is fine. The constructor keeps the arrays you give it rather than copying them, so round into new arrays and leave North and South alone, or you'll be rounding Planetsmith's own track too. A loaded track is already at half precision, rounding it again changes nothing and your result matches before and after the first save.
+
+**Integration decisions.**
+
+- Local Weather may rely on `StormTrack.BeltLatitude(Vector2)`, `new StormTrack(float[] north, float[] south)` and the `North` and `South` arrays: 360 samples per hemisphere, one per degree of longitude from 180° W, each the poleward shift of the belts in degrees.
+- Never round or write into Planetsmith's own arrays. The constructor keeps the arrays it is given, so always round into new ones. TileWindFactor does this.
+- Rounding a loaded track again is a no-op, which confirms the 10b-1 first-save rule for speed: the factor is the same before and after the first save.
+- `StormTrack.STRAIGHT` is not covered by this reply. The hook only compares against it and passes it through unchanged.
+
 #### Task 10 wind roadmap
 
 ##### Revision after Gate A · 16 December 2026 · Claude
@@ -1666,7 +1681,7 @@ Mac, windowed 1280×820, RimWorld 1.7.5028 rev893, Harmony, Workshop Planetsmith
 5. **Test postfixes.** The wind-trial and wind-survey scenarios add their own postfix to the same method. Their steps assert that runtime strength is 0 first, so the two cannot stack.
 6. **Acceptance.** Off, API-only and neutral samples are bit-identical to the unpatched method. Factors 0.70 and 1.30 reach `WindSpeed` (pure tests only: see the handoff below). `Rand` state is unchanged by the hook. Factors repeat exactly after reload. Speeds use the reloaded base and the same clamp. Check out-of-order ticks and year wrap. Weather scaling, the Odyssey Windy minimum and local wind sources stay downstream. Core, Odyssey and DBH runs.
 
-**Runtime dependency to confirm with Aspct.** `StormTrack.BeltLatitude(Vector2)` and the `StormTrack(float[], float[])` constructor are public in 2.3.1 and `WindModel.PrevailingWind` itself calls `BeltLatitude`. The guide lists `PlanetsmithClimateCache.StormTrack` but not these members. See the [dependency review](#10c-review--16-december-2026--codex). The owner is asking Aspct; wind stays off for players until he answers.
+**Runtime dependency confirmed by Aspct · 17 December 2026.** [His reply](#aspct-on-the-storm-track--17-december-2026) confirms `StormTrack.BeltLatitude`, the `StormTrack(float[], float[])` constructor and the `North` and `South` arrays. [TileWindFactor](src/Game/TileWindFactor.cs) already rounds into new arrays with `Array.ConvertAll`, as he advises. `StormTrack.STRAIGHT` was not named in the question or the reply. Player wind stays off until Gates B and C.
 
 ##### 10c · Live wind hook · implementation passed · 16 December 2026 · Claude
 

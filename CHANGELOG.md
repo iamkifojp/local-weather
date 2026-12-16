@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recorded Aspct's confirmation that the storm track members the wind hook uses are stable, and his advice to round into new arrays, which the hook already does. Plan only, 17 December 2026.
+
 - [Reviewed the dormant wind hook](IMPLEMENTATION_PLAN.md#10c-review--16-december-2026--codex) on 16 December 2026. All 8,909 pure checks and eight windowed scenarios passed. A separate Core probe verified neutral and boundary factors, local wind sources and recovery after missing climate data. Player wind remains off pending dependency confirmation and balance and performance checks.
 
 - Added the regional wind hook, switched off. Wind belts, open water upwind and the monsoon season can scale the game's base wind once a later task adds the setting; until then players see no change. On 16 December 2026, 8,909 pure checks and windowed wind-hook runs on Core, Odyssey and Dubs Bad Hygiene passed, with wind-trial and smoke. The hook matches the 10a model exactly, leaves weather, Odyssey's Windy minimum and wind equipment downstream, and repeats its factors after reload. Found that RimWorld's own base wind changes on every reload.
