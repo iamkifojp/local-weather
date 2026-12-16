@@ -16,6 +16,9 @@ internal readonly record struct WindWeights(
     internal static readonly WindWeights BeltExposureTemp = new(0.65f, 0.35f, 0f, 0.30f, 0f);
     internal static readonly WindWeights BeltExposureMoist = new(0.65f, 0.35f, 0f, 0f, 0.25f);
     internal static readonly WindWeights CombinedNoMoist = new(0.65f, 0.35f, 0.35f, 0.30f, 0f);
+    internal static readonly WindWeights ProposedBeltOnly = new(0.60f, 0f, 0f, 0f, 0f);
+    internal static readonly WindWeights ProposedBeltExposure = new(0.60f, 0.40f, 0f, 0f, 0f);
+    internal static readonly WindWeights Proposed3Score = new(0.60f, 0.40f, 0.45f, 0f, 0f);
 }
 
 internal readonly record struct WindNeighborSample(

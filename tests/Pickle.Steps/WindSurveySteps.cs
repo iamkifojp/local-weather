@@ -42,9 +42,31 @@ public static class WindSurveySteps
     private static Func<int, float, float>? patchTransform;
 
     private static readonly FieldInfo WindNoiseField = AccessTools.Field(typeof(WindManager), "windNoise")!;
+    private static readonly FieldInfo ModuleBaseModulesField = AccessTools.Field(typeof(ModuleBase), "modules")!;
+    private static readonly FieldInfo PerlinSeedField = AccessTools.Field(typeof(Perlin), "seed")!;
     private static readonly FieldInfo WeatherDurationField = AccessTools.Field(typeof(WeatherDecider), "curWeatherDuration")!;
-    private static readonly MethodInfo ChooseNextWeatherMethod = AccessTools.Method(typeof(WeatherDecider), "ChooseNextWeather")!;
+    private static readonly FieldInfo RainCooldownField = AccessTools.Field(typeof(WeatherDecider), "ticksWhenRainAllowedAgain")!;
     private static readonly MethodInfo BaseWindSpeedAtMethod = AccessTools.DeclaredMethod(typeof(WindManager), "BaseWindSpeedAt", [typeof(int)])!;
+
+    private readonly record struct WeatherState(WeatherDef Last, WeatherDef Cur, int Age);
+
+    private static int ReadPerlinSeed(WindManager wm, int expectedSeed)
+    {
+        // Ensure windNoise is initialized
+        _ = BaseWindSpeedAtMethod.Invoke(wm, [0]);
+        var node = (ModuleBase?)WindNoiseField.GetValue(wm);
+        while (node != null && node is not Perlin)
+        {
+            var children = (ModuleBase[]?)ModuleBaseModulesField.GetValue(node);
+            node = children is { Length: > 0 } ? children[0] : null;
+        }
+        if (node is not Perlin perlin)
+            throw new InvalidOperationException("Could not locate Verse.Noise.Perlin inside WindManager.windNoise.");
+        int actual = (int)PerlinSeedField.GetValue(perlin)!;
+        if (actual != expectedSeed)
+            throw new InvalidOperationException($"Perlin seed mismatch: actual={actual}, expected={expectedSeed}.");
+        return actual;
+    }
 
     private static void PostfixBaseWind(WindManager __instance, int ticksAbs, ref float __result)
     {
@@ -80,7 +102,7 @@ public static class WindSurveySteps
             GenTemperature.OffsetFromSeasonCycle(middayAbsTick, tile),
             GenTemperature.SeasonalShiftAmplitudeAt(tile),
             out float phase);
-        return hasSeason ? phase : 0f;
+        return hasSeason ? WindSurveyModel.QuantizeHalf(phase) : 0f;
     }
 
     private sealed class WorldBuffers
@@ -444,30 +466,103 @@ public static class WindSurveySteps
 
     // ---- Scenario 1: Save precision, out-of-order ticks, and live turbine check ----
 
+    private readonly record struct QuantizedNeighborInput(int Id, bool Water, float ElevQ, float WinterSea, float SummerSea, float AridityQ);
+
+    private readonly record struct QuantizedTileInput(
+        float ElevQ,
+        float WinterRaw,
+        float SummerRaw,
+        float WinterSea,
+        float SummerSea,
+        float AridityQ,
+        float MonsoonQ,
+        float ContinentalityQ,
+        float BeltLat,
+        float ElevCooling,
+        float MonsoonTuning,
+        QuantizedNeighborInput[] Neighbors);
+
+    private sealed record FixtureSnapshot(
+        QuantizedTileInput Inputs,
+        WindTileScores Scores,
+        int UpId,
+        bool UpWater,
+        float[] DefaultFactors,
+        float[] ProposedFactors);
+
     private static List<FixtureInfo> previewFixtures = [];
-    private static Dictionary<int, (WindTileScores Scores, int UpId, bool UpWater, float[] Factors)> previewSnap = [];
+    private static float[] previewTrackNorth = [];
+    private static float[] previewTrackSouth = [];
+    private static Dictionary<int, FixtureSnapshot> previewSnap = [];
     private static readonly int[] PreviewTestTicks =
         [45 * 60000 + 30000, 5 * 60000 + 30000, 59 * 60000 + 59999, 0, 45 * 60000 + 30000];
 
-    private static Dictionary<int, (WindTileScores Scores, int UpId, bool UpWater, float[] Factors)> SnapshotFixtures(
+    private static Dictionary<int, FixtureSnapshot> SnapshotFixtures(
         PickleContext ctx, WorldBuffers b, List<FixtureInfo> fixtures)
     {
-        var dict = new Dictionary<int, (WindTileScores, int, bool, float[])>();
+        var dict = new Dictionary<int, FixtureSnapshot>();
         var scratch = new WindNeighborSample[128];
         foreach (var f in fixtures)
         {
-            var (sc, upId, upWater, _, _) = b.EvaluateTile(f.TileId, 2, scratch);
-            float[] facs = new float[PreviewTestTicks.Length];
+            var (sc, upId, upWater, beltLat, _) = b.EvaluateTile(f.TileId, 2, scratch);
+            float[] defFacs = new float[PreviewTestTicks.Length];
+            float[] propFacs = new float[PreviewTestTicks.Length];
             PlanetTile pt = new(f.TileId, b.Layer);
             for (int t = 0; t < PreviewTestTicks.Length; t++)
             {
                 float phase = SummerPhaseForTick(pt, f.Longitude, PreviewTestTicks[t], out bool hasSeason);
-                facs[t] = WindSurveyModel.CombineFactor(WindWeights.Default, sc, phase, hasSeason, 0.30f);
+                defFacs[t] = WindSurveyModel.CombineFactor(WindWeights.Default, sc, phase, hasSeason, 0.30f);
+                propFacs[t] = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, sc, phase, hasSeason, 0.30f);
             }
-            ctx.Assert(facs[0] == facs[4], $"Out-of-order tick mismatch on tile {f.TileId}: {facs[0]} vs {facs[4]}");
-            dict[f.TileId] = (sc, upId, upWater, facs);
+            ctx.Assert(defFacs[0] == defFacs[4] && propFacs[0] == propFacs[4],
+                $"Out-of-order tick mismatch on tile {f.TileId}");
+
+            int deg = b.Layer.GetTileNeighborCount(pt);
+            var nbs = new List<QuantizedNeighborInput>(deg);
+            for (int i = 0; i < deg; i++)
+            {
+                int nbId = b.Layer.GetTileNeighbor(pt, i).tileId;
+                nbs.Add(new QuantizedNeighborInput(nbId, b.IsWater[nbId], b.ElevationQ[nbId],
+                    b.WinterSea[nbId], b.SummerSea[nbId], b.AridityQ[nbId]));
+            }
+            nbs.Sort((x, y) => x.Id.CompareTo(y.Id));
+            var inputs = new QuantizedTileInput(
+                b.ElevationQ[f.TileId], b.WinterRaw[f.TileId], b.SummerRaw[f.TileId],
+                b.WinterSea[f.TileId], b.SummerSea[f.TileId], b.AridityQ[f.TileId],
+                b.MonsoonQ[f.TileId], b.ContinentalityQ[f.TileId], beltLat,
+                b.ElevationCooling, b.MonsoonTuning, nbs.ToArray());
+
+            dict[f.TileId] = new FixtureSnapshot(inputs, sc, upId, upWater, defFacs, propFacs);
         }
         return dict;
+    }
+
+    private static void AssertSnapshotsEqual(PickleContext ctx, string stage, WorldBuffers b, Dictionary<int, FixtureSnapshot> actual)
+    {
+        ctx.Assert(previewTrackNorth.SequenceEqual(b.HalfTrack.North) && previewTrackSouth.SequenceEqual(b.HalfTrack.South),
+            $"Preview vs {stage} quantized StormTrack mismatch");
+        foreach (var f in previewFixtures)
+        {
+            var a = previewSnap[f.TileId];
+            var c = actual[f.TileId];
+            bool inputsMatch =
+                a.Inputs.ElevQ == c.Inputs.ElevQ &&
+                a.Inputs.WinterRaw == c.Inputs.WinterRaw &&
+                a.Inputs.SummerRaw == c.Inputs.SummerRaw &&
+                a.Inputs.WinterSea == c.Inputs.WinterSea &&
+                a.Inputs.SummerSea == c.Inputs.SummerSea &&
+                a.Inputs.AridityQ == c.Inputs.AridityQ &&
+                a.Inputs.MonsoonQ == c.Inputs.MonsoonQ &&
+                a.Inputs.ContinentalityQ == c.Inputs.ContinentalityQ &&
+                a.Inputs.BeltLat == c.Inputs.BeltLat &&
+                a.Inputs.ElevCooling == c.Inputs.ElevCooling &&
+                a.Inputs.MonsoonTuning == c.Inputs.MonsoonTuning &&
+                a.Inputs.Neighbors.SequenceEqual(c.Inputs.Neighbors);
+            ctx.Assert(inputsMatch, $"Preview vs {stage} quantized input mismatch on {f.Archetype} ({f.TileId})");
+            ctx.Assert(a.Scores == c.Scores && a.UpId == c.UpId && a.UpWater == c.UpWater &&
+                a.DefaultFactors.SequenceEqual(c.DefaultFactors) && a.ProposedFactors.SequenceEqual(c.ProposedFactors),
+                $"Preview vs {stage} score/factor mismatch on {f.Archetype} ({f.TileId})");
+        }
     }
 
     [Then("I record 10a wind scores before landing", TimeoutSeconds = 120)]
@@ -488,33 +583,23 @@ public static class WindSurveySteps
         ctx.Require(previewFixtures.Any(f => f.Latitude > 0f) && previewFixtures.Any(f => f.Latitude < 0f),
             "Expected fixtures in both hemispheres");
 
+        previewTrackNorth = bufPreview.HalfTrack.North.ToArray();
+        previewTrackSouth = bufPreview.HalfTrack.South.ToArray();
         previewSnap = SnapshotFixtures(ctx, bufPreview, previewFixtures);
     }
 
     [Then("10a wind scores match after landing", TimeoutSeconds = 120)]
     public static void VerifyLandedScores(PickleContext ctx)
     {
-        var landedSnap = SnapshotFixtures(ctx, new WorldBuffers(Find.WorldGrid.Surface), previewFixtures);
-        foreach (var f in previewFixtures)
-        {
-            var a = previewSnap[f.TileId];
-            var b = landedSnap[f.TileId];
-            ctx.Assert(a.Scores == b.Scores && a.UpId == b.UpId && a.UpWater == b.UpWater && a.Factors.SequenceEqual(b.Factors),
-                $"Preview vs landed mismatch on {f.Archetype} ({f.TileId})");
-        }
+        var buf = new WorldBuffers(Find.WorldGrid.Surface);
+        AssertSnapshotsEqual(ctx, "landed", buf, SnapshotFixtures(ctx, buf, previewFixtures));
     }
 
     [Then("10a wind scores match after reload and pass the live turbine check", TimeoutSeconds = 120)]
     public static void VerifyReloadedScoresAndLiveTurbine(PickleContext ctx)
     {
-        var reloadedSnap = SnapshotFixtures(ctx, new WorldBuffers(Find.WorldGrid.Surface), previewFixtures);
-        foreach (var f in previewFixtures)
-        {
-            var a = previewSnap[f.TileId];
-            var c = reloadedSnap[f.TileId];
-            ctx.Assert(a.Scores == c.Scores && a.UpId == c.UpId && a.UpWater == c.UpWater && a.Factors.SequenceEqual(c.Factors),
-                $"Preview vs reloaded mismatch on {f.Archetype} ({f.TileId})");
-        }
+        var buf = new WorldBuffers(Find.WorldGrid.Surface);
+        AssertSnapshotsEqual(ctx, "reloaded", buf, SnapshotFixtures(ctx, buf, previewFixtures));
 
         Map map = Find.CurrentMap;
         var wind = map.windManager;
@@ -617,6 +702,7 @@ public static class WindSurveySteps
 
                 int gt3Sum = 0, gt7Sum = 0, gt3Eq = 0, gt7Eq = 0, gt3Win = 0, gt7Win = 0;
                 int gt3NoMoistSum = 0, gt7NoMoistSum = 0;
+                int p3Gt3Sum = 0, p3Gt7Sum = 0, p3Gt3Eq = 0, p3Gt7Eq = 0, p3Gt3Win = 0, p3Gt7Win = 0;
 
                 for (int i = 0; i < n; i++)
                 {
@@ -653,6 +739,16 @@ public static class WindSurveySteps
                     float fNm = WindSurveyModel.CombineFactor(WindWeights.CombinedNoMoist, sc, 1f, true, 0.10f);
                     if (MathF.Abs(fNm - 1f) > 0.03f) gt3NoMoistSum++;
                     if (MathF.Abs(fNm - 1f) > 0.07f) gt7NoMoistSum++;
+
+                    float fpSum = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, sc, 1f, true, 0.10f);
+                    float fpEq = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, sc, 0f, true, 0.10f);
+                    float fpWin = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, sc, -1f, true, 0.10f);
+                    if (MathF.Abs(fpSum - 1f) > 0.03f) p3Gt3Sum++;
+                    if (MathF.Abs(fpSum - 1f) > 0.07f) p3Gt7Sum++;
+                    if (MathF.Abs(fpEq - 1f) > 0.03f) p3Gt3Eq++;
+                    if (MathF.Abs(fpEq - 1f) > 0.07f) p3Gt7Eq++;
+                    if (MathF.Abs(fpWin - 1f) > 0.03f) p3Gt3Win++;
+                    if (MathF.Abs(fpWin - 1f) > 0.07f) p3Gt7Win++;
                 }
 
                 var named = new (string Name, List<float> Values)[]
@@ -684,6 +780,12 @@ public static class WindSurveySteps
                         winterGt7Pct = 100.0 * gt7Win / landCount,
                         noMoistSummerGt3Pct = 100.0 * gt3NoMoistSum / landCount,
                         noMoistSummerGt7Pct = 100.0 * gt7NoMoistSum / landCount,
+                        proposed3ScoreSummerGt3Pct = 100.0 * p3Gt3Sum / landCount,
+                        proposed3ScoreSummerGt7Pct = 100.0 * p3Gt7Sum / landCount,
+                        proposed3ScoreEquinoxGt3Pct = 100.0 * p3Gt3Eq / landCount,
+                        proposed3ScoreEquinoxGt7Pct = 100.0 * p3Gt7Eq / landCount,
+                        proposed3ScoreWinterGt3Pct = 100.0 * p3Gt3Win / landCount,
+                        proposed3ScoreWinterGt7Pct = 100.0 * p3Gt7Win / landCount,
                     },
                     mountainCheck = radius == 2 ? new
                     {
@@ -791,7 +893,7 @@ public static class WindSurveySteps
                     JsonSerializer.Serialize(fixtures, new JsonSerializerOptions { WriteIndented = true }));
 
                 var csv = new StringBuilder();
-                csv.AppendLine("seed,archetype,tileId,lon,lat,beltLat,weatherMode,phaseOffset,noiseVariant,arm,strength,annualWh,annualDeltaPct,q0DeltaPct,q1DeltaPct,q2DeltaPct,q3DeltaPct,quadrumSpreadPts,lowOutPct,longestLullHrs,capPct,meanWind,stdWind");
+                csv.AppendLine("seed,archetype,tileId,lon,lat,beltLat,weatherMode,startAbsTick,phaseOffset,noiseVariant,perlinSeed,arm,strength,annualWh,q0Wh,q1Wh,q2Wh,q3Wh,annualDeltaPct,q0DeltaPct,q1DeltaPct,q2DeltaPct,q3DeltaPct,quadrumSpreadPts,lowOutPct,longestLullHrs,capPct,meanWind,stdWind");
 
                 bool isBeta = seed == "local-weather-parity-beta";
                 for (int fi = 0; fi < fixtures.Count; fi++)
@@ -836,34 +938,42 @@ public static class WindSurveySteps
                     int savedGameTick = Find.TickManager.TicksGame;
                     var savedCurW = map.weatherManager.curWeather;
                     var savedLastW = map.weatherManager.lastWeather;
+                    int savedAge = map.weatherManager.curWeatherAge;
                     var savedNoise = (ModuleBase?)WindNoiseField.GetValue(map.windManager);
+                    int defaultExpectedSeed = Gen.HashCombineInt(map.GetHashCode(), 122049541) ^ Find.World.info.Seed;
+                    int defaultPerlinSeed = ReadPerlinSeed(map.windManager, defaultExpectedSeed);
 
                     try
                     {
                         // Mode 1: Fixed Clear weather
                         RunAllArmsForMap(ctx, csv, seed, fx, map, ratedPower, baseStartTick, phaseOffset: 0,
-                            noiseVariant: 0, weatherTrace: null, weatherMode: "fixed_clear");
+                            noiseVariant: 0, perlinSeed: defaultPerlinSeed, weatherTrace: null, weatherMode: "fixed_clear");
 
-                        // Mode 2: Live-weather replay on parity-beta
+                        // Mode 2: Authentic live-weather replay on parity-beta (WeatherDeciderTick + WeatherManager interpolation)
                         if (isBeta)
                         {
-                            var trace = RecordLiveWeatherTrace(map, baseStartTick);
+                            var (trace, transitions, lerpedSteps) = RecordLiveWeatherTrace(map, baseStartTick);
+                            Log.Message($"[Wind 10a] Live weather {fx.Archetype} ({fx.TileId}): transitions={transitions} interpolatedSteps={lerpedSteps}");
+                            if (fx.Archetype is "strong_monsoon" or "sea_facing_coast")
+                                ctx.Assert(transitions > 0 && lerpedSteps > 0, $"Expected live weather transitions on {fx.Archetype}");
                             RunAllArmsForMap(ctx, csv, seed, fx, map, ratedPower, baseStartTick, phaseOffset: 0,
-                                noiseVariant: 0, weatherTrace: trace, weatherMode: "live_weather");
+                                noiseVariant: 0, perlinSeed: defaultPerlinSeed, weatherTrace: trace, weatherMode: "live_weather");
 
                             // Phase +125 and 2 alternate noise seeds on 3 representative fixtures
                             if (fx.Archetype is "trade_winds" or "westerlies_stormtrack" or "strong_monsoon")
                             {
                                 RunAllArmsForMap(ctx, csv, seed, fx, map, ratedPower, baseStartTick, phaseOffset: 125,
-                                    noiseVariant: 0, weatherTrace: null, weatherMode: "fixed_clear");
+                                    noiseVariant: 0, perlinSeed: defaultPerlinSeed, weatherTrace: null, weatherMode: "fixed_clear");
                                 foreach (int altSeed in new[] { 101, 202 })
                                 {
-                                    ModuleBase altNoise = new Perlin(4e-5, 2.0, 0.5, 4, altSeed ^ Find.World.info.Seed, QualityMode.Medium);
+                                    int actualAltSeed = altSeed ^ Find.World.info.Seed;
+                                    ModuleBase altNoise = new Perlin(4e-5, 2.0, 0.5, 4, actualAltSeed, QualityMode.Medium);
                                     altNoise = new ScaleBias(1.5, 0.5, altNoise);
                                     altNoise = new Clamp(0.04, 2.0, altNoise);
                                     WindNoiseField.SetValue(map.windManager, altNoise);
+                                    int verifiedAltSeed = ReadPerlinSeed(map.windManager, actualAltSeed);
                                     RunAllArmsForMap(ctx, csv, seed, fx, map, ratedPower, baseStartTick, phaseOffset: 0,
-                                        noiseVariant: altSeed, weatherTrace: null, weatherMode: "fixed_clear");
+                                        noiseVariant: altSeed, perlinSeed: verifiedAltSeed, weatherTrace: null, weatherMode: "fixed_clear");
                                 }
                                 WindNoiseField.SetValue(map.windManager, savedNoise);
                             }
@@ -877,6 +987,7 @@ public static class WindSurveySteps
                         Find.TickManager.DebugSetTicksGame(savedGameTick);
                         map.weatherManager.curWeather = savedCurW;
                         map.weatherManager.lastWeather = savedLastW;
+                        map.weatherManager.curWeatherAge = savedAge;
                         map.windManager.WindManagerTick();
                         if (spawnedHere)
                         {
@@ -900,9 +1011,9 @@ public static class WindSurveySteps
         }
     }
 
-    private static WeatherDef[] RecordLiveWeatherTrace(Map map, int startTick)
+    private static (WeatherState[] Trace, int Transitions, int InterpolatedSteps) RecordLiveWeatherTrace(Map map, int startTick)
     {
-        var trace = new WeatherDef[IntervalsPerYear];
+        var trace = new WeatherState[IntervalsPerYear];
         var wm = map.weatherManager;
         var wd = map.weatherDecider;
         int savedTick = Find.TickManager.TicksGame;
@@ -910,29 +1021,32 @@ public static class WindSurveySteps
         var savedLast = wm.lastWeather;
         int savedAge = wm.curWeatherAge;
         int savedDur = (int)WeatherDurationField.GetValue(wd)!;
+        int savedCooldown = (int)RainCooldownField.GetValue(wd)!;
+        int transitions = 0;
+        int lerpedSteps = 0;
 
         Rand.PushState(WorldgenSeed);
         try
         {
+            Find.World.tileTemperatures.ClearCaches();
+            RainCooldownField.SetValue(wd, 0);
             wm.curWeather = wm.lastWeather = WeatherDefOf.Clear;
             wm.curWeatherAge = 0;
-            int dur = 10000;
-            WeatherDurationField.SetValue(wd, dur);
+            WeatherDurationField.SetValue(wd, 10000);
 
             for (int i = 0; i < IntervalsPerYear; i++)
             {
                 Find.TickManager.DebugSetTicksGame(startTick + i * StepTicks);
+                Find.World.tileTemperatures.WorldComponentTick();
+                trace[i] = new WeatherState(wm.lastWeather, wm.curWeather, wm.curWeatherAge);
+                if (wm.lastWeather != wm.curWeather && wm.curWeatherAge < WeatherManager.TransitionTicks)
+                    lerpedSteps++;
+
+                WeatherDef before = wm.curWeather;
                 wm.curWeatherAge += StepTicks;
-                if (wm.curWeatherAge >= dur)
-                {
-                    var next = (WeatherDef)ChooseNextWeatherMethod.Invoke(wd, null)!;
-                    wm.lastWeather = wm.curWeather;
-                    wm.curWeather = next;
-                    wm.curWeatherAge = 0;
-                    dur = next.durationRange.RandomInRange;
-                    WeatherDurationField.SetValue(wd, dur);
-                }
-                trace[i] = wm.curWeather;
+                wd.WeatherDeciderTick();
+                if (wm.curWeather != before)
+                    transitions++;
             }
         }
         finally
@@ -943,8 +1057,10 @@ public static class WindSurveySteps
             wm.lastWeather = savedLast;
             wm.curWeatherAge = savedAge;
             WeatherDurationField.SetValue(wd, savedDur);
+            RainCooldownField.SetValue(wd, savedCooldown);
+            Find.World.tileTemperatures.ClearCaches();
         }
-        return trace;
+        return (trace, transitions, lerpedSteps);
     }
 
     private readonly record struct RunMetrics(
@@ -966,11 +1082,13 @@ public static class WindSurveySteps
         int baseStartTick,
         int phaseOffset,
         int noiseVariant,
-        WeatherDef[]? weatherTrace,
+        int perlinSeed,
+        WeatherState[]? weatherTrace,
         string weatherMode)
     {
         PlanetTile tile = map.Tile;
         int absDelta = GenTicks.TicksAbs - Find.TickManager.TicksGame;
+        int firstAbs = baseStartTick + phaseOffset + absDelta;
 
         // Precompute local quadrum and summer phase per interval once (purely from tick)
         int[] quadrums = new int[IntervalsPerYear];
@@ -978,7 +1096,7 @@ public static class WindSurveySteps
         bool[] hasSeasons = new bool[IntervalsPerYear];
         for (int i = 0; i < IntervalsPerYear; i++)
         {
-            int absTick = baseStartTick + phaseOffset + i * StepTicks + absDelta;
+            int absTick = firstAbs + i * StepTicks;
             quadrums[i] = (int)GenDate.Quadrum(absTick, fx.Longitude);
             phases[i] = SummerPhaseForTick(tile, fx.Longitude, absTick, out hasSeasons[i]);
         }
@@ -990,6 +1108,7 @@ public static class WindSurveySteps
             var wm = map.weatherManager;
             var wind = map.windManager;
             wm.curWeather = wm.lastWeather = WeatherDefOf.Clear;
+            wm.curWeatherAge = 10000;
 
             double totalWh = 0;
             var qWh = new double[4];
@@ -1000,7 +1119,12 @@ public static class WindSurveySteps
             for (int i = 0; i < IntervalsPerYear; i++)
             {
                 if (weatherTrace != null)
-                    wm.curWeather = wm.lastWeather = weatherTrace[i];
+                {
+                    var st = weatherTrace[i];
+                    wm.lastWeather = st.Last;
+                    wm.curWeather = st.Cur;
+                    wm.curWeatherAge = st.Age;
+                }
                 Find.TickManager.DebugSetTicksGame(baseStartTick + phaseOffset + i * StepTicks);
                 wind.WindManagerTick();
                 float s = wind.WindSpeed;
@@ -1039,57 +1163,75 @@ public static class WindSurveySteps
 
         float[] vanillaSpeeds = new float[IntervalsPerYear];
         var vanilla = RunOne(null, vanillaSpeeds);
+        ctx.Require(vanilla.AnnualWh > 0.0, $"Zero vanilla control energy on {seed}/{fx.Archetype}");
 
         // Verify off/zero-strength exact bit-for-bit identity
         float[] offSpeeds = new float[IntervalsPerYear];
         _ = RunOne((absTick, speed) =>
         {
             float p = SummerPhaseForTick(tile, fx.Longitude, absTick, out bool hs);
-            float f = WindSurveyModel.CombineFactor(WindWeights.Default, fx.Scores, p, hs, 0f);
+            float f = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, fx.Scores, p, hs, 0f);
             return WindSurveyModel.ShapeAndScale(speed, f, fx.Scores.CharacterGain, maxStrength: 0f);
         }, offSpeeds);
         ctx.Assert(vanillaSpeeds.SequenceEqual(offSpeeds), $"Zero-strength off check failed on {seed}/{fx.Archetype}");
 
-        void AppendRow(string arm, float strength, RunMetrics m)
+        void AppendRow(string arm, float strength, RunMetrics m, bool enforceCeiling)
         {
+            if (enforceCeiling)
+            {
+                double ratioErr = Math.Abs(m.AnnualWh / vanilla.AnnualWh - 1.0);
+                ctx.Assert(ratioErr <= strength + 1e-12,
+                    $"Unrounded ceiling breach on {seed}/{fx.Archetype} {arm} k={strength}: err={ratioErr:F6}");
+            }
             double annDelta = vanilla.AnnualWh > 0 ? 100.0 * (m.AnnualWh / vanilla.AnnualWh - 1.0) : 0.0;
             double[] qd = new double[4];
             for (int q = 0; q < 4; q++)
                 qd[q] = vanilla.QuadrumWh[q] > 0 ? 100.0 * (m.QuadrumWh[q] / vanilla.QuadrumWh[q] - 1.0) : 0.0;
             double spread = qd.Max() - qd.Min();
             csv.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                "{0},{1},{2},{3:F4},{4:F4},{5:F2},{6},{7},{8},{9},{10:F2},{11:F2},{12:F3},{13:F3},{14:F3},{15:F3},{16:F3},{17:F3},{18:F3},{19:F2},{20:F3},{21:F5},{22:F5}",
+                "{0},{1},{2},{3:F4},{4:F4},{5:F2},{6},{7},{8},{9},{10},{11},{12:F2},{13:F6},{14:F6},{15:F6},{16:F6},{17:F6},{18:F4},{19:F4},{20:F4},{21:F4},{22:F4},{23:F4},{24:F3},{25:F2},{26:F3},{27:F5},{28:F5}",
                 seed, fx.Archetype, fx.TileId, fx.Longitude, fx.Latitude, fx.BeltLat,
-                weatherMode, phaseOffset, noiseVariant, arm, strength,
-                m.AnnualWh, annDelta, qd[0], qd[1], qd[2], qd[3], spread,
+                weatherMode, firstAbs, phaseOffset, noiseVariant, perlinSeed, arm, strength,
+                m.AnnualWh, m.QuadrumWh[0], m.QuadrumWh[1], m.QuadrumWh[2], m.QuadrumWh[3],
+                annDelta, qd[0], qd[1], qd[2], qd[3], spread,
                 m.LowOutPct, m.LongestLullHrs, m.CapPct, m.MeanWind, m.StdWind));
         }
 
-        AppendRow("vanilla", 0f, vanilla);
+        AppendRow("vanilla", 0f, vanilla, enforceCeiling: false);
 
-        // Build helper mapping absTick -> interval index
-        int firstAbs = baseStartTick + phaseOffset + absDelta;
         int IndexFor(int absTick) => Math.Clamp((absTick - firstAbs) / StepTicks, 0, IntervalsPerYear - 1);
 
         foreach (float k in new[] { 0.10f, 0.30f })
         {
-            var arms = new (string Name, Func<int, float, float> Fn)[]
+            var arms = new (string Name, bool EnforceCeiling, Func<int, float, float> Fn)[]
             {
-                ("belt", (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltOnly, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
-                ("belt_exposure", (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposure, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
-                ("belt_exposure_monsoon", (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposureMonsoon, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
-                ("belt_exposure_temp", (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposureTemp, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
-                ("belt_exposure_temp_land", (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposureTemp, fx.Scores, phases[idx], hasSeasons[idx], k, useLandOnlyContrast: true), k); }),
-                ("belt_exposure_moist", (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposureMoist, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
-                ("combined", (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.Default, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
-                ("combined_no_moist", (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.CombinedNoMoist, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
-                ("character_only", (_, s) => WindSurveyModel.ShapeAndScale(s, 1f, fx.Scores.CharacterGain, maxStrength: k)),
-                ("combined_character", (t, s) => { int idx = IndexFor(t); float f = WindSurveyModel.CombineFactor(WindWeights.CombinedNoMoist, fx.Scores, phases[idx], hasSeasons[idx], k); return WindSurveyModel.ShapeAndScale(s, f, fx.Scores.CharacterGain, maxStrength: k); }),
-                ("continentality", (_, s) => WindTrial.Adjust(s, WindTrial.Factor(fx.Continentality, k), k)),
+                ("proposed_belt", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.ProposedBeltOnly, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("proposed_belt_exposure", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.ProposedBeltExposure, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("proposed_3score", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("belt", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltOnly, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("belt_exposure", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposure, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("belt_exposure_monsoon", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposureMonsoon, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("belt_exposure_temp", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposureTemp, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("belt_exposure_temp_land", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposureTemp, fx.Scores, phases[idx], hasSeasons[idx], k, useLandOnlyContrast: true), k); }),
+                ("belt_exposure_moist", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.BeltExposureMoist, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("combined", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.Default, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("combined_no_moist", true, (t, s) => { int idx = IndexFor(t); return WindTrial.Adjust(s, WindSurveyModel.CombineFactor(WindWeights.CombinedNoMoist, fx.Scores, phases[idx], hasSeasons[idx], k), k); }),
+                ("character_only", false, (_, s) => WindSurveyModel.ShapeAndScale(s, 1f, fx.Scores.CharacterGain, maxStrength: k)),
+                ("combined_character", false, (t, s) => { int idx = IndexFor(t); float f = WindSurveyModel.CombineFactor(WindWeights.CombinedNoMoist, fx.Scores, phases[idx], hasSeasons[idx], k); return WindSurveyModel.ShapeAndScale(s, f, fx.Scores.CharacterGain, maxStrength: k); }),
+                ("continentality", true, (_, s) => WindTrial.Adjust(s, WindTrial.Factor(fx.Continentality, k), k)),
             };
 
-            foreach (var (name, fn) in arms)
-                AppendRow(name, k, RunOne(fn));
+            foreach (var (name, enforceCeiling, fn) in arms)
+            {
+                var metrics = RunOne(fn);
+                if (name == "proposed_3score" &&
+                    (MathF.Abs(fx.Scores.Belt) > 0.05f || fx.Scores.Exposure > 0f || fx.Scores.MonsoonSummer > 0.1f))
+                {
+                    ctx.Assert(metrics.AnnualWh != vanilla.AnnualWh,
+                        $"Positive response check failed on {seed}/{fx.Archetype} {name} k={k}: output matched vanilla.");
+                }
+                AppendRow(name, k, metrics, enforceCeiling);
+            }
         }
     }
 

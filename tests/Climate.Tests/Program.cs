@@ -161,6 +161,16 @@ void WindSurvey()
     Check(WindSurveyModel.CombineFactor(WindWeights.Default, high, 1f, true, 0f) == 1f, "zero strength exact 1");
     Check(WindSurveyModel.CombineFactor(WindWeights.Default, low, 0f, true, 0.10f) is >= 0.90f and < 1f, "low belt below 1");
 
+    // Proposed 0.60 / 0.40 / 0.45 weights
+    var seaWest = new WindTileScores(1f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 1.2f);
+    Near(WindSurveyModel.CombineFactor(WindWeights.ProposedBeltOnly, seaWest, 0f, true, 0.10f), 1.06, 1e-6, "proposed belt 0.60");
+    Near(WindSurveyModel.CombineFactor(WindWeights.ProposedBeltExposure, seaWest, 0f, true, 0.10f), 1.10, 1e-6, "proposed belt+exp 1.00");
+    Near(WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, seaWest, 0f, true, 0.30f), 1.30, 1e-6, "proposed 3score 30% cap");
+    Check(WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, high, 1f, true, 0f) == 1f, "proposed 3score zero strength");
+    var monOnly = new WindTileScores(0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 0f, 0f, 1f);
+    Near(WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, monOnly, 1f, true, 0.10f) -
+         WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, monOnly, -1f, true, 0.10f), 0.045, 1e-6, "proposed monsoon 0.45 swing");
+
     // Character shaping & order of operations
     Check(WindSurveyModel.ShapeAndScale(0.8f, 1f, 1f) == 0.8f, "neutral shape and scale exact");
     Check(WindSurveyModel.ShapeAndScale(0.8f, 1.2f, 1.2f, maxStrength: 0f) == 0.8f, "zero strength bypasses shaping");
