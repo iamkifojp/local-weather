@@ -87,7 +87,7 @@ Each row is a handoff unit. Complete prerequisites and record evidence before st
 | 07 | 06 | **Passed and reviewed, 13 December 2026 · Claude and Codex.** Added an independent day–night temperature patch, on by default at Balanced. It changes the solar offset at any hour by at most 1.05 °C and preserves its daily mean and the game's seasonal averages. The review follow-up passed yearly temperate farming, freezing weather, a real Odyssey pocket map and settlement parity. See §9 for release coverage that remains open. |
 | 08 | 05, 07 decision | **Passed and reviewed, 14 December 2026 · Codex and Claude.** Added presets, advanced controls, section resets, settings migration and the read-only API v1. Verified neutral API-only gameplay across a save reload, preserved legacy opt-outs, and ran an independent consumer with Local Weather present and absent. See §9. |
 | 09 | 03, 06, 08 | **R1–R6 accepted · Windows session reported, both deferred tests passed · 15 December 2026.** Core, weather, survival, compatibility, save and DLC checks passed on Planetsmith 2.2.0. The owner accepted R5 with the whole-tick 1% test unresolved, because the hooks' direct cost is far below it. [Caravan arrivals and live thunderstorms](#task-09--caravan-maps-and-live-storms--15-december-2026--codex) passed in Core and Odyssey. The public release is on hold. See the owner decisions in §9 and [the 2.2.0 results](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026). |
-| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [10b-1 accepted with the owner’s first-save rule](#review-of-10b-1--accepted--16-december-2026--claude). [10b-2 Atmosphere Overhaul audit passed and reviewed, the owner declared it incompatible and asked for noticeable dynamic wind, so the roadmap needs revising before 10c](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude). [10b-3 evidence table passed](#10b-3--wind-evidence--16-december-2026--codex). [Claude recommends a narrowed speed trial](#review-of-10b-3-and-gate-a-recommendation--16-december-2026--claude): open water upwind as exposure, terrain-only shelter for the owner to decide, rain shadow dropped as an input. [Gate A decided](#gate-a--owner-decisions--16-december-2026): speed trial with a belt-based model, Balanced as vanilla with a 10% flavour, a slider up to 30%. Revise the roadmap and 10a brief before 10a. Use Planetsmith’s prevailing direction and test a single bounded exposure adjustment against vanilla output. Add optional estimates only after defining a consumer, units, calibration and limits. |
+| 10 | 09 | **Active · 16 December 2026.** [Wind roadmap, 10a–10g](#task-10-wind-roadmap). [First 10a experiment passed](#task-10--wind-prototype). [10b-1 accepted with the owner’s first-save rule](#review-of-10b-1--accepted--16-december-2026--claude). [10b-2 Atmosphere Overhaul audit passed and reviewed, the owner declared it incompatible and asked for noticeable dynamic wind, so the roadmap needs revising before 10c](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude). [10b-3 evidence table passed](#10b-3--wind-evidence--16-december-2026--codex). [Claude recommends a narrowed speed trial](#review-of-10b-3-and-gate-a-recommendation--16-december-2026--claude): open water upwind as exposure, terrain-only shelter for the owner to decide, rain shadow dropped as an input. [Gate A decided](#gate-a--owner-decisions--16-december-2026): speed trial with a belt-based model, Balanced as vanilla with a 10% flavour, a slider up to 30%. [Roadmap revised and 10a brief written](#revision-after-gate-a--16-december-2026--claude), awaiting Codex review before 10a. Use Planetsmith’s prevailing direction and test a single bounded exposure adjustment against vanilla output. Add optional estimates only after defining a consumer, units, calibration and limits. |
 | 11 | 09 | Trial storm redistribution and persistence separately. Compare fire frequency, longest dry spell, dark periods and compatibility before combining. Reassess adapter demand. |
 | 12a | 09 | **Accepted and pushed at `14b7d6a` · 15 December 2026.** Developer diagnostics default to off and are independent of presets. Terrain shows one weather line below the biome name. See the [12a handoff](#task-12a--passed-awaiting-owner-review--15-december-2026--codex). |
 | 12b | 12a | **[12b follow-up including Anomaly](#task-12b-follow-up--awaiting-review--15-december-2026--codex) accepted by the owner on 16 December 2026** after the hidden upload 4 Windows check. **Accepted and pushed at `1a4f888` · 15 December 2026.** [Part 3](#task-12b-part-3--accepted--15-december-2026--codex) completed the task. Rain numbers and season notice from one shared calculation, checked against the game. See the [Task 12b brief](#task-12b--rain-numbers-and-season-notice). |
@@ -1125,6 +1125,84 @@ zsh .local/wind/run.sh core/wind-trial dbh/wind-trial odyssey/wind-trial core/sm
 
 #### Task 10 wind roadmap
 
+##### Revision after Gate A · 16 December 2026 · Claude
+
+**Status.** Written for the [Gate A decisions](#gate-a--owner-decisions--16-december-2026). Codex reviews this revision before 10a starts. It supersedes these parts of the roadmap below: the "One map-wide speed, one prevailing direction" paragraph, the second and third rows of the inference table, the 10c multiplier range [0.90, 1.10] and its "no larger preset effects" line, 10d's single geographic adjustment and usefulness criteria, and the 10a and 10d rows of the delegation table. Everything else stands, including:
+- direction from Planetsmith, unchanged;
+- the §1 limits;
+- the paired energy method, reliability and cost measures;
+- the owner's defaults for fresh and existing installations;
+- 10f and 10g.
+
+**Model.** Direction stays Planetsmith's prevailing wind. Speed is vanilla's map-wide base speed multiplied by a factor F for the map's tile and the day of the year:
+
+F = 1 + k · clamp(Σ wᵢ · Sᵢ, −1, 1)
+
+Here k is the player's strength setting. Each score Sᵢ lies in [−1, 1] and is a pure function of saved Planetsmith fields for the tile and a bounded set of nearby tiles. Each one must trace back to an overlay the player can see.
+
+| Score | Input | What it does | Overlay |
+|---|---|---|---|
+| Belt | `StormTrack.BeltLatitude` | Calm at the equator and near the 30° boundary (doldrums and horse latitudes), steady in the trade winds, strongest in the middle of the westerlies near the storm track, moderate in the polar easterlies. The profile's shape is a 10a parameter. | Wind belts |
+| Exposure | Immediate upwind neighbour along the half-precision track | +1 when it is open water, otherwise 0 | Wind arrow and coastline |
+| Monsoon | `MonsoonStrength` and the hemisphere's season | Stronger in the wet season. Speed only, never direction. | Monsoon |
+| Temperature contrast | `WinterMinimumTemperature`, `SummerMaximumTemperature` and elevation, by season | Difference in sea-level temperature between the tile and nearby tiles. Remove cooling with height first, so mountain fronts do not read as contrast. Strongest on coasts in summer and winter, and along the storm track. | Winter temperature, coastline |
+| Moisture contrast | `AridityIndex` across the same tiles | Kept only if it separates sites that temperature contrast does not | Aridity |
+
+Rain shadow and continentality are not inputs. Continentality stays the 10a comparison curve. Rain shadow stays a display value.
+
+**Candidate character.** Shape vanilla's noise around its mean: steadier in the trade winds, gustier in the westerlies near the storm track, with a gain in [0.8, 1.2]. This is a pure function of vanilla's value, with no new random stream. It changes variance only, and mean energy stays within the ceiling. Measure it separately from F.
+
+**Strength.** Off gives exact vanilla.
+- **Balanced** is vanilla with a 10% flavour: annual energy within ±10% of vanilla at every tested site, using the existing paired ceiling.
+- **Slider.** Players can raise the strength up to ±30%. Each setting must hold its own ceiling at every site.
+
+Fresh and existing installations follow the owner's defaults below.
+
+**Computation.** Compute on demand only for tiles that are requested (the landing selection, pinned sites and settled maps). Cache per tile, and invalidate the cache on world or settings changes.
+- **Seasonal terms:** store each as two values, combined by day of year, so the tick path reads one cached value per map.
+- **Limits:** use a fixed neighbourhood radius, set in 10a. No planetary grid, saved state or new random stream.
+- **Ocean data:** if ocean tiles lack the seasonal temperature fields, use the game's annual tile temperature at sea, and record that.
+
+**Revised steps.**
+
+1. **10a · Antigravity writes, Codex reviews.** Measure the scores and freeze the parameters. See the brief below.
+2. **10c · Claude.** Live hook as before, with F in [1 − k, 1 + k] for k up to 0.30, and the seasonal terms as a pure function of the supplied tick. Test the character shaping here if 10a keeps it.
+3. **10d · Codex fixes the rule, Antigravity runs the energy measurements, Claude reviews.** Each surviving score must be monotone in its input, with the others fixed. At Balanced, representative high and low fixtures for each score must differ by at least 3% in annual energy. Seasonal terms must show a difference between quadrums that a player can see in turbine output, with the threshold fixed in 10a. Neutral inputs give exact vanilla. Both ceilings hold at every site. Gate B is unchanged.
+4. **10e.** Run the balance measurements at Balanced and at 30%. Performance is unchanged from the roadmap.
+5. **10f.** The Weather tab explains the current factor by its causes: belt, sea exposure and season.
+
+##### 10a brief · belt, exposure and contrast survey
+
+**Writer** Antigravity. Neon High plans and Neon Low runs a fixed list. **Reviewer** Codex.
+
+**Files** `tests/Pickle.Steps`, `tests/Climate.Tests`, `Mod/Pickle/Features`, this plan and `CHANGELOG.md`. No runtime code. Only a test-only postfix, as in the first experiment.
+
+1. **Scoring function.** Write one pure function in test code that gives each score from saved fields only, using the half-precision storm track. Unit-test each score's range and its neutral input.
+2. **Survey.** Use three world seeds: parity-beta 5122 plus two new ones. Run each at 30% coverage, and run one at 100%. Score every land tile. Report:
+   - the distribution of each score;
+   - the correlation between scores, and drop any that are redundant;
+   - the share of tiles where F at Balanced departs from 1 by more than 3% and by more than 7%;
+   - whether ocean tiles carry seasonal temperatures.
+
+   The survey runs only in test code.
+3. **Fixtures.** Pick at least eight fixtures per seed, recorded by coordinates and coverage. Cover:
+   - each belt zone, including the doldrums, the horse latitudes and the middle of the westerlies near the storm track;
+   - a sea-facing coast and a coast with the sea downwind;
+   - a strong monsoon site;
+   - a strong land–sea contrast;
+   - an inland plain;
+   - a mountain, to show that the height correction works.
+4. **Paired runs.** Run full years in game with the test-only postfix. Compare:
+   - vanilla;
+   - the belt score alone;
+   - belt plus exposure;
+   - each added score on top;
+   - the character shaping;
+   - the continentality curve.
+
+   Run each comparison at Balanced and at 30%. Record annual and quadrum energy, low-output time, the longest lull, time at the cap, the noise seed and the starting phase. Keep fresh seeds unused for 10e.
+5. **Report.** List which scores survive, meaning they are monotone, distinct and noticeable. Give one proposed set of weights, the belt profile and the neighbourhood radius, plus a list of cut scores with reasons. Link raw logs for every number. The owner sees the summary before 10c.
+
 **Confirmed scope · 16 December 2026 · Codex.** This revision incorporates the [owner’s direction and Claude’s nine review points](#wind-roadmap-review--16-december-2026--claude) at `c5542ef` and supersedes the earlier 10a–10g table. The owner chose the Balanced trial ceiling and migration policy below. The remaining numerical criteria are engineering test limits set before further trials. They apply only if the inventory supports a speed trial. Only the [first 10a experiment](#task-10--wind-prototype) has passed.
 
 **What the player can infer from the world map**
@@ -1398,9 +1476,17 @@ Clean build and 3,803 pure checks passed. [Smoke](.local/wind/pickle/pickle-ofi6
 - 10a compares vanilla, the belt profile alone, belt plus exposure, and each candidate. Report how many tiles fall in each class and how often each colony would notice a difference.
 - Players must be able to predict the effect from overlays they can see: wind belts, the storm track's bend, coastlines and the Monsoon map. Any candidate that cannot be explained that way is cut.
 
-**Task 11 · storms, for later.** Planetsmith does not simulate tropical cyclones. Storm seasons and frequency per tile could follow the same belt, monsoon and contrast inputs. Possible inputs are warm sea upwind in the trade winds, latitude and late summer, as the [weather mods survey](docs/WEATHER_MODS_SURVEY.md) suggested. A hurricane that moves across the world would need saved state and background world simulation, which §1 forbids. Dynamic Atmosphere already simulates moving hurricanes, and the owner has deferred the decision on it. Hurricanes need a separate scope decision when Task 11 starts.
+**Task 11 · storms, for later.** Planetsmith does not simulate tropical cyclones. Storm seasons and frequency per tile can follow the same belt, monsoon and contrast inputs as wind.
 
-**Next.** Revise the wind roadmap and the 10a brief to match these decisions, then Antigravity runs 10a.
+**Owner direction on hurricanes · 16 December 2026.** No moving hurricane on Planetsmith's world map. Aspct may add one after seeing what Local Weather models from his climate data. A hurricane on the local map is enough. Design notes for Task 11, not yet scoped:
+
+- **Path.** Work out a typical path from the belts rather than simulating storms: forming over warm sea at low latitudes, moving west in the trade winds, turning poleward near the 30° boundary, then east along the storm track. Score each requested tile by its distance from that path. Intensity is highest at the centre and weakens inland with `Continentality`. Compute on demand per tile, as for wind.
+- **Rolls.** Each roll is a deterministic function of the world seed, the year, the season and a coarse ocean region. Every colony inside one storm's swath is hit by the same storm, with no saved state, and the roll repeats after a reload. Rolls run only when conditions are ripe: late summer and warm sea.
+- **Timing.** No movement is simulated. Rather than hitting every tile at once, delay each map's arrival by its distance along the path, from hours to about a day. A warning letter can go out ahead.
+- **Effect.** A game condition on each affected map, using the game's own storm weathers and high wind. Optional, with its own setting.
+- **Checks when scoped.** §1 still holds: no background world simulation and no planetary grid at runtime. Dynamic Atmosphere already simulates moving hurricanes, and the owner has deferred the decision on it. Revisit that decision when Task 11 starts.
+
+**Next.** Codex reviews the [revision after Gate A](#revision-after-gate-a--16-december-2026--claude) and the 10a brief, then Antigravity runs 10a.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
