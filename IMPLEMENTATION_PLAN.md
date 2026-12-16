@@ -1176,6 +1176,34 @@ Planetsmith supplies no local wind speed. Rain shadow records moisture depletion
 
 **Handoff · 16 December 2026 · Codex.** Plan only. Reviewed `c5542ef`, installed Planetsmith 2.2.1 direction and label logic, rain-shadow semantics and current preset loading. No game tests or runtime edits. Next finish 10b with the live overlay comparison and public Atmosphere Overhaul audit. Run the 10a follow-up only for supported candidates. The prototype remains test-only.
 
+##### Task 10 delegation · 16 December 2026 · Claude, recorded at the owner's request
+
+**Earlier work checked.** `main` matched `origin/main` with no open PRs. §5 records Tasks 01–09 and 12a–12c.1 as accepted. The "Open" and "awaiting review" headings on the Task 09 review, 12a, the 12b follow-up and Anomaly/hidden.3 are outdated, because later §5 entries accept each of them. Accepted gaps carry forward: R5's whole-tick 1% test, multi-year real-time play, a single Windows run, and the licence notice and public source link before release. Within Task 10, the prototype covers one seed and two tiles and is test-only, the 10b in-game comparison is pending, and VFE Power is unmeasured. The owner's Gemini mockup and presentation proposal remain untracked.
+
+**Basis.** The three tools were not benchmarked. Each step went to a tool based on its work in this repository and the shape of the step. Codex wrote the wind prototype, run script, roadmap, Weather tab and R5 analysis. Claude wrote the pure calculations and reviews, found the Atmosphere Overhaul transpiler and fixed preset loading in Task 08. Antigravity built the settlement harness, the Task 06 interface and the Task 09 matrix. Antigravity uses Neon High as orchestrator and Neon Low as executor. Codex uses GPT Astra 6.3 Medium and Claude uses Opus 5.5. Every step has a reviewer from a different tool, as §9 requires for Harmony hooks, public API changes and save behaviour.
+
+| Step | Writer | Reviewer | Done when | Owner gate |
+|---|---|---|---|---|
+| 10b-1 Direction function and Terrain label parity | Codex | Claude | A pure function over the tile and bounded neighbours gives "from X" equal to Planetsmith's Terrain line on every fixture: both hemispheres, belt and compass boundaries, older worlds, none at the poles. Identical before landing, after landing and after reload. No new dependencies. | — |
+| 10b-2 Atmosphere Overhaul audit, public Workshop build only | Claude | Codex | Records which mod controls map wind speed and whether our change would apply twice. Default to bypassing our speed change if that cannot be ruled out. Its game run waits until the 10b-1 runs finish. | — |
+| 10b-3 Evidence table and recommendation | Codex builds the table, Claude writes the recommendation | — | Fixed sites including opposite coasts, a distant rain shadow and a high exposed interior. Overlay readings and any inference listed separately. | **A** · speed trial or direction only |
+| 10a Extended baseline, only if gate A supports a speed trial | Antigravity | Codex | At least 3 world seeds. Sea-facing, sheltered, interior and mountain-lee sites. Full years. Low output and time at the cap recorded. Noise seeds and starting phases recorded. Fresh seeds reserved for 10e. | — |
+| 10c Live Harmony hook in isolation | Claude | Codex | Exact off, API-only and neutral samples. Zero extra random draws. 100% replay agreement on reload. Speed within [0.04, 2]. Weather scaling, Odyssey minima and local sources still downstream. | — |
+| 10d Single geographic adjustment | Codex fixes the rule and thresholds, Antigravity's executor runs the energy measurements | Claude | Exposed ≥ neutral ≥ sheltered at every sample. At least 3% annual energy difference each way within ±10%. Neutral tiles exact. No secondary coastal or rain-shadow multiplier. | **B** · keep or cut speed |
+| 10e Balance and equipment | Antigravity | Claude decides keep or cut | 3 fresh seeds, all presets, with off, absent and API-only controls. Yearly and quadrum energy, cap time, lulls, battery shortfalls, DBH pump capacity and water delivered. VFE Power measured live. | — |
+| 10e Performance | Codex | Claude | Warmed one- and three-map runs, no steady allocation, direct hook cost, inconclusive results reported as such. | **C** · is the effect worth its tick cost |
+| 10f-1 Settings migration and API sample | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
+| 10f-2 Weather tab wind | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
+| 10g Regression gate (§8) | Antigravity | Claude records evidence and gaps | The full §8 matrix plus Atmosphere Overhaul, wind off, multiple maps, world switching, orbit and pocket maps, existing saves, removal and load order. | **E** · accept Task 10 |
+
+**If gate A finds no supportable overlay distinction,** skip 10a and 10d and leave the 10c hook unbuilt. 10e then covers performance only and confirms vanilla speed is unchanged. 10f shows direction only, and 10g runs as planned.
+
+**Rules for every handoff.**
+
+- Run only one windowed RimWorld at a time on this Mac. Only code-only or read-only work runs in parallel, in its own worktree.
+- Neon Low runs only a fixed list of runs from Neon High. It changes no thresholds, fixtures or code, stops and reports on any failure, and links raw Pickle logs for every number.
+- Each step's writer adds a §9 handoff and a `CHANGELOG.md` entry, then commits before the next tool starts.
+
 #### Wind roadmap review · 16 December 2026 · Claude
 
 **Accepted by the owner on 16 December 2026.** Review of `402f9f6` against the code, Planetsmith 2.2.0 source, the installed Workshop mods and `779c008`. The [revised roadmap](#task-10-wind-roadmap) incorporates these points. The review below records the original findings.
