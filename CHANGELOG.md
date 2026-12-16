@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added a read-only [prevailing wind calculation](IMPLEMENTATION_PLAN.md#10b-1--terrain-wind-direction--16-december-2026--codex). On 16 December 2026, 3,803 pure checks and three windowed Core scenarios passed. All 50 readings matched Terrain. One of 14 fixtures shifted from W to NW on first reload along with Planetsmith’s own label. Acceptance remains open. Gameplay is unchanged.
+- Added a read-only [prevailing wind calculation](IMPLEMENTATION_PLAN.md#10b-1--terrain-wind-direction--16-december-2026--codex). On 16 December 2026, 3,803 pure checks and three windowed Core scenarios passed. All 50 readings matched Terrain. One of 14 fixtures shifted from W to NW on first reload along with Planetsmith’s own label. Accepted after Claude’s review on 16 December 2026: the label follows Terrain at every stage and stays fixed after the first save. Gameplay is unchanged.
 
 - Tested [experimental wind scaling](IMPLEMENTATION_PLAN.md#task-10--wind-prototype) in Pickle only. On 16 December 2026, 3,777 pure checks and four windowed runs passed, including turbine output, Dubs Bad Hygiene pump capacity and Odyssey’s Windy minimum. Gameplay is unchanged.
 
