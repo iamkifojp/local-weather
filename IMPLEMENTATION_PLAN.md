@@ -3012,18 +3012,20 @@ Reviewed `3a04411` and the [original incident results](#incident-results). This 
 
 1. **The seasonal test mostly measures the start date.** It compares every event with the hottest or coldest hour of the whole eligible window. At sites 1 and 7 that window is the full year, so an early-spring heat wave must beat the midsummer record. Even vanilla's +17 °C passes only 56% and 42% of 84 h starts there. Choosing a required share of this number would not tell us whether events are strong enough.
 2. **The other two measures pass by construction.** The smallest possible heat offset is 8.5 °C, already over the 8 °C margin, so paired rates of 90–100% are built in. The strongest case normally equals the full offset, so "every window clears 8 °C" only restates the offset. Neither shows how noticeable an event feels.
-3. **A same-time-of-year test separates the sites.** I compared each event with the 20-year record departure from normal within 7 days of the same date, over all 15 histories. Departures remove the seasonal drift and the day–night cycle. A cross-check on raw temperatures within 1 day gave the same ranking, with coastal heat at 27–38% and the cold windows at 3 and 4a at 59–66%. Median share of 84 h starts beating that record by 8 °C, contrast arm:
+3. **A same-time-of-year test separates the sites. Proposed, not decided.** The owner's [season-window decision](#temperature-incidents-scope) still sets the official measure. This test compares each event with the record for the same dates instead. It takes departures from the normal for that hour and date, which removes seasonal drift and the day–night cycle. The reference is the 20-year extreme departure for each hour of the year, from 168 h before the start to 168 h after the end, wrapping the year. An event passes if any hour after the first beats that by 8 °C. Share of eligible starts passing, contrast arm, median of 15 histories:
 
-   | Sites | Result |
-   |---|---|
-   | 4b, 5, 6, 8, T1, T2, M2, H1, H2 | 100% (rounded) |
-   | M1 | heat 93%, cold 100% |
-   | 2, 3, 4a cold | 78–86% |
-   | 1 heat | 67% |
-   | 2, 3, 7 heat | 26–28% |
+   | Windows | 36 h | 84 h |
+   |---|---:|---:|
+   | 5, 6, 8, T1, T2, M2, 4b, H1, H2 | 86–100% | 100% (rounded) |
+   | M1 cold / heat | 97–98% / 65% | 100% / 93% |
+   | 2, 3, 4a cold | 50–61% | 78–86% |
+   | 1 heat | 42% | 67% |
+   | 2, 3, 7 heat | 14–16% | 26–28% |
 
-   Volatile sites are therefore not the problem. Coastal heat waves are.
-4. **Required strength follows the variation multiplier.** For multiplier m, half of 84 h events clear the margin at about 8 + 5.2m °C and 80% at 8 + 6.6m. For 36 h events the figures are 8 + 6.4m and 8 + 7.9m. Coast 7 needs about 11.6 °C for 80% of short events and now gets 9.7. A 1.6× interior would need about 20.6. Incident strength and ordinary variation should be set together, not separately.
+   A cross-check on raw temperatures within 1 day gave the same overall ranking. At 84 h it put heat at 2, 3 and 7 at 27–38% and the cold windows at 3 and 4a at 59–66%.
+
+   The two measures disagree about volatile sites. On the owner's season measure, contrast lowers 4b from 66% to 49.5% and H2 from 42% to 33% at 36 h. On the same-date measure both stay above 95%. Coastal heat waves are weak on both.
+4. **Required strength follows the variation multiplier.** On the same-date test, for multiplier m, half of 84 h events clear the margin at about 8 + 5.2m °C and 80% at 8 + 6.6m. For 36 h events the figures are 8 + 6.4m and 8 + 7.9m. On raw temperatures the 36 h, 80% figure ranges from 7.2m to 8.6m across windows. Coast 7 needs about 11.6 °C for 80% of short events and now gets 9.7. A 1.6× interior would need about 20.6. Incident strength and ordinary variation should be set together, not separately.
 5. **The distribution is mostly calm.** Volatile tiles are 1.6% of the world, nearly all tundra and boreal forest, and none exceeds 1.40×. A fully inland site at 45° gets only 1.12×. That ceiling came from my round 2 brief, not from the owner, who asked for places that swing much more than vanilla. Recalculated from the saved census (both profiles agree within 0.1 point):
 
    | Option | Calm | Middle | Volatile | ≥1.5× | Tropical coast / interior | 45° coast / interior | 60° interior |
@@ -3033,24 +3035,45 @@ Reviewed `3a04411` and the [original incident results](#incident-results). This 
    | B | 48.1% | 29.6% | 22.3% | 10.2% | 0.40 / 0.65 | 1.00 / 1.61 | 1.80 |
 
    A is `(0.60 + 0.40 × inland) × (0.65 + 0.95 × belt)`, with belt rising from 20° to 50°. B replaces 0.95 with 1.15. In both, volatile places include inland desert, boreal forest, tundra and temperate forest. A keeps coasts at 45° below vanilla, while B puts them level with it.
+
+   What that means in ordinary weather, as medians of 15 histories. Each cell gives the average change from one day to the next, then the 20-year low and high, in °C:
+
+   | Site | Vanilla | Round 2 | A | B |
+   |---|---|---|---|---|
+   | 1 tropical coast | 1.9, 19 to 51 | 0.9, 23 to 47 | 0.8, 23 to 47 | 0.8, 23 to 47 |
+   | 3 temperate coast | 2.0, −14 to 36 | 1.7, −12 to 35 | 1.9, −13 to 35 | 2.1, −14 to 36 |
+   | M2 inland at 42° | 2.1, −16 to 43 | 2.0, −16 to 43 | 2.4, −17 to 44 | 2.6, −18 to 45 |
+   | H2 inland at 62° | 2.3, −46 to 27 | 2.8, −48 to 28 | 3.0, −48 to 29 | 3.3, −50 to 30 |
+   | 4b inland tundra | 2.4, −51 to 26 | 3.0, −53 to 28 | 3.3, −55 to 30 | 3.7, −56 to 31 |
+
+   Every option removes the tropical coast's 50 °C days. Freezing hours at the other five sites checked (these and M1) change by about 1% or less.
 6. **Coverage gaps.** 4b, H1 and H2 have cold windows only, so no heat wave was tested above 0.96×. Round 2 did not repeat volcanic winter. My check at 4b gives a median winter trough of −61.2 °C under contrast, against −58.6 °C now, and −53.4 °C for the own-history stack, against −50.65 °C. That is in keeping with the no-cap decision.
 
 **Accepted.** Residual transfer between sites is sound: the noise is the same location-blind process everywhere. Site 5 is calm because its wind belt is only 21°, which is a fair result for a low-latitude desert. The [original incident](#incident-results) controls, window boundaries and winter arithmetic hold. Its 8 °C conclusion is replaced by findings 1–4. SeaIce has continentality 0, so "starts near 0.05" applies to land only.
 
-**Integration notes.** The opt-in with a missing key read as off matches how `RegionalWind` works, including surviving preset changes and staying off under API only. Leaving v1 signatures alone is right. Separating the noise term in `TileRain` is safe because the multiplier never reaches zero. **Change one thing:** do not show players the multiplier. The owner has said raw factors mean nothing to ordinary players. Use plain words, such as "Steady temperatures" or "Big swings from day to day", and keep the number in developer diagnostics.
+**Integration notes.** The opt-in with a missing key read as off matches how `RegionalWind` works, including surviving preset changes and staying off under API only. Leaving v1 signatures alone is right. The inlining fallback is sound: in the decompile, `CalculateOutdoorTemperatureAtTile` adds the noise only with daily variation and feeds the live reading. Separating the noise term in `TileRain` is safe because the multiplier never reaches zero. **Change one thing:** do not show players the multiplier. The owner has said raw factors mean nothing to ordinary players. Use plain words, such as "Steady temperatures" or "Big swings from day to day", and keep the number in developer diagnostics.
 
 <a id="variation-round-3"></a>
 **Proposed round 3 · Codex · offline, after the owner chooses a distribution.**
 
 1. Replace the contrast formula with the chosen option and rerun the census for both profiles.
-2. Make the same-time-of-year test the main measure, with its own tests. Keep the seasonal rate as background. Drop the paired rate as evidence.
-3. Tie heat and cold strength to the multiplier. Start from at least 8 + 8m °C, which aims for about 80% of short events, and keep any stronger climate-derived value. Report the result at every site.
+2. If the owner agrees, make the same-time-of-year test the main measure, with its own tests, and keep the season-window rate as background. Otherwise keep the season window as the main measure. Drop the paired rate as evidence.
+3. Tie heat and cold strength to the multiplier. If the owner accepts a target of about 80% of short events, start from at least 8 + 8m °C. Keep any stronger climate-derived value. Report the result at every site.
 4. Capture two or three development tiles at 1.25× or more that have a heat window. List the relevant Pickle runs first and run them windowed.
 5. Repeat volcanic winter and the cold-snap stack with the chosen distribution.
 
-**Evidence kept locally.** My scripts and output are in `.local/11a/review-round2` (ignored by Git). They are review checks, not the round 3 implementation.
+**Evidence kept locally.** My scripts and output are in `.local/11a/review-round2` (ignored by Git). They are review checks, not the round 3 implementation. Run from the repository root:
 
-**Next · owner** chooses round 2, A or B. Then Codex runs round 3 and Claude reviews it. Still open before Gate A closes: the distribution, the incident strength rule and its required share. No live variation hook, independent feature-off capture, survival test or confirmation world yet.
+```sh
+clang -O3 -shared -o .local/11a/review-round2/k.dylib .local/11a/review-round2/k.c
+python3 .local/11a/review-round2/anom.py     # same-date test, required strength
+python3 .local/11a/review-round2/cand.py     # tile shares for the options
+python3 .local/11a/review-round2/options.py  # ordinary temperatures for the options
+python3 .local/11a/review-round2/stack.py    # volcanic winter and stack
+python3 .local/11a/review-round2/recount.py  # season-window counts
+```
+
+**Next · owner** chooses round 2, A or B, and accepts or rejects the same-date test and the 80% target. Claude recommends A with both. Then Codex runs round 3 and Claude reviews it. Still open before Gate A closes: the distribution, the measure, the required share and the strength rule. No live variation hook, independent feature-off capture, survival test or confirmation world yet.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
