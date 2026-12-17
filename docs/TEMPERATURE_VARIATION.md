@@ -1,5 +1,46 @@
 # Ordinary temperature variation · 11a-4 follow-up · 18 December 2026
 
+## Round 3
+
+**18 December 2026 · Claude · awaiting Codex review. Gate A remains open.** The owner chose distribution **A**. With incident strength tied to ordinary variation, at least 80% of short events beat the same-date record by 8 °C in all 33 windows. With the 11a-4 climate strength alone, 20 of 33 do. The same-date measure, the 80% target and the tied rule are still proposals, so the owner's season-window measure is reported beside them.
+
+[All results](TEMPERATURE_ROUND3_TABLES.md) · [Replay](../tests/ReleaseChecks/temperature_round3.py) · [Site selection](../tests/ReleaseChecks/volatile_sites.py) · [Capture](../tests/Pickle.Steps/TemperatureExtremeSteps.cs)
+
+### What was tested
+
+```text
+belt     = clamp((abs(BeltLatitude) − 20) / 30, 0, 1)
+m        = (0.60 + 0.40 × Continentality) × (0.65 + 0.95 × belt)
+climate  = 17 °C heat or 20 °C cold × the 11a-4 factor
+tied     = max(climate, 8 + 8m)
+```
+
+- **World.** 50.3% of settleable tiles are calm, 34.9% middle and 14.8% volatile on Core. With all DLCs the figures are 50.4%, 34.8% and 14.8%. Volatile tiles are 53% of tundra, 40% of boreal forest, 15% of desert and 10% of temperate forest on Core. No tile below 30° is volatile.
+- **New sites.** V1 inland desert (1.36×), V2 inland temperate forest (1.43×) and V3 inland boreal forest (1.59×). They are the most typical volatile tiles of their biomes with a summer maximum of at least 25 °C, chosen from tiles identical on both profiles. They close the round 2 gap, where no heat window was tested above 0.96×. They are world-level samples without a colony.
+- **Histories.** 18 noise histories at 18 sites. Both profiles gave identical site inputs.
+- **Measures.** Season compares the in-window peak with the 20-year ordinary extreme of the whole eligible window. Date compares departures from the normal for that hour and date, over the complete event, with the 20-year extreme departure from 168 h before the start to 168 h after the end.
+
+### Results
+
+Number of the 33 windows where the median history reaches the share of starts shown.
+
+| Measure | Duration | Share | Climate strength | Tied strength |
+|---|---|---|---:|---:|
+| Same date | 36 h | 80% | 20 | 33 |
+| Same date | 84 h | 80% | 25 | 33 |
+| Season window | 36 h | 50% | 9 | 14 |
+| Season window | 84 h | 50% | 17 | 19 |
+
+- **Volatile heat waves are also too weak without the tied rule.** At V1, V2 and V3 the climate strength passes 69%, 62% and 50% of short events on the same-date measure. This corrects the round 2 review, which had only cold windows at volatile sites and blamed coasts alone.
+- **Where the tied rule adds strength, in °C.** Heat: site 3 11.2 → 15.5, site 2 10.3 → 13.0, V3 18.4 → 20.8, M1 14.1 → 15.8, site 7 9.7 → 11.2, V2 18.0 → 19.4, M2 16.3 → 17.5, V1 18.0 → 18.9, site 1 10.7 → 11.2. Cold: site 3 13.1 → 15.5, site 4a 13.6 → 15.9, site 2 12.1 → 13.0. Elsewhere the climate strength already exceeds it.
+- **Some harsh outcomes.** Under the tied rule the hottest hour of any heat wave is about 65 °C at V3 and 63 °C at V1 and V2. Their ordinary 20-year highs are 43–44 °C. Desert site 6 already reaches 63 °C with no change. No cap, by owner decision.
+- **The season measure stays low whatever the strength.** A start far from midsummer or midwinter cannot reach the season's record. Its lowest median under the tied rule is 16% of short events, at 4a.
+- **Single histories vary.** The least favourable history for a window still passes 55% of short events (site 2 heat).
+
+**Volcanic winter.** Tying cold strength also scales volcanic winter here, which makes it at most 0.8 °C colder at sites 2, 3 and 4a. The coldest case is 4b, with a median winter trough of −62.4 °C. A cold snap during volcanic winter reaches −52 °C at 4b and V3. The owner's 8 °C rule covers heat waves and cold snaps only, so keeping volcanic winter at climate strength is the simpler choice. I recommend that.
+
+**Limits.** Offline replay of one development world. No live hook, storyteller frequency, survival, crop or confirmation-world evidence. The slope of 8 is rounded up from the 7.6–8.1 found in the round 2 review and confirmed on the new sites.
+
 ## Round 2
 
 **18 December 2026 · Gate A remains open.** The contrast model produces the requested calm and volatile climates. Very volatile settlements are scarce on this world. The unchanged heat waves and cold snaps can still break local records, but a typical incident often misses the proposed margin. I recommend reviewing the regional distribution and the incident criterion separately before choosing coefficients.

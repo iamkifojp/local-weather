@@ -1,0 +1,69 @@
+"""Render the round 3 review tables to stdout from the local replay."""
+import json
+
+from contrast_tables import interval
+from incident_replay import ROOT
+
+RULES = ("climate", "tied")
+
+
+def tables(report):
+    yield "# Ordinary temperature variation · Round 3 measurements"
+    yield ""
+    yield "[Interpretation and methods](TEMPERATURE_VARIATION.md#round-3)"
+    yield ""
+    yield f"Medians [minimum, maximum] over {report['histories']} histories. Temperatures in °C. Climate is the 11a-4 strength. Tied is the larger of climate and {report['margin']} + {report['slope']}m, where m is the ordinary variation multiplier."
+    for profile, groups in report["census"].items():
+        yield ""
+        yield f"## Settleable tiles · {profile}"
+        yield ""
+        yield "| Group | Tiles | Calm % | Middle % | Volatile % | Median × |"
+        yield "|---|---:|---:|---:|---:|---:|"
+        first = ["World", "<30", "30–<60", "60+"]
+        for name in first + sorted(set(groups) - set(first)):
+            r = groups[name]
+            n, c, v = r["n"], r["calm"], r["volatile"]
+            yield f"| {name} | {n} | {100*c/n:.1f} | {100*(n-c-v)/n:.1f} | {100*v/n:.1f} | {r['median']:.3f} |"
+    yield ""
+    yield "## Ordinary temperatures"
+    yield ""
+    yield "| Site | Tile | Belt ° | Inland | Arm | × | Change | Low | High | Days ≥50 | Hours <0 | Hours <−10 |"
+    yield "|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|"
+    for code, site in report["sites"].items():
+        for arm, s in site["arms"].items():
+            scale = 1 if arm == "vanilla" else site["multiplier"]
+            cells = [interval(s[k], 1) for k in ("day_change", "low", "high")]
+            cells += [interval(s[k], 0) for k in ("hot_days", "freezing", "severe")]
+            yield (f"| {code} | {site['tile']} | {site['latitude']:.1f} | {site['inland']:.2f} | {arm} | {scale:.2f} | "
+                   + " | ".join(cells) + " |")
+    yield ""
+    yield "## Heat waves and cold snaps under A"
+    yield ""
+    yield "Season and date give the percentage of eligible starts clearing 8 °C on each measure. Extreme is the hottest or coldest hour of any event, including its tail."
+    yield ""
+    yield "| Site | Window | × | Rule | Strength | Season 36 h | Season 84 h | Date 36 h | Date 84 h | Extreme 84 h |"
+    yield "|---|---|---:|---|---:|---:|---:|---:|---:|---:|"
+    for code, site in report["sites"].items():
+        s = site["arms"]["A"]
+        for window in [k.split("-")[0] for k in s if k.endswith("-36-climate-date")]:
+            for rule in RULES:
+                size = site["heat" if window[0] == "H" else "cold"][rule]
+                cells = [interval(s[f"{window}-{n}-{rule}-{m}"], 0) for m in ("season", "date") for n in (36, 84)]
+                yield (f"| {code} | {window} | {site['multiplier']:.2f} | {rule} | {size:.1f} | " + " | ".join(cells)
+                       + f" | {interval(s[f'{window}-84-{rule}-peak'])} |")
+    yield ""
+    yield "## Volcanic winter under A"
+    yield ""
+    yield "Lowest hour of a 40-day winter alone, and of an 84 h cold snap starting 48 h into a winter. Tied also scales the winter. A dash means no cold-snap window."
+    yield ""
+    yield "| Site | Rule | Winter alone | With cold snap |"
+    yield "|---|---|---:|---:|"
+    for code, site in report["sites"].items():
+        s = site["arms"]["A"]
+        for rule in RULES:
+            stack = [interval(v) for k, v in s.items() if k.endswith(f"-stack-{rule}")]
+            yield f"| {code} | {rule} | {interval(s[f'winter-{rule}'])} | {' / '.join(stack) or '—'} |"
+
+
+if __name__ == "__main__":
+    print("\n".join(tables(json.loads((ROOT / "round3.json").read_text()))))

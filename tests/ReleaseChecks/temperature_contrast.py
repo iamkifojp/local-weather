@@ -18,7 +18,7 @@ def contrast(site):
     return (.68 + .32 * inland) * (.65 + .75 * min(1, max(0, (lat - 20) / 40)))
 
 
-def census(tiles):
+def census(tiles, rule=contrast):
     groups = defaultdict(list)
     seen = set()
     for tile in tiles:
@@ -28,7 +28,7 @@ def census(tiles):
         lat = abs(tile["BeltLatitude"])
         belt = "<30" if lat < 30 else "30–<60" if lat < 60 else "60+"
         for key in ("World", belt, tile["Biome"]):
-            groups[key].append(contrast(tile))
+            groups[key].append(rule(tile))
     if not seen:
         raise ValueError("Empty census")
     return {key: dict(n=len(v), low=min(v), median=median(v), high=max(v),

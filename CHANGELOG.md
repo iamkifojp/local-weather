@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · [Temperature variation round 3](docs/TEMPERATURE_VARIATION.md#round-3) tested the owner’s chosen distribution at 18 sites, including three new volatile ones. About 50% of settleable tiles are calm and 15% volatile. Tying heat-wave and cold-snap strength to ordinary variation made at least 80% of short events beat the same-date record by 8 °C in every window. Both windowed captures and 48 offline tests passed. Gameplay unchanged.
+
 - 18 December 2026 · [Temperature variation round 2](docs/TEMPERATURE_VARIATION.md#round-2) compared 15 sites across 15 noise histories. About 56% of settleable tiles were calm and 1.6% were volatile under the trial. Typical incidents often missed the local record margin. Both windowed captures and 42 offline tests passed. Gameplay unchanged.
 
 - 18 December 2026 · [Ordinary temperature trials](docs/TEMPERATURE_VARIATION.md) compared two coastal adjustments on nine development sites. Both removed the tropical coast’s three ordinary 50 °C days and reduced freezing at the monsoon coast. Core and all-DLC replays matched and 36 offline tests passed. Gameplay unchanged.

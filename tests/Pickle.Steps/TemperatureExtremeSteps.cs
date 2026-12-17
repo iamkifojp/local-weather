@@ -14,6 +14,14 @@ namespace PlanetsmithLocalWeather.Tests;
 [PickleSteps]
 public static class TemperatureExtremeSteps
 {
+    // Round 3 tiles above 1.25x ordinary variation with a heat window, locked by volatile_sites.py.
+    private static readonly StormFixtureBaseline.SiteSpec[] VolatileSites =
+    [
+        new("V1", "Inland desert", 277551),
+        new("V2", "Inland temperate forest", 108058),
+        new("V3", "Inland boreal forest", 87542),
+    ];
+
     [Then("I sample ordinary temperatures and incident eligibility for the development tiles", TimeoutSeconds = 180)]
     public static void Sample(PickleContext ctx)
     {
@@ -32,6 +40,7 @@ public static class TemperatureExtremeSteps
         var surface = Find.WorldGrid.Surface;
         var track = StormFixtureSteps.SavedTrack(PlanetsmithClimateCache.StormTrack);
         var census = new List<object>();
+        var volatility = new List<object>();
         var candidates = new List<(int Id, float Belt, float Inland)>();
         for (int id = 0; id < surface.TilesCount; id++)
         {
@@ -43,10 +52,14 @@ public static class TemperatureExtremeSteps
             float inland = climate.Continentality;
             census.Add(new { TileId = id, Biome = tile.Tile.PrimaryBiome.defName,
                 BeltLatitude = belt, Continentality = inland });
-            if (inland is >= .2f and <= .8f && tile.Tile.PrimaryBiome.constantOutdoorTemperature == null &&
+            bool ordinary = tile.Tile.PrimaryBiome.constantOutdoorTemperature == null &&
                 climate.Has(ClimateFields.All) && !tile.Tile.Mutators.Any(m =>
-                    m.additionalGameConditions is { Count: > 0 } || m.weathersToAffect is { Count: > 0 }))
+                    m.additionalGameConditions is { Count: > 0 } || m.weathersToAffect is { Count: > 0 });
+            if (ordinary && inland is >= .2f and <= .8f)
                 candidates.Add((id, Math.Abs(belt), inland));
+            if (ordinary && Math.Abs(belt) >= 30 && inland >= .5f)
+                volatility.Add(new { TileId = id, Biome = tile.Tile.PrimaryBiome.defName, BeltLatitude = belt,
+                    Continentality = inland, WinterMinC = climate.WinterMinimumCelsius, SummerMaxC = climate.SummerMaximumCelsius });
         }
 
         var extra = new List<StormFixtureBaseline.SiteSpec>();
@@ -60,10 +73,11 @@ public static class TemperatureExtremeSteps
             extra.Add(new(label + index, "Intermediate inland", choice.Id));
         }
         var supplement = new List<object>();
-        foreach (var site in StormFixtureBaseline.DevSites.Concat(extra))
+        var volatileRows = new List<object>();
+        foreach (var site in StormFixtureBaseline.DevSites.Concat(extra).Concat(VolatileSites))
         {
             PlanetTile tile = new(site.TileId);
-            ctx.Require((extra.Contains(site) || Current.Game.FindMap(tile) != null) && tile.Tile.PrimaryBiome.constantOutdoorTemperature == null,
+            ctx.Require((extra.Contains(site) || VolatileSites.Contains(site) || Current.Game.FindMap(tile) != null) && tile.Tile.PrimaryBiome.constantOutdoorTemperature == null,
                 $"Expected normal surface map at {site.Code}");
             ctx.Require(TileClimateReader.TryGetTileClimate(tile, out var climate) &&
                 climate.Has(ClimateFields.Continentality | ClimateFields.Aridity), "Missing geographic inputs");
@@ -87,13 +101,17 @@ public static class TemperatureExtremeSteps
                 ctx.Assert(Math.Abs(means[2*q] - displayed.Day) < 0.001 &&
                     Math.Abs(means[2*q+1] - displayed.Night) < 0.001, $"Climograph mismatch {site.Code}/{q}");
             }
-            (extra.Contains(site) ? supplement : rows).Add(new { site.Code, site.TileId, climate.Continentality, climate.AridityRatio,
+            (VolatileSites.Contains(site) ? volatileRows : extra.Contains(site) ? supplement : rows).Add(new { site.Code, site.TileId, climate.Continentality, climate.AridityRatio,
                 seasonal, outdoor, means });
         }
         StormFixtureBaseline.WriteJson($"contrast-{profile}.json", new {
             Profile = profile, WorldSeed = StormFixtureBaseline.DevWorldSeed,
             Coverage = StormFixtureBaseline.DevWorldCoverage, Census = census,
             Sites = extra.Select(StormFixtureSteps.ReadMetadata).ToArray(), Rows = supplement });
+        StormFixtureBaseline.WriteJson($"volatile-{profile}.json", new {
+            Profile = profile, WorldSeed = StormFixtureBaseline.DevWorldSeed,
+            Coverage = StormFixtureBaseline.DevWorldCoverage, Candidates = volatility,
+            Sites = VolatileSites.Select(StormFixtureSteps.ReadMetadata).ToArray(), Rows = volatileRows });
         StormFixtureBaseline.WriteJson($"temperature-{profile}.json", rows);
     }
 }
