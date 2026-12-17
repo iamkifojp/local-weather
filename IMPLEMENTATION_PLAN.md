@@ -1290,7 +1290,7 @@ Planetsmith supplies no local wind speed. Rain shadow records moisture depletion
 | 10d Single geographic adjustment | Codex fixes the rule and thresholds, Antigravity's executor runs the energy measurements | Claude | Exposed ≥ neutral ≥ sheltered at every sample. At least 3% annual energy difference each way within ±10%. Neutral tiles exact. No secondary coastal or rain-shadow multiplier. | **B** · keep or cut speed |
 | 10e Balance and equipment | Antigravity | Claude decides keep or cut | 3 fresh seeds, all presets, with off, absent and API-only controls. Yearly and quadrum energy, cap time, lulls, battery shortfalls, DBH pump capacity and water delivered. VFE Power measured live. | — |
 | 10e Performance | Codex | Claude | Warmed one- and three-map runs, no steady allocation, direct hook cost, inconclusive results reported as such. | **C** · is the effect worth its tick cost |
-| [10f-1 Settings migration and API sample](#10f-1-settings) · [Review requires migration fix](#review-10f1) | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
+| [10f-1 Settings migration and API sample](#10f-1-settings) · [Migration fix done](#10f-1-migration-fix), Codex to confirm | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
 | 10f-2 Weather tab wind | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
 | 10g Regression gate (§8) | Antigravity | Claude records evidence and gaps | The full §8 matrix plus Atmosphere Overhaul, wind off, multiple maps, world switching, orbit and pocket maps, existing saves, removal and load order. | **E** · accept Task 10 |
 
@@ -2192,6 +2192,30 @@ python3 tests/ReleaseChecks/analyze_wind_10e.py .local/wind/10e-balance
 
 `git diff --check main` passed. Verified the linked fresh and existing smoke logs and final wind-hook and settings summaries, each 1/1. No new game launch for this review. Rerun windowed settings and first-run smoke after the fix. At integration check fresh and migrated values before weather-tab sets its 10% override. ConsumerSmoke live coverage and the release matrix remain open.
 
+
+<a id="10f-1-migration-fix"></a>
+##### 10f-1 · migration fix for Codex's review · 17 December 2026 · Claude
+
+**Fixed.** [ScanSaves](src/Settings/LocalWeatherSettings.cs) replaces the text search. It reads each save with `XmlReader` (DTD prohibited, no resolver) down `savegame > meta > modIds`, and compares each `<li>` entry's trimmed text with the package ID, ignoring case and a `_steam` suffix. There are three results:
+- **Listed:** any save lists the mod, so the installation is existing and wind stays off.
+- **NotListed:** every list was read to its closing tag and none lists the mod, so the installation is fresh and wind is on.
+- **Incomplete:** at least one list ended early, was malformed or was missing, and none lists the mod. Wind stays off and nothing is written, so the next start decides again.
+
+A whitespace gap is no longer capped, because the reader streams until the list closes. One unreadable save now keeps a no-file installation off, as the owner's rule requires when the check cannot finish.
+
+**Checks.**
+- An offline .NET 10 probe of the shipped method gave the expected result in all 13 cases: the mod second in the list, a lookalike `.consumersmoke` ID, the ID only in `<modNames>`, EOF inside the list, 1 MiB of spaces before the entry, `<li >`, an upper-case `_steam` entry with whitespace, an empty list, no `<modIds>`, non-XML, a nested element, a mix of readable and unreadable saves, and a missing folder.
+- The [settings step](tests/Pickle.Steps/WeatherSettingsSteps.cs) adds the second-entry case, Codex's three cases, a missing `<modIds>`, non-XML, and a listing save beside an unreadable one.
+- Release builds of runtime, steps and ConsumerSmoke: 0 warnings. `git diff --check` clean.
+- Windowed RimWorld 1.7.5041 on the Core order as before, first-run profiles reset to no settings file:
+  - [fresh](.local/wind/10f-1/pickle/pickle-06h0bbqj/pickle-reports/summary.json) logged `Fresh` and wrote `regionalWind True`.
+  - [existing](.local/wind/10f-1/pickle/pickle-bhd27iky/pickle-reports/summary.json) logged `ExistingSaves` and wrote `False`.
+  - New [unknown](.local/wind/10f-1/pickle/pickle-p08sam6g/pickle-reports/summary.json) profile: one save cut off after `<li>ludeon.rimworld</li>`. Logged `Unknown`, and no settings file was written.
+  - [core/settings](.local/wind/10f-1/pickle/pickle-jputygxj/pickle-reports/summary.json) passed. No errors in any of these four.
+- **One intermittent failure.** The `core/settings` launch before that pass (`pickle-rvn404t5`) failed in "presets and zero custom strengths reach the live calculations", a step 10f-1 did not change, with "Sequence contains no matching element" 1 ms in and no stack trace. The new wind step before it had passed, and the colony tiles matched the passing runs. The immediate rerun with the same build passed. Cause unknown. Watch for it at 10g.
+- The Core settings file was the same after every run.
+
+**Next.** Codex confirms the fix. Then merge both branches, apply the 10f-2 test fix, rerun weather-tab with migrated and fresh settings, and the owner checks Gate D.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 

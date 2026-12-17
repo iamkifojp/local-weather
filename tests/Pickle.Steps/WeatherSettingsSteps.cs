@@ -205,11 +205,42 @@ public static partial class WeatherOddsSteps
             ctx.Assert(Decide(out bool w3) == LocalWeatherSettings.FirstRun.ExistingSaves && !w3,
                 "A save listing the Workshop copy should mark an existing installation.");
             File.Delete(Path.Combine(saves, "Steam.rws"));
-            // A long mod list, with the closing tag likely split across two reads.
+            // A long mod list with the mod last, and the mod second (each entry must be read).
             Save("Long.rws", Enumerable.Range(0, 2000).Select(i => $"author{i}.mod{i}").Append(id).ToArray());
             ctx.Assert(Decide(out bool w4) == LocalWeatherSettings.FirstRun.ExistingSaves && !w4,
                 "A save with a long mod list that includes the mod should mark an existing installation.");
             File.Delete(Path.Combine(saves, "Long.rws"));
+            Save("Second.rws", "ludeon.rimworld", id, "other.mod");
+            ctx.Assert(Decide(out bool w6) == LocalWeatherSettings.FirstRun.ExistingSaves && !w6,
+                "The mod as the second entry should be found.");
+            File.Delete(Path.Combine(saves, "Second.rws"));
+
+            // Codex's 10f-1 review cases: a list that cannot be read in full is never proof of absence.
+            void Raw(string name, string text) => File.WriteAllText(Path.Combine(saves, name), text);
+            Raw("Spaces.rws", "<savegame><meta><modIds><li>ludeon.rimworld</li>" + new string(' ', 1 << 20) + $"<li>{id}</li></modIds></meta></savegame>");
+            ctx.Assert(Decide(out bool w7) == LocalWeatherSettings.FirstRun.ExistingSaves && !w7,
+                "A mod entry after a megabyte of whitespace should still be found.");
+            File.Delete(Path.Combine(saves, "Spaces.rws"));
+            Raw("Spaced.rws", $"<savegame><meta><modIds><li >{id}</li ></modIds></meta></savegame>");
+            ctx.Assert(Decide(out bool w8) == LocalWeatherSettings.FirstRun.ExistingSaves && !w8,
+                "A legal <li > tag should be read as an entry.");
+            File.Delete(Path.Combine(saves, "Spaced.rws"));
+            foreach (string broken in new[]
+            {
+                "<savegame><meta><modIds><li>ludeon.rimworld</li>",
+                "<savegame><meta><gameVersion>1.7</gameVersion></meta></savegame>",
+                "not a save",
+            })
+            {
+                Raw("Broken.rws", broken);
+                ctx.Assert(Decide(out bool w9) == LocalWeatherSettings.FirstRun.Unknown && !w9,
+                    $"A mod list that cannot be read in full should keep wind off: '{broken[..Math.Min(40, broken.Length)]}'.");
+            }
+            Save("Listed.rws", id);
+            ctx.Assert(Decide(out bool w10) == LocalWeatherSettings.FirstRun.ExistingSaves && !w10,
+                "A save that lists the mod should count even beside an unreadable one.");
+            File.Delete(Path.Combine(saves, "Listed.rws"));
+            File.Delete(Path.Combine(saves, "Broken.rws"));
             File.WriteAllText(config, "<SettingsBlock><ModSettings");
             ctx.Assert(Decide(out bool w5) == LocalWeatherSettings.FirstRun.Unknown && !w5,
                 "An unreadable settings file should keep wind off.");

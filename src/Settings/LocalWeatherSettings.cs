@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Text.RegularExpressions;
+using System.Xml;
 using Verse;
 
 namespace PlanetsmithLocalWeather;
@@ -204,7 +204,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         Fresh,
         /// <summary>No settings file, but a save lists Local Weather: an existing installation, wind off.</summary>
         ExistingSaves,
-        /// <summary>A settings file exists but could not be read, or the check failed: wind off.</summary>
+        /// <summary>A settings file exists but could not be read, a save's mod list could not be read in full, or the check failed: wind off.</summary>
         Unknown,
     }
 
@@ -222,8 +222,12 @@ internal sealed class LocalWeatherSettings : ModSettings
         FirstRun result;
         try
         {
-            result = File.Exists(settingsPath) ? FirstRun.Unknown
-                : AnySaveLists(savesFolder, packageId) ? FirstRun.ExistingSaves : FirstRun.Fresh;
+            result = File.Exists(settingsPath) ? FirstRun.Unknown : ScanSaves(savesFolder, packageId) switch
+            {
+                SaveScan.Listed => FirstRun.ExistingSaves,
+                SaveScan.NotListed => FirstRun.Fresh,
+                _ => FirstRun.Unknown,
+            };
         }
         catch (Exception)
         {
@@ -233,40 +237,88 @@ internal sealed class LocalWeatherSettings : ModSettings
         return result;
     }
 
-    /// <summary>Reads each save's header up to the end of its mod list. Exact package ID, with or without _steam.</summary>
-    internal static bool AnySaveLists(string savesFolder, string packageId)
+    internal enum SaveScan
+    {
+        /// <summary>Every save's mod list was read in full and none lists the mod.</summary>
+        NotListed,
+        /// <summary>At least one save lists the mod.</summary>
+        Listed,
+        /// <summary>No save lists the mod, but at least one mod list could not be read in full.</summary>
+        Incomplete,
+    }
+
+    /// <summary>
+    /// Reads each save's &lt;meta&gt;&lt;modIds&gt; list as XML, stopping at its end, and compares each entry's
+    /// text with the package ID, with or without the game's _steam suffix. Absence counts only when every list was
+    /// read to its closing tag: a truncated, malformed or missing list makes the result Incomplete.
+    /// </summary>
+    internal static SaveScan ScanSaves(string savesFolder, string packageId)
     {
         if (!Directory.Exists(savesFolder))
-            return false;
+            return SaveScan.NotListed;
 
-        // The game adds _steam to a Workshop copy's ID when a local copy is also installed. Match either form.
-        if (packageId.EndsWith("_steam", StringComparison.OrdinalIgnoreCase))
-            packageId = packageId[..^"_steam".Length];
-        Regex listed = new("<li>\\s*" + Regex.Escape(packageId) + "(_steam)?\\s*</li>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-        char[] buffer = new char[8192];
+        packageId = WithoutSteamSuffix(packageId.Trim());
+        bool incomplete = false;
         foreach (string path in Directory.EnumerateFiles(savesFolder, "*.rws", SearchOption.TopDirectoryOnly))
         {
-            using StreamReader reader = new(path);
-            System.Text.StringBuilder header = new();
-            // The mod list comes first in the header. Stop at its end, or after 1 MB for a list of thousands of mods.
-            while (header.Length < 1 << 20)
+            switch (ReadModList(path, packageId))
             {
-                int read = reader.Read(buffer, 0, buffer.Length);
-                if (read <= 0)
-                    break;
-                header.Append(buffer, 0, read);
-                // Look at the new text plus a little before it, in case the closing tag spans two reads.
-                int from = Math.Max(0, header.Length - read - 16);
-                if (header.ToString(from, header.Length - from).Contains("</modIds>", StringComparison.Ordinal))
+                case SaveScan.Listed:
+                    return SaveScan.Listed;
+                case SaveScan.Incomplete:
+                    incomplete = true;
                     break;
             }
-            string text = header.ToString();
-            int listEnd = text.IndexOf("</modIds>", StringComparison.Ordinal);
-            if (listed.IsMatch(listEnd >= 0 ? text[..listEnd] : text))
-                return true;
         }
-        return false;
+        return incomplete ? SaveScan.Incomplete : SaveScan.NotListed;
     }
+
+    private static SaveScan ReadModList(string path, string packageId)
+    {
+        XmlReaderSettings options = new()
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            IgnoreComments = true,
+            IgnoreProcessingInstructions = true,
+            IgnoreWhitespace = true,
+        };
+        try
+        {
+            using XmlReader reader = XmlReader.Create(path, options);
+            // savegame > meta > modIds, the first element of each in the game's header.
+            if (!reader.ReadToFollowing("savegame") || !reader.ReadToDescendant("meta") ||
+                !reader.ReadToDescendant("modIds"))
+                return SaveScan.Incomplete;
+            if (reader.IsEmptyElement)
+                return SaveScan.NotListed;
+
+            int depth = reader.Depth;
+            reader.Read();
+            while (!reader.EOF)
+            {
+                if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
+                    return SaveScan.NotListed; // The whole list was read.
+                if (reader.NodeType == XmlNodeType.Element && reader.Depth == depth + 1 && reader.Name == "li")
+                {
+                    // Leaves the reader on the following node, so the loop must not read past it.
+                    string id = reader.ReadElementContentAsString();
+                    if (string.Equals(WithoutSteamSuffix(id.Trim()), packageId, StringComparison.OrdinalIgnoreCase))
+                        return SaveScan.Listed;
+                    continue;
+                }
+                reader.Read();
+            }
+            return SaveScan.Incomplete; // The file ended inside the list.
+        }
+        catch (Exception)
+        {
+            return SaveScan.Incomplete;
+        }
+    }
+
+    private static string WithoutSteamSuffix(string id) =>
+        id.EndsWith("_steam", StringComparison.OrdinalIgnoreCase) ? id[..^"_steam".Length] : id;
 
     private static WeatherTuning PresetTuning(WeatherPreset selection) => selection switch
     {

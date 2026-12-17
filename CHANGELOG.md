@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 10f-1 review fix on 17 December 2026: the first-run check now reads each save's mod list as XML. Wind stays off whenever a list cannot be read in full, and the settings file is then left unwritten. Fresh, existing and unreadable-save launches and the Core settings test passed. One earlier settings launch failed in an unchanged step, and its rerun passed.
+
 - 10f-1 on 17 December 2026: regional wind is now a saved setting. New installations, with no settings file and no save that uses the mod, start with it on at Balanced. Existing installations keep it off until the player ticks "Regional wind". Presets set 5%, 10%, 20% or 30%. A slider sets Custom. API-only keeps it off. No preset or reset changes the choice. Added `TryGetWind` to API v1 without changing its existing members, plus a one-time log warning when a surface map has no climate data. Core settings, wind hook and two first-run launches passed in windowed RimWorld 1.7.5041, plus 13,810 pure checks.
 
 - Gate C decided on 17 December 2026: the owner kept wind speed. Both items before Gate C are closed. Deferred: the unknown cause of the one `core/wind-hook` failure (10f-1 adds a one-time warning), the live battery-shortfall check, reliability bands, and the whole-mod 1% tick target. Plan and changelog only; wind stays dormant until 10f-1.
