@@ -2930,6 +2930,10 @@ Updated this plan and [the study brief](docs/TEMPERATURE_EXTREMES.md#gate-a-repl
 - `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'` passed 31 tests. `git diff --check` passed. Offline only. Skipped all Pickle runs and builds because the replay uses existing captures. No confirmation world, live off validation, actual incident frequencies or survival measurements.
 - **Next · Claude** independently review controls, seasonal boundaries, the weak coast and strongest stack. Owner decides the threshold interpretation and model before 11b. Gate A stays open. The combined storm study remains in 11g-3.
 
+##### 11a-4 · owner follow-up on the tropical coast · 18 December 2026 · Codex
+
+Owner accepts the 8 °C minimum in principle for heat waves and cold snaps. Coefficients, the per-start criterion and Gate A remain open. The owner asked about the tropical coast baseline. Rechecked site 1 in the Core capture with Python using `incident_replay.load("core")`. Across 1,200 local days, the median daily maximum in the warmest quadrum was 43.83 °C. Three days reached 50 °C and none reached 52 °C at hourly midpoints. At sample 19983 the seasonal 38.19 °C plus solar 5.81 °C and residual daily variation 7.53 °C gave 51.54 °C before rounding. The game's 7 °C noise multiplier is not a hard bound. The trial adds 10.74 °C at full strength for a conditional 62.28 °C. Review the 35.1 °C annual mean and ordinary variation separately from incident strength. No runtime change or new game run.
+
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
 The owner asked whether [Planetsmith - Settlements Addon](https://steamcommunity.com/sharedfiles/filedetails/?id=3856908241) ([source](https://github.com/aspctt/planetsmith-addon-settlements), GPL-3.0, 1.0.1) needs factoring in. Read its README, About.xml and land survey source, the Planetsmith 2.3.0 and 2.3.1 release notes and the [guide](https://aspctt.github.io/planetsmith/). Not installed or run.
