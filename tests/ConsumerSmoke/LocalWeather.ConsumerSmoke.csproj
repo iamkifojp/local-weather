@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../ReleaseChecks/ElapsedWeatherMatrix.cs" Link="ElapsedWeatherMatrix.cs" />
+    <Compile Include="../ReleaseChecks/StormFixtureBaseline.cs" Link="StormFixtureBaseline.cs" />
     <Compile Include="../ReleaseChecks/TiltOffsetSample.cs" Link="TiltOffsetSample.cs" />
     <ProjectReference Include="../../src/LocalWeather.csproj" Private="false" />
     <Reference Include="0Harmony" HintPath="$(HarmonyDir)/0Harmony.dll" Private="false" />

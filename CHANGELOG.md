@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · Established the nine Task 11 development fixtures on `local-weather-11-dev` (50% coverage, 6 southern roles) with fixed saved-precision selection rules, reserved the untouched confirmation world `local-weather-11-confirm` for 11h, and captured 100-year controlled baselines across Absent, API-only, and 10g Balanced on Core and all-DLCs with the Settlements Addon ([STORM_FIXTURES.md](docs/STORM_FIXTURES.md)). All 8 final windowed Pickle runs (12/12 scenarios, including `tile-climate`, `wind-direction`, `wet-world-monsoon`, and `wind-survey`), 13,810 offline checks, and `weather_sanity.py` passed. No gameplay changes.
+
 - 18 December 2026 · Dynamic Atmosphere and Predictable Weather are now declared incompatible. Both are listed in the mod metadata and the description, and the launch notice names whichever is active, with a reason for each. Checked in game with both, with Predictable Weather alone and with neither. Gameplay unchanged.
 
 - 18 December 2026 · [Storm feasibility audit](docs/STORM_AUDIT.md) ready for review. Predictable Weather is now listed as incompatible. Its in-game warning follows in 11a-2. Test storms respected Gray Pall across reloads. Odyssey torrential flooding spread from river and lake water and skipped saltwater. Changing the selected world tile changed river incident eligibility. With the Settlements Addon, eight final windowed runs passed 12 scenarios with five expected skips. All 13,810 offline checks passed. No gameplay changes.
