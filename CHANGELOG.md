@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · Dynamic Atmosphere and Predictable Weather are now declared incompatible. Both are listed in the mod metadata and the description, and the launch notice names whichever is active, with a reason for each. Checked in game with both, with Predictable Weather alone and with neither. Gameplay unchanged.
+
 - 18 December 2026 · [Storm feasibility audit](docs/STORM_AUDIT.md) ready for review. Predictable Weather is now listed as incompatible. Its in-game warning follows in 11a-2. Test storms respected Gray Pall across reloads. Odyssey torrential flooding spread from river and lake water and skipped saltwater. Changing the selected world tile changed river incident eligibility. With the Settlements Addon, eight final windowed runs passed 12 scenarios with five expected skips. All 13,810 offline checks passed. No gameplay changes.
 
 - On 18 December 2026 the owner set the Balanced storm calibration limit to ±5 percentage points of typical annual rainy time per site, averaged over many years. A test-only storm started and ended on schedule in Core and with Predictable Weather. Its saved forecast queue ignored the interruption. Gameplay is unchanged.

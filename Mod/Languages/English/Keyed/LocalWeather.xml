@@ -132,5 +132,7 @@
   <LocalWeather_IncompatibleAtmosphereOverhaul>Not compatible with {0}. It runs its own wind and rain, so Local Weather's rain odds, Weather tab forecast and season notices will not match the weather on your maps.</LocalWeather_IncompatibleAtmosphereOverhaul>
   <LocalWeather_IncompatibleSeasonalWeather>Not compatible with {0}. It sets every biome's weather by calendar season, so Local Weather's seasonal rain would add a second season on top, and its rain numbers and season notices switch off.</LocalWeather_IncompatibleSeasonalWeather>
   <LocalWeather_IncompatibleNpsWeatherEffects>Not compatible with {0}. Its seasonal weather changes every biome's weather by season, so Local Weather's seasonal rain would add a second season on top, and the Weather tab forecast will not match the weather on your maps.</LocalWeather_IncompatibleNpsWeatherEffects>
+  <LocalWeather_IncompatibleDynamicAtmosphere>Not compatible with {0}. It simulates its own atmosphere and moving hurricanes, so its storms and clouds will not match Local Weather's regional storms, wind or Weather tab forecast.</LocalWeather_IncompatibleDynamicAtmosphere>
+  <LocalWeather_IncompatiblePredictableWeather>Not compatible with {0}. It picks the weather and its length about a week ahead, so Local Weather's seasonal rain arrives late and its storms do not appear in that forecast.</LocalWeather_IncompatiblePredictableWeather>
   <LocalWeather_IncompatibleAdvice>Turn off Local Weather or the mods listed.</LocalWeather_IncompatibleAdvice>
 </LanguageData>

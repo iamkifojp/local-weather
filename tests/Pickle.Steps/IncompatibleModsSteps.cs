@@ -22,7 +22,8 @@ public static class IncompatibleModsSteps
     [Then("the incompatibility notice matches the loaded mods", TimeoutSeconds = 60)]
     public static async Task CheckNotice(PickleContext ctx)
     {
-        string[] declared = ["acutus.AtmosphereOverhaul.release", "Mlie.SeasonalWeather", "Hali.NPSWeatherEffects"];
+        string[] declared = ["acutus.AtmosphereOverhaul.release", "Mlie.SeasonalWeather", "Hali.NPSWeatherEffects",
+            "astryl.DynamicAtmosphere", "Mlie.PredictableWeather"];
         int expectedCount = declared.Count(ModsConfig.IsActive);
         var active = IncompatibleMods.Active();
         ctx.Assert(active.Count == expectedCount,

@@ -9,7 +9,8 @@ namespace PlanetsmithLocalWeather;
 
 /// <summary>
 /// Announces mods whose own weather rules replace or stack on what Local Weather changes and forecasts.
-/// The owner declared each one incompatible on 16 December 2026. See docs/COMPATIBILITY.md.
+/// The owner declared the first three incompatible on 16 December 2026 and the last two on 18 December 2026.
+/// See docs/COMPATIBILITY.md.
 /// </summary>
 internal static class IncompatibleMods
 {
@@ -19,9 +20,11 @@ internal static class IncompatibleMods
         ("acutus.atmosphereoverhaul", true, "LocalWeather_IncompatibleAtmosphereOverhaul"),
         ("mlie.seasonalweather", false, "LocalWeather_IncompatibleSeasonalWeather"),
         ("hali.npsweathereffects", false, "LocalWeather_IncompatibleNpsWeatherEffects"),
+        ("astryl.dynamicatmosphere", false, "LocalWeather_IncompatibleDynamicAtmosphere"),
+        ("mlie.predictableweather", false, "LocalWeather_IncompatiblePredictableWeather"),
     ];
 
-    /// <summary>Active incompatible mods in load order, as display name and reason key.</summary>
+    /// <summary>Active incompatible mods in installed-mod order (not load order), as display name and reason key.</summary>
     internal static List<(string Name, string Reason)> Active()
     {
         var found = new List<(string, string)>();
@@ -58,7 +61,7 @@ internal static class IncompatibleMods
         if (active.Count == 0)
             return;
         announced = true;
-        Log.Warning($"[Planetsmith Local Weather] Not compatible with {string.Join(", ", active.Select(m => m.Name))}. Their weather rules replace or stack on Local Weather's rain odds, so its forecast and season notices will not match the weather.");
+        Log.Warning($"[Planetsmith Local Weather] Not compatible with {string.Join(", ", active.Select(m => m.Name))}. Their weather rules replace, stack on or delay Local Weather's weather, so its forecast and season notices will not match the weather.");
         Find.WindowStack.Add(new Dialog_MessageBox(NoticeText(active), title: "LocalWeather_IncompatibleTitle".Translate()));
     }
 }
