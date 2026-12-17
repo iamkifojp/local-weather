@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · [Regional temperature investigation](docs/TEMPERATURE_EXTREMES.md) compared 20 years of ordinary hourly temperatures with possible heat-wave and cold-snap extremes on nine development tiles. Core and all-DLC summaries matched. Four windowed scenarios and 18 Python tests passed. The chart preview and incident models are test-only.
+
 - 18 December 2026 · [Storm timing checks](docs/STORM_AUDIT.md) confirmed that rain can resume once after an Anomaly brightness change and still end on schedule. Planned rain and rainy thunder each needed only their own eligibility check. Six windowed Core and all-DLC runs passed 12 scenarios with five expected skips. All 13,810 offline checks and 13 fixture tests passed. Gameplay unchanged.
 
 - 18 December 2026 · Established the nine Task 11 development fixtures on `local-weather-11-dev` (50% coverage, 6 southern roles) with fixed saved-precision selection rules, reserved the untouched confirmation world `local-weather-11-confirm` for 11h, and captured 100-year controlled baselines across Absent, API-only, and 10g Balanced on Core and all-DLCs with the Settlements Addon ([STORM_FIXTURES.md](docs/STORM_FIXTURES.md)). All 8 final windowed Pickle runs (12/12 scenarios, including `tile-climate`, `wind-direction`, `wet-world-monsoon`, and `wind-survey`), 13,810 offline checks, and `weather_sanity.py` passed. No gameplay changes.
