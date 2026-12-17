@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Decided Gate B for regional wind on 17 December 2026. Belt and sea Exposure stay. Exposure falls up to 0.11 points short of its 3-point target in changing weather, about 2 W per turbine, and that shortfall is accepted. Monsoon no longer affects wind, since monsoons are mainly a rain season. A 0.60 Monsoon trial also missed at 2 of 9 new sites. Balanced stays at ±10% of vanilla wind energy. The wind hook remains dormant.
+- Decided Gate B for regional wind on 17 December 2026. Belt and sea Exposure stay. Exposure falls up to 0.11 points short of its 3-point target in changing weather, about 2 W per turbine, and that shortfall is accepted. Monsoon stays at a stronger weight of 0.60, up from 0.45, for a more distinct wet-season wind. At that weight it missed the seasonal target at 2 of 9 new sites, both with weaker monsoons, and the owner accepted those misses. Balanced stays at ±10% of vanilla wind energy. The wind hook remains dormant.
 
 - Tested Monsoon at weight 0.60 on 17 December 2026. All three tuning sites passed, but two of nine fresh sites missed the seasonal target. Four seeds gave only one qualifying southern site. The trial is withheld and the dormant runtime still uses 0.45. All five Pickle scenarios and 12,830 pure checks passed.
 
