@@ -1926,7 +1926,7 @@ Recorded by Claude from the owner's chat. The owner decided these before learnin
 
 **Monsoon is withheld from wind · owner decision.** The owner reversed the 10c decision to include it: a monsoon is mainly a rain season, so wind does not need a monsoon boost. This also agrees with the frozen 10d-2 rule, under which the 0.60 trial's two misses withheld Monsoon. There will be no 1.0 trial. Removing Monsoon from the runtime factor is a runtime change. It waits until Gate B has settled Exposure, then the 10c parity and reload checks are rerun. Monsoon rain stays with the existing rain features.
 
-- **Not yet reviewed.** Claude has not yet reviewed Codex's 10d-2 work, including the change to `RegionalWind.Factor`.
+- **Reviewed by Claude, 17 December 2026.** `compare_monsoon.py` reproduces [results.txt](.local/wind/10d-2/results.txt) byte for byte and exits 1 with six misses. The 10d output still matches after Codex's refactor of `compare_wind_energy.py`. The runtime change only adds a `Factor` overload taking the Monsoon weight. The existing signature passes 0.45, and pure checks confirm it is bit for bit identical. With Monsoon withdrawn, the overload and the 0.60 check become unused. Remove them along with Monsoon in the runtime change after Gate B.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
