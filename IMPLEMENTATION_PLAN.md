@@ -1291,7 +1291,7 @@ Planetsmith supplies no local wind speed. Rain shadow records moisture depletion
 | 10e Balance and equipment | Antigravity | Claude decides keep or cut | 3 fresh seeds, all presets, with off, absent and API-only controls. Yearly and quadrum energy, cap time, lulls, battery shortfalls, DBH pump capacity and water delivered. VFE Power measured live. | — |
 | 10e Performance | Codex | Claude | Warmed one- and three-map runs, no steady allocation, direct hook cost, inconclusive results reported as such. | **C** · is the effect worth its tick cost |
 | 10f-1 Settings migration and API sample | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
-| 10f-2 Weather tab wind | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
+| [10f-2 Weather tab wind](#wind-tab-10f-2) · Core passed, review pending | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
 | 10g Regression gate (§8) | Antigravity | Claude records evidence and gaps | The full §8 matrix plus Atmosphere Overhaul, wind off, multiple maps, world switching, orbit and pocket maps, existing saves, removal and load order. | **E** · accept Task 10 |
 
 **If gate A finds no supportable overlay distinction,** skip 10a and 10d and leave the 10c hook unbuilt. 10e then covers performance only and confirms vanilla speed is unchanged. 10f shows direction only, and 10g runs as planned.
@@ -2153,6 +2153,27 @@ python3 tests/ReleaseChecks/analyze_wind_10e.py .local/wind/10e-balance
 - **Coverage gaps carried to 10g:** only 1 of 25 sites is southern, DBH and VFE Power ran on one world, VFE Power ran its 1.6 assembly, and there is no Windows run.
 
 **Next.** 10f-1 settings migration and API sample (Claude, reviewed by Codex), and 10f-2 Weather tab wind (Codex, reviewed by Claude). They may run in parallel in separate worktrees. The hook stays dormant until 10f-1 adds the settings; existing installations keep wind off.
+
+<a id="wind-tab-10f-2"></a>
+##### 10f-2 · Weather tab wind · 17 December 2026 · Codex
+
+**Core passed, Claude review and owner Gate D pending.** Started at dbef847 in the separate codex/10f-2 worktree. Checked §5, Gate C, the reader, factor and live patch, Git and GitHub (no open PRs or recent runs listed). Earlier decisions and Gate C deferrals stand.
+
+[WeatherTab](src/UI/WeatherTab.cs) aligns selected and pinned [wind details](src/UI/WindTab.cs) above the charts. [English keys](Mod/Languages/English/Keyed/WindTab.xml) explain turbine implications without reliability or battery estimates. Direction follows Terrain, exposure follows the saved-precision hook. Landing shows seasonal endpoints because the starting date depends on the eventual site. During play the tab also shows today's variable factor and each loaded surface map's own observed speed. No Terrain, settings, gameplay or API changes.
+
+[Tab steps](tests/Pickle.Steps/WeatherTabSteps.cs) check off, open water, missing tile, preview versus live speed and hook parity. Core 1.7.5041 rev1065, windowed 1280×820, Harmony, Core, Planetsmith 2.3.1, RimLogging, Pickle, Local Weather. Private app copy and profile in this worktree. Seed local-weather-parity-beta, normal 30% plus 100% direction globe. Balanced with test strength 10%, tiles 100797 (7.15° N, 18.66° W) and 26758 (17.52° N, 21.78° W). Commands from the worktree root:
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release -p:PlanetsmithDir=../planetsmith/Mod/1.7/Assemblies
+for feature in weather-tab wind-direction; do
+  python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game .local/RimWorld.app/Contents/MacOS/RimWorld --profile .local/core --reports .local/pickle --filter "$feature.feature" --seed 5122 --minutes 15 --scenario-seconds 600
+done
+```
+
+Release build clean, 14 English keys verified. [First tab run](.local/pickle/pickle-9jh56gtv/pickle-reports/summary.json) 1/1. Moved live speed below common rows for alignment and added the water assertion. [Final tab](.local/pickle/pickle-4puob8p5/pickle-reports/summary.json) 1/1, [screenshots](.local/pickle/pickle-4puob8p5/pickle-reports/screenshots/) at 100/125/150% comparison before and after landing. [Direction](.local/pickle/pickle-sstiw8q6/pickle-reports/summary.json) 3/3 including legacy, both hemispheres and reload. All exited 0, no skips, flakes or logged errors. Unrelated Workshop metadata and shutdown allocation warnings in stdout.log beside each report directory.
+
+**Next.** Claude reviews 10f-2 and owner checks Gate D visually. Integrate with 10f-1 on main and rerun weather-tab with migrated and fresh settings. This branch exercised the existing test strength only. Equipment, performance, Windows and DLC coverage remain with 10g.
+
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 

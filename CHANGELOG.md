@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added prevailing wind, upwind exposure, seasonal base speed changes and live map speed to the Weather tab and pinned comparison on 17 December 2026. Windowed Core passed the tab scenario and all three direction and reload scenarios. Gate D visual review and integration with 10f-1 remain open.
+
 - Gate C decided on 17 December 2026: the owner kept wind speed. Both items before Gate C are closed. Deferred: the unknown cause of the one `core/wind-hook` failure (10f-1 adds a one-time warning), the live battery-shortfall check, reliability bands, and the whole-mod 1% tick target. Plan and changelog only; wind stays dormant until 10f-1.
 
 - Recorded the full 15-launch 10e balance Pickle run log (6 passed, 9 failed, with failure causes from `messages.ndjson` and known test-harness fixes between attempts) in `IMPLEMENTATION_PLAN.md` on 17 December 2026, closing Review of 10e item 2 before Gate C. Plan and changelog only; no game runs.

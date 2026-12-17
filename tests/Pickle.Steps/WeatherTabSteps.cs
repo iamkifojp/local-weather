@@ -15,6 +15,7 @@ public static partial class LandingAndWeatherSteps
     public static async Task CompareWeather(PickleContext ctx)
     {
         var ui = new UiSteps();
+        float previousWind = TileWindFactor.Strength;
         float original = Prefs.UIScale;
         var units = Prefs.TemperatureMode;
         var pane = Find.WorldInterface.inspectPane;
@@ -43,6 +44,28 @@ public static partial class LandingAndWeatherSteps
                 ctx.Assert(rain == TileRain.ForTile(siteControl)?.Local[q].TypicalRain && cold.Values(q).Rain == null,
                     "Keep missing rain separate from zero");
             }
+            TileWindFactor.Strength = 0f;
+            ctx.Assert(WindTab.Read(siteControl).Describe().Contains("adjustment off"), "Wind disabled");
+            TileWindFactor.Strength = 0.10f;
+            var coast = Find.WorldGrid.Surface.Tiles.First(t => !t.WaterCovered &&
+                TileWindFactor.TryGetScores(t.tile, out var scores) && scores.Exposure > 0f);
+            ctx.Assert(WindTab.Read(coast.tile).Describe().Contains("Open water upwind"), "Coastal wind boost");
+            var colony = WindTab.Read(siteControl);
+            var other = WindTab.Read(siteMonsoon);
+            ctx.Assert(other.Live == null && other.Strength == 0.10f && other.Scores != null &&
+                other.Describe().Contains("Prevailing wind from") && other.Describe().Contains("Base speed"),
+                $"Expected regional preview without a map: {other.Describe()}");
+            if (Current.ProgramState == ProgramState.Playing)
+            {
+                var map = Find.Maps.Single(m => m.Tile == siteControl);
+                ctx.Assert(colony.Live == System.MathF.Round(map.windManager.WindSpeed, 2) &&
+                    colony.Describe().Contains("game units") &&
+                    colony.Today == TileWindFactor.ForMap(map, GenTicks.TicksAbs, 0.10f),
+                    $"Expected live speed and hook factor: {colony}");
+            }
+            else
+                ctx.Assert(colony.Live == null && colony.Today == null, "Observed wind before landing");
+            ctx.Assert(WindTab.Read(PlanetTile.Invalid).Scores == null, "Invalid tile has wind data");
             tab.Open();
             await ctx.WaitUntil(() => (float)height.GetValue(tab)! > 0, 5f);
             await ui.TakeScreenshot(ctx, $"weather-{stage}");
@@ -68,6 +91,7 @@ public static partial class LandingAndWeatherSteps
         finally
         {
             Settings.ShowWeatherPreview = true;
+            TileWindFactor.Strength = previousWind;
             Prefs.TemperatureMode = units;
             Settings.DailyTemperature = true;
             Prefs.UIScale = original;

@@ -78,6 +78,20 @@ internal sealed class WeatherTab : WITab
         private readonly TemperatureDisplayMode units = Prefs.TemperatureMode;
         private readonly SwingModifier swing = TemperatureSwing.ForTile(tile);
         internal readonly Climograph Chart = new(tile, year);
+        private WindTab? wind;
+        private string windText = "";
+
+        internal string Wind()
+        {
+            var current = WindTab.Read(tile);
+            if (wind != current)
+            {
+                wind = current;
+                windText = current.Describe();
+            }
+            return windText;
+        }
+
         private string[]? rows;
         internal string[] Rows => rows ??= Describe(tile, year, policy, Chart);
         internal readonly int? Average = year != null && RainText.Annual(year) is double avg ? RainText.Percent(avg) : null;
@@ -148,6 +162,13 @@ internal sealed class WeatherTab : WITab
             {
                 if (i == 3)
                 {
+                    float windHeight = Draw(0, y, column, left.Wind(), true);
+                    if (right != null)
+                        windHeight = Math.Max(windHeight, Draw(column + 16, y, column, right.Wind(), true));
+                    y += windHeight;
+                    if (WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f)
+                        y += Draw(0, y, width, "LocalWeather_WindTurbines".Translate(), false);
+
                     var scale = left.Chart.SharedScale(right?.Chart);
                     left.Chart.Draw(0, y, column, scale);
                     right?.Chart.Draw(column + 16, y, column, scale);
