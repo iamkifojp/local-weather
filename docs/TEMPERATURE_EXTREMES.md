@@ -1,5 +1,9 @@
 # Regional temperature incidents · 18 December 2026
 
+## Owner decisions after review · 18 December 2026
+
+These supersede the moderation and taper below; see the [review](../IMPLEMENTATION_PLAN.md#temperature-incidents-review). A heat wave or cold snap must go clearly beyond the site's ordinary seasonal extremes. Vanilla's fixed offsets are replaced by a magnitude derived from latitude band, continentality, prevailing wind and sea exposure, and seasonal contrast, which moderates the event but never cancels it. Drop the taper to the 6–36 °C safe range: no survivability guarantee, and local hazards such as Odyssey heat vents stay untouched. Simulate combinations with the storyteller's other weather-related conditions before accepting them. The trial results below remain as evidence of the earlier approach.
+
 ## Decision and player experience
 
 The storyteller keeps the timing, eligibility, duration and letters for heat waves and cold snaps. Local Weather should moderate the incident's temperature offset using local climate. Never alter pawn health stats, remove a naturally harsh winter or guarantee that a colony can survive everywhere. Keep ordinary storm eligibility tied to actual outdoor temperature. Test overlaps before accepting combined hazards.
