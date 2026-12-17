@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Reviewed 10e on 17 December 2026. Both analyses reproduce, and the direct wind cost is about 0.3% of a one-map tick with no allocation. A failed `core/wind-hook` run (missing regional inputs) must be rerun and explained before Gate C. No gameplay changes; wind stays dormant.
+- Reviewed 10e on 17 December 2026. Both analyses reproduce, and the direct wind cost is about 0.3% of a one-map tick with no allocation. The missing regional inputs in `core/wind-hook` (`pickle-ndovs7ns`) did not reproduce in five fresh windowed Core launches (`pickle-njpe83ha`, `pickle-6xdjdrij`, `pickle-m55amdbu`, `pickle-f3_rfuik`, `pickle-k970ukyq`). All passed on the first attempt. The cause remains unknown. No gameplay changes; wind stays dormant.
 
 - Completed 10e wind balance and equipment verification on 17 December 2026 across three fresh worlds (25 sites, 125 histories), all four presets (Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%), 12 intermediate slider settings, separate Absent vs API-only/Off/Preset controls, battery shortfalls, Dubs Bad Hygiene wind pump capacity and live water delivery, and live Vanilla Furniture Expanded – Power advanced wind turbines alongside vanilla turbines and DBH. All six windowed RimWorld 1.7.5041 Pickle launches, 13,810 pure checks and the 10e analysis script passed with zero errors; reliability bands exceeded the 2 pp hold-out bar and are recommended omitted for 10f. No gameplay changes; wind remains dormant pending Gate C.
 
