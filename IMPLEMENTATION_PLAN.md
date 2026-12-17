@@ -2187,7 +2187,7 @@ Release build clean, 14 English keys verified. [First tab run](.local/pickle/pic
 
 **For the owner at Gate D.**
 2. **Off text.** With 10f-1, every existing installation starts with wind off, so most current players will read "Regional wind adjustment off" with no hint where to change it. Suggest "Regional wind is off. Turn it on in Local Weather's mod settings."
-3. **Belt label from the sign alone.** The belt score passes through zero near 10°, 23°, 37° and 59°. Tiles there read "Stronger" or "Weaker wind belt" for an effect near 0%. Suggest "Neutral" below about |0.1|.
+3. **Belt label from the sign alone.** The belt score passes through zero near 11°, 19°, 38° and 84°. Tiles there read "Stronger" or "Weaker wind belt" for an effect near 0%. Suggest "Neutral" below about |0.1|.
 4. **Season split for a weak monsoon.** At 31.6° N the tab shows "−1.0% in winter, +0.9% at peak monsoon" while the rain row above says "Wet and dry seasons uncertain". Suggest showing one year-round value when the two ends differ by under about 1 point. A value that rounds to zero prints as "+0.0%".
 5. **Plain words.** "Base speed" and "game units" follow the plan, but the owner wants this to read like a weather forecast at site selection. The prevailing direction also repeats Terrain's wind line, which the criteria require. Both are Gate D judgements.
 
