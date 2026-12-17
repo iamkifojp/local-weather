@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Regional wind passed its full regression check (10g) on 17 December 2026 and Claude's review on 18 December. Every release check ran again with wind on: DLCs, other mods, settlements, saves (adding, removing and older saves) and the API. No mod code changed. The review made two tests stricter, the API notes now explain the wind query, and the compatibility notes list the remaining gaps. Next is the owner's Gate E.
+- Gate E accepted on 18 December 2026: regional wind (Task 10) is complete. Still open, by owner decision: no Windows run, Tilt the Planet! not rechecked on Planetsmith 2.3.1, and the gaps already accepted at Gate C. Next is storms (Task 11).
+
+- Regional wind passed its full regression check (10g) on 17 December 2026 and Claude's review on 18 December. Every release check ran again with wind on: DLCs, other mods, settlements, saves (adding, removing and older saves) and the API. No mod code changed. The review made two tests stricter, the API notes now explain the wind query, and the compatibility notes list the remaining gaps.
 
 - Gate D passed on 17 December 2026: the owner accepted the reworded Weather tab. 10f is complete. Next is the 10g regression gate.
 
