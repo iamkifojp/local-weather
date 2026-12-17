@@ -2,48 +2,47 @@
 
 ## Round 3
 
-**18 December 2026 · Claude · awaiting Codex review. Gate A remains open.** The owner chose distribution **A**. On the owner's season-window measure, tying incident strength to ordinary variation raises the windows where half of short events clear 8 °C from 9 to 14 of 33. Tropical coasts stay low on it, at 16–21% of short heat waves. On the proposed same-date measure the tied rule reaches 80% of short events in all 33 windows, against 20 without it. **That result is expected, because the rule's slope was fitted on the same test.** An independent check on raw temperatures gives 28 of 33, with the lowest at 76%. The same-date measure, the 80% target and the tied rule are still proposals.
+**18 December 2026 · Claude · awaiting Codex review. Gate A remains open.** The owner chose distribution **A**, then replaced the fixed 8 °C margin with strength proportional to each place's ordinary variation. Calm tropical coasts get heat waves of about +4 °C and the most volatile interiors about +16 °C. Nothing exceeds vanilla's +17 and −20 °C. The first version of this section, with the withdrawn `8 + 8m` rule, is at commit `3015abe`.
 
 [All results](TEMPERATURE_ROUND3_TABLES.md) · [Replay](../tests/ReleaseChecks/temperature_round3.py) · [Site selection](../tests/ReleaseChecks/volatile_sites.py) · [Capture](../tests/Pickle.Steps/TemperatureExtremeSteps.cs)
 
-### What was tested
+### The model
 
 ```text
-belt     = clamp((abs(BeltLatitude) − 20) / 30, 0, 1)
-m        = (0.60 + 0.40 × Continentality) × (0.65 + 0.95 × belt)
-climate  = 17 °C heat or 20 °C cold × the 11a-4 factor
-tied     = max(climate, 8 + 8m)
+belt       = clamp((abs(BeltLatitude) − 20) / 30, 0, 1)
+m          = (0.60 + 0.40 × Continentality) × (0.65 + 0.95 × belt)     0.39 to 1.60
+heat wave  = +10m °C
+cold snap  = −(200 / 17)m °C, about −11.8m, keeping vanilla's 17 to 20 ratio
 ```
 
+m multiplies ordinary day-to-day variation and sets incident strength. It replaces the 11a-4 climate factor for heat waves and cold snaps, so the two can no longer drift apart.
+
 - **World.** 50.3% of settleable tiles are calm, 34.9% middle and 14.8% volatile on Core. With all DLCs the figures are 50.4%, 34.8% and 14.8%. Volatile tiles are 53% of tundra, 40% of boreal forest, 15% of desert and 10% of temperate forest on Core. No tile below 30° is volatile.
-- **New sites.** V1 inland desert (1.36×), V2 inland temperate forest (1.43×) and V3 inland boreal forest (1.59×). They are the most typical volatile tiles of their biomes with a summer maximum of at least 25 °C, chosen from tiles identical on both profiles. They close the round 2 gap, where no heat window was tested above 0.96×. They are world-level samples without a colony.
-- **Histories.** 18 noise histories at 18 sites. Both profiles gave identical site inputs.
-- **Measures.** Season compares the in-window peak with the 20-year ordinary extreme of the whole eligible window. Date compares departures from the normal for that hour and date, over the complete event, with the 20-year extreme departure from 168 h before the start to 168 h after the end.
+- **New sites.** V1 inland desert (1.36×), V2 inland temperate forest (1.43×) and V3 inland boreal forest (1.59×). They are the most typical volatile tiles of their biomes with a summer maximum of at least 25 °C, chosen from tiles identical on both profiles. They are world-level samples without a colony.
+- **Coverage.** 18 noise histories at 18 sites, 14 heat and 19 cold windows. Both profiles gave identical site inputs.
 
 ### Results
 
-Number of the 33 windows where the median history reaches the share of starts shown.
+Share of eligible starts that break a 20-year record. Each range covers the median history across windows.
 
-| Measure | Duration | Share | Climate strength | Tied strength |
-|---|---|---|---:|---:|
-| Same date | 36 h | 80% | 20 | 33 |
-| Same date | 84 h | 80% | 25 | 33 |
-| Season window | 36 h | 50% | 9 | 14 |
-| Season window | 84 h | 50% | 17 | 19 |
-| Raw temperature, independent check | 36 h | 80% | 20 | 28 |
-| Raw temperature, independent check | 84 h | 80% | 26 | 33 |
+| Record | Event | Proportional 36 h | Proportional 84 h | Vanilla 36 h |
+|---|---|---:|---:|---:|
+| Same date, departure from normal | Heat | 95–96% | 100% | 98–100% |
+| Same date, departure from normal | Cold | 99% | 100% | 100% |
+| Within a day, actual temperature | Heat | 93–97% | 99–100% | 98–100% |
+| Within a day, actual temperature | Cold | 98–99% | 100% | 100% |
+| Whole eligible season | Heat | 24–88% | 30–95% | 90–100% |
+| Whole eligible season | Cold | 38–92% | 41–96% | 74–99% |
 
-The raw check compares each complete event with the 20-year hottest or coldest hour from 24 h before its start to 24 h after its end. It includes the day–night cycle and seasonal drift, and played no part in choosing the slope. The five windows under 80% are site 2 cold, both at site 3 cold, 4a cold and site 7 heat, at 76–79%.
+- **Events mean the same thing everywhere.** Strength and ordinary variation share one multiplier, so the same-date shares are nearly equal at every site by design. Calibrating the one number, 10, sets how rare an event feels. The actual-temperature check includes the day–night cycle and seasonal drift and agrees.
+- **Whole-season records depend on the start date.** A heat wave far from midsummer rarely beats the hottest hour of the season, especially where heat waves are possible all year (sites 1 and 7, 24–32% at 36 h).
+- **Peaks come down.** The hottest heat-wave hour is 50.8 °C at site 1 (58.0 °C under the withdrawn rule), 57.0 °C at V1, 57.3 °C at V2 and 59.8 °C at V3. The rest is the site's own climate. Ordinary 20-year highs at V1 to V3 are already 43–44 °C, and site 1 averages 35.1 °C.
 
-- **Volatile heat waves are also too weak without the tied rule.** At V1, V2 and V3 the climate strength passes 69%, 62% and 50% of short events on the same-date measure. This corrects the round 2 review, which had only cold windows at volatile sites and blamed coasts alone.
-- **Where the tied rule adds strength, in °C.** Heat: site 3 11.2 → 15.5, site 2 10.3 → 13.0, V3 18.4 → 20.8, M1 14.1 → 15.8, site 7 9.7 → 11.2, V2 18.0 → 19.4, M2 16.3 → 17.5, V1 18.0 → 18.9, site 1 10.7 → 11.2. Cold: site 3 13.1 → 15.5, site 4a 13.6 → 15.9, site 2 12.1 → 13.0. Elsewhere the climate strength already exceeds it.
-- **Some harsh outcomes.** Under the tied rule the hottest hour of any heat wave is about 65 °C at V3 and 63 °C at V1 and V2. Their ordinary 20-year highs are 43–44 °C. Desert site 6 already reaches 63 °C with no change. No cap, by owner decision.
-- **The season measure depends heavily on the start date.** A start far from midsummer or midwinter has to beat a much hotter or colder part of the season. In 11a-4 even vanilla's +17 °C passed only 42–56% of long events at sites 1 and 7. The lowest median under the tied rule is 16% of short events, at 4a and site 7. If the season measure is kept, the tied rule does not meet it.
-- **Single histories vary.** The least favourable history for a window still passes 55% of short events (site 2 heat).
+### Volcanic winter · open
 
-**Volcanic winter.** Tying cold strength also scales volcanic winter here, which makes it at most 0.8 °C colder at sites 2, 3 and 4a. The coldest case is 4b, with a median winter trough of −62.4 °C. A cold snap during volcanic winter reaches −52 °C at 4b and V3. The owner's 8 °C rule covers heat waves and cold snaps only, so keeping volcanic winter at climate strength is the simpler choice. I recommend that.
+The 11a-4 climate factor no longer fits. At tropical coasts its −4.4 °C would outweigh a +4.0 °C heat wave, and at 4b, H2 and V1 to V3 its −7.2 to −7.9 °C exceeds vanilla's −7 °C. Scaling it the same way, at vanilla's 7 to 17 ratio, gives about −4.1m. That is −1.7 °C at tropical coasts and −6.6 °C at the most volatile sites. I recommend the proportional version. Both are in the tables. With it, a cold snap during volcanic winter reaches a median −47 °C at 4b and −48 °C at V3.
 
-**Limits.** V3 represents only the warm-summer part of volatile boreal forest, 319 tiles. All three new sites are fully inland at 42–50°, and no heat window was tested poleward of 50°. Offline replay of one development world. No live hook, storyteller frequency, survival, crop or confirmation-world evidence. The slope of 8 is rounded up from the 7.6–8.1 found in the round 2 review and confirmed on the new sites.
+**Limits.** V3 represents only the warm-summer part of volatile boreal forest, 319 tiles. All three new sites are fully inland at 42–50°, and no heat window was tested poleward of 50°. Offline replay of one development world. No live hook, storyteller frequency, survival, crop or confirmation-world evidence. Exposure and seasonal contrast no longer affect incident strength directly.
 
 ## Round 2
 

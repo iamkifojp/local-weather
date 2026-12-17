@@ -1,9 +1,13 @@
-"""Round 3: distribution A with incident strength tied to ordinary variation. Run from repository root
-after the two temperature-extremes captures. Two measures are reported side by side.
+"""Round 3: distribution A with incident strength proportional to ordinary variation. Run from repository
+root after the two temperature-extremes captures.
 
-Season window: peak within the eligible window against its 20-year ordinary extreme (the owner's measure).
-Same date (proposed): departure from the normal for that hour and date, over the complete event, against the
-20-year extreme departure from 168 h before the start to 168 h after the end, wrapping the year.
+A place with variation multiplier m gets 10m C of heat or 200/17 m C of cold, with no fixed margin. Vanilla's
++17 and -20 C run beside it. Each measure gives the share of eligible starts that break a 20-year record:
+
+Date: departure from the normal for that hour and date, over the complete event, against the extreme departure
+from 168 h before the start to 168 h after the end, wrapping the year.
+Raw: actual temperature over the complete event, against the record from 24 h before to 24 h after.
+Season: in-window peak against the extreme of the whole eligible window.
 """
 import json
 import sys
@@ -11,7 +15,7 @@ from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from statistics import median
 
-from incident_replay import (DURATIONS, EXPECTED_COVERAGE, EXPECTED_WORLD_SEED, MARGIN, PROFILES, ROOT,
+from incident_replay import (DURATIONS, EXPECTED_COVERAGE, EXPECTED_WORLD_SEED, PROFILES, ROOT,
                              YEAR, YEARS, factors, ramp, reconstruct, replay, windows, winter_summary)
 from temperature_contrast import census, inputs, summarize
 from temperature_variation import adjusted, ordinary
@@ -19,7 +23,12 @@ from volatile_sites import BIOMES, choose, load_candidates, option_a
 
 PAD = 168
 HEAT, COLD = 17, 20
-TIED_SLOPE = 8  # strength of at least MARGIN + 8m, aimed at 80% of short events on the same-date test
+PER_VARIATION = 10  # C of heat at vanilla-like variation. Cold keeps vanilla's 20:17 ratio
+RAW_PAD = 24
+# Volcanic winter cooling at full strength. The choice between the last two is open.
+WINTERS = dict(vanilla=lambda m, factor: 7,
+               climate=lambda m, factor: 7 * factor,
+               proportional=lambda m, factor: 7 * PER_VARIATION / HEAT * m)
 
 
 def sliding_max(values, width):
@@ -43,15 +52,15 @@ def references(noise, length, pad=PAD):
     return sliding_max(wrapped, length + 2 * pad)[:YEAR]
 
 
-def same_date(noise, hours, hot, length):
+def same_date(noise, hours, hot, length, pad=PAD):
     """Options for each eligible start as (gap, ramp weight), one for the plateau and one per ramp hour.
 
     Gap is the same-date record minus the departure at that hour, at variation 1x. Departures scale with the
-    multiplier m, so the strength a start needs is the smallest (m * gap + margin) / weight. See needed().
+    multiplier m, so the strength a start needs is the smallest m * gap / weight. See needed().
     """
     sign = 1 if hot else -1
     data = [sign * x for x in noise]
-    reference = references(data, length)
+    reference = references(data, length, pad)
     weights = ramp(length, 4.8)
     plateau = [i for i, w in enumerate(weights) if w == 1]
     edges = [(i, w) for i, w in enumerate(weights) if 0 < w < 1]
@@ -67,16 +76,16 @@ def same_date(noise, hours, hot, length):
 
 
 def needed(starts, multiplier):
-    return sorted(min((multiplier * gap + MARGIN) / w for gap, w in options) for options in starts)
+    return sorted(min(multiplier * gap / w for gap, w in options) for options in starts)
 
 
 def share(values, strength):
     return 100 * sum(v <= strength + 1e-9 for v in values) / len(values)
 
 
-def strengths(factor, multiplier, hot):
-    climate = (HEAT if hot else COLD) * factor
-    return dict(climate=climate, tied=max(climate, MARGIN + TIED_SLOPE * multiplier))
+def strengths(multiplier, hot):
+    full = HEAT if hot else COLD
+    return dict(vanilla=full, proportional=PER_VARIATION * full / HEAT * multiplier)
 
 
 def volatile_inputs(profile):
@@ -115,20 +124,25 @@ def task(args):
             for number, hours in enumerate(windows(season, hot), 1):
                 for length in DURATIONS:
                     need = needed(same_date(noise, hours, hot, length), m)
-                    for rule, strength in strengths(factor, m, hot).items():
+                    raw = needed(same_date(series, hours, hot, length, RAW_PAD), 1)
+                    for rule, strength in strengths(m, hot).items():
                         key = f"{label}{number}-{length}-{rule}"
-                        event = replay(series, hours, hot, strength, length)
+                        event = replay(series, hours, hot, strength, length, margin=0)
                         row[key + "-season"] = 100 * (1 - event["inside"]["below"] / event["inside"]["n"])
                         row[key + "-date"] = share(need, strength)
+                        row[key + "-raw"] = share(raw, strength)
                         edge = [v for v in (event["peak"], event["tail"]) if v is not None]
                         row[key + "-peak"] = max(edge) if hot else min(edge)
                 if not hot:
-                    for rule, strength in strengths(factor, m, False).items():
-                        event = replay(series, hours, False, strength, 84, 48)
+                    for rule, winter in WINTERS.items():
+                        # replay() gives winter 7/20 of the cold strength, so add only the difference here.
+                        strength = strengths(m, False)["vanilla" if rule == "vanilla" else "proportional"]
+                        extra = winter(m, factor) - 7 * strength / COLD
+                        event = replay([x - extra for x in series], hours, False, strength, 84, 48)
                         row[f"{label}{number}-stack-{rule}"] = min(
                             v for v in (event["peak"], event["tail"]) if v is not None)
-        for rule, strength in strengths(factor, m, False).items():
-            row[f"winter-{rule}"] = winter_summary(series, strength / COLD, 960)["trough"]
+        for rule, winter in WINTERS.items():
+            row[f"winter-{rule}"] = winter_summary(series, winter(m, factor) / 7, 960)["trough"]
     return code, out
 
 
@@ -152,12 +166,13 @@ def main():
         for code, out in pool.map(task, jobs, chunksize=1):
             for arm, row in out.items():
                 draws.setdefault(code, {}).setdefault(arm, []).append(row)
-    report = dict(margin=MARGIN, slope=TIED_SLOPE, histories=len(sources), sites={})
+    report = dict(per_variation=PER_VARIATION, histories=len(sources), sites={})
     for code, (tile, lat, inland, factor, _, _, _, _) in sites.items():
         m = option_a(dict(Continentality=inland, BeltLatitude=lat))
         report["sites"][code] = dict(
             tile=tile, latitude=lat, inland=inland, multiplier=m, climate_factor=factor,
-            heat=strengths(factor, m, True), cold=strengths(factor, m, False),
+            heat=strengths(m, True), cold=strengths(m, False),
+            winter={rule: f(m, factor) for rule, f in WINTERS.items()},
             arms={arm: summarize(rows) for arm, rows in draws[code].items()})
     report["census"] = {p: census(json.loads((ROOT / f"contrast-{p}.json").read_text())["Census"], option_a)
                         for p in PROFILES}

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 18 December 2026 · [Temperature variation round 3](docs/TEMPERATURE_VARIATION.md#round-3) tested the owner’s chosen distribution at 18 sites, including three new volatile ones. About 50% of settleable tiles are calm and 15% volatile. Tying heat-wave and cold-snap strength to ordinary variation raised the windows where half of short events beat the season record by 8 °C from 9 to 14 of 33. In an independent same-date check on raw temperatures, 28 of 33 reached 80%. The measure and rule await the owner's decision. Both windowed captures and 48 offline tests passed. Gameplay unchanged.
+- 18 December 2026 · [Temperature variation round 3](docs/TEMPERATURE_VARIATION.md#round-3) tested the owner’s chosen distribution at 18 sites, including three new volatile ones. About 50% of settleable tiles are calm and 15% volatile. The owner then replaced the fixed 8 °C margin: heat waves and cold snaps now scale with each place’s ordinary variation in the trial, from about +4 °C on tropical coasts to +16 °C in volatile interiors, never beyond vanilla. At least 93% of short events broke a 20-year record for the date at every site. Both windowed captures and 48 offline tests passed. Gameplay unchanged.
 
 - 18 December 2026 · [Temperature variation round 2](docs/TEMPERATURE_VARIATION.md#round-2) compared 15 sites across 15 noise histories. About 56% of settleable tiles were calm and 1.6% were volatile under the trial. Typical incidents often missed the local record margin. Both windowed captures and 42 offline tests passed. Gameplay unchanged.
 

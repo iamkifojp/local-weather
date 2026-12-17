@@ -55,12 +55,12 @@ def ramp(length, transition):
     return [min(1, age / transition, (length - age) / transition) for age in range(length)]
 
 
-def stats(values):
+def stats(values, margin=MARGIN):
     return dict(n=len(values), worst=min(values), median=median(values), best=max(values),
-                below=sum(x < MARGIN for x in values))
+                below=sum(x < margin for x in values))
 
 
-def replay(series, hours, hot, amplitude, length, stack_age=None):
+def replay(series, hours, hot, amplitude, length, stack_age=None, margin=MARGIN):
     # Orient cold temperatures downwards so max and positive exceedance work for both.
     sign = 1 if hot else -1
     data = [sign * x for x in series]
@@ -85,7 +85,7 @@ def replay(series, hours, hot, amplitude, length, stack_age=None):
             tails.append(max(event[count:]))
     return dict(ordinary=sign * ordinary, peak=sign * (ordinary + max(inside)),
                 tail=sign * max(tails) if tails else None, omitted=len(starts) - len(inside),
-                inside=stats(inside), complete=stats(complete), paired=stats(paired))
+                inside=stats(inside, margin), complete=stats(complete, margin), paired=stats(paired, margin))
 
 
 def winter_summary(base, scale, length):

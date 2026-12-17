@@ -4,7 +4,7 @@ import json
 from contrast_tables import interval
 from incident_replay import ROOT
 
-RULES = ("climate", "tied")
+RULES = ("vanilla", "proportional")
 
 
 def tables(report):
@@ -12,7 +12,7 @@ def tables(report):
     yield ""
     yield "[Interpretation and methods](TEMPERATURE_VARIATION.md#round-3)"
     yield ""
-    yield f"Medians [minimum, maximum] over {report['histories']} histories. Temperatures in °C. Climate is the 11a-4 strength. Tied is the larger of climate and {report['margin']} + {report['slope']}m, where m is the ordinary variation multiplier."
+    yield f"Medians [minimum, maximum] over {report['histories']} histories. Temperatures in °C. Proportional strength is {report['per_variation']}m for heat and {report['per_variation']*20/17:.1f}m for cold, where m is the ordinary variation multiplier. Vanilla is 17 and 20 everywhere."
     for profile, groups in report["census"].items():
         yield ""
         yield f"## Settleable tiles · {profile}"
@@ -39,30 +39,30 @@ def tables(report):
     yield ""
     yield "## Heat waves and cold snaps under A"
     yield ""
-    yield "Season and date give the percentage of eligible starts clearing 8 °C on each measure. Extreme is the hottest or coldest hour of any event, including its tail."
+    yield "Date, raw and season give the percentage of eligible starts that break a 20-year record on each measure. Strength is in °C. Extreme is the hottest or coldest hour of any event, including its tail."
     yield ""
-    yield "| Site | Window | × | Rule | Strength | Season 36 h | Season 84 h | Date 36 h | Date 84 h | Extreme 84 h |"
-    yield "|---|---|---:|---|---:|---:|---:|---:|---:|---:|"
+    yield "| Site | Window | × | Rule | Strength | Date 36 h | Date 84 h | Raw 36 h | Raw 84 h | Season 36 h | Season 84 h | Extreme 84 h |"
+    yield "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"
     for code, site in report["sites"].items():
         s = site["arms"]["A"]
-        for window in [k.split("-")[0] for k in s if k.endswith("-36-climate-date")]:
+        for window in [k.split("-")[0] for k in s if k.endswith("-36-vanilla-date")]:
             for rule in RULES:
                 size = site["heat" if window[0] == "H" else "cold"][rule]
-                cells = [interval(s[f"{window}-{n}-{rule}-{m}"], 0) for m in ("season", "date") for n in (36, 84)]
+                cells = [interval(s[f"{window}-{n}-{rule}-{m}"], 0) for m in ("date", "raw", "season") for n in (36, 84)]
                 yield (f"| {code} | {window} | {site['multiplier']:.2f} | {rule} | {size:.1f} | " + " | ".join(cells)
                        + f" | {interval(s[f'{window}-84-{rule}-peak'])} |")
     yield ""
     yield "## Volcanic winter under A"
     yield ""
-    yield "Lowest hour of a 40-day winter alone, and of an 84 h cold snap starting 48 h into a winter. Tied also scales the winter. A dash means no cold-snap window."
+    yield "Lowest hour of a 40-day winter alone, and of an 84 h cold snap starting 48 h into a winter. Cooling is the full winter offset in °C. The vanilla row uses vanilla cold snaps, the others proportional ones. Climate keeps the 11a-4 winter strength. A dash means no cold-snap window."
     yield ""
-    yield "| Site | Rule | Winter alone | With cold snap |"
-    yield "|---|---|---:|---:|"
+    yield "| Site | Winter rule | Cooling | Winter alone | With cold snap |"
+    yield "|---|---|---:|---:|---:|"
     for code, site in report["sites"].items():
         s = site["arms"]["A"]
-        for rule in RULES:
+        for rule, cooling in site["winter"].items():
             stack = [interval(v) for k, v in s.items() if k.endswith(f"-stack-{rule}")]
-            yield f"| {code} | {rule} | {interval(s[f'winter-{rule}'])} | {' / '.join(stack) or '—'} |"
+            yield f"| {code} | {rule} | {cooling:.1f} | {interval(s[f'winter-{rule}'])} | {' / '.join(stack) or '—'} |"
 
 
 if __name__ == "__main__":

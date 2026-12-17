@@ -2,7 +2,7 @@ import math
 import random
 import unittest
 
-from incident_replay import MARGIN, YEAR, YEARS, ramp
+from incident_replay import YEAR, YEARS, ramp
 from temperature_round3 import needed, same_date, share, sliding_max, strengths
 from volatile_sites import choose, option_a
 
@@ -38,20 +38,23 @@ class RoundThreeTests(unittest.TestCase):
                             continue
                         record = max(sign * noise[y * YEAR + (h + k) % YEAR]
                                      for y in range(YEARS) for k in range(-168, length + 168))
-                        expected.append(min((1.4 * (record - sign * noise[start + k]) + MARGIN) / w
+                        expected.append(min(1.4 * (record - sign * noise[start + k]) / w
                                             for k, w in enumerate(weights) if w))
                 actual = needed(same_date(noise, hours, hot, length), 1.4)
                 for x, y in zip(sorted(expected), actual, strict=True):
                     self.assertAlmostEqual(x, y)
 
-    def test_constant_weather_needs_only_the_margin(self):
-        need = needed(same_date([0.] * (YEAR * YEARS), [10, 500], True, 36), 1.)
-        self.assertEqual(set(need), {MARGIN})
-        self.assertEqual((share(need, 8), share(need, 7.9)), (100, 0))
+    def test_share_counts_records_reached(self):
+        self.assertEqual(needed([[(2., 1), (1., .25)], [(4., 1)]], .5), [1., 2.])
+        self.assertEqual((share([1., 2.], 1.), share([1., 2.], 2.), share([1., 2.], .9)), (50, 100, 0))
 
-    def test_tied_strength_never_weakens_climate(self):
-        self.assertEqual(strengths(1.1, .5, True)["tied"], 17 * 1.1)
-        self.assertEqual(strengths(.5, 1., True), dict(climate=8.5, tied=16.))
+    def test_strength_is_proportional_and_below_vanilla(self):
+        self.assertAlmostEqual(strengths(.4, True)["proportional"], 4)
+        self.assertAlmostEqual(strengths(.85, False)["proportional"], 10)
+        for lat, inland in ((0, 0), (45, 1), (90, 1)):
+            for hot in (True, False):
+                sizes = strengths(option_a(tile(lat, inland)), hot)
+                self.assertLess(sizes["proportional"], sizes["vanilla"])
 
     def test_choice(self):
         pool = [tile(40, 1, 3), tile(-42, 1, 2), tile(44, 1, 1), tile(42, 1, 9, summer=20.), tile(5, 1, 8)]
