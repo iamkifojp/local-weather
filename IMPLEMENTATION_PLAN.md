@@ -2397,7 +2397,7 @@ No errors, and no leftover mod links. The consumer present and absent runs were 
 - **Not yet accepted:** no Windows run, and Tilt the Planet! not rerun on Planetsmith 2.3.1 (not installed here; regional wind doesn't touch the solar offset).
 - **Accepted at Gate C, still open:** the whole-mod 1% tick target, the battery shortfall model, one-world DBH and VFE Power, VFE Power's 1.6 assembly and 1 of 25 southern sites.
 - **Watched:** the one-off `settings` failure from 10f (`pickle-rvn404t5`) didn't recur in 5 launches. Its cause is still unknown, and the new precondition will say more if it returns.
-- **Not pushed:** `main` is ahead of `origin/main` (`cf73839`) by the 10g commit and this review.
+- **Push:** pushed after Gate E (see below).
 - **Later tasks:** storms (Task 11), filters, then Simplified Chinese and Japanese (Task 13). Release stays on hold.
 
 **Next.** Owner decides Gate E: accept Task 10 and the two new gaps above.
@@ -2411,7 +2411,7 @@ No errors, and no leftover mod links. The consumer present and absent runs were 
 - **Carried from Gate C:** the whole-mod 1% tick target stays inconclusive; the battery shortfall model is not checked against the game and is not shown to players; DBH and VFE Power wind checked on one world, with VFE Power's 1.6 assembly; 1 of 25 wind sites southern.
 - **Watched:** the one-off `settings` failure from 10f (`pickle-rvn404t5`), cause unknown. The precondition added in 10g reports the state if it returns.
 
-**Not pushed.** `main` is ahead of `origin/main` (`cf73839`) by the 10g, review and Gate E commits. Push needs the owner's go-ahead.
+**Pushed.** At the owner's request, `main` was pushed to `origin/main` at `2e6d1dd` on 18 December 2026, including the 10g, review and Gate E commits.
 
 **Next.** Task 11 (storms) is the next task group, then filter support, then Task 13 translation. Release stays on hold.
 
