@@ -1266,7 +1266,7 @@ public static partial class WindSurveySteps
                 }
 
                 // Remove the test transform and exercise the real map cache and Harmony hook.
-                float savedStrength = TileWindFactor.Strength;
+                float? savedOverride = TileWindFactor.Override;
                 try
                 {
                     TileWindFactor.Strength = k;
@@ -1277,7 +1277,7 @@ public static partial class WindSurveySteps
                 }
                 finally
                 {
-                    TileWindFactor.Strength = savedStrength;
+                    TileWindFactor.Override = savedOverride;
                 }
                 continue;
             }

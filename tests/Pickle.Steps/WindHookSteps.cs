@@ -47,7 +47,7 @@ public static class WindHookSteps
     [AfterScenario("@wind-hook")]
     public static void RestoreSettings()
     {
-        TileWindFactor.Strength = 0f;
+        TileWindFactor.ClearOverride();
         if (settingsBefore == null)
             return;
         LocalWeatherSettings settings = LocalWeatherMod.Settings;
@@ -63,7 +63,8 @@ public static class WindHookSteps
         LocalWeatherSettings settings = LocalWeatherMod.Settings;
         foreach (var (field, value) in settingsBefore!)
             ctx.Assert(Equals(field.GetValue(settings), value), $"Setting {field.Name} was not restored.");
-        ctx.Assert(TileWindFactor.Strength == 0f, "Regional wind should be dormant again.");
+        ctx.Assert(TileWindFactor.Override == null && TileWindFactor.Strength == settings.EffectiveWindStrength,
+            "Regional wind should follow the restored settings again, with no test override left.");
     }
 
     [Given("a disposable colony for the wind hook", TimeoutSeconds = 180)]
@@ -128,7 +129,7 @@ public static class WindHookSteps
                 $"{label}: capabilities {active}.");
             ctx.Require(LocalWeatherAPI.TryGetWind(map, out WindSample wind), $"{label}: no wind sample.");
             float factor = expected > 0f ? TileWindFactor.ForMap(map, wind.SampleAbsTick, expected) : 1f;
-            ctx.Assert(wind.RegionalWindEnabled == expected > 0f && wind.RegionalFactor.Bits() == factor.Bits() &&
+            ctx.Assert(wind.RegionalWindEnabled == expected > 0f && wind.HasRegionalInputs && wind.RegionalFactor.Bits() == factor.Bits() &&
                 wind.ObservedWindSpeed.Bits() == map.windManager.WindSpeed.Bits() && wind.SampleAbsTick == GenTicks.TicksAbs,
                 $"{label}: sample {wind}, factor {factor}, map speed {map.windManager.WindSpeed}.");
         }
@@ -154,6 +155,15 @@ public static class WindHookSteps
                     (int)MathF.Round(sample.PrevailingFromDegrees / 45f) % 8 == terrain!.Value.FromOctant)),
                 $"Prevailing direction {sample.PrevailingFromDegrees} does not match Terrain's {terrain?.FromOctant}.");
             ctx.Assert(!LocalWeatherAPI.TryGetWind(null, out _), "No map should give no sample.");
+
+            // The one-time warning: silent on this valid surface map and off the root surface, and names each cause.
+            ctx.Assert(TileWindFactor.MissingInputsReason(map.Tile) == null, "A valid surface map should have inputs.");
+            ctx.Assert(TileWindFactor.MissingInputsReason(false, false, false) == null &&
+                TileWindFactor.MissingInputsReason(true, false, true) == "root surface not found" &&
+                TileWindFactor.MissingInputsReason(true, true, false) == "Planetsmith climate cache not valid" &&
+                TileWindFactor.MissingInputsReason(true, false, false)!.Contains("root surface not found") &&
+                TileWindFactor.MissingInputsReason(true, true, true) == null,
+                "The warning should skip other layers and name whichever check failed.");
             Log.Message($"[Local Weather test] wind sample {sample}.");
         }
         finally

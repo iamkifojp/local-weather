@@ -43,12 +43,13 @@ public readonly record struct Modifiers(
 /// Wind on a map. The prevailing direction is Planetsmith's year-round wind for the tile, given as the compass
 /// bearing it blows from (degrees clockwise from north). It is not the wind blowing at this moment. RimWorld has no
 /// instantaneous direction. ObservedWindSpeed is the game's current map wind in its own units, after weather and
-/// every adjustment, Local Weather's included. RegionalFactor is the multiplier Local Weather intends for the base
-/// wind at SampleAbsTick: 1 when regional wind is off or has no inputs.
+/// every adjustment, Local Weather's included. HasRegionalInputs says whether Planetsmith's climate gives this tile
+/// a regional factor at all. RegionalFactor is the multiplier Local Weather intends for the base wind at
+/// SampleAbsTick: 1 when regional wind is off or the inputs are missing.
 /// </summary>
 public readonly record struct WindSample(
     int SampleAbsTick, bool HasPrevailingDirection, float PrevailingFromDegrees,
-    bool RegionalWindEnabled, float RegionalFactor, float ObservedWindSpeed);
+    bool RegionalWindEnabled, bool HasRegionalInputs, float RegionalFactor, float ObservedWindSpeed);
 
 /// <summary>Versioned, read-only weather queries. Call game-object queries on the game's main thread.</summary>
 public static class LocalWeatherAPI
@@ -144,9 +145,10 @@ public static class LocalWeatherAPI
 
         bool hasDirection = TileWindReader.TryGetFromHeading(map!.Tile, out float from);
         float k = WindSpeedPatch.IsActive ? TileWindFactor.ActiveStrength : 0f;
-        float factor = k > 0f ? TileWindFactor.ForMap(map, sample.SampleAbsTick, k) : 1f;
+        bool hasInputs = TileWindFactor.TryGetScores(map.Tile, out _);
+        float factor = k > 0f && hasInputs ? TileWindFactor.ForMap(map, sample.SampleAbsTick, k) : 1f;
         wind = new WindSample(sample.SampleAbsTick, hasDirection, hasDirection ? from : float.NaN,
-            k > 0f, factor, sample.WindSpeed);
+            k > 0f, hasInputs, factor, sample.WindSpeed);
         return true;
     }
 }
