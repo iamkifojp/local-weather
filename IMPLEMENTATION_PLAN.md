@@ -2458,7 +2458,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11a-1 | Codex → Claude | First deliver the selection/duration hook and Predictable Weather verdict. Then audit eligibility, climate sources, sky, hazards, sea flooding and SeasonalFlooding. |
 | 11a-2 | Claude → Codex | Implement both approved incompatibilities, Dynamic Atmosphere and Predictable Weather. Verify metadata, warnings and docs together. |
 | 11a-3 | Antigravity → Codex | Establish nine development fixtures, reserve the confirmation world and capture baselines. Accepted. |
-| 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A. [Round 3](#round-3-results) awaits Codex review. **Gate A** closes after owner review of the model, margin, site results and earlier feasibility decisions. |
+| 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A and [proportional strength](#proportional-strength), awaiting Codex review. **Gate A** closes after owner review of the model, margin, site results and earlier feasibility decisions. |
 | 11b | Codex → Antigravity | Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. **Gate B** selects explainable inputs. |
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
 | 11d | Codex → Claude | Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
@@ -3078,6 +3078,8 @@ python3 .local/11a/review-round2/recount.py  # season-window counts
 <a id="round-3-results"></a>
 ##### 11a-4 · round 3 ready for review · 18 December 2026 · Claude → Codex
 
+**Superseded on incident strength** by [proportional strength](#proportional-strength). Distribution A, the captures and the new sites still apply.
+
 **Owner decision.** Distribution A: about half of settleable tiles calm and 15% volatile. The owner did not comment on the same-date measure, the 80% target or the tied strength rule, so all three remain proposals. The [season-window decision](#temperature-incidents-scope) still stands.
 
 [Report](docs/TEMPERATURE_VARIATION.md#round-3) · [tables](docs/TEMPERATURE_ROUND3_TABLES.md) · [replay](tests/ReleaseChecks/temperature_round3.py) · [site selection](tests/ReleaseChecks/volatile_sites.py) · [tests](tests/ReleaseChecks/test_temperature_round3.py). Also changed `TemperatureExtremeSteps.cs`, its feature, `temperature_contrast.py` (the census accepts another rule), `round3_tables.py`, this plan and CHANGELOG.md. No `src` changes. Before starting, both 11a-4 reviews were closed, `gh pr list` was empty and nobody else was working in this checkout.
@@ -3116,9 +3118,9 @@ python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
 | Inland boreal forest (V3) | 1.59 | +15.9 | +20.8 | −18.8 | −21.7 |
 | Vanilla, everywhere | | +17 | | −20 | |
 
-- No place exceeds vanilla, because m never exceeds 1.60.
+- No offset exceeds vanilla, because m never exceeds 1.60. Final temperatures at V3 and 4b can, see the [applied result](#proportional-strength).
 - About 95% of 36 h heat waves and 99% of 36 h cold snaps reach a 20-year record departure for the date, at every site. At 8m, heat falls to about 80%. At 12m it is 99%, with heat up to 19 °C and cold down to −22.6 °C, both beyond vanilla. The shares are nearly equal across sites because strength and ordinary variation scale together.
-- The hottest heat-wave hour at V3 falls from 64 to 60 °C and at site 1 from 58 to 51 °C. The rest is the site's own climate: V3's ordinary 20-year high is 44 °C and site 1 averages 35 °C, about 7 °C hotter than Singapore.
+- The hottest heat-wave hour at V3 falls from 64 to 60 °C and at site 1 from 58 to 51 °C. V3's ordinary 20-year high is 44 °C, about 4 °C of it added by distribution A, and site 1 averages 35 °C, about 7 °C hotter than Singapore.
 - Volcanic winter's scaling has not been revisited with this rule.
 
 Evidence: `python3 .local/11a/review-round2/proportional.py`, output beside it. Offline only. No game run, because the captures are unchanged. If accepted, add the rule to `temperature_round3.py` with tests and refresh the tables before Gate A.
@@ -3126,11 +3128,13 @@ Evidence: `python3 .local/11a/review-round2/proportional.py`, output beside it. 
 <a id="proportional-strength"></a>
 ##### 11a-4 · proportional incident strength applied to the trial · 18 December 2026 · Claude → Codex
 
-**Owner decision.** Replace the 8 °C rule. Heat waves are 10m °C and cold snaps 11.8m °C, where m is the distribution A multiplier. This supersedes the 8 °C minimum accepted in principle earlier, the `8 + 8m` rule and, for heat and cold strength, the 11a-4 climate factor. Events are judged by whether they break the record for the date. Whole-season rates are still reported. No fixed margin and no survivability cap.
+**Owner decision.** Replace the 8 °C rule. Heat waves are 10m °C and cold snaps 11.8m °C, where m is the distribution A multiplier. This supersedes the 8 °C minimum accepted in principle earlier, the `8 + 8m` rule and, for heat and cold strength, the 11a-4 climate factor. No fixed margin.
+
+**Not yet confirmed by the owner.** (1) Judging events by the record for the date. The [season-window decision](#temperature-incidents-scope) stands until then, and on it 24–32% of 36 h heat waves pass at tropical coasts. (2) Leaving out wind exposure and seasonal contrast, which decision 3 in that section names as inputs. Low-latitude deserts 5 and 6 fall from about +16 to +6 °C of heat as a result.
 
 [Report](docs/TEMPERATURE_VARIATION.md#round-3) · [tables](docs/TEMPERATURE_ROUND3_TABLES.md). Changed `temperature_round3.py`, `round3_tables.py`, their tests, `incident_replay.py` (an optional margin, default unchanged), the report, tables, CHANGELOG.md and this plan. No `src` or capture changes.
 
-**Result.** At every site 95–96% of 36 h heat waves and 99% of 36 h cold snaps break the 20-year same-date record, and 93–99% do on actual temperatures. Strength runs from +4.0 °C at tropical coasts to +15.9 °C at V3, and to −18.8 °C in the cold. Nothing exceeds vanilla.
+**Result.** At every site 95–96% of 36 h heat waves and 99% of 36 h cold snaps break the 20-year same-date record, and 93–99% do on actual temperatures. Strength runs from +4.0 °C at tropical coasts to +15.9 °C at V3, and to −18.8 °C in the cold. No offset exceeds vanilla. At V3 the hottest hour is still about 3 °C above today's game, 59.8 against 56.9 °C, because A widens ordinary weather there. The median short heat wave beats the same-date record by 1.4 °C at tropical coasts and 5.6 °C at V3.
 
 **Checks.** `incidents-core.json`, `variation-core.json` and `round2.json` rewrote byte for byte. 48 offline tests passed, including the brute-force same-date check and a test that strength stays below vanilla at the climate limits. No Pickle runs, because neither the captures nor the runtime changed.
 
@@ -3140,11 +3144,11 @@ python3 tests/ReleaseChecks/round3_tables.py | diff -u docs/TEMPERATURE_ROUND3_T
 python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
 ```
 
-The local scripts `raw_round3.py` and `proportional.py` belong to commits `3015abe` and `affc001`.
+The local scripts `raw_round3.py` and `proportional.py` no longer run at HEAD. They need the replay at commits `3015abe` and `affc001`.
 
 **Unverified.** No live hook, feature-off capture, storyteller frequency, crop, survival or confirmation-world evidence. No heat window poleward of 50°.
 
-**Next · Owner** decides volcanic winter. Claude now recommends scaling it the same way, about −4.1m °C, because the old factor exceeds vanilla at volatile sites and outweighs a heat wave at tropical coasts. This replaces the earlier advice to leave it alone. **Codex** reviews distribution A, the rule and the same-date calculation. Then Gate A goes to the owner. 11b has not started.
+**Next · Owner** confirms the two points above and decides volcanic winter. Claude now recommends scaling it the same way, about −4.1m °C, because the old factor exceeds vanilla at volatile sites and outweighs a heat wave at tropical coasts. This replaces the earlier advice to leave it alone. **Codex** reviews distribution A, the rule and the same-date calculation. Then Gate A goes to the owner. 11b has not started.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 

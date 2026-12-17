@@ -39,18 +39,20 @@ def tables(report):
     yield ""
     yield "## Heat waves and cold snaps under A"
     yield ""
-    yield "Date, raw and season give the percentage of eligible starts that break a 20-year record on each measure. Strength is in °C. Extreme is the hottest or coldest hour of any event, including its tail."
+    yield "Date, raw and season give the percentage of eligible starts that break a 20-year record on each measure. Strength is in °C. Beats by is how far the median 36 h event passes the same-date record. Extreme is the hottest or coldest hour of any event, including its tail. The game row uses vanilla incidents on vanilla variation, with Balanced day–night swing."
     yield ""
-    yield "| Site | Window | × | Rule | Strength | Date 36 h | Date 84 h | Raw 36 h | Raw 84 h | Season 36 h | Season 84 h | Extreme 84 h |"
-    yield "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"
+    yield "| Site | Window | × | Rule | Strength | Date 36 h | Date 84 h | Raw 36 h | Raw 84 h | Season 36 h | Season 84 h | Beats by | Extreme 84 h |"
+    yield "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
     for code, site in report["sites"].items():
         s = site["arms"]["A"]
         for window in [k.split("-")[0] for k in s if k.endswith("-36-vanilla-date")]:
+            game = interval(site["arms"]["vanilla"][f"{window}-game-peak"])
+            yield f"| {code} | {window} | 1.00 | game | {17 if window[0] == 'H' else 20:.1f} |" + " |" * 7 + f" {game} |"
             for rule in RULES:
                 size = site["heat" if window[0] == "H" else "cold"][rule]
                 cells = [interval(s[f"{window}-{n}-{rule}-{m}"], 0) for m in ("date", "raw", "season") for n in (36, 84)]
                 yield (f"| {code} | {window} | {site['multiplier']:.2f} | {rule} | {size:.1f} | " + " | ".join(cells)
-                       + f" | {interval(s[f'{window}-84-{rule}-peak'])} |")
+                       + f" | {s[f'{window}-36-{rule}-by'][0]:.1f} | {interval(s[f'{window}-84-{rule}-peak'])} |")
     yield ""
     yield "## Volcanic winter under A"
     yield ""

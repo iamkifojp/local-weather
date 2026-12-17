@@ -119,6 +119,12 @@ def task(args):
         row = {k: stats[k] for k in ("day_change", "low", "high", "hot_days", "freezing", "severe")}
         out[arm] = row
         if arm == "vanilla":
+            # Vanilla incidents on vanilla variation, to compare peaks with today's game.
+            for hot, label in ((True, "H"), (False, "C")):
+                for number, hours in enumerate(windows(season, hot), 1):
+                    event = replay(series, hours, hot, HEAT if hot else COLD, 84)
+                    edge = [v for v in (event["peak"], event["tail"]) if v is not None]
+                    row[f"{label}{number}-game-peak"] = max(edge) if hot else min(edge)
             continue
         for hot, label in ((True, "H"), (False, "C")):
             for number, hours in enumerate(windows(season, hot), 1):
@@ -130,6 +136,7 @@ def task(args):
                         event = replay(series, hours, hot, strength, length, margin=0)
                         row[key + "-season"] = 100 * (1 - event["inside"]["below"] / event["inside"]["n"])
                         row[key + "-date"] = share(need, strength)
+                        row[key + "-by"] = strength - median(need)
                         row[key + "-raw"] = share(raw, strength)
                         edge = [v for v in (event["peak"], event["tail"]) if v is not None]
                         row[key + "-peak"] = max(edge) if hot else min(edge)
