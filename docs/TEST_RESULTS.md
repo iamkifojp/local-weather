@@ -12,6 +12,30 @@
 
 ---
 
+## Task 10 regional wind regression gate (10g) · 17 December 2026
+
+Antigravity ran the gate and Claude reviewed it on 18 December 2026. Full record, including every run ID: [10g in the plan](../IMPLEMENTATION_PLAN.md#10g-regression-gate).
+
+**Setup.** macOS arm64, windowed 1280×820, RimWorld `1.7.5041 rev1065`, Harmony `3.0.5.0`, Planetsmith `2.3.1` (`3773634615`), RimLogging `3733484696`, Pickle `3791648678`, runner seed `5122`. Regional wind on unless a row says otherwise. Runs and profiles are under `.local/wind/10g/`.
+
+**Result.** 60 windowed launches. 58 passed. Two failed on test assumptions that predated wind (preset capabilities and the order of a test pin), and both passed after the test fix. Three runs were repeated after Claude's review tightened two tests, and all passed. No Local Weather errors in any passing run. Release builds had 0 warnings, the 13,810 offline checks passed and `weather_sanity.py` matched its baseline.
+
+| Area | Result |
+|---|---|
+| Production boots without Pickle | Existing profile: Local Weather started once with no errors. Fresh profile: regional wind turned on and saved. |
+| First-run wind choice | Fresh profile on, existing profile off, unknown profile left without a settings file. `settings.feature` passed 5 launches in a row. |
+| Core suite | 11/11, plus season notices, wind direction, wind cost (0 bytes allocated), weather fixtures and wider presets, and the Weather tab on a migrated profile. |
+| Regional wind in play | Two surface maps get different factors. Wind off is bit for bit the game's own wind. After switching worlds the factor follows the new world. Survey, trial, Atmosphere Overhaul, 10e balance, DBH and VFE Power wind features all passed again. |
+| API consumer | A separate test mod bound v1 with and without Local Weather. It saw the wind flags and read the same factor as the API on real maps. |
+| Settlement parity | 8 launches and 5 comparisons, identical bit for bit across Core, Location Matters (default and zeroed Temperate Forest) and Planetsmith - Settlements Addon 1.0.1. |
+| Saves | Older Core-only save: neutral wind, and the missing-inputs warning appeared exactly once. Adding Local Weather to a three-map save: rain, fog, temperature and wind all active. Removal from Core, Location Matters and Odyssey orbit and pocket saves: clean. |
+| DLCs | Odyssey 5/5 (orbit and pocket wind neutral, no warning), Anomaly 2/2, all five DLCs 3/3, Royalty, Ideology and Biotech alone 3/3 each. |
+| Other mods | Atmosphere Overhaul and Seasonal Weather notices, DBH, Location Matters with DBH, Alpha Biomes with Weather Reimagined, Predictable Weather and Dynamic Atmosphere passed, the last two each with one expected skip. |
+
+**Not run.** `wind-energy` and `wind-ticks` (their measurements were accepted at Gates B and C), the long weather matrix and paired survival runs (the wind hook doesn't touch weather odds or the solar offset), the real-pointer run (it takes over the mouse), Tilt the Planet! (not installed on this Mac) and Windows.
+
+---
+
 ## Planetsmith 2.2.0 rerun · 14 December 2026
 
 Game runs in this section used the 1.7 Workshop DLL for Planetsmith 2.2.0, matched to checkout `1ca627b`, whenever Planetsmith was enabled. The original runs in the numbered sections used Planetsmith 2.0.1 (`63a723e`) when enabled. The pure tests, Python comparisons and Core-only legacy save creation used no Planetsmith DLL.
@@ -381,3 +405,4 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" 
 - Multi-year continuous map simulation relies on deterministic `WeatherDecider` stepping (`60d` / `300d` / `600d`) and paired `48h` real-tick windows (`Midsummer`, `AutumnShoulder`) rather than multi-year real-time play.
 - Off-main-thread caravan camp/settle map creation remains code-inspected rather than live-tested.
 - Steam Workshop `About/Preview.png` and gallery media belong to `showcase-capture` (deferred to owner/capture phase).
+- **Regional wind (10g):** no Windows run. Tilt the Planet! not rerun on Planetsmith 2.3.1. The whole-mod 1% tick target stays inconclusive (deferred at Gate C). The battery shortfall estimate is not checked against the game, so it is not shown to players. DBH and VFE Power wind ran on one world, VFE Power loaded its 1.6 assembly, and only 1 of 25 wind sites was southern. The one-off `settings` failure from 10f did not recur in five launches, and its cause is still unknown.

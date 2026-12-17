@@ -6,24 +6,24 @@ Package ID: `iamkifojp.planetsmithlocalweather` (RimWorld 1.7)
 
 ## Overview
 
-`LocalWeatherAPI` provides read-only, immutable snapshots of Planetsmith-derived tile climate traits, seasonal phase, live outdoor conditions, and active Local Weather modifiers.
+`LocalWeatherAPI` provides read-only, immutable snapshots of Planetsmith-derived tile climate traits, seasonal phase, live outdoor conditions, active Local Weather modifiers and wind.
 
-- **Main-thread rule:** Every query that reads RimWorld game objects or `PlanetsmithClimateCache` (`TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers`) must be called on RimWorld's main thread (`UnityData.IsInMainThread`).
+- **Main-thread rule:** Every query that reads RimWorld game objects or `PlanetsmithClimateCache` (`TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers`, `TryGetWind`) must be called on RimWorld's main thread (`UnityData.IsInMainThread`).
 - **Zero-side-effect guarantee:** Queries never allocate or log during normal lookups, never draw from `Verse.Rand`, never trigger world generation, and never call the patched `WeatherDecider.CurrentWeatherCommonality` method.
 - **No permanent negative caching:** If a query returns `false` (for example, too early during world generation), retry later once `Find.World` and Planetsmith's climate cache are ready.
-- **`API only` preset:** Selecting `API only` disables all gameplay weather/temperature changes and player-facing UI additions while keeping `TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, and `TryGetModifiers` active (`Modifiers` reports `WeatherFactor = 1f` and `DailySwingFactor = 1f`). The reason is usually `FactorReason.FeatureOff`. A weather Local Weather never adjusts, such as `Clear`, reports `WeatherNotAdjusted` whatever the settings.
+- **`API only` preset:** Selecting `API only` disables all gameplay weather/temperature changes and player-facing UI additions while keeping `TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers` and `TryGetWind` active (`Modifiers` reports `WeatherFactor = 1f` and `DailySwingFactor = 1f`, and `WindSample` reports `RegionalWindEnabled = false` with `RegionalFactor = 1f`). The reason is usually `FactorReason.FeatureOff`. A weather Local Weather never adjusts, such as `Clear`, reports `WeatherNotAdjusted` whatever the settings.
 
 ## Safe Load Timing
 
-| Stage | `TryGetTileClimate` | `TryGetSeason` | `TryGetConditions` / `TryGetModifiers` |
+| Stage | `TryGetTileClimate` | `TryGetSeason` | `TryGetConditions` / `TryGetModifiers` / `TryGetWind` |
 |---|---|---|---|
 | Before `World` exists (main menu) | `false` | `false` | `false` |
 | During `BiomePass` in worldgen | `false` (climate cache not yet populated) | Not guaranteed. It can return `true` with only the seasonal phase, so check `HasSummerPhase` and `HasPotentialRainFactor` | `false` |
 | First NPC settlement (`TileFinder.RandomSettlementTileFor`) & post-worldgen | `true` (all 11 `ClimateFields` when Planetsmith generated the world) | `true` (climate data is enough; check `HasSummerPhase`) | `false` until a surface map is initialized |
 | Initialized surface colony map | `true` | `true` | `true` |
-| Orbital map (`Orbit` layer) | `false` | `false` | `TryGetConditions`: `false`; `TryGetModifiers`: `true` with neutral `1f` factors |
-| Pocket map (`map.IsPocketMap`) | `N/A` (invalid tile) | `N/A` | `TryGetConditions`: `false`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.PocketMap`) |
-| Legacy save created without Planetsmith | `false` | `true` with the season phase only (`HasPotentialRainFactor = false`), or `false` where the tile has almost no seasonal temperature change | `TryGetConditions`: `true`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.ClimateUnavailable`) |
+| Orbital map (`Orbit` layer) | `false` | `false` | `TryGetConditions` and `TryGetWind`: `false`; `TryGetModifiers`: `true` with neutral `1f` factors |
+| Pocket map (`map.IsPocketMap`) | `N/A` (invalid tile) | `N/A` | `TryGetConditions` and `TryGetWind`: `false`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.PocketMap`) |
+| Legacy save created without Planetsmith | `false` | `true` with the season phase only (`HasPotentialRainFactor = false`), or `false` where the tile has almost no seasonal temperature change | `TryGetConditions`: `true`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.ClimateUnavailable`); `TryGetWind`: `true` with `HasRegionalInputs = false` and `RegionalFactor = 1f` |
 
 > On Planetsmith 2.2.0, the settlement timing probe sampled both queries on three fixed seeds. During `BiomePass`, the season query returned a phase without a potential rain factor. At first NPC placement it returned both values. The probe observed no RNG drift.
 
@@ -41,7 +41,11 @@ public static CapabilitySnapshot Capabilities { get; }
 - `CapabilitySnapshot(WeatherCapabilities Supported, WeatherCapabilities Active)`
 - `WeatherCapabilities` flags:
   - Queries: `TileClimate`, `Seasons`, `Conditions`, `Modifiers` (always active in v1)
+  - Queries: `Wind` (the `TryGetWind` query, added within v1; always active)
   - Gameplay features: `SeasonalRain`, `CoastalFog`, `DailyTemperature` (active when both the player setting and its Harmony hook are enabled)
+  - Gameplay feature: `RegionalWind` (added within v1; active when the player has regional wind on, the strength is above zero and the wind hook is installed)
+
+`Wind` and `RegionalWind` were added after the first v1 release without changing `ApiVersion`. A consumer that needs wind should check `Supported` for both flags rather than relying on `ApiVersion == 1` alone.
 
 ### `TryGetTileClimate(PlanetTile tile, out TileClimate climate)`
 
@@ -113,6 +117,27 @@ public readonly record struct Modifiers(
 }
 ```
 
+### `TryGetWind(Map? map, out WindSample wind)`
+
+Samples wind on an initialized surface map outside pocket and orbit maps. Returns `false` where `TryGetConditions` would, or if the game's wind speed is not finite.
+
+```csharp
+public readonly record struct WindSample(
+    int SampleAbsTick,
+    bool HasPrevailingDirection,
+    float PrevailingFromDegrees, // compass bearing the year-round wind blows FROM, clockwise from north; NaN without a direction
+    bool RegionalWindEnabled,    // regional wind is on and its hook is installed
+    bool HasRegionalInputs,      // Planetsmith's climate gives this tile a regional factor
+    float RegionalFactor,        // multiplier Local Weather intends for the base wind at SampleAbsTick
+    float ObservedWindSpeed);    // the game's current map wind, in its own units, after every adjustment
+```
+
+- **Direction is the prevailing wind, not the current wind.** It is Planetsmith's year-round wind for the tile. RimWorld has no direction for the wind at a given moment.
+- **`RegionalFactor` is 1** when regional wind is off, when `API only` is selected, or when `HasRegionalInputs` is `false`. With wind on, it stays within the player's strength: ±5% at Gentle, ±10% at Balanced, ±20% at Realistic, ±30% at Extreme, or the Custom slider (0–30%).
+- **`ObservedWindSpeed`** equals `Conditions.WindSpeed` for the same tick. It already includes weather, other mods and `RegionalFactor`, so do not multiply it by `RegionalFactor` again.
+- **Missing inputs.** On a surface map whose tile has no Planetsmith climate (for example an older save made without Planetsmith), the query still returns `true` with `HasRegionalInputs = false`. With regional wind on, Local Weather writes one warning per tile to the log the first time this happens, then keeps the game's wind.
+- **No save state.** Regional wind is worked out from the tile and the tick each time. Nothing is saved, and the factor is the same after a reload.
+
 ## Optional Dependency Binding Example
 
 Do **not** take a hard assembly reference if your mod should also run when Local Weather is absent. Check `ModLister.GetActiveModWithIdentifier`, isolate `LocalWeatherAPI` references inside a `[MethodImpl(MethodImplOptions.NoInlining)]` helper, verify `ApiVersion == 1`, and bind a delegate once at startup (no per-query reflection). This exact pattern is tested in [OptionalClimate.cs](../tests/ConsumerSmoke/OptionalClimate.cs).
@@ -161,8 +186,28 @@ public static class OptionalLocalWeather
 }
 ```
 
+To bind wind the same way, check the capability flags inside the isolated method, then read the sample:
+
+```csharp
+[MethodImpl(MethodImplOptions.NoInlining)]
+private static Func<Map?, float?>? BindWindV1()
+{
+    const WeatherCapabilities wind = WeatherCapabilities.Wind | WeatherCapabilities.RegionalWind;
+    if (LocalWeatherAPI.ApiVersion != 1 || (LocalWeatherAPI.Capabilities.Supported & wind) != wind)
+        return null; // an older Local Weather without the wind query
+    return ReadWindV1;
+}
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+private static float? ReadWindV1(Map? map) =>
+    LocalWeatherAPI.TryGetWind(map, out WindSample sample) ? sample.RegionalFactor : null;
+```
+
+Wrap the call to `BindWindV1` in the same `try`/`catch` as `BindV1`. The [consumer test](../tests/ConsumerSmoke/OptionalClimate.cs) binds it this way and reads real maps through it.
+
 ## Explicit Limitations (v1.0)
 
 - **No physical units for rain, snow, or wind:** `RainRate`, `SnowRate`, and `WindSpeed` are RimWorld's own dimensionless game values, never converted to `mm/hour` or `m/s`. Both `RainRate` and `SnowRate` can be positive simultaneously during transitions or snow.
-- **No relative humidity, wind direction, or moisture indices in v1.0:** Prevailing wind and optional moisture estimates are deferred to v1.1.
+- **No relative humidity or moisture indices:** optional moisture estimates are deferred. Wind direction is the prevailing direction only (see `TryGetWind`).
+- **No turbine or power estimates:** `TryGetWind` gives the wind factor and the game's wind speed, not expected power output or calm-spell odds.
 - **No settlement suitability score:** `LocalWeatherAPI` intentionally exposes raw climate facts rather than a combined suitability score.

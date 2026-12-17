@@ -432,9 +432,10 @@ public static partial class ReleaseMatrixSteps
             WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers | WeatherCapabilities.Wind;
         const WeatherCapabilities gameplay = WeatherCapabilities.SeasonalRain | WeatherCapabilities.CoastalFog |
             WeatherCapabilities.DailyTemperature;
-        WeatherCapabilities expected = preset == WeatherPreset.ApiOnly
-            ? queries
-            : queries | gameplay | (TileWindFactor.ActiveStrength > 0f ? WeatherCapabilities.RegionalWind : WeatherCapabilities.None);
+        // Work out regional wind from the saved choice and any test override, not from the strength the API reads.
+        float windStrength = TileWindFactor.Override ?? (Settings.RegionalWind ? Settings.WindStrength : 0f);
+        WeatherCapabilities wind = WindSpeedPatch.IsActive && windStrength > 0f ? WeatherCapabilities.RegionalWind : WeatherCapabilities.None;
+        WeatherCapabilities expected = preset == WeatherPreset.ApiOnly ? queries : queries | gameplay | wind;
         ctx.Require(Settings.Preset == preset && LocalWeatherAPI.Capabilities.Active == expected,
             $"Expected {preset} with {expected}, got {Settings.Preset} with {LocalWeatherAPI.Capabilities.Active}.");
         Log.Message($"[Local Weather release] {preset} active capabilities: {expected}");

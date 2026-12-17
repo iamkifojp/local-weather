@@ -144,6 +144,9 @@ public static class ReleaseBenchmarkSteps
             ctx.Assert(LocalWeatherAPI.TryGetWind(map, out WindSample wind) && wind.HasRegionalInputs &&
                        float.IsFinite(wind.ObservedWindSpeed) && wind.RegionalWindEnabled == windExpected,
                 $"Expected valid wind sample on map {map.Tile}, got {wind} (expectedEnabled={windExpected}).");
+            float? optionalFactor = OptionalWind.ReadFactor(map);
+            ctx.Assert(OptionalWind.HasWindCapability() && optionalFactor == wind.RegionalFactor,
+                $"The optional wind binding read {optionalFactor} on map {map.Tile}, expected {wind.RegionalFactor}.");
             int start = Find.TickManager.TicksGame;
             try
             {
@@ -185,6 +188,8 @@ public static class ReleaseBenchmarkSteps
             ctx.Assert(LocalWeatherAPI.TryGetWind(map, out WindSample wind) && !wind.HasRegionalInputs &&
                        wind.RegionalFactor == 1f && float.IsFinite(wind.ObservedWindSpeed),
                 $"Expected neutral wind sample without Planetsmith cache on map {map.Tile}, got {wind}.");
+            ctx.Assert(OptionalWind.ReadFactor(map) == 1f,
+                $"The optional wind binding should read a neutral factor on map {map.Tile}.");
             // Tick twice so when regional wind is enabled, the one-time missing-inputs warning fires live once.
             map.windManager.WindManagerTick();
             map.windManager.WindManagerTick();
