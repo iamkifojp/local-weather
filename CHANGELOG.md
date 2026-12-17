@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Completed 10e wind balance and equipment verification on 17 December 2026 across three fresh worlds (25 sites, 125 histories), all four presets (Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%), 12 intermediate slider settings, separate Absent vs API-only/Off/Preset controls, battery shortfalls, Dubs Bad Hygiene wind pump capacity and live water delivery, and live Vanilla Furniture Expanded – Power advanced wind turbines alongside vanilla turbines and DBH. All six windowed RimWorld 1.7.5041 Pickle launches, 13,810 pure checks and the 10e analysis script passed with zero errors; reliability bands exceeded the 2 pp hold-out bar and are recommended omitted for 10f. No gameplay changes; wind remains dormant pending Gate C.
+
 - Measured 10e whole-tick performance on 17 December 2026. All 33 windowed Core scenarios passed. Balanced wind versus wind off measured +2.73% on one map and +1.37% on three. Repeat variation exceeded both changes, leaving the 1% goal inconclusive. No gameplay changes.
 
 - Started 10e on 17 December 2026. The warmed wind calculation took about 43 ns per active call with zero measured managed allocations on one Core map. Live wind parity and reload passed. Whole-tick timing is pending.
