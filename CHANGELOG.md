@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tested Monsoon at weight 0.60 on 17 December 2026. All three tuning sites passed, but two of nine fresh sites missed the seasonal target. Four seeds gave only one qualifying southern site. The trial is withheld and the dormant runtime still uses 0.45. All five Pickle scenarios and 12,830 pure checks passed.
+
 - Measured regional wind on 34 maps in Clear and changing weather on 17 December 2026. Belt passed. In changing weather, Exposure missed the annual target on 8 maps and Monsoon missed both seasonal targets on all three strong monsoon sites. Every energy ceiling held. All five wind scenarios and 8,909 pure checks passed. The wind hook remains dormant pending Gate B.
 
 - Reran the Core regression on RimWorld 1.7.5041 on 17 December 2026: all 15 scenarios passed, with season-notices' expected skip. Test colonies no longer stop at the game's "name your colony" prompt, which had been waiting for someone to press Enter. This is a test-only change.

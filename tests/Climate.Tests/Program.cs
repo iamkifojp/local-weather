@@ -107,7 +107,10 @@ void RegionalWindModel()
     {
         var survey = new WindTileScores(belt, exposure, 0f, monsoon, 0.4f, 0.6f, 0.3f, 0.5f, 0.7f, 0.2f, 1f);
         float expected = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, survey, phase, hasSeason, k);
-        float actual = RegionalWind.Factor(new RegionalWindScores(belt, exposure, 0f, monsoon), phase, hasSeason, k);
+        var scores = new RegionalWindScores(belt, exposure, 0f, monsoon);
+        float actual = RegionalWind.Factor(scores, phase, hasSeason, k);
+        Check(BitConverter.SingleToInt32Bits(actual) == BitConverter.SingleToInt32Bits(
+            RegionalWind.Factor(scores, phase, hasSeason, k, 0.45f)), "explicit trial baseline matches runtime");
         if (BitConverter.SingleToInt32Bits(actual) != BitConverter.SingleToInt32Bits(expected))
             Check(false, $"regional factor parity belt {belt} exposure {exposure} monsoon {monsoon} phase {phase} season {hasSeason} k {k}: {actual} vs {expected}");
         compared++;
@@ -126,6 +129,7 @@ void RegionalWindModel()
     Check(RegionalWind.Factor(new RegionalWindScores(-0.80f, 0f, 0f, 0f), 0f, true, 0.10f) == 1f + 0.10f * (0.60f * -0.80f),
         "doldrums at Balanced");
 
+    Check(RegionalWind.Factor(new(0, 0, 0, 1), 1, true, 0.1f, 0.60f) == 1.06f, "candidate summer weight");
     // Monsoon raises only the wet season.
     var monsoonSite = new RegionalWindScores(0f, 0f, 0f, 1f);
     Check(RegionalWind.Factor(monsoonSite, -1f, true, 0.10f) == 1f, "monsoon winter neutral");

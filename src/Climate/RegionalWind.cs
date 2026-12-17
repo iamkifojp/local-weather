@@ -58,13 +58,16 @@ internal static class RegionalWind
     }
 
     /// <summary>F = 1 + k · clamp(Σ wᵢ · Sᵢ, −1, 1). Exactly 1 when strength is 0 or out of range.</summary>
-    internal static float Factor(RegionalWindScores scores, float summerPhase, bool hasSeason, float strength)
+    internal static float Factor(RegionalWindScores scores, float summerPhase, bool hasSeason, float strength) =>
+        Factor(scores, summerPhase, hasSeason, strength, MonsoonWeight);
+
+    internal static float Factor(RegionalWindScores scores, float summerPhase, bool hasSeason, float strength, float monsoonWeight)
     {
         if (!float.IsFinite(strength) || strength <= 0f || strength > MaximumStrength)
             return 1f;
 
         float monsoon = CombineSeasonal(scores.MonsoonWinter, scores.MonsoonSummer, summerPhase, hasSeason);
-        float raw = BeltWeight * scores.Belt + ExposureWeight * scores.Exposure + MonsoonWeight * monsoon;
+        float raw = BeltWeight * scores.Belt + ExposureWeight * scores.Exposure + monsoonWeight * monsoon;
         if (!float.IsFinite(raw))
             return 1f;
         return 1f + strength * Math.Clamp(raw, -1f, 1f);

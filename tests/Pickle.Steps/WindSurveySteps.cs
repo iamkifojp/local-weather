@@ -21,7 +21,7 @@ using Verse.Profile;
 namespace PlanetsmithLocalWeather.Tests;
 
 [PickleSteps]
-public static class WindSurveySteps
+public static partial class WindSurveySteps
 {
     private const int WorldgenSeed = 5122;
     private const int MapSize = 75;
@@ -843,9 +843,11 @@ public static class WindSurveySteps
     [Then("I measure the 10d regional wind energy comparisons", TimeoutSeconds = 1100)]
     public static Task MeasureRegionalEnergy(PickleContext ctx) => MeasureWorlds(ctx, true);
 
-    private static async Task MeasureWorlds(PickleContext ctx, bool regional)
+    private static async Task MeasureWorlds(PickleContext ctx, bool regional,
+        Dictionary<string, List<FixtureInfo>>? frozen = null)
     {
-        string task = regional ? "10d" : "10a";
+        bool trial = frozen != null;
+        string task = trial ? "10d-2" : regional ? "10d" : "10a";
         string outDir = OutputDir(task);
         var harmony = new Harmony("iamkifojp.localweather.tests.wind10a.paired");
         ctx.Require(TileWindFactor.ActiveStrength == 0f, "Regional wind must be off before a test postfix on base wind.");
@@ -853,7 +855,7 @@ public static class WindSurveySteps
 
         try
         {
-            foreach (string seed in SurveySeeds30)
+            foreach (string seed in frozen?.Keys.ToArray() ?? SurveySeeds30)
             {
                 List<FixtureInfo> fixtures = [];
                 Game? prevGame = Current.Game;
@@ -878,8 +880,7 @@ public static class WindSurveySteps
                         PlanetsmithWorldParameters.Pending = new PlanetsmithWorldSettings();
                         Current.Game.World = WorldGenerator.GenerateWorld(0.3f, seed, OverallRainfall.Normal,
                             OverallTemperature.Normal, OverallPopulation.Normal, LandmarkDensity.Normal);
-                        var buf = new WorldBuffers(Find.WorldGrid.Surface);
-                        fixtures = SelectFixtures(buf);
+                        fixtures = frozen?[seed] ?? SelectFixtures(new WorldBuffers(Find.WorldGrid.Surface));
                         Find.GameInitData.startingTile = new PlanetTile(fixtures[0].TileId, Find.WorldGrid.Surface);
                         Find.GameInitData.mapSize = MapSize;
                         Find.Scenario.PostIdeoChosen();
@@ -955,17 +956,17 @@ public static class WindSurveySteps
                     {
                         // Mode 1: Fixed Clear weather
                         RunAllArmsForMap(ctx, csv, seed, fx, map, ratedPower, baseStartTick, phaseOffset: 0,
-                            noiseVariant: 0, perlinSeed: defaultPerlinSeed, weatherTrace: null, weatherMode: "fixed_clear", regional: regional);
+                            noiseVariant: 0, perlinSeed: defaultPerlinSeed, weatherTrace: null, weatherMode: "fixed_clear", regional: regional, trial: trial);
 
                         // Mode 2: Authentic live-weather replay on parity-beta (WeatherDeciderTick + WeatherManager interpolation)
                         if (isBeta || regional)
                         {
                             var (trace, transitions, lerpedSteps) = RecordLiveWeatherTrace(map, baseStartTick);
                             Log.Message($"[Wind {task}] Live weather {fx.Archetype} ({fx.TileId}): transitions={transitions} interpolatedSteps={lerpedSteps}");
-                            if (fx.Archetype is "strong_monsoon" or "sea_facing_coast")
+                            if (trial || fx.Archetype is "strong_monsoon" or "sea_facing_coast")
                                 ctx.Assert(transitions > 0 && lerpedSteps > 0, $"Expected live weather transitions on {fx.Archetype}");
                             RunAllArmsForMap(ctx, csv, seed, fx, map, ratedPower, baseStartTick, phaseOffset: 0,
-                                noiseVariant: 0, perlinSeed: defaultPerlinSeed, weatherTrace: trace, weatherMode: "live_weather", regional: regional);
+                                noiseVariant: 0, perlinSeed: defaultPerlinSeed, weatherTrace: trace, weatherMode: "live_weather", regional: regional, trial: trial);
                             if (regional) continue;
 
                             // Phase +125 and 2 alternate noise seeds on 3 representative fixtures
@@ -1094,7 +1095,8 @@ public static class WindSurveySteps
         int perlinSeed,
         WeatherState[]? weatherTrace,
         string weatherMode,
-        bool regional = false)
+        bool regional = false,
+        bool trial = false)
     {
         PlanetTile tile = map.Tile;
         int absDelta = GenTicks.TicksAbs - Find.TickManager.TicksGame;
@@ -1219,13 +1221,17 @@ public static class WindSurveySteps
             {
                 string site = $"{seed}/{fx.Archetype}/{weatherMode}/{k}";
                 ctx.Require(TileWindFactor.TryGetScores(tile, out var scores), $"Missing scores at {site}");
-                float[] Measure(string name, RegionalWindScores input)
+                if (trial)
+                    ctx.Require(scores.Belt == fx.Scores.Belt && scores.Exposure == fx.Scores.Exposure &&
+                        scores.MonsoonSummer == fx.Scores.MonsoonSummer, $"Frozen scores changed at {site}");
+
+                float[] Measure(string name, RegionalWindScores input, float weight = RegionalWind.MonsoonWeight)
                 {
                     var samples = new float[IntervalsPerYear];
                     var metrics = RunOne((tick, speed) =>
                     {
                         int i = IndexFor(tick);
-                        float factor = RegionalWind.Factor(input, phases[i], hasSeasons[i], k);
+                        float factor = RegionalWind.Factor(input, phases[i], hasSeasons[i], k, weight);
                         return RegionalWind.Adjust(speed, factor, k);
                     }, samples);
                     AppendRow(name, k, metrics, true);
@@ -1239,16 +1245,23 @@ public static class WindSurveySteps
                             throw new InvalidOperationException($"{site} {arm} sample {i}: {low[i]} > {high[i]}");
                 }
 
-                var neutral = Measure("neutral", default);
+                float weight = trial ? TrialWeight : RegionalWind.MonsoonWeight;
+                var neutral = Measure("neutral", default, weight);
                 ctx.Assert(neutral.SequenceEqual(vanillaSpeeds), $"Neutral mismatch at {site}");
                 Ordered("belt low", Measure("belt_low", new(-0.8f, 0, 0, 0)), neutral);
                 Ordered("belt high", neutral, Measure("belt_high", new(1, 0, 0, 0)));
                 Ordered("exposure", neutral, Measure("exposed", new(0, 1, 0, 0)));
                 var belt = Measure("belt", new(scores.Belt, 0, 0, 0));
-                var pair = Measure("pair", scores with { MonsoonWinter = 0, MonsoonSummer = 0 });
+                var pair = Measure("pair", scores with { MonsoonWinter = 0, MonsoonSummer = 0 }, weight);
                 Ordered("actual exposure", belt, pair);
                 var full = Measure("full", scores);
                 Ordered("monsoon", pair, full);
+                if (trial)
+                {
+                    var candidate = Measure("candidate", scores, TrialWeight);
+                    Ordered("candidate over pair", pair, candidate);
+                    Ordered("candidate over baseline", full, candidate);
+                }
 
                 // Remove the test transform and exercise the real map cache and Harmony hook.
                 float savedStrength = TileWindFactor.Strength;

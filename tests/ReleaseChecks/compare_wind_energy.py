@@ -17,7 +17,7 @@ LIMITS = {"0.10": 3, "0.30": 8}
 CONTROL = ("vanilla", "0.00")
 
 
-def histories(folder, seed, tiles):
+def histories(folder, seed, expected, arms=ARMS):
     groups = defaultdict(dict)
     with (folder / f"paired-{seed}.csv").open() as stream:
         for row in csv.DictReader(stream):
@@ -27,12 +27,11 @@ def histories(folder, seed, tiles):
             if row["seed"] != seed or key in group or row["phaseOffset"] != "0" or row["noiseVariant"] != "0":
                 raise ValueError(f"Unexpected trial {row}")
             group[key] = row
-    expected = dict(zip(SITES, tiles))
     if set(groups) != {(site, mode) for site in expected for mode in MODES}:
         raise ValueError(f"Unexpected sites or modes for {seed}")
     for (site, mode), rows in groups.items():
         label = f"{seed}/{site}/{mode}"
-        if set(rows) != {CONTROL} | {(a, k) for a in ARMS for k in LIMITS}:
+        if set(rows) != {CONTROL} | {(a, k) for a in arms for k in LIMITS}:
             raise ValueError(f"Incomplete comparison {label}")
         for field in ("tileId", "perlinSeed", "startAbsTick"):
             if len({row[field] for row in rows.values()}) != 1:
@@ -43,14 +42,14 @@ def histories(folder, seed, tiles):
                   for key, row in rows.items()}
         if not all(math.isfinite(v) and v > 0 for values in energy.values() for v in values):
             raise ValueError(f"Invalid energy at {label}")
-        yield site, mode, label, energy
+        yield site, mode, label, energy, rows
 
 
 def evaluate(folder):
     results = defaultdict(list)
     failed = False
     for seed, tiles in WORLDS.items():
-        for site, mode, label, energy in histories(folder, seed, tiles):
+        for site, mode, label, energy, _ in histories(folder, seed, dict(zip(SITES, tiles))):
             vanilla = energy[CONTROL]
             for k, limit in LIMITS.items():
                 def delta(high, low, i=0):
