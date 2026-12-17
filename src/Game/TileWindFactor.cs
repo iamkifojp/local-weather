@@ -12,7 +12,7 @@ namespace PlanetsmithLocalWeather;
 /// <summary>
 /// Works out the regional wind factor for a map's tile at a tick. Inputs are rounded to the precision Planetsmith
 /// saves, so the factor is the same before landing, after landing and after reload. Nothing is saved and no random
-/// numbers are drawn. Dormant until a strength is set: Task 10c has no player setting.
+/// numbers are drawn. The strength comes from the player's settings (Task 10f-1), or from a test override.
 /// </summary>
 internal static class TileWindFactor
 {
@@ -34,18 +34,31 @@ internal static class TileWindFactor
     private static readonly ConditionalWeakTable<Map, MapState> States = new();
     private static StormTrack? rawTrack;
     private static StormTrack? savedTrack;
-    private static float strength;
+    private static float? overrideStrength;
+    private static bool warnedMissingInputs;
 
-    /// <summary>Not saved. Pickle steps set it until Task 10f-1 adds the player setting.</summary>
+    /// <summary>
+    /// The requested strength: a test override when one is set, otherwise the player's settings. Setting it creates
+    /// an unsaved override for this session; <see cref="ClearOverride"/> returns control to the settings.
+    /// </summary>
     internal static float Strength
     {
-        get => strength;
-        set => strength = float.IsFinite(value) ? Math.Clamp(value, 0f, RegionalWind.MaximumStrength) : 0f;
+        get => overrideStrength ?? LocalWeatherMod.Settings?.EffectiveWindStrength ?? 0f;
+        set => overrideStrength = float.IsFinite(value) ? Math.Clamp(value, 0f, RegionalWind.MaximumStrength) : 0f;
     }
 
+    internal static void ClearOverride() => overrideStrength = null;
+
     /// <summary>The strength in effect. API-only always gives 0.</summary>
-    internal static float ActiveStrength =>
-        strength > 0f && LocalWeatherMod.Settings is { } settings && settings.Preset != WeatherPreset.ApiOnly ? strength : 0f;
+    internal static float ActiveStrength
+    {
+        get
+        {
+            LocalWeatherSettings? settings = LocalWeatherMod.Settings;
+            float k = overrideStrength ?? (settings is { RegionalWind: true } ? settings.WindStrength : 0f);
+            return k > 0f && settings != null && settings.Preset != WeatherPreset.ApiOnly ? k : 0f;
+        }
+    }
 
     /// <summary>The factor for a map at a tick and strength. 1 for pocket maps, orbit, missing climate or off-thread calls.</summary>
     internal static float ForMap(Map? map, int ticksAbs, float k)
@@ -162,6 +175,15 @@ internal static class TileWindFactor
         {
             state.LocalTicksOffset = GenDate.LocalTicksOffsetFromLongitude(surface.LongLatOf(tile).x);
             state.Available = true;
+        }
+        else if (!warnedMissingInputs && TileClimateReader.TryGetRootSurface(tile, out _, out _))
+        {
+            // Orbit and other layers are neutral by design. A surface map should have Planetsmith's climate, so say
+            // once per session when it does not (Gate C deferral: the cause of one such test failure is unknown).
+            warnedMissingInputs = true;
+            Log.Warning("[Planetsmith Local Weather] Regional wind has no Planetsmith climate data for tile " +
+                $"{tile.tileId} (climate cache valid: {PlanetsmithClimateCache.IsValid}). The game's normal wind " +
+                "applies there until the data is available.");
         }
     }
 

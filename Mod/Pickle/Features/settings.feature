@@ -3,6 +3,7 @@ Feature: Local Weather presets and settings migration
   Scenario: Change presets without changing the weather already in progress
     Given a colony on a northern monsoon tile with maps on a southern monsoon tile and a foggy coast
     Then current presets and legacy settings can be read from disk
+    And the regional wind choice survives migration and every round trip
     And presets and zero custom strengths reach the live calculations
     When I select Gentle and turn seasonal rain off
     And I open the Local Weather settings

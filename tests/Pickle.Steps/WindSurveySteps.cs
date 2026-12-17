@@ -621,6 +621,7 @@ public static partial class WindSurveySteps
         var prevLast = weather.lastWeather;
         try
         {
+            TileWindFactor.Strength = 0f; // pin off: a fresh profile may have opted in
             ctx.Require(TileWindFactor.ActiveStrength == 0f, "Regional wind must be off before a test postfix on base wind.");
             harmony.Patch(BaseWindSpeedAtMethod, postfix: new HarmonyMethod(typeof(WindSurveySteps), nameof(PostfixBaseWind)));
             patchTarget = wind;
@@ -850,6 +851,7 @@ public static partial class WindSurveySteps
         string task = trial ? "10d-2" : regional ? "10d" : "10a";
         string outDir = OutputDir(task);
         var harmony = new Harmony("iamkifojp.localweather.tests.wind10a.paired");
+        TileWindFactor.Strength = 0f; // pin off: a fresh profile may have opted in
         ctx.Require(TileWindFactor.ActiveStrength == 0f, "Regional wind must be off before a test postfix on base wind.");
         harmony.Patch(BaseWindSpeedAtMethod, postfix: new HarmonyMethod(typeof(WindSurveySteps), nameof(PostfixBaseWind)));
 

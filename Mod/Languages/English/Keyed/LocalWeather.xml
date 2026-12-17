@@ -46,6 +46,11 @@
   <LocalWeather_CoastalFogTip>Fog is more likely on coasts cooled by a cold current, if their biome already allows fog.</LocalWeather_CoastalFogTip>
   <LocalWeather_DailyTemperature>Local day and night temperatures</LocalWeather_DailyTemperature>
   <LocalWeather_DailyTemperatureTip>Coasts and damp places change less between day and night. Dry places far from the sea get warmer days and colder nights. Daily and monthly averages stay the same.</LocalWeather_DailyTemperatureTip>
+  <LocalWeather_RegionalWind>Regional wind</LocalWeather_RegionalWind>
+  <LocalWeather_RegionalWindTip>Wind turbines get steadier or weaker wind depending on the site: its wind belt, open sea upwind and the monsoon season. Off keeps the game's normal wind. Presets and resets never turn this on. API only always keeps it off.</LocalWeather_RegionalWindTip>
+  <LocalWeather_WindStrength>Regional wind strength</LocalWeather_WindStrength>
+  <LocalWeather_WindStrengthTip>The most a site's wind can differ from the game's normal wind. Gentle is 5%, Balanced 10%, Realistic 20% and Extreme 30%. At 10%, a turbine makes at most about 10% more or less power over a year than it would with normal wind.</LocalWeather_WindStrengthTip>
+  <LocalWeather_ResetWind>Reset regional wind</LocalWeather_ResetWind>
   <LocalWeather_ProtectLargeFires>Use normal odds during large fires</LocalWeather_ProtectLargeFires>
   <LocalWeather_ProtectLargeFiresTip>The game makes rain much more likely while a large fire is burning. Keep this on so a dry season can't weaken that.</LocalWeather_ProtectLargeFiresTip>
   <LocalWeather_ProtectDroughts>Use normal odds during droughts</LocalWeather_ProtectDroughts>

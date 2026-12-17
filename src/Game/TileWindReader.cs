@@ -37,6 +37,17 @@ internal static class TileWindReader
             climate.Has(ClimateFields.RainShadow) ? climate.RainShadow : null);
     }
 
+    /// <summary>Bearing the prevailing wind blows from, in degrees clockwise from north. False at the poles.</summary>
+    internal static bool TryGetFromHeading(PlanetTile tile, out float heading)
+    {
+        heading = float.NaN;
+        if (!PlanetsmithClimateCache.IsValid || !TileClimateReader.TryGetRootSurface(tile, out _, out PlanetLayer? layer))
+            return false;
+        Vector3 center = layer.GetTileCenter(tile);
+        Vector3 toward = WindModel.PrevailingWind(center, layer.LongLatOf(tile), PlanetsmithClimateCache.StormTrack);
+        return TrySourceHeading(layer, center, toward, out heading);
+    }
+
     internal static bool TrySourceHeading(PlanetLayer layer, Vector3 center, Vector3 toward, out float heading)
     {
         heading = float.NaN;
