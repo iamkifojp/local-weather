@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LocalWeather_WindFrom>Prevailing wind from {0}</LocalWeather_WindFrom>
+  <LocalWeather_WindUnknown>Prevailing direction unknown</LocalWeather_WindUnknown>
+  <LocalWeather_WindLive>Live speed: {0} game units</LocalWeather_WindLive>
+  <LocalWeather_WindOff>Regional wind adjustment off</LocalWeather_WindOff>
+  <LocalWeather_WindMissing>Regional wind data unavailable</LocalWeather_WindMissing>
+  <LocalWeather_WindStrong>Stronger wind belt</LocalWeather_WindStrong>
+  <LocalWeather_WindWeak>Weaker wind belt</LocalWeather_WindWeak>
+  <LocalWeather_WindNeutral>Neutral wind belt</LocalWeather_WindNeutral>
+  <LocalWeather_WindSea>Open water upwind</LocalWeather_WindSea>
+  <LocalWeather_WindInland>No open water upwind</LocalWeather_WindInland>
+  <LocalWeather_WindBase>Base speed {0} year-round</LocalWeather_WindBase>
+  <LocalWeather_WindSeason>Base speed {0} in winter, {1} at peak monsoon</LocalWeather_WindSeason>
+  <LocalWeather_WindToday>Today’s base speed adjustment: {0}</LocalWeather_WindToday>
+  <LocalWeather_WindTurbines>Higher base speeds help turbines produce more power over a season. Calm spells and power limits still apply.</LocalWeather_WindTurbines>
+</LanguageData>
