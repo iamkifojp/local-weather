@@ -58,3 +58,145 @@ The last trial treats heat and cold independently. When the ordinary 95th percen
 3. For each eligible start window use the ordinary maximum for heat (seasonal ≥20 °C) or minimum for cold (0 < seasonal <15 °C). Separate disjoint windows and join across year rollover. Replay complete events, including tails beyond eligibility. Report peaks within the window separately from later peaks. Compare the same hours without the incident to flag seasonal drift. Mark no eligible starts explicitly.
 4. Report ordinary extreme, incident extreme and positive exceedance in °C (heat peak minus ordinary high, ordinary low minus cold trough). Show the range of tile offsets and the weakest site. **Trial threshold for owner review** is 8 °C beyond the eligible window extreme for the heat or cold stress case, one degree beyond ordinary ±7 °C variation. Also report the median, worst and fraction below threshold across individual eligible starts at short and long durations. The maximum over alternative starts cannot establish that every event clears the margin. Report misses without adjusting strength by start date.
 5. Preserve the 12,000-tick heat and cold ramps. Evaluate volcanic winter separately over 7.5–40 days with 50,000-tick ramps and no heat or cold start filter. Report sustained cooling and the cold snap overlap with aligned and staggered ramps against the same hours. At full strength the vanilla pair adds −27 °C. Show each contribution and total before and after scaling. Keep the long cooling effect separate from the proposed short-event threshold for owner review.
+
+## 11a-4 results · 18 December 2026
+
+**The 8 °C stress test passes in all 14 windows at both durations. It is a poor description of a typical coastal event.** At the typhoon coast the ordinary high is 48.34 °C and the hottest simulated heat wave reaches 58.05 °C. Only 542 of 28,717 long starts beat that high by 8 °C. The median heat wave peaks 1.02 °C below the ordinary high. Yet 95.43% raise the peak by 8 °C relative to the same hours without an incident. Even vanilla offsets clear the seasonal threshold in only 41.50% of long starts there.
+
+**Recommendation for review.** Keep the 8 °C seasonal test for possible extremes. Also report the paired effect for typical gameplay. If most events must break the seasonal record by that margin, the trial needs revision. Only five of 14 windows reach 50% at 84 h and four at 36 h. Do not tune from a maximum alone. At the other end, the tundra stack already exceeds vanilla cooling by 3.28 °C.
+
+### Method and controls
+
+Run `python3 tests/ReleaseChecks/incident_replay.py` with the [development captures](STORM_FIXTURES.md) in `.local/11a/fixtures`. The [replay](../tests/ReleaseChecks/incident_replay.py) writes `incidents-{profile}.json`. Both profiles matched exactly across 368,902 complete start/duration pairs each. They repeat the same weather samples. Temperature files identify sites by code and tile, with profile from filename and world verified against the matching metadata. Solar reconstruction matched all 72 means per profile within 0.000001 °C. Off remains an estimate until checked live.
+
+The trial multiplies +17, −20 and −7 °C by a single factor. Start at 0.50, add 0.30 × continentality, 0.10 per 60° of absolute wind belt latitude, 0.10 per 40 °C of summer–winter span and 0.10 for land upwind. These are provisional sensitivity weights. The base keeps short-event offsets above 8 °C even at zero contributions. No upper cap, taper or second distance term. Only the measured seasonal span from metadata is used for strength. No per-start adjustment.
+
+H and C denote heat and cold. Numbers distinguish disjoint start windows in local year order. Site 3 has two cold windows. Windows at 4a, 5 and 6 cross year end. Missing incidents had no eligible start. Each hourly midpoint is a possible start, including age zero at zero strength. The last eligible hour can therefore contribute no in-window change. Full events include both ramps. No quest, probability, live survival or scheduling claim follows from these overlapping samples.
+
+### Share of starts clearing 8 °C
+
+Seasonal compares the in-window peak or trough with the most extreme ordinary hour in that same eligible window across 20 years. Paired compares the complete event with the same hours without it. Vanilla uses unscaled incidents on Balanced. All other columns use the trial.
+
+| Window | 36 h seasonal % | 84 h seasonal % | 84 h vanilla % | 36 h paired % | 84 h paired % |
+|---|---|---|---|---|---|
+| 1 H1 | 0.91 | 2.25 | 56.29 | 95.90 | 98.31 |
+| 2 H1 | 6.06 | 13.66 | 95.86 | 94.65 | 97.75 |
+| 2 C1 | 5.47 | 11.98 | 80.03 | 98.85 | 99.52 |
+| 3 H1 | 5.32 | 11.71 | 77.58 | 96.64 | 98.58 |
+| 3 C1 | 7.57 | 15.95 | 76.30 | 99.79 | 99.92 |
+| 3 C2 | 12.05 | 16.24 | 54.62 | 99.48 | 99.65 |
+| 4a C1 | 8.68 | 16.19 | 63.69 | 99.85 | 99.98 |
+| 4b C1 | 60.46 | 79.75 | 56.08 | 100.00 | 100.00 |
+| 5 H1 | 42.80 | 61.85 | 69.17 | 100.00 | 100.00 |
+| 5 C1 | 63.64 | 80.26 | 85.53 | 100.00 | 100.00 |
+| 6 H1 | 34.31 | 47.68 | 52.33 | 100.00 | 100.00 |
+| 7 H1 | 0.72 | 1.89 | 41.50 | 90.23 | 95.43 |
+| 8 H1 | 53.15 | 78.82 | 92.52 | 99.98 | 100.00 |
+| 8 C1 | 89.86 | 94.21 | 95.27 | 100.00 | 100.00 |
+
+### Seasonal stress cases
+
+Each cell gives ordinary extreme → 84 h in-window extreme (exceedance), in °C. Off removes the solar adjustment and uses vanilla incidents. Vanilla keeps Balanced day/night swings. The last column shows the trial extreme strictly after the start window closes, among events spilling over. A dash means no boundary.
+
+| Window | First local hour / hours eligible | Off | Vanilla | Trial | Tail |
+|---|---|---|---|---|---|
+| 1 H1 | 0 / 1440 | 52.57 → 69.57 (17.00) | 51.54 → 68.54 (17.00) | 51.54 → 62.28 (10.74) | — |
+| 2 H1 | 1058 / 284 | 34.36 → 51.36 (17.00) | 33.31 → 50.31 (17.00) | 33.31 → 43.63 (10.32) | 39.60 |
+| 2 C1 | 74 / 812 | -8.63 → -28.63 (20.00) | -7.61 → -27.61 (20.00) | -7.61 → -19.75 (12.14) | -6.48 |
+| 3 H1 | 1009 / 378 | 38.05 → 55.05 (17.00) | 37.00 → 54.00 (17.00) | 37.00 → 48.17 (11.17) | 39.43 |
+| 3 C1 | 51 / 315 | -12.73 → -32.73 (20.00) | -11.69 → -31.69 (20.00) | -11.69 → -24.83 (13.15) | -25.08 |
+| 3 C2 | 590 / 315 | -11.52 → -31.52 (20.00) | -10.47 → -30.47 (20.00) | -10.47 → -23.62 (13.15) | -8.09 |
+| 4a C1 | 895 / 604 | -11.07 → -31.07 (20.00) | -10.05 → -30.05 (20.00) | -10.05 → -23.69 (13.65) | -28.76 |
+| 4b C1 | 959 / 478 | -11.44 → -31.44 (20.00) | -12.49 → -32.49 (20.00) | -12.49 → -34.92 (22.43) | -42.80 |
+| 5 H1 | 157 / 642 | 42.01 → 59.01 (17.00) | 43.06 → 60.06 (17.00) | 43.06 → 59.33 (16.28) | 49.65 |
+| 5 C1 | 909 / 578 | -7.12 → -27.12 (20.00) | -8.17 → -28.17 (20.00) | -8.17 → -27.32 (19.15) | -17.22 |
+| 6 H1 | 1417 / 1002 | 47.95 → 64.95 (17.00) | 49.00 → 66.00 (17.00) | 49.00 → 65.12 (16.12) | 48.44 |
+| 7 H1 | 0 / 1440 | 49.39 → 66.39 (17.00) | 48.34 → 65.34 (17.00) | 48.34 → 58.05 (9.71) | — |
+| 8 H1 | 913 / 572 | 37.13 → 54.13 (17.00) | 38.18 → 55.18 (17.00) | 38.18 → 53.93 (15.75) | 47.76 |
+| 8 C1 | 288 / 382 | -0.19 → -20.19 (20.00) | -1.22 → -21.22 (20.00) | -1.22 → -19.75 (18.53) | -18.15 |
+
+### Individual starts
+
+Worst, median and best are trial exceedances in °C within the start window. Negative values fall short of the ordinary extreme. Complete % allows the event to finish beyond the window, using the same ordinary reference. Omitted starts would need a 21st year.
+
+| Window | Hours | Starts | Omitted | Worst | Median | Best | Below 8 °C | Complete % ≥8 |
+|---|---|---|---|---|---|---|---|---|
+| 1 H1 | 36 | 28765 | 35 | -9.84 | 0.66 | 10.74 | 28503 | 0.91 |
+| 1 H1 | 84 | 28717 | 83 | -5.36 | 2.23 | 10.74 | 28071 | 2.25 |
+| 2 H1 | 36 | 5680 | 0 | -16.07 | 4.08 | 10.32 | 5336 | 6.06 |
+| 2 H1 | 84 | 5680 | 0 | -16.07 | 5.57 | 10.32 | 4904 | 13.66 |
+| 2 C1 | 36 | 16240 | 0 | -25.23 | 2.10 | 12.14 | 15351 | 5.47 |
+| 2 C1 | 84 | 16240 | 0 | -25.23 | 4.03 | 12.14 | 14295 | 11.98 |
+| 3 H1 | 36 | 7560 | 0 | -17.45 | 3.03 | 11.17 | 7158 | 5.32 |
+| 3 H1 | 84 | 7530 | 30 | -17.45 | 4.39 | 11.17 | 6648 | 11.71 |
+| 3 C1 | 36 | 6300 | 0 | -11.29 | 1.86 | 13.15 | 5823 | 8.89 |
+| 3 C1 | 84 | 6300 | 0 | -11.29 | 4.38 | 13.15 | 5295 | 25.51 |
+| 3 C2 | 36 | 6300 | 0 | -35.68 | 1.47 | 13.15 | 5541 | 12.05 |
+| 3 C2 | 84 | 6300 | 0 | -35.68 | 1.95 | 13.15 | 5277 | 16.24 |
+| 4a C1 | 36 | 12045 | 35 | -15.25 | 1.38 | 13.65 | 11000 | 10.45 |
+| 4a C1 | 84 | 11997 | 83 | -15.25 | 3.22 | 13.65 | 10055 | 20.11 |
+| 4b C1 | 36 | 9528 | 32 | -16.86 | 9.07 | 22.43 | 3767 | 63.40 |
+| 4b C1 | 84 | 9480 | 80 | -16.86 | 11.62 | 22.43 | 1920 | 82.70 |
+| 5 H1 | 36 | 12840 | 0 | -29.90 | 7.42 | 16.28 | 7345 | 42.80 |
+| 5 H1 | 84 | 12840 | 0 | -29.90 | 9.20 | 16.28 | 4898 | 61.85 |
+| 5 C1 | 36 | 11525 | 35 | -28.47 | 9.24 | 19.15 | 4191 | 64.11 |
+| 5 C1 | 84 | 11477 | 83 | -28.47 | 10.65 | 19.15 | 2265 | 81.58 |
+| 6 H1 | 36 | 20017 | 23 | -25.58 | 5.59 | 16.12 | 13150 | 34.31 |
+| 6 H1 | 84 | 20017 | 23 | -25.58 | 7.54 | 16.12 | 10473 | 47.68 |
+| 7 H1 | 36 | 28765 | 35 | -14.13 | -2.37 | 9.71 | 28559 | 0.72 |
+| 7 H1 | 84 | 28717 | 83 | -11.19 | -1.02 | 9.71 | 28175 | 1.89 |
+| 8 H1 | 36 | 11405 | 35 | -19.72 | 8.21 | 15.75 | 5343 | 53.27 |
+| 8 H1 | 84 | 11357 | 83 | -19.72 | 9.66 | 15.75 | 2405 | 79.06 |
+| 8 C1 | 36 | 7640 | 0 | -23.43 | 11.38 | 18.53 | 775 | 93.77 |
+| 8 C1 | 84 | 7640 | 0 | -23.43 | 12.79 | 18.53 | 442 | 99.63 |
+
+### Sensitivity to climate inputs
+
+Cumulative 84 h seasonal pass percentages with Balanced ordinary temperatures. Each column adds one term to the previous model. Exposure adds strength only when the wind arrives over land. The terms are correlated in these fixtures, so this comparison cannot establish their independent predictive value.
+
+| Window | Coast | + belt | + span | + wind |
+|---|---|---|---|---|
+| 1 H1 | 0.27 | 0.27 | 0.28 | 2.25 |
+| 2 H1 | 1.55 | 6.06 | 13.66 | 13.66 |
+| 2 C1 | 4.47 | 7.36 | 11.98 | 11.98 |
+| 3 H1 | 3.07 | 8.11 | 11.71 | 11.71 |
+| 3 C1 | 4.05 | 9.33 | 15.95 | 15.95 |
+| 3 C2 | 4.35 | 9.38 | 16.24 | 16.24 |
+| 4a C1 | 4.42 | 8.48 | 16.19 | 16.19 |
+| 4b C1 | 27.90 | 42.04 | 59.05 | 79.75 |
+| 5 H1 | 25.36 | 32.59 | 45.25 | 61.85 |
+| 5 C1 | 36.69 | 44.94 | 62.95 | 80.26 |
+| 6 H1 | 20.59 | 27.06 | 33.13 | 47.68 |
+| 7 H1 | 0.80 | 1.34 | 1.89 | 1.89 |
+| 8 H1 | 38.06 | 38.48 | 48.95 | 78.82 |
+| 8 C1 | 88.15 | 88.42 | 91.30 | 94.21 |
+
+### Volcanic winter
+
+All values in °C. Full offsets apply even at sites where a seasonal gate prevents a short incident from starting. Winter mean is the average change throughout one event at the two duration endpoints. Troughs span all possible hourly starts. Both lengths give the same minimum here.
+
+| Site | Heat | Cold | Winter | Winter mean 7.5 / 40 days | Winter trough off / vanilla / trial |
+|---|---|---|---|---|---|
+| 1 | 10.74 | -12.63 | -4.42 | -3.93 / -4.33 | 11.66 / 12.71 / 15.29 |
+| 2 | 10.32 | -12.14 | -4.25 | -3.78 / -4.16 | -15.63 / -14.61 / -11.86 |
+| 3 | 11.17 | -13.15 | -4.60 | -4.09 / -4.51 | -21.77 / -20.72 / -18.32 |
+| 4a | 11.60 | -13.65 | -4.78 | -4.25 / -4.68 | -39.86 / -38.81 / -36.59 |
+| 4b | 19.07 | -22.43 | -7.85 | -6.98 / -7.69 | -57.27 / -58.31 / -59.17 |
+| 5 | 16.28 | -19.15 | -6.70 | -5.96 / -6.56 | -14.12 / -15.17 / -14.88 |
+| 6 | 16.12 | -18.97 | -6.64 | -5.90 / -6.50 | -3.94 / -4.99 / -4.63 |
+| 7 | 9.71 | -11.43 | -4.00 | -3.55 / -3.92 | 3.81 / 4.86 / 7.86 |
+| 8 | 15.75 | -18.53 | -6.49 | -5.77 / -6.35 | -7.19 / -8.22 / -7.70 |
+
+### Cold snap during volcanic winter
+
+Trial full drop sums the two signed offsets above. Vanilla full drop is −27 °C. Each pair gives the coldest complete 84 h event with simultaneous starts / with winter starting 48 h earlier. Even the shortest winter stays active past the cold snap in both cases. These are offset stress tests, without storyteller scheduling.
+
+| Window | Trial full drop | Off | Vanilla | Trial |
+|---|---|---|---|---|
+| 2 C1 | -16.39 | -35.63 / -35.63 | -34.61 / -34.61 | -24.00 / -24.00 |
+| 3 C1 | -17.75 | -39.96 / -39.96 | -38.93 / -38.93 | -29.68 / -29.68 |
+| 3 C2 | -17.75 | -38.24 / -38.52 | -37.19 / -37.47 | -27.94 / -28.22 |
+| 4a C1 | -18.42 | -43.17 / -43.17 | -42.12 / -42.12 | -33.54 / -33.54 |
+| 4b C1 | -30.28 | -46.32 / -46.32 | -47.37 / -47.37 | -50.65 / -50.65 |
+| 5 C1 | -25.85 | -34.12 / -34.12 | -35.17 / -35.17 | -34.02 / -34.02 |
+| 8 C1 | -25.02 | -27.19 / -27.19 | -28.22 / -28.22 | -26.24 / -26.24 |

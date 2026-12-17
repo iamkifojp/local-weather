@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · [Task 11a-4 simulations](docs/TEMPERATURE_EXTREMES.md#11a-4-results--18-december-2026) compared regional heat waves, cold snaps and volcanic winters across nine sites. All 14 seasonal windows cleared 8 °C in the strongest cases. Typical coastal events often fell short. Core and all-DLC results matched and 31 offline tests passed. Gameplay unchanged.
+
 - 18 December 2026 · [Regional temperature investigation](docs/TEMPERATURE_EXTREMES.md) compared 20 years of ordinary hourly temperatures with possible heat-wave and cold-snap extremes on nine development tiles. Core and all-DLC summaries matched. Four windowed scenarios and 18 Python tests passed. The chart preview and incident models are test-only.
 
 - 18 December 2026 · [Storm timing checks](docs/STORM_AUDIT.md) confirmed that rain can resume once after an Anomaly brightness change and still end on schedule. Planned rain and rainy thunder each needed only their own eligibility check. Six windowed Core and all-DLC runs passed 12 scenarios with five expected skips. All 13,810 offline checks and 13 fixture tests passed. Gameplay unchanged.
