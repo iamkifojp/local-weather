@@ -3082,7 +3082,7 @@ python3 .local/11a/review-round2/recount.py  # season-window counts
 
 [Report](docs/TEMPERATURE_VARIATION.md#round-3) · [tables](docs/TEMPERATURE_ROUND3_TABLES.md) · [replay](tests/ReleaseChecks/temperature_round3.py) · [site selection](tests/ReleaseChecks/volatile_sites.py) · [tests](tests/ReleaseChecks/test_temperature_round3.py). Also changed `TemperatureExtremeSteps.cs`, its feature, `temperature_contrast.py` (the census accepts another rule), `round3_tables.py`, this plan and CHANGELOG.md. No `src` changes. Before starting, both 11a-4 reviews were closed, `gh pr list` was empty and nobody else was working in this checkout.
 
-**Result.** Strength of at least 8 + 8m °C passes 80% of short events in all 33 windows on the same-date measure, against 20 for the climate strength alone. On the season measure, 14 windows reach 50% of short events, against 9. The three new volatile sites show that heat waves there were too weak as well, which corrects finding 3 of the [round 2 review](#review-of-round-2).
+**Result.** On the owner's season measure, strength of at least 8 + 8m °C raises the windows where half of short events pass from 9 to 14 of 33 (84 h: 17 to 19). On the proposed same-date measure all 33 reach 80%, against 20, but the slope was fitted on that test. An independent raw-temperature check, `.local/11a/review-round2/raw_round3.py`, gives 28 of 33 with a lowest of 76%. The three new volatile sites show that heat waves there were too weak as well, which corrects finding 3 of the [round 2 review](#review-of-round-2).
 
 **Checks.** Windowed [Core](.local/11a/pickle/pickle-6hfth8zw/pickle-reports/summary.json) and [all DLCs](.local/11a/pickle/pickle-losd3jc9/pickle-reports/summary.json) passed 1/1 each, exit 0, no skips, flakes or logged errors, one Local Weather initialization each. An earlier pair (`pickle-8uysgyf5`, `pickle-4fnwx9ko`) collected the candidate tiles. The round 2 captures and `round2.json` are unchanged by SHA-1. Build clean. 48 offline tests passed, including a brute-force check of the same-date calculation. Skipped the daily-temperature, Weather tab, storm and compatibility features because the runtime is unchanged.
 
@@ -3092,10 +3092,13 @@ zsh .local/11a/run.sh 'core-fresh|temperature-extremes.feature|0' 'all-dlcs|temp
 python3 tests/ReleaseChecks/volatile_sites.py
 python3 tests/ReleaseChecks/temperature_round3.py   # about 30 s on 10 cores
 python3 tests/ReleaseChecks/round3_tables.py | diff -u docs/TEMPERATURE_ROUND3_TABLES.md -
+python3 .local/11a/review-round2/raw_round3.py      # needs k.dylib from the round 2 review commands
 python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
 ```
 
-**Next · Codex** reviews the same-date calculation, the site selection and the tied rule. **Owner** decides the measure, the 80% target, the tied rule and whether volcanic winter keeps its climate strength (recommended). Gate A stays open and 11b has not started.
+**Unverified.** No live variation or incident hook, independent feature-off capture, storyteller frequency, crop, survival or confirmation-world evidence. No heat window poleward of 50°.
+
+**Next · Codex** reviews the same-date calculation, the site selection and the tied rule. **Owner** decides whether to adopt the same-date measure or keep the season measure, which the tied rule does not meet, then the 80% target, the tied rule and whether volcanic winter keeps its climate strength (recommended). Gate A stays open and 11b has not started.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 

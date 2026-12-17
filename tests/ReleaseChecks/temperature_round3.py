@@ -15,7 +15,7 @@ from incident_replay import (DURATIONS, EXPECTED_COVERAGE, EXPECTED_WORLD_SEED, 
                              YEAR, YEARS, factors, ramp, reconstruct, replay, windows, winter_summary)
 from temperature_contrast import census, inputs, summarize
 from temperature_variation import adjusted, ordinary
-from volatile_sites import option_a
+from volatile_sites import BIOMES, choose, load_candidates, option_a
 
 PAD = 168
 HEAT, COLD = 17, 20
@@ -138,6 +138,10 @@ def main():
     volatile = volatile_inputs(PROFILES[0])
     if sites != inputs(PROFILES[1])[1] or volatile != volatile_inputs(PROFILES[1]):
         raise ValueError("Different site inputs across profiles")
+    first, second = map(load_candidates, PROFILES)
+    common = [t for i, t in first.items() if second.get(i) == t]
+    if [site[0] for site in volatile.values()] != [choose(common, biome)[0]["TileId"] for biome in BIOMES]:
+        raise ValueError("Captured volatile tiles differ from the selection")
     sites |= volatile
     sources = {code: data[-1] for code, data in sites.items()}
     if quick:
