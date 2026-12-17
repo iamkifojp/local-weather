@@ -72,10 +72,10 @@ def main() -> int:
                 max_tick_diff = max(max_tick_diff, abs(ab["WeatherTicks"].get(k, 0) - ap["WeatherTicks"].get(k, 0)))
                 max_start_diff = max(max_start_diff, abs(ab["WeatherStarts"].get(k, 0) - ap["WeatherStarts"].get(k, 0)))
 
-        lines.append(f"Absent (pre-reload) vs API-only (post-reload) parity: maxMeanRainDiff={max_mean_rain_diff*100:.4f}pp, "
+        lines.append(f"Absent vs API-only parity (both post-reload): maxMeanRainDiff={max_mean_rain_diff*100:.4f}pp, "
                      f"maxMeanSnowDiff={max_mean_snow_diff*100:.4f}pp, maxTickDiff={max_tick_diff}, maxStartDiff={max_start_diff}")
-        if max_mean_rain_diff > 0.001 or max_mean_snow_diff > 0.001:
-            errors.append(f"{profile}: Absent vs API-only mean diverged > 0.10 pp (rain={max_mean_rain_diff*100:.4f}pp, snow={max_mean_snow_diff*100:.4f}pp)")
+        if max_tick_diff != 0 or max_start_diff != 0 or max_mean_rain_diff > 1e-12 or max_mean_snow_diff > 1e-12:
+            errors.append(f"{profile}: Absent vs API-only diverged (tickDiff={max_tick_diff}, startDiff={max_start_diff})")
 
         # 2. Summary table: TileRain vs Absent vs 10g Balanced
         lines.append("")

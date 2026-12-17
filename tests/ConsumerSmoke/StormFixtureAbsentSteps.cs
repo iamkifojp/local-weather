@@ -127,6 +127,13 @@ public static class StormFixtureAbsentSteps
         string dstSave = Path.Combine(StormFixtureBaseline.SavesDir(), $"{saveName}.rws");
         File.Copy(srcSave, dstSave, overwrite: true);
 
+        // Reload before measuring so Absent uses the same post-reload serialized values as API-only and 10g Balanced.
+        LongEventHandler.QueueLongEvent(() => GameDataSaveLoader.LoadGame(saveName), "LoadingLongEvent", false, null);
+        await ctx.WaitUntil(() => Current.ProgramState == ProgramState.Playing &&
+            !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null, 120f);
+        await ctx.WaitTicks(2);
+        maps = StormFixtureBaseline.OpenMaps(ctx, StormFixtureBaseline.DevSites);
+
         List<StormFixtureBaseline.SiteBaseline> rows = [];
         foreach (var site in StormFixtureBaseline.DevSites)
             rows.Add(StormFixtureBaseline.MeasureSite(ctx, "absent", profile,

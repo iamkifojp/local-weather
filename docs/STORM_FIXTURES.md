@@ -85,7 +85,7 @@ Assert absence **only** where marked **Excluded** or **Impossible**. A rare vani
 
 Each arm simulated 100 complete local years (seeds `5122..5221`, 15-day burn-in strictly past day-8 opening, 250-tick steps, zero forced/interrupted ticks, Anomaly level 0 Standard).
 
-- **Absent (pre-reload) vs API-only (post-reload) parity:** exact `0` tick difference across 100 years on 4/9 sites (`all-dlcs`) and 3/9 sites (`core`). Max mean difference across all sites was `0.0346 pp` rain / `0.0176 pp` snow (`all-dlcs`) and `0.0590 pp` rain / `0.0124 pp` snow (`core`), solely from Planetsmith's half-float seasonal temperature quantization after `api_only`'s save/reload.
+- **Absent vs API-only parity (both post-reload):** **exact `0` tick difference and `0` start difference** (`maxMeanRainDiff = 0.0000 pp`, `maxMeanSnowDiff = 0.0000 pp`) across all 9 sites on both `all-dlcs` and `core` (360,000,000 simulated ticks per site).
 - **Weather tab (`TileRain`) vs 10g Balanced simulation:**
   - `all-dlcs`: rain error **−0.64 to +0.20 pp** (limit: ±5 pp); snow error **−0.35 to +0.52 pp** (proposed limit: ±2 pp).
   - `core`: rain error **−0.56 to +0.17 pp** (limit: ±5 pp); snow error **−0.71 to +0.00 pp** (proposed limit: ±2 pp).
@@ -95,12 +95,12 @@ Each arm simulated 100 complete local years (seeds `5122..5221`, 15-day burn-in 
 | Code | Role | TileRain 10g R% / S% | Absent R% / S% | 10g R% (SD) | Rain Err (pp) | 10g S% (SD) | Snow Err (pp) | 10g−Abs R (pp) | Dry (h) | Clr (h) | Aft Th% | WndF |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `1` | Afternoon thunder | 25.73 / 0.00 | 25.22 / 0.00 | 25.17 (6.80) | −0.57 | 0.00 (0.00) | +0.00 | −0.06 | 282.4 | 212.3 | 31.6 | 1.113 |
-| `2` | Rainy season | 12.24 / 0.25 | 11.25 / 0.32 | 11.62 (5.24) | −0.62 | 0.25 (0.46) | +0.00 | +0.37 | 522.9 | 270.7 | 29.3 | 1.025 |
-| `3` | Grey, windy rain | 11.95 / 1.57 | 11.49 / 1.14 | 12.15 (4.24) | +0.20 | 1.22 (0.94) | −0.35 | +0.66 | 420.5 | 275.1 | 34.4 | 1.050 |
+| `2` | Rainy season | 12.24 / 0.25 | 11.27 / 0.34 | 11.62 (5.24) | −0.62 | 0.25 (0.46) | +0.00 | +0.35 | 522.9 | 270.7 | 29.3 | 1.025 |
+| `3` | Grey, windy rain | 11.95 / 1.57 | 11.48 / 1.14 | 12.15 (4.24) | +0.20 | 1.22 (0.94) | −0.35 | +0.67 | 420.5 | 275.1 | 34.4 | 1.050 |
 | `4a` | Snowy windward coast | 5.79 / 13.96 | 5.15 / 13.18 | 5.34 (3.38) | −0.45 | 13.71 (4.97) | −0.25 | +0.19 | 375.4 | 258.2 | 32.1 | 1.077 |
 | `4b` | Cold blizzards | 1.47 / 11.55 | 1.48 / 12.43 | 1.45 (1.73) | −0.02 | 12.07 (4.92) | +0.52 | −0.04 | 497.3 | 264.8 | 25.0 | 1.100 |
 | `5` | Dry thunder | 0.53 / 0.01 | 0.53 / 0.00 | 0.57 (1.13) | +0.04 | 0.00 (0.00) | −0.01 | +0.05 | 1323.8 | 598.5 | 38.5 | 1.036 |
-| `6` | Dust storms | 2.80 / 0.00 | 2.82 / 0.00 | 2.86 (2.60) | +0.05 | 0.00 (0.00) | +0.00 | +0.04 | 1034.5 | 581.7 | 27.1 | 1.042 |
+| `6` | Dust storms | 2.80 / 0.00 | 2.85 / 0.00 | 2.86 (2.60) | +0.05 | 0.00 (0.00) | +0.00 | +0.01 | 1034.5 | 581.7 | 27.1 | 1.042 |
 | `7` | Typhoons | 20.30 / 0.00 | 20.35 / 0.00 | 19.94 (6.08) | −0.36 | 0.00 (0.00) | +0.00 | −0.41 | 360.2 | 250.8 | 31.3 | 1.083 |
 | `8` | Settled weather | 7.29 / 0.00 | 6.64 / 0.00 | 6.64 (4.06) | −0.64 | 0.00 (0.00) | −0.00 | +0.00 | 754.7 | 383.4 | 29.5 | 1.029 |
 
@@ -108,15 +108,15 @@ Each arm simulated 100 complete local years (seeds `5122..5221`, 15-day burn-in 
 
 | Code | Role | TileRain 10g R% / S% | Absent R% / S% | 10g R% (SD) | Rain Err (pp) | 10g S% (SD) | Snow Err (pp) | 10g−Abs R (pp) | Dry (h) | Clr (h) | Aft Th% | WndF |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `1` | Afternoon thunder | 24.69 / 0.00 | 24.70 / 0.00 | 24.69 (5.77) | −0.01 | 0.00 (0.00) | +0.00 | −0.01 | 281.8 | 254.9 | 32.5 | 1.109 |
-| `2` | Rainy season | 12.48 / 0.27 | 11.99 / 0.31 | 12.15 (4.56) | −0.33 | 0.27 (0.41) | −0.00 | +0.16 | 547.8 | 381.4 | 28.5 | 1.043 |
-| `3` | Grey, windy rain | 12.84 / 1.70 | 12.33 / 1.42 | 13.00 (4.33) | +0.16 | 1.40 (1.10) | −0.30 | +0.67 | 383.3 | 309.0 | 30.9 | 1.054 |
-| `4a` | Snowy windward coast | 5.65 / 13.46 | 5.40 / 12.50 | 5.49 (3.25) | −0.16 | 13.18 (4.37) | −0.28 | +0.09 | 346.7 | 289.3 | 34.9 | 1.076 |
+| `1` | Afternoon thunder | 24.69 / 0.00 | 24.68 / 0.00 | 24.69 (5.77) | −0.01 | 0.00 (0.00) | +0.00 | +0.01 | 281.8 | 254.9 | 32.5 | 1.109 |
+| `2` | Rainy season | 12.48 / 0.27 | 11.93 / 0.32 | 12.15 (4.56) | −0.33 | 0.27 (0.41) | −0.00 | +0.22 | 547.8 | 381.4 | 28.5 | 1.043 |
+| `3` | Grey, windy rain | 12.84 / 1.70 | 12.33 / 1.41 | 13.00 (4.33) | +0.16 | 1.40 (1.10) | −0.30 | +0.66 | 383.3 | 309.0 | 30.9 | 1.054 |
+| `4a` | Snowy windward coast | 5.65 / 13.46 | 5.39 / 12.50 | 5.49 (3.25) | −0.16 | 13.18 (4.37) | −0.28 | +0.10 | 346.7 | 289.3 | 34.9 | 1.076 |
 | `4b` | Cold blizzards | 1.74 / 12.00 | 1.68 / 11.58 | 1.59 (1.84) | −0.15 | 11.29 (4.36) | −0.71 | −0.09 | 493.1 | 404.1 | 32.1 | 1.055 |
 | `5` | Dry thunder | 0.56 / 0.01 | 0.67 / 0.01 | 0.65 (1.55) | +0.08 | 0.01 (0.09) | +0.00 | −0.03 | 1340.7 | 883.6 | 33.3 | 1.011 |
 | `6` | Dust storms | 2.92 / 0.00 | 3.09 / 0.00 | 3.09 (2.70) | +0.17 | 0.00 (0.00) | +0.00 | +0.00 | 1030.8 | 721.6 | 34.1 | 1.024 |
 | `7` | Typhoons | 19.70 / 0.00 | 20.68 / 0.00 | 19.83 (5.27) | +0.13 | 0.00 (0.00) | +0.00 | −0.85 | 329.4 | 292.9 | 31.9 | 1.080 |
-| `8` | Settled weather | 7.92 / 0.01 | 7.37 / 0.00 | 7.36 (4.26) | −0.56 | 0.00 (0.00) | −0.01 | −0.01 | 717.2 | 515.8 | 25.5 | 1.033 |
+| `8` | Settled weather | 7.92 / 0.01 | 7.36 / 0.00 | 7.36 (4.26) | −0.56 | 0.00 (0.00) | −0.01 | +0.00 | 717.2 | 515.8 | 25.5 | 1.033 |
 
 ## Visited NPC settlement check
 
@@ -132,7 +132,7 @@ Each arm simulated 100 complete local years (seeds `5122..5221`, 15-day burn-in 
 ## Pickle run audit
 
 - **Chosen runs (8 final launches, 12/12 scenarios passed, 0 failures, 0 skips, 0 flakes, 0 errors):**
-  - `all-dlcs/storm-fixtures.feature` (`pickle-4xdf7ste`), `core-fresh/storm-fixtures.feature` (`pickle-_gv5tto5`), `all-dlcs-absent/storm-fixtures-absent.feature` (`pickle-i89j7hzq`), `core-absent/storm-fixtures-absent.feature` (`pickle-envmd80t`): new 11a-3 fixtures, reload parity, and baselines.
+  - `all-dlcs/storm-fixtures.feature` (`pickle-4xdf7ste`), `core-fresh/storm-fixtures.feature` (`pickle-_gv5tto5`), `all-dlcs-absent/storm-fixtures-absent.feature` (`pickle-vcdpqjzz`), `core-absent/storm-fixtures-absent.feature` (`pickle-38v0y_lq`): new 11a-3 fixtures, reload parity, and baselines.
   - `core-fresh/tile-climate.feature` (`pickle-fj79oq8g`), `core-fresh/wind-direction.feature` (`pickle-e1itfy3k`), `core-fresh/wet-world-monsoon.feature` (`pickle-1edw4qrj`), `core-fresh/wind-survey.feature` (`pickle-0qvl2zuz`): 11a-3 climate and wind regressions with Settlements Addon loaded.
 - **Skipped runs (1-line reasons):**
   - `incompatible-mods`, `neighbour-mods`, `storm-audit`, `storm-timing`: already passed and reviewed in 11a-1/11a-2; `src/` is untouched.
