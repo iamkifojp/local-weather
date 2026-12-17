@@ -92,7 +92,7 @@ void Wind()
 
 void RegionalWindModel()
 {
-    // The shipped factor must equal 10a's Proposed3Score arm bit for bit.
+    // The shipped factor must equal the Gate B weights in the survey model bit for bit.
     float[] belts = [-0.80f, -0.75f, -0.3f, 0f, 0.15f, 0.6f, 1f];
     float[] phases = [-1f, -0.966f, -0.5f, 0f, 0.259f, 0.707f, 1f];
     float[] monsoons = [0f, 0.2f, 0.8f, 1f];
@@ -106,11 +106,14 @@ void RegionalWindModel()
     foreach (float k in strengths)
     {
         var survey = new WindTileScores(belt, exposure, 0f, monsoon, 0.4f, 0.6f, 0.3f, 0.5f, 0.7f, 0.2f, 1f);
-        float expected = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, survey, phase, hasSeason, k);
+        float expected = WindSurveyModel.CombineFactor(WindWeights.GateB, survey, phase, hasSeason, k);
         var scores = new RegionalWindScores(belt, exposure, 0f, monsoon);
         float actual = RegionalWind.Factor(scores, phase, hasSeason, k);
-        Check(BitConverter.SingleToInt32Bits(actual) == BitConverter.SingleToInt32Bits(
-            RegionalWind.Factor(scores, phase, hasSeason, k, 0.45f)), "explicit trial baseline matches runtime");
+        Check(BitConverter.SingleToInt32Bits(RegionalWind.Factor(scores, phase, hasSeason, k, 0.45f)) == BitConverter.SingleToInt32Bits(
+            WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, survey, phase, hasSeason, k)), "10a baseline still reproduces");
+        if (monsoon == 0f)
+            Check(BitConverter.SingleToInt32Bits(actual) == BitConverter.SingleToInt32Bits(
+                RegionalWind.Factor(scores, phase, hasSeason, k, 0.45f)), "Belt and Exposure unchanged by the Monsoon weight");
         if (BitConverter.SingleToInt32Bits(actual) != BitConverter.SingleToInt32Bits(expected))
             Check(false, $"regional factor parity belt {belt} exposure {exposure} monsoon {monsoon} phase {phase} season {hasSeason} k {k}: {actual} vs {expected}");
         compared++;
@@ -133,7 +136,7 @@ void RegionalWindModel()
     // Monsoon raises only the wet season.
     var monsoonSite = new RegionalWindScores(0f, 0f, 0f, 1f);
     Check(RegionalWind.Factor(monsoonSite, -1f, true, 0.10f) == 1f, "monsoon winter neutral");
-    Check(RegionalWind.Factor(monsoonSite, 1f, true, 0.10f) == 1f + 0.10f * 0.45f, "monsoon summer");
+    Check(RegionalWind.Factor(monsoonSite, 1f, true, 0.10f) == 1f + 0.10f * 0.60f, "monsoon summer");
     Check(RegionalWind.Factor(monsoonSite, 1f, false, 0.10f) == 1f, "no season, no monsoon");
 
     Check(RegionalWind.Adjust(1f, 0.70f, 0.30f) == 0.70f && RegionalWind.Adjust(1f, 1.30f, 0.30f) == 1.30f, "30% endpoints reach the speed");

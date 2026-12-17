@@ -17,7 +17,8 @@ internal static class RegionalWind
 
     internal const float BeltWeight = 0.60f;
     internal const float ExposureWeight = 0.40f;
-    internal const float MonsoonWeight = 0.45f;
+    // Gate B, 17 December 2026: the owner kept Monsoon at 0.60, up from 10a's 0.45, for a more distinct wet season.
+    internal const float MonsoonWeight = 0.60f;
 
     // Absolute belt latitude in degrees and score, joined by raised cosines. Calm at the equator and the 30°
     // boundary, steady trades, strongest westerlies near the storm track, moderate polar easterlies.

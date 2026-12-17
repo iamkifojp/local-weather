@@ -76,9 +76,10 @@ public static partial class WindSurveySteps
                 foreach (float k in strengths)
                 {
                     float runtime = RegionalWind.Factor(s, phase, true, k);
-                    float baseline = RegionalWind.Factor(s, phase, true, k, 0.45f);
-                    if (BitConverter.SingleToInt32Bits(runtime) != BitConverter.SingleToInt32Bits(baseline))
-                        throw new InvalidOperationException($"Baseline mismatch on {seed}/{id}");
+                    // Gate B shipped the trialled weight, so the runtime must equal it.
+                    float shipped = RegionalWind.Factor(s, phase, true, k, TrialWeight);
+                    if (BitConverter.SingleToInt32Bits(runtime) != BitConverter.SingleToInt32Bits(shipped))
+                        throw new InvalidOperationException($"Runtime differs from the trialled weight on {seed}/{id}");
                 }
                 if (s.MonsoonSummer < 0.45f || (fresh <= 0 && id != tuning[index]) ||
                     tile.Tile.PrimaryBiome?.canBuildBase != true || tile.Tile.hilliness == Hilliness.Impassable ||

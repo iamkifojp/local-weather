@@ -164,7 +164,7 @@ public static class WindHookSteps
         for (int i = 0; i < ticks.Length; i++)
         {
             float phase = WindSurveySteps.SummerPhaseForTick(tile, longitude, ticks[i], out bool hasSeason);
-            float factor = WindSurveyModel.CombineFactor(WindWeights.Proposed3Score, survey, phase, hasSeason, k);
+            float factor = WindSurveyModel.CombineFactor(WindWeights.GateB, survey, phase, hasSeason, k);
             ctx.Assert(factor >= 1f - k && factor <= 1f + k, $"Factor {factor} outside ±{k}.");
             expected[i] = WindTrial.Adjust(Original(map, ticks[i]), factor, k);
         }

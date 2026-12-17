@@ -19,6 +19,8 @@ internal readonly record struct WindWeights(
     internal static readonly WindWeights ProposedBeltOnly = new(0.60f, 0f, 0f, 0f, 0f);
     internal static readonly WindWeights ProposedBeltExposure = new(0.60f, 0.40f, 0f, 0f, 0f);
     internal static readonly WindWeights Proposed3Score = new(0.60f, 0.40f, 0.45f, 0f, 0f);
+    // The shipped weights after Gate B. Keep Proposed3Score for 10a reproductions.
+    internal static readonly WindWeights GateB = new(0.60f, 0.40f, 0.60f, 0f, 0f);
 }
 
 internal readonly record struct WindNeighborSample(
