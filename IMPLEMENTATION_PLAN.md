@@ -1291,7 +1291,7 @@ Planetsmith supplies no local wind speed. Rain shadow records moisture depletion
 | 10e Balance and equipment | Antigravity | Claude decides keep or cut | 3 fresh seeds, all presets, with off, absent and API-only controls. Yearly and quadrum energy, cap time, lulls, battery shortfalls, DBH pump capacity and water delivered. VFE Power measured live. | — |
 | 10e Performance | Codex | Claude | Warmed one- and three-map runs, no steady allocation, direct hook cost, inconclusive results reported as such. | **C** · is the effect worth its tick cost |
 | [10f-1 Settings migration and API sample](#10f-1-settings) · [Review passed](#10f-1-confirmed), [integrated](#10f-integration) | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
-| [10f-2 Weather tab wind](#wind-tab-10f-2) · [Review passed](#review-10f2), [integrated](#10f-integration), Gate D open | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
+| [10f-2 Weather tab wind](#wind-tab-10f-2) · [Review passed](#review-10f2), [integrated](#10f-integration), [wording changed](#gate-d-wording), Gate D open | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
 | 10g Regression gate (§8) | Antigravity | Claude records evidence and gaps | The full §8 matrix plus Atmosphere Overhaul, wind off, multiple maps, world switching, orbit and pocket maps, existing saves, removal and load order. | **E** · accept Task 10 |
 
 **If gate A finds no supportable overlay distinction,** skip 10a and 10d and leave the 10c hook unbuilt. 10e then covers performance only and confirms vanilla speed is unchanged. 10f shows direction only, and 10g runs as planned.
@@ -2287,6 +2287,29 @@ Release build clean, 14 English keys verified. [First tab run](.local/pickle/pic
   - the other wind features (touched only by the override pin);
   - Odyssey, Windows and the full §8 matrix.
 - **Worktrees.** `../planetsmith-local-weather-10f1` and Codex's `codex/10f-2` worktree can be removed once the owner agrees.
+
+<a id="gate-d-wording"></a>
+##### Gate D wording · all four review points changed · 17 December 2026 · Claude
+
+The owner asked for all four [10f-2 review](#review-10f2) wording points to be changed. Files: [WindTab](src/UI/WindTab.cs), [English keys](Mod/Languages/English/Keyed/WindTab.xml) and [tab steps](tests/Pickle.Steps/WeatherTabSteps.cs).
+
+1. **Off.** "Regional wind is off. Turn it on in Local Weather's mod settings."
+2. **Belt band.** A score under 0.10 either way reads "Between wind belts". Otherwise "In a windy belt" or "In a calm belt".
+3. **Weak season.** One figure for the year unless winter and summer differ by at least 1 percentage point. The figure is the midpoint, which is the year's average because the seasonal term is linear in phase. Changes that round to 0.0% read "as normal". Today's line shows only with a split.
+   - At 31.6° N the two seasons still differ by 1.9 points, so the split stays. It now says "in summer" instead of "at the height of the monsoon", so it no longer contradicts "Wet and dry seasons uncertain". The rain row uses a different test (rain settings and sampling), so the wind split is not tied to it.
+4. **Plain words.**
+   - "Wind usually blows from the east", with keyed full direction names, in place of "Prevailing wind from E". The direction stays because 10f-2's criteria require it.
+   - "Wind comes in off the sea" or "Wind comes over land".
+   - "Wind 1.6% weaker than normal all year" in place of "Base speed".
+   - "Wind on the map now: 0.38 on the game's wind scale" in place of "game units".
+   - Turbine note: "Stronger wind means more power from wind turbines over a season. Calm spells and each turbine's maximum output still apply."
+
+**Checks.**
+- The tab steps compare against keyed text instead of English fragments. They add direct checks for the band, the one-point split rule with tie-free values, "as normal" rounding, unknown direction and the off message.
+- Release builds: 0 warnings.
+- Windowed Core [weather-tab, migrated profile](.local/wind/10f-1/pickle/pickle-ns9_su41/pickle-reports/summary.json) and [fresh profile](.local/wind/10f-1/pickle/pickle-7nn9elzr/pickle-reports/summary.json) passed. The fresh profile [passed again](.local/wind/10f-1/pickle/pickle-rk8osyhi/pickle-reports/summary.json) after the "in summer" change. No errors. Profile settings unchanged.
+
+**Next.** The owner checks the tab for Gate D. Simplified Chinese and Japanese follow later, per the owner's translate-last rule.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 

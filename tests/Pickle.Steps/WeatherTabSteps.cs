@@ -11,6 +11,42 @@ namespace PlanetsmithLocalWeather.Tests;
 
 public static partial class LandingAndWeatherSteps
 {
+    private static string WindOff => "LocalWeather_WindOff".Translate().Resolve();
+
+    // The regional part is drawn: either the sea or the land reason appears.
+    private static bool HasRegional(string text) => text.Contains("LocalWeather_WindSea".Translate().Resolve()) ||
+        text.Contains("LocalWeather_WindInland".Translate().Resolve());
+
+    /// <summary>Gate D wording rules: the belt's neutral band, one figure for a weak season, and plain changes.</summary>
+    private static void CheckWindWording(PickleContext ctx)
+    {
+        string Text(float belt, float monsoonSummer, bool seasonal, float? today = null) =>
+            new WindTab(2, new RegionalWindScores(belt, 0f, 0f, monsoonSummer), 0.10f, seasonal, today, null).Describe();
+        string strong = "LocalWeather_WindStrong".Translate().Resolve(), weak = "LocalWeather_WindWeak".Translate().Resolve();
+        string neutral = "LocalWeather_WindNeutral".Translate().Resolve();
+        ctx.Assert(Text(0.09f, 0f, false).Contains(neutral) && Text(-0.09f, 0f, false).Contains(neutral) &&
+            Text(0.10f, 0f, false).Contains(strong) && Text(-0.10f, 0f, false).Contains(weak),
+            "Belt scores under 0.1 either way should read as between belts.");
+
+        // Monsoon summer 0.12 at weight 0.6 and k 0.10 gives a 0.72-point split: one figure, the 0.36% average.
+        // 0.20 gives a 1.2-point split: both seasons. Neither value rounds on a tie.
+        string weakMonsoon = Text(0f, 0.12f, true, 1.005f), strongMonsoon = Text(0f, 0.20f, true, 1.005f);
+        ctx.Assert(weakMonsoon.Contains("LocalWeather_WindBase".Translate(WindTab.Change(1.0036f)).Resolve()) &&
+            !weakMonsoon.Contains("LocalWeather_WindToday".Translate("").Resolve().Trim()),
+            $"The single figure should be the year's average, without a today line: {weakMonsoon}");
+        ctx.Assert(strongMonsoon.Contains("LocalWeather_WindSeason".Translate(WindTab.Change(1f), WindTab.Change(1.012f)).Resolve()) &&
+            strongMonsoon.Contains("LocalWeather_WindToday".Translate(WindTab.Change(1.005f)).Resolve()),
+            $"A split of one point or more should show both seasons and today: {strongMonsoon}");
+        ctx.Assert(WindTab.Change(1f) == "LocalWeather_WindNormal".Translate().Resolve() &&
+            WindTab.Change(1.0004f) == WindTab.Change(1f) && WindTab.Change(0.9996f) == WindTab.Change(1f) &&
+            WindTab.Change(1.051f) == "LocalWeather_WindStronger".Translate("5.1").Resolve() &&
+            WindTab.Change(0.96f) == "LocalWeather_WindWeaker".Translate("4").Resolve(),
+            "Changes that round to zero should read as normal, others as stronger or weaker.");
+        ctx.Assert(new WindTab(null, null, 0.10f, false, null, null).Describe().Contains("LocalWeather_WindUnknown".Translate().Resolve()) &&
+            new WindTab(2, null, 0f, false, null, null).Describe().Contains(WindOff),
+            "Unknown direction and the off message.");
+    }
+
     [Then("I can compare the weather at two sites", TimeoutSeconds = 90)]
     public static async Task CompareWeather(PickleContext ctx)
     {
@@ -48,21 +84,22 @@ public static partial class LandingAndWeatherSteps
                 ctx.Assert(rain == TileRain.ForTile(siteControl)?.Local[q].TypicalRain && cold.Values(q).Rain == null,
                     "Keep missing rain separate from zero");
             }
+            CheckWindWording(ctx);
             // 10f-1 integration: with no test override the tab follows the saved choice, as this profile has it.
             TileWindFactor.ClearOverride();
             float saved = Settings.EffectiveWindStrength;
             var asFound = WindTab.Read(siteControl);
             Log.Message($"[Local Weather test] Weather tab with saved settings: regional wind {Settings.RegionalWind}, " +
                 $"preset {Settings.Preset}, strength {asFound.Strength}.");
-            ctx.Assert(asFound.Strength == saved && asFound.Describe().Contains("adjustment off") == (saved == 0f),
+            ctx.Assert(asFound.Strength == saved && asFound.Describe().Contains(WindOff) == (saved == 0f),
                 $"The tab should follow the saved setting: {asFound.Strength} vs {saved}.");
             Settings.RegionalWind = false;
             Settings.ApplyPreset(WeatherPreset.Extreme);
-            ctx.Assert(WindTab.Read(siteControl) is { Strength: 0f } off && off.Describe().Contains("adjustment off"),
+            ctx.Assert(WindTab.Read(siteControl) is { Strength: 0f } off && off.Describe().Contains(WindOff),
                 "Opted out, even Extreme should show regional wind off.");
             Settings.RegionalWind = true;
             Settings.ApplyPreset(WeatherPreset.Balanced);
-            ctx.Assert(WindTab.Read(siteControl) is { Strength: 0.10f } on && on.Describe().Contains("Base speed"),
+            ctx.Assert(WindTab.Read(siteControl) is { Strength: 0.10f } on && HasRegional(on.Describe()),
                 "Opted in at Balanced, the tab should use 10%.");
             Settings.ApplyPreset(WeatherPreset.ApiOnly);
             ctx.Assert(WindTab.Read(siteControl).Strength == 0f, "API only should show regional wind off.");
@@ -70,21 +107,22 @@ public static partial class LandingAndWeatherSteps
                 field.SetValue(Settings, value);
 
             TileWindFactor.Strength = 0f;
-            ctx.Assert(WindTab.Read(siteControl).Describe().Contains("adjustment off"), "Wind disabled");
+            ctx.Assert(WindTab.Read(siteControl).Describe().Contains(WindOff), "Wind disabled");
             TileWindFactor.Strength = 0.10f;
             var coast = Find.WorldGrid.Surface.Tiles.First(t => !t.WaterCovered &&
                 TileWindFactor.TryGetScores(t.tile, out var scores) && scores.Exposure > 0f);
-            ctx.Assert(WindTab.Read(coast.tile).Describe().Contains("Open water upwind"), "Coastal wind boost");
+            ctx.Assert(WindTab.Read(coast.tile).Describe().Contains("LocalWeather_WindSea".Translate().Resolve()), "Coastal wind boost");
             var colony = WindTab.Read(siteControl);
             var other = WindTab.Read(siteMonsoon);
             ctx.Assert(other.Live == null && other.Strength == 0.10f && other.Scores != null &&
-                other.Describe().Contains("Prevailing wind from") && other.Describe().Contains("Base speed"),
+                other.From is int octant && other.Describe().Contains("LocalWeather_WindFrom".Translate(("LocalWeather_WindDirection" + octant).Translate()).Resolve()) &&
+                HasRegional(other.Describe()),
                 $"Expected regional preview without a map: {other.Describe()}");
             if (Current.ProgramState == ProgramState.Playing)
             {
                 var map = Find.Maps.Single(m => m.Tile == siteControl);
                 ctx.Assert(colony.Live == System.MathF.Round(map.windManager.WindSpeed, 2) &&
-                    colony.Describe().Contains("game units") &&
+                    colony.Describe().Contains("LocalWeather_WindLive".Translate(colony.Live!.Value.ToString("F2")).Resolve()) &&
                     colony.Today == TileWindFactor.ForMap(map, GenTicks.TicksAbs, 0.10f),
                     $"Expected live speed and hook factor: {colony}");
             }

@@ -36,12 +36,25 @@ internal readonly record struct WindTab(int? From, RegionalWindScores? Scores, f
             playing ? RegionalWind.Factor(scores, phase, seasonal, k) : null, live);
     }
 
-    private static string Change(float factor) => (factor - 1f).ToString("+0.0%;-0.0%;0%");
+    // Below this belt score the belt barely moves the factor, so call it neither windy nor calm.
+    internal const float BeltNeutralBand = 0.10f;
+    // Show one figure for the year unless the two seasons differ by at least one percentage point.
+    internal const float SeasonSplitMinimum = 0.01f;
+
+    /// <summary>Plain-words change against the game's normal wind, rounded to one decimal place.</summary>
+    internal static string Change(float factor)
+    {
+        float percent = MathF.Round((factor - 1f) * 100f, 1);
+        string amount = MathF.Abs(percent).ToString("0.#");
+        return percent > 0f ? "LocalWeather_WindStronger".Translate(amount)
+            : percent < 0f ? "LocalWeather_WindWeaker".Translate(amount)
+            : "LocalWeather_WindNormal".Translate();
+    }
 
     internal string Describe()
     {
-        string text = From is int octant
-            ? "LocalWeather_WindFrom".Translate(((Direction8Way)octant).LabelShort())
+        string text = From is int octant and >= 0 and < 8
+            ? "LocalWeather_WindFrom".Translate(("LocalWeather_WindDirection" + octant).Translate())
             : "LocalWeather_WindUnknown".Translate();
         text += "\n" + RegionalDescription();
         if (Live is float live)
@@ -58,15 +71,16 @@ internal readonly record struct WindTab(int? From, RegionalWindScores? Scores, f
 
         float low = RegionalWind.Factor(scores, -1f, Seasonal, Strength);
         float high = RegionalWind.Factor(scores, 1f, Seasonal, Strength);
-        string belt = (scores.Belt > 0 ? "LocalWeather_WindStrong" :
-            scores.Belt < 0 ? "LocalWeather_WindWeak" : "LocalWeather_WindNeutral").Translate();
+        string belt = (scores.Belt >= BeltNeutralBand ? "LocalWeather_WindStrong" :
+            scores.Belt <= -BeltNeutralBand ? "LocalWeather_WindWeak" : "LocalWeather_WindNeutral").Translate();
         string exposure = (scores.Exposure > 0 ? "LocalWeather_WindSea" : "LocalWeather_WindInland").Translate();
         string text = $"{belt} · {exposure}\n";
-        string winter = Change(low), summer = Change(high);
-        text += winter == summer
-            ? "LocalWeather_WindBase".Translate(winter)
-            : "LocalWeather_WindSeason".Translate(winter, summer);
-        if (Today is float today && winter != summer)
+        bool split = MathF.Abs(high - low) >= SeasonSplitMinimum;
+        // The seasonal term is linear in the phase, so the midpoint is the year's average factor.
+        text += split
+            ? "LocalWeather_WindSeason".Translate(Change(low), Change(high))
+            : "LocalWeather_WindBase".Translate(Change((low + high) / 2f));
+        if (Today is float today && split)
             text += "\n" + "LocalWeather_WindToday".Translate(Change(today));
         return text;
     }

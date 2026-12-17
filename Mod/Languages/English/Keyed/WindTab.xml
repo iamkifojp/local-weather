@@ -1,17 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LocalWeather_WindFrom>Prevailing wind from {0}</LocalWeather_WindFrom>
-  <LocalWeather_WindUnknown>Prevailing direction unknown</LocalWeather_WindUnknown>
-  <LocalWeather_WindLive>Live speed: {0} game units</LocalWeather_WindLive>
-  <LocalWeather_WindOff>Regional wind adjustment off</LocalWeather_WindOff>
-  <LocalWeather_WindMissing>Regional wind data unavailable</LocalWeather_WindMissing>
-  <LocalWeather_WindStrong>Stronger wind belt</LocalWeather_WindStrong>
-  <LocalWeather_WindWeak>Weaker wind belt</LocalWeather_WindWeak>
-  <LocalWeather_WindNeutral>Neutral wind belt</LocalWeather_WindNeutral>
-  <LocalWeather_WindSea>Open water upwind</LocalWeather_WindSea>
-  <LocalWeather_WindInland>No open water upwind</LocalWeather_WindInland>
-  <LocalWeather_WindBase>Base speed {0} year-round</LocalWeather_WindBase>
-  <LocalWeather_WindSeason>Base speed {0} in winter, {1} at peak monsoon</LocalWeather_WindSeason>
-  <LocalWeather_WindToday>Today’s base speed adjustment: {0}</LocalWeather_WindToday>
-  <LocalWeather_WindTurbines>Higher base speeds help turbines produce more power over a season. Calm spells and power limits still apply.</LocalWeather_WindTurbines>
+  <LocalWeather_WindFrom>Wind usually blows from the {0}</LocalWeather_WindFrom>
+  <LocalWeather_WindDirection0>north</LocalWeather_WindDirection0>
+  <LocalWeather_WindDirection1>northeast</LocalWeather_WindDirection1>
+  <LocalWeather_WindDirection2>east</LocalWeather_WindDirection2>
+  <LocalWeather_WindDirection3>southeast</LocalWeather_WindDirection3>
+  <LocalWeather_WindDirection4>south</LocalWeather_WindDirection4>
+  <LocalWeather_WindDirection5>southwest</LocalWeather_WindDirection5>
+  <LocalWeather_WindDirection6>west</LocalWeather_WindDirection6>
+  <LocalWeather_WindDirection7>northwest</LocalWeather_WindDirection7>
+  <LocalWeather_WindUnknown>No steady wind direction here</LocalWeather_WindUnknown>
+  <LocalWeather_WindLive>Wind on the map now: {0} on the game's wind scale</LocalWeather_WindLive>
+  <LocalWeather_WindOff>Regional wind is off. Turn it on in Local Weather's mod settings.</LocalWeather_WindOff>
+  <LocalWeather_WindMissing>No regional wind information for this site</LocalWeather_WindMissing>
+  <LocalWeather_WindStrong>In a windy belt</LocalWeather_WindStrong>
+  <LocalWeather_WindWeak>In a calm belt</LocalWeather_WindWeak>
+  <LocalWeather_WindNeutral>Between wind belts</LocalWeather_WindNeutral>
+  <LocalWeather_WindSea>Wind comes in off the sea</LocalWeather_WindSea>
+  <LocalWeather_WindInland>Wind comes over land</LocalWeather_WindInland>
+  <LocalWeather_WindStronger>{0}% stronger than normal</LocalWeather_WindStronger>
+  <LocalWeather_WindWeaker>{0}% weaker than normal</LocalWeather_WindWeaker>
+  <LocalWeather_WindNormal>as normal</LocalWeather_WindNormal>
+  <LocalWeather_WindBase>Wind {0} all year</LocalWeather_WindBase>
+  <LocalWeather_WindSeason>Wind {0} in winter, {1} in summer</LocalWeather_WindSeason>
+  <LocalWeather_WindToday>Today: {0}</LocalWeather_WindToday>
+  <LocalWeather_WindTurbines>Stronger wind means more power from wind turbines over a season. Calm spells and each turbine's maximum output still apply.</LocalWeather_WindTurbines>
 </LanguageData>

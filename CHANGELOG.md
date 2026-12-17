@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Weather tab wind in plain words on 17 December 2026: "Wind usually blows from the east", windy or calm belt with a neutral band, sea or land upwind, "1.6% weaker than normal all year" when the seasons differ by under a point, otherwise winter and summer, live wind "on the game's wind scale", and an off message that says where to turn regional wind on. Weather tab passed on migrated and fresh profiles.
+
 - Merged 10f-1 and 10f-2 into `main` on 17 December 2026. The Weather tab now follows the saved regional wind choice: off on an existing profile, Balanced 10% on a fresh one. Weather tab on both profiles, settings and wind hook passed in windowed RimWorld 1.7.5041, plus 13,810 pure checks. Gate D, the owner's visual check, is open.
 
 - 10f-1 review fix on 17 December 2026: the first-run check now reads each save's mod list as XML. Wind stays off whenever a list cannot be read in full, and the settings file is then left unwritten. Fresh, existing and unreadable-save launches and the Core settings test passed. One earlier settings launch failed in an unchanged step, and its rerun passed.
