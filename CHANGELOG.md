@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Completed the 10g regression gate on 17 December 2026 with zero runtime (`src/`) changes: all 5 Release builds (0 warnings), 13,810 pure climate checks, both production boots without Pickle, and 55 final windowed RimWorld 1.7.5041 Pickle launches (out of 57 total, fixing two pre-10f/10f-1 test-only assertions in `ReleaseMatrixSteps` and `WindTrialSteps`) passed. Verified 5/5 consecutive `settings` runs, live one-time missing-inputs warning on a legacy Core-only save, Odyssey orbit and pocket wind neutrality with zero warnings, multi-map and world-switch wind, live `ConsumerSmoke` v1 + `TryGetWind`, 100% settlement parity including Planetsmith - Settlements Addon, full DLC and compatibility matrix, and clean mod removal. Awaiting Claude's review/docs pass and Gate E.
+
 - Gate D passed on 17 December 2026: the owner accepted the reworded Weather tab. 10f is complete. Next is the 10g regression gate.
 
 - Weather tab wind in plain words on 17 December 2026: "Wind usually blows from the east", windy or calm belt with a neutral band, sea or land upwind, "1.6% weaker than normal all year" when the seasons differ by under a point, otherwise winter and summer, live wind "on the game's wind scale", and an off message that says where to turn regional wind on. Weather tab passed on migrated and fresh profiles.

@@ -140,6 +140,10 @@ public static class ReleaseBenchmarkSteps
                 $"Expected tile climate on map {map.Tile}.");
             ctx.Assert(LocalWeatherAPI.TryGetConditions(map, out Conditions cond) && !string.IsNullOrEmpty(cond.WeatherDefName),
                 $"Expected live conditions on map {map.Tile}.");
+            bool windExpected = (LocalWeatherAPI.Capabilities.Active & WeatherCapabilities.RegionalWind) != 0;
+            ctx.Assert(LocalWeatherAPI.TryGetWind(map, out WindSample wind) && wind.HasRegionalInputs &&
+                       float.IsFinite(wind.ObservedWindSpeed) && wind.RegionalWindEnabled == windExpected,
+                $"Expected valid wind sample on map {map.Tile}, got {wind} (expectedEnabled={windExpected}).");
             int start = Find.TickManager.TicksGame;
             try
             {
@@ -164,7 +168,8 @@ public static class ReleaseBenchmarkSteps
         }
         ctx.Assert(rainApplied && fogApplied && temperatureApplied,
             $"Expected actual effects across the loaded maps. Rain={rainApplied}, fog={fogApplied}, temperature={temperatureApplied}.");
-        Log.Message($"[Local Weather compat] added-save effects rain={rainApplied}, fog={fogApplied}, temperature={temperatureApplied}.");
+        bool windActive = (LocalWeatherAPI.Capabilities.Active & WeatherCapabilities.RegionalWind) != 0;
+        Log.Message($"[Local Weather compat] added-save effects rain={rainApplied}, fog={fogApplied}, temperature={temperatureApplied}, windActive={windActive}.");
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -177,6 +182,12 @@ public static class ReleaseBenchmarkSteps
             ctx.Assert(LocalWeatherAPI.TryGetModifiers(map, WeatherDef.Named("Rain"), out Modifiers mods) &&
                        mods.WeatherFactor == 1f && mods.DailySwingFactor == 1f,
                 $"Expected neutral modifiers without Planetsmith cache on map {map.Tile}, got {mods}.");
+            ctx.Assert(LocalWeatherAPI.TryGetWind(map, out WindSample wind) && !wind.HasRegionalInputs &&
+                       wind.RegionalFactor == 1f && float.IsFinite(wind.ObservedWindSpeed),
+                $"Expected neutral wind sample without Planetsmith cache on map {map.Tile}, got {wind}.");
+            // Tick twice so when regional wind is enabled, the one-time missing-inputs warning fires live once.
+            map.windManager.WindManagerTick();
+            map.windManager.WindManagerTick();
         }
     }
 

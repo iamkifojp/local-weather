@@ -12,3 +12,11 @@ Feature: Regional wind hook
     Then regional wind repeats the recorded factors after reload
     And the settings from before the scenario are restored exactly
     And no errors were logged
+
+  @wind-hook
+  Scenario: Regional wind handles multiple maps, disabled wind and world switching
+    Given a disposable colony for the wind hook
+    Then regional wind distinguishes multiple surface maps and respects disabled wind
+    And regional wind updates cleanly after switching worlds
+    And the settings from before the scenario are restored exactly
+    And no errors were logged

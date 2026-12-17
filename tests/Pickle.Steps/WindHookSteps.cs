@@ -376,6 +376,121 @@ public static class WindHookSteps
         ctx.Assert(ticks.All(t => Live(map, t).Bits() == Original(map, t).Bits()), "Dormant hook changed base wind after reload.");
     }
 
+    [Then("regional wind distinguishes multiple surface maps and respects disabled wind", TimeoutSeconds = 120)]
+    public static void MultipleMapsAndDisabledWind(PickleContext ctx)
+    {
+        Map first = Find.CurrentMap;
+        ctx.Require(TileWindFactor.TryGetScores(first.Tile, out RegionalWindScores firstScores), "Expected regional wind inputs on first map.");
+
+        PlanetLayer surface = Find.WorldGrid.Surface;
+        PlanetTile secondTile = PlanetTile.Invalid;
+        for (int id = 0; id < surface.TilesCount; id++)
+        {
+            if (id == first.Tile.tileId || surface.Tiles[id].WaterCovered)
+                continue;
+            var candidate = new PlanetTile(id, surface);
+            if (!TileFinder.IsValidTileForNewSettlement(candidate))
+                continue;
+            if (TileWindFactor.TryGetScores(candidate, out RegionalWindScores candidateScores) &&
+                candidateScores != firstScores &&
+                MathF.Abs(RegionalWind.Factor(candidateScores, 0f, false, 0.10f) - RegionalWind.Factor(firstScores, 0f, false, 0.10f)) > 0.01f)
+            {
+                secondTile = candidate;
+                break;
+            }
+        }
+        ctx.Require(secondTile.Valid, "Expected a second settleable tile with distinct regional wind scores.");
+
+        SettleUtility.AddNewHome(secondTile, Faction.OfPlayer);
+        Map second = GetOrGenerateMapUtility.GetOrGenerateMap(secondTile, new IntVec3(75, 1, 75), null);
+        ctx.Require(Find.Maps.Count >= 2, $"Expected at least 2 maps, got {Find.Maps.Count}.");
+
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        int tick = Find.TickManager.TicksAbs;
+        try
+        {
+            TileWindFactor.ClearOverride();
+            settings.ApplyPreset(WeatherPreset.Balanced);
+            settings.RegionalWind = true;
+
+            float f1 = TileWindFactor.ForMap(first, tick, 0.10f);
+            float f2 = TileWindFactor.ForMap(second, tick, 0.10f);
+            ctx.Assert(f1 != f2, $"Expected distinct factors for two different maps, got {f1} and {f2}.");
+            ctx.Assert(Live(first, tick).Bits() == RegionalWind.Adjust(Original(first, tick), f1, 0.10f).Bits(),
+                "First map live base wind did not match its own factor.");
+            ctx.Assert(Live(second, tick).Bits() == RegionalWind.Adjust(Original(second, tick), f2, 0.10f).Bits(),
+                "Second map live base wind did not match its own factor.");
+
+            ctx.Require(LocalWeatherAPI.TryGetWind(first, out WindSample s1), "Expected TryGetWind on first surface map.");
+            ctx.Require(LocalWeatherAPI.TryGetWind(second, out WindSample s2), "Expected TryGetWind on second surface map.");
+            ctx.Assert(s1.RegionalWindEnabled && s1.HasRegionalInputs && s1.RegionalFactor.Bits() == f1.Bits() && float.IsFinite(s1.ObservedWindSpeed),
+                $"Unexpected first map wind sample: {s1}.");
+            ctx.Assert(s2.RegionalWindEnabled && s2.HasRegionalInputs && s2.RegionalFactor.Bits() == f2.Bits() && float.IsFinite(s2.ObservedWindSpeed),
+                $"Unexpected second map wind sample: {s2}.");
+
+            settings.RegionalWind = false;
+            ctx.Assert(Live(first, tick).Bits() == Original(first, tick).Bits() &&
+                       Live(second, tick).Bits() == Original(second, tick).Bits(),
+                "Disabled regional wind should leave both maps bit-for-bit vanilla.");
+            ctx.Require(LocalWeatherAPI.TryGetWind(first, out WindSample off1), "Expected TryGetWind on first map with regional wind off.");
+            ctx.Require(LocalWeatherAPI.TryGetWind(second, out WindSample off2), "Expected TryGetWind on second map with regional wind off.");
+            ctx.Assert(!off1.RegionalWindEnabled && off1.RegionalFactor == 1f && !off2.RegionalWindEnabled && off2.RegionalFactor == 1f,
+                $"Expected neutral TryGetWind when disabled: {off1}, {off2}.");
+            Log.Message($"[Local Weather test] multi-map wind verified: tile {first.Tile.tileId} ({f1:F4}) vs tile {second.Tile.tileId} ({f2:F4}).");
+        }
+        finally
+        {
+            TileWindFactor.Strength = 0f;
+            settings.RegionalWind = false;
+            settings.ApplyPreset(WeatherPreset.Balanced);
+        }
+    }
+
+    [Then("regional wind updates cleanly after switching worlds", TimeoutSeconds = 180)]
+    public static async Task WorldSwitching(PickleContext ctx)
+    {
+        await ReleaseMatrixSteps.GenerateWorldAndStartColony(ctx, "local-weather-10g-switch", () =>
+        {
+            PlanetLayer surface = Find.WorldGrid.Surface;
+            for (int id = 0; id < surface.TilesCount; id++)
+            {
+                if (surface.Tiles[id].WaterCovered)
+                    continue;
+                var candidate = new PlanetTile(id, surface);
+                if (TileFinder.IsValidTileForNewSettlement(candidate))
+                    return candidate;
+            }
+            return new PlanetTile(0, surface);
+        });
+
+        Map map = Find.CurrentMap;
+        ctx.Require(TileWindFactor.TryGetScores(map.Tile, out RegionalWindScores scores), "Expected regional wind inputs after world switch.");
+        var buffers = new WindSurveySteps.WorldBuffers(Find.WorldGrid.Surface);
+        WindTileScores survey = buffers.EvaluateTile(map.Tile.tileId, 1, new WindNeighborSample[128]).Scores;
+        ctx.Assert(scores.Belt.Bits() == survey.Belt.Bits() && scores.Exposure.Bits() == survey.Exposure.Bits() &&
+                   scores.MonsoonWinter.Bits() == survey.MonsoonWinter.Bits() && scores.MonsoonSummer.Bits() == survey.MonsoonSummer.Bits(),
+            $"World-switch scores {scores} differ from survey {survey}.");
+
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        int tick = Find.TickManager.TicksAbs;
+        try
+        {
+            TileWindFactor.ClearOverride();
+            settings.ApplyPreset(WeatherPreset.Balanced);
+            settings.RegionalWind = true;
+            float factor = TileWindFactor.ForMap(map, tick, 0.10f);
+            ctx.Assert(Live(map, tick).Bits() == RegionalWind.Adjust(Original(map, tick), factor, 0.10f).Bits(),
+                "World-switch live base wind did not match the new world's factor.");
+            Log.Message($"[Local Weather test] world-switch wind verified on tile {map.Tile.tileId}: scores={scores}, factor={factor:F4}.");
+        }
+        finally
+        {
+            TileWindFactor.Strength = 0f;
+            settings.RegionalWind = false;
+            settings.ApplyPreset(WeatherPreset.Balanced);
+        }
+    }
+
     // A year of hourly samples plus two days either side of the year boundary.
     private static int[] YearTicks(int start)
     {

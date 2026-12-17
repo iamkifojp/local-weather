@@ -429,10 +429,12 @@ public static partial class ReleaseMatrixSteps
     {
         Settings.ApplyPreset(preset);
         const WeatherCapabilities queries = WeatherCapabilities.TileClimate | WeatherCapabilities.Seasons |
-            WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers;
+            WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers | WeatherCapabilities.Wind;
         const WeatherCapabilities gameplay = WeatherCapabilities.SeasonalRain | WeatherCapabilities.CoastalFog |
             WeatherCapabilities.DailyTemperature;
-        WeatherCapabilities expected = preset == WeatherPreset.ApiOnly ? queries : queries | gameplay;
+        WeatherCapabilities expected = preset == WeatherPreset.ApiOnly
+            ? queries
+            : queries | gameplay | (TileWindFactor.ActiveStrength > 0f ? WeatherCapabilities.RegionalWind : WeatherCapabilities.None);
         ctx.Require(Settings.Preset == preset && LocalWeatherAPI.Capabilities.Active == expected,
             $"Expected {preset} with {expected}, got {Settings.Preset} with {LocalWeatherAPI.Capabilities.Active}.");
         Log.Message($"[Local Weather release] {preset} active capabilities: {expected}");
@@ -731,6 +733,18 @@ public static partial class ReleaseMatrixSteps
         ctx.Assert(GenTemperature.OffsetFromSunCycle(GenTicks.TicksAbs, pocket.Tile) ==
                    UnpatchedOffset(GenTicks.TicksAbs, pocket.Tile),
             "Pocket map solar offset must match unpatched vanilla.");
+
+        ctx.Assert(!LocalWeatherAPI.TryGetWind(orbitMap, out _),
+            "Orbital map must not report surface wind sample.");
+        ctx.Assert(TileWindFactor.ForMap(orbitMap, GenTicks.TicksAbs, 0.30f) == 1f &&
+                   TileWindFactor.MissingInputsReason(orbitMap.Tile) == null,
+            "Orbital map regional wind must stay neutral and quiet.");
+        ctx.Assert(!LocalWeatherAPI.TryGetWind(pocket, out _),
+            "Pocket map must not report surface wind sample.");
+        ctx.Assert(TileWindFactor.ForMap(pocket, GenTicks.TicksAbs, 0.30f) == 1f,
+            "Pocket map regional wind must stay neutral.");
+        orbitMap.windManager.WindManagerTick();
+        pocket.windManager.WindManagerTick();
     }
 
     [Then("Anomaly weather definitions keep exact vanilla odds and neutral modifiers")]

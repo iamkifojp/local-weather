@@ -260,6 +260,8 @@ public static partial class WeatherOddsSteps
     [Then("presets and zero custom strengths reach the live calculations")]
     public static void CheckTuning(PickleContext ctx)
     {
+        ctx.Require(UnityData.IsInMainThread && Planetsmith.Generation.PlanetsmithClimateCache.IsValid && Find.Maps.Count == 3,
+            $"CheckTuning precondition failed: mainThread={UnityData.IsInMainThread}, cacheValid={Planetsmith.Generation.PlanetsmithClimateCache.IsValid}, maps={Find.Maps.Count}.");
         Map monsoon = Find.Maps.First(map => !IsCoast(map));
         Map coast = Find.Maps.Single(IsCoast);
         int ticks = Find.TickManager.TicksGame;
