@@ -1,0 +1,98 @@
+# Ordinary temperature variation · 11a-4 follow-up · 18 December 2026
+
+**Decision for Gate A.** Trial distance alone first in game if coastal moderation is wanted. It removes all three sampled 50 °C days at the tropical coast. The more detailed rule lowers that site's maximum another 0.54 °C and preserves a little more winter variability at the boreal coast. Both affect frost and snow eligibility. Neither has been accepted or applied to gameplay.
+
+## What changed in the replay
+
+The [original simulation](TEMPERATURE_EXTREMES.md#11a-4-results--18-december-2026) held ordinary temperatures fixed. Here each alternative keeps the same seasonal cycle, Balanced solar swing, hourly noise pattern, incident strengths, start windows and ramps. The control reproduces the previous regional incident trial, which has yet to ship. Each profile repeats the same 368,902 possible start/duration pairs for each of the three models. The two profiles matched exactly.
+
+Subtract the seasonal series and local solar term from the captured outdoor series to estimate the game's signed random variation. Scale that residual towards zero, preserving warm and cool deviations symmetrically. The seasonal series repeats the first captured year, so small floating-point differences may remain in the residual. The previous solar check still passes. No direct live noise samples or absent control were collected here.
+
+- **Current** keeps the full variation.
+- **Distance** uses `1 − 0.50 × coast`, where coast is one minus saved continentality. Planetsmith already measures distance to sea.
+- **Geography** uses `1 − coast × (0.30 + 0.10 × exposure + 0.35 × mild)`. Exposure is the existing prevailing upwind water flag. Mild is `max(0, 1 − seasonal span in °C / 30)`. The seasonal span comes from the saved summer and winter fields. The trial retains 25–100% of ordinary variation. The coefficients are sensitivity choices. Coastal distance already influences seasonal span. These sites cannot establish independent effects of wind and seasonality.
+- **Diagnostic only** removes the random component entirely. Site 1 still reaches 44.23 °C. Its warmest quadrum's median daily high is 43.83 °C with current variation and 43.86 °C under geography. Reducing noise addresses unusual peaks, leaving the underlying hot climate intact.
+
+## What matters for play
+
+- Across all nine sites the largest change in a 20-year mean was under 0.004 °C. The largest individual year shifted by 0.166 °C. Unchanged seasonal inputs do not guarantee unchanged realized means.
+- Site 2 falls from 953 freezing hours to 656 or 614. Site 3 falls from 123 hours below −10 °C to 4 or 7. Site 4a gains some hours below −10 °C because smaller warm deviations also matter. Check winter thaws, precipitation, heating and crops live before choosing defaults.
+- All 14 eligible windows still clear 8 °C at their strongest for both durations. Only four windows clear it at the median for 36 h and five for 84 h under every model. Under geography even the weakest paired rate is 97.68% for short events and 98.75% for long ones. These are different criteria. Rates rise against a lower seasonal high even when the absolute heat-wave peak falls.
+- Sites 4b and 8 are fully continental and stay identical. The unchanged tundra cold snap and volcanic winter stack still reaches −50.65 °C.
+
+## Integration investigation
+
+RimWorld 1.7.5041's `TileTemperaturesComp.CachedTileTemperatureData.CalculateOutdoorTemperatureAtTile` adds the inner `OffsetFromDailyRandomVariation(int)` and solar term only for daily variation. The seasonal cache skips both. Live conditions are added later in `CheckCache`. Patching only the public two-argument wrapper would miss the live inner call.
+
+If approved, trial a narrowly scoped postfix on the inner method using the cached tile field. Multiply the returned offset once. Verify the private signature and actual callers on the installed build, including possible inlining. Use a neutral factor if the feature is off, API-only, unsupported, missing fields or running outside safe access. Keep independent settings, seed, clock, seasonal values and existing solar hook intact. Check compatibility with other offset patches, cached refresh on toggles, world changes and allocation cost. No new saved data.
+
+[LandingTemperature](../src/Game/LandingTemperature.cs) invokes that same inner method before landing. [TileRain.SampleYear](../src/Game/TileRain.cs) currently shares the daily offset between its baseline and local series. If the offset is scaled, undo only our active multiplier in the baseline, as for solar, or the absent rain and snow comparison will be contaminated. Recheck live and pre-landing parity, incident bands, map and caravan readers, freeze crossings, old saves, orbit and pocket maps. Verify actual growing and survival outcomes separately. No settlement or weather-parity claim follows from this replay.
+
+## Reproduction
+
+Use the existing [development captures](STORM_FIXTURES.md). Run `python3 tests/ReleaseChecks/incident_replay.py` first if the control JSON is missing, then `python3 tests/ReleaseChecks/temperature_variation.py`. The [script](../tests/ReleaseChecks/temperature_variation.py) checks the previous incident results and writes `.local/11a/fixtures/variation-{profile}.json`. The [unit tests](../tests/ReleaseChecks/test_temperature_variation.py) cover geography, invalid inputs, residual isolation, year wrapping and exposure counts. No confirmation samples.
+
+### Ordinary weather
+
+Every triple follows the same order, **current / distance / geography**. The factor multiplies the daily variation only. Day change is the mean absolute difference between consecutive daily means. Temperatures and differences use °C. Counts cover 28,800 hourly samples per tile. The reconstructed off range also removes the existing solar adjustment.
+
+| Site | Off range | Factor | Day change | Minimum | Maximum |
+|---|---|---|---|---|---|
+| 1 | 18.66 to 52.57 | 1.000 / 0.525 / 0.453 | 1.92 / 1.02 / 0.89 | 19.71 / 22.71 / 23.17 | 51.54 / 47.96 / 47.42 |
+| 2 | -8.63 to 34.36 | 1.000 / 0.525 / 0.467 | 1.94 / 1.10 / 1.01 | -7.61 / -4.22 / -3.81 | 33.31 / 30.39 / 30.05 |
+| 3 | -14.77 to 38.05 | 1.000 / 0.525 / 0.571 | 1.97 / 1.23 / 1.29 | -13.72 / -10.57 / -10.87 | 37.00 / 33.53 / 33.87 |
+| 4a | -32.86 to 24.62 | 1.000 / 0.525 / 0.620 | 2.05 / 1.37 / 1.49 | -31.81 / -28.94 / -29.52 | 23.57 / 20.69 / 21.27 |
+| 4b | -50.27 to 24.59 | 1.000 / 1.000 / 1.000 | 2.45 / 2.45 / 2.45 | -51.31 / -51.31 / -51.31 | 25.64 / 25.64 / 25.64 |
+| 5 | -7.12 to 42.01 | 1.000 / 0.950 / 0.959 | 2.03 / 1.94 / 1.96 | -8.17 / -7.77 / -7.84 | 43.06 / 42.73 / 42.79 |
+| 6 | 3.06 to 47.95 | 1.000 / 0.950 / 0.958 | 1.97 / 1.88 / 1.89 | 2.01 / 2.31 / 2.26 | 49.00 / 48.70 / 48.75 |
+| 7 | 10.81 to 49.39 | 1.000 / 0.525 / 0.425 | 1.96 / 1.08 / 0.90 | 11.86 / 14.58 / 15.15 | 48.34 / 44.92 / 44.29 |
+| 8 | -0.19 to 37.13 | 1.000 / 1.000 / 1.000 | 1.91 / 1.91 / 1.91 | -1.22 / -1.22 / -1.22 | 38.18 / 38.18 / 38.18 |
+
+| Site | Hours below 0 °C | Hours below −10 °C | Hours ≥40 °C | Days ≥50 °C |
+|---|---|---|---|---|
+| 1 | 0 / 0 / 0 | 0 / 0 / 0 | 5820 / 5457 / 5399 | 3 / 0 / 0 |
+| 2 | 953 / 656 / 614 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 3 | 4570 / 4525 / 4521 | 123 / 4 / 7 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 4a | 16837 / 16841 / 16831 | 10653 / 10756 / 10737 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 4b | 19570 / 19570 / 19570 | 15270 / 15270 / 15270 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 5 | 586 / 566 / 571 | 0 / 0 / 0 | 48 / 40 / 41 | 0 / 0 / 0 |
+| 6 | 0 / 0 / 0 | 0 / 0 / 0 | 1961 / 1948 / 1949 | 0 / 0 / 0 |
+| 7 | 0 / 0 / 0 | 0 / 0 / 0 | 1804 / 1532 / 1503 | 0 / 0 / 0 |
+| 8 | 7 / 7 / 7 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+
+### Same incidents on each baseline
+
+H denotes heat and C cold. Site 3 has two separate cold windows. Missing rows have no eligible starts. Peak is the strongest 84 h in-window extreme in °C. Seasonal % compares against that model’s own 20-year ordinary window record. Paired % compares the complete incident with the same hours on the same model without the incident. Both require at least 8 °C. Percentages count eligible hourly starts, including the ramp, without storyteller probabilities.
+
+| Site | Peak | Seasonal % 36 h | Seasonal % 84 h | Paired % 36 h | Paired % 84 h |
+|---|---|---|---|---|---|
+| 1 H1 | 62.28 / 58.70 / 58.16 | 0.9 / 4.3 / 6.6 | 2.2 / 9.1 / 14.0 | 95.9 / 99.5 / 99.8 | 98.3 / 99.8 / 99.9 |
+| 2 H1 | 43.63 / 40.71 / 40.37 | 6.1 / 19.2 / 22.2 | 13.7 / 39.2 / 44.6 | 94.6 / 99.2 / 99.6 | 97.7 / 99.8 / 99.9 |
+| 2 C1 | -19.75 / -16.36 / -15.95 | 5.5 / 22.9 / 27.6 | 12.0 / 36.5 / 39.6 | 98.9 / 100.0 / 100.0 | 99.5 / 100.0 / 100.0 |
+| 3 H1 | 48.17 / 44.71 / 45.04 | 5.3 / 19.5 / 17.4 | 11.7 / 37.2 / 34.5 | 96.6 / 99.7 / 99.5 | 98.6 / 99.9 / 99.8 |
+| 3 C1 | -24.83 / -22.09 / -22.35 | 7.6 / 25.4 / 23.7 | 16.0 / 40.6 / 39.0 | 99.8 / 100.0 / 100.0 | 99.9 / 100.0 / 100.0 |
+| 3 C2 | -23.62 / -21.28 / -21.50 | 12.0 / 23.8 / 22.1 | 16.2 / 25.3 / 24.6 | 99.5 / 100.0 / 100.0 | 99.7 / 100.0 / 100.0 |
+| 4a C1 | -23.69 / -21.49 / -21.91 | 8.7 / 17.5 / 14.3 | 16.2 / 26.0 / 22.4 | 99.9 / 100.0 / 100.0 | 100.0 / 100.0 / 100.0 |
+| 4b C1 | -34.92 / -34.92 / -34.92 | 60.5 / 60.5 / 60.5 | 79.7 / 79.7 / 79.7 | 100.0 / 100.0 / 100.0 | 100.0 / 100.0 / 100.0 |
+| 5 H1 | 59.33 / 59.01 / 59.07 | 42.8 / 46.8 / 46.2 | 61.9 / 64.3 / 64.1 | 100.0 / 100.0 / 100.0 | 100.0 / 100.0 / 100.0 |
+| 5 C1 | -27.32 / -26.91 / -26.99 | 63.6 / 66.8 / 66.1 | 80.3 / 81.9 / 81.5 | 100.0 / 100.0 / 100.0 | 100.0 / 100.0 / 100.0 |
+| 6 H1 | 65.12 / 64.83 / 64.87 | 34.3 / 36.7 / 36.7 | 47.7 / 49.0 / 49.0 | 100.0 / 100.0 / 100.0 | 100.0 / 100.0 / 100.0 |
+| 7 H1 | 58.05 / 54.63 / 54.00 | 0.7 / 2.6 / 3.5 | 1.9 / 6.0 / 7.4 | 90.2 / 96.4 / 97.7 | 95.4 / 98.1 / 98.7 |
+| 8 H1 | 53.93 / 53.93 / 53.93 | 53.2 / 53.2 / 53.2 | 78.8 / 78.8 / 78.8 | 100.0 / 100.0 / 100.0 | 100.0 / 100.0 / 100.0 |
+| 8 C1 | -19.75 / -19.75 / -19.75 | 89.9 / 89.9 / 89.9 | 94.2 / 94.2 / 94.2 | 100.0 / 100.0 / 100.0 | 100.0 / 100.0 / 100.0 |
+
+### Winter and stacking
+
+Coldest temperatures in °C. Winter alone uses unrestricted starts. Both 7.5 and 40 days gave the same minimum. The two stack cases use a complete 84 h cold snap with volcanic winter starting simultaneously or 48 hours earlier. Site 3 shows the colder of its two windows.
+
+| Site | Winter alone | Simultaneous | Winter first |
+|---|---|---|---|
+| 1 | 15.29 / 18.29 / 18.75 | — | — |
+| 2 | -11.86 / -8.47 / -8.06 | -24.00 / -20.61 / -20.20 | -24.00 / -20.61 / -20.20 |
+| 3 | -18.32 / -15.17 / -15.48 | -29.68 / -27.44 / -27.65 | -29.68 / -27.44 / -27.65 |
+| 4a | -36.59 / -33.72 / -34.29 | -33.54 / -31.33 / -31.77 | -33.54 / -31.33 / -31.77 |
+| 4b | -59.17 / -59.17 / -59.17 | -50.65 / -50.65 / -50.65 | -50.65 / -50.65 / -50.65 |
+| 5 | -14.88 / -14.47 / -14.55 | -34.02 / -33.62 / -33.69 | -34.02 / -33.62 / -33.69 |
+| 6 | -4.63 / -4.33 / -4.38 | — | — |
+| 7 | 7.86 / 10.58 / 11.15 | — | — |
+| 8 | -7.70 / -7.70 / -7.70 | -26.24 / -26.24 / -26.24 | -26.24 / -26.24 / -26.24 |

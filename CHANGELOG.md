@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · [Ordinary temperature trials](docs/TEMPERATURE_VARIATION.md) compared two coastal adjustments on nine development sites. Both removed the tropical coast’s three ordinary 50 °C days and reduced freezing at the monsoon coast. Core and all-DLC replays matched and 36 offline tests passed. Gameplay unchanged.
+
 - 18 December 2026 · [Task 11a-4 simulations](docs/TEMPERATURE_EXTREMES.md#11a-4-results--18-december-2026) compared regional heat waves, cold snaps and volcanic winters across nine sites. All 14 seasonal windows cleared 8 °C in the strongest cases. Typical coastal events often fell short. Core and all-DLC results matched and 31 offline tests passed. Gameplay unchanged.
 
 - 18 December 2026 · [Regional temperature investigation](docs/TEMPERATURE_EXTREMES.md) compared 20 years of ordinary hourly temperatures with possible heat-wave and cold-snap extremes on nine development tiles. Core and all-DLC summaries matched. Four windowed scenarios and 18 Python tests passed. The chart preview and incident models are test-only.
