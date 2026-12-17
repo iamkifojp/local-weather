@@ -75,21 +75,24 @@ public static partial class WeatherOddsSteps
     }
 
     // Emulate an already-running regional window. No state on the map, no new random draw.
-    private static bool TryWindow(Map map)
+    private static bool TryWindow(Map map, string planned = "Rain")
     {
         if (!UnityData.IsInMainThread) return false;
         int left = stageEnd - Find.TickManager.TicksGame;
-        if (left <= 0 || Settings.Preset == WeatherPreset.ApiOnly || map.weatherDecider.ForcedWeather != null ||
+        if (left <= 0 || TutorSystem.TutorialMode || map.gameConditionManager.BrightnessChanging ||
+            Settings.Preset == WeatherPreset.ApiOnly || map.weatherDecider.ForcedWeather != null ||
             map.fireWatcher.LargeFireDangerPresent || map.gameConditionManager.ActiveConditions.Any(c => c.def.preventRain) ||
             Find.TickManager.TicksGame < (int)rainAllowedAgain.GetValue(map.weatherDecider)!) return false;
         var target = AccessTools.Method(typeof(WeatherDecider), nameof(WeatherDecider.WeatherDeciderTick));
         if (Harmony.GetPatchInfo(target)?.Owners.Any(o => o != AuditId) == true) return false;
-        var rain = DefDatabase<WeatherDef>.GetNamed("Rain");
-        if (!rain.temperatureRange.Includes(map.mapTemperature.OutdoorTemp)) return false;
-        if (map.weatherManager.curWeather != rain)
+        var wetStage = DefDatabase<WeatherDef>.GetNamed(planned);
+        if (!wetStage.temperatureRange.Includes(map.mapTemperature.OutdoorTemp)) return false;
+        if (map.weatherManager.curWeather != wetStage)
         {
-            if (Unpatched(map.weatherDecider, rain) <= 0) return false;
-            map.weatherManager.TransitionTo(rain);
+            wetChecks.Add(wetStage.defName);
+            float weight = Unpatched(map.weatherDecider, wetStage);
+            if (!float.IsFinite(weight) || weight <= 0) return false;
+            map.weatherManager.TransitionTo(wetStage);
         }
         StageDuration(map.weatherDecider) = map.weatherManager.curWeatherAge + left - 1;
         return true;

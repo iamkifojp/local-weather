@@ -127,7 +127,7 @@ Each arm simulated 100 complete local years (seeds `5122..5221`, 15-day burn-in 
 
 - **Annual liquid rain share (owner approved, 18 Dec):** long-run Balanced share within **±5 percentage points inclusive** of `TileRain.ForTile` at each site (10g baseline max error: `0.64 pp`).
 - **Annual snow / frozen share (proposed for owner approval at Gate A):** long-run Balanced share within **±2 percentage points inclusive** on cold sites (`4a`, `4b`). 10g baseline snow error is `−0.71` to `+0.52 pp` with per-year SD `4.36–4.97 pp` (`SE ≈ 0.44–0.50 pp` over 100 years), so ±2 pp is achievable and well above sampling noise.
-- **Timing, performance and remaining Gate A prerequisites:** zero ticks of selection slip at the decider, zero steady per-tick allocations, and retaining the §8 performance goal. **Gate A remains open** until Codex closes [11a-1 review items A & B](../IMPLEMENTATION_PLAN.md#review-of-11a-1) (early expiry / rejoining and wet-mix confirmation) and reviews this 11a-3 deliverable.
+- **Timing, performance and remaining Gate A prerequisites:** zero ticks of selection slip at the decider, zero steady per-tick allocations, and retaining the §8 performance goal. [11a-1 A and B closed and fixture revision accepted](../IMPLEMENTATION_PLAN.md#11a-1-followup). Gate A awaits owner review.
 
 ## Pickle run audit
 

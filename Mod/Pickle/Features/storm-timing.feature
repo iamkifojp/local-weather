@@ -12,3 +12,14 @@ Feature: Scheduled weather feasibility
     And I save and reload
     Then Predictable Weather resumes its original forecast
     And no errors were logged
+
+  @requires:Anomaly
+  Scenario: Vanilla expiry during a brightness change allows one rejoin on clearance
+    Given a single Balanced monsoon colony
+    Then a brightness change cuts a stage short until clearance
+    And no errors were logged
+
+  Scenario: Wet stages need no paired live odds
+    Given a single Balanced monsoon colony
+    Then a planned wet stage checks only its own eligibility
+    And no errors were logged
