@@ -15,7 +15,11 @@ public static partial class LandingAndWeatherSteps
     public static async Task CompareWeather(PickleContext ctx)
     {
         var ui = new UiSteps();
-        float previousWind = TileWindFactor.Strength;
+        float? previousWind = TileWindFactor.Override;
+        // Every settings field, so the regional wind checks below leave the profile as it was.
+        var settingsFields = typeof(LocalWeatherSettings).GetFields(System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly);
+        var settingsBefore = settingsFields.Select(f => (f, f.GetValue(Settings))).ToArray();
         float original = Prefs.UIScale;
         var units = Prefs.TemperatureMode;
         var pane = Find.WorldInterface.inspectPane;
@@ -44,6 +48,27 @@ public static partial class LandingAndWeatherSteps
                 ctx.Assert(rain == TileRain.ForTile(siteControl)?.Local[q].TypicalRain && cold.Values(q).Rain == null,
                     "Keep missing rain separate from zero");
             }
+            // 10f-1 integration: with no test override the tab follows the saved choice, as this profile has it.
+            TileWindFactor.ClearOverride();
+            float saved = Settings.EffectiveWindStrength;
+            var asFound = WindTab.Read(siteControl);
+            Log.Message($"[Local Weather test] Weather tab with saved settings: regional wind {Settings.RegionalWind}, " +
+                $"preset {Settings.Preset}, strength {asFound.Strength}.");
+            ctx.Assert(asFound.Strength == saved && asFound.Describe().Contains("adjustment off") == (saved == 0f),
+                $"The tab should follow the saved setting: {asFound.Strength} vs {saved}.");
+            Settings.RegionalWind = false;
+            Settings.ApplyPreset(WeatherPreset.Extreme);
+            ctx.Assert(WindTab.Read(siteControl) is { Strength: 0f } off && off.Describe().Contains("adjustment off"),
+                "Opted out, even Extreme should show regional wind off.");
+            Settings.RegionalWind = true;
+            Settings.ApplyPreset(WeatherPreset.Balanced);
+            ctx.Assert(WindTab.Read(siteControl) is { Strength: 0.10f } on && on.Describe().Contains("Base speed"),
+                "Opted in at Balanced, the tab should use 10%.");
+            Settings.ApplyPreset(WeatherPreset.ApiOnly);
+            ctx.Assert(WindTab.Read(siteControl).Strength == 0f, "API only should show regional wind off.");
+            foreach (var (field, value) in settingsBefore)
+                field.SetValue(Settings, value);
+
             TileWindFactor.Strength = 0f;
             ctx.Assert(WindTab.Read(siteControl).Describe().Contains("adjustment off"), "Wind disabled");
             TileWindFactor.Strength = 0.10f;
@@ -91,7 +116,9 @@ public static partial class LandingAndWeatherSteps
         finally
         {
             Settings.ShowWeatherPreview = true;
-            TileWindFactor.Strength = previousWind;
+            foreach (var (field, value) in settingsBefore)
+                field.SetValue(Settings, value);
+            TileWindFactor.Override = previousWind;
             Prefs.TemperatureMode = units;
             Settings.DailyTemperature = true;
             Prefs.UIScale = original;

@@ -1290,8 +1290,8 @@ Planetsmith supplies no local wind speed. Rain shadow records moisture depletion
 | 10d Single geographic adjustment | Codex fixes the rule and thresholds, Antigravity's executor runs the energy measurements | Claude | Exposed ≥ neutral ≥ sheltered at every sample. At least 3% annual energy difference each way within ±10%. Neutral tiles exact. No secondary coastal or rain-shadow multiplier. | **B** · keep or cut speed |
 | 10e Balance and equipment | Antigravity | Claude decides keep or cut | 3 fresh seeds, all presets, with off, absent and API-only controls. Yearly and quadrum energy, cap time, lulls, battery shortfalls, DBH pump capacity and water delivered. VFE Power measured live. | — |
 | 10e Performance | Codex | Claude | Warmed one- and three-map runs, no steady allocation, direct hook cost, inconclusive results reported as such. | **C** · is the effect worth its tick cost |
-| [10f-1 Settings migration and API sample](#10f-1-settings) · [Review passed](#10f-1-confirmed) | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
-| [10f-2 Weather tab wind](#wind-tab-10f-2) · [Review passed, one integration fix](#review-10f2) | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
+| [10f-1 Settings migration and API sample](#10f-1-settings) · [Review passed](#10f-1-confirmed), [integrated](#10f-integration) | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
+| [10f-2 Weather tab wind](#wind-tab-10f-2) · [Review passed](#review-10f2), [integrated](#10f-integration), Gate D open | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
 | 10g Regression gate (§8) | Antigravity | Claude records evidence and gaps | The full §8 matrix plus Atmosphere Overhaul, wind off, multiple maps, world switching, orbit and pocket maps, existing saves, removal and load order. | **E** · accept Task 10 |
 
 **If gate A finds no supportable overlay distinction,** skip 10a and 10d and leave the 10c hook unbuilt. 10e then covers performance only and confirms vanilla speed is unchanged. 10f shows direction only, and 10g runs as planned.
@@ -2262,6 +2262,31 @@ Release build clean, 14 English keys verified. [First tab run](.local/pickle/pic
 5. **Plain words.** "Base speed" and "game units" follow the plan, but the owner wants this to read like a weather forecast at site selection. The prevailing direction also repeats Terrain's wind line, which the criteria require. Both are Gate D judgements.
 
 **Next.** Fix 10f-1 for Codex's review finding (incomplete save headers). Merge both branches, apply item 1, rerun settings, first-run smoke and weather-tab with migrated and fresh settings. Then the owner checks Gate D.
+
+<a id="10f-integration"></a>
+##### 10f integration · passed, Gate D open · 17 December 2026 · Claude
+
+**Merged on `main`.** The owner approved the merge after both reviews passed. `10f-1-wind-settings` (through Codex's confirmation `33e44b3`) and `codex/10f-2` (through `88cdd03`) were merged with `--no-ff`. Only this plan and `CHANGELOG.md` conflicted, and both sides were kept. Not pushed.
+
+**10f-2 review item 1 applied.** [WeatherTabSteps](tests/Pickle.Steps/WeatherTabSteps.cs) now saves and restores `TileWindFactor.Override` and every settings field. Before setting its 10% override, it clears the override and checks that the tab follows the saved choice. Then it checks: opted out at Extreme shows off, opted in at Balanced uses 10%, and API-only shows off.
+
+**Checks.**
+- Release builds of runtime, steps and ConsumerSmoke: 0 warnings. 13,810 pure checks passed. `git diff --check` clean.
+- Windowed RimWorld 1.7.5041 Core, run from the main checkout with its own Mods link:
+  - [core/weather-tab](.local/wind/10f-1/pickle/pickle-qwpu8ttp/pickle-reports/summary.json): migrated profile. The tab read regional wind off before and after landing.
+  - [fresh/weather-tab](.local/wind/10f-1/pickle/pickle-lslp_niw/pickle-reports/summary.json): the profile that first ran as fresh. The tab read on at Balanced 10% at both stages, and its screenshots show that.
+  - [core/settings](.local/wind/10f-1/pickle/pickle-31nuf7gy/pickle-reports/summary.json) and [core/wind-hook](.local/wind/10f-1/pickle/pickle-anizoxzy/pickle-reports/summary.json): passed.
+  - All 1/1, with no errors or Local Weather warnings. Both profiles' settings files were unchanged afterwards.
+
+**Open.**
+- **Gate D (owner).** Check the Weather tab visually and decide the four wording points in [the 10f-2 review](#review-10f2).
+- **Carried to 10g:**
+  - the intermittent `settings` failure;
+  - a live ConsumerSmoke run;
+  - the warning's log line firing live;
+  - the other wind features (touched only by the override pin);
+  - Odyssey, Windows and the full §8 matrix.
+- **Worktrees.** `../planetsmith-local-weather-10f1` and Codex's `codex/10f-2` worktree can be removed once the owner agrees.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
