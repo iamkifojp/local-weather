@@ -32,7 +32,7 @@ Every mod that changes weather odds does it **per biome by calendar season**: on
 
 **Owner decision · 16 December 2026.** Declare Seasonal Weather and NPS Weather Effects incompatible, as with Atmosphere Overhaul: `incompatibleWith` in About.xml plus the launch notice. See [COMPATIBILITY](COMPATIBILITY.md#incompatible-mods).
 
-**Tested in game · 16 December 2026.** Predictable Weather and Dynamic Atmosphere were each run alongside Local Weather. Both are compatible and neither patches Local Weather's hooks. Predictable Weather delays our seasonal rain by about 7.5–7.9 days, and a new map's local effects start about a week late. Dynamic Atmosphere's jet stream over one test colony appeared to blow against Planetsmith's prevailing wind. Details in [COMPATIBILITY](COMPATIBILITY.md#tested-third-party-mods).
+**Tested in game · 16 December 2026.** Predictable Weather and Dynamic Atmosphere were each run alongside Local Weather. Both are compatible and neither patches Local Weather's hooks. Predictable Weather delays our seasonal rain by about 7.5–7.9 days, and a new map's local effects start about a week late. Dynamic Atmosphere's jet stream over one test colony appeared to blow against Planetsmith's prevailing wind. Details in [COMPATIBILITY](COMPATIBILITY.md#tested-third-party-mods). **Superseded 18 December 2026:** the owner declared both incompatible for Task 11 storms. See [COMPATIBILITY](COMPATIBILITY.md#incompatible-mods).
 
 **Real conflicts to handle.**
 
