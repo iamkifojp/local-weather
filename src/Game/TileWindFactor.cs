@@ -12,7 +12,7 @@ namespace PlanetsmithLocalWeather;
 /// <summary>
 /// Works out the regional wind factor for a map's tile at a tick. Inputs are rounded to the precision Planetsmith
 /// saves, so the factor is the same before landing, after landing and after reload. Nothing is saved and no random
-/// numbers are drawn. Dormant until a strength is set: Task 10c has no player setting.
+/// numbers are drawn. The strength comes from the player's settings (Task 10f-1), or from a test override.
 /// </summary>
 internal static class TileWindFactor
 {
@@ -34,18 +34,38 @@ internal static class TileWindFactor
     private static readonly ConditionalWeakTable<Map, MapState> States = new();
     private static StormTrack? rawTrack;
     private static StormTrack? savedTrack;
-    private static float strength;
+    private static float? overrideStrength;
+    private static bool warnedMissingInputs;
 
-    /// <summary>Not saved. Pickle steps set it until Task 10f-1 adds the player setting.</summary>
+    /// <summary>
+    /// The requested strength: a test override when one is set, otherwise the player's settings. Setting it creates
+    /// an unsaved override for this session; <see cref="ClearOverride"/> returns control to the settings.
+    /// </summary>
     internal static float Strength
     {
-        get => strength;
-        set => strength = float.IsFinite(value) ? Math.Clamp(value, 0f, RegionalWind.MaximumStrength) : 0f;
+        get => overrideStrength ?? LocalWeatherMod.Settings?.EffectiveWindStrength ?? 0f;
+        set => overrideStrength = float.IsFinite(value) ? Math.Clamp(value, 0f, RegionalWind.MaximumStrength) : 0f;
+    }
+
+    internal static void ClearOverride() => overrideStrength = null;
+
+    /// <summary>The test override itself, null when the settings decide. For saving and restoring around a test.</summary>
+    internal static float? Override
+    {
+        get => overrideStrength;
+        set => overrideStrength = value is { } k ? (float.IsFinite(k) ? Math.Clamp(k, 0f, RegionalWind.MaximumStrength) : 0f) : null;
     }
 
     /// <summary>The strength in effect. API-only always gives 0.</summary>
-    internal static float ActiveStrength =>
-        strength > 0f && LocalWeatherMod.Settings is { } settings && settings.Preset != WeatherPreset.ApiOnly ? strength : 0f;
+    internal static float ActiveStrength
+    {
+        get
+        {
+            LocalWeatherSettings? settings = LocalWeatherMod.Settings;
+            float k = overrideStrength ?? (settings is { RegionalWind: true } ? settings.WindStrength : 0f);
+            return k > 0f && settings != null && settings.Preset != WeatherPreset.ApiOnly ? k : 0f;
+        }
+    }
 
     /// <summary>The factor for a map at a tick and strength. 1 for pocket maps, orbit, missing climate or off-thread calls.</summary>
     internal static float ForMap(Map? map, int ticksAbs, float k)
@@ -163,7 +183,41 @@ internal static class TileWindFactor
             state.LocalTicksOffset = GenDate.LocalTicksOffsetFromLongitude(surface.LongLatOf(tile).x);
             state.Available = true;
         }
+        else if (!warnedMissingInputs && MissingInputsReason(tile) is { } reason)
+        {
+            // Gate C deferral: the cause of one "Expected regional wind inputs" test failure is unknown. Say once
+            // per session which check failed, so a recurrence in play shows up in player logs.
+            warnedMissingInputs = true;
+            Log.Warning($"[Planetsmith Local Weather] Regional wind has no inputs for surface tile {tile.tileId}: " +
+                $"{reason}. The game's normal wind applies there until they are available.");
+        }
     }
+
+    /// <summary>
+    /// Why a map tile on the planet's root surface has no regional wind inputs, or null if it has them or is not on
+    /// the root surface. Orbit and other layers are neutral by design and are judged by the tile's own layer.
+    /// </summary>
+    internal static string? MissingInputsReason(PlanetTile tile)
+    {
+        bool rootLayer;
+        try
+        {
+            rootLayer = tile.Valid && tile.Layer is { IsRootSurface: true };
+        }
+        catch (Exception)
+        {
+            rootLayer = false;
+        }
+        bool surface = TileClimateReader.TryGetRootSurface(tile, out _, out _);
+        bool cache = PlanetsmithClimateCache.IsValid;
+        return MissingInputsReason(rootLayer, surface, cache);
+    }
+
+    internal static string? MissingInputsReason(bool rootLayer, bool rootSurfaceFound, bool climateCacheValid) =>
+        !rootLayer || (rootSurfaceFound && climateCacheValid) ? null
+        : !rootSurfaceFound && !climateCacheValid ? "root surface not found and Planetsmith climate cache not valid"
+        : !rootSurfaceFound ? "root surface not found"
+        : "Planetsmith climate cache not valid";
 
     /// <summary>Rounds the track once per track instance. Older straight tracks stay as they are.</summary>
     private static StormTrack SavedTrack(StormTrack track)

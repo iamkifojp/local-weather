@@ -138,6 +138,7 @@ public static class AtmosphereWindSteps
             Snapshot("default");
 
             // Paired response at the same tick: does a base speed change reach AO's ambient wind?
+            TileWindFactor.Strength = 0f; // pin off: a fresh profile may have opted in
             ctx.Require(TileWindFactor.ActiveStrength == 0f, "Regional wind must be off before a test postfix on base wind.");
             harmony.Patch(method, postfix: new HarmonyMethod(typeof(AtmosphereWindSteps), nameof(Scale)));
             Vector2 Ambient() => (Vector2)ambientMethod.Invoke(component, null)!;

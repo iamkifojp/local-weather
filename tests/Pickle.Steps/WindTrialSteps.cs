@@ -58,6 +58,8 @@ public static class WindTrialSteps
             var equipment = new Equipment(map);
             var baseline = equipment.Read(ctx, Sample(moderate));
 
+            TileWindFactor.Strength = 0f; // pin off: a fresh profile may have opted in
+
             ctx.Require(TileWindFactor.ActiveStrength == 0f, "Regional wind must be off before a test postfix on base wind.");
             harmony.Patch(method, postfix: new HarmonyMethod(typeof(WindTrialSteps), nameof(Adjust)));
             factor = WindTrial.Factor(climate.Continentality);

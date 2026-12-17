@@ -15,6 +15,10 @@ public enum WeatherCapabilities
     SeasonalRain = 1 << 4,
     CoastalFog = 1 << 5,
     DailyTemperature = 1 << 6,
+    /// <summary>The TryGetWind query. Added within v1.</summary>
+    Wind = 1 << 7,
+    /// <summary>Regional wind speed in gameplay. Added within v1.</summary>
+    RegionalWind = 1 << 8,
 }
 
 public readonly record struct CapabilitySnapshot(WeatherCapabilities Supported, WeatherCapabilities Active);
@@ -35,6 +39,18 @@ public readonly record struct Modifiers(
     public bool WeatherBypassed => WeatherReason is FactorReason.LargeFire or FactorReason.Drought;
 }
 
+/// <summary>
+/// Wind on a map. The prevailing direction is Planetsmith's year-round wind for the tile, given as the compass
+/// bearing it blows from (degrees clockwise from north). It is not the wind blowing at this moment. RimWorld has no
+/// instantaneous direction. ObservedWindSpeed is the game's current map wind in its own units, after weather and
+/// every adjustment, Local Weather's included. HasRegionalInputs says whether Planetsmith's climate gives this tile
+/// a regional factor at all. RegionalFactor is the multiplier Local Weather intends for the base wind at
+/// SampleAbsTick: 1 when regional wind is off or the inputs are missing.
+/// </summary>
+public readonly record struct WindSample(
+    int SampleAbsTick, bool HasPrevailingDirection, float PrevailingFromDegrees,
+    bool RegionalWindEnabled, bool HasRegionalInputs, float RegionalFactor, float ObservedWindSpeed);
+
 /// <summary>Versioned, read-only weather queries. Call game-object queries on the game's main thread.</summary>
 public static class LocalWeatherAPI
 {
@@ -46,9 +62,9 @@ public static class LocalWeatherAPI
         get
         {
             const WeatherCapabilities queries = WeatherCapabilities.TileClimate | WeatherCapabilities.Seasons |
-                WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers;
+                WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers | WeatherCapabilities.Wind;
             const WeatherCapabilities supported = queries | WeatherCapabilities.SeasonalRain |
-                WeatherCapabilities.CoastalFog | WeatherCapabilities.DailyTemperature;
+                WeatherCapabilities.CoastalFog | WeatherCapabilities.DailyTemperature | WeatherCapabilities.RegionalWind;
             WeatherCapabilities active = queries;
             if (LocalWeatherMod.Settings is { } settings)
             {
@@ -59,6 +75,8 @@ public static class LocalWeatherAPI
                 if (TemperatureSwingPatch.IsActive && settings.SwingActive)
                     active |= WeatherCapabilities.DailyTemperature;
             }
+            if (WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f)
+                active |= WeatherCapabilities.RegionalWind;
             return new CapabilitySnapshot(supported, active);
         }
     }
@@ -115,6 +133,22 @@ public static class LocalWeatherAPI
         };
         modifiers = new Modifiers(odds.Feature, weatherEnabled, odds.WeatherFactor, odds.Reason,
             (active & WeatherCapabilities.DailyTemperature) != 0, swing.Factor, swing.Reason);
+        return true;
+    }
+
+    /// <summary>Samples wind on an initialized surface map. Check HasPrevailingDirection: there is none at the poles.</summary>
+    public static bool TryGetWind(Map? map, out WindSample wind)
+    {
+        wind = default;
+        if (!MapConditions.TryGet(map, out MapConditions sample) || !float.IsFinite(sample.WindSpeed))
+            return false;
+
+        bool hasDirection = TileWindReader.TryGetFromHeading(map!.Tile, out float from);
+        float k = WindSpeedPatch.IsActive ? TileWindFactor.ActiveStrength : 0f;
+        bool hasInputs = TileWindFactor.TryGetScores(map.Tile, out _);
+        float factor = k > 0f && hasInputs ? TileWindFactor.ForMap(map, sample.SampleAbsTick, k) : 1f;
+        wind = new WindSample(sample.SampleAbsTick, hasDirection, hasDirection ? from : float.NaN,
+            k > 0f, hasInputs, factor, sample.WindSpeed);
         return true;
     }
 }

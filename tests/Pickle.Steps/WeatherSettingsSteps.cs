@@ -100,6 +100,163 @@ public static partial class WeatherOddsSteps
         }
     }
 
+    /// <summary>Task 10f-1: fresh, legacy, missing-key, Custom, API-only and opt-in round trips for regional wind.</summary>
+    [Then("the regional wind choice survives migration and every round trip")]
+    public static void CheckWindSettings(PickleContext ctx)
+    {
+        // Every declared field, so a Custom profile comes back exactly as it was.
+        var fields = typeof(LocalWeatherSettings).GetFields(System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly);
+        var before = fields.Select(f => (f, f.GetValue(Settings))).ToArray();
+        string scratch = Path.Combine(Path.GetTempPath(), "localweather-10f1-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            // An object that never read a file is undecided and off until the first-run rule runs.
+            ctx.Assert(new LocalWeatherSettings() is { RegionalWind: false, LoadedFromFile: false, Preset: WeatherPreset.Balanced } fresh &&
+                fresh.WindStrength == 0.10f && fresh.EffectiveWindStrength == 0f,
+                "A settings object that has not been decided should start Balanced at 10% with wind off.");
+
+            // Legacy and missing-key files predate the wind key: an existing installation, so wind stays off.
+            foreach (string legacyText in new[]
+            {
+                "<preset>Balanced</preset>", "<preset>Extreme</preset>", "<preset>ApiOnly</preset>", "",
+                "<preset>Custom</preset><rainContrast>0.4</rainContrast>",
+                "<seasonalRain>False</seasonalRain>",
+            })
+            {
+                LocalWeatherSettings legacy = ReadSettingsText(legacyText);
+                ctx.Assert(legacy is { RegionalWind: false, LoadedFromFile: true } && legacy.EffectiveWindStrength == 0f,
+                    $"A file without the wind key must keep wind off: '{legacyText}' gave {legacy.RegionalWind}.");
+            }
+            ctx.Assert(ReadSettingsText("<preset>Balanced</preset>") is { Preset: WeatherPreset.Balanced } b && b.WindStrength == 0.10f,
+                "A legacy Balanced file should stay Balanced, not turn Custom because of the new strength.");
+            ctx.Assert(ReadSettingsText("<preset>Extreme</preset>").WindStrength == 0.30f &&
+                ReadSettingsText("<preset>Gentle</preset><windStrength>0.3</windStrength>") is { Preset: WeatherPreset.Gentle } g && g.WindStrength == 0.05f,
+                "A named preset should use its current wind strength, whatever the file holds.");
+            ctx.Assert(ReadSettingsText("<preset>ApiOnly</preset><regionalWind>True</regionalWind>") is
+                { Preset: WeatherPreset.ApiOnly, RegionalWind: true } api && api.WindStrength == 0f && api.EffectiveWindStrength == 0f,
+                "API-only should keep the opt-in on record but have no wind strength.");
+            ctx.Assert(ReadSettingsText("<preset>Custom</preset><regionalWind>True</regionalWind>") is
+                { Preset: WeatherPreset.Custom, RegionalWind: true } missingStrength && missingStrength.WindStrength == 0.10f,
+                "A Custom file missing its wind strength should use Balanced's 10%.");
+            ctx.Assert(ReadSettingsText("<preset>Custom</preset><regionalWind>True</regionalWind><windStrength>abc</windStrength>").WindStrength == 0.10f &&
+                ReadSettingsText("<preset>Custom</preset><windStrength>0.9</windStrength>").WindStrength == 0.30f &&
+                ReadSettingsText("<preset>Custom</preset><windStrength>-1</windStrength>").WindStrength == 0f,
+                "Unreadable wind strengths should use 10%, and others should stay within 0–30%.");
+            // An unreadable opt-in is left to the game, which logs an error and reads the default, off.
+
+            // Round trips through the game's own writer, with the opt-in both ways.
+            foreach (bool on in new[] { true, false })
+            {
+                foreach (WeatherPreset named in new[] { WeatherPreset.Gentle, WeatherPreset.Balanced, WeatherPreset.Realistic, WeatherPreset.Extreme, WeatherPreset.ApiOnly })
+                {
+                    Settings.RegionalWind = on;
+                    Settings.ApplyPreset(named);
+                    ctx.Assert(Settings.Preset == named && Settings.RegionalWind == on,
+                        $"Selecting {named} should keep the opt-in {on} and stay {named}, got {Settings.Preset}.");
+                    WeatherMod.WriteSettings();
+                    LocalWeatherSettings read = ReadSettingsFile();
+                    ctx.Assert(read.Preset == named && read.RegionalWind == on && read.WindStrength == Settings.WindStrength,
+                        $"Round trip {named}, wind {on}: got {read.Preset}, {read.RegionalWind}, {read.WindStrength}.");
+                }
+
+                Settings.ApplyPreset(WeatherPreset.Balanced);
+                Settings.RegionalWind = on;
+                Settings.SetWindStrength(0.17f);
+                ctx.Assert(Settings.Preset == WeatherPreset.Custom, "Moving the wind slider should select Custom.");
+                WeatherMod.WriteSettings();
+                LocalWeatherSettings custom = ReadSettingsFile();
+                ctx.Assert(custom is { Preset: WeatherPreset.Custom } && custom.RegionalWind == on && custom.WindStrength == 0.17f &&
+                    custom.EffectiveWindStrength == (on ? 0.17f : 0f),
+                    $"Custom 17% with wind {on} should round trip. Got {custom.Preset}, {custom.RegionalWind}, {custom.WindStrength}.");
+                string written = File.ReadAllText(SettingsPath);
+                ctx.Assert(written.Contains($"<regionalWind>{on}</regionalWind>") && written.Contains("<windStrength>0.17"),
+                    "Both wind keys should always be written.");
+
+                // Resets and presets never change the opt-in in either direction.
+                Settings.ResetAll();
+                ctx.Assert(Settings.RegionalWind == on && Settings.Preset == WeatherPreset.Balanced && Settings.WindStrength == 0.10f,
+                    $"Reset All should restore Balanced's 10% and keep the opt-in {on}.");
+            }
+
+            // First-run rule on scratch folders: fresh only without a settings file and without a save that lists the mod.
+            Directory.CreateDirectory(scratch);
+            string saves = Path.Combine(scratch, "Saves");
+            string config = Path.Combine(scratch, "Mod_settings.xml");
+            const string id = "iamkifojp.planetsmithlocalweather";
+            LocalWeatherSettings.FirstRun Decide(out bool wind)
+            {
+                LocalWeatherSettings fresh = new();
+                LocalWeatherSettings.FirstRun result = fresh.DecideFirstRun(config, saves, id);
+                wind = fresh.RegionalWind;
+                return result;
+            }
+            void Save(string name, params string[] mods) => File.WriteAllText(Path.Combine(saves, name),
+                "\uFEFF<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<savegame>\n\t<meta>\n\t\t<gameVersion>1.7</gameVersion>\n\t\t<modIds>\n" +
+                string.Concat(mods.Select(m => $"\t\t\t<li>{m}</li>\n")) + "\t\t</modIds>\n\t\t<modNames><li>" + id + "</li></modNames>\n\t</meta>\n</savegame>\n");
+
+            ctx.Assert(Decide(out bool w1) == LocalWeatherSettings.FirstRun.Fresh && w1, "No settings file and no saves folder should be fresh.");
+            Directory.CreateDirectory(saves);
+            Save("Other.rws", "ludeon.rimworld", id + ".consumersmoke");
+            File.WriteAllText(Path.Combine(saves, "notes.txt"), id);
+            ctx.Assert(Decide(out bool w2) == LocalWeatherSettings.FirstRun.Fresh && w2,
+                "Saves that do not list the mod in their mod IDs should still be fresh.");
+            Save("Steam.rws", "ludeon.rimworld", id.ToUpperInvariant() + "_steam");
+            ctx.Assert(Decide(out bool w3) == LocalWeatherSettings.FirstRun.ExistingSaves && !w3,
+                "A save listing the Workshop copy should mark an existing installation.");
+            File.Delete(Path.Combine(saves, "Steam.rws"));
+            // A long mod list with the mod last, and the mod second (each entry must be read).
+            Save("Long.rws", Enumerable.Range(0, 2000).Select(i => $"author{i}.mod{i}").Append(id).ToArray());
+            ctx.Assert(Decide(out bool w4) == LocalWeatherSettings.FirstRun.ExistingSaves && !w4,
+                "A save with a long mod list that includes the mod should mark an existing installation.");
+            File.Delete(Path.Combine(saves, "Long.rws"));
+            Save("Second.rws", "ludeon.rimworld", id, "other.mod");
+            ctx.Assert(Decide(out bool w6) == LocalWeatherSettings.FirstRun.ExistingSaves && !w6,
+                "The mod as the second entry should be found.");
+            File.Delete(Path.Combine(saves, "Second.rws"));
+
+            // Codex's 10f-1 review cases: a list that cannot be read in full is never proof of absence.
+            void Raw(string name, string text) => File.WriteAllText(Path.Combine(saves, name), text);
+            Raw("Spaces.rws", "<savegame><meta><modIds><li>ludeon.rimworld</li>" + new string(' ', 1 << 20) + $"<li>{id}</li></modIds></meta></savegame>");
+            ctx.Assert(Decide(out bool w7) == LocalWeatherSettings.FirstRun.ExistingSaves && !w7,
+                "A mod entry after a megabyte of whitespace should still be found.");
+            File.Delete(Path.Combine(saves, "Spaces.rws"));
+            Raw("Spaced.rws", $"<savegame><meta><modIds><li >{id}</li ></modIds></meta></savegame>");
+            ctx.Assert(Decide(out bool w8) == LocalWeatherSettings.FirstRun.ExistingSaves && !w8,
+                "A legal <li > tag should be read as an entry.");
+            File.Delete(Path.Combine(saves, "Spaced.rws"));
+            foreach (string broken in new[]
+            {
+                "<savegame><meta><modIds><li>ludeon.rimworld</li>",
+                "<savegame><meta><gameVersion>1.7</gameVersion></meta></savegame>",
+                "not a save",
+            })
+            {
+                Raw("Broken.rws", broken);
+                ctx.Assert(Decide(out bool w9) == LocalWeatherSettings.FirstRun.Unknown && !w9,
+                    $"A mod list that cannot be read in full should keep wind off: '{broken[..Math.Min(40, broken.Length)]}'.");
+            }
+            Save("Listed.rws", id);
+            ctx.Assert(Decide(out bool w10) == LocalWeatherSettings.FirstRun.ExistingSaves && !w10,
+                "A save that lists the mod should count even beside an unreadable one.");
+            File.Delete(Path.Combine(saves, "Listed.rws"));
+            File.Delete(Path.Combine(saves, "Broken.rws"));
+            File.WriteAllText(config, "<SettingsBlock><ModSettings");
+            ctx.Assert(Decide(out bool w5) == LocalWeatherSettings.FirstRun.Unknown && !w5,
+                "An unreadable settings file should keep wind off.");
+            ctx.Assert(ReadSettingsText("<preset>Balanced</preset>").DecideFirstRun(config, saves, id) == LocalWeatherSettings.FirstRun.Loaded,
+                "A settings object that read a file should never be reclassified.");
+        }
+        finally
+        {
+            if (Directory.Exists(scratch))
+                Directory.Delete(scratch, recursive: true);
+            foreach (var (field, value) in before)
+                field.SetValue(Settings, value);
+            WeatherMod.WriteSettings();
+        }
+    }
+
     [Then("presets and zero custom strengths reach the live calculations")]
     public static void CheckTuning(PickleContext ctx)
     {

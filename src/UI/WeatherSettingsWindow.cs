@@ -44,6 +44,9 @@ internal sealed class WeatherSettingsWindow
         Toggle("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
         Toggle("LocalWeather_CoastalFog", ref settings.CoastalFog);
         Toggle("LocalWeather_DailyTemperature", ref settings.DailyTemperature);
+        // The wind opt-in is separate from presets, so changing it keeps the current preset.
+        listing.CheckboxLabeled("LocalWeather_RegionalWind".Translate(), ref settings.RegionalWind,
+            "LocalWeather_RegionalWindTip".Translate());
         listing.GapLine();
         Toggle("LocalWeather_ProtectLargeFires", ref settings.ProtectLargeFires);
         Toggle("LocalWeather_ProtectDroughts", ref settings.ProtectDroughts);
@@ -83,6 +86,11 @@ internal sealed class WeatherSettingsWindow
                 resetSwing ? defaults.SwingIntensity : swing,
                 resetSwing ? defaults.MinimumSwingFactor : swingMin,
                 resetSwing ? defaults.MaximumSwingFactor : swingMax));
+
+            // Resetting the strength leaves the opt-in alone, like every other reset.
+            bool resetWind = Section("LocalWeather_RegionalWind", "LocalWeather_ResetWind");
+            float wind = Slider("LocalWeather_WindStrength", settings.WindStrength, 0f, RegionalWind.MaximumStrength, "P0");
+            settings.SetWindStrength(resetWind ? LocalWeatherSettings.PresetWindStrength(WeatherPreset.Balanced) : wind);
 
             if (Section("LocalWeather_Protections", "LocalWeather_ResetProtections"))
             {

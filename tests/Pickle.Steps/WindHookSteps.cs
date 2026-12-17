@@ -47,7 +47,7 @@ public static class WindHookSteps
     [AfterScenario("@wind-hook")]
     public static void RestoreSettings()
     {
-        TileWindFactor.Strength = 0f;
+        TileWindFactor.ClearOverride();
         if (settingsBefore == null)
             return;
         LocalWeatherSettings settings = LocalWeatherMod.Settings;
@@ -63,7 +63,8 @@ public static class WindHookSteps
         LocalWeatherSettings settings = LocalWeatherMod.Settings;
         foreach (var (field, value) in settingsBefore!)
             ctx.Assert(Equals(field.GetValue(settings), value), $"Setting {field.Name} was not restored.");
-        ctx.Assert(TileWindFactor.Strength == 0f, "Regional wind should be dormant again.");
+        ctx.Assert(TileWindFactor.Override == null && TileWindFactor.Strength == settings.EffectiveWindStrength,
+            "Regional wind should follow the restored settings again, with no test override left.");
     }
 
     [Given("a disposable colony for the wind hook", TimeoutSeconds = 180)]
@@ -96,6 +97,79 @@ public static class WindHookSteps
         {
             TileWindFactor.Strength = 0f;
             // Back to the known gameplay preset for the active steps. The scenario's own settings return afterwards.
+            settings.ApplyPreset(WeatherPreset.Balanced);
+        }
+    }
+
+    /// <summary>Task 10f-1: the saved opt-in and strength drive the hook, and TryGetWind reports what it does.</summary>
+    [Then("regional wind follows the player's settings and the public wind sample", TimeoutSeconds = 60)]
+    public static void FollowsSettings(PickleContext ctx)
+    {
+        Map map = Find.CurrentMap;
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        int start = Find.TickManager.TicksAbs;
+        int[] ticks = YearTicks(start).Where((_, i) => i % 24 == 0).ToArray();
+        ctx.Require(TileWindFactor.TryGetScores(map.Tile, out _), "Expected regional wind inputs.");
+
+        void Check(string label, bool on, WeatherPreset? preset, float? custom, float expected)
+        {
+            settings.RegionalWind = on;
+            if (preset is { } named)
+                settings.ApplyPreset(named);
+            if (custom is { } k)
+                settings.SetWindStrength(k);
+            ctx.Assert(TileWindFactor.ActiveStrength == expected, $"{label}: strength {TileWindFactor.ActiveStrength}, expected {expected}.");
+            ctx.Assert(ticks.All(t => Live(map, t).Bits() == (expected > 0f
+                    ? RegionalWind.Adjust(Original(map, t), TileWindFactor.ForMap(map, t, expected), expected)
+                    : Original(map, t)).Bits()),
+                $"{label}: live base wind does not match the expected factor.");
+
+            WeatherCapabilities active = LocalWeatherAPI.Capabilities.Active;
+            ctx.Assert(((active & WeatherCapabilities.RegionalWind) != 0) == expected > 0f && (active & WeatherCapabilities.Wind) != 0,
+                $"{label}: capabilities {active}.");
+            ctx.Require(LocalWeatherAPI.TryGetWind(map, out WindSample wind), $"{label}: no wind sample.");
+            float factor = expected > 0f ? TileWindFactor.ForMap(map, wind.SampleAbsTick, expected) : 1f;
+            ctx.Assert(wind.RegionalWindEnabled == expected > 0f && wind.HasRegionalInputs && wind.RegionalFactor.Bits() == factor.Bits() &&
+                wind.ObservedWindSpeed.Bits() == map.windManager.WindSpeed.Bits() && wind.SampleAbsTick == GenTicks.TicksAbs,
+                $"{label}: sample {wind}, factor {factor}, map speed {map.windManager.WindSpeed}.");
+        }
+
+        try
+        {
+            TileWindFactor.ClearOverride();
+            Check("opted out, Balanced", false, WeatherPreset.Balanced, null, 0f);
+            Check("opted in, Balanced", true, WeatherPreset.Balanced, null, 0.10f);
+            Check("opted in, Gentle", true, WeatherPreset.Gentle, null, 0.05f);
+            Check("opted in, Extreme", true, WeatherPreset.Extreme, null, 0.30f);
+            Check("opted in, Custom 17%", true, null, 0.17f, 0.17f);
+            Check("opted in, Custom 0%", true, null, 0f, 0f);
+            Check("opted in, API only", true, WeatherPreset.ApiOnly, null, 0f);
+            Check("opted out, Extreme", false, WeatherPreset.Extreme, null, 0f);
+            ctx.Assert(settings.RegionalWind == false && settings.Preset == WeatherPreset.Extreme, "The last preset should not have opted in.");
+
+            // Direction is the prevailing "from" bearing on the Terrain tab's compass octant, never an observed heading.
+            ctx.Require(LocalWeatherAPI.TryGetWind(map, out WindSample sample), "No wind sample.");
+            PrevailingWind? terrain = TileWindReader.Read(map.Tile);
+            ctx.Assert(sample.HasPrevailingDirection == terrain.HasValue &&
+                (!sample.HasPrevailingDirection || (sample.PrevailingFromDegrees is >= 0f and <= 360f &&
+                    (int)MathF.Round(sample.PrevailingFromDegrees / 45f) % 8 == terrain!.Value.FromOctant)),
+                $"Prevailing direction {sample.PrevailingFromDegrees} does not match Terrain's {terrain?.FromOctant}.");
+            ctx.Assert(!LocalWeatherAPI.TryGetWind(null, out _), "No map should give no sample.");
+
+            // The one-time warning: silent on this valid surface map and off the root surface, and names each cause.
+            ctx.Assert(TileWindFactor.MissingInputsReason(map.Tile) == null, "A valid surface map should have inputs.");
+            ctx.Assert(TileWindFactor.MissingInputsReason(false, false, false) == null &&
+                TileWindFactor.MissingInputsReason(true, false, true) == "root surface not found" &&
+                TileWindFactor.MissingInputsReason(true, true, false) == "Planetsmith climate cache not valid" &&
+                TileWindFactor.MissingInputsReason(true, false, false)!.Contains("root surface not found") &&
+                TileWindFactor.MissingInputsReason(true, true, true) == null,
+                "The warning should skip other layers and name whichever check failed.");
+            Log.Message($"[Local Weather test] wind sample {sample}.");
+        }
+        finally
+        {
+            TileWindFactor.Strength = 0f;
+            settings.RegionalWind = false;
             settings.ApplyPreset(WeatherPreset.Balanced);
         }
     }
