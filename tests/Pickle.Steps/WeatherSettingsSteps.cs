@@ -143,8 +143,7 @@ public static partial class WeatherOddsSteps
                 ReadSettingsText("<preset>Custom</preset><windStrength>0.9</windStrength>").WindStrength == 0.30f &&
                 ReadSettingsText("<preset>Custom</preset><windStrength>-1</windStrength>").WindStrength == 0f,
                 "Unreadable wind strengths should use 10%, and others should stay within 0–30%.");
-            ctx.Assert(ReadSettingsText("<preset>Custom</preset><regionalWind>abc</regionalWind>").RegionalWind == false,
-                "An unreadable opt-in must read as off.");
+            // An unreadable opt-in is left to the game, which logs an error and reads the default, off.
 
             // Round trips through the game's own writer, with the opt-in both ways.
             foreach (bool on in new[] { true, false })

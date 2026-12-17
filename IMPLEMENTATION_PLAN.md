@@ -1290,7 +1290,7 @@ Planetsmith supplies no local wind speed. Rain shadow records moisture depletion
 | 10d Single geographic adjustment | Codex fixes the rule and thresholds, Antigravity's executor runs the energy measurements | Claude | Exposed ≥ neutral ≥ sheltered at every sample. At least 3% annual energy difference each way within ±10%. Neutral tiles exact. No secondary coastal or rain-shadow multiplier. | **B** · keep or cut speed |
 | 10e Balance and equipment | Antigravity | Claude decides keep or cut | 3 fresh seeds, all presets, with off, absent and API-only controls. Yearly and quadrum energy, cap time, lulls, battery shortfalls, DBH pump capacity and water delivered. VFE Power measured live. | — |
 | 10e Performance | Codex | Claude | Warmed one- and three-map runs, no steady allocation, direct hook cost, inconclusive results reported as such. | **C** · is the effect worth its tick cost |
-| 10f-1 Settings migration and API sample | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
+| [10f-1 Settings migration and API sample](#10f-1-settings) · Core passed, review pending | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
 | 10f-2 Weather tab wind | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
 | 10g Regression gate (§8) | Antigravity | Claude records evidence and gaps | The full §8 matrix plus Atmosphere Overhaul, wind off, multiple maps, world switching, orbit and pocket maps, existing saves, removal and load order. | **E** · accept Task 10 |
 
@@ -2153,6 +2153,32 @@ python3 tests/ReleaseChecks/analyze_wind_10e.py .local/wind/10e-balance
 - **Coverage gaps carried to 10g:** only 1 of 25 sites is southern, DBH and VFE Power ran on one world, VFE Power ran its 1.6 assembly, and there is no Windows run.
 
 **Next.** 10f-1 settings migration and API sample (Claude, reviewed by Codex), and 10f-2 Weather tab wind (Codex, reviewed by Claude). They may run in parallel in separate worktrees. The hook stays dormant until 10f-1 adds the settings; existing installations keep wind off.
+
+<a id="10f-1-settings"></a>
+##### 10f-1 · Settings migration and API sample · 17 December 2026 · Claude
+
+**Core passed, Codex review pending.** Branch `10f-1-wind-settings` in the sibling worktree `../planetsmith-local-weather-10f1`, from `dbef847`. Earlier groups checked first: `main` matched `origin/main`, no open PRs, Gate C deferrals recorded. Ran alongside Codex's 10f-2, which merges with this branch without conflicts in the code.
+
+**How a fresh installation is identified · owner decision, 17 December 2026.** Fresh means no Local Weather settings file and no `.rws` in the saves folder whose `<modIds>` lists `iamkifojp.planetsmithlocalweather` (with or without `_steam`). Only then does wind start on. A file without the `regionalWind` key, an unreadable settings file, or a failed check keeps it off. After deciding, the mod writes the settings file, so later versions never have to guess. Reason: RimWorld writes the file only when the settings window closes, so a missing file alone cannot tell a new player from one who never opened settings. The owner chose the save scan over treating every missing file as fresh.
+
+**Changes.**
+- [Settings](src/Settings/LocalWeatherSettings.cs): `regionalWind` (the opt-in) and `windStrength` (k), both always written. Presets set k to 5/10/20/30%, API-only to 0. The slider makes Custom. The opt-in is outside the `Preset` comparison, and `ApplyPreset`, `ResetAll`, the section reset and reloading a named preset never change it. Unreadable strengths use 10% and are clamped to 0–30%.
+- [Startup](src/Bootstrap/LocalWeatherMod.cs) runs the first-run rule once and logs the result.
+- [TileWindFactor](src/Game/TileWindFactor.cs): strength comes from settings. `Strength` remains as an unsaved test override with `ClearOverride()`. `ActiveStrength` is unchanged as the seam the hook and 10f-2 read, with API-only still 0 and no extra work when wind is off. One warning per session when a root-surface map has no climate inputs (Gate C deferral). Orbit and other layers stay quiet.
+- [API](src/Api/LocalWeatherAPI.cs): `TryGetWind(Map)` returns `WindSample` with the prevailing "from" bearing and its availability, whether regional wind is on, the intended factor at the sample tick, and the observed map speed in game units. Capability bits `Wind` and `RegionalWind` are added. `ApiVersion` stays 1. An ILSpy diff of the public API types between `dbef847` and this build shows only the new method.
+- [Settings window](src/UI/WeatherSettingsWindow.cs) and [English keys](Mod/Languages/English/Keyed/LocalWeather.xml): a Regional wind checkbox, and an Advanced strength slider with a reset.
+- Tests: [settings round trips](tests/Pickle.Steps/WeatherSettingsSteps.cs) (fresh, legacy, missing key, Custom 17% and 0%, API-only, opt-in both ways through every preset and Reset All, out-of-range and unreadable strengths, the first-run rule on scratch folders including a 2,000-mod list and `_steam`), and [live settings and `TryGetWind`](tests/Pickle.Steps/WindHookSteps.cs) at every rung, Custom, API-only and opted out, with direction against Terrain's octant. Four base-wind tests now set the override to 0 explicitly, because a fresh profile would otherwise have wind on.
+
+**Checks.** Release builds of runtime, steps and ConsumerSmoke: 0 warnings. 13,810 pure checks passed. `git diff --check` clean. Windowed RimWorld 1.7.5041 rev1065, Harmony → Core → Planetsmith 2.3.1 → RimLogging → Pickle → Local Weather, seed 5122, runner `.local/wind/10f-1/go.sh`, which points the `RimWorld.app/Mods` link at the worktree and restores it:
+- `fresh/smoke` (no settings file, no saves): passed, logged `First run: Fresh`, wrote `regionalWind True`. [Report](.local/wind/10f-1/pickle/pickle-0i0ykfdg/pickle-reports/summary.json)
+- `existing/smoke` (no settings file, Core saves that list the mod): passed, `ExistingSaves`, wrote `False`. [Report](.local/wind/10f-1/pickle/pickle-d7yduteo/pickle-reports/summary.json)
+- `core/wind-hook`: passed. [Report](.local/wind/10f-1/pickle/pickle-fwyi84g5/pickle-reports/summary.json)
+- `core/settings`: the first run (`pickle-jii6v74k`) failed because a test case fed `<regionalWind>abc</regionalWind>`, and the game's own parser logs an error for that (it still reads as off). Removed that case. The rerun passed. [Report](.local/wind/10f-1/pickle/pickle-38s2kplm/pickle-reports/summary.json)
+- No errors and no Local Weather warnings in any stdout. The Core profile's legacy settings file migrated to `regionalWind False`, and the settings test restored it exactly.
+
+**Not covered.** The missing-inputs warning cannot be triggered with valid climate, so it is unexercised live. The ConsumerSmoke present/absent runs were not repeated. API compatibility rests on the public-surface diff and a clean consumer build. Not run: the base-wind tests touched only by the override pin (survey, trial, atmosphere, 10e balance), because their strength was already 0. Not covered: Odyssey, Windows and the full §8 matrix, which go to 10g.
+
+**Next.** Codex reviews 10f-1. Claude reviews 10f-2. Then merge both into `main`, rerun `weather-tab` with migrated and fresh settings, and the owner checks Gate D.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
