@@ -2846,7 +2846,12 @@ git diff --check
 2. **No survivability guarantee.** Drop the mild-climate taper to the 6–36 °C human safe range. Variability and harsh places are wanted. Local hazards such as Odyssey heat vents may make parts of a map uninhabitable without protective gear, which is realistic. Leave those conditions untouched.
 3. **Simulate combinations before accepting them.** Measure how the storyteller's other weather-related conditions combine with these incidents and with our storms. Bring the results to the owner and accept or limit each combination on the evidence. Favour variability over toning effects down.
 
-**Still open for the owner.** Whether the storyteller keeps choosing when these incidents happen (current §1 exception) or whether timing should also follow climate. Whether Local Weather's typhoons, storm-started river floods and the tornado trial respect the game's "extreme weather incidents" difficulty switch. Whether Royalty's joiner-threat heat wave and cold snap, which a player accepts knowingly, keep vanilla strength.
+**Owner follow-up · same day.**
+
+4. **The storyteller keeps the pacing.** It decides when heat waves and cold snaps happen, as the §1 exception already says. Local Weather decides how strong they are, from the tile's climate. A player running Planetsmith with Local Weather has chosen a realistic climate, so the strength must follow it.
+5. **Local Weather's own settings, not the difficulty switch.** Typhoons stay behind their own setting (decision 6 of the [Task 11 decisions](#task-11-review-and-owner-decisions)). The game's "extreme weather incidents" switch is not tied to our storms for now. Players turn off what they don't want in Local Weather's settings.
+
+**Still open for the owner.** Whether quest-started heat waves and cold snaps keep vanilla strength. Royalty's joiner-threat, item-pod threat and monument quests can pick one through `QuestNode_GetRandomNegativeGameCondition`. The quest checks the seasonal gate when it is generated. Once the player accepts, it lasts 4–8 days instead of the storyteller's 1.5–3.5. The text calls it "intense", but the strength is the vanilla +17 or −20 °C. `GameCondition.quest` is set only for quest-started conditions, so the hook can tell them apart.
 
 **Review findings** on the [trial](docs/TEMPERATURE_EXTREMES.md), its summary in `.local/11a/fixtures/temperature-core.summary.json` and installed 1.7.5041.
 
