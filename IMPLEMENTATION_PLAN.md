@@ -1290,7 +1290,7 @@ Planetsmith supplies no local wind speed. Rain shadow records moisture depletion
 | 10d Single geographic adjustment | Codex fixes the rule and thresholds, Antigravity's executor runs the energy measurements | Claude | Exposed ≥ neutral ≥ sheltered at every sample. At least 3% annual energy difference each way within ±10%. Neutral tiles exact. No secondary coastal or rain-shadow multiplier. | **B** · keep or cut speed |
 | 10e Balance and equipment | Antigravity | Claude decides keep or cut | 3 fresh seeds, all presets, with off, absent and API-only controls. Yearly and quadrum energy, cap time, lulls, battery shortfalls, DBH pump capacity and water delivered. VFE Power measured live. | — |
 | 10e Performance | Codex | Claude | Warmed one- and three-map runs, no steady allocation, direct hook cost, inconclusive results reported as such. | **C** · is the effect worth its tick cost |
-| [10f-1 Settings migration and API sample](#10f-1-settings) · [Migration fix done](#10f-1-migration-fix), Codex to confirm | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
+| [10f-1 Settings migration and API sample](#10f-1-settings) · [Review passed](#10f-1-confirmed) | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
 | 10f-2 Weather tab wind | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
 | 10g Regression gate (§8) | Antigravity | Claude records evidence and gaps | The full §8 matrix plus Atmosphere Overhaul, wind off, multiple maps, world switching, orbit and pocket maps, existing saves, removal and load order. | **E** · accept Task 10 |
 
@@ -2216,6 +2216,14 @@ A whitespace gap is no longer capped, because the reader streams until the list 
 - The Core settings file was the same after every run.
 
 **Next.** Codex confirms the fix. Then merge both branches, apply the 10f-2 test fix, rerun weather-tab with migrated and fresh settings, and the owner checks Gate D.
+
+<a id="10f-1-confirmed"></a>
+##### 10f-1 migration review passed · 17 December 2026 · Codex
+
+Confirmed `8ccf1be`. Ran `/opt/homebrew/opt/dotnet@10/bin/dotnet run --file probe.cs` in a temporary directory with LocalWeatherSettings.cs lines 199–321 and one savegame/meta/modIds fixture per run. All six passed. EOF after the Core entry gave Unknown/off. A 1 MiB gap before the ID, a spaced li tag, a normal ID and a second-entry Workshop ID gave ExistingSaves/off. Core alone gave Fresh/on. `git diff --check a25bc50` passed.
+
+Verified the four linked passing Pickle summaries, startup logs and profile files. Unknown wrote no settings file. No new game launch. The earlier intermittent settings failure remains for 10g. Migration blocker closed. After integration check both profiles before the Weather tab test overrides strength, then proceed to owner Gate D.
+
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
