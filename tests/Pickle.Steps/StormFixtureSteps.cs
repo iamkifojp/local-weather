@@ -70,7 +70,7 @@ public static class StormFixtureSteps
         int SouthernSelectedCount,
         RoleSelectionReport[] Roles);
 
-    private sealed record RainSummary(
+    internal sealed record RainSummary(
         double AbsentAnnualRain,
         double AbsentAnnualSnow,
         double LocalAnnualRain,
@@ -79,7 +79,7 @@ public static class StormFixtureSteps
         double[] LocalQuadrumSnow,
         bool[] LocalQuadrumReliable);
 
-    private sealed record FixtureMetadata(
+    internal sealed record FixtureMetadata(
         string Code,
         string Name,
         int TileId,
@@ -160,7 +160,7 @@ public static class StormFixtureSteps
             field.SetValue(settings, value);
     }
 
-    private static StormTrack SavedTrack(StormTrack track)
+    internal static StormTrack SavedTrack(StormTrack track)
     {
         if (track == StormTrack.STRAIGHT)
             return StormTrack.STRAIGHT;
@@ -528,7 +528,7 @@ public static class StormFixtureSteps
         return new SelectionReport(seed, coverage, profile, totalLand, eligibleCommon, SouthCount(), roleReports);
     }
 
-    private static FixtureMetadata ReadMetadata(StormFixtureBaseline.SiteSpec site)
+    internal static FixtureMetadata ReadMetadata(StormFixtureBaseline.SiteSpec site)
     {
         PlanetLayer surface = Find.WorldGrid.Surface;
         PlanetTile tile = new(site.TileId);

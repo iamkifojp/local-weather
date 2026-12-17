@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using LocalWeatherReleaseChecks;
+using System.Linq;
+using Planetsmith.Generation;
+using Planetsmith.Generation.Passes;
 using RimWorld;
 using RimWorld.Planet;
 using RimWorks.Pickle;
@@ -26,10 +29,41 @@ public static class TemperatureExtremeSteps
         const int years = 20;
         const int hours = GenDate.TicksPerYear / GenDate.TicksPerHour;
         var rows = new List<object>();
-        foreach (var site in StormFixtureBaseline.DevSites)
+        var surface = Find.WorldGrid.Surface;
+        var track = StormFixtureSteps.SavedTrack(PlanetsmithClimateCache.StormTrack);
+        var census = new List<object>();
+        var candidates = new List<(int Id, float Belt, float Inland)>();
+        for (int id = 0; id < surface.TilesCount; id++)
+        {
+            PlanetTile tile = new(id);
+            if (!TileFinder.IsValidTileForNewSettlement(tile)) continue;
+            ctx.Require(TileClimateReader.TryGetTileClimate(tile, out var climate) &&
+                climate.Has(ClimateFields.Continentality), $"Missing continentality at {id}");
+            float belt = track.BeltLatitude(surface.LongLatOf(tile));
+            float inland = climate.Continentality;
+            census.Add(new { TileId = id, Biome = tile.Tile.PrimaryBiome.defName,
+                BeltLatitude = belt, Continentality = inland });
+            if (inland is >= .2f and <= .8f && tile.Tile.PrimaryBiome.constantOutdoorTemperature == null &&
+                climate.Has(ClimateFields.All) && !tile.Tile.Mutators.Any(m =>
+                    m.additionalGameConditions is { Count: > 0 } || m.weathersToAffect is { Count: > 0 }))
+                candidates.Add((id, Math.Abs(belt), inland));
+        }
+
+        var extra = new List<StormFixtureBaseline.SiteSpec>();
+        foreach (var (label, latitude) in new[] { ("T", 10), ("M", 42), ("H", 62) })
+        foreach (var (index, target) in new[] { (1, .3f), (2, .7f) })
+        {
+            var choice = candidates.Where(c => Math.Abs(c.Belt - latitude) < 8 &&
+                    Math.Abs(c.Inland - target) < .1f)
+                .OrderBy(c => Math.Abs(c.Inland - target) * 100 + Math.Abs(c.Belt - latitude))
+                .ThenBy(c => c.Id).First();
+            extra.Add(new(label + index, "Intermediate inland", choice.Id));
+        }
+        var supplement = new List<object>();
+        foreach (var site in StormFixtureBaseline.DevSites.Concat(extra))
         {
             PlanetTile tile = new(site.TileId);
-            ctx.Require(Current.Game.FindMap(tile) != null && tile.Tile.PrimaryBiome.constantOutdoorTemperature == null,
+            ctx.Require((extra.Contains(site) || Current.Game.FindMap(tile) != null) && tile.Tile.PrimaryBiome.constantOutdoorTemperature == null,
                 $"Expected normal surface map at {site.Code}");
             ctx.Require(TileClimateReader.TryGetTileClimate(tile, out var climate) &&
                 climate.Has(ClimateFields.Continentality | ClimateFields.Aridity), "Missing geographic inputs");
@@ -53,9 +87,13 @@ public static class TemperatureExtremeSteps
                 ctx.Assert(Math.Abs(means[2*q] - displayed.Day) < 0.001 &&
                     Math.Abs(means[2*q+1] - displayed.Night) < 0.001, $"Climograph mismatch {site.Code}/{q}");
             }
-            rows.Add(new { site.Code, site.TileId, climate.Continentality, climate.AridityRatio,
+            (extra.Contains(site) ? supplement : rows).Add(new { site.Code, site.TileId, climate.Continentality, climate.AridityRatio,
                 seasonal, outdoor, means });
         }
+        StormFixtureBaseline.WriteJson($"contrast-{profile}.json", new {
+            Profile = profile, WorldSeed = StormFixtureBaseline.DevWorldSeed,
+            Coverage = StormFixtureBaseline.DevWorldCoverage, Census = census,
+            Sites = extra.Select(StormFixtureSteps.ReadMetadata).ToArray(), Rows = supplement });
         StormFixtureBaseline.WriteJson($"temperature-{profile}.json", rows);
     }
 }

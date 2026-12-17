@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · [Temperature variation round 2](docs/TEMPERATURE_VARIATION.md#round-2) compared 15 sites across 15 noise histories. About 56% of settleable tiles were calm and 1.6% were volatile under the trial. Typical incidents often missed the local record margin. Both windowed captures and 42 offline tests passed. Gameplay unchanged.
+
 - 18 December 2026 · [Ordinary temperature trials](docs/TEMPERATURE_VARIATION.md) compared two coastal adjustments on nine development sites. Both removed the tropical coast’s three ordinary 50 °C days and reduced freezing at the monsoon coast. Core and all-DLC replays matched and 36 offline tests passed. Gameplay unchanged.
 
 - 18 December 2026 · [Task 11a-4 simulations](docs/TEMPERATURE_EXTREMES.md#11a-4-results--18-december-2026) compared regional heat waves, cold snaps and volcanic winters across nine sites. All 14 seasonal windows cleared 8 °C in the strongest cases. Typical coastal events often fell short. Core and all-DLC results matched and 31 offline tests passed. Gameplay unchanged.

@@ -1,6 +1,49 @@
 # Ordinary temperature variation · 11a-4 follow-up · 18 December 2026
 
-**Decision for Gate A.** Trial distance alone first in game if coastal moderation is wanted. It removes all three sampled 50 °C days at the tropical coast. The more detailed rule lowers that site's maximum another 0.54 °C and preserves a little more winter variability at the boreal coast. Both affect frost and snow eligibility. Neither has been accepted or applied to gameplay.
+## Round 2
+
+**18 December 2026 · Gate A remains open.** The contrast model produces the requested calm and volatile climates. Very volatile settlements are scarce on this world. The unchanged heat waves and cold snaps can still break local records, but a typical incident often misses the proposed margin. I recommend reviewing the regional distribution and the incident criterion separately before choosing coefficients.
+
+[Full results by profile, biome, belt, site and window](TEMPERATURE_CONTRAST_TABLES.md) · [Capture](../tests/Pickle.Steps/TemperatureExtremeSteps.cs) · [Replay](../tests/ReleaseChecks/temperature_contrast.py)
+
+### Geography and coverage
+
+Keep current (1×) and distance (0.5 + 0.5 × continentality). For contrast use
+
+```text
+belt = clamp((abs(BeltLatitude) − 20) / 40, 0, 1)
+scale = (0.68 + 0.32 × Continentality) × (0.65 + 0.75 × belt)
+```
+
+The latitude term anchors tropical interiors at 0.65 and interiors at 60° and beyond at 1.40. The coast term retains 68% at the shoreline, giving 0.44 at the equator and 0.76 at 45°. Saved continentality starts near 0.05 on this world, so the actual minimum is 0.452. This is a trial calibrated to the brief. The linear transition keeps the low subtropics fairly calm (site 2 at 31° is 0.596). No additional exposure, seasonality or winter term. We lack independent calibration for them and seasonal span already reflects continentality.
+
+On Core, 55.73% of 151,141 settleable tiles fall below 0.75× and 1.57% exceed 1.25×. With all DLCs those shares are 55.83% and 1.56% of 151,134. The remainder includes the thresholds. The median is about 0.69×. Even at 60° and above, continentality must exceed 0.665 for a volatile result. About 8.9% of that belt qualifies. Decide whether this rarity is desirable before broadening the gradient. These are equal tile counts on one development world, with no weighting by player choices.
+
+The census uses every surface tile accepted by RimWorld's new settlement check after reload, including SeaIce. Existing maps are separate controls. Of 149,566 common settlement IDs, 21,365 differ in biome, none in saved belt latitude or continentality. Core has 1,575 unique IDs and all DLCs 1,568. Keep profile tables separate. Only the six additional temperature sites exclude constant temperatures and weather or condition mutators. Select near inland 0.30 and 0.70 at absolute belt 10°, 42° and 62°, breaking ties by ID. These are world-level samples without a colony. The original nine maps still use the locked fixtures.
+
+### Replaying 15 histories
+
+Each target keeps its seasonal series, Balanced solar cycle, incident amplitudes and eligibility. Subtract seasonal and solar terms at each source as in round 1, then add the scaled residual to each target by local hour. This yields 675 site, history and model combinations. World-level hourly midpoints cover 20 local years each. The 15 histories include each site's own. They share a noise algorithm and a world. The ranges describe sensitivity to sampled histories and do not establish statistical independence or bounds. Site inputs matched exactly across profiles, so the replay uses them once. Both censuses were computed separately.
+
+- Tropical coast 1 has a median three days at or above 50 °C in 20 years under current variation (range zero to six). Both alternatives give zero for all 15 histories. Its underlying hot season remains.
+- Equatorial interior 8 now receives 0.65×. Inland site 5 is also calm at 0.647× because its belt latitude is only 21°. Median 84 h seasonal pass rates there reach 80.1% for heat and 94.3% for cold. High-latitude H2 is a better second volatility test.
+- At 4b, noise SD reaches 3.36 °C and the median 20-year minimum falls from −50.8 to −53.4 °C. For 36 and 84 h cold snaps, median pass rates drop from 66.2% and 84.2% to 49.5% and 69.1%. At H2 (1.266×), the rates are 32.8% and 49.5%. Both sites clear the paired threshold for every start in both durations.
+- Coast 7 remains weak. Only 5.8% of 84 h starts clear the seasonal margin in the median history, against 98.6% for the paired measure. Even the best history reaches only 10.5% seasonal.
+
+**Decision for review.** Seasonal rates require an in-window peak at least 8 °C beyond that history's own 20-year eligible-window extreme. Paired rates compare complete events with the same hours without an event. Both use [the prior replay](TEMPERATURE_EXTREMES.md#gate-a-replay), including ramps, disjoint windows and no wrapping past year 20. These are fractions of eligible hourly starts, without storyteller weighting. Every contrast window has a strongest case clearing 8 °C in every history at both durations. If at least half of starts must clear it in the median history, only 6 of 24 windows pass at 36 h and 11 at 84 h. Only 4 and 7 respectively pass in all histories. I recommend retaining the seasonal requirement for records and using paired rates to explain how noticeable events feel. A strong paired result alone cannot meet the owner's record goal. Choose the required share before tuning incident strength. The original volcanic winter and stacking review remains separate.
+
+### Integration proposal for review
+
+- Give ordinary variation an independent opt-in setting. Missing key on migration means off. Preserve the choice across preset changes and suppress it under API only. Keep daily solar swing independent. Consider a Balanced default only after live testing.
+- Leave v1 signatures and the solar meaning of `DailySwingFactor` unchanged. Any public variation query needs separate review and a neutral effective value of 1 when disabled.
+- Use the same effective multiplier on landing, pinned comparisons and the Weather tab. Show “Day-to-day variation” with the multiplier and a calm, near-vanilla or volatile label using the census cutoffs. Keep ordinary ranges separate from conditional incident extremes and show unavailable data explicitly.
+- Check the public inner noise method on the private cached type with patched and unpatched live readings, including the landing delegate and public wrapper. If inlined, move the outdoor correction to `CalculateOutdoorTemperatureAtTile` only when daily variation is included. In that fallback, explicitly scale the unpatched standalone noise used for landing and rain. Never enable both corrections. Separate solar and noise terms in rain calculations. Recover baseline noise by dividing the effective term by our positive multiplier and undo solar scaling independently. Check against absent and API-only controls before shipping.
+
+No runtime changes, confirmation world, incident frequency estimates, live hook checks, crop or survival tests in this round.
+
+## Round 1
+
+**Earlier recommendation, superseded by round 2.** Trial distance alone first in game if coastal moderation is wanted. It removes all three sampled 50 °C days at the tropical coast. The more detailed rule lowers that site's maximum another 0.54 °C and preserves a little more winter variability at the boreal coast. Both affect frost and snow eligibility. Neither has been accepted or applied to gameplay.
 
 ## What changed in the replay
 
@@ -24,7 +67,7 @@ Subtract the seasonal series and local solar term from the captured outdoor seri
 
 RimWorld 1.7.5041's `TileTemperaturesComp.CachedTileTemperatureData.CalculateOutdoorTemperatureAtTile` adds the inner `OffsetFromDailyRandomVariation(int)` and solar term only for daily variation. The seasonal cache skips both. Live conditions are added later in `CheckCache`. Patching only the public two-argument wrapper would miss the live inner call.
 
-If approved, trial a narrowly scoped postfix on the inner method using the cached tile field. Multiply the returned offset once. Verify the private signature and actual callers on the installed build, including possible inlining. Use a neutral factor if the feature is off, API-only, unsupported, missing fields or running outside safe access. Keep independent settings, seed, clock, seasonal values and existing solar hook intact. Check compatibility with other offset patches, cached refresh on toggles, world changes and allocation cost. No new saved data.
+If approved, trial a narrowly scoped postfix on the inner method using the cached tile field. Multiply the returned offset once. Verify the inner signature and actual callers on the installed build, including possible inlining. Use a neutral factor if the feature is off, API-only, unsupported, missing fields or running outside safe access. Keep independent settings, seed, clock, seasonal values and existing solar hook intact. Check compatibility with other offset patches, cached refresh on toggles, world changes and allocation cost. No new saved data.
 
 [LandingTemperature](../src/Game/LandingTemperature.cs) invokes that same inner method before landing. [TileRain.SampleYear](../src/Game/TileRain.cs) currently shares the daily offset between its baseline and local series. If the offset is scaled, undo only our active multiplier in the baseline, as for solar, or the absent rain and snow comparison will be contaminated. Recheck live and pre-landing parity, incident bands, map and caravan readers, freeze crossings, old saves, orbit and pocket maps. Verify actual growing and survival outcomes separately. No settlement or weather-parity claim follows from this replay.
 
