@@ -24,8 +24,6 @@ public static class StormFixtureAbsentSteps
     private static bool LocalWeatherLoaded =>
         ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") != null;
 
-    private static string ActiveProfileTag => ModsConfig.OdysseyActive ? "all-dlcs" : "core";
-
     private static Type? FindType(string fullName)
     {
         foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
@@ -60,6 +58,7 @@ public static class StormFixtureAbsentSteps
     [Given("the 11a-3 absent control world is prepared and measured", TimeoutSeconds = 600)]
     public static async Task RunAbsentBaseline(PickleContext ctx)
     {
+        string profile = StormFixtureBaseline.RequireValidatedProfileTag(ctx);
         ctx.Require(!LocalWeatherLoaded, "Local Weather must be absent in the absent control profile.");
         ctx.Require(ModsConfig.IsActive("aspctt.planetsmithaddonsettlements"),
             "Planetsmith - Settlements Addon must be active in Task 11 profiles.");
@@ -117,7 +116,6 @@ public static class StormFixtureAbsentSteps
         await ctx.WaitTicks(2);
 
         Dictionary<string, Map> maps = StormFixtureBaseline.OpenMaps(ctx, StormFixtureBaseline.DevSites);
-        string profile = ActiveProfileTag;
 
         // Save reusable 9-colony absent save for 11c-11g
         string saveName = $"lw-11a-dev-{profile}";

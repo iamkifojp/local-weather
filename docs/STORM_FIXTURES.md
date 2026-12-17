@@ -1,6 +1,6 @@
 # Storm development fixtures, reservation and baselines · 11a-3 · 18 December 2026
 
-RimWorld `1.7.5041 rev1065` (macOS arm64, windowed), Harmony `3.0.5.0`, Planetsmith `2.3.1`, Planetsmith - Settlements Addon `1.0.1` (`3856908241`), RimLogging, Pickle and Local Weather (`d4c0772` runtime unchanged; zero `src/` edits). Evidence comes from [storm-fixtures.feature](../Mod/Pickle/Features/storm-fixtures.feature), [storm-fixtures-absent.feature](../tests/ConsumerSmoke/Mod/Pickle/Features/storm-fixtures-absent.feature), [StormFixtureBaseline.cs](../tests/ReleaseChecks/StormFixtureBaseline.cs), and [analyze_storm_fixtures.py](../tests/ReleaseChecks/analyze_storm_fixtures.py).
+RimWorld `1.7.5041 rev1065` (macOS arm64, windowed), Harmony `3.0.5.0`, Planetsmith `2.3.1`, Planetsmith - Settlements Addon `1.0.1` (`3856908241`), RimLogging, Pickle and Local Weather (`d4c0772` runtime unchanged; zero `src/` edits). Evidence comes from [storm-fixtures.feature](../Mod/Pickle/Features/storm-fixtures.feature), [storm-fixtures-absent.feature](../tests/ConsumerSmoke/Mod/Pickle/Features/storm-fixtures-absent.feature), [StormFixtureBaseline.cs](../tests/ReleaseChecks/StormFixtureBaseline.cs), [analyze_storm_fixtures.py](../tests/ReleaseChecks/analyze_storm_fixtures.py), and [test_storm_fixtures.py](../tests/ReleaseChecks/test_storm_fixtures.py).
 
 ## Development world and reserved confirmation world
 
@@ -132,7 +132,7 @@ Each arm simulated 100 complete local years (seeds `5122..5221`, 15-day burn-in 
 ## Pickle run audit
 
 - **Chosen runs (8 final launches, 12/12 scenarios passed, 0 failures, 0 skips, 0 flakes, 0 errors):**
-  - `all-dlcs/storm-fixtures.feature` (`pickle-4xdf7ste`), `core-fresh/storm-fixtures.feature` (`pickle-_gv5tto5`), `all-dlcs-absent/storm-fixtures-absent.feature` (`pickle-vcdpqjzz`), `core-absent/storm-fixtures-absent.feature` (`pickle-38v0y_lq`): new 11a-3 fixtures, reload parity, and baselines.
+  - `all-dlcs/storm-fixtures.feature` (`pickle-6c7msz3y`), `core-fresh/storm-fixtures.feature` (`pickle-776ild7u`), `all-dlcs-absent/storm-fixtures-absent.feature` (`pickle-bnsovdya`), `core-absent/storm-fixtures-absent.feature` (`pickle-c90z3u_y`): refreshed 11a-3 fixtures, reload parity, and baselines after adding strict DLC-set and discovery-only override guards.
   - `core-fresh/tile-climate.feature` (`pickle-fj79oq8g`), `core-fresh/wind-direction.feature` (`pickle-e1itfy3k`), `core-fresh/wet-world-monsoon.feature` (`pickle-1edw4qrj`), `core-fresh/wind-survey.feature` (`pickle-0qvl2zuz`): 11a-3 climate and wind regressions with Settlements Addon loaded.
 - **Skipped runs (1-line reasons):**
   - `incompatible-mods`, `neighbour-mods`, `storm-audit`, `storm-timing`: already passed and reviewed in 11a-1/11a-2; `src/` is untouched.

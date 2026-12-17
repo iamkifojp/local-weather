@@ -96,6 +96,22 @@ internal static class StormFixtureBaseline
         string CurWeather,
         int OtherUnloadedCount);
 
+    internal static string RequireValidatedProfileTag(PickleContext ctx)
+    {
+        bool royalty = ModsConfig.RoyaltyActive;
+        bool ideology = ModsConfig.IdeologyActive;
+        bool biotech = ModsConfig.BiotechActive;
+        bool anomaly = ModsConfig.AnomalyActive;
+        bool odyssey = ModsConfig.OdysseyActive;
+        if (!royalty && !ideology && !biotech && !anomaly && !odyssey)
+            return "core";
+        if (royalty && ideology && biotech && anomaly && odyssey)
+            return "all-dlcs";
+        ctx.Require(false,
+            $"Unsupported DLC set for 11a-3 fixtures (Royalty={royalty}, Ideology={ideology}, Biotech={biotech}, Anomaly={anomaly}, Odyssey={odyssey}). Expected Core-only or all 5 DLCs.");
+        return string.Empty;
+    }
+
     internal static string FixturesDir()
     {
         string dir = Path.GetFullPath(Path.Combine(GenFilePaths.SaveDataFolderPath, "..", "..", "fixtures"));

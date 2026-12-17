@@ -28,8 +28,6 @@ public static class StormFixtureSteps
     private static bool discoverMode;
     private static Dictionary<string, FixtureMetadata>? preReloadMeta;
 
-    private static string ActiveProfileTag => ModsConfig.OdysseyActive ? "all-dlcs" : "core";
-
     private sealed record CandidateInfo(
         int TileId,
         float Score,
@@ -303,7 +301,7 @@ public static class StormFixtureSteps
             ReadOceanTemps(surface, refOcean, out oceanMeanC, out oceanWinterMinC, out oceanSummerMaxC);
     }
 
-    private static SelectionReport RunDiscovery(PickleContext ctx, string seed, float coverage)
+    private static SelectionReport RunDiscovery(PickleContext ctx, string profile, string seed, float coverage)
     {
         PlanetLayer surface = Find.WorldGrid.Surface;
         StormTrack savedTrack = SavedTrack(PlanetsmithClimateCache.StormTrack);
@@ -527,7 +525,7 @@ public static class StormFixtureSteps
                 pool.Take(3).ToArray());
         }).ToArray();
 
-        return new SelectionReport(seed, coverage, ActiveProfileTag, totalLand, eligibleCommon, SouthCount(), roleReports);
+        return new SelectionReport(seed, coverage, profile, totalLand, eligibleCommon, SouthCount(), roleReports);
     }
 
     private static FixtureMetadata ReadMetadata(StormFixtureBaseline.SiteSpec site)
@@ -668,21 +666,42 @@ public static class StormFixtureSteps
     [Given("the 11a-3 storm fixture world is prepared", TimeoutSeconds = 300)]
     public static async Task PrepareFixtureWorld(PickleContext ctx)
     {
+        string profile = StormFixtureBaseline.RequireValidatedProfileTag(ctx);
         ctx.Require(ModsConfig.IsActive("aspctt.planetsmithaddonsettlements"),
             "Planetsmith - Settlements Addon must be active in Task 11 profiles.");
 
-        string seed = Environment.GetEnvironmentVariable("LW_STORM_SEED") ?? StormFixtureBaseline.DevWorldSeed;
+        string? envSeed = Environment.GetEnvironmentVariable("LW_STORM_SEED");
+        string? envCov = Environment.GetEnvironmentVariable("LW_STORM_COVERAGE");
+        string seed = StormFixtureBaseline.DevWorldSeed;
         float coverage = StormFixtureBaseline.DevWorldCoverage;
-        if (Environment.GetEnvironmentVariable("LW_STORM_COVERAGE") is { Length: > 0 } covStr &&
-            float.TryParse(covStr, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed))
-            coverage = parsed;
+
+        if (!discoverMode)
+        {
+            ctx.Require(string.IsNullOrEmpty(envSeed),
+                "LW_STORM_SEED is only allowed in discovery mode (LW_STORM_DISCOVER=1).");
+            ctx.Require(string.IsNullOrEmpty(envCov),
+                "LW_STORM_COVERAGE is only allowed in discovery mode (LW_STORM_DISCOVER=1).");
+        }
+        else
+        {
+            if (!string.IsNullOrEmpty(envSeed))
+                seed = envSeed;
+            if (!string.IsNullOrEmpty(envCov))
+            {
+                ctx.Require(float.TryParse(envCov, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) &&
+                    parsed is > 0f and <= 1f, $"Invalid LW_STORM_COVERAGE '{envCov}'.");
+                coverage = parsed;
+            }
+            ctx.Require(!string.Equals(seed, StormFixtureBaseline.ConfirmWorldSeed, StringComparison.Ordinal),
+                "Refusing to generate the reserved confirmation world before 11h.");
+        }
 
         if (discoverMode)
         {
             await GenerateWorldAndStart(ctx, seed, coverage, -1);
-            SelectionReport report = RunDiscovery(ctx, seed, coverage);
-            StormFixtureBaseline.WriteJson($"selection-{ActiveProfileTag}.json", report);
-            Log.Message($"[Storm discovery] wrote selection-{ActiveProfileTag}.json (south={report.SouthernSelectedCount})");
+            SelectionReport report = RunDiscovery(ctx, profile, seed, coverage);
+            StormFixtureBaseline.WriteJson($"selection-{profile}.json", report);
+            Log.Message($"[Storm discovery] wrote selection-{profile}.json (south={report.SouthernSelectedCount})");
             return;
         }
 
@@ -750,7 +769,7 @@ public static class StormFixtureSteps
         }
 
         Dictionary<string, Map> maps = StormFixtureBaseline.OpenMaps(ctx, StormFixtureBaseline.DevSites);
-        string profile = ActiveProfileTag;
+        string profile = StormFixtureBaseline.RequireValidatedProfileTag(ctx);
 
         // Arm 1: API-only
         settings.ApplyPreset(WeatherPreset.ApiOnly);
@@ -787,7 +806,8 @@ public static class StormFixtureSteps
         if (discoverMode)
             return;
 
-        string saveName = $"lw-11a3-reload-{ActiveProfileTag}";
+        string profile = StormFixtureBaseline.RequireValidatedProfileTag(ctx);
+        string saveName = $"lw-11a3-reload-{profile}";
         GameDataSaveLoader.SaveGame(saveName);
         await ctx.WaitUntil(() => !LongEventHandler.AnyEventNowOrWaiting, 60f);
 
