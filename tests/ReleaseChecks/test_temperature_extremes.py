@@ -3,10 +3,19 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from temperature_preview import forecast_band, label
 from temperature_extremes import YEAR, caps, exposure, guarded_offset, summarize
 
 
 class TemperatureExtremes(unittest.TestCase):
+    def test_forecast_bands(self):
+        self.assertEqual(label(38.2), "35 to 40°")
+        self.assertEqual(label(-1.2), "−5 to 0°")
+        for t in (-35, -0.01, 0, 5, 39.99):
+            low, high = forecast_band(t)
+            self.assertTrue(low <= t < high)
+            self.assertEqual(high - low, 5)
+
     def test_opening_thresholds(self):
         for temp, hot, cold in [(0, False, False), (0.1, False, True), (14.9, False, True),
                                 (15, False, False), (19.9, False, False), (20, True, False)]:

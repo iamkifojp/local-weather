@@ -4,6 +4,8 @@
 
 The storyteller keeps the timing, eligibility, duration and letters for heat waves and cold snaps. Local Weather should moderate the incident's temperature offset using local climate. Never alter pawn health stats, remove a naturally harsh winter or guarantee that a colony can survive everywhere. Keep ordinary storm eligibility tied to actual outdoor temperature. Test overlaps before accepting combined hazards.
 
+Show possible incident extremes as approximate bands on the chart, in tooltips and in comparisons. The preview uses 5 °C bands, so a heat wave might reach 35–40 °C. Band widths are a presentation choice and carry no probability or guarantee. Keep precise results in developer evidence only.
+
 The Weather tab should show daytime and nighttime averages, the ordinary hourly range and separate conditional incident extremes per quadrum. Use the same model for landing, a pinned comparison and a loaded map. Show a missing estimate explicitly. Avoid suggesting a probability, a date, a guaranteed maximum or a survivability rating. Include the ordinary extremes even when they exceed the incident-window extremes. The [review sheet generator](../tests/ReleaseChecks/temperature_preview.py) makes an offline prototype. The game UI is unchanged.
 
 ## Inputs verified on this installation

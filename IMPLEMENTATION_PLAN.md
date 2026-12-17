@@ -2828,6 +2828,15 @@ git diff --check
 
 **Next.** Review the mild-climate criterion and desert result. Carry contrast and moisture checks into 11b, incident replay against live conditions into 11c and shared landing/play chart ranges into the Weather tab work before 11h confirmation. No live incident hook, storyteller frequency or pawn loss study. Windows, individual DLC and unchanged storm/release suites skipped for this test-only study. Trial numbers remain provisional.
 
+<a id="forecast-bands-review"></a>
+##### Gate A · owner accepted hybrid direction · 18 December 2026 · Codex → Claude
+
+**Presentation decision.** Show how hot or cold it **could** get during an incident. Use approximate bands throughout the Weather tab, pinned comparisons and tooltips. Keep precise simulation results in developer evidence. The [preview](tests/ReleaseChecks/temperature_preview.py) uses 5 °C bands as a trial display choice. A heat wave could reach 35–40 °C. This is neither a guaranteed limit nor a probability interval. Apply the same principle in the player's temperature units.
+
+**Review request.** Read the [temperature trial](docs/TEMPERATURE_EXTREMES.md) and [Gate A decisions](#storm-gate-a). Check whether the proposed moderation overprotects deserts, whether moisture adds independent information and whether the display communicates uncertainty. Coefficients remain provisional. The next development step is 11b.
+
+**Checks.** Regenerated the [local preview](.local/11a/fixtures/temperature-preview.html) with `python3 tests/ReleaseChecks/temperature_preview.py`. Parsed all nine SVG plots and checked for decimal temperature labels. `python3 -m unittest tests/ReleaseChecks/test_temperature_extremes.py tests/ReleaseChecks/test_storm_fixtures.py` passed 19/19. `git diff --check` passed. No new game run because only documentation, the offline preview and its tests changed.
+
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 
 The owner asked whether [Planetsmith - Settlements Addon](https://steamcommunity.com/sharedfiles/filedetails/?id=3856908241) ([source](https://github.com/aspctt/planetsmith-addon-settlements), GPL-3.0, 1.0.1) needs factoring in. Read its README, About.xml and land survey source, the Planetsmith 2.3.0 and 2.3.1 release notes and the [guide](https://aspctt.github.io/planetsmith/). Not installed or run.
