@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Measured 10e whole-tick performance on 17 December 2026. All 33 windowed Core scenarios passed. Balanced wind versus wind off measured +2.73% on one map and +1.37% on three. Repeat variation exceeded both changes, leaving the 1% goal inconclusive. No gameplay changes.
+
 - Started 10e on 17 December 2026. The warmed wind calculation took about 43 ns per active call with zero measured managed allocations on one Core map. Live wind parity and reload passed. Whole-tick timing is pending.
 
 - Regional wind now uses the Gate B Monsoon weight of 0.60 on 17 December 2026. Belt and Exposure are unchanged wherever there is no monsoon. The wind hook, survey and smoke tests passed in windowed RimWorld 1.7.5041, along with 13,810 pure checks. The wind hook remains dormant.

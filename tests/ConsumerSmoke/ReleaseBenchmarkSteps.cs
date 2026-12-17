@@ -353,6 +353,82 @@ public static class ReleaseBenchmarkSteps
         }).ToArray()
     };
 
+    [Then("I time wind block {int} with map count {int} and Local Weather {string}", TimeoutSeconds = 90)]
+    public static void TimeWindTicks(PickleContext ctx, int block, int maps, string profile)
+    {
+        ctx.Require(UnityData.IsInMainThread && Find.Maps.Count == maps, $"Expected {maps} maps on main thread.");
+        ctx.Require(profile == (LocalWeatherLoaded ? "present" : "absent"), $"Wrong mod set for {profile}.");
+        int round = int.Parse(Environment.GetEnvironmentVariable("LW_PERF_ROUND") ?? "1");
+        // Rotate the first state across processes. Reverse the second pass to balance drift.
+        string[] states = ["ApiOnly", "Off", "Balanced", "Maximum"];
+        int index = block <= 4 ? block - 1 : 8 - block;
+        ctx.Require(round is >= 1 and <= 4 && block >= 0 && block <= (LocalWeatherLoaded ? 8 : 2),
+            "Invalid wind timing round or block.");
+        string mode = !LocalWeatherLoaded ? "Absent" : block == 0 ? "Off" : states[(index + round - 1) % states.Length];
+        float k = mode switch { "Balanced" => 0.10f, "Maximum" or "ApiOnly" => 0.30f, _ => 0f };
+        PropertyInfo? settings = null, strength = null;
+        object? original = null, oldStrength = null;
+        try
+        {
+            if (LocalWeatherLoaded)
+            {
+                settings = AccessTools.Property(FindType("PlanetsmithLocalWeather.LocalWeatherMod"), "Settings");
+                original = settings.GetValue(null)!;
+                var type = original.GetType();
+                var temporary = Activator.CreateInstance(type)!;
+                var apply = AccessTools.Method(type, "ApplyPreset");
+                string preset = mode == "ApiOnly" ? mode : "Balanced";
+                apply.Invoke(temporary, [Enum.Parse(apply.GetParameters()[0].ParameterType, preset)]);
+                settings.SetValue(null, temporary);
+                DisableDiagnosticsForBenchmark();
+                ctx.Require(AccessTools.Field(type, "Diagnostics").GetValue(temporary) is false &&
+                    AccessTools.Property(type, "Preset").GetValue(temporary)!.ToString() == preset, "Invalid settings.");
+                var factor = FindType("PlanetsmithLocalWeather.TileWindFactor");
+                strength = AccessTools.Property(factor, "Strength");
+                oldStrength = strength.GetValue(null);
+                strength.SetValue(null, k);
+                float active = (float)AccessTools.Property(factor, "ActiveStrength").GetValue(null)!;
+                ctx.Require(active == (mode == "ApiOnly" ? 0f : k), "Unexpected active wind strength.");
+            }
+
+            using var rng = Rand.Block(5122);
+            var initial = Snapshot();
+            int tick = GenTicks.TicksGame;
+            var tiles = Find.Maps.Select(m => m.Tile.tileId).ToArray();
+            long[] elapsed = new long[SampleTicks];
+            for (int i = 0; i < WarmTicks; i++)
+                Find.TickManager.DoSingleTick();
+            var start = Snapshot();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < elapsed.Length; i++)
+            {
+                long t = Stopwatch.GetTimestamp();
+                Find.TickManager.DoSingleTick();
+                elapsed[i] = Stopwatch.GetTimestamp() - t;
+            }
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            ctx.Require(GenTicks.TicksGame == tick + WarmTicks + SampleTicks && Find.Maps.Count == maps,
+                "Incomplete wind benchmark block.");
+            if (LocalWeatherLoaded)
+                ctx.Require(AccessTools.Property(FindType("PlanetsmithLocalWeather.WindSpeedPatch"), "IsActive")
+                    .GetValue(null) is true, "Wind patch inactive.");
+            if (block == 0)
+            {
+                Log.Message($"[Wind timing] Unscored {mode} warmup completed at tick {GenTicks.TicksGame}.");
+                return;
+            }
+            var report = new { round, block, mode, maps, tiles, initial, start, end = Snapshot(),
+                WarmTicks, Stopwatch.Frequency, bytes, elapsed };
+            File.WriteAllText(Path.Combine(GenFilePaths.SaveDataFolderPath, $"wind-{maps}-{block}.json"),
+                JsonSerializer.Serialize(report, JsonOptions));
+        }
+        finally
+        {
+            strength?.SetValue(null, oldStrength);
+            settings?.SetValue(null, original);
+        }
+    }
+
     [Then("I run R5 block {int} in {string} mode", TimeoutSeconds = 60)]
     public static void DiagnoseTicks(PickleContext ctx, int block, string mode)
     {
