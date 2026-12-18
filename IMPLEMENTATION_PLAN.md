@@ -3385,7 +3385,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 10 Odyssey `CloudLayer` reuse (`pickle-vj3ui0iu`).** Confirmed `WeatherOverlay_SandHard` separates `Weather/Sandstorm/CloudLayer` from `Weather/Sandstorm/ParticleLayer`. Added `ClonedSandCloudOverlay` in `StormSkyPatch.cs` (guarded by `ModsConfig.OdysseyActive`) to render two cloned `CloudLayer` passes (dark troughs + bright puffs at Odyssey's `0.04`/`0.08` pan speed) while keeping `ParticleLayer` (white dots) suppressed. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-vj3ui0iu`: 1/1 passed, exit 0), confirmed fast-moving billowing clouds with zero white dots in `f04`/`f18`, and rebuilt `.local/11e/compare-snow-dust.html`.
 
-**Next.** Owner confirms Round 10 in `.local/11e/compare-snow-dust.html`; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 11 dark cloud contrast (`pickle-f7l97pab`).** Drew `sandCloudDark` (`0.92` alpha) on top of `sandCloudLight` (`0.52` alpha) with `ScreenVeil` reduced to `0.06` so dark cloud banks carve deeper shadows across `Sandstorm` and `Dust`. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-f7l97pab`: 1/1 passed, exit 0), and rebuilt `.local/11e/compare-snow-dust.html`.
+
+**Next.** Owner confirms Round 11 in `.local/11e/compare-snow-dust.html`; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

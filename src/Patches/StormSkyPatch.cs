@@ -290,15 +290,15 @@ internal static class StormSkyPatch
                 if (sandCloudLight != null)
                 {
                     usedOdysseySandClouds = true;
-                    if (sample.DarkCloudAlpha > 0f && sandCloudDark != null)
-                    {
-                        Color darkCol = new(sample.DarkCloudColor.R, sample.DarkCloudColor.G, sample.DarkCloudColor.B, sample.DarkCloudAlpha);
-                        sandCloudDark.TickAndDraw(___map, darkCol, shouldTick, baseAlt - 0.008f);
-                    }
                     if (sample.MistAlpha > 0f)
                     {
                         Color mistCol = new(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha);
-                        sandCloudLight.TickAndDraw(___map, mistCol, shouldTick, baseAlt + 0.004f);
+                        sandCloudLight.TickAndDraw(___map, mistCol, shouldTick, baseAlt - 0.004f);
+                    }
+                    if (sample.DarkCloudAlpha > 0f && sandCloudDark != null)
+                    {
+                        Color darkCol = new(sample.DarkCloudColor.R, sample.DarkCloudColor.G, sample.DarkCloudColor.B, sample.DarkCloudAlpha);
+                        sandCloudDark.TickAndDraw(___map, darkCol, shouldTick, baseAlt + 0.006f);
                     }
                 }
             }
