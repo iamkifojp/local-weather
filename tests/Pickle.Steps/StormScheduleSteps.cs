@@ -36,6 +36,7 @@ public static class StormScheduleSteps
     private static StormSegment storm;
     private static long stormEnd;
     private static float coldFactor = 1f;
+    private static bool reversed;
 
     private static int GameOffset => GenTicks.TicksAbs - GenTicks.TicksGame;
     private static Map MapAt(int tile) => Find.Maps.Single(m => m.Tile.tileId == tile);
@@ -86,8 +87,12 @@ public static class StormScheduleSteps
         ctx.Require(near >= 0 && across >= 0, "No neighbouring thunderstorm tiles.");
         Log.Message($"[Storm schedule] home={home} region={region} near={near} {Degrees(nearest):F2}° across={across} " +
             $"{Degrees(other):F2}° region={Region(across)} sheltered={sheltered}");
-        StormFixtureBaseline.OpenMaps(ctx, new[] { home, across, near, sheltered, coldCoast }
+        // Alternate the order the colonies open, which is also the order the game ticks them.
+        int[] order = reversed ? [near, across, coldCoast, sheltered, home] : [home, sheltered, coldCoast, across, near];
+        reversed = !reversed;
+        StormFixtureBaseline.OpenMaps(ctx, order
             .Select(t => new StormFixtureBaseline.SiteSpec(t.ToString(), t.ToString(), t)).ToArray());
+        Log.Message($"[Storm schedule] map order {string.Join(", ", Find.Maps.Select(m => m.Tile.tileId))}");
         NoIncidents();
     }
 
@@ -129,7 +134,7 @@ public static class StormScheduleSteps
         foreach (var site in StormFixtureBaseline.DevSites.Reverse())
         {
             ScheduledWeather.TryPlan(new PlanetTile(site.TileId), from, from + 2L * GenDate.TicksPerYear, out var episodes);
-            text.AppendLine($"{site.Code}:{episodes.Count}:" + string.Join(",", episodes.Select(e => $"{e.Id:x}@{e.Start}-{e.End}")));
+            text.AppendLine($"{site.Code}:{episodes.Count}:{string.Join("+", episodes.GroupBy(e => e.Type).Select(g => $"{g.Count()} {g.Key}"))}:" + string.Join(",", episodes.Select(e => $"{e.Id:x}@{e.Start}-{e.End}")));
         }
         // Every land tile, at three points in the year.
         var rules = new StringBuilder();
@@ -226,6 +231,23 @@ public static class StormScheduleSteps
         ctx.Assert(MapAt(coldCoast).weatherManager.curWeather.defName != "RainyThunderstorm", "The storm left its region.");
         while (GenTicks.TicksAbs < storm.Start + 2000) Find.TickManager.DoSingleTick();
         foreach (Map map in maps) CheckStage(ctx, map, "RainyThunderstorm", storm.Start, storm.End);
+
+        // A colony that did not exist when the storm began works out the same storm and joins the remainder.
+        var centre = Find.WorldGrid.LongLatOf(new PlanetTile(home));
+        StormSite origin = StormSite.At(centre.x, centre.y);
+        int landing = Enumerable.Range(0, Find.WorldGrid.Surface.TilesCount).First(i =>
+        {
+            var ll = Find.WorldGrid.LongLatOf(new PlanetTile(i));
+            return origin.Dot(StormSite.At(ll.x, ll.y)) > Math.Cos(4 * Math.PI / 180) && Current.Game.FindMap(new PlanetTile(i)) == null &&
+                Find.WorldGrid[new PlanetTile(i)].hilliness == Hilliness.Flat && TileFinder.IsValidTileForNewSettlement(new PlanetTile(i)) &&
+                ScheduledWeather.SegmentAt(new PlanetTile(i), GenTicks.TicksAbs) is { } s && s.Episode == storm.Episode && s.End == storm.End;
+        });
+        StormFixtureBaseline.OpenMaps(ctx, [new(landing.ToString(), "landing", landing)]);
+        Find.TickManager.DoSingleTick();
+        Log.Message($"[Storm schedule] landed on {landing} mid-storm at {GenTicks.TicksAbs}, {storm.End - GenTicks.TicksAbs} ticks left");
+        Map landed = MapAt(landing);
+        ctx.Assert(landed.weatherManager.curWeather.defName == "RainyThunderstorm" &&
+            Duration(landed.weatherDecider) - landed.weatherManager.curWeatherAge + 1 == storm.End - GenTicks.TicksAbs, "The new colony did not join the storm.");
     }
 
     [Then("the colonies finish the same thunderstorm on time", TimeoutSeconds = 180)]
@@ -320,9 +342,20 @@ public static class StormScheduleSteps
         long joined = GenTicks.TicksAbs;
         CheckStage(ctx, blocked, "RainyThunderstorm", joined, storm.End);
         CheckStage(ctx, free, "RainyThunderstorm", storm.Start, storm.End);
+        // A third colony loses the storm partway through and stays covered until the episode is over.
+        Map late = MapAt(across);
+        CheckStage(ctx, late, "RainyThunderstorm", storm.Start, storm.End);
+        late.gameConditionManager.RegisterCondition(GameConditionMaker.MakeConditionPermanent(DefDatabase<GameConditionDef>.GetNamed("GrayPall")));
         while (GenTicks.TicksAbs < storm.End) Find.TickManager.DoSingleTick();
+        ctx.Assert(late.weatherManager.curWeather.defName == "GrayPall", "Gray Pall did not take over mid-storm.");
         CheckStage(ctx, blocked, "Clear", storm.End, stormEnd);
         CheckStage(ctx, free, "Clear", storm.End, stormEnd);
+        while (GenTicks.TicksAbs < stormEnd + 10) Find.TickManager.DoSingleTick();
+        ctx.Assert(late.weatherManager.curWeather.defName == "GrayPall", "Gray Pall lost control before it ended.");
+        // The game picks new weather the moment Gray Pall ends. The calendar must not add a change of its own.
+        late.gameConditionManager.ActiveConditions.Single(c => c.def.defName == "GrayPall").End();
+        for (int i = 0; i < 10; i++) Find.TickManager.DoSingleTick();
+        ctx.Assert(late.weatherManager.curWeatherAge == 10 && ScheduledWeather.Current(late) == null, "A finished storm was replayed.");
         Log.Message($"[Storm schedule] Gray Pall released at {joined}, {storm.End - joined} ticks joined, both cleared at {storm.End}");
     }
 
@@ -404,9 +437,14 @@ public static class StormScheduleSteps
             was = raining;
         }
         ctx.Assert(cut == 200 && returns == 0, $"Vanilla cut at {cut}, forced back {returns} times.");
-        FireDanger(map.fireWatcher) = 0;
-        Run(1);
-        CheckStage(ctx, map, "Rain", GenTicks.TicksAbs, end);
+        // The fire wavers around the limit. The stage had its turn, so it must not come back.
+        for (int i = 0; i < 6; i++)
+        {
+            FireDanger(map.fireWatcher) = 0;
+            Run(10);
+            ctx.Assert(map.weatherManager.curWeather.defName == "Fog", "The end of a fire brought a finished stage back.");
+            Run(10, Burn);
+        }
 
         (map, start, end) = Stage(sheltered, StormWeather.Rain, 300, "FoggyRain");
         Run(50, Burn);
@@ -418,6 +456,9 @@ public static class StormScheduleSteps
         FireDanger(map.fireWatcher) = 0;
         Run(1);
         CheckStage(ctx, map, "Clear", GenTicks.TicksAbs, end);
+        Ordinary(map, "Fog");
+        for (int i = 0; i < 3; i++) { Run(10, Burn); FireDanger(map.fireWatcher) = 0; Run(10); }
+        ctx.Assert(map.weatherManager.curWeather.defName == "Fog", "A dry stage was released twice.");
         Log.Message($"[Storm schedule] fire: rain accepted, cut at {cut} of 800, returns {returns}, dry stage waited");
     }
 
@@ -596,6 +637,21 @@ public static class StormScheduleSteps
     [Then("a cold snap crossing freezing interrupts rain while the clock runs", TimeoutSeconds = 180)]
     public static void ColdCrossing(PickleContext ctx)
     {
+        // A heat wave stays inside rain's temperature limits, so the stage runs its full length.
+        WarmStart();
+        var (warm, warmStart, warmEnd) = Stage(sheltered, StormWeather.Rain, 27000, "Clear");
+        warm.gameConditionManager.RegisterCondition(GameConditionMaker.MakeCondition(GameConditionDefOf.HeatWave, 26000));
+        float hottest = -99;
+        while (GenTicks.TicksAbs < warmEnd - 1)
+        {
+            Find.TickManager.DoSingleTick();
+            hottest = Math.Max(hottest, warm.mapTemperature.OutdoorTemp);
+        }
+        CheckStage(ctx, warm, "Rain", warmStart, warmEnd);
+        Run(1);
+        ctx.Assert(warm.weatherManager.curWeatherAge == 0, "Rain outlasted its stage in a heat wave.");
+        Log.Message($"[Storm schedule] heat wave: rain held to its end, hottest {hottest:F1} °C");
+
         const int snap = 26000, stage = 34000;
         Map map = MapAt(coldCoast);
         ctx.Require(TileStormReader.TryRead(map.Tile, out var inputs, out _), "No climate.");
@@ -642,6 +698,8 @@ public static class StormScheduleSteps
 
     // ---- Dormancy, cost and the real hook over years ----
 
+    private static int starts, handovers, missed, wrong;
+
     // Replays only the decision path: the clock, temperature cache, weather age and the patched decider tick.
     private static Dictionary<string, long> Years(Map map, int years, int seed, bool trial, List<string>? sequence = null)
     {
@@ -653,6 +711,8 @@ public static class StormScheduleSteps
         int first = (int)(GenDate.TicksPerYear - offset - GameOffset);
         var temperatures = Find.World.tileTemperatures;
         bool before = ScheduledWeather.TrialEnabled;
+        StormSegment? before1 = null;
+        (starts, handovers, missed, wrong) = (0, 0, 0, 0);
         Rand.PushState(seed);
         try
         {
@@ -670,6 +730,22 @@ public static class StormScheduleSteps
                 manager.curWeatherAge++;
                 decider.WeatherDeciderTick();
                 WeatherDef now = manager.curWeather;
+                if (trial)
+                {
+                    StormSegment? live = ScheduledWeather.Current(map);
+                    if (live is { } s && s.Start == GenTicks.TicksAbs)
+                    {
+                        starts++;
+                        if (before1 is { } b && b.Episode != s.Episode && b.End == s.Start) handovers++;
+                        if (now != KnownWeather.ForStage(s.Weather)) missed++;
+                    }
+                    if (i % 250 == 0)
+                    {
+                        StormSegment? fresh = ScheduledWeather.SegmentAt(map.Tile, GenTicks.TicksAbs);
+                        if (live?.Episode != fresh?.Episode || live?.Stage != fresh?.Stage || live?.End != fresh?.End) wrong++;
+                    }
+                    if (live != null) before1 = live;
+                }
                 if (i >= 0) { totals.TryGetValue(now, out long n); totals[now] = n + 1; }
                 if (manager.curWeatherAge == 0) sequence?.Add($"{i}:{now.defName}/{Duration(decider)}/{map.mapTemperature.OutdoorTemp:F2}/{SettlementTimingProbe.getRandState():x}");
             }
@@ -768,6 +844,11 @@ public static class StormScheduleSteps
                 Log.Message($"[Storm schedule] {years} years on {tile} storms={trial}: rain {rain:F2}% (tab {estimate.Local.Average(p => p.Rain) * 100:F2}%), " +
                     $"thunder {Share(d => d.defName == "RainyThunderstorm"):F2}%, clear {Share(d => d.defName == "Clear"):F2}%, " +
                     $"{Stopwatch.GetElapsedTime(began).TotalSeconds:F1} s");
+                if (trial)
+                {
+                    Log.Message($"[Storm schedule] live stages on {tile}: {starts} starts, {handovers} straight from another storm, {missed} without the planned weather, {wrong} lookups wrong");
+                    ctx.Assert(starts > 100 && missed == 0 && wrong == 0, "The live driver fell behind the calendar.");
+                }
                 ctx.Assert(StormStagePatch.IsActive && all == (double)years * GenDate.TicksPerYear, "The hook stopped.");
             }
         }

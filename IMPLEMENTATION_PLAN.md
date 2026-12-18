@@ -3266,13 +3266,13 @@ Owner approved the [11b regional climate trial](#regions-review) and [Antigravit
 **Please review first.**
 
 1. **Departure from the [proposed contract](#task-11-storm-roadmap).** Each tile compares its own climate with a roll fixed for the region. No canonical source point. [Reasons and measured agreement](docs/STORM_SCHEDULE.md#for-review-a-change-from-the-plan).
-2. **Join triggers.** Stage start, landing, or the last protection ending. A changed weather alone never triggers a join.
+2. **Join triggers.** Stage start, landing, or the last protection ending. A changed weather alone never triggers a join. A large fire ending releases only a stage that has not had its turn. After a load, a wet stage is assumed to have had it.
 3. **The 11a findings carried here.** The prefix no longer skips the original call. The competing-owner check is made only when a stage is about to begin. The tutorial veto is included.
 
 **Findings for later.**
 
-- The game's large-fire rule ends an 8,000-tick rain stage after 2,000 ticks. In the desert the fires then grew again. Rain still cut wall losses there from 90% to 53%. The approved rule is unchanged.
-- Scheduled lightning started large fires at one to three of three colonies in each run. 11d measures losses.
+- The game's large-fire rule ends an 8,000-tick rain stage after 2,000 ticks. In the desert the fires then grew again. Rain still cut wall losses there from 89% to 54%. The approved rule is unchanged.
+- Scheduled lightning started large fires at one to three of three colonies in each run, usually during the clear stage that follows. 11d should reconsider that stage and measure losses.
 - Rainy time moved by about +4 points at site 1 and −3 at site 8, one ten-year history each. Close to the ±5 limit before any calibration.
 
 **Checks.** Release builds: 0 warnings. 13,810 offline checks and the storm checks passed. 53 Python tests passed, one skipped. Windowed macOS, RimWorld 1.7.5041, seed 5122:
@@ -3284,11 +3284,11 @@ zsh .local/11a/run.sh 'core-fresh|weather-odds.feature|0' 'core-fresh|live-weath
 cd tests/ReleaseChecks && python3 -m unittest
 ```
 
-All 14 final runs passed: 32 scenarios, with seven expected skips for missing DLC or mods. Earlier development runs failed on faults in the new tests (a threshold, a search window, fires in the timing test, an unmatched fire comparison and a one-time random draw by the game). No runtime code changed between those runs and the passing ones. Reports are in `.local/11a/pickle`.
+All 14 runs passed: 32 scenarios, with seven expected skips for missing DLC or mods. Review then found that a wavering fire could bring a stage back more than once. Fixed it, added the missing cases and reran `storm-schedule` on both profiles and the offline checks. The other 12 runs were not repeated, because the fix runs only with the trial switched on. Failures during development came from the new tests themselves. Reports are in `.local/11a/pickle`.
 
 **Skipped.** Wind features (one field's visibility changed), settings, landing, season notices, neighbour mods and consumer API (unchanged), the release matrix (11j) and the confirmation world (11h).
 
-**Gaps.** The opening days, a live brightness change with the real calendar, landing partway through a real storm, whole-tick cost, fire losses with colonists and Windows. Mid-blend visuals go to 11e.
+**Gaps.** The opening days, a live brightness change with the real calendar, whole-tick cost, fire losses with colonists and Windows. Mid-blend visuals go to 11e.
 
 **Next · Codex.** Review the points above, then open 11d for the remaining families and calibration.
 

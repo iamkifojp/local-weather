@@ -22,6 +22,8 @@ internal static class ScheduledWeather
         internal object? Climate, Track;
         internal PlanetTile Tile = PlanetTile.Invalid;
         internal bool Seen, Available, Vetoed, Fire;
+        /// <summary>The current stage has already been on this map, so a fire ending must not bring it back.</summary>
+        internal bool Started;
         internal int LastTick = int.MinValue;
         internal int WorldSeed;
         internal StormRegionInputs Inputs;
@@ -65,6 +67,7 @@ internal static class ScheduledWeather
         }
         if (!state.Available)
             return;
+        StormSegment? previous = state.Segment;
         if (!continuous || now >= state.NextCheck)
             FindSegment(state, now);
         if (state.Segment is not { } segment)
@@ -73,9 +76,14 @@ internal static class ScheduledWeather
         WeatherDef? planned = KnownWeather.ForStage(segment.Weather);
         if (planned == null)
             return;
+        // After a load we cannot know whether a wet stage already had its turn, so assume it did.
+        if (!continuous)
+            state.Started = segment.Start != now && KnownWeather.FeatureFor(planned) == WeatherFeature.SeasonalRain;
+        else if (previous is not { } last || last.Episode != segment.Episode || last.Stage != segment.Stage)
+            state.Started = false;
         bool vetoed = IsVetoed(map, planned, rainAllowedAgain);
         bool fire = map.fireWatcher.LargeFireDangerPresent;
-        bool cleared = continuous && ((state.Vetoed && !vetoed) || (state.Fire && !fire));
+        bool cleared = continuous && ((state.Vetoed && !vetoed) || (state.Fire && !fire && !state.Started));
         state.Vetoed = vetoed;
         state.Fire = fire;
         if (vetoed || !(segment.Start == now || landing || cleared))
@@ -98,6 +106,7 @@ internal static class ScheduledWeather
         // The game changes weather once age exceeds duration, so this ends exactly at the stage's end. Continuing
         // the same weather keeps its age, because a second transition would end its worker without restarting it.
         duration = manager.curWeatherAge + (int)(segment.End - now) - 1;
+        state.Started = true;
     }
 
     /// <summary>The stage in effect for a tile at an absolute tick. Needs no map, so a forecast can share it.</summary>

@@ -15,7 +15,7 @@ The world is divided into bands of 10° cells. Each cell has fixed opportunities
 
 Thunder wins over settled weather. After that the stronger episode wins, then the lower ID.
 
-**On a map.** A stage steps in on its first tick, when a new colony lands during it, or when the last protection ends. Otherwise the game's weather stands. The regional clock never waits, so a missed stage is not replayed. The game ends each stage itself through its normal duration.
+**On a map.** A stage steps in on its first tick, when a new colony lands during it, or when the last protection ends. A large fire ending counts only if the stage has not had its turn. Otherwise the game's weather stands. The regional clock never waits, so a missed stage is not replayed. The game ends each stage itself through its normal duration.
 
 **Protections.** Forced weather, Anomaly brightness changes, the stage weather's own temperature limits, conditions that prevent rain, the rain lockout, the opening days and the tutorial all hold a stage back. API-only turns the schedule off.
 
@@ -39,13 +39,15 @@ Typhoons in 11g still need a source and a path.
 
 RimWorld 1.7.5041, windowed, seed 5122, `local-weather-11-dev`.
 
-- **Calendar.** Sites 1 and 8 had episodes. Sites 2, 3, 4a, 4b, 5 and 6 had none, as their climates require. Site 7 had settled spells. All 154,787 land tiles kept the same climate and the nine sites the same calendar after saving and loading.
+- **Calendar.** Over two years, site 1 had 81 thunder episodes, site 7 had 33 and site 8 had 23 settled spells. Sites 2, 3, 4a, 4b, 5 and 6 had none, as their climates require. All 154,787 land tiles kept the same climate and the nine sites the same calendar after saving and loading.
 - **Two maps and more.** Three colonies 0.55° and 2.85° apart, two of them in different region cells, started one thunderstorm on the same tick. It interrupted clear, foggy and rainy weather. After a save and reload partway through, all three cleared on the same tick and handed back to the game on the same tick. Slip was zero ticks throughout.
-- **Gray Pall.** It held one colony through the onset and a reload while the other followed the storm. When it ended, the first colony joined the remaining 7,052 ticks. Both cleared together.
+- **Ten years live.** The map driver matched a fresh calendar lookup every 250 ticks at both sites. All 823 stages began on time with the planned weather, including 126 that followed straight on from another storm.
+- **Landing.** A colony created 2,000 ticks into the storm worked out the same storm and joined it on its first tick. The results did not depend on the order the colonies opened.
+- **Gray Pall.** It held one colony through the onset and a reload while the other followed the storm. When it ended, the first colony joined the remaining 7,052 ticks. Both cleared together. A third colony lost the storm partway through and stayed covered until after it ended. Nothing was replayed.
 - **Other protections.** With two protections overlapping, the stage waited for the last one. Forced weather that outlasted a stage left nothing to replay. API-only, the tutorial, switching on partway and another mod's hook all left the weather alone.
-- **Cold crossing.** A staged rain stage met a cold snap at the approved Gate A strength on the game's own ramps. Rain gave way below 0 °C after 9,573 ticks and returned at 0 °C after 17,973, then ended on time. This shows the mechanics only, because no rain family is scheduled at that site yet.
+- **Cold crossing.** A staged rain stage met a cold snap at the approved Gate A strength on the game's own ramps. Rain gave way below 0 °C and returned at 0 °C, once each, then ended on time. Rain in a heat wave ran its full length, peaking at 30.4 °C. This shows the mechanics only, because no rain family is scheduled at that site yet.
 - **Dormant.** A year of weather at each site was identical with and without the hook, including durations, temperatures and the random state.
-- **Cost.** 3 ns per map per tick while dormant, 13–14 ns between stages and 44–51 ns in a stage, with no allocation. Looking up a tile from cold took 30–98 µs. Whole-tick cost is not measured yet.
+- **Cost.** About 3 ns per map per tick while dormant, 13–14 ns between stages and 46–52 ns in a stage. No allocation, except when the plan is rebuilt every two days. Looking up a tile from cold took 30–98 µs. Whole-tick cost is not measured yet.
 
 ### Rainy time
 
@@ -62,21 +64,23 @@ All four are inside the ±5 point limit but close to it. 11d has little room bef
 
 ### Large fires
 
-Eight fires per row on all-DLC maps: nine wooden rooms and fresh grass, with about 120 cells lit. The storm stage was due 1,500 ticks after ignition and planned for 8,000. Runs lasted 12,000 ticks. Rows share their setup and seeds but are not identical tick by tick.
+Sixteen fires per row, eight on Core and eight on all-DLC maps: nine wooden rooms and fresh grass, with about 120 cells lit. The storm stage was due 1,500 ticks after ignition and planned for 8,000. Runs lasted 12,000 ticks. The runs are not paired, because the same seed can still lead to different game weather. Compare the averages only.
 
-| Map | Arm | Walls lost | Grass lost | Below the large-fire level and staying there |
-|---|---|---:|---:|---:|
-| Tropical rainforest | No storm | 52% | 32% | 5 of 8 |
-| | Rain | 36% | 22% | 7 of 8 |
-| | Rainy thunderstorm | 32% | 21% | 7 of 8 |
-| Extreme desert, built colony | No storm | 90% | 33% | 0 of 8 |
-| | Rain | 53% | 24% | 1 of 8 |
-| | Rainy thunderstorm | 54% | 23% | 1 of 8 |
+| Map | Arm | Walls lost | Grass lost | New fires after 1,500 ticks | Below the large-fire level and staying there |
+|---|---|---:|---:|---:|---:|
+| Tropical rainforest | No storm | 47% | 31% | 706 | 11 of 16 |
+| | Rain | 35% | 22% | 482 | 15 of 16 |
+| | Rainy thunderstorm | 34% | 22% | 454 | 15 of 16 |
+| Extreme desert, built colony | No storm | 89% | 32% | 223 | 0 of 16 |
+| | Rain | 54% | 23% | 393 | 3 of 16 |
+| | Rainy thunderstorm | 55% | 24% | 406 | 2 of 16 |
 
-- Scheduled rain helped most in the desert, where the game brought none of its own. In the rainforest the game usually brought rain at once.
+- Scheduled rain helped most in the desert, where the game rarely brought its own. In the rainforest the game often brought rain at once.
 - Thunder rain did no worse than plain rain here.
+- The desert had more new fires with rain, because more was left standing to burn again.
 - **The game cuts the rain short.** In a large fire it ends any weather at a quarter of its length. An 8,000-tick stage stopped after 2,000. In the desert the weather then usually turned dry and the fires grew again. The [approved fire trial](STORM_AUDIT.md#large-fires-and-temperature-incidents) keeps this rule, so the prototype does not work around it.
-- **Scheduled lightning starts large fires.** During the two-map storm, one to three of the three colonies passed the large-fire level in each run. A dry stage then ends early by the same rule. The timing test records these fires and then holds fire danger at zero, because it tests the calendar. 11d needs to measure losses.
+- **A stage gets one turn.** Once it has been on a map, the end of a fire does not bring it back. The first version could have repeated it when a fire hovered around the limit.
+- **Scheduled lightning starts large fires.** In the two-map test, one to three of the three colonies passed the large-fire level in each run, usually well into the clear stage after the thunder. That dry stage then ends early by the same rule. 11d should weigh this before keeping a fixed clear stage, and measure losses. The timing test records these fires, then holds fire danger at zero, because it tests the calendar.
 
 ## Temperature hook
 
@@ -86,4 +90,4 @@ Eight fires per row on all-DLC maps: nine wooden rooms and fresh grass, with abo
 
 - If another mod patches `WeatherDeciderTick`, `StartNextWeather` or `ChooseNextWeather`, scheduled storms stay off and one warning is logged.
 - A storm that interrupts a change of weather drops the earlier blend. One thousand ticks into a change to foggy rain, the rain rate jumped from 0.25 to 1.00. The look of this belongs to 11e.
-- Not tested in the game: the opening eight days, a live brightness change with the real calendar, landing partway through a real storm, large-fire losses with colonists, and Windows.
+- Not tested in the game: the opening eight days, a live brightness change with the real calendar, large-fire losses with colonists, and Windows.
