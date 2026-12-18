@@ -65,7 +65,7 @@ Measured on site `3` (Marine over `Rain` at midday, identical camera/weather/hou
 | Indoor roofed `GlowGrid` | `0.3106` | — | `0.3106` (Δ `0.0000`) | — |
 
 - **Heavier thunder rain trial (`HeavyRainTrialEnabled`):** boosts `RainyThunderstorm` ambient rain volume from `1.00` to `1.34` (+34%) and brightens rain overlay without changing `rainRate` or electrical fire risk; zero effect on `Marine` or when disabled.
-- **Edge cases verified:** `Settled`/`Clear` never darkens; `GameCondition_Eclipse` preserves colour-only `CurSkyGlow` parity; Anomaly `GameCondition_GrayPall` immediately suppresses storm sky and wind; the lightning check permits unchanged glow (Round 13 measured 1.0 before and after); 1× vs 3× game speed produces identical sky targets; active storm on site `3` produces zero bleed on site `1`; visual-off restores exact 10g sky.
+- **Edge cases verified:** `Settled`/`Clear` never darkens; `GameCondition_Eclipse` preserves colour-only `CurSkyGlow` parity; Anomaly `GameCondition_GrayPall` immediately suppresses storm sky and wind; the original lightning check was inconclusive and is superseded by the midnight measurement below; 1× vs 3× game speed produces identical sky targets; active storm on site `3` produces zero bleed on site `1`; visual-off restores exact 10g sky.
 - **Call cost & allocations (`CurrentSkyTarget`, 5,000 calls after 600 warmup calls):** `420.2 ns/call` dormant vs `557.2 ns/call` active (+137 ns/call, excluding overlay rendering), with **0 net extra allocations** (`400,040` vs `400,000` bytes from reflection boxing in the benchmark loop; pure `StormPresentation` verified 0 bytes allocated across 1,000 calls in `StormPresentationChecks`).
 
 ## Owner blind recognition test
@@ -90,7 +90,47 @@ Measured on site `3` (Marine over `Rain` at midday, identical camera/weather/hou
 - **Compatible visual mods (owner decision, for 11i-1 Workshop text):** Keep Local Weather's default visuals lightweight and vanilla-asset-based (independently toggleable), and recommend players explore compatible visual rain mods (*Realistic Rain*, *Weather Reimagined*, *Weathering*) if they want extra shader flavour (puddles, splashes, 3D clouds).
 - Open `.local/11e/blind-review.html` in a browser to review the **14 HUD-free 2-second looping clips** (9 colour-only storms + 5 vanilla 10g controls at 13:00). The answer key is stored separately in `.local/11e/answer-key.txt`. Site `7` (typhoons) visual checks repeat after 11g.
 
-## Not tested in this pass
+## Remaining 11e measurements · 19 December 2026
 
-- Live DBH wind pump and VFE Power advanced turbine run (deferred to avoid extra launch scope; downstream `BaseWindSpeedAt` contract is unchanged and already verified in 10e/10g and `wind-hook.feature`).
-- Core-only sky run, typhoon site `7` visuals (after 11g), Windows, and full test suite.
+### Night and optional dimming
+
+[Storm light steps](../tests/Pickle.Steps/StormLightSteps.cs) ran windowed on all DLCs (`pickle-byao1l73`) and Core (`pickle-mwwzsec_`). The local comparison is `.local/11e/night.html`. Each profile has a separate `light.json` and original PNGs. Both profiles passed all applicable checks. Core omits the Odyssey sand overlay.
+
+- At local midnight all nine all-DLC variants and the seven Core variants preserved baseline glow (0.0000). The all-DLC frames show distinct blue thunder and purple squall, subtler green marine rain, bright inland snow with reduced ground contrast, and dark mauve and orange desert clouds. Inland snow is visibly brighter than the coastal version even at zero functional glow. Thunder and squall obscure fine detail. These are observations from paused captures with pinned peak weather, without retuning approved values.
+- Under tinted Thunder, the live flash went from 0.0000 to 1.0000 on tick three and returned to 0.0000 after removal. The original check sampled a newly created flash at age zero. Both scenarios now use a strict increase.
+- At site 3 the same solar panel supplied a fixed 900 W load and a half-full 600 Wd battery for six in-game hours starting in local hour 9. Peak Marine strength was pinned at 0.8. The test feeds solar output to the actual battery component each tick, including its charge efficiency and self-discharge, isolated from colony power demand. Both profiles produced the same results.
+
+| Mode | Solar generation (Wd) | Final charge (Wd) | Outdoor light above 0.9 (ticks) | At or below 0.3 |
+|---|---:|---:|---:|---:|
+| Off | 425.00 | 398.42 | 15,000 | 0 |
+| Colour only | 425.00 | 398.42 | 15,000 | 0 |
+| Colour + dimming | 359.04 | 365.46 | 0 | 0 |
+
+Colour alone preserved sky glow, solar watts and outdoor ground glow on every sampled tick. Dimming left 32.96 Wd less charge and moved outdoor light from overlit to lit. Ground glow measures available crop light. This experiment does not measure harvest yield or whole-colony blackouts.
+
+### Weather rendering
+
+The test timed the actual `DrawAllWeather` call including the overlay postfix. For each profile and weather it sampled 96 draws per mode in off/on/on/off order with eight warmup frames per block. Each frame figure is the median of eight 12-frame averages. The camera and clock stayed fixed. These CPU timings include the vanilla weather draw. Frame pacing near 60 Hz limits conclusions about GPU headroom and moving overlays at high simulation speeds.
+
+| Profile and storm | Median draw off → on (µs) | On p95 (µs) | Frame off → on (ms) |
+|---|---:|---:|---:|
+| All DLCs · Thunder | 1.50 → 7.25 | 14.1 | 16.648 → 16.657 |
+| All DLCs · InlandSnow | 2.30 → 19.80 | 29.9 | 16.678 → 16.669 |
+| All DLCs · Dust | 5.20 → 17.85 | 29.6 | 16.672 → 16.676 |
+| Core · Thunder | 1.70 → 4.65 | 14.5 | 16.661 → 16.669 |
+| Core · InlandSnow | 2.40 → 20.35 | 33.3 | 16.667 → 16.665 |
+
+### Live equipment and wind audit
+
+[Equipment steps](../tests/Pickle.Steps/StormEquipmentSteps.cs) ran in the combined DBH and VFE Power profile (`pickle-x6uwele0`). At one coastal site each row uses the same buildings and fixed weather while changing the storm wind setting. The tuples give off / bounded / expanded. Values are rounded for display.
+
+| Stage | VFE advanced turbine (W) | DBH pump capacity (L/day) |
+|---|---:|---:|
+| Settled · Clear | 2,864 / 2,434 / 2,434 | 1,102 / 936 / 936 |
+| Squall · Rain | 4,296 / 4,296 / 5,757 | 1,652 / 1,652 / 2,214 |
+
+Both consumers matched rated output times capped wind within 0.01. At wind 3.0 they capped at 7,800 W and 3,000 L/day. The regional factor already used the available upper bound at this site. The bound is relative to the game's unadjusted speed. The pump measurement is capacity. Water delivery and obstruction checks remain covered by Task 10e.
+
+Codex reviewed the paired replay, turbine conversion, time units and battery calculation against the game and Task 10e. Recalculation from the saved nine-site JSON matched all 36 annual totals, 27 changes and 72 hour entries to displayed precision. All 36 quadrum sums matched annual values within rounding. Bounded wind relative to scheduled weather alone changed site 8 energy by −2.12%, −2.01%, −2.29% and −2.43% across local quadrums. At the eight stormier sites the corresponding changes ranged from 0.00% to +1.05%. This is an author audit of the corrected tests and table. Claude reviewed the runtime changes separately.
+
+Windows is deferred to the release check by owner decision. Typhoon visuals follow 11g. Gate D still decides which effects to enable.

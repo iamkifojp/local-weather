@@ -22,7 +22,7 @@ namespace PlanetsmithLocalWeather.Tests;
 
 /// <summary>Task 10e: balance, preset ladder, intermediate sliders, battery shortfalls, DBH and VFE Power.</summary>
 [PickleSteps]
-public static class WindBalance10eSteps
+public static partial class WindBalance10eSteps
 {
     private const int WorldgenSeed = 5122;
     private const int MapSize = 75;

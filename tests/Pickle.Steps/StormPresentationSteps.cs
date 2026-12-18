@@ -19,7 +19,7 @@ namespace PlanetsmithLocalWeather.Tests;
 
 /// <summary>Task 11e: wind lulls/gales, sky colour parity, optional dimming, edge cases and blind-test captures.</summary>
 [PickleSteps]
-public static class StormPresentationSteps
+public static partial class StormPresentationSteps
 {
     private const int StepTicks = 250;
     private const int IntervalsPerYear = 14400; // 60 days * 60000 / 250
@@ -226,6 +226,25 @@ public static class StormPresentationSteps
                 $"{key}={mat.GetTexture(key)?.name} scale={mat.GetTextureScale(key)}")));
     }
 
+    private static (string Key, StormType? Type, int Stage, int StageCount, string WeatherDefName, StormWeather Weather, Map TargetMap, bool HeavyRain, bool FireFlash, bool? SandstormVariant)[]
+        Captures(Map site3, Map site4b, Map site6) =>
+        [
+            ("ctrl-rain", null, 0, 1, "Rain", StormWeather.Rain, site3, false, false, null),
+            ("ctrl-thunder", null, 0, 1, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, false, true, null),
+            ("storm-thunder", StormType.Thunder, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true, null),
+            ("storm-squall", StormType.Squall, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true, null),
+            ("storm-monsoon", StormType.Monsoon, 1, 3, "Rain", StormWeather.Rain, site3, false, false, null),
+            ("storm-marine", StormType.Marine, 1, 3, "Rain", StormWeather.Rain, site3, false, false, null),
+            ("ctrl-snow", null, 0, 1, "SnowHard", StormWeather.SnowHard, site4b, false, false, null),
+            ("storm-coastal_snow", StormType.CoastalSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false, null),
+            ("storm-inland_snow", StormType.InlandSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false, null),
+            ("ctrl-dry_thunder", null, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true, null),
+            ("storm-dry_lightning", StormType.DryLightning, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true, null),
+            ("ctrl-dust", null, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false, null),
+            ("storm-dust", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false, false),
+            ("storm-sandstorm", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false, true),
+        ];
+
     [Then("I verify 11e sky colour parity, optional dimming, edge cases and capture blind-test stills", TimeoutSeconds = 300)]
     public static async Task VerifySkyAndCapture(PickleContext ctx)
     {
@@ -249,23 +268,7 @@ public static class StormPresentationSteps
             Directory.Delete(rawRoot, recursive: true);
         Directory.CreateDirectory(rawRoot);
 
-        (string Key, StormType? Type, int Stage, int StageCount, string WeatherDefName, StormWeather Weather, Map TargetMap, bool HeavyRain, bool FireFlash, bool? SandstormVariant)[] captures =
-        [
-            ("ctrl-rain", null, 0, 1, "Rain", StormWeather.Rain, site3, false, false, null),
-            ("ctrl-thunder", null, 0, 1, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, false, true, null),
-            ("storm-thunder", StormType.Thunder, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true, null),
-            ("storm-squall", StormType.Squall, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true, null),
-            ("storm-monsoon", StormType.Monsoon, 1, 3, "Rain", StormWeather.Rain, site3, false, false, null),
-            ("storm-marine", StormType.Marine, 1, 3, "Rain", StormWeather.Rain, site3, false, false, null),
-            ("ctrl-snow", null, 0, 1, "SnowHard", StormWeather.SnowHard, site4b, false, false, null),
-            ("storm-coastal_snow", StormType.CoastalSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false, null),
-            ("storm-inland_snow", StormType.InlandSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false, null),
-            ("ctrl-dry_thunder", null, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true, null),
-            ("storm-dry_lightning", StormType.DryLightning, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true, null),
-            ("ctrl-dust", null, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false, null),
-            ("storm-dust", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false, false),
-            ("storm-sandstorm", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false, true),
-        ];
+        var captures = Captures(site3, site4b, site6);
 
         var capturedShots = new List<string>();
         bool prevScreenshotMode = Find.ScreenshotModeHandler.Active;
@@ -486,17 +489,7 @@ public static class StormPresentationSteps
             grayPallChecked = true;
         }
 
-        // Lightning flash check: LiveEvents still brighten sky after weather target
-        StormPresentationState.VisualTrialEnabled = true;
-        StormPresentationState.DimmingTrialEnabled = false;
-        site3.skyManager.SkyManagerUpdate();
-        float preFlashGlow = site3.skyManager.CurSkyGlow;
-        var flash = new WeatherEvent_LightningFlash(site3);
-        site3.weatherManager.eventHandler.AddEvent(flash);
-        flash.FireEvent();
-        site3.skyManager.SkyManagerUpdate();
-        float flashGlow = site3.skyManager.CurSkyGlow;
-        ctx.Assert(flashGlow >= preFlashGlow, $"Lightning flash did not brighten sky: {flashGlow} vs {preFlashGlow}");
+        var (preFlashGlow, flashGlow) = VerifyNightFlash(ctx, site3);
 
         // Game speed check (1x vs 3x identical sky target)
         Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
@@ -520,9 +513,8 @@ public static class StormPresentationSteps
 
         StormPresentationState.VisualTrialEnabled = true;
         StormPresentationState.DimmingTrialEnabled = true;
-        StormPresentationState.EffectOverride = m => m == site3
-            ? new ScheduledWeather.ActiveStormEffect(StormType.Thunder, StormWeather.RainyThunderstorm, 0, 2, 0.8f, now - 5000, now + 5000, now - 5000, now + 5000, false)
-            : null;
+        // The lightning check advanced the local clock to midnight.
+        Pin(site3, StormType.Thunder, StormWeather.RainyThunderstorm, 0, 2, 0.8f);
         for (int i = 0; i < 600; i++) CurrentSkyTargetMethod.Invoke(site3.skyManager, null);
         long allocBeforeActive = GC.GetAllocatedBytesForCurrentThread();
         sw.Restart();

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Completed the remaining [11e measurements](docs/STORM_PRESENTATION.md) on macOS. Core and all-DLC night, rendering, lightning and solar charging checks passed, as did the live DBH and VFE Power check. Verified the corrected wind table against saved results. Windows is deferred to the release check. No gameplay changes.
+
 - 19 December 2026 · Addressed all five [11e review findings](docs/STORM_PRESENTATION.md). Corrected turbine and battery units, replayed ordinary and scheduled weather, and bounded combined regional and storm wind. Coastal visuals now follow local precipitation. Rain and thunder fade smoothly and scheduled Dust keeps white particles suppressed through handover. Approved peaks and defaults are unchanged. Focused climate checks, Release build and three windowed Pickle scenarios passed.
 
 - 19 December 2026 · Deepened Sandstorm and Dust cloud shadows while retaining Round 12’s bright puffs. The Release build and windowed presentation check passed. The owner approved both Round 13 variants.
