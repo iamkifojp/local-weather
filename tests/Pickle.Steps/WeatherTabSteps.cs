@@ -93,7 +93,8 @@ public static partial class LandingAndWeatherSteps
                 var normal = baseline.Values(q);
                 ctx.Assert(day > normal.Day && night < normal.Night && day < shared.Low + 4 * shared.Step &&
                     cold.Values(q).Night >= shared.Low, $"Day/night range {q}: {day}, {night}");
-                ctx.Assert(warm.Range(q) is { } band && band.Low < band.High && band.High * 100 <= 4 * shared.RainStep &&
+                ctx.Assert(warm.Range(q) is { } band && band.Low < band.High && rain * 100 <= 4 * shared.RainStep &&
+                    warm.SolidRain(q) == rain && cold.SolidRain(q) == null &&
                     cold.Range(q) == null, $"Rain range missing or clipped at {q}");
                 ctx.Assert(rain == TileRain.ForTile(siteControl)?.Local[q].TypicalRain && cold.Values(q).Rain == null,
                     "Keep missing rain separate from zero");

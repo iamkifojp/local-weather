@@ -153,14 +153,34 @@ public static partial class StormScheduleSteps
     public static void CompareFamilies(PickleContext ctx)
     {
         const int years = 5;
+        bool increase = false, decrease = false;
         var entered = new HashSet<StormWeather>();
         foreach (var spec in StormFixtureBaseline.DevSites)
         {
             var map = MapAt(spec.TileId);
+            RainYear? control = null;
             foreach (bool on in new[] { false, true })
             {
                 ScheduledWeather.TrialEnabled = on;
                 var estimate = TileRain.ForTile(map.Tile)!;
+                if (!on) control = estimate;
+                else
+                {
+                    ctx.Assert(estimate.WithoutEpisodes?.SequenceEqual(control!.Local) == true,
+                        $"Unscheduled local forecast changed at {spec.Code}");
+                    var chart = new Climograph(map.Tile, estimate);
+                    var scale = chart.SharedScale(null);
+                    for (int q = 0; q < 4; q++)
+                    {
+                        if (control!.Local[q].TypicalRain is not double ordinary ||
+                            estimate.Local[q].TypicalRain is not double total) continue;
+                        increase |= total > ordinary;
+                        decrease |= total < ordinary;
+                        ctx.Assert(chart.SolidRain(q) == Math.Min(ordinary, total) &&
+                            chart.Values(q).Rain == total && total * 100 <= 4 * scale.RainStep,
+                            $"Incorrect storm contribution at {spec.Code} Q{q + 1}");
+                    }
+                }
                 var exposure = new Exposure();
                 var totals = new Dictionary<string, long>();
                 int attempts = 0, vetoes = 0;
@@ -203,6 +223,7 @@ public static partial class StormScheduleSteps
                     ctx.Assert(Math.Abs(snowError) <= 5, $"Snow at {spec.Code} off by {snowError:F3} points");
             }
         }
+        ctx.Assert(increase && decrease, "Exercise both added and displaced rain");
         foreach (var weather in Enum.GetValues<StormWeather>())
             ctx.Assert(entered.Contains(weather) == (ModsConfig.OdysseyActive || weather is not (StormWeather.Blizzard or StormWeather.Sandstorm)),
                 $"Unexpected live stage coverage for {weather}");

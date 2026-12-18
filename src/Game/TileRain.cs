@@ -9,6 +9,7 @@ namespace PlanetsmithLocalWeather;
 internal sealed record RainYear(IReadOnlyList<Precipitation> Absent, IReadOnlyList<Precipitation> Local,
     IReadOnlyList<Precipitation> AbsentTwelfths, IReadOnlyList<Precipitation> LocalTwelfths)
 {
+    internal IReadOnlyList<Precipitation>? WithoutEpisodes { get; init; }
     internal IReadOnlyList<RainRange>? QuadrumRanges { get; init; }
     internal RainRange? Range { get; init; }
     internal bool SeasonalRainDisabled { get; init; }
@@ -187,6 +188,14 @@ internal static class TileRain
         if (!RainEstimate.TryYear(choices, baseline, interval, quarter, absent, absentMonths, start) ||
             !RainEstimate.TryYear(choices, local, interval, quarter, adjusted, localMonths, start, scheduled))
             return null;
+        // Keep all local weather settings identical when isolating the net effect of episodes.
+        Precipitation[]? ordinary = null;
+        if (scheduled != null && !rainDisabled)
+        {
+            ordinary = new Precipitation[4];
+            if (!RainEstimate.TryYear(choices, local, interval, quarter, ordinary, startTick: start))
+                return null;
+        }
         // No eligible samples normally means uncertain thaw dates. A settings
         // veto on every rain choice instead gives a known zero in both years.
         if (rainDisabled)
@@ -202,6 +211,7 @@ internal static class TileRain
         return new(Array.AsReadOnly(absent), Array.AsReadOnly(adjusted),
             Array.AsReadOnly(absentMonths), Array.AsReadOnly(localMonths))
         {
+            WithoutEpisodes = ordinary == null ? null : Array.AsReadOnly(ordinary),
             Range = range,
             QuadrumRanges = range.HasValue ? Array.AsReadOnly(quadrums) : null
         };

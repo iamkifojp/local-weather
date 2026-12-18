@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 18 December 2026 · [11d](docs/STORM_SCHEDULE.md#ordinary-live) added yearly rain ranges and translucent quadrum bands to the Weather tab. A bright blue mark shows the average. The storm trial remains off in ordinary play. All nine development sites on Core and all DLC passed the annual mean checks. Measured regional variation, checked reload and winter thunder, ran a continuous year per profile and verified pinned comparisons before and after landing. Gate C awaits review.
+- 18 December 2026 · [11d](docs/STORM_SCHEDULE.md#ordinary-live) added yearly rain ranges to the Weather tab. Solid blue bars show average rainy time in ordinary play. The tooltip keeps the quadrum ranges. Pale blue adds only the net increase from scheduled storms in the trial. The storm trial remains off in ordinary play. All nine development sites on Core and all DLC passed the annual mean checks. Measured regional variation, checked reload and winter thunder, ran a continuous year per profile and verified pinned comparisons before and after landing. Gate C awaits review.
 
 - 18 December 2026 · Started [11d offline trials](docs/STORM_SCHEDULE.md#ordinary-replay) for monsoon, marine rain, coastal and inland snow, squalls, dry lightning and dust. Nine development sites matched across reload on Core and all DLC. Compared wet mix and post-thunder rain separately. Builds and offline checks passed. Gameplay unchanged.
 

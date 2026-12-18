@@ -128,7 +128,9 @@
   <LocalWeather_Night>Night</LocalWeather_Night>
   <LocalWeather_RainShare>Rain</LocalWeather_RainShare>
   <LocalWeather_DayNight>Day {0} · Night {1}</LocalWeather_DayNight>
-  <LocalWeather_ChartTip>Lines show average outdoor temperatures from 06:00 to 18:00 local time and overnight. The pale grid line marks freezing. Daily fluctuations and events can bring colder nights. The bright blue mark shows average time spent raining. The translucent blue band spans the middle 80% of simulated years for each quadrum. A question mark means the estimate is unavailable.</LocalWeather_ChartTip>
+  <LocalWeather_ChartTip>Lines show average outdoor temperatures from 06:00 to 18:00 local time and overnight. The pale grid line marks freezing. Daily fluctuations and events can bring colder nights. Blue bars show the average share of time spent raining. Individual years can be wetter or drier. A question mark means the estimate is unavailable.</LocalWeather_ChartTip>
+  <LocalWeather_ChartStorms>Pale blue shows any extra rainy time from scheduled storms. Storms can also reduce rain.\nWithout storms → with storms</LocalWeather_ChartStorms>
+  <LocalWeather_ChartRange>Rainy time in the middle 80% of simulated years</LocalWeather_ChartRange>
   <LocalWeather_IncompatibleTitle>Planetsmith Local Weather: incompatible mods</LocalWeather_IncompatibleTitle>
   <LocalWeather_IncompatibleAtmosphereOverhaul>Not compatible with {0}. It runs its own wind and rain, so Local Weather's rain odds, Weather tab forecast and season notices will not match the weather on your maps.</LocalWeather_IncompatibleAtmosphereOverhaul>
   <LocalWeather_IncompatibleSeasonalWeather>Not compatible with {0}. It sets every biome's weather by calendar season, so Local Weather's seasonal rain would add a second season on top, and its rain numbers and season notices switch off.</LocalWeather_IncompatibleSeasonalWeather>
