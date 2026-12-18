@@ -27,7 +27,8 @@ internal static class RiverFlood
     internal static void Tick(Map map)
     {
         if (ScheduledWeather.Current(map) is not { } segment || segment.Peak != GenTicks.TicksAbs ||
-            segment.Stage != StormFlood.PeakStage || !StormFlood.Floods(segment.Episode, segment.Type, segment.Strength) ||
+            segment.Stage != StormFlood.PeakStage ||
+            !StormFlood.Floods(segment.Episode, ChanceAt(map.Tile, segment.Type, segment.Strength, GenTicks.TicksAbs)) ||
             !ScheduledWeather.TryGetActiveEffect(map, out ScheduledWeather.ActiveStormEffect effect) ||
             effect.Weather is not (StormWeather.Rain or StormWeather.FoggyRain or StormWeather.RainyThunderstorm))
             return;
@@ -86,14 +87,29 @@ internal static class RiverFlood
         finally { Rand.PopState(); }
     }
 
+    /// <summary>The chance that a storm at this tick floods a river on this tile. Zero when the climate cannot be read.</summary>
+    internal static float ChanceAt(PlanetTile tile, StormType type, float strength, int ticksAbs)
+    {
+        if (!(StormFlood.Weight(type) > 0f) || !TileStormReader.TryRead(tile, out StormRegionInputs inputs, out _))
+            return 0f;
+        float phase = PhaseAt(tile, ticksAbs, out bool hasSeason, out bool cooling);
+        return StormFlood.Chance(type, inputs, phase, hasSeason, cooling, strength);
+    }
+
+    // Compare local days to tell the cooling half of the year, as the storm calendar does.
+    private static float PhaseAt(PlanetTile tile, int ticksAbs, out bool hasSeason, out bool cooling)
+    {
+        float phase = TileWindFactor.SummerPhaseAt(tile, ticksAbs, out hasSeason);
+        cooling = hasSeason && TileWindFactor.SummerPhaseAt(tile, ticksAbs - GenDate.TicksPerDay, out _) > phase;
+        return phase;
+    }
+
     /// <summary>The flood season on a tile now. Unexplained when the climate cannot be read.</summary>
     internal static FloodSeason SeasonAt(PlanetTile tile, int ticksAbs)
     {
         if (!TileStormReader.TryRead(tile, out StormRegionInputs inputs, out _))
             return FloodSeason.Unexplained;
-        float phase = TileWindFactor.SummerPhaseAt(tile, ticksAbs, out bool hasSeason);
-        // Compare local days, as the storm calendar does.
-        bool cooling = hasSeason && TileWindFactor.SummerPhaseAt(tile, ticksAbs - GenDate.TicksPerDay, out _) > phase;
+        float phase = PhaseAt(tile, ticksAbs, out bool hasSeason, out bool cooling);
         return StormFlood.SeasonAt(inputs, phase, hasSeason, cooling);
     }
 

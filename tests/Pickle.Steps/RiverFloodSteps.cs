@@ -67,10 +67,14 @@ public static partial class StormScheduleSteps
     }
 
     // The first episode ID, from a fixed start, whose own draw does or does not flood.
-    private static ulong Episode(bool floods, StormType type = StormType.Monsoon)
+    private static ulong Episode(Map map, bool floods, StormType type = StormType.Monsoon)
     {
         ulong id = 1;
-        while (StormFlood.Floods(id, type, .9f) != floods) id++;
+        float chance = RiverFlood.ChanceAt(map.Tile, type, .9f, GenTicks.TicksAbs);
+        Log.Message($"[River flood] {type} chance {chance:F3} on {map.Tile}");
+        if (!(chance is > 0f and < 1f)) throw new InvalidOperationException($"No usable flood chance: {chance}");
+        // Stay clear of the threshold, which can move slightly by the peak.
+        while (floods ? !StormFlood.Floods(id, chance * .5f) : StormFlood.Floods(id, Math.Min(1f, chance * 1.5f))) id++;
         return id;
     }
 
@@ -109,7 +113,7 @@ public static partial class StormScheduleSteps
     public static void EpisodeFloods(PickleContext ctx)
     {
         Map map = MapAt(riverSouth), dry = MapAt(riverless);
-        ulong yes = Episode(true), no = Episode(false);
+        ulong yes = Episode(map, true), no = Episode(map, false);
         ScheduledWeather.TrialEnabled = true;
         ctx.Assert(Peak(ctx, map, yes) == 0, "Flood with the trial off");
         RiverFlood.EpisodeTrialEnabled = true;
@@ -252,7 +256,7 @@ public static partial class StormScheduleSteps
     {
         Map south = MapAt(riverSouth), north = MapAt(riverNorth);
         Ordinary(north, "TorrentialRain");
-        ctx.Assert(Peak(ctx, south, Episode(true)) == 1, "No staged river flood");
+        ctx.Assert(Peak(ctx, south, Episode(south, true)) == 1, "No staged river flood");
         Run(20000);
         wetBefore = (Wet(south), Wet(north));
         wetTick = GenTicks.TicksAbs;

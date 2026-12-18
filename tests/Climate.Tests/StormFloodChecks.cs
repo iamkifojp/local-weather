@@ -18,19 +18,20 @@ internal static class StormFloodChecks
 
     internal static void Check()
     {
-        foreach (StormType type in Enum.GetValues<StormType>())
-        {
-            float weight = StormFlood.Weight(type);
-            Require(weight > 0 == type is StormType.Monsoon or StormType.Marine, $"flood family {type}");
-            int hits = 0;
-            const int n = 40000;
-            for (int i = 0; i < n; i++)
-                if (StormFlood.Floods((ulong)i * 0x9E37_79B9_7F4A_7C15UL, type, (i % 100 + .5f) / 100)) hits++;
-            Require(Math.Abs(hits / (float)n - weight) < .01f, $"mean flood chance {type}: {hits / (float)n}");
-            Require(!StormFlood.Floods(1, type, float.NaN), "invalid strength");
-        }
-
         var monsoon = new StormRegionInputs(22, .1f, 12, 30, 1.5f, .8f, .1f, true, false, true, 28, StormPotential.All);
+        foreach (StormType type in Enum.GetValues<StormType>())
+            Require(StormFlood.Chance(type, monsoon, 1, true, false, .5f) > 0 == type is StormType.Monsoon or StormType.Marine, $"flood family {type}");
+        float Odds(StormRegionInputs t, float phase = 1, float strength = .5f) => StormFlood.Chance(StormType.Monsoon, t, phase, true, false, strength);
+        Require(MathF.Abs(Odds(monsoon with { Moisture = 1 }) - .25f) < .01f && MathF.Abs(Odds(monsoon with { Moisture = 2 }) - .5f) < .01f,
+            "the chance follows moisture");
+        Require(Odds(monsoon, 1) > Odds(monsoon, .3f) && Odds(monsoon, .3f) > Odds(monsoon, 0) && Odds(monsoon, 0) > Odds(monsoon, -1) &&
+            Odds(monsoon, -1) > 0, "the chance follows the season");
+        Require(Odds(monsoon, 1, 1) > Odds(monsoon, 1, 0) && Odds(monsoon, 1, float.NaN) == 0 &&
+            Odds(monsoon with { Moisture = float.NaN }) == 0 && Odds(monsoon with { Moisture = 3 }, 1, 1) <= 1, "strength and invalid input");
+        int hits = 0;
+        for (int i = 0; i < 40000; i++)
+            if (StormFlood.Floods((ulong)i * 0x9E37_79B9_7F4A_7C15UL, .3f)) hits++;
+        Require(Math.Abs(hits / 40000f - .3f) < .01f, "even draw");
         FloodSeason At(StormRegionInputs t, float phase, bool cooling) => StormFlood.SeasonAt(t, phase, true, cooling);
         foreach (float sign in new[] { -1f, 1f })
         {
@@ -69,29 +70,36 @@ internal static class StormFloodChecks
     {
         Check();
         using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "regions-all-dlcs-fresh.json")));
-        Console.WriteLine("site scale | monsoon/y front/y | flood hits/y started/y blocked/y | years with none/1/2/3+ | shortest gap d | % time flooding");
+        Console.WriteLine("site moisture | storms/y | chance of a mean storm by quadrum from midsummer | floods/y, by quadrum | years with none/1/2/3+ | shortest gap d | % time flooding");
         foreach (var row in json.RootElement.GetProperty("sites").EnumerateArray())
         {
             var episodes = FamilyReplay.Plan(row);
-            string code = row.GetProperty("Code").GetString()!;
-            foreach (float scale in new[] { .5f, 1f, 2f })
+            var inputs = StormChecks.Read(row);
+            // The same synthetic year as the family replay: midsummer at day zero, cooling for the first half.
+            (float Phase, bool Cooling) When(long t) => (MathF.Cos(2 * MathF.PI * (t % Year) / Year), t % Year is > 0 and < Year / 2);
+            float Chance(StormType type, long t, float strength) => StormFlood.Chance(type, inputs, When(t).Phase, true, When(t).Cooling, strength);
+            long Peak(StormEpisode e) => e.Start + e.Stages[0].Ticks + e.Stages[StormFlood.PeakStage].Ticks / 2;
+            var able = episodes.Where(e => StormFlood.Weight(e.Type) > 0).ToList();
+            // The flood comes only if this storm is the one running at its own peak.
+            var hits = able.Where(e => StormFlood.Floods(e.Id, Chance(e.Type, Peak(e), e.Strength)) &&
+                StormSchedule.At(episodes, Peak(e))?.Episode == e.Id).Select(Peak).Order().ToList();
+            // Mean life of the game's flood: 240,000 ticks rising, then 240,000 to 360,000 standing.
+            const int life = 540_000;
+            var started = new List<long>();
+            foreach (long t in hits)
+                if (started.Count == 0 || t >= started[^1] + life) started.Add(t);
+            // Quadrums centred on midsummer, autumn, midwinter and spring.
+            static int Quadrum(long t) => (int)((t + Year / 8) % Year / (Year / 4));
+            string odds = string.Join(" ", Enumerable.Range(0, 4).Select(q =>
             {
-                // The flood comes only if this storm is the one running at its own peak.
-                long Peak(StormEpisode e) => e.Start + e.Stages[0].Ticks + e.Stages[StormFlood.PeakStage].Ticks / 2;
-                var hits = episodes.Where(e => StormFlood.Floods(e.Id, e.Type, e.Strength, scale) &&
-                    StormSchedule.At(episodes, Peak(e))?.Episode == e.Id).Select(Peak).Order().ToList();
-                // Mean life of the game's flood: 240,000 ticks rising, then 240,000 to 360,000 standing.
-                const int life = 540_000;
-                var started = new List<long>();
-                foreach (long t in hits)
-                    if (started.Count == 0 || t >= started[^1] + life) started.Add(t);
-                var perYear = Enumerable.Range(0, Years).Select(y => started.Count(t => t / Year == y)).ToArray();
-                double gap = started.Count < 2 ? double.NaN : started.Zip(started.Skip(1), (a, b) => (b - a) / (double)Day).Min();
-                Console.WriteLine($"{code,2} {scale} | {episodes.Count(e => e.Type == StormType.Monsoon) / 30.0:F1} " +
-                    $"{episodes.Count(e => e.Type == StormType.Marine) / 30.0:F1} | {hits.Count / 30.0:F2} {started.Count / 30.0:F2} " +
-                    $"{(hits.Count - started.Count) / 30.0:F2} | {perYear.Count(n => n == 0)}/{perYear.Count(n => n == 1)}/" +
-                    $"{perYear.Count(n => n == 2)}/{perYear.Count(n => n > 2)} | {gap:F1} | {100.0 * started.Count * life / (Years * (double)Year):F0}");
-            }
+                var here = able.Where(e => Quadrum(Peak(e)) == q).ToList();
+                return here.Count == 0 ? "-" : $"{here.Average(e => Chance(e.Type, Peak(e), .5f)):P0}({here.Count / 30.0:F1}/y)";
+            }));
+            var perYear = Enumerable.Range(0, Years).Select(y => started.Count(t => t / Year == y)).ToArray();
+            double gap = started.Count < 2 ? double.NaN : started.Zip(started.Skip(1), (a, b) => (b - a) / (double)Day).Min();
+            Console.WriteLine($"{row.GetProperty("Code").GetString(),2} {inputs.Moisture:F2} | {able.Count / 30.0:F1} | {odds} | {started.Count / 30.0:F2}: " +
+                string.Join(" ", Enumerable.Range(0, 4).Select(q => $"{started.Count(t => Quadrum(t) == q) / 30.0:F2}")) +
+                $" | {perYear.Count(n => n == 0)}/{perYear.Count(n => n == 1)}/{perYear.Count(n => n == 2)}/{perYear.Count(n => n > 2)} | {gap:F1} | {100.0 * started.Count * life / (Years * (double)Year):F0}");
         }
     }
 }

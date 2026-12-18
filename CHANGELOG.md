@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Owner approved [Gate D](IMPLEMENTATION_PLAN.md#gate-d-storms). The dormant storm flood chance now follows each tile's moisture and the season. Storm wind uses its full range, and storm colours, heavier thunder rain and solar dimming will be on by default with off switches once settings arrive in 11i-1. Offline flood checks and the windowed trigger, season and reload scenario passed. Ordinary play is unchanged.
+
 - 19 December 2026 · Built and measured the dormant [11f flood trial](docs/STORM_FLOODING.md). Rainy-season storms and sea fronts can start Odyssey's own river flood, and random river floods can follow the region's season. Measured ordinary rain, torrential rain and river floods on two full-size river maps, including a reload. Offline climate checks and both windowed flood scenarios passed. Ordinary play is unchanged.
 
 - 19 December 2026 · Completed the remaining [11e measurements](docs/STORM_PRESENTATION.md) on macOS. Core and all-DLC night, rendering, lightning and solar charging checks passed, as did the live DBH and VFE Power check. Verified the corrected wind table against saved results. Windows is deferred to the release check. No gameplay changes.

@@ -1,6 +1,6 @@
 Feature: Task 11f floodwater and river floods
 
-  @river-flood @storm-schedule
+  @river-flood @storm-schedule @river-flood-trigger
   Scenario: Storms flood rivers once, in season, and floods survive a reload
     Given the river flood colonies are ready
     Then scheduled storms start one river flood and respect every protection

@@ -133,4 +133,4 @@ Both consumers matched rated output times capped wind within 0.01. At wind 3.0 t
 
 Codex reviewed the paired replay, turbine conversion, time units and battery calculation against the game and Task 10e. Recalculation from the saved nine-site JSON matched all 36 annual totals, 27 changes and 72 hour entries to displayed precision. All 36 quadrum sums matched annual values within rounding. Bounded wind relative to scheduled weather alone changed site 8 energy by −2.12%, −2.01%, −2.29% and −2.43% across local quadrums. At the eight stormier sites the corresponding changes ranged from 0.00% to +1.05%. This is an author audit of the corrected tests and table. Claude reviewed the runtime changes separately.
 
-Windows is deferred to the release check by owner decision. Typhoon visuals follow 11g. Gate D still decides which effects to enable.
+Windows is deferred to the release check by owner decision. Typhoon visuals follow 11g. [Gate D](../IMPLEMENTATION_PLAN.md#gate-d-storms) chose the full storm wind range, with storm colours, heavier thunder rain and dimming on by default.

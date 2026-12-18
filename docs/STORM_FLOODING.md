@@ -8,23 +8,42 @@ RimWorld `1.7.5041 rev1065`, macOS arm64, windowed, all DLC, Planetsmith `2.3.1`
 
 ## Storms that flood rivers
 
-- Monsoon and Marine episodes may start the game's own `SeasonalFlood`. Other families never do. The mean chance is 35% per Monsoon and 10% per Marine episode, higher for stronger storms. The answer comes from the episode ID alone, so colonies under the same storm agree. Nothing is saved and no game random number decides it.
+- Monsoon and Marine episodes may start the game's own `SeasonalFlood`. Other families never do. The [chance](#flood-chance-from-moisture-and-season) depends on the storm, the tile's moisture and the season. The draw comes from the episode ID. Nothing is saved and no game random number decides it.
 - Each episode has one flood tick, in the middle of its heaviest band. If liquid rain from that storm is not running on the map then, the flood never comes.
 - Required: Odyssey, player home, river, at least −7 °C, an open river bank, no river flood already active, no condition that blocks incidents, and a scenario that allows river floods. The bank check matters because the game sends its letter even when the flood has nowhere to go.
 - No cooldown. The flood is spawned directly, so it does not start the storyteller's 40 days. Odyssey's incident sets no other limit beyond player homes, which the trial checks itself. A limit added by another mod would not apply to storm floods. The start runs on its own random seed and leaves the game's random state unchanged.
+
+### Flood chance from moisture and season
+
+Set at [Gate D](../IMPLEMENTATION_PLAN.md#gate-d-storms): the owner asked for the chance to follow moisture and vary by season. It replaces the first trial's flat 35% and 10%.
+
+**Chance = storm family × moisture × season × strength**, capped at 100%.
+
+| Part | Value |
+|---|---|
+| Storm family | Monsoon 0.25, Marine 0.05, others 0 |
+| Moisture | Planetsmith's rainfall over evaporation, 0 to 3, in steps of 0.5. One yearly figure per tile |
+| Season | 0.2 to 1, following that family's own chance against its yearly peak. Always 1 during snowmelt, and where the tile has no seasons |
+| Strength | 0.5 to 1.5, averaging 1 |
+
+Moisture does not change through the year, so it sets how flood-prone a place is and the season part supplies the variation. Every colony under a storm shares one draw, but a wetter colony can flood where a drier one does not.
 
 ### Estimated floods per year
 
 Thirty-year offline replay with climate inputs from the development sites and a synthetic season. It treats every site as if it had a river, and a flood as lasting nine days. Sites 2 and 7 have rivers. Live vetoes and torrential water (below) would lower these figures. At cold sites 4a and 4b some winter Marine storms counted here would fall as snow and flood nothing.
 
-| Site | Half chance | Trial chance | Double chance | Share of time flooded, trial |
-|---|---:|---:|---:|---:|
-| 2 | 0.73 | 1.27 | 1.77 | 19% |
-| 3 | 0.30 | 1.00 | 1.57 | 15% |
-| 4a | 0.13 | 0.27 | 0.53 | 4% |
-| 4b | 0.00 | 0.03 | 0.03 | 0% |
-| 7, before typhoons | 0.23 | 0.47 | 0.90 | 7% |
-| 1, 5, 6, 8 | 0 | 0 | 0 | 0% |
+The seasonal columns give the chance that a storm of average strength floods. A dash means no such storm came in that season.
+
+| Site | Moisture | Summer | Autumn | Winter | Spring | Floods a year | Time flooded |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 1.60 | 39% | 9% | 3% | 30% | 1.17 | 18% |
+| 3 | 3.00 | 6% | 13% | 6% | 6% | 0.67 | 10% |
+| 4a | 3.00 | 6% | 11% | — | 14% | 0.37 | 6% |
+| 4b | 3.00 | — | 14% | — | — | 0.03 | 0% |
+| 7, before typhoons | 1.36 | 34% | 25% | — | 22% | 0.33 | 5% |
+| 1, 5, 6, 8 | 0.10–2.04 | — | — | — | — | 0 | 0% |
+
+Years differ. Site 2 had 4 years without a storm flood, 17 with one and 9 with two. Site 1 is wet but has no Monsoon or Marine storms, so it gets no storm floods.
 
 ## Season of random river floods
 
@@ -57,7 +76,8 @@ Two 250 × 250 river maps. Hours are in-game and sampled every four. Percentages
 
 ## Evidence
 
-- `Climate.Tests` passed in full. `-- storm-flood .local/11a/fixtures` prints the yearly replay.
+- After the Gate D change: `-- storm-flood .local/11a/fixtures` passed, and the trigger, season and reload scenario passed 1/1 (`pickle-756gvtn4`), with a 43% chance read live at site 2. The floodwater measurements were not repeated, since the flood itself is the same.
+- Before it: `Climate.Tests` passed in full. `-- storm-flood .local/11a/fixtures` prints the yearly replay.
 - `zsh .local/11a/run.sh 'all-dlcs|river-flood.feature|0'` passed 2/2, exit 0 (`pickle-dgts3rz3`). Data in `.local/11f/season.json` and `.local/11f/floods.json`.
 - Four earlier launches failed on the test itself: a staged storm skipped by an already planned calendar (`pickle-jjfd8nis`), a count of all letters (`pickle-vbqcdwem`), an exact water count across a reload (`pickle-iny0ofg0`), and torrential rain assumed to outlast a scheduled storm (`pickle-kzce4nfi`).
 
