@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 18 December 2026 · Fixed two faults Codex found in the dormant [storm schedule](docs/STORM_SCHEDULE.md). A storm stage cut short by a large fire no longer returns after loading a save, and a stage whose weather temporarily has no odds now waits and joins once. Core, all-DLC and offline checks passed. Gameplay unchanged.
+- 18 December 2026 · Fixed two faults Codex found in the dormant [storm schedule](docs/STORM_SCHEDULE.md). Stages cut short by fire stayed off after reload in the tested cases. The owner accepted [an exception for overlapping rain locks](docs/STORM_SCHEDULE.md#loading-during-a-fire) and closed 11c. A stage whose weather temporarily has no odds now waits and joins once. Core, all-DLC and offline checks passed. Gameplay unchanged.
 
 - 18 December 2026 · [Task 11c](docs/STORM_SCHEDULE.md) built the regional storm schedule as a dormant prototype. On test maps, neighbouring colonies started and finished the same thunderstorm on the same tick, including after a reload, and Gray Pall held back only the colony it covered. Scheduled rain reduced fire losses in a desert colony. The game's own large-fire rule cut that rain short, and scheduled lightning also started fires. Core, all-DLC and offline checks passed. Gameplay and public API unchanged.
 

@@ -106,6 +106,8 @@ Nothing extra is saved, so a map works out from the game's own saved weather whe
 
 The last save looks the same as one where the fire cut the stage short. The fallback loses the rest of that one stage rather than risk forcing it back. The owner approved this on 18 December 2026.
 
+**Accepted exception · 18 December 2026.** If a fire cuts rain short and a rain lock then starts, loading a save while both are active can bring rain back when the lock expires. This case came from [code review](../IMPLEMENTATION_PLAN.md#storm-schedule-accepted) and was outside the tested histories above.
+
 ## Temperature hook
 
 `AggregateTemperatureOffset` has one reader outside the game conditions: `TileTemperaturesComp.CheckCache`, which looks up the loaded map for its tile. A later hook can therefore identify the map. World-wide conditions add nothing there, because the game asks them with no map. `CompCauseGameCondition_TemperatureOffset` reads single conditions for display only.
