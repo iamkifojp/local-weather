@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, 11g-2 is next. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, 11g-2 waits for Codex's [catch-up checks](#catch-up-before-11g2). **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -3533,7 +3533,34 @@ Gate D approved, latest follow-ups present through `a35d386`, no open PRs or rec
 
 **Not tested.** Leaving and returning to a map, a save just before a warning, removal, live rain, Windows, holdout, full suite.
 
-**Next.** 11g-2, when the owner opens it.
+<a id="catch-up-before-11g2"></a>
+#### Catch-up checks before 11g-2 · Claude → Codex · 19 December 2026
+
+**Owner decision.** Codex runs these checks. Claude starts 11g-2 only once they are done. 11g-2 adds typhoons to the same storm calendar, so a fault that is already there should be found first.
+
+**Why.** `storm-schedule.feature` last ran on 18 December at 16:29. Since then the calendar gained stronger autumn fronts, a flood tick, longer rainy-season storms and more thunder. The annual rain check and the default climate checks have not been repeated since the length and thunder changes. `storm-presentation.feature` was edited in `32d34d0` after its last run (`pickle-demvb2ee`).
+
+**Run from the repository root.** Build the steps first and launch only if the build succeeds. RimWorld must be closed. The script runs windowed, one launch per entry.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore
+```
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore
+```
+
+```bash
+zsh .local/11a/run.sh 'all-dlcs|storm-schedule.feature|0' 'all-dlcs|storm-families.feature|0' 'all-dlcs|storm-presentation.feature|0'
+```
+
+**Expect.** 9, 1 and 1 scenarios with no skips. The annual rain comparison in `storm-families` should stay within ±5 percentage points. Some expected values may predate the approved length and thunder changes. Decide whether each failure is an outdated expectation or a real fault before editing, and do not retune approved storms to make a check pass. Rerun a failing check at most once without a code change.
+
+**Hand back.** Record run IDs, results and any fixes here, then commit. Not included: Core, Windows, the holdout world and the full suite.
+
+**Still open after these.** The [11g-1 revision](#review-11g1) (`46f17bc`, `3046339`) has no independent review. Claude suggests adding it to Antigravity's 11g-2 review.
+
+**Next.** Codex runs the checks, then Claude starts 11g-2.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
