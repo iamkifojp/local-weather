@@ -25,7 +25,7 @@ PAD = 168
 HEAT, COLD = 17, 20
 PER_VARIATION = 10  # C of heat at vanilla-like variation. Cold keeps vanilla's 20:17 ratio
 RAW_PAD = 24
-# Volcanic winter cooling at full strength. The choice between the last two is open.
+# Volcanic winter cooling at full strength. The owner chose proportional; the others are for comparison.
 WINTERS = dict(vanilla=lambda m, factor: 7,
                climate=lambda m, factor: 7 * factor,
                proportional=lambda m, factor: 7 * PER_VARIATION / HEAT * m)

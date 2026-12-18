@@ -39,13 +39,13 @@ Share of eligible starts that break a 20-year record. Each range covers the medi
 - **Peaks come down.** The hottest heat-wave hour is 50.8 °C at site 1 (58.0 °C under the withdrawn rule), 57.0 °C at V1, 57.3 °C at V2 and 59.8 °C at V3. Vanilla incidents on vanilla variation, with Balanced day–night swing, peak at 68.0, 58.0, 57.3 and 56.9 °C. V3 is therefore about 3 °C hotter than today at its worst: its ordinary 20-year high rises from 39.9 to 43.8 °C under A. The most volatile cold windows, at V3 and 4b, end about 2 °C colder. Every other window is at or below today's extreme. Site 1 averages 35.1 °C from world generation.
 - **How far past the record.** The median 36 h heat wave beats the same-date record by about 3.5m: 1.4 °C at tropical coasts and 5.6 °C at V3. Cold snaps do so by 3.3 to 8.8 °C.
 
-### Volcanic winter · open
+### Volcanic winter · proportional, by owner decision
 
-The 11a-4 climate factor no longer fits. At tropical coasts its −4.4 °C would outweigh a +4.0 °C heat wave, and at 4b, H2 and V1 to V3 its −7.2 to −7.9 °C exceeds vanilla's −7 °C. Scaling it the same way, at vanilla's 7 to 17 ratio, gives about −4.1m. That is −1.7 °C at tropical coasts and −6.6 °C at the most volatile sites. I recommend the proportional version. Both are in the tables. With it, a cold snap during volcanic winter reaches a median −47 °C at 4b and −48 °C at V3.
+The 11a-4 climate factor no longer fits. At tropical coasts its −4.4 °C would outweigh a +4.0 °C heat wave, and at 4b, H2 and V1 to V3 its −7.2 to −7.9 °C exceeds vanilla's −7 °C. Scaling it the same way, at vanilla's 7 to 17 ratio, gives about −4.1m. That is −1.7 °C at tropical coasts and −6.6 °C at the most volatile sites. The owner chose the proportional version. Both are in the tables. With it, a cold snap during volcanic winter reaches a median −47 °C at 4b and −48 °C at V3.
 
 **Limits.** V3 represents only the warm-summer part of volatile boreal forest, 319 tiles. All three new sites are fully inland at 42–50°, and no heat window was tested poleward of 50°. Offline replay of one development world. No live hook, storyteller frequency, survival, crop or confirmation-world evidence.
 
-### Consequence for the owner to confirm · low-latitude deserts
+### Low-latitude deserts · accepted by the owner for now
 
 Exposure and seasonal contrast, both named in the owner's earlier decision on incident inputs, no longer affect strength. Sites 5 and 6 are deserts at 18–21°, so they count as calm. Their heat waves fall from about +16 to +6.5 and +6.2 °C, and site 5's cold snap from −19.1 to −7.7 °C. The same latitude rule already makes their ordinary weather calm.
 
