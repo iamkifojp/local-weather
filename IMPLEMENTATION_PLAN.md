@@ -2169,7 +2169,7 @@ How this applies to wind:
 <a id="task-11-storm-roadmap"></a>
 ### Task 11 · Storm roadmap after Claude’s review · 18 December 2026 · Codex
 
-**11a active · 18 December 2026.** [Claude’s record of the owner decisions](#task-11-review-and-owner-decisions) and the [approved storm list](#task-11-storm-list) govern scope. This replaces the first proposal at `e80a25d`. The [timing and outlook decisions](#storm-timing-decisions) are approved. Remaining implementation details are proposals. Claude checked the rebuild and the owner opened 11a. Test probes only.
+**11e active · [Remaining review and measurements](#open-11e) · 19 December 2026.** [Claude’s record of the owner decisions](#task-11-review-and-owner-decisions) and the [approved storm list](#task-11-storm-list) govern scope. This replaces the first proposal at `e80a25d`. The [timing and outlook decisions](#storm-timing-decisions) are approved. Remaining implementation details are proposals. Claude checked the rebuild and the owner opened 11a. Test probes only.
 
 **One release.** Include ordinary storms, winter weather, dry lightning, dust where available, settled spells, sky effects, typhoons behind a setting and Odyssey floodwater. Keep optional trials independently removable. If a required type cannot be explained by visible climate or cannot be implemented safely, withhold it and return the scope decision to the owner. Do not silently split the release. The [accepted limitations](#task-11-review-and-owner-decisions) cover hail, ice storms, freezing rain, föhn/chinook winds and landslides. No new terrain, debris physics or general building damage.
 
@@ -2207,7 +2207,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
 | 11d | Codex → Claude | **Accepted · 18 December 2026 · [Gate C approved](#gate-c-approved).** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision) · [Retune ready for Claude](#storm-retune-review) · [Snow bars](#snow-bars-review) · [Re-reviewed by Claude](#storm-retune-results), [owner set the autumn target](#autumn-storm-target) · [Autumn retune](#autumn-recheck), [target met](#autumn-results). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
-| 11e | Antigravity → Codex | **[Five review findings addressed](#fixes-11e) · 19 December 2026.** Scope: `src/Climate/StormSchedule.cs`, `src/Climate/StormPresentation.cs`, `src/Game/ScheduledWeather.cs`, `src/Game/StormPresentationState.cs`, `src/Patches/WindSpeedPatch.cs`, `src/Patches/StormSkyPatch.cs`, `src/Bootstrap/LocalWeatherMod.cs`, `tests/Climate.Tests/`, `tests/Pickle.Steps/StormPresentationSteps.cs`, `Mod/Pickle/Features/storm-presentation.feature`, `docs/STORM_PRESENTATION.md`. Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
+| 11e | Antigravity → Codex | **[Open](#open-11e) · [Five review findings addressed](#fixes-11e) · 19 December 2026.** Scope: `src/Climate/StormSchedule.cs`, `src/Climate/StormPresentation.cs`, `src/Game/ScheduledWeather.cs`, `src/Game/StormPresentationState.cs`, `src/Patches/WindSpeedPatch.cs`, `src/Patches/StormSkyPatch.cs`, `src/Bootstrap/LocalWeatherMod.cs`, `tests/Climate.Tests/`, `tests/Pickle.Steps/StormPresentationSteps.cs`, `Mod/Pickle/Features/storm-presentation.feature`, `docs/STORM_PRESENTATION.md`. Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
 | 11g-2 | Claude → Antigravity | Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
@@ -3345,7 +3345,7 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 **Next · Antigravity.** 11e, when the owner opens it.
 
 <a id="presentation-11e"></a>
-#### 11e · Wind lulls/gales, sky colours and optional dimming · review follow-up complete · 18 December 2026 · Antigravity → Codex
+#### 11e · Wind lulls/gales, sky colours and optional dimming · evidence pending · 18 December 2026 · Antigravity → Codex
 
 **Readiness check before 11e.** Tasks 01–09, 10 (Gate E), 12 (12a–12c.1), and 11a–11d (Gates A–C) all closed or explicitly accepted as open by the owner. `main` at `90d55c4` matched `origin/main` with zero open PRs (`gh pr list`) and zero Actions runs (`gh run list --limit 3`). `RimWorld.app/Mods/PlanetsmithLocalWeather` pointed to this checkout.
 
@@ -3418,7 +3418,15 @@ Reviewed `90d55c4..ddc30e3` against §5, the installed 1.7.5041 game code and Co
 - **Checks.** With `/opt/homebrew/opt/dotnet@10/bin/dotnet` and `-c Release --no-restore -p:UseSharedCompilation=false`, `run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj` with trailing `-- storm-presentation` passed the focused checks in `StormPresentationChecks` via `Program.cs`. `build tests/Pickle.Steps/LocalWeather.Steps.csproj` passed with zero warnings or errors. Windowed `zsh .local/11a/run.sh 'all-dlcs|storm-presentation.feature|0' 'core-fresh|wind-hook.feature|0'` passed 1/1 (`pickle-demvb2ee`) and 2/2 (`pickle-8biu17rt`), exit 0, no skips or flakes. Marine colour-only glow difference 0.0000. Both fresh desert f04 frames were dot-free. The particle checks covered 4,867 active and 656 outgoing samples.
 - **Limits.** The equipment model uses sampled game wind. No live DBH/VFE, night, dimming battery, rendering benchmark, Windows or full-suite runs. Lightning brightening remains unproven. No new blind review.
 
-**Next.** Claude leads 11f (Odyssey flooding). Gate D still decides the wind mode and presentation defaults.
+<a id="open-11e"></a>
+#### 11e remains open · 19 December 2026 · Codex
+
+The five fixes at `856d9c8` and owner approval of the peak visuals stand. The earlier handoff to 11f was premature. Claude found no issue in the runtime changes and confirmed both saved run verdicts. Independent review of the test changes and corrected wind table remains open.
+
+- Measure nighttime appearance, overlay frame cost and battery impact from optional solar dimming. Verify lightning on a sky below maximum glow with a strict increase. Existing measurements cover sky-target timing, wind-driven battery changes and a flash reading of 1.0 before and after.
+- Live DBH and VFE Power, Core-only sky and Windows checks have no accepted deferral. Typhoon visuals remain scheduled for 11g.
+
+**Next.** Claude can finish the independent review of the tests and wind table. Complete the outstanding measurements and resolve the remaining checks or obtain the owner's decision on deferrals before proceeding to 11f.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
