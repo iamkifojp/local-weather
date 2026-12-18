@@ -6,6 +6,36 @@ The first playable milestone is a pair of tropical colonies with the same biome 
 
 This is the working plan for Claude, Antigravity and Codex. Task status is recorded in §5. The original concept is in Git (`git show d15f8f7:planetsmith_local_weather_design_proposal.md`). That file now holds the [Workshop presentation proposal](planetsmith_local_weather_design_proposal.md), by owner decision on 14 December 2026. The [review](design_review.md) explains the changes and the [experiment](weather_sanity.py) supplies a reproducible starting point. Numerical values below are trial settings and release targets, subject to playtesting.
 
+## Contents
+
+> **Current status (18 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — currently at [11d · Live trial and rain range](#ordinary-live). **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+
+### Core specification (§1–§9)
+- [1. Ownership and scope](#1-ownership-and-scope)
+- [2. Settlement generation and Location Matters](#2-settlement-generation-and-location-matters)
+- [3. Build and project layout](#3-build-and-project-layout)
+- [4. Data flow and public contract](#4-data-flow-and-public-contract)
+- [5. Delivery sequence](#5-delivery-sequence)
+- [6. Calculation and hook details](#6-calculation-and-hook-details)
+- [7. Player controls](#7-player-controls)
+- [8. Evidence required for release](#8-evidence-required-for-release)
+- [9. Working across coding tools](#9-working-across-coding-tools)
+
+### Implementation log by task
+- [Tasks 01–09 · Foundation, weather, temperature, API and release gate (Completed)](#tasks-0109--foundation-weather-temperature-api-and-release-gate-completed)
+  - [Task 01](#task-01--passed--13-december-2026--codex) · [Task 02](#task-02--passed--13-december-2026--codex) · [Task 03](#task-03--passed--13-december-2026--antigravity) · [Task 04](#task-04--passed--13-december-2026--claude) · [Task 05](#task-05--passed--13-december-2026--claude) · [Task 06](#task-06--passed--13-december-2026--antigravity) · [Task 07](#task-07--passed--13-december-2026--claude) · [Task 08](#task-08--passed--14-december-2026--codex) · [Task 09 & R1–R6](#task-09--passed--14-december-2026--antigravity)
+- [Task 10 · Regional wind (Completed — Gate E accepted)](#task-10--regional-wind-completed)
+  - [Prototype & Aspct guidance](#task-10--wind-prototype) · [Roadmap](#task-10-wind-roadmap) · [Gate A](#gate-a--owner-decisions--16-december-2026) · [Gate B](#gate-b--decided--17-december-2026--owner) · [Gate C](#gate-c--decided--17-december-2026--owner) · [Gate D](#gate-d--passed--17-december-2026--owner) · [Gate E](#gate-e--accepted--18-december-2026--owner) · [Wind roadmap review](#wind-roadmap-review--16-december-2026--claude)
+- [Task 11 · Storms and temperature incidents (Active — 11d)](#task-11--storms-and-temperature-incidents-active)
+  - [Storm roadmap](#task-11-storm-roadmap) · [Owner decisions](#task-11-review-and-owner-decisions) · [11a & Gate A approved](#gate-a-approved) · [11b & Gate B approved](#gate-b-approved) · [11c accepted](#storm-schedule-accepted) · [11d live trial (latest)](#ordinary-live)
+- [Task 12 · Landing forecast, rain estimates and Weather tab (Completed)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed)
+  - [Task 12a](#task-12a--passed-awaiting-owner-review--15-december-2026--codex) · [Task 12b (parts 1–3 & Anomaly)](#task-12b-part-1--rain-calculation--15-december-2026--codex) · [Task 12c · Weather tab](#task-12c--weather-tab--16-december-2026--codex) · [Task 12c.1 · Climograph](#task-12c1--climograph) · [Design proposal & build briefs](#addendum--landing-forecast-proposal-14-december-2026)
+- [Task 13 · Translation and final release (Pending)](#task-13--translation-and-final-release-pending)
+
+### Reference appendices
+- [Appendix A · Dependency and mod compatibility notes](#appendix-a--dependency-and-mod-compatibility-notes)
+- [Appendix B · Early baseline reviews (13 December 2026)](#appendix-b--early-baseline-reviews-13-december-2026)
+
 ## 1. Ownership and scope
 
 | Owner | Decisions |
@@ -172,6 +202,8 @@ Next task and first action
 **Plugin and workflow import · 13 December 2026 · Antigravity** — Created the global Antigravity plugin `~/.gemini/config/plugins/rimworld-modding/` (`rules/AGENTS.md` plus `rimworld-mod-dev`, `rimworld-workshop-release`, and `rimworld-media-capture` skills) adapted from the owner's Claude rules, memories, Glycogen/Just Pedal build and packaging setups, Pickle/Quickstarts docs, and media-capture skill. Enriched `docs/DEVELOPMENT.md` and `docs/rimworld-mod-workflow/` (`--mode` flag in `run_pickle.py`, `ilspycmd` invocation, Pickle step assembly list, and Workshop local-vs-subscribed profile note). Task 01 remains open; no mod code written.
 
 **Identity and licence decided · 13 December 2026 · Claude** — The owner chose `iamkifojp.planetsmithlocalweather` as the `<packageId>` and GPL-3.0-or-later as the licence. Use the same string as the Harmony ID. Added `LICENSE`. The `Mod` subclass name and `CHANGELOG.md` are left for task 01, which remains open. Next: confirm Planetsmith is installed in the game, then scaffold the mod.
+
+## Tasks 01–09 · Foundation, weather, temperature, API and release gate (Completed)
 
 ### Task 01 · Passed · 13 December 2026 · Codex
 
@@ -593,7 +625,6 @@ python3 tests/ReleaseChecks/compare_weather_matrix.py .local/task09-r1-r3/absent
 
 - **Next:** Codex takes R1b and R3b, then R4–R6. No preset or `src/` change before R1b is reviewed.
 
-
 ### Task 09 follow-ups · R1b passed, R3b rig passed · 14 December 2026 · Codex
 
 - **Starting state.** `main` was at `6c62b25` with one writer. Tasks 01–08 were complete and R2 was accepted in the plan and Git evidence. The CLI could not connect to GitHub. The connector returned 422 for PR search and 404 for the baseline status request. The owner assigned R1b and R3b here and deferred R4–R6 to the next session.
@@ -760,7 +791,2345 @@ Both deferred checks passed on Core and Core plus Odyssey. See [12b part 3](#tas
   A 5-day run therefore cannot show a player the difference. Even a full quadrum varies by more than the mod's change. This supports showing the rain numbers and season notice in the game.
 - **Not covered.** The game log, mod list, DLC, preset, build version and start season were not supplied. The run does not cover a season change, save and reload, or performance measurements.
 
-Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this plan.
+## Task 10 · Regional wind (Completed)
+
+### Task 10 · Wind prototype
+
+**Active · 16 December 2026 · Codex.** Owner authorized wind only. Tasks 01–09 and 12a–12c.1 checked against main, code and handoffs at bb6ca3b. No open PRs or HEAD check runs. Carry forward the accepted gaps above. Translation stays last.
+
+First experiment in tests/Pickle.Steps, Mod/Pickle/Features, tests/Climate.Tests, this plan and CHANGELOG.md. No shipping hook. Use continentality as a trial proxy for exposure, +10% at maritime through neutral at 0.5 to −10% deep inland. Require monotone bounded base speed, exact off control, unchanged weather processing, Odyssey minimum ≥1.5 in clear weather, and turbine watts and DBH pump capacity tracking capped wind within 0.01 output units on clear paths. Compare hourly paired base samples for a year. The first trial used neither WindModel nor StormTrack. No moisture estimate.
+
+**First experiment passed · 16 December 2026 · Codex.** [WindTrial](tests/Pickle.Steps/WindTrial.cs) is linked into the pure tests only from the steps project. [Pickle scenario](Mod/Pickle/Features/wind-trial.feature) and [steps](tests/Pickle.Steps/WindTrialSteps.cs) install a temporary postfix on private Verse.WindManager.BaseWindSpeedAt(int), cache one factor for the disposable map, then unpatch. No runtime, settings, save or API changes. Verified against installed 1.7.5028 DLL and XML. Weather, minima and local sources remain downstream. Both consumers poll at 250 ticks and cap at 1.5. The first Core fixture j79h3mwq read zero watts because its clearance rectangle missed trees. Switched to the game's wind cells.
+
+Mac, 1280×820 window, Harmony → Core → Odyssey where indicated → Workshop Planetsmith 2.2.1 → DBH 3.2.3260 where indicated → RimLogging → Pickle → Local Weather defaults. Final build uses the Workshop DLL because the reference checkout is 2.2.0. Seed local-weather-parity-beta, 5122, 30%, normal world settings. Each row compares the same map and noise before and during the patch. Annual means use 1,440 clear hourly samples in game units. Outputs use one moderate sample held for a component update, with unobstructed paths.
+
+| Profile and tile (longitude, latitude) | Continentality / factor | Mean wind | Turbine W | DBH capacity |
+|---|---|---|---|---|
+| [Core](.local/wind/pickle/pickle-_508bams) 53393 (−22.04°, 17.39°) | 0.05 / 1.09 | 0.54972 → 0.59853 | 2288.88 → 2494.88 | — |
+| [DBH](.local/wind/pickle/pickle-pj1480br) 53393 (−22.04°, 17.39°) | 0.05 / 1.09 | 0.55595 → 0.60534 | 1332.55 → 1452.48 | 1158.74 → 1263.03 |
+| [Odyssey](.local/wind/pickle/pickle-o_qojntp) 39151 (10.38°, 2.99°) | 1 / 0.90 | 0.56030 → 0.50502 | 1151.61 → 1036.45 | — |
+
+All paired samples matched, disabling restored exact control, Rain applied its own factor, Windy preserved its minimum and the turbine cap held. Including [Core smoke](.local/wind/pickle/pickle-so5egijs), four passes, zero skips or flakes, exits 0. Only Steam initialization and shutdown allocation warnings. Clean Release build, 3,777 pure checks passed.
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$dotnet10" run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore
+"$dotnet10" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
+zsh .local/wind/run.sh core/wind-trial dbh/wind-trial odyssey/wind-trial core/smoke
+```
+
+**Still active.** Continentality is a balance hypothesis. No whole-colony production, delivered water, local wind source, blocked equipment, Windows or multi-map measurements yet. The control disables the experiment with Local Weather present. Skipped the absent/API-only release matrix, settlement, UI, weather calibration and saves as shipping code is unchanged. The [roadmap below](#task-10-wind-roadmap) schedules the remaining checks.
+
+### Aspct on climate and wind
+
+**Recorded 16 December 2026 · Owner-supplied Steam reply from [Aspct](https://steamcommunity.com/id/aspctt), Planetsmith author.** This resolves the interface question raised on 14 December. The author plans to add these details to the guide.
+
+> @kifo No problem.
+>
+> 1. Those are all safe, I'll keep them as they are and add them to the guide. Check IsValid first, since the tuning is there on every world but only means something on ones Planetsmith made. RainfallAt wants that saved tuning, as anything the planet itself does is already in MonsoonStrength. The unset value only stays behind if a world failed to work out its seasons. PrevailingWind is the direction the air moves in, the same all year, so the monsoon isn't in it. StormTrack is never null, older worlds just have straight belts.
+>
+> 2. No clash, go for it. Planetsmith already adds a few lines to the Terrain tab right after the game's temperature and rainfall: climate zone, aridity, wind, monsoon and so on. It's a postfix on WITab_Terrain.ListTemperatureDetails, so one with a lower priority puts your line below them.
+
+**Integration decisions**
+
+- Check `PlanetsmithClimateCache.IsValid` before using saved climate data. A tuning object alone cannot identify a Planetsmith world. Pass `PlanetsmithWorldComponent.Settings.tuning` to `MonsoonPass.RainfallAt` with the saved strength. Applying planetary effects again would double-count them. Treat `GenerationContext.UNSET_SEASONAL_TEMPERATURE` as unavailable seasonal data.
+- Task 10b may use `WindModel.PrevailingWind` and `PlanetsmithClimateCache.StormTrack`. Straight belts are valid on older worlds. Monsoon strength implies no reversal.
+- The author sees no conflict with Local Weather. If appending beneath Planetsmith’s climate rows, use a lower-priority postfix on `WITab_Terrain.ListTemperatureDetails`. Keep the accepted Terrain layout and put the wind comparison on the Weather tab.
+
+### Aspct on the storm track · 17 December 2026
+
+**Owner-supplied Steam reply from [Aspct](https://steamcommunity.com/id/aspctt), answering the 10c dependency question.**
+
+> @kifo Yes, all of those are safe. BeltLatitude, the StormTrack(north, south) constructor and the North and South arrays will keep their names. They mean in order: 360 samples per hemisphere, one per degree of longitude starting at 180 west, each the degrees the belts are carried toward that hemisphere's pole. Saves already rely on the arrays meaning exactly that, so they couldn't change anyway. I'll add them to the guide's list.
+>
+> Building your own track is fine. The constructor keeps the arrays you give it rather than copying them, so round into new arrays and leave North and South alone, or you'll be rounding Planetsmith's own track too. A loaded track is already at half precision, rounding it again changes nothing and your result matches before and after the first save.
+
+**Integration decisions.**
+
+- Local Weather may rely on `StormTrack.BeltLatitude(Vector2)`, `new StormTrack(float[] north, float[] south)` and the `North` and `South` arrays: 360 samples per hemisphere, one per degree of longitude from 180° W, each the poleward shift of the belts in degrees.
+- Never round or write into Planetsmith's own arrays. The constructor keeps the arrays it is given, so always round into new ones. TileWindFactor does this.
+- Rounding a loaded track again is a no-op, which confirms the 10b-1 first-save rule for speed: the factor is the same before and after the first save.
+- `StormTrack.STRAIGHT` is not covered by this reply. The hook only compares against it and passes it through unchanged.
+
+### Task 10 wind roadmap
+
+#### Revision after Gate A · 16 December 2026 · Claude
+
+**Status.** Written for the [Gate A decisions](#gate-a--owner-decisions--16-december-2026). Codex reviewed this revision on 16 December. This brief governs 10a, including the comparison arms and fixtures. It supersedes these parts of the roadmap below: the "One map-wide speed, one prevailing direction" paragraph, the second and third rows of the inference table, the 10c multiplier range [0.90, 1.10] and its "no larger preset effects" line, 10d's single geographic adjustment and usefulness criteria, and the 10a and 10d rows of the delegation table. Everything else stands, including:
+- direction from Planetsmith, unchanged;
+- the §1 limits;
+- the paired energy method, reliability and cost measures;
+- the owner's defaults for fresh and existing installations;
+- 10f and 10g.
+
+**Model.** Direction stays Planetsmith's prevailing wind. Speed is vanilla's map-wide base speed multiplied by a factor F for the map's tile and the day of the year:
+
+F = 1 + k · clamp(Σ wᵢ · Sᵢ, −1, 1)
+
+Here k is the player's strength setting. Each score Sᵢ lies in [−1, 1] and is a pure function of saved Planetsmith fields for the tile and a bounded set of nearby tiles. Each one must trace back to an overlay the player can see.
+
+| Score | Input | What it does | Overlay |
+|---|---|---|---|
+| Belt | `StormTrack.BeltLatitude` | Calm at the equator and near the 30° boundary (doldrums and horse latitudes), steady in the trade winds, strongest in the middle of the westerlies near the storm track, moderate in the polar easterlies. The profile's shape is a 10a parameter. | Wind belts |
+| Exposure | Immediate upwind neighbour along the half-precision track | +1 when it is open water, otherwise 0 | Wind arrow and coastline |
+| Monsoon | `MonsoonStrength` and the hemisphere's season | Stronger in the wet season. Speed only, never direction. | Monsoon |
+| Temperature contrast | `WinterMinimumTemperature`, `SummerMaximumTemperature` and elevation, by season | Difference in sea-level temperature between the tile and nearby tiles. Remove cooling with height first, so mountain fronts do not read as contrast. Strongest on coasts in summer and winter, and along the storm track. | Winter temperature, coastline |
+| Moisture contrast | `AridityIndex` across the same tiles | Kept only if it separates sites that temperature contrast does not | Aridity |
+
+Rain shadow and continentality are not inputs. Continentality stays the 10a comparison curve. Rain shadow stays a display value.
+
+**Candidate character.** Shape vanilla's noise around its mean: steadier in the trade winds, gustier in the westerlies near the storm track, with a gain in [0.8, 1.2]. This is a pure function of vanilla's value, with no new random stream. Clamping and the turbine cap can change mean energy even when the input mean is preserved. Compare shaping alone, F alone and both together on identical histories. Record the reference mean, gain and order of operations. Keep the combined base speed within [0.04, 2] and the paired energy change within k. Bypass shaping for off, zero strength, API-only and neutral inputs.
+
+**Strength.** Off gives exact vanilla.
+- **Balanced** is vanilla with a 10% flavour: annual energy within ±10% of vanilla at every tested site, using the existing paired ceiling.
+- **Slider.** Players can raise the strength up to ±30%. Each setting must hold its own ceiling at every site.
+- **Preset ladder · owner decision · 16 December 2026.** Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%, with the slider for values in between. Keep 30% as the maximum unless 10e shows it is still not noticeable. The upside is smaller than the downside: the turbine's output cap cuts the gain at windy sites, while an actual 30% annual energy loss would require about 43% more equivalent capacity to replace it. 10e measures every rung.
+
+Fresh and existing installations follow the owner's defaults below.
+
+**Computation.** Compute on demand only for tiles that are requested (the landing selection, pinned sites and settled maps). Cache per tile, and invalidate the cache on world or settings changes.
+- **Seasonal terms:** store each as two values, combined by day of year, keyed to the supplied absolute tick’s local day. A future query must never affect a later query for the present. Test out-of-order ticks, year wrap and both hemispheres.
+- **Limits:** use a fixed neighbourhood radius, set in 10a. No planetary grid, saved state or new random stream.
+- **Ocean data:** if ocean tiles lack the seasonal temperature fields, use the game's annual tile temperature at sea, and record that.
+
+**Revised steps.**
+
+1. **10a · Antigravity writes, Codex reviews.** Measure the scores and freeze the parameters. See the brief below.
+2. **10c · Claude.** Live hook as before, with F in [1 − k, 1 + k] for k up to 0.30, and the seasonal terms as a pure function of the supplied tick. Test the character shaping here if 10a keeps it.
+3. **10d · Codex fixes the rule, Antigravity runs the energy measurements, Claude reviews.** Vary one signed score at a time with the other inputs and wind history fixed. Verify monotonic response in the intended direction, allowing plateaus at the caps. The belt profile itself has peaks and troughs. At Balanced require at least 3% annual energy separation between representative high and low values for each score, relative to the matched vanilla year. Seasonal terms must show a difference between quadrums that a player can see in turbine output, with the threshold fixed in 10a. Neutral inputs give exact vanilla. Apply the paired annual ceiling for each tested strength at every site. The 3% annual separation applies to Belt and Exposure only. [By owner decision](#owner-decision-on-monsoon--16-december-2026), seasonal scores such as Monsoon are judged by the quadrum threshold, measured in changing weather as well as Clear. Still report their annual effect. Gate B is unchanged.
+4. **10e.** Run the balance measurements at Gentle (5%), Balanced (10%), Realistic (20%) and Extreme (30%), with the planned controls and fresh seeds. Check intermediate slider settings against their own ceilings by replaying matched traces. Performance is unchanged from the roadmap.
+5. **10f.** The Weather tab explains the current factor by its causes: belt, sea exposure and season.
+
+#### 10a brief · belt, exposure and contrast survey
+
+**Writer** Antigravity. Neon High plans and Neon Low runs a fixed list. **Reviewer** Codex.
+
+**Files** `tests/Pickle.Steps`, `tests/Climate.Tests`, `Mod/Pickle/Features`, this plan and `CHANGELOG.md`. No runtime code. Only a test-only postfix, as in the first experiment.
+
+1. **Scoring function.** Write one pure function in test code that gives each score from saved fields only, using the half-precision storm track. Unit-test each score's range, missing inputs and neutral value. Use the following checks before collecting results.
+
+   - **Save precision.** For speed only, round the track samples before interpolation and all used Planetsmith cache fields through half precision. Match RimWorld SurfaceLayer serialization for elevation (including the land minimum of 1 m) and any fallback annual temperature (tenths). Compare the inputs, upwind choice, scores and factor at identical ticks before landing, after landing and after reload. Keep the original Terrain label rule.
+   - **Contrast.** On ordinary Planetsmith 2.3.1 worlds, add back `min(45, max(0, elevation − 250) × 0.006 × elevationCooling)` °C. Check the tuning, including zero. Worlds retaining their own temperatures follow another calculation. Omit unsupported corrections and report missing coverage. Test ocean seasonal fields for availability and the unset sentinel. Aridity is annual and open sea is assigned the maximum. Compare land-only and coastal results to detect duplication of exposure. Record any proposed seasonal weighting separately.
+   - **Strength.** [WindTrial](tests/Pickle.Steps/WindTrial.cs) currently rejects factors outside 0.90–1.10 and fixes the continentality curve at 10%. Parameterize the test path for both strengths. At a base speed of 1, assert that 0.70 and 1.30 actually reach the adjusted result. Retain the original Balanced regression, invalid-input fallback and exact neutral control.
+2. **Survey.** Use world seed `local-weather-parity-beta` plus two new world seeds. Record the separate Pickle seed (5122 for the baseline). Run each at 30% coverage, and run one at 100%. Score every land tile. Before the paired runs, record candidate weights, radius, belt profile, thresholds for redundancy and seasonal visibility, and the fixed run list. Distinguish tuning runs from confirmation runs. Report:
+   - the distribution of each score;
+   - the correlation between scores, and drop any that are redundant;
+   - the share of tiles where F at Balanced departs from 1 by more than 3% and by more than 7%, by season and coverage, with missing inputs counted separately;
+   - whether ocean tiles carry seasonal temperatures.
+
+   The survey runs only in test code.
+3. **Fixtures.** Pick at least eight fixtures per seed, recorded by coordinates and coverage. Cover:
+   - each belt zone, including the doldrums, the horse latitudes and the middle of the westerlies near the storm track;
+   - a sea-facing coast and a coast with the sea downwind;
+   - a strong monsoon site;
+   - a strong land–sea contrast;
+   - an inland plain;
+   - a mountain, to show that the height correction works.
+4. **Paired runs.** Run full years in game with the test-only postfix. Compare:
+   - vanilla;
+   - the belt score alone;
+   - belt plus exposure;
+   - each candidate individually added to belt plus exposure, then the combined model;
+   - the character shaping;
+   - the continentality curve.
+
+   Run each comparison at Balanced and at 30%. Use the same map, absolute ticks, weather, sources, conditions and equipment phase for each pair. The [prototype](tests/Pickle.Steps/WindTrialSteps.cs) samples hourly and checks output at one instant. Integrate unobstructed turbine watts every 250 ticks (14,400 intervals per 60-day year), with the 1.5 cap. Separate fixed-weather replay from live weather. Compare quadrum changes against the same quadrum of the control. Record annual and quadrum energy, low-output time, the longest lull, time at the cap, the noise seed and the starting phase. Keep fresh seeds unused for 10e.
+5. **Report.** List which scores survive, meaning they are monotone, distinct and noticeable. Give one proposed set of weights, the belt profile and the neighbourhood radius, plus a list of cut scores with reasons. Link raw logs for every number. The owner sees the summary before 10c.
+
+**Confirmed scope · 16 December 2026 · Codex.** This revision incorporates the [owner’s direction and Claude’s nine review points](#wind-roadmap-review--16-december-2026--claude) at `c5542ef` and supersedes the earlier 10a–10g table. The owner chose the Balanced trial ceiling and migration policy below. The remaining numerical criteria are engineering test limits set before further trials. They apply only if the inventory supports a speed trial. Only the [first 10a experiment](#task-10--wind-prototype) has passed.
+
+**What the player can infer from the world map**
+
+| What Planetsmith shows | What Local Weather may do |
+|---|---|
+| Prevailing wind arrows and belts, bent by the saved storm track | Use that same year-round direction to identify what lies upwind. Match the Terrain compass label. The track describes the shape of the belts, not a moving storm. |
+| Coastline, terrain and rain shadow | Test one small exposure adjustment. A sea-facing site may benefit when the wind comes off open water. A mountain immediately upwind may shelter a site where the rain shadow corroborates the barrier. Use neutral speed where evidence is missing or ambiguous. |
+| Continentality, rainfall and monsoon | Keep the continentality curve as a comparison only. Do not stack it with exposure, infer weak wind from inland location alone, reverse the wind in monsoon season or reapply mountain drying to rainfall. |
+
+Planetsmith supplies no local wind speed. Rain shadow records moisture depletion that can persist far beyond a ridge. Exposure is a Local Weather hypothesis, never a direct conversion of dryness to wind or a claim of measured speed. Every changed site must have a reason a player can check against the existing overlays. Leave those overlays untouched.
+
+**One map-wide speed, one prevailing direction.** RimWorld supplies all timing through its existing noise, weather, minima and sources. Drop the proposed second noise process, rotating compass, seasonal wind cycle, invented gusts and special calm events. No new directional effect on turbine orientation, clearance, individual buildings or cells. No additional rain, pressure or moisture simulation in Task 10.
+
+#### 10b wind inventory
+
+**First step · static inspection complete, in-game comparison pending.** On 16 December the owner asked to establish what Planetsmith already simulates before choosing a model. Keep the stage IDs for continuity. Finish 10b first, then extend 10a against the relevant controls before any live adjustment.
+
+| Installed Planetsmith 2.2.1 evidence | Available after landing and reload? | Consequence |
+|---|---|---|
+| `PlanetsmithClimateCache.StormTrack`, `WindModel.PrevailingWind`, `WindMapMode.Describe` | Saved track or straight fallback. Direction is calculated on demand. The nonzero vector is normalized. | Its length cannot supply speed. Use the track and vector for direction and verify the compass result against Terrain. |
+| Eight cached climate fields including rain shadow, continentality, coastal anomaly and monsoon strength | Available on valid worlds subject to field checks. | These describe climate outcomes. None records wind energy, gusts, calm duration or a time series. |
+| Generation context’s upwind graph, oceanic moisture and distance to coast, plus the ocean current pass’s onshore/offshore classification | Intermediate calculations absent from the saved climate fields. | Do not rebuild the planetary graph or infer a saved coastal wind class from coastal anomaly. |
+| Visible world terrain and water relative to the prevailing vector | Can be inspected locally on the world grid. | A possible bounded inference only. No energy change follows automatically from a compass direction. |
+
+**Decision before 10a expansion.** Produce a compact evidence table for fixed sites showing overlay and Terrain readings, accessible inputs, persistence before landing and after reload, and any inference separately. Include counterexamples such as opposite coasts, a distant rain shadow and a high exposed interior. If no repeatable overlay distinction supports a speed adjustment, retain vanilla speed, document that outcome and omit speed-specific trials and UI claims. If a distinction survives, record the candidate rule and comparison fixtures before running the extended 10a controls. No further simulation is justified just to produce a difference.
+
+#### Limits and measures fixed before trials
+
+- **Owner’s Balanced ceiling.** For each tested site, seed and complete 60-day year, require `abs(Ewind / Econtrol − 1) ≤ 0.10` using unrounded energy from an unobstructed vanilla turbine. Compare identical base noise, weather transitions, conditions, sources and equipment update phase with only our wind change toggled. Integrate actual watts over time, including the turbine cap. A zero control requires zero trial output and a separate positive-control run. No pooling to hide failures. This is a maximum, never a target. Report absent and API-only controls separately from this paired comparison.
+- **10c safety.** Start with a single multiplier in [0.90, 1.10] across all gameplay trials. Keep base wind inside the verified 1.7 range [0.04, 2] and fail neutral on invalid inputs. Require exact off, API-only and neutral samples, zero altered random draws and bit-identical regional factors on reload with speeds recomputed from the reloaded vanilla noise. The multiplier bound alone cannot establish the energy result. Retune or drop failures before release. No larger preset effects without a separate decision and evidence.
+- **10d usefulness.** For matched wind histories require exposed ≥ neutral ≥ sheltered at every base sample. At representative clear-path sea-facing and sheltered fixtures require at least 3% annual energy difference from neutral in the expected direction for each class, within the ceiling. A neutral fixture must match exactly. Cut any effect that cannot meet both usefulness and cost checks. Direction-only information remains possible if speed fails.
+- **Reliability.** Sample at the equipment’s 250-tick cadence across full years, including different starting phases. Count a low-output interval below 10% of unobstructed rated peak (usable wind below 0.15 for the tested 1.5 cap). Record time below threshold, longest continuous lull and time at cap. Internal bands by low-output time are under 10%, 10% to under 25%, and 25% or more. These describe generation, not battery survival. Publish a band only if held-out estimates agree with the observed band and differ by at most 2 percentage points at each site and displayed period. Otherwise omit it. Require sampled component outputs within 0.01 W or 0.01 capacity units of the corresponding game calculation.
+- **Cost.** Use §8 warmed one- and three-map comparisons, zero steady allocations and the provisional under-1% median whole-tick goal. Measure direct hook cost too. Report inconclusive timing explicitly. Keep geography out of the tick path and remove any extra work with no demonstrable benefit.
+
+#### Delivery and acceptance
+
+1. **10b · Read-only overlay and compatibility audit.** Check `PlanetsmithClimateCache.IsValid` first. Use [Aspct’s confirmed interfaces](#aspct-on-climate-and-wind). Installed 2.2.1 inspected on 16 December exposes `Vector3 WindModel.PrevailingWind(Vector3 tileCenter, Vector2 longLat, StormTrack stormTrack)` and `PlanetsmithClimateCache.StormTrack`. Older straight belts are valid. For normalized center c, east = normalize(c × up), north = east × c. Project the **toward** vector onto east and north. Look back along its negative for the **from** label and upwind terrain. Match Planetsmith’s eight-way heading on every valid fixture, including both hemispheres, belt and compass boundaries, and older worlds. Withhold degenerate directions at poles. Compare against rendered Terrain text. No runtime dependency on `EastTangent`, `BeltAt`, `UpwindGraph` or `WindMapMode`.
+   - Read only the selected tile and a bounded set of adjacent world tiles. Record the prevailing source, upwind water, relative elevation and saved `RainShadow`. One pure function over those inputs serves landing, pinned and settled sites. Require identical results before and after landing and reload. Cache only requested sites, invalidate on world, tile or settings changes. No planetary grid, background simulation or saved wind state.
+   - Before designing the live hook, inspect the public Workshop Atmosphere Overhaul build (3830470974) and observe its baseline in a windowed profile. Claude found a `WindManagerTick` transpiler and ambient speed consumption. Document ownership and test the interaction in isolation. Default to bypassing our speed adjustment where double application or competing control cannot be ruled out. Never use its private project.
+2. **10a · Extend the baseline after the inventory.** Before choosing a curve, repeat the paired prototype across at least three world seeds, with sea-facing coast, sheltered coast, open interior and mountain lee represented across the set. Record tiles, settings, noise seeds and starting phases. Compare vanilla, neutral and the prototype continentality curve over full years. Include low-output hours and capped production. Reserve fresh seeds for 10e. The first two tiles on one world only established that the hook reaches equipment.
+3. **10c · Validate the live path in isolation.** Test fixed neutral and boundary factors on `Verse.WindManager.BaseWindSpeedAt(int)` with vanilla noise intact. Preserve weather scaling, Odyssey minima and local wind sources downstream. The same input speed, tile inputs and settings must repeat at the supplied tick, independently of call order. No extra random stream or sub-250-tick effects. Verify 10c safety before enabling geography.
+4. **10d · Test a single geographic adjustment.** Freeze the upwind selection and terrain thresholds from 10b before measuring output. Use one mutually exclusive exposure result per tile. Compare opposing coast orientations, windward and lee sides, an inland plain, and a distant dry tile with no nearby barrier. Reverse the vector only in synthetic tests to isolate geometry. Test missing inputs and the 10d usefulness criteria. Do not add secondary coastal or rain-shadow multipliers.
+5. **10e · Balance, equipment and cost.** Use at least three fresh world seeds, multiple noise histories and full years, all presets, wind off, absent and API-only controls. Run the paired ceiling check alongside realistic play with matched loads. Report yearly and quadrum energy, cap time, low-output runs, battery shortfalls, DBH pump capacity and water delivered separately. Test clear and obstructed paths and existing buildings without rebuilding. Vanilla Furniture Expanded – Power remains **unverified** until measured live alongside vanilla turbines and DBH. Measure performance here before committing to player features.
+6. **10f · Controls, Weather tab and API.** Apply the defaults below. Explain the upwind reason and compare pinned sites. Label direction as prevailing “from” and live speed in game units. Never label the prevailing direction as an observed instantaneous heading. Avoid duplicating Terrain. Only show calibrated estimates with stated limits. Use keyed English text and preserve API v1. A separate read-only sample must distinguish prevailing direction, availability and observed map speed.
+7. **10g · Regression gate.** Run the required §8 matrix once, including Atmosphere Overhaul, disabled wind, settings migration, multiple maps, world switching, missing climate, orbit, pockets, existing saves, removal, performance and load order. Verify no changes to weather odds, settlement or equipment rules. Record remaining gaps. Storm-specific work stays in Task 11, then filters, then Task 13 translation. Release remains on hold.
+
+**Owner’s defaults.** After the gates pass, enable wind for Gentle, Balanced, Realistic and Extreme on fresh installations. API-only always disables gameplay wind. Preserve existing installations with wind off until explicitly enabled, including named presets and Custom. Settings apply across saves. Persist the choice independently of named preset refresh so reload, preset changes and unrelated resets cannot silently opt existing players in. Test fresh, legacy, missing-key, Custom, API-only and explicit opt-in round trips. A missing settings file alone cannot prove a fresh installation. Resolve ambiguous cases conservatively with wind off and document how fresh installs are identified before shipping.
+
+**Handoff · 16 December 2026 · Codex.** Plan only. Reviewed `c5542ef`, installed Planetsmith 2.2.1 direction and label logic, rain-shadow semantics and current preset loading. No game tests or runtime edits. Next finish 10b with the live overlay comparison and public Atmosphere Overhaul audit. Run the 10a follow-up only for supported candidates. The prototype remains test-only.
+
+#### Task 10 delegation · 16 December 2026 · Claude, recorded at the owner's request
+
+**Earlier work checked.** `main` matched `origin/main` with no open PRs. §5 records Tasks 01–09 and 12a–12c.1 as accepted. The "Open" and "awaiting review" headings on the Task 09 review, 12a, the 12b follow-up and Anomaly/hidden.3 are outdated, because later §5 entries accept each of them. Accepted gaps carry forward: R5's whole-tick 1% test, multi-year real-time play, a single Windows run, and the licence notice and public source link before release. Within Task 10, the prototype covers one seed and two tiles and is test-only, the 10b in-game comparison is pending, and VFE Power is unmeasured. The owner's Gemini mockup and presentation proposal remain untracked.
+
+**Basis.** The three tools were not benchmarked. Each step went to a tool based on its work in this repository and the shape of the step. Codex wrote the wind prototype, run script, roadmap, Weather tab and R5 analysis. Claude wrote the pure calculations and reviews, found the Atmosphere Overhaul transpiler and fixed preset loading in Task 08. Antigravity built the settlement harness, the Task 06 interface and the Task 09 matrix. Antigravity uses Neon High as orchestrator and Neon Low as executor. Codex uses GPT Astra 6.3 Medium and Claude uses Opus 5.5. Every step has a reviewer from a different tool, as §9 requires for Harmony hooks, public API changes and save behaviour.
+
+| Step | Writer | Reviewer | Done when | Owner gate |
+|---|---|---|---|---|
+| 10b-1 Direction function and Terrain label parity | Codex | Claude | A pure function over the tile and bounded neighbours gives "from X" equal to Planetsmith's Terrain line on every fixture: both hemispheres, belt and compass boundaries, older worlds, none at the poles. Identical before landing, after landing and after reload. No new dependencies. | — |
+| 10b-2 Atmosphere Overhaul audit, public Workshop build only | Claude | Codex | Records which mod controls map wind speed and whether our change would apply twice. Default to bypassing our speed change if that cannot be ruled out. Its game run waits until the 10b-1 runs finish. | — |
+| 10b-3 Evidence table and recommendation | Codex builds the table, Claude writes the recommendation | — | Fixed sites including opposite coasts, a distant rain shadow and a high exposed interior. Overlay readings and any inference listed separately. | **A** · speed trial or direction only |
+| 10a Extended baseline, only if gate A supports a speed trial | Antigravity | Codex | At least 3 world seeds. Sea-facing, sheltered, interior and mountain-lee sites. Full years. Low output and time at the cap recorded. Noise seeds and starting phases recorded. Fresh seeds reserved for 10e. | — |
+| 10c Live Harmony hook in isolation | Claude | Codex | Exact off, API-only and neutral samples. Zero extra random draws. Repeat every regional factor exactly and apply it to the reloaded base speed with clamping. Speed within [0.04, 2]. Weather scaling, Odyssey minima and local sources still downstream. | — |
+| 10d Single geographic adjustment | Codex fixes the rule and thresholds, Antigravity's executor runs the energy measurements | Claude | Exposed ≥ neutral ≥ sheltered at every sample. At least 3% annual energy difference each way within ±10%. Neutral tiles exact. No secondary coastal or rain-shadow multiplier. | **B** · keep or cut speed |
+| 10e Balance and equipment | Antigravity | Claude decides keep or cut | 3 fresh seeds, all presets, with off, absent and API-only controls. Yearly and quadrum energy, cap time, lulls, battery shortfalls, DBH pump capacity and water delivered. VFE Power measured live. | — |
+| 10e Performance | Codex | Claude | Warmed one- and three-map runs, no steady allocation, direct hook cost, inconclusive results reported as such. | **C** · is the effect worth its tick cost |
+| [10f-1 Settings migration and API sample](#10f-1-settings) · [Review passed](#10f-1-confirmed), [integrated](#10f-integration), done | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
+| [10f-2 Weather tab wind](#wind-tab-10f-2) · [Review passed](#review-10f2), [integrated](#10f-integration), [wording changed](#gate-d-wording), [Gate D passed](#gate-d--passed--17-december-2026--owner) | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
+| [10g Regression gate (§8)](#10g-regression-gate) · passed, [reviewed](#review-of-10g) and [accepted at Gate E](#gate-e--accepted--18-december-2026--owner) | Antigravity | Claude records evidence and gaps | The full §8 matrix plus Atmosphere Overhaul, wind off, multiple maps, world switching, orbit and pocket maps, existing saves, removal and load order. | **E** · accept Task 10 |
+
+**If gate A finds no supportable overlay distinction,** skip 10a and 10d and leave the 10c hook unbuilt. 10e then covers performance only and confirms vanilla speed is unchanged. 10f shows direction only, and 10g runs as planned.
+
+**Rules for every handoff.**
+
+- Run only one windowed RimWorld at a time on this Mac. Only code-only or read-only work runs in parallel, in its own worktree.
+- Neon Low runs only a fixed list of runs from Neon High. It changes no thresholds, fixtures or code, stops and reports on any failure, and links raw Pickle logs for every number.
+- Each step's writer adds a §9 handoff and a `CHANGELOG.md` entry, then commits before the next tool starts.
+
+#### 10b-1 · Terrain wind direction · 16 December 2026 · Codex
+
+**Terrain parity verified. [Accepted after review](#review-of-10b-1--accepted--16-december-2026--claude) with the owner’s first-save rule.** Reviewed §5, history and code at `63914cc`. No open PRs, status contexts or check runs. Earlier acceptances and deferrals in the delegation above stand.
+
+[TileWindReader](src/Game/TileWindReader.cs) checks cache validity and the existing surface binding, reads the saved track and asks Planetsmith for the toward vector. Reject zero wind before RimWorld can turn it into north. Use the game's heading to the source at 1% of the layer radius to preserve Terrain rounding. [Pure calculation](src/Climate/PrevailingWind.cs) rounds clockwise to even and selects the closest upwind tangent among at most six immediate neighbours, breaking ties by lower tile ID. Water, relative elevation and saved shadow are observations only. No retained wind cache, new dependency, runtime patch, speed, UI, save or API change.
+
+[Pure tests](tests/Climate.Tests/Program.cs) cover both sides and ties at all eight compass boundaries. [Pickle feature](Mod/Pickle/Features/wind-direction.feature) and [steps](tests/Pickle.Steps/WindDirectionSteps.cs) capture the English Prevailing wind row at Listing_Standard.LabelDouble before landing, in a colony and after reload. Core profile and build as in the wind prototype above, 1280×820 window, seed local-weather-parity-beta, 5122, 30%, normal settings, Balanced. The legacy case uses a disposable world with zero track samples and reloads a copy stripped of both track nodes. No historical player save tested.
+
+Build and checks from the repository root:
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$dotnet10" run --project tests/Climate.Tests -c Release --no-restore
+"$dotnet10" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
+zsh .local/wind/run.sh core/wind-direction core/tile-climate
+zsh .local/wind/run.sh core/wind-direction
+```
+
+Clean runtime and steps build, 3,803 pure checks passed. [Tile climate](.local/wind/pickle/pickle-eyb6o04z) 1/1 passed with the known world-only pawn reference warnings. Direct launch without temporary Workshop links failed to find Harmony. [Fixture search](.local/wind/pickle/pickle-9uq5wszn) missed the southern hemisphere. Added tile 65731. [First lifecycle run](.local/wind/pickle/pickle-h6l96xuz) exposed Terrain drift on 53860 and the legacy fixture needed RimWorld’s Deflate XML suffixes.
+
+[Precision diagnostic](.local/wind/pickle/pickle-y82ft4um) 42/42 rendered rows agreed. First reload reproduced every sample of the track after Mathf.FloatToHalf and HalfToFloat. **Strict identity failed on 1 of 14 fixtures.** At tile 53860 (25.89861° E, 43.62816° N) the original heading was 0.00107° below the W/NW boundary. Terrain itself changed from W to NW. Neighbour 53862 stayed upwind. Rounding the track in advance would disagree with Terrain before saving. Preserving the old label would disagree after loading. The diagnostic follows Terrain and permits only this observed first-save crossing in the final regression. Raw elevation and shadow values also have save precision limits. No speed inference follows from this sample.
+
+| Track | 30° below / above | 60° below / above | Compass below / above | South / colony |
+|---|---|---|---|---|
+| Generated | 24726 / 62899 | 40550 / 2768 | 53860 / 43924 | 65731 / 100797 |
+| Straight | 28063 / 77723 | 22485 / 16543 | Exact ties covered in pure tests | 65731 / 100797 |
+
+[Final direction run](.local/wind/pickle/pickle-a13qwip_) after repeating `zsh .local/wind/run.sh core/wind-direction` with a second curved-track reload. 2/2 scenarios passed under the documented diagnostic allowance. 50/50 Terrain readings matched, both pole vectors withheld, 14/14 stable through landing, 13/14 stable on first reload, 8/8 stable on repeat reload. All selected final runs exited 0, no skips or flakes. Steam initialization and shutdown allocation warnings. Skipped equipment, speed, UI layout, DLC and compatibility suites because those paths are unchanged. Full matrix due at 10g.
+
+**Next.** Claude reviews the direction reader and the save-precision evidence. Owner decision pending on tracking Terrain when its own label changes. Recommend matching Terrain at every stage and requiring stability once saved. No change to the acceptance criterion assumed. Windowed test slot released for Claude’s independent 10b-2 audit. Gate A remains open.
+
+#### Review of 10b-1 · Accepted · 16 December 2026 · Claude
+
+Reviewed `5122bd1` against the code, a fresh decompile of the installed Planetsmith 2.2.1 DLL and Codex's saved run logs.
+
+- **Matches Terrain by construction.** `WindMapMode.Describe` computes `Mathf.RoundToInt(GetHeadingFromTo(c, c − PrevailingWind · Radius · 0.01) / 45) % 8` with `PlanetsmithClimateCache.StormTrack`. [TileWindReader](src/Game/TileWindReader.cs) uses the same vector, scale, track and round-half-to-even rounding. At runtime it calls only `WindModel.PrevailingWind` and `StormTrack`. No saved state, retained cache, patch, speed, UI or API change. Poles and invalid tiles return nothing.
+- **Reran.** 3,803 pure checks passed. The steps build had no warnings or errors. The [final run](.local/wind/pickle/pickle-a13qwip_) log has 50 Terrain-matching readings and the single recorded 53860 W→NW shift. Two scenarios passed, none failed or skipped.
+- **Southern boundaries untested (minor).** Every 30°, 60° and compass boundary fixture is northern. The south has only tile 65731 at 12.5° S, mid-belt. Planetsmith keeps a separate southern track. Risk is low because the reader calls Planetsmith's own function. Codex adds southern −30°, −60° and compass-boundary fixtures to its next game run, the 10b-3 evidence table.
+- **Notes.** The first-save allowance is specific to tile 53860 on parity-beta, so a Planetsmith change fails loudly. The legacy case simulates an older world by stripping the track nodes. No historical player save was tested. `TileWindReader` ships but has no caller yet.
+
+**Owner decision · 16 December 2026 · first-save rule accepted.** Planetsmith saves the storm track at half precision, so its own Terrain label can change once at the first save on a tile within about 0.001° of a compass boundary. Local Weather's "from" label matches Terrain at every stage, landing preview included, and must stay identical across every reload after the first save. This amends the 10b requirement that results be identical before and after landing and reload. It applies to the label only.
+
+**Carried to 10d.** Any speed or exposure effect must use the storm track rounded to saved precision with `Mathf.FloatToHalf` and `Mathf.HalfToFloat`, for the speed calculation as well as the upwind-neighbour choice. Rounding is idempotent, so speed stays identical before and after the first save even where the label crosses a boundary. The upwind neighbour did not change in the runs, but a near tie could flip at first save in the same way.
+
+**Next.** 10b-2 is Claude's Atmosphere Overhaul audit, followed by Codex's 10b-3 evidence table with the southern fixtures added. Gate A remains open.
+
+#### 10b-2 · Atmosphere Overhaul audit · 16 December 2026 · Claude
+
+**Owner direction · 16 December 2026.** Local Weather does not need feature parity with Atmosphere Overhaul. Atmosphere Overhaul is built on a very different framework. This audit only establishes compatibility: which mod controls map wind speed, whether our change would reach its systems or apply twice, and how the two behave when loaded together. It does not adopt Atmosphere Overhaul's features, models or presentation as targets for Local Weather.
+
+**Result · passed. Owner decisions recorded below.** Static reading of the public Workshop build 3830470974 (1.7 assemblies dated 30 November 2026, ILSpy 11.2) and one windowed observation. No runtime or settings change. The private project was not used.
+
+**Static findings.**
+
+- **Atmosphere Overhaul reads map wind and never writes it.** Its `WindManagerTick` transpiler replaces only the plant-sway speed read and the sway shader call. Nothing in it patches `BaseWindSpeedAt` or the `WindSpeed` getter, so Local Weather's base-speed change cannot be applied twice.
+- **Its own simulation owns wind, turbines and weather by default.** Defaults are the simulator weather engine (`weatherEngine` 0) and `globalDrivesMapWeather` on.
+  - Ambient map wind comes from its global atmosphere sample first. Only without a sample does its vanilla-derived engine use `map.windManager.WindSpeed × 10` m/s, with a seeded rotating heading of its own rather than Planetsmith's.
+  - On every map with its component, `CompPowerPlantWind` power comes from its cell-level wind field, scaled by air density and the turbine's facing. It also replaces blockage checks and rescales `PowerPercent`.
+  - A priority-0 prefix skips vanilla `WeatherDeciderTick` whenever its global simulation supplies precipitation. Vanilla weather selection then stops, and with it Local Weather's `CurrentWeatherCommonality` rain and fog adjustment.
+  - It also patches `MapTemperature.OutdoorTemp` and `SeasonalTemp`. The effect on Local Weather's day–night patch is unverified.
+- **Not patched.** DBH wind pumps keep reading vanilla map wind. Its DBH compatibility assembly patches water storage, ceiling fans and needs only.
+- **Tile IDs differ.** On a new world it builds the full globe whatever the coverage: 590,492 tiles at 30% instead of 119,904. Fixture tile IDs do not carry over. Saved partial worlds are expanded on load, and the old tiles keep their IDs.
+
+**Observation.** [AO audit run](.local/wind/pickle/pickle-spudoe0m) on Mac, 1280×820 window. Harmony → Core → Workshop Planetsmith 2.2.1 → Atmosphere Overhaul → RimLogging → Pickle → Local Weather defaults (Balanced). Seed local-weather-parity-beta, 30%, normal settings. The wind trial's tile 53393 is ocean on the full-globe world, so the [scenario](Mod/Pickle/Features/wind-atmosphere.feature) and [steps](tests/Pickle.Steps/AtmosphereWindSteps.cs) settle the nearest valid land tile, 133482 at (−21.78°, 17.52°), tropical rainforest. They read Atmosphere Overhaul by reflection only.
+
+- Its GPU global climate ran through WebGPU on Metal (Apple M5). After two game hours, the global sample was available and it was driving map weather.
+- Map wind was 0.214 in game units while its ambient wind was 11.76 m/s. Turbine cell winds were 4.5–10.0 m/s and an unobstructed vanilla turbine produced 1,130.8 W. Vanilla's formula at that map wind would give about 490 W.
+- A temporary ×1.10 postfix on `BaseWindSpeedAt` moved map wind from 0.21452 to 0.23597 at the same tick, but left its ambient wind unchanged at 11.762939 m/s. Switching it to its vanilla-derived engine gave the same result, because the global sample still takes precedence.
+- 1/1 passed with no errors logged, game exit 0. Two earlier attempts failed in the test itself: the ocean fixture, then a reflection lookup. Neither involved Local Weather code.
+
+**Conclusion for 10c.** Atmosphere Overhaul controls turbine output and ambient wind on its maps, so a Local Weather speed change would not reach turbines there. It would still reach DBH pumps and anything else that reads vanilla map wind, which would give an inconsistent story. Recommend bypassing the speed adjustment, neutral factor, whenever Atmosphere Overhaul is active. Keep the Planetsmith direction label, describe it as prevailing, and do not try to match Atmosphere Overhaul's own heading. Per the owner's direction, there is no attempt at parity.
+
+**Open for the owner.**
+
+1. Approve the 10c bypass above.
+2. Rain and temperature, outside Task 10. With default settings, Atmosphere Overhaul replaces vanilla weather selection, so Local Weather's seasonal rain and fog odds, and the landing forecast built on them, do not describe weather on its maps. Decide whether to document this as a known limitation in `docs/COMPATIBILITY.md` and the Weather tab, or to investigate further. The temperature interaction is unverified.
+
+**Coverage gaps.** One seed, one tile, two game hours, Core only, Mac. No DBH, reload, Windows or Atmosphere Overhaul settings beyond the weather engine switch. The no-sample vanilla-derivation path was read but not exercised. 10g fixtures must use coordinates when Atmosphere Overhaul is loaded.
+
+**Owner decisions · 16 December 2026.** These supersede the two open items above.
+
+- **Declare Atmosphere Overhaul incompatible.** Do not build a 10c bypass. Atmosphere Overhaul runs its own wind and rain cycles, and its rain would break the Weather tab forecast as well as our wind. The mod should state the incompatibility openly and announce it when the game launches. Planetsmith's own `incompatibleWith` list does not name Atmosphere Overhaul, and no Planetsmith compatibility statement for it is on record. The announcement mechanism is still to be chosen: `incompatibleWith` in `About.xml`, a launch message, or both.
+- **Wind and rain must be noticeable in every playthrough.** Atmosphere Overhaul shows that dynamic wind makes players notice it. Local Weather's wind and rain should do the same. Ideas from Atmosphere Overhaul may be considered, but its model is a cell-based simulation and differs in many ways. Use only its public behaviour and ideas, never its code.
+- **Roadmap conflict to resolve before 10c.** The [roadmap](#task-10-wind-roadmap) currently says one map-wide speed and one prevailing direction, and drops a second noise process, seasonal cycles, invented gusts and special calm events. The new direction asks for wind dynamic enough to notice. Revise the 10c–10e scope and limits before 10c starts. The earlier direction still applies: variation should trace back to what Planetsmith simulates, and it must justify its tick cost.
+
+**Incompatibility declared · 16 December 2026 · Claude.** The owner chose both mechanisms. [About.xml](Mod/About/About.xml) lists `acutus.AtmosphereOverhaul.release` under `incompatibleWith` and its description says so. [IncompatibleMods](src/Bootstrap/IncompatibleMods.cs) postfixes `MainMenuDrawer.Init`, logs one warning and opens one keyed notice per launch when any active package ID starts with `acutus.atmosphereoverhaul`. Gameplay features keep running. [COMPATIBILITY](docs/COMPATIBILITY.md#incompatible-mods) records the decision.
+
+- **Checks.** Clean runtime and steps builds, 3,803 pure checks. [Incompatible mods](Mod/Pickle/Features/incompatible-mods.feature) passed 1/1 in the [Atmosphere Overhaul profile](.local/wind/pickle/pickle-g_e34swu) with the expected title and text, and 1/1 in the [Core profile](.local/wind/pickle/pickle-jqscbdl4) with no notice. No errors logged.
+- **Gap.** The runner's main-menu step closes open dialogs before the check, so the test confirms the notice was created and reopens it for a [screenshot](.local/wind/pickle/pickle-g_e34swu/pickle-reports/screenshots/manual--incompatible-notice--step0.png). A normal launch without Pickle was not observed. Two earlier attempts showed only the log warning: the first opened the dialog before the main menu built its window stack. Text is English only until Task 13.
+
+```sh
+# .local/wind/run-ao.sh is run.sh plus a temporary link to Workshop item 3830470974.
+# The .local/wind/ao profile is the core profile with acutus.atmosphereoverhaul.release after Planetsmith.
+zsh .local/wind/run-ao.sh ao/wind-atmosphere
+```
+
+#### Review of 10b-2 · Accepted · 16 December 2026 · Codex
+
+Reviewed `a26fbf0`, `545b3b1` and `912365a`. The [paired readings](.local/wind/pickle/pickle-spudoe0m/stdout.log) show a single ×1.10 response in map wind and unchanged ambient wind with a global sample in both engine modes. Only the default map ratio is asserted automatically. The turbine reading was a snapshot, not a paired power test. The public Workshop package ID matches About.xml. Keep the incompatibility declaration and launch warning. No speed bypass.
+
+[Pickle’s startup check](tests/Pickle.Steps/IncompatibleModsSteps.cs) now waits for the initial menu without dismissing dialogs, counts the original windows and checks translated text. Run [the feature](Mod/Pickle/Features/incompatible-mods.feature) alone on fresh launches. Removed the static test reference from [IncompatibleMods](src/Bootstrap/IncompatibleMods.cs). The hook and gameplay are unchanged.
+
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` built both projects with zero warnings or errors. `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release` passed 3,803 checks.
+- `zsh .local/wind/run-ao.sh ao/incompatible-mods core/incompatible-mods` on Mac, windowed 1.7.5028 rev893, same load order as the audit, Planetsmith 2.2.1, Pickle seed 5122, no world. [Atmosphere Overhaul](.local/wind/pickle/pickle-t8f9fn7c) logged one warning and had one original dialog open. [Core](.local/wind/pickle/pickle-wtv58svr) had neither. Each passed 1/1, exit 0, no errors, skips or flakes. Both logged Steam initialization warnings outside Steam.
+- No non-Pickle launch or Windows check. Reused the unchanged wind audit evidence. Direction, DLC, saves and balance are unaffected. Prior tasks accepted, no open PRs or GitHub checks reported. Existing release gaps stand.
+
+**Next.** 10b-3 evidence table including southern boundaries. Gate A remains open. Revisit dynamic wind before 10c.
+
+#### 10b-3 · Wind evidence · 16 December 2026 · Codex
+
+**Evidence for Gate A.** Checked §5, the direction reader, incompatibility code and history through `0340546`. No open PRs, status contexts or check runs. Earlier acceptances and deferrals stand, including Dynamic Atmosphere. Workshop Planetsmith updated to 2.3.1. Only the [Pickle feature](Mod/Pickle/Features/wind-direction.feature), [wind steps](tests/Pickle.Steps/WindDirectionSteps.cs), [optional world coverage](tests/Pickle.Steps/LandingAndWeatherSteps.cs), plan and changelog changed.
+
+**Observed before landing.** Full globe, local-weather-parity-beta. Coordinates are longitude then latitude in degrees, east and north positive. The test reads Wind and Rain Shadow tile colours from the active overlay code and captures the rendered Terrain row. These are tile values, not screenshot samples or an arrow at every tile. W means “Westerlies, from W” (RGB 240/163/46), NE means “Polar easterlies, from NE” (133/117/224). All vectors had unit length within 0.0001. Shadow is saved moisture depletion, followed by its overlay RGB. Δ is the nearest upwind neighbour’s elevation minus the site's. Only 382204 is water.
+
+| Tile | Longitude, latitude | Wind | Elevation m | Rain mm/y | Shadow % · RGB | Upwind tile · Δ m |
+|---|---|---|---:|---:|---|---|
+| 382205 | 175.9096, 45.0648 | W | 18.3 | 1105 | 0 · 71/71/76 | 382204 ocean · −22.5 |
+| 247961 | 59.1826, 44.9793 | W | 17.7 | 631 | 0.0022 · 71/71/77 | 8523 · +6.8 |
+| 337268 | −61.1444, −31.7389 | W | 399.6 | 300 | 0 · 71/71/76 | 67148 · −4.5 |
+| 93356 | 143.2403, 29.2089 | W | 2667.8 | 362 | 60.30 · 217/150/70 | 494534 · −266.8 |
+| 224577 | 143.5139, 29.3673 | W | 2780.7 | 197 | 71.23 · 208/124/59 | 93356 · −112.9 |
+| 494549 | 144.6159, 29.9955 | W | 2318.2 | 298 | 20.68 · 180/192/114 | 494548 · +286.5 |
+| 142641 | 38.7353, 34.9033 | W | 622.8 | 157 | 2.84 · 110/132/105 | 273861 · −40.8 |
+| 501532 | 168.0904, −73.6099 | NE | 837.7 | 196 | 13.93 · 163/186/120 | 501531 · +17.6 |
+
+**Inference for review.** The two temperate coasts have the same wind reading. At 382205 the ocean is directly upwind, while at 247961 ocean tile 459995 is downwind (alignment 0.990). The latter has little local rise. Offshore alone does not establish shelter. Compare the inland plain 337268 with the rising slope 93356, exposed summit 224577 and lee 494549. Every neighbour of the summit is at least 82 m lower, yet its shadow exceeds the lee's. At the two dry sites the highest neighbour is only 6 and 18 m above the site. In the [discovery survey](.local/wind/core/sites.csv), eight successive nearest-upwind steps reach 498909 (1048 m) and 274349 (1371 m) respectively. This illustrates distant relief without identifying the exact moisture source. The regression reads only immediate neighbours. Neither the shadow nor the belt measures local wind speed.
+
+**Persistence.** Across preview, landing and two reloads, all eight sites kept both overlay colours, the Terrain description, upwind ID, water status and terrain contrast. Raw readings matched through landing and between reloads. First save rounded elevation and rainfall to whole units and changed shadow by at most 0.00015 absolute on these sites. Do not rely on raw float identity.
+
+**Southern boundaries.** On the generated southern track, 256266 / 429098 bracket −30° (E / W), 540818 / 203348 bracket −60° (SW / SE), and 383346 / 283107 bracket 247.5° (SW / W at preview). The belt coordinates include track displacement. The [initial run](.local/wind/pickle/pickle-0y530cei) failed 1 of 3 because Terrain at 283107 shifted W → SW on first reload. The accepted first-save rule now checks both observed crossings against the predicted half-precision track. At 283107 the heading moved 247.5127° → 247.4052° with neighbour 283111 unchanged. At 53860 it moved 292.4989° → 292.5054° with neighbour 53862 unchanged. The shift can exceed 0.1°. Neither changed again. Keep the 10d saved-precision requirement.
+
+**Reproduction.** Mac, windowed 1280×820, Harmony 3.0.5.0, Core 1.7.5028 rev893, Planetsmith 2.3.1, RimLogging 3733484696, Pickle 3791648678, Local Weather 1.0.0 Balanced, in that order. Seed 5122, default Planetsmith, normal world settings, parity-beta 30% curved and simulated legacy (colony 100797), 100% generated track (3217). No time-series trial.
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$dotnet10" run --project tests/Climate.Tests -c Release --no-restore
+"$dotnet10" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
+zsh .local/wind/run.sh core/smoke core/tile-climate
+zsh .local/wind/run.sh core/wind-direction
+```
+
+Clean build and 3,803 pure checks passed. [Smoke](.local/wind/pickle/pickle-ofi65nnk) and [tile climate](.local/wind/pickle/pickle-y1zqpx33) each passed 1/1. [One-off full-globe discovery](.local/wind/pickle/pickle-42_u4lz0) passed 1/1. Removed the survey scan after selecting fixed sites. The initial direction launch and [first passing rerun](.local/wind/pickle/pickle-99s5ni8z) logged a pre-scenario OnGUI exception in Prefs.UIScale during Waylith scroll handling.
+
+[Final wind log](.local/wind/pickle/pickle-bhbddz5r/stdout.log) and [summary](.local/wind/pickle/pickle-bhbddz5r/pickle-reports/summary.json) passed 3/3 with no errors, 110/110 Terrain matches and 32 overlay pairs. The globe scenario took 16.4 s. All final runs exited 0 without skips or flakes. Installed mod metadata and shutdown allocation warnings remain. One seed, Core only. No equipment, DLC, compatibility or balance runs for this test-only change. Broader 2.3.1 Core regression still due before 10c and full matrix at 10g.
+
+**Next.** Claude writes the Gate A recommendation using these observations. Owner decides whether to trial speed or retain direction alone. No hook or speed rule introduced.
+
+#### Review of 10b-3 and Gate A recommendation · 16 December 2026 · Claude
+
+**Review · accepted.** Checked `a91a9dc` against the code and the [final log](.local/wind/pickle/pickle-bhbddz5r/stdout.log). 3/3 scenarios passed, with 110 Terrain matches and 32 overlay readings (8 sites × 4 stages). Both overlay colours and the Terrain line stayed the same at every stage. Only rounding changed at first save, including one water alignment at 247961 moving from 0.408 to 0.407. Reran 3,803 pure checks and the steps build against the 2.3.1 DLL, with zero warnings. Overlay access through `PlanetsmithOverlay` and `WindMapMode` is in test steps only. The runtime reader is unchanged. The Waylith OnGUI exception appeared only in earlier runs, before the scenario started.
+
+- **First-save note corrected.** The accepted rule says the Terrain label can change "on a tile within about 0.001° of a compass boundary". The measured heading shifts were 0.0065° at 53860 and 0.1075° at 283107. More tiles can change label at first save than that wording implies. The rule itself (match Terrain at every stage, stable after first save) and the 10d half-precision requirement are unchanged.
+- **Fixture IDs.** The eight evidence sites are on a 100% globe. Record them by coordinates and coverage, because their IDs do not carry to 30% worlds.
+
+**What the evidence shows for Gate A**
+
+1. **Sea-facing is a repeatable distinction a player can read.** 382205 and 247961 share the same belt, the same zero rain shadow and almost the same elevation. The only difference is whether the ocean lies upwind (382205) or downwind (247961). A player can see it at landing from the wind arrow and the coastline, and it held at all four stages. This is the one distinction that meets the roadmap's bar: an overlay reason the player can check.
+2. **Rain shadow does not mark shelter.** Shadow ranks the sites as summit 71%, windward slope 60%, lee 21%, distant southern site 14%, distant northern site 2.8%. The exposed summit is the most depleted, and the sheltered lee is one of the least. Shadow records moisture lost along the whole path, not local shelter. So the roadmap's clause "where the rain shadow corroborates the barrier" fails on this world. Do not use rain shadow as a speed input. It stays a display value.
+3. **Shelter would rest on terrain alone.** At 494549 the upwind neighbour is 287 m higher. A shelter rule would depend on that neighbour's elevation only. Planetsmith's overlays do not show it, although the player can check elevation on the Terrain tab. This is a Local Weather hypothesis, not something Planetsmith simulates. The same applies to treating the summit 224577 as exposed.
+4. **Limits.** One seed, Core only, one site per class, picked by hand. These are counterexamples, not calibration. They say nothing about how many tiles fall into each class, so they cannot show whether players would often notice. Thresholds belong to 10d.
+
+**Conflict with the owner's 10b-2 direction.** Gate A was written as "speed trial or direction only", with a single static factor per tile within ±10% of annual energy. On 16 December the owner asked for wind that is noticeable and dynamic in every playthrough, and asked for the roadmap to be revised before 10c. A static factor that only affects sea-facing coasts, and perhaps lee slopes, cannot meet that alone. Most colonies would be neutral, and a few per cent of turbine output is hard to notice. The 10c–10e scope needs revising whichever way Gate A goes.
+
+**Recommendation.** Approve a narrowed speed trial rather than direction only.
+
+- One exposure class per tile from the immediate upwind neighbour along the half-precision track. **Exposed** if it is open water. **Sheltered** only if the owner accepts terrain-only shelter (point 3). **Neutral** otherwise. No rain-shadow or continentality input. Continentality stays a comparison curve.
+- 10a, run by Antigravity, adds the class count across at least three seeds before any threshold is fixed. If almost every tile is neutral, report that before 10c.
+- Revise the 10c–10e scope for noticeable dynamic wind before 10c starts, as the owner already decided. Variation must still trace to Planetsmith's belts and storm track and justify its tick cost.
+- If the owner rejects terrain-only shelter, the trial has only exposed and neutral classes. 10d's "exposed ≥ neutral ≥ sheltered" check then reduces to exposed ≥ neutral.
+- Direction only remains the fallback if 10d or 10e cuts speed.
+
+**Open before 10c.** Owner Gate A decision and the shelter question. Roadmap revision for dynamic wind. Broader Planetsmith 2.3.1 Core regression. Dynamic Atmosphere stays deferred by the owner. No code, hook or threshold changed in this review.
+
+**Next.** Owner decides Gate A. If approved, Antigravity runs 10a with the class count, then the roadmap is revised before 10c.
+
+#### Gate A · Owner decisions · 16 December 2026
+
+**What Planetsmith simulates.** Checked against the [guide](https://aspctt.github.io/planetsmith/) and the 2.3.1 source. `WindModel` gives direction only: a unit vector by belt (trade winds below 30°, westerlies to 60°, polar easterlies beyond), constant all year. There is no wind speed or air pressure. The storm track is the jet stream above the middle latitudes. It is not a belt of its own. It moves all three belt boundaries poleward or equatorward at each longitude, separately in each hemisphere, from random waves plus waves raised by mountains (Charney and Eliassen). Rain shadow is moisture already lost by the air, carried downwind and reset at the sea. `OrographyPass` notes that 74% of land rises less than 25 m to its upwind tile and 98% less than 100 m, so shelter from terrain would be rare.
+
+**Decisions.**
+
+1. **Gate A · speed trial approved, with a belt-based model.** Base speed comes from the tile's position in its belt, from `StormTrack.BeltLatitude`. Calmer near the equator and the 30° boundary, steady in the trade winds, strongest in the westerlies near the storm track, moderate in the polar easterlies. Sea-facing exposure from 10b-3 is added on top. Rain shadow is not an input.
+2. **Balanced is vanilla with a 10% flavour.** The existing Balanced ceiling, `abs(Ewind / Econtrol − 1) ≤ 0.10`, stays. Describe Balanced to players that way.
+3. **Slider up to 30%.** Players can choose a stronger wind effect, up to ±30% of vanilla annual energy. This is the separate decision the 10c safety rule asked for. 10e must measure the 30% setting as well as Balanced.
+4. **Explore variation for interest.** The owner wants wind that develops more interest than a fixed belt profile. Two candidates for 10a, each traced to Planetsmith fields and measured separately:
+   - **Monsoon season.** Stronger wind in the wet season where `MonsoonStrength` is high. Speed only, never direction, because `PrevailingWind` excludes the monsoon.
+   - **Local contrast.** Temperature and moisture differences between a tile and a bounded set of nearby tiles, by season. Use sea-level temperature, because cooling with height is not a pressure difference. Compute on demand per requested tile and cache it, so the tick reads only a stored factor. No planetary grid, per §1.
+
+**Consequences.**
+
+- The roadmap's "one map-wide speed", "no seasonal wind cycle" and "no larger preset effects" lines are superseded. Revise 10a–10e for the belt model, the two candidates, the slider and their tests before 10a starts.
+- 10a compares vanilla, the belt profile alone, belt plus exposure, and each candidate. Report how many tiles fall in each class and how often each colony would notice a difference.
+- Players must be able to predict the effect from overlays they can see: wind belts, the storm track's bend, coastlines and the Monsoon map. Any candidate that cannot be explained that way is cut.
+
+**Task 11 · storms, for later.** Planetsmith does not simulate tropical cyclones. Storm seasons and frequency per tile can follow the same belt, monsoon and contrast inputs as wind.
+
+<a id="storm-owner-hurricanes"></a>
+
+**Owner direction on hurricanes · 16 December 2026.** No moving hurricane on Planetsmith's world map. Aspct may add one after seeing what Local Weather models from his climate data. A hurricane on the local map is enough. Design notes for Task 11, not yet scoped:
+
+- **Path.** Work out a typical path from the belts rather than simulating storms: forming over warm sea at low latitudes, moving west in the trade winds, turning poleward near the 30° boundary, then east along the storm track. Score each requested tile by its distance from that path. Intensity is highest at the centre and weakens inland with `Continentality`. Compute on demand per tile, as for wind.
+- **Rolls.** Each roll is a deterministic function of the world seed, the year, the season and a coarse ocean region. Every colony inside one storm's swath is hit by the same storm, with no saved state, and the roll repeats after a reload. Rolls run only when conditions are ripe: late summer and warm sea.
+- **Timing.** No movement is simulated. Rather than hitting every tile at once, delay each map's arrival by its distance along the path, from hours to about a day. A warning letter can go out ahead.
+- **Effect.** A game condition on each affected map, using the game's own storm weathers and high wind. Optional, with its own setting.
+- **Gravship storm chasing · owner direction · 16 December 2026.** With Odyssey, a gravship colony chooses where to land, so a hurricane season it can forecast becomes a choice: chase the storm or flee it. The deterministic rolls already decide in advance which tiles a storm hits and when. Show this as a warning or forecast on the tile, not as a moving storm on Planetsmith's map. Chasing needs a reward worth the risk, such as a turbine surge or fire-quenching rain, against damage or a hazardous landing. Orbit and pocket maps never get hurricanes. Test forecast agreement after reload, landing during a storm, departure and return without duplicate effects. Measure incremental turbine energy against a matched landing. Wind at or above 1.5 already saturates vanilla turbines, so a further surge may give no benefit.
+- **Checks when scoped.** §1 still holds: no background world simulation and no planetary grid at runtime. Dynamic Atmosphere already simulates moving hurricanes, and the owner has deferred the decision on it. Revisit that decision when Task 11 starts.
+
+#### Gate A roadmap and 10a brief review · 16 December 2026 · Codex
+
+**Accepted for test-only 10a with the corrections above.** Reviewed the recommendation and owner decisions at `50bb12a` and `6202c6c`, the revision at `27dafbb` and the additions at `f31ced7`. Earlier groups through 10b-3 are clear under §5 and the recorded deferrals. No open PRs, check runs or status contexts on the reviewed head. Changed this plan and CHANGELOG.md only.
+
+- The [10b-3 evidence](#10b-3--wind-evidence--16-december-2026--codex) supports testing ocean exposure. The summit’s shadow rules out a simple shadow-to-shelter mapping. Belt strength, seasonality and contrast remain hypotheses. The owner’s Gate A decision supersedes the earlier shelter proposal.
+- The prototype’s factor guard would silently disable the strongest samples. Hourly speed averages also miss capped energy and short lulls. The revised brief specifies endpoint checks, matched turbine measurements and individual comparisons. The four-preset matrix belongs to 10e. The hurricane reward remains unverified.
+- Verified the Planetsmith 2.3.1 reference and Workshop DLLs with `shasum` (both `6058a4c58a36a6b25a90117243b8b67024481a28`). Inspected PlanetsmithClimateCache, ClimatePass, SeasonalityPass, AridityPass and StormTrack. Checked installed RimWorld 1.7.5028 with `ilspycmd -t RimWorld.SurfaceLayer` and `ilspycmd -t RimWorld.CompPowerPlantWind` against Assembly-CSharp.dll, plus Verse.WindManager. Rechecked the [3/3 direction report](.local/wind/pickle/pickle-bhbddz5r/pickle-reports/summary.json). No build or new Pickle runs for documentation changes. `git diff --check` passed.
+
+**Next.** Antigravity prepares the fixed survey and paired runs under the [10a brief](#10a-brief--belt-exposure-and-contrast-survey). Codex reviews the results. The owner sees the summary and the broader Planetsmith 2.3.1 Core regression remains due before 10c. Dynamic Atmosphere stays deferred. No live speed change approved by this review.
+
+#### 10a · Belt, exposure and contrast survey · 16 December 2026 · Antigravity
+
+**Test runs passed. [Review reopened 10a](#10a-review--16-december-2026--codex).** No runtime code changed (`src/` and `Mod/1.7/Assemblies/LocalWeather.dll` untouched). Added [WindSurveyModel](tests/Pickle.Steps/WindSurveyModel.cs) (pure scoring and shaping linked into `Climate.Tests`), parameterized [WindTrial](tests/Pickle.Steps/WindTrial.cs) up to `0.30f`, added pure unit tests in [Program.cs](tests/Climate.Tests/Program.cs), and added [wind-survey.feature](Mod/Pickle/Features/wind-survey.feature) and [WindSurveySteps.cs](tests/Pickle.Steps/WindSurveySteps.cs).
+
+**Pre-registered trial parameters (before running).**
+- **Belt profile (`|beltLat|` raised-cosine):** `(0°, −0.80), (15°, +0.15), (30°, −0.75), (47°, +1.00), (60°, +0.10), (75°, +0.35), (90°, −0.20)`.
+- **Candidate weights:** `w_belt = 0.65`, `w_exposure = 0.35`, `w_monsoon = 0.35`, `w_temp = 0.30`, `w_moist = 0.25`. Neighbourhood radii surveyed: `R = 1, 2, 3` (paired runs at `R = 2`, comparing all-neighbour vs land-only).
+- **Character shaping:** `gain` in `[0.8, 1.2]` (`15° → 0.8`, `47° → 1.2`, `0°/30°/60°/90° → 1.0`), `ReferenceMean = 0.55` (empirical clamped mean of RimWorld 1.7 `WindManager.BaseWindSpeedAt`), order of operations: shape around `0.55` clamped `[0.04, 2]`, then multiply by `F` clamped `[0.04, 2]`.
+- **Decision thresholds:** drop redundant scores at `|r| >= 0.70` or negligible land-only dynamic range; require `>= 3.0%` Balanced annual separation or `>= 3.0 pts` Balanced peak-minus-trough quadrum spread (`>= 8.0 pts` at 30%) within `±k` annually at every site. Fresh seeds reserved for 10e.
+
+**Save precision, out-of-order ticks, and live turbine check.**
+- Verified `Verse.WindManager`, `RimWorld.SurfaceLayer`, `RimWorld.CompPowerPlantWind`, and Planetsmith 2.3.1 `MonsoonPass.RainfallAt` via `ilspycmd`. `System.Half` matched `Mathf.FloatToHalf/HalfToFloat` on all 720 `StormTrack` samples.
+- Across all 12 `local-weather-parity-beta` fixtures (both hemispheres) and 5 out-of-order/year-wrap ticks (`day 45 → day 5 → day 59 → day 0 → day 45`), quantized inputs, upwind neighbour ID/water flag, all 5 scores, and `F` matched 100% bit-for-bit across landing preview, landed colony, and save reload.
+- `WindTrial.Adjust(1.0, 0.70, 0.30) == 0.70` and `WindTrial.Adjust(1.0, 1.30, 0.30) == 1.30` reached `WindManager.WindSpeed` cleanly. Live unobstructed `CompPowerPlantWind` (`250` `CompTick`s) matched `-PowerConsumption × min(WindSpeed, 1.5)` within `0.01 W` across calm, moderate, capped (`>= 1.5`), and `Rain`.
+
+**Four-world land survey (`R = 2`, Pickle seed 5122, normal settings).**
+- **Ocean seasonal temperatures & missing inputs:** `100.0%` of ocean tiles (`435,103 / 435,103`) carried valid `WinterMinimumTemperature` and `SummerMaximumTemperature` (`0` fallbacks to annual temperature; `0` missing land fields across `515,101` land tiles).
+
+| World (coverage) | Land / Ocean | Belt `>=0.3` / `<=-0.3` | Exp `=1` | Monsoon `>=0.3` | TempAll / Land `>=0.3` | MoistAll / Land `>=0.3` | Balanced `|F−1|>3%` / `>7%` (sum / eq / win) | Mtn `>=1500m` raw → sea |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| `parity-beta` (100%) | 348,808 / 241,684 | 20.7% / 33.5% | 1.7% | 11.2% | 0.9% / 0.7% | 3.0% / 0.0% | 40.1/0.7 · 39.6/0.5 · 40.1/0.3 | 0.005 → 0.001 (n=7,066) |
+| `parity-beta` (30%) | 59,236 / 60,668 | 24.2% / 39.8% | 2.2% | 11.4% | 0.8% / 0.6% | 2.8% / 0.3% | 50.4/1.0 · 50.1/0.9 · 51.1/0.8 | 0.084 → 0.000 (n=285) |
+| `wind-10a-north` (30%) | 56,219 / 63,685 | 32.9% / 25.7% | 1.9% | 12.1% | 1.3% / 1.0% | 3.6% / 0.4% | 40.7/0.9 · 41.4/0.7 · 43.0/0.5 | 0.035 → 0.000 (n=1,966) |
+| `wind-10a-south` (30%) | 50,838 / 69,066 | 33.0% / 31.7% | 2.3% | 12.6% | 1.6% / 1.3% | 4.6% / 0.8% | 51.2/1.1 · 50.8/0.8 · 51.3/0.5 | 0.060 → 0.000 (n=2,054) |
+
+- **Key correlations (`parity-beta` 100%, `R1 / R2 / R3`):** `temp_sum_all` vs `temp_win_all` = `+0.965 / +0.955 / +0.944` (not seasonal); `temp_win_all` vs `moist_all` = `+0.573 / +0.605 / +0.627`; `monsoon` vs `continentality` = `−0.623`; `Belt` and `Exposure` had `|r| < 0.35` with every other score.
+
+**Selected fixtures (34 settleable tiles across three 30% worlds; recorded in `.local/wind/10a/fixtures-*.json`).**
+- `local-weather-parity-beta` (12): `doldrums` 180 (−25.46°, 0.00°), `trade_winds` 87962 (−38.22°, +13.07°), `horse_latitudes` 62899 (−34.03°, +26.47°), `westerlies_stormtrack` 110861 (−31.98°, +42.55°), `polar_easterlies` 5457 (−10.48°, +70.31°), `sea_facing_coast` 91525 (−55.23°, +41.98°), `leeward_coast` 24663 (−48.66°, +42.37°), `strong_monsoon` 38364 (+37.00°, +18.19°), `strong_contrast` 54185 (+35.63°, +17.49°), `inland_plain` 37100 (−17.46°, +12.19°), `mountain` 28975 (+39.67°, +32.17°, 2,518 m, `rawT 0.24 → 0.00`), `southern_control` 95363 (+11.23°, −13.07°).
+- `local-weather-wind-10a-north` (11): `doldrums` 3898, `trade_winds` 46133, `horse_latitudes` 42272, `westerlies_stormtrack` 10241, `polar_easterlies` 84678, `sea_facing_coast` 99344, `leeward_coast` 23357, `strong_monsoon` 12004, `strong_contrast` 112068, `inland_plain` 90976, `mountain` 54807 (2,741 m, `rawT 0.14 → 0.00`).
+- `local-weather-wind-10a-south` (11): `doldrums` 3898, `trade_winds` 112514, `horse_latitudes` 15061, `westerlies_stormtrack` 46450, `polar_easterlies` 79029, `sea_facing_coast` 105506, `leeward_coast` 108491, `strong_monsoon` 1262, `strong_contrast` 2523, `inland_plain` 56995, `mountain` 42578 (3,077 m, `rawT 0.28 → 0.00`).
+
+**Paired 250-tick full-year turbine energy (14,400 intervals/year, 1.5 cap; `k = 0` matched vanilla bit-for-bit on all 34 sites).**
+
+| Arm | Fixed Clear `k=0.10` (34 sites) min / max / maxQSpd | Fixed Clear `k=0.30` (34 sites) min / max / maxQSpd | Synthetic weather (no interpolation; superseded below) `k=0.10` (12 beta sites) | Synthetic weather (no interpolation; superseded below) `k=0.30` (12 beta sites) | Ceiling check |
+|---|---|---|---|---|---|
+| `vanilla` | 0.00 / 0.00 / 0.00 (low 22.58%, lull 9.1h, cap 3.30%) | — | 0.00 / 0.00 / 0.00 (low 21.83%, lull 9.4h, cap 7.45%) | — | Control |
+| `belt` | −4.87% / +5.84% / 1.10 | −14.96% / +16.90% / 3.52 | −4.24% / +5.30% / 1.67 | −13.05% / +15.17% / 4.77 | Pass |
+| `belt_exposure` | −4.87% / +8.90% / 1.73 | −14.96% / +25.07% / 5.50 | −4.24% / +7.35% / 1.67 | −13.05% / +20.56% / 4.77 | Pass |
+| `belt_exposure_monsoon` | −4.81% / +8.90% / 2.85 | −14.77% / +25.07% / 8.41 | −4.24% / +7.35% / 2.16 | −13.05% / +20.56% / 6.29 | Pass |
+| `belt_exposure_temp` | −4.87% / +8.90% / 1.73 | −14.96% / +25.07% / 5.50 | −4.24% / +7.35% / 1.80 | −13.05% / +20.56% / 5.22 | Pass |
+| `belt_exposure_moist` | −4.87% / +8.90% / 1.73 | −14.96% / +25.07% / 5.50 | −4.24% / +7.35% / 1.67 | −13.05% / +20.56% / 4.77 | Pass |
+| `combined_no_moist` | −4.81% / +8.90% / 2.89 | −14.77% / +25.07% / 8.31 | −4.24% / +7.35% / 1.96 | −13.05% / +20.56% / 5.35 | Pass |
+| `character_only` | +0.00% / +2.08% / 2.04 | +0.00% / +2.08% / 2.04 | +0.00% / +1.69% / 2.46 | +0.00% / +1.69% / 2.46 | Pass alone |
+| `combined_character` | −4.81% / **+10.21%** / 3.28 | −14.77% / +25.15% / 9.04 | −4.24% / +8.01% / 3.75 | −13.05% / +20.02% / 7.08 | **BREACH at `k=0.10`** (`beta/sea_facing_coast` +10.17%, `south/sea_facing_coast` +10.21%) |
+| `continentality` | −9.43% / +8.23% / 1.55 | −29.00% / +23.48% / 4.95 | −8.53% / +7.22% / 2.27 | −27.33% / +20.28% / 6.49 | Pass |
+
+- Phase `+125` ticks and 2 alternate `WindManager` noise seeds (`101`, `202`) on 3 `parity-beta` fixtures (`trade_winds`, `westerlies_stormtrack`, `strong_monsoon`; 9 runs) reproduced the same deltas and zero ceiling breaches on all F-only arms (`max |%| = 5.84%` at `k = 0.10`, `16.70%` at `k = 0.30`).
+
+**Surviving vs cut scores & proposed frozen parameters for 10c/10d.**
+- **Survive (3):**
+  1. **`Belt`** — `10.52 pts` Balanced high-vs-low separation (`+5.74%` westerlies vs `−4.78%` doldrums), orthogonal (`|r| < 0.35`), visible on Wind belts overlay.
+  2. **`Exposure`** — `+3.00%` incremental Balanced gain on `sea_facing_coast` (`+5.71% → +8.71%`) vs matched `leeward_coast` (`+5.79%`), orthogonal (`|r| < 0.35`), visible on wind arrow + coastline.
+  3. **`Monsoon`** — `2.56 pts` mean (`2.85 pts` max) Balanced quadrum spread and `7.34 pts` (`8.41 pts` max) at 30% on `strong_monsoon` at `w = 0.35`; visible on Monsoon overlay. Propose `w_monsoon = 0.45` so Balanced quadrum spread clears `3.0 pts` (`~3.3 pts` Balanced / `~9.5 pts` at 30%). *Note per §Revision:* one-sided seasonal Monsoon shifts annual energy by `~+1.5%` at `w = 0.35` (`~+2.0%` at `w = 0.45`), which misses the 3% annual high-vs-low check while delivering clear seasonal quadrum contrast.
+- **Cut (3):**
+  1. **`Moisture contrast`** — land-only `>= 0.3` is `0.0%–0.8%` of land (`0.0%` on 100% globe); `moist_all` (`2.8%–4.6%`) is an ocean-edge `Aridity = 3.0` artifact correlated `r = +0.59 to +0.63` with `TempContrast`, and annual-only.
+  2. **`Temperature contrast`** — lapse-rate removal worked cleanly (`>= 1500 m` mountains dropped to `0.000`), leaving only `0.7%–1.6%` of land with `>= 0.3`, summer–winter correlation `r = +0.944 to +0.965` (`0.26 pts` Balanced quadrum spread on `strong_contrast`), and `+2.04%` annual delta (below `3.0%`). Dropping both contrast terms removes multi-hop neighbourhood BFS entirely.
+  3. **`Character shaping`** — left-tail clamping at `0.04` adds `+1.8% to +2.0%` mean energy in westerlies even at `F = 1`, breaching the `±10%` Balanced ceiling on `sea_facing_coast` (`+10.17%`, `+10.21%`). (Reliability trade-off noted: `trade_winds` low-output `22.1% → 17.1%`, `westerlies` `22.5% → 26.4%`; reconsider only if later redesigned to preserve mean energy within ceiling.)
+- **Proposed frozen parameters:** Belt profile `(0°, −0.80), (15°, +0.15), (30°, −0.75), (47°, +1.00), (60°, +0.10), (75°, +0.35), (90°, −0.20)`; weights **`w_belt = 0.60, w_exposure = 0.40, w_monsoon = 0.45`** (clamped `clamp(Σ w_i S_i, −1, 1)`); radius **`R = 1`** (immediate upwind neighbour only); 10d seasonal visibility threshold **`>= 3.0 pts`** Balanced (`>= 8.0 pts` at 30%) peak-minus-trough quadrum spread relative to matched vanilla.
+
+**Verification & raw logs.** Mac arm64, windowed 1280×820, RimWorld 1.7.5028 rev893, Harmony 3.0.5.0, Workshop Planetsmith 2.3.1, RimLogging 3733484696, Pickle 3791648678, Local Weather 1.0.0. Clean Release build (0 warnings, 0 errors), **4,038** pure checks passed (`0` failed). Selected Pickle runs: [wind-survey](.local/wind/pickle/pickle-1ueq19s_) (3/3), [wind-trial](.local/wind/pickle/pickle-z96bn35f) (1/1), [wind-direction](.local/wind/pickle/pickle-mho0s52p) (3/3), [smoke](.local/wind/pickle/pickle-6sr2m6cu) (1/1) — all exit 0, 0 failures, 0 skips, 0 flakes, 0 `ERROR` lines. Skipped unrelated UI, weather-odds, temperature, settings, DLC, and compatibility suites because `src/` runtime code is untouched. Coverage gaps: Core-only, Mac, no DBH/Odyssey/VFE/Windows in 10a; broader Planetsmith 2.3.1 Core regression remains due before 10c.
+
+```sh
+DOTNET_CLI_HOME=/tmp /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
+zsh .local/wind/run.sh core/wind-survey core/wind-trial core/wind-direction core/smoke
+```
+
+**Next.** Codex reviews 10a, and the owner reviews this summary and proposed 3-score model (`Belt`, `Exposure`, `Monsoon`) before 10c starts. Broader Planetsmith 2.3.1 Core regression remains due before 10c.
+
+#### 10a review · 16 December 2026 · Codex
+
+**Changes requested on `701b628`.** Earlier groups through 10b-3 remain clear under the recorded deferrals. Remote main `f31ced7` had no open PRs, check runs or status contexts. The two newer commits were local. This review changes the plan and changelog only. Keep the fixed Clear observations and the two character ceiling breaches. Hold 10c.
+
+1. **Confirm the model.** [Weights](tests/Pickle.Steps/WindSurveyModel.cs) tested 0.65/0.35/0.35. No arm used 0.60/0.40/0.45. On the strong monsoon fixtures in [beta](.local/wind/10a/paired-local-weather-parity-beta.csv), [north](.local/wind/10a/paired-local-weather-wind-10a-north.csv) and [south](.local/wind/10a/paired-local-weather-wind-10a-south.csv), fixed Clear, phase and noise variant zero, Balanced three-score quadrum spreads were 2.421, 2.737 and 2.512 points. Both reported maxima (2.846 and 8.410) came from the north strong_contrast fixture. Subtracting belt plus exposure from the three-score annual deltas gives +1.509, +1.514 and +1.502 points. Neither Balanced criterion passed there. Keep Monsoon provisional. Run the proposed weights at both strengths on the same fixtures with matched two-score controls. Report per-site results, incremental seasonal effects and annual misses separately. Reserve fresh seeds for 10e.
+2. **Correct the weather comparison.** [RecordLiveWeatherTrace and RunOne](tests/Pickle.Steps/WindSurveySteps.cs) manually select weather at 250-tick boundaries and replay the same def as current and previous. This skips WeatherDeciderTick duration changes and WeatherManager interpolation of wind factor and offset. Relabel these rows as synthetic. Capture actual weather transitions and replay matched states for live coverage.
+3. **Make the evidence reproducible.** Record actual Perlin seed, absolute first tick, quadrum Wh and unrounded ceiling checks including zero controls. Variant 0 represents map-derived noise and 101/202 are before XOR. The CSV omits the absolute offset and writes quadrum deltas only. The paired scenario asserts zero-strength identity but a disconnected nonzero arm could still pass. Add a positive response check. SnapshotFixtures compares scores, upwind selection and factors. Include quantized inputs in landing and reload comparisons before claiming input identity.
+
+**Checks.** Reran the pure command in the handoff above (4,038 passed), `git diff --check HEAD^ HEAD` and `python3 .local/wind/10a/analyze.py`. Independently grouped the three CSVs by fixture, mode, phase, noise variant and strength. Inspected the four linked Pickle summaries and stdout logs (8/8, no skips, flakes or ERROR lines). No new game launch for this review. The broader Planetsmith 2.3.1 Core regression and owner review remain due before 10c.
+
+#### 10a follow-up · Proposed weights, authentic weather transitions, and reproducibility · 16 December 2026 · Antigravity
+
+**Passed (test-only; [reviewed with corrections](#10a-follow-up-review--16-december-2026--codex), awaiting owner review before 10c).** Addressed all three findings from [Codex's 10a review](#10a-review--16-december-2026--codex) in [WindSurveyModel.cs](tests/Pickle.Steps/WindSurveyModel.cs), [WindSurveySteps.cs](tests/Pickle.Steps/WindSurveySteps.cs), and [Program.cs](tests/Climate.Tests/Program.cs). `src/` and `Mod/1.7/Assemblies/LocalWeather.dll` remain untouched.
+
+1. **Confirmed proposed weights (`0.60 / 0.40 / 0.45`) against matched two-score (`0.60 / 0.40`) and belt-only (`0.60`) controls:**
+   - **4-world Balanced departure (`|F − 1| > 3% / > 7%`, summer / equinox / winter):** `parity-beta` 100%: `37.8/0.5 · 36.2/0.2 · 37.8/0.2`; `parity-beta` 30%: `47.6/0.6 · 46.6/0.5 · 48.5/0.5`; `wind-10a-north` 30%: `37.5/0.5 · 37.9/0.3 · 41.1/0.3`; `wind-10a-south` 30%: `48.1/0.7 · 46.7/0.2 · 48.8/0.2`.
+   - **Per-site `strong_monsoon` confirmation (Fixed Clear, `phase = 0`, `noiseVariant = 0`):**
+     - `local-weather-parity-beta` (`38364`, `perlinSeed = 510069108`, `startAbsTick = 620000`): `k = 0.10`: `2score = +2.982% (qSpd 0.218)` → `3score = +4.809% (qSpd 2.946)`, `incAnn = +1.827%`, `incQSpd = +3.154`; `k = 0.30`: `2score = +8.749% (qSpd 0.599)` → `3score = +13.881% (qSpd 8.123)`, `incAnn = +5.132%`, `incQSpd = +8.722`.
+     - `local-weather-wind-10a-north` (`12004`, `perlinSeed = 1159038803`, `startAbsTick = 615000`): `k = 0.10`: `2score = +1.845% (qSpd 0.203)` → `3score = +3.703% (qSpd 3.362)`, `incAnn = +1.857%`, `incQSpd = +3.319`; `k = 0.30`: `2score = +5.464% (qSpd 0.582)` → `3score = +10.768% (qSpd 9.520)`, `incAnn = +5.304%`, `incQSpd = +9.419`.
+     - `local-weather-wind-10a-south` (`1262`, `perlinSeed = 1752996311`, `startAbsTick = 615000`): `k = 0.10`: `2score = +0.325% (qSpd 0.008)` → `3score = +2.194% (qSpd 3.196)`, `incAnn = +1.869%`, `incQSpd = +3.194`; `k = 0.30`: `2score = +0.973% (qSpd 0.024)` → `3score = +6.451% (qSpd 9.232)`, `incAnn = +5.479%`, `incQSpd = +9.228`.
+     - **Assessment:** All three `strong_monsoon` sites clear `>= 8.0 pts` at 30% (`8.12–9.52 pts`); at Balanced (`k = 0.10`), `north` (`3.362 pts`) and `south` (`3.196 pts`) clear `>= 3.0 pts` while `parity-beta` falls short (`2.946 pts` on `perlinSeed = 510069108`). Incremental annual deltas (`+1.83% to +1.87%` at Balanced) remain below `3.0%` because one-sided Monsoon is seasonal (reported explicitly per §Revision).
+   - **Per-site `sea_facing_coast` vs `leeward_coast` (Fixed Clear):** incremental Exposure gain (`proposed_belt_exposure − proposed_belt`) is `+3.454%` (`beta`), `+3.356%` (`north`), `+3.419%` (`south`) at Balanced (`+9.12% to +9.18%` at 30%), clearing `>= 3.0%` on every seed.
+   - **All-site proposed summary (Fixed Clear, `n = 34`):** `proposed_belt` `−4.481% / +5.430%` (`k = 0.10`), `−13.684% / +15.833%` (`k = 0.30`); `proposed_belt_exposure` `−4.481% / +8.782%` (`k = 0.10`), `−13.684% / +24.477%` (`k = 0.30`); `proposed_3score` `−4.379% / +8.782%` (`k = 0.10`, `maxQSpd 3.543`), `−13.444% / +24.478%` (`k = 0.30`, `maxQSpd 10.472`). Zero unrounded ceiling breaches.
+2. **Weather transitions and interpolation sampled at 250-tick intervals (`parity-beta`, 12 sites):**
+   - Replaced synthetic 250-tick weather switching with RimWorld's actual `WeatherDecider.WeatherDeciderTick()` + `WorldComponentTick()` and replayed matched `(lastWeather, curWeather, curWeatherAge)` states so `WeatherManager.CurWindSpeedFactor` / `CurWindSpeedOffset` use RimWorld's 4,000-tick `TransitionLerpFactor` interpolation. Captured `8–30` real transitions and `128–480` interpolated steps per site (`strong_monsoon`: `26` transitions / `416` interpolated steps; `sea_facing_coast`: `30` / `480`).
+   - Results (`n = 12`, `vanilla`: low `21.61%`, maxLull `9.4h`, cap `7.12%`): `proposed_belt` `−3.827% / +4.755%` (`k = 0.10`), `−11.764% / +13.679%` (`k = 0.30`); `proposed_belt_exposure` `−3.827% / +7.363%` (`k = 0.10`), `−11.764% / +20.389%` (`k = 0.30`); `proposed_3score` `−3.827% / +7.363%` (`k = 0.10`), `−11.764% / +20.389%` (`k = 0.30`). Because Rain (`1.5×` wind) hits the `1.5` turbine cap (`cap = 7.12%` vs `3.30%` Clear), `strong_monsoon` live-weather spread is attenuated to `2.048 pts` Balanced (`5.538 pts` at 30%) and `sea_facing_coast` Exposure increment is `+2.882%` Balanced (`+7.566%` at 30%). Zero ceiling breaches.
+3. **Full reproducibility & direct input identity:**
+   - CSVs now record actual reflected `perlinSeed` (verified against `HashCombineInt(map.GetHashCode(), 122049541) ^ worldSeed` or `altSeed ^ worldSeed`), `startAbsTick`, and six-decimal `annualWh` + `q0Wh..q3Wh`.
+   - Added in-code unrounded ceiling assertions (`abs(E / E_ctrl − 1) <= k + 1e-12`), positive-control assertions (`vanilla.AnnualWh > 0`), and positive-response assertions (`proposed_3score` `AnnualWh != vanilla.AnnualWh` on non-neutral tiles).
+   - Extended `SnapshotFixtures` to compare quantized `StormTrack.North`/`South` (720 floats), all 11 quantized per-tile inputs, and all immediate-neighbour quantized inputs across preview, landing, and reload; quantized `SummerPhaseForTick` through `Half` to eliminate 1-ULP `SeasonalShiftAmplitudeAt` reload drift on `strong_contrast (54185)`.
+
+**Verification & raw logs.** Clean Release build (0 warnings, 0 errors), **4,043** pure checks passed (`0` failed). Scoped windowed Core Pickle runs (all exit 0, 0 errors, 0 skips, 0 flakes): [wind-survey](.local/wind/pickle/pickle-m214yeer) (3/3), [wind-trial](.local/wind/pickle/pickle-keudhty4) (1/1), [wind-direction](.local/wind/pickle/pickle-7_infrmw) (3/3), [smoke](.local/wind/pickle/pickle-9cmg0kz2) (1/1). Skipped unrelated suites because `src/` is untouched.
+
+#### 10a follow-up review · 16 December 2026 · Codex
+
+**Accepted for test-only measurement at `34811e0`.** The proposed weights were exercised, weather interpolation was restored, and the harness now checks the actual noise seed, positive response, unrounded ceilings and reload parity for the proposed inputs. Earlier groups through 10b-3 remain clear under recorded deferrals. Remote main `f31ced7` had no open PRs, checks or status contexts. Review changed only the plan and changelog.
+
+**Correction to the handoff above.** Subtracting two peak-to-trough spreads can compare different quadrums. For each quadrum compute `100 × (three-score Wh − two-score Wh) / vanilla Wh` first, then take the range of those four differences. Updated incQSpd above from [beta](.local/wind/10a/paired-local-weather-parity-beta.csv), [north](.local/wind/10a/paired-local-weather-wind-10a-north.csv) and [south](.local/wind/10a/paired-local-weather-wind-10a-south.csv). Removed a second beta seed absent from these files. The ignored local confirm.py uses the older subtraction.
+
+| Strong monsoon, default history | Monsoon alone, Balanced / 30% spread (points) | Whole model vs vanilla, Balanced / 30% spread (points) | Balanced annual increment (points) |
+|---|---:|---:|---:|
+| Beta Clear | 3.154 / 8.722 | 2.946 / 8.123 | 1.827 |
+| North Clear | 3.319 / 9.419 | 3.362 / 9.520 | 1.857 |
+| South Clear | 3.194 / 9.228 | 3.196 / 9.232 | 1.869 |
+| Beta changing weather | 2.599 / 7.113 | 2.048 / 5.538 | 1.502 |
+
+**Decision.** Keep Belt and Exposure for trial. Monsoon clears the isolated seasonal threshold in Clear but misses both thresholds in changing weather and the Balanced annual criterion everywhere in the table. Exposure also falls to 2.882 points in changing weather. Preserve the 10d criteria. [RecordLiveWeatherTrace](tests/Pickle.Steps/WindSurveySteps.cs) advances age by 250 and calls the decider once per sample. It exercises actual interpolation with approximate timing. Full tick-by-tick play remains unverified.
+
+**Checks.** Reran `DOTNET_CLI_HOME=/tmp /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false` (4,043 passed) and `git diff --check HEAD^ HEAD`. Independently grouped the three CSVs by world, fixture, weather, phase, noise variant, Perlin seed and absolute start. All 55 groups had 29 rows each, quadrum Wh summed to annual Wh within 0.00001 Wh, and all proposed arms met both ceilings. Reviewed four linked Pickle summaries and stdout logs (8/8, zero skips, flakes or ERROR lines). No new game launch.
+
+**Next.** Owner reviews whether to carry Monsoon provisionally into the trial. Run the broader Planetsmith 2.3.1 Core regression before 10c. No gameplay change approved here.
+
+#### Owner decision on Monsoon · 16 December 2026
+
+**Monsoon goes into 10c with Belt and Exposure, at the proposed weights 0.60 / 0.40 / 0.45 and radius 1.** In the owner's words, "Monsoon is a season, the 3% annual cap is too demanding for a seasonal feature." The 3% annual separation in 10d applies to Belt and Exposure only. Seasonal scores are judged by the seasonal quadrum spread instead, and every arm still has to stay within the paired annual ceiling of ±k. Monsoon cleared the 3.0-point Balanced spread in Clear weather on all three worlds, but fell to 2.599 points in changing weather on beta. 10d measures it again in changing weather and reports the result against that threshold. Moisture contrast, temperature contrast and character shaping stay cut.
+
+Checked before 10c on 16 December 2026: `main` equals `origin/main` at `52c0a17`, no open PRs and no check runs. The broader Planetsmith 2.3.1 Core regression is still due before 10c.
+
+#### Planetsmith 2.3.1 Core regression · passed · 16 December 2026 · Claude
+
+Mac, windowed 1280×820, RimWorld 1.7.5028 rev893, Harmony, Workshop Planetsmith 2.3.1 (3773634615), RimLogging, Pickle, Local Weather at `90ff7c3`, Core profile `.local/wind/core`, Pickle seed 5122, Balanced. Clean runtime and steps builds against the 2.3.1 DLL with zero warnings. 4,043 pure checks passed.
+
+| Scenario | Result |
+|---|---|
+| [smoke](.local/wind/pickle/pickle-ah5_dk6w) | 1/1 |
+| [tile-climate](.local/wind/pickle/pickle-7kdir0r7) | 1/1 |
+| [landing-and-weather](.local/wind/pickle/pickle-8i0anz6x) | 1/1 |
+| [weather-odds](.local/wind/pickle/pickle-2gbzy8zq) | 1/1. Its one "Weather changes are off" warning is the scenario's own fault injection, which it expects. |
+| [live-weather](.local/wind/pickle/pickle-wrhp3t33) | 2/2 |
+| [wet-world-monsoon](.local/wind/pickle/pickle-2xu9gxfh) | 1/1 |
+| daily-temperature | [Failed](.local/wind/pickle/pickle-wzswud4b) on a stale check, then [passed 1/1](.local/wind/pickle/pickle-325o09ik) |
+| [season-notices](.local/wind/pickle/pickle-o4uyd9ib) | 3/4, with the expected DLC skip |
+| [settings](.local/wind/pickle/pickle-ax1630q5) | 1/1 |
+| [terrain-weather-line](.local/wind/pickle/pickle-drhsji52) | 1/1 |
+| [weather-tab](.local/wind/pickle/pickle-9qw67td0) | 1/1 |
+| [wind-direction](.local/wind/pickle/pickle-xax6j1w8) | 3/3 |
+
+**Stale check.** Since `fa066c6` (15 December, accepted with the 12b follow-up) the Terrain line reads "Climate data unavailable" when climate inputs are missing, instead of disappearing. `daily-temperature` had not been run since and still expected the line to disappear. [The step](tests/Pickle.Steps/DailyTemperatureSteps.cs) now expects the unavailable line. Gameplay unchanged.
+
+**Skipped and why.** Atmosphere Overhaul, incompatible-mods and neighbour-mods profiles: unchanged since they passed today. `release-matrix`, Odyssey, Anomaly and DBH: due at 10g. `settlement-timing` parity: 2.3.1 changes only height-limited biomes, and the harness needs its own linked mod. Wind survey and trial: run by 10a. **Gaps.** One seed, Mac only, no Windows.
+
+#### 10c brief · live hook in isolation · 16 December 2026 · Claude
+
+**Writer** Claude. **Reviewer** Codex. Starts only after the Planetsmith 2.3.1 Core regression passes.
+
+**Files** `src/Climate/RegionalWind.cs` (new, pure), `src/Game/TileWindFactor.cs` (new), `src/Patches/WindSpeedPatch.cs` (new), `src/Bootstrap/LocalWeatherMod.cs` (one install line), `tests/Climate.Tests`, `tests/Pickle.Steps` (survey model now calls the runtime functions, new wind-hook steps), `Mod/Pickle/Features/wind-hook.feature` (new), this plan and `CHANGELOG.md`. Settings, presets, UI, keyed text and API v1 are out of scope.
+
+1. **Dormant by default.** No gameplay change is approved until Gates B and C. Wind stays out of `WeatherTuning`, `ApplyPreset`, the `Preset` getter and `ExposeData`, because loading a named preset would otherwise switch it on for existing installations. The hook reads an unsaved internal strength, 0 unless a Pickle step sets it. API-only forces it to 0. Saved settings and migration belong to 10f-1.
+2. **One pure function.** Move the three surviving scores, the belt profile, the quantizers and `CombineFactor` from [WindSurveyModel](tests/Pickle.Steps/WindSurveyModel.cs) into `src/Climate/RegionalWind.cs`, with weights 0.60 / 0.40 / 0.45 and radius 1. The survey keeps the cut scores as test-only code and calls the runtime functions, so 10a's numbers stay reproducible. Pure tests compare the runtime factor with `Proposed3Score` bit for bit.
+3. **Inputs exactly as 10a.** The storm track is rounded through half precision once per track instance and used for both `BeltLatitude` and the upwind neighbour. Monsoon is the half-rounded saved strength times the saved tuning. The seasonal phase is read at the local day's midday for the supplied tick and rounded through half precision. `TileWindReader` keeps the raw track for the Terrain label.
+4. **Hook.** Postfix `Verse.WindManager.BaseWindSpeedAt(int)` and validate the method and the `map` field at startup. On error disable once and warn. Return the game's value unchanged when strength is 0, the factor is 1, or the input is outside [0.04, 2]. Clamp the result to [0.04, 2]. Cache the tile scores per map and the phase by local day. A result depends only on the tile, settings and supplied tick, never on call order. Pocket maps, orbit, missing climate and invalid tiles are neutral. No random draws, saved state or planetary grid.
+5. **Test postfixes.** The wind-trial and wind-survey scenarios add their own postfix to the same method. Their steps assert that runtime strength is 0 first, so the two cannot stack.
+6. **Acceptance.** Off, API-only and neutral samples are bit-identical to the unpatched method. Factors 0.70 and 1.30 reach `WindSpeed` (pure tests only: see the handoff below). `Rand` state is unchanged by the hook. Factors repeat exactly after reload. Speeds use the reloaded base and the same clamp. Check out-of-order ticks and year wrap. Weather scaling, the Odyssey Windy minimum and local wind sources stay downstream. Core, Odyssey and DBH runs.
+
+**Runtime dependency confirmed by Aspct · 17 December 2026.** [His reply](#aspct-on-the-storm-track--17-december-2026) confirms `StormTrack.BeltLatitude`, the `StormTrack(float[], float[])` constructor and the `North` and `South` arrays. [TileWindFactor](src/Game/TileWindFactor.cs) already rounds into new arrays with `Array.ConvertAll`, as he advises. `StormTrack.STRAIGHT` was not named in the question or the reply. Player wind stays off until Gates B and C.
+
+#### 10c · Live wind hook · implementation passed · 16 December 2026 · Claude
+
+**Built to the brief above. Dormant: no player sees any change.** [RegionalWind](src/Climate/RegionalWind.cs) holds the belt profile, exposure, monsoon pair, seasonal blend, factor and adjustment, with weights 0.60 / 0.40 / 0.45. [TileWindFactor](src/Game/TileWindFactor.cs) reads saved-precision inputs (half-rounded track, rounded once per track instance; half-rounded monsoon times the saved tuning; phase at the local day's midday, half-rounded), caches scores per map and the factor by local day and strength, and returns 1 for pocket maps, orbit, missing climate and calls off the main thread. Its strength is an unsaved static, 0 by default, and API-only forces 0. [WindSpeedPatch](src/Patches/WindSpeedPatch.cs) postfixes `WindManager.BaseWindSpeedAt(int)`, validates the method and `map` field at startup, returns at once while dormant, and disables itself once on error. [WindSurveyModel](tests/Pickle.Steps/WindSurveyModel.cs) now calls the shipped functions. The wind-trial, wind-survey and Atmosphere Overhaul test postfixes require runtime strength 0 first. No settings, preset, UI, keyed text, save or API change.
+
+**Vanilla wind is not reload-stable.** RimWorld seeds each map's wind noise from `map.GetHashCode()`, and `Map` does not override it, so the seed is a per-session object hash. Across one save and reload the game's own base wind changed at 1,472–1,492 of 1,536 sampled ticks. **Amended criterion, accepted by the owner on 16 December 2026.** The delegation table originally asked for "100% replay agreement on reload", which vanilla itself cannot meet. The 10c check instead requires every regional factor to repeat bit for bit and each live speed to equal the game's new speed times the recorded factor. Paired comparisons in 10d and 10e must hold the map instance fixed, as 10a did, and cannot pair across a reload.
+
+**Checks.** Clean runtime and steps builds against Planetsmith 2.3.1, zero warnings. 8,909 pure checks passed, including bit-for-bit parity of the shipped factor with 10a's `Proposed3Score` on 3,920 input combinations and the adjustment against `WindTrial.Adjust`. [Wind hook scenario](Mod/Pickle/Features/wind-hook.feature) and [steps](tests/Pickle.Steps/WindHookSteps.cs): dormant and API-only samples are bit-identical to the game's noise; scores match the 10a world-buffer path bit for bit; at k = 0.10 and 0.30 every live speed equals the survey's prediction, stays in [0.04, 2], repeats under reversed and strided call order and across the year boundary, and draws no random numbers; clear wind equals the adjusted base, rain scales it, the turbine (and pump with DBH) track it within 0.01, and with Odyssey the Windy minimum stays at or above 1.5; factors repeat after reload.
+
+| Run | Result |
+|---|---|
+| [core/wind-hook](.local/wind/pickle/pickle-evs0yw2p), [rerun with all-tile check](.local/wind/pickle/pickle-uid92gxq) | 1/1 each. All 59,236 land tiles match the survey bit for bit (1,278 exposed, 24,747 with monsoon) and the season phase matches on 23 southern tiles. Tile 53393 (belt −0.063, monsoon 0.925): mean base 0.5560 → 0.5651 at 0.10, 0.5832 at 0.30 |
+| [odyssey/wind-hook](.local/wind/pickle/pickle-2ksk9gpa) | 1/1. Tile 39151 (belt −0.720): 0.5537 → 0.5301 at 0.10, 0.4828 at 0.30 |
+| [dbh/wind-hook](.local/wind/pickle/pickle-zdoj1lwk) | 1/1. At adjusted clear wind 0.7297 the turbine gave 1,678.3 W and the pump 1,459.4 |
+| [core/wind-survey](.local/wind/pickle/pickle-f830mv6k) | 3/3, after its steps were changed to call the shipped functions |
+| [core/wind-trial](.local/wind/pickle/pickle-vv8yq73o), [core/smoke](.local/wind/pickle/pickle-4b_tiy6w) | 1/1 each |
+
+Two later attempts failed only on the coverage check's southern-tile threshold (fixed to any southern tile, with counts reported). The first core attempt failed only because the reload step expected identical speeds; that is how the reload finding above was found. All passing runs exited 0 with no errors.
+
+**Skipped and why.** Atmosphere Overhaul audit (declared incompatible; only a guard line changed). Weather, temperature and UI suites (no shared code changed). Performance, multiple maps, world switching, orbit and pocket maps in game, existing saves and Windows: 10e and 10g. Neutral and missing-climate inputs are covered by pure tests and code paths only, not in game. No straight-track (older) world has run through the hook.
+
+**Endpoints.** The lowest weighted sum is 0.60 × −0.80 = −0.48, so geography alone never goes below F = 1 − 0.48k (0.856 at 30%), matching 10a's −14.96% belt minimum. F = 1.30 needs a sea-facing coast near the storm track (0.60 + 0.40 = 1). Both 0.70 and 1.30 are checked through `RegionalWind.Adjust` in pure tests; in game the hook was checked at the factors the test tiles produce.
+
+#### 10c review · 16 December 2026 · Codex
+
+**Passed for the dormant trial.** Reviewed `2eb0dc1..360b9ae` including the Harmony target, cache, score migration, test postfixes and amended reload rule. Prior groups through 10b and the 2.3.1 Core regression are clear under recorded deferrals. No open PRs, check runs or status contexts on the reviewed main tip. The hook scales existing noise with a daily factor and adds no independent gusts, settings or save state.
+
+**One low-priority test issue.** [WindHookSteps.Dormant](tests/Pickle.Steps/WindHookSteps.cs#L61) replaces Custom with Balanced and restores API-only before the steps that need active wind. Use a known gameplay preset for the active steps and restore the full settings snapshot at scenario exit before reusing this test with arbitrary profiles. The isolated gameplay profiles here are unaffected.
+
+**Dependency.** Verified local Planetsmith tag 2.3.1, its guide §4.3 and the live Workshop build. The guide covers the cache track, prevailing wind and saved tuning. The hook also uses public `StormTrack.BeltLatitude`, the two-array constructor, `North`, `South` and `STRAIGHT`. Their stability is unconfirmed. Keep player wind off pending Aspct's reply and Gates B and C.
+
+**Checks.** With `dotnet=/opt/homebrew/opt/dotnet@10/bin/dotnet`, `$dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -t:Rebuild` rebuilt both projects with zero warnings or errors. `$dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore` passed 8,909 checks. `git diff --check 2eb0dc1..360b9ae` passed.
+
+**Windowed rerun.** Same versions and sites as above, seed `local-weather-parity-beta`, isolated copies of the three profile configs. `zsh .local/wind/review10c/run.sh core/wind-hook odyssey/wind-hook dbh/wind-hook core/wind-trial core/smoke core/wind-survey` passed 8/8 with no skips or flakes. [Core](.local/wind/review10c/pickle/pickle-7vwvs1rw), [Odyssey](.local/wind/review10c/pickle/pickle-pm25ahvm) and [DBH](.local/wind/review10c/pickle/pickle-p48u5nqn) each matched 59,236 land tiles. Vanilla changed at 1,478, 1,490 and 1,476 of 1,536 ticks respectively. All factors repeated exactly. [Smoke](.local/wind/review10c/pickle/pickle-yeyd_5dg) initialized once. [Survey](.local/wind/review10c/pickle/pickle-_ouyi5cr) reproduced all seven fixture and survey JSON files byte for byte.
+
+**Supplemental Core check.** [Temporary Pickle steps](.local/wind/review10c/Probe.cs) set only the cached factor for the endpoint checks. [Live results](.local/wind/review10c/pickle/pickle-m32rr1ug) at clear base 0.5012307 gave 0.5012307, 0.3508615 and 0.6515999 for 1, 0.70 and 1.30. A synthetic 1.85 local source took precedence. Clearing climate validity restored vanilla and re-enabling it restored the adjustment. Original steps restored. The [first trial](.local/wind/review10c/pickle/pickle-ww88u76q) and [first probe](.local/wind/review10c/pickle/pickle-obsl985o) logged a Verse UI scale exception before Harmony loaded. Both the [trial repeat](.local/wind/review10c/pickle/pickle-4gazoo2j) and probe repeat passed without it. Logs also contain shutdown allocation warnings and one survey ruins placement warning.
+
+**Next.** Freeze the 10d comparisons using the same map instance for each pair. The incompatible Atmosphere Overhaul and unrelated weather and UI suites were skipped. Older straight-track saves, orbit, pocket maps, multiple maps and performance remain for later gates. No release approval.
+
+#### 10c test fix and RimWorld 1.7.5041 · 17 December 2026 · Claude
+
+**Codex's test issue is fixed.** [WindHookSteps](tests/Pickle.Steps/WindHookSteps.cs) now snapshots every field `LocalWeatherSettings` declares in a `[BeforeScenario("@wind-hook")]` hook, then applies Balanced for the active steps. An `[AfterScenario("@wind-hook")]` hook puts every field back, and Pickle runs it even when a step fails. A new last step, "the settings from before the scenario are restored exactly", restores and asserts each field and that regional wind is dormant again. `Dormant` now requires Balanced at the start and reapplies Balanced afterwards, instead of mapping Custom to Balanced.
+
+**Checks.** Steps build with zero warnings or errors. On RimWorld 1.7.5041 rev1065 and Planetsmith 2.3.1, `core/smoke` and `core/wind-hook` passed ([wind-hook](.local/wind/pickle/pickle-9jh97_0x)). A temporary copy of the Core profile set to Custom (`rainContrast` 1.3, `maximumFogBoost` 0.4, season notices off) also passed `wind-hook`, and its settings file was byte-identical afterwards. The copy was then deleted.
+
+**RimWorld 1.7.5041 moved the local mods folder.** Steam updated RimWorld from 1.7.5028 rev893 to 1.7.5041 rev1065 on 17 December 2026. The game now reads local mods from `RimWorld.app/Mods`, the parent of its new `RimWorld.app/Data`, instead of `RimWorld/Mods` beside the app. Local links in the old folder are no longer loaded. Two runs that morning loaded the owner's hidden Workshop upload (3855699905, no `Pickle` folder, older DLL) and found no Local Weather scenarios; after the owner unsubscribed it, Local Weather did not load at all. Added a `PlanetsmithLocalWeather` link in `RimWorld.app/Mods` and pointed the four `.local/wind` runners there. The old link stays in place. The Workshop release staging step in [workshop.md](docs/rimworld-mod-workflow/references/workshop.md) must use the new folder. A Steam update or file check may remove links inside the app, so check the folder before each test session.
+
+**Evidence affected.** All earlier game evidence, through Codex's 10c review, was recorded on 1.7.5028 and loaded the repo copy. Only `smoke` and `wind-hook` have run on 1.7.5041. Rerun the Core regression on 1.7.5041 before 10d's measurements; the Harmony target `WindManager.BaseWindSpeedAt` and its `map` field still resolve, since `wind-hook` passed.
+
+#### RimWorld 1.7.5041 Core regression · passed · 17 December 2026 · Claude
+
+RimWorld 1.7.5041 rev1065, Planetsmith 2.3.1, Core profile, windowed, seed 5122, Local Weather loaded from the repo link in `RimWorld.app/Mods`.
+
+| Scenario | Result |
+|---|---|
+| smoke, tile-climate, landing-and-weather, weather-odds, wet-world-monsoon, daily-temperature, settings, terrain-weather-line, weather-tab, wind-trial | 1/1 each |
+| live-weather | 2/2 |
+| wind-direction, wind-survey | 3/3 each |
+| season-notices | 3/4 with the expected skip, after the fix below |
+| wind-hook (run earlier the same day) | 1/1 |
+
+**season-notices failed 3 of 4 in the batch run, then passed alone.** The first failure was "Stack empty" from `Rand.PopState` while the second colony's map was generated, with `Random state stack is not empty` warnings from the main thread at the same moment; the other two failures followed in the same game. The owner reported that the game's "name your colony" prompt was holding scenarios until someone pressed Enter, on 1.7.5028 as well. The game opens it once a colony is 4.3 days old and its faction or a home is unnamed, and the long scenarios reach that age. Added [NamingPromptSteps](tests/Pickle.Steps/NamingPromptSteps.cs): a test-only Harmony prefix, installed before the first scenario, that makes `NamePlayerFactionAndSettlementUtility.CanNameAnythingNow` return false. Nothing ships to players. With it, `season-notices` passed 3/4 with the expected skip ([run](.local/wind/pickle/pickle-vfs_6tzm)), and the log shows no naming dialog. The owner had been asked not to press Enter during that run. The batch failure was not reproduced, so the link between the prompt and the `Rand` error is likely but unproven.
+
+**Earlier evidence.** Earlier long scenarios may have depended on the owner dismissing the prompt in time. The results stand, since each passed, but they were not fully unattended.
+
+**Skipped:** release-matrix, settlement-timing, anomaly-rain, the Odyssey, DBH, neighbour-mods, incompatible-mods and Atmosphere Overhaul profiles, and wind-atmosphere. These belong to the 10g gate or cover code that has not changed.
+
+#### 10d · Gate B · 17 December 2026 · Codex
+
+**Measured, usefulness missed.** Owner assigned the run to Codex. Claude reviews. Scope is WindSurveySteps, wind-energy.feature, test analysis, plan and changelog. Through 10c clear at `b1470fa`, including 1.7.5041 Core, accepted R5 and reload limits. No open PRs, checks or statuses. Release remains held.
+
+**Frozen before measurement.** Keep 10c weights 0.60/0.40/0.45, saved track, radius one. Reuse all 10a fixtures on the three 30% worlds, default map noise, day 10 phase 0, Clear and changing weather on each. Compare on one map per site without reload. Integrate capped watts every 250 ticks for 60 days. Require exact neutral, nondecreasing sample speeds including plateaus, positive controls and each arm within its own annual ±10% or ±30% ceiling. Compare isolated Belt −0.80 to +1 and Exposure 0 to 1 against the same vanilla year at each site (≥3 points Balanced). Also check the sea-facing coast with its actual belt held fixed. On each strong monsoon fixture compare actual summer score to zero with local phase and actual Belt and Exposure fixed. Range of four same-quadrum increments divided by respective vanilla Wh must reach 3 points Balanced and 8 at 30% in both modes. Report annual increments without a minimum. No pooling or tuning. Check actual three-score replay against the live hook.
+
+**Results.** All 68 histories passed sample ordering, exact neutral and live hook parity. All 1,088 non-control arm-years passed the unrounded ceiling check, including duplicate live verification. Annual changes spanned −4.505% to +9.006% at Balanced and −13.767% to +25.238% at 30%. The Pickle verdict covers measurement integrity. The separate [energy comparison](tests/ReleaseChecks/compare_wind_energy.py) returned 1 for usefulness misses.
+
+| Difference in percentage points of matched vanilla | Clear | Changing | Changing misses |
+|---|---:|---:|---:|
+| Belt annual, Balanced | 9.347–9.998 | 7.847–9.460 | 0/34 |
+| Exposure annual, Balanced | 3.457–3.696 | 2.893–3.501 | 8/34 |
+| Exposure with actual belt on sea-facing coast, Balanced | 3.384–3.539 | 2.839–3.064 | 2/3 |
+| Monsoon quadrum spread, Balanced | 3.134–3.329 | 2.541–2.664 | 3/3 |
+| Monsoon quadrum spread, 30% | 8.755–9.501 | 7.106–7.765 | 3/3 |
+
+**Raw years and annual Monsoon increment** in points, Balanced / 30%. Each CSV includes coordinates, absolute start, noise seed, annual and quadrum Wh, lulls and cap time. The [summary](.local/wind/10d/results.txt) lists individual misses.
+
+| World | Coast tile and changing annual exposure | Monsoon tile | Clear annual | Changing annual |
+|---|---|---|---|---|
+| [beta](.local/wind/10d/paired-local-weather-parity-beta.csv) | 91525 +2.938 | 38364 | +1.919 / +5.487 | +1.573 / +4.405 |
+| [north](.local/wind/10d/paired-local-weather-wind-10a-north.csv) | 99344 +2.839 | 12004 | +1.870 / +5.284 | +1.529 / +4.299 |
+| [south](.local/wind/10d/paired-local-weather-wind-10a-south.csv) | 105506 +3.064 | 1262 | +1.936 / +5.707 | +1.610 / +4.720 |
+
+**Checks.** Release build of steps and runtime clean, 8,909 pure checks passed. Windowed RimWorld 1.7.5041 rev1065, Harmony 3.0.5.0 → Core → Planetsmith 2.3.1 → RimLogging → Pickle → Local Weather 1.0.0 at b1470fa plus these test changes. Balanced profile, default Planetsmith settings, normal world sliders, 75×75 maps, seed 5122. [wind-energy](.local/wind/pickle/pickle-jjlniu35) 1/1, [wind-hook](.local/wind/pickle/pickle-s_jen0bk) 1/1, [wind-survey](.local/wind/pickle/pickle-3y4q1xig) 3/3, exits 0, no skips or flakes. Logs showed installed mod metadata warnings, a vanilla ruins scatter warning on small maps and shutdown allocation warnings. No Local Weather errors. Preserved [survey rerun](.local/wind/10d/survey-regression) separately from prior 10a evidence.
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release
+zsh .local/wind/run.sh core/wind-energy core/wind-hook core/wind-survey
+python3 tests/ReleaseChecks/compare_wind_energy.py .local/wind/10d
+```
+
+**Limits and next action.** The changing replay advances weather age and calls the decider once per 250 ticks. All three strong monsoon sites are northern. Noise depends on map identity. These are paired controls with wind off. Fresh seeds, absent/API-only profiles, equipment and performance belong to 10e. Unchanged UI, settlement, DLC and compatibility suites wait for 10g. Claude should review the comparisons before the owner decides Gate B. Recommend retaining Belt and withholding Exposure and Monsoon unless a revised trial clears the same thresholds. No runtime change or 10e start.
+
+#### Review of 10d · passed, Gate B for the owner · 17 December 2026 · Claude
+
+**Verdict.** The measurement is sound and the misses are real. Nothing found changes Codex's numbers or verdict.
+
+**What I checked.**
+- **Script.** I reran [compare_wind_energy.py](tests/ReleaseChecks/compare_wind_energy.py) on the preserved CSVs. It exits 1 and its output matches [results.txt](.local/wind/10d/results.txt) byte for byte.
+- **Arithmetic.** I recomputed every summary independently from the delta columns the game wrote (`annualDeltaPct`, `qNDeltaPct`), not from Wh. All ranges and miss counts agree.
+- **Build and pure checks.** The steps project built clean in Release and 8,909 pure checks passed.
+- **Pickle runs.** I did not rerun them. The step code is unchanged since Codex's run and the review needed only its CSVs.
+- **Step code.**
+  - Monotonic checks cover Belt both ways, isolated Exposure, actual Exposure over actual Belt, and Monsoon over the pair.
+  - Live-hook parity sets the real strength and restores it in `finally`.
+  - The new `if (regional) continue;` sits inside the per-fixture `try`, so map teardown still runs and the CSV write after the loop is unaffected.
+  - The "pair" arm zeroes both Monsoon scores. It still matches the brief's "summer to zero", because `MonsoonPair` always returns a winter score of 0.
+- **Clamp.** At the three strong monsoon tiles Σ wS peaks at 0.635–0.756, so `clamp(…, −1, 1)` never trims Monsoon there. At the sea-facing coasts Belt ≈ 1 and Exposure = 1 already reach 1.0, so the clamp hides their small Monsoon scores but not Exposure.
+- **Brief.**
+  - The run follows the 10d rule as revised after Gate A, and the [owner's Monsoon decision](#owner-decision-on-monsoon--16-december-2026).
+  - It uses the frozen 10a parameters (0.60/0.40/0.45, radius 1, 3 points at Balanced and 8 at 30%) and pairs on one map instance without reload.
+  - It deviates from the brief only on who ran it: Codex instead of Antigravity, which the owner assigned.
+  - Codex judged Exposure at all 34 sites, which is stricter than the roadmap's "representative" fixtures. The representative sea-facing coast with its actual Belt also misses on 2 of 3 worlds, so the result is the same.
+
+**The misses are structural, not noise.**
+- **Different noise, same result.** 10d drew a different noise seed from 10a: beta's monsoon site was −1171205721 in 10a and 1097350530 in 10d. Beta's changing-weather Monsoon spread still came out at 2.596 against 2.599 in 10a.
+- **Changing weather brings more cap time.** Vanilla time at the turbine cap roughly doubles in changing weather, from a mean of 3.35% to 7.05% of samples. The seven sites with the most cap time all miss on Exposure, and the eighth miss ranks ninth.
+- **Why the effect shrinks.** Windier weather raises the vanilla denominator and pushes extra speed past the cap, so the same 4% speed change yields less than 3% energy.
+- **Margins.**
+  - Exposure falls short by at most 0.107 points.
+  - Monsoon falls short by 0.34–0.46 points at Balanced and 0.24–0.89 at 30%.
+  - Belt clears with 4.8–7.0 points to spare.
+
+**What Gate B decides.** Withholding Exposure and Monsoon is a runtime change. The dormant 10c hook combines all three scores, so their weights or scores would have to go to zero, and the 10c parity and reload checks would need rerunning before 10e. Belt alone is a fixed multiplier per tile on vanilla's moving wind, with no seasonal or weather-linked change from Local Weather. The owner [asked for noticeable dynamic wind](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude) and put Monsoon in personally. The options are:
+
+1. **Belt only.** This is Codex's recommendation and follows the frozen thresholds. It ships a static regional difference.
+2. **Keep all three under a recorded deferral.** Exposure and Monsoon pass in Clear on every site and miss in changing weather by the margins above. This relaxes a frozen criterion, so the owner would have to record it.
+3. **Revise and re-measure.** Any revised trial has to clear the same thresholds. Two constraints apply:
+   - Raising the Exposure weight would be clamped at windward westerly coasts, where Belt plus Exposure already reach 1.0.
+   - Raising Balanced above 10% would reopen a Gate A decision.
+
+**Open items.** Codex's 10d commit `7149a3e` and this review are on `main` and not pushed. The release stays on hold. 10e has not started. Stopped at Gate B: no runtime change was made.
+
+#### 10d-2 · Revised Monsoon trial · brief · 17 December 2026 · Claude
+
+**On hold · 17 December 2026.** The owner proposed a much stronger target: at Balanced, turbines in a strong monsoon region should run at full output about half the time during the monsoon season. Turbines reach full output at wind 1.5. At the three 10d monsoon sites the vanilla mean wind is 0.55–0.65, and turbines run at full output 3–9% of the year. Even the 30% setting reaches only 10–12%. Half the season at full output needs roughly two to three times vanilla wind in that season. That is far outside Balanced's ±10% Gate A limit and the 30% maximum, and annual energy at those sites would rise by an estimated 25–35%. Weight 0.60 cannot reach that target, so this brief waits for the owner to set the monsoon target and decide whether Monsoon gets its own limit outside the 10% flavour. *Correction:* Claude wrote this note without seeing that Codex had already run the brief at `6445282`. See [the results](#10d-2--monsoon-measurements--17-december-2026--codex) and the [owner decisions that follow](#owner-decisions-after-10d-2--17-december-2026).
+
+**Why.** The owner asked for this brief after the 10d review. Monsoon is the only dynamic, seasonal wind effect. It missed the seasonal bar in changing weather by 0.34–0.46 points at Balanced and 0.24–0.89 at 30%, because windier weather puts turbines at their ceiling more often. Monsoon tiles still have headroom under the 1.0 limit, so a larger weight can widen the seasonal swing. The windward westerly coasts have no such headroom, which is why this trial does not cover Exposure.
+
+**Scope.**
+- **In scope:** the Monsoon weight only.
+- **Unchanged:** Belt (0.60), Exposure (0.40), the belt profile, radius 1, `MonsoonPair`, the Balanced strength of 10%, the 30% maximum and every threshold.
+- **Still for the owner at Gate B:** whether Belt ships, and whether Exposure is kept with a recorded deferral or dropped. This trial keeps Exposure at 0.40. That is the cautious case, because Exposure uses up the headroom under the 1.0 limit that Monsoon needs.
+- **Not started by this brief:** 10e, and any change to UI, settlements or compatibility.
+
+**Frozen before measurement.**
+- **One candidate weight, 0.60.** This replaces 0.45 and makes Monsoon as strong as Belt. Over 0.45 the seasonal increment scales by 1.333 before turbine-ceiling losses. Scaled linearly, the weakest 10d site would reach 3.39 points in changing weather at Balanced and 9.47 at 30%. That leaves room for the losses, which grow with the larger factor.
+- **Headroom.** At midsummer, the combined score at the six 10d monsoon and contrast fixtures stays at or below 0.898 at 0.60, so the limit does not cut it there. It could cut it on an exposed monsoon coast in the trade-wind belt, where 0.6 × 0.15 + 0.4 + 0.6 × 1 = 1.09.
+- **One round, no further tuning.** If any confirmation site misses, Monsoon is withheld at Gate B. There is no second weight.
+- **These are the 10d bars, unchanged.** In both Clear and changing weather, the range of the four same-quadrum increments (full − pair), each divided by that quadrum's matched vanilla Wh, must be at least 3 points at Balanced and at least 8 at 30%. Every arm stays within its annual ±k ceiling. The ceiling holds by construction, since min(v·f, cap) ≤ f·min(v, cap), but check it anyway. Also require neutral inputs to give exact vanilla, nondecreasing samples for Monsoon over the pair, and live-hook parity.
+
+**Sites.** The 10d set was chosen by hand and all three of its strong monsoon sites are northern. It is now the tuning set.
+- **Tuning set.** Rerun the three 10d monsoon sites (38364, 12004, 1262) and report them separately. They must also pass, but they don't count as confirmation.
+- **Confirmation set.**
+  - **Worlds.** Generate two new worlds at 30% coverage under fixed seed names, with Pickle seed 5122 and default Planetsmith settings.
+  - **Order of seeds.** Record a list of four seed names in order before generating any of them, and use them in that order.
+  - **Sites per world.** On each world take:
+    - the strongest northern tile with `MonsoonSummer` ≥ 0.45;
+    - the strongest southern tile with `MonsoonSummer` ≥ 0.45;
+    - the tile with `MonsoonSummer` ≥ 0.45, Exposure 1 and the highest midsummer combined score. This is the case where the 1.0 limit applies, if such a tile exists.
+  - **Southern coverage.** If the two worlds give fewer than two southern sites, use the next seed from the list until they do.
+  - **No swaps.** Record every chosen site before any energy run.
+- **Measurement.** Same as 10d. Use one map per site without reload, default map noise, day 10 phase 0, and capped watts integrated every 250 ticks for 60 days, in Clear and changing weather. Also report the annual Monsoon increment (no minimum), the peak summer factor and the time at the turbine cap.
+
+**How to measure without a runtime change.**
+- **Add an overload.** Give `RegionalWind.Factor` an internal overload that takes the Monsoon weight. The existing signature calls it with `MonsoonWeight`, so the runtime is unchanged. Pure checks must still pass, and they must show that the overload with 0.45 matches the existing method bit for bit on every land tile of the three 10d worlds.
+- **What the trial arms use.** The overload with 0.60. The shipped constant stays at 0.45 during the trial, so the live-hook parity check runs at 0.45 as in 10d.
+- **If it passes and the owner accepts at Gate B:**
+  - Change `MonsoonWeight` to 0.60.
+  - Update the pure check at [Program.cs:132](tests/Climate.Tests/Program.cs:132).
+  - Rerun live-hook parity at 0.60 and the 10c score and reload checks.
+
+**Limit report.** For every land tile on the three 10d worlds and the new worlds, count the tiles where the combined summer score exceeds 1 at 0.45 and at 0.60, and how much Monsoon the limit removes there. The 10c every-tile scoring already reads these inputs.
+
+**Pickle runs.**
+- **Run:** an extended `core/wind-energy` for the trial, plus `core/wind-hook` and `core/wind-survey` as regressions.
+- **Windowed:** run in windowed mode on RimWorld 1.7.5041 with the Core load order from 10d.
+- **Skipped:** release-matrix, settlement, UI, DLC, neighbour-mod and Atmosphere Overhaul profiles. They belong to 10g, or cover code the trial doesn't change.
+
+**Roles.** Codex runs the trial with the 10d harness, unless the owner assigns someone else. Claude reviews. The owner decides Gate B, covering Belt, Exposure and Monsoon together.
+
+**Hand back.**
+- **Data:** the frozen site list with coordinates and seeds, the CSVs under `.local/wind/10d-2/`, and the comparison script's output.
+- **Results:** a pass or miss for each site, mode and strength, and the limit report.
+- **Records:** the plan and changelog entries.
+
+#### 10d-2 · Monsoon measurements · 17 December 2026 · Codex
+
+**Measured at ff74d8e plus trial changes. Monsoon withheld.** Earlier work clear through Claude’s 10d review, with Gate B open. Remote b1470fa had no open PRs, checks or status contexts. Scope is RegionalWind.Factor, pure checks, wind-energy, survey steps, comparison script and records.
+
+**Frozen before world generation.** Use `local-weather-10d-monsoon-01`, `local-weather-10d-monsoon-02`, `local-weather-10d-monsoon-03`, `local-weather-10d-monsoon-04` in order. Take the first two, then only as many more as needed for two southern selections. Use the 10a settleable land filter and lower tile ID for ties. Rank hemispheres independently by summer Monsoon, exposed sites by unclamped candidate summer score. A tile winning two roles gets one map with both roles recorded. No replacements. Use the brief’s three fixed tuning tiles and thresholds.
+
+**Result.** All 12 tuning comparisons passed. Confirmation passed 30/36 comparisons, with 7/9 sites clearing all four tests. Both misses were on world 01. All four seeds were exhausted with only one qualifying southern site. No extra seeds, swaps or second weight. The [frozen manifest](.local/wind/10d-2/sites.json) includes coordinates, scores and summer limits. The [comparison output](.local/wind/10d-2/results.txt) gives every verdict, annual increment, peak summer factor and candidate cap time. CSV links below include noise seeds and absolute starts.
+
+Each cell shows quadrum spread in percentage points at Balanced / 30%. Thresholds are 3 / 8. Bold values missed.
+
+| Seed and CSV | Role | Tile | Clear | Changing |
+|---|---|---:|---:|---:|
+| [beta](.local/wind/10d-2/paired-local-weather-parity-beta.csv) | tuning | 38364 | 4.105 / 11.327 | 3.299 / 9.186 |
+| [north](.local/wind/10d-2/paired-local-weather-wind-10a-north.csv) | tuning | 12004 | 4.236 / 11.862 | 3.321 / 9.665 |
+| [south](.local/wind/10d-2/paired-local-weather-wind-10a-south.csv) | tuning | 1262 | 4.464 / 12.907 | 3.705 / 10.430 |
+| [01](.local/wind/10d-2/paired-local-weather-10d-monsoon-01.csv) | north | 12857 | 4.482 / 12.694 | 3.866 / 10.601 |
+| 01 | south | 2795 | **2.338 / 6.393** | **2.058 / 5.619** |
+| 01 | exposed | 119334 | 3.720 / 10.182 | **2.886 / 7.781** |
+| [02](.local/wind/10d-2/paired-local-weather-10d-monsoon-02.csv) | north | 112474 | 4.527 / 13.234 | 3.742 / 10.849 |
+| 02 | exposed | 111998 | 4.311 / 11.481 | 3.333 / 9.023 |
+| [03](.local/wind/10d-2/paired-local-weather-10d-monsoon-03.csv) | north | 12823 | 3.967 / 11.176 | 3.116 / 8.375 |
+| 03 | exposed | 80454 | 4.110 / 11.665 | 3.390 / 9.612 |
+| [04](.local/wind/10d-2/paired-local-weather-10d-monsoon-04.csv) | north | 12825 | 4.415 / 13.155 | 3.665 / 10.916 |
+| 04 | exposed | 87650 | 3.648 / 9.967 | 3.118 / 8.273 |
+
+**Summer limit.** Across 376,054 land tiles, 0.45 clipped 127 tiles and removed 1.0691 weighted score units in total (maximum 0.02722 on one tile). At 0.60 it clipped 213 and removed 3.3203 (maximum 0.05291). Neither failing site clipped. Their summer Monsoon scores were 0.4868 and 0.7852, versus 0.9443 on all tuning sites. The clipped exposed sites on 02 and 03 passed. The explicit 0.45 overload matched the runtime bit for bit on every land tile at phases −1, 0 and +1 at both strengths.
+
+**Verification.** Same windowed 1.7.5041 Core profile, load order, default settings, 30% coverage, 75×75 maps, day 10, phase zero and Pickle seed 5122 as 10d. One map and default noise per site, 14,400 intervals per year. Weather age and decider still advanced in 250-tick steps. Exact neutral, ordering, annual ceilings and live parity at 0.45 passed. The 0.60 candidate used only the test transform. Release build clean, 12,830 pure checks passed. [wind-energy trial](.local/wind/pickle/pickle-uezgf74l) 1/1, [wind-hook](.local/wind/pickle/pickle-rm5_uzdq) 1/1, [wind-survey](.local/wind/pickle/pickle-_c75fn8b) 3/3. All exits 0, no skips or flakes, one initialization each. Installed mod metadata, shutdown allocations and a survey ruins placement warning only. [Regression data](.local/wind/10d-2/survey-regression) kept separately. Skipped release, settlement, UI, DLC, neighbour and Atmosphere Overhaul suites per brief.
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore
+zsh .local/wind/run.sh core/@wind-monsoon core/wind-hook core/wind-survey
+python3 tests/ReleaseChecks/compare_monsoon.py .local/wind/10d-2
+python3 tests/ReleaseChecks/compare_wind_energy.py .local/wind/10d
+```
+
+Both comparisons returned 1 as expected. Independent subtraction of quadrum delta columns confirmed all six misses. Original 10d output still matches byte for byte. Claude reviews next. Gate B stays with the owner. The dormant hook retains 0.45 and no 10e work has begun.
+
+#### Owner decisions after 10d-2 · 17 December 2026
+
+Recorded by Claude from the owner's chat. The owner decided these before learning the 0.60 results.
+
+1. **Balanced stays close to vanilla.** It keeps the Gate A limit of ±10%, described as "vanilla with a small bonus for running the mod". The slider up to 30% stays for players who want more. This replaces the owner's earlier idea of turbines at full output for half the monsoon season, which would need two to three times vanilla wind.
+2. **Players must see the difference at site selection.** Within ±10% the effect barely changes calm spells or moment-to-moment wind. In 10d, time at low output moved by about half a point at Balanced and the longest calm stayed near 8.6 hours. The effect shows only in seasonal and yearly totals, so site selection and the Weather tab (10f) must state it in turbine terms.
+3. **Bigger, more visible effects belong to Task 11 (storms)**, for players who want a new experience or a challenge. That includes how often calm spells happen.
+
+**Monsoon is withheld from wind · owner decision, [superseded the same day at Gate B](#gate-b--decided--17-december-2026--owner): Monsoon kept at 0.60.** The owner reversed the 10c decision to include it: a monsoon is mainly a rain season, so wind does not need a monsoon boost. This also agrees with the frozen 10d-2 rule, under which the 0.60 trial's two misses withheld Monsoon. There will be no 1.0 trial. Removing Monsoon from the runtime factor is a runtime change. It waits until Gate B has settled Exposure, then the 10c parity and reload checks are rerun. Monsoon rain stays with the existing rain features.
+
+- **Reviewed by Claude, 17 December 2026.** `compare_monsoon.py` reproduces [results.txt](.local/wind/10d-2/results.txt) byte for byte and exits 1 with six misses. The 10d output still matches after Codex's refactor of `compare_wind_energy.py`. The runtime change only adds a `Factor` overload taking the Monsoon weight. The existing signature passes 0.45, and pure checks confirm it is bit for bit identical. With Monsoon withdrawn, the overload and the 0.60 check become unused. Remove them along with Monsoon in the runtime change after Gate B.
+
+#### Gate B · decided · 17 December 2026 · owner
+
+- **Belt: kept.** It passed in every mode with 4.8–7.0 points to spare.
+- **Exposure: kept**, with the shortfall recorded as an accepted deferral:
+  - In changing weather it fell below the 3-point bar at 8 of 34 sites, by at most 0.107 points.
+  - The representative windward coast fell short on 2 of 3 worlds.
+  - In watts, a turbine on a windward westerly coast gains about 40 W from Exposure, against about 42 W for the bar, out of about 1,400 W vanilla.
+  - The cause is turbine-ceiling saturation in windy weather, not a weak effect.
+- **Monsoon: kept at weight 0.60**, as an owner override, recorded the same day:
+  - **Earlier the same day** the owner had withheld Monsoon, as a monsoon is mainly a rain season.
+  - **The decision:** the owner then chose to keep the more distinct 0.60 effect as game licence.
+  - **Misses accepted as a deferral:** the 10d-2 trial missed at 2 of 9 confirmation sites. These were 2795, with a summer Monsoon score of 0.4868, and 119334 in changing weather.
+  - **Rule overridden:** the brief's rule that any miss withholds Monsoon is set aside.
+  - **No more trials or tuning.**
+- **Strength:** Balanced stays at ±10% and the slider at 30%.
+
+**Next, before 10e.**
+- **Set `MonsoonWeight` to 0.60.** Remove the 10d-2 weight overload, or keep it only if a test still needs it. Update the pure checks at [Program.cs](tests/Climate.Tests/Program.cs), including the monsoon summer check that expects 0.45.
+- **Rerun** the pure checks, then `core/wind-hook` (live-hook parity at 0.60) and the 10c score and reload checks.
+- **Confirm Belt and Exposure are unchanged:** the factor must stay bit for bit identical on every land tile where Monsoon is 0.
+
+The hook stays dormant until Gate C.
+
+#### Monsoon weight 0.60 applied · passed · 17 December 2026 · Claude
+
+**Change.**
+- **Runtime:** `RegionalWind.MonsoonWeight` is now 0.60. The 10d-2 overload stays, because the trial step uses it.
+- **Test model:** `WindWeights.GateB` (0.60/0.40/0.60) is the shipped model for the pure parity grid and the live hook test. `Proposed3Score` stays at 0.45, so the 10a survey arms still reproduce.
+- **Pure checks:** the parity grid now also checks two things on every grid case. The 0.45 overload must still equal `Proposed3Score`. Wherever Monsoon is 0, the shipped factor must equal the 0.45 factor bit for bit, which shows Belt and Exposure are unchanged. The monsoon summer check expects 1 + 0.1 × 0.60.
+- **10d-2 trial step:** it now asserts that the runtime equals the trialled weight instead of 0.45. The 10d energy step already measures at the runtime weight and checks live parity against it.
+
+**Checks.**
+- **Build:** the runtime and steps built clean in Release.
+- **Pure checks:** 13,810 passed, 0 failed.
+- **Game runs:** windowed RimWorld 1.7.5041 with the Core profile and load order from 10d, seed 5122.
+  - [wind-hook](.local/wind/pickle/pickle-skk2poip) 1/1 passed. All 59,236 land tiles matched the survey. The colony tile 53393 has a summer Monsoon score of 0.9248. Live wind matched the Gate B model at 0.10 and 0.30, and mean wind rose from 0.5776 to 0.5909 and 0.6172. Factors repeated after reload, and settings were restored.
+  - [wind-survey](.local/wind/pickle/pickle-fl7db78y) 3/3 passed. The seven fixture and survey JSON files matched the earlier 10a files byte for byte.
+  - [smoke](.local/wind/pickle/pickle-5r5te20l) 1/1 passed.
+  - All runs exited 0 with one initialization each. No Local Weather errors appeared.
+- **Survey CSVs:** the three paired 10a CSVs differed only in rows on the map's default noise, whose seed comes from the map's identity in each session. All alternate-seed rows matched. This run's CSVs are kept in [survey-regression](.local/wind/gateb/survey-regression), and the original 10a evidence was restored.
+
+**Skipped.**
+- `wind-energy` and `@wind-monsoon` would overwrite the 10d and 10d-2 evidence, and `wind-hook` covers live parity.
+- The Odyssey and DBH `wind-hook` runs and the other suites belong to 10g. This change does not touch their code paths.
+
+**Next.** 10e. The hook stays dormant until Gate C.
+
+#### 10e performance · 17 December 2026 · Codex
+
+Measured, awaiting Claude review. Direct postfix check passed. Through 10d clear at 36beff9, including Gate B's accepted Exposure and Monsoon misses. No open PRs or checks on remote main b1470fa. The 11 subsequent commits were local.
+
+- Ran `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` (clean) and `zsh .local/wind/run.sh core/wind-cost core/wind-hook`. Windowed 1.7.5041, 10d Core order, Pickle 5122, local-weather-parity-beta 30% Normal, tile 53393, first absolute tick 17505. [Cost](.local/wind/pickle/pickle-htoi9z6j) and [live parity and reload](.local/wind/pickle/pickle-rr607xdx) each passed 1/1, exit 0, one initialization, no errors or flakes.
+- Eight alternating rounds in one process, 60,000 warmup then 600,000 consecutive calls per strength per round, diagnostics off. Median batch means in ns/call (range) were off 2.13 (1.88–2.14), 10% 42.67 (41.05–46.65), 30% 42.83 (41.20–44.73). Zero main-thread managed bytes in all 24 measured batches. Includes delegate and loop, excludes Harmony dispatch and game wind noise. No runtime edits. Skipped survey and energy to preserve prior evidence, unrelated and DLC suites wait for 10g.
+
+**Whole-tick method.** [ConsumerSmoke steps](tests/ConsumerSmoke/ReleaseBenchmarkSteps.cs), [feature](tests/ConsumerSmoke/Mod/Pickle/Features/wind-ticks.feature) and [analysis](tests/ReleaseChecks/compare_wind_ticks.py). No runtime changes. Windowed 1280×820 RimWorld 1.7.5041 rev1065, Harmony 3.0.5.0, Core, Planetsmith 2.3.1, RimLogging, Pickle, optionally Local Weather 1.0.0, ConsumerSmoke in that order. Pickle and Verse RNG 5122. Generated [saves](.local/wind/10e/fixture/Saves) without Local Weather on local-weather-parity-beta, 30%, Normal, 75×75, tiles 27273 then 44729 and 703. Each profile received identical copies. Only the first settlement has colonists.
+
+Four rounds alternate absent/present launch order. Reload for each block. Rotate API-only (30% requested, zero active), Balanced wind off, Balanced 10%, Balanced 30% across rounds and reverse the second pass. Diagnostics off. Each block warms 9,000 ticks then times 9,000 individual DoSingleTick calls. Average the two block medians per state per round, then take the median of four paired changes. Apply the same aggregation to nearest-rank p95, p99 and main-thread managed bytes per tick. If the largest same-state repeat gap in either arm exceeds 1% of the baseline median, the comparison cannot resolve 1%.
+
+**Warmup check.** The [original series](.local/wind/10e/pickle) measured 76.04 and 38.69 µs for the first absent one-map launch. The first two slots dominated even with 9,000 warmup ticks. Retained all 40 one-map blocks, with repeat gaps up to 65.75 µs. The [supplementary one-map series](.local/wind/10e/warmed/pickle) adds two unscored 18,000-tick blocks on independent reloads per process. Same orders, sample sizes and repeat rule. Three-map blocks already followed two or more complete blocks in each process.
+
+**Commands.** Run from the root. The local wrappers use the windowed Core profiles above, the save creator, then `@wind-ticks-absent` and `@wind-ticks-present` for both counts or `@wind-warmed-absent` and `@wind-warmed-present` for one map. Set `LW_PERF_ROUND` to the numeric prefix for each launch. Use fresh output directories for reruns.
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore
+zsh .local/wind/10e/run.sh fixture
+zsh .local/wind/10e/run.sh 1-absent 1-present 2-present 2-absent 3-absent 3-present 4-present 4-absent
+zsh .local/wind/10e/warm.sh 1-absent 1-present 2-present 2-absent 3-absent 3-present 4-present 4-absent
+python3 tests/ReleaseChecks/compare_wind_ticks.py .local/wind/10e
+python3 tests/ReleaseChecks/compare_wind_ticks.py .local/wind/10e/warmed 1
+```
+
+**Results · 17 December 2026.** Both Release builds clean. 33/33 scenarios in 17 windowed launches exited 0 with no skips, flakes or errors. The fixture passed once, then 16 scenarios in each series. Identical save copies verified. Each present launch initialized once. Unity persistent allocation warnings at shutdown occurred equally in absent and present logs within each series. Temporary mod links removed.
+
+| Maps | State | Median µs | p95 µs | p99 µs | B/tick | Max repeat gap µs | Paired vs absent | Paired vs wind off |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 warmed | Absent | 13.135 | 40.198 | 61.989 | 468 | 0.917 | — | — |
+| 1 warmed | API-only | 13.365 | 40.489 | 57.948 | 493 | 0.417 | +0.72% | — |
+| 1 warmed | Off | 13.531 | 40.938 | 60.052 | 445 | 0.667 | +2.19% | — |
+| 1 warmed | 10% | 13.708 | 40.739 | 59.479 | 445 | 0.667 | +4.36% | +2.73% |
+| 1 warmed | 30% | 13.521 | 39.614 | 56.062 | 474 | 0.542 | +2.77% | +0.22% |
+| 3 | Absent | 20.364 | 54.364 | 74.917 | 959 | 0.874 | — | — |
+| 3 | API-only | 20.291 | 52.042 | 67.781 | 973 | 0.334 | −0.15% | — |
+| 3 | Off | 20.500 | 52.458 | 67.812 | 930 | 0.416 | +0.87% | — |
+| 3 | 10% | 20.770 | 52.604 | 69.010 | 963 | 0.792 | +1.58% | +1.37% |
+| 3 | 30% | 20.698 | 53.896 | 70.219 | 957 | 2.625 | +1.77% | +1.38% |
+
+**1% inconclusive for both counts.** Paired percentages use per-round baselines. At 10% versus off, one map gave −2.58, +1.87, +3.59, +4.08%, with a median +0.364 µs against 0.667 µs repeat variation and a 0.135 µs target. Three maps gave +1.22, +2.24, +1.52, −1.91%, median +0.282 µs against 0.792 µs repeat variation and a 0.205 µs target. One-map Balanced was slower than absent in all four rounds, even with wind off. The comparison includes other gameplay features. No attribution or runtime change justified. Whole-tick bytes include the simulation. Only the direct postfix test establishes zero measured hook allocation.
+
+**Limits and handoff.** Pickle started at ticks 35–37 and 39–40 respectively. Reload changes vanilla noise. Despite resetting RNG, 36/40 and 40/40 distinct map snapshots appeared at measurement start. These are timing comparisons only. Skipped generation and weather selection timing, equipment, DLC and unrelated gameplay suites for this scoped test. Antigravity owns balance and equipment. Claude reviews performance. Gate C stays open, wind dormant.
+
+#### 10e balance and equipment · 17 December 2026 · Antigravity
+
+**Passed, awaiting Claude review for Gate C. No runtime (`src/`) edits; wind stays dormant.** Prerequisite check clear at `6ee4d3e` (13 commits ahead of `origin/main`, clean working tree aside from the owner's two untracked files): Tasks 01–09, 12a–12c.1, 10a–10d-2, Gate A, Gate B (Monsoon weight 0.60 at `36beff9`, Exposure and Monsoon misses recorded as accepted deferrals), and Codex's 10e performance (`97f9928`, `6ee4d3e`, awaiting Claude review) are all recorded. Pure checks (`tests/Climate.Tests`): 13,810 passed, 0 failed.
+
+**Scope and frozen fresh worlds.** Added [10e balance and equipment steps](tests/Pickle.Steps/WindBalance10eSteps.cs), [feature](Mod/Pickle/Features/wind-balance-10e.feature), [absent/present ConsumerSmoke steps](tests/ConsumerSmoke/WindAbsent10eSteps.cs), [feature](tests/ConsumerSmoke/Mod/Pickle/Features/wind-balance-absent-10e.feature), and [analysis script](tests/ReleaseChecks/analyze_wind_10e.py). Used three fresh world seeds never used in 10a/10d/10d-2 (`local-weather-10e-balance-01`, `local-weather-10e-balance-02`, `local-weather-10e-balance-03`) at 30% coverage, Normal sliders, 75×75 maps, Pickle/Verse seed `5122`, default Planetsmith 2.3.1 settings, windowed RimWorld 1.7.5041 rev1065. Selected 25 frozen settleable sites across the three worlds (8 core archetypes per world plus 1 southern control) via the real shipped `TileWindFactor.TryGetScores`, exercising only the real `WindSpeedPatch` Harmony hook (zero test postfixes). Five full-year (14,400 × 250-tick) histories per site (125 site-histories): `fixed_clear` (default noise), `live_weather` (matched Balanced weather trace, default noise), `live_weather` with explicit Perlin `101` and `202`, and `live_weather` at `phaseOffset = 125`.
+
+**Preset ladder and intermediate sliders.** All 125 site-histories passed `api_only == off` bit-for-bit (`0.000000 Wh` diff) and unrounded annual ceilings `abs(Ewind / Econtrol - 1) <= k` across every preset rung (`Gentle 5%`, `Balanced 10%`, `Realistic 20%`, `Extreme 30%`), live `slider_15` (`15%`), and all 12 replayed intermediate slider settings (`1%`–`27.5%`, 1,500 slider-history checks; worst ratio error `0.181060 <= 0.275`). Noise variants (`101`, `202`) and phase offset (`+125`) shifted Balanced `live_weather` annual deltas by `< 0.12` percentage points. Full tables in [results.txt](.local/wind/10e-balance/results.txt).
+
+| Mode (`n=25`, `n0`, `p0`) | Arm (`k`) | AnnDelta% (min / med / max) | Worst Repl% | Monsoon Spread (min/max) | LowOut% med | LullHr med | Cap% med | SF1000Hr med | SF1200Hr med |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `fixed_clear` | Off (`0.00`) | +0.00 / +0.00 / +0.00 | +0.00% | 0.00 / 0.00 | 22.12% | 8.80 | 3.35% | 6.00 | 289.90 |
+| `fixed_clear` | Gentle (`0.05`) | −2.17 / +1.21 / +3.43 | +2.22% | 1.87 / 2.27 | 22.19% | 8.80 | 3.47% | 0.00 | 268.50 |
+| `fixed_clear` | Balanced (`0.10`) | −4.37 / +2.41 / +6.80 | +4.57% | 3.70 / 4.49 | 22.34% | 8.80 | 3.53% | 0.00 | 240.80 |
+| `fixed_clear` | Realistic (`0.20`) | −8.82 / +4.78 / +13.37 | +9.68% | 7.13 / 8.79 | 22.03% | 8.80 | 4.01% | 0.00 | 208.50 |
+| `fixed_clear` | Extreme (`0.30`) | −13.35 / +7.11 / +19.65 | +15.41% | 10.24 / 12.83 | 21.81% | 8.80 | 4.38% | 0.00 | 176.80 |
+| `live_weather` | Off (`0.00`) | +0.00 / +0.00 / +0.00 | +0.00% | 0.00 / 0.00 | 21.47% | 8.80 | 6.99% | 0.00 | 164.80 |
+| `live_weather` | Gentle (`0.05`) | −1.92 / +1.01 / +2.76 | +1.96% | 1.39 / 1.77 | 21.47% | 8.70 | 7.06% | 0.00 | 157.80 |
+| `live_weather` | Balanced (`0.10`) | −3.88 / +2.02 / +5.42 | +4.03% | 2.72 / 3.47 | 21.44% | 8.70 | 7.26% | 0.90 | 150.20 |
+| `live_weather` | Realistic (`0.20`) | −7.86 / +3.99 / +10.47 | +8.53% | 5.12 / 6.69 | 21.39% | 8.70 | 8.36% | 0.60 | 119.40 |
+| `live_weather` | Extreme (`0.30`) | −11.90 / +5.93 / +15.26 | +13.51% | 7.26 / 9.73 | 21.15% | 8.80 | 9.48% | 0.00 | 92.30 |
+
+**Reliability band hold-out check (10f decision).** Calibrating `predLowOutPct = 32.239 - 10.422 * effFactor` on the 10d worlds (`n=102`) and evaluating on the held-out 10e worlds gave `maxErr = 3.23 pp` (`0/75` band misses) annually and `maxErr = 5.68 pp` (`18/300` band misses) across quadrums. Because both exceed the 2.0 pp / 100% band-agreement publication bar, **omit reliability bands in 10f**.
+
+**Separate Absent vs Present controls (ConsumerSmoke, 3 fresh worlds, 9 key sites).** With explicit Perlin seed `101` in `fixed_clear`, cross-process `max |API-only - Absent| = 0.000000 Wh` and `max |Off - Absent| = 0.000000 Wh`. In `live_weather_own_preset` (each preset running its own `WeatherDeciderTick` rain/fog odds), `api_only` matched `absent` (`0.000%`), while `off` (`Balanced` rain/fog, wind off) shifted median annual wind energy by `+2.46%` (`0.00%` to `+5.93%`) from rain's higher vanilla `windSpeedFactor`, and `Balanced` / `Extreme` spanned `−3.48% to +11.36%` and `−11.19% to +22.92%` vs Absent.
+
+**Live equipment verification (Vanilla, DBH, VFE Power).**
+- **Vanilla `WindTurbine` + `PowerNet`/`Battery`** ([vanilla-live.json](.local/wind/10e-balance/vanilla-live.json)): All 16 clear (`0%–30%`), Rain, cap (`3450 W`), and obstructed (`1/2/5` blockers → `80%/60%/0%`) checks matched within `0.01 W`. Existing pre-built turbine updated across `0% → 10% → 30% → 0%` both before and after save/reload without rebuilding. Live 2-day `DoSingleTick()` PowerNet (`1000 W` roofed load, 2 roofed batteries): `600.0 → 552.5 Wd`, `119,805/120,000` powered ticks, zero shortfalls.
+- **Dubs Bad Hygiene `WindPump` + `PlumbingNet` water delivery** ([dbh-live.json](.local/wind/10e-balance/dbh-live.json), [dbh-equipment.csv](.local/wind/10e-balance/dbh-equipment.csv)): All 16 clear (`0%–30%`), Rain, cap (`3000 L/d`), and obstructed (`1/2/5` blockers) checks matched within `0.01 L/d`. Existing `WindPump` updated before and after save/reload without rebuilding. Live 3-day `DoSingleTick()` water delivery (`Perlin 101`, `180,000` ticks, `sea_facing_coast`, `groundCap = 12,630 L/d`) into `WaterTowerL`: `Off = 3,452.25 L` (`0.042%` err), `Balanced = 3,769.81 L` (`+9.20%`, `0.014%` err), `Extreme = 4,320.81 L` (`+25.16%`, `0.022%` err). Full-year `live_weather` on `doldrums` / `sea_facing_coast` / `strong_monsoon`: Balanced `−3.48% / +7.74% / +5.01%` uncapped (`−2.87% / +6.05% / +3.96%` at `2000 L/d` well cap), Extreme `−10.74% / +21.74% / +14.27%` uncapped (`−9.04% / +16.32% / +11.03%` well-capped).
+- **Vanilla Furniture Expanded – Power (`VFE_AdvancedWindTurbine`) alongside Vanilla & DBH** ([vfe-live.json](.local/wind/10e-balance/vfe-live.json), [vfe-equipment.csv](.local/wind/10e-balance/vfe-equipment.csv)): Loaded cleanly on RimWorld 1.7.5041 (`VanillaPowerExpanded.dll` via `loadfolders.xml` → `1.6/`) with zero errors. Harmony audit confirmed `WindManager.BaseWindSpeedAt` is patched only by Local Weather and `WindManagerTick` has zero patches. All 16 simultaneous clear/Rain/cap (`7800 W` / `3450 W` / `3000 L/d`) and VFE obstructed (`1/2/5` blockers) checks matched within `0.01`. All three pre-built buildings updated across `0% → 10% → 30% → 0%` before and after save/reload without rebuilding. Full-year side-by-side ratio matched `5200 / 2300 = 2.2609` exactly on all 3 sites, with all ceilings holding.
+
+**Scoped Pickle audit and runs.** 15 windowed RimWorld 1.7.5041 Pickle launches total in `.local/wind/10e-balance/pickle/` (17 December 2026, chronological): **6 passed, 9 failed** (0 skips, 0 flakes). Every passing launch exited 0 with 1 Local Weather init on present profiles (0 on `absent`) and zero Local Weather errors. Failure causes below come from each run's `pickle-reports/messages.ndjson` (`testStepFinished` failure messages for the 7 failed steps; `text/x.plain` `Log.Error` attachments with `testRunFinished.success = false` for the 2 `FailOnLoggedError` aborts):
+
+| # | Finished (JST) | Run | Profile / filter | Outcome (ms) | Cause / notes (`messages.ndjson`) |
+|---:|---|---|---|---|---|
+| 1 | 15:05:03 | [pickle-nwmn1u6_](.local/wind/10e-balance/pickle/pickle-nwmn1u6_) | `core/@wind-10e-balance` | Failed (`17,541`) | `FailOnLoggedError` (`text/x.plain` attachment; `When I save and reload` and later steps skipped): `MakeThing error: HiTechResearchBench is madeFromStuff but stuff=null. Assigning default.` (4× at `WindBalance10eSteps.cs:875` in `VerifyVanillaLiveEquipment`). |
+| 2 | 15:06:10 | [pickle-l9rbb9u5](.local/wind/10e-balance/pickle/pickle-l9rbb9u5) | `core/@wind-10e-balance` | Failed (`18,937`) | `Then the reloaded vanilla wind turbine updates without rebuilding`: `Reloaded map should contain the pre-built WindTurbine.` |
+| 3 | 15:07:12 | [pickle-07cs13hs](.local/wind/10e-balance/pickle/pickle-07cs13hs) | `core/@wind-10e-balance` | Failed (`18,799`) | `Then the reloaded vanilla wind turbine updates without rebuilding`: `Reloaded map should contain the pre-built WindTurbine.` |
+| 4 | 15:08:42 | [pickle-_agntt1z](.local/wind/10e-balance/pickle/pickle-_agntt1z) | `core/@wind-10e-balance` | Failed (`19,057`) | `Then the reloaded vanilla wind turbine updates without rebuilding`: `Reloaded map should contain the pre-built WindTurbine.` |
+| 5 | 15:11:41 | [pickle-46789cmg](.local/wind/10e-balance/pickle/pickle-46789cmg) | `core/@wind-10e-balance` | Failed (`14,854`) | `And I prepare and verify live vanilla wind turbine, obstructions and PowerNet battery`: `Expected turbine, batteries and consumers on the same PowerNet.` |
+| 6 | 15:12:42 | [pickle-vh80s58b](.local/wind/10e-balance/pickle/pickle-vh80s58b) | `core/@wind-10e-balance` | Failed (`14,741`) | `And I prepare and verify live vanilla wind turbine, obstructions and PowerNet battery`: `Object reference not set to an instance of an object.` |
+| 7 | 15:14:44 | [pickle-3ltcktlj](.local/wind/10e-balance/pickle/pickle-3ltcktlj) | `core/@wind-10e-balance` | **Passed** (`19,586`) | 1/1; wrote frozen fixtures, balance/slider CSVs, `vanilla-live.json`. |
+| 8 | 15:14:51 | [pickle-jeofgs64](.local/wind/10e-balance/pickle/pickle-jeofgs64) | `absent/@wind-10e-absent` | Failed (`340`) | `Then I measure 10e wind controls with Local Weather absent`: `Expected frozen 10e fixtures at <repo>/.local/wind/10e-balance/10e-balance/fixtures-local-weather-10e-balance-01.json. Run @wind-10e-balance first.` (doubled `10e-balance/10e-balance` path). |
+| 9 | 15:15:56 | [pickle-n2t9ari5](.local/wind/10e-balance/pickle/pickle-n2t9ari5) | `absent/@wind-10e-absent` | **Passed** (`8,298`) | 1/1, init=0; wrote `controls-absent.csv`. |
+| 10 | 15:16:12 | [pickle-95heu3xa](.local/wind/10e-balance/pickle/pickle-95heu3xa) | `present/@wind-10e-present-controls` | **Passed** (`10,221`) | 1/1; wrote `controls-present.csv`. |
+| 11 | 15:16:37 | [pickle-tp2l86we](.local/wind/10e-balance/pickle/pickle-tp2l86we) | `dbh/@wind-10e-dbh` | Failed (`17,628`) | `FailOnLoggedError` (`text/x.plain` attachment; `When I save and reload` and later steps skipped): `More than 1 pipe comp in the same cell at (37, 0, 37), things with pipes cannot overlap!` (5 cells: `(37,0,37)`, `(38,0,37)`, `(42,0,37)`, `(43,0,37)`, `(44,0,37)` at `WindBalance10eSteps.cs:1023` in `SetupDbhNetwork`). |
+| 12 | 15:17:48 | [pickle-paormz83](.local/wind/10e-balance/pickle/pickle-paormz83) | `dbh/@wind-10e-dbh` | **Passed** (`20,227`) | 1/1; wrote `dbh-live.json`, `dbh-equipment.csv`. |
+| 13 | 15:18:02 | [pickle-ue93s3nl](.local/wind/10e-balance/pickle/pickle-ue93s3nl) | `vfepower/@wind-10e-vfe` | **Passed** (`7,000`) | 1/1; wrote `vfe-live.json`, `vfe-equipment.csv`. |
+| 14 | 15:18:10 | [pickle-ndovs7ns](.local/wind/10e-balance/pickle/pickle-ndovs7ns) | `core/wind-hook.feature` | Failed (`3,596`) | `And regional wind matches the 10a survey path at strength 0.10`: `Expected regional wind inputs.` (cause unknown; did not reproduce on rerun or in Codex's 5 fresh Core launches below). |
+| 15 | 15:19:39 | [pickle-b1v6rtng](.local/wind/10e-balance/pickle/pickle-b1v6rtng) | `core/wind-hook.feature` | **Passed** (`5,102`) | 1/1; direct rerun of the same build. |
+
+- **Code changes between failed and passing attempts.** Zero runtime (`src/`) edits occurred between any of the 15 launches (`LocalWeather.dll` was untouched). Because all 10e test files were committed once in `4454861` after the passing runs, intermediate harness diffs are not preserved in Git. What is directly evidenced by `stdout.log` (source line numbers, warnings, log output) and the committed code (`4454861`):
+  - `pickle-nwmn1u6_` → `pickle-l9rbb9u5` (`tests/Pickle.Steps/WindBalance10eSteps.cs`): passed `GenStuff.DefaultStuffFor(benchDef)` to `ThingMaker.MakeThing` when spawning `HiTechResearchBench` (final line 889), clearing the four `madeFromStuff` errors.
+  - `pickle-l9rbb9u5` / `07cs13hs` / `_agntt1z` / `46789cmg` / `vh80s58b` → `pickle-3ltcktlj` (`tests/Pickle.Steps/WindBalance10eSteps.cs`): the three-world balance, preset and slider measurement code above line 701 kept the same completion log line (`WindBalance10eSteps.cs:701`) across all seven launches; edits were confined to `VerifyVanillaLiveEquipment` below it (its PowerNet log line shifted `891 → 892 → 904 → 924`). Starting conduits past the turbine footprint (`turbThing.OccupiedRect().maxX + 1`, final line 844) removed the four `Two power nets on the same cell (40..37, 37)` warnings between `07cs13hs` and `_agntt1z`. Because intermediate edits were not committed, the exact cause of the missing `WindTurbine` on reload in `l9rbb9u5`–`_agntt1z` (where `consumerOffTicks=120000`) and the exact null site in `vh80s58b` are not preserved in Git; the passing run (`3ltcktlj`) uses the committed `VerifyVanillaLiveEquipment` setup (lines 843–919: clearing buildings on bench footprints, laying east/north conduits outside the turbine, roofing batteries and benches, calling `UpdatePowerNetsAndConnections_First()` + `PowerConnectionMaker.TryConnectToAnyPowerNet` + `WaitTicks(1)`, and asserting shared `PowerNet` and surviving buildings).
+  - `pickle-jeofgs64` → `pickle-n2t9ari5` (`tests/ConsumerSmoke/WindAbsent10eSteps.cs`): fixed `OutputDir()` (lines 148–153) to stop appending a second `10e-balance` directory segment.
+  - `pickle-tp2l86we` → `pickle-paormz83` (`tests/Pickle.Steps/WindBalance10eSteps.cs`): updated `SetupDbhNetwork` (lines 1026–1037) to skip spawning `sewagePipeStuff` on cells that already have a `CompPipe`.
+  - `pickle-ndovs7ns` → `pickle-b1v6rtng` (`core/wind-hook.feature`): no code or profile change.
+- **Skipped:** `wind-survey`, `wind-energy`, `@wind-monsoon`, `wind-cost`, `wind-ticks` (preserve prior evidence; no `src/` edits); unrelated UI/weather/DLC/AO/settlement suites (wait for 10g).
+
+```sh
+DOTNET_CLI_HOME=/tmp/dotnet-home /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore --disable-build-servers
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore --disable-build-servers
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore --disable-build-servers
+zsh .local/wind/10e-balance/run.sh core/@wind-10e-balance absent/@wind-10e-absent present/@wind-10e-present-controls dbh/@wind-10e-dbh vfepower/@wind-10e-vfe core/wind-hook
+python3 tests/ReleaseChecks/analyze_wind_10e.py .local/wind/10e-balance
+```
+
+**Gaps and next action.** macOS arm64 only (no Windows run); DBH and VFE Power live equipment runs used one fresh seed (`local-weather-10e-balance-01`, 3 sites). Next: Claude reviews both Codex's 10e performance (`6ee4d3e`) and this 10e balance & equipment pass for **Gate C** (keep or cut wind speed). Wind remains dormant.
+
+#### Review of 10e · measurements accepted, one regression flake to close before Gate C · 17 December 2026 · Claude
+
+**Verdict.** Both sets of numbers reproduce and the methods match the roadmap. Codex's performance handoff is accepted as written. Antigravity's balance and equipment numbers are accepted, but its run record is incomplete and the `core/wind-hook` failure it called transient has a cause that needs ruling out before Gate C.
+
+**Earlier groups.** Through Gate B and the 0.60 weight, nothing is open except the recorded deferrals (10d-2 Monsoon misses, release on hold). `main` is 14 commits ahead of `origin/main` and not pushed. `gh pr list` shows no open PRs. The owner's two untracked files are untouched.
+
+**What I checked.**
+- **Scripts.** [compare_wind_ticks.py](tests/ReleaseChecks/compare_wind_ticks.py) on both series and [analyze_wind_10e.py](tests/ReleaseChecks/analyze_wind_10e.py) on the balance folder reproduce every figure in both handoffs.
+- **Build and pure checks.** Steps and ConsumerSmoke built clean in Release with no warnings. 13,810 pure checks passed. `git diff --check` is clean across the three commits. No `src/` file changed.
+- **Provenance.** The balance, slider, control, DBH and VFE files were written during the passing runs `3ltcktlj`, `n2t9ari5`, `95heu3xa`, `paormz83` and `ue93s3nl`.
+- **Fixtures.** The three seeds are new. All three strong monsoon tiles have the same summer score, 0.9443, because the picker takes the maximum.
+- **Game runs.** I did not rerun them.
+
+**Performance (Codex).**
+- **Direct cost is the usable Gate C number.** About 42.7 ns per call at 10% and 30%, 2.1 ns with wind off, and 0 bytes. If the hook runs once per map per tick from `WindManagerTick`, that is about 0.3% of the 13.1 µs one-map tick. I did not confirm the call count against the game's code.
+- **Whole-tick deltas are noise, as Codex says.** Balanced against off is +0.364 µs on one map and +0.282 µs on three, but hook cost should grow with map count. 30% shows +0.031 µs on one map at the same direct cost as 10%. The fixture is nearly empty, so 1% is only 0.13 µs.
+- **Carry forward to the release gate.** Local Weather with wind off was slower than absent in 4 of 4 one-map rounds (+2.19% median). That is weather cost, not wind, and the 1% goal for the whole mod is still unresolved.
+- **Nit.** `wind-cost.feature` is tagged `@wind-hook`, so a tag run of `@wind-hook` also runs the cost scenario.
+
+**Balance and equipment (Antigravity).**
+- **Run record.** The evidence folder holds 15 launches, and 9 of them failed. The handoff mentions one.
+  - 6 failed balance attempts (15:05–15:12) all failed in the live turbine part. The errors were the reloaded turbine missing, the PowerNet not connecting, and a null reference. None was a measurement assertion. They look like harness development, but the code was committed only once, so the passing code cannot be compared with the failing code.
+  - 1 absent run failed on a doubled output path, and 1 DBH run failed with no message recorded.
+  - **1 `core/wind-hook` run failed with "Expected regional wind inputs."** On the same world and tile, `TileWindFactor.TryGetScores` returned false. That happens only when there is no root surface or `PlanetsmithClimateCache.IsValid` is false. In play, the hook would then be neutral without any warning. This regression passed at 10c, Gate B and Codex's 10e run. One failure is not enough to call it transient.
+- **Ceilings.** These follow the roadmap: paired against wind off, with absent reported separately. The check cannot fail while the factor stays within 1 ± k, so it guards the code rather than adding evidence.
+- **Battery shortfalls are bigger than the medians show.** Across the 25 default-noise sites, Balanced adds up to 66 hours a year of shortfall at a 1,000 W load (Clear) and removes up to 110 at 1,200 W. Extreme ranges from +230 to −280 hours. About 9 sites get worse and 10–16 get better. These figures come from the offline `SimulateBattery` model. The one live PowerNet run had no shortfall, so the shortfall branch was never compared with the game. The model also serves part of a load that the game would switch off.
+- **Monsoon on fresh worlds.** On world 02 in changing weather, the Balanced spread is 2.72 points and the 30% spread 7.26, under 3.0 and 8.0. The other two worlds pass. This confirms the miss the owner accepted at Gate B on new seeds. These are full three-score spreads, not 10d's isolated increments.
+- **Compared with vanilla.** With wind off, Local Weather's rain already changes turbine energy by a median +2.46% (up to +5.93%). Balanced therefore spans −3.48% to +11.36% against absent, and Extreme −11.19% to +22.92%. The paired ceiling holds by its definition. Even so, "vanilla with a 10% flavour" is beaten by up to 11.4% at one site, counting the weather.
+- **Reliability bands.** The recommendation to omit them stands, because omitting is the roadmap default. The test is weak, though. The predictor uses the measured annual change as its input and scores quadrum results against an annual prediction. That shows this predictor fails, not that bands can't work.
+- **Coverage gaps not listed in the handoff.** Only 1 of 25 sites is southern. Every strong monsoon fixture sits near 18°N with Exposure 1. DBH and VFE used one world. VFE Power ran its 1.6 assembly on 1.7.
+
+**Gate C recommendation (the owner decides).** Keep wind speed, once the regression below passes. The direct cost is about 0.3% of a tick and allocates nothing. The effect is modest at Balanced: median +2%, a −3.9% to +5.4% range in changing weather, and a quadrum swing of about 3 points at monsoon sites. Batteries are where players will notice it most. At Realistic and Extreme it is clearly noticeable. The owner has already moved larger effects to storms. The hook stays dormant until the owner decides.
+
+**Before Gate C.**
+1. Rerun `core/wind-hook` windowed at least 5 times. If "Expected regional wind inputs" comes back, find when `PlanetsmithClimateCache` becomes valid after a new game and fix the readiness order before turning the hook on.
+2. Add the missing run record to Antigravity's section: 15 launches and 9 failures with their causes.
+3. Optional: check `SimulateBattery` against a live PowerNet shortfall at one site before quoting shortfall hours to players.
+
+<a id="10e-wind-hook-rerun"></a>
+#### 10e · Before Gate C, item 1 · 5/5 passed · 17 December 2026 · Codex
+
+“Expected regional wind inputs” from `pickle-ndovs7ns` **did not reproduce**. Each windowed RimWorld 1.7.5041 rev1065 process passed the single scenario on its first attempt, including both strengths and save/reload. All five exited 0 with no skips, flakes, logged errors or exceptions. The original failure does not distinguish an unavailable root surface from an invalid climate cache. These runs cannot establish its cause.
+
+- Ran `zsh .local/wind/10e-rerun/run.sh core/wind-hook core/wind-hook core/wind-hook core/wind-hook core/wind-hook` at `ef8b5a3`. The local copy of the 10e balance launcher retained its Workshop links and skipped unrelated profile copies. Game arguments matched the failed launch except for fresh report paths (`wind-hook.feature`, fast, seed 5122, 25 minutes, 1200 seconds per scenario).
+- Unchanged `.local/wind/core` order was Harmony → Core → Planetsmith → RimLogging → Pickle → Local Weather, no DLC. World `local-weather-parity-beta`, 30% coverage, normal rainfall and temperature, tile 53393. Steam API initialization warned on all five reruns, unlike the original launch. Planetsmith loaded and Local Weather initialized once per process.
+- Under `.local/wind/10e-rerun/pickle/`, see `stdout.log` and `pickle-reports/summary.json` in `pickle-njpe83ha`, `pickle-6xdjdrij`, `pickle-m55amdbu`, `pickle-f3_rfuik` and `pickle-k970ukyq`.
+- Only this plan and `CHANGELOG.md` changed in Git. No runtime or test changes. Wind remains dormant. The separate run-record follow-up (item 2) remains open. Gate C belongs to the owner.
+- *Note added by Claude at Gate C:* Antigravity closed item 2 later the same day in `e3bf496`.
+
+#### Gate C · decided · 17 December 2026 · owner
+
+**Wind speed: kept.** The owner accepted [Claude's recommendation](#review-of-10e--measurements-accepted-one-regression-flake-to-close-before-gate-c--17-december-2026--claude). The direct hook cost is about 0.3% of a one-map tick with no allocation. The effect is modest at Balanced and clearly noticeable at Realistic and Extreme. Presets stay Gentle 5%, Balanced 10%, Realistic 20% and Extreme 30%.
+
+**Before Gate C, checked by Claude.**
+- **Item 1 closed.** [Five fresh windowed Core launches](#10e-wind-hook-rerun) passed. Claude read all five `summary.json` files: each 1/1, no skips or flakes.
+- **Item 2 closed.** Antigravity's run record lists all 15 launches. Two causes were checked against `messages.ndjson`: the `core/wind-hook` failure in `pickle-ndovs7ns` and the DBH pipe overlap in `pickle-tp2l86we`. The DBH run did record a message, which corrects the review.
+- **Planetsmith 2.3 note of 16 December closed.** The [1.7.5041 Core regression](#rimworld-175041-core-regression--passed--17-december-2026--claude) ran on Planetsmith 2.3.1, and every 10d and 10e run since used 2.3.1.
+
+**Accepted deferrals.**
+- **Cause of "Expected regional wind inputs" unknown.** In play the hook would fall back to neutral without a warning. 10f-1 adds a one-time warning when `TileWindFactor.TryGetScores` fails while wind is on, so a recurrence is visible in player logs.
+- **Battery model not checked against the game (item 3).** Do not quote shortfall hours to players until `SimulateBattery` is compared with a live PowerNet shortfall.
+- **Reliability bands omitted** in 10f, as the roadmap default. The 10e test showed only that its predictor fails.
+- **Monsoon spread below the bar on fresh world 02** (2.72 and 7.26 points). This repeats the miss accepted at Gate B.
+- **Whole-mod 1% tick target** is still unresolved and carries to the release gate. The gap is weather cost, not wind.
+- **Coverage gaps carried to 10g:** only 1 of 25 sites is southern, DBH and VFE Power ran on one world, VFE Power ran its 1.6 assembly, and there is no Windows run.
+
+**Next.** 10f-1 settings migration and API sample (Claude, reviewed by Codex), and 10f-2 Weather tab wind (Codex, reviewed by Claude). They may run in parallel in separate worktrees. The hook stays dormant until 10f-1 adds the settings; existing installations keep wind off.
+
+<a id="10f-1-settings"></a>
+#### 10f-1 · Settings migration and API sample · 17 December 2026 · Claude
+
+**Core passed, Codex review pending.** Branch `10f-1-wind-settings` in the sibling worktree `../planetsmith-local-weather-10f1`, from `dbef847`. Earlier groups checked first: `main` matched `origin/main`, no open PRs, Gate C deferrals recorded. Ran alongside Codex's 10f-2, which merges with this branch without conflicts in the code.
+
+**How a fresh installation is identified · owner decision, 17 December 2026.** Fresh means no Local Weather settings file and no `.rws` in the saves folder whose `<modIds>` lists `iamkifojp.planetsmithlocalweather` (with or without `_steam`). Only then does wind start on. A file without the `regionalWind` key, an unreadable settings file, or a failed check keeps it off. After deciding, the mod writes the settings file, so later versions never have to guess. Reason: RimWorld writes the file only when the settings window closes, so a missing file alone cannot tell a new player from one who never opened settings. The owner chose the save scan over treating every missing file as fresh.
+
+**Changes.**
+- [Settings](src/Settings/LocalWeatherSettings.cs): `regionalWind` (the opt-in) and `windStrength` (k), both always written. Presets set k to 5/10/20/30%, API-only to 0. The slider makes Custom. The opt-in is outside the `Preset` comparison, and `ApplyPreset`, `ResetAll`, the section reset and reloading a named preset never change it. Unreadable strengths use 10% and are clamped to 0–30%.
+- [Startup](src/Bootstrap/LocalWeatherMod.cs) runs the first-run rule once and logs the result.
+- [TileWindFactor](src/Game/TileWindFactor.cs): strength comes from settings. `Strength` remains as an unsaved test override with `ClearOverride()`. `ActiveStrength` is unchanged as the seam the hook and 10f-2 read, with API-only still 0 and no extra work when wind is off. One warning per session when a map on the root surface has no inputs, naming which check failed: root surface not found, climate cache not valid, or both (Gate C deferral). Orbit and other layers are judged by the tile's own layer and stay quiet.
+- [API](src/Api/LocalWeatherAPI.cs): `TryGetWind(Map)` returns `WindSample` with the prevailing "from" bearing and its availability, whether regional wind is on, whether the tile has regional inputs, the intended factor at the sample tick, and the observed map speed in game units. Capability bits `Wind` and `RegionalWind` are added. `ApiVersion` stays 1. An ILSpy diff of the public API types between `dbef847` and this build shows only the new method.
+- [Settings window](src/UI/WeatherSettingsWindow.cs) and [English keys](Mod/Languages/English/Keyed/LocalWeather.xml): a Regional wind checkbox, and an Advanced strength slider with a reset.
+- Tests: [settings round trips](tests/Pickle.Steps/WeatherSettingsSteps.cs) (fresh, legacy, missing key, Custom 17% and 0%, API-only, opt-in both ways through every preset and Reset All, out-of-range and unreadable strengths, the first-run rule on scratch folders including a 2,000-mod list and `_steam`), and [live settings and `TryGetWind`](tests/Pickle.Steps/WindHookSteps.cs) at every rung, Custom, API-only and opted out, with direction against Terrain's octant, and the warning's causes. Four base-wind tests now set the override to 0 explicitly, because a fresh profile would otherwise have wind on. A [hook after every scenario](tests/Pickle.Steps/WindOverrideHooks.cs) clears the override, so later scenarios read the settings again.
+
+**Checks.** Release builds of runtime, steps and ConsumerSmoke: 0 warnings. 13,810 pure checks passed. `git diff --check` clean. Windowed RimWorld 1.7.5041 rev1065, Harmony → Core → Planetsmith 2.3.1 → RimLogging → Pickle → Local Weather, seed 5122, runner `.local/wind/10f-1/go.sh`, which points the `RimWorld.app/Mods` link at the worktree and restores it:
+- `fresh/smoke` (no settings file, no saves): passed, logged `First run: Fresh`, wrote `regionalWind True`. [Report](.local/wind/10f-1/pickle/pickle-0i0ykfdg/pickle-reports/summary.json)
+- `existing/smoke` (no settings file, Core saves that list the mod): passed, `ExistingSaves`, wrote `False`. [Report](.local/wind/10f-1/pickle/pickle-d7yduteo/pickle-reports/summary.json)
+- `core/wind-hook`: passed. [Report](.local/wind/10f-1/pickle/pickle-fwyi84g5/pickle-reports/summary.json)
+- `core/settings`: the first run (`pickle-jii6v74k`) failed because a test case fed `<regionalWind>abc</regionalWind>`, and the game's own parser logs an error for that. Removed that case. The value read back was not checked. The rerun passed. [Report](.local/wind/10f-1/pickle/pickle-38s2kplm/pickle-reports/summary.json)
+- After review fixes (warning causes, override clearing, `HasRegionalInputs`), `core/wind-hook` and `core/settings` passed again: [wind-hook](.local/wind/10f-1/pickle/pickle-xa18eor2/pickle-reports/summary.json), [settings](.local/wind/10f-1/pickle/pickle-3iqif6h9/pickle-reports/summary.json).
+- No errors and no Local Weather warnings in any stdout. The Core profile's legacy settings file migrated to `regionalWind False`, and the settings test restored it exactly.
+
+**Not covered.** The warning's decision is tested, but the log line itself has not fired live, because valid climate never triggers it. The ConsumerSmoke present/absent runs were not repeated. API compatibility rests on the public-surface diff and a clean consumer build. Not run: the base-wind tests touched only by the override pin (survey, trial, atmosphere, 10e balance), because their strength was already 0. Not covered: Odyssey, Windows and the full §8 matrix, which go to 10g.
+
+**Merge note.** The code merges cleanly with `codex/10f-2`. This plan and `CHANGELOG.md` conflict, because both sections sit at the same place and the delegation rows are adjacent. Keep both sides.
+
+**Next.** Codex reviews 10f-1. Claude reviews 10f-2. Then merge both into `main`, rerun `weather-tab` with migrated and fresh settings, and the owner checks Gate D.
+
+<a id="review-10f1"></a>
+#### 10f-1 review · 17 December 2026 · Codex
+
+**Hold for a migration fix.** Reviewed `dbef847..64d16b1`. Gate C decisions and deferrals stand. GitHub listed no open PRs or recent runs. The v1 query is additive. The scenario cleanup in WindOverrideHooks clears test overrides between scenarios.
+
+[LocalWeatherSettings.AnySaveLists](src/Settings/LocalWeatherSettings.cs#L252) treats an incomplete search as proof of absence. With no settings file, this enables wind and startup writes that choice. In a temporary .NET 10 console harness using lines 199–269 verbatim, ran `DOTNET_CLI_HOME=$PWD /opt/homebrew/opt/dotnet@10/bin/dotnet run --file probe.cs` with one .rws per case. A normal modIds list containing the package returned ExistingSaves/off. EOF after `<modIds><li>ludeon.rimworld</li>`, 1,048,576 spaces before the matching entry, and a legal `<li >` opening tag each returned Fresh/on. Read XML elements within modIds and return Unknown/off if the list cannot be checked completely. Add these cases to settings and verify Unknown leaves the settings file absent.
+
+`git diff --check main` passed. Verified the linked fresh and existing smoke logs and final wind-hook and settings summaries, each 1/1. No new game launch for this review. Rerun windowed settings and first-run smoke after the fix. At integration check fresh and migrated values before weather-tab sets its 10% override. ConsumerSmoke live coverage and the release matrix remain open.
+
+<a id="10f-1-migration-fix"></a>
+#### 10f-1 · migration fix for Codex's review · 17 December 2026 · Claude
+
+**Fixed.** [ScanSaves](src/Settings/LocalWeatherSettings.cs) replaces the text search. It reads each save with `XmlReader` (DTD prohibited, no resolver) down `savegame > meta > modIds`, and compares each `<li>` entry's trimmed text with the package ID, ignoring case and a `_steam` suffix. There are three results:
+- **Listed:** any save lists the mod, so the installation is existing and wind stays off.
+- **NotListed:** every list was read to its closing tag and none lists the mod, so the installation is fresh and wind is on.
+- **Incomplete:** at least one list ended early, was malformed or was missing, and none lists the mod. Wind stays off and nothing is written, so the next start decides again.
+
+A whitespace gap is no longer capped, because the reader streams until the list closes. One unreadable save now keeps a no-file installation off, as the owner's rule requires when the check cannot finish.
+
+**Checks.**
+- An offline .NET 10 probe of the shipped method gave the expected result in all 13 cases: the mod second in the list, a lookalike `.consumersmoke` ID, the ID only in `<modNames>`, EOF inside the list, 1 MiB of spaces before the entry, `<li >`, an upper-case `_steam` entry with whitespace, an empty list, no `<modIds>`, non-XML, a nested element, a mix of readable and unreadable saves, and a missing folder.
+- The [settings step](tests/Pickle.Steps/WeatherSettingsSteps.cs) adds the second-entry case, Codex's three cases, a missing `<modIds>`, non-XML, and a listing save beside an unreadable one.
+- Release builds of runtime, steps and ConsumerSmoke: 0 warnings. `git diff --check` clean.
+- Windowed RimWorld 1.7.5041 on the Core order as before, first-run profiles reset to no settings file:
+  - [fresh](.local/wind/10f-1/pickle/pickle-06h0bbqj/pickle-reports/summary.json) logged `Fresh` and wrote `regionalWind True`.
+  - [existing](.local/wind/10f-1/pickle/pickle-bhd27iky/pickle-reports/summary.json) logged `ExistingSaves` and wrote `False`.
+  - New [unknown](.local/wind/10f-1/pickle/pickle-p08sam6g/pickle-reports/summary.json) profile: one save cut off after `<li>ludeon.rimworld</li>`. Logged `Unknown`, and no settings file was written.
+  - [core/settings](.local/wind/10f-1/pickle/pickle-jputygxj/pickle-reports/summary.json) passed. No errors in any of these four.
+- **One intermittent failure.** The `core/settings` launch before that pass (`pickle-rvn404t5`) failed in "presets and zero custom strengths reach the live calculations", a step 10f-1 did not change, with "Sequence contains no matching element" 1 ms in and no stack trace. The new wind step before it had passed, and the colony tiles matched the passing runs. The immediate rerun with the same build passed. Cause unknown. Watch for it at 10g.
+- The Core settings file was the same after every run.
+
+**Next.** Codex confirms the fix. Then merge both branches, apply the 10f-2 test fix, rerun weather-tab with migrated and fresh settings, and the owner checks Gate D.
+
+<a id="10f-1-confirmed"></a>
+#### 10f-1 migration review passed · 17 December 2026 · Codex
+
+Confirmed `8ccf1be`. Ran `/opt/homebrew/opt/dotnet@10/bin/dotnet run --file probe.cs` in a temporary directory with LocalWeatherSettings.cs lines 199–321 and one savegame/meta/modIds fixture per run. All six passed. EOF after the Core entry gave Unknown/off. A 1 MiB gap before the ID, a spaced li tag, a normal ID and a second-entry Workshop ID gave ExistingSaves/off. Core alone gave Fresh/on. `git diff --check a25bc50` passed.
+
+Verified the four linked passing Pickle summaries, startup logs and profile files. Unknown wrote no settings file. No new game launch. The earlier intermittent settings failure remains for 10g. Migration blocker closed. After integration check both profiles before the Weather tab test overrides strength, then proceed to owner Gate D.
+
+<a id="wind-tab-10f-2"></a>
+#### 10f-2 · Weather tab wind · 17 December 2026 · Codex
+
+**Core passed, Claude review and owner Gate D pending.** Started at dbef847 in the separate codex/10f-2 worktree. Checked §5, Gate C, the reader, factor and live patch, Git and GitHub (no open PRs or recent runs listed). Earlier decisions and Gate C deferrals stand.
+
+[WeatherTab](src/UI/WeatherTab.cs) aligns selected and pinned [wind details](src/UI/WindTab.cs) above the charts. [English keys](Mod/Languages/English/Keyed/WindTab.xml) explain turbine implications without reliability or battery estimates. Direction follows Terrain, exposure follows the saved-precision hook. Landing shows seasonal endpoints because the starting date depends on the eventual site. During play the tab also shows today's variable factor and each loaded surface map's own observed speed. No Terrain, settings, gameplay or API changes.
+
+[Tab steps](tests/Pickle.Steps/WeatherTabSteps.cs) check off, open water, missing tile, preview versus live speed and hook parity. Core 1.7.5041 rev1065, windowed 1280×820, Harmony, Core, Planetsmith 2.3.1, RimLogging, Pickle, Local Weather. Private app copy and profile in this worktree. Seed local-weather-parity-beta, normal 30% plus 100% direction globe. Balanced with test strength 10%, tiles 100797 (7.15° N, 18.66° W) and 26758 (17.52° N, 21.78° W). Commands from the worktree root:
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release -p:PlanetsmithDir=../planetsmith/Mod/1.7/Assemblies
+for feature in weather-tab wind-direction; do
+  python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game .local/RimWorld.app/Contents/MacOS/RimWorld --profile .local/core --reports .local/pickle --filter "$feature.feature" --seed 5122 --minutes 15 --scenario-seconds 600
+done
+```
+
+Release build clean, 14 English keys verified. [First tab run](.local/pickle/pickle-9jh56gtv/pickle-reports/summary.json) 1/1. Moved live speed below common rows for alignment and added the water assertion. [Final tab](.local/pickle/pickle-4puob8p5/pickle-reports/summary.json) 1/1, [screenshots](.local/pickle/pickle-4puob8p5/pickle-reports/screenshots/) at 100/125/150% comparison before and after landing. [Direction](.local/pickle/pickle-sstiw8q6/pickle-reports/summary.json) 3/3 including legacy, both hemispheres and reload. All exited 0, no skips, flakes or logged errors. Unrelated Workshop metadata and shutdown allocation warnings in stdout.log beside each report directory.
+
+**Next.** Claude reviews 10f-2 and owner checks Gate D visually. Integrate with 10f-1 on main and rerun weather-tab with migrated and fresh settings. This branch exercised the existing test strength only. Equipment, performance, Windows and DLC coverage remain with 10g.
+
+<a id="review-10f2"></a>
+#### 10f-2 review · passed, one integration fix · 17 December 2026 · Claude
+
+**Verdict.** Meets every 10f-2 criterion: prevailing "from" direction, live speed in game units, upwind reason (belt and open water), pinned comparison and keyed English. No reliability or shortfall figures are shown, as Gate C requires. No code defect blocks the merge. One test fix is due when it is merged with 10f-1, and four wording points go to the owner at Gate D.
+
+**What I checked.** Read `dbef847..80d019f`. The seasonal endpoints are correct: `CombineSeasonal` is linear in the phase and Monsoon's winter score is 0, so −1 and +1 give the lowest and highest factor. "Today" uses the same tick and factor as the hook, and the test asserts this against `ForMap`. Drawing reads the tile each frame but caches the text. The work is bounded: six neighbours and no heap state. Codex's reports `pickle-9jh56gtv`, `pickle-4puob8p5` and `pickle-sstiw8q6` passed with 0 errors, and the screenshots at 100% and 150% match the code. `codex/10f-2` merges into `10f-1-wind-settings` with conflicts only in this plan and `CHANGELOG.md`. In a throwaway merge of `64d16b1` and `80d019f`, runtime and steps built with 0 warnings. Windowed RimWorld 1.7.5041 on the Core profile passed [`weather-tab`](.local/wind/10f-1/pickle/pickle-jh352vqp/pickle-reports/summary.json) 1/1 and [`wind-direction`](.local/wind/10f-1/pickle/pickle-vq_3jq0l/pickle-reports/summary.json) 3/3, with 0 errors. These paths are in the main checkout. The Core settings file was unchanged afterwards.
+
+**Fix at integration.**
+1. [WeatherTabSteps](tests/Pickle.Steps/WeatherTabSteps.cs) saves `TileWindFactor.Strength` and restores it. Under 10f-1 the getter returns the settings value when no override is set, so the restore pins an override until the scenario ends. Save and restore `TileWindFactor.Override` instead. Also check, with the override cleared, that the tab follows the saved setting: off for a migrated profile, Balanced 10% when opted in. Codex's own handoff and its 10f-1 review ask for the same check.
+
+**For the owner at Gate D.**
+2. **Off text.** With 10f-1, every existing installation starts with wind off, so most current players will read "Regional wind adjustment off" with no hint where to change it. Suggest "Regional wind is off. Turn it on in Local Weather's mod settings."
+3. **Belt label from the sign alone.** The belt score passes through zero near 11°, 19°, 38° and 84°. Tiles there read "Stronger" or "Weaker wind belt" for an effect near 0%. Suggest "Neutral" below about |0.1|.
+4. **Season split for a weak monsoon.** At 31.6° N the tab shows "−1.0% in winter, +0.9% at peak monsoon" while the rain row above says "Wet and dry seasons uncertain". Suggest showing one year-round value when the two ends differ by under about 1 point. A value that rounds to zero prints as "+0.0%".
+5. **Plain words.** "Base speed" and "game units" follow the plan, but the owner wants this to read like a weather forecast at site selection. The prevailing direction also repeats Terrain's wind line, which the criteria require. Both are Gate D judgements.
+
+**Next.** Fix 10f-1 for Codex's review finding (incomplete save headers). Merge both branches, apply item 1, rerun settings, first-run smoke and weather-tab with migrated and fresh settings. Then the owner checks Gate D.
+
+<a id="10f-integration"></a>
+#### 10f integration · passed, Gate D open · 17 December 2026 · Claude
+
+**Merged on `main`.** The owner approved the merge after both reviews passed. `10f-1-wind-settings` (through Codex's confirmation `33e44b3`) and `codex/10f-2` (through `88cdd03`) were merged with `--no-ff`. Only this plan and `CHANGELOG.md` conflicted, and both sides were kept. Not pushed.
+
+**10f-2 review item 1 applied.** [WeatherTabSteps](tests/Pickle.Steps/WeatherTabSteps.cs) now saves and restores `TileWindFactor.Override` and every settings field. Before setting its 10% override, it clears the override and checks that the tab follows the saved choice. Then it checks: opted out at Extreme shows off, opted in at Balanced uses 10%, and API-only shows off.
+
+**Checks.**
+- Release builds of runtime, steps and ConsumerSmoke: 0 warnings. 13,810 pure checks passed. `git diff --check` clean.
+- Windowed RimWorld 1.7.5041 Core, run from the main checkout with its own Mods link:
+  - [core/weather-tab](.local/wind/10f-1/pickle/pickle-qwpu8ttp/pickle-reports/summary.json): migrated profile. The tab read regional wind off before and after landing.
+  - [fresh/weather-tab](.local/wind/10f-1/pickle/pickle-lslp_niw/pickle-reports/summary.json): the profile that first ran as fresh. The tab read on at Balanced 10% at both stages, and its screenshots show that.
+  - [core/settings](.local/wind/10f-1/pickle/pickle-31nuf7gy/pickle-reports/summary.json) and [core/wind-hook](.local/wind/10f-1/pickle/pickle-anizoxzy/pickle-reports/summary.json): passed.
+  - All 1/1, with no errors or Local Weather warnings. Both profiles' settings files were unchanged afterwards.
+
+**Open.**
+- **Gate D (owner).** Check the Weather tab visually and decide the four wording points in [the 10f-2 review](#review-10f2).
+- **Carried to 10g:**
+  - the intermittent `settings` failure;
+  - a live ConsumerSmoke run;
+  - the warning's log line firing live;
+  - the other wind features (touched only by the override pin);
+  - Odyssey, Windows and the full §8 matrix.
+- **Worktrees.** `../planetsmith-local-weather-10f1` and Codex's `codex/10f-2` worktree can be removed once the owner agrees.
+
+<a id="gate-d-wording"></a>
+#### Gate D wording · all four review points changed · 17 December 2026 · Claude
+
+The owner asked for all four [10f-2 review](#review-10f2) wording points to be changed. Files: [WindTab](src/UI/WindTab.cs), [English keys](Mod/Languages/English/Keyed/WindTab.xml) and [tab steps](tests/Pickle.Steps/WeatherTabSteps.cs).
+
+1. **Off.** "Regional wind is off. Turn it on in Local Weather's mod settings."
+2. **Belt band.** A score under 0.10 either way reads "Between wind belts". Otherwise "In a windy belt" or "In a calm belt".
+3. **Weak season.** One figure for the year unless winter and summer differ by at least 1 percentage point. The figure is the midpoint, which is the year's average because the seasonal term is linear in phase. Changes that round to 0.0% read "as normal". Today's line shows only with a split.
+   - At 31.6° N the two seasons still differ by 1.9 points, so the split stays. It now says "in summer" instead of "at the height of the monsoon", so it no longer contradicts "Wet and dry seasons uncertain". The rain row uses a different test (rain settings and sampling), so the wind split is not tied to it.
+4. **Plain words.**
+   - "Wind usually blows from the east", with keyed full direction names, in place of "Prevailing wind from E". The direction stays because 10f-2's criteria require it.
+   - "Wind comes in off the sea" or "Wind comes over land".
+   - "Wind 1.6% weaker than normal all year" in place of "Base speed".
+   - "Wind on the map now: 0.38 on the game's wind scale" in place of "game units".
+   - Turbine note: "Stronger wind means more power from wind turbines over a season. Calm spells and each turbine's maximum output still apply."
+
+**Checks.**
+- The tab steps compare against keyed text instead of English fragments. They add direct checks for the band, the one-point split rule with tie-free values, "as normal" rounding, unknown direction and the off message.
+- Release builds: 0 warnings.
+- Windowed Core [weather-tab, migrated profile](.local/wind/10f-1/pickle/pickle-ns9_su41/pickle-reports/summary.json) and [fresh profile](.local/wind/10f-1/pickle/pickle-7nn9elzr/pickle-reports/summary.json) passed. The fresh profile [passed again](.local/wind/10f-1/pickle/pickle-rk8osyhi/pickle-reports/summary.json) after the "in summer" change. No errors. Profile settings unchanged.
+
+**Next.** The owner checks the tab for Gate D. Simplified Chinese and Japanese follow later, per the owner's translate-last rule.
+
+#### Gate D · passed · 17 December 2026 · owner
+
+The owner checked the reworded Weather tab, using the [screenshots from `pickle-rk8osyhi`](.local/wind/10f-1/pickle/pickle-rk8osyhi/pickle-reports/screenshots/), and passed it with no changes. 10f is complete.
+
+**Carried to 10g:**
+- the intermittent `settings` failure (`pickle-rvn404t5`);
+- a live ConsumerSmoke run;
+- the missing-inputs warning firing live;
+- rerunning the other wind features, touched only by the test override pin;
+- the Gate C deferrals;
+- Odyssey, Windows and the full §8 matrix.
+
+Simplified Chinese and Japanese follow later, per the owner's translate-last rule.
+
+**Housekeeping.** The `10f-1-wind-settings` and `codex/10f-2` branches and their worktrees were removed after merging. Codex's Pickle reports from its worktree were kept under `.local/pickle/` in the main checkout, so the [10f-2 links](#wind-tab-10f-2) still resolve.
+
+**Next.** 10g regression gate (Antigravity, with Claude recording evidence and gaps).
+
+<a id="10g-regression-gate"></a>
+#### 10g · Regression gate · passed, awaiting Claude review · 17 December 2026 · Antigravity
+
+**Verdict.** Passed with zero runtime (`src/`) edits. All 5 Release builds are clean (0 warnings, 0 errors), all 13,810 pure climate checks pass, `weather_sanity.py` reproduces the baseline, both production boots without Pickle pass, and all 55 final windowed Pickle launches (out of 57 total launches, with 2 test-only bugs caught, fixed and re-verified) pass with zero unexpected errors. Awaiting Claude's review, documentation/evidence pass (`docs/API.md`, `docs/COMPATIBILITY.md`, `docs/TEST_RESULTS.md`), and **Gate E** (owner accepts Task 10).
+
+**Prerequisite check.** Tasks 01–09, 12a–12c.1, and 10a–10f (including Gates A–D) are complete and owner-accepted. `main` matched `origin/main` at `cf73839`, `gh pr list --state open` listed no open PRs, 10f branches and worktrees were removed, and the owner's two untracked design files remain untouched.
+
+**Test-only changes (zero `src/` edits).**
+- [WeatherSettingsSteps.cs](tests/Pickle.Steps/WeatherSettingsSteps.cs): added a `UnityData.IsInMainThread && PlanetsmithClimateCache.IsValid && Find.Maps.Count == 3` precondition in `CheckTuning` to diagnose any recurrence of `pickle-rvn404t5`.
+- [ReleaseMatrixSteps.cs](tests/Pickle.Steps/ReleaseMatrixSteps.cs): added Odyssey orbit and pocket regional-wind neutrality (`!TryGetWind`, `ForMap == 1f`, `MissingInputsReason == null`, live `WindManagerTick()`) to `AssertOrbitAndPocketNeutral`; updated `ApplyStudyPreset` to include `WeatherCapabilities.Wind` and active `RegionalWind` (test-only fix after `pickle-xune1wc3`).
+- [wind-hook.feature](Mod/Pickle/Features/wind-hook.feature) and [WindHookSteps.cs](tests/Pickle.Steps/WindHookSteps.cs): added a second `@wind-hook` scenario verifying multiple surface maps, disabled wind (`RegionalWind = false` bit-for-bit vanilla), and world switching (`local-weather-10g-switch`).
+- [WindTrialSteps.cs](tests/Pickle.Steps/WindTrialSteps.cs): moved `TileWindFactor.Strength = 0f` before sampling `control` so the prototype test stays neutral on fresh profiles where regional wind defaults on (test-only fix after `pickle-0uz87mri`).
+- [OptionalClimate.cs](tests/ConsumerSmoke/OptionalClimate.cs): kept the existing v1 `OptionalClimate.AnnualRainfall` binding unchanged and added an isolated `[MethodImpl(MethodImplOptions.NoInlining)]` `OptionalWind` binding checking `WeatherCapabilities.Wind | RegionalWind` and `TryGetWind`.
+- [ReleaseBenchmarkSteps.cs](tests/ConsumerSmoke/ReleaseBenchmarkSteps.cs): added `TryGetWind` verification to `AssertLocalWeatherOnMaps` (add-to-save) and `AssertClimateUnavailableOnMaps` (legacy Core-only save, ticking `WindManagerTick()` twice so the one-time missing-inputs warning fires live once).
+
+**Environment & builds.** macOS arm64, RimWorld `1.7.5041 rev1065` (windowed `1280×820`), Harmony `3.0.5.0`, Planetsmith `2.3.1` (`3773634615`), RimLogging (`3733484696`), Pickle (`3791648678`), seed `5122`. All 5 Release projects built with `/opt/homebrew/opt/dotnet@10/bin/dotnet` (`--disable-build-servers`): 0 warnings, 0 errors. `Mod/1.7/Assemblies/` contains only `LocalWeather.dll`. All 10g profiles and artifacts are isolated under `.local/wind/10g/`, leaving prior `.local/wind/10a`–`10e-balance` evidence untouched. Verified zero leftover temporary symlinks in `RimWorld.app/Mods/` after completion.
+
+**Key 10g results.**
+- **Production boots without Pickle (`.local/wind/10g/prod_boot.py`):** `prod-control` (0 inits, 0 errors) and `prod-fresh` (1 init, `First run: Fresh. Regional wind is on.`, `<regionalWind>True</regionalWind>` written, 0 errors).
+- **First-run migration & 5× `settings.feature`:** `first-fresh` (`pickle-ihrkhsvi`) wrote `<regionalWind>True</regionalWind>`, `first-existing` (`pickle-71v88g9j`) wrote `<regionalWind>False</regionalWind>`, `first-unknown` (`pickle-cf8h9_z_`) left the settings file absent. Five consecutive fresh launches of `core-fresh/settings.feature` (`pickle-pqelql8o`, `pickle-zln4vd23`, `pickle-iydt3u37`, `pickle-mbzw1fxz`, `pickle-lu8wfdat`) passed **5/5** with 0 intermittent failures.
+- **Core full regression & migrated Weather tab:** 11/11 Core suite (`pickle-63_u5943`), `season-notices` 3/4 with 1 expected skip (`pickle-xittio36`), `wind-hook` 2/2 (`pickle-hzefl0nf`: multi-map `tile 53393 (1.0115) vs tile 0 (0.9577)` and world-switch `tile 0 (1.0109)`), `wind-direction` 3/3 (`pickle-q9hb32tg`), `wind-cost` 1/1 (`pickle-jkv4b5ob`: 0 B allocated across all 24 batches; ~4.6 ns/call off, ~52 ns/call at 10% and 30%), `@weather-fixtures,@wider-presets` 2/2 (`pickle-5rdjqncq`, after fixing `ApplyStudyPreset` from `pickle-xune1wc3`), and `core-migrated/weather-tab` 1/1 (`pickle-4mikfn6m`).
+- **Override-pinned wind features (Gate D carried item):** `wind-trial` 1/1 (`pickle-bcpvp1l1`, after fixing pin order from `pickle-0uz87mri`), `wind-survey` 3/3 (`pickle-lcemogr6`), `ao/wind-atmosphere` 1/1 (`pickle-4tz66cfn`), `@wind-10e-balance` 1/1 (`pickle-5_v12utt`), `dbh/@wind-10e-dbh` 1/1 (`pickle-3v2vm02s`), and `vfepower/@wind-10e-vfe` 1/1 (`pickle-wpqclb6k`).
+- **Independent `ConsumerSmoke` (Gate D carried item):** `consumer-present` 1/1 (`pickle-1cnzgapr`) and `consumer-absent` 1/1 (`pickle-ws7vhxxt`) passed with both v1 `OptionalClimate` and `OptionalWind`.
+- **§8 Settlement parity (including Planetsmith - Settlements Addon `3856908241`):** All 8 launches (`pickle-0ce8qsr9`, `u7qocc06`, `0_p627ie`, `5age65v5`, `sfq9bo31`, `vx1roxlh`, `nm89fpxw`, `v35itv6s`) and all 5 `compare_parity.py` comparisons passed **100% bit-for-bit** across Core, Location Matters (default and zeroed `TemperateForest`), and Planetsmith - Settlements Addon 1.0.1 (`npc=94/95/101`, `dayNightChange=1.046`, Regional Wind ON).
+- **§8 Save lifecycle & live missing-inputs warning:**
+  - `legacy-core` (`pickle-q73lxc6w`) → `legacy-continue` (`pickle-v46vggw8`): neutral modifiers and `TryGetWind` (`HasRegionalInputs == false`), and the one-time warning `[Planetsmith Local Weather] Regional wind has no inputs for surface tile 0: Planetsmith climate cache not valid.` fired **exactly once** in `stdout.log`, 0 errors.
+  - `perf-absent` (`pickle-ulq4cp66`) → `add-to-save` (`pickle-iw1n2z75`): `rain=True, fog=True, temperature=True, windActive=True` across all 3 maps before and after reload.
+  - `removal-present` (`pickle-q1y39cri`) → `removal-absent` (`pickle-k5hy55mp`): save XML `local-weather-removal.rws` references `iamkifojp.planetsmithlocalweather` ONLY in `<modIds>` (zero custom components or saved wind state); continuation passed with 0 errors.
+  - `lm-present` (`pickle-jyzpuubb`) → `lm-absent` (`pickle-jatgvogw`) and `odyssey-fresh` (`pickle-0mg2rruf`, orbit & pocket wind neutral with **0** missing-inputs warnings) → `odyssey-absent` (`pickle-d_mox0va`): all passed with 0 errors.
+- **§8 DLC matrix (fresh profiles, Regional Wind ON):** Odyssey 5/5 (`pickle-8_i6o223`), Anomaly 2/2 (`pickle-3mqtv4fn`), All 5 DLCs 3/3 (`pickle-bi896bc8`), Royalty-only 3/3 (`pickle-5sved7zc`), Ideology-only 3/3 (`pickle-k9jk2ug5`), Biotech-only 3/3 (`pickle-qax7qp5_`).
+- **§8 Third-party compatibility & incompatible notices:** `incompat-ao` 1/1 (`pickle-mubvrbtt`), `incompat-seasonal` 1/1 (`pickle-viba62k4`), `core-fresh/incompatible-mods` 1/1 (`pickle-c8int8il`), `dbh` 5/5 (`pickle-1lmbl_q4`), `lm-dbh` 4/4 (`pickle-zl9_lds3`), `custom-pack` (Alpha Biomes + Weather Reimagined) 2/2 (`pickle-djxqfktf`), `pw` 1/2 with 1 expected skip (`pickle-924sxwh6`), `da` 1/2 with 1 expected skip (`pickle-tll92q9q`).
+
+**Complete Pickle launch record (57 launches: 55 passed, 2 test-only failures fixed and re-verified).** All directories under `.local/wind/10g/pickle/`:
+- Failed attempts (2): `pickle-xune1wc3` (`core-fresh/@weather-fixtures,@wider-presets`: `ApplyStudyPreset` expected pre-10f `WeatherCapabilities` without `Wind|RegionalWind`, fixed in `ReleaseMatrixSteps.cs`, rerun `pickle-5rdjqncq` passed 2/2); `pickle-0uz87mri` (`core-fresh/wind-trial.feature`: `WindTrialSteps.Measure` pinned `TileWindFactor.Strength = 0f` after sampling `control`, fixed in `WindTrialSteps.cs`, rerun `pickle-bcpvp1l1` passed 1/1).
+- Passing launches (55): all 55 listed above exited 0 with 1 Local Weather init on every present profile (0 on absent/legacy-core/perf-absent) and 0 unexpected errors.
+
+**Explicitly skipped runs (1-line reasons):**
+- `wind-energy.feature` (`10d` / `@wind-monsoon`): untouched by 10f-1 override pin; Gate B measurements accepted and live parity covered by `wind-hook.feature`.
+- `wind-ticks.feature`: Codex's 10e warmed whole-tick series already established repeat noise > 1% and Gate C deferred the whole-mod 1% target; 10g re-verified direct hook ns/call and 0 B allocation via `wind-cost.feature`.
+- `@weather-matrix` (R1b) & `survival-paired.feature` (R3b): `WindSpeedPatch` does not touch `CurrentWeatherCommonality` or `OffsetFromSunCycle`; live odds, tropical separation, and hourly farming were re-verified via `weather-odds`, `live-weather`, `landing-and-weather`, `daily-temperature`, `@weather-fixtures`, and `@wider-presets`.
+- `@real-pointer` (`--mode watch`): takes over OS cursor; Terrain, Weather tab, and HUD readouts are covered by `landing-and-weather`, `terrain-weather-line`, and `weather-tab`.
+- `Tilt the Planet!` (`3520836521`): not installed in Workshop on this Mac (previously verified bit-for-bit on 2.2.0 in Task 09; `WindSpeedPatch` does not touch `OffsetFromSunCycle`).
+- Windows automated run: macOS arm64 only.
+
+**Remaining gaps & next action.** Gaps carried forward: Windows automated run, `Tilt the Planet!` (uninstalled locally), whole-mod 1% tick target (deferred at R5/Gate C), offline battery shortfall model (unverified live; omitted from UI), 10e single-world DBH/VFE & 1/25 southern site & VFE Power 1.6 assembly on 1.7 (carried from Gate C), `docs/API.md` needing `TryGetWind` / `WindSample` / `WeatherCapabilities.Wind|RegionalWind` documentation, and Task 13 translations (Simplified Chinese and Japanese). **Next:** Claude reviews 10g evidence, updates `docs/API.md`, `docs/COMPATIBILITY.md`, and `docs/TEST_RESULTS.md`, and presents **Gate E (owner accepts Task 10)**.
+
+<a id="review-of-10g"></a>
+#### Review of 10g · accepted, ready for Gate E · 18 December 2026 · Claude
+
+**Verdict.** The 10g evidence holds. Claude read all 57 `summary.json` files and the counts match the record: 55 passed, and the 2 failures were test assumptions, fixed and passed on rerun. The 3 skips are the expected ones (Dynamic Atmosphere and Predictable Weather scenarios that need the other mod, and the permanent-weather case). No passing run logged a Local Weather error. The warnings that matched an error search come from the two tests that break the weather and temperature hooks on purpose to check they switch off safely. The missing-inputs warning appears once in `legacy-continue` and not at all on the Odyssey orbit and pocket maps. Claude rebuilt the three Release projects (0 warnings) and reran the 13,810 offline checks and `weather_sanity.py`. All passed, and `git diff --check` is clean. 10g changed no `src/` code. The new `@wind-hook` scenario restores settings through the existing before and after hooks, so a failed step can't leave a profile changed.
+
+**Test points fixed in this review.**
+1. **The optional wind binding now reads real maps.** Before, the consumer test checked only the capability flags and a null map through `OptionalWind`. [ReleaseBenchmarkSteps](tests/ConsumerSmoke/ReleaseBenchmarkSteps.cs) now reads every map through it and requires the same factor as `TryGetWind`. On the old Core-only save it must read 1.
+2. **The preset check no longer trusts the API's own input.** [ApplyStudyPreset](tests/Pickle.Steps/ReleaseMatrixSteps.cs) used to expect `RegionalWind` from `TileWindFactor.ActiveStrength`, the same value the API reads, so it could not catch a wrong flag. It now works it out from the saved wind choice, the strength, any test override and whether the hook is installed.
+
+**Reruns after the fixes.** Release builds 0 warnings. Windowed, saves recopied from their source profiles first:
+- [`legacy-continue`](.local/wind/10g/pickle/pickle-glszip2h/pickle-reports/summary.json) 1/1, missing-inputs warning exactly once;
+- [`add-to-save`](.local/wind/10g/pickle/pickle-r7qwl4p6/pickle-reports/summary.json) 1/1, rain, fog, temperature and wind active;
+- [`core-fresh` weather fixtures and wider presets](.local/wind/10g/pickle/pickle-07v9im91/pickle-reports/summary.json) 2/2, with `RegionalWind` expected and seen in 9 preset checks and absent in the 4 API-only ones.
+
+No errors, and no leftover mod links. The consumer present and absent runs were not repeated because `OptionalClimate.cs` did not change.
+
+**Documents.** [API](docs/API.md) now covers `TryGetWind`, `WindSample`, the `Wind` and `RegionalWind` flags, the timing table and the optional wind binding. [Compatibility](docs/COMPATIBILITY.md) and [test results](docs/TEST_RESULTS.md) record the 10g matrix, the Settlements Addon and VFE Power rows, the regional wind settings and the gaps below. The 10g changelog entry was shortened.
+
+**Left open, for the owner at Gate E.**
+- **Not yet accepted:** no Windows run, and Tilt the Planet! not rerun on Planetsmith 2.3.1 (not installed here; regional wind doesn't touch the solar offset).
+- **Accepted at Gate C, still open:** the whole-mod 1% tick target, the battery shortfall model, one-world DBH and VFE Power, VFE Power's 1.6 assembly and 1 of 25 southern sites.
+- **Watched:** the one-off `settings` failure from 10f (`pickle-rvn404t5`) didn't recur in 5 launches. Its cause is still unknown, and the new precondition will say more if it returns.
+- **Push:** pushed after Gate E (see below).
+- **Later tasks:** storms (Task 11), filters, then Simplified Chinese and Japanese (Task 13). Release stays on hold.
+
+**Next.** Owner decides Gate E: accept Task 10 and the two new gaps above.
+
+#### Gate E · accepted · 18 December 2026 · owner
+
+**Task 10 accepted.** The owner accepted the [10g evidence and Claude's review](#review-of-10g). Task 10 is complete. Regional wind ships as built: presets Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%, on for new installations and off for existing ones until the player turns it on.
+
+**Accepted deferrals.**
+- **New at Gate E:** no Windows run of the Task 10 matrix, and Tilt the Planet! not rerun on Planetsmith 2.3.1 (not installed on the test Mac; regional wind doesn't touch the solar offset).
+- **Carried from Gate C:** the whole-mod 1% tick target stays inconclusive; the battery shortfall model is not checked against the game and is not shown to players; DBH and VFE Power wind checked on one world, with VFE Power's 1.6 assembly; 1 of 25 wind sites southern.
+- **Watched:** the one-off `settings` failure from 10f (`pickle-rvn404t5`), cause unknown. The precondition added in 10g reports the state if it returns.
+
+**Pushed.** At the owner's request, `main` was pushed to `origin/main` at `2e6d1dd` on 18 December 2026, including the 10g, review and Gate E commits.
+
+**Next.** Task 11 (storms) is the next task group, then filter support, then Task 13 translation. Release stays on hold.
+
+### Wind roadmap review · 16 December 2026 · Claude
+
+**Accepted by the owner on 16 December 2026.** Review of `402f9f6` against the code, Planetsmith 2.2.0 source, the installed Workshop mods and `779c008`. The [revised roadmap](#task-10-wind-roadmap) incorporates these points. The review below records the original findings.
+
+**Owner direction.** In the owner's words:
+
+> I think our mod should follow and enhance the general strength of the Planetsmith mod, bring out its underlying structure into the local tile. Try to avoid adding too much flavour details that does not match what is being simulated in the Planetsmith overlay on the World interface. That said, a local weather mod like ours need to make sure our wind and rain simulation is compelling, immersive and believable so players won't mind paying tick tax to run Planetsmith: Local Weather.
+
+How this applies to wind:
+
+- Every wind effect should trace back to something Planetsmith simulates and shows on its world overlay: the prevailing belts, the storm track, the terrain, coastlines and rain shadow. A player who reads the overlay should be able to predict what the colony gets.
+- Drop departures that the overlay cannot explain, such as seasonal reversals, invented local wind names or gust behaviour that has no source. Live variation in 10c is acceptable only where it makes the prevailing pattern feel real. It must not become a separate story.
+- Being believable is the bar the cost has to clear. A wind change that players cannot notice in turbine output, pump capacity or the Weather tab does not justify its tick cost. Measure both in 10e, and cut any part whose effect is not worth what it costs to run.
+
+**Confirmed.**
+
+- The 10b direction formula matches Planetsmith's `WindModel.EastTangent` and `PrevailingWind`. East = normalize(c × up), north = east × c, the vector points **toward** the destination, and it is zero at the poles.
+- Aspct's guidance is already applied: `IsValid`, the saved tuning and `UNSET_SEASONAL_TEMPERATURE` in [TileClimateReader](src/Game/TileClimateReader.cs).
+- 3,777 pure checks pass. There are no open PRs. `779c008` and `402f9f6` are not pushed.
+
+**Required changes to the roadmap.**
+
+1. **Keep within §1's limits.** §1 forbids extra planetary grids, new saved weather state and background world simulation. Compute exposure on demand for each tile shown (landing selection, pinned sites, colony maps), not for the whole planet. Use one pure tile function for both the landing forecast and the live map, so the two always agree. A tile without a map must give the same answer as the map later settled on it. Live departures in 10c must be a pure function of the tick passed to `BaseWindSpeedAt`, the map's tile and a fixed seed, so a reload repeats them without saving anything. §6 has been updated to match.
+2. **Move the Atmosphere Overhaul check to 10b.** The installed Workshop build (3830470974) transpiles `WindManager.WindManagerTick` and reads map wind speed as its own ambient wind. It does not name `BaseWindSpeedAt`, so our change would flow into its airflow. A short read-only look in 10b is needed before 10c is designed. Use the public Workshop build and live behaviour only. §1 forbids the private project as a code source.
+3. **Restore the 10a follow-up.** `779c008` said to test more sites and seeds before choosing settings. Do that before 10b–10d rely on the ±10% curve. The present evidence is two tiles and one seed.
+4. **Set limits and measures first.** Before 10c, record (a) a cap on the total effect, such as annual turbine output within ±X % of vanilla at Balanced (the owner sets X, in the way temperature uses ≤1.05 °C); (b) the calm threshold, reliability bands and tolerances now in 10e; and (c) acceptance numbers for 10c and 10d.
+5. **Gusts must reach the equipment.** Turbines and DBH pumps read wind every 250 ticks, and vanilla noise already makes gusts and lulls. 10c must say whether Local Weather adds variance or only shapes the existing noise. Drop any variation faster than the equipment can register.
+6. **Count each barrier once.** Decide whether the continentality factor stays when 10d's directional exposure arrives. Both reward the coast. Prefer one model that derives from Planetsmith's structure.
+7. **Use Planetsmith's own inputs and labels.** Add `PlanetsmithClimateCache.RainShadow` as an exposure input in 10b. Our "from X" compass label must equal Planetsmith's Terrain tab line (`WindMapMode.Describe`) on every tested tile, in both hemispheres and across belt boundaries. Planetsmith's code notes a past bug that reversed every wind.
+8. **Limit the interface to what Aspct confirmed.** Use `WindModel.PrevailingWind` and `PlanetsmithClimateCache.StormTrack`. Compute east, belts and upwind sources ourselves, or ask Aspct before depending on `EastTangent`, `BeltAt`, `UpwindGraph` or `WindMapMode`. Confirm the `PrevailingWind` signature against the installed 2.2.1 DLL. This review read the 2.2.0 source.
+9. **Keep VFE Power unverified until measured.** The roadmap states that Vanilla Furniture Expanded – Power reads the same map speed, without evidence. Keep it marked unverified until 10e.
+
+**Resolution · 16 December 2026.** The owner selected ±10% for Balanced annual energy trials and fresh gameplay presets on, existing installations off until enabled, API-only off. The [revised 10a–10g sequence](#task-10-wind-roadmap) replaces the original proposal. Its trial criteria are subject to measurement. The original approval did not establish the safety of any gameplay effect.
+
+## Task 11 · Storms and temperature incidents (Active)
+
+<a id="task-11-storm-roadmap"></a>
+### Task 11 · Storm roadmap after Claude’s review · 18 December 2026 · Codex
+
+**11a active · 18 December 2026.** [Claude’s record of the owner decisions](#task-11-review-and-owner-decisions) and the [approved storm list](#task-11-storm-list) govern scope. This replaces the first proposal at `e80a25d`. The [timing and outlook decisions](#storm-timing-decisions) are approved. Remaining implementation details are proposals. Claude checked the rebuild and the owner opened 11a. Test probes only.
+
+**One release.** Include ordinary storms, winter weather, dry lightning, dust where available, settled spells, sky effects, typhoons behind a setting and Odyssey floodwater. Keep optional trials independently removable. If a required type cannot be explained by visible climate or cannot be implemented safely, withhold it and return the scope decision to the owner. Do not silently split the release. The [accepted limitations](#task-11-review-and-owner-decisions) cover hail, ice storms, freezing rain, föhn/chinook winds and landslides. No new terrain, debris physics or general building damage.
+
+#### Start with what a player can recognize
+
+Use these draft lines in 11b reports and the first tile preview. Each line needs a visible explanation and a testable local difference. Show only supported variants. Validate the map labels, signs, units, seasons and thresholds before using them. Exposure means the prevailing wind arrives across water. The track places the circulation belts. Neither indicates a moving storm by itself.
+
+| Site | Candidate Planetsmith evidence | Draft Weather tab line | What to verify |
+|---|---|---|---|
+| 1 · Afternoon thunderstorms | Warm season, humid climate, low aridity stress and local heating | “Hot, humid afternoons often end in thunder and a quick clearing.” | Rainy thunder starts by local hour, brief contrast and clearing. Test optional evening squall lines at 4b in summer, where a continental interior has warmth and moisture. |
+| 2 · Rainy season | Tuned monsoon share, coastal influence and seasonal land–sea contrast | “Moist winds bring long spells of rain in the wet season.” | Southern river coast. Distinguish bursts from steady mist and rain. Require evidence for a separate stalled-front label. Test torrential rain and both flood paths. |
+| 3 · Grey, windy rain from the sea | Bent westerlies, upwind sea and coastal exposure | “Sea winds bring grey, rainy spells here, with stronger gales in winter.” | Gradual grey onset, lingering rain and recovery. Verify winter wind before claiming gales. |
+| 4a · Snowy windward coasts | Cold seasonal temperatures, wind from open water, coastal anomaly | “Cold winds crossing the sea bring repeated snow showers.” | Gentle and hard snow bands. Withhold sea-effect attribution if open water cannot be established. |
+| 4b · Cold continental blizzards | Continentality, winter minimum, track and regional thermal contrast | “Inland winters bring sustained heavy snow, sometimes turning to blizzards.” | SnowGentle → SnowHard → eligible Odyssey Blizzard. Omit the blizzard clause on Core. Measure accumulation and travel restrictions. |
+| 5 · Dry thunderstorms | Hot inland climate, aridity, rain shadow and seasonal dryness | “Lightning near the end of the dry season can start fires before rain arrives.” | Actual dry strikes, ignitions, fire relief and worst losses. Dryness alone cannot guarantee lightning. |
+| 6 · Dust storms | Arid desert, dry upwind terrain and belt exposure | “Strong winds can sweep dust across this desert.” | Odyssey Sandstorm eligibility, visibility and duration. No dust forecast on Core. |
+| 7 · Typhoons / hurricanes | Warm ocean source, local late summer, bent trades, exposed east-facing coast and inland attenuation | “Late-summer typhoons can bring bands of heavy rain and severe winds to this coast.” | River mouth, warning, bands, core, recovery, inland weakening, water rise and optional tornado trial. |
+| 8 · Settled weather | Sheltered interior, dry belt and weak regional contrast | “Shelter favours long clear spells when turbines may slow down.” | Clear run lengths and turbine lulls. Omit the power claim if unmeasured or disabled. |
+
+**Sites and controls.** Nine colonies on one development world and the same nine roles on one untouched confirmation world, 18 total. Put at least three roles per world in the south, including 2. Require rivers at 2 and 7. Reuse the cold river at 4b for snowmelt where feasible. Fix site-selection rules before tuning. Record all nine expected outcomes at every site by season and DLC, distinguishing impossible, unlikely and coexisting types. Assert absence only where excluded. A rare vanilla draw is not evidence that a Local Weather episode occurred. Use read-only tile samples for distance, boundary and scale checks. Reuse saves across profiles. Keep §8 compatibility and lifecycle checks distinct from calibration sites.
+
+Load Planetsmith - Settlements Addon 1.0.1 (3856908241) in Task 11 profiles, including matched controls. Keep explicit addon-absent parity comparisons at the final gate. Use River and Shore overlays to locate candidates, never NPC placement to assign weather. Include a visited settlement map. No simulation on unloaded settlements. Compare Planetsmith without Local Weather, API-only, 10g behaviour with storms off and each trial. Record versions, seeds, coordinates, settings, observed hours, event counts and uncertainty. Start with §8’s 60-day smoke, then repeat seeds/years on those sites for unresolved effects. Separate forced, incident and opening periods. A deliberately staged rare event tests mechanics only.
+
+#### Work units and owner decisions
+
+One lead writes at a time on `main` under §9. The reviewer checks the scoped commit, evidence and gaps. Keep experiments in tests or dormant behind explicit trial switches. Never use a reference project as a workspace. Each gate records the owner’s choices before dependent work.
+
+| ID | Lead → reviewer | Deliverable |
+|---|---|---|
+| Before 11a | Claude → owner | Short check against the 11 decisions, timing and outlook follow-up and nine roles. Discuss unresolved choices and stop. |
+| 11a-1 | Codex → Claude | First deliver the selection/duration hook and Predictable Weather verdict. Then audit eligibility, climate sources, sky, hazards, sea flooding and SeasonalFlooding. |
+| 11a-2 | Claude → Codex | Implement both approved incompatibilities, Dynamic Atmosphere and Predictable Weather. Verify metadata, warnings and docs together. |
+| 11a-3 | Antigravity → Codex | Establish nine development fixtures, reserve the confirmation world and capture baselines. Accepted. |
+| 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A and [proportional strength](#proportional-strength). [Decisions](#temperature-decisions) and [completed review](#gate-a-review). Gate A approved on 18 December 2026. |
+| 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
+| 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
+| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
+| 11e | Antigravity → Codex | Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
+| 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
+| 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. Review any persistent state before writing it. |
+| 11g-2 | Claude → Antigravity | Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
+| 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan) after Gate E. Owner reviews each combination before the tuning freeze. |
+| 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
+| 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings, migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
+| 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [temperature whiskers](#temperature-whiskers), comparison, warnings and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
+| 11j | Antigravity → Claude | Run §8 and applicable 10g matrix once on the candidate. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
+
+#### 11a · Answer the interception question first
+
+1. **Can a scheduled stage choose an eligible weather and duration without fighting the game?** Trace the installed 1.7 opening, expiry, chooser, transition, duration draw and save paths. Identify where an episode can take over and yield cleanly without changing shared Defs, adding random draws or recursively reading patched odds. Verify that the scheduled onset can interrupt ordinary weather with a normal transition, even when the storm is shorter than the remaining weather. Test the current map and tick, initial generation thread, landing mid-event, settings changes, other Harmony owners and fail-closed fallback. Present call order and a measured timing error before selecting a hook. No shipping hook in 11a.
+2. **Predictable Weather.** The [earlier live results](#task-11-predictable-evidence) found 7.49–8.39 days of delay at the default forecast length. The queue and reload check confirmed a conflict. The owner declared Predictable Weather incompatible on 18 December 2026. No adapter project. Dynamic Atmosphere is already decided incompatible. In 11a-2 update `Mod/About/About.xml`, `src/Bootstrap/IncompatibleMods.cs`, keyed reasons, `docs/COMPATIBILITY.md` and affected profile expectations. Verify `astryl.DynamicAtmosphere` (3808191148), notice and clean controls with `incompatible-mods`.
+3. **Audit table.** For every listed weather record Core/DLC identity, actual biome and mutator eligibility, repeat limits, temperature, opening restrictions, fire relief, drought, rain lockouts, Anomaly and forced conditions. Verify ocean values, open-water evidence, saved precision and tile scale. Trace sky composition, tornado motion and damage, shuttles and gravships. Verify whether TorrentialRain spreads water from sea, river and lake separately. Check SeasonalFlooding’s river, temperature and season tests against the affected map and a different selected world tile. Record unknowns before making UI claims.
+4. **[Gate A metrics · owner decisions · 18 December 2026](#storm-gate-a).** At Balanced compare the long-run annual shares with the Weather tab, separately for rain at each site and frozen time at cold sites 4a and 4b. Both tolerances are **±5 percentage points inclusive**. A 15% estimate passes at 10–20%. No intermediate review threshold or individual-year quota. Count ordinary and scheduled time together. Use the [measurement protocol](docs/STORM_AUDIT.md#gate-a-measurement-proposal) and also report unfiltered play, §8 absent-control balance and change from 10g. This supersedes the two-point target for Task 11 only.
+
+<a id="incident-work-plan"></a>
+#### Temperature incidents within Task 11 · 18 December 2026
+
+Keep [the owner's scope](#temperature-incidents-scope). Incident strength belongs to the tile. The storm schedule never starts, delays or strengthens an incident. These assignments extend the rows above and follow the same lead and reviewer unless specified.
+
+- **11a-4 · Codex → Claude.** Replace the discarded taper in a new offline comparison. Keep the old trial reproducible. Use `tests/ReleaseChecks/temperature_extremes.py`, its tests, the [replay brief](docs/TEMPERATURE_EXTREMES.md#gate-a-replay) and local captures. Claude independently checks eligibility, controls, the weakest coast and the largest stacked drop. Return the proposed margin and any misses to the owner before 11b. No runtime edits or confirmation samples.
+- **11b · Codex → Antigravity.** Specify a pure tile query with three signed full-strength offsets and explicit unavailability. Reproduce approved cases in game-free tests. Check saved precision, wind fallback, both hemispheres and missing inputs. Draft ordinary and conditional bands in player units for the nine previews. Explain climate drivers without predicting dates or quest outcomes.
+- **11c–11g-2 · Claude → Codex for 11c.** Trace all readers of `AggregateTemperatureOffset` and parent conditions before choosing a hook. Build a test-only way to exercise approved offsets with real ramps. Prove a cold crossing changes stage eligibility while the clock advances. Keep focused overlap cases in each storm trial. If a map cannot be identified reliably, resolve that before integration.
+- **11g-3 · Antigravity → Claude.** Run the [combination matrix](#temperature-incidents-review) on development worlds with ordinary storms and typhoons available. Include allowed cold snap plus volcanic winter, protected weather, rain vetoes, sky, fire and untouched temperature sources. Separate naturally legal cases from forced probes. Compare individual and combined effects against matched controls, including actual weather, temperature, power and prepared versus unprepared losses. Record worst cases and owner decisions before 11h.
+- **11h · Antigravity → Codex.** Freeze once. Repeat the approved incident metrics on the nine held-out roles with the trial harness. Report misses and unavailable cases before Gate F. Preserve the holdout rules below.
+- **11i-1 · Claude → Codex.** Integrate the reviewed hook and independent incident setting. Scale each supported def's own ramp once, including quest starts. Preserve other contributions, sky, animal effects, letters and duration. Check opt-out, API-only, absent, missing fields, unsupported maps, world switches, two maps, reload mid-ramp and warmed cost. Cache by world and tile on demand without save data.
+- **11i-2 · Codex → Antigravity.** Compare the Weather tab, pins and tooltips with measured ordinary and conditional ranges before landing and after loading. Check unit conversion, settings, missing estimates and rounding. Explain standalone possibilities without promising a maximum under stacking. Leave quests out.
+- **11j · Antigravity → Claude.** Include live incident, quest, stack and stage checks in the single candidate matrix with §8 controls. Compare against the trial and record gaps for Gate H.
+
+#### 11b · Explain the region before scheduling events
+
+Begin with belt position, thermal suitability, moisture, exposure and local season. Compare elevation-corrected temperature and moisture contrast at one, 3, 6 and 12 normal tile widths and broad angular sectors over continents, oceans and polar regions. Bound samples, handle poles, seams, partial worlds and missing data. Avoid counting the existing monsoon rain factor twice. A pressure proxy may amplify measured differences. No independent noise, moving pressure window or previous-weather persistence model.
+
+Flatten differences and the contrast term must vanish. Remove required inputs and the dependent classification must become unavailable. Change only the scheduling seed on identical fields and no new region becomes storm-prone. Check hemispheres, neighbouring sites, saved-precision track and straight fallback, first save, reload, map order and world switching. Keep the simplest model that survives these checks and can be explained from visible overlays.
+
+**Proposed API.** Specify an additive v1 capability and map-free `TryGetStormClimate(tile, out sample)` for filters. Return stable type flags, availability, local seasonal windows and explanation codes. Distinguish climate potential, installed support and active effects. Keep dated episode windows in a separate query. Never return a guaranteed strike, flood or realized probability. Share the calculation with preview, diagnostics and live maps. Preserve existing v1 meanings, API-only observations and neutral modifiers. Benchmark bulk tile filtering separately from single-tile inspection. Avoid strings, per-tile year simulations, retained world references and unbounded sampling. Prove present/absent and older-consumer behaviour.
+
+#### 11c–11d · One regional schedule, local eligibility
+
+**Proposed schedule contract.** Every forecast or loaded map must reconstruct the same episode without replaying weather history.
+
+1. Use stable coarse source regions with a common reference longitude for local dates. Derive a bounded set of candidate windows from world seed, region, absolute date and slot using a stable hash independent of game RNG. Make the windows dense enough that climate, not the number of slots, limits how often a storm type can happen. No cooldown between episodes of any type ([owner decision](#storm-no-cooldown-decision)). Use saved-precision Planetsmith fields and seasonal phase at the source to gate candidates. A seed can choose timing only within supported climates. Freeze type, footprint, start, end, stage order and stage durations for each candidate at its reference date. Use a shared canonical source for cross-border events. Check adjacent regions and enough preceding dates for the maximum span, including year rollover.
+2. Resolve overlaps deterministically before applying a map’s conditions. Trial typhoon priority, then stronger supported episodes, with a stable ID tie-break. Keep that decision fixed for the overlap. Test nearby colonies across a boundary, opposite map load orders and unloaded intervals. Cache the immutable calculation per episode, reconstruct on demand after load, invalidate on world/settings change and measure actual lookup cost. Use absolute ticks for stage boundaries. No saved ordinary episode, random draw per tick or calendar drift from interruptions.
+3. **Local timing · owner approved.** Begin on schedule, interrupting ordinary unprotected weather through a normal transition. Never truncate weather merely because a setting was toggled. Yield immediately to forced conditions and suppress conflicting local effects. Respect tutorial, opening rules, temperature, drought, DLC vetoes, orbit and pockets. Follow the [approved wet-stage trial and hybrid temperature direction](#storm-gate-a). Keep the regional clock running. When the restriction clears, recheck eligibility and join the remaining part of the current stage. The vanilla repeat ban (no non-repeatable weather twice in a row) applies to ordinary draws only. If the current weather is already the stage's weather, continue it as part of the stage rather than skipping the storm. Skip elapsed stages and expired episodes. Outside episodes preserve 10g weather odds, draws and durations.
+4. **Wet-mix trial.** For eligible ordinary rain R and rainy thunder T and positive factor F, compare T′ = (R + T) × F × T / (R + F × T), R′ = R + T − T′ against unchanged weights in replay. Use as a candidate for planning the wet sequence only where both weights are known safely. Leave missing or zero choices alone. Test FoggyRain separately. No second live odds read assumed, no compounding inter-episode multiplier. Combined weight alone does not preserve wet hours. Keep snow independent and never create a missing DLC weather.
+5. **Evidence.** Compare ordinary roles separately before combining. Measure stage timing, missed stages, run lengths, dark daylight, longest dry spell, wet and frozen hours, dry lightning, actual ignitions and fire relief. Recalibrate `RainEstimate` for scheduled intervals plus ordinary draws. Distinguish a typical year from a dated outlook. Prove no episode side effects from opening the tab, calling the API, toggling maps or reloading. Include dual colonies, interruptions longer than the event and a live return to vanilla selection.
+
+#### 11e–11f · Presentation, wind and water
+
+**Wind and light.** Measure weather-only wind first. Rain, FoggyRain and RainyThunderstorm all have factor 1.5 in the inspected Core defs. Trial extra lulls and gusts separately, preserving Task 10 bounds unless explicitly revised, wind sources, minima and turbine caps. Compare seasonal energy, longest low-output spell, battery depletion, DBH and VFE Power. Check the southern roles directly.
+
+Trial map-local colour and overlay blends through onset, peak and clearing. Compare identical camera, weather and hour under 10g, colour only and optional functional dimming. Preserve normal lightning and other sky effects. Require unchanged sky glow, solar output and crop light for colour only. Check actual dimming separately for solar, crops, darkness and batteries. Test day/night, indoors, snow glare, game speed, eclipse, Anomaly, map switching and frame cost. Provide visual off. Owner identifies families and vanilla controls in shuffled, unlabelled clips using the same fixtures. Record mistaken identities and readability. No staged clear-map darkening based solely on risk.
+
+**Odyssey flooding.** At 2 and 7 compare eligible TorrentialRain with ordinary rain, holding the river incident out. Observe water source, spread, pawn movement and recession, including after reload. Verify sea contribution separately before calling it coastal flooding. Do not promise a surge from tide or wind. Core has no flooding. Use only the game’s flood terrains and water rules.
+
+**Separate SeasonalFlooding trial.** Two parts, [owner decision](#storm-flood-trigger-decision). First, a regional season gate on the incident’s target map in place of spring only, preserving river, temperature, storyteller, cooldown and unrelated vetoes. Second, a serious rain episode (rainy-season peak, typhoon core and other heavy-rain stages approved at Gate C) may start the game’s own river flood once on an eligible river map, decided with the episode from its seed and climate, never by a game random draw or per tick. Keep the river and −7 °C checks, which a started incident would otherwise skip. No refire gap: the only limit is no new river flood while one is still active on the map ([owner decision](#storm-no-cooldown-decision)). The storyteller’s own random river floods keep the vanilla 40-day refire. Test spring snowmelt, southern monsoon, typhoon and out-of-season controls, changing the selected world tile independently. Measure incident counts, overlap with torrential water, worst inundation and recovery. If unsafe, retain natural torrential flooding alone. Reserve the wading-through-floodwater Workshop scene for `showcase-capture` later.
+
+<a id="storm-11-cyclones"></a>
+#### 11g · Typhoons and hurricanes
+
+Follow the [16 December direction](#storm-owner-hurricanes). Establish warm ocean support and a seasonally suitable source before rolling. Trace a typical westward, poleward and eastward path from the belts. Use cross-track distance for strength, along-track distance for staggered arrival and continentality for weakening. Test near misses, islands, seams and year rollover. Derive warning, outer bands, core, optional eye near centre, rear bands and recovery on demand. No moving world-map object. Check dated outlook, arrival, departure, return and a second map. Compare Odyssey chasing and avoidance against a matched landing. Measure rain relief, losses, grounding and actual incremental energy with turbine saturation at 1.5.
+
+**Save contract.** Try stateless reconstruction first, including a repeatable outlook instead of repeated letters. Separate storm identity from one-time effects. Test saving just before and after warnings, tornado creation, map departure and reload. If necessary, propose a versioned per-save record limited to event ID, affected map identity, issued effects and expiry. Review cleanup and migration before persistence. No state for ordinary storms or saves with typhoons never enabled. The setting tooltip and Workshop text must warn that enabling typhoons can make mid-save removal unsafe. Ensure disabled-mode removal on copies, including previously enabled saves. If switching off cannot safely clear references, stop for an owner decision before claiming safe removal.
+
+**Tornado trial only.** Compare the same exposed core with and without the game’s Tornado. Require a veto on spawning **and every movement step** over mountain rock or under overhead mountain roof. Check swept paths, boundaries, reload and end of core. If vanilla movement cannot be constrained safely, reject the trial. No tornado outside the typhoon. Measure building HP, injuries, repair time, worst losses and duplicate spawns. The vanilla damage precedent does not authorize general structural damage.
+
+#### 11h–11j · Release evidence
+
+Freeze parameters before confirmation. Report per-role misses and sample sizes, including zeros, rather than averaging away failures. Retuning consumes the holdout. Record that fact before asking for further confirmation. Show typical seasons, supported variants, reasons and active windows separately in the Weather tab, pinned comparison and climograph. Verify filters can consume flags without map creation. Check settings migration, disabled behaviour, old saves, warnings, UI at 100/125/150% and English before translation.
+
+**Pickle plan.** Before every windowed batch state selected and skipped runs with reasons. Offline classification skips game launches until validating captured inputs. Use focused runs in development.
+
+| Work | Existing regressions and new evidence |
+|---|---|
+| 11a–b | `incompatible-mods`, `neighbour-mods`, `tile-climate`, `wind-survey`, `wind-direction`, `wet-world-monsoon` plus hook, queue and fixture probes |
+| 11c–d | `weather-odds`, `live-weather`, `anomaly-rain`, `daily-temperature` plus deterministic schedule, local bypass, wet/frozen and fire cases |
+| 11e–g | `wind-hook`, `wind-energy`, `wind-balance-10e`, `wind-cost`, save/DLC rows of `release-matrix` plus light, flood, gravship, tornado and 11g-3 combination checks |
+| 11h–i | `settings`, `landing-and-weather`, `weather-tab`, `season-notices`, consumer, holdout, temperature incidents and selected integration reruns |
+
+At 11j run Release builds, offline tests, `weather_sanity.py`, full §8 and applicable [10g coverage](#10g-regression-gate) once, including addon parity, save removal, API-only, multiple maps, compatibility, load order, performance and storm cases. Inspect process results, reports and logs. Record skips, failures, targeted reruns, unresolved gaps and prior wind deferrals. Update this plan, CHANGELOG, API, compatibility and test documentation per §9. Release stays on hold.
+
+<a id="task-11-review-and-owner-decisions"></a>
+#### Review of the storm roadmap and owner decisions · 18 December 2026 · Claude
+
+**Earlier task groups checked before review.** Task 10 complete and Gate E accepted. Local `main` level with `origin/main` at `e80a25d`. No open PRs, other branches or worktrees. Gate E deferrals stand as accepted. One earlier item was open: the 16 December note to revisit Dynamic Atmosphere when Task 11 starts. The owner decided it below.
+
+**Kept from the roadmap.** Every regional signal must trace back to a Planetsmith field, and seed-only signals are forbidden. The 11b falsification checks. The wet-mix formula that keeps the combined Rain and RainyThunderstorm weight. No liquid-to-snow transfer and no invented DLC weathers. Colour-only sky kept separate from functional dimming, with solar parity. The owner's blind, shuffled clip test. The cyclone rules from the [16 December owner direction](#storm-owner-hurricanes). Optional pieces can be dropped one at a time. Building damage beyond the tornado trial below stays a paper design.
+
+**Owner decisions.** Recorded by Claude from the owner's chat.
+
+1. **One complete first release.** Task 11 is not split. Ordinary storms, snow and blizzards, dry thunderstorms, typhoons and the sky work ship together in the first release. This replaces the 1.0 / 1.1 / 1.2 split in §1. Release stays on hold until Task 11, filter support and Task 13 are done.
+2. **Player experience first.** The roadmap is rebuilt from the storm list below. Each storm type must have a plain-words line for the Weather tab and site selection, from 11b onwards, not only at 11i. Any type that cannot be explained from overlays players can see is cut. Plan a storm-type query in the API now, for filter support.
+3. **Tests sized to the storm list.** One test site per storm type, 9 sites. Each site also checks the others' absence, for example no blizzards at the desert site. Several sites go in the southern hemisphere, which also closes the Gate E gap of too few southern wind sites. The same 9 site types are repeated once on a fresh world withheld from tuning, 18 colonies in all. Measure only what feeds a storm type's visible result or a §8 guardrail.
+4. **Storms are decided at the start.** When a storm episode begins, its type, length and the order of its weathers are fixed. They come from the world seed, the coarse region and the date, so nearby colonies share the storm, the Weather tab can forecast it, it costs one calculation per episode and nothing is saved. Between episodes, RimWorld chooses weather as now, with the existing seasonal odds. **§1 exception, approved:** during an episode Local Weather chooses the weather and its duration, which §1 gives to RimWorld. Forced weather, protected conditions, orbit and pocket maps still bypass. This replaces the "previous-weather bias" and "moving regional window" persistence trials in 11b and 11d. It should also remove the need for the wet-mix hook to see two weights at once; 11a-1 confirms this.
+5. **Rain drift guardrail revised by the owner, 18 December 2026.** The long-run Balanced annual rainy-time share at each site must be within ±5 percentage points of the Weather tab, inclusive. Individual years may vary freely. Gate A applies the same ±5 percentage points to frozen time at cold sites.
+6. **Typhoons and hurricanes are in.** They are part of the release, behind their own setting. **§1 exception, approved:** with that setting on, a typhoon may leave state in the save, so the mod is no longer safe to remove mid-save. With it off, removal stays safe. The setting's tooltip and the Workshop description must say so. Prefer the stateless design first, and use saved state only where it is needed.
+7. **Tornadoes during typhoons, trial approved.** In Japan tornadoes spawn inside typhoons. Trial the game's own `Tornado` during a typhoon's core on exposed maps only. It must never enter or spawn over mountain rock or under overhead mountain roof, and it is never used outside a typhoon. Measure damage, the repair burden and the worst losses against the same typhoon without tornadoes. The owner decides at the cyclone gate. This narrows the roadmap's "spawning tornadoes are outside the approved prototype" line.
+8. **Rival weather mods are declared incompatible rather than adapted.** **Dynamic Atmosphere** (`astryl.DynamicAtmosphere`, 3808191148) is now incompatible: it simulates its own atmosphere and moving hurricanes. Add it to `About.xml`, `IncompatibleMods` and [COMPATIBILITY](docs/COMPATIBILITY.md) in 11a, and rerun `incompatible-mods`. **Predictable Weather** picks weather a week ahead, so storm episodes and typhoon timing would lag. The owner declared it incompatible on 18 December after the 11a-1 reload probe.
+9. **Accepted limitations.** Ice storms, freezing rain and hail are left out because RimWorld has no such weather; revisit if the game adds one. Föhn and chinook downslope winds are left out because Planetsmith barely models the downslope effect. **Landslides** are left out: the game has no landslide, the nearest mechanic is a cave-in under unsupported mined roof, a rain-caused cave-in would be a new and harsh damage source for mountain bases, and Planetsmith has no slope or soil data at map scale to trace it to.
+10. **Flooding is in, with Odyssey.** Storms should bring water rising around pawns, not only rain falling. Use the game's own Odyssey flooding, never new terrain or water rules:
+    - **Floodwater from torrential rain.** Odyssey's `TorrentialRain` spreads temporary floodwater (`ShallowFloodwater`, `MarshFlood` and the other `Flood`-tagged terrains) from bodies of water. The rainy season and typhoons use it, so flooding follows those storms. 11a-1 verified river and lake sources. Saltwater is excluded, so do not promise a storm surge.
+    - **River floods in each region's flood season, trial.** Odyssey's `SeasonalFlooding` incident (`IncidentWorker_SeasonalFlooding`) only fires on maps with a river, at or above −7 °C, in spring or permanent summer, so it fits snowmelt rivers but not monsoon rivers. Trial letting it come in the region's own flood season: the rainy season, spring snowmelt in cold regions, and during a typhoon. **§1 exception, approved for the trial:** RimWorld owns incidents, and this steers one. The owner decides at a gate. Vanilla quirk to note: its season check reads the tile selected on the world map, not the colony's tile.
+    - **Sites.** The rainy-season and typhoon test sites must have a river, so both kinds of flooding can be measured there. No extra site.
+    - **Limitation.** Without Odyssey the game has no flooding, so Core-only players get none.
+    - **Showcase.** A river colony flooding under a heavy storm, with pawns wading through floodwater, is a planned Workshop scene. Capture it later on `showcase-capture`.
+11. **Planetsmith - Settlements Addon in the Task 11 test profiles.** The addon (3856908241, 1.0.1) places faction settlements on rivers, coasts and farmland and joins them with one road network, and its settlement parity with Local Weather already passed in 10g. Load it in the Task 11 profiles, since it is how many Planetsmith players will set up worlds. It does not pick our test sites: Local Weather only runs weather on loaded maps, never on faction settlements on the world map, and each test site is chosen by its storm type's climate. Its map mode and land classes (River, Shore) can help find river and coast sites. A faction settlement's map, when visited, gets local storms like any other map.
+
+<a id="task-11-storm-list"></a>
+**Storm list · owner approved.** These are the storm types the Weather tab names. Variants share their type's test site unless a site is listed. Odyssey weathers are used only when Odyssey is active and the weather is eligible there; 11a checks this.
+
+| # | Storm type | Variants | Where players meet it | Game weathers | Test site |
+|---|---|---|---|---|---|
+| 1 | Afternoon thunderstorms | Inland squall lines, optional: an evening line of storms with a gust front | Hot, humid tropics; squall lines in warm continental interiors | RainyThunderstorm | Humid tropical site; squall lines at site 4b in summer |
+| 2 | Rainy season | Monsoon (Singapore, South Asia) and the East Asian stalled front (Japan's tsuyu); flooding and river floods with Odyssey | Strong-monsoon coasts in the wet season; weeks of steady rain | Rain, FoggyRain, TorrentialRain (Odyssey) | Strong-monsoon coast with a river, southern hemisphere |
+| 3 | Grey, windy rain from the sea | Winter gales: the winter-strength version, with the Task 10 wind | Middle-latitude windward coasts near the storm track | Rain, FoggyRain, Overcast and Windy (Odyssey) | Windward westerly coast; gales tested there in winter |
+| 4a | Snowy windward coasts | Sea-effect snow (Japan's Sea of Japan side, the Great Lakes) | Cold-season wind blowing from open sea onto a cold coast | SnowGentle, SnowHard | Cold windward coast |
+| 4b | Cold continental blizzards | Summer squall lines from type 1 are tested here | Cold continental interiors in winter | SnowGentle → SnowHard → Blizzard (Odyssey) | Cold continental interior |
+| 5 | Dry thunderstorms | — | Hot dry interiors and the end of a dry season; lightning without rain, so a wildfire risk | DryThunderstorm | Hot dry interior |
+| 6 | Dust storms | — | Deserts | Sandstorm (Odyssey only, eligibility to be checked) | Desert |
+| 7 | Typhoons / hurricanes | Tornadoes in the core, trial only (decision 7); torrential rain and river floods with Odyssey (11a-1 ruled out sea-sourced floodwater) | Warm east-facing coasts in late summer | Warning, outer bands, core, recovery, from existing weathers | Warm east-facing coast with a river |
+| 8 | Settled weather (not a storm) | — | Sheltered interiors and dry belts; long calm, clear spells with wind lulls | Clear | Sheltered interior |
+
+**Original handoff to Codex (addressed below).** Codex rebuilds the [Task 11 roadmap](#task-11-storm-roadmap) around these decisions and the storm list, keeping the parts listed as kept, then hands it to Claude for a short check before the owner opens 11a. First actions:
+- Restate the work units and gates against the 9 storm types.
+- Give each type's Planetsmith inputs and its player-facing line.
+- Specify the storm-episode schedule (what is fixed at the start, from which inputs) and the typhoon save-state design.
+- Make the hook question and the Predictable Weather check the first deliverable of 11a-1.
+- Add the flooding audit (sea flooding, `SeasonalFlooding` timing) to 11a-1 and the river-flood trial to the work units.
+
+#### Task 11 roadmap rebuild · 18 December 2026 · Codex → Claude
+
+**Planning only.** Replaced the original proposal with the [revised roadmap](#task-11-storm-roadmap) and aligned §1, §5 and §8. Prior tasks through 10g and 12c.1 remain accepted, including the Gate E deferrals. Started at `e4fe3cc` on main, matching the remote. Checked `git status -sb`, `git log -5 --oneline`, `git ls-remote origin refs/heads/main`, `gh pr list`, `gh run list --limit 3` and main check runs. No open PRs or listed checks. Two unrelated untracked files left untouched. Compared the existing odds patch, API, incompatibility list and prior Predictable Weather evidence. Verified section links, site and assignment rows and `git diff --check`. No builds or game runs for this plan change.
+
+<a id="storm-timing-decisions"></a>
+#### Owner follow-up · storm timing and outlook · 18 December 2026 · Codex
+
+**Decisions.** Scheduled storms interrupt ordinary weather. A forced game condition takes priority for its entire duration. Apply the regional clock rule in 11c, including for permanent conditions. In 11a-1 and 11c verify Gray Pall active before onset, starting mid-storm, clearing during the event and outlasting it. Check both maps, including after reload. No competing storm sky, wind boost or new hazards on the affected map. Other maps remain on schedule.
+
+**Weather tab.** Add advance notice of upcoming ordinary episodes in broad local time windows, for example “Thunderstorms expected tomorrow afternoon.” Keep seasonal climate separate. Avoid exact times and invented forecast error. For an affected colony show when an active condition blocks the forecast and refresh on clearance. Reserve letters for exceptional hazards such as typhoons. No forecast equipment or research. Verify window boundaries, local midnight, interruption, expiry and absence of routine letters in 11i-2.
+
+**Evidence.** Checked installed RimWorld 1.7.5041 rev1065 Anomaly `GameConditions_Misc.xml` and `Weathers.xml`, and inspected `RimWorld.GameCondition_GrayPall`, `GameCondition_ForceWeather`, `GameCondition` and `WeatherDecider` via `ilspycmd -t`. Gray Pall’s game condition inherits forced weather. The decider queries all conditions affecting the map. The base condition returns no override. Planning only, `git diff --check` passed. No build or live tests.
+
+**Next · Claude’s short check.** Verify all owner decisions survived the rewrite. Focus on regional timing versus local vetoes, typhoon removal after disabling, nine-site coverage and evidence for flood claims. Record any corrections for owner discussion. Do not start 11a without the owner’s go-ahead.
+
+<a id="storm-flood-trigger-decision"></a>
+#### Short check of the rebuild · owner decisions · 18 December 2026 · Claude
+
+**Check.** Codex's rebuild (`a30b25c`, `a9236e1`) carries all eleven [owner decisions](#task-11-review-and-owner-decisions), the nine site roles and the [timing and outlook decisions](#storm-timing-decisions). Section links resolve. No open PRs. Earlier task groups have nothing open beyond the accepted Gate E deferrals.
+
+**Owner decisions.**
+1. **Our serious rain storms can always flood a river.** The storyteller is not reliable enough for this. A serious rain episode can start Odyssey's own river flood on a map with a river, without waiting for the storyteller. Which storm stages count, and the chance for each, are set at Gate C and Gate D. It is decided with the episode, from its seed and climate, with no game random draw. The game's river and temperature rules stay. The minimum gap first recorded here was replaced the same day by the [no-cooldown decision](#storm-no-cooldown-decision). This widens the §1 exception from steering the flood season to starting the event. Torrential rain floodwater stays as it is.
+2. **Squall lines move to site 4b in summer.** Site 5 is dry and squall lines need moisture.
+
+**Next.** The owner opens 11a. Codex leads 11a-1: the selection and duration hook and the Predictable Weather verdict first.
+
+<a id="storm-no-cooldown-decision"></a>
+#### No cooldowns for our storms · owner decision · 18 December 2026 · Claude
+
+**Decision.** Our storms, rain patterns, floods and typhoons happen whenever the climate makes them likely, with no cooldown between them. A rainy-season coast can flood twice in a few weeks, as stalled fronts did in Chiba. Climate sets how often an event happens, and the chance for each storm type is tuned at Gates C and D.
+
+**Why the 40-day rule was dropped.** `IncidentWorker.CanFireNow` enforces `minRefireDays` for every storyteller, Randy included; only forced incidents skip it. It is pacing for random events with no link to weather. A 40-day gap is two-thirds of a 60-day RimWorld year, far longer than real flood repeats.
+
+**Limits that remain.**
+- No new river flood while one is still active. Corrected in 11a-1. A `SeasonalFlood` schedules recession after a 240,000-tick spread period plus 240,000–360,000 ticks, roughly 8–10 days total, unless it ends early.
+- A started flood bypasses the incident checks, so 11f keeps the river and −7 °C checks itself.
+- The storyteller's own random river floods keep the vanilla rule.
+- Vanilla's "no non-repeatable weather twice in a row" applies to ordinary draws only. An episode whose stage matches the current weather continues it instead of being skipped.
+- The episode schedule must not cap frequency through a small number of candidate slots.
+
+#### 11a opened · handoff · 18 December 2026 · Claude → Codex
+
+**Owner go-ahead.** The owner opened 11a after the short check. Earlier task groups have nothing open beyond the accepted Gate E deferrals. No open PRs or other branches. `main` pushed with the rebuild, the check and the no-cooldown rule.
+
+**Codex's first action, 11a-1.** No shipping code. First deliver:
+1. The selection and duration hook: call order, where an episode can take over and yield, timing error measured.
+2. The Predictable Weather verdict.
+
+Then the audit table, including sea flooding, `SeasonalFlooding` timing and the no-cooldown rule. Hand to Claude for review.
+
+#### 11a-1 · timing probe and Predictable Weather · 18 December 2026 · Codex
+
+**In progress.** Checked §5, the odds, estimate and wind paths, Git and GitHub at `da11aeb`. Local and remote main matched, no open PRs or listed checks. Prerequisites accepted with the recorded deferrals. The owner set the Task 11 Balanced annual tolerance to ±5 percentage points per site, inclusive. §8 absent controls and Task 12b quadrum checks stay separate. No climate tuning or runtime changes.
+
+**Timing.** Inspected installed 1.7.5041 rev1065 with ILSpy. Map generation calls StartInitialWeather. Game initialization prefers Clear for 10,000 ticks, otherwise a biome entry. Later maps choose current and previous weather, then draw duration and age. Leave generation alone and evaluate the current stage on the first eligible map tick. Map ticks conditions, then WeatherManager increments age and runs weather workers, then WeatherDecider tests age > effective duration. Normally StartNextWeather chooses through tutorial, forced weather or weighted odds, calls TransitionTo and draws duration. The game saves weather identities, age, duration and rain lockout.
+
+**Candidate.** A map-scoped WeatherDeciderTick prefix at stage onset can call TransitionTo once, set duration to remaining ticks minus one and skip that call only. Leave expiry to the game. No Def edits, odds recursion or extra selection rolls. The [probe](tests/Pickle.Steps/StormTimingSteps.cs) interrupted a 10,000-tick Clear at tick 8 and yielded at 128 in both profiles, zero ticks of selection error. Workers see the change next tick. Rain intensity blends over 4,000 ticks, so this deliberately short test never reached full rain. It forces Rain for timing only. Safety and eligibility remain unproven.
+
+**Incompatible by owner decision, 18 December 2026.** Implement the declaration with Dynamic Atmosphere in 11a-2. Predictable Weather prefixes the initial, chooser and next paths. When active it supplies queued weather and duration and saves the queue per map. An injected 6,000-tick Rain left all seven entries unchanged across reload. Calling StartNextWeather then resumed Clear for 66,563 ticks as originally queued. Combined with the earlier 7.49–8.39 day lag, keeping both forecasts aligned would require rewriting the queue. No metadata change yet.
+
+**Checks.** `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` passed with zero warnings. Windowed `zsh .local/wind/10g/run.sh 'core-fresh|storm-timing.feature|1' 'pw|storm-timing.feature|0'` ran [the scenarios](Mod/Pickle/Features/storm-timing.feature) on local-weather-parity-beta, tile 33113, seed 5122. [Core](.local/wind/10g/pickle/pickle-bnai4rbz) passed one with the expected missing-mod skip. [Predictable Weather](.local/wind/10g/pickle/pickle-t7chmket) passed both. Both exited 0, no flakes or logged errors. Metadata and shutdown allocation warnings. No DLC, hazard, UI or full release matrix for this test-only experiment.
+
+**Next within 11a-1.** Verify opening and mid-event landing, generation thread, settings, fallback and competing patches, two-map Gray Pall across reload, then the eligibility, climate, sky, hazards and flooding audit before Claude review. Gate A remains open.
+
+<a id="storm-audit-handoff"></a>
+#### 11a-1 · ready for Claude review · 18 December 2026 · Codex
+
+**Decision and scope.** The owner declared Predictable Weather incompatible. Aligned the older Dynamic Atmosphere listing with its existing decision too. Updated [compatibility](docs/COMPATIBILITY.md), [audit and Gate A proposals](docs/STORM_AUDIT.md), [scenarios](Mod/Pickle/Features/storm-audit.feature), [test steps](tests/Pickle.Steps/StormAuditSteps.cs), plan and changelog. No runtime, Def or save changes. Prerequisite review above still applies. The original timing runs omitted the Settlements Addon. Repeated all timing checks with it.
+
+**Findings.** Use a map-local decider boundary, leave initialization to RimWorld and join the remaining stage on eligibility. Initial generation ran on a worker. Later homes had their own ages. Background entry, API-only, competing Harmony owner, lockout and continuation passed. On two maps a permanent Gray Pall took priority before onset and mid-stage, transitioning in 595 and 600 ticks. Reacquired maps after both reloads. Resumed only the remaining time on clearance. With a second interruption held through expiry, the other map expired on time and nothing replayed. Test window only. Repeat with production effects and schedule in 11c.
+
+**Site constraints.** Use the audit table for 11a-3. Ocean climate has seasonal air values but no verified ice-cover observation. TorrentialRain cannot seed from saltwater. Both river and lake controls spread. The river incident switched from eligible to ineligible by changing only selection from tile 45 (35.748°E 23.926°N) to 9 (17.902°W 47.347°N). Temperature floor inclusive at −7 °C. No storm cooldown, preserve the storyteller’s own 40-day rule. No unconstrained tornado. Sky, travel and damage paths inspected only. No full shoreline lifecycle, losses, visual comparison, flights, calibration or release matrix yet.
+
+**Evidence.** Mac windowed 1.7.5041 rev1065, Pickle seed 5122, Balanced, local-weather-parity-beta 30%, 75×75. Harmony, Core, optional all five DLCs, Planetsmith 2.3.1, Settlements Addon 1.0.1, optional Predictable Weather (pw), RimLogging, Pickle, Local Weather. Primary tiles 33113 (8.838°E 24.658°N), 7251 (10.176°E 11.898°S), 2240 (20.461°W 17.037°N). Local profiles copy the corresponding 10g ModsConfig and windowed Prefs with the addon inserted after Planetsmith. Commands from repository root, using the 10g runner adapted to .local/11a and only the required Workshop links.
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false
+python3 weather_sanity.py
+zsh .local/11a/run.sh 'all-dlcs|storm-audit.feature|0'
+zsh .local/11a/run.sh 'core-fresh|storm-audit.feature|2'
+zsh .local/11a/run.sh 'core-fresh|storm-timing.feature|1' 'pw|storm-timing.feature|0' 'all-dlcs|storm-timing.feature|1'
+zsh .local/11a/run.sh 'core-fresh|live-weather.feature|0' 'core-fresh|weather-odds.feature|0' 'pw|neighbour-mods.feature|1'
+```
+
+- Release build clean. [13,810 offline passes](.local/11a/pure.log), [sanity](.local/11a/sanity.log) 15.29% baseline and 14.56% trial at 1,400 mm. Initial [all DLC](.local/11a/pickle/pickle-neym6ph_) and [Core](.local/11a/pickle/pickle-47o19mxy) failed on an ambiguous test callback. Renamed it and passed [all DLC](.local/11a/pickle/pickle-6hfx9qmo) and [Core](.local/11a/pickle/pickle-93d9il0s). Strengthened the probe to advance real ticks through both forced transitions and expiry.
+- Final [all DLC audit](.local/11a/pickle/pickle-wprpyy59) 3 passed, [Core audit](.local/11a/pickle/pickle-rc8enfrv) 1 passed, 2 DLC skips. Timing [Core](.local/11a/pickle/pickle-id4xtbrt), [pw](.local/11a/pickle/pickle-owvf11i7) and [all DLC](.local/11a/pickle/pickle-539i8u79) 4 passed, 2 absent-pw skips. Zero ticks of selection error and the same seven saved queue entries.
+- [Core live](.local/11a/pickle/pickle-i94m8n6r) 2 passed including settlement, camp and 17 lightning strikes. [Core odds](.local/11a/pickle/pickle-83s6f94n) 1 passed with intentional hook failure and recovery to vanilla odds. [pw neighbour](.local/11a/pickle/pickle-2fsaq6ja) 1 passed with Dynamic Atmosphere absent, 7.07–7.72 days of lag. Across eight final launches 12 passed, 5 expected skips, no flakes, exits 0. Reviewed summaries and logs. Metadata, small-map placement, ritual precept and shutdown warnings, no unexpected errors.
+
+**Next.** Claude reviews both 11a-1 commits, then implements the two declarations and notice checks in 11a-2. Climate and wind survey regressions follow with fixtures in 11a-3 and classification in 11b. Gate A and release remain open.
+
+<a id="review-of-11a-1"></a>
+#### Review of 11a-1 · accepted with two items before Gate A · 18 December 2026 · Claude
+
+**Scope.** `a044da4` and `db31124`, against the installed 1.7.5041 decompile in `.local/11a`, `pw.cs`, the eight final run logs and both step files. Steps build with zero warnings and 13,810 offline checks pass on rerun. Final runs: 12 passed, 5 expected skips, no errors or exceptions in the logs. The owner opened 11a-2 after this review.
+
+**Confirmed.** Map tick order and the minus-one duration (age increments before the strict `>` test). Predictable Weather patches StartInitialWeather, ChooseNextWeather and StartNextWeather but not WeatherDeciderTick. TorrentialRainFlood excludes `Saltwater` bodies (logged: ocean `Saltwater` no flood, river and lake `Freshwater` one wet neighbour each). SeasonalFlood runs 240,000 ticks of spread plus start delay, then 240,000–360,000 held, so roughly 8–10 days. Gray Pall took over in 595 and 600 ticks. Selected tile 9 against river tile 45 reversed flood eligibility, −7 accepted and −7.01 rejected. Regional-clock joining is stateless: background landing, clearance after reload and an outlasted stage that never replays all passed. A continuing same-weather stage keeps its age.
+
+**Before Gate A selects a hook (back to Codex).**
+- **A. Early expiry and rejoining.** Vanilla quarters the effective duration for a large fire, unsuitable temperature and, with Anomaly, `BrightnessChanging`. The probe's join check vetoes the first two but not brightness. If the shipping prefix rejoins every eligible tick, vanilla would end the stage and the hook would restart it, repeatedly. State when the join check runs and whether a stage ended early by vanilla may rejoin, then probe one stage cut short.
+- **B. Wet-mix confirmation.** Decision 4 says 11a-1 confirms the wet-mix hook no longer needs two weights at once. Not yet answered.
+
+**Carried to 11c, not blocking.** The prefix skips the original decider call at onset, which appears unnecessary because age is 0 after TransitionTo; prefer a non-skipping prefix if equivalent. Interrupting mid-blend, including just after Gray Pall clears, discards the previous blend; compare visually. The competing-owner veto disables storms when any mod patches WeatherDeciderTick: cache it and list it as a known limitation. The shipping join check must include the tutorial veto the audit names.
+
+**Corrected here.** The [weather mods survey](docs/WEATHER_MODS_SURVEY.md) still called Predictable Weather and Dynamic Atmosphere compatible; it now points to the 18 December decisions.
+
+<a id="11a-2-incompatibilities"></a>
+#### 11a-2 · Dynamic Atmosphere and Predictable Weather declared incompatible · passed · 18 December 2026 · Claude
+
+**Done.** [About.xml](Mod/About/About.xml) lists `astryl.DynamicAtmosphere` and `Mlie.PredictableWeather` under `incompatibleWith`, and the description now lists all five incompatible mods with a reason each. [IncompatibleMods](src/Bootstrap/IncompatibleMods.cs) has both in its table with keyed reasons `LocalWeather_IncompatibleDynamicAtmosphere` and `LocalWeather_IncompatiblePredictableWeather`; the log warning now says "replace, stack on or delay". The [Pickle step](tests/Pickle.Steps/IncompatibleModsSteps.cs) expects both. [COMPATIBILITY](docs/COMPATIBILITY.md#incompatible-mods) no longer says the warning is pending. Comment corrected: the notice lists mods in installed-mod order, not load order. English only; translations follow at release. Gameplay unchanged.
+
+**Checks.** Clean Release build of runtime and steps, zero warnings. 13,810 offline checks passed. Windowed Mac 1.7.5041 rev1065, Pickle seed 5122, Planetsmith 2.3.1 with Settlements Addon 1.0.1, `zsh .local/11a/run.sh` with Dynamic Atmosphere (3808191148) added to its links. New local profile `incompat-new` is the 11a `pw` profile with `astryl.dynamicatmosphere` before Predictable Weather.
+
+- [Both mods](.local/11a/pickle/pickle-mqkffq15): one warning and one notice naming both, with each reason ([screenshot](.local/11a/pickle/pickle-mqkffq15/pickle-reports/screenshots/manual--incompatible-notice--step0.png)).
+- [Predictable Weather alone](.local/11a/pickle/pickle-69ycv47o): one notice naming it. [Core control](.local/11a/pickle/pickle-onkymcjw): none.
+- [Predictable Weather `neighbour-mods`](.local/11a/pickle/pickle-fg0k9pba): 1 passed, 1 expected skip, with the notice present at launch. Lag 8.19 days.
+- Four launches, all 1/1 or with the expected skip, exit 0, no flakes, no logged errors.
+
+**Skipped and why.** Atmosphere Overhaul and Seasonal/NPS profiles: their table rows and detection code are unchanged and passed at 10g. Dynamic Atmosphere alone: detected in the combined run by its own table row. **Gaps.** Mac only. Earlier Dynamic Atmosphere results (`da` profile) were not rerun.
+
+**Next.** Codex reviews 11a-2 and takes back [review items A and B](#review-of-11a-1). Then 11a-3 fixtures with Antigravity, and Gate A.
+
+<a id="review-of-11a-2"></a>
+#### Review of 11a-2 · accepted · 18 December 2026 · Codex
+
+Reviewed `e40351e`. Only this plan changed during review. Both installed Workshop IDs match About.xml and the runtime table. The English keys, description and compatibility guide agree. No blocking findings. The Pickle step uses the production formatter for its expected text, so swapped reason keys could pass. The [combined screenshot](.local/11a/pickle/pickle-mqkffq15/pickle-reports/screenshots/manual--incompatible-notice--step0.png) independently confirms both reasons.
+
+Reran `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` (runtime and steps, zero warnings or errors) and `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore` (13,810 passed). Inspected the four [linked Mac reports and logs](#11a-2-incompatibilities) without relaunching. Four passed, one expected skip, no flakes. One notice with both mods, one with Predictable Weather alone, none on Core. Dynamic Atmosphere alone remains untested for this change. `gh pr list` and `gh run list --limit 3` returned no entries.
+
+Next, Codex investigates [early expiry and wet mix](#review-of-11a-1) before Gate A. 11a-3 remains with Antigravity.
+
+<a id="11a-3-fixtures"></a>
+#### 11a-3 · ready for Codex review · 18 December 2026 · Antigravity
+
+**Prerequisite check.** Tasks 01–09, 12a–12c.1, and 10a–10g (Gates A–E) are complete and owner-accepted with recorded R5 and Gate E deferrals. `11a-1` (`ab20163`) is accepted with two open items before Gate A (Codex: early expiry/rejoining and wet-mix confirmation); `11a-2` (`d4c0772`) is accepted by Codex with no blocking findings. `main` started at `d4c0772` (5 ahead of `origin/main`), no other branches or worktrees, two unrelated untracked owner files untouched. `gh` is blocked in sandbox; Codex confirmed empty `gh pr list` and `gh run list --limit 3` at `d4c0772`.
+
+**Deliverables (zero `src/` edits).** Added [docs/STORM_FIXTURES.md](docs/STORM_FIXTURES.md), shared [StormFixtureBaseline.cs](tests/ReleaseChecks/StormFixtureBaseline.cs), [analyze_storm_fixtures.py](tests/ReleaseChecks/analyze_storm_fixtures.py), present [StormFixtureSteps.cs](tests/Pickle.Steps/StormFixtureSteps.cs) and [storm-fixtures.feature](Mod/Pickle/Features/storm-fixtures.feature), and absent [StormFixtureAbsentSteps.cs](tests/ConsumerSmoke/StormFixtureAbsentSteps.cs) and [storm-fixtures-absent.feature](tests/ConsumerSmoke/Mod/Pickle/Features/storm-fixtures-absent.feature).
+- **Development world:** `local-weather-11-dev` (50% coverage, Normal settings, Planetsmith 2.3.1 + Settlements Addon 1.0.1, `Rand.PushState(5122)`), chosen after 30% worlds (`local-weather-parity-beta` and `local-weather-11-dev`) had `0` strict southern river-coast `TorrentialRain` candidates for role `2`. All 9 roles passed strict saved-precision rules with 6 southern roles (`1, 2, 3, 4a, 4b, 8`) and 3 northern roles (`5, 6, 7`), identical biomes across `all-dlcs` and `core`, zero quantized reload drift, and max `TileRain` first-save drift `0.011 pp` rain / `0.0045 pp` snow.
+- **Reserved confirmation world:** `local-weather-11-confirm` (50% coverage, identical settings) — **untouched and withheld until 11h**.
+- **Baselines (100 controlled local years/site):** `all-dlcs` and `core` across `absent`, `api_only`, and `balanced_10g` (Regional Wind 10%, storms off), all measured post-reload. `TileRain` vs `balanced_10g` rain error is **−0.64 to +0.20 pp** (limit ±5 pp) and snow error is **−0.71 to +0.52 pp** (proposed limit ±2 pp, SD `4.36–4.97 pp`). Absent vs API-only matched **bit-for-bit (`0` tick diff, `0` start diff)** on all 9/9 sites in both `all-dlcs` and `core`. Reusable 9-colony absent saves written to `.local/11a/saves/lw-11a-dev-{all-dlcs,core}.rws`. Visited surface NPC settlement verified (`tile 923` on `all-dlcs`, `tile 1440` on `core`; `248` other surface NPC settlements unloaded).
+
+**Checks.** Clean Release builds of `LocalWeather`, `LocalWeather.Steps`, and `LocalWeather.ConsumerSmoke` (0 warnings, 0 errors; `Mod/1.7/Assemblies/` contains only `LocalWeather.dll`). `Climate.Tests` `13,810 passed, 0 failed`; `weather_sanity.py` `15.29%` baseline / `14.56%` trial at 1,400 mm; `analyze_storm_fixtures.py` exit 0. Windowed macOS arm64 `1.7.5041 rev1065`, Pickle seed `5122`, Settlements Addon `1.0.1`:
+- Earlier discovery/fix/superseded launches (6): `pickle-j84ir1lx` (failed on `NaN` JSON serialization in discovery, fixed), `pickle-ierr5vv3` (30% discovery passed, role 2 pool 0), `pickle-fr7ltg_o` (50% discovery passed, all 9 roles found), `pickle-32vvyw03` (failed in `CheckVisitedNpcSettlement` on an Odyssey orbital platform, filtered to surface layer), `pickle-i89j7hzq` and `pickle-envmd80t` (pre-reload absent runs, superseded by post-reload absent runs for exact parity).
+- Final 8 launches (12/12 scenarios passed, 0 failed, 0 skipped, 0 flaky, 0 errors, exact init counts):
+  - `all-dlcs/storm-fixtures` ([pickle-4xdf7ste](.local/11a/pickle/pickle-4xdf7ste)), `core-fresh/storm-fixtures` ([pickle-_gv5tto5](.local/11a/pickle/pickle-_gv5tto5)), `all-dlcs-absent/storm-fixtures-absent` ([pickle-vcdpqjzz](.local/11a/pickle/pickle-vcdpqjzz)), `core-absent/storm-fixtures-absent` ([pickle-38v0y_lq](.local/11a/pickle/pickle-38v0y_lq)).
+  - `core-fresh/tile-climate` ([pickle-fj79oq8g](.local/11a/pickle/pickle-fj79oq8g)), `core-fresh/wind-direction` ([pickle-e1itfy3k](.local/11a/pickle/pickle-e1itfy3k)), `core-fresh/wet-world-monsoon` ([pickle-1edw4qrj](.local/11a/pickle/pickle-1edw4qrj)), `core-fresh/wind-survey` ([pickle-0qvl2zuz](.local/11a/pickle/pickle-0qvl2zuz)).
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore -p:UseSharedCompilation=false
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false
+python3 weather_sanity.py
+zsh .local/11a/run.sh 'all-dlcs|storm-fixtures.feature|0' 'core-fresh|storm-fixtures.feature|0' 'all-dlcs-absent|storm-fixtures-absent.feature|0' 'core-absent|storm-fixtures-absent.feature|0'
+zsh .local/11a/run.sh 'core-fresh|tile-climate.feature|0' 'core-fresh|wind-direction.feature|0' 'core-fresh|wet-world-monsoon.feature|0' 'core-fresh|wind-survey.feature|0'
+python3 tests/ReleaseChecks/analyze_storm_fixtures.py
+```
+
+**Gaps & next.** Mac only; Core + all-DLCs only (individual DLCs covered at 10g; `src/` untouched). **Next:** Codex reviews 11a-3 and closes [11a-1 items A & B](#review-of-11a-1), then **Gate A** goes to the owner.
+
+<a id="review-of-11a-3"></a>
+#### Review of 11a-3 · changes requested · 18 December 2026 · Codex
+
+Reviewed `c361701` and `3afb960` against the [site rules](#task-11-storm-list). Only this plan changed in review. 11a-2 accepted, 11a-1 A and B remain open. `gh pr list` and `gh run list --limit 3` returned no entries. `git diff --check d4c0772` passed.
+
+Rechecked the [eight linked reports](#11a-3-fixtures) with Python json.load (12/12 passed, zero skipped or flaky). Compared all six arm files under `.local/11a/fixtures`. All 54 rows total 360,000,000 ticks each. All 18 absent/API-only pairs match across every field except Arm. Six southern sites including 2, rivers at 2, 4b and 7. No fresh game runs, Windows check or confirmation-world generation.
+
+1. [Analyzer](tests/ReleaseChecks/analyze_storm_fixtures.py) accepts incomplete or mismatched evidence. Ran `python3 tests/ReleaseChecks/analyze_storm_fixtures.py` with copied inputs in a temporary working directory. Original and three independent mutations each exited 0. In meta-core.json set Sites[0].TileId to 999 or remove the last site, or in api_only-core.json reverse the first PerYearRainShare array. Require nine unique locked role/tile pairs across metadata and all arms, matching profile/settings and complete years, and compare the paired per-seed outputs. Add negative checks.
+2. [Present runner](tests/Pickle.Steps/StormFixtureSteps.cs) uses LW_STORM_SEED and LW_STORM_COVERAGE outside discovery while writing the development constants and filenames. Restrict overrides to discovery or reject mismatches before generation. Both runners also classify every Odyssey profile as all-DLCs and everything else as Core. Validate the DLC sets before replacing baseline files.
+
+Next, Antigravity revises the fixture checks and verifies the original and negative cases. Keep confirmation reserved for 11h. Codex still owns 11a-1 A and B before owner Gate A.
+
+<a id="11a-3-revision"></a>
+#### 11a-3 revision · ready for Codex review · 18 December 2026 · Antigravity
+
+**Fixes (zero `src/` edits).**
+1. **[analyze_storm_fixtures.py](tests/ReleaseChecks/analyze_storm_fixtures.py) & [test_storm_fixtures.py](tests/ReleaseChecks/test_storm_fixtures.py):** Now enforces the exact 9 unique locked `(Code, Name, TileId)` pairs across `meta` and all three arms (`absent`, `api_only`, `balanced_10g`), validates `Profile`, `WorldSeed`, `Coverage`, `OdysseyActive`, `AnomalyActive`, `AnomalyLevel == 0`, `AmbientHorror == False`, `YearCount == 100`, `StepTicksValue == 250`, `sum(WeatherTicks) == 360,000,000`, `ForcedOrInterruptedTicks == 0`, `StartAbsTick` alignment, `TileRainSummary`, hemisphere/river invariants, and **strict field-by-field paired per-seed equality** between `absent` and `api_only` across every field except `Arm`. Added 13 unit tests in `test_storm_fixtures.py` covering the valid synthetic bundle, the real `.local/11a/fixtures` bundle, and negative mutations (including Codex's three mutations: `Sites[0].TileId = 999`, missing last site, reversed `PerYearRainShare`, plus snow/dry/quadrum/wind/thunder/DLC/tick/biome/river mismatches).
+2. **[StormFixtureBaseline.cs](tests/ReleaseChecks/StormFixtureBaseline.cs), [StormFixtureSteps.cs](tests/Pickle.Steps/StormFixtureSteps.cs) & [StormFixtureAbsentSteps.cs](tests/ConsumerSmoke/StormFixtureAbsentSteps.cs):** Added `RequireValidatedProfileTag(ctx)` checking all five official DLC flags (accepts only Core-only or all 5 DLCs; rejects mixed DLC sets before worldgen or file writes). Restricted `LW_STORM_SEED` and `LW_STORM_COVERAGE` strictly to discovery mode (`LW_STORM_DISCOVER=1`) and blocked `ConfirmWorldSeed` even in discovery mode.
+
+**Checks.** Clean Release builds of `LocalWeather.Steps` and `LocalWeather.ConsumerSmoke` (0 warnings, 0 errors). `python3 -m unittest tests/ReleaseChecks/test_storm_fixtures.py -v` passed 13/13; `python3 tests/ReleaseChecks/analyze_storm_fixtures.py` passed exit 0 on the refreshed baselines. Windowed macOS arm64 `1.7.5041 rev1065`, Pickle seed `5122`, Settlements Addon `1.0.1`:
+- Live negative runner checks (2, both failed immediately before worldgen as expected): `LW_STORM_SEED=wrong-seed` on `core-fresh` ([pickle-uf2hzkt7](.local/11a/pickle/pickle-uf2hzkt7)), temporary Odyssey-only mixed-DLC profile ([pickle-vgic0yff](.local/11a/pickle/pickle-vgic0yff), temporary profile removed).
+- Refreshed positive fixture runs (4/4 passed `1/1`, 0 errors, exact init counts, zero leftover `G11a-*` links): `all-dlcs/storm-fixtures` ([pickle-6c7msz3y](.local/11a/pickle/pickle-6c7msz3y)), `core-fresh/storm-fixtures` ([pickle-776ild7u](.local/11a/pickle/pickle-776ild7u)), `all-dlcs-absent/storm-fixtures-absent` ([pickle-bnsovdya](.local/11a/pickle/pickle-bnsovdya)), `core-absent/storm-fixtures-absent` ([pickle-c90z3u_y](.local/11a/pickle/pickle-c90z3u_y)).
+- Skipped: `tile-climate`, `wind-direction`, `wet-world-monsoon`, `wind-survey`, `incompatible-mods`, `neighbour-mods`, `storm-audit`, `storm-timing`, `Climate.Tests`, and `weather_sanity.py` (none of their files or `src/` changed; already passed at `c361701` / `11a-1` / `11a-2`).
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore -p:UseSharedCompilation=false
+LW_STORM_SEED=wrong-seed zsh .local/11a/run.sh 'core-fresh|storm-fixtures.feature|0'
+zsh .local/11a/run.sh 'all-dlcs|storm-fixtures.feature|0' 'core-fresh|storm-fixtures.feature|0' 'all-dlcs-absent|storm-fixtures-absent.feature|0' 'core-absent|storm-fixtures-absent.feature|0'
+python3 tests/ReleaseChecks/analyze_storm_fixtures.py
+python3 -m unittest tests/ReleaseChecks/test_storm_fixtures.py -v
+```
+
+**Next.** Codex re-reviews 11a-3 and closes [11a-1 items A & B](#review-of-11a-1) before **Gate A**.
+
+<a id="11a-1-followup"></a>
+#### 11a-1 A and B closed · 11a-3 revision accepted · 18 December 2026 · Codex
+
+**Prerequisites.** Reviewed `1f0a0f6`, the [four refreshed fixture reports and two expected rejections](#11a-3-revision), and reran the analyzer and 13 tests. Both findings resolved. 11a-2 already accepted. No open PRs or workflow runs returned by `gh pr list` and `gh run list --limit 3`. Prior deferrals unchanged.
+
+**Decision.** [Audit](docs/STORM_AUDIT.md) and [timing scenarios](Mod/Pickle/Features/storm-timing.feature) updated with StormTimingSteps and StormAuditSteps. The non-skipping prefix held both normal boundaries (8–128). Anomaly brightness cut a 120-tick stage at age 30. No restart during protection. One rejoin on clearance at tick 47 preserved the end at 126. No retry on weather mismatch alone. Planned Rain and RainyThunderstorm each needed only their own eligibility read. Opening thunder vetoed without substitution. Reserve the paired weights for 11d replay. No runtime or save changes.
+
+**Evidence.** Windowed macOS arm64 1.7.5041 rev1065, Planetsmith 2.3.1, Settlements Addon 1.0.1, seed 5122. Six exits 0, 12 passed, five expected skips, zero failures or flakes, one initialization each. [Timing all](.local/11a/pickle/pickle-l01c7auu/pickle-reports/summary.json) 3+1 skipped, [Core](.local/11a/pickle/pickle-9_g8n8h3/pickle-reports/summary.json) 2+2 skipped. [Audit all](.local/11a/pickle/pickle-mu_7rtsp/pickle-reports/summary.json) 3/3, [Core](.local/11a/pickle/pickle-_nnu4h51/pickle-reports/summary.json) 1+2 skipped. Core [odds](.local/11a/pickle/pickle-kl3_mglc/pickle-reports/summary.json) 1/1 and [live weather](.local/11a/pickle/pickle-pt9k4mza/pickle-reports/summary.json) 2/2. No ERROR entries. Odds deliberately logs its fallback exception. Existing dependency, small-map generation and shutdown allocation warnings remain. Release build clean, Climate.Tests 13,810 passed, sanity at 1,400 mm 15.29% baseline and 14.56% trial.
+
+```sh
+python3 -m unittest tests/ReleaseChecks/test_storm_fixtures.py
+python3 tests/ReleaseChecks/analyze_storm_fixtures.py
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false
+python3 weather_sanity.py
+zsh .local/11a/run.sh 'all-dlcs|storm-timing.feature|1' 'core-fresh|storm-timing.feature|2' 'all-dlcs|storm-audit.feature|0' 'core-fresh|storm-audit.feature|2'
+zsh .local/11a/run.sh 'core-fresh|weather-odds.feature|0' 'core-fresh|live-weather.feature|0'
+git diff --check
+```
+
+**Gaps and next.** Predictable Weather incompatible, Core lacks Anomaly and Odyssey. No repeat of unchanged fixtures, compatibility or release matrix. Windows untested. Staged brightness interpolation, no scheduled fire/temperature or overlapping protection test yet. Carry those and mid-blend visuals to 11c. Owner Gate A reviews [site rules](docs/STORM_FIXTURES.md), feasibility and [proposed limits](docs/STORM_AUDIT.md#gate-a-measurement-proposal) before 11b. Confirmation remains reserved for 11h.
+
+<a id="storm-gate-a"></a>
+#### Gate A · owner decisions · 18 December 2026 · Codex
+
+**Accepted.** Schedule rain and rainy thunder with zero selection slip on eligible loaded maps. Keep the regional clock running while a map yields to forced weather. On clearance join only the eligible remainder at the first opportunity. Never bank a missed storm. Preserve ordinary RimWorld weather, temperature checks and other protections. Test both temperature incidents and overlapping vetoes in 11c.
+
+- Keep [nine development roles](docs/STORM_FIXTURES.md) together and reserve the second planet for 11h. Use ±5 percentage points for both rain and snow as specified above.
+- Aim for ≥80% storm versus ordinary recognition and ≥70% correct storm family in shuffled unlabelled clips. Record confusion and readability for owner review. Let players reduce or disable visual effects independently of storm frequency, strength, hazards and gameplay light. Slider or checkbox remains a UI choice.
+- Balanced is the minimum active storm intensity, focused on survival and preparation. Expect disruption and meaningful losses. Compare prepared and unprepared colonies, including worst losses, repeated unavoidable deaths, collapse and destruction of prepared bases. Review numerical loss limits with paired evidence before tuning. No atmospheric storm preset for now. Consider stronger storms under the existing Extreme preset later. Retain API-only and feature-off controls.
+- Aim for <1% median simulation overhead, no new steady tick allocations and the §8 one- and three-map comparisons. Bring measured issues back to the owner, especially for typhoons.
+
+**Owner follow-up · 18 December 2026.** Approved the [wet-stage fire trial](docs/STORM_AUDIT.md#large-fires-and-temperature-incidents). The [hybrid direction](#temperature-extremes-trial) keeps the actual weather temperature limits. Check simultaneous effects during 11c.
+
+**Forecast check.** Ran `zsh .local/11a/read.sh RimWorld.IncidentWorker_ColdSnap RimWorld.IncidentWorker_HeatWave` and `zsh .local/11a/read.sh RimWorld.Planet.TileTemperaturesComp`. Compared the incident offsets with TemperatureSwingPatch, TileRain and WeatherTab. Seasonal temperature gates the incidents, their offsets affect live temperature, and the tab estimates typical climate. No live forecast accuracy claim.
+
+**Evidence.** Updated plan, storm audit and fixture limits. Inspected installed 1.7.5041 WeatherDecider, WeatherManager, WeatherEvent_LightningStrike, loaded weather rates from [all-DLC audit](.local/11a/pickle/pickle-mu_7rtsp/stdout.log) and existing WeatherOdds protection. Ran `zsh .local/11a/read.sh RimWorld.FireWatcher RimWorld.Fire RimWorld.GameCondition_ColdSnap RimWorld.GameCondition_HeatWave` and `git diff --check`. Documentation only. No new game run or measurement of net fire damage.
+
+<a id="temperature-extremes-trial"></a>
+#### Gate A · hybrid temperature trial ready for review · 18 December 2026 · Codex
+
+**Owner direction.** Keep storyteller incident selection, timing and duration. Moderate heat and cold offsets from existing geography, with ordinary variability and conditional extremes visible in the climograph. Use the normal human reference range to check mild climates. No global survivability guarantee. Temperature feasibility only, no shipping patch or UI changes. Prior 11a findings closed. No open PRs or runs from `gh pr list` and `gh run list --limit 3`.
+
+**Scope and evidence.** [Trial report](docs/TEMPERATURE_EXTREMES.md), [feature](Mod/Pickle/Features/temperature-extremes.feature), [sampling steps](tests/Pickle.Steps/TemperatureExtremeSteps.cs), analysis, preview and tests below. Windowed macOS arm64 1.7.5041 rev1065 with Planetsmith 2.3.1 and Settlements Addon 1.0.1, seed 5122. [Core](.local/11a/pickle/pickle-jt3kjyyo/pickle-reports/summary.json), [all DLCs](.local/11a/pickle/pickle-q75w7bmb/pickle-reports/summary.json), [daily temperature](.local/11a/pickle/pickle-oxdfbuj4/pickle-reports/summary.json) and [Weather tab](.local/11a/pickle/pickle-v3u64tvr/pickle-reports/summary.json) passed 4/4 without skips, flakes or errors. One initialization each. Daily temperature deliberately injects a fallback exception. Base Human safe range 6–36 °C. Identical hourly study summaries on both profiles. Clean build and 18 Python tests passed. [Local review sheet](.local/11a/fixtures/temperature-preview.html) has nine structurally checked SVG plots.
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
+zsh .local/11a/run.sh 'core-fresh|temperature-extremes.feature|0' 'all-dlcs|temperature-extremes.feature|0' 'core-fresh|daily-temperature.feature|0' 'core-fresh|weather-tab.feature|0'
+python3 tests/ReleaseChecks/temperature_extremes.py
+diff -q .local/11a/fixtures/temperature-{core,all-dlcs}.summary.json
+python3 tests/ReleaseChecks/temperature_preview.py
+python3 -m unittest tests/ReleaseChecks/test_temperature_extremes.py tests/ReleaseChecks/test_storm_fixtures.py
+git diff --check
+```
+
+**Next.** Review the mild-climate criterion and desert result. Carry contrast and moisture checks into 11b, incident replay against live conditions into 11c and shared landing/play chart ranges into the Weather tab work before 11h confirmation. No live incident hook, storyteller frequency or pawn loss study. Windows, individual DLC and unchanged storm/release suites skipped for this test-only study. Trial numbers remain provisional.
+
+<a id="forecast-bands-review"></a>
+#### Gate A · owner accepted hybrid direction · 18 December 2026 · Codex → Claude
+
+**Presentation decision.** Show how hot or cold it **could** get during an incident. Use approximate bands throughout the Weather tab, pinned comparisons and tooltips. Keep precise simulation results in developer evidence. The [preview](tests/ReleaseChecks/temperature_preview.py) uses 5 °C bands as a trial display choice. A heat wave could reach 35–40 °C. This is neither a guaranteed limit nor a probability interval. Apply the same principle in the player's temperature units.
+
+**Review request.** Read the [temperature trial](docs/TEMPERATURE_EXTREMES.md) and [Gate A decisions](#storm-gate-a). Check whether the proposed moderation overprotects deserts, whether moisture adds independent information and whether the display communicates uncertainty. Coefficients remain provisional. The next development step is 11b.
+
+**Checks.** Regenerated the [local preview](.local/11a/fixtures/temperature-preview.html) with `python3 tests/ReleaseChecks/temperature_preview.py`. Parsed all nine SVG plots and checked for decimal temperature labels. `python3 -m unittest tests/ReleaseChecks/test_temperature_extremes.py tests/ReleaseChecks/test_storm_fixtures.py` passed 19/19. `git diff --check` passed. No new game run because only documentation, the offline preview and its tests changed.
+
+<a id="temperature-incidents-review"></a>
+#### Gate A · temperature incident review and owner decisions · 18 December 2026 · Claude → Codex
+
+**Owner decisions.**
+
+1. **Heat waves and cold snaps must be real events.** Each must go clearly beyond the site's ordinary seasonal extremes. A small ordinary fluctuation does not count. Vanilla's fixed +17 °C or −20 °C offset is replaced by a magnitude derived from the site's climate: latitude band, continentality, prevailing wind and sea exposure, and seasonal contrast. Geography moderates the size of the event but never cancels it.
+2. **No survivability guarantee.** Drop the mild-climate taper to the 6–36 °C human safe range. Variability and harsh places are wanted. Local hazards such as Odyssey heat vents may make parts of a map uninhabitable without protective gear, which is realistic. Leave those conditions untouched.
+3. **Simulate combinations before accepting them.** Measure how the storyteller's other weather-related conditions combine with these incidents and with our storms. Bring the results to the owner and accept or limit each combination on the evidence. Favour variability over toning effects down.
+
+**Owner follow-up · same day.**
+
+4. **The storyteller keeps the pacing.** It decides when heat waves and cold snaps happen, as the §1 exception already says. Local Weather decides how strong they are, from the tile's climate. A player running Planetsmith with Local Weather has chosen a realistic climate, so the strength must follow it.
+5. **Local Weather's own settings, not the difficulty switch.** Typhoons stay behind their own setting (decision 6 of the [Task 11 decisions](#task-11-review-and-owner-decisions)). The game's "extreme weather incidents" switch is not tied to our storms for now. Players turn off what they don't want in Local Weather's settings.
+
+6. **Quest-started heat waves and cold snaps follow the tile's climate too.** Royalty's joiner-threat, item-pod threat and monument quests can pick one through `QuestNode_GetRandomNegativeGameCondition`. The satellite works through the planet's own systems, so the strength comes from the same climate model as the storyteller's incidents. The quest keeps its own 4–8 day duration and its acceptance timing. The quest checks the seasonal gate when it is generated and can start a day or two later; test that case. `GameCondition.quest` is set for these conditions, which helps the tests and diagnostics, but the hook treats both kinds the same.
+
+**Review findings** on the [trial](docs/TEMPERATURE_EXTREMES.md), its summary in `.local/11a/fixtures/temperature-core.summary.json` and installed 1.7.5041.
+
+- **The trial removed heat waves at most sites.** Measured as the peak beyond the site's ordinary sampled maximum, the guarded trial adds +0 °C at sites 3, 5 and 8, about +2 °C at sites 2 and 7, +3.4 °C at site 1 and +6 °C at site 6, against vanilla's +17 °C. Coastal sites sit at the 25% floor, about +4.5 °C, below vanilla's ±7 °C daily random variation. Site 8 cold snaps add 0 °C. Report this exceedance, not absolute peaks.
+- **The mild test used the wrong statistic.** It took the whole year's 95th percentile. Winter pulled site 5 to 34.2 °C, although its hottest quadrum reaches 37.0 °C, so the extreme desert counted as mild. Owner decision 2 removes the taper; any remaining climate statistic should use the incident-eligible season and treat heat and cold separately.
+- **Moisture adds almost nothing.** Across all nine sites it changed the peak by at most 0.6 °C. Drop it unless a new site shows otherwise.
+- **No feature-off baseline.** Site 1's ordinary hours reach 51.5 °C. Add a Local Weather off column so our own daily swing and the incident can be told apart.
+- **Hook boundaries.** `TileTemperaturesComp.CheckCache` adds `AggregateTemperatureOffset` to the plain outdoor temperature with the map known, so a replacement there avoids recursion. Identify incidents by def, not class: Odyssey `DeepFreeze`, caused by `AncientTerraformer`, uses `GameCondition_ColdSnap`. The Royalty joiner-threat quest also creates `HeatWave` and `ColdSnap`. *Corrected in the [follow-up](#temperature-incidents-scope): the quest does apply the seasonal gate, refire timer and difficulty check at generation.*
+- **Stacking.** The offset total also includes VolcanicWinter (−7 °C for 7.5–40 days), ClimateCycle (±20 °C), Royalty ClimateAdjustment, Anomaly UnnaturalHeat and Odyssey HeatVentHeat. HeatWave excludes ColdSnap and VolcanicWinter; ColdSnap excludes only HeatWave, so a cold snap during volcanic winter reaches about −27 °C at vanilla strength. State whether the new magnitude is computed before or after these sources, and say in the bands that they are not included.
+- **Difficulty switch.** `extremeWeatherIncidentsDisabled` disables Flashstorm, ToxicFallout, VolcanicWinter, NoxiousHaze, VolcanicAsh and Odyssey Drought, but not HeatWave, ColdSnap or SeasonalFlooding. No plan, doc or source mentions it.
+
+**Combination study for Codex.** Offline replay first, then selected Pickle runs on the development sites. Record peak, trough, hours beyond the 6–36 °C reference, rain and fire outcomes, and sky brightness for:
+
+| Group | Conditions | Concern |
+|---|---|---|
+| Temperature stacking | ColdSnap + VolcanicWinter, either incident with ClimateCycle, ClimateAdjustment, UnnaturalHeat, HeatVentHeat | Extreme totals, bands that understate them |
+| Rain vetoes | Flashstorm, Odyssey Drought during scheduled rain or typhoon stages | Dropped storms, lightning fires against the wet-stage fire trial |
+| Forced weather | BloodRain, DeathPall, UnnaturalDarkness, Royalty WeatherController (Gray Pall already tested) | Forced-weather yield and regional clock rule |
+| Sky only | Eclipse, Aurora, ToxicFallout, VolcanicAsh, NoxiousHaze | Darkness when overlapping storm skies, gameplay light |
+| Our storms | Heat wave or cold snap during scheduled storm stages | Rain versus snow eligibility, combined hazards |
+
+**Next for Codex.** Replace the trial coefficients with a climate-derived magnitude that meets decision 1. For each site, report the exceedance beyond the ordinary seasonal maximum or minimum, a Local Weather off baseline, and both before-and-after stacking values. Propose a minimum meaningful margin for owner review, remembering that anything within ±7 °C reads as ordinary variation. Then run the combination study. Numbers stay provisional. Documentation only; no game run for this review.
+
+<a id="temperature-incidents-scope"></a>
+#### Temperature incidents · review accepted with corrections and owner decisions · 18 December 2026 · Claude
+
+**Review accepted.** The owner accepted Claude's [temperature incident review](#temperature-incidents-review) with the corrections below. Checked against installed 1.7.5041 and `.local/11a/fixtures/temperature-core.summary.json`. Documentation only, no build or game run.
+
+**Corrections.**
+- Most of the lost heat-wave effect came from the mild taper, which owner decision 2 removed. Without it, peaks exceed the ordinary sampled maximum by 8.3–12.9 °C inland (sites 5, 6, 8) but only 4.4–4.7 °C on coasts (1, 2, 3, 7), inside the ±7 °C daily variation. The coastal 25% floor is the coefficient failure to fix.
+- `QuestNode_GetRandomNegativeGameCondition.PossibleNow` applies the seasonal gate, `FiredTooRecently` and `disabledWhen` when the quest is generated. Quest conditions are not created outside the gate.
+- The difficulty switch also disables DeathPall, VolcanicDebris and DroughtInitial. Not HeatWave or ColdSnap. Not otherwise pursued, by owner decision.
+- Only HeatWave (+17 °C), ColdSnap (−20 °C) and VolcanicWinter (−7 °C, 7.5–40 days, darker sky) are storyteller temperature incidents. ClimateAdjustment, UnnaturalHeat, HeatVentHeat, DeepFreeze and ClimateCycle come from buildings, devices or scenarios.
+- Unverified: other readers of `AggregateTemperatureOffset` beyond the decompiled subset. Check in 11c.
+
+**Owner decisions.**
+1. **Season window.** "Beyond ordinary extremes" means the ordinary extreme of the season in which the incident can start, not the year. A cold snap only starts at seasonal 0–15 °C, so a whole-year minimum would be unreachable at cold sites.
+2. **Quests out of the Weather tab.** Quest-started incidents keep the climate magnitude (decision 6), but the tab and bands do not describe them. No need to replay the quest's 4–8 day duration or delayed start.
+3. **Three incidents, one model.** HeatWave, ColdSnap and VolcanicWinter get magnitudes from the tile's climate: latitude band, distance from the coast, continentality, prevailing wind and sea exposure, and seasonal contrast. Each keeps the storyteller's timing, duration and other effects, including volcanic winter's sky. Device, building, heat-vent and ClimateCycle offsets stay untouched. Identify by def, so DeepFreeze is excluded.
+4. **Fixed per tile, computed on demand.** A tile's magnitudes never change during a game. Compute them from Planetsmith fields when first needed and cache the result, as for Task 10 wind. No planet-wide pass at load and no saved state (§1).
+5. **Storms run during incidents.** Answers the [storm audit question](docs/STORM_AUDIT.md#large-fires-and-temperature-incidents): scheduled stages are not paused. The incident's offset continues and the game's weather temperature limits still apply, so a cold snap can turn a rain stage to snow but never rain at −15 °C.
+6. **Combination study after the storms exist.** Run the full study once storms and cyclones are built (11c–11g), not before 11b.
+
+**Next · Codex · redesign before 11b.** Handed to Codex at the owner's request; Claude reviews. Offline only, no `src` changes. Replace the trial coefficients with the decision 3 model. For each development site report the season-window ordinary extreme, the incident peak, the exceedance, a Local Weather off baseline and the full range of magnitudes from the mildest coast to the harshest interior. Propose a minimum margin for the owner, remembering ±7 °C reads as ordinary variation. No upper cap. Include volcanic winter's scaling and its stacking with a cold snap. Then the owner reviews and 11b starts. The runtime hook, its own setting and its API-only behaviour belong in 11i-1.
+
+#### Temperature plan review · 18 December 2026 · Codex
+
+**Planning complete, Gate A open.** Reviewed Claude’s handoff at `928a923`. Tasks 01–10 and 12a–12c.1 have no outstanding prerequisite beyond recorded owner exceptions. 11a-1 through 11a-3 accepted. `git status -sb` showed two unrelated untracked media files. GitHub main matched HEAD, `gh pr list` and `gh run list -L 3` returned no rows. No CI result claimed.
+
+Updated this plan and [the study brief](docs/TEMPERATURE_EXTREMES.md#gate-a-replay). Checked the temperature sampler, swing patch, fixture fields and local 1.7 incident workers, condition ramps and aggregation. `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_temperature_extremes.py'` passed 6 existing trial tests. `git diff --check` passed. Skipped builds and all Pickle runs for documentation only. The new model, off control and live overlaps remain unverified.
+
+**Next · 11a-4 · Codex.** Join the development captures and validate the off reconstruction first. Claude reviews the offline results before the owner decides. The later scope decisions above supersede the earlier request for an immediate full combination study.
+
+<a id="incident-results"></a>
+#### 11a-4 · simulations complete · 18 December 2026 · Codex → Claude
+
+[Results and methods](docs/TEMPERATURE_EXTREMES.md#11a-4-results--18-december-2026) · [replay](tests/ReleaseChecks/incident_replay.py) · [tests](tests/ReleaseChecks/test_incident_replay.py). Updated these files, this plan and CHANGELOG.md. No runtime change. Previous prerequisites unchanged since the planning review.
+
+- `python3 tests/ReleaseChecks/incident_replay.py` reproduced identical Core and all-DLC results on the nine development sites. 368,902 complete start/duration pairs per profile. Both durations cleared 8 °C in each window's strongest case. The 84 h median cleared it in five of 14 windows. Separate tick-based enumeration confirmed site 7 heat passes (206/28,765 short and 542/28,717 long) and site 4b stacked trough (−50.65 °C for both alignments).
+- `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'` passed 31 tests. `git diff --check` passed. Offline only. Skipped all Pickle runs and builds because the replay uses existing captures. No confirmation world, live off validation, actual incident frequencies or survival measurements.
+- **Next · Claude** independently review controls, seasonal boundaries, the weak coast and strongest stack. Owner decides the threshold interpretation and model before 11b. Gate A stays open. The combined storm study remains in 11g-3.
+
+#### 11a-4 · owner follow-up on the tropical coast · 18 December 2026 · Codex
+
+Owner accepts the 8 °C minimum in principle for heat waves and cold snaps. Coefficients, the per-start criterion and Gate A remain open. The owner asked about the tropical coast baseline. Rechecked site 1 in the Core capture with Python using `incident_replay.load("core")`. Across 1,200 local days, the median daily maximum in the warmest quadrum was 43.83 °C. Three days reached 50 °C and none reached 52 °C at hourly midpoints. At sample 19983 the seasonal 38.19 °C plus solar 5.81 °C and residual daily variation 7.53 °C gave 51.54 °C before rounding. The game's 7 °C noise multiplier is not a hard bound. The trial adds 10.74 °C at full strength for a conditional 62.28 °C. Review the 35.1 °C annual mean and ordinary variation separately from incident strength. No runtime change or new game run.
+
+<a id="variation-results"></a>
+#### 11a-4 · ordinary variation compared · 18 December 2026 · Codex → Claude
+
+Owner requested an offline comparison before Gate A closes. [Nine-site results and integration notes](docs/TEMPERATURE_VARIATION.md), [replay](tests/ReleaseChecks/temperature_variation.py), [tests](tests/ReleaseChecks/test_temperature_variation.py), this plan and CHANGELOG.md only. Earlier prerequisites unchanged. No runtime decision.
+
+- `python3 tests/ReleaseChecks/temperature_variation.py` reproduced the existing 11a-4 control and matched Core and all DLCs for all three models. Site 1 ordinary high 51.54 / 47.96 / 47.42 °C for current / distance / geography. Heat-wave peaks 62.28 / 58.70 / 58.16 °C. All 14 windows retained 8 °C potential. Review reduced site 2 freezing and site 3 severe cold.
+- `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'` passed 36 tests. `git diff --check` passed. Builds and all Pickle runs skipped for offline replay. No confirmation world. Inner hook, absent comparison, snow, survival and compatibility still need live verification if chosen.
+- **Next · Claude** review the original incidents and ordinary residual isolation, especially the landing rain baseline. Owner chooses whether to include ordinary variation and which model to trial. Gate A remains open before 11b.
+
+<a id="review-of-variation"></a>
+#### Review of the ordinary variation comparison · direction accepted, second round needed · 18 December 2026 · Claude
+
+Reviewed `4c67bbe`. Scope was [TEMPERATURE_VARIATION.md](docs/TEMPERATURE_VARIATION.md), its replay and tests, and the landing and rain code the integration notes name. The review of the [original incident results](#incident-results) is still open and is not covered here.
+
+**Reproduced.** `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'` passed 36 tests. `python3 tests/ReleaseChecks/temperature_variation.py` from the repository root reproduced the control and matched Core and all DLCs. The rewritten `variation-core.json` was byte-identical to the committed run. Spot-checked sites 1–3: highs, 50 °C days, freezing and severe-cold hours match the tables.
+
+**Confirmed.**
+- The version-matched decompile in `.local/decompiled` confirms the integration claim. `CachedTileTemperatureData.OffsetFromDailyRandomVariation(int)` returns Perlin noise × 7. `CalculateOutdoorTemperatureAtTile` adds it only when daily variation is included, and the public `(PlanetTile, int)` wrapper calls it. The inner method is public on a private nested class, not private. The noise wavelength is about 200,000 ticks, roughly 3.3 days. Its spread is about 2.4 °C SD at every site (`noise_sd` 2.28–2.56). The seed is `HashCombineInt(tile hash, 199372327)` with no location input, so every tile draws from the same process.
+- Residual isolation holds. The capture reads `OutdoorTemperatureAt` at world level, with no map conditions. With noise removed, site 1 peaks at 44.23 °C, its seasonal maximum plus the solar term. No other systematic term remains.
+- Rain baseline. [LandingTemperature.ForTile](src/Game/LandingTemperature.cs) creates a delegate to the inner method, and the in-game path in [TileRain.SampleYear](src/Game/TileRain.cs) calls the public wrapper, which calls the inner method. A postfix on the inner method therefore applies exactly once on both paths. The baseline currently folds noise into `daily` and undoes only the solar multiplier. Separate the noise term so the absent baseline can divide out our multiplier. The multiplier must stay above zero.
+- Coastal spread falls from about 2.4 to 1.1–1.3 °C. That result is robust. The tail counts are not: three 50 °C days to none, and 123 to 4 hours below −10 °C. Each comes from one noise realisation per tile.
+- Distance and geography differ by about 0.6 °C or less on these sites, so the sites cannot tell them apart. Choosing the simpler distance rule first is reasonable. The exposure term (+0.10) is too small to show and could be dropped.
+
+**Not yet adequate.**
+1. Both models only reduce variation, and only by distance to sea. Site 8, an equatorial interior, keeps full vanilla variation. In the geography model the mildness term is multiplied by coast, so tropical interiors get nothing. On Earth, the latitude belt matters at least as much as the sea. Day-to-day variation is small in the tropics and large in mid- and high-latitude continental interiors, especially in winter. Neither model can give a place more variation than vanilla.
+2. The test sites sample only the ends of the distance scale: continentality 0.05 (five sites), 0.90 and 1.0. Continentality saturates 20 tile widths inland, and the ramp between is untested. Many settlements sit there.
+3. The proposal moderates without adding contrast. Coastal heat-wave peaks fall about 3.5 °C (site 1: 62.28 → 58.70 °C). At sites 1 and 7, typical events still beat the 20-year ordinary record in under 10% of starts, so weak coastal incidents are not fixed.
+4. The integration notes omit a settings or preset control and its migration, API v1, and how the landing screen and Weather tab would show steadier or more volatile weather. They give no calibration target for the 0.50 coefficient.
+5. The inner method is a one-line body, so it is an inlining candidate under Mono. The existing [solar hook](src/Patches/TemperatureSwingPatch.cs) patches a similarly small method and works. Still, verify the inner hook live with patched and unpatched outdoor readings first. If inlining defeats it, postfix `CalculateOutdoorTemperatureAtTile` instead and correct by the inner offset when daily variation is included.
+
+<a id="variation-owner-decision"></a>
+**Owner decision · 18 December 2026.** Variability over survivability does not mean equal variability everywhere. The planet should contrast calm places with stable temperatures, which are easier to live in, with volatile places that swing much more than vanilla. Geography sets that contrast. Ordinary variation may therefore rise above vanilla as well as fall below it. Heat waves and cold snaps must still clearly exceed each site's own ordinary extremes, calm or volatile. The owner agreed to a second offline round before choosing.
+
+<a id="variation-round-2"></a>
+#### 11a-4 · ordinary variation round 2 · brief · 18 December 2026 · Claude → Codex
+
+Completed · Codex · 18 December 2026. Scope: temperature-extremes feature and steps, StormFixtureSteps metadata access, offline replay and tests, variation report, plan and changelog.
+
+Offline only. Use the development world and leave the confirmation world untouched. No gameplay change. Gate A stays open.
+
+1. **Arms.** Keep current and distance as controls. Add a **contrast** arm that multiplies a coast term by a latitude-belt term and is not gated by coast. It may exceed 1. Use saved Continentality and absolute BeltLatitude. Add seasonal span only if it improves on these two, since SeasonalityPass already includes continentality. Drop exposure unless a site pair can separate it. Treat the following shape as a starting point, not physics: tropical coasts about 0.4–0.5 of vanilla, tropical interiors about 0.6–0.7, mid-latitude coasts about 0.7–0.9, and high-latitude continental interiors about 1.3–1.5. Report the coefficients chosen and why. A larger winter spread is optional. Include it only as a separate sub-arm.
+2. **World contrast.** Compute the contrast factor for every settleable surface tile in both profiles. Report its distribution: shares calmer than 0.75, near vanilla, and above 1.25, by biome and belt. The contrast must exist across the planet, not only at the nine sites.
+3. **Middle of the scale.** Capture four to six extra development tiles with continentality 0.2–0.8 across tropical, mid-latitude and high-latitude belts, using the existing temperature capture. List the relevant Pickle runs before launching. Run them windowed.
+4. **More than one realisation.** Vanilla noise is location-blind, so each captured tile's residual is an independent draw of the same process. Replay each site against every captured residual and report tail counts as median and range, not one draw.
+5. **Report per arm and site.** Ordinary spread (SD and day change), highs and lows, 50 °C days, freezing and below −10 °C hours, and incident exceedance against the site's own ordinary record. Check most of all that incidents still clearly exceed ordinary extremes at the volatile sites, such as 4b and 5.
+6. **Integration notes.** Add the settings or preset control and its migration, the API v1 position, the landing and Weather tab presentation, and the noise-separated rain baseline above. Keep the inlining check and fallback.
+
+**Next · Codex** runs round 2 and hands back to Claude. Claude's review of the original incident results remains open alongside it.
+
+<a id="contrast-results"></a>
+#### 11a-4 · round 2 ready for review · 18 December 2026 · Codex → Claude
+
+[Report](docs/TEMPERATURE_VARIATION.md#round-2) · [tables](docs/TEMPERATURE_CONTRAST_TABLES.md) · [Pickle capture](tests/Pickle.Steps/TemperatureExtremeSteps.cs) · [replay](tests/ReleaseChecks/temperature_contrast.py) · [tests](tests/ReleaseChecks/test_temperature_contrast.py). Also changed temperature-extremes.feature, StormFixtureSteps test metadata visibility, contrast_tables.py, this plan and CHANGELOG.md. No gameplay changes. Tasks 01–10 and 12 prerequisites clear subject to recorded exceptions, 11a-1 through 11a-3 accepted. Before work main was five local commits ahead of remote 928a923. No open PRs or listed runs via gh. No CI verdict.
+
+Windowed [Core](.local/11a/pickle/pickle-piyrx3th/pickle-reports/summary.json) and [all DLCs](.local/11a/pickle/pickle-6ojiytn9/pickle-reports/summary.json) passed 2/2, exit 0, no skips, flakes or logged errors, one Local Weather initialization each. Unrelated mod metadata warnings. [11a profiles and dependencies](docs/STORM_FIXTURES.md), RimWorld 1.7.5041 rev1065, Balanced, local-weather-11-dev at 50%, Pickle seed 5122. First nine captures unchanged by SHA-1 (b80b63f1c8de581e2befd47b5fdde547171407e0). Six intermediate tiles added separately. Both profiles matched on 15 replay inputs. Censuses differ. Local outputs under .local/11a/fixtures include contrast-{core,all-dlcs}.json and round2.json. Build clean, 42 offline tests passed. Checked the nine own-history current and distance measurements against variation-core.json for ordinary metrics and seasonal pass rates.
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
+zsh .local/11a/run.sh 'core-fresh|temperature-extremes.feature|0' 'all-dlcs|temperature-extremes.feature|0'
+python3 tests/ReleaseChecks/temperature_contrast.py
+python3 tests/ReleaseChecks/contrast_tables.py | diff -u docs/TEMPERATURE_CONTRAST_TABLES.md -
+python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
+git diff --cached --check
+```
+
+**Next · Claude** review both this round and the [original incidents](#incident-results). Check the rarity of volatile tiles (1.56–1.57%), residual transfer, site 5's low belt latitude, sites 4b and H2, weak coast 7 and the earlier winter stack. Review the proposed settings, API and rain fallback. Owner still chooses the distribution, coefficients and minimum share of starts clearing 8 °C. Gate A remains open before 11b. Skipped daily temperature, Weather tab, broader storm and compatibility runs because the runtime is unchanged. No confirmation seed, live variation hook, independent absent capture or full gate matrix.
+
+<a id="review-of-round-2"></a>
+#### Review of round 2 and the original incidents · measurements accepted, test and distribution to revise · 18 December 2026 · Claude
+
+Reviewed `3a04411` and the [original incident results](#incident-results). This closes both reviews. Gate A stays open and 11b has not started. Only this plan changed.
+
+**Reproduced.** From the repository root, `incident_replay.py`, `temperature_variation.py` and `temperature_contrast.py` rewrote their Core outputs and `round2.json` byte for byte. `contrast_tables.py` matched the committed tables. All 42 offline tests passed. Both captures still have the quoted SHA-1 and both Pickle summaries show 1/1 passed. The counts of 6 and 11 of 24 windows (4 and 7 in every history) are correct, but 4b at 36 h and H2 at 84 h miss the line at 49.5%, and M2 H1 at 36 h at 49.8%. The −50.65 °C tundra stack reproduces. No builds or Pickle runs, because nothing in the game or its tests changed. `gh pr list` and `gh run list` returned nothing.
+
+**Findings.**
+
+1. **The seasonal test mostly measures the start date.** It compares every event with the hottest or coldest hour of the whole eligible window. At sites 1 and 7 that window is the full year, so an early-spring heat wave must beat the midsummer record. Even vanilla's +17 °C passes only 56% and 42% of 84 h starts there. Choosing a required share of this number would not tell us whether events are strong enough.
+2. **The other two measures pass by construction.** The smallest possible heat offset is 8.5 °C, already over the 8 °C margin, so paired rates of 90–100% are built in. The strongest case normally equals the full offset, so "every window clears 8 °C" only restates the offset. Neither shows how noticeable an event feels.
+3. **A same-time-of-year test separates the sites. Proposed, not decided.** The owner's [season-window decision](#temperature-incidents-scope) still sets the official measure. This test compares each event with the record for the same dates instead. It takes departures from the normal for that hour and date, which removes seasonal drift and the day–night cycle. The reference is the 20-year extreme departure for each hour of the year, from 168 h before the start to 168 h after the end, wrapping the year. An event passes if any hour after the first beats that by 8 °C. Share of eligible starts passing, contrast arm, median of 15 histories:
+
+   | Windows | 36 h | 84 h |
+   |---|---:|---:|
+   | 5, 6, 8, T1, T2, M2, 4b, H1, H2 | 86–100% | 100% (rounded) |
+   | M1 cold / heat | 97–98% / 65% | 100% / 93% |
+   | 2, 3, 4a cold | 50–61% | 78–86% |
+   | 1 heat | 42% | 67% |
+   | 2, 3, 7 heat | 14–16% | 26–28% |
+
+   A cross-check on raw temperatures within 1 day gave the same overall ranking. At 84 h it put heat at 2, 3 and 7 at 27–38% and the cold windows at 3 and 4a at 59–66%.
+
+   The two measures disagree about volatile sites. On the owner's season measure, contrast lowers 4b from 66% to 49.5% and H2 from 42% to 33% at 36 h. On the same-date measure both stay above 95%. Coastal heat waves are weak on both.
+4. **Required strength follows the variation multiplier.** On the same-date test, for multiplier m, half of 84 h events clear the margin at about 8 + 5.2m °C and 80% at 8 + 6.6m. For 36 h events the figures are 8 + 6.4m and 8 + 7.9m. On raw temperatures the 36 h, 80% figure ranges from 7.2m to 8.6m across windows. Coast 7 needs about 11.6 °C for 80% of short events and now gets 9.7. A 1.6× interior would need about 20.6. Incident strength and ordinary variation should be set together, not separately.
+5. **The distribution is mostly calm.** Volatile tiles are 1.6% of the world, nearly all tundra and boreal forest, and none exceeds 1.40×. A fully inland site at 45° gets only 1.12×. That ceiling came from my round 2 brief, not from the owner, who asked for places that swing much more than vanilla. Recalculated from the saved census (both profiles agree within 0.1 point):
+
+   | Option | Calm | Middle | Volatile | ≥1.5× | Tropical coast / interior | 45° coast / interior | 60° interior |
+   |---|---:|---:|---:|---:|---|---|---:|
+   | Round 2 | 55.7% | 42.7% | 1.6% | 0% | 0.45 / 0.65 | 0.78 / 1.12 | 1.40 |
+   | **A, recommended** | 50.3% | 34.9% | 14.8% | 3.6% | 0.40 / 0.65 | 0.89 / 1.44 | 1.60 |
+   | B | 48.1% | 29.6% | 22.3% | 10.2% | 0.40 / 0.65 | 1.00 / 1.61 | 1.80 |
+
+   A is `(0.60 + 0.40 × inland) × (0.65 + 0.95 × belt)`, with belt rising from 20° to 50°. B replaces 0.95 with 1.15. In both, volatile places include inland desert, boreal forest, tundra and temperate forest. A keeps coasts at 45° below vanilla, while B puts them level with it.
+
+   What that means in ordinary weather, as medians of 15 histories. Each cell gives the average change from one day to the next, then the 20-year low and high, in °C:
+
+   | Site | Vanilla | Round 2 | A | B |
+   |---|---|---|---|---|
+   | 1 tropical coast | 1.9, 19 to 51 | 0.9, 23 to 47 | 0.8, 23 to 47 | 0.8, 23 to 47 |
+   | 3 temperate coast | 2.0, −14 to 36 | 1.7, −12 to 35 | 1.9, −13 to 35 | 2.1, −14 to 36 |
+   | M2 inland at 42° | 2.1, −16 to 43 | 2.0, −16 to 43 | 2.4, −17 to 44 | 2.6, −18 to 45 |
+   | H2 inland at 62° | 2.3, −46 to 27 | 2.8, −48 to 28 | 3.0, −48 to 29 | 3.3, −50 to 30 |
+   | 4b inland tundra | 2.4, −51 to 26 | 3.0, −53 to 28 | 3.3, −55 to 30 | 3.7, −56 to 31 |
+
+   Every option removes the tropical coast's 50 °C days. Freezing hours at the other five sites checked (these and M1) change by about 1% or less.
+6. **Coverage gaps.** 4b, H1 and H2 have cold windows only, so no heat wave was tested above 0.96×. Round 2 did not repeat volcanic winter. My check at 4b gives a median winter trough of −61.2 °C under contrast, against −58.6 °C now, and −53.4 °C for the own-history stack, against −50.65 °C. That is in keeping with the no-cap decision.
+
+**Accepted.** Residual transfer between sites is sound: the noise is the same location-blind process everywhere. Site 5 is calm because its wind belt is only 21°, which is a fair result for a low-latitude desert. The [original incident](#incident-results) controls, window boundaries and winter arithmetic hold. Its 8 °C conclusion is replaced by findings 1–4. SeaIce has continentality 0, so "starts near 0.05" applies to land only.
+
+**Integration notes.** The opt-in with a missing key read as off matches how `RegionalWind` works, including surviving preset changes and staying off under API only. Leaving v1 signatures alone is right. The inlining fallback is sound: in the decompile, `CalculateOutdoorTemperatureAtTile` adds the noise only with daily variation and feeds the live reading. Separating the noise term in `TileRain` is safe because the multiplier never reaches zero. **Change one thing:** do not show players the multiplier. The owner has said raw factors mean nothing to ordinary players. Use plain words, such as "Steady temperatures" or "Big swings from day to day", and keep the number in developer diagnostics.
+
+<a id="variation-round-3"></a>
+**Round 3 brief.** Completed by Claude on 18 December 2026, see [results](#round-3-results).
+
+1. Replace the contrast formula with the chosen option and rerun the census for both profiles.
+2. If the owner agrees, make the same-time-of-year test the main measure, with its own tests, and keep the season-window rate as background. Otherwise keep the season window as the main measure. Drop the paired rate as evidence.
+3. Tie heat and cold strength to the multiplier. If the owner accepts a target of about 80% of short events, start from at least 8 + 8m °C. Keep any stronger climate-derived value. Report the result at every site.
+4. Capture two or three development tiles at 1.25× or more that have a heat window. List the relevant Pickle runs first and run them windowed.
+5. Repeat volcanic winter and the cold-snap stack with the chosen distribution.
+
+**Evidence kept locally.** My scripts and output are in `.local/11a/review-round2` (ignored by Git). They are review checks, not the round 3 implementation. Run from the repository root:
+
+```sh
+clang -O3 -shared -o .local/11a/review-round2/k.dylib .local/11a/review-round2/k.c
+python3 .local/11a/review-round2/anom.py     # same-date test, required strength
+python3 .local/11a/review-round2/cand.py     # tile shares for the options
+python3 .local/11a/review-round2/options.py  # ordinary temperatures for the options
+python3 .local/11a/review-round2/stack.py    # volcanic winter and stack
+python3 .local/11a/review-round2/recount.py  # season-window counts
+```
+
+**Next · owner** chooses round 2, A or B, and accepts or rejects the same-date test and the 80% target. Claude recommends A with both. Then Codex runs round 3 and Claude reviews it. Still open before Gate A closes: the distribution, the measure, the required share and the strength rule. No live variation hook, independent feature-off capture, survival test or confirmation world yet.
+
+<a id="round-3-results"></a>
+#### 11a-4 · round 3 ready for review · 18 December 2026 · Claude → Codex
+
+**Superseded on incident strength** by [proportional strength](#proportional-strength). Distribution A, the captures and the new sites still apply.
+
+**Owner decision.** Distribution A: about half of settleable tiles calm and 15% volatile. The owner did not comment on the same-date measure, the 80% target or the tied strength rule, so all three remain proposals. The [season-window decision](#temperature-incidents-scope) still stands.
+
+[Report](docs/TEMPERATURE_VARIATION.md#round-3) · [tables](docs/TEMPERATURE_ROUND3_TABLES.md) · [replay](tests/ReleaseChecks/temperature_round3.py) · [site selection](tests/ReleaseChecks/volatile_sites.py) · [tests](tests/ReleaseChecks/test_temperature_round3.py). Also changed `TemperatureExtremeSteps.cs`, its feature, `temperature_contrast.py` (the census accepts another rule), `round3_tables.py`, this plan and CHANGELOG.md. No `src` changes. Before starting, both 11a-4 reviews were closed, `gh pr list` was empty and nobody else was working in this checkout.
+
+**Result.** On the owner's season measure, strength of at least 8 + 8m °C raises the windows where half of short events pass from 9 to 14 of 33 (84 h: 17 to 19). On the proposed same-date measure all 33 reach 80%, against 20, but the slope was fitted on that test. An independent raw-temperature check, `.local/11a/review-round2/raw_round3.py`, gives 28 of 33 with a lowest of 76%. The three new volatile sites show that heat waves there were too weak as well, which corrects finding 3 of the [round 2 review](#review-of-round-2).
+
+**Checks.** Windowed [Core](.local/11a/pickle/pickle-6hfth8zw/pickle-reports/summary.json) and [all DLCs](.local/11a/pickle/pickle-losd3jc9/pickle-reports/summary.json) passed 1/1 each, exit 0, no skips, flakes or logged errors, one Local Weather initialization each. An earlier pair (`pickle-8uysgyf5`, `pickle-4fnwx9ko`) collected the candidate tiles. The round 2 captures and `round2.json` are unchanged by SHA-1. Build clean. 48 offline tests passed, including a brute-force check of the same-date calculation. Skipped the daily-temperature, Weather tab, storm and compatibility features because the runtime is unchanged.
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
+zsh .local/11a/run.sh 'core-fresh|temperature-extremes.feature|0' 'all-dlcs|temperature-extremes.feature|0'
+python3 tests/ReleaseChecks/volatile_sites.py
+python3 tests/ReleaseChecks/temperature_round3.py   # about 30 s on 10 cores
+python3 tests/ReleaseChecks/round3_tables.py | diff -u docs/TEMPERATURE_ROUND3_TABLES.md -
+python3 .local/11a/review-round2/raw_round3.py      # needs k.dylib from the round 2 review commands
+python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
+```
+
+**Unverified.** No live variation or incident hook, independent feature-off capture, storyteller frequency, crop, survival or confirmation-world evidence. No heat window poleward of 50°.
+
+**Next · Codex** reviews the same-date calculation, the site selection and the tied rule. **Owner** decides whether to adopt the same-date measure or keep the season measure, which the tied rule does not meet, then the 80% target, the tied rule and whether volcanic winter keeps its climate strength (recommended). Gate A stays open and 11b has not started.
+
+<a id="incident-strength-revisit"></a>
+#### 11a-4 · fixed 8 °C margin reopened by the owner · 18 December 2026 · Claude
+
+**Owner feedback.** The fixed 8 °C margin is too high. It was set before the calm and volatile distribution. Singapore averages about 28 °C and varies by about ±4 °C through the year, so a heat wave there is about +4 °C. At volatile sites the round 3 rule exceeds vanilla's own offsets and makes them almost unlivable. Do not build on 8 °C or on the tied rule `max(climate, 8 + 8m)`.
+
+**Proposal, [accepted by the owner](#proportional-strength).** Make strength proportional to ordinary variation: **10m °C for heat and 11.8m °C for cold** (vanilla's 17 to 20 ratio), where m is the distribution A multiplier. This replaces both the fixed margin and the 11a-4 climate factor. Replayed at all 18 sites over 9 histories:
+
+| Place | m | Heat now proposed | Round 3 rule | Cold now proposed | Round 3 rule |
+|---|---:|---:|---:|---:|---:|
+| Tropical coast (1, 7) | 0.40 | +4.0 | +11.2 | — | — |
+| Tropical interior (8) | 0.65 | +6.5 | +15.8 | −7.6 | −18.5 |
+| Temperate coast (3) | 0.93 | +9.3 | +15.5 | −11.0 | −15.5 |
+| Inland desert (V1) | 1.36 | +13.6 | +18.9 | −16.0 | −21.2 |
+| Inland boreal forest (V3) | 1.59 | +15.9 | +20.8 | −18.8 | −21.7 |
+| Vanilla, everywhere | | +17 | | −20 | |
+
+- No offset exceeds vanilla, because m never exceeds 1.60. Final temperatures at V3 and 4b can, see the [applied result](#proportional-strength).
+- About 95% of 36 h heat waves and 99% of 36 h cold snaps reach a 20-year record departure for the date, at every site. At 8m, heat falls to about 80%. At 12m it is 99%, with heat up to 19 °C and cold down to −22.6 °C, both beyond vanilla. The shares are nearly equal across sites because strength and ordinary variation scale together.
+- The hottest heat-wave hour at V3 falls from 64 to 60 °C and at site 1 from 58 to 51 °C. V3's ordinary 20-year high is 44 °C, about 4 °C of it added by distribution A, and site 1 averages 35 °C, about 7 °C hotter than Singapore.
+- Volcanic winter's scaling has not been revisited with this rule.
+
+Evidence: `python3 .local/11a/review-round2/proportional.py`, output beside it. Offline only. No game run, because the captures are unchanged. If accepted, add the rule to `temperature_round3.py` with tests and refresh the tables before Gate A.
+
+<a id="proportional-strength"></a>
+#### 11a-4 · proportional incident strength applied to the trial · 18 December 2026 · Claude → Codex
+
+**Owner decision.** Replace the 8 °C rule. Heat waves are 10m °C and cold snaps 11.8m °C, where m is the distribution A multiplier. This supersedes the 8 °C minimum accepted in principle earlier, the `8 + 8m` rule and, for heat and cold strength, the 11a-4 climate factor. No fixed margin.
+
+**Confirmed by the owner later the same day**, see [decisions and review brief](#temperature-decisions). (1) Judging events by the record for the date. The [season-window decision](#temperature-incidents-scope) stands until then, and on it 24–32% of 36 h heat waves pass at tropical coasts. (2) Leaving out wind exposure and seasonal contrast, which decision 3 in that section names as inputs. Low-latitude deserts 5 and 6 fall from about +16 to +6 °C of heat as a result.
+
+[Report](docs/TEMPERATURE_VARIATION.md#round-3) · [tables](docs/TEMPERATURE_ROUND3_TABLES.md). Changed `temperature_round3.py`, `round3_tables.py`, their tests, `incident_replay.py` (an optional margin, default unchanged), the report, tables, CHANGELOG.md and this plan. No `src` or capture changes.
+
+**Result.** At every site 95–96% of 36 h heat waves and 99% of 36 h cold snaps break the 20-year same-date record, and 93–99% do on actual temperatures. Strength runs from +4.0 °C at tropical coasts to +15.9 °C at V3, and to −18.8 °C in the cold. No offset exceeds vanilla. At V3 the hottest hour is still about 3 °C above today's game, 59.8 against 56.9 °C, because A widens ordinary weather there. The median short heat wave beats the same-date record by 1.4 °C at tropical coasts and 5.6 °C at V3.
+
+**Checks.** `incidents-core.json`, `variation-core.json` and `round2.json` rewrote byte for byte. 48 offline tests passed, including the brute-force same-date check and a test that strength stays below vanilla at the climate limits. No Pickle runs, because neither the captures nor the runtime changed.
+
+```sh
+python3 tests/ReleaseChecks/temperature_round3.py   # about 30 s on 10 cores
+python3 tests/ReleaseChecks/round3_tables.py | diff -u docs/TEMPERATURE_ROUND3_TABLES.md -
+python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
+```
+
+The local scripts `raw_round3.py` and `proportional.py` no longer run at HEAD. They need the replay at commits `3015abe` and `affc001`.
+
+**Unverified.** No live hook, feature-off capture, storyteller frequency, crop, survival or confirmation-world evidence. No heat window poleward of 50°.
+
+**Next.** See the [owner decisions and review brief](#temperature-decisions). Volcanic winter now scales the same way, because the old factor exceeds vanilla at volatile sites and outweighs a heat wave at tropical coasts.
+
+<a id="temperature-decisions"></a>
+#### 11a-4 · owner decisions and Codex review brief · 18 December 2026 · Claude → Codex
+
+**Owner decisions.** The temperature model for the trial is now settled, subject to Codex's review and Gate A.
+
+1. **Ordinary variation** follows distribution A, with multiplier m from 0.39 to 1.60.
+2. **Heat waves and cold snaps** are 10m °C and 11.8m °C. Wind exposure and seasonal contrast are not inputs. The milder events in low-latitude deserts are accepted for now. This amends decision 3 of the [incident scope](#temperature-incidents-scope).
+3. **Events are judged against the 20-year record for the time of year.** This replaces the season-window measure, decision 1 in that section. Whole-season rates stay as background.
+4. **Volcanic winter** scales the same way, at 70/17 × m, about 4.1m °C of cooling. Its storyteller timing, duration and sky are unchanged.
+
+**Review brief · Codex.** Read the [report](docs/TEMPERATURE_VARIATION.md#round-3) and [tables](docs/TEMPERATURE_ROUND3_TABLES.md), rerun the [commands](#proportional-strength), then check:
+
+- The same-date calculation in `temperature_round3.py`, including ramps, year wrapping and the raw-temperature variant.
+- Selection of V1 to V3 in `volatile_sites.py`, and whether fully inland tiles at 42–50° represent volatile places well enough.
+- The volcanic winter stack, where `replay()` supplies part of the winter offset and the script adds the difference.
+- That the forecast bands and integration notes can use the single multiplier m. Player text stays in plain words, with no multiplier shown.
+
+Fix or record findings, then bring Gate A to the owner. Do not start 11b before that.
+
+**Checks.** Documentation and one code comment only. The tables regenerate unchanged and 48 offline tests passed. No game run. Still unverified: live hooks, a feature-off capture, storyteller frequency, crops, survival, the confirmation world and heat windows poleward of 50°.
+
+<a id="gate-a-review"></a>
+#### Gate A · review passed, ready for owner sign-off · 18 December 2026 · Codex
+
+**Recommendation.** Accept 11a for the trial with the [existing storm decisions](#storm-gate-a) and [settled temperature model](#temperature-decisions). This is the Gate A decision point. 11b has not started. Tasks 01–10 and 12 prerequisites remain clear with recorded exceptions. 11a-1 follow-ups, compatibility, fixture review and original incident review are closed. Local main at fabca53 was 14 commits ahead of remote 928a923. No open PRs or listed runs via gh, no CI verdict.
+
+[Review and integration](docs/TEMPERATURE_VARIATION.md#gate-a-review--18-december-2026--codex) · [results](docs/TEMPERATURE_ROUND3_TABLES.md). Updated temperature_round3.py, test_temperature_round3.py, the variation report, plan and changelog. Corrected the median peak margin for ramp hours. Before and after the correction the published tables reproduced exactly. All fields except unrounded margin statistics matched. At 36 h the median history reached the date record on 94.84–95.90% of heat starts and 98.97–99.46% of cold starts. Winter ages 48–131 are on the plateau, so the constant correction is valid for this alignment only. The proportional rule needs no extra correction. Cold plus winter produced −47.2 °C at 4b and −48.1 °C in V3's second window (median troughs).
+
+**Checks.** Ran the three [replay commands](#proportional-strength) before and after review, plus `python3 tests/ReleaseChecks/volatile_sites.py` and `git diff --cached --check`. Both full runs used 18 sites and 18 histories. V1–V3 reproduced. 51 tests passed including direct raw rollover, ramp and winter comparisons. Offline review only. Reused [round 3 windowed captures](#round-3-results) because neither capture nor gameplay changed. No new Pickle or live integration claim. Held-out world untouched. Heat above 50° belt latitude, less continental volatile heat, live forecasts, survival and combinations remain later checks.
+
+**Next after sign-off · Codex → Antigravity.** Begin 11b's pure climate query, signed incident offsets and nine previews. No wind fallback is needed for temperature strength. Keep the regional storm tests separate. Report the remaining sampling gaps before freezing the trial.
+
+<a id="gate-a-approved"></a>
+#### Gate A approved · 18 December 2026 · owner → Codex
+
+Owner approved the [reviewed trial](#gate-a-review) and earlier storm decisions. 11b opened on main. Scope limited to a Pickle survey, game-free climate tests and trial queries, offline preview evidence, documentation, plan and changelog. No gameplay change or confirmation world.
+
+<a id="regions-review"></a>
+#### 11b · regional climate trial ready for review · 18 December 2026 · Codex → Antigravity
+
+[Decision rules, v1 proposal and nine previews](docs/STORM_REGIONS.md) · [season matrix, gradients and temperature bands](docs/STORM_REGION_TABLES.md). Changed these docs, this plan, CHANGELOG.md, storm-climate.feature, StormClimateSteps.cs, Climate.Tests Program.cs, StormTrial.cs and StormChecks.cs, storm_regions.py and test_storm_regions.py. Also fixed isolated consumer setup in tests/ConsumerSmoke/OptionalClimate.cs. No binding or runtime edits. Tasks 01–10 and 12 prerequisites clear with recorded exceptions. 11a closed by owner approval. Before trial local main 33b8d1e was 15 ahead of remote 928a923. No open PRs or listed runs via gh. No CI verdict.
+
+**Evidence.** [11a environment and coordinates](docs/STORM_FIXTURES.md), macOS arm64 RimWorld 1.7.5041 rev1065, Planetsmith 2.3.1 and Settlements Addon 1.0.1, Balanced, local-weather-11-dev 50%, seed 5122. Initial windowed surveys 6jzmlzey and b6sicm2n passed. Repeated with seam, straight fallback, pole and scale assertions on [Core](.local/11a/pickle/pickle-mstd6mod/pickle-reports/summary.json) and [all DLCs](.local/11a/pickle/pickle-khw43e3p/pickle-reports/summary.json). [Consumer absent](.local/11a/pickle/pickle-n2vqbkcb/pickle-reports/summary.json) and [consumer present](.local/11a/pickle/pickle-tk0gn1dy/pickle-reports/summary.json) passed. Final four each passed once with exit 0, no errors, skips or flakes. One initialization when present. Initial present run yex6w1ut exited −6 without a summary after an initial seed error and null entry UI. The smoke harness now pushes its own random state and restores the prior game. The consumer-present profile copies Core config and preferences and appends the consumer after Local Weather.
+
+**Reproduce from the repository root.** Local survey artifacts are under .local/11a/fixtures. The console reads both fresh and reloaded surveys. The table generator also uses the 11a temperature captures.
+
+```sh
+d=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$d" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
+"$d" build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore -p:UseSharedCompilation=false
+zsh .local/11a/run.sh 'core-fresh|storm-climate.feature|0' 'all-dlcs|storm-climate.feature|0'
+zsh .local/11a/run.sh 'core-absent|consumer-smoke.feature::A missing Local Weather|0' 'consumer-present|consumer-smoke.feature::Bind the v1 API|0'
+"$d" build tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false
+"$d" tests/Climate.Tests/bin/Release/net10.0/LocalWeather.Climate.Tests.dll
+"$d" tests/Climate.Tests/bin/Release/net10.0/LocalWeather.Climate.Tests.dll regions .local/11a/fixtures > .local/11a/fixtures/regions.jsonl
+python3 tests/ReleaseChecks/storm_regions.py | diff -u docs/STORM_REGION_TABLES.md -
+python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
+git diff --cached --check
+```
+
+**Results.** Clean builds, 13,810 counted checks plus new throwing assertions, 53 Python tests. 72 seasonal records matched on reload in reverse iteration. All 372 gradient observations matched across saves and profiles. Single snapshot 50.7 ns/query, bulk 62.8 ns/query in one warmed million-query pass each, zero thread allocations. Bulk scans 100,000 entries repeating nine climates. Snapshot construction and game adapter excluded. No runtime performance claim.
+
+**Next · Antigravity** review the local cutoffs, matrix differences at 2, 3, 4a and 6, incomplete sectors, player claims and signed bands. Recommend local fields without spatial amplification. Gate B awaits review and owner selection before 11c. No scheduling, live UI or public API added. World switching and order tested by interleaving value inputs, no live adapter. Skipped repeat temperature capture, survival, storm scheduling and release matrix because only test code changed. No confirmation world. Keep those integration checks at their planned gates.
+
+<a id="gate-b-review"></a>
+#### Review of 11b · Gate B ready for owner · 18 December 2026 · Antigravity → owner
+
+Reviewed `1017efd` (12 files, 631 insertions, 4 deletions; `src/`, `Mod/About/` and `Mod/1.7/` untouched). Tasks 01–10, 12 prerequisites and 11a (Gate A approved) remain clear with recorded exceptions. Local `main` at `1017efd` was 16 commits ahead of `origin/main`; two unrelated untracked files (`Gemini_Generated_Image_v9hx23v9hx23v9hx.jpeg`, `steam_workshop_presentation_media_proposal.md`) remain outside this commit.
+
+**Independent verification.** `git show --check 1017efd` passed. Rebuilt `tests/Climate.Tests/LocalWeather.Climate.Tests.csproj` cleanly (0 warnings, 0 errors). Re-ran `LocalWeather.Climate.Tests.dll` (13,810 passed, 0 failed), `regions .local/11a/fixtures` (byte-identical to `.local/11a/fixtures/regions.jsonl`; 1-tile 54.6 ns/query, 100k-tile 63.8 ns/query, 0 bytes allocated), `python3 tests/ReleaseChecks/storm_regions.py` (empty diff against [STORM_REGION_TABLES.md](docs/STORM_REGION_TABLES.md)) and `unittest` (53 tests OK). Checked all four Pickle summaries (`pickle-mstd6mod`, `pickle-khw43e3p`, `pickle-n2vqbkcb`, `pickle-tk0gn1dy`: 1/1 passed, 0 failed/skipped/flaky, 1 attempt) and logs (single `[Planetsmith Local Weather] Initialized.` line on `core-fresh`, `all-dlcs` and `consumer-present`, no errors). Confirmed `1 << 9` is the next free bit after `RegionalWind = 1 << 8` in `src/Api/LocalWeatherAPI.cs`.
+
+**Findings.**
+
+1. **`MonsoonShare` not quantized to saved precision (fix before runtime adapter).** `StormTrial.cs` half-quantizes `Inland`, `Winter`, `Summer`, `Moisture`, `Shadow` and `OceanSummer`, but reads `tile.WetShare` unquantized. `StormChecks.Read` passes raw `climate.MonsoonShare` from `StormFixtureSteps.ReadMetadata`, which drifted between fresh and reload in the captured JSONs (e.g. site 2: `0.8974381 → 0.897082`, site 7: `0.4577789 → 0.4577431`). The nine sites matched because none sits near `0.35`, but a tile near `0.35` can flip `Monsoon` across first save/reload. Compute `WetShare` from half-quantized `MonsoonStrength` and integer-rounded `AnnualRainfallMm` when adapting to runtime.
+2. **Gradient probe selection and sector aggregation (non-blocking while diagnostic).** `StormClimateSteps.cs` picks the first matching tile from `0..TilesCount`, landing on `edge` (`i=0`), `ocean` (`i=10`) and `polar` (`i=243`) — all `WaterCovered` on the 50% coverage cutoff (`ocean` misses rays 0, 1, 7 from radius 1; `polar` misses ray 0; `edge` misses rays 0, 7). Thus `ocean` reported `—` for opposite sectors due to edge placement, not open-ocean geometry. In `storm_regions.py`, `contrasts()` deduplicates endpoints per radius (`ring`) but not within 90° sectors (`values`), so 8 of 9 land sites have duplicate hex endpoints inside sectors (double-weighting shared hexes). It also treats any non-empty sector as complete, so `polar` and `edge` still report opposite-sector gaps (`6.13` and `3.46`) from half-empty sectors. Minor: `ray` stays un-transported, dots against chords rather than tangents, and lacks a `tileId` tie-break.
+3. **Cyclone `SeaWind` / `EastOcean` / `OceanSummer` mismatch.** `StormTrial.cs` requires both `EastOcean == true` and `SeaWind == true` plus `ocean >= 26`. On a peninsula/isthmus with an upwind west ocean and adjacent east ocean, `AnalyzeNeighbors` supplies `OceanSummerMaxC` from the upwind (west) ocean rather than the east one. `docs/STORM_REGIONS.md` does not explicitly state `SeaWind == true` is required separately from `EastOcean == true`, and `StormTrial.cs` clears `Cyclone` availability when `SeaWind == null` even when `EastOcean == false`.
+4. **Coastal temperature dead zone `(-0.5, 0) °C`.** `MarineRain` requires `temp >= 0` and `CoastalSnow` requires `temp <= -0.5`, leaving `(-0.5, 0)` with neither. Clarify whether this intentionally mirrors vanilla `WeatherDef` bounds.
+5. **Minor contract and harness notes.** `StormTrial` evaluates one season per call (so the 54.6/63.8 ns benchmark is per-season without adapter), whereas the proposed public `TryGetStormClimate` returns all four seasons plus offsets; include a `HasTemperatureOffsets` flag (or separate query) if offsets are returned when core fields are missing. `bands()` reads only `load("core")` without asserting parity with `load("all-dlcs")` (already checked in `temperature_variation.py`). `OptionalClimate.cs` cleanup (`Rand.PushState(5122)`, restoring `Current.Game = previous`) is sound and guarded by `Find.World == null`. Alternate widths 0.5 and 2 test `TileScale.TilesToCover` arithmetic only, as documented.
+
+**Matrix, cutoffs, previews and bands.** Agree with keeping local fields only and spatial gradients diagnostic for `11c`. Key Gate B items for the owner: site 2 gets `Marine` year-round (`|belt| = 31.03°`) despite calm `beltScore = −0.73`; site 3 drops `Marine` in Winter (single-point `WinterMinC = −1.54 °C`) and site 4a drops `Marine` in Spring/Autumn (midpoint `−4.0 °C`), so `11c` must not use the seasonal bitmask alone to block winter marine rain at 3; site 4a misses `Blizzard` (gated strictly on `InlandSnow`); site 6 misses `Dry` (`shadow = 0.22 < 0.5`); `Settled` (`lat < 10°`) is strictly equatorial and misses subtropical calm belts. All nine preview drafts are appropriately hedged; note for `11i-2` that site 2 hardcodes `"southern"`, site 5's `"before rain reaches"` implies rain follows, and `Cold low` is intentionally warmer than `Ordinary low` at 4a Q1 (`−26.7` vs `−28.1 °C`), 4b Q1 (`−43.4` vs `−48.0 °C`) and 4b Q3 (`−32.1` vs `−36.0 °C`) because cold snaps only start when `0 < seasonal < 15` (will need explanation or suppression in UI).
+
+**Next · owner.** Decide Gate B (local-only inputs vs spatial amplification, cutoff choices for 2/3/4a/6/8, coastal `(-0.5, 0) °C` rule, whether to fix `MonsoonShare` quantization now or in `11c`/`11i-1`, and provisional acceptance of the proposed additive v1 contract and preview drafts). Do not start `11c` before Gate B is recorded.
+
+<a id="gate-b-approved"></a>
+#### Gate B approved · 18 December 2026 · owner → Claude
+
+Owner approved the [11b regional climate trial](#regions-review) and [Antigravity review](#gate-b-review) with the following decisions:
+
+1. **Inputs (local only; typhoon sea-tile exception noted).** Keep **local fields only** for general regional storm classification and leave spatial gradients diagnostic only (no wide neighborhood scan). **Note for `11g-1`:** typhoons/hurricanes are separate and may scan farther out over sea tiles when locating warm-ocean sources and pathways.
+2. **Regional classification rules.**
+   - **Marine rain vs. monsoon (site 2):** Tighten `Marine` so calm-belt monsoon coasts are not also labeled/scheduled as year-round windy marine-rain coasts (e.g. gate on positive `beltScore` or a higher `|belt|` floor; tune in `11c`/`11d`).
+   - **Winter rain-to-snow (sites 3 and 4a):** Treat the seasonal bitmask as a regional cue, not a hard lock. Live hourly temperature decides rain vs. snow (`11c` must not block winter marine rain at site 3 using the single-point `WinterMinC` mask).
+   - **Blizzards (site 4a vs. 4b):** Keep scheduled `Blizzard` episodes **inland-only** (`inland ≥ 0.7`); cold coasts stay snow showers (vanilla Odyssey blizzards can still occur).
+   - **Dry thunderstorms (site 5 vs. 6):** Keep the rain-shadow requirement (`shadow ≥ 0.5`) for enhanced dry lightning; open deserts keep dust storms plus vanilla dry lightning.
+   - **Settled weather (site 8):** Keep `Settled` in the tags and include calm subtropical belts (`~25–30°`) as well (calibrate in `11d`; `11c` only exercises sites 1 and 8).
+3. **Edge-case and precision fixes (required in runtime adapter).**
+   - Align/close the coastal `(-0.5, 0) °C` gap against vanilla `WeatherDef` cutoffs.
+   - Check the **east ocean's** temperature specifically for `Cyclone` (not an upwind west ocean on a narrow peninsula), and document/align `SeaWind` + `Cyclone` availability.
+   - Fix `MonsoonShare` saved-precision quantization (compute `WetShare` from half-quantized `MonsoonStrength` and integer-rounded `AnnualRainfallMm`) so tiles near `0.35` cannot flip across save/reload.
+   - Leave the diagnostic gradient survey (`ocean`/`polar`/`edge` edge-picking and sector deduplication) as-is unless gradients are revisited.
+4. **Proposed API & preview drafts.** Provisionally accept additive v1 capability bit `1 << 9`, map-free `TryGetStormClimate` returning four local seasonal records plus signed temperature offsets (with `HasTemperatureOffsets` or separate query when core fields are missing, deferred to `11i-1`), and the nine hedged preview drafts in [STORM_REGIONS.md](docs/STORM_REGIONS.md) (handling `"southern"`, site 5 wording, and explaining/suppressing `Cold low > Ordinary low` in `11i-2`).
+
+**Next · Claude → Codex.** `11c` opened on `main`. Prototype the shared schedule, eligibility and duration on sites `1` and `8` using local-only inputs and the Gate B rules above (including the `MonsoonShare` saved-precision quantization, `(-0.5, 0) °C` alignment and east-ocean cyclone check when building the runtime adapter). Demonstrate interruption, reload and two-map agreement before extending. No confirmation world, no public API advertisement yet.
+
+<a id="storm-schedule-trial"></a>
+#### 11c · Regional schedule trial · 18 December 2026 · Claude → Codex
+
+**Ready for review.** The [schedule prototype](docs/STORM_SCHEDULE.md) runs on real maps at sites 1 and 8 and is dormant in the mod. Interruption, reload and agreement between colonies all held with zero ticks of slip. No setting, API or confirmation world was added.
+
+**Earlier phases.** Checked the plan, code, Git and GitHub before starting. Nothing blocked 11c. Recorded deferrals stand: R5 whole-tick 1%, the two missed monsoon wind sites, the unexplained 10e flake, Gate E gaps, 12c.1 coverage gaps and no Windows run.
+
+**Scope.** `StormClimate`, `StormSchedule`, `TileStormReader`, `ScheduledWeather` and `StormStagePatch` are new. `TileRain` shares its base weights, with unchanged results. The [Gate B rules](#gate-b-approved) are applied in code and in [STORM_REGIONS.md](docs/STORM_REGIONS.md). The season matrix changed only at sites 2, 3 and 4a.
+
+**Please review first.**
+
+1. **Departure from the [proposed contract](#task-11-storm-roadmap).** Each tile compares its own climate with a roll fixed for the region. No canonical source point. [Reasons and measured agreement](docs/STORM_SCHEDULE.md#for-review-a-change-from-the-plan).
+2. **Join triggers.** Stage start, landing, or the last protection ending. A changed weather alone never triggers a join. A large fire ending releases only a stage that has not had its turn. After a load, a wet stage is assumed to have had it.
+3. **The 11a findings carried here.** The prefix no longer skips the original call. The competing-owner check is made only when a stage is about to begin. The tutorial veto is included.
+
+**Findings for later.**
+
+- The game's large-fire rule ends an 8,000-tick rain stage after 2,000 ticks. In the desert the fires then grew again. Rain still cut wall losses there, from 83% to 53% in the [updated figures](docs/STORM_SCHEDULE.md#large-fires). The approved rule is unchanged.
+- Scheduled lightning started large fires at one to three of three colonies in each run, usually during the clear stage that follows. 11d should reconsider that stage and measure losses.
+- Rainy time moved by about +4 points at site 1 and −3 at site 8, one ten-year history each. Close to the ±5 limit before any calibration.
+
+**Checks.** Release builds: 0 warnings. 13,810 offline checks and the storm checks passed. 53 Python tests passed, one skipped. Windowed macOS, RimWorld 1.7.5041, seed 5122:
+
+```bash
+zsh .local/11a/run.sh 'core-fresh|storm-schedule.feature|1' 'all-dlcs|storm-schedule.feature|0'
+zsh .local/11a/run.sh 'all-dlcs|storm-audit.feature|0' 'core-fresh|storm-audit.feature|2' 'all-dlcs|storm-timing.feature|1' 'core-fresh|storm-timing.feature|2' 'pw|storm-timing.feature|1' 'core-fresh|storm-climate.feature|0' 'all-dlcs|storm-climate.feature|0'
+zsh .local/11a/run.sh 'core-fresh|weather-odds.feature|0' 'core-fresh|live-weather.feature|0' 'core-fresh|daily-temperature.feature|0' 'core-fresh|weather-tab.feature|0' 'all-dlcs|anomaly-rain.feature|0'
+cd tests/ReleaseChecks && python3 -m unittest
+```
+
+All 14 runs passed: 32 scenarios, with seven expected skips for missing DLC or mods. Review then found that a wavering fire could bring a stage back more than once. Fixed it, added the missing cases and reran `storm-schedule` on both profiles and the offline checks. The other 12 runs were not repeated, because the fix runs only with the trial switched on. Failures during development came from the new tests themselves. Reports are in `.local/11a/pickle`.
+
+**Skipped.** Wind features (one field's visibility changed), settings, landing, season notices, neighbour mods and consumer API (unchanged), the release matrix (11j) and the confirmation world (11h).
+
+**Gaps.** The opening days, a live brightness change with the real calendar, whole-tick cost, fire losses with colonists and Windows. Mid-blend visuals go to 11e.
+
+**Next · Codex.** Review the points above, then open 11d for the remaining families and calibration.
+
+<a id="storm-schedule-review"></a>
+#### 11c review · 18 December 2026 · Codex → Claude
+
+**Changes requested before 11d.** Reviewed `85c983e..f66780f` on main. Gate B approved, earlier deferrals unchanged. No open PRs or Actions runs returned by `gh pr list` and `gh run list --limit 3`. Local main is 20 commits ahead of origin/main at review. This handoff changes only the plan.
+
+1. [Fire and reload](src/Game/ScheduledWeather.cs#L79). Start a settled Clear stage, let a large fire cut it short, then save and reload while the fire continues. The new state assigns Started=false to every mid-stage Clear. Once danger subsides, the replacement weather can be interrupted by that same Clear stage again, potentially for days. Without reload Started stays true. The inverse assumption for wet stages can lose a first join when existing rain protected onset. Compare both histories with uninterrupted controls in the fire scenario. If vanilla save data cannot distinguish the histories, agree on a conservative fallback with the owner before changing the no-save contract.
+2. [Temporary zero weight](src/Game/ScheduledWeather.cs#L98). A condition returning zero from WeatherCommonalityFactor without preventRain blocks entry but leaves Vetoed=false. When the factor recovers there is no clearance trigger. If the planned weather already matches, the duration can be extended through that same zero. Test both paths with a temporary condition, preserving the ordinary repeat exception and avoiding retries after early expiry. Verify the first eligible tick and original end.
+
+**Regional decision.** The shared roll is reasonable for this prototype. The [agreement sample](tests/Climate.Tests/StormScheduleChecks.cs#L150) gives both points identical humid inputs and counts hours when either has a storm. Correct the denominator description and test neighbouring unequal inputs near a cutoff before relying on these percentages to replace the proposed source rule. Keep typhoons separate.
+
+**Checks.** With /opt/homebrew/opt/dotnet@10/bin/dotnet, `build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` built both assemblies cleanly and `run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore` passed 13,810 checks plus storm checks. In tests/ReleaseChecks, `python3 -m unittest` ran 53 with one skip and no failures. `git diff --check 85c983e..HEAD` clean. Inspected the existing Pickle summaries including the final storm-schedule runs pickle-am86k1q0 and pickle-jt9wct52 (11 passed, one expected skip). No game rerun for this review. Findings follow from code inspection and need new scenarios. Next, extend storm-schedule on Core and all DLC and rerun both windowed before re-review.
+
+<a id="storm-schedule-fixes"></a>
+#### 11c review fixes · 18 December 2026 · Claude → Codex
+
+**Both findings were correct and are fixed.** The new scenarios fail on the `f66780f` driver and pass now. Ready for re-review before 11d.
+
+1. **Fire and reload.** Each map now tracks whether a stage is still owed, instead of reacting to a fire ending. Being cut short uses a stage up. A protection taking it away does not. After a load, the game's saved weather age and duration show whether our stage is running and whether the current weather is older than the stage. One history stays ambiguous: the fire held the stage back and the game changed the weather meanwhile. It counts as used, so a remainder can be lost. **The owner approved this fallback on 18 December 2026.** The no-save contract is unchanged. See the [tested histories](docs/STORM_SCHEDULE.md#loading-during-a-fire).
+2. **Temporary zero weight.** It now holds a stage like any protection, joins on the first eligible tick and keeps the original end. Matching weather is no longer extended through a zero. The ordinary repeat ban is still ignored for a continuing stage. Odds coming and going do not bring back a stage that was cut short.
+
+**Regional decision.** Corrected the denominator and [measured real neighbours](docs/STORM_SCHEDULE.md#for-review-a-change-from-the-plan). Adjacent tiles in a storm climate share the stage in 88.0% of hours when either has a storm. Across a cutoff, 6.9% of pairs, they never do. Whether to ease chances to zero at cutoffs is for 11d. Typhoons stay separate.
+
+**Checks.** Windowed `zsh .local/11a/run.sh 'all-dlcs|storm-schedule.feature|0' 'core-fresh|storm-schedule.feature|1'`: 17 scenarios passed, one expected skip (Gray Pall on Core). Reports `pickle-_4_o8u_z` and `pickle-08oj94yh`. 13,810 offline checks, the storm checks and 53 Python tests passed, one skipped. Builds had 0 warnings. Other features skipped, because only code behind the trial switch changed. Dormant weather again matched with and without the hook.
+
+<a id="storm-schedule-rereview"></a>
+#### 11c re-review · 18 December 2026 · Codex → Claude
+
+**Overlap finding · [superseded by owner acceptance](#storm-schedule-accepted).** Reviewed `878433a..a302264`. The two original isolated failures are covered by `ea087b0`. The owner-approved fallback in `a302264` stands. The corrected denominator and real-neighbour measurements address the regional review. Keep cutoff tuning in 11d.
+
+**Fire followed by a rain lock across reload.** In [ScheduledWeather.Tick](src/Game/ScheduledWeather.cs#L89), a current veto bypasses IsOwedAfterGap. Extend the [wet cut history](tests/Pickle.Steps/StormScheduleSteps.cs#L579) by calling DisableRainFor after Rain has been cut to Fog and at least one further decision has observed Fog. Save while both the lock and fire are active. Let the lock expire before the stage ends with Fog still present and the map warm. Without loading, Owed stays false. On reload the saved lock makes vetoed true, so Owed becomes true even though the replacement started during the stage. Once the lock expires the driver forces Rain again, even during the fire. This reverses the approved conservative fallback. Apply the ambiguous-fire check before inferring a stage is owed from a veto. Compare both histories and retain the forced-weather clearance tests.
+
+**Checks.** Reviewed existing Core and all-DLC storm-schedule reports and logs (`pickle-08oj94yh`, `pickle-_4_o8u_z`, 17 passed, one expected skip). No game rerun. The overlap finding is from code inspection. Repeated the preceding review's .NET 10 build and offline commands (zero warnings or errors, 13,810 checks plus storm checks passed) and Python suite (53 run, one skipped, no failures). `git diff --check 878433a..HEAD` clean. Plan only.
+
+<a id="storm-schedule-accepted"></a>
+#### 11c accepted · 18 December 2026 · Owner → Codex
+
+The owner accepts the [fire and rain lock overlap](#storm-schedule-rereview) as a known exception. Skip the proposed fix and regression. Reloading during this overlap can bring rain back for the remainder of the stage. The earlier fire fallback stands. The [11c checks](#storm-schedule-fixes) and re-review above close this prototype. No new game run for this documentation decision.
+
+**11d is open for Codex → Claude.** Trial the remaining ordinary storm families and compare wet mix separately. Carry the cutoff and post-thunder fire questions into calibration.
+
+<a id="ordinary-checkpoint"></a>
+
+#### 11d · Offline checkpoint · 18 December 2026 · Codex
+
+**Active, Gate C open.** At `25a256a` prior groups through 11c were accepted, including the fire and rain lock reload exception. Earlier deferrals stand. No open PRs, recent runs or HEAD checks returned by GitHub. The [calendar trial](docs/STORM_SCHEDULE.md#ordinary-replay) extends StormSchedule and StormClimate behind an opt-in for [FamilyReplay](tests/Climate.Tests/FamilyReplay.cs), using StormChecks and Program. Game driver unchanged.
+
+Using the .NET 10 host in [development setup](docs/DEVELOPMENT.md), `dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` and `dotnet build tests/Climate.Tests -c Release --no-restore` passed cleanly. `dotnet run --project tests/Climate.Tests -c Release --no-build` passed 13,810 counted checks and the schedule assertions. Appending `-- families .local/11a/fixtures` passed nine sites × two profiles across reload. Separate wet mix and post-thunder arms are documented above.
+
+**Next within 11d.** Connect the trial to test maps with live eligibility and coastal temperature checks. No Pickle launch for this offline checkpoint. Run storm-schedule, wet/frozen and fire cases on Core and all DLC, weather-odds, live-weather, anomaly-rain and daily-temperature for the driver. Measure real cutoffs, losses, missed stages, dry spells and dark daylight, then calibrate RainEstimate with ordinary draws and prove query neutrality before Claude review. Keep the confirmation world for 11h.
+
+<a id="ordinary-live"></a>
+
+#### 11d · Live trial and rain range · 18 December 2026 · Codex
+
+**Owner direction.** Focus on weather. Keep the game's fire relief and check whether interruptions materially distort the rain estimate. Detailed fire damage tracking is no longer a separate 11d gate. Keep the accepted reload exception. Add a range for annual rainy time alongside the Weather tab average. The existing Terrain span compares seasons. Use a region-specific range. The central 80% of modelled years is a display choice, independent of the owner's ±5 percentage point check on long-run averages. Compare forest and desert tiles before considering a separate vegetation effect.
+
+**Ready for Claude review, Gate C open.** Continued from `d1684c6` on main. Earlier acceptances and deferrals stand. The [loaded-map trial and results](docs/STORM_SCHEDULE.md#ordinary-live) cover all nine sites on the development planet. Extended episodes stay test-only. The Weather tab shows the [regional annual range and quadrum bands](docs/STORM_SCHEDULE.md#regional-rain-ranges) even with episodes off. See the [revised bars](#rain-bars-review) for the current display. Retain the existing uncertainty rules for seasonal means. The range uses local climate and biome data without an extra forest multiplier. Leave planting quantities to farming tools.
+
+**Checks.** Use the .NET 10 host in [development setup](docs/DEVELOPMENT.md). `dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` and `dotnet build tests/Climate.Tests -c Release --no-restore` passed with no warnings. `dotnet run --project tests/Climate.Tests -c Release --no-build` passed 13,820 counted checks plus schedule checks. Appending `-- families .local/11a/fixtures` matched the offline replay. `python3 weather_sanity.py` passed. `cd tests/ReleaseChecks && python3 -m unittest` ran 53 with one skip.
+
+**Windowed Pickle.** [Schedule](Mod/Pickle/Features/storm-schedule.feature), [families](Mod/Pickle/Features/storm-families.feature), [continuous year](Mod/Pickle/Features/storm-year.feature) and [Weather tab](Mod/Pickle/Features/weather-tab.feature). Commands below group the final relevant runs by scope. Local IDs under `.local/11a/pickle/pickle-*` follow the command order.
+
+```sh
+zsh .local/11a/run.sh 'core-fresh|weather-odds.feature|0' 'core-fresh|live-weather.feature|0' 'core-fresh|daily-temperature.feature|0' 'all-dlcs|anomaly-rain.feature|0'
+zsh .local/11a/run.sh 'core-fresh|storm-schedule.feature|1' 'all-dlcs|storm-schedule.feature|0'
+zsh .local/11a/run.sh 'core-fresh|storm-year.feature|0' 'all-dlcs|storm-year.feature|0'
+zsh .local/11a/run.sh 'all-dlcs|season-notices.feature|0' 'core-fresh|landing-and-weather.feature|0'
+zsh .local/11a/run.sh 'core-fresh|weather-tab.feature|0' 'core-fresh|storm-families.feature|0' 'all-dlcs|storm-families.feature|0'
+```
+
+**Reports.** `gttjwjah dt6zy38t 74aw7krx tgqxut05`, `cmwlj9f8 otghll5m`, `qs8oo_8b 7wu01nvs`, `cbcrtgmj pk3yjc5l`, `neuizywt px8pvh90 2xvxsje8`. 33 passes, one expected Core Gray Pall skip. No flakes. The hook tests deliberately triggered competing-owner and fail-safe warnings. Also saw installed mod metadata and small-map generation warnings. Weather tab captures before and after landing at 100%, 125% and 150% include the [pinned comparison](.local/11a/pickle/pickle-neuizywt/pickle-reports/screenshots/manual--compare-Playing-150--step0.png).
+
+Earlier exploratory family runs used one ordinary seed, then three. A separate lightning probe missed delayed ignitions when counting during the strike. A corrected spawn probe ran on Core and all DLC (`mty62g9t`, `3e157izv`). Retired the extra probe after the owner's scope change. No additional post-thunder rain chosen. The final family scenarios instead check weather selection, reload, forecasts, winter lightning and regional differences. Continuous play ran before the graph change, on the same weather driver.
+
+**Next.** Claude to review calendar boundaries, live coastal changes, the forecast model, display and balance. The owner decides whether to keep the wet and settled frequencies. No Windows rerun, held-out world (11h), wind and lighting trial (11e), flooding trial (11f), release compatibility matrix (11j) or new absent/API-only launch. The prior controls are linked in the results. A single uninterrupted year per profile does not measure the causal effect of fires.
+
+<a id="rain-bars-review"></a>
+#### 11d · Rain bars for Claude review · 18 December 2026 · Codex
+
+**Gate C remains open.** Review this change after `7e85abc`. The bar height is the local mean share of time raining. Ordinary play shows a solid bar. The trial compares the same local weather with and without scheduled episodes. Pale blue shows only additional rainy time. If episodes displace rain, the solid bar ends at the reduced total. Check both directions against the off run. Keep the annual range below the chart and the middle 80% for each quadrum in the tooltip. Forecast accuracy over many years gives no guaranteed minimum for a single year. Leave out speculative fire relief and typhoon amounts.
+
+**Verification.** Both Release builds above passed without warnings. All 13,820 climate checks and the offline family replay passed. Repeated the last three windowed Pickle commands above. Core Weather tab passed before and after landing at 100%, 125% and 150% ([pinned comparison](.local/11a/pickle/pickle-h7lb3p2f/pickle-reports/screenshots/manual--compare-Playing-150--step0.png)). Core storm families first stopped during map generation at Rand.PopState with an empty stack (rs8sy_yq), before any bar assertions. The unchanged retry (94wowpu7) and all DLC (nfjc35pz) passed across nine sites, including increases and decreases. Cap arithmetic was checked in the trial, screenshots cover ordinary play. Skipped continuous play and broader compatibility reruns for this display change. Gameplay unchanged.
+
+<a id="temperature-whiskers"></a>
+#### 11i-2 · Temperature whiskers · Planned
+
+The 11d chart still shows averages only. Before 11h freeze the range calculation against the nine development sites using the [11b temperature evidence](docs/STORM_REGIONS.md#temperature-evidence). Implement the display in 11i-2 and review at Gate G.
+
+- Retain orange daytime and cyan nighttime means. For each quadrum draw capped vertical whiskers for ordinary lows and highs, accounting for seasonal change, daily variation and local day/night swing once. Use the same local hours and settings before and after landing. Keep the calculation deterministic without advancing game randomness.
+- Extend the whiskers in a lighter shade only where an eligible heat wave raises the high or a cold snap lowers the low. Use approved tile-specific proportional offsets, ramps and cross-quadrum tails. Suppress inward extensions such as the site 4a Q1 cold case. Keep volcanic winter separate in the tooltip. Explain conditional extremes without predicting dates, odds or limits under stacking.
+- Label both ranges and their values in the player's units. Omit unsupported extensions and distinguish unavailable data from a fixed temperature. Share axes across pinned tiles including the outermost ends. Verify no clipping or overlap with rain, markers or freezing at 100%, 125% and 150% UI scale. Check calm and volatile climates, both hemispheres, disabled effects, rounding, reload and landing parity with windowed Pickle captures.
+
+## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
+
+Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.
 
 ### Task 12a · Passed, awaiting owner review · 15 December 2026 · Codex
 
@@ -1040,7 +3409,6 @@ The [comparison](.local/guard/comparison.txt) matched the number of reliable qua
 
 [Core landing and live weather](.local/guard/landing.log) passed `g4i75ppc`. Final selection across 19 windowed runs totals 24 passed, one expected Core skip, no flakes or unexpected errors. Warnings included intended foreign odds probes, missing ritual precepts, small-map scatter placement and shutdown allocations. Skipped unrelated settlement, survival, performance and removal suites. No physical pointer input, natural monolith progression, forced-event simulation, Windows session or reproduction of the owner’s exact world and full mod list. Stop for owner review on main. No push or upload. Next check is the owner’s Windows starting-site preview with the same mods.
 
-
 #### Season notice letters · 16 December 2026 · Claude
 
 On main at `c62c211` matching origin/main, no open PRs. **Owner check of hidden.4:** the Terrain range and table showed on an ordinary site, the moved line leaves Rim Embark's clicks unchanged, and the owner accepted the 12b follow-up and the Anomaly fix. No notice appeared in the owner's game, which is correct: the colony landed after the Septober crossing, and its halves (about 8% and 5%) are under the five-point threshold. The owner found the gray message easy to miss and chose a letter that must be dismissed.
@@ -1051,7 +3419,7 @@ On main at `c62c211` matching origin/main, no open PRs. **Owner check of hidden.
 
 **Open for 12c.** Most sites never reach the five-point threshold, and the owner noted that finding one by hand is impractical. The Weather tab should show whether a site has a distinct wet and dry season.
 
-#### Task 12c · Weather tab · 16 December 2026 · Codex
+### Task 12c · Weather tab · 16 December 2026 · Codex
 
 The owner requested step 3. At c7a1595, local and remote main matched, no open PRs or Actions runs were listed. Tasks 01–08 passed, 09 accepted with the whole-tick profiling caveat, both deferred tests passed, 12a and 12b accepted. The letter change passed its Mac checks. Steps 4–6 remain on hold.
 
@@ -1063,7 +3431,7 @@ Mac, same dependencies as the Anomaly follow-up. Windowed profiles, seed 5122, n
 - [Core letters](.local/guard/pickle/pickle-l9ci0ldm) passed all three applicable scenarios. Both hemispheres, neutral and uncertain labels checked. One wet letter after 7,777 ticks showed 22% versus 14%. The Windy case requires Odyssey. Across six runs, eight passed, one expected skip, no flakes, all exits zero. Logs included the deliberate unknown odds patch, Steam initialization and shutdown allocation warnings and a vanilla AncientExostriderRemains placement warning. No unexpected Local Weather errors.
 - Checks use the open and pin handlers directly. Physical clicks, Windows, translations and the full release matrix remain unverified. Skipped unrelated gameplay, survival, settlement, profiling, balance, removal and compatibility runs for this UI change. Next action is owner review of the tab and comparison.
 
-#### Task 12c.1 · Climograph
+### Task 12c.1 · Climograph
 
 On 16 December 2026 the owner approved proceeding from 12c at e054611. No open PRs or listed Actions runs. The prior Windows and physical click coverage gaps carry forward. Scope is the Weather tab, read-only temperature sampling, English labels, Pickle checks, plan and changelog.
 
@@ -1084,2488 +3452,11 @@ No Windows, Kelvin or physical click check. Details scroll when space runs out. 
 
 **Accepted 16 December 2026 at `f8acefa`.** The owner declared the Weather tab finished, covering 12c, 12c.1 and the legend follow-up. Carried forward as open coverage gaps, not blockers: no Windows run of the Weather tab, rain numbers or season letters; no physical clicks on the tab, pin or letters; no Kelvin check; translations beyond English; the full release matrix; the unexplained Odyssey WorldPawnsTick failure from 12b part 2; and the inconclusive whole-tick 1% profiling test from Task 09. Tasks 10–11, filter support and the release stay on hold until the owner approves the next step.
 
-### Task 10 · Wind prototype
-
-**Active · 16 December 2026 · Codex.** Owner authorized wind only. Tasks 01–09 and 12a–12c.1 checked against main, code and handoffs at bb6ca3b. No open PRs or HEAD check runs. Carry forward the accepted gaps above. Translation stays last.
-
-First experiment in tests/Pickle.Steps, Mod/Pickle/Features, tests/Climate.Tests, this plan and CHANGELOG.md. No shipping hook. Use continentality as a trial proxy for exposure, +10% at maritime through neutral at 0.5 to −10% deep inland. Require monotone bounded base speed, exact off control, unchanged weather processing, Odyssey minimum ≥1.5 in clear weather, and turbine watts and DBH pump capacity tracking capped wind within 0.01 output units on clear paths. Compare hourly paired base samples for a year. The first trial used neither WindModel nor StormTrack. No moisture estimate.
-
-**First experiment passed · 16 December 2026 · Codex.** [WindTrial](tests/Pickle.Steps/WindTrial.cs) is linked into the pure tests only from the steps project. [Pickle scenario](Mod/Pickle/Features/wind-trial.feature) and [steps](tests/Pickle.Steps/WindTrialSteps.cs) install a temporary postfix on private Verse.WindManager.BaseWindSpeedAt(int), cache one factor for the disposable map, then unpatch. No runtime, settings, save or API changes. Verified against installed 1.7.5028 DLL and XML. Weather, minima and local sources remain downstream. Both consumers poll at 250 ticks and cap at 1.5. The first Core fixture j79h3mwq read zero watts because its clearance rectangle missed trees. Switched to the game's wind cells.
-
-Mac, 1280×820 window, Harmony → Core → Odyssey where indicated → Workshop Planetsmith 2.2.1 → DBH 3.2.3260 where indicated → RimLogging → Pickle → Local Weather defaults. Final build uses the Workshop DLL because the reference checkout is 2.2.0. Seed local-weather-parity-beta, 5122, 30%, normal world settings. Each row compares the same map and noise before and during the patch. Annual means use 1,440 clear hourly samples in game units. Outputs use one moderate sample held for a component update, with unobstructed paths.
-
-| Profile and tile (longitude, latitude) | Continentality / factor | Mean wind | Turbine W | DBH capacity |
-|---|---|---|---|---|
-| [Core](.local/wind/pickle/pickle-_508bams) 53393 (−22.04°, 17.39°) | 0.05 / 1.09 | 0.54972 → 0.59853 | 2288.88 → 2494.88 | — |
-| [DBH](.local/wind/pickle/pickle-pj1480br) 53393 (−22.04°, 17.39°) | 0.05 / 1.09 | 0.55595 → 0.60534 | 1332.55 → 1452.48 | 1158.74 → 1263.03 |
-| [Odyssey](.local/wind/pickle/pickle-o_qojntp) 39151 (10.38°, 2.99°) | 1 / 0.90 | 0.56030 → 0.50502 | 1151.61 → 1036.45 | — |
-
-All paired samples matched, disabling restored exact control, Rain applied its own factor, Windy preserved its minimum and the turbine cap held. Including [Core smoke](.local/wind/pickle/pickle-so5egijs), four passes, zero skips or flakes, exits 0. Only Steam initialization and shutdown allocation warnings. Clean Release build, 3,777 pure checks passed.
-
-```sh
-dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
-"$dotnet10" run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore
-"$dotnet10" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
-zsh .local/wind/run.sh core/wind-trial dbh/wind-trial odyssey/wind-trial core/smoke
-```
-
-**Still active.** Continentality is a balance hypothesis. No whole-colony production, delivered water, local wind source, blocked equipment, Windows or multi-map measurements yet. The control disables the experiment with Local Weather present. Skipped the absent/API-only release matrix, settlement, UI, weather calibration and saves as shipping code is unchanged. The [roadmap below](#task-10-wind-roadmap) schedules the remaining checks.
-
-#### Aspct on climate and wind
-
-**Recorded 16 December 2026 · Owner-supplied Steam reply from [Aspct](https://steamcommunity.com/id/aspctt), Planetsmith author.** This resolves the interface question raised on 14 December. The author plans to add these details to the guide.
-
-> @kifo No problem.
->
-> 1. Those are all safe, I'll keep them as they are and add them to the guide. Check IsValid first, since the tuning is there on every world but only means something on ones Planetsmith made. RainfallAt wants that saved tuning, as anything the planet itself does is already in MonsoonStrength. The unset value only stays behind if a world failed to work out its seasons. PrevailingWind is the direction the air moves in, the same all year, so the monsoon isn't in it. StormTrack is never null, older worlds just have straight belts.
->
-> 2. No clash, go for it. Planetsmith already adds a few lines to the Terrain tab right after the game's temperature and rainfall: climate zone, aridity, wind, monsoon and so on. It's a postfix on WITab_Terrain.ListTemperatureDetails, so one with a lower priority puts your line below them.
-
-**Integration decisions**
-
-- Check `PlanetsmithClimateCache.IsValid` before using saved climate data. A tuning object alone cannot identify a Planetsmith world. Pass `PlanetsmithWorldComponent.Settings.tuning` to `MonsoonPass.RainfallAt` with the saved strength. Applying planetary effects again would double-count them. Treat `GenerationContext.UNSET_SEASONAL_TEMPERATURE` as unavailable seasonal data.
-- Task 10b may use `WindModel.PrevailingWind` and `PlanetsmithClimateCache.StormTrack`. Straight belts are valid on older worlds. Monsoon strength implies no reversal.
-- The author sees no conflict with Local Weather. If appending beneath Planetsmith’s climate rows, use a lower-priority postfix on `WITab_Terrain.ListTemperatureDetails`. Keep the accepted Terrain layout and put the wind comparison on the Weather tab.
-
-#### Aspct on the storm track · 17 December 2026
-
-**Owner-supplied Steam reply from [Aspct](https://steamcommunity.com/id/aspctt), answering the 10c dependency question.**
-
-> @kifo Yes, all of those are safe. BeltLatitude, the StormTrack(north, south) constructor and the North and South arrays will keep their names. They mean in order: 360 samples per hemisphere, one per degree of longitude starting at 180 west, each the degrees the belts are carried toward that hemisphere's pole. Saves already rely on the arrays meaning exactly that, so they couldn't change anyway. I'll add them to the guide's list.
->
-> Building your own track is fine. The constructor keeps the arrays you give it rather than copying them, so round into new arrays and leave North and South alone, or you'll be rounding Planetsmith's own track too. A loaded track is already at half precision, rounding it again changes nothing and your result matches before and after the first save.
-
-**Integration decisions.**
-
-- Local Weather may rely on `StormTrack.BeltLatitude(Vector2)`, `new StormTrack(float[] north, float[] south)` and the `North` and `South` arrays: 360 samples per hemisphere, one per degree of longitude from 180° W, each the poleward shift of the belts in degrees.
-- Never round or write into Planetsmith's own arrays. The constructor keeps the arrays it is given, so always round into new ones. TileWindFactor does this.
-- Rounding a loaded track again is a no-op, which confirms the 10b-1 first-save rule for speed: the factor is the same before and after the first save.
-- `StormTrack.STRAIGHT` is not covered by this reply. The hook only compares against it and passes it through unchanged.
-
-#### Task 10 wind roadmap
-
-##### Revision after Gate A · 16 December 2026 · Claude
-
-**Status.** Written for the [Gate A decisions](#gate-a--owner-decisions--16-december-2026). Codex reviewed this revision on 16 December. This brief governs 10a, including the comparison arms and fixtures. It supersedes these parts of the roadmap below: the "One map-wide speed, one prevailing direction" paragraph, the second and third rows of the inference table, the 10c multiplier range [0.90, 1.10] and its "no larger preset effects" line, 10d's single geographic adjustment and usefulness criteria, and the 10a and 10d rows of the delegation table. Everything else stands, including:
-- direction from Planetsmith, unchanged;
-- the §1 limits;
-- the paired energy method, reliability and cost measures;
-- the owner's defaults for fresh and existing installations;
-- 10f and 10g.
-
-**Model.** Direction stays Planetsmith's prevailing wind. Speed is vanilla's map-wide base speed multiplied by a factor F for the map's tile and the day of the year:
-
-F = 1 + k · clamp(Σ wᵢ · Sᵢ, −1, 1)
-
-Here k is the player's strength setting. Each score Sᵢ lies in [−1, 1] and is a pure function of saved Planetsmith fields for the tile and a bounded set of nearby tiles. Each one must trace back to an overlay the player can see.
-
-| Score | Input | What it does | Overlay |
-|---|---|---|---|
-| Belt | `StormTrack.BeltLatitude` | Calm at the equator and near the 30° boundary (doldrums and horse latitudes), steady in the trade winds, strongest in the middle of the westerlies near the storm track, moderate in the polar easterlies. The profile's shape is a 10a parameter. | Wind belts |
-| Exposure | Immediate upwind neighbour along the half-precision track | +1 when it is open water, otherwise 0 | Wind arrow and coastline |
-| Monsoon | `MonsoonStrength` and the hemisphere's season | Stronger in the wet season. Speed only, never direction. | Monsoon |
-| Temperature contrast | `WinterMinimumTemperature`, `SummerMaximumTemperature` and elevation, by season | Difference in sea-level temperature between the tile and nearby tiles. Remove cooling with height first, so mountain fronts do not read as contrast. Strongest on coasts in summer and winter, and along the storm track. | Winter temperature, coastline |
-| Moisture contrast | `AridityIndex` across the same tiles | Kept only if it separates sites that temperature contrast does not | Aridity |
-
-Rain shadow and continentality are not inputs. Continentality stays the 10a comparison curve. Rain shadow stays a display value.
-
-**Candidate character.** Shape vanilla's noise around its mean: steadier in the trade winds, gustier in the westerlies near the storm track, with a gain in [0.8, 1.2]. This is a pure function of vanilla's value, with no new random stream. Clamping and the turbine cap can change mean energy even when the input mean is preserved. Compare shaping alone, F alone and both together on identical histories. Record the reference mean, gain and order of operations. Keep the combined base speed within [0.04, 2] and the paired energy change within k. Bypass shaping for off, zero strength, API-only and neutral inputs.
-
-**Strength.** Off gives exact vanilla.
-- **Balanced** is vanilla with a 10% flavour: annual energy within ±10% of vanilla at every tested site, using the existing paired ceiling.
-- **Slider.** Players can raise the strength up to ±30%. Each setting must hold its own ceiling at every site.
-- **Preset ladder · owner decision · 16 December 2026.** Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%, with the slider for values in between. Keep 30% as the maximum unless 10e shows it is still not noticeable. The upside is smaller than the downside: the turbine's output cap cuts the gain at windy sites, while an actual 30% annual energy loss would require about 43% more equivalent capacity to replace it. 10e measures every rung.
-
-Fresh and existing installations follow the owner's defaults below.
-
-**Computation.** Compute on demand only for tiles that are requested (the landing selection, pinned sites and settled maps). Cache per tile, and invalidate the cache on world or settings changes.
-- **Seasonal terms:** store each as two values, combined by day of year, keyed to the supplied absolute tick’s local day. A future query must never affect a later query for the present. Test out-of-order ticks, year wrap and both hemispheres.
-- **Limits:** use a fixed neighbourhood radius, set in 10a. No planetary grid, saved state or new random stream.
-- **Ocean data:** if ocean tiles lack the seasonal temperature fields, use the game's annual tile temperature at sea, and record that.
-
-**Revised steps.**
-
-1. **10a · Antigravity writes, Codex reviews.** Measure the scores and freeze the parameters. See the brief below.
-2. **10c · Claude.** Live hook as before, with F in [1 − k, 1 + k] for k up to 0.30, and the seasonal terms as a pure function of the supplied tick. Test the character shaping here if 10a keeps it.
-3. **10d · Codex fixes the rule, Antigravity runs the energy measurements, Claude reviews.** Vary one signed score at a time with the other inputs and wind history fixed. Verify monotonic response in the intended direction, allowing plateaus at the caps. The belt profile itself has peaks and troughs. At Balanced require at least 3% annual energy separation between representative high and low values for each score, relative to the matched vanilla year. Seasonal terms must show a difference between quadrums that a player can see in turbine output, with the threshold fixed in 10a. Neutral inputs give exact vanilla. Apply the paired annual ceiling for each tested strength at every site. The 3% annual separation applies to Belt and Exposure only. [By owner decision](#owner-decision-on-monsoon--16-december-2026), seasonal scores such as Monsoon are judged by the quadrum threshold, measured in changing weather as well as Clear. Still report their annual effect. Gate B is unchanged.
-4. **10e.** Run the balance measurements at Gentle (5%), Balanced (10%), Realistic (20%) and Extreme (30%), with the planned controls and fresh seeds. Check intermediate slider settings against their own ceilings by replaying matched traces. Performance is unchanged from the roadmap.
-5. **10f.** The Weather tab explains the current factor by its causes: belt, sea exposure and season.
-
-##### 10a brief · belt, exposure and contrast survey
-
-**Writer** Antigravity. Neon High plans and Neon Low runs a fixed list. **Reviewer** Codex.
-
-**Files** `tests/Pickle.Steps`, `tests/Climate.Tests`, `Mod/Pickle/Features`, this plan and `CHANGELOG.md`. No runtime code. Only a test-only postfix, as in the first experiment.
-
-1. **Scoring function.** Write one pure function in test code that gives each score from saved fields only, using the half-precision storm track. Unit-test each score's range, missing inputs and neutral value. Use the following checks before collecting results.
-
-   - **Save precision.** For speed only, round the track samples before interpolation and all used Planetsmith cache fields through half precision. Match RimWorld SurfaceLayer serialization for elevation (including the land minimum of 1 m) and any fallback annual temperature (tenths). Compare the inputs, upwind choice, scores and factor at identical ticks before landing, after landing and after reload. Keep the original Terrain label rule.
-   - **Contrast.** On ordinary Planetsmith 2.3.1 worlds, add back `min(45, max(0, elevation − 250) × 0.006 × elevationCooling)` °C. Check the tuning, including zero. Worlds retaining their own temperatures follow another calculation. Omit unsupported corrections and report missing coverage. Test ocean seasonal fields for availability and the unset sentinel. Aridity is annual and open sea is assigned the maximum. Compare land-only and coastal results to detect duplication of exposure. Record any proposed seasonal weighting separately.
-   - **Strength.** [WindTrial](tests/Pickle.Steps/WindTrial.cs) currently rejects factors outside 0.90–1.10 and fixes the continentality curve at 10%. Parameterize the test path for both strengths. At a base speed of 1, assert that 0.70 and 1.30 actually reach the adjusted result. Retain the original Balanced regression, invalid-input fallback and exact neutral control.
-2. **Survey.** Use world seed `local-weather-parity-beta` plus two new world seeds. Record the separate Pickle seed (5122 for the baseline). Run each at 30% coverage, and run one at 100%. Score every land tile. Before the paired runs, record candidate weights, radius, belt profile, thresholds for redundancy and seasonal visibility, and the fixed run list. Distinguish tuning runs from confirmation runs. Report:
-   - the distribution of each score;
-   - the correlation between scores, and drop any that are redundant;
-   - the share of tiles where F at Balanced departs from 1 by more than 3% and by more than 7%, by season and coverage, with missing inputs counted separately;
-   - whether ocean tiles carry seasonal temperatures.
-
-   The survey runs only in test code.
-3. **Fixtures.** Pick at least eight fixtures per seed, recorded by coordinates and coverage. Cover:
-   - each belt zone, including the doldrums, the horse latitudes and the middle of the westerlies near the storm track;
-   - a sea-facing coast and a coast with the sea downwind;
-   - a strong monsoon site;
-   - a strong land–sea contrast;
-   - an inland plain;
-   - a mountain, to show that the height correction works.
-4. **Paired runs.** Run full years in game with the test-only postfix. Compare:
-   - vanilla;
-   - the belt score alone;
-   - belt plus exposure;
-   - each candidate individually added to belt plus exposure, then the combined model;
-   - the character shaping;
-   - the continentality curve.
-
-   Run each comparison at Balanced and at 30%. Use the same map, absolute ticks, weather, sources, conditions and equipment phase for each pair. The [prototype](tests/Pickle.Steps/WindTrialSteps.cs) samples hourly and checks output at one instant. Integrate unobstructed turbine watts every 250 ticks (14,400 intervals per 60-day year), with the 1.5 cap. Separate fixed-weather replay from live weather. Compare quadrum changes against the same quadrum of the control. Record annual and quadrum energy, low-output time, the longest lull, time at the cap, the noise seed and the starting phase. Keep fresh seeds unused for 10e.
-5. **Report.** List which scores survive, meaning they are monotone, distinct and noticeable. Give one proposed set of weights, the belt profile and the neighbourhood radius, plus a list of cut scores with reasons. Link raw logs for every number. The owner sees the summary before 10c.
-
-**Confirmed scope · 16 December 2026 · Codex.** This revision incorporates the [owner’s direction and Claude’s nine review points](#wind-roadmap-review--16-december-2026--claude) at `c5542ef` and supersedes the earlier 10a–10g table. The owner chose the Balanced trial ceiling and migration policy below. The remaining numerical criteria are engineering test limits set before further trials. They apply only if the inventory supports a speed trial. Only the [first 10a experiment](#task-10--wind-prototype) has passed.
-
-**What the player can infer from the world map**
-
-| What Planetsmith shows | What Local Weather may do |
-|---|---|
-| Prevailing wind arrows and belts, bent by the saved storm track | Use that same year-round direction to identify what lies upwind. Match the Terrain compass label. The track describes the shape of the belts, not a moving storm. |
-| Coastline, terrain and rain shadow | Test one small exposure adjustment. A sea-facing site may benefit when the wind comes off open water. A mountain immediately upwind may shelter a site where the rain shadow corroborates the barrier. Use neutral speed where evidence is missing or ambiguous. |
-| Continentality, rainfall and monsoon | Keep the continentality curve as a comparison only. Do not stack it with exposure, infer weak wind from inland location alone, reverse the wind in monsoon season or reapply mountain drying to rainfall. |
-
-Planetsmith supplies no local wind speed. Rain shadow records moisture depletion that can persist far beyond a ridge. Exposure is a Local Weather hypothesis, never a direct conversion of dryness to wind or a claim of measured speed. Every changed site must have a reason a player can check against the existing overlays. Leave those overlays untouched.
-
-**One map-wide speed, one prevailing direction.** RimWorld supplies all timing through its existing noise, weather, minima and sources. Drop the proposed second noise process, rotating compass, seasonal wind cycle, invented gusts and special calm events. No new directional effect on turbine orientation, clearance, individual buildings or cells. No additional rain, pressure or moisture simulation in Task 10.
-
-##### 10b wind inventory
-
-**First step · static inspection complete, in-game comparison pending.** On 16 December the owner asked to establish what Planetsmith already simulates before choosing a model. Keep the stage IDs for continuity. Finish 10b first, then extend 10a against the relevant controls before any live adjustment.
-
-| Installed Planetsmith 2.2.1 evidence | Available after landing and reload? | Consequence |
-|---|---|---|
-| `PlanetsmithClimateCache.StormTrack`, `WindModel.PrevailingWind`, `WindMapMode.Describe` | Saved track or straight fallback. Direction is calculated on demand. The nonzero vector is normalized. | Its length cannot supply speed. Use the track and vector for direction and verify the compass result against Terrain. |
-| Eight cached climate fields including rain shadow, continentality, coastal anomaly and monsoon strength | Available on valid worlds subject to field checks. | These describe climate outcomes. None records wind energy, gusts, calm duration or a time series. |
-| Generation context’s upwind graph, oceanic moisture and distance to coast, plus the ocean current pass’s onshore/offshore classification | Intermediate calculations absent from the saved climate fields. | Do not rebuild the planetary graph or infer a saved coastal wind class from coastal anomaly. |
-| Visible world terrain and water relative to the prevailing vector | Can be inspected locally on the world grid. | A possible bounded inference only. No energy change follows automatically from a compass direction. |
-
-**Decision before 10a expansion.** Produce a compact evidence table for fixed sites showing overlay and Terrain readings, accessible inputs, persistence before landing and after reload, and any inference separately. Include counterexamples such as opposite coasts, a distant rain shadow and a high exposed interior. If no repeatable overlay distinction supports a speed adjustment, retain vanilla speed, document that outcome and omit speed-specific trials and UI claims. If a distinction survives, record the candidate rule and comparison fixtures before running the extended 10a controls. No further simulation is justified just to produce a difference.
-
-##### Limits and measures fixed before trials
-
-- **Owner’s Balanced ceiling.** For each tested site, seed and complete 60-day year, require `abs(Ewind / Econtrol − 1) ≤ 0.10` using unrounded energy from an unobstructed vanilla turbine. Compare identical base noise, weather transitions, conditions, sources and equipment update phase with only our wind change toggled. Integrate actual watts over time, including the turbine cap. A zero control requires zero trial output and a separate positive-control run. No pooling to hide failures. This is a maximum, never a target. Report absent and API-only controls separately from this paired comparison.
-- **10c safety.** Start with a single multiplier in [0.90, 1.10] across all gameplay trials. Keep base wind inside the verified 1.7 range [0.04, 2] and fail neutral on invalid inputs. Require exact off, API-only and neutral samples, zero altered random draws and bit-identical regional factors on reload with speeds recomputed from the reloaded vanilla noise. The multiplier bound alone cannot establish the energy result. Retune or drop failures before release. No larger preset effects without a separate decision and evidence.
-- **10d usefulness.** For matched wind histories require exposed ≥ neutral ≥ sheltered at every base sample. At representative clear-path sea-facing and sheltered fixtures require at least 3% annual energy difference from neutral in the expected direction for each class, within the ceiling. A neutral fixture must match exactly. Cut any effect that cannot meet both usefulness and cost checks. Direction-only information remains possible if speed fails.
-- **Reliability.** Sample at the equipment’s 250-tick cadence across full years, including different starting phases. Count a low-output interval below 10% of unobstructed rated peak (usable wind below 0.15 for the tested 1.5 cap). Record time below threshold, longest continuous lull and time at cap. Internal bands by low-output time are under 10%, 10% to under 25%, and 25% or more. These describe generation, not battery survival. Publish a band only if held-out estimates agree with the observed band and differ by at most 2 percentage points at each site and displayed period. Otherwise omit it. Require sampled component outputs within 0.01 W or 0.01 capacity units of the corresponding game calculation.
-- **Cost.** Use §8 warmed one- and three-map comparisons, zero steady allocations and the provisional under-1% median whole-tick goal. Measure direct hook cost too. Report inconclusive timing explicitly. Keep geography out of the tick path and remove any extra work with no demonstrable benefit.
-
-##### Delivery and acceptance
-
-1. **10b · Read-only overlay and compatibility audit.** Check `PlanetsmithClimateCache.IsValid` first. Use [Aspct’s confirmed interfaces](#aspct-on-climate-and-wind). Installed 2.2.1 inspected on 16 December exposes `Vector3 WindModel.PrevailingWind(Vector3 tileCenter, Vector2 longLat, StormTrack stormTrack)` and `PlanetsmithClimateCache.StormTrack`. Older straight belts are valid. For normalized center c, east = normalize(c × up), north = east × c. Project the **toward** vector onto east and north. Look back along its negative for the **from** label and upwind terrain. Match Planetsmith’s eight-way heading on every valid fixture, including both hemispheres, belt and compass boundaries, and older worlds. Withhold degenerate directions at poles. Compare against rendered Terrain text. No runtime dependency on `EastTangent`, `BeltAt`, `UpwindGraph` or `WindMapMode`.
-   - Read only the selected tile and a bounded set of adjacent world tiles. Record the prevailing source, upwind water, relative elevation and saved `RainShadow`. One pure function over those inputs serves landing, pinned and settled sites. Require identical results before and after landing and reload. Cache only requested sites, invalidate on world, tile or settings changes. No planetary grid, background simulation or saved wind state.
-   - Before designing the live hook, inspect the public Workshop Atmosphere Overhaul build (3830470974) and observe its baseline in a windowed profile. Claude found a `WindManagerTick` transpiler and ambient speed consumption. Document ownership and test the interaction in isolation. Default to bypassing our speed adjustment where double application or competing control cannot be ruled out. Never use its private project.
-2. **10a · Extend the baseline after the inventory.** Before choosing a curve, repeat the paired prototype across at least three world seeds, with sea-facing coast, sheltered coast, open interior and mountain lee represented across the set. Record tiles, settings, noise seeds and starting phases. Compare vanilla, neutral and the prototype continentality curve over full years. Include low-output hours and capped production. Reserve fresh seeds for 10e. The first two tiles on one world only established that the hook reaches equipment.
-3. **10c · Validate the live path in isolation.** Test fixed neutral and boundary factors on `Verse.WindManager.BaseWindSpeedAt(int)` with vanilla noise intact. Preserve weather scaling, Odyssey minima and local wind sources downstream. The same input speed, tile inputs and settings must repeat at the supplied tick, independently of call order. No extra random stream or sub-250-tick effects. Verify 10c safety before enabling geography.
-4. **10d · Test a single geographic adjustment.** Freeze the upwind selection and terrain thresholds from 10b before measuring output. Use one mutually exclusive exposure result per tile. Compare opposing coast orientations, windward and lee sides, an inland plain, and a distant dry tile with no nearby barrier. Reverse the vector only in synthetic tests to isolate geometry. Test missing inputs and the 10d usefulness criteria. Do not add secondary coastal or rain-shadow multipliers.
-5. **10e · Balance, equipment and cost.** Use at least three fresh world seeds, multiple noise histories and full years, all presets, wind off, absent and API-only controls. Run the paired ceiling check alongside realistic play with matched loads. Report yearly and quadrum energy, cap time, low-output runs, battery shortfalls, DBH pump capacity and water delivered separately. Test clear and obstructed paths and existing buildings without rebuilding. Vanilla Furniture Expanded – Power remains **unverified** until measured live alongside vanilla turbines and DBH. Measure performance here before committing to player features.
-6. **10f · Controls, Weather tab and API.** Apply the defaults below. Explain the upwind reason and compare pinned sites. Label direction as prevailing “from” and live speed in game units. Never label the prevailing direction as an observed instantaneous heading. Avoid duplicating Terrain. Only show calibrated estimates with stated limits. Use keyed English text and preserve API v1. A separate read-only sample must distinguish prevailing direction, availability and observed map speed.
-7. **10g · Regression gate.** Run the required §8 matrix once, including Atmosphere Overhaul, disabled wind, settings migration, multiple maps, world switching, missing climate, orbit, pockets, existing saves, removal, performance and load order. Verify no changes to weather odds, settlement or equipment rules. Record remaining gaps. Storm-specific work stays in Task 11, then filters, then Task 13 translation. Release remains on hold.
-
-**Owner’s defaults.** After the gates pass, enable wind for Gentle, Balanced, Realistic and Extreme on fresh installations. API-only always disables gameplay wind. Preserve existing installations with wind off until explicitly enabled, including named presets and Custom. Settings apply across saves. Persist the choice independently of named preset refresh so reload, preset changes and unrelated resets cannot silently opt existing players in. Test fresh, legacy, missing-key, Custom, API-only and explicit opt-in round trips. A missing settings file alone cannot prove a fresh installation. Resolve ambiguous cases conservatively with wind off and document how fresh installs are identified before shipping.
-
-**Handoff · 16 December 2026 · Codex.** Plan only. Reviewed `c5542ef`, installed Planetsmith 2.2.1 direction and label logic, rain-shadow semantics and current preset loading. No game tests or runtime edits. Next finish 10b with the live overlay comparison and public Atmosphere Overhaul audit. Run the 10a follow-up only for supported candidates. The prototype remains test-only.
-
-##### Task 10 delegation · 16 December 2026 · Claude, recorded at the owner's request
-
-**Earlier work checked.** `main` matched `origin/main` with no open PRs. §5 records Tasks 01–09 and 12a–12c.1 as accepted. The "Open" and "awaiting review" headings on the Task 09 review, 12a, the 12b follow-up and Anomaly/hidden.3 are outdated, because later §5 entries accept each of them. Accepted gaps carry forward: R5's whole-tick 1% test, multi-year real-time play, a single Windows run, and the licence notice and public source link before release. Within Task 10, the prototype covers one seed and two tiles and is test-only, the 10b in-game comparison is pending, and VFE Power is unmeasured. The owner's Gemini mockup and presentation proposal remain untracked.
-
-**Basis.** The three tools were not benchmarked. Each step went to a tool based on its work in this repository and the shape of the step. Codex wrote the wind prototype, run script, roadmap, Weather tab and R5 analysis. Claude wrote the pure calculations and reviews, found the Atmosphere Overhaul transpiler and fixed preset loading in Task 08. Antigravity built the settlement harness, the Task 06 interface and the Task 09 matrix. Antigravity uses Neon High as orchestrator and Neon Low as executor. Codex uses GPT Astra 6.3 Medium and Claude uses Opus 5.5. Every step has a reviewer from a different tool, as §9 requires for Harmony hooks, public API changes and save behaviour.
-
-| Step | Writer | Reviewer | Done when | Owner gate |
-|---|---|---|---|---|
-| 10b-1 Direction function and Terrain label parity | Codex | Claude | A pure function over the tile and bounded neighbours gives "from X" equal to Planetsmith's Terrain line on every fixture: both hemispheres, belt and compass boundaries, older worlds, none at the poles. Identical before landing, after landing and after reload. No new dependencies. | — |
-| 10b-2 Atmosphere Overhaul audit, public Workshop build only | Claude | Codex | Records which mod controls map wind speed and whether our change would apply twice. Default to bypassing our speed change if that cannot be ruled out. Its game run waits until the 10b-1 runs finish. | — |
-| 10b-3 Evidence table and recommendation | Codex builds the table, Claude writes the recommendation | — | Fixed sites including opposite coasts, a distant rain shadow and a high exposed interior. Overlay readings and any inference listed separately. | **A** · speed trial or direction only |
-| 10a Extended baseline, only if gate A supports a speed trial | Antigravity | Codex | At least 3 world seeds. Sea-facing, sheltered, interior and mountain-lee sites. Full years. Low output and time at the cap recorded. Noise seeds and starting phases recorded. Fresh seeds reserved for 10e. | — |
-| 10c Live Harmony hook in isolation | Claude | Codex | Exact off, API-only and neutral samples. Zero extra random draws. Repeat every regional factor exactly and apply it to the reloaded base speed with clamping. Speed within [0.04, 2]. Weather scaling, Odyssey minima and local sources still downstream. | — |
-| 10d Single geographic adjustment | Codex fixes the rule and thresholds, Antigravity's executor runs the energy measurements | Claude | Exposed ≥ neutral ≥ sheltered at every sample. At least 3% annual energy difference each way within ±10%. Neutral tiles exact. No secondary coastal or rain-shadow multiplier. | **B** · keep or cut speed |
-| 10e Balance and equipment | Antigravity | Claude decides keep or cut | 3 fresh seeds, all presets, with off, absent and API-only controls. Yearly and quadrum energy, cap time, lulls, battery shortfalls, DBH pump capacity and water delivered. VFE Power measured live. | — |
-| 10e Performance | Codex | Claude | Warmed one- and three-map runs, no steady allocation, direct hook cost, inconclusive results reported as such. | **C** · is the effect worth its tick cost |
-| [10f-1 Settings migration and API sample](#10f-1-settings) · [Review passed](#10f-1-confirmed), [integrated](#10f-integration), done | Claude | Codex | Fresh, legacy, missing-key, Custom, API-only and opt-in round trips. Existing installations keep wind off. API v1 unchanged. Separate read-only sample. | — |
-| [10f-2 Weather tab wind](#wind-tab-10f-2) · [Review passed](#review-10f2), [integrated](#10f-integration), [wording changed](#gate-d-wording), [Gate D passed](#gate-d--passed--17-december-2026--owner) | Codex | Claude | Prevailing "from" direction, live speed in game units, upwind reason, pinned comparison, no repetition of the Terrain tab, keyed English text. Files are separate from 10f-1, so the two may run in parallel in separate worktrees. | **D** · owner checks visually |
-| [10g Regression gate (§8)](#10g-regression-gate) · passed, [reviewed](#review-of-10g) and [accepted at Gate E](#gate-e--accepted--18-december-2026--owner) | Antigravity | Claude records evidence and gaps | The full §8 matrix plus Atmosphere Overhaul, wind off, multiple maps, world switching, orbit and pocket maps, existing saves, removal and load order. | **E** · accept Task 10 |
-
-**If gate A finds no supportable overlay distinction,** skip 10a and 10d and leave the 10c hook unbuilt. 10e then covers performance only and confirms vanilla speed is unchanged. 10f shows direction only, and 10g runs as planned.
-
-**Rules for every handoff.**
-
-- Run only one windowed RimWorld at a time on this Mac. Only code-only or read-only work runs in parallel, in its own worktree.
-- Neon Low runs only a fixed list of runs from Neon High. It changes no thresholds, fixtures or code, stops and reports on any failure, and links raw Pickle logs for every number.
-- Each step's writer adds a §9 handoff and a `CHANGELOG.md` entry, then commits before the next tool starts.
-
-##### 10b-1 · Terrain wind direction · 16 December 2026 · Codex
-
-**Terrain parity verified. [Accepted after review](#review-of-10b-1--accepted--16-december-2026--claude) with the owner’s first-save rule.** Reviewed §5, history and code at `63914cc`. No open PRs, status contexts or check runs. Earlier acceptances and deferrals in the delegation above stand.
-
-[TileWindReader](src/Game/TileWindReader.cs) checks cache validity and the existing surface binding, reads the saved track and asks Planetsmith for the toward vector. Reject zero wind before RimWorld can turn it into north. Use the game's heading to the source at 1% of the layer radius to preserve Terrain rounding. [Pure calculation](src/Climate/PrevailingWind.cs) rounds clockwise to even and selects the closest upwind tangent among at most six immediate neighbours, breaking ties by lower tile ID. Water, relative elevation and saved shadow are observations only. No retained wind cache, new dependency, runtime patch, speed, UI, save or API change.
-
-[Pure tests](tests/Climate.Tests/Program.cs) cover both sides and ties at all eight compass boundaries. [Pickle feature](Mod/Pickle/Features/wind-direction.feature) and [steps](tests/Pickle.Steps/WindDirectionSteps.cs) capture the English Prevailing wind row at Listing_Standard.LabelDouble before landing, in a colony and after reload. Core profile and build as in the wind prototype above, 1280×820 window, seed local-weather-parity-beta, 5122, 30%, normal settings, Balanced. The legacy case uses a disposable world with zero track samples and reloads a copy stripped of both track nodes. No historical player save tested.
-
-Build and checks from the repository root:
-
-```sh
-dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
-"$dotnet10" run --project tests/Climate.Tests -c Release --no-restore
-"$dotnet10" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
-zsh .local/wind/run.sh core/wind-direction core/tile-climate
-zsh .local/wind/run.sh core/wind-direction
-```
-
-Clean runtime and steps build, 3,803 pure checks passed. [Tile climate](.local/wind/pickle/pickle-eyb6o04z) 1/1 passed with the known world-only pawn reference warnings. Direct launch without temporary Workshop links failed to find Harmony. [Fixture search](.local/wind/pickle/pickle-9uq5wszn) missed the southern hemisphere. Added tile 65731. [First lifecycle run](.local/wind/pickle/pickle-h6l96xuz) exposed Terrain drift on 53860 and the legacy fixture needed RimWorld’s Deflate XML suffixes.
-
-[Precision diagnostic](.local/wind/pickle/pickle-y82ft4um) 42/42 rendered rows agreed. First reload reproduced every sample of the track after Mathf.FloatToHalf and HalfToFloat. **Strict identity failed on 1 of 14 fixtures.** At tile 53860 (25.89861° E, 43.62816° N) the original heading was 0.00107° below the W/NW boundary. Terrain itself changed from W to NW. Neighbour 53862 stayed upwind. Rounding the track in advance would disagree with Terrain before saving. Preserving the old label would disagree after loading. The diagnostic follows Terrain and permits only this observed first-save crossing in the final regression. Raw elevation and shadow values also have save precision limits. No speed inference follows from this sample.
-
-| Track | 30° below / above | 60° below / above | Compass below / above | South / colony |
-|---|---|---|---|---|
-| Generated | 24726 / 62899 | 40550 / 2768 | 53860 / 43924 | 65731 / 100797 |
-| Straight | 28063 / 77723 | 22485 / 16543 | Exact ties covered in pure tests | 65731 / 100797 |
-
-[Final direction run](.local/wind/pickle/pickle-a13qwip_) after repeating `zsh .local/wind/run.sh core/wind-direction` with a second curved-track reload. 2/2 scenarios passed under the documented diagnostic allowance. 50/50 Terrain readings matched, both pole vectors withheld, 14/14 stable through landing, 13/14 stable on first reload, 8/8 stable on repeat reload. All selected final runs exited 0, no skips or flakes. Steam initialization and shutdown allocation warnings. Skipped equipment, speed, UI layout, DLC and compatibility suites because those paths are unchanged. Full matrix due at 10g.
-
-**Next.** Claude reviews the direction reader and the save-precision evidence. Owner decision pending on tracking Terrain when its own label changes. Recommend matching Terrain at every stage and requiring stability once saved. No change to the acceptance criterion assumed. Windowed test slot released for Claude’s independent 10b-2 audit. Gate A remains open.
-
-##### Review of 10b-1 · Accepted · 16 December 2026 · Claude
-
-Reviewed `5122bd1` against the code, a fresh decompile of the installed Planetsmith 2.2.1 DLL and Codex's saved run logs.
-
-- **Matches Terrain by construction.** `WindMapMode.Describe` computes `Mathf.RoundToInt(GetHeadingFromTo(c, c − PrevailingWind · Radius · 0.01) / 45) % 8` with `PlanetsmithClimateCache.StormTrack`. [TileWindReader](src/Game/TileWindReader.cs) uses the same vector, scale, track and round-half-to-even rounding. At runtime it calls only `WindModel.PrevailingWind` and `StormTrack`. No saved state, retained cache, patch, speed, UI or API change. Poles and invalid tiles return nothing.
-- **Reran.** 3,803 pure checks passed. The steps build had no warnings or errors. The [final run](.local/wind/pickle/pickle-a13qwip_) log has 50 Terrain-matching readings and the single recorded 53860 W→NW shift. Two scenarios passed, none failed or skipped.
-- **Southern boundaries untested (minor).** Every 30°, 60° and compass boundary fixture is northern. The south has only tile 65731 at 12.5° S, mid-belt. Planetsmith keeps a separate southern track. Risk is low because the reader calls Planetsmith's own function. Codex adds southern −30°, −60° and compass-boundary fixtures to its next game run, the 10b-3 evidence table.
-- **Notes.** The first-save allowance is specific to tile 53860 on parity-beta, so a Planetsmith change fails loudly. The legacy case simulates an older world by stripping the track nodes. No historical player save was tested. `TileWindReader` ships but has no caller yet.
-
-**Owner decision · 16 December 2026 · first-save rule accepted.** Planetsmith saves the storm track at half precision, so its own Terrain label can change once at the first save on a tile within about 0.001° of a compass boundary. Local Weather's "from" label matches Terrain at every stage, landing preview included, and must stay identical across every reload after the first save. This amends the 10b requirement that results be identical before and after landing and reload. It applies to the label only.
-
-**Carried to 10d.** Any speed or exposure effect must use the storm track rounded to saved precision with `Mathf.FloatToHalf` and `Mathf.HalfToFloat`, for the speed calculation as well as the upwind-neighbour choice. Rounding is idempotent, so speed stays identical before and after the first save even where the label crosses a boundary. The upwind neighbour did not change in the runs, but a near tie could flip at first save in the same way.
-
-**Next.** 10b-2 is Claude's Atmosphere Overhaul audit, followed by Codex's 10b-3 evidence table with the southern fixtures added. Gate A remains open.
-
-##### 10b-2 · Atmosphere Overhaul audit · 16 December 2026 · Claude
-
-**Owner direction · 16 December 2026.** Local Weather does not need feature parity with Atmosphere Overhaul. Atmosphere Overhaul is built on a very different framework. This audit only establishes compatibility: which mod controls map wind speed, whether our change would reach its systems or apply twice, and how the two behave when loaded together. It does not adopt Atmosphere Overhaul's features, models or presentation as targets for Local Weather.
-
-**Result · passed. Owner decisions recorded below.** Static reading of the public Workshop build 3830470974 (1.7 assemblies dated 30 November 2026, ILSpy 11.2) and one windowed observation. No runtime or settings change. The private project was not used.
-
-**Static findings.**
-
-- **Atmosphere Overhaul reads map wind and never writes it.** Its `WindManagerTick` transpiler replaces only the plant-sway speed read and the sway shader call. Nothing in it patches `BaseWindSpeedAt` or the `WindSpeed` getter, so Local Weather's base-speed change cannot be applied twice.
-- **Its own simulation owns wind, turbines and weather by default.** Defaults are the simulator weather engine (`weatherEngine` 0) and `globalDrivesMapWeather` on.
-  - Ambient map wind comes from its global atmosphere sample first. Only without a sample does its vanilla-derived engine use `map.windManager.WindSpeed × 10` m/s, with a seeded rotating heading of its own rather than Planetsmith's.
-  - On every map with its component, `CompPowerPlantWind` power comes from its cell-level wind field, scaled by air density and the turbine's facing. It also replaces blockage checks and rescales `PowerPercent`.
-  - A priority-0 prefix skips vanilla `WeatherDeciderTick` whenever its global simulation supplies precipitation. Vanilla weather selection then stops, and with it Local Weather's `CurrentWeatherCommonality` rain and fog adjustment.
-  - It also patches `MapTemperature.OutdoorTemp` and `SeasonalTemp`. The effect on Local Weather's day–night patch is unverified.
-- **Not patched.** DBH wind pumps keep reading vanilla map wind. Its DBH compatibility assembly patches water storage, ceiling fans and needs only.
-- **Tile IDs differ.** On a new world it builds the full globe whatever the coverage: 590,492 tiles at 30% instead of 119,904. Fixture tile IDs do not carry over. Saved partial worlds are expanded on load, and the old tiles keep their IDs.
-
-**Observation.** [AO audit run](.local/wind/pickle/pickle-spudoe0m) on Mac, 1280×820 window. Harmony → Core → Workshop Planetsmith 2.2.1 → Atmosphere Overhaul → RimLogging → Pickle → Local Weather defaults (Balanced). Seed local-weather-parity-beta, 30%, normal settings. The wind trial's tile 53393 is ocean on the full-globe world, so the [scenario](Mod/Pickle/Features/wind-atmosphere.feature) and [steps](tests/Pickle.Steps/AtmosphereWindSteps.cs) settle the nearest valid land tile, 133482 at (−21.78°, 17.52°), tropical rainforest. They read Atmosphere Overhaul by reflection only.
-
-- Its GPU global climate ran through WebGPU on Metal (Apple M5). After two game hours, the global sample was available and it was driving map weather.
-- Map wind was 0.214 in game units while its ambient wind was 11.76 m/s. Turbine cell winds were 4.5–10.0 m/s and an unobstructed vanilla turbine produced 1,130.8 W. Vanilla's formula at that map wind would give about 490 W.
-- A temporary ×1.10 postfix on `BaseWindSpeedAt` moved map wind from 0.21452 to 0.23597 at the same tick, but left its ambient wind unchanged at 11.762939 m/s. Switching it to its vanilla-derived engine gave the same result, because the global sample still takes precedence.
-- 1/1 passed with no errors logged, game exit 0. Two earlier attempts failed in the test itself: the ocean fixture, then a reflection lookup. Neither involved Local Weather code.
-
-**Conclusion for 10c.** Atmosphere Overhaul controls turbine output and ambient wind on its maps, so a Local Weather speed change would not reach turbines there. It would still reach DBH pumps and anything else that reads vanilla map wind, which would give an inconsistent story. Recommend bypassing the speed adjustment, neutral factor, whenever Atmosphere Overhaul is active. Keep the Planetsmith direction label, describe it as prevailing, and do not try to match Atmosphere Overhaul's own heading. Per the owner's direction, there is no attempt at parity.
-
-**Open for the owner.**
-
-1. Approve the 10c bypass above.
-2. Rain and temperature, outside Task 10. With default settings, Atmosphere Overhaul replaces vanilla weather selection, so Local Weather's seasonal rain and fog odds, and the landing forecast built on them, do not describe weather on its maps. Decide whether to document this as a known limitation in `docs/COMPATIBILITY.md` and the Weather tab, or to investigate further. The temperature interaction is unverified.
-
-**Coverage gaps.** One seed, one tile, two game hours, Core only, Mac. No DBH, reload, Windows or Atmosphere Overhaul settings beyond the weather engine switch. The no-sample vanilla-derivation path was read but not exercised. 10g fixtures must use coordinates when Atmosphere Overhaul is loaded.
-
-**Owner decisions · 16 December 2026.** These supersede the two open items above.
-
-- **Declare Atmosphere Overhaul incompatible.** Do not build a 10c bypass. Atmosphere Overhaul runs its own wind and rain cycles, and its rain would break the Weather tab forecast as well as our wind. The mod should state the incompatibility openly and announce it when the game launches. Planetsmith's own `incompatibleWith` list does not name Atmosphere Overhaul, and no Planetsmith compatibility statement for it is on record. The announcement mechanism is still to be chosen: `incompatibleWith` in `About.xml`, a launch message, or both.
-- **Wind and rain must be noticeable in every playthrough.** Atmosphere Overhaul shows that dynamic wind makes players notice it. Local Weather's wind and rain should do the same. Ideas from Atmosphere Overhaul may be considered, but its model is a cell-based simulation and differs in many ways. Use only its public behaviour and ideas, never its code.
-- **Roadmap conflict to resolve before 10c.** The [roadmap](#task-10-wind-roadmap) currently says one map-wide speed and one prevailing direction, and drops a second noise process, seasonal cycles, invented gusts and special calm events. The new direction asks for wind dynamic enough to notice. Revise the 10c–10e scope and limits before 10c starts. The earlier direction still applies: variation should trace back to what Planetsmith simulates, and it must justify its tick cost.
-
-**Incompatibility declared · 16 December 2026 · Claude.** The owner chose both mechanisms. [About.xml](Mod/About/About.xml) lists `acutus.AtmosphereOverhaul.release` under `incompatibleWith` and its description says so. [IncompatibleMods](src/Bootstrap/IncompatibleMods.cs) postfixes `MainMenuDrawer.Init`, logs one warning and opens one keyed notice per launch when any active package ID starts with `acutus.atmosphereoverhaul`. Gameplay features keep running. [COMPATIBILITY](docs/COMPATIBILITY.md#incompatible-mods) records the decision.
-
-- **Checks.** Clean runtime and steps builds, 3,803 pure checks. [Incompatible mods](Mod/Pickle/Features/incompatible-mods.feature) passed 1/1 in the [Atmosphere Overhaul profile](.local/wind/pickle/pickle-g_e34swu) with the expected title and text, and 1/1 in the [Core profile](.local/wind/pickle/pickle-jqscbdl4) with no notice. No errors logged.
-- **Gap.** The runner's main-menu step closes open dialogs before the check, so the test confirms the notice was created and reopens it for a [screenshot](.local/wind/pickle/pickle-g_e34swu/pickle-reports/screenshots/manual--incompatible-notice--step0.png). A normal launch without Pickle was not observed. Two earlier attempts showed only the log warning: the first opened the dialog before the main menu built its window stack. Text is English only until Task 13.
-
-```sh
-# .local/wind/run-ao.sh is run.sh plus a temporary link to Workshop item 3830470974.
-# The .local/wind/ao profile is the core profile with acutus.atmosphereoverhaul.release after Planetsmith.
-zsh .local/wind/run-ao.sh ao/wind-atmosphere
-```
-
-##### Review of 10b-2 · Accepted · 16 December 2026 · Codex
-
-Reviewed `a26fbf0`, `545b3b1` and `912365a`. The [paired readings](.local/wind/pickle/pickle-spudoe0m/stdout.log) show a single ×1.10 response in map wind and unchanged ambient wind with a global sample in both engine modes. Only the default map ratio is asserted automatically. The turbine reading was a snapshot, not a paired power test. The public Workshop package ID matches About.xml. Keep the incompatibility declaration and launch warning. No speed bypass.
-
-[Pickle’s startup check](tests/Pickle.Steps/IncompatibleModsSteps.cs) now waits for the initial menu without dismissing dialogs, counts the original windows and checks translated text. Run [the feature](Mod/Pickle/Features/incompatible-mods.feature) alone on fresh launches. Removed the static test reference from [IncompatibleMods](src/Bootstrap/IncompatibleMods.cs). The hook and gameplay are unchanged.
-
-- `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` built both projects with zero warnings or errors. `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release` passed 3,803 checks.
-- `zsh .local/wind/run-ao.sh ao/incompatible-mods core/incompatible-mods` on Mac, windowed 1.7.5028 rev893, same load order as the audit, Planetsmith 2.2.1, Pickle seed 5122, no world. [Atmosphere Overhaul](.local/wind/pickle/pickle-t8f9fn7c) logged one warning and had one original dialog open. [Core](.local/wind/pickle/pickle-wtv58svr) had neither. Each passed 1/1, exit 0, no errors, skips or flakes. Both logged Steam initialization warnings outside Steam.
-- No non-Pickle launch or Windows check. Reused the unchanged wind audit evidence. Direction, DLC, saves and balance are unaffected. Prior tasks accepted, no open PRs or GitHub checks reported. Existing release gaps stand.
-
-**Next.** 10b-3 evidence table including southern boundaries. Gate A remains open. Revisit dynamic wind before 10c.
-
-##### 10b-3 · Wind evidence · 16 December 2026 · Codex
-
-**Evidence for Gate A.** Checked §5, the direction reader, incompatibility code and history through `0340546`. No open PRs, status contexts or check runs. Earlier acceptances and deferrals stand, including Dynamic Atmosphere. Workshop Planetsmith updated to 2.3.1. Only the [Pickle feature](Mod/Pickle/Features/wind-direction.feature), [wind steps](tests/Pickle.Steps/WindDirectionSteps.cs), [optional world coverage](tests/Pickle.Steps/LandingAndWeatherSteps.cs), plan and changelog changed.
-
-**Observed before landing.** Full globe, local-weather-parity-beta. Coordinates are longitude then latitude in degrees, east and north positive. The test reads Wind and Rain Shadow tile colours from the active overlay code and captures the rendered Terrain row. These are tile values, not screenshot samples or an arrow at every tile. W means “Westerlies, from W” (RGB 240/163/46), NE means “Polar easterlies, from NE” (133/117/224). All vectors had unit length within 0.0001. Shadow is saved moisture depletion, followed by its overlay RGB. Δ is the nearest upwind neighbour’s elevation minus the site's. Only 382204 is water.
-
-| Tile | Longitude, latitude | Wind | Elevation m | Rain mm/y | Shadow % · RGB | Upwind tile · Δ m |
-|---|---|---|---:|---:|---|---|
-| 382205 | 175.9096, 45.0648 | W | 18.3 | 1105 | 0 · 71/71/76 | 382204 ocean · −22.5 |
-| 247961 | 59.1826, 44.9793 | W | 17.7 | 631 | 0.0022 · 71/71/77 | 8523 · +6.8 |
-| 337268 | −61.1444, −31.7389 | W | 399.6 | 300 | 0 · 71/71/76 | 67148 · −4.5 |
-| 93356 | 143.2403, 29.2089 | W | 2667.8 | 362 | 60.30 · 217/150/70 | 494534 · −266.8 |
-| 224577 | 143.5139, 29.3673 | W | 2780.7 | 197 | 71.23 · 208/124/59 | 93356 · −112.9 |
-| 494549 | 144.6159, 29.9955 | W | 2318.2 | 298 | 20.68 · 180/192/114 | 494548 · +286.5 |
-| 142641 | 38.7353, 34.9033 | W | 622.8 | 157 | 2.84 · 110/132/105 | 273861 · −40.8 |
-| 501532 | 168.0904, −73.6099 | NE | 837.7 | 196 | 13.93 · 163/186/120 | 501531 · +17.6 |
-
-**Inference for review.** The two temperate coasts have the same wind reading. At 382205 the ocean is directly upwind, while at 247961 ocean tile 459995 is downwind (alignment 0.990). The latter has little local rise. Offshore alone does not establish shelter. Compare the inland plain 337268 with the rising slope 93356, exposed summit 224577 and lee 494549. Every neighbour of the summit is at least 82 m lower, yet its shadow exceeds the lee's. At the two dry sites the highest neighbour is only 6 and 18 m above the site. In the [discovery survey](.local/wind/core/sites.csv), eight successive nearest-upwind steps reach 498909 (1048 m) and 274349 (1371 m) respectively. This illustrates distant relief without identifying the exact moisture source. The regression reads only immediate neighbours. Neither the shadow nor the belt measures local wind speed.
-
-**Persistence.** Across preview, landing and two reloads, all eight sites kept both overlay colours, the Terrain description, upwind ID, water status and terrain contrast. Raw readings matched through landing and between reloads. First save rounded elevation and rainfall to whole units and changed shadow by at most 0.00015 absolute on these sites. Do not rely on raw float identity.
-
-**Southern boundaries.** On the generated southern track, 256266 / 429098 bracket −30° (E / W), 540818 / 203348 bracket −60° (SW / SE), and 383346 / 283107 bracket 247.5° (SW / W at preview). The belt coordinates include track displacement. The [initial run](.local/wind/pickle/pickle-0y530cei) failed 1 of 3 because Terrain at 283107 shifted W → SW on first reload. The accepted first-save rule now checks both observed crossings against the predicted half-precision track. At 283107 the heading moved 247.5127° → 247.4052° with neighbour 283111 unchanged. At 53860 it moved 292.4989° → 292.5054° with neighbour 53862 unchanged. The shift can exceed 0.1°. Neither changed again. Keep the 10d saved-precision requirement.
-
-**Reproduction.** Mac, windowed 1280×820, Harmony 3.0.5.0, Core 1.7.5028 rev893, Planetsmith 2.3.1, RimLogging 3733484696, Pickle 3791648678, Local Weather 1.0.0 Balanced, in that order. Seed 5122, default Planetsmith, normal world settings, parity-beta 30% curved and simulated legacy (colony 100797), 100% generated track (3217). No time-series trial.
-
-```sh
-dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
-"$dotnet10" run --project tests/Climate.Tests -c Release --no-restore
-"$dotnet10" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
-zsh .local/wind/run.sh core/smoke core/tile-climate
-zsh .local/wind/run.sh core/wind-direction
-```
-
-Clean build and 3,803 pure checks passed. [Smoke](.local/wind/pickle/pickle-ofi65nnk) and [tile climate](.local/wind/pickle/pickle-y1zqpx33) each passed 1/1. [One-off full-globe discovery](.local/wind/pickle/pickle-42_u4lz0) passed 1/1. Removed the survey scan after selecting fixed sites. The initial direction launch and [first passing rerun](.local/wind/pickle/pickle-99s5ni8z) logged a pre-scenario OnGUI exception in Prefs.UIScale during Waylith scroll handling.
-
-[Final wind log](.local/wind/pickle/pickle-bhbddz5r/stdout.log) and [summary](.local/wind/pickle/pickle-bhbddz5r/pickle-reports/summary.json) passed 3/3 with no errors, 110/110 Terrain matches and 32 overlay pairs. The globe scenario took 16.4 s. All final runs exited 0 without skips or flakes. Installed mod metadata and shutdown allocation warnings remain. One seed, Core only. No equipment, DLC, compatibility or balance runs for this test-only change. Broader 2.3.1 Core regression still due before 10c and full matrix at 10g.
-
-**Next.** Claude writes the Gate A recommendation using these observations. Owner decides whether to trial speed or retain direction alone. No hook or speed rule introduced.
-
-##### Review of 10b-3 and Gate A recommendation · 16 December 2026 · Claude
-
-**Review · accepted.** Checked `a91a9dc` against the code and the [final log](.local/wind/pickle/pickle-bhbddz5r/stdout.log). 3/3 scenarios passed, with 110 Terrain matches and 32 overlay readings (8 sites × 4 stages). Both overlay colours and the Terrain line stayed the same at every stage. Only rounding changed at first save, including one water alignment at 247961 moving from 0.408 to 0.407. Reran 3,803 pure checks and the steps build against the 2.3.1 DLL, with zero warnings. Overlay access through `PlanetsmithOverlay` and `WindMapMode` is in test steps only. The runtime reader is unchanged. The Waylith OnGUI exception appeared only in earlier runs, before the scenario started.
-
-- **First-save note corrected.** The accepted rule says the Terrain label can change "on a tile within about 0.001° of a compass boundary". The measured heading shifts were 0.0065° at 53860 and 0.1075° at 283107. More tiles can change label at first save than that wording implies. The rule itself (match Terrain at every stage, stable after first save) and the 10d half-precision requirement are unchanged.
-- **Fixture IDs.** The eight evidence sites are on a 100% globe. Record them by coordinates and coverage, because their IDs do not carry to 30% worlds.
-
-**What the evidence shows for Gate A**
-
-1. **Sea-facing is a repeatable distinction a player can read.** 382205 and 247961 share the same belt, the same zero rain shadow and almost the same elevation. The only difference is whether the ocean lies upwind (382205) or downwind (247961). A player can see it at landing from the wind arrow and the coastline, and it held at all four stages. This is the one distinction that meets the roadmap's bar: an overlay reason the player can check.
-2. **Rain shadow does not mark shelter.** Shadow ranks the sites as summit 71%, windward slope 60%, lee 21%, distant southern site 14%, distant northern site 2.8%. The exposed summit is the most depleted, and the sheltered lee is one of the least. Shadow records moisture lost along the whole path, not local shelter. So the roadmap's clause "where the rain shadow corroborates the barrier" fails on this world. Do not use rain shadow as a speed input. It stays a display value.
-3. **Shelter would rest on terrain alone.** At 494549 the upwind neighbour is 287 m higher. A shelter rule would depend on that neighbour's elevation only. Planetsmith's overlays do not show it, although the player can check elevation on the Terrain tab. This is a Local Weather hypothesis, not something Planetsmith simulates. The same applies to treating the summit 224577 as exposed.
-4. **Limits.** One seed, Core only, one site per class, picked by hand. These are counterexamples, not calibration. They say nothing about how many tiles fall into each class, so they cannot show whether players would often notice. Thresholds belong to 10d.
-
-**Conflict with the owner's 10b-2 direction.** Gate A was written as "speed trial or direction only", with a single static factor per tile within ±10% of annual energy. On 16 December the owner asked for wind that is noticeable and dynamic in every playthrough, and asked for the roadmap to be revised before 10c. A static factor that only affects sea-facing coasts, and perhaps lee slopes, cannot meet that alone. Most colonies would be neutral, and a few per cent of turbine output is hard to notice. The 10c–10e scope needs revising whichever way Gate A goes.
-
-**Recommendation.** Approve a narrowed speed trial rather than direction only.
-
-- One exposure class per tile from the immediate upwind neighbour along the half-precision track. **Exposed** if it is open water. **Sheltered** only if the owner accepts terrain-only shelter (point 3). **Neutral** otherwise. No rain-shadow or continentality input. Continentality stays a comparison curve.
-- 10a, run by Antigravity, adds the class count across at least three seeds before any threshold is fixed. If almost every tile is neutral, report that before 10c.
-- Revise the 10c–10e scope for noticeable dynamic wind before 10c starts, as the owner already decided. Variation must still trace to Planetsmith's belts and storm track and justify its tick cost.
-- If the owner rejects terrain-only shelter, the trial has only exposed and neutral classes. 10d's "exposed ≥ neutral ≥ sheltered" check then reduces to exposed ≥ neutral.
-- Direction only remains the fallback if 10d or 10e cuts speed.
-
-**Open before 10c.** Owner Gate A decision and the shelter question. Roadmap revision for dynamic wind. Broader Planetsmith 2.3.1 Core regression. Dynamic Atmosphere stays deferred by the owner. No code, hook or threshold changed in this review.
-
-**Next.** Owner decides Gate A. If approved, Antigravity runs 10a with the class count, then the roadmap is revised before 10c.
-
-##### Gate A · Owner decisions · 16 December 2026
-
-**What Planetsmith simulates.** Checked against the [guide](https://aspctt.github.io/planetsmith/) and the 2.3.1 source. `WindModel` gives direction only: a unit vector by belt (trade winds below 30°, westerlies to 60°, polar easterlies beyond), constant all year. There is no wind speed or air pressure. The storm track is the jet stream above the middle latitudes. It is not a belt of its own. It moves all three belt boundaries poleward or equatorward at each longitude, separately in each hemisphere, from random waves plus waves raised by mountains (Charney and Eliassen). Rain shadow is moisture already lost by the air, carried downwind and reset at the sea. `OrographyPass` notes that 74% of land rises less than 25 m to its upwind tile and 98% less than 100 m, so shelter from terrain would be rare.
-
-**Decisions.**
-
-1. **Gate A · speed trial approved, with a belt-based model.** Base speed comes from the tile's position in its belt, from `StormTrack.BeltLatitude`. Calmer near the equator and the 30° boundary, steady in the trade winds, strongest in the westerlies near the storm track, moderate in the polar easterlies. Sea-facing exposure from 10b-3 is added on top. Rain shadow is not an input.
-2. **Balanced is vanilla with a 10% flavour.** The existing Balanced ceiling, `abs(Ewind / Econtrol − 1) ≤ 0.10`, stays. Describe Balanced to players that way.
-3. **Slider up to 30%.** Players can choose a stronger wind effect, up to ±30% of vanilla annual energy. This is the separate decision the 10c safety rule asked for. 10e must measure the 30% setting as well as Balanced.
-4. **Explore variation for interest.** The owner wants wind that develops more interest than a fixed belt profile. Two candidates for 10a, each traced to Planetsmith fields and measured separately:
-   - **Monsoon season.** Stronger wind in the wet season where `MonsoonStrength` is high. Speed only, never direction, because `PrevailingWind` excludes the monsoon.
-   - **Local contrast.** Temperature and moisture differences between a tile and a bounded set of nearby tiles, by season. Use sea-level temperature, because cooling with height is not a pressure difference. Compute on demand per requested tile and cache it, so the tick reads only a stored factor. No planetary grid, per §1.
-
-**Consequences.**
-
-- The roadmap's "one map-wide speed", "no seasonal wind cycle" and "no larger preset effects" lines are superseded. Revise 10a–10e for the belt model, the two candidates, the slider and their tests before 10a starts.
-- 10a compares vanilla, the belt profile alone, belt plus exposure, and each candidate. Report how many tiles fall in each class and how often each colony would notice a difference.
-- Players must be able to predict the effect from overlays they can see: wind belts, the storm track's bend, coastlines and the Monsoon map. Any candidate that cannot be explained that way is cut.
-
-**Task 11 · storms, for later.** Planetsmith does not simulate tropical cyclones. Storm seasons and frequency per tile can follow the same belt, monsoon and contrast inputs as wind.
-
-<a id="storm-owner-hurricanes"></a>
-
-**Owner direction on hurricanes · 16 December 2026.** No moving hurricane on Planetsmith's world map. Aspct may add one after seeing what Local Weather models from his climate data. A hurricane on the local map is enough. Design notes for Task 11, not yet scoped:
-
-- **Path.** Work out a typical path from the belts rather than simulating storms: forming over warm sea at low latitudes, moving west in the trade winds, turning poleward near the 30° boundary, then east along the storm track. Score each requested tile by its distance from that path. Intensity is highest at the centre and weakens inland with `Continentality`. Compute on demand per tile, as for wind.
-- **Rolls.** Each roll is a deterministic function of the world seed, the year, the season and a coarse ocean region. Every colony inside one storm's swath is hit by the same storm, with no saved state, and the roll repeats after a reload. Rolls run only when conditions are ripe: late summer and warm sea.
-- **Timing.** No movement is simulated. Rather than hitting every tile at once, delay each map's arrival by its distance along the path, from hours to about a day. A warning letter can go out ahead.
-- **Effect.** A game condition on each affected map, using the game's own storm weathers and high wind. Optional, with its own setting.
-- **Gravship storm chasing · owner direction · 16 December 2026.** With Odyssey, a gravship colony chooses where to land, so a hurricane season it can forecast becomes a choice: chase the storm or flee it. The deterministic rolls already decide in advance which tiles a storm hits and when. Show this as a warning or forecast on the tile, not as a moving storm on Planetsmith's map. Chasing needs a reward worth the risk, such as a turbine surge or fire-quenching rain, against damage or a hazardous landing. Orbit and pocket maps never get hurricanes. Test forecast agreement after reload, landing during a storm, departure and return without duplicate effects. Measure incremental turbine energy against a matched landing. Wind at or above 1.5 already saturates vanilla turbines, so a further surge may give no benefit.
-- **Checks when scoped.** §1 still holds: no background world simulation and no planetary grid at runtime. Dynamic Atmosphere already simulates moving hurricanes, and the owner has deferred the decision on it. Revisit that decision when Task 11 starts.
-
-##### Gate A roadmap and 10a brief review · 16 December 2026 · Codex
-
-**Accepted for test-only 10a with the corrections above.** Reviewed the recommendation and owner decisions at `50bb12a` and `6202c6c`, the revision at `27dafbb` and the additions at `f31ced7`. Earlier groups through 10b-3 are clear under §5 and the recorded deferrals. No open PRs, check runs or status contexts on the reviewed head. Changed this plan and CHANGELOG.md only.
-
-- The [10b-3 evidence](#10b-3--wind-evidence--16-december-2026--codex) supports testing ocean exposure. The summit’s shadow rules out a simple shadow-to-shelter mapping. Belt strength, seasonality and contrast remain hypotheses. The owner’s Gate A decision supersedes the earlier shelter proposal.
-- The prototype’s factor guard would silently disable the strongest samples. Hourly speed averages also miss capped energy and short lulls. The revised brief specifies endpoint checks, matched turbine measurements and individual comparisons. The four-preset matrix belongs to 10e. The hurricane reward remains unverified.
-- Verified the Planetsmith 2.3.1 reference and Workshop DLLs with `shasum` (both `6058a4c58a36a6b25a90117243b8b67024481a28`). Inspected PlanetsmithClimateCache, ClimatePass, SeasonalityPass, AridityPass and StormTrack. Checked installed RimWorld 1.7.5028 with `ilspycmd -t RimWorld.SurfaceLayer` and `ilspycmd -t RimWorld.CompPowerPlantWind` against Assembly-CSharp.dll, plus Verse.WindManager. Rechecked the [3/3 direction report](.local/wind/pickle/pickle-bhbddz5r/pickle-reports/summary.json). No build or new Pickle runs for documentation changes. `git diff --check` passed.
-
-**Next.** Antigravity prepares the fixed survey and paired runs under the [10a brief](#10a-brief--belt-exposure-and-contrast-survey). Codex reviews the results. The owner sees the summary and the broader Planetsmith 2.3.1 Core regression remains due before 10c. Dynamic Atmosphere stays deferred. No live speed change approved by this review.
-
-##### 10a · Belt, exposure and contrast survey · 16 December 2026 · Antigravity
-
-**Test runs passed. [Review reopened 10a](#10a-review--16-december-2026--codex).** No runtime code changed (`src/` and `Mod/1.7/Assemblies/LocalWeather.dll` untouched). Added [WindSurveyModel](tests/Pickle.Steps/WindSurveyModel.cs) (pure scoring and shaping linked into `Climate.Tests`), parameterized [WindTrial](tests/Pickle.Steps/WindTrial.cs) up to `0.30f`, added pure unit tests in [Program.cs](tests/Climate.Tests/Program.cs), and added [wind-survey.feature](Mod/Pickle/Features/wind-survey.feature) and [WindSurveySteps.cs](tests/Pickle.Steps/WindSurveySteps.cs).
-
-**Pre-registered trial parameters (before running).**
-- **Belt profile (`|beltLat|` raised-cosine):** `(0°, −0.80), (15°, +0.15), (30°, −0.75), (47°, +1.00), (60°, +0.10), (75°, +0.35), (90°, −0.20)`.
-- **Candidate weights:** `w_belt = 0.65`, `w_exposure = 0.35`, `w_monsoon = 0.35`, `w_temp = 0.30`, `w_moist = 0.25`. Neighbourhood radii surveyed: `R = 1, 2, 3` (paired runs at `R = 2`, comparing all-neighbour vs land-only).
-- **Character shaping:** `gain` in `[0.8, 1.2]` (`15° → 0.8`, `47° → 1.2`, `0°/30°/60°/90° → 1.0`), `ReferenceMean = 0.55` (empirical clamped mean of RimWorld 1.7 `WindManager.BaseWindSpeedAt`), order of operations: shape around `0.55` clamped `[0.04, 2]`, then multiply by `F` clamped `[0.04, 2]`.
-- **Decision thresholds:** drop redundant scores at `|r| >= 0.70` or negligible land-only dynamic range; require `>= 3.0%` Balanced annual separation or `>= 3.0 pts` Balanced peak-minus-trough quadrum spread (`>= 8.0 pts` at 30%) within `±k` annually at every site. Fresh seeds reserved for 10e.
-
-**Save precision, out-of-order ticks, and live turbine check.**
-- Verified `Verse.WindManager`, `RimWorld.SurfaceLayer`, `RimWorld.CompPowerPlantWind`, and Planetsmith 2.3.1 `MonsoonPass.RainfallAt` via `ilspycmd`. `System.Half` matched `Mathf.FloatToHalf/HalfToFloat` on all 720 `StormTrack` samples.
-- Across all 12 `local-weather-parity-beta` fixtures (both hemispheres) and 5 out-of-order/year-wrap ticks (`day 45 → day 5 → day 59 → day 0 → day 45`), quantized inputs, upwind neighbour ID/water flag, all 5 scores, and `F` matched 100% bit-for-bit across landing preview, landed colony, and save reload.
-- `WindTrial.Adjust(1.0, 0.70, 0.30) == 0.70` and `WindTrial.Adjust(1.0, 1.30, 0.30) == 1.30` reached `WindManager.WindSpeed` cleanly. Live unobstructed `CompPowerPlantWind` (`250` `CompTick`s) matched `-PowerConsumption × min(WindSpeed, 1.5)` within `0.01 W` across calm, moderate, capped (`>= 1.5`), and `Rain`.
-
-**Four-world land survey (`R = 2`, Pickle seed 5122, normal settings).**
-- **Ocean seasonal temperatures & missing inputs:** `100.0%` of ocean tiles (`435,103 / 435,103`) carried valid `WinterMinimumTemperature` and `SummerMaximumTemperature` (`0` fallbacks to annual temperature; `0` missing land fields across `515,101` land tiles).
-
-| World (coverage) | Land / Ocean | Belt `>=0.3` / `<=-0.3` | Exp `=1` | Monsoon `>=0.3` | TempAll / Land `>=0.3` | MoistAll / Land `>=0.3` | Balanced `|F−1|>3%` / `>7%` (sum / eq / win) | Mtn `>=1500m` raw → sea |
-|---|---:|---:|---:|---:|---:|---:|---|---|
-| `parity-beta` (100%) | 348,808 / 241,684 | 20.7% / 33.5% | 1.7% | 11.2% | 0.9% / 0.7% | 3.0% / 0.0% | 40.1/0.7 · 39.6/0.5 · 40.1/0.3 | 0.005 → 0.001 (n=7,066) |
-| `parity-beta` (30%) | 59,236 / 60,668 | 24.2% / 39.8% | 2.2% | 11.4% | 0.8% / 0.6% | 2.8% / 0.3% | 50.4/1.0 · 50.1/0.9 · 51.1/0.8 | 0.084 → 0.000 (n=285) |
-| `wind-10a-north` (30%) | 56,219 / 63,685 | 32.9% / 25.7% | 1.9% | 12.1% | 1.3% / 1.0% | 3.6% / 0.4% | 40.7/0.9 · 41.4/0.7 · 43.0/0.5 | 0.035 → 0.000 (n=1,966) |
-| `wind-10a-south` (30%) | 50,838 / 69,066 | 33.0% / 31.7% | 2.3% | 12.6% | 1.6% / 1.3% | 4.6% / 0.8% | 51.2/1.1 · 50.8/0.8 · 51.3/0.5 | 0.060 → 0.000 (n=2,054) |
-
-- **Key correlations (`parity-beta` 100%, `R1 / R2 / R3`):** `temp_sum_all` vs `temp_win_all` = `+0.965 / +0.955 / +0.944` (not seasonal); `temp_win_all` vs `moist_all` = `+0.573 / +0.605 / +0.627`; `monsoon` vs `continentality` = `−0.623`; `Belt` and `Exposure` had `|r| < 0.35` with every other score.
-
-**Selected fixtures (34 settleable tiles across three 30% worlds; recorded in `.local/wind/10a/fixtures-*.json`).**
-- `local-weather-parity-beta` (12): `doldrums` 180 (−25.46°, 0.00°), `trade_winds` 87962 (−38.22°, +13.07°), `horse_latitudes` 62899 (−34.03°, +26.47°), `westerlies_stormtrack` 110861 (−31.98°, +42.55°), `polar_easterlies` 5457 (−10.48°, +70.31°), `sea_facing_coast` 91525 (−55.23°, +41.98°), `leeward_coast` 24663 (−48.66°, +42.37°), `strong_monsoon` 38364 (+37.00°, +18.19°), `strong_contrast` 54185 (+35.63°, +17.49°), `inland_plain` 37100 (−17.46°, +12.19°), `mountain` 28975 (+39.67°, +32.17°, 2,518 m, `rawT 0.24 → 0.00`), `southern_control` 95363 (+11.23°, −13.07°).
-- `local-weather-wind-10a-north` (11): `doldrums` 3898, `trade_winds` 46133, `horse_latitudes` 42272, `westerlies_stormtrack` 10241, `polar_easterlies` 84678, `sea_facing_coast` 99344, `leeward_coast` 23357, `strong_monsoon` 12004, `strong_contrast` 112068, `inland_plain` 90976, `mountain` 54807 (2,741 m, `rawT 0.14 → 0.00`).
-- `local-weather-wind-10a-south` (11): `doldrums` 3898, `trade_winds` 112514, `horse_latitudes` 15061, `westerlies_stormtrack` 46450, `polar_easterlies` 79029, `sea_facing_coast` 105506, `leeward_coast` 108491, `strong_monsoon` 1262, `strong_contrast` 2523, `inland_plain` 56995, `mountain` 42578 (3,077 m, `rawT 0.28 → 0.00`).
-
-**Paired 250-tick full-year turbine energy (14,400 intervals/year, 1.5 cap; `k = 0` matched vanilla bit-for-bit on all 34 sites).**
-
-| Arm | Fixed Clear `k=0.10` (34 sites) min / max / maxQSpd | Fixed Clear `k=0.30` (34 sites) min / max / maxQSpd | Synthetic weather (no interpolation; superseded below) `k=0.10` (12 beta sites) | Synthetic weather (no interpolation; superseded below) `k=0.30` (12 beta sites) | Ceiling check |
-|---|---|---|---|---|---|
-| `vanilla` | 0.00 / 0.00 / 0.00 (low 22.58%, lull 9.1h, cap 3.30%) | — | 0.00 / 0.00 / 0.00 (low 21.83%, lull 9.4h, cap 7.45%) | — | Control |
-| `belt` | −4.87% / +5.84% / 1.10 | −14.96% / +16.90% / 3.52 | −4.24% / +5.30% / 1.67 | −13.05% / +15.17% / 4.77 | Pass |
-| `belt_exposure` | −4.87% / +8.90% / 1.73 | −14.96% / +25.07% / 5.50 | −4.24% / +7.35% / 1.67 | −13.05% / +20.56% / 4.77 | Pass |
-| `belt_exposure_monsoon` | −4.81% / +8.90% / 2.85 | −14.77% / +25.07% / 8.41 | −4.24% / +7.35% / 2.16 | −13.05% / +20.56% / 6.29 | Pass |
-| `belt_exposure_temp` | −4.87% / +8.90% / 1.73 | −14.96% / +25.07% / 5.50 | −4.24% / +7.35% / 1.80 | −13.05% / +20.56% / 5.22 | Pass |
-| `belt_exposure_moist` | −4.87% / +8.90% / 1.73 | −14.96% / +25.07% / 5.50 | −4.24% / +7.35% / 1.67 | −13.05% / +20.56% / 4.77 | Pass |
-| `combined_no_moist` | −4.81% / +8.90% / 2.89 | −14.77% / +25.07% / 8.31 | −4.24% / +7.35% / 1.96 | −13.05% / +20.56% / 5.35 | Pass |
-| `character_only` | +0.00% / +2.08% / 2.04 | +0.00% / +2.08% / 2.04 | +0.00% / +1.69% / 2.46 | +0.00% / +1.69% / 2.46 | Pass alone |
-| `combined_character` | −4.81% / **+10.21%** / 3.28 | −14.77% / +25.15% / 9.04 | −4.24% / +8.01% / 3.75 | −13.05% / +20.02% / 7.08 | **BREACH at `k=0.10`** (`beta/sea_facing_coast` +10.17%, `south/sea_facing_coast` +10.21%) |
-| `continentality` | −9.43% / +8.23% / 1.55 | −29.00% / +23.48% / 4.95 | −8.53% / +7.22% / 2.27 | −27.33% / +20.28% / 6.49 | Pass |
-
-- Phase `+125` ticks and 2 alternate `WindManager` noise seeds (`101`, `202`) on 3 `parity-beta` fixtures (`trade_winds`, `westerlies_stormtrack`, `strong_monsoon`; 9 runs) reproduced the same deltas and zero ceiling breaches on all F-only arms (`max |%| = 5.84%` at `k = 0.10`, `16.70%` at `k = 0.30`).
-
-**Surviving vs cut scores & proposed frozen parameters for 10c/10d.**
-- **Survive (3):**
-  1. **`Belt`** — `10.52 pts` Balanced high-vs-low separation (`+5.74%` westerlies vs `−4.78%` doldrums), orthogonal (`|r| < 0.35`), visible on Wind belts overlay.
-  2. **`Exposure`** — `+3.00%` incremental Balanced gain on `sea_facing_coast` (`+5.71% → +8.71%`) vs matched `leeward_coast` (`+5.79%`), orthogonal (`|r| < 0.35`), visible on wind arrow + coastline.
-  3. **`Monsoon`** — `2.56 pts` mean (`2.85 pts` max) Balanced quadrum spread and `7.34 pts` (`8.41 pts` max) at 30% on `strong_monsoon` at `w = 0.35`; visible on Monsoon overlay. Propose `w_monsoon = 0.45` so Balanced quadrum spread clears `3.0 pts` (`~3.3 pts` Balanced / `~9.5 pts` at 30%). *Note per §Revision:* one-sided seasonal Monsoon shifts annual energy by `~+1.5%` at `w = 0.35` (`~+2.0%` at `w = 0.45`), which misses the 3% annual high-vs-low check while delivering clear seasonal quadrum contrast.
-- **Cut (3):**
-  1. **`Moisture contrast`** — land-only `>= 0.3` is `0.0%–0.8%` of land (`0.0%` on 100% globe); `moist_all` (`2.8%–4.6%`) is an ocean-edge `Aridity = 3.0` artifact correlated `r = +0.59 to +0.63` with `TempContrast`, and annual-only.
-  2. **`Temperature contrast`** — lapse-rate removal worked cleanly (`>= 1500 m` mountains dropped to `0.000`), leaving only `0.7%–1.6%` of land with `>= 0.3`, summer–winter correlation `r = +0.944 to +0.965` (`0.26 pts` Balanced quadrum spread on `strong_contrast`), and `+2.04%` annual delta (below `3.0%`). Dropping both contrast terms removes multi-hop neighbourhood BFS entirely.
-  3. **`Character shaping`** — left-tail clamping at `0.04` adds `+1.8% to +2.0%` mean energy in westerlies even at `F = 1`, breaching the `±10%` Balanced ceiling on `sea_facing_coast` (`+10.17%`, `+10.21%`). (Reliability trade-off noted: `trade_winds` low-output `22.1% → 17.1%`, `westerlies` `22.5% → 26.4%`; reconsider only if later redesigned to preserve mean energy within ceiling.)
-- **Proposed frozen parameters:** Belt profile `(0°, −0.80), (15°, +0.15), (30°, −0.75), (47°, +1.00), (60°, +0.10), (75°, +0.35), (90°, −0.20)`; weights **`w_belt = 0.60, w_exposure = 0.40, w_monsoon = 0.45`** (clamped `clamp(Σ w_i S_i, −1, 1)`); radius **`R = 1`** (immediate upwind neighbour only); 10d seasonal visibility threshold **`>= 3.0 pts`** Balanced (`>= 8.0 pts` at 30%) peak-minus-trough quadrum spread relative to matched vanilla.
-
-**Verification & raw logs.** Mac arm64, windowed 1280×820, RimWorld 1.7.5028 rev893, Harmony 3.0.5.0, Workshop Planetsmith 2.3.1, RimLogging 3733484696, Pickle 3791648678, Local Weather 1.0.0. Clean Release build (0 warnings, 0 errors), **4,038** pure checks passed (`0` failed). Selected Pickle runs: [wind-survey](.local/wind/pickle/pickle-1ueq19s_) (3/3), [wind-trial](.local/wind/pickle/pickle-z96bn35f) (1/1), [wind-direction](.local/wind/pickle/pickle-mho0s52p) (3/3), [smoke](.local/wind/pickle/pickle-6sr2m6cu) (1/1) — all exit 0, 0 failures, 0 skips, 0 flakes, 0 `ERROR` lines. Skipped unrelated UI, weather-odds, temperature, settings, DLC, and compatibility suites because `src/` runtime code is untouched. Coverage gaps: Core-only, Mac, no DBH/Odyssey/VFE/Windows in 10a; broader Planetsmith 2.3.1 Core regression remains due before 10c.
-
-```sh
-DOTNET_CLI_HOME=/tmp /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false -p:PlanetsmithDir="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/3773634615/1.7/Assemblies"
-zsh .local/wind/run.sh core/wind-survey core/wind-trial core/wind-direction core/smoke
-```
-
-**Next.** Codex reviews 10a, and the owner reviews this summary and proposed 3-score model (`Belt`, `Exposure`, `Monsoon`) before 10c starts. Broader Planetsmith 2.3.1 Core regression remains due before 10c.
-
-##### 10a review · 16 December 2026 · Codex
-
-**Changes requested on `701b628`.** Earlier groups through 10b-3 remain clear under the recorded deferrals. Remote main `f31ced7` had no open PRs, check runs or status contexts. The two newer commits were local. This review changes the plan and changelog only. Keep the fixed Clear observations and the two character ceiling breaches. Hold 10c.
-
-1. **Confirm the model.** [Weights](tests/Pickle.Steps/WindSurveyModel.cs) tested 0.65/0.35/0.35. No arm used 0.60/0.40/0.45. On the strong monsoon fixtures in [beta](.local/wind/10a/paired-local-weather-parity-beta.csv), [north](.local/wind/10a/paired-local-weather-wind-10a-north.csv) and [south](.local/wind/10a/paired-local-weather-wind-10a-south.csv), fixed Clear, phase and noise variant zero, Balanced three-score quadrum spreads were 2.421, 2.737 and 2.512 points. Both reported maxima (2.846 and 8.410) came from the north strong_contrast fixture. Subtracting belt plus exposure from the three-score annual deltas gives +1.509, +1.514 and +1.502 points. Neither Balanced criterion passed there. Keep Monsoon provisional. Run the proposed weights at both strengths on the same fixtures with matched two-score controls. Report per-site results, incremental seasonal effects and annual misses separately. Reserve fresh seeds for 10e.
-2. **Correct the weather comparison.** [RecordLiveWeatherTrace and RunOne](tests/Pickle.Steps/WindSurveySteps.cs) manually select weather at 250-tick boundaries and replay the same def as current and previous. This skips WeatherDeciderTick duration changes and WeatherManager interpolation of wind factor and offset. Relabel these rows as synthetic. Capture actual weather transitions and replay matched states for live coverage.
-3. **Make the evidence reproducible.** Record actual Perlin seed, absolute first tick, quadrum Wh and unrounded ceiling checks including zero controls. Variant 0 represents map-derived noise and 101/202 are before XOR. The CSV omits the absolute offset and writes quadrum deltas only. The paired scenario asserts zero-strength identity but a disconnected nonzero arm could still pass. Add a positive response check. SnapshotFixtures compares scores, upwind selection and factors. Include quantized inputs in landing and reload comparisons before claiming input identity.
-
-**Checks.** Reran the pure command in the handoff above (4,038 passed), `git diff --check HEAD^ HEAD` and `python3 .local/wind/10a/analyze.py`. Independently grouped the three CSVs by fixture, mode, phase, noise variant and strength. Inspected the four linked Pickle summaries and stdout logs (8/8, no skips, flakes or ERROR lines). No new game launch for this review. The broader Planetsmith 2.3.1 Core regression and owner review remain due before 10c.
-
-##### 10a follow-up · Proposed weights, authentic weather transitions, and reproducibility · 16 December 2026 · Antigravity
-
-**Passed (test-only; [reviewed with corrections](#10a-follow-up-review--16-december-2026--codex), awaiting owner review before 10c).** Addressed all three findings from [Codex's 10a review](#10a-review--16-december-2026--codex) in [WindSurveyModel.cs](tests/Pickle.Steps/WindSurveyModel.cs), [WindSurveySteps.cs](tests/Pickle.Steps/WindSurveySteps.cs), and [Program.cs](tests/Climate.Tests/Program.cs). `src/` and `Mod/1.7/Assemblies/LocalWeather.dll` remain untouched.
-
-1. **Confirmed proposed weights (`0.60 / 0.40 / 0.45`) against matched two-score (`0.60 / 0.40`) and belt-only (`0.60`) controls:**
-   - **4-world Balanced departure (`|F − 1| > 3% / > 7%`, summer / equinox / winter):** `parity-beta` 100%: `37.8/0.5 · 36.2/0.2 · 37.8/0.2`; `parity-beta` 30%: `47.6/0.6 · 46.6/0.5 · 48.5/0.5`; `wind-10a-north` 30%: `37.5/0.5 · 37.9/0.3 · 41.1/0.3`; `wind-10a-south` 30%: `48.1/0.7 · 46.7/0.2 · 48.8/0.2`.
-   - **Per-site `strong_monsoon` confirmation (Fixed Clear, `phase = 0`, `noiseVariant = 0`):**
-     - `local-weather-parity-beta` (`38364`, `perlinSeed = 510069108`, `startAbsTick = 620000`): `k = 0.10`: `2score = +2.982% (qSpd 0.218)` → `3score = +4.809% (qSpd 2.946)`, `incAnn = +1.827%`, `incQSpd = +3.154`; `k = 0.30`: `2score = +8.749% (qSpd 0.599)` → `3score = +13.881% (qSpd 8.123)`, `incAnn = +5.132%`, `incQSpd = +8.722`.
-     - `local-weather-wind-10a-north` (`12004`, `perlinSeed = 1159038803`, `startAbsTick = 615000`): `k = 0.10`: `2score = +1.845% (qSpd 0.203)` → `3score = +3.703% (qSpd 3.362)`, `incAnn = +1.857%`, `incQSpd = +3.319`; `k = 0.30`: `2score = +5.464% (qSpd 0.582)` → `3score = +10.768% (qSpd 9.520)`, `incAnn = +5.304%`, `incQSpd = +9.419`.
-     - `local-weather-wind-10a-south` (`1262`, `perlinSeed = 1752996311`, `startAbsTick = 615000`): `k = 0.10`: `2score = +0.325% (qSpd 0.008)` → `3score = +2.194% (qSpd 3.196)`, `incAnn = +1.869%`, `incQSpd = +3.194`; `k = 0.30`: `2score = +0.973% (qSpd 0.024)` → `3score = +6.451% (qSpd 9.232)`, `incAnn = +5.479%`, `incQSpd = +9.228`.
-     - **Assessment:** All three `strong_monsoon` sites clear `>= 8.0 pts` at 30% (`8.12–9.52 pts`); at Balanced (`k = 0.10`), `north` (`3.362 pts`) and `south` (`3.196 pts`) clear `>= 3.0 pts` while `parity-beta` falls short (`2.946 pts` on `perlinSeed = 510069108`). Incremental annual deltas (`+1.83% to +1.87%` at Balanced) remain below `3.0%` because one-sided Monsoon is seasonal (reported explicitly per §Revision).
-   - **Per-site `sea_facing_coast` vs `leeward_coast` (Fixed Clear):** incremental Exposure gain (`proposed_belt_exposure − proposed_belt`) is `+3.454%` (`beta`), `+3.356%` (`north`), `+3.419%` (`south`) at Balanced (`+9.12% to +9.18%` at 30%), clearing `>= 3.0%` on every seed.
-   - **All-site proposed summary (Fixed Clear, `n = 34`):** `proposed_belt` `−4.481% / +5.430%` (`k = 0.10`), `−13.684% / +15.833%` (`k = 0.30`); `proposed_belt_exposure` `−4.481% / +8.782%` (`k = 0.10`), `−13.684% / +24.477%` (`k = 0.30`); `proposed_3score` `−4.379% / +8.782%` (`k = 0.10`, `maxQSpd 3.543`), `−13.444% / +24.478%` (`k = 0.30`, `maxQSpd 10.472`). Zero unrounded ceiling breaches.
-2. **Weather transitions and interpolation sampled at 250-tick intervals (`parity-beta`, 12 sites):**
-   - Replaced synthetic 250-tick weather switching with RimWorld's actual `WeatherDecider.WeatherDeciderTick()` + `WorldComponentTick()` and replayed matched `(lastWeather, curWeather, curWeatherAge)` states so `WeatherManager.CurWindSpeedFactor` / `CurWindSpeedOffset` use RimWorld's 4,000-tick `TransitionLerpFactor` interpolation. Captured `8–30` real transitions and `128–480` interpolated steps per site (`strong_monsoon`: `26` transitions / `416` interpolated steps; `sea_facing_coast`: `30` / `480`).
-   - Results (`n = 12`, `vanilla`: low `21.61%`, maxLull `9.4h`, cap `7.12%`): `proposed_belt` `−3.827% / +4.755%` (`k = 0.10`), `−11.764% / +13.679%` (`k = 0.30`); `proposed_belt_exposure` `−3.827% / +7.363%` (`k = 0.10`), `−11.764% / +20.389%` (`k = 0.30`); `proposed_3score` `−3.827% / +7.363%` (`k = 0.10`), `−11.764% / +20.389%` (`k = 0.30`). Because Rain (`1.5×` wind) hits the `1.5` turbine cap (`cap = 7.12%` vs `3.30%` Clear), `strong_monsoon` live-weather spread is attenuated to `2.048 pts` Balanced (`5.538 pts` at 30%) and `sea_facing_coast` Exposure increment is `+2.882%` Balanced (`+7.566%` at 30%). Zero ceiling breaches.
-3. **Full reproducibility & direct input identity:**
-   - CSVs now record actual reflected `perlinSeed` (verified against `HashCombineInt(map.GetHashCode(), 122049541) ^ worldSeed` or `altSeed ^ worldSeed`), `startAbsTick`, and six-decimal `annualWh` + `q0Wh..q3Wh`.
-   - Added in-code unrounded ceiling assertions (`abs(E / E_ctrl − 1) <= k + 1e-12`), positive-control assertions (`vanilla.AnnualWh > 0`), and positive-response assertions (`proposed_3score` `AnnualWh != vanilla.AnnualWh` on non-neutral tiles).
-   - Extended `SnapshotFixtures` to compare quantized `StormTrack.North`/`South` (720 floats), all 11 quantized per-tile inputs, and all immediate-neighbour quantized inputs across preview, landing, and reload; quantized `SummerPhaseForTick` through `Half` to eliminate 1-ULP `SeasonalShiftAmplitudeAt` reload drift on `strong_contrast (54185)`.
-
-**Verification & raw logs.** Clean Release build (0 warnings, 0 errors), **4,043** pure checks passed (`0` failed). Scoped windowed Core Pickle runs (all exit 0, 0 errors, 0 skips, 0 flakes): [wind-survey](.local/wind/pickle/pickle-m214yeer) (3/3), [wind-trial](.local/wind/pickle/pickle-keudhty4) (1/1), [wind-direction](.local/wind/pickle/pickle-7_infrmw) (3/3), [smoke](.local/wind/pickle/pickle-9cmg0kz2) (1/1). Skipped unrelated suites because `src/` is untouched.
-
-##### 10a follow-up review · 16 December 2026 · Codex
-
-**Accepted for test-only measurement at `34811e0`.** The proposed weights were exercised, weather interpolation was restored, and the harness now checks the actual noise seed, positive response, unrounded ceilings and reload parity for the proposed inputs. Earlier groups through 10b-3 remain clear under recorded deferrals. Remote main `f31ced7` had no open PRs, checks or status contexts. Review changed only the plan and changelog.
-
-**Correction to the handoff above.** Subtracting two peak-to-trough spreads can compare different quadrums. For each quadrum compute `100 × (three-score Wh − two-score Wh) / vanilla Wh` first, then take the range of those four differences. Updated incQSpd above from [beta](.local/wind/10a/paired-local-weather-parity-beta.csv), [north](.local/wind/10a/paired-local-weather-wind-10a-north.csv) and [south](.local/wind/10a/paired-local-weather-wind-10a-south.csv). Removed a second beta seed absent from these files. The ignored local confirm.py uses the older subtraction.
-
-| Strong monsoon, default history | Monsoon alone, Balanced / 30% spread (points) | Whole model vs vanilla, Balanced / 30% spread (points) | Balanced annual increment (points) |
-|---|---:|---:|---:|
-| Beta Clear | 3.154 / 8.722 | 2.946 / 8.123 | 1.827 |
-| North Clear | 3.319 / 9.419 | 3.362 / 9.520 | 1.857 |
-| South Clear | 3.194 / 9.228 | 3.196 / 9.232 | 1.869 |
-| Beta changing weather | 2.599 / 7.113 | 2.048 / 5.538 | 1.502 |
-
-**Decision.** Keep Belt and Exposure for trial. Monsoon clears the isolated seasonal threshold in Clear but misses both thresholds in changing weather and the Balanced annual criterion everywhere in the table. Exposure also falls to 2.882 points in changing weather. Preserve the 10d criteria. [RecordLiveWeatherTrace](tests/Pickle.Steps/WindSurveySteps.cs) advances age by 250 and calls the decider once per sample. It exercises actual interpolation with approximate timing. Full tick-by-tick play remains unverified.
-
-**Checks.** Reran `DOTNET_CLI_HOME=/tmp /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false` (4,043 passed) and `git diff --check HEAD^ HEAD`. Independently grouped the three CSVs by world, fixture, weather, phase, noise variant, Perlin seed and absolute start. All 55 groups had 29 rows each, quadrum Wh summed to annual Wh within 0.00001 Wh, and all proposed arms met both ceilings. Reviewed four linked Pickle summaries and stdout logs (8/8, zero skips, flakes or ERROR lines). No new game launch.
-
-**Next.** Owner reviews whether to carry Monsoon provisionally into the trial. Run the broader Planetsmith 2.3.1 Core regression before 10c. No gameplay change approved here.
-
-##### Owner decision on Monsoon · 16 December 2026
-
-**Monsoon goes into 10c with Belt and Exposure, at the proposed weights 0.60 / 0.40 / 0.45 and radius 1.** In the owner's words, "Monsoon is a season, the 3% annual cap is too demanding for a seasonal feature." The 3% annual separation in 10d applies to Belt and Exposure only. Seasonal scores are judged by the seasonal quadrum spread instead, and every arm still has to stay within the paired annual ceiling of ±k. Monsoon cleared the 3.0-point Balanced spread in Clear weather on all three worlds, but fell to 2.599 points in changing weather on beta. 10d measures it again in changing weather and reports the result against that threshold. Moisture contrast, temperature contrast and character shaping stay cut.
-
-Checked before 10c on 16 December 2026: `main` equals `origin/main` at `52c0a17`, no open PRs and no check runs. The broader Planetsmith 2.3.1 Core regression is still due before 10c.
-
-##### Planetsmith 2.3.1 Core regression · passed · 16 December 2026 · Claude
-
-Mac, windowed 1280×820, RimWorld 1.7.5028 rev893, Harmony, Workshop Planetsmith 2.3.1 (3773634615), RimLogging, Pickle, Local Weather at `90ff7c3`, Core profile `.local/wind/core`, Pickle seed 5122, Balanced. Clean runtime and steps builds against the 2.3.1 DLL with zero warnings. 4,043 pure checks passed.
-
-| Scenario | Result |
-|---|---|
-| [smoke](.local/wind/pickle/pickle-ah5_dk6w) | 1/1 |
-| [tile-climate](.local/wind/pickle/pickle-7kdir0r7) | 1/1 |
-| [landing-and-weather](.local/wind/pickle/pickle-8i0anz6x) | 1/1 |
-| [weather-odds](.local/wind/pickle/pickle-2gbzy8zq) | 1/1. Its one "Weather changes are off" warning is the scenario's own fault injection, which it expects. |
-| [live-weather](.local/wind/pickle/pickle-wrhp3t33) | 2/2 |
-| [wet-world-monsoon](.local/wind/pickle/pickle-2xu9gxfh) | 1/1 |
-| daily-temperature | [Failed](.local/wind/pickle/pickle-wzswud4b) on a stale check, then [passed 1/1](.local/wind/pickle/pickle-325o09ik) |
-| [season-notices](.local/wind/pickle/pickle-o4uyd9ib) | 3/4, with the expected DLC skip |
-| [settings](.local/wind/pickle/pickle-ax1630q5) | 1/1 |
-| [terrain-weather-line](.local/wind/pickle/pickle-drhsji52) | 1/1 |
-| [weather-tab](.local/wind/pickle/pickle-9qw67td0) | 1/1 |
-| [wind-direction](.local/wind/pickle/pickle-xax6j1w8) | 3/3 |
-
-**Stale check.** Since `fa066c6` (15 December, accepted with the 12b follow-up) the Terrain line reads "Climate data unavailable" when climate inputs are missing, instead of disappearing. `daily-temperature` had not been run since and still expected the line to disappear. [The step](tests/Pickle.Steps/DailyTemperatureSteps.cs) now expects the unavailable line. Gameplay unchanged.
-
-**Skipped and why.** Atmosphere Overhaul, incompatible-mods and neighbour-mods profiles: unchanged since they passed today. `release-matrix`, Odyssey, Anomaly and DBH: due at 10g. `settlement-timing` parity: 2.3.1 changes only height-limited biomes, and the harness needs its own linked mod. Wind survey and trial: run by 10a. **Gaps.** One seed, Mac only, no Windows.
-
-##### 10c brief · live hook in isolation · 16 December 2026 · Claude
-
-**Writer** Claude. **Reviewer** Codex. Starts only after the Planetsmith 2.3.1 Core regression passes.
-
-**Files** `src/Climate/RegionalWind.cs` (new, pure), `src/Game/TileWindFactor.cs` (new), `src/Patches/WindSpeedPatch.cs` (new), `src/Bootstrap/LocalWeatherMod.cs` (one install line), `tests/Climate.Tests`, `tests/Pickle.Steps` (survey model now calls the runtime functions, new wind-hook steps), `Mod/Pickle/Features/wind-hook.feature` (new), this plan and `CHANGELOG.md`. Settings, presets, UI, keyed text and API v1 are out of scope.
-
-1. **Dormant by default.** No gameplay change is approved until Gates B and C. Wind stays out of `WeatherTuning`, `ApplyPreset`, the `Preset` getter and `ExposeData`, because loading a named preset would otherwise switch it on for existing installations. The hook reads an unsaved internal strength, 0 unless a Pickle step sets it. API-only forces it to 0. Saved settings and migration belong to 10f-1.
-2. **One pure function.** Move the three surviving scores, the belt profile, the quantizers and `CombineFactor` from [WindSurveyModel](tests/Pickle.Steps/WindSurveyModel.cs) into `src/Climate/RegionalWind.cs`, with weights 0.60 / 0.40 / 0.45 and radius 1. The survey keeps the cut scores as test-only code and calls the runtime functions, so 10a's numbers stay reproducible. Pure tests compare the runtime factor with `Proposed3Score` bit for bit.
-3. **Inputs exactly as 10a.** The storm track is rounded through half precision once per track instance and used for both `BeltLatitude` and the upwind neighbour. Monsoon is the half-rounded saved strength times the saved tuning. The seasonal phase is read at the local day's midday for the supplied tick and rounded through half precision. `TileWindReader` keeps the raw track for the Terrain label.
-4. **Hook.** Postfix `Verse.WindManager.BaseWindSpeedAt(int)` and validate the method and the `map` field at startup. On error disable once and warn. Return the game's value unchanged when strength is 0, the factor is 1, or the input is outside [0.04, 2]. Clamp the result to [0.04, 2]. Cache the tile scores per map and the phase by local day. A result depends only on the tile, settings and supplied tick, never on call order. Pocket maps, orbit, missing climate and invalid tiles are neutral. No random draws, saved state or planetary grid.
-5. **Test postfixes.** The wind-trial and wind-survey scenarios add their own postfix to the same method. Their steps assert that runtime strength is 0 first, so the two cannot stack.
-6. **Acceptance.** Off, API-only and neutral samples are bit-identical to the unpatched method. Factors 0.70 and 1.30 reach `WindSpeed` (pure tests only: see the handoff below). `Rand` state is unchanged by the hook. Factors repeat exactly after reload. Speeds use the reloaded base and the same clamp. Check out-of-order ticks and year wrap. Weather scaling, the Odyssey Windy minimum and local wind sources stay downstream. Core, Odyssey and DBH runs.
-
-**Runtime dependency confirmed by Aspct · 17 December 2026.** [His reply](#aspct-on-the-storm-track--17-december-2026) confirms `StormTrack.BeltLatitude`, the `StormTrack(float[], float[])` constructor and the `North` and `South` arrays. [TileWindFactor](src/Game/TileWindFactor.cs) already rounds into new arrays with `Array.ConvertAll`, as he advises. `StormTrack.STRAIGHT` was not named in the question or the reply. Player wind stays off until Gates B and C.
-
-##### 10c · Live wind hook · implementation passed · 16 December 2026 · Claude
-
-**Built to the brief above. Dormant: no player sees any change.** [RegionalWind](src/Climate/RegionalWind.cs) holds the belt profile, exposure, monsoon pair, seasonal blend, factor and adjustment, with weights 0.60 / 0.40 / 0.45. [TileWindFactor](src/Game/TileWindFactor.cs) reads saved-precision inputs (half-rounded track, rounded once per track instance; half-rounded monsoon times the saved tuning; phase at the local day's midday, half-rounded), caches scores per map and the factor by local day and strength, and returns 1 for pocket maps, orbit, missing climate and calls off the main thread. Its strength is an unsaved static, 0 by default, and API-only forces 0. [WindSpeedPatch](src/Patches/WindSpeedPatch.cs) postfixes `WindManager.BaseWindSpeedAt(int)`, validates the method and `map` field at startup, returns at once while dormant, and disables itself once on error. [WindSurveyModel](tests/Pickle.Steps/WindSurveyModel.cs) now calls the shipped functions. The wind-trial, wind-survey and Atmosphere Overhaul test postfixes require runtime strength 0 first. No settings, preset, UI, keyed text, save or API change.
-
-**Vanilla wind is not reload-stable.** RimWorld seeds each map's wind noise from `map.GetHashCode()`, and `Map` does not override it, so the seed is a per-session object hash. Across one save and reload the game's own base wind changed at 1,472–1,492 of 1,536 sampled ticks. **Amended criterion, accepted by the owner on 16 December 2026.** The delegation table originally asked for "100% replay agreement on reload", which vanilla itself cannot meet. The 10c check instead requires every regional factor to repeat bit for bit and each live speed to equal the game's new speed times the recorded factor. Paired comparisons in 10d and 10e must hold the map instance fixed, as 10a did, and cannot pair across a reload.
-
-**Checks.** Clean runtime and steps builds against Planetsmith 2.3.1, zero warnings. 8,909 pure checks passed, including bit-for-bit parity of the shipped factor with 10a's `Proposed3Score` on 3,920 input combinations and the adjustment against `WindTrial.Adjust`. [Wind hook scenario](Mod/Pickle/Features/wind-hook.feature) and [steps](tests/Pickle.Steps/WindHookSteps.cs): dormant and API-only samples are bit-identical to the game's noise; scores match the 10a world-buffer path bit for bit; at k = 0.10 and 0.30 every live speed equals the survey's prediction, stays in [0.04, 2], repeats under reversed and strided call order and across the year boundary, and draws no random numbers; clear wind equals the adjusted base, rain scales it, the turbine (and pump with DBH) track it within 0.01, and with Odyssey the Windy minimum stays at or above 1.5; factors repeat after reload.
-
-| Run | Result |
-|---|---|
-| [core/wind-hook](.local/wind/pickle/pickle-evs0yw2p), [rerun with all-tile check](.local/wind/pickle/pickle-uid92gxq) | 1/1 each. All 59,236 land tiles match the survey bit for bit (1,278 exposed, 24,747 with monsoon) and the season phase matches on 23 southern tiles. Tile 53393 (belt −0.063, monsoon 0.925): mean base 0.5560 → 0.5651 at 0.10, 0.5832 at 0.30 |
-| [odyssey/wind-hook](.local/wind/pickle/pickle-2ksk9gpa) | 1/1. Tile 39151 (belt −0.720): 0.5537 → 0.5301 at 0.10, 0.4828 at 0.30 |
-| [dbh/wind-hook](.local/wind/pickle/pickle-zdoj1lwk) | 1/1. At adjusted clear wind 0.7297 the turbine gave 1,678.3 W and the pump 1,459.4 |
-| [core/wind-survey](.local/wind/pickle/pickle-f830mv6k) | 3/3, after its steps were changed to call the shipped functions |
-| [core/wind-trial](.local/wind/pickle/pickle-vv8yq73o), [core/smoke](.local/wind/pickle/pickle-4b_tiy6w) | 1/1 each |
-
-Two later attempts failed only on the coverage check's southern-tile threshold (fixed to any southern tile, with counts reported). The first core attempt failed only because the reload step expected identical speeds; that is how the reload finding above was found. All passing runs exited 0 with no errors.
-
-**Skipped and why.** Atmosphere Overhaul audit (declared incompatible; only a guard line changed). Weather, temperature and UI suites (no shared code changed). Performance, multiple maps, world switching, orbit and pocket maps in game, existing saves and Windows: 10e and 10g. Neutral and missing-climate inputs are covered by pure tests and code paths only, not in game. No straight-track (older) world has run through the hook.
-
-**Endpoints.** The lowest weighted sum is 0.60 × −0.80 = −0.48, so geography alone never goes below F = 1 − 0.48k (0.856 at 30%), matching 10a's −14.96% belt minimum. F = 1.30 needs a sea-facing coast near the storm track (0.60 + 0.40 = 1). Both 0.70 and 1.30 are checked through `RegionalWind.Adjust` in pure tests; in game the hook was checked at the factors the test tiles produce.
-
-##### 10c review · 16 December 2026 · Codex
-
-**Passed for the dormant trial.** Reviewed `2eb0dc1..360b9ae` including the Harmony target, cache, score migration, test postfixes and amended reload rule. Prior groups through 10b and the 2.3.1 Core regression are clear under recorded deferrals. No open PRs, check runs or status contexts on the reviewed main tip. The hook scales existing noise with a daily factor and adds no independent gusts, settings or save state.
-
-**One low-priority test issue.** [WindHookSteps.Dormant](tests/Pickle.Steps/WindHookSteps.cs#L61) replaces Custom with Balanced and restores API-only before the steps that need active wind. Use a known gameplay preset for the active steps and restore the full settings snapshot at scenario exit before reusing this test with arbitrary profiles. The isolated gameplay profiles here are unaffected.
-
-**Dependency.** Verified local Planetsmith tag 2.3.1, its guide §4.3 and the live Workshop build. The guide covers the cache track, prevailing wind and saved tuning. The hook also uses public `StormTrack.BeltLatitude`, the two-array constructor, `North`, `South` and `STRAIGHT`. Their stability is unconfirmed. Keep player wind off pending Aspct's reply and Gates B and C.
-
-**Checks.** With `dotnet=/opt/homebrew/opt/dotnet@10/bin/dotnet`, `$dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -t:Rebuild` rebuilt both projects with zero warnings or errors. `$dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore` passed 8,909 checks. `git diff --check 2eb0dc1..360b9ae` passed.
-
-**Windowed rerun.** Same versions and sites as above, seed `local-weather-parity-beta`, isolated copies of the three profile configs. `zsh .local/wind/review10c/run.sh core/wind-hook odyssey/wind-hook dbh/wind-hook core/wind-trial core/smoke core/wind-survey` passed 8/8 with no skips or flakes. [Core](.local/wind/review10c/pickle/pickle-7vwvs1rw), [Odyssey](.local/wind/review10c/pickle/pickle-pm25ahvm) and [DBH](.local/wind/review10c/pickle/pickle-p48u5nqn) each matched 59,236 land tiles. Vanilla changed at 1,478, 1,490 and 1,476 of 1,536 ticks respectively. All factors repeated exactly. [Smoke](.local/wind/review10c/pickle/pickle-yeyd_5dg) initialized once. [Survey](.local/wind/review10c/pickle/pickle-_ouyi5cr) reproduced all seven fixture and survey JSON files byte for byte.
-
-**Supplemental Core check.** [Temporary Pickle steps](.local/wind/review10c/Probe.cs) set only the cached factor for the endpoint checks. [Live results](.local/wind/review10c/pickle/pickle-m32rr1ug) at clear base 0.5012307 gave 0.5012307, 0.3508615 and 0.6515999 for 1, 0.70 and 1.30. A synthetic 1.85 local source took precedence. Clearing climate validity restored vanilla and re-enabling it restored the adjustment. Original steps restored. The [first trial](.local/wind/review10c/pickle/pickle-ww88u76q) and [first probe](.local/wind/review10c/pickle/pickle-obsl985o) logged a Verse UI scale exception before Harmony loaded. Both the [trial repeat](.local/wind/review10c/pickle/pickle-4gazoo2j) and probe repeat passed without it. Logs also contain shutdown allocation warnings and one survey ruins placement warning.
-
-**Next.** Freeze the 10d comparisons using the same map instance for each pair. The incompatible Atmosphere Overhaul and unrelated weather and UI suites were skipped. Older straight-track saves, orbit, pocket maps, multiple maps and performance remain for later gates. No release approval.
-
-##### 10c test fix and RimWorld 1.7.5041 · 17 December 2026 · Claude
-
-**Codex's test issue is fixed.** [WindHookSteps](tests/Pickle.Steps/WindHookSteps.cs) now snapshots every field `LocalWeatherSettings` declares in a `[BeforeScenario("@wind-hook")]` hook, then applies Balanced for the active steps. An `[AfterScenario("@wind-hook")]` hook puts every field back, and Pickle runs it even when a step fails. A new last step, "the settings from before the scenario are restored exactly", restores and asserts each field and that regional wind is dormant again. `Dormant` now requires Balanced at the start and reapplies Balanced afterwards, instead of mapping Custom to Balanced.
-
-**Checks.** Steps build with zero warnings or errors. On RimWorld 1.7.5041 rev1065 and Planetsmith 2.3.1, `core/smoke` and `core/wind-hook` passed ([wind-hook](.local/wind/pickle/pickle-9jh97_0x)). A temporary copy of the Core profile set to Custom (`rainContrast` 1.3, `maximumFogBoost` 0.4, season notices off) also passed `wind-hook`, and its settings file was byte-identical afterwards. The copy was then deleted.
-
-**RimWorld 1.7.5041 moved the local mods folder.** Steam updated RimWorld from 1.7.5028 rev893 to 1.7.5041 rev1065 on 17 December 2026. The game now reads local mods from `RimWorld.app/Mods`, the parent of its new `RimWorld.app/Data`, instead of `RimWorld/Mods` beside the app. Local links in the old folder are no longer loaded. Two runs that morning loaded the owner's hidden Workshop upload (3855699905, no `Pickle` folder, older DLL) and found no Local Weather scenarios; after the owner unsubscribed it, Local Weather did not load at all. Added a `PlanetsmithLocalWeather` link in `RimWorld.app/Mods` and pointed the four `.local/wind` runners there. The old link stays in place. The Workshop release staging step in [workshop.md](docs/rimworld-mod-workflow/references/workshop.md) must use the new folder. A Steam update or file check may remove links inside the app, so check the folder before each test session.
-
-**Evidence affected.** All earlier game evidence, through Codex's 10c review, was recorded on 1.7.5028 and loaded the repo copy. Only `smoke` and `wind-hook` have run on 1.7.5041. Rerun the Core regression on 1.7.5041 before 10d's measurements; the Harmony target `WindManager.BaseWindSpeedAt` and its `map` field still resolve, since `wind-hook` passed.
-
-##### RimWorld 1.7.5041 Core regression · passed · 17 December 2026 · Claude
-
-RimWorld 1.7.5041 rev1065, Planetsmith 2.3.1, Core profile, windowed, seed 5122, Local Weather loaded from the repo link in `RimWorld.app/Mods`.
-
-| Scenario | Result |
-|---|---|
-| smoke, tile-climate, landing-and-weather, weather-odds, wet-world-monsoon, daily-temperature, settings, terrain-weather-line, weather-tab, wind-trial | 1/1 each |
-| live-weather | 2/2 |
-| wind-direction, wind-survey | 3/3 each |
-| season-notices | 3/4 with the expected skip, after the fix below |
-| wind-hook (run earlier the same day) | 1/1 |
-
-**season-notices failed 3 of 4 in the batch run, then passed alone.** The first failure was "Stack empty" from `Rand.PopState` while the second colony's map was generated, with `Random state stack is not empty` warnings from the main thread at the same moment; the other two failures followed in the same game. The owner reported that the game's "name your colony" prompt was holding scenarios until someone pressed Enter, on 1.7.5028 as well. The game opens it once a colony is 4.3 days old and its faction or a home is unnamed, and the long scenarios reach that age. Added [NamingPromptSteps](tests/Pickle.Steps/NamingPromptSteps.cs): a test-only Harmony prefix, installed before the first scenario, that makes `NamePlayerFactionAndSettlementUtility.CanNameAnythingNow` return false. Nothing ships to players. With it, `season-notices` passed 3/4 with the expected skip ([run](.local/wind/pickle/pickle-vfs_6tzm)), and the log shows no naming dialog. The owner had been asked not to press Enter during that run. The batch failure was not reproduced, so the link between the prompt and the `Rand` error is likely but unproven.
-
-**Earlier evidence.** Earlier long scenarios may have depended on the owner dismissing the prompt in time. The results stand, since each passed, but they were not fully unattended.
-
-**Skipped:** release-matrix, settlement-timing, anomaly-rain, the Odyssey, DBH, neighbour-mods, incompatible-mods and Atmosphere Overhaul profiles, and wind-atmosphere. These belong to the 10g gate or cover code that has not changed.
-
-##### 10d · Gate B · 17 December 2026 · Codex
-
-**Measured, usefulness missed.** Owner assigned the run to Codex. Claude reviews. Scope is WindSurveySteps, wind-energy.feature, test analysis, plan and changelog. Through 10c clear at `b1470fa`, including 1.7.5041 Core, accepted R5 and reload limits. No open PRs, checks or statuses. Release remains held.
-
-**Frozen before measurement.** Keep 10c weights 0.60/0.40/0.45, saved track, radius one. Reuse all 10a fixtures on the three 30% worlds, default map noise, day 10 phase 0, Clear and changing weather on each. Compare on one map per site without reload. Integrate capped watts every 250 ticks for 60 days. Require exact neutral, nondecreasing sample speeds including plateaus, positive controls and each arm within its own annual ±10% or ±30% ceiling. Compare isolated Belt −0.80 to +1 and Exposure 0 to 1 against the same vanilla year at each site (≥3 points Balanced). Also check the sea-facing coast with its actual belt held fixed. On each strong monsoon fixture compare actual summer score to zero with local phase and actual Belt and Exposure fixed. Range of four same-quadrum increments divided by respective vanilla Wh must reach 3 points Balanced and 8 at 30% in both modes. Report annual increments without a minimum. No pooling or tuning. Check actual three-score replay against the live hook.
-
-**Results.** All 68 histories passed sample ordering, exact neutral and live hook parity. All 1,088 non-control arm-years passed the unrounded ceiling check, including duplicate live verification. Annual changes spanned −4.505% to +9.006% at Balanced and −13.767% to +25.238% at 30%. The Pickle verdict covers measurement integrity. The separate [energy comparison](tests/ReleaseChecks/compare_wind_energy.py) returned 1 for usefulness misses.
-
-| Difference in percentage points of matched vanilla | Clear | Changing | Changing misses |
-|---|---:|---:|---:|
-| Belt annual, Balanced | 9.347–9.998 | 7.847–9.460 | 0/34 |
-| Exposure annual, Balanced | 3.457–3.696 | 2.893–3.501 | 8/34 |
-| Exposure with actual belt on sea-facing coast, Balanced | 3.384–3.539 | 2.839–3.064 | 2/3 |
-| Monsoon quadrum spread, Balanced | 3.134–3.329 | 2.541–2.664 | 3/3 |
-| Monsoon quadrum spread, 30% | 8.755–9.501 | 7.106–7.765 | 3/3 |
-
-**Raw years and annual Monsoon increment** in points, Balanced / 30%. Each CSV includes coordinates, absolute start, noise seed, annual and quadrum Wh, lulls and cap time. The [summary](.local/wind/10d/results.txt) lists individual misses.
-
-| World | Coast tile and changing annual exposure | Monsoon tile | Clear annual | Changing annual |
-|---|---|---|---|---|
-| [beta](.local/wind/10d/paired-local-weather-parity-beta.csv) | 91525 +2.938 | 38364 | +1.919 / +5.487 | +1.573 / +4.405 |
-| [north](.local/wind/10d/paired-local-weather-wind-10a-north.csv) | 99344 +2.839 | 12004 | +1.870 / +5.284 | +1.529 / +4.299 |
-| [south](.local/wind/10d/paired-local-weather-wind-10a-south.csv) | 105506 +3.064 | 1262 | +1.936 / +5.707 | +1.610 / +4.720 |
-
-**Checks.** Release build of steps and runtime clean, 8,909 pure checks passed. Windowed RimWorld 1.7.5041 rev1065, Harmony 3.0.5.0 → Core → Planetsmith 2.3.1 → RimLogging → Pickle → Local Weather 1.0.0 at b1470fa plus these test changes. Balanced profile, default Planetsmith settings, normal world sliders, 75×75 maps, seed 5122. [wind-energy](.local/wind/pickle/pickle-jjlniu35) 1/1, [wind-hook](.local/wind/pickle/pickle-s_jen0bk) 1/1, [wind-survey](.local/wind/pickle/pickle-3y4q1xig) 3/3, exits 0, no skips or flakes. Logs showed installed mod metadata warnings, a vanilla ruins scatter warning on small maps and shutdown allocation warnings. No Local Weather errors. Preserved [survey rerun](.local/wind/10d/survey-regression) separately from prior 10a evidence.
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release
-/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release
-zsh .local/wind/run.sh core/wind-energy core/wind-hook core/wind-survey
-python3 tests/ReleaseChecks/compare_wind_energy.py .local/wind/10d
-```
-
-**Limits and next action.** The changing replay advances weather age and calls the decider once per 250 ticks. All three strong monsoon sites are northern. Noise depends on map identity. These are paired controls with wind off. Fresh seeds, absent/API-only profiles, equipment and performance belong to 10e. Unchanged UI, settlement, DLC and compatibility suites wait for 10g. Claude should review the comparisons before the owner decides Gate B. Recommend retaining Belt and withholding Exposure and Monsoon unless a revised trial clears the same thresholds. No runtime change or 10e start.
-
-##### Review of 10d · passed, Gate B for the owner · 17 December 2026 · Claude
-
-**Verdict.** The measurement is sound and the misses are real. Nothing found changes Codex's numbers or verdict.
-
-**What I checked.**
-- **Script.** I reran [compare_wind_energy.py](tests/ReleaseChecks/compare_wind_energy.py) on the preserved CSVs. It exits 1 and its output matches [results.txt](.local/wind/10d/results.txt) byte for byte.
-- **Arithmetic.** I recomputed every summary independently from the delta columns the game wrote (`annualDeltaPct`, `qNDeltaPct`), not from Wh. All ranges and miss counts agree.
-- **Build and pure checks.** The steps project built clean in Release and 8,909 pure checks passed.
-- **Pickle runs.** I did not rerun them. The step code is unchanged since Codex's run and the review needed only its CSVs.
-- **Step code.**
-  - Monotonic checks cover Belt both ways, isolated Exposure, actual Exposure over actual Belt, and Monsoon over the pair.
-  - Live-hook parity sets the real strength and restores it in `finally`.
-  - The new `if (regional) continue;` sits inside the per-fixture `try`, so map teardown still runs and the CSV write after the loop is unaffected.
-  - The "pair" arm zeroes both Monsoon scores. It still matches the brief's "summer to zero", because `MonsoonPair` always returns a winter score of 0.
-- **Clamp.** At the three strong monsoon tiles Σ wS peaks at 0.635–0.756, so `clamp(…, −1, 1)` never trims Monsoon there. At the sea-facing coasts Belt ≈ 1 and Exposure = 1 already reach 1.0, so the clamp hides their small Monsoon scores but not Exposure.
-- **Brief.**
-  - The run follows the 10d rule as revised after Gate A, and the [owner's Monsoon decision](#owner-decision-on-monsoon--16-december-2026).
-  - It uses the frozen 10a parameters (0.60/0.40/0.45, radius 1, 3 points at Balanced and 8 at 30%) and pairs on one map instance without reload.
-  - It deviates from the brief only on who ran it: Codex instead of Antigravity, which the owner assigned.
-  - Codex judged Exposure at all 34 sites, which is stricter than the roadmap's "representative" fixtures. The representative sea-facing coast with its actual Belt also misses on 2 of 3 worlds, so the result is the same.
-
-**The misses are structural, not noise.**
-- **Different noise, same result.** 10d drew a different noise seed from 10a: beta's monsoon site was −1171205721 in 10a and 1097350530 in 10d. Beta's changing-weather Monsoon spread still came out at 2.596 against 2.599 in 10a.
-- **Changing weather brings more cap time.** Vanilla time at the turbine cap roughly doubles in changing weather, from a mean of 3.35% to 7.05% of samples. The seven sites with the most cap time all miss on Exposure, and the eighth miss ranks ninth.
-- **Why the effect shrinks.** Windier weather raises the vanilla denominator and pushes extra speed past the cap, so the same 4% speed change yields less than 3% energy.
-- **Margins.**
-  - Exposure falls short by at most 0.107 points.
-  - Monsoon falls short by 0.34–0.46 points at Balanced and 0.24–0.89 at 30%.
-  - Belt clears with 4.8–7.0 points to spare.
-
-**What Gate B decides.** Withholding Exposure and Monsoon is a runtime change. The dormant 10c hook combines all three scores, so their weights or scores would have to go to zero, and the 10c parity and reload checks would need rerunning before 10e. Belt alone is a fixed multiplier per tile on vanilla's moving wind, with no seasonal or weather-linked change from Local Weather. The owner [asked for noticeable dynamic wind](#10b-2--atmosphere-overhaul-audit--16-december-2026--claude) and put Monsoon in personally. The options are:
-
-1. **Belt only.** This is Codex's recommendation and follows the frozen thresholds. It ships a static regional difference.
-2. **Keep all three under a recorded deferral.** Exposure and Monsoon pass in Clear on every site and miss in changing weather by the margins above. This relaxes a frozen criterion, so the owner would have to record it.
-3. **Revise and re-measure.** Any revised trial has to clear the same thresholds. Two constraints apply:
-   - Raising the Exposure weight would be clamped at windward westerly coasts, where Belt plus Exposure already reach 1.0.
-   - Raising Balanced above 10% would reopen a Gate A decision.
-
-**Open items.** Codex's 10d commit `7149a3e` and this review are on `main` and not pushed. The release stays on hold. 10e has not started. Stopped at Gate B: no runtime change was made.
-
-##### 10d-2 · Revised Monsoon trial · brief · 17 December 2026 · Claude
-
-**On hold · 17 December 2026.** The owner proposed a much stronger target: at Balanced, turbines in a strong monsoon region should run at full output about half the time during the monsoon season. Turbines reach full output at wind 1.5. At the three 10d monsoon sites the vanilla mean wind is 0.55–0.65, and turbines run at full output 3–9% of the year. Even the 30% setting reaches only 10–12%. Half the season at full output needs roughly two to three times vanilla wind in that season. That is far outside Balanced's ±10% Gate A limit and the 30% maximum, and annual energy at those sites would rise by an estimated 25–35%. Weight 0.60 cannot reach that target, so this brief waits for the owner to set the monsoon target and decide whether Monsoon gets its own limit outside the 10% flavour. *Correction:* Claude wrote this note without seeing that Codex had already run the brief at `6445282`. See [the results](#10d-2--monsoon-measurements--17-december-2026--codex) and the [owner decisions that follow](#owner-decisions-after-10d-2--17-december-2026).
-
-**Why.** The owner asked for this brief after the 10d review. Monsoon is the only dynamic, seasonal wind effect. It missed the seasonal bar in changing weather by 0.34–0.46 points at Balanced and 0.24–0.89 at 30%, because windier weather puts turbines at their ceiling more often. Monsoon tiles still have headroom under the 1.0 limit, so a larger weight can widen the seasonal swing. The windward westerly coasts have no such headroom, which is why this trial does not cover Exposure.
-
-**Scope.**
-- **In scope:** the Monsoon weight only.
-- **Unchanged:** Belt (0.60), Exposure (0.40), the belt profile, radius 1, `MonsoonPair`, the Balanced strength of 10%, the 30% maximum and every threshold.
-- **Still for the owner at Gate B:** whether Belt ships, and whether Exposure is kept with a recorded deferral or dropped. This trial keeps Exposure at 0.40. That is the cautious case, because Exposure uses up the headroom under the 1.0 limit that Monsoon needs.
-- **Not started by this brief:** 10e, and any change to UI, settlements or compatibility.
-
-**Frozen before measurement.**
-- **One candidate weight, 0.60.** This replaces 0.45 and makes Monsoon as strong as Belt. Over 0.45 the seasonal increment scales by 1.333 before turbine-ceiling losses. Scaled linearly, the weakest 10d site would reach 3.39 points in changing weather at Balanced and 9.47 at 30%. That leaves room for the losses, which grow with the larger factor.
-- **Headroom.** At midsummer, the combined score at the six 10d monsoon and contrast fixtures stays at or below 0.898 at 0.60, so the limit does not cut it there. It could cut it on an exposed monsoon coast in the trade-wind belt, where 0.6 × 0.15 + 0.4 + 0.6 × 1 = 1.09.
-- **One round, no further tuning.** If any confirmation site misses, Monsoon is withheld at Gate B. There is no second weight.
-- **These are the 10d bars, unchanged.** In both Clear and changing weather, the range of the four same-quadrum increments (full − pair), each divided by that quadrum's matched vanilla Wh, must be at least 3 points at Balanced and at least 8 at 30%. Every arm stays within its annual ±k ceiling. The ceiling holds by construction, since min(v·f, cap) ≤ f·min(v, cap), but check it anyway. Also require neutral inputs to give exact vanilla, nondecreasing samples for Monsoon over the pair, and live-hook parity.
-
-**Sites.** The 10d set was chosen by hand and all three of its strong monsoon sites are northern. It is now the tuning set.
-- **Tuning set.** Rerun the three 10d monsoon sites (38364, 12004, 1262) and report them separately. They must also pass, but they don't count as confirmation.
-- **Confirmation set.**
-  - **Worlds.** Generate two new worlds at 30% coverage under fixed seed names, with Pickle seed 5122 and default Planetsmith settings.
-  - **Order of seeds.** Record a list of four seed names in order before generating any of them, and use them in that order.
-  - **Sites per world.** On each world take:
-    - the strongest northern tile with `MonsoonSummer` ≥ 0.45;
-    - the strongest southern tile with `MonsoonSummer` ≥ 0.45;
-    - the tile with `MonsoonSummer` ≥ 0.45, Exposure 1 and the highest midsummer combined score. This is the case where the 1.0 limit applies, if such a tile exists.
-  - **Southern coverage.** If the two worlds give fewer than two southern sites, use the next seed from the list until they do.
-  - **No swaps.** Record every chosen site before any energy run.
-- **Measurement.** Same as 10d. Use one map per site without reload, default map noise, day 10 phase 0, and capped watts integrated every 250 ticks for 60 days, in Clear and changing weather. Also report the annual Monsoon increment (no minimum), the peak summer factor and the time at the turbine cap.
-
-**How to measure without a runtime change.**
-- **Add an overload.** Give `RegionalWind.Factor` an internal overload that takes the Monsoon weight. The existing signature calls it with `MonsoonWeight`, so the runtime is unchanged. Pure checks must still pass, and they must show that the overload with 0.45 matches the existing method bit for bit on every land tile of the three 10d worlds.
-- **What the trial arms use.** The overload with 0.60. The shipped constant stays at 0.45 during the trial, so the live-hook parity check runs at 0.45 as in 10d.
-- **If it passes and the owner accepts at Gate B:**
-  - Change `MonsoonWeight` to 0.60.
-  - Update the pure check at [Program.cs:132](tests/Climate.Tests/Program.cs:132).
-  - Rerun live-hook parity at 0.60 and the 10c score and reload checks.
-
-**Limit report.** For every land tile on the three 10d worlds and the new worlds, count the tiles where the combined summer score exceeds 1 at 0.45 and at 0.60, and how much Monsoon the limit removes there. The 10c every-tile scoring already reads these inputs.
-
-**Pickle runs.**
-- **Run:** an extended `core/wind-energy` for the trial, plus `core/wind-hook` and `core/wind-survey` as regressions.
-- **Windowed:** run in windowed mode on RimWorld 1.7.5041 with the Core load order from 10d.
-- **Skipped:** release-matrix, settlement, UI, DLC, neighbour-mod and Atmosphere Overhaul profiles. They belong to 10g, or cover code the trial doesn't change.
-
-**Roles.** Codex runs the trial with the 10d harness, unless the owner assigns someone else. Claude reviews. The owner decides Gate B, covering Belt, Exposure and Monsoon together.
-
-**Hand back.**
-- **Data:** the frozen site list with coordinates and seeds, the CSVs under `.local/wind/10d-2/`, and the comparison script's output.
-- **Results:** a pass or miss for each site, mode and strength, and the limit report.
-- **Records:** the plan and changelog entries.
-
-##### 10d-2 · Monsoon measurements · 17 December 2026 · Codex
-
-**Measured at ff74d8e plus trial changes. Monsoon withheld.** Earlier work clear through Claude’s 10d review, with Gate B open. Remote b1470fa had no open PRs, checks or status contexts. Scope is RegionalWind.Factor, pure checks, wind-energy, survey steps, comparison script and records.
-
-**Frozen before world generation.** Use `local-weather-10d-monsoon-01`, `local-weather-10d-monsoon-02`, `local-weather-10d-monsoon-03`, `local-weather-10d-monsoon-04` in order. Take the first two, then only as many more as needed for two southern selections. Use the 10a settleable land filter and lower tile ID for ties. Rank hemispheres independently by summer Monsoon, exposed sites by unclamped candidate summer score. A tile winning two roles gets one map with both roles recorded. No replacements. Use the brief’s three fixed tuning tiles and thresholds.
-
-**Result.** All 12 tuning comparisons passed. Confirmation passed 30/36 comparisons, with 7/9 sites clearing all four tests. Both misses were on world 01. All four seeds were exhausted with only one qualifying southern site. No extra seeds, swaps or second weight. The [frozen manifest](.local/wind/10d-2/sites.json) includes coordinates, scores and summer limits. The [comparison output](.local/wind/10d-2/results.txt) gives every verdict, annual increment, peak summer factor and candidate cap time. CSV links below include noise seeds and absolute starts.
-
-Each cell shows quadrum spread in percentage points at Balanced / 30%. Thresholds are 3 / 8. Bold values missed.
-
-| Seed and CSV | Role | Tile | Clear | Changing |
-|---|---|---:|---:|---:|
-| [beta](.local/wind/10d-2/paired-local-weather-parity-beta.csv) | tuning | 38364 | 4.105 / 11.327 | 3.299 / 9.186 |
-| [north](.local/wind/10d-2/paired-local-weather-wind-10a-north.csv) | tuning | 12004 | 4.236 / 11.862 | 3.321 / 9.665 |
-| [south](.local/wind/10d-2/paired-local-weather-wind-10a-south.csv) | tuning | 1262 | 4.464 / 12.907 | 3.705 / 10.430 |
-| [01](.local/wind/10d-2/paired-local-weather-10d-monsoon-01.csv) | north | 12857 | 4.482 / 12.694 | 3.866 / 10.601 |
-| 01 | south | 2795 | **2.338 / 6.393** | **2.058 / 5.619** |
-| 01 | exposed | 119334 | 3.720 / 10.182 | **2.886 / 7.781** |
-| [02](.local/wind/10d-2/paired-local-weather-10d-monsoon-02.csv) | north | 112474 | 4.527 / 13.234 | 3.742 / 10.849 |
-| 02 | exposed | 111998 | 4.311 / 11.481 | 3.333 / 9.023 |
-| [03](.local/wind/10d-2/paired-local-weather-10d-monsoon-03.csv) | north | 12823 | 3.967 / 11.176 | 3.116 / 8.375 |
-| 03 | exposed | 80454 | 4.110 / 11.665 | 3.390 / 9.612 |
-| [04](.local/wind/10d-2/paired-local-weather-10d-monsoon-04.csv) | north | 12825 | 4.415 / 13.155 | 3.665 / 10.916 |
-| 04 | exposed | 87650 | 3.648 / 9.967 | 3.118 / 8.273 |
-
-**Summer limit.** Across 376,054 land tiles, 0.45 clipped 127 tiles and removed 1.0691 weighted score units in total (maximum 0.02722 on one tile). At 0.60 it clipped 213 and removed 3.3203 (maximum 0.05291). Neither failing site clipped. Their summer Monsoon scores were 0.4868 and 0.7852, versus 0.9443 on all tuning sites. The clipped exposed sites on 02 and 03 passed. The explicit 0.45 overload matched the runtime bit for bit on every land tile at phases −1, 0 and +1 at both strengths.
-
-**Verification.** Same windowed 1.7.5041 Core profile, load order, default settings, 30% coverage, 75×75 maps, day 10, phase zero and Pickle seed 5122 as 10d. One map and default noise per site, 14,400 intervals per year. Weather age and decider still advanced in 250-tick steps. Exact neutral, ordering, annual ceilings and live parity at 0.45 passed. The 0.60 candidate used only the test transform. Release build clean, 12,830 pure checks passed. [wind-energy trial](.local/wind/pickle/pickle-uezgf74l) 1/1, [wind-hook](.local/wind/pickle/pickle-rm5_uzdq) 1/1, [wind-survey](.local/wind/pickle/pickle-_c75fn8b) 3/3. All exits 0, no skips or flakes, one initialization each. Installed mod metadata, shutdown allocations and a survey ruins placement warning only. [Regression data](.local/wind/10d-2/survey-regression) kept separately. Skipped release, settlement, UI, DLC, neighbour and Atmosphere Overhaul suites per brief.
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore
-zsh .local/wind/run.sh core/@wind-monsoon core/wind-hook core/wind-survey
-python3 tests/ReleaseChecks/compare_monsoon.py .local/wind/10d-2
-python3 tests/ReleaseChecks/compare_wind_energy.py .local/wind/10d
-```
-
-Both comparisons returned 1 as expected. Independent subtraction of quadrum delta columns confirmed all six misses. Original 10d output still matches byte for byte. Claude reviews next. Gate B stays with the owner. The dormant hook retains 0.45 and no 10e work has begun.
-
-##### Owner decisions after 10d-2 · 17 December 2026
-
-Recorded by Claude from the owner's chat. The owner decided these before learning the 0.60 results.
-
-1. **Balanced stays close to vanilla.** It keeps the Gate A limit of ±10%, described as "vanilla with a small bonus for running the mod". The slider up to 30% stays for players who want more. This replaces the owner's earlier idea of turbines at full output for half the monsoon season, which would need two to three times vanilla wind.
-2. **Players must see the difference at site selection.** Within ±10% the effect barely changes calm spells or moment-to-moment wind. In 10d, time at low output moved by about half a point at Balanced and the longest calm stayed near 8.6 hours. The effect shows only in seasonal and yearly totals, so site selection and the Weather tab (10f) must state it in turbine terms.
-3. **Bigger, more visible effects belong to Task 11 (storms)**, for players who want a new experience or a challenge. That includes how often calm spells happen.
-
-**Monsoon is withheld from wind · owner decision, [superseded the same day at Gate B](#gate-b--decided--17-december-2026--owner): Monsoon kept at 0.60.** The owner reversed the 10c decision to include it: a monsoon is mainly a rain season, so wind does not need a monsoon boost. This also agrees with the frozen 10d-2 rule, under which the 0.60 trial's two misses withheld Monsoon. There will be no 1.0 trial. Removing Monsoon from the runtime factor is a runtime change. It waits until Gate B has settled Exposure, then the 10c parity and reload checks are rerun. Monsoon rain stays with the existing rain features.
-
-- **Reviewed by Claude, 17 December 2026.** `compare_monsoon.py` reproduces [results.txt](.local/wind/10d-2/results.txt) byte for byte and exits 1 with six misses. The 10d output still matches after Codex's refactor of `compare_wind_energy.py`. The runtime change only adds a `Factor` overload taking the Monsoon weight. The existing signature passes 0.45, and pure checks confirm it is bit for bit identical. With Monsoon withdrawn, the overload and the 0.60 check become unused. Remove them along with Monsoon in the runtime change after Gate B.
-
-##### Gate B · decided · 17 December 2026 · owner
-
-- **Belt: kept.** It passed in every mode with 4.8–7.0 points to spare.
-- **Exposure: kept**, with the shortfall recorded as an accepted deferral:
-  - In changing weather it fell below the 3-point bar at 8 of 34 sites, by at most 0.107 points.
-  - The representative windward coast fell short on 2 of 3 worlds.
-  - In watts, a turbine on a windward westerly coast gains about 40 W from Exposure, against about 42 W for the bar, out of about 1,400 W vanilla.
-  - The cause is turbine-ceiling saturation in windy weather, not a weak effect.
-- **Monsoon: kept at weight 0.60**, as an owner override, recorded the same day:
-  - **Earlier the same day** the owner had withheld Monsoon, as a monsoon is mainly a rain season.
-  - **The decision:** the owner then chose to keep the more distinct 0.60 effect as game licence.
-  - **Misses accepted as a deferral:** the 10d-2 trial missed at 2 of 9 confirmation sites. These were 2795, with a summer Monsoon score of 0.4868, and 119334 in changing weather.
-  - **Rule overridden:** the brief's rule that any miss withholds Monsoon is set aside.
-  - **No more trials or tuning.**
-- **Strength:** Balanced stays at ±10% and the slider at 30%.
-
-**Next, before 10e.**
-- **Set `MonsoonWeight` to 0.60.** Remove the 10d-2 weight overload, or keep it only if a test still needs it. Update the pure checks at [Program.cs](tests/Climate.Tests/Program.cs), including the monsoon summer check that expects 0.45.
-- **Rerun** the pure checks, then `core/wind-hook` (live-hook parity at 0.60) and the 10c score and reload checks.
-- **Confirm Belt and Exposure are unchanged:** the factor must stay bit for bit identical on every land tile where Monsoon is 0.
-
-The hook stays dormant until Gate C.
-
-##### Monsoon weight 0.60 applied · passed · 17 December 2026 · Claude
-
-**Change.**
-- **Runtime:** `RegionalWind.MonsoonWeight` is now 0.60. The 10d-2 overload stays, because the trial step uses it.
-- **Test model:** `WindWeights.GateB` (0.60/0.40/0.60) is the shipped model for the pure parity grid and the live hook test. `Proposed3Score` stays at 0.45, so the 10a survey arms still reproduce.
-- **Pure checks:** the parity grid now also checks two things on every grid case. The 0.45 overload must still equal `Proposed3Score`. Wherever Monsoon is 0, the shipped factor must equal the 0.45 factor bit for bit, which shows Belt and Exposure are unchanged. The monsoon summer check expects 1 + 0.1 × 0.60.
-- **10d-2 trial step:** it now asserts that the runtime equals the trialled weight instead of 0.45. The 10d energy step already measures at the runtime weight and checks live parity against it.
-
-**Checks.**
-- **Build:** the runtime and steps built clean in Release.
-- **Pure checks:** 13,810 passed, 0 failed.
-- **Game runs:** windowed RimWorld 1.7.5041 with the Core profile and load order from 10d, seed 5122.
-  - [wind-hook](.local/wind/pickle/pickle-skk2poip) 1/1 passed. All 59,236 land tiles matched the survey. The colony tile 53393 has a summer Monsoon score of 0.9248. Live wind matched the Gate B model at 0.10 and 0.30, and mean wind rose from 0.5776 to 0.5909 and 0.6172. Factors repeated after reload, and settings were restored.
-  - [wind-survey](.local/wind/pickle/pickle-fl7db78y) 3/3 passed. The seven fixture and survey JSON files matched the earlier 10a files byte for byte.
-  - [smoke](.local/wind/pickle/pickle-5r5te20l) 1/1 passed.
-  - All runs exited 0 with one initialization each. No Local Weather errors appeared.
-- **Survey CSVs:** the three paired 10a CSVs differed only in rows on the map's default noise, whose seed comes from the map's identity in each session. All alternate-seed rows matched. This run's CSVs are kept in [survey-regression](.local/wind/gateb/survey-regression), and the original 10a evidence was restored.
-
-**Skipped.**
-- `wind-energy` and `@wind-monsoon` would overwrite the 10d and 10d-2 evidence, and `wind-hook` covers live parity.
-- The Odyssey and DBH `wind-hook` runs and the other suites belong to 10g. This change does not touch their code paths.
-
-**Next.** 10e. The hook stays dormant until Gate C.
-
-##### 10e performance · 17 December 2026 · Codex
-
-Measured, awaiting Claude review. Direct postfix check passed. Through 10d clear at 36beff9, including Gate B's accepted Exposure and Monsoon misses. No open PRs or checks on remote main b1470fa. The 11 subsequent commits were local.
-
-- Ran `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` (clean) and `zsh .local/wind/run.sh core/wind-cost core/wind-hook`. Windowed 1.7.5041, 10d Core order, Pickle 5122, local-weather-parity-beta 30% Normal, tile 53393, first absolute tick 17505. [Cost](.local/wind/pickle/pickle-htoi9z6j) and [live parity and reload](.local/wind/pickle/pickle-rr607xdx) each passed 1/1, exit 0, one initialization, no errors or flakes.
-- Eight alternating rounds in one process, 60,000 warmup then 600,000 consecutive calls per strength per round, diagnostics off. Median batch means in ns/call (range) were off 2.13 (1.88–2.14), 10% 42.67 (41.05–46.65), 30% 42.83 (41.20–44.73). Zero main-thread managed bytes in all 24 measured batches. Includes delegate and loop, excludes Harmony dispatch and game wind noise. No runtime edits. Skipped survey and energy to preserve prior evidence, unrelated and DLC suites wait for 10g.
-
-**Whole-tick method.** [ConsumerSmoke steps](tests/ConsumerSmoke/ReleaseBenchmarkSteps.cs), [feature](tests/ConsumerSmoke/Mod/Pickle/Features/wind-ticks.feature) and [analysis](tests/ReleaseChecks/compare_wind_ticks.py). No runtime changes. Windowed 1280×820 RimWorld 1.7.5041 rev1065, Harmony 3.0.5.0, Core, Planetsmith 2.3.1, RimLogging, Pickle, optionally Local Weather 1.0.0, ConsumerSmoke in that order. Pickle and Verse RNG 5122. Generated [saves](.local/wind/10e/fixture/Saves) without Local Weather on local-weather-parity-beta, 30%, Normal, 75×75, tiles 27273 then 44729 and 703. Each profile received identical copies. Only the first settlement has colonists.
-
-Four rounds alternate absent/present launch order. Reload for each block. Rotate API-only (30% requested, zero active), Balanced wind off, Balanced 10%, Balanced 30% across rounds and reverse the second pass. Diagnostics off. Each block warms 9,000 ticks then times 9,000 individual DoSingleTick calls. Average the two block medians per state per round, then take the median of four paired changes. Apply the same aggregation to nearest-rank p95, p99 and main-thread managed bytes per tick. If the largest same-state repeat gap in either arm exceeds 1% of the baseline median, the comparison cannot resolve 1%.
-
-**Warmup check.** The [original series](.local/wind/10e/pickle) measured 76.04 and 38.69 µs for the first absent one-map launch. The first two slots dominated even with 9,000 warmup ticks. Retained all 40 one-map blocks, with repeat gaps up to 65.75 µs. The [supplementary one-map series](.local/wind/10e/warmed/pickle) adds two unscored 18,000-tick blocks on independent reloads per process. Same orders, sample sizes and repeat rule. Three-map blocks already followed two or more complete blocks in each process.
-
-**Commands.** Run from the root. The local wrappers use the windowed Core profiles above, the save creator, then `@wind-ticks-absent` and `@wind-ticks-present` for both counts or `@wind-warmed-absent` and `@wind-warmed-present` for one map. Set `LW_PERF_ROUND` to the numeric prefix for each launch. Use fresh output directories for reruns.
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore
-zsh .local/wind/10e/run.sh fixture
-zsh .local/wind/10e/run.sh 1-absent 1-present 2-present 2-absent 3-absent 3-present 4-present 4-absent
-zsh .local/wind/10e/warm.sh 1-absent 1-present 2-present 2-absent 3-absent 3-present 4-present 4-absent
-python3 tests/ReleaseChecks/compare_wind_ticks.py .local/wind/10e
-python3 tests/ReleaseChecks/compare_wind_ticks.py .local/wind/10e/warmed 1
-```
-
-**Results · 17 December 2026.** Both Release builds clean. 33/33 scenarios in 17 windowed launches exited 0 with no skips, flakes or errors. The fixture passed once, then 16 scenarios in each series. Identical save copies verified. Each present launch initialized once. Unity persistent allocation warnings at shutdown occurred equally in absent and present logs within each series. Temporary mod links removed.
-
-| Maps | State | Median µs | p95 µs | p99 µs | B/tick | Max repeat gap µs | Paired vs absent | Paired vs wind off |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 warmed | Absent | 13.135 | 40.198 | 61.989 | 468 | 0.917 | — | — |
-| 1 warmed | API-only | 13.365 | 40.489 | 57.948 | 493 | 0.417 | +0.72% | — |
-| 1 warmed | Off | 13.531 | 40.938 | 60.052 | 445 | 0.667 | +2.19% | — |
-| 1 warmed | 10% | 13.708 | 40.739 | 59.479 | 445 | 0.667 | +4.36% | +2.73% |
-| 1 warmed | 30% | 13.521 | 39.614 | 56.062 | 474 | 0.542 | +2.77% | +0.22% |
-| 3 | Absent | 20.364 | 54.364 | 74.917 | 959 | 0.874 | — | — |
-| 3 | API-only | 20.291 | 52.042 | 67.781 | 973 | 0.334 | −0.15% | — |
-| 3 | Off | 20.500 | 52.458 | 67.812 | 930 | 0.416 | +0.87% | — |
-| 3 | 10% | 20.770 | 52.604 | 69.010 | 963 | 0.792 | +1.58% | +1.37% |
-| 3 | 30% | 20.698 | 53.896 | 70.219 | 957 | 2.625 | +1.77% | +1.38% |
-
-**1% inconclusive for both counts.** Paired percentages use per-round baselines. At 10% versus off, one map gave −2.58, +1.87, +3.59, +4.08%, with a median +0.364 µs against 0.667 µs repeat variation and a 0.135 µs target. Three maps gave +1.22, +2.24, +1.52, −1.91%, median +0.282 µs against 0.792 µs repeat variation and a 0.205 µs target. One-map Balanced was slower than absent in all four rounds, even with wind off. The comparison includes other gameplay features. No attribution or runtime change justified. Whole-tick bytes include the simulation. Only the direct postfix test establishes zero measured hook allocation.
-
-**Limits and handoff.** Pickle started at ticks 35–37 and 39–40 respectively. Reload changes vanilla noise. Despite resetting RNG, 36/40 and 40/40 distinct map snapshots appeared at measurement start. These are timing comparisons only. Skipped generation and weather selection timing, equipment, DLC and unrelated gameplay suites for this scoped test. Antigravity owns balance and equipment. Claude reviews performance. Gate C stays open, wind dormant.
-
-##### 10e balance and equipment · 17 December 2026 · Antigravity
-
-**Passed, awaiting Claude review for Gate C. No runtime (`src/`) edits; wind stays dormant.** Prerequisite check clear at `6ee4d3e` (13 commits ahead of `origin/main`, clean working tree aside from the owner's two untracked files): Tasks 01–09, 12a–12c.1, 10a–10d-2, Gate A, Gate B (Monsoon weight 0.60 at `36beff9`, Exposure and Monsoon misses recorded as accepted deferrals), and Codex's 10e performance (`97f9928`, `6ee4d3e`, awaiting Claude review) are all recorded. Pure checks (`tests/Climate.Tests`): 13,810 passed, 0 failed.
-
-**Scope and frozen fresh worlds.** Added [10e balance and equipment steps](tests/Pickle.Steps/WindBalance10eSteps.cs), [feature](Mod/Pickle/Features/wind-balance-10e.feature), [absent/present ConsumerSmoke steps](tests/ConsumerSmoke/WindAbsent10eSteps.cs), [feature](tests/ConsumerSmoke/Mod/Pickle/Features/wind-balance-absent-10e.feature), and [analysis script](tests/ReleaseChecks/analyze_wind_10e.py). Used three fresh world seeds never used in 10a/10d/10d-2 (`local-weather-10e-balance-01`, `local-weather-10e-balance-02`, `local-weather-10e-balance-03`) at 30% coverage, Normal sliders, 75×75 maps, Pickle/Verse seed `5122`, default Planetsmith 2.3.1 settings, windowed RimWorld 1.7.5041 rev1065. Selected 25 frozen settleable sites across the three worlds (8 core archetypes per world plus 1 southern control) via the real shipped `TileWindFactor.TryGetScores`, exercising only the real `WindSpeedPatch` Harmony hook (zero test postfixes). Five full-year (14,400 × 250-tick) histories per site (125 site-histories): `fixed_clear` (default noise), `live_weather` (matched Balanced weather trace, default noise), `live_weather` with explicit Perlin `101` and `202`, and `live_weather` at `phaseOffset = 125`.
-
-**Preset ladder and intermediate sliders.** All 125 site-histories passed `api_only == off` bit-for-bit (`0.000000 Wh` diff) and unrounded annual ceilings `abs(Ewind / Econtrol - 1) <= k` across every preset rung (`Gentle 5%`, `Balanced 10%`, `Realistic 20%`, `Extreme 30%`), live `slider_15` (`15%`), and all 12 replayed intermediate slider settings (`1%`–`27.5%`, 1,500 slider-history checks; worst ratio error `0.181060 <= 0.275`). Noise variants (`101`, `202`) and phase offset (`+125`) shifted Balanced `live_weather` annual deltas by `< 0.12` percentage points. Full tables in [results.txt](.local/wind/10e-balance/results.txt).
-
-| Mode (`n=25`, `n0`, `p0`) | Arm (`k`) | AnnDelta% (min / med / max) | Worst Repl% | Monsoon Spread (min/max) | LowOut% med | LullHr med | Cap% med | SF1000Hr med | SF1200Hr med |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `fixed_clear` | Off (`0.00`) | +0.00 / +0.00 / +0.00 | +0.00% | 0.00 / 0.00 | 22.12% | 8.80 | 3.35% | 6.00 | 289.90 |
-| `fixed_clear` | Gentle (`0.05`) | −2.17 / +1.21 / +3.43 | +2.22% | 1.87 / 2.27 | 22.19% | 8.80 | 3.47% | 0.00 | 268.50 |
-| `fixed_clear` | Balanced (`0.10`) | −4.37 / +2.41 / +6.80 | +4.57% | 3.70 / 4.49 | 22.34% | 8.80 | 3.53% | 0.00 | 240.80 |
-| `fixed_clear` | Realistic (`0.20`) | −8.82 / +4.78 / +13.37 | +9.68% | 7.13 / 8.79 | 22.03% | 8.80 | 4.01% | 0.00 | 208.50 |
-| `fixed_clear` | Extreme (`0.30`) | −13.35 / +7.11 / +19.65 | +15.41% | 10.24 / 12.83 | 21.81% | 8.80 | 4.38% | 0.00 | 176.80 |
-| `live_weather` | Off (`0.00`) | +0.00 / +0.00 / +0.00 | +0.00% | 0.00 / 0.00 | 21.47% | 8.80 | 6.99% | 0.00 | 164.80 |
-| `live_weather` | Gentle (`0.05`) | −1.92 / +1.01 / +2.76 | +1.96% | 1.39 / 1.77 | 21.47% | 8.70 | 7.06% | 0.00 | 157.80 |
-| `live_weather` | Balanced (`0.10`) | −3.88 / +2.02 / +5.42 | +4.03% | 2.72 / 3.47 | 21.44% | 8.70 | 7.26% | 0.90 | 150.20 |
-| `live_weather` | Realistic (`0.20`) | −7.86 / +3.99 / +10.47 | +8.53% | 5.12 / 6.69 | 21.39% | 8.70 | 8.36% | 0.60 | 119.40 |
-| `live_weather` | Extreme (`0.30`) | −11.90 / +5.93 / +15.26 | +13.51% | 7.26 / 9.73 | 21.15% | 8.80 | 9.48% | 0.00 | 92.30 |
-
-**Reliability band hold-out check (10f decision).** Calibrating `predLowOutPct = 32.239 - 10.422 * effFactor` on the 10d worlds (`n=102`) and evaluating on the held-out 10e worlds gave `maxErr = 3.23 pp` (`0/75` band misses) annually and `maxErr = 5.68 pp` (`18/300` band misses) across quadrums. Because both exceed the 2.0 pp / 100% band-agreement publication bar, **omit reliability bands in 10f**.
-
-**Separate Absent vs Present controls (ConsumerSmoke, 3 fresh worlds, 9 key sites).** With explicit Perlin seed `101` in `fixed_clear`, cross-process `max |API-only - Absent| = 0.000000 Wh` and `max |Off - Absent| = 0.000000 Wh`. In `live_weather_own_preset` (each preset running its own `WeatherDeciderTick` rain/fog odds), `api_only` matched `absent` (`0.000%`), while `off` (`Balanced` rain/fog, wind off) shifted median annual wind energy by `+2.46%` (`0.00%` to `+5.93%`) from rain's higher vanilla `windSpeedFactor`, and `Balanced` / `Extreme` spanned `−3.48% to +11.36%` and `−11.19% to +22.92%` vs Absent.
-
-**Live equipment verification (Vanilla, DBH, VFE Power).**
-- **Vanilla `WindTurbine` + `PowerNet`/`Battery`** ([vanilla-live.json](.local/wind/10e-balance/vanilla-live.json)): All 16 clear (`0%–30%`), Rain, cap (`3450 W`), and obstructed (`1/2/5` blockers → `80%/60%/0%`) checks matched within `0.01 W`. Existing pre-built turbine updated across `0% → 10% → 30% → 0%` both before and after save/reload without rebuilding. Live 2-day `DoSingleTick()` PowerNet (`1000 W` roofed load, 2 roofed batteries): `600.0 → 552.5 Wd`, `119,805/120,000` powered ticks, zero shortfalls.
-- **Dubs Bad Hygiene `WindPump` + `PlumbingNet` water delivery** ([dbh-live.json](.local/wind/10e-balance/dbh-live.json), [dbh-equipment.csv](.local/wind/10e-balance/dbh-equipment.csv)): All 16 clear (`0%–30%`), Rain, cap (`3000 L/d`), and obstructed (`1/2/5` blockers) checks matched within `0.01 L/d`. Existing `WindPump` updated before and after save/reload without rebuilding. Live 3-day `DoSingleTick()` water delivery (`Perlin 101`, `180,000` ticks, `sea_facing_coast`, `groundCap = 12,630 L/d`) into `WaterTowerL`: `Off = 3,452.25 L` (`0.042%` err), `Balanced = 3,769.81 L` (`+9.20%`, `0.014%` err), `Extreme = 4,320.81 L` (`+25.16%`, `0.022%` err). Full-year `live_weather` on `doldrums` / `sea_facing_coast` / `strong_monsoon`: Balanced `−3.48% / +7.74% / +5.01%` uncapped (`−2.87% / +6.05% / +3.96%` at `2000 L/d` well cap), Extreme `−10.74% / +21.74% / +14.27%` uncapped (`−9.04% / +16.32% / +11.03%` well-capped).
-- **Vanilla Furniture Expanded – Power (`VFE_AdvancedWindTurbine`) alongside Vanilla & DBH** ([vfe-live.json](.local/wind/10e-balance/vfe-live.json), [vfe-equipment.csv](.local/wind/10e-balance/vfe-equipment.csv)): Loaded cleanly on RimWorld 1.7.5041 (`VanillaPowerExpanded.dll` via `loadfolders.xml` → `1.6/`) with zero errors. Harmony audit confirmed `WindManager.BaseWindSpeedAt` is patched only by Local Weather and `WindManagerTick` has zero patches. All 16 simultaneous clear/Rain/cap (`7800 W` / `3450 W` / `3000 L/d`) and VFE obstructed (`1/2/5` blockers) checks matched within `0.01`. All three pre-built buildings updated across `0% → 10% → 30% → 0%` before and after save/reload without rebuilding. Full-year side-by-side ratio matched `5200 / 2300 = 2.2609` exactly on all 3 sites, with all ceilings holding.
-
-**Scoped Pickle audit and runs.** 15 windowed RimWorld 1.7.5041 Pickle launches total in `.local/wind/10e-balance/pickle/` (17 December 2026, chronological): **6 passed, 9 failed** (0 skips, 0 flakes). Every passing launch exited 0 with 1 Local Weather init on present profiles (0 on `absent`) and zero Local Weather errors. Failure causes below come from each run's `pickle-reports/messages.ndjson` (`testStepFinished` failure messages for the 7 failed steps; `text/x.plain` `Log.Error` attachments with `testRunFinished.success = false` for the 2 `FailOnLoggedError` aborts):
-
-| # | Finished (JST) | Run | Profile / filter | Outcome (ms) | Cause / notes (`messages.ndjson`) |
-|---:|---|---|---|---|---|
-| 1 | 15:05:03 | [pickle-nwmn1u6_](.local/wind/10e-balance/pickle/pickle-nwmn1u6_) | `core/@wind-10e-balance` | Failed (`17,541`) | `FailOnLoggedError` (`text/x.plain` attachment; `When I save and reload` and later steps skipped): `MakeThing error: HiTechResearchBench is madeFromStuff but stuff=null. Assigning default.` (4× at `WindBalance10eSteps.cs:875` in `VerifyVanillaLiveEquipment`). |
-| 2 | 15:06:10 | [pickle-l9rbb9u5](.local/wind/10e-balance/pickle/pickle-l9rbb9u5) | `core/@wind-10e-balance` | Failed (`18,937`) | `Then the reloaded vanilla wind turbine updates without rebuilding`: `Reloaded map should contain the pre-built WindTurbine.` |
-| 3 | 15:07:12 | [pickle-07cs13hs](.local/wind/10e-balance/pickle/pickle-07cs13hs) | `core/@wind-10e-balance` | Failed (`18,799`) | `Then the reloaded vanilla wind turbine updates without rebuilding`: `Reloaded map should contain the pre-built WindTurbine.` |
-| 4 | 15:08:42 | [pickle-_agntt1z](.local/wind/10e-balance/pickle/pickle-_agntt1z) | `core/@wind-10e-balance` | Failed (`19,057`) | `Then the reloaded vanilla wind turbine updates without rebuilding`: `Reloaded map should contain the pre-built WindTurbine.` |
-| 5 | 15:11:41 | [pickle-46789cmg](.local/wind/10e-balance/pickle/pickle-46789cmg) | `core/@wind-10e-balance` | Failed (`14,854`) | `And I prepare and verify live vanilla wind turbine, obstructions and PowerNet battery`: `Expected turbine, batteries and consumers on the same PowerNet.` |
-| 6 | 15:12:42 | [pickle-vh80s58b](.local/wind/10e-balance/pickle/pickle-vh80s58b) | `core/@wind-10e-balance` | Failed (`14,741`) | `And I prepare and verify live vanilla wind turbine, obstructions and PowerNet battery`: `Object reference not set to an instance of an object.` |
-| 7 | 15:14:44 | [pickle-3ltcktlj](.local/wind/10e-balance/pickle/pickle-3ltcktlj) | `core/@wind-10e-balance` | **Passed** (`19,586`) | 1/1; wrote frozen fixtures, balance/slider CSVs, `vanilla-live.json`. |
-| 8 | 15:14:51 | [pickle-jeofgs64](.local/wind/10e-balance/pickle/pickle-jeofgs64) | `absent/@wind-10e-absent` | Failed (`340`) | `Then I measure 10e wind controls with Local Weather absent`: `Expected frozen 10e fixtures at <repo>/.local/wind/10e-balance/10e-balance/fixtures-local-weather-10e-balance-01.json. Run @wind-10e-balance first.` (doubled `10e-balance/10e-balance` path). |
-| 9 | 15:15:56 | [pickle-n2t9ari5](.local/wind/10e-balance/pickle/pickle-n2t9ari5) | `absent/@wind-10e-absent` | **Passed** (`8,298`) | 1/1, init=0; wrote `controls-absent.csv`. |
-| 10 | 15:16:12 | [pickle-95heu3xa](.local/wind/10e-balance/pickle/pickle-95heu3xa) | `present/@wind-10e-present-controls` | **Passed** (`10,221`) | 1/1; wrote `controls-present.csv`. |
-| 11 | 15:16:37 | [pickle-tp2l86we](.local/wind/10e-balance/pickle/pickle-tp2l86we) | `dbh/@wind-10e-dbh` | Failed (`17,628`) | `FailOnLoggedError` (`text/x.plain` attachment; `When I save and reload` and later steps skipped): `More than 1 pipe comp in the same cell at (37, 0, 37), things with pipes cannot overlap!` (5 cells: `(37,0,37)`, `(38,0,37)`, `(42,0,37)`, `(43,0,37)`, `(44,0,37)` at `WindBalance10eSteps.cs:1023` in `SetupDbhNetwork`). |
-| 12 | 15:17:48 | [pickle-paormz83](.local/wind/10e-balance/pickle/pickle-paormz83) | `dbh/@wind-10e-dbh` | **Passed** (`20,227`) | 1/1; wrote `dbh-live.json`, `dbh-equipment.csv`. |
-| 13 | 15:18:02 | [pickle-ue93s3nl](.local/wind/10e-balance/pickle/pickle-ue93s3nl) | `vfepower/@wind-10e-vfe` | **Passed** (`7,000`) | 1/1; wrote `vfe-live.json`, `vfe-equipment.csv`. |
-| 14 | 15:18:10 | [pickle-ndovs7ns](.local/wind/10e-balance/pickle/pickle-ndovs7ns) | `core/wind-hook.feature` | Failed (`3,596`) | `And regional wind matches the 10a survey path at strength 0.10`: `Expected regional wind inputs.` (cause unknown; did not reproduce on rerun or in Codex's 5 fresh Core launches below). |
-| 15 | 15:19:39 | [pickle-b1v6rtng](.local/wind/10e-balance/pickle/pickle-b1v6rtng) | `core/wind-hook.feature` | **Passed** (`5,102`) | 1/1; direct rerun of the same build. |
-
-- **Code changes between failed and passing attempts.** Zero runtime (`src/`) edits occurred between any of the 15 launches (`LocalWeather.dll` was untouched). Because all 10e test files were committed once in `4454861` after the passing runs, intermediate harness diffs are not preserved in Git. What is directly evidenced by `stdout.log` (source line numbers, warnings, log output) and the committed code (`4454861`):
-  - `pickle-nwmn1u6_` → `pickle-l9rbb9u5` (`tests/Pickle.Steps/WindBalance10eSteps.cs`): passed `GenStuff.DefaultStuffFor(benchDef)` to `ThingMaker.MakeThing` when spawning `HiTechResearchBench` (final line 889), clearing the four `madeFromStuff` errors.
-  - `pickle-l9rbb9u5` / `07cs13hs` / `_agntt1z` / `46789cmg` / `vh80s58b` → `pickle-3ltcktlj` (`tests/Pickle.Steps/WindBalance10eSteps.cs`): the three-world balance, preset and slider measurement code above line 701 kept the same completion log line (`WindBalance10eSteps.cs:701`) across all seven launches; edits were confined to `VerifyVanillaLiveEquipment` below it (its PowerNet log line shifted `891 → 892 → 904 → 924`). Starting conduits past the turbine footprint (`turbThing.OccupiedRect().maxX + 1`, final line 844) removed the four `Two power nets on the same cell (40..37, 37)` warnings between `07cs13hs` and `_agntt1z`. Because intermediate edits were not committed, the exact cause of the missing `WindTurbine` on reload in `l9rbb9u5`–`_agntt1z` (where `consumerOffTicks=120000`) and the exact null site in `vh80s58b` are not preserved in Git; the passing run (`3ltcktlj`) uses the committed `VerifyVanillaLiveEquipment` setup (lines 843–919: clearing buildings on bench footprints, laying east/north conduits outside the turbine, roofing batteries and benches, calling `UpdatePowerNetsAndConnections_First()` + `PowerConnectionMaker.TryConnectToAnyPowerNet` + `WaitTicks(1)`, and asserting shared `PowerNet` and surviving buildings).
-  - `pickle-jeofgs64` → `pickle-n2t9ari5` (`tests/ConsumerSmoke/WindAbsent10eSteps.cs`): fixed `OutputDir()` (lines 148–153) to stop appending a second `10e-balance` directory segment.
-  - `pickle-tp2l86we` → `pickle-paormz83` (`tests/Pickle.Steps/WindBalance10eSteps.cs`): updated `SetupDbhNetwork` (lines 1026–1037) to skip spawning `sewagePipeStuff` on cells that already have a `CompPipe`.
-  - `pickle-ndovs7ns` → `pickle-b1v6rtng` (`core/wind-hook.feature`): no code or profile change.
-- **Skipped:** `wind-survey`, `wind-energy`, `@wind-monsoon`, `wind-cost`, `wind-ticks` (preserve prior evidence; no `src/` edits); unrelated UI/weather/DLC/AO/settlement suites (wait for 10g).
-
-```sh
-DOTNET_CLI_HOME=/tmp/dotnet-home /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore --disable-build-servers
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore --disable-build-servers
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore --disable-build-servers
-zsh .local/wind/10e-balance/run.sh core/@wind-10e-balance absent/@wind-10e-absent present/@wind-10e-present-controls dbh/@wind-10e-dbh vfepower/@wind-10e-vfe core/wind-hook
-python3 tests/ReleaseChecks/analyze_wind_10e.py .local/wind/10e-balance
-```
-
-**Gaps and next action.** macOS arm64 only (no Windows run); DBH and VFE Power live equipment runs used one fresh seed (`local-weather-10e-balance-01`, 3 sites). Next: Claude reviews both Codex's 10e performance (`6ee4d3e`) and this 10e balance & equipment pass for **Gate C** (keep or cut wind speed). Wind remains dormant.
-
-##### Review of 10e · measurements accepted, one regression flake to close before Gate C · 17 December 2026 · Claude
-
-**Verdict.** Both sets of numbers reproduce and the methods match the roadmap. Codex's performance handoff is accepted as written. Antigravity's balance and equipment numbers are accepted, but its run record is incomplete and the `core/wind-hook` failure it called transient has a cause that needs ruling out before Gate C.
-
-**Earlier groups.** Through Gate B and the 0.60 weight, nothing is open except the recorded deferrals (10d-2 Monsoon misses, release on hold). `main` is 14 commits ahead of `origin/main` and not pushed. `gh pr list` shows no open PRs. The owner's two untracked files are untouched.
-
-**What I checked.**
-- **Scripts.** [compare_wind_ticks.py](tests/ReleaseChecks/compare_wind_ticks.py) on both series and [analyze_wind_10e.py](tests/ReleaseChecks/analyze_wind_10e.py) on the balance folder reproduce every figure in both handoffs.
-- **Build and pure checks.** Steps and ConsumerSmoke built clean in Release with no warnings. 13,810 pure checks passed. `git diff --check` is clean across the three commits. No `src/` file changed.
-- **Provenance.** The balance, slider, control, DBH and VFE files were written during the passing runs `3ltcktlj`, `n2t9ari5`, `95heu3xa`, `paormz83` and `ue93s3nl`.
-- **Fixtures.** The three seeds are new. All three strong monsoon tiles have the same summer score, 0.9443, because the picker takes the maximum.
-- **Game runs.** I did not rerun them.
-
-**Performance (Codex).**
-- **Direct cost is the usable Gate C number.** About 42.7 ns per call at 10% and 30%, 2.1 ns with wind off, and 0 bytes. If the hook runs once per map per tick from `WindManagerTick`, that is about 0.3% of the 13.1 µs one-map tick. I did not confirm the call count against the game's code.
-- **Whole-tick deltas are noise, as Codex says.** Balanced against off is +0.364 µs on one map and +0.282 µs on three, but hook cost should grow with map count. 30% shows +0.031 µs on one map at the same direct cost as 10%. The fixture is nearly empty, so 1% is only 0.13 µs.
-- **Carry forward to the release gate.** Local Weather with wind off was slower than absent in 4 of 4 one-map rounds (+2.19% median). That is weather cost, not wind, and the 1% goal for the whole mod is still unresolved.
-- **Nit.** `wind-cost.feature` is tagged `@wind-hook`, so a tag run of `@wind-hook` also runs the cost scenario.
-
-**Balance and equipment (Antigravity).**
-- **Run record.** The evidence folder holds 15 launches, and 9 of them failed. The handoff mentions one.
-  - 6 failed balance attempts (15:05–15:12) all failed in the live turbine part. The errors were the reloaded turbine missing, the PowerNet not connecting, and a null reference. None was a measurement assertion. They look like harness development, but the code was committed only once, so the passing code cannot be compared with the failing code.
-  - 1 absent run failed on a doubled output path, and 1 DBH run failed with no message recorded.
-  - **1 `core/wind-hook` run failed with "Expected regional wind inputs."** On the same world and tile, `TileWindFactor.TryGetScores` returned false. That happens only when there is no root surface or `PlanetsmithClimateCache.IsValid` is false. In play, the hook would then be neutral without any warning. This regression passed at 10c, Gate B and Codex's 10e run. One failure is not enough to call it transient.
-- **Ceilings.** These follow the roadmap: paired against wind off, with absent reported separately. The check cannot fail while the factor stays within 1 ± k, so it guards the code rather than adding evidence.
-- **Battery shortfalls are bigger than the medians show.** Across the 25 default-noise sites, Balanced adds up to 66 hours a year of shortfall at a 1,000 W load (Clear) and removes up to 110 at 1,200 W. Extreme ranges from +230 to −280 hours. About 9 sites get worse and 10–16 get better. These figures come from the offline `SimulateBattery` model. The one live PowerNet run had no shortfall, so the shortfall branch was never compared with the game. The model also serves part of a load that the game would switch off.
-- **Monsoon on fresh worlds.** On world 02 in changing weather, the Balanced spread is 2.72 points and the 30% spread 7.26, under 3.0 and 8.0. The other two worlds pass. This confirms the miss the owner accepted at Gate B on new seeds. These are full three-score spreads, not 10d's isolated increments.
-- **Compared with vanilla.** With wind off, Local Weather's rain already changes turbine energy by a median +2.46% (up to +5.93%). Balanced therefore spans −3.48% to +11.36% against absent, and Extreme −11.19% to +22.92%. The paired ceiling holds by its definition. Even so, "vanilla with a 10% flavour" is beaten by up to 11.4% at one site, counting the weather.
-- **Reliability bands.** The recommendation to omit them stands, because omitting is the roadmap default. The test is weak, though. The predictor uses the measured annual change as its input and scores quadrum results against an annual prediction. That shows this predictor fails, not that bands can't work.
-- **Coverage gaps not listed in the handoff.** Only 1 of 25 sites is southern. Every strong monsoon fixture sits near 18°N with Exposure 1. DBH and VFE used one world. VFE Power ran its 1.6 assembly on 1.7.
-
-**Gate C recommendation (the owner decides).** Keep wind speed, once the regression below passes. The direct cost is about 0.3% of a tick and allocates nothing. The effect is modest at Balanced: median +2%, a −3.9% to +5.4% range in changing weather, and a quadrum swing of about 3 points at monsoon sites. Batteries are where players will notice it most. At Realistic and Extreme it is clearly noticeable. The owner has already moved larger effects to storms. The hook stays dormant until the owner decides.
-
-**Before Gate C.**
-1. Rerun `core/wind-hook` windowed at least 5 times. If "Expected regional wind inputs" comes back, find when `PlanetsmithClimateCache` becomes valid after a new game and fix the readiness order before turning the hook on.
-2. Add the missing run record to Antigravity's section: 15 launches and 9 failures with their causes.
-3. Optional: check `SimulateBattery` against a live PowerNet shortfall at one site before quoting shortfall hours to players.
-
-<a id="10e-wind-hook-rerun"></a>
-##### 10e · Before Gate C, item 1 · 5/5 passed · 17 December 2026 · Codex
-
-“Expected regional wind inputs” from `pickle-ndovs7ns` **did not reproduce**. Each windowed RimWorld 1.7.5041 rev1065 process passed the single scenario on its first attempt, including both strengths and save/reload. All five exited 0 with no skips, flakes, logged errors or exceptions. The original failure does not distinguish an unavailable root surface from an invalid climate cache. These runs cannot establish its cause.
-
-- Ran `zsh .local/wind/10e-rerun/run.sh core/wind-hook core/wind-hook core/wind-hook core/wind-hook core/wind-hook` at `ef8b5a3`. The local copy of the 10e balance launcher retained its Workshop links and skipped unrelated profile copies. Game arguments matched the failed launch except for fresh report paths (`wind-hook.feature`, fast, seed 5122, 25 minutes, 1200 seconds per scenario).
-- Unchanged `.local/wind/core` order was Harmony → Core → Planetsmith → RimLogging → Pickle → Local Weather, no DLC. World `local-weather-parity-beta`, 30% coverage, normal rainfall and temperature, tile 53393. Steam API initialization warned on all five reruns, unlike the original launch. Planetsmith loaded and Local Weather initialized once per process.
-- Under `.local/wind/10e-rerun/pickle/`, see `stdout.log` and `pickle-reports/summary.json` in `pickle-njpe83ha`, `pickle-6xdjdrij`, `pickle-m55amdbu`, `pickle-f3_rfuik` and `pickle-k970ukyq`.
-- Only this plan and `CHANGELOG.md` changed in Git. No runtime or test changes. Wind remains dormant. The separate run-record follow-up (item 2) remains open. Gate C belongs to the owner.
-- *Note added by Claude at Gate C:* Antigravity closed item 2 later the same day in `e3bf496`.
-
-##### Gate C · decided · 17 December 2026 · owner
-
-**Wind speed: kept.** The owner accepted [Claude's recommendation](#review-of-10e--measurements-accepted-one-regression-flake-to-close-before-gate-c--17-december-2026--claude). The direct hook cost is about 0.3% of a one-map tick with no allocation. The effect is modest at Balanced and clearly noticeable at Realistic and Extreme. Presets stay Gentle 5%, Balanced 10%, Realistic 20% and Extreme 30%.
-
-**Before Gate C, checked by Claude.**
-- **Item 1 closed.** [Five fresh windowed Core launches](#10e-wind-hook-rerun) passed. Claude read all five `summary.json` files: each 1/1, no skips or flakes.
-- **Item 2 closed.** Antigravity's run record lists all 15 launches. Two causes were checked against `messages.ndjson`: the `core/wind-hook` failure in `pickle-ndovs7ns` and the DBH pipe overlap in `pickle-tp2l86we`. The DBH run did record a message, which corrects the review.
-- **Planetsmith 2.3 note of 16 December closed.** The [1.7.5041 Core regression](#rimworld-175041-core-regression--passed--17-december-2026--claude) ran on Planetsmith 2.3.1, and every 10d and 10e run since used 2.3.1.
-
-**Accepted deferrals.**
-- **Cause of "Expected regional wind inputs" unknown.** In play the hook would fall back to neutral without a warning. 10f-1 adds a one-time warning when `TileWindFactor.TryGetScores` fails while wind is on, so a recurrence is visible in player logs.
-- **Battery model not checked against the game (item 3).** Do not quote shortfall hours to players until `SimulateBattery` is compared with a live PowerNet shortfall.
-- **Reliability bands omitted** in 10f, as the roadmap default. The 10e test showed only that its predictor fails.
-- **Monsoon spread below the bar on fresh world 02** (2.72 and 7.26 points). This repeats the miss accepted at Gate B.
-- **Whole-mod 1% tick target** is still unresolved and carries to the release gate. The gap is weather cost, not wind.
-- **Coverage gaps carried to 10g:** only 1 of 25 sites is southern, DBH and VFE Power ran on one world, VFE Power ran its 1.6 assembly, and there is no Windows run.
-
-**Next.** 10f-1 settings migration and API sample (Claude, reviewed by Codex), and 10f-2 Weather tab wind (Codex, reviewed by Claude). They may run in parallel in separate worktrees. The hook stays dormant until 10f-1 adds the settings; existing installations keep wind off.
-
-<a id="10f-1-settings"></a>
-##### 10f-1 · Settings migration and API sample · 17 December 2026 · Claude
-
-**Core passed, Codex review pending.** Branch `10f-1-wind-settings` in the sibling worktree `../planetsmith-local-weather-10f1`, from `dbef847`. Earlier groups checked first: `main` matched `origin/main`, no open PRs, Gate C deferrals recorded. Ran alongside Codex's 10f-2, which merges with this branch without conflicts in the code.
-
-**How a fresh installation is identified · owner decision, 17 December 2026.** Fresh means no Local Weather settings file and no `.rws` in the saves folder whose `<modIds>` lists `iamkifojp.planetsmithlocalweather` (with or without `_steam`). Only then does wind start on. A file without the `regionalWind` key, an unreadable settings file, or a failed check keeps it off. After deciding, the mod writes the settings file, so later versions never have to guess. Reason: RimWorld writes the file only when the settings window closes, so a missing file alone cannot tell a new player from one who never opened settings. The owner chose the save scan over treating every missing file as fresh.
-
-**Changes.**
-- [Settings](src/Settings/LocalWeatherSettings.cs): `regionalWind` (the opt-in) and `windStrength` (k), both always written. Presets set k to 5/10/20/30%, API-only to 0. The slider makes Custom. The opt-in is outside the `Preset` comparison, and `ApplyPreset`, `ResetAll`, the section reset and reloading a named preset never change it. Unreadable strengths use 10% and are clamped to 0–30%.
-- [Startup](src/Bootstrap/LocalWeatherMod.cs) runs the first-run rule once and logs the result.
-- [TileWindFactor](src/Game/TileWindFactor.cs): strength comes from settings. `Strength` remains as an unsaved test override with `ClearOverride()`. `ActiveStrength` is unchanged as the seam the hook and 10f-2 read, with API-only still 0 and no extra work when wind is off. One warning per session when a map on the root surface has no inputs, naming which check failed: root surface not found, climate cache not valid, or both (Gate C deferral). Orbit and other layers are judged by the tile's own layer and stay quiet.
-- [API](src/Api/LocalWeatherAPI.cs): `TryGetWind(Map)` returns `WindSample` with the prevailing "from" bearing and its availability, whether regional wind is on, whether the tile has regional inputs, the intended factor at the sample tick, and the observed map speed in game units. Capability bits `Wind` and `RegionalWind` are added. `ApiVersion` stays 1. An ILSpy diff of the public API types between `dbef847` and this build shows only the new method.
-- [Settings window](src/UI/WeatherSettingsWindow.cs) and [English keys](Mod/Languages/English/Keyed/LocalWeather.xml): a Regional wind checkbox, and an Advanced strength slider with a reset.
-- Tests: [settings round trips](tests/Pickle.Steps/WeatherSettingsSteps.cs) (fresh, legacy, missing key, Custom 17% and 0%, API-only, opt-in both ways through every preset and Reset All, out-of-range and unreadable strengths, the first-run rule on scratch folders including a 2,000-mod list and `_steam`), and [live settings and `TryGetWind`](tests/Pickle.Steps/WindHookSteps.cs) at every rung, Custom, API-only and opted out, with direction against Terrain's octant, and the warning's causes. Four base-wind tests now set the override to 0 explicitly, because a fresh profile would otherwise have wind on. A [hook after every scenario](tests/Pickle.Steps/WindOverrideHooks.cs) clears the override, so later scenarios read the settings again.
-
-**Checks.** Release builds of runtime, steps and ConsumerSmoke: 0 warnings. 13,810 pure checks passed. `git diff --check` clean. Windowed RimWorld 1.7.5041 rev1065, Harmony → Core → Planetsmith 2.3.1 → RimLogging → Pickle → Local Weather, seed 5122, runner `.local/wind/10f-1/go.sh`, which points the `RimWorld.app/Mods` link at the worktree and restores it:
-- `fresh/smoke` (no settings file, no saves): passed, logged `First run: Fresh`, wrote `regionalWind True`. [Report](.local/wind/10f-1/pickle/pickle-0i0ykfdg/pickle-reports/summary.json)
-- `existing/smoke` (no settings file, Core saves that list the mod): passed, `ExistingSaves`, wrote `False`. [Report](.local/wind/10f-1/pickle/pickle-d7yduteo/pickle-reports/summary.json)
-- `core/wind-hook`: passed. [Report](.local/wind/10f-1/pickle/pickle-fwyi84g5/pickle-reports/summary.json)
-- `core/settings`: the first run (`pickle-jii6v74k`) failed because a test case fed `<regionalWind>abc</regionalWind>`, and the game's own parser logs an error for that. Removed that case. The value read back was not checked. The rerun passed. [Report](.local/wind/10f-1/pickle/pickle-38s2kplm/pickle-reports/summary.json)
-- After review fixes (warning causes, override clearing, `HasRegionalInputs`), `core/wind-hook` and `core/settings` passed again: [wind-hook](.local/wind/10f-1/pickle/pickle-xa18eor2/pickle-reports/summary.json), [settings](.local/wind/10f-1/pickle/pickle-3iqif6h9/pickle-reports/summary.json).
-- No errors and no Local Weather warnings in any stdout. The Core profile's legacy settings file migrated to `regionalWind False`, and the settings test restored it exactly.
-
-**Not covered.** The warning's decision is tested, but the log line itself has not fired live, because valid climate never triggers it. The ConsumerSmoke present/absent runs were not repeated. API compatibility rests on the public-surface diff and a clean consumer build. Not run: the base-wind tests touched only by the override pin (survey, trial, atmosphere, 10e balance), because their strength was already 0. Not covered: Odyssey, Windows and the full §8 matrix, which go to 10g.
-
-**Merge note.** The code merges cleanly with `codex/10f-2`. This plan and `CHANGELOG.md` conflict, because both sections sit at the same place and the delegation rows are adjacent. Keep both sides.
-
-**Next.** Codex reviews 10f-1. Claude reviews 10f-2. Then merge both into `main`, rerun `weather-tab` with migrated and fresh settings, and the owner checks Gate D.
-
-<a id="review-10f1"></a>
-##### 10f-1 review · 17 December 2026 · Codex
-
-**Hold for a migration fix.** Reviewed `dbef847..64d16b1`. Gate C decisions and deferrals stand. GitHub listed no open PRs or recent runs. The v1 query is additive. The scenario cleanup in WindOverrideHooks clears test overrides between scenarios.
-
-[LocalWeatherSettings.AnySaveLists](src/Settings/LocalWeatherSettings.cs#L252) treats an incomplete search as proof of absence. With no settings file, this enables wind and startup writes that choice. In a temporary .NET 10 console harness using lines 199–269 verbatim, ran `DOTNET_CLI_HOME=$PWD /opt/homebrew/opt/dotnet@10/bin/dotnet run --file probe.cs` with one .rws per case. A normal modIds list containing the package returned ExistingSaves/off. EOF after `<modIds><li>ludeon.rimworld</li>`, 1,048,576 spaces before the matching entry, and a legal `<li >` opening tag each returned Fresh/on. Read XML elements within modIds and return Unknown/off if the list cannot be checked completely. Add these cases to settings and verify Unknown leaves the settings file absent.
-
-`git diff --check main` passed. Verified the linked fresh and existing smoke logs and final wind-hook and settings summaries, each 1/1. No new game launch for this review. Rerun windowed settings and first-run smoke after the fix. At integration check fresh and migrated values before weather-tab sets its 10% override. ConsumerSmoke live coverage and the release matrix remain open.
-
-
-<a id="10f-1-migration-fix"></a>
-##### 10f-1 · migration fix for Codex's review · 17 December 2026 · Claude
-
-**Fixed.** [ScanSaves](src/Settings/LocalWeatherSettings.cs) replaces the text search. It reads each save with `XmlReader` (DTD prohibited, no resolver) down `savegame > meta > modIds`, and compares each `<li>` entry's trimmed text with the package ID, ignoring case and a `_steam` suffix. There are three results:
-- **Listed:** any save lists the mod, so the installation is existing and wind stays off.
-- **NotListed:** every list was read to its closing tag and none lists the mod, so the installation is fresh and wind is on.
-- **Incomplete:** at least one list ended early, was malformed or was missing, and none lists the mod. Wind stays off and nothing is written, so the next start decides again.
-
-A whitespace gap is no longer capped, because the reader streams until the list closes. One unreadable save now keeps a no-file installation off, as the owner's rule requires when the check cannot finish.
-
-**Checks.**
-- An offline .NET 10 probe of the shipped method gave the expected result in all 13 cases: the mod second in the list, a lookalike `.consumersmoke` ID, the ID only in `<modNames>`, EOF inside the list, 1 MiB of spaces before the entry, `<li >`, an upper-case `_steam` entry with whitespace, an empty list, no `<modIds>`, non-XML, a nested element, a mix of readable and unreadable saves, and a missing folder.
-- The [settings step](tests/Pickle.Steps/WeatherSettingsSteps.cs) adds the second-entry case, Codex's three cases, a missing `<modIds>`, non-XML, and a listing save beside an unreadable one.
-- Release builds of runtime, steps and ConsumerSmoke: 0 warnings. `git diff --check` clean.
-- Windowed RimWorld 1.7.5041 on the Core order as before, first-run profiles reset to no settings file:
-  - [fresh](.local/wind/10f-1/pickle/pickle-06h0bbqj/pickle-reports/summary.json) logged `Fresh` and wrote `regionalWind True`.
-  - [existing](.local/wind/10f-1/pickle/pickle-bhd27iky/pickle-reports/summary.json) logged `ExistingSaves` and wrote `False`.
-  - New [unknown](.local/wind/10f-1/pickle/pickle-p08sam6g/pickle-reports/summary.json) profile: one save cut off after `<li>ludeon.rimworld</li>`. Logged `Unknown`, and no settings file was written.
-  - [core/settings](.local/wind/10f-1/pickle/pickle-jputygxj/pickle-reports/summary.json) passed. No errors in any of these four.
-- **One intermittent failure.** The `core/settings` launch before that pass (`pickle-rvn404t5`) failed in "presets and zero custom strengths reach the live calculations", a step 10f-1 did not change, with "Sequence contains no matching element" 1 ms in and no stack trace. The new wind step before it had passed, and the colony tiles matched the passing runs. The immediate rerun with the same build passed. Cause unknown. Watch for it at 10g.
-- The Core settings file was the same after every run.
-
-**Next.** Codex confirms the fix. Then merge both branches, apply the 10f-2 test fix, rerun weather-tab with migrated and fresh settings, and the owner checks Gate D.
-
-<a id="10f-1-confirmed"></a>
-##### 10f-1 migration review passed · 17 December 2026 · Codex
-
-Confirmed `8ccf1be`. Ran `/opt/homebrew/opt/dotnet@10/bin/dotnet run --file probe.cs` in a temporary directory with LocalWeatherSettings.cs lines 199–321 and one savegame/meta/modIds fixture per run. All six passed. EOF after the Core entry gave Unknown/off. A 1 MiB gap before the ID, a spaced li tag, a normal ID and a second-entry Workshop ID gave ExistingSaves/off. Core alone gave Fresh/on. `git diff --check a25bc50` passed.
-
-Verified the four linked passing Pickle summaries, startup logs and profile files. Unknown wrote no settings file. No new game launch. The earlier intermittent settings failure remains for 10g. Migration blocker closed. After integration check both profiles before the Weather tab test overrides strength, then proceed to owner Gate D.
-
-<a id="wind-tab-10f-2"></a>
-##### 10f-2 · Weather tab wind · 17 December 2026 · Codex
-
-**Core passed, Claude review and owner Gate D pending.** Started at dbef847 in the separate codex/10f-2 worktree. Checked §5, Gate C, the reader, factor and live patch, Git and GitHub (no open PRs or recent runs listed). Earlier decisions and Gate C deferrals stand.
-
-[WeatherTab](src/UI/WeatherTab.cs) aligns selected and pinned [wind details](src/UI/WindTab.cs) above the charts. [English keys](Mod/Languages/English/Keyed/WindTab.xml) explain turbine implications without reliability or battery estimates. Direction follows Terrain, exposure follows the saved-precision hook. Landing shows seasonal endpoints because the starting date depends on the eventual site. During play the tab also shows today's variable factor and each loaded surface map's own observed speed. No Terrain, settings, gameplay or API changes.
-
-[Tab steps](tests/Pickle.Steps/WeatherTabSteps.cs) check off, open water, missing tile, preview versus live speed and hook parity. Core 1.7.5041 rev1065, windowed 1280×820, Harmony, Core, Planetsmith 2.3.1, RimLogging, Pickle, Local Weather. Private app copy and profile in this worktree. Seed local-weather-parity-beta, normal 30% plus 100% direction globe. Balanced with test strength 10%, tiles 100797 (7.15° N, 18.66° W) and 26758 (17.52° N, 21.78° W). Commands from the worktree root:
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release -p:PlanetsmithDir=../planetsmith/Mod/1.7/Assemblies
-for feature in weather-tab wind-direction; do
-  python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game .local/RimWorld.app/Contents/MacOS/RimWorld --profile .local/core --reports .local/pickle --filter "$feature.feature" --seed 5122 --minutes 15 --scenario-seconds 600
-done
-```
-
-Release build clean, 14 English keys verified. [First tab run](.local/pickle/pickle-9jh56gtv/pickle-reports/summary.json) 1/1. Moved live speed below common rows for alignment and added the water assertion. [Final tab](.local/pickle/pickle-4puob8p5/pickle-reports/summary.json) 1/1, [screenshots](.local/pickle/pickle-4puob8p5/pickle-reports/screenshots/) at 100/125/150% comparison before and after landing. [Direction](.local/pickle/pickle-sstiw8q6/pickle-reports/summary.json) 3/3 including legacy, both hemispheres and reload. All exited 0, no skips, flakes or logged errors. Unrelated Workshop metadata and shutdown allocation warnings in stdout.log beside each report directory.
-
-**Next.** Claude reviews 10f-2 and owner checks Gate D visually. Integrate with 10f-1 on main and rerun weather-tab with migrated and fresh settings. This branch exercised the existing test strength only. Equipment, performance, Windows and DLC coverage remain with 10g.
-
-
-<a id="review-10f2"></a>
-##### 10f-2 review · passed, one integration fix · 17 December 2026 · Claude
-
-**Verdict.** Meets every 10f-2 criterion: prevailing "from" direction, live speed in game units, upwind reason (belt and open water), pinned comparison and keyed English. No reliability or shortfall figures are shown, as Gate C requires. No code defect blocks the merge. One test fix is due when it is merged with 10f-1, and four wording points go to the owner at Gate D.
-
-**What I checked.** Read `dbef847..80d019f`. The seasonal endpoints are correct: `CombineSeasonal` is linear in the phase and Monsoon's winter score is 0, so −1 and +1 give the lowest and highest factor. "Today" uses the same tick and factor as the hook, and the test asserts this against `ForMap`. Drawing reads the tile each frame but caches the text. The work is bounded: six neighbours and no heap state. Codex's reports `pickle-9jh56gtv`, `pickle-4puob8p5` and `pickle-sstiw8q6` passed with 0 errors, and the screenshots at 100% and 150% match the code. `codex/10f-2` merges into `10f-1-wind-settings` with conflicts only in this plan and `CHANGELOG.md`. In a throwaway merge of `64d16b1` and `80d019f`, runtime and steps built with 0 warnings. Windowed RimWorld 1.7.5041 on the Core profile passed [`weather-tab`](.local/wind/10f-1/pickle/pickle-jh352vqp/pickle-reports/summary.json) 1/1 and [`wind-direction`](.local/wind/10f-1/pickle/pickle-vq_3jq0l/pickle-reports/summary.json) 3/3, with 0 errors. These paths are in the main checkout. The Core settings file was unchanged afterwards.
-
-**Fix at integration.**
-1. [WeatherTabSteps](tests/Pickle.Steps/WeatherTabSteps.cs) saves `TileWindFactor.Strength` and restores it. Under 10f-1 the getter returns the settings value when no override is set, so the restore pins an override until the scenario ends. Save and restore `TileWindFactor.Override` instead. Also check, with the override cleared, that the tab follows the saved setting: off for a migrated profile, Balanced 10% when opted in. Codex's own handoff and its 10f-1 review ask for the same check.
-
-**For the owner at Gate D.**
-2. **Off text.** With 10f-1, every existing installation starts with wind off, so most current players will read "Regional wind adjustment off" with no hint where to change it. Suggest "Regional wind is off. Turn it on in Local Weather's mod settings."
-3. **Belt label from the sign alone.** The belt score passes through zero near 11°, 19°, 38° and 84°. Tiles there read "Stronger" or "Weaker wind belt" for an effect near 0%. Suggest "Neutral" below about |0.1|.
-4. **Season split for a weak monsoon.** At 31.6° N the tab shows "−1.0% in winter, +0.9% at peak monsoon" while the rain row above says "Wet and dry seasons uncertain". Suggest showing one year-round value when the two ends differ by under about 1 point. A value that rounds to zero prints as "+0.0%".
-5. **Plain words.** "Base speed" and "game units" follow the plan, but the owner wants this to read like a weather forecast at site selection. The prevailing direction also repeats Terrain's wind line, which the criteria require. Both are Gate D judgements.
-
-**Next.** Fix 10f-1 for Codex's review finding (incomplete save headers). Merge both branches, apply item 1, rerun settings, first-run smoke and weather-tab with migrated and fresh settings. Then the owner checks Gate D.
-
-<a id="10f-integration"></a>
-##### 10f integration · passed, Gate D open · 17 December 2026 · Claude
-
-**Merged on `main`.** The owner approved the merge after both reviews passed. `10f-1-wind-settings` (through Codex's confirmation `33e44b3`) and `codex/10f-2` (through `88cdd03`) were merged with `--no-ff`. Only this plan and `CHANGELOG.md` conflicted, and both sides were kept. Not pushed.
-
-**10f-2 review item 1 applied.** [WeatherTabSteps](tests/Pickle.Steps/WeatherTabSteps.cs) now saves and restores `TileWindFactor.Override` and every settings field. Before setting its 10% override, it clears the override and checks that the tab follows the saved choice. Then it checks: opted out at Extreme shows off, opted in at Balanced uses 10%, and API-only shows off.
-
-**Checks.**
-- Release builds of runtime, steps and ConsumerSmoke: 0 warnings. 13,810 pure checks passed. `git diff --check` clean.
-- Windowed RimWorld 1.7.5041 Core, run from the main checkout with its own Mods link:
-  - [core/weather-tab](.local/wind/10f-1/pickle/pickle-qwpu8ttp/pickle-reports/summary.json): migrated profile. The tab read regional wind off before and after landing.
-  - [fresh/weather-tab](.local/wind/10f-1/pickle/pickle-lslp_niw/pickle-reports/summary.json): the profile that first ran as fresh. The tab read on at Balanced 10% at both stages, and its screenshots show that.
-  - [core/settings](.local/wind/10f-1/pickle/pickle-31nuf7gy/pickle-reports/summary.json) and [core/wind-hook](.local/wind/10f-1/pickle/pickle-anizoxzy/pickle-reports/summary.json): passed.
-  - All 1/1, with no errors or Local Weather warnings. Both profiles' settings files were unchanged afterwards.
-
-**Open.**
-- **Gate D (owner).** Check the Weather tab visually and decide the four wording points in [the 10f-2 review](#review-10f2).
-- **Carried to 10g:**
-  - the intermittent `settings` failure;
-  - a live ConsumerSmoke run;
-  - the warning's log line firing live;
-  - the other wind features (touched only by the override pin);
-  - Odyssey, Windows and the full §8 matrix.
-- **Worktrees.** `../planetsmith-local-weather-10f1` and Codex's `codex/10f-2` worktree can be removed once the owner agrees.
-
-<a id="gate-d-wording"></a>
-##### Gate D wording · all four review points changed · 17 December 2026 · Claude
-
-The owner asked for all four [10f-2 review](#review-10f2) wording points to be changed. Files: [WindTab](src/UI/WindTab.cs), [English keys](Mod/Languages/English/Keyed/WindTab.xml) and [tab steps](tests/Pickle.Steps/WeatherTabSteps.cs).
-
-1. **Off.** "Regional wind is off. Turn it on in Local Weather's mod settings."
-2. **Belt band.** A score under 0.10 either way reads "Between wind belts". Otherwise "In a windy belt" or "In a calm belt".
-3. **Weak season.** One figure for the year unless winter and summer differ by at least 1 percentage point. The figure is the midpoint, which is the year's average because the seasonal term is linear in phase. Changes that round to 0.0% read "as normal". Today's line shows only with a split.
-   - At 31.6° N the two seasons still differ by 1.9 points, so the split stays. It now says "in summer" instead of "at the height of the monsoon", so it no longer contradicts "Wet and dry seasons uncertain". The rain row uses a different test (rain settings and sampling), so the wind split is not tied to it.
-4. **Plain words.**
-   - "Wind usually blows from the east", with keyed full direction names, in place of "Prevailing wind from E". The direction stays because 10f-2's criteria require it.
-   - "Wind comes in off the sea" or "Wind comes over land".
-   - "Wind 1.6% weaker than normal all year" in place of "Base speed".
-   - "Wind on the map now: 0.38 on the game's wind scale" in place of "game units".
-   - Turbine note: "Stronger wind means more power from wind turbines over a season. Calm spells and each turbine's maximum output still apply."
-
-**Checks.**
-- The tab steps compare against keyed text instead of English fragments. They add direct checks for the band, the one-point split rule with tie-free values, "as normal" rounding, unknown direction and the off message.
-- Release builds: 0 warnings.
-- Windowed Core [weather-tab, migrated profile](.local/wind/10f-1/pickle/pickle-ns9_su41/pickle-reports/summary.json) and [fresh profile](.local/wind/10f-1/pickle/pickle-7nn9elzr/pickle-reports/summary.json) passed. The fresh profile [passed again](.local/wind/10f-1/pickle/pickle-rk8osyhi/pickle-reports/summary.json) after the "in summer" change. No errors. Profile settings unchanged.
-
-**Next.** The owner checks the tab for Gate D. Simplified Chinese and Japanese follow later, per the owner's translate-last rule.
-
-##### Gate D · passed · 17 December 2026 · owner
-
-The owner checked the reworded Weather tab, using the [screenshots from `pickle-rk8osyhi`](.local/wind/10f-1/pickle/pickle-rk8osyhi/pickle-reports/screenshots/), and passed it with no changes. 10f is complete.
-
-**Carried to 10g:**
-- the intermittent `settings` failure (`pickle-rvn404t5`);
-- a live ConsumerSmoke run;
-- the missing-inputs warning firing live;
-- rerunning the other wind features, touched only by the test override pin;
-- the Gate C deferrals;
-- Odyssey, Windows and the full §8 matrix.
-
-Simplified Chinese and Japanese follow later, per the owner's translate-last rule.
-
-**Housekeeping.** The `10f-1-wind-settings` and `codex/10f-2` branches and their worktrees were removed after merging. Codex's Pickle reports from its worktree were kept under `.local/pickle/` in the main checkout, so the [10f-2 links](#wind-tab-10f-2) still resolve.
-
-**Next.** 10g regression gate (Antigravity, with Claude recording evidence and gaps).
-
-<a id="10g-regression-gate"></a>
-##### 10g · Regression gate · passed, awaiting Claude review · 17 December 2026 · Antigravity
-
-**Verdict.** Passed with zero runtime (`src/`) edits. All 5 Release builds are clean (0 warnings, 0 errors), all 13,810 pure climate checks pass, `weather_sanity.py` reproduces the baseline, both production boots without Pickle pass, and all 55 final windowed Pickle launches (out of 57 total launches, with 2 test-only bugs caught, fixed and re-verified) pass with zero unexpected errors. Awaiting Claude's review, documentation/evidence pass (`docs/API.md`, `docs/COMPATIBILITY.md`, `docs/TEST_RESULTS.md`), and **Gate E** (owner accepts Task 10).
-
-**Prerequisite check.** Tasks 01–09, 12a–12c.1, and 10a–10f (including Gates A–D) are complete and owner-accepted. `main` matched `origin/main` at `cf73839`, `gh pr list --state open` listed no open PRs, 10f branches and worktrees were removed, and the owner's two untracked design files remain untouched.
-
-**Test-only changes (zero `src/` edits).**
-- [WeatherSettingsSteps.cs](tests/Pickle.Steps/WeatherSettingsSteps.cs): added a `UnityData.IsInMainThread && PlanetsmithClimateCache.IsValid && Find.Maps.Count == 3` precondition in `CheckTuning` to diagnose any recurrence of `pickle-rvn404t5`.
-- [ReleaseMatrixSteps.cs](tests/Pickle.Steps/ReleaseMatrixSteps.cs): added Odyssey orbit and pocket regional-wind neutrality (`!TryGetWind`, `ForMap == 1f`, `MissingInputsReason == null`, live `WindManagerTick()`) to `AssertOrbitAndPocketNeutral`; updated `ApplyStudyPreset` to include `WeatherCapabilities.Wind` and active `RegionalWind` (test-only fix after `pickle-xune1wc3`).
-- [wind-hook.feature](Mod/Pickle/Features/wind-hook.feature) and [WindHookSteps.cs](tests/Pickle.Steps/WindHookSteps.cs): added a second `@wind-hook` scenario verifying multiple surface maps, disabled wind (`RegionalWind = false` bit-for-bit vanilla), and world switching (`local-weather-10g-switch`).
-- [WindTrialSteps.cs](tests/Pickle.Steps/WindTrialSteps.cs): moved `TileWindFactor.Strength = 0f` before sampling `control` so the prototype test stays neutral on fresh profiles where regional wind defaults on (test-only fix after `pickle-0uz87mri`).
-- [OptionalClimate.cs](tests/ConsumerSmoke/OptionalClimate.cs): kept the existing v1 `OptionalClimate.AnnualRainfall` binding unchanged and added an isolated `[MethodImpl(MethodImplOptions.NoInlining)]` `OptionalWind` binding checking `WeatherCapabilities.Wind | RegionalWind` and `TryGetWind`.
-- [ReleaseBenchmarkSteps.cs](tests/ConsumerSmoke/ReleaseBenchmarkSteps.cs): added `TryGetWind` verification to `AssertLocalWeatherOnMaps` (add-to-save) and `AssertClimateUnavailableOnMaps` (legacy Core-only save, ticking `WindManagerTick()` twice so the one-time missing-inputs warning fires live once).
-
-**Environment & builds.** macOS arm64, RimWorld `1.7.5041 rev1065` (windowed `1280×820`), Harmony `3.0.5.0`, Planetsmith `2.3.1` (`3773634615`), RimLogging (`3733484696`), Pickle (`3791648678`), seed `5122`. All 5 Release projects built with `/opt/homebrew/opt/dotnet@10/bin/dotnet` (`--disable-build-servers`): 0 warnings, 0 errors. `Mod/1.7/Assemblies/` contains only `LocalWeather.dll`. All 10g profiles and artifacts are isolated under `.local/wind/10g/`, leaving prior `.local/wind/10a`–`10e-balance` evidence untouched. Verified zero leftover temporary symlinks in `RimWorld.app/Mods/` after completion.
-
-**Key 10g results.**
-- **Production boots without Pickle (`.local/wind/10g/prod_boot.py`):** `prod-control` (0 inits, 0 errors) and `prod-fresh` (1 init, `First run: Fresh. Regional wind is on.`, `<regionalWind>True</regionalWind>` written, 0 errors).
-- **First-run migration & 5× `settings.feature`:** `first-fresh` (`pickle-ihrkhsvi`) wrote `<regionalWind>True</regionalWind>`, `first-existing` (`pickle-71v88g9j`) wrote `<regionalWind>False</regionalWind>`, `first-unknown` (`pickle-cf8h9_z_`) left the settings file absent. Five consecutive fresh launches of `core-fresh/settings.feature` (`pickle-pqelql8o`, `pickle-zln4vd23`, `pickle-iydt3u37`, `pickle-mbzw1fxz`, `pickle-lu8wfdat`) passed **5/5** with 0 intermittent failures.
-- **Core full regression & migrated Weather tab:** 11/11 Core suite (`pickle-63_u5943`), `season-notices` 3/4 with 1 expected skip (`pickle-xittio36`), `wind-hook` 2/2 (`pickle-hzefl0nf`: multi-map `tile 53393 (1.0115) vs tile 0 (0.9577)` and world-switch `tile 0 (1.0109)`), `wind-direction` 3/3 (`pickle-q9hb32tg`), `wind-cost` 1/1 (`pickle-jkv4b5ob`: 0 B allocated across all 24 batches; ~4.6 ns/call off, ~52 ns/call at 10% and 30%), `@weather-fixtures,@wider-presets` 2/2 (`pickle-5rdjqncq`, after fixing `ApplyStudyPreset` from `pickle-xune1wc3`), and `core-migrated/weather-tab` 1/1 (`pickle-4mikfn6m`).
-- **Override-pinned wind features (Gate D carried item):** `wind-trial` 1/1 (`pickle-bcpvp1l1`, after fixing pin order from `pickle-0uz87mri`), `wind-survey` 3/3 (`pickle-lcemogr6`), `ao/wind-atmosphere` 1/1 (`pickle-4tz66cfn`), `@wind-10e-balance` 1/1 (`pickle-5_v12utt`), `dbh/@wind-10e-dbh` 1/1 (`pickle-3v2vm02s`), and `vfepower/@wind-10e-vfe` 1/1 (`pickle-wpqclb6k`).
-- **Independent `ConsumerSmoke` (Gate D carried item):** `consumer-present` 1/1 (`pickle-1cnzgapr`) and `consumer-absent` 1/1 (`pickle-ws7vhxxt`) passed with both v1 `OptionalClimate` and `OptionalWind`.
-- **§8 Settlement parity (including Planetsmith - Settlements Addon `3856908241`):** All 8 launches (`pickle-0ce8qsr9`, `u7qocc06`, `0_p627ie`, `5age65v5`, `sfq9bo31`, `vx1roxlh`, `nm89fpxw`, `v35itv6s`) and all 5 `compare_parity.py` comparisons passed **100% bit-for-bit** across Core, Location Matters (default and zeroed `TemperateForest`), and Planetsmith - Settlements Addon 1.0.1 (`npc=94/95/101`, `dayNightChange=1.046`, Regional Wind ON).
-- **§8 Save lifecycle & live missing-inputs warning:**
-  - `legacy-core` (`pickle-q73lxc6w`) → `legacy-continue` (`pickle-v46vggw8`): neutral modifiers and `TryGetWind` (`HasRegionalInputs == false`), and the one-time warning `[Planetsmith Local Weather] Regional wind has no inputs for surface tile 0: Planetsmith climate cache not valid.` fired **exactly once** in `stdout.log`, 0 errors.
-  - `perf-absent` (`pickle-ulq4cp66`) → `add-to-save` (`pickle-iw1n2z75`): `rain=True, fog=True, temperature=True, windActive=True` across all 3 maps before and after reload.
-  - `removal-present` (`pickle-q1y39cri`) → `removal-absent` (`pickle-k5hy55mp`): save XML `local-weather-removal.rws` references `iamkifojp.planetsmithlocalweather` ONLY in `<modIds>` (zero custom components or saved wind state); continuation passed with 0 errors.
-  - `lm-present` (`pickle-jyzpuubb`) → `lm-absent` (`pickle-jatgvogw`) and `odyssey-fresh` (`pickle-0mg2rruf`, orbit & pocket wind neutral with **0** missing-inputs warnings) → `odyssey-absent` (`pickle-d_mox0va`): all passed with 0 errors.
-- **§8 DLC matrix (fresh profiles, Regional Wind ON):** Odyssey 5/5 (`pickle-8_i6o223`), Anomaly 2/2 (`pickle-3mqtv4fn`), All 5 DLCs 3/3 (`pickle-bi896bc8`), Royalty-only 3/3 (`pickle-5sved7zc`), Ideology-only 3/3 (`pickle-k9jk2ug5`), Biotech-only 3/3 (`pickle-qax7qp5_`).
-- **§8 Third-party compatibility & incompatible notices:** `incompat-ao` 1/1 (`pickle-mubvrbtt`), `incompat-seasonal` 1/1 (`pickle-viba62k4`), `core-fresh/incompatible-mods` 1/1 (`pickle-c8int8il`), `dbh` 5/5 (`pickle-1lmbl_q4`), `lm-dbh` 4/4 (`pickle-zl9_lds3`), `custom-pack` (Alpha Biomes + Weather Reimagined) 2/2 (`pickle-djxqfktf`), `pw` 1/2 with 1 expected skip (`pickle-924sxwh6`), `da` 1/2 with 1 expected skip (`pickle-tll92q9q`).
-
-**Complete Pickle launch record (57 launches: 55 passed, 2 test-only failures fixed and re-verified).** All directories under `.local/wind/10g/pickle/`:
-- Failed attempts (2): `pickle-xune1wc3` (`core-fresh/@weather-fixtures,@wider-presets`: `ApplyStudyPreset` expected pre-10f `WeatherCapabilities` without `Wind|RegionalWind`, fixed in `ReleaseMatrixSteps.cs`, rerun `pickle-5rdjqncq` passed 2/2); `pickle-0uz87mri` (`core-fresh/wind-trial.feature`: `WindTrialSteps.Measure` pinned `TileWindFactor.Strength = 0f` after sampling `control`, fixed in `WindTrialSteps.cs`, rerun `pickle-bcpvp1l1` passed 1/1).
-- Passing launches (55): all 55 listed above exited 0 with 1 Local Weather init on every present profile (0 on absent/legacy-core/perf-absent) and 0 unexpected errors.
-
-**Explicitly skipped runs (1-line reasons):**
-- `wind-energy.feature` (`10d` / `@wind-monsoon`): untouched by 10f-1 override pin; Gate B measurements accepted and live parity covered by `wind-hook.feature`.
-- `wind-ticks.feature`: Codex's 10e warmed whole-tick series already established repeat noise > 1% and Gate C deferred the whole-mod 1% target; 10g re-verified direct hook ns/call and 0 B allocation via `wind-cost.feature`.
-- `@weather-matrix` (R1b) & `survival-paired.feature` (R3b): `WindSpeedPatch` does not touch `CurrentWeatherCommonality` or `OffsetFromSunCycle`; live odds, tropical separation, and hourly farming were re-verified via `weather-odds`, `live-weather`, `landing-and-weather`, `daily-temperature`, `@weather-fixtures`, and `@wider-presets`.
-- `@real-pointer` (`--mode watch`): takes over OS cursor; Terrain, Weather tab, and HUD readouts are covered by `landing-and-weather`, `terrain-weather-line`, and `weather-tab`.
-- `Tilt the Planet!` (`3520836521`): not installed in Workshop on this Mac (previously verified bit-for-bit on 2.2.0 in Task 09; `WindSpeedPatch` does not touch `OffsetFromSunCycle`).
-- Windows automated run: macOS arm64 only.
-
-**Remaining gaps & next action.** Gaps carried forward: Windows automated run, `Tilt the Planet!` (uninstalled locally), whole-mod 1% tick target (deferred at R5/Gate C), offline battery shortfall model (unverified live; omitted from UI), 10e single-world DBH/VFE & 1/25 southern site & VFE Power 1.6 assembly on 1.7 (carried from Gate C), `docs/API.md` needing `TryGetWind` / `WindSample` / `WeatherCapabilities.Wind|RegionalWind` documentation, and Task 13 translations (Simplified Chinese and Japanese). **Next:** Claude reviews 10g evidence, updates `docs/API.md`, `docs/COMPATIBILITY.md`, and `docs/TEST_RESULTS.md`, and presents **Gate E (owner accepts Task 10)**.
-
-<a id="review-of-10g"></a>
-##### Review of 10g · accepted, ready for Gate E · 18 December 2026 · Claude
-
-**Verdict.** The 10g evidence holds. Claude read all 57 `summary.json` files and the counts match the record: 55 passed, and the 2 failures were test assumptions, fixed and passed on rerun. The 3 skips are the expected ones (Dynamic Atmosphere and Predictable Weather scenarios that need the other mod, and the permanent-weather case). No passing run logged a Local Weather error. The warnings that matched an error search come from the two tests that break the weather and temperature hooks on purpose to check they switch off safely. The missing-inputs warning appears once in `legacy-continue` and not at all on the Odyssey orbit and pocket maps. Claude rebuilt the three Release projects (0 warnings) and reran the 13,810 offline checks and `weather_sanity.py`. All passed, and `git diff --check` is clean. 10g changed no `src/` code. The new `@wind-hook` scenario restores settings through the existing before and after hooks, so a failed step can't leave a profile changed.
-
-**Test points fixed in this review.**
-1. **The optional wind binding now reads real maps.** Before, the consumer test checked only the capability flags and a null map through `OptionalWind`. [ReleaseBenchmarkSteps](tests/ConsumerSmoke/ReleaseBenchmarkSteps.cs) now reads every map through it and requires the same factor as `TryGetWind`. On the old Core-only save it must read 1.
-2. **The preset check no longer trusts the API's own input.** [ApplyStudyPreset](tests/Pickle.Steps/ReleaseMatrixSteps.cs) used to expect `RegionalWind` from `TileWindFactor.ActiveStrength`, the same value the API reads, so it could not catch a wrong flag. It now works it out from the saved wind choice, the strength, any test override and whether the hook is installed.
-
-**Reruns after the fixes.** Release builds 0 warnings. Windowed, saves recopied from their source profiles first:
-- [`legacy-continue`](.local/wind/10g/pickle/pickle-glszip2h/pickle-reports/summary.json) 1/1, missing-inputs warning exactly once;
-- [`add-to-save`](.local/wind/10g/pickle/pickle-r7qwl4p6/pickle-reports/summary.json) 1/1, rain, fog, temperature and wind active;
-- [`core-fresh` weather fixtures and wider presets](.local/wind/10g/pickle/pickle-07v9im91/pickle-reports/summary.json) 2/2, with `RegionalWind` expected and seen in 9 preset checks and absent in the 4 API-only ones.
-
-No errors, and no leftover mod links. The consumer present and absent runs were not repeated because `OptionalClimate.cs` did not change.
-
-**Documents.** [API](docs/API.md) now covers `TryGetWind`, `WindSample`, the `Wind` and `RegionalWind` flags, the timing table and the optional wind binding. [Compatibility](docs/COMPATIBILITY.md) and [test results](docs/TEST_RESULTS.md) record the 10g matrix, the Settlements Addon and VFE Power rows, the regional wind settings and the gaps below. The 10g changelog entry was shortened.
-
-**Left open, for the owner at Gate E.**
-- **Not yet accepted:** no Windows run, and Tilt the Planet! not rerun on Planetsmith 2.3.1 (not installed here; regional wind doesn't touch the solar offset).
-- **Accepted at Gate C, still open:** the whole-mod 1% tick target, the battery shortfall model, one-world DBH and VFE Power, VFE Power's 1.6 assembly and 1 of 25 southern sites.
-- **Watched:** the one-off `settings` failure from 10f (`pickle-rvn404t5`) didn't recur in 5 launches. Its cause is still unknown, and the new precondition will say more if it returns.
-- **Push:** pushed after Gate E (see below).
-- **Later tasks:** storms (Task 11), filters, then Simplified Chinese and Japanese (Task 13). Release stays on hold.
-
-**Next.** Owner decides Gate E: accept Task 10 and the two new gaps above.
-
-##### Gate E · accepted · 18 December 2026 · owner
-
-**Task 10 accepted.** The owner accepted the [10g evidence and Claude's review](#review-of-10g). Task 10 is complete. Regional wind ships as built: presets Gentle 5%, Balanced 10%, Realistic 20%, Extreme 30%, on for new installations and off for existing ones until the player turns it on.
-
-**Accepted deferrals.**
-- **New at Gate E:** no Windows run of the Task 10 matrix, and Tilt the Planet! not rerun on Planetsmith 2.3.1 (not installed on the test Mac; regional wind doesn't touch the solar offset).
-- **Carried from Gate C:** the whole-mod 1% tick target stays inconclusive; the battery shortfall model is not checked against the game and is not shown to players; DBH and VFE Power wind checked on one world, with VFE Power's 1.6 assembly; 1 of 25 wind sites southern.
-- **Watched:** the one-off `settings` failure from 10f (`pickle-rvn404t5`), cause unknown. The precondition added in 10g reports the state if it returns.
-
-**Pushed.** At the owner's request, `main` was pushed to `origin/main` at `2e6d1dd` on 18 December 2026, including the 10g, review and Gate E commits.
-
-**Next.** Task 11 (storms) is the next task group, then filter support, then Task 13 translation. Release stays on hold.
-
-<a id="task-11-storm-roadmap"></a>
-#### Task 11 · Storm roadmap after Claude’s review · 18 December 2026 · Codex
-
-**11a active · 18 December 2026.** [Claude’s record of the owner decisions](#task-11-review-and-owner-decisions) and the [approved storm list](#task-11-storm-list) govern scope. This replaces the first proposal at `e80a25d`. The [timing and outlook decisions](#storm-timing-decisions) are approved. Remaining implementation details are proposals. Claude checked the rebuild and the owner opened 11a. Test probes only.
-
-**One release.** Include ordinary storms, winter weather, dry lightning, dust where available, settled spells, sky effects, typhoons behind a setting and Odyssey floodwater. Keep optional trials independently removable. If a required type cannot be explained by visible climate or cannot be implemented safely, withhold it and return the scope decision to the owner. Do not silently split the release. The [accepted limitations](#task-11-review-and-owner-decisions) cover hail, ice storms, freezing rain, föhn/chinook winds and landslides. No new terrain, debris physics or general building damage.
-
-##### Start with what a player can recognize
-
-Use these draft lines in 11b reports and the first tile preview. Each line needs a visible explanation and a testable local difference. Show only supported variants. Validate the map labels, signs, units, seasons and thresholds before using them. Exposure means the prevailing wind arrives across water. The track places the circulation belts. Neither indicates a moving storm by itself.
-
-| Site | Candidate Planetsmith evidence | Draft Weather tab line | What to verify |
-|---|---|---|---|
-| 1 · Afternoon thunderstorms | Warm season, humid climate, low aridity stress and local heating | “Hot, humid afternoons often end in thunder and a quick clearing.” | Rainy thunder starts by local hour, brief contrast and clearing. Test optional evening squall lines at 4b in summer, where a continental interior has warmth and moisture. |
-| 2 · Rainy season | Tuned monsoon share, coastal influence and seasonal land–sea contrast | “Moist winds bring long spells of rain in the wet season.” | Southern river coast. Distinguish bursts from steady mist and rain. Require evidence for a separate stalled-front label. Test torrential rain and both flood paths. |
-| 3 · Grey, windy rain from the sea | Bent westerlies, upwind sea and coastal exposure | “Sea winds bring grey, rainy spells here, with stronger gales in winter.” | Gradual grey onset, lingering rain and recovery. Verify winter wind before claiming gales. |
-| 4a · Snowy windward coasts | Cold seasonal temperatures, wind from open water, coastal anomaly | “Cold winds crossing the sea bring repeated snow showers.” | Gentle and hard snow bands. Withhold sea-effect attribution if open water cannot be established. |
-| 4b · Cold continental blizzards | Continentality, winter minimum, track and regional thermal contrast | “Inland winters bring sustained heavy snow, sometimes turning to blizzards.” | SnowGentle → SnowHard → eligible Odyssey Blizzard. Omit the blizzard clause on Core. Measure accumulation and travel restrictions. |
-| 5 · Dry thunderstorms | Hot inland climate, aridity, rain shadow and seasonal dryness | “Lightning near the end of the dry season can start fires before rain arrives.” | Actual dry strikes, ignitions, fire relief and worst losses. Dryness alone cannot guarantee lightning. |
-| 6 · Dust storms | Arid desert, dry upwind terrain and belt exposure | “Strong winds can sweep dust across this desert.” | Odyssey Sandstorm eligibility, visibility and duration. No dust forecast on Core. |
-| 7 · Typhoons / hurricanes | Warm ocean source, local late summer, bent trades, exposed east-facing coast and inland attenuation | “Late-summer typhoons can bring bands of heavy rain and severe winds to this coast.” | River mouth, warning, bands, core, recovery, inland weakening, water rise and optional tornado trial. |
-| 8 · Settled weather | Sheltered interior, dry belt and weak regional contrast | “Shelter favours long clear spells when turbines may slow down.” | Clear run lengths and turbine lulls. Omit the power claim if unmeasured or disabled. |
-
-**Sites and controls.** Nine colonies on one development world and the same nine roles on one untouched confirmation world, 18 total. Put at least three roles per world in the south, including 2. Require rivers at 2 and 7. Reuse the cold river at 4b for snowmelt where feasible. Fix site-selection rules before tuning. Record all nine expected outcomes at every site by season and DLC, distinguishing impossible, unlikely and coexisting types. Assert absence only where excluded. A rare vanilla draw is not evidence that a Local Weather episode occurred. Use read-only tile samples for distance, boundary and scale checks. Reuse saves across profiles. Keep §8 compatibility and lifecycle checks distinct from calibration sites.
-
-Load Planetsmith - Settlements Addon 1.0.1 (3856908241) in Task 11 profiles, including matched controls. Keep explicit addon-absent parity comparisons at the final gate. Use River and Shore overlays to locate candidates, never NPC placement to assign weather. Include a visited settlement map. No simulation on unloaded settlements. Compare Planetsmith without Local Weather, API-only, 10g behaviour with storms off and each trial. Record versions, seeds, coordinates, settings, observed hours, event counts and uncertainty. Start with §8’s 60-day smoke, then repeat seeds/years on those sites for unresolved effects. Separate forced, incident and opening periods. A deliberately staged rare event tests mechanics only.
-
-##### Work units and owner decisions
-
-One lead writes at a time on `main` under §9. The reviewer checks the scoped commit, evidence and gaps. Keep experiments in tests or dormant behind explicit trial switches. Never use a reference project as a workspace. Each gate records the owner’s choices before dependent work.
-
-| ID | Lead → reviewer | Deliverable |
-|---|---|---|
-| Before 11a | Claude → owner | Short check against the 11 decisions, timing and outlook follow-up and nine roles. Discuss unresolved choices and stop. |
-| 11a-1 | Codex → Claude | First deliver the selection/duration hook and Predictable Weather verdict. Then audit eligibility, climate sources, sky, hazards, sea flooding and SeasonalFlooding. |
-| 11a-2 | Claude → Codex | Implement both approved incompatibilities, Dynamic Atmosphere and Predictable Weather. Verify metadata, warnings and docs together. |
-| 11a-3 | Antigravity → Codex | Establish nine development fixtures, reserve the confirmation world and capture baselines. Accepted. |
-| 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A and [proportional strength](#proportional-strength). [Decisions](#temperature-decisions) and [completed review](#gate-a-review). Gate A approved on 18 December 2026. |
-| 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
-| 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
-| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
-| 11e | Antigravity → Codex | Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
-| 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
-| 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. Review any persistent state before writing it. |
-| 11g-2 | Claude → Antigravity | Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
-| 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan) after Gate E. Owner reviews each combination before the tuning freeze. |
-| 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
-| 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings, migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
-| 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [temperature whiskers](#temperature-whiskers), comparison, warnings and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
-| 11j | Antigravity → Claude | Run §8 and applicable 10g matrix once on the candidate. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
-
-##### 11a · Answer the interception question first
-
-1. **Can a scheduled stage choose an eligible weather and duration without fighting the game?** Trace the installed 1.7 opening, expiry, chooser, transition, duration draw and save paths. Identify where an episode can take over and yield cleanly without changing shared Defs, adding random draws or recursively reading patched odds. Verify that the scheduled onset can interrupt ordinary weather with a normal transition, even when the storm is shorter than the remaining weather. Test the current map and tick, initial generation thread, landing mid-event, settings changes, other Harmony owners and fail-closed fallback. Present call order and a measured timing error before selecting a hook. No shipping hook in 11a.
-2. **Predictable Weather.** The [earlier live results](#task-11-predictable-evidence) found 7.49–8.39 days of delay at the default forecast length. The queue and reload check confirmed a conflict. The owner declared Predictable Weather incompatible on 18 December 2026. No adapter project. Dynamic Atmosphere is already decided incompatible. In 11a-2 update `Mod/About/About.xml`, `src/Bootstrap/IncompatibleMods.cs`, keyed reasons, `docs/COMPATIBILITY.md` and affected profile expectations. Verify `astryl.DynamicAtmosphere` (3808191148), notice and clean controls with `incompatible-mods`.
-3. **Audit table.** For every listed weather record Core/DLC identity, actual biome and mutator eligibility, repeat limits, temperature, opening restrictions, fire relief, drought, rain lockouts, Anomaly and forced conditions. Verify ocean values, open-water evidence, saved precision and tile scale. Trace sky composition, tornado motion and damage, shuttles and gravships. Verify whether TorrentialRain spreads water from sea, river and lake separately. Check SeasonalFlooding’s river, temperature and season tests against the affected map and a different selected world tile. Record unknowns before making UI claims.
-4. **[Gate A metrics · owner decisions · 18 December 2026](#storm-gate-a).** At Balanced compare the long-run annual shares with the Weather tab, separately for rain at each site and frozen time at cold sites 4a and 4b. Both tolerances are **±5 percentage points inclusive**. A 15% estimate passes at 10–20%. No intermediate review threshold or individual-year quota. Count ordinary and scheduled time together. Use the [measurement protocol](docs/STORM_AUDIT.md#gate-a-measurement-proposal) and also report unfiltered play, §8 absent-control balance and change from 10g. This supersedes the two-point target for Task 11 only.
-
-<a id="incident-work-plan"></a>
-##### Temperature incidents within Task 11 · 18 December 2026
-
-Keep [the owner's scope](#temperature-incidents-scope). Incident strength belongs to the tile. The storm schedule never starts, delays or strengthens an incident. These assignments extend the rows above and follow the same lead and reviewer unless specified.
-
-- **11a-4 · Codex → Claude.** Replace the discarded taper in a new offline comparison. Keep the old trial reproducible. Use `tests/ReleaseChecks/temperature_extremes.py`, its tests, the [replay brief](docs/TEMPERATURE_EXTREMES.md#gate-a-replay) and local captures. Claude independently checks eligibility, controls, the weakest coast and the largest stacked drop. Return the proposed margin and any misses to the owner before 11b. No runtime edits or confirmation samples.
-- **11b · Codex → Antigravity.** Specify a pure tile query with three signed full-strength offsets and explicit unavailability. Reproduce approved cases in game-free tests. Check saved precision, wind fallback, both hemispheres and missing inputs. Draft ordinary and conditional bands in player units for the nine previews. Explain climate drivers without predicting dates or quest outcomes.
-- **11c–11g-2 · Claude → Codex for 11c.** Trace all readers of `AggregateTemperatureOffset` and parent conditions before choosing a hook. Build a test-only way to exercise approved offsets with real ramps. Prove a cold crossing changes stage eligibility while the clock advances. Keep focused overlap cases in each storm trial. If a map cannot be identified reliably, resolve that before integration.
-- **11g-3 · Antigravity → Claude.** Run the [combination matrix](#temperature-incidents-review) on development worlds with ordinary storms and typhoons available. Include allowed cold snap plus volcanic winter, protected weather, rain vetoes, sky, fire and untouched temperature sources. Separate naturally legal cases from forced probes. Compare individual and combined effects against matched controls, including actual weather, temperature, power and prepared versus unprepared losses. Record worst cases and owner decisions before 11h.
-- **11h · Antigravity → Codex.** Freeze once. Repeat the approved incident metrics on the nine held-out roles with the trial harness. Report misses and unavailable cases before Gate F. Preserve the holdout rules below.
-- **11i-1 · Claude → Codex.** Integrate the reviewed hook and independent incident setting. Scale each supported def's own ramp once, including quest starts. Preserve other contributions, sky, animal effects, letters and duration. Check opt-out, API-only, absent, missing fields, unsupported maps, world switches, two maps, reload mid-ramp and warmed cost. Cache by world and tile on demand without save data.
-- **11i-2 · Codex → Antigravity.** Compare the Weather tab, pins and tooltips with measured ordinary and conditional ranges before landing and after loading. Check unit conversion, settings, missing estimates and rounding. Explain standalone possibilities without promising a maximum under stacking. Leave quests out.
-- **11j · Antigravity → Claude.** Include live incident, quest, stack and stage checks in the single candidate matrix with §8 controls. Compare against the trial and record gaps for Gate H.
-
-##### 11b · Explain the region before scheduling events
-
-Begin with belt position, thermal suitability, moisture, exposure and local season. Compare elevation-corrected temperature and moisture contrast at one, 3, 6 and 12 normal tile widths and broad angular sectors over continents, oceans and polar regions. Bound samples, handle poles, seams, partial worlds and missing data. Avoid counting the existing monsoon rain factor twice. A pressure proxy may amplify measured differences. No independent noise, moving pressure window or previous-weather persistence model.
-
-Flatten differences and the contrast term must vanish. Remove required inputs and the dependent classification must become unavailable. Change only the scheduling seed on identical fields and no new region becomes storm-prone. Check hemispheres, neighbouring sites, saved-precision track and straight fallback, first save, reload, map order and world switching. Keep the simplest model that survives these checks and can be explained from visible overlays.
-
-**Proposed API.** Specify an additive v1 capability and map-free `TryGetStormClimate(tile, out sample)` for filters. Return stable type flags, availability, local seasonal windows and explanation codes. Distinguish climate potential, installed support and active effects. Keep dated episode windows in a separate query. Never return a guaranteed strike, flood or realized probability. Share the calculation with preview, diagnostics and live maps. Preserve existing v1 meanings, API-only observations and neutral modifiers. Benchmark bulk tile filtering separately from single-tile inspection. Avoid strings, per-tile year simulations, retained world references and unbounded sampling. Prove present/absent and older-consumer behaviour.
-
-##### 11c–11d · One regional schedule, local eligibility
-
-**Proposed schedule contract.** Every forecast or loaded map must reconstruct the same episode without replaying weather history.
-
-1. Use stable coarse source regions with a common reference longitude for local dates. Derive a bounded set of candidate windows from world seed, region, absolute date and slot using a stable hash independent of game RNG. Make the windows dense enough that climate, not the number of slots, limits how often a storm type can happen. No cooldown between episodes of any type ([owner decision](#storm-no-cooldown-decision)). Use saved-precision Planetsmith fields and seasonal phase at the source to gate candidates. A seed can choose timing only within supported climates. Freeze type, footprint, start, end, stage order and stage durations for each candidate at its reference date. Use a shared canonical source for cross-border events. Check adjacent regions and enough preceding dates for the maximum span, including year rollover.
-2. Resolve overlaps deterministically before applying a map’s conditions. Trial typhoon priority, then stronger supported episodes, with a stable ID tie-break. Keep that decision fixed for the overlap. Test nearby colonies across a boundary, opposite map load orders and unloaded intervals. Cache the immutable calculation per episode, reconstruct on demand after load, invalidate on world/settings change and measure actual lookup cost. Use absolute ticks for stage boundaries. No saved ordinary episode, random draw per tick or calendar drift from interruptions.
-3. **Local timing · owner approved.** Begin on schedule, interrupting ordinary unprotected weather through a normal transition. Never truncate weather merely because a setting was toggled. Yield immediately to forced conditions and suppress conflicting local effects. Respect tutorial, opening rules, temperature, drought, DLC vetoes, orbit and pockets. Follow the [approved wet-stage trial and hybrid temperature direction](#storm-gate-a). Keep the regional clock running. When the restriction clears, recheck eligibility and join the remaining part of the current stage. The vanilla repeat ban (no non-repeatable weather twice in a row) applies to ordinary draws only. If the current weather is already the stage's weather, continue it as part of the stage rather than skipping the storm. Skip elapsed stages and expired episodes. Outside episodes preserve 10g weather odds, draws and durations.
-4. **Wet-mix trial.** For eligible ordinary rain R and rainy thunder T and positive factor F, compare T′ = (R + T) × F × T / (R + F × T), R′ = R + T − T′ against unchanged weights in replay. Use as a candidate for planning the wet sequence only where both weights are known safely. Leave missing or zero choices alone. Test FoggyRain separately. No second live odds read assumed, no compounding inter-episode multiplier. Combined weight alone does not preserve wet hours. Keep snow independent and never create a missing DLC weather.
-5. **Evidence.** Compare ordinary roles separately before combining. Measure stage timing, missed stages, run lengths, dark daylight, longest dry spell, wet and frozen hours, dry lightning, actual ignitions and fire relief. Recalibrate `RainEstimate` for scheduled intervals plus ordinary draws. Distinguish a typical year from a dated outlook. Prove no episode side effects from opening the tab, calling the API, toggling maps or reloading. Include dual colonies, interruptions longer than the event and a live return to vanilla selection.
-
-##### 11e–11f · Presentation, wind and water
-
-**Wind and light.** Measure weather-only wind first. Rain, FoggyRain and RainyThunderstorm all have factor 1.5 in the inspected Core defs. Trial extra lulls and gusts separately, preserving Task 10 bounds unless explicitly revised, wind sources, minima and turbine caps. Compare seasonal energy, longest low-output spell, battery depletion, DBH and VFE Power. Check the southern roles directly.
-
-Trial map-local colour and overlay blends through onset, peak and clearing. Compare identical camera, weather and hour under 10g, colour only and optional functional dimming. Preserve normal lightning and other sky effects. Require unchanged sky glow, solar output and crop light for colour only. Check actual dimming separately for solar, crops, darkness and batteries. Test day/night, indoors, snow glare, game speed, eclipse, Anomaly, map switching and frame cost. Provide visual off. Owner identifies families and vanilla controls in shuffled, unlabelled clips using the same fixtures. Record mistaken identities and readability. No staged clear-map darkening based solely on risk.
-
-**Odyssey flooding.** At 2 and 7 compare eligible TorrentialRain with ordinary rain, holding the river incident out. Observe water source, spread, pawn movement and recession, including after reload. Verify sea contribution separately before calling it coastal flooding. Do not promise a surge from tide or wind. Core has no flooding. Use only the game’s flood terrains and water rules.
-
-**Separate SeasonalFlooding trial.** Two parts, [owner decision](#storm-flood-trigger-decision). First, a regional season gate on the incident’s target map in place of spring only, preserving river, temperature, storyteller, cooldown and unrelated vetoes. Second, a serious rain episode (rainy-season peak, typhoon core and other heavy-rain stages approved at Gate C) may start the game’s own river flood once on an eligible river map, decided with the episode from its seed and climate, never by a game random draw or per tick. Keep the river and −7 °C checks, which a started incident would otherwise skip. No refire gap: the only limit is no new river flood while one is still active on the map ([owner decision](#storm-no-cooldown-decision)). The storyteller’s own random river floods keep the vanilla 40-day refire. Test spring snowmelt, southern monsoon, typhoon and out-of-season controls, changing the selected world tile independently. Measure incident counts, overlap with torrential water, worst inundation and recovery. If unsafe, retain natural torrential flooding alone. Reserve the wading-through-floodwater Workshop scene for `showcase-capture` later.
-
-<a id="storm-11-cyclones"></a>
-##### 11g · Typhoons and hurricanes
-
-Follow the [16 December direction](#storm-owner-hurricanes). Establish warm ocean support and a seasonally suitable source before rolling. Trace a typical westward, poleward and eastward path from the belts. Use cross-track distance for strength, along-track distance for staggered arrival and continentality for weakening. Test near misses, islands, seams and year rollover. Derive warning, outer bands, core, optional eye near centre, rear bands and recovery on demand. No moving world-map object. Check dated outlook, arrival, departure, return and a second map. Compare Odyssey chasing and avoidance against a matched landing. Measure rain relief, losses, grounding and actual incremental energy with turbine saturation at 1.5.
-
-**Save contract.** Try stateless reconstruction first, including a repeatable outlook instead of repeated letters. Separate storm identity from one-time effects. Test saving just before and after warnings, tornado creation, map departure and reload. If necessary, propose a versioned per-save record limited to event ID, affected map identity, issued effects and expiry. Review cleanup and migration before persistence. No state for ordinary storms or saves with typhoons never enabled. The setting tooltip and Workshop text must warn that enabling typhoons can make mid-save removal unsafe. Ensure disabled-mode removal on copies, including previously enabled saves. If switching off cannot safely clear references, stop for an owner decision before claiming safe removal.
-
-**Tornado trial only.** Compare the same exposed core with and without the game’s Tornado. Require a veto on spawning **and every movement step** over mountain rock or under overhead mountain roof. Check swept paths, boundaries, reload and end of core. If vanilla movement cannot be constrained safely, reject the trial. No tornado outside the typhoon. Measure building HP, injuries, repair time, worst losses and duplicate spawns. The vanilla damage precedent does not authorize general structural damage.
-
-##### 11h–11j · Release evidence
-
-Freeze parameters before confirmation. Report per-role misses and sample sizes, including zeros, rather than averaging away failures. Retuning consumes the holdout. Record that fact before asking for further confirmation. Show typical seasons, supported variants, reasons and active windows separately in the Weather tab, pinned comparison and climograph. Verify filters can consume flags without map creation. Check settings migration, disabled behaviour, old saves, warnings, UI at 100/125/150% and English before translation.
-
-**Pickle plan.** Before every windowed batch state selected and skipped runs with reasons. Offline classification skips game launches until validating captured inputs. Use focused runs in development.
-
-| Work | Existing regressions and new evidence |
-|---|---|
-| 11a–b | `incompatible-mods`, `neighbour-mods`, `tile-climate`, `wind-survey`, `wind-direction`, `wet-world-monsoon` plus hook, queue and fixture probes |
-| 11c–d | `weather-odds`, `live-weather`, `anomaly-rain`, `daily-temperature` plus deterministic schedule, local bypass, wet/frozen and fire cases |
-| 11e–g | `wind-hook`, `wind-energy`, `wind-balance-10e`, `wind-cost`, save/DLC rows of `release-matrix` plus light, flood, gravship, tornado and 11g-3 combination checks |
-| 11h–i | `settings`, `landing-and-weather`, `weather-tab`, `season-notices`, consumer, holdout, temperature incidents and selected integration reruns |
-
-At 11j run Release builds, offline tests, `weather_sanity.py`, full §8 and applicable [10g coverage](#10g-regression-gate) once, including addon parity, save removal, API-only, multiple maps, compatibility, load order, performance and storm cases. Inspect process results, reports and logs. Record skips, failures, targeted reruns, unresolved gaps and prior wind deferrals. Update this plan, CHANGELOG, API, compatibility and test documentation per §9. Release stays on hold.
-
-<a id="task-11-review-and-owner-decisions"></a>
-##### Review of the storm roadmap and owner decisions · 18 December 2026 · Claude
-
-**Earlier task groups checked before review.** Task 10 complete and Gate E accepted. Local `main` level with `origin/main` at `e80a25d`. No open PRs, other branches or worktrees. Gate E deferrals stand as accepted. One earlier item was open: the 16 December note to revisit Dynamic Atmosphere when Task 11 starts. The owner decided it below.
-
-**Kept from the roadmap.** Every regional signal must trace back to a Planetsmith field, and seed-only signals are forbidden. The 11b falsification checks. The wet-mix formula that keeps the combined Rain and RainyThunderstorm weight. No liquid-to-snow transfer and no invented DLC weathers. Colour-only sky kept separate from functional dimming, with solar parity. The owner's blind, shuffled clip test. The cyclone rules from the [16 December owner direction](#storm-owner-hurricanes). Optional pieces can be dropped one at a time. Building damage beyond the tornado trial below stays a paper design.
-
-**Owner decisions.** Recorded by Claude from the owner's chat.
-
-1. **One complete first release.** Task 11 is not split. Ordinary storms, snow and blizzards, dry thunderstorms, typhoons and the sky work ship together in the first release. This replaces the 1.0 / 1.1 / 1.2 split in §1. Release stays on hold until Task 11, filter support and Task 13 are done.
-2. **Player experience first.** The roadmap is rebuilt from the storm list below. Each storm type must have a plain-words line for the Weather tab and site selection, from 11b onwards, not only at 11i. Any type that cannot be explained from overlays players can see is cut. Plan a storm-type query in the API now, for filter support.
-3. **Tests sized to the storm list.** One test site per storm type, 9 sites. Each site also checks the others' absence, for example no blizzards at the desert site. Several sites go in the southern hemisphere, which also closes the Gate E gap of too few southern wind sites. The same 9 site types are repeated once on a fresh world withheld from tuning, 18 colonies in all. Measure only what feeds a storm type's visible result or a §8 guardrail.
-4. **Storms are decided at the start.** When a storm episode begins, its type, length and the order of its weathers are fixed. They come from the world seed, the coarse region and the date, so nearby colonies share the storm, the Weather tab can forecast it, it costs one calculation per episode and nothing is saved. Between episodes, RimWorld chooses weather as now, with the existing seasonal odds. **§1 exception, approved:** during an episode Local Weather chooses the weather and its duration, which §1 gives to RimWorld. Forced weather, protected conditions, orbit and pocket maps still bypass. This replaces the "previous-weather bias" and "moving regional window" persistence trials in 11b and 11d. It should also remove the need for the wet-mix hook to see two weights at once; 11a-1 confirms this.
-5. **Rain drift guardrail revised by the owner, 18 December 2026.** The long-run Balanced annual rainy-time share at each site must be within ±5 percentage points of the Weather tab, inclusive. Individual years may vary freely. Gate A applies the same ±5 percentage points to frozen time at cold sites.
-6. **Typhoons and hurricanes are in.** They are part of the release, behind their own setting. **§1 exception, approved:** with that setting on, a typhoon may leave state in the save, so the mod is no longer safe to remove mid-save. With it off, removal stays safe. The setting's tooltip and the Workshop description must say so. Prefer the stateless design first, and use saved state only where it is needed.
-7. **Tornadoes during typhoons, trial approved.** In Japan tornadoes spawn inside typhoons. Trial the game's own `Tornado` during a typhoon's core on exposed maps only. It must never enter or spawn over mountain rock or under overhead mountain roof, and it is never used outside a typhoon. Measure damage, the repair burden and the worst losses against the same typhoon without tornadoes. The owner decides at the cyclone gate. This narrows the roadmap's "spawning tornadoes are outside the approved prototype" line.
-8. **Rival weather mods are declared incompatible rather than adapted.** **Dynamic Atmosphere** (`astryl.DynamicAtmosphere`, 3808191148) is now incompatible: it simulates its own atmosphere and moving hurricanes. Add it to `About.xml`, `IncompatibleMods` and [COMPATIBILITY](docs/COMPATIBILITY.md) in 11a, and rerun `incompatible-mods`. **Predictable Weather** picks weather a week ahead, so storm episodes and typhoon timing would lag. The owner declared it incompatible on 18 December after the 11a-1 reload probe.
-9. **Accepted limitations.** Ice storms, freezing rain and hail are left out because RimWorld has no such weather; revisit if the game adds one. Föhn and chinook downslope winds are left out because Planetsmith barely models the downslope effect. **Landslides** are left out: the game has no landslide, the nearest mechanic is a cave-in under unsupported mined roof, a rain-caused cave-in would be a new and harsh damage source for mountain bases, and Planetsmith has no slope or soil data at map scale to trace it to.
-10. **Flooding is in, with Odyssey.** Storms should bring water rising around pawns, not only rain falling. Use the game's own Odyssey flooding, never new terrain or water rules:
-    - **Floodwater from torrential rain.** Odyssey's `TorrentialRain` spreads temporary floodwater (`ShallowFloodwater`, `MarshFlood` and the other `Flood`-tagged terrains) from bodies of water. The rainy season and typhoons use it, so flooding follows those storms. 11a-1 verified river and lake sources. Saltwater is excluded, so do not promise a storm surge.
-    - **River floods in each region's flood season, trial.** Odyssey's `SeasonalFlooding` incident (`IncidentWorker_SeasonalFlooding`) only fires on maps with a river, at or above −7 °C, in spring or permanent summer, so it fits snowmelt rivers but not monsoon rivers. Trial letting it come in the region's own flood season: the rainy season, spring snowmelt in cold regions, and during a typhoon. **§1 exception, approved for the trial:** RimWorld owns incidents, and this steers one. The owner decides at a gate. Vanilla quirk to note: its season check reads the tile selected on the world map, not the colony's tile.
-    - **Sites.** The rainy-season and typhoon test sites must have a river, so both kinds of flooding can be measured there. No extra site.
-    - **Limitation.** Without Odyssey the game has no flooding, so Core-only players get none.
-    - **Showcase.** A river colony flooding under a heavy storm, with pawns wading through floodwater, is a planned Workshop scene. Capture it later on `showcase-capture`.
-11. **Planetsmith - Settlements Addon in the Task 11 test profiles.** The addon (3856908241, 1.0.1) places faction settlements on rivers, coasts and farmland and joins them with one road network, and its settlement parity with Local Weather already passed in 10g. Load it in the Task 11 profiles, since it is how many Planetsmith players will set up worlds. It does not pick our test sites: Local Weather only runs weather on loaded maps, never on faction settlements on the world map, and each test site is chosen by its storm type's climate. Its map mode and land classes (River, Shore) can help find river and coast sites. A faction settlement's map, when visited, gets local storms like any other map.
-
-<a id="task-11-storm-list"></a>
-**Storm list · owner approved.** These are the storm types the Weather tab names. Variants share their type's test site unless a site is listed. Odyssey weathers are used only when Odyssey is active and the weather is eligible there; 11a checks this.
-
-| # | Storm type | Variants | Where players meet it | Game weathers | Test site |
-|---|---|---|---|---|---|
-| 1 | Afternoon thunderstorms | Inland squall lines, optional: an evening line of storms with a gust front | Hot, humid tropics; squall lines in warm continental interiors | RainyThunderstorm | Humid tropical site; squall lines at site 4b in summer |
-| 2 | Rainy season | Monsoon (Singapore, South Asia) and the East Asian stalled front (Japan's tsuyu); flooding and river floods with Odyssey | Strong-monsoon coasts in the wet season; weeks of steady rain | Rain, FoggyRain, TorrentialRain (Odyssey) | Strong-monsoon coast with a river, southern hemisphere |
-| 3 | Grey, windy rain from the sea | Winter gales: the winter-strength version, with the Task 10 wind | Middle-latitude windward coasts near the storm track | Rain, FoggyRain, Overcast and Windy (Odyssey) | Windward westerly coast; gales tested there in winter |
-| 4a | Snowy windward coasts | Sea-effect snow (Japan's Sea of Japan side, the Great Lakes) | Cold-season wind blowing from open sea onto a cold coast | SnowGentle, SnowHard | Cold windward coast |
-| 4b | Cold continental blizzards | Summer squall lines from type 1 are tested here | Cold continental interiors in winter | SnowGentle → SnowHard → Blizzard (Odyssey) | Cold continental interior |
-| 5 | Dry thunderstorms | — | Hot dry interiors and the end of a dry season; lightning without rain, so a wildfire risk | DryThunderstorm | Hot dry interior |
-| 6 | Dust storms | — | Deserts | Sandstorm (Odyssey only, eligibility to be checked) | Desert |
-| 7 | Typhoons / hurricanes | Tornadoes in the core, trial only (decision 7); torrential rain and river floods with Odyssey (11a-1 ruled out sea-sourced floodwater) | Warm east-facing coasts in late summer | Warning, outer bands, core, recovery, from existing weathers | Warm east-facing coast with a river |
-| 8 | Settled weather (not a storm) | — | Sheltered interiors and dry belts; long calm, clear spells with wind lulls | Clear | Sheltered interior |
-
-**Original handoff to Codex (addressed below).** Codex rebuilds the [Task 11 roadmap](#task-11-storm-roadmap) around these decisions and the storm list, keeping the parts listed as kept, then hands it to Claude for a short check before the owner opens 11a. First actions:
-- Restate the work units and gates against the 9 storm types.
-- Give each type's Planetsmith inputs and its player-facing line.
-- Specify the storm-episode schedule (what is fixed at the start, from which inputs) and the typhoon save-state design.
-- Make the hook question and the Predictable Weather check the first deliverable of 11a-1.
-- Add the flooding audit (sea flooding, `SeasonalFlooding` timing) to 11a-1 and the river-flood trial to the work units.
-
-##### Task 11 roadmap rebuild · 18 December 2026 · Codex → Claude
-
-**Planning only.** Replaced the original proposal with the [revised roadmap](#task-11-storm-roadmap) and aligned §1, §5 and §8. Prior tasks through 10g and 12c.1 remain accepted, including the Gate E deferrals. Started at `e4fe3cc` on main, matching the remote. Checked `git status -sb`, `git log -5 --oneline`, `git ls-remote origin refs/heads/main`, `gh pr list`, `gh run list --limit 3` and main check runs. No open PRs or listed checks. Two unrelated untracked files left untouched. Compared the existing odds patch, API, incompatibility list and prior Predictable Weather evidence. Verified section links, site and assignment rows and `git diff --check`. No builds or game runs for this plan change.
-
-<a id="storm-timing-decisions"></a>
-##### Owner follow-up · storm timing and outlook · 18 December 2026 · Codex
-
-**Decisions.** Scheduled storms interrupt ordinary weather. A forced game condition takes priority for its entire duration. Apply the regional clock rule in 11c, including for permanent conditions. In 11a-1 and 11c verify Gray Pall active before onset, starting mid-storm, clearing during the event and outlasting it. Check both maps, including after reload. No competing storm sky, wind boost or new hazards on the affected map. Other maps remain on schedule.
-
-**Weather tab.** Add advance notice of upcoming ordinary episodes in broad local time windows, for example “Thunderstorms expected tomorrow afternoon.” Keep seasonal climate separate. Avoid exact times and invented forecast error. For an affected colony show when an active condition blocks the forecast and refresh on clearance. Reserve letters for exceptional hazards such as typhoons. No forecast equipment or research. Verify window boundaries, local midnight, interruption, expiry and absence of routine letters in 11i-2.
-
-**Evidence.** Checked installed RimWorld 1.7.5041 rev1065 Anomaly `GameConditions_Misc.xml` and `Weathers.xml`, and inspected `RimWorld.GameCondition_GrayPall`, `GameCondition_ForceWeather`, `GameCondition` and `WeatherDecider` via `ilspycmd -t`. Gray Pall’s game condition inherits forced weather. The decider queries all conditions affecting the map. The base condition returns no override. Planning only, `git diff --check` passed. No build or live tests.
-
-**Next · Claude’s short check.** Verify all owner decisions survived the rewrite. Focus on regional timing versus local vetoes, typhoon removal after disabling, nine-site coverage and evidence for flood claims. Record any corrections for owner discussion. Do not start 11a without the owner’s go-ahead.
-
-<a id="storm-flood-trigger-decision"></a>
-##### Short check of the rebuild · owner decisions · 18 December 2026 · Claude
-
-**Check.** Codex's rebuild (`a30b25c`, `a9236e1`) carries all eleven [owner decisions](#task-11-review-and-owner-decisions), the nine site roles and the [timing and outlook decisions](#storm-timing-decisions). Section links resolve. No open PRs. Earlier task groups have nothing open beyond the accepted Gate E deferrals.
-
-**Owner decisions.**
-1. **Our serious rain storms can always flood a river.** The storyteller is not reliable enough for this. A serious rain episode can start Odyssey's own river flood on a map with a river, without waiting for the storyteller. Which storm stages count, and the chance for each, are set at Gate C and Gate D. It is decided with the episode, from its seed and climate, with no game random draw. The game's river and temperature rules stay. The minimum gap first recorded here was replaced the same day by the [no-cooldown decision](#storm-no-cooldown-decision). This widens the §1 exception from steering the flood season to starting the event. Torrential rain floodwater stays as it is.
-2. **Squall lines move to site 4b in summer.** Site 5 is dry and squall lines need moisture.
-
-**Next.** The owner opens 11a. Codex leads 11a-1: the selection and duration hook and the Predictable Weather verdict first.
-
-<a id="storm-no-cooldown-decision"></a>
-##### No cooldowns for our storms · owner decision · 18 December 2026 · Claude
-
-**Decision.** Our storms, rain patterns, floods and typhoons happen whenever the climate makes them likely, with no cooldown between them. A rainy-season coast can flood twice in a few weeks, as stalled fronts did in Chiba. Climate sets how often an event happens, and the chance for each storm type is tuned at Gates C and D.
-
-**Why the 40-day rule was dropped.** `IncidentWorker.CanFireNow` enforces `minRefireDays` for every storyteller, Randy included; only forced incidents skip it. It is pacing for random events with no link to weather. A 40-day gap is two-thirds of a 60-day RimWorld year, far longer than real flood repeats.
-
-**Limits that remain.**
-- No new river flood while one is still active. Corrected in 11a-1. A `SeasonalFlood` schedules recession after a 240,000-tick spread period plus 240,000–360,000 ticks, roughly 8–10 days total, unless it ends early.
-- A started flood bypasses the incident checks, so 11f keeps the river and −7 °C checks itself.
-- The storyteller's own random river floods keep the vanilla rule.
-- Vanilla's "no non-repeatable weather twice in a row" applies to ordinary draws only. An episode whose stage matches the current weather continues it instead of being skipped.
-- The episode schedule must not cap frequency through a small number of candidate slots.
-
-##### 11a opened · handoff · 18 December 2026 · Claude → Codex
-
-**Owner go-ahead.** The owner opened 11a after the short check. Earlier task groups have nothing open beyond the accepted Gate E deferrals. No open PRs or other branches. `main` pushed with the rebuild, the check and the no-cooldown rule.
-
-**Codex's first action, 11a-1.** No shipping code. First deliver:
-1. The selection and duration hook: call order, where an episode can take over and yield, timing error measured.
-2. The Predictable Weather verdict.
-
-Then the audit table, including sea flooding, `SeasonalFlooding` timing and the no-cooldown rule. Hand to Claude for review.
-
-##### 11a-1 · timing probe and Predictable Weather · 18 December 2026 · Codex
-
-**In progress.** Checked §5, the odds, estimate and wind paths, Git and GitHub at `da11aeb`. Local and remote main matched, no open PRs or listed checks. Prerequisites accepted with the recorded deferrals. The owner set the Task 11 Balanced annual tolerance to ±5 percentage points per site, inclusive. §8 absent controls and Task 12b quadrum checks stay separate. No climate tuning or runtime changes.
-
-**Timing.** Inspected installed 1.7.5041 rev1065 with ILSpy. Map generation calls StartInitialWeather. Game initialization prefers Clear for 10,000 ticks, otherwise a biome entry. Later maps choose current and previous weather, then draw duration and age. Leave generation alone and evaluate the current stage on the first eligible map tick. Map ticks conditions, then WeatherManager increments age and runs weather workers, then WeatherDecider tests age > effective duration. Normally StartNextWeather chooses through tutorial, forced weather or weighted odds, calls TransitionTo and draws duration. The game saves weather identities, age, duration and rain lockout.
-
-**Candidate.** A map-scoped WeatherDeciderTick prefix at stage onset can call TransitionTo once, set duration to remaining ticks minus one and skip that call only. Leave expiry to the game. No Def edits, odds recursion or extra selection rolls. The [probe](tests/Pickle.Steps/StormTimingSteps.cs) interrupted a 10,000-tick Clear at tick 8 and yielded at 128 in both profiles, zero ticks of selection error. Workers see the change next tick. Rain intensity blends over 4,000 ticks, so this deliberately short test never reached full rain. It forces Rain for timing only. Safety and eligibility remain unproven.
-
-**Incompatible by owner decision, 18 December 2026.** Implement the declaration with Dynamic Atmosphere in 11a-2. Predictable Weather prefixes the initial, chooser and next paths. When active it supplies queued weather and duration and saves the queue per map. An injected 6,000-tick Rain left all seven entries unchanged across reload. Calling StartNextWeather then resumed Clear for 66,563 ticks as originally queued. Combined with the earlier 7.49–8.39 day lag, keeping both forecasts aligned would require rewriting the queue. No metadata change yet.
-
-**Checks.** `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` passed with zero warnings. Windowed `zsh .local/wind/10g/run.sh 'core-fresh|storm-timing.feature|1' 'pw|storm-timing.feature|0'` ran [the scenarios](Mod/Pickle/Features/storm-timing.feature) on local-weather-parity-beta, tile 33113, seed 5122. [Core](.local/wind/10g/pickle/pickle-bnai4rbz) passed one with the expected missing-mod skip. [Predictable Weather](.local/wind/10g/pickle/pickle-t7chmket) passed both. Both exited 0, no flakes or logged errors. Metadata and shutdown allocation warnings. No DLC, hazard, UI or full release matrix for this test-only experiment.
-
-**Next within 11a-1.** Verify opening and mid-event landing, generation thread, settings, fallback and competing patches, two-map Gray Pall across reload, then the eligibility, climate, sky, hazards and flooding audit before Claude review. Gate A remains open.
-
-<a id="storm-audit-handoff"></a>
-##### 11a-1 · ready for Claude review · 18 December 2026 · Codex
-
-**Decision and scope.** The owner declared Predictable Weather incompatible. Aligned the older Dynamic Atmosphere listing with its existing decision too. Updated [compatibility](docs/COMPATIBILITY.md), [audit and Gate A proposals](docs/STORM_AUDIT.md), [scenarios](Mod/Pickle/Features/storm-audit.feature), [test steps](tests/Pickle.Steps/StormAuditSteps.cs), plan and changelog. No runtime, Def or save changes. Prerequisite review above still applies. The original timing runs omitted the Settlements Addon. Repeated all timing checks with it.
-
-**Findings.** Use a map-local decider boundary, leave initialization to RimWorld and join the remaining stage on eligibility. Initial generation ran on a worker. Later homes had their own ages. Background entry, API-only, competing Harmony owner, lockout and continuation passed. On two maps a permanent Gray Pall took priority before onset and mid-stage, transitioning in 595 and 600 ticks. Reacquired maps after both reloads. Resumed only the remaining time on clearance. With a second interruption held through expiry, the other map expired on time and nothing replayed. Test window only. Repeat with production effects and schedule in 11c.
-
-**Site constraints.** Use the audit table for 11a-3. Ocean climate has seasonal air values but no verified ice-cover observation. TorrentialRain cannot seed from saltwater. Both river and lake controls spread. The river incident switched from eligible to ineligible by changing only selection from tile 45 (35.748°E 23.926°N) to 9 (17.902°W 47.347°N). Temperature floor inclusive at −7 °C. No storm cooldown, preserve the storyteller’s own 40-day rule. No unconstrained tornado. Sky, travel and damage paths inspected only. No full shoreline lifecycle, losses, visual comparison, flights, calibration or release matrix yet.
-
-**Evidence.** Mac windowed 1.7.5041 rev1065, Pickle seed 5122, Balanced, local-weather-parity-beta 30%, 75×75. Harmony, Core, optional all five DLCs, Planetsmith 2.3.1, Settlements Addon 1.0.1, optional Predictable Weather (pw), RimLogging, Pickle, Local Weather. Primary tiles 33113 (8.838°E 24.658°N), 7251 (10.176°E 11.898°S), 2240 (20.461°W 17.037°N). Local profiles copy the corresponding 10g ModsConfig and windowed Prefs with the addon inserted after Planetsmith. Commands from repository root, using the 10g runner adapted to .local/11a and only the required Workshop links.
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
-/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false
-python3 weather_sanity.py
-zsh .local/11a/run.sh 'all-dlcs|storm-audit.feature|0'
-zsh .local/11a/run.sh 'core-fresh|storm-audit.feature|2'
-zsh .local/11a/run.sh 'core-fresh|storm-timing.feature|1' 'pw|storm-timing.feature|0' 'all-dlcs|storm-timing.feature|1'
-zsh .local/11a/run.sh 'core-fresh|live-weather.feature|0' 'core-fresh|weather-odds.feature|0' 'pw|neighbour-mods.feature|1'
-```
-
-- Release build clean. [13,810 offline passes](.local/11a/pure.log), [sanity](.local/11a/sanity.log) 15.29% baseline and 14.56% trial at 1,400 mm. Initial [all DLC](.local/11a/pickle/pickle-neym6ph_) and [Core](.local/11a/pickle/pickle-47o19mxy) failed on an ambiguous test callback. Renamed it and passed [all DLC](.local/11a/pickle/pickle-6hfx9qmo) and [Core](.local/11a/pickle/pickle-93d9il0s). Strengthened the probe to advance real ticks through both forced transitions and expiry.
-- Final [all DLC audit](.local/11a/pickle/pickle-wprpyy59) 3 passed, [Core audit](.local/11a/pickle/pickle-rc8enfrv) 1 passed, 2 DLC skips. Timing [Core](.local/11a/pickle/pickle-id4xtbrt), [pw](.local/11a/pickle/pickle-owvf11i7) and [all DLC](.local/11a/pickle/pickle-539i8u79) 4 passed, 2 absent-pw skips. Zero ticks of selection error and the same seven saved queue entries.
-- [Core live](.local/11a/pickle/pickle-i94m8n6r) 2 passed including settlement, camp and 17 lightning strikes. [Core odds](.local/11a/pickle/pickle-83s6f94n) 1 passed with intentional hook failure and recovery to vanilla odds. [pw neighbour](.local/11a/pickle/pickle-2fsaq6ja) 1 passed with Dynamic Atmosphere absent, 7.07–7.72 days of lag. Across eight final launches 12 passed, 5 expected skips, no flakes, exits 0. Reviewed summaries and logs. Metadata, small-map placement, ritual precept and shutdown warnings, no unexpected errors.
-
-**Next.** Claude reviews both 11a-1 commits, then implements the two declarations and notice checks in 11a-2. Climate and wind survey regressions follow with fixtures in 11a-3 and classification in 11b. Gate A and release remain open.
-
-<a id="review-of-11a-1"></a>
-##### Review of 11a-1 · accepted with two items before Gate A · 18 December 2026 · Claude
-
-**Scope.** `a044da4` and `db31124`, against the installed 1.7.5041 decompile in `.local/11a`, `pw.cs`, the eight final run logs and both step files. Steps build with zero warnings and 13,810 offline checks pass on rerun. Final runs: 12 passed, 5 expected skips, no errors or exceptions in the logs. The owner opened 11a-2 after this review.
-
-**Confirmed.** Map tick order and the minus-one duration (age increments before the strict `>` test). Predictable Weather patches StartInitialWeather, ChooseNextWeather and StartNextWeather but not WeatherDeciderTick. TorrentialRainFlood excludes `Saltwater` bodies (logged: ocean `Saltwater` no flood, river and lake `Freshwater` one wet neighbour each). SeasonalFlood runs 240,000 ticks of spread plus start delay, then 240,000–360,000 held, so roughly 8–10 days. Gray Pall took over in 595 and 600 ticks. Selected tile 9 against river tile 45 reversed flood eligibility, −7 accepted and −7.01 rejected. Regional-clock joining is stateless: background landing, clearance after reload and an outlasted stage that never replays all passed. A continuing same-weather stage keeps its age.
-
-**Before Gate A selects a hook (back to Codex).**
-- **A. Early expiry and rejoining.** Vanilla quarters the effective duration for a large fire, unsuitable temperature and, with Anomaly, `BrightnessChanging`. The probe's join check vetoes the first two but not brightness. If the shipping prefix rejoins every eligible tick, vanilla would end the stage and the hook would restart it, repeatedly. State when the join check runs and whether a stage ended early by vanilla may rejoin, then probe one stage cut short.
-- **B. Wet-mix confirmation.** Decision 4 says 11a-1 confirms the wet-mix hook no longer needs two weights at once. Not yet answered.
-
-**Carried to 11c, not blocking.** The prefix skips the original decider call at onset, which appears unnecessary because age is 0 after TransitionTo; prefer a non-skipping prefix if equivalent. Interrupting mid-blend, including just after Gray Pall clears, discards the previous blend; compare visually. The competing-owner veto disables storms when any mod patches WeatherDeciderTick: cache it and list it as a known limitation. The shipping join check must include the tutorial veto the audit names.
-
-**Corrected here.** The [weather mods survey](docs/WEATHER_MODS_SURVEY.md) still called Predictable Weather and Dynamic Atmosphere compatible; it now points to the 18 December decisions.
-
-<a id="11a-2-incompatibilities"></a>
-##### 11a-2 · Dynamic Atmosphere and Predictable Weather declared incompatible · passed · 18 December 2026 · Claude
-
-**Done.** [About.xml](Mod/About/About.xml) lists `astryl.DynamicAtmosphere` and `Mlie.PredictableWeather` under `incompatibleWith`, and the description now lists all five incompatible mods with a reason each. [IncompatibleMods](src/Bootstrap/IncompatibleMods.cs) has both in its table with keyed reasons `LocalWeather_IncompatibleDynamicAtmosphere` and `LocalWeather_IncompatiblePredictableWeather`; the log warning now says "replace, stack on or delay". The [Pickle step](tests/Pickle.Steps/IncompatibleModsSteps.cs) expects both. [COMPATIBILITY](docs/COMPATIBILITY.md#incompatible-mods) no longer says the warning is pending. Comment corrected: the notice lists mods in installed-mod order, not load order. English only; translations follow at release. Gameplay unchanged.
-
-**Checks.** Clean Release build of runtime and steps, zero warnings. 13,810 offline checks passed. Windowed Mac 1.7.5041 rev1065, Pickle seed 5122, Planetsmith 2.3.1 with Settlements Addon 1.0.1, `zsh .local/11a/run.sh` with Dynamic Atmosphere (3808191148) added to its links. New local profile `incompat-new` is the 11a `pw` profile with `astryl.dynamicatmosphere` before Predictable Weather.
-
-- [Both mods](.local/11a/pickle/pickle-mqkffq15): one warning and one notice naming both, with each reason ([screenshot](.local/11a/pickle/pickle-mqkffq15/pickle-reports/screenshots/manual--incompatible-notice--step0.png)).
-- [Predictable Weather alone](.local/11a/pickle/pickle-69ycv47o): one notice naming it. [Core control](.local/11a/pickle/pickle-onkymcjw): none.
-- [Predictable Weather `neighbour-mods`](.local/11a/pickle/pickle-fg0k9pba): 1 passed, 1 expected skip, with the notice present at launch. Lag 8.19 days.
-- Four launches, all 1/1 or with the expected skip, exit 0, no flakes, no logged errors.
-
-**Skipped and why.** Atmosphere Overhaul and Seasonal/NPS profiles: their table rows and detection code are unchanged and passed at 10g. Dynamic Atmosphere alone: detected in the combined run by its own table row. **Gaps.** Mac only. Earlier Dynamic Atmosphere results (`da` profile) were not rerun.
-
-**Next.** Codex reviews 11a-2 and takes back [review items A and B](#review-of-11a-1). Then 11a-3 fixtures with Antigravity, and Gate A.
-
-<a id="review-of-11a-2"></a>
-##### Review of 11a-2 · accepted · 18 December 2026 · Codex
-
-Reviewed `e40351e`. Only this plan changed during review. Both installed Workshop IDs match About.xml and the runtime table. The English keys, description and compatibility guide agree. No blocking findings. The Pickle step uses the production formatter for its expected text, so swapped reason keys could pass. The [combined screenshot](.local/11a/pickle/pickle-mqkffq15/pickle-reports/screenshots/manual--incompatible-notice--step0.png) independently confirms both reasons.
-
-Reran `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` (runtime and steps, zero warnings or errors) and `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore` (13,810 passed). Inspected the four [linked Mac reports and logs](#11a-2-incompatibilities) without relaunching. Four passed, one expected skip, no flakes. One notice with both mods, one with Predictable Weather alone, none on Core. Dynamic Atmosphere alone remains untested for this change. `gh pr list` and `gh run list --limit 3` returned no entries.
-
-Next, Codex investigates [early expiry and wet mix](#review-of-11a-1) before Gate A. 11a-3 remains with Antigravity.
-
-<a id="11a-3-fixtures"></a>
-##### 11a-3 · ready for Codex review · 18 December 2026 · Antigravity
-
-**Prerequisite check.** Tasks 01–09, 12a–12c.1, and 10a–10g (Gates A–E) are complete and owner-accepted with recorded R5 and Gate E deferrals. `11a-1` (`ab20163`) is accepted with two open items before Gate A (Codex: early expiry/rejoining and wet-mix confirmation); `11a-2` (`d4c0772`) is accepted by Codex with no blocking findings. `main` started at `d4c0772` (5 ahead of `origin/main`), no other branches or worktrees, two unrelated untracked owner files untouched. `gh` is blocked in sandbox; Codex confirmed empty `gh pr list` and `gh run list --limit 3` at `d4c0772`.
-
-**Deliverables (zero `src/` edits).** Added [docs/STORM_FIXTURES.md](docs/STORM_FIXTURES.md), shared [StormFixtureBaseline.cs](tests/ReleaseChecks/StormFixtureBaseline.cs), [analyze_storm_fixtures.py](tests/ReleaseChecks/analyze_storm_fixtures.py), present [StormFixtureSteps.cs](tests/Pickle.Steps/StormFixtureSteps.cs) and [storm-fixtures.feature](Mod/Pickle/Features/storm-fixtures.feature), and absent [StormFixtureAbsentSteps.cs](tests/ConsumerSmoke/StormFixtureAbsentSteps.cs) and [storm-fixtures-absent.feature](tests/ConsumerSmoke/Mod/Pickle/Features/storm-fixtures-absent.feature).
-- **Development world:** `local-weather-11-dev` (50% coverage, Normal settings, Planetsmith 2.3.1 + Settlements Addon 1.0.1, `Rand.PushState(5122)`), chosen after 30% worlds (`local-weather-parity-beta` and `local-weather-11-dev`) had `0` strict southern river-coast `TorrentialRain` candidates for role `2`. All 9 roles passed strict saved-precision rules with 6 southern roles (`1, 2, 3, 4a, 4b, 8`) and 3 northern roles (`5, 6, 7`), identical biomes across `all-dlcs` and `core`, zero quantized reload drift, and max `TileRain` first-save drift `0.011 pp` rain / `0.0045 pp` snow.
-- **Reserved confirmation world:** `local-weather-11-confirm` (50% coverage, identical settings) — **untouched and withheld until 11h**.
-- **Baselines (100 controlled local years/site):** `all-dlcs` and `core` across `absent`, `api_only`, and `balanced_10g` (Regional Wind 10%, storms off), all measured post-reload. `TileRain` vs `balanced_10g` rain error is **−0.64 to +0.20 pp** (limit ±5 pp) and snow error is **−0.71 to +0.52 pp** (proposed limit ±2 pp, SD `4.36–4.97 pp`). Absent vs API-only matched **bit-for-bit (`0` tick diff, `0` start diff)** on all 9/9 sites in both `all-dlcs` and `core`. Reusable 9-colony absent saves written to `.local/11a/saves/lw-11a-dev-{all-dlcs,core}.rws`. Visited surface NPC settlement verified (`tile 923` on `all-dlcs`, `tile 1440` on `core`; `248` other surface NPC settlements unloaded).
-
-**Checks.** Clean Release builds of `LocalWeather`, `LocalWeather.Steps`, and `LocalWeather.ConsumerSmoke` (0 warnings, 0 errors; `Mod/1.7/Assemblies/` contains only `LocalWeather.dll`). `Climate.Tests` `13,810 passed, 0 failed`; `weather_sanity.py` `15.29%` baseline / `14.56%` trial at 1,400 mm; `analyze_storm_fixtures.py` exit 0. Windowed macOS arm64 `1.7.5041 rev1065`, Pickle seed `5122`, Settlements Addon `1.0.1`:
-- Earlier discovery/fix/superseded launches (6): `pickle-j84ir1lx` (failed on `NaN` JSON serialization in discovery, fixed), `pickle-ierr5vv3` (30% discovery passed, role 2 pool 0), `pickle-fr7ltg_o` (50% discovery passed, all 9 roles found), `pickle-32vvyw03` (failed in `CheckVisitedNpcSettlement` on an Odyssey orbital platform, filtered to surface layer), `pickle-i89j7hzq` and `pickle-envmd80t` (pre-reload absent runs, superseded by post-reload absent runs for exact parity).
-- Final 8 launches (12/12 scenarios passed, 0 failed, 0 skipped, 0 flaky, 0 errors, exact init counts):
-  - `all-dlcs/storm-fixtures` ([pickle-4xdf7ste](.local/11a/pickle/pickle-4xdf7ste)), `core-fresh/storm-fixtures` ([pickle-_gv5tto5](.local/11a/pickle/pickle-_gv5tto5)), `all-dlcs-absent/storm-fixtures-absent` ([pickle-vcdpqjzz](.local/11a/pickle/pickle-vcdpqjzz)), `core-absent/storm-fixtures-absent` ([pickle-38v0y_lq](.local/11a/pickle/pickle-38v0y_lq)).
-  - `core-fresh/tile-climate` ([pickle-fj79oq8g](.local/11a/pickle/pickle-fj79oq8g)), `core-fresh/wind-direction` ([pickle-e1itfy3k](.local/11a/pickle/pickle-e1itfy3k)), `core-fresh/wet-world-monsoon` ([pickle-1edw4qrj](.local/11a/pickle/pickle-1edw4qrj)), `core-fresh/wind-survey` ([pickle-0qvl2zuz](.local/11a/pickle/pickle-0qvl2zuz)).
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore -p:UseSharedCompilation=false
-/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false
-python3 weather_sanity.py
-zsh .local/11a/run.sh 'all-dlcs|storm-fixtures.feature|0' 'core-fresh|storm-fixtures.feature|0' 'all-dlcs-absent|storm-fixtures-absent.feature|0' 'core-absent|storm-fixtures-absent.feature|0'
-zsh .local/11a/run.sh 'core-fresh|tile-climate.feature|0' 'core-fresh|wind-direction.feature|0' 'core-fresh|wet-world-monsoon.feature|0' 'core-fresh|wind-survey.feature|0'
-python3 tests/ReleaseChecks/analyze_storm_fixtures.py
-```
-
-**Gaps & next.** Mac only; Core + all-DLCs only (individual DLCs covered at 10g; `src/` untouched). **Next:** Codex reviews 11a-3 and closes [11a-1 items A & B](#review-of-11a-1), then **Gate A** goes to the owner.
-
-<a id="review-of-11a-3"></a>
-##### Review of 11a-3 · changes requested · 18 December 2026 · Codex
-
-Reviewed `c361701` and `3afb960` against the [site rules](#task-11-storm-list). Only this plan changed in review. 11a-2 accepted, 11a-1 A and B remain open. `gh pr list` and `gh run list --limit 3` returned no entries. `git diff --check d4c0772` passed.
-
-Rechecked the [eight linked reports](#11a-3-fixtures) with Python json.load (12/12 passed, zero skipped or flaky). Compared all six arm files under `.local/11a/fixtures`. All 54 rows total 360,000,000 ticks each. All 18 absent/API-only pairs match across every field except Arm. Six southern sites including 2, rivers at 2, 4b and 7. No fresh game runs, Windows check or confirmation-world generation.
-
-1. [Analyzer](tests/ReleaseChecks/analyze_storm_fixtures.py) accepts incomplete or mismatched evidence. Ran `python3 tests/ReleaseChecks/analyze_storm_fixtures.py` with copied inputs in a temporary working directory. Original and three independent mutations each exited 0. In meta-core.json set Sites[0].TileId to 999 or remove the last site, or in api_only-core.json reverse the first PerYearRainShare array. Require nine unique locked role/tile pairs across metadata and all arms, matching profile/settings and complete years, and compare the paired per-seed outputs. Add negative checks.
-2. [Present runner](tests/Pickle.Steps/StormFixtureSteps.cs) uses LW_STORM_SEED and LW_STORM_COVERAGE outside discovery while writing the development constants and filenames. Restrict overrides to discovery or reject mismatches before generation. Both runners also classify every Odyssey profile as all-DLCs and everything else as Core. Validate the DLC sets before replacing baseline files.
-
-Next, Antigravity revises the fixture checks and verifies the original and negative cases. Keep confirmation reserved for 11h. Codex still owns 11a-1 A and B before owner Gate A.
-
-<a id="11a-3-revision"></a>
-##### 11a-3 revision · ready for Codex review · 18 December 2026 · Antigravity
-
-**Fixes (zero `src/` edits).**
-1. **[analyze_storm_fixtures.py](tests/ReleaseChecks/analyze_storm_fixtures.py) & [test_storm_fixtures.py](tests/ReleaseChecks/test_storm_fixtures.py):** Now enforces the exact 9 unique locked `(Code, Name, TileId)` pairs across `meta` and all three arms (`absent`, `api_only`, `balanced_10g`), validates `Profile`, `WorldSeed`, `Coverage`, `OdysseyActive`, `AnomalyActive`, `AnomalyLevel == 0`, `AmbientHorror == False`, `YearCount == 100`, `StepTicksValue == 250`, `sum(WeatherTicks) == 360,000,000`, `ForcedOrInterruptedTicks == 0`, `StartAbsTick` alignment, `TileRainSummary`, hemisphere/river invariants, and **strict field-by-field paired per-seed equality** between `absent` and `api_only` across every field except `Arm`. Added 13 unit tests in `test_storm_fixtures.py` covering the valid synthetic bundle, the real `.local/11a/fixtures` bundle, and negative mutations (including Codex's three mutations: `Sites[0].TileId = 999`, missing last site, reversed `PerYearRainShare`, plus snow/dry/quadrum/wind/thunder/DLC/tick/biome/river mismatches).
-2. **[StormFixtureBaseline.cs](tests/ReleaseChecks/StormFixtureBaseline.cs), [StormFixtureSteps.cs](tests/Pickle.Steps/StormFixtureSteps.cs) & [StormFixtureAbsentSteps.cs](tests/ConsumerSmoke/StormFixtureAbsentSteps.cs):** Added `RequireValidatedProfileTag(ctx)` checking all five official DLC flags (accepts only Core-only or all 5 DLCs; rejects mixed DLC sets before worldgen or file writes). Restricted `LW_STORM_SEED` and `LW_STORM_COVERAGE` strictly to discovery mode (`LW_STORM_DISCOVER=1`) and blocked `ConfirmWorldSeed` even in discovery mode.
-
-**Checks.** Clean Release builds of `LocalWeather.Steps` and `LocalWeather.ConsumerSmoke` (0 warnings, 0 errors). `python3 -m unittest tests/ReleaseChecks/test_storm_fixtures.py -v` passed 13/13; `python3 tests/ReleaseChecks/analyze_storm_fixtures.py` passed exit 0 on the refreshed baselines. Windowed macOS arm64 `1.7.5041 rev1065`, Pickle seed `5122`, Settlements Addon `1.0.1`:
-- Live negative runner checks (2, both failed immediately before worldgen as expected): `LW_STORM_SEED=wrong-seed` on `core-fresh` ([pickle-uf2hzkt7](.local/11a/pickle/pickle-uf2hzkt7)), temporary Odyssey-only mixed-DLC profile ([pickle-vgic0yff](.local/11a/pickle/pickle-vgic0yff), temporary profile removed).
-- Refreshed positive fixture runs (4/4 passed `1/1`, 0 errors, exact init counts, zero leftover `G11a-*` links): `all-dlcs/storm-fixtures` ([pickle-6c7msz3y](.local/11a/pickle/pickle-6c7msz3y)), `core-fresh/storm-fixtures` ([pickle-776ild7u](.local/11a/pickle/pickle-776ild7u)), `all-dlcs-absent/storm-fixtures-absent` ([pickle-bnsovdya](.local/11a/pickle/pickle-bnsovdya)), `core-absent/storm-fixtures-absent` ([pickle-c90z3u_y](.local/11a/pickle/pickle-c90z3u_y)).
-- Skipped: `tile-climate`, `wind-direction`, `wet-world-monsoon`, `wind-survey`, `incompatible-mods`, `neighbour-mods`, `storm-audit`, `storm-timing`, `Climate.Tests`, and `weather_sanity.py` (none of their files or `src/` changed; already passed at `c361701` / `11a-1` / `11a-2`).
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore -p:UseSharedCompilation=false
-LW_STORM_SEED=wrong-seed zsh .local/11a/run.sh 'core-fresh|storm-fixtures.feature|0'
-zsh .local/11a/run.sh 'all-dlcs|storm-fixtures.feature|0' 'core-fresh|storm-fixtures.feature|0' 'all-dlcs-absent|storm-fixtures-absent.feature|0' 'core-absent|storm-fixtures-absent.feature|0'
-python3 tests/ReleaseChecks/analyze_storm_fixtures.py
-python3 -m unittest tests/ReleaseChecks/test_storm_fixtures.py -v
-```
-
-**Next.** Codex re-reviews 11a-3 and closes [11a-1 items A & B](#review-of-11a-1) before **Gate A**.
-
-<a id="11a-1-followup"></a>
-##### 11a-1 A and B closed · 11a-3 revision accepted · 18 December 2026 · Codex
-
-**Prerequisites.** Reviewed `1f0a0f6`, the [four refreshed fixture reports and two expected rejections](#11a-3-revision), and reran the analyzer and 13 tests. Both findings resolved. 11a-2 already accepted. No open PRs or workflow runs returned by `gh pr list` and `gh run list --limit 3`. Prior deferrals unchanged.
-
-**Decision.** [Audit](docs/STORM_AUDIT.md) and [timing scenarios](Mod/Pickle/Features/storm-timing.feature) updated with StormTimingSteps and StormAuditSteps. The non-skipping prefix held both normal boundaries (8–128). Anomaly brightness cut a 120-tick stage at age 30. No restart during protection. One rejoin on clearance at tick 47 preserved the end at 126. No retry on weather mismatch alone. Planned Rain and RainyThunderstorm each needed only their own eligibility read. Opening thunder vetoed without substitution. Reserve the paired weights for 11d replay. No runtime or save changes.
-
-**Evidence.** Windowed macOS arm64 1.7.5041 rev1065, Planetsmith 2.3.1, Settlements Addon 1.0.1, seed 5122. Six exits 0, 12 passed, five expected skips, zero failures or flakes, one initialization each. [Timing all](.local/11a/pickle/pickle-l01c7auu/pickle-reports/summary.json) 3+1 skipped, [Core](.local/11a/pickle/pickle-9_g8n8h3/pickle-reports/summary.json) 2+2 skipped. [Audit all](.local/11a/pickle/pickle-mu_7rtsp/pickle-reports/summary.json) 3/3, [Core](.local/11a/pickle/pickle-_nnu4h51/pickle-reports/summary.json) 1+2 skipped. Core [odds](.local/11a/pickle/pickle-kl3_mglc/pickle-reports/summary.json) 1/1 and [live weather](.local/11a/pickle/pickle-pt9k4mza/pickle-reports/summary.json) 2/2. No ERROR entries. Odds deliberately logs its fallback exception. Existing dependency, small-map generation and shutdown allocation warnings remain. Release build clean, Climate.Tests 13,810 passed, sanity at 1,400 mm 15.29% baseline and 14.56% trial.
-
-```sh
-python3 -m unittest tests/ReleaseChecks/test_storm_fixtures.py
-python3 tests/ReleaseChecks/analyze_storm_fixtures.py
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
-/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false
-python3 weather_sanity.py
-zsh .local/11a/run.sh 'all-dlcs|storm-timing.feature|1' 'core-fresh|storm-timing.feature|2' 'all-dlcs|storm-audit.feature|0' 'core-fresh|storm-audit.feature|2'
-zsh .local/11a/run.sh 'core-fresh|weather-odds.feature|0' 'core-fresh|live-weather.feature|0'
-git diff --check
-```
-
-**Gaps and next.** Predictable Weather incompatible, Core lacks Anomaly and Odyssey. No repeat of unchanged fixtures, compatibility or release matrix. Windows untested. Staged brightness interpolation, no scheduled fire/temperature or overlapping protection test yet. Carry those and mid-blend visuals to 11c. Owner Gate A reviews [site rules](docs/STORM_FIXTURES.md), feasibility and [proposed limits](docs/STORM_AUDIT.md#gate-a-measurement-proposal) before 11b. Confirmation remains reserved for 11h.
-
-<a id="storm-gate-a"></a>
-##### Gate A · owner decisions · 18 December 2026 · Codex
-
-**Accepted.** Schedule rain and rainy thunder with zero selection slip on eligible loaded maps. Keep the regional clock running while a map yields to forced weather. On clearance join only the eligible remainder at the first opportunity. Never bank a missed storm. Preserve ordinary RimWorld weather, temperature checks and other protections. Test both temperature incidents and overlapping vetoes in 11c.
-
-- Keep [nine development roles](docs/STORM_FIXTURES.md) together and reserve the second planet for 11h. Use ±5 percentage points for both rain and snow as specified above.
-- Aim for ≥80% storm versus ordinary recognition and ≥70% correct storm family in shuffled unlabelled clips. Record confusion and readability for owner review. Let players reduce or disable visual effects independently of storm frequency, strength, hazards and gameplay light. Slider or checkbox remains a UI choice.
-- Balanced is the minimum active storm intensity, focused on survival and preparation. Expect disruption and meaningful losses. Compare prepared and unprepared colonies, including worst losses, repeated unavoidable deaths, collapse and destruction of prepared bases. Review numerical loss limits with paired evidence before tuning. No atmospheric storm preset for now. Consider stronger storms under the existing Extreme preset later. Retain API-only and feature-off controls.
-- Aim for <1% median simulation overhead, no new steady tick allocations and the §8 one- and three-map comparisons. Bring measured issues back to the owner, especially for typhoons.
-
-**Owner follow-up · 18 December 2026.** Approved the [wet-stage fire trial](docs/STORM_AUDIT.md#large-fires-and-temperature-incidents). The [hybrid direction](#temperature-extremes-trial) keeps the actual weather temperature limits. Check simultaneous effects during 11c.
-
-**Forecast check.** Ran `zsh .local/11a/read.sh RimWorld.IncidentWorker_ColdSnap RimWorld.IncidentWorker_HeatWave` and `zsh .local/11a/read.sh RimWorld.Planet.TileTemperaturesComp`. Compared the incident offsets with TemperatureSwingPatch, TileRain and WeatherTab. Seasonal temperature gates the incidents, their offsets affect live temperature, and the tab estimates typical climate. No live forecast accuracy claim.
-
-**Evidence.** Updated plan, storm audit and fixture limits. Inspected installed 1.7.5041 WeatherDecider, WeatherManager, WeatherEvent_LightningStrike, loaded weather rates from [all-DLC audit](.local/11a/pickle/pickle-mu_7rtsp/stdout.log) and existing WeatherOdds protection. Ran `zsh .local/11a/read.sh RimWorld.FireWatcher RimWorld.Fire RimWorld.GameCondition_ColdSnap RimWorld.GameCondition_HeatWave` and `git diff --check`. Documentation only. No new game run or measurement of net fire damage.
-
-<a id="temperature-extremes-trial"></a>
-##### Gate A · hybrid temperature trial ready for review · 18 December 2026 · Codex
-
-**Owner direction.** Keep storyteller incident selection, timing and duration. Moderate heat and cold offsets from existing geography, with ordinary variability and conditional extremes visible in the climograph. Use the normal human reference range to check mild climates. No global survivability guarantee. Temperature feasibility only, no shipping patch or UI changes. Prior 11a findings closed. No open PRs or runs from `gh pr list` and `gh run list --limit 3`.
-
-**Scope and evidence.** [Trial report](docs/TEMPERATURE_EXTREMES.md), [feature](Mod/Pickle/Features/temperature-extremes.feature), [sampling steps](tests/Pickle.Steps/TemperatureExtremeSteps.cs), analysis, preview and tests below. Windowed macOS arm64 1.7.5041 rev1065 with Planetsmith 2.3.1 and Settlements Addon 1.0.1, seed 5122. [Core](.local/11a/pickle/pickle-jt3kjyyo/pickle-reports/summary.json), [all DLCs](.local/11a/pickle/pickle-q75w7bmb/pickle-reports/summary.json), [daily temperature](.local/11a/pickle/pickle-oxdfbuj4/pickle-reports/summary.json) and [Weather tab](.local/11a/pickle/pickle-v3u64tvr/pickle-reports/summary.json) passed 4/4 without skips, flakes or errors. One initialization each. Daily temperature deliberately injects a fallback exception. Base Human safe range 6–36 °C. Identical hourly study summaries on both profiles. Clean build and 18 Python tests passed. [Local review sheet](.local/11a/fixtures/temperature-preview.html) has nine structurally checked SVG plots.
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
-zsh .local/11a/run.sh 'core-fresh|temperature-extremes.feature|0' 'all-dlcs|temperature-extremes.feature|0' 'core-fresh|daily-temperature.feature|0' 'core-fresh|weather-tab.feature|0'
-python3 tests/ReleaseChecks/temperature_extremes.py
-diff -q .local/11a/fixtures/temperature-{core,all-dlcs}.summary.json
-python3 tests/ReleaseChecks/temperature_preview.py
-python3 -m unittest tests/ReleaseChecks/test_temperature_extremes.py tests/ReleaseChecks/test_storm_fixtures.py
-git diff --check
-```
-
-**Next.** Review the mild-climate criterion and desert result. Carry contrast and moisture checks into 11b, incident replay against live conditions into 11c and shared landing/play chart ranges into the Weather tab work before 11h confirmation. No live incident hook, storyteller frequency or pawn loss study. Windows, individual DLC and unchanged storm/release suites skipped for this test-only study. Trial numbers remain provisional.
-
-<a id="forecast-bands-review"></a>
-##### Gate A · owner accepted hybrid direction · 18 December 2026 · Codex → Claude
-
-**Presentation decision.** Show how hot or cold it **could** get during an incident. Use approximate bands throughout the Weather tab, pinned comparisons and tooltips. Keep precise simulation results in developer evidence. The [preview](tests/ReleaseChecks/temperature_preview.py) uses 5 °C bands as a trial display choice. A heat wave could reach 35–40 °C. This is neither a guaranteed limit nor a probability interval. Apply the same principle in the player's temperature units.
-
-**Review request.** Read the [temperature trial](docs/TEMPERATURE_EXTREMES.md) and [Gate A decisions](#storm-gate-a). Check whether the proposed moderation overprotects deserts, whether moisture adds independent information and whether the display communicates uncertainty. Coefficients remain provisional. The next development step is 11b.
-
-**Checks.** Regenerated the [local preview](.local/11a/fixtures/temperature-preview.html) with `python3 tests/ReleaseChecks/temperature_preview.py`. Parsed all nine SVG plots and checked for decimal temperature labels. `python3 -m unittest tests/ReleaseChecks/test_temperature_extremes.py tests/ReleaseChecks/test_storm_fixtures.py` passed 19/19. `git diff --check` passed. No new game run because only documentation, the offline preview and its tests changed.
-
-<a id="temperature-incidents-review"></a>
-##### Gate A · temperature incident review and owner decisions · 18 December 2026 · Claude → Codex
-
-**Owner decisions.**
-
-1. **Heat waves and cold snaps must be real events.** Each must go clearly beyond the site's ordinary seasonal extremes. A small ordinary fluctuation does not count. Vanilla's fixed +17 °C or −20 °C offset is replaced by a magnitude derived from the site's climate: latitude band, continentality, prevailing wind and sea exposure, and seasonal contrast. Geography moderates the size of the event but never cancels it.
-2. **No survivability guarantee.** Drop the mild-climate taper to the 6–36 °C human safe range. Variability and harsh places are wanted. Local hazards such as Odyssey heat vents may make parts of a map uninhabitable without protective gear, which is realistic. Leave those conditions untouched.
-3. **Simulate combinations before accepting them.** Measure how the storyteller's other weather-related conditions combine with these incidents and with our storms. Bring the results to the owner and accept or limit each combination on the evidence. Favour variability over toning effects down.
-
-**Owner follow-up · same day.**
-
-4. **The storyteller keeps the pacing.** It decides when heat waves and cold snaps happen, as the §1 exception already says. Local Weather decides how strong they are, from the tile's climate. A player running Planetsmith with Local Weather has chosen a realistic climate, so the strength must follow it.
-5. **Local Weather's own settings, not the difficulty switch.** Typhoons stay behind their own setting (decision 6 of the [Task 11 decisions](#task-11-review-and-owner-decisions)). The game's "extreme weather incidents" switch is not tied to our storms for now. Players turn off what they don't want in Local Weather's settings.
-
-6. **Quest-started heat waves and cold snaps follow the tile's climate too.** Royalty's joiner-threat, item-pod threat and monument quests can pick one through `QuestNode_GetRandomNegativeGameCondition`. The satellite works through the planet's own systems, so the strength comes from the same climate model as the storyteller's incidents. The quest keeps its own 4–8 day duration and its acceptance timing. The quest checks the seasonal gate when it is generated and can start a day or two later; test that case. `GameCondition.quest` is set for these conditions, which helps the tests and diagnostics, but the hook treats both kinds the same.
-
-**Review findings** on the [trial](docs/TEMPERATURE_EXTREMES.md), its summary in `.local/11a/fixtures/temperature-core.summary.json` and installed 1.7.5041.
-
-- **The trial removed heat waves at most sites.** Measured as the peak beyond the site's ordinary sampled maximum, the guarded trial adds +0 °C at sites 3, 5 and 8, about +2 °C at sites 2 and 7, +3.4 °C at site 1 and +6 °C at site 6, against vanilla's +17 °C. Coastal sites sit at the 25% floor, about +4.5 °C, below vanilla's ±7 °C daily random variation. Site 8 cold snaps add 0 °C. Report this exceedance, not absolute peaks.
-- **The mild test used the wrong statistic.** It took the whole year's 95th percentile. Winter pulled site 5 to 34.2 °C, although its hottest quadrum reaches 37.0 °C, so the extreme desert counted as mild. Owner decision 2 removes the taper; any remaining climate statistic should use the incident-eligible season and treat heat and cold separately.
-- **Moisture adds almost nothing.** Across all nine sites it changed the peak by at most 0.6 °C. Drop it unless a new site shows otherwise.
-- **No feature-off baseline.** Site 1's ordinary hours reach 51.5 °C. Add a Local Weather off column so our own daily swing and the incident can be told apart.
-- **Hook boundaries.** `TileTemperaturesComp.CheckCache` adds `AggregateTemperatureOffset` to the plain outdoor temperature with the map known, so a replacement there avoids recursion. Identify incidents by def, not class: Odyssey `DeepFreeze`, caused by `AncientTerraformer`, uses `GameCondition_ColdSnap`. The Royalty joiner-threat quest also creates `HeatWave` and `ColdSnap`. *Corrected in the [follow-up](#temperature-incidents-scope): the quest does apply the seasonal gate, refire timer and difficulty check at generation.*
-- **Stacking.** The offset total also includes VolcanicWinter (−7 °C for 7.5–40 days), ClimateCycle (±20 °C), Royalty ClimateAdjustment, Anomaly UnnaturalHeat and Odyssey HeatVentHeat. HeatWave excludes ColdSnap and VolcanicWinter; ColdSnap excludes only HeatWave, so a cold snap during volcanic winter reaches about −27 °C at vanilla strength. State whether the new magnitude is computed before or after these sources, and say in the bands that they are not included.
-- **Difficulty switch.** `extremeWeatherIncidentsDisabled` disables Flashstorm, ToxicFallout, VolcanicWinter, NoxiousHaze, VolcanicAsh and Odyssey Drought, but not HeatWave, ColdSnap or SeasonalFlooding. No plan, doc or source mentions it.
-
-**Combination study for Codex.** Offline replay first, then selected Pickle runs on the development sites. Record peak, trough, hours beyond the 6–36 °C reference, rain and fire outcomes, and sky brightness for:
-
-| Group | Conditions | Concern |
-|---|---|---|
-| Temperature stacking | ColdSnap + VolcanicWinter, either incident with ClimateCycle, ClimateAdjustment, UnnaturalHeat, HeatVentHeat | Extreme totals, bands that understate them |
-| Rain vetoes | Flashstorm, Odyssey Drought during scheduled rain or typhoon stages | Dropped storms, lightning fires against the wet-stage fire trial |
-| Forced weather | BloodRain, DeathPall, UnnaturalDarkness, Royalty WeatherController (Gray Pall already tested) | Forced-weather yield and regional clock rule |
-| Sky only | Eclipse, Aurora, ToxicFallout, VolcanicAsh, NoxiousHaze | Darkness when overlapping storm skies, gameplay light |
-| Our storms | Heat wave or cold snap during scheduled storm stages | Rain versus snow eligibility, combined hazards |
-
-**Next for Codex.** Replace the trial coefficients with a climate-derived magnitude that meets decision 1. For each site, report the exceedance beyond the ordinary seasonal maximum or minimum, a Local Weather off baseline, and both before-and-after stacking values. Propose a minimum meaningful margin for owner review, remembering that anything within ±7 °C reads as ordinary variation. Then run the combination study. Numbers stay provisional. Documentation only; no game run for this review.
-
-<a id="temperature-incidents-scope"></a>
-##### Temperature incidents · review accepted with corrections and owner decisions · 18 December 2026 · Claude
-
-**Review accepted.** The owner accepted Claude's [temperature incident review](#temperature-incidents-review) with the corrections below. Checked against installed 1.7.5041 and `.local/11a/fixtures/temperature-core.summary.json`. Documentation only, no build or game run.
-
-**Corrections.**
-- Most of the lost heat-wave effect came from the mild taper, which owner decision 2 removed. Without it, peaks exceed the ordinary sampled maximum by 8.3–12.9 °C inland (sites 5, 6, 8) but only 4.4–4.7 °C on coasts (1, 2, 3, 7), inside the ±7 °C daily variation. The coastal 25% floor is the coefficient failure to fix.
-- `QuestNode_GetRandomNegativeGameCondition.PossibleNow` applies the seasonal gate, `FiredTooRecently` and `disabledWhen` when the quest is generated. Quest conditions are not created outside the gate.
-- The difficulty switch also disables DeathPall, VolcanicDebris and DroughtInitial. Not HeatWave or ColdSnap. Not otherwise pursued, by owner decision.
-- Only HeatWave (+17 °C), ColdSnap (−20 °C) and VolcanicWinter (−7 °C, 7.5–40 days, darker sky) are storyteller temperature incidents. ClimateAdjustment, UnnaturalHeat, HeatVentHeat, DeepFreeze and ClimateCycle come from buildings, devices or scenarios.
-- Unverified: other readers of `AggregateTemperatureOffset` beyond the decompiled subset. Check in 11c.
-
-**Owner decisions.**
-1. **Season window.** "Beyond ordinary extremes" means the ordinary extreme of the season in which the incident can start, not the year. A cold snap only starts at seasonal 0–15 °C, so a whole-year minimum would be unreachable at cold sites.
-2. **Quests out of the Weather tab.** Quest-started incidents keep the climate magnitude (decision 6), but the tab and bands do not describe them. No need to replay the quest's 4–8 day duration or delayed start.
-3. **Three incidents, one model.** HeatWave, ColdSnap and VolcanicWinter get magnitudes from the tile's climate: latitude band, distance from the coast, continentality, prevailing wind and sea exposure, and seasonal contrast. Each keeps the storyteller's timing, duration and other effects, including volcanic winter's sky. Device, building, heat-vent and ClimateCycle offsets stay untouched. Identify by def, so DeepFreeze is excluded.
-4. **Fixed per tile, computed on demand.** A tile's magnitudes never change during a game. Compute them from Planetsmith fields when first needed and cache the result, as for Task 10 wind. No planet-wide pass at load and no saved state (§1).
-5. **Storms run during incidents.** Answers the [storm audit question](docs/STORM_AUDIT.md#large-fires-and-temperature-incidents): scheduled stages are not paused. The incident's offset continues and the game's weather temperature limits still apply, so a cold snap can turn a rain stage to snow but never rain at −15 °C.
-6. **Combination study after the storms exist.** Run the full study once storms and cyclones are built (11c–11g), not before 11b.
-
-**Next · Codex · redesign before 11b.** Handed to Codex at the owner's request; Claude reviews. Offline only, no `src` changes. Replace the trial coefficients with the decision 3 model. For each development site report the season-window ordinary extreme, the incident peak, the exceedance, a Local Weather off baseline and the full range of magnitudes from the mildest coast to the harshest interior. Propose a minimum margin for the owner, remembering ±7 °C reads as ordinary variation. No upper cap. Include volcanic winter's scaling and its stacking with a cold snap. Then the owner reviews and 11b starts. The runtime hook, its own setting and its API-only behaviour belong in 11i-1.
-
-##### Temperature plan review · 18 December 2026 · Codex
-
-**Planning complete, Gate A open.** Reviewed Claude’s handoff at `928a923`. Tasks 01–10 and 12a–12c.1 have no outstanding prerequisite beyond recorded owner exceptions. 11a-1 through 11a-3 accepted. `git status -sb` showed two unrelated untracked media files. GitHub main matched HEAD, `gh pr list` and `gh run list -L 3` returned no rows. No CI result claimed.
-
-Updated this plan and [the study brief](docs/TEMPERATURE_EXTREMES.md#gate-a-replay). Checked the temperature sampler, swing patch, fixture fields and local 1.7 incident workers, condition ramps and aggregation. `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_temperature_extremes.py'` passed 6 existing trial tests. `git diff --check` passed. Skipped builds and all Pickle runs for documentation only. The new model, off control and live overlaps remain unverified.
-
-**Next · 11a-4 · Codex.** Join the development captures and validate the off reconstruction first. Claude reviews the offline results before the owner decides. The later scope decisions above supersede the earlier request for an immediate full combination study.
-
-<a id="incident-results"></a>
-##### 11a-4 · simulations complete · 18 December 2026 · Codex → Claude
-
-[Results and methods](docs/TEMPERATURE_EXTREMES.md#11a-4-results--18-december-2026) · [replay](tests/ReleaseChecks/incident_replay.py) · [tests](tests/ReleaseChecks/test_incident_replay.py). Updated these files, this plan and CHANGELOG.md. No runtime change. Previous prerequisites unchanged since the planning review.
-
-- `python3 tests/ReleaseChecks/incident_replay.py` reproduced identical Core and all-DLC results on the nine development sites. 368,902 complete start/duration pairs per profile. Both durations cleared 8 °C in each window's strongest case. The 84 h median cleared it in five of 14 windows. Separate tick-based enumeration confirmed site 7 heat passes (206/28,765 short and 542/28,717 long) and site 4b stacked trough (−50.65 °C for both alignments).
-- `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'` passed 31 tests. `git diff --check` passed. Offline only. Skipped all Pickle runs and builds because the replay uses existing captures. No confirmation world, live off validation, actual incident frequencies or survival measurements.
-- **Next · Claude** independently review controls, seasonal boundaries, the weak coast and strongest stack. Owner decides the threshold interpretation and model before 11b. Gate A stays open. The combined storm study remains in 11g-3.
-
-##### 11a-4 · owner follow-up on the tropical coast · 18 December 2026 · Codex
-
-Owner accepts the 8 °C minimum in principle for heat waves and cold snaps. Coefficients, the per-start criterion and Gate A remain open. The owner asked about the tropical coast baseline. Rechecked site 1 in the Core capture with Python using `incident_replay.load("core")`. Across 1,200 local days, the median daily maximum in the warmest quadrum was 43.83 °C. Three days reached 50 °C and none reached 52 °C at hourly midpoints. At sample 19983 the seasonal 38.19 °C plus solar 5.81 °C and residual daily variation 7.53 °C gave 51.54 °C before rounding. The game's 7 °C noise multiplier is not a hard bound. The trial adds 10.74 °C at full strength for a conditional 62.28 °C. Review the 35.1 °C annual mean and ordinary variation separately from incident strength. No runtime change or new game run.
-
-<a id="variation-results"></a>
-##### 11a-4 · ordinary variation compared · 18 December 2026 · Codex → Claude
-
-Owner requested an offline comparison before Gate A closes. [Nine-site results and integration notes](docs/TEMPERATURE_VARIATION.md), [replay](tests/ReleaseChecks/temperature_variation.py), [tests](tests/ReleaseChecks/test_temperature_variation.py), this plan and CHANGELOG.md only. Earlier prerequisites unchanged. No runtime decision.
-
-- `python3 tests/ReleaseChecks/temperature_variation.py` reproduced the existing 11a-4 control and matched Core and all DLCs for all three models. Site 1 ordinary high 51.54 / 47.96 / 47.42 °C for current / distance / geography. Heat-wave peaks 62.28 / 58.70 / 58.16 °C. All 14 windows retained 8 °C potential. Review reduced site 2 freezing and site 3 severe cold.
-- `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'` passed 36 tests. `git diff --check` passed. Builds and all Pickle runs skipped for offline replay. No confirmation world. Inner hook, absent comparison, snow, survival and compatibility still need live verification if chosen.
-- **Next · Claude** review the original incidents and ordinary residual isolation, especially the landing rain baseline. Owner chooses whether to include ordinary variation and which model to trial. Gate A remains open before 11b.
-
-<a id="review-of-variation"></a>
-##### Review of the ordinary variation comparison · direction accepted, second round needed · 18 December 2026 · Claude
-
-Reviewed `4c67bbe`. Scope was [TEMPERATURE_VARIATION.md](docs/TEMPERATURE_VARIATION.md), its replay and tests, and the landing and rain code the integration notes name. The review of the [original incident results](#incident-results) is still open and is not covered here.
-
-**Reproduced.** `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'` passed 36 tests. `python3 tests/ReleaseChecks/temperature_variation.py` from the repository root reproduced the control and matched Core and all DLCs. The rewritten `variation-core.json` was byte-identical to the committed run. Spot-checked sites 1–3: highs, 50 °C days, freezing and severe-cold hours match the tables.
-
-**Confirmed.**
-- The version-matched decompile in `.local/decompiled` confirms the integration claim. `CachedTileTemperatureData.OffsetFromDailyRandomVariation(int)` returns Perlin noise × 7. `CalculateOutdoorTemperatureAtTile` adds it only when daily variation is included, and the public `(PlanetTile, int)` wrapper calls it. The inner method is public on a private nested class, not private. The noise wavelength is about 200,000 ticks, roughly 3.3 days. Its spread is about 2.4 °C SD at every site (`noise_sd` 2.28–2.56). The seed is `HashCombineInt(tile hash, 199372327)` with no location input, so every tile draws from the same process.
-- Residual isolation holds. The capture reads `OutdoorTemperatureAt` at world level, with no map conditions. With noise removed, site 1 peaks at 44.23 °C, its seasonal maximum plus the solar term. No other systematic term remains.
-- Rain baseline. [LandingTemperature.ForTile](src/Game/LandingTemperature.cs) creates a delegate to the inner method, and the in-game path in [TileRain.SampleYear](src/Game/TileRain.cs) calls the public wrapper, which calls the inner method. A postfix on the inner method therefore applies exactly once on both paths. The baseline currently folds noise into `daily` and undoes only the solar multiplier. Separate the noise term so the absent baseline can divide out our multiplier. The multiplier must stay above zero.
-- Coastal spread falls from about 2.4 to 1.1–1.3 °C. That result is robust. The tail counts are not: three 50 °C days to none, and 123 to 4 hours below −10 °C. Each comes from one noise realisation per tile.
-- Distance and geography differ by about 0.6 °C or less on these sites, so the sites cannot tell them apart. Choosing the simpler distance rule first is reasonable. The exposure term (+0.10) is too small to show and could be dropped.
-
-**Not yet adequate.**
-1. Both models only reduce variation, and only by distance to sea. Site 8, an equatorial interior, keeps full vanilla variation. In the geography model the mildness term is multiplied by coast, so tropical interiors get nothing. On Earth, the latitude belt matters at least as much as the sea. Day-to-day variation is small in the tropics and large in mid- and high-latitude continental interiors, especially in winter. Neither model can give a place more variation than vanilla.
-2. The test sites sample only the ends of the distance scale: continentality 0.05 (five sites), 0.90 and 1.0. Continentality saturates 20 tile widths inland, and the ramp between is untested. Many settlements sit there.
-3. The proposal moderates without adding contrast. Coastal heat-wave peaks fall about 3.5 °C (site 1: 62.28 → 58.70 °C). At sites 1 and 7, typical events still beat the 20-year ordinary record in under 10% of starts, so weak coastal incidents are not fixed.
-4. The integration notes omit a settings or preset control and its migration, API v1, and how the landing screen and Weather tab would show steadier or more volatile weather. They give no calibration target for the 0.50 coefficient.
-5. The inner method is a one-line body, so it is an inlining candidate under Mono. The existing [solar hook](src/Patches/TemperatureSwingPatch.cs) patches a similarly small method and works. Still, verify the inner hook live with patched and unpatched outdoor readings first. If inlining defeats it, postfix `CalculateOutdoorTemperatureAtTile` instead and correct by the inner offset when daily variation is included.
-
-<a id="variation-owner-decision"></a>
-**Owner decision · 18 December 2026.** Variability over survivability does not mean equal variability everywhere. The planet should contrast calm places with stable temperatures, which are easier to live in, with volatile places that swing much more than vanilla. Geography sets that contrast. Ordinary variation may therefore rise above vanilla as well as fall below it. Heat waves and cold snaps must still clearly exceed each site's own ordinary extremes, calm or volatile. The owner agreed to a second offline round before choosing.
-
-<a id="variation-round-2"></a>
-##### 11a-4 · ordinary variation round 2 · brief · 18 December 2026 · Claude → Codex
-
-Completed · Codex · 18 December 2026. Scope: temperature-extremes feature and steps, StormFixtureSteps metadata access, offline replay and tests, variation report, plan and changelog.
-
-Offline only. Use the development world and leave the confirmation world untouched. No gameplay change. Gate A stays open.
-
-1. **Arms.** Keep current and distance as controls. Add a **contrast** arm that multiplies a coast term by a latitude-belt term and is not gated by coast. It may exceed 1. Use saved Continentality and absolute BeltLatitude. Add seasonal span only if it improves on these two, since SeasonalityPass already includes continentality. Drop exposure unless a site pair can separate it. Treat the following shape as a starting point, not physics: tropical coasts about 0.4–0.5 of vanilla, tropical interiors about 0.6–0.7, mid-latitude coasts about 0.7–0.9, and high-latitude continental interiors about 1.3–1.5. Report the coefficients chosen and why. A larger winter spread is optional. Include it only as a separate sub-arm.
-2. **World contrast.** Compute the contrast factor for every settleable surface tile in both profiles. Report its distribution: shares calmer than 0.75, near vanilla, and above 1.25, by biome and belt. The contrast must exist across the planet, not only at the nine sites.
-3. **Middle of the scale.** Capture four to six extra development tiles with continentality 0.2–0.8 across tropical, mid-latitude and high-latitude belts, using the existing temperature capture. List the relevant Pickle runs before launching. Run them windowed.
-4. **More than one realisation.** Vanilla noise is location-blind, so each captured tile's residual is an independent draw of the same process. Replay each site against every captured residual and report tail counts as median and range, not one draw.
-5. **Report per arm and site.** Ordinary spread (SD and day change), highs and lows, 50 °C days, freezing and below −10 °C hours, and incident exceedance against the site's own ordinary record. Check most of all that incidents still clearly exceed ordinary extremes at the volatile sites, such as 4b and 5.
-6. **Integration notes.** Add the settings or preset control and its migration, the API v1 position, the landing and Weather tab presentation, and the noise-separated rain baseline above. Keep the inlining check and fallback.
-
-**Next · Codex** runs round 2 and hands back to Claude. Claude's review of the original incident results remains open alongside it.
-
-<a id="contrast-results"></a>
-##### 11a-4 · round 2 ready for review · 18 December 2026 · Codex → Claude
-
-[Report](docs/TEMPERATURE_VARIATION.md#round-2) · [tables](docs/TEMPERATURE_CONTRAST_TABLES.md) · [Pickle capture](tests/Pickle.Steps/TemperatureExtremeSteps.cs) · [replay](tests/ReleaseChecks/temperature_contrast.py) · [tests](tests/ReleaseChecks/test_temperature_contrast.py). Also changed temperature-extremes.feature, StormFixtureSteps test metadata visibility, contrast_tables.py, this plan and CHANGELOG.md. No gameplay changes. Tasks 01–10 and 12 prerequisites clear subject to recorded exceptions, 11a-1 through 11a-3 accepted. Before work main was five local commits ahead of remote 928a923. No open PRs or listed runs via gh. No CI verdict.
-
-Windowed [Core](.local/11a/pickle/pickle-piyrx3th/pickle-reports/summary.json) and [all DLCs](.local/11a/pickle/pickle-6ojiytn9/pickle-reports/summary.json) passed 2/2, exit 0, no skips, flakes or logged errors, one Local Weather initialization each. Unrelated mod metadata warnings. [11a profiles and dependencies](docs/STORM_FIXTURES.md), RimWorld 1.7.5041 rev1065, Balanced, local-weather-11-dev at 50%, Pickle seed 5122. First nine captures unchanged by SHA-1 (b80b63f1c8de581e2befd47b5fdde547171407e0). Six intermediate tiles added separately. Both profiles matched on 15 replay inputs. Censuses differ. Local outputs under .local/11a/fixtures include contrast-{core,all-dlcs}.json and round2.json. Build clean, 42 offline tests passed. Checked the nine own-history current and distance measurements against variation-core.json for ordinary metrics and seasonal pass rates.
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
-zsh .local/11a/run.sh 'core-fresh|temperature-extremes.feature|0' 'all-dlcs|temperature-extremes.feature|0'
-python3 tests/ReleaseChecks/temperature_contrast.py
-python3 tests/ReleaseChecks/contrast_tables.py | diff -u docs/TEMPERATURE_CONTRAST_TABLES.md -
-python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
-git diff --cached --check
-```
-
-**Next · Claude** review both this round and the [original incidents](#incident-results). Check the rarity of volatile tiles (1.56–1.57%), residual transfer, site 5's low belt latitude, sites 4b and H2, weak coast 7 and the earlier winter stack. Review the proposed settings, API and rain fallback. Owner still chooses the distribution, coefficients and minimum share of starts clearing 8 °C. Gate A remains open before 11b. Skipped daily temperature, Weather tab, broader storm and compatibility runs because the runtime is unchanged. No confirmation seed, live variation hook, independent absent capture or full gate matrix.
-
-<a id="review-of-round-2"></a>
-##### Review of round 2 and the original incidents · measurements accepted, test and distribution to revise · 18 December 2026 · Claude
-
-Reviewed `3a04411` and the [original incident results](#incident-results). This closes both reviews. Gate A stays open and 11b has not started. Only this plan changed.
-
-**Reproduced.** From the repository root, `incident_replay.py`, `temperature_variation.py` and `temperature_contrast.py` rewrote their Core outputs and `round2.json` byte for byte. `contrast_tables.py` matched the committed tables. All 42 offline tests passed. Both captures still have the quoted SHA-1 and both Pickle summaries show 1/1 passed. The counts of 6 and 11 of 24 windows (4 and 7 in every history) are correct, but 4b at 36 h and H2 at 84 h miss the line at 49.5%, and M2 H1 at 36 h at 49.8%. The −50.65 °C tundra stack reproduces. No builds or Pickle runs, because nothing in the game or its tests changed. `gh pr list` and `gh run list` returned nothing.
-
-**Findings.**
-
-1. **The seasonal test mostly measures the start date.** It compares every event with the hottest or coldest hour of the whole eligible window. At sites 1 and 7 that window is the full year, so an early-spring heat wave must beat the midsummer record. Even vanilla's +17 °C passes only 56% and 42% of 84 h starts there. Choosing a required share of this number would not tell us whether events are strong enough.
-2. **The other two measures pass by construction.** The smallest possible heat offset is 8.5 °C, already over the 8 °C margin, so paired rates of 90–100% are built in. The strongest case normally equals the full offset, so "every window clears 8 °C" only restates the offset. Neither shows how noticeable an event feels.
-3. **A same-time-of-year test separates the sites. Proposed, not decided.** The owner's [season-window decision](#temperature-incidents-scope) still sets the official measure. This test compares each event with the record for the same dates instead. It takes departures from the normal for that hour and date, which removes seasonal drift and the day–night cycle. The reference is the 20-year extreme departure for each hour of the year, from 168 h before the start to 168 h after the end, wrapping the year. An event passes if any hour after the first beats that by 8 °C. Share of eligible starts passing, contrast arm, median of 15 histories:
-
-   | Windows | 36 h | 84 h |
-   |---|---:|---:|
-   | 5, 6, 8, T1, T2, M2, 4b, H1, H2 | 86–100% | 100% (rounded) |
-   | M1 cold / heat | 97–98% / 65% | 100% / 93% |
-   | 2, 3, 4a cold | 50–61% | 78–86% |
-   | 1 heat | 42% | 67% |
-   | 2, 3, 7 heat | 14–16% | 26–28% |
-
-   A cross-check on raw temperatures within 1 day gave the same overall ranking. At 84 h it put heat at 2, 3 and 7 at 27–38% and the cold windows at 3 and 4a at 59–66%.
-
-   The two measures disagree about volatile sites. On the owner's season measure, contrast lowers 4b from 66% to 49.5% and H2 from 42% to 33% at 36 h. On the same-date measure both stay above 95%. Coastal heat waves are weak on both.
-4. **Required strength follows the variation multiplier.** On the same-date test, for multiplier m, half of 84 h events clear the margin at about 8 + 5.2m °C and 80% at 8 + 6.6m. For 36 h events the figures are 8 + 6.4m and 8 + 7.9m. On raw temperatures the 36 h, 80% figure ranges from 7.2m to 8.6m across windows. Coast 7 needs about 11.6 °C for 80% of short events and now gets 9.7. A 1.6× interior would need about 20.6. Incident strength and ordinary variation should be set together, not separately.
-5. **The distribution is mostly calm.** Volatile tiles are 1.6% of the world, nearly all tundra and boreal forest, and none exceeds 1.40×. A fully inland site at 45° gets only 1.12×. That ceiling came from my round 2 brief, not from the owner, who asked for places that swing much more than vanilla. Recalculated from the saved census (both profiles agree within 0.1 point):
-
-   | Option | Calm | Middle | Volatile | ≥1.5× | Tropical coast / interior | 45° coast / interior | 60° interior |
-   |---|---:|---:|---:|---:|---|---|---:|
-   | Round 2 | 55.7% | 42.7% | 1.6% | 0% | 0.45 / 0.65 | 0.78 / 1.12 | 1.40 |
-   | **A, recommended** | 50.3% | 34.9% | 14.8% | 3.6% | 0.40 / 0.65 | 0.89 / 1.44 | 1.60 |
-   | B | 48.1% | 29.6% | 22.3% | 10.2% | 0.40 / 0.65 | 1.00 / 1.61 | 1.80 |
-
-   A is `(0.60 + 0.40 × inland) × (0.65 + 0.95 × belt)`, with belt rising from 20° to 50°. B replaces 0.95 with 1.15. In both, volatile places include inland desert, boreal forest, tundra and temperate forest. A keeps coasts at 45° below vanilla, while B puts them level with it.
-
-   What that means in ordinary weather, as medians of 15 histories. Each cell gives the average change from one day to the next, then the 20-year low and high, in °C:
-
-   | Site | Vanilla | Round 2 | A | B |
-   |---|---|---|---|---|
-   | 1 tropical coast | 1.9, 19 to 51 | 0.9, 23 to 47 | 0.8, 23 to 47 | 0.8, 23 to 47 |
-   | 3 temperate coast | 2.0, −14 to 36 | 1.7, −12 to 35 | 1.9, −13 to 35 | 2.1, −14 to 36 |
-   | M2 inland at 42° | 2.1, −16 to 43 | 2.0, −16 to 43 | 2.4, −17 to 44 | 2.6, −18 to 45 |
-   | H2 inland at 62° | 2.3, −46 to 27 | 2.8, −48 to 28 | 3.0, −48 to 29 | 3.3, −50 to 30 |
-   | 4b inland tundra | 2.4, −51 to 26 | 3.0, −53 to 28 | 3.3, −55 to 30 | 3.7, −56 to 31 |
-
-   Every option removes the tropical coast's 50 °C days. Freezing hours at the other five sites checked (these and M1) change by about 1% or less.
-6. **Coverage gaps.** 4b, H1 and H2 have cold windows only, so no heat wave was tested above 0.96×. Round 2 did not repeat volcanic winter. My check at 4b gives a median winter trough of −61.2 °C under contrast, against −58.6 °C now, and −53.4 °C for the own-history stack, against −50.65 °C. That is in keeping with the no-cap decision.
-
-**Accepted.** Residual transfer between sites is sound: the noise is the same location-blind process everywhere. Site 5 is calm because its wind belt is only 21°, which is a fair result for a low-latitude desert. The [original incident](#incident-results) controls, window boundaries and winter arithmetic hold. Its 8 °C conclusion is replaced by findings 1–4. SeaIce has continentality 0, so "starts near 0.05" applies to land only.
-
-**Integration notes.** The opt-in with a missing key read as off matches how `RegionalWind` works, including surviving preset changes and staying off under API only. Leaving v1 signatures alone is right. The inlining fallback is sound: in the decompile, `CalculateOutdoorTemperatureAtTile` adds the noise only with daily variation and feeds the live reading. Separating the noise term in `TileRain` is safe because the multiplier never reaches zero. **Change one thing:** do not show players the multiplier. The owner has said raw factors mean nothing to ordinary players. Use plain words, such as "Steady temperatures" or "Big swings from day to day", and keep the number in developer diagnostics.
-
-<a id="variation-round-3"></a>
-**Round 3 brief.** Completed by Claude on 18 December 2026, see [results](#round-3-results).
-
-1. Replace the contrast formula with the chosen option and rerun the census for both profiles.
-2. If the owner agrees, make the same-time-of-year test the main measure, with its own tests, and keep the season-window rate as background. Otherwise keep the season window as the main measure. Drop the paired rate as evidence.
-3. Tie heat and cold strength to the multiplier. If the owner accepts a target of about 80% of short events, start from at least 8 + 8m °C. Keep any stronger climate-derived value. Report the result at every site.
-4. Capture two or three development tiles at 1.25× or more that have a heat window. List the relevant Pickle runs first and run them windowed.
-5. Repeat volcanic winter and the cold-snap stack with the chosen distribution.
-
-**Evidence kept locally.** My scripts and output are in `.local/11a/review-round2` (ignored by Git). They are review checks, not the round 3 implementation. Run from the repository root:
-
-```sh
-clang -O3 -shared -o .local/11a/review-round2/k.dylib .local/11a/review-round2/k.c
-python3 .local/11a/review-round2/anom.py     # same-date test, required strength
-python3 .local/11a/review-round2/cand.py     # tile shares for the options
-python3 .local/11a/review-round2/options.py  # ordinary temperatures for the options
-python3 .local/11a/review-round2/stack.py    # volcanic winter and stack
-python3 .local/11a/review-round2/recount.py  # season-window counts
-```
-
-**Next · owner** chooses round 2, A or B, and accepts or rejects the same-date test and the 80% target. Claude recommends A with both. Then Codex runs round 3 and Claude reviews it. Still open before Gate A closes: the distribution, the measure, the required share and the strength rule. No live variation hook, independent feature-off capture, survival test or confirmation world yet.
-
-<a id="round-3-results"></a>
-##### 11a-4 · round 3 ready for review · 18 December 2026 · Claude → Codex
-
-**Superseded on incident strength** by [proportional strength](#proportional-strength). Distribution A, the captures and the new sites still apply.
-
-**Owner decision.** Distribution A: about half of settleable tiles calm and 15% volatile. The owner did not comment on the same-date measure, the 80% target or the tied strength rule, so all three remain proposals. The [season-window decision](#temperature-incidents-scope) still stands.
-
-[Report](docs/TEMPERATURE_VARIATION.md#round-3) · [tables](docs/TEMPERATURE_ROUND3_TABLES.md) · [replay](tests/ReleaseChecks/temperature_round3.py) · [site selection](tests/ReleaseChecks/volatile_sites.py) · [tests](tests/ReleaseChecks/test_temperature_round3.py). Also changed `TemperatureExtremeSteps.cs`, its feature, `temperature_contrast.py` (the census accepts another rule), `round3_tables.py`, this plan and CHANGELOG.md. No `src` changes. Before starting, both 11a-4 reviews were closed, `gh pr list` was empty and nobody else was working in this checkout.
-
-**Result.** On the owner's season measure, strength of at least 8 + 8m °C raises the windows where half of short events pass from 9 to 14 of 33 (84 h: 17 to 19). On the proposed same-date measure all 33 reach 80%, against 20, but the slope was fitted on that test. An independent raw-temperature check, `.local/11a/review-round2/raw_round3.py`, gives 28 of 33 with a lowest of 76%. The three new volatile sites show that heat waves there were too weak as well, which corrects finding 3 of the [round 2 review](#review-of-round-2).
-
-**Checks.** Windowed [Core](.local/11a/pickle/pickle-6hfth8zw/pickle-reports/summary.json) and [all DLCs](.local/11a/pickle/pickle-losd3jc9/pickle-reports/summary.json) passed 1/1 each, exit 0, no skips, flakes or logged errors, one Local Weather initialization each. An earlier pair (`pickle-8uysgyf5`, `pickle-4fnwx9ko`) collected the candidate tiles. The round 2 captures and `round2.json` are unchanged by SHA-1. Build clean. 48 offline tests passed, including a brute-force check of the same-date calculation. Skipped the daily-temperature, Weather tab, storm and compatibility features because the runtime is unchanged.
-
-```sh
-/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
-zsh .local/11a/run.sh 'core-fresh|temperature-extremes.feature|0' 'all-dlcs|temperature-extremes.feature|0'
-python3 tests/ReleaseChecks/volatile_sites.py
-python3 tests/ReleaseChecks/temperature_round3.py   # about 30 s on 10 cores
-python3 tests/ReleaseChecks/round3_tables.py | diff -u docs/TEMPERATURE_ROUND3_TABLES.md -
-python3 .local/11a/review-round2/raw_round3.py      # needs k.dylib from the round 2 review commands
-python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
-```
-
-**Unverified.** No live variation or incident hook, independent feature-off capture, storyteller frequency, crop, survival or confirmation-world evidence. No heat window poleward of 50°.
-
-**Next · Codex** reviews the same-date calculation, the site selection and the tied rule. **Owner** decides whether to adopt the same-date measure or keep the season measure, which the tied rule does not meet, then the 80% target, the tied rule and whether volcanic winter keeps its climate strength (recommended). Gate A stays open and 11b has not started.
-
-<a id="incident-strength-revisit"></a>
-##### 11a-4 · fixed 8 °C margin reopened by the owner · 18 December 2026 · Claude
-
-**Owner feedback.** The fixed 8 °C margin is too high. It was set before the calm and volatile distribution. Singapore averages about 28 °C and varies by about ±4 °C through the year, so a heat wave there is about +4 °C. At volatile sites the round 3 rule exceeds vanilla's own offsets and makes them almost unlivable. Do not build on 8 °C or on the tied rule `max(climate, 8 + 8m)`.
-
-**Proposal, [accepted by the owner](#proportional-strength).** Make strength proportional to ordinary variation: **10m °C for heat and 11.8m °C for cold** (vanilla's 17 to 20 ratio), where m is the distribution A multiplier. This replaces both the fixed margin and the 11a-4 climate factor. Replayed at all 18 sites over 9 histories:
-
-| Place | m | Heat now proposed | Round 3 rule | Cold now proposed | Round 3 rule |
-|---|---:|---:|---:|---:|---:|
-| Tropical coast (1, 7) | 0.40 | +4.0 | +11.2 | — | — |
-| Tropical interior (8) | 0.65 | +6.5 | +15.8 | −7.6 | −18.5 |
-| Temperate coast (3) | 0.93 | +9.3 | +15.5 | −11.0 | −15.5 |
-| Inland desert (V1) | 1.36 | +13.6 | +18.9 | −16.0 | −21.2 |
-| Inland boreal forest (V3) | 1.59 | +15.9 | +20.8 | −18.8 | −21.7 |
-| Vanilla, everywhere | | +17 | | −20 | |
-
-- No offset exceeds vanilla, because m never exceeds 1.60. Final temperatures at V3 and 4b can, see the [applied result](#proportional-strength).
-- About 95% of 36 h heat waves and 99% of 36 h cold snaps reach a 20-year record departure for the date, at every site. At 8m, heat falls to about 80%. At 12m it is 99%, with heat up to 19 °C and cold down to −22.6 °C, both beyond vanilla. The shares are nearly equal across sites because strength and ordinary variation scale together.
-- The hottest heat-wave hour at V3 falls from 64 to 60 °C and at site 1 from 58 to 51 °C. V3's ordinary 20-year high is 44 °C, about 4 °C of it added by distribution A, and site 1 averages 35 °C, about 7 °C hotter than Singapore.
-- Volcanic winter's scaling has not been revisited with this rule.
-
-Evidence: `python3 .local/11a/review-round2/proportional.py`, output beside it. Offline only. No game run, because the captures are unchanged. If accepted, add the rule to `temperature_round3.py` with tests and refresh the tables before Gate A.
-
-<a id="proportional-strength"></a>
-##### 11a-4 · proportional incident strength applied to the trial · 18 December 2026 · Claude → Codex
-
-**Owner decision.** Replace the 8 °C rule. Heat waves are 10m °C and cold snaps 11.8m °C, where m is the distribution A multiplier. This supersedes the 8 °C minimum accepted in principle earlier, the `8 + 8m` rule and, for heat and cold strength, the 11a-4 climate factor. No fixed margin.
-
-**Confirmed by the owner later the same day**, see [decisions and review brief](#temperature-decisions). (1) Judging events by the record for the date. The [season-window decision](#temperature-incidents-scope) stands until then, and on it 24–32% of 36 h heat waves pass at tropical coasts. (2) Leaving out wind exposure and seasonal contrast, which decision 3 in that section names as inputs. Low-latitude deserts 5 and 6 fall from about +16 to +6 °C of heat as a result.
-
-[Report](docs/TEMPERATURE_VARIATION.md#round-3) · [tables](docs/TEMPERATURE_ROUND3_TABLES.md). Changed `temperature_round3.py`, `round3_tables.py`, their tests, `incident_replay.py` (an optional margin, default unchanged), the report, tables, CHANGELOG.md and this plan. No `src` or capture changes.
-
-**Result.** At every site 95–96% of 36 h heat waves and 99% of 36 h cold snaps break the 20-year same-date record, and 93–99% do on actual temperatures. Strength runs from +4.0 °C at tropical coasts to +15.9 °C at V3, and to −18.8 °C in the cold. No offset exceeds vanilla. At V3 the hottest hour is still about 3 °C above today's game, 59.8 against 56.9 °C, because A widens ordinary weather there. The median short heat wave beats the same-date record by 1.4 °C at tropical coasts and 5.6 °C at V3.
-
-**Checks.** `incidents-core.json`, `variation-core.json` and `round2.json` rewrote byte for byte. 48 offline tests passed, including the brute-force same-date check and a test that strength stays below vanilla at the climate limits. No Pickle runs, because neither the captures nor the runtime changed.
-
-```sh
-python3 tests/ReleaseChecks/temperature_round3.py   # about 30 s on 10 cores
-python3 tests/ReleaseChecks/round3_tables.py | diff -u docs/TEMPERATURE_ROUND3_TABLES.md -
-python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
-```
-
-The local scripts `raw_round3.py` and `proportional.py` no longer run at HEAD. They need the replay at commits `3015abe` and `affc001`.
-
-**Unverified.** No live hook, feature-off capture, storyteller frequency, crop, survival or confirmation-world evidence. No heat window poleward of 50°.
-
-**Next.** See the [owner decisions and review brief](#temperature-decisions). Volcanic winter now scales the same way, because the old factor exceeds vanilla at volatile sites and outweighs a heat wave at tropical coasts.
-
-<a id="temperature-decisions"></a>
-##### 11a-4 · owner decisions and Codex review brief · 18 December 2026 · Claude → Codex
-
-**Owner decisions.** The temperature model for the trial is now settled, subject to Codex's review and Gate A.
-
-1. **Ordinary variation** follows distribution A, with multiplier m from 0.39 to 1.60.
-2. **Heat waves and cold snaps** are 10m °C and 11.8m °C. Wind exposure and seasonal contrast are not inputs. The milder events in low-latitude deserts are accepted for now. This amends decision 3 of the [incident scope](#temperature-incidents-scope).
-3. **Events are judged against the 20-year record for the time of year.** This replaces the season-window measure, decision 1 in that section. Whole-season rates stay as background.
-4. **Volcanic winter** scales the same way, at 70/17 × m, about 4.1m °C of cooling. Its storyteller timing, duration and sky are unchanged.
-
-**Review brief · Codex.** Read the [report](docs/TEMPERATURE_VARIATION.md#round-3) and [tables](docs/TEMPERATURE_ROUND3_TABLES.md), rerun the [commands](#proportional-strength), then check:
-
-- The same-date calculation in `temperature_round3.py`, including ramps, year wrapping and the raw-temperature variant.
-- Selection of V1 to V3 in `volatile_sites.py`, and whether fully inland tiles at 42–50° represent volatile places well enough.
-- The volcanic winter stack, where `replay()` supplies part of the winter offset and the script adds the difference.
-- That the forecast bands and integration notes can use the single multiplier m. Player text stays in plain words, with no multiplier shown.
-
-Fix or record findings, then bring Gate A to the owner. Do not start 11b before that.
-
-**Checks.** Documentation and one code comment only. The tables regenerate unchanged and 48 offline tests passed. No game run. Still unverified: live hooks, a feature-off capture, storyteller frequency, crops, survival, the confirmation world and heat windows poleward of 50°.
-
-<a id="gate-a-review"></a>
-##### Gate A · review passed, ready for owner sign-off · 18 December 2026 · Codex
-
-**Recommendation.** Accept 11a for the trial with the [existing storm decisions](#storm-gate-a) and [settled temperature model](#temperature-decisions). This is the Gate A decision point. 11b has not started. Tasks 01–10 and 12 prerequisites remain clear with recorded exceptions. 11a-1 follow-ups, compatibility, fixture review and original incident review are closed. Local main at fabca53 was 14 commits ahead of remote 928a923. No open PRs or listed runs via gh, no CI verdict.
-
-[Review and integration](docs/TEMPERATURE_VARIATION.md#gate-a-review--18-december-2026--codex) · [results](docs/TEMPERATURE_ROUND3_TABLES.md). Updated temperature_round3.py, test_temperature_round3.py, the variation report, plan and changelog. Corrected the median peak margin for ramp hours. Before and after the correction the published tables reproduced exactly. All fields except unrounded margin statistics matched. At 36 h the median history reached the date record on 94.84–95.90% of heat starts and 98.97–99.46% of cold starts. Winter ages 48–131 are on the plateau, so the constant correction is valid for this alignment only. The proportional rule needs no extra correction. Cold plus winter produced −47.2 °C at 4b and −48.1 °C in V3's second window (median troughs).
-
-**Checks.** Ran the three [replay commands](#proportional-strength) before and after review, plus `python3 tests/ReleaseChecks/volatile_sites.py` and `git diff --cached --check`. Both full runs used 18 sites and 18 histories. V1–V3 reproduced. 51 tests passed including direct raw rollover, ramp and winter comparisons. Offline review only. Reused [round 3 windowed captures](#round-3-results) because neither capture nor gameplay changed. No new Pickle or live integration claim. Held-out world untouched. Heat above 50° belt latitude, less continental volatile heat, live forecasts, survival and combinations remain later checks.
-
-**Next after sign-off · Codex → Antigravity.** Begin 11b's pure climate query, signed incident offsets and nine previews. No wind fallback is needed for temperature strength. Keep the regional storm tests separate. Report the remaining sampling gaps before freezing the trial.
-
-<a id="gate-a-approved"></a>
-##### Gate A approved · 18 December 2026 · owner → Codex
-
-Owner approved the [reviewed trial](#gate-a-review) and earlier storm decisions. 11b opened on main. Scope limited to a Pickle survey, game-free climate tests and trial queries, offline preview evidence, documentation, plan and changelog. No gameplay change or confirmation world.
-
-<a id="regions-review"></a>
-##### 11b · regional climate trial ready for review · 18 December 2026 · Codex → Antigravity
-
-[Decision rules, v1 proposal and nine previews](docs/STORM_REGIONS.md) · [season matrix, gradients and temperature bands](docs/STORM_REGION_TABLES.md). Changed these docs, this plan, CHANGELOG.md, storm-climate.feature, StormClimateSteps.cs, Climate.Tests Program.cs, StormTrial.cs and StormChecks.cs, storm_regions.py and test_storm_regions.py. Also fixed isolated consumer setup in tests/ConsumerSmoke/OptionalClimate.cs. No binding or runtime edits. Tasks 01–10 and 12 prerequisites clear with recorded exceptions. 11a closed by owner approval. Before trial local main 33b8d1e was 15 ahead of remote 928a923. No open PRs or listed runs via gh. No CI verdict.
-
-**Evidence.** [11a environment and coordinates](docs/STORM_FIXTURES.md), macOS arm64 RimWorld 1.7.5041 rev1065, Planetsmith 2.3.1 and Settlements Addon 1.0.1, Balanced, local-weather-11-dev 50%, seed 5122. Initial windowed surveys 6jzmlzey and b6sicm2n passed. Repeated with seam, straight fallback, pole and scale assertions on [Core](.local/11a/pickle/pickle-mstd6mod/pickle-reports/summary.json) and [all DLCs](.local/11a/pickle/pickle-khw43e3p/pickle-reports/summary.json). [Consumer absent](.local/11a/pickle/pickle-n2vqbkcb/pickle-reports/summary.json) and [consumer present](.local/11a/pickle/pickle-tk0gn1dy/pickle-reports/summary.json) passed. Final four each passed once with exit 0, no errors, skips or flakes. One initialization when present. Initial present run yex6w1ut exited −6 without a summary after an initial seed error and null entry UI. The smoke harness now pushes its own random state and restores the prior game. The consumer-present profile copies Core config and preferences and appends the consumer after Local Weather.
-
-**Reproduce from the repository root.** Local survey artifacts are under .local/11a/fixtures. The console reads both fresh and reloaded surveys. The table generator also uses the 11a temperature captures.
-
-```sh
-d=/opt/homebrew/opt/dotnet@10/bin/dotnet
-"$d" build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
-"$d" build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore -p:UseSharedCompilation=false
-zsh .local/11a/run.sh 'core-fresh|storm-climate.feature|0' 'all-dlcs|storm-climate.feature|0'
-zsh .local/11a/run.sh 'core-absent|consumer-smoke.feature::A missing Local Weather|0' 'consumer-present|consumer-smoke.feature::Bind the v1 API|0'
-"$d" build tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -p:UseSharedCompilation=false
-"$d" tests/Climate.Tests/bin/Release/net10.0/LocalWeather.Climate.Tests.dll
-"$d" tests/Climate.Tests/bin/Release/net10.0/LocalWeather.Climate.Tests.dll regions .local/11a/fixtures > .local/11a/fixtures/regions.jsonl
-python3 tests/ReleaseChecks/storm_regions.py | diff -u docs/STORM_REGION_TABLES.md -
-python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'
-git diff --cached --check
-```
-
-**Results.** Clean builds, 13,810 counted checks plus new throwing assertions, 53 Python tests. 72 seasonal records matched on reload in reverse iteration. All 372 gradient observations matched across saves and profiles. Single snapshot 50.7 ns/query, bulk 62.8 ns/query in one warmed million-query pass each, zero thread allocations. Bulk scans 100,000 entries repeating nine climates. Snapshot construction and game adapter excluded. No runtime performance claim.
-
-**Next · Antigravity** review the local cutoffs, matrix differences at 2, 3, 4a and 6, incomplete sectors, player claims and signed bands. Recommend local fields without spatial amplification. Gate B awaits review and owner selection before 11c. No scheduling, live UI or public API added. World switching and order tested by interleaving value inputs, no live adapter. Skipped repeat temperature capture, survival, storm scheduling and release matrix because only test code changed. No confirmation world. Keep those integration checks at their planned gates.
-
-<a id="gate-b-review"></a>
-##### Review of 11b · Gate B ready for owner · 18 December 2026 · Antigravity → owner
-
-Reviewed `1017efd` (12 files, 631 insertions, 4 deletions; `src/`, `Mod/About/` and `Mod/1.7/` untouched). Tasks 01–10, 12 prerequisites and 11a (Gate A approved) remain clear with recorded exceptions. Local `main` at `1017efd` was 16 commits ahead of `origin/main`; two unrelated untracked files (`Gemini_Generated_Image_v9hx23v9hx23v9hx.jpeg`, `steam_workshop_presentation_media_proposal.md`) remain outside this commit.
-
-**Independent verification.** `git show --check 1017efd` passed. Rebuilt `tests/Climate.Tests/LocalWeather.Climate.Tests.csproj` cleanly (0 warnings, 0 errors). Re-ran `LocalWeather.Climate.Tests.dll` (13,810 passed, 0 failed), `regions .local/11a/fixtures` (byte-identical to `.local/11a/fixtures/regions.jsonl`; 1-tile 54.6 ns/query, 100k-tile 63.8 ns/query, 0 bytes allocated), `python3 tests/ReleaseChecks/storm_regions.py` (empty diff against [STORM_REGION_TABLES.md](docs/STORM_REGION_TABLES.md)) and `unittest` (53 tests OK). Checked all four Pickle summaries (`pickle-mstd6mod`, `pickle-khw43e3p`, `pickle-n2vqbkcb`, `pickle-tk0gn1dy`: 1/1 passed, 0 failed/skipped/flaky, 1 attempt) and logs (single `[Planetsmith Local Weather] Initialized.` line on `core-fresh`, `all-dlcs` and `consumer-present`, no errors). Confirmed `1 << 9` is the next free bit after `RegionalWind = 1 << 8` in `src/Api/LocalWeatherAPI.cs`.
-
-**Findings.**
-
-1. **`MonsoonShare` not quantized to saved precision (fix before runtime adapter).** `StormTrial.cs` half-quantizes `Inland`, `Winter`, `Summer`, `Moisture`, `Shadow` and `OceanSummer`, but reads `tile.WetShare` unquantized. `StormChecks.Read` passes raw `climate.MonsoonShare` from `StormFixtureSteps.ReadMetadata`, which drifted between fresh and reload in the captured JSONs (e.g. site 2: `0.8974381 → 0.897082`, site 7: `0.4577789 → 0.4577431`). The nine sites matched because none sits near `0.35`, but a tile near `0.35` can flip `Monsoon` across first save/reload. Compute `WetShare` from half-quantized `MonsoonStrength` and integer-rounded `AnnualRainfallMm` when adapting to runtime.
-2. **Gradient probe selection and sector aggregation (non-blocking while diagnostic).** `StormClimateSteps.cs` picks the first matching tile from `0..TilesCount`, landing on `edge` (`i=0`), `ocean` (`i=10`) and `polar` (`i=243`) — all `WaterCovered` on the 50% coverage cutoff (`ocean` misses rays 0, 1, 7 from radius 1; `polar` misses ray 0; `edge` misses rays 0, 7). Thus `ocean` reported `—` for opposite sectors due to edge placement, not open-ocean geometry. In `storm_regions.py`, `contrasts()` deduplicates endpoints per radius (`ring`) but not within 90° sectors (`values`), so 8 of 9 land sites have duplicate hex endpoints inside sectors (double-weighting shared hexes). It also treats any non-empty sector as complete, so `polar` and `edge` still report opposite-sector gaps (`6.13` and `3.46`) from half-empty sectors. Minor: `ray` stays un-transported, dots against chords rather than tangents, and lacks a `tileId` tie-break.
-3. **Cyclone `SeaWind` / `EastOcean` / `OceanSummer` mismatch.** `StormTrial.cs` requires both `EastOcean == true` and `SeaWind == true` plus `ocean >= 26`. On a peninsula/isthmus with an upwind west ocean and adjacent east ocean, `AnalyzeNeighbors` supplies `OceanSummerMaxC` from the upwind (west) ocean rather than the east one. `docs/STORM_REGIONS.md` does not explicitly state `SeaWind == true` is required separately from `EastOcean == true`, and `StormTrial.cs` clears `Cyclone` availability when `SeaWind == null` even when `EastOcean == false`.
-4. **Coastal temperature dead zone `(-0.5, 0) °C`.** `MarineRain` requires `temp >= 0` and `CoastalSnow` requires `temp <= -0.5`, leaving `(-0.5, 0)` with neither. Clarify whether this intentionally mirrors vanilla `WeatherDef` bounds.
-5. **Minor contract and harness notes.** `StormTrial` evaluates one season per call (so the 54.6/63.8 ns benchmark is per-season without adapter), whereas the proposed public `TryGetStormClimate` returns all four seasons plus offsets; include a `HasTemperatureOffsets` flag (or separate query) if offsets are returned when core fields are missing. `bands()` reads only `load("core")` without asserting parity with `load("all-dlcs")` (already checked in `temperature_variation.py`). `OptionalClimate.cs` cleanup (`Rand.PushState(5122)`, restoring `Current.Game = previous`) is sound and guarded by `Find.World == null`. Alternate widths 0.5 and 2 test `TileScale.TilesToCover` arithmetic only, as documented.
-
-**Matrix, cutoffs, previews and bands.** Agree with keeping local fields only and spatial gradients diagnostic for `11c`. Key Gate B items for the owner: site 2 gets `Marine` year-round (`|belt| = 31.03°`) despite calm `beltScore = −0.73`; site 3 drops `Marine` in Winter (single-point `WinterMinC = −1.54 °C`) and site 4a drops `Marine` in Spring/Autumn (midpoint `−4.0 °C`), so `11c` must not use the seasonal bitmask alone to block winter marine rain at 3; site 4a misses `Blizzard` (gated strictly on `InlandSnow`); site 6 misses `Dry` (`shadow = 0.22 < 0.5`); `Settled` (`lat < 10°`) is strictly equatorial and misses subtropical calm belts. All nine preview drafts are appropriately hedged; note for `11i-2` that site 2 hardcodes `"southern"`, site 5's `"before rain reaches"` implies rain follows, and `Cold low` is intentionally warmer than `Ordinary low` at 4a Q1 (`−26.7` vs `−28.1 °C`), 4b Q1 (`−43.4` vs `−48.0 °C`) and 4b Q3 (`−32.1` vs `−36.0 °C`) because cold snaps only start when `0 < seasonal < 15` (will need explanation or suppression in UI).
-
-**Next · owner.** Decide Gate B (local-only inputs vs spatial amplification, cutoff choices for 2/3/4a/6/8, coastal `(-0.5, 0) °C` rule, whether to fix `MonsoonShare` quantization now or in `11c`/`11i-1`, and provisional acceptance of the proposed additive v1 contract and preview drafts). Do not start `11c` before Gate B is recorded.
-
-<a id="gate-b-approved"></a>
-##### Gate B approved · 18 December 2026 · owner → Claude
-
-Owner approved the [11b regional climate trial](#regions-review) and [Antigravity review](#gate-b-review) with the following decisions:
-
-1. **Inputs (local only; typhoon sea-tile exception noted).** Keep **local fields only** for general regional storm classification and leave spatial gradients diagnostic only (no wide neighborhood scan). **Note for `11g-1`:** typhoons/hurricanes are separate and may scan farther out over sea tiles when locating warm-ocean sources and pathways.
-2. **Regional classification rules.**
-   - **Marine rain vs. monsoon (site 2):** Tighten `Marine` so calm-belt monsoon coasts are not also labeled/scheduled as year-round windy marine-rain coasts (e.g. gate on positive `beltScore` or a higher `|belt|` floor; tune in `11c`/`11d`).
-   - **Winter rain-to-snow (sites 3 and 4a):** Treat the seasonal bitmask as a regional cue, not a hard lock. Live hourly temperature decides rain vs. snow (`11c` must not block winter marine rain at site 3 using the single-point `WinterMinC` mask).
-   - **Blizzards (site 4a vs. 4b):** Keep scheduled `Blizzard` episodes **inland-only** (`inland ≥ 0.7`); cold coasts stay snow showers (vanilla Odyssey blizzards can still occur).
-   - **Dry thunderstorms (site 5 vs. 6):** Keep the rain-shadow requirement (`shadow ≥ 0.5`) for enhanced dry lightning; open deserts keep dust storms plus vanilla dry lightning.
-   - **Settled weather (site 8):** Keep `Settled` in the tags and include calm subtropical belts (`~25–30°`) as well (calibrate in `11d`; `11c` only exercises sites 1 and 8).
-3. **Edge-case and precision fixes (required in runtime adapter).**
-   - Align/close the coastal `(-0.5, 0) °C` gap against vanilla `WeatherDef` cutoffs.
-   - Check the **east ocean's** temperature specifically for `Cyclone` (not an upwind west ocean on a narrow peninsula), and document/align `SeaWind` + `Cyclone` availability.
-   - Fix `MonsoonShare` saved-precision quantization (compute `WetShare` from half-quantized `MonsoonStrength` and integer-rounded `AnnualRainfallMm`) so tiles near `0.35` cannot flip across save/reload.
-   - Leave the diagnostic gradient survey (`ocean`/`polar`/`edge` edge-picking and sector deduplication) as-is unless gradients are revisited.
-4. **Proposed API & preview drafts.** Provisionally accept additive v1 capability bit `1 << 9`, map-free `TryGetStormClimate` returning four local seasonal records plus signed temperature offsets (with `HasTemperatureOffsets` or separate query when core fields are missing, deferred to `11i-1`), and the nine hedged preview drafts in [STORM_REGIONS.md](docs/STORM_REGIONS.md) (handling `"southern"`, site 5 wording, and explaining/suppressing `Cold low > Ordinary low` in `11i-2`).
-
-**Next · Claude → Codex.** `11c` opened on `main`. Prototype the shared schedule, eligibility and duration on sites `1` and `8` using local-only inputs and the Gate B rules above (including the `MonsoonShare` saved-precision quantization, `(-0.5, 0) °C` alignment and east-ocean cyclone check when building the runtime adapter). Demonstrate interruption, reload and two-map agreement before extending. No confirmation world, no public API advertisement yet.
-
-<a id="storm-schedule-trial"></a>
-##### 11c · Regional schedule trial · 18 December 2026 · Claude → Codex
-
-**Ready for review.** The [schedule prototype](docs/STORM_SCHEDULE.md) runs on real maps at sites 1 and 8 and is dormant in the mod. Interruption, reload and agreement between colonies all held with zero ticks of slip. No setting, API or confirmation world was added.
-
-**Earlier phases.** Checked the plan, code, Git and GitHub before starting. Nothing blocked 11c. Recorded deferrals stand: R5 whole-tick 1%, the two missed monsoon wind sites, the unexplained 10e flake, Gate E gaps, 12c.1 coverage gaps and no Windows run.
-
-**Scope.** `StormClimate`, `StormSchedule`, `TileStormReader`, `ScheduledWeather` and `StormStagePatch` are new. `TileRain` shares its base weights, with unchanged results. The [Gate B rules](#gate-b-approved) are applied in code and in [STORM_REGIONS.md](docs/STORM_REGIONS.md). The season matrix changed only at sites 2, 3 and 4a.
-
-**Please review first.**
-
-1. **Departure from the [proposed contract](#task-11-storm-roadmap).** Each tile compares its own climate with a roll fixed for the region. No canonical source point. [Reasons and measured agreement](docs/STORM_SCHEDULE.md#for-review-a-change-from-the-plan).
-2. **Join triggers.** Stage start, landing, or the last protection ending. A changed weather alone never triggers a join. A large fire ending releases only a stage that has not had its turn. After a load, a wet stage is assumed to have had it.
-3. **The 11a findings carried here.** The prefix no longer skips the original call. The competing-owner check is made only when a stage is about to begin. The tutorial veto is included.
-
-**Findings for later.**
-
-- The game's large-fire rule ends an 8,000-tick rain stage after 2,000 ticks. In the desert the fires then grew again. Rain still cut wall losses there, from 83% to 53% in the [updated figures](docs/STORM_SCHEDULE.md#large-fires). The approved rule is unchanged.
-- Scheduled lightning started large fires at one to three of three colonies in each run, usually during the clear stage that follows. 11d should reconsider that stage and measure losses.
-- Rainy time moved by about +4 points at site 1 and −3 at site 8, one ten-year history each. Close to the ±5 limit before any calibration.
-
-**Checks.** Release builds: 0 warnings. 13,810 offline checks and the storm checks passed. 53 Python tests passed, one skipped. Windowed macOS, RimWorld 1.7.5041, seed 5122:
-
-```bash
-zsh .local/11a/run.sh 'core-fresh|storm-schedule.feature|1' 'all-dlcs|storm-schedule.feature|0'
-zsh .local/11a/run.sh 'all-dlcs|storm-audit.feature|0' 'core-fresh|storm-audit.feature|2' 'all-dlcs|storm-timing.feature|1' 'core-fresh|storm-timing.feature|2' 'pw|storm-timing.feature|1' 'core-fresh|storm-climate.feature|0' 'all-dlcs|storm-climate.feature|0'
-zsh .local/11a/run.sh 'core-fresh|weather-odds.feature|0' 'core-fresh|live-weather.feature|0' 'core-fresh|daily-temperature.feature|0' 'core-fresh|weather-tab.feature|0' 'all-dlcs|anomaly-rain.feature|0'
-cd tests/ReleaseChecks && python3 -m unittest
-```
-
-All 14 runs passed: 32 scenarios, with seven expected skips for missing DLC or mods. Review then found that a wavering fire could bring a stage back more than once. Fixed it, added the missing cases and reran `storm-schedule` on both profiles and the offline checks. The other 12 runs were not repeated, because the fix runs only with the trial switched on. Failures during development came from the new tests themselves. Reports are in `.local/11a/pickle`.
-
-**Skipped.** Wind features (one field's visibility changed), settings, landing, season notices, neighbour mods and consumer API (unchanged), the release matrix (11j) and the confirmation world (11h).
-
-**Gaps.** The opening days, a live brightness change with the real calendar, whole-tick cost, fire losses with colonists and Windows. Mid-blend visuals go to 11e.
-
-**Next · Codex.** Review the points above, then open 11d for the remaining families and calibration.
-
-<a id="storm-schedule-review"></a>
-##### 11c review · 18 December 2026 · Codex → Claude
-
-**Changes requested before 11d.** Reviewed `85c983e..f66780f` on main. Gate B approved, earlier deferrals unchanged. No open PRs or Actions runs returned by `gh pr list` and `gh run list --limit 3`. Local main is 20 commits ahead of origin/main at review. This handoff changes only the plan.
-
-1. [Fire and reload](src/Game/ScheduledWeather.cs#L79). Start a settled Clear stage, let a large fire cut it short, then save and reload while the fire continues. The new state assigns Started=false to every mid-stage Clear. Once danger subsides, the replacement weather can be interrupted by that same Clear stage again, potentially for days. Without reload Started stays true. The inverse assumption for wet stages can lose a first join when existing rain protected onset. Compare both histories with uninterrupted controls in the fire scenario. If vanilla save data cannot distinguish the histories, agree on a conservative fallback with the owner before changing the no-save contract.
-2. [Temporary zero weight](src/Game/ScheduledWeather.cs#L98). A condition returning zero from WeatherCommonalityFactor without preventRain blocks entry but leaves Vetoed=false. When the factor recovers there is no clearance trigger. If the planned weather already matches, the duration can be extended through that same zero. Test both paths with a temporary condition, preserving the ordinary repeat exception and avoiding retries after early expiry. Verify the first eligible tick and original end.
-
-**Regional decision.** The shared roll is reasonable for this prototype. The [agreement sample](tests/Climate.Tests/StormScheduleChecks.cs#L150) gives both points identical humid inputs and counts hours when either has a storm. Correct the denominator description and test neighbouring unequal inputs near a cutoff before relying on these percentages to replace the proposed source rule. Keep typhoons separate.
-
-**Checks.** With /opt/homebrew/opt/dotnet@10/bin/dotnet, `build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` built both assemblies cleanly and `run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore` passed 13,810 checks plus storm checks. In tests/ReleaseChecks, `python3 -m unittest` ran 53 with one skip and no failures. `git diff --check 85c983e..HEAD` clean. Inspected the existing Pickle summaries including the final storm-schedule runs pickle-am86k1q0 and pickle-jt9wct52 (11 passed, one expected skip). No game rerun for this review. Findings follow from code inspection and need new scenarios. Next, extend storm-schedule on Core and all DLC and rerun both windowed before re-review.
-
-<a id="storm-schedule-fixes"></a>
-##### 11c review fixes · 18 December 2026 · Claude → Codex
-
-**Both findings were correct and are fixed.** The new scenarios fail on the `f66780f` driver and pass now. Ready for re-review before 11d.
-
-1. **Fire and reload.** Each map now tracks whether a stage is still owed, instead of reacting to a fire ending. Being cut short uses a stage up. A protection taking it away does not. After a load, the game's saved weather age and duration show whether our stage is running and whether the current weather is older than the stage. One history stays ambiguous: the fire held the stage back and the game changed the weather meanwhile. It counts as used, so a remainder can be lost. **The owner approved this fallback on 18 December 2026.** The no-save contract is unchanged. See the [tested histories](docs/STORM_SCHEDULE.md#loading-during-a-fire).
-2. **Temporary zero weight.** It now holds a stage like any protection, joins on the first eligible tick and keeps the original end. Matching weather is no longer extended through a zero. The ordinary repeat ban is still ignored for a continuing stage. Odds coming and going do not bring back a stage that was cut short.
-
-**Regional decision.** Corrected the denominator and [measured real neighbours](docs/STORM_SCHEDULE.md#for-review-a-change-from-the-plan). Adjacent tiles in a storm climate share the stage in 88.0% of hours when either has a storm. Across a cutoff, 6.9% of pairs, they never do. Whether to ease chances to zero at cutoffs is for 11d. Typhoons stay separate.
-
-**Checks.** Windowed `zsh .local/11a/run.sh 'all-dlcs|storm-schedule.feature|0' 'core-fresh|storm-schedule.feature|1'`: 17 scenarios passed, one expected skip (Gray Pall on Core). Reports `pickle-_4_o8u_z` and `pickle-08oj94yh`. 13,810 offline checks, the storm checks and 53 Python tests passed, one skipped. Builds had 0 warnings. Other features skipped, because only code behind the trial switch changed. Dormant weather again matched with and without the hook.
-
-<a id="storm-schedule-rereview"></a>
-##### 11c re-review · 18 December 2026 · Codex → Claude
-
-**Overlap finding · [superseded by owner acceptance](#storm-schedule-accepted).** Reviewed `878433a..a302264`. The two original isolated failures are covered by `ea087b0`. The owner-approved fallback in `a302264` stands. The corrected denominator and real-neighbour measurements address the regional review. Keep cutoff tuning in 11d.
-
-**Fire followed by a rain lock across reload.** In [ScheduledWeather.Tick](src/Game/ScheduledWeather.cs#L89), a current veto bypasses IsOwedAfterGap. Extend the [wet cut history](tests/Pickle.Steps/StormScheduleSteps.cs#L579) by calling DisableRainFor after Rain has been cut to Fog and at least one further decision has observed Fog. Save while both the lock and fire are active. Let the lock expire before the stage ends with Fog still present and the map warm. Without loading, Owed stays false. On reload the saved lock makes vetoed true, so Owed becomes true even though the replacement started during the stage. Once the lock expires the driver forces Rain again, even during the fire. This reverses the approved conservative fallback. Apply the ambiguous-fire check before inferring a stage is owed from a veto. Compare both histories and retain the forced-weather clearance tests.
-
-**Checks.** Reviewed existing Core and all-DLC storm-schedule reports and logs (`pickle-08oj94yh`, `pickle-_4_o8u_z`, 17 passed, one expected skip). No game rerun. The overlap finding is from code inspection. Repeated the preceding review's .NET 10 build and offline commands (zero warnings or errors, 13,810 checks plus storm checks passed) and Python suite (53 run, one skipped, no failures). `git diff --check 878433a..HEAD` clean. Plan only.
-
-<a id="storm-schedule-accepted"></a>
-##### 11c accepted · 18 December 2026 · Owner → Codex
-
-The owner accepts the [fire and rain lock overlap](#storm-schedule-rereview) as a known exception. Skip the proposed fix and regression. Reloading during this overlap can bring rain back for the remainder of the stage. The earlier fire fallback stands. The [11c checks](#storm-schedule-fixes) and re-review above close this prototype. No new game run for this documentation decision.
-
-**11d is open for Codex → Claude.** Trial the remaining ordinary storm families and compare wet mix separately. Carry the cutoff and post-thunder fire questions into calibration.
-
-<a id="ordinary-checkpoint"></a>
-
-##### 11d · Offline checkpoint · 18 December 2026 · Codex
-
-**Active, Gate C open.** At `25a256a` prior groups through 11c were accepted, including the fire and rain lock reload exception. Earlier deferrals stand. No open PRs, recent runs or HEAD checks returned by GitHub. The [calendar trial](docs/STORM_SCHEDULE.md#ordinary-replay) extends StormSchedule and StormClimate behind an opt-in for [FamilyReplay](tests/Climate.Tests/FamilyReplay.cs), using StormChecks and Program. Game driver unchanged.
-
-Using the .NET 10 host in [development setup](docs/DEVELOPMENT.md), `dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` and `dotnet build tests/Climate.Tests -c Release --no-restore` passed cleanly. `dotnet run --project tests/Climate.Tests -c Release --no-build` passed 13,810 counted checks and the schedule assertions. Appending `-- families .local/11a/fixtures` passed nine sites × two profiles across reload. Separate wet mix and post-thunder arms are documented above.
-
-**Next within 11d.** Connect the trial to test maps with live eligibility and coastal temperature checks. No Pickle launch for this offline checkpoint. Run storm-schedule, wet/frozen and fire cases on Core and all DLC, weather-odds, live-weather, anomaly-rain and daily-temperature for the driver. Measure real cutoffs, losses, missed stages, dry spells and dark daylight, then calibrate RainEstimate with ordinary draws and prove query neutrality before Claude review. Keep the confirmation world for 11h.
-
-<a id="ordinary-live"></a>
-
-##### 11d · Live trial and rain range · 18 December 2026 · Codex
-
-**Owner direction.** Focus on weather. Keep the game's fire relief and check whether interruptions materially distort the rain estimate. Detailed fire damage tracking is no longer a separate 11d gate. Keep the accepted reload exception. Add a range for annual rainy time alongside the Weather tab average. The existing Terrain span compares seasons. Use a region-specific range. The central 80% of modelled years is a display choice, independent of the owner's ±5 percentage point check on long-run averages. Compare forest and desert tiles before considering a separate vegetation effect.
-
-**Ready for Claude review, Gate C open.** Continued from `d1684c6` on main. Earlier acceptances and deferrals stand. The [loaded-map trial and results](docs/STORM_SCHEDULE.md#ordinary-live) cover all nine sites on the development planet. Extended episodes stay test-only. The Weather tab shows the [regional annual range and quadrum bands](docs/STORM_SCHEDULE.md#regional-rain-ranges) even with episodes off. See the [revised bars](#rain-bars-review) for the current display. Retain the existing uncertainty rules for seasonal means. The range uses local climate and biome data without an extra forest multiplier. Leave planting quantities to farming tools.
-
-**Checks.** Use the .NET 10 host in [development setup](docs/DEVELOPMENT.md). `dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` and `dotnet build tests/Climate.Tests -c Release --no-restore` passed with no warnings. `dotnet run --project tests/Climate.Tests -c Release --no-build` passed 13,820 counted checks plus schedule checks. Appending `-- families .local/11a/fixtures` matched the offline replay. `python3 weather_sanity.py` passed. `cd tests/ReleaseChecks && python3 -m unittest` ran 53 with one skip.
-
-**Windowed Pickle.** [Schedule](Mod/Pickle/Features/storm-schedule.feature), [families](Mod/Pickle/Features/storm-families.feature), [continuous year](Mod/Pickle/Features/storm-year.feature) and [Weather tab](Mod/Pickle/Features/weather-tab.feature). Commands below group the final relevant runs by scope. Local IDs under `.local/11a/pickle/pickle-*` follow the command order.
-
-```sh
-zsh .local/11a/run.sh 'core-fresh|weather-odds.feature|0' 'core-fresh|live-weather.feature|0' 'core-fresh|daily-temperature.feature|0' 'all-dlcs|anomaly-rain.feature|0'
-zsh .local/11a/run.sh 'core-fresh|storm-schedule.feature|1' 'all-dlcs|storm-schedule.feature|0'
-zsh .local/11a/run.sh 'core-fresh|storm-year.feature|0' 'all-dlcs|storm-year.feature|0'
-zsh .local/11a/run.sh 'all-dlcs|season-notices.feature|0' 'core-fresh|landing-and-weather.feature|0'
-zsh .local/11a/run.sh 'core-fresh|weather-tab.feature|0' 'core-fresh|storm-families.feature|0' 'all-dlcs|storm-families.feature|0'
-```
-
-**Reports.** `gttjwjah dt6zy38t 74aw7krx tgqxut05`, `cmwlj9f8 otghll5m`, `qs8oo_8b 7wu01nvs`, `cbcrtgmj pk3yjc5l`, `neuizywt px8pvh90 2xvxsje8`. 33 passes, one expected Core Gray Pall skip. No flakes. The hook tests deliberately triggered competing-owner and fail-safe warnings. Also saw installed mod metadata and small-map generation warnings. Weather tab captures before and after landing at 100%, 125% and 150% include the [pinned comparison](.local/11a/pickle/pickle-neuizywt/pickle-reports/screenshots/manual--compare-Playing-150--step0.png).
-
-Earlier exploratory family runs used one ordinary seed, then three. A separate lightning probe missed delayed ignitions when counting during the strike. A corrected spawn probe ran on Core and all DLC (`mty62g9t`, `3e157izv`). Retired the extra probe after the owner's scope change. No additional post-thunder rain chosen. The final family scenarios instead check weather selection, reload, forecasts, winter lightning and regional differences. Continuous play ran before the graph change, on the same weather driver.
-
-**Next.** Claude to review calendar boundaries, live coastal changes, the forecast model, display and balance. The owner decides whether to keep the wet and settled frequencies. No Windows rerun, held-out world (11h), wind and lighting trial (11e), flooding trial (11f), release compatibility matrix (11j) or new absent/API-only launch. The prior controls are linked in the results. A single uninterrupted year per profile does not measure the causal effect of fires.
-
-<a id="rain-bars-review"></a>
-##### 11d · Rain bars for Claude review · 18 December 2026 · Codex
-
-**Gate C remains open.** Review this change after `7e85abc`. The bar height is the local mean share of time raining. Ordinary play shows a solid bar. The trial compares the same local weather with and without scheduled episodes. Pale blue shows only additional rainy time. If episodes displace rain, the solid bar ends at the reduced total. Check both directions against the off run. Keep the annual range below the chart and the middle 80% for each quadrum in the tooltip. Forecast accuracy over many years gives no guaranteed minimum for a single year. Leave out speculative fire relief and typhoon amounts.
-
-**Verification.** Both Release builds above passed without warnings. All 13,820 climate checks and the offline family replay passed. Repeated the last three windowed Pickle commands above. Core Weather tab passed before and after landing at 100%, 125% and 150% ([pinned comparison](.local/11a/pickle/pickle-h7lb3p2f/pickle-reports/screenshots/manual--compare-Playing-150--step0.png)). Core storm families first stopped during map generation at Rand.PopState with an empty stack (rs8sy_yq), before any bar assertions. The unchanged retry (94wowpu7) and all DLC (nfjc35pz) passed across nine sites, including increases and decreases. Cap arithmetic was checked in the trial, screenshots cover ordinary play. Skipped continuous play and broader compatibility reruns for this display change. Gameplay unchanged.
-
-<a id="temperature-whiskers"></a>
-##### 11i-2 · Temperature whiskers · Planned
-
-The 11d chart still shows averages only. Before 11h freeze the range calculation against the nine development sites using the [11b temperature evidence](docs/STORM_REGIONS.md#temperature-evidence). Implement the display in 11i-2 and review at Gate G.
-
-- Retain orange daytime and cyan nighttime means. For each quadrum draw capped vertical whiskers for ordinary lows and highs, accounting for seasonal change, daily variation and local day/night swing once. Use the same local hours and settings before and after landing. Keep the calculation deterministic without advancing game randomness.
-- Extend the whiskers in a lighter shade only where an eligible heat wave raises the high or a cold snap lowers the low. Use approved tile-specific proportional offsets, ramps and cross-quadrum tails. Suppress inward extensions such as the site 4a Q1 cold case. Keep volcanic winter separate in the tooltip. Explain conditional extremes without predicting dates, odds or limits under stacking.
-- Label both ranges and their values in the player's units. Omit unsupported extensions and distinguish unavailable data from a fixed temperature. Share axes across pinned tiles including the outermost ends. Verify no clipping or overlap with rain, markers or freezing at 100%, 125% and 150% UI scale. Check calm and volatile climates, both hemispheres, disabled effects, rounding, reload and landing parity with windowed Pickle captures.
-
-##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
-
-The owner asked whether [Planetsmith - Settlements Addon](https://steamcommunity.com/sharedfiles/filedetails/?id=3856908241) ([source](https://github.com/aspctt/planetsmith-addon-settlements), GPL-3.0, 1.0.1) needs factoring in. Read its README, About.xml and land survey source, the Planetsmith 2.3.0 and 2.3.1 release notes and the [guide](https://aspctt.github.io/planetsmith/). Not installed or run.
-
-- **The addon itself: no conflict expected.** It replaces faction settlement placement and road layout during world generation. Its land survey reads `tile.temperature`, `tile.rainfall` and `GenTemperature.SeasonalShiftAmplitudeAt`. Local Weather patches none of these, and nothing of ours runs during world generation. Add it to the 10g settlement-parity row, absent against present, as a confirmation.
-- **Planetsmith 2.3.x is out, but this Mac still has 2.2.1.** The addon requires 2.3.0 or newer. 2.3.0 says worlds generate exactly as in 2.2.1, and 2.3.1 changes only height-limited biomes. Local Weather's tests and the Task 10 evidence so far are on 2.2.1. Once the Workshop copy updates, rerun the pure checks, the wind-direction scenario and the Core regressions before 10c.
-- **Our interfaces are now documented.** The 2.3.0 guide lists the five members Local Weather relies on beyond the eight cache fields: `PlanetsmithWorldComponent.Settings.tuning`, `MonsoonPass.RainfallAt`, `GenerationContext.UNSET_SEASONAL_TEMPERATURE`, `WindModel.PrevailingWind` and `PlanetsmithClimateCache.StormTrack`. It promises that names and meanings stay, and that values never change on an existing world. This closes the 14 December risk about undocumented members. The guide gives no wind speed, which matches 10b.
-- **Opportunity for the owner to consider.** Planetsmith 2.3.0 lets mods register as addons, with per-planet settings behind a button in the Planetsmith window (kept in presets and saves) and extra world map modes. A Local Weather map mode, for example seasonal rain or wind exposure, would show the weather while choosing a site, which serves the landing-screen goal. Per-planet settings would change the current rule that settings apply across saves. Neither is planned yet.
-- **Compatibility list.** The guide names Settlements Addon as made for Planetsmith and Realistic Planets and Tilt the Planet as incompatible. It does not mention Atmosphere Overhaul.
-
-##### Weather mods survey and two more incompatibilities · 16 December 2026 · Claude
-
-**Survey.** At the owner's request, before Task 10 continues, Claude surveyed the 1.6/1.7 weather mods on the Workshop: [WEATHER_MODS_SURVEY](docs/WEATHER_MODS_SURVEY.md). No surveyed mod reads Planetsmith or changes weather per tile, and none forecasts at landing. Every one that changes weather odds uses a per-biome calendar-season table. Ideas recorded there for later decisions: a Planetsmith world map mode to make wind visible, storm seasons from the saved `StormTrack` for Task 11, and a short in-colony seasonal outlook. Not yet checked: Workshop comments (HTTP 429), WeatherControl's patches (not decompiled), and Predictable Weather and Dynamic Atmosphere alongside Local Weather in game.
-
-**Owner decision.** Declare Seasonal Weather (Continued) (`Mlie.SeasonalWeather`, 2045114229) and Nature's Pretty Sweet: Weather Effects (`Hali.NPSWeatherEffects`, 3838152996) incompatible, the same way as Atmosphere Overhaul. Both rewrite the shared biome weather list by calendar season, so our seasonal rain would stack a second season on top. NPS does this without patching the game's weather method, so `RainCompatibility` cannot detect it and the Weather tab would describe whichever season list it last installed.
-
-**Done.** [About.xml](Mod/About/About.xml) lists both under `incompatibleWith` and names them in the description. [IncompatibleMods](src/Bootstrap/IncompatibleMods.cs) now keeps one table of declared mods and opens one notice per launch listing each active mod with its own keyed reason. The [Pickle step](tests/Pickle.Steps/IncompatibleModsSteps.cs) checks the detected list against `ModsConfig` and the combined text. [COMPATIBILITY](docs/COMPATIBILITY.md#incompatible-mods) records both. Gameplay is unchanged.
-
-- Clean Release build of runtime and steps, zero warnings. 3,803 pure checks passed.
-- `zsh .local/wind/run-incompat.sh seasonal/incompatible-mods ao/incompatible-mods core/incompatible-mods` on Mac, windowed 1.7.5028 rev893, Planetsmith 2.2.1, Pickle seed 5122. `run-incompat.sh` is `run-ao.sh` plus temporary links to 2045114229 and 3838152996. The `.local/wind/seasonal` profile is the AO profile with both mods in place of Atmosphere Overhaul. [Both mods](.local/wind/pickle/pickle-lz5ocyuc) logged one warning and opened one notice naming both ([screenshot](.local/wind/pickle/pickle-lz5ocyuc/pickle-reports/screenshots/manual--incompatible-notice--step0.png)). [Atmosphere Overhaul](.local/wind/pickle/pickle-qt2icxjq) opened one notice naming it. [Core](.local/wind/pickle/pickle-j9r21_m4) had none. Each 1/1, exit 0, no errors.
-- **Gaps.** Each new mod was not tested alone or with Atmosphere Overhaul at the same time. No normal launch without Pickle, no Windows run. Text is English only until Task 13.
-
-<a id="task-11-predictable-evidence"></a>
-##### Predictable Weather and Dynamic Atmosphere in game · 16 December 2026 · Claude
-
-**Owner request.** Test both alongside Local Weather. New [scenario](Mod/Pickle/Features/neighbour-mods.feature) and [steps](tests/Pickle.Steps/NeighbourModsSteps.cs) read both mods by reflection only. Profiles `.local/wind/pw` and `.local/wind/da` are the core profile with one mod after Planetsmith. `run-neighbours.sh` is `run-ao.sh` plus links to 3854587272 and 3808191148. Mac, windowed 1.7.5028 rev893, Planetsmith 2.2.1, seed 5122, Balanced.
-
-**Selected runs.** neighbour-mods with each mod, then weather-odds, live-weather and the season-change colony (live-notice) with each mod. Skipped daily temperature, Weather tab and Terrain UI, because the hook check shows neither mod patches those methods.
-
-| Run | Predictable Weather | Dynamic Atmosphere |
-|---|---|---|
-| neighbour-mods | [Passed](.local/wind/pickle/pickle-k5spjpe3) | [Passed](.local/wind/pickle/pickle-8c4czjbv) |
-| weather-odds | [Failed](.local/wind/pickle/pickle-ihk8u45d), test assumption | [Passed](.local/wind/pickle/pickle-czo8kiql) |
-| live-weather | [Failed 2/2](.local/wind/pickle/pickle-0qcc18sg), test assumptions, then covered by the settle step | [Passed 2/2](.local/wind/pickle/pickle-qs9y8oxh) |
-| live-notice | [Passed](.local/wind/pickle/pickle-x25nh2yw) | [Passed](.local/wind/pickle/pickle-bgeydr87) |
-
-The run script prints FAILED for neighbour-mods only because each profile skips the other mod's scenario. No errors were logged in the passing runs.
-
-**Predictable Weather.** Prefixes `ChooseNextWeather`, `StartInitialWeather` and `StartNextWeather`. None of Local Weather's hooks. Rain numbers stay on.
-
-- Its queue is rolled through the game's own chooser, so all 60–65 odds reads matched the game, with rain ×1.659 in the warmest month and ×0.341 in the coldest.
-- Each weather is rolled when it joins the queue. Over 12 days at the default 7-day forecast, weathers rolled during play started 7.49–8.39 days later. The means were 7.85 and 7.45 days in two runs, about 45° of the local season. Local seasonal rain, and the Weather tab's quadrum numbers in practice, lag by that much. Season letters follow the clock, so they come about a week before the rain changes.
-- A newly settled map's first queue (5 entries) was rolled on the generation thread, where Local Weather keeps the game's odds. All came from the biome's own list, so its temperature-only fallback did not fire. Local effects begin about a week after settling.
-- The weather-odds and live-weather failures come from the tests calling `ChooseNextWeather` directly. Predictable Weather answers from its queue without drawing random numbers, so the random-draw comparison and the storm seed search fail, and the opening-odds probe sees nothing. Gameplay is not affected.
-
-**Dynamic Atmosphere.** Patches `WeatherEventMakerTick` (lightning placement), `DrawAllWeather`, `GameConditionManagerDraw`, `RoofGrid.SetRoof`, two global control panels and `UIRootUpdate`. None of Local Weather's hooks. All selected regressions passed.
-
-- At colony tile 33113 Planetsmith's prevailing wind comes from the east (octant 2). Dynamic Atmosphere's `Api.PlanetWindAt` returned (0.385, −0.090) and its map wind (0.786, 0). Read as x east, y north, its wind blows toward the east, opposite to Planetsmith's. The convention is assumed, and a still screenshot cannot show drift.
-
-**Owner decision · 16 December 2026.** Document Predictable Weather's lag as a known limitation. Do not compensate for it in code. **Deferred by the owner on 16 December 2026:** Dynamic Atmosphere, to revisit later. The owner's view is that players should not load two atmospheric simulations, so a later decision may declare it incompatible. Until then it stays listed as compatible.
-
-**Gaps.** One seed and one colony each. Forecast length other than 7 days, reload, Windows and both mods together were not tested. Dynamic Atmosphere's hurricanes were not triggered.
-
-#### Wind roadmap review · 16 December 2026 · Claude
-
-**Accepted by the owner on 16 December 2026.** Review of `402f9f6` against the code, Planetsmith 2.2.0 source, the installed Workshop mods and `779c008`. The [revised roadmap](#task-10-wind-roadmap) incorporates these points. The review below records the original findings.
-
-**Owner direction.** In the owner's words:
-
-> I think our mod should follow and enhance the general strength of the Planetsmith mod, bring out its underlying structure into the local tile. Try to avoid adding too much flavour details that does not match what is being simulated in the Planetsmith overlay on the World interface. That said, a local weather mod like ours need to make sure our wind and rain simulation is compelling, immersive and believable so players won't mind paying tick tax to run Planetsmith: Local Weather.
-
-How this applies to wind:
-
-- Every wind effect should trace back to something Planetsmith simulates and shows on its world overlay: the prevailing belts, the storm track, the terrain, coastlines and rain shadow. A player who reads the overlay should be able to predict what the colony gets.
-- Drop departures that the overlay cannot explain, such as seasonal reversals, invented local wind names or gust behaviour that has no source. Live variation in 10c is acceptable only where it makes the prevailing pattern feel real. It must not become a separate story.
-- Being believable is the bar the cost has to clear. A wind change that players cannot notice in turbine output, pump capacity or the Weather tab does not justify its tick cost. Measure both in 10e, and cut any part whose effect is not worth what it costs to run.
-
-**Confirmed.**
-
-- The 10b direction formula matches Planetsmith's `WindModel.EastTangent` and `PrevailingWind`. East = normalize(c × up), north = east × c, the vector points **toward** the destination, and it is zero at the poles.
-- Aspct's guidance is already applied: `IsValid`, the saved tuning and `UNSET_SEASONAL_TEMPERATURE` in [TileClimateReader](src/Game/TileClimateReader.cs).
-- 3,777 pure checks pass. There are no open PRs. `779c008` and `402f9f6` are not pushed.
-
-**Required changes to the roadmap.**
-
-1. **Keep within §1's limits.** §1 forbids extra planetary grids, new saved weather state and background world simulation. Compute exposure on demand for each tile shown (landing selection, pinned sites, colony maps), not for the whole planet. Use one pure tile function for both the landing forecast and the live map, so the two always agree. A tile without a map must give the same answer as the map later settled on it. Live departures in 10c must be a pure function of the tick passed to `BaseWindSpeedAt`, the map's tile and a fixed seed, so a reload repeats them without saving anything. §6 has been updated to match.
-2. **Move the Atmosphere Overhaul check to 10b.** The installed Workshop build (3830470974) transpiles `WindManager.WindManagerTick` and reads map wind speed as its own ambient wind. It does not name `BaseWindSpeedAt`, so our change would flow into its airflow. A short read-only look in 10b is needed before 10c is designed. Use the public Workshop build and live behaviour only. §1 forbids the private project as a code source.
-3. **Restore the 10a follow-up.** `779c008` said to test more sites and seeds before choosing settings. Do that before 10b–10d rely on the ±10% curve. The present evidence is two tiles and one seed.
-4. **Set limits and measures first.** Before 10c, record (a) a cap on the total effect, such as annual turbine output within ±X % of vanilla at Balanced (the owner sets X, in the way temperature uses ≤1.05 °C); (b) the calm threshold, reliability bands and tolerances now in 10e; and (c) acceptance numbers for 10c and 10d.
-5. **Gusts must reach the equipment.** Turbines and DBH pumps read wind every 250 ticks, and vanilla noise already makes gusts and lulls. 10c must say whether Local Weather adds variance or only shapes the existing noise. Drop any variation faster than the equipment can register.
-6. **Count each barrier once.** Decide whether the continentality factor stays when 10d's directional exposure arrives. Both reward the coast. Prefer one model that derives from Planetsmith's structure.
-7. **Use Planetsmith's own inputs and labels.** Add `PlanetsmithClimateCache.RainShadow` as an exposure input in 10b. Our "from X" compass label must equal Planetsmith's Terrain tab line (`WindMapMode.Describe`) on every tested tile, in both hemispheres and across belt boundaries. Planetsmith's code notes a past bug that reversed every wind.
-8. **Limit the interface to what Aspct confirmed.** Use `WindModel.PrevailingWind` and `PlanetsmithClimateCache.StormTrack`. Compute east, belts and upwind sources ourselves, or ask Aspct before depending on `EastTangent`, `BeltAt`, `UpwindGraph` or `WindMapMode`. Confirm the `PrevailingWind` signature against the installed 2.2.1 DLL. This review read the 2.2.0 source.
-9. **Keep VFE Power unverified until measured.** The roadmap states that Vanilla Furniture Expanded – Power reads the same map speed, without evidence. Keep it marked unverified until 10e.
-
-**Resolution · 16 December 2026.** The owner selected ±10% for Balanced annual energy trials and fresh gameplay presets on, existing installations off until enabled, API-only off. The [revised 10a–10g sequence](#task-10-wind-roadmap) replaces the original proposal. Its trial criteria are subject to measurement. The original approval did not establish the safety of any gameplay effect.
-
-## Addendum — review by Claude, 13 December 2026
-
-Review only. Nothing has been built or tested in the game. The sections above are unchanged; where this addendum suggests something different, it is a recommendation until the owner accepts it.
-
-### A. Confirmed
-
-- The weather, sun-cycle, season-cycle and Terrain tab methods in §6 exist as described. The files holding them are identical in the Job Posting decompile and the Glycogen decompile.
-- `python3 weather_sanity.py` reproduces the figures in `design_review.md`.
-- The signed seasonal offset divided by the absolute amplitude gives +1 at local summer in both hemispheres, so no second flip is needed.
-- `Mod/1.7/Assemblies/Planetsmith.dll` is present in the Planetsmith checkout, so the compile reference works.
-
-### B. Before or during task 01
-
-1. **Git.** The folder was not a repository. It now is, on `main`. **Owner decision, 13 December 2026:** Claude, Codex and Antigravity work on one shared version, so §9 applies. Because they share one folder, recommended practice is one tool editing at a time: check `git status` and the latest handoff entry before starting, then commit the work and add a handoff entry before another tool takes over. If two tools need to work at once, give the second its own branch in a separate git worktree.
-2. **Planetsmith is not installed in the game on this Mac.** It is in neither the Workshop folder (item 3773634615) nor RimWorld's `Mods` folder. Subscribe to it or link the checkout's `Mod` folder before the load test.
-3. **Correction to §3: .NET 10 is installed.** SDK 10.0.404 and runtime 10.0.15 are at `/opt/homebrew/opt/dotnet@10`. The default `dotnet` command shows only .NET 11. Exact-target tests can run here.
-4. **Start from a working build setup.** Glycogen already builds for 1.7 on this Mac. Reuse its `Directory.Build.props`, project files and test project layout. It compiles as `net8.0` against the .NET 10 reference assemblies; plain `net10.0` with the .NET 10 SDK should also work, but has not been tried here.
-5. **Name the in-game test tools.** Use Pickle and Quickstarts (both installed), with a separate save folder through `-savedatafolder` so the owner's mod list is untouched. Both need RimLogging. Planetsmith's `tests/Run-Tests.ps1` is written for Windows paths and `RimWorld.exe`, so it needs porting before use on this Mac.
-6. **Licence.** §3 leaves this open. Planetsmith is GPL-3.0-or-later and this mod links to it. **Owner decision, 13 December 2026:** GPL-3.0-or-later. The licence text is in [LICENSE](LICENSE). Publish the source with the first public build.
-
-### C. During tasks 02–06
-
-7. **The rain effect may be too subtle to notice.** The sanity script reports 30-year averages, but players see one year at a time. Re-running its `trial` model with `YEARS = 1` and 3,000 seeds per row gave:
-
-   | Annual mm / strength | Monsoon share | Mean summer minus winter rainy time | Years with a wetter summer |
-   |---|---:|---:|---:|
-   | 1,400 / 1.0 | 1.00 | 12.2 points | 88% |
-   | 2,000 / 0.75 | 0.53 | 7.3 points | 74% |
-   | 2,600 / 0.6 | 0.32 | 5.1 points | 66% |
-   | 2,000 / 0 (control) | 0 | 0.5 points | 52% |
-
-   This is the same simplified model, with the limits listed in `design_review.md`. Planetsmith adds monsoon rain on top of a tile's other rain, so a share of 1.0 needs almost no other rainfall and is probably rare. In task 02, record the real spread of rainfall, strength and share over several worlds. Before fixing the presets in §7, add a one-year target, such as the share of years in which summer is clearly wetter at a strong monsoon site.
-8. **Keep the API internal until task 06.** No other mod uses it yet, and a public v1 is hard to change. Build the tile reader in task 02 as internal code, then publish only what a real consumer needs.
-9. **The landing preview overlaps with Planetsmith.** Planetsmith already postfixes `WITab_Terrain.ListTemperatureDetails` and lists climate zone, moisture, distance from the sea, wind, monsoon, rain shadow and coastal current. Add only what those mean in play, such as "Expect dry winters", and check the line order with both patches active.
-10. **Read each Planetsmith array once per query.** World generation runs on another thread, and the arrays can be replaced when the world changes. Copy the array reference to a local variable, check it, then read from it, as `PlanetsmithSeasons.TryGetSwing` does.
-
-### D. Workflow rules to carry over
-
-- Before starting a new task group, check earlier ones for open items, report them to the owner, and wait for an answer if anything is open.
-- Normal work stays on `main`. Showcase capture code lives only on `showcase-capture`, which is never merged into `main`.
-- Choose test runs by what a change affects, rather than rerunning everything.
-- The owner does the Steam Workshop upload. Tools only prepare the files and change notes.
-
-### E. Open questions
-
-- For the Planetsmith author: are seasonal weather changes planned in Planetsmith itself, and will the public climate fields stay stable?
-
----
-
-## Addendum — review by Antigravity, 13 December 2026
-
-Review only, cross-checked against the local Planetsmith 2.0.1 checkout (`../planetsmith`). No code was written and no game tests were run. The sections above are unchanged; items below are recommendations until the owner accepts them.
-
-### A. Verified against Planetsmith 2.0.1 source
-
-1. **`CoastalAnomaly` semantics and biome mismatch for coastal fog.**
-   - In `OceanCurrentPass.cs`, `CoastalAnomaly` is a dimensionless value in `[−1, +1]` (not °C, despite a stale comment in `PlanetsmithClimateCache.cs`), and is stored **unscaled** by `context.Tuning.coastalInfluence` (same pattern as `MonsoonStrength`). Decide whether fog should scale continuously with `coastalInfluence` or only gate on `> 0`.
-   - More importantly, negative `CoastalAnomaly` only occurs on subtropical offshore-wind upwelling coasts (`12°–38°` latitude, ≤3 tiles inland), where `OceanCurrentPass` also suppresses rainfall by up to 55%. Those tiles skew heavily toward Desert/ExtremeDesert (where Core `Fog` is ineligible) or AridShrubland, while cool humid maritime coasts (`Cfb`/`Cfc`, onshore winds) have **positive** `CoastalAnomaly`. In task 02, sample how many `CoastalAnomaly < 0` tiles actually land on biomes with eligible `Fog`, and decide whether coastal fog should remain upwelling-only or also cover cool onshore maritime coasts.
-2. **Do not gate seasonal rain on `PlanetsmithSeasons.IsActive`.**
-   - §4 says *"Check the active seasons separately for seasonal effects."* In `PlanetsmithSeasons.cs` and `ModCompatibility.cs`, Planetsmith intentionally leaves `IsActive == false` whenever Realistic Axial Tilt is installed (even though `MonsoonPass` still runs using RAT's axial tilt and `KoppenMapMode.cs` still classifies monsoons via `GenTemperature.SeasonalShiftAmplitudeAt`).
-   - Gating seasonal rain on `PlanetsmithSeasons.IsActive` would silently disable monsoons for Realistic Axial Tilt users and for older saves that carry `PlanetsmithClimateCache` without the seasons flag. Derive seasonal phase directly from `GenTemperature.OffsetFromSeasonCycle` / `|GenTemperature.SeasonalShiftAmplitudeAt|`, using a small amplitude guard (e.g. `0.05–0.1°C`, lower than `KoppenMapMode`'s `1°C` threshold so low-tilt tropical monsoons are not zeroed out).
-3. **Settlement timing (task 03) and partial-failure guards.**
-   - `PlanetsmithGeneration.RunPostTerrain` stores `PlanetsmithClimateCache` at the end of `WorldGenStep_Terrain` (before `WorldGenStep_Factions`), so the cache is expected to be populated by first NPC settlement placement unless another mod reorders generation steps. Task 03's probe is still useful to confirm this with Location Matters active.
-   - `RunPostTerrain` catches per-pass exceptions and still calls `PlanetsmithClimateCache.Store(context)`, so a failed pass can leave default placeholders (such as `GenerationContext.UNSET_SEASONAL_TEMPERATURE = 999f`). Also null-check `PlanetsmithWorldParameters.Active` and `.tuning` (`GenerationContext` itself falls back with `world.tuning ?? new ClimateTuning()`).
-
-### B. Design and math items to resolve in tasks 04–07
-
-4. **Avoid `WorldComponent`, `MapComponent`, and `GameComponent` for caching.**
-   - RimWorld automatically instantiates and serializes every concrete `*Component` subclass into save XML even with an empty `ExposeData()`, which produces red load errors if the mod is later removed. To meet §1/§8 (*"no new save references"*, clean add/remove), keep any derived caches in static state keyed on `Find.World` and `object.ReferenceEquals` against a Planetsmith cache array (e.g. `PlanetsmithClimateCache.Continentality`) rather than adding a RimWorld component.
-5. **Resolve the mean-preservation contradiction in §6 temperature limits.**
-   - §6 specifies both *"optional asymmetric °C limits on the amplitude change"* and *"Keep one scalar for the entire cycle to preserve its mean."* A single scalar scales day and night symmetrically and preserves the 24-hour mean; asymmetric day/night °C limits shift the mean. Choose either a symmetric `±Δ°C` amplitude cap (preserving the mean) or explicitly document the mean shift if an asymmetric frost floor is preferred.
-6. **Cold dry interiors and `AridityIndex` in the temperature formula.**
-   - `AridityPass.cs` clamps biotemperature at `0°C` with a `60 mm` minimum evaporation floor, so sub-freezing dry interiors saturate toward `AridityIndex = 3.0` (maximum humid) and get `0` from `1 − clamp01(aridity / 0.8)`. Document this as expected behavior (helpful for cold-biome survivability) so it is not misread as a bug during task 07.
-7. **Freezing-winter monsoon asymmetry (`Cwa`/`Cwb`/`Dwa`/`Dwb`).**
-   - Scaling `Rain`, `FoggyRain` and `RainyThunderstorm` while leaving `SnowGentle` and `SnowHard` unchanged means monsoon tiles with sub-zero winters get wetter summers without drier winters (since vanilla already zeroes rain below freezing). In tasks 04–06, decide whether snow stays untouched in 1.0—and if so, avoid displaying *"Expect longer dry spells in winter"* on freezing-winter tiles in the landing preview.
-8. **Asymmetric floor clipping in Realistic and Extreme rain presets.**
-   - Under `1 + 0.75 × share × phase × contrast`, Balanced (`contrast = 1`) never reaches `[0.25, 1.75]`, while Realistic (`1.25`) and Extreme (`1.75`) clip heavily against the winter floor (`0.15` / `0.10`) without clipping in summer, pushing annual rainy time upward and flattening winter contrast. In task 04, compare the linear formula against a log-symmetric curve (e.g. `base^(share × phase × contrast)`) in `weather_sanity.py` alongside Claude's one-year noticeability check.
-9. **Hook resilience, hot-path cost and DLC guards.**
-   - Register Harmony patches explicitly per feature (rather than `PatchAll`) so one signature break disables only that feature, and keep hooks attached behind a fast `bool` guard so §7 live settings toggles take effect without a restart.
-   - `GenTemperature.OffsetFromSunCycle` runs on a much hotter path than `WeatherDecider.CurrentWeatherCommonality` (maps, caravans and tile tooltips) and receives only `PlanetTile` (no `Map`), so pocket maps sharing a parent surface tile cannot be distinguished there; verify 1.7 pocket-map `PlanetTile` behavior in task 07 and keep the postfix allocation-free.
-   - Match vanilla's exact fire-rescue predicate (`map.fireWatcher.LargeFireDangerPresent`) and resolve Odyssey's drought `GameConditionDef` via `DefDatabase<GameConditionDef>.GetNamedSilentFail` so Core-only installs without Odyssey stay clean.
-
-### C. Before starting task 01
-
-10. **Commit the pending workflow setup first.** `git status` currently shows uncommitted changes to `IMPLEMENTATION_PLAN.md` plus untracked `AGENTS.md` and `docs/`. Commit the preparation baseline on `main` so task 01 begins from a clean working tree.
-11. **Lock in `<packageId>`, Harmony ID, `Mod` subclass name and licence up front.** RimWorld keys `ModSettings` filenames and Pickle `ModsConfig.xml` profiles on `<packageId>` and the `Mod` class name; settling them (plus GPL-3.0-or-later `LICENSE` and `CHANGELOG.md`) before task 01 avoids renames across metadata, settings and test profiles.
-12. **Do not rely on `global.json` for `.NET 10` on this Mac.** Because Homebrew's `dotnet@10` is keg-only and separate from the default `.NET 11` host, keep invoking `/opt/homebrew/opt/dotnet@10/bin/dotnet` explicitly (or via a small repo build script) across all three harnesses.
-
----
-
-## Addendum — landing forecast proposal, 14 December 2026
+### Addendum — landing forecast proposal, 14 December 2026
 
 **Status: proposal by Claude. The owner likes the direction and wants a second and third opinion from Codex and Antigravity before deciding. Do not build it yet.**
 
-### A. The problem
+#### A. The problem
 
 The owner tried the hidden build on Windows. On the landing screen our contribution is a few rows in the Terrain tab, and the numbers mean little to someone who does not follow geography or weather. Choosing a landing site is when this mod is worth the most. If players cannot read the local weather then, they land blind and wait to see what comes, as in the base game.
 
@@ -3573,7 +3464,7 @@ The owner tried the hidden build on Windows. On the landing screen our contribut
 
 Design input from the owner, in the repository root and untracked: `steam_workshop_presentation_media_proposal.md` (§2 is the in-game part) and `Gemini_Generated_Image_v9hx23v9hx23v9hx.jpeg`.
 
-### B. Task 12 — Forecast tab
+#### B. Task 12 — Forecast tab
 
 1. **A Forecast tab** beside Terrain and Planet. It opens by default on the landing screen. The game currently opens Terrain there, in `WorldInterface.Reset`.
 2. **One line in plain words**, such as “Wet summers, dry winters, foggy coast.”
@@ -3583,7 +3474,7 @@ Design input from the owner, in the repository root and untracked: `steam_worksh
 
 **Rainy days** come from the game's own weather odds and durations for the tile, with our factors applied. The live method needs a loaded map, so this needs a separate read-only calculation, checked against the weather matrix results. This is the main technical risk. Calculate once per selected tile and settings change, never every frame.
 
-### C. Changes needed to the mockup
+#### C. Changes needed to the mockup
 
 | Mockup | Problem | Use instead |
 |---|---|---|
@@ -3593,7 +3484,7 @@ Design input from the owner, in the repository root and untracked: `steam_worksh
 | Morning fog, “+21%” | Our fog has no time of day, and 21% is a change in odds | “Fog is more common here” |
 | Climate codes such as “Cwa”, “upwelling”, “monsoon share” | Specialist terms | Everyday words |
 
-### D. Suggested order
+#### D. Suggested order
 
 1. **Task 12**, with the rain, fog and temperature effects that already exist.
 2. **Task 10, wind**, adding to the forecast.
@@ -3602,14 +3493,14 @@ Design input from the owner, in the repository root and untracked: `steam_worksh
 
 Forecast first, because wind and storms would otherwise be two more features players cannot see. The two automated tests left from Task 09 can run alongside it: opening weather on caravan maps, and live weather changes with lightning.
 
-### E. Suggested acceptance checks
+#### E. Suggested acceptance checks
 
 - Rainy days agree with the weather matrix for the six test sites, within a tolerance set before measuring.
 - The tab matches live behavior in every preset, hides in API only, and never describes a disabled effect.
 - It stays readable at 100%, 125% and 150% UI scale, with and without Location Matters, before landing and during play.
 - The owner can compare two sites and describe the difference without help.
 
-### F. Questions for Codex and Antigravity
+#### F. Questions for Codex and Antigravity
 
 1. Is Forecast, then wind, then storms the right order? If not, what should change?
 2. Can rainy days be predicted reliably for a tile without a map? Consider weather durations, the non-repeat rule, temperature limits, tile mutators, the early-game weather limit and other mods. How should uncertainty be shown?
@@ -3620,11 +3511,11 @@ Forecast first, because wind and storms would otherwise be two more features pla
 
 **How to respond:** read this addendum, the two design files and the current UI code in `src/UI` and `src/Patches`. Add your own dated section below and leave the text above unchanged. Give a verdict, answers to the questions, and anything you disagree with, with evidence. Review only, no code. Work one at a time, because the checkout is shared, and commit only your section to this plan. The owner decides after both reviews.
 
-## Landing forecast review · 14 December 2026 · Codex
+### Landing forecast review · 14 December 2026 · Codex
 
 **Verdict — go ahead with changes.** As a Planetsmith player I already know how wet the forest is and how long I can grow outdoors. I installed Local Weather to feel the difference once I land. When two forests look equally good, I want to know which one gets long breaks between rains and whether I should get heat indoors before the first cold nights. “Forecast” makes me expect tomorrow’s weather. I’d call this **Local weather** and label the chart **A typical year**.
 
-### Answers to §F
+#### Answers to §F
 
 1. **Order.** Do the landing summary and seasonal view first, then wind, then storms. Keep the two outstanding Task 09 tests moving alongside them. Treat numerical rain estimates as a separate experiment. A useful comparison can ship without them, and any later change to storm duration would require recalibration. Keep the owner’s release hold.
 
@@ -3644,7 +3535,7 @@ Forecast first, because wind and storms would otherwise be two more features pla
 
 6. **Most useful change — pin one site for comparison.** Keep its name and weather line beside the next selection, with the same dates and scale. Try the two rainforest tiles **53393 and 39151** without coaching. Their annual rainfall differs by just 0.014 mm. In the [2.2.0 rerun](docs/TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026), Balanced increased the warm–cool gap in rainy time by 8.62 percentage points on the first and left the control unchanged. Can a player pick the more seasonal forest and explain why, without thinking it gets more rain overall?
 
-### Other corrections from the source review
+#### Other corrections from the source review
 
 - **The current problem is visibility.** Planetsmith 2.2.0 (`1ca627b`, `TileClimateReadout`) already describes climate, wind and monsoon on Terrain. [TileWeatherReadout](src/UI/TileWeatherReadout.cs) already adds plain seasonal and fog traits plus a temperature comparison. [TileClimateInspector](src/Patches/TileClimateInspector.cs) gates the raw rows behind both developer mode and diagnostics. Turning diagnostics off alone changes nothing for ordinary players. Default them off on new installs and resets, preserve saved choices and decouple diagnostics from preset matching and switching. [Settings](src/Settings/LocalWeatherSettings.cs) force-save the old default, so a stored true cannot prove deliberate opt-in.
 - **Storm selection already changes.** [KnownWeather](src/Game/WeatherOdds.cs) includes RainyThunderstorm alongside Rain and FoggyRain. Storm intensity and lightning frequency within a storm are separate claims. The proposed fire card also overlooks the default large-fire bypass and the game’s 15× weight for eligible wet weather during large fires. The mockup’s morning fog and natural crop watering have no basis in these patches. The irrigation evidence is for DBH with irrigation enabled.
@@ -3652,9 +3543,9 @@ Forecast first, because wind and storms would otherwise be two more features pla
 
 Review only. I checked the local sources, installed Core weather definitions, decompile and recorded results. No game or Pickle runs. Task 12 remains proposed pending the owner’s decision.
 
-## Landing forecast review · 14 December 2026 · Antigravity
+### Landing forecast review · 14 December 2026 · Antigravity
 
-### Verdict
+#### Verdict
 
 **Go ahead with changes.**
 
@@ -3662,7 +3553,7 @@ The core problem is real, and solving landing-site readability before adding win
 
 Before building Task 12, however, several parts of the proposal need to change: **do not replace `Terrain` as the default landing tab**, decouple `Diagnostics` from presets and turn it off by default immediately, reframe "rainy days" honestly around RimWorld's weather duration and year-to-year variance (and its mod-patch limits), fix the remaining overpromises and hemisphere bugs in the mockup and media spec, and account for `WorldInspectPane` tab ownership and 150% UI scale clamping.
 
-### Answers to §F
+#### Answers to §F
 
 1. **Is Forecast, then wind, then storms the right order?**
    **Yes, with two guardrails.** Adding wind (Task 10) and storms (Task 11) before players can read what the mod already does would pile two more invisible mechanics onto an invisible base. However:
@@ -3715,7 +3606,7 @@ Before building Task 12, however, several parts of the proposal need to change: 
    - **Temperature unit support (`Prefs.TemperatureMode`):** Respect Celsius, Fahrenheit, and Kelvin everywhere (`ToStringTemperature` / `ToStringTemperatureOffset`), not hardcoded `°C`.
    - **Hemisphere, equatorial/polar, and non-land tile handling:** Use `SeasonUtility` for local seasons on Southern Hemisphere and permanent-summer/winter tiles, and handle ocean/impassable/Orbit tiles gracefully without unexpectedly collapsing the tab pane (`InspectPaneUtility.UpdateTabs` closes the open tab whenever `IsVisible` flips to `false`).
 
-### Disagreements and technical corrections (with evidence)
+#### Disagreements and technical corrections (with evidence)
 
 1. **§A misdiagnoses why the current Terrain tab reads poorly:**
    - **Proposal claim:** *"On the landing screen our contribution is a few rows in the Terrain tab, and the numbers mean little to someone who does not follow geography or weather."*
@@ -3729,17 +3620,17 @@ Before building Task 12, however, several parts of the proposal need to change: 
 5. **Balanced's `±1.05 °C` temperature swing is visually tiny on a full-year chart:**
    - **Evidence:** Under `Balanced` (`0.85×–1.15×`), afternoon highs and overnight lows move by at most `1.05 °C` relative to vanilla's `±7 °C` (`12 °C` vs `14 °C` vs `16 °C`), which is only 2–3 pixels on a `40–50 °C` y-axis. The chart's temperature band is still genuinely valuable for showing **absolute highs/lows and frost/heat crossings** (which vanilla's Terrain tab hides), and scales up nicely under `Realistic` and `Extreme`, but the UI copy must not oversell a `1 °C` Balanced shift as a dramatic climate change.
 
-### The one change that would help players most
+#### The one change that would help players most
 
 **Add a one-click "Pin to compare" toggle inside the `Weather` tab.**
 
 The stated goal is letting an ordinary player compare two landing sites and understand how colony life will differ between them. Without pinning, RimWorld forces players to click Site A, memorize its chart and cards, click Site B, and bounce back and forth—turning comparison into mental arithmetic. Letting the player pin one candidate site and rendering the currently selected tile alongside a faint ghost comparison (e.g., pinned site's rain bars/temp band or compact inline deltas like `"+1.5 rainy days in summer · −2 °C colder nights vs. pinned site"`) makes the mod's value unmistakable in two clicks and directly delivers on what players actually do while choosing a landing site.
 
-## Landing forecast · three reviews compared · 14 December 2026 · Claude
+### Landing forecast · three reviews compared · 14 December 2026 · Claude
 
 **Status: the owner has settled the direction (see H). Steps 1 and 2 are approved to build (see I). The rest is not approved yet.** Review and code reading only, with no game runs.
 
-### A. Three kinds of player · from the owner
+#### A. Three kinds of player · from the owner
 
 | Player | How they land | What the mod must do for them |
 |---|---|---|
@@ -3749,21 +3640,21 @@ The stated goal is letting an ordinary player compare two landing sites and unde
 
 The original proposal served only the second group.
 
-### B. What all reviews agree on
+#### B. What all reviews agree on
 
 - Make the weather readable before adding wind and storms.
 - Use four quadrums for rain, local seasons that follow latitude, and no codes or raw factors.
 - Let the player pin one site and compare it with the next. Both reviewers rated this the most useful addition.
 - Turn diagnostics off by default and separate them from presets. Today, switching diagnostics off turns the preset into Custom.
 
-### C. Corrections to my proposal
+#### C. Corrections to my proposal
 
 - **Do not open our tab by default.** Keep Terrain open, because players check stone, growing period and roads there. Put one plain weather line near the top of it, with a link to the full tab.
 - **“The mod does not change storms” was wrong.** Rainy thunderstorms already shift with the seasons, alongside Rain and Foggy rain. Storm strength and lightning within a storm do not change.
 - **The fire card was misleading.** Large fires still bring the game's emergency rain, because our protection is on by default. Say “Longer dry spells between rains are possible.”
 - **Call the tab Weather.** “Forecast” suggests tomorrow's weather.
 
-### D. Rain numbers
+#### D. Rain numbers
 
 **Owner decision, 14 December 2026:** show rain as a number, not only as “a lot” or “a little”. This replaces the earlier recommendation to start with words and bars alone.
 
@@ -3791,7 +3682,7 @@ The original proposal served only the second group.
 
 Fires, droughts, other events and the first eight days are not included, and the tooltip should say so.
 
-### E. Filter mods
+#### E. Filter mods
 
 **Owner decision, 14 December 2026:** support three filter mods, built in this order: Rim Embark, Landing Tile Filter, Prepare Landing. This sets the targets and their order. It is not approval to start building.
 
@@ -3834,7 +3725,7 @@ The Workshop page links to [m00nl1ght's repository](https://github.com/m00nl1ght
 - **Use our own code only.** Landing Tile Filter and Rim Embark include no licence file, so copy nothing from them.
 - **Rejected:** adding our weather as map features (`TileMutatorDef`). Filter mods would list them at once, but it would write to the world and the save, and could affect map generation.
 
-### F. Players who take any tile
+#### F. Players who take any tile
 
 Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy to miss. Wind and storms matter most to this group.
 
@@ -3843,7 +3734,7 @@ Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy 
 - Show it only where the two seasons clearly differ, and let players switch it off.
 - Send it at the moment the season changes during play. Loading a save then repeats nothing, and no save data is needed.
 
-### G. Order
+#### G. Order
 
 1. **Quick cleanup:** diagnostics off and separate from presets, and the plain weather line near the top of Terrain.
 2. **Rain numbers and season notice**, from one shared calculation.
@@ -3857,7 +3748,7 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 
 **Task 09 update:** both automated tests passed in 12b part 3. The owner's Windows session was reported on 15 December.
 
-### H. Owner decisions · 14 December 2026
+#### H. Owner decisions · 14 December 2026
 
 1. **Order:** as in G, with filter support last.
 2. **Rain numbers:** include them, as in D.
@@ -3865,7 +3756,7 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 4. **Approval to build:** given on 15 December for steps 1 and 2 only. See I.
 5. **Languages · 16 December 2026:** the mod ships in English, Simplified Chinese and Japanese, as all the owner's mods will from now on. Translation is the last step before release (G step 6, Task 13). The owner is a native Simplified Chinese speaker and reviews the Chinese. Planetsmith 2.2.1 has a partial community Simplified Chinese translation (84 of 161 entries) and no Japanese.
 
-### I. Build briefs for steps 1 and 2 · 15 December 2026
+#### I. Build briefs for steps 1 and 2 · 15 December 2026
 
 **Owner decision:** build steps 1 and 2, with Codex as the intended builder. Do 12a first and hand it off as its own commit, then 12b. Steps 3–6 in G still need approval. Sections D, F and H stay in force. These briefs turn them into tasks, and where they go further they are proposals the builder may change with a recorded reason.
 
@@ -3874,7 +3765,7 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 - the opening weather and temperature on maps made when a caravan settles or camps
 - live weather changes and lightning in a fast-forwarded colony.
 
-#### Task 12a · Quick cleanup
+##### Task 12a · Quick cleanup
 
 **Diagnostics**
 
@@ -3897,7 +3788,7 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 - Settings tests cover a new file, an old file with `diagnostics` True, every preset with diagnostics both on and off, both resets, and a save and reload. Some checks in `WeatherSettingsSteps` assert the old coupling and need changing.
 - The line is visible without scrolling, before landing and during play, at 100%, 125% and 150% UI scale, with and without Location Matters. Check a seasonal, a foggy, a neutral and a water tile.
 
-#### Task 12b · Rain numbers and season notice
+##### Task 12b · Rain numbers and season notice
 
 **One shared calculation**
 
@@ -3933,3 +3824,158 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 **For both tasks:** follow §9 for handoffs, update `CHANGELOG.md`, use windowed mode, and list the chosen and skipped Pickle runs before testing. The public release stays on hold. The owner's two untracked design files in the repository root are not part of this work, so leave them out of commits.
 
 **12b part 1 · fixed before measurement · 15 December 2026.** Scope is src/Climate, src/Game, pure tests, Pickle matrix and comparisons, plan and changelog. For each of the six sites require absolute error ≤2.00 percentage points in **every** calendar quadrum for rainy time, comparing unrounded shares against duration split at boundaries over at least 200 fresh weather seeds × 5 full years per combination. Check Core and Odyssey separately, absent and every gameplay preset. No pooling across quadrums, presets, sites or DLC. A site missing any check gets words only. Count rain weather occupancy, excluding snow, incidents and opening restrictions. Report snow separately as diagnostic only. Freeze the estimator before the final seed set. Stop for owner review before UI and notices. The two accepted Task 09 deferrals follow in part 3.
+
+## Task 13 · Translation and final release (Pending)
+
+Waiting on Task 11 completion and filter support (see [§5 Delivery sequence](#5-delivery-sequence)).
+
+- **Scope:** Add Simplified Chinese (`ChineseSimplified`) and Japanese (`Japanese`) for all player-facing text (keyed strings, letters, tab and settings labels, and About description). Keep developer diagnostics in English.
+- **Prerequisites:** Final English text across all shipped features, Planetsmith's Chinese terms for shared concepts, and official RimWorld terms in both languages.
+- **Checks:** Verify UI layout at 100%, 125%, and 150% scale in each language; owner reviews the Chinese translation. Include `LICENSE`, licence notice, and public source link before public Workshop release.
+
+## Appendix A · Dependency and mod compatibility notes
+
+### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
+
+The owner asked whether [Planetsmith - Settlements Addon](https://steamcommunity.com/sharedfiles/filedetails/?id=3856908241) ([source](https://github.com/aspctt/planetsmith-addon-settlements), GPL-3.0, 1.0.1) needs factoring in. Read its README, About.xml and land survey source, the Planetsmith 2.3.0 and 2.3.1 release notes and the [guide](https://aspctt.github.io/planetsmith/). Not installed or run.
+
+- **The addon itself: no conflict expected.** It replaces faction settlement placement and road layout during world generation. Its land survey reads `tile.temperature`, `tile.rainfall` and `GenTemperature.SeasonalShiftAmplitudeAt`. Local Weather patches none of these, and nothing of ours runs during world generation. Add it to the 10g settlement-parity row, absent against present, as a confirmation.
+- **Planetsmith 2.3.x is out, but this Mac still has 2.2.1.** The addon requires 2.3.0 or newer. 2.3.0 says worlds generate exactly as in 2.2.1, and 2.3.1 changes only height-limited biomes. Local Weather's tests and the Task 10 evidence so far are on 2.2.1. Once the Workshop copy updates, rerun the pure checks, the wind-direction scenario and the Core regressions before 10c.
+- **Our interfaces are now documented.** The 2.3.0 guide lists the five members Local Weather relies on beyond the eight cache fields: `PlanetsmithWorldComponent.Settings.tuning`, `MonsoonPass.RainfallAt`, `GenerationContext.UNSET_SEASONAL_TEMPERATURE`, `WindModel.PrevailingWind` and `PlanetsmithClimateCache.StormTrack`. It promises that names and meanings stay, and that values never change on an existing world. This closes the 14 December risk about undocumented members. The guide gives no wind speed, which matches 10b.
+- **Opportunity for the owner to consider.** Planetsmith 2.3.0 lets mods register as addons, with per-planet settings behind a button in the Planetsmith window (kept in presets and saves) and extra world map modes. A Local Weather map mode, for example seasonal rain or wind exposure, would show the weather while choosing a site, which serves the landing-screen goal. Per-planet settings would change the current rule that settings apply across saves. Neither is planned yet.
+- **Compatibility list.** The guide names Settlements Addon as made for Planetsmith and Realistic Planets and Tilt the Planet as incompatible. It does not mention Atmosphere Overhaul.
+
+### Weather mods survey and two more incompatibilities · 16 December 2026 · Claude
+
+**Survey.** At the owner's request, before Task 10 continues, Claude surveyed the 1.6/1.7 weather mods on the Workshop: [WEATHER_MODS_SURVEY](docs/WEATHER_MODS_SURVEY.md). No surveyed mod reads Planetsmith or changes weather per tile, and none forecasts at landing. Every one that changes weather odds uses a per-biome calendar-season table. Ideas recorded there for later decisions: a Planetsmith world map mode to make wind visible, storm seasons from the saved `StormTrack` for Task 11, and a short in-colony seasonal outlook. Not yet checked: Workshop comments (HTTP 429), WeatherControl's patches (not decompiled), and Predictable Weather and Dynamic Atmosphere alongside Local Weather in game.
+
+**Owner decision.** Declare Seasonal Weather (Continued) (`Mlie.SeasonalWeather`, 2045114229) and Nature's Pretty Sweet: Weather Effects (`Hali.NPSWeatherEffects`, 3838152996) incompatible, the same way as Atmosphere Overhaul. Both rewrite the shared biome weather list by calendar season, so our seasonal rain would stack a second season on top. NPS does this without patching the game's weather method, so `RainCompatibility` cannot detect it and the Weather tab would describe whichever season list it last installed.
+
+**Done.** [About.xml](Mod/About/About.xml) lists both under `incompatibleWith` and names them in the description. [IncompatibleMods](src/Bootstrap/IncompatibleMods.cs) now keeps one table of declared mods and opens one notice per launch listing each active mod with its own keyed reason. The [Pickle step](tests/Pickle.Steps/IncompatibleModsSteps.cs) checks the detected list against `ModsConfig` and the combined text. [COMPATIBILITY](docs/COMPATIBILITY.md#incompatible-mods) records both. Gameplay is unchanged.
+
+- Clean Release build of runtime and steps, zero warnings. 3,803 pure checks passed.
+- `zsh .local/wind/run-incompat.sh seasonal/incompatible-mods ao/incompatible-mods core/incompatible-mods` on Mac, windowed 1.7.5028 rev893, Planetsmith 2.2.1, Pickle seed 5122. `run-incompat.sh` is `run-ao.sh` plus temporary links to 2045114229 and 3838152996. The `.local/wind/seasonal` profile is the AO profile with both mods in place of Atmosphere Overhaul. [Both mods](.local/wind/pickle/pickle-lz5ocyuc) logged one warning and opened one notice naming both ([screenshot](.local/wind/pickle/pickle-lz5ocyuc/pickle-reports/screenshots/manual--incompatible-notice--step0.png)). [Atmosphere Overhaul](.local/wind/pickle/pickle-qt2icxjq) opened one notice naming it. [Core](.local/wind/pickle/pickle-j9r21_m4) had none. Each 1/1, exit 0, no errors.
+- **Gaps.** Each new mod was not tested alone or with Atmosphere Overhaul at the same time. No normal launch without Pickle, no Windows run. Text is English only until Task 13.
+
+<a id="task-11-predictable-evidence"></a>
+### Predictable Weather and Dynamic Atmosphere in game · 16 December 2026 · Claude
+
+**Owner request.** Test both alongside Local Weather. New [scenario](Mod/Pickle/Features/neighbour-mods.feature) and [steps](tests/Pickle.Steps/NeighbourModsSteps.cs) read both mods by reflection only. Profiles `.local/wind/pw` and `.local/wind/da` are the core profile with one mod after Planetsmith. `run-neighbours.sh` is `run-ao.sh` plus links to 3854587272 and 3808191148. Mac, windowed 1.7.5028 rev893, Planetsmith 2.2.1, seed 5122, Balanced.
+
+**Selected runs.** neighbour-mods with each mod, then weather-odds, live-weather and the season-change colony (live-notice) with each mod. Skipped daily temperature, Weather tab and Terrain UI, because the hook check shows neither mod patches those methods.
+
+| Run | Predictable Weather | Dynamic Atmosphere |
+|---|---|---|
+| neighbour-mods | [Passed](.local/wind/pickle/pickle-k5spjpe3) | [Passed](.local/wind/pickle/pickle-8c4czjbv) |
+| weather-odds | [Failed](.local/wind/pickle/pickle-ihk8u45d), test assumption | [Passed](.local/wind/pickle/pickle-czo8kiql) |
+| live-weather | [Failed 2/2](.local/wind/pickle/pickle-0qcc18sg), test assumptions, then covered by the settle step | [Passed 2/2](.local/wind/pickle/pickle-qs9y8oxh) |
+| live-notice | [Passed](.local/wind/pickle/pickle-x25nh2yw) | [Passed](.local/wind/pickle/pickle-bgeydr87) |
+
+The run script prints FAILED for neighbour-mods only because each profile skips the other mod's scenario. No errors were logged in the passing runs.
+
+**Predictable Weather.** Prefixes `ChooseNextWeather`, `StartInitialWeather` and `StartNextWeather`. None of Local Weather's hooks. Rain numbers stay on.
+
+- Its queue is rolled through the game's own chooser, so all 60–65 odds reads matched the game, with rain ×1.659 in the warmest month and ×0.341 in the coldest.
+- Each weather is rolled when it joins the queue. Over 12 days at the default 7-day forecast, weathers rolled during play started 7.49–8.39 days later. The means were 7.85 and 7.45 days in two runs, about 45° of the local season. Local seasonal rain, and the Weather tab's quadrum numbers in practice, lag by that much. Season letters follow the clock, so they come about a week before the rain changes.
+- A newly settled map's first queue (5 entries) was rolled on the generation thread, where Local Weather keeps the game's odds. All came from the biome's own list, so its temperature-only fallback did not fire. Local effects begin about a week after settling.
+- The weather-odds and live-weather failures come from the tests calling `ChooseNextWeather` directly. Predictable Weather answers from its queue without drawing random numbers, so the random-draw comparison and the storm seed search fail, and the opening-odds probe sees nothing. Gameplay is not affected.
+
+**Dynamic Atmosphere.** Patches `WeatherEventMakerTick` (lightning placement), `DrawAllWeather`, `GameConditionManagerDraw`, `RoofGrid.SetRoof`, two global control panels and `UIRootUpdate`. None of Local Weather's hooks. All selected regressions passed.
+
+- At colony tile 33113 Planetsmith's prevailing wind comes from the east (octant 2). Dynamic Atmosphere's `Api.PlanetWindAt` returned (0.385, −0.090) and its map wind (0.786, 0). Read as x east, y north, its wind blows toward the east, opposite to Planetsmith's. The convention is assumed, and a still screenshot cannot show drift.
+
+**Owner decision · 16 December 2026.** Document Predictable Weather's lag as a known limitation. Do not compensate for it in code. **Deferred by the owner on 16 December 2026:** Dynamic Atmosphere, to revisit later. The owner's view is that players should not load two atmospheric simulations, so a later decision may declare it incompatible. Until then it stays listed as compatible.
+
+**Gaps.** One seed and one colony each. Forecast length other than 7 days, reload, Windows and both mods together were not tested. Dynamic Atmosphere's hurricanes were not triggered.
+
+## Appendix B · Early baseline reviews (13 December 2026)
+
+### Addendum — review by Claude, 13 December 2026
+
+Review only. Nothing has been built or tested in the game. The sections above are unchanged; where this addendum suggests something different, it is a recommendation until the owner accepts it.
+
+#### A. Confirmed
+
+- The weather, sun-cycle, season-cycle and Terrain tab methods in §6 exist as described. The files holding them are identical in the Job Posting decompile and the Glycogen decompile.
+- `python3 weather_sanity.py` reproduces the figures in `design_review.md`.
+- The signed seasonal offset divided by the absolute amplitude gives +1 at local summer in both hemispheres, so no second flip is needed.
+- `Mod/1.7/Assemblies/Planetsmith.dll` is present in the Planetsmith checkout, so the compile reference works.
+
+#### B. Before or during task 01
+
+1. **Git.** The folder was not a repository. It now is, on `main`. **Owner decision, 13 December 2026:** Claude, Codex and Antigravity work on one shared version, so §9 applies. Because they share one folder, recommended practice is one tool editing at a time: check `git status` and the latest handoff entry before starting, then commit the work and add a handoff entry before another tool takes over. If two tools need to work at once, give the second its own branch in a separate git worktree.
+2. **Planetsmith is not installed in the game on this Mac.** It is in neither the Workshop folder (item 3773634615) nor RimWorld's `Mods` folder. Subscribe to it or link the checkout's `Mod` folder before the load test.
+3. **Correction to §3: .NET 10 is installed.** SDK 10.0.404 and runtime 10.0.15 are at `/opt/homebrew/opt/dotnet@10`. The default `dotnet` command shows only .NET 11. Exact-target tests can run here.
+4. **Start from a working build setup.** Glycogen already builds for 1.7 on this Mac. Reuse its `Directory.Build.props`, project files and test project layout. It compiles as `net8.0` against the .NET 10 reference assemblies; plain `net10.0` with the .NET 10 SDK should also work, but has not been tried here.
+5. **Name the in-game test tools.** Use Pickle and Quickstarts (both installed), with a separate save folder through `-savedatafolder` so the owner's mod list is untouched. Both need RimLogging. Planetsmith's `tests/Run-Tests.ps1` is written for Windows paths and `RimWorld.exe`, so it needs porting before use on this Mac.
+6. **Licence.** §3 leaves this open. Planetsmith is GPL-3.0-or-later and this mod links to it. **Owner decision, 13 December 2026:** GPL-3.0-or-later. The licence text is in [LICENSE](LICENSE). Publish the source with the first public build.
+
+#### C. During tasks 02–06
+
+7. **The rain effect may be too subtle to notice.** The sanity script reports 30-year averages, but players see one year at a time. Re-running its `trial` model with `YEARS = 1` and 3,000 seeds per row gave:
+
+   | Annual mm / strength | Monsoon share | Mean summer minus winter rainy time | Years with a wetter summer |
+   |---|---:|---:|---:|
+   | 1,400 / 1.0 | 1.00 | 12.2 points | 88% |
+   | 2,000 / 0.75 | 0.53 | 7.3 points | 74% |
+   | 2,600 / 0.6 | 0.32 | 5.1 points | 66% |
+   | 2,000 / 0 (control) | 0 | 0.5 points | 52% |
+
+   This is the same simplified model, with the limits listed in `design_review.md`. Planetsmith adds monsoon rain on top of a tile's other rain, so a share of 1.0 needs almost no other rainfall and is probably rare. In task 02, record the real spread of rainfall, strength and share over several worlds. Before fixing the presets in §7, add a one-year target, such as the share of years in which summer is clearly wetter at a strong monsoon site.
+8. **Keep the API internal until task 06.** No other mod uses it yet, and a public v1 is hard to change. Build the tile reader in task 02 as internal code, then publish only what a real consumer needs.
+9. **The landing preview overlaps with Planetsmith.** Planetsmith already postfixes `WITab_Terrain.ListTemperatureDetails` and lists climate zone, moisture, distance from the sea, wind, monsoon, rain shadow and coastal current. Add only what those mean in play, such as "Expect dry winters", and check the line order with both patches active.
+10. **Read each Planetsmith array once per query.** World generation runs on another thread, and the arrays can be replaced when the world changes. Copy the array reference to a local variable, check it, then read from it, as `PlanetsmithSeasons.TryGetSwing` does.
+
+#### D. Workflow rules to carry over
+
+- Before starting a new task group, check earlier ones for open items, report them to the owner, and wait for an answer if anything is open.
+- Normal work stays on `main`. Showcase capture code lives only on `showcase-capture`, which is never merged into `main`.
+- Choose test runs by what a change affects, rather than rerunning everything.
+- The owner does the Steam Workshop upload. Tools only prepare the files and change notes.
+
+#### E. Open questions
+
+- For the Planetsmith author: are seasonal weather changes planned in Planetsmith itself, and will the public climate fields stay stable?
+
+---
+
+### Addendum — review by Antigravity, 13 December 2026
+
+Review only, cross-checked against the local Planetsmith 2.0.1 checkout (`../planetsmith`). No code was written and no game tests were run. The sections above are unchanged; items below are recommendations until the owner accepts them.
+
+#### A. Verified against Planetsmith 2.0.1 source
+
+1. **`CoastalAnomaly` semantics and biome mismatch for coastal fog.**
+   - In `OceanCurrentPass.cs`, `CoastalAnomaly` is a dimensionless value in `[−1, +1]` (not °C, despite a stale comment in `PlanetsmithClimateCache.cs`), and is stored **unscaled** by `context.Tuning.coastalInfluence` (same pattern as `MonsoonStrength`). Decide whether fog should scale continuously with `coastalInfluence` or only gate on `> 0`.
+   - More importantly, negative `CoastalAnomaly` only occurs on subtropical offshore-wind upwelling coasts (`12°–38°` latitude, ≤3 tiles inland), where `OceanCurrentPass` also suppresses rainfall by up to 55%. Those tiles skew heavily toward Desert/ExtremeDesert (where Core `Fog` is ineligible) or AridShrubland, while cool humid maritime coasts (`Cfb`/`Cfc`, onshore winds) have **positive** `CoastalAnomaly`. In task 02, sample how many `CoastalAnomaly < 0` tiles actually land on biomes with eligible `Fog`, and decide whether coastal fog should remain upwelling-only or also cover cool onshore maritime coasts.
+2. **Do not gate seasonal rain on `PlanetsmithSeasons.IsActive`.**
+   - §4 says *"Check the active seasons separately for seasonal effects."* In `PlanetsmithSeasons.cs` and `ModCompatibility.cs`, Planetsmith intentionally leaves `IsActive == false` whenever Realistic Axial Tilt is installed (even though `MonsoonPass` still runs using RAT's axial tilt and `KoppenMapMode.cs` still classifies monsoons via `GenTemperature.SeasonalShiftAmplitudeAt`).
+   - Gating seasonal rain on `PlanetsmithSeasons.IsActive` would silently disable monsoons for Realistic Axial Tilt users and for older saves that carry `PlanetsmithClimateCache` without the seasons flag. Derive seasonal phase directly from `GenTemperature.OffsetFromSeasonCycle` / `|GenTemperature.SeasonalShiftAmplitudeAt|`, using a small amplitude guard (e.g. `0.05–0.1°C`, lower than `KoppenMapMode`'s `1°C` threshold so low-tilt tropical monsoons are not zeroed out).
+3. **Settlement timing (task 03) and partial-failure guards.**
+   - `PlanetsmithGeneration.RunPostTerrain` stores `PlanetsmithClimateCache` at the end of `WorldGenStep_Terrain` (before `WorldGenStep_Factions`), so the cache is expected to be populated by first NPC settlement placement unless another mod reorders generation steps. Task 03's probe is still useful to confirm this with Location Matters active.
+   - `RunPostTerrain` catches per-pass exceptions and still calls `PlanetsmithClimateCache.Store(context)`, so a failed pass can leave default placeholders (such as `GenerationContext.UNSET_SEASONAL_TEMPERATURE = 999f`). Also null-check `PlanetsmithWorldParameters.Active` and `.tuning` (`GenerationContext` itself falls back with `world.tuning ?? new ClimateTuning()`).
+
+#### B. Design and math items to resolve in tasks 04–07
+
+4. **Avoid `WorldComponent`, `MapComponent`, and `GameComponent` for caching.**
+   - RimWorld automatically instantiates and serializes every concrete `*Component` subclass into save XML even with an empty `ExposeData()`, which produces red load errors if the mod is later removed. To meet §1/§8 (*"no new save references"*, clean add/remove), keep any derived caches in static state keyed on `Find.World` and `object.ReferenceEquals` against a Planetsmith cache array (e.g. `PlanetsmithClimateCache.Continentality`) rather than adding a RimWorld component.
+5. **Resolve the mean-preservation contradiction in §6 temperature limits.**
+   - §6 specifies both *"optional asymmetric °C limits on the amplitude change"* and *"Keep one scalar for the entire cycle to preserve its mean."* A single scalar scales day and night symmetrically and preserves the 24-hour mean; asymmetric day/night °C limits shift the mean. Choose either a symmetric `±Δ°C` amplitude cap (preserving the mean) or explicitly document the mean shift if an asymmetric frost floor is preferred.
+6. **Cold dry interiors and `AridityIndex` in the temperature formula.**
+   - `AridityPass.cs` clamps biotemperature at `0°C` with a `60 mm` minimum evaporation floor, so sub-freezing dry interiors saturate toward `AridityIndex = 3.0` (maximum humid) and get `0` from `1 − clamp01(aridity / 0.8)`. Document this as expected behavior (helpful for cold-biome survivability) so it is not misread as a bug during task 07.
+7. **Freezing-winter monsoon asymmetry (`Cwa`/`Cwb`/`Dwa`/`Dwb`).**
+   - Scaling `Rain`, `FoggyRain` and `RainyThunderstorm` while leaving `SnowGentle` and `SnowHard` unchanged means monsoon tiles with sub-zero winters get wetter summers without drier winters (since vanilla already zeroes rain below freezing). In tasks 04–06, decide whether snow stays untouched in 1.0—and if so, avoid displaying *"Expect longer dry spells in winter"* on freezing-winter tiles in the landing preview.
+8. **Asymmetric floor clipping in Realistic and Extreme rain presets.**
+   - Under `1 + 0.75 × share × phase × contrast`, Balanced (`contrast = 1`) never reaches `[0.25, 1.75]`, while Realistic (`1.25`) and Extreme (`1.75`) clip heavily against the winter floor (`0.15` / `0.10`) without clipping in summer, pushing annual rainy time upward and flattening winter contrast. In task 04, compare the linear formula against a log-symmetric curve (e.g. `base^(share × phase × contrast)`) in `weather_sanity.py` alongside Claude's one-year noticeability check.
+9. **Hook resilience, hot-path cost and DLC guards.**
+   - Register Harmony patches explicitly per feature (rather than `PatchAll`) so one signature break disables only that feature, and keep hooks attached behind a fast `bool` guard so §7 live settings toggles take effect without a restart.
+   - `GenTemperature.OffsetFromSunCycle` runs on a much hotter path than `WeatherDecider.CurrentWeatherCommonality` (maps, caravans and tile tooltips) and receives only `PlanetTile` (no `Map`), so pocket maps sharing a parent surface tile cannot be distinguished there; verify 1.7 pocket-map `PlanetTile` behavior in task 07 and keep the postfix allocation-free.
+   - Match vanilla's exact fire-rescue predicate (`map.fireWatcher.LargeFireDangerPresent`) and resolve Odyssey's drought `GameConditionDef` via `DefDatabase<GameConditionDef>.GetNamedSilentFail` so Core-only installs without Odyssey stay clean.
+
+#### C. Before starting task 01
+
+10. **Commit the pending workflow setup first.** `git status` currently shows uncommitted changes to `IMPLEMENTATION_PLAN.md` plus untracked `AGENTS.md` and `docs/`. Commit the preparation baseline on `main` so task 01 begins from a clean working tree.
+11. **Lock in `<packageId>`, Harmony ID, `Mod` subclass name and licence up front.** RimWorld keys `ModSettings` filenames and Pickle `ModsConfig.xml` profiles on `<packageId>` and the `Mod` class name; settling them (plus GPL-3.0-or-later `LICENSE` and `CHANGELOG.md`) before task 01 avoids renames across metadata, settings and test profiles.
+12. **Do not rely on `global.json` for `.NET 10` on this Mac.** Because Homebrew's `dotnet@10` is keg-only and separate from the default `.NET 11` host, keep invoking `/opt/homebrew/opt/dotnet@10/bin/dotnet` explicitly (or via a small repo build script) across all three harnesses.
+
+---
