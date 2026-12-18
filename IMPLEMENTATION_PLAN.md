@@ -3383,7 +3383,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 9 overlay material-cloning fix (`pickle-u4zom1o5`).** Cloned `worldOverlayMat` per layer in `StormSkyPatch.cs` so stacked snow, rain, dark cloud and mist passes no longer overwrite RimWorld's shared static materials. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-u4zom1o5`: 1/1 passed, exit 0). Vanilla `FogOverlayWorld` remains too smooth for chunky billowing dust clouds; awaiting owner choice between keeping Odyssey's cloud layer (if separable from dots) or adding one small seamless cloud texture in `Mod/Textures/`.
 
-**Next.** Owner decides on dust cloud texture approach; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 10 Odyssey `CloudLayer` reuse (`pickle-vj3ui0iu`).** Confirmed `WeatherOverlay_SandHard` separates `Weather/Sandstorm/CloudLayer` from `Weather/Sandstorm/ParticleLayer`. Added `ClonedSandCloudOverlay` in `StormSkyPatch.cs` (guarded by `ModsConfig.OdysseyActive`) to render two cloned `CloudLayer` passes (dark troughs + bright puffs at Odyssey's `0.04`/`0.08` pan speed) while keeping `ParticleLayer` (white dots) suppressed. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-vj3ui0iu`: 1/1 passed, exit 0), confirmed fast-moving billowing clouds with zero white dots in `f04`/`f18`, and rebuilt `.local/11e/compare-snow-dust.html`.
+
+**Next.** Owner confirms Round 10 in `.local/11e/compare-snow-dust.html`; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

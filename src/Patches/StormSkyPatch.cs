@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using HarmonyLib;
+using LudeonTK;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -65,12 +66,62 @@ internal static class StormSkyPatch
         }
     }
 
+    private sealed class ClonedSandCloudOverlay
+    {
+        private static readonly ComplexCurve SpeedCurve = new(
+            new UnityEngine.Keyframe(0f, 0f), new UnityEngine.Keyframe(1f, 1f),
+            new UnityEngine.Keyframe(2f, 1.075f), new UnityEngine.Keyframe(3f, 1.15f));
+
+        private readonly Material material;
+        private readonly TexturePannerSpeedCurve panner0;
+        private readonly TexturePannerSpeedCurve panner1;
+
+        private ClonedSandCloudOverlay(Material mat, float speedScale, Vector2 dir1, Vector2 dir2)
+        {
+            material = mat;
+            panner0 = new TexturePannerSpeedCurve(mat, "_MainTex", SpeedCurve, dir1, 0.04f * speedScale);
+            panner1 = new TexturePannerSpeedCurve(mat, "_MainTex2", SpeedCurve, dir2, 0.08f * speedScale);
+        }
+
+        internal static ClonedSandCloudOverlay? TryCreate(float speedScale, float tileScale, Vector2 dir1, Vector2 dir2)
+        {
+            if (!ModsConfig.OdysseyActive)
+                return null;
+            Material? baseMat = MatLoader.LoadMat("Weather/Sandstorm/CloudLayer");
+            if (baseMat == null)
+                return null;
+            Material cloned = new(baseMat);
+            if (Mathf.Abs(tileScale - 1f) > 0.01f)
+            {
+                cloned.mainTextureScale *= tileScale;
+                if (cloned.HasProperty("_MainTex2"))
+                    cloned.SetTextureScale("_MainTex2", cloned.GetTextureScale("_MainTex2") * tileScale);
+            }
+            return new ClonedSandCloudOverlay(cloned, speedScale, dir1, dir2);
+        }
+
+        internal void TickAndDraw(Map map, Color color, bool shouldTick, float altitude)
+        {
+            float n = 0.5f + 0.5f * GenCelestial.CurCelestialSunGlow(map);
+            material.color = new Color(color.r * n * n, color.g * n * n, color.b * n, color.a);
+            if (shouldTick)
+            {
+                panner0.Tick();
+                panner1.Tick();
+            }
+            SkyOverlay.DrawWorldOverlay(map, material, altitude);
+        }
+    }
+
     private static OffsetFogOverlay? mistOverlay1;
     private static OffsetFogOverlay? mistOverlay2;
     private static OffsetFogOverlay? mistOverlay3;
     private static OffsetFogOverlay? dustSmoke1;
     private static OffsetFogOverlay? dustSmoke2;
     private static OffsetFogOverlay? cloudShadowOverlay;
+    private static ClonedSandCloudOverlay? sandCloudDark;
+    private static ClonedSandCloudOverlay? sandCloudLight;
+    private static bool sandCloudChecked;
     private static OffsetSnowOverlay? snowOverlay1;
     private static OffsetSnowOverlay? snowOverlay2;
     private static OffsetSnowOverlay? snowOverlay3;
@@ -227,7 +278,32 @@ internal static class StormSkyPatch
                 SkyOverlay.DrawScreenOverlay(veilMaterial, baseAlt - 0.02f);
             }
 
-            if (sample.DarkCloudAlpha > 0f)
+            bool usedOdysseySandClouds = false;
+            if (sample.SuppressVanillaOverlay)
+            {
+                if (!sandCloudChecked)
+                {
+                    sandCloudChecked = true;
+                    sandCloudDark = ClonedSandCloudOverlay.TryCreate(0.65f, 0.72f, new Vector2(1f, -0.32f), new Vector2(0.9f, 0.25f));
+                    sandCloudLight = ClonedSandCloudOverlay.TryCreate(1.0f, 1.0f, new Vector2(1f, -0.30f), new Vector2(1f, -0.28f));
+                }
+                if (sandCloudLight != null)
+                {
+                    usedOdysseySandClouds = true;
+                    if (sample.DarkCloudAlpha > 0f && sandCloudDark != null)
+                    {
+                        Color darkCol = new(sample.DarkCloudColor.R, sample.DarkCloudColor.G, sample.DarkCloudColor.B, sample.DarkCloudAlpha);
+                        sandCloudDark.TickAndDraw(___map, darkCol, shouldTick, baseAlt - 0.008f);
+                    }
+                    if (sample.MistAlpha > 0f)
+                    {
+                        Color mistCol = new(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha);
+                        sandCloudLight.TickAndDraw(___map, mistCol, shouldTick, baseAlt + 0.004f);
+                    }
+                }
+            }
+
+            if (!usedOdysseySandClouds && sample.DarkCloudAlpha > 0f)
             {
                 Color darkCol = new(sample.DarkCloudColor.R, sample.DarkCloudColor.G, sample.DarkCloudColor.B, sample.DarkCloudAlpha);
                 cloudShadowOverlay ??= new OffsetFogOverlay(8f, new Vector2(-0.95f, -0.30f), new Vector2(-0.75f, 0.45f), 0.65f, new Vector2(0.37f, 0.61f));
@@ -236,7 +312,7 @@ internal static class StormSkyPatch
                 SkyOverlay.DrawWorldOverlay(___map, cloudShadowOverlay.worldOverlayMat, baseAlt - 0.008f);
             }
 
-            if (sample.MistPasses > 0 && sample.MistAlpha > 0f)
+            if (!usedOdysseySandClouds && sample.MistPasses > 0 && sample.MistAlpha > 0f)
             {
                 Color mistCol = new(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha);
                 if (sample.MistSpeedScale >= 2.5f && sample.MistPasses == 1)
