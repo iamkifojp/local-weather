@@ -2204,7 +2204,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A and [proportional strength](#proportional-strength). [Decisions](#temperature-decisions) and [completed review](#gate-a-review). Gate A approved on 18 December 2026. |
 | 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
-| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results), storm balance awaits the owner. Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
+| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision), next for Codex. Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
 | 11e | Antigravity → Codex | Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. Review any persistent state before writing it. |
@@ -3138,7 +3138,7 @@ Earlier exploratory family runs used one ordinary seed, then three. A separate l
 <a id="storm-season-results"></a>
 #### Review of 11d · 18 December 2026 · Claude → owner
 
-**Gate C stays open for the owner's storm balance decision.** Reviewed `25a256a..466e031` on main. Groups through 11c stay accepted with their recorded deferrals. `gh pr list` and `gh run list --limit 3` returned nothing. Local main is five commits ahead of `origin/main`. No fault found in what ordinary play uses. Extended storms remain test-only.
+**Gate C stays open.** The owner has since [approved a storm retune](#storm-retune-decision). Reviewed `25a256a..466e031` on main. Groups through 11c stay accepted with their recorded deferrals. `gh pr list` and `gh run list --limit 3` returned nothing. Local main is five commits ahead of `origin/main`. No fault found in what ordinary play uses. Extended storms remain test-only.
 
 **Verified.** Both Release builds were clean. 13,820 climate checks, 53 release-check tests (one skip) and `weather_sanity.py` passed. The family replay was identical to the saved log. Every off/on, estimate, spread, longest-run and missed-start figure in the two loaded-map tables matches the raw logs `94wowpu7` and `nfjc35pz`. The shipping rain estimate with its new range averaged 1.2 ms per newly selected tile.
 
@@ -3160,7 +3160,23 @@ Earlier exploratory family runs used one ordinary seed, then three. A separate l
 
 **Open.** Gate B asked 11d to calibrate settled weather at 25–30°, but no development site covers it. Settled climates are only 0.1–0.2% of land here. The survey covers Core only and did not rerun `storm-schedule`, `storm-families`, `storm-year` or `weather-tab`, because their reports pass and only plan text changed since.
 
-**Next · owner.** Decide items 1–3. Then Codex retunes the trial, fixes items 4 and 5, and repeats `storm-families` on Core and all DLC before 11e.
+<a id="storm-retune-decision"></a>
+#### 11d · Storm retune · owner decision · 18 December 2026 · Claude → Codex
+
+**Approved.** Retune the storms following the review above. Gate C stays open until the result is reviewed. The owner's reference points are Japan, where storms came one after another through September, October and early November, and Singapore, where monsoon years differ widely and thunderstorms mix into the monsoon.
+
+1. **Autumn is a storm season.** Fronts reach inland in the westerly belt, weakening with continentality. Squalls ramp through late spring and early autumn. Storms may follow one another closely, as the [no-cooldown rule](#storm-no-cooldown-decision) allows. East-facing temperate coasts must qualify, not only coasts with onshore westerlies.
+2. **Monsoons vary by year.** Some years bring a few days of heavy rain. Others bring long wet spells that pause and return. Lower the typical amount from the current trial, but keep bad years bad. Replace the sudden start and stop at phase 0.5 with a ramp. Proposed method: a year strength and grouped wet spells from the same stateless hash, shared by nearby tiles, with no save data.
+3. **No monsoon in deserts.** Scale the chance by moisture down to zero in dry climates.
+4. **Thunderstorms mix into the monsoon and rain harder.** They may stay short. The owner asked for more rain from them. In the installed game Rain, FoggyRain, RainyThunderstorm and TorrentialRain all have a rain rate of 1, so a thunderstorm already rains, but no harder than ordinary rain. Scheduled ones last 2.4–4.8 hours against 6–16 hours in the game, then force 2–5 dry hours. Trial a heavier rain rate during scheduled thunderstorms and a shorter or wet clearing. Check the rain visuals, fire relief, sound and other mods that read the rate. Do not edit the shared weather Def without showing that ordinary storms stay unchanged. Report the result before adopting it.
+
+**Also fix.** Forecast bars from five calendar years (review item 4) and the map-opening race in the storm fixtures (item 5). Year-to-year monsoon strength makes item 4 more important, because the forecast and yearly range must cover good and bad years.
+
+**For 11g.** The current typhoon rule allows only the summer window (phase ≥0.5), so it ends on the last day of summer. The roadmap says late summer and the owner describes storms into early November. Extend the season into autumn and let curved tracks reach temperate east coasts.
+
+**Evidence for Gate C.** Repeat the three-world season survey with `.local/11d-review`. Report autumn eligibility and storm counts, desert monsoon hours, the spread between mild and severe monsoon years, the longest wet spell and breaks, and thunder starts. Repeat `storm-families` on Core and all DLC, with the ±5 point annual check on years the forecast did not sample.
+
+**Next · Codex.** Implement and measure, then return to Claude for review before 11e.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
