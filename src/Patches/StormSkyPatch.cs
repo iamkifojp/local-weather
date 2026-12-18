@@ -14,6 +14,9 @@ namespace PlanetsmithLocalWeather;
 /// </summary>
 internal static class StormSkyPatch
 {
+    private static WeatherOverlay_Fog? mistOverlay;
+    private static int lastMistTick = -1;
+
     /// <summary>False if the game's methods could not be patched, or if the patch failed while running.</summary>
     internal static bool IsActive { get; private set; }
 
@@ -29,12 +32,17 @@ internal static class StormSkyPatch
             if (ambientVol is not { IsStatic: false } || ambientVol.ReturnType != typeof(float))
                 throw new MissingMethodException(typeof(WeatherManager).FullName, "VolumeOfAmbientSound");
 
+            MethodInfo? drawAll = AccessTools.DeclaredMethod(typeof(WeatherManager), "DrawAllWeather", Type.EmptyTypes);
+            if (drawAll is not { IsStatic: false } || drawAll.ReturnType != typeof(void))
+                throw new MissingMethodException(typeof(WeatherManager).FullName, "DrawAllWeather");
+
             FieldInfo? mapField = AccessTools.DeclaredField(typeof(WeatherManager), "map");
             if (mapField is not { IsStatic: false } || mapField.FieldType != typeof(Map))
                 throw new MissingFieldException(typeof(WeatherManager).FullName, "map");
 
             harmony.Patch(skyTarget, postfix: new HarmonyMethod(typeof(StormSkyPatch), nameof(AdjustSkyTarget)));
             harmony.Patch(ambientVol, postfix: new HarmonyMethod(typeof(StormSkyPatch), nameof(AdjustAmbientVolume)));
+            harmony.Patch(drawAll, postfix: new HarmonyMethod(typeof(StormSkyPatch), nameof(DrawMistOverlay)));
             IsActive = true;
         }
         catch (Exception exception)
@@ -94,6 +102,36 @@ internal static class StormSkyPatch
             StormVisualSample sample = StormPresentationState.CurrentVisual(___map);
             if (sample.AudioVolumeBoost > 1f)
                 __result = Mathf.Clamp(__result * sample.AudioVolumeBoost, 0f, 1.5f);
+        }
+        catch (Exception exception)
+        {
+            Disable(exception);
+        }
+    }
+
+    private static void DrawMistOverlay(Map ___map)
+    {
+        if (!StormPresentationState.VisualTrialEnabled || !IsActive || ___map != Find.CurrentMap)
+            return;
+
+        try
+        {
+            if (___map is not { Disposed: false } || ___map.IsPocketMap)
+                return;
+
+            StormVisualSample sample = StormPresentationState.CurrentVisual(___map);
+            if (sample.MistAlpha <= 0f)
+                return;
+
+            mistOverlay ??= new WeatherOverlay_Fog();
+            int ticks = Find.TickManager.TicksGame;
+            if (ticks != lastMistTick)
+            {
+                lastMistTick = ticks;
+                mistOverlay.TickOverlay(___map, sample.MistAlpha);
+            }
+            mistOverlay.SetOverlayColor(new Color(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha));
+            mistOverlay.DrawOverlay(___map);
         }
         catch (Exception exception)
         {

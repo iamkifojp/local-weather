@@ -3369,7 +3369,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 2 visual retune (`pickle-tf9oppnx`).** Owner Round 1 review was invalidated by three harness bugs (HUD/weather label visible, `thunder` captured on `stage = 1` clearing stage, paused stills) and overly subtle tints. Retuned `StormPresentation.PaletteFor` for stronger hue/value separation (colour-only `CurSkyGlow` parity unchanged), fixed `StormPresentationSteps.cs` (`ScreenshotModeHandler.Active = true`, matching biomes `3`/`4b`/`6`, real peak stage asserted `BlendWeight > 0.30`, 18-frame live bursts encoded to 13 HUD-free looping MP4s), re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-tf9oppnx`: 1/1 passed, exit 0), and rebuilt `.local/11e/blind-review.html`.
 
-**Next.** Codex reviews 11e; owner takes the Round 2 blind visual test in `.local/11e/blind-review.html` (answer key in `.local/11e/answer-key.txt`). Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 3 visual retune (`pickle-s6izjpw3`).** Owner Round 2 review scored 5/6 (83%) storm-vs-ordinary on rain (6/13 overall, 4/13 exact family) and requested: misty whiteout filter on snow, darker bluish thunderstorm, greenish marine rain, dark purple/blue/green storm palette, less-yellow dust, and visible lightning flashes in the loop. Added dormant `WeatherOverlay_Fog` mist rendering in `StormSkyPatch.cs`, retuned `StormPresentation.cs`, added real `WeatherEvent_LightningFlash` in 24-frame (2.0 s) bursts on both storm and vanilla thunder/dry-thunder controls, re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-s6izjpw3`: 1/1 passed, exit 0), and rebuilt `.local/11e/blind-review.html`.
+
+**Next.** Codex reviews 11e; owner takes the Round 3 blind visual test in `.local/11e/blind-review.html` (answer key in `.local/11e/answer-key.txt`). Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

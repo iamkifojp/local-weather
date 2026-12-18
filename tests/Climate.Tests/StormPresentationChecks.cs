@@ -64,7 +64,14 @@ internal static class StormPresentationChecks
         var dimOnly = StormPresentation.EvaluateVisual(StormType.Thunder, StormWeather.RainyThunderstorm, 0.7f, 1f, 1f,
             visualEnabled: false, dimmingEnabled: true, heavyRainEnabled: false);
         Assert(dimOnly.Tint.BlendWeight == 0f, "visual off must have BlendWeight=0");
-        Assert(dimOnly.GlowMultiplier < 1f && dimOnly.GlowMultiplier >= 0.65f, "dimming active when visual off");
+        Assert(dimOnly.MistAlpha == 0f, "visual off must have MistAlpha=0");
+        Assert(dimOnly.GlowMultiplier < 1f && dimOnly.GlowMultiplier >= 0.55f, "dimming active when visual off");
+
+        var coastal = StormPresentation.EvaluateVisual(StormType.CoastalSnow, StormWeather.SnowHard, 0.8f, 1f, 1f, true, false, false);
+        var inland = StormPresentation.EvaluateVisual(StormType.InlandSnow, StormWeather.SnowHard, 0.8f, 1f, 1f, true, false, false);
+        var thunder = StormPresentation.EvaluateVisual(StormType.Thunder, StormWeather.RainyThunderstorm, 0.8f, 1f, 1f, true, false, false);
+        Assert(inland.MistAlpha > coastal.MistAlpha && coastal.MistAlpha > 0f, "inland snow mist > coastal snow mist > 0");
+        Assert(thunder.MistAlpha == 0f, "thunder has no mist overlay");
     }
 
     private static void CheckVisualIntensityScaling()

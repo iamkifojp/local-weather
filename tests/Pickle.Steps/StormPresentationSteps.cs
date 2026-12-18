@@ -261,21 +261,21 @@ public static class StormPresentationSteps
             Directory.Delete(rawRoot, recursive: true);
         Directory.CreateDirectory(rawRoot);
 
-        (string Key, StormType? Type, int Stage, int StageCount, string WeatherDefName, StormWeather Weather, Map TargetMap, bool HeavyRain)[] captures =
+        (string Key, StormType? Type, int Stage, int StageCount, string WeatherDefName, StormWeather Weather, Map TargetMap, bool HeavyRain, bool FireFlash)[] captures =
         [
-            ("ctrl-rain", null, 0, 1, "Rain", StormWeather.Rain, site3, false),
-            ("ctrl-thunder", null, 0, 1, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, false),
-            ("storm-thunder", StormType.Thunder, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true),
-            ("storm-squall", StormType.Squall, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true),
-            ("storm-monsoon", StormType.Monsoon, 1, 3, "Rain", StormWeather.Rain, site3, false),
-            ("storm-marine", StormType.Marine, 1, 3, "Rain", StormWeather.Rain, site3, false),
-            ("ctrl-snow", null, 0, 1, "SnowHard", StormWeather.SnowHard, site4b, false),
-            ("storm-coastal_snow", StormType.CoastalSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false),
-            ("storm-inland_snow", StormType.InlandSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false),
-            ("ctrl-dry_thunder", null, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false),
-            ("storm-dry_lightning", StormType.DryLightning, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false),
-            ("ctrl-dust", null, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false),
-            ("storm-dust", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false),
+            ("ctrl-rain", null, 0, 1, "Rain", StormWeather.Rain, site3, false, false),
+            ("ctrl-thunder", null, 0, 1, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, false, true),
+            ("storm-thunder", StormType.Thunder, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true),
+            ("storm-squall", StormType.Squall, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true),
+            ("storm-monsoon", StormType.Monsoon, 1, 3, "Rain", StormWeather.Rain, site3, false, false),
+            ("storm-marine", StormType.Marine, 1, 3, "Rain", StormWeather.Rain, site3, false, false),
+            ("ctrl-snow", null, 0, 1, "SnowHard", StormWeather.SnowHard, site4b, false, false),
+            ("storm-coastal_snow", StormType.CoastalSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false),
+            ("storm-inland_snow", StormType.InlandSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false),
+            ("ctrl-dry_thunder", null, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true),
+            ("storm-dry_lightning", StormType.DryLightning, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true),
+            ("ctrl-dust", null, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false),
+            ("storm-dust", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false),
         ];
 
         var capturedShots = new List<string>();
@@ -323,8 +323,14 @@ public static class StormPresentationSteps
 
                 string shotDir = Path.Combine(rawRoot, cap.Key);
                 Directory.CreateDirectory(shotDir);
-                for (int f = 0; f < 18; f++)
+                for (int f = 0; f < 24; f++)
                 {
+                    if (cap.FireFlash && f == 8)
+                    {
+                        var lFlash = new WeatherEvent_LightningFlash(cap.TargetMap);
+                        cap.TargetMap.weatherManager.eventHandler.AddEvent(lFlash);
+                        lFlash.FireEvent();
+                    }
                     cap.TargetMap.skyManager.SkyManagerUpdate();
                     ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"f{f:00}.png"));
                     await ctx.WaitFrames(2);
