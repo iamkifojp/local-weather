@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Typhoons in the dormant outlook now [form wherever tropical sea is warm enough](docs/TYPHOON_OUTLOOK.md), whatever the season. Warm sea strengthens them, cool sea fades them, and each land tile crossed takes 7%. A current storm no longer hides the next warning or another storm's rain. Offline replays of three worlds and the windowed typhoon scenario passed. Ordinary play is unchanged.
+
 - 19 December 2026 · Added a dormant [typhoon outlook](docs/TYPHOON_OUTLOOK.md) with curved tracks, staggered arrivals and a 12-hour warning. The runtime and steps built cleanly. One windowed scenario reproduced two calendars after reload and measured autumn overlap. No storm data is saved and ordinary play is unchanged.
 
 - 19 December 2026 · Thunder in the dormant trial's rainy-season storms now [follows warmth, moisture and storm strength](docs/STORM_SCHEDULE.md#storm-thunder). At the rainy-season test site strong storms thunder about 77% of the time and weak ones 33%. Total wet hours are unchanged. Offline replay and the windowed long-storm scenario passed. Ordinary play is unchanged.

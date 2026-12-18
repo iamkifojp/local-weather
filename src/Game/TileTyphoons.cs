@@ -36,7 +36,7 @@ internal static class TileTyphoons
         return result;
     }
 
-    internal static TyphoonPass? Outlook(PlanetTile tile, long tick) =>
+    internal static TyphoonOutlook Outlook(PlanetTile tile, long tick) =>
         TyphoonSchedule.Outlook(Between(tile, tick, tick + 1), tick);
 
     private sealed record Source(int Tile, double Longitude, double Belt, float Winter, float Summer, double Distance);
@@ -48,6 +48,7 @@ internal static class TileTyphoons
         private readonly float[]? winter = PlanetsmithClimateCache.WinterMinimumTemperature;
         private readonly Source?[] sources = new Source[144];
         private readonly Dictionary<long, List<TyphoonTrack>> years = [];
+        private readonly TyphoonSurface map;
 
         internal bool Current => ReferenceEquals(track, PlanetsmithClimateCache.StormTrack) &&
             ReferenceEquals(summer, PlanetsmithClimateCache.SummerMaximumTemperature) &&
@@ -55,17 +56,26 @@ internal static class TileTyphoons
 
         internal Calendar(PlanetLayer surface)
         {
+            // AverageTileSize is the distance between neighbouring centres on a sphere of the layer's radius.
+            map = new(surface.AverageTileSize / surface.Radius * 180 / Math.PI);
             if (summer == null || winter == null) return;
             var saved = TileWindFactor.SavedTrack(track);
             // Nearest warm ocean to each 10 by 6 degree cell centre. Ascending ID breaks ties.
             for (int i = 0; i < surface.TilesCount && i < summer.Length && i < winter.Length; i++)
             {
-                if (surface.Tiles[i].PrimaryBiome != BiomeDefOf.Ocean) continue;
-                float hi = RegionalWind.QuantizeHalf(summer[i]), lo = RegionalWind.QuantizeHalf(winter[i]);
-                if (!(hi is >= 26 and < 999 && lo > -999 && lo <= hi)) continue;
+                bool ocean = surface.Tiles[i].PrimaryBiome == BiomeDefOf.Ocean;
+                if (!ocean && surface.Tiles[i].WaterCovered) continue;
                 var ll = surface.LongLatOf(new PlanetTile(i));
                 double belt = saved.BeltLatitude(ll), lat = Math.Abs(belt);
-                if (!(lat is >= 8 and < 20) || ll.y * belt <= 0) continue;
+                if (!ocean)
+                {
+                    map.AddLand(ll.x, belt);
+                    continue;
+                }
+                float hi = RegionalWind.QuantizeHalf(summer[i]), lo = RegionalWind.QuantizeHalf(winter[i]);
+                map.AddOcean(ll.x, belt, lo, hi);
+                if (!(hi is >= (float)TyphoonSchedule.WarmSea and < 999 && lo > -999 && lo <= hi) ||
+                    !(lat is >= 8 and < 20) || ll.y * belt <= 0) continue;
                 double x = (ll.x + 540) % 360;
                 int column = (int)(x / 10), row = lat < 14 ? 0 : 1;
                 int region = (belt < 0 ? 72 : 0) + row * 36 + column;
@@ -84,14 +94,13 @@ internal static class TileTyphoons
             {
                 if (sources[region] is not { } s) continue;
                 PlanetTile tile = new(s.Tile);
-                float previous = TileWindFactor.SummerPhaseAt(tile, -Day / 2, out _);
                 for (int d = 0; d < 60; d++)
                 {
-                    float phase = TileWindFactor.SummerPhaseAt(tile, d * Day + Day / 2, out bool seasonal);
-                    float sea = s.Winter + (s.Summer - s.Winter) * (phase + 1) / 2;
-                    if (seasonal && TyphoonSchedule.Roll(seed, region, s.Tile, s.Longitude, s.Belt,
-                        year * 60 + d, phase, previous, sea) is { } storm) tracks.Add(storm);
-                    previous = phase;
+                    // Without seasons the phase is 0, so a warm sea can bring storms all year.
+                    float phase = TileWindFactor.SummerPhaseAt(tile,
+                        (d - TyphoonSchedule.SeaLagDays) * Day + Day / 2, out _);
+                    if (TyphoonSchedule.Roll(seed, region, s.Tile, s.Longitude, s.Belt, year * 60 + d, phase,
+                        TyphoonSchedule.SeaAt(s.Winter, s.Summer, phase), map) is { } storm) tracks.Add(storm);
                 }
             }
             if (years.Count >= 32) years.Clear();

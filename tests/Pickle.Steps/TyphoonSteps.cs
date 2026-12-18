@@ -31,7 +31,11 @@ public static partial class StormScheduleSteps
         NoIncidents();
         otherTile = sites.Single(s => s.Code == "1").TileId;
         var rng = SettlementTimingProbe.getRandState();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         coastPlan = TileTyphoons.Between(new(Coast), First, Last).ToArray();
+        var first = clock.Elapsed.TotalMilliseconds;
+        for (int i = 0; i < 1000; i++) TileTyphoons.Outlook(new(Coast), First);
+        Log.Message($"[Typhoon] first 20-year query {first:F1} ms, outlook {(clock.Elapsed.TotalMilliseconds - first) / 1000:F4} ms");
         otherPlan = TileTyphoons.Between(new(otherTile), First, Last).ToArray();
         ctx.Require(coastPlan.Length > 0, "No typhoon reaches the river coast in 20 years");
         ctx.Assert(rng == SettlementTimingProbe.getRandState(), "Outlook advanced game RNG");
@@ -59,12 +63,26 @@ public static partial class StormScheduleSteps
             if (TileTyphoons.Between(tile, First, Last).Any(q => q.Id == p.Id && q.Arrival != p.Arrival)) shared = true;
         }
         ctx.Assert(shared, "No staggered arrival on adjacent land");
-        var track = new TyphoonTrack(1, 2, TyphoonSchedule.Year - Hour, -175, -15, 16, 6, 1);
+        var open = Sea(0, 0, 30);
+        var track = Track(open);
         var hit = track.Project(169, -29, 0)!.Value;
         ctx.Assert(hit == track.Project(-191, -29, 0) && hit.Arrival == track.Start + Day / 2 &&
             hit.Strength > track.Project(169, -29, .5)?.Strength && track.Project(169, 29, 0) == null &&
-            track.Project(160, -29, 0) == null && track.Project(-167, -44, 0)?.Arrival == track.Start + Day,
+            track.Project(160, -29, 0) == null && track.Project(-179.8, -44, 0)?.Arrival == track.Start + Day,
             "Seam, inland, near miss or recurvature");
+        // A tile of land takes 7%. An island costs some strength, a continent kills the storm, and cool sea fades it.
+        double island = Track(Sea(25, 26, 30)).Project(169, -29, 0)?.Strength ?? 0;
+        ctx.Assert(Math.Abs(TyphoonSchedule.Advance(1, 1, 1, double.NaN, .3, .3) - .93) < 1e-9 &&
+            track.Reached == 1 && island > .4 && island < hit.Strength && Track(Sea(21, 29, 30)).Reached < .5 &&
+            Track(Sea(0, 0, 20)).Project(169, -29, 0)?.Strength < hit.Strength, $"Land or cool sea, island {island}");
+        // Warmth alone decides when. The same spring phase forms storms over warm sea and none over cool sea.
+        int Formed(double sea) => Enumerable.Range(0, 2000).Count(d =>
+            TyphoonSchedule.Roll(1, 2, 3, 0, 15, d, -.3f, sea, open) != null);
+        ctx.Assert(Formed(30) > Formed(26.5) && Formed(26.5) > 0 && Formed(25.9) == 0, "Formation does not follow the sea");
+        TyphoonPass strong = new(1, 2, Day, .9f, false), weak = new(2, 2, Day + 16 * Hour, .3f, false);
+        ctx.Assert(TyphoonSchedule.Outlook([strong, weak], Day + 10 * Hour) == new TyphoonOutlook(strong, weak) &&
+            TyphoonSchedule.Outlook([strong, weak], weak.Arrival) == new TyphoonOutlook(weak, null),
+            "A storm hid another one's warning or rain");
         ctx.Assert(hit.At(hit.Warning - 1) == TyphoonStage.None && hit.At(hit.Warning) == TyphoonStage.Warning &&
             hit.At(hit.Arrival) == TyphoonStage.Outer && hit.At(hit.Arrival + 5 * Hour) == TyphoonStage.Core &&
             hit.At(hit.Arrival + 7 * Hour) == TyphoonStage.Eye && hit.At(hit.Arrival + 8 * Hour) == TyphoonStage.Core &&
@@ -79,6 +97,20 @@ public static partial class StormScheduleSteps
         }
         finally { ScheduledWeather.ExtendedTrial = false; }
     }
+
+    /// <summary>A synthetic planet of sea at one temperature, with land filling the belts from low up to high.</summary>
+    private static TyphoonSurface Sea(int low, int high, float temperature)
+    {
+        TyphoonSurface surface = new(.29);
+        for (int x = -180; x < 180; x++)
+            for (int y = 0; y < 46; y++)
+                if (y >= low && y < high) surface.AddLand(x + .5, -y - .5);
+                else surface.AddOcean(x + .5, -y - .5, temperature, temperature);
+        return surface;
+    }
+
+    private static TyphoonTrack Track(TyphoonSurface surface) =>
+        new(1, 2, TyphoonSchedule.Year - Hour, -175, -15, 16, 6, 1, 0, 30, surface);
 
     private static void MeasureCoasts(PickleContext ctx, int low, int high)
     {
@@ -103,7 +135,7 @@ public static partial class StormScheduleSteps
                 {
                     bool rain = StormSchedule.At(active, t)?.Weather is StormWeather.Rain or StormWeather.FoggyRain or StormWeather.RainyThunderstorm;
                     if (rain) wet++;
-                    if (TyphoonSchedule.Outlook(passes, t)?.At(t) is TyphoonStage.Outer or TyphoonStage.Core or TyphoonStage.Rear)
+                    if (TyphoonSchedule.Outlook(passes, t).Current?.At(t) is TyphoonStage.Outer or TyphoonStage.Core or TyphoonStage.Rear)
                     {
                         if (rain) overlap++;
                         else added++;
