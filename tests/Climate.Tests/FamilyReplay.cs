@@ -58,7 +58,7 @@ internal static class FamilyReplay
         List<StormEpisode> Plan(long start, long end) =>
             StormSchedule.Collect(12345, site, regions, start, end, (_, _) => 1, trial: true);
         var all = Plan(-6 * Day, 12 * Day);
-        Require(all.Select(e => e.Type).Distinct().Count() == Enum.GetValues<StormType>().Length, "missing family");
+        Require(all.Select(e => e.Type).Distinct().Count() == Enum.GetValues<StormType>().Count(t => t != StormType.Typhoon) && all.All(e => e.Type != StormType.Typhoon), "missing family");
         foreach (var e in all)
         {
             Require(e.Stages.All(s => s.Ticks > 0) && e.End - e.Start == e.Stages.Sum(s => s.Ticks)

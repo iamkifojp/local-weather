@@ -15,6 +15,45 @@ internal static class StormPresentationChecks
         CheckWindFactors();
         CheckHeavyRainBoost();
         CheckZeroAllocation();
+        CheckTyphoon();
+    }
+
+    // The gale builds and fades without a jump, the core holds against a lull and only an eye is calm.
+    private static void CheckTyphoon()
+    {
+        const int hour = StormSchedule.Hour;
+        foreach (int count in new[] { 3, 4, 6 })
+        {
+            var last = StormPresentation.Typhoon(0, count);
+            Assert(last == (0f, 0f) && StormPresentation.Typhoon(18 * hour, count).Level == 0f, $"typhoon edges {count}");
+            for (int t = 10; t <= 18 * hour; t += 10)
+            {
+                var now = StormPresentation.Typhoon(t, count);
+                Assert(now.Level is >= 0f and <= 1f && now.Calm is >= 0f and <= 1f && MathF.Abs(now.Level - last.Level) < .02f &&
+                    MathF.Abs(now.Calm - last.Calm) < .02f && (count == 6 || now.Calm == 0f), $"typhoon jump {count} at {t}");
+                last = now;
+            }
+        }
+        var eye = StormPresentation.Typhoon(8 * hour, 6);
+        Assert(eye == (0f, 1f) && StormPresentation.Gale(2f, 1f, eye.Level, eye.Calm) < .13f, "calm eye");
+        Assert(StormPresentation.Gale(.04f, 1f, 1f, 0f) == 1.5f && StormPresentation.Gale(1.8f, 1f, 1f, 0f) == 1.8f &&
+            StormPresentation.Gale(.04f, .2f, .5f, 0f) < StormPresentation.Gale(.04f, .9f, .5f, 0f), "core holds against a lull");
+
+        // One dated answer on both sides of every edge, and an ordinary storm is cut only where the typhoon is.
+        TyphoonPass strong = new(5, 1, 100 * hour, .9f, true), late = new(6, 1, 110 * hour, .5f, false);
+        System.Collections.Generic.List<TyphoonPass> passes = [strong, late];
+        for (long t = 99 * hour; t < 130 * hour; t += 250)
+        {
+            var at = TyphoonSchedule.At(passes, t, out long change);
+            var current = TyphoonSchedule.Outlook(passes, t).Current;
+            Assert(at?.Episode == current?.Id && change > t, $"outlook and map differ at {t}");
+            if (at is { } s) Assert(s.Start <= t && s.End == change && TyphoonSchedule.At(passes, s.End - 1, out _) == s &&
+                TyphoonSchedule.At(passes, s.Start, out _) == s && TyphoonSchedule.At(passes, s.End, out _) != s, $"stage edges at {t}");
+        }
+        var rain = new StormSegment(9, 0, StormWeather.Rain, 0, 1000 * hour);
+        Assert(TyphoonSchedule.Over(passes, rain, 50 * hour, out _) is { Episode: 9, Start: 0, End: 100 * hour } &&
+            TyphoonSchedule.Over(passes, rain, 105 * hour + 1, out _) is { Type: StormType.Typhoon, Stage: 1, Peak: 106 * hour } &&
+            TyphoonSchedule.Over(passes, rain, 200 * hour, out _) is { Episode: 9, Start: 128 * hour, End: 1000 * hour }, "typhoon over an ordinary storm");
     }
 
     private static void CheckEnvelope()

@@ -79,6 +79,41 @@ internal static class StormPresentation
         return Math.Clamp(MathF.Min(fadeIn, fadeOut), 0f, 1f);
     }
 
+    /// <summary>
+    /// How far a typhoon's wind and darkness have built, 0 to 1, and how calm its eye is. Both are continuous, and the
+    /// darkness is gone before the eye's clear sky arrives. The stage count tells the three kinds of passage apart.
+    /// </summary>
+    internal static (float Level, float Calm) Typhoon(long sinceArrival, int stageCount)
+    {
+        float hour = sinceArrival / (float)StormSchedule.Hour;
+        return stageCount switch
+        {
+            6 => (Along(hour, [0f, 2f, 5f, 6f, 6.5f, 7.5f, 9f, 10f, 12f, 13f, 15f, 18f], [0f, .45f, .5f, 1f, 1f, 0f, 0f, 1f, 1f, .5f, .35f, 0f]),
+                Along(hour, [6.5f, 7.5f, 9f, 10f], [0f, 1f, 1f, 0f])),
+            4 => (Along(hour, [0f, 2f, 5f, 6f, 9.5f, 11f, 15f, 18f], [0f, .45f, .5f, 1f, 1f, .5f, .35f, 0f]), 0f),
+            _ => (Along(hour, [0f, 3f, 12f, 15f, 18f], [0f, .5f, .5f, .35f, 0f]), 0f),
+        };
+    }
+
+    private static float Along(float at, ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        if (!(at > x[0])) return y[0];
+        for (int i = 1; i < x.Length; i++)
+            if (at < x[i]) return y[i - 1] + (y[i] - y[i - 1]) * Smoothstep((at - x[i - 1]) / (x[i] - x[i - 1]));
+        return y[^1];
+    }
+
+    /// <summary>
+    /// A typhoon sets a least wind instead of scaling it, so a chance lull in the game's wind cannot leave the core
+    /// calm. The game then applies the weather's own wind on top. The eye drops to a breeze.
+    /// </summary>
+    internal static float Gale(float speed, float strength, float level, float calm)
+    {
+        float str = float.IsFinite(strength) ? Math.Clamp(strength, 0f, 1f) : .5f;
+        float wind = Math.Max(speed, level * (.7f + .8f * str));
+        return Math.Clamp(wind + (Math.Min(wind, .12f) - wind) * calm, RegionalWind.MinimumSpeed, RegionalWind.MaximumSpeed);
+    }
+
     // Bound the product once, before the game applies weather, wind sources and minima.
     internal static float AdjustWind(float speed, float regional, float storm, float k, bool bounded)
     {
@@ -234,6 +269,12 @@ internal static class StormPresentation
                 new Rgb(0.10f, 0.18f, 0.30f),
                 new Rgb(0.68f, 0.86f, 0.98f),
                 0.94f, 0.76f, 0.26f, new Rgb(0.68f, 0.80f, 0.88f), 0, 1, 1, 1.5f, 1.15f, 1.05f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
+            // Near-black slate with a green cast, the heaviest rain and the fastest cloud. Trial values for Gate E.
+            StormType.Typhoon => (
+                new Rgb(0.12f, 0.22f, 0.26f),
+                new Rgb(0.05f, 0.11f, 0.15f),
+                new Rgb(0.62f, 0.80f, 0.84f),
+                0.74f, 0.85f, 0.50f, new Rgb(0.05f, 0.09f, 0.11f), 0, 2, 2, 4.5f, 1.75f, 1.30f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
             // Muted greenish-grey marine overcast with light sea mist
             StormType.Marine => (
                 new Rgb(0.28f, 0.46f, 0.40f),
@@ -277,6 +318,7 @@ internal static class StormPresentation
         type switch
         {
             StormType.Dust => 0.55f,
+            StormType.Typhoon => 0.55f,
             StormType.Squall => 0.65f,
             StormType.Thunder => 0.68f,
             StormType.Monsoon => 0.78f,

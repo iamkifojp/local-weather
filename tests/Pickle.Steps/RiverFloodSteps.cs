@@ -156,6 +156,12 @@ public static partial class StormScheduleSteps
         // No cooldown: the next storm may flood again at once.
         ctx.Assert(Peak(ctx, map, yes) == 1, "Unexpected cooldown");
         EndFloods(map);
+        // A sea storm floods on its own chance, at whichever river can have one today.
+        Map? sea = new[] { map, MapAt(riverNorth) }.FirstOrDefault(m => RiverFlood.ChanceAt(m.Tile, StormType.Marine, .9f, GenTicks.TicksAbs) is > 0f and < 1f);
+        ctx.Require(sea != null, "No river here can flood from a sea storm today");
+        ulong front = Episode(sea!, true, StormType.Marine), calm = Episode(sea!, false, StormType.Marine);
+        ctx.Assert(Peak(ctx, sea!, calm, StormType.Marine) == 0 && Peak(ctx, sea!, front, StormType.Marine) == 1, "Wrong sea storm flood");
+        EndFloods(sea!);
         Log.Message($"[River flood] protections passed on {map.Tile}");
     }
 

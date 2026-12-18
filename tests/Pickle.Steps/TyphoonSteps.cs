@@ -89,11 +89,13 @@ public static partial class StormScheduleSteps
         ctx.Assert(TyphoonSchedule.Outlook([strong, weak], Day + 10 * Hour) == new TyphoonOutlook(strong, weak) &&
             TyphoonSchedule.Outlook([strong, weak], weak.Arrival) == new TyphoonOutlook(weak, null),
             "A storm hid another one's warning or rain");
-        ctx.Assert(hit.At(hit.Warning - 1) == TyphoonStage.None && hit.At(hit.Warning) == TyphoonStage.Warning &&
+var plain = hit with { Eye = false };
+        ctx.Assert(hit.Eye && hit.At(hit.Warning - 1) == TyphoonStage.None && hit.At(hit.Warning) == TyphoonStage.Warning &&
             hit.At(hit.Arrival) == TyphoonStage.Outer && hit.At(hit.Arrival + 5 * Hour) == TyphoonStage.Core &&
-            hit.At(hit.Arrival + 7 * Hour) == TyphoonStage.Eye && hit.At(hit.Arrival + 8 * Hour) == TyphoonStage.Core &&
-            hit.At(hit.Arrival + 10 * Hour) == TyphoonStage.Rear && hit.At(hit.Arrival + 15 * Hour) == TyphoonStage.Recovery &&
-            hit.At(hit.Departure) == TyphoonStage.None, "Stage boundary or rollover");
+            hit.At(hit.Arrival + 7 * Hour) == TyphoonStage.Eye && hit.At(hit.Arrival + 9 * Hour) == TyphoonStage.Core &&
+            hit.At(hit.Arrival + 12 * Hour) == TyphoonStage.Rear && hit.At(hit.Arrival + 15 * Hour) == TyphoonStage.Recovery &&
+            hit.At(hit.Departure) == TyphoonStage.None && plain.At(hit.Arrival + 10 * Hour) == TyphoonStage.Rear &&
+            (plain with { Strength = .3f }).At(hit.Arrival + 5 * Hour) == TyphoonStage.Rear, "Stage boundary or rollover");
         ScheduledWeather.ExtendedTrial = true;
         try
         {

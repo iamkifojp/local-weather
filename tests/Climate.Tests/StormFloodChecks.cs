@@ -20,7 +20,7 @@ internal static class StormFloodChecks
     {
         var monsoon = new StormRegionInputs(22, .1f, 12, 30, 1.5f, .8f, .1f, true, false, true, 28, StormPotential.All);
         foreach (StormType type in Enum.GetValues<StormType>())
-            Require(StormFlood.Chance(type, monsoon, 1, true, false, .5f) > 0 == type is StormType.Monsoon or StormType.Marine, $"flood family {type}");
+            Require(StormFlood.Chance(type, monsoon, 1, true, false, .5f) > 0 == type is StormType.Monsoon or StormType.Marine or StormType.Typhoon, $"flood family {type}");
         float Odds(StormRegionInputs t, float phase = 1, float strength = .5f) => StormFlood.Chance(StormType.Monsoon, t, phase, true, false, strength);
         Require(MathF.Abs(Odds(monsoon with { Moisture = 1 }) - .25f) < .01f && MathF.Abs(Odds(monsoon with { Moisture = 2 }) - .5f) < .01f,
             "the chance follows moisture");
@@ -28,6 +28,8 @@ internal static class StormFloodChecks
             Odds(monsoon, -1) > 0, "the chance follows the season");
         Require(Odds(monsoon, 1, 1) > Odds(monsoon, 1, 0) && Odds(monsoon, 1, float.NaN) == 0 &&
             Odds(monsoon with { Moisture = float.NaN }) == 0 && Odds(monsoon with { Moisture = 3 }, 1, 1) <= 1, "strength and invalid input");
+        float Typhoon(float phase) => StormFlood.Chance(StormType.Typhoon, monsoon with { Moisture = 1 }, phase, true, false, .5f);
+        Require(MathF.Abs(Typhoon(-1) - .25f) < 1e-5f && Typhoon(1) == Typhoon(-1), "typhoon floods follow the storm, not the season");
         int hits = 0;
         for (int i = 0; i < 40000; i++)
             if (StormFlood.Floods((ulong)i * 0x9E37_79B9_7F4A_7C15UL, .3f)) hits++;

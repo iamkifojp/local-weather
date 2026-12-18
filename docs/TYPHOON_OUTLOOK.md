@@ -1,12 +1,12 @@
-# Typhoon outlook · 11g-1
+# Typhoon outlook · 11g-1 and 11g-2
 
-This is an internal trial. No production caller, setting, map effect, moving world object or public API has been added. The older Cyclone bit describes a possible tropical coast. It is **not** a filter for these tracks. Islands, inland tiles and temperate coasts can see a storm from another region.
+This is an internal trial, off in every build. It has no setting, moving world object or public API. [Map effects](#typhoons-on-loaded-maps--11g-2-trial--19-december-2026) were added in 11g-2 behind their own switch. The older Cyclone bit describes a possible tropical coast. It is **not** a filter for these tracks. Islands, inland tiles and temperate coasts can see a storm from another region.
 
 ## Query contract
 
 Use `TileTyphoons.Between(tile, from, to)` on the game thread for a dated list whose warning or passage intersects the half-open absolute tick window. `TileTyphoons.Outlook(tile, tick)` returns the current passage and the next warned passage separately, so neither hides the other. Call `pass.At(tick)` for the phase. A missing result means no forecast is available or nothing is due. The caller must check eligibility before promising clear weather. Query at calendar refresh or on demand, never per tick. The first lookup scans the surface once. A weak world key and climate array and track identities scope the source catalogue and up to 32 years of tracks. Projected lists are caller-owned.
 
-A pass warns 12 hours before arrival. Outer bands occupy hours 0–5. Strength at least 0.4 gives a core from 5–10, otherwise rear rain starts at 5. Within one degree of the centre at strength 0.7 or above, an eye interrupts the core from 7–8. Rear bands end at 15, recovery at 18. Departure is exclusive. When passages overlap, the heaviest stage is current (core or eye, then outer or rear bands, then recovery), then the stronger storm, then the lowest ID. No cooldown. Local vetoes must leave these times intact.
+A pass warns 12 hours before arrival. Outer bands occupy hours 0–5. Strength at least 0.4 gives a core from 5–10, otherwise rear rain starts at 5. Within 1.5° of the centre at strength 0.55 or above, an eye interrupts the core from 7–9 and the core then lasts to 12. Rear bands end at 15, recovery at 18. Departure is exclusive. When passages overlap, the heaviest stage is current (core or eye, then outer or rear bands, then recovery), then the stronger storm, then the lowest ID. No cooldown. Local vetoes must leave these times intact.
 
 ## Model · owner direction · 19 December 2026
 
@@ -18,6 +18,49 @@ The owner asked for storms seeded by warm low-latitude sea, strengthened or weak
 - **Over land.** Each tile crossed takes 7%. A tile is about 0.29° (32 km), so about 48% is left after 10 tiles and 23% after 20. One scan of the world fills a 1° grid of land share and sea temperature. Coast cells lose in proportion to their land.
 - **End.** A storm stops where its strength falls below 0.15, so strength decides how far it travels.
 - **At a tile.** Strength falls quadratically across the 5–8° swath, then by up to 35% with continentality for land between the centre and the tile.
+
+## Typhoons on loaded maps · 11g-2 trial · 19 December 2026
+
+Off in every build (`ScheduledWeather.TyphoonTrial`). A typhoon takes over from any ordinary storm for as long as it lasts. The ordinary storm resumes if it still has time left.
+
+| Hours from arrival | Stage | Weather | Wind |
+|---|---|---|---|
+| 0–5 | Outer bands | Rain | Builds |
+| 5–10 (to 12 with an eye) | Core, strength 0.4 or more | Torrential rain, or a rainy thunderstorm where the biome has no torrential rain. After an eye, a rainy thunderstorm | Gale that cannot lull |
+| 7–9 | Eye, about one core in seven | Clear | Almost still |
+| To 15 | Rear bands | Rain | Fades |
+| 15–18 | Recovery | Foggy rain | Fades to normal |
+
+- **Eye.** The first rule (within 1°, strength 0.7) gave an eye to only 1.4–3.2% of cores on two full planets. The new one gives 14–18%. A temperate coast tile still has only an 8–11% chance of seeing one in 20 years.
+- **Floods.** Floods use the [11f rule](STORM_FLOODING.md) with a weight of 0.25 and no season factor. The river rises one hour into the core, about 36 minutes before Odyssey's own torrential floodwater starts.
+- **Save.** Nothing new is saved. Two colonies, a save just before the warning and a save inside the core all gave one flood per colony and the same stages.
+- **Gravships.** The game never grounds a gravship for weather, so typhoons don't either. A map opened before, during or after a passage starts in the right stage. Landing does not restart the game's 8-day ban on thunderstorms after settling, though using the game's option to move the colony does. During that ban, biomes without torrential rain may miss the core weather.
+- **Letters.** Torrential rain sends the game's own letter. With a flood, that makes two letters per typhoon.
+
+Measured at two tropical river colonies in one typhoon (strengths 0.61 and 0.55):
+
+| Stage | Average wind | Same hours without the storm | Daylight left |
+|---|---|---|---|
+| Outer | 0.67, 0.70 | 0.12, 0.38 | 0.18 (night) |
+| Core | 1.63, 1.55 | 0.30, 0.42 | 0.72, 0.74 |
+| Eye | 0.17, 0.21 | 0.46, 0.56 | 1.00 |
+| Rear | 1.16, 1.14 | 0.33, 0.13 | 0.86 |
+| Recovery | 1.01, 0.72 | 0.67, 0.48 | 0.81 |
+
+Wind turbines were at full power for about four hours and made 2.2–2.7 times their calm output over the passage.
+
+## Tornado trial · 11g-2 · 19 December 2026
+
+A separate switch, off (`TyphoonTornado.TrialEnabled`). About 35% of cores send one of the game's own tornadoes, 6.5 hours after arrival. It steers around mountains and thick roofs and fades when the core ends. Its saved heading marks it as ours, so it survives a reload and leaves nothing behind if the mod is removed. A quest tag was tried first and rejected: it sent a signal for every object hit and reached the game's limit of 3,000 per frame.
+
+- **Mountains.** 24 tornadoes on a map that is 48% mountain never touched any of it, in each of four sweeps.
+- **Damage.** On a normal 250 × 250 map, 12 of 24 tornadoes reached a test base of 294 walls. Nine of the 12 only scratched it (0.2% of wall health). The others took 7.1%, 12.5% and 15.5%, with at most 35 walls lost. 2 of 120 colonists were hurt and none died.
+- **Small maps.** On a 75 × 75 map all 16 hit, with a mean loss of 14.3%, a worst loss of 54.5% and one death.
+- **Control.** The core without a tornado did no damage.
+
+## A real warmer planet · 19 December 2026
+
+Earth-like parity planet, 40% land, generated with Planetsmith's Global temperature at +4 °C (`pickle-ozyqqcan`). The earlier offline replay held up: tile `21933` had the predicted 61 typhoons and 40 cores in 20 years. Tile `328429` (35° N, temperate forest) had 62, with 34 cores, 2 eyes and 28 in autumn. Its strongest autumn typhoon (0.76) averaged wind 2.37 in the core with a 26% flood chance. Temperate forest has no torrential rain, so the core was a rainy thunderstorm. Compared with the normal planet, temperate forest falls from 16% to 12% of land, and arid shrubland (2% to 6%) and extreme desert (1% to 4%) grow.
 
 ## Save decision for Claude and Gate E
 

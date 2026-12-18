@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), 11g-2 pending. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and waiting for Antigravity's review and Gate E. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -2210,7 +2210,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11e | Antigravity → Codex | **[Measured](#measured-11e) · [Five review findings addressed](#fixes-11e) · 19 December 2026.** Scope: `src/Climate/StormSchedule.cs`, `src/Climate/StormPresentation.cs`, `src/Game/ScheduledWeather.cs`, `src/Game/StormPresentationState.cs`, `src/Patches/WindSpeedPatch.cs`, `src/Patches/StormSkyPatch.cs`, `src/Bootstrap/LocalWeatherMod.cs`, `tests/Climate.Tests/`, `tests/Pickle.Steps/StormPresentationSteps.cs`, `Mod/Pickle/Features/storm-presentation.feature`, `docs/STORM_PRESENTATION.md`. Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | **[Measured](#flooding-11f) · [Reviewed](#review-11f) · [Gate D approved](#gate-d-storms) · 19 December 2026.** Scope: `StormFlood.cs`, `StormSchedule.cs`, `RiverFlood.cs`, `RiverFloodPatch.cs`, `StormStagePatch.cs`, `LocalWeatherMod.cs`, climate and Pickle flood tests, `docs/STORM_FLOODING.md`. Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | **[Reviewed and revised](#review-11g1) · 19 December.** Scope `src/Climate/{StormSchedule,TyphoonSchedule}.cs`, `src/Game/TileTyphoons.cs`, targeted climate and Pickle checks, docs. Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
-| 11g-2 | Claude → Antigravity | Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
+| 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · 19 December 2026 · Gate E open.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
 | 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan) after Gate E. Owner reviews each combination before the tuning freeze. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
 | 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
@@ -3571,6 +3571,36 @@ zsh .local/11a/run.sh 'all-dlcs|storm-schedule.feature|0' 'all-dlcs|storm-famili
 All three exited 0 with zero failures, skips or flaky scenarios. Across nine sites the largest annual rain difference was +1.11 percentage points at site 1 (33.61% measured, 32.50% forecast), within ±5. Core-only, Windows, the holdout world and the full suite were outside scope.
 
 **Next.** Claude can start 11g-2. The independent review of the 11g-1 revision remains open.
+
+<a id="typhoons-11g2"></a>
+#### 11g-2 · Typhoons on maps and the tornado trial · Claude → Antigravity · 19 December 2026
+
+**Built, off by default.** [Stages, wind, floods, gravship landings and the separate tornado trial](docs/TYPHOON_OUTLOOK.md#typhoons-on-loaded-maps--11g-2-trial--19-december-2026). Scope: `src/Climate/{TyphoonSchedule,StormSchedule,StormFlood,StormPresentation}.cs`, `src/Game/{ScheduledWeather,WeatherOdds,RiverFlood,StormPresentationState,TyphoonTornado}.cs`, `src/Patches/{StormStagePatch,WindSpeedPatch}.cs`, climate and Pickle checks. Nothing new is saved.
+
+**Changed while measuring.** The eye rule, because eyes almost never happened. The tornado's mark, because a quest tag flooded the game with signals.
+
+**Checks.** Release build clean. Climate runner 13,820 passed, plus new typhoon and flood assertions. Windowed all-DLC runs under `.local/11a/pickle`:
+
+| Scenario | Run | Passed |
+|---|---|---|
+| `@typhoon-passage` | `pickle-1hx3735u` | 1/1 (the tornado scenario in that run failed on a stale map in the test) |
+| `@typhoon-tornado` | `pickle-boprmuv0` | 1/1 |
+| `@typhoon-outlook` | `pickle-nbf3bki0` | 1/1 |
+| `storm-schedule.feature` | `pickle-84q3ja0f` | 9/9 |
+| `@river-flood-trigger`, now with a sea storm | `pickle-3l59dq0d` | 1/1 |
+| `storm-families.feature` | `pickle-9qf274r_` | 1/1 |
+| `storm-presentation.feature` | `pickle-yiyfegt7` | 1/1 |
+| One temporary probe of a +4 °C planet, since deleted | `pickle-ozyqqcan` | 1/1 |
+
+**Gate E, for the owner.** Claude's recommendations:
+1. **Save design:** keep saving nothing.
+2. **Presentation:** accept the stages, gale and calm eye.
+3. **River timing:** one hour into the core, weight 0.25.
+4. **Tornado:** include it with its own off switch. On a normal map most are near misses, but a few wreck part of a base. On very small maps it is much harsher.
+
+**For Antigravity.** Review this work and the 11g-1 revision (`46f17bc`, `3046339`), which still has no independent review. Look hardest at the 8-day thunderstorm ban in biomes without torrential rain, and at two letters arriving for one typhoon.
+
+**Not tested.** A real gravship flight (landings were simulated with the game's own map-opening calls), a live flood at a temperate site, tornadoes on a 35° N map, Core-only, removing the mod mid-storm, Windows, the holdout world and the full suite.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

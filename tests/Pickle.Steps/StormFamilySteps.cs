@@ -46,7 +46,7 @@ public static partial class StormScheduleSteps
                 }
             }
         }
-        foreach (var type in Enum.GetValues<StormType>())
+        foreach (var type in Enum.GetValues<StormType>().Where(t => t != StormType.Typhoon))
             ctx.Assert(types.Contains(type) == (type != StormType.Dust || ModsConfig.OdysseyActive), $"Unexpected coverage for {type}");
         return plan.ToString();
     }
@@ -227,7 +227,7 @@ public static partial class StormScheduleSteps
             }
         }
         ctx.Assert(increase && decrease, "Exercise both added and displaced rain");
-        foreach (var weather in Enum.GetValues<StormWeather>())
+        foreach (var weather in Enum.GetValues<StormWeather>().Where(w => w != StormWeather.TorrentialRain))
             ctx.Assert(entered.Contains(weather) == (ModsConfig.OdysseyActive || weather is not (StormWeather.Blizzard or StormWeather.Sandstorm)),
                 $"Unexpected live stage coverage for {weather}");
     }

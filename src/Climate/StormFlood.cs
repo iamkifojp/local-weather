@@ -31,11 +31,12 @@ internal static class StormFlood
 
     /// <summary>
     /// The chance that an average episode floods a river at moisture 1, at the height of its season. Only families
-    /// with long heavy rain count. Typhoons join in 11g.
+    /// with long heavy rain count.
     /// </summary>
     internal static float Weight(StormType type) => type switch
     {
         StormType.Monsoon => .25f,
+        StormType.Typhoon => .25f,
         StormType.Marine => .05f,
         _ => 0f,
     };
@@ -60,7 +61,8 @@ internal static class StormFlood
     /// <summary>From 0.2 far outside the family's season to 1 at its height or during snowmelt.</summary>
     internal static float SeasonFactor(StormType type, in StormRegionInputs tile, float phase, bool hasSeason, bool cooling)
     {
-        if (!hasSeason || !float.IsFinite(phase) || IsMelting(tile, phase, cooling))
+        // The sea has already decided when typhoons come.
+        if (type == StormType.Typhoon || !hasSeason || !float.IsFinite(phase) || IsMelting(tile, phase, cooling))
             return 1f;
         float peak = PeakChance(type, tile);
         return peak > 0f ? OffPeak + (1f - OffPeak) * Math.Clamp(StormClimate.Chance(type, tile, phase, true, cooling) / peak, 0f, 1f) : OffPeak;

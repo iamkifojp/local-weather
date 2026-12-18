@@ -21,7 +21,7 @@ internal static class ScheduledWeather
         internal World? World;
         internal object? Climate, Track;
         internal PlanetTile Tile = PlanetTile.Invalid;
-        internal bool Extended;
+        internal bool Extended, Typhoons, Torrential;
         internal bool Seen, Available, Vetoed, Running;
         /// <summary>The current stage has yet to have its turn here, or a protection took it away.</summary>
         internal bool Owed;
@@ -33,6 +33,7 @@ internal static class ScheduledWeather
         internal StormSite Site;
         internal int[] Regions = [];
         internal List<StormEpisode> Episodes = [];
+        internal List<TyphoonPass> Passes = [];
         internal long PlanFrom = long.MaxValue, PlanUntil = long.MinValue;
         internal StormSegment? Segment;
         internal long NextCheck;
@@ -46,6 +47,8 @@ internal static class ScheduledWeather
     /// </summary>
     internal static bool TrialEnabled;
     internal static bool ExtendedTrial { get; set; }
+    /// <summary>Task 11g-2 trial switch. Typhoons outrank every ordinary storm on the maps they cross.</summary>
+    internal static bool TyphoonTrial { get; set; }
 
     /// <summary>Replaces the calendar in tests that need a stage the climate of the test map cannot supply.</summary>
     internal static Func<PlanetTile, long, StormSegment?>? PlanOverride;
@@ -78,6 +81,8 @@ internal static class ScheduledWeather
             return;
 
         state.LocalStage = LocalWeather(segment, segment.Coastal ? map.mapTemperature.OutdoorTemp : 0f);
+        if (state.LocalStage == StormWeather.TorrentialRain && !state.Torrential)
+            state.LocalStage = StormWeather.RainyThunderstorm;
         WeatherDef? planned = KnownWeather.ForStage(state.LocalStage);
         if (planned == null)
             return;
@@ -85,7 +90,7 @@ internal static class ScheduledWeather
         bool vetoed = IsVetoed(map, planned, rainAllowedAgain);
         // Gate A: in a large fire only bring rain, and leave rain that is already falling alone.
         bool fire = map.fireWatcher.LargeFireDangerPresent;
-        bool fireHolds = fire && (KnownWeather.FeatureFor(planned) != WeatherFeature.SeasonalRain || manager.curWeather.rainRate > 0.1f);
+        bool fireHolds = fire && (!KnownWeather.IsRain(planned) || manager.curWeather.rainRate > 0.1f);
         // Only a stage we started lasts to exactly this tick. The game saves both numbers, so this survives a load.
         bool running = manager.curWeather == planned && duration == manager.curWeatherAge + (int)(segment.End - now) - 1;
         if (segment.Start == now || landing)
@@ -167,9 +172,18 @@ internal static class ScheduledWeather
     }
 
     /// <summary>The stage in effect for a tile at an absolute tick. Needs no map, so a forecast can share it.</summary>
-    internal static StormSegment? SegmentAt(PlanetTile tile, long tick) =>
-        TryPlan(tile, tick - 1, tick + StormSchedule.MaximumSpan + 1, out List<StormEpisode> episodes)
-            ? StormSchedule.At(episodes, tick) : null;
+    internal static StormSegment? SegmentAt(PlanetTile tile, long tick)
+    {
+        if (!TryPlan(tile, tick - 1, tick + StormSchedule.MaximumSpan + 1, out List<StormEpisode> episodes))
+            return null;
+        StormSegment? ordinary = StormSchedule.At(episodes, tick);
+        return TyphoonTrial ? TyphoonSchedule.Over(PassesFor(tile, tick, tick), ordinary, tick, out _) : ordinary;
+    }
+
+    // Reaches back one passage and forward past the longest ordinary storm, so every cut is known from the start.
+    private static List<TyphoonPass> PassesFor(PlanetTile tile, long from, long until) =>
+        TileTyphoons.Between(tile, from - GenDate.TicksPerDay - StormSchedule.MaximumSpan,
+            until + StormSchedule.MaximumSpan + GenDate.TicksPerDay);
 
     /// <summary>Episodes that reach a tile in a period, in start order.</summary>
     internal static bool TryPlan(PlanetTile tile, long from, long to, out List<StormEpisode> episodes)
@@ -258,12 +272,17 @@ internal static class ScheduledWeather
             const int days = 2 * GenDate.TicksPerDay;
             state.Episodes = Collect(state.WorldSeed, state.Tile, state.Inputs, state.Site, state.Regions,
                 now - 1, now + days + StormSchedule.MaximumSpan);
+            state.Passes = TyphoonTrial ? PassesFor(state.Tile, now, now + days) : [];
             state.PlanFrom = now;
             state.PlanUntil = now + days;
         }
         state.Segment = StormSchedule.At(state.Episodes, now);
         state.NextCheck = Math.Min(state.PlanUntil,
             state.Segment?.End ?? StormSchedule.NextStart(state.Episodes, now, state.PlanUntil));
+        if (state.Passes.Count == 0)
+            return;
+        state.Segment = TyphoonSchedule.Over(state.Passes, state.Segment, now, out long change);
+        state.NextCheck = state.Segment is { Type: StormType.Typhoon } ? Math.Min(state.PlanUntil, change) : Math.Min(state.NextCheck, change);
     }
 
     /// <summary>Protections that hold back this weather now. Large fires are separate, because rain may help.</summary>
@@ -286,7 +305,7 @@ internal static class ScheduledWeather
     }
 
     private static bool IsCurrent(MapState state, PlanetTile tile) =>
-        state.Extended == ExtendedTrial && state.Tile == tile && ReferenceEquals(state.World, Find.World) &&
+        state.Extended == ExtendedTrial && state.Typhoons == TyphoonTrial && state.Tile == tile && ReferenceEquals(state.World, Find.World) &&
         ReferenceEquals(state.Climate, PlanetsmithClimateCache.Continentality) &&
         ReferenceEquals(state.Track, PlanetsmithClimateCache.StormTrack);
 
@@ -294,6 +313,8 @@ internal static class ScheduledWeather
     {
         state.LastDustTick = int.MinValue;
         state.Extended = ExtendedTrial;
+        state.Typhoons = TyphoonTrial;
+        state.Torrential = KnownWeather.HasTorrentialRain(map.Biome);
         state.World = Find.World;
         state.Climate = PlanetsmithClimateCache.Continentality;
         state.Track = PlanetsmithClimateCache.StormTrack;

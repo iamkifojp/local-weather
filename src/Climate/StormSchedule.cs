@@ -6,11 +6,13 @@ namespace PlanetsmithLocalWeather;
 /// <summary>Scheduled families. The numbers feed the hash and must never change or be reused.</summary>
 internal enum StormType : byte {
     Thunder = 1, Settled = 2, Monsoon = 3, Marine = 4, CoastalSnow = 5,
-    InlandSnow = 6, Squall = 7, DryLightning = 8, Dust = 9
+    InlandSnow = 6, Squall = 7, DryLightning = 8, Dust = 9,
+    /// <summary>Follows ocean tracks in TyphoonSchedule, never the regional families.</summary>
+    Typhoon = 0x80
 }
 
 /// <summary>The weather a stage asks for. The live map decides whether it can have it.</summary>
-internal enum StormWeather : byte { Clear, RainyThunderstorm, Rain, FoggyRain, SnowGentle, SnowHard, Blizzard, DryThunderstorm, Sandstorm }
+internal enum StormWeather : byte { Clear, RainyThunderstorm, Rain, FoggyRain, SnowGentle, SnowHard, Blizzard, DryThunderstorm, Sandstorm, TorrentialRain }
 
 internal readonly record struct StormStage(StormWeather Weather, int Ticks);
 

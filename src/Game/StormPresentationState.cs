@@ -80,14 +80,25 @@ internal static class StormPresentationState
             effect.Type, effect.Strength, env, phase, hasSeason);
     }
 
+    /// <summary>Raises the wind to a typhoon's gale or calms it in the eye. Any other weather is returned unchanged.</summary>
+    internal static float ApplyTyphoon(Map? map, int ticksAbs, float speed)
+    {
+        if (!UnityData.IsInMainThread || !TryGetEffect(map, out var effect) || effect.Type != StormType.Typhoon)
+            return speed;
+        var (level, calm) = StormPresentation.Typhoon(ticksAbs - effect.EpisodeStart, effect.StageCount);
+        return StormPresentation.Gale(speed, effect.Strength, level, calm);
+    }
+
     internal static StormVisualSample CurrentVisual(Map? map)
     {
         if (!AnySkyTrialActive || !UnityData.IsInMainThread || !TryGetEffect(map, out var effect))
             return StormVisualSample.Neutral;
 
         int now = GenTicks.TicksAbs;
-        float env = StormPresentation.Envelope(
-            effect.Type, effect.Weather, now, effect.EpisodeStart, effect.EpisodeEnd, effect.Stage, effect.StageCount, effect.StageEnd);
+        float env = effect.Type == StormType.Typhoon
+            ? StormPresentation.Typhoon(now - effect.EpisodeStart, effect.StageCount).Level
+            : StormPresentation.Envelope(
+                effect.Type, effect.Weather, now, effect.EpisodeStart, effect.EpisodeEnd, effect.Stage, effect.StageCount, effect.StageEnd);
         if (env <= 0f)
             return StormVisualSample.Neutral;
 

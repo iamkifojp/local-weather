@@ -30,7 +30,7 @@ internal static class RiverFlood
             segment.Stage != StormFlood.PeakStage ||
             !StormFlood.Floods(segment.Episode, ChanceAt(map.Tile, segment.Type, segment.Strength, GenTicks.TicksAbs)) ||
             !ScheduledWeather.TryGetActiveEffect(map, out ScheduledWeather.ActiveStormEffect effect) ||
-            effect.Weather is not (StormWeather.Rain or StormWeather.FoggyRain or StormWeather.RainyThunderstorm))
+            effect.Weather is not (StormWeather.Rain or StormWeather.FoggyRain or StormWeather.RainyThunderstorm or StormWeather.TorrentialRain))
             return;
         if (CanStart(map))
             Start(map, segment.Episode);

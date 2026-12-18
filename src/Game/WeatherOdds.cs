@@ -152,6 +152,7 @@ internal static class KnownWeather
     private static readonly WeatherDef? dryThunderstorm = DefDatabase<WeatherDef>.GetNamedSilentFail("DryThunderstorm");
     private static readonly WeatherDef? sandstorm = DefDatabase<WeatherDef>.GetNamedSilentFail("Sandstorm");
     private static readonly WeatherDef? blizzard = DefDatabase<WeatherDef>.GetNamedSilentFail("Blizzard");
+    private static readonly WeatherDef? torrentialRain = DefDatabase<WeatherDef>.GetNamedSilentFail("TorrentialRain");
     internal static WeatherDef? RepresentativeRain => rain ?? foggyRain ?? rainyThunderstorm;
     internal static WeatherDef? FogDef => fog;
 
@@ -167,8 +168,22 @@ internal static class KnownWeather
         StormWeather.Rain => rain,
         StormWeather.FoggyRain => foggyRain,
         StormWeather.RainyThunderstorm => rainyThunderstorm,
+        StormWeather.TorrentialRain => torrentialRain,
         _ => null,
     };
+
+    /// <summary>Rain a large fire may call for. Torrential rain puts fires out too, though its odds are never adjusted.</summary>
+    internal static bool IsRain(WeatherDef weather) =>
+        weather == torrentialRain || FeatureFor(weather) == WeatherFeature.SeasonalRain;
+
+    /// <summary>Whether Odyssey's torrential rain belongs to this biome. Elsewhere a typhoon's core is a thunderstorm.</summary>
+    internal static bool HasTorrentialRain(BiomeDef? biome)
+    {
+        if (torrentialRain == null || biome?.baseWeatherCommonalities is not { } records) return false;
+        foreach (WeatherCommonalityRecord record in records)
+            if (record.weather == torrentialRain && record.commonality > 0f) return true;
+        return false;
+    }
 
     internal static WeatherFeature FeatureFor(WeatherDef weather)
     {

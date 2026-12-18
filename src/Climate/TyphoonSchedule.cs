@@ -11,16 +11,31 @@ internal readonly record struct TyphoonPass(ulong Id, int Source, long Arrival, 
     internal long Warning => Arrival - 12 * Hour;
     internal long Departure => Arrival + 18 * Hour;
 
-    internal TyphoonStage At(long tick)
+    /// <summary>
+    /// The stages over land. A weak storm has no core. The eye lasts two hours, because the game takes 1.6 hours to
+    /// clear the sky, and a storm with an eye spends two hours longer in its core.
+    /// </summary>
+    internal (TyphoonStage Stage, int Hours)[] Stages => Strength < .4f ? Weak : Eye ? WithEye : Strong;
+
+    private static readonly (TyphoonStage, int)[] Weak =
+        [(TyphoonStage.Outer, 5), (TyphoonStage.Rear, 10), (TyphoonStage.Recovery, 3)];
+    private static readonly (TyphoonStage, int)[] Strong =
+        [(TyphoonStage.Outer, 5), (TyphoonStage.Core, 5), (TyphoonStage.Rear, 5), (TyphoonStage.Recovery, 3)];
+    private static readonly (TyphoonStage, int)[] WithEye =
+        [(TyphoonStage.Outer, 5), (TyphoonStage.Core, 2), (TyphoonStage.Eye, 2), (TyphoonStage.Core, 3),
+            (TyphoonStage.Rear, 3), (TyphoonStage.Recovery, 3)];
+
+    internal TyphoonStage At(long tick) =>
+        tick >= Warning && tick < Arrival ? TyphoonStage.Warning : IndexAt(tick) is >= 0 and var i ? Stages[i].Stage : TyphoonStage.None;
+
+    internal int IndexAt(long tick)
     {
-        if (tick < Warning || tick >= Departure) return TyphoonStage.None;
-        if (tick < Arrival) return TyphoonStage.Warning;
-        long age = tick - Arrival;
-        if (age < 5 * Hour) return TyphoonStage.Outer;
-        if (Eye && age >= 7 * Hour && age < 8 * Hour) return TyphoonStage.Eye;
-        if (age < 10 * Hour && Strength >= .4f) return TyphoonStage.Core;
-        if (age < 15 * Hour) return TyphoonStage.Rear;
-        return TyphoonStage.Recovery;
+        if (tick < Arrival || tick >= Departure) return -1;
+        long end = Arrival;
+        var stages = Stages;
+        for (int i = 0; i < stages.Length; i++)
+            if (tick < (end += stages[i].Hours * Hour)) return i;
+        return -1;
     }
 }
 
@@ -118,6 +133,8 @@ internal sealed class TyphoonSurface(double tileDegrees)
 internal sealed class TyphoonTrack
 {
     internal const int LegSteps = 24, Steps = 4 * LegSteps;
+    /// <summary>Degrees from the centre, and the strength, at which the eye crosses a tile: about one core in seven.</summary>
+    private const double EyeWithin = 1.5, EyeFrom = .55;
     private readonly (double X, double Y)[] points;
     private readonly double[] strength = new double[Steps + 1];
     private readonly int last;
@@ -182,7 +199,7 @@ internal sealed class TyphoonTrack
         // The centre has already paid for the land it crossed. This covers land between the centre and the tile.
         double local = centre * (1 - best / (Width * Width)) * (1 - .35 * inland);
         if (!(local >= TyphoonSchedule.Weakest)) return null;
-        return new(Id, Source, Start + (long)Math.Round(at / Steps * Day), (float)local, best < 1 && local >= .7);
+        return new(Id, Source, Start + (long)Math.Round(at / Steps * Day), (float)local, best < EyeWithin * EyeWithin && local >= EyeFrom);
     }
 }
 
@@ -227,8 +244,8 @@ internal static class TyphoonSchedule
         long day, float phase, double sea, TyphoonSurface surface)
     {
         if (!(Math.Abs(belt) is >= 8 and < 20 && sea is >= WarmSea and < 999)) return null;
-        // Separate hash domain from ordinary families without adding a family to their scheduler.
-        var draw = new Draws(seed, region, day, (StormType)0x80, 0);
+        // A type of its own keeps these draws apart from the ordinary families, which never schedule it.
+        var draw = new Draws(seed, region, day, StormType.Typhoon, 0);
         if (draw.Next() >= .006 + .018 * Warmth(sea)) return null;
         return new(draw.Id, source, day * Day + draw.Ticks(0, Day - 1), longitude, belt,
             surface.TurnWest(longitude, belt, draw.Next()), 5 + 3 * draw.Next(), .65 + .35 * draw.Next(), phase, sea, surface);
@@ -249,6 +266,60 @@ internal static class TyphoonSchedule
                 Rank(p, tick) == Rank(c, tick) && Stronger(p, c)) current = p;
         }
         return new(current, next);
+    }
+
+    /// <summary>
+    /// The typhoon stage over a tile as the map's scheduler reads it, or null. Change is the next tick at which the
+    /// answer can differ. The same rule picks the storm here and in the outlook, so they always agree.
+    /// </summary>
+    internal static StormSegment? At(List<TyphoonPass> passes, long tick, out long change)
+    {
+        var edges = new SortedSet<long>();
+        foreach (var p in passes)
+        {
+            long at = p.Arrival;
+            edges.Add(at);
+            foreach (var (_, hours) in p.Stages) edges.Add(at += hours * Hour);
+        }
+        var now = Winner(passes, tick);
+        long start = long.MinValue, end = long.MaxValue;
+        foreach (long edge in edges)
+        {
+            if (edge > tick) { if (Winner(passes, edge) != now) { end = edge; break; } }
+            else if (Winner(passes, edge - 1) != Winner(passes, edge)) start = edge;
+        }
+        change = end;
+        if (now is not { } w) return null;
+        long begins = w.Pass.Arrival;
+        for (int i = 0; i < w.Index; i++) begins += w.Pass.Stages[i].Hours * Hour;
+        // The river rises an hour into the first core, before torrential rain can cover its banks. Without a core it
+        // rises midway through the rain.
+        long peak = begins + (w.Pass.Stages[w.Index].Stage == TyphoonStage.Core ? Hour : w.Pass.Stages[w.Index].Hours * Hour / 2);
+        return new(w.Pass.Id, w.Index, WeatherFor(w.Pass.Stages[w.Index].Stage, w.Index), start, end, false, StormType.Typhoon,
+            w.Pass.Strength, w.Pass.Arrival, w.Pass.Departure, w.Pass.Stages.Length, peak);
+    }
+
+    private static (TyphoonPass Pass, int Index)? Winner(List<TyphoonPass> passes, long tick) =>
+        Outlook(passes, tick).Current is { } p ? (p, p.IndexAt(tick)) : null;
+
+    // Only the first wall uses torrential rain. A second one after the eye would repeat the game's letter and flood.
+    private static StormWeather WeatherFor(TyphoonStage stage, int index) => stage switch
+    {
+        TyphoonStage.Core => index == 1 ? StormWeather.TorrentialRain : StormWeather.RainyThunderstorm,
+        TyphoonStage.Eye => StormWeather.Clear,
+        TyphoonStage.Recovery => StormWeather.FoggyRain,
+        _ => StormWeather.Rain,
+    };
+
+    /// <summary>Puts typhoons above the ordinary calendar, cutting an ordinary stage where a typhoon begins or ends.</summary>
+    internal static StormSegment? Over(List<TyphoonPass> passes, StormSegment? ordinary, long tick, out long change)
+    {
+        if (At(passes, tick, out change) is { } typhoon) return typhoon;
+        if (ordinary is not { } stage) return null;
+        long start = stage.Start;
+        foreach (var p in passes)
+            if (p.Departure <= tick) start = Math.Max(start, p.Departure);
+        return stage with { Start = start, End = Math.Min(stage.End, change) };
     }
 
     // The heaviest stage wins, so a storm on its way out never hides another one's rain.

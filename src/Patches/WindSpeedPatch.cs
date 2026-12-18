@@ -48,6 +48,9 @@ internal static class WindSpeedPatch
             __result = storm == 1f || !float.IsFinite(storm)
                 ? RegionalWind.Adjust(__result, regional, k)
                 : StormPresentation.AdjustWind(__result, regional, storm, k, StormPresentationState.WindBoundedToTask10);
+            // The owner chose storm wind without the 10% limit. A bounded trial leaves typhoon wind to the weather.
+            if (stormWind && !StormPresentationState.WindBoundedToTask10)
+                __result = StormPresentationState.ApplyTyphoon(___map, __0, __result);
         }
         catch (Exception exception)
         {

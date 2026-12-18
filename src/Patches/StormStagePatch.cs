@@ -15,7 +15,7 @@ internal static class StormStagePatch
     private static MethodInfo[] watched = [];
     private static Func<WeatherDecider, WeatherDef, float>? liveWeight;
     private static string owner = "";
-    private static bool warnedOwner;
+    private static bool warnedOwner, tornadoFailed;
 
     /// <summary>False if the game's methods could not be bound, or if the patch failed while running.</summary>
     internal static bool IsActive { get; private set; }
@@ -95,6 +95,17 @@ internal static class StormStagePatch
             return;
         }
         RiverFloodPatch.AfterStorms(___map);
+        if (!ScheduledWeather.TyphoonTrial || tornadoFailed)
+            return;
+        try
+        {
+            TyphoonTornado.Tick(___map);
+        }
+        catch (Exception exception)
+        {
+            tornadoFailed = true;
+            Log.Warning($"[Planetsmith Local Weather] Typhoon tornadoes are off for this session. {exception}");
+        }
     }
 
     private static void Disable(Exception exception)

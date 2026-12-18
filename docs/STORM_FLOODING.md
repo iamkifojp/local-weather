@@ -82,3 +82,7 @@ Two 250 × 250 river maps. Hours are in-game and sampled every four. Percentages
 - Four earlier launches failed on the test itself: a staged storm skipped by an already planned calendar (`pickle-jjfd8nis`), a count of all letters (`pickle-vbqcdwem`), an exact water count across a reload (`pickle-iny0ofg0`), and torrential rain assumed to outlast a scheduled storm (`pickle-kzce4nfi`).
 
 **Not tested.** Core-only launch with the new hook, Windows, existing storm features after the calendar gained its flood tick, natural storm floods over a full year of play (one natural storm is [tested](STORM_SCHEDULE.md#monsoon-length)), a live Marine flood, one storm flooding two colonies, a live snowmelt incident, torrential rain arriving during a river flood, freezing during a flood, losses to buildings or crops, and the Workshop scene. Site 7 repeats after typhoons in 11g.
+
+## Typhoons and sea storms · 11g-2 · 19 December 2026
+
+Torrential rain can now trigger a storm flood, and [typhoons](TYPHOON_OUTLOOK.md#typhoons-on-loaded-maps--11g-2-trial--19-december-2026) flood with a weight of 0.25 in any season. A sea storm (Marine) was staged on a loaded river map for the first time: the one that drew a flood started exactly one, the one that did not started none (`pickle-3l59dq0d`).
