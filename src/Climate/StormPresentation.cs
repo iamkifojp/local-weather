@@ -240,7 +240,7 @@ internal static class StormPresentation
                 new Rgb(0.26f, 0.17f, 0.12f),
                 new Rgb(0.12f, 0.08f, 0.05f),
                 new Rgb(0.48f, 0.34f, 0.26f),
-                0.48f, 0.85f, 0.72f, new Rgb(0.34f, 0.24f, 0.18f), 0, 0, 3, 2.6f, 1.65f, 1.25f, 0.40f, new Rgb(0.24f, 0.15f, 0.10f), true),
+                0.48f, 0.85f, 0.55f, new Rgb(0.64f, 0.50f, 0.38f), 0, 0, 3, 2.6f, 1.65f, 1.25f, 0.40f, new Rgb(0.24f, 0.15f, 0.10f), true),
             _ => (new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), 1f, 0f, 0f, new Rgb(1f, 1f, 1f), 0, 0, 0, 1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), false),
         };
 

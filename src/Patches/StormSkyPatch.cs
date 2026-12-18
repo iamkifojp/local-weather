@@ -196,6 +196,14 @@ internal static class StormSkyPatch
             if (shouldTick)
                 lastOverlayTick = ticks;
 
+            // Draw the screen veil strictly beneath world weather overlays so blowing smoke and snow stay crisp on top.
+            if (sample.ScreenVeilAlpha > 0f)
+            {
+                veilMaterial ??= new Material(SolidColorMaterials.SimpleSolidColorMaterial(Color.white));
+                veilMaterial.color = new Color(sample.ScreenVeilColor.R, sample.ScreenVeilColor.G, sample.ScreenVeilColor.B, sample.ScreenVeilAlpha);
+                SkyOverlay.DrawScreenOverlay(veilMaterial, AltitudeLayer.Weather.AltitudeFor() - 0.01f);
+            }
+
             if (sample.MistPasses > 0 && sample.MistAlpha > 0f)
             {
                 Color mistCol = new(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha);
@@ -272,13 +280,6 @@ internal static class StormSkyPatch
                     rainOverlay2.SetOverlayColor(rainCol);
                     rainOverlay2.DrawOverlay(___map);
                 }
-            }
-
-            if (sample.ScreenVeilAlpha > 0f)
-            {
-                veilMaterial ??= new Material(SolidColorMaterials.SimpleSolidColorMaterial(Color.white));
-                veilMaterial.color = new Color(sample.ScreenVeilColor.R, sample.ScreenVeilColor.G, sample.ScreenVeilColor.B, sample.ScreenVeilAlpha);
-                SkyOverlay.DrawScreenOverlay(veilMaterial);
             }
         }
         catch (Exception exception)

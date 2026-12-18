@@ -3377,7 +3377,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 6 snow whiteout & Beijing dust pass (`pickle-9nojvx06`).** Owner approved all rain, thunder, squall, marine, monsoon and dry-lightning visuals from Round 5 and ranked the three snow clips in exact order (`ctrl-snow` < `CoastalSnow` < `InlandSnow`), requesting stronger `InlandSnow` whiteout and dot-free Beijing-style `Dust`. Boosted `InlandSnow` to 4× snow + 3 mist passes + `0.22` whiteout veil, suppressed Odyssey's white-dot `Sandstorm` overlay via a dormant `WeatherWorker.DrawWeather` prefix during 11e `Dust` storms and replaced it with 3 dark dusty brown-umber haze passes + `0.40` sun-blocking veil + lamp pop (`DimmingFloor = 0.55`; colour-only `CurSkyGlow` parity still `0.0000` diff). Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-9nojvx06`: 1/1 passed, exit 0), and built `.local/11e/compare-snow-dust.html` and `.local/11e/blind-review.html`.
 
-**Next.** Owner confirms Round 6 snow/dust in `.local/11e/compare-snow-dust.html`; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 7 dust smoke & veil draw order (`pickle-nne94g9h`).** Kept Round 6's Beijing dust lighting, drew `ScreenVeil` strictly beneath world weather overlays (`AltitudeLayer.Weather.AltitudeFor() - 0.01f`), and brightened `Dust` `MistColor` to `(0.64, 0.50, 0.38)` so lighter billowing smoke patches drift visibly over the dark storm. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-nne94g9h`: 1/1 passed, exit 0), and rebuilt `.local/11e/compare-snow-dust.html` and `.local/11e/blind-review.html`.
+
+**Next.** Owner confirms Round 7 dust smoke in `.local/11e/compare-snow-dust.html` and chooses orange `Sandstorm` variant scope (ExtremeDesert / unscheduled vanilla / single Dust look); Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
