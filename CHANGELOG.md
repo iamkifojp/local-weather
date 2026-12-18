@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · [11d](docs/STORM_SCHEDULE.md#ordinary-live) added yearly rain ranges and translucent quadrum bands to the Weather tab. A bright blue mark shows the average. The storm trial remains off in ordinary play. All nine development sites on Core and all DLC passed the annual mean checks. Measured regional variation, checked reload and winter thunder, ran a continuous year per profile and verified pinned comparisons before and after landing. Gate C awaits review.
+
 - 18 December 2026 · Started [11d offline trials](docs/STORM_SCHEDULE.md#ordinary-replay) for monsoon, marine rain, coastal and inland snow, squalls, dry lightning and dust. Nine development sites matched across reload on Core and all DLC. Compared wet mix and post-thunder rain separately. Builds and offline checks passed. Gameplay unchanged.
 
 - 18 December 2026 · Fixed two faults Codex found in the dormant [storm schedule](docs/STORM_SCHEDULE.md). Stages cut short by fire stayed off after reload in the tested cases. The owner accepted [an exception for overlapping rain locks](docs/STORM_SCHEDULE.md#loading-during-a-fire) and closed 11c. A stage whose weather temporarily has no odds now waits and joins once. Core, all-DLC and offline checks passed. Gameplay unchanged.

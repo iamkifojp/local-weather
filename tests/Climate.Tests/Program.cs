@@ -700,6 +700,26 @@ void Quadrums()
     bool Run(WeatherChoice[] choices, ClimateSample[] samples) =>
         RainEstimate.TryYear(choices, samples, 1, samples.Length / 4, result);
     ClimateSample[] constant = Enumerable.Repeat(warm, 4000).ToArray();
+    var plan = Enumerable.Range(0, 50).Select(i => i % 10 == 0 ? 1 : -1).ToArray();
+    Check(RainEstimate.TryYear([clear, rain], constant[..40], 1, 10, result, scheduled: plan), "Scheduled rain");
+    Near(result[3].Rain, .1, 1e-10, "One rain sample forces ordinary clear after expiry");
+    Check(!RainEstimate.TryYear([clear], constant[..40], 1, 10, result, scheduled: plan), "Missing scheduled def");
+    Check(RainEstimate.TryYear([clear, snow], constant[..40], 1, 10, result, scheduled: plan), "Warm snow veto");
+    Near(result[0].Snow, 0, 1e-10, "Warm snow stays out");
+    Check(RainRange.Estimate([clear], [], 1, 10, null) == null &&
+        RainRange.Estimate([clear], constant[..40], 1, 10, plan) == null, "Invalid range inputs");
+    var bands = new RainRange[4];
+    var seasons = Enumerable.Range(0, 50).Select(i => i is >= 20 and < 30 ? 1 : 0).ToArray();
+    Check(RainRange.Estimate([clear, rain], constant[..40], 1, 10, seasons, bands) == new RainRange(.25, .25) &&
+        bands[1] == new RainRange(1, 1) && bands[0] == default && bands[2] == default && bands[3] == default,
+        "Quadrum ranges follow local calendar after lead-in");
+    var range = RainRange.Estimate([clear, rain], constant, 1, 1000, null);
+    Check(range is { Low: > 0 and < .5, High: > .5 and < 1 } &&
+        range == RainRange.Estimate([clear, rain], constant, 1, 1000, null), "Reproducible annual spread");
+    Check(RainRange.Estimate([clear, rain], constant[..40], 1, 10, plan) == new RainRange(.1, .1),
+        "Annual range includes the schedule and excludes the lead-in");
+    Check(RainRange.Estimate([clear, snow], constant, 1, 1000, null) == new RainRange(0, 0),
+        "No liquid rain");
     Check(Run([clear, rain, snow], constant), "Stationary climate");
     Near(result[0].Rain, 0.5, 1e-10, "Non-repeatable rain with double duration");
     Near(result[0].Snow, 0, 1e-10, "Snow excluded");

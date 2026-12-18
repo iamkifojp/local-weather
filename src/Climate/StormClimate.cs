@@ -17,7 +17,11 @@ internal enum StormPotential
 /// </summary>
 internal readonly record struct StormRegionInputs(float Belt, float Inland, float Winter, float Summer,
     float Moisture, float WetShare, float Shadow, bool? SeaWind, bool? DesertWind,
-    bool? EastOcean, float EastOceanSummer, StormPotential Supported);
+    bool? EastOcean, float EastOceanSummer, StormPotential Supported)
+{
+    internal float RainWeight { get; init; }
+    internal float ThunderWeight { get; init; }
+}
 
 /// <summary>
 /// Decides which storm families fit a tile's climate at a seasonal temperature. No weather is chosen here and

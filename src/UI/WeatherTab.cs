@@ -73,6 +73,16 @@ internal sealed class WeatherTab : WITab
             "LocalWeather_Contrast".Translate(RainText.Percent(wet), RainText.Percent(dry));
     }
 
+    internal static string RainSummary(RainYear year)
+    {
+        string heading = "LocalWeather_TypicalRain".Translate().ToString();
+        if (RainText.Annual(year) is double annual)
+            heading += " " + "LocalWeather_AnnualRain".Translate(RainText.Percent(annual));
+        if (year.Range is not { } range) return heading;
+        int low = RainText.Percent(range.Low), high = RainText.Percent(range.High);
+        return low == high ? heading : heading + "\n" + "LocalWeather_AnnualRainRange".Translate(low, high);
+    }
+
     private sealed class Site(PlanetTile tile, RainYear? year, RainCompatibility? policy, string? reason)
     {
         private readonly TemperatureDisplayMode units = Prefs.TemperatureMode;
@@ -108,9 +118,7 @@ internal sealed class WeatherTab : WITab
             rows[0] = $"{tile.Tile.PrimaryBiome.LabelCap} · {location.y:F1}°, {location.x:F1}°";
             rows[1] = summary;
             rows[2] = Seasons(tile, year);
-            rows[3] = year == null ? tip : "LocalWeather_TypicalRain".Translate().ToString();
-            if (year != null && RainText.Annual(year) is double annual)
-                rows[3] += " " + "LocalWeather_AnnualRain".Translate(RainText.Percent(annual));
+            rows[3] = year == null ? tip : RainSummary(year);
             for (int i = 0; i < 4; i++)
             {
                 var q = QuadrumUtility.QuadrumsInChronologicalOrder[i];

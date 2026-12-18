@@ -2461,7 +2461,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A and [proportional strength](#proportional-strength). [Decisions](#temperature-decisions) and [completed review](#gate-a-review). Gate A approved on 18 December 2026. |
 | 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
-| 11d | Codex → Claude | **Active · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · Scope includes StormSchedule, StormClimate, Climate.Tests, STORM_SCHEDULE.md, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
+| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
 | 11e | Antigravity → Codex | Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. Review any persistent state before writing it. |
@@ -3341,6 +3341,32 @@ The owner accepts the [fire and rain lock overlap](#storm-schedule-rereview) as 
 Using the .NET 10 host in [development setup](docs/DEVELOPMENT.md), `dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` and `dotnet build tests/Climate.Tests -c Release --no-restore` passed cleanly. `dotnet run --project tests/Climate.Tests -c Release --no-build` passed 13,810 counted checks and the schedule assertions. Appending `-- families .local/11a/fixtures` passed nine sites × two profiles across reload. Separate wet mix and post-thunder arms are documented above.
 
 **Next within 11d.** Connect the trial to test maps with live eligibility and coastal temperature checks. No Pickle launch for this offline checkpoint. Run storm-schedule, wet/frozen and fire cases on Core and all DLC, weather-odds, live-weather, anomaly-rain and daily-temperature for the driver. Measure real cutoffs, losses, missed stages, dry spells and dark daylight, then calibrate RainEstimate with ordinary draws and prove query neutrality before Claude review. Keep the confirmation world for 11h.
+
+<a id="ordinary-live"></a>
+
+##### 11d · Live trial and rain range · 18 December 2026 · Codex
+
+**Owner direction.** Focus on weather. Keep the game's fire relief and check whether interruptions materially distort the rain estimate. Detailed fire damage tracking is no longer a separate 11d gate. Keep the accepted reload exception. Add a range for annual rainy time alongside the Weather tab average. The existing Terrain span compares seasons. Use a region-specific range. The central 80% of modelled years is a display choice, independent of the owner's ±5 percentage point check on long-run averages. Compare forest and desert tiles before considering a separate vegetation effect.
+
+**Ready for Claude review, Gate C open.** Continued from `d1684c6` on main. Earlier acceptances and deferrals stand. The [loaded-map trial and results](docs/STORM_SCHEDULE.md#ordinary-live) cover all nine sites on the development planet. Extended episodes stay test-only. The Weather tab shows the [regional annual range and quadrum bands](docs/STORM_SCHEDULE.md#regional-rain-ranges) even with episodes off. The blue mark is the average, the translucent section spans the middle 80% of simulated years. Retain the existing uncertainty rules for seasonal means. The range uses local climate and biome data without an extra forest multiplier. Leave planting quantities to farming tools.
+
+**Checks.** Use the .NET 10 host in [development setup](docs/DEVELOPMENT.md). `dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` and `dotnet build tests/Climate.Tests -c Release --no-restore` passed with no warnings. `dotnet run --project tests/Climate.Tests -c Release --no-build` passed 13,820 counted checks plus schedule checks. Appending `-- families .local/11a/fixtures` matched the offline replay. `python3 weather_sanity.py` passed. `cd tests/ReleaseChecks && python3 -m unittest` ran 53 with one skip.
+
+**Windowed Pickle.** [Schedule](Mod/Pickle/Features/storm-schedule.feature), [families](Mod/Pickle/Features/storm-families.feature), [continuous year](Mod/Pickle/Features/storm-year.feature) and [Weather tab](Mod/Pickle/Features/weather-tab.feature). Commands below group the final relevant runs by scope. Local IDs under `.local/11a/pickle/pickle-*` follow the command order.
+
+```sh
+zsh .local/11a/run.sh 'core-fresh|weather-odds.feature|0' 'core-fresh|live-weather.feature|0' 'core-fresh|daily-temperature.feature|0' 'all-dlcs|anomaly-rain.feature|0'
+zsh .local/11a/run.sh 'core-fresh|storm-schedule.feature|1' 'all-dlcs|storm-schedule.feature|0'
+zsh .local/11a/run.sh 'core-fresh|storm-year.feature|0' 'all-dlcs|storm-year.feature|0'
+zsh .local/11a/run.sh 'all-dlcs|season-notices.feature|0' 'core-fresh|landing-and-weather.feature|0'
+zsh .local/11a/run.sh 'core-fresh|weather-tab.feature|0' 'core-fresh|storm-families.feature|0' 'all-dlcs|storm-families.feature|0'
+```
+
+**Reports.** `gttjwjah dt6zy38t 74aw7krx tgqxut05`, `cmwlj9f8 otghll5m`, `qs8oo_8b 7wu01nvs`, `cbcrtgmj pk3yjc5l`, `neuizywt px8pvh90 2xvxsje8`. 33 passes, one expected Core Gray Pall skip. No flakes. The hook tests deliberately triggered competing-owner and fail-safe warnings. Also saw installed mod metadata and small-map generation warnings. Weather tab captures before and after landing at 100%, 125% and 150% include the [pinned comparison](.local/11a/pickle/pickle-neuizywt/pickle-reports/screenshots/manual--compare-Playing-150--step0.png).
+
+Earlier exploratory family runs used one ordinary seed, then three. A separate lightning probe missed delayed ignitions when counting during the strike. A corrected spawn probe ran on Core and all DLC (`mty62g9t`, `3e157izv`). Retired the extra probe after the owner's scope change. No additional post-thunder rain chosen. The final family scenarios instead check weather selection, reload, forecasts, winter lightning and regional differences. Continuous play ran before the graph change, on the same weather driver.
+
+**Next.** Claude to review calendar boundaries, live coastal changes, the forecast model, display and balance. The owner decides whether to keep the wet and settled frequencies. No Windows rerun, held-out world (11h), wind and lighting trial (11e), flooding trial (11f), release compatibility matrix (11j) or new absent/API-only launch. The prior controls are linked in the results. A single uninterrupted year per profile does not measure the causal effect of fires.
 
 ##### Planetsmith 2.3 and the Settlements Addon · 16 December 2026 · Claude
 

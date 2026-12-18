@@ -86,6 +86,7 @@
   <LocalWeather_SeasonNotices>Show wet and dry season notices</LocalWeather_SeasonNotices>
   <LocalWeather_SeasonNoticesTip>Tell me when a colony enters a distinctly wetter or drier half of the year. Requires seasonal rain.</LocalWeather_SeasonNoticesTip>
   <LocalWeather_TypicalRain>Typical time raining</LocalWeather_TypicalRain>
+  <LocalWeather_AnnualRainRange>Yearly range {0}–{1}% of the time (middle 80% of simulated years)</LocalWeather_AnnualRainRange>
   <LocalWeather_AnnualRain>(yearly average {0}%)</LocalWeather_AnnualRain>
   <LocalWeather_RainTime>{0}% · {1} days</LocalWeather_RainTime>
   <LocalWeather_Wetter>(wetter)</LocalWeather_Wetter>
@@ -101,7 +102,7 @@
   <LocalWeather_RainSampling>Rain estimate unavailable because seasonal sampling failed.</LocalWeather_RainSampling>
   <LocalWeather_RainUnavailable>Rain estimate unavailable because weather or temperature adjustments could not load.</LocalWeather_RainUnavailable>
   <LocalWeather_RainBlocked>Rain numbers are off because another mod changes weather odds:</LocalWeather_RainBlocked>
-  <LocalWeather_RainLimits>Days show total rain time out of 15. Excludes snow, fires, droughts, other events and the first eight days.</LocalWeather_RainLimits>
+  <LocalWeather_RainLimits>Days show total rain time out of 15. Estimates exclude snow, the first eight days and events such as droughts. Large fires can make rain more likely than shown.</LocalWeather_RainLimits>
   <LocalWeather_WetStart>{0} enters its wetter half of the year.</LocalWeather_WetStart>
   <LocalWeather_DryStart>{0} enters its drier half of the year.</LocalWeather_DryStart>
   <LocalWeather_WetChange>{0} enters its wet season. Rain typically falls {1}% of the time, up from {2}%.</LocalWeather_WetChange>
@@ -127,7 +128,7 @@
   <LocalWeather_Night>Night</LocalWeather_Night>
   <LocalWeather_RainShare>Rain</LocalWeather_RainShare>
   <LocalWeather_DayNight>Day {0} · Night {1}</LocalWeather_DayNight>
-  <LocalWeather_ChartTip>Lines show average outdoor temperatures from 06:00 to 18:00 local time and overnight. The pale grid line marks freezing. Daily fluctuations and events can bring colder nights. Bars show the percentage of time raining. A question mark means the estimate is unavailable.</LocalWeather_ChartTip>
+  <LocalWeather_ChartTip>Lines show average outdoor temperatures from 06:00 to 18:00 local time and overnight. The pale grid line marks freezing. Daily fluctuations and events can bring colder nights. The bright blue mark shows average time spent raining. The translucent blue band spans the middle 80% of simulated years for each quadrum. A question mark means the estimate is unavailable.</LocalWeather_ChartTip>
   <LocalWeather_IncompatibleTitle>Planetsmith Local Weather: incompatible mods</LocalWeather_IncompatibleTitle>
   <LocalWeather_IncompatibleAtmosphereOverhaul>Not compatible with {0}. It runs its own wind and rain, so Local Weather's rain odds, Weather tab forecast and season notices will not match the weather on your maps.</LocalWeather_IncompatibleAtmosphereOverhaul>
   <LocalWeather_IncompatibleSeasonalWeather>Not compatible with {0}. It sets every biome's weather by calendar season, so Local Weather's seasonal rain would add a second season on top, and its rain numbers and season notices switch off.</LocalWeather_IncompatibleSeasonalWeather>

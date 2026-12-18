@@ -21,6 +21,7 @@ internal static class ScheduledWeather
         internal World? World;
         internal object? Climate, Track;
         internal PlanetTile Tile = PlanetTile.Invalid;
+        internal bool Extended;
         internal bool Seen, Available, Vetoed, Running;
         /// <summary>The current stage has yet to have its turn here, or a protection took it away.</summary>
         internal bool Owed;
@@ -42,6 +43,7 @@ internal static class ScheduledWeather
     /// 11i-1 after Gate C to F.
     /// </summary>
     internal static bool TrialEnabled;
+    internal static bool ExtendedTrial { get; set; }
 
     /// <summary>Replaces the calendar in tests that need a stage the climate of the test map cannot supply.</summary>
     internal static Func<PlanetTile, long, StormSegment?>? PlanOverride;
@@ -73,7 +75,7 @@ internal static class ScheduledWeather
         if (state.Segment is not { } segment)
             return;
 
-        WeatherDef? planned = KnownWeather.ForStage(segment.Weather);
+        WeatherDef? planned = KnownWeather.ForStage(LocalWeather(segment, segment.Coastal ? map.mapTemperature.OutdoorTemp : 0f));
         if (planned == null)
             return;
         WeatherManager manager = map.weatherManager;
@@ -91,7 +93,8 @@ internal static class ScheduledWeather
             state.Owed = false;
         else if (running)
             state.Owed = false;
-        else if (state.Running && (state.Vetoed || vetoed))
+        else if (state.Running && (state.Vetoed || vetoed ||
+            segment.Coastal && !manager.curWeather.temperatureRange.Includes(map.mapTemperature.OutdoorTemp)))
             // A protection took the stage away, so the rest is still owed. Anything else that ends it uses up its turn.
             state.Owed = true;
         state.Vetoed = vetoed;
@@ -159,16 +162,37 @@ internal static class ScheduledWeather
         return true;
     }
 
+    // The two coastal calendars share the same gentle / heavy / gentle pattern.
+    // In the gap between snow and rain both defs fail the normal temperature veto.
+    internal static StormWeather LocalWeather(in StormSegment stage, float temperature)
+    {
+        if (!stage.Coastal) return stage.Weather;
+        if (temperature <= -.5f) return stage.Stage == 1 ? StormWeather.SnowHard : StormWeather.SnowGentle;
+        return stage.Stage == 1 ? StormWeather.Rain : StormWeather.FoggyRain;
+    }
+
     /// <summary>The stage this map is following, for tests and diagnostics.</summary>
     internal static StormSegment? Current(Map map) => States.TryGetValue(map, out MapState? state) ? state.Segment : null;
 
     private static List<StormEpisode> Collect(int seed, PlanetTile tile, StormRegionInputs inputs, StormSite site,
-        int[] regions, long from, long to) =>
-        StormSchedule.Collect(seed, site, regions, from, to, (type, start) =>
+        int[] regions, long from, long to)
+    {
+        var episodes = StormSchedule.Collect(seed, site, regions, from, to, (type, start) =>
         {
             float phase = TileWindFactor.SummerPhaseAt(tile, (int)start, out bool hasSeason);
             return StormClimate.Chance(type, inputs, phase, hasSeason);
-        });
+        }, trial: ExtendedTrial);
+        if (ExtendedTrial)
+        {
+            foreach (var e in episodes)
+            {
+                for (int i = 0; i < e.Stages.Length; i++)
+                    e.Stages[i] = e.Stages[i] with { Weather = StormSchedule.PlannedWeather(e, i,
+                        inputs.RainWeight, inputs.ThunderWeight, inputs.Supported.HasFlag(StormPotential.Blizzard), 1) };
+            }
+        }
+        return episodes;
+    }
 
     private static void FindSegment(MapState state, int now)
     {
@@ -212,12 +236,13 @@ internal static class ScheduledWeather
     }
 
     private static bool IsCurrent(MapState state, PlanetTile tile) =>
-        state.Tile == tile && ReferenceEquals(state.World, Find.World) &&
+        state.Extended == ExtendedTrial && state.Tile == tile && ReferenceEquals(state.World, Find.World) &&
         ReferenceEquals(state.Climate, PlanetsmithClimateCache.Continentality) &&
         ReferenceEquals(state.Track, PlanetsmithClimateCache.StormTrack);
 
     private static void Refresh(MapState state, Map map)
     {
+        state.Extended = ExtendedTrial;
         state.World = Find.World;
         state.Climate = PlanetsmithClimateCache.Continentality;
         state.Track = PlanetsmithClimateCache.StormTrack;

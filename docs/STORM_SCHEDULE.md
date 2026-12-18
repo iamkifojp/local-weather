@@ -2,7 +2,7 @@
 
 [Rules](../src/Climate/StormClimate.cs) · [Calendar](../src/Climate/StormSchedule.cs) · [Map driver](../src/Game/ScheduledWeather.cs) · [Game hook](../src/Patches/StormStagePatch.cs) · [Game checks](../Mod/Pickle/Features/storm-schedule.feature)
 
-**Dormant prototype.** The code is in the mod, but no setting turns it on. Only tests do. The game driver covers two storm families, trialled at sites 1 and 8. The [11d offline replay](#ordinary-replay) opts into seven more. Chances and lengths are placeholders for 11d.
+**Dormant prototype.** The code is in the mod, but no setting turns it on. Only tests do. The original 11c driver covers sites 1 and 8. The [11d offline replay](#ordinary-replay) and [game trials](#ordinary-live) opt into seven more families. Chances and durations remain provisional.
 
 ## How it works
 
@@ -147,3 +147,100 @@ Each site uses schedule seed 12345 for 30 synthetic 60-day years with local summ
 **After thunder.** Independently replacing the first hour of the tropical clearing with rain added 29.68 scheduled rain hours/year at 1 and 12.20 at 7. Measure ignitions and losses before choosing this option. This trial retained the 11c thunder and settled cutoffs. New families taper near selected temperature, moisture or shadow thresholds. Real neighbour agreement still needs measurement.
 
 **Limits.** Provisional durations, chances and inland blizzard threshold (strength ≥0.75). Site 4b had only nine evening squalls in 30 years. Site 8 spent 46% of time in scheduled clear alone. Check both against live controls. These are calendar requests before hourly eligibility, ordinary draws, daylight and hazards. The development captures are local. No held-out world, dated forecast, typhoon or flood trial here.
+
+<a id="ordinary-live"></a>
+
+## 11d · Loaded development maps · 18 December 2026
+
+[Scenarios](../Mod/Pickle/Features/storm-families.feature) · [Measurements](../tests/Pickle.Steps/StormFamilySteps.cs) · [Sites, settings and prior controls](STORM_FIXTURES.md)
+
+**Balanced, RimWorld 1.7.5041 rev1065, windowed macOS.** Same development world and load order as 11a-3. Harmony, Core, either no DLC or all five, Planetsmith 2.3.1, Settlements Addon 1.0.1, RimLogging, Pickle, Local Weather. The second switch is private to tests. No new public API, default episodes, cyclone or flood trigger.
+
+**Selection.** The middle monsoon stage uses the paired tile weights with F=1. FoggyRain stays separate. Live temperature selects the coastal form at each band, including rain in winter and snow in an unexpected freeze. Neither form may start between −0.5 and 0 °C. Only supported inland snow can end in a blizzard. Real weather vetoes and the existing fire relief rule remain in force.
+
+**Forecast.** The tab estimates an average over five local years at two-hour midpoints. At an eligible scheduled sample the ordinary distribution is interrupted. On expiry the game’s repeat restriction applies to the next draw. A temperature veto leaves the ordinary model in charge. This approximates short stages and temperature changes. A dated query instead looks up the exact calendar segment. Plans across 20 years matched before and after reload for all nine sites. Reading the plan, rain estimate and climate and conditions APIs left current weather, age, duration, stage and game RNG unchanged.
+
+**Controlled comparison.** The patched weather decider ran every tick, with temperature cache updates, ordinary draws and a 15-day lead-in after the opening. No storyteller, fire simulation or forced conditions. Three ordinary RNG seeds (5122–5124) each covered the same five consecutive local years per arm, 21,600 measured hours per site and arm. Column pairs show episodes off → on. The prior absent column is the separate 100-year 11a-3 control with different sampling. Estimates, population SD and extremes are for episodes on. Shares are percentages of all ticks by current Def. Dry means neither snow nor rain. Longest runs stop at local year boundaries. Missed starts include the lead-in and count each replay of a date. Every miss was outside the allowed temperature range. No disagreement with fresh hourly lookups on the first seed. Daylight sampled every 250 ticks with celestial glow above 0.6 never fell below 0.6 sky glow in the controlled runs.
+
+### core
+
+| Site | Prior absent rain | Rain off → on | Est. rain | Snow off → on | Est. snow | SD rain / snow | Longest dry / rain (h) | Dry thunder off → on | Missed / starts |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 24.68 | 26.70 → 31.14 | 30.65 | 0.00 → 0.00 | 0.00 | 6.06/0.00 | 163.1 / 115.1 | 0.37 → 0.47 | 0/1041 |
+| 2 | 11.93 | 13.14 → 24.57 | 23.63 | 0.13 → 0.06 | 0.27 | 4.59/0.16 | 767.1 / 94.6 | 1.31 → 1.26 | 0/357 |
+| 3 | 12.33 | 15.05 → 23.06 | 21.22 | 1.95 → 2.55 | 3.07 | 5.56/1.02 | 326.7 / 115.8 | 1.11 → 1.06 | 3/504 |
+| 4a | 5.39 | 6.40 → 8.17 | 7.62 | 15.64 → 17.12 | 17.14 | 3.80/2.67 | 496.5 / 63.1 | 0.52 → 0.71 | 3/441 |
+| 4b | 1.68 | 1.46 → 1.93 | 1.94 | 12.06 → 20.19 | 19.57 | 1.16/4.84 | 481.5 / 46.5 | 0.54 → 0.44 | 3/228 |
+| 5 | 0.67 | 0.68 → 0.49 | 0.56 | 0.00 → 0.00 | 0.01 | 0.93/0.00 | 1440.0 / 50.3 | 1.69 → 1.79 | 0/24 |
+| 6 | 3.09 | 1.71 → 1.71 | 2.92 | 0.00 → 0.00 | 0.00 | 2.11/0.00 | 1440.0 / 60.1 | 1.89 → 1.89 | 0/0 |
+| 7 | 20.68 | 23.27 → 25.59 | 24.64 | 0.00 → 0.00 | 0.00 | 6.31/0.00 | 450.0 / 116.9 | 0.41 → 0.50 | 0/489 |
+| 8 | 7.36 | 7.93 → 4.66 | 4.33 | 0.00 → 0.00 | 0.00 | 3.87/0.00 | 1440.0 / 61.3 | 1.30 → 0.81 | 0/150 |
+
+### all-dlcs
+
+| Site | Prior absent rain | Rain off → on | Est. rain | Snow off → on | Est. snow | SD rain / snow | Longest dry / rain (h) | Dry thunder off → on | Missed / starts |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 25.22 | 27.46 → 33.53 | 31.52 | 0.00 → 0.00 | 0.00 | 5.33/0.00 | 146.5 / 75.3 | 0.18 → 0.25 | 0/1041 |
+| 2 | 11.27 | 14.27 → 24.76 | 23.60 | 0.23 → 0.14 | 0.25 | 5.44/0.31 | 632.8 / 99.4 | 1.08 → 1.03 | 0/357 |
+| 3 | 11.48 | 12.93 → 21.94 | 20.42 | 1.38 → 2.81 | 2.94 | 4.85/1.27 | 404.7 / 111.1 | 0.82 → 1.09 | 3/504 |
+| 4a | 5.15 | 5.55 → 9.48 | 7.77 | 15.86 → 19.51 | 17.67 | 4.93/3.16 | 436.9 / 162.4 | 0.60 → 0.43 | 3/441 |
+| 4b | 1.48 | 0.93 → 1.33 | 1.68 | 14.47 → 20.77 | 19.37 | 1.47/4.78 | 495.9 / 53.8 | 0.34 → 0.53 | 3/228 |
+| 5 | 0.53 | 0.57 → 0.21 | 0.52 | 0.00 → 0.00 | 0.01 | 0.50/0.00 | 1440.0 / 26.4 | 1.63 → 2.23 | 0/69 |
+| 6 | 2.85 | 3.28 → 3.20 | 2.72 | 0.00 → 0.00 | 0.00 | 2.54/0.00 | 1440.0 / 61.3 | 1.05 → 1.49 | 3/78 |
+| 7 | 20.35 | 20.94 → 24.64 | 25.23 | 0.00 → 0.00 | 0.00 | 4.46/0.00 | 438.7 / 91.6 | 0.32 → 0.36 | 0/489 |
+| 8 | 6.64 | 7.53 → 4.34 | 3.98 | 0.00 → 0.00 | 0.00 | 3.12/0.00 | 1440.0 / 63.0 | 1.60 → 0.86 | 0/150 |
+
+**Interpretation.** All 18 annual rain comparisons and four cold-site snow comparisons passed ±5 percentage points on unrounded values. The largest gaps were about 2.01 points for rain and 1.84 for snow. The trial roughly doubles rain at 2. At 8, at least one measured year had no precipitation in both profiles. Accurate averages alone do not establish that these changes are desirable.
+
+**Cutoffs.** Among adjacent land pairs with some chance at either tile in the three sampled phases, 5.9% crossed a cutoff on Core and 4.8% with all DLC. In samples of about 300 pairs per group over 30 days, neighbours inside shared the stage in 89.3% and 93.2% of hours when either had a storm. Across the cutoff both figures were zero. Retain hard exclusions for missing weather and the approved geographic restrictions. Reducing a chance near a cutoff can reduce total disagreement hours, but cannot improve the conditional share against an ineligible neighbour. No additional smoothing chosen.
+
+### Regional rain ranges
+
+The [annual and quadrum range model](../src/Climate/RainRange.cs) estimates the middle 80 of 100 simulated years by sorting their liquid rain shares and dropping the lowest and highest ten. It replays five local temperature years twenty times with independent ordinary draws from one private deterministic random stream. When testing storms, each repeat sees the same five calendar years. Weather persists for a sampled duration and respects repeat and temperature rules. This estimates year-to-year variability in rainy **time**, not millimetres of precipitation or a confidence interval for the mean.
+
+Each quadrum gets its own distribution from the same runs. In the [chart](../src/UI/Climograph.cs), the solid blue base reaches the lower endpoint, the lighter section extends to the upper endpoint and a bright horizontal mark shows the ordinary mean including any scheduled stages. The tooltip lists the numbers. Both charts in a comparison share a scale that includes the upper endpoints. An uncertain quadrum keeps its question mark.
+
+The Weather tab keeps the existing average and the Terrain line still spans quadrums. If a quadrum is uncertain, the tab omits the yearly mean and comparison. A whole-year simulation can still supply a range. Missing estimates and endpoints that round to the same percentage get no extra line. Ranges follow each tile’s biome weights, rainfall, temperature, modifiers, weather durations and, in the trial, scheduled intervals. No tree-count multiplier. A fresh world has no standing vegetation survey for a prospective colony. Fires, droughts and other unexpected events can move an individual year outside the range.
+
+The 100 controlled Core years in the [11a-3 reference](STORM_FIXTURES.md) already varied more in the rainforest at 1 (middle 80 years, 16.4–31.2%) than in the desert at 6 (0–7.0%) or extreme desert at 5 (0–2.6%). At 5, 75 years had no rain. These are pre-storm data without fire feedback. They support estimating each tile separately and cannot establish a causal effect of trees.
+
+### Estimated variability and continuous play
+
+The model range is shown to one decimal place below. “Inside” counts the 15 controlled years inside the unrounded interval. Winter counts both ordinary and scheduled dry or rainy thunder starts in the game's reported winter or permanent winter. These counts exclude the lead-in. They do not count individual strikes or separate flashstorm incidents. No thunder weather began below 0 °C.
+
+[Continuous play](../Mod/Pickle/Features/storm-year.feature) started at absolute tick 62,505. All nine 75×75 maps ran together for 3,600,000 consecutive ticks (1,440 hours per map) under Cassandra Easy, no player orders, including opening days, conditions and large fires. No forced weather ticks were recorded. Play percentages use the full year. The last column measures time with the game's large-fire flag, which boosts eligible wet weights. One play year does not isolate the effect of that boost. These observations do not set a cap on individual years.
+
+| Profile | Site | Model range (%) | Inside | Winter / all thunder starts | Play rain % | Play snow % | Large fire % |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Core | 1 | 23.1–38.3 | 11/15 | 0/521 | 40.68 | 0.00 | 3.76 |
+| Core | 2 | 16.4–32.1 | 14/15 | 6/91 | 24.50 | 0.63 | 0.04 |
+| Core | 3 | 15.6–27.6 | 9/15 | 5/50 | 16.12 | 3.53 | 0.00 |
+| Core | 4a | 3.2–12.4 | 10/15 | 0/23 | 4.62 | 18.24 | 0.00 |
+| Core | 4b | 0.0–5.0 | 15/15 | 0/22 | 0.00 | 13.05 | 0.00 |
+| Core | 5 | 0.0–1.9 | 14/15 | 10/56 | 1.06 | 0.00 | 0.00 |
+| Core | 6 | 0.0–6.1 | 14/15 | 14/41 | 0.00 | 0.00 | 0.00 |
+| Core | 7 | 17.9–32.1 | 10/15 | 0/274 | 29.39 | 0.00 | 0.11 |
+| Core | 8 | 1.1–9.0 | 11/15 | 0/25 | 2.34 | 0.00 | 0.15 |
+| All DLC | 1 | 24.7–37.1 | 10/15 | 0/533 | 36.93 | 0.00 | 5.94 |
+| All DLC | 2 | 14.9–31.8 | 14/15 | 12/89 | 25.36 | 0.00 | 0.63 |
+| All DLC | 3 | 14.2–26.1 | 10/15 | 7/51 | 15.09 | 4.35 | 0.00 |
+| All DLC | 4a | 3.3–11.9 | 6/15 | 0/18 | 6.30 | 20.12 | 0.00 |
+| All DLC | 4b | 0.0–4.0 | 14/15 | 0/23 | 0.06 | 22.27 | 0.00 |
+| All DLC | 5 | 0.0–2.2 | 15/15 | 12/63 | 0.52 | 0.00 | 0.00 |
+| All DLC | 6 | 0.0–5.8 | 13/15 | 11/32 | 4.25 | 0.00 | 0.00 |
+| All DLC | 7 | 18.9–31.5 | 13/15 | 0/273 | 25.69 | 0.00 | 0.92 |
+| All DLC | 8 | 0.0–8.3 | 14/15 | 0/30 | 2.46 | 0.26 | 0.01 |
+
+Across both profiles 217 of 270 controlled site-years fell inside the annual bands (108/135 Core, 109/135 all DLC). Coverage varies. Only 6/15 at the all-DLC snowy coast fell inside, so check more winters before claiming site-level coverage. The tab states the share of **simulated** years. At the tropical site the unfiltered Core year exceeded the interval and the all-DLC year came close to its upper end. There is no evidence yet of persistent bias attributable to fires. Keep fire feedback in the game and explain it on the tab. Planting quantities remain outside the weather estimate.
+
+### Regional survey
+
+Median width of the annual range in percentage points. For each biome take 50 non-water tiles spaced across the ordered IDs on the development world. All 50 yielded distinct rounded endpoints in each arm. These estimates use each tile's weather inputs. No assumption that tree cover by itself causes the difference.
+
+| Biome | Core off → on | All DLC off → on |
+|---|---:|---:|
+| Tropical rainforest | 15.62 → 14.31 | 15.97 → 13.68 |
+| Temperate forest | 14.17 → 13.12 | 10.90 → 12.01 |
+| Boreal forest | 7.92 → 7.50 | 7.36 → 7.08 |
+| Desert | 5.14 → 5.28 | 5.49 → 5.42 |
+| Extreme desert | 1.94 → 1.94 | 2.01 → 1.88 |

@@ -21,7 +21,8 @@ internal static class RainEstimate
     // Samples run continuously from the start of Aprimay. Use the last quadrum as a
     // lead-in so the first measured interval can include weather from the previous year.
     internal static bool TryYear(WeatherChoice[] choices, ClimateSample[] samples, int interval,
-        int stepsPerQuadrum, Precipitation[] result, Precipitation[]? twelfths = null, int startTick = 0)
+        int stepsPerQuadrum, Precipitation[] result, Precipitation[]? twelfths = null, int startTick = 0,
+        int[]? scheduled = null)
     {
         int n = choices.Length;
         if (interval <= 0 || stepsPerQuadrum <= 0 || samples.Length == 0 || n == 0 ||
@@ -40,13 +41,16 @@ internal static class RainEstimate
                 return false;
 
         int length = samples.Length + stepsPerQuadrum;
+        // One choice index per midpoint, including the lead-in. -1 leaves the ordinary draw in charge.
+        if (scheduled != null && (scheduled.Length != length || Array.Exists(scheduled, i => i < -1 || i >= n)))
+            return false;
         // An expiry bucket holds the probability of weather i ending at a given time.
         var due = ArrayPool<double>.Shared.Rent(length * n);
         var invalid = ArrayPool<int>.Shared.Rent(length * n);
         try
         {
             Array.Clear(due, 0, length * n);
-            return Advance(choices, samples, interval, stepsPerQuadrum, length, result, due, invalid, twelfths, startTick);
+            return Advance(choices, samples, interval, stepsPerQuadrum, length, result, due, invalid, twelfths, startTick, scheduled);
         }
         finally
         {
@@ -56,7 +60,7 @@ internal static class RainEstimate
     }
 
     private static bool Advance(WeatherChoice[] choices, ClimateSample[] samples, int interval, int quarter,
-        int length, Precipitation[] result, double[] due, int[] invalid, Precipitation[]? twelfths, int startTick)
+        int length, Precipitation[] result, double[] due, int[] invalid, Precipitation[]? twelfths, int startTick, int[]? scheduled)
     {
         int n = choices.Length;
         var durations = new (int Normal, int Early)[n * Bins];
@@ -85,6 +89,7 @@ internal static class RainEstimate
         var months = new Totals[12];
         long monthTicks = (long)quarter * interval / 3;
         double wet = 0, frozen = 0;
+        int lastDue = -1;
         for (int t = 0; t < length; t++)
         {
             var sample = samples[(t + samples.Length - quarter) % samples.Length];
@@ -102,31 +107,49 @@ internal static class RainEstimate
             }
             if (!double.IsFinite(total) || total <= 0) return false;
 
-            // All expiring weather contributes to the next draw. Divide each mass by
-            // its allowed weight sum, then exclude its own term if it cannot repeat.
-            double draws = t == 0 ? 1 / total : 0;
-            for (int i = 0; i < n; i++)
+            int planned = scheduled?[t] ?? -1;
+            if (planned >= 0 && weights[planned] > 0)
             {
-                double ending = due[offset + i];
-                double allowed = choices[i].Repeatable ? total : total - weights[i];
-                if (ending > 0 && allowed <= 0) return false;
-                double contribution = ending > 0 ? ending / allowed : 0;
-                draws += contribution;
-                excluded[i] = choices[i].Repeatable ? 0 : contribution;
+                // Interrupt the entire ordinary distribution. Expire the selected weather at
+                // the next sample so a return to normal respects its repeat restriction.
+                if (lastDue >= t) Array.Clear(due, offset, (lastDue - t + 1) * n);
+                wet = choices[planned].Rain ? 1 : 0;
+                frozen = choices[planned].Snow ? 1 : 0;
+                lastDue = t + 1;
+                if (lastDue < length) due[lastDue * n + planned] = 1;
             }
-            for (int i = 0; i < n; i++)
+            else
             {
-                double starts = weights[i] * (draws - excluded[i]);
-                double change = starts - due[offset + i];
-                if (choices[i].Rain) wet += change;
-                if (choices[i].Snow) frozen += change;
-                if (starts <= 0) continue;
-                for (int b = 0; b < Bins; b++)
+                // All expiring weather contributes to the next draw. Divide each mass by
+                // its allowed weight sum, then exclude its own term if it cannot repeat.
+                double draws = t == 0 ? 1 / total : 0;
+                for (int i = 0; i < n; i++)
                 {
-                    var (normal, early) = durations[i * Bins + b];
-                    if (early >= length - t) continue;
-                    int end = Math.Min(t + normal, invalid[(t + early) * n + i]);
-                    if (end < length) due[end * n + i] += starts / Bins;
+                    double ending = due[offset + i];
+                    double allowed = choices[i].Repeatable ? total : total - weights[i];
+                    if (ending > 0 && allowed <= 0) return false;
+                    double contribution = ending > 0 ? ending / allowed : 0;
+                    draws += contribution;
+                    excluded[i] = choices[i].Repeatable ? 0 : contribution;
+                }
+                for (int i = 0; i < n; i++)
+                {
+                    double starts = weights[i] * (draws - excluded[i]);
+                    double change = starts - due[offset + i];
+                    if (choices[i].Rain) wet += change;
+                    if (choices[i].Snow) frozen += change;
+                    if (starts <= 0) continue;
+                    for (int b = 0; b < Bins; b++)
+                    {
+                        var (normal, early) = durations[i * Bins + b];
+                        if (early >= length - t) continue;
+                        int end = Math.Min(t + normal, invalid[(t + early) * n + i]);
+                        if (end < length)
+                        {
+                            due[end * n + i] += starts / Bins;
+                            lastDue = Math.Max(lastDue, end);
+                        }
+                    }
                 }
             }
             if (t < quarter) continue;

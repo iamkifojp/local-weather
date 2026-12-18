@@ -16,7 +16,7 @@ namespace PlanetsmithLocalWeather.Tests;
 
 /// <summary>Task 11c: the regional calendar on loaded maps at sites 1 and 8 of the 11a-3 development world.</summary>
 [PickleSteps]
-public static class StormScheduleSteps
+public static partial class StormScheduleSteps
 {
     private delegate void Hook(Map map, int rainAllowedAgain, ref int duration);
 
@@ -47,6 +47,7 @@ public static class StormScheduleSteps
     [AfterScenario("@storm-schedule")]
     public static void Restore()
     {
+        ScheduledWeather.ExtendedTrial = false;
         ScheduledWeather.TrialEnabled = false;
         ScheduledWeather.PlanOverride = null;
         coldFactor = 1f;
@@ -640,10 +641,15 @@ public static class StormScheduleSteps
     public static void Neighbours(PickleContext ctx)
     {
         PlanetLayer surface = Find.WorldGrid.Surface;
-        // Both families at the height of the year and at its opposite, so seasonal cutoffs count too.
-        static float Best(StormRegionInputs t) => Math.Max(
-            Math.Max(StormClimate.Chance(StormType.Thunder, t, 1, true), StormClimate.Chance(StormType.Thunder, t, -1, true)),
-            Math.Max(StormClimate.Chance(StormType.Settled, t, 1, true), StormClimate.Chance(StormType.Settled, t, -1, true)));
+        var types = ScheduledWeather.ExtendedTrial ? Enum.GetValues<StormType>() : [StormType.Thunder, StormType.Settled];
+        float Best(StormRegionInputs t)
+        {
+            float best = 0;
+            foreach (var type in types)
+                foreach (float phase in (ReadOnlySpan<float>)[-1, 0, 1])
+                    best = Math.Max(best, StormClimate.Chance(type, t, phase, true));
+            return best;
+        }
         var inside = new List<(int, int)>();
         var edge = new List<(int, int)>();
         var gap = new List<double>();
@@ -930,7 +936,7 @@ public static class StormScheduleSteps
     private static int starts, handovers, missed, wrong;
 
     // Replays only the decision path: the clock, temperature cache, weather age and the patched decider tick.
-    private static Dictionary<string, long> Years(Map map, int years, int seed, bool trial, List<string>? sequence = null)
+    private static Dictionary<string, long> Years(Map map, int years, int seed, bool trial, List<string>? sequence = null, Exposure? exposure = null)
     {
         var manager = map.weatherManager;
         var decider = map.weatherDecider;
@@ -966,15 +972,23 @@ public static class StormScheduleSteps
                     {
                         starts++;
                         if (before1 is { } b && b.Episode != s.Episode && b.End == s.Start) handovers++;
-                        if (now != KnownWeather.ForStage(s.Weather)) missed++;
+                        var expected = ScheduledWeather.LocalWeather(s, map.mapTemperature.OutdoorTemp);
+                        if (now != KnownWeather.ForStage(expected))
+                        {
+                            missed++;
+                            if (exposure != null && KnownWeather.ForStage(expected)!.temperatureRange.Includes(map.mapTemperature.OutdoorTemp))
+                                throw new InvalidOperationException($"Unexpected missed {s} on {map.Tile}");
+                        }
+                        else if (exposure != null) exposure.Entries.Add(expected);
                     }
-                    if (i % 250 == 0)
+                    if ((exposure == null || seed == 5122) && i % (exposure == null ? 250 : 2500) == 0)
                     {
                         StormSegment? fresh = ScheduledWeather.SegmentAt(map.Tile, GenTicks.TicksAbs);
                         if (live?.Episode != fresh?.Episode || live?.Stage != fresh?.Stage || live?.End != fresh?.End) wrong++;
                     }
                     if (live != null) before1 = live;
                 }
+                if (i >= 0 && exposure != null) exposure.Observe(map, now, i);
                 if (i >= 0) { totals.TryGetValue(now, out long n); totals[now] = n + 1; }
                 if (manager.curWeatherAge == 0) sequence?.Add($"{i}:{now.defName}/{Duration(decider)}/{map.mapTemperature.OutdoorTemp:F2}/{SettlementTimingProbe.getRandState():x}");
             }

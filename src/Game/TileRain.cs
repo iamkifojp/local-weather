@@ -9,13 +9,15 @@ namespace PlanetsmithLocalWeather;
 internal sealed record RainYear(IReadOnlyList<Precipitation> Absent, IReadOnlyList<Precipitation> Local,
     IReadOnlyList<Precipitation> AbsentTwelfths, IReadOnlyList<Precipitation> LocalTwelfths)
 {
+    internal IReadOnlyList<RainRange>? QuadrumRanges { get; init; }
+    internal RainRange? Range { get; init; }
     internal bool SeasonalRainDisabled { get; init; }
 }
 
 internal static class TileRain
 {
     private readonly record struct Options(WeatherTuning Tuning, bool Rain, bool Fog, bool Swing,
-        int HighestLevel, bool AmbientHorror);
+        int HighestLevel, bool AmbientHorror, bool Episodes);
     private readonly record struct Result(RainYear? Year, string? Reason);
     private static System.WeakReference<World>? world;
     private static Options options;
@@ -44,7 +46,7 @@ internal static class TileRain
             ambient = Find.Storyteller?.difficulty?.AnomalyPlaystyleDef == AnomalyPlaystyleDefOf.AmbientHorror;
         }
         Options active = new(settings.Tuning, settings.RainActive, settings.FogActive, settings.SwingActive,
-            level, ambient);
+            level, ambient, ScheduledWeather.ExtendedTrial && ScheduledWeather.IsActive);
         if (world == null || !world.TryGetTarget(out var previous) || previous != current || options != active || compatibility.Changed())
         {
             world = new(current);
@@ -81,6 +83,7 @@ internal static class TileRain
                     ? "LocalWeather_RainWindy" : "LocalWeather_RainCondition");
 
         List<WeatherChoice> choices = [];
+        List<WeatherDef>? defs = options.Episodes ? [] : null;
         bool removedRain = false, removedSeasonal = false;
         foreach (var def in DefDatabase<WeatherDef>.AllDefsListForReading)
         {
@@ -100,11 +103,12 @@ internal static class TileRain
             var duration = def.durationRange;
             if (duration.min <= 0 || duration.max < duration.min)
                 return new(null, "LocalWeather_RainInvalidWeather");
+            defs?.Add(def);
             choices.Add(new(weight, duration.min, duration.max, def.repeatable,
                 def.temperatureRange.min, def.temperatureRange.max, rain,
                 def.snowRate > 0, feature == WeatherFeature.SeasonalRain, feature == WeatherFeature.CoastalFog));
         }
-        var year = SampleYear(tile, data, choices.ToArray(), removedRain && !choices.Exists(c => c.Rain));
+        var year = SampleYear(tile, data, choices.ToArray(), defs, removedRain && !choices.Exists(c => c.Rain));
         if (year == null) return new(null, "LocalWeather_RainSampling");
         if (removedSeasonal && !choices.Exists(c => c.ScaleRain))
             year = year with { SeasonalRainDisabled = true };
@@ -128,7 +132,7 @@ internal static class TileRain
         return weight;
     }
 
-    private static RainYear? SampleYear(PlanetTile tile, Tile data, WeatherChoice[] choices, bool rainDisabled)
+    private static RainYear? SampleYear(PlanetTile tile, Tile data, WeatherChoice[] choices, List<WeatherDef>? defs, bool rainDisabled)
     {
         const int interval = GenDate.TicksPerHour * 2;
         const int years = 5;
@@ -163,8 +167,25 @@ internal static class TileRain
                 local[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (daily + sun), rain, fog);
             }
         }
+        int[]? scheduled = null;
+        if (defs != null)
+        {
+            // Typical local year over the same five temperature trajectories, including a lead-in.
+            int from = start - GenDate.TicksPerQuadrum;
+            if (!ScheduledWeather.TryPlan(tile, from, start + years * GenDate.TicksPerYear, out var episodes)) return null;
+            scheduled = new int[local.Length + quarter];
+            Array.Fill(scheduled, -1);
+            for (int i = 0; i < scheduled.Length; i++)
+            {
+                int tick = from + i * interval + interval / 2;
+                if (StormSchedule.At(episodes, tick) is not { } stage) continue;
+                float temp = local[(i + local.Length - quarter) % local.Length].Temperature;
+                if (KnownWeather.ForStage(ScheduledWeather.LocalWeather(stage, temp)) is { } def)
+                    scheduled[i] = defs.IndexOf(def);
+            }
+        }
         if (!RainEstimate.TryYear(choices, baseline, interval, quarter, absent, absentMonths, start) ||
-            !RainEstimate.TryYear(choices, local, interval, quarter, adjusted, localMonths, start))
+            !RainEstimate.TryYear(choices, local, interval, quarter, adjusted, localMonths, start, scheduled))
             return null;
         // No eligible samples normally means uncertain thaw dates. A settings
         // veto on every rain choice instead gives a known zero in both years.
@@ -174,7 +195,15 @@ internal static class TileRain
                 for (int i = 0; i < periods.Length; i++)
                     periods[i] = periods[i] with { Reliable = true };
         }
+        // The whole-year spread can be useful even when uncertain thaw dates rule out a quarterly estimate.
+        var quadrums = new RainRange[4];
+        var range = !rainDisabled && Array.Exists(choices, c => c.Rain)
+            ? RainRange.Estimate(choices, local, interval, quarter, scheduled, quadrums) : null;
         return new(Array.AsReadOnly(absent), Array.AsReadOnly(adjusted),
-            Array.AsReadOnly(absentMonths), Array.AsReadOnly(localMonths));
+            Array.AsReadOnly(absentMonths), Array.AsReadOnly(localMonths))
+        {
+            Range = range,
+            QuadrumRanges = range.HasValue ? Array.AsReadOnly(quadrums) : null
+        };
     }
 }

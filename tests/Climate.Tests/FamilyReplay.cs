@@ -17,20 +17,11 @@ internal static class FamilyReplay
         if (!ok) throw new InvalidDataException(message);
     }
 
-    private static (double Rain, double Thunder) Mix(double rain, double thunder, double factor)
-    {
-        if (!(rain > 0 && thunder > 0 && factor > 0 && double.IsFinite(factor)) || factor == 1)
-            return (rain, thunder);
-        double total = rain + thunder;
-        double adjusted = total * (thunder / (rain / factor + thunder));
-        return (total - adjusted, adjusted);
-    }
-
     internal static void Check()
     {
-        Require(Mix(2, 1, 1) == (2, 1) && Mix(2, 1, 2) == (1.5, 1.5) &&
-            Mix(2, 0, 2) == (2, 0) && Mix(0, 1, 2) == (0, 1) &&
-            Mix(2, 1, double.NaN) == (2, 1) && Mix(2, 1, 0) == (2, 1), "wet mix");
+        Require(StormSchedule.Mix(2, 1, 1) == (2, 1) && StormSchedule.Mix(2, 1, 2) == (1.5, 1.5) &&
+            StormSchedule.Mix(2, 0, 2) == (2, 0) && StormSchedule.Mix(0, 1, 2) == (0, 1) &&
+            StormSchedule.Mix(2, 1, double.NaN) == (2, 1) && StormSchedule.Mix(2, 1, 0) == (2, 1), "wet mix");
         var site = StormSite.At(179.9, -50);
         var regions = StormSchedule.RegionsNear(site);
         List<StormEpisode> Plan(long start, long end) =>
@@ -69,14 +60,9 @@ internal static class FamilyReplay
 
     private static StormWeather Resolve(StormEpisode e, int index, JsonElement weights, int factor)
     {
-        var weather = e.Stages[index].Weather;
         double Weight(StormWeather w) => weights.TryGetProperty(w.ToString(), out var value) ? value.GetDouble() : 0;
-        if (e.Type == StormType.InlandSnow && index == 2 && e.Strength >= .75 && Weight(Blizzard) > 0)
-            return Blizzard;
-        if (e.Type != StormType.Monsoon || index != 1) return weather;
-        var (r, t) = Mix(Weight(StormWeather.Rain), Weight(RainyThunderstorm), factor);
-        // Use the same uniform variate in both arms, independent of the entry and overlap rolls.
-        return (e.Id >> 11) * (1.0 / (1UL << 53)) * (r + t) < t ? RainyThunderstorm : StormWeather.Rain;
+        return StormSchedule.PlannedWeather(e, index, Weight(StormWeather.Rain), Weight(RainyThunderstorm),
+            Weight(Blizzard) > 0, factor);
     }
 
     private static Dictionary<StormWeather, long> Count(List<StormEpisode> episodes, JsonElement weights, int factor)

@@ -68,7 +68,19 @@ public static partial class LandingAndWeatherSteps
             var tab = pane.CurTabs.OfType<WeatherTab>().Single();
             ctx.Require(tab.IsVisible && pane.OpenTabType == typeof(WITab_Terrain), "Weather beside Terrain");
             Prefs.TemperatureMode = TemperatureDisplayMode.Celsius;
-            var warm = new Climograph(siteControl, TileRain.ForTile(siteControl));
+            ulong beforeRange = SettlementTimingProbe.getRandState();
+            var climate = TileRain.ForTile(siteControl)!;
+            ctx.Require(climate.Range.HasValue, "The warm control needs a yearly rain range.");
+            var range = climate.Range.GetValueOrDefault();
+            string label = "LocalWeather_AnnualRainRange".Translate(RainText.Percent(range.Low), RainText.Percent(range.High)).Resolve();
+            ctx.Assert(WeatherTab.RainSummary(climate).Contains(label) &&
+                !WeatherTab.RainSummary(climate with { Range = null }).Contains(label) &&
+                SettlementTimingProbe.getRandState() == beforeRange, "Annual range or random state changed");
+            var thaw = climate with { Local = climate.Local.Select((q, i) => i == 0 ? q with { Reliable = false } : q).ToArray() };
+            ctx.Assert(RainText.Annual(thaw) == null && WeatherTab.RainSummary(thaw).Contains(label),
+                "A missing seasonal average should not erase the whole-year simulation");
+            Log.Message($"[Weather range] {stage} {siteControl} {label}");
+            var warm = new Climograph(siteControl, climate);
             var cold = new Climograph(freezingMonsoonTile, null);
             var shared = warm.SharedScale(cold);
             ctx.Assert(shared == cold.SharedScale(warm) && shared.Low < 0, "Common freezing scale");
@@ -81,6 +93,8 @@ public static partial class LandingAndWeatherSteps
                 var normal = baseline.Values(q);
                 ctx.Assert(day > normal.Day && night < normal.Night && day < shared.Low + 4 * shared.Step &&
                     cold.Values(q).Night >= shared.Low, $"Day/night range {q}: {day}, {night}");
+                ctx.Assert(warm.Range(q) is { } band && band.Low < band.High && band.High * 100 <= 4 * shared.RainStep &&
+                    cold.Range(q) == null, $"Rain range missing or clipped at {q}");
                 ctx.Assert(rain == TileRain.ForTile(siteControl)?.Local[q].TypicalRain && cold.Values(q).Rain == null,
                     "Keep missing rain separate from zero");
             }

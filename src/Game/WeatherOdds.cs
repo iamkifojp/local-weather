@@ -147,12 +147,22 @@ internal static class KnownWeather
     private static readonly WeatherDef? rainyThunderstorm = DefDatabase<WeatherDef>.GetNamedSilentFail("RainyThunderstorm");
     private static readonly WeatherDef? fog = DefDatabase<WeatherDef>.GetNamedSilentFail("Fog");
 
+    private static readonly WeatherDef? snowGentle = DefDatabase<WeatherDef>.GetNamedSilentFail("SnowGentle");
+    private static readonly WeatherDef? snowHard = DefDatabase<WeatherDef>.GetNamedSilentFail("SnowHard");
+    private static readonly WeatherDef? dryThunderstorm = DefDatabase<WeatherDef>.GetNamedSilentFail("DryThunderstorm");
+    private static readonly WeatherDef? sandstorm = DefDatabase<WeatherDef>.GetNamedSilentFail("Sandstorm");
+    private static readonly WeatherDef? blizzard = DefDatabase<WeatherDef>.GetNamedSilentFail("Blizzard");
     internal static WeatherDef? RepresentativeRain => rain ?? foggyRain ?? rainyThunderstorm;
     internal static WeatherDef? FogDef => fog;
 
     /// <summary>The installed weather for a scheduled stage, or null if it is missing.</summary>
     internal static WeatherDef? ForStage(StormWeather weather) => weather switch
     {
+        StormWeather.SnowGentle => snowGentle,
+        StormWeather.SnowHard => snowHard,
+        StormWeather.DryThunderstorm => dryThunderstorm,
+        StormWeather.Sandstorm => sandstorm,
+        StormWeather.Blizzard => blizzard,
         StormWeather.Clear => WeatherDefOf.Clear,
         StormWeather.Rain => rain,
         StormWeather.FoggyRain => foggyRain,

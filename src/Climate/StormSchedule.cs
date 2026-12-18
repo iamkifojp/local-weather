@@ -22,7 +22,7 @@ internal sealed record StormEpisode(ulong Id, StormType Type, int Region, long S
     double X, double Y, double Z, double CosRadius, float Roll, float Strength, StormStage[] Stages);
 
 /// <summary>The stage in effect from Start up to, but not including, End.</summary>
-internal readonly record struct StormSegment(ulong Episode, int Stage, StormWeather Weather, long Start, long End);
+internal readonly record struct StormSegment(ulong Episode, int Stage, StormWeather Weather, long Start, long End, bool Coastal = false);
 
 /// <summary>A point on the unit sphere. Y is north, as in the game.</summary>
 internal readonly record struct StormSite(double X, double Y, double Z)
@@ -166,6 +166,26 @@ internal static class StormSchedule
         return found;
     }
 
+    internal static (double Rain, double Thunder) Mix(double rain, double thunder, double factor)
+    {
+        if (!(rain > 0 && thunder > 0 && factor > 0 && double.IsFinite(factor)) || factor == 1)
+            return (rain, thunder);
+        double total = rain + thunder;
+        double adjusted = total * (thunder / (rain / factor + thunder));
+        return (total - adjusted, adjusted);
+    }
+
+    // Only the middle monsoon band uses the paired biome weights. No second live odds read.
+    internal static StormWeather PlannedWeather(StormEpisode e, int index, double rain, double thunder,
+        bool blizzard, double factor)
+    {
+        if (e.Type == StormType.InlandSnow && index == 2 && e.Strength >= .75f && blizzard)
+            return StormWeather.Blizzard;
+        if (e.Type != StormType.Monsoon || index != 1) return e.Stages[index].Weather;
+        var (r, t) = Mix(rain, thunder, factor);
+        return (e.Id >> 11) * (1.0 / (1UL << 53)) * (r + t) < t ? StormWeather.RainyThunderstorm : StormWeather.Rain;
+    }
+
     private static long Timetable(StormType type, long localMidnight, ref Draws draw, out StormStage[] stages)
     {
         if (type == StormType.Thunder)
@@ -224,7 +244,8 @@ internal static class StormSchedule
             if (e.Start > tick) end = Math.Min(end, e.Start);
             else if (e.End <= tick) start = Math.Max(start, e.End);
         }
-        return new(best.Id, index, best.Stages[index].Weather, start, end);
+        return new(best.Id, index, best.Stages[index].Weather, start, end,
+            best.Type is StormType.Marine or StormType.CoastalSnow);
     }
 
     /// <summary>The first episode start after a tick, or the fallback when there is none.</summary>

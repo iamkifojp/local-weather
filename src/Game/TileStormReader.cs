@@ -73,7 +73,8 @@ internal static class TileStormReader
             climate.Has(ClimateFields.RainShadow) ? RegionalWind.QuantizeHalf(climate.RainShadow) : float.NaN,
             upwind < 0 ? null : upwindBiome == BiomeDefOf.Ocean,
             upwind < 0 ? null : upwindBiome?.defName is "Desert" or "ExtremeDesert",
-            east, eastSummer, Supported(tile, data, rain));
+            east, eastSummer, Supported(tile, data, rain, out float liquid, out float thunder))
+            { RainWeight = liquid, ThunderWeight = thunder };
         site = StormSite.At(longLat.x, longLat.y);
         return true;
     }
@@ -82,16 +83,29 @@ internal static class TileStormReader
         PlanetsmithClimateCache.SummerMaximumTemperature is { } summer && id < summer.Length &&
         summer[id] < GenerationContext.UNSET_SEASONAL_TEMPERATURE ? RegionalWind.QuantizeHalf(summer[id]) : float.NaN;
 
-    /// <summary>Families this biome can show with the installed weathers. Only those 11c schedules are checked yet.</summary>
-    private static StormPotential Supported(PlanetTile tile, Tile data, float rainfall)
+    /// <summary>Families this biome can show with the installed weathers. Live conditions are checked again on entry.</summary>
+    private static StormPotential Supported(PlanetTile tile, Tile data, float rainfall, out float liquid, out float thunder)
     {
         StormPotential supported = StormPotential.None;
-        if (Allows(StormWeather.RainyThunderstorm)) supported |= StormPotential.Thunder;
+        liquid = Weight(StormWeather.Rain);
+        thunder = Weight(StormWeather.RainyThunderstorm);
+        if (thunder > 0) supported |= StormPotential.Thunder;
+        if (liquid > 0)
+        {
+            supported |= StormPotential.Monsoon | StormPotential.MarineRain;
+            if ((supported & StormPotential.Thunder) != 0) supported |= StormPotential.Squall;
+        }
+        if (Allows(StormWeather.SnowGentle) && Allows(StormWeather.SnowHard))
+            supported |= StormPotential.CoastalSnow | StormPotential.InlandSnow;
+        if (Allows(StormWeather.Blizzard)) supported |= StormPotential.Blizzard;
+        if (Allows(StormWeather.Sandstorm)) supported |= StormPotential.Dust;
+        if (Allows(StormWeather.DryThunderstorm)) supported |= StormPotential.DryLightning;
         if (Allows(StormWeather.Clear)) supported |= StormPotential.Settled;
         return supported;
 
-        bool Allows(StormWeather weather) => KnownWeather.ForStage(weather) is { } def &&
-            data.PrimaryBiome.baseWeatherCommonalities is { } records &&
-            TileRain.BaseWeight(tile, data, records, def, rainfall) > 0f;
+        bool Allows(StormWeather weather) => Weight(weather) > 0;
+        float Weight(StormWeather weather) => KnownWeather.ForStage(weather) is { } def &&
+            data.PrimaryBiome.baseWeatherCommonalities is { } records ?
+            TileRain.BaseWeight(tile, data, records, def, rainfall) : 0f;
     }
 }
