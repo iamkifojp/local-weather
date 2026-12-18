@@ -2204,7 +2204,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A and [proportional strength](#proportional-strength). [Decisions](#temperature-decisions) and [completed review](#gate-a-review). Gate A approved on 18 December 2026. |
 | 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
-| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision) · [Retune ready for Claude](#storm-retune-review) · [Snow bars for re-review](#snow-bars-review). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
+| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision) · [Retune ready for Claude](#storm-retune-review) · [Snow bars](#snow-bars-review) · [Re-reviewed by Claude](#storm-retune-results), autumn frequency awaits the owner. Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
 | 11e | Antigravity → Codex | Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
@@ -3220,6 +3220,49 @@ zsh .local/11a/run.sh 'core-fresh|storm-rate.feature|0' 'core-fresh|weather-tab.
 | East coast 29103 | 5.4% | 3.7 points | 9.1% |
 
 The east coast had 31 scheduled marine fronts overlapping winter. Neither forest qualifies for scheduled inland blizzards. The earlier windowed Core [diagnostic](.local/11d-retune/winter/StormPreviewTemp.cs) passed with `zsh .local/11a/run.sh 'core-fresh|storm-preview-temp.feature|0'` ([local log](.local/11a/pickle/pickle-i3aj6mss/stdout.log)). It checked model output only. No game rerun for this documentation change.
+
+<a id="storm-retune-results"></a>
+#### Re-review of the 11d retune and snow bars · 18 December 2026 · Claude → owner
+
+**Gate C stays open. One change requested: autumn needs more storms.** Reviewed `5593bbe..3fd3e7f` on main. Earlier groups stay accepted with their recorded deferrals. No open PRs or Actions runs returned. No fault found in ordinary play. Extended storms remain test-only.
+
+**Verified.** Steps and Climate.Tests built cleanly. 13,820 climate checks, both family replays and 53 release-check tests (one skip) passed. The published survey and later-year tables match the saved data and logs. The seven final Pickle reports show 24 passes, one expected skip, no failures. The forecast now uses years 1–20 and is tested on years 21–35, which closes item 4. The main-thread guard closes item 5.
+
+| Owner decision | Result |
+|---|---|
+| Autumn is a storm season | **Not yet.** See finding 1. |
+| Monsoons vary by year | **Met in outcome.** The added year draw does little. See finding 2. |
+| No monsoon in deserts | **Met.** Zero hours in every sampled desert tile. |
+| Thunderstorms mix in and rain harder | **Mixing met, clearing halved.** Heavier rain stays a test. See finding 3. |
+
+1. **Autumn storms are now possible but rare.** Eligibility rose from 1–2% to 68–82% of temperate tiles, but eligible does not mean stormy. Scheduled rain-storm starts per quadrum on the sampled temperate tiles:
+
+   | World | Spring | Summer | Autumn | Winter | Tiles averaging at least one each autumn |
+   |---|---:|---:|---:|---:|---:|
+   | 11-dev | 0.64 | 1.02 | 0.36 | 0.12 | 13% |
+   | parity-beta | 0.99 | 1.29 | 0.71 | 0.17 | 24% |
+   | wind-10a-south | 0.77 | 1.30 | 0.41 | 0.03 | 14% |
+
+   Autumn is quieter than spring and summer everywhere. The front chance has no seasonal peak. It only falls as autumn cools. `Chance` receives the phase but not whether the season is warming or cooling, so it cannot tell autumn from spring. Recommend passing the direction of the season and raising the front chance in autumn, aiming for about two to three storms per autumn on moist temperate coasts, fewer inland, and autumn above spring. Report the years with none and the busiest years. Belt latitudes 36.6–40° also get about a tenth of the front chance at 40–50°, because the belt score starts from zero there. Typhoons in 11g will add to this, but only on exposed coasts.
+2. **The monsoon year draw is mostly averaged away.** Each 10° region draws its own good or bad year and a site takes storms from about three of them each year. In an offline test at one monsoon climate (24 locations, 120 years each), annual wet hours at P10/P90 were 64/218 with no draw, 53/237 with the current draw and 0/241 when neighbours shared one draw. The spread between years is already wide, mostly through chance. Recommend sharing most of the year strength over a wider area, then checking the mean, which fell by a fifth when fully shared. Not blocking.
+3. **Keep the 1.5 rain rate out of the mod for now.** Agree with Codex. It changes a number that players cannot see or hear, and raises electrical fire risk. The fire comparison shows nothing either way, because ordinary rain had often started before the storm. Trial visibly and audibly heavier thunder rain with the sky work in 11e.
+4. **Thunder frequency is plausible. Owner to accept.** Starts in 15 years rose from 73 to 543 at site 1 and from 56 to 271 at site 7 on Core. That is about 36 and 18 a year instead of 5 and 4. For a Singapore-like climate, which has thunder on close to half of all days, 36 in a 60-day year is reasonable. Recommend keeping it.
+5. **Trial forecast cost.** 14.5 ms per new tile against 1.3 ms in ordinary play. Fine for clicking a tile. Too slow for filtering a whole planet, so filters must use the map-free climate query.
+
+**Snow bars: approve the design with a simpler reliability rule.** A temporary Core probe (`prok3k_w`, since removed) compared twelve separate five-year windows on 350 tiles in seven biomes, with ordinary weather only.
+
+| Estimate | Quadrum windows | Largest error | 95% within |
+|---|---:|---:|---:|
+| Rain now shown | 11,616 | 0.81 points | 0.19 points |
+| Rain now replaced by a question mark | 5,184 | 0.54 points | 0.15 points |
+| Snow passing the same rule | 4,309 | 1.64 points | 0.68 points |
+| Snow failing the same rule | 12,491 | 1.31 points | 0.27 points |
+
+The hidden winter values are as stable as the shown ones. Error here means distance from the 60-year average of the same model, not from live play. Recommend showing rain and snow whenever the model returns an estimate, with zero where the weather is never possible and “<1%” for small shares. Keep the question mark for a missing estimate only. That removes the half-missing stacked bar. Before adopting it in 11i-2, compare quadrum rain and snow with live weather at 3, 4a and 4b, with storms off and on. The rest of the proposal stands: blue rain, grey snow on top, paler caps for net increases.
+
+**Open.** Subtropical settled weather still has no development site. Neither the retune nor this review repeated a continuous year of play. Probe data and scripts are in `.local/11d-rereview`.
+
+**Next.** Owner to confirm the autumn target and thunder frequency. Then Codex adjusts autumn, optionally item 2, repeats the three-world survey and `storm-families` on Core and all DLC, and returns the result for Gate C.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
