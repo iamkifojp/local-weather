@@ -33,11 +33,52 @@ internal readonly record struct TyphoonOutlook(TyphoonPass? Current, TyphoonPass
 internal sealed class TyphoonSurface(double tileDegrees)
 {
     private const int Rows = 46;
+
+    /// <summary>How strongly a dip in the belts draws the turn. 0 ignores dips.</summary>
+    private const double DipPull = 5;
+
     private readonly int[] land = new int[2 * Rows * 360], sea = new int[2 * Rows * 360];
     private readonly double[] winter = new double[2 * Rows * 360], summer = new double[2 * Rows * 360];
 
     /// <summary>Degrees across a typical tile, so a loss per tile means the same on every planet.</summary>
     internal double TileDegrees { get; } = tileDegrees;
+
+    private readonly double[] climb = new double[2 * 360];
+
+    /// <summary>
+    /// Records how fast a hemisphere's belts climb toward the pole going east, from their displacement at each
+    /// degree of longitude from 180 west. They climb on the east side of a dip.
+    /// </summary>
+    internal void SetBelts(bool south, float[] displacement)
+    {
+        if (displacement.Length != 360) return;
+        // The belts feel sin(2 × latitude) of the displacement. Storms turn near 30°.
+        double reach = Math.Sin(Math.PI / 3);
+        for (int i = 0; i < 360; i++)
+            climb[(south ? 360 : 0) + i] = (displacement[(i + 3) % 360] - displacement[(i + 357) % 360]) * reach / 6;
+    }
+
+    /// <summary>
+    /// How far west of its source a storm turns, 2–20°. The winds east of a dip draw storms poleward, so turning
+    /// there is likelier. Straight belts leave every distance equally likely.
+    /// </summary>
+    internal double TurnWest(double longitude, double belt, double draw)
+    {
+        Span<double> weights = stackalloc double[18];
+        double sum = 0;
+        for (int i = 0; i < weights.Length; i++)
+        {
+            int column = ((int)Math.Floor(longitude - i - 2.5 + 540) % 360 + 360) % 360;
+            sum += weights[i] = Math.Exp(DipPull * climb[(belt < 0 ? 360 : 0) + column]);
+        }
+        double left = draw * sum;
+        for (int i = 0; i < weights.Length; i++)
+        {
+            if (left < weights[i]) return 2 + i + left / weights[i];
+            left -= weights[i];
+        }
+        return 20;
+    }
 
     internal void AddLand(double longitude, double belt)
     {
@@ -190,7 +231,7 @@ internal static class TyphoonSchedule
         var draw = new Draws(seed, region, day, (StormType)0x80, 0);
         if (draw.Next() >= .006 + .018 * Warmth(sea)) return null;
         return new(draw.Id, source, day * Day + draw.Ticks(0, Day - 1), longitude, belt,
-            2 + 18 * draw.Next(), 5 + 3 * draw.Next(), .65 + .35 * draw.Next(), phase, sea, surface);
+            surface.TurnWest(longitude, belt, draw.Next()), 5 + 3 * draw.Next(), .65 + .35 * draw.Next(), phase, sea, surface);
     }
 
     /// <summary>What the tile has now and what it is warned about, kept apart so neither hides the other.</summary>

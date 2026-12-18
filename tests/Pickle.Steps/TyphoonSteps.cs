@@ -75,6 +75,12 @@ public static partial class StormScheduleSteps
         ctx.Assert(Math.Abs(TyphoonSchedule.Advance(1, 1, 1, double.NaN, .3, .3) - .93) < 1e-9 &&
             track.Reached == 1 && island > .4 && island < hit.Strength && Track(Sea(21, 29, 30)).Reached < .5 &&
             Track(Sea(0, 0, 20)).Project(169, -29, 0)?.Strength < hit.Strength, $"Land or cool sea, island {island}");
+        // Straight belts turn storms evenly. A dip draws the turn to its east side, in its own hemisphere only.
+        double Turn(TyphoonSurface s, double belt) => Enumerable.Range(0, 100).Average(i => s.TurnWest(0, belt, (i + .5) / 100));
+        var dipped = Sea(0, 0, 30);
+        dipped.SetBelts(south: false, [.. Enumerable.Range(0, 360).Select(i => -8 * MathF.Exp(-(i - 160) * (i - 160) / 32f))]);
+        ctx.Assert(Math.Abs(Turn(open, 15) - 11) < .01 && Turn(dipped, 15) > 13 && Math.Abs(Turn(dipped, -15) - 11) < .01,
+            $"Dip pull {Turn(open, 15)}, {Turn(dipped, 15)}, {Turn(dipped, -15)}");
         // Warmth alone decides when. The same spring phase forms storms over warm sea and none over cool sea.
         int Formed(double sea) => Enumerable.Range(0, 2000).Count(d =>
             TyphoonSchedule.Roll(1, 2, 3, 0, 15, d, -.3f, sea, open) != null);

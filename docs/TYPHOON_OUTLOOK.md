@@ -13,7 +13,7 @@ A pass warns 12 hours before arrival. Outer bands occupy hours 0–5. Strength a
 The owner asked for storms seeded by warm low-latitude sea, strengthened or weakened by what they cross, losing a share of their strength on every land tile, with temperature and not season deciding when they start. All numbers are trial values.
 
 - **Formation.** In each hemisphere, take the ocean tile closest to the centre of each 10° longitude by 6° belt cell in the 8–20° trades (ties to the lower ID). Planetsmith's saved winter and summer air temperatures over water stand in for the sea, delayed by seven days. At 26 °C or above, the daily chance rises from 0.6% to 2.4% at 32 °C. There is no season rule, so a warm spring sea can start early and a planet without seasons can have storms all year. Moisture is not used: Planetsmith treats open water as unlimited.
-- **Path.** West to 21°, poleward to 29°, then curving back east through 36° to 44°, turning 2–20° west of the source. Both hemispheres curve poleward, which is where spin is accounted for. The full path takes a day. Land weakens a storm but does not steer it.
+- **Path.** West to 21°, poleward to 29°, then curving back east through 36° to 44°, turning 2–20° west of the source. The winds east of a dip in the belts draw storms poleward, so a turn there is likelier (weight exp(5 × the belts' poleward climb per degree east)). Straight belts make every distance equally likely. Both hemispheres curve poleward, which is where spin is accounted for. The full path takes a day. Land weakens a storm but does not steer it.
 - **Over sea.** Strength moves towards a limit set by the sea below it (40% of the storm's own maximum at 26 °C, all of it at 32 °C). Below 26 °C it fades, faster over colder water.
 - **Over land.** Each tile crossed takes 7%. A tile is about 0.29° (32 km), so about 48% is left after 10 tiles and 23% after 20. One scan of the world fills a 1° grid of land share and sea temperature. Coast cells lose in proportion to their land.
 - **End.** A storm stops where its strength falls below 0.15, so strength decides how far it travels.
@@ -25,9 +25,9 @@ Reconstruct notices from absolute dates on both sides of the year boundary. Disp
 
 ## Development evidence · 19 December 2026
 
-[Windowed scenario](../Mod/Pickle/Features/typhoon-outlook.feature) and [steps](../tests/Pickle.Steps/TyphoonSteps.cs), run `pickle-gymcb3k2` under `.local/11a/pickle`, 1/1. [Development fixtures and load order](STORM_FIXTURES.md), all-dlcs, seed 5122. Years 2–21 gave 44 passages at river site 7 and none at site 1, unchanged after a reload. The synthetic checks cover the seam, a near miss, recurvature, stage boundaries, land and cool-sea loss, an island, formation by temperature alone, and overlapping storms. The first 20-year query took 27 ms and a later outlook 0.005 ms, one sample.
+[Windowed scenario](../Mod/Pickle/Features/typhoon-outlook.feature) and [steps](../tests/Pickle.Steps/TyphoonSteps.cs), run `pickle-8jx5ljnd` under `.local/11a/pickle`. The typhoon scenario passed. Two temporary full-planet samplers in the same run wrote complete data and then failed on base-game errors from ticking a world without a colony. [Development fixtures and load order](STORM_FIXTURES.md), all-dlcs, seed 5122. Years 2–21 gave 44 passages at river site 7 and none at site 1, unchanged after a reload. The synthetic checks cover the dip pull, the seam, a near miss, recurvature, stage boundaries, land and cool-sea loss, an island, formation by temperature alone, and overlapping storms. The first 20-year query took 27 ms and a later outlook 0.005 ms, one sample.
 
-**Three-world replay.** One read-only probe (`pickle-ld4gbkpo`) saved every tile's position, sea temperature and continentality. `.local/11g-typhoon/go.sh` replays the model code over them and reproduces the site 7 count and first arrival. Passages per year, cores in brackets, over 20 years:
+**Three-world replay, before the dip pull.** One read-only probe (`pickle-ld4gbkpo`) saved every tile's position, sea temperature and continentality. `.local/11g-typhoon/go.sh` replays the model code over them and reproduces the site 7 count and first arrival. Passages per year, cores in brackets, over 20 years:
 
 | Belt, coast | 11-dev | parity-beta | 10a-south |
 |---|---:|---:|---:|
@@ -41,14 +41,41 @@ Reconstruct notices from absolute dates on both sides of the year boundary. Disp
 
 Storms form from mid-spring to late autumn, most in mid to late summer. East coasts at 20–30° get 0.05–0.28 a year in spring and 0.45–0.70 in autumn. Deep inland coverage is close to zero.
 
-**Temperate east coasts are quiet on these worlds.** The development planet is nearly one supercontinent and the two 30% planets end 20–30° east of their land, so few storms can arrive over sea. Storms that would have crossed a continent now die. Nothing beyond the edge of a partial planet can form a storm.
+**Dip pull trial.** On parity-beta, whose belts climb poleward near its east coast, the pull raised east coasts at 30–36° from 0.74 to 1.09 a year and at 36–44° from 0.28 to 0.58. Tropical coasts and the other two worlds changed little.
+
+**Full planets.** Seeds 11-dev and parity-beta at 100% (590,492 tiles, about 5 seconds to generate), every twelfth low-continentality land tile from 8–48°, queried through `TileTyphoons` before landing. Passages per year, cores in brackets:
+
+| Belt, coast | 11-dev north | 11-dev south | parity north | parity south |
+|---|---:|---:|---:|---:|
+| 8–20° east | 1.24 (0.55) | 1.01 (0.42) | 1.65 (0.76) | 1.07 (0.40) |
+| 20–30° east | 0.69 (0.24) | 0.37 (0.04) | 0.73 (0.17) | 0.61 (0.13) |
+| 20–30° west | 0.32 (0.08) | 0.28 (0.03) | 0.36 (0.13) | 0.53 (0.14) |
+| 30–36° east | 0.40 (0.11) | 0.16 (0.03) | 0.29 (0.09) | 0.25 (0.03) |
+| 36–44° east | 0.05 (0) | 0.54 (0.08) | 0.03 (0.01) | 0.09 (0.01) |
+
+Good sites on the full planets, totals over 20 years:
+
+| Planet, tile | Latitude, biome | Passages | Cores | Spring / summer / autumn / winter |
+|---|---|---:|---:|---|
+| 11-dev, 250291 | 13.0° N, temperate forest | 66 | 46 | 7 / 29 / 30 / 0 |
+| 11-dev, 272668 | 40.4° N, temperate forest | 23 | 14 | 1 / 10 / 12 / 0 |
+| 11-dev, 189804 | 20.3° S, tropical rainforest | 48 | 36 | 4 / 22 / 22 / 0 |
+| 11-dev, 94338 | 30.0° S, temperate forest | 16 | 11 | 0 / 10 / 6 / 0 |
+| parity, 433967 | 11.0° N, tropical rainforest | 60 | 41 | 14 / 15 / 22 / 9 |
+| parity, 359450 | 32.2° N, temperate forest | 16 | 11 | 1 / 6 / 9 / 0 |
+| parity, 22233 | 23.1° S, grassland | 39 | 24 | 2 / 21 / 15 / 1 |
+| parity, 229911 | 35.2° S, temperate forest | 16 | 9 | 0 / 11 / 5 / 0 |
+
+**A full planet gives more places, not more storms per coast.** Average temperate east coasts stay quiet there too, so map edges were not the main reason. Cool sea and land on the way are. Both hemispheres still have temperate sites with a typhoon in most years, many in autumn. Nothing beyond the edge of a partial planet can form a storm.
+
+**Dips and oceans.** At 22–38° latitude, the ocean share 15° east of the deepest dips against 15° west was 9% and 0% on 11-dev north, 46% and 24% on 11-dev south, 73% and 58% on parity south, but 20% and 27% on parity north. Planetsmith bends its belts partly by high ground and partly at random, so a dip often has sea to its east but not always.
 
 **Autumn rain** on the same 16 moist east-coast tiles per belt as before, scheduled hours only:
 
 | Absolute belt | Front starts | Typhoon arrivals | Ordinary wet hours | Shared | Extra | Combined wet share |
 |---|---:|---:|---:|---:|---:|---:|
-| 28–30° | 0 | 13 | 4092 | 0 | 195 | 3.72% |
-| 30–32° | 1097 | 8 | 19330 | 0 | 125 | 16.89% |
-| 32–40° | 1155 | 40 | 18869 | 84 | 507 | 16.82% |
+| 28–30° | 0 | 25 | 4092 | 0 | 375 | 3.88% |
+| 30–32° | 1097 | 10 | 19330 | 1 | 152 | 16.91% |
+| 32–40° | 1155 | 44 | 18869 | 86 | 554 | 16.86% |
 
-Typhoons now add 0.1–0.4 points there, down from 1.6–2.3, because most of the earlier storms had crossed land. They do not soften the front edge at 30°. Retain Gate C tuning.
+Typhoons now add 0.1–0.5 points there, down from 1.6–2.3, because most of the earlier storms had crossed land. They do not soften the front edge at 30°. Retain Gate C tuning.

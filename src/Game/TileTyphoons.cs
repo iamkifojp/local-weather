@@ -60,6 +60,8 @@ internal static class TileTyphoons
             map = new(surface.AverageTileSize / surface.Radius * 180 / Math.PI);
             if (summer == null || winter == null) return;
             var saved = TileWindFactor.SavedTrack(track);
+            map.SetBelts(south: false, saved.North);
+            map.SetBelts(south: true, saved.South);
             // Nearest warm ocean to each 10 by 6 degree cell centre. Ascending ID breaks ties.
             for (int i = 0; i < surface.TilesCount && i < summer.Length && i < winter.Length; i++)
             {

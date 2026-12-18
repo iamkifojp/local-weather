@@ -3523,9 +3523,13 @@ Gate D approved, latest follow-ups present through `a35d386`, no open PRs or rec
 
 **Built.** [Model, numbers and measurements](docs/TYPHOON_OUTLOOK.md). Dormant and stateless as before. One read-only probe of three worlds, offline tuning on the saved data, then windowed `zsh .local/11a/run.sh 'all-dlcs|@typhoon-outlook|0'` passed 1/1 (`pickle-gymcb3k2`). Site 7 has 44 passages in 20 years.
 
-**For Gate E.** Temperate east coasts are quiet on the development worlds because of their geography and map edges. Check one on a full planet, or a world with open sea to the east, before judging autumn typhoons.
+**Dip pull and full planets · owner request · 19 December 2026.** Storms now tend to turn just east of a dip in Planetsmith's wind belts. The typhoon scenario passed again (`pickle-8jx5ljnd`). [Two full planets](docs/TYPHOON_OUTLOOK.md) were sampled in both hemispheres. Average temperate east coasts stay quiet there too, so map edges were not the main cause. Good temperate sites get a typhoon in most years, many in autumn.
 
-**Not tested.** Full-coverage planet, leaving and returning to a map, a save just before a warning, removal, live rain, Windows, holdout, full suite.
+**For Gate E.** Judge autumn typhoons at 11-dev 100% tile `272668` (north) and `94338` (south), not on the 50% fixtures. Decide whether average temperate coasts should get more.
+
+**For the setting tooltip, Workshop text and 11i.** By owner decision, advise generating 100% of the planet to experience its full climate, and suggest travelling by gravship to storm country. Say that it offers more oceans, coasts and both hemispheres. Do not promise more storms at a given coast. Mention that a larger planet may cost performance once measured.
+
+**Not tested.** Leaving and returning to a map, a save just before a warning, removal, live rain, Windows, holdout, full suite.
 
 **Next.** 11g-2, when the owner opens it.
 
