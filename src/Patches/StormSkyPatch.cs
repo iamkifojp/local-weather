@@ -14,42 +14,62 @@ namespace PlanetsmithLocalWeather;
 /// </summary>
 internal static class StormSkyPatch
 {
+    private static void ConfigureClonedOverlay(WeatherOverlayDualPanner overlay, float tileScale, Vector2 initOffset)
+    {
+        if (overlay.worldOverlayMat == null)
+            return;
+        Material cloned = new(overlay.worldOverlayMat);
+        if (Mathf.Abs(tileScale - 1f) > 0.01f)
+        {
+            cloned.mainTextureScale *= tileScale;
+            if (cloned.HasProperty("_MainTex2"))
+                cloned.SetTextureScale("_MainTex2", cloned.GetTextureScale("_MainTex2") * tileScale);
+        }
+        cloned.mainTextureOffset = initOffset;
+        overlay.worldOverlayMat = cloned;
+    }
+
     private sealed class OffsetFogOverlay : WeatherOverlay_Fog
     {
-        internal OffsetFogOverlay(float speedScale, Vector2 dir1, Vector2 dir2)
+        internal OffsetFogOverlay(float speedScale, Vector2 dir1, Vector2 dir2, float tileScale = 1f, Vector2 initOffset = default)
         {
             worldOverlayPanSpeed1 *= speedScale;
             worldOverlayPanSpeed2 *= speedScale;
             worldPanDir1 = dir1.normalized;
             worldPanDir2 = dir2.normalized;
+            ConfigureClonedOverlay(this, tileScale, initOffset);
         }
     }
 
     private sealed class OffsetSnowOverlay : WeatherOverlay_SnowHard
     {
-        internal OffsetSnowOverlay(float speedScale, Vector2 dir1, Vector2 dir2)
+        internal OffsetSnowOverlay(float speedScale, Vector2 dir1, Vector2 dir2, float tileScale = 1f, Vector2 initOffset = default)
         {
             worldOverlayPanSpeed1 *= speedScale;
             worldOverlayPanSpeed2 *= speedScale;
             worldPanDir1 = dir1.normalized;
             worldPanDir2 = dir2.normalized;
+            ConfigureClonedOverlay(this, tileScale, initOffset);
         }
     }
 
     private sealed class OffsetRainOverlay : WeatherOverlay_Rain
     {
-        internal OffsetRainOverlay(float speedScale, Vector2 dir1, Vector2 dir2)
+        internal OffsetRainOverlay(float speedScale, Vector2 dir1, Vector2 dir2, float tileScale = 1f, Vector2 initOffset = default)
         {
             worldOverlayPanSpeed1 *= speedScale;
             worldOverlayPanSpeed2 *= speedScale;
             worldPanDir1 = dir1.normalized;
             worldPanDir2 = dir2.normalized;
+            ConfigureClonedOverlay(this, tileScale, initOffset);
         }
     }
 
-    private static WeatherOverlay_Fog? mistOverlay1;
+    private static OffsetFogOverlay? mistOverlay1;
     private static OffsetFogOverlay? mistOverlay2;
     private static OffsetFogOverlay? mistOverlay3;
+    private static OffsetFogOverlay? dustSmoke1;
+    private static OffsetFogOverlay? dustSmoke2;
     private static OffsetFogOverlay? cloudShadowOverlay;
     private static OffsetSnowOverlay? snowOverlay1;
     private static OffsetSnowOverlay? snowOverlay2;
@@ -197,21 +217,23 @@ internal static class StormSkyPatch
             if (shouldTick)
                 lastOverlayTick = ticks;
 
+            float baseAlt = AltitudeLayer.Weather.AltitudeFor();
+
             // Draw the screen veil strictly beneath world weather overlays so blowing smoke and snow stay crisp on top.
             if (sample.ScreenVeilAlpha > 0f)
             {
                 veilMaterial ??= new Material(SolidColorMaterials.SimpleSolidColorMaterial(Color.white));
                 veilMaterial.color = new Color(sample.ScreenVeilColor.R, sample.ScreenVeilColor.G, sample.ScreenVeilColor.B, sample.ScreenVeilAlpha);
-                SkyOverlay.DrawScreenOverlay(veilMaterial, AltitudeLayer.Weather.AltitudeFor() - 0.01f);
+                SkyOverlay.DrawScreenOverlay(veilMaterial, baseAlt - 0.02f);
             }
 
             if (sample.DarkCloudAlpha > 0f)
             {
                 Color darkCol = new(sample.DarkCloudColor.R, sample.DarkCloudColor.G, sample.DarkCloudColor.B, sample.DarkCloudAlpha);
-                cloudShadowOverlay ??= new OffsetFogOverlay(3.6f, new Vector2(-0.9f, -0.4f), new Vector2(-0.7f, 0.7f));
+                cloudShadowOverlay ??= new OffsetFogOverlay(8f, new Vector2(-0.95f, -0.30f), new Vector2(-0.75f, 0.45f), 0.65f, new Vector2(0.37f, 0.61f));
                 if (shouldTick) cloudShadowOverlay.TickOverlay(___map, sample.DarkCloudAlpha);
                 cloudShadowOverlay.SetOverlayColor(darkCol);
-                cloudShadowOverlay.DrawOverlay(___map);
+                SkyOverlay.DrawWorldOverlay(___map, cloudShadowOverlay.worldOverlayMat, baseAlt - 0.008f);
             }
 
             if (sample.MistPasses > 0 && sample.MistAlpha > 0f)
@@ -219,32 +241,44 @@ internal static class StormSkyPatch
                 Color mistCol = new(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha);
                 if (sample.MistSpeedScale >= 2.5f && sample.MistPasses == 1)
                 {
-                    cloudShadowOverlay ??= new OffsetFogOverlay(3.6f, new Vector2(-0.9f, -0.4f), new Vector2(-0.7f, 0.7f));
+                    cloudShadowOverlay ??= new OffsetFogOverlay(8f, new Vector2(-0.95f, -0.30f), new Vector2(-0.75f, 0.45f), 0.65f, new Vector2(0.37f, 0.61f));
                     if (shouldTick) cloudShadowOverlay.TickOverlay(___map, sample.MistAlpha);
                     cloudShadowOverlay.SetOverlayColor(mistCol);
-                    cloudShadowOverlay.DrawOverlay(___map);
+                    SkyOverlay.DrawWorldOverlay(___map, cloudShadowOverlay.worldOverlayMat, baseAlt);
+                }
+                else if (sample.MistSpeedScale >= 2.5f && sample.MistPasses >= 2)
+                {
+                    dustSmoke1 ??= new OffsetFogOverlay(10f, new Vector2(-1f, -0.22f), new Vector2(-0.90f, 0.18f), 0.85f, new Vector2(0.13f, 0.29f));
+                    if (shouldTick) dustSmoke1.TickOverlay(___map, sample.MistAlpha);
+                    dustSmoke1.SetOverlayColor(mistCol);
+                    SkyOverlay.DrawWorldOverlay(___map, dustSmoke1.worldOverlayMat, baseAlt);
+
+                    dustSmoke2 ??= new OffsetFogOverlay(15f, new Vector2(-0.95f, 0.14f), new Vector2(-1f, -0.35f), 1.30f, new Vector2(0.67f, 0.43f));
+                    if (shouldTick) dustSmoke2.TickOverlay(___map, sample.MistAlpha);
+                    dustSmoke2.SetOverlayColor(mistCol);
+                    SkyOverlay.DrawWorldOverlay(___map, dustSmoke2.worldOverlayMat, baseAlt + 0.008f);
                 }
                 else
                 {
-                    mistOverlay1 ??= new WeatherOverlay_Fog();
+                    mistOverlay1 ??= new OffsetFogOverlay(1.2f, new Vector2(1f, 1f), new Vector2(1f, -1f), 0.90f, new Vector2(0.11f, 0.23f));
                     if (shouldTick) mistOverlay1.TickOverlay(___map, sample.MistAlpha);
                     mistOverlay1.SetOverlayColor(mistCol);
-                    mistOverlay1.DrawOverlay(___map);
+                    SkyOverlay.DrawWorldOverlay(___map, mistOverlay1.worldOverlayMat, baseAlt);
 
                     if (sample.MistPasses >= 2)
                     {
-                        mistOverlay2 ??= new OffsetFogOverlay(1.45f, new Vector2(-0.8f, 0.6f), new Vector2(0.6f, 0.8f));
+                        mistOverlay2 ??= new OffsetFogOverlay(1.8f, new Vector2(-0.8f, 0.6f), new Vector2(0.6f, 0.8f), 1.15f, new Vector2(0.53f, 0.17f));
                         if (shouldTick) mistOverlay2.TickOverlay(___map, sample.MistAlpha);
                         mistOverlay2.SetOverlayColor(mistCol);
-                        mistOverlay2.DrawOverlay(___map);
+                        SkyOverlay.DrawWorldOverlay(___map, mistOverlay2.worldOverlayMat, baseAlt + 0.008f);
                     }
 
                     if (sample.MistPasses >= 3)
                     {
-                        mistOverlay3 ??= new OffsetFogOverlay(2.15f, new Vector2(-1f, -0.2f), new Vector2(-0.6f, 0.8f));
+                        mistOverlay3 ??= new OffsetFogOverlay(2.4f, new Vector2(-1f, -0.2f), new Vector2(-0.6f, 0.8f), 1.40f, new Vector2(0.79f, 0.41f));
                         if (shouldTick) mistOverlay3.TickOverlay(___map, sample.MistAlpha);
                         mistOverlay3.SetOverlayColor(mistCol);
-                        mistOverlay3.DrawOverlay(___map);
+                        SkyOverlay.DrawWorldOverlay(___map, mistOverlay3.worldOverlayMat, baseAlt + 0.016f);
                     }
                 }
             }
@@ -253,42 +287,42 @@ internal static class StormSkyPatch
             {
                 Color snowCol = new(sample.Tint.Overlay.R, sample.Tint.Overlay.G, sample.Tint.Overlay.B,
                     Mathf.Clamp01(sample.Tint.BlendWeight * 1.4f));
-                snowOverlay1 ??= new OffsetSnowOverlay(1.30f, new Vector2(-0.68f, -1f), new Vector2(-0.32f, -1f));
+                snowOverlay1 ??= new OffsetSnowOverlay(1.30f, new Vector2(-0.68f, -1f), new Vector2(-0.32f, -1f), 0.88f, new Vector2(0.21f, 0.37f));
                 if (shouldTick) snowOverlay1.TickOverlay(___map, 1f);
                 snowOverlay1.SetOverlayColor(snowCol);
-                snowOverlay1.DrawOverlay(___map);
+                SkyOverlay.DrawWorldOverlay(___map, snowOverlay1.worldOverlayMat, baseAlt + 0.024f);
 
                 if (sample.ExtraSnowLayers >= 2)
                 {
-                    snowOverlay2 ??= new OffsetSnowOverlay(1.65f, new Vector2(-0.85f, -0.9f), new Vector2(-0.20f, -1f));
+                    snowOverlay2 ??= new OffsetSnowOverlay(1.65f, new Vector2(-0.85f, -0.9f), new Vector2(-0.20f, -1f), 1.14f, new Vector2(0.63f, 0.19f));
                     if (shouldTick) snowOverlay2.TickOverlay(___map, 1f);
                     snowOverlay2.SetOverlayColor(snowCol);
-                    snowOverlay2.DrawOverlay(___map);
+                    SkyOverlay.DrawWorldOverlay(___map, snowOverlay2.worldOverlayMat, baseAlt + 0.028f);
                 }
 
                 if (sample.ExtraSnowLayers >= 3)
                 {
-                    snowOverlay3 ??= new OffsetSnowOverlay(2.05f, new Vector2(-1f, -0.75f), new Vector2(-0.12f, -1f));
+                    snowOverlay3 ??= new OffsetSnowOverlay(2.05f, new Vector2(-1f, -0.75f), new Vector2(-0.12f, -1f), 1.36f, new Vector2(0.41f, 0.73f));
                     if (shouldTick) snowOverlay3.TickOverlay(___map, 1f);
                     snowOverlay3.SetOverlayColor(snowCol);
-                    snowOverlay3.DrawOverlay(___map);
+                    SkyOverlay.DrawWorldOverlay(___map, snowOverlay3.worldOverlayMat, baseAlt + 0.032f);
                 }
             }
 
             if (sample.ExtraRainLayers > 0 && sample.Tint.BlendWeight > 0f)
             {
                 Color rainCol = new(sample.Tint.Overlay.R, sample.Tint.Overlay.G, sample.Tint.Overlay.B, 0.85f);
-                rainOverlay1 ??= new OffsetRainOverlay(1.32f, new Vector2(-0.34f, -1f), new Vector2(-0.18f, -1f));
+                rainOverlay1 ??= new OffsetRainOverlay(1.32f, new Vector2(-0.34f, -1f), new Vector2(-0.18f, -1f), 0.90f, new Vector2(0.29f, 0.51f));
                 if (shouldTick) rainOverlay1.TickOverlay(___map, 1f);
                 rainOverlay1.SetOverlayColor(rainCol);
-                rainOverlay1.DrawOverlay(___map);
+                SkyOverlay.DrawWorldOverlay(___map, rainOverlay1.worldOverlayMat, baseAlt + 0.024f);
 
                 if (sample.ExtraRainLayers >= 2)
                 {
-                    rainOverlay2 ??= new OffsetRainOverlay(1.70f, new Vector2(-0.48f, -1f), new Vector2(-0.12f, -1f));
+                    rainOverlay2 ??= new OffsetRainOverlay(1.70f, new Vector2(-0.48f, -1f), new Vector2(-0.12f, -1f), 1.18f, new Vector2(0.71f, 0.13f));
                     if (shouldTick) rainOverlay2.TickOverlay(___map, 1f);
                     rainOverlay2.SetOverlayColor(rainCol);
-                    rainOverlay2.DrawOverlay(___map);
+                    SkyOverlay.DrawWorldOverlay(___map, rainOverlay2.worldOverlayMat, baseAlt + 0.028f);
                 }
             }
         }

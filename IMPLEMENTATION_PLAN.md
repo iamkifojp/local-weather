@@ -3381,7 +3381,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 8 reference-matched Sandstorm & Dust variants (`pickle-s90df9ho`).** Calibrated two dot-free biome variants under `StormType.Dust` (`ExtremeDesert` → fiery burnt-orange Sandstorm matching `sandstorm.mp4`; `Desert` → moody cool mauve-taupe Dust storm matching `duststorm.mp4`) using a lighter `0.14–0.16` `ScreenVeil` + fast dark cloud troughs (`DarkCloudAlpha`) + 2 bright billowing smoke passes. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-s90df9ho`: 1/1 passed, exit 0), and built the side-by-side reference comparison in `.local/11e/compare-snow-dust.html`.
 
-**Next.** Owner confirms Round 8 Sandstorm/Dust match in `.local/11e/compare-snow-dust.html`; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 9 overlay material-cloning fix (`pickle-u4zom1o5`).** Cloned `worldOverlayMat` per layer in `StormSkyPatch.cs` so stacked snow, rain, dark cloud and mist passes no longer overwrite RimWorld's shared static materials. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-u4zom1o5`: 1/1 passed, exit 0). Vanilla `FogOverlayWorld` remains too smooth for chunky billowing dust clouds; awaiting owner choice between keeping Odyssey's cloud layer (if separable from dots) or adding one small seamless cloud texture in `Mod/Textures/`.
+
+**Next.** Owner decides on dust cloud texture approach; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

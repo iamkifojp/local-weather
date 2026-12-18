@@ -250,16 +250,16 @@ internal static class StormPresentation
                 0.66f, 0.80f, 0.36f, new Rgb(0.08f, 0.05f, 0.12f), 0, 0, 1, 3.0f, 1.40f, 1.15f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
             // Calibrated to owner's sandstorm.mp4 (ExtremeDesert): fiery burnt-orange/copper + dark troughs + bright orange puffs
             StormType.Dust when isSandstormVariant => (
-                new Rgb(0.62f, 0.28f, 0.08f),
+                new Rgb(0.68f, 0.32f, 0.09f),
                 new Rgb(0.20f, 0.08f, 0.02f),
                 new Rgb(0.86f, 0.46f, 0.16f),
-                1.22f, 0.85f, 0.72f, new Rgb(0.90f, 0.48f, 0.16f), 0, 0, 2, 2.8f, 1.65f, 1.25f, 0.14f, new Rgb(0.28f, 0.11f, 0.02f), true, 0.50f, new Rgb(0.10f, 0.04f, 0.01f)),
+                1.22f, 0.85f, 0.85f, new Rgb(0.92f, 0.50f, 0.17f), 0, 0, 2, 2.8f, 1.65f, 1.25f, 0.14f, new Rgb(0.28f, 0.11f, 0.02f), true, 0.55f, new Rgb(0.10f, 0.04f, 0.01f)),
             // Calibrated to owner's duststorm.mp4 (Desert): moody cool dusty mauve-taupe + dark troughs + pale dusty-lavender puffs
             StormType.Dust => (
-                new Rgb(0.38f, 0.28f, 0.44f),
+                new Rgb(0.46f, 0.35f, 0.52f),
                 new Rgb(0.14f, 0.10f, 0.18f),
                 new Rgb(0.68f, 0.58f, 0.66f),
-                0.52f, 0.85f, 0.74f, new Rgb(0.76f, 0.64f, 0.74f), 0, 0, 2, 2.6f, 1.60f, 1.25f, 0.16f, new Rgb(0.16f, 0.12f, 0.18f), true, 0.52f, new Rgb(0.06f, 0.04f, 0.09f)),
+                0.52f, 0.85f, 0.85f, new Rgb(0.80f, 0.68f, 0.78f), 0, 0, 2, 2.6f, 1.60f, 1.25f, 0.16f, new Rgb(0.16f, 0.12f, 0.18f), true, 0.55f, new Rgb(0.06f, 0.04f, 0.09f)),
             _ => (new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), 1f, 0f, 0f, new Rgb(1f, 1f, 1f), 0, 0, 0, 1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
         };
 
