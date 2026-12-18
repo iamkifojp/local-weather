@@ -63,7 +63,9 @@ Measured on site `3` (`Rain` at midday 12:00, identical camera/weather/hour) in 
 
 ## Owner blind recognition test
 
-Open `.local/11e/blind-review.html` in a browser to review the 16 shuffled, unlabelled identical-camera stills (8 active ordinary storm families + 8 matched vanilla 10g controls at 13:00). The answer key is stored separately in `.local/11e/answer-key.txt`. Site `7` (typhoons) visual checks repeat after 11g.
+- **Round 1 (`pickle-pktdy7o3`, invalidated):** Owner reported that stills looked alike and that the bottom-right weather label was visible. Inspection confirmed three harness bugs (`thunder` captured at `stage = 1` clearing stage so it was untinted; `ScreenshotModeHandler.Active` was off so HUD/labels/toasts leaked; single paused stills hid precipitation motion) plus overly subtle tints against RimWorld's already-grey `Rain` and tan `Sandstorm` overlays. Owner still singled out `squall` (`clip-14`) as the darkest rain still.
+- **Round 2 (`pickle-tf9oppnx`):** Fixed all capture bugs (`ScreenshotModeHandler.Active = true`, `Messages.Clear()`, captures run before Eclipse/GrayPall/Lightning checks, real peak stage with `BlendWeight > 0.30` assertion, matching biome maps `3`/`4b`/`6`, 18-frame live motion bursts encoded to looping H.264 MP4s) and strengthened per-family colour-only palettes in [StormPresentation.cs](../src/Climate/StormPresentation.cs) (`CurSkyGlow` parity still `0.0000` diff).
+- Open `.local/11e/blind-review.html` in a browser to review the **13 HUD-free looping clips** (8 colour-only storms + 5 vanilla 10g controls at 13:00). The answer key is stored separately in `.local/11e/answer-key.txt`. Site `7` (typhoons) visual checks repeat after 11g.
 
 ## Not tested in this pass
 

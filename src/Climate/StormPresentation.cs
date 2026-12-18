@@ -155,54 +155,54 @@ internal static class StormPresentation
     private static (Rgb Sky, Rgb Shadow, Rgb Overlay, float Saturation, float BaseWeight) PaletteFor(StormType type) =>
         type switch
         {
-            // Deep indigo-slate convective storm
+            // Deep stormy indigo-violet convective thunderstorm
             StormType.Thunder => (
-                new Rgb(0.46f, 0.50f, 0.62f),
-                new Rgb(0.32f, 0.35f, 0.45f),
-                new Rgb(0.72f, 0.76f, 0.88f),
-                0.86f, 0.50f),
-            // Darker cold blue-green/steel gust front
+                new Rgb(0.30f, 0.32f, 0.56f),
+                new Rgb(0.18f, 0.20f, 0.38f),
+                new Rgb(0.62f, 0.68f, 0.96f),
+                0.85f, 0.72f),
+            // Ominous dark slate-green/teal gust front (darkest)
             StormType.Squall => (
-                new Rgb(0.38f, 0.48f, 0.52f),
-                new Rgb(0.26f, 0.34f, 0.38f),
-                new Rgb(0.68f, 0.78f, 0.82f),
-                0.80f, 0.58f),
-            // Humid heavy teal-grey monsoon canopy
+                new Rgb(0.22f, 0.38f, 0.36f),
+                new Rgb(0.14f, 0.24f, 0.24f),
+                new Rgb(0.58f, 0.80f, 0.78f),
+                0.76f, 0.78f),
+            // Heavy humid deep blue-teal tropical monsoon rain
             StormType.Monsoon => (
-                new Rgb(0.48f, 0.57f, 0.58f),
-                new Rgb(0.36f, 0.44f, 0.46f),
-                new Rgb(0.74f, 0.82f, 0.83f),
-                0.90f, 0.46f),
-            // Flat muted cool silver-grey marine front
+                new Rgb(0.34f, 0.52f, 0.58f),
+                new Rgb(0.22f, 0.36f, 0.42f),
+                new Rgb(0.68f, 0.88f, 0.92f),
+                1.05f, 0.66f),
+            // Flat, washed-out cold silver-grey marine overcast (heavily desaturated)
             StormType.Marine => (
-                new Rgb(0.58f, 0.61f, 0.65f),
-                new Rgb(0.46f, 0.49f, 0.53f),
-                new Rgb(0.80f, 0.82f, 0.86f),
-                0.78f, 0.44f),
-            // Soft cool pale steel-blue coastal snow (avoids harsh glare)
+                new Rgb(0.54f, 0.56f, 0.58f),
+                new Rgb(0.42f, 0.44f, 0.46f),
+                new Rgb(0.86f, 0.88f, 0.90f),
+                0.48f, 0.70f),
+            // Crisp bright cold icy-blue coastal sea-effect snow
             StormType.CoastalSnow => (
-                new Rgb(0.66f, 0.72f, 0.80f),
-                new Rgb(0.50f, 0.56f, 0.65f),
-                new Rgb(0.86f, 0.90f, 0.95f),
-                0.88f, 0.36f),
-            // Starker cold desaturated ice-grey inland blizzard/snow
+                new Rgb(0.56f, 0.74f, 0.94f),
+                new Rgb(0.36f, 0.52f, 0.72f),
+                new Rgb(0.86f, 0.94f, 1.00f),
+                0.95f, 0.64f),
+            // Stark dimmer desaturated lavender-slate inland whiteout
             StormType.InlandSnow => (
-                new Rgb(0.56f, 0.62f, 0.70f),
-                new Rgb(0.42f, 0.48f, 0.56f),
-                new Rgb(0.82f, 0.86f, 0.92f),
-                0.72f, 0.48f),
-            // Warm dusty amber-ochre dry lightning heat storm
+                new Rgb(0.46f, 0.46f, 0.58f),
+                new Rgb(0.32f, 0.32f, 0.44f),
+                new Rgb(0.82f, 0.82f, 0.90f),
+                0.52f, 0.70f),
+            // Dramatic smoky burnt-amber/copper dry lightning heat storm
             StormType.DryLightning => (
-                new Rgb(0.82f, 0.66f, 0.46f),
-                new Rgb(0.64f, 0.50f, 0.36f),
-                new Rgb(0.92f, 0.80f, 0.62f),
-                0.94f, 0.42f),
-            // Warm sandy terracotta-ochre dust haze
+                new Rgb(0.76f, 0.44f, 0.22f),
+                new Rgb(0.52f, 0.28f, 0.14f),
+                new Rgb(0.94f, 0.68f, 0.42f),
+                1.08f, 0.68f),
+            // Rich deep rusty terracotta/ochre dust haze
             StormType.Dust => (
-                new Rgb(0.86f, 0.68f, 0.48f),
-                new Rgb(0.68f, 0.52f, 0.36f),
-                new Rgb(0.94f, 0.80f, 0.60f),
-                0.90f, 0.48f),
+                new Rgb(0.86f, 0.52f, 0.24f),
+                new Rgb(0.60f, 0.34f, 0.16f),
+                new Rgb(0.98f, 0.74f, 0.46f),
+                1.12f, 0.72f),
             _ => (new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), 1f, 0f),
         };
 

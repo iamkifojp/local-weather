@@ -46,6 +46,8 @@ public static class StormPresentationSteps
         ScheduledWeather.ExtendedTrial = false;
         ScheduledWeather.PlanOverride = null;
         TileWindFactor.ClearOverride();
+        if (Find.ScreenshotModeHandler != null)
+            Find.ScreenshotModeHandler.Active = false;
     }
 
     [Then("I measure 11e wind lulls, gales and battery impact across the development sites", TimeoutSeconds = 300)]
@@ -249,7 +251,95 @@ public static class StormPresentationSteps
 
         Map site3 = Find.Maps.First(m => m.Tile.tileId == StormFixtureBaseline.DevSites.First(s => s.Code == "3").TileId);
         Map site4b = Find.Maps.First(m => m.Tile.tileId == StormFixtureBaseline.DevSites.First(s => s.Code == "4b").TileId);
+        Map site6 = Find.Maps.First(m => m.Tile.tileId == StormFixtureBaseline.DevSites.First(s => s.Code == "6").TileId);
         Map site1 = Find.Maps.First(m => m.Tile.tileId == StormFixtureBaseline.DevSites.First(s => s.Code == "1").TileId);
+
+        // 0. Capture HUD-free animated frame bursts BEFORE injecting Eclipse/GrayPall/Lightning
+        // so no condition toasts or leftover flashes contaminate the blind review clips.
+        string rawRoot = Path.GetFullPath(".local/11e/raw");
+        if (Directory.Exists(rawRoot))
+            Directory.Delete(rawRoot, recursive: true);
+        Directory.CreateDirectory(rawRoot);
+
+        (string Key, StormType? Type, int Stage, int StageCount, string WeatherDefName, StormWeather Weather, Map TargetMap, bool HeavyRain)[] captures =
+        [
+            ("ctrl-rain", null, 0, 1, "Rain", StormWeather.Rain, site3, false),
+            ("ctrl-thunder", null, 0, 1, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, false),
+            ("storm-thunder", StormType.Thunder, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true),
+            ("storm-squall", StormType.Squall, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true),
+            ("storm-monsoon", StormType.Monsoon, 1, 3, "Rain", StormWeather.Rain, site3, false),
+            ("storm-marine", StormType.Marine, 1, 3, "Rain", StormWeather.Rain, site3, false),
+            ("ctrl-snow", null, 0, 1, "SnowHard", StormWeather.SnowHard, site4b, false),
+            ("storm-coastal_snow", StormType.CoastalSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false),
+            ("storm-inland_snow", StormType.InlandSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false),
+            ("ctrl-dry_thunder", null, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false),
+            ("storm-dry_lightning", StormType.DryLightning, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false),
+            ("ctrl-dust", null, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false),
+            ("storm-dust", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false),
+        ];
+
+        var capturedShots = new List<string>();
+        bool prevScreenshotMode = Find.ScreenshotModeHandler.Active;
+        try
+        {
+            Messages.Clear();
+            Find.ScreenshotModeHandler.Active = true;
+            await ctx.WaitFrames(2);
+
+            foreach (var cap in captures)
+            {
+                WeatherDef? wdef = DefDatabase<WeatherDef>.GetNamedSilentFail(cap.WeatherDefName);
+                if (wdef == null || cap.WeatherDefName == "Clear") continue;
+
+                Current.Game.CurrentMap = cap.TargetMap;
+                SetLocalHour(cap.TargetMap, 13);
+                cap.TargetMap.weatherManager.curWeather = wdef;
+                cap.TargetMap.weatherManager.lastWeather = wdef;
+                cap.TargetMap.weatherManager.curWeatherAge = 5000;
+                Find.CameraDriver.JumpToCurrentMapLoc(cap.TargetMap.Center);
+                Find.CameraDriver.SetRootPosAndSize(cap.TargetMap.Center.ToVector3Shifted(), 22f);
+
+                StormPresentationState.Reset();
+                if (cap.Type is { } stormType)
+                {
+                    int tNow = GenTicks.TicksAbs;
+                    StormPresentationState.VisualTrialEnabled = true;
+                    StormPresentationState.VisualIntensity = 1f;
+                    StormPresentationState.DimmingTrialEnabled = false;
+                    StormPresentationState.HeavyRainTrialEnabled = cap.HeavyRain;
+                    StormPresentationState.EffectOverride = m => m == cap.TargetMap
+                        ? new ScheduledWeather.ActiveStormEffect(
+                            stormType, cap.Weather, cap.Stage, cap.StageCount, 0.85f,
+                            tNow - 10000, tNow + 10000, tNow - 5000, tNow + 5000,
+                            stormType is StormType.Marine or StormType.CoastalSnow)
+                        : null;
+                    float w = StormPresentationState.CurrentVisual(cap.TargetMap).Tint.BlendWeight;
+                    ctx.Assert(w > 0.30f, $"Capture {cap.Key} had weak/zero BlendWeight {w}");
+                }
+
+                cap.TargetMap.skyManager.SkyManagerUpdate();
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+                await ctx.WaitFrames(2);
+
+                string shotDir = Path.Combine(rawRoot, cap.Key);
+                Directory.CreateDirectory(shotDir);
+                for (int f = 0; f < 18; f++)
+                {
+                    cap.TargetMap.skyManager.SkyManagerUpdate();
+                    ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"f{f:00}.png"));
+                    await ctx.WaitFrames(2);
+                }
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+                await ctx.WaitFrames(3);
+                capturedShots.Add(cap.Key);
+            }
+        }
+        finally
+        {
+            Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+            Find.ScreenshotModeHandler.Active = prevScreenshotMode;
+            StormPresentationState.Reset();
+        }
 
         // Ensure site3 is current map and paused at midday for deterministic comparisons.
         Current.Game.CurrentMap = site3;
@@ -442,58 +532,6 @@ public static class StormPresentationSteps
         sw.Stop();
         double activeNs = sw.Elapsed.TotalNanoseconds / 5000.0;
         long activeAlloc = GC.GetAllocatedBytesForCurrentThread() - allocBeforeActive;
-
-        // 8. Blind-test identical-camera captures (8 active ordinary families + matched vanilla controls)
-        StormPresentationState.Reset();
-        Current.Game.CurrentMap = site3;
-        SetLocalHour(site3, 13);
-        Find.CameraDriver.JumpToCurrentMapLoc(openCell);
-        await ctx.WaitFrames(2);
-
-        (string Key, StormType Type, string WeatherDefName, StormWeather Weather, Map TargetMap)[] captures =
-        [
-            ("thunder", StormType.Thunder, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3),
-            ("squall", StormType.Squall, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3),
-            ("monsoon", StormType.Monsoon, "Rain", StormWeather.Rain, site3),
-            ("marine", StormType.Marine, "Rain", StormWeather.Rain, site3),
-            ("coastal_snow", StormType.CoastalSnow, "SnowHard", StormWeather.SnowHard, site4b),
-            ("inland_snow", StormType.InlandSnow, "SnowHard", StormWeather.SnowHard, site4b),
-            ("dry_lightning", StormType.DryLightning, "DryThunderstorm", StormWeather.DryThunderstorm, site3),
-            ("dust", StormType.Dust, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site3),
-        ];
-
-        var capturedShots = new List<string>();
-        foreach (var cap in captures)
-        {
-            WeatherDef? wdef = DefDatabase<WeatherDef>.GetNamedSilentFail(cap.WeatherDefName);
-            if (wdef == null || cap.WeatherDefName == "Clear") continue;
-            Current.Game.CurrentMap = cap.TargetMap;
-            SetLocalHour(cap.TargetMap, 13);
-            cap.TargetMap.weatherManager.curWeather = wdef;
-            cap.TargetMap.weatherManager.lastWeather = wdef;
-            cap.TargetMap.weatherManager.curWeatherAge = 5000;
-            Find.CameraDriver.JumpToCurrentMapLoc(cap.TargetMap.Center);
-
-            // Vanilla control
-            StormPresentationState.Reset();
-            cap.TargetMap.skyManager.SkyManagerUpdate();
-            await ctx.WaitFrames(2);
-            await ui.TakeScreenshot(ctx, $"11e-ctrl-{cap.Key}");
-            capturedShots.Add($"11e-ctrl-{cap.Key}");
-
-            // Colour-only peak
-            int tNow = GenTicks.TicksAbs;
-            StormPresentationState.VisualTrialEnabled = true;
-            StormPresentationState.VisualIntensity = 1f;
-            StormPresentationState.DimmingTrialEnabled = false;
-            StormPresentationState.EffectOverride = m => m == cap.TargetMap
-                ? new ScheduledWeather.ActiveStormEffect(cap.Type, cap.Weather, 1, 3, 0.85f, tNow - 10000, tNow + 10000, tNow - 5000, tNow + 5000, cap.Type is StormType.Marine or StormType.CoastalSnow)
-                : null;
-            cap.TargetMap.skyManager.SkyManagerUpdate();
-            await ctx.WaitFrames(2);
-            await ui.TakeScreenshot(ctx, $"11e-storm-{cap.Key}");
-            capturedShots.Add($"11e-storm-{cap.Key}");
-        }
 
         StormPresentationState.Reset();
         solar.Destroy();

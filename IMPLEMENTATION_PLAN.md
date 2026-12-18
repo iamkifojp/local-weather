@@ -3367,7 +3367,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Not tested.** Live DBH/VFE Power run, Core-only sky run, typhoon site `7` visuals (repeat after 11g), Windows, full suite.
 
-**Next.** Codex reviews 11e; owner takes the blind visual test in `.local/11e/blind-review.html` (answer key in `.local/11e/answer-key.txt`). Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 2 visual retune (`pickle-tf9oppnx`).** Owner Round 1 review was invalidated by three harness bugs (HUD/weather label visible, `thunder` captured on `stage = 1` clearing stage, paused stills) and overly subtle tints. Retuned `StormPresentation.PaletteFor` for stronger hue/value separation (colour-only `CurSkyGlow` parity unchanged), fixed `StormPresentationSteps.cs` (`ScreenshotModeHandler.Active = true`, matching biomes `3`/`4b`/`6`, real peak stage asserted `BlendWeight > 0.30`, 18-frame live bursts encoded to 13 HUD-free looping MP4s), re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-tf9oppnx`: 1/1 passed, exit 0), and rebuilt `.local/11e/blind-review.html`.
+
+**Next.** Codex reviews 11e; owner takes the Round 2 blind visual test in `.local/11e/blind-review.html` (answer key in `.local/11e/answer-key.txt`). Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
