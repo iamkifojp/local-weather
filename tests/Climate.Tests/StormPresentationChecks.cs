@@ -69,8 +69,11 @@ internal static class StormPresentationChecks
 
         var coastal = StormPresentation.EvaluateVisual(StormType.CoastalSnow, StormWeather.SnowHard, 0.8f, 1f, 1f, true, false, false);
         var inland = StormPresentation.EvaluateVisual(StormType.InlandSnow, StormWeather.SnowHard, 0.8f, 1f, 1f, true, false, false);
+        var monsoon = StormPresentation.EvaluateVisual(StormType.Monsoon, StormWeather.Rain, 0.8f, 1f, 1f, true, false, false);
         var thunder = StormPresentation.EvaluateVisual(StormType.Thunder, StormWeather.RainyThunderstorm, 0.8f, 1f, 1f, true, false, false);
         Assert(inland.MistAlpha > coastal.MistAlpha && coastal.MistAlpha > 0f, "inland snow mist > coastal snow mist > 0");
+        Assert(coastal.ExtraSnowLayers == 1 && inland.ExtraSnowLayers == 2, "stacked snow layers");
+        Assert(monsoon.ExtraRainLayers == 1 && dimOnly.ExtraSnowLayers == 0 && dimOnly.ExtraRainLayers == 0, "stacked rain layers");
         Assert(thunder.MistAlpha == 0f, "thunder has no mist overlay");
     }
 

@@ -3371,7 +3371,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 3 visual retune (`pickle-s6izjpw3`).** Owner Round 2 review scored 5/6 (83%) storm-vs-ordinary on rain (6/13 overall, 4/13 exact family) and requested: misty whiteout filter on snow, darker bluish thunderstorm, greenish marine rain, dark purple/blue/green storm palette, less-yellow dust, and visible lightning flashes in the loop. Added dormant `WeatherOverlay_Fog` mist rendering in `StormSkyPatch.cs`, retuned `StormPresentation.cs`, added real `WeatherEvent_LightningFlash` in 24-frame (2.0 s) bursts on both storm and vanilla thunder/dry-thunder controls, re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-s6izjpw3`: 1/1 passed, exit 0), and rebuilt `.local/11e/blind-review.html`.
 
-**Next.** Codex reviews 11e; owner takes the Round 3 blind visual test in `.local/11e/blind-review.html` (answer key in `.local/11e/answer-key.txt`). Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 4 visual retune (`pickle-j8cnk20r`).** Owner Round 3 review scored **9/10 (90%)** storm-vs-vanilla on non-snow clips and requested 2×/3× falling snow with whiter whiteout, darker reddish-brown dust, and heavier monsoon. Added stacked offset `WeatherOverlay_SnowHard` / `WeatherOverlay_Rain` and double mist passes in `StormSkyPatch.cs`, retuned `CoastalSnow`/`InlandSnow`/`Dust`/`Monsoon` in `StormPresentation.cs`, re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-j8cnk20r`: 1/1 passed, exit 0 after 1 `TryPlan` startup flake `pickle-hbyowvbw`), and rebuilt `.local/11e/blind-review.html`.
+
+**Next.** Codex reviews 11e; owner takes the Round 4 blind visual test in `.local/11e/blind-review.html` (answer key in `.local/11e/answer-key.txt`). Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

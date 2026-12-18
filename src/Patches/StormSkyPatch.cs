@@ -14,8 +14,45 @@ namespace PlanetsmithLocalWeather;
 /// </summary>
 internal static class StormSkyPatch
 {
-    private static WeatherOverlay_Fog? mistOverlay;
-    private static int lastMistTick = -1;
+    private sealed class OffsetFogOverlay : WeatherOverlay_Fog
+    {
+        internal OffsetFogOverlay(float speedScale, Vector2 dir1, Vector2 dir2)
+        {
+            worldOverlayPanSpeed1 *= speedScale;
+            worldOverlayPanSpeed2 *= speedScale;
+            worldPanDir1 = dir1.normalized;
+            worldPanDir2 = dir2.normalized;
+        }
+    }
+
+    private sealed class OffsetSnowOverlay : WeatherOverlay_SnowHard
+    {
+        internal OffsetSnowOverlay(float speedScale, Vector2 dir1, Vector2 dir2)
+        {
+            worldOverlayPanSpeed1 *= speedScale;
+            worldOverlayPanSpeed2 *= speedScale;
+            worldPanDir1 = dir1.normalized;
+            worldPanDir2 = dir2.normalized;
+        }
+    }
+
+    private sealed class OffsetRainOverlay : WeatherOverlay_Rain
+    {
+        internal OffsetRainOverlay(float speedScale, Vector2 dir1, Vector2 dir2)
+        {
+            worldOverlayPanSpeed1 *= speedScale;
+            worldOverlayPanSpeed2 *= speedScale;
+            worldPanDir1 = dir1.normalized;
+            worldPanDir2 = dir2.normalized;
+        }
+    }
+
+    private static WeatherOverlay_Fog? mistOverlay1;
+    private static OffsetFogOverlay? mistOverlay2;
+    private static OffsetSnowOverlay? snowOverlay1;
+    private static OffsetSnowOverlay? snowOverlay2;
+    private static OffsetRainOverlay? rainOverlay1;
+    private static int lastOverlayTick = -1;
 
     /// <summary>False if the game's methods could not be patched, or if the patch failed while running.</summary>
     internal static bool IsActive { get; private set; }
@@ -120,18 +157,57 @@ internal static class StormSkyPatch
                 return;
 
             StormVisualSample sample = StormPresentationState.CurrentVisual(___map);
-            if (sample.MistAlpha <= 0f)
+            if (sample.MistPasses <= 0 && sample.ExtraSnowLayers <= 0 && sample.ExtraRainLayers <= 0)
                 return;
 
-            mistOverlay ??= new WeatherOverlay_Fog();
             int ticks = Find.TickManager.TicksGame;
-            if (ticks != lastMistTick)
+            bool shouldTick = ticks != lastOverlayTick;
+            if (shouldTick)
+                lastOverlayTick = ticks;
+
+            if (sample.MistPasses > 0 && sample.MistAlpha > 0f)
             {
-                lastMistTick = ticks;
-                mistOverlay.TickOverlay(___map, sample.MistAlpha);
+                Color mistCol = new(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha);
+                mistOverlay1 ??= new WeatherOverlay_Fog();
+                if (shouldTick) mistOverlay1.TickOverlay(___map, sample.MistAlpha);
+                mistOverlay1.SetOverlayColor(mistCol);
+                mistOverlay1.DrawOverlay(___map);
+
+                if (sample.MistPasses >= 2)
+                {
+                    mistOverlay2 ??= new OffsetFogOverlay(1.45f, new Vector2(-0.8f, 0.6f), new Vector2(0.6f, 0.8f));
+                    if (shouldTick) mistOverlay2.TickOverlay(___map, sample.MistAlpha);
+                    mistOverlay2.SetOverlayColor(mistCol);
+                    mistOverlay2.DrawOverlay(___map);
+                }
             }
-            mistOverlay.SetOverlayColor(new Color(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha));
-            mistOverlay.DrawOverlay(___map);
+
+            if (sample.ExtraSnowLayers > 0 && sample.Tint.BlendWeight > 0f)
+            {
+                Color snowCol = new(sample.Tint.Overlay.R, sample.Tint.Overlay.G, sample.Tint.Overlay.B,
+                    Mathf.Clamp01(sample.Tint.BlendWeight * 1.4f));
+                snowOverlay1 ??= new OffsetSnowOverlay(1.30f, new Vector2(-0.68f, -1f), new Vector2(-0.32f, -1f));
+                if (shouldTick) snowOverlay1.TickOverlay(___map, 1f);
+                snowOverlay1.SetOverlayColor(snowCol);
+                snowOverlay1.DrawOverlay(___map);
+
+                if (sample.ExtraSnowLayers >= 2)
+                {
+                    snowOverlay2 ??= new OffsetSnowOverlay(1.65f, new Vector2(-0.85f, -0.9f), new Vector2(-0.20f, -1f));
+                    if (shouldTick) snowOverlay2.TickOverlay(___map, 1f);
+                    snowOverlay2.SetOverlayColor(snowCol);
+                    snowOverlay2.DrawOverlay(___map);
+                }
+            }
+
+            if (sample.ExtraRainLayers > 0 && sample.Tint.BlendWeight > 0f)
+            {
+                Color rainCol = new(sample.Tint.Overlay.R, sample.Tint.Overlay.G, sample.Tint.Overlay.B, 0.85f);
+                rainOverlay1 ??= new OffsetRainOverlay(1.32f, new Vector2(-0.34f, -1f), new Vector2(-0.18f, -1f));
+                if (shouldTick) rainOverlay1.TickOverlay(___map, 1f);
+                rainOverlay1.SetOverlayColor(rainCol);
+                rainOverlay1.DrawOverlay(___map);
+            }
         }
         catch (Exception exception)
         {
