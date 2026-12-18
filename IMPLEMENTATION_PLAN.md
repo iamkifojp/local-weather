@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (18 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e](#task-11-storm-roadmap) is next. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f measured](#flooding-11f) and awaiting Antigravity's review before Gate D. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -2208,7 +2208,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
 | 11d | Codex → Claude | **Accepted · 18 December 2026 · [Gate C approved](#gate-c-approved).** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision) · [Retune ready for Claude](#storm-retune-review) · [Snow bars](#snow-bars-review) · [Re-reviewed by Claude](#storm-retune-results), [owner set the autumn target](#autumn-storm-target) · [Autumn retune](#autumn-recheck), [target met](#autumn-results). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
 | 11e | Antigravity → Codex | **[Measured](#measured-11e) · [Five review findings addressed](#fixes-11e) · 19 December 2026.** Scope: `src/Climate/StormSchedule.cs`, `src/Climate/StormPresentation.cs`, `src/Game/ScheduledWeather.cs`, `src/Game/StormPresentationState.cs`, `src/Patches/WindSpeedPatch.cs`, `src/Patches/StormSkyPatch.cs`, `src/Bootstrap/LocalWeatherMod.cs`, `tests/Climate.Tests/`, `tests/Pickle.Steps/StormPresentationSteps.cs`, `Mod/Pickle/Features/storm-presentation.feature`, `docs/STORM_PRESENTATION.md`. Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
-| 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
+| 11f | Claude → Antigravity | **[Measured, ready for review](#flooding-11f) · 19 December 2026.** Scope: `StormFlood.cs`, `StormSchedule.cs`, `RiverFlood.cs`, `RiverFloodPatch.cs`, `StormStagePatch.cs`, `LocalWeatherMod.cs`, climate and Pickle flood tests, `docs/STORM_FLOODING.md`. Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
 | 11g-2 | Claude → Antigravity | Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
 | 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan) after Gate E. Owner reviews each combination before the tuning freeze. |
@@ -3437,6 +3437,25 @@ The owner deferred Windows to the release check. Gates A–C and approved peaks 
 - Windowed `zsh .local/wind/10g/run.sh 'vfepower|storm-equipment.feature|0'` passed 1/1 (`pickle-x6uwele0`). Live VFE output and DBH pump capacity followed the modified wind and caps. All three processes exited 0 without skips or flakes. No full suite, no new blind test, no Windows launch. Typhoon visuals still wait until 11g.
 
 **Next.** 11f is the next work group for Claude. Gate D follows the flood measurements. No Gate D decision is implied.
+
+<a id="flooding-11f"></a>
+#### 11f · Floodwater and river floods · ready for review · 19 December 2026 · Claude → Antigravity
+
+**Readiness.** Tasks 01–10, 12 and 11a–11d stay accepted with their recorded deferrals. No open PRs. For 11e, Claude reviewed Codex's test changes and matched all nine wind-table rows to the saved data, which closes that independent review. `storm-presentation.feature` was edited there and has not been rerun since.
+
+**Result.** [Floodwater and river floods](docs/STORM_FLOODING.md) has the rules, rates, measurements and gaps. Both switches are off by default. Scheduled Monsoon and Marine storms can start one river flood each, and random river floods follow the target map's own season. Both live scenarios passed (`pickle-dgts3rz3`, 2/2) after four launches that failed on the test itself. `StormSegment` gained a fixed flood tick. Episodes and draw order are unchanged.
+
+**For the reviewer.** Check the one-tick trigger, the replaced season test and its cleared per-tick answer, and the survey.
+
+**For Gate D, with the 11e choices.**
+1. Flood chance per storm: half, trial or double.
+2. Whether random river floods follow the region's season.
+3. Whether storm floods stay separate from the storyteller's 40-day clock, as built.
+4. Whether only player homes flood, as built.
+
+**For 11g.** Torrential rain covers the banks within 24 hours and then no river flood can start. Order the typhoon stages with that in mind.
+
+**Next.** Antigravity reviews 11f, then the owner decides Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

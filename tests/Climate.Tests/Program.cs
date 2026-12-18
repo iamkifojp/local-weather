@@ -38,10 +38,18 @@ if (args is ["storm-presentation"])
     Console.WriteLine("Storm presentation checks passed.");
     return 0;
 }
+if (args is ["storm-flood", ..])
+{
+    if (args.Length > 1) StormFloodChecks.Report(args[1]);
+    else StormFloodChecks.Check();
+    Console.WriteLine("Storm flood checks passed.");
+    return 0;
+}
 FamilyReplay.Check();
 StormChecks.Check();
 StormScheduleChecks.Check();
 StormPresentationChecks.Check();
+StormFloodChecks.Check();
 Share();
 Phase();
 RecordedSeasons();

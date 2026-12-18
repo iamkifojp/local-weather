@@ -21,11 +21,14 @@ internal readonly record struct StormStage(StormWeather Weather, int Ticks);
 internal sealed record StormEpisode(ulong Id, StormType Type, int Region, long Start, long End,
     double X, double Y, double Z, double CosRadius, float Roll, float Strength, StormStage[] Stages);
 
-/// <summary>The stage in effect from Start up to, but not including, End.</summary>
+/// <summary>
+/// The stage in effect from Start up to, but not including, End. Peak is the middle of the whole stage, before a
+/// stronger storm cuts it short, so it is the same however much of the calendar is in view.
+/// </summary>
 internal readonly record struct StormSegment(
     ulong Episode, int Stage, StormWeather Weather, long Start, long End,
     bool Coastal = false, StormType Type = default, float Strength = 0.5f,
-    long EpisodeStart = 0, long EpisodeEnd = 0, int StageCount = 1);
+    long EpisodeStart = 0, long EpisodeEnd = 0, int StageCount = 1, long Peak = 0);
 
 /// <summary>A point on the unit sphere. Y is north, as in the game.</summary>
 internal readonly record struct StormSite(double X, double Y, double Z)
@@ -257,6 +260,7 @@ internal static class StormSchedule
             end += best.Stages[++index].Ticks;
         }
         while (end <= tick);
+        long peak = start + (end - start) / 2;
         foreach (StormEpisode e in episodes)
         {
             if (ReferenceEquals(e, best) || !Outranks(e, best)) continue;
@@ -265,7 +269,7 @@ internal static class StormSchedule
         }
         return new(best.Id, index, best.Stages[index].Weather, start, end,
             best.Type is StormType.Marine or StormType.CoastalSnow,
-            best.Type, best.Strength, best.Start, best.End, best.Stages.Length);
+            best.Type, best.Strength, best.Start, best.End, best.Stages.Length, peak);
     }
 
     /// <summary>The first episode start after a tick, or the fallback when there is none.</summary>

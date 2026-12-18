@@ -92,7 +92,9 @@ internal static class StormStagePatch
         catch (Exception exception)
         {
             Disable(exception);
+            return;
         }
+        RiverFloodPatch.AfterStorms(___map);
     }
 
     private static void Disable(Exception exception)

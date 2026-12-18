@@ -76,7 +76,7 @@ internal static class FamilyReplay
         }
     }
 
-    private static List<StormEpisode> Plan(JsonElement row)
+    internal static List<StormEpisode> Plan(JsonElement row)
     {
         var inputs = StormChecks.Read(row);
         var site = StormSite.At(row.GetProperty("Longitude").GetDouble(), row.GetProperty("Latitude").GetDouble());
