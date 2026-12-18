@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Rainy-season storms in the dormant storm trial now [last longer when stronger](docs/STORM_SCHEDULE.md#monsoon-length), about 24 hours for weak ones and 37 for strong ones, with a longer heavy band. Afternoon thunderstorms are unchanged. Offline replays and one windowed long-storm scenario with a reload passed. Ordinary play is unchanged.
+
 - 19 December 2026 · Owner approved [Gate D](IMPLEMENTATION_PLAN.md#gate-d-storms). The dormant storm flood chance now follows each tile's moisture and the season. Storm wind uses its full range, and storm colours, heavier thunder rain and solar dimming will be on by default with off switches once settings arrive in 11i-1. Offline flood checks and the windowed trigger, season and reload scenario passed. Ordinary play is unchanged.
 
 - 19 December 2026 · Built and measured the dormant [11f flood trial](docs/STORM_FLOODING.md). Rainy-season storms and sea fronts can start Odyssey's own river flood, and random river floods can follow the region's season. Measured ordinary rain, torrential rain and river floods on two full-size river maps, including a reload. Offline climate checks and both windowed flood scenarios passed. Ordinary play is unchanged.

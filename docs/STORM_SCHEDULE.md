@@ -319,3 +319,34 @@ Twenty years per tile, same Core sample as before. Count thunder, marine, monsoo
 One boreal coast (105370, winter −26.69 °C, summer 7.61 °C) cooled through the rain window early and averaged 0.15 starts. The 28 coasts at 36.6–40° averaged 3.83. The 211 moist inland samples averaged 1.81. Autumn exceeded both spring and summer on 270/279 coasts. Spring stayed at 0.97 starts and summer rose from 1.28 to 1.37, with summer rain increasing 0.21 percentage points.
 
 Of 5,580 individual autumns, 279 had no starts. The 90th percentile was seven and the maximum 17. At hourly midpoints 43,163 of 360,757 hours with an active episode had overlapping episodes. The longest consecutive scheduled wet run within an autumn was 75 hours before map vetoes and local conversion to snow. The longest liquid run across all seasons in the nine Core site logs was 122.6 hours. The calendar counts precede any typhoon work.
+
+<a id="monsoon-length"></a>
+## Rainy-season storm length · 19 December 2026
+
+The owner asked for length to follow how a storm forms. Afternoon convection stays short. Stalled fronts and monsoon surges, both `Monsoon` episodes, now last longer when stronger. Trial only, off in ordinary play.
+
+| Part | Before, any strength | Weakest | Strongest |
+|---|---:|---:|---:|
+| First rain | 6–14.4 h | 4–8.8 h | 8.8–12.8 h |
+| Heavy band | 2.4–4.8 h | 2–4 h | 8–12 h |
+| Last rain | 9.6–24 h | 7.2–16 h | 13.6–23.2 h |
+| Whole storm | 18–43.2 h | 13.2–28.8 h | 30.4–48 h |
+
+Ranges move evenly with strength. Episode IDs, starts, places and strengths are unchanged. Two days stays the maximum, so the calendar still looks back far enough.
+
+Thirty-year offline replay, same episodes before and after, all DLC:
+
+| Site | Weak, middle, strong third: mean whole storm | Mean heavy band | Rain h/y | Thunder h/y | Storm floods a year |
+|---|---|---|---:|---:|---:|
+| 2 before | 31.4 / 31.1 / 31.9 h | 3.6 / 3.7 / 3.8 h | 131.6 | 3.7 | 1.17 |
+| 2 after | 24.5 / 30.3 / 37.2 h | 4.2 / 6.6 / 9.2 h | 126.2 | 6.8 | 1.13 |
+| 7 before | 30.5 / 30.9 / 30.2 h | 3.8 / 3.7 / 3.8 h | 36.9 | 46.8 | 0.33 |
+| 7 after | 24.1 / 30.5 / 37.4 h | 4.4 / 6.7 / 9.6 h | 34.1 | 48.6 | 0.33 |
+
+Every other site is identical. Rain plus thunder falls 1.7% at site 2 and 1.2% at site 7.
+
+**Limit.** The biome's own odds still choose thunder or plain rain for the heavy band. It was thunder in 32 of 105 storms at site 2 and 15 of 38 at site 7. In the rest the band is ordinary rain, with nothing to set it apart on screen.
+
+**Evidence.** Offline `families` and `storm-flood` replays passed, with new length checks. Windowed `zsh .local/11a/run.sh 'all-dlcs|@long-storm|0'` passed 1/1 (`pickle-ga871a_9`). It found a strength 0.75 storm on site 2's real calendar with 10.2, 7.8 and 18.8 hour bands, skipped through the quiet parts, saved and reloaded in the heavy band, finished on time and flooded once. Before and after output is in `.local/11d-length`.
+
+**Not tested.** The default `Climate.Tests` run, `storm-families` and its annual rain check, `storm-schedule`, Core, the multi-world season survey above, and wind, power and dimming over longer storms.

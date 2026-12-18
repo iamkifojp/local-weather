@@ -36,14 +36,14 @@ The seasonal columns give the chance that a storm of average strength floods. A 
 
 | Site | Moisture | Summer | Autumn | Winter | Spring | Floods a year | Time flooded |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 2 | 1.60 | 39% | 9% | 3% | 30% | 1.17 | 18% |
+| 2 | 1.60 | 39% | 10% | 3% | 30% | 1.13 | 17% |
 | 3 | 3.00 | 6% | 13% | 6% | 6% | 0.67 | 10% |
 | 4a | 3.00 | 6% | 11% | — | 14% | 0.37 | 6% |
 | 4b | 3.00 | — | 14% | — | — | 0.03 | 0% |
-| 7, before typhoons | 1.36 | 34% | 25% | — | 22% | 0.33 | 5% |
+| 7, before typhoons | 1.36 | 33% | 24% | — | 22% | 0.33 | 5% |
 | 1, 5, 6, 8 | 0.10–2.04 | — | — | — | — | 0 | 0% |
 
-Years differ. Site 2 had 4 years without a storm flood, 17 with one and 9 with two. Site 1 is wet but has no Monsoon or Marine storms, so it gets no storm floods.
+Years differ. Site 2 had 4 years without a storm flood, 18 with one and 8 with two. These figures include [rainy-season length following strength](STORM_SCHEDULE.md#monsoon-length). Site 1 is wet but has no Monsoon or Marine storms, so it gets no storm floods.
 
 ## Season of random river floods
 
@@ -81,4 +81,4 @@ Two 250 × 250 river maps. Hours are in-game and sampled every four. Percentages
 - `zsh .local/11a/run.sh 'all-dlcs|river-flood.feature|0'` passed 2/2, exit 0 (`pickle-dgts3rz3`). Data in `.local/11f/season.json` and `.local/11f/floods.json`.
 - Four earlier launches failed on the test itself: a staged storm skipped by an already planned calendar (`pickle-jjfd8nis`), a count of all letters (`pickle-vbqcdwem`), an exact water count across a reload (`pickle-iny0ofg0`), and torrential rain assumed to outlast a scheduled storm (`pickle-kzce4nfi`).
 
-**Not tested.** Core-only launch with the new hook, Windows, existing storm features after the calendar gained its flood tick, natural storm floods over a full year of play, a live Marine flood, one storm flooding two colonies, a live snowmelt incident, torrential rain arriving during a river flood, freezing during a flood, losses to buildings or crops, and the Workshop scene. Site 7 repeats after typhoons in 11g.
+**Not tested.** Core-only launch with the new hook, Windows, existing storm features after the calendar gained its flood tick, natural storm floods over a full year of play (one natural storm is [tested](STORM_SCHEDULE.md#monsoon-length)), a live Marine flood, one storm flooding two colonies, a live snowmelt incident, torrential rain arriving during a river flood, freezing during a flood, losses to buildings or crops, and the Workshop scene. Site 7 repeats after typhoons in 11g.

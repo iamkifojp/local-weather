@@ -160,7 +160,7 @@ internal static class StormSchedule
                         if (centre.Dot(site) < cos)
                             continue;
                         float roll = (float)draw.Next(), strength = (float)draw.Next();
-                        long start = Timetable(family.Type, day * Day - offset, ref draw, out StormStage[] stages);
+                        long start = Timetable(family.Type, strength, day * Day - offset, ref draw, out StormStage[] stages);
                         if (family.Type == StormType.Monsoon)
                             roll /= MonsoonStrength(worldSeed, region, day);
                         if (trial && family.Type == StormType.Thunder)
@@ -208,7 +208,7 @@ internal static class StormSchedule
         return (e.Id >> 11) * (1.0 / (1UL << 53)) * (r + t) < t ? StormWeather.RainyThunderstorm : StormWeather.Rain;
     }
 
-    private static long Timetable(StormType type, long localMidnight, ref Draws draw, out StormStage[] stages)
+    private static long Timetable(StormType type, float strength, long localMidnight, ref Draws draw, out StormStage[] stages)
     {
         if (type == StormType.Thunder)
         {
@@ -221,8 +221,11 @@ internal static class StormSchedule
         stages = type switch
         {
             StormType.Settled => [new(StormWeather.Clear, draw.Ticks(2 * Day, 5 * Day))],
-            StormType.Monsoon => [new(StormWeather.Rain, draw.Ticks(15000, 36000)),
-                new(StormWeather.RainyThunderstorm, draw.Ticks(6000, 12000)), new(StormWeather.Rain, draw.Ticks(24000, 60000))],
+            // A stalled front or monsoon surge lasts as long as its supply. Weak ones pass in 13–29 hours with a
+            // 2–4 hour heavy band, the strongest hold for 32–48 hours with 8–12 heavy. The mean stays near 30 hours.
+            StormType.Monsoon => [new(StormWeather.Rain, draw.Ticks(Scale(10000, 22000), Scale(22000, 32000))),
+                new(StormWeather.RainyThunderstorm, draw.Ticks(Scale(5000, 20000), Scale(10000, 30000))),
+                new(StormWeather.Rain, draw.Ticks(Scale(18000, 34000), Scale(40000, 58000)))],
             StormType.Marine => [new(StormWeather.FoggyRain, draw.Ticks(5000, 12000)),
                 new(StormWeather.Rain, draw.Ticks(18000, 36000)), new(StormWeather.FoggyRain, draw.Ticks(5000, 12000))],
             StormType.CoastalSnow => [new(StormWeather.SnowGentle, draw.Ticks(5000, 14000)),
@@ -237,6 +240,8 @@ internal static class StormSchedule
             _ => throw new ArgumentOutOfRangeException(nameof(type))
         };
         return onset;
+
+        int Scale(int weak, int strong) => (int)(weak + (strong - weak) * (double)strength);
     }
 
     /// <summary>

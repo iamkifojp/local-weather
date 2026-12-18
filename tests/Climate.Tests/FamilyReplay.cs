@@ -59,6 +59,12 @@ internal static class FamilyReplay
         {
             Require(e.Stages.All(s => s.Ticks > 0) && e.End - e.Start == e.Stages.Sum(s => s.Ticks)
                 && e.End - e.Start <= StormSchedule.MaximumSpan, "invalid stage lengths");
+            if (e.Type == StormType.Monsoon)
+                Require(e.End - e.Start is >= 33000 and <= 2 * Day && e.Stages[1].Ticks is >= 5000 and <= 30000 &&
+                    (e.Strength < .9f || e.Stages[1].Ticks >= 18500) && (e.Strength > .1f || e.Stages[1].Ticks <= 12000),
+                    "monsoon length follows strength");
+            if (e.Type == StormType.Thunder)
+                Require(e.Stages[0].Ticks is >= 6000 and <= 12000, "afternoon thunder stays short");
             if (e.Type == StormType.Squall)
             {
                 long local = e.Start + (long)Math.Round(StormSchedule.ReferenceLongitude(e.Region) / 360 * Day);
@@ -170,6 +176,15 @@ internal static class FamilyReplay
                     Require(result.OrderBy(p => p.Key).SequenceEqual((factor == 1 ? baseline : mixed).OrderBy(p => p.Key)),
                         $"reload hours {code} F={factor}");
                 }
+                var monsoons = episodes.Where(e => e.Type == StormType.Monsoon).ToList();
+                if (monsoons.Count > 0)
+                    Console.WriteLine($"{profile} {code} monsoon by strength: " + string.Join(" | ", Enumerable.Range(0, 3).Select(i =>
+                    {
+                        var g = monsoons.Where(e => Math.Min(2, (int)(e.Strength * 3)) == i).ToList();
+                        return g.Count == 0 ? "none" : $"{g.Count}: total {g.Average(e => (e.End - e.Start) / 2500.0):F1} h (max {g.Max(e => (e.End - e.Start) / 2500.0):F1}), " +
+                            $"heavy {g.Average(e => e.Stages[1].Ticks / 2500.0):F1} h (max {g.Max(e => e.Stages[1].Ticks / 2500.0):F1}), " +
+                            $"thunder in {g.Count(e => Resolve(e, 1, weights, 1) == RainyThunderstorm)}";
+                    })));
                 Require(profile != "core" || !(baseline.ContainsKey(Blizzard) || baseline.ContainsKey(Sandstorm)), "DLC leak");
                 Console.WriteLine($"{profile} {code} " + string.Join(" ", episodes.GroupBy(e => e.Type).Select(g => $"{g.Key}={g.Count()}")) +
                     " h/y " + string.Join(" ", baseline.Select(p => $"{p.Key}={p.Value / (2500.0 * Years):F2}")) +

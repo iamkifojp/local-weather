@@ -3486,7 +3486,7 @@ The owner deferred Windows to the release check. Gates A–C and approved peaks 
 
 | Choice | Decision |
 |---|---|
-| Storm flood chance | Approach approved: follows the tile's moisture and the season, at the owner's request. Numbers await the owner's confirmation. [Formula and rates](docs/STORM_FLOODING.md#flood-chance-from-moisture-and-season) |
+| Storm flood chance | Approach approved: follows the tile's moisture and the season, at the owner's request. Owner accepted the numbers on 19 December after comparing sites with places on Earth. [Formula and rates](docs/STORM_FLOODING.md#flood-chance-from-moisture-and-season) |
 | Random river floods | Follow the target map's own season |
 | Storyteller's 40-day gap | Storm floods stay separate from it |
 | Where storms flood | Player homes only |
@@ -3499,6 +3499,9 @@ The owner deferred Windows to the release check. Gates A–C and approved peaks 
 **For 11i-1.** Build the settings with these defaults. All storm switches stay off in normal play until then.
 
 **Carried forward.** Site 7 rechecks floods and visuals after 11g. The edited `storm-presentation.feature` has not been rerun. Windows waits for the release check.
+
+<a id="monsoon-length-decision"></a>
+**Owner follow-up · 19 December 2026.** Storm length follows how the storm forms. Afternoon thunderstorms stay short. Rainy-season storms, meaning stalled fronts and monsoon surges, last longer when stronger, with an 8–12 hour heavy band at full strength. [Built and measured](docs/STORM_SCHEDULE.md#monsoon-length) in `StormSchedule.cs`, trial only. Rain plus thunder moved under 2% offline, so the Gate C balance is expected to hold. The live annual rain check has not been repeated. 11g-1 should balance typhoons against these lengths, and the 11i-1 review covers this change too.
 
 **Next · Codex.** 11g-1, when the owner opens it.
 

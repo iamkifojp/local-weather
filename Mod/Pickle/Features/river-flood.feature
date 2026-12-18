@@ -15,3 +15,11 @@ Feature: Task 11f floodwater and river floods
     Given the river flood colonies are ready
     Then I measure ordinary rain, torrential rain and river floods
     And no errors were logged
+
+  @river-flood @storm-schedule @long-storm
+  Scenario: A strong rainy season storm runs its full length and floods once through a reload
+    Given the river flood colonies are ready
+    When a strong rainy season storm reaches its heavy band
+    And I save and reload
+    Then the long storm finishes on time with the same flood
+    And no errors were logged
