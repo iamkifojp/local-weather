@@ -35,6 +35,7 @@ if (args is ["families", var fixtures])
 FamilyReplay.Check();
 StormChecks.Check();
 StormScheduleChecks.Check();
+StormPresentationChecks.Check();
 Share();
 Phase();
 RecordedSeasons();

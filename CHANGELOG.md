@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 18 December 2026 · Completed [Task 11e](docs/STORM_PRESENTATION.md) dormant presentation trial (wind lulls/gales, per-family sky colour tints, optional functional dimming, and optional heavier thunder rain ambience; all switches default off, gameplay unchanged). Measured 5-year paired wind/battery impact across all 9 development sites (including all 6 southern roles), verified exact `CurSkyGlow`/solar/crop-light parity in colour-only mode, checked edge cases (Settled/Clear, Eclipse, GrayPall, lightning, game speed, map switch, call cost/allocs), and generated the shuffled unlabelled blind-review sheet in `.local/11e/blind-review.html`. Pure checks (13,820), `all-dlcs | storm-presentation.feature` and `core-fresh | wind-hook.feature` passed. Ready for Codex review and owner blind test.
+
+- 18 December 2026 · Gate C approved for Task 11d, including autumn fronts at site 2; [STORM_REGIONS.md](docs/STORM_REGIONS.md) updated.
+
 - 18 December 2026 · [11d autumn fronts](docs/STORM_SCHEDULE.md#autumn-fronts) now peak as moist temperate regions cool. Across 279 coastal tiles, autumn starts averaged 3.69, up from 0.68. Spring was unchanged. The retune remains in the trial. Core logged all nine forecast comparisons before interruption. All DLC remains unverified.
 
 - 18 December 2026 · [11d seasonal retune](docs/STORM_SCHEDULE.md#season-retune) extended autumn fronts inland, reduced typical summer monsoon rain, varied wet spells by year, excluded deserts and shortened clear spells after thunder. The trial forecast now samples 20 years. All nine sites passed annual checks over 15 later years on Core and all DLC. Repeated the three-world survey and guarded map setup against worker-thread access. A higher rain rate remains an isolated test. Ordinary play is unchanged. Gate C awaits review.

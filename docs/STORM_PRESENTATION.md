@@ -1,0 +1,71 @@
+# Storm presentation trial · 11e · 18 December 2026
+
+RimWorld `1.7.5041 rev1065` (macOS arm64, windowed), Harmony `3.0.5.0`, Planetsmith `2.3.1`, Planetsmith - Settlements Addon `1.0.1` (`3856908241`), RimLogging, Pickle and Local Weather. All 11e runtime switches in [StormPresentationState.cs](../src/Game/StormPresentationState.cs) default to `false` (dormant), leaving ordinary gameplay unchanged until 11i-1.
+
+- Pure model: [StormPresentation.cs](../src/Climate/StormPresentation.cs) · [StormPresentationChecks.cs](../tests/Climate.Tests/StormPresentationChecks.cs)
+- Dormant hooks: [WindSpeedPatch.cs](../src/Patches/WindSpeedPatch.cs) · [StormSkyPatch.cs](../src/Patches/StormSkyPatch.cs)
+- Scenario & steps: [storm-presentation.feature](../Mod/Pickle/Features/storm-presentation.feature) · [StormPresentationSteps.cs](../tests/Pickle.Steps/StormPresentationSteps.cs)
+- Local captures & blind review: `.local/11e/blind-review.html` (answer key kept separate in `.local/11e/answer-key.txt`)
+
+## Loaded `WeatherDef` wind and glow baseline
+
+| WeatherDef | `windSpeedFactor` | `windSpeedOffset` | `maxGlow` | `rainRate` | `snowRate` |
+|---|---:|---:|---:|---:|---:|
+| `Clear` | 1.0 | 0.00 | 1.00 | 0 | 0.0 |
+| `Fog` | 0.5 | 0.00 | 1.00 | 0 | 0.0 |
+| `Rain` | 1.5 | 0.00 | 1.00 | 1 | 0.0 |
+| `FoggyRain` | 1.5 | 0.00 | 1.00 | 1 | 0.0 |
+| `RainyThunderstorm` | 1.5 | 1.25 | 1.00 | 1 | 0.0 |
+| `DryThunderstorm` | 1.5 | 1.25 | 1.00 | 0 | 0.0 |
+| `SnowGentle` | 1.5 | 0.00 | 1.00 | 1 | 0.8 |
+| `SnowHard` | 1.5 | 0.00 | 1.00 | 1 | 1.2 |
+| `Overcast` | 1.0 | 0.00 | 0.95 | 0 | 0.0 |
+| `Windy` | 1.5 | 1.50 | 1.00 | 0 | 0.0 |
+| `Sandstorm` | 1.5 | 1.25 | 1.00 | 0 | 0.0 |
+| `Blizzard` | 1.5 | 1.25 | 1.00 | 1 | 1.5 |
+| `TorrentialRain` | 1.5 | 0.00 | 1.00 | 1 | 0.0 |
+
+## Wind lulls, gales and battery impact (9 development sites, 5 paired years)
+
+Measured on `local-weather-11-dev` (`all-dlcs`, `pickle-pktdy7o3`, 250-tick intervals, 2,300 W turbine cap at `1.5`, 600 Wh battery, 900 W load, `0.15` low-output threshold, Task 10 Balanced `k = 0.10`). All six southern roles (`1, 2, 3, 4a, 4b, 8`) are included directly.
+
+| Code | Role | S? | 10g Wh/yr | 11d Weather-only (Δ%) | 11e Bounded (Δ% vs 11d) | 11e Expanded (Δ% vs 11d) | Max Low (h) 10g→Exp | Shortfall h/yr 10g→11d→Exp |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `1` | `afternoon_thunder` | Yes | 1161.0k | 1319.1k (+13.62%) | 1319.5k (+0.03%) | 1319.6k (+0.03%) | 9.1→9.1 | 710→632→632 |
+| `2` | `rainy_season` | Yes | 1231.3k | 1292.8k (+4.99%) | 1303.0k (+0.79%) | 1303.9k (+0.86%) | 9.1→9.1 | 655→618→615 |
+| `3` | `grey_windy_rain` | Yes | 1314.5k | 1383.1k (+5.22%) | 1394.3k (+0.81%) | 1396.9k (+0.99%) | 8.8→8.8 | 574→544→541 |
+| `4a` | `snowy_windward_coast` | Yes | 1290.1k | 1341.5k (+3.99%) | 1351.0k (+0.71%) | 1352.4k (+0.81%) | 8.9→8.9 | 600→572→568 |
+| `4b` | `cold_blizzard` | Yes | 1220.8k | 1293.7k (+5.98%) | 1304.9k (+0.86%) | 1313.8k (+1.56%) | 8.9→8.9 | 647→610→605 |
+| `5` | `dry_thunder` | No | 1191.3k | 1233.5k (+3.55%) | 1233.6k (+0.01%) | 1233.7k (+0.02%) | 8.9→8.9 | 684→668→668 |
+| `6` | `dust_storm` | No | 1223.6k | 1297.8k (+6.06%) | 1298.0k (+0.02%) | 1298.2k (+0.03%) | 9.2→9.2 | 651→626→626 |
+| `7` | `typhoon` | No | 1288.0k | 1372.2k (+6.54%) | 1374.9k (+0.19%) | 1375.0k (+0.20%) | 9.2→8.9 | 598→561→560 |
+| `8` | `settled_weather` | Yes | 1147.6k | 1147.6k (+0.00%) | 1096.9k (−4.42%) | 1071.2k (−6.66%) | 9.3→9.3 | 714→714→784 |
+
+**Key findings for Gate D:**
+- Weather-only wind from 11d scheduled storms already raises annual turbine output by **+3.55% to +13.62%** on stormy sites because RimWorld's storm `WeatherDef`s carry `windSpeedFactor = 1.5` (and `windSpeedOffset = 1.25` for thunder, sandstorm and blizzard).
+- Extra storm gusts add only **+0.02% to +1.56%** above 11d weather-only because turbines already saturate at `1.5`. Live `BaseWindSpeedAt` stayed inside `[0.04, 2.0]`, and `core-fresh | wind-hook.feature` passed 2/2.
+- Settled lulls at site `8` reduce annual turbine output by **−4.42%** (bounded to Task 10 `±10%`) or **−6.66%** (expanded `0.85×`), raising battery shortfall from `714` to `784 h/yr` while keeping max low-output spell at `9.3 h`.
+
+## Sky colour parity, optional functional dimming & edge cases
+
+Measured on site `3` (`Rain` at midday 12:00, identical camera/weather/hour) in `pickle-pktdy7o3`:
+
+| Metric | 10g (off) | Colour-only | Colour + Dimming | Visual-off + Dimming |
+|---|---:|---:|---:|---:|
+| `CurSkyGlow` | `1.0000` | `1.0000` (Δ `0.0000`) | `0.8836` (−11.64%) | `0.8836` (−11.64%) |
+| `CompPowerPlantSolar` output | `1700.00 W` | `1700.00 W` (Δ `0.00 W`) | `1502.12 W` (−11.64%) | `1502.12 W` (−11.64%) |
+| Outdoor `GlowGrid` | `1.0000` | `1.0000` (Δ `0.0000`) | `0.8836` (−11.64%) | `0.8836` (−11.64%) |
+| Indoor roofed `GlowGrid` | `0.0000` | `0.0000` (Δ `0.0000`) | `0.0000` (Δ `0.0000`) | `0.0000` (Δ `0.0000`) |
+
+- **Heavier thunder rain trial (`HeavyRainTrialEnabled`):** boosts `RainyThunderstorm` ambient rain volume from `1.00` to `1.34` (+34%) and brightens rain overlay without changing `rainRate` or electrical fire risk; zero effect on `Marine` or when disabled.
+- **Edge cases verified:** `Settled`/`Clear` never darkens; `GameCondition_Eclipse` preserves colour-only `CurSkyGlow` parity; Anomaly `GameCondition_GrayPall` immediately suppresses storm sky and wind; `WeatherEvent_LightningFlash` still brightens sky; 1× vs 3× game speed produces identical sky targets; active storm on site `3` produces zero bleed on site `1`; visual-off restores exact 10g sky.
+- **Call cost & allocations (`CurrentSkyTarget`, 5,000 calls after 600-tick warmup):** `1009.2 ns/call` dormant vs `1323.9 ns/call` active (+314.7 ns/call, ~0.3 µs/frame), with **0 net extra allocations** (`400,040` vs `400,000` bytes from reflection boxing in the benchmark loop; pure `StormPresentation` verified 0 bytes allocated across 1,000 calls in `StormPresentationChecks`).
+
+## Owner blind recognition test
+
+Open `.local/11e/blind-review.html` in a browser to review the 16 shuffled, unlabelled identical-camera stills (8 active ordinary storm families + 8 matched vanilla 10g controls at 13:00). The answer key is stored separately in `.local/11e/answer-key.txt`. Site `7` (typhoons) visual checks repeat after 11g.
+
+## Not tested in this pass
+
+- Live DBH wind pump and VFE Power advanced turbine run (deferred to avoid extra launch scope; downstream `BaseWindSpeedAt` contract is unchanged and already verified in 10e/10g and `wind-hook.feature`).
+- Core-only sky run, typhoon site `7` visuals (after 11g), Windows, and full test suite.

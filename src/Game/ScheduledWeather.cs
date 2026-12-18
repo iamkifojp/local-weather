@@ -174,6 +174,31 @@ internal static class ScheduledWeather
     /// <summary>The stage this map is following, for tests and diagnostics.</summary>
     internal static StormSegment? Current(Map map) => States.TryGetValue(map, out MapState? state) ? state.Segment : null;
 
+    /// <summary>Snapshot of the active scheduled storm currently running on a map.</summary>
+    internal readonly record struct ActiveStormEffect(
+        StormType Type, StormWeather Weather, int Stage, int StageCount, float Strength,
+        long EpisodeStart, long EpisodeEnd, long StageStart, long StageEnd, bool Coastal);
+
+    /// <summary>
+    /// True when a scheduled storm is actively running on this map and not suppressed by a forced condition,
+    /// tutorial, pocket map or veto. Zero allocations on the hot path.
+    /// </summary>
+    internal static bool TryGetActiveEffect(Map? map, out ActiveStormEffect effect)
+    {
+        effect = default;
+        if (!IsActive || map is not { Disposed: false } || map.IsPocketMap)
+            return false;
+        if (TutorSystem.TutorialMode || map.weatherDecider.ForcedWeather != null)
+            return false;
+        if (!States.TryGetValue(map, out MapState? state) || !state.Available || !state.Running || state.Vetoed ||
+            state.Segment is not { } seg)
+            return false;
+        effect = new ActiveStormEffect(
+            seg.Type, seg.Weather, seg.Stage, seg.StageCount, seg.Strength,
+            seg.EpisodeStart, seg.EpisodeEnd, seg.Start, seg.End, seg.Coastal);
+        return true;
+    }
+
     private static List<StormEpisode> Collect(int seed, PlanetTile tile, StormRegionInputs inputs, StormSite site,
         int[] regions, long from, long to)
     {

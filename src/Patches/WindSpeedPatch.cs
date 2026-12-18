@@ -37,12 +37,20 @@ internal static class WindSpeedPatch
     {
         // Called every tick on every map, so the dormant path does no other work.
         float k = TileWindFactor.ActiveStrength;
-        if (k <= 0f || !IsActive)
+        bool stormWind = StormPresentationState.WindTrialEnabled;
+        if ((k <= 0f && !stormWind) || !IsActive)
             return;
 
         try
         {
-            __result = RegionalWind.Adjust(__result, TileWindFactor.ForMap(___map, __0, k), k);
+            if (k > 0f)
+                __result = RegionalWind.Adjust(__result, TileWindFactor.ForMap(___map, __0, k), k);
+            if (stormWind && LocalWeatherMod.Settings is { } settings && settings.Preset != WeatherPreset.ApiOnly)
+            {
+                float stormFactor = StormPresentationState.CurrentWindFactor(___map, __0);
+                if (stormFactor != 1f && float.IsFinite(stormFactor))
+                    __result = Math.Clamp(__result * stormFactor, RegionalWind.MinimumSpeed, RegionalWind.MaximumSpeed);
+            }
         }
         catch (Exception exception)
         {
