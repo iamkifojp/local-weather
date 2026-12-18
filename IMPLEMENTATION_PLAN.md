@@ -166,6 +166,8 @@ Task 08 exposed API only, Gentle and Balanced; per owner decision after Task 09 
 
 ## 8. Evidence required for release
 
+**Owner decision · 18 December 2026.** Full-matrix runs are no longer required at gates, because they cost too much time and too many tokens for little benefit. Use this table to choose checks for the subsystems a change affects, within the testing limits in [AGENTS.md](AGENTS.md). Run all of it only when the owner says "run full suite" or "release check".
+
 Record game, dependency and mod versions, load order, seed, world settings, coordinates, DLC, preset, duration, measurements and logs. Compare against **Planetsmith with Local Weather absent**, holding other mods fixed. API-only is a second control.
 
 | Check | Method and decision |
@@ -2213,7 +2215,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
 | 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings, migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
 | 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
-| 11j | Antigravity → Claude | Run §8 and applicable 10g matrix once on the candidate. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
+| 11j | Antigravity → Claude | Run targeted checks of the subsystems Task 11 changed on the candidate, with no full matrix unless the owner asks. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
 
 #### 11a · Answer the interception question first
 
@@ -2234,7 +2236,7 @@ Keep [the owner's scope](#temperature-incidents-scope). Incident strength belong
 - **11h · Antigravity → Codex.** Freeze once. Repeat the approved incident metrics on the nine held-out roles with the trial harness. Report misses and unavailable cases before Gate F. Preserve the holdout rules below.
 - **11i-1 · Claude → Codex.** Integrate the reviewed hook and independent incident setting. Scale each supported def's own ramp once, including quest starts. Preserve other contributions, sky, animal effects, letters and duration. Check opt-out, API-only, absent, missing fields, unsupported maps, world switches, two maps, reload mid-ramp and warmed cost. Cache by world and tile on demand without save data.
 - **11i-2 · Codex → Antigravity.** Compare the Weather tab, pins and tooltips with measured ordinary and conditional ranges before landing and after loading. Check unit conversion, settings, missing estimates and rounding. Explain standalone possibilities without promising a maximum under stacking. Leave quests out.
-- **11j · Antigravity → Claude.** Include live incident, quest, stack and stage checks in the single candidate matrix with §8 controls. Compare against the trial and record gaps for Gate H.
+- **11j · Antigravity → Claude.** Include live incident, quest, stack and stage checks in the targeted candidate checks, where Task 11 changed them. Compare against the trial and record gaps for Gate H.
 
 #### 11b · Explain the region before scheduling events
 
@@ -2286,7 +2288,7 @@ Freeze parameters before confirmation. Report per-role misses and sample sizes, 
 | 11e–g | `wind-hook`, `wind-energy`, `wind-balance-10e`, `wind-cost`, save/DLC rows of `release-matrix` plus light, flood, gravship, tornado and 11g-3 combination checks |
 | 11h–i | `settings`, `landing-and-weather`, `weather-tab`, `season-notices`, consumer, holdout, temperature incidents and selected integration reruns |
 
-At 11j run Release builds, offline tests, `weather_sanity.py`, full §8 and applicable [10g coverage](#10g-regression-gate) once, including addon parity, save removal, API-only, multiple maps, compatibility, load order, performance and storm cases. Inspect process results, reports and logs. Record skips, failures, targeted reruns, unresolved gaps and prior wind deferrals. Update this plan, CHANGELOG, API, compatibility and test documentation per §9. Release stays on hold.
+At 11j run Release builds and targeted checks of the subsystems Task 11 changed. Choose them from §8 and [10g coverage](#10g-regression-gate), and run the full matrix only if the owner asks for it. Inspect process results, reports and logs. Record skips, failures, targeted reruns, unresolved gaps and prior wind deferrals. Update this plan, CHANGELOG, API, compatibility and test documentation per §9. Release stays on hold.
 
 <a id="task-11-review-and-owner-decisions"></a>
 #### Review of the storm roadmap and owner decisions · 18 December 2026 · Claude

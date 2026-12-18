@@ -2,7 +2,7 @@
 
 ## Select coverage
 
-Before launch, name the new checks, prior features reached by changed code and compatibility profiles needed for changed integrations. Give a one-line reason for each selected or skipped run. Run each required suite/profile once at a gate. Repeat a focused run to confirm a fix or diagnose flakiness. Keep scenarios that assert distinct behavior.
+Before launch, name the new checks, prior features reached by changed code and compatibility profiles needed for changed integrations. Give a one-line reason for each selected or skipped run. Stay within the testing limits in the repository's `AGENTS.md`, including at gates. Run a full suite or matrix only when the owner asks for it. Rerun a failing test at most once without a targeted code change. Keep scenarios that assert distinct behavior.
 
 ## Author scenarios
 
