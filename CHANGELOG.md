@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Added a dormant [typhoon outlook](docs/TYPHOON_OUTLOOK.md) with curved tracks, staggered arrivals and a 12-hour warning. The runtime and steps built cleanly. One windowed scenario reproduced two calendars after reload and measured autumn overlap. No storm data is saved and ordinary play is unchanged.
+
 - 19 December 2026 · Thunder in the dormant trial's rainy-season storms now [follows warmth, moisture and storm strength](docs/STORM_SCHEDULE.md#storm-thunder). At the rainy-season test site strong storms thunder about 77% of the time and weak ones 33%. Total wet hours are unchanged. Offline replay and the windowed long-storm scenario passed. Ordinary play is unchanged.
 
 - 19 December 2026 · Rainy-season storms in the dormant storm trial now [last longer when stronger](docs/STORM_SCHEDULE.md#monsoon-length), about 24 hours for weak ones and 37 for strong ones, with a longer heavy band. Afternoon thunderstorms are unchanged. Offline replays and one windowed long-storm scenario with a reload passed. Ordinary play is unchanged.

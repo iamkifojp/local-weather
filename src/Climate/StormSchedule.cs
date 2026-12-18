@@ -308,7 +308,7 @@ internal static class StormSchedule
         value >= 0 ? value / divisor : -((-value + divisor - 1) / divisor);
 
     /// <summary>SplitMix64. Written out here because the runtime's own hash codes change between sessions.</summary>
-    private struct Draws
+    internal struct Draws
     {
         private ulong state;
         internal readonly ulong Id;
