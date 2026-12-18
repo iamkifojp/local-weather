@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, 11g-2 waits for Codex's [catch-up checks](#catch-up-before-11g2). **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), 11g-2 pending. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -3560,7 +3560,17 @@ zsh .local/11a/run.sh 'all-dlcs|storm-schedule.feature|0' 'all-dlcs|storm-famili
 
 **Still open after these.** The [11g-1 revision](#review-11g1) (`46f17bc`, `3046339`) has no independent review. Claude suggests adding it to Antigravity's 11g-2 review.
 
-**Next.** Codex runs the checks, then Claude starts 11g-2.
+**Passed · 19 December 2026 · Codex.** Ran the commands above on `59565f0`. The Release steps build had zero warnings and errors. The default climate runner initially failed to compile (CS8801). Its top-level `Day` shadowed the imported `StormSchedule.Day` in `TyphoonSchedule.cs`. Renamed the test constant to `TicksPerDay` in `tests/Climate.Tests/Program.cs` and kept its value. The rerun passed 13,820 checks with zero failures. Storm tuning and expectations are unchanged.
+
+| Windowed all-DLC feature, seed 5122 | Run under `.local/11a/pickle/` | Passed |
+|---|---|---|
+| `storm-schedule.feature` | `pickle-cgp74ovw` | 9/9 |
+| `storm-families.feature` | `pickle-2kx41pfn` | 1/1 |
+| `storm-presentation.feature` | `pickle-opc8sksi` | 1/1 |
+
+All three exited 0 with zero failures, skips or flaky scenarios. Across nine sites the largest annual rain difference was +1.11 percentage points at site 1 (33.61% measured, 32.50% forecast), within ±5. Core-only, Windows, the holdout world and the full suite were outside scope.
+
+**Next.** Claude can start 11g-2. The independent review of the 11g-1 revision remains open.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Fixed a name collision in the climate test runner. All 13,820 default checks and 11 [storm scenarios](IMPLEMENTATION_PLAN.md#catch-up-before-11g2) passed. Storm behavior is unchanged.
+
 - 19 December 2026 · Checked [Earth-like planet](docs/COMPATIBILITY.md) with Local Weather on four full planets. It works, and its larger oceans [bring more typhoons to temperate coasts](docs/TYPHOON_OUTLOOK.md). No runtime change.
 
 - 19 December 2026 · Typhoons in the dormant outlook now [form wherever tropical sea is warm enough](docs/TYPHOON_OUTLOOK.md), whatever the season. Warm sea strengthens them, cool sea fades them, and each land tile crossed takes 7%. They tend to turn poleward just east of dips in Planetsmith's wind belts. A current storm no longer hides the next warning or another storm's rain. Offline replays of three worlds, samples of two full planets and the windowed typhoon scenario back this up. Ordinary play is unchanged.

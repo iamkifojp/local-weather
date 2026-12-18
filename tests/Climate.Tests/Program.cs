@@ -7,8 +7,8 @@ using PlanetsmithLocalWeather.Tests;
 // Exit code 1 means at least one check failed.
 
 const float Full = 1f;
-const int Day = 60000;
-const int Year = 60 * Day;
+const int TicksPerDay = 60000;
+const int Year = 60 * TicksPerDay;
 int passed = 0, failed = 0;
 
 if (args is ["report"])
@@ -321,18 +321,18 @@ float PhaseAt(int absTick, float amplitude)
 
 void Phase()
 {
-    Near(PhaseAt(20 * Day, 12f), 1, 1e-5, "northern midsummer");
-    Near(PhaseAt(50 * Day, 12f), -1, 1e-5, "northern midwinter");
-    Near(PhaseAt(20 * Day, -12f), -1, 1e-5, "southern midwinter");
-    Near(PhaseAt(50 * Day, -12f), 1, 1e-5, "southern midsummer");
-    Near(PhaseAt(5 * Day, 12f), 0, 1e-5, "spring midpoint");
+    Near(PhaseAt(20 * TicksPerDay, 12f), 1, 1e-5, "northern midsummer");
+    Near(PhaseAt(50 * TicksPerDay, 12f), -1, 1e-5, "northern midwinter");
+    Near(PhaseAt(20 * TicksPerDay, -12f), -1, 1e-5, "southern midwinter");
+    Near(PhaseAt(50 * TicksPerDay, -12f), 1, 1e-5, "southern midsummer");
+    Near(PhaseAt(5 * TicksPerDay, 12f), 0, 1e-5, "spring midpoint");
 
     for (int day = 0; day <= 60; day += 3)
     {
-        float north = PhaseAt(day * Day, 8f);
-        Near(PhaseAt(day * Day, -8f), -north, 1e-6, $"hemispheres oppose on day {day}");
-        Near(PhaseAt(day * Day, 0.5f), north, 1e-5, $"phase ignores the size of the swing on day {day}");
-        Near(PhaseAt(day * Day + 7 * Year, 8f), north, 1e-4, $"phase repeats after seven years on day {day}");
+        float north = PhaseAt(day * TicksPerDay, 8f);
+        Near(PhaseAt(day * TicksPerDay, -8f), -north, 1e-6, $"hemispheres oppose on day {day}");
+        Near(PhaseAt(day * TicksPerDay, 0.5f), north, 1e-5, $"phase ignores the size of the swing on day {day}");
+        Near(PhaseAt(day * TicksPerDay + 7 * Year, 8f), north, 1e-4, $"phase repeats after seven years on day {day}");
     }
     Near(PhaseAt(Year - 1, 8f), PhaseAt(Year, 8f), 1e-4, "no jump at the new year");
 
