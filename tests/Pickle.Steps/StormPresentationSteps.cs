@@ -242,6 +242,19 @@ public static class StormPresentationSteps
         };
     }
 
+    private static void LogOverlayMaterial(string path)
+    {
+        Material mat = MatLoader.LoadMat(path);
+        var program = DefDatabase<ShaderDef>.GetNamedSilentFail(mat.shader.name)?.shaderProgram;
+        string[] colors = ["_Color", "_TuningColor", "_MainTexColor", "_MainTex2Color"];
+        string[] textures = ["_MainTex", "_MainTex2"];
+        Log.Message($"[11e] {path} shader={mat.shader.name} queue={mat.renderQueue} " +
+            $"blend={program?.ResolveBlendState()} depthWrite={program?.depthWrite} " +
+            string.Join(" ", colors.Where(key => mat.HasProperty(key)).Select(key => $"{key}={mat.GetColor(key)}")) +
+            " " + string.Join(" ", textures.Where(key => mat.HasProperty(key)).Select(key =>
+                $"{key}={mat.GetTexture(key)?.name} scale={mat.GetTextureScale(key)}")));
+    }
+
     [Then("I verify 11e sky colour parity, optional dimming, edge cases and capture blind-test stills", TimeoutSeconds = 300)]
     public static async Task VerifySkyAndCapture(PickleContext ctx)
     {
@@ -253,6 +266,10 @@ public static class StormPresentationSteps
         Map site4b = Find.Maps.First(m => m.Tile.tileId == StormFixtureBaseline.DevSites.First(s => s.Code == "4b").TileId);
         Map site6 = Find.Maps.First(m => m.Tile.tileId == StormFixtureBaseline.DevSites.First(s => s.Code == "6").TileId);
         Map site1 = Find.Maps.First(m => m.Tile.tileId == StormFixtureBaseline.DevSites.First(s => s.Code == "1").TileId);
+
+        if (ModsConfig.OdysseyActive)
+            LogOverlayMaterial("Weather/Sandstorm/CloudLayer");
+        LogOverlayMaterial("Weather/FogOverlayWorld");
 
         // 0. Capture HUD-free animated frame bursts BEFORE injecting Eclipse/GrayPall/Lightning
         // so no condition toasts or leftover flashes contaminate the blind review clips.

@@ -83,7 +83,7 @@ internal static class StormSkyPatch
             panner1 = new TexturePannerSpeedCurve(mat, "_MainTex2", SpeedCurve, dir2, 0.08f * speedScale);
         }
 
-        internal static ClonedSandCloudOverlay? TryCreate(float speedScale, float tileScale, Vector2 dir1, Vector2 dir2)
+        internal static ClonedSandCloudOverlay? TryCreate(float speedScale, float tileScale, Vector2 dir1, Vector2 dir2, bool dark)
         {
             if (!ModsConfig.OdysseyActive)
                 return null;
@@ -91,6 +91,14 @@ internal static class StormSkyPatch
             if (baseMat == null)
                 return null;
             Material cloned = new(baseMat);
+            // RainOverlay already alpha-blends. Its two Perlin samples are summed and doubled,
+            // but vanilla weights their alpha by only 0.043 and 0.035 and tints both yellow.
+            // Let the biome palette supply the hue and keep the two moving masks independent.
+            Color textureTint = new(1f, 1f, 1f, dark ? 0.125f : 0.135f);
+            cloned.SetColor("_MainTexColor", textureTint);
+            cloned.SetColor("_MainTex2Color", textureTint);
+            if (dark)
+                cloned.renderQueue = baseMat.renderQueue + 1;
             if (Mathf.Abs(tileScale - 1f) > 0.01f)
             {
                 cloned.mainTextureScale *= tileScale;
@@ -284,8 +292,8 @@ internal static class StormSkyPatch
                 if (!sandCloudChecked)
                 {
                     sandCloudChecked = true;
-                    sandCloudDark = ClonedSandCloudOverlay.TryCreate(0.65f, 0.72f, new Vector2(1f, -0.32f), new Vector2(0.9f, 0.25f));
-                    sandCloudLight = ClonedSandCloudOverlay.TryCreate(1.0f, 1.0f, new Vector2(1f, -0.30f), new Vector2(1f, -0.28f));
+                    sandCloudDark = ClonedSandCloudOverlay.TryCreate(0.65f, 0.72f, new Vector2(1f, -0.32f), new Vector2(0.9f, 0.25f), dark: true);
+                    sandCloudLight = ClonedSandCloudOverlay.TryCreate(1.0f, 1.0f, new Vector2(1f, -0.30f), new Vector2(1f, -0.28f), dark: false);
                 }
                 if (sandCloudLight != null)
                 {

@@ -3387,7 +3387,12 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 11 dark cloud contrast (`pickle-f7l97pab`).** Drew `sandCloudDark` (`0.92` alpha) on top of `sandCloudLight` (`0.52` alpha) with `ScreenVeil` reduced to `0.06` so dark cloud banks carve deeper shadows across `Sandstorm` and `Dust`. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-f7l97pab`: 1/1 passed, exit 0), and rebuilt `.local/11e/compare-snow-dust.html`.
 
-**Next.** Owner confirms Round 11 in `.local/11e/compare-snow-dust.html`; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 12 · 19 December 2026 · Codex · visual review pending.** Continued 11e from `e822cec` after approved Gate C. Logged both material definitions in `StormPresentationSteps.cs`. Confirmed alpha blending and corrected low per-texture weights on the two Odyssey clones in `StormSkyPatch.cs`. Preserved shared materials, suppression, approved families and dormant defaults. See [storm presentation](docs/STORM_PRESENTATION.md) for measurements and remaining lighter troughs, especially Dust.
+
+- With `/opt/homebrew/opt/dotnet@10/bin/dotnet` and `-c Release --no-restore -p:UseSharedCompilation=false`, `run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj` passed 13,820 checks and `build tests/Pickle.Steps/LocalWeather.Steps.csproj` succeeded with zero warnings or errors.
+- One windowed `zsh .local/11a/run.sh 'all-dlcs|storm-presentation.feature|0'` passed 1/1 with exit 0, no skips or flakes (`pickle-f7ld40_p`). Base and colour-only glow both 1.0000. Inspected both raw `f04.png` frames before `python3 .local/11e/build_review.py` rebuilt 14 clips. No visible white particle dots. No other profiles or scenarios run.
+
+**Next.** Owner reviews Round 12 in `.local/11e/compare-snow-dust.html`; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
