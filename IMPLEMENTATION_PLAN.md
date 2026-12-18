@@ -2204,7 +2204,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A and [proportional strength](#proportional-strength). [Decisions](#temperature-decisions) and [completed review](#gate-a-review). Gate A approved on 18 December 2026. |
 | 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
-| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
+| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
 | 11e | Antigravity → Codex | Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. Review any persistent state before writing it. |
@@ -3117,6 +3117,23 @@ Earlier exploratory family runs used one ordinary seed, then three. A separate l
 **Gate C remains open.** Review this change after `7e85abc`. The bar height is the local mean share of time raining. Ordinary play shows a solid bar. The trial compares the same local weather with and without scheduled episodes. Pale blue shows only additional rainy time. If episodes displace rain, the solid bar ends at the reduced total. Check both directions against the off run. Keep the annual range below the chart and the middle 80% for each quadrum in the tooltip. Forecast accuracy over many years gives no guaranteed minimum for a single year. Leave out speculative fire relief and typhoon amounts.
 
 **Verification.** Both Release builds above passed without warnings. All 13,820 climate checks and the offline family replay passed. Repeated the last three windowed Pickle commands above. Core Weather tab passed before and after landing at 100%, 125% and 150% ([pinned comparison](.local/11a/pickle/pickle-h7lb3p2f/pickle-reports/screenshots/manual--compare-Playing-150--step0.png)). Core storm families first stopped during map generation at Rand.PopState with an empty stack (rs8sy_yq), before any bar assertions. The unchanged retry (94wowpu7) and all DLC (nfjc35pz) passed across nine sites, including increases and decreases. Cap arithmetic was checked in the trial, screenshots cover ordinary play. Skipped continuous play and broader compatibility reruns for this display change. Gameplay unchanged.
+
+<a id="storm-season-review"></a>
+#### 11d · Seasonal storm balance · Codex → Claude · 18 December 2026
+
+**Owner request for Gate C.** Review both questions before closing 11d. Report whether the pattern holds across development sites and seeds, and recommend whether to retain or adjust the rules. Leave tuning to the owner’s decision.
+
+- **Are autumn frontal storms too restricted?** Check the onshore wind and wind belt requirements for marine fronts and the summer restriction on squalls. Compare coastal and inland temperate sites with and without onshore winds. Distinguish days with no eligible family from eligible days when no storm reached the tile.
+- **Are there too many summer storms?** Separate monsoon and thunderstorm frequency, duration and overlap. Compare local summer with spring and autumn in both hemispheres. Measure storm starts, hours and the change in rainy time against the same local forecast with episodes off. A small rain cap can hide storms that replace ordinary rain.
+
+**Evidence to investigate.** Five local years on one Balanced Core preview world. Counts include scheduled episodes overlapping each quadrum, including carryovers. They do not establish live weather starts or a tuning target.
+
+| Tile | Jugust episodes | Jugust rainy time, off → on | Septober episodes |
+|---|---|---|---|
+| Temperate forest 51814 | 15 monsoons | 10.6% → 29.0% | None. No eligible family on any of the 15 days. |
+| Tropical rainforest 26758 | 19 monsoons, 25 thunderstorms | 23.6% → 42.6% | 8 thunderstorms and 2 monsoon carryovers. Rain rose only 1.4 percentage points. |
+
+**Checks.** Earlier windowed Core Pickle preview and calendar probe both passed with `zsh .local/11a/run.sh 'core-fresh|storm-preview-temp.feature|0'` using separate temporary steps. Local [rain estimates](.local/11a/pickle/pickle-p7gel2td/stdout.log) and [calendar counts](.local/11a/pickle/pickle-vzn05ijp/stdout.log). The temporary probes were removed. This handoff changes only the plan. Cross-world balance remains open. Preserve the 11h holdout.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
