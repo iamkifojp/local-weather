@@ -3307,9 +3307,9 @@ Core `storm-families` run `_xhxy2tz` logged all nine sites for years 21–35 bef
 <a id="autumn-results"></a>
 #### Review of the autumn fronts · 18 December 2026 · Claude → owner
 
-**Autumn target met. Recommend closing Gate C, owner to decide.** Reviewed `c4ea082..7d93da1` on main. No blocking fault found. Earlier groups stay accepted with their recorded deferrals. No open PRs or Actions runs returned. Extended storms remain test-only.
+**Autumn target met. Recommend closing Gate C if the owner accepts autumn fronts at site 2 (item 2).** Reviewed `c4ea082..7d93da1` on main. No blocking fault found. Earlier groups stay accepted with their recorded deferrals. No open PRs or Actions runs returned. Extended storms remain test-only.
 
-**Verified.** The steps project builds with no warnings. `coast.py` and `stats.py` reproduce the published tables from the saved survey, which ran on the committed source. The only runtime caller passes the cooling flag. Under the new testing limits no tests or game runs were repeated.
+**Verified.** The steps project builds with no warnings. `coast.py`, `stats.py` and `impact.py` reproduce the published tables from the saved survey, which ran on the committed source. The only runtime caller passes the cooling flag. Under the new testing limits no tests or game runs were repeated.
 
 | Owner target, 279 moist coasts | Result |
 |---|---|
@@ -3325,13 +3325,13 @@ Core `storm-families` run `_xhxy2tz` logged all nine sites for years 21–35 bef
 
 **Room for typhoons (Codex's question).** Yes, for now. The current cyclone rule stops below belt latitude 30° and these fronts start at 30°, so the two never share a tile. They will overlap once 11g-1 tests curved tracks reaching temperate east coasts. Measure combined autumn rain there.
 
-1. **Fronts now start at a hard edge. Not blocking.** Mean autumn chance per opportunity is 0 at belt 28–30° and 0.071 at 30–32°, and 0 at moisture 0.8–1 against 0.067 at 1–1.2. Sampled coasts just inside either edge average about 3.5 autumn storms, while land just outside gets no fronts. Before this change fronts faded in near the belt edge. The 11c handoff left easing edges to 11d. Recommend fading the peak in across about 3° of belt and a small moisture band just outside the present limits, so the target tiles keep their storms. This can go with 11g-1. The neighbour measurement in `storm-families` takes the strongest of all families, so it cannot show this edge.
-2. **Docs are behind.** [STORM_REGIONS](docs/STORM_REGIONS.md) still requires a positive belt score and upwind ocean for marine rain and says site 2 has no marine flag. Site 2 now gets autumn fronts.
+1. **Fronts now start at a hard edge. Not blocking.** Mean autumn chance per opportunity is 0 at belt 28–30° and 0.071 at 30–32°, and 0 at moisture 0.8–1 against 0.067 at 1–1.2. Sampled coasts just inside either edge average about 3.5 autumn storms, while land just outside gets no fronts. Before this change fronts faded in near the belt edge. Earlier in 11d the [cutoff check](docs/STORM_SCHEDULE.md) kept the geographic limits and chose no smoothing, when the step was much smaller. Keep that for now. Look again in 11g-1, where typhoon tracks will cross the 30° line anyway. The neighbour measurement in `storm-families` takes the strongest of all families, so it cannot show this edge.
+2. **Site 2 gets fronts again, in autumn only. Owner to confirm.** [Gate B](#gate-b-approved) asked that calm-belt monsoon coasts such as site 2 (belt 31°) not be scheduled as year-round marine-rain coasts, for example by requiring a positive belt score. The autumn rule waives that score. Site 2 now gets fronts in autumn, almost none at the end of summer and none in winter or spring. Its rainy time with storms on rose from 16.6% to 21.4% over the 15 test years. This keeps the “not year-round” intent and follows the owner's target, which covers belt 30–60°, though its guidance named only 36.6–40°. Recommend accepting it. Then update [STORM_REGIONS](docs/STORM_REGIONS.md), which still requires a positive belt score and upwind ocean for marine rain and says site 2 has no marine flag.
 3. **Forecast error covers the storms-on arm only.** The 1.21 points in the handoff is correct for that arm. With storms off the same log reaches 3.57 for rain at site 7 and 2.38 for frozen time at 4a. All are within ±5, but run `_xhxy2tz` has no verdict or summary.
 
 **Open if Gate C closes.** No all-DLC `storm-families` for this retune, no continuous year of play, no subtropical settled site, the hard edge and the docs in item 2.
 
-**Next.** Owner to decide Gate C. 11e stays closed until then.
+**Next.** Owner to decide Gate C, including site 2. 11e stays closed until then.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
