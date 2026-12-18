@@ -49,11 +49,14 @@ internal static class StormSkyPatch
 
     private static WeatherOverlay_Fog? mistOverlay1;
     private static OffsetFogOverlay? mistOverlay2;
+    private static OffsetFogOverlay? mistOverlay3;
     private static OffsetFogOverlay? cloudShadowOverlay;
     private static OffsetSnowOverlay? snowOverlay1;
     private static OffsetSnowOverlay? snowOverlay2;
+    private static OffsetSnowOverlay? snowOverlay3;
     private static OffsetRainOverlay? rainOverlay1;
     private static OffsetRainOverlay? rainOverlay2;
+    private static Material? veilMaterial;
     private static int lastOverlayTick = -1;
 
     /// <summary>False if the game's methods could not be patched, or if the patch failed while running.</summary>
@@ -75,6 +78,10 @@ internal static class StormSkyPatch
             if (drawAll is not { IsStatic: false } || drawAll.ReturnType != typeof(void))
                 throw new MissingMethodException(typeof(WeatherManager).FullName, "DrawAllWeather");
 
+            MethodInfo? drawWeather = AccessTools.DeclaredMethod(typeof(WeatherWorker), "DrawWeather", [typeof(Map)]);
+            if (drawWeather is not { IsStatic: false } || drawWeather.ReturnType != typeof(void))
+                throw new MissingMethodException(typeof(WeatherWorker).FullName, "DrawWeather");
+
             FieldInfo? mapField = AccessTools.DeclaredField(typeof(WeatherManager), "map");
             if (mapField is not { IsStatic: false } || mapField.FieldType != typeof(Map))
                 throw new MissingFieldException(typeof(WeatherManager).FullName, "map");
@@ -82,6 +89,7 @@ internal static class StormSkyPatch
             harmony.Patch(skyTarget, postfix: new HarmonyMethod(typeof(StormSkyPatch), nameof(AdjustSkyTarget)));
             harmony.Patch(ambientVol, postfix: new HarmonyMethod(typeof(StormSkyPatch), nameof(AdjustAmbientVolume)));
             harmony.Patch(drawAll, postfix: new HarmonyMethod(typeof(StormSkyPatch), nameof(DrawMistOverlay)));
+            harmony.Patch(drawWeather, prefix: new HarmonyMethod(typeof(StormSkyPatch), nameof(SuppressWeatherDraw)));
             IsActive = true;
         }
         catch (Exception exception)
@@ -150,6 +158,25 @@ internal static class StormSkyPatch
         }
     }
 
+    private static bool SuppressWeatherDraw(WeatherWorker __instance, Map map)
+    {
+        if (!StormPresentationState.VisualTrialEnabled || !IsActive)
+            return true;
+
+        try
+        {
+            if (map is { Disposed: false } && !map.IsPocketMap &&
+                ReferenceEquals(__instance, map.weatherManager.curWeather.Worker) &&
+                StormPresentationState.CurrentVisual(map).SuppressVanillaOverlay)
+                return false;
+        }
+        catch (Exception exception)
+        {
+            Disable(exception);
+        }
+        return true;
+    }
+
     private static void DrawMistOverlay(Map ___map)
     {
         if (!StormPresentationState.VisualTrialEnabled || !IsActive || ___map != Find.CurrentMap)
@@ -161,7 +188,7 @@ internal static class StormSkyPatch
                 return;
 
             StormVisualSample sample = StormPresentationState.CurrentVisual(___map);
-            if (sample.MistPasses <= 0 && sample.ExtraSnowLayers <= 0 && sample.ExtraRainLayers <= 0)
+            if (sample.MistPasses <= 0 && sample.ExtraSnowLayers <= 0 && sample.ExtraRainLayers <= 0 && sample.ScreenVeilAlpha <= 0f)
                 return;
 
             int ticks = Find.TickManager.TicksGame;
@@ -172,7 +199,7 @@ internal static class StormSkyPatch
             if (sample.MistPasses > 0 && sample.MistAlpha > 0f)
             {
                 Color mistCol = new(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha);
-                if (sample.MistSpeedScale >= 2.5f)
+                if (sample.MistSpeedScale >= 2.5f && sample.MistPasses == 1)
                 {
                     cloudShadowOverlay ??= new OffsetFogOverlay(3.6f, new Vector2(-0.9f, -0.4f), new Vector2(-0.7f, 0.7f));
                     if (shouldTick) cloudShadowOverlay.TickOverlay(___map, sample.MistAlpha);
@@ -193,6 +220,14 @@ internal static class StormSkyPatch
                         mistOverlay2.SetOverlayColor(mistCol);
                         mistOverlay2.DrawOverlay(___map);
                     }
+
+                    if (sample.MistPasses >= 3)
+                    {
+                        mistOverlay3 ??= new OffsetFogOverlay(2.15f, new Vector2(-1f, -0.2f), new Vector2(-0.6f, 0.8f));
+                        if (shouldTick) mistOverlay3.TickOverlay(___map, sample.MistAlpha);
+                        mistOverlay3.SetOverlayColor(mistCol);
+                        mistOverlay3.DrawOverlay(___map);
+                    }
                 }
             }
 
@@ -212,6 +247,14 @@ internal static class StormSkyPatch
                     snowOverlay2.SetOverlayColor(snowCol);
                     snowOverlay2.DrawOverlay(___map);
                 }
+
+                if (sample.ExtraSnowLayers >= 3)
+                {
+                    snowOverlay3 ??= new OffsetSnowOverlay(2.05f, new Vector2(-1f, -0.75f), new Vector2(-0.12f, -1f));
+                    if (shouldTick) snowOverlay3.TickOverlay(___map, 1f);
+                    snowOverlay3.SetOverlayColor(snowCol);
+                    snowOverlay3.DrawOverlay(___map);
+                }
             }
 
             if (sample.ExtraRainLayers > 0 && sample.Tint.BlendWeight > 0f)
@@ -229,6 +272,13 @@ internal static class StormSkyPatch
                     rainOverlay2.SetOverlayColor(rainCol);
                     rainOverlay2.DrawOverlay(___map);
                 }
+            }
+
+            if (sample.ScreenVeilAlpha > 0f)
+            {
+                veilMaterial ??= new Material(SolidColorMaterials.SimpleSolidColorMaterial(Color.white));
+                veilMaterial.color = new Color(sample.ScreenVeilColor.R, sample.ScreenVeilColor.G, sample.ScreenVeilColor.B, sample.ScreenVeilAlpha);
+                SkyOverlay.DrawScreenOverlay(veilMaterial);
             }
         }
         catch (Exception exception)
