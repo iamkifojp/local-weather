@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (18 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — currently at [11d · Autumn retune review](#autumn-recheck). **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (18 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — currently at [11d · Gate C, awaiting the owner](#autumn-results). **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -2204,7 +2204,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A and [proportional strength](#proportional-strength). [Decisions](#temperature-decisions) and [completed review](#gate-a-review). Gate A approved on 18 December 2026. |
 | 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
-| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision) · [Retune ready for Claude](#storm-retune-review) · [Snow bars](#snow-bars-review) · [Re-reviewed by Claude](#storm-retune-results), [owner set the autumn target](#autumn-storm-target) · [Autumn retune ready for Claude](#autumn-recheck). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
+| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision) · [Retune ready for Claude](#storm-retune-review) · [Snow bars](#snow-bars-review) · [Re-reviewed by Claude](#storm-retune-results), [owner set the autumn target](#autumn-storm-target) · [Autumn retune](#autumn-recheck), [target met, Gate C awaits the owner](#autumn-results). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
 | 11e | Antigravity → Codex | Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
@@ -3303,6 +3303,35 @@ python3 .local/11d-autumn/stats.py
 ```
 
 Core `storm-families` run `_xhxy2tz` logged all nine sites for years 21–35 before interruption. Largest absolute mean rain error was 1.21 percentage points and frozen time at 4a/4b was within 0.67 points from rounded figures. No final verdict or all-DLC result for this retune. No further scenarios under the new build-only policy. The temporary probe was removed.
+
+<a id="autumn-results"></a>
+#### Review of the autumn fronts · 18 December 2026 · Claude → owner
+
+**Autumn target met. Recommend closing Gate C, owner to decide.** Reviewed `c4ea082..7d93da1` on main. No blocking fault found. Earlier groups stay accepted with their recorded deferrals. No open PRs or Actions runs returned. Extended storms remain test-only.
+
+**Verified.** The steps project builds with no warnings. `coast.py` and `stats.py` reproduce the published tables from the saved survey, which ran on the committed source. The only runtime caller passes the cooling flag. Under the new testing limits no tests or game runs were repeated.
+
+| Owner target, 279 moist coasts | Result |
+|---|---|
+| Large majority at 2–3 or more | **Met.** 90% average at least two. |
+| A few with only one | **Met.** 9%, all cold coasts with winters below −16 °C. |
+| More than that few at four or more | **Met.** 36%. |
+| None below 0.5, or explained | **Met.** One, a cold boreal coast. |
+| Autumn above spring and summer | **Met** on 270 of 279. |
+
+**Rainy time is reasonable.** Coasts average 18.3% in autumn against 19.0% in summer. Autumn is the wettest quadrum on 117 of 279, and 17 reach 30% or more, up to 35.7%. Annual rainy time rose 2.4 points.
+
+**Inland fades as asked.** Autumn starts average 3.17 near the coast, 2.24 midway and 0.87 deep inland, from 0.64, 0.60 and 0.33. Deep inland autumn stays below spring (0.99) and summer (2.37). One sampled tile has none.
+
+**Room for typhoons (Codex's question).** Yes, for now. The current cyclone rule stops below belt latitude 30° and these fronts start at 30°, so the two never share a tile. They will overlap once 11g-1 tests curved tracks reaching temperate east coasts. Measure combined autumn rain there.
+
+1. **Fronts now start at a hard edge. Not blocking.** Mean autumn chance per opportunity is 0 at belt 28–30° and 0.071 at 30–32°, and 0 at moisture 0.8–1 against 0.067 at 1–1.2. Sampled coasts just inside either edge average about 3.5 autumn storms, while land just outside gets no fronts. Before this change fronts faded in near the belt edge. The 11c handoff left easing edges to 11d. Recommend fading the peak in across about 3° of belt and a small moisture band just outside the present limits, so the target tiles keep their storms. This can go with 11g-1. The neighbour measurement in `storm-families` takes the strongest of all families, so it cannot show this edge.
+2. **Docs are behind.** [STORM_REGIONS](docs/STORM_REGIONS.md) still requires a positive belt score and upwind ocean for marine rain and says site 2 has no marine flag. Site 2 now gets autumn fronts.
+3. **Forecast error covers the storms-on arm only.** The 1.21 points in the handoff is correct for that arm. With storms off the same log reaches 3.57 for rain at site 7 and 2.38 for frozen time at 4a. All are within ±5, but run `_xhxy2tz` has no verdict or summary.
+
+**Open if Gate C closes.** No all-DLC `storm-families` for this retune, no continuous year of play, no subtropical settled site, the hard edge and the docs in item 2.
+
+**Next.** Owner to decide Gate C. 11e stays closed until then.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
