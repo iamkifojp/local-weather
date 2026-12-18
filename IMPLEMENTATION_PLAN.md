@@ -3503,6 +3503,8 @@ The owner deferred Windows to the release check. Gates A–C and approved peaks 
 <a id="monsoon-length-decision"></a>
 **Owner follow-up · 19 December 2026.** Storm length follows how the storm forms. Afternoon thunderstorms stay short. Rainy-season storms, meaning stalled fronts and monsoon surges, last longer when stronger, with an 8–12 hour heavy band at full strength. [Built and measured](docs/STORM_SCHEDULE.md#monsoon-length) in `StormSchedule.cs`, trial only. Rain plus thunder moved under 2% offline, so the Gate C balance is expected to hold. The live annual rain check has not been repeated. 11g-1 should balance typhoons against these lengths, and the 11i-1 review covers this change too.
 
+**Thunder · 19 December 2026.** At the owner's request the heavy band of a rainy-season storm now thunders according to [warmth, moisture and storm strength](docs/STORM_SCHEDULE.md#storm-thunder) instead of the biome's fixed weights. Trial only. This replaces the wet-mix formula, whose code is removed. Sea fronts could use the same rule later. Extra fire losses are unmeasured, so include them in 11g-3's combined hazards.
+
 **Next · Codex.** 11g-1, when the owner opens it.
 
 <a id="temperature-whiskers"></a>

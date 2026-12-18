@@ -234,9 +234,11 @@ internal static class ScheduledWeather
         {
             foreach (var e in episodes)
             {
+                // The season at the start decides, so the plan stays fixed for the whole storm.
+                float phase = TileWindFactor.SummerPhaseAt(tile, (int)e.Start, out bool hasSeason);
+                float temperature = StormClimate.SeasonalTemperature(inputs, hasSeason ? phase : 0f);
                 for (int i = 0; i < e.Stages.Length; i++)
-                    e.Stages[i] = e.Stages[i] with { Weather = StormSchedule.PlannedWeather(e, i,
-                        inputs.RainWeight, inputs.ThunderWeight, inputs.Supported.HasFlag(StormPotential.Blizzard), 1) };
+                    e.Stages[i] = e.Stages[i] with { Weather = StormSchedule.PlannedWeather(e, i, inputs, temperature) };
             }
         }
         return episodes;

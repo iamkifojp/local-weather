@@ -144,7 +144,7 @@ Each site uses schedule seed 12345 for 30 synthetic 60-day years with local summ
 | 7 | 45.99 rainy thunder, 43.65 clear, 45.57 rain | Same |
 | 8 | 668.00 clear | Same |
 
-**Wet mix alone.** Use the paired biome weights for Rain and RainyThunderstorm only in the middle monsoon stage. With identical episode rolls and durations, F=2 versus F=1 moved 2.82 hours/year at 2 and 0.99 at 7 from rain to thunder. FoggyRain and total scheduled wet hours stayed fixed. Neither arm changes ordinary draws. Live vetoes, transitions and interruptions can change realized wet hours.
+**Wet mix alone.** (Replaced on 19 December by [thunder from warmth, moisture and strength](#storm-thunder). The mix code is removed.) Use the paired biome weights for Rain and RainyThunderstorm only in the middle monsoon stage. With identical episode rolls and durations, F=2 versus F=1 moved 2.82 hours/year at 2 and 0.99 at 7 from rain to thunder. FoggyRain and total scheduled wet hours stayed fixed. Neither arm changes ordinary draws. Live vetoes, transitions and interruptions can change realized wet hours.
 
 **After thunder.** Independently replacing the first hour of the tropical clearing with rain added 29.68 scheduled rain hours/year at 1 and 12.20 at 7. Measure ignitions and losses before choosing this option. This trial retained the 11c thunder and settled cutoffs. New families taper near selected temperature, moisture or shadow thresholds. Real neighbour agreement still needs measurement.
 
@@ -158,7 +158,7 @@ Each site uses schedule seed 12345 for 30 synthetic 60-day years with local summ
 
 **Balanced, RimWorld 1.7.5041 rev1065, windowed macOS.** Same development world and load order as 11a-3. Harmony, Core, either no DLC or all five, Planetsmith 2.3.1, Settlements Addon 1.0.1, RimLogging, Pickle, Local Weather. The second switch is private to tests. No new public API, default episodes, cyclone or flood trigger.
 
-**Selection.** The middle monsoon stage uses the paired tile weights with F=1. FoggyRain stays separate. Live temperature selects the coastal form at each band, including rain in winter and snow in an unexpected freeze. Neither form may start between −0.5 and 0 °C. Only supported inland snow can end in a blizzard. Real weather vetoes and the existing fire relief rule remain in force.
+**Selection.** The middle monsoon stage used the paired tile weights with F=1 until [19 December](#storm-thunder). FoggyRain stays separate. Live temperature selects the coastal form at each band, including rain in winter and snow in an unexpected freeze. Neither form may start between −0.5 and 0 °C. Only supported inland snow can end in a blizzard. Real weather vetoes and the existing fire relief rule remain in force.
 
 **Forecast.** The tab estimates an average over five local years at two-hour midpoints. At an eligible scheduled sample the ordinary distribution is interrupted. On expiry the game’s repeat restriction applies to the next draw. A temperature veto leaves the ordinary model in charge. This approximates short stages and temperature changes. A dated query instead looks up the exact calendar segment. Plans across 20 years matched before and after reload for all nine sites. Reading the plan, rain estimate and climate and conditions APIs left current weather, age, duration, stage and game RNG unchanged.
 
@@ -345,8 +345,38 @@ Thirty-year offline replay, same episodes before and after, all DLC:
 
 Every other site is identical. Rain plus thunder falls 1.7% at site 2 and 1.2% at site 7.
 
-**Limit.** The biome's own odds still choose thunder or plain rain for the heavy band. It was thunder in 32 of 105 storms at site 2 and 15 of 38 at site 7. In the rest the band is ordinary rain, with nothing to set it apart on screen.
+**Limit, fixed [below](#storm-thunder).** The biome's own odds chose thunder or plain rain for the heavy band. It was thunder in 32 of 105 storms at site 2 and 15 of 38 at site 7. In the rest the band was ordinary rain, with nothing to set it apart on screen.
 
 **Evidence.** Offline `families` and `storm-flood` replays passed, with new length checks. Windowed `zsh .local/11a/run.sh 'all-dlcs|@long-storm|0'` passed 1/1 (`pickle-ga871a_9`). It found a strength 0.75 storm on site 2's real calendar with 10.2, 7.8 and 18.8 hour bands, skipped through the quiet parts, saved and reloaded in the heavy band, finished on time and flooded once. Before and after output is in `.local/11d-length`.
 
 **Not tested.** The default `Climate.Tests` run, `storm-families` and its annual rain check, `storm-schedule`, Core, the multi-world season survey above, and wind, power and dimming over longer storms.
+
+<a id="storm-thunder"></a>
+## Thunder in rainy-season storms · 19 December 2026
+
+Lightning needs air that rises fast enough to carry water well above freezing. Warmth and moisture feed the updraught and something has to lift it. The owner asked for thunder to follow that instead of the biome's fixed weights.
+
+**Chance that the heavy band thunders = warmth × moisture × (0.5 + strength)**, capped at 100%.
+
+| Part | Value |
+|---|---|
+| Warmth | 0 at 12 °C to 1 at 26 °C, from the tile's seasonal temperature when the storm starts |
+| Moisture | 0 at 0.5 to 1 at 1.5. One yearly figure per tile |
+| Strength | The episode's own, 0 to 1, standing in for lift |
+
+Zero where the biome never allows rainy thunderstorms. Each episode has one fixed draw, so nothing is saved and no game random number is used. Lengths, timing, afternoon thunderstorms, sea fronts and the game's strike rate are unchanged.
+
+Thirty-year offline replay, all DLC, share of rainy-season storms with a thundery heavy band:
+
+| Site | Weak third | Middle third | Strong third | All | Thunder h/y | Rain h/y |
+|---|---:|---:|---:|---:|---:|---:|
+| 2 before | 33% | 24% | 34% | 30% | 6.8 | 126.2 |
+| 2 after | 33% | 50% | 77% | 53% | 12.3 | 120.6 |
+| 7 before | 36% | 38% | 50% | 39% | 48.6 | 34.1 |
+| 7 after | 64% | 88% | 100% | 82% | 52.2 | 30.5 |
+
+Rain plus thunder is the same before and after, and every other site is identical. Site 7's hours include its afternoon thunderstorms. At the game's two strikes an hour, site 2 gains about 12 strikes a year and site 7 about 8.
+
+**Evidence.** Offline `families` passed with new checks on warmth, moisture, strength and missing data. Windowed `zsh .local/11a/run.sh 'all-dlcs|@long-storm|0'` passed 1/1 (`pickle-n2f3gr9d`). Ten years of site 2's real calendar gave thunder in 5 of 14 weak, 9 of 14 middle and 11 of 13 strong storms. A strength 0.97 storm ran 10.1 hours of rain, 8.2 of thunder and 19.9 of rain, through a reload, and flooded once. Before and after output is in `.local/11d-length`.
+
+**Not tested.** Fire losses from the extra strikes, the default `Climate.Tests` run, `storm-families`, `storm-schedule`, Core, and wind and dimming over longer storms.

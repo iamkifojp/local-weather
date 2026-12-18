@@ -20,8 +20,6 @@ internal readonly record struct StormRegionInputs(float Belt, float Inland, floa
     bool? EastOcean, float EastOceanSummer, StormPotential Supported)
 {
     internal bool Desert { get; init; }
-    internal float RainWeight { get; init; }
-    internal float ThunderWeight { get; init; }
 }
 
 /// <summary>
@@ -150,6 +148,19 @@ internal static class StormClimate
                 .04f * Ramp(.5f - tile.Moisture, 0, .25f) * Ramp(temperature, 10, 20),
             _ => 0f,
         };
+    }
+
+    /// <summary>
+    /// How likely a long rain storm is to thunder in its heavy band. Lightning needs air that rises fast and far:
+    /// warmth and moisture feed it, and the storm's strength stands in for the lift. Cool or weak storms only rain.
+    /// </summary>
+    internal static float ThunderChance(in StormRegionInputs tile, float temperature, float strength)
+    {
+        float moisture = RegionalWind.QuantizeHalf(tile.Moisture);
+        if (!tile.Supported.HasFlag(StormPotential.Thunder) || !(moisture is >= 0f and <= 3f) ||
+            !float.IsFinite(temperature) || !float.IsFinite(strength))
+            return 0f;
+        return Math.Min(1f, Ramp(temperature, 12f, 26f) * Ramp(moisture, .5f, 1.5f) * (.5f + Math.Clamp(strength, 0f, 1f)));
     }
 
     private static float FrontChance(in StormRegionInputs tile, float temperature, float autumn)

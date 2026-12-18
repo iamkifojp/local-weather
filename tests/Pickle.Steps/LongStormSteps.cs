@@ -30,7 +30,11 @@ public static partial class StormScheduleSteps
         ScheduledWeather.ExtendedTrial = true;
         long from = GameOffset + 10L * GenDate.TicksPerDay;
         ctx.Require(ScheduledWeather.TryPlan(map.Tile, from, from + 10L * GenDate.TicksPerYear, out var episodes), "No plan.");
-        foreach (var e in episodes.Where(e => e.Type == StormType.Monsoon && e.Strength >= .7f))
+        var tally = episodes.Where(e => e.Type == StormType.Monsoon).GroupBy(e => Math.Min(2, (int)(e.Strength * 3))).OrderBy(g => g.Key)
+            .Select(g => (All: g.Count(), Thunder: g.Count(e => e.Stages[1].Weather == StormWeather.RainyThunderstorm))).ToList();
+        Log.Message($"[Long storm] ten years, thunder in heavy bands by strength: {string.Join(", ", tally.Select(t => $"{t.Thunder}/{t.All}"))}");
+        foreach (var e in episodes.Where(e => e.Type == StormType.Monsoon && e.Strength >= .7f &&
+            e.Stages[1].Weather == StormWeather.RainyThunderstorm))
         {
             var bands = new List<StormSegment>();
             for (long t = e.Start; t < e.End && StormSchedule.At(episodes, t) is { } s && s.Episode == e.Id; t = s.End) bands.Add(s);
@@ -41,7 +45,7 @@ public static partial class StormScheduleSteps
             (longStorm, longBands) = (e.Id, bands);
             break;
         }
-        ctx.Require(longBands.Count == 3, "No strong uninterrupted flooding storm in ten years.");
+        ctx.Require(longBands.Count == 3, "No strong uninterrupted flooding thunderstorm in ten years.");
         Log.Message($"[Long storm] strength {StormSchedule.At(episodes, longBands[0].Start)!.Value.Strength:F2}: " +
             string.Join(", ", longBands.Select(b => $"{b.Weather} {(b.End - b.Start) / 2500f:F1} h")) +
             $", day {(longBands[0].Start - GameOffset) / 60000f:F1}");

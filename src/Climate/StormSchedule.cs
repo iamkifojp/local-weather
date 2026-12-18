@@ -188,24 +188,17 @@ internal static class StormSchedule
         return (float)((.2 + 2.4 * u * u) * (pulse.Next() < .4 ? 2.2 : .2));
     }
 
-    internal static (double Rain, double Thunder) Mix(double rain, double thunder, double factor)
+    /// <summary>
+    /// The weather a stage asks for on one tile. The middle monsoon band thunders when the storm's own draw falls
+    /// under the tile's thunder chance, so a warmer or wetter colony can have thunder where its neighbour has rain.
+    /// </summary>
+    internal static StormWeather PlannedWeather(StormEpisode e, int index, in StormRegionInputs tile, float temperature)
     {
-        if (!(rain > 0 && thunder > 0 && factor > 0 && double.IsFinite(factor)) || factor == 1)
-            return (rain, thunder);
-        double total = rain + thunder;
-        double adjusted = total * (thunder / (rain / factor + thunder));
-        return (total - adjusted, adjusted);
-    }
-
-    // Only the middle monsoon band uses the paired biome weights. No second live odds read.
-    internal static StormWeather PlannedWeather(StormEpisode e, int index, double rain, double thunder,
-        bool blizzard, double factor)
-    {
-        if (e.Type == StormType.InlandSnow && index == 2 && e.Strength >= .75f && blizzard)
+        if (e.Type == StormType.InlandSnow && index == 2 && e.Strength >= .75f && tile.Supported.HasFlag(StormPotential.Blizzard))
             return StormWeather.Blizzard;
         if (e.Type != StormType.Monsoon || index != 1) return e.Stages[index].Weather;
-        var (r, t) = Mix(rain, thunder, factor);
-        return (e.Id >> 11) * (1.0 / (1UL << 53)) * (r + t) < t ? StormWeather.RainyThunderstorm : StormWeather.Rain;
+        return (e.Id >> 11) * (1.0 / (1UL << 53)) < StormClimate.ThunderChance(tile, temperature, e.Strength)
+            ? StormWeather.RainyThunderstorm : StormWeather.Rain;
     }
 
     private static long Timetable(StormType type, float strength, long localMidnight, ref Draws draw, out StormStage[] stages)

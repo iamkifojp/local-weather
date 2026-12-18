@@ -73,8 +73,8 @@ internal static class TileStormReader
             climate.Has(ClimateFields.RainShadow) ? RegionalWind.QuantizeHalf(climate.RainShadow) : float.NaN,
             upwind < 0 ? null : upwindBiome == BiomeDefOf.Ocean,
             upwind < 0 ? null : upwindBiome?.defName is "Desert" or "ExtremeDesert",
-            east, eastSummer, Supported(tile, data, rain, out float liquid, out float thunder))
-            { RainWeight = liquid, ThunderWeight = thunder, Desert = data.PrimaryBiome.defName is "Desert" or "ExtremeDesert" };
+            east, eastSummer, Supported(tile, data, rain))
+            { Desert = data.PrimaryBiome.defName is "Desert" or "ExtremeDesert" };
         site = StormSite.At(longLat.x, longLat.y);
         return true;
     }
@@ -84,13 +84,11 @@ internal static class TileStormReader
         summer[id] < GenerationContext.UNSET_SEASONAL_TEMPERATURE ? RegionalWind.QuantizeHalf(summer[id]) : float.NaN;
 
     /// <summary>Families this biome can show with the installed weathers. Live conditions are checked again on entry.</summary>
-    private static StormPotential Supported(PlanetTile tile, Tile data, float rainfall, out float liquid, out float thunder)
+    private static StormPotential Supported(PlanetTile tile, Tile data, float rainfall)
     {
         StormPotential supported = StormPotential.None;
-        liquid = Weight(StormWeather.Rain);
-        thunder = Weight(StormWeather.RainyThunderstorm);
-        if (thunder > 0) supported |= StormPotential.Thunder;
-        if (liquid > 0)
+        if (Weight(StormWeather.RainyThunderstorm) > 0) supported |= StormPotential.Thunder;
+        if (Weight(StormWeather.Rain) > 0)
         {
             supported |= StormPotential.Monsoon | StormPotential.MarineRain;
             if ((supported & StormPotential.Thunder) != 0) supported |= StormPotential.Squall;

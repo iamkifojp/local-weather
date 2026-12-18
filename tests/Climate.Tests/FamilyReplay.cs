@@ -19,9 +19,6 @@ internal static class FamilyReplay
 
     internal static void Check()
     {
-        Require(StormSchedule.Mix(2, 1, 1) == (2, 1) && StormSchedule.Mix(2, 1, 2) == (1.5, 1.5) &&
-            StormSchedule.Mix(2, 0, 2) == (2, 0) && StormSchedule.Mix(0, 1, 2) == (0, 1) &&
-            StormSchedule.Mix(2, 1, double.NaN) == (2, 1) && StormSchedule.Mix(2, 1, 0) == (2, 1), "wet mix");
         var coast = new StormRegionInputs(47, .05f, 2, 34, 1.5f, .8f, .1f, false, false, true, 26, StormPotential.All);
         var inland = coast with { Inland = .9f };
         float Odds(StormType type, StormRegionInputs inputs, float phase) => StormClimate.Chance(type, inputs, phase, true);
@@ -49,6 +46,13 @@ internal static class FamilyReplay
             Odds(StormType.Monsoon, coast with { Moisture = .5f }, 1) == 0 &&
             Odds(StormType.Monsoon, coast with { Moisture = .8f }, 1) < Odds(StormType.Monsoon, coast, 1),
             "Monsoon needs moisture");
+        float Thunder(StormRegionInputs t, float temperature, float strength = .5f) => StormClimate.ThunderChance(t, temperature, strength);
+        Require(Thunder(coast, 12) == 0 && Thunder(coast, 15) < Thunder(coast, 21) && Thunder(coast, 21) < Thunder(coast, 26) &&
+            Thunder(coast, 26) == 1 && Thunder(coast, 35, 1) == 1, "thunder follows warmth");
+        Require(Thunder(coast, 21, 0) < Thunder(coast, 21, 1) && Thunder(coast with { Moisture = .5f }, 30) == 0 &&
+            Thunder(coast with { Moisture = 1 }, 21) < Thunder(coast, 21), "thunder follows strength and moisture");
+        Require(Thunder(coast with { Supported = StormPotential.Monsoon }, 30, 1) == 0 && Thunder(coast, float.NaN) == 0 &&
+            Thunder(coast, 30, float.NaN) == 0 && Thunder(coast with { Moisture = float.NaN }, 30) == 0, "no thunder without support or data");
         var site = StormSite.At(179.9, -50);
         var regions = StormSchedule.RegionsNear(site);
         List<StormEpisode> Plan(long start, long end) =>
@@ -92,16 +96,15 @@ internal static class FamilyReplay
                 cooling: t % Year is > 0 and < Year / 2), trial: true);
     }
 
-    private static StormWeather Resolve(StormEpisode e, int index, JsonElement weights, int factor)
-    {
-        double Weight(StormWeather w) => weights.TryGetProperty(w.ToString(), out var value) ? value.GetDouble() : 0;
-        return StormSchedule.PlannedWeather(e, index, Weight(StormWeather.Rain), Weight(RainyThunderstorm),
-            Weight(Blizzard) > 0, factor);
-    }
+    private static StormWeather Resolve(StormEpisode e, int index, in StormRegionInputs tile) =>
+        StormSchedule.PlannedWeather(e, index, tile,
+            StormClimate.SeasonalTemperature(tile, MathF.Cos(2 * MathF.PI * (e.Start % Year) / Year)));
 
-    private static Dictionary<StormWeather, long> Count(List<StormEpisode> episodes, JsonElement weights, int factor)
+    private static Dictionary<StormWeather, long> Count(List<StormEpisode> episodes, JsonElement row)
     {
         var totals = new Dictionary<StormWeather, long>();
+        var weights = row.GetProperty("WeatherWeights");
+        var tile = StormChecks.Read(row);
         var byId = episodes.ToDictionary(e => e.Id);
         for (long t = 0; t < Until;)
         {
@@ -110,7 +113,7 @@ internal static class FamilyReplay
                 t = StormSchedule.NextStart(episodes, t, Until);
                 continue;
             }
-            var weather = Resolve(byId[s.Episode], s.Stage, weights, factor);
+            var weather = Resolve(byId[s.Episode], s.Stage, tile);
             Require(weights.GetProperty(weather.ToString()).GetDouble() > 0, $"unsupported {weather}");
             long end = Math.Min(s.End, Until);
             totals[weather] = totals.GetValueOrDefault(weather) + end - t;
@@ -156,26 +159,17 @@ internal static class FamilyReplay
                 var episodes = Plan(row);
                 var after = Plan(saved[code]);
                 Require(episodes.Select(e => e.Id).SequenceEqual(after.Select(e => e.Id)), $"reload {code}");
-                var weights = row.GetProperty("WeatherWeights");
+                var tile = StormChecks.Read(row);
                 Require(episodes.Select(e => e.Type).ToHashSet().SetEquals(Expected(code, profile != "core")), $"families {code}");
-                long separate = episodes.GroupBy(e => e.Type).Sum(group => Count(group.ToList(), weights, 1).Values.Sum());
-                var baseline = Count(episodes, weights, 1);
+                long separate = episodes.GroupBy(e => e.Type).Sum(group => Count(group.ToList(), row).Values.Sum());
+                var baseline = Count(episodes, row);
                 Require(baseline.ContainsKey(Blizzard) == (profile != "core" && code == "4b"), "inland blizzard");
-                var tail = Count(episodes.Select(RainTail).ToList(), weights, 1);
+                var tail = Count(episodes.Select(RainTail).ToList(), row);
                 long relief = tail.GetValueOrDefault(StormWeather.Rain) - baseline.GetValueOrDefault(StormWeather.Rain);
                 Require(relief >= 0 && relief == baseline.GetValueOrDefault(Clear) - tail.GetValueOrDefault(Clear), "rain tail");
                 long overlap = separate - baseline.Values.Sum();
                 Require(overlap >= 0, "combined time exceeds isolated time");
-                var mixed = Count(episodes, weights, 2);
-                Require(baseline.Values.Sum() == mixed.Values.Sum() &&
-                    mixed.GetValueOrDefault(RainyThunderstorm) >= baseline.GetValueOrDefault(RainyThunderstorm) &&
-                    mixed.GetValueOrDefault(FoggyRain) == baseline.GetValueOrDefault(FoggyRain), "mix changed hours");
-                foreach (int factor in new[] { 1, 2 })
-                {
-                    var result = Count(after, saved[code].GetProperty("WeatherWeights"), factor);
-                    Require(result.OrderBy(p => p.Key).SequenceEqual((factor == 1 ? baseline : mixed).OrderBy(p => p.Key)),
-                        $"reload hours {code} F={factor}");
-                }
+                Require(Count(after, saved[code]).OrderBy(p => p.Key).SequenceEqual(baseline.OrderBy(p => p.Key)), $"reload hours {code}");
                 var monsoons = episodes.Where(e => e.Type == StormType.Monsoon).ToList();
                 if (monsoons.Count > 0)
                     Console.WriteLine($"{profile} {code} monsoon by strength: " + string.Join(" | ", Enumerable.Range(0, 3).Select(i =>
@@ -183,13 +177,12 @@ internal static class FamilyReplay
                         var g = monsoons.Where(e => Math.Min(2, (int)(e.Strength * 3)) == i).ToList();
                         return g.Count == 0 ? "none" : $"{g.Count}: total {g.Average(e => (e.End - e.Start) / 2500.0):F1} h (max {g.Max(e => (e.End - e.Start) / 2500.0):F1}), " +
                             $"heavy {g.Average(e => e.Stages[1].Ticks / 2500.0):F1} h (max {g.Max(e => e.Stages[1].Ticks / 2500.0):F1}), " +
-                            $"thunder in {g.Count(e => Resolve(e, 1, weights, 1) == RainyThunderstorm)}";
+                            $"thunder in {g.Count(e => Resolve(e, 1, tile) == RainyThunderstorm)}";
                     })));
                 Require(profile != "core" || !(baseline.ContainsKey(Blizzard) || baseline.ContainsKey(Sandstorm)), "DLC leak");
                 Console.WriteLine($"{profile} {code} " + string.Join(" ", episodes.GroupBy(e => e.Type).Select(g => $"{g.Key}={g.Count()}")) +
                     " h/y " + string.Join(" ", baseline.Select(p => $"{p.Key}={p.Value / (2500.0 * Years):F2}")) +
-                    $" overlap={overlap / (2500.0 * Years):F2} rain tail={relief / (2500.0 * Years):F2}" +
-                    $" extra thunder={(mixed.GetValueOrDefault(RainyThunderstorm) - baseline.GetValueOrDefault(RainyThunderstorm)) / (2500.0 * Years):F2}");
+                    $" overlap={overlap / (2500.0 * Years):F2} rain tail={relief / (2500.0 * Years):F2}");
             }
         }
     }
