@@ -11,11 +11,11 @@ RimWorld `1.7.5041 rev1065`, macOS arm64, windowed, all DLC, Planetsmith `2.3.1`
 - Monsoon and Marine episodes may start the game's own `SeasonalFlood`. Other families never do. The mean chance is 35% per Monsoon and 10% per Marine episode, higher for stronger storms. The answer comes from the episode ID alone, so colonies under the same storm agree. Nothing is saved and no game random number decides it.
 - Each episode has one flood tick, in the middle of its heaviest band. If liquid rain from that storm is not running on the map then, the flood never comes.
 - Required: Odyssey, player home, river, at least −7 °C, an open river bank, no river flood already active, no condition that blocks incidents, and a scenario that allows river floods. The bank check matters because the game sends its letter even when the flood has nowhere to go.
-- No cooldown. The flood is spawned directly, so it does not start the storyteller's 40 days. The start runs on its own random seed and leaves the game's random state unchanged.
+- No cooldown. The flood is spawned directly, so it does not start the storyteller's 40 days. Odyssey's incident sets no other limit beyond player homes, which the trial checks itself. A limit added by another mod would not apply to storm floods. The start runs on its own random seed and leaves the game's random state unchanged.
 
 ### Estimated floods per year
 
-Thirty-year offline replay with climate inputs from the development sites and a synthetic season. It treats every site as if it had a river, and a flood as lasting nine days. Sites 2 and 7 have rivers. Live vetoes and torrential water (below) would lower these figures.
+Thirty-year offline replay with climate inputs from the development sites and a synthetic season. It treats every site as if it had a river, and a flood as lasting nine days. Sites 2 and 7 have rivers. Live vetoes and torrential water (below) would lower these figures. At cold sites 4a and 4b some winter Marine storms counted here would fall as snow and flood nothing.
 
 | Site | Half chance | Trial chance | Double chance | Share of time flooded, trial |
 |---|---:|---:|---:|---:|
@@ -36,7 +36,7 @@ The game reads spring on whichever world tile is selected, counts from the start
 | Rainy season, fronts | That family's chance is at least half of its yearly peak, where the peak is at least 0.02 |
 | Unexplained | No such window in the climate. The game's spring or permanent summer stands, read on the target tile |
 
-Survey of all 5,993 river tiles at 12 dates a year: open at 8.3 dates on average, against 8.4 with the game's season on the target tile. No tile loses its floods. 3,570 are open all year and 4,565 have the same number of open dates. Boreal river tiles fall from 3.0 to 2.5 dates and tundra from 3.0 to 1.9. Site 2 moves from spring (days 32–42 of those sampled) to its rainy season and fronts (days 42–57 and 2–7). Site 7 has too weak a monsoon for its own window and stays open all year, as in the game.
+Survey of all 5,993 river tiles at 12 dates a year: open at 8.3 dates on average, against 8.4 with the game's season on the target tile. No tile loses its floods. 3,570 are open all year and 4,565 are unchanged at all 12 dates. Boreal river tiles fall from 3.0 to 2.5 dates and tundra from 3.0 to 1.9. Site 2 moves from spring (days 32–42 of those sampled) to its rainy season and fronts (days 42–57 and 2–7). Site 7 has too weak a monsoon for its own window and stays open all year, as in the game.
 
 ## Measured floodwater
 
@@ -49,7 +49,7 @@ Two 250 × 250 river maps. Hours are in-game and sampled every four. Percentages
 | River flood | 9,871 (18.0%) at 72 h | 4,875 (8.8%) at 80 h | 204 h / 220 h |
 | Torrential rain, 36 h, river flood tried at 24 h | 9,555 (17.4%) at 36 h | 8,600 (15.6%) at 36 h | 76 h / 72 h |
 
-- Stepping onto floodwater cost a colonist 45% more time at site 2 and 60% more at site 7, averaged over 200 cells each. This is the game's movement cost, not a timed walk.
+- Stepping onto floodwater cost a colonist 45% more time at site 2 and 60% more at site 7, averaged over 200 cells each. The sample was all `ShallowFloodwater` at site 2 and all `MarshFlood` at site 7. This is the game's movement cost, not a timed walk.
 - **Torrential water blocks the river flood.** After 24 hours it had covered every open bank on both maps, so no river flood could start. A storm that follows torrential rain can therefore lose its flood. This matters for typhoon stages in 11g.
 - A scheduled storm ends torrential rain, and the water starts receding. Seen live at site 7 when a thunderstorm arrived.
 - Reload: 1,112 river-flood cells became 1,113 over nine ticks and 1,605 torrential cells were unchanged. The same river flood kept rising to 2,224 and did not start again.
@@ -61,4 +61,4 @@ Two 250 × 250 river maps. Hours are in-game and sampled every four. Percentages
 - `zsh .local/11a/run.sh 'all-dlcs|river-flood.feature|0'` passed 2/2, exit 0 (`pickle-dgts3rz3`). Data in `.local/11f/season.json` and `.local/11f/floods.json`.
 - Four earlier launches failed on the test itself: a staged storm skipped by an already planned calendar (`pickle-jjfd8nis`), a count of all letters (`pickle-vbqcdwem`), an exact water count across a reload (`pickle-iny0ofg0`), and torrential rain assumed to outlast a scheduled storm (`pickle-kzce4nfi`).
 
-**Not tested.** Core-only launch with the new hook, Windows, existing storm features after the calendar gained its flood tick, natural storm floods over a full year of play, freezing during a flood, losses to buildings or crops, and the Workshop scene. Site 7 repeats after typhoons in 11g.
+**Not tested.** Core-only launch with the new hook, Windows, existing storm features after the calendar gained its flood tick, natural storm floods over a full year of play, a live Marine flood, one storm flooding two colonies, a live snowmelt incident, torrential rain arriving during a river flood, freezing during a flood, losses to buildings or crops, and the Workshop scene. Site 7 repeats after typhoons in 11g.

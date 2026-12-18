@@ -3473,6 +3473,12 @@ The owner deferred Windows to the release check. Gates A–C and approved peaks 
 - `docs/STORM_FLOODING.md` wording: `4,565` is `closed == 0 && regional == spring` (unchanged across all 12 sampled dates), not every tile with the same count of open dates; the offline table includes cold-site (`4a`/`4b`) winter `Marine` storms that fall as `SnowHard` live; `Walk` uses `Take(200)` in `AllCells` order (200/200 `ShallowFloodwater` at site 2 vs 200/200 `MarshFlood` at site 7).
 - Extra untested paths beyond `docs/STORM_FLOODING.md`: live `CanFireNow` on a spring snowmelt map, live `Marine` episode, live two-colony trigger, non-weather-forcing `preventIncidents` / `VoidAwakening` / non-player-home checks, partial/reverse `TorrentialRain`–`SeasonalFlood` overlap, and an assertion (beyond the log) that torrential water kept rising post-reload.
 
+**Claude's check · 19 December 2026.** Review accepted. No code change needed before Gate D.
+- **Medium finding closed.** Read Odyssey's `SeasonalFlooding` def. It sets only the player-home target, base chance 3 and the 40-day refire. Every other guard listed above is at its default and blocks nothing. `RiverFlood.CanStart` already requires a player home, and skipping the 40 days is the [owner's decision](#storm-no-cooldown-decision). No installed Workshop mod's XML names the incident.
+- **Rounding.** No live risk. `TileStormReader` rounds winter and summer before `StormFlood` sees them.
+- **Odyssey guard.** The storyteller check runs only from Odyssey's own incident, so Core never reaches it. The shared off switch on failure stays, since both hooks then return to the game's rules.
+- **Wording and untested paths.** Corrected in [STORM_FLOODING](docs/STORM_FLOODING.md). Add the live Marine and two-colony floods to the 11g-2 flood checks, and allow `TorrentialRain` in the trigger if a typhoon stage uses it.
+
 **Next.** Owner decides Gate D (and whether to address the medium/low findings before or when enabling the 11f switches).
 
 <a id="temperature-whiskers"></a>
