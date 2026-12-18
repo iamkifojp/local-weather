@@ -147,7 +147,8 @@ internal static class StormScheduleChecks
                 $", stages median {runs.Order().ElementAt(runs.Count / 2):F1} h");
         }
 
-        // How often two colonies a given distance apart in the same climate have the same stage at once.
+        // Two colonies a given distance apart with identical climates, counted over the hours when either has a storm.
+        // Distance alone lowers these figures. The game check compares real neighbours with different climates.
         foreach (double apart in new[] { 0.3, 1, 2, 4, 8, 16 })
         {
             long same = 0, either = 0;
@@ -165,7 +166,7 @@ internal static class StormScheduleChecks
                     if (x?.Episode == y?.Episode && x?.Stage == y?.Stage) same++;
                 }
             }
-            Console.WriteLine($"{apart}° apart: same stage {same / (double)either:P1} of storm time");
+            Console.WriteLine($"{apart}° apart: same stage {same / (double)either:P1} of hours when either has a storm");
         }
 
         var timed = StormSite.At(71.89, -.5);

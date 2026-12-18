@@ -27,7 +27,8 @@ Feature: Regional storm schedule trial
   @storm-schedule
   Scenario: Protections hold back a stage and release it once
     Given the storm schedule colonies are ready
-    Then overlapping protections release a stage only when the last one ends
+    Then weather without odds waits and joins once
+    And overlapping protections release a stage only when the last one ends
     And large fires accept rain once and hold back dry stages
     And settings, the tutorial and another weather mod keep control
     And a cold snap crossing freezing interrupts rain while the clock runs
@@ -46,3 +47,23 @@ Feature: Regional storm schedule trial
     Given the storm schedule colonies are ready
     Then I compare large fires with no storm, rain and thunder
     And no errors were logged
+
+  @storm-schedule
+  Scenario: Stages met by large fires return only if owed
+    Given the storm schedule colonies are ready
+    When large fires meet stages with different histories
+    Then each stage returns only if it is still owed
+    And no errors were logged
+
+  @storm-schedule
+  Scenario: Stages met by large fires return only if owed after a save
+    Given the storm schedule colonies are ready
+    When large fires meet stages with different histories
+    And I save and reload
+    Then each stage returns only if it is still owed
+    And no errors were logged
+
+  @storm-schedule
+  Scenario: Neighbouring tiles with different climates are compared
+    Given the storm schedule colonies are ready
+    Then I measure storm agreement between real neighbouring tiles

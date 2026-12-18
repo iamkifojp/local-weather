@@ -10,8 +10,8 @@ namespace PlanetsmithLocalWeather;
 
 /// <summary>
 /// Puts the regional storm calendar on a loaded map. It steps in only when a stage begins, when a new map opens
-/// during one, or when the last protection that held it back ends. At any other time the game's weather stands,
-/// including when the game cuts a stage short. The regional clock never waits, so a missed stage is never replayed.
+/// during one, or when everything that held it back or took it away has ended. At any other time the game's weather
+/// stands, including when the game cuts a stage short in a fire. The regional clock never waits, so a missed stage is never replayed.
 /// Nothing is saved, and no random numbers are drawn.
 /// </summary>
 internal static class ScheduledWeather
@@ -21,9 +21,9 @@ internal static class ScheduledWeather
         internal World? World;
         internal object? Climate, Track;
         internal PlanetTile Tile = PlanetTile.Invalid;
-        internal bool Seen, Available, Vetoed, Fire;
-        /// <summary>The current stage has already been on this map, so a fire ending must not bring it back.</summary>
-        internal bool Started;
+        internal bool Seen, Available, Vetoed, Running;
+        /// <summary>The current stage has yet to have its turn here, or a protection took it away.</summary>
+        internal bool Owed;
         internal int LastTick = int.MinValue;
         internal int WorldSeed;
         internal StormRegionInputs Inputs;
@@ -76,37 +76,71 @@ internal static class ScheduledWeather
         WeatherDef? planned = KnownWeather.ForStage(segment.Weather);
         if (planned == null)
             return;
-        // After a load we cannot know whether a wet stage already had its turn, so assume it did.
-        if (!continuous)
-            state.Started = segment.Start != now && KnownWeather.FeatureFor(planned) == WeatherFeature.SeasonalRain;
-        else if (previous is not { } last || last.Episode != segment.Episode || last.Stage != segment.Stage)
-            state.Started = false;
+        WeatherManager manager = map.weatherManager;
         bool vetoed = IsVetoed(map, planned, rainAllowedAgain);
+        // Gate A: in a large fire only bring rain, and leave rain that is already falling alone.
         bool fire = map.fireWatcher.LargeFireDangerPresent;
-        bool cleared = continuous && ((state.Vetoed && !vetoed) || (state.Fire && !fire && !state.Started));
+        bool fireHolds = fire && (KnownWeather.FeatureFor(planned) != WeatherFeature.SeasonalRain || manager.curWeather.rainRate > 0.1f);
+        // Only a stage we started lasts to exactly this tick. The game saves both numbers, so this survives a load.
+        bool running = manager.curWeather == planned && duration == manager.curWeatherAge + (int)(segment.End - now) - 1;
+        if (segment.Start == now || landing)
+            state.Owed = true;
+        else if (!continuous)
+            state.Owed = !running && (vetoed || IsOwedAfterGap(map, planned, segment, now, fire, fireHolds));
+        else if (previous is not { } last || last.Episode != segment.Episode || last.Stage != segment.Stage)
+            state.Owed = false;
+        else if (running)
+            state.Owed = false;
+        else if (state.Running && (state.Vetoed || vetoed))
+            // A protection took the stage away, so the rest is still owed. Anything else that ends it uses up its turn.
+            state.Owed = true;
         state.Vetoed = vetoed;
-        state.Fire = fire;
-        if (vetoed || !(segment.Start == now || landing || cleared))
+        state.Running = running;
+        if (!state.Owed || vetoed || fireHolds || !HasLiveWeight(map, planned))
             return;
 
-        WeatherManager manager = map.weatherManager;
-        // Gate A: in a large fire only bring rain, and leave rain that is already falling alone.
-        if (fire && (KnownWeather.FeatureFor(planned) != WeatherFeature.SeasonalRain || manager.curWeather.rainRate > 0.1f))
-            return;
+        state.Owed = false;
         if (StormStagePatch.HasOtherOwner())
             return;
         if (manager.curWeather != planned)
-        {
-            // Only the sign is used. Reading the live odds also respects a rule another mod added to them.
-            float weight = StormStagePatch.LiveWeight(map.weatherDecider, planned);
-            if (!(weight > 0f) || !float.IsFinite(weight))
-                return;
             manager.TransitionTo(planned);
-        }
         // The game changes weather once age exceeds duration, so this ends exactly at the stage's end. Continuing
         // the same weather keeps its age, because a second transition would end its worker without restarting it.
         duration = manager.curWeatherAge + (int)(segment.End - now) - 1;
-        state.Started = true;
+        state.Running = true;
+    }
+
+    /// <summary>
+    /// Whether a stage found partway through, after a load or a switch, is still held back rather than used up. In a
+    /// large fire the save cannot always tell. Weather older than the stage proves it never began. Otherwise it may
+    /// have been cut short, so it counts as used: losing a remainder is safer than forcing one back.
+    /// </summary>
+    private static bool IsOwedAfterGap(Map map, WeatherDef planned, in StormSegment segment, int now, bool fire, bool fireHolds)
+    {
+        if (fire && now - map.weatherManager.curWeatherAge >= segment.Start)
+            return false;
+        return fireHolds || !HasLiveWeight(map, planned);
+    }
+
+    /// <summary>
+    /// Whether the game and other mods allow this weather now. Only the sign is used. The game gives most weather no
+    /// odds straight after itself, which applies to its own draws and not to a stage that continues it.
+    /// </summary>
+    private static bool HasLiveWeight(Map map, WeatherDef planned)
+    {
+        WeatherManager manager = map.weatherManager;
+        WeatherDef current = manager.curWeather;
+        float weight;
+        if (current != planned || planned.repeatable)
+            weight = StormStagePatch.LiveWeight(map.weatherDecider, planned);
+        else
+        {
+            // Clear is repeatable, so it is never the planned weather here.
+            manager.curWeather = WeatherDefOf.Clear;
+            try { weight = StormStagePatch.LiveWeight(map.weatherDecider, planned); }
+            finally { manager.curWeather = current; }
+        }
+        return weight > 0f && float.IsFinite(weight);
     }
 
     /// <summary>The stage in effect for a tile at an absolute tick. Needs no map, so a forecast can share it.</summary>

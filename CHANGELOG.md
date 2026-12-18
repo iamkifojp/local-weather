@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · Fixed two faults Codex found in the dormant [storm schedule](docs/STORM_SCHEDULE.md). A storm stage cut short by a large fire no longer returns after loading a save, and a stage whose weather temporarily has no odds now waits and joins once. Core, all-DLC and offline checks passed. Gameplay unchanged.
+
 - 18 December 2026 · [Task 11c](docs/STORM_SCHEDULE.md) built the regional storm schedule as a dormant prototype. On test maps, neighbouring colonies started and finished the same thunderstorm on the same tick, including after a reload, and Gray Pall held back only the colony it covered. Scheduled rain reduced fire losses in a desert colony. The game's own large-fire rule cut that rain short, and scheduled lightning also started fires. Core, all-DLC and offline checks passed. Gameplay and public API unchanged.
 
 - 18 December 2026 · Gate B approved for [Task 11b](docs/STORM_REGIONS.md) after Antigravity review (`df20cf4`). Kept local-only inputs for ordinary regional classification (spatial gradients remain diagnostic; `11g-1` may scan wider sea tiles for typhoons/hurricanes). Approved tightening `Marine` away from calm monsoon coasts, using live hourly temperature for rain vs. snow rather than a hard seasonal mask lock, keeping scheduled blizzards inland-only, keeping the rain-shadow requirement for enhanced dry lightning, and including calm subtropical belts in `Settled`. Required runtime-adapter fixes for the coastal `(-0.5, 0) °C` cutoff gap, east-ocean cyclone temperature lookup, and `MonsoonShare` saved-precision quantization. Provisionally accepted the additive v1 map-filter query blueprint (`1 << 9`) and nine preview drafts. `11c` opened for Claude. No gameplay or public API change.

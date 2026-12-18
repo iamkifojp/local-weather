@@ -50,6 +50,8 @@ public static class StormScheduleSteps
         ScheduledWeather.TrialEnabled = false;
         ScheduledWeather.PlanOverride = null;
         coldFactor = 1f;
+        Burning.Clear();
+        Plans.Clear();
         new Harmony(HarmonyId).UnpatchAll(HarmonyId);
     }
 
@@ -460,6 +462,233 @@ public static class StormScheduleSteps
         for (int i = 0; i < 3; i++) { Run(10, Burn); FireDanger(map.fireWatcher) = 0; Run(10); }
         ctx.Assert(map.weatherManager.curWeather.defName == "Fog", "A dry stage was released twice.");
         Log.Message($"[Storm schedule] fire: rain accepted, cut at {cut} of 800, returns {returns}, dry stage waited");
+    }
+
+    /// <summary>Gives rain and clear weather no odds, without using the game's own rain ban.</summary>
+    private sealed class NoOdds : GameCondition
+    {
+        public override float WeatherCommonalityFactor(WeatherDef weather, Map map) => weather.defName is "Rain" or "Clear" ? 0 : 1;
+    }
+
+    [Then("weather without odds waits and joins once", TimeoutSeconds = 120)]
+    public static void ZeroOdds(PickleContext ctx)
+    {
+        WarmStart();
+        static NoOdds Block(Map map)
+        {
+            var none = new NoOdds { def = new GameConditionDef { defName = "LocalWeatherTest_NoOdds", label = "test", displayOnUI = false }, Permanent = true };
+            map.gameConditionManager.RegisterCondition(none);
+            return none;
+        }
+        const int untouched = 10_000_000;
+
+        // Held from the start, then joined on the first tick it is allowed.
+        ScheduledWeather.TrialEnabled = true;
+        var (map, start, end) = Stage(sheltered, StormWeather.Rain, 400, "Fog");
+        NoOdds block = Block(map);
+        Run(100);
+        ctx.Assert(map.weatherManager.curWeather.defName == "Fog", "A stage started without odds.");
+        map.gameConditionManager.OnConditionEnd(block);
+        Run(1);
+        CheckStage(ctx, map, "Rain", GenTicks.TicksAbs, end);
+        // Losing its odds later neither stops nor repeats it.
+        block = Block(map);
+        Run((int)(end - GenTicks.TicksAbs) - 1);
+        ctx.Assert(map.weatherManager.curWeather.defName == "Rain" && map.weatherManager.curWeatherAge > 0, "A running stage ended early.");
+        Run(1);
+        ctx.Assert(map.weatherManager.curWeatherAge == 0, "The remainder ran over.");
+        map.gameConditionManager.OnConditionEnd(block);
+
+        // The planned weather is already here. Without odds it is not extended. With odds it continues, although the
+        // game would not draw the same weather twice.
+        (map, start, end) = Stage(sheltered, StormWeather.Rain, 400, "Rain");
+        block = Block(map);
+        Run(100);
+        ctx.Assert(Duration(map.weatherDecider) == untouched, "Rain without odds was made part of the stage.");
+        int age = map.weatherManager.curWeatherAge;
+        map.gameConditionManager.OnConditionEnd(block);
+        Run(1);
+        ctx.Assert(map.weatherManager.curWeatherAge == age + 1 && Duration(map.weatherDecider) - age == end - GenTicks.TicksAbs, "Rain did not continue into the stage.");
+        (map, start, end) = Stage(sheltered, StormWeather.Rain, 400, "Rain");
+        Run(1);
+        ctx.Assert(Duration(map.weatherDecider) != untouched, "Matching rain was not continued at the start.");
+
+        // Once a fire has cut the stage short, odds coming and going must not bring it back.
+        (map, start, end) = Stage(sheltered, StormWeather.Clear, 800, "Fog");
+        Run(1);
+        CheckStage(ctx, map, "Clear", start, end);
+        Run(250, () => FireDanger(map.fireWatcher) = 200);
+        Ordinary(map, "Fog");
+        for (int i = 0; i < 4; i++)
+        {
+            block = Block(map);
+            Run(10, () => FireDanger(map.fireWatcher) = i % 2 * 200);
+            map.gameConditionManager.OnConditionEnd(block);
+            Run(10, () => FireDanger(map.fireWatcher) = 0);
+        }
+        ctx.Assert(map.weatherManager.curWeather.defName == "Fog", "A stage cut short came back.");
+
+        // Cost while waiting for odds, the only time the live odds are read every tick.
+        (map, start, end) = Stage(sheltered, StormWeather.Rain, 4000, "Fog");
+        block = Block(map);
+        Run(5);
+        var hook = HookMethod.CreateDelegate<Hook>();
+        int duration = untouched, from = GenTicks.TicksGame;
+        long bytes = GC.GetAllocatedBytesForCurrentThread(), began = Stopwatch.GetTimestamp();
+        for (int i = 1; i <= 2500; i++) { Find.TickManager.DebugSetTicksGame(from + i); hook(map, 0, ref duration); }
+        double ns = Stopwatch.GetElapsedTime(began).TotalNanoseconds / 2500;
+        Log.Message($"[Storm schedule] zero odds passed; waiting costs {ns:F0} ns and {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 2500.0:F0} bytes per map tick");
+        map.gameConditionManager.OnConditionEnd(block);
+        ctx.Assert(duration == untouched, "A waiting stage changed the duration.");
+    }
+
+    // ---- Fire histories, each run with and without a save in the middle ----
+
+    private static readonly Dictionary<int, float> Burning = [];
+    private static readonly Dictionary<int, StormSegment> Plans = [];
+    private static Game? firstGame;
+
+    private static void HoldFire(Map ___map, ref float ___fireDanger)
+    {
+        if (Burning.TryGetValue(___map.Tile.tileId, out float danger)) ___fireDanger = danger;
+    }
+
+    private static void SetFire(int tile, float danger)
+    {
+        Burning[tile] = danger;
+        FireDanger(MapAt(tile).fireWatcher) = danger;
+    }
+
+    [When("large fires meet stages with different histories", TimeoutSeconds = 120)]
+    public static void FireHistories(PickleContext ctx)
+    {
+        firstGame = Current.Game;
+        // The save does not keep fire danger, so the test supplies it whenever the game measures it again.
+        new Harmony(HarmonyId).Patch(AccessTools.DeclaredMethod(typeof(FireWatcher), "UpdateObservations"),
+            postfix: new HarmonyMethod(typeof(StormScheduleSteps), nameof(HoldFire)));
+        WarmStart();
+        Plans.Clear();
+        Burning.Clear();
+        long start = GenTicks.TicksAbs + 6, end = start + 4000;
+        void Plan(int tile, StormWeather weather, string before, float danger)
+        {
+            Plans[tile] = new((ulong)start, 0, weather, start, end);
+            RainLock(MapAt(tile).weatherDecider) = 0;
+            Ordinary(MapAt(tile), before);
+            SetFire(tile, danger);
+        }
+        Plan(sheltered, StormWeather.Clear, "Fog", 0);    // dry, cut short by a fire
+        Plan(coldCoast, StormWeather.Rain, "Fog", 0);     // wet, cut short by a fire
+        Plan(home, StormWeather.Clear, "Fog", 200);       // dry, never began
+        Plan(across, StormWeather.Rain, "FoggyRain", 200); // wet, existing rain came first
+        Plan(near, StormWeather.Clear, "Fog", 200);       // dry, never began, but the game changed the weather meanwhile
+        ScheduledWeather.PlanOverride = (t, now) => Plans.TryGetValue(t.tileId, out var s) && now >= s.Start && now < s.End ? s : null;
+        ScheduledWeather.TrialEnabled = true;
+        Run(106);
+        ctx.Require(MapAt(coldCoast).mapTemperature.OutdoorTemp > 1, "Too cold for the rain history.");
+        CheckStage(ctx, MapAt(sheltered), "Clear", start, end);
+        CheckStage(ctx, MapAt(coldCoast), "Rain", start, end);
+        SetFire(sheltered, 200);
+        SetFire(coldCoast, 200);
+        var cut = new HashSet<int>();
+        while (GenTicks.TicksAbs < start + 1300)
+        {
+            Find.TickManager.DoSingleTick();
+            foreach (int tile in new[] { sheltered, coldCoast })
+                if (MapAt(tile).weatherManager.curWeatherAge == 0 && cut.Add(tile)) Ordinary(MapAt(tile), "Fog");
+            if (GenTicks.TicksAbs == start + 600) Ordinary(MapAt(near), "FoggyRain");
+        }
+        ctx.Assert(cut.Count == 2, "The game did not cut both stages short.");
+        ctx.Assert(MapAt(home).weatherManager.curWeather.defName == "Fog" && MapAt(across).weatherManager.curWeather.defName == "FoggyRain", "A fire did not hold its stage back.");
+    }
+
+    [Then("each stage returns only if it is still owed", TimeoutSeconds = 120)]
+    public static void FireHistoriesEnd(PickleContext ctx)
+    {
+        NoIncidents();
+        bool loaded = Current.Game != firstGame;
+        Run(20);
+        foreach (int tile in Plans.Keys)
+            ctx.Assert(MapAt(tile).weatherManager.curWeatherAge > 20, $"{tile} changed while its fire burned.");
+        foreach (int tile in Plans.Keys) SetFire(tile, 0);
+        Run(1);
+        long now = GenTicks.TicksAbs, end = Plans[home].End;
+        string Now(int tile) => MapAt(tile).weatherManager.curWeather.defName;
+        Log.Message($"[Storm schedule] fire histories, loaded={loaded}: dry cut {Now(sheltered)}, wet cut {Now(coldCoast)}, dry held {Now(home)}, " +
+            $"existing rain {Now(across)}, held through a change {Now(near)}");
+        CheckStage(ctx, MapAt(home), "Clear", now, end);
+        CheckStage(ctx, MapAt(across), "Rain", now, end);
+        if (loaded) ctx.Assert(Now(near) == "FoggyRain", "The save cannot prove this stage never began, so it should stay away.");
+        else CheckStage(ctx, MapAt(near), "Clear", now, end);
+        // Waver around the limit. Nothing that had its turn comes back.
+        for (int i = 0; i < 4; i++)
+        {
+            foreach (int tile in new[] { sheltered, coldCoast }) SetFire(tile, i % 2 == 0 ? 200 : 0);
+            Run(20);
+            ctx.Assert(Now(sheltered) == "Fog" && Now(coldCoast) == "Fog", "A stage cut short by a fire came back.");
+        }
+        while (GenTicks.TicksAbs < end - 1) Find.TickManager.DoSingleTick();
+        CheckStage(ctx, MapAt(home), "Clear", now, end);
+        CheckStage(ctx, MapAt(across), "Rain", now, end);
+        Run(1);
+        ctx.Assert(MapAt(home).weatherManager.curWeatherAge == 0 && MapAt(across).weatherManager.curWeatherAge == 0, "A remainder ran over.");
+    }
+
+    // ---- Agreement between real neighbours ----
+
+    [Then("I measure storm agreement between real neighbouring tiles", TimeoutSeconds = 180)]
+    public static void Neighbours(PickleContext ctx)
+    {
+        PlanetLayer surface = Find.WorldGrid.Surface;
+        // Both families at the height of the year and at its opposite, so seasonal cutoffs count too.
+        static float Best(StormRegionInputs t) => Math.Max(
+            Math.Max(StormClimate.Chance(StormType.Thunder, t, 1, true), StormClimate.Chance(StormType.Thunder, t, -1, true)),
+            Math.Max(StormClimate.Chance(StormType.Settled, t, 1, true), StormClimate.Chance(StormType.Settled, t, -1, true)));
+        var inside = new List<(int, int)>();
+        var edge = new List<(int, int)>();
+        var gap = new List<double>();
+        var around = new List<PlanetTile>();
+        for (int i = 0; i < surface.TilesCount; i++)
+        {
+            if (!TileStormReader.TryRead(new PlanetTile(i), out var a, out _)) continue;
+            float mine = Best(a);
+            surface.GetTileNeighbors(new PlanetTile(i), around);
+            foreach (PlanetTile n in around)
+            {
+                if (n.tileId <= i || !TileStormReader.TryRead(n, out var b, out _)) continue;
+                float other = Best(b);
+                if (mine > 0 && other > 0) { inside.Add((i, n.tileId)); gap.Add(Math.Abs(mine - other) / Math.Max(mine, other)); }
+                else if (mine > 0 || other > 0) edge.Add((i, n.tileId));
+            }
+        }
+        ctx.Assert(inside.Count > 0 && edge.Count > 0, "No neighbouring storm tiles.");
+        gap.Sort();
+        Log.Message($"[Storm schedule] neighbours: {inside.Count} pairs both in a storm climate, {edge.Count} pairs across a cutoff ({edge.Count / (double)(edge.Count + inside.Count):P1}); " +
+            $"chance gap inside: median {gap[gap.Count / 2]:P1}, 95th percentile {gap[gap.Count * 95 / 100]:P1}");
+        foreach (var (name, pairs) in new[] { ("inside", inside), ("across a cutoff", edge) })
+        {
+            long same = 0, either = 0, first = 0, shared = 0;
+            int step = Math.Max(1, pairs.Count / 300);
+            for (int p = 0; p < pairs.Count; p += step)
+            {
+                var (i, j) = pairs[p];
+                // Thirty days from a different date for each pair covers the whole year.
+                long from = GameOffset + p / step % 12 * 5L * GenDate.TicksPerDay, to = from + 30L * GenDate.TicksPerDay;
+                ScheduledWeather.TryPlan(new PlanetTile(i), from, to, out var a);
+                ScheduledWeather.TryPlan(new PlanetTile(j), from, to, out var b);
+                for (long t = from; t < to; t += 2500)
+                {
+                    var x = StormSchedule.At(a, t);
+                    var y = StormSchedule.At(b, t);
+                    if (x == null && y == null) continue;
+                    bool match = x?.Episode == y?.Episode && x?.Stage == y?.Stage;
+                    either++;
+                    if (match) same++;
+                    foreach (var one in new[] { x, y }) if (one != null) { first++; if (match) shared++; }
+                }
+            }
+            Log.Message($"[Storm schedule] neighbours {name}: {(pairs.Count + step - 1) / step} pairs, same stage {same / (double)either:P1} of hours when either has a storm, {shared / (double)first:P1} of one tile's storm hours");
+        }
     }
 
     private sealed class FireRun

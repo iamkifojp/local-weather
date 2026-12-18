@@ -15,7 +15,7 @@ The world is divided into bands of 10° cells. Each cell has fixed opportunities
 
 Thunder wins over settled weather. After that the stronger episode wins, then the lower ID.
 
-**On a map.** A stage steps in on its first tick, when a new colony lands during it, or when the last protection ends. A large fire ending counts only if the stage has not had its turn. Otherwise the game's weather stands. The regional clock never waits, so a missed stage is not replayed. The game ends each stage itself through its normal duration.
+**On a map.** A stage steps in on its first tick, when a new colony lands during it, or when the last protection ends. A large fire ending counts only if the stage has not had its turn. Weather with no odds for now, for example because of another mod's condition, waits in the same way. Otherwise the game's weather stands. The regional clock never waits, so a missed stage is not replayed. The game ends each stage itself through its normal duration.
 
 **Protections.** Forced weather, Anomaly brightness changes, the stage weather's own temperature limits, conditions that prevent rain, the rain lockout, the opening days and the tutorial all hold a stage back. API-only turns the schedule off.
 
@@ -27,7 +27,18 @@ The plan proposed testing the climate at one source point per region. Here **eac
 - A dry source point cannot starve a rainy island, and a wet one cannot bring storms to a desert.
 - It needs no scan of the planet.
 
-The cost is that a storm can skip a tile inside its radius if that tile's chance is lower. At the storm times of one colony, another has the same stage this often:
+The cost is that a storm can skip a tile inside its radius if that tile's chance is lower. Figures count the hours when either of two tiles has a storm.
+
+**Real neighbours.** All adjacent land tiles where at least one has a storm climate, measured in the game on about 300 pairs of each kind:
+
+| Adjacent tiles | Share of pairs | Same stage |
+|---|---:|---:|
+| Both in a storm climate | 93.1% | 88.0% |
+| Across a climate cutoff | 6.9% | 0% |
+
+Inside a storm climate, the chances of two neighbours differ by 2.6% at the median and 16.1% at the 95th percentile. **At a cutoff the storm stops dead**, because one tile supports no storm family at all. The chance also jumps from zero to 5% for thunder and 2% for settled weather there. 11d should decide whether to ease chances to zero at the edge.
+
+**Distance alone.** Two points given the same humid climate, so only the storm's shape matters. Real pairs agree less.
 
 | Distance | 0.3° | 1° | 2° | 4° | 8° | 16° |
 |---|---:|---:|---:|---:|---:|---:|
@@ -47,7 +58,7 @@ RimWorld 1.7.5041, windowed, seed 5122, `local-weather-11-dev`.
 - **Other protections.** With two protections overlapping, the stage waited for the last one. Forced weather that outlasted a stage left nothing to replay. API-only, the tutorial, switching on partway and another mod's hook all left the weather alone.
 - **Cold crossing.** A staged rain stage met a cold snap at the approved Gate A strength on the game's own ramps. Rain gave way below 0 °C and returned at 0 °C, once each, then ended on time. Rain in a heat wave ran its full length, peaking at 30.4 °C. This shows the mechanics only, because no rain family is scheduled at that site yet.
 - **Dormant.** A year of weather at each site was identical with and without the hook, including durations, temperatures and the random state.
-- **Cost.** About 3 ns per map per tick while dormant, 13–14 ns between stages and 46–52 ns in a stage. No allocation, except when the plan is rebuilt every two days. Looking up a tile from cold took 30–98 µs. Whole-tick cost is not measured yet.
+- **Cost.** About 3 ns per map per tick while dormant, 13–14 ns between stages and 46–52 ns in a stage. A stage waiting for its odds costs 150–210 ns. No allocation, except when the plan is rebuilt every two days. Looking up a tile from cold took 30–98 µs. Whole-tick cost is not measured yet.
 
 ### Rainy time
 
@@ -64,23 +75,36 @@ All four are inside the ±5 point limit but close to it. 11d has little room bef
 
 ### Large fires
 
-Sixteen fires per row, eight on Core and eight on all-DLC maps: nine wooden rooms and fresh grass, with about 120 cells lit. The storm stage was due 1,500 ticks after ignition and planned for 8,000. Runs lasted 12,000 ticks. The runs are not paired, because the same seed can still lead to different game weather. Compare the averages only.
+Thirty-two fires per row from two Core and two all-DLC runs: nine wooden rooms and fresh grass, with about 120 cells lit. The storm stage was due 1,500 ticks after ignition and planned for 8,000. Runs lasted 12,000 ticks. The runs are not paired, because the same seed can still lead to different game weather. Compare the averages only.
 
 | Map | Arm | Walls lost | Grass lost | New fires after 1,500 ticks | Below the large-fire level and staying there |
 |---|---|---:|---:|---:|---:|
-| Tropical rainforest | No storm | 47% | 31% | 706 | 11 of 16 |
-| | Rain | 35% | 22% | 482 | 15 of 16 |
-| | Rainy thunderstorm | 34% | 22% | 454 | 15 of 16 |
-| Extreme desert, built colony | No storm | 89% | 32% | 223 | 0 of 16 |
-| | Rain | 54% | 23% | 393 | 3 of 16 |
-| | Rainy thunderstorm | 55% | 24% | 406 | 2 of 16 |
+| Tropical rainforest | No storm | 50% | 31% | 748 | 21 of 32 |
+| | Rain | 36% | 23% | 498 | 30 of 32 |
+| | Rainy thunderstorm | 35% | 22% | 481 | 29 of 32 |
+| Extreme desert, built colony | No storm | 83% | 31% | 211 | 3 of 32 |
+| | Rain | 53% | 23% | 387 | 6 of 32 |
+| | Rainy thunderstorm | 55% | 24% | 414 | 3 of 32 |
 
 - Scheduled rain helped most in the desert, where the game rarely brought its own. In the rainforest the game often brought rain at once.
 - Thunder rain did no worse than plain rain here.
 - The desert had more new fires with rain, because more was left standing to burn again.
 - **The game cuts the rain short.** In a large fire it ends any weather at a quarter of its length. An 8,000-tick stage stopped after 2,000. In the desert the weather then usually turned dry and the fires grew again. The [approved fire trial](STORM_AUDIT.md#large-fires-and-temperature-incidents) keeps this rule, so the prototype does not work around it.
-- **A stage gets one turn.** Once it has been on a map, the end of a fire does not bring it back. The first version could have repeated it when a fire hovered around the limit.
-- **Scheduled lightning starts large fires.** In the two-map test, one to three of the three colonies passed the large-fire level in each run, usually well into the clear stage after the thunder. That dry stage then ends early by the same rule. 11d should weigh this before keeping a fixed clear stage, and measure losses. The timing test records these fires, then holds fire danger at zero, because it tests the calendar.
+- **A stage gets one turn.** Each map tracks whether a stage is still owed. A fire that cuts it short uses it up. A protection that takes it away does not. See [loading during a fire](#loading-during-a-fire).
+- **Scheduled lightning starts large fires.** In the two-map test, up to three of the three colonies passed the large-fire level, though none did in the last two runs. It was usually well into the clear stage after the thunder. That dry stage then ends early by the same rule. 11d should weigh this before keeping a fixed clear stage, and measure losses. The timing test records these fires, then holds fire danger at zero, because it tests the calendar.
+
+### Loading during a fire
+
+Nothing extra is saved, so a map works out from the game's own saved weather whether a stage is still owed. Tested with and without a save in the middle:
+
+| What happened before the save | After the fire ends |
+|---|---|
+| The fire cut a dry or wet stage short | Stays away, same as without a save |
+| The fire held a dry stage back | Joins the remainder, same as without a save |
+| Rain was already falling when a wet stage was due | Joins the remainder, same as without a save |
+| The fire held a stage back and the game changed the weather meanwhile | **Stays away. Without a save it would join** |
+
+The last save looks the same as one where the fire cut the stage short. The fallback loses the rest of that one stage rather than risk forcing it back.
 
 ## Temperature hook
 
