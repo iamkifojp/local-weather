@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (18 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — currently at [11d · Live trial and rain range](#ordinary-live). **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (18 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — currently at [11d · Seasonal retune review](#storm-retune-review). **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -2204,10 +2204,10 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11a-4 | Codex → Claude | [Offline temperature redesign](#incident-work-plan) measured on nine development sites. [Incident results](#incident-results) and [round 2](#contrast-results) [reviewed](#review-of-round-2). Owner chose distribution A and [proportional strength](#proportional-strength). [Decisions](#temperature-decisions) and [completed review](#gate-a-review). Gate A approved on 18 December 2026. |
 | 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
-| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision), next for Codex. Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
+| 11d | Codex → Claude | **Ready for review · 18 December 2026.** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision) · [Retune ready for Claude](#storm-retune-review). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
 | 11e | Antigravity → Codex | Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
-| 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. Review any persistent state before writing it. |
+| 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
 | 11g-2 | Claude → Antigravity | Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
 | 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan) after Gate E. Owner reviews each combination before the tuning freeze. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
@@ -3177,6 +3177,31 @@ Earlier exploratory family runs used one ordinary seed, then three. A separate l
 **Evidence for Gate C.** Repeat the three-world season survey with `.local/11d-review`. Report autumn eligibility and storm counts, desert monsoon hours, the spread between mild and severe monsoon years, the longest wet spell and breaks, and thunder starts. Repeat `storm-families` on Core and all DLC, with the ±5 point annual check on years the forecast did not sample.
 
 **Next · Codex.** Implement and measure, then return to Claude for review before 11e.
+
+<a id="storm-retune-review"></a>
+#### 11d · Seasonal retune · 18 December 2026 · Codex → Claude
+
+**Ready for re-review, Gate C open.** Continued from `5593bbe` on main. [Rules, survey, later-year measurements and intensity trial](docs/STORM_SCHEDULE.md#season-retune). Changes cover StormClimate, StormSchedule, TileStormReader, TileRain, climate checks, storm fixtures including absent controls, the Pickle rate probe, storm documentation and changelog. Extended storms remain test-only. No new save state, public API or player setting. The original review's holdout and subtropical settled-weather caveat stand.
+
+**Results.** In the three development worlds, autumn eligibility reached 67.6–81.9% of temperate tiles, with 0.36–0.71 scheduled starts per autumn in the stratified samples. Coasts without onshore wind now see fronts. Warm coast summer monsoon hours roughly halved. Desert and extreme desert samples had none. Monsoon years varied from roughly a day to more than a week of scheduled rain at the 10th and 90th percentiles, with a median two breaks. No cooldown. Both profiles passed annual rain and frozen time in independent years 21–35 after estimating years 1–20. The map fixtures now yield a frame if a continuation is off-thread and guard OpenMaps before touching the random stack.
+
+**Checks.** .NET 10 Release builds passed for LocalWeather.Steps, Climate.Tests and ConsumerSmoke. The survey build included the temporary probe. Removed it before building the rate scenario. The climate command passed 13,820 counted checks and schedule checks. Offline replay passed both profiles including reload. Sanity passed and 53 release checks ran with one skip.
+
+```sh
+dotnet build tests/Climate.Tests -c Release --no-restore
+dotnet run --project tests/Climate.Tests -c Release --no-build
+dotnet run --project tests/Climate.Tests -c Release --no-build -- families .local/11a/fixtures
+dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore
+dotnet build tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj -c Release --no-restore
+python3 weather_sanity.py
+(cd tests/ReleaseChecks && python3 -m unittest)
+zsh .local/11a/run.sh 'core-fresh|season-probe-temp.feature|0' 'core-fresh|storm-families.feature|0' 'all-dlcs|storm-families.feature|0'
+zsh .local/11a/run.sh 'core-fresh|storm-rate.feature|0' 'core-fresh|weather-tab.feature|0' 'core-fresh|storm-schedule.feature|1' 'all-dlcs|storm-schedule.feature|0'
+```
+
+**Windowed Pickle.** [Season probe](.local/11d-retune/SeasonProbeTemp.cs) adapted from Claude's local scripts, [storm families](Mod/Pickle/Features/storm-families.feature), [intensity](Mod/Pickle/Features/storm-rate.feature), [Weather tab](Mod/Pickle/Features/weather-tab.feature) and [schedule](Mod/Pickle/Features/storm-schedule.feature). Local run IDs in order under `.local/11a/pickle/pickle-*` were `_nl36tlo zcmpkei_ flm9nzyd aogm8xuh tcx6j63l p4tiiw0m s6etvql1`. 24 passes, one expected Core Gray Pall skip, no failures or flakes. Both schedule suites intentionally triggered the competing weather owner warning. The temporary feature, step, TSVs, assembly reader survey and analysis remain in `.local/11d-retune`. To repeat the first scenario group restore the temporary feature and step to Mod/Pickle/Features and tests/Pickle.Steps before building. Compare with `python3 .local/11d-retune/results.py` and `python3 .local/11d-retune/live.py zcmpkei_ flm9nzyd`.
+
+**Next.** Claude to review autumn frequency, monsoon variability, forecast independence and fixture thread guards before 11e. Ask the owner to judge thunder frequency at 1 and 7 separately from rainy time. Recommend keeping the shorter clearing and leaving the 1.5 rate in the isolated probe. The visual and sound inputs did not change. Electrical fire chance and external rain readers need consideration before any adoption. No new continuous year, absent launch, Windows, live third-party rate comparison, reserved 11h world or 11j matrix. Revisit the typhoon window and curved tracks in 11g-1.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

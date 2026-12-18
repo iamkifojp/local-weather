@@ -114,6 +114,7 @@ public static class StormFixtureAbsentSteps
             Current.ProgramState == ProgramState.Playing && !LongEventHandler.AnyEventNowOrWaiting &&
             Find.CurrentMap != null, 180f);
         await ctx.WaitTicks(2);
+        if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
 
         Dictionary<string, Map> maps = StormFixtureBaseline.OpenMaps(ctx, StormFixtureBaseline.DevSites);
 
@@ -130,6 +131,7 @@ public static class StormFixtureAbsentSteps
         await ctx.WaitUntil(() => Current.ProgramState == ProgramState.Playing &&
             !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null, 120f);
         await ctx.WaitTicks(2);
+        if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
         maps = StormFixtureBaseline.OpenMaps(ctx, StormFixtureBaseline.DevSites);
 
         List<StormFixtureBaseline.SiteBaseline> rows = [];

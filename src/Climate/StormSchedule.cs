@@ -155,6 +155,10 @@ internal static class StormSchedule
                             continue;
                         float roll = (float)draw.Next(), strength = (float)draw.Next();
                         long start = Timetable(family.Type, day * Day - offset, ref draw, out StormStage[] stages);
+                        if (family.Type == StormType.Monsoon)
+                            roll /= MonsoonStrength(worldSeed, region, day);
+                        if (trial && family.Type == StormType.Thunder)
+                            stages[1] = stages[1] with { Ticks = stages[1].Ticks / 2 };
                         long end = start;
                         foreach (StormStage stage in stages) end += stage.Ticks;
                         if (end <= from || start >= to || !(roll < chance(family.Type, start)))
@@ -164,6 +168,18 @@ internal static class StormSchedule
             }
         }
         return found;
+    }
+
+    // Regional storm centres share a wet-year draw and a four-day pulse. Shift the
+    // year boundary to local winter so a southern summer never splits at New Year.
+    internal static float MonsoonStrength(int seed, int region, long day)
+    {
+        long seasonDay = day - (Bounds(region).South < 0 ? 30 : 0);
+        var year = new Draws(seed, region, FloorDiv(seasonDay, 60), StormType.Monsoon, 1);
+        var pulse = new Draws(seed, region, FloorDiv(seasonDay, 4), StormType.Monsoon, 2);
+        // Both factors have unit expectation. Neither one forces an episode or a break.
+        double u = year.Next();
+        return (float)((.2 + 2.4 * u * u) * (pulse.Next() < .4 ? 2.2 : .2));
     }
 
     internal static (double Rain, double Thunder) Mix(double rain, double thunder, double factor)

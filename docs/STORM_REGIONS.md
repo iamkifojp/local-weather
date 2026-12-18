@@ -1,5 +1,7 @@
 # Regional climate trial · 11b
 
+**Current 11d trial** · See the [seasonal retune and later-year checks](STORM_SCHEDULE.md#season-retune) for changes to the earlier rules and results below.
+
 **Gate B recommendation · 18 December 2026.** Keep the local rules for the first scheduling trial. Keep spatial gradients diagnostic. The nine [development sites](STORM_FIXTURES.md) each select their intended family on the all-DLC profile. Core omits dust and the blizzard stage. These sites were selected for those qualities, so this checks consistency only. Frequency, duration, losses and forecast accuracy need later trials.
 
 [Season matrix, gradients and temperature bands](STORM_REGION_TABLES.md) · [Rules](../src/Climate/StormClimate.cs) · [Trial query](../tests/Climate.Tests/StormTrial.cs) · [Checks](../tests/Climate.Tests/StormChecks.cs) · [Survey](../tests/Pickle.Steps/StormClimateSteps.cs) · [Table generator](../tests/ReleaseChecks/storm_regions.py)

@@ -69,6 +69,7 @@ public static partial class StormScheduleSteps
         await StormFixtureSteps.GenerateWorldAndStart(ctx, StormFixtureBaseline.DevWorldSeed,
             StormFixtureBaseline.DevWorldCoverage, home);
 
+        if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
         // The nearest thunderstorm tiles in the home region and in a different one.
         PlanetLayer surface = Find.WorldGrid.Surface;
         ctx.Require(TileStormReader.TryRead(new PlanetTile(home), out _, out StormSite origin), "Home has no storm climate.");
@@ -936,14 +937,14 @@ public static partial class StormScheduleSteps
     private static int starts, handovers, missed, wrong;
 
     // Replays only the decision path: the clock, temperature cache, weather age and the patched decider tick.
-    private static Dictionary<string, long> Years(Map map, int years, int seed, bool trial, List<string>? sequence = null, Exposure? exposure = null)
+    private static Dictionary<string, long> Years(Map map, int years, int seed, bool trial, List<string>? sequence = null, Exposure? exposure = null, int skipYears = 0)
     {
         var manager = map.weatherManager;
         var decider = map.weatherDecider;
         var saved = (GenTicks.TicksGame, manager.curWeather, manager.lastWeather, manager.curWeatherAge, Duration(decider), RainLock(decider));
         var totals = new Dictionary<WeatherDef, long>();
         long offset = GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(map.Tile).x);
-        int first = (int)(GenDate.TicksPerYear - offset - GameOffset);
+        int first = (int)((1 + skipYears) * GenDate.TicksPerYear - offset - GameOffset);
         var temperatures = Find.World.tileTemperatures;
         bool before = ScheduledWeather.TrialEnabled;
         StormSegment? before1 = null;

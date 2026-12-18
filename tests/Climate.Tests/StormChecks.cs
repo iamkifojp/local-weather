@@ -30,9 +30,9 @@ internal static class StormChecks
             (partial.Available & (DryLightning | Settled | Monsoon)) == None, "Partial data");
         var inlandSummer = t with { Inland = .9f, SeaWind = false, WetShare = 0 };
         Require(StormTrial.TryGetStormClimate(inlandSummer, LocalSeason.Summer, out var line) &&
-            line.Climate == Squall, "Continental summer");
+            line.Climate == (Squall | MarineRain), "Continental summer");
         Require(StormTrial.TryGetStormClimate(inlandSummer with { Winter = 21 }, LocalSeason.Summer,
-            out var flat) && flat.Climate == None, "Remove seasonal contrast");
+            out var flat) && flat.Climate == MarineRain, "Remove seasonal contrast");
         Require(StormTrial.TryGetStormClimate(t with { Belt = 15, EastOcean = true, EastOceanSummer = -999 },
             LocalSeason.Summer, out var noSource) && (noSource.Available & Cyclone) == None, "Unknown source");
         // Gate B rules: a calm belt carries no marine rain, the season only hints at rain or snow near freezing,
@@ -76,7 +76,7 @@ internal static class StormChecks
         return new(F("BeltLatitude"), F("Continentality"), F("WinterMinC"), F("SummerMaxC"),
             F("AridityRatio"), F("MonsoonShare"), F("RainShadow"), known ? up == "Ocean" : null,
             known ? up is "Desert" or "ExtremeDesert" : null, s.GetProperty("HasAdjacentEastOcean").GetBoolean(),
-            F("OceanSummerMaxC"), supported);
+            F("OceanSummerMaxC"), supported) { Desert = s.GetProperty("Biome").GetString() is "Desert" or "ExtremeDesert" };
     }
 
     internal static void Report(string root)

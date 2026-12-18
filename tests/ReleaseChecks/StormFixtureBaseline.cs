@@ -134,6 +134,7 @@ internal static class StormFixtureBaseline
 
     internal static Dictionary<string, Map> OpenMaps(PickleContext ctx, SiteSpec[] sites)
     {
+        ctx.Require(UnityData.IsInMainThread, "Open storm fixture maps on the game thread.");
         if (ModsConfig.AnomalyActive)
             ElapsedWeatherMatrix.ConfigureAnomaly(ctx);
 

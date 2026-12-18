@@ -17,8 +17,9 @@ internal sealed record RainYear(IReadOnlyList<Precipitation> Absent, IReadOnlyLi
 
 internal static class TileRain
 {
+    internal const int StormYears = 20;
     private readonly record struct Options(WeatherTuning Tuning, bool Rain, bool Fog, bool Swing,
-        int HighestLevel, bool AmbientHorror, bool Episodes);
+        int HighestLevel, bool AmbientHorror, int Years, bool Episodes);
     private readonly record struct Result(RainYear? Year, string? Reason);
     private static System.WeakReference<World>? world;
     private static Options options;
@@ -47,7 +48,8 @@ internal static class TileRain
             ambient = Find.Storyteller?.difficulty?.AnomalyPlaystyleDef == AnomalyPlaystyleDefOf.AmbientHorror;
         }
         Options active = new(settings.Tuning, settings.RainActive, settings.FogActive, settings.SwingActive,
-            level, ambient, ScheduledWeather.ExtendedTrial && ScheduledWeather.IsActive);
+            level, ambient, ScheduledWeather.ExtendedTrial ? StormYears : 5,
+            ScheduledWeather.ExtendedTrial && ScheduledWeather.IsActive);
         if (world == null || !world.TryGetTarget(out var previous) || previous != current || options != active || compatibility.Changed())
         {
             world = new(current);
@@ -136,7 +138,7 @@ internal static class TileRain
     private static RainYear? SampleYear(PlanetTile tile, Tile data, WeatherChoice[] choices, List<WeatherDef>? defs, bool rainDisabled)
     {
         const int interval = GenDate.TicksPerHour * 2;
-        const int years = 5;
+        int years = options.Years;
         const int quarter = GenDate.TicksPerQuadrum / interval;
         const int year = GenDate.TicksPerYear / interval;
         var baseline = new ClimateSample[years * year];
@@ -171,7 +173,7 @@ internal static class TileRain
         int[]? scheduled = null;
         if (defs != null)
         {
-            // Typical local year over the same five temperature trajectories, including a lead-in.
+            // Typical local year over the same local temperature trajectories, including a lead-in.
             int from = start - GenDate.TicksPerQuadrum;
             if (!ScheduledWeather.TryPlan(tile, from, start + years * GenDate.TicksPerYear, out var episodes)) return null;
             scheduled = new int[local.Length + quarter];

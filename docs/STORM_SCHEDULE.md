@@ -1,5 +1,7 @@
 # Regional storm schedule · Tasks 11c–11d
 
+**Current 11d trial** · See the [seasonal retune and later-year checks](#season-retune) for changes to the earlier rules and results below.
+
 [Rules](../src/Climate/StormClimate.cs) · [Calendar](../src/Climate/StormSchedule.cs) · [Map driver](../src/Game/ScheduledWeather.cs) · [Game hook](../src/Patches/StormStagePatch.cs) · [Game checks](../Mod/Pickle/Features/storm-schedule.feature)
 
 **Dormant prototype.** The code is in the mod, but no setting turns it on. Only tests do. The original 11c driver covers sites 1 and 8. The [11d offline replay](#ordinary-replay) and [game trials](#ordinary-live) opt into seven more families. Chances and durations remain provisional.
@@ -246,3 +248,56 @@ Median width of the annual range in percentage points. For each biome take 50 no
 | Boreal forest | 7.92 → 7.50 | 7.36 → 7.08 |
 | Desert | 5.14 → 5.28 | 5.49 → 5.42 |
 | Extreme desert | 1.94 → 1.94 | 2.01 → 1.88 |
+
+<a id="season-retune"></a>
+## 11d retune · 18 December 2026 · Gate C open
+
+This section supersedes the initial 11d trial figures above for the [owner's retune](../IMPLEMENTATION_PLAN.md#storm-retune-decision). Only the extended test calendar changes. The shipping mod still uses its ordinary five-year estimate and no scheduled episodes.
+
+**Fronts.** Moist temperate land in the westerlies can receive fronts even when the immediate upwind neighbour is land. Multiply the existing chance by 1 − 0.85 × continentality. Keep the positive belt score, temperature and moisture gates. Keep the local onshore requirement for coastal snow. Squalls ramp from zero at seasonal phase −0.25 to full strength at 0.65. No cooldown. The typhoon window is a separate 11g decision.
+
+**Monsoons.** Exclude Desert and ExtremeDesert. Ramp moisture from 0.5 to 1.3 and seasonal phase from −0.25 to 0.85. Retain the wet-share and temperature ramps. Reduce the base chance from 10% to 6% per opportunity. Each source region draws a year multiplier of 0.2 + 2.4 × U² for a uniform U and a four-day multiplier of 2.2 (40%) or 0.2 (60%). Each averages one. Both are deterministic functions of region, local date and world seed. Shift the southern boundary by 30 days. Nearby tiles sharing an opportunity get the same multipliers. Keep the weighted thunder middle stage. Halve the clearing after standalone afternoon thunder to 1–2.5 hours in the extended trial.
+
+### Core survey
+
+Repeated Claude’s one-in-four land survey and 20-year calendars on the three development worlds. Summer is the local quadrum with the highest mean seasonal phase. Autumn follows it. Eligibility uses all sampled temperate tiles with absolute belt latitude 30–60° and moisture ≥0.5. Starts use up to 40 tiles per group and hemisphere, weighted equally per sampled tile. Counts include scheduled thunder, monsoon, marine and squall onsets before overlap and vetoes. The offshore column means a coast without an upwind ocean tile. It includes other orientations besides east.
+
+| World | Temperate tiles | Autumn eligible, old → new | Starts per autumn, old → new | Offshore starts, old → new | Warm coast summer monsoon hours, old → new | Warm coast summer rainy time, old → new |
+|---|---:|---:|---:|---:|---:|---:|
+| 11-dev | 12,497 | 1.17 → 67.58% | 0.13 → 0.36 | 0 → 0.45 | 72.0 → 32.3 | 38.2 → 30.4% |
+| parity-beta | 5,169 | 1.95 → 75.20% | 0.25 → 0.71 | 0 → 0.89 | 25.8 → 13.9 | 30.3 → 28.8% |
+| wind-10a-south | 6,032 | 0.75 → 81.86% | 0.13 → 0.41 | 0 → 0.46 | 56.4 → 28.3 | 35.7 → 29.8% |
+
+The highest offshore averages were 2.20, 3.05 and 2.20 starts per autumn. Many eligible tiles still see less than one per season. Warm coast summer thunder opportunities that became episodes averaged 3.79, 5.29 and 4.20 starts in both runs. Summer rainy time compares the previous five-year forecast with the new 20-year forecast, so the sampling window also changed. Scheduled hours use the same 20 years for both runs. All 464 sampled desert and extreme desert tiles had zero monsoon hours across 9,280 tile-years.
+
+**Mild and severe years.** On tiles averaging at least one summer monsoon start per year, count hours won by monsoons after overlaps at hourly midpoints. A break is a gap between two such runs within one local calendar year. Ordinary rain or another storm may fill it. Annual boundaries can split long spells. The percentiles pool tile-years within each world.
+
+| World | Tiles | Annual hours P10 / median / P90 | Longest uninterrupted run | Median breaks per year | Years with a break | Thunder hours within monsoons |
+|---|---:|---:|---:|---:|---:|---:|
+| 11-dev | 117 | 23 / 85 / 172 | 135 h | 2 | 1,756 / 2,340 | 7,263 |
+| parity-beta | 45 | 28 / 89 / 179 | 118 h | 2 | 702 / 900 | 3,387 |
+| wind-10a-south | 67 | 21 / 89 / 198 | 136 h | 2 | 979 / 1,340 | 5,825 |
+
+### Independent calendar years
+
+Use local years 1–20 for the trial forecast, both with and without episodes. The range now uses five repetitions of 20 years. [Storm families](../tests/Pickle.Steps/StormFamilySteps.cs) runs three disjoint five-year blocks in years 21–35, seeds 5122–5124, paired off and on. Each block has one quadrum of unscored lead-in. The table compares mean liquid rain percentages. Thunder counts include ordinary and scheduled rainy and dry thunder starts during the 15 scored years.
+
+| Site | Core forecast / measured | All DLC forecast / measured | Core thunder off → on | All DLC thunder off → on |
+|---|---:|---:|---:|---:|
+| 1 | 31.55 / 32.48 | 32.50 / 33.61 | 73 → 543 | 78 → 555 |
+| 2 | 18.61 / 16.59 | 18.49 / 18.07 | 47 → 60 | 45 → 59 |
+| 3 | 20.31 / 21.16 | 19.51 / 20.24 | 48 → 45 | 50 → 51 |
+| 4a | 7.83 / 7.42 | 7.98 / 9.17 | 24 → 23 | 23 → 22 |
+| 4b | 2.00 / 1.69 | 1.73 / 1.59 | 17 → 19 | 15 → 25 |
+| 5 | 0.57 / 0.68 | 0.52 / 0.24 | 37 → 46 | 37 → 47 |
+| 6 | 2.92 / 1.71 | 2.71 / 2.56 | 41 → 41 | 29 → 27 |
+| 7 | 24.31 / 25.36 | 24.93 / 25.17 | 56 → 271 | 51 → 283 |
+| 8 | 4.24 / 4.22 | 3.90 / 4.20 | 38 → 26 | 45 → 31 |
+
+Annual mean rain passed ±5 percentage points at all nine sites on both profiles. Maximum absolute error was about 2.02 points on Core and 1.19 with all DLC. Frozen time at 4a and 4b passed too (largest difference 2.90 points at 4b with all DLC). The annual range covered 114/135 Core and 113/135 all-DLC years. These checks do not establish accuracy for individual quadrums. The longest observed liquid run was 118.6 hours on Core at 3 and 130 hours with all DLC at 7. Lightning frequency at 1 and 7 still needs explicit review.
+
+### Higher thunderstorm rate · keep experimental
+
+The [Core rate probe](../tests/Pickle.Steps/StormRateSteps.cs) temporarily added 0.5 times the transition fraction to WeatherManager.RainRate only during a matching scheduled rainy thunderstorm. At full strength the scheduled map read 1.5, the ordinary map and shared Def stayed at 1.0. The overlay object and two ambient sound volumes stayed the same. This checks renderer inputs and mixer values only. The game draws the worker overlays independently of this getter. A higher number alone gives no demonstrated visual or audible improvement.
+
+In four fire runs per arm, relief crossed 0.01 at ticks 1527, 1527, 42, 42 with the higher rate and 42, 1541, 1541, 1541 with the normal rate. The scheduled onset was tick 1500. Earlier rain pre-empted several observations. The 14-tick difference follows the 4,000-tick blend. No inference about fire damage. The game also multiplies electrical fire chance by the live rate. Static inspection of installed 1.7 assemblies found live readers in Dubs Bad Hygiene water storage, PipeSystem and Uncompromising Fires. Other code reads the unchanged Def. No live cross-mod validation of values above one. Keep the rate patch in Pickle only, pending review.

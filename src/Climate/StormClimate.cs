@@ -19,6 +19,7 @@ internal readonly record struct StormRegionInputs(float Belt, float Inland, floa
     float Moisture, float WetShare, float Shadow, bool? SeaWind, bool? DesertWind,
     bool? EastOcean, float EastOceanSummer, StormPotential Supported)
 {
+    internal bool Desert { get; init; }
     internal float RainWeight { get; init; }
     internal float ThunderWeight { get; init; }
 }
@@ -62,7 +63,7 @@ internal static class StormClimate
         float ocean = RegionalWind.QuantizeHalf(tile.EastOceanSummer);
         known = StormPotential.All;
         if (tile.SeaWind == null)
-            known &= ~(StormPotential.MarineRain | StormPotential.CoastalSnow);
+            known &= ~StormPotential.CoastalSnow;
         // A cyclone coast needs both an ocean to the east and wind from the sea. A tile known to lack either is a
         // known no. Otherwise every missing input leaves the answer unknown.
         if (tile.EastOcean != false && tile.SeaWind != false &&
@@ -78,14 +79,14 @@ internal static class StormClimate
         StormPotential flags = StormPotential.None;
         if (lat < 30f && wet >= 1f && temperature >= 25f)
             flags |= StormPotential.Thunder;
-        if (summer && tile.WetShare >= .35f && temperature >= 15f)
+        if (summer && !tile.Desert && wet > .5f && tile.WetShare >= .35f && temperature >= 15f)
             flags |= StormPotential.Monsoon;
-        if (lat is >= 30f and <= 60f && tile.SeaWind == true && wet >= 1f)
+        if (lat is >= 30f and <= 60f && wet >= 1f)
         {
-            // Gate B: a calm belt, such as a monsoon coast near 31°, has no steady westerlies to carry marine rain.
+            // Westerly fronts cross land. Local onshore flow still matters for coastal snow.
             if (temperature + FreezingMargin >= RainMinimum && RegionalWind.BeltScore(tile.Belt) > 0f)
                 flags |= StormPotential.MarineRain;
-            if (temperature - FreezingMargin <= SnowMaximum)
+            if (tile.SeaWind == true && temperature - FreezingMargin <= SnowMaximum)
                 flags |= StormPotential.CoastalSnow;
         }
         if (inland >= .7f && wet >= 1f)
@@ -117,7 +118,9 @@ internal static class StormClimate
     internal static float Chance(StormType type, in StormRegionInputs tile, float phase, bool hasSeason)
     {
         float temperature = SeasonalTemperature(tile, hasSeason ? phase : 0f);
-        if (!TryClassify(tile, temperature, hasSeason && phase >= 0.5f, out StormPotential climate, out _))
+        // Let squalls and monsoons fade through the shoulders. Cyclones use their own season in 11g.
+        bool warmWindow = hasSeason && (type is StormType.Monsoon or StormType.Squall ? phase > -.25f : phase >= .5f);
+        if (!TryClassify(tile, temperature, warmWindow, out StormPotential climate, out _))
             return 0f;
         climate &= tile.Supported;
         return type switch
@@ -127,15 +130,16 @@ internal static class StormClimate
             StormType.Settled when climate.HasFlag(StormPotential.Settled) =>
                 0.02f + 0.04f * Ramp(tile.Shadow, 0.5f, 1f),
             StormType.Monsoon when climate.HasFlag(StormPotential.Monsoon) =>
-                .10f * Ramp(tile.WetShare, .35f, .8f) * Ramp(temperature, 15, 19),
+                .060f * Ramp(tile.WetShare, .35f, .8f) * Ramp(temperature, 15, 19) *
+                Ramp(tile.Moisture, .5f, 1.3f) * Ramp(phase, -.25f, .85f),
             StormType.Marine when climate.HasFlag(StormPotential.MarineRain) =>
-                .06f * Ramp(temperature, -FreezingMargin, 2) * RegionalWind.BeltScore(tile.Belt),
+                .06f * Ramp(temperature, -FreezingMargin, 2) * RegionalWind.BeltScore(tile.Belt) * (1 - .85f * tile.Inland),
             StormType.CoastalSnow when climate.HasFlag(StormPotential.CoastalSnow) =>
                 .10f * Ramp(4.5f - temperature, 0, 7),
             StormType.InlandSnow when climate.HasFlag(StormPotential.InlandSnow) =>
                 .035f * Ramp(-.5f - temperature, 0, 10),
             StormType.Squall when climate.HasFlag(StormPotential.Squall) =>
-                .09f * Ramp(temperature, 10, 14),
+                .09f * Ramp(temperature, 10, 14) * Ramp(phase, -.25f, .65f),
             StormType.DryLightning when climate.HasFlag(StormPotential.DryLightning) =>
                 .025f * Ramp(tile.Shadow, .5f, .7f) * Ramp(temperature, 20, 25),
             StormType.Dust when climate.HasFlag(StormPotential.Dust) =>

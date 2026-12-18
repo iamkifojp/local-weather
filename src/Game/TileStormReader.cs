@@ -74,7 +74,7 @@ internal static class TileStormReader
             upwind < 0 ? null : upwindBiome == BiomeDefOf.Ocean,
             upwind < 0 ? null : upwindBiome?.defName is "Desert" or "ExtremeDesert",
             east, eastSummer, Supported(tile, data, rain, out float liquid, out float thunder))
-            { RainWeight = liquid, ThunderWeight = thunder };
+            { RainWeight = liquid, ThunderWeight = thunder, Desert = data.PrimaryBiome.defName is "Desert" or "ExtremeDesert" };
         site = StormSite.At(longLat.x, longLat.y);
         return true;
     }

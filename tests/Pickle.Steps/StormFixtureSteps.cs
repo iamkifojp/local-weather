@@ -710,6 +710,7 @@ public static class StormFixtureSteps
         settings.RegionalWind = true;
 
         await GenerateWorldAndStart(ctx, seed, coverage, StormFixtureBaseline.DevSites[0].TileId);
+        if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
         StormFixtureBaseline.OpenMaps(ctx, StormFixtureBaseline.DevSites);
 
         preReloadMeta = [];

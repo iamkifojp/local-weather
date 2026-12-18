@@ -22,6 +22,18 @@ internal static class FamilyReplay
         Require(StormSchedule.Mix(2, 1, 1) == (2, 1) && StormSchedule.Mix(2, 1, 2) == (1.5, 1.5) &&
             StormSchedule.Mix(2, 0, 2) == (2, 0) && StormSchedule.Mix(0, 1, 2) == (0, 1) &&
             StormSchedule.Mix(2, 1, double.NaN) == (2, 1) && StormSchedule.Mix(2, 1, 0) == (2, 1), "wet mix");
+        var coast = new StormRegionInputs(47, .05f, 2, 34, 1.5f, .8f, .1f, false, false, true, 26, StormPotential.All);
+        var inland = coast with { Inland = .9f };
+        float Odds(StormType type, StormRegionInputs inputs, float phase) => StormClimate.Chance(type, inputs, phase, true);
+        Require(Odds(StormType.Marine, coast, 0) > Odds(StormType.Marine, inland, 0) &&
+            Odds(StormType.Marine, inland, 0) > 0, "Autumn fronts reach east-facing coasts and fade inland");
+        foreach (var type in new[] { StormType.Squall, StormType.Monsoon })
+            Require(Odds(type, inland, -.25f) == 0 && Odds(type, inland, 0) > 0 &&
+                Odds(type, inland, .49f) < Odds(type, inland, .51f), "Gradual warm season " + type);
+        Require(Odds(StormType.Monsoon, coast with { Desert = true }, 1) == 0 &&
+            Odds(StormType.Monsoon, coast with { Moisture = .5f }, 1) == 0 &&
+            Odds(StormType.Monsoon, coast with { Moisture = .8f }, 1) < Odds(StormType.Monsoon, coast, 1),
+            "Monsoon needs moisture");
         var site = StormSite.At(179.9, -50);
         var regions = StormSchedule.RegionsNear(site);
         List<StormEpisode> Plan(long start, long end) =>
@@ -99,7 +111,7 @@ internal static class FamilyReplay
         "1" => [StormType.Thunder],
         "2" => [StormType.Monsoon],
         "3" or "4a" => [StormType.Marine, StormType.CoastalSnow],
-        "4b" => [StormType.InlandSnow, StormType.Squall],
+        "4b" => [StormType.Marine, StormType.InlandSnow, StormType.Squall],
         "5" => dlc ? [StormType.DryLightning, StormType.Dust] : [StormType.DryLightning],
         "6" => dlc ? [StormType.Dust] : [],
         "7" => [StormType.Thunder, StormType.Monsoon],

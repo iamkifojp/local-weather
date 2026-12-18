@@ -58,6 +58,7 @@ public static partial class StormScheduleSteps
         LocalWeatherMod.Settings.ApplyPreset(WeatherPreset.Balanced);
         await StormFixtureSteps.GenerateWorldAndStart(ctx, StormFixtureBaseline.DevWorldSeed,
             StormFixtureBaseline.DevWorldCoverage, StormFixtureBaseline.DevSites[0].TileId);
+        if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
         StormFixtureBaseline.OpenMaps(ctx, StormFixtureBaseline.DevSites);
         NoIncidents();
         ScheduledWeather.ExtendedTrial = true;
@@ -187,7 +188,9 @@ public static partial class StormScheduleSteps
                 const int seeds = 3;
                 for (int seed = 5122; seed < 5122 + seeds; seed++)
                 {
-                    var one = Years(map, years, seed, on, exposure: exposure);
+                    // Three disjoint five-year blocks after the forecast, paired off/on.
+                    var one = Years(map, years, seed, on, exposure: exposure,
+                        skipYears: TileRain.StormYears + (seed - 5122) * years);
                     ctx.Assert(wrong == 0, $"Calendar disagreed at {spec.Code} seed {seed}");
                     attempts += starts;
                     vetoes += missed;
@@ -236,6 +239,7 @@ public static partial class StormScheduleSteps
         LocalWeatherMod.Settings.ApplyPreset(WeatherPreset.Balanced);
         await StormFixtureSteps.GenerateWorldAndStart(ctx, StormFixtureBaseline.DevWorldSeed,
             StormFixtureBaseline.DevWorldCoverage, StormFixtureBaseline.DevSites[0].TileId);
+        if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
         StormFixtureBaseline.OpenMaps(ctx, StormFixtureBaseline.DevSites);
         ScheduledWeather.ExtendedTrial = true;
         ScheduledWeather.TrialEnabled = true;
