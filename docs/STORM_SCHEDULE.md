@@ -104,7 +104,7 @@ Nothing extra is saved, so a map works out from the game's own saved weather whe
 | Rain was already falling when a wet stage was due | Joins the remainder, same as without a save |
 | The fire held a stage back and the game changed the weather meanwhile | **Stays away. Without a save it would join** |
 
-The last save looks the same as one where the fire cut the stage short. The fallback loses the rest of that one stage rather than risk forcing it back.
+The last save looks the same as one where the fire cut the stage short. The fallback loses the rest of that one stage rather than risk forcing it back. The owner approved this on 18 December 2026.
 
 ## Temperature hook
 

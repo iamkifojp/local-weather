@@ -3271,7 +3271,7 @@ Owner approved the [11b regional climate trial](#regions-review) and [Antigravit
 
 **Findings for later.**
 
-- The game's large-fire rule ends an 8,000-tick rain stage after 2,000 ticks. In the desert the fires then grew again. Rain still cut wall losses there from 89% to 54%. The approved rule is unchanged.
+- The game's large-fire rule ends an 8,000-tick rain stage after 2,000 ticks. In the desert the fires then grew again. Rain still cut wall losses there, from 83% to 53% in the [updated figures](docs/STORM_SCHEDULE.md#large-fires). The approved rule is unchanged.
 - Scheduled lightning started large fires at one to three of three colonies in each run, usually during the clear stage that follows. 11d should reconsider that stage and measure losses.
 - Rainy time moved by about +4 points at site 1 and −3 at site 8, one ten-year history each. Close to the ±5 limit before any calibration.
 
@@ -3309,7 +3309,7 @@ All 14 runs passed: 32 scenarios, with seven expected skips for missing DLC or m
 
 **Both findings were correct and are fixed.** The new scenarios fail on the `f66780f` driver and pass now. Ready for re-review before 11d.
 
-1. **Fire and reload.** Each map now tracks whether a stage is still owed, instead of reacting to a fire ending. Being cut short uses a stage up. A protection taking it away does not. After a load, the game's saved weather age and duration show whether our stage is running and whether the current weather is older than the stage. One history stays ambiguous: the fire held the stage back and the game changed the weather meanwhile. It counts as used, so a remainder can be lost. **This fallback needs the owner's agreement.** The no-save contract is unchanged. See the [tested histories](docs/STORM_SCHEDULE.md#loading-during-a-fire).
+1. **Fire and reload.** Each map now tracks whether a stage is still owed, instead of reacting to a fire ending. Being cut short uses a stage up. A protection taking it away does not. After a load, the game's saved weather age and duration show whether our stage is running and whether the current weather is older than the stage. One history stays ambiguous: the fire held the stage back and the game changed the weather meanwhile. It counts as used, so a remainder can be lost. **The owner approved this fallback on 18 December 2026.** The no-save contract is unchanged. See the [tested histories](docs/STORM_SCHEDULE.md#loading-during-a-fire).
 2. **Temporary zero weight.** It now holds a stage like any protection, joins on the first eligible tick and keeps the original end. Matching weather is no longer extended through a zero. The ordinary repeat ban is still ignored for a continuing stage. Odds coming and going do not bring back a stage that was cut short.
 
 **Regional decision.** Corrected the denominator and [measured real neighbours](docs/STORM_SCHEDULE.md#for-review-a-change-from-the-plan). Adjacent tiles in a storm climate share the stage in 88.0% of hours when either has a storm. Across a cutoff, 6.9% of pairs, they never do. Whether to ease chances to zero at cutoffs is for 11d. Typhoons stay separate.
