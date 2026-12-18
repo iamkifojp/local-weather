@@ -22,7 +22,7 @@ Set at [Gate D](../IMPLEMENTATION_PLAN.md#gate-d-storms): the owner asked for th
 | Part | Value |
 |---|---|
 | Storm family | Monsoon 0.25, Marine 0.05, others 0 |
-| Moisture | Planetsmith's rainfall over evaporation, 0 to 3, in steps of 0.5. One yearly figure per tile |
+| Moisture | Planetsmith's rainfall over evaporation, capped by Planetsmith at 3. One yearly figure per tile |
 | Season | 0.2 to 1, following that family's own chance against its yearly peak. Always 1 during snowmelt, and where the tile has no seasons |
 | Strength | 0.5 to 1.5, averaging 1 |
 

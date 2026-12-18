@@ -3486,7 +3486,7 @@ The owner deferred Windows to the release check. Gates A–C and approved peaks 
 
 | Choice | Decision |
 |---|---|
-| Storm flood chance | Follows the tile's moisture and the season, at the owner's request. [Formula and rates](docs/STORM_FLOODING.md#flood-chance-from-moisture-and-season) |
+| Storm flood chance | Approach approved: follows the tile's moisture and the season, at the owner's request. Numbers await the owner's confirmation. [Formula and rates](docs/STORM_FLOODING.md#flood-chance-from-moisture-and-season) |
 | Random river floods | Follow the target map's own season |
 | Storyteller's 40-day gap | Storm floods stay separate from it |
 | Where storms flood | Player homes only |
