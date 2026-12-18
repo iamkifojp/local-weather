@@ -94,7 +94,7 @@ internal static class StormSkyPatch
             // RainOverlay already alpha-blends. Its two Perlin samples are summed and doubled,
             // but vanilla weights their alpha by only 0.043 and 0.035 and tints both yellow.
             // Let the biome palette supply the hue and keep the two moving masks independent.
-            Color textureTint = new(1f, 1f, 1f, dark ? 0.125f : 0.135f);
+            Color textureTint = new(1f, 1f, 1f, dark ? 0.185f : 0.135f);
             cloned.SetColor("_MainTexColor", textureTint);
             cloned.SetColor("_MainTex2Color", textureTint);
             if (dark)

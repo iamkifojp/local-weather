@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Deepened Sandstorm and Dust cloud shadows while retaining Round 12’s bright puffs. Release build passed.
+
 - 19 December 2026 · Increased moving cloud contrast in the dormant [11e Sandstorm and Dust trial](docs/STORM_PRESENTATION.md). All 13,820 climate checks and one windowed all-DLC presentation scenario passed. Colour-only glow stayed identical and both inspected frames were free of white particle dots.
 
 - 18 December 2026 · Completed [Task 11e](docs/STORM_PRESENTATION.md) dormant presentation trial (wind lulls/gales, per-family sky colour tints, optional functional dimming, and optional heavier thunder rain ambience; all switches default off, gameplay unchanged). Measured 5-year paired wind/battery impact across all 9 development sites (including all 6 southern roles), verified exact `CurSkyGlow`/solar/crop-light parity in colour-only mode, checked edge cases (Settled/Clear, Eclipse, GrayPall, lightning, game speed, map switch, call cost/allocs), and generated the shuffled unlabelled blind-review sheet in `.local/11e/blind-review.html`. Pure checks (13,820), `all-dlcs | storm-presentation.feature` and `core-fresh | wind-hook.feature` passed. Ready for Codex review and owner blind test.

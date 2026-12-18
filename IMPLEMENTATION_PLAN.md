@@ -3392,7 +3392,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 - With `/opt/homebrew/opt/dotnet@10/bin/dotnet` and `-c Release --no-restore -p:UseSharedCompilation=false`, `run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj` passed 13,820 checks and `build tests/Pickle.Steps/LocalWeather.Steps.csproj` succeeded with zero warnings or errors.
 - One windowed `zsh .local/11a/run.sh 'all-dlcs|storm-presentation.feature|0'` passed 1/1 with exit 0, no skips or flakes (`pickle-f7ld40_p`). Base and colour-only glow both 1.0000. Inspected both raw `f04.png` frames before `python3 .local/11e/build_review.py` rebuilt 14 clips. No visible white particle dots. No other profiles or scenarios run.
 
-**Next.** Owner reviews Round 12 in `.local/11e/compare-snow-dust.html`; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 13 · 19 December 2026 · Codex.** Owner requested deeper troughs after reviewing Round 12. Raised the dark texture weight to 0.185 in `StormSkyPatch.cs` and darkened the Desert tint in `StormPresentation.cs`. Release build passed with zero warnings or errors (`/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false`). Tier 0 tuning only. No further game run or parity check. The comparison still shows Round 12.
+
+**Next.** Capture Round 13 for owner review when requested; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
