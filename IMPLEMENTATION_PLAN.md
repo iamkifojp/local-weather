@@ -3527,7 +3527,7 @@ Gate D approved, latest follow-ups present through `a35d386`, no open PRs or rec
 
 **For Gate E.** Judge autumn typhoons at Earth-like parity tile `328429` (35° N), or without that mod at 11-dev 100% tile `272668` (north) and `94338` (south), not on the 50% fixtures. Decide whether average temperate coasts should get more.
 
-**Earth-like planet · 19 December 2026.** [Compared](docs/TYPHOON_OUTLOOK.md) on four full planets. The mod works with Local Weather. Less land raises temperate typhoons, but storms at 36–44° stay weak because Planetsmith's open sea follows latitude, with no warm currents. A warmer sea east of continents, inside the typhoon model only, is a proposal awaiting the owner.
+**Earth-like planet · 19 December 2026.** [Compared](docs/TYPHOON_OUTLOOK.md) on four full planets. The mod works with Local Weather. Less land raises temperate typhoons, but storms at 36–44° stay weak because Planetsmith's open sea follows latitude, with no warm currents. The owner rejected a warm current inside the typhoon model and any planet gravity value, since neither is in the planet's data. [A warmer planet](docs/TYPHOON_OUTLOOK.md) is the supported way to get more: Planetsmith's Global temperature dial at +2 to +4 °C, replayed offline only.
 
 **For the setting tooltip, Workshop text and 11i.** By owner decision, advise generating 100% of the planet to experience its full climate, and suggest travelling by gravship to storm country. Say that it offers more oceans, coasts and both hemispheres. Do not promise more storms at a given coast. Mention that a larger planet may cost performance once measured.
 

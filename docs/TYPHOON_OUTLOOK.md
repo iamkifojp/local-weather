@@ -81,6 +81,21 @@ Good sites on the full planets, totals over 20 years:
 
 Less land brings more typhoons to subtropical and temperate coasts. Storms at 36–44° stay mostly weak. The summer sea there averages about 22 °C whatever the land share, because Planetsmith sets open-sea temperature by latitude and models no warm currents along eastern coasts. West-facing coasts gain as much as east-facing ones at 30–44°. The best temperate site found is parity Earth-like tile `328429`, an island at 35.0° N with 43 passages and 19 cores in 20 years, 21 of them in autumn.
 
+**Warmer planets.** Planetsmith's Global temperature dial (climate tuning on the world creation page, ±20 °C) shifts the whole planet before biomes are chosen. `.local/11g-typhoon/warm` replays the model on the two Earth-like 40% planets with that shift added to the saved temperatures. Unshifted, 97% and 98% of about 2,400 sampled tiles give the game's own counts. No warmer planet was generated. East-facing coasts, passages per year with cores in brackets:
+
+| Planet, shift | 20–30° | 30–36° | 36–44° | 30–44° tiles with one at least every 2 years | Median temperate coast, winter / summer °C | Median tropical coast, summer °C |
+|---|---:|---:|---:|---:|---:|---:|
+| parity, 0 | 0.83 (0.28) | 0.43 (0.09) | 0.20 (0.02) | 33% | −1 / 23 | 34 |
+| parity, +2 | 1.15 (0.48) | 0.66 (0.22) | 0.35 (0.05) | 43% | 1 / 25 | 36 |
+| parity, +4 | 1.50 (0.66) | 0.87 (0.33) | 0.48 (0.09) | 48% | 3 / 27 | 38 |
+| parity, +6 | 1.92 (0.87) | 1.20 (0.44) | 0.63 (0.14) | 52% | 5 / 29 | 40 |
+| 11-dev, 0 | 0.97 (0.43) | 0.54 (0.18) | 0.50 (0.05) | 37% | −1 / 23 | 33 |
+| 11-dev, +2 | 1.31 (0.65) | 0.72 (0.30) | 0.70 (0.18) | 57% | 1 / 25 | 35 |
+| 11-dev, +4 | 1.72 (0.88) | 0.96 (0.42) | 0.94 (0.33) | 61% | 3 / 27 | 37 |
+| 11-dev, +6 | 2.11 (1.13) | 1.21 (0.54) | 1.15 (0.47) | 67% | 5 / 29 | 39 |
+
+One step of the game's own temperature setting adds 7 °C at the equator and 10 °C at the poles under Planetsmith and goes a little beyond the +6 row. Warmth also lengthens the season. Spring's share of storms rises from 6–11% to 15–19% at +4. West-facing coasts gain too.
+
 **Dips and oceans.** At 22–38° latitude, the ocean share 15° east of the deepest dips against 15° west was 9% and 0% on 11-dev north, 46% and 24% on 11-dev south, 73% and 58% on parity south, but 20% and 27% on parity north. Planetsmith bends its belts partly by high ground and partly at random, so a dip often has sea to its east but not always.
 
 **Autumn rain** on the same 16 moist east-coast tiles per belt as before, scheduled hours only:
