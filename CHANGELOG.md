@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · Gate B approved for [Task 11b](docs/STORM_REGIONS.md) after Antigravity review (`df20cf4`). Kept local-only inputs for ordinary regional classification (spatial gradients remain diagnostic; `11g-1` may scan wider sea tiles for typhoons/hurricanes). Approved tightening `Marine` away from calm monsoon coasts, using live hourly temperature for rain vs. snow rather than a hard seasonal mask lock, keeping scheduled blizzards inland-only, keeping the rain-shadow requirement for enhanced dry lightning, and including calm subtropical belts in `Settled`. Required runtime-adapter fixes for the coastal `(-0.5, 0) °C` cutoff gap, east-ocean cyclone temperature lookup, and `MonsoonShare` saved-precision quantization. Provisionally accepted the additive v1 map-filter query blueprint (`1 << 9`) and nine preview drafts. `11c` opened for Claude. No gameplay or public API change.
+
 - 18 December 2026 · Gate A approved. [Task 11b](docs/STORM_REGIONS.md) compared regional climate rules and gradients, drafted nine previews and proposed a map-free climate query. Core and all-DLC surveys matched across reload. Fixed consumer test setup and verified v1 present and absent. Climate checks and 53 Python tests passed. No gameplay or public API change.
 
 - 18 December 2026 · [Gate A temperature review](docs/TEMPERATURE_VARIATION.md#round-3) verified the 18-site trial and corrected peak margins during incident ramps. Published tables reproduced unchanged. All 51 offline tests passed. Gameplay unchanged.
