@@ -68,6 +68,19 @@ Good sites on the full planets, totals over 20 years:
 
 **A full planet gives more places, not more storms per coast.** Average temperate east coasts stay quiet there too, so map edges were not the main reason. Cool sea and land on the way are. Both hemispheres still have temperate sites with a typhoon in most years, many in autumn. Nothing beyond the edge of a partial planet can form a storm.
 
+**Earth-like planets.** The same seeds at 100% with the [Earth-like planet](COMPATIBILITY.md) mod, alone (40% land) and with Planetsmith's sea level control at 30% (`pickle-y0dv187z`, rerun of one scenario after correcting its check in `pickle-9pdmbetk`). Coasts are grouped slightly more loosely than in the table above. Passages per year, cores in brackets:
+
+| Planet | Land | 20–30° east | 30–36° east | 36–44° east | Coast tiles at 30–44° with a typhoon at least every 2 years |
+|---|---:|---:|---:|---:|---:|
+| 11-dev, normal | 65% | 0.51 (0.14) | 0.31 (0.09) | 0.46 (0.07) | 20% |
+| 11-dev, Earth-like | 40% | 0.94 (0.43) | 0.47 (0.14) | 0.47 (0.06) | 37% |
+| 11-dev, Earth-like and 30% | 30% | 1.20 (0.52) | 0.55 (0.12) | 0.45 (0.07) | 51% |
+| parity, normal | 59% | 0.67 (0.17) | 0.28 (0.06) | 0.10 (0.02) | 18% |
+| parity, Earth-like | 40% | 0.86 (0.28) | 0.33 (0.07) | 0.22 (0.03) | 34% |
+| parity, Earth-like and 30% | 30% | 1.04 (0.38) | 0.43 (0.06) | 0.27 (0.05) | 30% |
+
+Less land brings more typhoons to subtropical and temperate coasts. Storms at 36–44° stay mostly weak. The summer sea there averages about 22 °C whatever the land share, because Planetsmith sets open-sea temperature by latitude and models no warm currents along eastern coasts. West-facing coasts gain as much as east-facing ones at 30–44°. The best temperate site found is parity Earth-like tile `328429`, an island at 35.0° N with 43 passages and 19 cores in 20 years, 21 of them in autumn.
+
 **Dips and oceans.** At 22–38° latitude, the ocean share 15° east of the deepest dips against 15° west was 9% and 0% on 11-dev north, 46% and 24% on 11-dev south, 73% and 58% on parity south, but 20% and 27% on parity north. Planetsmith bends its belts partly by high ground and partly at random, so a dip often has sea to its east but not always.
 
 **Autumn rain** on the same 16 moist east-coast tiles per belt as before, scheduled hours only:
