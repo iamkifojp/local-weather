@@ -34,7 +34,7 @@ The absolute belt latitude follows the saved track, including the straight fallb
 |---|---|---|
 | 1 Thunder | Belt below 30°, moisture ≥1, temperature ≥25 °C | RainyThunderstorm |
 | 2 Monsoon | Summer, wet share ≥35%, temperature ≥15 °C | Rain |
-| 4 Marine | Belt 30–60° with a positive belt wind score, upwind ocean, moisture ≥1, temperature ≥−5 °C | Rain |
+| 4 Marine | Belt 30–60°, moisture ≥1, temperature ≥−5 °C. Outside autumn also a positive belt wind score. Chance falls inland | Rain |
 | 8 CoastSnow | Belt 30–60°, upwind ocean, moisture ≥1, temperature ≤4.5 °C | SnowGentle and SnowHard |
 | 16 InlandSnow | Continentality ≥0.7, moisture ≥1, temperature ≤−0.5 °C | Both snow types |
 | 32 Dry | Moisture below 0.5, temperature ≥20 °C, shadow ≥0.5 | DryThunderstorm |
@@ -50,7 +50,7 @@ The absolute belt latitude follows the saved track, including the straight fallb
 
 **Saved precision.** The monsoon share uses the half-precision monsoon strength and whole-millimetre rainfall that the save keeps.
 
-Compare with the [expected matrix](STORM_FIXTURES.md#9--9-expected-outcomes-matrix-by-season-and-dlc). Site 2 sits in a calm belt and no longer gets a marine flag. Site 3 keeps rain and snow in winter. Site 4a has a vanilla Blizzard weight but misses the inland rule. Site 6 lacks the strong shadow for enhanced dry lightning. The settled rule misses possible clear spells at 2, 5 and 6. 11d calibrates the new subtropical belt. These are useful controls for 11c. No omitted candidate excludes ordinary vanilla occurrences. The cyclone screen covers only direct coastal exposure. Later work must test path, attenuation, late-summer timing and additional stages.
+Compare with the [expected matrix](STORM_FIXTURES.md#9--9-expected-outcomes-matrix-by-season-and-dlc). Site 2 sits in a calm belt and gets a marine flag in autumn only, accepted at [Gate C](../IMPLEMENTATION_PLAN.md#gate-c-approved). Site 3 keeps rain and snow in winter. Site 4a has a vanilla Blizzard weight but misses the inland rule. Site 6 lacks the strong shadow for enhanced dry lightning. The settled rule misses possible clear spells at 2, 5 and 6. 11d calibrates the new subtropical belt. These are useful controls for 11c. No omitted candidate excludes ordinary vanilla occurrences. The cyclone screen covers only direct coastal exposure. Later work must test path, attenuation, late-summer timing and additional stages.
 
 ## Gradients and boundaries
 
