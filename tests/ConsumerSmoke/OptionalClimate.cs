@@ -98,6 +98,8 @@ public static class ConsumerSteps
         ctx.Assert(OptionalClimate.AnnualRainfall(PlanetTile.Invalid) == null, "An early query should be unavailable.");
         ctx.Assert(OptionalWind.HasWindCapability() && OptionalWind.ReadFactor(null) == null,
             "v1 consumer should see Wind capabilities and null for a null map.");
+        Game? previous = Current.Game;
+        Rand.PushState(5122);
         try
         {
             Current.Game = new Game
@@ -117,7 +119,8 @@ public static class ConsumerSteps
         finally
         {
             Find.World?.Dispose();
-            Current.Game = null;
+            Current.Game = previous;
+            Rand.PopState();
             Game.ClearCaches();
         }
     }

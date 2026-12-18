@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · Gate A approved. [Task 11b](docs/STORM_REGIONS.md) compared regional climate rules and gradients, drafted nine previews and proposed a map-free climate query. Core and all-DLC surveys matched across reload. Fixed consumer test setup and verified v1 present and absent. Climate checks and 53 Python tests passed. No gameplay or public API change.
+
 - 18 December 2026 · [Gate A temperature review](docs/TEMPERATURE_VARIATION.md#round-3) verified the 18-site trial and corrected peak margins during incident ramps. Published tables reproduced unchanged. All 51 offline tests passed. Gameplay unchanged.
 
 - 18 December 2026 · [Temperature variation round 3](docs/TEMPERATURE_VARIATION.md#round-3) tested the owner’s chosen distribution at 18 sites, including three new volatile ones. About 50% of settleable tiles are calm and 15% volatile. The owner then replaced the fixed 8 °C margin: heat waves and cold snaps now scale with each place’s ordinary variation in the trial, from about +4 °C on tropical coasts to +16 °C in volatile interiors, with no offset beyond vanilla’s. At least 93% of short events broke a 20-year record for the date at every site. Both windowed captures and 48 offline tests passed. Gameplay unchanged.
