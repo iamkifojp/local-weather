@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 19 December 2026 · Deepened Sandstorm and Dust cloud shadows while retaining Round 12’s bright puffs. Release build passed.
+- 19 December 2026 · Deepened Sandstorm and Dust cloud shadows while retaining Round 12’s bright puffs. The Release build and windowed presentation check passed. The owner approved both Round 13 variants.
 
 - 19 December 2026 · Increased moving cloud contrast in the dormant [11e Sandstorm and Dust trial](docs/STORM_PRESENTATION.md). All 13,820 climate checks and one windowed all-DLC presentation scenario passed. Colour-only glow stayed identical and both inspected frames were free of white particle dots.
 
