@@ -63,7 +63,7 @@ def same_date(noise, hours, hot, length, pad=PAD):
     reference = references(data, length, pad)
     weights = ramp(length, 4.8)
     plateau = [i for i, w in enumerate(weights) if w == 1]
-    edges = [(i, w) for i, w in enumerate(weights) if 0 < w < 1]
+    edges = [(i, w) for i, w in enumerate(weights) if w < 1]
     best = sliding_max(data, len(plateau))
     starts = []
     for year in range(YEARS):
@@ -76,7 +76,13 @@ def same_date(noise, hours, hot, length, pad=PAD):
 
 
 def needed(starts, multiplier):
-    return sorted(min(multiplier * gap / w for gap, w in options) for options in starts)
+    return sorted(min(multiplier * gap / w for gap, w in options if w) for options in starts)
+
+
+def peak_margin(starts, multiplier, strength):
+    """Actual event peak above the reference, including the zero-offset start."""
+    return median(max(strength * w - multiplier * gap for gap, w in options)
+                  for options in starts)
 
 
 def share(values, strength):
@@ -129,14 +135,15 @@ def task(args):
         for hot, label in ((True, "H"), (False, "C")):
             for number, hours in enumerate(windows(season, hot), 1):
                 for length in DURATIONS:
-                    need = needed(same_date(noise, hours, hot, length), m)
+                    starts = same_date(noise, hours, hot, length)
+                    need = needed(starts, m)
                     raw = needed(same_date(series, hours, hot, length, RAW_PAD), 1)
                     for rule, strength in strengths(m, hot).items():
                         key = f"{label}{number}-{length}-{rule}"
                         event = replay(series, hours, hot, strength, length, margin=0)
                         row[key + "-season"] = 100 * (1 - event["inside"]["below"] / event["inside"]["n"])
                         row[key + "-date"] = share(need, strength)
-                        row[key + "-by"] = strength - median(need)
+                        row[key + "-by"] = peak_margin(starts, m, strength)
                         row[key + "-raw"] = share(raw, strength)
                         edge = [v for v in (event["peak"], event["tail"]) if v is not None]
                         row[key + "-peak"] = max(edge) if hot else min(edge)

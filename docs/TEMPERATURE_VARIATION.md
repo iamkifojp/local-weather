@@ -2,7 +2,7 @@
 
 ## Round 3
 
-**18 December 2026 · Claude · awaiting Codex review. Gate A remains open.** The owner chose distribution **A**, then replaced the fixed 8 °C margin with strength proportional to each place's ordinary variation. Calm tropical coasts get heat waves of about +4 °C and the most volatile interiors about +16 °C. No offset exceeds vanilla's +17 and −20 °C. Final temperatures can, because option A also widens ordinary weather at volatile sites. The first version of this section, with the withdrawn `8 + 8m` rule, is at commit `3015abe`.
+**18 December 2026 · Claude · reviewed by Codex. Ready for Gate A sign-off.** The owner chose distribution **A**, then replaced the fixed 8 °C margin with strength proportional to each place's ordinary variation. Calm tropical coasts get heat waves of about +4 °C and the most volatile interiors about +16 °C. No offset exceeds vanilla's +17 and −20 °C. Final temperatures can, because option A also widens ordinary weather at volatile sites. The first version of this section, with the withdrawn `8 + 8m` rule, is at commit `3015abe`.
 
 [All results](TEMPERATURE_ROUND3_TABLES.md) · [Replay](../tests/ReleaseChecks/temperature_round3.py) · [Site selection](../tests/ReleaseChecks/volatile_sites.py) · [Capture](../tests/Pickle.Steps/TemperatureExtremeSteps.cs)
 
@@ -13,6 +13,7 @@ belt       = clamp((abs(BeltLatitude) − 20) / 30, 0, 1)
 m          = (0.60 + 0.40 × Continentality) × (0.65 + 0.95 × belt)     0.39 to 1.60
 heat wave  = +10m °C
 cold snap  = −(200 / 17)m °C, about −11.8m, keeping vanilla's 17 to 20 ratio
+winter     = −(70 / 17)m °C at full strength
 ```
 
 m multiplies ordinary day-to-day variation and sets incident strength. It replaces the 11a-4 climate factor for heat waves and cold snaps, so the two can no longer drift apart.
@@ -48,6 +49,14 @@ The 11a-4 climate factor no longer fits. At tropical coasts its −4.4 °C would
 ### Low-latitude deserts · accepted by the owner for now
 
 Exposure and seasonal contrast, both named in the owner's earlier decision on incident inputs, no longer affect strength. Sites 5 and 6 are deserts at 18–21°, so they count as calm. Their heat waves fall from about +16 to +6.5 and +6.2 °C, and site 5's cold snap from −19.1 to −7.7 °C. The same latitude rule already makes their ordinary weather calm.
+
+### Gate A review · 18 December 2026 · Codex
+
+**Recommend approval for the trial.** The 20-year reference takes the most extreme ordinary departure from the seasonal and solar baseline over the event plus seven days on either side. The actual-temperature check uses one day on either side. Calendar references wrap. Events crossing the last captured hour are omitted. Rates count starts reaching or exceeding the record, with rounding to whole percentages. The 36 h and 84 h cases use 4.8 h ramps. The revised “Beats by” calculation measures the peak including the ramps directly. No published table value changed. The vanilla strength rows use A's ordinary variation. Only the game rows use today's ordinary variation.
+
+**Sampling.** Of the matching warm volatile candidates in each biome, 3,934/4,391 desert, 2,014/2,350 temperate forest and 222/319 boreal forest tiles are fully inland. The three central examples are reasonable for that population. The capture prefilter excludes continentality below 0.5, where A can still exceed 1.25 above 0.453125 at full belt strength. It also excludes cases with weather or condition mutators. Include less continental and poleward heat cases in later development checks where available. Keep the confirmation planet reserved.
+
+**Forecast and integration.** Use one climate value derived from saved belt latitude and continentality. Apply it once to ordinary noise, and separately to each def's original ramp with the common factor 10/17. Respect independent switches and API-only. Missing inputs leave the game unchanged and estimates unavailable. Keep seasonal and solar day/night averages intact. For each quadrum derive the ordinary band from sampled hours, then compute separate conditional bands using eligible starts, ramps and tails, including starts in the preceding quadrum. Do not add full strength to an unrelated seasonal extreme. Keep quest timing and stacked extremes outside the standalone bands. Use plain player wording such as “Temperatures vary little from day to day” and show temperature ranges in the player's units. Never display the multiplier. The earlier rain baseline, cache, API and hook checks below still apply. No runtime feature was exercised here.
 
 ## Round 2
 
@@ -85,7 +94,7 @@ Each target keeps its seasonal series, Balanced solar cycle, incident amplitudes
 
 - Give ordinary variation an independent opt-in setting. Missing key on migration means off. Preserve the choice across preset changes and suppress it under API only. Keep daily solar swing independent. Consider a Balanced default only after live testing.
 - Leave v1 signatures and the solar meaning of `DailySwingFactor` unchanged. Any public variation query needs separate review and a neutral effective value of 1 when disabled.
-- Use the same effective multiplier on landing, pinned comparisons and the Weather tab. Show “Day-to-day variation” with the multiplier and a calm, near-vanilla or volatile label using the census cutoffs. Keep ordinary ranges separate from conditional incident extremes and show unavailable data explicitly.
+- Use the same effective multiplier on landing, pinned comparisons and the Weather tab. Use a plain description of day-to-day variation, as revised in round 3. Keep ordinary ranges separate from conditional incident extremes and show unavailable data explicitly.
 - Check the public inner noise method on the private cached type with patched and unpatched live readings, including the landing delegate and public wrapper. If inlined, move the outdoor correction to `CalculateOutdoorTemperatureAtTile` only when daily variation is included. In that fallback, explicitly scale the unpatched standalone noise used for landing and rain. Never enable both corrections. Separate solar and noise terms in rain calculations. Recover baseline noise by dividing the effective term by our positive multiplier and undo solar scaling independently. Check against absent and API-only controls before shipping.
 
 No runtime changes, confirmation world, incident frequency estimates, live hook checks, crop or survival tests in this round.
