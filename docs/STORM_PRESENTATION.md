@@ -27,6 +27,8 @@ RimWorld `1.7.5041 rev1065` (macOS arm64, windowed), Harmony `3.0.5.0`, Planetsm
 
 ## Wind lulls, gales and battery impact (9 development sites, 5 paired years)
 
+> **19 December review · Superseded for Gate D.** The following historical simulation uses a constant neutral-weather control, separate regional and storm bounds, a 2,300 W turbine cap and a 600 Wh battery. Vanilla peaks at 3,450 W and stores 600 Wd per battery. The 10g deltas and shortfall estimates require a corrected comparison. See the [11e review](../IMPLEMENTATION_PLAN.md#review-11e).
+
 Measured on `local-weather-11-dev` (`all-dlcs`, `pickle-pktdy7o3`, 250-tick intervals, 2,300 W turbine cap at `1.5`, 600 Wh battery, 900 W load, `0.15` low-output threshold, Task 10 Balanced `k = 0.10`). All six southern roles (`1, 2, 3, 4a, 4b, 8`) are included directly.
 
 | Code | Role | S? | 10g Wh/yr | 11d Weather-only (Δ%) | 11e Bounded (Δ% vs 11d) | 11e Expanded (Δ% vs 11d) | Max Low (h) 10g→Exp | Shortfall h/yr 10g→11d→Exp |
@@ -58,7 +60,7 @@ Measured on site `3` (`Rain` at midday 12:00, identical camera/weather/hour) in 
 | Indoor roofed `GlowGrid` | `0.0000` | `0.0000` (Δ `0.0000`) | `0.0000` (Δ `0.0000`) | `0.0000` (Δ `0.0000`) |
 
 - **Heavier thunder rain trial (`HeavyRainTrialEnabled`):** boosts `RainyThunderstorm` ambient rain volume from `1.00` to `1.34` (+34%) and brightens rain overlay without changing `rainRate` or electrical fire risk; zero effect on `Marine` or when disabled.
-- **Edge cases verified:** `Settled`/`Clear` never darkens; `GameCondition_Eclipse` preserves colour-only `CurSkyGlow` parity; Anomaly `GameCondition_GrayPall` immediately suppresses storm sky and wind; `WeatherEvent_LightningFlash` still brightens sky; 1× vs 3× game speed produces identical sky targets; active storm on site `3` produces zero bleed on site `1`; visual-off restores exact 10g sky.
+- **Edge cases verified:** `Settled`/`Clear` never darkens; `GameCondition_Eclipse` preserves colour-only `CurSkyGlow` parity; Anomaly `GameCondition_GrayPall` immediately suppresses storm sky and wind; the lightning check permits unchanged glow (Round 13 measured 1.0 before and after); 1× vs 3× game speed produces identical sky targets; active storm on site `3` produces zero bleed on site `1`; visual-off restores exact 10g sky.
 - **Call cost & allocations (`CurrentSkyTarget`, 5,000 calls after 600-tick warmup):** `1009.2 ns/call` dormant vs `1323.9 ns/call` active (+314.7 ns/call, ~0.3 µs/frame), with **0 net extra allocations** (`400,040` vs `400,000` bytes from reflection boxing in the benchmark loop; pure `StormPresentation` verified 0 bytes allocated across 1,000 calls in `StormPresentationChecks`).
 
 ## Owner blind recognition test

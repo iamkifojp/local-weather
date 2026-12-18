@@ -2207,7 +2207,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11b | Codex → Antigravity | [Trial](#regions-review) [reviewed by Antigravity](#gate-b-review). Climate classification, contrast trials, map-free storm query contract and nine plain-language previews. Gate B approved on 18 December 2026. |
 | 11c | Claude → Codex | Prototype shared schedule, eligibility and duration on sites 1 and 8. Demonstrate interruption, reload and two-map agreement before extending. |
 | 11d | Codex → Claude | **Accepted · 18 December 2026 · [Gate C approved](#gate-c-approved).** [Offline checkpoint](#ordinary-checkpoint) · [Live trial and rain range](#ordinary-live) · [Revised rain bars](#rain-bars-review) · [Seasonal storm balance](#storm-season-review). [Reviewed by Claude](#storm-season-results). [Owner approved a retune](#storm-retune-decision) · [Retune ready for Claude](#storm-retune-review) · [Snow bars](#snow-bars-review) · [Re-reviewed by Claude](#storm-retune-results), [owner set the autumn target](#autumn-storm-target) · [Autumn retune](#autumn-recheck), [target met](#autumn-results). Scope includes the calendar, climate and weather adapters, TileRain, RainEstimate, RainRange, Weather tab, Climograph and English text, climate and Pickle tests, storm docs, plan and changelog. Implement wet, frontal, winter, dry and dust sequences in trials. Compare wet mix separately. **Gate C** checks all ordinary roles, forecast and hazard balance. |
-| 11e | Antigravity → Codex | **Active · 18 December 2026.** Scope: `src/Climate/StormSchedule.cs`, `src/Climate/StormPresentation.cs`, `src/Game/ScheduledWeather.cs`, `src/Game/StormPresentationState.cs`, `src/Patches/WindSpeedPatch.cs`, `src/Patches/StormSkyPatch.cs`, `src/Bootstrap/LocalWeatherMod.cs`, `tests/Climate.Tests/`, `tests/Pickle.Steps/StormPresentationSteps.cs`, `Mod/Pickle/Features/storm-presentation.feature`, `docs/STORM_PRESENTATION.md`. Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
+| 11e | Antigravity → Codex | **[Review changes requested](#review-11e) · 19 December 2026.** Scope: `src/Climate/StormSchedule.cs`, `src/Climate/StormPresentation.cs`, `src/Game/ScheduledWeather.cs`, `src/Game/StormPresentationState.cs`, `src/Patches/WindSpeedPatch.cs`, `src/Patches/StormSkyPatch.cs`, `src/Bootstrap/LocalWeatherMod.cs`, `tests/Climate.Tests/`, `tests/Pickle.Steps/StormPresentationSteps.cs`, `Mod/Pickle/Features/storm-presentation.feature`, `docs/STORM_PRESENTATION.md`. Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
 | 11g-2 | Claude → Antigravity | Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
@@ -3345,7 +3345,7 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 **Next · Antigravity.** 11e, when the owner opens it.
 
 <a id="presentation-11e"></a>
-#### 11e · Wind lulls/gales, sky colours and optional dimming · ready for Codex review · 18 December 2026 · Antigravity → Codex
+#### 11e · Wind lulls/gales, sky colours and optional dimming · changes requested · 18 December 2026 · Antigravity → Codex
 
 **Readiness check before 11e.** Tasks 01–09, 10 (Gate E), 12 (12a–12c.1), and 11a–11d (Gates A–C) all closed or explicitly accepted as open by the owner. `main` at `90d55c4` matched `origin/main` with zero open PRs (`gh pr list`) and zero Actions runs (`gh run list --limit 3`). `RimWorld.app/Mods/PlanetsmithLocalWeather` pointed to this checkout.
 
@@ -3396,7 +3396,20 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 13 visuals approved · 19 December 2026 · Owner.** The requested windowed capture at `9d2673f` passed 1/1 (`zsh .local/11a/run.sh 'all-dlcs|storm-presentation.feature|0'`, `pickle-5dx9f458`, exit 0). Colour-only glow difference was 0.0000. The owner approved both Sandstorm and Dust from the matching `f04` stills in `.local/11e/round13/`. The video comparison still shows Round 12.
 
-**Next.** Codex reviews 11e. Claude leads 11f (Odyssey flooding) ahead of Gate D.
+<a id="review-11e"></a>
+#### 11e review · Changes requested · 19 December 2026 · Codex
+
+Reviewed `90d55c4..ddc30e3` against §5, the installed 1.7.5041 game code and Core defs, Task 10e and the saved Round 13 results. Gates A–C accepted. No open PRs. Static review only, no new build or runs. Trial switches remain off. Owner approval of the peak visuals stands.
+
+1. **High · Equipment evidence.** `StormPresentationSteps.SimulateArm` divides by 1.5 before multiplying by 2,300 W. The game multiplies 2,300 W by capped wind directly (3,450 W maximum). One battery holds 600 Wd (14,400 Wh) and drains 5 W. The trial uses 600 Wh and omits that drain. Reuse the Task 10e units and correct the table before using shortfall or energy figures for Gate D.
+2. **High · Wind comparison.** The 10g arm keeps factor 1 and offset 0 for every interval. The other arms apply planned weather immediately, ignoring ordinary weather, vetoes, local coastal conversion and 4,000-tick transitions. The noise seed uses tile ID where the game uses the map hash. Treat these as synthetic comparisons. Use paired ordinary and scheduled weather traces for claims about 10g.
+3. **High · Bounded wind.** `WindSpeedPatch.AdjustSpeed` and the simulation apply regional and storm factors separately. At k = 0.10, 1.10 × 1.10 gives 1.21. Bound the combined factor relative to the original speed in the bounded arm, with the same calculation in the replay. Preserve expanded mode separately.
+4. **Medium · Coastal precipitation.** `ScheduledWeather.Tick` resolves local rain or snow, but `TryGetActiveEffect` passes the planned family and weather. Select the visual family from the running coastal precipitation so warm CoastalSnow cannot add snow over rain, and cold Marine gets the approved snow look. Preserve the episode identity for wind.
+5. **Medium · Transitions.** `StormPresentation.EvaluateVisual` waits for envelope 0.25 to suppress vanilla Dust. The outgoing Sandstorm worker also draws during transition. Suppress only the scheduled sand overlay through its fade. `StormSkyPatch.DrawMistOverlay` uses fixed 0.85 extra rain alpha at any positive weight. Fade it with intensity and envelope, preserving peak opacity. Thunder needs a fade before its Clear stage, where the current episode envelope drops abruptly.
+
+**Evidence limits.** The saved colour-only parity check covers Marine at midday. The lightning check accepts 1.0 → 1.0. It cannot establish brightening. The timing loop measures sky targets alone. Night, overlay frame cost, dimming battery impact and live DBH/VFE remain open. Peak captures use overrides and bypass the scheduled bridge.
+
+**Next.** Correct the wind comparison and presentation issues before closing 11e or record explicit owner deferrals. Claude leads 11f after that decision.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
