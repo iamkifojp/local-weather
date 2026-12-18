@@ -122,6 +122,20 @@ internal static class StormClimate
                 0.05f + 0.15f * Ramp(temperature, 25f, 32f) * Ramp(tile.Moisture, 1f, 2f),
             StormType.Settled when climate.HasFlag(StormPotential.Settled) =>
                 0.02f + 0.04f * Ramp(tile.Shadow, 0.5f, 1f),
+            StormType.Monsoon when climate.HasFlag(StormPotential.Monsoon) =>
+                .10f * Ramp(tile.WetShare, .35f, .8f) * Ramp(temperature, 15, 19),
+            StormType.Marine when climate.HasFlag(StormPotential.MarineRain) =>
+                .06f * Ramp(temperature, -FreezingMargin, 2) * RegionalWind.BeltScore(tile.Belt),
+            StormType.CoastalSnow when climate.HasFlag(StormPotential.CoastalSnow) =>
+                .10f * Ramp(4.5f - temperature, 0, 7),
+            StormType.InlandSnow when climate.HasFlag(StormPotential.InlandSnow) =>
+                .035f * Ramp(-.5f - temperature, 0, 10),
+            StormType.Squall when climate.HasFlag(StormPotential.Squall) =>
+                .09f * Ramp(temperature, 10, 14),
+            StormType.DryLightning when climate.HasFlag(StormPotential.DryLightning) =>
+                .025f * Ramp(tile.Shadow, .5f, .7f) * Ramp(temperature, 20, 25),
+            StormType.Dust when climate.HasFlag(StormPotential.Dust) =>
+                .04f * Ramp(.5f - tile.Moisture, 0, .25f) * Ramp(temperature, 10, 20),
             _ => 0f,
         };
     }

@@ -60,7 +60,7 @@ internal static class StormChecks
             StormTrial.TryGetStormClimate(t, LocalSeason.Winter, out var repeat) && r == repeat, "World switch");
     }
 
-    private static StormRegionInputs Read(JsonElement s)
+    internal static StormRegionInputs Read(JsonElement s)
     {
         float F(string name) => s.GetProperty(name).GetSingle();
         bool Has(string name) => s.GetProperty("WeatherWeights").GetProperty(name).GetDouble() > 0;

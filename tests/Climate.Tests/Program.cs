@@ -27,6 +27,12 @@ if (args is ["storms"])
     StormScheduleChecks.Report();
     return 0;
 }
+if (args is ["families", var fixtures])
+{
+    FamilyReplay.Report(fixtures);
+    return 0;
+}
+FamilyReplay.Check();
 StormChecks.Check();
 StormScheduleChecks.Check();
 Share();

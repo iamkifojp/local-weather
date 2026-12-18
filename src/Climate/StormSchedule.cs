@@ -4,10 +4,13 @@ using System.Collections.Generic;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>Scheduled families. The numbers feed the hash and must never change or be reused.</summary>
-internal enum StormType : byte { Thunder = 1, Settled = 2 }
+internal enum StormType : byte {
+    Thunder = 1, Settled = 2, Monsoon = 3, Marine = 4, CoastalSnow = 5,
+    InlandSnow = 6, Squall = 7, DryLightning = 8, Dust = 9
+}
 
 /// <summary>The weather a stage asks for. The live map decides whether it can have it.</summary>
-internal enum StormWeather : byte { Clear, RainyThunderstorm, Rain, FoggyRain }
+internal enum StormWeather : byte { Clear, RainyThunderstorm, Rain, FoggyRain, SnowGentle, SnowHard, Blizzard, DryThunderstorm, Sandstorm }
 
 internal readonly record struct StormStage(StormWeather Weather, int Ticks);
 
@@ -48,10 +51,23 @@ internal static class StormSchedule
     /// <summary>Opportunities per region and day. Climate, not the slot count, limits how often storms happen.</summary>
     private readonly record struct Family(StormType Type, int Slots, double MinRadius, double MaxRadius, int MaxTicks, int Priority);
 
-    private static readonly Family[] Families =
+    private static readonly Family[] Original =
     [
         new(StormType.Thunder, 2, 5, 9, 24500, 2),
         new(StormType.Settled, 1, 8, 14, 5 * Day, 1),
+    ];
+
+    // Opt in only for 11d replay. Keep the 11c driver and its frozen calendar intact.
+    private static readonly Family[] Families =
+    [
+        .. Original,
+        new(StormType.Monsoon, 1, 8, 13, 2 * Day, 3),
+        new(StormType.Marine, 1, 7, 12, Day, 2),
+        new(StormType.CoastalSnow, 1, 6, 10, Day, 2),
+        new(StormType.InlandSnow, 1, 8, 13, 2 * Day, 3),
+        new(StormType.Squall, 1, 5, 9, 24000, 3),
+        new(StormType.DryLightning, 1, 5, 8, 9000, 3),
+        new(StormType.Dust, 1, 6, 11, Day, 2),
     ];
 
     /// <summary>The longest any episode lasts, and so how far back a lookup must reach.</summary>
@@ -118,13 +134,13 @@ internal static class StormSchedule
     /// so the answer is fixed for the whole episode. The order of regions and calls never changes the result.
     /// </summary>
     internal static List<StormEpisode> Collect(int worldSeed, in StormSite site, ReadOnlySpan<int> regions,
-        long from, long to, Func<StormType, long, float> chance)
+        long from, long to, Func<StormType, long, float> chance, bool trial = false)
     {
         var found = new List<StormEpisode>();
         foreach (int region in regions)
         {
             long offset = LocalOffset(region);
-            foreach (Family family in Families)
+            foreach (Family family in trial ? Families : Original)
             {
                 long last = FloorDiv(to + offset, Day);
                 for (long day = FloorDiv(from - family.MaxTicks + offset, Day); day <= last; day++)
@@ -159,9 +175,26 @@ internal static class StormSchedule
             stages = [new(StormWeather.RainyThunderstorm, draw.Ticks(6000, 12000)), new(StormWeather.Clear, draw.Ticks(5000, 12500))];
             return start;
         }
-        long settled = localMidnight + draw.Ticks(0, Day - 1);
-        stages = [new(StormWeather.Clear, draw.Ticks(2 * Day, 5 * Day))];
-        return settled;
+        long onset = localMidnight + (type == StormType.Squall ? draw.Ticks(17 * Hour, 21 * Hour) : draw.Ticks(0, Day - 1));
+        stages = type switch
+        {
+            StormType.Settled => [new(StormWeather.Clear, draw.Ticks(2 * Day, 5 * Day))],
+            StormType.Monsoon => [new(StormWeather.Rain, draw.Ticks(15000, 36000)),
+                new(StormWeather.RainyThunderstorm, draw.Ticks(6000, 12000)), new(StormWeather.Rain, draw.Ticks(24000, 60000))],
+            StormType.Marine => [new(StormWeather.FoggyRain, draw.Ticks(5000, 12000)),
+                new(StormWeather.Rain, draw.Ticks(18000, 36000)), new(StormWeather.FoggyRain, draw.Ticks(5000, 12000))],
+            StormType.CoastalSnow => [new(StormWeather.SnowGentle, draw.Ticks(5000, 14000)),
+                new(StormWeather.SnowHard, draw.Ticks(6000, 12000)), new(StormWeather.SnowGentle, draw.Ticks(5000, 14000))],
+            // The last band is a candidate for a blizzard on supported inland maps.
+            StormType.InlandSnow => [new(StormWeather.SnowGentle, draw.Ticks(12000, 24000)),
+                new(StormWeather.SnowHard, draw.Ticks(24000, 54000)), new(StormWeather.SnowHard, draw.Ticks(12000, 36000))],
+            StormType.Squall => [new(StormWeather.RainyThunderstorm, draw.Ticks(6000, 12000)),
+                new(StormWeather.Rain, draw.Ticks(6000, 12000))],
+            StormType.DryLightning => [new(StormWeather.DryThunderstorm, draw.Ticks(4000, 9000))],
+            StormType.Dust => [new(StormWeather.Sandstorm, draw.Ticks(12000, Day))],
+            _ => throw new ArgumentOutOfRangeException(nameof(type))
+        };
+        return onset;
     }
 
     /// <summary>

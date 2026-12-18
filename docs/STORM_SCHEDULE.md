@@ -1,8 +1,8 @@
-# Regional storm schedule · Task 11c
+# Regional storm schedule · Tasks 11c–11d
 
 [Rules](../src/Climate/StormClimate.cs) · [Calendar](../src/Climate/StormSchedule.cs) · [Map driver](../src/Game/ScheduledWeather.cs) · [Game hook](../src/Patches/StormStagePatch.cs) · [Game checks](../Mod/Pickle/Features/storm-schedule.feature)
 
-**Dormant prototype.** The code is in the mod, but no setting turns it on. Only tests do. It covers two storm families, trialled at sites 1 and 8. Chances and lengths are placeholders for 11d.
+**Dormant prototype.** The code is in the mod, but no setting turns it on. Only tests do. The game driver covers two storm families, trialled at sites 1 and 8. The [11d offline replay](#ordinary-replay) opts into seven more. Chances and lengths are placeholders for 11d.
 
 ## How it works
 
@@ -117,3 +117,33 @@ The last save looks the same as one where the fire cut the stage short. The fall
 - If another mod patches `WeatherDeciderTick`, `StartNextWeather` or `ChooseNextWeather`, scheduled storms stay off and one warning is logged.
 - A storm that interrupts a change of weather drops the earlier blend. One thousand ticks into a change to foggy rain, the rain rate jumped from 0.25 to 1.00. The look of this belongs to 11e.
 - Not tested in the game: the opening eight days, a live brightness change with the real calendar, large-fire losses with colonists, and Windows.
+
+<a id="ordinary-replay"></a>
+
+## 11d · First ordinary family replay · 18 December 2026
+
+[Replay and assertions](../tests/Climate.Tests/FamilyReplay.cs) use the 11b fresh and reloaded development captures. From the repository root run
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release -- families .local/11a/fixtures
+```
+
+Each site uses schedule seed 12345 for 30 synthetic 60-day years with local summer at day zero. The table counts scheduled hours per year after resolving overlaps, clipped to the study window. Episode IDs and hours matched across reload in both profiles. Each family also ran in isolation. Combining families removed 1.19 hours at 3, 1.07 at 4a and 4.29 at 7 per year through overlap. No other site lost time to another family.
+
+| Site | Core hours per year | All DLC changes |
+|---|---|---|
+| 1 | 110.50 rainy thunder, 107.17 clear | Same |
+| 2 | 147.38 rain, 6.67 rainy thunder | Same |
+| 3 | 59.54 foggy rain, 95.04 rain, 23.96 snow | Same |
+| 4a | 19.87 foggy rain, 31.65 rain, 80.03 snow | Same |
+| 4b | 30.63 gentle snow, 108.77 hard snow, 0.99 rainy thunder, 0.98 rain | 12.87 hard snow hours became blizzard |
+| 5 | 2.33 dry thunder | Added 51.99 sandstorm |
+| 6 | None | Added 79.20 sandstorm |
+| 7 | 45.99 rainy thunder, 43.65 clear, 45.57 rain | Same |
+| 8 | 668.00 clear | Same |
+
+**Wet mix alone.** Use the paired biome weights for Rain and RainyThunderstorm only in the middle monsoon stage. With identical episode rolls and durations, F=2 versus F=1 moved 2.82 hours/year at 2 and 0.99 at 7 from rain to thunder. FoggyRain and total scheduled wet hours stayed fixed. Neither arm changes ordinary draws. Live vetoes, transitions and interruptions can change realized wet hours.
+
+**After thunder.** Independently replacing the first hour of the tropical clearing with rain added 29.68 scheduled rain hours/year at 1 and 12.20 at 7. Measure ignitions and losses before choosing this option. This trial retained the 11c thunder and settled cutoffs. New families taper near selected temperature, moisture or shadow thresholds. Real neighbour agreement still needs measurement.
+
+**Limits.** Provisional durations, chances and inland blizzard threshold (strength ≥0.75). Site 4b had only nine evening squalls in 30 years. Site 8 spent 46% of time in scheduled clear alone. Check both against live controls. These are calendar requests before hourly eligibility, ordinary draws, daylight and hazards. The development captures are local. No held-out world, dated forecast, typhoon or flood trial here.
