@@ -71,10 +71,12 @@ internal static class StormPresentationChecks
         var inland = StormPresentation.EvaluateVisual(StormType.InlandSnow, StormWeather.SnowHard, 0.8f, 1f, 1f, true, false, false);
         var monsoon = StormPresentation.EvaluateVisual(StormType.Monsoon, StormWeather.Rain, 0.8f, 1f, 1f, true, false, false);
         var thunder = StormPresentation.EvaluateVisual(StormType.Thunder, StormWeather.RainyThunderstorm, 0.8f, 1f, 1f, true, false, false);
+        var squall = StormPresentation.EvaluateVisual(StormType.Squall, StormWeather.RainyThunderstorm, 0.8f, 1f, 1f, true, false, false);
         Assert(inland.MistAlpha > coastal.MistAlpha && coastal.MistAlpha > 0f, "inland snow mist > coastal snow mist > 0");
         Assert(coastal.ExtraSnowLayers == 1 && inland.ExtraSnowLayers == 2, "stacked snow layers");
-        Assert(monsoon.ExtraRainLayers == 1 && dimOnly.ExtraSnowLayers == 0 && dimOnly.ExtraRainLayers == 0, "stacked rain layers");
-        Assert(thunder.MistAlpha == 0f, "thunder has no mist overlay");
+        Assert(monsoon.ExtraRainLayers == 1 && thunder.ExtraRainLayers == 2 && squall.ExtraRainLayers == 2, "stacked rain layers");
+        Assert(dimOnly.ExtraSnowLayers == 0 && dimOnly.ExtraRainLayers == 0 && dimOnly.LampShineIntensity == 1f, "visual off keeps layers/lamp neutral");
+        Assert(thunder.MistAlpha > 0f && thunder.MistSpeedScale >= 3f && thunder.LampShineIntensity > 1f, "thunder dark cloud shadows & lamp pop");
     }
 
     private static void CheckVisualIntensityScaling()

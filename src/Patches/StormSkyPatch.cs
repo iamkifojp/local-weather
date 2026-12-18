@@ -49,9 +49,11 @@ internal static class StormSkyPatch
 
     private static WeatherOverlay_Fog? mistOverlay1;
     private static OffsetFogOverlay? mistOverlay2;
+    private static OffsetFogOverlay? cloudShadowOverlay;
     private static OffsetSnowOverlay? snowOverlay1;
     private static OffsetSnowOverlay? snowOverlay2;
     private static OffsetRainOverlay? rainOverlay1;
+    private static OffsetRainOverlay? rainOverlay2;
     private static int lastOverlayTick = -1;
 
     /// <summary>False if the game's methods could not be patched, or if the patch failed while running.</summary>
@@ -109,6 +111,8 @@ internal static class StormSkyPatch
                 __result.colors.shadow = BlendRgb(__result.colors.shadow, tint.Shadow, w);
                 __result.colors.overlay = BlendRgb(__result.colors.overlay, tint.Overlay, w);
                 __result.colors.saturation *= tint.Saturation;
+                __result.lightsourceShineIntensity *= sample.LampShineIntensity;
+                __result.lightsourceShineSize *= sample.LampShineSize;
             }
 
             if (sample.OverlayDensityBoost > 1f)
@@ -168,17 +172,27 @@ internal static class StormSkyPatch
             if (sample.MistPasses > 0 && sample.MistAlpha > 0f)
             {
                 Color mistCol = new(sample.MistColor.R, sample.MistColor.G, sample.MistColor.B, sample.MistAlpha);
-                mistOverlay1 ??= new WeatherOverlay_Fog();
-                if (shouldTick) mistOverlay1.TickOverlay(___map, sample.MistAlpha);
-                mistOverlay1.SetOverlayColor(mistCol);
-                mistOverlay1.DrawOverlay(___map);
-
-                if (sample.MistPasses >= 2)
+                if (sample.MistSpeedScale >= 2.5f)
                 {
-                    mistOverlay2 ??= new OffsetFogOverlay(1.45f, new Vector2(-0.8f, 0.6f), new Vector2(0.6f, 0.8f));
-                    if (shouldTick) mistOverlay2.TickOverlay(___map, sample.MistAlpha);
-                    mistOverlay2.SetOverlayColor(mistCol);
-                    mistOverlay2.DrawOverlay(___map);
+                    cloudShadowOverlay ??= new OffsetFogOverlay(3.6f, new Vector2(-0.9f, -0.4f), new Vector2(-0.7f, 0.7f));
+                    if (shouldTick) cloudShadowOverlay.TickOverlay(___map, sample.MistAlpha);
+                    cloudShadowOverlay.SetOverlayColor(mistCol);
+                    cloudShadowOverlay.DrawOverlay(___map);
+                }
+                else
+                {
+                    mistOverlay1 ??= new WeatherOverlay_Fog();
+                    if (shouldTick) mistOverlay1.TickOverlay(___map, sample.MistAlpha);
+                    mistOverlay1.SetOverlayColor(mistCol);
+                    mistOverlay1.DrawOverlay(___map);
+
+                    if (sample.MistPasses >= 2)
+                    {
+                        mistOverlay2 ??= new OffsetFogOverlay(1.45f, new Vector2(-0.8f, 0.6f), new Vector2(0.6f, 0.8f));
+                        if (shouldTick) mistOverlay2.TickOverlay(___map, sample.MistAlpha);
+                        mistOverlay2.SetOverlayColor(mistCol);
+                        mistOverlay2.DrawOverlay(___map);
+                    }
                 }
             }
 
@@ -207,6 +221,14 @@ internal static class StormSkyPatch
                 if (shouldTick) rainOverlay1.TickOverlay(___map, 1f);
                 rainOverlay1.SetOverlayColor(rainCol);
                 rainOverlay1.DrawOverlay(___map);
+
+                if (sample.ExtraRainLayers >= 2)
+                {
+                    rainOverlay2 ??= new OffsetRainOverlay(1.70f, new Vector2(-0.48f, -1f), new Vector2(-0.12f, -1f));
+                    if (shouldTick) rainOverlay2.TickOverlay(___map, 1f);
+                    rainOverlay2.SetOverlayColor(rainCol);
+                    rainOverlay2.DrawOverlay(___map);
+                }
             }
         }
         catch (Exception exception)

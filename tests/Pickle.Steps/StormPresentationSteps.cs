@@ -327,9 +327,11 @@ public static class StormPresentationSteps
                 {
                     if (cap.FireFlash && f == 8)
                     {
-                        var lFlash = new WeatherEvent_LightningFlash(cap.TargetMap);
-                        cap.TargetMap.weatherManager.eventHandler.AddEvent(lFlash);
-                        lFlash.FireEvent();
+                        IntVec3 strikeCell = cap.TargetMap.Center + new IntVec3(3, 0, 2);
+                        if (!strikeCell.InBounds(cap.TargetMap)) strikeCell = cap.TargetMap.Center;
+                        var lStrike = new WeatherEvent_LightningStrike(cap.TargetMap, strikeCell);
+                        cap.TargetMap.weatherManager.eventHandler.AddEvent(lStrike);
+                        lStrike.FireEvent();
                     }
                     cap.TargetMap.skyManager.SkyManagerUpdate();
                     ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"f{f:00}.png"));

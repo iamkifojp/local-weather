@@ -3373,7 +3373,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 4 visual retune (`pickle-j8cnk20r`).** Owner Round 3 review scored **9/10 (90%)** storm-vs-vanilla on non-snow clips and requested 2×/3× falling snow with whiter whiteout, darker reddish-brown dust, and heavier monsoon. Added stacked offset `WeatherOverlay_SnowHard` / `WeatherOverlay_Rain` and double mist passes in `StormSkyPatch.cs`, retuned `CoastalSnow`/`InlandSnow`/`Dust`/`Monsoon` in `StormPresentation.cs`, re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-j8cnk20r`: 1/1 passed, exit 0 after 1 `TryPlan` startup flake `pickle-hbyowvbw`), and rebuilt `.local/11e/blind-review.html`.
 
-**Next.** Codex reviews 11e; owner takes the Round 4 blind visual test in `.local/11e/blind-review.html` (answer key in `.local/11e/answer-key.txt`). Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 5 menacing thunderstorm pass (`pickle-gx21qck4`).** Owner approved tuning Local Weather's vanilla-asset defaults first and recommending compatible visual rain mods (*Realistic Rain*, *Weather Reimagined*, *Weathering*) in 11i-1's Workshop description for extra shader flavour, plus stacking rain as well as snow. Added 3× stacked rain on `Thunder`/`Squall`, fast-rolling dark cloud shadows (`3.0×–4.0×` pan speed) on `Thunder`/`Squall`/`DryLightning`, visual lamp glow pop (`lightsourceShineIntensity`/`Size`, `CurSkyGlow` parity still `0.0000` diff), redder `Dust`, and real `WeatherEvent_LightningStrike` bolts in the clips. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-gx21qck4`: 1/1 passed, exit 0), and rebuilt `.local/11e/blind-review.html`.
+
+**Next.** Codex reviews 11e; owner takes the Round 5 blind visual test in `.local/11e/blind-review.html` (answer key in `.local/11e/answer-key.txt`). Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
