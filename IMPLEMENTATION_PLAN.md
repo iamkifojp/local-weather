@@ -3379,7 +3379,9 @@ Owner accepted [the review](#autumn-results), including autumn fronts at site 2.
 
 **Round 7 dust smoke & veil draw order (`pickle-nne94g9h`).** Kept Round 6's Beijing dust lighting, drew `ScreenVeil` strictly beneath world weather overlays (`AltitudeLayer.Weather.AltitudeFor() - 0.01f`), and brightened `Dust` `MistColor` to `(0.64, 0.50, 0.38)` so lighter billowing smoke patches drift visibly over the dark storm. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-nne94g9h`: 1/1 passed, exit 0), and rebuilt `.local/11e/compare-snow-dust.html` and `.local/11e/blind-review.html`.
 
-**Next.** Owner confirms Round 7 dust smoke in `.local/11e/compare-snow-dust.html` and chooses orange `Sandstorm` variant scope (ExtremeDesert / unscheduled vanilla / single Dust look); Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
+**Round 8 reference-matched Sandstorm & Dust variants (`pickle-s90df9ho`).** Calibrated two dot-free biome variants under `StormType.Dust` (`ExtremeDesert` → fiery burnt-orange Sandstorm matching `sandstorm.mp4`; `Desert` → moody cool mauve-taupe Dust storm matching `duststorm.mp4`) using a lighter `0.14–0.16` `ScreenVeil` + fast dark cloud troughs (`DarkCloudAlpha`) + 2 bright billowing smoke passes. Re-ran `Climate.Tests` (`13,820 passed, 0 failed`) and `all-dlcs | storm-presentation.feature` (`pickle-s90df9ho`: 1/1 passed, exit 0), and built the side-by-side reference comparison in `.local/11e/compare-snow-dust.html`.
+
+**Next.** Owner confirms Round 8 Sandstorm/Dust match in `.local/11e/compare-snow-dust.html`; Codex reviews 11e; Claude leads 11f (Odyssey flooding) ahead of Gate D.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

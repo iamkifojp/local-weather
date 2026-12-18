@@ -23,6 +23,7 @@ internal static class StormPresentationState
     /// when comparing identical camera, weather and hour across modes.
     /// </summary>
     internal static Func<Map, ScheduledWeather.ActiveStormEffect?>? EffectOverride { get; set; }
+    internal static bool? SandstormVariantOverride { get; set; }
 
     internal static bool AnySkyTrialActive => VisualTrialEnabled || DimmingTrialEnabled || HeavyRainTrialEnabled;
 
@@ -35,6 +36,7 @@ internal static class StormPresentationState
         DimmingTrialEnabled = false;
         HeavyRainTrialEnabled = false;
         EffectOverride = null;
+        SandstormVariantOverride = null;
     }
 
     internal static bool TryGetEffect(Map? map, out ScheduledWeather.ActiveStormEffect effect)
@@ -89,8 +91,9 @@ internal static class StormPresentationState
         if (env <= 0f)
             return StormVisualSample.Neutral;
 
+        bool isSandstorm = SandstormVariantOverride ?? (map!.Biome?.defName == "ExtremeDesert");
         return StormPresentation.EvaluateVisual(
             effect.Type, effect.Weather, effect.Strength, env,
-            VisualIntensity, VisualTrialEnabled, DimmingTrialEnabled, HeavyRainTrialEnabled);
+            VisualIntensity, VisualTrialEnabled, DimmingTrialEnabled, HeavyRainTrialEnabled, isSandstorm);
     }
 }

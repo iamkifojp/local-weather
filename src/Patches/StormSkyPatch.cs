@@ -188,7 +188,8 @@ internal static class StormSkyPatch
                 return;
 
             StormVisualSample sample = StormPresentationState.CurrentVisual(___map);
-            if (sample.MistPasses <= 0 && sample.ExtraSnowLayers <= 0 && sample.ExtraRainLayers <= 0 && sample.ScreenVeilAlpha <= 0f)
+            if (sample.MistPasses <= 0 && sample.ExtraSnowLayers <= 0 && sample.ExtraRainLayers <= 0 &&
+                sample.ScreenVeilAlpha <= 0f && sample.DarkCloudAlpha <= 0f)
                 return;
 
             int ticks = Find.TickManager.TicksGame;
@@ -202,6 +203,15 @@ internal static class StormSkyPatch
                 veilMaterial ??= new Material(SolidColorMaterials.SimpleSolidColorMaterial(Color.white));
                 veilMaterial.color = new Color(sample.ScreenVeilColor.R, sample.ScreenVeilColor.G, sample.ScreenVeilColor.B, sample.ScreenVeilAlpha);
                 SkyOverlay.DrawScreenOverlay(veilMaterial, AltitudeLayer.Weather.AltitudeFor() - 0.01f);
+            }
+
+            if (sample.DarkCloudAlpha > 0f)
+            {
+                Color darkCol = new(sample.DarkCloudColor.R, sample.DarkCloudColor.G, sample.DarkCloudColor.B, sample.DarkCloudAlpha);
+                cloudShadowOverlay ??= new OffsetFogOverlay(3.6f, new Vector2(-0.9f, -0.4f), new Vector2(-0.7f, 0.7f));
+                if (shouldTick) cloudShadowOverlay.TickOverlay(___map, sample.DarkCloudAlpha);
+                cloudShadowOverlay.SetOverlayColor(darkCol);
+                cloudShadowOverlay.DrawOverlay(___map);
             }
 
             if (sample.MistPasses > 0 && sample.MistAlpha > 0f)

@@ -261,21 +261,22 @@ public static class StormPresentationSteps
             Directory.Delete(rawRoot, recursive: true);
         Directory.CreateDirectory(rawRoot);
 
-        (string Key, StormType? Type, int Stage, int StageCount, string WeatherDefName, StormWeather Weather, Map TargetMap, bool HeavyRain, bool FireFlash)[] captures =
+        (string Key, StormType? Type, int Stage, int StageCount, string WeatherDefName, StormWeather Weather, Map TargetMap, bool HeavyRain, bool FireFlash, bool? SandstormVariant)[] captures =
         [
-            ("ctrl-rain", null, 0, 1, "Rain", StormWeather.Rain, site3, false, false),
-            ("ctrl-thunder", null, 0, 1, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, false, true),
-            ("storm-thunder", StormType.Thunder, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true),
-            ("storm-squall", StormType.Squall, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true),
-            ("storm-monsoon", StormType.Monsoon, 1, 3, "Rain", StormWeather.Rain, site3, false, false),
-            ("storm-marine", StormType.Marine, 1, 3, "Rain", StormWeather.Rain, site3, false, false),
-            ("ctrl-snow", null, 0, 1, "SnowHard", StormWeather.SnowHard, site4b, false, false),
-            ("storm-coastal_snow", StormType.CoastalSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false),
-            ("storm-inland_snow", StormType.InlandSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false),
-            ("ctrl-dry_thunder", null, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true),
-            ("storm-dry_lightning", StormType.DryLightning, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true),
-            ("ctrl-dust", null, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false),
-            ("storm-dust", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false),
+            ("ctrl-rain", null, 0, 1, "Rain", StormWeather.Rain, site3, false, false, null),
+            ("ctrl-thunder", null, 0, 1, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, false, true, null),
+            ("storm-thunder", StormType.Thunder, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true, null),
+            ("storm-squall", StormType.Squall, 0, 2, "RainyThunderstorm", StormWeather.RainyThunderstorm, site3, true, true, null),
+            ("storm-monsoon", StormType.Monsoon, 1, 3, "Rain", StormWeather.Rain, site3, false, false, null),
+            ("storm-marine", StormType.Marine, 1, 3, "Rain", StormWeather.Rain, site3, false, false, null),
+            ("ctrl-snow", null, 0, 1, "SnowHard", StormWeather.SnowHard, site4b, false, false, null),
+            ("storm-coastal_snow", StormType.CoastalSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false, null),
+            ("storm-inland_snow", StormType.InlandSnow, 1, 3, "SnowHard", StormWeather.SnowHard, site4b, false, false, null),
+            ("ctrl-dry_thunder", null, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true, null),
+            ("storm-dry_lightning", StormType.DryLightning, 0, 1, "DryThunderstorm", StormWeather.DryThunderstorm, site6, false, true, null),
+            ("ctrl-dust", null, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false, null),
+            ("storm-dust", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false, false),
+            ("storm-sandstorm", StormType.Dust, 0, 1, ModsConfig.OdysseyActive ? "Sandstorm" : "Clear", StormWeather.Sandstorm, site6, false, false, true),
         ];
 
         var capturedShots = new List<string>();
@@ -307,6 +308,7 @@ public static class StormPresentationSteps
                     StormPresentationState.VisualIntensity = 1f;
                     StormPresentationState.DimmingTrialEnabled = false;
                     StormPresentationState.HeavyRainTrialEnabled = cap.HeavyRain;
+                    StormPresentationState.SandstormVariantOverride = cap.SandstormVariant;
                     StormPresentationState.EffectOverride = m => m == cap.TargetMap
                         ? new ScheduledWeather.ActiveStormEffect(
                             stormType, cap.Weather, cap.Stage, cap.StageCount, 0.85f,

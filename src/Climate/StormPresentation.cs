@@ -14,11 +14,13 @@ internal readonly record struct StormVisualSample(
     float MistAlpha = 0f, Rgb MistColor = default,
     int ExtraSnowLayers = 0, int ExtraRainLayers = 0, int MistPasses = 0,
     float MistSpeedScale = 1f, float LampShineIntensity = 1f, float LampShineSize = 1f,
-    float ScreenVeilAlpha = 0f, Rgb ScreenVeilColor = default, bool SuppressVanillaOverlay = false)
+    float ScreenVeilAlpha = 0f, Rgb ScreenVeilColor = default, bool SuppressVanillaOverlay = false,
+    float DarkCloudAlpha = 0f, Rgb DarkCloudColor = default)
 {
     internal static readonly StormVisualSample Neutral = new(
         new SkyTint(new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), 1f, 0f),
-        1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), 0, 0, 0, 1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), false);
+        1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), 0, 0, 0, 1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), false,
+        0f, new Rgb(1f, 1f, 1f));
 }
 
 /// <summary>
@@ -118,7 +120,8 @@ internal static class StormPresentation
     /// </summary>
     internal static StormVisualSample EvaluateVisual(
         StormType type, StormWeather weather, float strength, float envelope,
-        float visualIntensity, bool visualEnabled, bool dimmingEnabled, bool heavyRainEnabled)
+        float visualIntensity, bool visualEnabled, bool dimmingEnabled, bool heavyRainEnabled,
+        bool isSandstormVariant = false)
     {
         if (!float.IsFinite(envelope) || envelope <= 0f || type == StormType.Settled || weather == StormWeather.Clear)
             return StormVisualSample.Neutral;
@@ -139,9 +142,12 @@ internal static class StormPresentation
         float veilAlpha = 0f;
         Rgb veilColor = new(1f, 1f, 1f);
         bool suppressVanilla = false;
+        float darkCloudAlpha = 0f;
+        Rgb darkCloudColor = new(1f, 1f, 1f);
         if (visualEnabled && intensity > 0f)
         {
-            var (sky, shadow, overlay, sat, baseWeight, baseMist, mColor, snowL, rainL, mPasses, mSpeed, lInt, lSize, baseVeil, vColor, supVan) = PaletteFor(type);
+            var (sky, shadow, overlay, sat, baseWeight, baseMist, mColor, snowL, rainL, mPasses, mSpeed, lInt, lSize,
+                baseVeil, vColor, supVan, baseDark, dColor) = PaletteFor(type, isSandstormVariant);
             float weight = Math.Clamp(baseWeight * (0.85f + 0.15f * str) * env * intensity, 0f, 0.85f);
             float satMult = 1f + (sat - 1f) * weight;
             tint = new SkyTint(sky, shadow, overlay, satMult, weight);
@@ -162,6 +168,11 @@ internal static class StormPresentation
                 veilColor = vColor;
             }
             suppressVanilla = supVan && env >= 0.25f;
+            if (baseDark > 0f)
+            {
+                darkCloudAlpha = Math.Clamp(baseDark * env * intensity, 0f, 0.85f);
+                darkCloudColor = dColor;
+            }
         }
 
         float glowMult = 1f;
@@ -184,13 +195,15 @@ internal static class StormPresentation
         }
 
         return new StormVisualSample(tint, glowMult, overlayBoost, audioBoost, mistAlpha, mistColor,
-            extraSnow, extraRain, mistPasses, mistSpeed, lampIntensity, lampSize, veilAlpha, veilColor, suppressVanilla);
+            extraSnow, extraRain, mistPasses, mistSpeed, lampIntensity, lampSize, veilAlpha, veilColor, suppressVanilla,
+            darkCloudAlpha, darkCloudColor);
     }
 
     private static (Rgb Sky, Rgb Shadow, Rgb Overlay, float Saturation, float BaseWeight,
         float MistAlpha, Rgb MistColor, int ExtraSnow, int ExtraRain, int MistPasses,
         float MistSpeed, float LampIntensity, float LampSize,
-        float VeilAlpha, Rgb VeilColor, bool SuppressVanilla) PaletteFor(StormType type) =>
+        float VeilAlpha, Rgb VeilColor, bool SuppressVanilla,
+        float DarkCloudAlpha, Rgb DarkCloudColor) PaletteFor(StormType type, bool isSandstormVariant) =>
         type switch
         {
             // Very dark storm blue convective thunderstorm (3x rain, fast dark cloud shadows, lamp pop)
@@ -198,50 +211,56 @@ internal static class StormPresentation
                 new Rgb(0.12f, 0.18f, 0.42f),
                 new Rgb(0.06f, 0.10f, 0.26f),
                 new Rgb(0.66f, 0.78f, 1.00f),
-                0.86f, 0.85f, 0.50f, new Rgb(0.04f, 0.06f, 0.14f), 0, 2, 1, 3.5f, 1.75f, 1.30f, 0f, new Rgb(1f, 1f, 1f), false),
+                0.86f, 0.85f, 0.50f, new Rgb(0.04f, 0.06f, 0.14f), 0, 2, 1, 3.5f, 1.75f, 1.30f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
             // Very dark purple-slate gust front (3x rain, fast dark cloud shadows, lamp pop)
             StormType.Squall => (
                 new Rgb(0.22f, 0.13f, 0.36f),
                 new Rgb(0.12f, 0.06f, 0.22f),
                 new Rgb(0.76f, 0.66f, 0.96f),
-                0.84f, 0.84f, 0.44f, new Rgb(0.08f, 0.04f, 0.14f), 0, 2, 1, 4.0f, 1.60f, 1.25f, 0f, new Rgb(1f, 1f, 1f), false),
+                0.84f, 0.84f, 0.44f, new Rgb(0.08f, 0.04f, 0.14f), 0, 2, 1, 4.0f, 1.60f, 1.25f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
             // Darker, heavier tropical monsoon downpour (2x rain, lighter than thunder/squall)
             StormType.Monsoon => (
                 new Rgb(0.18f, 0.30f, 0.44f),
                 new Rgb(0.10f, 0.18f, 0.30f),
                 new Rgb(0.68f, 0.86f, 0.98f),
-                0.94f, 0.76f, 0.26f, new Rgb(0.68f, 0.80f, 0.88f), 0, 1, 1, 1.5f, 1.15f, 1.05f, 0f, new Rgb(1f, 1f, 1f), false),
+                0.94f, 0.76f, 0.26f, new Rgb(0.68f, 0.80f, 0.88f), 0, 1, 1, 1.5f, 1.15f, 1.05f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
             // Muted greenish-grey marine overcast with light sea mist
             StormType.Marine => (
                 new Rgb(0.28f, 0.46f, 0.40f),
                 new Rgb(0.18f, 0.32f, 0.28f),
                 new Rgb(0.76f, 0.88f, 0.84f),
-                0.78f, 0.64f, 0.18f, new Rgb(0.76f, 0.84f, 0.82f), 0, 0, 1, 1.2f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), false),
+                0.78f, 0.64f, 0.18f, new Rgb(0.76f, 0.84f, 0.82f), 0, 0, 1, 1.2f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
             // Brighter cool-white coastal snow (2x falling snow + double mist + light whiteout veil)
             StormType.CoastalSnow => (
                 new Rgb(0.76f, 0.86f, 0.98f),
                 new Rgb(0.58f, 0.68f, 0.82f),
                 new Rgb(0.96f, 0.98f, 1.00f),
-                0.80f, 0.62f, 0.62f, new Rgb(0.95f, 0.98f, 1.00f), 1, 0, 2, 1.4f, 1f, 1f, 0.08f, new Rgb(0.94f, 0.97f, 1.00f), false),
+                0.80f, 0.62f, 0.62f, new Rgb(0.95f, 0.98f, 1.00f), 1, 0, 2, 1.4f, 1f, 1f, 0.08f, new Rgb(0.94f, 0.97f, 1.00f), false, 0f, new Rgb(1f, 1f, 1f)),
             // Bright stark whiteout inland snow (4x falling snow + triple mist + whiteout veil)
             StormType.InlandSnow => (
                 new Rgb(0.92f, 0.94f, 0.98f),
                 new Rgb(0.76f, 0.78f, 0.84f),
                 new Rgb(1.00f, 1.00f, 1.00f),
-                0.30f, 0.78f, 0.92f, new Rgb(0.98f, 0.99f, 1.00f), 3, 0, 3, 2.2f, 1f, 1f, 0.22f, new Rgb(0.95f, 0.97f, 1.00f), false),
+                0.30f, 0.78f, 0.92f, new Rgb(0.98f, 0.99f, 1.00f), 3, 0, 3, 2.2f, 1f, 1f, 0.22f, new Rgb(0.95f, 0.97f, 1.00f), false, 0f, new Rgb(1f, 1f, 1f)),
             // Brooding dark purplish-charcoal dry lightning electrical storm + fast dark clouds
             StormType.DryLightning => (
                 new Rgb(0.30f, 0.22f, 0.38f),
                 new Rgb(0.16f, 0.10f, 0.24f),
                 new Rgb(0.72f, 0.62f, 0.80f),
-                0.66f, 0.80f, 0.36f, new Rgb(0.08f, 0.05f, 0.12f), 0, 0, 1, 3.0f, 1.40f, 1.15f, 0f, new Rgb(1f, 1f, 1f), false),
-            // Beijing-style sun-blocking dark dusty brown-grey/umber storm (suppresses vanilla white-dot overlay)
+                0.66f, 0.80f, 0.36f, new Rgb(0.08f, 0.05f, 0.12f), 0, 0, 1, 3.0f, 1.40f, 1.15f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
+            // Calibrated to owner's sandstorm.mp4 (ExtremeDesert): fiery burnt-orange/copper + dark troughs + bright orange puffs
+            StormType.Dust when isSandstormVariant => (
+                new Rgb(0.62f, 0.28f, 0.08f),
+                new Rgb(0.20f, 0.08f, 0.02f),
+                new Rgb(0.86f, 0.46f, 0.16f),
+                1.22f, 0.85f, 0.72f, new Rgb(0.90f, 0.48f, 0.16f), 0, 0, 2, 2.8f, 1.65f, 1.25f, 0.14f, new Rgb(0.28f, 0.11f, 0.02f), true, 0.50f, new Rgb(0.10f, 0.04f, 0.01f)),
+            // Calibrated to owner's duststorm.mp4 (Desert): moody cool dusty mauve-taupe + dark troughs + pale dusty-lavender puffs
             StormType.Dust => (
-                new Rgb(0.26f, 0.17f, 0.12f),
-                new Rgb(0.12f, 0.08f, 0.05f),
-                new Rgb(0.48f, 0.34f, 0.26f),
-                0.48f, 0.85f, 0.55f, new Rgb(0.64f, 0.50f, 0.38f), 0, 0, 3, 2.6f, 1.65f, 1.25f, 0.40f, new Rgb(0.24f, 0.15f, 0.10f), true),
-            _ => (new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), 1f, 0f, 0f, new Rgb(1f, 1f, 1f), 0, 0, 0, 1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), false),
+                new Rgb(0.38f, 0.28f, 0.44f),
+                new Rgb(0.14f, 0.10f, 0.18f),
+                new Rgb(0.68f, 0.58f, 0.66f),
+                0.52f, 0.85f, 0.74f, new Rgb(0.76f, 0.64f, 0.74f), 0, 0, 2, 2.6f, 1.60f, 1.25f, 0.16f, new Rgb(0.16f, 0.12f, 0.18f), true, 0.52f, new Rgb(0.06f, 0.04f, 0.09f)),
+            _ => (new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), 1f, 0f, 0f, new Rgb(1f, 1f, 1f), 0, 0, 0, 1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), false, 0f, new Rgb(1f, 1f, 1f)),
         };
 
     private static float DimmingFloorFor(StormType type) =>
