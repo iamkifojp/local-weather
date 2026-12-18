@@ -14,6 +14,7 @@ namespace PlanetsmithLocalWeather.Tests;
 public static partial class WeatherOddsSteps
 {
     private const string AuditId = TestHarmonyId + ".audit";
+    private const string RuntimeId = "iamkifojp.planetsmithlocalweather";
     private static readonly List<string> openings = new();
     private static int stageEnd;
     private static int landingTick;
@@ -84,7 +85,7 @@ public static partial class WeatherOddsSteps
             map.fireWatcher.LargeFireDangerPresent || map.gameConditionManager.ActiveConditions.Any(c => c.def.preventRain) ||
             Find.TickManager.TicksGame < (int)rainAllowedAgain.GetValue(map.weatherDecider)!) return false;
         var target = AccessTools.Method(typeof(WeatherDecider), nameof(WeatherDecider.WeatherDeciderTick));
-        if (Harmony.GetPatchInfo(target)?.Owners.Any(o => o != AuditId) == true) return false;
+        if (Harmony.GetPatchInfo(target)?.Owners.Any(o => o != AuditId && o != RuntimeId) == true) return false;
         var wetStage = DefDatabase<WeatherDef>.GetNamed(planned);
         if (!wetStage.temperatureRange.Includes(map.mapTemperature.OutdoorTemp)) return false;
         if (map.weatherManager.curWeather != wetStage)

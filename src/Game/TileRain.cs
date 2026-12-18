@@ -87,16 +87,7 @@ internal static class TileRain
             if (ModsConfig.AnomalyActive && def.minMonolithLevel > options.HighestLevel &&
                 !(def.canOccurInAmbientHorror && options.AmbientHorror))
                 continue;
-            float weight = 0;
-            foreach (var record in records)
-            {
-                if (record.weather != def) continue;
-                weight = record.commonality * (def.commonalityRainfallFactor?.Evaluate(data.rainfall) ?? 1f);
-                break;
-            }
-            // A tile feature can introduce weather missing from the biome.
-            foreach (var mutator in data.Mutators)
-                mutator.Worker?.MutateWeatherCommonalityFor(def, tile, ref weight);
+            float weight = BaseWeight(tile, data, records, def, data.rainfall);
             if (weight == 0) continue;
             bool rain = def.rainRate > 0 && def.snowRate <= 0;
             var feature = KnownWeather.FeatureFor(def);
@@ -118,6 +109,23 @@ internal static class TileRain
         if (removedSeasonal && !choices.Exists(c => c.ScaleRain))
             year = year with { SeasonalRainDisabled = true };
         return new(year, null);
+    }
+
+    /// <summary>The tile's own weight for a weather before any live condition: biome, rainfall and tile features.</summary>
+    internal static float BaseWeight(PlanetTile tile, Tile data, List<WeatherCommonalityRecord> records,
+        WeatherDef def, float rainfall)
+    {
+        float weight = 0;
+        foreach (var record in records)
+        {
+            if (record.weather != def) continue;
+            weight = record.commonality * (def.commonalityRainfallFactor?.Evaluate(rainfall) ?? 1f);
+            break;
+        }
+        // A tile feature can introduce weather missing from the biome.
+        foreach (var mutator in data.Mutators)
+            mutator.Worker?.MutateWeatherCommonalityFor(def, tile, ref weight);
+        return weight;
     }
 
     private static RainYear? SampleYear(PlanetTile tile, Tile data, WeatherChoice[] choices, bool rainDisabled)

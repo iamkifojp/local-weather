@@ -2,7 +2,9 @@
 
 **Gate B recommendation · 18 December 2026.** Keep the local rules for the first scheduling trial. Keep spatial gradients diagnostic. The nine [development sites](STORM_FIXTURES.md) each select their intended family on the all-DLC profile. Core omits dust and the blizzard stage. These sites were selected for those qualities, so this checks consistency only. Frequency, duration, losses and forecast accuracy need later trials.
 
-[Season matrix, gradients and temperature bands](STORM_REGION_TABLES.md) · [Pure query](../tests/Climate.Tests/StormTrial.cs) · [Checks](../tests/Climate.Tests/StormChecks.cs) · [Survey](../tests/Pickle.Steps/StormClimateSteps.cs) · [Table generator](../tests/ReleaseChecks/storm_regions.py)
+[Season matrix, gradients and temperature bands](STORM_REGION_TABLES.md) · [Rules](../src/Climate/StormClimate.cs) · [Trial query](../tests/Climate.Tests/StormTrial.cs) · [Checks](../tests/Climate.Tests/StormChecks.cs) · [Survey](../tests/Pickle.Steps/StormClimateSteps.cs) · [Table generator](../tests/ReleaseChecks/storm_regions.py)
+
+**Updated in 11c · 18 December 2026.** The rules moved to [StormClimate](../src/Climate/StormClimate.cs), so tests and the game share one copy. The [Gate B decisions](../IMPLEMENTATION_PLAN.md#gate-b-approved) are applied below and the season matrix is regenerated. Only sites 2, 3 and 4a changed. See the [schedule trial](STORM_SCHEDULE.md).
 
 ## Landing preview drafts
 
@@ -30,17 +32,23 @@ The absolute belt latitude follows the saved track, including the straight fallb
 |---|---|---|
 | 1 Thunder | Belt below 30°, moisture ≥1, temperature ≥25 °C | RainyThunderstorm |
 | 2 Monsoon | Summer, wet share ≥35%, temperature ≥15 °C | Rain |
-| 4 Marine | Belt 30–60°, upwind ocean, moisture ≥1, temperature ≥0 °C | Rain |
-| 8 CoastSnow | Same coastal inputs, temperature ≤−0.5 °C | SnowGentle and SnowHard |
+| 4 Marine | Belt 30–60° with a positive belt wind score, upwind ocean, moisture ≥1, temperature ≥−5 °C | Rain |
+| 8 CoastSnow | Belt 30–60°, upwind ocean, moisture ≥1, temperature ≤4.5 °C | SnowGentle and SnowHard |
 | 16 InlandSnow | Continentality ≥0.7, moisture ≥1, temperature ≤−0.5 °C | Both snow types |
 | 32 Dry | Moisture below 0.5, temperature ≥20 °C, shadow ≥0.5 | DryThunderstorm |
 | 64 Dust | Moisture below 0.5, temperature ≥10 °C, upwind desert | Sandstorm |
-| 128 Cyclone | Summer, belt 5 to under 30°, east-facing ocean, upwind ocean air ≥26 °C, local ≥20 °C | Rain as the base stage |
-| 256 Settled | Belt below 10°, continentality ≥0.7, moisture below 1, shadow ≥0.5 | Ordinary clear weather |
+| 128 Cyclone | Summer, belt 5 to under 30°, ocean to the east with summer air ≥26 °C, and the upwind neighbour is ocean, local ≥20 °C | Rain as the base stage |
+| 256 Settled | Belt below 10° or 25–30°, continentality ≥0.7, moisture below 1, shadow ≥0.5 | Ordinary clear weather |
 | 512 Squall | Inland moisture test, summer ≥10 °C, seasonal span ≥30 °C | RainyThunderstorm |
 | 1024 Blizzard | Inland snow candidate | Blizzard |
 
-Compare with the [expected matrix](STORM_FIXTURES.md#9--9-expected-outcomes-matrix-by-season-and-dlc). Site 2 also gets a marine flag despite weak belt winds. Site 3's representative winter falls on the snow side. Site 4a has a vanilla Blizzard weight but misses the inland rule. Site 6 lacks the strong shadow for enhanced dry lightning. The settled rule misses possible clear spells at 2, 5 and 6. These are useful controls for 11c. No omitted candidate excludes ordinary vanilla occurrences. The cyclone screen covers only direct coastal exposure. Later work must test path, attenuation, late-summer timing and additional stages.
+**Rain or snow near freezing.** The season is only a cue, so a windward coast keeps both families within 5 °C of the rain and snow limits. Live temperature then decides. The game allows rain from 0 °C and snow up to −0.5 °C, so neither can start between those values. A stage that meets that gap leaves the weather to the game until the temperature moves out of it.
+
+**Cyclone inputs.** The sea temperature comes from the warmest ocean neighbour to the east (30–150°), never from an upwind ocean on another side. An ocean to the east and wind from the sea are separate requirements. A tile known to lack either is a known no, not a missing estimate.
+
+**Saved precision.** The monsoon share uses the half-precision monsoon strength and whole-millimetre rainfall that the save keeps.
+
+Compare with the [expected matrix](STORM_FIXTURES.md#9--9-expected-outcomes-matrix-by-season-and-dlc). Site 2 sits in a calm belt and no longer gets a marine flag. Site 3 keeps rain and snow in winter. Site 4a has a vanilla Blizzard weight but misses the inland rule. Site 6 lacks the strong shadow for enhanced dry lightning. The settled rule misses possible clear spells at 2, 5 and 6. 11d calibrates the new subtropical belt. These are useful controls for 11c. No omitted candidate excludes ordinary vanilla occurrences. The cyclone screen covers only direct coastal exposure. Later work must test path, attenuation, late-summer timing and additional stages.
 
 ## Gradients and boundaries
 

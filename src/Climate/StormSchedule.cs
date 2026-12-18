@@ -1,0 +1,264 @@
+using System;
+using System.Collections.Generic;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>Scheduled families. The numbers feed the hash and must never change or be reused.</summary>
+internal enum StormType : byte { Thunder = 1, Settled = 2 }
+
+/// <summary>The weather a stage asks for. The live map decides whether it can have it.</summary>
+internal enum StormWeather : byte { Clear, RainyThunderstorm, Rain, FoggyRain }
+
+internal readonly record struct StormStage(StormWeather Weather, int Ticks);
+
+/// <summary>
+/// One episode, fixed when the world is made: where, when, what and in which order. Roll is compared with each
+/// tile's own climate chance, so nearby tiles with similar climates agree on whether it reaches them.
+/// </summary>
+internal sealed record StormEpisode(ulong Id, StormType Type, int Region, long Start, long End,
+    double X, double Y, double Z, double CosRadius, float Roll, float Strength, StormStage[] Stages);
+
+/// <summary>The stage in effect from Start up to, but not including, End.</summary>
+internal readonly record struct StormSegment(ulong Episode, int Stage, StormWeather Weather, long Start, long End);
+
+/// <summary>A point on the unit sphere. Y is north, as in the game.</summary>
+internal readonly record struct StormSite(double X, double Y, double Z)
+{
+    internal static StormSite At(double longitude, double latitude)
+    {
+        double lon = longitude * Math.PI / 180, lat = latitude * Math.PI / 180, c = Math.Cos(lat);
+        return new(c * Math.Sin(lon), Math.Sin(lat), c * Math.Cos(lon));
+    }
+
+    internal double Dot(in StormSite other) => X * other.X + Y * other.Y + Z * other.Z;
+}
+
+/// <summary>
+/// The regional storm calendar. Everything comes from the world seed, a coarse region, the date and a slot, so any
+/// map can rebuild the same episode at any time without replaying history or saving anything. It never draws from
+/// the game's random numbers. Times are absolute ticks.
+/// </summary>
+internal static class StormSchedule
+{
+    internal const int Day = 60000;
+    internal const int Hour = 2500;
+    internal const int Bands = 18;
+    private const double BandDegrees = 180.0 / Bands;
+
+    /// <summary>Opportunities per region and day. Climate, not the slot count, limits how often storms happen.</summary>
+    private readonly record struct Family(StormType Type, int Slots, double MinRadius, double MaxRadius, int MaxTicks, int Priority);
+
+    private static readonly Family[] Families =
+    [
+        new(StormType.Thunder, 2, 5, 9, 24500, 2),
+        new(StormType.Settled, 1, 8, 14, 5 * Day, 1),
+    ];
+
+    /// <summary>The longest any episode lasts, and so how far back a lookup must reach.</summary>
+    internal const int MaximumSpan = 5 * Day;
+    internal const double MaximumRadius = 14;
+
+    private static readonly int[] FirstRegion = BuildRegions();
+    internal static int RegionCount => FirstRegion[Bands];
+
+    private static int[] BuildRegions()
+    {
+        var first = new int[Bands + 1];
+        for (int band = 0; band < Bands; band++)
+        {
+            double mid = (-90 + (band + 0.5) * BandDegrees) * Math.PI / 180;
+            first[band + 1] = first[band] + Math.Max(1, (int)Math.Round(360 / BandDegrees * Math.Cos(mid)));
+        }
+        return first;
+    }
+
+    private static (double South, double West, double Width) Bounds(int region)
+    {
+        int band = 0;
+        while (region >= FirstRegion[band + 1]) band++;
+        double width = 360.0 / (FirstRegion[band + 1] - FirstRegion[band]);
+        return (-90 + band * BandDegrees, -180 + (region - FirstRegion[band]) * width, width);
+    }
+
+    /// <summary>The longitude whose local time every episode of the region follows.</summary>
+    internal static double ReferenceLongitude(int region)
+    {
+        var (_, west, width) = Bounds(region);
+        return west + width / 2;
+    }
+
+    internal static int RegionAt(double longitude, double latitude)
+    {
+        int band = Math.Clamp((int)Math.Floor((latitude + 90) / BandDegrees), 0, Bands - 1);
+        int columns = FirstRegion[band + 1] - FirstRegion[band];
+        double turn = (longitude + 180) / 360;
+        return FirstRegion[band] + Math.Clamp((int)((turn - Math.Floor(turn)) * columns), 0, columns - 1);
+    }
+
+    /// <summary>Every region that can hold an episode centre close enough to matter at this site.</summary>
+    internal static int[] RegionsNear(in StormSite site)
+    {
+        var near = new List<int>();
+        for (int region = 0; region < RegionCount; region++)
+        {
+            var (south, west, width) = Bounds(region);
+            StormSite middle = StormSite.At(west + width / 2, south + BandDegrees / 2);
+            double corner = 1;
+            foreach (double lat in (ReadOnlySpan<double>)[south, south + BandDegrees])
+                corner = Math.Min(corner, middle.Dot(StormSite.At(west, lat)));
+            double reach = Math.Acos(Math.Clamp(corner, -1, 1)) + (MaximumRadius + 0.5) * Math.PI / 180;
+            if (reach >= Math.PI || middle.Dot(site) >= Math.Cos(reach))
+                near.Add(region);
+        }
+        return near.ToArray();
+    }
+
+    /// <summary>
+    /// Episodes that reach a site during [from, to). The chance is asked once per nearby opportunity, at its start,
+    /// so the answer is fixed for the whole episode. The order of regions and calls never changes the result.
+    /// </summary>
+    internal static List<StormEpisode> Collect(int worldSeed, in StormSite site, ReadOnlySpan<int> regions,
+        long from, long to, Func<StormType, long, float> chance)
+    {
+        var found = new List<StormEpisode>();
+        foreach (int region in regions)
+        {
+            long offset = LocalOffset(region);
+            foreach (Family family in Families)
+            {
+                long last = FloorDiv(to + offset, Day);
+                for (long day = FloorDiv(from - family.MaxTicks + offset, Day); day <= last; day++)
+                    for (int slot = 0; slot < family.Slots; slot++)
+                    {
+                        // Draw order is part of the contract: centre, radius, roll, strength, then the timetable.
+                        var draw = new Draws(worldSeed, region, day, family.Type, slot);
+                        ulong id = draw.Id;
+                        StormSite centre = Centre(region, ref draw);
+                        double cos = Math.Cos((family.MinRadius + (family.MaxRadius - family.MinRadius) * draw.Next()) * Math.PI / 180);
+                        if (centre.Dot(site) < cos)
+                            continue;
+                        float roll = (float)draw.Next(), strength = (float)draw.Next();
+                        long start = Timetable(family.Type, day * Day - offset, ref draw, out StormStage[] stages);
+                        long end = start;
+                        foreach (StormStage stage in stages) end += stage.Ticks;
+                        if (end <= from || start >= to || !(roll < chance(family.Type, start)))
+                            continue;
+                        found.Add(new(id, family.Type, region, start, end, centre.X, centre.Y, centre.Z, cos, roll, strength, stages));
+                    }
+            }
+        }
+        return found;
+    }
+
+    private static long Timetable(StormType type, long localMidnight, ref Draws draw, out StormStage[] stages)
+    {
+        if (type == StormType.Thunder)
+        {
+            // Builds through the afternoon, 13:00–17:00 at the region's reference longitude, then clears.
+            long start = localMidnight + 13 * Hour + draw.Ticks(0, 4 * Hour);
+            stages = [new(StormWeather.RainyThunderstorm, draw.Ticks(6000, 12000)), new(StormWeather.Clear, draw.Ticks(5000, 12500))];
+            return start;
+        }
+        long settled = localMidnight + draw.Ticks(0, Day - 1);
+        stages = [new(StormWeather.Clear, draw.Ticks(2 * Day, 5 * Day))];
+        return settled;
+    }
+
+    /// <summary>
+    /// The stage in effect at a tick, or null. Where episodes overlap, the stronger family wins, then the stronger
+    /// episode, then the higher ID. That is decided before any map's conditions, so a veto never promotes another storm.
+    /// </summary>
+    internal static StormSegment? At(List<StormEpisode> episodes, long tick)
+    {
+        StormEpisode? best = null;
+        foreach (StormEpisode e in episodes)
+            if (e.Start <= tick && tick < e.End && (best == null || Outranks(e, best)))
+                best = e;
+        if (best == null)
+            return null;
+
+        long start = best.Start, end = start;
+        int index = -1;
+        do
+        {
+            start = end;
+            end += best.Stages[++index].Ticks;
+        }
+        while (end <= tick);
+        foreach (StormEpisode e in episodes)
+        {
+            if (ReferenceEquals(e, best) || !Outranks(e, best)) continue;
+            if (e.Start > tick) end = Math.Min(end, e.Start);
+            else if (e.End <= tick) start = Math.Max(start, e.End);
+        }
+        return new(best.Id, index, best.Stages[index].Weather, start, end);
+    }
+
+    /// <summary>The first episode start after a tick, or the fallback when there is none.</summary>
+    internal static long NextStart(List<StormEpisode> episodes, long tick, long fallback)
+    {
+        foreach (StormEpisode e in episodes)
+            if (e.Start > tick) fallback = Math.Min(fallback, e.Start);
+        return fallback;
+    }
+
+    private static bool Outranks(StormEpisode a, StormEpisode b)
+    {
+        int order = Priority(a.Type).CompareTo(Priority(b.Type));
+        if (order == 0) order = a.Strength.CompareTo(b.Strength);
+        return order != 0 ? order > 0 : a.Id > b.Id;
+    }
+
+    private static int Priority(StormType type)
+    {
+        foreach (Family family in Families)
+            if (family.Type == type) return family.Priority;
+        return 0;
+    }
+
+    private static StormSite Centre(int region, ref Draws draw)
+    {
+        // Even by area, so no latitude gets more storms from the shape of the grid.
+        var (south, west, width) = Bounds(region);
+        double low = Math.Sin(south * Math.PI / 180), high = Math.Sin((south + BandDegrees) * Math.PI / 180);
+        double y = low + (high - low) * draw.Next(), c = Math.Sqrt(Math.Max(0, 1 - y * y));
+        double lon = (west + width * draw.Next()) * Math.PI / 180;
+        return new(c * Math.Sin(lon), y, c * Math.Cos(lon));
+    }
+
+    private static long LocalOffset(int region) => (long)Math.Round(ReferenceLongitude(region) / 360 * Day);
+
+    internal static long FloorDiv(long value, long divisor) =>
+        value >= 0 ? value / divisor : -((-value + divisor - 1) / divisor);
+
+    /// <summary>SplitMix64. Written out here because the runtime's own hash codes change between sessions.</summary>
+    private struct Draws
+    {
+        private ulong state;
+        internal readonly ulong Id;
+
+        internal Draws(int seed, int region, long day, StormType type, int slot)
+        {
+            ulong s = Mix(0x4C57_5354_4F52_4D31UL ^ (uint)seed);
+            s = Mix(s ^ (uint)region);
+            s = Mix(s ^ (ulong)day);
+            Id = state = Mix(s ^ ((ulong)type << 8 | (uint)slot));
+        }
+
+        internal double Next()
+        {
+            state += 0x9E37_79B9_7F4A_7C15UL;
+            return (Mix(state) >> 11) * (1.0 / (1UL << 53));
+        }
+
+        internal int Ticks(int minimum, int maximum) => minimum + (int)(Next() * (maximum - minimum + 1));
+
+        private static ulong Mix(ulong z)
+        {
+            z += 0x9E37_79B9_7F4A_7C15UL;
+            z = (z ^ (z >> 30)) * 0xBF58_476D_1CE4_E5B9UL;
+            z = (z ^ (z >> 27)) * 0x94D0_49BB_1331_11EBUL;
+            return z ^ (z >> 31);
+        }
+    }
+}

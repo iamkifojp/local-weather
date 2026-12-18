@@ -220,7 +220,7 @@ internal static class TileWindFactor
         : "Planetsmith climate cache not valid";
 
     /// <summary>Rounds the track once per track instance. Older straight tracks stay as they are.</summary>
-    private static StormTrack SavedTrack(StormTrack track)
+    internal static StormTrack SavedTrack(StormTrack track)
     {
         if (track == StormTrack.STRAIGHT)
             return track;

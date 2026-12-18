@@ -609,7 +609,7 @@ public static class StormFixtureSteps
             WeatherWeights: AllTrackedWeights(tile, data));
     }
 
-    private static async Task GenerateWorldAndStart(PickleContext ctx, string seed, float coverage, int startingTileId)
+    internal static async Task GenerateWorldAndStart(PickleContext ctx, string seed, float coverage, int startingTileId)
     {
         foreach (Dialog_MessageBox dialog in Find.WindowStack.Windows.OfType<Dialog_MessageBox>().ToList())
             dialog.Close(doCloseSound: false);

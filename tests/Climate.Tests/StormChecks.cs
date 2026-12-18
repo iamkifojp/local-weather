@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using static PlanetsmithLocalWeather.Tests.Potential;
+using static PlanetsmithLocalWeather.StormPotential;
 
 namespace PlanetsmithLocalWeather.Tests;
 
@@ -16,7 +16,7 @@ internal static class StormChecks
 
     internal static void Check()
     {
-        var t = new Region(45, .05f, -12, 21, 2, .6f, .1f, true, false, false, -999, All);
+        var t = new StormRegionInputs(45, .05f, -12, 21, 2, .6f, .1f, true, false, false, -999, All);
         Require(StormTrial.TryGetStormClimate(t, LocalSeason.Winter, out var r) &&
             r.Climate == CoastalSnow && r.Active == None, "Winter");
         Require(StormTrial.TryGetStormClimate(t with { Belt = -45, Supported = None }, LocalSeason.Winter,
@@ -33,8 +33,23 @@ internal static class StormChecks
             line.Climate == Squall, "Continental summer");
         Require(StormTrial.TryGetStormClimate(inlandSummer with { Winter = 21 }, LocalSeason.Summer,
             out var flat) && flat.Climate == None, "Remove seasonal contrast");
-        Require(StormTrial.TryGetStormClimate(t with { Belt = 15, EastOcean = true, OceanSummer = -999 },
+        Require(StormTrial.TryGetStormClimate(t with { Belt = 15, EastOcean = true, EastOceanSummer = -999 },
             LocalSeason.Summer, out var noSource) && (noSource.Available & Cyclone) == None, "Unknown source");
+        // Gate B rules: a calm belt carries no marine rain, the season only hints at rain or snow near freezing,
+        // the calm subtropics can be settled, and a tile known to have no east ocean is a known no for cyclones.
+        Require(StormTrial.TryGetStormClimate(t with { Belt = 31, Winter = 5 }, LocalSeason.Summer, out var calm) &&
+            !calm.Climate.HasFlag(MarineRain), "Calm monsoon coast");
+        foreach (float around in new[] { -1.5f, -.3f, 0f, 3f })
+            Require(StormClimate.TryClassify(t, around, false, out var mixed, out _) &&
+                (mixed & (MarineRain | CoastalSnow)) == (MarineRain | CoastalSnow), $"Rain and snow near {around}");
+        Require(StormClimate.TryClassify(t, -12, false, out var hardFrost, out _) && hardFrost == CoastalSnow &&
+            StormClimate.TryClassify(t, 12, false, out var mild, out _) && mild == MarineRain, "Clear seasons");
+        var dry = new StormRegionInputs(-27, .9f, 12, 30, .6f, 0, .7f, false, false, false, float.NaN, All);
+        Require(StormClimate.TryClassify(dry, 20, false, out var settled, out _) && settled == Settled &&
+            StormClimate.TryClassify(dry with { Belt = -20 }, 20, false, out var trades, out _) && trades == None, "Calm belts");
+        Require(StormClimate.TryClassify(t with { SeaWind = null, EastOcean = false }, 12, true, out _, out var knownNo) &&
+            knownNo.HasFlag(Cyclone) && StormClimate.TryClassify(t with { SeaWind = null, EastOcean = true,
+            EastOceanSummer = 28 }, 12, true, out _, out var unknown) && !unknown.HasFlag(Cyclone), "Cyclone availability");
         foreach (var (belt, inland, m) in new[] { (0, 0f, .39f), (0, .05f, .403f), (-50, 1f, 1.6f) })
         {
             Require(StormTrial.TryOffsets(belt, inland, out var a) && Math.Abs(a.Variation - m) < .0001 &&
@@ -45,7 +60,7 @@ internal static class StormChecks
             StormTrial.TryGetStormClimate(t, LocalSeason.Winter, out var repeat) && r == repeat, "World switch");
     }
 
-    private static Region Read(JsonElement s)
+    private static StormRegionInputs Read(JsonElement s)
     {
         float F(string name) => s.GetProperty(name).GetSingle();
         bool Has(string name) => s.GetProperty("WeatherWeights").GetProperty(name).GetDouble() > 0;
@@ -67,7 +82,7 @@ internal static class StormChecks
     internal static void Report(string root)
     {
         Check();
-        Region[] regions = [];
+        StormRegionInputs[] regions = [];
         foreach (string profile in new[] { "core", "all-dlcs" })
         {
             using var first = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, $"regions-{profile}-fresh.json")));

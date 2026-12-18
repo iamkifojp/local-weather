@@ -10,12 +10,12 @@ Profiles show only supported candidates. A dash means no selected family in this
 |---|---|---|---|---|---|
 | 1 | all-dlcs | Thunder | Thunder | Thunder | Thunder |
 | 1 | core | Thunder | Thunder | Thunder | Thunder |
-| 2 | all-dlcs | Marine | Monsoon, Marine | Marine | Marine |
-| 2 | core | Marine | Monsoon, Marine | Marine | Marine |
-| 3 | all-dlcs | Marine | Marine | Marine | CoastSnow |
-| 3 | core | Marine | Marine | Marine | CoastSnow |
-| 4a | all-dlcs | CoastSnow | Marine | CoastSnow | CoastSnow |
-| 4a | core | CoastSnow | Marine | CoastSnow | CoastSnow |
+| 2 | all-dlcs | — | Monsoon | — | — |
+| 2 | core | — | Monsoon | — | — |
+| 3 | all-dlcs | Marine | Marine | Marine | Marine, CoastSnow |
+| 3 | core | Marine | Marine | Marine | Marine, CoastSnow |
+| 4a | all-dlcs | Marine, CoastSnow | Marine | Marine, CoastSnow | CoastSnow |
+| 4a | core | Marine, CoastSnow | Marine | Marine, CoastSnow | CoastSnow |
 | 4b | all-dlcs | InlandSnow, Blizzard | Squall | InlandSnow, Blizzard | InlandSnow, Blizzard |
 | 4b | core | InlandSnow | Squall | InlandSnow | InlandSnow |
 | 5 | all-dlcs | Dust | Dry, Dust | Dust | — |

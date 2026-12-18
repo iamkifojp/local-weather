@@ -22,7 +22,13 @@ if (args is ["regions", var root])
     StormChecks.Report(root);
     return 0;
 }
+if (args is ["storms"])
+{
+    StormScheduleChecks.Report();
+    return 0;
+}
 StormChecks.Check();
+StormScheduleChecks.Check();
 Share();
 Phase();
 RecordedSeasons();

@@ -150,6 +150,16 @@ internal static class KnownWeather
     internal static WeatherDef? RepresentativeRain => rain ?? foggyRain ?? rainyThunderstorm;
     internal static WeatherDef? FogDef => fog;
 
+    /// <summary>The installed weather for a scheduled stage, or null if it is missing.</summary>
+    internal static WeatherDef? ForStage(StormWeather weather) => weather switch
+    {
+        StormWeather.Clear => WeatherDefOf.Clear,
+        StormWeather.Rain => rain,
+        StormWeather.FoggyRain => foggyRain,
+        StormWeather.RainyThunderstorm => rainyThunderstorm,
+        _ => null,
+    };
+
     internal static WeatherFeature FeatureFor(WeatherDef weather)
     {
         if (weather == rain || weather == foggyRain || weather == rainyThunderstorm)
