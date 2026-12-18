@@ -1,6 +1,6 @@
 # Regional storm schedule · Tasks 11c–11d
 
-**Current 11d trial** · See the [seasonal retune and later-year checks](#season-retune) for changes to the earlier rules and results below.
+**Current 11d trial** · See the [autumn update](#autumn-fronts) and [earlier seasonal retune](#season-retune) for changes to the earlier rules and results below.
 
 [Rules](../src/Climate/StormClimate.cs) · [Calendar](../src/Climate/StormSchedule.cs) · [Map driver](../src/Game/ScheduledWeather.cs) · [Game hook](../src/Patches/StormStagePatch.cs) · [Game checks](../Mod/Pickle/Features/storm-schedule.feature)
 
@@ -301,3 +301,21 @@ Annual mean rain passed ±5 percentage points at all nine sites on both profiles
 The [Core rate probe](../tests/Pickle.Steps/StormRateSteps.cs) temporarily added 0.5 times the transition fraction to WeatherManager.RainRate only during a matching scheduled rainy thunderstorm. At full strength the scheduled map read 1.5, the ordinary map and shared Def stayed at 1.0. The overlay object and two ambient sound volumes stayed the same. This checks renderer inputs and mixer values only. The game draws the worker overlays independently of this getter. A higher number alone gives no demonstrated visual or audible improvement.
 
 In four fire runs per arm, relief crossed 0.01 at ticks 1527, 1527, 42, 42 with the higher rate and 42, 1541, 1541, 1541 with the normal rate. The scheduled onset was tick 1500. Earlier rain pre-empted several observations. The 14-tick difference follows the 4,000-tick blend. No inference about fire damage. The game also multiplies electrical fire chance by the live rate. Static inspection of installed 1.7 assemblies found live readers in Dubs Bad Hygiene water storage, PipeSystem and Uncompromising Fires. Other code reads the unchanged Def. No live cross-mod validation of values above one. Keep the rate patch in Pickle only, pending review.
+
+<a id="autumn-fronts"></a>
+## Autumn front update · 18 December 2026
+
+[Owner target](../IMPLEMENTATION_PLAN.md#autumn-storm-target). Compare the local midday seasonal phase with the previous day at each marine opportunity. Only while cooling, blend the usual chance into a 12–21% peak as phase falls from 0.60 to 0.40. Fade from −0.05 to −0.88. The peak gains up to five points from moisture and four from westerlies. Retain temperature, biome support and inland attenuation. This opens the calm belt edge during the peak. Spring stays unchanged. The ramp begins in late summer.
+
+Twenty years per tile, same Core sample as before. Count thunder, marine, monsoon and squall starts before overlap. Group by each tile's mean in the quadrum after local summer. Counts below cover ocean-adjacent tiles with absolute belt latitude 30–60° and moisture ≥1.
+
+| World | Tiles | Starts before → after | Below 0.5 | 0.5–<2 | 2–<4 | 4+ | Quiet autumns | Busiest 10% mean | Autumn rainy time before → after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 11-dev | 126 | 0.62 → 3.60 | 0 | 14 | 76 | 36 | 5.4% | 8.00 | 9.6 → 19.2% |
+| parity-beta | 78 | 0.95 → 4.07 | 0 | 6 | 32 | 40 | 3.8% | 8.53 | 9.0 → 18.0% |
+| wind-10a-south | 75 | 0.51 → 3.44 | 1 | 6 | 44 | 24 | 5.5% | 7.61 | 8.2 → 17.1% |
+| Pooled | 279 | 0.68 → 3.69 | 1 | 26 | 152 | 100 | 5.0% | 8.11 | 9.0 → 18.3% |
+
+One boreal coast (105370, winter −26.69 °C, summer 7.61 °C) cooled through the rain window early and averaged 0.15 starts. The 28 coasts at 36.6–40° averaged 3.83. The 211 moist inland samples averaged 1.81. Autumn exceeded both spring and summer on 270/279 coasts. Spring stayed at 0.97 starts and summer rose from 1.28 to 1.37, with summer rain increasing 0.21 percentage points.
+
+Of 5,580 individual autumns, 279 had no starts. The 90th percentile was seven and the maximum 17. At hourly midpoints 43,163 of 360,757 hours with an active episode had overlapping episodes. The longest consecutive scheduled wet run within an autumn was 75 hours before map vetoes and local conversion to snow. The longest liquid run across all seasons in the nine Core site logs was 122.6 hours. The calendar counts precede any typhoon work.

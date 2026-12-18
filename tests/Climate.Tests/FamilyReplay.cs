@@ -27,6 +27,21 @@ internal static class FamilyReplay
         float Odds(StormType type, StormRegionInputs inputs, float phase) => StormClimate.Chance(type, inputs, phase, true);
         Require(Odds(StormType.Marine, coast, 0) > Odds(StormType.Marine, inland, 0) &&
             Odds(StormType.Marine, inland, 0) > 0, "Autumn fronts reach east-facing coasts and fade inland");
+        float Front(StormRegionInputs t, float phase, bool cooling = true) =>
+            StormClimate.Chance(StormType.Marine, t, phase, true, cooling);
+        foreach (float sign in new[] { -1f, 1f })
+        {
+            var edge = coast with { Belt = sign * 36.6f };
+            Require(Front(edge, 0) > 0 && Front(edge, 0, false) == 0 &&
+                Front(edge, 0) < Front(coast, 0) && Front(coast, 0) > Front(inland, 0) &&
+                Front(coast, 0) > Front(coast, 0, false), "Autumn front gradient");
+            Require(Front(edge with { Moisture = .99f }, 0) == 0 &&
+                Front(edge with { Supported = StormPotential.None }, 0) == 0 &&
+                Front(edge with { Winter = -20, Summer = 4 }, 0) == 0 &&
+                StormClimate.Chance(StormType.Marine, edge, 0, false, true) == 0, "Autumn exclusions");
+        }
+        Require(Front(coast, 1) == Front(coast, 1, false) && Front(coast, -1) == Front(coast, -1, false) &&
+            Front(coast, .5f) > Front(coast, .6f) && Front(coast, -.7f) < Front(coast, 0), "Autumn taper");
         foreach (var type in new[] { StormType.Squall, StormType.Monsoon })
             Require(Odds(type, inland, -.25f) == 0 && Odds(type, inland, 0) > 0 &&
                 Odds(type, inland, .49f) < Odds(type, inland, .51f), "Gradual warm season " + type);
@@ -67,7 +82,8 @@ internal static class FamilyReplay
         var site = StormSite.At(row.GetProperty("Longitude").GetDouble(), row.GetProperty("Latitude").GetDouble());
         // Synthetic local summer at day zero, to compare climates over whole years.
         return StormSchedule.Collect(12345, site, StormSchedule.RegionsNear(site), 0, Until,
-            (type, t) => StormClimate.Chance(type, inputs, MathF.Cos(2 * MathF.PI * (t % Year) / Year), true), trial: true);
+            (type, t) => StormClimate.Chance(type, inputs, MathF.Cos(2 * MathF.PI * (t % Year) / Year), true,
+                cooling: t % Year is > 0 and < Year / 2), trial: true);
     }
 
     private static StormWeather Resolve(StormEpisode e, int index, JsonElement weights, int factor)
@@ -109,7 +125,7 @@ internal static class FamilyReplay
     private static StormType[] Expected(string code, bool dlc) => code switch
     {
         "1" => [StormType.Thunder],
-        "2" => [StormType.Monsoon],
+        "2" => [StormType.Monsoon, StormType.Marine],
         "3" or "4a" => [StormType.Marine, StormType.CoastalSnow],
         "4b" => [StormType.Marine, StormType.InlandSnow, StormType.Squall],
         "5" => dlc ? [StormType.DryLightning, StormType.Dust] : [StormType.DryLightning],

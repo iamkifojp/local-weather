@@ -48,7 +48,7 @@ internal static class StormClimate
     /// The families that fit, and those whose inputs are known. False when the core climate is missing or invalid.
     /// </summary>
     internal static bool TryClassify(in StormRegionInputs tile, float temperature, bool summer,
-        out StormPotential climate, out StormPotential known)
+        out StormPotential climate, out StormPotential known, bool autumn = false)
     {
         climate = known = StormPotential.None;
         float inland = RegionalWind.QuantizeHalf(tile.Inland);
@@ -84,7 +84,7 @@ internal static class StormClimate
         if (lat is >= 30f and <= 60f && wet >= 1f)
         {
             // Westerly fronts cross land. Local onshore flow still matters for coastal snow.
-            if (temperature + FreezingMargin >= RainMinimum && RegionalWind.BeltScore(tile.Belt) > 0f)
+            if (temperature + FreezingMargin >= RainMinimum && (autumn || RegionalWind.BeltScore(tile.Belt) > 0f))
                 flags |= StormPotential.MarineRain;
             if (tile.SeaWind == true && temperature - FreezingMargin <= SnowMaximum)
                 flags |= StormPotential.CoastalSnow;
@@ -115,12 +115,16 @@ internal static class StormClimate
     /// How likely one scheduled opportunity is to become this storm here, from 0 to 1. Zero outside the family's
     /// climate, so a seed can only choose when supported storms happen. Trial values for Gate C to tune.
     /// </summary>
-    internal static float Chance(StormType type, in StormRegionInputs tile, float phase, bool hasSeason)
+    internal static float Chance(StormType type, in StormRegionInputs tile, float phase, bool hasSeason, bool cooling = false)
     {
         float temperature = SeasonalTemperature(tile, hasSeason ? phase : 0f);
         // Let squalls and monsoons fade through the shoulders. Cyclones use their own season in 11g.
         bool warmWindow = hasSeason && (type is StormType.Monsoon or StormType.Squall ? phase > -.25f : phase >= .5f);
-        if (!TryClassify(tile, temperature, warmWindow, out StormPotential climate, out _))
+        // At equal seasonal temperatures only the cooling half gets a frontal peak.
+        // Build near summer's end and fade as autumn gives way to winter.
+        float autumn = type == StormType.Marine && hasSeason && cooling
+            ? Ramp(phase, .60f, .40f) * Ramp(phase, -.88f, -.05f) : 0f;
+        if (!TryClassify(tile, temperature, warmWindow, out StormPotential climate, out _, autumn > 0))
             return 0f;
         climate &= tile.Supported;
         return type switch
@@ -133,7 +137,7 @@ internal static class StormClimate
                 .060f * Ramp(tile.WetShare, .35f, .8f) * Ramp(temperature, 15, 19) *
                 Ramp(tile.Moisture, .5f, 1.3f) * Ramp(phase, -.25f, .85f),
             StormType.Marine when climate.HasFlag(StormPotential.MarineRain) =>
-                .06f * Ramp(temperature, -FreezingMargin, 2) * RegionalWind.BeltScore(tile.Belt) * (1 - .85f * tile.Inland),
+                FrontChance(tile, temperature, autumn),
             StormType.CoastalSnow when climate.HasFlag(StormPotential.CoastalSnow) =>
                 .10f * Ramp(4.5f - temperature, 0, 7),
             StormType.InlandSnow when climate.HasFlag(StormPotential.InlandSnow) =>
@@ -146,6 +150,15 @@ internal static class StormClimate
                 .04f * Ramp(.5f - tile.Moisture, 0, .25f) * Ramp(temperature, 10, 20),
             _ => 0f,
         };
+    }
+
+    private static float FrontChance(in StormRegionInputs tile, float temperature, float autumn)
+    {
+        // Moist coasts at the quiet edge of the westerlies still get autumn fronts.
+        float wind = Math.Max(0f, RegionalWind.BeltScore(tile.Belt));
+        float usual = .06f * wind;
+        float peak = .12f + .05f * Ramp(tile.Moisture, 1, 3) + .04f * wind;
+        return (usual + autumn * (peak - usual)) * Ramp(temperature, -FreezingMargin, 2) * (1 - .85f * tile.Inland);
     }
 
     private static float Ramp(float value, float from, float to) => Math.Clamp((value - from) / (to - from), 0f, 1f);

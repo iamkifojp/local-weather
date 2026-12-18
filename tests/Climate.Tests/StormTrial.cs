@@ -28,7 +28,7 @@ internal static class StormTrial
         bool summer = season == LocalSeason.Summer;
         float phase = summer ? 1 : season == LocalSeason.Winter ? -1 : 0;
         if (!StormClimate.TryClassify(tile, StormClimate.SeasonalTemperature(tile, phase), summer,
-            out var climate, out var known)) return false;
+            out var climate, out var known, autumn: season == LocalSeason.Autumn)) return false;
         result = new(known, climate, tile.Supported & StormPotential.All, StormPotential.None, season, offsets);
         return true;
     }

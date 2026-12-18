@@ -648,7 +648,7 @@ public static partial class StormScheduleSteps
             float best = 0;
             foreach (var type in types)
                 foreach (float phase in (ReadOnlySpan<float>)[-1, 0, 1])
-                    best = Math.Max(best, StormClimate.Chance(type, t, phase, true));
+                    best = Math.Max(best, StormClimate.Chance(type, t, phase, true, cooling: phase == 0));
             return best;
         }
         var inside = new List<(int, int)>();

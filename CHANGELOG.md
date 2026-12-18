@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 18 December 2026 · [11d autumn fronts](docs/STORM_SCHEDULE.md#autumn-fronts) now peak as moist temperate regions cool. Across 279 coastal tiles, autumn starts averaged 3.69, up from 0.68. Spring was unchanged. The retune remains in the trial. Core logged all nine forecast comparisons before interruption. All DLC remains unverified.
+
 - 18 December 2026 · [11d seasonal retune](docs/STORM_SCHEDULE.md#season-retune) extended autumn fronts inland, reduced typical summer monsoon rain, varied wet spells by year, excluded deserts and shortened clear spells after thunder. The trial forecast now samples 20 years. All nine sites passed annual checks over 15 later years on Core and all DLC. Repeated the three-world survey and guarded map setup against worker-thread access. A higher rain rate remains an isolated test. Ordinary play is unchanged. Gate C awaits review.
 
 - 18 December 2026 · [11d](docs/STORM_SCHEDULE.md#ordinary-live) added yearly rain ranges to the Weather tab. Solid blue bars show average rainy time in ordinary play. The tooltip keeps the quadrum ranges. Pale blue adds only the net increase from scheduled storms in the trial. The storm trial remains off in ordinary play. All nine development sites on Core and all DLC passed the annual mean checks. Measured regional variation, checked reload and winter thunder, ran a continuous year per profile and verified pinned comparisons before and after landing. Gate C awaits review.

@@ -180,7 +180,10 @@ internal static class ScheduledWeather
         var episodes = StormSchedule.Collect(seed, site, regions, from, to, (type, start) =>
         {
             float phase = TileWindFactor.SummerPhaseAt(tile, (int)start, out bool hasSeason);
-            return StormClimate.Chance(type, inputs, phase, hasSeason);
+            // Compare local days, so the same rule works across New Year in either hemisphere.
+            bool cooling = type == StormType.Marine && hasSeason &&
+                TileWindFactor.SummerPhaseAt(tile, (int)start - GenDate.TicksPerDay, out _) > phase;
+            return StormClimate.Chance(type, inputs, phase, hasSeason, cooling);
         }, trial: ExtendedTrial);
         if (ExtendedTrial)
         {

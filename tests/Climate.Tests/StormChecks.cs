@@ -39,6 +39,10 @@ internal static class StormChecks
         // the calm subtropics can be settled, and a tile known to have no east ocean is a known no for cyclones.
         Require(StormTrial.TryGetStormClimate(t with { Belt = 31, Winter = 5 }, LocalSeason.Summer, out var calm) &&
             !calm.Climate.HasFlag(MarineRain), "Calm monsoon coast");
+        var boundary = t with { Belt = -36.6f, SeaWind = false };
+        Require(StormTrial.TryGetStormClimate(boundary, LocalSeason.Spring, out var spring) &&
+            StormTrial.TryGetStormClimate(boundary, LocalSeason.Autumn, out var autumn) &&
+            !spring.Climate.HasFlag(MarineRain) && autumn.Climate.HasFlag(MarineRain), "Autumn-only front outlook");
         foreach (float around in new[] { -1.5f, -.3f, 0f, 3f })
             Require(StormClimate.TryClassify(t, around, false, out var mixed, out _) &&
                 (mixed & (MarineRain | CoastalSnow)) == (MarineRain | CoastalSnow), $"Rain and snow near {around}");
