@@ -26,6 +26,8 @@ internal static class ScheduledWeather
         /// <summary>The current stage has yet to have its turn here, or a protection took it away.</summary>
         internal bool Owed;
         internal int LastTick = int.MinValue;
+        internal int LastDustTick = int.MinValue;
+        internal StormWeather LocalStage;
         internal int WorldSeed;
         internal StormRegionInputs Inputs;
         internal StormSite Site;
@@ -75,7 +77,8 @@ internal static class ScheduledWeather
         if (state.Segment is not { } segment)
             return;
 
-        WeatherDef? planned = KnownWeather.ForStage(LocalWeather(segment, segment.Coastal ? map.mapTemperature.OutdoorTemp : 0f));
+        state.LocalStage = LocalWeather(segment, segment.Coastal ? map.mapTemperature.OutdoorTemp : 0f);
+        WeatherDef? planned = KnownWeather.ForStage(state.LocalStage);
         if (planned == null)
             return;
         WeatherManager manager = map.weatherManager;
@@ -99,6 +102,8 @@ internal static class ScheduledWeather
             state.Owed = true;
         state.Vetoed = vetoed;
         state.Running = running;
+        if (running && segment.Type == StormType.Dust && !vetoed)
+            state.LastDustTick = now;
         if (!state.Owed || vetoed || fireHolds || !HasLiveWeight(map, planned))
             return;
 
@@ -111,6 +116,21 @@ internal static class ScheduledWeather
         // the same weather keeps its age, because a second transition would end its worker without restarting it.
         duration = manager.curWeatherAge + (int)(segment.End - now) - 1;
         state.Running = true;
+        if (segment.Type == StormType.Dust)
+            state.LastDustTick = now;
+    }
+
+    // The decider can change weather either during the last scheduled tick or on the next tick.
+    // Match that exact transition, so a later ordinary sandstorm keeps its own particles.
+    internal static bool IsOutgoingDust(Map map)
+    {
+        WeatherManager manager = map.weatherManager;
+        if (!IsActive || manager.lastWeather != KnownWeather.ForStage(StormWeather.Sandstorm) ||
+            manager.curWeather == manager.lastWeather || manager.TransitionLerpFactor >= 1f ||
+            !States.TryGetValue(map, out MapState? state))
+            return false;
+        long transition = (long)GenTicks.TicksAbs - manager.curWeatherAge;
+        return transition - state.LastDustTick is 0 or 1;
     }
 
     /// <summary>
@@ -191,10 +211,10 @@ internal static class ScheduledWeather
         if (TutorSystem.TutorialMode || map.weatherDecider.ForcedWeather != null)
             return false;
         if (!States.TryGetValue(map, out MapState? state) || !state.Available || !state.Running || state.Vetoed ||
-            state.Segment is not { } seg)
+            state.Segment is not { } seg || map.weatherManager.curWeather != KnownWeather.ForStage(state.LocalStage))
             return false;
         effect = new ActiveStormEffect(
-            seg.Type, seg.Weather, seg.Stage, seg.StageCount, seg.Strength,
+            seg.Type, state.LocalStage, seg.Stage, seg.StageCount, seg.Strength,
             seg.EpisodeStart, seg.EpisodeEnd, seg.Start, seg.End, seg.Coastal);
         return true;
     }
@@ -270,6 +290,7 @@ internal static class ScheduledWeather
 
     private static void Refresh(MapState state, Map map)
     {
+        state.LastDustTick = int.MinValue;
         state.Extended = ExtendedTrial;
         state.World = Find.World;
         state.Climate = PlanetsmithClimateCache.Continentality;

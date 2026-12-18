@@ -71,7 +71,7 @@ public static class WindBalance10eSteps
         float ExposureScore,
         float MonsoonSummer);
 
-    private readonly record struct BatteryResult(double ShortfallHrs, int ShortfallEvents, double UnservedWh, double MinBatteryPct);
+    internal readonly record struct BatteryResult(double ShortfallHrs, int ShortfallEvents, double UnservedWh, double MinBatteryPct);
 
     private readonly record struct YearMetrics(
         double AnnualWh,
@@ -353,7 +353,7 @@ public static class WindBalance10eSteps
     }
 
     // Exact RimWorld CompPowerBattery + PowerNet physics per 250-tick step (1 Wd = 24 Wh, dt = 250/60000 days).
-    private static BatteryResult SimulateBattery(float[] speeds, float ratedPower, double loadW, int numBatteries = 2)
+    internal static BatteryResult SimulateBattery(float[] speeds, float ratedPower, double loadW, int numBatteries = 2)
     {
         double maxWd = 600.0 * numBatteries;
         double storedWd = maxWd * 0.5;

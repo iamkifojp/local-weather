@@ -14,7 +14,6 @@ using RimWorks.Pickle;
 using RimWorks.Pickle.Vanilla;
 using UnityEngine;
 using Verse;
-using Verse.Noise;
 
 namespace PlanetsmithLocalWeather.Tests;
 
@@ -26,9 +25,8 @@ public static class StormPresentationSteps
     private const int IntervalsPerYear = 14400; // 60 days * 60000 / 250
     private const int WindYears = 5;
     private const float TurbineCap = 1.5f;
-    private const float TurbineMaxW = 2300f;
+    private const float TurbineRatedW = 2300f;
     private const float LowOutputThreshold = 0.15f;
-    private const float BatteryMaxWh = 600f;
     private const float LoadW = 900f;
 
     private static readonly MethodInfo BaseWindSpeedAtMethod =
@@ -50,7 +48,7 @@ public static class StormPresentationSteps
             Find.ScreenshotModeHandler.Active = false;
     }
 
-    [Then("I measure 11e wind lulls, gales and battery impact across the development sites", TimeoutSeconds = 300)]
+    [Then("I measure 11e wind lulls, gales and battery impact across the development sites", TimeoutSeconds = 900)]
     public static void MeasureWindPresentation(PickleContext ctx)
     {
         Directory.CreateDirectory(".local/11e");
@@ -81,7 +79,7 @@ public static class StormPresentationSteps
 
         // 2. Paired 5-year wind simulation across all 9 dev sites.
         ScheduledWeather.ExtendedTrial = true;
-        int startTick = 2 * GenDate.TicksPerYear;
+        const int seed = 5122;
         int totalIntervals = WindYears * IntervalsPerYear;
         var siteResults = new List<object>();
 
@@ -91,20 +89,65 @@ public static class StormPresentationSteps
             var latLon = Find.WorldGrid.LongLatOf(map.Tile);
             bool southern = latLon.y < 0f;
 
-            // Pre-plan 5 years of episodes for this site.
-            ctx.Require(ScheduledWeather.TryPlan(map.Tile, startTick, startTick + (long)totalIntervals * StepTicks + StormSchedule.MaximumSpan, out var episodes),
-                $"TryPlan failed for site {spec.Code}");
+            // Replay ordinary and scheduled weather with the same clock, RNG and game wind noise.
+            // The three scheduled arms sample the very same weather decision on each interval.
+            var wind = new WindManager(map);
+            var ordinary = new float[totalIntervals];
+            var scheduled = new float[totalIntervals];
+            var bounded = new float[totalIntervals];
+            var expanded = new float[totalIntervals];
+            int ordinaryTransitions = 0, scheduledTransitions = 0, dustSamples = 0, outgoingDustSamples = 0;
+            float SampleWind(bool enabled, bool limit)
+            {
+                StormPresentationState.WindTrialEnabled = enabled;
+                StormPresentationState.WindBoundedToTask10 = limit;
+                wind.WindManagerTick();
+                return wind.WindSpeed;
+            }
 
-            // Deterministic base Perlin noise matching WindManager.
-            int seed = Gen.HashCombineInt(spec.TileId, 122049541) ^ Find.World.info.Seed;
-            ModuleBase noise = new Perlin(3.9999998989515007E-05, 2.0, 0.5, 4, seed, QualityMode.Medium);
-            noise = new ScaleBias(1.5, 0.5, noise);
-            noise = new Clamp(RegionalWind.MinimumSpeed, RegionalWind.MaximumSpeed, noise);
-
-            var arm10g = SimulateArm(map, noise, episodes, startTick, totalIntervals, false, false, false);
-            var arm11d = SimulateArm(map, noise, episodes, startTick, totalIntervals, true, false, false);
-            var armBounded = SimulateArm(map, noise, episodes, startTick, totalIntervals, true, true, true);
-            var armExpanded = SimulateArm(map, noise, episodes, startTick, totalIntervals, true, true, false);
+            ScheduledWeather.TrialEnabled = false;
+            StormScheduleSteps.ReplayWindWeather(map, WindYears, seed, StepTicks, i =>
+            {
+                ordinary[i] = SampleWind(false, false);
+                if (map.weatherManager.TransitionLerpFactor < 1f) ordinaryTransitions++;
+            });
+            bool previousDust = false;
+            ScheduledWeather.TrialEnabled = true;
+            StormPresentationState.VisualTrialEnabled = true;
+            StormScheduleSteps.ReplayWindWeather(map, WindYears, seed, StepTicks, i =>
+            {
+                scheduled[i] = SampleWind(false, false);
+                bounded[i] = SampleWind(true, true);
+                expanded[i] = SampleWind(true, false);
+                if (map.weatherManager.TransitionLerpFactor < 1f) scheduledTransitions++;
+                bool active = ScheduledWeather.TryGetActiveEffect(map, out var effect);
+                if (previousDust && map.weatherManager.curWeather != KnownWeather.ForStage(StormWeather.Sandstorm))
+                    ctx.Assert(!StormSkyPatch.DrawVanillaSand(map), "Scheduled sandstorm lost suppression at handover");
+                previousDust = active && effect.Type == StormType.Dust;
+                if (active)
+                {
+                    if (effect.Type == StormType.Dust)
+                    {
+                        dustSamples++;
+                        ctx.Assert(!StormSkyPatch.DrawVanillaSand(map), "Scheduled Dust exposed vanilla particles");
+                    }
+                    if (effect.Coastal)
+                    {
+                        var visual = StormPresentationState.CurrentVisual(map);
+                        if (visual.Tint.BlendWeight > 0f)
+                            ctx.Assert((visual.ExtraSnowLayers > 0) == (map.weatherManager.curWeather.snowRate > 0f),
+                                "Coastal overlay disagrees with live precipitation");
+                    }
+                }
+                if (ScheduledWeather.IsOutgoingDust(map))
+                {
+                    outgoingDustSamples++;
+                    ctx.Assert(!StormSkyPatch.DrawVanillaSand(map), "Outgoing Dust exposed vanilla particles");
+                }
+            });
+            StormPresentationState.Reset();
+            ctx.Assert(ordinaryTransitions > 0 && scheduledTransitions > 0, $"Missing weather transitions at {spec.Code}");
+            Log.Message($"[11e] Paired wind replay complete at {spec.Code}");
 
             siteResults.Add(new
             {
@@ -113,12 +156,20 @@ public static class StormPresentationSteps
                 tileId = spec.TileId,
                 latitude = Math.Round(latLon.y, 2),
                 southern,
-                arm10g,
-                arm11dWeatherOnly = arm11d,
-                arm11eBounded = armBounded,
-                arm11eExpanded = armExpanded,
+                perlinSeed = Gen.HashCombineInt(map.GetHashCode(), 122049541) ^ Find.World.info.Seed,
+                ordinaryTransitionSamples = ordinaryTransitions,
+                scheduledTransitionSamples = scheduledTransitions,
+                dustSamples,
+                outgoingDustSamples,
+                arm10g = Summarize(ordinary),
+                arm11dWeatherOnly = Summarize(scheduled),
+                arm11eBounded = Summarize(bounded),
+                arm11eExpanded = Summarize(expanded),
             });
         }
+
+        ScheduledWeather.TrialEnabled = false;
+        ctx.Assert(StormStagePatch.IsActive && WindSpeedPatch.IsActive && StormSkyPatch.IsActive, "A storm hook was disabled");
 
         // 3. Verify live BaseWindSpeedAt preserves [0.04, 2.0] clamp under active storm wind.
         Map site3 = Find.Maps.First(m => m.Tile.tileId == StormFixtureBaseline.DevSites.First(s => s.Code == "3").TileId);
@@ -134,111 +185,31 @@ public static class StormPresentationSteps
         StormPresentationState.Reset();
 
         File.WriteAllText(".local/11e/wind-results.json",
-            JsonSerializer.Serialize(new { weatherDefs, years = WindYears, sites = siteResults },
+            JsonSerializer.Serialize(new { weatherDefs, years = WindYears, seed, sites = siteResults },
                 new JsonSerializerOptions { WriteIndented = true }));
     }
 
-    private static object SimulateArm(
-        Map map, ModuleBase noise, List<StormEpisode> episodes, int startTick, int totalIntervals,
-        bool useStormWeather, bool useStormWind, bool boundedToTask10)
+    private static object Summarize(float[] speeds)
     {
-        double totalWh = 0;
+        var battery = WindBalance10eSteps.SimulateBattery(speeds, TurbineRatedW, LoadW, numBatteries: 1);
         double[] qWh = new double[4];
-        int lowStreak = 0, maxLowStreak = 0;
-        double battery = BatteryMaxWh * 0.5;
-        int shortfallIntervals = 0;
-        double minBattery = battery;
-        float k = 0.10f;
         double dtHours = StepTicks / (double)GenDate.TicksPerHour;
-
-        int epIdx = 0;
-        for (int i = 0; i < totalIntervals; i++)
+        int lowStreak = 0, maxLowStreak = 0;
+        for (int i = 0; i < speeds.Length; i++)
         {
-            int tick = startTick + i * StepTicks;
-            while (epIdx < episodes.Count && episodes[epIdx].End <= tick)
-                epIdx++;
-
-            float baseWind = (float)noise.GetValue(tick, 0.0, 0.0);
-            float regFactor = TileWindFactor.ForMap(map, tick, k);
-            float speed = RegionalWind.Adjust(baseWind, regFactor, k);
-
-            float weatherFactor = 1f;
-            float weatherOffset = 0f;
-
-            if (useStormWeather)
-            {
-                // Find highest-priority active episode at tick.
-                StormSegment? seg = null;
-                if (epIdx < episodes.Count)
-                {
-                    var activeSlice = new List<StormEpisode>();
-                    for (int j = epIdx; j < episodes.Count && episodes[j].Start <= tick; j++)
-                        if (episodes[j].End > tick) activeSlice.Add(episodes[j]);
-                    if (activeSlice.Count > 0)
-                        seg = StormSchedule.At(activeSlice, tick);
-                }
-
-                if (seg is { } s)
-                {
-                    WeatherDef? wdef = KnownWeather.ForStage(s.Weather);
-                    if (wdef != null)
-                    {
-                        weatherFactor = wdef.windSpeedFactor;
-                        weatherOffset = wdef.windSpeedOffset;
-                    }
-                    if (useStormWind)
-                    {
-                        float env = s.Type == StormType.Settled
-                            ? StormPresentation.LullEnvelope(tick, s.EpisodeStart, s.EpisodeEnd)
-                            : StormPresentation.Envelope(s.Type, s.Weather, tick, s.EpisodeStart, s.EpisodeEnd, s.Stage, s.StageCount);
-                        float phase = TileWindFactor.SummerPhaseAt(map.Tile, tick, out bool hasSeason);
-                        float sf = StormPresentation.WindFactor(s.Type, s.Strength, env, phase, hasSeason, boundedToTask10, k);
-                        speed = Math.Clamp(speed * sf, RegionalWind.MinimumSpeed, RegionalWind.MaximumSpeed);
-                    }
-                }
-            }
-
-            float finalWind = speed * weatherFactor;
-            if (weatherOffset > 0f)
-            {
-                float min = RegionalWind.MinimumSpeed * weatherFactor;
-                float max = RegionalWind.MaximumSpeed * weatherFactor;
-                finalWind = weatherOffset + (finalWind - min) / (max - min) * (max - weatherOffset);
-            }
-
-            float capped = MathF.Min(finalWind, TurbineCap);
-            double watts = (capped / TurbineCap) * TurbineMaxW;
-            double wh = watts * dtHours;
-            totalWh += wh;
+            float capped = Math.Min(speeds[i], TurbineCap);
             int q = (i % IntervalsPerYear) / (IntervalsPerYear / 4);
-            qWh[q] += wh;
-
-            if (capped < LowOutputThreshold)
-            {
-                lowStreak++;
-                if (lowStreak > maxLowStreak) maxLowStreak = lowStreak;
-            }
-            else lowStreak = 0;
-
-            double netWh = (watts - LoadW) * dtHours;
-            battery += netWh >= 0 ? netWh * 0.5 : netWh;
-            if (battery > BatteryMaxWh) battery = BatteryMaxWh;
-            if (battery < 0)
-            {
-                battery = 0;
-                shortfallIntervals++;
-            }
-            if (battery < minBattery) minBattery = battery;
+            qWh[q] += TurbineRatedW * capped * dtHours;
+            lowStreak = capped < LowOutputThreshold ? lowStreak + 1 : 0;
+            maxLowStreak = Math.Max(maxLowStreak, lowStreak);
         }
-
-        double years = totalIntervals / (double)IntervalsPerYear;
         return new
         {
-            annualWh = Math.Round(totalWh / years, 1),
-            quadrumWh = qWh.Select(v => Math.Round(v / years, 1)).ToArray(),
+            annualWh = Math.Round(qWh.Sum() / WindYears, 1),
+            quadrumWh = qWh.Select(v => Math.Round(v / WindYears, 1)).ToArray(),
             maxLowSpellHours = Math.Round(maxLowStreak * dtHours, 1),
-            shortfallHoursPerYear = Math.Round(shortfallIntervals * dtHours / years, 1),
-            minBatteryPct = Math.Round(100.0 * minBattery / BatteryMaxWh, 1),
+            shortfallHoursPerYear = Math.Round(battery.ShortfallHrs / WindYears, 1),
+            minBatteryPct = Math.Round(battery.MinBatteryPct, 1),
         };
     }
 

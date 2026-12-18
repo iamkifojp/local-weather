@@ -936,8 +936,12 @@ public static partial class StormScheduleSteps
 
     private static int starts, handovers, missed, wrong;
 
+    internal static void ReplayWindWeather(Map map, int years, int seed, int interval, Action<int> sample) =>
+        Years(map, years, seed, ScheduledWeather.TrialEnabled, sampleInterval: interval, sample: sample);
+
     // Replays only the decision path: the clock, temperature cache, weather age and the patched decider tick.
-    private static Dictionary<string, long> Years(Map map, int years, int seed, bool trial, List<string>? sequence = null, Exposure? exposure = null, int skipYears = 0)
+    private static Dictionary<string, long> Years(Map map, int years, int seed, bool trial, List<string>? sequence = null, Exposure? exposure = null, int skipYears = 0,
+        int sampleInterval = 0, Action<int>? sample = null)
     {
         var manager = map.weatherManager;
         var decider = map.weatherDecider;
@@ -957,6 +961,7 @@ public static partial class StormScheduleSteps
             Duration(decider) = 0;
             RainLock(decider) = 0;
             manager.curWeather = manager.lastWeather = WeatherDefOf.Clear;
+            if (sample != null) manager.curWeatherAge = 0;
             temperatures.ClearCaches();
             const int burn = GenDate.TicksPerQuadrum;
             for (int i = -burn; i < years * GenDate.TicksPerYear; i++)
@@ -965,6 +970,11 @@ public static partial class StormScheduleSteps
                 if (i % 60 == 0) temperatures.WorldComponentTick();
                 manager.curWeatherAge++;
                 decider.WeatherDeciderTick();
+                if (sample != null)
+                {
+                    if (i >= 0 && i % sampleInterval == 0) sample(i / sampleInterval);
+                    continue;
+                }
                 WeatherDef now = manager.curWeather;
                 if (trial)
                 {

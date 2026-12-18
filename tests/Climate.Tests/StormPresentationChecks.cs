@@ -33,6 +33,8 @@ internal static class StormPresentationChecks
         Assert(ePeak == 1f, $"peak {ePeak}");
         Assert(MathF.Abs(eOnset - eClear) < 1e-5f, "symmetric onset/clearing");
 
+        float beforeClear = StormPresentation.Envelope(StormType.Thunder, StormWeather.RainyThunderstorm, 7500, 0, 15000, 0, 2, 8000);
+        Assert(beforeClear > 0 && beforeClear < 0.2f, "thunder fades before its clear stage");
         float lullPeak = StormPresentation.LullEnvelope(60000, 0, 120000);
         Assert(lullPeak == 1f, "lull peak");
     }
@@ -74,6 +76,13 @@ internal static class StormPresentationChecks
         var squall = StormPresentation.EvaluateVisual(StormType.Squall, StormWeather.RainyThunderstorm, 0.8f, 1f, 1f, true, false, false);
         var dust = StormPresentation.EvaluateVisual(StormType.Dust, StormWeather.Sandstorm, 0.8f, 1f, 1f, true, false, false, isSandstormVariant: false);
         var sand = StormPresentation.EvaluateVisual(StormType.Dust, StormWeather.Sandstorm, 0.8f, 1f, 1f, true, false, false, isSandstormVariant: true);
+        var warm = StormPresentation.EvaluateVisual(StormType.CoastalSnow, StormWeather.FoggyRain, 0.8f, 1f, 1f, true, false, false);
+        var cold = StormPresentation.EvaluateVisual(StormType.Marine, StormWeather.SnowHard, 0.8f, 1f, 1f, true, false, false);
+        Assert(warm.ExtraSnowLayers == 0 && cold == coastal, "coastal presentation follows local weather");
+        var onset = StormPresentation.EvaluateVisual(StormType.Dust, StormWeather.Sandstorm, 0.8f, 0.01f, 1f, true, false, false);
+        Assert(onset.SuppressVanillaOverlay && onset.DarkCloudAlpha < 0.01f, "dust onset suppresses particles while fading");
+        var fading = StormPresentation.EvaluateVisual(StormType.Thunder, StormWeather.RainyThunderstorm, 0.8f, 0.5f, 0.5f, true, false, false);
+        Assert(thunder.RainAlpha == 0.85f && fading.RainAlpha == 0.85f * 0.25f, "rain fades with envelope and intensity");
         Assert(inland.MistAlpha > coastal.MistAlpha && coastal.MistAlpha > 0f, "inland snow mist > coastal snow mist > 0");
         Assert(coastal.ExtraSnowLayers == 1 && inland.ExtraSnowLayers == 3 && inland.MistPasses == 3, "stacked snow layers");
         Assert(inland.ScreenVeilAlpha > coastal.ScreenVeilAlpha && coastal.ScreenVeilAlpha > 0f, "whiteout screen veil");
@@ -98,20 +107,23 @@ internal static class StormPresentationChecks
 
     private static void CheckWindFactors()
     {
-        float lull = StormPresentation.WindFactor(StormType.Settled, 0.5f, 1f, 0f, true, false, 0.10f);
+        float lull = StormPresentation.WindFactor(StormType.Settled, 0.5f, 1f, 0f, true);
         Assert(lull < 1f && lull >= 0.80f, $"settled lull {lull}");
 
-        float lullBounded = StormPresentation.WindFactor(StormType.Settled, 0.5f, 1f, 0f, true, true, 0.10f);
+        float lullBounded = StormPresentation.AdjustWind(1f, 0.90f, lull, 0.10f, true);
         Assert(lullBounded >= 0.90f && lullBounded <= 1.10f, $"bounded lull {lullBounded}");
 
-        float marineWinter = StormPresentation.WindFactor(StormType.Marine, 0.7f, 1f, -1f, true, false, 0.10f);
-        float marineSummer = StormPresentation.WindFactor(StormType.Marine, 0.7f, 1f, 1f, true, false, 0.10f);
+        float marineWinter = StormPresentation.WindFactor(StormType.Marine, 0.7f, 1f, -1f, true);
+        float marineSummer = StormPresentation.WindFactor(StormType.Marine, 0.7f, 1f, 1f, true);
         Assert(marineWinter > marineSummer, $"marine winter {marineWinter} > summer {marineSummer}");
 
-        float marineBounded = StormPresentation.WindFactor(StormType.Marine, 1f, 1f, -1f, true, true, 0.10f);
+        float marineBounded = StormPresentation.AdjustWind(1f, 1.10f, marineWinter, 0.10f, true);
+        Assert(marineBounded == 1.10f && lullBounded == 0.90f, "bound combined regional and storm wind");
+        Assert(StormPresentation.AdjustWind(1f, 1.10f, marineWinter, 0.10f, false) > 1.10f, "expanded gusts");
+        Assert(StormPresentation.AdjustWind(1f, 1f, marineWinter, 0f, true) == 1f, "zero bound");
         Assert(marineBounded <= 1.10001f, $"bounded marine {marineBounded}");
 
-        float nan = StormPresentation.WindFactor(StormType.Squall, float.NaN, float.NaN, float.NaN, true, false, float.NaN);
+        float nan = StormPresentation.WindFactor(StormType.Squall, float.NaN, float.NaN, float.NaN, true);
         Assert(nan == 1f, "NaN wind factor safe");
     }
 
@@ -131,7 +143,7 @@ internal static class StormPresentationChecks
         for (int i = 0; i < 1000; i++)
         {
             float env = StormPresentation.Envelope(StormType.Thunder, StormWeather.RainyThunderstorm, 5000 + i, 0, 15000, 0, 2);
-            acc += StormPresentation.WindFactor(StormType.Marine, 0.6f, env, -0.8f, true, false, 0.10f);
+            acc += StormPresentation.WindFactor(StormType.Marine, 0.6f, env, -0.8f, true);
             acc += StormPresentation.EvaluateVisual(StormType.Thunder, StormWeather.RainyThunderstorm, 0.6f, env, 1f, true, true, true).GlowMultiplier;
         }
         long after = GC.GetAllocatedBytesForCurrentThread();

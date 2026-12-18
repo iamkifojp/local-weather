@@ -32,6 +32,12 @@ if (args is ["families", var fixtures])
     FamilyReplay.Report(fixtures);
     return 0;
 }
+if (args is ["storm-presentation"])
+{
+    StormPresentationChecks.Check();
+    Console.WriteLine("Storm presentation checks passed.");
+    return 0;
+}
 FamilyReplay.Check();
 StormChecks.Check();
 StormScheduleChecks.Check();

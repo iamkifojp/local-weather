@@ -71,13 +71,13 @@ internal static class StormPresentationState
         float env = effect.Type == StormType.Settled
             ? StormPresentation.LullEnvelope(ticksAbs, effect.EpisodeStart, effect.EpisodeEnd)
             : StormPresentation.Envelope(
-                effect.Type, effect.Weather, ticksAbs, effect.EpisodeStart, effect.EpisodeEnd, effect.Stage, effect.StageCount);
+                effect.Type, effect.Weather, ticksAbs, effect.EpisodeStart, effect.EpisodeEnd, effect.Stage, effect.StageCount, effect.StageEnd);
         if (env <= 0f)
             return 1f;
 
         float phase = TileWindFactor.SummerPhaseAt(map!.Tile, ticksAbs, out bool hasSeason);
         return StormPresentation.WindFactor(
-            effect.Type, effect.Strength, env, phase, hasSeason, WindBoundedToTask10, TileWindFactor.ActiveStrength);
+            effect.Type, effect.Strength, env, phase, hasSeason);
     }
 
     internal static StormVisualSample CurrentVisual(Map? map)
@@ -87,7 +87,7 @@ internal static class StormPresentationState
 
         int now = GenTicks.TicksAbs;
         float env = StormPresentation.Envelope(
-            effect.Type, effect.Weather, now, effect.EpisodeStart, effect.EpisodeEnd, effect.Stage, effect.StageCount);
+            effect.Type, effect.Weather, now, effect.EpisodeStart, effect.EpisodeEnd, effect.Stage, effect.StageCount, effect.StageEnd);
         if (env <= 0f)
             return StormVisualSample.Neutral;
 

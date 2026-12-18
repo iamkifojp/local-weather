@@ -27,41 +27,46 @@ RimWorld `1.7.5041 rev1065` (macOS arm64, windowed), Harmony `3.0.5.0`, Planetsm
 
 ## Wind lulls, gales and battery impact (9 development sites, 5 paired years)
 
-> **19 December review · Superseded for Gate D.** The following historical simulation uses a constant neutral-weather control, separate regional and storm bounds, a 2,300 W turbine cap and a 600 Wh battery. Vanilla peaks at 3,450 W and stores 600 Wd per battery. The 10g deltas and shortfall estimates require a corrected comparison. See the [11e review](../IMPLEMENTATION_PLAN.md#review-11e).
+### Corrected comparison · 19 December 2026
 
-Measured on `local-weather-11-dev` (`all-dlcs`, `pickle-pktdy7o3`, 250-tick intervals, 2,300 W turbine cap at `1.5`, 600 Wh battery, 900 W load, `0.15` low-output threshold, Task 10 Balanced `k = 0.10`). All six southern roles (`1, 2, 3, 4a, 4b, 8`) are included directly.
+Windowed all-DLC run `pickle-demvb2ee` on `local-weather-11-dev`, seed 5122, Balanced regional wind at 0.10. For each map the 11c replay advanced the clock, temperature cache, weather age and actual weather decider through a warmup quadrum and five local years twice. Both runs began with the same RNG seed. Ordinary weather (10g) and scheduled weather (11d) can diverge after a storm changes the next decision. The three scheduled columns use exactly the same weather history, including vetoes, changes at freezing and 4,000-tick weather blends.
 
-| Code | Role | S? | 10g Wh/yr | 11d Weather-only (Δ%) | 11e Bounded (Δ% vs 11d) | 11e Expanded (Δ% vs 11d) | Max Low (h) 10g→Exp | Shortfall h/yr 10g→11d→Exp |
-|---|---|---|---:|---:|---:|---:|---:|---:|
-| `1` | `afternoon_thunder` | Yes | 1161.0k | 1319.1k (+13.62%) | 1319.5k (+0.03%) | 1319.6k (+0.03%) | 9.1→9.1 | 710→632→632 |
-| `2` | `rainy_season` | Yes | 1231.3k | 1292.8k (+4.99%) | 1303.0k (+0.79%) | 1303.9k (+0.86%) | 9.1→9.1 | 655→618→615 |
-| `3` | `grey_windy_rain` | Yes | 1314.5k | 1383.1k (+5.22%) | 1394.3k (+0.81%) | 1396.9k (+0.99%) | 8.8→8.8 | 574→544→541 |
-| `4a` | `snowy_windward_coast` | Yes | 1290.1k | 1341.5k (+3.99%) | 1351.0k (+0.71%) | 1352.4k (+0.81%) | 8.9→8.9 | 600→572→568 |
-| `4b` | `cold_blizzard` | Yes | 1220.8k | 1293.7k (+5.98%) | 1304.9k (+0.86%) | 1313.8k (+1.56%) | 8.9→8.9 | 647→610→605 |
-| `5` | `dry_thunder` | No | 1191.3k | 1233.5k (+3.55%) | 1233.6k (+0.01%) | 1233.7k (+0.02%) | 8.9→8.9 | 684→668→668 |
-| `6` | `dust_storm` | No | 1223.6k | 1297.8k (+6.06%) | 1298.0k (+0.02%) | 1298.2k (+0.03%) | 9.2→9.2 | 651→626→626 |
-| `7` | `typhoon` | No | 1288.0k | 1372.2k (+6.54%) | 1374.9k (+0.19%) | 1375.0k (+0.20%) | 9.2→8.9 | 598→561→560 |
-| `8` | `settled_weather` | Yes | 1147.6k | 1147.6k (+0.00%) | 1096.9k (−4.42%) | 1071.2k (−6.66%) | 9.3→9.3 | 714→714→784 |
+Every 250 ticks the game’s wind manager sampled map-seeded wind with weather factors, offsets, minima and sources. Bounded mode clamps the combined regional and storm factor to 0.90–1.10 before weather. Expanded mode allows the full storm factor. One unobstructed turbine supplies 2,300 W times wind capped at 1.5 (3,450 W maximum). Task 10e’s battery calculation uses one half-full 600 Wd battery (14,400 Wh), 50% charging efficiency, 5 W self-discharge and a constant 900 W load. Equipment results are modeled from these samples. The replay does not simulate a colony or storyteller.
 
-**Key findings for Gate D:**
-- Weather-only wind from 11d scheduled storms already raises annual turbine output by **+3.55% to +13.62%** on stormy sites because RimWorld's storm `WeatherDef`s carry `windSpeedFactor = 1.5` (and `windSpeedOffset = 1.25` for thunder, sandstorm and blizzard).
-- Extra storm gusts add only **+0.02% to +1.56%** above 11d weather-only because turbines already saturate at `1.5`. Live `BaseWindSpeedAt` stayed inside `[0.04, 2.0]`, and `core-fresh | wind-hook.feature` passed 2/2.
-- Settled lulls at site `8` reduce annual turbine output by **−4.42%** (bounded to Task 10 `±10%`) or **−6.66%** (expanded `0.85×`), raising battery shortfall from `714` to `784 h/yr` while keeping max low-output spell at `9.3 h`.
+Annual energy is in kWh. Weather-only changes are relative to 10g. Both storm wind changes are relative to weather alone. Hour columns follow the same four-column order. A low spell is consecutive sampled wind below 0.15. The local `.local/11e/wind-results.json` includes per-map noise seeds, quadrum energy and minimum battery charge.
+
+| Site | 10g | Weather only | Bounded | Expanded | Longest low spell (h) | Shortfall (h/year) |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 | 2,027.6 | 2,240.0 (+10.47%) | 2,242.4 (+0.11%) | 2,242.5 (+0.11%) | 8.9 / 9.1 / 9.1 / 9.1 | 3.1 / 7.1 / 7.1 / 7.1 |
+| 2 | 1,923.5 | 2,048.3 (+6.49%) | 2,059.8 (+0.56%) | 2,065.2 (+0.83%) | 9.2 / 9.2 / 9.2 / 9.2 | 14.4 / 7.6 / 7.5 / 7.5 |
+| 3 | 2,081.6 | 2,184.2 (+4.93%) | 2,184.2 (+0.00%) | 2,207.6 (+1.07%) | 9.1 / 9.0 / 9.0 / 9.0 | 3.3 / 2.1 / 2.1 / 2.1 |
+| 4a | 2,131.6 | 2,151.7 (+0.94%) | 2,154.8 (+0.15%) | 2,165.2 (+0.63%) | 9.5 / 9.1 / 9.1 / 9.1 | 4.5 / 3.2 / 3.2 / 3.2 |
+| 4b | 2,193.3 | 2,226.0 (+1.49%) | 2,240.1 (+0.63%) | 2,253.2 (+1.22%) | 8.9 / 8.9 / 8.9 / 8.9 | 0.9 / 0.0 / 0.0 / 0.0 |
+| 5 | 2,003.4 | 2,054.4 (+2.54%) | 2,054.8 (+0.02%) | 2,055.0 (+0.03%) | 9.1 / 9.1 / 9.1 / 9.1 | 0.0 / 0.0 / 0.0 / 0.0 |
+| 6 | 2,049.6 | 2,163.5 (+5.56%) | 2,164.2 (+0.03%) | 2,164.8 (+0.06%) | 8.8 / 8.8 / 8.8 / 8.8 | 0.0 / 0.0 / 0.0 / 0.0 |
+| 7 | 2,097.1 | 2,232.5 (+6.46%) | 2,233.4 (+0.04%) | 2,237.2 (+0.21%) | 9.4 / 8.9 / 8.9 / 8.9 | 7.2 / 7.8 / 7.8 / 7.8 |
+| 8 | 1,826.2 | 1,790.4 (-1.96%) | 1,750.8 (-2.21%) | 1,680.7 (-6.13%) | 8.7 / 9.0 / 9.0 / 9.0 | 7.7 / 0.9 / 1.7 / 41.7 |
+
+Scheduled weather raised annual energy by 0.94–10.47% across the eight stormy sites. Bounded gusts added up to 0.63% and expanded gusts up to 1.22%. At settled site 8, shortfall rose from 0.9 h/year with weather alone to 1.7 h/year bounded and 41.7 h/year expanded. These values replace the earlier fixed-weather simulation. They describe one development world and one load.
+
+### Presentation through weather changes
+
+The running local precipitation selects Marine or CoastalSnow visuals while the episode keeps its wind family. Thunder fades before the Clear stage. Extra rain follows episode strength over time and the visual intensity setting, reaching the approved 0.85 opacity at full effect. The Odyssey prefix now targets only `WeatherOverlay_SandHard.DrawOverlay`. It suppresses particles from the first scheduled Dust tick and tracks the outgoing transition per map. The replay checked suppression at 4,867 active and 656 outgoing samples. The two fresh desert peak frames showed no visible dots. All peak palettes, cloud weights, layer counts and default switches are unchanged.
 
 ## Sky colour parity, optional functional dimming & edge cases
 
-Measured on site `3` (`Rain` at midday 12:00, identical camera/weather/hour) in `pickle-pktdy7o3`:
+Measured on site `3` (Marine over `Rain` at midday, identical camera/weather/hour) in `pickle-demvb2ee`. The last column checks only the sky target.
 
 | Metric | 10g (off) | Colour-only | Colour + Dimming | Visual-off + Dimming |
 |---|---:|---:|---:|---:|
-| `CurSkyGlow` | `1.0000` | `1.0000` (Δ `0.0000`) | `0.8836` (−11.64%) | `0.8836` (−11.64%) |
-| `CompPowerPlantSolar` output | `1700.00 W` | `1700.00 W` (Δ `0.00 W`) | `1502.12 W` (−11.64%) | `1502.12 W` (−11.64%) |
-| Outdoor `GlowGrid` | `1.0000` | `1.0000` (Δ `0.0000`) | `0.8836` (−11.64%) | `0.8836` (−11.64%) |
-| Indoor roofed `GlowGrid` | `0.0000` | `0.0000` (Δ `0.0000`) | `0.0000` (Δ `0.0000`) | `0.0000` (Δ `0.0000`) |
+| `CurSkyGlow` | `1.0000` | `1.0000` (Δ `0.0000`) | `0.8448` (−15.52%) | Lower than baseline |
+| `CompPowerPlantSolar` output | `1700.00 W` | `1700.00 W` (Δ `0.00 W`) | `1436.16 W` (−15.52%) | — |
+| Outdoor `GlowGrid` | `1.0000` | `1.0000` (Δ `0.0000`) | `0.8448` (−15.52%) | — |
+| Indoor roofed `GlowGrid` | `0.3106` | — | `0.3106` (Δ `0.0000`) | — |
 
 - **Heavier thunder rain trial (`HeavyRainTrialEnabled`):** boosts `RainyThunderstorm` ambient rain volume from `1.00` to `1.34` (+34%) and brightens rain overlay without changing `rainRate` or electrical fire risk; zero effect on `Marine` or when disabled.
 - **Edge cases verified:** `Settled`/`Clear` never darkens; `GameCondition_Eclipse` preserves colour-only `CurSkyGlow` parity; Anomaly `GameCondition_GrayPall` immediately suppresses storm sky and wind; the lightning check permits unchanged glow (Round 13 measured 1.0 before and after); 1× vs 3× game speed produces identical sky targets; active storm on site `3` produces zero bleed on site `1`; visual-off restores exact 10g sky.
-- **Call cost & allocations (`CurrentSkyTarget`, 5,000 calls after 600-tick warmup):** `1009.2 ns/call` dormant vs `1323.9 ns/call` active (+314.7 ns/call, ~0.3 µs/frame), with **0 net extra allocations** (`400,040` vs `400,000` bytes from reflection boxing in the benchmark loop; pure `StormPresentation` verified 0 bytes allocated across 1,000 calls in `StormPresentationChecks`).
+- **Call cost & allocations (`CurrentSkyTarget`, 5,000 calls after 600 warmup calls):** `420.2 ns/call` dormant vs `557.2 ns/call` active (+137 ns/call, excluding overlay rendering), with **0 net extra allocations** (`400,040` vs `400,000` bytes from reflection boxing in the benchmark loop; pure `StormPresentation` verified 0 bytes allocated across 1,000 calls in `StormPresentationChecks`).
 
 ## Owner blind recognition test
 

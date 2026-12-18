@@ -15,7 +15,7 @@ internal readonly record struct StormVisualSample(
     int ExtraSnowLayers = 0, int ExtraRainLayers = 0, int MistPasses = 0,
     float MistSpeedScale = 1f, float LampShineIntensity = 1f, float LampShineSize = 1f,
     float ScreenVeilAlpha = 0f, Rgb ScreenVeilColor = default, bool SuppressVanillaOverlay = false,
-    float DarkCloudAlpha = 0f, Rgb DarkCloudColor = default)
+    float DarkCloudAlpha = 0f, Rgb DarkCloudColor = default, float RainAlpha = 0f)
 {
     internal static readonly StormVisualSample Neutral = new(
         new SkyTint(new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), 1f, 0f),
@@ -37,12 +37,15 @@ internal static class StormPresentation
     /// Returns 0 for invalid spans, outside the episode, for Settled weather, or for Thunder's Clear clearing stage.
     /// </summary>
     internal static float Envelope(
-        StormType type, StormWeather weather, long now, long episodeStart, long episodeEnd, int stage, int stageCount)
+        StormType type, StormWeather weather, long now, long episodeStart, long episodeEnd, int stage, int stageCount, long? stageEnd = null)
     {
         if (type == StormType.Settled || weather == StormWeather.Clear)
             return 0f;
         if (type == StormType.Thunder && stage >= 1)
             return 0f;
+        // Thunder's second stage is already clear. Finish the fade during the rain.
+        if (type == StormType.Thunder && stageEnd.HasValue)
+            episodeEnd = Math.Min(episodeEnd, stageEnd.Value);
         long span = episodeEnd - episodeStart;
         if (span <= 0 || now < episodeStart || now >= episodeEnd)
             return 0f;
@@ -76,13 +79,22 @@ internal static class StormPresentation
         return Math.Clamp(MathF.Min(fadeIn, fadeOut), 0f, 1f);
     }
 
+    // Bound the product once, before the game applies weather, wind sources and minima.
+    internal static float AdjustWind(float speed, float regional, float storm, float k, bool bounded)
+    {
+        if (bounded)
+            return RegionalWind.Adjust(speed, Math.Clamp(regional * storm, 1f - k, 1f + k), k);
+
+        float adjusted = RegionalWind.Adjust(speed, regional, k);
+        return Math.Clamp(adjusted * storm, RegionalWind.MinimumSpeed, RegionalWind.MaximumSpeed);
+    }
+
     /// <summary>
     /// Multiplicative base-wind factor for an active scheduled storm.
-    /// Preserves [1 - k, 1 + k] when <paramref name="boundedToTask10"/> is true.
+    /// AdjustWind applies the optional bound after combining this with the regional factor.
     /// </summary>
     internal static float WindFactor(
-        StormType type, float strength, float envelope, float summerPhase, bool hasSeason,
-        bool boundedToTask10, float task10Strength)
+        StormType type, float strength, float envelope, float summerPhase, bool hasSeason)
     {
         if (!float.IsFinite(envelope) || envelope <= 0f)
             return 1f;
@@ -104,13 +116,7 @@ internal static class StormPresentation
             _ => 1f,
         };
 
-        float factor = 1f + (peak - 1f) * env;
-        if (boundedToTask10)
-        {
-            float k = float.IsFinite(task10Strength) ? Math.Clamp(task10Strength, 0f, RegionalWind.MaximumStrength) : 0f;
-            factor = Math.Clamp(factor, 1f - k, 1f + k);
-        }
-        return factor;
+        return 1f + (peak - 1f) * env;
     }
 
     /// <summary>
@@ -129,6 +135,10 @@ internal static class StormPresentation
         float env = Math.Clamp(envelope, 0f, 1f);
         float str = float.IsFinite(strength) ? Math.Clamp(strength, 0f, 1f) : 0.5f;
         float intensity = float.IsFinite(visualIntensity) ? Math.Clamp(visualIntensity, 0f, 1f) : 0f;
+
+        // Coastal fronts can cross freezing. Only the presentation follows local precipitation.
+        if (type is StormType.Marine or StormType.CoastalSnow)
+            type = weather is StormWeather.SnowGentle or StormWeather.SnowHard ? StormType.CoastalSnow : StormType.Marine;
 
         SkyTint tint = StormVisualSample.Neutral.Tint;
         float mistAlpha = 0f;
@@ -167,7 +177,7 @@ internal static class StormPresentation
                 veilAlpha = Math.Clamp(baseVeil * env * intensity, 0f, 0.65f);
                 veilColor = vColor;
             }
-            suppressVanilla = supVan && env >= 0.25f;
+            suppressVanilla = supVan;
             if (baseDark > 0f)
             {
                 darkCloudAlpha = Math.Clamp(baseDark * env * intensity, 0f, 0.95f);
@@ -196,7 +206,7 @@ internal static class StormPresentation
 
         return new StormVisualSample(tint, glowMult, overlayBoost, audioBoost, mistAlpha, mistColor,
             extraSnow, extraRain, mistPasses, mistSpeed, lampIntensity, lampSize, veilAlpha, veilColor, suppressVanilla,
-            darkCloudAlpha, darkCloudColor);
+            darkCloudAlpha, darkCloudColor, extraRain > 0 ? 0.85f * env * intensity : 0f);
     }
 
     private static (Rgb Sky, Rgb Shadow, Rgb Overlay, float Saturation, float BaseWeight,

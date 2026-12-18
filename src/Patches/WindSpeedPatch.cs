@@ -43,14 +43,11 @@ internal static class WindSpeedPatch
 
         try
         {
-            if (k > 0f)
-                __result = RegionalWind.Adjust(__result, TileWindFactor.ForMap(___map, __0, k), k);
-            if (stormWind && LocalWeatherMod.Settings is { } settings && settings.Preset != WeatherPreset.ApiOnly)
-            {
-                float stormFactor = StormPresentationState.CurrentWindFactor(___map, __0);
-                if (stormFactor != 1f && float.IsFinite(stormFactor))
-                    __result = Math.Clamp(__result * stormFactor, RegionalWind.MinimumSpeed, RegionalWind.MaximumSpeed);
-            }
+            float regional = TileWindFactor.ForMap(___map, __0, k);
+            float storm = stormWind ? StormPresentationState.CurrentWindFactor(___map, __0) : 1f;
+            __result = storm == 1f || !float.IsFinite(storm)
+                ? RegionalWind.Adjust(__result, regional, k)
+                : StormPresentation.AdjustWind(__result, regional, storm, k, StormPresentationState.WindBoundedToTask10);
         }
         catch (Exception exception)
         {

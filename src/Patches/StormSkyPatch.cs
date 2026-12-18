@@ -157,10 +157,6 @@ internal static class StormSkyPatch
             if (drawAll is not { IsStatic: false } || drawAll.ReturnType != typeof(void))
                 throw new MissingMethodException(typeof(WeatherManager).FullName, "DrawAllWeather");
 
-            MethodInfo? drawWeather = AccessTools.DeclaredMethod(typeof(WeatherWorker), "DrawWeather", [typeof(Map)]);
-            if (drawWeather is not { IsStatic: false } || drawWeather.ReturnType != typeof(void))
-                throw new MissingMethodException(typeof(WeatherWorker).FullName, "DrawWeather");
-
             FieldInfo? mapField = AccessTools.DeclaredField(typeof(WeatherManager), "map");
             if (mapField is not { IsStatic: false } || mapField.FieldType != typeof(Map))
                 throw new MissingFieldException(typeof(WeatherManager).FullName, "map");
@@ -168,7 +164,12 @@ internal static class StormSkyPatch
             harmony.Patch(skyTarget, postfix: new HarmonyMethod(typeof(StormSkyPatch), nameof(AdjustSkyTarget)));
             harmony.Patch(ambientVol, postfix: new HarmonyMethod(typeof(StormSkyPatch), nameof(AdjustAmbientVolume)));
             harmony.Patch(drawAll, postfix: new HarmonyMethod(typeof(StormSkyPatch), nameof(DrawMistOverlay)));
-            harmony.Patch(drawWeather, prefix: new HarmonyMethod(typeof(StormSkyPatch), nameof(SuppressWeatherDraw)));
+            if (ModsConfig.OdysseyActive)
+            {
+                var drawSand = AccessTools.DeclaredMethod(typeof(WeatherOverlay_SandHard), nameof(SkyOverlay.DrawOverlay), [typeof(Map)])
+                    ?? throw new MissingMethodException(nameof(WeatherOverlay_SandHard), nameof(SkyOverlay.DrawOverlay));
+                harmony.Patch(drawSand, prefix: new HarmonyMethod(typeof(StormSkyPatch), nameof(DrawVanillaSand)));
+            }
             IsActive = true;
         }
         catch (Exception exception)
@@ -237,17 +238,21 @@ internal static class StormSkyPatch
         }
     }
 
-    private static bool SuppressWeatherDraw(WeatherWorker __instance, Map map)
+    internal static bool DrawVanillaSand(Map map)
     {
         if (!StormPresentationState.VisualTrialEnabled || !IsActive)
             return true;
 
         try
         {
-            if (map is { Disposed: false } && !map.IsPocketMap &&
-                ReferenceEquals(__instance, map.weatherManager.curWeather.Worker) &&
-                StormPresentationState.CurrentVisual(map).SuppressVanillaOverlay)
+            if (map is not { Disposed: false } || map.IsPocketMap ||
+                !(StormPresentationState.VisualIntensity > 0f))
+                return true;
+            // Include the first tick (zero envelope) and the outgoing worker's entire fade.
+            if (ScheduledWeather.IsOutgoingDust(map))
                 return false;
+            return map.weatherManager.curWeather != KnownWeather.ForStage(StormWeather.Sandstorm) ||
+                !StormPresentationState.TryGetEffect(map, out var effect) || effect.Type != StormType.Dust;
         }
         catch (Exception exception)
         {
@@ -395,7 +400,7 @@ internal static class StormSkyPatch
 
             if (sample.ExtraRainLayers > 0 && sample.Tint.BlendWeight > 0f)
             {
-                Color rainCol = new(sample.Tint.Overlay.R, sample.Tint.Overlay.G, sample.Tint.Overlay.B, 0.85f);
+                Color rainCol = new(sample.Tint.Overlay.R, sample.Tint.Overlay.G, sample.Tint.Overlay.B, sample.RainAlpha);
                 rainOverlay1 ??= new OffsetRainOverlay(1.32f, new Vector2(-0.34f, -1f), new Vector2(-0.18f, -1f), 0.90f, new Vector2(0.29f, 0.51f));
                 if (shouldTick) rainOverlay1.TickOverlay(___map, 1f);
                 rainOverlay1.SetOverlayColor(rainCol);
