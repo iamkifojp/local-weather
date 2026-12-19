@@ -3709,7 +3709,9 @@ All four items checked against the code, accepted and fixed. Trials stay off by 
 
 **Key results & limitations.** Full tables in [docs/COMBINED_HAZARDS.md](docs/COMBINED_HAZARDS.md). `OffsetFromDailyRandomVariation` is **not** JIT-inlined in 1.7.5041 (`patched=True, calls=2` live). Colour-only sky keeps `0.0000` glow/solar diff across all 30 storm × condition pairs; forced weather (`BloodRain`, `DeathPall`, `UnnaturalDarkness`, `WeatherController`), `Drought`, and `Flashstorm` rain-lock all yielded and rejoined cleanly. Cold survival at `4b` (`ColdSnap + VolcanicWinter + Blizzard`, `−30.4 °C`): unprepared `3/3` dead vs. prepared `0/3` downed/dead. Caveats recorded honestly: static Group 4 snapshot did not run dimmed `Running` ticks, Group 5 solar generator was un-wired (`0 W`), Group 6 500-tick post-strike window had `0/120` walls burned.
 
-**Owner decisions before 11h.** Review the 4 tornado comparison screenshots; confirm mountain avoidance vs. crossing for typhoon tornadoes; confirm typhoon burst counts (`1–4`), `SupercellChance` (`0.22`), and tiny-map (`75×75`) severity.
+**Owner decisions confirmed (19 December 2026).** Tornadoes avoid mountains for both types; funnel visual scale differences (`0.62×` / `1.00×` / `1.43×`) accepted; `Supercell` tier `DamageScale` tuned down (`T0: 1.00`, `T1: 1.02`, `T2: 1.05`, `T3: 1.08`) and verified in `pickle-5upo6gvj` (`Climate.Tests` `13,820 passed, 0 failed`, Release build `0` warnings/errors): peak Supercell T3 destroys `WoodDoor`, `WoodWall`, `SteelWall`, `MarbleWall`, `SlateWall`, `SandstoneWall`, and `LimestoneWall` (`465 HP`) while leaving `GraniteWall` (`510 HP`) barely standing at **`52/510 HP`** (`~10%`).
+
+**Owner decisions before 11h.** Confirm typhoon burst counts (`1–4`), `SupercellChance` (`0.22`), and tiny-map (`75×75`) severity.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

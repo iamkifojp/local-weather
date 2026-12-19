@@ -85,9 +85,9 @@ internal readonly record struct TornadoProfile(
             TornadoKind.Supercell => t switch
             {
                 0 => new(TornadoKind.Supercell, 0, 4.5f, 10.0f, 1.00f, 1.07f, 3600, 5400),
-                1 => new(TornadoKind.Supercell, 1, 5.0f, 11.0f, 1.15f, 1.19f, 4800, 7200),
-                2 => new(TornadoKind.Supercell, 2, 5.5f, 12.0f, 1.25f, 1.31f, 6000, 8800),
-                _ => new(TornadoKind.Supercell, 3, 6.0f, 13.0f, 1.40f, 1.43f, 7200, 10080),
+                1 => new(TornadoKind.Supercell, 1, 5.0f, 11.0f, 1.02f, 1.19f, 4800, 7200),
+                2 => new(TornadoKind.Supercell, 2, 5.5f, 12.0f, 1.05f, 1.31f, 6000, 8800),
+                _ => new(TornadoKind.Supercell, 3, 6.0f, 13.0f, 1.08f, 1.43f, 7200, 10080),
             },
             _ => new(TornadoKind.None, 0, 4.2f, 10.0f, 1.00f, 1.00f, 2700, 10080),
         };

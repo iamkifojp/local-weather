@@ -10,7 +10,7 @@ Implemented statelessly in RimWorld's saved `Tornado.direction` field (zero new 
 |---|---|---|---:|---|---|---|---:|
 | **Typhoon spin-up** (T0–T3) | `72,000 + tier × 7,200` | `2.2–2.6` / `4.5–5.5` | `0.52×–0.62×` | `900–2,400` | `1–4` spaced slots (skips Eye) | Straight line aligned to cyclonic typhoon wind (flips across Eye), ±4° sway | `0.75–1.35×` |
 | **Original vanilla** | `< 36,000` | `4.2` / `10.0` | `1.00×` | `2,700–10,080` | — | Wandering noise | `1.00×` |
-| **Mid-latitude supercell** (T0–T3) | `144,000 + tier × 7,200` | `4.5–6.0` / `10.0–13.0` | `1.07×–1.43×` | `3,600–10,080` | At most `1` per severe continental `Squall` | Wandering noise | `1.00–1.40×` |
+| **Mid-latitude supercell** (T0–T3) | `144,000 + tier × 7,200` | `4.5–6.0` / `10.0–13.0` | `1.07×–1.43×` | `3,600–10,080` | At most `1` per severe continental `Squall` | Wandering noise | `1.00–1.08×` |
 
 **Mid-latitude supercell climate potential (`TornadoProfile.SupercellPotential`):** derived from upper-level westerly wind shear (`RegionalWind.BeltScore`, `25°–55°`), moisture fuel (`Moisture ≥ 0.65`), continental air-mass clash (`Continentality ≥ 0.45` and `Summer − Winter ≥ 22 °C`), and flat/open terrain (`Flat = 1.0`, `SmallHills = 0.75`, `LargeHills/Mountainous = 0.0`). Zero on tropics, poles, coasts, deserts, and mountains.
 
@@ -22,28 +22,28 @@ Implemented statelessly in RimWorld's saved `Tornado.direction` field (zero new 
 5. Heading re-normalization in `Steer` (on turns and when drifting past `baseMark − 360` / `+ 720`).
 6. Mid-tornado toggle-off safety: `StormStagePatch.BeforeDecision` still calls `SafeTickTornado(allowSpawn: false)` when `TyphoonTornado.HasAny(map)` so already-spawned marked tornadoes fade out within 2 seconds.
 
-**Mountain avoidance:** active for both types (`center over mountain = 0` across `187,044` swept points on a `48%` mountain map; `shortLived(<500) = 0`; `headingBad = 0`; vanilla control spent `2,990` ticks over mountain). `own-disk mountain ticks = 568` (transient edge grazing before a turn clears the full disk). Confirm with owner whether typhoon tornadoes should keep avoiding mountains or cross them.
+**Mountain avoidance (owner confirmed):** active for both types (`center over mountain = 0` across `187,044` swept points on a `48%` mountain map; `shortLived(<500) = 0`; `headingBad = 0`; vanilla control spent `2,388` ticks over mountain). `own-disk mountain ticks = 333` (transient edge grazing before a turn clears the full disk).
 
-### Direct-Hit Wall, Door, and Roof Calibration (`pickle-ftpvfkuw`)
+### Direct-Hit Wall, Door, and Roof Calibration (`pickle-5upo6gvj`)
 
-Deterministic centerline pass across roofed test lanes (`.local/11g-typhoon/tornado-wall-calibration.json`):
+Deterministic centerline pass across roofed test lanes covering every vanilla stone wall type (`.local/11g-typhoon/tornado-wall-calibration.json`):
 
-| Type | Roofs torn | Wood Door (`104 HP`) | Wood Wall (`195 HP`) | Steel Wall (`300 HP`) | Marble (`360 HP`) | Sandstone (`420 HP`) | Granite (`510 HP`) |
-|---|---:|---|---|---|---|---|---|
-| **Typhoon Peak (T3)** `R=2.6, k=1.35` | `169/169` | **DESTROYED** | **DESTROYED** | `15/300` | **`94/360`** | **`160/420`** | **`249/510`** |
-| **Original Vanilla** `R=4.2, k=1.00` | `169/169` | DESTROYED | DESTROYED | DESTROYED | `38/360` | `102/420` | `189/510` |
-| **Supercell Peak (T3)** `R=6.0, k=1.40` | `169/169` | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** |
+| Type | Roofs torn | Wood Door (`104`) | Wood Wall (`195`) | Steel (`300`) | Marble (`360`) | Slate (`390`) | Sandstone (`420`) | Limestone (`465`) | Granite (`510`) |
+|---|---:|---|---|---|---|---|---|---|---|
+| **Typhoon Peak (T3)** `R=2.6, k=1.35` | `169/169` | **DESTROYED** | **DESTROYED** | `32/300` | **`67/360`** | **`132/390`** | **`161/420`** | **`172/465`** | **`246/510`** |
+| **Original Vanilla** `R=4.2, k=1.00` | `169/169` | DESTROYED | DESTROYED | DESTROYED | `38/360` | `73/390` | `98/420` | `142/465` | `195/510` |
+| **Supercell Peak (T3)** `R=6.0, k=1.08` | `169/169` | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **`52/510`** |
 
-### Map-Size Damage Comparison (`pickle-ftpvfkuw`, `.local/11g-typhoon/tornado-11g3.json`)
+### Map-Size Damage Comparison (`pickle-5upo6gvj`, `.local/11g-typhoon/tornado-11g3.json`)
 
 | Map size | Type | Material | Trials | Hit base | Mean wall HP lost | Worst hit | Hurt | Dead |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | `250×250` | Typhoon T3 (1 burst) | Wood | 12 | `6/12` | `0.1%` | `0.2%` | `0/60` | `0` |
 | `250×250` | Typhoon T3 (1 burst) | Granite | 8 | `4/8` | `0.0%` | `0.1%` | `0/40` | `0` |
-| `250×250` | Supercell T3 | Wood | 12 | `8/12` | `4.9%` | `57.6%` | `5/60` | `3` |
-| `250×250` | Supercell T3 | Granite | 8 | `4/8` | `3.4%` | `26.7%` | `0/40` | `0` |
-| `75×75` | Typhoon T3 (1 burst) | Wood | 12 | `11/12` | `3.1%` | `11.7%` | `1/60` | `0` |
-| `75×75` | Supercell T3 | Wood | 12 | `12/12` | `25.5%` | `55.1%` | `22/60` | `13` |
+| `250×250` | Supercell T3 | Wood | 12 | `6/12` | `1.1%` | `12.1%` | `5/60` | `2` |
+| `250×250` | Supercell T3 | Granite | 8 | `6/8` | `7.0%` | `29.6%` | `0/40` | `0` |
+| `75×75` | Typhoon T3 (1 burst) | Wood | 12 | `10/12` | `3.1%` | `11.3%` | `0/60` | `0` |
+| `75×75` | Supercell T3 | Wood | 12 | `12/12` | `22.1%` | `77.9%` | `15/60` | `4` |
 
 ## 2. Combined Hazards Matrix (`pickle-cw6gl7xr`, `.local/11g-3/combined-hazards.json`)
 

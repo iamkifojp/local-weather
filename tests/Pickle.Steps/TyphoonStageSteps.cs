@@ -553,7 +553,9 @@ public static partial class StormScheduleSteps
             ("WoodWall", ThingDefOf.Wall, ThingDefOf.WoodLog),
             ("SteelWall", ThingDefOf.Wall, ThingDefOf.Steel),
             ("MarbleWall", ThingDefOf.Wall, ThingDef.Named("BlocksMarble")),
+            ("SlateWall", ThingDefOf.Wall, ThingDef.Named("BlocksSlate")),
             ("SandstoneWall", ThingDefOf.Wall, ThingDef.Named("BlocksSandstone")),
+            ("LimestoneWall", ThingDefOf.Wall, ThingDef.Named("BlocksLimestone")),
             ("GraniteWall", ThingDefOf.Wall, ThingDef.Named("BlocksGranite")),
         ];
         var realPosRef = AccessTools.FieldRefAccess<Tornado, Vector2>("realPosition");
