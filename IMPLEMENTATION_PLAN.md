@@ -2214,7 +2214,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan). The [11g-2 review fixes](#fixes-11g2) are done. Includes [tornado strength](#gate-e-storms) and the review's [tornado list](#review-11g2). Owner reviews each combination before the tuning freeze. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
 | 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
-| 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
+| 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon countdown alert](#typhoon-alert) and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
 | 11j | Antigravity → Claude | Run targeted checks of the subsystems Task 11 changed on the candidate, with no full matrix unless the owner asks. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
 
 #### 11a · Answer the interception question first
@@ -3681,7 +3681,10 @@ All four items checked against the code, accepted and fixed. Trials stay off by 
 | `@typhoon-passage`, with settling anew on an open map | `pickle-lt2x8f4v` | 1/1 |
 | `@long-storm` | `pickle-zytipwzr` | 1/1 |
 
-**Still open from the review.** The tornado list goes to 11g-3, and the world map notes to 11i. The owner decides before 11i how many letters a typhoon sends, whether a tornado alerts, and whether the map shows storms that spare a new colony. A short veto in the core can still send the torrential rain letter twice. Fix it with the letter decision.
+**Still open from the review.** The tornado list goes to 11g-3, and the world map notes to 11i. The owner decides before 11i whether a tornado alerts, and whether the map shows storms that spare a new colony. A short veto in the core can still send the torrential rain letter twice. Fix it with the alert in 11i.
+
+<a id="typhoon-alert"></a>
+**Typhoon warning · owner decision · 19 December 2026.** An on-screen alert, not a letter. It must be hard to miss, stay until the typhoon arrives and count down the hours. Build it in 11i-2 on the game's own critical alert (red pulse, bell and bounce when it appears). Say which colony it is for and how strong the storm will be, and jump to the colony when clicked. The game's torrential rain and flood letters stay. The owner noted that sailors read swells 2–4 days ahead and clear weather 1–1.5 days ahead. An earlier sign is undecided.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
