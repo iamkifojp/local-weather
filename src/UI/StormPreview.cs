@@ -36,7 +36,8 @@ internal sealed class StormPreview(PlanetTile tile)
         Add(StormFamilies.Thunder, (c.Spring.Active & c.Summer.Active & c.Autumn.Active & c.Winter.Active &
             StormFamilies.Thunder) != 0 ? "LocalWeather_ThunderYear" : "LocalWeather_ThunderWarm");
         Add(StormFamilies.Monsoon, "LocalWeather_MonsoonSeason");
-        Add(StormFamilies.MarineRain, "LocalWeather_MarineFronts");
+        Add(StormFamilies.MarineRain, WindTab.Read(tile).Scores is { Exposure: > 0 }
+            ? "LocalWeather_MarineFronts" : "LocalWeather_LandFronts");
         Add(StormFamilies.CoastalSnow, "LocalWeather_SnowCoast");
         Add(StormFamilies.InlandSnow, (all & StormFamilies.Blizzard) != 0
             ? "LocalWeather_InlandBlizzard" : "LocalWeather_InlandSnow");

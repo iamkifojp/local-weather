@@ -42,10 +42,14 @@ internal sealed class WeatherPanel
             high = Math.Max(high, day);
             swing += (day - night) / 4f;
         }
-        string first = GenTemperature.CelsiusTo(low, Prefs.TemperatureMode).ToString("F0");
-        string last = GenTemperature.CelsiusTo(high, Prefs.TemperatureMode).ToString("F0");
-        string range = first == last ? high.ToStringTemperature("F0") :
-            (first.StartsWith("-") ? "LocalWeather_PanelAcross" : "LocalWeather_PanelBetween").Translate(first, high.ToStringTemperature("F0"));
+        int firstVal = (int)Math.Round(GenTemperature.CelsiusTo(low, Prefs.TemperatureMode), MidpointRounding.AwayFromZero);
+        int lastVal = (int)Math.Round(GenTemperature.CelsiusTo(high, Prefs.TemperatureMode), MidpointRounding.AwayFromZero);
+        string first = firstVal.ToString();
+        string last = lastVal.ToString();
+        string end = high.ToStringTemperature("F0");
+        if (lastVal == 0 && end.StartsWith("-")) end = end.Substring(1);
+        string range = first == last ? end :
+            (firstVal < 0 ? "LocalWeather_PanelAcross" : "LocalWeather_PanelBetween").Translate(first, end);
         Add(Summary, high < 16 ? "cold" : "hot", range, L("Days"));
 
         TileStormClimate.TryGet(tile, out var climate);
@@ -71,14 +75,15 @@ internal sealed class WeatherPanel
             };
             Add(YearlyRain, pct <= 1 ? "dry" : "rain", L("Rain"), amount);
         }
+        var wind = WindTab.Read(tile);
+        bool seaWind = wind.Scores is { Exposure: > 0 };
         bool marine = (all & MarineRain) != 0;
         bool earlySnow = !marine && (all & InlandSnow) != 0;
-        if (marine) Hazard(MarineRain, "rain", "LongRain", "SeaRain");
+        if (marine) Hazard(MarineRain, "rain", "LongRain", seaWind ? "SeaRain" : "PassingFronts");
         if (earlySnow) Hazard(InlandSnow, "snow", "HeavySnow", "ColdMonths");
         Hazard(Thunder, "storm", "Thunder", (always & Thunder) != 0 ? "AllYear" : "Humid");
         if (year == null) Add(YearlyRain, "rain", L("Rain"), L("Unavailable"));
 
-        var wind = WindTab.Read(tile);
         if (wind.From is int octant and >= 0 and < 8)
         {
             string[] directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
@@ -87,7 +92,8 @@ internal sealed class WeatherPanel
         }
 
         // Reserve room for exceptional local hazards before filling in milder seasonal details.
-        Hazard(Cyclone, "typhoon", "Typhoons", "SummerRisk");
+        bool permanentSummer = Quadrum.Aprimay.GetSeason(Find.WorldGrid.LongLatOf(tile)) == Season.PermanentSummer;
+        Hazard(Cyclone, "typhoon", "Typhoons", permanentSummer ? "WarmSeas" : "TyphoonSeason");
         Hazard(Blizzard, "blizzard", "Blizzards", "WinterRisk");
         Hazard(Monsoon, "monsoon", "Monsoon", "DaysOfRain");
         Hazard(Dust, "dust", "Dust", "BlowIn");
@@ -105,6 +111,7 @@ internal sealed class WeatherPanel
                 Add(Wind, change > 0 ? "breeze" : "frost", L(change > 0 ? "SummerWind" : "WinterWind"), L("Stronger"));
         }
         if (seasonal && year is { SeasonalRainDisabled: false } &&
+            WeatherTab.HasDistinctSeasons(tile, year, out _, out _) &&
             TileWeatherReadout.TryEvaluate(tile, tile.Tile, out var preview) && preview.Rain is RainPreviewKind.ModerateSeasonal or RainPreviewKind.StrongSeasonal)
             Add(WetAndDrySeasons, "sun", L("WetSummer"), L("DryWinter"));
         if (low < 0) Add(Summary, "frost", L("Freezes"), L("EvenDay"));

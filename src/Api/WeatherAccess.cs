@@ -19,7 +19,7 @@ public enum WeatherSection
     Quarters = 5,
     /// <summary>Seasonal storm guidance, the local outlook and typhoon passages.</summary>
     Storms = 6,
-    /// <summary>Heat waves, cold snaps and the yearly range.</summary>
+    /// <summary>Heat waves, cold snaps, volcanic winters and the yearly range.</summary>
     TemperatureExtremes = 7,
 }
 

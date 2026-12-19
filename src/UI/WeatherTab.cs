@@ -58,6 +58,22 @@ internal sealed class WeatherTab : WITab
 
     private bool Comparing => pinned.Valid && pinned != SelPlanetTile;
 
+    internal static bool HasDistinctSeasons(PlanetTile tile, RainYear? year, out double wet, out double dry)
+    {
+        wet = dry = 0;
+        if (!LocalWeatherMod.Settings.RainActive || year?.SeasonalRainDisabled == true ||
+            year == null || !TileWeatherReadout.TryEvaluate(tile, tile.Tile, out var preview) ||
+            preview.Rain == RainPreviewKind.None)
+            return false;
+        // OffsetFromSeasonCycle crosses zero a quarter year after midwinter.
+        int start = ((int)Season.Winter.GetMiddleTwelfth(Find.WorldGrid.LongLatOf(tile).y) + 3) % 12;
+        if (RainText.Half(year, start) is not double warm || RainText.Half(year, start + 6) is not double cool)
+            return false;
+        wet = warm;
+        dry = cool;
+        return RainText.Distinct(wet, dry);
+    }
+
     internal static string Seasons(PlanetTile tile, RainYear? year)
     {
         if (!LocalWeatherMod.Settings.RainActive || year?.SeasonalRainDisabled == true)
@@ -128,16 +144,15 @@ internal sealed class WeatherTab : WITab
         internal string? Locks()
         {
             if (WeatherInformation.Rule == null) return null;
-            string? text = null;
+            var seen = new System.Collections.Generic.List<string>();
             for (var part = WeatherSection.Summary; part <= WeatherSection.TemperatureExtremes; part++)
             {
                 var access = WeatherInformation.Ask(tile, part);
                 if (access.Kind != WeatherAccessKind.Locked) continue;
                 string message = WeatherInformation.Reason(access);
-                if (text == null) text = message;
-                else if (!text.Contains(message)) text += "\n" + message;
+                if (!seen.Contains(message)) seen.Add(message);
             }
-            return text;
+            return seen.Count == 0 ? null : string.Join("\n", seen);
         }
 
         private string[]? rows;
@@ -272,7 +287,7 @@ internal sealed class WeatherTab : WITab
             Widgets.Label(new Rect(x, 4, available, 32), site.Title);
             Text.Font = GameFont.Small;
             string subtitle = role == null ? site.Subtitle : $"{role.Translate()}   ·   {site.Subtitle}";
-            Widgets.Label(new Rect(x, 34, column, 25), subtitle);
+            Widgets.Label(new Rect(x, 34, available, 25), subtitle);
             Rect header = new(x, 4, available, 54);
             if (Mouse.IsOver(header)) TooltipHandler.TipRegion(header, site.HeaderTip());
         }

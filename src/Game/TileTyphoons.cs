@@ -91,6 +91,7 @@ internal static class TileTyphoons
     internal static List<(Vector2 LongLat, float Strength, float Eye)> Centres(long now)
     {
         List<(Vector2, float, float)> result = [];
+        if (StormStagePatch.HasOtherOwner()) return result;
         if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)) return result;
         var calendar = CalendarFor(world, surface);
         var saved = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);

@@ -128,6 +128,9 @@ internal sealed class Climograph
 
     internal RainRange? Range(int q) => ranges[q];
 
+    internal static float? ConditionalLow(QuadrumTemperatureRange r) =>
+        r.ColdLow is float cold && r.VolcanicLow is float volcanic ? Math.Min(cold, volcanic) : r.ColdLow ?? r.VolcanicLow;
+
     internal Scale SharedScale(Climograph? other, bool showRanges = true, bool otherRanges = true)
     {
         float low = 0, high = 0;
@@ -150,7 +153,7 @@ internal sealed class Climograph
                 if (includeRanges && chart.Preview.Ranges is { } year)
                 {
                     var r = year[q];
-                    low = Math.Min(low, (r.ColdLow ?? r.OrdinaryLow) - 1);
+                    low = Math.Min(low, (ConditionalLow(r) ?? r.OrdinaryLow) - 1);
                     high = Math.Max(high, (r.HeatHigh ?? r.OrdinaryHigh) + 1);
                 }
                 double peak = chart.bars[q]?.Total ?? 0;
@@ -247,7 +250,7 @@ internal sealed class Climograph
             Color pale = new(1f, .94f, .75f);
             float top = Y(r.OrdinaryHigh), bottom = Y(r.OrdinaryLow);
             if (r.HeatHigh is float hot) Segment(Y(hot), top, pale);
-            if (r.ColdLow is float cold) Segment(bottom, Y(cold), pale);
+            if (ConditionalLow(r) is float cold) Segment(bottom, Y(cold), pale);
             Segment(top, bottom, Gold);
 
             void Segment(float a, float b, Color color)

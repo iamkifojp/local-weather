@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 20 December 2026 · [11i-2 review fixes](IMPLEMENTATION_PLAN.md#review-11i2): volcanic winter lows now extend the lower climograph whisker like cold snaps (with shared axis scaling and updated legend explanation). Fixed inland frontal rain wording, typhoon season copy, negative-zero daytime ranges, multi-colony typhoon sign labels, wet/dry card consistency with the 5-point rule, sky-sign suppression during Eclipse/darkness conditions, exact lock-reason deduplication, header subtitle clearance, and `TileTyphoons.Centres` owner guard. Pruned dead English keys. Release build (0 warnings, 0 errors), English XML, and 13,820 pure climate checks passed. In-game confirmation deferred until after Task 13.
+
 - 20 December 2026 · Centered each Weather tab icon and its labels together, including when a nearby caption wraps. Release build passed.
 
 - 20 December 2026 · The Weather tab now puts the chart above two rows of local weather icons. Typical daytime temperatures replace the detailed tables. Whiskers and markers line up with the bars. Solid blue and light grey show usual rain and snow, with translucent extensions for extra precipitation from storms. Release build and English XML passed. The owner reviewed single and pinned starting sites.

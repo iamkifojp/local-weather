@@ -44,13 +44,15 @@
 
   <LocalWeather_PanelLongRain>Long rains</LocalWeather_PanelLongRain>
   <LocalWeather_PanelSeaRain>Can blow in from the sea</LocalWeather_PanelSeaRain>
+  <LocalWeather_PanelPassingFronts>From passing fronts</LocalWeather_PanelPassingFronts>
   <LocalWeather_PanelHeavySnow>Heavy snow</LocalWeather_PanelHeavySnow>
   <LocalWeather_PanelColdMonths>In colder months</LocalWeather_PanelColdMonths>
   <LocalWeather_PanelThunder>Thunderstorms</LocalWeather_PanelThunder>
   <LocalWeather_PanelAllYear>Afternoons year-round</LocalWeather_PanelAllYear>
   <LocalWeather_PanelHumid>On humid afternoons</LocalWeather_PanelHumid>
   <LocalWeather_PanelTyphoons>Typhoons</LocalWeather_PanelTyphoons>
-  <LocalWeather_PanelSummerRisk>Possible in summer</LocalWeather_PanelSummerRisk>
+  <LocalWeather_PanelTyphoonSeason>Late summer and autumn</LocalWeather_PanelTyphoonSeason>
+  <LocalWeather_PanelWarmSeas>From warm seas</LocalWeather_PanelWarmSeas>
   <LocalWeather_PanelBlizzards>Blizzards</LocalWeather_PanelBlizzards>
   <LocalWeather_PanelWinterRisk>Possible in winter</LocalWeather_PanelWinterRisk>
   <LocalWeather_PanelMonsoon>Monsoon rain</LocalWeather_PanelMonsoon>

@@ -94,6 +94,7 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_ThunderWarm>Thunderstorms can build on warm, humid afternoons.</LocalWeather_ThunderWarm>
   <LocalWeather_MonsoonSeason>Monsoon rains can last for days in the wet season.</LocalWeather_MonsoonSeason>
   <LocalWeather_MarineFronts>Winds from the sea can bring long spells of rain.</LocalWeather_MarineFronts>
+  <LocalWeather_LandFronts>Passing fronts can bring long spells of rain.</LocalWeather_LandFronts>
   <LocalWeather_SnowCoast>In cold weather, winds off the sea can bring snow showers.</LocalWeather_SnowCoast>
   <LocalWeather_InlandSnow>Heavy snow can fall in the colder months.</LocalWeather_InlandSnow>
   <LocalWeather_InlandBlizzard>Winter storms can bring heavy snow and sometimes end in a blizzard.</LocalWeather_InlandBlizzard>
@@ -101,7 +102,7 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_LightningFires>Dry lightning can start fires in hot weather.</LocalWeather_LightningFires>
   <LocalWeather_DesertWind>Winds from the desert can bring dust storms.</LocalWeather_DesertWind>
   <LocalWeather_ClearSpells>The rain shadow favours long clear spells.</LocalWeather_ClearSpells>
-  <LocalWeather_WarmSeas>In summer, typhoons can reach this coast from warm seas.</LocalWeather_WarmSeas>
+  <LocalWeather_WarmSeas>Typhoons from warm seas can reach this coast.</LocalWeather_WarmSeas>
   <LocalWeather_LocalOutlook>Local outlook through tomorrow</LocalWeather_LocalOutlook>
   <LocalWeather_StormBlocked>Local conditions are overriding the regional forecast.</LocalWeather_StormBlocked>
   <LocalWeather_StormNow>Now · {0}</LocalWeather_StormNow>
@@ -211,22 +212,13 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_Steady>No distinct wet and dry seasons</LocalWeather_Steady>
   <LocalWeather_Unknown>Wet and dry seasons uncertain</LocalWeather_Unknown>
   <LocalWeather_Contrast>Wet half {0}% · dry half {1}%</LocalWeather_Contrast>
-  <LocalWeather_Threshold>Wet and dry seasons are distinct when seasonal rain is active and the warmer half of the year has at least five percentage points more rain time than the cooler half.</LocalWeather_Threshold>
   <LocalWeather_MoreRain>Selected site has more rain overall ({0}% vs {1}%).</LocalWeather_MoreRain>
   <LocalWeather_LessRain>Selected site has less rain overall ({0}% vs {1}%).</LocalWeather_LessRain>
   <LocalWeather_SameRain>Both sites average about {0}% rain time.</LocalWeather_SameRain>
   <LocalWeather_Day>Day</LocalWeather_Day>
   <LocalWeather_Night>Night</LocalWeather_Night>
   <LocalWeather_RainShare>Rain</LocalWeather_RainShare>
-  <LocalWeather_DayNight>Day {0} · Night {1}</LocalWeather_DayNight>
-  <LocalWeather_NoRanges>Temperature ranges unavailable</LocalWeather_NoRanges>
-  <LocalWeather_FixedTemperature>Fixed outdoor temperature · {0}</LocalWeather_FixedTemperature>
-  <LocalWeather_Ranges>Outdoor temperature ranges</LocalWeather_Ranges>
-  <LocalWeather_Ordinary>Usually {0} to {1}</LocalWeather_Ordinary>
-  <LocalWeather_ColdLow>Cold snap low {0}</LocalWeather_ColdLow>
-  <LocalWeather_HeatHigh>Heat wave high {0}</LocalWeather_HeatHigh>
-  <LocalWeather_VolcanicLow>Volcanic winter low {0}</LocalWeather_VolcanicLow>
-  <LocalWeather_RangeExplanation>Gold bars span the lowest and highest temperatures sampled over 20 years without events. Pale ends show how much farther a single heat wave or cold snap could reach. These estimates give no dates or odds. Overlapping events can push temperatures farther.</LocalWeather_RangeExplanation>
+  <LocalWeather_RangeExplanation>Gold bars span the lowest and highest temperatures sampled over 20 years without events. Pale ends show how much farther a single heat wave, cold snap or volcanic winter could reach. These estimates give no dates or odds. Overlapping events can push temperatures farther.</LocalWeather_RangeExplanation>
   <LocalWeather_SnowShare>Snow</LocalWeather_SnowShare>
   <LocalWeather_ChartTip>Blue shows time spent raining. Grey shows time spent snowing, including blizzards. The full bar shows how often either falls. Lines show average temperatures from 06:00 to 18:00 local time and overnight. The pale grid line marks freezing.</LocalWeather_ChartTip>
   <LocalWeather_ChartStorms>Darker sections show extra rain or snow from regional storms. A storm can also replace other precipitation.</LocalWeather_ChartStorms>

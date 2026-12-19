@@ -7,40 +7,8 @@ namespace PlanetsmithLocalWeather;
 internal sealed class TemperaturePreview
 {
     internal readonly TemperatureWhiskers? Ranges;
-    internal readonly string Summary;
-    internal readonly string? Tip;
 
-    internal TemperaturePreview(PlanetTile tile, int start)
-    {
-        Ranges = Sample(tile, start);
-        if (Ranges is not { } year)
-        {
-            Summary = "LocalWeather_NoRanges".Translate();
-            return;
-        }
-        if (year.IsFixed)
-        {
-            Summary = "LocalWeather_FixedTemperature".Translate(Format(year[0].OrdinaryLow));
-            return;
-        }
-
-        Summary = "LocalWeather_Ranges".Translate();
-        Tip = "LocalWeather_RangeExplanation".Translate();
-        for (int q = 0; q < 4; q++)
-        {
-            string label = QuadrumUtility.QuadrumsInChronologicalOrder[q].LabelShort();
-            var r = year[q];
-            Summary += $"\n{label}  " + "LocalWeather_Ordinary".Translate(Format(r.OrdinaryLow), Format(r.OrdinaryHigh));
-            if (r.ColdLow is float low && Format(low) != Format(r.OrdinaryLow))
-                Summary += " · " + "LocalWeather_ColdLow".Translate(Format(low));
-            if (r.HeatHigh is float high && Format(high) != Format(r.OrdinaryHigh))
-                Summary += " · " + "LocalWeather_HeatHigh".Translate(Format(high));
-            if (r.VolcanicLow is float volcanic)
-                Tip += $"\n{label}  " + "LocalWeather_VolcanicLow".Translate(Format(volcanic));
-        }
-
-        static string Format(float t) => t.ToStringTemperature("F1");
-    }
+    internal TemperaturePreview(PlanetTile tile, int start) => Ranges = Sample(tile, start);
 
     private static TemperatureWhiskers? Sample(PlanetTile tile, int start)
     {

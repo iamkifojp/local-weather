@@ -104,7 +104,7 @@ internal static class TyphoonNotice
         var result = coast ? TyphoonSigns.Swells : TyphoonSigns.None;
         var weather = map.weatherManager;
         if (weather.RainRate > 0f || weather.SnowRate > 0f || ObscuresSky(weather.curWeather) ||
-            weather.TransitionLerpFactor < 1f && ObscuresSky(weather.lastWeather))
+            weather.TransitionLerpFactor < 1f && ObscuresSky(weather.lastWeather) || SkyDarkened(map))
             return result;
 
         // Bracket the game's daylight-to-dusk crossing at this latitude and season.
@@ -115,6 +115,18 @@ internal static class TyphoonNotice
         if (GenCelestial.IsDaytime(GenCelestial.CelestialSunGlow(map, now)))
             result |= TyphoonSigns.Cirrus;
         return result;
+    }
+
+    private static bool SkyDarkened(Map map)
+    {
+        var manager = map.gameConditionManager;
+        if (manager == null) return false;
+        if (ModsConfig.AnomalyActive && manager.BrightnessChanging) return true;
+        foreach (var condition in manager.ActiveConditions)
+            if (condition.def == GameConditionDefOf.Eclipse ||
+                condition.def.defName is "UnnaturalDarkness" or "DeathPall")
+                return true;
+        return false;
     }
 
     private static bool ObscuresSky(WeatherDef weather) =>

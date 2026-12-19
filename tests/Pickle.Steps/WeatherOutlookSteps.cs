@@ -119,13 +119,15 @@ public static partial class LandingAndWeatherSteps
                     {
                         var (day, night, _) = chart.Values(q);
                         ctx.Assert(!tips[q].Contains(Unit(day, "F1")) && !tips[q].Contains(Unit(night, "F1")), tips[q]);
+                        ctx.Assert(chart.Preview.Ranges is { IsFixed: false } whiskers, "Expected non-fixed temperature ranges");
                         var r = chart.Preview.Ranges!.Value[q];
-                        ctx.Assert(chart.Preview.Summary.Contains(Unit(r.OrdinaryLow, "F1")) &&
-                            chart.Preview.Summary.Contains(Unit(r.OrdinaryHigh, "F1")), chart.Preview.Summary);
+                        ctx.Assert(r.VolcanicLow is float volcanic && volcanic < r.OrdinaryLow, $"Missing volcanic winter low at {q}: {r}");
+                        ctx.Assert(axes.Low <= (Climograph.ConditionalLow(r) ?? r.OrdinaryLow) &&
+                            axes.Low + 4 * axes.Step >= (r.HeatHigh ?? r.OrdinaryHigh), $"Axis did not fit whiskers at {q}: {axes} / {r}");
                     }
                 }
                 ctx.Assert(left.Values(0).Day < right.Values(0).Day, "Selected and pinned sites reversed");
-                Log.Message($"[Weather review] {scale} {mode} {axes} selected {left.Preview.Summary} pinned {right.Preview.Summary}");
+                Log.Message($"[Weather review] {scale} {mode} {axes}");
                 foreach (int y in new[] { 0, 360, 570 })
                 {
                     scroll.SetValue(tab, new Vector2(0, y));

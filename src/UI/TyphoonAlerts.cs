@@ -30,7 +30,7 @@ internal sealed class Alert_TyphoonSigns : Alert
 internal sealed class TyphoonAlertRows
 {
     private readonly List<GlobalTargetInfo> targets = [];
-    private readonly List<string> labels = [], details = [];
+    private readonly List<string> labels = [], details = [], colonies = [];
     internal string Label => string.Join("\n", labels);
     internal string Explanation => string.Join("\n\n", details);
 
@@ -39,6 +39,7 @@ internal sealed class TyphoonAlertRows
         labels.Clear();
         details.Clear();
         targets.Clear();
+        colonies.Clear();
         if (Current.ProgramState != ProgramState.Playing) return false;
         foreach (var map in Find.Maps)
         {
@@ -50,6 +51,9 @@ internal sealed class TyphoonAlertRows
             else continue;
             targets.Add(new GlobalTargetInfo(map.Center, map));
         }
+        if (!critical && labels.Count > 1)
+            for (int i = 0; i < labels.Count; i++)
+                labels[i] = $"{colonies[i]} · {labels[i]}";
         return AlertReport.CulpritsAre(targets);
     }
 
@@ -74,7 +78,9 @@ internal sealed class TyphoonAlertRows
         if ((signs & TyphoonSigns.Cirrus) != 0) visible.Add("LocalWeather_Cirrus".Translate());
         if ((signs & TyphoonSigns.Sunset) != 0) visible.Add("LocalWeather_RedSunset".Translate());
         string line = string.Join(" · ", visible);
+        string colony = map.Parent.LabelCap;
+        colonies.Add(colony);
         labels.Add(line);
-        details.Add(map.Parent.LabelCap + "\n" + line);
+        details.Add(colony + "\n" + line);
     }
 }
