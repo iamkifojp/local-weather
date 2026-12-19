@@ -446,9 +446,7 @@ public static class HoldoutConfirmSteps
                         if (e.Type == StormType.Squall) squallEpisodes.Add(e);
                         if (hasInputs && e.Type is StormType.Monsoon or StormType.Marine)
                         {
-                            float phase = TileWindFactor.SummerPhaseAt(tile, (int)e.Start, out bool hasSeason);
-                            bool cooling = hasSeason && TileWindFactor.SummerPhaseAt(tile, (int)e.Start - GenDate.TicksPerDay, out _) > phase;
-                            float fChance = StormFlood.Chance(e.Type, inputs, phase, hasSeason, cooling, e.Strength);
+                            float fChance = RiverFlood.ChanceAt(tile, e.Type, e.Strength, (int)e.Start);
                             bool floods = StormFlood.Floods(e.Id, fChance);
                             if (e.Type == StormType.Monsoon) { monsoonCount++; if (floods) monsoonFloods++; }
                             else { marineCount++; if (floods) marineFloods++; }
@@ -481,7 +479,7 @@ public static class HoldoutConfirmSteps
                     tySeasons[sk]++;
                     if (hasInputs)
                     {
-                        float fChance = StormFlood.Chance(StormType.Typhoon, inputs, 0f, false, false, p.Strength);
+                        float fChance = RiverFlood.ChanceAt(tile, StormType.Typhoon, p.Strength, (int)p.Arrival);
                         if (StormFlood.Floods(p.Id, fChance)) typhoonFloods++;
                     }
                 }
@@ -551,9 +549,13 @@ public static class HoldoutConfirmSteps
                         PerYear = scSpawns / (double)ConfirmYearCount,
                         Tiers = scTiers,
                     },
+                    // Pre-eligibility calendar rolls only: live RiverFlood.Tick/CanStart checks (peak-stage liquid rain,
+                    // outdoor temp >= -7 C, open riverbank, no active flood, no incident blocker) are not simulated here.
                     Flooding = new
                     {
                         HasRiver = hasRiver,
+                        OdysseyActive = ModsConfig.OdysseyActive,
+                        PreEligibilityOnly = true,
                         SeasonDatesOf12 = floodSeasonCounts,
                         MonsoonEpisodes = monsoonCount,
                         MonsoonFloods20y = monsoonFloods,
@@ -561,7 +563,7 @@ public static class HoldoutConfirmSteps
                         MarineFloods20y = marineFloods,
                         TyphoonPassages = passes.Length,
                         TyphoonFloods20y = typhoonFloods,
-                        TotalStormFloodsPerYear = (monsoonFloods + marineFloods + typhoonFloods) / (double)ConfirmYearCount,
+                        TheoreticalFloodRollsPerYear = (monsoonFloods + marineFloods + typhoonFloods) / (double)ConfirmYearCount,
                     },
                 });
             }
@@ -589,7 +591,7 @@ public static class HoldoutConfirmSteps
             ("36-44 east", 36f, 44f),
         ];
         var coastTiles = belts.ToDictionary(b => b.Name, _ => new List<int>());
-        int scEligibleActual = 0, scEligibleFlat = 0, totalSettleable = 0;
+        int scEligibleActual = 0, scEligibleFlat = 0, totalSettleable = 0, evaluatedLand = 0;
         var scSampleTiles = new List<(int TileId, float Potential)>();
 
         for (int i = 0; i < surface.TilesCount; i++)
@@ -602,6 +604,7 @@ public static class HoldoutConfirmSteps
 
             if (i % 4 == 0 && TileStormReader.TryRead(tile, out var inputs, out _))
             {
+                evaluatedLand++;
                 float absBelt = MathF.Abs(inputs.Belt);
                 if (inputs.EastOcean == true && inputs.Inland < 0.25f)
                 {
@@ -686,17 +689,18 @@ public static class HoldoutConfirmSteps
         }
         finally { ScheduledWeather.ExtendedTrial = prevExt; }
 
-        int scannedLand = (totalSettleable + 3) / 4;
         return new
         {
             EastCoastTyphoons = coastSummary,
             SupercellWorld = new
             {
-                ScannedEvery4thLand = scannedLand,
+                TotalSettleableLand = totalSettleable,
+                ScannedEvery4thLand = evaluatedLand,
+                DenominatorIsExact = true,
                 EligibleFlatCount = scEligibleFlat,
-                EligibleFlatSharePct = scannedLand > 0 ? 100.0 * scEligibleFlat / scannedLand : 0.0,
+                EligibleFlatSharePct = evaluatedLand > 0 ? 100.0 * scEligibleFlat / evaluatedLand : 0.0,
                 EligibleActualCount = scEligibleActual,
-                EligibleActualSharePct = scannedLand > 0 ? 100.0 * scEligibleActual / scannedLand : 0.0,
+                EligibleActualSharePct = evaluatedLand > 0 ? 100.0 * scEligibleActual / evaluatedLand : 0.0,
                 EvaluatedTiles = scSampled,
                 TotalSpawns20y = scSpawns,
                 MeanPerYearOnEligible = scSampled > 0 ? scSpawns / (scSampled * (double)ConfirmYearCount) : 0.0,
@@ -779,7 +783,7 @@ public static class HoldoutConfirmSteps
                 manager.curWeatherAge++;
                 decider.WeatherDeciderTick();
                 WeatherDef now = manager.curWeather;
-                if (trial)
+                if (trial && i >= 0)
                 {
                     StormSegment? live = ScheduledWeather.Current(map);
                     if (live is { } s && s.Start == GenTicks.TicksAbs)
@@ -797,7 +801,7 @@ public static class HoldoutConfirmSteps
                         }
                         else exposure.Entries.Add(expected);
                     }
-                    if (seed == 5122 && i % 2500 == 0)
+                    if (i % GenDate.TicksPerHour == 0)
                     {
                         StormSegment? fresh = ScheduledWeather.SegmentAt(map.Tile, GenTicks.TicksAbs);
                         if (live?.Episode != fresh?.Episode || live?.Stage != fresh?.Stage || live?.End != fresh?.End) wrong++;
@@ -936,6 +940,9 @@ public static class HoldoutConfirmSteps
                     WinterThunderStarts = exposure.WinterStarts,
                     ColdestThunderC = float.IsFinite(exposure.ColdestThunder) ? exposure.ColdestThunder : (float?)null,
                     DarkDaylightPct = exposure.Daylight > 0 ? 100.0 * exposure.Dark / exposure.Daylight : (double?)null,
+                    StageWindowYears = seeds * years,
+                    IncludesBurnIn = false,
+                    CalendarCheckedSeeds = trialOn ? seeds : 0,
                     StageStarts = attempts,
                     StageMissed = vetoes,
                     UnexpectedMissed = unexpected,

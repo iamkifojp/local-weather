@@ -11,6 +11,8 @@ Zero retuning performed after opening this world.
 **Notable holdout observations (not tuning failures):**
 - Role `4a` (tile `129559`) biome differs by DLC: `Scarlands` on `all-dlcs` vs `TemperateForest` on `core`.
 
+Core substitutes the ordinary arm only for roles with zero recorded passages in years 21–35. The tables below distinguish measured arms from these substitutions.
+
 ## 1. Locked nine roles (deterministic frozen 11a-3 discovery)
 
 Land tiles: `152517`, eligible common: `139559`, southern selected: **`3`** (all 9 naturally placed; zero forced south).
@@ -64,6 +66,8 @@ Land tiles: `152517`, eligible common: `139559`, southern selected: **`3`** (all
 
 Three disjoint 5-year blocks (years 21–35, seeds `5122–5124`, 15-day lead-in each). Tolerance: **±5.00 pp inclusive** on liquid rain for all 9 roles and frozen/snow time for `4a` & `4b`.
 
+Stage counts include three 15-day lead-ins (15.75 years total). Hourly calendar checks cover only seed `5122`, including its lead-in.
+
 | Code | Arm | Est R% | Meas R% | R Err (pp) | Est S% | Meas S% | S Err (pp) | Range (in/15y) | Dry/Wet max (h) | Thunder (winter) | Coldest Th (°C) | Missed / starts (unexp) | 1y Play W% / F% / Fire% |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|---|---|---|---|
 | `1` | `off` | 25.88 | 25.82 | -0.06 | 0.00 | 0.00 | +0.00 | 19.0–32.6 (8/15) | 552 / 144 | 73 (0) | 21.1 | 0/0 (0) | — |
@@ -98,6 +102,8 @@ Three disjoint 5-year blocks (years 21–35, seeds `5122–5124`, 15-day lead-in
 
 Three disjoint 5-year blocks (years 21–35, seeds `5122–5124`, 15-day lead-in each). Tolerance: **±5.00 pp inclusive** on liquid rain for all 9 roles and frozen/snow time for `4a` & `4b`.
 
+Stage counts include three 15-day lead-ins (15.75 years total). Hourly calendar checks cover only seed `5122`, including its lead-in.
+
 | Code | Arm | Est R% | Meas R% | R Err (pp) | Est S% | Meas S% | S Err (pp) | Range (in/15y) | Dry/Wet max (h) | Thunder (winter) | Coldest Th (°C) | Missed / starts (unexp) | 1y Play W% / F% / Fire% |
 |---|---|---:|---:|---:|---:|---:|---:|---|---|---|---|---|---|
 | `1` | `off` | 24.82 | 27.30 | +2.48 | 0.00 | 0.00 | +0.00 | 17.8–34.3 (12/15) | 495 / 143 | 72 (0) | 19.3 | 0/0 (0) | — |
@@ -130,7 +136,9 @@ Three disjoint 5-year blocks (years 21–35, seeds `5122–5124`, 15-day lead-in
 
 ## 5. Regional climate (11b), flooding (11f), typhoons & tornadoes (11g, 20 years)
 
-| Code | River | 11b families (Spr / Sum / Aut / Win) | Flood season dates (/12) | Est storm floods/y (M / Ma / T) | Typhoons 20y (cores, eyes, maxStr) | Typhoon tornadoes `250×250` (20y, max/core) | Supercell pot (actual / flat) | Squalls 20y → SC spawns (tiers T0–T3) |
+Flood rolls use episode starts or typhoon arrivals before live eligibility checks. Parentheses give 20-year counts for monsoon, marine and typhoon rolls. Odyssey requires a river, so roles 3 and 4a cannot flood. Even on rivers, peak timing, active rain, temperature, open banks and incident restrictions can change the outcome.
+
+| Code | River | 11b families (Spr / Sum / Aut / Win) | Flood season dates (/12) | Theoretical flood rolls/y (M / Ma / T) | Typhoons 20y (cores, eyes, maxStr) | Typhoon tornadoes `250×250` (20y, max/core) | Supercell pot (actual / flat) | Squalls 20y → SC spawns (tiers T0–T3) |
 |---|---|---|---|---|---|---|---|---|
 | `1` | No | Thunder / Thunder / Thunder / Thunder | Unexplained:12 | 0.00 (0/0/0) | 0 (0, 0, 0.00) | 0 (max 0) | 0.000 / 0.000 | 0 → 0 (0/0/0/0) |
 | `2` | Yes | Thunder / Thunder, Monsoon / Thunder / — | Closed:7, RainySeason:5 | 1.10 (19/0/3) | 6 (0, 0, 0.30) | 0 (max 0) | 0.000 / 0.000 | 0 → 0 (0/0/0/0) |
@@ -144,14 +152,16 @@ Three disjoint 5-year blocks (years 21–35, seeds `5122–5124`, 15-day lead-in
 
 ### World east-coast typhoon & supercell census (`local-weather-11-confirm`)
 
-| Belt (east coast) | Pool (every 4th land) | Evaluated tiles | Passages/y | Cores/y | Typhoon tornadoes `250×250`/y | Mean tornadoes/core |
+| Belt (east coast) | Pool (tile ID divisible by 4) | Evaluated tiles | Passages/y | Cores/y | Typhoon tornadoes `250×250`/y | Mean tornadoes/core |
 |---|---:|---:|---:|---:|---:|---:|
 | 8-20 east | 178 | 40 | 0.46 | 0.03 | 0.08 | 2.42 |
 | 20-30 east | 107 | 40 | 0.53 | 0.12 | 0.51 | 4.14 |
 | 30-36 east | 55 | 40 | 0.34 | 0.13 | 0.49 | 3.74 |
 | 36-44 east | 74 | 40 | 0.09 | 0.01 | 0.03 | 2.88 |
 
-Supercell world scan (every 4th settleable land tile, `n=36186`): flat upper bound `3676` (`10.16%`), actual hilliness `2925` (`8.08%`). On `50` sampled eligible tiles over 20 years: `111` spawns (`0.111/y` mean, `0.45/y` max, `14.4%` peak T3).
+The original capture estimated the sample size from one quarter of settleable land. It did not count successful reads for tile IDs divisible by four. Both shares are approximate.
+
+Supercell scan (settleable land, tile ID divisible by 4, `n≈36186`) found `3676` eligible under flat terrain (`10.16%`) and `2925` with actual hilliness (`8.08%`). On `50` sampled eligible tiles over 20 years, the calendar yielded `111` potential spawns (`0.111/y` mean, `0.45/y` max, `14.4%` peak T3).
 
 ## 6. Gate A temperature incidents (Round 3 replay across 9 confirmed histories)
 
@@ -159,21 +169,21 @@ World settleable volatility census (`all-dlcs`, `n=151803`): calm `<0.75×` = **
 
 | Code | m | Heat / Cold / Vol (°C) | Window | Elig h | Starts n (36 / 84) | 36 h date % (own) | 84 h date % | 36 h raw % | 84 h raw % | Beat-by 36 / 84 (°C) | 84 h peak (°C) | Vol trough (°C) | Cold+Vol stack (°C) |
 |---|---:|---|---|---:|---|---:|---:|---:|---:|---|---:|---:|---:|
-| `1` | 0.40 | +4.0 / 4.7 / -1.7 | `H1` | 1440 | 28765 / 28717 | 95.3 (96.9) | 100.0 | 93.9 | 99.4 | +1.5 / +2.0 | 52.6 | 19.6 | — |
-| `2` | 0.40 | +4.0 / 4.7 / -1.7 | `H1` | 1176 | 23485 / 23437 | 95.7 (94.2) | 100.0 | 93.0 | 98.4 | +1.4 / +2.0 | 44.6 | 8.8 | — |
-| `3` | 0.94 | +9.4 / 11.1 / -3.9 | `H1` | 174 | 3480 / 3480 | 94.6 (92.4) | 100.0 | 95.5 | 100.0 | +3.3 / +4.4 | 42.7 | -22.5 | — |
-| `3` | 0.94 | +9.4 / 11.1 / -3.9 | `C1` | 260 | 5200 / 5200 | 99.2 (99.2) | 100.0 | 97.8 | 99.9 | +5.2 / +6.5 | -21.8 | -22.5 | -25.6 |
-| `3` | 0.94 | +9.4 / 11.1 / -3.9 | `C2` | 260 | 5200 / 5200 | 99.4 (99.7) | 100.0 | 98.6 | 100.0 | +5.4 / +6.7 | -24.1 | -22.5 | -28.0 |
-| `4a` | 0.99 | +9.9 / 11.7 / -4.1 | `C1` | 338 | 6760 / 6760 | 99.0 (98.2) | 100.0 | 99.1 | 100.0 | +5.3 / +6.6 | -22.2 | -29.3 | -26.3 |
-| `4a` | 0.99 | +9.9 / 11.7 / -4.1 | `C2` | 338 | 6760 / 6760 | 99.2 (98.7) | 100.0 | 98.5 | 100.0 | +5.4 / +6.6 | -26.1 | -29.3 | -30.1 |
-| `4b` | 1.57 | +15.7 / 18.4 / -6.5 | `C1` | 200 | 4000 / 4000 | 99.5 (99.0) | 100.0 | 98.9 | 100.0 | +8.7 / +10.9 | -32.9 | -53.7 | -39.3 |
-| `4b` | 1.57 | +15.7 / 18.4 / -6.5 | `C2` | 200 | 3965 / 3917 | 99.8 (99.4) | 100.0 | 99.0 | 100.0 | +8.7 / +11.1 | -42.0 | -53.7 | -48.5 |
-| `5` | 0.77 | +7.7 / 9.0 / -3.2 | `H1` | 620 | 12400 / 12400 | 95.2 (96.6) | 100.0 | 93.1 | 99.3 | +2.7 / +3.6 | 51.2 | -11.7 | — |
-| `5` | 0.77 | +7.7 / 9.0 / -3.2 | `C1` | 642 | 12805 / 12757 | 99.4 (99.7) | 100.0 | 98.3 | 99.9 | +4.4 / +5.4 | -17.6 | -11.7 | -20.8 |
-| `6` | 0.65 | +6.5 / 7.6 / -2.7 | `H1` | 1104 | 22045 / 22009 | 95.6 (95.7) | 100.0 | 92.9 | 98.6 | +2.3 / +3.2 | 55.0 | 2.9 | — |
-| `7` | 0.40 | +4.0 / 4.7 / -1.7 | `H1` | 1440 | 28765 / 28717 | 95.3 (95.9) | 100.0 | 94.1 | 99.4 | +1.5 / +2.0 | 51.0 | 17.5 | — |
-| `8` | 0.65 | +6.5 / 7.6 / -2.7 | `H1` | 474 | 9480 / 9480 | 94.8 (94.8) | 100.0 | 95.4 | 99.9 | +2.2 / +3.0 | 41.5 | -2.3 | — |
-| `8` | 0.65 | +6.5 / 7.6 / -2.7 | `C1` | 474 | 9448 / 9400 | 99.5 (99.7) | 100.0 | 99.2 | 100.0 | +3.7 / +4.6 | -7.3 | -2.3 | -10.0 |
+| `1` | 0.40 | +4.0 / -4.7 / -1.7 | `H1` | 1440 | 28765 / 28717 | 95.3 (96.9) | 100.0 | 93.9 | 99.4 | +1.5 / +2.0 | 52.6 | 19.6 | — |
+| `2` | 0.40 | +4.0 / -4.7 / -1.7 | `H1` | 1176 | 23485 / 23437 | 95.7 (94.2) | 100.0 | 93.0 | 98.4 | +1.4 / +2.0 | 44.6 | 8.8 | — |
+| `3` | 0.94 | +9.4 / -11.1 / -3.9 | `H1` | 174 | 3480 / 3480 | 94.6 (92.4) | 100.0 | 95.5 | 100.0 | +3.3 / +4.4 | 42.7 | -22.5 | — |
+| `3` | 0.94 | +9.4 / -11.1 / -3.9 | `C1` | 260 | 5200 / 5200 | 99.2 (99.2) | 100.0 | 97.8 | 99.9 | +5.2 / +6.5 | -21.8 | -22.5 | -25.6 |
+| `3` | 0.94 | +9.4 / -11.1 / -3.9 | `C2` | 260 | 5200 / 5200 | 99.4 (99.7) | 100.0 | 98.6 | 100.0 | +5.4 / +6.7 | -24.1 | -22.5 | -28.0 |
+| `4a` | 0.99 | +9.9 / -11.7 / -4.1 | `C1` | 338 | 6760 / 6760 | 99.0 (98.2) | 100.0 | 99.1 | 100.0 | +5.3 / +6.6 | -22.2 | -29.3 | -26.3 |
+| `4a` | 0.99 | +9.9 / -11.7 / -4.1 | `C2` | 338 | 6760 / 6760 | 99.2 (98.7) | 100.0 | 98.5 | 100.0 | +5.4 / +6.6 | -26.1 | -29.3 | -30.1 |
+| `4b` | 1.57 | +15.7 / -18.4 / -6.5 | `C1` | 200 | 4000 / 4000 | 99.5 (99.0) | 100.0 | 98.9 | 100.0 | +8.7 / +10.9 | -32.9 | -53.7 | -39.3 |
+| `4b` | 1.57 | +15.7 / -18.4 / -6.5 | `C2` | 200 | 3965 / 3917 | 99.8 (99.4) | 100.0 | 99.0 | 100.0 | +8.7 / +11.1 | -42.0 | -53.7 | -48.5 |
+| `5` | 0.77 | +7.7 / -9.0 / -3.2 | `H1` | 620 | 12400 / 12400 | 95.2 (96.6) | 100.0 | 93.1 | 99.3 | +2.7 / +3.6 | 51.2 | -11.7 | — |
+| `5` | 0.77 | +7.7 / -9.0 / -3.2 | `C1` | 642 | 12805 / 12757 | 99.4 (99.7) | 100.0 | 98.3 | 99.9 | +4.4 / +5.4 | -17.6 | -11.7 | -20.8 |
+| `6` | 0.65 | +6.5 / -7.6 / -2.7 | `H1` | 1104 | 22045 / 22009 | 95.6 (95.7) | 100.0 | 92.9 | 98.6 | +2.3 / +3.2 | 55.0 | 2.9 | — |
+| `7` | 0.40 | +4.0 / -4.7 / -1.7 | `H1` | 1440 | 28765 / 28717 | 95.3 (95.9) | 100.0 | 94.1 | 99.4 | +1.5 / +2.0 | 51.0 | 17.5 | — |
+| `8` | 0.65 | +6.5 / -7.6 / -2.7 | `H1` | 474 | 9480 / 9480 | 94.8 (94.8) | 100.0 | 95.4 | 99.9 | +2.2 / +3.0 | 41.5 | -2.3 | — |
+| `8` | 0.65 | +6.5 / -7.6 / -2.7 | `C1` | 474 | 9448 / 9400 | 99.5 (99.7) | 100.0 | 99.2 | 100.0 | +3.7 / +4.6 | -7.3 | -2.3 | -10.0 |
 
 ## 7. Settled temperature whiskers (`TemperatureRange.cs`, frozen at `8abd203`)
 

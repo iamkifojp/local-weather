@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · [Addressed the five 11h review findings](IMPLEMENTATION_PLAN.md#fixes-11h). Corrected cold offset signs and flood labels, tightened evidence validation and corrected census and stage counters for future runs. The Release build passed and analysis of the original captures recorded zero misses. [The report](docs/HOLDOUT_CONFIRMATION.md) documents the original sampling limits. Gate F awaits owner approval.
+
 - 19 December 2026 · [Codex reviewed Task 11h](IMPLEMENTATION_PLAN.md#review-11h) at `1d71528`. The saved rain and snow results meet the ±5 pp limits. Antigravity has five evidence corrections open before owner Gate F. Tuning remains frozen.
 
 - 19 December 2026 · Completed [Task 11h held-out confirmation](IMPLEMENTATION_PLAN.md#confirm-11h) on `local-weather-11-confirm` at frozen commit `8abd203` (`git diff 8abd203 -- src/` empty; all 11 trial switches off by default; zero retuning). All 5 final windowed runs passed (`pickle-kua0x4d5`, `pickle-1mdxt27d`, `pickle-5cubl8tp`, `pickle-om7gf3cn`, `pickle-bwur73r4`; init count `1` present / `0` absent). Zero misses across reload parity, Absent vs API-only exact parity (`0/0` ticks & starts), Gate A ±5 pp annual rain & cold-site snow, and Round 3 temperature incidents (`94.6–95.7%` heat / `99.0–99.8%` cold at 36 h, `100.0%` at 84 h). Honest zeros (`7` 0 typhoons, `8` 0 settled at moisture `1.09`, `4b` 0 supercells at potential `0.000`) and `4a` DLC biome difference (`Scarlands` vs `TemperateForest`) recorded in [docs/HOLDOUT_CONFIRMATION.md](docs/HOLDOUT_CONFIRMATION.md). Verified offline with `analyze_holdout_confirm.py`, `53` Python tests, and `13,820` climate checks. Handed to Codex for review; Gate F is the owner's decision.

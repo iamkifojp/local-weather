@@ -6,6 +6,7 @@ writes `.local/11h/holdout-analysis.json`, and generates `docs/HOLDOUT_CONFIRMAT
 """
 from __future__ import annotations
 
+from collections import Counter
 import json
 import math
 from pathlib import Path
@@ -36,6 +37,62 @@ def load_json(name: str):
     return json.loads((ROOT / name).read_text())
 
 
+def require_rows(label, rows, expected, key="Code"):
+    counts = Counter(row[key] for row in rows)
+    if counts != Counter(expected):
+        raise ValueError(f"{label} needs exactly one row per {key}. Found {dict(counts)}, expected {expected}")
+
+
+def validate_capture(profile, sites, disc, storms, play):
+    """Reject partial or mixed captures before indexing by role or calculating a verdict."""
+    require_rows("locked sites", sites["Sites"], ROLES)
+    tiles = {r["Code"]: r["TileId"] for r in sites["Sites"]}
+    if sites["WorldSeed"] != "local-weather-11-confirm" or sites["Coverage"] != 0.5:
+        raise ValueError("Wrong confirmation world")
+    for bundle in (disc, storms, play):
+        if (bundle["Profile"], bundle["WorldSeed"], bundle["Coverage"]) != (profile, sites["WorldSeed"], sites["Coverage"]):
+            raise ValueError(f"{profile} has a mismatched profile or world")
+    if profile == "core":
+        require_rows("Core biome parity", disc["CoreBiomeParity"], ROLES)
+    roles = storms["Comparison"]["Roles"]
+    for label, rows in (
+        ("storms", roles), ("reload", disc["ReloadParity"]["Roles"]),
+        ("reload sites", disc["ReloadParity"]["Sites"]), ("play", play["Year"]["Roles"]),
+        ("calendar", disc["StormsTyphoonsTornadoesFloods"]["Roles"]), ("whiskers", disc["Whiskers"]),
+    ):
+        require_rows(f"{profile} {label}", rows, ROLES)
+        for row in rows:
+            code = row["Code"]
+            if tiles[code] < 0 or row["TileId"] != tiles[code] or (label != "reload sites" and not row["Available"]):
+                raise ValueError(f"{profile} {label} role {code} unavailable or on the wrong tile")
+            if label == "play" and row["TotalTicks"] != 3_600_000:
+                raise ValueError(f"{profile} incomplete play year for {code}")
+
+    windows = set()
+    for role in roles:
+        label = f"{profile} storms role {role['Code']}"
+        require_rows(label, role["Arms"], ["off", "ordinary", "with_typhoons"], "Arm")
+        for arm in role["Arms"]:
+            name = arm["Arm"]
+            if arm.get("IdenticalToOrdinary"):
+                if not (profile == "core" and name == "with_typhoons"
+                        and role["TyphoonPassagesInYears21to35"] == arm["TyphoonPassagesInWindow"] == 0):
+                    raise ValueError(f"{label} invalid skipped arm {name}")
+                continue
+            if arm["YearCount"] != 15 or arm["TotalTicks"] != 54_000_000:
+                raise ValueError(f"{label} incomplete duration for {name}")
+            if name != "off":
+                if arm.get("StageWindowYears", 15) != 15:
+                    raise ValueError(f"{label} incomplete stage window for {name}")
+                windows.add((arm.get("IncludesBurnIn", True), arm.get("CalendarCheckedSeeds", 1)))
+    if windows == {(True, 1)}:
+        return ("Stage counts include three 15-day lead-ins (15.75 years total). "
+                "Hourly calendar checks cover only seed `5122`, including its lead-in.")
+    if windows == {(False, 3)}:
+        return "Stage counts and hourly calendar checks cover all 15 measured years, excluding lead-ins."
+    raise ValueError(f"{profile} inconsistent stage or calendar coverage")
+
+
 def reconstruct_solar(row: dict, factor: float) -> tuple[list[float], float]:
     solar = [7.0 * math.cos(math.tau * ((h + 0.5) / 24.0 + 0.32)) for h in range(24)]
     means = [0.0] * 8
@@ -51,18 +108,22 @@ def model_a(belt: float, inland: float) -> float:
     return (0.60 + 0.40 * inland) * (0.65 + 0.95 * min(1.0, max(0.0, (abs(belt) - 20.0) / 30.0)))
 
 
-def evaluate_baseline_parity(profile: str) -> tuple[list[dict], list[str]]:
+def evaluate_baseline_parity(profile: str, tiles: dict) -> tuple[list[dict], list[str]]:
     absent_bundle = load_json(f"absent-{profile}.json")
-    api_rows = {r["Code"]: r for r in load_json(f"api_only-{profile}.json")}
-    bal_rows = {r["Code"]: r for r in load_json(f"balanced_10g-{profile}.json")}
-    abs_rows = {r["Code"]: r for r in absent_bundle["Sites"]}
+
+    def index(arm, rows):
+        require_rows(f"{profile} {arm}", rows, ROLES)
+        for r in rows:
+            if (r["Arm"], r["Profile"], r["TileId"], r["YearCount"]) != (arm, profile, tiles[r["Code"]], 100):
+                raise ValueError(f"{profile} invalid {arm} control for {r['Code']}")
+        return {r["Code"]: r for r in rows}
+
+    api_rows = index("api_only", load_json(f"api_only-{profile}.json"))
+    bal_rows = index("balanced_10g", load_json(f"balanced_10g-{profile}.json"))
+    abs_rows = index("absent", absent_bundle["Sites"])
     misses = []
     out = []
     for code in ROLES:
-        if code not in abs_rows or code not in api_rows or code not in bal_rows:
-            out.append({"code": code, "available": False})
-            misses.append(f"[{profile}] Baseline parity unavailable for role `{code}`.")
-            continue
         a, p, b = abs_rows[code], api_rows[code], bal_rows[code]
         keys = set(a["WeatherTicks"]) | set(p["WeatherTicks"])
         max_tick_diff = max(abs(a["WeatherTicks"].get(k, 0) - p["WeatherTicks"].get(k, 0)) for k in keys)
@@ -105,8 +166,11 @@ def evaluate_baseline_parity(profile: str) -> tuple[list[dict], list[str]]:
     return out, misses
 
 
-def replay_temperature_incidents(profile: str) -> tuple[dict, list[str]]:
+def replay_temperature_incidents(profile: str, tiles: dict) -> tuple[dict, list[str]]:
     temp_rows = load_json(f"temperature-{profile}.json")
+    require_rows(f"{profile} temperatures", temp_rows, ROLES)
+    if any(r["TileId"] != tiles[r["Code"]] for r in temp_rows):
+        raise ValueError(f"{profile} temperature tile mismatch")
     rows_by_code = {r["Code"]: r for r in temp_rows}
     sites_prepared = {}
     solar_max_err = 0.0
@@ -197,7 +261,7 @@ def replay_temperature_incidents(profile: str) -> tuple[dict, list[str]]:
             "available": True,
             "multiplier": m,
             "heatOffset": heat_str,
-            "coldOffset": cold_str,
+            "coldOffset": -cold_str,
             "volcanicOffset": vol_str,
             "volcanicTroughMed": median(vol_troughs),
             "windows": window_summaries,
@@ -230,12 +294,17 @@ def main() -> None:
     all_misses: list[str] = []
     all_notes: list[str] = []
 
-    parity_all, m1 = evaluate_baseline_parity("all-dlcs")
-    parity_core, m2 = evaluate_baseline_parity("core")
+    coverage = {
+        "all-dlcs": validate_capture("all-dlcs", sites_bundle, disc_all, storms_all, play_all),
+        "core": validate_capture("core", sites_bundle, disc_core, storms_core, play_core),
+    }
+    tiles = {r["Code"]: r["TileId"] for r in sites_bundle["Sites"]}
+    parity_all, m1 = evaluate_baseline_parity("all-dlcs", tiles)
+    parity_core, m2 = evaluate_baseline_parity("core", tiles)
     all_misses.extend(m1 + m2)
 
-    inc_all, m3 = replay_temperature_incidents("all-dlcs")
-    inc_core, m4 = replay_temperature_incidents("core")
+    inc_all, m3 = replay_temperature_incidents("all-dlcs", tiles)
+    inc_core, m4 = replay_temperature_incidents("core", tiles)
     all_misses.extend(m3 + m4)
 
     # Check Core vs all-DLC biome differences
@@ -267,9 +336,9 @@ def main() -> None:
                 rpass = rerr is not None and abs(rerr) <= 5.0
                 spass = (code not in COLD_ROLES) or (serr is not None and abs(serr) <= 5.0)
                 if not rpass:
-                    all_misses.append(f"[{profile}] Gate A RAIN MISS on role `{code}` ({aname}): err={rerr:+.2f} pp (limit ±5.00 pp).")
+                    all_misses.append(f"[{profile}] Gate A RAIN MISS on role `{code}` ({aname}): err={fmt_signed(rerr)} pp (limit ±5.00 pp).")
                 if not spass:
-                    all_misses.append(f"[{profile}] Gate A SNOW MISS on role `{code}` ({aname}): err={serr:+.2f} pp (limit ±5.00 pp).")
+                    all_misses.append(f"[{profile}] Gate A SNOW MISS on role `{code}` ({aname}): err={fmt_signed(serr)} pp (limit ±5.00 pp).")
                 if arm["UnexpectedMissed"] > 0:
                     all_misses.append(f"[{profile}] Unexpected missed stage on role `{code}` ({aname}): {arm['UnexpectedMissed']}/{arm['StageStarts']}.")
                 if arm["CalendarWrong"] > 0:
@@ -310,6 +379,10 @@ def main() -> None:
         lines.append("**Notable holdout observations (not tuning failures):**")
         for n in all_notes:
             lines.append(f"- {n}")
+    lines.append("")
+
+    lines.append("Core substitutes the ordinary arm only for roles with zero recorded passages in years 21–35. "
+                 "The tables below distinguish measured arms from these substitutions.")
     lines.append("")
 
     # 1. Sites & Core parity
@@ -363,6 +436,8 @@ def main() -> None:
         lines.append("")
         lines.append("Three disjoint 5-year blocks (years 21–35, seeds `5122–5124`, 15-day lead-in each). Tolerance: **±5.00 pp inclusive** on liquid rain for all 9 roles and frozen/snow time for `4a` & `4b`.")
         lines.append("")
+        lines.append(coverage[prof])
+        lines.append("")
         lines.append("| Code | Arm | Est R% | Meas R% | R Err (pp) | Est S% | Meas S% | S Err (pp) | Range (in/15y) | Dry/Wet max (h) | Thunder (winter) | Coldest Th (°C) | Missed / starts (unexp) | 1y Play W% / F% / Fire% |")
         lines.append("|---|---|---:|---:|---:|---:|---:|---:|---|---|---|---|---|---|")
         for r in bundle["Comparison"]["Roles"]:
@@ -386,7 +461,12 @@ def main() -> None:
     lines.append("## 5. Regional climate (11b), flooding (11f), typhoons & tornadoes (11g, 20 years)")
     lines.append("")
     sttf_all = {r["Code"]: r for r in disc_all["StormsTyphoonsTornadoesFloods"]["Roles"]}
-    lines.append("| Code | River | 11b families (Spr / Sum / Aut / Win) | Flood season dates (/12) | Est storm floods/y (M / Ma / T) | Typhoons 20y (cores, eyes, maxStr) | Typhoon tornadoes `250×250` (20y, max/core) | Supercell pot (actual / flat) | Squalls 20y → SC spawns (tiers T0–T3) |")
+    lines.append("Flood rolls use episode starts or typhoon arrivals before live eligibility checks. "
+                 "Parentheses give 20-year counts for monsoon, marine and typhoon rolls. "
+                 "Odyssey requires a river, so roles 3 and 4a cannot flood. Even on rivers, peak timing, "
+                 "active rain, temperature, open banks and incident restrictions can change the outcome.")
+    lines.append("")
+    lines.append("| Code | River | 11b families (Spr / Sum / Aut / Win) | Flood season dates (/12) | Theoretical flood rolls/y (M / Ma / T) | Typhoons 20y (cores, eyes, maxStr) | Typhoon tornadoes `250×250` (20y, max/core) | Supercell pot (actual / flat) | Squalls 20y → SC spawns (tiers T0–T3) |")
     lines.append("|---|---|---|---|---|---|---|---|---|")
     for c in ROLES:
         r = sttf_all.get(c)
@@ -396,7 +476,8 @@ def main() -> None:
         seas = " / ".join(", ".join(s["Names"]) or "—" for s in r["Seasons11b"])
         fs = ", ".join(f"{k}:{v}" for k, v in sorted(r["Flooding"]["SeasonDatesOf12"].items()))
         fl = r["Flooding"]
-        f_str = f"{fl['TotalStormFloodsPerYear']:.2f} ({fl['MonsoonFloods20y']}/{fl['MarineFloods20y']}/{fl['TyphoonFloods20y']})"
+        rolls = fl["TheoreticalFloodRollsPerYear"] if "TheoreticalFloodRollsPerYear" in fl else fl["TotalStormFloodsPerYear"]
+        f_str = f"{rolls:.2f} ({fl['MonsoonFloods20y']}/{fl['MarineFloods20y']}/{fl['TyphoonFloods20y']})"
         ty = r["Typhoons20y"]
         ty_str = f"{ty['Passages']} ({ty['Cores']}, {ty['Eyes']}, {ty['MaxStrength']:.2f})"
         tn_str = f"{ty['Tornadoes250']} (max {ty['MaxTornadoesInOneCore']})"
@@ -410,13 +491,24 @@ def main() -> None:
     wc = disc_all["StormsTyphoonsTornadoesFloods"]["WorldCensus"]
     lines.append("### World east-coast typhoon & supercell census (`local-weather-11-confirm`)")
     lines.append("")
-    lines.append("| Belt (east coast) | Pool (every 4th land) | Evaluated tiles | Passages/y | Cores/y | Typhoon tornadoes `250×250`/y | Mean tornadoes/core |")
+    lines.append("| Belt (east coast) | Pool (tile ID divisible by 4) | Evaluated tiles | Passages/y | Cores/y | Typhoon tornadoes `250×250`/y | Mean tornadoes/core |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|")
     for b in wc["EastCoastTyphoons"]:
         lines.append(f"| {b['Belt']} | {b['PoolSampled']} | {b['EvaluatedTiles']} | {b['PassagesPerYear']:.2f} | {b['CoresPerYear']:.2f} | {b['Tornadoes250PerYear']:.2f} | {b['MeanTornadoesPerCore']:.2f} |")
     lines.append("")
     sw = wc["SupercellWorld"]
-    lines.append(f"Supercell world scan (every 4th settleable land tile, `n={sw['ScannedEvery4thLand']}`): flat upper bound `{sw['EligibleFlatCount']}` (`{sw['EligibleFlatSharePct']:.2f}%`), actual hilliness `{sw['EligibleActualCount']}` (`{sw['EligibleActualSharePct']:.2f}%`). On `{sw['EvaluatedTiles']}` sampled eligible tiles over 20 years: `{sw['TotalSpawns20y']}` spawns (`{sw['MeanPerYearOnEligible']:.3f}/y` mean, `{sw['MaxPerYearOnSampled']:.2f}/y` max, `{sw['PeakT3SharePct']:.1f}%` peak T3).")
+    exact = sw.get("DenominatorIsExact", False)
+    if not exact:
+        lines.append("The original capture estimated the sample size from one quarter of settleable land. "
+                     "It did not count successful reads for tile IDs divisible by four. Both shares are approximate.")
+        lines.append("")
+    op = "=" if exact else "≈"
+    lines.append(f"Supercell scan (settleable land, tile ID divisible by 4, `n{op}{sw['ScannedEvery4thLand']}`) "
+                 f"found `{sw['EligibleFlatCount']}` eligible under flat terrain (`{sw['EligibleFlatSharePct']:.2f}%`) "
+                 f"and `{sw['EligibleActualCount']}` with actual hilliness (`{sw['EligibleActualSharePct']:.2f}%`). "
+                 f"On `{sw['EvaluatedTiles']}` sampled eligible tiles over 20 years, the calendar yielded "
+                 f"`{sw['TotalSpawns20y']}` potential spawns (`{sw['MeanPerYearOnEligible']:.3f}/y` mean, "
+                 f"`{sw['MaxPerYearOnSampled']:.2f}/y` max, `{sw['PeakT3SharePct']:.1f}%` peak T3).")
     lines.append("")
 
     # 6. Gate A Temperature Incidents & World Volatility Census
@@ -481,7 +573,12 @@ def main() -> None:
         print("  MISS:", m)
     for n in all_notes:
         print("  NOTE:", n)
+    if all_misses:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (FileNotFoundError, KeyError, ValueError, TypeError) as exc:
+        raise SystemExit(f"Holdout evidence unavailable or invalid ({exc}). No new verdict generated.") from exc
