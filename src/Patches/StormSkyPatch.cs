@@ -208,8 +208,8 @@ internal static class StormSkyPatch
                 Current.ProgramState == ProgramState.Playing && ScheduledWeather.TyphoonTrial &&
                 TyphoonNotice.SunsetWeight(map) is > 0f and var sunset)
             {
-                __result.colors.sky = BlendRgb(__result.colors.sky, new Rgb(1f, .24f, .19f), .68f * sunset);
-                __result.colors.shadow = BlendRgb(__result.colors.shadow, new Rgb(.69f, .34f, .38f), .45f * sunset);
+                __result.colors.sky = BlendRgb(__result.colors.sky, new Rgb(1f, .24f, .19f), .56f * sunset);
+                __result.colors.shadow = BlendRgb(__result.colors.shadow, new Rgb(.69f, .34f, .38f), .37f * sunset);
             }
 
             if (sample.OverlayDensityBoost > 1f)

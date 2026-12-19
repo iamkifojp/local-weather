@@ -4132,6 +4132,8 @@ Following the alerts at `8c4ce3f`, [TyphoonNotice](src/Game/TyphoonNotice.cs) lo
 
 `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` clean. Windowed `zsh .local/11a/run.sh 'all-dlcs|@typhoon-sunset|0'` first stopped at the capture time guard (`pickle-ijvf1hnj`, fast mode advanced despite pause). Froze simulation ticks in the test only during capture. [Second run](.local/11a/pickle/pickle-kj0ek1i7/stdout.log) passed 1/1, no skips or flakes, exit 0. No other scenarios or crop checks. Next review the comparison with the owner and address outstanding 11i-1 items before Gate G.
 
+**Owner feedback · 19 December 2026.** The red in the comparison at `672e042` was too intense. Reduced peak sky blend from 68% to 56% and shadow blend from 45% to 37%. Fade timing unchanged. `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with no warnings or errors. Tuning only. No rerun or new capture. The screenshots above show the original intensity.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.
