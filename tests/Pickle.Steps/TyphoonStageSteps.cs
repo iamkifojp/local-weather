@@ -815,16 +815,18 @@ public static partial class StormScheduleSteps
                 currentSize = size;
             }
             Map map = currentMap!;
-            // Six bedrooms over a dining room, kitchen and workshop, then storage, freezer and hospital. Walls are shared.
-            IntVec3 corner = map.Center - new IntVec3(15, 0, 12);
-            var plan = Enumerable.Range(0, 6).Select(n => new CellRect(corner.x + n * 5, corner.z + 19, 6, 6))
-                .Concat(Enumerable.Range(0, 6).Select(n => new CellRect(corner.x + n % 3 * 10, corner.z + n / 3 * 9 + n / 3, 11, n < 3 ? 11 : 10))).ToList();
+            // The owner's average colony of six (docs/DEVELOPMENT.md#standard-colony). Sizes are floor space, walls are shared.
+            // 0-6 bedrooms (one spare), 7 dining, recreation and research, 8 workshop, 9 storeroom.
+            IntVec3 corner = map.Center - new IntVec3(16, 0, 7);
+            var plan = Enumerable.Range(0, 5).Select(n => new CellRect(corner.x + n * 5, corner.z + 9, 6, 6))
+                .Concat(Enumerable.Range(0, 2).Select(n => new CellRect(corner.x + 27, corner.z + n * 5, 6, 6)))
+                .Concat(Enumerable.Range(0, 3).Select(n => new CellRect(corner.x + n * 9, corner.z, 10, 10))).ToList();
             ThingDef stuff = useGranite ? granite : ThingDefOf.WoodLog;
 
             List<Building> Build()
             {
                 var built = new List<Building>();
-                var area = new CellRect(corner.x - 2, corner.z - 2, 35, 29);
+                var area = new CellRect(corner.x - 2, corner.z - 2, 37, 19);
                 // Clear roofs before removing walls so room-center roof cells are never queued in roofCollapseBuffer.
                 foreach (IntVec3 c in area)
                     if (c.InBounds(map)) map.roofGrid.SetRoof(c, null);
@@ -848,8 +850,8 @@ public static partial class StormScheduleSteps
                 var built = Build();
                 double hp = built.Sum(b => b.MaxHitPoints);
                 int roofs0 = map.AllCells.Count(c => map.roofGrid.RoofAt(c) == RoofDefOf.RoofConstructed);
-                // One each in three bedrooms, the dining room, the workshop and the hospital, with no work so nobody repairs walls.
-                var crew = new[] { 0, 2, 5, 9, 11, 8 }.Select(room => (Pawn)GenSpawn.Spawn(PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer),
+                // One each in three bedrooms and the three large rooms, with no work so nobody repairs walls.
+                var crew = new[] { 0, 2, 5, 7, 8, 9 }.Select(room => (Pawn)GenSpawn.Spawn(PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer),
                     plan[room].CenterCell, map)).ToList();
                 foreach (Pawn p in crew)
                     foreach (WorkTypeDef work in DefDatabase<WorkTypeDef>.AllDefs)

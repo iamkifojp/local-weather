@@ -67,6 +67,20 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py \
 
 Task 01's Pickle scenario checks the main menu, required mods and their load order, the Local Weather mod instance and startup errors. Confirm that `[Planetsmith Local Weather] Initialized.` appears once in the run's `stdout.log`. The production profile should also log it once, with no new startup errors compared with the control. Quickstarts is useful when a scenario needs a colony. `weather-odds.feature` starts its own colony on fixed monsoon and fog tiles, so it does not need Quickstarts. Run it on a Core profile and on one with Odyssey, which has the real drought. `daily-temperature.feature` also starts its own colony. Run it on Core and on Odyssey, whose orbit layer should keep the normal temperatures. For later climate tests, record the world seed, coordinates, DLC and exact mod set. Use a known world fixture or deterministic generator for geographic comparisons. Run `python3 weather_sanity.py` for the existing math baseline. At a release gate, follow the matrix in §8 of the plan and review logs alongside the reports.
 
+<a id="standard-colony"></a>
+## Standard colony for base simulations
+
+Owner's definition, 19 December 2026. Use it whenever a test needs a base, on a 250 × 250 map unless the owner says otherwise. Sizes are floor space inside the walls.
+
+| Room | Size | Number |
+|---|---|---:|
+| Bedroom, one per colonist and one spare | 4 × 4 | 7 |
+| Dining, recreation and research in one room | 8 × 8 | 1 |
+| Workshop | 8 × 8 | 1 |
+| Storeroom | 8 × 8 | 1 |
+
+Six colonists. The layout, about 33 × 15 cells with shared walls, is in `TornadoCost` in `tests/Pickle.Steps/TyphoonStageSteps.cs`. It is built but has not been used in a run yet.
+
 ## Release and showcase
 
 Stage a future release from `Mod/` using the runtime allowlist in the [Workshop workflow](rimworld-mod-workflow/references/workshop.md). Keep `Mod/Pickle/` out of the upload stage. The owner's upload is a separate handoff. Use the [capture workflow](rimworld-mod-workflow/references/showcase.md) on `showcase-capture` when showcase work begins.

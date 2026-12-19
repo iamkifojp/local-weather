@@ -11,7 +11,7 @@ namespace PlanetsmithLocalWeather;
 /// <summary>
 /// Task 11g-2/11g-3 dormant tornado trial (off in every shipped build). Supports two distinct types encoded
 /// statelessly in RimWorld's saved Tornado.direction field (zero new save state, safe mod removal):
-/// - Typhoon spin-ups: short, narrow, one to ten per core by strength, straight-line wind-aligned path.
+/// - Typhoon spin-ups: short, narrow, one to ten per core by strength on a normal map (scaled by map area), straight-line wind-aligned path.
 /// - Mid-latitude supercells: single, wide, long-tracked wandering tornado on severe flat continental Squalls.
 /// </summary>
 internal static class TyphoonTornado
@@ -102,7 +102,7 @@ internal static class TyphoonTornado
         {
             if (tyCore)
             {
-                int count = TornadoProfile.TyphoonCount(effect.Strength);
+                int count = TornadoProfile.TyphoonCount(effect.Strength, map.Area);
                 long now = GenTicks.TicksAbs;
                 for (int i = 0; i < count; i++)
                     if (now == TyphoonSlot(map, effect, i, count))

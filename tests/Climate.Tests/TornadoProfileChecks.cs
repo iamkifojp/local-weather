@@ -47,8 +47,11 @@ internal static class TornadoProfileChecks
             TornadoProfile.TyphoonCount(.7f) < 10 && TornadoProfile.TyphoonCount(.76f) == 10 && TornadoProfile.TyphoonCount(1f) == 10, "typhoon count ends");
         for (float s = .4f; s < 1f; s += .01f)
             Require(TornadoProfile.TyphoonCount(s) <= TornadoProfile.TyphoonCount(s + .01f), "stronger typhoons bring more");
+        Require(TornadoProfile.TyphoonCount(1f, 75 * 75) == 1 && TornadoProfile.TyphoonCount(1f, 200 * 200) == 6 &&
+            TornadoProfile.TyphoonCount(1f, 325 * 325) == 17 && TornadoProfile.TyphoonCount(.4f, 75 * 75) == 1 &&
+            TornadoProfile.TyphoonCount(.39f, 325 * 325) == 0, "typhoon count follows map area");
         foreach (bool eye in new[] { false, true })
-            for (int count = 1; count <= 10; count++)
+            for (int count = 1; count <= 26; count++)
                 for (int i = 0; i < count; i++)
                     foreach (double jitter in new[] { 0, .5, .999 })
                     {

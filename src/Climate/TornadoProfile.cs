@@ -66,10 +66,14 @@ internal readonly record struct TornadoProfile(
 
     /// <summary>
     /// Tornadoes stand in for a typhoon's damage (owner decision), so every core brings at least one and the
-    /// strongest ten. They are never aimed. Ten starts at 0.75, because colonies almost never see a stronger core. Below 0.4 a typhoon has no core here and brings none.
+    /// strongest ten. They are never aimed. Ten starts at 0.75, because colonies almost never see a stronger core.
+    /// Those numbers are for a 250 by 250 map. Others scale by area, so any map has the same number per cell, but a
+    /// core still brings at least one. Below 0.4 a typhoon has no core here and brings none.
     /// </summary>
-    internal static int TyphoonCount(float strength) =>
-        strength >= 0.4f ? Math.Clamp(1 + (int)MathF.Round(9f * (strength - 0.4f) / 0.35f), 1, 10) : 0;
+    internal static int TyphoonCount(float strength, int mapArea = NormalArea) => strength >= 0.4f
+        ? Math.Max(1, (int)MathF.Round((1f + 9f * Math.Min((strength - 0.4f) / 0.35f, 1f)) * mapArea / NormalArea)) : 0;
+
+    private const int NormalArea = 250 * 250;
 
     /// <summary>
     /// Hours after arrival when tornado <paramref name="index"/> of <paramref name="count"/> forms. Each has an equal

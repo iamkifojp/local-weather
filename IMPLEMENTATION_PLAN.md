@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), and [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), and [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), damage numbers awaiting the owner before 11h freeze). **Next up:** 11h holdout freeze, filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), and [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), and [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner). **Next up:** 11h holdout freeze, filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -2211,7 +2211,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11f | Claude → Antigravity | **[Measured](#flooding-11f) · [Reviewed](#review-11f) · [Gate D approved](#gate-d-storms) · 19 December 2026.** Scope: `StormFlood.cs`, `StormSchedule.cs`, `RiverFlood.cs`, `RiverFloodPatch.cs`, `StormStagePatch.cs`, `LocalWeatherMod.cs`, climate and Pickle flood tests, `docs/STORM_FLOODING.md`. Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | **[Reviewed and revised](#review-11g1) · 19 December.** Scope `src/Climate/{StormSchedule,TyphoonSchedule}.cs`, `src/Game/TileTyphoons.cs`, targeted climate and Pickle checks, docs. Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
 | 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · [Reviewed](#review-11g2) · [Fixed](#fixes-11g2) · 19 December 2026.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
-| 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed](#review-11g3) · [Fixed](#fixes-11g3) · [Accepted](#close-11g3) · [1–10 typhoon tornadoes](#typhoon-count-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Review fixes 1–7 passed (pickle-yjvq39g7, pickle-zvu0rnj_). Owner decided counts and supercell chance. Damage numbers await acceptance before 11h freeze. |
+| 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed](#review-11g3) · [Fixed](#fixes-11g3) · [Accepted](#close-11g3) · [1–10 typhoon tornadoes](#typhoon-count-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Review fixes 1–7 passed (pickle-yjvq39g7, pickle-zvu0rnj_). **Closed**, accepted by the owner. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
 | 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
 | 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon swells hint and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
@@ -3807,7 +3807,19 @@ Two controls lost 22 and 76 HP to lightning and none lost a roof. The older dama
 
 **Checks.** Climate runner 13,820 passed. Release build clean. Windowed `@typhoon-tornado` passed 1/1 (`pickle-ljdh3_iy`), no skips or flakes. Not tested: very small maps and an eye storm's tornadoes live (their times are checked).
 
-**Next · owner:** accept these numbers, then 11h.
+**Accepted · 19 December 2026 · owner.** 11g-3 is closed. Two owner changes followed:
+- **Map size.** The count scales with map area, with 250 × 250 as the base, so every map has the same number of tornadoes per cell. A core still brings at least one. Not run in game, since only the count changes. The climate checks (13,820) and Release build passed.
+- **Standard colony.** The owner's six-pawn base for later tests is in the [development setup](docs/DEVELOPMENT.md#standard-colony). The table above used the earlier 31 × 25 base.
+
+| Map | Weakest core | Typical (0.5) | Strongest seen (0.76) |
+|---|---:|---:|---:|
+| 75 × 75 | 1 | 1 | 1 |
+| 200 × 200 | 1 | 2 | 6 |
+| 250 × 250 | 1 | 4 | 10 |
+| 300 × 300 | 1 | 5 | 14 |
+| 325 × 325 | 2 | 6 | 17 |
+
+**Next · Antigravity:** 11h. First settle the [temperature range calculation](#temperature-whiskers) on the nine development sites, which is due before the freeze. Then freeze, and only then open the held-out world.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

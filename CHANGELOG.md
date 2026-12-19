@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Typhoon tornado numbers in the dormant trial now [scale with map area](IMPLEMENTATION_PLAN.md#typhoon-count-11g3). Added the owner's [standard colony](docs/DEVELOPMENT.md#standard-colony) for tests and closed 11g-3. The 13,820 climate checks and Release build passed. Ordinary play is unchanged.
+
 - 19 December 2026 · In the dormant trial every typhoon core now brings [1 to 10 tornadoes by strength](IMPLEMENTATION_PLAN.md#typhoon-count-11g3), not aimed. The 13,820 climate checks and the windowed tornado scenario passed. Ordinary play is unchanged.
 
 - 19 December 2026 · Claude [accepted the 11g-3 fixes](IMPLEMENTATION_PLAN.md#close-11g3) and corrected the thunder fire wording. The owner's tornado decisions come next. No gameplay change.
