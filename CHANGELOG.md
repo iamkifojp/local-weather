@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · [Typhoon alerts](IMPLEMENTATION_PLAN.md#11i-2--typhoon-alerts--19-december-2026--codex) show early signs up to 36 hours ahead. A critical countdown names each threatened colony and the expected strength up to 12 hours before arrival. Release builds, English XML and the focused windowed scenario passed. The sunset sign is text only pending the sky tint.
+
 - 19 December 2026 · [Weather tab storm outlook](IMPLEMENTATION_PLAN.md#11i-2--storm-section-and-local-outlook--19-december-2026--codex) adds seasonal guidance, the next regional episode through tomorrow, and current or approaching typhoons. Each pinned site uses its own local time. Release build and English XML syntax passed. In-game review is pending.
 
 - 19 December 2026 · [Stacked precipitation bars](IMPLEMENTATION_PLAN.md#11i-2--stacked-rain-and-snow-bars--19-december-2026--codex) show rain in blue and snow in grey. Pale caps show added storm time. Hover over a quadrum for both shares and their total. Pinned charts share a scale. Release build and English XML syntax passed. Visual review remains open.

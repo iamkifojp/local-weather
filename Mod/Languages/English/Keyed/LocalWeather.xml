@@ -77,6 +77,17 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_TemperatureVariationTip>Temperatures stay steadier in the tropics and near the sea, and change more from one day to the next far inland at higher latitudes. Seasonal averages and the growing period stay the same.</LocalWeather_TemperatureVariationTip>
   <LocalWeather_IncidentStrength>Local heat waves and cold snaps</LocalWeather_IncidentStrength>
   <LocalWeather_IncidentStrengthTip>Heat waves, cold snaps and volcanic winters are milder in the tropics and near the sea, and can be stronger than usual far inland at higher latitudes. How often they come and how long they last stay the same.</LocalWeather_IncidentStrengthTip>
+  <LocalWeather_Swells>Unusual swells</LocalWeather_Swells>
+  <LocalWeather_Cirrus>High cirrus clouds</LocalWeather_Cirrus>
+  <LocalWeather_RedSunset>Red sunset</LocalWeather_RedSunset>
+  <LocalWeather_StrongTyphoon>Strong typhoon</LocalWeather_StrongTyphoon>
+  <LocalWeather_WeakTyphoon>Weak typhoon</LocalWeather_WeakTyphoon>
+  <LocalWeather_HoursLeft>{0} h</LocalWeather_HoursLeft>
+  <LocalWeather_UnderHour>Under 1 h</LocalWeather_UnderHour>
+  <LocalWeather_TyphoonCountdown>{0}\n{1} · {2}</LocalWeather_TyphoonCountdown>
+  <LocalWeather_WarningBands>Expect rain and gusts as the outer bands pass.</LocalWeather_WarningBands>
+  <LocalWeather_WarningCore>Expect heavy rain and gales. Move people and animals under cover before the storm arrives.</LocalWeather_WarningCore>
+  <LocalWeather_WarningEye>Expect heavy rain and gales. Stay under cover during the calm eye. Strong winds will return.</LocalWeather_WarningEye>
   <LocalWeather_StormClimate>Seasonal weather</LocalWeather_StormClimate>
   <LocalWeather_StormUnknown>Regional storm data unavailable.</LocalWeather_StormUnknown>
   <LocalWeather_ThunderYear>Hot, humid afternoons can bring thunderstorms year-round.</LocalWeather_ThunderYear>

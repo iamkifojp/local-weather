@@ -4118,6 +4118,12 @@ Chose today through the end of tomorrow in local time, split at midnight, 06:00,
 
 Passed `git diff --check`, `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore` with 0 warnings or errors. No Pickle or game launch. Gate G still needs live boundary, interruption, expiry, access and visual checks. Next implement the separate signs and critical countdown alert, then sunset tint and the remaining 11i-1 carry items.
 
+#### 11i-2 · Typhoon alerts · 19 December 2026 · Codex
+
+The Weather tab outlook at `2c78ab3` is in place. [TyphoonNotice](src/Game/TyphoonNotice.cs) reads the existing settlement-aware calendar for player homes. From formation or 36 hours before arrival, whichever comes later, show swells beside ocean tiles, cirrus in daylight and red sunset within half an hour of the local daylight-to-dusk crossing. Obscured skies hide sky signs. [Native alerts](src/UI/TyphoonAlerts.cs) group visible signs quietly, then switch to a critical warning at 12 hours or formation if later. Labels name the colony, show weak or strong according to whether a core reaches it, and count down to arrival. Multiple colonies share a list of jump targets. Independent of forecast access, stripes and storm colours. No new letters or saved data.
+
+Passed `git diff --check`, `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` with 0 warnings and errors after adding a missing namespace import. Windowed `zsh .local/11a/run.sh 'all-dlcs|@typhoon-alerts|0'` [passed 1/1](.local/11a/pickle/pickle-95em22on/pickle-reports/summary.json), no skips or flakes, game exit 0. [One scenario](tests/Pickle.Steps/TyphoonAlertSteps.cs) on development coast 3331 checked discovery, priority, signs, obscured weather, timing, target, settings and grace. No broader scenarios. Actual click, bell, pulse, multi-colony layout, short notice and reload were not inspected. Next implement the sunset tint and check glow and solar output. Gate G remains open.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.
