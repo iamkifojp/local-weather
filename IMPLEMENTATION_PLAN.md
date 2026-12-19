@@ -2214,7 +2214,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed](#review-11g3) · [Fixed](#fixes-11g3) · [Accepted](#close-11g3) · [1–10 typhoon tornadoes](#typhoon-count-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Review fixes 1–7 passed (pickle-yjvq39g7, pickle-zvu0rnj_). **Closed**, accepted by the owner. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
 | 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
-| 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon swells hint and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
+| 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon signs and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
 | 11j | Antigravity → Claude | Run targeted checks of the subsystems Task 11 changed on the candidate, with no full matrix unless the owner asks. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
 
 #### 11a · Answer the interception question first
@@ -3687,6 +3687,16 @@ All four items checked against the code, accepted and fixed. Trials stay off by 
 **Typhoon warning · owner decision · 19 December 2026.** An on-screen alert, not a letter. It must be hard to miss, stay until the typhoon arrives and count down the hours. Build it in 11i-2 on the game's own critical alert (red pulse, bell and bounce when it appears). Say which colony it is for and how strong the storm will be, and jump to the colony when clicked. The game's torrential rain and flood letters stay.
 
 **Earlier hint · owner decision · 19 December 2026.** About 1.5 days before arrival, coastal colonies get a quiet alert such as “Unusual swells”, from the sailors' sign of swells arriving ahead of a storm. It gives no time, strength or direction, to build suspense and leave exact early forecasts to a weather technology add-on. It never appears before the storm has formed, so a storm born nearby gives a shorter hint or none. The red countdown replaces it at 12 hours. Inland colonies get only the countdown. The first-8-days rule applies to both. Leave out the clear-weather sign, which would change the colony's weather.
+
+**Three signs · owner decision · 19 December 2026.** Replaces “inland colonies get only the countdown” above. From about 1.5 days before arrival, colonies get the signs people once watched for:
+
+| Sign | Coast | Inland | When |
+|---|---|---|---|
+| Unusual swells | Yes | No | The whole hint period |
+| Cirrus clouds | Yes | Yes | By day |
+| Red sunset | Yes | Yes | Only around the colony's own sunset |
+
+The other rules stay: no time, strength or direction, nothing before the storm has formed, the first-8-days rule, and the red countdown takes over at 12 hours. That leaves 24 hours of hints, so a storm seen from the full 1.5 days always has one sunset in it. Claude's suggestions for 11i-2: one quiet alert that lists the signs showing now, instead of three alerts, and no cirrus or red sunset while rain, snow or fog hides the sky.
 
 <a id="hazards-11g3"></a>
 #### 11g-3 · Combined hazards and two-type tornadoes · 19 December 2026 · Antigravity → Claude
