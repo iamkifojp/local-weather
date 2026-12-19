@@ -159,6 +159,7 @@ internal static class ScheduledWeather
         WeatherManager manager = map.weatherManager;
         WeatherDef current = manager.curWeather;
         float weight;
+        planned = KnownWeather.AskFor(planned, map.Biome);
         if (current != planned || planned.repeatable)
             weight = StormStagePatch.LiveWeight(map.weatherDecider, planned);
         else

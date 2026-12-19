@@ -20,19 +20,57 @@ internal static class TileTyphoons
         List<TyphoonPass> result = [];
         if (to <= from || !TileStormReader.TryRead(tile, out var inputs, out _) ||
             !TileClimateReader.TryGetRootSurface(tile, out var world, out var surface)) return result;
-        if (!Calendars.TryGetValue(world, out var calendar) || !calendar.Current)
-        {
-            calendar = new Calendar(surface);
-            Calendars.AddOrUpdate(world, calendar);
-        }
+        var calendar = CalendarFor(world, surface);
         double lon = surface.LongLatOf(tile).x;
-        // Yesterday's track may still be crossing, and tomorrow's warning may already be visible.
-        for (long year = FloorDiv(from - 2 * Day, TyphoonSchedule.Year);
+        // A storm that formed days ago may still be crossing.
+        for (long year = FloorDiv(from - ((long)TyphoonTrack.Days + 1) * Day, TyphoonSchedule.Year);
             year <= FloorDiv(to + 12 * Hour, TyphoonSchedule.Year); year++)
             foreach (var track in calendar.Tracks(world.info.Seed, year))
                 if (track.Project(lon, inputs.Belt, inputs.Inland) is { } p &&
                     p.Warning < to && p.Departure > from) result.Add(p);
         result.Sort(static (a, b) => a.Arrival != b.Arrival ? a.Arrival.CompareTo(b.Arrival) : a.Id.CompareTo(b.Id));
+        return result;
+    }
+
+    private static Calendar CalendarFor(World world, PlanetLayer surface)
+    {
+        if (!Calendars.TryGetValue(world, out var calendar) || !calendar.Current)
+        {
+            calendar = new Calendar(surface);
+            Calendars.AddOrUpdate(world, calendar);
+        }
+        return calendar;
+    }
+
+    /// <summary>One storm by its ID and formation date, or null.</summary>
+    internal static TyphoonTrack? Track(ulong id, long formed) =>
+        TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)
+            ? CalendarFor(world, surface).Tracks(world.info.Seed, FloorDiv(formed, TyphoonSchedule.Year)).Find(t => t.Id == id) : null;
+
+    /// <summary>
+    /// Every tile, sea included, in the rain of a storm that has already formed, now or within the time ahead. Core
+    /// marks the tiles that have or will get the core in that time, and Here those under the storm already.
+    /// </summary>
+    internal static List<(int Tile, bool Core, bool Here)> Footprint(long now, long ahead)
+    {
+        List<(int, bool, bool)> result = [];
+        if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)) return result;
+        var calendar = CalendarFor(world, surface);
+        var tiles = new Dictionary<int, (bool Core, bool Here)>();
+        long earliest = now - ((long)TyphoonTrack.Days + 1) * Day;
+        for (long year = FloorDiv(earliest, TyphoonSchedule.Year); year <= FloorDiv(now, TyphoonSchedule.Year); year++)
+            foreach (var track in calendar.Tracks(world.info.Seed, year))
+            {
+                if (track.Start > now || track.Start < earliest) continue;
+                foreach (var (tile, pass) in calendar.Crossed(track, surface))
+                {
+                    var (rain, coreStart, coreEnd) = pass.Rain;
+                    if (pass.Arrival > now + ahead || rain <= now) continue;
+                    var old = tiles.GetValueOrDefault(tile);
+                    tiles[tile] = (old.Core || coreStart < coreEnd && coreStart <= now + ahead && coreEnd > now, old.Here || pass.Arrival <= now);
+                }
+            }
+        foreach (var (tile, (core, here)) in tiles) result.Add((tile, core, here));
         return result;
     }
 
@@ -63,6 +101,33 @@ internal static class TileTyphoons
         private readonly Source?[] sources = new Source[144];
         private readonly Dictionary<long, List<TyphoonTrack>> years = [];
         private readonly TyphoonSurface map;
+        // For the world map only, filled when it is first drawn.
+        private (float Longitude, float Belt, float Inland)[]? tiles;
+        private readonly Dictionary<ulong, List<(int, TyphoonPass)>> crossed = [];
+
+        /// <summary>Every tile a storm rains on, with its dates. One scan per storm, then kept while it lives.</summary>
+        internal List<(int Tile, TyphoonPass Pass)> Crossed(TyphoonTrack storm, PlanetLayer surface)
+        {
+            if (crossed.TryGetValue(storm.Id, out var list)) return list;
+            if (tiles == null)
+            {
+                var saved = TileWindFactor.SavedTrack(track);
+                float[]? inland = PlanetsmithClimateCache.Continentality;
+                tiles = new (float, float, float)[surface.TilesCount];
+                for (int i = 0; i < tiles.Length; i++)
+                {
+                    var ll = surface.LongLatOf(new PlanetTile(i));
+                    float share = !surface.Tiles[i].WaterCovered && inland != null && i < inland.Length ? RegionalWind.QuantizeHalf(inland[i]) : 0f;
+                    tiles[i] = (ll.x, saved.BeltLatitude(ll), share is >= 0f and <= 1f ? share : 0f);
+                }
+            }
+            list = [];
+            for (int i = 0; i < tiles.Length; i++)
+                if (storm.Project(tiles[i].Longitude, tiles[i].Belt, tiles[i].Inland) is { } pass) list.Add((i, pass));
+            if (crossed.Count >= 64) crossed.Clear();
+            crossed.Add(storm.Id, list);
+            return list;
+        }
 
         internal bool Current => ReferenceEquals(track, PlanetsmithClimateCache.StormTrack) &&
             ReferenceEquals(summer, PlanetsmithClimateCache.SummerMaximumTemperature) &&

@@ -176,14 +176,25 @@ internal static class KnownWeather
     internal static bool IsRain(WeatherDef weather) =>
         weather == torrentialRain || FeatureFor(weather) == WeatherFeature.SeasonalRain;
 
-    /// <summary>Whether Odyssey's torrential rain belongs to this biome. Elsewhere a typhoon's core is a thunderstorm.</summary>
-    internal static bool HasTorrentialRain(BiomeDef? biome)
+    /// <summary>Whether the game lists torrential rain for this biome.</summary>
+    internal static bool ListsTorrentialRain(BiomeDef? biome)
     {
         if (torrentialRain == null || biome?.baseWeatherCommonalities is not { } records) return false;
         foreach (WeatherCommonalityRecord record in records)
             if (record.weather == torrentialRain && record.commonality > 0f) return true;
         return false;
     }
+
+    /// <summary>
+    /// Whether our storms may bring torrential rain here. The game leaves it out of temperate forest, so our own
+    /// storms add it there by owner decision. The biome's list and the game's random weather are untouched.
+    /// </summary>
+    internal static bool HasTorrentialRain(BiomeDef? biome) =>
+        ListsTorrentialRain(biome) || torrentialRain != null && biome?.defName == "TemperateForest";
+
+    /// <summary>The weather whose rules decide: ordinary rain stands in where the biome does not list torrential rain.</summary>
+    internal static WeatherDef AskFor(WeatherDef planned, BiomeDef? biome) =>
+        planned == torrentialRain && !ListsTorrentialRain(biome) && ForStage(StormWeather.Rain) is { } rain ? rain : planned;
 
     internal static WeatherFeature FeatureFor(WeatherDef weather)
     {

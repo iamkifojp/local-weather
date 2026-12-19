@@ -323,7 +323,7 @@ Of 5,580 individual autumns, 279 had no starts. The 90th percentile was seven an
 <a id="torrential-rainy-season"></a>
 ## Torrential rain in the rainy season · 19 December 2026
 
-Owner decision. Rainy-season storms of strength 0.75 or more (the top quarter) bring Odyssey's torrential rain in their heavy band, where the biome allows it and the season is above freezing. Others keep thunder or rain. The river's one chance to flood moves to an hour into that band, because torrential water starts covering the banks after 1.6 hours. Trial only, off in ordinary play.
+Owner decision. Rainy-season storms of strength 0.75 or more (the top quarter) bring Odyssey's torrential rain in their heavy band, where the biome allows it (or in temperate forest, which the owner added) and the season is above freezing. Others keep thunder or rain. The river's one chance to flood moves to an hour into that band, because torrential water starts covering the banks after 1.6 hours. Trial only, off in ordinary play.
 
 At site 2, 9 of 41 storms in ten years had it. Windowed `@long-storm` passed (`pickle-wymteq2g`) on a strength 0.75 storm: 10.2 h rain, 7.8 h torrential, 18.8 h rain, one river flood, one torrential flood through a reload, and the torrential water stopped with the band. The default climate checks passed. Not rerun: the annual rain comparison in `storm-families` (all these weathers rain at the same rate, so totals should not move).
 

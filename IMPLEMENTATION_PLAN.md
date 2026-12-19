@@ -3602,15 +3602,29 @@ All three exited 0 with zero failures, skips or flaky scenarios. Across nine sit
 
 **Torrential rainy season · owner decision · 19 December 2026.** [Built](docs/STORM_SCHEDULE.md#torrential-rainy-season) for the strongest quarter of rainy-season storms.
 
-**Open before Gate E.** The owner reviews the rain clips. The owner also asked about typhoon warnings, the world map and width. Claude's proposal, not yet approved:
-1. **Warning.** Today a tile is warned 12 hours ahead, with nothing shown to players yet. The whole path is fixed when the storm forms and lasts up to one day, so a 12-hour warning can come before the storm exists. Never warn before it forms.
-2. **Suspense.** Show where the storm is now and only the next few hours of its path. Keep the full path in the API for a future weather technology add-on.
-3. **World map.** The owner's pink translucent diagonal stripes on affected tiles, denser where the core will pass.
-4. **Width.** Today each storm draws a fixed reach of 5–8° (about 17–28 tiles) each side of its centre. Let width grow and shrink with strength, then replay typhoon counts offline.
+**Owner decisions · 19 December 2026 · built, off by default.**
+1. **Growth.** Storms start barely above ordinary rain and need 1.5–2.5 days over warm, open sea before they can have a core or torrential rain. The owner asked for at least one day and preferred slower.
+2. **Warning.** Twelve hours ahead, never before the storm forms.
+3. **World map.** Pink diagonal stripes show where the storm is and its next 6 hours, denser at the core. The full path stays available for a future weather technology add-on.
+4. **Width.** Grows and shrinks with strength.
+5. **Temperate forest.** Typhoon cores and the strongest rainy-season storms can bring torrential rain there.
+
+Claude added the open-sea rule after a screenshot showed a typhoon born in a lagoon. [New counts, crowding and map details](docs/TYPHOON_OUTLOOK.md#counts-after-slow-growth--19-december-2026).
+
+| Check on the final rules | Run | Passed |
+|---|---|---|
+| Release build and climate runner | | 13,820 |
+| `@typhoon-outlook` | `pickle-r21rj_iu` | 1/1 |
+| `@typhoon-passage`, now on a full planet | `pickle-98_fnsa5` | 1/1 |
+| `@typhoon-map`, full Earth-like planet | `pickle-gsej97ak` | 1/1 |
+
+These ran in a 1600 × 900 window. At 640 × 360 the game logs a "Resolution too small" error that fails any scenario. Not rerun since: the tornado scenario, the other storm scenarios, and a torrential rainy-season storm in temperate forest.
+
+**Open before Gate E.** The owner reviews the rain clips and the map stripes, and decides whether typhoons should be kept apart from each other.
 
 **For Antigravity.** Review this work and the 11g-1 revision (`46f17bc`, `3046339`), which still has no independent review. Look hardest at the first-8-days rule (`TileTyphoons.Reaching`) and at two letters arriving for one typhoon.
 
-**Not tested.** A real gravship flight (landings were simulated with the game's own map-opening calls), a live flood at a temperate site, tornadoes on a 35° N map, Core-only, removing the mod mid-storm, Windows, the holdout world and the full suite.
+**Not tested.** A real gravship flight (landings were simulated with the game's own map-opening calls), tornadoes on a 35° N map, Core-only, removing the mod mid-storm, Windows, the holdout world and the full suite.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

@@ -24,6 +24,7 @@ public static partial class StormScheduleSteps
     // Storms with an eye are rare on one tile, so look further ahead than the calendar checks do.
     private const int Horizon = First + 200 * TyphoonSchedule.Year;
     private static (int Coast, int Second) floodsBefore;
+    private static int riverHome;
     private static readonly Dictionary<int, List<Sample>> Passage = [];
     private static readonly System.Reflection.MethodInfo BaseWind = AccessTools.Method(typeof(WindManager), "BaseWindSpeedAt");
 
@@ -52,29 +53,51 @@ public static partial class StormScheduleSteps
         ctx.Require(StormFixtureBaseline.RequireValidatedProfileTag(ctx) == "all-dlcs", "Use the all-DLC profile.");
         ctx.Require(!ScheduledWeather.TyphoonTrial && !TyphoonTornado.TrialEnabled, "Typhoons should start switched off.");
         LocalWeatherMod.Settings.ApplyPreset(WeatherPreset.Balanced);
-        await StormFixtureSteps.GenerateWorldAndStart(ctx, StormFixtureBaseline.DevWorldSeed, StormFixtureBaseline.DevWorldCoverage, Coast);
+        // The whole planet. On the usual half of it no typhoon reaches a river with its core.
+        await StormFixtureSteps.GenerateWorldAndStart(ctx, StormFixtureBaseline.DevWorldSeed, 1f, Coast);
         if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
         ElapsedWeatherMatrix.ConfigureAnomaly(ctx);
         NoIncidents();
 
-        // A real storm with an eye here that also reaches a second river tile and floods both.
+        // A real storm with an eye over one river tile that also reaches a second one nearby and floods both. It
+        // searches 25 years at a time, which stay in the calendar's cache.
         bool Floods(int tile, TyphoonPass p) => StormFlood.Floods(p.Id,
             RiverFlood.ChanceAt(new PlanetTile(tile), StormType.Typhoon, p.Strength, (int)(p.Arrival + 6 * Hour)) * .98f);
         var surface = Find.WorldGrid.Surface;
-        var mine = TileTyphoons.Between(new(Coast), First, Horizon).Where(p => p.Eye && Floods(Coast, p)).ToDictionary(p => p.Id);
-        ctx.Require(mine.Count > 0, "No flooding typhoon with an eye here in 200 years");
-        Vector3 centre = surface.GetTileCenter(new PlanetTile(Coast));
-        secondRiver = -1;
-        foreach (int i in Enumerable.Range(0, surface.TilesCount).Where(i => i != Coast && surface.Tiles[i] is SurfaceTile { WaterCovered: false } t &&
-            !t.Rivers.NullOrEmpty() && t.hilliness != Hilliness.Impassable && Find.WorldObjects.MapParentAt(new PlanetTile(i)) == null)
-            .OrderBy(i => (surface.GetTileCenter(new PlanetTile(i)) - centre).sqrMagnitude).Take(40))
+        // Another storm due within two days would share the warning and the rain.
+        static bool Alone(int tile, TyphoonPass p) => TileTyphoons.Between(new(tile), p.Warning - 2 * Day, p.Departure + 2 * Day).Count == 1;
+        var rivers = Enumerable.Range(0, surface.TilesCount).Where(i => surface.Tiles[i] is SurfaceTile { WaterCovered: false } t &&
+            !t.Rivers.NullOrEmpty() && t.hilliness is Hilliness.Flat or Hilliness.SmallHills && KnownWeather.HasTorrentialRain(surface.Tiles[i].PrimaryBiome) &&
+            TileFinder.IsValidTileForNewSettlement(new PlanetTile(i))).ToList();
+        (riverHome, secondRiver) = (-1, -1);
+        int eyes = 0;
+        for (int from = First; from < Horizon && secondRiver < 0; from += 25 * TyphoonSchedule.Year)
         {
-            foreach (var q in TileTyphoons.Between(new(i), First, Horizon))
-                if (mine.TryGetValue(q.Id, out var p) && q.Strength >= .4f && q.Arrival != p.Arrival && Floods(i, q))
-                { (secondRiver, here, there) = (i, p, q); break; }
-            if (secondRiver >= 0) break;
+            int until = from + 25 * TyphoonSchedule.Year - 1;
+            foreach (int home in rivers)
+            {
+                var mine = TileTyphoons.Between(new(home), from, until).Where(p => p.Eye && Floods(home, p) && Alone(home, p)).ToDictionary(p => p.Id);
+                if (mine.Count == 0) continue;
+                eyes++;
+                Vector3 centre = surface.GetTileCenter(new PlanetTile(home));
+                foreach (int i in rivers.Where(i => i != home).OrderBy(i => (surface.GetTileCenter(new PlanetTile(i)) - centre).sqrMagnitude).Take(40))
+                {
+                    foreach (var q in TileTyphoons.Between(new(i), from, until))
+                        if (mine.TryGetValue(q.Id, out var p) && q.Strength >= .4f && q.Arrival != p.Arrival && Floods(i, q) && Alone(i, q))
+                        { (riverHome, secondRiver, here, there) = (home, i, p, q); break; }
+                    if (secondRiver >= 0) break;
+                }
+                if (secondRiver >= 0) break;
+            }
         }
+        Log.Message($"[Typhoon live] {rivers.Count} river tiles, {eyes} flooded under an eye before a match, chose {riverHome} and {secondRiver}");
         ctx.Require(secondRiver >= 0, "No second river colony shares a flooding storm");
+        // Start again on the same planet, at the river.
+        await StormFixtureSteps.GenerateWorldAndStart(ctx, StormFixtureBaseline.DevWorldSeed, 1f, riverHome);
+        if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
+        ElapsedWeatherMatrix.ConfigureAnomaly(ctx);
+        NoIncidents();
+        ctx.Require(TileTyphoons.Between(new(riverHome), here.Arrival, here.Arrival + 1).Contains(here), "The storm changed on the same planet");
         Rand.PushState(StormFixtureBaseline.WorldgenSeed);
         try
         {
@@ -85,7 +108,7 @@ public static partial class StormScheduleSteps
         foreach (Map map in Find.Maps) Ordinary(map, "Clear");
         TyphoonSwitches(true);
         SetAbs(here.Warning - 3);
-        Log.Message($"[Typhoon live] {Coast} {here} | {secondRiver} {there}");
+        Log.Message($"[Typhoon live] {riverHome} {here} | {secondRiver} {there}");
     }
 
     private static void Follow(int ticks)
@@ -104,7 +127,7 @@ public static partial class StormScheduleSteps
                 float plain = (float)BaseWind.Invoke(map.windManager, [(int)now])!;
                 StormPresentationState.WindTrialEnabled = wind;
                 map.skyManager.SkyManagerUpdate();
-                var pass = map.Tile.tileId == Coast ? here : there;
+                var pass = map.Tile.tileId == riverHome ? here : there;
                 list.Add(new(now, pass.At(now), map.weatherManager.curWeather.defName, map.windManager.WindSpeed, plain,
                     map.weatherManager.RainRate, map.skyManager.CurSkyGlow, Wet(map)));
             }
@@ -117,14 +140,14 @@ public static partial class StormScheduleSteps
         // The save was made just before the warning. It must appear on its own tick, with no saved notice.
         long now = GenTicks.TicksAbs;
         if (now >= here.Warning) SetAbs(now = here.Warning - 3);
-        ctx.Assert(TileTyphoons.Outlook(new(Coast), here.Warning - 1).Next?.Id != here.Id &&
-            TileTyphoons.Outlook(new(Coast), here.Warning).Next == here, "Warning did not appear on time after loading");
+        ctx.Assert(TileTyphoons.Outlook(new(riverHome), here.Warning - 1).Next?.Id != here.Id &&
+            TileTyphoons.Outlook(new(riverHome), here.Warning).Next == here, "Warning did not appear on time after loading");
         long first = Math.Min(here.Arrival, there.Arrival);
         SetAbs(first - Hour);
         foreach (Map map in Find.Maps) Ordinary(map, "Clear");
         long stop = here.Arrival + 6 * Hour + Hour / 2;
         Follow((int)(stop - GenTicks.TicksAbs));
-        Map coast = MapAt(Coast);
+        Map coast = MapAt(riverHome);
         ctx.Require(coast.weatherManager.curWeather.defName == "TorrentialRain", $"Core brought {coast.weatherManager.curWeather}");
         ctx.Assert(Duration(coast.weatherDecider) == coast.weatherManager.curWeatherAge + (int)(here.Arrival + 7 * Hour - GenTicks.TicksAbs) - 1,
             "Core does not end on time");
@@ -151,7 +174,7 @@ public static partial class StormScheduleSteps
     [Then("the rest of the typhoon passes once over both colonies", TimeoutSeconds = 400)]
     public static async Task Passes(PickleContext ctx)
     {
-        Map coast = MapAt(Coast), second = MapAt(secondRiver);
+        Map coast = MapAt(riverHome), second = MapAt(secondRiver);
         var title = "LetterLabelSeasonalFlooding".Translate().ToString();
         ctx.Assert(RiverFloods(coast).Single().thingIDNumber == floodsBefore.Coast, "Loading changed the flood");
         Follow((int)(here.Arrival + 8 * Hour + Hour / 2 - GenTicks.TicksAbs));
@@ -184,7 +207,7 @@ public static partial class StormScheduleSteps
             ctx.Assert(map.listerThings.ThingsOfDef(DefDatabase<ThingDef>.GetNamed("TorrentialRainFlood")).Count == 0, "Torrential water still rising after the storm");
             ctx.Assert(ScheduledWeather.Current(map) is not { Type: StormType.Typhoon }, "Typhoon did not end");
         }
-        var eye = Passage[Coast].Where(s => s.Stage == TyphoonStage.Eye).ToList();
+        var eye = Passage[riverHome].Where(s => s.Stage == TyphoonStage.Eye).ToList();
         ctx.Assert(eye.Min(x => x.Wind) < .3f, $"No calm in the eye {eye.Min(x => x.Wind)}");
         int letters = Find.LetterStack.LettersListForReading.Count(l => l.Label.ToString() == title);
         Log.Message($"[Typhoon live] flood letters {letters}, floods {RiverFloods(coast).Count}/{RiverFloods(second).Count}, second flood before save {floodsBefore.Second}");

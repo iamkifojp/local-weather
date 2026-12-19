@@ -96,7 +96,7 @@ internal static class TileStormReader
         if (Allows(StormWeather.SnowGentle) && Allows(StormWeather.SnowHard))
             supported |= StormPotential.CoastalSnow | StormPotential.InlandSnow;
         if (Allows(StormWeather.Blizzard)) supported |= StormPotential.Blizzard;
-        if (Allows(StormWeather.TorrentialRain)) supported |= StormPotential.Torrential;
+        if (KnownWeather.HasTorrentialRain(data.PrimaryBiome)) supported |= StormPotential.Torrential;
         if (Allows(StormWeather.Sandstorm)) supported |= StormPotential.Dust;
         if (Allows(StormWeather.DryThunderstorm)) supported |= StormPotential.DryLightning;
         if (Allows(StormWeather.Clear)) supported |= StormPotential.Settled;

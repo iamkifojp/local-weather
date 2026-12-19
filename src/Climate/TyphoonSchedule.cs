@@ -6,9 +6,10 @@ namespace PlanetsmithLocalWeather;
 
 internal enum TyphoonStage { None, Warning, Outer, Core, Eye, Rear, Recovery }
 
-internal readonly record struct TyphoonPass(ulong Id, int Source, long Arrival, float Strength, bool Eye)
+internal readonly record struct TyphoonPass(ulong Id, int Source, long Arrival, float Strength, bool Eye, long Formed = long.MinValue)
 {
-    internal long Warning => Arrival - 12 * Hour;
+    /// <summary>Twelve hours ahead, but never before the storm exists.</summary>
+    internal long Warning => Math.Max(Arrival - 12 * Hour, Formed);
     internal long Departure => Arrival + 18 * Hour;
 
     /// <summary>
@@ -16,6 +17,10 @@ internal readonly record struct TyphoonPass(ulong Id, int Source, long Arrival, 
     /// clear the sky, and a storm with an eye spends two hours longer in its core.
     /// </summary>
     internal (TyphoonStage Stage, int Hours)[] Stages => Strength < .4f ? Weak : Eye ? WithEye : Strong;
+
+    /// <summary>When its rain bands end, and when its core starts and ends. Without a core the last two are equal.</summary>
+    internal (long End, long CoreStart, long CoreEnd) Rain =>
+        (Arrival + 15 * Hour, Arrival + 5 * Hour, Arrival + (Strength < .4f ? 5 : Eye ? 12 : 10) * Hour);
 
     private static readonly (TyphoonStage, int)[] Weak =
         [(TyphoonStage.Outer, 5), (TyphoonStage.Rear, 10), (TyphoonStage.Recovery, 3)];
@@ -117,6 +122,24 @@ internal sealed class TyphoonSurface(double tileDegrees)
             TyphoonSchedule.SeaAt(winter[i] / sea[i], summer[i] / sea[i], phase));
     }
 
+    /// <summary>
+    /// How open the sea is around a birthplace, 0 to 1. Counts the mapped tiles within about four degrees, so a lagoon
+    /// or an inland sea gives 0 and a coast facing the ocean still gives most of its chance.
+    /// </summary>
+    internal double Openness(double longitude, double belt)
+    {
+        int water = 0, all = 0;
+        for (int dx = -4; dx <= 4; dx++)
+            for (int dy = -4; dy <= 4; dy++)
+            {
+                // Stay in the storm's own hemisphere.
+                if ((belt + dy) * belt <= 0 || Cell(longitude + dx, belt + dy) is not (>= 0 and var i)) continue;
+                water += sea[i];
+                all += sea[i] + land[i];
+            }
+        return all == 0 ? 0 : Math.Clamp(((double)water / all - .4) / .4, 0, 1);
+    }
+
     private static int Cell(double longitude, double belt)
     {
         int row = (int)Math.Abs(belt);
@@ -128,14 +151,20 @@ internal sealed class TyphoonSurface(double tileDegrees)
 
 /// <summary>
 /// A storm's path and its strength along it. Coordinates follow the bent belts, so the trades carry it west and the
-/// westerlies bring it back east. The full path takes a day. It stops early where the strength runs out.
+/// westerlies bring it back east. It drifts through the warm trades and speeds up as it leaves them, five days in all.
+/// It starts barely stronger than ordinary rain and needs about two days before it can have a core. It stops early where the
+/// strength runs out.
 /// </summary>
 internal sealed class TyphoonTrack
 {
     internal const int LegSteps = 24, Steps = 4 * LegSteps;
     /// <summary>Degrees from the centre, and the strength, at which the eye crosses a tile: about one core in seven.</summary>
-    private const double EyeWithin = 1.5, EyeFrom = .55;
+    private const double EyeWithin = 2, EyeFrom = .55;
     private readonly (double X, double Y)[] points;
+    /// <summary>Days on each leg: west through the trades, the turn, the curve back and the run east.</summary>
+    private static readonly double[] LegDays = [3, .9, .6, .5];
+    internal const double Days = 5;
+
     private readonly double[] strength = new double[Steps + 1];
     private readonly int last;
 
@@ -148,20 +177,20 @@ internal sealed class TyphoonTrack
     internal double Reached => (double)last / Steps;
 
     internal TyphoonTrack(ulong id, int source, long start, double longitude, double belt, double reach, double width,
-        double vigour, float phase, double sea, TyphoonSurface surface)
+        double vigour, float phase, double maturity, TyphoonSurface surface)
     {
         (Id, Source, Start, Longitude, Belt, Width) = (id, source, start, longitude, belt, width);
         points = [(0, Math.Abs(belt)), (-reach * .75, 21), (-reach, 29), (-reach * .85, 36), (-reach * .3, 44)];
-        double s = .75 * vigour * TyphoonSchedule.Potential(sea);
+        double s = TyphoonSchedule.Newborn;
         for (int i = 0; ; i++)
         {
-            if (s < TyphoonSchedule.Weakest) break;
+            if (s < TyphoonSchedule.Spent) break;
             strength[i] = s;
             last = i;
             if (i == Steps) break;
             var (x, y, length) = Step(i);
             var (land, water) = surface.At(longitude + x, belt < 0 ? -y : y, phase);
-            s = TyphoonSchedule.Advance(s, vigour, land, water, length, surface.TileDegrees);
+            s = Math.Min(TyphoonSchedule.Advance(s, vigour, land, water, length, surface.TileDegrees, LegDays[i / LegSteps] / LegSteps), TyphoonSchedule.Grown(Age(i + 1), maturity));
         }
     }
 
@@ -174,13 +203,24 @@ internal sealed class TyphoonTrack
         return (a.X + (b.X - a.X) * t, a.Y + dy * t, Math.Sqrt(dx * dx + dy * dy) / LegSteps);
     }
 
+    /// <summary>Days since formation at a point on the path, counted in steps.</summary>
+    private static double Age(double at)
+    {
+        double days = 0;
+        for (int i = 0; i < LegDays.Length; i++) days += LegDays[i] * Math.Clamp(at / LegSteps - i, 0, 1);
+        return days;
+    }
+
+    /// <summary>How far the storm reaches each side at this strength: half its full width when newborn.</summary>
+    private double Reach(double power) => Width * (.5 + .5 * power);
+
     private static double Scale((double X, double Y) a, (double X, double Y) b) => Math.Cos((a.Y + b.Y) * Math.PI / 360);
 
     internal TyphoonPass? Project(double longitude, double belt, double inland)
     {
         if (last == 0 || !(inland is >= 0 and <= 1) || !(belt * Belt > 0)) return null;
         double x = Math.IEEERemainder(longitude - Longitude, 360), y = Math.Abs(belt);
-        double best = Width * Width, at = -1;
+        double best = 0, near = 0, at = -1;
         for (int i = 0; i * LegSteps < last; i++)
         {
             var a = points[i];
@@ -189,17 +229,21 @@ internal sealed class TyphoonTrack
             double end = Math.Min(1, (double)(last - i * LegSteps) / LegSteps);
             double t = Math.Clamp((u * dx + v * dy) / (dx * dx + dy * dy), 0, end);
             double ex = u - dx * t, ey = v - dy * t, distance = ex * ex + ey * ey;
-            if (distance >= best) continue;
-            best = distance;
-            at = (i + t) * LegSteps;
+            if (distance >= Width * Width) continue;
+            double step = (i + t) * LegSteps;
+            int low = Math.Min((int)step, last - 1);
+            double centre = strength[low] + (strength[low + 1] - strength[low]) * (step - low), reach = Reach(centre);
+            double felt = centre * (1 - distance / (reach * reach));
+            if (felt <= best) continue;
+            (best, near, at) = (felt, distance, step);
         }
         if (at < 0) return null;
-        int low = Math.Min((int)at, last - 1);
-        double centre = strength[low] + (strength[low + 1] - strength[low]) * (at - low);
         // The centre has already paid for the land it crossed. This covers land between the centre and the tile.
-        double local = centre * (1 - best / (Width * Width)) * (1 - .35 * inland);
+        double local = best * (1 - .35 * inland);
         if (!(local >= TyphoonSchedule.Weakest)) return null;
-        return new(Id, Source, Start + (long)Math.Round(at / Steps * Day), (float)local, best < EyeWithin * EyeWithin && local >= EyeFrom);
+        // The centre is closest in the middle of the core.
+        long arrival = Math.Max(Start, Start + (long)Math.Round(Age(at) * Day) - 15 * Hour / 2);
+        return new(Id, Source, arrival, (float)local, near < EyeWithin * EyeWithin && local >= EyeFrom, Start);
     }
 }
 
@@ -216,8 +260,21 @@ internal static class TyphoonSchedule
     /// <summary>Strength lost crossing one tile of land.</summary>
     internal const double LandLoss = .07;
 
-    /// <summary>A storm below this has died out.</summary>
+    /// <summary>The weakest a place can feel. Anything less is ordinary weather.</summary>
     internal const double Weakest = .15;
+
+    /// <summary>The storm itself has died out below this.</summary>
+    internal const double Spent = .1;
+
+    /// <summary>A storm's strength as it forms, barely more than ordinary rain.</summary>
+    internal const double Newborn = .18;
+
+    /// <summary>
+    /// The most a storm can have grown to at an age in days. Maturity is the age at which it can first have a core,
+    /// which needs strength 0.4. Each storm draws its own, 1.5 to 2.5 days, so players can watch it build.
+    /// </summary>
+    internal static double Grown(double days, double maturity) =>
+        days < maturity ? Newborn + (.4 - Newborn) * days / maturity : .4 + .5 * (days - maturity);
 
     internal static double SeaAt(double winter, double summer, float phase) =>
         winter + (summer - winter) * (phase + 1) / 2;
@@ -227,14 +284,17 @@ internal static class TyphoonSchedule
     /// <summary>The strength a sea this warm can sustain.</summary>
     internal static double Potential(double sea) => .4 + .6 * Warmth(sea);
 
-    internal static double Advance(double strength, double vigour, double land, double sea, double degrees, double tile)
+    /// <summary>How fast a storm closes on what the sea below can sustain. It gathers power with time over warm water.</summary>
+    private const double GrowthPerDay = 2;
+
+    internal static double Advance(double strength, double vigour, double land, double sea, double degrees, double tile, double days)
     {
         if (land < 1 && double.IsFinite(sea))
         {
             double water = degrees * (1 - land);
             double limit = vigour * Potential(sea);
             if (sea < WarmSea) strength *= Math.Exp(-.006 * (WarmSea - sea) * water);
-            else if (strength < limit) strength = limit - (limit - strength) * Math.Exp(-.25 * water);
+            else if (strength < limit) strength = limit - (limit - strength) * Math.Exp(-GrowthPerDay * days * (1 - land));
         }
         return strength * Math.Pow(1 - LandLoss, degrees * land / tile);
     }
@@ -246,9 +306,9 @@ internal static class TyphoonSchedule
         if (!(Math.Abs(belt) is >= 8 and < 20 && sea is >= WarmSea and < 999)) return null;
         // A type of its own keeps these draws apart from the ordinary families, which never schedule it.
         var draw = new Draws(seed, region, day, StormType.Typhoon, 0);
-        if (draw.Next() >= .006 + .018 * Warmth(sea)) return null;
+        if (draw.Next() >= (.0117 + .0351 * Warmth(sea)) * surface.Openness(longitude, belt)) return null;
         return new(draw.Id, source, day * Day + draw.Ticks(0, Day - 1), longitude, belt,
-            surface.TurnWest(longitude, belt, draw.Next()), 5 + 3 * draw.Next(), .65 + .35 * draw.Next(), phase, sea, surface);
+            surface.TurnWest(longitude, belt, draw.Next()), 6 + 4 * draw.Next(), .65 + .35 * draw.Next(), phase, 1.5 + draw.Next(), surface);
     }
 
     /// <summary>What the tile has now and what it is warned about, kept apart so neither hides the other.</summary>

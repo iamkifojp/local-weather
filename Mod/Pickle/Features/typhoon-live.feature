@@ -18,3 +18,10 @@ Feature: Task 11g-2 typhoons on loaded maps
     Then the saved tornado is still ours and ends with the core
     And I measure what tornadoes cost a small colony
     And no errors were logged
+
+  @typhoon-live @storm-schedule @typhoon-map
+  Scenario: The world map shows a growing typhoon, and its core soaks a temperate forest
+    Given a typhoon will reach a temperate forest
+    Then the world map shows only where it is and the next few hours
+    And its core brings torrential rain to the forest
+    And no errors were logged

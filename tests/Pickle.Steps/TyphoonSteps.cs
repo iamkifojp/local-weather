@@ -66,15 +66,24 @@ public static partial class StormScheduleSteps
         var open = Sea(0, 0, 30);
         var track = Track(open);
         var hit = track.Project(169, -29, 0)!.Value;
-        ctx.Assert(hit == track.Project(-191, -29, 0) && hit.Arrival == track.Start + Day / 2 &&
+        ctx.Assert(hit == track.Project(-191, -29, 0) && hit.Arrival == track.Start + (long)(3.9 * Day) - 15 * Hour / 2 && hit.Formed == track.Start &&
             hit.Strength > track.Project(169, -29, .5)?.Strength && track.Project(169, 29, 0) == null &&
-            track.Project(160, -29, 0) == null && track.Project(-179.8, -44, 0)?.Arrival == track.Start + Day,
+            track.Project(160, -29, 0) == null && track.Project(-179.8, -44, 0)?.Arrival == track.Start + 5 * Day - 15 * Hour / 2,
             "Seam, inland, near miss or recurvature");
+        // It starts as little more than rain, cannot have a core before it matures, and is never announced before it forms.
+        var young = track.Project(-175, -15, 0)!.Value;
+        ctx.Assert(young.Strength < .25f && young.Arrival == track.Start && young.Warning == track.Start && hit.Warning == hit.Arrival - 12 * Hour &&
+            TyphoonSchedule.Grown(1.99, 2) < .4 && TyphoonSchedule.Grown(2, 2) == .4 &&
+            Enumerable.Range(0, 18).SelectMany(x => Enumerable.Range(0, 30).Select(y => track.Project(-175 - x, -14 - y, 0)))
+                .All(p => p is not { Strength: >= .4f } q || q.Arrival + 15 * Hour / 2 >= track.Start + 2 * Day), $"Growth {young}");
+        // Its reach follows its strength: a place 5.5 degrees from the line feels the grown storm and not the young one.
+        ctx.Assert(track.Project(-175, -9.5, 0) == null && track.Project(169 - 5 / Math.Cos(29 * Math.PI / 180), -29, 0) != null, "Reach does not follow strength");
         // A tile of land takes 7%. An island costs some strength, a continent kills the storm, and cool sea fades it.
         double island = Track(Sea(25, 26, 30)).Project(169, -29, 0)?.Strength ?? 0;
-        ctx.Assert(Math.Abs(TyphoonSchedule.Advance(1, 1, 1, double.NaN, .3, .3) - .93) < 1e-9 &&
-            track.Reached == 1 && island > .4 && island < hit.Strength && Track(Sea(21, 29, 30)).Reached < .5 &&
-            Track(Sea(0, 0, 20)).Project(169, -29, 0)?.Strength < hit.Strength, $"Land or cool sea, island {island}");
+        ctx.Assert(Math.Abs(TyphoonSchedule.Advance(1, 1, 1, double.NaN, .3, .3, .1) - .93) < 1e-9 &&
+            track.Reached == 1 && island > .4 && island < hit.Strength && Track(Sea(21, 35, 30)).Reached < .7 &&
+            Track(Sea(0, 0, 20)).Reached < 1 &&
+            !(Track(Sea(0, 0, 20)).Project(169, -29, 0)?.Strength >= hit.Strength), $"Land or cool sea, island {island}");
         // Straight belts turn storms evenly. A dip draws the turn to its east side, in its own hemisphere only.
         double Turn(TyphoonSurface s, double belt) => Enumerable.Range(0, 100).Average(i => s.TurnWest(0, belt, (i + .5) / 100));
         var dipped = Sea(0, 0, 30);
@@ -83,8 +92,15 @@ public static partial class StormScheduleSteps
             $"Dip pull {Turn(open, 15)}, {Turn(dipped, 15)}, {Turn(dipped, -15)}");
         // Warmth alone decides when. The same spring phase forms storms over warm sea and none over cool sea.
         int Formed(double sea) => Enumerable.Range(0, 2000).Count(d =>
-            TyphoonSchedule.Roll(1, 2, 3, 0, 15, d, -.3f, sea, open) != null);
+            TyphoonSchedule.Roll(1, 2, 3, 0, -15, d, -.3f, sea, open) != null);
         ctx.Assert(Formed(30) > Formed(26.5) && Formed(26.5) > 0 && Formed(25.9) == 0, "Formation does not follow the sea");
+        // A small warm sea shut in by land never forms one.
+        TyphoonSurface lagoon = new(.29);
+        for (int x = -10; x <= 10; x++)
+            for (int y = 8; y < 25; y++)
+                if (Math.Abs(x) <= 1 && Math.Abs(y - 15) <= 1) lagoon.AddOcean(x + .5, y + .5, 30, 30); else lagoon.AddLand(x + .5, y + .5);
+        ctx.Assert(lagoon.Openness(.5, 15.5) == 0 && open.Openness(.5, -15.5) == 1 && Enumerable.Range(0, 2000).All(d =>
+            TyphoonSchedule.Roll(1, 2, 3, .5, 15.5, d, 0, 30, lagoon) == null), "A lagoon formed a typhoon");
         TyphoonPass strong = new(1, 2, Day, .9f, false), weak = new(2, 2, Day + 16 * Hour, .3f, false);
         ctx.Assert(TyphoonSchedule.Outlook([strong, weak], Day + 10 * Hour) == new TyphoonOutlook(strong, weak) &&
             TyphoonSchedule.Outlook([strong, weak], weak.Arrival) == new TyphoonOutlook(weak, null),
@@ -118,7 +134,7 @@ var plain = hit with { Eye = false };
     }
 
     private static TyphoonTrack Track(TyphoonSurface surface) =>
-        new(1, 2, TyphoonSchedule.Year - Hour, -175, -15, 16, 6, 1, 0, 30, surface);
+        new(1, 2, TyphoonSchedule.Year - Hour, -175, -15, 16, 6, 1, 0, 2, surface);
 
     private static void MeasureCoasts(PickleContext ctx, int low, int high)
     {
