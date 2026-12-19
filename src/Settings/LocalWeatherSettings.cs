@@ -24,6 +24,8 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal bool SeasonalRain = true;
     internal bool CoastalFog = true;
     internal bool DailyTemperature = true;
+    // Keep the player's preference across presets. API-only temporarily bypasses the filter.
+    internal bool WildlifeTemperature = true;
     internal bool ProtectLargeFires = true;
     internal bool ProtectDroughts = true;
     internal bool ShowWeatherPreview = true;
@@ -72,6 +74,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         Scribe_Values.Look(ref SeasonalRain, "seasonalRain", true, forceSave: true);
         Scribe_Values.Look(ref CoastalFog, "coastalFog", true, forceSave: true);
         Scribe_Values.Look(ref DailyTemperature, "dailyTemperature", true, forceSave: true);
+        Scribe_Values.Look(ref WildlifeTemperature, "wildlifeTemperature", true, forceSave: true);
         Scribe_Values.Look(ref ProtectLargeFires, "protectLargeFires", true, forceSave: true);
         Scribe_Values.Look(ref ProtectDroughts, "protectDroughts", true, forceSave: true);
         Scribe_Values.Look(ref ShowWeatherPreview, "showWeatherPreview", true, forceSave: true);
@@ -144,6 +147,7 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal void ResetAll()
     {
         ApplyPreset(WeatherPreset.Balanced);
+        WildlifeTemperature = true;
         SeasonNotices = true;
         Diagnostics = false;
     }

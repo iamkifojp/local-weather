@@ -46,6 +46,8 @@
   <LocalWeather_CoastalFogTip>Fog is more likely on coasts cooled by a cold current, if their biome already allows fog.</LocalWeather_CoastalFogTip>
   <LocalWeather_DailyTemperature>Local day and night temperatures</LocalWeather_DailyTemperature>
   <LocalWeather_DailyTemperatureTip>Coasts and damp places change less between day and night. Dry places far from the sea get warmer days and colder nights. Daily and monthly averages stay the same.</LocalWeather_DailyTemperatureTip>
+  <LocalWeather_WildlifeTemperature>Check outdoor temperature for wild animals</LocalWeather_WildlifeTemperature>
+  <LocalWeather_WildlifeTemperatureTip>When a map is created or wild animals arrive, only choose species that can safely tolerate the current outdoor temperature. Existing animals and animals placed directly by quests or mods are unaffected. API-only mode ignores this setting.</LocalWeather_WildlifeTemperatureTip>
   <LocalWeather_RegionalWind>Regional wind</LocalWeather_RegionalWind>
   <LocalWeather_RegionalWindTip>Wind turbines get stronger or weaker wind depending on the site: its wind belt, open sea upwind and the monsoon season. Off keeps the game's normal wind. Presets and resets never turn this on. API only always keeps it off.</LocalWeather_RegionalWindTip>
   <LocalWeather_WindStrength>Regional wind strength</LocalWeather_WindStrength>

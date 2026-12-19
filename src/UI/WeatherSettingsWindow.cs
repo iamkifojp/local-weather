@@ -44,6 +44,8 @@ internal sealed class WeatherSettingsWindow
         Toggle("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
         Toggle("LocalWeather_CoastalFog", ref settings.CoastalFog);
         Toggle("LocalWeather_DailyTemperature", ref settings.DailyTemperature);
+        listing.CheckboxLabeled("LocalWeather_WildlifeTemperature".Translate(), ref settings.WildlifeTemperature,
+            "LocalWeather_WildlifeTemperatureTip".Translate());
         // The wind opt-in is separate from presets, so changing it keeps the current preset.
         listing.CheckboxLabeled("LocalWeather_RegionalWind".Translate(), ref settings.RegionalWind,
             "LocalWeather_RegionalWindTip".Translate());
