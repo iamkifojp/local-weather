@@ -8,8 +8,14 @@ internal static class TileStormClimate
     internal static bool TryGet(PlanetTile tile, out StormClimateSample sample)
     {
         sample = default;
-        if (!TileStormReader.TryRead(tile, out StormRegionInputs inputs, out _) ||
-            !TrySeason(inputs, 0f, summer: false, autumn: false, out StormSeason spring) ||
+        return TileStormReader.TryRead(tile, out StormRegionInputs inputs, out _) && TryGet(tile, inputs, out sample);
+    }
+
+    /// <summary>The same sample from inputs already read.</summary>
+    internal static bool TryGet(PlanetTile tile, in StormRegionInputs inputs, out StormClimateSample sample)
+    {
+        sample = default;
+        if (!TrySeason(inputs, 0f, summer: false, autumn: false, out StormSeason spring) ||
             !TrySeason(inputs, 1f, summer: true, autumn: false, out StormSeason high) ||
             !TrySeason(inputs, 0f, summer: false, autumn: true, out StormSeason autumn) ||
             !TrySeason(inputs, -1f, summer: false, autumn: false, out StormSeason winter))

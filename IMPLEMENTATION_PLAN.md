@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (20 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Also complete:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-completed) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed](#review-11i1) and [corrected](#fixes-11i1). [11i-2 reviewed and fixed](#review-11i2). **[11j audit](#audit-11j) [reviewed](#review-11j) and [corrected](#fixes-11j)**, with [Gates G and H approved](#gate-h-storms). [All in-game checks deferred until after Task 13](#deferred-confirmation). Next comes filter support (see [§5 Delivery sequence](#5-delivery-sequence)), and [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (20 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Also complete:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-completed) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed](#review-11i1) and [corrected](#fixes-11i1). [11i-2 reviewed and fixed](#review-11i2). **[11j audit](#audit-11j) [reviewed](#review-11j) and [corrected](#fixes-11j)**, with [Gates G and H approved](#gate-h-storms). [All in-game checks deferred until after Task 13](#deferred-confirmation). **Filter support:** [Rim Embark and Landing Tile Filter built and checked in game](#filters-built). Prepare Landing is next, then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -4232,6 +4232,7 @@ Zero game launches per [deferred confirmation](#deferred-confirmation). No tunin
 - **UI & Localization:** centered card alignment (`9160ee2`), volcanic winter whiskers, inland passing-front outlook/card copy, and localized layouts (English, Simplified Chinese, Japanese) at 100%, 125% and 150% scale across C/F/K, pre-landing vs. in-play, single & pinned sites, and live-drawn locked/hidden `WeatherAccess` sections.
 - **Targeted Task 11 gameplay & alerts:** multi-colony typhoon alerts (bell, pulse, click cycling, `"{colony} · {signs}"` prefix, short notice, reload); `TorrentialLetterPatch` save/reload deduplication; live storm flood eligibility post-integration; squall tornado letters and one storm crossing two colonies; `weather-tab` and `storm-integration` reruns post-`5af5ff4`/`f08410b`; `ReleaseMatrixSteps` capability-bit check; older `ConsumerSmoke` scenarios under default-on storms; older storm, river and typhoon scenarios under the new settings path; Typhoons card and text from real tracks (a temperate coast, a west coast, a rare site and an inland site, before landing), with the time the first click takes.
 - **Performance:** warmed 1-map and 3-map tick timing in clear weather and active storms plus frame rate / world-map stripe redraw check (11i-1 3-colony clear-weather readings `−0.3%` / `+6.2%` were inconclusive against the provisional 1% target).
+- **Site filters:** what remains for Rim Embark and Landing Tile Filter, as listed under [filter support](#filters-built).
 - **Compatibility & Platform:** optional visual mods (`Realistic Rain`, `Weathering`, `Weather Reimagined` on 2.3.1 + Task 11); `Tilt the Planet!` on Planetsmith 2.3.1 (not installed on Mac); Windows release pass.
 
 **Next.** Claude review of 11j, then owner **Gate H** acceptance of Task 11, followed by filter support and Task 13.
@@ -4981,6 +4982,45 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 **For both tasks:** follow §9 for handoffs, update `CHANGELOG.md`, use windowed mode, and list the chosen and skipped Pickle runs before testing. The public release stays on hold. The owner's two untracked design files in the repository root are not part of this work, so leave them out of commits.
 
 **12b part 1 · fixed before measurement · 15 December 2026.** Scope is src/Climate, src/Game, pure tests, Pickle matrix and comparisons, plan and changelog. For each of the six sites require absolute error ≤2.00 percentage points in **every** calendar quadrum for rainy time, comparing unrounded shares against duration split at boundaries over at least 200 fresh weather seeds × 5 full years per combination. Check Core and Odyssey separately, absent and every gameplay preset. No pooling across quadrums, presets, sites or DLC. A site missing any check gets words only. Count rain weather occupancy, excluding snow, incidents and opening restrictions. Report snow separately as diagnostic only. Freeze the estimator before the final seed set. Stop for owner review before UI and notices. The two accepted Task 09 deferrals follow in part 3.
+
+<a id="filters-built"></a>
+### Filter support · Rim Embark and Landing Tile Filter · built 20 December 2026 · Claude
+
+**Built and checked in game.** Started at the owner's request from `9ee507e`.
+
+**Earlier phases.** Tasks 01–12 are accepted, through Gates G and H. One branch, `main` even with `origin/main`, no open PRs. Still open by [owner decision](#deferred-confirmation), and not passed: the [live check list](#audit-11j), including the Windows pass.
+
+**What players get.** A “Local weather” group in each mod with 20 plain choices: wetter summers, drier winters, coastal fog, bigger or milder day–night swings, wind off the sea, windy or calm belt, two kinds of thunderstorm, monsoon rain, long rains, snow showers, heavy snow, blizzards, dust storms, dry lightning, clear spells, typhoons and rare typhoons. Each can be included or excluded. English text is in `SiteFilters.xml` for Task 13.
+
+- **[TileTraits](src/Filters/TileTraits.cs)** answers from the rules behind the Terrain line and Weather tab, once per tile, world and settings. Off when the weather preview is off or on API only. It respects the [forecast hooks](docs/API.md), so a filter never reveals what another mod hides.
+- **[Rim Embark](src/Filters/RimEmbarkFilter.cs)**: one entry in its public list. No patches. A weather settings change restarts its scan, which also clears its pinned results.
+- **[Landing Tile Filter](src/Filters/LandingTileFilter.cs)**: seven patches. Weather is a strict yes or no in both search modes. Clear, presets and “find more” include it.
+- Both bind by name after all mods load, because the game rejects an assembly whose references load later. A missing target turns off that adapter only, with one warning.
+- **Typhoons.** `RiskAt` now sorts the 20 years of storms into strips of longitude, so it projects about a tenth of them per tile. Same rule and result, also for the Weather tab.
+
+**No rain percentage filter.** The estimate simulates 20 years and took 14.5 ms per tile, or about 24 minutes for 100,000 tiles.
+
+**Checks.** Release builds of the mod and Pickle steps, 0 warnings. Climate checks 13,820 passed. The new `TyphoonReachChecks` found 116,625 storm hits and none dropped, at 21 ns per projection. A scratch program, without the game, installed both adapters against the installed Rim Embark 1.5.0 and Landing Tile Filter 1.7 files. All seven patches applied. Copy, Clear, the “find more” rule and a preset's save and reload kept the weather choices. Adding an option through Rim Embark's collector worked. It also exposed adapters starting too early when settings are saved on a first run, now fixed.
+
+**In-game check, at the owner's request.** [site-filters.feature](Mod/Pickle/Features/site-filters.feature) passed 1/1 in [`pickle-sreks6nc`](.local/test-runs/pickle-sreks6nc/pickle-reports/summary.json): windowed, RimWorld 1.7.5028, Core and Odyssey, both filter mods active, 30% planet with 119,904 tiles and 58,704 sites, UI scale 100%. The three launches before it (`pickle-0rosmlcn`, `pickle-9iax4rqs`, `pickle-q_czxz6i`) stopped on mistakes in the new test steps. The mod's code did not change between launches.
+
+- **Matches.** Storm, typhoon and fog choices agreed with the Weather tab and Terrain line text at 403 sites. Typhoons gave 2,844 sites, and 1,233 without monsoon rain, the same number in both mods.
+- **Time.** Rim Embark's whole scan took 401 ms of work with weather and 420 ms without, so the cost is within the noise. A full Landing Tile Filter search took 117 ms with weather and 99 ms without.
+- **Behaviour.** Closest matches kept the weather choices at all 250 results. An existing preset loaded with its weather. Clear, save and load, the lock during a search, and a new search after a change all worked. Turning typhoons off refreshed both open windows, and hiding the weather preview hid both groups.
+- **Looks.** Screenshots reviewed: both groups fit, with no cut-off text.
+
+**Still not tested, kept in the [deferred live checks](#audit-11j).** Rim Embark's gravship and caravan filters, a large mod list, other UI scales, and Chinese and Japanese text. Wind, swing and wet or dry season choices were not compared with the tab.
+
+**Handoff to Antigravity for review.** Start with these:
+
+1. [LandingTileFilter.cs](src/Filters/LandingTileFilter.cs): the seven patches, and `ReadPresets`, which reads that mod's settings file a second time at startup.
+2. [RimEmbarkFilter.cs](src/Filters/RimEmbarkFilter.cs): `Refresh` closes Rim Embark's window so that it scans again, which also clears its pinned results.
+3. [TileTyphoons.cs](src/Game/TileTyphoons.cs): the Weather tab now uses the faster typhoon lookup too.
+4. [TileTraits.cs](src/Filters/TileTraits.cs): whether each choice matches what the Weather tab and Terrain line say, especially wind, swing and wet or dry season, which the in-game check did not compare.
+
+To repeat the in-game check, use the local profile `.local/gamedata-site-filters`. Its saved preset is needed by the feature.
+
+**Next.** Prepare Landing. Agree which repository to use before cloning: the 1.7 code read earlier is in [aemonke's copy](https://github.com/aemonke/PrepareLanding). Contacting Lucius waits until players ask for it (owner, 20 December 2026).
 
 ## Task 13 · Translation and final release (Pending)
 

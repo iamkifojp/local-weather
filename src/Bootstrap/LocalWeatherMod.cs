@@ -64,6 +64,12 @@ internal sealed class LocalWeatherMod : Mod
         }
     }
 
+    public override void WriteSettings()
+    {
+        base.WriteSettings();
+        SiteFilters.SettingsChanged();
+    }
+
     public override string SettingsCategory() => Content.Name;
 
     public override void DoSettingsWindowContents(Rect inRect) => settingsWindow.Draw(inRect, Settings);

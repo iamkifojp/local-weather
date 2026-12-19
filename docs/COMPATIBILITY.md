@@ -41,6 +41,15 @@ The original compatibility runs used Planetsmith 2.0.1. The [2.2.0 rerun](TEST_R
 
 > **Using other temperature mods:** Local Weather modifies `GenTemperature.OffsetFromSunCycle` with a single multiplicative factor (`0.85`–`1.15` in `Balanced`, `0.65`–`1.45` in `Realistic`, `0.55`–`1.60` in `Extreme`). If you use another mod that replaces or reshapes daily temperature curves (such as `Tilt the Planet!`), disable **Local day and night temperatures** in Local Weather's Mod Options. Task 11 also postfixes `TileTemperaturesComp.CachedTileTemperatureData.OffsetFromDailyRandomVariation` (**Local temperature changes from day to day**), `GameCondition_{HeatWave,ColdSnap,VolcanicWinter}.TemperatureOffset` (**Local heat waves and cold snaps**), and `WildAnimalSpawner.CommonalityOfAnimalNow` (**Check outdoor temperature for wild animals**). Each has its own independent toggle and is bypassed in `API only`.
 
+## Site filter mods
+
+**Rim Embark** (1.5.0) and **Landing Tile Filter** (1.7 build) get an optional “Local weather” group. Checked together in game on 20 December 2026 with Core and Odyssey. See the [plan](../IMPLEMENTATION_PLAN.md#filters-built).
+
+- Load order does not matter. If an update changes what the adapter needs, only that mod's weather group disappears, with one warning in the log.
+- Choices are saved in the filter mod's own settings, never in a save. Without Local Weather they are ignored.
+- The group is hidden when the weather preview is off or on API only.
+- Landing Tile Filter treats weather as a strict yes or no, even when showing the closest matches.
+
 ## Incompatible Mods
 
 | Mod | Package ID / Workshop | Decision | Notes |

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 20 December 2026 · [Site filters](IMPLEMENTATION_PLAN.md#filters-built): Rim Embark and Landing Tile Filter can now search by 20 local weather traits, such as typhoons, blizzards, monsoon rain or coastal fog. Typhoon risk is quicker to work out, with the same result. Release builds and climate checks passed. A windowed in-game check with both mods passed, including matches against the Weather tab, presets and settings changes. No noticeable extra scan time.
+
 - 20 December 2026 · The owner approved [Gates G and H](IMPLEMENTATION_PLAN.md#gate-h-storms), completing Task 11. In-game checks remain deferred until after Task 13.
 
 - 20 December 2026 · The Weather tab now shows typhoon risk wherever typhoons actually reach, including temperate, west-facing and inland sites, and says when it is rare. The season reads “Mostly summer and autumn”. [11j records corrected](IMPLEMENTATION_PLAN.md#fixes-11j). Release build and XML check passed. Not yet seen in game.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Shown inside Rim Embark and Landing Tile Filter. Other choices reuse the Weather tab's names. Two choices must never share a name: Rim Embark would merge them. -->
+  <LocalWeather_FilterTitle>Local weather</LocalWeather_FilterTitle>
+  <LocalWeather_FilterWetSummerTip>Rain is more likely in summer.</LocalWeather_FilterWetSummerTip>
+  <LocalWeather_FilterDryWinterTip>Expect longer dry spells in winter.</LocalWeather_FilterDryWinterTip>
+  <LocalWeather_FilterSeaWind>Wind off the sea</LocalWeather_FilterSeaWind>
+  <LocalWeather_FilterSeaWindTip>The usual wind comes in off the sea.</LocalWeather_FilterSeaWindTip>
+  <LocalWeather_FilterWindyBelt>Windy belt</LocalWeather_FilterWindyBelt>
+  <LocalWeather_FilterWindyBeltTip>This part of the planet tends to be windy.</LocalWeather_FilterWindyBeltTip>
+  <LocalWeather_FilterCalmBelt>Calm belt</LocalWeather_FilterCalmBelt>
+  <LocalWeather_FilterCalmBeltTip>This part of the planet tends to have light winds.</LocalWeather_FilterCalmBeltTip>
+  <LocalWeather_FilterSqualls>Summer evening thunderstorms</LocalWeather_FilterSqualls>
+  <LocalWeather_FilterRareTyphoons>Typhoons, but rarely</LocalWeather_FilterRareTyphoons>
+</LanguageData>

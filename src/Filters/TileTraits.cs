@@ -1,0 +1,161 @@
+using System;
+using Planetsmith;
+using Planetsmith.Generation;
+using RimWorld.Planet;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+[Flags]
+internal enum WeatherTraits
+{
+    None = 0,
+    WetSummer = 1 << 0, DryWinter = 1 << 1, CoastalFog = 1 << 2, WideSwing = 1 << 3, MildSwing = 1 << 4,
+    SeaWind = 1 << 5, WindyBelt = 1 << 6, CalmBelt = 1 << 7,
+    Thunder = 1 << 8, Squall = 1 << 9, Monsoon = 1 << 10, LongRain = 1 << 11, SnowShowers = 1 << 12,
+    HeavySnow = 1 << 13, Blizzard = 1 << 14, Dust = 1 << 15, DryLightning = 1 << 16, ClearSpells = 1 << 17,
+    Typhoons = 1 << 18, RareTyphoons = 1 << 19,
+}
+
+/// <summary>
+/// Yes-or-no weather for site filters, from the same rules as the Terrain line and the Weather tab. Leaves out the
+/// rain percentages, which simulate 20 years for each tile and are far too slow for a whole planet.
+/// </summary>
+internal static class TileTraits
+{
+    /// <summary>One filter choice. Filter mods save the trait's enum name, so never rename one.</summary>
+    internal readonly record struct Option(WeatherTraits Trait, WeatherSection Section, string Label, string Tip)
+    {
+        internal string Key => Trait.ToString();
+    }
+
+    internal static readonly Option[] Options =
+    [
+        new(WeatherTraits.WetSummer, WeatherSection.Summary, "LocalWeather_PanelWetSummer", "LocalWeather_FilterWetSummerTip"),
+        new(WeatherTraits.DryWinter, WeatherSection.Summary, "LocalWeather_PanelDryWinter", "LocalWeather_FilterDryWinterTip"),
+        new(WeatherTraits.CoastalFog, WeatherSection.Summary, "LocalWeather_TraitCoastalFog", "LocalWeather_TraitCoastalFogTip"),
+        new(WeatherTraits.WideSwing, WeatherSection.Summary, "LocalWeather_TraitLargerSwing", "LocalWeather_SwingLargerTip"),
+        new(WeatherTraits.MildSwing, WeatherSection.Summary, "LocalWeather_TraitSmallerSwing", "LocalWeather_SwingSmallerTip"),
+        new(WeatherTraits.SeaWind, WeatherSection.Wind, "LocalWeather_FilterSeaWind", "LocalWeather_FilterSeaWindTip"),
+        new(WeatherTraits.WindyBelt, WeatherSection.Wind, "LocalWeather_FilterWindyBelt", "LocalWeather_FilterWindyBeltTip"),
+        new(WeatherTraits.CalmBelt, WeatherSection.Wind, "LocalWeather_FilterCalmBelt", "LocalWeather_FilterCalmBeltTip"),
+        new(WeatherTraits.Thunder, WeatherSection.Storms, "LocalWeather_PanelThunder", "LocalWeather_ThunderWarm"),
+        new(WeatherTraits.Squall, WeatherSection.Storms, "LocalWeather_FilterSqualls", "LocalWeather_SummerSqualls"),
+        new(WeatherTraits.Monsoon, WeatherSection.Storms, "LocalWeather_PanelMonsoon", "LocalWeather_MonsoonSeason"),
+        new(WeatherTraits.LongRain, WeatherSection.Storms, "LocalWeather_PanelLongRain", "LocalWeather_LandFronts"),
+        new(WeatherTraits.SnowShowers, WeatherSection.Storms, "LocalWeather_PanelSnow", "LocalWeather_SnowCoast"),
+        new(WeatherTraits.HeavySnow, WeatherSection.Storms, "LocalWeather_PanelHeavySnow", "LocalWeather_InlandSnow"),
+        new(WeatherTraits.Blizzard, WeatherSection.Storms, "LocalWeather_PanelBlizzards", "LocalWeather_InlandBlizzard"),
+        new(WeatherTraits.Dust, WeatherSection.Storms, "LocalWeather_PanelDust", "LocalWeather_DesertWind"),
+        new(WeatherTraits.DryLightning, WeatherSection.Storms, "LocalWeather_PanelLightning", "LocalWeather_LightningFires"),
+        new(WeatherTraits.ClearSpells, WeatherSection.Storms, "LocalWeather_PanelClear", "LocalWeather_ClearSpells"),
+        new(WeatherTraits.Typhoons, WeatherSection.Storms, "LocalWeather_PanelTyphoons", "LocalWeather_WarmSeas"),
+        new(WeatherTraits.RareTyphoons, WeatherSection.Storms, "LocalWeather_FilterRareTyphoons", "LocalWeather_RareTyphoons"),
+    ];
+
+    /// <summary>Everything in the settings that can change an answer. Off hides the filters altogether.</summary>
+    internal readonly record struct Rules(bool On, WeatherTuning Tuning, bool Rain, bool Fog, bool Swing, bool Wind,
+        bool Storms, bool Typhoons)
+    {
+        internal static Rules Now => LocalWeatherMod.Settings is { ShowWeatherPreview: true, IsApiOnly: false } s
+            ? new(true, s.Tuning, s.RainActive && WeatherOddsPatch.IsActive, s.FogActive && WeatherOddsPatch.IsActive,
+                s.SwingActive && TemperatureSwingPatch.IsActive, WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f,
+                ScheduledWeather.IsActive, ScheduledWeather.IsActive && ScheduledWeather.TyphoonTrial)
+            : default;
+    }
+
+    internal static bool Available => PlanetsmithClimateCache.IsValid && Rules.Now.On;
+
+    private sealed record Table(System.WeakReference<World> World, System.WeakReference<float[]> Climate, Rules Rules, int[] Tiles);
+
+    private const int Known = 1 << 30;
+    private static Table? table;
+
+    /// <summary>What the player may know about a surface tile. None for water, missing climate or calls off the main thread.</summary>
+    internal static WeatherTraits Read(PlanetTile tile)
+    {
+        if (!TileClimateReader.TryGetRootSurface(tile, out var world, out var surface) ||
+            PlanetsmithClimateCache.Continentality is not { } climate)
+            return WeatherTraits.None;
+        Rules rules = Rules.Now;
+        if (table is not { } kept || kept.Rules != rules || kept.Tiles.Length != surface.TilesCount ||
+            !kept.World.TryGetTarget(out var before) || !ReferenceEquals(before, world) ||
+            !kept.Climate.TryGetTarget(out var old) || !ReferenceEquals(old, climate))
+            table = kept = new(new(world), new(climate), rules, new int[surface.TilesCount]);
+
+        int value = kept.Tiles[tile.tileId];
+        if (value == 0)
+        {
+            if (!rules.On || !TileClimateReader.TryGetTileClimate(tile, out _)) return WeatherTraits.None;
+            value = kept.Tiles[tile.tileId] = (int)Work(tile, surface.Tiles[tile.tileId], rules) | Known;
+        }
+        var traits = (WeatherTraits)(value & ~Known);
+        // Another mod can keep parts of the forecast from the player. A filter must not give them away.
+        if (traits != WeatherTraits.None && WeatherInformation.Rule != null)
+        {
+            Hide(WeatherSection.Summary);
+            Hide(WeatherSection.Wind);
+            Hide(WeatherSection.Storms);
+        }
+        return traits;
+
+        void Hide(WeatherSection section)
+        {
+            if (WeatherInformation.IsShown(tile, section)) return;
+            foreach (var option in Options)
+                if (option.Section == section) traits &= ~option.Trait;
+        }
+    }
+
+    private static WeatherTraits Work(PlanetTile tile, Tile data, in Rules rules)
+    {
+        if (data.WaterCovered) return WeatherTraits.None;
+        var traits = WeatherTraits.None;
+        void Add(bool present, WeatherTraits trait)
+        {
+            if (present) traits |= trait;
+        }
+
+        if (TileWeatherReadout.TryEvaluate(tile, data, out var preview))
+        {
+            Add(preview.Rain != RainPreviewKind.None, WeatherTraits.WetSummer);
+            Add(preview.Rain is RainPreviewKind.ModerateSeasonal or RainPreviewKind.StrongSeasonal, WeatherTraits.DryWinter);
+            Add(preview.Fog == FogPreviewKind.MoreFrequent, WeatherTraits.CoastalFog);
+        }
+        if (data.PrimaryBiome?.constantOutdoorTemperature == null &&
+            TemperatureSwing.ForTile(tile).Factor is var swing && TemperatureTendency.IsNoticeable(swing))
+            traits |= swing > 1f ? WeatherTraits.WideSwing : WeatherTraits.MildSwing;
+
+        if (TileWindFactor.TryGetScores(tile, out var wind))
+        {
+            Add(wind.Exposure > 0, WeatherTraits.SeaWind);
+            Add(rules.Wind && wind.Belt >= WindTab.BeltNeutralBand, WeatherTraits.WindyBelt);
+            Add(rules.Wind && wind.Belt <= -WindTab.BeltNeutralBand, WeatherTraits.CalmBelt);
+        }
+
+        if (!rules.Storms || !TileStormReader.TryRead(tile, out var inputs, out _)) return traits;
+        if (TileStormClimate.TryGet(tile, inputs, out var climate))
+        {
+            var all = climate.Spring.Active | climate.Summer.Active | climate.Autumn.Active | climate.Winter.Active;
+            void Storm(StormFamilies family, WeatherTraits trait) => Add((all & family) != 0, trait);
+            Storm(StormFamilies.Thunder, WeatherTraits.Thunder);
+            Storm(StormFamilies.Squall, WeatherTraits.Squall);
+            Storm(StormFamilies.Monsoon, WeatherTraits.Monsoon);
+            Storm(StormFamilies.MarineRain, WeatherTraits.LongRain);
+            Storm(StormFamilies.CoastalSnow, WeatherTraits.SnowShowers);
+            Storm(StormFamilies.InlandSnow, WeatherTraits.HeavySnow);
+            Storm(StormFamilies.Blizzard, WeatherTraits.Blizzard);
+            Storm(StormFamilies.Dust, WeatherTraits.Dust);
+            Storm(StormFamilies.DryLightning, WeatherTraits.DryLightning);
+            Storm(StormFamilies.Settled, WeatherTraits.ClearSpells);
+        }
+        if (rules.Typhoons)
+            traits |= TileTyphoons.RiskAt(tile, inputs) switch
+            {
+                TyphoonRisk.None => WeatherTraits.None,
+                TyphoonRisk.Rare => WeatherTraits.RareTyphoons,
+                _ => WeatherTraits.Typhoons,
+            };
+        return traits;
+    }
+}

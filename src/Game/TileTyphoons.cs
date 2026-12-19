@@ -40,18 +40,23 @@ internal static class TileTyphoons
     /// What the planet's own tracks bring this tile over the years the rain estimate samples. The Cyclone climate flag
     /// only marks coasts near where storms form, so it misses temperate, west and inland sites.
     /// </summary>
-    internal static TyphoonRisk RiskAt(PlanetTile tile)
+    internal static TyphoonRisk RiskAt(PlanetTile tile) =>
+        TileStormReader.TryRead(tile, out var inputs, out _) ? RiskAt(tile, inputs) : TyphoonRisk.None;
+
+    /// <summary>The same answer from inputs already read. Quick enough for a site filter to ask for every tile.</summary>
+    internal static TyphoonRisk RiskAt(PlanetTile tile, in StormRegionInputs inputs)
     {
         // A typhoon's stages are rain. A biome without any never shows one.
-        if (!TileStormReader.TryRead(tile, out var inputs, out _) ||
-            !inputs.Supported.HasFlag(StormPotential.Monsoon)) return TyphoonRisk.None;
-        var at = Find.WorldGrid.LongLatOf(tile);
+        if (!inputs.Supported.HasFlag(StormPotential.Monsoon) ||
+            !TileClimateReader.TryGetRootSurface(tile, out var world, out var surface)) return TyphoonRisk.None;
+        var at = surface.LongLatOf(tile);
         long start = TyphoonSchedule.Year - GenDate.LocalTicksOffsetFromLongitude(at.x);
         long end = start + TileRain.StormYears * (long)TyphoonSchedule.Year;
         int total = 0, warm = 0;
-        foreach (var pass in Between(tile, start, end))
+        foreach (var track in CalendarFor(world, surface).Near(world.info.Seed, at.x, inputs.Belt))
         {
-            if (pass.Arrival < start || pass.Arrival >= end) continue;
+            if (track.Project(at.x, inputs.Belt, inputs.Inland) is not { } pass ||
+                pass.Arrival < start || pass.Arrival >= end) continue;
             total++;
             if (GenDate.Season(pass.Arrival, at) is Season.Summer or Season.Fall) warm++;
         }
@@ -266,6 +271,31 @@ internal static class TileTyphoons
                 if (sources[region] is { } old && old.Distance <= distance) continue;
                 sources[region] = new(i, ll.x, belt, lo, hi, distance);
             }
+        }
+
+        private const int StripDegrees = 5;
+        private List<TyphoonTrack>[]? strips;
+
+        /// <summary>
+        /// Every storm of the sampled years that could reach a place, by hemisphere and strip of longitude, and some
+        /// that miss it. A local year starts up to 12 hours either side of the calendar's, so this covers one more.
+        /// </summary>
+        internal List<TyphoonTrack> Near(int seed, double longitude, double belt)
+        {
+            const int count = 360 / StripDegrees;
+            if (strips == null)
+            {
+                var filled = new List<TyphoonTrack>[2 * count];
+                for (int i = 0; i < filled.Length; i++) filled[i] = [];
+                for (long year = 0; year <= TileRain.StormYears + 1; year++)
+                    foreach (var storm in Tracks(seed, year))
+                        for (int i = 0; i < count; i++)
+                            if (storm.MayReach((i + .5) * StripDegrees - 180, StripDegrees / 2.0 + .01))
+                                filled[(storm.Belt < 0 ? count : 0) + i].Add(storm);
+                strips = filled;
+            }
+            int strip = Math.Clamp((int)((longitude + 180) / StripDegrees), 0, count - 1);
+            return strips[(belt < 0 ? count : 0) + strip];
         }
 
         internal List<TyphoonTrack> Tracks(int seed, long year)

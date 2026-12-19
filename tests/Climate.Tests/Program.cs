@@ -53,6 +53,7 @@ if (args is ["temperature-whiskers", var whiskerFixtures])
 FamilyReplay.Check();
 StormChecks.Check();
 StormScheduleChecks.Check();
+TyphoonReachChecks.Check();
 StormPresentationChecks.Check();
 StormFloodChecks.Check();
 TornadoProfileChecks.Check();

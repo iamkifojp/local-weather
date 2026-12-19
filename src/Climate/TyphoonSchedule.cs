@@ -251,6 +251,16 @@ internal sealed class TyphoonTrack
 
     private static double Scale((double X, double Y) a, (double X, double Y) b) => Math.Cos((a.Y + b.Y) * Math.PI / 360);
 
+    /// <summary>
+    /// False when no place within margin degrees of this longitude can feel the storm. Project compares distances
+    /// along each leg scaled by its middle latitude, at most 40°, so the storm's width covers the most longitude there.
+    /// </summary>
+    internal bool MayReach(double longitude, double margin)
+    {
+        double x = Math.IEEERemainder(longitude - Longitude, 360), side = Width / Scale(points[^2], points[^1]) + margin;
+        return x >= points[2].X - side && x <= side;
+    }
+
     internal TyphoonPass? Project(double longitude, double belt, double inland)
     {
         if (last == 0 || !(inland is >= 0 and <= 1) || !(belt * Belt > 0)) return null;

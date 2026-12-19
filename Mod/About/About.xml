@@ -21,6 +21,7 @@ Features:
 - Temperatures that change less from day to day in the tropics and near the sea, and more far inland, with heat waves, cold snaps and volcanic winters to match.
 - Wild animal temperature screening: random wild animals only arrive when they can safely tolerate current outdoor temperatures (independent switch, bypassed in API only).
 - Plain-English landing traits on the Terrain tab, a Weather tab (climograph with rain/snow bars and temperature whiskers, pinned site comparison and local outlook), and a live HUD weather hover tooltip.
+- Optional site filters: with Rim Embark or Landing Tile Filter, search the planet by local weather, such as typhoons, blizzards or coastal fog.
 - Balanced (default), Gentle, Realistic, Extreme, API only, and Custom presets plus independent feature toggles.
 - A v1 API for other mods.
 
