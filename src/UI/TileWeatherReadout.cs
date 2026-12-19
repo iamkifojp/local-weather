@@ -25,6 +25,7 @@ internal static class TileWeatherReadout
     private static bool cachedHookActive;
     private static string cachedValue = string.Empty;
     private static string cachedTooltip = string.Empty;
+    private static bool cachedYearly, cachedQuarters;
 
     internal static bool TryEvaluate(PlanetTile tile, Tile? tileData, out TileWeatherPreview preview)
     {
@@ -69,7 +70,7 @@ internal static class TileWeatherReadout
     }
 
     internal static bool TryFormat(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText,
-        bool rainFogOnly = false, bool withRain = true)
+        bool rainFogOnly = false, bool yearly = true, bool quarters = true)
     {
         valueText = string.Empty;
         tooltipText = string.Empty;
@@ -98,12 +99,11 @@ internal static class TileWeatherReadout
             cachedTile == tile &&
             cachedTileData != null && cachedTileData.TryGetTarget(out Tile? prevTileData) && ReferenceEquals(prevTileData, tileData) &&
             cachedRainSetting == rainOn && cachedFogSetting == fogOn && cachedHookActive == hookActive &&
-            cachedReason == reason && ReferenceEquals(cachedPolicy, policy) && ReferenceEquals(cachedYear, year) &&
+            cachedYearly == yearly && cachedQuarters == quarters && cachedReason == reason && ReferenceEquals(cachedPolicy, policy) && ReferenceEquals(cachedYear, year) &&
             cachedPreview == preview && cachedSwing == swing)
         {
             valueText = rainFogOnly ? cachedValue : cachedLine;
             tooltipText = cachedTooltip;
-            if (!withRain) OmitRain(ref valueText, ref tooltipText);
             return true;
         }
 
@@ -162,9 +162,14 @@ internal static class TileWeatherReadout
             valueText = "LocalWeather_TraitNeutral".Translate();
         }
 
-        if (year != null)
+        if (!yearly && !quarters)
         {
-            tooltipText = tooltipText.Length == 0 ? RainText.Tooltip(year) : $"{tooltipText}\n\n{RainText.Tooltip(year)}";
+            // Another mod keeps every rain number from the player, so the trait and its explanation stand alone.
+        }
+        else if (year != null)
+        {
+            string numbers = RainText.Tooltip(year, yearly, quarters);
+            tooltipText = tooltipText.Length == 0 ? numbers : $"{tooltipText}\n\n{numbers}";
             if (policy?.Events == true) tooltipText += "\n" + "LocalWeather_RainEvents".Translate();
         }
         else if (policy?.Blockers is { Length: > 0 } names)
@@ -180,7 +185,7 @@ internal static class TileWeatherReadout
         }
 
         string line = "LocalWeather_TerrainLine".Translate(valueText);
-        if (year != null) line = RainText.WithRange(line, year);
+        if (year != null && yearly) line = RainText.WithRange(line, year, quarters);
         if (world != null && tileData != null)
         {
             cachedWorld = new System.WeakReference<World>(world);
@@ -197,20 +202,20 @@ internal static class TileWeatherReadout
             cachedHookActive = hookActive;
             cachedValue = valueText;
             cachedTooltip = tooltipText;
+            cachedYearly = yearly;
+            cachedQuarters = quarters;
         }
 
         if (!rainFogOnly)
             valueText = line;
-        if (!withRain) OmitRain(ref valueText, ref tooltipText);
         return true;
     }
 
-    /// <summary>The trait alone, for when another mod keeps the rain numbers from the player.</summary>
-    private static void OmitRain(ref string valueText, ref string tooltipText)
-    {
-        valueText = "LocalWeather_TerrainLine".Translate(cachedValue);
-        tooltipText = string.Empty;
-    }
+    /// <summary>The Terrain tab's text, without the rain numbers another mod keeps from the player.</summary>
+    internal static bool TryFormatAllowed(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText,
+        bool rainFogOnly = false) =>
+        TryFormat(tile, tileData, out valueText, out tooltipText, rainFogOnly,
+            WeatherInformation.IsShown(tile, WeatherSection.YearlyRain), WeatherInformation.IsShown(tile, WeatherSection.Quarters));
 
     private static SwingModifier TerrainSwing(PlanetTile tile, Tile? data) =>
         data is { WaterCovered: false } && data.PrimaryBiome?.constantOutdoorTemperature == null

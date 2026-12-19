@@ -22,3 +22,17 @@ Feature: Task 11i-1 storms and temperature extremes in ordinary play
     When a typhoon core brings tornadoes to a colony
     And I save and reload as "local-weather-storm-removal"
     Then no errors were logged
+
+  @storm-integration-review @storm-schedule @typhoon-live
+  Scenario: Overlapping storms, a locked Terrain line and temperature extremes through a colony's life
+    Given three colonies play with the default storm settings
+    Then overlapping storms over a colony each send their own letter
+    And a new colony's spared typhoon is left out of its storm history
+    And the Terrain line and tooltip keep back locked rain numbers
+    And quests, pocket maps and orbit keep the right temperature strength
+    When a heat wave and a cold snap are still building up
+    And I save and reload
+    Then both go on building up at their own colony's strength
+    When another planet replaces this one
+    Then temperatures follow the new planet's climate
+    And no errors were logged

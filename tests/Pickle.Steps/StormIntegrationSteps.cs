@@ -217,8 +217,8 @@ public static partial class StormScheduleSteps
                 return r.Section == WeatherSection.Quarters ? WeatherAccess.Locked("Needs a weather station")
                     : r.Section == WeatherSection.WetAndDrySeasons ? WeatherAccess.Hidden : WeatherAccess.Shown;
             };
-            ctx.Assert(Row(4) == "Needs a weather station" && Row(5) == null && Row(2) == null && Row(1) == open[1] && Row(3) == open[3],
-                "The tab should lock the quarters, hide the seasons and keep the rest");
+            ctx.Assert(Row(4) == "Needs a weather station" && Row(5) == null && Row(2) == null && Row(1) != open[1] && Row(1)!.EndsWith(RainText.WithRange("", TileRain.ForTile(here)!, false)) && Row(3) == open[3],
+                "The tab should lock the quarters, give the yearly average instead of their range, hide the seasons and keep the rest");
             ctx.Assert(asked is { ChoosingSite: false, PlayerTechLevel: TechLevel.Industrial } && asked.Tile == here, $"Asked {asked}");
             LocalWeatherAPI.InformationAccess = r => r.Section == WeatherSection.YearlyRain ? WeatherAccess.Hidden : WeatherAccess.Shown;
             ctx.Assert(Row(1) is { } trait && !trait.Contains('%') && Row(3) == null, $"Rain numbers leaked: {Row(1)}");
@@ -362,6 +362,218 @@ public static partial class StormScheduleSteps
         Report($"{Find.Maps.Count} colony");
         Choices.ResetStorms();
         ctx.Assert(ScheduledWeather.IsActive, "Storms should be back on");
+    }
+
+    // ---- Codex review of 11i-1 ----
+
+    [Then("overlapping storms over a colony each send their own letter")]
+    public static void OverlappingLetters(PickleContext ctx)
+    {
+        Map map = MapAt(Coast);
+        map.windManager.WindManagerTick();
+        long t = GenTicks.TicksAbs + 10;
+        ulong a = nextEp++, b = nextEp++;
+        // A, then B over the top of it, then A again. Both episodes span the whole time.
+        ScheduledWeather.PlanOverride = (tile, now) => tile.tileId != Coast && tile.tileId != steadyTile || now < t || now >= t + 12 * Hour ? null
+            : new StormSegment(now >= t + 4 * Hour && now < t + 8 * Hour ? b : a, 1, StormWeather.RainyThunderstorm,
+                t + (now - t) / (4 * Hour) * 4 * Hour, t + ((now - t) / (4 * Hour) + 1) * 4 * Hour, false, StormType.Typhoon, 1f, t, t + 12 * Hour, 4, t);
+        int before = Warnings(), step = 0;
+        void Form(Map where, long at, int expected)
+        {
+            SetAbs(at);
+            Run(2);
+            var tornado = TyphoonTornado.TrySpawn(where, 200 + step++);
+            ctx.Require(tornado != null, "No room for a tornado");
+            TornadoLetter.Formed(where, tornado!, StormType.Typhoon);
+            ctx.Assert(Warnings() - before == expected, $"Tornado {step}: {Warnings() - before} letters, expected {expected}");
+            foreach (var x in Ours(where)) x.Destroy();
+        }
+        Form(map, t + Hour, 1);
+        Form(map, t + 5 * Hour, 2);
+        Form(map, t + 6 * Hour, 2);
+        Form(map, t + 9 * Hour, 2);
+        // The other colony meets storm A later, and was warned of it already.
+        Form(MapAt(steadyTile), t + 10 * Hour, 2);
+        ScheduledWeather.PlanOverride = null;
+    }
+
+    [Then("a new colony's spared typhoon is left out of its storm history")]
+    public static void SparedHistory(PickleContext ctx)
+    {
+        PlanetTile coast = new(Coast);
+        var passes = TileTyphoons.Between(coast, First, First + 20 * TyphoonSchedule.Year);
+        ctx.Require(passes.Count > 0, "No typhoon reaches the coast");
+        var settled = AccessTools.FieldRefAccess<TickManager, int>("lastSettleTicksInt");
+        int original = settled(Find.TickManager);
+        var pass = passes[0];
+        long at = pass.Arrival + 2 * Hour;
+        SetAbs(at);
+        ctx.Assert(ScheduledWeather.ColonySegmentAt(coast, at) is { Type: StormType.Typhoon } old && ScheduledWeather.SegmentAt(coast, at) == old, "The typhoon should be the colony's storm");
+        Run(2);
+        ctx.Assert(ScheduledWeather.Current(MapAt(Coast))?.Episode == ScheduledWeather.ColonySegmentAt(coast, GenTicks.TicksAbs)?.Episode, "The map and its history disagree");
+        Find.TickManager.ResetSettlementTicks();
+        Run(2);
+        ctx.Assert(ScheduledWeather.ColonySegmentAt(coast, at)?.Type != StormType.Typhoon && ScheduledWeather.SegmentAt(coast, at)?.Type == StormType.Typhoon &&
+            ScheduledWeather.Current(MapAt(Coast))?.Episode == ScheduledWeather.ColonySegmentAt(coast, GenTicks.TicksAbs)?.Episode, "The spared typhoon is in the history");
+        settled(Find.TickManager) = original;
+    }
+
+    [Then("the Terrain line and tooltip keep back locked rain numbers")]
+    public static void LockedTerrain(PickleContext ctx)
+    {
+        PlanetTile tile = new(Coast);
+        var year = TileRain.ForTile(tile)!;
+        string[] quarters = Enumerable.Range(0, 4).Select(i => RainText.Quarter(year, i)).ToArray();
+        string average = "LocalWeather_AnnualRain".Translate(RainText.Percent(RainText.Annual(year)!.Value));
+        string range = RainText.WithRange("", year), yearly = RainText.WithRange("", year, false);
+        var read = AccessTools.Method(AccessTools.Inner(typeof(WeatherTab), "Site"), "Read");
+        object site = read.Invoke(null, [tile, null])!;
+        string Row(int i) => (string?)AccessTools.Method(site.GetType(), "Row").Invoke(site, [i]) ?? "";
+        ctx.Assert(TileWeatherReadout.TryFormatAllowed(tile, tile.Tile, out string openLine, out string openTip) &&
+            openLine.EndsWith(range) && openTip.Contains(average) && quarters.All(openTip.Contains), $"Open: {openLine} / {openTip}");
+        try
+        {
+            foreach (var kept in new[] { WeatherAccess.Hidden, WeatherAccess.Locked("Needs a weather station") })
+                foreach (bool fallback in new[] { false, true })
+                    foreach (var (hideYear, hideQuarters) in new[] { (false, true), (true, false), (true, true) })
+                    {
+                        LocalWeatherAPI.InformationAccess = q => q.Section == WeatherSection.YearlyRain && hideYear ||
+                            q.Section == WeatherSection.Quarters && hideQuarters ? kept : WeatherAccess.Shown;
+                        if (!TileWeatherReadout.TryFormatAllowed(tile, tile.Tile, out string line, out string tip, fallback))
+                        {
+                            ctx.Assert(fallback, "No Terrain line");
+                            continue;
+                        }
+                        string state = $"{kept.Kind}, fallback {fallback}, year kept {hideYear}, quarters kept {hideQuarters}: {line} / {tip}";
+                        ctx.Assert(tip.Contains(average) == !hideYear && quarters.All(x => tip.Contains(x) == !hideQuarters), state);
+                        ctx.Assert(fallback ? !line.Contains('%') : hideYear ? !line.Contains('%') : line.EndsWith(yearly), state);
+                        ctx.Assert(Row(1) == TileWeatherReadoutLine(tile), $"The Weather tab differs: {Row(1)}");
+                    }
+        }
+        finally { LocalWeatherAPI.InformationAccess = null; }
+        ctx.Assert(TileWeatherReadout.TryFormatAllowed(tile, tile.Tile, out string again, out string tipAgain) && again == openLine && tipAgain == openTip,
+            "Unlocking should bring everything back");
+        Log.Message($"[Storm integration] terrain open '{openLine}', quarters kept back '{yearly}'");
+    }
+
+    private static string TileWeatherReadoutLine(PlanetTile tile) =>
+        TileWeatherReadout.TryFormatAllowed(tile, tile.Tile, out string line, out _) ? line : "";
+
+    /// <summary>The offset with the setting on over the game's own.</summary>
+    private static float Strength(GameCondition condition)
+    {
+        float on = condition.TemperatureOffset();
+        Choices.IncidentStrength = false;
+        float off = condition.TemperatureOffset();
+        Choices.IncidentStrength = true;
+        return on / off;
+    }
+
+    [Then("quests, pocket maps and orbit keep the right temperature strength", TimeoutSeconds = 200)]
+    public static void QuestsAndPlaces(PickleContext ctx)
+    {
+        GameCondition Aged(GameCondition c) { c.startTick = GenTicks.TicksGame - 10 * Day; return c; }
+        foreach (bool world in new[] { false, true })
+        {
+            // The game's own quest part starts it, on one colony or on the whole world.
+            var condition = GameConditionMaker.MakeCondition(GameConditionDefOf.ColdSnap, 20 * Day);
+            var part = new QuestPart_GameCondition
+            {
+                inSignal = "LocalWeatherTest", quest = Quest.MakeRaw(), gameCondition = condition, targetWorld = world,
+                mapParent = MapAt(inlandTile).Parent, sendStandardLetter = false,
+            };
+            part.Notify_QuestSignalReceived(new Signal("LocalWeatherTest"));
+            var manager = world ? Find.World.gameConditionManager : MapAt(inlandTile).gameConditionManager;
+            ctx.Require(manager.ActiveConditions.Contains(condition), "The quest did not start its cold snap");
+            float strength = Strength(Aged(condition)), expected = world ? 1f : TemperatureExtremes.IncidentFor(MapAt(inlandTile));
+            ctx.Assert(Math.Abs(strength - expected) < 1e-4f, $"Quest cold snap, world {world}: {strength}, expected {expected}");
+            manager.ActiveConditions.Remove(condition);
+        }
+
+        Map surface = MapAt(Coast);
+        IntVec3 entrance = surface.AllCells.First(cell => CellRect.CenteredOn(cell, 1).All(c => c.InBounds(surface) && c.Standable(surface) && !c.Roofed(surface)));
+        var hatch = (AncientHatch)GenSpawn.Spawn(ThingDef.Named("AncientHatch"), entrance, surface);
+        Map pocket = hatch.GetOtherMap();
+        var layer = Find.WorldGrid.Orbit;
+        PlanetTile high = Enumerable.Range(0, layer.TilesCount).Select(i => new PlanetTile(i, layer)).First(x => !Find.WorldObjects.AnyMapParentAt(x));
+        var asteroid = DefDatabase<WorldObjectDef>.GetNamed("AsteroidBasic");
+        Map orbit = GetOrGenerateMapUtility.GetOrGenerateMap(high, asteroid.overrideMapSize ?? new IntVec3(150, 1, 150), asteroid);
+        foreach (Map map in new[] { pocket, orbit })
+        {
+            var condition = GameConditionMaker.MakeCondition(GameConditionDefOf.HeatWave, 20 * Day);
+            map.gameConditionManager.RegisterCondition(condition);
+            ctx.Assert(Strength(Aged(condition)) == 1f && TemperatureExtremes.VariationFor(map.Tile) == 1f, $"{map} changed");
+            map.gameConditionManager.ActiveConditions.Remove(condition);
+        }
+        PocketMapUtility.DestroyPocketMap(pocket);
+        hatch.DeSpawn();
+        AbandonSafely(orbit, surface);
+    }
+
+    private static readonly Dictionary<int, (GameConditionDef Def, int Start, float Strength)> building = [];
+
+    [When("a heat wave and a cold snap are still building up")]
+    public static void BuildUp(PickleContext ctx)
+    {
+        building.Clear();
+        foreach (var (id, def) in new[] { (inlandTile, GameConditionDefOf.HeatWave), (steadyTile, GameConditionDefOf.ColdSnap) })
+        {
+            Map map = MapAt(id);
+            var condition = GameConditionMaker.MakeCondition(def, 20 * Day);
+            map.gameConditionManager.RegisterCondition(condition);
+            condition.startTick = GenTicks.TicksGame - condition.TransitionTicks / 3;
+            building[id] = (def, condition.startTick, TemperatureExtremes.IncidentFor(map));
+        }
+        ctx.Assert(building[inlandTile].Strength > 1.5f * building[steadyTile].Strength, "The two colonies should differ");
+    }
+
+    [Then("both go on building up at their own colony's strength")]
+    public static void BuildUpContinues(PickleContext ctx)
+    {
+        foreach (var (id, (def, start, strength)) in building)
+        {
+            Map map = MapAt(id);
+            var condition = map.gameConditionManager.ActiveConditions.Single(c => c.def == def);
+            ctx.Assert(condition.startTick == start && condition.TicksPassed < condition.TransitionTicks, "The build-up did not survive the save");
+            float full = def == GameConditionDefOf.HeatWave ? 17f : -20f;
+            for (int i = 0; i < 3; i++)
+            {
+                float expected = full * strength * condition.TicksPassed / condition.TransitionTicks, actual = condition.TemperatureOffset();
+                ctx.Assert(Math.Abs(actual - expected) < .02f && Math.Abs(Sum(map) - actual) < 1e-4f, $"{id} {def.defName}: {actual}, expected {expected}, sum {Sum(map)}");
+                Run(500);
+            }
+            Log.Message($"[Storm integration] {id} {def.defName} after loading: {condition.TemperatureOffset():F2} at {condition.TicksPassed}/{condition.TransitionTicks}, strength {strength:F2}");
+        }
+    }
+
+    private static float[] oldPlanet = [];
+
+    [When("another planet replaces this one", TimeoutSeconds = 400)]
+    public static async Task AnotherPlanet(PickleContext ctx)
+    {
+        oldPlanet = Enumerable.Range(0, Find.WorldGrid.Surface.TilesCount).Select(i => TemperatureExtremes.VariationFor(new(i))).ToArray();
+        await StormFixtureSteps.GenerateWorldAndStart(ctx, "local-weather-parity-beta", 1f, EarthForest);
+        if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
+    }
+
+    [Then("temperatures follow the new planet's climate")]
+    public static void NewPlanet(PickleContext ctx)
+    {
+        int land = 0, both = 0, moved = 0;
+        for (int i = 0; i < Find.WorldGrid.Surface.TilesCount; i += 7)
+        {
+            PlanetTile tile = new(i);
+            if (!TileStormReader.TryRead(tile, out var inputs, out _) || !TemperatureRange.TryModel(inputs.Belt, inputs.Inland, out var model)) continue;
+            land++;
+            float now = TemperatureExtremes.VariationFor(tile);
+            ctx.Assert(now == model.Variation, $"{i}: {now}, expected {model.Variation}");
+            // The new planet is larger. Only a tile that had a different number before can show an old one being kept.
+            if (i >= oldPlanet.Length) continue;
+            both++;
+            if (Math.Abs(oldPlanet[i] - now) > .01f) moved++;
+        }
+        ctx.Assert(land > 1000 && moved > 1000, $"Only {moved} of {both} shared tiles changed");
+        Log.Message($"[Storm integration] new planet: {land} land tiles match its climate, {moved} of the {both} also on the old planet changed");
     }
 }
 

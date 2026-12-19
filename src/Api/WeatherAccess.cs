@@ -63,6 +63,8 @@ internal static class WeatherInformation
         }
     }
 
+    internal static bool IsShown(PlanetTile tile, WeatherSection section) => Ask(tile, section).Kind == WeatherAccessKind.Shown;
+
     /// <summary>The text to draw: the forecast, the reason it is locked, or null when there is nothing to draw.</summary>
     internal static string? Show(PlanetTile tile, WeatherSection section, string? text)
     {

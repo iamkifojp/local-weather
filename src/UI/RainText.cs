@@ -26,18 +26,22 @@ internal static class RainText
             difference < 0 ? "LocalWeather_Drier" : "LocalWeather_Average").Translate();
     }
 
-    internal static string Tooltip(RainYear year)
+    /// <summary>The numbers a tooltip may show. Another mod can keep either part from the player.</summary>
+    internal static string Tooltip(RainYear year, bool yearly = true, bool quarters = true)
     {
         StringBuilder text = new("LocalWeather_TypicalRain".Translate().ToString());
-        if (Annual(year) is double annual)
+        if (yearly && Annual(year) is double annual)
             text.Append(" ").Append("LocalWeather_AnnualRain".Translate(Percent(annual)).ToString());
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; quarters && i < 4; i++)
             text.Append('\n').Append(QuadrumUtility.QuadrumsInChronologicalOrder[i].Label()).Append("  ").Append(Quarter(year, i));
         return text.Append("\n\n").Append("LocalWeather_RainLimits".Translate().ToString()).ToString();
     }
 
-    internal static string WithRange(string line, RainYear year)
+    /// <summary>The line with its rain share: the range over the quarters, or the yearly average when those are kept back.</summary>
+    internal static string WithRange(string line, RainYear year, bool quarters = true)
     {
+        if (!quarters)
+            return Annual(year) is double annual ? "LocalWeather_TerrainRain".Translate(line.TrimEnd('.'), Percent(annual).ToString()) : line;
         int low = 100, high = 0;
         foreach (var quarter in year.Local)
         {

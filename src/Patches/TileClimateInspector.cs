@@ -73,8 +73,7 @@ internal static class TileClimateInspector
             if (!tile.Valid) return;
             WeatherAccess access = WeatherInformation.Ask(tile, WeatherSection.Summary);
             if (access.Kind == WeatherAccessKind.Hidden) return;
-            bool withRain = WeatherInformation.Ask(tile, WeatherSection.YearlyRain).Kind == WeatherAccessKind.Shown;
-            if (TileWeatherReadout.TryFormat(tile, tile.Tile, out string text, out string tooltip, withRain: withRain))
+            if (TileWeatherReadout.TryFormatAllowed(tile, tile.Tile, out string text, out string tooltip))
             {
                 if (access.Kind == WeatherAccessKind.Locked)
                 {
@@ -117,7 +116,7 @@ internal static class TileClimateInspector
             if (LocalWeatherMod.Settings.ShowWeatherPreview &&
                 WeatherInformation.Ask(__1, WeatherSection.Summary).Kind == WeatherAccessKind.Shown)
             {
-                if (!hasWeatherLine && TileWeatherReadout.TryFormat(__1, __2, out string weather, out string tip, rainFogOnly: true))
+                if (!hasWeatherLine && TileWeatherReadout.TryFormatAllowed(__1, __2, out string weather, out string tip, rainFogOnly: true))
                     listing.LabelDouble("LocalWeather_TileLabel".Translate(), weather, tip);
 
                 if (TileWeatherReadout.TryFormatSwing(__1, __2, out string swingText, out string swingTip))

@@ -184,6 +184,20 @@ internal static class ScheduledWeather
         return TyphoonTrial ? TyphoonSchedule.Over(PassesFor(tile, tick, tick, TileTyphoons.Between), ordinary, tick, out _) : ordinary;
     }
 
+    /// <summary>
+    /// The storm a colony's map follows, or followed, at an absolute tick. Unlike <see cref="SegmentAt"/> it leaves out
+    /// the typhoons a new colony is spared, as the map itself does.
+    /// </summary>
+    internal static StormSegment? ColonySegmentAt(PlanetTile tile, long tick)
+    {
+        if (PlanOverride is { } plan)
+            return plan(tile, tick);
+        if (!TryPlan(tile, tick - 1, tick + StormSchedule.MaximumSpan + 1, out List<StormEpisode> episodes))
+            return null;
+        StormSegment? ordinary = StormSchedule.At(episodes, tick);
+        return TyphoonTrial ? TyphoonSchedule.Over(PassesFor(tile, tick, tick, TileTyphoons.Reaching), ordinary, tick, out _) : ordinary;
+    }
+
     // Reaches back one passage and forward past the longest ordinary storm, so every cut is known from the start.
     private static List<TyphoonPass> PassesFor(PlanetTile tile, long from, long until,
         Func<PlanetTile, long, long, List<TyphoonPass>> read) =>

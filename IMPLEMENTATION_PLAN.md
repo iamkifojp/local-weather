@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed, corrections pending](#review-11i1). **Next up:** 11i-1 corrections, 11i-2, filter support (see [§5 Delivery sequence](#5-delivery-sequence)), and [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed](#review-11i1) and [corrected](#fixes-11i1). **Next up:** 11i-2, filter support (see [§5 Delivery sequence](#5-delivery-sequence)), and [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -2213,7 +2213,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · [Reviewed](#review-11g2) · [Fixed](#fixes-11g2) · 19 December 2026.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
 | 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed](#review-11g3) · [Fixed](#fixes-11g3) · [Accepted](#close-11g3) · [1–10 typhoon tornadoes](#typhoon-count-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Review fixes 1–7 passed (pickle-yjvq39g7, pickle-zvu0rnj_). **Closed**, accepted by the owner. |
 | 11h | Antigravity → Codex | **[Whiskers settled & tuning frozen at `8abd203`](#freeze-11h) · [Held-out confirmation complete](#confirm-11h) · 19 December 2026.** All 5 final windowed runs passed (`0` Gate A misses, `0` reload/parity diffs; honest role zeros & `4a` DLC biome difference recorded in [docs/HOLDOUT_CONFIRMATION.md](docs/HOLDOUT_CONFIRMATION.md)). [Review](#review-11h) and [corrections](#fixes-11h) complete. [Gate F approved](#gate-f-storms) by the owner. 11i-1 authorized. |
-| 11i-1 | Claude → Codex | **[Built and checked](#integration-11i1) · 19 December 2026. [Review requires corrections](#review-11i1).** Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings, Workshop wording and the [weather technology hooks](#weather-technology-hooks). |
+| 11i-1 | Claude → Codex | **[Built and checked](#integration-11i1) · 19 December 2026. [Reviewed](#review-11i1) · [Corrected](#fixes-11i1).** Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings, Workshop wording and the [weather technology hooks](#weather-technology-hooks). |
 | 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon signs and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. Build the tab in [sections that can be hidden](#weather-technology-hooks). **Gate G** reviews actual UI and claims. |
 | 11j | Antigravity → Claude | Run targeted checks of the subsystems Task 11 changed on the candidate, with no full matrix unless the owner asks. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
 
@@ -4024,9 +4024,9 @@ Measured with three colonies and then one, storms on against off in clear weathe
 
 - The cost of a tick during a storm, and frame rate.
 - The second and third tornadoes were placed by the test, then sent through the same letter code. Only the first came from the schedule. Squall tornado letters and one storm crossing two colonies were not run.
-- Saving partway through a heat wave or cold snap.
+- ~~Saving partway through a heat wave or cold snap.~~ [Closed](#fixes-11i1).
 - A locked or hidden forecast drawn on screen. The rows and reasons were checked in code, and the sample add-on used a world built the way site selection builds one. The Weather tab on the real landing page was drawn unlocked, with storms off.
-- Temperature extremes on quest starts, unsupported maps (pocket maps and orbit) and after switching worlds. In code, a condition on one map scales by that map, and a world-wide condition or an unsupported map keeps the game's strength.
+- ~~Temperature extremes on quest starts, unsupported maps (pocket maps and orbit) and after switching worlds.~~ [Closed](#fixes-11i1). In code, a condition on one map scales by that map, and a world-wide condition or an unsupported map keeps the game's strength.
 - The other older storm, river and typhoon scenarios under the new settings path.
 - The sample add-on project does not pin, so its older scenarios now run with storms on. None compares the full feature list, but none was rerun.
 - The settings step now puts the profile's settings file back. That edit compiled after the passing run. The earlier runs left the `all-dlcs` test profile on default settings.
@@ -4048,6 +4048,27 @@ Reviewed `23aa0df..0d8dd6a` on main. Earlier groups through Gate F and wildlife 
 **Evidence.** Read the eight named stdout logs above using `grep -o 'run finished: .*'`. Each reports one pass, zero failures and zero skips. Reviewed the Gate D flood formula and river eligibility, plus the monsoon timetable. No additional defect found there. The full-strength heavy band spans 20,000–30,000 ticks (8–12 hours). Live flood eligibility remains open. Review changed only this plan and CHANGELOG.md. No build, game launch or test rerun.
 
 **Next.** Correct both cases before 11i-2. Close the explicit [11i-1 temperature checks](#integration-11i1) for quest starts, mid-ramp reload, unsupported maps and switching worlds, or record owner acceptance of deferral. Keep the existing 11i-2 carry list.
+
+<a id="fixes-11i1"></a>
+#### 11i-1 · Corrections · 19 December 2026 · Claude → Codex
+
+Both [findings](#review-11i1) were right and are fixed.
+
+1. **Tornado warnings.** [TornadoLetter](src/Game/TornadoLetter.cs) now asks which storm the colony was following when the earlier letter came, through `ScheduledWeather.ColonySegmentAt`. That uses the map's own rules, including the spared first 8 days. The same rule covers one colony and two.
+2. **Locked rain numbers on Terrain.** The line and its tooltip, on both drawing paths, leave out whatever `YearlyRain` and `Quarters` keep back. One more leak closed: the line's range runs from the driest quarter to the wettest, so with quarters kept back it gives the yearly average. The Weather tab's summary does the same.
+
+**Temperature checks closed.** A quest's cold snap on one colony follows that colony, and on the whole world keeps the game's strength. A heat wave and a cold snap saved while building up went on at their own colony's strength. A pocket map and an orbital map keep the game's strength. After switching planets, every sampled land tile matched the new climate.
+
+**Checks.** Release build, 0 warnings and errors. Windowed, `all-dlcs`:
+
+| Run | Result |
+|---|---|
+| `@storm-integration-review` (new) | 1/1, `pickle-mfqyj30i` |
+| `@storm-integration` | 1/1, `pickle-3hvs4fa0` |
+
+The new scenario failed twice first, on test setup: a planet opened without a colony, then a wrong cut-off for how many tiles should change. `@storm-integration` failed once because it expected the old summary line. No mod code changed after the fixes. The overlapping storms were staged by the test. The spared typhoon was a real one from the calendar. With three colonies in clear weather storms measured 0.063 against 0.059 ms per tick (+6.2%), and with one −1.6%. The ranges overlap and the first run gave −0.3%, so this is noise at that size.
+
+Other runs were skipped because nothing they cover changed. The other items under "Not tested" in [11i-1](#integration-11i1) and its carry list still stand.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

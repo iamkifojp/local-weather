@@ -120,6 +120,8 @@ internal sealed class WeatherTab : WITab
         {
             0 => Rows[0],
             1 when !ShowsAverage => WeatherInformation.Show(tile, WeatherSection.Summary, Rows[9]),
+            // The range runs from the driest quarter to the wettest.
+            1 when !WeatherInformation.IsShown(tile, WeatherSection.Quarters) => WeatherInformation.Show(tile, WeatherSection.Summary, Rows[10]),
             // One reason is enough for the four quarters, and the note below the forecast needs none.
             5 or 6 or 7 or 8 when WeatherInformation.Ask(tile, SectionOf(row)).Kind == WeatherAccessKind.Locked => null,
             _ => WeatherInformation.Show(tile, SectionOf(row), Rows[row]),
@@ -127,7 +129,7 @@ internal sealed class WeatherTab : WITab
 
         internal string? WindRow() => WeatherInformation.Show(tile, WeatherSection.Wind, Wind());
         internal WeatherAccess ChartAccess => WeatherInformation.Ask(tile, WeatherSection.Climograph);
-        internal bool ShowsAverage => WeatherInformation.Ask(tile, WeatherSection.YearlyRain).Kind == WeatherAccessKind.Shown;
+        internal bool ShowsAverage => WeatherInformation.IsShown(tile, WeatherSection.YearlyRain);
 
         internal readonly int? Average = year != null && RainText.Annual(year) is double avg ? RainText.Percent(avg) : null;
 
@@ -139,10 +141,11 @@ internal sealed class WeatherTab : WITab
         {
             TileWeatherReadout.TryFormat(tile, tile.Tile, out string summary, out string tip);
             var location = Find.WorldGrid.LongLatOf(tile);
-            string[] rows = new string[10];
+            string[] rows = new string[11];
             rows[0] = $"{tile.Tile.PrimaryBiome.LabelCap} · {location.y:F1}°, {location.x:F1}°";
             rows[1] = summary;
-            TileWeatherReadout.TryFormat(tile, tile.Tile, out rows[9], out _, withRain: false);
+            TileWeatherReadout.TryFormat(tile, tile.Tile, out rows[9], out _, yearly: false, quarters: false);
+            TileWeatherReadout.TryFormat(tile, tile.Tile, out rows[10], out _, quarters: false);
             rows[2] = Seasons(tile, year);
             rows[3] = year == null ? tip : RainSummary(year);
             for (int i = 0; i < 4; i++)

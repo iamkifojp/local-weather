@@ -180,7 +180,7 @@ public readonly record struct WeatherAccessRequest(
 ```
 
 - Answer `WeatherAccess.Shown`, `WeatherAccess.Locked("Needs a weather station")` or `WeatherAccess.Hidden`. A locked section shows its reason, so translate it. If every section is hidden, the Weather tab goes too.
-- `Summary` also covers Local Weather's lines on the Terrain tab. `Storms` and `TemperatureExtremes` are reserved and draw nothing yet.
+- `Summary` also covers Local Weather's lines on the Terrain tab. Their rain numbers and tooltip leave out whatever `YearlyRain` and `Quarters` keep back. With `Quarters` kept back, the line gives the yearly average instead of the range between quarters. `Storms` and `TemperatureExtremes` are reserved and draw nothing yet.
 - `ChoosingSite` is true on the landing screen. `PlayerTechLevel` is known there too.
 - The rule is asked every frame while a forecast is open, so answer from something already worked out.
 - There is one rule at a time. A rule that throws is dropped with one warning, and everything is shown.

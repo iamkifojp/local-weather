@@ -38,15 +38,11 @@ internal static class TornadoLetter
             if (history[i] is not Letter letter || letter.Label.RawText != label || letter.lookTargets?.targets is not { } targets)
                 continue;
             long at = start + letter.arrivalTick;
+            // Storms can overlap, even over one colony, and one storm can cross two colonies at different times. So ask
+            // which storm that colony was following when its letter came.
             foreach (GlobalTargetInfo target in targets)
-            {
-                if (target.WorldObject is not { } colony)
-                    continue;
-                // The same storm can cross two colonies at different times.
-                if (colony.Tile == map.Tile ? at >= storm.EpisodeStart && at <= storm.EpisodeEnd
-                    : ScheduledWeather.SegmentAt(colony.Tile, at)?.Episode == storm.Episode)
+                if (target.WorldObject is { } colony && ScheduledWeather.ColonySegmentAt(colony.Tile, at)?.Episode == storm.Episode)
                     return true;
-            }
         }
         return false;
     }
