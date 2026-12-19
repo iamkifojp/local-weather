@@ -45,12 +45,18 @@ if (args is ["storm-flood", ..])
     Console.WriteLine("Storm flood checks passed.");
     return 0;
 }
+if (args is ["temperature-whiskers", var whiskerFixtures])
+{
+    TemperatureRangeChecks.Report(whiskerFixtures);
+    return 0;
+}
 FamilyReplay.Check();
 StormChecks.Check();
 StormScheduleChecks.Check();
 StormPresentationChecks.Check();
 StormFloodChecks.Check();
 TornadoProfileChecks.Check();
+TemperatureRangeChecks.Check();
 Share();
 Phase();
 RecordedSeasons();

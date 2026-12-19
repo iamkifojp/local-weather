@@ -12,11 +12,12 @@ internal static class StormTrial
 {
     internal static bool TryOffsets(float belt, float inland, out Offsets value)
     {
-        value = default;
-        if (!(Math.Abs(belt) <= 90 && inland >= 0 && inland <= 1)) return false;
-        inland = RegionalWind.QuantizeHalf(inland);
-        float m = (.60f + .40f * inland) * (.65f + .95f * Math.Clamp((Math.Abs(belt) - 20) / 30, 0, 1));
-        value = new(m, 10 * m, -200f / 17 * m, -70f / 17 * m);
+        if (!TemperatureRange.TryModel(belt, inland, out var model))
+        {
+            value = default;
+            return false;
+        }
+        value = new(model.Variation, model.HeatWave, model.ColdSnap, model.VolcanicWinter);
         return true;
     }
 
