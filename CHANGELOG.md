@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · The owner [approved Gate F](IMPLEMENTATION_PLAN.md#gate-f-storms) and authorized 11i-1. The frozen tuning and Balanced defaults stand. Storm trials remain dormant pending integration.
+
 - 19 December 2026 · [Addressed the five 11h review findings](IMPLEMENTATION_PLAN.md#fixes-11h). Corrected cold offset signs and flood labels, tightened evidence validation and corrected census and stage counters for future runs. The Release build passed and analysis of the original captures recorded zero misses. [The report](docs/HOLDOUT_CONFIRMATION.md) documents the original sampling limits. Gate F awaits owner approval.
 
 - 19 December 2026 · [Codex reviewed Task 11h](IMPLEMENTATION_PLAN.md#review-11h) at `1d71528`. The saved rain and snow results meet the ±5 pp limits. Antigravity has five evidence corrections open before owner Gate F. Tuning remains frozen.
