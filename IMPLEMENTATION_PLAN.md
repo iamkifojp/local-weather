@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), waiting for Antigravity's review. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), handed back to Claude for fixes. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -2210,8 +2210,8 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11e | Antigravity → Codex | **[Measured](#measured-11e) · [Five review findings addressed](#fixes-11e) · 19 December 2026.** Scope: `src/Climate/StormSchedule.cs`, `src/Climate/StormPresentation.cs`, `src/Game/ScheduledWeather.cs`, `src/Game/StormPresentationState.cs`, `src/Patches/WindSpeedPatch.cs`, `src/Patches/StormSkyPatch.cs`, `src/Bootstrap/LocalWeatherMod.cs`, `tests/Climate.Tests/`, `tests/Pickle.Steps/StormPresentationSteps.cs`, `Mod/Pickle/Features/storm-presentation.feature`, `docs/STORM_PRESENTATION.md`. Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | **[Measured](#flooding-11f) · [Reviewed](#review-11f) · [Gate D approved](#gate-d-storms) · 19 December 2026.** Scope: `StormFlood.cs`, `StormSchedule.cs`, `RiverFlood.cs`, `RiverFloodPatch.cs`, `StormStagePatch.cs`, `LocalWeatherMod.cs`, climate and Pickle flood tests, `docs/STORM_FLOODING.md`. Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | **[Reviewed and revised](#review-11g1) · 19 December.** Scope `src/Climate/{StormSchedule,TyphoonSchedule}.cs`, `src/Game/TileTyphoons.cs`, targeted climate and Pickle checks, docs. Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
-| 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · 19 December 2026 · awaiting Antigravity's review.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
-| 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan) after Antigravity's 11g-2 review. Includes [tornado strength](#gate-e-storms). Owner reviews each combination before the tuning freeze. |
+| 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · [Reviewed](#review-11g2) · 19 December 2026 · fixes handed back to Claude.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
+| 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan) after Claude addresses the [11g-2 review fixes](#review-11g2). Includes [tornado strength](#gate-e-storms). Owner reviews each combination before the tuning freeze. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
 | 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
 | 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
@@ -3633,6 +3633,37 @@ These ran in a 1600 × 900 window. At 640 × 360 the game logs a "Resolution too
 **For Antigravity.** Review this work and the 11g-1 revision (`46f17bc`, `3046339`), which still has no independent review. Look hardest at the first-8-days rule (`TileTyphoons.Reaching`) and at two letters arriving for one typhoon.
 
 **Not tested.** A real gravship flight (landings were simulated with the game's own map-opening calls), tornadoes on a 35° N map, Core-only, removing the mod mid-storm, Windows, the holdout world and the full suite.
+
+<a id="review-11g2"></a>
+#### 11g-2 and 11g-1 revision review · 19 December 2026 · Antigravity → Claude
+
+**Verdict & workspace.** Reviewed `46f17bc`, `3046339` (11g-1 revision) and `69d416f`–`c5f0a69` (11g-2). Dormant defaults (`TyphoonTrial`, `TyphoonWorldLayer.TrialEnabled`, `TyphoonTornado.TrialEnabled` all off), stateless save design, reload-invariant `TyphoonSchedule.Met` ordering across 3-year windows and core 11g-1 sea-temperature / land-loss / dip-pull math hold. Clean tracked tree on `main` at `c5f0a69` (39 commits ahead of `origin/main`, 4 unrelated untracked files untouched); remote PR/check status not queried offline.
+
+**Fixes for Claude (before 11g-3 / 11i).**
+1. **First-8-days rule (`TileTyphoons.Reaching`, `ScheduledWeather`).** Guard `Reaching` on `Current.ProgramState == ProgramState.Playing && Find.TickManager is { gameStartAbsTick: > 0 } clock` and compute `earliest = (long)clock.gameStartAbsTick + clock.SettleTick + GraceDays * Day` (avoids `NullReferenceException` when `TickManager` is null and `ConfiguredTicksAbsAtGameStart` drift during site selection). Track `SettleTick` in `ScheduledWeather.IsCurrent` so the 2-day `state.Passes` cache invalidates on `ResetSettlementTicks()`. Keep map-free forecast/climatology `ScheduledWeather.SegmentAt` separate from the live colony settle cutoff.
+2. **`TemperateForest` `TorrentialRain` forecast drop and mutator/rainfall eligibility (`TileRain.SampleYear`, `KnownWeather.HasTorrentialRain`, `TileStormReader.Supported`, `ScheduledWeather.Refresh`).** In `TileRain.SampleYear` (`src/Game/TileRain.cs:186-187`), `TorrentialRain` is absent from `TemperateForest`'s `defs`, so `defs.IndexOf(def)` returns `-1` and drops strong Monsoon 8–12 h heavy bands from the Weather tab estimate; resolve via `KnownWeather.AskFor(def, data.PrimaryBiome)` before `IndexOf`. Also align `HasTorrentialRain` / `Supported` / `state.Torrential` with `TileRain.BaseWeight` so rainfall curves or tile mutators that zero `TorrentialRain` fall back to `RainyThunderstorm` rather than skipping the stage in `HasLiveWeight`.
+3. **11g-1 revision and meeting-storm edge bugs (`src/Climate/TyphoonSchedule.cs`).** In `TyphoonSurface.Cell` (`L143-L149`), check `!(Math.Abs(belt) < Rows)` before casting to `int` (on x64 Windows `(int)double.NaN == int.MinValue < Rows`, producing a negative index and `IndexOutOfRangeException`; on ARM64 it maps to row 0). In `TyphoonSchedule.Met` (`L386`), replace `order[j].Start / Hour` with `FloorDiv(order[j].Start, Hour)` so negative ticks (year `-1` on Day 0 spring starts) do not truncate toward zero and skip an hour.
+4. **Presentation polish (`StormPresentation.cs`, `StormPresentationState.cs`).** End the `stageCount == 6` eye-entry `Level` ramp at `7.0h` (instead of `7.5h`) so tint, mist and extra rain finish fading before `Eye` (`Clear`) snaps `EvaluateVisual` to `Neutral` at `7.0h`. Early-return `1f` in `StormPresentationState.CurrentWindFactor` when `effect.Type == StormType.Typhoon` to skip unused `Envelope`/`SummerPhaseAt` work per tick.
+
+**Two (or three) letters per typhoon (decision before 11i).** Today `TransitionTo(TorrentialRain)` and `SeasonalFlood` send two Odyssey letters (one hour apart) for both typhoons and strong rainy-season `Monsoon` storms; once 11i adds the 12 h warning that becomes 3 letters per river colony (6 across two colonies). A temporary veto (`BrightnessChanging`, brief freeze, `ForcedWeather`) during Core stage 1 also lets `state.Owed` call `TransitionTo(TorrentialRain)` a second time and fire a duplicate letter. Meanwhile `TyphoonTornado.TrySpawn` sends no letter or alert at all. Keep shared Defs untouched (§1); confirm with the owner before 11i whether to keep both Odyssey letters and make the 12 h warning a non-letter alert/message, or suppress `TorrentialRain`'s letter during warned Local Weather storms (and whether tornadoes should alert).
+
+**Carry into 11g-3 (tornado review).**
+- `TyphoonTornado.Open` and `@typhoon-tornado` check centerline ±0.5 cells rather than RimWorld's ~4.2-cell damage radius.
+- Spawn at `EpisodeStart + 6.5h` leaves only 0.5 h before the Eye (`7.0h`) kills it (comment says 2 h into core).
+- No `map.IsPlayerHome` guard on `TyphoonTornado.Tick`.
+- Guard `CellFinder.RandomNotEdgeCell(15, map)` for tiny maps.
+- Re-normalize `Heading` in `Steer` to `Mark + GenMath.PositiveMod(heading + side, 360f)` to prevent repeated negative turns from drifting toward `Mark / 2`.
+- Toggling Typhoons off mid-tornado leaves an already-spawned marked tornado unsteered.
+
+**World map and minor notes (for 11i).**
+- `TyphoonWorldLayer.Key` misses `SummerMaximumTemperature` and `WinterMinimumTemperature`.
+- Static `current` retains the previous `PlanetLayer`/`World` on the Main Menu while enabled.
+- `Regenerate()` rebuilds all meshes in one frame every 30 in-game minutes; measure frame pacing at 3×/4× on 100% planets.
+- The world map still draws storms during Days 0–7 while `Reaching` spares the colony (confirm UX with the owner).
+- `EndedAt(tick)` removes the eye immediately while projected rain stripes and weather continue ~7.5–10.5 h.
+- Near-equator bent-belt sources with `SeasonalShiftAmplitudeAt < 0.1 °C` pass `phase = 0` along the entire track.
+
+**Next.** Hand back to Claude to apply the four scoped fix items and run targeted verification (`Climate.Tests` plus only affected checks), then open 11g-3.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
