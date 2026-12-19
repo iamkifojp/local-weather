@@ -3698,6 +3698,8 @@ All four items checked against the code, accepted and fixed. Trials stay off by 
 
 The other rules stay: no time, strength or direction, nothing before the storm has formed, the first-8-days rule, and the red countdown takes over at 12 hours. That leaves 24 hours of hints, so a storm seen from the full 1.5 days always has one sunset in it. Claude's suggestions for 11i-2: one quiet alert that lists the signs showing now, instead of three alerts, and no cirrus or red sunset while rain, snow or fog hides the sky.
 
+**Red sunset tints the sky · owner decision · 19 December 2026.** The map's sky turns red around the colony's own sunset while the sign shows, fading in and out. Colour only: sky glow, solar power, crops and the weather stay the same. Reuse the storm colour path in `StormSkyPatch` and its off switch. With colours off, the alert still names the sign. In 11i-2, check that glow and solar output are unchanged and show the owner a screenshot beside an ordinary sunset.
+
 <a id="hazards-11g3"></a>
 #### 11g-3 · Combined hazards and two-type tornadoes · 19 December 2026 · Antigravity → Claude
 
