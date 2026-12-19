@@ -63,7 +63,7 @@ public static partial class ReleaseMatrixSteps
     {
         if (unpatchedReady)
             return;
-        Harmony h = new("iamkifojp.planetsmithlocalweather.tests.releasematrix");
+        Harmony h = new("iamkifojp.localweather.tests.releasematrix");
         h.CreateReversePatcher(oddsMethod, new HarmonyMethod(typeof(ReleaseMatrixSteps), nameof(UnpatchedOdds)))
             .Patch(HarmonyReversePatchType.Original);
         h.CreateReversePatcher(offsetMethod, new HarmonyMethod(typeof(ReleaseMatrixSteps), nameof(UnpatchedOffset)))
@@ -285,7 +285,7 @@ public static partial class ReleaseMatrixSteps
         capturedWeatherRect = null;
         captureWeatherRect = true;
 
-        pointerHarmony ??= new Harmony("iamkifojp.planetsmithlocalweather.tests.pointer");
+        pointerHarmony ??= new Harmony("iamkifojp.localweather.tests.pointer");
         MethodInfo doWeatherGui = AccessTools.DeclaredMethod(typeof(WeatherManager), "DoWeatherGUI", [typeof(Rect)]);
         pointerHarmony.Patch(doWeatherGui, postfix: new HarmonyMethod(typeof(ReleaseMatrixSteps), nameof(CaptureWeatherGuiRect)));
 
@@ -793,7 +793,7 @@ public static partial class ReleaseMatrixSteps
             {
                 Patches info = Harmony.GetPatchInfo(patched);
                 bool hasOurs = info.Prefixes.Concat(info.Postfixes).Concat(info.Transpilers).Concat(info.Finalizers)
-                    .Any(p => p.owner == "iamkifojp.planetsmithlocalweather");
+                    .Any(p => p.owner == "iamkifojp.localweather");
                 ctx.Assert(!hasOurs, $"Local Weather must not patch DBH method {patched}.");
             }
         }

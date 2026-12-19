@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 20 December 2026 · The mod is now called [Local Weather](IMPLEMENTATION_PLAN.md#mod-name), described as an addon mod for Planetsmith. Log messages start with `[Local Weather]`. The package ID is now `iamkifojp.localweather`, and the repository is `local-weather`. Settings and the API are unchanged. Turn the mod on again after updating from a hidden test build.
+
 - 20 December 2026 · [Site filter fixes after Antigravity's review](IMPLEMENTATION_PLAN.md#fixes-filters): Landing Tile Filter now offers only weather found on the current planet, and clears old results fully when weather settings change. The in-game check with both mods passed again.
 
 - 20 December 2026 · [Site filters](IMPLEMENTATION_PLAN.md#filters-built): Rim Embark and Landing Tile Filter can now search by 20 local weather traits, such as typhoons, blizzards, monsoon rain or coastal fog. Typhoon risk is quicker to work out, with the same result. Release builds and climate checks passed. A windowed in-game check with both mods passed, including matches against the Weather tab, presets and settings changes. No noticeable extra scan time.

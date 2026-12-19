@@ -48,6 +48,6 @@ internal static class TyphoonMapPatch
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Typhoons are not shown on the world map this session. {exception}");
+        Log.Warning($"[Local Weather] Typhoons are not shown on the world map this session. {exception}");
     }
 }

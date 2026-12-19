@@ -20,8 +20,8 @@ public static partial class StormScheduleSteps
 {
     private delegate void Hook(Map map, int rainAllowedAgain, ref int duration);
 
-    private const string HarmonyId = "iamkifojp.planetsmithlocalweather.tests.schedule";
-    private const string RuntimeId = "iamkifojp.planetsmithlocalweather";
+    private const string HarmonyId = "iamkifojp.localweather.tests.schedule";
+    private const string RuntimeId = "iamkifojp.localweather";
     private static readonly AccessTools.FieldRef<WeatherDecider, int> Duration =
         AccessTools.FieldRefAccess<WeatherDecider, int>("curWeatherDuration");
     private static readonly AccessTools.FieldRef<WeatherDecider, int> RainLock =

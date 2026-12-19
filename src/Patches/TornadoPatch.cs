@@ -220,6 +220,6 @@ internal static class TornadoPatch
     {
         failed = true;
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Custom tornado scaling is off for this session. {ex}");
+        Log.Warning($"[Local Weather] Custom tornado scaling is off for this session. {ex}");
     }
 }

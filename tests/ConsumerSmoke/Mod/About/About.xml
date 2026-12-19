@@ -2,7 +2,7 @@
 <ModMetaData>
   <name>Local Weather API Consumer Smoke Test</name>
   <author>iamkifojp</author>
-  <packageId>iamkifojp.planetsmithlocalweather.consumersmoke</packageId>
+  <packageId>iamkifojp.localweather.consumersmoke</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
   <description>Development-only test of optional Local Weather API integration.</description>
   <modDependencies>
@@ -14,6 +14,6 @@
   </modDependencies>
   <loadAfter>
     <li>rimworks.pickle</li>
-    <li>iamkifojp.planetsmithlocalweather</li>
+    <li>iamkifojp.localweather</li>
   </loadAfter>
 </ModMetaData>

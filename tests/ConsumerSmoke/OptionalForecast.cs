@@ -19,7 +19,7 @@ internal static class OptionalForecast
     /// <summary>False without Local Weather, or with a version too old to have the hooks.</summary>
     internal static bool Install()
     {
-        if (ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") == null)
+        if (ModLister.GetActiveModWithIdentifier("iamkifojp.localweather") == null)
             return false;
         try { return InstallV1(); }
         catch (Exception error) when (error is FileNotFoundException or TypeLoadException or MissingMethodException) { return false; }

@@ -1,6 +1,6 @@
 Feature: Remove Local Weather after a seasonal notice
   Scenario: Continue the two-colony save after a wet season notice
-    Given mod "iamkifojp.planetsmithlocalweather" is not loaded
+    Given mod "iamkifojp.localweather" is not loaded
     And the save file "season-change" is loaded
     When I wait 3000 ticks
     Then the save round trips

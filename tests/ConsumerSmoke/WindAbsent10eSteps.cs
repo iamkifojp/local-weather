@@ -46,7 +46,7 @@ public static class WindAbsent10eSteps
     private static (FieldInfo Field, object? Value)[]? lwSettingsBefore;
 
     private static bool LocalWeatherLoaded =>
-        ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") != null;
+        ModLister.GetActiveModWithIdentifier("iamkifojp.localweather") != null;
 
     private static Type? FindType(string fullName)
     {

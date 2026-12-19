@@ -14,7 +14,7 @@ namespace PlanetsmithLocalWeather.Tests;
 public static partial class WeatherOddsSteps
 {
     private const string AuditId = TestHarmonyId + ".audit";
-    private const string RuntimeId = "iamkifojp.planetsmithlocalweather";
+    private const string RuntimeId = "iamkifojp.localweather";
     private static readonly List<string> openings = new();
     private static int stageEnd;
     private static int landingTick;

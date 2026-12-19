@@ -53,8 +53,8 @@ For Task 01, use these package IDs in `Config/ModsConfig.xml` under `activeMods`
 | Profile | Active packages |
 |---|---|
 | `.local/gamedata-production-control` | `brrainz.harmony`, `ludeon.rimworld`, `aspctt.planetsmith` |
-| `.local/gamedata-production` | Same as control, then `iamkifojp.planetsmithlocalweather` |
-| `.local/gamedata` | Same as control, then `rimworks.rimlogging`, `rimworks.pickle`, `iamkifojp.planetsmithlocalweather` |
+| `.local/gamedata-production` | Same as control, then `iamkifojp.localweather` |
+| `.local/gamedata` | Same as control, then `rimworks.rimlogging`, `rimworks.pickle`, `iamkifojp.localweather` |
 
 From the repository root, run the smoke feature after the profile and feature exist. Replace the filter for other scoped runs.
 
@@ -65,7 +65,7 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py \
   --reports .local/test-runs --filter smoke.feature
 ```
 
-Task 01's Pickle scenario checks the main menu, required mods and their load order, the Local Weather mod instance and startup errors. Confirm that `[Planetsmith Local Weather] Initialized.` appears once in the run's `stdout.log`. The production profile should also log it once, with no new startup errors compared with the control. Quickstarts is useful when a scenario needs a colony. `weather-odds.feature` starts its own colony on fixed monsoon and fog tiles, so it does not need Quickstarts. Run it on a Core profile and on one with Odyssey, which has the real drought. `daily-temperature.feature` also starts its own colony. Run it on Core and on Odyssey, whose orbit layer should keep the normal temperatures. For later climate tests, record the world seed, coordinates, DLC and exact mod set. Use a known world fixture or deterministic generator for geographic comparisons. Run `python3 weather_sanity.py` for the existing math baseline. At a release gate, follow the matrix in §8 of the plan and review logs alongside the reports.
+Task 01's Pickle scenario checks the main menu, required mods and their load order, the Local Weather mod instance and startup errors. Confirm that `[Local Weather] Initialized.` appears once in the run's `stdout.log`. The production profile should also log it once, with no new startup errors compared with the control. Quickstarts is useful when a scenario needs a colony. `weather-odds.feature` starts its own colony on fixed monsoon and fog tiles, so it does not need Quickstarts. Run it on a Core profile and on one with Odyssey, which has the real drought. `daily-temperature.feature` also starts its own colony. Run it on Core and on Odyssey, whose orbit layer should keep the normal temperatures. For later climate tests, record the world seed, coordinates, DLC and exact mod set. Use a known world fixture or deterministic generator for geographic comparisons. Run `python3 weather_sanity.py` for the existing math baseline. At a release gate, follow the matrix in §8 of the plan and review logs alongside the reports.
 
 <a id="standard-colony"></a>
 ## Standard colony for base simulations

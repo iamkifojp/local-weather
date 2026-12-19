@@ -17,7 +17,7 @@ namespace PlanetsmithLocalWeather.Tests;
 // Weather mods that Local Weather is meant to sit alongside. Read by reflection only, so the steps build without them.
 public static partial class WeatherOddsSteps
 {
-    private const string TestHarmonyId = "iamkifojp.planetsmithlocalweather.tests.neighbours";
+    private const string TestHarmonyId = "iamkifojp.localweather.tests.neighbours";
 
     private static MethodBase?[] LocalWeatherTargets() =>
     [

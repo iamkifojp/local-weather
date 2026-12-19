@@ -1,4 +1,4 @@
-# Planetsmith Local Weather — Release Verification Results
+# Local Weather — Release Verification Results
 
 **Verification baseline (14 December 2026):**
 - **OS / Hardware:** macOS arm64 (Apple M5, 2560×1640 Retina / 1280×820 logical window, 100% UI scale unless noted)

@@ -61,6 +61,6 @@ internal static class WindSpeedPatch
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Regional and storm wind are off for this session. The game's normal wind applies. {exception}");
+        Log.Warning($"[Local Weather] Regional and storm wind are off for this session. The game's normal wind applies. {exception}");
     }
 }

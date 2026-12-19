@@ -188,7 +188,7 @@ internal static class TileWindFactor
             // Gate C deferral: the cause of one "Expected regional wind inputs" test failure is unknown. Say once
             // per session which check failed, so a recurrence in play shows up in player logs.
             warnedMissingInputs = true;
-            Log.Warning($"[Planetsmith Local Weather] Regional wind has no inputs for surface tile {tile.tileId}: " +
+            Log.Warning($"[Local Weather] Regional wind has no inputs for surface tile {tile.tileId}: " +
                 $"{reason}. The game's normal wind applies there until they are available.");
         }
     }

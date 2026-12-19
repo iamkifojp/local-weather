@@ -22,7 +22,7 @@ public static class StormFixtureAbsentSteps
     private static Harmony? namingHarmony;
 
     private static bool LocalWeatherLoaded =>
-        ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") != null;
+        ModLister.GetActiveModWithIdentifier("iamkifojp.localweather") != null;
 
     private static Type? FindType(string fullName)
     {

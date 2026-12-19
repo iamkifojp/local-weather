@@ -71,7 +71,7 @@ internal static class StormStagePatch
                 if (!warnedOwner)
                 {
                     warnedOwner = true;
-                    Log.Warning($"[Planetsmith Local Weather] Scheduled storms are off because '{id}' also controls the weather.");
+                    Log.Warning($"[Local Weather] Scheduled storms are off because '{id}' also controls the weather.");
                 }
                 return true;
             }
@@ -113,13 +113,13 @@ internal static class StormStagePatch
         catch (Exception exception)
         {
             tornadoFailed = true;
-            Log.Warning($"[Planetsmith Local Weather] Typhoon tornadoes are off for this session. {exception}");
+            Log.Warning($"[Local Weather] Typhoon tornadoes are off for this session. {exception}");
         }
     }
 
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Scheduled storms are off for this session. The game's normal weather applies. {exception}");
+        Log.Warning($"[Local Weather] Scheduled storms are off for this session. The game's normal weather applies. {exception}");
     }
 }

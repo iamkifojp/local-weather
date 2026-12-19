@@ -39,7 +39,7 @@ public static class ReleaseBenchmarkSteps
     };
 
     private static bool LocalWeatherLoaded =>
-        ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") != null;
+        ModLister.GetActiveModWithIdentifier("iamkifojp.localweather") != null;
 
     private static bool PlanetsmithLoaded =>
         ModLister.GetActiveModWithIdentifier("aspctt.planetsmith") != null;
@@ -347,7 +347,7 @@ public static class ReleaseBenchmarkSteps
                     $"sun={report.OffsetFromSunCycleNsPerCall:F0}ns ({sunAlloc}B) odds={report.WeatherOddsNsPerCall:F0}ns");
     }
 
-    private const string RuntimeOwner = "iamkifojp.planetsmithlocalweather";
+    private const string RuntimeOwner = "iamkifojp.localweather";
     private const string CounterOwner = RuntimeOwner + ".consumersmoke.r5";
     private const int WarmTicks = 9000, SampleTicks = 9000;
     private static int solarCalls, oddsCalls;
@@ -671,7 +671,7 @@ public static class ReleaseBenchmarkSteps
     [Then("I measure paired real-time survival across four climate sites and write the survival report", TimeoutSeconds = 600)]
     public static async Task MeasureSurvival(PickleContext ctx)
     {
-        Harmony patches = new("iamkifojp.planetsmithlocalweather.consumersmoke.survival");
+        Harmony patches = new("iamkifojp.localweather.consumersmoke.survival");
         bool storytellerEnabled = DebugSettings.enableStoryteller;
         try
         {

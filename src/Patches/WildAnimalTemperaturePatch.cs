@@ -62,6 +62,6 @@ internal static class WildAnimalTemperaturePatch
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Wildlife temperature filter disabled for this session. Vanilla wildlife selection applies. {exception}");
+        Log.Warning($"[Local Weather] Wildlife temperature filter disabled for this session. Vanilla wildlife selection applies. {exception}");
     }
 }

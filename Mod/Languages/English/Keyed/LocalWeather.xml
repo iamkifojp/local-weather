@@ -228,7 +228,7 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_ChartShares>Rain {0} · Snow {1} · Total {2}</LocalWeather_ChartShares>
   <LocalWeather_ChartOrdinary>Without storms, rain {0} · snow {1}</LocalWeather_ChartOrdinary>
   <LocalWeather_ChartRange>Rain in the middle 80% of simulated years varies from {0}% to {1}%.</LocalWeather_ChartRange>
-  <LocalWeather_IncompatibleTitle>Planetsmith Local Weather: incompatible mods</LocalWeather_IncompatibleTitle>
+  <LocalWeather_IncompatibleTitle>Local Weather: incompatible mods</LocalWeather_IncompatibleTitle>
   <LocalWeather_IncompatibleAtmosphereOverhaul>Not compatible with {0}. It runs its own wind and rain, so Local Weather's rain odds, Weather tab forecast and season notices will not match the weather on your maps.</LocalWeather_IncompatibleAtmosphereOverhaul>
   <LocalWeather_IncompatibleSeasonalWeather>Not compatible with {0}. It sets every biome's weather by calendar season, so Local Weather's seasonal rain would add a second season on top, and its rain numbers and season notices switch off.</LocalWeather_IncompatibleSeasonalWeather>
   <LocalWeather_IncompatibleNpsWeatherEffects>Not compatible with {0}. Its seasonal weather changes every biome's weather by season, so Local Weather's seasonal rain would add a second season on top, and the Weather tab forecast will not match the weather on your maps.</LocalWeather_IncompatibleNpsWeatherEffects>

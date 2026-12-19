@@ -16,7 +16,7 @@ internal sealed class LocalWeatherMod : Mod
     {
         Settings = GetSettings<LocalWeatherSettings>();
         DecideRegionalWind(content);
-        Harmony harmony = new("iamkifojp.planetsmithlocalweather");
+        Harmony harmony = new("iamkifojp.localweather");
         TileClimateInspector.Install(harmony);
         WeatherOddsPatch.Install(harmony);
         LandingTemperature.Install();
@@ -33,7 +33,7 @@ internal sealed class LocalWeatherMod : Mod
         TornadoPatch.Install(harmony);
         LiveWeatherReadoutPatch.Install(harmony);
         IncompatibleMods.Install(harmony);
-        Log.Message("[Planetsmith Local Weather] Initialized.");
+        Log.Message("[Local Weather] Initialized.");
     }
 
     /// <summary>
@@ -50,7 +50,7 @@ internal sealed class LocalWeatherMod : Mod
             GenText.SanitizeFilename($"Mod_{content.FolderName}_{GetType().Name}.xml"));
         LocalWeatherSettings.FirstRun result = Settings.DecideFirstRun(
             settingsPath, GenFilePaths.SavedGamesFolderPath, content.PackageId);
-        Log.Message($"[Planetsmith Local Weather] First run: {result}. Regional wind is {(Settings.RegionalWind ? "on" : "off")}.");
+        Log.Message($"[Local Weather] First run: {result}. Regional wind is {(Settings.RegionalWind ? "on" : "off")}.");
         if (result == LocalWeatherSettings.FirstRun.Unknown)
             return; // Leave an unreadable file for the player to inspect. Wind stays off and nothing is written.
 
@@ -60,7 +60,7 @@ internal sealed class LocalWeatherMod : Mod
         }
         catch (Exception exception)
         {
-            Log.Warning($"[Planetsmith Local Weather] Could not record the regional wind choice. {exception.Message}");
+            Log.Warning($"[Local Weather] Could not record the regional wind choice. {exception.Message}");
         }
     }
 

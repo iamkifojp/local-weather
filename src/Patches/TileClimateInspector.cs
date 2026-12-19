@@ -34,7 +34,7 @@ internal static class TileClimateInspector
         }
         catch (Exception exception)
         {
-            Log.Warning($"[Planetsmith Local Weather] Terrain weather line could not move to its usual position. {exception.Message}");
+            Log.Warning($"[Local Weather] Terrain weather line could not move to its usual position. {exception.Message}");
         }
 
         try
@@ -52,7 +52,7 @@ internal static class TileClimateInspector
         }
         catch (Exception exception)
         {
-            Log.Warning($"[Planetsmith Local Weather] Terrain diagnostics are unavailable. {exception.Message}");
+            Log.Warning($"[Local Weather] Terrain diagnostics are unavailable. {exception.Message}");
         }
     }
 
@@ -197,6 +197,6 @@ internal static class TileClimateInspector
             return;
 
         warnedPreview = true;
-        Log.Warning($"[Planetsmith Local Weather] Terrain weather readout failed. {exception.Message}");
+        Log.Warning($"[Local Weather] Terrain weather readout failed. {exception.Message}");
     }
 }

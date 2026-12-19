@@ -26,7 +26,7 @@ public static class HoldoutConfirmAbsentSteps
     private sealed record LockedSiteBundle(string WorldSeed, float Coverage, LockedSite[] Sites);
 
     private static bool LocalWeatherLoaded =>
-        ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") != null;
+        ModLister.GetActiveModWithIdentifier("iamkifojp.localweather") != null;
 
     private static Type? FindType(string fullName)
     {

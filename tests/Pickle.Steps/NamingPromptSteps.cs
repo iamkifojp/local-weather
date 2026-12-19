@@ -20,7 +20,7 @@ public static class NamingPromptSteps
         if (patched)
             return;
         var target = AccessTools.DeclaredMethod(typeof(NamePlayerFactionAndSettlementUtility), "CanNameAnythingNow");
-        new Harmony("iamkifojp.planetsmithlocalweather.tests.naming")
+        new Harmony("iamkifojp.localweather.tests.naming")
             .Patch(target, prefix: new HarmonyMethod(typeof(NamingPromptSteps), nameof(NeverNow)));
         patched = true;
     }

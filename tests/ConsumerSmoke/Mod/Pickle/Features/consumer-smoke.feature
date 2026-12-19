@@ -1,6 +1,6 @@
 Feature: An independent mod uses Local Weather as an optional dependency
 
-  @requires:iamkifojp.planetsmithlocalweather
+  @requires:iamkifojp.localweather
   Scenario: Bind the v1 API and read a tile without a map
     Given the main menu is open
     Then the independent Local Weather binding reads a generated tile
@@ -8,6 +8,6 @@ Feature: An independent mod uses Local Weather as an optional dependency
 
   Scenario: A missing Local Weather mod leaves the consumer usable
     Given the main menu is open
-    And mod "iamkifojp.planetsmithlocalweather" is not loaded
+    And mod "iamkifojp.localweather" is not loaded
     Then the independent Local Weather binding returns unavailable
     And no errors were logged

@@ -41,7 +41,7 @@ public static class SettlementParitySteps
         ctx.Require(UnityData.IsInMainThread, "Settlement parity fixtures must run on the game thread.");
 
         bool localWeatherLoaded = LoadedModManager.RunningMods.Any(m =>
-            string.Equals(m.PackageId, "iamkifojp.planetsmithlocalweather", StringComparison.OrdinalIgnoreCase));
+            string.Equals(m.PackageId, "iamkifojp.localweather", StringComparison.OrdinalIgnoreCase));
         bool locationMattersLoaded = LoadedModManager.RunningMods.Any(m =>
             string.Equals(m.PackageId, "BlackPhoenix.locationmatters", StringComparison.OrdinalIgnoreCase));
 

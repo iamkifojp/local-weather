@@ -71,6 +71,6 @@ internal static class RiverFloodPatch
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] River floods follow the game's own rules for this session. {exception}");
+        Log.Warning($"[Local Weather] River floods follow the game's own rules for this session. {exception}");
     }
 }

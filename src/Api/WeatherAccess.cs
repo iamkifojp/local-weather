@@ -58,7 +58,7 @@ internal static class WeatherInformation
         {
             // Drawn every frame, so a broken rule must not fail again and again.
             Rule = null;
-            Log.Warning($"[Planetsmith Local Weather] Another mod's weather information rule failed, so everything is shown for this session. {exception}");
+            Log.Warning($"[Local Weather] Another mod's weather information rule failed, so everything is shown for this session. {exception}");
             return WeatherAccess.Shown;
         }
     }

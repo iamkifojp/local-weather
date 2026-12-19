@@ -38,7 +38,7 @@ public static partial class WeatherOddsSteps
     {
         if (unpatchedReady)
             return;
-        new Harmony("iamkifojp.planetsmithlocalweather.tests").CreateReversePatcher(oddsMethod,
+        new Harmony("iamkifojp.localweather.tests").CreateReversePatcher(oddsMethod,
             new HarmonyMethod(typeof(WeatherOddsSteps), nameof(Unpatched))).Patch(HarmonyReversePatchType.Original);
         unpatchedReady = true;
     }

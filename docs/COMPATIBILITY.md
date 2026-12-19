@@ -1,4 +1,4 @@
-# Planetsmith Local Weather — Compatibility & Save Safety
+# Local Weather — Compatibility & Save Safety
 
 ## Supported Game Version & Dependencies
 
@@ -7,9 +7,9 @@
   1. `brrainz.harmony` — Harmony (`3.0.5.0` tested)
   2. `ludeon.rimworld` — Core (and official DLCs)
   3. `aspctt.planetsmith` — Planetsmith (`2.0.1` at `63a723e`, `2.2.0` at `1ca627b`, `2.3.1` verified across Task 10g and Task 11a–11i-2)
-  4. `iamkifojp.planetsmithlocalweather` — Planetsmith Local Weather (`1.0.0`)
+  4. `iamkifojp.localweather` — Local Weather (`1.0.0`)
 
-Load any optional consumer mods after `iamkifojp.planetsmithlocalweather` if they bind at static initialization time.
+Load any optional consumer mods after `iamkifojp.localweather` if they bind at static initialization time.
 
 The [Task 10 regression gate (10g)](TEST_RESULTS.md#task-10-regional-wind-regression-gate-10g--17-december-2026) ran the whole matrix again on RimWorld `1.7.5041 rev1065` and Planetsmith `2.3.1` with regional wind on.
 
@@ -64,7 +64,7 @@ The original compatibility runs used Planetsmith 2.0.1. The [2.2.0 rerun](TEST_R
 
 ## Save Safety & Lifecycle
 
-- **Zero save state:** Local Weather registers no `WorldComponent`, `MapComponent`, `GameComponent`, or custom `Def`s. Regional wind is worked out from the tile and tick, so it saves nothing either. Task 11 preserves zero save state: tornadoes encode type and tier statelessly in vanilla `Tornado.direction`, and tornado/torrential letter deduplication reads vanilla `Find.Archive` with built-in `LetterDef`s. Inspecting a saved `.rws` file shows `iamkifojp.planetsmithlocalweather` only in `<modIds>` / `<modNames>`.
+- **Zero save state:** Local Weather registers no `WorldComponent`, `MapComponent`, `GameComponent`, or custom `Def`s. Regional wind is worked out from the tile and tick, so it saves nothing either. Task 11 preserves zero save state: tornadoes encode type and tier statelessly in vanilla `Tornado.direction`, and tornado/torrential letter deduplication reads vanilla `Find.Archive` with built-in `LetterDef`s. Inspecting a saved `.rws` file shows `iamkifojp.localweather` only in `<modIds>` / `<modNames>`.
 - **Safe to add mid-save:** Dropping Local Weather into an existing Planetsmith save loaded cleanly in testing, and climate, condition and modifier queries worked at once on all existing surface maps. On 2.2.0 the three-map Balanced test also detected active seasonal rain, fog and temperature effects before and after reload, and on 2.3.1 regional wind as well.
 - **Safe to remove mid-save:** Core, Location Matters and Odyssey colonies (including orbital and pocket maps) loaded, ran and saved again without Local Weather, with no new errors. In Task 11i-1, an all-DLC save made mid-storm with active tornadoes (`pickle-90wuvytq` → `pickle-t_whzudv`) loaded without Local Weather, ran 12,000 ticks, and saved again with zero errors. Players are still advised in `About.xml` to wait until active storms or tornadoes finish before removing the mod.
 - **Older non-Planetsmith saves:** Loading a Core-only save created without Planetsmith logs zero unhandled exceptions; `TryGetTileClimate` returns `false` and gameplay hooks stay neutral (`ClimateUnavailable`). With regional wind on, the game's own wind applies and the log gets one warning per tile saying regional wind has no inputs.

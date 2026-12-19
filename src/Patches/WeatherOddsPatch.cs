@@ -55,6 +55,6 @@ internal static class WeatherOddsPatch
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Weather changes are off for this session. The game's normal weather odds apply. {exception}");
+        Log.Warning($"[Local Weather] Weather changes are off for this session. The game's normal weather odds apply. {exception}");
     }
 }

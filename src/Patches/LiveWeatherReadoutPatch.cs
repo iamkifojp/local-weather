@@ -59,6 +59,6 @@ internal static class LiveWeatherReadoutPatch
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Live weather readout is unavailable. {exception.Message}");
+        Log.Warning($"[Local Weather] Live weather readout is unavailable. {exception.Message}");
     }
 }

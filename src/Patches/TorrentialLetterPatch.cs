@@ -21,7 +21,7 @@ internal static class TorrentialLetterPatch
         }
         catch (Exception e)
         {
-            Log.Warning($"[Planetsmith Local Weather] Torrential rain warnings may repeat after interruptions. {e}");
+            Log.Warning($"[Local Weather] Torrential rain warnings may repeat after interruptions. {e}");
         }
     }
 
@@ -61,7 +61,7 @@ internal static class TorrentialLetterPatch
         }
         catch (Exception e)
         {
-            Log.Warning($"[Planetsmith Local Weather] Could not check the earlier rain warning. {e}");
+            Log.Warning($"[Local Weather] Could not check the earlier rain warning. {e}");
         }
         return true;
     }

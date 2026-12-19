@@ -35,7 +35,7 @@ public static class WildAnimalTemperatureSteps
         var safe = GenTemperature.SafeTemperatureRange(kind.race);
         var weight = AccessTools.DeclaredMethod(typeof(WildAnimalSpawner), "CommonalityOfAnimalNow");
         float Weight() => (float)weight.Invoke(spawner, [kind, cell])!;
-        const string id = "iamkifojp.planetsmithlocalweather.tests.wildlife";
+        const string id = "iamkifojp.localweather.tests.wildlife";
         var harmony = new Harmony(id);
         var settings = LocalWeatherMod.Settings;
         bool daily = settings.DailyTemperature;

@@ -23,7 +23,7 @@ namespace PlanetsmithLocalWeather.Tests;
 [PickleSteps]
 public static class HoldoutConfirmSteps
 {
-    private const string HarmonyId = "iamkifojp.planetsmithlocalweather.tests.holdout11h";
+    private const string HarmonyId = "iamkifojp.localweather.tests.holdout11h";
     private const int NormalMapArea = 250 * 250;
     private const int ConfirmYearStart = 2 * TyphoonSchedule.Year;
     private const int ConfirmYearCount = 20;

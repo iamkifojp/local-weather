@@ -11,7 +11,7 @@ public static class StartupSteps
     public static void LocalWeatherModWasCreated(PickleContext ctx)
     {
         int count = LoadedModManager.ModHandles.Count(mod =>
-            mod.Content?.PackageId == "iamkifojp.planetsmithlocalweather");
+            mod.Content?.PackageId == "iamkifojp.localweather");
         ctx.Assert(count == 1, $"Expected one Local Weather mod instance, found {count}.");
     }
 }

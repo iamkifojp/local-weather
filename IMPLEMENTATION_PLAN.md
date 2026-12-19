@@ -1,4 +1,4 @@
-# Planetsmith Local Weather — implementation plan
+# Local Weather — implementation plan
 
 **Planning baseline · 13 December 2026 · RimWorld 1.7 first**
 
@@ -37,6 +37,15 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 - [Appendix B · Early baseline reviews (13 December 2026)](#appendix-b--early-baseline-reviews-13-december-2026)
 
 ## 1. Ownership and scope
+
+<a id="mod-name"></a>
+**Name, owner decision, 20 December 2026.** The mod is called **Local Weather**. Its description opens with “An addon mod for Planetsmith”. This keeps the name usable if players want the weather without Planetsmith and a standalone version is explored later. No standalone work is planned now, and Planetsmith stays a required dependency.
+
+- **Package ID, changed the same day:** `iamkifojp.localweather`, before the public release, because a later change would break mod lists and other mods that refer to it. It was `iamkifojp.planetsmithlocalweather`. Anyone with a hidden test build must turn the mod on again, and older test saves list the old ID.
+- **Folder and repository, renamed the same day:** `local-weather`, at [iamkifojp/local-weather](https://github.com/iamkifojp/local-weather).
+- **Checked:** all four projects build with 0 warnings, and [smoke.feature](Mod/Pickle/Features/smoke.feature) passed 1/1 windowed on Core ([`pickle-afh39gru`](.local/test-runs/pickle-afh39gru/pickle-reports/summary.json)).
+- **Unchanged:** code names, the `LocalWeather_` text keys, settings, the [API](docs/API.md) and the Workshop item. Older records and saved test evidence keep the old names. Before rerunning an old local profile outside `.local/gamedata*`, update the ID in its `ModsConfig.xml`.
+- **On Steam:** an upload updates the title but not the description, which RimWorld sends only when an item is first created. The owner pastes the new description by hand. The presentation proposals still use the old name in their Workshop text and preview banner.
 
 | Owner | Decisions |
 |---|---|
@@ -5068,6 +5077,7 @@ Waiting on Task 11 completion and filter support (see [§5 Delivery sequence](#5
 
 - **Scope:** Add Simplified Chinese (`ChineseSimplified`) and Japanese (`Japanese`) for all player-facing text (keyed strings, letters, tab and settings labels, and About description). Keep developer diagnostics in English.
 - **Prerequisites:** Final English text across all shipped features, Planetsmith's Chinese terms for shared concepts, and official RimWorld terms in both languages.
+- **Name:** [Local Weather](#mod-name) and its “An addon mod for Planetsmith” line. Translate the line and agree the Chinese and Japanese names with the owner.
 - **Checks.** The owner reviews the Chinese translation. [After Task 13](#deferred-confirmation), verify UI layout at 100%, 125% and 150% scale in each language. Include `LICENSE`, licence notice, and public source link before public Workshop release.
 
 ## Appendix A · Dependency and mod compatibility notes

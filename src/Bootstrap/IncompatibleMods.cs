@@ -61,7 +61,7 @@ internal static class IncompatibleMods
         if (active.Count == 0)
             return;
         announced = true;
-        Log.Warning($"[Planetsmith Local Weather] Not compatible with {string.Join(", ", active.Select(m => m.Name))}. Their weather rules replace, stack on or delay Local Weather's weather, so its forecast and season notices will not match the weather.");
+        Log.Warning($"[Local Weather] Not compatible with {string.Join(", ", active.Select(m => m.Name))}. Their weather rules replace, stack on or delay Local Weather's weather, so its forecast and season notices will not match the weather.");
         Find.WindowStack.Add(new Dialog_MessageBox(NoticeText(active), title: "LocalWeather_IncompatibleTitle".Translate()));
     }
 }

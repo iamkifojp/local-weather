@@ -44,7 +44,7 @@ internal static class SiteFilters
     }
 
     internal static void Report(string name, Exception exception) =>
-        Log.WarningOnce($"[Planetsmith Local Weather] Weather filters for {name} are unavailable. {name} may have changed. {exception}",
+        Log.WarningOnce($"[Local Weather] Weather filters for {name} are unavailable. {name} may have changed. {exception}",
             name.GetHashCode() ^ 0x4C57);
 
     internal static T Need<T>(T? member, string name) where T : class => member ?? throw new MissingMemberException(name);

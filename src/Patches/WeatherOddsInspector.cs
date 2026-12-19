@@ -44,7 +44,7 @@ internal static class WeatherOddsInspector
             return;
 
         Map map = Find.CurrentMap;
-        StringBuilder text = new("[Planetsmith Local Weather] ");
+        StringBuilder text = new("[Local Weather] ");
         text.Append("Candidate weather weights on tile ").Append(map.Tile);
         if (MapConditions.TryGet(map, out MapConditions now))
         {

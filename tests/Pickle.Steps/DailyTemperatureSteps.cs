@@ -47,7 +47,7 @@ public static class DailyTemperatureSteps
     {
         if (!unpatchedReady)
         {
-            new Harmony("iamkifojp.planetsmithlocalweather.tests").CreateReversePatcher(offsetMethod,
+            new Harmony("iamkifojp.localweather.tests").CreateReversePatcher(offsetMethod,
                 new HarmonyMethod(typeof(DailyTemperatureSteps), nameof(Unpatched))).Patch(HarmonyReversePatchType.Original);
             unpatchedReady = true;
         }
@@ -648,7 +648,7 @@ public static class DailyTemperatureSteps
     [Then("a failure inside the temperature hook falls back to the game's offsets")]
     public static void CheckFailure(PickleContext ctx)
     {
-        Harmony harmony = new("iamkifojp.planetsmithlocalweather.tests.failure");
+        Harmony harmony = new("iamkifojp.localweather.tests.failure");
         MethodInfo reader = AccessTools.DeclaredMethod(typeof(TileClimateReader), nameof(TileClimateReader.TryGetSwingInputs));
         PlanetTile tile = sites["dry interior"];
         try

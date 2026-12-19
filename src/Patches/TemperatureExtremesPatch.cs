@@ -87,12 +87,12 @@ internal static class TemperatureExtremesPatch
     private static void DisableVariation(Exception exception)
     {
         VariationActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Day-to-day temperatures follow the game's own range for this session. {exception}");
+        Log.Warning($"[Local Weather] Day-to-day temperatures follow the game's own range for this session. {exception}");
     }
 
     private static void DisableIncidents(Exception exception)
     {
         IncidentsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Heat waves, cold snaps and volcanic winters keep the game's own strength for this session. {exception}");
+        Log.Warning($"[Local Weather] Heat waves, cold snaps and volcanic winters keep the game's own strength for this session. {exception}");
     }
 }

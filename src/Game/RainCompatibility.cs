@@ -41,7 +41,7 @@ internal sealed class RainCompatibility
         var blocked = new Dictionary<string, string>();
         foreach (var patch in info.Prefixes.Concat(info.Transpilers).Concat(info.Finalizers).Concat(info.Postfixes))
         {
-            if (patch.owner == "iamkifojp.planetsmithlocalweather") continue;
+            if (patch.owner == "iamkifojp.localweather") continue;
             var hook = patch.PatchMethod;
             var type = hook.DeclaringType;
             if (info.Postfixes.Contains(patch) && hook is { IsStatic: true, Name: "Postfix" } &&
@@ -71,7 +71,7 @@ internal sealed class RainCompatibility
             if (!warned)
             {
                 warned = true;
-                Log.Warning($"[Planetsmith Local Weather] Rain numbers off. Unsupported weather odds owners: {string.Join(", ", blocked.Keys)}");
+                Log.Warning($"[Local Weather] Rain numbers off. Unsupported weather odds owners: {string.Join(", ", blocked.Keys)}");
             }
         }
         return result;

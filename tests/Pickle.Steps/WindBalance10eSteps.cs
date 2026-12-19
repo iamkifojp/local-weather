@@ -1320,7 +1320,7 @@ public static partial class WindBalance10eSteps
         var tickPatches = Harmony.GetPatchInfo(tickMethod);
         string[] baseOwners = basePatches?.Owners.ToArray() ?? [];
         string[] tickOwners = tickPatches?.Owners.ToArray() ?? [];
-        ctx.Assert(baseOwners.Length == 1 && baseOwners[0] == "iamkifojp.planetsmithlocalweather",
+        ctx.Assert(baseOwners.Length == 1 && baseOwners[0] == "iamkifojp.localweather",
             $"Unexpected BaseWindSpeedAt patch owners: {string.Join(", ", baseOwners)}");
         ctx.Assert(tickOwners.Length == 0,
             $"Unexpected WindManagerTick patch owners: {string.Join(", ", tickOwners)}");

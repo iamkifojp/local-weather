@@ -440,6 +440,6 @@ internal static class StormSkyPatch
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Storm sky presentation is off for this session. The game's normal sky applies. {exception}");
+        Log.Warning($"[Local Weather] Storm sky presentation is off for this session. The game's normal sky applies. {exception}");
     }
 }

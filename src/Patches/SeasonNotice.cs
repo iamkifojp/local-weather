@@ -73,6 +73,6 @@ internal static class SeasonNotice
     private static void Disable(Exception error)
     {
         disabled = true;
-        Log.Warning($"[Planetsmith Local Weather] Season notices disabled for this session. {error}");
+        Log.Warning($"[Local Weather] Season notices disabled for this session. {error}");
     }
 }

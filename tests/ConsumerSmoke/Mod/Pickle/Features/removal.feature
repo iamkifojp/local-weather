@@ -1,7 +1,7 @@
 Feature: Remove Local Weather from a colony in progress
 
   # Two launches. Copy local-weather-removal.rws from the first profile's Saves folder to the second's.
-  @timeout:170 @requires:iamkifojp.planetsmithlocalweather
+  @timeout:170 @requires:iamkifojp.localweather
   Scenario: Save a colony with Local Weather active
     Given a colony on a northern monsoon tile with maps on a southern monsoon tile and a foggy coast
     When I wait 3000 ticks
@@ -10,7 +10,7 @@ Feature: Remove Local Weather from a colony in progress
 
   @timeout:170
   Scenario: Continue that colony without Local Weather
-    Given mod "iamkifojp.planetsmithlocalweather" is not loaded
+    Given mod "iamkifojp.localweather" is not loaded
     And the save file "local-weather-removal" is loaded
     When I wait 3000 ticks
     Then the save round trips

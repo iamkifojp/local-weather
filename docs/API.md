@@ -1,8 +1,8 @@
-# Planetsmith Local Weather — Public API (v1)
+# Local Weather — Public API (v1)
 
 Namespace: `PlanetsmithLocalWeather`
 Entry point: `PlanetsmithLocalWeather.LocalWeatherAPI` (assembly `LocalWeather.dll`)
-Package ID: `iamkifojp.planetsmithlocalweather` (RimWorld 1.7)
+Package ID: `iamkifojp.localweather` (RimWorld 1.7)
 
 ## Overview
 
@@ -226,7 +226,7 @@ public static class OptionalLocalWeather
 
     private static Func<PlanetTile, float?>? Bind()
     {
-        if (ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") == null)
+        if (ModLister.GetActiveModWithIdentifier("iamkifojp.localweather") == null)
             return null;
 
         try

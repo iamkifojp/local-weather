@@ -50,6 +50,6 @@ internal static class TemperatureSwingPatch
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Day and night temperature changes are off for this session. The game's normal swing applies. {exception}");
+        Log.Warning($"[Local Weather] Day and night temperature changes are off for this session. The game's normal swing applies. {exception}");
     }
 }

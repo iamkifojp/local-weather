@@ -23,7 +23,7 @@ namespace PlanetsmithLocalWeather.Tests;
 [PickleSteps]
 public static class CombinedHazardsSteps
 {
-    private const string HarmonyId = "iamkifojp.planetsmithlocalweather.tests.hazards";
+    private const string HarmonyId = "iamkifojp.localweather.tests.hazards";
     private const int Hour = GenDate.TicksPerHour;
     private const int Day = GenDate.TicksPerDay;
     private const int MapSize = 150;

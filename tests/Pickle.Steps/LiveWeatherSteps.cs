@@ -12,7 +12,7 @@ namespace PlanetsmithLocalWeather.Tests;
 
 public static partial class WeatherOddsSteps
 {
-    private const string ProbeId = "iamkifojp.planetsmithlocalweather.tests.live";
+    private const string ProbeId = "iamkifojp.localweather.tests.live";
     private static readonly List<(WeatherDef Weather, float Control, float Actual)> opening = [];
     private static PlanetTile target;
     private static float outdoor;

@@ -1,4 +1,4 @@
-# Planetsmith Local Weather
+# Local Weather
 
 - Read [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), especially §5 for task order, §8 for evidence and §9 for handoffs. Read the [development setup](docs/DEVELOPMENT.md) for local build and test paths.
 - Use the [RimWorld mod workflow](docs/rimworld-mod-workflow/SKILL.md). The repository copy is the reference for this project.

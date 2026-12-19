@@ -17,7 +17,7 @@ internal static class OptionalClimate
 
     private static Func<PlanetTile, float?>? Bind()
     {
-        if (ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") == null)
+        if (ModLister.GetActiveModWithIdentifier("iamkifojp.localweather") == null)
             return null;
 
         try
@@ -49,7 +49,7 @@ internal static class OptionalWind
 
     private static Func<bool>? BindCapability()
     {
-        if (ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") == null)
+        if (ModLister.GetActiveModWithIdentifier("iamkifojp.localweather") == null)
             return null;
         try { return BindCapabilityV1(); }
         catch (Exception error) when (error is FileNotFoundException or TypeLoadException or MissingMethodException) { return null; }
@@ -57,7 +57,7 @@ internal static class OptionalWind
 
     private static Func<Map?, float?>? BindFactor()
     {
-        if (ModLister.GetActiveModWithIdentifier("iamkifojp.planetsmithlocalweather") == null)
+        if (ModLister.GetActiveModWithIdentifier("iamkifojp.localweather") == null)
             return null;
         try { return BindFactorV1(); }
         catch (Exception error) when (error is FileNotFoundException or TypeLoadException or MissingMethodException) { return null; }

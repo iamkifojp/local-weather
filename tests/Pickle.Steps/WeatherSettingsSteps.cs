@@ -183,7 +183,7 @@ public static partial class WeatherOddsSteps
             Directory.CreateDirectory(scratch);
             string saves = Path.Combine(scratch, "Saves");
             string config = Path.Combine(scratch, "Mod_settings.xml");
-            const string id = "iamkifojp.planetsmithlocalweather";
+            const string id = "iamkifojp.localweather";
             LocalWeatherSettings.FirstRun Decide(out bool wind)
             {
                 LocalWeatherSettings fresh = new();

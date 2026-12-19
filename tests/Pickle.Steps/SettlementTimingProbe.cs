@@ -11,7 +11,7 @@ namespace PlanetsmithLocalWeather.Tests;
 
 internal sealed class SettlementTimingProbe : IDisposable
 {
-    private const string ProbeHarmonyId = "iamkifojp.planetsmithlocalweather.devprobe.task03";
+    private const string ProbeHarmonyId = "iamkifojp.localweather.devprobe.task03";
     private const ClimateFields AllClimateFields = ClimateFields.All;
 
     internal static readonly Func<ulong> getRandState =

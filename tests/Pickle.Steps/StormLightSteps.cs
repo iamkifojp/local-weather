@@ -151,7 +151,7 @@ public static partial class StormPresentationSteps
         Map marine = Site("3");
         ScheduledWeather.TrialEnabled = false;
         Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
-        var timing = new Harmony("iamkifojp.planetsmithlocalweather.tests.draw");
+        var timing = new Harmony("iamkifojp.localweather.tests.draw");
         var draws = new List<object>();
         var nights = new List<object>();
         try
@@ -159,7 +159,7 @@ public static partial class StormPresentationSteps
             timing.Patch(AccessTools.Method(typeof(WeatherManager), "DrawAllWeather"),
                 prefix: new HarmonyMethod(typeof(StormPresentationSteps), nameof(BeginDraw)),
                 postfix: new HarmonyMethod(typeof(StormPresentationSteps), nameof(EndDraw))
-                    { after = ["iamkifojp.planetsmithlocalweather"], priority = Priority.Last });
+                    { after = ["iamkifojp.localweather"], priority = Priority.Last });
             Find.ScreenshotModeHandler.Active = true;
             foreach (var cap in Captures(marine, Site("4b"), Site("6")))
             {

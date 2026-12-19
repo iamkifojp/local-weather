@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>Planetsmith Local Weather</name>
+  <name>Local Weather</name>
   <author>iamkifojp</author>
-  <packageId>iamkifojp.planetsmithlocalweather</packageId>
+  <packageId>iamkifojp.localweather</packageId>
   <modVersion>1.0.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>Connects Planetsmith's world climate to your colony's local weather, regional wind, storms, coastal fog and temperatures without altering biome generation, world rainfall totals, or NPC settlements.
+  <description>An addon mod for Planetsmith
+
+Connects Planetsmith's world climate to your colony's local weather, regional wind, storms, coastal fog and temperatures without altering biome generation, world rainfall totals, or NPC settlements.
 
 Features:
 - Seasonal rains in monsoon regions (wetter summers, drier winters), with the game's normal rain odds kept during large fires and droughts.

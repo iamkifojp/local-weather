@@ -8,7 +8,7 @@ Feature: Save lifecycle across add, legacy, Odyssey and Location Matters
     And no errors were logged
 
   @requires:aspctt.planetsmith
-  @requires:iamkifojp.planetsmithlocalweather
+  @requires:iamkifojp.localweather
   Scenario: Add Local Weather to an existing Planetsmith save
     Given the save file "perf-3map" is loaded
     Then Local Weather queries and modifiers are active on all maps
@@ -19,12 +19,12 @@ Feature: Save lifecycle across add, legacy, Odyssey and Location Matters
 
   Scenario: Create a Core-only save without Planetsmith climate fields
     Given mod "aspctt.planetsmith" is not loaded
-    And mod "iamkifojp.planetsmithlocalweather" is not loaded
+    And mod "iamkifojp.localweather" is not loaded
     Then I create and save a Core-only colony "core-only-legacy"
     And no errors were logged
 
   @requires:aspctt.planetsmith
-  @requires:iamkifojp.planetsmithlocalweather
+  @requires:iamkifojp.localweather
   Scenario: Continue an older Core-only save with Planetsmith and Local Weather active
     Given the save file "core-only-legacy" is loaded
     Then missing Planetsmith climate fields stay safely unavailable
@@ -34,14 +34,14 @@ Feature: Save lifecycle across add, legacy, Odyssey and Location Matters
 
   @requires:Odyssey
   Scenario: Continue an Odyssey orbit and pocket save without Local Weather
-    Given mod "iamkifojp.planetsmithlocalweather" is not loaded
+    Given mod "iamkifojp.localweather" is not loaded
     And the save file "local-weather-odyssey-lifecycle" is loaded
     When I wait 1200 ticks
     Then the save round trips
     And no errors were logged
 
   @requires:BlackPhoenix.locationmatters
-  @requires:iamkifojp.planetsmithlocalweather
+  @requires:iamkifojp.localweather
   Scenario: Save a colony with Location Matters and Local Weather active
     Given the main menu is open
     Then I create and save a Location Matters colony "local-weather-lm-removal"
@@ -49,7 +49,7 @@ Feature: Save lifecycle across add, legacy, Odyssey and Location Matters
 
   @requires:BlackPhoenix.locationmatters
   Scenario: Continue that Location Matters colony without Local Weather
-    Given mod "iamkifojp.planetsmithlocalweather" is not loaded
+    Given mod "iamkifojp.localweather" is not loaded
     And the save file "local-weather-lm-removal" is loaded
     When I wait 1200 ticks
     Then the save round trips

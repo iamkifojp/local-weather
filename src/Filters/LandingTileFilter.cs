@@ -19,7 +19,7 @@ namespace PlanetsmithLocalWeather;
 /// </summary>
 internal static class LandingTileFilter
 {
-    private const string Name = "Landing Tile Filter", HarmonyId = "iamkifojp.planetsmithlocalweather.landingtilefilter";
+    private const string Name = "Landing Tile Filter", HarmonyId = "iamkifojp.localweather.landingtilefilter";
 
     private sealed class Choice
     {

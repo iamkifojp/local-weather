@@ -32,7 +32,7 @@ internal static class LandingTemperature
         }
         catch (Exception error)
         {
-            Log.Warning($"[Planetsmith Local Weather] Pre-landing rain estimates unavailable. {error}");
+            Log.Warning($"[Local Weather] Pre-landing rain estimates unavailable. {error}");
         }
     }
 

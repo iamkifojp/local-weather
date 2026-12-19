@@ -31,7 +31,7 @@ public static partial class StormScheduleSteps
         var dir = Path.GetFullPath(".local/11i/sunset");
         Directory.CreateDirectory(dir);
         var settings = LocalWeatherMod.Settings;
-        var capture = new Harmony("iamkifojp.planetsmithlocalweather.tests.sunset");
+        var capture = new Harmony("iamkifojp.localweather.tests.sunset");
         bool original = settings.StormColours;
         bool screenshot = Find.ScreenshotModeHandler.Active;
         try

@@ -80,7 +80,7 @@ Yes. Other mods can query read-only tile climate, seasonal phase, current condit
 [*]Planetsmith Local Weather
 [/olist]
 
-[url=https://github.com/iamkifojp/planetsmith-local-weather]Source Code (GitHub)[/url] | Licensed under GPL-3.0-or-later.
+[url=https://github.com/iamkifojp/local-weather]Source Code (GitHub)[/url] | Licensed under GPL-3.0-or-later.
 
 ```
 
