@@ -4098,6 +4098,12 @@ Passed `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/
 
 `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` built runtime and steps cleanly before the probe and restored the steps after removal. Windowed `zsh .local/11a/run.sh 'all-dlcs|quadrum-calibration.feature|0'` completed once, [1/1 with no skips or flakes](.local/11a/pickle/pickle-jr7t4p2b/pickle-reports/summary.json), exit 0. This records successful collection only. Temporary source, feature, summary script and [log](.local/11i/rain-snow/stdout.log) saved under `.local/11i/rain-snow/`. Skipped other scenarios, full simulation and visual checks. Gate G remains open.
 
+**11i-2 winter snow follow-up · 19 December 2026 · Codex.** [Saved evidence and calculation](docs/RAIN_SNOW_CALIBRATION.md#jugust-follow-up--storms-off--19-december-2026) agree with the existing forecast within one point on the earlier 100-seed fixture. The original three seeds ran snowy at both sites. No tuning change, build or launch. Next, subject to owner approval for a second calibration probe, use fresh seeds on current 4a and 4b with storms off to distinguish sampling variation from a runtime change.
+
+**11i-2 winter snow resolved · 19 December 2026 · Codex.** Owner approved one additional probe. [150 fresh weather seeds per site](docs/RAIN_SNOW_CALIBRATION.md#fresh-winter-replay) gave 26.799% snow against 27.494% forecast at 4a and 19.652% against 19.477% at 4b, including ordinary blizzards. The three-seed discrepancy did not persist. Retain the runtime estimates. Next resume split rain and snow bars with matched ordinary baselines. Gate G remains open.
+
+Built `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` and restored steps with `--no-restore` after moving the probe into `.local/11i/rain-snow/fresh/`. Both clean. Windowed `zsh .local/11a/run.sh 'all-dlcs|winter-calibration.feature|0'` [passed 1/1](.local/11a/pickle/pickle-xuiau78f/pickle-reports/summary.json), zero skipped or flaky, exit 0. Only ordinary Jugust weather at 4a and 4b. No storms-on, UI or full map runs.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.

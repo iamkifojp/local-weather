@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 19 December 2026 · [Rain and snow calibration](docs/RAIN_SNOW_CALIBRATION.md) compared three sites over 15 years with regional storms off and on. The windowed weather replay completed. Two winter snow estimates were low by more than 11 percentage points with storms off. Chart behavior remains unchanged.
+- 19 December 2026 · [Rain and snow calibration](docs/RAIN_SNOW_CALIBRATION.md) compared three sites over 15 years with regional storms off and on. The windowed weather replay completed. The initial winter snow discrepancy disappeared with [150 fresh seeds per site](docs/RAIN_SNOW_CALIBRATION.md#fresh-winter-replay). Both forecasts were within 0.70 percentage points including ordinary blizzards. Snow tuning remains unchanged.
 
 - 19 December 2026 · [11i-2 started](IMPLEMENTATION_PLAN.md#temperature-whiskers). The Weather tab shows ordinary temperature ranges and possible heat wave highs and cold snap lows for each quadrum. Pinned sites share a scale. Volcanic winter lows appear in the tooltip. Release build and English XML syntax passed. In-game review is pending.
 

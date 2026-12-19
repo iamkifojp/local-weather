@@ -1,6 +1,8 @@
 # Rain and snow calibration · 19 December 2026
 
-**Keep the proposed unconditional snow display on hold.** In Jugust with regional storms off, the model understated snow at both cold sites in every five-year block. At 4a the forecast was 27.49% against 41.53% observed. At 4b it was 19.48% against 30.69%. These two errors are larger than any other component error in the sample.
+**Resolved with fresh seeds.** Keep the current ordinary snow estimate. The [larger replay](#fresh-winter-replay) put both forecasts within 0.70 percentage points of observed Jugust snow. Use that result for the two storms-off winter cells. The table below preserves the original short replay for comparison.
+
+**Original observation.** In Jugust with regional storms off, the model understated snow at both cold sites in every five-year block. At 4a the forecast was 27.49% against 41.53% observed. At 4b it was 19.48% against 30.69%. These two errors are larger than any other component error in the sample.
 
 Rain in the 12 quadrums hidden by the current rain rule had a mean absolute error of 0.41 percentage points and a maximum of 1.85. For the 12 shown, those figures were 1.87 and 4.31. This supports showing more rain estimates at these sites. Rain eligibility alone cannot decide snow reliability. At 4a in Jugust the observed snow share was lower with storms on, even though the two forecasts suggest an increase. The chart should use the matched ordinary baseline for caps. Toggling the setting changes the forecast horizon too.
 
@@ -57,3 +59,34 @@ One windowed run on main at `89e9abc`. RimWorld 1.7.5041 rev1065, Harmony, Core 
 [TileRain](../src/Game/TileRain.cs) uses years 1–5 with storms off and 1–20 with storms on. Compare its raw local shares with the [weather decider replay](../tests/Pickle.Steps/StormScheduleSteps.cs) in years 21–25, 26–30 and 31–35, paired seeds 5122, 5123 and 5124. Each block starts with a lead-in quadrum. The replay advances the clock, temperature cache, weather age and actual patched weather decider each tick. Sample the current weather every 250 ticks. Positive snow rate counts as snow, otherwise positive rain rate counts as rain. This measures weather duration, excluding blends, full colony simulation and incidents.
 
 These are three southern sites on one world. Consecutive samples within weather events are correlated. The comparison does not isolate the cause of the winter discrepancy or establish general error bounds. Before changing the rule, separate the forecast window effect from weather selection and duration at the two cold sites. Do not fit a global snow multiplier to these observations.
+
+
+## Jugust follow-up · storms off · 19 December 2026
+
+The 15-year replay measures a particular sequence of weather. It uses only three weather seeds, shared between sites. Each Jugust lasts 900,000 ticks. With a mean spell of 88,000 ticks this is roughly ten draws per winter. The 54,000 observations at each site represent about 150 spells. The two sites do not provide independent replications.
+
+| Site | Current estimate | Frozen-weather calculation | Earlier 100-seed Jugust | Short replay |
+|---|---:|---:|---:|---:|
+| 4a | 27.49% | 27.49% | 28.40% | 41.53% |
+| 4b | 19.48% | 19.48% | 20.18% | 30.69% |
+
+**Independent calculation.** For continuously freezing weather with no forced stages, the ordinary choices have equal duration distributions (16,000–160,000 ticks). The game excludes the current weather from the next draw unless it is repeatable. For weight w and total W, the long-run share is proportional to w × W for repeatable weather or w × (W − w) otherwise. This follows because for any distinct pair the resulting probability flow in either direction is proportional to the product of the two weights. Equal mean durations preserve those shares in elapsed time.
+
+Using the saved base weights for Clear, Fog, Overcast, Windy, SnowGentle, SnowHard and Blizzard respectively, 4a has (18, 1, 2, 0, 4, 4, 1) and 4b has (18, 0.47, 2, 2, 2.622, 2.622, 0.6555). Clear and Windy can repeat. Sum the last three shares. This is a frozen reference calculation, excluding seasonal transitions, fog adjustments and finite boundary effects. In the saved 20-year hourly temperature series even the warmest Jugust samples were below the −0.5 °C snow cutoff at both sites. A longer forecast window alone has little basis for raising snow by 11–14 points.
+
+**Seed selection.** The earlier [fixture measurement](../tests/ReleaseChecks/StormFixtureBaseline.cs) uses 100 weather seeds on one temperature year with the earlier Balanced configuration. For seeds 5122–5124, annual snow averaged 17.16% at 4a and 16.25% at 4b. For the other 97 it averaged 13.60% and 11.94%. These are annual comparisons only. The original three seeds also ran snowy in that separate measurement. The 100-seed Jugust results above predate 11i-1 and cannot rule out a current runtime difference.
+
+Sources under `.local/11a/fixtures/` are `meta-all-dlcs.json` (WeatherWeights), `temperature-all-dlcs.json` (outdoor hours 360–719 each year) and `balanced_10g-all-dlcs.json` (QuadrumSnowShare index 1 and PerYearSnowShare). The installed 1.7 WeatherDef defaults, Core and Odyssey weather XML and WeatherDecider determine durations and repeat rules. Keep the short replay as observed data.
+
+## Fresh winter replay
+
+On 19 December 2026 the owner approved a second windowed measurement. Same build, world, profile, Balanced settings, quadrum lead-in and sampling interval as above, restricted to 4a and 4b with regional storms off. Each site used 150 distinct weather seeds. For index i from 0 through 149 the seed was 720000 + tile ID + i and the local year was 21 + (i modulo 15). Each one-year replay therefore contributed one Jugust, with ten weather sequences per temperature year. The sites used disjoint seeds.
+
+| Site | Forecast | Observed snow | Observed minus forecast | Blizzard share of Jugust | Snow samples | Of which blizzard |
+|---|---:|---:|---:|---:|---:|---:|
+| 4a | 27.494% | 26.799% | −0.695 pp | 2.917% | 144,714 | 15,752 |
+| 4b | 19.477% | 19.652% | +0.175 pp | 2.142% | 106,119 | 11,565 |
+
+Each denominator is 540,000 observations. Odyssey blizzards have positive snow and rain rates. [TileRain](../src/Game/TileRain.cs) and the replay count them only as snow. Both sites get ordinary blizzards. With regional storms enabled, [the calendar](../src/Climate/StormSchedule.cs) can additionally replace the final hard snow stage of a supported inland storm at strength ≥ 0.75 with a blizzard. Of these sites only 4b qualifies for that substitution.
+
+The large short-run deficit did not recur. Raising the forecast to match the original three seeds would overstate ordinary winter snow. This resolves the 4a and 4b storms-off concern. It does not recalibrate other seasons or test the scheduled substitution. Local evidence includes the [per-seed counts](../.local/11i/rain-snow/fresh/jugust.csv) and [run log](../.local/11i/rain-snow/fresh/stdout.log).
