@@ -19,7 +19,7 @@ public enum WeatherSection
     Quarters = 5,
     /// <summary>Regional storms and typhoons. Reserved: nothing is drawn for it yet.</summary>
     Storms = 6,
-    /// <summary>Heat waves, cold snaps and the yearly range. Reserved: nothing is drawn for it yet.</summary>
+    /// <summary>Heat waves, cold snaps and the yearly range.</summary>
     TemperatureExtremes = 7,
 }
 
@@ -88,7 +88,7 @@ internal static class WeatherInformation
         for (WeatherSection section = WeatherSection.Summary; section <= WeatherSection.Quarters; section++)
             if (Ask(tile, section).Kind != WeatherAccessKind.Hidden)
                 return true;
-        return false;
+        return Ask(tile, WeatherSection.TemperatureExtremes).Kind != WeatherAccessKind.Hidden;
     }
 
     internal static bool ChoosingSite => Current.ProgramState != ProgramState.Playing && Find.GameInitData != null;

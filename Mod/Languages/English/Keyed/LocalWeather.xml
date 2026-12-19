@@ -164,6 +164,14 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_Night>Night</LocalWeather_Night>
   <LocalWeather_RainShare>Rain</LocalWeather_RainShare>
   <LocalWeather_DayNight>Day {0} · Night {1}</LocalWeather_DayNight>
+  <LocalWeather_NoRanges>Temperature ranges unavailable</LocalWeather_NoRanges>
+  <LocalWeather_FixedTemperature>Fixed outdoor temperature · {0}</LocalWeather_FixedTemperature>
+  <LocalWeather_Ranges>Outdoor temperature ranges</LocalWeather_Ranges>
+  <LocalWeather_Ordinary>Usually {0} to {1}</LocalWeather_Ordinary>
+  <LocalWeather_ColdLow>Cold snap low {0}</LocalWeather_ColdLow>
+  <LocalWeather_HeatHigh>Heat wave high {0}</LocalWeather_HeatHigh>
+  <LocalWeather_VolcanicLow>Volcanic winter low {0}</LocalWeather_VolcanicLow>
+  <LocalWeather_RangeExplanation>Gold bars span the lowest and highest temperatures sampled over 20 years without events. Pale ends show how much farther a single heat wave or cold snap could reach. These estimates give no dates or odds. Overlapping events can push temperatures farther.</LocalWeather_RangeExplanation>
   <LocalWeather_ChartTip>Lines show average outdoor temperatures from 06:00 to 18:00 local time and overnight. The pale grid line marks freezing. Daily fluctuations and events can bring colder nights. Blue bars show the average share of time spent raining. Individual years can be wetter or drier. A question mark means the estimate is unavailable.</LocalWeather_ChartTip>
   <LocalWeather_ChartStorms>Pale blue shows any extra rainy time from scheduled storms. Storms can also reduce rain.\nWithout storms → with storms</LocalWeather_ChartStorms>
   <LocalWeather_ChartRange>Rainy time in the middle 80% of simulated years</LocalWeather_ChartRange>

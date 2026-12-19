@@ -87,6 +87,8 @@ internal sealed class WeatherTab : WITab
     private sealed class Site(PlanetTile tile, RainYear? year, RainCompatibility? policy, string? reason)
     {
         private readonly TemperatureDisplayMode units = Prefs.TemperatureMode;
+        private readonly bool incidents = TemperatureExtremes.IncidentsEnabled;
+        private readonly bool variation = TemperatureExtremes.VariationEnabled;
         private readonly SwingModifier swing = TemperatureSwing.ForTile(tile);
         internal readonly Climograph Chart = new(tile, year);
         private WindTab? wind;
@@ -128,6 +130,7 @@ internal sealed class WeatherTab : WITab
         };
 
         internal string? WindRow() => WeatherInformation.Show(tile, WeatherSection.Wind, Wind());
+        internal WeatherAccess RangeAccess => WeatherInformation.Ask(tile, WeatherSection.TemperatureExtremes);
         internal WeatherAccess ChartAccess => WeatherInformation.Ask(tile, WeatherSection.Climograph);
         internal bool ShowsAverage => WeatherInformation.IsShown(tile, WeatherSection.YearlyRain);
 
@@ -135,6 +138,7 @@ internal sealed class WeatherTab : WITab
 
         internal bool Matches(PlanetTile other, RainYear? data, RainCompatibility? rules, string? why) =>
             tile == other && units == Prefs.TemperatureMode && swing == TemperatureSwing.ForTile(tile) &&
+            incidents == TemperatureExtremes.IncidentsEnabled && variation == TemperatureExtremes.VariationEnabled &&
             ReferenceEquals(year, data) && ReferenceEquals(policy, rules) && reason == why;
 
         private static string[] Describe(PlanetTile tile, RainYear? year, RainCompatibility? policy, Climograph chart)
@@ -206,11 +210,18 @@ internal sealed class WeatherTab : WITab
                     if (windHeight > 0f && WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f)
                         y += Draw(0, y, width, "LocalWeather_WindTurbines".Translate(), false);
 
-                    var scale = left.Chart.SharedScale(right?.Chart);
-                    float chartHeight = DrawChart(left, 0, y, column, scale);
+                    var first = new ChartSection(left);
+                    var second = right == null ? default : new ChartSection(right);
+                    var scale = first.Visible?.SharedScale(second.Visible, first.HasRanges, second.HasRanges)
+                        ?? second.Visible?.SharedScale(null, second.HasRanges) ?? default;
+                    float chartHeight = first.DrawChart(0, y, column, scale);
                     if (right != null)
-                        chartHeight = Math.Max(chartHeight, DrawChart(right, column + 16, y, column, scale));
+                        chartHeight = Math.Max(chartHeight, second.DrawChart(column + 16, y, column, scale));
                     y += chartHeight;
+                    float rangeHeight = first.DrawRanges(0, y, column);
+                    if (right != null)
+                        rangeHeight = Math.Max(rangeHeight, second.DrawRanges(column + 16, y, column));
+                    y += rangeHeight;
                 }
                 float h = Draw(0, y, column, left.Row(i), i is 0 or 2 or 3, i == 2);
                 if (right != null)
@@ -225,13 +236,32 @@ internal sealed class WeatherTab : WITab
         finally { Widgets.EndScrollView(); }
     }
 
-    private static float DrawChart(Site site, float x, float y, float width, Climograph.Scale scale)
+    private readonly struct ChartSection(Site site)
     {
-        WeatherAccess access = site.ChartAccess;
-        if (access.Kind == WeatherAccessKind.Hidden) return 0;
-        if (access.Kind == WeatherAccessKind.Locked) return Draw(x, y, width, WeatherInformation.Reason(access), false);
-        site.Chart.Draw(x, y, width, scale);
-        return Climograph.Height;
+        private readonly Climograph? graph = site.Chart;
+        private readonly WeatherAccess chart = site.ChartAccess;
+        private readonly WeatherAccess ranges = site.RangeAccess;
+        internal Climograph? Visible => chart.Kind == WeatherAccessKind.Shown ? graph : null;
+        internal bool HasRanges => ranges.Kind == WeatherAccessKind.Shown;
+
+        internal float DrawChart(float x, float y, float width, Climograph.Scale scale)
+        {
+            if (chart.Kind == WeatherAccessKind.Hidden) return 0;
+            if (chart.Kind == WeatherAccessKind.Locked) return Draw(x, y, width, WeatherInformation.Reason(chart), false);
+            graph!.Draw(x, y, width, scale, HasRanges);
+            return Climograph.Height;
+        }
+
+        internal float DrawRanges(float x, float y, float width)
+        {
+            if (ranges.Kind == WeatherAccessKind.Hidden) return 0;
+            if (!HasRanges) return Draw(x, y, width, WeatherInformation.Reason(ranges), false);
+            var preview = graph!.Preview;
+            float h = Draw(x, y, width, preview.Summary, true);
+            if (preview.Tip is string tip)
+                TooltipHandler.TipRegion(new Rect(x, y, width, h), tip);
+            return h;
+        }
     }
 
     private static float Draw(float x, float y, float width, string? text, bool highlight, bool threshold = false)

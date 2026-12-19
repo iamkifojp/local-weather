@@ -18,6 +18,8 @@ internal sealed class Climograph
     private readonly double?[] rain = new double?[4], solid = new double?[4];
     private readonly RainRange?[] ranges = new RainRange?[4];
     private readonly string tip;
+    private readonly Lazy<TemperaturePreview> preview;
+    internal TemperaturePreview Preview => preview.Value;
     private Scale? lastScale;
     private readonly string[] temperatures = new string[5], percentages = new string[5];
     private readonly string[] labels = new string[4];
@@ -52,6 +54,7 @@ internal sealed class Climograph
         tip = "LocalWeather_ChartTip".Translate().ToString();
         string comparison = "", variability = "";
         int start = GenDate.TicksPerYear - (int)GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(tile).x);
+        preview = new(() => new TemperaturePreview(tile, start));
         var fixedTemp = tile.Tile.PrimaryBiome.constantOutdoorTemperature;
         for (int q = 0; q < 4; q++)
         {
@@ -96,32 +99,38 @@ internal sealed class Climograph
 
     internal RainRange? Range(int q) => ranges[q];
 
-    internal Scale SharedScale(Climograph? other)
+    internal Scale SharedScale(Climograph? other, bool showRanges = true, bool otherRanges = true)
     {
         float low = 0, high = 0;
         int rainStep = 5;
-        Include(this);
-        if (other != null) Include(other);
+        Include(this, showRanges);
+        if (other != null) Include(other, otherRanges);
         // Four equal intervals, with a tick at freezing and headroom for markers.
         float step = Math.Max(5, MathF.Ceiling((high - low) / 20) * 5);
         if (MathF.Ceiling(high / step) - MathF.Floor(low / step) > 4)
             step = MathF.Ceiling((high - low) / 15) * 5;
         return new(MathF.Floor(low / step) * step, step, rainStep);
 
-        void Include(Climograph chart)
+        void Include(Climograph chart, bool includeRanges)
         {
             for (int q = 0; q < 4; q++)
             {
                 var (a, b, share) = chart.Values(q);
                 low = Math.Min(low, Math.Min(a, b) - 1);
                 high = Math.Max(high, Math.Max(a, b) + 1);
+                if (includeRanges && chart.Preview.Ranges is { } year)
+                {
+                    var r = year[q];
+                    low = Math.Min(low, (r.ColdLow ?? r.OrdinaryLow) - 1);
+                    high = Math.Max(high, (r.HeatHigh ?? r.OrdinaryHigh) + 1);
+                }
                 double peak = share ?? 0;
                 rainStep = Math.Max(rainStep, (int)Math.Ceiling(peak * 5) * 5);
             }
         }
     }
 
-    internal void Draw(float x, float y, float width, Scale scale)
+    internal void Draw(float x, float y, float width, Scale scale, bool showRanges)
     {
         if (scale != lastScale)
         {
@@ -161,7 +170,7 @@ internal sealed class Climograph
             {
                 if (rain[q] is double fraction)
                 {
-                    float left = X(q) - slot * .26f, barWidth = slot * .52f;
+                    float left = X(q) - slot * .34f, barWidth = slot * .48f;
                     float baseY = RainY(solid[q] ?? fraction);
                     if (baseY < plot.yMax)
                         Widgets.DrawBoxSolid(new Rect(left, baseY, barWidth, plot.yMax - baseY), Rain);
@@ -170,6 +179,8 @@ internal sealed class Climograph
                         Widgets.DrawBoxSolid(new Rect(left, top, barWidth, baseY - top), ExtraRain);
                 }
                 else Widgets.Label(new Rect(X(q) - 10, plot.yMax - 23, 20, 20), "?");
+                if (showRanges && Preview.Ranges is { IsFixed: false } year)
+                    Whisker(X(q) + slot * .31f, year[q]);
                 Widgets.Label(new Rect(X(q) - slot / 2, plot.yMax + 3, slot, 22), labels[q]);
             }
             Curve(day, Day);
@@ -177,6 +188,22 @@ internal sealed class Climograph
             TooltipHandler.TipRegion(area, tip);
         }
         finally { Text.Anchor = anchor; Text.Font = font; }
+
+        void Whisker(float center, QuadrumTemperatureRange r)
+        {
+            Color gold = new(.96f, .78f, .34f), pale = new(1f, .94f, .75f);
+            float top = Y(r.OrdinaryHigh), bottom = Y(r.OrdinaryLow);
+            if (r.HeatHigh is float hot) Segment(Y(hot), top, pale);
+            if (r.ColdLow is float cold) Segment(bottom, Y(cold), pale);
+            Segment(top, bottom, gold);
+
+            void Segment(float a, float b, Color color)
+            {
+                Widgets.DrawBoxSolid(new Rect(center - 1, a, 2, b - a), color);
+                Widgets.DrawBoxSolid(new Rect(center - 4, a - 1, 8, 2), color);
+                Widgets.DrawBoxSolid(new Rect(center - 4, b - 1, 8, 2), color);
+            }
+        }
 
         void Key(int index, Color color, string key, bool bar = false)
         {
