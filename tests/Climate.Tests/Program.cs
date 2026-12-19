@@ -50,6 +50,7 @@ StormChecks.Check();
 StormScheduleChecks.Check();
 StormPresentationChecks.Check();
 StormFloodChecks.Check();
+TornadoProfileChecks.Check();
 Share();
 Phase();
 RecordedSeasons();

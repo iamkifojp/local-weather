@@ -81,9 +81,14 @@ internal static class StormStagePatch
 
     private static void BeforeDecision(Map ___map, int ___ticksWhenRainAllowedAgain, ref int ___curWeatherDuration)
     {
-        // Runs every tick on every map, so the dormant path does no other work.
+        // Runs every tick on every map, so the dormant path does almost no work.
+        // Still fade out any already-spawned marked tornado if storms or API-only are toggled off mid-tornado.
         if (!ScheduledWeather.TrialEnabled || !ScheduledWeather.IsActive)
+        {
+            if (!tornadoFailed && TyphoonTornado.HasAny(___map))
+                SafeTickTornado(___map, allowSpawn: false);
             return;
+        }
 
         try
         {
@@ -95,11 +100,15 @@ internal static class StormStagePatch
             return;
         }
         RiverFloodPatch.AfterStorms(___map);
-        if (!ScheduledWeather.TyphoonTrial || tornadoFailed)
-            return;
+        if (!tornadoFailed && (ScheduledWeather.TyphoonTrial || ScheduledWeather.ExtendedTrial || TyphoonTornado.HasAny(___map)))
+            SafeTickTornado(___map, allowSpawn: ScheduledWeather.TyphoonTrial || ScheduledWeather.ExtendedTrial);
+    }
+
+    private static void SafeTickTornado(Map map, bool allowSpawn)
+    {
         try
         {
-            TyphoonTornado.Tick(___map);
+            TyphoonTornado.Tick(map, allowSpawn);
         }
         catch (Exception exception)
         {

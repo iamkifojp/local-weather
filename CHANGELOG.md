@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Completed [Task 11g-3](docs/COMBINED_HAZARDS.md): implemented two dormant, stateless tornado types (short, narrow, wind-aligned multi-burst typhoon spin-ups calibrated to break wood while sparing stone; wide, long-tracked mid-latitude continental supercells calibrated to collapse stacked stone walls), scaled rendered funnels, fixed the 6 tornado review items, captured 4 comparison screenshots, verified direct-hit wall calibration and map-size damage (`pickle-ftpvfkuw`), and ran the 6-group combined hazards matrix (`pickle-cw6gl7xr`, 3/3 passed). Release climate checks (`13,820 passed`) and Release build (`0` warnings/errors) passed. Ordinary play is unchanged.
+
 - 19 December 2026 · Fixed the four items from Antigravity's [11g-2 review](IMPLEMENTATION_PLAN.md#fixes-11g2): the first-8-days rule, temperate forest rain estimates, two edge cases and the fade into a typhoon's eye. The 13,820 climate checks and three windowed scenarios passed. Ordinary play is unchanged.
 
 - 19 December 2026 · Antigravity completed the independent review of 11g-2 and the 11g-1 revision (`46f17bc`, `3046339`), logged the scoped fixes and 11g-3/11i follow-ups in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md#review-11g2), and handed fixes back to Claude. No runtime or gameplay changes.
