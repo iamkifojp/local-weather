@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 19 December 2026 · Typhoons now [cross loaded maps](docs/TYPHOON_OUTLOOK.md) in the dormant storm trial, with building rain, a gale core, sometimes a calm eye, and at most one river flood. Maps opened mid-storm join at the right stage, and nothing new is saved. A separate tornado trial avoids mountains and ends with the core. The 13,820 climate checks and the directly affected windowed scenarios passed. Ordinary play is unchanged.
+- 19 December 2026 · Typhoons now [cross loaded maps](docs/TYPHOON_OUTLOOK.md) in the dormant storm trial, with building rain, a gale core, sometimes a calm eye, and at most one river flood. Maps opened mid-storm join at the right stage, and nothing new is saved. None arrive in a colony's first 8 days. A separate tornado trial avoids mountains and ends with the core. The 13,820 climate checks and the directly affected windowed scenarios passed. Ordinary play is unchanged.
 
 - 19 December 2026 · Fixed a name collision in the climate test runner. All 13,820 default checks and 11 [storm scenarios](IMPLEMENTATION_PLAN.md#catch-up-before-11g2) passed. Storm behavior is unchanged.
 

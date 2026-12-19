@@ -37,7 +37,21 @@ internal static class TileTyphoons
     }
 
     internal static TyphoonOutlook Outlook(PlanetTile tile, long tick) =>
-        TyphoonSchedule.Outlook(Between(tile, tick, tick + 1), tick);
+        TyphoonSchedule.Outlook(Reaching(tile, tick, tick + 1), tick);
+
+    /// <summary>
+    /// The dated list without storms that arrive in the first 8 days after settling, when the game itself allows no
+    /// thunderstorms (owner decision). The game saves that date. It starts again when the colony is moved, not when a gravship lands.
+    /// </summary>
+    internal static List<TyphoonPass> Reaching(PlanetTile tile, long from, long to)
+    {
+        var passes = Between(tile, from, to);
+        long earliest = (long)GenTicks.TicksAbs - Find.TickManager.TicksSinceSettle + GraceDays * Day;
+        passes.RemoveAll(p => p.Arrival < earliest);
+        return passes;
+    }
+
+    private const int GraceDays = 8;
 
     private sealed record Source(int Tile, double Longitude, double Belt, float Winter, float Summer, double Distance);
 

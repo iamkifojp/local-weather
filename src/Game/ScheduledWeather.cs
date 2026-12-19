@@ -182,7 +182,7 @@ internal static class ScheduledWeather
 
     // Reaches back one passage and forward past the longest ordinary storm, so every cut is known from the start.
     private static List<TyphoonPass> PassesFor(PlanetTile tile, long from, long until) =>
-        TileTyphoons.Between(tile, from - GenDate.TicksPerDay - StormSchedule.MaximumSpan,
+        TileTyphoons.Reaching(tile, from - GenDate.TicksPerDay - StormSchedule.MaximumSpan,
             until + StormSchedule.MaximumSpan + GenDate.TicksPerDay);
 
     /// <summary>Episodes that reach a tile in a period, in start order.</summary>

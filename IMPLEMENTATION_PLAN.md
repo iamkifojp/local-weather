@@ -3598,7 +3598,11 @@ All three exited 0 with zero failures, skips or flaky scenarios. Across nine sit
 3. **River timing:** one hour into the core, weight 0.25.
 4. **Tornado:** include it with its own off switch. On a normal map most are near misses, but a few wreck part of a base. On very small maps it is much harsher.
 
-**For Antigravity.** Review this work and the 11g-1 revision (`46f17bc`, `3046339`), which still has no independent review. Look hardest at the 8-day thunderstorm ban in biomes without torrential rain, and at two letters arriving for one typhoon.
+**First 8 days · owner decision · 19 December 2026.** No typhoon or warning if the storm would arrive within 8 days of settling. `@typhoon-passage` passed (`pickle-mzhrqfn7`) with both sides of the limit. Two earlier runs failed on the test itself: extra maps opened and closed in one frame upset a background path job in the test profile (`pickle-f_i_rswl`), and a natural gust made the outer bands windier than the core (`pickle-v1xouwk0`).
+
+**Open before Gate E.** The roadmap planned torrential rain for the rainy season too, but the built rainy season uses ordinary rain and thunderstorms. The owner is deciding whether to add it. The owner also has not seen torrential rain with our storm look, which 11e did not cover.
+
+**For Antigravity.** Review this work and the 11g-1 revision (`46f17bc`, `3046339`), which still has no independent review. Look hardest at the first-8-days rule (`TileTyphoons.Reaching`) and at two letters arriving for one typhoon.
 
 **Not tested.** A real gravship flight (landings were simulated with the game's own map-opening calls), a live flood at a temperate site, tornadoes on a 35° N map, Core-only, removing the mod mid-storm, Windows, the holdout world and the full suite.
 
