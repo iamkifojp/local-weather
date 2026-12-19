@@ -150,6 +150,7 @@ public static class CombinedHazardsSteps
         ScheduledWeather.TyphoonTrial = on;
         RiverFlood.EpisodeTrialEnabled = on;
         StormPresentationState.WindTrialEnabled = on;
+        StormPresentationState.WindBoundedToTask10 = false;
         StormPresentationState.VisualTrialEnabled = on;
         StormPresentationState.DimmingTrialEnabled = on;
         StormPresentationState.HeavyRainTrialEnabled = on;
@@ -231,12 +232,19 @@ public static class CombinedHazardsSteps
 
     private static void PinVisual(Map map, StormType type, StormWeather weather, int stage, int count, float strength)
     {
-        int now = GenTicks.TicksAbs;
-        StormPresentationState.EffectOverride = m => m == map
-            ? new ScheduledWeather.ActiveStormEffect(type, weather, stage, count, strength,
-                now - 30000, now + 30000, now - 20000, now + 20000,
-                type is StormType.Marine or StormType.CoastalSnow)
-            : null;
+        StormPresentationState.EffectOverride = m =>
+        {
+            if (m != map) return null;
+            int now = GenTicks.TicksAbs;
+            bool isTyphoonPeak = type == StormType.Typhoon && count == 4;
+            long epStart = isTyphoonPeak ? now - 17500 : now - 30000;
+            long epEnd = isTyphoonPeak ? now + 27500 : now + 30000;
+            long stStart = isTyphoonPeak ? now - 5000 : now - 20000;
+            long stEnd = isTyphoonPeak ? now + 7500 : now + 20000;
+            return new ScheduledWeather.ActiveStormEffect(type, weather, stage, count, strength,
+                epStart, epEnd, stStart, stEnd,
+                type is StormType.Marine or StormType.CoastalSnow);
+        };
     }
 
     private static IntVec3 FindOpenCell(Map map, int radius = 6)
@@ -707,28 +715,44 @@ public static class CombinedHazardsSteps
 
                 float[] glows = new float[3];
                 float[] watts = new float[3];
+                float tintWeight = 0f, glowMult = 1f;
                 for (int mode = 0; mode < 3; mode++)
                 {
                     StormPresentationState.VisualTrialEnabled = mode != 0;
                     StormPresentationState.DimmingTrialEnabled = mode == 2;
+                    ctx.Assert(StormPresentationState.TryGetEffect(map, out _), $"Pinned storm {type} not active for {cname} mode={mode}");
+                    if (mode == 2)
+                    {
+                        var sample = StormPresentationState.CurrentVisual(map);
+                        tintWeight = sample.Tint.BlendWeight;
+                        glowMult = sample.GlowMultiplier;
+                    }
                     map.skyManager.SkyManagerUpdate();
                     glows[mode] = map.skyManager.CurSkyGlow;
-                    watts[mode] = solar != null ? -(float)AccessTools.PropertyGetter(typeof(CompPowerPlantSolar), "DesiredPowerOutput").Invoke(solar, null)! : 0f;
+                    watts[mode] = solar != null ? (float)AccessTools.PropertyGetter(typeof(CompPowerPlantSolar), "DesiredPowerOutput").Invoke(solar, null)! : 0f;
                 }
                 Find.TickManager.DebugSetTicksGame(saved);
+                ctx.Assert(tintWeight > 0.3f, $"Expected active tint for {type}+{cname}, got BlendWeight={tintWeight:F3}");
+                ctx.Assert(glowMult < 0.99f, $"Expected dimming for {type}+{cname}, got GlowMultiplier={glowMult:F3}");
+                if (glows[0] > 0.05f)
+                {
+                    ctx.Assert(glows[2] < glows[0], $"Dimming did not lower glow for {type}+{cname}: {glows[0]:F3} -> {glows[2]:F3}");
+                    ctx.Assert(watts[2] < watts[0], $"Dimming did not lower solar W for {type}+{cname}: {watts[0]:F0} -> {watts[2]:F0}");
+                }
                 float colorOnlyDiff = Math.Abs(glows[1] - glows[0]);
                 bool belowPlantCutoff = glows[2] < 0.51f;
                 bool belowReadability = glows[2] < 0.25f;
                 skyRows.Add(new
                 {
                     site, storm = type.ToString(), condition = cname,
+                    tintWeight, glowMult,
                     controlGlow = glows[0], colorOnlyGlow = glows[1], dimmedGlow = glows[2],
                     colorOnlyDiff, controlSolarW = watts[0], dimmedSolarW = watts[2],
                     belowPlantCutoff, belowReadability,
                 });
                 ctx.Assert(colorOnlyDiff < 0.0001f, $"Colour-only changed glow for {type}+{cname}: {colorOnlyDiff}");
                 if (belowPlantCutoff)
-                    Log.Message($"[11g-3 G4] FLAG {type}+{cname}: glow {glows[0]:F2} -> {glows[2]:F2} (below 0.51 plant cutoff{(belowReadability ? ", BELOW 0.25 READABILITY" : "")})");
+                    Log.Message($"[11g-3 G4] FLAG {type}+{cname}: glow {glows[0]:F2} -> {glows[2]:F2}, solar {watts[0]:F0}W -> {watts[2]:F0}W (below 0.51 plant cutoff{(belowReadability ? ", BELOW 0.25 READABILITY" : "")})");
                 ClearConditions(map);
             }
             panel.Destroy();
@@ -744,13 +768,17 @@ public static class CombinedHazardsSteps
         AllStormSwitches(true);
         scaleEnabled = true;
 
-        // HeatWave + Settled lull (site 8, naturally legal) and HeatWave + Dust (site 6, dimming ON vs OFF).
+        // Matched 2x2 controls: with/without HeatWave and with/without storm/dimming at Site 8 (Settled) and Site 6 (Dust).
         var powerRows = new List<object>();
-        foreach (var (site, type, weather, dimOn) in new[]
+        foreach (var (site, type, weather, heatWave, dimOn, label) in new[]
         {
-            ("8", StormType.Settled, StormWeather.Clear, false),
-            ("6", StormType.Dust, StormWeather.Sandstorm, false),
-            ("6", StormType.Dust, StormWeather.Sandstorm, true),
+            ("8", StormType.Settled, StormWeather.Clear, false, false, "Settled control (no HW)"),
+            ("8", StormType.Settled, StormWeather.Clear, true, false, "Settled + HeatWave"),
+            ("6", (StormType?)null, StormWeather.Clear, false, false, "Clear control (no storm, no HW)"),
+            ("6", (StormType?)null, StormWeather.Clear, true, false, "Clear + HeatWave (no storm)"),
+            ("6", StormType.Dust, StormWeather.Sandstorm, false, true, "Dust (dim ON, no HW)"),
+            ("6", StormType.Dust, StormWeather.Sandstorm, true, false, "Dust (dim OFF) + HeatWave"),
+            ("6", StormType.Dust, StormWeather.Sandstorm, true, true, "Dust (dim ON) + HeatWave"),
         })
         {
             Map map = OpenSite(site);
@@ -758,28 +786,37 @@ public static class CombinedHazardsSteps
             SetLocalHour(map, 6);
             Ordinary(map, weather.ToString());
             StormPresentationState.DimmingTrialEnabled = dimOn;
-            PinVisual(map, type, weather, 0, 1, 0.85f);
-            map.gameConditionManager.RegisterCondition(GameConditionMaker.MakeCondition(GameConditionDefOf.HeatWave, 2 * Day));
+            if (type is { } st)
+                PinVisual(map, st, weather, 0, 1, 0.85f);
+            else
+                StormPresentationState.EffectOverride = _ => null;
+            if (heatWave)
+                map.gameConditionManager.RegisterCondition(GameConditionMaker.MakeCondition(GameConditionDefOf.HeatWave, 2 * Day));
 
             var open = FindOpenCell(map, 4);
             var panel = GenSpawn.Spawn(ThingDefOf.SolarGenerator, open, map);
             var solar = panel.TryGetComp<CompPowerPlantSolar>();
             double solarWh = 0, turbineWh = 0;
             float maxTemp = -999f;
+            int samples = 0, activeSamples = 0;
             int hours = 24;
             RunTicks(hours * Hour, () =>
             {
                 if (GenTicks.TicksGame % 250 != 0) return;
+                samples++;
+                if (type != null && StormPresentationState.TryGetEffect(map, out _)) activeSamples++;
                 map.skyManager.SkyManagerUpdate();
                 float dtHours = 250f / Hour;
-                float w = solar != null ? -(float)AccessTools.PropertyGetter(typeof(CompPowerPlantSolar), "DesiredPowerOutput").Invoke(solar, null)! : 0f;
+                float w = solar != null ? (float)AccessTools.PropertyGetter(typeof(CompPowerPlantSolar), "DesiredPowerOutput").Invoke(solar, null)! : 0f;
                 solarWh += Math.Max(0f, w) * dtHours;
                 float wind = Math.Min(map.windManager.WindSpeed, 1.5f);
                 turbineWh += 2300f * wind * dtHours;
                 maxTemp = Math.Max(maxTemp, map.mapTemperature.OutdoorTemp);
             });
-            powerRows.Add(new { site, storm = type.ToString(), dimOn, maxOutdoorC = maxTemp, solarWh, turbineWh, totalWh = solarWh + turbineWh });
-            Log.Message($"[11g-3 G5] site {site} {type}+HeatWave dim={dimOn}: max={maxTemp:F1}C, solar={solarWh:F0}Wh, turbine={turbineWh:F0}Wh");
+            if (type != null)
+                ctx.Assert(activeSamples == samples, $"Storm {type} dropped during 24h at site {site}: {activeSamples}/{samples}");
+            powerRows.Add(new { site, label, storm = type?.ToString() ?? "None", heatWave, dimOn, samples, activeSamples, maxOutdoorC = maxTemp, solarWh, turbineWh, totalWh = solarWh + turbineWh });
+            Log.Message($"[11g-3 G5] site {site} {label}: active={activeSamples}/{samples}, max={maxTemp:F1}C, solar={solarWh:F0}Wh, turbine={turbineWh:F0}Wh");
             panel.Destroy();
             StormPresentationState.EffectOverride = null;
             ClearConditions(map);
@@ -811,31 +848,35 @@ public static class CombinedHazardsSteps
         scaleEnabled = false;
         var fireRows = new List<object>();
 
-        foreach (var (site, weather, isDry, label) in new[]
+        // Paired-seed strike-rate comparison using docs/STORM_SCHEDULE.md#storm-thunder (~2 strikes/h, 1250-tick spacing).
+        foreach (var (site, weather, isDry, rateLabel, strikesPerTrial, label) in new[]
         {
-            ("2", "RainyThunderstorm", false, "Monsoon heavy band (wet)"),
-            ("7", "RainyThunderstorm", false, "Typhoon/Monsoon heavy band (wet)"),
-            ("5", "DryThunderstorm", true, "Dry thunderstorm control (dry)"),
+            ("2", "RainyThunderstorm", false, "ordinary", 14, "Monsoon rainy-season thunder (ordinary)"),
+            ("2", "RainyThunderstorm", false, "added", 25, "Monsoon rainy-season thunder (added, +11)"),
+            ("7", "RainyThunderstorm", false, "ordinary", 24, "Typhoon/Monsoon rainy-season thunder (ordinary)"),
+            ("7", "RainyThunderstorm", false, "added", 26, "Typhoon/Monsoon rainy-season thunder (added, +2)"),
+            ("5", "DryThunderstorm", true, "control", 14, "Dry thunderstorm control (dry)"),
         })
         {
             Map map = OpenSite(site);
             ClearConditions(map);
             Ordinary(map, weather);
             IntVec3 origin = FindOpenCell(map, 10);
-            int totalIgnitions = 0, totalBurnedWalls = 0, peakFires = 0;
+            int totalRemainingFires = 0, totalBurnedWalls = 0, totalBurnedFuel = 0, totalFuel = 0, peakFires = 0;
             const int trials = 5;
-            const int strikesPerTrial = 20; // 10 hours at ~2 strikes/hour.
 
             for (int t = 0; t < trials; t++)
             {
-                // Build a 7x7 wood shed with wood stockpile items.
+                // Build a 7x7 wood shed with flammable wood stacks inside as fuel.
                 var rect = new CellRect(origin.x - 3, origin.z - 3, 7, 7);
                 var walls = new List<Thing>();
+                var fuel = new List<Thing>();
                 foreach (IntVec3 c in rect)
                 {
                     foreach (Thing th in c.GetThingList(map).Where(x => x is not Pawn && x.def.destroyable).ToList()) th.Destroy();
                     map.roofGrid.SetRoof(c, null);
                 }
+                map.roofCollapseBuffer.Clear();
                 foreach (IntVec3 c in rect.EdgeCells)
                 {
                     Thing w = ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.WoodLog);
@@ -843,6 +884,16 @@ public static class CombinedHazardsSteps
                     GenSpawn.Spawn(w, c, map);
                     walls.Add(w);
                 }
+                foreach (IntVec3 c in rect.ContractedBy(1))
+                {
+                    if ((c.x + c.z) % 2 != 0) continue;
+                    Thing log = ThingMaker.MakeThing(ThingDefOf.WoodLog);
+                    log.stackCount = 25;
+                    GenSpawn.Spawn(log, c, map);
+                    fuel.Add(log);
+                }
+                totalFuel += fuel.Count;
+                // Same seed per site+trial so the first N strikes land identically across ordinary vs added arms.
                 Rand.PushState(8000 + t * 31);
                 try
                 {
@@ -851,21 +902,29 @@ public static class CombinedHazardsSteps
                         IntVec3 target = rect.RandomCell;
                         var strike = new WeatherEvent_LightningStrike(map, target);
                         strike.FireEvent();
-                        RunTicks(250, () =>
+                        RunTicks(1250, () =>
                         {
                             int fc = map.listerThings.ThingsOfDef(ThingDefOf.Fire).Count;
                             if (fc > peakFires) peakFires = fc;
                         });
                     }
-                    RunTicks(500);
+                    RunTicks(2500);
                 }
                 finally { Rand.PopState(); }
-                totalIgnitions += map.listerThings.ThingsOfDef(ThingDefOf.Fire).Count;
+                totalRemainingFires += map.listerThings.ThingsOfDef(ThingDefOf.Fire).Count;
                 totalBurnedWalls += walls.Count(w => w.Destroyed);
+                totalBurnedFuel += fuel.Count(f => f.Destroyed);
                 foreach (Thing f in map.listerThings.ThingsOfDef(ThingDefOf.Fire).ToList()) f.Destroy();
+                foreach (Thing f in fuel.Where(x => !x.Destroyed)) f.Destroy();
             }
-            fireRows.Add(new { site, label, weather, isDry, trials, strikesPerTrial, peakFires, remainingFiresAtEnd = totalIgnitions, totalBurnedWalls });
-            Log.Message($"[11g-3 G6] site {site} ({label}): peakFires={peakFires}, remaining={totalIgnitions}, burnedWalls={totalBurnedWalls}/{trials * 24}");
+            fireRows.Add(new
+            {
+                site, rateLabel, label, weather, isDry, trials, strikesPerTrial,
+                peakFires, remainingFiresAtEnd = totalRemainingFires,
+                totalBurnedWalls, totalWalls = trials * 24,
+                totalBurnedFuel, totalFuel,
+            });
+            Log.Message($"[11g-3 G6] site {site} {rateLabel} ({strikesPerTrial} strikes): peakFires={peakFires}, remaining={totalRemainingFires}, burnedWalls={totalBurnedWalls}/{trials * 24}, burnedFuel={totalBurnedFuel}/{totalFuel}");
             CloseSiteIfNotHome(map);
         }
 

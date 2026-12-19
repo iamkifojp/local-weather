@@ -320,6 +320,26 @@ public static partial class StormScheduleSteps
                 episodeStart, end, stageCount, episodeStart) : null;
     }
 
+    private static void HoldSquall(Map map, long episodeStart, long end)
+    {
+        Ordinary(map, "Clear");
+        RainLock(map.weatherDecider) = 0;
+        SetAbs(GenTicks.TicksAbs + 2);
+        long start = GenTicks.TicksAbs + 2;
+        ulong ep = nextEp++;
+        PlanetTile tile = map.Tile;
+        ScheduledWeather.PlanOverride = (t, now) => t == tile && now >= start && now < end
+            ? new StormSegment(ep, 0, StormWeather.RainyThunderstorm, start, end, false, StormType.Squall, 1f,
+                episodeStart, end, 2, episodeStart) : null;
+    }
+
+    private static void AbandonSafely(Map oldMap, Map keepLive)
+    {
+        if (Current.Game.CurrentMap == oldMap)
+            Current.Game.CurrentMap = keepLive;
+        oldMap.Parent.Abandon(wasGravshipLaunch: true);
+    }
+
     [Given("a flat colony and a mountain colony are ready for tornadoes", TimeoutSeconds = 300)]
     public static async Task PrepareTornado(PickleContext ctx)
     {
@@ -415,6 +435,119 @@ public static partial class StormScheduleSteps
         Run(130);
         ctx.Assert(Ours(map).Count == 0, "A tornado outlived the core");
 
+        // Supercell live coverage: 0 potential on mountainous map, auto-spawn at squall hour + steering on SmallHills with rock.
+        ctx.Assert(TyphoonTornado.SupercellPotential(map) == 0f, "Expected 0 supercell potential on mountainous tile");
+        var surface = Find.WorldGrid.Surface;
+        int scTile = -1;
+        float scBestPot = 0f;
+        for (int i = 0; i < surface.TilesCount; i++)
+        {
+            if (surface.Tiles[i] is not { WaterCovered: false, hilliness: Hilliness.SmallHills }) continue;
+            var pt = new PlanetTile(i);
+            float lat = Math.Abs(Find.WorldGrid.LongLatOf(pt).y);
+            if (lat < 20f || lat > 60f) continue;
+            if (Find.WorldObjects.MapParentAt(pt) != null) continue;
+            if (!TileStormReader.TryRead(pt, out StormRegionInputs inputs, out _)) continue;
+            float pot = TornadoProfile.SupercellPotential(inputs, 0.75f);
+            if (pot > scBestPot) { scBestPot = pot; scTile = i; }
+        }
+        ctx.Require(scTile >= 0 && scBestPot > 0.1f, $"No SmallHills mid-latitude supercell tile found (best={scBestPot:F3})");
+        Map scMap = Land(scTile);
+        Current.Game.CurrentMap = scMap;
+        try
+        {
+            double scRock = (double)scMap.AllCells.Count(c => TyphoonTornado.IsMountain(scMap, c)) / scMap.cellIndices.NumGridCells;
+            ctx.Require(scRock > 0.0, $"Expected rock cells on SmallHills supercell map {scTile}, got 0");
+            float livePot = TyphoonTornado.SupercellPotential(scMap);
+            ctx.Assert(Math.Abs(livePot - scBestPot) < 0.01f, $"Supercell potential mismatch: {livePot:F3} vs {scBestPot:F3}");
+
+            // Ensure a warm midday season so RainyThunderstorm is not vetoed by freezing temperatures on a mid-latitude tile.
+            for (int jump = 0; jump < 4 && !KnownWeather.ForStage(StormWeather.RainyThunderstorm)!.temperatureRange.Includes(scMap.mapTemperature.OutdoorTemp); jump++)
+            {
+                SetAbs(GenTicks.TicksAbs + 15 * Day);
+                Find.World.tileTemperatures.ClearCaches();
+            }
+            long scOff = GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(scMap.Tile).x);
+            long scNowLocal = GenTicks.TicksAbs + scOff;
+            long scNoon = ((scNowLocal / Day) + 1) * Day + 12 * Hour - scOff;
+            SetAbs(scNoon);
+            Find.World.tileTemperatures.ClearCaches();
+
+            // Auto-spawn on its own at EpisodeStart + Hour during a Squall.
+            ScheduledWeather.ExtendedTrial = true;
+            TyphoonTornado.TrialEnabled = true;
+            long scStart = GenTicks.TicksAbs + 10 - Hour;
+            float scProb = TyphoonTornado.SupercellChance * livePot * 1f;
+            while (TyphoonTornado.Draw(scStart, scMap, StormType.Squall, 1) >= scProb) scStart++;
+            long scDue = scStart + Hour;
+            HoldSquall(scMap, scStart, scDue + 4 * Hour);
+            while (GenTicks.TicksAbs < scDue - 1) Find.TickManager.DoSingleTick();
+            ctx.Assert(Ours(scMap).Count == 0, "Supercell spawned before squall hour");
+            Run(20);
+            ctx.Assert(Ours(scMap).Count == 1,
+                $"Expected 1 auto-spawned supercell at squall hour, got {Ours(scMap).Count} (abs={GenTicks.TicksAbs}, due={scDue}, weather={scMap.weatherManager.curWeather}, eff={ScheduledWeather.TryGetActiveEffect(scMap, out var dbgEff)}, temp={scMap.mapTemperature.OutdoorTemp:F1}, pot={livePot:F3}, prob={scProb:F3}, draw={TyphoonTornado.Draw(scStart, scMap, StormType.Squall, 1):F3}, seg={ScheduledWeather.Current(scMap)})");
+            Tornado autoSc = Ours(scMap)[0];
+            ctx.Assert(TyphoonTornado.TryGetProfile(autoSc, out TornadoProfile autoProf) && autoProf.Kind == TornadoKind.Supercell,
+                $"Auto-spawned tornado was {autoProf.Kind}, expected Supercell");
+            // Fades cleanly when the squall ends.
+            ScheduledWeather.PlanOverride = (_, _) => null;
+            Run(130);
+            ctx.Assert(Ours(scMap).Count == 0, "Supercell outlived the squall");
+
+            // Steering sweep: 12 supercells (6 T2, 6 T3) on the SmallHills map with rock.
+            HoldSquall(scMap, GenTicks.TicksAbs, GenTicks.TicksAbs + 60 * Hour);
+            Run(3);
+            ctx.Require(ScheduledWeather.TryGetActiveEffect(scMap, out _), "The staged squall is not running");
+            var scOurs = Enumerable.Range(0, 12)
+                .Select(i => TyphoonTornado.TrySpawn(scMap, 900 + i, TornadoKind.Supercell, i < 6 ? 2 : 3))
+                .Where(t => t != null).Cast<Tornado>().ToList();
+            ctx.Require(scOurs.Count == 12, $"Expected 12 supercells spawned, got {scOurs.Count}");
+            var scLast = scOurs.ToDictionary(t => t, t => TornadoAt(t));
+            int scSteps = 0, scInside = 0, scDiskHits = 0, scHeadingBad = 0;
+            Run(9000, () =>
+            {
+                foreach (var t in scOurs)
+                {
+                    if (t.Destroyed) continue;
+                    float h = TornadoHeading(t);
+                    if (!TornadoProfile.TryDecode(h, out TornadoKind k, out _) || k != TornadoKind.Supercell) scHeadingBad++;
+                    Vector2 now = TornadoAt(t), was = scLast[t];
+                    for (int i = 1; i <= 4; i++)
+                    {
+                        Vector2 p = Vector2.Lerp(was, now, i / 4f);
+                        scSteps++;
+                        if (TyphoonTornado.IsMountain(scMap, new Vector3(p.x, 0f, p.y).ToIntVec3())) scInside++;
+                    }
+                    if (TyphoonTornado.TryGetProfile(t, out TornadoProfile prof))
+                    {
+                        int rCells = GenRadial.NumCellsInRadius(prof.CloseRadius);
+                        IntVec3 pos = t.Position;
+                        for (int rk = 0; rk < rCells; rk++)
+                        {
+                            if (TyphoonTornado.IsMountain(scMap, pos + GenRadial.RadialPattern[rk]))
+                            {
+                                scDiskHits++;
+                                break;
+                            }
+                        }
+                    }
+                    scLast[t] = now;
+                }
+            });
+            Log.Message($"[Supercell] tile {scTile} rock {scRock:P1}, potential {livePot:F3}, autoSpawn=1 (T{autoProf.Tier}), " +
+                $"spawned {scOurs.Count}/12, swept points {scSteps}, center over mountain {scInside}, own-disk mountain ticks {scDiskHits}, headingBad {scHeadingBad}");
+            ctx.Assert(scSteps > 5000 && scInside == 0 && scHeadingBad == 0,
+                $"Supercell steering failed: center={scInside}, disk={scDiskHits}, headingBad={scHeadingBad}");
+            foreach (var t in scOurs) if (!t.Destroyed) t.Destroy();
+        }
+        finally
+        {
+            ScheduledWeather.PlanOverride = (_, _) => null;
+            ScheduledWeather.ExtendedTrial = false;
+            TyphoonTornado.TrialEnabled = false;
+            AbandonSafely(scMap, map);
+        }
+
         // IsPlayerHome guard: non-home map must not auto-spawn a typhoon tornado.
         // Advance normally to nhDue - 1 first, then invoke TyphoonTornado.Tick with IsPlayerHome=false so
         // RimWorld's Settlement.ShouldRemoveMapNow does not dispose the 0-colonist test map during DoSingleTick.
@@ -476,14 +609,20 @@ public static partial class StormScheduleSteps
         TyphoonTornado.TrialEnabled = false;
     }
 
-    [Then("I measure what tornadoes cost a small colony", TimeoutSeconds = 1100)]
+    [Then("I measure what tornadoes cost a small colony", TimeoutSeconds = 1800)]
     public static async Task TornadoCost(PickleContext ctx)
     {
         var surface = Find.WorldGrid.Surface;
-        int flat = Enumerable.Range(0, surface.GetTileNeighborCount(new PlanetTile(Coast))).Select(i => surface.GetTileNeighbor(new PlanetTile(Coast), i).tileId)
-            .First(i => surface.Tiles[i] is { WaterCovered: false, hilliness: Hilliness.Flat or Hilliness.SmallHills });
-        MapAt(mountainTile).Parent.Abandon(wasGravshipLaunch: true);
-        await ctx.WaitFrames(3);
+        var flatCandidates = Enumerable.Range(0, surface.GetTileNeighborCount(new PlanetTile(Coast)))
+            .Select(i => surface.GetTileNeighbor(new PlanetTile(Coast), i).tileId)
+            .Where(i => i != Coast && surface.Tiles[i] is { WaterCovered: false, hilliness: Hilliness.Flat or Hilliness.SmallHills })
+            .Distinct().ToList();
+        int flat = flatCandidates[0];
+        int flat75 = flatCandidates.Count > 1
+            ? flatCandidates[1]
+            : Enumerable.Range(0, surface.TilesCount)
+                .First(i => i != Coast && i != flat && surface.Tiles[i] is { WaterCovered: false, hilliness: Hilliness.Flat or Hilliness.SmallHills } && Find.WorldObjects.MapParentAt(new PlanetTile(i)) == null);
+        Map oldMountain = MapAt(mountainTile);
         var clock = Stopwatch.StartNew();
 
         static Thing Own(ThingDef def, ThingDef stuff)
@@ -494,7 +633,9 @@ public static partial class StormScheduleSteps
         }
 
         // ---- 1. Comparison screenshots on flat midday 250x250 map ----
+        // Open the new map before abandoning the old one so planet-view DrawWorldLayers never runs during regeneration.
         Map shotMap = Land(flat, 250);
+        AbandonSafely(oldMountain, shotMap);
         long shotOff = GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(shotMap.Tile).x);
         SetAbs(((GenTicks.TicksAbs + shotOff) / Day) * Day + 12 * Hour - shotOff);
         Ordinary(shotMap, "Clear");
@@ -567,8 +708,17 @@ public static partial class StormScheduleSteps
             var placed = new List<(string Name, Thing Thing, int MaxHp)>();
             foreach (IntVec3 c in CellRect.CenteredOn(basePos, 8))
             {
+                shotMap.roofGrid.SetRoof(c, null);
+            }
+            shotMap.roofCollapseBuffer.Clear();
+            foreach (IntVec3 c in CellRect.CenteredOn(basePos, 8))
+            {
                 foreach (Thing th in c.GetThingList(shotMap).Where(x => x is not Pawn && x.def.destroyable).ToList()) th.Destroy();
                 shotMap.terrainGrid.SetTerrain(c, TerrainDefOf.Concrete);
+            }
+            shotMap.roofCollapseBuffer.Clear();
+            foreach (IntVec3 c in CellRect.CenteredOn(basePos, 8))
+            {
                 shotMap.roofGrid.SetRoof(c, RoofDefOf.RoofConstructed);
             }
             // Place each material directly along z = basePos.z (spacing 1 cell on x = basePos.x? No, tornado travels north along +Z: place at x=basePos.x, spaced along z? Wait: heading 0 = north (+Z)).
@@ -641,7 +791,8 @@ public static partial class StormScheduleSteps
         File.WriteAllText(".local/11g-typhoon/tornado-wall-calibration.json",
             JsonSerializer.Serialize(calResults, new JsonSerializerOptions { WriteIndented = true }));
 
-        // ---- 3. Map-size damage comparison (Typhoon vs Mid-latitude Supercell, 250x250 vs 75x75) ----
+        // ---- 3. Map-size damage comparison (Full 5h Typhoon core vs Mid-latitude Supercell T3, 250x250 vs 75x75) ----
+        // Every trial is paired with a no-tornado control to confirm zero false hits from roof collapse or leftover state.
         var allArms = new List<object>();
         (int Size, TornadoKind Kind, int Tier, bool Granite, int Trials)[] arms =
         [
@@ -659,9 +810,9 @@ public static partial class StormScheduleSteps
         {
             if (currentSize != size)
             {
-                currentMap?.Parent.Abandon(wasGravshipLaunch: true);
-                await ctx.WaitFrames(3);
-                currentMap = Land(flat, size);
+                Map nextMap = Land(size == 75 ? flat75 : flat, size);
+                if (currentMap != null) AbandonSafely(currentMap, nextMap);
+                currentMap = nextMap;
                 currentSize = size;
             }
             Map map = currentMap!;
@@ -672,13 +823,18 @@ public static partial class StormScheduleSteps
             List<Building> Build()
             {
                 var built = new List<Building>();
-                foreach (IntVec3 c in new CellRect(corner.x - 2, corner.z - 2, 46, 32))
+                var area = new CellRect(corner.x - 2, corner.z - 2, 46, 32);
+                // Clear roofs before removing walls so room-center roof cells are never queued in roofCollapseBuffer.
+                foreach (IntVec3 c in area)
+                    if (c.InBounds(map)) map.roofGrid.SetRoof(c, null);
+                map.roofCollapseBuffer.Clear();
+                foreach (IntVec3 c in area)
                 {
                     if (!c.InBounds(map)) continue;
                     foreach (Thing t in c.GetThingList(map).Where(t => t is not Pawn && t.def.destroyable).ToList()) t.Destroy();
                     map.terrainGrid.SetTerrain(c, TerrainDefOf.Concrete);
-                    map.roofGrid.SetRoof(c, null);
                 }
+                map.roofCollapseBuffer.Clear();
                 for (int r = 0; r < rooms; r++)
                 {
                     var rect = new CellRect(corner.x + r % 3 * 14, corner.z + r / 3 * 14, length, length);
@@ -691,58 +847,93 @@ public static partial class StormScheduleSteps
                 return built;
             }
 
-            var rows = new List<object>();
-            double worst = 0, total = 0;
-            int hit = 0, people = 0, deaths = 0;
-            for (int trial = 0; trial < trials; trial++)
+            (double Lost, int Gone, int Torn, int Hurt, int Dead, int Bursts) RunOnce(int trial, bool spawnTornado)
             {
                 var built = Build();
                 double hp = built.Sum(b => b.MaxHitPoints);
                 int roofs0 = map.AllCells.Count(c => map.roofGrid.RoofAt(c) == RoofDefOf.RoofConstructed);
                 var crew = Enumerable.Range(0, 5).Select(_ => (Pawn)GenSpawn.Spawn(PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer),
                     CellRect.CenteredOn(corner + new IntVec3(6, 0, 9), 2).RandomCell, map)).ToList();
+                var seenIds = new HashSet<int>();
                 if (kind == TornadoKind.Typhoon)
                 {
                     ScheduledWeather.TyphoonTrial = true;
-                    HoldCore(map, GenTicks.TicksAbs - 6 * Hour, GenTicks.TicksAbs + 4 * Hour);
-                    Run(3);
+                    TyphoonTornado.TrialEnabled = spawnTornado;
+                    long epStart = GenTicks.TicksAbs - 5 * Hour + 10 + trial * 13;
+                    HoldCore(map, epStart, epStart + 10 * Hour, stage: 1, stageCount: 4);
+                    Run(5 * Hour + 150, () =>
+                    {
+                        foreach (var t in Ours(map)) seenIds.Add(t.thingIDNumber);
+                    });
                 }
                 else
                 {
                     ScheduledWeather.ExtendedTrial = true;
-                    Ordinary(map, "Clear");
-                    RainLock(map.weatherDecider) = 0;
-                    SetAbs(GenTicks.TicksAbs + 2);
+                    TyphoonTornado.TrialEnabled = false;
                     long sqStart = GenTicks.TicksAbs + 2;
-                    long sqEnd = sqStart + 5 * Hour;
-                    ulong sqEp = nextEp++;
-                    PlanetTile sqTile = map.Tile;
-                    ScheduledWeather.PlanOverride = (t, now) => t == sqTile && now >= sqStart && now < sqEnd
-                        ? new StormSegment(sqEp, 0, StormWeather.RainyThunderstorm, sqStart, sqEnd, false, StormType.Squall, 1f,
-                            sqStart, sqEnd, 2, sqStart) : null;
+                    HoldSquall(map, sqStart, sqStart + 5 * Hour);
                     Run(3);
+                    Tornado? tor = null;
+                    if (spawnTornado)
+                    {
+                        tor = TyphoonTornado.TrySpawn(map, 500 + size * 10 + (int)kind * 100 + trial, kind, tier, null);
+                        ctx.Require(tor != null, $"No room to spawn {kind} on {size}x{size}");
+                        seenIds.Add(tor!.thingIDNumber);
+                    }
+                    Run(9000);
+                    if (tor != null && !tor.Destroyed) tor.Destroy();
                 }
-                var tor = TyphoonTornado.TrySpawn(map, 500 + size * 10 + (int)kind * 100 + trial, kind, tier, kind == TornadoKind.Typhoon ? 90f : null);
-                ctx.Require(tor != null, $"No room to spawn {kind} on {size}x{size}");
-                int runTotal = kind == TornadoKind.Typhoon ? 2550 : 9000;
-                Run(runTotal);
                 ScheduledWeather.PlanOverride = (_, _) => null;
-                if (!tor!.Destroyed) tor.Destroy();
+                TyphoonTornado.TrialEnabled = false;
+                foreach (var t in Ours(map)) t.Destroy();
                 double lost = built.Sum(b => b.Destroyed ? b.MaxHitPoints : b.MaxHitPoints - b.HitPoints);
                 int gone = built.Count(b => b.Destroyed), torn = roofs0 - map.AllCells.Count(c => map.roofGrid.RoofAt(c) == RoofDefOf.RoofConstructed);
                 int hurt = crew.Count(p => p.Dead || p.health.hediffSet.hediffs.Any(h => h is Hediff_Injury && !h.IsPermanent())), dead = crew.Count(p => p.Dead);
-                rows.Add(new { trial, walls = built.Count, hp, lost, lossPct = hp > 0 ? lost / hp : 0, gone, torn, hurt, dead });
-                total += lost / hp; worst = Math.Max(worst, lost / hp); people += hurt; deaths += dead;
-                if (lost > 0) hit++;
                 foreach (Pawn p in crew) if (!p.Destroyed) p.Destroy();
                 foreach (Thing corpse in map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse).ToList()) corpse.Destroy();
+                _ = hp;
+                return (lost, gone, torn, hurt, dead, seenIds.Count);
+            }
+
+            var rows = new List<object>();
+            double worst = 0, total = 0;
+            int hit = 0, people = 0, deaths = 0, totalBursts = 0, maxBursts = 0, armControlFailures = 0;
+            for (int trial = 0; trial < trials; trial++)
+            {
+                var ctrl = RunOnce(trial, spawnTornado: false);
+                if (ctrl.Lost > 0 || ctrl.Torn > 0 || ctrl.Hurt > 0 || ctrl.Dead > 0)
+                {
+                    armControlFailures++;
+                    Log.Message($"[Tornado 11g-3 CTRL] {size}x{size} {kind} {(useGranite ? "granite" : "wood")} trial {trial}: lost={ctrl.Lost:F1}, gone={ctrl.Gone}, torn={ctrl.Torn}, hurt={ctrl.Hurt}, dead={ctrl.Dead}");
+                }
+                var res = RunOnce(trial, spawnTornado: true);
+                var refBuilt = Build();
+                double hp = refBuilt.Sum(b => b.MaxHitPoints);
+                double lossPct = hp > 0 ? res.Lost / hp : 0;
+                rows.Add(new
+                {
+                    trial, bursts = res.Bursts, walls = refBuilt.Count, hp,
+                    lost = res.Lost, lossPct, gone = res.Gone, torn = res.Torn, hurt = res.Hurt, dead = res.Dead,
+                    controlLost = ctrl.Lost, controlGone = ctrl.Gone, controlTorn = ctrl.Torn, controlHurt = ctrl.Hurt, controlDead = ctrl.Dead,
+                });
+                total += lossPct; worst = Math.Max(worst, lossPct); people += res.Hurt; deaths += res.Dead;
+                totalBursts += res.Bursts; maxBursts = Math.Max(maxBursts, res.Bursts);
+                if (res.Lost > 0 || res.Torn > 0 || res.Hurt > 0) hit++;
             }
             string matName = useGranite ? "granite" : "wood";
-            allArms.Add(new { size, kind = kind.ToString(), tier, material = matName, trials, hit, meanLossPct = total / trials, worstLossPct = worst, hurt = people, ofColonists = trials * 5, deaths, rows });
-            Log.Message($"[Tornado 11g-3] {size}x{size} {kind} T{tier} {matName} ({trials}): {hit}/{trials} hit, mean {total / trials:P1}, worst {worst:P1}, hurt {people}/{trials * 5}, dead {deaths}");
+            allArms.Add(new
+            {
+                size, kind = kind.ToString(), tier, material = matName, trials,
+                hit, meanLossPct = total / trials, worstLossPct = worst,
+                meanBursts = (double)totalBursts / trials, maxBursts, totalBursts,
+                controlFailures = armControlFailures, hurt = people, ofColonists = trials * 5, deaths, rows,
+            });
+            Log.Message($"[Tornado 11g-3] {size}x{size} {kind} T{tier} {matName} ({trials}): {hit}/{trials} hit, meanBursts {(double)totalBursts / trials:F2} (max {maxBursts}), " +
+                $"mean {total / trials:P1}, worst {worst:P1}, hurt {people}/{trials * 5}, dead {deaths}, controlFail {armControlFailures}");
         }
-        currentMap?.Parent.Abandon(wasGravshipLaunch: true);
+        if (currentMap != null) AbandonSafely(currentMap, MapAt(Coast));
         ScheduledWeather.PlanOverride = null;
+        TyphoonTornado.TrialEnabled = false;
         File.WriteAllText(".local/11g-typhoon/tornado-11g3.json", JsonSerializer.Serialize(allArms, new JsonSerializerOptions { WriteIndented = true }));
         Log.Message($"[Tornado 11g-3] wrote .local/11g-typhoon/tornado-11g3.json in {clock.Elapsed.TotalSeconds:F0}s");
     }

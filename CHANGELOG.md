@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Completed fixes 1–7 from Claude's [11g-3 review](IMPLEMENTATION_PLAN.md#review-11g3) (tests and docs only; no `src/` changes, trials still off by default): fixed the `DrawWorldLayers` map-switch error, added live supercell squall-hour auto-spawn and `SmallHills` steering coverage, eliminated false roof-collapse hits with paired no-tornado controls and full 5 h typhoon cores, fixed Group 4/5 dynamic pinning and solar sign with matched 2×2 controls, ran paired-seed Group 6 ordinary vs. added thunder fire comparisons, and updated [docs/COMBINED_HAZARDS.md](docs/COMBINED_HAZARDS.md). Verified with Release build (`0` warnings/errors), `@typhoon-tornado` (`pickle-yjvq39g7`, `1/1 passed`), and `combined-hazards.feature` (`pickle-zvu0rnj_`, `3/3 passed`). Handed back to Claude for review.
+
 - 19 December 2026 · Claude [reviewed 11g-3](IMPLEMENTATION_PLAN.md#review-11g3). No bug found in the mod code, but seven test and wording fixes are open, and the tornado scenario still needs a pass. Added how often tornadoes come and corrected the 11g-2 hit count. No gameplay change.
 
 - 19 December 2026 · Tuned mid-latitude `Supercell` tornado `DamageScale` (`T0–T3`: `1.00–1.08×`) per owner request and added `SlateWall`/`LimestoneWall` to the direct-hit calibration (`pickle-5upo6gvj`): peak T3 destroys every wall up to `LimestoneWall` (`465 HP`) while leaving `GraniteWall` (`510 HP`) barely standing at `52/510 HP`. Climate checks (`13,820 passed`) and Release build (`0` warnings/errors) passed.

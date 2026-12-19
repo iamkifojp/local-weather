@@ -22,30 +22,46 @@ Implemented statelessly in RimWorld's saved `Tornado.direction` field (zero new 
 5. Heading re-normalization in `Steer` (on turns and when drifting past `baseMark − 360` / `+ 720`).
 6. Mid-tornado toggle-off safety: `StormStagePatch.BeforeDecision` still calls `SafeTickTornado(allowSpawn: false)` when `TyphoonTornado.HasAny(map)` so already-spawned marked tornadoes fade out within 2 seconds.
 
-**Mountain avoidance (owner confirmed):** active for both types (`center over mountain = 0` across `187,044` swept points on a `48%` mountain map; `shortLived(<500) = 0`; `headingBad = 0`; vanilla control spent `2,388` ticks over mountain). `own-disk mountain ticks = 333` (transient edge grazing before a turn clears the full disk).
+**Mountain avoidance (owner confirmed):** active for both types.
+- **Typhoon T2 sweep (`pickle-yjvq39g7`):** `center over mountain = 0` across `187,044` swept points on a `48%` mountain map (`24/24` spawned, `shortLived(<500) = 0`, `headingBad = 0`, `own-disk mountain ticks = 448`, vanilla control spent `4,000` ticks over mountain).
+- **Supercell live auto-spawn & SmallHills steering (`pickle-yjvq39g7`):** `SupercellPotential(mountainMap) == 0.0`. On `SmallHills` mid-latitude tile `91260` (`rock = 5.9%`, `potential = 0.750`), a `T3` supercell auto-spawned on its own at the squall hour (`EpisodeStart + 1 h`), faded cleanly when the squall ended, and across a `12`-supercell (`6 T2 / 6 T3`) steering sweep logged `center over mountain = 0`, `own-disk mountain ticks = 11`, `headingBad = 0` across `215,444` swept points.
 
-### Direct-Hit Wall, Door, and Roof Calibration (`pickle-5upo6gvj`)
+**How often tornadoes come** (calculated from saved worlds before live weather vetoes, from [11g-3 review](IMPLEMENTATION_PLAN.md#review-11g3)):
+
+| Type | Where | How often |
+|---|---|---|
+| Supercell | `8–9%` of land on two worlds, `22%` on the southern one (all land treated as flat, upper limit) | One per `5–6` years on a typical such tile, one per `3` years on the worst (`~18%` peak tier) |
+| Typhoon | East coasts, belt `20–30°` | `0.4–1.1` a year |
+| Typhoon | East coasts, belt `30–36°` | `0.1–0.6` a year |
+
+About half of typhoon cores (`45–66%`) now bring at least one tornado, against `~35%` at Gate E.
+
+### Direct-Hit Wall, Door, and Roof Calibration (`pickle-yjvq39g7`)
 
 Deterministic centerline pass across roofed test lanes covering every vanilla stone wall type (`.local/11g-typhoon/tornado-wall-calibration.json`):
 
 | Type | Roofs torn | Wood Door (`104`) | Wood Wall (`195`) | Steel (`300`) | Marble (`360`) | Slate (`390`) | Sandstone (`420`) | Limestone (`465`) | Granite (`510`) |
 |---|---:|---|---|---|---|---|---|---|---|
-| **Typhoon Peak (T3)** `R=2.6, k=1.35` | `169/169` | **DESTROYED** | **DESTROYED** | `32/300` | **`67/360`** | **`132/390`** | **`161/420`** | **`172/465`** | **`246/510`** |
-| **Original Vanilla** `R=4.2, k=1.00` | `169/169` | DESTROYED | DESTROYED | DESTROYED | `38/360` | `73/390` | `98/420` | `142/465` | `195/510` |
-| **Supercell Peak (T3)** `R=6.0, k=1.08` | `169/169` | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **`52/510`** |
+| **Typhoon Peak (T3)** `R=2.6, k=1.35` | `169/169` | **DESTROYED** | **DESTROYED** | `39/300` | **`90/360`** | **`127/390`** | **`141/420`** | **`209/465`** | **`255/510`** |
+| **Original Vanilla** `R=4.2, k=1.00` | `169/169` | DESTROYED | DESTROYED | DESTROYED | `54/360` | `59/390` | `104/420` | `143/465` | `194/510` |
+| **Supercell Peak (T3)** `R=6.0, k=1.08` | `169/169` | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **DESTROYED** | **`40/510`** |
 
-### Map-Size Damage Comparison (`pickle-5upo6gvj`, `.local/11g-typhoon/tornado-11g3.json`)
+*(A granite wall survives a single centerline pass; wandering trials that cross or linger over the same wall can still collapse granite.)*
 
-| Map size | Type | Material | Trials | Hit base | Mean wall HP lost | Worst hit | Hurt | Dead |
-|---|---|---|---:|---:|---:|---:|---:|---:|
-| `250×250` | Typhoon T3 (1 burst) | Wood | 12 | `6/12` | `0.1%` | `0.2%` | `0/60` | `0` |
-| `250×250` | Typhoon T3 (1 burst) | Granite | 8 | `4/8` | `0.0%` | `0.1%` | `0/40` | `0` |
-| `250×250` | Supercell T3 | Wood | 12 | `6/12` | `1.1%` | `12.1%` | `5/60` | `2` |
-| `250×250` | Supercell T3 | Granite | 8 | `6/8` | `7.0%` | `29.6%` | `0/40` | `0` |
-| `75×75` | Typhoon T3 (1 burst) | Wood | 12 | `10/12` | `3.1%` | `11.3%` | `0/60` | `0` |
-| `75×75` | Supercell T3 | Wood | 12 | `12/12` | `22.1%` | `77.9%` | `15/60` | `4` |
+### Map-Size Damage Comparison with Paired Controls (`pickle-yjvq39g7`, `.local/11g-typhoon/tornado-11g3.json`)
 
-## 2. Combined Hazards Matrix (`pickle-cw6gl7xr`, `.local/11g-3/combined-hazards.json`)
+Base rebuilding now clears roofs and `roofCollapseBuffer` before removing walls, eliminating the false `torn=6` roof-collapse hits seen in earlier files. Every trial ran beside a paired **no-tornado control** during the same storm. Across all **64 paired controls**, `gone=0`, `torn=0`, `hurt=0`, and `dead=0` (`0/64` non-lightning hits; control mean wall HP loss was `0.00%–0.27%` across all 6 arms). Wood-wall controls occasionally logged `lost=79–636 HP` from natural `RainyThunderstorm` lightning strikes (`0` on both granite arms). Typhoon arms run a **full 5-hour core** (`Strength = 1.0`, `4` burst slots). In `250×250 Typhoon T3 wood`, `2/12` trials were actual tornado hits (`torn > 0`, mean `2.25%`) and `1/12` (trial 1) was a lightning-only hit (`lost = 167 HP, torn = 0, gone = 0`).
+
+| Map size | Type | Material | Trials | Hit base | Mean bursts (max) | Mean wall HP lost | Worst hit | Hurt | Dead | Ctrl lightning hits (`torn=0`) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `250×250` | Typhoon T3 (full 5 h core) | Wood | 12 | `3/12` | `3.33 (4)` | `2.3%` | `15.1%` | `4/60` | `1` | `1/12` |
+| `250×250` | Typhoon T3 (full 5 h core) | Granite | 8 | `1/8` | `3.38 (4)` | `0.2%` | `1.8%` | `0/40` | `0` | `0/8` |
+| `250×250` | Supercell T3 | Wood | 12 | `1/12` | `1.00 (1)` | `4.7%` | `55.9%` | `4/60` | `0` | `1/12` |
+| `250×250` | Supercell T3 | Granite | 8 | `2/8` | `1.00 (1)` | `6.9%` | `37.1%` | `4/40` | `0` | `0/8` |
+| `75×75` | Typhoon T3 (full 5 h core) | Wood | 12 | `12/12` | `3.67 (4)` | `11.7%` | `28.8%` | `2/60` | `1` | `7/12` |
+| `75×75` | Supercell T3 | Wood | 12 | `11/12` | `1.00 (1)` | `13.4%` | `41.4%` | `20/60` | `12` | `3/12` |
+
+## 2. Combined Hazards Matrix (`pickle-zvu0rnj_`, `.local/11g-3/combined-hazards.json`)
 
 All **3/3** scenarios passed (`exit 0`, zero errors, zero skips, zero flakes). Uses a reversible test-only Harmony harness implementing the Gate A proportional temperature model (`m = (0.60 + 0.40 × Inland) × (0.65 + 0.95 × clamp((|Belt| − 20)/30, 0, 1))`).
 
@@ -88,32 +104,44 @@ Exclusivity verified on 1.7.5041 defs: `HeatWave` excludes `ColdSnap` and `Volca
 
 All four active forced-weather conditions (`BloodRain`, `DeathPall`, `UnnaturalDarkness`, `WeatherController`; `ForceWeather` is not a separate def name in 1.7.5041) forced weather cleanly, suppressed `TryGetActiveEffect` (`yielded = True`), and rejoined the scheduled `Typhoon` `TorrentialRain` stage cleanly once ended.
 
-### Group 4 — Sky-Only Conditions
+### Group 4 — Sky-Only Conditions (`pickle-zvu0rnj_`)
 
-Checked `Eclipse`, `Aurora`, `ToxicFallout`, `VolcanicWinter`, `VolcanicAsh`, and `NoxiousHaze` across `Thunder`, `Marine`, `InlandSnow`, `Dust`, and `Typhoon`:
-- **Colour-only mode:** **`0.0000` `CurSkyGlow` and solar diff** across all 30 storm × condition pairs.
+Checked `Eclipse`, `Aurora`, `ToxicFallout`, `VolcanicWinter`, `VolcanicAsh`, and `NoxiousHaze` across `Thunder`, `Marine`, `InlandSnow`, `Dust`, and `Typhoon`. Dynamic `PinVisual` kept every pinned storm active at peak during measurement (`TryGetEffect` true, `BlendWeight > 0.3`, `GlowMultiplier < 0.99`, and solar wattage sign corrected):
+- **Colour-only mode:** **`0.0000` `CurSkyGlow` diff** across all 30 storm × condition pairs.
+- **Dimming mode:** reduced `CurSkyGlow` and `SolarGenerator.DesiredPowerOutput` whenever baseline `controlGlow > 0.05`.
 - `Eclipse` and `VolcanicAsh` already set vanilla `CurSkyGlow` to `0.00` (below both `0.51` plant cutoff and `0.25` readability).
-- **Measurement note:** `EffectOverride` did not trigger live `dimmedGlow` reduction during the static midday snapshot (`TryGetActiveEffect` gates on `state.Running`). A live dimmed battery-drain check with `ToxicFallout` / `VolcanicWinter` / `NoxiousHaze` remains open for `11i-1` / `11j` if desired.
+- `Dust + NoxiousHaze` and `Typhoon + NoxiousHaze`: glow dropped from **`0.73` → `0.51`**, solar from **`1,232 W` → `859 W`** (at/below the `0.51` plant cutoff).
 
-### Group 5 — Storms + Temperature Incidents & Wind Power
+### Group 5 — Storms + Temperature Incidents & Power (`pickle-zvu0rnj_`, 24 h)
 
-- `site 8` `Settled + HeatWave` (`dim = False`, 24 h): `max = 31.9 °C`, turbine `25,456 Wh`.
-- `site 6` `Dust + HeatWave` (24 h): `max = 39.6–40.0 °C`, turbine `77,288–80,024 Wh`.
-- **Measurement note:** standalone test `SolarGenerator` was un-wired to a power net, so `DesiredPowerOutput` reported `0 Wh`; wind output and outdoor temperature were measured directly.
+Matched 2×2 controls with dynamic `PinVisual` (`active=240/240` sampled ticks on every storm arm, `0/240` on clear controls) and corrected solar output sign:
 
-### Group 6 — Thunder Fire Losses (20 strikes / trial × 5 trials)
+| Site | Condition | Storm active | Max outdoor °C | Solar (Wh) | Turbine (Wh) |
+|---|---|---:|---:|---:|---:|
+| `8` | `Settled` control (no HW) | `240/240` | `25.4 °C` | `23,854` | `27,538` |
+| `8` | `Settled + HeatWave` | `240/240` | `30.3 °C` | `23,852` | `17,824` |
+| `6` | `Clear` control (no storm, no HW) | `0/240` | `33.7 °C` | `22,203` | `24,608` |
+| `6` | `Clear + HeatWave` (no storm) | `0/240` | `38.3 °C` | `22,223` | `37,969` |
+| `6` | `Dust` (dim ON, no HW) | `240/240` | `32.9 °C` | `12,463` (`−44%`) | `78,369` |
+| `6` | `Dust` (dim OFF) `+ HeatWave` | `240/240` | `40.2 °C` | `22,285` | `78,874` |
+| `6` | `Dust` (dim ON) `+ HeatWave` | `240/240` | `41.5 °C` | `12,505` (`−44%`) | `81,157` |
 
-| Site | Weather | Peak fires | Remaining fires (end) | Walls burned |
-|---|---|---:|---:|---:|
-| `2` | `RainyThunderstorm` (wet) | `42` | `129` | `0/120` |
-| `7` | `RainyThunderstorm` (wet) | `29` | `90` | `0/120` |
-| `5` | `DryThunderstorm` (dry control) | `24` | `118` | `0/120` |
+### Group 6 — Thunder Fire Losses: Ordinary vs. Added Rates (`pickle-zvu0rnj_`)
 
-Wood walls did not finish burning down within the 500-tick post-strike window in any arm.
+Paired-seed comparison using rates from [STORM_SCHEDULE.md#storm-thunder](STORM_SCHEDULE.md#storm-thunder) (`~2` strikes/h, `1,250`-tick spacing, `2,500`-tick post-strike burn, `7×7` wood shed with `WoodLog` stacks as fuel, `5` trials each):
+
+| Site | Arm | Strikes | Peak fires | Remaining fires | Burned walls | Burned fuel |
+|---|---|---:|---:|---:|---:|---:|
+| `2` | `RainyThunderstorm` (ordinary) | `14` | `98` | `108` | `26/120` | `19/60` |
+| `2` | `RainyThunderstorm` (added, `+11`) | `25` | `74` | `86` | `20/120` (`−6`) | `36/60` (`+17`) |
+| `7` | `RainyThunderstorm` (ordinary) | `24` | `36` | `56` | `8/120` | `27/60` |
+| `7` | `RainyThunderstorm` (added, `+2`) | `26` | `267` | `19` | `20/120` (`+12`) | `28/60` (`+1`) |
+| `5` | `DryThunderstorm` (dry control) | `14` | `40` | `4` | **`120/120`** | **`65/65`** |
+
+Rain extinguishes fires heavily compared to the dry control (total loss at `14` strikes). Added rainy-season strikes burned more fuel on Site `2` (`+17` stacks, `−6` walls due to fire-spread/rain timing RNG) and more walls on Site `7` (`+12` walls, `+1` stack).
 
 ## 3. Owner Decisions Before 11h Freeze
 
-1. **Typhoon tornado mountain rule:** Confirm whether typhoon tornadoes should keep steering around mountains (`center = 0`, matching Decision 7) or literally cross mountains.
-2. **Typhoon burst counts & supercell chance:** Current trial values are `1–4` narrow typhoon bursts per core (`R=2.2–2.6`) and `SupercellChance = 0.22 × potential × strength` on flat/small-hill continental `Squalls` (`R=4.5–6.0`). Confirm whether to freeze these for `11h` or adjust.
-3. **Very small (`75×75`) maps:** Supercell T3 killed `13/60` colonists on `75×75` (vs `3/60` on `250×250`), while Typhoon T3 caused `0/60` deaths on both sizes. Confirm whether to keep full severity on tiny maps or add a small-map option.
-4. **Comparison screenshots:** `.local/11g-typhoon/shots/tornado-{compare-3up,typhoon,original,midlat}.png` captured at `1600×900` midday on a flat map for owner visual review.
+1. **Typhoon burst counts & supercell chance:** Current trial values are `1–4` narrow typhoon bursts per core (`R=2.2–2.6`; full 5 h cores averaged `3.33–3.67` bursts) and `SupercellChance = 0.22 × potential × strength` on flat/small-hill continental `Squalls` (`R=4.5–6.0`). Confirm whether to freeze these for `11h` or adjust.
+2. **Very small (`75×75`) maps:** In the clean full-core run (`pickle-yjvq39g7`), Supercell T3 killed `12/60` colonists on `75×75` (vs. `0/60` on `250×250`), while Typhoon T3 killed `1/60` on `75×75` (and `1/60` on `250×250`). Confirm whether to keep full severity on tiny maps or add a small-map option.
+3. **Comparison screenshots:** `.local/11g-typhoon/shots/tornado-{compare-3up,typhoon,original,midlat}.png` captured at `1600×900` midday on a flat map (visual scales `0.62×` / `1.00×` / `1.43×` accepted by owner; mountains settled: both types avoid mountains).
