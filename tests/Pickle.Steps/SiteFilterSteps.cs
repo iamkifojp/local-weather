@@ -240,7 +240,12 @@ public static partial class LandingAndWeatherSteps
             // No weather first, then each search against the unfiltered list.
             exact.SetValue(settings, true);
             var everything = SearchAll(out double firstPlain, out double allPlain);
-            Pick("Include", "LocalWeather_PanelTyphoons");
+            // A menu left open while the choices are cleared must still work.
+            Run(typeof(LandingTileFilter), "OpenMenu", null, choice, Get(choice, "Include"));
+            var early = Find.WindowStack.WindowOfType<FloatMenu>();
+            Clear();
+            ((List<FloatMenuOption>)Get(early, "options")!).Single(o => o.Label == "LocalWeather_PanelTyphoons".Translate()).action();
+            early.Close(false);
             Pick("Exclude", "LocalWeather_PanelMonsoon");
             ctx.Assert(Chosen(TileCriteria, "Include").SequenceEqual(["Typhoons"]) && Chosen(TileCriteria, "Exclude").SequenceEqual(["Monsoon"]),
                 "The menu should set both lists");
@@ -306,6 +311,23 @@ public static partial class LandingAndWeatherSteps
         List<string> Offered() => ((IEnumerable)Get(EmbarkCache!, "options")!).Cast<object>()
             .Where(o => (string)Get(Get(o, "criterion")!, "key")! == FilterKey).SelectMany(o => (List<string>)Get(o, "keys")!).ToList();
         bool Searched() => (bool)GetStatic(session, "HasSearched")!;
+        void Search()
+        {
+            Run(session, "BeginSearch");
+            while ((bool)GetStatic(session, "IsSearching")!) Run(session, "AdvanceSearch", null, 1000.0);
+        }
+        Window panel = Find.WindowStack.Windows.Single(w => w.GetType() == LuciusType("TileFilterPanelWindow"));
+        int Shown() => ((ICollection)Get(panel, "displayResults")!).Count;
+        object choice = Run(typeof(LandingTileFilter), "Of", null, TileCriteria)!;
+        List<string> Menu()
+        {
+            Run(typeof(LandingTileFilter), "OpenMenu", null, choice, Get(choice, "Include"));
+            var menu = Find.WindowStack.WindowOfType<FloatMenu>();
+            var labels = ((List<FloatMenuOption>)Get(menu, "options")!).Select(o => o.Label).ToList();
+            menu.Close(false);
+            return labels;
+        }
+        string typhoonLabel = "LocalWeather_FilterRareTyphoons".Translate(), rainLabel = "LocalWeather_PanelLongRain".Translate();
         async Task Rescan(object before)
         {
             await ctx.WaitUntil(() => EmbarkCache is { } now && !ReferenceEquals(now, before) && (bool)Get(now, "Done")!, 90f);
@@ -315,9 +337,16 @@ public static partial class LandingAndWeatherSteps
         {
             await ctx.WaitUntil(() => EmbarkReady, 60f);
             ctx.Require(Offered().Contains("Typhoons"), "Typhoons should be offered first");
-            Run(session, "BeginSearch");
-            while ((bool)GetStatic(session, "IsSearching")!) Run(session, "AdvanceSearch", null, 1000.0);
-            ctx.Require(Searched(), "Landing Tile Filter needs old results");
+            Run(LuciusType("TileFilterCriteria"), "Clear", TileCriteria);
+            ((List<string>)Get(choice, "Include")!).Add("Typhoons");
+            ForgetTraits();
+            var timer = Stopwatch.StartNew();
+            var labels = Menu();
+            Log.Message($"[Site filters] first weather menu took {timer.ElapsedMilliseconds} ms");
+            ctx.Require(labels.Contains(typhoonLabel) && labels.Contains(rainLabel), "Both choices should be in the menu first");
+            Search();
+            Run(panel.GetType(), "RefreshCurrentResults", panel);
+            ctx.Require(Searched() && Shown() > 0, "Landing Tile Filter needs old results");
 
             object same = EmbarkCache!;
             SaveWeatherSettings();
@@ -326,7 +355,9 @@ public static partial class LandingAndWeatherSteps
 
             Settings.Typhoons = false;
             SaveWeatherSettings();
-            ctx.Assert(!Searched(), "Landing Tile Filter's old results should go");
+            ctx.Assert(!Searched() && Shown() == 0, "Landing Tile Filter's old results should go, from the open panel too");
+            labels = Menu();
+            ctx.Assert(!labels.Contains(typhoonLabel) && labels.Contains(rainLabel), "Switched-off weather should leave the menu");
             var watch = Stopwatch.StartNew();
             await Rescan(same);
             Log.Message($"[Site filters] Rim Embark's window scanned again in {watch.ElapsedMilliseconds} ms");
@@ -339,6 +370,8 @@ public static partial class LandingAndWeatherSteps
             ctx.Assert(Offered().Count == 0, "A hidden preview should hide the choices");
             await ctx.WaitFrames(5);
             await new UiSteps().TakeScreenshot(ctx, "preview-off");
+            Search();
+            ctx.Require(Searched(), "A search should work with the weather hidden");
         }
         finally
         {
@@ -349,6 +382,7 @@ public static partial class LandingAndWeatherSteps
             await Rescan(last);
         }
         ctx.Assert(Offered().Contains("Typhoons"), "The choices should come back");
+        ctx.Assert(!Searched(), "Results that ignored the weather choices should go when it comes back");
         Run(LuciusType("TileFilterCriteria"), "Clear", TileCriteria);
     }
 }

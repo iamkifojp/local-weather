@@ -71,6 +71,18 @@ internal static class TileTraits
     private const int Known = 1 << 30;
     private static Table? table;
 
+    /// <summary>
+    /// Every trait found somewhere on the planet, so a filter never offers one that no tile has: switched off, missing
+    /// its DLC, or hidden by another mod. The first call reads the whole planet, and searches then reuse the answers.
+    /// </summary>
+    internal static WeatherTraits OnPlanet()
+    {
+        var found = WeatherTraits.None;
+        int count = Find.WorldGrid.Surface.TilesCount;
+        for (int i = 0; i < count; i++) found |= Read(new PlanetTile(i));
+        return found;
+    }
+
     /// <summary>What the player may know about a surface tile. None for water, missing climate or calls off the main thread.</summary>
     internal static WeatherTraits Read(PlanetTile tile)
     {

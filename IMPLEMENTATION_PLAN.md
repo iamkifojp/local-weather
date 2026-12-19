@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (20 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Also complete:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-completed) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed](#review-11i1) and [corrected](#fixes-11i1). [11i-2 reviewed and fixed](#review-11i2). **[11j audit](#audit-11j) [reviewed](#review-11j) and [corrected](#fixes-11j)**, with [Gates G and H approved](#gate-h-storms). [All in-game checks deferred until after Task 13](#deferred-confirmation). **Filter support:** [Rim Embark and Landing Tile Filter built and checked in game](#filters-built), [reviewed by Antigravity](#review-filters) with four `LandingTileFilter.cs` findings handed back to Claude. Prepare Landing is next, then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (20 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Also complete:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-completed) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed](#review-11i1) and [corrected](#fixes-11i1). [11i-2 reviewed and fixed](#review-11i2). **[11j audit](#audit-11j) [reviewed](#review-11j) and [corrected](#fixes-11j)**, with [Gates G and H approved](#gate-h-storms). [All in-game checks deferred until after Task 13](#deferred-confirmation). **Filter support:** [Rim Embark and Landing Tile Filter built and checked in game](#filters-built), [reviewed by Antigravity](#review-filters) and [corrected](#fixes-filters). More filter mods [wait for player requests](#filters-on-request). Next is [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -4842,7 +4842,7 @@ Fires, droughts, other events and the first eight days are not included, and the
 
 #### E. Filter mods
 
-**Owner decision, 14 December 2026:** support three filter mods, built in this order: Rim Embark, Landing Tile Filter, Prepare Landing. This sets the targets and their order. It is not approval to start building.
+**Owner decision, 14 December 2026:** support three filter mods, built in this order: Rim Embark, Landing Tile Filter, Prepare Landing. This sets the targets and their order. It is not approval to start building. **Changed 20 December 2026:** the first two are built, and Prepare Landing [waits for player requests](#filters-on-request).
 
 **Audience.** Steam figures read on 14 December 2026, for mods tagged 1.7. Steam does not split subscribers by game version.
 
@@ -4898,7 +4898,7 @@ Balanced changes the temperature by at most 1.05 °C at any hour, so it is easy 
 2. **Rain numbers and season notice**, from one shared calculation.
 3. **Weather tab** with the year view, rain numbers and pinned comparison.
 4. **[Wind](#task-10-wind-roadmap)** (Task 10), then **storms** (Task 11), each adding to the tab.
-5. **Filter support**: Rim Embark, Landing Tile Filter, then Prepare Landing. Filters can then cover rain, wind and storms in one pass.
+5. **Filter support**: Rim Embark and Landing Tile Filter. Others [only on request](#filters-on-request). Filters can then cover rain, wind and storms in one pass.
 6. **Translation** into Simplified Chinese and Japanese (Task 13), once the English text is final.
 7. **Release.**
 
@@ -5020,7 +5020,7 @@ Storms may change how often it rains, so repeat the rain number checks after Tas
 
 To repeat the in-game check, use the local profile `.local/gamedata-site-filters`. Its saved preset is needed by the feature.
 
-**Next.** Prepare Landing. Agree which repository to use before cloning: the 1.7 code read earlier is in [aemonke's copy](https://github.com/aemonke/PrepareLanding). Contacting Lucius waits until players ask for it (owner, 20 December 2026).
+**Next.** [Wait for player requests](#filters-on-request) before any other filter mod.
 
 <a id="review-filters"></a>
 ### Filter support review · 20 December 2026 · Antigravity
@@ -5042,6 +5042,25 @@ Review only of `cc49de0`. No code edited and no builds or tests run. Cross-check
 4. **[TileTraits.cs](src/Filters/TileTraits.cs):** matches `TileWeatherReadout` (`WetSummer`/`DryWinter`, `WideSwing`/`MildSwing`), `WeatherPanel`/`StormPreview` (`SeaWind` stays on when Regional Wind is off; storms and typhoons match `ClimateText`), and `WindTab.BeltNeutralBand` (`WindyBelt`/`CalmBelt` when Regional Wind is on; note 11i-2 `WeatherPanel` cards no longer display belt wording). Minor UX nuance: `Typhoons`/`RareTyphoons` (and `Thunder`/`Squall`) are mutually exclusive, so excluding `Typhoons` still allows `RareTyphoons`.
 
 **Next.** Claude addresses findings 1–4 in `LandingTileFilter.cs` (and decides whether to keep or refine `RimEmbarkFilter.Refresh()`), then proceeds to Prepare Landing.
+
+<a id="fixes-filters"></a>
+### Filter support corrections · 20 December 2026 · Claude
+
+All four findings were confirmed in the code and fixed in [LandingTileFilter.cs](src/Filters/LandingTileFilter.cs).
+
+1. **Menu.** It now offers only weather found somewhere on the current planet, as Rim Embark does. One rule covers switched-off settings, missing DLC and weather hidden by another mod. `TileTraits.OnPlanet` reads the planet on the first click, and searches reuse the answers.
+2. **Old results.** A settings change also refreshes the open panel, so “Highlight page” cannot show old tiles.
+3. **Hidden weather.** A search made while the weather is hidden is cleared when it comes back.
+4. **Open menu.** Clear and Load empty the lists in place, so a menu left open still works.
+
+**Kept as they are.** Rim Embark's refresh: weather settings rarely change while choosing a site, and replacing its data directly would depend on more of its private code. It still clears pins and reopens a closed window. Presets keep weather choices that are hidden for now. `ReadPresets` needs no null check because Landing Tile Filter always creates the list. “Typhoons, but rarely” stays a separate choice, so avoiding all typhoons means excluding both.
+
+**Checks.** Release build, 0 warnings. [site-filters.feature](Mod/Pickle/Features/site-filters.feature), extended to cover each fix, passed 1/1 in [`pickle-2rtkoepy`](.local/test-runs/pickle-2rtkoepy/pickle-reports/summary.json) with the same profile and planet. The first weather menu took 119 ms on 119,904 tiles. Not tested on Core without Odyssey.
+
+<a id="filters-on-request"></a>
+**Owner decision, 20 December 2026.** Skip Prepare Landing for now. Landfall, which the owner says is getting popular, waits too. Build an adapter for either only when players ask for it on the Steam Workshop. The same goes for asking Lucius for help with Landing Tile Filter. Filter support is complete for this release.
+
+**Next.** [Task 13](#task-13--translation-and-final-release-pending), after the usual check of earlier work. The [deferred live checks](#audit-11j) follow it.
 
 ## Task 13 · Translation and final release (Pending)
 

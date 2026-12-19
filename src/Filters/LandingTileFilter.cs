@@ -35,7 +35,7 @@ internal static class LandingTileFilter
     private static FieldInfo criteria = null!, searched = null!;
     private static FastInvokeHandler drawGroup = null!;
     private static Func<bool> canEdit = null!;
-    private static Action clearResults = null!;
+    private static Action clearResults = null!, refreshPanel = null!;
     private static bool failed;
     private static TileTraits.Rules used;
 
@@ -54,6 +54,13 @@ internal static class LandingTileFilter
         searched = Need(AccessTools.Field(session, "searchedCriteria"), "searchedCriteria");
         clearResults = Method(session, "ClearResults").CreateDelegate<Action>();
         canEdit = Need(AccessTools.PropertyGetter(panel, "CanEditFilters"), "CanEditFilters").CreateDelegate<Func<bool>>();
+        // The open panel keeps its own copy of the results and can still highlight them on the map.
+        var openPanel = Need(AccessTools.PropertyGetter(panel, "Instance"), "Instance").CreateDelegate<Func<object?>>();
+        var redraw = HarmonyLib.MethodInvoker.GetHandler(Method(panel, "RefreshCurrentResults"));
+        refreshPanel = () =>
+        {
+            if (openPanel() is { } open) redraw(open);
+        };
         drawGroup = HarmonyLib.MethodInvoker.GetHandler(Method(panel, "DrawDefGroup", typeof(Rect), typeof(float).MakeByRefType(),
             typeof(string), typeof(List<string>), typeof(List<string>), typeof(Action<List<string>, string>), typeof(Func<string, string>)));
         (MethodBase Target, string Patch, bool Before)[] patches =
@@ -105,14 +112,20 @@ internal static class LandingTileFilter
     private static void Copied(object __instance, object other)
     {
         if (ReferenceEquals(__instance, other)) return;
-        Choices.Remove(__instance);
+        Cleared(__instance);
         if (!Choices.TryGetValue(other, out var from) || !from.Any) return;
         var to = Choices.GetOrCreateValue(__instance);
         to.Include.AddRange(from.Include);
         to.Exclude.AddRange(from.Exclude);
     }
 
-    private static void Cleared(object __instance) => Choices.Remove(__instance);
+    // Empty the lists rather than replace them: an open menu still adds to them.
+    private static void Cleared(object __instance)
+    {
+        if (!Choices.TryGetValue(__instance, out var choice)) return;
+        choice.Include.Clear();
+        choice.Exclude.Clear();
+    }
 
     // Landing Tile Filter ignores these two values if Local Weather is removed.
     private static void Exposed(object __instance)
@@ -144,8 +157,10 @@ internal static class LandingTileFilter
 
     private static void SearchStarted(object __instance, object criteria)
     {
-        if (failed || !TileTraits.Available || !Choices.TryGetValue(criteria, out var choice) || !choice.Any) return;
+        if (failed || !Choices.TryGetValue(criteria, out var choice) || !choice.Any) return;
+        // Also when the weather is hidden. These results ignore the choices, so they must go when it comes back.
         used = TileTraits.Rules.Now;
+        if (!TileTraits.Available) return;
         Searches.Add(__instance, new(Flags(choice.Include), Flags(choice.Exclude)));
 
         static WeatherTraits Flags(List<string> keys) => TileTraits.Options.Where(o => keys.Contains(o.Key))
@@ -186,21 +201,27 @@ internal static class LandingTileFilter
     private static void OpenMenu(Choice choice, List<string> target)
     {
         List<FloatMenuOption> menu = [];
+        var found = TileTraits.OnPlanet();
         foreach (var option in TileTraits.Options)
         {
-            if (choice.Include.Contains(option.Key) || choice.Exclude.Contains(option.Key)) continue;
+            if ((found & option.Trait) == 0 || choice.Include.Contains(option.Key) || choice.Exclude.Contains(option.Key)) continue;
             menu.Add(new FloatMenuOption(option.Label.Translate(), () =>
             {
                 // A search can start while the menu is open.
-                if (canEdit() && !target.Contains(option.Key)) target.Add(option.Key);
+                if (canEdit() && !choice.Include.Contains(option.Key) && !choice.Exclude.Contains(option.Key)) target.Add(option.Key);
             }) { tooltip = new TipSignal(option.Tip.Translate()) });
         }
-        if (menu.Count > 0) Find.WindowStack.Add(new FloatMenu(menu) { vanishIfMouseDistant = false });
+        if (menu.Count == 0) menu.Add(new FloatMenuOption("NoneBrackets".Translate(), null));
+        Find.WindowStack.Add(new FloatMenu(menu) { vanishIfMouseDistant = false });
     }
 
     /// <summary>Old results no longer fit. Leaves searches without weather alone.</summary>
     internal static void Refresh()
     {
-        if (used != TileTraits.Rules.Now && Of(searched.GetValue(null)).Any) clearResults();
+        if (used != TileTraits.Rules.Now && Of(searched.GetValue(null)).Any)
+        {
+            clearResults();
+            refreshPanel();
+        }
     }
 }
