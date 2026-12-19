@@ -102,7 +102,8 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_LightningFires>Dry lightning can start fires in hot weather.</LocalWeather_LightningFires>
   <LocalWeather_DesertWind>Winds from the desert can bring dust storms.</LocalWeather_DesertWind>
   <LocalWeather_ClearSpells>The rain shadow favours long clear spells.</LocalWeather_ClearSpells>
-  <LocalWeather_WarmSeas>Typhoons from warm seas can reach this coast.</LocalWeather_WarmSeas>
+  <LocalWeather_WarmSeas>Typhoons from warm seas can reach this area.</LocalWeather_WarmSeas>
+  <LocalWeather_RareTyphoons>Typhoons rarely reach this area.</LocalWeather_RareTyphoons>
   <LocalWeather_LocalOutlook>Local outlook through tomorrow</LocalWeather_LocalOutlook>
   <LocalWeather_StormBlocked>Local conditions are overriding the regional forecast.</LocalWeather_StormBlocked>
   <LocalWeather_StormNow>Now · {0}</LocalWeather_StormNow>

@@ -1,6 +1,6 @@
 # Typhoon outlook · 11g-1 and 11g-2
 
-This is an internal trial, off in every build. It has no setting, moving world object or public API. [Map effects](#typhoons-on-loaded-maps--11g-2-trial--19-december-2026) were added in 11g-2 behind their own switch. The older Cyclone bit describes a possible tropical coast. It is **not** a filter for these tracks. Islands, inland tiles and temperate coasts can see a storm from another region.
+Typhoons have been on by default since Task 11i-1, with their own setting. This page records the 11g trials behind them. The Weather tab counts 20 years of these tracks to say whether typhoons reach a site. The `Cyclone` climate flag describes a possible tropical coast. It is **not** a filter for these tracks. Islands, inland tiles and temperate coasts can see a storm from another region.
 
 ## Query contract
 

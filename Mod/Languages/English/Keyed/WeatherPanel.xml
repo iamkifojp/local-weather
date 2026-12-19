@@ -51,7 +51,8 @@
   <LocalWeather_PanelAllYear>Afternoons year-round</LocalWeather_PanelAllYear>
   <LocalWeather_PanelHumid>On humid afternoons</LocalWeather_PanelHumid>
   <LocalWeather_PanelTyphoons>Typhoons</LocalWeather_PanelTyphoons>
-  <LocalWeather_PanelTyphoonSeason>Late summer and autumn</LocalWeather_PanelTyphoonSeason>
+  <LocalWeather_PanelTyphoonSeason>Mostly summer and autumn</LocalWeather_PanelTyphoonSeason>
+  <LocalWeather_PanelTyphoonRare>Rare here</LocalWeather_PanelTyphoonRare>
   <LocalWeather_PanelWarmSeas>From warm seas</LocalWeather_PanelWarmSeas>
   <LocalWeather_PanelBlizzards>Blizzards</LocalWeather_PanelBlizzards>
   <LocalWeather_PanelWinterRisk>Possible in winter</LocalWeather_PanelWinterRisk>

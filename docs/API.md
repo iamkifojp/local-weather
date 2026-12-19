@@ -165,7 +165,7 @@ public readonly record struct StormSeason(
 
 - Read a family only where `Available` has its flag. Without it the answer is unknown, not no.
 - It describes the climate. It gives no dates or odds and promises no storm.
-- `Cyclone` marks warm coasts that face an ocean where typhoons form. Typhoons also cross other coasts and reach inland, so a missing flag does not mean a tile is safe.
+- `Cyclone` marks warm coasts that face an ocean where typhoons form. Typhoons also cross other coasts and reach inland, so a missing flag does not mean a tile is safe. The Weather tab counts the actual tracks instead, so it can show typhoons where this flag is missing.
 - The offsets do not change with the player's settings. `Capabilities.Active` says whether they are in use. They apply to the game's `HeatWave`, `ColdSnap` and `VolcanicWinter` conditions only, not to others that share their code, such as Odyssey's deep freeze.
 
 ### Forecast hooks: `InformationAccess`, `GetInformationAccess` and `ForecastHours`

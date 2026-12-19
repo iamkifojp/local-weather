@@ -11,6 +11,9 @@ using static PlanetsmithLocalWeather.StormSchedule;
 
 namespace PlanetsmithLocalWeather;
 
+/// <summary>How often typhoons reach a tile, and when, for the Weather tab.</summary>
+internal enum TyphoonRisk { None, Rare, SummerAndAutumn, AnySeason }
+
 /// <summary>The planet's dated typhoons. Queries need no loaded map, game RNG, letters or saved references.</summary>
 internal static class TileTyphoons
 {
@@ -31,6 +34,30 @@ internal static class TileTyphoons
                     p.Warning < to && p.Departure > from) result.Add(p);
         result.Sort(static (a, b) => a.Arrival != b.Arrival ? a.Arrival.CompareTo(b.Arrival) : a.Id.CompareTo(b.Id));
         return result;
+    }
+
+    /// <summary>
+    /// What the planet's own tracks bring this tile over the years the rain estimate samples. The Cyclone climate flag
+    /// only marks coasts near where storms form, so it misses temperate, west and inland sites.
+    /// </summary>
+    internal static TyphoonRisk RiskAt(PlanetTile tile)
+    {
+        // A typhoon's stages are rain. A biome without any never shows one.
+        if (!TileStormReader.TryRead(tile, out var inputs, out _) ||
+            !inputs.Supported.HasFlag(StormPotential.Monsoon)) return TyphoonRisk.None;
+        var at = Find.WorldGrid.LongLatOf(tile);
+        long start = TyphoonSchedule.Year - GenDate.LocalTicksOffsetFromLongitude(at.x);
+        long end = start + TileRain.StormYears * (long)TyphoonSchedule.Year;
+        int total = 0, warm = 0;
+        foreach (var pass in Between(tile, start, end))
+        {
+            if (pass.Arrival < start || pass.Arrival >= end) continue;
+            total++;
+            if (GenDate.Season(pass.Arrival, at) is Season.Summer or Season.Fall) warm++;
+        }
+        // Fewer than one in four years is rare. Name the seasons only when they hold most of the storms.
+        return total == 0 ? TyphoonRisk.None : total * 4 < TileRain.StormYears ? TyphoonRisk.Rare :
+            warm * 4 >= total * 3 ? TyphoonRisk.SummerAndAutumn : TyphoonRisk.AnySeason;
     }
 
     private static Calendar CalendarFor(World world, PlanetLayer surface)

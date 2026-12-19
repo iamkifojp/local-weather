@@ -46,7 +46,9 @@ internal sealed class StormPreview(PlanetTile tile)
         Add(StormFamilies.DryLightning, "LocalWeather_LightningFires");
         Add(StormFamilies.Dust, "LocalWeather_DesertWind");
         Add(StormFamilies.Settled, "LocalWeather_ClearSpells");
-        if (ScheduledWeather.TyphoonTrial) Add(StormFamilies.Cyclone, "LocalWeather_WarmSeas");
+        var risk = ScheduledWeather.TyphoonTrial ? TileTyphoons.RiskAt(tile) : TyphoonRisk.None;
+        if (risk != TyphoonRisk.None)
+            lines.Add((risk == TyphoonRisk.Rare ? "LocalWeather_RareTyphoons" : "LocalWeather_WarmSeas").Translate());
         if (lines.Count == 0) return "";
         return "LocalWeather_StormClimate".Translate() + "\n" + string.Join(" ", lines);
     }

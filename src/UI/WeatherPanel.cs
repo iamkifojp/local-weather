@@ -92,8 +92,14 @@ internal sealed class WeatherPanel
         }
 
         // Reserve room for exceptional local hazards before filling in milder seasonal details.
-        bool permanentSummer = Quadrum.Aprimay.GetSeason(Find.WorldGrid.LongLatOf(tile)) == Season.PermanentSummer;
-        Hazard(Cyclone, "typhoon", "Typhoons", permanentSummer ? "WarmSeas" : "TyphoonSeason");
+        var risk = typhoons && storms ? TileTyphoons.RiskAt(tile) : TyphoonRisk.None;
+        if (risk != TyphoonRisk.None)
+            Add(Storms, "typhoon", L("Typhoons"), L(risk switch
+            {
+                TyphoonRisk.Rare => "TyphoonRare",
+                TyphoonRisk.SummerAndAutumn => "TyphoonSeason",
+                _ => "WarmSeas"
+            }));
         Hazard(Blizzard, "blizzard", "Blizzards", "WinterRisk");
         Hazard(Monsoon, "monsoon", "Monsoon", "DaysOfRain");
         Hazard(Dust, "dust", "Dust", "BlowIn");
