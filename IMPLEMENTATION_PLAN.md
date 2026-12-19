@@ -2213,8 +2213,8 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · [Reviewed](#review-11g2) · [Fixed](#fixes-11g2) · 19 December 2026.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
 | 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed](#review-11g3) · [Fixed](#fixes-11g3) · [Accepted](#close-11g3) · [1–10 typhoon tornadoes](#typhoon-count-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Review fixes 1–7 passed (pickle-yjvq39g7, pickle-zvu0rnj_). **Closed**, accepted by the owner. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
-| 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
-| 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon signs and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
+| 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings, Workshop wording and the [weather technology hooks](#weather-technology-hooks). |
+| 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon signs and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. Build the tab in [sections that can be hidden](#weather-technology-hooks). **Gate G** reviews actual UI and claims. |
 | 11j | Antigravity → Claude | Run targeted checks of the subsystems Task 11 changed on the candidate, with no full matrix unless the owner asks. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
 
 #### 11a · Answer the interception question first
@@ -3699,6 +3699,28 @@ All four items checked against the code, accepted and fixed. Trials stay off by 
 The other rules stay: no time, strength or direction, nothing before the storm has formed, the first-8-days rule, and the red countdown takes over at 12 hours. That leaves 24 hours of hints, so a storm seen from the full 1.5 days always has one sunset in it. Claude's suggestions for 11i-2: one quiet alert that lists the signs showing now, instead of three alerts, and no cirrus or red sunset while rain, snow or fog hides the sky.
 
 **Red sunset tints the sky · owner decision · 19 December 2026.** The map's sky turns red around the colony's own sunset while the sign shows, fading in and out. Colour only: sky glow, solar power, crops and the weather stay the same. Reuse the storm colour path in `StormSkyPatch` and its off switch. With colours off, the alert still names the sign. In 11i-2, check that glow and solar output are unchanged and show the owner a screenshot beside an ordinary sunset.
+
+<a id="weather-technology-hooks"></a>
+#### Hooks for a later weather technology add-on · 19 December 2026
+
+**Owner's idea, for a later add-on.** Colonists research weather, build simple weather stations and start recording. Only then do they get a Weather tab. Better research and more equipment give more information, including better typhoon forecasts. The owner wants hooks for this in the Weather tab now. The add-on itself is outside Task 11.
+
+**Claude's proposal for the hooks.** Without the add-on, players see everything, as now.
+
+| Hook | Built in | What it does |
+|---|---|---|
+| Tab in sections | 11i-2 | Summary, wind, climograph, wet and dry seasons, yearly rain, quarters, storms and typhoons, and temperature extremes each draw separately. `WeatherTab.Site.Describe` currently makes one fixed list of nine rows |
+| One access check | 11i-1 | The tab asks one place whether a section may be shown for a tile. The add-on can answer shown, locked with a reason (such as “Needs a weather station”) or hidden. Locked sections show the reason |
+| Forecast range | 11i-1 | One value for how many hours ahead the typhoon stripes reach, replacing the internal `TyphoonWorldLayer.HoursAhead`. Default 6 |
+
+**Rules.**
+- The hooks are a small public addition to `LocalWeatherAPI`. They change what is displayed, never the weather or the existing API results.
+- If the add-on is missing, removed or throws an error, show everything.
+- This mod saves nothing for it. Research, stations and records belong in the add-on's own save data.
+- The typhoon signs and the 12-hour red countdown always work, so nobody needs the add-on for basic safety.
+- Check with one targeted test using the `ConsumerSmoke` sample mod: lock a section, show its reason, then unlock it.
+
+**Open for the owner, when the add-on is designed.** Claude recommends that choosing a landing site always shows the full forecast, because judging the weather before settling is the point of this mod. Research would then limit the tab only after landing. The access check therefore needs to know whether the player is still choosing a site. Also open: whether a station covers only its own colony or nearby tiles too, and what each level shows.
 
 <a id="hazards-11g3"></a>
 #### 11g-3 · Combined hazards and two-type tornadoes · 19 December 2026 · Antigravity → Claude
