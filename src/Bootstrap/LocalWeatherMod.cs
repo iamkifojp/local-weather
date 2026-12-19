@@ -26,6 +26,7 @@ internal sealed class LocalWeatherMod : Mod
         WildAnimalTemperaturePatch.Install(harmony);
         WindSpeedPatch.Install(harmony);
         StormStagePatch.Install(harmony);
+        TorrentialLetterPatch.Install(harmony);
         StormSkyPatch.Install(harmony);
         RiverFloodPatch.Install(harmony);
         TyphoonMapPatch.Install(harmony);

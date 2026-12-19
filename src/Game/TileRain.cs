@@ -19,7 +19,7 @@ internal static class TileRain
 {
     internal const int StormYears = 20;
     private readonly record struct Options(WeatherTuning Tuning, bool Rain, bool Fog, bool Swing,
-        int HighestLevel, bool AmbientHorror, int Years, bool Episodes, bool Variation);
+        int HighestLevel, bool AmbientHorror, int Years, bool Episodes, bool Typhoons, bool Variation);
     private readonly record struct Result(RainYear? Year, string? Reason);
     private static System.WeakReference<World>? world;
     private static Options options;
@@ -50,6 +50,7 @@ internal static class TileRain
         Options active = new(settings.Tuning, settings.RainActive, settings.FogActive, settings.SwingActive,
             level, ambient, ScheduledWeather.ExtendedTrial ? StormYears : 5,
             ScheduledWeather.ExtendedTrial && ScheduledWeather.IsActive,
+            ScheduledWeather.TyphoonTrial && ScheduledWeather.IsActive,
             TemperatureExtremesPatch.VariationActive && TemperatureExtremes.VariationEnabled);
         if (world == null || !world.TryGetTarget(out var previous) || previous != current || options != active || compatibility.Changed())
         {
@@ -178,14 +179,26 @@ internal static class TileRain
             // Typical local year over the same local temperature trajectories, including a lead-in.
             int from = start - GenDate.TicksPerQuadrum;
             if (!ScheduledWeather.TryPlan(tile, from, start + years * GenDate.TicksPerYear, out var episodes)) return null;
+            // Long-term climate includes the same ocean tracks before and after landing.
+            // The temporary settlement grace period is not a property of the tile.
+            var passes = options.Typhoons ? TileTyphoons.Between(tile, from, start + years * GenDate.TicksPerYear) : null;
+            bool torrential = passes is { Count: > 0 } && TileStormReader.TryRead(tile, out var inputs, out _) &&
+                inputs.Supported.HasFlag(StormPotential.Torrential);
             scheduled = new int[local.Length + quarter];
             Array.Fill(scheduled, -1);
             for (int i = 0; i < scheduled.Length; i++)
             {
                 int tick = from + i * interval + interval / 2;
-                if (StormSchedule.At(episodes, tick) is not { } stage) continue;
-                float temp = local[(i + local.Length - quarter) % local.Length].Temperature;
-                if (KnownWeather.ForStage(ScheduledWeather.LocalWeather(stage, temp)) is { } def)
+                StormWeather weather;
+                if (passes is { Count: > 0 } && TyphoonSchedule.WeatherAt(passes, tick) is { } tropical)
+                    weather = ScheduledWeather.ResolveTorrential(tropical, torrential);
+                else
+                {
+                    if (StormSchedule.At(episodes, tick) is not { } stage) continue;
+                    float temp = local[(i + local.Length - quarter) % local.Length].Temperature;
+                    weather = ScheduledWeather.LocalWeather(stage, temp);
+                }
+                if (KnownWeather.ForStage(weather) is { } def)
                     // Our torrential rain in temperate forest is not among the biome's own weathers, so it counts as rain.
                     scheduled[i] = defs.IndexOf(KnownWeather.AskFor(def, data.PrimaryBiome));
             }

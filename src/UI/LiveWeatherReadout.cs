@@ -22,6 +22,11 @@ internal static class LiveWeatherReadout
         if (!settings.ShowWeatherPreview && !dev)
             return null;
 
+        // The game still owns its weather description. Only gate our appended information.
+        var access = WeatherInformation.Ask(map.Tile, WeatherSection.Summary);
+        if (access.Kind == WeatherAccessKind.Hidden) return null;
+        if (access.Kind == WeatherAccessKind.Locked) return WeatherInformation.Reason(access);
+
         TileWeatherReadout.TryEvaluate(map.Tile, map.TileInfo, out TileWeatherPreview preview);
         bool hasConditions = MapConditions.TryGet(map, out MapConditions conditions);
         bool hasRainMod = WeatherOdds.TryGetModifiers(map, KnownWeather.RepresentativeRain, out WeatherModifiers rainMod);

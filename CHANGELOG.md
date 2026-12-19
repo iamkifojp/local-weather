@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- 19 December 2026 · Softened the red sunset tint by about 18% while keeping the same fade. Release build passed. No new visual check.
+- 19 December 2026 · Rain estimates now include typhoons. The HUD respects information access, storm stripes yield to competing weather mods and the eye closes as trailing rain ends. Restarting a heavy band preserves flooding without repeating its colony warning. Release build and both windowed site 7 checks passed in one scenario.
+
+- 19 December 2026 · Softened the red sunset tint by about 18% while keeping the same fade. Release build passed. The owner approved the softer in-game capture.
 
 - 19 December 2026 · [Red sunsets ahead of typhoons](IMPLEMENTATION_PLAN.md#11i-2--red-sunset--19-december-2026--codex) now fade in and out with the sunset sign. Turning off Storm colors keeps the alert. Release build and paired windowed comparison passed. Sky glow and solar output matched exactly throughout the hour.
 

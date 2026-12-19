@@ -177,6 +177,7 @@ internal sealed class TyphoonTrack
 
     /// <summary>Share of the path covered before the storm dies.</summary>
     internal double Reached => (double)last / Steps;
+    internal long EndTick => Math.Min(ends, Start + (long)Math.Round(Age(last) * Day));
 
     internal TyphoonTrack(ulong id, int source, long start, double longitude, double belt, double reach, double width,
         double vigour, float phase, double maturity, TyphoonSurface surface)
@@ -461,6 +462,10 @@ internal static class TyphoonSchedule
 
     private static (TyphoonPass Pass, int Index)? Winner(List<TyphoonPass> passes, long tick) =>
         Outlook(passes, tick).Current is { } p ? (p, p.IndexAt(tick)) : null;
+
+    // A forecast samples the winning stage only. It does not need to construct all the stage edges.
+    internal static StormWeather? WeatherAt(List<TyphoonPass> passes, long tick) =>
+        Winner(passes, tick) is { } w ? WeatherFor(w.Pass.Stages[w.Index].Stage, w.Index) : null;
 
     // Only the first wall uses torrential rain. A second one after the eye would repeat the game's letter and flood.
     private static StormWeather WeatherFor(TyphoonStage stage, int index) => stage switch

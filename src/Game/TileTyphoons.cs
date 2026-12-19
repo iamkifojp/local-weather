@@ -59,6 +59,8 @@ internal static class TileTyphoons
     internal static List<(int Tile, bool Core, bool Here)> Footprint(long now, long ahead)
     {
         List<(int, bool, bool)> result = [];
+        // The same global weather owner vetoes live stages on every map.
+        if (StormStagePatch.HasOtherOwner()) return result;
         if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)) return result;
         var calendar = CalendarFor(world, surface);
         var tiles = new Dictionary<int, (bool Core, bool Here)>();
@@ -83,7 +85,7 @@ internal static class TileTyphoons
     }
 
     /// <summary>
-    /// The centre of every living storm on the surface, as longitude and latitude, with its strength and the radius in
+    /// The centre of each storm and its last trailing rain on the surface, as longitude and latitude, with its strength and the radius in
     /// degrees of the eye to draw. The eye grows with strength, but stays inside the band a slow storm is raining on.
     /// </summary>
     internal static List<(Vector2 LongLat, float Strength, float Eye)> Centres(long now)
@@ -92,16 +94,25 @@ internal static class TileTyphoons
         if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)) return result;
         var calendar = CalendarFor(world, surface);
         var saved = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
-        for (long year = FloorDiv(now - (long)TyphoonTrack.Days * Day, TyphoonSchedule.Year); year <= FloorDiv(now, TyphoonSchedule.Year); year++)
+        for (long year = FloorDiv(now - ((long)TyphoonTrack.Days + 1) * Day, TyphoonSchedule.Year); year <= FloorDiv(now, TyphoonSchedule.Year); year++)
             foreach (var track in calendar.Tracks(world.info.Seed, year))
             {
-                if (track.CentreAt(now) is not { } c) continue;
+                long atTick = Math.Min(now, track.EndTick - 1);
+                if (track.CentreAt(atTick) is not { } c) continue;
+                // A track can end while its last rain bands are still visible. Close the
+                // ring at the last position without extending the actual storm or its path.
+                double remaining = 1;
+                if (now > atTick)
+                {
+                    if (track.Project(c.Longitude, c.Belt, 0) is not { } tail || now >= tail.Rain.End) continue;
+                    remaining = (tail.Rain.End - now) / (double)(tail.Rain.End - atTick);
+                }
                 // Undo the bend of the belts. It changes slowly with latitude, so a few corrections settle.
                 var at = new Vector2((float)c.Longitude, (float)c.Belt);
                 for (int i = 0; i < 8; i++) at.y += (float)c.Belt - saved.BeltLatitude(at);
-                var later = track.CentreAt(now + Hour) ?? track.CentreAt(now - Hour) ?? c;
+                var later = track.CentreAt(atTick + Hour) ?? track.CentreAt(atTick - Hour) ?? c;
                 double band = 15 * TyphoonSchedule.Degrees(c.Longitude, c.Belt, later.Longitude, later.Belt);
-                result.Add((at, (float)c.Strength, (float)Math.Clamp(.3 * band, .35, .4 + .6 * c.Strength)));
+                result.Add((at, (float)c.Strength, (float)(remaining * Math.Clamp(.3 * band, .35, .4 + .6 * c.Strength))));
             }
         return result;
     }

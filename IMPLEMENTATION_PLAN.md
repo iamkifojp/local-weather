@@ -4134,6 +4134,21 @@ Following the alerts at `8c4ce3f`, [TyphoonNotice](src/Game/TyphoonNotice.cs) lo
 
 **Owner feedback · 19 December 2026.** The red in the comparison at `672e042` was too intense. Reduced peak sky blend from 68% to 56% and shadow blend from 45% to 37%. Fade timing unchanged. `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with no warnings or errors. Tuning only. No rerun or new capture. The screenshots above show the original intensity.
 
+**Owner approval · 19 December 2026.** The owner approved the [softer sunset](.local/11i/sunset/red-soft.png) at `7ff531d` after the [capture](.local/11a/pickle/pickle-kzvernlf/stdout.log) at tick 12644241. The paired power and glow measurements above apply to the original comparison. No repeat measurements for the RGB tuning.
+
+#### 11i-2 · Coastal forecast and warnings · 19 December 2026 · Codex
+
+Rain estimates sample typhoon passages ahead of ordinary storms and refresh on a settings change. The live tooltip follows Summary access. World stripes respect a competing weather owner and the eye closes over the last rain. The torrential warning patch uses the settlement and archived stage to avoid a repeated letter on restart while letting Odyssey restart its flood worker. Older untargeted letters cannot identify their colony.
+
+Release build of LocalWeather.Steps and LocalWeather passed with zero warnings or errors. Windowed all-DLC `@typhoon-coast` at site 7 measured rain time of 24.825% off and 25.866% on. [First run](.local/11a/pickle/pickle-7eh_ia5_/stdout.log) found no qualifying isolated flood core in 20 years. [Second run](.local/11a/pickle/pickle-rb68ig76/stdout.log) included eye storms and searched 200 years with the same result. Both stopped at storm selection. The existing TyphoonStageSteps uses full coverage for natural river cores. The owner approved separating the natural passage from the controlled core.
+
+**Both checks passed.** [Site 7 steps](tests/Pickle.Steps/TyphoonCoastSteps.cs) built with `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` (0 warnings, 0 errors). Windowed `zsh .local/11a/run.sh 'all-dlcs|@typhoon-coast|0'` [passed](.local/11a/pickle/pickle-aay0f6xs/stdout.log) 1/1, zero skips or flakes, exit 0. Rain estimates reproduced, the baseline held and locked/hidden HUD access passed.
+
+- The natural passage showed a stripe at tile 3331 at tick 8417862. The overlay returned no stripes with a second weather owner. Eye radius at the last position went from 0.465644° to 0.2328663° to zero. Checked overlay data only.
+- For the same passage the test supplied strength 1 and no eye at site 7. The normal flood roll and workers produced one river flood, 85 wet cells and one torrential letter across a 40-tick veto. [In-game capture](.local/11i/coast/core.png) shows heavy rain and dimming (tint 0.85, glow factor 0.55). This check establishes mechanics only. No separate reload or multi-colony check.
+
+Gate G remains open. Next review the Weather tab, pins, unit conversions and forecast interruption/expiry for the 11i-2 handoff to Antigravity. No full suite.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.

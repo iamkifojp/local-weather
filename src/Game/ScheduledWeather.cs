@@ -80,9 +80,8 @@ internal static class ScheduledWeather
         if (state.Segment is not { } segment)
             return;
 
-        state.LocalStage = LocalWeather(segment, segment.Coastal ? map.mapTemperature.OutdoorTemp : 0f);
-        if (state.LocalStage == StormWeather.TorrentialRain && !state.Torrential)
-            state.LocalStage = StormWeather.RainyThunderstorm;
+        state.LocalStage = ResolveTorrential(LocalWeather(segment, segment.Coastal ? map.mapTemperature.OutdoorTemp : 0f),
+            state.Torrential);
         WeatherDef? planned = KnownWeather.ForStage(state.LocalStage);
         if (planned == null)
             return;
@@ -116,7 +115,11 @@ internal static class ScheduledWeather
         if (StormStagePatch.HasOtherOwner())
             return;
         if (manager.curWeather != planned)
-            manager.TransitionTo(planned);
+        {
+            if (state.LocalStage == StormWeather.TorrentialRain)
+                TorrentialLetterPatch.Transition(map, planned, segment);
+            else manager.TransitionTo(planned);
+        }
         // The game changes weather once age exceeds duration, so this ends exactly at the stage's end. Continuing
         // the same weather keeps its age, because a second transition would end its worker without restarting it.
         duration = manager.curWeatherAge + (int)(segment.End - now) - 1;
@@ -214,6 +217,9 @@ internal static class ScheduledWeather
         episodes.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Id.CompareTo(b.Id));
         return true;
     }
+
+    internal static StormWeather ResolveTorrential(StormWeather weather, bool supported) =>
+        weather == StormWeather.TorrentialRain && !supported ? StormWeather.RainyThunderstorm : weather;
 
     // The two coastal calendars share the same gentle / heavy / gentle pattern.
     // In the gap between snow and rain both defs fail the normal temperature veto.

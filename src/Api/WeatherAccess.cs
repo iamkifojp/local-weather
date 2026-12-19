@@ -8,7 +8,7 @@ namespace PlanetsmithLocalWeather;
 /// <summary>A part of Local Weather's forecast that another mod can show, lock or hide. Values never change within v1.</summary>
 public enum WeatherSection
 {
-    /// <summary>The short local weather line and the day–night difference, on the Terrain and Weather tabs.</summary>
+    /// <summary>The short local weather line and the day–night difference, on the Terrain and Weather tabs, and the live weather tooltip.</summary>
     Summary = 0,
     Wind = 1,
     /// <summary>The temperature and rain chart.</summary>
