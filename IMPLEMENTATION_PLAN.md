@@ -4159,6 +4159,16 @@ Reviewed nine in-play captures of 4b selected and 7 pinned. [100% Celsius](.loca
 
 Gate G remains open for owner and Antigravity review. This scenario did not repeat pre-landing or save/load checks, test every scale and unit combination, or exercise multi-colony alerts. No full suite.
 
+#### 11i-2 · Weather panel · 20 December 2026 · Codex
+
+Owner approved the [rainforest layout](.local/11i/panel/rainforest.png), [other nine sites](.local/11i/panel/nine-sites.png) and revised [temperate forest colours](.local/11i/panel/forest.png). This supersedes the earlier request for detailed temperature tables. Keep whiskers, hide the tables and exact day/night tooltip numbers, and leave technology unlocks for later.
+
+[WeatherTab](src/UI/WeatherTab.cs) shows the biome, site context, dated outlook during play, chart and two rows of up to three icons each. [WeatherPanel](src/UI/WeatherPanel.cs) prioritizes typical days, precipitation and wind, recurring storms and local hazards. It uses actual tile data, the player's units and the existing [section rules](docs/API.md). Fewer cards can appear where information is limited. Seasonal explanations and a rain breakdown are available on hover. Selected and pinned charts still share axes.
+
+[Climograph](src/UI/Climograph.cs) centers the lines, markers and outlined whiskers over the bars. Solid #339EFF and #D6DCE3 show usual rain and snow. The extra portion of each uses the same colour at 45% opacity. The matched ordinary calculation and storm mechanics are unchanged. Added 22 [transparent icons](Mod/Textures/PlanetsmithLocalWeather/Panel) from the approved designs and [keyed English](Mod/Languages/English/Keyed/WeatherPanel.xml). Updated the existing WeatherOutlookSteps tooltip expectation.
+
+UI-only verification passed. `xmllint --noout Mod/Languages/English/Keyed/{WeatherPanel,LocalWeather}.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` (zero warnings and errors). No game launch or scenarios. Prior captures show the old tab. Gate G remains open for visual review of the redesigned tab and pinned layout, followed by Antigravity review.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.

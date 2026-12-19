@@ -53,7 +53,7 @@ internal sealed class WeatherTab : WITab
             Notify_ClearingAllMapsMemory();
             world = new(Find.World);
         }
-        size = new Vector2(Math.Min(UI.screenWidth, Comparing ? 780f : 460f), Math.Min(650f, PaneTopY - 32f));
+        size = new Vector2(Math.Min(UI.screenWidth, Comparing ? 920f : 480f), Math.Min(620f, PaneTopY - 32f));
     }
 
     private bool Comparing => pinned.Valid && pinned != SelPlanetTile;
@@ -96,29 +96,62 @@ internal sealed class WeatherTab : WITab
         internal (string? Climate, string? Outlook) StormRows()
         {
             var access = WeatherInformation.Ask(tile, WeatherSection.Storms);
-            if (access.Kind == WeatherAccessKind.Hidden) return default;
-            if (access.Kind == WeatherAccessKind.Locked) return (WeatherInformation.Reason(access), null);
+            if (access.Kind != WeatherAccessKind.Shown) return default;
             if (storms == null || !storms.Matches) storms = new StormPreview(tile);
             return (storms.ClimateText, storms.Read());
         }
 
-        private WindTab? wind;
-        private string windText = "";
-
-        internal string Wind()
+        private WeatherPanel? panel;
+        internal float Cards(float x, float y, float width, string? climate)
         {
-            var current = WindTab.Read(tile);
-            if (wind != current)
+            if (panel == null || !panel.Current) panel = new WeatherPanel(tile, Chart, year);
+            return panel.Draw(x, y, width, tile, climate ?? "");
+        }
+
+        internal readonly string Title = tile.Tile.PrimaryBiome.LabelCap;
+        internal readonly string Subtitle = Location(tile);
+
+        private static string Location(PlanetTile tile)
+        {
+            var layer = tile.Layer;
+            var at = layer.LongLatOf(tile);
+            bool coast = false;
+            for (int i = 0; i < layer.GetTileNeighborCount(tile); i++)
+                if (layer.GetTileNeighbor(tile, i).Tile.WaterCovered) { coast = true; break; }
+            string setting = coast ? "LocalWeather_PanelCoast".Translate() : tile.Tile.hilliness.GetLabelCap();
+            var season = Quadrum.Aprimay.GetSeason(at);
+            string region = season is Season.PermanentSummer or Season.PermanentWinter
+                ? season.LabelCap() : $"{at.y:F1}°, {at.x:F1}°";
+            return $"{setting}   ·   {region}";
+        }
+
+        internal string? Locks()
+        {
+            if (WeatherInformation.Rule == null) return null;
+            string? text = null;
+            for (var part = WeatherSection.Summary; part <= WeatherSection.TemperatureExtremes; part++)
             {
-                wind = current;
-                windText = current.Describe();
+                var access = WeatherInformation.Ask(tile, part);
+                if (access.Kind != WeatherAccessKind.Locked) continue;
+                string message = WeatherInformation.Reason(access);
+                if (text == null) text = message;
+                else if (!text.Contains(message)) text += "\n" + message;
             }
-            return windText;
+            return text;
         }
 
         private string[]? rows;
-        internal string[] Rows => rows ??= Describe(tile, year, policy, Chart);
-        internal const int RowCount = 9;
+        internal string[] Rows => rows ??= Describe(tile, year, policy);
+
+        // Keep the longer rain breakdown off the main panel. Recheck permissions at hover time.
+        internal string HeaderTip()
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            for (int i = 0; i <= 8; i++)
+                if (Row(i) is { Length: > 0 } line) lines.Add(line);
+            if (year != null && ShowsQuarters && ShowsAverage) lines.Add("LocalWeather_RainLimits".Translate());
+            return string.Join("\n", lines);
+        }
 
         private static WeatherSection SectionOf(int row) => row switch
         {
@@ -132,6 +165,7 @@ internal sealed class WeatherTab : WITab
         internal string? Row(int row) => row switch
         {
             0 => Rows[0],
+            4 or 5 or 6 or 7 when !ShowsAverage => null,
             1 when !ShowsAverage => WeatherInformation.Show(tile, WeatherSection.Summary, Rows[9]),
             // The range runs from the driest quarter to the wettest.
             1 when !WeatherInformation.IsShown(tile, WeatherSection.Quarters) => WeatherInformation.Show(tile, WeatherSection.Summary, Rows[10]),
@@ -140,7 +174,7 @@ internal sealed class WeatherTab : WITab
             _ => WeatherInformation.Show(tile, SectionOf(row), Rows[row]),
         };
 
-        internal string? WindRow() => WeatherInformation.Show(tile, WeatherSection.Wind, Wind());
+        internal bool ShowsQuarters => WeatherInformation.IsShown(tile, WeatherSection.Quarters);
         internal WeatherAccess RangeAccess => WeatherInformation.Ask(tile, WeatherSection.TemperatureExtremes);
         internal WeatherAccess ChartAccess => WeatherInformation.Ask(tile, WeatherSection.Climograph);
         internal bool ShowsAverage => WeatherInformation.IsShown(tile, WeatherSection.YearlyRain);
@@ -152,7 +186,7 @@ internal sealed class WeatherTab : WITab
             incidents == TemperatureExtremes.IncidentsEnabled && variation == TemperatureExtremes.VariationEnabled &&
             ReferenceEquals(year, data) && ReferenceEquals(policy, rules) && reason == why;
 
-        private static string[] Describe(PlanetTile tile, RainYear? year, RainCompatibility? policy, Climograph chart)
+        private static string[] Describe(PlanetTile tile, RainYear? year, RainCompatibility? policy)
         {
             TileWeatherReadout.TryFormat(tile, tile.Tile, out string summary, out string tip);
             var location = Find.WorldGrid.LongLatOf(tile);
@@ -166,9 +200,7 @@ internal sealed class WeatherTab : WITab
             for (int i = 0; i < 4; i++)
             {
                 var q = QuadrumUtility.QuadrumsInChronologicalOrder[i];
-                var (day, night, _) = chart.Values(i);
-                string temperatures = "LocalWeather_DayNight".Translate(day.ToStringTemperature(), night.ToStringTemperature());
-                rows[4 + i] = $"{q.Label()} · {q.GetSeason(location).LabelCap()}\n{temperatures}";
+                rows[4 + i] = $"{q.Label()} · {q.GetSeason(location).LabelCap()}";
                 if (year != null) rows[4 + i] += "\n" + RainText.Quarter(year, i);
             }
             rows[8] = policy?.Events == true && year != null ? "LocalWeather_RainEvents".Translate().ToString() : "";
@@ -192,105 +224,84 @@ internal sealed class WeatherTab : WITab
         Site? right = compare ? Site.Read(pinned, ref comparison) : null;
         float width = size.x - 40f;
         float column = compare ? (width - 16f) / 2 : width;
-        Widgets.Label(new Rect(12, 10, column - 112, 28), (pinned == SelPlanetTile ?
-            "LocalWeather_Pinned" : "LocalWeather_Selected").Translate());
-        if (compare) Widgets.Label(new Rect(column + 28, 10, column - 112, 28), "LocalWeather_Pinned".Translate());
-        if (Widgets.ButtonText(new Rect(width - 96, 6, 106, 28),
+        Header(left, 12, compare ? "LocalWeather_Selected" : pinned.Valid ? "LocalWeather_Pinned" : null, !compare);
+        if (right != null) Header(right, column + 28, "LocalWeather_Pinned", true);
+        if (Widgets.ButtonText(new Rect(width - 96, 10, 100, 30),
             (pinned.Valid ? "LocalWeather_Clear" : "LocalWeather_Pin").Translate()))
             TogglePin();
 
-        Rect outer = new(12, 40, width + 16, size.y - 50);
+        Rect outer = new(12, 62, width + 16, size.y - 70);
         Widgets.BeginScrollView(outer, ref scroll, new Rect(0, 0, width, Math.Max(height, outer.height)));
         try
         {
             float y = 0;
+            var local = left.StormRows();
+            var other = right?.StormRows() ?? default;
+            // An urgent change in play should stay above the long-term climate.
+            y += Math.Max(Draw(0, y, column, local.Outlook, true),
+                Draw(column + 16, y, column, other.Outlook, true));
+            var first = new ChartSection(left);
+            var second = right == null ? default : new ChartSection(right);
+            var scale = first.Visible?.SharedScale(second.Visible, first.HasRanges, second.HasRanges)
+                ?? second.Visible?.SharedScale(null, second.HasRanges) ?? default;
+            float chartHeight = first.DrawChart(0, y, column, scale);
+            if (right != null)
+                chartHeight = Math.Max(chartHeight, second.DrawChart(column + 16, y, column, scale));
+            y += chartHeight;
+            float cards = left.Cards(0, y, column, local.Climate);
+            if (right != null)
+                cards = Math.Max(cards, right.Cards(column + 16, y, column, other.Climate));
+            y += cards;
+            y += Math.Max(Draw(0, y, column, left.Locks(), false),
+                Draw(column + 16, y, column, right?.Locks(), false));
             if (right?.Average is int b && left.Average is int a && left.ShowsAverage && right.ShowsAverage)
             {
                 string difference = a == b ? "LocalWeather_SameRain".Translate(a) :
                     (a > b ? "LocalWeather_MoreRain" : "LocalWeather_LessRain").Translate(a, b);
                 y += Draw(0, y, width, difference, true);
             }
-            for (int i = 0; i < Site.RowCount; i++)
-            {
-                if (i == 3)
-                {
-                    float windHeight = Draw(0, y, column, left.WindRow(), true);
-                    if (right != null)
-                        windHeight = Math.Max(windHeight, Draw(column + 16, y, column, right.WindRow(), true));
-                    y += windHeight;
-                    if (windHeight > 0f && WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f)
-                        y += Draw(0, y, width, "LocalWeather_WindTurbines".Translate(), false);
-
-                    // A longer climate description on one side must not move its forecast below the other.
-                    var local = left.StormRows();
-                    var pinnedRows = right?.StormRows() ?? default;
-                    y += Math.Max(Draw(0, y, column, local.Climate, true),
-                        Draw(column + 16, y, column, pinnedRows.Climate, true));
-                    y += Math.Max(Draw(0, y, column, local.Outlook, true),
-                        Draw(column + 16, y, column, pinnedRows.Outlook, true));
-
-                    var first = new ChartSection(left);
-                    var second = right == null ? default : new ChartSection(right);
-                    var scale = first.Visible?.SharedScale(second.Visible, first.HasRanges, second.HasRanges)
-                        ?? second.Visible?.SharedScale(null, second.HasRanges) ?? default;
-                    float chartHeight = first.DrawChart(0, y, column, scale);
-                    if (right != null)
-                        chartHeight = Math.Max(chartHeight, second.DrawChart(column + 16, y, column, scale));
-                    y += chartHeight;
-                    float rangeHeight = first.DrawRanges(0, y, column);
-                    if (right != null)
-                        rangeHeight = Math.Max(rangeHeight, second.DrawRanges(column + 16, y, column));
-                    y += rangeHeight;
-                }
-                float h = Draw(0, y, column, left.Row(i), i is 0 or 2 or 3, i == 2);
-                if (right != null)
-                    h = Math.Max(h, Draw(column + 16, y, column, right.Row(i), i is 0 or 2 or 3, i == 2));
-                y += h;
-            }
             height = y;
-            // The note explains the rain numbers, so it goes with them.
-            if (left.ShowsAverage || right is { ShowsAverage: true })
-                height += Draw(0, y, width, "LocalWeather_RainLimits".Translate(), false);
         }
         finally { Widgets.EndScrollView(); }
+
+        void Header(Site site, float x, string? role, bool button)
+        {
+            float available = column - (button ? 113 : 8);
+            Text.Font = GameFont.Medium;
+            if (Text.CalcSize(site.Title).x > available) Text.Font = GameFont.Small;
+            Widgets.Label(new Rect(x, 4, available, 32), site.Title);
+            Text.Font = GameFont.Small;
+            string subtitle = role == null ? site.Subtitle : $"{role.Translate()}   ·   {site.Subtitle}";
+            Widgets.Label(new Rect(x, 34, column, 25), subtitle);
+            Rect header = new(x, 4, available, 54);
+            if (Mouse.IsOver(header)) TooltipHandler.TipRegion(header, site.HeaderTip());
+        }
     }
 
     private readonly struct ChartSection(Site site)
     {
         private readonly Climograph? graph = site.Chart;
         private readonly WeatherAccess chart = site.ChartAccess;
+        private readonly bool quarters = site.ShowsQuarters;
         private readonly WeatherAccess ranges = site.RangeAccess;
         internal Climograph? Visible => chart.Kind == WeatherAccessKind.Shown ? graph : null;
         internal bool HasRanges => ranges.Kind == WeatherAccessKind.Shown;
 
         internal float DrawChart(float x, float y, float width, Climograph.Scale scale)
         {
-            if (chart.Kind == WeatherAccessKind.Hidden) return 0;
-            if (chart.Kind == WeatherAccessKind.Locked) return Draw(x, y, width, WeatherInformation.Reason(chart), false);
-            graph!.Draw(x, y, width, scale, HasRanges);
+            if (chart.Kind != WeatherAccessKind.Shown) return 0;
+            graph!.Draw(x, y, width, scale, HasRanges, quarters);
             return Climograph.Height;
-        }
-
-        internal float DrawRanges(float x, float y, float width)
-        {
-            if (ranges.Kind == WeatherAccessKind.Hidden) return 0;
-            if (!HasRanges) return Draw(x, y, width, WeatherInformation.Reason(ranges), false);
-            var preview = graph!.Preview;
-            float h = Draw(x, y, width, preview.Summary, true);
-            if (preview.Tip is string tip)
-                TooltipHandler.TipRegion(new Rect(x, y, width, h), tip);
-            return h;
         }
     }
 
-    private static float Draw(float x, float y, float width, string? text, bool highlight, bool threshold = false)
+    private static float Draw(float x, float y, float width, string? text, bool highlight)
     {
         if (string.IsNullOrEmpty(text)) return 0;
         float h = Text.CalcHeight(text, width - 12) + 6;
         Rect row = new(x, y, width, h);
         if (highlight) Widgets.DrawLightHighlight(row);
         Widgets.Label(new Rect(x + 6, y + 3, width - 12, h), text);
-        if (threshold) TooltipHandler.TipRegion(row, "LocalWeather_Threshold".Translate());
         return h + 2;
     }
 }

@@ -229,7 +229,7 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_RangeExplanation>Gold bars span the lowest and highest temperatures sampled over 20 years without events. Pale ends show how much farther a single heat wave or cold snap could reach. These estimates give no dates or odds. Overlapping events can push temperatures farther.</LocalWeather_RangeExplanation>
   <LocalWeather_SnowShare>Snow</LocalWeather_SnowShare>
   <LocalWeather_ChartTip>Blue shows time spent raining. Grey shows time spent snowing, including blizzards. The full bar shows how often either falls. Lines show average temperatures from 06:00 to 18:00 local time and overnight. The pale grid line marks freezing.</LocalWeather_ChartTip>
-  <LocalWeather_ChartStorms>Pale caps show extra rain or snow from regional storms. A storm can also replace other precipitation.</LocalWeather_ChartStorms>
+  <LocalWeather_ChartStorms>Darker sections show extra rain or snow from regional storms. A storm can also replace other precipitation.</LocalWeather_ChartStorms>
   <LocalWeather_ChartMissing>A question mark means the rain and snow estimates are unavailable.</LocalWeather_ChartMissing>
   <LocalWeather_ChartShares>Rain {0} · Snow {1} · Total {2}</LocalWeather_ChartShares>
   <LocalWeather_ChartOrdinary>Without storms, rain {0} · snow {1}</LocalWeather_ChartOrdinary>

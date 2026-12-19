@@ -181,7 +181,8 @@ public readonly record struct WeatherAccessRequest(
 
 - Answer `WeatherAccess.Shown`, `WeatherAccess.Locked("Needs a weather station")` or `WeatherAccess.Hidden`. A locked section shows its reason, so translate it. If every section is hidden, the Weather tab goes too.
 - `Summary` also covers Local Weather's lines on the Terrain tab and in the live weather tooltip. Their rain numbers and tooltip leave out whatever `YearlyRain` and `Quarters` keep back. With `Quarters` kept back, the line gives the yearly average instead of the range between quarters.
-- `Storms` covers seasonal storm guidance, the ordinary outlook and typhoon passages in the Weather tab. It does not control safety alerts or world map stripes. `TemperatureExtremes` covers the range summary, whiskers and conditional lows and highs. Hiding the chart leaves the separate temperature summary available.
+- `Storms` covers seasonal storm guidance, the ordinary outlook and typhoon passages in the Weather tab. It does not control safety alerts or world map stripes.
+- `Climograph` controls the chart. `TemperatureExtremes` controls its whiskers and conditional ends. The Weather tab omits detailed temperature tables. The typical daytime card belongs to `Summary` and uses rounded seasonal daytime averages. `Quarters` controls precipitation details on hover. The six cards only draw from visible sections, independently for selected and pinned tiles.
 - `ChoosingSite` is true on the landing screen. `PlayerTechLevel` is known there too.
 - The rule is asked every frame while a forecast is open, so answer from something already worked out.
 - There is one rule at a time. A rule that throws is dropped with one warning, and everything is shown.

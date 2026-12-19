@@ -8,11 +8,14 @@ namespace PlanetsmithLocalWeather;
 
 internal sealed class Climograph
 {
-    internal const float Height = 204f;
-    private static readonly Color Rain = new(.16f, .43f, .73f);
-    private static readonly Color ExtraRain = new(.44f, .74f, 1f, .85f);
-    private static readonly Color Snow = new(.51f, .54f, .58f);
-    private static readonly Color ExtraSnow = new(.83f, .85f, .88f, .85f);
+    internal const float Height = 260f;
+    private static readonly Color Rain = new Color32(51, 158, 255, 255);
+    private static readonly Color Snow = new Color32(214, 220, 227, 255);
+    private static readonly Color ExtraRain = new(Rain.r, Rain.g, Rain.b, .45f);
+    private static readonly Color ExtraSnow = new(Snow.r, Snow.g, Snow.b, .45f);
+    private static readonly Color Gold = new(1f, .85f, .5f);
+    private static readonly Color Outline = new(.06f, .1f, .15f);
+    private readonly bool hasSnow;
     private readonly bool hasExtraRain, hasExtraSnow;
 
     // Keep the matched ordinary trajectory. Storms can displace either component.
@@ -86,9 +89,8 @@ internal sealed class Climograph
             day[q] = (float)(warm * 2 / hours);
             night[q] = (float)(cool * 2 / hours);
             var quadrum = QuadrumUtility.QuadrumsInChronologicalOrder[q];
-            labels[q] = quadrum.LabelShort();
-            details[q] = quadrum.Label() + "\n" +
-                "LocalWeather_DayNight".Translate(day[q].ToStringTemperature(), night[q].ToStringTemperature());
+            labels[q] = quadrum.Label();
+            details[q] = labels[q];
             if (year == null)
             {
                 details[q] += "\n\n" + tip;
@@ -100,6 +102,7 @@ internal sealed class Climograph
             var ordinary = year.WithoutEpisodes?[q];
             var bar = new Bar(local, ordinary ?? local);
             bars[q] = bar;
+            hasSnow |= local.Snow > 1e-12;
             hasExtraRain |= local.Rain - bar.SolidRain > 1e-12;
             hasExtraSnow |= local.Snow - bar.SolidSnow > 1e-12;
             details[q] += "\n" + "LocalWeather_ChartShares".Translate(
@@ -156,7 +159,7 @@ internal sealed class Climograph
         }
     }
 
-    internal void Draw(float x, float y, float width, Scale scale, bool showRanges)
+    internal void Draw(float x, float y, float width, Scale scale, bool showRanges, bool showQuarters = true)
     {
         if (scale != lastScale)
         {
@@ -169,21 +172,25 @@ internal sealed class Climograph
         }
         Rect area = new(x, y, width, Height - 5);
         Widgets.DrawBoxSolid(area, new Color(.065f, .085f, .105f));
-        Rect plot = new(x + 48, y + 37, width - 87, 132);
+        Rect plot = new(x + 48, y + 37, width - 87, 150);
         float slot = plot.width / 4;
         float X(int q) => plot.x + (q + .5f) * slot;
         float ShareY(double fraction) => plot.yMax - (float)fraction * 100 * plot.height / (4 * scale.RainStep);
         float Y(float value) => plot.yMax - plot.height * (value - scale.Low) / (4 * scale.Step);
+        bool whiskers = showRanges && Preview.Ranges is { IsFixed: false };
+        int keys = 3 + (hasSnow ? 1 : 0) + (whiskers ? 1 : 0);
         var font = Text.Font;
         var anchor = Text.Anchor;
         try
         {
-            Text.Font = GameFont.Small;
+            Text.Font = width / keys < 78 ? GameFont.Tiny : GameFont.Small;
             Text.Anchor = TextAnchor.MiddleCenter;
             Key(0, Day, "LocalWeather_Day");
             Key(1, Night, "LocalWeather_Night");
             Key(2, Rain, "LocalWeather_RainShare", hasExtraRain ? ExtraRain : null);
-            Key(3, Snow, "LocalWeather_SnowShare", hasExtraSnow ? ExtraSnow : null);
+            if (hasSnow) Key(3, Snow, "LocalWeather_SnowShare", hasExtraSnow ? ExtraSnow : null);
+            if (whiskers) Key(keys - 1, Gold, "LocalWeather_PanelRange");
+            Text.Font = GameFont.Small;
             for (int i = 0; i <= 4; i++)
             {
                 float temp = scale.Low + i * scale.Step;
@@ -196,7 +203,7 @@ internal sealed class Climograph
             {
                 if (bars[q] is { } bar)
                 {
-                    float left = X(q) - slot * .43f;
+                    float left = X(q) - slot * .28f;
                     float rainTop = ShareY(bar.Local.Rain);
                     float rainBase = ShareY(bar.SolidRain);
                     float snowBase = ShareY(bar.Local.Rain + bar.SolidSnow);
@@ -206,68 +213,108 @@ internal sealed class Climograph
                     Fill(left, snowBase, ShareY(bar.Total), ExtraSnow);
                 }
                 else Widgets.Label(new Rect(X(q) - 10, plot.yMax - 23, 20, 20), "?");
-                if (showRanges && Preview.Ranges is { IsFixed: false } year)
-                    Whisker(X(q) + slot * .27f, year[q]);
-                Widgets.Label(new Rect(X(q) - slot / 2, plot.yMax + 3, slot, 22), labels[q]);
+                string label = Text.CalcSize(labels[q]).x <= slot - 3 ? labels[q] :
+                    QuadrumUtility.QuadrumsInChronologicalOrder[q].LabelShort();
+                Widgets.Label(new Rect(X(q) - slot / 2, plot.yMax + 3, slot, 22), label);
             }
             // Keep freezing visible across opaque bars.
             Widgets.DrawBoxSolid(new Rect(plot.x, Y(0), plot.width, 1), new Color(.72f, .85f, .93f));
+            if (showRanges && Preview.Ranges is { IsFixed: false } year)
+                for (int q = 0; q < 4; q++) Whisker(X(q), year[q]);
             Curve(day, Day);
             Curve(night, Night);
-            TooltipHandler.TipRegion(new Rect(x, y, width, plot.y - y), tip);
+            if (hasExtraRain || hasExtraSnow)
+            {
+                if (width < 350) Text.Font = GameFont.Tiny;
+                Swatch(0, Rain, Snow, "LocalWeather_PanelUsual");
+                Swatch(1, ExtraRain, ExtraSnow, "LocalWeather_PanelExtra");
+            }
+            TooltipHandler.TipRegion(new Rect(x, y, width * (whiskers ? keys - 1 : keys) / keys, plot.y - y), tip);
             for (int q = 0; q < 4; q++)
-                TooltipHandler.TipRegion(new Rect(X(q) - slot / 2, plot.y, slot, area.yMax - plot.y), details[q]);
+                TooltipHandler.TipRegion(new Rect(X(q) - slot / 2, plot.y, slot, area.yMax - plot.y),
+                    showQuarters ? details[q] : tip);
         }
         finally { Text.Anchor = anchor; Text.Font = font; }
 
         void Fill(float left, float bottom, float top, Color color)
         {
             if (bottom > top)
-                Widgets.DrawBoxSolid(new Rect(left, top, slot * .36f, bottom - top), color);
+                Widgets.DrawBoxSolid(new Rect(left, top, slot * .56f, bottom - top), color);
         }
 
         void Whisker(float center, QuadrumTemperatureRange r)
         {
-            Color gold = new(.96f, .78f, .34f), pale = new(1f, .94f, .75f);
+            Color pale = new(1f, .94f, .75f);
             float top = Y(r.OrdinaryHigh), bottom = Y(r.OrdinaryLow);
             if (r.HeatHigh is float hot) Segment(Y(hot), top, pale);
             if (r.ColdLow is float cold) Segment(bottom, Y(cold), pale);
-            Segment(top, bottom, gold);
+            Segment(top, bottom, Gold);
 
             void Segment(float a, float b, Color color)
             {
+                Widgets.DrawBoxSolid(new Rect(center - 2, a, 4, b - a), Outline);
+                Widgets.DrawBoxSolid(new Rect(center - 7, a - 2, 14, 4), Outline);
+                Widgets.DrawBoxSolid(new Rect(center - 7, b - 2, 14, 4), Outline);
                 Widgets.DrawBoxSolid(new Rect(center - 1, a, 2, b - a), color);
-                Widgets.DrawBoxSolid(new Rect(center - 4, a - 1, 8, 2), color);
-                Widgets.DrawBoxSolid(new Rect(center - 4, b - 1, 8, 2), color);
+                Widgets.DrawBoxSolid(new Rect(center - 6, a - 1, 12, 2), color);
+                Widgets.DrawBoxSolid(new Rect(center - 6, b - 1, 12, 2), color);
             }
         }
 
         void Key(int index, Color color, string key, Color? extra = null)
         {
-            float center = x + (index + .5f) * width / 4;
-            Vector2 symbol = new(center - 23, y + 14);
-            if (index >= 2)
+            float cell = width / keys;
+            float left = x + index * cell;
+            float mid = y + 16;
+            if (index < 2)
             {
-                float cap = extra.HasValue ? 4 : 0;
-                if (extra is Color tint)
-                    Widgets.DrawBoxSolid(new Rect(symbol.x - 7, symbol.y - 7, 14, cap), tint);
-                Widgets.DrawBoxSolid(new Rect(symbol.x - 7, symbol.y - 7 + cap, 14, 14 - cap), color);
+                Widgets.DrawBoxSolid(new Rect(left + 4, mid - 1, 20, 2), color);
+                Marker(new Vector2(left + 14, mid), 4, color);
+            }
+            else if (color == Gold)
+            {
+                Widgets.DrawBoxSolid(new Rect(left + 13, mid - 7, 2, 14), color);
+                Widgets.DrawBoxSolid(new Rect(left + 9, mid - 8, 10, 2), color);
+                Widgets.DrawBoxSolid(new Rect(left + 9, mid + 6, 10, 2), color);
+                TooltipHandler.TipRegion(new Rect(left, y, cell, 30), "LocalWeather_RangeExplanation".Translate());
             }
             else
             {
-                Widgets.DrawBoxSolid(new Rect(symbol.x - 16, symbol.y - 1, 32, 2), color);
-                Marker(symbol, 6, color);
+                float cap = extra.HasValue ? 6 : 0;
+                if (extra is Color tint)
+                    Widgets.DrawBoxSolid(new Rect(left + 7, mid - 7, 14, cap), tint);
+                Widgets.DrawBoxSolid(new Rect(left + 7, mid - 7 + cap, 14, 14 - cap), color);
             }
-            Widgets.Label(new Rect(center - 10, y + 3, 58, 22), key.Translate());
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(new Rect(left + 26, y, cell - 26, 32), key.Translate());
+            Text.Anchor = TextAnchor.MiddleCenter;
+        }
+
+        void Swatch(int index, Color rain, Color snow, string key)
+        {
+            string label = key.Translate();
+            float cell = width / 2;
+            float left = x + index * cell + Math.Max(0, (cell - Text.CalcSize(label).x - 28) / 2);
+            Widgets.DrawBoxSolid(new Rect(left, y + 229, 10, 12), rain);
+            if (hasSnow) Widgets.DrawBoxSolid(new Rect(left + 11, y + 229, 10, 12), snow);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(new Rect(left + 27, y + 215, x + (index + 1) * cell - left - 27, 40), label);
+            Text.Anchor = TextAnchor.MiddleCenter;
         }
 
         void Curve(float[] values, Color color)
         {
+            for (int q = 1; q < 4; q++)
+            {
+                Vector2 a = new(X(q - 1), Y(values[q - 1])), b = new(X(q), Y(values[q]));
+                Widgets.DrawLine(a, b, Outline, 4);
+                Widgets.DrawLine(a, b, color, 2);
+            }
             for (int q = 0; q < 4; q++)
             {
                 Vector2 point = new(X(q), Y(values[q]));
-                if (q > 0) Widgets.DrawLine(new Vector2(X(q - 1), Y(values[q - 1])), point, color, 2);
-                Marker(point, 3.5f, color);
+                Marker(point, 4.2f, Outline);
+                Marker(point, 3.2f, color);
             }
         }
     }

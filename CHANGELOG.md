@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 20 December 2026 · The Weather tab now puts the chart above two rows of local weather icons. Typical daytime temperatures replace the detailed tables. Whiskers and markers line up with the bars. Solid blue and light grey show usual rain and snow, with translucent extensions for extra precipitation from storms. Release build and English XML passed. In-game review is pending.
+
 - 19 December 2026 · Pinned forecasts now line up. Chart tooltips include day and night temperatures in the selected units. The outlook shows interruptions on loaded maps and drops seasonal typhoon guidance when disabled. Release build and one windowed review passed across Celsius, Fahrenheit and Kelvin.
 
 - 19 December 2026 · Rain estimates now include typhoons. The HUD respects information access, storm stripes yield to competing weather mods and the eye closes as trailing rain ends. Restarting a heavy band preserves flooding without repeating its colony warning. Release build and both windowed site 7 checks passed in one scenario.

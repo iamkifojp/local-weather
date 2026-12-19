@@ -118,7 +118,7 @@ public static partial class LandingAndWeatherSteps
                     for (int q = 0; q < 4; q++)
                     {
                         var (day, night, _) = chart.Values(q);
-                        ctx.Assert(tips[q].Contains(Unit(day, "F1")) && tips[q].Contains(Unit(night, "F1")), tips[q]);
+                        ctx.Assert(!tips[q].Contains(Unit(day, "F1")) && !tips[q].Contains(Unit(night, "F1")), tips[q]);
                         var r = chart.Preview.Ranges!.Value[q];
                         ctx.Assert(chart.Preview.Summary.Contains(Unit(r.OrdinaryLow, "F1")) &&
                             chart.Preview.Summary.Contains(Unit(r.OrdinaryHigh, "F1")), chart.Preview.Summary);

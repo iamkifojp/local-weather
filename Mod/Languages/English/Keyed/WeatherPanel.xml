@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LocalWeather_PanelCoast>Coast</LocalWeather_PanelCoast>
+  <LocalWeather_PanelRange>Range</LocalWeather_PanelRange>
+  <LocalWeather_PanelUsual>Usual amount</LocalWeather_PanelUsual>
+  <LocalWeather_PanelExtra>Extra from storms</LocalWeather_PanelExtra>
+  <LocalWeather_PanelAcross>{0} to {1}</LocalWeather_PanelAcross>
+  <LocalWeather_PanelBetween>{0}–{1}</LocalWeather_PanelBetween>
+  <LocalWeather_PanelDays>Typical days</LocalWeather_PanelDays>
+  <LocalWeather_PanelCoolNights>Cooler nights</LocalWeather_PanelCoolNights>
+  <LocalWeather_PanelCooler>About {0} cooler</LocalWeather_PanelCooler>
+  <LocalWeather_PanelFreezes>Freezing weather</LocalWeather_PanelFreezes>
+  <LocalWeather_PanelEvenDay>Even during the day</LocalWeather_PanelEvenDay>
+  <LocalWeather_PanelHeat>Hot days</LocalWeather_PanelHeat>
+  <LocalWeather_PanelHotDays>In warmer months</LocalWeather_PanelHotDays>
+  <LocalWeather_PanelCoolDays>Cool days</LocalWeather_PanelCoolDays>
+  <LocalWeather_PanelShortSummer>Even in summer</LocalWeather_PanelShortSummer>
+
+  <LocalWeather_PanelRain>Rain</LocalWeather_PanelRain>
+  <LocalWeather_PanelRare>Very rare</LocalWeather_PanelRare>
+  <LocalWeather_PanelFifth>About a fifth of the time</LocalWeather_PanelFifth>
+  <LocalWeather_PanelQuarter>About a quarter of the time</LocalWeather_PanelQuarter>
+  <LocalWeather_PanelThird>A third of the time</LocalWeather_PanelThird>
+  <LocalWeather_PanelPercent>About {0}% of the time</LocalWeather_PanelPercent>
+  <LocalWeather_PanelUnavailable>No estimate</LocalWeather_PanelUnavailable>
+  <LocalWeather_PanelUncertain>Yearly average uncertain</LocalWeather_PanelUncertain>
+  <LocalWeather_PanelWetSummer>Wetter summers</LocalWeather_PanelWetSummer>
+  <LocalWeather_PanelDryWinter>Drier winters</LocalWeather_PanelDryWinter>
+
+  <LocalWeather_PanelWind0>Northerly wind</LocalWeather_PanelWind0>
+  <LocalWeather_PanelWind1>Northeast wind</LocalWeather_PanelWind1>
+  <LocalWeather_PanelWind2>Easterly wind</LocalWeather_PanelWind2>
+  <LocalWeather_PanelWind3>Southeast wind</LocalWeather_PanelWind3>
+  <LocalWeather_PanelWind4>Southerly wind</LocalWeather_PanelWind4>
+  <LocalWeather_PanelWind5>Southwest wind</LocalWeather_PanelWind5>
+  <LocalWeather_PanelWind6>Westerly wind</LocalWeather_PanelWind6>
+  <LocalWeather_PanelWind7>Northwest wind</LocalWeather_PanelWind7>
+  <LocalWeather_PanelPrevailing>Usual direction</LocalWeather_PanelPrevailing>
+  <LocalWeather_PanelLand>Over land</LocalWeather_PanelLand>
+  <LocalWeather_PanelOffSea>From the sea</LocalWeather_PanelOffSea>
+  <LocalWeather_PanelSummerWind>Summer winds</LocalWeather_PanelSummerWind>
+  <LocalWeather_PanelWinterWind>Winter winds</LocalWeather_PanelWinterWind>
+  <LocalWeather_PanelStronger>Slightly stronger</LocalWeather_PanelStronger>
+
+  <LocalWeather_PanelLongRain>Long rains</LocalWeather_PanelLongRain>
+  <LocalWeather_PanelSeaRain>Can blow in from the sea</LocalWeather_PanelSeaRain>
+  <LocalWeather_PanelHeavySnow>Heavy snow</LocalWeather_PanelHeavySnow>
+  <LocalWeather_PanelColdMonths>In colder months</LocalWeather_PanelColdMonths>
+  <LocalWeather_PanelThunder>Thunderstorms</LocalWeather_PanelThunder>
+  <LocalWeather_PanelAllYear>Afternoons year-round</LocalWeather_PanelAllYear>
+  <LocalWeather_PanelHumid>On humid afternoons</LocalWeather_PanelHumid>
+  <LocalWeather_PanelTyphoons>Typhoons</LocalWeather_PanelTyphoons>
+  <LocalWeather_PanelSummerRisk>Possible in summer</LocalWeather_PanelSummerRisk>
+  <LocalWeather_PanelBlizzards>Blizzards</LocalWeather_PanelBlizzards>
+  <LocalWeather_PanelWinterRisk>Possible in winter</LocalWeather_PanelWinterRisk>
+  <LocalWeather_PanelMonsoon>Monsoon rain</LocalWeather_PanelMonsoon>
+  <LocalWeather_PanelDaysOfRain>Can last for days</LocalWeather_PanelDaysOfRain>
+  <LocalWeather_PanelDust>Dust storms</LocalWeather_PanelDust>
+  <LocalWeather_PanelBlowIn>Can blow in</LocalWeather_PanelBlowIn>
+  <LocalWeather_PanelLightning>Dry lightning</LocalWeather_PanelLightning>
+  <LocalWeather_PanelFires>Can start fires</LocalWeather_PanelFires>
+  <LocalWeather_PanelSnow>Snow showers</LocalWeather_PanelSnow>
+  <LocalWeather_PanelColdWeather>In cold weather</LocalWeather_PanelColdWeather>
+  <LocalWeather_PanelEvenings>On summer evenings</LocalWeather_PanelEvenings>
+  <LocalWeather_PanelClear>Clear spells</LocalWeather_PanelClear>
+  <LocalWeather_PanelClearSpells>Can last for days</LocalWeather_PanelClearSpells>
+</LanguageData>
