@@ -4124,6 +4124,14 @@ The Weather tab outlook at `2c78ab3` is in place. [TyphoonNotice](src/Game/Typho
 
 Passed `git diff --check`, `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` with 0 warnings and errors after adding a missing namespace import. Windowed `zsh .local/11a/run.sh 'all-dlcs|@typhoon-alerts|0'` [passed 1/1](.local/11a/pickle/pickle-95em22on/pickle-reports/summary.json), no skips or flakes, game exit 0. [One scenario](tests/Pickle.Steps/TyphoonAlertSteps.cs) on development coast 3331 checked discovery, priority, signs, obscured weather, timing, target, settings and grace. No broader scenarios. Actual click, bell, pulse, multi-colony layout, short notice and reload were not inspected. Next implement the sunset tint and check glow and solar output. Gate G remains open.
 
+#### 11i-2 · Red sunset · 19 December 2026 · Codex
+
+Following the alerts at `8c4ce3f`, [TyphoonNotice](src/Game/TyphoonNotice.cs) locates the local daylight crossing within the sunset sign and fades the colour over half an hour either side, limited by the hint window. [StormSkyPatch](src/Patches/StormSkyPatch.cs) blends only sky and shadow RGB. Storm colors off retains the sign.
+
+[Focused check](tests/Pickle.Steps/TyphoonSunsetSteps.cs) on the all-DLC development coast 3331, Balanced, clear weather and a real passage. At tick 12644241 the [ordinary](.local/11i/sunset/ordinary.png) and [red](.local/11i/sunset/red.png) captures show the same view and unroofed panel. Glow 0.5999021 and output 1019.83356 W in both. All 2,501 paired ticks matched exactly for glow and power. Colour differed on 2,499 ticks and matched at both ends.
+
+`/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` clean. Windowed `zsh .local/11a/run.sh 'all-dlcs|@typhoon-sunset|0'` first stopped at the capture time guard (`pickle-ijvf1hnj`, fast mode advanced despite pause). Froze simulation ticks in the test only during capture. [Second run](.local/11a/pickle/pickle-kj0ek1i7/stdout.log) passed 1/1, no skips or flakes, exit 0. No other scenarios or crop checks. Next review the comparison with the owner and address outstanding 11i-1 items before Gate G.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.

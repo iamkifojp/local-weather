@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- 19 December 2026 · [Typhoon alerts](IMPLEMENTATION_PLAN.md#11i-2--typhoon-alerts--19-december-2026--codex) show early signs up to 36 hours ahead. A critical countdown names each threatened colony and the expected strength up to 12 hours before arrival. Release builds, English XML and the focused windowed scenario passed. The sunset sign is text only pending the sky tint.
+- 19 December 2026 · [Red sunsets ahead of typhoons](IMPLEMENTATION_PLAN.md#11i-2--red-sunset--19-december-2026--codex) now fade in and out with the sunset sign. Turning off Storm colors keeps the alert. Release build and paired windowed comparison passed. Sky glow and solar output matched exactly throughout the hour.
+
+- 19 December 2026 · [Typhoon alerts](IMPLEMENTATION_PLAN.md#11i-2--typhoon-alerts--19-december-2026--codex) show early signs up to 36 hours ahead. A critical countdown names each threatened colony and the expected strength up to 12 hours before arrival. Release builds, English XML and the focused windowed scenario passed.
 
 - 19 December 2026 · [Weather tab storm outlook](IMPLEMENTATION_PLAN.md#11i-2--storm-section-and-local-outlook--19-december-2026--codex) adds seasonal guidance, the next regional episode through tomorrow, and current or approaching typhoons. Each pinned site uses its own local time. Release build and English XML syntax passed. In-game review is pending.
 

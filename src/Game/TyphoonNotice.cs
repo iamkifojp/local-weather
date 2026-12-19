@@ -22,11 +22,21 @@ internal static class TyphoonNotice
         internal PlanetTile Tile;
         internal long DayStart = long.MinValue, Grace;
         internal bool Coast;
+        internal int Dusk = -Day;
         internal List<TyphoonPass> Passes = [];
     }
 
-    internal static (TyphoonPass? Warning, TyphoonSigns Signs) Read(Map map)
+    internal static (TyphoonPass? Warning, TyphoonSigns Signs) Read(Map map) => Read(map, out _);
+
+    internal static float SunsetWeight(Map map)
     {
+        Read(map, out float weight);
+        return weight;
+    }
+
+    private static (TyphoonPass? Warning, TyphoonSigns Signs) Read(Map map, out float weight)
+    {
+        weight = 0f;
         if (!ScheduledWeather.IsActive || !ScheduledWeather.TyphoonTrial || map.Disposed ||
             !map.IsPlayerHome || map.IsPocketMap || !map.Tile.Layer.IsRootSurface)
             return default;
@@ -37,6 +47,7 @@ internal static class TyphoonNotice
         var dates = Calendars.GetOrCreateValue(map);
         if (dates.DayStart != start || dates.Tile != map.Tile || dates.Grace != grace)
         {
+            dates.Dusk = -Day;
             dates.Tile = map.Tile;
             dates.DayStart = start;
             dates.Grace = grace;
@@ -45,13 +56,39 @@ internal static class TyphoonNotice
                 TileTyphoons.Reaching(map.Tile, start, start + Day + HintLead);
         }
 
+        if (dates.Passes.Count == 0) return default;
         var outlook = TyphoonSchedule.Outlook(dates.Passes, now);
         if (outlook.Next is { } next) return (next, TyphoonSigns.None);
         if (outlook.Current != null) return default;
         foreach (var p in dates.Passes)
             if (now >= p.Formed && now >= p.Arrival - HintLead && now < p.Warning)
-                return (null, VisibleSigns(map, dates.Coast, now));
+            {
+                var signs = VisibleSigns(map, dates.Coast, now);
+                if ((signs & TyphoonSigns.Sunset) != 0)
+                {
+                    // The sign already brackets dusk. Locate the crossing once, then fade
+                    // on both sides, shortening the fade if the hint itself starts or ends.
+                    if (Math.Abs((long)now - dates.Dusk) > Hour / 2)
+                        dates.Dusk = FindDusk(map, now);
+                    long edge = Math.Min(now - Math.Max(p.Formed, p.Arrival - HintLead), p.Warning - now);
+                    float t = Math.Min(edge, Hour / 2 - Math.Abs(now - dates.Dusk)) / (Hour / 2f);
+                    weight = t * t * (3f - 2f * t);
+                }
+                return (null, signs);
+            }
         return default;
+    }
+
+    private static int FindDusk(Map map, int now)
+    {
+        int day = now - Hour / 2, night = now + Hour / 2;
+        while (night - day > 1)
+        {
+            int mid = day + (night - day) / 2;
+            if (GenCelestial.IsDaytime(GenCelestial.CelestialSunGlow(map, mid))) day = mid;
+            else night = mid;
+        }
+        return night;
     }
 
     private static bool BesideOcean(PlanetTile tile)

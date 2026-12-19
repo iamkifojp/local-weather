@@ -203,6 +203,15 @@ internal static class StormSkyPatch
                 __result.lightsourceShineSize *= sample.LampShineSize;
             }
 
+            // A red sunset is a visual warning only. Keep alpha, glow and lamp settings intact.
+            if (StormPresentationState.VisualTrialEnabled && UnityData.IsInMainThread &&
+                Current.ProgramState == ProgramState.Playing && ScheduledWeather.TyphoonTrial &&
+                TyphoonNotice.SunsetWeight(map) is > 0f and var sunset)
+            {
+                __result.colors.sky = BlendRgb(__result.colors.sky, new Rgb(1f, .24f, .19f), .68f * sunset);
+                __result.colors.shadow = BlendRgb(__result.colors.shadow, new Rgb(.69f, .34f, .38f), .45f * sunset);
+            }
+
             if (sample.OverlayDensityBoost > 1f)
             {
                 Color ov = __result.colors.overlay;
