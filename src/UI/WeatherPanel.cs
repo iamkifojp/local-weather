@@ -127,6 +127,9 @@ internal sealed class WeatherPanel
         }
         if (count == 0) return 0;
         float cell = width / 3;
+        const float iconSize = 40f, gap = 1f;
+        Span<float> titles = stackalloc float[3];
+        Span<float> captions = stackalloc float[3];
         var anchor = Text.Anchor;
         float top = y;
         try
@@ -135,24 +138,27 @@ internal sealed class WeatherPanel
             for (int row = 0; row < count; row += 3)
             {
                 int end = Math.Min(row + 3, count);
-                float title = 20, caption = 38;
+                float h = 110f;
                 for (int i = row; i < end; i++)
                 {
-                    title = Math.Max(title, Text.CalcHeight(visible[i].Title, cell - 6));
-                    caption = Math.Max(caption, Text.CalcHeight(visible[i].Caption, cell - 6));
+                    int col = i - row;
+                    titles[col] = Text.CalcHeight(visible[i].Title, cell - 6);
+                    captions[col] = Text.CalcHeight(visible[i].Caption, cell - 6);
+                    h = Math.Max(h, iconSize + gap + titles[col] + captions[col] + 10f);
                 }
-                float h = 52 + title + caption;
                 Widgets.DrawBoxSolid(new Rect(x, y, width, h), new Color(.12f, .16f, .19f));
                 for (int i = row; i < end; i++)
                 {
                     float left = x + (i - row) * cell;
                     var card = visible[i];
                     if (i > row) Widgets.DrawBoxSolid(new Rect(left, y + 10, 1, h - 20), new Color(.23f, .29f, .33f));
-                    GUI.DrawTexture(new Rect(left + (cell - 40) / 2, y + 4, 40, 40), card.Icon);
-                    Widgets.Label(new Rect(left + 3, y + 45, cell - 6, title), card.Title);
-                    Text.Anchor = TextAnchor.UpperCenter;
-                    Widgets.Label(new Rect(left + 3, y + 45 + title, cell - 6, caption), card.Caption);
-                    Text.Anchor = TextAnchor.MiddleCenter;
+                    // Center each group independently when only one caption wraps.
+                    float title = titles[i - row], caption = captions[i - row];
+                    float iconY = y + (h - iconSize - gap - title - caption) / 2;
+                    float titleY = iconY + iconSize + gap;
+                    GUI.DrawTexture(new Rect(left + (cell - iconSize) / 2, iconY, iconSize, iconSize), card.Icon);
+                    Widgets.Label(new Rect(left + 3, titleY, cell - 6, title), card.Title);
+                    Widgets.Label(new Rect(left + 3, titleY + title, cell - 6, caption), card.Caption);
                     if (card.Section == Storms && climateTip.Length > 0)
                         TooltipHandler.TipRegion(new Rect(left, y, cell, h), climateTip);
                 }

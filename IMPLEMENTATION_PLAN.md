@@ -4169,6 +4169,8 @@ Owner approved the [rainforest layout](.local/11i/panel/rainforest.png), [other 
 
 UI-only verification passed. `xmllint --noout Mod/Languages/English/Keyed/{WeatherPanel,LocalWeather}.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` (zero warnings and errors). No game launch or scenarios. Prior captures show the old tab. Gate G remains open for visual review of the redesigned tab and pinned layout, followed by Antigravity review.
 
+**11i-2 · Card alignment · 20 December 2026.** Owner reviewed the windowed [forest comparison](.local/11i/forest-pin/weather-tab.png) (`pickle-7jgpq902`) and [single shrubland site](.local/11i/arid-single/weather-tab.png) (`pickle-tqi85hp0`) at 125% in Celsius. Pinning and independent scales accepted. The icons were horizontally centered but fixed top padding left excess space under short captions. WeatherPanel now centers each icon and its two labels together using measured text heights. `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with zero warnings or errors. Layout only. Both captures predate the adjustment. No new game launch.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.
