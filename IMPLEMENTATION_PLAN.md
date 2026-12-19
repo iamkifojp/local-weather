@@ -2211,7 +2211,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11f | Claude → Antigravity | **[Measured](#flooding-11f) · [Reviewed](#review-11f) · [Gate D approved](#gate-d-storms) · 19 December 2026.** Scope: `StormFlood.cs`, `StormSchedule.cs`, `RiverFlood.cs`, `RiverFloodPatch.cs`, `StormStagePatch.cs`, `LocalWeatherMod.cs`, climate and Pickle flood tests, `docs/STORM_FLOODING.md`. Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | **[Reviewed and revised](#review-11g1) · 19 December.** Scope `src/Climate/{StormSchedule,TyphoonSchedule}.cs`, `src/Game/TileTyphoons.cs`, targeted climate and Pickle checks, docs. Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
 | 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · [Reviewed](#review-11g2) · [Fixed](#fixes-11g2) · 19 December 2026.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
-| 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed, fixes open](#review-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Owner reviews screenshots & choices before 11h freeze. |
+| 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed, fixes with Antigravity](#review-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Owner reviews screenshots & choices before 11h freeze. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
 | 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
 | 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon swells hint and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
@@ -3739,7 +3739,14 @@ About half of typhoon cores (45–66%) now bring at least one tornado, against a
 
 **Earlier groups.** 01–10, 12 and 11a–11g-2 have no open blocker. No open pull requests. Carried: Windows to the release check, the double torrential rain letter and the world map notes to 11i.
 
-**Next.** Fix 1–7, then the owner decides burst counts, supercell chance and very small maps before 11h.
+**Next · Antigravity.** The owner sent fixes 1–7 back to Antigravity on 19 December 2026. Work on `main`, change tests and docs only, and keep the trials off by default. If a fix needs a mod code change, report it first.
+- Test a supercell spawning on its own at the squall hour, and supercells steering on a small-hills map with rock.
+- Run a control without a tornado beside every damage trial, and test a full typhoon core with all its bursts.
+- For groups 4–6, keep the storm active while measuring, add runs without the storm or heat wave, and compare fires at ordinary and added thunder rates.
+- Run two windowed scenarios: `@typhoon-tornado` and `combined-hazards.feature`. Rerun a failure at most once without a targeted fix. No full suite and no holdout world.
+- Correct the text, record run IDs and verdicts as saved in `summary.json`, commit, and hand back to Claude for review.
+
+The owner then decides burst counts, supercell chance and very small maps. Do not start 11h before that.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned
