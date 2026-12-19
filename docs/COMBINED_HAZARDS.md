@@ -26,7 +26,7 @@ Implemented statelessly in RimWorld's saved `Tornado.direction` field (zero new 
 - **Typhoon T2 sweep (`pickle-yjvq39g7`):** `center over mountain = 0` across `187,044` swept points on a `48%` mountain map (`24/24` spawned, `shortLived(<500) = 0`, `headingBad = 0`, `own-disk mountain ticks = 448`, vanilla control spent `4,000` ticks over mountain).
 - **Supercell live auto-spawn & SmallHills steering (`pickle-yjvq39g7`):** `SupercellPotential(mountainMap) == 0.0`. On `SmallHills` mid-latitude tile `91260` (`rock = 5.9%`, `potential = 0.750`), a `T3` supercell auto-spawned on its own at the squall hour (`EpisodeStart + 1 h`), faded cleanly when the squall ended, and across a `12`-supercell (`6 T2 / 6 T3`) steering sweep logged `center over mountain = 0`, `own-disk mountain ticks = 11`, `headingBad = 0` across `215,444` swept points.
 
-**How often tornadoes come** (calculated from saved worlds before live weather vetoes, from [11g-3 review](IMPLEMENTATION_PLAN.md#review-11g3)):
+**How often tornadoes come** (calculated from saved worlds before live weather vetoes, from [11g-3 review](../IMPLEMENTATION_PLAN.md#review-11g3)):
 
 | Type | Where | How often |
 |---|---|---|
@@ -138,7 +138,7 @@ Paired-seed comparison using rates from [STORM_SCHEDULE.md#storm-thunder](STORM_
 | `7` | `RainyThunderstorm` (added, `+2`) | `26` | `267` | `19` | `20/120` (`+12`) | `28/60` (`+1`) |
 | `5` | `DryThunderstorm` (dry control) | `14` | `40` | `4` | **`120/120`** | **`65/65`** |
 
-Rain extinguishes fires heavily compared to the dry control (total loss at `14` strikes). Added rainy-season strikes burned more fuel on Site `2` (`+17` stacks, `−6` walls due to fire-spread/rain timing RNG) and more walls on Site `7` (`+12` walls, `+1` stack).
+Rain cuts fire losses heavily compared to the dry control (total loss at `14` strikes). The wet arms show no clear trend: at Site `2` added thunder burned more fuel but fewer walls, and at Site `7` two more strikes gave more burned walls, so chance outweighs the strike count here. Every strike was aimed at one open `7×7` shed. In play the extra 8–12 strikes a year fall on random unroofed cells of the whole map, about `0.3` a year on an area the size of the tornado test base (`46×32` on a `250×250` map). Site `7` used `+2` strikes, not its full `+8` a year.
 
 ## 3. Owner Decisions Before 11h Freeze
 
