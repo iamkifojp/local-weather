@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · When two typhoons in the dormant trial [meet](docs/TYPHOON_OUTLOOK.md), the stronger one now cancels the weaker. The 13,820 climate checks and the windowed typhoon outlook scenario passed. Ordinary play is unchanged.
+
 - 19 December 2026 · Typhoons in the dormant trial no longer [form within 1,500 km of another](docs/TYPHOON_OUTLOOK.md), and their weather now arrives with the centre. On the world map the stripes are more see-through and a moving round hole marks the eye. The 13,820 climate checks and three windowed typhoon scenarios passed. Ordinary play is unchanged.
 
 - 19 December 2026 · Typhoons in the dormant trial now [build slowly over warm open sea](docs/TYPHOON_OUTLOOK.md), needing about two days before they bring a gale and torrential rain. Their width follows their power, warnings never come before the storm exists, and pink stripes can show one and its next 6 hours on the world map. Our own storms can bring torrential rain to temperate forest. The 13,820 climate checks and three windowed typhoon scenarios passed. Ordinary play is unchanged.

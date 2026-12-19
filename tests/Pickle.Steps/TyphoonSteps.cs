@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using LocalWeatherReleaseChecks;
@@ -50,6 +51,7 @@ public static partial class StormScheduleSteps
         ctx.Require(UnityData.IsInMainThread, "Typhoon queries require the game thread");
         ctx.Assert(otherPlan.SequenceEqual(TileTyphoons.Between(MapAt(otherTile).Tile, First, Last)) &&
             coastPlan.SequenceEqual(TileTyphoons.Between(MapAt(Coast).Tile, First, Last)), "Calendar changed on reload");
+        NoTwoStormsStayTogether(ctx);
         var p = coastPlan[0];
         foreach (long tick in new[] { p.Warning - 1, p.Warning, p.Arrival, p.Departure - 1, p.Departure, p.Warning })
             ctx.Assert(TileTyphoons.Outlook(new(Coast), tick) == TyphoonSchedule.Outlook([.. coastPlan], tick),
@@ -102,6 +104,11 @@ public static partial class StormScheduleSteps
         var kept = TyphoonSchedule.Spaced([At(5, 6, -175), At(4, 1, -160), At(3, .5, -170), track], []).Select(t => t.Id).ToList();
         ctx.Assert(kept.SequenceEqual([1UL, 4UL, 5UL]) && TyphoonSchedule.Spaced([At(3, .5, -170)], [track]).Count == 0,
             $"Storms formed too close together: {string.Join(" ", kept)}");
+        // Where two meet, the weaker (younger) dies there. Equals go by ID, and a dead storm ends no other.
+        List<TyphoonTrack> crowd = [At(1, 0, -175), At(2, .5, -170), At(3, 1, -164), At(9, 20, -175), At(8, 20, -170)];
+        var met = TyphoonSchedule.Met(crowd);
+        ctx.Assert(string.Join(" ", met.Select((s, i) => s == crowd[i] ? "on" : "ends")) == "on ends on ends on" &&
+            met[1].CentreAt(track.Start + Day) == null && met[1].Id == 2, $"Wrong storms ended: {string.Join(" ", met.Select((s, i) => s == crowd[i] ? "on" : "ends"))}");
         // A small warm sea shut in by land never forms one.
         TyphoonSurface lagoon = new(.29);
         for (int x = -10; x <= 10; x++)
@@ -177,5 +184,27 @@ var plain = hit with { Eye = false };
         }
         Log.Message($"[Typhoon] belt {low}-{high} sites {count} autumn totals over 20 years: fronts {fronts}, hits {hits}, wet {wet}h, added {added}h, overlap {overlap}h");
         ctx.Assert(count > 0 && (low < 30 || hits > 0), $"No temperate coverage {low}");
+    }
+
+    /// <summary>Over 40 years of the real calendar, living centres stay apart, and only the weaker of a meeting pair ends.</summary>
+    private static void NoTwoStormsStayTogether(PickleContext ctx)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var storms = Enumerable.Range(0, 40).SelectMany(y => TileTyphoons.FormedIn(y)).OrderBy(s => s.Start).ToList();
+        long took = watch.ElapsedMilliseconds;
+        int ended = 0;
+        for (int i = 0; i < storms.Count; i++)
+            for (int j = i + 1; j < storms.Count && storms[j].Start < storms[i].Start + 5 * Day; j++)
+                for (long t = (storms[j].Start / Hour + 1) * Hour; storms[i].CentreAt(t - 1) is { } a && storms[j].CentreAt(t - 1) is { } b; t += Hour)
+                {
+                    bool close = TyphoonSchedule.Degrees(a.Longitude, a.Belt, b.Longitude, b.Belt) < TyphoonSchedule.Meeting;
+                    bool first = storms[i].CentreAt(t) != null, second = storms[j].CentreAt(t) != null;
+                    if (!close) continue;
+                    ctx.Assert(first != second && (first ? a.Strength >= b.Strength : b.Strength >= a.Strength),
+                        $"Storms {storms[i].Id} and {storms[j].Id} stayed together or the stronger one ended");
+                    ended++;
+                }
+        Log.Message($"[Typhoon meetings] {storms.Count} storms in 40 years, {ended} ended by a stronger one, calendar {took} ms");
+        ctx.Assert(ended > 0, "No storms met in 40 years");
     }
 }

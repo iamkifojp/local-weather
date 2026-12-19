@@ -45,8 +45,12 @@ internal static class TileTyphoons
 
     /// <summary>One storm by its ID and formation date, or null.</summary>
     internal static TyphoonTrack? Track(ulong id, long formed) =>
+        FormedIn(FloorDiv(formed, TyphoonSchedule.Year)).Find(t => t.Id == id);
+
+    /// <summary>Every storm that forms on the surface in a year. The list is shared, so don't change it.</summary>
+    internal static List<TyphoonTrack> FormedIn(long year) =>
         TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)
-            ? CalendarFor(world, surface).Tracks(world.info.Seed, FloorDiv(formed, TyphoonSchedule.Year)).Find(t => t.Id == id) : null;
+            ? CalendarFor(world, surface).Tracks(world.info.Seed, year) : [];
 
     /// <summary>
     /// Every tile, sea included, in the rain of a storm that has already formed, now or within the time ahead. Core
@@ -124,7 +128,7 @@ internal static class TileTyphoons
         private readonly float[]? summer = PlanetsmithClimateCache.SummerMaximumTemperature;
         private readonly float[]? winter = PlanetsmithClimateCache.WinterMinimumTemperature;
         private readonly Source?[] sources = new Source[144];
-        private readonly Dictionary<long, List<TyphoonTrack>> years = [];
+        private readonly Dictionary<long, List<TyphoonTrack>> years = [], spaced = [];
         private readonly TyphoonSurface map;
         // For the world map only, filled when it is first drawn.
         private (float Longitude, float Belt, float Inland)[]? tiles;
@@ -195,9 +199,21 @@ internal static class TileTyphoons
         internal List<TyphoonTrack> Tracks(int seed, long year)
         {
             if (years.TryGetValue(year, out var tracks)) return tracks;
-            tracks = TyphoonSchedule.Spaced(Rolled(seed, year, 0), Rolled(seed, year - 1, 59 - (int)TyphoonTrack.Days));
+            // A storm can meet one from the year before or after, so all three years are settled together.
+            var own = Spaced(seed, year);
+            var all = TyphoonSchedule.Met([.. own, .. Spaced(seed, year - 1), .. Spaced(seed, year + 1)]);
+            tracks = all.GetRange(0, own.Count);
             if (years.Count >= 32) years.Clear();
             years.Add(year, tracks);
+            return tracks;
+        }
+
+        private List<TyphoonTrack> Spaced(int seed, long year)
+        {
+            if (spaced.TryGetValue(year, out var tracks)) return tracks;
+            tracks = TyphoonSchedule.Spaced(Rolled(seed, year, 0), Rolled(seed, year - 1, 59 - (int)TyphoonTrack.Days));
+            if (spaced.Count >= 40) spaced.Clear();
+            spaced.Add(year, tracks);
             return tracks;
         }
 

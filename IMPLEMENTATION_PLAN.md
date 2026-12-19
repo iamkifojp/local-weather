@@ -3608,21 +3608,22 @@ All three exited 0 with zero failures, skips or flaky scenarios. Across nine sit
 3. **World map.** See-through pink diagonal stripes show where the storm is and its next 6 hours, denser at the core, with a moving round hole for the eye. The full path stays available for a future weather technology add-on.
 4. **Width.** Grows and shrinks with strength.
 5. **Temperate forest.** Typhoon cores and the strongest rainy-season storms can bring torrential rain there.
-6. **Spacing.** No typhoon forms within 1,500 km of a living one. No Fujiwhara effect.
+6. **Spacing.** No typhoon forms within 1,500 km of a living one. Where two still meet (Claude chose 1,000 km), the stronger cancels the weaker, and equals are settled at random.
 7. **Short notice.** A newborn storm may reach an island with less than 12 hours' warning, because it is still weak.
+8. **Rain look.** Torrential rain stays as Odyssey draws it. Its cloud layer already makes the map hard to see.
 
 Claude added the open-sea rule after a screenshot showed a typhoon born in a lagoon. [New counts, crowding and map details](docs/TYPHOON_OUTLOOK.md#counts-after-slow-growth--19-december-2026).
 
 | Check on the final rules | Run | Passed |
 |---|---|---|
 | Release build and climate runner | | 13,820 |
-| `@typhoon-outlook` | `pickle-dury5sto` | 1/1 |
+| `@typhoon-outlook`, with meeting storms | `pickle-9aodrj73` | 1/1 |
 | `@typhoon-passage`, now on a full planet | `pickle-nm59nm48` | 1/1 |
 | `@typhoon-map`, full Earth-like planet, after the eye was redrawn | `pickle-qui40ipo` | 1/1 |
 
 These ran in a 1600 × 900 window. At 640 × 360 the game logs a "Resolution too small" error that fails any scenario. Not rerun since: the tornado scenario, the other storm scenarios, and a torrential rainy-season storm in temperate forest.
 
-**Open before Gate E.** The owner reviews the rain clips.
+**Open before Gate E.** The owner has reviewed the rain clips. `@typhoon-passage` and `@typhoon-map` last ran before the rule for meeting storms, which changes about 0.3% of storms.
 
 **For Antigravity.** Review this work and the 11g-1 revision (`46f17bc`, `3046339`), which still has no independent review. Look hardest at the first-8-days rule (`TileTyphoons.Reaching`) and at two letters arriving for one typhoon.
 

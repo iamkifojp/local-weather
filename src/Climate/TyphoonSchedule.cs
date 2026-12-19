@@ -166,7 +166,8 @@ internal sealed class TyphoonTrack
     internal const double Days = 5;
 
     private readonly double[] strength = new double[Steps + 1];
-    private readonly int last;
+    private int last;
+    private long ends = long.MaxValue;
 
     internal readonly ulong Id;
     internal readonly int Source;
@@ -211,11 +212,27 @@ internal sealed class TyphoonTrack
         return days;
     }
 
+    /// <summary>The same storm, dying out at a tick instead of running its course.</summary>
+    internal TyphoonTrack EndedAt(long tick)
+    {
+        var ended = (TyphoonTrack)MemberwiseClone();
+        double days = Math.Max(0, (double)(tick - Start) / Day), step = 0;
+        foreach (double leg in LegDays)
+        {
+            step += Math.Min(1, days / leg) * LegSteps;
+            days = Math.Max(0, days - leg);
+        }
+        // Rain reaches tiles up to the next step of the track, at most 3 hours on. The centre stops at the tick itself.
+        ended.last = Math.Min(last, (int)Math.Ceiling(step));
+        ended.ends = tick;
+        return ended;
+    }
+
     /// <summary>The storm's centre at a tick, with its strength there. Null before it forms and after it dies.</summary>
     internal (double Longitude, double Belt, double Strength)? CentreAt(long tick)
     {
         double days = (double)(tick - Start) / Day;
-        if (days < 0) return null;
+        if (days < 0 || tick >= ends) return null;
         int leg = 0;
         while (leg < LegDays.Length && days >= LegDays[leg]) days -= LegDays[leg++];
         if (leg == LegDays.Length) return null;
@@ -348,6 +365,41 @@ internal static class TyphoonSchedule
             living.Add(storm);
         }
         return kept;
+    }
+
+    /// <summary>Two storms meet when their centres are this close, 1,000 km.</summary>
+    internal const double Meeting = 9;
+
+    /// <summary>
+    /// Where two storms meet, the weaker one dies out and the stronger goes on unchanged (owner decision). Equal storms
+    /// leave it to their IDs, which are random but never change. Works through the meetings in order of time, so a
+    /// storm that has died cannot end another. The result keeps the order given.
+    /// </summary>
+    internal static List<TyphoonTrack> Met(List<TyphoonTrack> storms)
+    {
+        var order = new List<TyphoonTrack>(storms);
+        order.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Id.CompareTo(b.Id));
+        List<(long Tick, int A, int B)> meetings = [];
+        for (int i = 0; i < order.Count; i++)
+            for (int j = i + 1; j < order.Count && order[j].Start < order[i].Start + (long)(TyphoonTrack.Days * Day); j++)
+                // Whole hours of the calendar, so every list that holds both storms finds the same moment.
+                for (long t = (order[j].Start / Hour + 1) * Hour; order[i].CentreAt(t) is { } a && order[j].CentreAt(t) is { } b; t += Hour)
+                    if (Degrees(a.Longitude, a.Belt, b.Longitude, b.Belt) < Meeting)
+                    {
+                        meetings.Add((t, i, j));
+                        break;
+                    }
+        meetings.Sort();
+        var ended = new Dictionary<ulong, TyphoonTrack>();
+        foreach (var (tick, i, j) in meetings)
+        {
+            var (a, b) = (order[i], order[j]);
+            if (ended.ContainsKey(a.Id) || ended.ContainsKey(b.Id)) continue;
+            double power = a.CentreAt(tick)!.Value.Strength - b.CentreAt(tick)!.Value.Strength;
+            var weaker = power < 0 || power == 0 && a.Id > b.Id ? a : b;
+            ended.Add(weaker.Id, weaker.EndedAt(tick));
+        }
+        return storms.ConvertAll(s => ended.GetValueOrDefault(s.Id, s));
     }
 
     internal static double Degrees(double longitude, double belt, double otherLongitude, double otherBelt)
