@@ -28,7 +28,7 @@ public static class StormFixtureSteps
     private static bool discoverMode;
     private static Dictionary<string, FixtureMetadata>? preReloadMeta;
 
-    private sealed record CandidateInfo(
+    internal sealed record CandidateInfo(
         int TileId,
         float Score,
         string Biome,
@@ -52,7 +52,7 @@ public static class StormFixtureSteps
         float CoastalAnomaly,
         float MonsoonShare);
 
-    private sealed record RoleSelectionReport(
+    internal sealed record RoleSelectionReport(
         string Code,
         string Name,
         int TotalCandidates,
@@ -61,7 +61,7 @@ public static class StormFixtureSteps
         bool ForcedSouth,
         CandidateInfo[] TopCandidates);
 
-    private sealed record SelectionReport(
+    internal sealed record SelectionReport(
         string WorldSeed,
         float Coverage,
         string Profile,
@@ -301,7 +301,7 @@ public static class StormFixtureSteps
             ReadOceanTemps(surface, refOcean, out oceanMeanC, out oceanWinterMinC, out oceanSummerMaxC);
     }
 
-    private static SelectionReport RunDiscovery(PickleContext ctx, string profile, string seed, float coverage)
+    internal static SelectionReport RunDiscovery(PickleContext ctx, string profile, string seed, float coverage)
     {
         PlanetLayer surface = Find.WorldGrid.Surface;
         StormTrack savedTrack = SavedTrack(PlanetsmithClimateCache.StormTrack);
@@ -647,7 +647,7 @@ public static class StormFixtureSteps
                 Rand.PopState();
                 PlanetsmithWorldParameters.Pending = prevSettings;
             }
-        }, startingTileId >= 0 ? "GeneratingMap" : "GeneratingWorld", false, GameAndMapInitExceptionHandlers.ErrorWhileGeneratingMap);
+        }, null, false, GameAndMapInitExceptionHandlers.ErrorWhileGeneratingMap);
 
         if (startingTileId >= 0)
         {
