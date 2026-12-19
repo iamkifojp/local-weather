@@ -87,8 +87,13 @@ internal sealed class Climograph
             night[q] = (float)(cool * 2 / hours);
             var quadrum = QuadrumUtility.QuadrumsInChronologicalOrder[q];
             labels[q] = quadrum.LabelShort();
-            details[q] = tip;
-            if (year == null) continue;
+            details[q] = quadrum.Label() + "\n" +
+                "LocalWeather_DayNight".Translate(day[q].ToStringTemperature(), night[q].ToStringTemperature());
+            if (year == null)
+            {
+                details[q] += "\n\n" + tip;
+                continue;
+            }
 
             // The calibrated chart uses raw shares even in a mostly frozen quadrum.
             var local = year.Local[q];
@@ -97,7 +102,7 @@ internal sealed class Climograph
             bars[q] = bar;
             hasExtraRain |= local.Rain - bar.SolidRain > 1e-12;
             hasExtraSnow |= local.Snow - bar.SolidSnow > 1e-12;
-            details[q] = quadrum.Label() + "\n" + "LocalWeather_ChartShares".Translate(
+            details[q] += "\n" + "LocalWeather_ChartShares".Translate(
                 Share(local.Rain), Share(local.Snow), Share(bar.Total));
             if (ordinary is { } baseline)
                 details[q] += "\n" + "LocalWeather_ChartOrdinary".Translate(Share(baseline.Rain), Share(baseline.Snow));

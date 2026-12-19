@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Pinned forecasts now line up. Chart tooltips include day and night temperatures in the selected units. The outlook shows interruptions on loaded maps and drops seasonal typhoon guidance when disabled. Release build and one windowed review passed across Celsius, Fahrenheit and Kelvin.
+
 - 19 December 2026 · Rain estimates now include typhoons. The HUD respects information access, storm stripes yield to competing weather mods and the eye closes as trailing rain ends. Restarting a heavy band preserves flooding without repeating its colony warning. Release build and both windowed site 7 checks passed in one scenario.
 
 - 19 December 2026 · Softened the red sunset tint by about 18% while keeping the same fade. Release build passed. The owner approved the softer in-game capture.

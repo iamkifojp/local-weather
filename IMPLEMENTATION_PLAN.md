@@ -4149,6 +4149,16 @@ Release build of LocalWeather.Steps and LocalWeather passed with zero warnings o
 
 Gate G remains open. Next review the Weather tab, pins, unit conversions and forecast interruption/expiry for the 11i-2 handoff to Antigravity. No full suite.
 
+#### 11i-2 · Weather tab review · 19 December 2026 · Codex
+
+After `a561d96`, [WeatherTab](src/UI/WeatherTab.cs) aligns the two forecast rows independently of climate text height. [Climograph](src/UI/Climograph.cs) also gives day and night means in quadrum tooltips, including when precipitation is unavailable. [StormPreview](src/UI/StormPreview.cs) checks live stage times and acceptance on a loaded map before describing a passage. A blocked stage replaces the dated outlook until clearance. Typhoons off removes the seasonal typhoon line. No new save fields, letters or weather changes.
+
+[Focused review](tests/Pickle.Steps/WeatherOutlookSteps.cs) built with `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` (0 warnings and errors). Windowed `zsh .local/11a/run.sh 'all-dlcs|@weather-outlook|0'` [passed](.local/11a/pickle/pickle-cjswtt5u/stdout.log) 1/1 with no skips or flakes, exit 0. Site 7 showed interruption during a rain lock, resumed the outer band and dropped it at departure. Site 1 thunder changed from tomorrow afternoon to this afternoon at local midnight, disappeared during forced fog, returned on clearance and advanced at onset. No new letters from reading the outlook.
+
+Reviewed nine in-play captures of 4b selected and 7 pinned. [100% Celsius](.local/11i/weather/Celsius-360.png), [125% Fahrenheit](.local/11i/weather/Fahrenheit-360.png) and [150% Kelvin](.local/11i/weather/Kelvin-360.png) shared a −60 to 60 °C axis and 0–40% precipitation scale. Checked both sets of tick labels, four day/night tooltip pairs per site, ordinary ranges and clearing the pin. At 150% the longer conditional ranges wrap within their column, with subsequent sections aligned. No annual comparison when 4b has an uncertain quarter.
+
+Gate G remains open for owner and Antigravity review. This scenario did not repeat pre-landing or save/load checks, test every scale and unit combination, or exercise multi-colony alerts. No full suite.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.

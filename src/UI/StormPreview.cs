@@ -12,7 +12,7 @@ internal sealed class StormPreview(PlanetTile tile)
     private readonly bool typhoons = ScheduledWeather.TyphoonTrial;
     private readonly bool enabled = ScheduledWeather.IsActive;
     private readonly long offset = GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(tile).x);
-    private readonly string climate = Climate(tile);
+    internal readonly string ClimateText = Climate(tile);
     private long midnight = long.MinValue;
     private long grace;
     private List<StormEpisode> episodes = [];
@@ -44,7 +44,7 @@ internal sealed class StormPreview(PlanetTile tile)
         Add(StormFamilies.DryLightning, "LocalWeather_LightningFires");
         Add(StormFamilies.Dust, "LocalWeather_DesertWind");
         Add(StormFamilies.Settled, "LocalWeather_ClearSpells");
-        Add(StormFamilies.Cyclone, "LocalWeather_WarmSeas");
+        if (ScheduledWeather.TyphoonTrial) Add(StormFamilies.Cyclone, "LocalWeather_WarmSeas");
         if (lines.Count == 0) return "";
         return "LocalWeather_StormClimate".Translate() + "\n" + string.Join(" ", lines);
     }
@@ -52,7 +52,7 @@ internal sealed class StormPreview(PlanetTile tile)
     // Refresh the calendars once per local day. Check map conditions and exact stage boundaries every draw.
     internal string Read()
     {
-        if (!enabled || Current.ProgramState != ProgramState.Playing) return climate;
+        if (!enabled || Current.ProgramState != ProgramState.Playing) return "";
         long now = GenTicks.TicksAbs;
         long today = FloorDiv(now + offset, Day) * Day - offset;
         long spared = typhoons ? TileTyphoons.GraceKey : 0;
@@ -65,15 +65,20 @@ internal sealed class StormPreview(PlanetTile tile)
                 ScheduledWeather.TryPlan(tile, today, today + 2 * Day, out episodes);
             passes = available && typhoons ? TileTyphoons.Reaching(tile, today, today + 2 * Day) : [];
         }
-        if (!available) return climate;
+        if (!available) return "";
         Map? map = Current.Game.FindMap(tile);
-        bool blocked = map != null && Blocked(map);
         var tropical = TyphoonSchedule.Outlook(passes, now);
         var current = tropical.Current?.At(now) ?? TyphoonStage.None;
         var next = tropical.Next;
+        // A track crossing the tile does not guarantee that the map accepted the weather.
+        // Recheck the live stage on every draw, even when the calendar has not changed.
+        bool running = ScheduledWeather.TryGetActiveEffect(map, out var storm) &&
+            storm.StageStart <= now && now < storm.StageEnd;
+        bool blocked = map != null && (Blocked(map) ||
+            (current != TyphoonStage.None && (!running || storm.Type != StormType.Typhoon)) ||
+            (!running && ScheduledWeather.Current(map) is { } stage && stage.Start <= now && now < stage.End));
         var ordinary = blocked ? null : NextOrdinary(now);
-        var active = !blocked && ScheduledWeather.TryGetActiveEffect(map, out var storm) &&
-            storm.Type != StormType.Typhoon ? storm.Weather : (StormWeather?)null;
+        var active = !blocked && running && storm.Type != StormType.Typhoon ? storm.Weather : (StormWeather?)null;
         var state = new Outlook(blocked, active, ordinary, current, next);
         if (last != state)
         {
@@ -137,12 +142,11 @@ internal sealed class StormPreview(PlanetTile tile)
             }
             if (state.Ordinary is { } e)
                 lines.Add("LocalWeather_StormDue".Translate(("LocalWeather_Upcoming" + e.Type).Translate(), Window(e.Start)));
-            else if (climate.Length > 0 && lines.Count == 0)
+            else if (ClimateText.Length > 0 && lines.Count == 0)
                 lines.Add("LocalWeather_NoEpisodes".Translate());
         }
-        if (lines.Count == 0) return climate;
-        string forecast = "LocalWeather_LocalOutlook".Translate() + "\n" + string.Join("\n", lines);
-        return climate.Length == 0 ? forecast : climate + "\n\n" + forecast;
+        if (lines.Count == 0) return "";
+        return "LocalWeather_LocalOutlook".Translate() + "\n" + string.Join("\n", lines);
     }
 
     private string Window(long start)

@@ -93,13 +93,13 @@ internal sealed class WeatherTab : WITab
         internal readonly Climograph Chart = new(tile, year);
         private StormPreview? storms;
 
-        internal string? StormRow()
+        internal (string? Climate, string? Outlook) StormRows()
         {
             var access = WeatherInformation.Ask(tile, WeatherSection.Storms);
-            if (access.Kind == WeatherAccessKind.Hidden) return null;
-            if (access.Kind == WeatherAccessKind.Locked) return WeatherInformation.Reason(access);
+            if (access.Kind == WeatherAccessKind.Hidden) return default;
+            if (access.Kind == WeatherAccessKind.Locked) return (WeatherInformation.Reason(access), null);
             if (storms == null || !storms.Matches) storms = new StormPreview(tile);
-            return storms.Read();
+            return (storms.ClimateText, storms.Read());
         }
 
         private WindTab? wind;
@@ -221,10 +221,13 @@ internal sealed class WeatherTab : WITab
                     if (windHeight > 0f && WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f)
                         y += Draw(0, y, width, "LocalWeather_WindTurbines".Translate(), false);
 
-                    float stormHeight = Draw(0, y, column, left.StormRow(), true);
-                    if (right != null)
-                        stormHeight = Math.Max(stormHeight, Draw(column + 16, y, column, right.StormRow(), true));
-                    y += stormHeight;
+                    // A longer climate description on one side must not move its forecast below the other.
+                    var local = left.StormRows();
+                    var pinnedRows = right?.StormRows() ?? default;
+                    y += Math.Max(Draw(0, y, column, local.Climate, true),
+                        Draw(column + 16, y, column, pinnedRows.Climate, true));
+                    y += Math.Max(Draw(0, y, column, local.Outlook, true),
+                        Draw(column + 16, y, column, pinnedRows.Outlook, true));
 
                     var first = new ChartSection(left);
                     var second = right == null ? default : new ChartSection(right);
