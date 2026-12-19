@@ -64,11 +64,23 @@ internal readonly record struct TornadoProfile(
     internal static int SupercellTier(float combinedStrength) =>
         combinedStrength >= 0.85f ? 3 : combinedStrength >= 0.65f ? 2 : combinedStrength >= 0.40f ? 1 : 0;
 
-    internal static (int SlotCount, float SlotChance) TyphoonBursts(float strength) =>
-        strength >= 0.90f ? (4, 0.85f)
-        : strength >= 0.75f ? (3, 0.75f)
-        : strength >= 0.55f ? (2, 0.65f)
-        : (1, 0.45f);
+    /// <summary>
+    /// Tornadoes stand in for a typhoon's damage (owner decision), so every core brings at least one and the
+    /// strongest ten. They are never aimed. Ten starts at 0.75, because colonies almost never see a stronger core. Below 0.4 a typhoon has no core here and brings none.
+    /// </summary>
+    internal static int TyphoonCount(float strength) =>
+        strength >= 0.4f ? Math.Clamp(1 + (int)MathF.Round(9f * (strength - 0.4f) / 0.35f), 1, 10) : 0;
+
+    /// <summary>
+    /// Hours after arrival when tornado <paramref name="index"/> of <paramref name="count"/> forms. Each has an equal
+    /// share of the core to itself and <paramref name="jitter"/> (0 to 1) places it there. None forms in or just
+    /// before the eye (7 to 9 h), or at the very end of the core, where it would be cut short.
+    /// </summary>
+    internal static double TyphoonHour(int index, int count, double jitter, bool eye)
+    {
+        double along = (index + jitter) / count * (eye ? 3 : 4);
+        return 5.25 + along + (eye && along >= 1 ? 3 : 0);
+    }
 
     internal static TornadoProfile For(TornadoKind kind, int tier)
     {

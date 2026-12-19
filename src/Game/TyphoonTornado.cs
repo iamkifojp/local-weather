@@ -11,7 +11,7 @@ namespace PlanetsmithLocalWeather;
 /// <summary>
 /// Task 11g-2/11g-3 dormant tornado trial (off in every shipped build). Supports two distinct types encoded
 /// statelessly in RimWorld's saved Tornado.direction field (zero new save state, safe mod removal):
-/// - Typhoon spin-ups: short, narrow, multiple spaced bursts per core, straight-line wind-aligned path.
+/// - Typhoon spin-ups: short, narrow, one to ten per core by strength, straight-line wind-aligned path.
 /// - Mid-latitude supercells: single, wide, long-tracked wandering tornado on severe flat continental Squalls.
 /// </summary>
 internal static class TyphoonTornado
@@ -59,28 +59,10 @@ internal static class TyphoonTornado
 
     internal static bool HasAny(Map map) => Def is { } def && map.listerThings.ThingsOfDef(def).Count > 0;
 
-    /// <summary>
-    /// Returns the spaced burst spawn windows for a typhoon core.
-    /// Without an eye (4 stages), core runs 5–10 h. With an eye (6 stages), core-1 is 5–7 h and core-2 is 9–12 h.
-    /// </summary>
-    internal static (int Stage, long Tick)[] TyphoonSlots(in ScheduledWeather.ActiveStormEffect effect)
-    {
-        long e = effect.EpisodeStart;
-        const int h = StormSchedule.Hour;
-        return effect.StageCount == 6
-            ? [
-                (1, e + 5 * h + 3 * h / 4),   // 5.75 h (1.25 h before eye)
-                (3, e + 9 * h + h / 2),       // 9.50 h (0.50 h after eye)
-                (3, e + 10 * h + h / 2),      // 10.50 h
-                (3, e + 11 * h + h / 4),      // 11.25 h
-            ]
-            : [
-                (1, e + 5 * h + 3 * h / 4),   // 5.75 h
-                (1, e + 6 * h + 3 * h / 4),   // 6.75 h
-                (1, e + 7 * h + 3 * h / 4),   // 7.75 h
-                (1, e + 8 * h + 3 * h / 4),   // 8.75 h
-            ];
-    }
+    /// <summary>The fixed tick when one of a typhoon's tornadoes forms. The same storm always gives the same ticks.</summary>
+    internal static long TyphoonSlot(Map map, in ScheduledWeather.ActiveStormEffect effect, int index, int count) =>
+        effect.EpisodeStart + (long)(StormSchedule.Hour * TornadoProfile.TyphoonHour(index, count,
+            Draw(effect.EpisodeStart, map, StormType.Typhoon, 10 + index), effect.StageCount == 6));
 
     /// <summary>Prevailing wind-aligned heading for typhoon spin-ups, reversed across an eye.</summary>
     internal static float TyphoonWindHeading(Map map, in ScheduledWeather.ActiveStormEffect effect)
@@ -120,21 +102,12 @@ internal static class TyphoonTornado
         {
             if (tyCore)
             {
-                var (slotCount, slotChance) = TornadoProfile.TyphoonBursts(effect.Strength);
-                var slots = TyphoonSlots(effect);
+                int count = TornadoProfile.TyphoonCount(effect.Strength);
                 long now = GenTicks.TicksAbs;
-                for (int i = 0; i < slotCount && i < slots.Length; i++)
-                {
-                    if (effect.Stage == slots[i].Stage && now == slots[i].Tick &&
-                        Draw(effect.EpisodeStart, map, StormType.Typhoon, 10 + i) < slotChance)
-                    {
-                        int tier = TornadoProfile.TyphoonTier(effect.Strength);
-                        float windHeading = TyphoonWindHeading(map, effect);
+                for (int i = 0; i < count; i++)
+                    if (now == TyphoonSlot(map, effect, i, count))
                         TrySpawn(map, Gen.HashCombineInt((int)effect.EpisodeStart + i * 97, map.Tile.tileId),
-                            TornadoKind.Typhoon, tier, windHeading);
-                        break;
-                    }
-                }
+                            TornadoKind.Typhoon, TornadoProfile.TyphoonTier(effect.Strength), TyphoonWindHeading(map, effect));
             }
             else if (squallActive && effect.Stage == 0 && GenTicks.TicksAbs == effect.EpisodeStart + StormSchedule.Hour)
             {

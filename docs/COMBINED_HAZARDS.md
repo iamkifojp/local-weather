@@ -2,6 +2,8 @@
 
 RimWorld `1.7.5041 rev1065` (macOS arm64, windowed `1600×900`), Harmony `3.0.5.0`, Planetsmith `2.3.1`, Planetsmith - Settlements Addon `1.0.1` (`3856908241`), all five DLCs active, development world `local-weather-11-dev` (`50%` coverage, seed `5122`). Holdout world `local-weather-11-confirm` was **not touched**. All trial switches remain **off by default**.
 
+> Typhoon counts and typhoon damage below predate the [1–10 rule](../IMPLEMENTATION_PLAN.md#typhoon-count-11g3), which replaces the burst slots and their frequency.
+
 ## 1. Two-Type Tornado System (Owner Decision, 19 December 2026)
 
 Implemented statelessly in RimWorld's saved `Tornado.direction` field (zero new save data, zero Def edits, safe mod removal). Vanilla tornadoes return `true` immediately from every prefix in `TornadoPatch.cs` and remain completely untouched.

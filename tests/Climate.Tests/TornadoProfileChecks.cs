@@ -42,6 +42,21 @@ internal static class TornadoProfileChecks
         Require(tyPeak.CloseRadius < scMin.CloseRadius && tyPeak.MaxTicks < scMin.MinTicks &&
             tyPeak.VisualScale < scMin.VisualScale, "typhoon peak should be smaller/shorter than supercell min");
 
+        // Every core brings one to ten, more with strength, and none forms in the eye or outside the core.
+        Require(TornadoProfile.TyphoonCount(.39f) == 0 && TornadoProfile.TyphoonCount(.4f) == 1 &&
+            TornadoProfile.TyphoonCount(.7f) < 10 && TornadoProfile.TyphoonCount(.76f) == 10 && TornadoProfile.TyphoonCount(1f) == 10, "typhoon count ends");
+        for (float s = .4f; s < 1f; s += .01f)
+            Require(TornadoProfile.TyphoonCount(s) <= TornadoProfile.TyphoonCount(s + .01f), "stronger typhoons bring more");
+        foreach (bool eye in new[] { false, true })
+            for (int count = 1; count <= 10; count++)
+                for (int i = 0; i < count; i++)
+                    foreach (double jitter in new[] { 0, .5, .999 })
+                    {
+                        double hour = TornadoProfile.TyphoonHour(i, count, jitter, eye);
+                        Require(eye ? hour is >= 5.25 and < 6.25 or >= 9.25 and < 11.25 : hour is >= 5.25 and < 9.25,
+                            $"typhoon tornado {i}/{count} at hour {hour}");
+                    }
+
         // SupercellPotential climate guards.
         var plains = new StormRegionInputs(40f, 0.90f, -10f, 32f, 1.40f, 0.1f, 0.2f, false, false, false, float.NaN, StormPotential.All);
         float pPlains = TornadoProfile.SupercellPotential(plains, 1f);
