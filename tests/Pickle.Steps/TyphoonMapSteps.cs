@@ -67,7 +67,7 @@ public static partial class StormScheduleSteps
         [
             ("1-half-day-old", here.Formed + 12 * Hour, 6), ("2-day-one", here.Formed + Day, 6), ("3-day-two", here.Formed + 2 * Day, 6),
             ("4-half-day-before", here.Arrival - 12 * Hour, 6), ("5-over-forest", here.Arrival + 7 * Hour, 6),
-            ("6-a-day-later", here.Arrival + 31 * Hour, 6), ("7-whole-path", here.Formed + 12 * Hour, 24 * 6),
+            ("6-a-day-later", here.Arrival + 31 * Hour, 6), ("8-close", here.Arrival + 7 * Hour, 6), ("7-whole-path", here.Formed + 12 * Hour, 24 * 6),
         ];
         try
         {
@@ -91,6 +91,17 @@ public static partial class StormScheduleSteps
                         ctx.Assert(due.Count > 0 == shown.ContainsKey(i) && (due.Count == 0 || shown[i].Here == due.Any(p => p.Arrival <= shot.At)), $"Map and weather differ at tile {i}");
                     }
                 }
+                // The mark must sit where the weather has the middle of the storm.
+                var centres = TileTyphoons.Centres(shot.At);
+                if (TileTyphoons.Track(here.Id, here.Formed)!.CentreAt(shot.At) is { } centre && shot.At > here.Formed + Day / 2)
+                {
+                    var mark = centres.OrderBy(c => Mathf.Abs(Mathf.DeltaAngle(c.LongLat.x, (float)centre.Longitude)) + Math.Abs(c.Strength - centre.Strength)).First();
+                    int under = Enumerable.Range(0, s.TilesCount).OrderBy(i => { var ll = s.LongLatOf(new PlanetTile(i)); var d = new Vector2(Mathf.DeltaAngle(ll.x, mark.LongLat.x), ll.y - mark.LongLat.y); return d.sqrMagnitude; }).First();
+                    var belts = TileWindFactor.SavedTrack(Planetsmith.Generation.PlanetsmithClimateCache.StormTrack);
+                    var over = TileTyphoons.Track(here.Id, here.Formed)!.Project(s.LongLatOf(new PlanetTile(under)).x, belts.BeltLatitude(s.LongLatOf(new PlanetTile(under))), 0);
+                    Log.Message($"[Typhoon map] {shot.Name} centre {mark.LongLat} strength {mark.Strength:F2}, tile under it off by {(over is { } o ? (o.Arrival + 15 * Hour / 2 - shot.At) / (float)Hour : 99):F1} h, {centres.Count} living storms");
+                    ctx.Assert(over is { } q && Math.Abs(q.Arrival + 15 * Hour / 2 - shot.At) <= 2 * Hour, "The mark is not at the middle of the storm");
+                }
                 int look = shot.Ahead > 6 ? forest : Nearest(s, shot.At);
                 CameraJumper.TryShowWorld();
                 await ctx.WaitUntil(() => WorldRendererUtility.WorldSelected, 10f);
@@ -99,7 +110,7 @@ public static partial class StormScheduleSteps
                 Messages.Clear();
                 Find.ScreenshotModeHandler.Active = true;
                 Find.WorldCameraDriver.JumpTo(new PlanetTile(look));
-                float height = shot.Ahead > 6 ? 420f : 300f;
+                float height = shot.Ahead > 6 ? 420f : shot.Name == "8-close" ? 170f : 300f;
                 for (int f = 0; f < 40; f++)
                 {
                     Find.WorldCameraDriver.altitude = height;

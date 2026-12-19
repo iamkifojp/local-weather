@@ -3605,22 +3605,24 @@ All three exited 0 with zero failures, skips or flaky scenarios. Across nine sit
 **Owner decisions · 19 December 2026 · built, off by default.**
 1. **Growth.** Storms start barely above ordinary rain and need 1.5–2.5 days over warm, open sea before they can have a core or torrential rain. The owner asked for at least one day and preferred slower.
 2. **Warning.** Twelve hours ahead, never before the storm forms.
-3. **World map.** Pink diagonal stripes show where the storm is and its next 6 hours, denser at the core. The full path stays available for a future weather technology add-on.
+3. **World map.** See-through pink diagonal stripes show where the storm is and its next 6 hours, denser at the core, with a moving round hole for the eye. The full path stays available for a future weather technology add-on.
 4. **Width.** Grows and shrinks with strength.
 5. **Temperate forest.** Typhoon cores and the strongest rainy-season storms can bring torrential rain there.
+6. **Spacing.** No typhoon forms within 1,500 km of a living one. No Fujiwhara effect.
+7. **Short notice.** A newborn storm may reach an island with less than 12 hours' warning, because it is still weak.
 
 Claude added the open-sea rule after a screenshot showed a typhoon born in a lagoon. [New counts, crowding and map details](docs/TYPHOON_OUTLOOK.md#counts-after-slow-growth--19-december-2026).
 
 | Check on the final rules | Run | Passed |
 |---|---|---|
 | Release build and climate runner | | 13,820 |
-| `@typhoon-outlook` | `pickle-r21rj_iu` | 1/1 |
-| `@typhoon-passage`, now on a full planet | `pickle-98_fnsa5` | 1/1 |
-| `@typhoon-map`, full Earth-like planet | `pickle-gsej97ak` | 1/1 |
+| `@typhoon-outlook` | `pickle-dury5sto` | 1/1 |
+| `@typhoon-passage`, now on a full planet | `pickle-nm59nm48` | 1/1 |
+| `@typhoon-map`, full Earth-like planet, after the eye was redrawn | `pickle-qui40ipo` | 1/1 |
 
 These ran in a 1600 × 900 window. At 640 × 360 the game logs a "Resolution too small" error that fails any scenario. Not rerun since: the tornado scenario, the other storm scenarios, and a torrential rainy-season storm in temperate forest.
 
-**Open before Gate E.** The owner reviews the rain clips and the map stripes, and decides whether typhoons should be kept apart from each other.
+**Open before Gate E.** The owner reviews the rain clips.
 
 **For Antigravity.** Review this work and the 11g-1 revision (`46f17bc`, `3046339`), which still has no independent review. Look hardest at the first-8-days rule (`TileTyphoons.Reaching`) and at two letters arriving for one typhoon.
 

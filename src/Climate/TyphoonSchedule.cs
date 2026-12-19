@@ -211,6 +211,22 @@ internal sealed class TyphoonTrack
         return days;
     }
 
+    /// <summary>The storm's centre at a tick, with its strength there. Null before it forms and after it dies.</summary>
+    internal (double Longitude, double Belt, double Strength)? CentreAt(long tick)
+    {
+        double days = (double)(tick - Start) / Day;
+        if (days < 0) return null;
+        int leg = 0;
+        while (leg < LegDays.Length && days >= LegDays[leg]) days -= LegDays[leg++];
+        if (leg == LegDays.Length) return null;
+        double t = days / LegDays[leg], step = (leg + t) * LegSteps;
+        if (step >= last) return null;
+        var (a, b, low) = (points[leg], points[leg + 1], (int)step);
+        double y = a.Y + (b.Y - a.Y) * t;
+        return (Math.IEEERemainder(Longitude + a.X + (b.X - a.X) * t, 360), Belt < 0 ? -y : y,
+            strength[low] + (strength[low + 1] - strength[low]) * (step - low));
+    }
+
     /// <summary>How far the storm reaches each side at this strength: half its full width when newborn.</summary>
     private double Reach(double power) => Width * (.5 + .5 * power);
 
@@ -220,7 +236,9 @@ internal sealed class TyphoonTrack
     {
         if (last == 0 || !(inland is >= 0 and <= 1) || !(belt * Belt > 0)) return null;
         double x = Math.IEEERemainder(longitude - Longitude, 360), y = Math.Abs(belt);
-        double best = 0, near = 0, at = -1;
+        // The storm arrives when its centre is closest, not later when it is stronger but farther off, so the weather
+        // matches the centre shown on the world map. Points where it is too weak to feel don't count.
+        double best = 0, near = Width * Width, at = -1;
         for (int i = 0; i * LegSteps < last; i++)
         {
             var a = points[i];
@@ -229,12 +247,12 @@ internal sealed class TyphoonTrack
             double end = Math.Min(1, (double)(last - i * LegSteps) / LegSteps);
             double t = Math.Clamp((u * dx + v * dy) / (dx * dx + dy * dy), 0, end);
             double ex = u - dx * t, ey = v - dy * t, distance = ex * ex + ey * ey;
-            if (distance >= Width * Width) continue;
+            if (distance >= near) continue;
             double step = (i + t) * LegSteps;
             int low = Math.Min((int)step, last - 1);
             double centre = strength[low] + (strength[low + 1] - strength[low]) * (step - low), reach = Reach(centre);
             double felt = centre * (1 - distance / (reach * reach));
-            if (felt <= best) continue;
+            if (felt < TyphoonSchedule.Weakest) continue;
             (best, near, at) = (felt, distance, step);
         }
         if (at < 0) return null;
@@ -306,9 +324,38 @@ internal static class TyphoonSchedule
         if (!(Math.Abs(belt) is >= 8 and < 20 && sea is >= WarmSea and < 999)) return null;
         // A type of its own keeps these draws apart from the ordinary families, which never schedule it.
         var draw = new Draws(seed, region, day, StormType.Typhoon, 0);
-        if (draw.Next() >= (.0117 + .0351 * Warmth(sea)) * surface.Openness(longitude, belt)) return null;
+        if (draw.Next() >= (.0164 + .0491 * Warmth(sea)) * surface.Openness(longitude, belt)) return null;
         return new(draw.Id, source, day * Day + draw.Ticks(0, Day - 1), longitude, belt,
             surface.TurnWest(longitude, belt, draw.Next()), 6 + 4 * draw.Next(), .65 + .35 * draw.Next(), phase, 1.5 + draw.Next(), surface);
+    }
+
+    /// <summary>No storm forms this close to the centre of a living one: 1,500 km at 111 km a degree (owner decision).</summary>
+    internal const double Apart = 13.5;
+
+    /// <summary>
+    /// Drops storms that would form too close to a living one, oldest first. Earlier holds everything rolled just
+    /// before these, kept or not, so a year never depends on the whole chain of years behind it.
+    /// </summary>
+    internal static List<TyphoonTrack> Spaced(List<TyphoonTrack> rolled, List<TyphoonTrack> earlier)
+    {
+        List<TyphoonTrack> kept = [], living = [.. earlier];
+        rolled.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Id.CompareTo(b.Id));
+        foreach (var storm in rolled)
+        {
+            living.RemoveAll(s => s.Start <= storm.Start && s.CentreAt(storm.Start) == null);
+            if (living.Exists(s => s.CentreAt(storm.Start) is { } c && Degrees(c.Longitude, c.Belt, storm.Longitude, storm.Belt) < Apart)) continue;
+            kept.Add(storm);
+            living.Add(storm);
+        }
+        return kept;
+    }
+
+    internal static double Degrees(double longitude, double belt, double otherLongitude, double otherBelt)
+    {
+        const double radian = Math.PI / 180;
+        double cosine = Math.Sin(belt * radian) * Math.Sin(otherBelt * radian) +
+            Math.Cos(belt * radian) * Math.Cos(otherBelt * radian) * Math.Cos((longitude - otherLongitude) * radian);
+        return Math.Acos(Math.Clamp(cosine, -1, 1)) / radian;
     }
 
     /// <summary>What the tile has now and what it is warned about, kept apart so neither hides the other.</summary>

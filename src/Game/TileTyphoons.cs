@@ -5,6 +5,7 @@ using Planetsmith;
 using Planetsmith.Generation;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 using static PlanetsmithLocalWeather.StormSchedule;
 
@@ -71,6 +72,30 @@ internal static class TileTyphoons
                 }
             }
         foreach (var (tile, (core, here)) in tiles) result.Add((tile, core, here));
+        return result;
+    }
+
+    /// <summary>
+    /// The centre of every living storm on the surface, as longitude and latitude, with its strength and the radius in
+    /// degrees of the eye to draw. The eye grows with strength, but stays inside the band a slow storm is raining on.
+    /// </summary>
+    internal static List<(Vector2 LongLat, float Strength, float Eye)> Centres(long now)
+    {
+        List<(Vector2, float, float)> result = [];
+        if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)) return result;
+        var calendar = CalendarFor(world, surface);
+        var saved = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
+        for (long year = FloorDiv(now - (long)TyphoonTrack.Days * Day, TyphoonSchedule.Year); year <= FloorDiv(now, TyphoonSchedule.Year); year++)
+            foreach (var track in calendar.Tracks(world.info.Seed, year))
+            {
+                if (track.CentreAt(now) is not { } c) continue;
+                // Undo the bend of the belts. It changes slowly with latitude, so a few corrections settle.
+                var at = new Vector2((float)c.Longitude, (float)c.Belt);
+                for (int i = 0; i < 8; i++) at.y += (float)c.Belt - saved.BeltLatitude(at);
+                var later = track.CentreAt(now + Hour) ?? track.CentreAt(now - Hour) ?? c;
+                double band = 15 * TyphoonSchedule.Degrees(c.Longitude, c.Belt, later.Longitude, later.Belt);
+                result.Add((at, (float)c.Strength, (float)Math.Clamp(.3 * band, .35, .4 + .6 * c.Strength)));
+            }
         return result;
     }
 
@@ -170,12 +195,20 @@ internal static class TileTyphoons
         internal List<TyphoonTrack> Tracks(int seed, long year)
         {
             if (years.TryGetValue(year, out var tracks)) return tracks;
-            tracks = [];
+            tracks = TyphoonSchedule.Spaced(Rolled(seed, year, 0), Rolled(seed, year - 1, 59 - (int)TyphoonTrack.Days));
+            if (years.Count >= 32) years.Clear();
+            years.Add(year, tracks);
+            return tracks;
+        }
+
+        private List<TyphoonTrack> Rolled(int seed, long year, int firstDay)
+        {
+            List<TyphoonTrack> tracks = [];
             for (int region = 0; region < sources.Length; region++)
             {
                 if (sources[region] is not { } s) continue;
                 PlanetTile tile = new(s.Tile);
-                for (int d = 0; d < 60; d++)
+                for (int d = firstDay; d < 60; d++)
                 {
                     // Without seasons the phase is 0, so a warm sea can bring storms all year.
                     float phase = TileWindFactor.SummerPhaseAt(tile,
@@ -184,8 +217,6 @@ internal static class TileTyphoons
                         TyphoonSchedule.SeaAt(s.Winter, s.Summer, phase), map) is { } storm) tracks.Add(storm);
                 }
             }
-            if (years.Count >= 32) years.Clear();
-            years.Add(year, tracks);
             return tracks;
         }
     }

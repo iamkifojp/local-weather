@@ -94,6 +94,14 @@ public static partial class StormScheduleSteps
         int Formed(double sea) => Enumerable.Range(0, 2000).Count(d =>
             TyphoonSchedule.Roll(1, 2, 3, 0, -15, d, -.3f, sea, open) != null);
         ctx.Assert(Formed(30) > Formed(26.5) && Formed(26.5) > 0 && Formed(25.9) == 0, "Formation does not follow the sea");
+        // The centre follows the path and fades with the storm. No storm forms within 1,500 km of a living one's centre.
+        TyphoonTrack At(ulong id, double days, double longitude) => new(id, 2, track.Start + (long)(days * Day), longitude, -15, 16, 6, 1, 0, 2, open);
+        ctx.Assert(track.CentreAt(track.Start - 1) == null && track.CentreAt(track.Start) is { Longitude: -175, Belt: -15 } &&
+            track.CentreAt(track.Start + 3 * Day + 9 * Day / 10) is { } turn && Math.Abs(turn.Belt + 29) < .01 && Math.Abs(turn.Longitude - 169) < .01 &&
+            track.CentreAt(track.Start + 5 * Day) == null, "The centre left its path");
+        var kept = TyphoonSchedule.Spaced([At(5, 6, -175), At(4, 1, -160), At(3, .5, -170), track], []).Select(t => t.Id).ToList();
+        ctx.Assert(kept.SequenceEqual([1UL, 4UL, 5UL]) && TyphoonSchedule.Spaced([At(3, .5, -170)], [track]).Count == 0,
+            $"Storms formed too close together: {string.Join(" ", kept)}");
         // A small warm sea shut in by land never forms one.
         TyphoonSurface lagoon = new(.29);
         for (int x = -10; x <= 10; x++)

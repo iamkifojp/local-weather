@@ -12,13 +12,13 @@ A pass warns 12 hours before arrival, but never before the storm has formed. Out
 
 The owner asked for storms seeded by warm low-latitude sea, strengthened or weakened by what they cross, losing a share of their strength on every land tile, with temperature and not season deciding when they start. All numbers are trial values.
 
-- **Formation.** In each hemisphere, take the ocean tile closest to the centre of each 10° longitude by 6° belt cell in the 8–20° trades (ties to the lower ID). Planetsmith's saved winter and summer air temperatures over water stand in for the sea, delayed by seven days. At 26 °C or above, the daily chance rises from 1.2% to 4.7% at 32 °C. Then it is scaled by how open the sea is within about four degrees: nothing below 40% water, all of it from 80%. Without that rule a lagoon could form a typhoon. There is no season rule, so a warm spring sea can start early and a planet without seasons can have storms all year. Moisture is not used: Planetsmith treats open water as unlimited.
+- **Formation.** In each hemisphere, take the ocean tile closest to the centre of each 10° longitude by 6° belt cell in the 8–20° trades (ties to the lower ID). Planetsmith's saved winter and summer air temperatures over water stand in for the sea, delayed by seven days. At 26 °C or above, the daily chance rises from 1.6% to 6.6% at 32 °C. Then it is scaled by how open the sea is within about four degrees: nothing below 40% water, all of it from 80%. Without that rule a lagoon could form a typhoon. No storm forms within 1,500 km (13.5°) of a living storm's centre, by owner decision. There is no season rule, so a warm spring sea can start early and a planet without seasons can have storms all year. Moisture is not used: Planetsmith treats open water as unlimited.
 - **Path.** West to 21°, poleward to 29°, then curving back east through 36° to 44°, turning 2–20° west of the source. The winds east of a dip in the belts draw storms poleward, so a turn there is likelier (weight exp(5 × the belts' poleward climb per degree east)). Straight belts make every distance equally likely. Both hemispheres curve poleward, which is where spin is accounted for. The full path takes five days: three drifting west, then faster through the turn. Land weakens a storm but does not steer it.
 - **Growth.** A storm forms at strength 0.18, barely more than ordinary rain. It cannot reach 0.4, where a core and torrential rain begin, until it is 1.5–2.5 days old (each storm draws its own). Real storms usually take 3–5 days, sometimes 2. The owner asked for at least one RimWorld day and preferred slower, so players can watch it build.
 - **Over sea.** Strength moves with time over warm water towards a limit set by the sea below it (40% of the storm's own maximum at 26 °C, all of it at 32 °C). Below 26 °C it fades, faster over colder water.
 - **Over land.** Each tile crossed takes 7%. A tile is about 0.29° (32 km), so about 48% is left after 10 tiles and 23% after 20. One scan of the world fills a 1° grid of land share and sea temperature. Coast cells lose in proportion to their land.
 - **End.** A storm stops where its strength falls below 0.1, and a tile that would feel less than 0.15 gets nothing, so strength decides how far it travels.
-- **At a tile.** The storm reaches 6–10° each side at full strength and about half that when weak, growing and shrinking with its power. Strength falls quadratically to that edge, then by up to 35% with continentality for land between the centre and the tile.
+- **At a tile.** The storm reaches 6–10° each side at full strength and about half that when weak, growing and shrinking with its power. A tile's passage is timed to the centre's closest approach while it can be felt, so the weather matches the centre on the world map. Strength falls quadratically to that edge, then by up to 35% with continentality for land between the centre and the tile.
 
 ## Typhoons on loaded maps · 11g-2 trial · 19 December 2026
 
@@ -32,7 +32,7 @@ Off in every build (`ScheduledWeather.TyphoonTrial`). A typhoon takes over from 
 | To 15 | Rear bands | Rain | Fades |
 | 15–18 | Recovery | Foggy rain | Fades to normal |
 
-- **Eye.** Within 2° at strength 0.55 or more. About 12% of cores have one on two full planets.
+- **Eye.** Within 2° at strength 0.55 or more. About 11–13% of cores have one on two full planets.
 - **Floods.** Floods use the [11f rule](STORM_FLOODING.md) with a weight of 0.25 and no season factor. The river rises one hour into the core, about 36 minutes before Odyssey's own torrential floodwater starts.
 - **Save.** Nothing new is saved. Two colonies, a save just before the warning and a save inside the core all gave one flood per colony and the same stages.
 - **Gravships.** The game never grounds a gravship for weather, so typhoons don't either. A map opened before, during or after a passage starts in the right stage. Landing does not restart the game's 8-day ban on thunderstorms after settling, though using the game's option to move the colony does.
@@ -59,21 +59,23 @@ Offline replay of 20 years. Typhoons per tile per year, with cores in brackets.
 
 | Coast | Earth-like, before | Earth-like, now | Normal planet, before | Normal planet, now |
 |---|---|---|---|---|
-| East, 8–20° | 1.33 (0.54) | 0.98 (0.10) | 1.06 (0.43) | 0.61 (0.04) |
-| East, 20–30° | 0.83 (0.28) | 1.03 (0.36) | 0.51 (0.16) | 0.65 (0.26) |
-| East, 30–36° | 0.43 (0.09) | 0.59 (0.10) | 0.28 (0.09) | 0.40 (0.12) |
-| East, 36–44° | 0.20 (0.02) | 0.25 (0.03) | 0.46 (0.07) | 0.55 (0.04) |
-| Temperate tiles with one every two years | 33% | 32% | 19% | 23% |
+| East, 8–20° | 1.33 (0.54) | 0.89 (0.07) | 1.06 (0.43) | 0.63 (0.03) |
+| East, 20–30° | 0.83 (0.28) | 0.85 (0.26) | 0.51 (0.16) | 0.58 (0.18) |
+| East, 30–36° | 0.43 (0.09) | 0.51 (0.07) | 0.28 (0.09) | 0.32 (0.10) |
+| East, 36–44° | 0.20 (0.02) | 0.21 (0.03) | 0.46 (0.07) | 0.43 (0.04) |
+| Temperate tiles with one every two years | 33% | 28% | 19% | 26% |
 
-Storms now need time to grow, so tropical coasts near their birthplace see mostly weak ones, and the strongest hits move to 20–30°. About half of storms on the Earth-like planet, and 42% on the normal one, grow enough for a core. On the half-size development planet, no typhoon reached a river with a core in 25 years.
+Storms now need time to grow, so tropical coasts near their birthplace see mostly weak ones, and the strongest hits move to 20–30°. About half of storms on the Earth-like planet (80 a year), and 36% on the normal one (54 a year), grow enough for a core. On the half-size development planet, no typhoon reached a river with a core in 25 years (measured before the spacing rule).
 
-**Crowding.** Each stretch of sea rolls for storms on its own, so several can be close together in late summer. On the half-size planet, three or four overlapped off one coast. Nothing spaces them out yet.
+**Spacing.** Each stretch of sea rolls for storms on its own. Without a rule, 45–56% came within 1,500 km of another at some point and about a fifth within 670 km. With it, 6% come within 1,500 km, because two storms can still drift closer after forming, and almost none within 670 km. The chance of forming was raised to make up for the dropped storms. Storms never merge or steer each other (no Fujiwhara effect). Where two overlap, a tile gets the heavier one. A year checks only the storms rolled in the last days of the year before, so nothing is saved and no long chain of years is needed.
+
+**Short notice.** A storm can form right beside an island and reach it at once, with less than 12 hours' warning or none. It is then at its weakest, like a local tropical depression. The owner accepts this.
 
 ## World map trial · 19 December 2026
 
-Off in every build (`TyphoonWorldLayer.TrialEnabled`). Pink translucent diagonal stripes mark the tiles a typhoon rains on now, and fainter ones the tiles it reaches in the next 6 hours. They are dense where the core is or will be. Only formed storms are shown, so the rest of the path stays unknown. `HoursAhead` can extend it for a later forecasting add-on. The stripes come from the same dated list as the weather and match it on a sample of land tiles. They include weather a colony in its first 8 days would be spared. They redraw once a game hour. The first scan took 91 ms on a full planet and later ones up to 39 ms. Nothing is added to a Def or a save.
+Off in every build (`TyphoonWorldLayer.TrialEnabled`). Pink translucent diagonal stripes mark the tiles a typhoon rains on now, and fainter ones the tiles it reaches in the next 6 hours. They are dense where the core is or will be. A round hole with a thin rim marks the eye and moves every half hour. It grows with strength, and also marks the centre of storms too weak for a real eye. It is drawn smaller than the 2° in which a tile can have calm eye weather. Only formed storms are shown, so the rest of the path stays unknown. `HoursAhead` can extend it for a later forecasting add-on. The stripes come from the same dated list as the weather and match it on a sample of land tiles. They include weather a colony in its first 8 days would be spared. The first scan took 45–91 ms on a full planet and later ones up to 39 ms. Nothing is added to a Def or a save.
 
-Screenshots of one storm on a full Earth-like planet are in `.local/11g-typhoon/map` (run `pickle-gsej97ak`).
+Screenshots of one storm on a full Earth-like planet are in `.local/11g-typhoon/map` (run `pickle-qui40ipo`).
 
 ## Tornado trial · 11g-2 · 19 December 2026
 

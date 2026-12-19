@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Typhoons in the dormant trial no longer [form within 1,500 km of another](docs/TYPHOON_OUTLOOK.md), and their weather now arrives with the centre. On the world map the stripes are more see-through and a moving round hole marks the eye. The 13,820 climate checks and three windowed typhoon scenarios passed. Ordinary play is unchanged.
+
 - 19 December 2026 · Typhoons in the dormant trial now [build slowly over warm open sea](docs/TYPHOON_OUTLOOK.md), needing about two days before they bring a gale and torrential rain. Their width follows their power, warnings never come before the storm exists, and pink stripes can show one and its next 6 hours on the world map. Our own storms can bring torrential rain to temperate forest. The 13,820 climate checks and three windowed typhoon scenarios passed. Ordinary play is unchanged.
 
 - 19 December 2026 · The strongest quarter of rainy-season storms in the dormant storm trial now [bring torrential rain](docs/STORM_SCHEDULE.md#torrential-rainy-season) where the biome allows it, and the river rises before the floodwater spreads. Climate checks and the windowed long-storm scenario passed. Ordinary play is unchanged.
