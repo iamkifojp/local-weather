@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · [Rain and snow calibration](docs/RAIN_SNOW_CALIBRATION.md) compared three sites over 15 years with regional storms off and on. The windowed weather replay completed. Two winter snow estimates were low by more than 11 percentage points with storms off. Chart behavior remains unchanged.
+
 - 19 December 2026 · [11i-2 started](IMPLEMENTATION_PLAN.md#temperature-whiskers). The Weather tab shows ordinary temperature ranges and possible heat wave highs and cold snap lows for each quadrum. Pinned sites share a scale. Volcanic winter lows appear in the tooltip. Release build and English XML syntax passed. In-game review is pending.
 
 - 19 December 2026 · [Storms now run in ordinary play (11i-1)](IMPLEMENTATION_PLAN.md#integration-11i1). Regional storms, typhoons, tornadoes, storm floods and local temperature extremes are on by default, for updated settings too, each with its own switch. API only turns them all off. One letter warns of a storm's first tornado, and a new colony's own tile shows no typhoon stripes for 8 days. The v1 API adds the storm climate query and forecast hooks. The climate checks, Release builds and eight targeted windowed runs passed. [Codex review](IMPLEMENTATION_PLAN.md#review-11i1) confirmed all eight saved results and flagged missed tornado warnings during overlapping storms and quarterly rain visible through locked forecasts. [Both are fixed](IMPLEMENTATION_PLAN.md#fixes-11i1), and the temperature checks for quests, reloads, pocket and orbital maps and a change of planet passed. [Follow-up review](IMPLEMENTATION_PLAN.md#recheck-11i1) closed both findings. Three-colony performance remains inconclusive.

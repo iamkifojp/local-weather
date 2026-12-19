@@ -4090,7 +4090,13 @@ The 11d chart originally showed averages only. The pure range calculation is set
 
 **11i-2 first increment · 19 December 2026 · Codex.** [TemperaturePreview](src/UI/TemperaturePreview.cs) uses the seeded landing sampler on both sides of landing with the active daily and solar patches. Incident scaling off uses game strengths. [Climograph](src/UI/Climograph.cs) and [WeatherTab](src/UI/WeatherTab.cs) share axes across visible charts only. TemperatureExtremes controls whiskers, numbers and the volcanic tooltip separately from chart access.
 
-Passed `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release` (0 warnings, 0 errors). UI scope only. No Pickle, captures, landing or reload checks. Gate G remains open. Next compare rain and snow at 3, 4a and 4b before adopting the split bars. Storm sections, ordinary forecasts, typhoon signs and countdown, sunset tint, the [11i-1 carry list](#integration-11i1) and visual review remain.
+Passed `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release` (0 warnings, 0 errors). UI scope only. No Pickle, captures, landing or reload checks. Gate G remains open. The next step at this handoff was the rain and snow comparison below. Storm sections, ordinary forecasts, typhoon signs and countdown, sunset tint, the [11i-1 carry list](#integration-11i1) and visual review remain.
+
+#### 11i-2 · Rain and snow calibration · 19 December 2026 · Codex
+
+[Results and raw counts](docs/RAIN_SNOW_CALIBRATION.md) cover all 24 combinations at 3, 4a and 4b. With storms off, Jugust snow was underestimated by 14.04 and 11.22 points at 4a and 4b. With storms on, the largest snow error was 4.68 points. Hidden rain estimates were within 1.85 points. Keep the unconditional display proposal open. Next isolate the five-year versus twenty-year forecast window and cold weather duration before choosing a snow rule. No runtime, UI or tuning changes.
+
+`/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` built runtime and steps cleanly before the probe and restored the steps after removal. Windowed `zsh .local/11a/run.sh 'all-dlcs|quadrum-calibration.feature|0'` completed once, [1/1 with no skips or flakes](.local/11a/pickle/pickle-jr7t4p2b/pickle-reports/summary.json), exit 0. This records successful collection only. Temporary source, feature, summary script and [log](.local/11i/rain-snow/stdout.log) saved under `.local/11i/rain-snow/`. Skipped other scenarios, full simulation and visual checks. Gate G remains open.
 
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
