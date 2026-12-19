@@ -91,6 +91,17 @@ internal sealed class WeatherTab : WITab
         private readonly bool variation = TemperatureExtremes.VariationEnabled;
         private readonly SwingModifier swing = TemperatureSwing.ForTile(tile);
         internal readonly Climograph Chart = new(tile, year);
+        private StormPreview? storms;
+
+        internal string? StormRow()
+        {
+            var access = WeatherInformation.Ask(tile, WeatherSection.Storms);
+            if (access.Kind == WeatherAccessKind.Hidden) return null;
+            if (access.Kind == WeatherAccessKind.Locked) return WeatherInformation.Reason(access);
+            if (storms == null || !storms.Matches) storms = new StormPreview(tile);
+            return storms.Read();
+        }
+
         private WindTab? wind;
         private string windText = "";
 
@@ -209,6 +220,11 @@ internal sealed class WeatherTab : WITab
                     y += windHeight;
                     if (windHeight > 0f && WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f)
                         y += Draw(0, y, width, "LocalWeather_WindTurbines".Translate(), false);
+
+                    float stormHeight = Draw(0, y, column, left.StormRow(), true);
+                    if (right != null)
+                        stormHeight = Math.Max(stormHeight, Draw(column + 16, y, column, right.StormRow(), true));
+                    y += stormHeight;
 
                     var first = new ChartSection(left);
                     var second = right == null ? default : new ChartSection(right);

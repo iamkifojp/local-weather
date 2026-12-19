@@ -77,6 +77,50 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_TemperatureVariationTip>Temperatures stay steadier in the tropics and near the sea, and change more from one day to the next far inland at higher latitudes. Seasonal averages and the growing period stay the same.</LocalWeather_TemperatureVariationTip>
   <LocalWeather_IncidentStrength>Local heat waves and cold snaps</LocalWeather_IncidentStrength>
   <LocalWeather_IncidentStrengthTip>Heat waves, cold snaps and volcanic winters are milder in the tropics and near the sea, and can be stronger than usual far inland at higher latitudes. How often they come and how long they last stay the same.</LocalWeather_IncidentStrengthTip>
+  <LocalWeather_StormClimate>Seasonal weather</LocalWeather_StormClimate>
+  <LocalWeather_StormUnknown>Regional storm data unavailable.</LocalWeather_StormUnknown>
+  <LocalWeather_ThunderYear>Hot, humid afternoons can bring thunderstorms year-round.</LocalWeather_ThunderYear>
+  <LocalWeather_ThunderWarm>Thunderstorms can build on warm, humid afternoons.</LocalWeather_ThunderWarm>
+  <LocalWeather_MonsoonSeason>Monsoon rains can last for days in the wet season.</LocalWeather_MonsoonSeason>
+  <LocalWeather_MarineFronts>Winds from the sea can bring long spells of rain.</LocalWeather_MarineFronts>
+  <LocalWeather_SnowCoast>In cold weather, winds off the sea can bring snow showers.</LocalWeather_SnowCoast>
+  <LocalWeather_InlandSnow>Heavy snow can fall in the colder months.</LocalWeather_InlandSnow>
+  <LocalWeather_InlandBlizzard>Winter storms can bring heavy snow and sometimes end in a blizzard.</LocalWeather_InlandBlizzard>
+  <LocalWeather_SummerSqualls>Summer evenings can bring lines of thunderstorms.</LocalWeather_SummerSqualls>
+  <LocalWeather_LightningFires>Dry lightning can start fires in hot weather.</LocalWeather_LightningFires>
+  <LocalWeather_DesertWind>Winds from the desert can bring dust storms.</LocalWeather_DesertWind>
+  <LocalWeather_ClearSpells>The rain shadow favours long clear spells.</LocalWeather_ClearSpells>
+  <LocalWeather_WarmSeas>In summer, typhoons can reach this coast from warm seas.</LocalWeather_WarmSeas>
+  <LocalWeather_LocalOutlook>Local outlook through tomorrow</LocalWeather_LocalOutlook>
+  <LocalWeather_StormBlocked>Local conditions are overriding the regional forecast.</LocalWeather_StormBlocked>
+  <LocalWeather_StormNow>Now · {0}</LocalWeather_StormNow>
+  <LocalWeather_NoEpisodes>No new regional storms expected. Local weather can still change.</LocalWeather_NoEpisodes>
+  <LocalWeather_StormDue>{0} expected {1}.</LocalWeather_StormDue>
+  <LocalWeather_UpcomingThunder>Thunderstorms</LocalWeather_UpcomingThunder>
+  <LocalWeather_UpcomingSettled>A clear spell</LocalWeather_UpcomingSettled>
+  <LocalWeather_UpcomingMonsoon>Monsoon rain</LocalWeather_UpcomingMonsoon>
+  <LocalWeather_UpcomingMarine>A coastal front with rain or snow</LocalWeather_UpcomingMarine>
+  <LocalWeather_UpcomingCoastalSnow>Coastal showers of snow or rain</LocalWeather_UpcomingCoastalSnow>
+  <LocalWeather_UpcomingInlandSnow>Heavy snow</LocalWeather_UpcomingInlandSnow>
+  <LocalWeather_UpcomingSquall>A line of thunderstorms</LocalWeather_UpcomingSquall>
+  <LocalWeather_UpcomingDryLightning>Dry lightning</LocalWeather_UpcomingDryLightning>
+  <LocalWeather_UpcomingDust>A dust storm</LocalWeather_UpcomingDust>
+  <LocalWeather_TyphoonEyeDue>A typhoon is expected {0}. Watch for the eye and a second burst of strong winds.</LocalWeather_TyphoonEyeDue>
+  <LocalWeather_TyphoonCoreDue>A typhoon is expected {0}. Its core may bring torrential rain.</LocalWeather_TyphoonCoreDue>
+  <LocalWeather_TyphoonDue>Outer bands of a typhoon expected {0}.</LocalWeather_TyphoonDue>
+  <LocalWeather_PassageOuter>The outer bands of a typhoon are passing.</LocalWeather_PassageOuter>
+  <LocalWeather_PassageCore>The typhoon core is passing.</LocalWeather_PassageCore>
+  <LocalWeather_PassageEye>The eye is passing. Strong winds can return.</LocalWeather_PassageEye>
+  <LocalWeather_PassageRear>The rear bands of the typhoon are passing.</LocalWeather_PassageRear>
+  <LocalWeather_PassageRecovery>The typhoon is moving away.</LocalWeather_PassageRecovery>
+  <LocalWeather_TodayBeforeDawn>early this morning</LocalWeather_TodayBeforeDawn>
+  <LocalWeather_TodayMorning>this morning</LocalWeather_TodayMorning>
+  <LocalWeather_TodayAfternoon>this afternoon</LocalWeather_TodayAfternoon>
+  <LocalWeather_TodayEvening>this evening</LocalWeather_TodayEvening>
+  <LocalWeather_TomorrowBeforeDawn>early tomorrow morning</LocalWeather_TomorrowBeforeDawn>
+  <LocalWeather_TomorrowMorning>tomorrow morning</LocalWeather_TomorrowMorning>
+  <LocalWeather_TomorrowAfternoon>tomorrow afternoon</LocalWeather_TomorrowAfternoon>
+  <LocalWeather_TomorrowEvening>tomorrow evening</LocalWeather_TomorrowEvening>
   <LocalWeather_StormsSection>Storms and temperature extremes</LocalWeather_StormsSection>
   <LocalWeather_ResetStorms>Reset storms</LocalWeather_ResetStorms>
   <LocalWeather_TornadoLetter>Tornado</LocalWeather_TornadoLetter>

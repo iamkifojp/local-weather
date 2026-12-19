@@ -17,7 +17,7 @@ public enum WeatherSection
     YearlyRain = 4,
     /// <summary>The four quarters' temperatures and rain.</summary>
     Quarters = 5,
-    /// <summary>Regional storms and typhoons. Reserved: nothing is drawn for it yet.</summary>
+    /// <summary>Seasonal storm guidance, the local outlook and typhoon passages.</summary>
     Storms = 6,
     /// <summary>Heat waves, cold snaps and the yearly range.</summary>
     TemperatureExtremes = 7,
@@ -85,10 +85,10 @@ internal static class WeatherInformation
     {
         if (Rule == null)
             return true;
-        for (WeatherSection section = WeatherSection.Summary; section <= WeatherSection.Quarters; section++)
+        for (WeatherSection section = WeatherSection.Summary; section <= WeatherSection.TemperatureExtremes; section++)
             if (Ask(tile, section).Kind != WeatherAccessKind.Hidden)
                 return true;
-        return Ask(tile, WeatherSection.TemperatureExtremes).Kind != WeatherAccessKind.Hidden;
+        return false;
     }
 
     internal static bool ChoosingSite => Current.ProgramState != ProgramState.Playing && Find.GameInitData != null;

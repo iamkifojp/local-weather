@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using RimWorld;
+using RimWorld.Planet;
+using Verse;
+using static PlanetsmithLocalWeather.StormSchedule;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>One selected or pinned site. Keep its climate separate from the dated local outlook.</summary>
+internal sealed class StormPreview(PlanetTile tile)
+{
+    private readonly bool typhoons = ScheduledWeather.TyphoonTrial;
+    private readonly bool enabled = ScheduledWeather.IsActive;
+    private readonly long offset = GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(tile).x);
+    private readonly string climate = Climate(tile);
+    private long midnight = long.MinValue;
+    private long grace;
+    private List<StormEpisode> episodes = [];
+    private List<TyphoonPass> passes = [];
+    private bool available;
+    private Outlook? last;
+    private string text = "";
+
+    internal bool Matches => enabled == ScheduledWeather.IsActive && typhoons == ScheduledWeather.TyphoonTrial;
+
+    private static string Climate(PlanetTile tile)
+    {
+        if (!ScheduledWeather.IsActive) return "";
+        if (!TileStormClimate.TryGet(tile, out var c)) return "LocalWeather_StormUnknown".Translate();
+        var all = c.Spring.Active | c.Summer.Active | c.Autumn.Active | c.Winter.Active;
+        var lines = new List<string>();
+        void Add(StormFamilies family, string key)
+        {
+            if ((all & family) != 0) lines.Add(key.Translate());
+        }
+        Add(StormFamilies.Thunder, (c.Spring.Active & c.Summer.Active & c.Autumn.Active & c.Winter.Active &
+            StormFamilies.Thunder) != 0 ? "LocalWeather_ThunderYear" : "LocalWeather_ThunderWarm");
+        Add(StormFamilies.Monsoon, "LocalWeather_MonsoonSeason");
+        Add(StormFamilies.MarineRain, "LocalWeather_MarineFronts");
+        Add(StormFamilies.CoastalSnow, "LocalWeather_SnowCoast");
+        Add(StormFamilies.InlandSnow, (all & StormFamilies.Blizzard) != 0
+            ? "LocalWeather_InlandBlizzard" : "LocalWeather_InlandSnow");
+        Add(StormFamilies.Squall, "LocalWeather_SummerSqualls");
+        Add(StormFamilies.DryLightning, "LocalWeather_LightningFires");
+        Add(StormFamilies.Dust, "LocalWeather_DesertWind");
+        Add(StormFamilies.Settled, "LocalWeather_ClearSpells");
+        Add(StormFamilies.Cyclone, "LocalWeather_WarmSeas");
+        if (lines.Count == 0) return "";
+        return "LocalWeather_StormClimate".Translate() + "\n" + string.Join(" ", lines);
+    }
+
+    // Refresh the calendars once per local day. Check map conditions and exact stage boundaries every draw.
+    internal string Read()
+    {
+        if (!enabled || Current.ProgramState != ProgramState.Playing) return climate;
+        long now = GenTicks.TicksAbs;
+        long today = FloorDiv(now + offset, Day) * Day - offset;
+        long spared = typhoons ? TileTyphoons.GraceKey : 0;
+        if (today != midnight || grace != spared)
+        {
+            midnight = today;
+            grace = spared;
+            last = null;
+            available = !StormStagePatch.HasOtherOwner() &&
+                ScheduledWeather.TryPlan(tile, today, today + 2 * Day, out episodes);
+            passes = available && typhoons ? TileTyphoons.Reaching(tile, today, today + 2 * Day) : [];
+        }
+        if (!available) return climate;
+        Map? map = Current.Game.FindMap(tile);
+        bool blocked = map != null && Blocked(map);
+        var tropical = TyphoonSchedule.Outlook(passes, now);
+        var current = tropical.Current?.At(now) ?? TyphoonStage.None;
+        var next = tropical.Next;
+        var ordinary = blocked ? null : NextOrdinary(now);
+        var active = !blocked && ScheduledWeather.TryGetActiveEffect(map, out var storm) &&
+            storm.Type != StormType.Typhoon ? storm.Weather : (StormWeather?)null;
+        var state = new Outlook(blocked, active, ordinary, current, next);
+        if (last != state)
+        {
+            last = state;
+            text = Describe(state);
+        }
+        return text;
+    }
+
+    private static bool Blocked(Map map)
+    {
+        if (map.weatherDecider.ForcedWeather != null || TutorSystem.TutorialMode ||
+            (ModsConfig.AnomalyActive && map.gameConditionManager.BrightnessChanging)) return true;
+        foreach (var condition in map.gameConditionManager.ActiveConditions)
+            if (condition.def.preventRain) return true;
+        return false;
+    }
+
+    private StormEpisode? NextOrdinary(long now)
+    {
+        foreach (var episode in episodes)
+        {
+            if (episode.Start <= now || StormSchedule.At(episodes, episode.Start)?.Episode != episode.Id) continue;
+            // Only an already warned typhoon may change what the player sees here.
+            bool covered = false;
+            foreach (var pass in passes)
+                if (pass.Warning <= now && pass.Arrival <= episode.Start && episode.Start < pass.Departure)
+                {
+                    covered = true;
+                    break;
+                }
+            if (covered) continue;
+            var first = KnownWeather.ForStage(episode.Stages[0].Weather);
+            if (first == null) continue;
+            if ((int)first.favorability < 2 && episode.Start < (long)Find.TickManager.gameStartAbsTick +
+                Find.TickManager.SettleTick + 8 * Day) continue;
+            return episode;
+        }
+        return null;
+    }
+
+    private readonly record struct Outlook(bool Blocked, StormWeather? Active, StormEpisode? Ordinary,
+        TyphoonStage Current, TyphoonPass? Next);
+
+    private string Describe(Outlook state)
+    {
+        var lines = new List<string>();
+        if (state.Blocked)
+            lines.Add("LocalWeather_StormBlocked".Translate());
+        else
+        {
+            if (state.Current != TyphoonStage.None)
+                lines.Add(("LocalWeather_Passage" + state.Current).Translate());
+            else if (state.Active is { } weather && KnownWeather.ForStage(weather) is { } def)
+                lines.Add("LocalWeather_StormNow".Translate(def.LabelCap));
+            if (state.Next is { } next)
+            {
+                string key = next.Eye ? "LocalWeather_TyphoonEyeDue" :
+                    next.Rain.CoreStart == next.Rain.CoreEnd ? "LocalWeather_TyphoonDue" : "LocalWeather_TyphoonCoreDue";
+                lines.Add(key.Translate(Window(next.Arrival)));
+            }
+            if (state.Ordinary is { } e)
+                lines.Add("LocalWeather_StormDue".Translate(("LocalWeather_Upcoming" + e.Type).Translate(), Window(e.Start)));
+            else if (climate.Length > 0 && lines.Count == 0)
+                lines.Add("LocalWeather_NoEpisodes".Translate());
+        }
+        if (lines.Count == 0) return climate;
+        string forecast = "LocalWeather_LocalOutlook".Translate() + "\n" + string.Join("\n", lines);
+        return climate.Length == 0 ? forecast : climate + "\n\n" + forecast;
+    }
+
+    private string Window(long start)
+    {
+        long local = start - midnight;
+        string part = (local % Day / (6 * Hour)) switch
+        {
+            0 => "BeforeDawn", 1 => "Morning", 2 => "Afternoon", _ => "Evening"
+        };
+        return ("LocalWeather_" + (local < Day ? "Today" : "Tomorrow") + part).Translate();
+    }
+}

@@ -4110,6 +4110,14 @@ At `f5c9cbd` the winter calibration was closed. [Climograph](src/UI/Climograph.c
 
 Passed `git diff --check`, `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore` (0 warnings, 0 errors). No game launch, Pickle or visual checks. Gate G remains open for pinned layout, colour contrast, scale, landing and reload review. Next add the storm and typhoon section and ordinary outlook. Alerts, sunset tint and 11i-1 carry items remain.
 
+#### 11i-2 · Storm section and local outlook · 19 December 2026 · Codex
+
+The stacked bars at `c343b76` are in place. [StormPreview](src/UI/StormPreview.cs) and [WeatherTab](src/UI/WeatherTab.cs) show keyed seasonal guidance from active families before landing and in play. The selected and pinned sites each respect [Storms access](src/Api/WeatherAccess.cs). Updated [API notes](docs/API.md).
+
+Chose today through the end of tomorrow in local time, split at midnight, 06:00, noon and 18:00. The in-play outlook shows the next ordinary start that wins at onset, the active scheduled weather on loaded maps and a notice while local conditions override the forecast. A prediction can still be vetoed at onset. The existing passage calendar supplies current typhoon stages and warned arrivals, respecting formation and settlement grace. No new letters or saved state.
+
+Passed `git diff --check`, `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore` with 0 warnings or errors. No Pickle or game launch. Gate G still needs live boundary, interruption, expiry, access and visual checks. Next implement the separate signs and critical countdown alert, then sunset tint and the remaining 11i-1 carry items.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.
