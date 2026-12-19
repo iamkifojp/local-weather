@@ -32,6 +32,20 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal bool Diagnostics;
     internal bool SeasonNotices = true;
 
+    // Storms and temperature extremes. Owner decision, 19 December 2026: on for everyone, updated installations and
+    // Custom included, so a missing key reads as on. Presets leave them alone and API only bypasses them all.
+    internal bool RegionalStorms = true;
+    internal bool Typhoons = true;
+    internal bool Tornadoes = true;
+    internal bool StormWind = true;
+    internal bool StormColours = true;
+    internal bool StormDimming = true;
+    internal bool HeavyThunderRain = true;
+    internal bool StormFloods = true;
+    internal bool FloodSeasons = true;
+    internal bool TemperatureVariation = true;
+    internal bool IncidentStrength = true;
+
     /// <summary>
     /// The player's choice to have regional wind, saved under its own key. Presets, resets and reloads never change
     /// it, so an existing installation is never opted in. Off unless <see cref="DecideFirstRun"/> finds a fresh one.
@@ -53,6 +67,9 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal bool FogActive => CoastalFog && Tuning.MaximumFogBoost > 0f;
     internal bool SwingActive => DailyTemperature && Tuning.SwingIntensity > 0f &&
         (Tuning.MinimumSwingFactor < 1f || Tuning.MaximumSwingFactor > 1f);
+
+    /// <summary>Cheap enough for every tick: the full comparison runs only while API only is selected.</summary>
+    internal bool IsApiOnly => preset == WeatherPreset.ApiOnly && Preset == WeatherPreset.ApiOnly;
 
     internal WeatherPreset Preset
     {
@@ -79,6 +96,17 @@ internal sealed class LocalWeatherSettings : ModSettings
         Scribe_Values.Look(ref ProtectDroughts, "protectDroughts", true, forceSave: true);
         Scribe_Values.Look(ref ShowWeatherPreview, "showWeatherPreview", true, forceSave: true);
         Scribe_Values.Look(ref SeasonNotices, "seasonNotices", true, forceSave: true);
+        Scribe_Values.Look(ref RegionalStorms, "regionalStorms", true, forceSave: true);
+        Scribe_Values.Look(ref Typhoons, "typhoons", true, forceSave: true);
+        Scribe_Values.Look(ref Tornadoes, "tornadoes", true, forceSave: true);
+        Scribe_Values.Look(ref StormWind, "stormWind", true, forceSave: true);
+        Scribe_Values.Look(ref StormColours, "stormColours", true, forceSave: true);
+        Scribe_Values.Look(ref StormDimming, "stormDimming", true, forceSave: true);
+        Scribe_Values.Look(ref HeavyThunderRain, "heavyThunderRain", true, forceSave: true);
+        Scribe_Values.Look(ref StormFloods, "stormFloods", true, forceSave: true);
+        Scribe_Values.Look(ref FloodSeasons, "floodSeasons", true, forceSave: true);
+        Scribe_Values.Look(ref TemperatureVariation, "temperatureVariation", true, forceSave: true);
+        Scribe_Values.Look(ref IncidentStrength, "incidentStrength", true, forceSave: true);
         // The old key recorded the previous default even when the player had never opted in.
         Scribe_Values.Look(ref Diagnostics, "developerDiagnostics", false, forceSave: true);
         // A file without this key predates regional wind, so it belongs to an existing installation: keep wind off.
@@ -148,9 +176,15 @@ internal sealed class LocalWeatherSettings : ModSettings
     {
         ApplyPreset(WeatherPreset.Balanced);
         WildlifeTemperature = true;
+        ResetStorms();
         SeasonNotices = true;
         Diagnostics = false;
     }
+
+    /// <summary>Storms, floods and temperature extremes back on. The preset stays as it is.</summary>
+    internal void ResetStorms() =>
+        RegionalStorms = Typhoons = Tornadoes = StormWind = StormColours = StormDimming = HeavyThunderRain =
+            StormFloods = FloodSeasons = TemperatureVariation = IncidentStrength = true;
 
     internal void ResetDisplay()
     {

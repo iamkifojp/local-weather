@@ -8,11 +8,11 @@ namespace PlanetsmithLocalWeather;
 
 /// <summary>
 /// Gives the storyteller's random river floods the region's season. Every check the game makes before this one still
-/// applies, including the 40 days between floods. Dormant while the Task 11f trial switch is off.
+/// applies, including the 40 days between floods. Does nothing while the player has it off.
 /// </summary>
 internal static class RiverFloodPatch
 {
-    /// <summary>False if the game's method could not be patched, or if the trial failed while running.</summary>
+    /// <summary>False if the game's method could not be patched, or if it failed while running.</summary>
     internal static bool IsActive { get; private set; }
 
     internal static void Install(Harmony harmony)
@@ -52,7 +52,7 @@ internal static class RiverFloodPatch
     private static bool UseRegionalSeason(IncidentParms parms, ref int ___lastCheckCanRunTick, ref bool __result)
     {
         if (!RiverFlood.SeasonTrialEnabled || !IsActive || parms.target is not Map map ||
-            LocalWeatherMod.Settings is not { } settings || settings.Preset == WeatherPreset.ApiOnly)
+            LocalWeatherMod.Settings is not { IsApiOnly: false })
             return true;
         try
         {

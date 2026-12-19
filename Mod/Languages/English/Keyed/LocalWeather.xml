@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LocalWeather_SettingsNote>These settings apply to all saves. Rain and fog odds update at the next weather selection. Outdoor temperatures update at the next temperature refresh. Reload the map to update its pasture growth estimates.</LocalWeather_SettingsNote>
+  <LocalWeather_SettingsNote>These settings apply to all saves. Rain and fog odds update at the next weather selection. Outdoor temperatures update at the next temperature refresh. Storm options apply at once. Reload the map to update its pasture growth estimates.</LocalWeather_SettingsNote>
   <LocalWeather_Preset>Preset ({0})</LocalWeather_Preset>
   <LocalWeather_PresetBalanced>Balanced</LocalWeather_PresetBalanced>
   <LocalWeather_PresetGentle>Gentle</LocalWeather_PresetGentle>
@@ -12,7 +12,7 @@
   <LocalWeather_PresetGentleTip>Use smaller changes in rain odds, fog odds and day–night temperatures.</LocalWeather_PresetGentleTip>
   <LocalWeather_PresetRealisticTip>Use stronger seasonal rain, coastal fog and day–night temperature swings than Balanced.</LocalWeather_PresetRealisticTip>
   <LocalWeather_PresetExtremeTip>Push seasonal rain, coastal fog and day–night temperature swings to strong extremes, with hotter days and sharper night frosts in dry interiors.</LocalWeather_PresetExtremeTip>
-  <LocalWeather_PresetApiOnlyTip>Turn off gameplay changes and player weather readouts. Other mods can still read the local climate.</LocalWeather_PresetApiOnlyTip>
+  <LocalWeather_PresetApiOnlyTip>Turn off gameplay changes, storms and player weather readouts. Other mods can still read the local climate.</LocalWeather_PresetApiOnlyTip>
   <LocalWeather_ResetAll>Reset all to Balanced</LocalWeather_ResetAll>
   <LocalWeather_ResetRain>Reset seasonal rain</LocalWeather_ResetRain>
   <LocalWeather_ResetFog>Reset coastal fog</LocalWeather_ResetFog>
@@ -53,6 +53,40 @@
   <LocalWeather_WindStrength>Regional wind strength</LocalWeather_WindStrength>
   <LocalWeather_WindStrengthTip>The most a site's wind can differ from the game's normal wind. Gentle is 5%, Balanced 10%, Realistic 20% and Extreme 30%. At 10%, a turbine makes at most about 10% more or less power over a year than it would with normal wind.</LocalWeather_WindStrengthTip>
   <LocalWeather_ResetWind>Reset regional wind</LocalWeather_ResetWind>
+  <LocalWeather_RegionalStorms>Regional storms</LocalWeather_RegionalStorms>
+  <LocalWeather_RegionalStormsTip>Storms follow the local climate: tropical thunderstorms, monsoon rains, rain fronts, blizzards, squalls, dust storms and long calm spells. Each place has its own storm season. Turning this off leaves the weather on your map to the game, which ends it as usual.
+
+For the full climate, generate 100% of the planet. Planets with more ocean and land in both hemispheres have more kinds of storm country, and a gravship can take you there. Larger planets can cost performance.</LocalWeather_RegionalStormsTip>
+  <LocalWeather_Typhoons>Typhoons</LocalWeather_Typhoons>
+  <LocalWeather_TyphoonsTip>Typhoons form over warm seas, cross the planet and bring gales, torrential rain and sometimes a calm eye. Pink stripes on the world map show where one is and where it will be in the next few hours. A new colony has none for its first 8 days.</LocalWeather_TyphoonsTip>
+  <LocalWeather_Tornadoes>Tornadoes</LocalWeather_Tornadoes>
+  <LocalWeather_TornadoesTip>Typhoons and severe inland squalls can bring tornadoes that tear off roofs and wreck buildings. They keep away from mountains. One warning comes with each storm's first tornado. Turning this off makes no new ones. Any already on the map leave with their storm.</LocalWeather_TornadoesTip>
+  <LocalWeather_StormFloods>River floods from storms</LocalWeather_StormFloods>
+  <LocalWeather_StormFloodsTip>Heavy storms can make a river on your colony's map flood. Needs Odyssey.</LocalWeather_StormFloodsTip>
+  <LocalWeather_StormWind>Storm wind</LocalWeather_StormWind>
+  <LocalWeather_StormWindTip>Wind rises to a gale in storms and drops in calm spells. Wind turbines follow it.</LocalWeather_StormWindTip>
+  <LocalWeather_StormColours>Storm colors</LocalWeather_StormColours>
+  <LocalWeather_StormColoursTip>Tint the sky and add mist, dust, snow and rain to match each storm. This changes only how storms look.</LocalWeather_StormColoursTip>
+  <LocalWeather_StormDimming>Darker storms</LocalWeather_StormDimming>
+  <LocalWeather_StormDimmingTip>Storms block daylight, so solar generators make less power and it gets darker outside.</LocalWeather_StormDimmingTip>
+  <LocalWeather_HeavyThunderRain>Heavier thunderstorm rain</LocalWeather_HeavyThunderRain>
+  <LocalWeather_HeavyThunderRainTip>Thunderstorms look and sound as if they bring more rain. The amount of rain stays the same.</LocalWeather_HeavyThunderRainTip>
+  <LocalWeather_FloodSeasons>Local flood season</LocalWeather_FloodSeasons>
+  <LocalWeather_FloodSeasonsTip>The game's random river floods come in the season when rivers rise at that place, instead of only in spring. Needs Odyssey.</LocalWeather_FloodSeasonsTip>
+  <LocalWeather_TemperatureVariation>Local temperature changes from day to day</LocalWeather_TemperatureVariation>
+  <LocalWeather_TemperatureVariationTip>Temperatures stay steadier in the tropics and near the sea, and change more from one day to the next far inland at higher latitudes. Seasonal averages and the growing period stay the same.</LocalWeather_TemperatureVariationTip>
+  <LocalWeather_IncidentStrength>Local heat waves and cold snaps</LocalWeather_IncidentStrength>
+  <LocalWeather_IncidentStrengthTip>Heat waves, cold snaps and volcanic winters are milder in the tropics and near the sea, and can be stronger than usual far inland at higher latitudes. How often they come and how long they last stay the same.</LocalWeather_IncidentStrengthTip>
+  <LocalWeather_StormsSection>Storms and temperature extremes</LocalWeather_StormsSection>
+  <LocalWeather_ResetStorms>Reset storms</LocalWeather_ResetStorms>
+  <LocalWeather_TornadoLetter>Tornado</LocalWeather_TornadoLetter>
+  <LocalWeather_TornadoTyphoon>The typhoon over {0} has spawned a tornado. It tears off roofs and wrecks whatever it touches. Get everyone out of its path and away from weak buildings.
+
+More may follow without another warning until the worst of the typhoon has passed.</LocalWeather_TornadoTyphoon>
+  <LocalWeather_TornadoSquall>The storm over {0} has spawned a tornado. It tears off roofs and wrecks whatever it touches, and it can change direction. Get everyone out of its path and away from weak buildings.
+
+It will fade when the storm does.</LocalWeather_TornadoSquall>
+  <LocalWeather_Locked>Not available yet</LocalWeather_Locked>
   <LocalWeather_ProtectLargeFires>Use normal odds during large fires</LocalWeather_ProtectLargeFires>
   <LocalWeather_ProtectLargeFiresTip>The game makes rain much more likely while a large fire is burning. Keep this on so a dry season can't weaken that.</LocalWeather_ProtectLargeFiresTip>
   <LocalWeather_ProtectDroughts>Use normal odds during droughts</LocalWeather_ProtectDroughts>

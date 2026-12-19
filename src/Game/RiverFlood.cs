@@ -6,7 +6,7 @@ using Verse;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>
-/// Task 11f trial, off in every shipped build. Starts Odyssey's own river flood from a scheduled storm, and gives
+/// Starts Odyssey's own river flood from a scheduled storm, and gives
 /// the storyteller's random river floods the region's season. Nothing is saved. The game owns the flood once it
 /// begins.
 /// </summary>
@@ -15,10 +15,12 @@ internal static class RiverFlood
     /// <summary>The coldest outdoor temperature at which the game starts or keeps a river flood.</summary>
     private const float Freezing = -7f;
 
-    /// <summary>Storms may start floods. Only tests turn it on. The player's setting arrives in 11i-1.</summary>
-    internal static bool EpisodeTrialEnabled;
+    private static bool episodeTrial, seasonTrial;
+
+    /// <summary>Storms may start floods. Setting it has an effect only while tests decide.</summary>
+    internal static bool EpisodeTrialEnabled { get => StormSwitches.StormFloods(episodeTrial); set => episodeTrial = value; }
     /// <summary>Random river floods follow the region's season on the map they would hit.</summary>
-    internal static bool SeasonTrialEnabled;
+    internal static bool SeasonTrialEnabled { get => StormSwitches.FloodSeasons(seasonTrial); set => seasonTrial = value; }
 
     /// <summary>
     /// Called after the storm calendar each tick. An episode has one flood tick, in the middle of its heaviest band.

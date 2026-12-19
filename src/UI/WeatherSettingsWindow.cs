@@ -50,6 +50,19 @@ internal sealed class WeatherSettingsWindow
         listing.CheckboxLabeled("LocalWeather_RegionalWind".Translate(), ref settings.RegionalWind,
             "LocalWeather_RegionalWindTip".Translate());
         listing.GapLine();
+        // Storms and temperature extremes keep the current preset too. The indented ones need regional storms.
+        Option("LocalWeather_RegionalStorms", ref settings.RegionalStorms);
+        Option("LocalWeather_Typhoons", ref settings.Typhoons, storm: true);
+        Option("LocalWeather_Tornadoes", ref settings.Tornadoes, storm: true);
+        Option("LocalWeather_StormFloods", ref settings.StormFloods, storm: true);
+        Option("LocalWeather_StormWind", ref settings.StormWind, storm: true);
+        Option("LocalWeather_StormColours", ref settings.StormColours, storm: true);
+        Option("LocalWeather_StormDimming", ref settings.StormDimming, storm: true);
+        Option("LocalWeather_HeavyThunderRain", ref settings.HeavyThunderRain, storm: true);
+        Option("LocalWeather_FloodSeasons", ref settings.FloodSeasons);
+        Option("LocalWeather_TemperatureVariation", ref settings.TemperatureVariation);
+        Option("LocalWeather_IncidentStrength", ref settings.IncidentStrength);
+        listing.GapLine();
         Toggle("LocalWeather_ProtectLargeFires", ref settings.ProtectLargeFires);
         Toggle("LocalWeather_ProtectDroughts", ref settings.ProtectDroughts);
         listing.GapLine();
@@ -94,6 +107,8 @@ internal sealed class WeatherSettingsWindow
             float wind = Slider("LocalWeather_WindStrength", settings.WindStrength, 0f, RegionalWind.MaximumStrength, "P0");
             settings.SetWindStrength(resetWind ? LocalWeatherSettings.PresetWindStrength(WeatherPreset.Balanced) : wind);
 
+            if (Section("LocalWeather_StormsSection", "LocalWeather_ResetStorms"))
+                settings.ResetStorms();
             if (Section("LocalWeather_Protections", "LocalWeather_ResetProtections"))
             {
                 settings.ProtectLargeFires = settings.ProtectDroughts = true;
@@ -121,6 +136,16 @@ internal sealed class WeatherSettingsWindow
             listing.CheckboxLabeled(key.Translate(), ref value, (key + "Tip").Translate());
             if (previous != value)
                 settings.MarkCustom();
+        }
+
+        void Option(string key, ref bool value, bool storm = false)
+        {
+            Rect row = listing.GetRect(Text.LineHeight);
+            listing.Gap(listing.verticalSpacing);
+            if (storm) row.xMin += 24f;
+            Widgets.DrawHighlightIfMouseover(row);
+            TooltipHandler.TipRegion(row, (key + "Tip").Translate());
+            Widgets.CheckboxLabeled(row, key.Translate(), ref value, disabled: storm && !settings.RegionalStorms);
         }
 
         bool Section(string key, string resetKey)

@@ -22,6 +22,7 @@ internal sealed class LocalWeatherMod : Mod
         LandingTemperature.Install();
         SeasonNotice.Install(harmony);
         TemperatureSwingPatch.Install(harmony);
+        TemperatureExtremesPatch.Install(harmony);
         WildAnimalTemperaturePatch.Install(harmony);
         WindSpeedPatch.Install(harmony);
         StormStagePatch.Install(harmony);

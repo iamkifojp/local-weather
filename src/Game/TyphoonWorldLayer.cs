@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Planetsmith.Generation;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -9,7 +10,7 @@ using Verse;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>
-/// Task 11g-2 trial, off in every shipped build. Pink diagonal stripes on the tiles a typhoon is over now or will
+/// Pink diagonal stripes on the tiles a typhoon is over now or will
 /// reach in the next few hours, denser where it brings its core. Only storms that have formed are drawn, and never
 /// further ahead, so the rest of the path stays unknown. The stripes follow the same dated list as the weather.
 /// A round hole with a thin rim marks the eye, or the centre of a storm too weak to have one, and moves with the clock.
@@ -17,10 +18,19 @@ namespace PlanetsmithLocalWeather;
 /// </summary>
 internal sealed class TyphoonWorldLayer : WorldDrawLayer
 {
-    internal static bool TrialEnabled { get; set; }
+    private static bool trial;
 
-    /// <summary>How far ahead the stripes reach. A later forecasting add-on could extend it.</summary>
+    /// <summary>On with typhoons, as long as their weather can run. Setting it has an effect only while tests decide.</summary>
+    internal static bool TrialEnabled
+    {
+        get => StormSwitches.Typhoons(trial) && (StormSwitches.TestsDecide || StormStagePatch.IsActive);
+        set => trial = value;
+    }
+
+    /// <summary>How far ahead the stripes reach. A forecasting add-on can change it through the API.</summary>
     internal const int DefaultAhead = 6;
+    /// <summary>The longest a storm lives. Nothing further ahead has formed yet.</summary>
+    internal const int MostAhead = (int)TyphoonTrack.Days * 24;
     internal static int HoursAhead { get; set; } = DefaultAhead;
 
     /// <summary>Stripes round the planet. A whole number keeps them unbroken across the date line.</summary>
@@ -33,7 +43,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private readonly Material[] materials;
     private readonly List<(Vector3 Up, float Degrees)> eyes = [];
     private readonly Material rim = Plain(.55f);
-    private (long HalfHour, int Ahead, object? Track) drawn;
+    private (long HalfHour, int Ahead, long Grace, object? Track, object? Summer, object? Winter) drawn;
 
     private TyphoonWorldLayer()
     {
@@ -60,22 +70,31 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
 
     internal static void Clear()
     {
-        if (current == null) return;
-        current.Dispose();
-        foreach (Material material in (Material[])[.. current.materials, current.rim])
-        {
-            UnityEngine.Object.Destroy(material.mainTexture);
-            UnityEngine.Object.Destroy(material);
-        }
+        if (current is not { } layer) return;
         current = null;
+        // A world can be dropped from a loading thread. Unity's objects wait for the main one.
+        if (UnityData.IsInMainThread) Release();
+        else LongEventHandler.ExecuteWhenFinished(Release);
+
+        void Release()
+        {
+            layer.Dispose();
+            foreach (Material material in (Material[])[.. layer.materials, layer.rim])
+            {
+                UnityEngine.Object.Destroy(material.mainTexture);
+                UnityEngine.Object.Destroy(material);
+            }
+        }
     }
 
     public override bool VisibleInBackground => false;
 
     public override bool ShouldRegenerate => Visible && Key != drawn;
 
-    private static (long, int, object?) Key =>
-        (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, Planetsmith.Generation.PlanetsmithClimateCache.StormTrack);
+    // The sea temperatures decide where storms form, so a change to them redraws the stripes too.
+    private static (long, int, long, object?, object?, object?) Key =>
+        (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, TileTyphoons.GraceKey, PlanetsmithClimateCache.StormTrack,
+            PlanetsmithClimateCache.SummerMaximumTemperature, PlanetsmithClimateCache.WinterMinimumTemperature);
 
     public override IEnumerable Regenerate()
     {

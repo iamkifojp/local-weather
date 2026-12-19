@@ -2,10 +2,11 @@ using System;
 using HarmonyLib;
 using RimWorld.Planet;
 using Verse;
+using Verse.Profile;
 
 namespace PlanetsmithLocalWeather;
 
-/// <summary>Draws the typhoon stripes after the game's own world layers. Does nothing while the trial is off.</summary>
+/// <summary>Draws the typhoon stripes after the game's own world layers. Does nothing while typhoons are off.</summary>
 internal static class TyphoonMapPatch
 {
     internal static bool IsActive { get; private set; }
@@ -18,6 +19,11 @@ internal static class TyphoonMapPatch
             if (draw is not { IsStatic: false })
                 throw new MissingMethodException(typeof(WorldRenderer).FullName, nameof(WorldRenderer.DrawWorldLayers));
             harmony.Patch(draw, postfix: new HarmonyMethod(typeof(TyphoonMapPatch), nameof(DrawStripes)));
+            // The layer is ours alone, so the game cannot release it, or the world it belongs to, for us.
+            var leave = AccessTools.DeclaredMethod(typeof(MemoryUtility), nameof(MemoryUtility.ClearAllMapsAndWorld), []);
+            if (leave is not { IsStatic: true })
+                throw new MissingMethodException(typeof(MemoryUtility).FullName, nameof(MemoryUtility.ClearAllMapsAndWorld));
+            harmony.Patch(leave, prefix: new HarmonyMethod(typeof(TyphoonWorldLayer), nameof(TyphoonWorldLayer.Clear)));
             IsActive = true;
         }
         catch (Exception exception)

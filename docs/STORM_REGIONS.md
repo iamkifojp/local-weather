@@ -62,6 +62,8 @@ A larger search changes the apparent signal. Site 4b goes from 0.26 °C winter c
 
 ## Proposed additive v1 contract
 
+> **Built in 11i-1 · 19 December 2026.** [API.md](API.md#trygetstormclimateplanettile-tile-out-stormclimatesample-sample) describes what shipped. The proposal below is kept for reference.
+
 Reserve the next free capability bit (currently 1 << 9) for StormClimate after rechecking at integration. Keep the current v1 surface and existing modifier meanings. A filter first checks for the mod, v1 and the capability, then binds the new method optionally. An older runtime or absent mod yields unavailable. No reference to a new type is needed on the older binding path.
 
 ```csharp

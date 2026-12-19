@@ -11,7 +11,7 @@ using static PlanetsmithLocalWeather.StormSchedule;
 
 namespace PlanetsmithLocalWeather;
 
-/// <summary>Trial only. Queries need no loaded map, game RNG, letters or saved references.</summary>
+/// <summary>The planet's dated typhoons. Queries need no loaded map, game RNG, letters or saved references.</summary>
 internal static class TileTyphoons
 {
     private static readonly ConditionalWeakTable<World, Calendar> Calendars = new();
@@ -62,6 +62,7 @@ internal static class TileTyphoons
         if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)) return result;
         var calendar = CalendarFor(world, surface);
         var tiles = new Dictionary<int, (bool Core, bool Here)>();
+        long spared = EarliestArrival;
         long earliest = now - ((long)TyphoonTrack.Days + 1) * Day;
         for (long year = FloorDiv(earliest, TyphoonSchedule.Year); year <= FloorDiv(now, TyphoonSchedule.Year); year++)
             foreach (var track in calendar.Tracks(world.info.Seed, year))
@@ -71,6 +72,8 @@ internal static class TileTyphoons
                 {
                     var (rain, coreStart, coreEnd) = pass.Rain;
                     if (pass.Arrival > now + ahead || rain <= now) continue;
+                    // Owner decision, 19 December 2026: a new colony's own tile stays clear while it is spared.
+                    if (pass.Arrival < spared && IsColony(tile)) continue;
                     var old = tiles.GetValueOrDefault(tile);
                     tiles[tile] = (old.Core || coreStart < coreEnd && coreStart <= now + ahead && coreEnd > now, old.Here || pass.Arrival <= now);
                 }
@@ -114,10 +117,38 @@ internal static class TileTyphoons
     internal static List<TyphoonPass> Reaching(PlanetTile tile, long from, long to)
     {
         var passes = Between(tile, from, to);
-        if (Current.ProgramState != ProgramState.Playing || Find.TickManager is not { gameStartAbsTick: > 0 } clock) return passes;
-        long earliest = (long)clock.gameStartAbsTick + clock.SettleTick + GraceDays * Day;
+        long earliest = EarliestArrival;
         passes.RemoveAll(p => p.Arrival < earliest);
         return passes;
+    }
+
+    /// <summary>When the typhoon-free days end. Before a colony exists nothing is spared.</summary>
+    private static long EarliestArrival =>
+        Current.ProgramState == ProgramState.Playing && Find.TickManager is { gameStartAbsTick: > 0 } clock
+            ? (long)clock.gameStartAbsTick + clock.SettleTick + GraceDays * Day : long.MinValue;
+
+    private static bool IsColony(int tile)
+    {
+        List<Map> maps = Find.Maps;
+        for (int i = 0; i < maps.Count; i++)
+            if (maps[i].IsPlayerHome && maps[i].Tile.tileId == tile && maps[i].Tile.Layer.IsRootSurface) return true;
+        return false;
+    }
+
+    /// <summary>Changes when the spared tiles do, so the world map can redraw at once. 0 when none are.</summary>
+    internal static long GraceKey
+    {
+        get
+        {
+            long earliest = EarliestArrival;
+            // A slow storm that arrived in the spared days can still be overhead when they end.
+            if (GenTicks.TicksAbs >= earliest + (long)TyphoonTrack.Days * Day) return 0;
+            long key = earliest;
+            List<Map> maps = Find.Maps;
+            for (int i = 0; i < maps.Count; i++)
+                if (maps[i].IsPlayerHome) key = key * 31 + maps[i].Tile.tileId + 1;
+            return key;
+        }
     }
 
     private const int GraceDays = 8;

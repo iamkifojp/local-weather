@@ -9,14 +9,17 @@ using Verse;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>
-/// Task 11g-2/11g-3 dormant tornado trial (off in every shipped build). Supports two distinct types encoded
+/// Local Weather's tornadoes. Supports two distinct types encoded
 /// statelessly in RimWorld's saved Tornado.direction field (zero new save state, safe mod removal):
 /// - Typhoon spin-ups: short, narrow, one to ten per core by strength on a normal map (scaled by map area), straight-line wind-aligned path.
 /// - Mid-latitude supercells: single, wide, long-tracked wandering tornado on severe flat continental Squalls.
 /// </summary>
 internal static class TyphoonTornado
 {
-    internal static bool TrialEnabled;
+    private static bool trial;
+
+    /// <summary>The player's tornado setting, for both types. Setting it has an effect only while tests decide.</summary>
+    internal static bool TrialEnabled { get => StormSwitches.Tornadoes(trial); set => trial = value; }
 
     /// <summary>Base chance for a peak mid-latitude supercell squall to spawn a tornado.</summary>
     internal const float SupercellChance = 0.22f;
@@ -105,9 +108,10 @@ internal static class TyphoonTornado
                 int count = TornadoProfile.TyphoonCount(effect.Strength, map.Area);
                 long now = GenTicks.TicksAbs;
                 for (int i = 0; i < count; i++)
-                    if (now == TyphoonSlot(map, effect, i, count))
+                    if (now == TyphoonSlot(map, effect, i, count) &&
                         TrySpawn(map, Gen.HashCombineInt((int)effect.EpisodeStart + i * 97, map.Tile.tileId),
-                            TornadoKind.Typhoon, TornadoProfile.TyphoonTier(effect.Strength), TyphoonWindHeading(map, effect));
+                            TornadoKind.Typhoon, TornadoProfile.TyphoonTier(effect.Strength), TyphoonWindHeading(map, effect)) is { } formed)
+                        TornadoLetter.Formed(map, formed, effect.Type);
             }
             else if (squallActive && effect.Stage == 0 && GenTicks.TicksAbs == effect.EpisodeStart + StormSchedule.Hour)
             {
@@ -116,8 +120,9 @@ internal static class TyphoonTornado
                     Draw(effect.EpisodeStart, map, StormType.Squall, 1) < SupercellChance * potential * effect.Strength)
                 {
                     int tier = TornadoProfile.SupercellTier(0.55f * potential + 0.45f * effect.Strength);
-                    TrySpawn(map, Gen.HashCombineInt((int)effect.EpisodeStart, map.Tile.tileId),
-                        TornadoKind.Supercell, tier);
+                    if (TrySpawn(map, Gen.HashCombineInt((int)effect.EpisodeStart, map.Tile.tileId),
+                        TornadoKind.Supercell, tier) is { } formed)
+                        TornadoLetter.Formed(map, formed, effect.Type);
                 }
             }
         }

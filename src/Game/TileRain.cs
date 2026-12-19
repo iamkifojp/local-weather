@@ -19,7 +19,7 @@ internal static class TileRain
 {
     internal const int StormYears = 20;
     private readonly record struct Options(WeatherTuning Tuning, bool Rain, bool Fog, bool Swing,
-        int HighestLevel, bool AmbientHorror, int Years, bool Episodes);
+        int HighestLevel, bool AmbientHorror, int Years, bool Episodes, bool Variation);
     private readonly record struct Result(RainYear? Year, string? Reason);
     private static System.WeakReference<World>? world;
     private static Options options;
@@ -49,7 +49,8 @@ internal static class TileRain
         }
         Options active = new(settings.Tuning, settings.RainActive, settings.FogActive, settings.SwingActive,
             level, ambient, ScheduledWeather.ExtendedTrial ? StormYears : 5,
-            ScheduledWeather.ExtendedTrial && ScheduledWeather.IsActive);
+            ScheduledWeather.ExtendedTrial && ScheduledWeather.IsActive,
+            TemperatureExtremesPatch.VariationActive && TemperatureExtremes.VariationEnabled);
         if (world == null || !world.TryGetTarget(out var previous) || previous != current || options != active || compatibility.Changed())
         {
             world = new(current);
@@ -150,6 +151,7 @@ internal static class TileRain
         float longitude = Find.WorldGrid.LongLatOf(tile).x;
         int start = GenDate.TicksPerYear - (int)GenDate.LocalTicksOffsetFromLongitude(longitude);
         float swing = TemperatureSwing.ForTile(tile).Factor;
+        float variety = TemperatureExtremes.VariationFor(tile);
         float fog = options.Fog ? WeatherOdds.TileFactor(WeatherFeature.CoastalFog, tile, start, out _) : 1;
         var temperatures = Find.World.tileTemperatures;
         bool landing = Current.ProgramState != ProgramState.Playing;
@@ -164,10 +166,10 @@ internal static class TileRain
             for (int y = 0; y < years; y++)
             {
                 int sampleTick = tick + y * GenDate.TicksPerYear;
-                float daily = season + (variation?.Invoke(sampleTick) ?? temperatures.OffsetFromDailyRandomVariation(tile, sampleTick));
-                // Undo only our own multiplier for the absent trajectory.
-                baseline[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (daily + sun / swing), 1, 1);
-                local[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (daily + sun), rain, fog);
+                float daily = variation?.Invoke(sampleTick) ?? temperatures.OffsetFromDailyRandomVariation(tile, sampleTick);
+                // Undo only our own multipliers for the absent trajectory.
+                baseline[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (season + daily / variety + sun / swing), 1, 1);
+                local[i + y * year] = new(data.PrimaryBiome.constantOutdoorTemperature ?? (season + daily + sun), rain, fog);
             }
         }
         int[]? scheduled = null;

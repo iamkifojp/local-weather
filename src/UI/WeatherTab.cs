@@ -21,7 +21,8 @@ internal sealed class WeatherTab : WITab
     }
 
     public override bool IsVisible => LocalWeatherMod.Settings.ShowWeatherPreview &&
-        TileClimateReader.TryGetRootSurface(SelPlanetTile, out _, out _) && !SelTile.WaterCovered;
+        TileClimateReader.TryGetRootSurface(SelPlanetTile, out _, out _) && !SelTile.WaterCovered &&
+        WeatherInformation.AnyShown(SelPlanetTile);
 
     internal void Open()
     {
@@ -104,6 +105,30 @@ internal sealed class WeatherTab : WITab
 
         private string[]? rows;
         internal string[] Rows => rows ??= Describe(tile, year, policy, Chart);
+        internal const int RowCount = 9;
+
+        private static WeatherSection SectionOf(int row) => row switch
+        {
+            1 => WeatherSection.Summary,
+            2 => WeatherSection.WetAndDrySeasons,
+            3 or 8 => WeatherSection.YearlyRain,
+            _ => WeatherSection.Quarters,
+        };
+
+        /// <summary>A row's text, the reason it is locked, or null. The place's name always shows.</summary>
+        internal string? Row(int row) => row switch
+        {
+            0 => Rows[0],
+            1 when !ShowsAverage => WeatherInformation.Show(tile, WeatherSection.Summary, Rows[9]),
+            // One reason is enough for the four quarters, and the note below the forecast needs none.
+            5 or 6 or 7 or 8 when WeatherInformation.Ask(tile, SectionOf(row)).Kind == WeatherAccessKind.Locked => null,
+            _ => WeatherInformation.Show(tile, SectionOf(row), Rows[row]),
+        };
+
+        internal string? WindRow() => WeatherInformation.Show(tile, WeatherSection.Wind, Wind());
+        internal WeatherAccess ChartAccess => WeatherInformation.Ask(tile, WeatherSection.Climograph);
+        internal bool ShowsAverage => WeatherInformation.Ask(tile, WeatherSection.YearlyRain).Kind == WeatherAccessKind.Shown;
+
         internal readonly int? Average = year != null && RainText.Annual(year) is double avg ? RainText.Percent(avg) : null;
 
         internal bool Matches(PlanetTile other, RainYear? data, RainCompatibility? rules, string? why) =>
@@ -114,9 +139,10 @@ internal sealed class WeatherTab : WITab
         {
             TileWeatherReadout.TryFormat(tile, tile.Tile, out string summary, out string tip);
             var location = Find.WorldGrid.LongLatOf(tile);
-            string[] rows = new string[9];
+            string[] rows = new string[10];
             rows[0] = $"{tile.Tile.PrimaryBiome.LabelCap} · {location.y:F1}°, {location.x:F1}°";
             rows[1] = summary;
+            TileWeatherReadout.TryFormat(tile, tile.Tile, out rows[9], out _, withRain: false);
             rows[2] = Seasons(tile, year);
             rows[3] = year == null ? tip : RainSummary(year);
             for (int i = 0; i < 4; i++)
@@ -160,36 +186,49 @@ internal sealed class WeatherTab : WITab
         try
         {
             float y = 0;
-            if (right?.Average is int b && left.Average is int a)
+            if (right?.Average is int b && left.Average is int a && left.ShowsAverage && right.ShowsAverage)
             {
                 string difference = a == b ? "LocalWeather_SameRain".Translate(a) :
                     (a > b ? "LocalWeather_MoreRain" : "LocalWeather_LessRain").Translate(a, b);
                 y += Draw(0, y, width, difference, true);
             }
-            for (int i = 0; i < left.Rows.Length; i++)
+            for (int i = 0; i < Site.RowCount; i++)
             {
                 if (i == 3)
                 {
-                    float windHeight = Draw(0, y, column, left.Wind(), true);
+                    float windHeight = Draw(0, y, column, left.WindRow(), true);
                     if (right != null)
-                        windHeight = Math.Max(windHeight, Draw(column + 16, y, column, right.Wind(), true));
+                        windHeight = Math.Max(windHeight, Draw(column + 16, y, column, right.WindRow(), true));
                     y += windHeight;
-                    if (WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f)
+                    if (windHeight > 0f && WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f)
                         y += Draw(0, y, width, "LocalWeather_WindTurbines".Translate(), false);
 
                     var scale = left.Chart.SharedScale(right?.Chart);
-                    left.Chart.Draw(0, y, column, scale);
-                    right?.Chart.Draw(column + 16, y, column, scale);
-                    y += Climograph.Height;
+                    float chartHeight = DrawChart(left, 0, y, column, scale);
+                    if (right != null)
+                        chartHeight = Math.Max(chartHeight, DrawChart(right, column + 16, y, column, scale));
+                    y += chartHeight;
                 }
-                float h = Draw(0, y, column, left.Rows[i], i is 0 or 2 or 3, i == 2);
+                float h = Draw(0, y, column, left.Row(i), i is 0 or 2 or 3, i == 2);
                 if (right != null)
-                    h = Math.Max(h, Draw(column + 16, y, column, right.Rows[i], i is 0 or 2 or 3, i == 2));
+                    h = Math.Max(h, Draw(column + 16, y, column, right.Row(i), i is 0 or 2 or 3, i == 2));
                 y += h;
             }
-            height = y + Draw(0, y, width, "LocalWeather_RainLimits".Translate(), false);
+            height = y;
+            // The note explains the rain numbers, so it goes with them.
+            if (left.ShowsAverage || right is { ShowsAverage: true })
+                height += Draw(0, y, width, "LocalWeather_RainLimits".Translate(), false);
         }
         finally { Widgets.EndScrollView(); }
+    }
+
+    private static float DrawChart(Site site, float x, float y, float width, Climograph.Scale scale)
+    {
+        WeatherAccess access = site.ChartAccess;
+        if (access.Kind == WeatherAccessKind.Hidden) return 0;
+        if (access.Kind == WeatherAccessKind.Locked) return Draw(x, y, width, WeatherInformation.Reason(access), false);
+        site.Chart.Draw(x, y, width, scale);
+        return Climograph.Height;
     }
 
     private static float Draw(float x, float y, float width, string? text, bool highlight, bool threshold = false)

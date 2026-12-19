@@ -19,6 +19,18 @@ public enum WeatherCapabilities
     Wind = 1 << 7,
     /// <summary>Regional wind speed in gameplay. Added within v1.</summary>
     RegionalWind = 1 << 8,
+    /// <summary>The TryGetStormClimate query. Added within v1.</summary>
+    StormClimate = 1 << 9,
+    /// <summary>InformationAccess, GetInformationAccess and ForecastHours. Added within v1.</summary>
+    InformationAccess = 1 << 10,
+    /// <summary>Scheduled regional storms in gameplay. Added within v1.</summary>
+    RegionalStorms = 1 << 11,
+    /// <summary>Typhoons in gameplay. Needs RegionalStorms. Added within v1.</summary>
+    Typhoons = 1 << 12,
+    /// <summary>Local day-to-day temperature variation in gameplay. Added within v1.</summary>
+    TemperatureVariation = 1 << 13,
+    /// <summary>Local strength of heat waves, cold snaps and volcanic winters. Added within v1.</summary>
+    TemperatureIncidents = 1 << 14,
 }
 
 public readonly record struct CapabilitySnapshot(WeatherCapabilities Supported, WeatherCapabilities Active);
@@ -51,7 +63,7 @@ public readonly record struct WindSample(
     int SampleAbsTick, bool HasPrevailingDirection, float PrevailingFromDegrees,
     bool RegionalWindEnabled, bool HasRegionalInputs, float RegionalFactor, float ObservedWindSpeed);
 
-/// <summary>Versioned, read-only weather queries. Call game-object queries on the game's main thread.</summary>
+/// <summary>Versioned weather queries, read-only apart from what the forecast shows. Call game-object queries on the game's main thread.</summary>
 public static class LocalWeatherAPI
 {
     public static int ApiVersion => 1;
@@ -62,9 +74,12 @@ public static class LocalWeatherAPI
         get
         {
             const WeatherCapabilities queries = WeatherCapabilities.TileClimate | WeatherCapabilities.Seasons |
-                WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers | WeatherCapabilities.Wind;
+                WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers | WeatherCapabilities.Wind |
+                WeatherCapabilities.StormClimate | WeatherCapabilities.InformationAccess;
             const WeatherCapabilities supported = queries | WeatherCapabilities.SeasonalRain |
-                WeatherCapabilities.CoastalFog | WeatherCapabilities.DailyTemperature | WeatherCapabilities.RegionalWind;
+                WeatherCapabilities.CoastalFog | WeatherCapabilities.DailyTemperature | WeatherCapabilities.RegionalWind |
+                WeatherCapabilities.RegionalStorms | WeatherCapabilities.Typhoons |
+                WeatherCapabilities.TemperatureVariation | WeatherCapabilities.TemperatureIncidents;
             WeatherCapabilities active = queries;
             if (LocalWeatherMod.Settings is { } settings)
             {
@@ -77,6 +92,13 @@ public static class LocalWeatherAPI
             }
             if (WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f)
                 active |= WeatherCapabilities.RegionalWind;
+            if (ScheduledWeather.IsActive)
+                active |= ScheduledWeather.TyphoonTrial
+                    ? WeatherCapabilities.RegionalStorms | WeatherCapabilities.Typhoons : WeatherCapabilities.RegionalStorms;
+            if (TemperatureExtremesPatch.VariationActive && TemperatureExtremes.VariationEnabled)
+                active |= WeatherCapabilities.TemperatureVariation;
+            if (TemperatureExtremesPatch.IncidentsActive && TemperatureExtremes.IncidentsEnabled)
+                active |= WeatherCapabilities.TemperatureIncidents;
             return new CapabilitySnapshot(supported, active);
         }
     }
@@ -100,6 +122,38 @@ public static class LocalWeatherAPI
             baseline.MinimumRainFactor, baseline.MaximumRainFactor) : 1f;
         season = new SeasonSample(absTick, hasPhase, phase, hasRain, factor);
         return true;
+    }
+
+    /// <summary>
+    /// The storms a land tile's climate suits in each local season, and its temperature extremes. Needs no map.
+    /// </summary>
+    public static bool TryGetStormClimate(PlanetTile tile, out StormClimateSample sample) =>
+        TileStormClimate.TryGet(tile, out sample);
+
+    /// <summary>
+    /// Decides which parts of Local Weather's forecast the player may see. Null, the default, shows everything. It
+    /// changes only what is drawn, never the weather or any result here. It is asked every frame, so answer quickly.
+    /// There is one rule at a time. Combine with the previous one if your mod should respect it. A rule that throws
+    /// is dropped and everything is shown. Nothing is saved, so set it again each session.
+    /// </summary>
+    public static Func<WeatherAccessRequest, WeatherAccess>? InformationAccess
+    {
+        get => WeatherInformation.Rule;
+        set => WeatherInformation.Rule = value;
+    }
+
+    /// <summary>What the current rule answers for a section now.</summary>
+    public static WeatherAccess GetInformationAccess(PlanetTile tile, WeatherSection section) =>
+        WeatherInformation.Ask(tile, section);
+
+    /// <summary>
+    /// How many hours ahead the world map marks a typhoon's path, from 0 (only where it is now) to 120. The default
+    /// is 6. Only storms that have formed are ever drawn. Nothing is saved, so set it again whenever a game loads.
+    /// </summary>
+    public static int ForecastHours
+    {
+        get => TyphoonWorldLayer.HoursAhead;
+        set => TyphoonWorldLayer.HoursAhead = Math.Clamp(value, 0, TyphoonWorldLayer.MostAhead);
     }
 
     /// <summary>Samples the current observed weather on an initialized surface map.</summary>

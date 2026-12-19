@@ -41,20 +41,20 @@ internal static class ScheduledWeather
 
     private static readonly ConditionalWeakTable<Map, MapState> States = new();
 
-    /// <summary>
-    /// Task 11c trial switch, off in every shipped build. Only tests turn it on. The player's setting arrives in
-    /// 11i-1 after Gate C to F.
-    /// </summary>
-    internal static bool TrialEnabled;
-    internal static bool ExtendedTrial { get; set; }
-    /// <summary>Task 11g-2 trial switch. Typhoons outrank every ordinary storm on the maps they cross.</summary>
-    internal static bool TyphoonTrial { get; set; }
+    private static bool trialEnabled, extendedTrial, typhoonTrial;
+
+    /// <summary>The player's regional storms setting. Setting it has an effect only while tests decide.</summary>
+    internal static bool TrialEnabled { get => StormSwitches.Storms(trialEnabled); set => trialEnabled = value; }
+    /// <summary>The full calendar, with every storm family. The shorter 11c one remains only for its tests.</summary>
+    internal static bool ExtendedTrial { get => StormSwitches.Storms(extendedTrial); set => extendedTrial = value; }
+    /// <summary>Typhoons outrank every ordinary storm on the maps they cross.</summary>
+    internal static bool TyphoonTrial { get => StormSwitches.Typhoons(typhoonTrial); set => typhoonTrial = value; }
 
     /// <summary>Replaces the calendar in tests that need a stage the climate of the test map cannot supply.</summary>
     internal static Func<PlanetTile, long, StormSegment?>? PlanOverride;
 
     internal static bool IsActive => TrialEnabled && StormStagePatch.IsActive &&
-        LocalWeatherMod.Settings is { } settings && settings.Preset != WeatherPreset.ApiOnly;
+        LocalWeatherMod.Settings is { IsApiOnly: false };
 
     /// <summary>Called before the game decides each tick. Sets the duration only when it takes over a stage.</summary>
     internal static void Tick(Map map, int rainAllowedAgain, ref int duration)

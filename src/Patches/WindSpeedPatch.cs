@@ -6,7 +6,7 @@ namespace PlanetsmithLocalWeather;
 
 /// <summary>
 /// Scales the game's base wind noise by the map's regional factor. Weather scaling, condition minimums and
-/// local wind sources are applied afterwards by the game. Dormant while the strength is 0.
+/// local wind sources are applied afterwards by the game. Also applies storm wind. Does nothing while both are off.
 /// </summary>
 internal static class WindSpeedPatch
 {
@@ -61,6 +61,6 @@ internal static class WindSpeedPatch
     private static void Disable(Exception exception)
     {
         IsActive = false;
-        Log.Warning($"[Planetsmith Local Weather] Regional wind is off for this session. The game's normal wind applies. {exception}");
+        Log.Warning($"[Planetsmith Local Weather] Regional and storm wind are off for this session. The game's normal wind applies. {exception}");
     }
 }

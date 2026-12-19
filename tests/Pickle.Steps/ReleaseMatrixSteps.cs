@@ -429,7 +429,8 @@ public static partial class ReleaseMatrixSteps
     {
         Settings.ApplyPreset(preset);
         const WeatherCapabilities queries = WeatherCapabilities.TileClimate | WeatherCapabilities.Seasons |
-            WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers | WeatherCapabilities.Wind;
+            WeatherCapabilities.Conditions | WeatherCapabilities.Modifiers | WeatherCapabilities.Wind |
+            WeatherCapabilities.StormClimate | WeatherCapabilities.InformationAccess;
         const WeatherCapabilities gameplay = WeatherCapabilities.SeasonalRain | WeatherCapabilities.CoastalFog |
             WeatherCapabilities.DailyTemperature;
         // Work out regional wind from the saved choice and any test override, not from the strength the API reads.

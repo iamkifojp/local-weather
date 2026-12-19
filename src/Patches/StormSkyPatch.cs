@@ -9,7 +9,7 @@ using Verse;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>
-/// Applies dormant Task 11e storm sky colour tints, optional functional dimming, and optional
+/// Applies storm sky colour tints, optional functional dimming, and optional
 /// heavier thunder rain ambience. Patches WeatherWorker.CurSkyTarget so adjustments run before
 /// GameCondition darkening (eclipse, Gray Pall), lightning flashes, and CompAffectsSky.
 /// </summary>

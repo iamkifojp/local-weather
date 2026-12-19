@@ -8,7 +8,7 @@ namespace PlanetsmithLocalWeather;
 
 /// <summary>
 /// Lets a scheduled storm stage begin just before the game decides a map's weather. The game's own decision always
-/// runs afterwards and ends the stage on time. Dormant while the Task 11c trial switch is off.
+/// runs afterwards and ends the stage on time. Does nothing while regional storms are off.
 /// </summary>
 internal static class StormStagePatch
 {

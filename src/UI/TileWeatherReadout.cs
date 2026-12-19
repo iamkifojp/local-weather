@@ -69,7 +69,7 @@ internal static class TileWeatherReadout
     }
 
     internal static bool TryFormat(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText,
-        bool rainFogOnly = false)
+        bool rainFogOnly = false, bool withRain = true)
     {
         valueText = string.Empty;
         tooltipText = string.Empty;
@@ -103,6 +103,7 @@ internal static class TileWeatherReadout
         {
             valueText = rainFogOnly ? cachedValue : cachedLine;
             tooltipText = cachedTooltip;
+            if (!withRain) OmitRain(ref valueText, ref tooltipText);
             return true;
         }
 
@@ -200,7 +201,15 @@ internal static class TileWeatherReadout
 
         if (!rainFogOnly)
             valueText = line;
+        if (!withRain) OmitRain(ref valueText, ref tooltipText);
         return true;
+    }
+
+    /// <summary>The trait alone, for when another mod keeps the rain numbers from the player.</summary>
+    private static void OmitRain(ref string valueText, ref string tooltipText)
+    {
+        valueText = "LocalWeather_TerrainLine".Translate(cachedValue);
+        tooltipText = string.Empty;
     }
 
     private static SwingModifier TerrainSwing(PlanetTile tile, Tile? data) =>

@@ -8,10 +8,10 @@ Package ID: `iamkifojp.planetsmithlocalweather` (RimWorld 1.7)
 
 `LocalWeatherAPI` provides read-only, immutable snapshots of Planetsmith-derived tile climate traits, seasonal phase, live outdoor conditions, active Local Weather modifiers and wind.
 
-- **Main-thread rule:** Every query that reads RimWorld game objects or `PlanetsmithClimateCache` (`TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers`, `TryGetWind`) must be called on RimWorld's main thread (`UnityData.IsInMainThread`).
+- **Main-thread rule:** Every query that reads RimWorld game objects or `PlanetsmithClimateCache` (`TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers`, `TryGetWind`, `TryGetStormClimate`) must be called on RimWorld's main thread (`UnityData.IsInMainThread`).
 - **Zero-side-effect guarantee:** Queries never allocate or log during normal lookups, never draw from `Verse.Rand`, never trigger world generation, and never call the patched `WeatherDecider.CurrentWeatherCommonality` method.
 - **No permanent negative caching:** If a query returns `false` (for example, too early during world generation), retry later once `Find.World` and Planetsmith's climate cache are ready.
-- **`API only` preset:** Selecting `API only` disables all gameplay weather/temperature changes and player-facing UI additions while keeping `TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers` and `TryGetWind` active (`Modifiers` reports `WeatherFactor = 1f` and `DailySwingFactor = 1f`, and `WindSample` reports `RegionalWindEnabled = false` with `RegionalFactor = 1f`). The reason is usually `FactorReason.FeatureOff`. A weather Local Weather never adjusts, such as `Clear`, reports `WeatherNotAdjusted` whatever the settings.
+- **`API only` preset:** Selecting `API only` disables all gameplay weather/temperature changes and player-facing UI additions while keeping `TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers` and `TryGetWind` active (`Modifiers` reports `WeatherFactor = 1f` and `DailySwingFactor = 1f`, and `WindSample` reports `RegionalWindEnabled = false` with `RegionalFactor = 1f`). `TryGetStormClimate` keeps reporting the climate with empty `Active` flags. The reason is usually `FactorReason.FeatureOff`. A weather Local Weather never adjusts, such as `Clear`, reports `WeatherNotAdjusted` whatever the settings.
 
 ## Safe Load Timing
 
@@ -44,6 +44,9 @@ public static CapabilitySnapshot Capabilities { get; }
   - Queries: `Wind` (the `TryGetWind` query, added within v1; always active)
   - Gameplay features: `SeasonalRain`, `CoastalFog`, `DailyTemperature` (active when both the player setting and its Harmony hook are enabled)
   - Gameplay feature: `RegionalWind` (added within v1; active when the player has regional wind on, the strength is above zero and the wind hook is installed)
+
+  - Queries: `StormClimate` (`TryGetStormClimate`) and `InformationAccess` (the forecast hooks below), both added within v1 and always active
+  - Gameplay features: `RegionalStorms`, `Typhoons`, `TemperatureVariation` and `TemperatureIncidents`, added within v1. Each is active when the player has it on and its hook is installed. `API only` turns all four off
 
 `Wind` and `RegionalWind` were added after the first v1 release without changing `ApiVersion`. A consumer that needs wind should check `Supported` for both flags rather than relying on `ApiVersion == 1` alone.
 
@@ -137,6 +140,54 @@ public readonly record struct WindSample(
 - **`ObservedWindSpeed`** equals `Conditions.WindSpeed` for the same tick. It already includes weather, other mods and `RegionalFactor`, so do not multiply it by `RegionalFactor` again.
 - **Missing inputs.** On a surface map whose tile has no Planetsmith climate (for example an older save made without Planetsmith), the query still returns `true` with `HasRegionalInputs = false`. With regional wind on, Local Weather writes one warning per tile to the log the first time this happens, then keeps the game's wind.
 - **No save state.** Regional wind is worked out from the tile and the tick each time. Nothing is saved, and the factor is the same after a reload.
+
+### `TryGetStormClimate(PlanetTile tile, out StormClimateSample sample)`
+
+The kinds of storm a land tile's climate suits in each of its own seasons, and the strength of its temperature extremes. Needs no map. Check `Supported` for `StormClimate` first. Returns `false` for water, an invalid tile or world, a missing core climate field, or a call off the main thread.
+
+```csharp
+public readonly record struct StormClimateSample(
+    StormSeason Spring, StormSeason Summer, StormSeason Autumn, StormSeason Winter, // the tile's own seasons
+    bool HasTemperatureOffsets,      // false where the biome fixes the outdoor temperature
+    float VariationFactor,           // multiplier on the game's random day-to-day change
+    float HeatWaveCelsius,           // full strength, signed
+    float ColdSnapCelsius,
+    float VolcanicWinterCelsius);
+
+public readonly record struct StormSeason(
+    StormFamilies Available,  // families whose climate inputs are known here
+    StormFamilies Climate,    // families the climate fits
+    StormFamilies Supported,  // families the biome has weather for
+    StormFamilies Active);    // all of the above, and switched on now
+```
+
+- Read a family only where `Available` has its flag. Without it the answer is unknown, not no.
+- It describes the climate. It gives no dates or odds and promises no storm.
+- `Cyclone` marks warm coasts that face an ocean where typhoons form. Typhoons also cross other coasts and reach inland, so a missing flag does not mean a tile is safe.
+- The offsets do not change with the player's settings. `Capabilities.Active` says whether they are in use. They apply to the game's `HeatWave`, `ColdSnap` and `VolcanicWinter` conditions only, not to others that share their code, such as Odyssey's deep freeze.
+
+### Forecast hooks: `InformationAccess`, `GetInformationAccess` and `ForecastHours`
+
+For a mod that makes players earn their forecast. These change only what Local Weather draws, never the weather or any API result. Check `Supported` for `InformationAccess` first.
+
+```csharp
+public static Func<WeatherAccessRequest, WeatherAccess>? InformationAccess { get; set; } // null shows everything
+public static WeatherAccess GetInformationAccess(PlanetTile tile, WeatherSection section);
+public static int ForecastHours { get; set; } // typhoon stripes on the world map, 0–120, default 6
+
+public readonly record struct WeatherAccessRequest(
+    PlanetTile Tile, WeatherSection Section, bool ChoosingSite, TechLevel PlayerTechLevel);
+```
+
+- Answer `WeatherAccess.Shown`, `WeatherAccess.Locked("Needs a weather station")` or `WeatherAccess.Hidden`. A locked section shows its reason, so translate it. If every section is hidden, the Weather tab goes too.
+- `Summary` also covers Local Weather's lines on the Terrain tab. `Storms` and `TemperatureExtremes` are reserved and draw nothing yet.
+- `ChoosingSite` is true on the landing screen. `PlayerTechLevel` is known there too.
+- The rule is asked every frame while a forecast is open, so answer from something already worked out.
+- There is one rule at a time. A rule that throws is dropped with one warning, and everything is shown.
+- Local Weather saves neither value. Set the rule once per session, and set `ForecastHours` again whenever a game loads.
+- The game's and Planetsmith's own temperature and rainfall figures, and the weather tooltip in play, are not covered.
+
+[OptionalForecast.cs](../tests/ConsumerSmoke/OptionalForecast.cs) is a working sample that also runs without Local Weather.
 
 ## Optional Dependency Binding Example
 

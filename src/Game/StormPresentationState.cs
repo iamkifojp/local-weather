@@ -5,18 +5,20 @@ using Verse;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>
-/// Dormant Task 11e trial switches and zero-allocation map bridge for storm wind lulls/gusts,
-/// sky colour tints, optional functional dimming, and optional heavier thunder rain.
-/// Every switch defaults to off so ordinary gameplay is unchanged until 11i-1.
+/// Zero-allocation map bridge for storm wind lulls/gusts, sky colour tints, optional functional dimming, and
+/// optional heavier thunder rain. The player's settings decide. Setting a switch works only while tests decide.
 /// </summary>
 internal static class StormPresentationState
 {
-    internal static bool WindTrialEnabled { get; set; }
+    private static bool windTrial, visualTrial, dimmingTrial, heavyRainTrial;
+
+    internal static bool WindTrialEnabled { get => StormSwitches.Wind(windTrial); set => windTrial = value; }
+    /// <summary>Tests only. The owner chose storm wind without Task 10's limit.</summary>
     internal static bool WindBoundedToTask10 { get; set; }
-    internal static bool VisualTrialEnabled { get; set; }
+    internal static bool VisualTrialEnabled { get => StormSwitches.Colours(visualTrial); set => visualTrial = value; }
     internal static float VisualIntensity { get; set; } = 1f;
-    internal static bool DimmingTrialEnabled { get; set; }
-    internal static bool HeavyRainTrialEnabled { get; set; }
+    internal static bool DimmingTrialEnabled { get => StormSwitches.Dimming(dimmingTrial); set => dimmingTrial = value; }
+    internal static bool HeavyRainTrialEnabled { get => StormSwitches.HeavyRain(heavyRainTrial); set => heavyRainTrial = value; }
 
     /// <summary>
     /// Optional test-only override for pinning an exact storm family, strength and envelope
@@ -43,7 +45,7 @@ internal static class StormPresentationState
     {
         if (map is not { Disposed: false } || map.IsPocketMap ||
             TutorSystem.TutorialMode || map.weatherDecider.ForcedWeather != null ||
-            LocalWeatherMod.Settings is not { } settings || settings.Preset == WeatherPreset.ApiOnly)
+            LocalWeatherMod.Settings is not { IsApiOnly: false })
         {
             effect = default;
             return false;

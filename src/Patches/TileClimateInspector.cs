@@ -70,8 +70,17 @@ internal static class TileClimateInspector
         try
         {
             if (tab != null) tile = selectedTile!(tab);
-            if (tile.Valid && TileWeatherReadout.TryFormat(tile, tile.Tile, out string text, out string tooltip))
+            if (!tile.Valid) return;
+            WeatherAccess access = WeatherInformation.Ask(tile, WeatherSection.Summary);
+            if (access.Kind == WeatherAccessKind.Hidden) return;
+            bool withRain = WeatherInformation.Ask(tile, WeatherSection.YearlyRain).Kind == WeatherAccessKind.Shown;
+            if (TileWeatherReadout.TryFormat(tile, tile.Tile, out string text, out string tooltip, withRain: withRain))
             {
+                if (access.Kind == WeatherAccessKind.Locked)
+                {
+                    text = "LocalWeather_TerrainLine".Translate(WeatherInformation.Reason(access));
+                    tooltip = string.Empty;
+                }
                 if (tab == null)
                 {
                     // Even a modded biome with an empty description must clear the title.
@@ -105,7 +114,8 @@ internal static class TileClimateInspector
         Listing_Standard listing = __0;
         try
         {
-            if (LocalWeatherMod.Settings.ShowWeatherPreview)
+            if (LocalWeatherMod.Settings.ShowWeatherPreview &&
+                WeatherInformation.Ask(__1, WeatherSection.Summary).Kind == WeatherAccessKind.Shown)
             {
                 if (!hasWeatherLine && TileWeatherReadout.TryFormat(__1, __2, out string weather, out string tip, rainFogOnly: true))
                     listing.LabelDouble("LocalWeather_TileLabel".Translate(), weather, tip);
@@ -151,6 +161,26 @@ internal static class TileClimateInspector
         DrawFactor("Fog factor", WeatherFeature.CoastalFog);
         SwingModifier swing = TemperatureSwing.ForTile(__1);
         listing.LabelDouble("Day–night factor", $"{swing.Factor.ToString("0.000", CultureInfo.CurrentCulture)} ({swing.Reason})");
+
+        if (TileStormClimate.TryGet(__1, out StormClimateSample storms))
+        {
+            DrawStorms("Spring storms", storms.Spring);
+            DrawStorms("Summer storms", storms.Summer);
+            DrawStorms("Autumn storms", storms.Autumn);
+            DrawStorms("Winter storms", storms.Winter);
+            listing.LabelDouble("Temperature variation", storms.HasTemperatureOffsets
+                ? $"{TemperatureExtremes.VariationFor(__1).ToString("0.00", CultureInfo.CurrentCulture)}× (here {storms.VariationFactor.ToString("0.00", CultureInfo.CurrentCulture)}×)"
+                : "Fixed");
+            listing.LabelDouble("Heat wave / cold snap / volcanic winter", storms.HasTemperatureOffsets
+                ? $"{storms.HeatWaveCelsius:+0.0} / {storms.ColdSnapCelsius:0.0} / {storms.VolcanicWinterCelsius:0.0} °C ({(TemperatureExtremesPatch.IncidentsActive && TemperatureExtremes.IncidentsEnabled ? "on" : "off")})"
+                : "None");
+            listing.LabelDouble("Flood season now", RiverFlood.SeasonAt(__1, now).ToString());
+        }
+        else
+            listing.Label("Storm climate unavailable");
+
+        void DrawStorms(string label, in StormSeason season) =>
+            listing.LabelDouble(label, $"{season.Climate & season.Supported} (on: {season.Active})");
 
         void DrawFactor(string label, WeatherFeature feature)
         {

@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). **Next up:** 11i-1, 11i-2, filter support (see [§5 Delivery sequence](#5-delivery-sequence)), and [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 built, awaiting Codex review](#integration-11i1). **Next up:** 11i-1 review, 11i-2, filter support (see [§5 Delivery sequence](#5-delivery-sequence)), and [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -2213,7 +2213,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · [Reviewed](#review-11g2) · [Fixed](#fixes-11g2) · 19 December 2026.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
 | 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed](#review-11g3) · [Fixed](#fixes-11g3) · [Accepted](#close-11g3) · [1–10 typhoon tornadoes](#typhoon-count-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Review fixes 1–7 passed (pickle-yjvq39g7, pickle-zvu0rnj_). **Closed**, accepted by the owner. |
 | 11h | Antigravity → Codex | **[Whiskers settled & tuning frozen at `8abd203`](#freeze-11h) · [Held-out confirmation complete](#confirm-11h) · 19 December 2026.** All 5 final windowed runs passed (`0` Gate A misses, `0` reload/parity diffs; honest role zeros & `4a` DLC biome difference recorded in [docs/HOLDOUT_CONFIRMATION.md](docs/HOLDOUT_CONFIRMATION.md)). [Review](#review-11h) and [corrections](#fixes-11h) complete. [Gate F approved](#gate-f-storms) by the owner. 11i-1 authorized. |
-| 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings, Workshop wording and the [weather technology hooks](#weather-technology-hooks). |
+| 11i-1 | Claude → Codex | **[Built and checked](#integration-11i1) · 19 December 2026. Next: Codex review.** Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings, Workshop wording and the [weather technology hooks](#weather-technology-hooks). |
 | 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon signs and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. Build the tab in [sections that can be hidden](#weather-technology-hooks). **Gate G** reviews actual UI and claims. |
 | 11j | Antigravity → Claude | Run targeted checks of the subsystems Task 11 changed on the candidate, with no full matrix unless the owner asks. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
 
@@ -3983,6 +3983,54 @@ Owner requested Option B with its own default-on setting. [WildAnimalTemperature
 Registered in LocalWeatherMod. LocalWeatherSettings saves `wildlifeTemperature` independently of presets and daily swing. Missing keys and Reset All default to on. API-only bypasses it. WeatherSettingsWindow and keyed English expose the checkbox.
 
 **Checks.** English XML parsed. `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` passed with 0 warnings and errors. Windowed `zsh .local/11a/run.sh 'core-fresh|wild-animal-temperature.feature|0'` passed 1/1, no skips or flakes, exit 0 ([log](.local/11a/pickle/pickle-sau8c307/stdout.log)). On development tile 177348 the cassowary retained weight 0.5 at −18 and 60 °C and lost it beyond both limits. Checked both random entry modes, explicit kinds, safe recovery, old settings default, independent switches and API-only. No UI inspection, disk round-trip, DLC, custom generator, holdout or unrelated runs. Next is 11i-1.
+
+<a id="integration-11i1"></a>
+#### 11i-1 · Integration · built 19 December 2026 · Claude → Codex
+
+**Earlier groups.** Checked before starting. No open blocker and no open pull request. Windows stays with the release check.
+
+**Owner decisions · 19 December 2026.**
+
+1. **Tornado message.** One letter per storm, when its first Local Weather tornado forms on a player's colony map. Clicking it jumps to the tornado. Later tornadoes of that storm are silent.
+2. **World map in the first 8 days.** A new colony's own tile shows no typhoon stripes while it is spared. The rest of the storm stays visible.
+3. **Updating.** Storms, typhoons, tornadoes and temperature extremes are on for everyone, so a missing key reads as on, Custom included. API only keeps everything off. Regional wind keeps its opt-in rule.
+
+**Built.** Storms now run in ordinary play. Tuning is unchanged from `8abd203`.
+
+- [StormSwitches](src/Settings/StormSwitches.cs) is the one place that decides. The player's 11 settings replace the trial switches. Existing storm tests pin the old switches through a hook in the test project.
+- [TemperatureExtremes](src/Game/TemperatureExtremes.cs) scales the daily random change and the ramps of `HeatWave`, `ColdSnap` and `VolcanicWinter` by local climate. Deep freeze is left alone. Nothing is saved.
+- [TornadoLetter](src/Game/TornadoLetter.cs) finds an earlier letter in the game's own message archive, so it also saves nothing.
+- The v1 API gains `TryGetStormClimate`, the forecast access rule and `ForecastHours`. See [API.md](docs/API.md).
+- Settings window, developer diagnostics, keyed English and the Workshop text are updated, including advice for adding, updating and removing.
+
+**Checks.** All windowed, only the subsystems this touches. Release builds had 0 warnings and errors, and 13,820 climate checks passed.
+
+| Run | Result |
+|---|---|
+| `core-fresh`, `settings.feature` | 1/1, `pickle-gmulzy8x`. Settings screen inspected |
+| `all-dlcs`, `@storm-integration` | 1/1, `pickle-stl3iscs` |
+| `all-dlcs`, `@storm-integration-removal` | 1/1, `pickle-90wuvytq`. Saved mid-storm with tornadoes |
+| `all-dlcs-absent`, `storm-removal.feature` | 1/1, `pickle-t_whzudv`. That save loaded without the mod, ran 12,000 ticks and saved again without errors |
+| `consumer-present`, `@forecast-hooks` | 1/1, `pickle-r0u8fqtz` |
+| `core-absent`, `@forecast-hooks-absent` | 1/1, `pickle-ziszu6ul` |
+| `core-fresh`, `weather-tab.feature` | 1/1, `pickle-obvsb5hr`. Site selection and play, at three UI sizes, with storms pinned off. Landing capture inspected |
+
+`@storm-integration` failed three times first, each time on test setup: the wrong world size for the coast tile (twice), then a windy grassland that never had a rain estimate. The removal scenario failed once because a 75×75 map gets one typhoon tornado, not three. No mod code changed in response.
+
+Measured with three colonies and then one, storms on against off in clear weather: 0.067 and 0.051 ms per tick either way, a difference of −0.3%. Finding the stripes took 5.7 ms per redraw.
+
+**Not tested.**
+
+- The cost of a tick during a storm, and frame rate.
+- The second and third tornadoes were placed by the test, then sent through the same letter code. Only the first came from the schedule. Squall tornado letters and one storm crossing two colonies were not run.
+- Saving partway through a heat wave or cold snap.
+- A locked or hidden forecast drawn on screen. The rows and reasons were checked in code, and the sample add-on used a world built the way site selection builds one. The Weather tab on the real landing page was drawn unlocked, with storms off.
+- Live storm flood eligibility after integration, and the optional visual mods named in the Workshop text.
+- `ReleaseMatrixSteps` now expects the new capability bits. It compiles but was not run.
+
+**For the Codex review.** Also cover the [flood chance](docs/STORM_SCHEDULE.md) and [monsoon length](docs/STORM_SCHEDULE.md#monsoon-length) changes made after Antigravity's review.
+
+**Carried to 11i-2.** The torrential rain letter can still repeat after a short veto in the core. Typhoons are not in the rain estimate. The weather tooltip in play ignores the access rule. If another mod owns a map's weather, stripes can still be drawn over it. The eye mark disappears when a storm ends.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

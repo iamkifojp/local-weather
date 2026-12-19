@@ -7,15 +7,31 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>Connects Planetsmith's world climate to your colony's local weather, coastal fog, and day-night temperature swings without altering biome generation, world rainfall totals, or NPC settlements.
+  <description>Connects Planetsmith's world climate to your colony's local weather, storms, coastal fog and temperatures without altering biome generation, world rainfall totals, or NPC settlements.
 
 Features:
 - Seasonal rains in monsoon regions (wetter summers, drier winters), with the game's normal rain odds kept during large fires and droughts.
 - More frequent sea fog on cold-current coasts where the biome allows fog.
 - Location-driven day-night temperature swings (calmer on damp coasts, wider in dry continental interiors) with unchanged monthly averages and growing periods.
+- Regional storms with their own seasons: tropical thunderstorms, monsoon rains, rain fronts, blizzards, squalls, dust storms and long calm spells.
+- Typhoons that form over warm seas and cross the planet, shown on the world map a few hours ahead. New colonies have none for their first 8 days.
+- Tornadoes in typhoons and severe inland squalls, with one warning for each storm.
+- Storm wind, darker skies and, with Odyssey, river floods from storms and a local flood season.
+- Temperatures that change less from day to day in the tropics and near the sea, and more far inland, with heat waves and cold snaps to match.
 - Plain-English landing previews on the Terrain tab and a live HUD weather hover tooltip.
 - Balanced (default), Gentle, Realistic, Extreme, API only, and Custom presets plus independent feature toggles.
-- Zero custom save data (safe to add or remove mid-save) and a read-only v1 API for other mods.
+- A v1 API for other mods.
+
+Updating: storms, typhoons, tornadoes and local temperature extremes are on for everyone, in existing colonies too. Each has its own switch in the mod settings, and API only turns off every gameplay change.
+
+Finding storm country:
+- Generate 100% of the planet. Planetsmith needs the whole planet for its full climate.
+- More ocean, more coastline and land in both hemispheres give a planet more kinds of storm country. This doesn't promise more storms at any one place. Larger planets can cost performance.
+- With Odyssey, take a gravship to the region whose storms you want.
+
+Optional visual mods: Realistic Rain, Weather Reimagined and Weathering.
+
+Adding or removing: Local Weather keeps no data of its own in your save, so you can add it to a game in progress. Before removing it, wait until any storm or tornado on your maps has ended, then save and keep a backup. Weather, floods and tornadoes already under way belong to the game and finish by its rules.
 
 Not compatible with:
 - Atmosphere Overhaul, which runs its own wind and rain.

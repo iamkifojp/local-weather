@@ -55,6 +55,11 @@ internal static class WeatherOddsInspector
         text.AppendLine();
         if (WeatherOdds.TryGetSummerPhase(map.Tile, GenTicks.TicksAbs, out float phase))
             text.AppendLine($"Summer phase {phase:+0.00;-0.00;0.00} (+1 midsummer, -1 midwinter)");
+        text.Append($"Storms {(ScheduledWeather.IsActive ? "on" : "off")}, typhoons {(ScheduledWeather.TyphoonTrial ? "on" : "off")}, ")
+            .AppendLine($"tornadoes {(TyphoonTornado.TrialEnabled ? "on" : "off")}, temperature variation {TemperatureExtremes.VariationFor(map.Tile):0.00}");
+        if (ScheduledWeather.Current(map) is { } storm)
+            text.AppendLine($"Scheduled {storm.Type}, stage {storm.Stage + 1} of {storm.StageCount} ({storm.Weather}), strength {storm.Strength:0.00}, " +
+                $"ends in {(storm.EpisodeEnd - GenTicks.TicksAbs) / (float)GenDate.TicksPerHour:0.0} h, {(ScheduledWeather.TryGetActiveEffect(map, out _) ? "running" : "not running")}");
         foreach (Row row in Read(map).Where(row => row.Odds > 0f).OrderByDescending(row => row.Odds))
             text.AppendLine($"{row.Weather.defName}: {row.Odds:0.000} (factor {row.Modifiers.WeatherFactor:0.000}, {row.Modifiers.Reason})");
         Log.Message(text.ToString().TrimEnd());
