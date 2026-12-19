@@ -84,7 +84,7 @@ Screenshots of one storm on a full Earth-like planet are in `.local/11g-typhoon/
 A separate switch, off (`TyphoonTornado.TrialEnabled`). About 35% of cores send one of the game's own tornadoes, 6.5 hours after arrival. It steers around mountains and thick roofs and fades when the core ends. Its saved heading marks it as ours, so it survives a reload and leaves nothing behind if the mod is removed. A quest tag was tried first and rejected: it sent a signal for every object hit and reached the game's limit of 3,000 per frame.
 
 - **Mountains.** 24 tornadoes on a map that is 48% mountain never touched any of it, in each of four sweeps.
-- **Damage.** On a normal 250 × 250 map, 12 of 24 tornadoes reached a test base of 294 walls. Nine of the 12 only scratched it (0.2% of wall health). The others took 7.1%, 12.5% and 15.5%, with at most 35 walls lost. 2 of 120 colonists were hurt and none died.
+- **Damage.** On a normal 250 × 250 map, 3 of 24 tornadoes hit a test base of 294 walls. (Corrected: nine other “scratches” came from [the test itself](../IMPLEMENTATION_PLAN.md#review-11g3).) The three took 7.1%, 12.5% and 15.5%, with at most 35 walls lost. 2 of 120 colonists were hurt and none died.
 - **Small maps.** On a 75 × 75 map all 16 hit, with a mean loss of 14.3%, a worst loss of 54.5% and one death.
 - **Control.** The core without a tornado did no damage.
 

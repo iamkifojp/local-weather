@@ -2211,7 +2211,7 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11f | Claude → Antigravity | **[Measured](#flooding-11f) · [Reviewed](#review-11f) · [Gate D approved](#gate-d-storms) · 19 December 2026.** Scope: `StormFlood.cs`, `StormSchedule.cs`, `RiverFlood.cs`, `RiverFloodPatch.cs`, `StormStagePatch.cs`, `LocalWeatherMod.cs`, climate and Pickle flood tests, `docs/STORM_FLOODING.md`. Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | **[Reviewed and revised](#review-11g1) · 19 December.** Scope `src/Climate/{StormSchedule,TyphoonSchedule}.cs`, `src/Game/TileTyphoons.cs`, targeted climate and Pickle checks, docs. Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
 | 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · [Reviewed](#review-11g2) · [Fixed](#fixes-11g2) · 19 December 2026.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
-| 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Owner reviews screenshots & choices before 11h freeze. |
+| 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed, fixes open](#review-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Owner reviews screenshots & choices before 11h freeze. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
 | 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
 | 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon swells hint and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
@@ -3712,6 +3712,34 @@ All four items checked against the code, accepted and fixed. Trials stay off by 
 **Owner decisions confirmed (19 December 2026).** Tornadoes avoid mountains for both types; funnel visual scale differences (`0.62×` / `1.00×` / `1.43×`) accepted; `Supercell` tier `DamageScale` tuned down (`T0: 1.00`, `T1: 1.02`, `T2: 1.05`, `T3: 1.08`) and verified in `pickle-5upo6gvj` (`Climate.Tests` `13,820 passed, 0 failed`, Release build `0` warnings/errors): peak Supercell T3 destroys `WoodDoor`, `WoodWall`, `SteelWall`, `MarbleWall`, `SlateWall`, `SandstoneWall`, and `LimestoneWall` (`465 HP`) while leaving `GraniteWall` (`510 HP`) barely standing at **`52/510 HP`** (`~10%`).
 
 **Owner decisions before 11h.** Confirm typhoon burst counts (`1–4`), `SupercellChance` (`0.22`), and tiny-map (`75×75`) severity.
+
+<a id="review-11g3"></a>
+#### 11g-3 review · 19 December 2026 · Claude
+
+**Verdict.** No bug found in the mod code by reading `be666b3` and `eb356f7`. Trials stay off by default. Groups 1–3 of the hazard matrix match their saved results. Parts of groups 4–6 and the damage table do not measure what they report, so 11g-3 stays open. No game was launched for this review.
+
+**Fixes.**
+1. **Tornado scenario has no pass.** `@typhoon-tornado` is recorded as failed, 0/1, in both `pickle-ftpvfkuw` and `pickle-5upo6gvj`. Its own assertions held. The same logged `DrawWorldLayers` error failed it both times, at the 250 to 75 map switch that 11g-3 added. Fix the switch in the test before running it again.
+2. **Supercells barely tested.** They never spawned on their own in game: the squall-hour trigger, the tile's potential and the chance draw have only unit checks. The mountain sweep used 24 typhoon tornadoes of tier 2 and no supercell, though small hills can hold rock.
+3. **Damage table counts false hits.** In both the 11g-2 and 11g-3 files, trials far from the base alternate between no damage and about 100–130 HP with 5–6 roof cells gone, whatever the tornado type. The likely cause is rebuilding the test base. The single control without a tornado came first and showed nothing. Leaving those out, 250 × 250 maps had no clear hit in 20 typhoon tornadoes and 3 in 20 supercells. Typhoon storms can bring up to four tornadoes, but one was tested.
+4. **Group 4 proves nothing about storm skies.** The pinned storm ends 30,000 ticks after the pin, and the test jumps about 60,000 before reading. The storm sky was off in all three modes, so the 0.0000 difference is empty. `state.Running` is not the cause, because the override is read first. The 11e checks of colour and dimming still stand.
+5. **Group 5 solar is a sign error.** The test negates the solar output, then cuts negatives to zero. Wiring is not involved. The pinned storm also covers 12 of the 24 hours, and there is no run without the storm or heat wave.
+6. **Group 6 does not answer its question.** Every arm gets 20 strikes, so the extra fire loss from added rainy-season thunder is still unknown.
+7. **Text.** `COMBINED_HAZARDS.md` §3 gives 13/60 and 3/60 deaths where the final table has 4 and 2, and still asks about mountains, which the owner settled. The handoff above still says peak supercells destroy granite. A granite wall survives one pass, but 16 were destroyed in one wandering trial.
+
+**How often tornadoes come.** Gate E asked for this and the handoff has no figures. Calculated from saved worlds, before live weather vetoes:
+
+| Type | Where | How often |
+|---|---|---|
+| Supercell | 8–9% of land on two worlds, 22% on the southern one, treating all land as flat, so an upper limit | One per 5–6 years on a typical such tile, one per 3 years on the worst. About 18% are peak tier |
+| Typhoon | East coasts, belt 20–30° | 0.4–1.1 a year |
+| Typhoon | East coasts, belt 30–36° | 0.1–0.6 a year |
+
+About half of typhoon cores (45–66%) now bring at least one tornado, against about 35% at Gate E.
+
+**Earlier groups.** 01–10, 12 and 11a–11g-2 have no open blocker. No open pull requests. Carried: Windows to the release check, the double torrential rain letter and the world map notes to 11i.
+
+**Next.** Fix 1–7, then the owner decides burst counts, supercell chance and very small maps before 11h.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Claude [reviewed 11g-3](IMPLEMENTATION_PLAN.md#review-11g3). No bug found in the mod code, but seven test and wording fixes are open, and the tornado scenario still needs a pass. Added how often tornadoes come and corrected the 11g-2 hit count. No gameplay change.
+
 - 19 December 2026 · Tuned mid-latitude `Supercell` tornado `DamageScale` (`T0–T3`: `1.00–1.08×`) per owner request and added `SlateWall`/`LimestoneWall` to the direct-hit calibration (`pickle-5upo6gvj`): peak T3 destroys every wall up to `LimestoneWall` (`465 HP`) while leaving `GraniteWall` (`510 HP`) barely standing at `52/510 HP`. Climate checks (`13,820 passed`) and Release build (`0` warnings/errors) passed.
 
 - 19 December 2026 · Completed [Task 11g-3](docs/COMBINED_HAZARDS.md): implemented two dormant, stateless tornado types (short, narrow, wind-aligned multi-burst typhoon spin-ups calibrated to break wood while sparing stone; wide, long-tracked mid-latitude continental supercells calibrated to collapse stacked stone walls), scaled rendered funnels, fixed the 6 tornado review items, captured 4 comparison screenshots, verified direct-hit wall calibration and map-size damage (`pickle-ftpvfkuw`), and ran the 6-group combined hazards matrix (`pickle-cw6gl7xr`, 3/3 passed). Release climate checks (`13,820 passed`) and Release build (`0` warnings/errors) passed. Ordinary play is unchanged.
