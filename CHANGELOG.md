@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Fixed the four items from Antigravity's [11g-2 review](IMPLEMENTATION_PLAN.md#fixes-11g2): the first-8-days rule, temperate forest rain estimates, two edge cases and the fade into a typhoon's eye. The 13,820 climate checks and three windowed scenarios passed. Ordinary play is unchanged.
+
 - 19 December 2026 · Antigravity completed the independent review of 11g-2 and the 11g-1 revision (`46f17bc`, `3046339`), logged the scoped fixes and 11g-3/11i follow-ups in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md#review-11g2), and handed fixes back to Claude. No runtime or gameplay changes.
 
 - 19 December 2026 · When two typhoons in the dormant trial [meet](docs/TYPHOON_OUTLOOK.md), the stronger one now cancels the weaker. The 13,820 climate checks and the windowed typhoon outlook scenario passed. Ordinary play is unchanged.

@@ -35,6 +35,7 @@ internal static class StormPresentationChecks
             }
         }
         var eye = StormPresentation.Typhoon(8 * hour, 6);
+        Assert(StormPresentation.Typhoon(7 * hour, 6).Level == 0f, "the dark is gone when the eye's clear sky arrives");
         Assert(eye == (0f, 1f) && StormPresentation.Gale(2f, 1f, eye.Level, eye.Calm) < .13f, "calm eye");
         Assert(StormPresentation.Gale(.04f, 1f, 1f, 0f) == 1.5f && StormPresentation.Gale(1.8f, 1f, 1f, 0f) == 1.8f &&
             StormPresentation.Gale(.04f, .2f, .5f, 0f) < StormPresentation.Gale(.04f, .9f, .5f, 0f), "core holds against a lull");

@@ -142,8 +142,9 @@ internal sealed class TyphoonSurface(double tileDegrees)
 
     private static int Cell(double longitude, double belt)
     {
+        // Checked before the cast, which turns NaN into different numbers on different processors.
+        if (!(Math.Abs(belt) < Rows) || !double.IsFinite(longitude)) return -1;
         int row = (int)Math.Abs(belt);
-        if (!(row < Rows) || !double.IsFinite(longitude)) return -1;
         int column = (int)Math.Floor(longitude + 540) % 360;
         return ((belt < 0 ? Rows : 0) + row) * 360 + (column + 360) % 360;
     }
@@ -383,7 +384,7 @@ internal static class TyphoonSchedule
         for (int i = 0; i < order.Count; i++)
             for (int j = i + 1; j < order.Count && order[j].Start < order[i].Start + (long)(TyphoonTrack.Days * Day); j++)
                 // Whole hours of the calendar, so every list that holds both storms finds the same moment.
-                for (long t = (order[j].Start / Hour + 1) * Hour; order[i].CentreAt(t) is { } a && order[j].CentreAt(t) is { } b; t += Hour)
+                for (long t = (FloorDiv(order[j].Start, Hour) + 1) * Hour; order[i].CentreAt(t) is { } a && order[j].CentreAt(t) is { } b; t += Hour)
                     if (Degrees(a.Longitude, a.Belt, b.Longitude, b.Belt) < Meeting)
                     {
                         meetings.Add((t, i, j));

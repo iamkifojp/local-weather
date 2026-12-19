@@ -88,7 +88,7 @@ internal static class StormPresentation
         float hour = sinceArrival / (float)StormSchedule.Hour;
         return stageCount switch
         {
-            6 => (Along(hour, [0f, 2f, 5f, 6f, 6.5f, 7.5f, 9f, 10f, 12f, 13f, 15f, 18f], [0f, .45f, .5f, 1f, 1f, 0f, 0f, 1f, 1f, .5f, .35f, 0f]),
+            6 => (Along(hour, [0f, 2f, 5f, 6f, 6.5f, 7f, 9f, 10f, 12f, 13f, 15f, 18f], [0f, .45f, .5f, 1f, 1f, 0f, 0f, 1f, 1f, .5f, .35f, 0f]),
                 Along(hour, [6.5f, 7.5f, 9f, 10f], [0f, 1f, 1f, 0f])),
             4 => (Along(hour, [0f, 2f, 5f, 6f, 9.5f, 11f, 15f, 18f], [0f, .45f, .5f, 1f, 1f, .5f, .35f, 0f]), 0f),
             _ => (Along(hour, [0f, 3f, 12f, 15f, 18f], [0f, .5f, .5f, .35f, 0f]), 0f),

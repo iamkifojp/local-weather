@@ -109,11 +109,13 @@ internal static class TileTyphoons
     /// <summary>
     /// The dated list without storms that arrive in the first 8 days after settling, when the game itself allows no
     /// thunderstorms (owner decision). The game saves that date. It starts again when the colony is moved, not when a gravship lands.
+    /// Before a colony exists, as on the landing screen, every storm counts.
     /// </summary>
     internal static List<TyphoonPass> Reaching(PlanetTile tile, long from, long to)
     {
         var passes = Between(tile, from, to);
-        long earliest = (long)GenTicks.TicksAbs - Find.TickManager.TicksSinceSettle + GraceDays * Day;
+        if (Current.ProgramState != ProgramState.Playing || Find.TickManager is not { gameStartAbsTick: > 0 } clock) return passes;
+        long earliest = (long)clock.gameStartAbsTick + clock.SettleTick + GraceDays * Day;
         passes.RemoveAll(p => p.Arrival < earliest);
         return passes;
     }

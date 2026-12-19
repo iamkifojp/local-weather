@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), handed back to Claude for fixes. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (19 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2) and [fixed](#fixes-11g2). 11g-3 is next. **Next up:** filter support (see [§5 Delivery sequence](#5-delivery-sequence)), then [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -2210,8 +2210,8 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11e | Antigravity → Codex | **[Measured](#measured-11e) · [Five review findings addressed](#fixes-11e) · 19 December 2026.** Scope: `src/Climate/StormSchedule.cs`, `src/Climate/StormPresentation.cs`, `src/Game/ScheduledWeather.cs`, `src/Game/StormPresentationState.cs`, `src/Patches/WindSpeedPatch.cs`, `src/Patches/StormSkyPatch.cs`, `src/Bootstrap/LocalWeatherMod.cs`, `tests/Climate.Tests/`, `tests/Pickle.Steps/StormPresentationSteps.cs`, `Mod/Pickle/Features/storm-presentation.feature`, `docs/STORM_PRESENTATION.md`. Measure wind lulls, gales, equipment, sky colours and optional functional dimming independently. Repeat visual tests for 7 after 11g. |
 | 11f | Claude → Antigravity | **[Measured](#flooding-11f) · [Reviewed](#review-11f) · [Gate D approved](#gate-d-storms) · 19 December 2026.** Scope: `StormFlood.cs`, `StormSchedule.cs`, `RiverFlood.cs`, `RiverFloodPatch.cs`, `StormStagePatch.cs`, `LocalWeatherMod.cs`, climate and Pickle flood tests, `docs/STORM_FLOODING.md`. Verify Odyssey torrential floodwater, then isolate the river-flood trial: regional season and episode-started floods. **Gate D** decides ordinary visuals, wind, flood season and the flood chance per storm type, subject to 7 confirmation. |
 | 11g-1 | Codex → Claude | **[Reviewed and revised](#review-11g1) · 19 December.** Scope `src/Climate/{StormSchedule,TyphoonSchedule}.cs`, `src/Game/TileTyphoons.cs`, targeted climate and Pickle checks, docs. Typhoon pathways, schedule, tile outlook, warnings and save design. [Extend the season into autumn and test curved tracks reaching temperate east coasts](#storm-retune-decision). Review any persistent state before writing it. |
-| 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · [Reviewed](#review-11g2) · 19 December 2026 · fixes handed back to Claude.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
-| 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan) after Claude addresses the [11g-2 review fixes](#review-11g2). Includes [tornado strength](#gate-e-storms). Owner reviews each combination before the tuning freeze. |
+| 11g-2 | Claude → Antigravity | **[Measured](#typhoons-11g2) · [Gate E approved](#gate-e-storms) · [Reviewed](#review-11g2) · [Fixed](#fixes-11g2) · 19 December 2026.** Local typhoon stages, Odyssey gravship and flood behaviour, then separate vanilla tornado trial. **Gate E** decides save design, cyclone presentation, river timing and tornado inclusion. |
+| 11g-3 | Antigravity → Claude | [Combined hazards](#incident-work-plan). The [11g-2 review fixes](#fixes-11g2) are done. Includes [tornado strength](#gate-e-storms) and the review's [tornado list](#review-11g2). Owner reviews each combination before the tuning freeze. |
 | 11h | Antigravity → Codex | Freeze tuning, repeat nine roles on the held-out world and compare controls. **Gate F** reviews calibration, extremes, compatibility, cost and proposed defaults. |
 | 11i-1 | Claude → Codex | Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings and Workshop wording. |
 | 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings and keyed English from the 11b explanations. **Gate G** reviews actual UI and claims. |
@@ -3664,6 +3664,24 @@ These ran in a 1600 × 900 window. At 640 × 360 the game logs a "Resolution too
 - Near-equator bent-belt sources with `SeasonalShiftAmplitudeAt < 0.1 °C` pass `phase = 0` along the entire track.
 
 **Next.** Hand back to Claude to apply the four scoped fix items and run targeted verification (`Climate.Tests` plus only affected checks), then open 11g-3.
+
+<a id="fixes-11g2"></a>
+#### 11g-2 review fixes · 19 December 2026 · Claude
+
+All four items checked against the code, accepted and fixed. Trials stay off by default.
+1. **First 8 days.** `Reaching` uses the colony's own settle date and filters nothing before a game is playing. Settling anew now refreshes an open map's two-day plan at once. `SegmentAt` no longer applies the colony's typhoon-free days, so a forecast shows every storm of the place.
+2. **Temperate forest rain.** The Weather tab estimate now counts our torrential bands there as rain. They had been left to ordinary weather. A tile feature that rules torrential rain out now gives a rainy thunderstorm instead of a skipped stage. Not checked live, because no test tile has such a feature.
+3. **Edge cases.** A missing belt value is rejected before it is turned into a map cell, and meetings before day 0 use the right hour.
+4. **Eye.** The darkness is gone by hour 7, when the clear sky arrives. The unused wind work for typhoons is skipped.
+
+| Check | Run | Passed |
+|---|---|---|
+| Release build and climate runner | | 13,820 |
+| `@typhoon-outlook`, with early meetings and forest rain | `pickle-72zheh37` | 1/1 |
+| `@typhoon-passage`, with settling anew on an open map | `pickle-lt2x8f4v` | 1/1 |
+| `@long-storm` | `pickle-zytipwzr` | 1/1 |
+
+**Still open from the review.** The tornado list goes to 11g-3, and the world map notes to 11i. The owner decides before 11i how many letters a typhoon sends, whether a tornado alerts, and whether the map shows storms that spare a new colony. A short veto in the core can still send the torrential rain letter twice. Fix it with the letter decision.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

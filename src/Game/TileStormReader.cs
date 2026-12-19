@@ -96,7 +96,8 @@ internal static class TileStormReader
         if (Allows(StormWeather.SnowGentle) && Allows(StormWeather.SnowHard))
             supported |= StormPotential.CoastalSnow | StormPotential.InlandSnow;
         if (Allows(StormWeather.Blizzard)) supported |= StormPotential.Blizzard;
-        if (KnownWeather.HasTorrentialRain(data.PrimaryBiome)) supported |= StormPotential.Torrential;
+        // A tile feature can rule it out. The rainy thunderstorm then takes its place.
+        if (KnownWeather.HasTorrentialRain(data.PrimaryBiome) && Weight(StormWeather.TorrentialRain) > 0) supported |= StormPotential.Torrential;
         if (Allows(StormWeather.Sandstorm)) supported |= StormPotential.Dust;
         if (Allows(StormWeather.DryThunderstorm)) supported |= StormPotential.DryLightning;
         if (Allows(StormWeather.Clear)) supported |= StormPotential.Settled;
@@ -105,6 +106,6 @@ internal static class TileStormReader
         bool Allows(StormWeather weather) => Weight(weather) > 0;
         float Weight(StormWeather weather) => KnownWeather.ForStage(weather) is { } def &&
             data.PrimaryBiome.baseWeatherCommonalities is { } records ?
-            TileRain.BaseWeight(tile, data, records, def, rainfall) : 0f;
+            TileRain.BaseWeight(tile, data, records, KnownWeather.AskFor(def, data.PrimaryBiome), rainfall) : 0f;
     }
 }

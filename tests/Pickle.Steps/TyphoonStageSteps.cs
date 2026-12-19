@@ -263,16 +263,27 @@ public static partial class StormScheduleSteps
             SetAbs(there.Arrival - 8 * Day + late);
             Find.TickManager.ResetSettlementTicks();
             bool warned = TileTyphoons.Outlook(new(secondRiver), there.Arrival - Hour).Next?.Id == there.Id;
-            // Maps and forecasts share this calendar. Opening and closing more maps in one frame upsets the game's path jobs.
-            bool storm = ScheduledWeather.SegmentAt(new(secondRiver), there.Arrival + 6 * Hour) is { Type: StormType.Typhoon } s && s.Episode == there.Id;
+            // The colony is spared, but the place keeps its storm for a forecast. Opening and closing more maps in one frame upsets the game's path jobs.
+            bool storm = TileTyphoons.Reaching(new(secondRiver), there.Arrival, there.Arrival + Hour).Any(p => p.Id == there.Id);
+            ctx.Assert(ScheduledWeather.SegmentAt(new(secondRiver), there.Arrival + 6 * Hour) is { Type: StormType.Typhoon } s && s.Episode == there.Id, "The forecast lost the storm");
             Log.Message($"[Typhoon live] settled 8 days less {late} ticks before arrival: warned {warned}, storm {storm}");
             ctx.Assert(warned == (late == 0) && storm == (late == 0), $"Wrong first 8 days at {late}");
         }
         settled(Find.TickManager) = original;
-        // Switched off, the same date is ordinary weather again.
-        SetAbs(there.Arrival + 6 * Hour);
-        TyphoonSwitches(false);
+        // Settling anew drops the storm from an open map at once, without waiting for its two-day plan to run out.
+        SetAbs(there.Arrival + 6 * Hour + Hour / 2);
         Map calm = Land(secondRiver);
+        Run(2);
+        bool InStorm() => ScheduledWeather.Current(calm) is { Type: StormType.Typhoon };
+        bool before = InStorm();
+        Find.TickManager.ResetSettlementTicks();
+        Run(1);
+        bool after = InStorm();
+        settled(Find.TickManager) = original;
+        Run(1);
+        ctx.Assert(before && !after && InStorm(), $"Settling anew left the old plan: {before}, {after}");
+        // Switched off, the same date is ordinary weather again.
+        TyphoonSwitches(false);
         Run(3);
         ctx.Assert(!ScheduledWeather.TryGetActiveEffect(calm, out _) && RiverFloods(calm).Count == 0, "The trial left something running");
         Leave();

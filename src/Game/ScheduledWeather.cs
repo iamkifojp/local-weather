@@ -28,7 +28,7 @@ internal static class ScheduledWeather
         internal int LastTick = int.MinValue;
         internal int LastDustTick = int.MinValue;
         internal StormWeather LocalStage;
-        internal int WorldSeed;
+        internal int WorldSeed, SettleTick;
         internal StormRegionInputs Inputs;
         internal StormSite Site;
         internal int[] Regions = [];
@@ -172,18 +172,22 @@ internal static class ScheduledWeather
         return weight > 0f && float.IsFinite(weight);
     }
 
-    /// <summary>The stage in effect for a tile at an absolute tick. Needs no map, so a forecast can share it.</summary>
+    /// <summary>
+    /// The stage the calendar holds for a tile at an absolute tick. Needs no map, so a forecast can share it. It ignores
+    /// the typhoon-free days after settling, which belong to a colony and not to the place.
+    /// </summary>
     internal static StormSegment? SegmentAt(PlanetTile tile, long tick)
     {
         if (!TryPlan(tile, tick - 1, tick + StormSchedule.MaximumSpan + 1, out List<StormEpisode> episodes))
             return null;
         StormSegment? ordinary = StormSchedule.At(episodes, tick);
-        return TyphoonTrial ? TyphoonSchedule.Over(PassesFor(tile, tick, tick), ordinary, tick, out _) : ordinary;
+        return TyphoonTrial ? TyphoonSchedule.Over(PassesFor(tile, tick, tick, TileTyphoons.Between), ordinary, tick, out _) : ordinary;
     }
 
     // Reaches back one passage and forward past the longest ordinary storm, so every cut is known from the start.
-    private static List<TyphoonPass> PassesFor(PlanetTile tile, long from, long until) =>
-        TileTyphoons.Reaching(tile, from - GenDate.TicksPerDay - StormSchedule.MaximumSpan,
+    private static List<TyphoonPass> PassesFor(PlanetTile tile, long from, long until,
+        Func<PlanetTile, long, long, List<TyphoonPass>> read) =>
+        read(tile, from - GenDate.TicksPerDay - StormSchedule.MaximumSpan,
             until + StormSchedule.MaximumSpan + GenDate.TicksPerDay);
 
     /// <summary>Episodes that reach a tile in a period, in start order.</summary>
@@ -273,7 +277,7 @@ internal static class ScheduledWeather
             const int days = 2 * GenDate.TicksPerDay;
             state.Episodes = Collect(state.WorldSeed, state.Tile, state.Inputs, state.Site, state.Regions,
                 now - 1, now + days + StormSchedule.MaximumSpan);
-            state.Passes = TyphoonTrial ? PassesFor(state.Tile, now, now + days) : [];
+            state.Passes = TyphoonTrial ? PassesFor(state.Tile, now, now + days, TileTyphoons.Reaching) : [];
             state.PlanFrom = now;
             state.PlanUntil = now + days;
         }
@@ -306,7 +310,8 @@ internal static class ScheduledWeather
     }
 
     private static bool IsCurrent(MapState state, PlanetTile tile) =>
-        state.Extended == ExtendedTrial && state.Typhoons == TyphoonTrial && state.Tile == tile && ReferenceEquals(state.World, Find.World) &&
+        state.Extended == ExtendedTrial && state.Typhoons == TyphoonTrial && state.Tile == tile &&
+        state.SettleTick == Find.TickManager.SettleTick && ReferenceEquals(state.World, Find.World) &&
         ReferenceEquals(state.Climate, PlanetsmithClimateCache.Continentality) &&
         ReferenceEquals(state.Track, PlanetsmithClimateCache.StormTrack);
 
@@ -315,7 +320,7 @@ internal static class ScheduledWeather
         state.LastDustTick = int.MinValue;
         state.Extended = ExtendedTrial;
         state.Typhoons = TyphoonTrial;
-        state.Torrential = KnownWeather.HasTorrentialRain(map.Biome);
+        state.SettleTick = Find.TickManager.SettleTick;
         state.World = Find.World;
         state.Climate = PlanetsmithClimateCache.Continentality;
         state.Track = PlanetsmithClimateCache.StormTrack;
@@ -327,6 +332,7 @@ internal static class ScheduledWeather
         state.Available = !map.IsPocketMap && TileStormReader.TryRead(map.Tile, out state.Inputs, out state.Site);
         if (!state.Available)
             return;
+        state.Torrential = state.Inputs.Supported.HasFlag(StormPotential.Torrential);
         state.WorldSeed = Find.World.info.Seed;
         state.Regions = StormSchedule.RegionsNear(state.Site);
     }

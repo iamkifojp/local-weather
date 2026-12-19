@@ -52,6 +52,7 @@ public static partial class StormScheduleSteps
         ctx.Assert(otherPlan.SequenceEqual(TileTyphoons.Between(MapAt(otherTile).Tile, First, Last)) &&
             coastPlan.SequenceEqual(TileTyphoons.Between(MapAt(Coast).Tile, First, Last)), "Calendar changed on reload");
         NoTwoStormsStayTogether(ctx);
+        ForestRainCounts(ctx);
         var p = coastPlan[0];
         foreach (long tick in new[] { p.Warning - 1, p.Warning, p.Arrival, p.Departure - 1, p.Departure, p.Warning })
             ctx.Assert(TileTyphoons.Outlook(new(Coast), tick) == TyphoonSchedule.Outlook([.. coastPlan], tick),
@@ -109,6 +110,12 @@ public static partial class StormScheduleSteps
         var met = TyphoonSchedule.Met(crowd);
         ctx.Assert(string.Join(" ", met.Select((s, i) => s == crowd[i] ? "on" : "ends")) == "on ends on ends on" &&
             met[1].CentreAt(track.Start + Day) == null && met[1].Id == 2, $"Wrong storms ended: {string.Join(" ", met.Select((s, i) => s == crowd[i] ? "on" : "ends"))}");
+        // The calendar runs below zero on the first days of a game. Whole hours must still be found there.
+        TyphoonTrack Early(ulong id, double days, double longitude) => new(id, 2, -20 * Day + 700 + (long)(days * Day), longitude, -15, 16, 6, 1, 0, 2, open);
+        var early = TyphoonSchedule.Met([Early(1, 0, -175), Early(2, .5, -170)])[1];
+        long firstHour = -(-early.Start / Hour) * Hour;
+        ctx.Assert(early.Start < 0 && firstHour > early.Start && early.CentreAt(firstHour - 1) != null && early.CentreAt(firstHour) == null, "An early meeting missed its hour");
+        ctx.Assert(open.At(0, double.NaN, 0) is (0, double.NaN) && open.At(0, 500, 0) is (0, double.NaN), "A bad place was read from the map");
         // A small warm sea shut in by land never forms one.
         TyphoonSurface lagoon = new(.29);
         for (int x = -10; x <= 10; x++)
@@ -206,5 +213,32 @@ var plain = hit with { Eye = false };
                 }
         Log.Message($"[Typhoon meetings] {storms.Count} storms in 40 years, {ended} ended by a stronger one, calendar {took} ms");
         ctx.Assert(ended > 0, "No storms met in 40 years");
+    }
+
+    /// <summary>The rain estimate must find a weather of the biome's own for our torrential bands in temperate forest.</summary>
+    private static void ForestRainCounts(PickleContext ctx)
+    {
+        bool trial = ScheduledWeather.TrialEnabled, extended = ScheduledWeather.ExtendedTrial;
+        ScheduledWeather.TrialEnabled = ScheduledWeather.ExtendedTrial = true;
+        try
+        {
+            int torrential = 0;
+            var tiles = Find.WorldGrid.Surface.Tiles;
+            for (int i = 0; i < tiles.Count && torrential == 0; i += 7)
+            {
+                if (tiles[i].WaterCovered || tiles[i].PrimaryBiome?.defName != "TemperateForest" ||
+                    !TileStormReader.TryRead(new(i), out var inputs, out _) || !inputs.Supported.HasFlag(StormPotential.Torrential) ||
+                    !ScheduledWeather.TryPlan(new(i), First, First + 10 * 60 * Day, out var plan)) continue;
+                torrential = plan.Sum(e => e.Stages.Count(s => s.Weather == StormWeather.TorrentialRain));
+                if (torrential == 0) continue;
+                var counted = KnownWeather.AskFor(KnownWeather.ForStage(StormWeather.TorrentialRain)!, tiles[i].PrimaryBiome);
+                var year = TileRain.ForTile(new(i));
+                Log.Message($"[Typhoon forest rain] tile {i}: {torrential} torrential bands in 10 years count as {counted}, " +
+                    $"rain with storms {year?.Local.Average(p => p.Rain):P1}, without {year?.WithoutEpisodes?.Average(p => p.Rain):P1}");
+                ctx.Assert(tiles[i].PrimaryBiome.baseWeatherCommonalities.Any(r => r.weather == counted && r.commonality > 0) && year != null, "The bands are missing from the estimate");
+            }
+            ctx.Assert(torrential > 0, "No temperate forest has a torrential band");
+        }
+        finally { (ScheduledWeather.TrialEnabled, ScheduledWeather.ExtendedTrial) = (trial, extended); }
     }
 }

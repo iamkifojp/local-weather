@@ -68,6 +68,10 @@ internal static class StormPresentationState
         if (!WindTrialEnabled || !UnityData.IsInMainThread || !TryGetEffect(map, out var effect))
             return 1f;
 
+        // ApplyTyphoon sets a typhoon's wind.
+        if (effect.Type == StormType.Typhoon)
+            return 1f;
+
         float env = effect.Type == StormType.Settled
             ? StormPresentation.LullEnvelope(ticksAbs, effect.EpisodeStart, effect.EpisodeEnd)
             : StormPresentation.Envelope(

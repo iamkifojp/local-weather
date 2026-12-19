@@ -184,7 +184,8 @@ internal static class TileRain
                 if (StormSchedule.At(episodes, tick) is not { } stage) continue;
                 float temp = local[(i + local.Length - quarter) % local.Length].Temperature;
                 if (KnownWeather.ForStage(ScheduledWeather.LocalWeather(stage, temp)) is { } def)
-                    scheduled[i] = defs.IndexOf(def);
+                    // Our torrential rain in temperate forest is not among the biome's own weathers, so it counts as rain.
+                    scheduled[i] = defs.IndexOf(KnownWeather.AskFor(def, data.PrimaryBiome));
             }
         }
         if (!RainEstimate.TryYear(choices, baseline, interval, quarter, absent, absentMonths, start) ||
