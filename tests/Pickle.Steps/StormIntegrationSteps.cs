@@ -377,6 +377,7 @@ public static partial class WeatherOddsSteps
             "StormFloods", "FloodSeasons", "TemperatureVariation", "IncidentStrength",
         }.Select(n => AccessTools.DeclaredField(typeof(LocalWeatherSettings), n)).ToArray();
         bool All(LocalWeatherSettings s, bool on) => fields.All(f => (bool)f.GetValue(s)! == on);
+        string? saved = File.Exists(SettingsPath) ? File.ReadAllText(SettingsPath) : null;
         try
         {
             foreach (string old in new[] { "", "<preset>Balanced</preset>", "<preset>ApiOnly</preset>", "<preset>Custom</preset><rainContrast>0.4</rainContrast>", "<seasonalRain>False</seasonalRain>" })
@@ -397,8 +398,10 @@ public static partial class WeatherOddsSteps
         }
         finally
         {
+            // The scenario goes on with the defaults. Other tests share this profile's file.
             Settings.ResetAll();
-            WeatherMod.WriteSettings();
+            if (saved != null) File.WriteAllText(SettingsPath, saved);
+            else File.Delete(SettingsPath);
         }
     }
 }

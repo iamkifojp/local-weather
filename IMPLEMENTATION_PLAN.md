@@ -3498,7 +3498,7 @@ The owner deferred Windows to the release check. Gates A–C and approved peaks 
 
 **For 11i-1.** Build the settings with these defaults. All storm switches stay off in normal play until then.
 
-**Carried forward.** Site 7 rechecks floods and visuals after 11g. The edited `storm-presentation.feature` has not been rerun. Windows waits for the release check.
+**Carried forward.** Site 7 rechecks floods and visuals after 11g. The edited `storm-presentation.feature` later passed (`pickle-opc8sksi`, `pickle-yiyfegt7`). Windows waits for the release check.
 
 <a id="monsoon-length-decision"></a>
 **Owner follow-up · 19 December 2026.** Storm length follows how the storm forms. Afternoon thunderstorms stay short. Rainy-season storms, meaning stalled fronts and monsoon surges, last longer when stronger, with an 8–12 hour heavy band at full strength. [Built and measured](docs/STORM_SCHEDULE.md#monsoon-length) in `StormSchedule.cs`, trial only. Rain plus thunder moved under 2% offline, so the Gate C balance is expected to hold. The live annual rain check has not been repeated. 11g-1 should balance typhoons against these lengths, and the 11i-1 review covers this change too.
@@ -4014,6 +4014,7 @@ Registered in LocalWeatherMod. LocalWeatherSettings saves `wildlifeTemperature` 
 | `consumer-present`, `@forecast-hooks` | 1/1, `pickle-r0u8fqtz` |
 | `core-absent`, `@forecast-hooks-absent` | 1/1, `pickle-ziszu6ul` |
 | `core-fresh`, `weather-tab.feature` | 1/1, `pickle-obvsb5hr`. Site selection and play, at three UI sizes, with storms pinned off. Landing capture inspected |
+| `all-dlcs`, `storm-rate.feature` | 1/1, `pickle-ccms0e3h`. An older storm test, which requires storms to be dormant at the start, so the test pin works |
 
 `@storm-integration` failed three times first, each time on test setup: the wrong world size for the coast tile (twice), then a windy grassland that never had a rain estimate. The removal scenario failed once because a 75×75 map gets one typhoon tornado, not three. No mod code changed in response.
 
@@ -4025,12 +4026,16 @@ Measured with three colonies and then one, storms on against off in clear weathe
 - The second and third tornadoes were placed by the test, then sent through the same letter code. Only the first came from the schedule. Squall tornado letters and one storm crossing two colonies were not run.
 - Saving partway through a heat wave or cold snap.
 - A locked or hidden forecast drawn on screen. The rows and reasons were checked in code, and the sample add-on used a world built the way site selection builds one. The Weather tab on the real landing page was drawn unlocked, with storms off.
+- Temperature extremes on quest starts, unsupported maps (pocket maps and orbit) and after switching worlds. In code, a condition on one map scales by that map, and a world-wide condition or an unsupported map keeps the game's strength.
+- The other older storm, river and typhoon scenarios under the new settings path.
+- The sample add-on project does not pin, so its older scenarios now run with storms on. None compares the full feature list, but none was rerun.
+- The settings step now puts the profile's settings file back. That edit compiled after the passing run. The earlier runs left the `all-dlcs` test profile on default settings.
 - Live storm flood eligibility after integration, and the optional visual mods named in the Workshop text.
 - `ReleaseMatrixSteps` now expects the new capability bits. It compiles but was not run.
 
 **For the Codex review.** Also cover the [flood chance](docs/STORM_SCHEDULE.md) and [monsoon length](docs/STORM_SCHEDULE.md#monsoon-length) changes made after Antigravity's review.
 
-**Carried to 11i-2.** The torrential rain letter can still repeat after a short veto in the core. Typhoons are not in the rain estimate. The weather tooltip in play ignores the access rule. If another mod owns a map's weather, stripes can still be drawn over it. The eye mark disappears when a storm ends.
+**Carried to 11i-2.** No record was found that site 7's floods and visuals were rechecked after 11g, so do that there. The torrential rain letter can still repeat after a short veto in the core. Typhoons are not in the rain estimate. The weather tooltip in play ignores the access rule. If another mod owns a map's weather, stripes can still be drawn over it. The eye mark disappears when a storm ends.
 
 <a id="temperature-whiskers"></a>
 #### 11i-2 · Temperature whiskers · Planned

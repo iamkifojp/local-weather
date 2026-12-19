@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 19 December 2026 · [Storms now run in ordinary play (11i-1)](IMPLEMENTATION_PLAN.md#integration-11i1). Regional storms, typhoons, tornadoes, storm floods and local temperature extremes are on by default, for updated settings too, each with its own switch. API only turns them all off. One letter warns of a storm's first tornado, and a new colony's own tile shows no typhoon stripes for 8 days. The v1 API adds the storm climate query and forecast hooks. The climate checks, Release builds and seven targeted windowed runs passed. Codex reviews next.
+- 19 December 2026 · [Storms now run in ordinary play (11i-1)](IMPLEMENTATION_PLAN.md#integration-11i1). Regional storms, typhoons, tornadoes, storm floods and local temperature extremes are on by default, for updated settings too, each with its own switch. API only turns them all off. One letter warns of a storm's first tornado, and a new colony's own tile shows no typhoon stripes for 8 days. The v1 API adds the storm climate query and forecast hooks. The climate checks, Release builds and eight targeted windowed runs passed. Codex reviews next.
 
 - 19 December 2026 · [Wildlife temperature screening](IMPLEMENTATION_PLAN.md#wildlife-temperature) checks outdoor safety when a surface map generates or random wildlife arrives. Enabled by default with its own checkbox. API-only bypasses it. Release build and focused Core wildlife scenario passed.
 

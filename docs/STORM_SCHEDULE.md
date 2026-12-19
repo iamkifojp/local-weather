@@ -1,5 +1,7 @@
 # Regional storm schedule · Tasks 11c–11d
 
+> **In ordinary play since 11i-1 · 19 December 2026.** Storms and temperature extremes now follow the player's settings and are on by default. See [the record](../IMPLEMENTATION_PLAN.md#integration-11i1). Notes below that call them dormant, trial only or test-only describe the time they were written.
+
 **Current 11d trial** · See the [autumn update](#autumn-fronts) and [earlier seasonal retune](#season-retune) for changes to the earlier rules and results below.
 
 [Rules](../src/Climate/StormClimate.cs) · [Calendar](../src/Climate/StormSchedule.cs) · [Map driver](../src/Game/ScheduledWeather.cs) · [Game hook](../src/Patches/StormStagePatch.cs) · [Game checks](../Mod/Pickle/Features/storm-schedule.feature)

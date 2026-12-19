@@ -1,5 +1,7 @@
 # Regional temperature incidents · 18 December 2026
 
+> **In ordinary play since 11i-1 · 19 December 2026.** Storms and temperature extremes now follow the player's settings and are on by default. See [the record](../IMPLEMENTATION_PLAN.md#integration-11i1). Notes below that call them dormant, trial only or test-only describe the time they were written.
+
 ## Owner decisions after review · 18 December 2026
 
 These supersede the moderation and taper below; see the [review](../IMPLEMENTATION_PLAN.md#temperature-incidents-review). A heat wave or cold snap must go clearly beyond the site's ordinary seasonal extremes. Vanilla's fixed offsets are replaced by a magnitude derived from latitude band, continentality, prevailing wind and sea exposure, and seasonal contrast, which moderates the event but never cancels it. Drop the taper to the 6–36 °C safe range: no survivability guarantee, and local hazards such as Odyssey heat vents stay untouched. Simulate combinations with the storyteller's other weather-related conditions before accepting them. The trial results below remain as evidence of the earlier approach. [Follow-up decisions](../IMPLEMENTATION_PLAN.md#temperature-incidents-scope): measure against the ordinary extreme of the eligible season, include volcanic winter, compute each tile's magnitude on demand and keep it fixed, leave quest timing out of the Weather tab, and let storms run during incidents under the normal temperature limits.
