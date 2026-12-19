@@ -195,7 +195,8 @@ internal static class TileRain
             return null;
         // Keep all local weather settings identical when isolating the net effect of episodes.
         Precipitation[]? ordinary = null;
-        if (scheduled != null && !rainDisabled)
+        // Even when another mod disables liquid rain, snow can still gain a storm cap.
+        if (scheduled != null && (!rainDisabled || Array.Exists(choices, c => c.Snow)))
         {
             ordinary = new Precipitation[4];
             if (!RainEstimate.TryYear(choices, local, interval, quarter, ordinary, startTick: start))

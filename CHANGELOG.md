@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · [Stacked precipitation bars](IMPLEMENTATION_PLAN.md#11i-2--stacked-rain-and-snow-bars--19-december-2026--codex) show rain in blue and snow in grey. Pale caps show added storm time. Hover over a quadrum for both shares and their total. Pinned charts share a scale. Release build and English XML syntax passed. Visual review remains open.
+
 - 19 December 2026 · [Rain and snow calibration](docs/RAIN_SNOW_CALIBRATION.md) compared three sites over 15 years with regional storms off and on. The windowed weather replay completed. The initial winter snow discrepancy disappeared with [150 fresh seeds per site](docs/RAIN_SNOW_CALIBRATION.md#fresh-winter-replay). Both forecasts were within 0.70 percentage points including ordinary blizzards. Snow tuning remains unchanged.
 
 - 19 December 2026 · [11i-2 started](IMPLEMENTATION_PLAN.md#temperature-whiskers). The Weather tab shows ordinary temperature ranges and possible heat wave highs and cold snap lows for each quadrum. Pinned sites share a scale. Volcanic winter lows appear in the tooltip. Release build and English XML syntax passed. In-game review is pending.

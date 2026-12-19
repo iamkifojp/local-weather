@@ -9,15 +9,27 @@ namespace PlanetsmithLocalWeather;
 internal sealed class Climograph
 {
     internal const float Height = 204f;
-    private static readonly Color Rain = new(.16f, .46f, .79f, .55f);
-    private static readonly Color ExtraRain = new(.22f, .56f, .94f, .26f);
-    private readonly bool hasExtraRain;
+    private static readonly Color Rain = new(.16f, .43f, .73f);
+    private static readonly Color ExtraRain = new(.44f, .74f, 1f, .85f);
+    private static readonly Color Snow = new(.51f, .54f, .58f);
+    private static readonly Color ExtraSnow = new(.83f, .85f, .88f, .85f);
+    private readonly bool hasExtraRain, hasExtraSnow;
+
+    // Keep the matched ordinary trajectory. Storms can displace either component.
+    private readonly record struct Bar(Precipitation Local, Precipitation Ordinary)
+    {
+        internal double SolidRain => Math.Min(Local.Rain, Ordinary.Rain);
+        internal double SolidSnow => Math.Min(Local.Snow, Ordinary.Snow);
+        internal double Total => Math.Min(1, Local.Rain + Local.Snow);
+    }
+
     private static readonly Color Day = new(1f, .65f, .28f);
     private static readonly Color Night = new(.58f, .91f, 1f);
     private readonly float[] day = new float[4], night = new float[4];
-    private readonly double?[] rain = new double?[4], solid = new double?[4];
+    private readonly Bar?[] bars = new Bar?[4];
     private readonly RainRange?[] ranges = new RainRange?[4];
     private readonly string tip;
+    private readonly string[] details = new string[4];
     private readonly Lazy<TemperaturePreview> preview;
     internal TemperaturePreview Preview => preview.Value;
     private Scale? lastScale;
@@ -52,7 +64,10 @@ internal sealed class Climograph
         // Sample the middle of each local hour. The game's solar offset
         // already includes the active swing patch. Omit daily noise and events.
         tip = "LocalWeather_ChartTip".Translate().ToString();
-        string comparison = "", variability = "";
+        if (year == null)
+            tip += "\n" + "LocalWeather_ChartMissing".Translate();
+        else if (year.WithoutEpisodes != null)
+            tip += "\n" + "LocalWeather_ChartStorms".Translate();
         int start = GenDate.TicksPerYear - (int)GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(tile).x);
         preview = new(() => new TemperaturePreview(tile, start));
         var fixedTemp = tile.Tile.PrimaryBiome.constantOutdoorTemperature;
@@ -70,32 +85,38 @@ internal sealed class Climograph
             }
             day[q] = (float)(warm * 2 / hours);
             night[q] = (float)(cool * 2 / hours);
-            rain[q] = year?.Local[q].TypicalRain;
-            labels[q] = QuadrumUtility.QuadrumsInChronologicalOrder[q].LabelShort();
-            solid[q] = rain[q];
-            if (rain[q] is double total && year?.WithoutEpisodes?[q].TypicalRain is double ordinary)
-            {
-                // A dry stage can displace rain. Never stack a negative contribution.
-                solid[q] = Math.Min(total, ordinary);
-                hasExtraRain |= total > ordinary;
-                comparison += $"\n{labels[q]}  {ordinary * 100:F1}% → {total * 100:F1}%";
-            }
-            if (rain[q].HasValue && year?.QuadrumRanges?[q] is { } band &&
-                RainText.Percent(band.Low) < RainText.Percent(band.High))
+            var quadrum = QuadrumUtility.QuadrumsInChronologicalOrder[q];
+            labels[q] = quadrum.LabelShort();
+            details[q] = tip;
+            if (year == null) continue;
+
+            // The calibrated chart uses raw shares even in a mostly frozen quadrum.
+            var local = year.Local[q];
+            var ordinary = year.WithoutEpisodes?[q];
+            var bar = new Bar(local, ordinary ?? local);
+            bars[q] = bar;
+            hasExtraRain |= local.Rain - bar.SolidRain > 1e-12;
+            hasExtraSnow |= local.Snow - bar.SolidSnow > 1e-12;
+            details[q] = quadrum.Label() + "\n" + "LocalWeather_ChartShares".Translate(
+                Share(local.Rain), Share(local.Snow), Share(bar.Total));
+            if (ordinary is { } baseline)
+                details[q] += "\n" + "LocalWeather_ChartOrdinary".Translate(Share(baseline.Rain), Share(baseline.Snow));
+            if (year.QuadrumRanges?[q] is { } band && RainText.Percent(band.Low) < RainText.Percent(band.High))
             {
                 ranges[q] = band;
-                variability += $"\n{labels[q]}  {RainText.Percent(band.Low)}–{RainText.Percent(band.High)}%";
+                details[q] += "\n" + "LocalWeather_ChartRange".Translate(RainText.Percent(band.Low), RainText.Percent(band.High));
             }
+            details[q] += "\n\n" + tip;
         }
-        if (comparison.Length > 0)
-            tip += "\n\n" + "LocalWeather_ChartStorms".Translate().ToString() + comparison;
-        if (variability.Length > 0)
-            tip += "\n\n" + "LocalWeather_ChartRange".Translate().ToString() + variability;
     }
 
-    internal double? SolidRain(int q) => solid[q];
+    // Probability propagation can leave a tiny residue in a completely dry quarter.
+    private static string Share(double fraction) =>
+        fraction < 1e-12 ? "0%" : fraction < .01 ? "<1%" : $"{fraction * 100:F1}%";
 
-    internal (float Day, float Night, double? Rain) Values(int q) => (day[q], night[q], rain[q]);
+    internal double? SolidRain(int q) => bars[q]?.SolidRain;
+
+    internal (float Day, float Night, double? Rain) Values(int q) => (day[q], night[q], bars[q]?.Local.Rain);
 
     internal RainRange? Range(int q) => ranges[q];
 
@@ -115,7 +136,7 @@ internal sealed class Climograph
         {
             for (int q = 0; q < 4; q++)
             {
-                var (a, b, share) = chart.Values(q);
+                var (a, b, _) = chart.Values(q);
                 low = Math.Min(low, Math.Min(a, b) - 1);
                 high = Math.Max(high, Math.Max(a, b) + 1);
                 if (includeRanges && chart.Preview.Ranges is { } year)
@@ -124,7 +145,7 @@ internal sealed class Climograph
                     low = Math.Min(low, (r.ColdLow ?? r.OrdinaryLow) - 1);
                     high = Math.Max(high, (r.HeatHigh ?? r.OrdinaryHigh) + 1);
                 }
-                double peak = share ?? 0;
+                double peak = chart.bars[q]?.Total ?? 0;
                 rainStep = Math.Max(rainStep, (int)Math.Ceiling(peak * 5) * 5);
             }
         }
@@ -146,7 +167,7 @@ internal sealed class Climograph
         Rect plot = new(x + 48, y + 37, width - 87, 132);
         float slot = plot.width / 4;
         float X(int q) => plot.x + (q + .5f) * slot;
-        float RainY(double fraction) => plot.yMax - (float)fraction * 100 * plot.height / (4 * scale.RainStep);
+        float ShareY(double fraction) => plot.yMax - (float)fraction * 100 * plot.height / (4 * scale.RainStep);
         float Y(float value) => plot.yMax - plot.height * (value - scale.Low) / (4 * scale.Step);
         var font = Text.Font;
         var anchor = Text.Anchor;
@@ -156,38 +177,49 @@ internal sealed class Climograph
             Text.Anchor = TextAnchor.MiddleCenter;
             Key(0, Day, "LocalWeather_Day");
             Key(1, Night, "LocalWeather_Night");
-            Key(2, Rain, "LocalWeather_RainShare", bar: true);
+            Key(2, Rain, "LocalWeather_RainShare", hasExtraRain ? ExtraRain : null);
+            Key(3, Snow, "LocalWeather_SnowShare", hasExtraSnow ? ExtraSnow : null);
             for (int i = 0; i <= 4; i++)
             {
                 float temp = scale.Low + i * scale.Step;
                 float line = Y(temp);
-                Widgets.DrawBoxSolid(new Rect(plot.x, line, plot.width, 1),
-                    temp == 0 ? new Color(.72f, .85f, .93f) : new Color(.23f, .27f, .31f));
+                if (temp != 0) Widgets.DrawBoxSolid(new Rect(plot.x, line, plot.width, 1), new Color(.23f, .27f, .31f));
                 Widgets.Label(new Rect(x, line - 10, 47, 20), temperatures[i]);
                 Widgets.Label(new Rect(plot.xMax, line - 10, 39, 20), percentages[i]);
             }
             for (int q = 0; q < 4; q++)
             {
-                if (rain[q] is double fraction)
+                if (bars[q] is { } bar)
                 {
-                    float left = X(q) - slot * .34f, barWidth = slot * .48f;
-                    float baseY = RainY(solid[q] ?? fraction);
-                    if (baseY < plot.yMax)
-                        Widgets.DrawBoxSolid(new Rect(left, baseY, barWidth, plot.yMax - baseY), Rain);
-                    float top = RainY(fraction);
-                    if (top < baseY)
-                        Widgets.DrawBoxSolid(new Rect(left, top, barWidth, baseY - top), ExtraRain);
+                    float left = X(q) - slot * .43f;
+                    float rainTop = ShareY(bar.Local.Rain);
+                    float rainBase = ShareY(bar.SolidRain);
+                    float snowBase = ShareY(bar.Local.Rain + bar.SolidSnow);
+                    Fill(left, plot.yMax, rainBase, Rain);
+                    Fill(left, rainBase, rainTop, ExtraRain);
+                    Fill(left, rainTop, snowBase, Snow);
+                    Fill(left, snowBase, ShareY(bar.Total), ExtraSnow);
                 }
                 else Widgets.Label(new Rect(X(q) - 10, plot.yMax - 23, 20, 20), "?");
                 if (showRanges && Preview.Ranges is { IsFixed: false } year)
-                    Whisker(X(q) + slot * .31f, year[q]);
+                    Whisker(X(q) + slot * .27f, year[q]);
                 Widgets.Label(new Rect(X(q) - slot / 2, plot.yMax + 3, slot, 22), labels[q]);
             }
+            // Keep freezing visible across opaque bars.
+            Widgets.DrawBoxSolid(new Rect(plot.x, Y(0), plot.width, 1), new Color(.72f, .85f, .93f));
             Curve(day, Day);
             Curve(night, Night);
-            TooltipHandler.TipRegion(area, tip);
+            TooltipHandler.TipRegion(new Rect(x, y, width, plot.y - y), tip);
+            for (int q = 0; q < 4; q++)
+                TooltipHandler.TipRegion(new Rect(X(q) - slot / 2, plot.y, slot, area.yMax - plot.y), details[q]);
         }
         finally { Text.Anchor = anchor; Text.Font = font; }
+
+        void Fill(float left, float bottom, float top, Color color)
+        {
+            if (bottom > top)
+                Widgets.DrawBoxSolid(new Rect(left, top, slot * .36f, bottom - top), color);
+        }
 
         void Whisker(float center, QuadrumTemperatureRange r)
         {
@@ -205,15 +237,15 @@ internal sealed class Climograph
             }
         }
 
-        void Key(int index, Color color, string key, bool bar = false)
+        void Key(int index, Color color, string key, Color? extra = null)
         {
-            float center = x + (index + .5f) * width / 3;
+            float center = x + (index + .5f) * width / 4;
             Vector2 symbol = new(center - 23, y + 14);
-            if (bar)
+            if (index >= 2)
             {
-                float cap = hasExtraRain ? 4 : 0;
-                if (hasExtraRain)
-                    Widgets.DrawBoxSolid(new Rect(symbol.x - 7, symbol.y - 7, 14, cap), ExtraRain);
+                float cap = extra.HasValue ? 4 : 0;
+                if (extra is Color tint)
+                    Widgets.DrawBoxSolid(new Rect(symbol.x - 7, symbol.y - 7, 14, cap), tint);
                 Widgets.DrawBoxSolid(new Rect(symbol.x - 7, symbol.y - 7 + cap, 14, 14 - cap), color);
             }
             else

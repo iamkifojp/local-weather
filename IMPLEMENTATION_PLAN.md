@@ -4104,6 +4104,12 @@ Passed `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/
 
 Built `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` and restored steps with `--no-restore` after moving the probe into `.local/11i/rain-snow/fresh/`. Both clean. Windowed `zsh .local/11a/run.sh 'all-dlcs|winter-calibration.feature|0'` [passed 1/1](.local/11a/pickle/pickle-xuiau78f/pickle-reports/summary.json), zero skipped or flaky, exit 0. Only ordinary Jugust weather at 4a and 4b. No storms-on, UI or full map runs.
 
+#### 11i-2 · Stacked rain and snow bars · 19 December 2026 · Codex
+
+At `f5c9cbd` the winter calibration was closed. [Climograph](src/UI/Climograph.cs) now stacks blue rain and grey snow, including blizzards, and scales visible pinned charts by the largest combined share. Pale caps show only positive differences from the matched ordinary trajectory. [TileRain](src/Game/TileRain.cs) keeps that comparison for snow when liquid rain is disabled. The chart uses raw shares whenever a forecast exists, labels traces below 1%, and reserves ? for missing data. English quadrum tooltips include both components, total, available ordinary shares and rain variability. Other rain summaries retain their existing thresholds.
+
+Passed `git diff --check`, `xmllint --noout Mod/Languages/English/Keyed/LocalWeather.xml` and `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore` (0 warnings, 0 errors). No game launch, Pickle or visual checks. Gate G remains open for pinned layout, colour contrast, scale, landing and reload review. Next add the storm and typhoon section and ordinary outlook. Alerts, sunset tint and 11i-1 carry items remain.
+
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 
 Task 12 is split into 12a, 12b and 12c in §5. The [build briefs](#i-build-briefs-for-steps-1-and-2--15-december-2026) for the first two are at the end of this Task 12 section.
