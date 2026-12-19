@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 19 December 2026 · Settled the pure Gate A temperature whisker calculation (`src/Climate/TemperatureRange.cs`, commit `8abd203`) and [froze all Task 11 tuning](IMPLEMENTATION_PLAN.md#freeze-11h) before opening the held-out world `local-weather-11-confirm`. Verified 36/36 site-quadrum parity against [docs/STORM_REGION_TABLES.md](docs/STORM_REGION_TABLES.md) (exact Core vs all-DLC match; suppressed inward cold extensions `4a Q1`, `4b Q1`, `4b Q3`), `13,820` climate checks, `53` Python tests, and clean Release build (`0` warnings/errors). All 11 trial switches remain off by default; no UI changes yet (display belongs to 11i-2). Ordinary play is unchanged.
+
 - 19 December 2026 · Typhoon tornado numbers in the dormant trial now [scale with map area](IMPLEMENTATION_PLAN.md#typhoon-count-11g3). Added the owner's [standard colony](docs/DEVELOPMENT.md#standard-colony) for tests and closed 11g-3. The 13,820 climate checks and Release build passed. Ordinary play is unchanged.
 
 - 19 December 2026 · In the dormant trial every typhoon core now brings [1 to 10 tornadoes by strength](IMPLEMENTATION_PLAN.md#typhoon-count-11g3), not aimed. The 13,820 climate checks and the windowed tornado scenario passed. Ordinary play is unchanged.
