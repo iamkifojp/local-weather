@@ -3720,7 +3720,16 @@ The other rules stay: no time, strength or direction, nothing before the storm h
 - The typhoon signs and the 12-hour red countdown always work, so nobody needs the add-on for basic safety.
 - Check with one targeted test using the `ConsumerSmoke` sample mod: lock a section, show its reason, then unlock it.
 
-**Open for the owner, when the add-on is designed.** Claude recommends that choosing a landing site always shows the full forecast, because judging the weather before settling is the point of this mod. Research would then limit the tab only after landing. The access check therefore needs to know whether the player is still choosing a site. Also open: whether a station covers only its own colony or nearby tiles too, and what each level shows.
+**Landing site · owner decision · 19 December 2026.** The full forecast always shows while choosing a landing site. The story reason: the colonists still have their ship's weather instruments before they escape in the drop pods. Once they land, the add-on's research and stations decide what they see.
+
+**Tribal starts · owner decision · 19 December 2026.** A setting for hardcore players hides the weather information while choosing a site for a tribal start, so they work up the technology tree from nothing. Claude's placement: the setting belongs in the add-on and is off by default, because without the add-on nothing could ever unlock the information again.
+
+What this needs from the hooks:
+- The access check says whether the player is still choosing a site, and the technology level of their faction. Check in 11i-1 that both are known on the landing screen.
+- It covers this mod's weather lines on the landing screen as well as the Weather tab. Otherwise a tribal player could still read them there.
+- The game's and Planetsmith's own temperature and rainfall figures stay. They are not ours to hide.
+
+**Open for the owner, when the add-on is designed.** Whether a station covers only its own colony or nearby tiles too, and what each level shows.
 
 <a id="hazards-11g3"></a>
 #### 11g-3 · Combined hazards and two-type tornadoes · 19 December 2026 · Antigravity → Claude
