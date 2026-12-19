@@ -74,6 +74,7 @@ internal static class StormChecks
         if (Has("Rain")) supported |= MarineRain | Monsoon | Cyclone;
         if (Has("SnowGentle") && Has("SnowHard")) supported |= CoastalSnow | InlandSnow;
         if (Has("Blizzard")) supported |= Blizzard;
+        if (Has("TorrentialRain")) supported |= Torrential;
         if (Has("DryThunderstorm")) supported |= DryLightning;
         if (Has("Sandstorm")) supported |= Dust;
         bool known = up is not (null or "None");

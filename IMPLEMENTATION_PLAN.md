@@ -3600,7 +3600,13 @@ All three exited 0 with zero failures, skips or flaky scenarios. Across nine sit
 
 **First 8 days · owner decision · 19 December 2026.** No typhoon or warning if the storm would arrive within 8 days of settling. `@typhoon-passage` passed (`pickle-mzhrqfn7`) with both sides of the limit. Two earlier runs failed on the test itself: extra maps opened and closed in one frame upset a background path job in the test profile (`pickle-f_i_rswl`), and a natural gust made the outer bands windier than the core (`pickle-v1xouwk0`).
 
-**Open before Gate E.** The roadmap planned torrential rain for the rainy season too, but the built rainy season uses ordinary rain and thunderstorms. The owner is deciding whether to add it. The owner also has not seen torrential rain with our storm look, which 11e did not cover.
+**Torrential rainy season · owner decision · 19 December 2026.** [Built](docs/STORM_SCHEDULE.md#torrential-rainy-season) for the strongest quarter of rainy-season storms.
+
+**Open before Gate E.** The owner reviews the rain clips. The owner also asked about typhoon warnings, the world map and width. Claude's proposal, not yet approved:
+1. **Warning.** Today a tile is warned 12 hours ahead, with nothing shown to players yet. The whole path is fixed when the storm forms and lasts up to one day, so a 12-hour warning can come before the storm exists. Never warn before it forms.
+2. **Suspense.** Show where the storm is now and only the next few hours of its path. Keep the full path in the API for a future weather technology add-on.
+3. **World map.** The owner's pink translucent diagonal stripes on affected tiles, denser where the core will pass.
+4. **Width.** Today each storm draws a fixed reach of 5–8° (about 17–28 tiles) each side of its centre. Let width grow and shrink with strength, then replay typhoon counts offline.
 
 **For Antigravity.** Review this work and the 11g-1 revision (`46f17bc`, `3046339`), which still has no independent review. Look hardest at the first-8-days rule (`TileTyphoons.Reaching`) and at two letters arriving for one typhoon.
 

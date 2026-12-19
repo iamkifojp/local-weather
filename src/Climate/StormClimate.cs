@@ -8,7 +8,9 @@ internal enum StormPotential
 {
     None = 0, Thunder = 1, Monsoon = 2, MarineRain = 4, CoastalSnow = 8,
     InlandSnow = 16, DryLightning = 32, Dust = 64, Cyclone = 128, Settled = 256,
-    Squall = 512, Blizzard = 1024, All = 2047
+    Squall = 512, Blizzard = 1024, All = 2047,
+    /// <summary>A weather the biome has, never a kind of climate, so All leaves it out.</summary>
+    Torrential = 2048
 }
 
 /// <summary>

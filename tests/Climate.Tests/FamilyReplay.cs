@@ -53,6 +53,15 @@ internal static class FamilyReplay
             Thunder(coast with { Moisture = 1 }, 21) < Thunder(coast, 21), "thunder follows strength and moisture");
         Require(Thunder(coast with { Supported = StormPotential.Monsoon }, 30, 1) == 0 && Thunder(coast, float.NaN) == 0 &&
             Thunder(coast, 30, float.NaN) == 0 && Thunder(coast with { Moisture = float.NaN }, 30) == 0, "no thunder without support or data");
+        var wet = coast with { Supported = StormPotential.All | StormPotential.Torrential };
+        StormWeather Heavy(StormRegionInputs t, float strength, float temperature = 26, StormType type = StormType.Monsoon, int index = 1)
+        {
+            var e = new StormEpisode(7, type, 0, 0, 3 * Day, 0, 0, 1, 0, 0, strength, [new(StormWeather.Rain, Day), new(StormWeather.Rain, Day), new(StormWeather.Rain, Day)]);
+            return StormSchedule.PlannedWeather(e, index, t, temperature);
+        }
+        Require(Heavy(wet, .75f) == StormWeather.TorrentialRain && Heavy(wet, .74f) != StormWeather.TorrentialRain &&
+            Heavy(coast, 1) != StormWeather.TorrentialRain && Heavy(wet, 1, -1) != StormWeather.TorrentialRain &&
+            Heavy(wet, 1, index: 0) == StormWeather.Rain && Heavy(wet, 1, type: StormType.Marine) == StormWeather.Rain, "torrential rain only in the strongest rainy-season storms");
         var site = StormSite.At(179.9, -50);
         var regions = StormSchedule.RegionsNear(site);
         List<StormEpisode> Plan(long start, long end) =>

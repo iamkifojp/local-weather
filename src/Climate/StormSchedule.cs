@@ -199,6 +199,9 @@ internal static class StormSchedule
         if (e.Type == StormType.InlandSnow && index == 2 && e.Strength >= .75f && tile.Supported.HasFlag(StormPotential.Blizzard))
             return StormWeather.Blizzard;
         if (e.Type != StormType.Monsoon || index != 1) return e.Stages[index].Weather;
+        // Owner decision: only the strongest quarter, so torrential rain stays special. Below freezing the game refuses it.
+        if (e.Strength >= .75f && temperature > 0f && tile.Supported.HasFlag(StormPotential.Torrential))
+            return StormWeather.TorrentialRain;
         return (e.Id >> 11) * (1.0 / (1UL << 53)) < StormClimate.ThunderChance(tile, temperature, e.Strength)
             ? StormWeather.RainyThunderstorm : StormWeather.Rain;
     }
@@ -260,7 +263,8 @@ internal static class StormSchedule
             end += best.Stages[++index].Ticks;
         }
         while (end <= tick);
-        long peak = start + (end - start) / 2;
+        // Torrential water starts covering the banks after 1.6 hours and then no river can rise, so the river goes first.
+        long peak = start + (best.Stages[index].Weather == StormWeather.TorrentialRain ? Hour : (end - start) / 2);
         foreach (StormEpisode e in episodes)
         {
             if (ReferenceEquals(e, best) || !Outranks(e, best)) continue;
