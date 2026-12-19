@@ -12,6 +12,29 @@
 
 ---
 
+## Task 11 · Storms, typhoons, tornadoes, temperature extremes & Weather tab (11a–11j) · 20 December 2026
+
+**Setup.** macOS arm64, windowed `1600×900` / `1280×820`, RimWorld `1.7.5041 rev1065`, Harmony `3.0.5.0`, Planetsmith `2.3.1`, Planetsmith - Settlements Addon `1.0.1`, seed `5122`, tuning frozen at `8abd203` (`git diff 8abd203 HEAD -- src/Climate/` shows only 5 read-only query lines in `src/Climate/TyphoonSchedule.cs` from `a561d96`). Full record in [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md#audit-11j).
+
+**Detailed reports:** [STORM_AUDIT.md](STORM_AUDIT.md) · [STORM_FIXTURES.md](STORM_FIXTURES.md) · [TEMPERATURE_EXTREMES.md](TEMPERATURE_EXTREMES.md) · [TEMPERATURE_VARIATION.md](TEMPERATURE_VARIATION.md) · [STORM_REGIONS.md](STORM_REGIONS.md) · [STORM_SCHEDULE.md](STORM_SCHEDULE.md) · [STORM_PRESENTATION.md](STORM_PRESENTATION.md) · [STORM_FLOODING.md](STORM_FLOODING.md) · [TYPHOON_OUTLOOK.md](TYPHOON_OUTLOOK.md) · [COMBINED_HAZARDS.md](COMBINED_HAZARDS.md) · [HOLDOUT_CONFIRMATION.md](HOLDOUT_CONFIRMATION.md) · [RAIN_SNOW_CALIBRATION.md](RAIN_SNOW_CALIBRATION.md).
+
+| Stage | Result |
+|---|---|
+| `11a–11g-3` (Gates A–E & tornado closure) | Completed on `local-weather-11-dev`; storm schedule, presentation, flooding, typhoons, two-type tornadoes (`1–10` typhoon spin-ups by strength scaled by map area + mid-latitude supercells) and combined hazards verified. |
+| `11h` held-out confirmation (`local-weather-11-confirm`, Gate F) | **5/5** saved `summary.json` passes (`pickle-kua0x4d5`, `pickle-1mdxt27d`, `pickle-5cubl8tp`, `pickle-om7gf3cn`, `pickle-bwur73r4`): 0 Gate A ±5 pp misses, 0 reload/parity diffs, Round 3 temperature incidents verified. Honest zeros (role `7` typhoons, role `8` settled, role `4b` supercells) and `4a` DLC biome difference recorded. |
+| Gate F wildlife temperature filter | **1/1** (`pickle-sau8c307`). |
+| `11i-1` runtime integration & review fixes | **10/10** saved `summary.json` passes (`pickle-gmulzy8x`, `pickle-stl3iscs`, `pickle-90wuvytq`, `pickle-t_whzudv`, `pickle-r0u8fqtz`, `pickle-ziszu6ul`, `pickle-obvsb5hr`, `pickle-ccms0e3h`, `pickle-mfqyj30i`, `pickle-3hvs4fa0`), including mid-storm/tornado save removal, consumer forecast hooks, overlapping tornado letters, locked Terrain filtering, and quest/reload/orbit/pocket/world-switch temperature checks. |
+| `11i-2` Weather tab, calibration, alerts, sunset & coast | **9/9** saved `summary.json` passes (`pickle-jr7t4p2b`, `pickle-xuiau78f`, `pickle-95em22on`, `pickle-kj0ek1i7`, `pickle-kzvernlf`, `pickle-aay0f6xs`, `pickle-cjswtt5u`, `pickle-7jgpq902`, `pickle-tqi85hp0`); post-`5af5ff4`/`f08410b` live UI confirmation deferred post-Task 13. |
+| `11j` offline audit (25/25 post-freeze runs verified) | Zero game launches per [deferred confirmation](../IMPLEMENTATION_PLAN.md#deferred-confirmation). All 5 Release `.csproj` builds clean (`0` warnings, `0` errors), `Mod/1.7/Assemblies/` contains only `LocalWeather.dll`, `tests/Climate.Tests` (`13,820 passed, 0 failed`), `tests/ReleaseChecks` (`53 tests OK`), `weather_sanity.py` matches baseline, XML validation passed. |
+
+**Deferred post-Task 13 live checks (unverified — NOT passed):**
+- **UI & Localization:** centered card alignment (`9160ee2`), volcanic winter whiskers, inland passing-front outlook/card copy, and localized layouts (English, Simplified Chinese, Japanese) at 100%, 125% and 150% scale across C/F/K, pre-landing vs. in-play, single & pinned sites, and live-drawn locked/hidden `WeatherAccess` sections.
+- **Targeted Task 11 gameplay & alerts:** multi-colony typhoon alerts (bell, pulse, click cycling, `"{colony} · {signs}"` prefix, short notice, reload); `TorrentialLetterPatch` save/reload deduplication; live storm flood eligibility post-integration; squall tornado letters and one storm crossing two colonies; `weather-tab` and `storm-integration` reruns post-`5af5ff4`/`f08410b`; `ReleaseMatrixSteps` capability-bit check; older `ConsumerSmoke` scenarios under default-on storms.
+- **Performance:** warmed 1-map and 3-map tick timing in clear weather and active storms plus frame rate / world-map stripe redraw check (11i-1 3-colony clear-weather readings `−0.3%` / `+6.2%` were inconclusive against the provisional 1% target).
+- **Compatibility & Platform:** optional visual mods (`Realistic Rain`, `Weathering`, `Weather Reimagined` on 2.3.1 + Task 11); `Tilt the Planet!` on Planetsmith 2.3.1 (not installed on Mac); Windows release pass.
+
+---
+
 ## Task 10 regional wind regression gate (10g) · 17 December 2026
 
 Antigravity ran the gate and Claude reviewed it on 18 December 2026. Full record, including every run ID: [10g in the plan](../IMPLEMENTATION_PLAN.md#10g-regression-gate).

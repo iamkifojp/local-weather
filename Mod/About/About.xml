@@ -7,22 +7,24 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>Connects Planetsmith's world climate to your colony's local weather, storms, coastal fog and temperatures without altering biome generation, world rainfall totals, or NPC settlements.
+  <description>Connects Planetsmith's world climate to your colony's local weather, regional wind, storms, coastal fog and temperatures without altering biome generation, world rainfall totals, or NPC settlements.
 
 Features:
 - Seasonal rains in monsoon regions (wetter summers, drier winters), with the game's normal rain odds kept during large fires and droughts.
 - More frequent sea fog on cold-current coasts where the biome allows fog.
 - Location-driven day-night temperature swings (calmer on damp coasts, wider in dry continental interiors) with unchanged monthly averages and growing periods.
-- Regional storms with their own seasons: tropical thunderstorms, monsoon rains, rain fronts, blizzards, squalls, dust storms and long calm spells.
-- Typhoons that form over warm seas and cross the planet, shown on the world map a few hours ahead. New colonies have none for their first 8 days.
+- Regional wind shaped by wind belts, open sea upwind and the monsoon season (on by default for new installations, opt-in for existing ones; presets scale strength up to 30%).
+- Regional storms with their own seasons: tropical thunderstorms, monsoon rains, coastal and inland rain fronts, coastal and inland snow (blizzards with Odyssey), summer squalls, dry lightning, dust storms (with Odyssey) and long calm spells.
+- Typhoons that form over warm seas and cross the planet, shown on the world map a few hours ahead, with early signs, red sunsets and countdown alerts for colonies. New colonies have none for their first 8 days.
 - Tornadoes in typhoons and severe inland squalls, with one warning for each storm.
 - Storm wind, darker skies and, with Odyssey, river floods from storms and a local flood season.
-- Temperatures that change less from day to day in the tropics and near the sea, and more far inland, with heat waves and cold snaps to match.
-- Plain-English landing previews on the Terrain tab and a live HUD weather hover tooltip.
+- Temperatures that change less from day to day in the tropics and near the sea, and more far inland, with heat waves, cold snaps and volcanic winters to match.
+- Wild animal temperature screening: random wild animals only arrive when they can safely tolerate current outdoor temperatures (independent switch, bypassed in API only).
+- Plain-English landing traits on the Terrain tab, a Weather tab (climograph with rain/snow bars and temperature whiskers, pinned site comparison and local outlook), and a live HUD weather hover tooltip.
 - Balanced (default), Gentle, Realistic, Extreme, API only, and Custom presets plus independent feature toggles.
 - A v1 API for other mods.
 
-Updating: storms, typhoons, tornadoes and local temperature extremes are on for everyone, in existing colonies too. Each has its own switch in the mod settings, and API only turns off every gameplay change.
+Updating: storms, typhoons, tornadoes, local temperature extremes and wild animal temperature screening are on by default, including in existing installations. Regional wind stays opt-in for existing installations and starts on for new ones. Each has its own switch in the mod settings, and API only turns off every gameplay change.
 
 Finding storm country:
 - Generate 100% of the planet. Planetsmith needs the whole planet for its full climate.

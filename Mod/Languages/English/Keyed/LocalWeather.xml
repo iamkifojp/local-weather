@@ -112,6 +112,7 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_UpcomingSettled>A clear spell</LocalWeather_UpcomingSettled>
   <LocalWeather_UpcomingMonsoon>Monsoon rain</LocalWeather_UpcomingMonsoon>
   <LocalWeather_UpcomingMarine>A coastal front with rain or snow</LocalWeather_UpcomingMarine>
+  <LocalWeather_UpcomingLandFront>A passing front with rain or snow</LocalWeather_UpcomingLandFront>
   <LocalWeather_UpcomingCoastalSnow>Coastal showers of snow or rain</LocalWeather_UpcomingCoastalSnow>
   <LocalWeather_UpcomingInlandSnow>Heavy snow</LocalWeather_UpcomingInlandSnow>
   <LocalWeather_UpcomingSquall>A line of thunderstorms</LocalWeather_UpcomingSquall>

@@ -11,6 +11,7 @@ internal sealed class StormPreview(PlanetTile tile)
 {
     private readonly bool typhoons = ScheduledWeather.TyphoonTrial;
     private readonly bool enabled = ScheduledWeather.IsActive;
+    private readonly bool seaWind = WindTab.Read(tile).Scores is { Exposure: > 0 };
     private readonly long offset = GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(tile).x);
     internal readonly string ClimateText = Climate(tile);
     private long midnight = long.MinValue;
@@ -142,7 +143,12 @@ internal sealed class StormPreview(PlanetTile tile)
                 lines.Add(key.Translate(Window(next.Arrival)));
             }
             if (state.Ordinary is { } e)
-                lines.Add("LocalWeather_StormDue".Translate(("LocalWeather_Upcoming" + e.Type).Translate(), Window(e.Start)));
+            {
+                string upcoming = e.Type == StormType.Marine && !seaWind
+                    ? "LocalWeather_UpcomingLandFront"
+                    : "LocalWeather_Upcoming" + e.Type;
+                lines.Add("LocalWeather_StormDue".Translate(upcoming.Translate(), Window(e.Start)));
+            }
             else if (ClimateText.Length > 0 && lines.Count == 0)
                 lines.Add("LocalWeather_NoEpisodes".Translate());
         }

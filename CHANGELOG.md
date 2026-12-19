@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 20 December 2026 · [11j offline audit for Gate H](IMPLEMENTATION_PLAN.md#audit-11j): verified `8abd203` freeze (only 5 read-only query lines in `TyphoonSchedule.cs` from `a561d96`), 25/25 saved post-freeze Pickle summaries (`11h`, wildlife, `11i-1`, `11i-2`), XML keys, all 5 Release builds (`0` warnings, `0` errors), `13,820` climate checks, `53` Python `ReleaseChecks` tests, and `weather_sanity.py` baseline. Fixed inland passing-front outlook wording (`LocalWeather_UpcomingLandFront` in `StormPreview.cs`), removed dead `LocalWeather_WindTurbines` key, aligned `About.xml`, updated `docs/API.md`, `docs/COMPATIBILITY.md`, `docs/TEST_RESULTS.md`, and fixed a broken `Program.cs` link in the plan. Zero game launches; all remaining live checks remain deferred until after Task 13. Ready for Claude review and owner Gate H.
+
 - 20 December 2026 · [11i-2 review fixes](IMPLEMENTATION_PLAN.md#review-11i2): volcanic winter lows now extend the lower climograph whisker like cold snaps (with shared axis scaling and updated legend explanation). Fixed inland frontal rain wording, typhoon season copy, negative-zero daytime ranges, multi-colony typhoon sign labels, wet/dry card consistency with the 5-point rule, sky-sign suppression during Eclipse/darkness conditions, exact lock-reason deduplication, header subtitle clearance, and `TileTyphoons.Centres` owner guard. Pruned dead English keys. Release build (0 warnings, 0 errors), English XML, and 13,820 pure climate checks passed. In-game confirmation deferred until after Task 13.
 
 - 20 December 2026 · Centered each Weather tab icon and its labels together, including when a nearby caption wraps. Release build passed.

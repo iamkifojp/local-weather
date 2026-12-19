@@ -25,6 +25,8 @@ Package ID: `iamkifojp.planetsmithlocalweather` (RimWorld 1.7)
 | Pocket map (`map.IsPocketMap`) | `N/A` (invalid tile) | `N/A` | `TryGetConditions` and `TryGetWind`: `false`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.PocketMap`) |
 | Legacy save created without Planetsmith | `false` | `true` with the season phase only (`HasPotentialRainFactor = false`), or `false` where the tile has almost no seasonal temperature change | `TryGetConditions`: `true`; `TryGetModifiers`: `true` with neutral `1f` (`FactorReason.ClimateUnavailable`); `TryGetWind`: `true` with `HasRegionalInputs = false` and `RegionalFactor = 1f` |
 
+> **Safe load timing for `TryGetStormClimate`:** Same world and cache readiness as `TryGetTileClimate`, for land tiles on the root surface only. Returns `false` on water, orbital maps, pocket maps, legacy non-Planetsmith saves, or calls off the main thread.
+
 > On Planetsmith 2.2.0, the settlement timing probe sampled both queries on three fixed seeds. During `BiomePass`, the season query returned a phase without a potential rain factor. At first NPC placement it returned both values. The probe observed no RNG drift.
 
 > **Known limit:** Colony maps created when a caravan settles or camps can run map generation off the main thread, where `LocalWeatherAPI` queries return `false` until the map is accessed on the main thread.
@@ -48,7 +50,7 @@ public static CapabilitySnapshot Capabilities { get; }
   - Queries: `StormClimate` (`TryGetStormClimate`) and `InformationAccess` (the forecast hooks below), both added within v1 and always active
   - Gameplay features: `RegionalStorms`, `Typhoons`, `TemperatureVariation` and `TemperatureIncidents`, added within v1. Each is active when the player has it on and its hook is installed. `API only` turns all four off
 
-`Wind` and `RegionalWind` were added after the first v1 release without changing `ApiVersion`. A consumer that needs wind should check `Supported` for both flags rather than relying on `ApiVersion == 1` alone.
+`Wind`, `RegionalWind`, `StormClimate`, `InformationAccess`, `RegionalStorms`, `Typhoons`, `TemperatureVariation` and `TemperatureIncidents` were all added after the first v1 release without changing `ApiVersion`. Consumers should check `Capabilities.Supported` for the flags they need rather than relying on `ApiVersion == 1` alone.
 
 ### `TryGetTileClimate(PlanetTile tile, out TileClimate climate)`
 
@@ -177,17 +179,30 @@ public static int ForecastHours { get; set; } // typhoon stripes on the world ma
 
 public readonly record struct WeatherAccessRequest(
     PlanetTile Tile, WeatherSection Section, bool ChoosingSite, TechLevel PlayerTechLevel);
+
+public enum WeatherSection
+{
+    Summary = 0,
+    Wind = 1,
+    Climograph = 2,
+    WetAndDrySeasons = 3,
+    YearlyRain = 4,
+    Quarters = 5,
+    Storms = 6,
+    TemperatureExtremes = 7,
+}
 ```
 
 - Answer `WeatherAccess.Shown`, `WeatherAccess.Locked("Needs a weather station")` or `WeatherAccess.Hidden`. A locked section shows its reason, so translate it. If every section is hidden, the Weather tab goes too.
 - `Summary` also covers Local Weather's lines on the Terrain tab and in the live weather tooltip. Their rain numbers and tooltip leave out whatever `YearlyRain` and `Quarters` keep back. With `Quarters` kept back, the line gives the yearly average instead of the range between quarters.
+- `Wind` covers wind cards on the Weather tab.
 - `Storms` covers seasonal storm guidance, the ordinary outlook and typhoon passages in the Weather tab. It does not control safety alerts or world map stripes.
 - `Climograph` controls the chart. `TemperatureExtremes` controls its whiskers and conditional ends. The Weather tab omits detailed temperature tables. The typical daytime card belongs to `Summary` and uses rounded seasonal daytime averages. `Quarters` controls precipitation details on hover. The six cards only draw from visible sections, independently for selected and pinned tiles.
 - `ChoosingSite` is true on the landing screen. `PlayerTechLevel` is known there too.
 - The rule is asked every frame while a forecast is open, so answer from something already worked out.
 - There is one rule at a time. A rule that throws is dropped with one warning, and everything is shown.
 - Local Weather saves neither value. Set the rule once per session, and set `ForecastHours` again whenever a game loads.
-- The game's and Planetsmith's own temperature and rainfall figures, and the weather tooltip in play, are not covered.
+- The game's and Planetsmith's own temperature, rainfall and weather descriptions are not covered; only Local Weather's appended lines in the live weather tooltip follow `Summary`.
 
 [OptionalForecast.cs](../tests/ConsumerSmoke/OptionalForecast.cs) is a working sample that also runs without Local Weather.
 

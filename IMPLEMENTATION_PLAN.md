@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (20 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed](#review-11i1) and [corrected](#fixes-11i1). [11i-2 reviewed and fixed](#review-11i2) (ready for Gate G / offline 11j audit). [All in-game checks deferred until after Task 13](#deferred-confirmation). Next comes the offline 11j audit, then filter support (see [§5 Delivery sequence](#5-delivery-sequence)), and [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **Current status (20 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Active work:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-active) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed](#review-11i1) and [corrected](#fixes-11i1). [11i-2 reviewed and fixed](#review-11i2). **[11j offline audit complete](#audit-11j)** — ready for Claude review and owner Gate H acceptance. [All in-game checks deferred until after Task 13](#deferred-confirmation). Next comes Gate H, filter support (see [§5 Delivery sequence](#5-delivery-sequence)), and [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -1577,7 +1577,7 @@ python3 tests/ReleaseChecks/compare_wind_energy.py .local/wind/10d
 - **What the trial arms use.** The overload with 0.60. The shipped constant stays at 0.45 during the trial, so the live-hook parity check runs at 0.45 as in 10d.
 - **If it passes and the owner accepts at Gate B:**
   - Change `MonsoonWeight` to 0.60.
-  - Update the pure check at [Program.cs:132](tests/Climate.Tests/Program.cs:132).
+  - Update the pure check at [Program.cs#L132](tests/Climate.Tests/Program.cs#L132).
   - Rerun live-hook parity at 0.60 and the 10c score and reload checks.
 
 **Limit report.** For every land tile on the three 10d worlds and the new worlds, count the tiles where the combined summer score exceeds 1 at 0.45 and at 0.60, and how much Monsoon the limit removes there. The 10c every-tile scoring already reads these inputs.
@@ -2214,8 +2214,8 @@ One lead writes at a time on `main` under §9. The reviewer checks the scoped co
 | 11g-3 | Antigravity → Claude | **[Measured](#hazards-11g3) · [Reviewed](#review-11g3) · [Fixed](#fixes-11g3) · [Accepted](#close-11g3) · [1–10 typhoon tornadoes](#typhoon-count-11g3) · 19 December 2026.** Two-type dormant tornado system (Typhoon spin-ups + Mid-latitude supercells) with 6 review fixes, visual scaling screenshots, direct-hit wall calibration, and 6-group combined hazards matrix. Review fixes 1–7 passed (pickle-yjvq39g7, pickle-zvu0rnj_). **Closed**, accepted by the owner. |
 | 11h | Antigravity → Codex | **[Whiskers settled & tuning frozen at `8abd203`](#freeze-11h) · [Held-out confirmation complete](#confirm-11h) · 19 December 2026.** All 5 final windowed runs passed (`0` Gate A misses, `0` reload/parity diffs; honest role zeros & `4a` DLC biome difference recorded in [docs/HOLDOUT_CONFIRMATION.md](docs/HOLDOUT_CONFIRMATION.md)). [Review](#review-11h) and [corrections](#fixes-11h) complete. [Gate F approved](#gate-f-storms) by the owner. 11i-1 authorized. |
 | 11i-1 | Claude → Codex | **[Built and checked](#integration-11i1) · 19 December 2026. [Reviewed](#review-11i1) · [Corrections verified](#recheck-11i1).** Integrate approved runtime paths, independent settings with the [Gate D defaults](#gate-d-storms), migration, API, diagnostics, consumer tests, removal warnings, Workshop wording and the [weather technology hooks](#weather-technology-hooks). |
-| 11i-2 | Codex → Antigravity | Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon signs and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. Build the tab in [sections that can be hidden](#weather-technology-hooks). **Gate G** reviews actual UI and claims. |
-| 11j | Antigravity → Claude | Run targeted checks of the subsystems Task 11 changed on the candidate, with no full matrix unless the owner asks. Independently audit reports, gaps and docs. **Gate H** is owner acceptance of Task 11. Filters and Task 13 still follow. |
+| 11i-2 | Codex → Antigravity | **[Reviewed and fixed at `f08410b`](#review-11i2) · 20 December 2026.** Complete Weather tab, climograph with [rain and snow bars](#snow-bars-review) and [temperature whiskers](#temperature-whiskers), comparison, warnings with the [typhoon signs and countdown alert](#typhoon-alert) and keyed English from the 11b explanations. Build the tab in [sections that can be hidden](#weather-technology-hooks). Live UI confirmation deferred post-Task 13. |
+| 11j | Antigravity → Claude | **[Offline audit complete](#audit-11j) · 20 December 2026.** Zero game launches per [deferred confirmation](#deferred-confirmation). Audited code, 25/25 post-freeze Pickle summaries, English claims, docs, XML keys and all 5 Release builds. Ready for Claude review and owner **Gate H** acceptance of Task 11. Filters and Task 13 still follow. |
 
 #### 11a · Answer the interception question first
 
@@ -4193,6 +4193,48 @@ Reviewed `6c8abfd..206f2cd` on `main` (18 commits ahead of `origin/main`; 4 unre
 **Owner decision · 20 December 2026 · 11i-2 → Antigravity.** Defer all further in-game confirmation until after Task 13. This supersedes earlier timing for live checks across the plan. Review the Weather tab code and existing captures at Gate G, then proceed with the offline 11j audit of evidence, open issues, English claims and documentation for Gate H. Carry outstanding live checks forward without marking them passed. Continue with filter support and Task 13 translation and release preparation. Builds and offline checks remain subject to repository scope limits.
 
 After Task 13, revisit the centered icons at `9160ee2`, localized layouts at 100%, 125% and 150%, and outstanding targeted gameplay, performance and compatibility checks before release. No full suite authorized. This deferral does not grant gate or release approval.
+
+<a id="audit-11j"></a>
+#### 11j · Offline audit for Gate H · 20 December 2026 · Antigravity → Claude
+
+Zero game launches per [deferred confirmation](#deferred-confirmation). No tuning edits (`8abd203` frozen). Four unrelated untracked files in the repository root left untouched.
+
+**Earlier-phases check.** Tasks 01–09 (R5 accepted; Windows deferred to release), Task 10 (Gate E accepted; 10d-2 misses accepted; `Tilt the Planet!` not rechecked on Planetsmith 2.3.1), Task 12 (12a–12c.1 accepted), Task 11a–11h (Gates A–F approved; tuning frozen at `8abd203`), Gate F wildlife temperature filter (`pickle-sau8c307`), Task 11i-1 (`6c8abfd`, closed by Codex), and Task 11i-2 (`f08410b`, reviewed and Gate G fixes applied by Antigravity) are complete with accepted or recorded deferrals. `gh` is blocked in the sandbox (last confirmed 0 open PRs / 0 workflow files at `6c8abfd`). `main` was 19 commits ahead of `origin/main` before this 11j commit.
+
+**Freeze & evidence audit.**
+- `git diff --stat 8abd203 HEAD -- src/Climate/` shows only 5 read-only query lines in `src/Climate/TyphoonSchedule.cs` (`EndTick`, `WeatherAt`) added by `a561d96` — zero tuning edits.
+- Verified **25/25** saved Pickle `summary.json` files on disk (`11h`: 5, wildlife: 1, `11i-1`: 10, `11i-2`: 9) — all report `total=1, passed=1, failed=0, skipped=0, flaky=0, exitReason="passed"`.
+- Checked all English keyed XML files (`LocalWeather.xml`, `WeatherPanel.xml`, `WindTab.xml`) against `src/`: zero missing keys and zero duplicate keys.
+
+**Fixes applied in 11j.**
+1. **Inland passing-front outlook wording** ([StormPreview.cs](src/UI/StormPreview.cs), [LocalWeather.xml](Mod/Languages/English/Keyed/LocalWeather.xml)): cached `seaWind = WindTab.Read(tile).Scores is { Exposure: > 0 }` and added `LocalWeather_UpcomingLandFront` (*"A passing front with rain or snow"*) so inland `StormType.Marine` episodes match the inland card and tooltip wording from `f08410b`.
+2. **Dead key removed** ([WindTab.xml](Mod/Languages/English/Keyed/WindTab.xml)): deleted unreferenced `LocalWeather_WindTurbines`.
+3. **Metadata & English claims** ([About.xml](Mod/About/About.xml)): added bullets for Regional wind and Wild animal temperature screening; clarified Odyssey requirements for blizzards and dust storms; added typhoon early signs, red sunsets, countdown alerts, volcanic winters, and Weather tab description; updated the `Updating:` paragraph to reflect default-on Task 11/wildlife settings vs. opt-in regional wind for existing installations.
+4. **Public API docs** ([API.md](docs/API.md)): added `TryGetStormClimate` to Safe Load Timing; expanded the v1 capability note for all flags added within v1; added the `WeatherSection` enum block and `Wind` section note; fixed the contradiction between `Summary` covering Local Weather's appended live tooltip lines and the bottom limitation bullet.
+5. **Compatibility & lifecycle docs** ([COMPATIBILITY.md](docs/COMPATIBILITY.md)): added RimWorld `1.7.5041 rev1065` and Planetsmith `2.3.1`; documented Task 11 Core/Odyssey/Anomaly behaviors, new temperature/wildlife postfixes, `Storm wind` and `StormStagePatch.HasOtherOwner()`, stateless `Tornado.direction` / archive-only save safety, mid-storm/tornado removal pass (`pickle-90wuvytq` → `pickle-t_whzudv`), default-on update settings, optional visual mod test status, and Windows deferral.
+6. **Release results & plan link** ([TEST_RESULTS.md](docs/TEST_RESULTS.md), [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)): added a concise Task 11 summary section with links to all 12 Task 11 reports and the deferred post-Task 13 check ledger; fixed the broken `tests/Climate.Tests/Program.cs:132` link to `#L132`.
+
+**Offline verification results.**
+- `xmllint --noout Mod/About/About.xml Mod/LoadFolders.xml Mod/Languages/English/Keyed/*.xml`: passed (`XML OK`).
+- Release builds (`/opt/homebrew/opt/dotnet@10/bin/dotnet build <proj> -c Release --no-restore -p:UseSharedCompilation=false`): all 5 `.csproj` projects passed with **0 Warning(s), 0 Error(s)**: `src/LocalWeather.csproj`, `tests/Climate.Tests/LocalWeather.Climate.Tests.csproj`, `tests/ConsumerSmoke/LocalWeather.ConsumerSmoke.csproj`, `tests/Parity.Steps/LocalWeather.Parity.Steps.csproj`, `tests/Pickle.Steps/LocalWeather.Steps.csproj`.
+- `Mod/1.7/Assemblies/` contains only `LocalWeather.dll`.
+- `tests/Climate.Tests`: **`13820 passed, 0 failed`**.
+- `python3 -m unittest discover -s tests/ReleaseChecks -p 'test_*.py'`: **`Ran 53 tests in 0.642s — OK`**.
+- `python3 weather_sanity.py`: matched baseline (`1400/1.0 trial 14.56`, `2600/0.6 trial 20.72`, `4000/1.0 trial 25.80`).
+- `git diff --check` passed; non-`.local` markdown link check reported `0` broken links.
+- Zero game launches and zero Pickle runs (deferred post-Task 13).
+
+**Open items for Gate H / before Task 13.**
+1. `Mod/Languages/English/Keyed/WindTab.xml` retains 25 keys used only by `WindTab.Describe()`, which is called only by `tests/Pickle.Steps/WeatherTabSteps.cs` since `5af5ff4` replaced the text Weather tab with `WeatherPanel`. Decide before Task 13 whether to surface `WindTab.Describe()` as a hover tooltip on the Wind card or prune `WindTab.Describe()` + `WindTab.xml` (updating `WeatherTabSteps.cs`) to avoid translating 25 unreachable strings.
+2. `About.xml` names `Realistic Rain` and `Weathering` alongside `Weather Reimagined` as optional visual mods; neither has been live-tested with Local Weather yet (carried in deferred checks below; confirm wording is acceptable for Gate H).
+
+**Canonical deferred post-Task 13 live check ledger (unverified — NOT passed).**
+- **UI & Localization:** centered card alignment (`9160ee2`), volcanic winter whiskers, inland passing-front outlook/card copy, and localized layouts (English, Simplified Chinese, Japanese) at 100%, 125% and 150% scale across C/F/K, pre-landing vs. in-play, single & pinned sites, and live-drawn locked/hidden `WeatherAccess` sections.
+- **Targeted Task 11 gameplay & alerts:** multi-colony typhoon alerts (bell, pulse, click cycling, `"{colony} · {signs}"` prefix, short notice, reload); `TorrentialLetterPatch` save/reload deduplication; live storm flood eligibility post-integration; squall tornado letters and one storm crossing two colonies; `weather-tab` and `storm-integration` reruns post-`5af5ff4`/`f08410b`; `ReleaseMatrixSteps` capability-bit check; older `ConsumerSmoke` scenarios under default-on storms.
+- **Performance:** warmed 1-map and 3-map tick timing in clear weather and active storms plus frame rate / world-map stripe redraw check (11i-1 3-colony clear-weather readings `−0.3%` / `+6.2%` were inconclusive against the provisional 1% target).
+- **Compatibility & Platform:** optional visual mods (`Realistic Rain`, `Weathering`, `Weather Reimagined` on 2.3.1 + Task 11); `Tilt the Planet!` on Planetsmith 2.3.1 (not installed on Mac); Windows release pass.
+
+**Next.** Claude review of 11j, then owner **Gate H** acceptance of Task 11, followed by filter support and Task 13.
 
 ## Task 12 · Landing forecast, rain estimates and Weather tab (Completed)
 

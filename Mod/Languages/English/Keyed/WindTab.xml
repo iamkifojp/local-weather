@@ -24,5 +24,4 @@
   <LocalWeather_WindBase>Wind {0} all year</LocalWeather_WindBase>
   <LocalWeather_WindSeason>Wind {0} in winter, {1} in summer</LocalWeather_WindSeason>
   <LocalWeather_WindToday>Today: {0}</LocalWeather_WindToday>
-  <LocalWeather_WindTurbines>Stronger wind means more power from wind turbines over a season. Calm spells and each turbine's maximum output still apply.</LocalWeather_WindTurbines>
 </LanguageData>
