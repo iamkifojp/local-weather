@@ -4,7 +4,7 @@
 
 The first playable milestone is a pair of tropical colonies with the same biome and similar annual rainfall. At landing, the player can see which site concentrates rain in summer. After landing, the difference shows up in the game's weather, fire risk and, when enabled, rain-fed irrigation. A faction mod can ask about either tile without generating a map.
 
-This is the working plan for Claude, Antigravity and Codex. Task status is recorded in §5. The original concept is in Git (`git show d15f8f7:planetsmith_local_weather_design_proposal.md`). That file now holds the [Workshop presentation proposal](planetsmith_local_weather_design_proposal.md), by owner decision on 14 December 2026. The [review](design_review.md) explains the changes and the [experiment](weather_sanity.py) supplies a reproducible starting point. Numerical values below are trial settings and release targets, subject to playtesting.
+This is the working plan for Claude, Antigravity and Codex. Task status is recorded in §5. The original concept is in Git (`git show d15f8f7:planetsmith_local_weather_design_proposal.md`). That file now holds the [Workshop presentation proposal](docs/archive/planetsmith_local_weather_design_proposal.md), by owner decision on 14 December 2026. The [review](docs/archive/design_review.md) explains the changes and the [experiment](weather_sanity.py) supplies a reproducible starting point. Numerical values below are trial settings and release targets, subject to playtesting.
 
 ## Contents
 

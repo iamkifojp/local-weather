@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 using RimWorld;
 using RimWorld.Planet;
 using Verse;

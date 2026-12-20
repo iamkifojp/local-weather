@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 using Planetsmith;
 using Planetsmith.Generation;
 using Planetsmith.Generation.Passes;

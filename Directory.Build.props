@@ -20,7 +20,8 @@
   <PropertyGroup>
     <WorkshopDir Condition="'$(WorkshopDir)' == ''">$(SteamAppsDir)/workshop/content/294100</WorkshopDir>
     <HarmonyDir Condition="'$(HarmonyDir)' == ''">$(WorkshopDir)/2009463077/1.7/Assemblies</HarmonyDir>
-    <PlanetsmithDir Condition="'$(PlanetsmithDir)' == ''">$(MSBuildThisFileDirectory)../planetsmith/Mod/1.7/Assemblies</PlanetsmithDir>
+    <PlanetsmithDir Condition="'$(PlanetsmithDir)' == '' and Exists('$(MSBuildThisFileDirectory)../planetsmith/Mod/1.7/Assemblies/Planetsmith.dll')">$(MSBuildThisFileDirectory)../planetsmith/Mod/1.7/Assemblies</PlanetsmithDir>
+    <PlanetsmithDir Condition="'$(PlanetsmithDir)' == ''">$(WorkshopDir)/3773634615/1.7/Assemblies</PlanetsmithDir>
     <PickleDir Condition="'$(PickleDir)' == ''">$(WorkshopDir)/3791648678/1.7/Assemblies</PickleDir>
   </PropertyGroup>
 </Project>

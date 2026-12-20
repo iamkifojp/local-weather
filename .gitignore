@@ -4,10 +4,11 @@ obj/
 *.user
 *.binlog
 
-# IDEs
+# IDEs and local tooling
 .vs/
 .vscode/
 .idea/
+.claude/
 
 # Built mod and test assemblies (made by dotnet build)
 Mod/**/Assemblies/*
@@ -32,6 +33,8 @@ ShowcaseOutput/
 *.gif
 *.webm
 *.mkv
+*.prproj
+*.prin
 
 # Python
 __pycache__/
