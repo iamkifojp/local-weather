@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- 20 December 2026 · Added the [first animated preview image](IMPLEMENTATION_PLAN.md#preview-v1): the title in three languages beside in-game storms. File checks passed. Included in the staged fifth hidden update. Not yet seen in RimWorld's mod list or on Steam.
+- 20 December 2026 · Added the [first animated preview image](IMPLEMENTATION_PLAN.md#preview-v1): the title in three languages beside in-game storms. File checks passed. Uploaded with the fifth hidden update, and it animates on Steam. Not yet seen in RimWorld's mod list.
 
-- 20 December 2026 · [Staged the fifth hidden Workshop update](IMPLEMENTATION_PLAN.md#hidden-5-staged), the first named Local Weather. The package now includes the licence and a notice with the source link. Release build passed. Not uploaded yet.
+- 20 December 2026 · [Fifth hidden Workshop update](IMPLEMENTATION_PLAN.md#hidden-5-staged), the first named Local Weather. The package now includes the licence and a notice with the source link. Release build passed. Uploaded by the owner. The text on the Steam page still needs updating.
 
 - 20 December 2026 · [Investigated both failed runs](IMPLEMENTATION_PLAN.md#deferred-failure-investigation). The coastal test now waits for map preparation before advancing time. It passed with Weather Reimagined and all four tornado sounds initialized. The two-colony passage still fails when RimWorld checks a cached Anomaly pawn after map removal. No gameplay changes.
 
