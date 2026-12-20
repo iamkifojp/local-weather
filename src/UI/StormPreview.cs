@@ -113,11 +113,12 @@ internal sealed class StormPreview(PlanetTile tile)
         bool rain = inputs.Supported.HasFlag(StormPotential.Monsoon);
         foreach (var pass in TileTyphoons.Between(tile, now, now + (long)(TyphoonTrack.Days + 1) * Day))
         {
-            if (pass.Formed > now) continue;
+            // The stripes end with its rain. Only clearing weather follows.
+            if (pass.Formed > now || pass.Rain.End <= now) continue;
             // The stripes cross a biome without rain, but its weather cannot show the storm. Promise neither.
             if (!rain) return text;
             bool strong = pass.Rain.CoreStart < pass.Rain.CoreEnd;
-            if (pass.Arrival <= now) lines.Add((strong ? "LocalWeather_LandingStrongNow" : "LocalWeather_LandingWeakNow").Translate());
+            if (pass.Arrival - now < Hour / 2) lines.Add((strong ? "LocalWeather_LandingStrongNow" : "LocalWeather_LandingWeakNow").Translate());
             else lines.Add((strong ? "LocalWeather_LandingStrong" : "LocalWeather_LandingWeak")
                 .Translate(((int)(pass.Arrival - now)).ToStringTicksToPeriod(allowSeconds: false)));
         }

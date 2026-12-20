@@ -151,9 +151,13 @@ internal sealed class TyphoonSurface(double tileDegrees)
         if (Cell(longitude, latitude) is >= 0 and var i) (shores[i] ??= []).Add((longitude, latitude));
     }
 
+    /// <summary>Frees the land tiles once every birthplace is chosen. OpenSea means nothing after this.</summary>
+    internal void ForgetShores() => Array.Clear(shores);
+
     /// <summary>
     /// Whether the sea is open for SeaRoom on every side. Counts the land tiles there and allows a few for small islands,
-    /// 2% of the area, but not a coast. So no storm forms in a strait, a bay or a narrow sea (owner decision).
+    /// 2% of the area, but not a coast. So no storm forms in a strait, a bay or a narrow sea (owner decision). Beyond the edge of a partial planet
+    /// nothing is known, and it counts as sea.
     /// </summary>
     internal bool OpenSea(double longitude, double latitude)
     {

@@ -25,6 +25,11 @@ internal static class TyphoonReachChecks
         }
         if (!sea.OpenSea(179.9, -14.2) || Strait(2).OpenSea(.5, 15.5) || !Strait(4).OpenSea(.5, 15.5) || Strait(4).OpenSea(3.5, 15.5))
             throw new InvalidDataException("Typhoon birthplace: wrong open sea");
+        // A coast across the date line counts as well.
+        TyphoonSurface seam = new(1);
+        for (int lat = 5; lat < 30; lat++)
+            for (int lon = -180; lon < -170; lon++) seam.AddShore(lon + .5, lat + .5);
+        if (seam.OpenSea(179, 15.5) || !seam.OpenSea(175, 15.5)) throw new InvalidDataException("Typhoon birthplace: coast lost at the date line");
         List<TyphoonTrack> storms = [];
         for (int region = 0; region < 72; region++)
             for (int day = 0; day < 60; day++)

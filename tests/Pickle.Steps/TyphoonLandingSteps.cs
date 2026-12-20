@@ -46,7 +46,7 @@ public static partial class StormScheduleSteps
             return (Tile: i, Near: land.Count(v => Vector3.Dot(v, at) > limit), Depth: -surface.Tiles[i].elevation);
         }).ToList();
         Log.Message($"[Typhoon landing] {places.Count} birthplaces, at most {places.Max(p => p.Near)} land tiles within 290 km, shallowest {places.Min(p => p.Depth):F0} m");
-        // A disc of this size holds about 300 tiles. The model allows six for small islands, measured along the bent belts.
+        // A disc of this size holds about 300 tiles. The model allows six within 300 km for small islands.
         ctx.Assert(places.All(p => p.Near <= 9 && p.Depth >= 49.5f), "A typhoon forms in a narrow or shallow sea");
         var rivers = Enumerable.Range(0, surface.TilesCount).Where(i => surface.Tiles[i] is SurfaceTile { WaterCovered: false } t && !t.Rivers.NullOrEmpty() &&
                 t.hilliness == Hilliness.Flat && KnownWeather.HasTorrentialRain(t.PrimaryBiome) && TileFinder.IsValidTileForNewSettlement(new PlanetTile(i)) &&
@@ -200,6 +200,9 @@ public static partial class StormScheduleSteps
             Log.Message($"[Typhoon landing] {later} cancelled: {natural} → {gone} tiles, {all} → {left} typhoons");
             ctx.Assert(gone < natural && left < all, "It is still on the planet");
             ctx.Assert(TileTyphoons.Between(home, over, over + 1).Any(p => p.Id == later.Id), "The climate calendar changed");
+            // A later storm that misses the landing site reaches every other place in its way, even in the first 8 days.
+            ctx.Assert(TileTyphoons.Reaching(home, over, over + 1).Any(p => p.Id == later.Id) &&
+                TileTyphoons.Footprint(over, 0).Any(t => t.Tile == home.tileId), "Storm and stripes disagree away from the landing site");
         }
         finally { info.startingTile = seenSite; }
     }
@@ -223,6 +226,25 @@ public static partial class StormScheduleSteps
         string core = map.weatherManager.curWeather.defName;
         Log.Message($"[Typhoon landing] day {GenDate.DaysPassedSinceSettle}: outer {outer}, core {core}, {map.mapTemperature.OutdoorTemp:F1} °C");
         ctx.Assert(GenDate.DaysPassedSinceSettle < 8 && outer == "Rain" && (seenPass.Strength >= .4f ? core is "TorrentialRain" or "RainyThunderstorm" : core == "Rain"), $"Outer {outer}, core {core}");
+        if (seenPass.Eye)
+        {
+            // After the eye the core returns as a thunderstorm, which the game allows no other storm yet.
+            SetAbs(seenPass.Arrival + 9 * Hour - 3);
+            Run(10);
+            Log.Message($"[Typhoon landing] after the eye: {map.weatherManager.curWeather.defName}");
+            ctx.Assert(map.weatherManager.curWeather == Def("RainyThunderstorm"), "No thunderstorm after the eye");
+        }
+        else ctx.Assert(core == "RainyThunderstorm", "This storm never tries a thunderstorm");
+        // The game still blocks its own thunderstorms. Clear first, because no weather may follow itself.
+        var thunder = Def("RainyThunderstorm");
+        Ordinary(map, "Clear", 5000);
+        float blocked = StormStagePatch.LiveWeight(map.weatherDecider, thunder), allowed;
+        Favorability own = thunder.favorability;
+        thunder.favorability = Favorability.Neutral;
+        try { allowed = StormStagePatch.LiveWeight(map.weatherDecider, thunder); }
+        finally { thunder.favorability = own; }
+        Log.Message($"[Typhoon landing] thunderstorm odds with the 8-day block {blocked}, without {allowed}");
+        ctx.Assert(blocked == 0 && allowed > 0, "The game's 8-day block is gone");
         ctx.Assert(Def("RainyThunderstorm").favorability == Favorability.Bad || (int)Def("RainyThunderstorm").favorability < 2, "The game's weather rating was not restored");
     }
 }

@@ -5186,6 +5186,19 @@ Waiting on Task 11 completion and filter support (see [§5 Delivery sequence](#5
 - **English, Chinese, and Japanese translations:** All new and updated strings in `LocalWeather.xml`, `About.xml`, `description.zh-Hans.txt`, and `description.ja.txt` match in meaning, read naturally, keep consistent storm wording across languages, and remove every typhoon 8-day promise.
 - **Test-fixture edits & moved coast (`284348`):** Broadening `TyphoonLandingSteps` across Summer/Fall settleable tiles and spreading `TyphoonSteps.MeasureCoasts` across longitudes were honest fixture fixes rather than weakened assertions; `Coast = 284348` is a valid flat `TropicalSwamp` river coast (31 passes, 4 cores in 20 years), and `L5129` accurately records the unrun scenarios still queued for deferred verification.
 
+<a id="fixes-landing-typhoons"></a>
+**Outcome of the review · 20 December 2026 · Claude.** Each finding was checked against the code and the game's own files.
+1. **Fixed.** After a first landing, only storms that would reach the starting tile within 8 days are removed. Every other typhoon now reaches whatever lies in its way, and the map stripes, the weather and the Weather tab agree. A second colony or camp in the first 8 days can therefore be hit, following rule 3, which protects the landing tile only. Moving the colony keeps its 8 clear days.
+2. **Partly right, test extended.** The latest run had only torrential rain, but `pickle-y000gf8i` and `pickle-5yejd477` did reach a typhoon thunderstorm on day 1. The scenario now always runs one and checks that the game still blocks its own thunderstorms.
+3. **Fixed.** The arrival line stops when the stripes do, and a storm less than half an hour away counts as already there.
+4. **Partly fixed.** Land tiles are freed once birthplaces are chosen. The open rim of a partial planet is accepted and documented. The equator gap needs a tile on an exact whole degree of latitude, so it was left.
+5. **Order fixed.** The weather actually asked for is now worked out first. The brief change to the game's rating stays: it is restored at once, even after an error, and only during a typhoon in the first 8 days. Another mod that blocks bad weather by that rating won't block that stage.
+6. **Two fixed.** An add-on that hides storms now limits the stripes before a site is selected, and loading a save no longer counts as the starting screen. `docs/API.md` matches. The one-frame flash of a pinned site's line was left.
+7. **Fixed.** Depth is rounded exactly as the game saves it.
+8. **Partly fixed.** Added a date-line check and a clear message when no coast is found. `LocalWeather_RainLimits` still mentions the first eight days, because it explains what the rain numbers leave out and makes no promise about typhoons. Pinned sites, hidden storms, reloading a removed storm and moving the colony still have no scenario.
+
+**Check on the fixes.** Release builds: 0 warnings, 0 errors. Climate checks: 13,820 passed. `typhoon-landing.feature` passed windowed (`pickle-h28w065i`): a typhoon thunderstorm ran on day 0, the game's own had no chance, and a later storm away from the landing site had both stripes and weather. One earlier run failed because the new check looked for a storm that world didn't have (`pickle-kxgjthdl`). `typhoon-outlook.feature` was not rerun.
+
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
 

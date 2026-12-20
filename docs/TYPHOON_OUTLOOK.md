@@ -44,6 +44,7 @@ The owner asked for storms seeded by warm low-latitude sea, strengthened or weak
 - Smaller planets: 42 → 46, 38 → 41 and 47 → 50 a year, before storms are spaced apart. Depth wasn't saved for these three, so it isn't applied there.
 - Coasts on narrow seas get fewer typhoons. Site 7 of the development world went from 29 in 20 years (replay) to 9 (in game).
 - Strong storms spend 1–2% of their time at sea in narrow water, before and after, so no separate survival rule was added.
+- On a partial planet, anything beyond the edge counts as open sea, so a storm can still form near the rim.
 - A planet without wide warm seas can now have no typhoons.
 - The tables further down this page were measured before this change. Site 7 counts and the named best sites no longer hold.
 

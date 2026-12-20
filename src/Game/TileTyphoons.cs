@@ -159,8 +159,8 @@ internal static class TileTyphoons
         TyphoonSchedule.Outlook(Reaching(tile, tick, tick + 1), tick);
 
     /// <summary>
-    /// The dated list a colony lives through. In the first 8 days it holds only typhoons that already existed at the
-    /// landing, because the starting screen showed their whole path (owner decision, 20 December 2026). Moving the colony
+    /// The dated list a colony lives through. It leaves out typhoons that would form after the landing and reach the
+    /// starting tile within 8 days (owner decision, 20 December 2026). Moving the colony
     /// starts 8 days without any, as there is no such view then. The game saves both dates. A gravship landing changes neither.
     /// Before a colony exists, as on the landing screen, every storm counts.
     /// </summary>
@@ -174,15 +174,18 @@ internal static class TileTyphoons
     }
 
     /// <summary>True on the starting screen, where the ship still tracks every typhoon. The date is that of a landing at the selected tile.</summary>
-    internal static bool BeforeLanding => Current.ProgramState == ProgramState.Entry && Current.Game?.InitData != null;
+    internal static bool BeforeLanding => Current.ProgramState == ProgramState.Entry && Current.Game?.InitData is { } init && init.gameToLoad.NullOrEmpty();
 
     /// <summary>When the first colony landed, or null before that and once it has been moved.</summary>
     private static long? FirstLanding =>
         Current.ProgramState == ProgramState.Playing && Find.TickManager is { gameStartAbsTick: > 0, SettleTick: 0 } clock
             ? clock.gameStartAbsTick : null;
 
-    private static bool IsSpared(in TyphoonPass pass) =>
-        pass.Arrival < EarliestArrival && !(FirstLanding is { } landed && pass.Formed <= landed);
+    /// <summary>
+    /// The 8 days without typhoons after moving the colony. After a first landing the storms that would break them are
+    /// missing from the planet, and every other one reaches whatever lies in its way, a second colony included.
+    /// </summary>
+    private static bool IsSpared(in TyphoonPass pass) => pass.Arrival < EarliestArrival && FirstLanding == null;
 
     private static readonly HashSet<ulong> Nothing = [];
 
@@ -317,8 +320,8 @@ internal static class TileTyphoons
                 int region = (belt < 0 ? 72 : 0) + row * 36 + column;
                 double dx = x - column * 10 - 5, dy = lat - row * 6 - 11;
                 double distance = dx * dx + dy * dy;
-                // Rounded as the game saves it, so a loaded world keeps its birthplaces.
-                if (Mathf.RoundToInt(surface.Tiles[i].elevation) > -TyphoonSchedule.DeepSea) continue;
+                // Rounded exactly as the game saves it, so a loaded world keeps its birthplaces.
+                if (Mathf.RoundToInt(surface.Tiles[i].elevation + 8192f) - 8192 > -TyphoonSchedule.DeepSea) continue;
                 places.Add((region, ll.y, new(i, ll.x, belt, lo, hi, distance)));
             }
             // The warm, deep, open sea nearest each 10 by 6 degree cell centre. Ascending ID breaks ties. Open sea can be
@@ -326,6 +329,7 @@ internal static class TileTyphoons
             places.Sort(static (a, b) => a.Place.Distance != b.Place.Distance ? a.Place.Distance.CompareTo(b.Place.Distance) : a.Place.Tile.CompareTo(b.Place.Tile));
             foreach (var (region, latitude, place) in places)
                 if (sources[region] == null && map.OpenSea(place.Longitude, latitude)) sources[region] = place;
+            map.ForgetShores();
         }
 
         private const int StripDegrees = 5;

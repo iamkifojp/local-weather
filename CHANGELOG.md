@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 20 December 2026 · [Fixes after Antigravity's review of the landing typhoons](IMPLEMENTATION_PLAN.md#fixes-landing-typhoons): in the first 8 days, a typhoon that misses the landing site now brings its weather to every other place under its stripes, including a second colony. The Weather tab no longer announces a typhoon that has already cleared. Release builds, climate checks and the landing scenario passed.
+
 - 20 December 2026 · Typhoons now form only over [wide, deep sea](docs/TYPHOON_OUTLOOK.md#open-sea), with 300 km of open water on every side, instead of in straits, bays and narrow seas. Full planets get about 10–15% more, while coasts on narrow seas get fewer. The Weather tab stays silent when no typhoon is coming, and player text no longer mentions the first 8 days. Release builds, climate checks and two windowed in-game scenarios passed.
 
 - 20 December 2026 · [Typhoons on the starting screen](IMPLEMENTATION_PLAN.md#landing-typhoons): before landing, the world map shows every typhoon's whole path, fading as it weakens, and the Weather tab says when one will reach the selected site. A typhoon seen before landing can now hit a new colony. No later one can reach it in its first 8 days. Text and descriptions updated in all three languages. Release builds and a windowed in-game scenario passed. The Weather tab was seen in English only.

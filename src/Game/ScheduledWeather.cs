@@ -162,6 +162,7 @@ internal static class ScheduledWeather
     /// </summary>
     private static bool HasLiveWeight(Map map, WeatherDef planned, bool typhoon)
     {
+        planned = KnownWeather.AskFor(planned, map.Biome);
         if (typhoon && (int)planned.favorability < 2 && GenDate.DaysPassedSinceSettle < 8)
         {
             Favorability own = planned.favorability;
@@ -172,7 +173,6 @@ internal static class ScheduledWeather
         WeatherManager manager = map.weatherManager;
         WeatherDef current = manager.curWeather;
         float weight;
-        planned = KnownWeather.AskFor(planned, map.Biome);
         if (current != planned || planned.repeatable)
             weight = StormStagePatch.LiveWeight(map.weatherDecider, planned);
         else

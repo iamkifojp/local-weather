@@ -168,6 +168,7 @@ var plain = hit with { Eye = false };
         var coasts = Enumerable.Range(0, surface.TilesCount).Where(i => !surface.Tiles[i].WaterCovered && TileStormReader.TryRead(new(i), out var c, out _) &&
             c.EastOcean == true && c.Moisture >= 1 && Math.Abs(c.Belt) >= low && Math.Abs(c.Belt) < high)
             .OrderBy(i => surface.LongLatOf(new PlanetTile(i)).x).ToList();
+        ctx.Require(coasts.Count > 0, $"No moist east coast at {low}-{high}");
         // Spread around the planet, because one narrow sea gets no typhoons.
         foreach (int i in Enumerable.Range(0, 16).Select(k => coasts[k * coasts.Count / 16]).Distinct())
         {

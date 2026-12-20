@@ -34,9 +34,9 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     internal const int MostAhead = (int)TyphoonTrack.Days * 24;
     internal static int HoursAhead { get; set; } = DefaultAhead;
 
-    /// <summary>On the starting screen the whole path shows, unless an add-on keeps the selected site's storms back.</summary>
-    private static bool WholePath => TileTyphoons.BeforeLanding && (Current.Game.InitData.startingTile is not { Valid: true } site ||
-        WeatherInformation.IsShown(site, WeatherSection.Storms));
+    /// <summary>On the starting screen the whole path shows, unless an add-on keeps the selected site's storms back or no site is selected to ask it about.</summary>
+    private static bool WholePath => TileTyphoons.BeforeLanding && (Current.Game.InitData.startingTile is { Valid: true } site
+        ? WeatherInformation.IsShown(site, WeatherSection.Storms) : WeatherInformation.Rule == null);
 
     /// <summary>Stripes round the planet. A whole number keeps them unbroken across the date line.</summary>
     private const int Stripes = 300;
