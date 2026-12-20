@@ -5263,8 +5263,8 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 
 <a id="hidden-5-staged"></a>
 **Hidden test upload 5 · staged, not uploaded · 20 December 2026 · Claude.** Built from `128c583` for the existing hidden Workshop item [3855699905](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905). First upload under the name Local Weather and the new package ID. Includes `LICENSE` and a new `NOTICE.txt` with the source link.
-- **Package:** `.local/release-stage/hidden-128c583/LocalWeather`, 780 KB, runtime files only. `LocalWeather.dll` SHA-256 is `d26ea520ac11352d4c053da1e86a68e603bc6e3720b5c65145abff995efa0b0f`.
-- **Checks:** Release build with 0 warnings and 0 errors, and all XML parses. Runtime code, text and textures match `4d8d81e`, which had the [in-game checks](#deferred-live-4d8d81e). The package itself was not started in game. It has no `Preview.png` yet.
+- **Package:** `.local/release-stage/hidden-128c583/LocalWeather`, 1.7 MB with the preview, runtime files only. `LocalWeather.dll` SHA-256 is `d26ea520ac11352d4c053da1e86a68e603bc6e3720b5c65145abff995efa0b0f`.
+- **Checks:** Release build with 0 warnings and 0 errors, and all XML parses. Runtime code, text and textures match `4d8d81e`, which had the [in-game checks](#deferred-live-4d8d81e). The package itself was not started in game. [Preview version 1](#preview-v1) was added later the same day at the owner's request, and matches the copy in `Mod/About`. Nothing else in the package changed.
 - **RimWorld's `Mods/PlanetsmithLocalWeather` link now points to this package.** Until it points back to `Mod/`, local test runs load the staged copy without Pickle features.
 - **After the owner uploads:** check Steam shows the update, point the link back to `Mod/`, tag `v1.0.0-hidden.5` and record the result.
 - **Before the item goes public:** the GitHub repository is still private, so the source link doesn't work for anyone else yet.
@@ -5272,7 +5272,7 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 <a id="preview-v1"></a>
 **Preview image · version 1 accepted by the owner · 20 December 2026 · Claude.** [Preview.png](Mod/About/Preview.png) is an animated GIF under a `.png` name: 640 × 360, 90 frames, 9 seconds, 979,026 bytes. The title page cycles through the three languages beside real footage of the mod's thunderstorm, sandstorm and snow, reused from the 11e look tests with brightness, contrast and colour raised.
 - **Checks:** decodes in ffmpeg, macOS and Chrome. Two builds gave identical files. The first frame's left page matches the approved still apart from edge smoothing.
-- **Not checked:** RimWorld's own mod list and Steam. The staged package `hidden-128c583` was made before this and doesn't include it.
+- **Not checked:** RimWorld's own mod list and Steam. The staged package `hidden-128c583` now includes it, so the fifth hidden upload can check both.
 - **Accepted weakness:** no pawns, so the places look dead. Ideas for version 2 are in the showcase plan.
 
 **Showcase plan.** `docs/SHOWCASE_PLAN.md` on the `showcase-capture` branch covers the video, animated preview, description GIFs and gallery.
