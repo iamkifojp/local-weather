@@ -1,44 +1,94 @@
-一方天气 (Local Weather)
-Planetsmith（行星塑造师）附属模组
+[i][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith（行星塑造师）[/url]附属模组[/i]
 
-每个地方，都有自己的天气。
+[h2]每个地方，都有自己的天气[/h2]
 
-Planetsmith 为你的星球赋予气候：季风、洋流、风带和雨影区。一方天气把这些气候带到你的殖民地。风暴、雾、风和温度都遵循简化后的真实天气原理，因此你在哪里定居，就会经历哪里的天气。
+在大多数殖民地，天气就像掷骰子。有了“一方天气”，天气取决于你身在何处。温暖的海岸会迎来台风，季风河谷会连下几天雨，山脉的背风侧则多是连续晴天与旱天雷。
 
-天气如何形成：
-- 台风在高于26°C的开阔海面上形成，从温暖的海水中获得力量。它们先向西移动，再转向极地，最后折回东方。陆地和较冷的海面会使其减弱。最强的台风有平静的台风眼。
-- 季风带来多雨的夏季、少雨的冬季，以及可能持续数日的降雨。
-- 温暖潮湿的午后可能形成暴风雨。夏季傍晚，飑线可能横扫大陆内部。
-- 台风和内陆的强烈飑线可能带来龙卷风。龙卷风会避开山地。
-- 过境锋面带来长时间的雨或雪。内陆的冬季可能下大雪，拥有 Odyssey 时还会出现暴雪。
-- 雨影区容易出现长时间的连续晴天，也会有可能引发火灾的旱天雷。拥有 Odyssey 时，沙漠吹来的风可能带来沙暴。
-- 冷洋流使海岸降温，让那里更常起雾。
-- 海洋使温度保持稳定。内陆深处的干燥地区白天更热，夜晚更冷，逐日变化也更大。那里的热浪和寒流也可能更强。
-- 风力取决于星球的风带、上风向的开阔海面和季风，并会影响风力发电机的发电量。
+你在哪里定居，就会经历哪里的天气。
 
-选择着陆点：
-- “天气”标签页显示每个地点全年的温度、雨、雪、风和可能出现的风暴。你可以固定一个地点，与另一个地点对比。
-- 在轨道上，你的飞船会追踪星球上每个台风及其完整路径。你可以远离它们着陆，也可以落在台风的必经之路上，接受挑战。
-- 使用 Rim Embark 或 Landing Tile Filter 时，可按台风、暴雪、沿海的雾等当地天气搜索星球。
+[img]https://images.steamusercontent.com/ugc/18170296382711700141/4C03A139DF97271DD208ABFBCDA5823158F98CCB/[/img]
 
-在你的殖民地：
-- 留意台风的早期征兆：涌浪、高空的云和赤红晚霞。世界地图会显示台风未来几小时的去向，警报会倒计时至台风到来。
-- 风暴带来强风和昏暗的天空，使太阳能板发电减少。拥有 Odyssey 时，还可能引发河流洪水。
-- 随机出现的野生动物，只会在能承受当前温度时到来。
+[h2]世界各处的天气[/h2]
 
-设置：可选择“温和”、“平衡”、“写实”或“极端”，也可以自行开关各项功能。其他模组可通过 API 读取当地气候。
+[b]台风。[/b]它们在暖海上形成，沿着世界地图上清晰可见的路径横越星球。起初是异常涌浪、高空的云和赤红晚霞，随后便是狂风、大雨与昏暗的天空。最强的台风还有平静的台风眼——别高兴得太早。
 
-想体验最丰富的天气：
-- 请生成100%的星球。Planetsmith 需要整个星球才能得到完整的气候。
-- 选择海洋较多、南北半球都有陆地的星球。较大的星球可能影响性能。
-- 拥有 Odyssey 时，可乘逆重飞船环游世界，体验这颗星球的各种天气！
+[b]季风。[/b]夏季多雨，冬季少雨，降雨有时会持续数日。
+[img]https://images.steamusercontent.com/ugc/15495211837809385607/B8745E4083EB98F47166019D660ADF06D9010EEF/[/img]
 
-使用须知：
-- 一方天气不会改变生物群落、星球的降雨量或定居点。
-- 可以加入进行中的游戏，不会在存档中保存自己的数据。移除之前，请等待风暴和龙卷风全部结束，然后存档并保留备份。
-- 可选的视觉模组：Realistic Rain、Weather Reimagined（天气重绘）和 Weathering。
+[b]暴风雨与龙卷风。[/b]温暖潮湿的午后会酝酿暴风雨。夏季傍晚，飑线可能横扫内陆平原，最猛烈的甚至会带来龙卷风。
+[img]https://images.steamusercontent.com/ugc/17860232935311200405/B6120D4D893F59A33A8BB48357E29EAB2C59964B/[/img]
 
-不兼容：
-- Atmosphere Overhaul（大气层重构）和 Dynamic Atmosphere（动态大气层）：会模拟自己的天气。
-- Seasonal Weather 和 Nature's Pretty Sweet: Weather Effects：按日历季节设定每个生物群落的天气。
-- Predictable Weather：提前约一周选定天气。
+[b]大雪与暴雪。[/b]过境锋面带来长时间的降雪，拥有 Odyssey 时还会出现暴雪。
+
+[b]沿海的雾与温和的海洋。[/b]冷洋流使海岸降温，让那里更常起雾；海洋也让温度保持平稳。深入内陆后，白天更热，夜晚更冷，天气也更难预测。
+[img]https://images.steamusercontent.com/ugc/15047434888488548849/D557C01FB2D7AF2C9E720A75C98E1B93A39096CD/[/img]
+
+[b]干旱地带。[/b]长时间的连续晴天，以及可能引发火灾的旱天雷。拥有 Odyssey 时，沙漠吹来的风可能带来沙暴。
+
+[b]宁静之地。[/b]有些地方风平浪静、气候宜人。你完全可以住在那里。
+
+[h2]着陆前，先选好你的天气[/h2]
+
+“天气”标签页会展示每个地点全年的温度、雨、雪、风以及可能出现的风暴。你可以固定一个地点，与另一个地点并排对比。
+
+[img]https://images.steamusercontent.com/ugc/13686070804901875376/FC6D0A01E47316DEFA40400967DD857D530E6E33/[/img]
+
+搭配 Rim Embark 或 Landing Tile Filter，你可以按想要的当地天气搜索整颗星球。
+
+[h2]玩法建议[/h2]
+[list]
+[*][b]追风者。[/b]拥有 Odyssey 时，在轨道上追踪台风，让逆重飞船降落在台风路径上。如果够胆，干脆直奔台风眼。
+[*][b]逐日而居。[/b]随着季节驾驶逆重飞船迁徙，永远告别冬天——或者永远告别夏天。
+[*][b]季风农夫。[/b]赶在雨季到来前，把收成收进屋顶下。
+[*][b]台风海岸。[/b]为狂风、河流洪水以及太阳能板发不出电的漫漫长夜做好防备。
+[*][b]岁月静好。[/b]找星球上最平静的山谷，安心钓钓鱼。
+[/list]
+
+[img]https://images.steamusercontent.com/ugc/9717393256680909598/21D13E307DBEBBB0934F770A8D8CBA85562934C7/[/img]
+
+[h2]幕后原理[/h2]
+
+玩这款模组不需要懂这些，只是写给好奇的玩家。
+
+[list]
+[*][b]一切始于 Planetsmith。[/b]Planetsmith 计算星球的温度、风、洋流和雨影区；“一方天气”读取这些数据，推算出它们对每个地点意味着什么。
+[*][b]台风需要温暖的海水。[/b]它们在至少26°C的开阔深海上形成，只要海水足够温暖就会继续增强。它们先向西移动，转向极地，再折回东方。较冷的海面和陆地会消耗它们的力量：深入内陆约十格，威力就会减半。
+[*][b]风暴属于整颗星球。[/b]即便没人注视，台风也有真实的位置与路径。它可能先袭击一个殖民地，再吹向下一个。
+[*][b]存档不留额外负担。[/b]风暴完全根据星球和日期推算得出，因此无需在存档中保存风暴数据。
+[*][b]沿用游戏原版天气。[/b]本模组只改变天气何时何地发生，不改动它的视觉表现，因此可以与改变天气外观的模组一同使用。
+[*][b]面向模组作者。[/b]提供只读 API，让你的模组读取当地气候、季节、风力与风暴状况。
+[/list]
+
+这些都是为游戏调校过的简化版气象规律。请别拿它来安排野餐。
+
+[h2]自由定制[/h2]
+
+可在“温和”、“平衡”、“写实”与“极端”之间选择预设，也可以逐项自行开关。
+
+想体验最丰富的天气，请生成100%的星球，并选择海洋充足、南北半球都有陆地的世界。较大的星球可能影响性能。
+
+想要更多台风，可以试试 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]。它是可选模组，能为完整星球塑造类地海洋与大陆，仅对新生成的世界生效。
+
+[h2]使用须知[/h2]
+[list]
+[*][b]前置需求：[/b]RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]。Odyssey 为可选 DLC，启用后会加入暴雪、沙暴、暴雨、河流洪水与逆重飞船。
+[*][b]中途加入：[/b]可直接加入进行中的存档。
+[*][b]中途移除：[/b]请等待所有风暴和龙卷风结束，再保存并做好备份。
+[*][b]不会修改[/b]生物群落、星球的降雨量或定居点。
+[*][b]不兼容：[/b]Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects 以及 Predictable Weather——这些模组都会自行决定天气。
+[/list]
+
+[h2]展示画面中的可选视觉模组[/h2]
+
+录制画面使用了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url]。它们均为可选项，只改变天气的外观。感谢各位作者！
+
+[h2]iamkifojp 的其他模组[/h2]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851115665][b]Just Pedal[/b][/url]：人力自行车。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695][b]Glycogen[/b][/url]：殖民者的肌肉会耗尽体力，让劳作、饮食与休息真正重要。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616][b]Job Posting[/b][/url]：殖民者通过交谈和告示板了解工作，而不是靠心灵感应。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533][b]Paper Memories[/b][/url]：由殖民者亲笔写下的日志簿。
+[/list]
+
+[hr][/hr]
+[i]一方天气（Local Weather）的开发使用了 AI 辅助编写代码与制作美术。[/i]

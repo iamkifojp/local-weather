@@ -6,22 +6,22 @@ In most colonies, weather is a roll of the dice. With Local Weather, it depends 
 
 Where you settle decides the weather you live with.
 
-[GIF 1: typhoon, from red sunset to landfall to the calm eye]
+[img]https://images.steamusercontent.com/ugc/14556003965219367687/FCE9FC0C3F157F596604933FEF4637D901950D1E/[/img]
 
 [h2]What's out there[/h2]
 
 [b]Typhoons.[/b] They form over warm seas and cross the planet along paths you can follow on the world map. First come swells, high clouds and a red sunset. Then strong wind, heavy rain and dark skies. The strongest can have a calm eye, so don't celebrate too early.
 
 [b]Monsoons.[/b] Wet summers, dry winters and rain that can last for days.
-[GIF 2: one colony in the wet and dry seasons]
+[img]https://images.steamusercontent.com/ugc/15495211837809385607/B8745E4083EB98F47166019D660ADF06D9010EEF/[/img]
 
 [b]Thunderstorms and tornadoes.[/b] Storms build on warm, humid afternoons. On summer evenings, lines of them can sweep across the inland plains. The worst can bring tornadoes.
-[GIF 3: squall line and tornado]
+[img]https://images.steamusercontent.com/ugc/13243920835376482286/3D9288CA88750197E09EC7904D93EBAD6A508275/[/img]
 
 [b]Snow and blizzards.[/b] Passing fronts bring long spells of snow, and blizzards with Odyssey.
 
 [b]Fog and steady seas.[/b] Cold currents cool the coast and bring fog. The sea keeps temperatures even. Far inland, days are hotter, nights are colder and the weather is less predictable.
-[GIF 4: foggy coast beside a hot, then freezing, inland colony]
+[img]https://images.steamusercontent.com/ugc/15047434888488548849/D557C01FB2D7AF2C9E720A75C98E1B93A39096CD/[/img]
 
 [b]Dry lands.[/b] Long clear spells, and dry lightning that can start fires. With Odyssey, desert winds can bring dust storms.
 
@@ -31,7 +31,7 @@ Where you settle decides the weather you live with.
 
 The Weather tab shows each site's temperatures, rain, snow, wind and likely storms through the year. Pin a site to compare it with another.
 
-[GIF 5: one Weather tab after another, from peaceful sites to wilder and wilder ones]
+[img]https://images.steamusercontent.com/ugc/16360351195581434364/D05D5DF08001910751E664A927B0FF5514928F41/[/img]
 
 With Rim Embark or Landing Tile Filter, you can search the planet for the weather you want.
 
@@ -44,7 +44,7 @@ With Rim Embark or Landing Tile Filter, you can search the planet for the weathe
 [*][b]The quiet life.[/b] Find the calmest valley on the planet and go fishing.
 [/list]
 
-[GIF 6: a gravship leaving as the typhoon arrives]
+[img]https://images.steamusercontent.com/ugc/12790836864905153343/F25424C1DBC50BBB1EB5B68F4DE4AA160FE02D20/[/img]
 
 [h2]Under the hood[/h2]
 

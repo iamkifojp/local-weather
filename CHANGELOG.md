@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 21 December 2026
+
+- 21 December 2026 · **Added / Changed:** Finalized English, Simplified Chinese, and Japanese Steam Workshop BBCode descriptions (`docs/workshop/description.{en,zh-Hans,ja}.txt`) with 14 SHA-1-verified Steam Artwork GIF embeds (tightening Japanese to 7,169 UTF-8 bytes to fit Steam's 8,000-byte limit) and published [Local Weather 1.0.0](IMPLEMENTATION_PLAN.md#public-release-1-0-0) publicly on Steam Workshop ([3855699905](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905)). **Verified:** Clean `Release` build (0 warnings, 0 errors), XML parse check, allowlist stage manifest, Steam upload `OK` (manifest `5783885575328397954`, `time_updated: 1797800896`, `visibility: 0`), `PublishedFileId.txt` (`3855699905`), and restored `RimWorld.app/Mods/PlanetsmithLocalWeather` symlink to `Mod/`.
 
 - 20 December 2026 · Added the [first animated preview image](IMPLEMENTATION_PLAN.md#preview-v1): the title in three languages beside in-game storms. File checks passed. Uploaded with the fifth hidden update, and it animates on Steam. Not yet seen in RimWorld's mod list.
 
