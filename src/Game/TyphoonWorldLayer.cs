@@ -12,7 +12,8 @@ namespace PlanetsmithLocalWeather;
 /// <summary>
 /// Pink diagonal stripes on the tiles a typhoon is over now or will
 /// reach in the next few hours, denser where it brings its core. Only storms that have formed are drawn, and never
-/// further ahead, so the rest of the path stays unknown. The stripes follow the same dated list as the weather.
+/// further ahead, so the rest of the path stays unknown. Before landing the ship tracks every storm, so the whole path
+/// shows and fades as the storm weakens. The stripes follow the same dated list as the weather.
 /// A round hole with a thin rim marks the eye, or the centre of a storm too weak to have one, and moves with the clock.
 /// Drawn beside the game's own layers instead of being added to a Def, so nothing is left without the mod.
 /// </summary>
@@ -33,6 +34,10 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     internal const int MostAhead = (int)TyphoonTrack.Days * 24;
     internal static int HoursAhead { get; set; } = DefaultAhead;
 
+    /// <summary>On the starting screen the whole path shows, unless an add-on keeps the selected site's storms back.</summary>
+    private static bool WholePath => TileTyphoons.BeforeLanding && (Current.Game.InitData.startingTile is not { Valid: true } site ||
+        WeatherInformation.IsShown(site, WeatherSection.Storms));
+
     /// <summary>Stripes round the planet. A whole number keeps them unbroken across the date line.</summary>
     private const int Stripes = 300;
 
@@ -43,7 +48,10 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private readonly Material[] materials;
     private readonly List<(Vector3 Up, float Degrees)> eyes = [];
     private readonly Material rim = Plain(.55f);
-    private (long HalfHour, int Ahead, long Grace, object? Track, object? Summer, object? Winter) drawn;
+    private const int Fades = 5;
+    // For whole paths: outer rain and core, each from faint to strong.
+    private readonly Material[] paths = new Material[2 * Fades];
+    private (long HalfHour, int Ahead, bool Whole, long Grace, object? Track, object? Summer, object? Winter) drawn;
 
     private TyphoonWorldLayer()
     {
@@ -79,8 +87,9 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         void Release()
         {
             layer.Dispose();
-            foreach (Material material in (Material[])[.. layer.materials, layer.rim])
+            foreach (Material material in (Material[])[.. layer.materials, .. layer.paths, layer.rim])
             {
+                if (material == null) continue;
                 UnityEngine.Object.Destroy(material.mainTexture);
                 UnityEngine.Object.Destroy(material);
             }
@@ -92,8 +101,8 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     public override bool ShouldRegenerate => Visible && Key != drawn;
 
     // The sea temperatures decide where storms form, so a change to them redraws the stripes too.
-    private static (long, int, long, object?, object?, object?) Key =>
-        (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, TileTyphoons.GraceKey, PlanetsmithClimateCache.StormTrack,
+    private static (long, int, bool, long, object?, object?, object?) Key =>
+        (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, WholePath, TileTyphoons.GraceKey, PlanetsmithClimateCache.StormTrack,
             PlanetsmithClimateCache.SummerMaximumTemperature, PlanetsmithClimateCache.WinterMinimumTemperature);
 
     public override IEnumerable Regenerate()
@@ -107,9 +116,20 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             float lon = at.x * Mathf.Deg2Rad, lat = at.y * Mathf.Deg2Rad;
             eyes.Add((new(Mathf.Cos(lat) * Mathf.Sin(lon), Mathf.Sin(lat), -Mathf.Cos(lat) * Mathf.Cos(lon)), eye));
         }
-        foreach (var (tile, core, here) in TileTyphoons.Footprint(now, HoursAhead * GenDate.TicksPerHour))
-            Add(tile, materials[(core ? 1 : 0) + (here ? 0 : 2)]);
+        bool whole = drawn.Whole;
+        foreach (var (tile, core, here, fade) in TileTyphoons.Footprint(now, (whole ? MostAhead : HoursAhead) * GenDate.TicksPerHour))
+            Add(tile, whole && !here ? Path(core, fade) : materials[(core ? 1 : 0) + (here ? 0 : 2)]);
         FinalizeMesh(MeshParts.All);
+    }
+
+    private Material Path(bool core, float fade)
+    {
+        // A storm is felt from 0.15 and rarely passes 0.75 away from its centre.
+        int step = Mathf.Clamp((int)((fade - .1f) / .6f * Fades), 0, Fades - 1);
+        float share = .25f + .75f * step / (Fades - 1);
+        ref Material material = ref paths[(core ? Fades : 0) + step];
+        if (material == null) material = core ? Stripe(.50f, .46f * share, .09f * share) : Stripe(.28f, .40f * share, .05f * share);
+        return material;
     }
 
     private const float Rim = .12f;

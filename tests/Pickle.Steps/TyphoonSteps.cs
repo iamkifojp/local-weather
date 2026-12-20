@@ -13,7 +13,10 @@ namespace PlanetsmithLocalWeather.Tests;
 
 public static partial class StormScheduleSteps
 {
-    private const int Coast = 3331;
+    // A flat river coast facing the open sea. Site 7 lies on a narrow one, where typhoons no longer form.
+    private const int Coast = 284348;
+    // Tile numbers mean other places on the full planet.
+    private const int FullPlanetStart = 3331;
     private const int First = 2 * TyphoonSchedule.Year;
     private const int Last = First + 20 * TyphoonSchedule.Year;
     private static TyphoonPass[] coastPlan = [], otherPlan = [];
@@ -27,7 +30,7 @@ public static partial class StormScheduleSteps
         await StormFixtureSteps.GenerateWorldAndStart(ctx, StormFixtureBaseline.DevWorldSeed,
             StormFixtureBaseline.DevWorldCoverage, Coast);
         if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
-        var sites = StormFixtureBaseline.DevSites.Where(s => s.Code is "7" or "1").ToArray();
+        StormFixtureBaseline.SiteSpec[] sites = [new("coast", "typhoon", Coast), StormFixtureBaseline.DevSites.Single(s => s.Code == "1")];
         StormFixtureBaseline.OpenMaps(ctx, sites);
         NoIncidents();
         otherTile = sites.Single(s => s.Code == "1").TileId;
@@ -42,7 +45,7 @@ public static partial class StormScheduleSteps
         ctx.Assert(rng == SettlementTimingProbe.getRandState(), "Outlook advanced game RNG");
         var p = coastPlan[0];
         Find.TickManager.DebugSetTicksGame((int)(p.Warning - GameOffset));
-        Log.Message($"[Typhoon] site 7 count {coastPlan.Length}, site 1 {otherPlan.Length}, first {p}");
+        Log.Message($"[Typhoon] coast count {coastPlan.Length}, site 1 {otherPlan.Length}, first {p}");
     }
 
     [Then("the typhoon warnings and tracks reconstruct", TimeoutSeconds = 120)]
@@ -162,11 +165,13 @@ var plain = hit with { Eye = false };
     {
         var surface = Find.WorldGrid.Surface;
         int count = 0, wet = 0, added = 0, overlap = 0, hits = 0, fronts = 0;
-        for (int i = 0; i < surface.TilesCount && count < 16; i++)
+        var coasts = Enumerable.Range(0, surface.TilesCount).Where(i => !surface.Tiles[i].WaterCovered && TileStormReader.TryRead(new(i), out var c, out _) &&
+            c.EastOcean == true && c.Moisture >= 1 && Math.Abs(c.Belt) >= low && Math.Abs(c.Belt) < high)
+            .OrderBy(i => surface.LongLatOf(new PlanetTile(i)).x).ToList();
+        // Spread around the planet, because one narrow sea gets no typhoons.
+        foreach (int i in Enumerable.Range(0, 16).Select(k => coasts[k * coasts.Count / 16]).Distinct())
         {
             PlanetTile tile = new(i);
-            if (surface.Tiles[i].WaterCovered || !TileStormReader.TryRead(tile, out var c, out _) ||
-                c.EastOcean != true || c.Moisture < 1 || Math.Abs(c.Belt) < low || Math.Abs(c.Belt) >= high) continue;
             count++;
             var passes = TileTyphoons.Between(tile, First, Last);
             ctx.Require(ScheduledWeather.TryPlan(tile, First, Last, out var episodes), $"Missing plan {i}");

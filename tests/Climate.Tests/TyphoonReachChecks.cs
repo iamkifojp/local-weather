@@ -14,6 +14,17 @@ internal static class TyphoonReachChecks
         var sea = new TyphoonSurface(1);
         for (int lon = -180; lon < 180; lon++)
             for (int lat = -45; lat <= 45; lat++) sea.AddOcean(lon + .5, lat + .5, 30, 30);
+        // A sea 4 degrees wide between two coasts is no birthplace. One 8 degrees wide is, along its middle.
+        TyphoonSurface Strait(int half)
+        {
+            TyphoonSurface map = new(1);
+            for (int lon = -30; lon < 30; lon++)
+                for (int lat = 5; lat < 30; lat++)
+                    if (lon >= -half && lon < half) map.AddOcean(lon + .5, lat + .5, 30, 30); else map.AddShore(lon + .5, lat + .5);
+            return map;
+        }
+        if (!sea.OpenSea(179.9, -14.2) || Strait(2).OpenSea(.5, 15.5) || !Strait(4).OpenSea(.5, 15.5) || Strait(4).OpenSea(3.5, 15.5))
+            throw new InvalidDataException("Typhoon birthplace: wrong open sea");
         List<TyphoonTrack> storms = [];
         for (int region = 0; region < 72; region++)
             for (int day = 0; day < 60; day++)

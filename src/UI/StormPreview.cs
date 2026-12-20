@@ -56,7 +56,9 @@ internal sealed class StormPreview(PlanetTile tile)
     // Refresh the calendars once per local day. Check map conditions and exact stage boundaries every draw.
     internal string Read()
     {
-        if (!enabled || Current.ProgramState != ProgramState.Playing) return "";
+        if (!enabled) return "";
+        if (TileTyphoons.BeforeLanding) return Landing();
+        if (Current.ProgramState != ProgramState.Playing) return "";
         long now = GenTicks.TicksAbs;
         long today = FloorDiv(now + offset, Day) * Day - offset;
         long spared = typhoons ? TileTyphoons.GraceKey : 0;
@@ -90,6 +92,39 @@ internal sealed class StormPreview(PlanetTile tile)
             text = Describe(state);
         }
         return text;
+    }
+
+    private long landing = long.MinValue;
+
+    /// <summary>
+    /// What the ship sees for a landing here. The starting screen's date belongs to the selected tile, so a pinned one
+    /// says nothing.
+    /// </summary>
+    private string Landing()
+    {
+        if (!typhoons || tile != Current.Game.InitData.startingTile) return "";
+        long now = GenTicks.TicksAbs;
+        if (landing == now) return text;
+        landing = now;
+        text = "";
+        if (StormStagePatch.HasOtherOwner()) return text;
+        var lines = new List<string>();
+        if (!TileStormReader.TryRead(tile, out var inputs, out _)) return text;
+        bool rain = inputs.Supported.HasFlag(StormPotential.Monsoon);
+        foreach (var pass in TileTyphoons.Between(tile, now, now + (long)(TyphoonTrack.Days + 1) * Day))
+        {
+            if (pass.Formed > now) continue;
+            // The stripes cross a biome without rain, but its weather cannot show the storm. Promise neither.
+            if (!rain) return text;
+            bool strong = pass.Rain.CoreStart < pass.Rain.CoreEnd;
+            if (pass.Arrival <= now) lines.Add((strong ? "LocalWeather_LandingStrongNow" : "LocalWeather_LandingWeakNow").Translate());
+            else lines.Add((strong ? "LocalWeather_LandingStrong" : "LocalWeather_LandingWeak")
+                .Translate(((int)(pass.Arrival - now)).ToStringTicksToPeriod(allowSeconds: false)));
+        }
+        // Say nothing about a storm that isn't coming (owner decision). Most sites never see one.
+        if (lines.Count == 0) return text;
+        lines.Add("LocalWeather_LandingNote".Translate());
+        return text = string.Join("\n", lines);
     }
 
     private static bool Blocked(Map map)

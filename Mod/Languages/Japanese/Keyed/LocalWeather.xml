@@ -58,7 +58,7 @@
 
 気候を完全に再現するには、惑星を100%生成してください。海が多く、南北両半球に陸地がある惑星には、より多様な嵐の地域があり、グラヴシップで訪れることができます。大きな惑星では動作が重くなることがあります。</LocalWeather_RegionalStormsTip>
   <LocalWeather_Typhoons>台風</LocalWeather_Typhoons>
-  <LocalWeather_TyphoonsTip>台風は暖かい海で発生し、惑星を横切りながら暴風と豪雨をもたらします。静かな台風の目が通ることもあります。ワールドマップのピンク色の縞は、台風の現在地と数時間先までの位置を示します。新しいコロニーには、最初の8日間は台風が来ません。</LocalWeather_TyphoonsTip>
+  <LocalWeather_TyphoonsTip>台風は暖かい海で発生し、惑星を横切りながら暴風と豪雨をもたらします。静かな台風の目が通ることもあります。着陸前は、ワールドマップのピンク色の縞が、すべての台風の進路全体を示します。着陸後は、数時間先までの位置を示します。台風は夏と秋に多いため、体験したい場合は、開始時の季節に夏か秋を選んでください。</LocalWeather_TyphoonsTip>
   <LocalWeather_Tornadoes>竜巻</LocalWeather_Tornadoes>
   <LocalWeather_TornadoesTip>台風や内陸の激しいスコールラインは竜巻を伴うことがあり、屋根を吹き飛ばし、建物を壊します。竜巻は山を避けます。警告は、嵐ごとに最初の竜巻で一度だけ出ます。オフにすると、新しい竜巻は発生しません。すでにマップ上にある竜巻は、嵐とともに消えます。</LocalWeather_TornadoesTip>
   <LocalWeather_StormFloods>嵐による川の洪水</LocalWeather_StormFloods>
@@ -130,6 +130,11 @@
   <LocalWeather_PassageEye>台風の目が通過中です。再び強風になることがあります。</LocalWeather_PassageEye>
   <LocalWeather_PassageRear>台風の後ろ側の雨雲が通過中です。</LocalWeather_PassageRear>
   <LocalWeather_PassageRecovery>台風は遠ざかっています。</LocalWeather_PassageRecovery>
+  <LocalWeather_LandingStrong>着陸の約{0}後に強い台風が到来し、大雨と暴風になります。</LocalWeather_LandingStrong>
+  <LocalWeather_LandingWeak>着陸の約{0}後に弱い台風が到来し、雨と突風になります。</LocalWeather_LandingWeak>
+  <LocalWeather_LandingStrongNow>すでに強い台風がこの地点を覆っています。嵐の中に着陸することになります。</LocalWeather_LandingStrongNow>
+  <LocalWeather_LandingWeakNow>すでに弱い台風がこの地点を覆っています。雨の中に着陸することになります。</LocalWeather_LandingWeakNow>
+  <LocalWeather_LandingNote>ピンク色の縞は各台風の進路を示し、台風が弱まるほど薄くなります。別の地点を選ぶと、着陸日と台風が変わることがあります。</LocalWeather_LandingNote>
   <LocalWeather_TodayBeforeDawn>今日の未明</LocalWeather_TodayBeforeDawn>
   <LocalWeather_TodayMorning>今日の午前</LocalWeather_TodayMorning>
   <LocalWeather_TodayAfternoon>今日の午後</LocalWeather_TodayAfternoon>

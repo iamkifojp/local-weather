@@ -49,6 +49,8 @@ All 9 tiles have **identical biomes** on `all-dlcs` and `core`, are settleable o
 | `7` | Typhoons / hurricanes | `3331` | 14.39° / 18.81° | 46 m Flat | **Yes** | `TropicalRainforest` | `Coast, PlantGrove, River` | 2376 | 29.7 / 23.4 / 35.9 | 0.05 / 1.36 / 0.00 / +1.00 / 0.46 | Ocean (E) | +0.15 | 1.049 / 1.096 | 0.850 | 21.2 / 33.2 |
 | `8` | Settled weather | `164709` | −0.74° / −21.16° | 1687 m SmallHills | No | `TemperateForest` | none | 661 | 18.4 / 13.3 / 23.4 | 1.00 / 0.61 / 0.82 / 0.00 / 0.00 | Land (E) | −0.79 | 0.952 / 0.952 | 1.150 | — |
 
+Since 20 December 2026 site 7 gets few typhoons, because its sea is too narrow for them to form. The typhoon scenarios use tile `284348` instead.
+
 ## Weather eligibility across the nine sites
 
 `+` = positive weight in both Core and all-DLCs; `O` = Odyssey-only positive weight (`all-dlcs` only); `—` = zero weight / ineligible. (`GrayPall` is ineligible at monolith level 0 in Standard Anomaly.)

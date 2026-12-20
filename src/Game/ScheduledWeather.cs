@@ -86,7 +86,8 @@ internal static class ScheduledWeather
         if (planned == null)
             return;
         WeatherManager manager = map.weatherManager;
-        bool vetoed = IsVetoed(map, planned, rainAllowedAgain);
+        bool typhoon = segment.Type == StormType.Typhoon;
+        bool vetoed = IsVetoed(map, planned, rainAllowedAgain, typhoon);
         // Gate A: in a large fire only bring rain, and leave rain that is already falling alone.
         bool fire = map.fireWatcher.LargeFireDangerPresent;
         bool fireHolds = fire && (!KnownWeather.IsRain(planned) || manager.curWeather.rainRate > 0.1f);
@@ -108,7 +109,7 @@ internal static class ScheduledWeather
         state.Running = running;
         if (running && segment.Type == StormType.Dust && !vetoed)
             state.LastDustTick = now;
-        if (!state.Owed || vetoed || fireHolds || !HasLiveWeight(map, planned))
+        if (!state.Owed || vetoed || fireHolds || !HasLiveWeight(map, planned, typhoon))
             return;
 
         state.Owed = false;
@@ -150,15 +151,24 @@ internal static class ScheduledWeather
     {
         if (fire && now - map.weatherManager.curWeatherAge >= segment.Start)
             return false;
-        return fireHolds || !HasLiveWeight(map, planned);
+        return fireHolds || !HasLiveWeight(map, planned, segment.Type == StormType.Typhoon);
     }
 
     /// <summary>
     /// Whether the game and other mods allow this weather now. Only the sign is used. The game gives most weather no
     /// odds straight after itself, which applies to its own draws and not to a stage that continues it.
+    /// In the first 8 days it gives bad weather none either. A typhoon there was shown before landing, so that one rule
+    /// is lifted for it while asking. Every other rule still answers.
     /// </summary>
-    private static bool HasLiveWeight(Map map, WeatherDef planned)
+    private static bool HasLiveWeight(Map map, WeatherDef planned, bool typhoon)
     {
+        if (typhoon && (int)planned.favorability < 2 && GenDate.DaysPassedSinceSettle < 8)
+        {
+            Favorability own = planned.favorability;
+            planned.favorability = Favorability.Neutral;
+            try { return HasLiveWeight(map, planned, false); }
+            finally { planned.favorability = own; }
+        }
         WeatherManager manager = map.weatherManager;
         WeatherDef current = manager.curWeather;
         float weight;
@@ -311,12 +321,12 @@ internal static class ScheduledWeather
     }
 
     /// <summary>Protections that hold back this weather now. Large fires are separate, because rain may help.</summary>
-    private static bool IsVetoed(Map map, WeatherDef planned, int rainAllowedAgain)
+    private static bool IsVetoed(Map map, WeatherDef planned, int rainAllowedAgain, bool typhoon)
     {
         if (TutorSystem.TutorialMode || map.weatherDecider.ForcedWeather != null ||
             (ModsConfig.AnomalyActive && map.gameConditionManager.BrightnessChanging) ||
             !planned.temperatureRange.Includes(map.mapTemperature.OutdoorTemp) ||
-            ((int)planned.favorability < 2 && GenDate.DaysPassedSinceSettle < 8))
+            (!typhoon && (int)planned.favorability < 2 && GenDate.DaysPassedSinceSettle < 8))
             return true;
         if (!(planned.rainRate > 0.1f))
             return false;

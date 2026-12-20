@@ -88,31 +88,34 @@ internal static class TileTyphoons
     /// Every tile, sea included, in the rain of a storm that has already formed, now or within the time ahead. Core
     /// marks the tiles that have or will get the core in that time, and Here those under the storm already.
     /// </summary>
-    internal static List<(int Tile, bool Core, bool Here)> Footprint(long now, long ahead)
+    /// <remarks>Fade is how strong the storm is at the tile, 0 to 1, and less the longer it takes to get there.</remarks>
+    internal static List<(int Tile, bool Core, bool Here, float Fade)> Footprint(long now, long ahead)
     {
-        List<(int, bool, bool)> result = [];
+        List<(int, bool, bool, float)> result = [];
         // The same global weather owner vetoes live stages on every map.
         if (StormStagePatch.HasOtherOwner()) return result;
         if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)) return result;
         var calendar = CalendarFor(world, surface);
-        var tiles = new Dictionary<int, (bool Core, bool Here)>();
-        long spared = EarliestArrival;
+        var tiles = new Dictionary<int, (bool Core, bool Here, float Fade)>();
+        var cancelled = Cancelled(calendar, world, surface);
         long earliest = now - ((long)TyphoonTrack.Days + 1) * Day;
         for (long year = FloorDiv(earliest, TyphoonSchedule.Year); year <= FloorDiv(now, TyphoonSchedule.Year); year++)
             foreach (var track in calendar.Tracks(world.info.Seed, year))
             {
-                if (track.Start > now || track.Start < earliest) continue;
+                if (track.Start > now || track.Start < earliest || cancelled.Contains(track.Id)) continue;
                 foreach (var (tile, pass) in calendar.Crossed(track, surface))
                 {
                     var (rain, coreStart, coreEnd) = pass.Rain;
                     if (pass.Arrival > now + ahead || rain <= now) continue;
                     // Owner decision, 19 December 2026: a new colony's own tile stays clear while it is spared.
-                    if (pass.Arrival < spared && IsColony(tile)) continue;
+                    if (IsSpared(pass) && IsColony(tile)) continue;
                     var old = tiles.GetValueOrDefault(tile);
-                    tiles[tile] = (old.Core || coreStart < coreEnd && coreStart <= now + ahead && coreEnd > now, old.Here || pass.Arrival <= now);
+                    float fade = pass.Strength * (1f - .4f * Math.Clamp((pass.Arrival - now) / (float)(TyphoonTrack.Days * Day), 0f, 1f));
+                    tiles[tile] = (old.Core || coreStart < coreEnd && coreStart <= now + ahead && coreEnd > now,
+                        old.Here || pass.Arrival <= now, Math.Max(old.Fade, fade));
                 }
             }
-        foreach (var (tile, (core, here)) in tiles) result.Add((tile, core, here));
+        foreach (var (tile, (core, here, fade)) in tiles) result.Add((tile, core, here, fade));
         return result;
     }
 
@@ -127,9 +130,11 @@ internal static class TileTyphoons
         if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)) return result;
         var calendar = CalendarFor(world, surface);
         var saved = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
+        var cancelled = Cancelled(calendar, world, surface);
         for (long year = FloorDiv(now - ((long)TyphoonTrack.Days + 1) * Day, TyphoonSchedule.Year); year <= FloorDiv(now, TyphoonSchedule.Year); year++)
             foreach (var track in calendar.Tracks(world.info.Seed, year))
             {
+                if (cancelled.Contains(track.Id)) continue;
                 long atTick = Math.Min(now, track.EndTick - 1);
                 if (track.CentreAt(atTick) is not { } c) continue;
                 // A track can end while its last rain bands are still visible. Close the
@@ -154,19 +159,60 @@ internal static class TileTyphoons
         TyphoonSchedule.Outlook(Reaching(tile, tick, tick + 1), tick);
 
     /// <summary>
-    /// The dated list without storms that arrive in the first 8 days after settling, when the game itself allows no
-    /// thunderstorms (owner decision). The game saves that date. It starts again when the colony is moved, not when a gravship lands.
+    /// The dated list a colony lives through. In the first 8 days it holds only typhoons that already existed at the
+    /// landing, because the starting screen showed their whole path (owner decision, 20 December 2026). Moving the colony
+    /// starts 8 days without any, as there is no such view then. The game saves both dates. A gravship landing changes neither.
     /// Before a colony exists, as on the landing screen, every storm counts.
     /// </summary>
     internal static List<TyphoonPass> Reaching(PlanetTile tile, long from, long to)
     {
         var passes = Between(tile, from, to);
-        long earliest = EarliestArrival;
-        passes.RemoveAll(p => p.Arrival < earliest);
+        if (passes.Count == 0 || !TileClimateReader.TryGetRootSurface(tile, out var world, out var surface)) return passes;
+        var cancelled = Cancelled(CalendarFor(world, surface), world, surface);
+        passes.RemoveAll(p => cancelled.Contains(p.Id) || IsSpared(p));
         return passes;
     }
 
-    /// <summary>When the typhoon-free days end. Before a colony exists nothing is spared.</summary>
+    /// <summary>True on the starting screen, where the ship still tracks every typhoon. The date is that of a landing at the selected tile.</summary>
+    internal static bool BeforeLanding => Current.ProgramState == ProgramState.Entry && Current.Game?.InitData != null;
+
+    /// <summary>When the first colony landed, or null before that and once it has been moved.</summary>
+    private static long? FirstLanding =>
+        Current.ProgramState == ProgramState.Playing && Find.TickManager is { gameStartAbsTick: > 0, SettleTick: 0 } clock
+            ? clock.gameStartAbsTick : null;
+
+    private static bool IsSpared(in TyphoonPass pass) =>
+        pass.Arrival < EarliestArrival && !(FirstLanding is { } landed && pass.Formed <= landed);
+
+    private static readonly HashSet<ulong> Nothing = [];
+
+    /// <summary>
+    /// Storms that would form after the landing and reach the starting tile within 8 days. They never form (owner
+    /// decision), so they are missing everywhere on the planet. Left out only where storms are shown or felt: the calendar
+    /// itself, the climate and the rain estimates stay the same for every landing. Nothing is saved, because the game
+    /// keeps the starting tile and date.
+    /// </summary>
+    private static HashSet<ulong> Cancelled(Calendar calendar, World world, PlanetLayer surface)
+    {
+        if (FirstLanding is not { } landed) return Nothing;
+        var home = Find.GameInfo.startingTile;
+        if (calendar.Cancelled is { } known && known.Tile == home && known.Landed == landed)
+            return known.Ids;
+        HashSet<ulong> ids = [];
+        if (home.Valid && TileStormReader.TryRead(home, out var inputs, out _))
+        {
+            double longitude = surface.LongLatOf(home).x;
+            long until = landed + GraceDays * Day;
+            for (long year = FloorDiv(landed, TyphoonSchedule.Year); year <= FloorDiv(until, TyphoonSchedule.Year); year++)
+                foreach (var track in calendar.Tracks(world.info.Seed, year))
+                    if (track.Start > landed && track.Start < until &&
+                        track.Project(longitude, inputs.Belt, inputs.Inland) is { } pass && pass.Arrival < until) ids.Add(track.Id);
+        }
+        calendar.Cancelled = (home, landed, ids);
+        return ids;
+    }
+
+    /// <summary>When the first 8 days end. Before a colony exists nothing is spared.</summary>
     private static long EarliestArrival =>
         Current.ProgramState == ProgramState.Playing && Find.TickManager is { gameStartAbsTick: > 0 } clock
             ? (long)clock.gameStartAbsTick + clock.SettleTick + GraceDays * Day : long.MinValue;
@@ -210,6 +256,8 @@ internal static class TileTyphoons
         // For the world map only, filled when it is first drawn.
         private (float Longitude, float Belt, float Inland)[]? tiles;
         private readonly Dictionary<ulong, List<(int, TyphoonPass)>> crossed = [];
+        // Storms that never form, for the landing they were worked out for.
+        internal (PlanetTile Tile, long Landed, HashSet<ulong> Ids)? Cancelled;
 
         /// <summary>Every tile a storm rains on, with its dates. One scan per storm, then kept while it lives.</summary>
         internal List<(int Tile, TyphoonPass Pass)> Crossed(TyphoonTrack storm, PlanetLayer surface)
@@ -247,7 +295,7 @@ internal static class TileTyphoons
             var saved = TileWindFactor.SavedTrack(track);
             map.SetBelts(south: false, saved.North);
             map.SetBelts(south: true, saved.South);
-            // Nearest warm ocean to each 10 by 6 degree cell centre. Ascending ID breaks ties.
+            List<(int Region, double Latitude, Source Place)> places = [];
             for (int i = 0; i < surface.TilesCount && i < summer.Length && i < winter.Length; i++)
             {
                 bool ocean = surface.Tiles[i].PrimaryBiome == BiomeDefOf.Ocean;
@@ -257,6 +305,7 @@ internal static class TileTyphoons
                 if (!ocean)
                 {
                     map.AddLand(ll.x, belt);
+                    map.AddShore(ll.x, ll.y);
                     continue;
                 }
                 float hi = RegionalWind.QuantizeHalf(summer[i]), lo = RegionalWind.QuantizeHalf(winter[i]);
@@ -268,9 +317,15 @@ internal static class TileTyphoons
                 int region = (belt < 0 ? 72 : 0) + row * 36 + column;
                 double dx = x - column * 10 - 5, dy = lat - row * 6 - 11;
                 double distance = dx * dx + dy * dy;
-                if (sources[region] is { } old && old.Distance <= distance) continue;
-                sources[region] = new(i, ll.x, belt, lo, hi, distance);
+                // Rounded as the game saves it, so a loaded world keeps its birthplaces.
+                if (Mathf.RoundToInt(surface.Tiles[i].elevation) > -TyphoonSchedule.DeepSea) continue;
+                places.Add((region, ll.y, new(i, ll.x, belt, lo, hi, distance)));
             }
+            // The warm, deep, open sea nearest each 10 by 6 degree cell centre. Ascending ID breaks ties. Open sea can be
+            // judged only once the whole map is in. A cell without any has no birthplace.
+            places.Sort(static (a, b) => a.Place.Distance != b.Place.Distance ? a.Place.Distance.CompareTo(b.Place.Distance) : a.Place.Tile.CompareTo(b.Place.Tile));
+            foreach (var (region, latitude, place) in places)
+                if (sources[region] == null && map.OpenSea(place.Longitude, latitude)) sources[region] = place;
         }
 
         private const int StripDegrees = 5;

@@ -5091,13 +5091,13 @@ Waiting on Task 11 completion and filter support (see [§5 Delivery sequence](#5
 - **Checks.** The owner reviews the Chinese translation. [After Task 13](#deferred-confirmation), verify UI layout at 100%, 125% and 150% scale in each language. Include `LICENSE`, licence notice, and public source link before public Workshop release.
 
 <a id="landing-typhoons"></a>
-### Typhoons on the starting screen · design, 20 December 2026 · not built
+### Typhoons on the starting screen · built, 20 December 2026
 
 **Owner's idea.** The colony ship has a full-range typhoon sensor. Players see every current typhoon and its whole remaining path before landing, and may choose to land in one as a challenge. This replaces the [blanket typhoon-free first 8 days](#integration-11i1) for a new game.
 
 1. **Starting screen only.** Show every typhoon that exists at the landing time, with its full remaining path. Stripes fade as the storm weakens, including over land. After landing, the world map returns to the next 6 hours, which leaves room for a weather technology add-on.
 2. **Weather tab.** Say when a typhoon will reach the selected site and how strong it will be, for example "A strong typhoon will arrive about 2 days after landing".
-3. **First 8 days, owner decision.** A typhoon that exists at landing follows its path and can hit the colony. No typhoon may form after landing if it would reach the colony's tile within 8 days of landing. It is removed from the planet, not just hidden at the colony. Typhoons that miss the tile still form.
+3. **First 8 days, owner decision (not stated in player text).** A typhoon that exists at landing follows its path and can hit the colony. No typhoon may form after landing if it would reach the colony's tile within 8 days of landing. It is removed from the planet, not just hidden at the colony. Typhoons that miss the tile still form.
 4. **Moving the colony later (Claude's reading, adjustable).** There is no ship sensor then, so the full 8 typhoon-free days stay.
 
 **Notes for the build.**
@@ -5107,6 +5107,39 @@ Waiting on Task 11 completion and filter support (see [§5 Delivery sequence](#5
 - Check the redraw cost of full paths when the selection changes, and how often the default start shows a typhoon. Neither is measured.
 - New text needs Chinese and Japanese.
 - Update the typhoon line in all three descriptions, which says a new colony has no typhoons for its first 8 days. `LocalWeather_TyphoonsTip` says the same.
+
+**Built, 20 December 2026 · Claude.** All four rules above.
+- `TileTyphoons.Cancelled` leaves out storms that form after the first landing and would reach `GameInfo.startingTile` within 8 days. Only live storms are filtered. The calendar, climate, risk and rain estimates are the same for every landing. Nothing new is saved.
+- A typhoon seen before landing may bring thunderstorms in the first 8 days. Both the mod's and the game's 8-day blocks are lifted for its stages only. Other storms keep them.
+- The starting screen draws whole paths in five fading steps. If an add-on hides or locks the Storms section for the selected site, the map keeps to the usual hours ahead.
+- The Weather tab line shows only for the selected site. A pinned site has no line, because the date belongs to the selected one. A site whose biome has no rain says nothing when a typhoon crosses it.
+- The summer or autumn suggestion is in the Typhoons setting's tooltip, not on the Weather tab.
+
+**Owner review, 20 December 2026.**
+- The fade is approved.
+- The Weather tab says nothing about typhoons when none is coming to the selected site. The first 8 days are no longer mentioned in any player text, because the mod shouldn't appear to control the weather. The rule itself stays.
+- Typhoons must not start in narrow or shallow seas. Built as [open sea for every birthplace](docs/TYPHOON_OUTLOOK.md#open-sea): 300 km of sea on every side and at least 50 m deep. Full planets get about 10–15% more typhoons, and coasts on narrow seas get fewer.
+
+**Check on the final code.** Release builds: 0 warnings, 0 errors. Pure climate checks: 13,820 passed, plus a new strait check. Both scenarios ran windowed on the `all-dlcs` profile with no errors logged, under `.local/11a/pickle`.
+- `typhoon-landing.feature` passed (`pickle-zc50296x`). The [Weather tab](.local/13/typhoon-landing/tab.png) showed a strong typhoon 11 hours after landing. The countdown, rain and torrential rain followed on day 0. A typhoon due to form later and reach the colony was absent from the planet but still in the climate calendar.
+- In the same run, every birthplace was measured tile by tile. None had more than 5 land tiles within 290 km, out of about 300, and the shallowest was 78 m deep.
+- `typhoon-outlook.feature` passed, with a save and reload (`pickle-ggq_ec62`).
+- Earlier failures came from the tests. The landing scenario insisted on a strong typhoon at one landing date (`pickle-7nqfepjn`). The calendar scenario sampled 16 coasts along one narrow sea (`pickle-jdlnaiki`). Both now look across the planet.
+
+**Test coast moved.** `Coast` in the typhoon steps is now tile `284348`, because site 7 (`3331`) gets only 9 weak typhoons in 20 years. Full-planet scenarios still start at `3331`. These use the new coast or the new storms and were built but not run: `storm-integration`, `typhoon-coast`, `typhoon-alerts`, `typhoon-sunset`, `weather-outlook`, and the live typhoon and map scenarios. From reading the setups, each opens the new coast itself. Whether its river and storms satisfy every check is unknown. They were part of the evidence for Gates G and H, so rerun them with the [deferred in-game checks](#deferred-confirmation).
+
+**Not checked.**
+- Landing with a typhoon already overhead. The message was checked, the landing wasn't played.
+- A biome without rain under a typhoon's path. No run found such a site.
+- The tab in Chinese and Japanese, and at 125% and 150% scale.
+- How often a default start shows a typhoon.
+- Floods and tornadoes from a typhoon in the first 8 days.
+
+**Test profiles.** Only `all-dlcs` and the site filter profile were confirmed to use the new package ID. Change `iamkifojp.planetsmithlocalweather` to `iamkifojp.localweather` in any other profile before using it.
+
+**Known limit.** Moving the colony within its first 8 days ends rule 3, so a typhoon it had removed can appear on the world map. The moved colony is still spared for 8 days.
+
+**Accepted deferral, owner, 20 December 2026.** This was built with the [in-game checks](#deferred-confirmation), the Japanese reader check, the Workshop name search and the licence items still open.
 
 **Order (Claude's recommendation).** Finish the owner's read-through of the translations and commit it, build this, then run the [deferred in-game checks](#deferred-confirmation) on everything together.
 

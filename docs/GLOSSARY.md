@@ -156,7 +156,7 @@ New words remain only where I found no RimWorld word, such as typhoon and monsoo
 | 81 | **Estimate** | ✏️ 估算 | ✏️ 推定 | **English:** No estimate<br>**Chinese:** 无法估算<br>**Japanese:** 推定なし |
 | 82 | **Typical days** (daytime temperatures) | ✏️ 日间温度 | ✏️ 日中の気温 | **English:** Typical days<br>**Chinese:** 日间温度<br>**Japanese:** 日中の気温 |
 | 83 | **World map** | ✅ 世界地图 | ✅ ワールドマップ | **English:** Pink stripes on the world map show where one is and where it will be in the next few hours.<br>**Chinese:** 世界地图上的粉色条纹显示台风的当前位置和未来几小时的位置。<br>**Japanese:** ワールドマップのピンク色の縞は、台風の現在地と数時間先までの位置を示します。 |
-| 84 | **Colony** | ✅ 殖民地 | ✅ コロニー | **English:** A new colony has none for its first 8 days.<br>**Chinese:** 新殖民地在前8天内不会遇到台风。<br>**Japanese:** 新しいコロニーには、最初の8日間は台風が来ません。 |
+| 84 | **Colony** | ✅ 殖民地 | ✅ コロニー | **English:** A striking red sunset paints the colony in an ominous glow.<br>**Chinese:** 赤红的晚霞为殖民地笼上一层不祥的光芒。<br>**Japanese:** 真っ赤な夕焼けが、コロニーを不吉な光で染めています。 |
 | 85 | **Gravship** | ✅ 逆重飞船 | ✅ グラヴシップ | **English:** With Odyssey, take a gravship to the region whose storms you want.<br>**Chinese:** 拥有 Odyssey 时，可乘逆重飞船前往你想体验其风暴的地区。<br>**Japanese:** Odysseyがあれば、グラヴシップで好みの嵐がある地域へ行けます。 |
 | 86 | **Wind turbine** | ✅ 风力发电机 | ✅ 風力発電機 | **English:** Wind turbines follow it.<br>**Chinese:** 风力发电机会随之变化。<br>**Japanese:** 風力発電機もそれに従います。 |
 | 87 | **Solar generator** | ✅ 太阳能板 | ✅ 太陽光発電 | **English:** Storms block daylight, so solar generators make less power and it gets darker outside.<br>**Chinese:** 风暴遮挡日光，因此太阳能板发电减少，室外也会变暗。<br>**Japanese:** 嵐が日光を遮るため、太陽光発電の発電量が減り、屋外が暗くなります。 |

@@ -148,7 +148,8 @@ public static class LocalWeatherAPI
 
     /// <summary>
     /// How many hours ahead the world map marks a typhoon's path, from 0 (only where it is now) to 120. The default
-    /// is 6. Only storms that have formed are ever drawn. Nothing is saved, so set it again whenever a game loads.
+    /// is 6. Only storms that have formed are ever drawn. The starting screen always shows whole paths, unless
+    /// <see cref="InformationAccess"/> keeps back the Storms section of the selected site. Nothing is saved, so set it again whenever a game loads.
     /// </summary>
     public static int ForecastHours
     {

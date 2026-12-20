@@ -54,7 +54,7 @@ public static partial class StormScheduleSteps
         ctx.Require(!ScheduledWeather.TyphoonTrial && !TyphoonTornado.TrialEnabled, "Typhoons should start switched off.");
         LocalWeatherMod.Settings.ApplyPreset(WeatherPreset.Balanced);
         // The whole planet. On the usual half of it no typhoon reaches a river with its core.
-        await StormFixtureSteps.GenerateWorldAndStart(ctx, StormFixtureBaseline.DevWorldSeed, 1f, Coast);
+        await StormFixtureSteps.GenerateWorldAndStart(ctx, StormFixtureBaseline.DevWorldSeed, 1f, FullPlanetStart);
         if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
         ElapsedWeatherMatrix.ConfigureAnomaly(ctx);
         NoIncidents();

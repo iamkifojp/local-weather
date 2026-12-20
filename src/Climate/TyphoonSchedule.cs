@@ -140,6 +140,35 @@ internal sealed class TyphoonSurface(double tileDegrees)
         return all == 0 ? 0 : Math.Clamp(((double)water / all - .4) / .4, 0, 1);
     }
 
+    /// <summary>How far open sea must stretch on every side of a birthplace, in degrees: 300 km.</summary>
+    private const double SeaRoom = 2.7;
+
+    // Every land tile near the tropics by degree of true latitude, because the bent belts distort distances.
+    private readonly List<(double Longitude, double Latitude)>?[] shores = new List<(double, double)>?[2 * Rows * 360];
+
+    internal void AddShore(double longitude, double latitude)
+    {
+        if (Cell(longitude, latitude) is >= 0 and var i) (shores[i] ??= []).Add((longitude, latitude));
+    }
+
+    /// <summary>
+    /// Whether the sea is open for SeaRoom on every side. Counts the land tiles there and allows a few for small islands,
+    /// 2% of the area, but not a coast. So no storm forms in a strait, a bay or a narrow sea (owner decision).
+    /// </summary>
+    internal bool OpenSea(double longitude, double latitude)
+    {
+        double y = Math.Abs(latitude), allowed = .02 * Math.PI * SeaRoom * SeaRoom / (.866 * TileDegrees * TileDegrees);
+        int side = (int)(SeaRoom / Math.Cos((y + SeaRoom) * Math.PI / 180)) + 1, found = 0;
+        for (int dy = -3; dy <= 3; dy++)
+            for (int dx = -side; dx <= side; dx++)
+            {
+                if (Cell(longitude + dx, latitude + dy) is not (>= 0 and var i) || shores[i] is not { } tiles) continue;
+                foreach (var (x, at) in tiles)
+                    if (TyphoonSchedule.Degrees(x, at, longitude, latitude) < SeaRoom && ++found > allowed) return false;
+            }
+        return true;
+    }
+
     private static int Cell(double longitude, double belt)
     {
         // Checked before the cast, which turns NaN into different numbers on different processors.
@@ -303,6 +332,9 @@ internal static class TyphoonSchedule
 
     /// <summary>Storms form and grow above this sea temperature and fade below it, whatever the season.</summary>
     internal const double WarmSea = 26;
+
+    /// <summary>The least depth in metres. Real storms need about 50 m of warm water, or they stir up the cold below.</summary>
+    internal const int DeepSea = 50;
 
     /// <summary>Strength lost crossing one tile of land.</summary>
     internal const double LandLoss = .07;

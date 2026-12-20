@@ -175,7 +175,7 @@ For a mod that makes players earn their forecast. These change only what Local W
 ```csharp
 public static Func<WeatherAccessRequest, WeatherAccess>? InformationAccess { get; set; } // null shows everything
 public static WeatherAccess GetInformationAccess(PlanetTile tile, WeatherSection section);
-public static int ForecastHours { get; set; } // typhoon stripes on the world map, 0–120, default 6
+public static int ForecastHours { get; set; } // typhoon stripes on the world map, 0–120, default 6. The starting screen shows whole paths
 
 public readonly record struct WeatherAccessRequest(
     PlanetTile Tile, WeatherSection Section, bool ChoosingSite, TechLevel PlayerTechLevel);

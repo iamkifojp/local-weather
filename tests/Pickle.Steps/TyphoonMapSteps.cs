@@ -25,7 +25,7 @@ public static partial class StormScheduleSteps
         LocalWeatherMod.Settings.ApplyPreset(WeatherPreset.Balanced);
         // A whole planet, so a storm can be followed from birth to end. Earth-like planet gives wide oceans when loaded.
         bool earth = GenTypes.GetTypeInAnyAssembly("EarthLikePlanet.EarthLikePlanetMod") != null;
-        await StormFixtureSteps.GenerateWorldAndStart(ctx, earth ? "local-weather-parity-beta" : StormFixtureBaseline.DevWorldSeed, 1f, earth ? EarthForest : Coast);
+        await StormFixtureSteps.GenerateWorldAndStart(ctx, earth ? "local-weather-parity-beta" : StormFixtureBaseline.DevWorldSeed, 1f, earth ? EarthForest : FullPlanetStart);
         if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
         ElapsedWeatherMatrix.ConfigureAnomaly(ctx);
         NoIncidents();

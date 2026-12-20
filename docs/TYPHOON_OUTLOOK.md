@@ -12,13 +12,42 @@ A pass warns 12 hours before arrival, but never before the storm has formed. Out
 
 The owner asked for storms seeded by warm low-latitude sea, strengthened or weakened by what they cross, losing a share of their strength on every land tile, with temperature and not season deciding when they start. All numbers are trial values.
 
-- **Formation.** In each hemisphere, take the ocean tile closest to the centre of each 10° longitude by 6° belt cell in the 8–20° trades (ties to the lower ID). Planetsmith's saved winter and summer air temperatures over water stand in for the sea, delayed by seven days. At 26 °C or above, the daily chance rises from 1.6% to 6.6% at 32 °C. Then it is scaled by how open the sea is within about four degrees: nothing below 40% water, all of it from 80%. Without that rule a lagoon could form a typhoon. No storm forms within 1,500 km (13.5°) of a living storm's centre, by owner decision. There is no season rule, so a warm spring sea can start early and a planet without seasons can have storms all year. Moisture is not used: Planetsmith treats open water as unlimited.
+- **Formation.** In each hemisphere, take the deep, open ocean tile closest to the centre of each 10° longitude by 6° belt cell in the 8–20° trades (ties to the lower ID). [Open and deep](#open-sea) were added on 20 December 2026. A cell without such a tile forms no storms. Planetsmith's saved winter and summer air temperatures over water stand in for the sea, delayed by seven days. At 26 °C or above, the daily chance rises from 1.6% to 6.6% at 32 °C. Then it is scaled by how open the sea is within about four degrees: nothing below 40% water, all of it from 80%. Without that rule a lagoon could form a typhoon. No storm forms within 1,500 km (13.5°) of a living storm's centre, by owner decision. There is no season rule, so a warm spring sea can start early and a planet without seasons can have storms all year. Moisture is not used: Planetsmith treats open water as unlimited.
 - **Path.** West to 21°, poleward to 29°, then curving back east through 36° to 44°, turning 2–20° west of the source. The winds east of a dip in the belts draw storms poleward, so a turn there is likelier (weight exp(5 × the belts' poleward climb per degree east)). Straight belts make every distance equally likely. Both hemispheres curve poleward, which is where spin is accounted for. The full path takes five days: three drifting west, then faster through the turn. Land weakens a storm but does not steer it.
 - **Growth.** A storm forms at strength 0.18, barely more than ordinary rain. It cannot reach 0.4, where a core and torrential rain begin, until it is 1.5–2.5 days old (each storm draws its own). Real storms usually take 3–5 days, sometimes 2. The owner asked for at least one RimWorld day and preferred slower, so players can watch it build.
 - **Over sea.** Strength moves with time over warm water towards a limit set by the sea below it (40% of the storm's own maximum at 26 °C, all of it at 32 °C). Below 26 °C it fades, faster over colder water.
 - **Over land.** Each tile crossed takes 7%. A tile is about 0.29° (32 km), so about 48% is left after 10 tiles and 23% after 20. One scan of the world fills a 1° grid of land share and sea temperature. Coast cells lose in proportion to their land.
 - **End.** A storm stops where its strength falls below 0.1, and a tile that would feel less than 0.15 gets nothing, so strength decides how far it travels.
 - **At a tile.** The storm reaches 6–10° each side at full strength and about half that when weak, growing and shrinking with its power. A tile's passage is timed to the centre's closest approach while it can be felt, so the weather matches the centre on the world map. Strength falls quadratically to that edge, then by up to 35% with continentality for land between the centre and the tile.
+
+<a id="open-sea"></a>
+## Open sea for every birthplace · owner request · 20 December 2026
+
+**Why.** The owner saw typhoons starting over very narrow seas. One in the picture formed 65 km from land. About half of all birthplaces on two full planets were within 55 km of a shore, because a cell centred on land gave its beach tile. The older openness rule averages a wide box, so a strait near a big ocean passed.
+
+**Rule.** No more than 2% of the area within 300 km (2.7°) of a birthplace may be land, counted tile by tile on true latitude, and the tile must be at least 50 m deep. That allows a small island or the tip of a headland, not a coast. Openness still scales the chance, so a storm also needs a larger sea nearby. The 300 km is the owner's figure. Claude's two searches found no source for a distance. The 50 m is the usual rule of thumb for the depth of warm water. Planetsmith has no water temperature below the surface, so sea floor depth stands in for it.
+
+**Effect, offline over 20 years, with the built code.** Full planets. East coasts in passages a year, cores in brackets:
+
+| Planet | Birthplaces | Storms a year | 8–20° | 20–30° | 30–36° | 36–44° |
+|---|---:|---:|---:|---:|---:|---:|
+| 11-dev, before | 114 | 54 | 0.63 (0.03) | 0.58 (0.18) | 0.32 (0.10) | 0.43 (0.04) |
+| 11-dev, after | 78 | 61 | 0.71 (0.03) | 0.61 (0.20) | 0.31 (0.10) | 0.42 (0.04) |
+| parity, before | 97 | 50 | 0.78 (0.03) | 0.69 (0.15) | 0.16 (0.05) | 0.05 (0) |
+| parity, after | 63 | 57 | 1.04 (0.04) | 0.76 (0.20) | 0.18 (0.05) | 0.05 (0) |
+| 11-dev Earth-like, before | 139 | 88 | 0.73 (0.05) | 1.14 (0.37) | 0.62 (0.16) | 0.48 (0.04) |
+| 11-dev Earth-like, after | 125 | 96 | 0.76 (0.06) | 1.21 (0.39) | 0.65 (0.17) | 0.49 (0.04) |
+| parity Earth-like, before | 125 | 80 | 0.89 (0.07) | 0.85 (0.26) | 0.51 (0.07) | 0.21 (0.03) |
+| parity Earth-like, after | 102 | 92 | 1.17 (0.07) | 1.07 (0.30) | 0.65 (0.12) | 0.27 (0.03) |
+
+- Full planets gain about 10–15% more storms, because birthplaces moved to more open water where the chance is higher. No birthplace has more than 1.8% land within 300 km. Before, the worst had 90–97%.
+- Smaller planets: 42 → 46, 38 → 41 and 47 → 50 a year, before storms are spaced apart. Depth wasn't saved for these three, so it isn't applied there.
+- Coasts on narrow seas get fewer typhoons. Site 7 of the development world went from 29 in 20 years (replay) to 9 (in game).
+- Strong storms spend 1–2% of their time at sea in narrow water, before and after, so no separate survival rule was added.
+- A planet without wide warm seas can now have no typhoons.
+- The tables further down this page were measured before this change. Site 7 counts and the named best sites no longer hold.
+
+Replays: `.local/11g-typhoon/seabuilt` and `.local/11g-typhoon/sea50`.
 
 ## Typhoons on loaded maps · 11g-2 trial · 19 December 2026
 
@@ -36,7 +65,7 @@ Off in every build (`ScheduledWeather.TyphoonTrial`). A typhoon takes over from 
 - **Floods.** Floods use the [11f rule](STORM_FLOODING.md) with a weight of 0.25 and no season factor. The river rises one hour into the core, about 36 minutes before Odyssey's own torrential floodwater starts.
 - **Save.** Nothing new is saved. Two colonies, a save just before the warning and a save inside the core all gave one flood per colony and the same stages.
 - **Gravships.** The game never grounds a gravship for weather, so typhoons don't either. A map opened before, during or after a passage starts in the right stage. Landing does not restart the game's 8-day ban on thunderstorms after settling, though using the game's option to move the colony does.
-- **First 8 days.** By owner decision, no typhoon or warning reaches a colony if the storm would arrive in the first 8 days after settling, the same period in which the game allows no thunderstorms. Raw calendar counts still include those storms.
+- **First 8 days, changed on 20 December 2026.** For a first landing, see [typhoons on the starting screen](../IMPLEMENTATION_PLAN.md#landing-typhoons). The older rule that follows now applies only after moving the colony. By owner decision, no typhoon or warning reaches a colony if the storm would arrive in the first 8 days after settling, the same period in which the game allows no thunderstorms. Raw calendar counts still include those storms.
 - **The gale is a least wind.** On a naturally windy day the outer bands can blow harder than the core.
 - **Torrential rain.** Only the first core stage uses it, and only in the six biomes where the game allows it (tropical rainforest, tropical swamp, temperate swamp, boreal forest, cold bog and glowforest) plus temperate forest, which the owner added. There our own storms bring it under the same conditions as ordinary rain. The biome's list and the game's random weather are unchanged. The [strongest rainy-season storms](STORM_SCHEDULE.md#torrential-rainy-season) use it too, and the game's own random weather still can. Task 11e covered its wind numbers but not its look. Our storm colours, dimming and extra rain layers draw on top of Odyssey's own. Only the brightness and volume boost of ordinary thunderstorms is left out. Eight 4-second clips (`.local/11g-typhoon/clips/rain-clips.html`, run `pickle-r8v8g089`) await the owner. In them the torrential typhoon core looks paler than the thunderstorm core, because Odyssey's cloud layer is bright.
 - **Letters.** Torrential rain sends the game's own letter. With a flood, that makes two letters per typhoon.
