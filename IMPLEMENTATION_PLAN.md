@@ -5269,6 +5269,12 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 - **After the owner uploads:** check Steam shows the update, point the link back to `Mod/`, tag `v1.0.0-hidden.5` and record the result.
 - **Before the item goes public:** the GitHub repository is still private, so the source link doesn't work for anyone else yet.
 
+<a id="preview-v1"></a>
+**Preview image · version 1 accepted by the owner · 20 December 2026 · Claude.** [Preview.png](Mod/About/Preview.png) is an animated GIF under a `.png` name: 640 × 360, 90 frames, 9 seconds, 979,026 bytes. The title page cycles through the three languages beside real footage of the mod's thunderstorm, sandstorm and snow, reused from the 11e look tests with brightness, contrast and colour raised.
+- **Checks:** decodes in ffmpeg, macOS and Chrome. Two builds gave identical files. The first frame's left page matches the approved still apart from edge smoothing.
+- **Not checked:** RimWorld's own mod list and Steam. The staged package `hidden-128c583` was made before this and doesn't include it.
+- **Accepted weakness:** no pawns, so the places look dead. Ideas for version 2 are in the showcase plan.
+
 **Showcase plan.** `docs/SHOWCASE_PLAN.md` on the `showcase-capture` branch covers the video, animated preview, description GIFs and gallery.
 
 <a id="later-fronts"></a>
