@@ -80,7 +80,7 @@ Rim EmbarkやLanding Tile Filterで好みの天気の土地を検索できます
 
 [h2]紹介画像・動画の視覚MOD[/h2]
 
-撮影には任意の[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url]を使用（見た目のみ変更）。各作者に感謝します。
+撮影には任意の[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]を使用（ReGrowth 2はバイオーム要素も追加）。各作者に感謝します。
 
 [h2]iamkifojpのほかのMOD[/h2]
 [list]

@@ -80,7 +80,7 @@
 
 [h2]展示画面中的可选视觉模组[/h2]
 
-录制画面使用了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url]。它们均为可选项，只改变天气的外观。感谢各位作者！
+录制画面使用了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]。这五款均为可选项（ReGrowth 2 还会增加生物群落内容）。感谢各位作者！
 
 [h2]iamkifojp 的其他模组[/h2]
 [list]
