@@ -98,7 +98,7 @@ New words remain only where I found no RimWorld word, such as typhoon and monsoo
 | 38 | **Seasonal rain** | 🔹 季节性降雨 | ✏️ 季節の雨 | **English:** Seasonal rain: near average right now.<br>**Chinese:** 季节性降雨：目前接近平均水平。<br>**Japanese:** 季節の雨：今は平均に近い状態です。 |
 | 39 | **Wetter summers** | ✏️ 夏季多雨 | ✏️ 雨の多い夏 | **English:** Wetter summers, drier winters<br>**Chinese:** 夏季多雨，冬季少雨<br>**Japanese:** 雨の多い夏、雨の少ない冬 |
 | 40 | **Dry spell** | ✏️ 少雨期 | ✏️ 雨の少ない時期 | **English:** Expect longer dry spells in winter.<br>**Chinese:** 冬季的少雨期会更长。<br>**Japanese:** 冬は雨の少ない時期が長く続きます。 |
-| 41 | **Rain time (% of the time)** | ✏️ 降雨时间占比 | ✏️ 雨の時間の割合 | **English:** Rain typically falls {1}% of the time, up from {2}%.<br>**Chinese:** 通常有{1}%的时间在下雨，高于之前的{2}%。<br>**Japanese:** 雨が降る時間は通常{1}%で、これまでの{2}%から増えます。 |
+| 41 | **Rain time (% of the time)** | ✏️ 降雨时间占比 | ✏️ 雨の時間の割合 | **English:** In most years, it rains {0}% to {1}% of the time.<br>**Chinese:** 在大多数年份，{0}%至{1}%的时间会下雨。<br>**Japanese:** ほとんどの年では、雨の時間は{0}%から{1}%です。 |
 | 42 | **Odds / more likely** | ✏️ 几率／更容易 | ✏️ 確率／〜しやすい | **English:** Use normal odds during large fires<br>**Chinese:** 大火期间使用正常几率<br>**Japanese:** 大規模な火災中は通常の確率を使う |
 | 43 | **Yearly average** | ✏️ 全年平均 | ✏️ 年間平均 | **English:** Yearly average uncertain<br>**Chinese:** 全年平均值不确定<br>**Japanese:** 年間平均は不確か |
 | 44 | **River flood** | 🔗 河流洪水 | 🔗 川の洪水 | **English:** River floods from storms<br>**Chinese:** 风暴引发的河流洪水<br>**Japanese:** 嵐による川の洪水 |
@@ -113,7 +113,7 @@ New words remain only where I found no RimWorld word, such as typhoon and monsoo
 | 48 | **Average temperature** | ✅ 平均温度 | ✅ 平均気温 | **English:** Average temperatures and the growing period don't change.<br>**Chinese:** 平均温度和生长期不变。<br>**Japanese:** 平均気温と成長期間は変わりません。 |
 | 49 | **Growing period** | ✅ 生长期 | ✅ 成長期間 | **English:** Seasonal averages and the growing period stay the same.<br>**Chinese:** 季节平均值和生长期保持不变。<br>**Japanese:** 季節ごとの平均と成長期間は変わりません。 |
 | 50 | **Heat wave** | ✅ 热浪 | ✅ 熱波 | **English:** Local heat waves and cold snaps<br>**Chinese:** 当地的热浪与寒流<br>**Japanese:** 土地ごとの熱波と寒波 |
-| 51 | **Cold snap** | ✅ 寒流 | ✅ 寒波 | **English:** Pale ends show how much farther a single heat wave, cold snap or volcanic winter could reach.<br>**Chinese:** 浅色两端表示单次热浪、寒流或火山冬天还能使温度偏离多远。<br>**Japanese:** 淡い色の両端は、熱波、寒波、火山の冬が一度起きた場合に、気温がさらにどこまで達しうるかを示します。 |
+| 51 | **Cold snap** | ✅ 寒流 | ✅ 寒波 | **English:** Local heat waves and cold snaps<br>**Chinese:** 当地的热浪与寒流<br>**Japanese:** 土地ごとの熱波と寒波 |
 | 52 | **Volcanic winter** | ✅ 火山冬天 | ✅ 火山の冬 | **English:** Heat waves, cold snaps and volcanic winters are milder in the tropics and near the sea<br>**Chinese:** 在热带和近海地区，热浪、寒流和火山冬天较为温和<br>**Japanese:** 熱帯や海の近くでは、熱波、寒波、火山の冬が穏やかになります |
 | 53 | **Frost** | ✏️ 霜冻 | ✏️ 霜 | **English:** with hotter days and sharper night frosts in dry interiors<br>**Chinese:** 干燥内陆白天更热，夜间霜冻更重<br>**Japanese:** 乾燥した内陸では昼がより暑く、夜の霜がより厳しくなります |
 | 54 | **Freezing** | ✏️ 冰点以下 | ✏️ 氷点下 | **English:** Freezing weather<br>**Chinese:** 冰点以下的天气<br>**Japanese:** 氷点下の寒さ |

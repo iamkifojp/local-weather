@@ -63,7 +63,7 @@ public static partial class ReleaseMatrixSteps
                     preview.Rain != RainPreviewKind.ModerateSeasonal ||
                     !TileFinder.IsValidTileForNewSettlement(candidate) ||
                     TileRain.ForTile(candidate) is not { } year ||
-                    RainText.Notice(year, northern ? 1 : 7, true, "Test")?.Contains('%') != true)
+                    RainText.Notice(year, northern ? 1 : 7, true, "Test")?.Contains("as often") != true)
                     continue;
                 Log.Message($"[Local Weather test] Moderate monsoon {candidate.tileId} at {Find.WorldGrid.LongLatOf(candidate)}");
                 return candidate;

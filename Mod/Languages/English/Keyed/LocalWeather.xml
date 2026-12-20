@@ -78,8 +78,11 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_IncidentStrength>Local heat waves and cold snaps</LocalWeather_IncidentStrength>
   <LocalWeather_IncidentStrengthTip>Heat waves, cold snaps and volcanic winters are milder in the tropics and near the sea, and can be stronger than usual far inland at higher latitudes. How often they come and how long they last stay the same.</LocalWeather_IncidentStrengthTip>
   <LocalWeather_Swells>Unusual swells</LocalWeather_Swells>
+  <LocalWeather_SwellsTip>Unusual swells along the coast.</LocalWeather_SwellsTip>
   <LocalWeather_Cirrus>High cirrus clouds</LocalWeather_Cirrus>
+  <LocalWeather_CirrusTip>High cirrus clouds streaming across the sky.</LocalWeather_CirrusTip>
   <LocalWeather_RedSunset>Red sunset</LocalWeather_RedSunset>
+  <LocalWeather_RedSunsetTip>A striking red sunset paints the colony in an ominous glow.</LocalWeather_RedSunsetTip>
   <LocalWeather_StrongTyphoon>Strong typhoon</LocalWeather_StrongTyphoon>
   <LocalWeather_WeakTyphoon>Weak typhoon</LocalWeather_WeakTyphoon>
   <LocalWeather_HoursLeft>{0} h</LocalWeather_HoursLeft>
@@ -180,7 +183,7 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_SeasonNotices>Show wet and dry season notices</LocalWeather_SeasonNotices>
   <LocalWeather_SeasonNoticesTip>Tell me when a colony enters a distinctly wetter or drier half of the year. Requires seasonal rain.</LocalWeather_SeasonNoticesTip>
   <LocalWeather_TypicalRain>Typical time raining</LocalWeather_TypicalRain>
-  <LocalWeather_AnnualRainRange>Yearly range {0}–{1}% of the time (middle 80% of simulated years)</LocalWeather_AnnualRainRange>
+  <LocalWeather_AnnualRainRange>Most years: {0}–{1}% of the time</LocalWeather_AnnualRainRange>
   <LocalWeather_AnnualRain>(yearly average {0}%)</LocalWeather_AnnualRain>
   <LocalWeather_RainTime>{0}% · {1} days</LocalWeather_RainTime>
   <LocalWeather_Wetter>(wetter)</LocalWeather_Wetter>
@@ -199,12 +202,15 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_RainLimits>Rain days show total time raining out of 15 days, excluding snow. Estimates exclude the first eight days and events such as droughts. Large fires can make rain more likely than shown.</LocalWeather_RainLimits>
   <LocalWeather_WetStart>{0} enters its wetter half of the year.</LocalWeather_WetStart>
   <LocalWeather_DryStart>{0} enters its drier half of the year.</LocalWeather_DryStart>
-  <LocalWeather_WetChange>{0} enters its wet season. Rain typically falls {1}% of the time, up from {2}%.</LocalWeather_WetChange>
-  <LocalWeather_DryChange>{0} enters its dry season. Rain typically falls {1}% of the time, down from {2}%.</LocalWeather_DryChange>
+  <LocalWeather_WetChange>{0} enters its wet season. It usually rains {1} as often as in the dry season.</LocalWeather_WetChange>
+  <LocalWeather_DryChange>{0} enters its dry season. It usually rains {1} as often in the wet season.</LocalWeather_DryChange>
+  <LocalWeather_RainTimes>about {0} times</LocalWeather_RainTimes>
+  <LocalWeather_RainTwice>about twice</LocalWeather_RainTwice>
+  <LocalWeather_RainManyTimes>more than {0} times</LocalWeather_RainManyTimes>
   <LocalWeather_WetLetter>Wet season</LocalWeather_WetLetter>
   <LocalWeather_DryLetter>Dry season</LocalWeather_DryLetter>
-  <LocalWeather_WetLetterMore>Rain stays more likely than usual here for about the next half year. These are typical figures: actual weather varies, and events such as droughts can override them.</LocalWeather_WetLetterMore>
-  <LocalWeather_DryLetterMore>Rain stays less likely than usual here for about the next half year. These are typical figures: actual weather varies, and events such as droughts can override them.</LocalWeather_DryLetterMore>
+  <LocalWeather_WetLetterMore>More rain is likely for about the next half year. Actual weather varies, and events such as droughts can change it.</LocalWeather_WetLetterMore>
+  <LocalWeather_DryLetterMore>Less rain is likely for about the next half year. Actual weather varies, and events such as droughts can change it.</LocalWeather_DryLetterMore>
   <LocalWeather_Tab>Weather</LocalWeather_Tab>
   <LocalWeather_Pin>Pin site</LocalWeather_Pin>
   <LocalWeather_Clear>Unpin</LocalWeather_Clear>
@@ -220,14 +226,14 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_Day>Day</LocalWeather_Day>
   <LocalWeather_Night>Night</LocalWeather_Night>
   <LocalWeather_RainShare>Rain</LocalWeather_RainShare>
-  <LocalWeather_RangeExplanation>Gold bars span the lowest and highest temperatures sampled over 20 years without events. Pale ends show how much farther a single heat wave, cold snap or volcanic winter could reach. These estimates give no dates or odds. Overlapping events can push temperatures farther.</LocalWeather_RangeExplanation>
+  <LocalWeather_RangeExplanation>Gold bars show the lowest and highest temperatures in ordinary weather. Pale ends show how much further extraordinary weather events could take them. These are estimates and actual events can push the temperatures further.</LocalWeather_RangeExplanation>
   <LocalWeather_SnowShare>Snow</LocalWeather_SnowShare>
   <LocalWeather_ChartTip>Blue shows time spent raining. Grey shows time spent snowing, including blizzards. The full bar shows how often either falls. Lines show average temperatures from 06:00 to 18:00 local time and overnight. The pale grid line marks freezing.</LocalWeather_ChartTip>
   <LocalWeather_ChartStorms>Darker sections show extra rain or snow from regional storms. A storm can also replace other precipitation.</LocalWeather_ChartStorms>
   <LocalWeather_ChartMissing>A question mark means the rain and snow estimates are unavailable.</LocalWeather_ChartMissing>
   <LocalWeather_ChartShares>Rain {0} · Snow {1} · Total {2}</LocalWeather_ChartShares>
   <LocalWeather_ChartOrdinary>Without storms, rain {0} · snow {1}</LocalWeather_ChartOrdinary>
-  <LocalWeather_ChartRange>Rain in the middle 80% of simulated years varies from {0}% to {1}%.</LocalWeather_ChartRange>
+  <LocalWeather_ChartRange>In most years, it rains {0}% to {1}% of the time.</LocalWeather_ChartRange>
   <LocalWeather_IncompatibleTitle>Local Weather: incompatible mods</LocalWeather_IncompatibleTitle>
   <LocalWeather_IncompatibleAtmosphereOverhaul>Not compatible with {0}. It runs its own wind and rain, so Local Weather's rain odds, Weather tab forecast and season notices will not match the weather on your maps.</LocalWeather_IncompatibleAtmosphereOverhaul>
   <LocalWeather_IncompatibleSeasonalWeather>Not compatible with {0}. It sets every biome's weather by calendar season, so Local Weather's seasonal rain would add a second season on top, and its rain numbers and season notices switch off.</LocalWeather_IncompatibleSeasonalWeather>

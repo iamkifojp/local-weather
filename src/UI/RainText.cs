@@ -75,7 +75,20 @@ internal static class RainText
         // binary subtraction at exactly five percentage points.
         if (!(wet ? Distinct(now, then) : Distinct(then, now)))
             return null;
-        return (wet ? "LocalWeather_WetChange" : "LocalWeather_DryChange")
-            .Translate(colony, Percent(now), Percent(then));
+        return Times(Math.Max(now, then), Math.Min(now, then)) is string times
+            ? (wet ? "LocalWeather_WetChange" : "LocalWeather_DryChange").Translate(colony, times)
+            : (wet ? "LocalWeather_WetStart" : "LocalWeather_DryStart").Translate(colony);
+    }
+
+    /// <summary>How many times rainier the wet half is, rounded for reading: 1.5, 2, 3, 4, 5 or more. Null when too close to say.</summary>
+    private static string? Times(double wet, double dry)
+    {
+        double ratio = dry > 0 ? wet / dry : double.PositiveInfinity;
+        if (ratio < 1.25) return null;
+        if (ratio < 1.75) return "LocalWeather_RainTimes".Translate("1.5");
+        if (ratio < 2.5) return "LocalWeather_RainTwice".Translate();
+        return ratio < 5.5
+            ? "LocalWeather_RainTimes".Translate(((int)Math.Round(ratio, MidpointRounding.AwayFromZero)).ToString())
+            : "LocalWeather_RainManyTimes".Translate("5");
     }
 }

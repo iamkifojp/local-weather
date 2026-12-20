@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- 20 December 2026 · Rewrote the mod description in plainer words, built around how the weather works, with matching Chinese and Japanese. Removed the notes on updating from earlier test builds. XML check passed.
+
+- 20 December 2026 · Hovering over an early typhoon sign now describes it in a full sentence. The alert itself keeps its short name. Release build and XML check passed. Not yet seen in game.
+
+- 20 December 2026 · Wet and dry season notices now compare the seasons in plain words, such as "about twice as often", instead of percentages. The follow-up text is shorter. Release builds and XML check passed. Not yet seen in game.
+
+- 20 December 2026 · The Weather tab now describes the rain range as "most years" instead of "the middle 80% of simulated years", in all three languages. The temperature range note is shorter too. The numbers are unchanged. XML check passed.
+
 - 20 December 2026 · Added [Simplified Chinese and Japanese](IMPLEMENTATION_PLAN.md#task-13--translation-and-final-release-pending) for all player-facing text, with Steam descriptions in both languages. The mod is called 一方天气 in Chinese and 土地の天気 in Japanese. XML, key and placeholder checks passed. Not yet seen in game.
 
 - 20 December 2026 · The mod is now called [Local Weather](IMPLEMENTATION_PLAN.md#mod-name), described as an addon mod for Planetsmith. Log messages start with `[Local Weather]`. The package ID is now `iamkifojp.localweather`, and the repository is `local-weather`. Settings and the API are unchanged. Turn the mod on again after updating from a hidden test build.

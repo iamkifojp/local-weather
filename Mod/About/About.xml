@@ -11,39 +11,43 @@
 
 Every place has its own weather.
 
-Connects Planetsmith's world climate to your colony's local weather, regional wind, storms, coastal fog and temperatures without altering biome generation, world rainfall totals, or NPC settlements.
+Planetsmith gives your planet a climate, with monsoons, ocean currents, wind belts and rain shadows. Local Weather brings that climate to your colony. Storms, fog, wind and temperature follow simplified versions of how real weather works, so where you settle decides the weather you live with.
 
-Features:
-- Seasonal rains in monsoon regions (wetter summers, drier winters), with the game's normal rain odds kept during large fires and droughts.
-- More frequent sea fog on cold-current coasts where the biome allows fog.
-- Location-driven day-night temperature swings (calmer on damp coasts, wider in dry continental interiors) with unchanged monthly averages and growing periods.
-- Regional wind shaped by wind belts, open sea upwind and the monsoon season (on by default for new installations, opt-in for existing ones; presets scale strength up to 30%).
-- Regional storms with their own seasons: tropical thunderstorms, monsoon rains, coastal and inland rain fronts, coastal and inland snow (blizzards with Odyssey), summer squalls, dry lightning, dust storms (with Odyssey) and long calm spells.
-- Typhoons that form over warm seas and cross the planet, shown on the world map a few hours ahead, with early signs, red sunsets and countdown alerts for colonies. New colonies have none for their first 8 days.
-- Tornadoes in typhoons and severe inland squalls, with one warning for each storm.
-- Storm wind, darker skies and, with Odyssey, river floods from storms and a local flood season.
-- Temperatures that change less from day to day in the tropics and near the sea, and more far inland, with heat waves, cold snaps and volcanic winters to match.
-- Wild animal temperature screening: random wild animals only arrive when they can safely tolerate current outdoor temperatures (independent switch, bypassed in API only).
-- Plain-English landing traits on the Terrain tab, a Weather tab (climograph with rain/snow bars and temperature whiskers, pinned site comparison and local outlook), and a live HUD weather hover tooltip.
-- Optional site filters: with Rim Embark or Landing Tile Filter, search the planet by local weather, such as typhoons, blizzards or coastal fog.
-- Balanced (default), Gentle, Realistic, Extreme, API only, and Custom presets plus independent feature toggles.
-- A v1 API for other mods.
+How the weather works:
+- Typhoons form over open seas warmer than 26°C and draw strength from the warm water. They drift west, curve toward the pole, then swing back east. Land and cooler seas weaken them. The strongest have a calm eye.
+- Monsoons bring wetter summers, drier winters and rain that can last for days.
+- Thunderstorms build on warm, humid afternoons. On summer evenings, squall lines can cross the interior of a continent.
+- Tornadoes can form in typhoons and severe inland squalls. They keep away from mountains.
+- Passing fronts bring long spells of rain or snow. Inland winters can bring heavy snow, and blizzards with Odyssey.
+- Rain shadows bring long clear spells, and dry lightning that can start fires. With Odyssey, winds from the desert can bring dust storms.
+- Cold ocean currents cool the coast and make fog more common.
+- The sea keeps temperatures steady. Dry places far inland have hotter days, colder nights and bigger changes from one day to the next. Heat waves and cold snaps can be stronger there too.
+- Wind depends on the planet's wind belts, open sea upwind and the monsoon. It changes how much power your wind turbines make.
 
-Updating: storms, typhoons, tornadoes, local temperature extremes and wild animal temperature screening are on by default, including in existing installations. Regional wind stays opt-in for existing installations and starts on for new ones. Each has its own switch in the mod settings, and API only turns off every gameplay change.
+Choosing where to land:
+- The Weather tab shows each site's temperatures, rain, snow, wind and likely storms through the year. Pin a site to compare it with another.
+- With Rim Embark or Landing Tile Filter, you can search the planet for local weather, such as typhoons, blizzards or coastal fog.
 
-Finding storm country:
-- Generate 100% of the planet. Planetsmith needs the whole planet for its full climate.
-- More ocean, more coastline and land in both hemispheres give a planet more kinds of storm country. This doesn't promise more storms at any one place. Larger planets can cost performance.
-- With Odyssey, take a gravship to the region whose storms you want.
+In your colony:
+- Watch for the early signs of a typhoon: swells, high clouds and a red sunset. The world map shows where it is heading over the next few hours, and an alert counts down to its arrival. A new colony has no typhoons for its first 8 days.
+- Storms bring strong winds and dark skies, which cut solar power. With Odyssey, they can also flood rivers.
+- Random wild animals only arrive if they can survive the current temperature.
 
-Optional visual mods: Realistic Rain, Weather Reimagined and Weathering.
+Settings: choose Gentle, Balanced, Realistic or Extreme, or turn each part on or off yourself. Other mods can read the local climate through an API.
 
-Adding or removing: Local Weather keeps no data of its own in your save, so you can add it to a game in progress. Before removing it, wait until any storm or tornado on your maps has ended, then save and keep a backup. Weather, floods and tornadoes already under way belong to the game and finish by its rules.
+For the widest range of weather:
+- Generate 100% of the planet. Planetsmith needs all of it for its full climate.
+- Choose plenty of ocean, with land in both hemispheres. Larger planets can cost performance.
+- With Odyssey, take a gravship all over the world and experience all the weather this planet has to offer!
+
+Good to know:
+- Local Weather doesn't change biomes, the planet's rainfall or settlements.
+- You can add it to a game in progress. It keeps no data of its own in your save. Before removing it, wait for any storm or tornado to end, then save and keep a backup.
+- Optional visual mods to try: Realistic Rain, Weather Reimagined and Weathering.
 
 Not compatible with:
-- Atmosphere Overhaul, which runs its own wind and rain.
+- Atmosphere Overhaul and Dynamic Atmosphere, which simulate their own weather.
 - Seasonal Weather and Nature's Pretty Sweet: Weather Effects, which set each biome's weather by calendar season.
-- Dynamic Atmosphere, which runs its own atmosphere and hurricanes.
 - Predictable Weather, which picks the weather about a week ahead.</description>
   <modDependencies>
     <li>

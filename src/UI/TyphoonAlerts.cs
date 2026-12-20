@@ -73,14 +73,22 @@ internal sealed class TyphoonAlertRows
 
     private void Hints(Map map, TyphoonSigns signs)
     {
+        // The alert column is narrow, so it names each sign and the hover box describes it.
         var visible = new List<string>(3);
-        if ((signs & TyphoonSigns.Swells) != 0) visible.Add("LocalWeather_Swells".Translate());
-        if ((signs & TyphoonSigns.Cirrus) != 0) visible.Add("LocalWeather_Cirrus".Translate());
-        if ((signs & TyphoonSigns.Sunset) != 0) visible.Add("LocalWeather_RedSunset".Translate());
+        var described = new List<string>(3);
+        void Show(TyphoonSigns sign, string key)
+        {
+            if ((signs & sign) == 0) return;
+            visible.Add(key.Translate());
+            described.Add((key + "Tip").Translate());
+        }
+        Show(TyphoonSigns.Swells, "LocalWeather_Swells");
+        Show(TyphoonSigns.Cirrus, "LocalWeather_Cirrus");
+        Show(TyphoonSigns.Sunset, "LocalWeather_RedSunset");
         string line = string.Join(" · ", visible);
         string colony = map.Parent.LabelCap;
         colonies.Add(colony);
         labels.Add(line);
-        details.Add(colony + "\n" + line);
+        details.Add(colony + "\n" + string.Join("\n", described));
     }
 }

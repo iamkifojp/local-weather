@@ -5081,11 +5081,47 @@ Waiting on Task 11 completion and filter support (see [§5 Delivery sequence](#5
 - **Glossary:** [reviewed by the owner](docs/GLOSSARY.md), 20 December 2026. Squall and "line of thunderstorms" are the same storm in the mod, so both use 飑线 in Chinese and スコールライン in Japanese. The owner chose these proper weather terms as an exception to the wording rule below. Row 82 ("Typical days") was corrected after the review: it labels daytime temperatures, not a number of days.
 - **Translated, 20 December 2026 · Claude:** all 304 entries in [Chinese](Mod/Languages/ChineseSimplified/Keyed) and [Japanese](Mod/Languages/Japanese/Keyed), everything except the wind entries below. The [Chinese](docs/workshop/description.zh-Hans.txt) and [Japanese](docs/workshop/description.ja.txt) descriptions are for the Steam page. `About.xml` stays in English. Update both if the English description changes. All three descriptions, including `About.xml`, now open with "Every place has its own weather.", at the owner's request.
   - **Evidence:** XML parses. Keys, their order, placeholders and paragraph breaks match the English. The 20 filter names are distinct in each language. `TraitNeutral` has no closing 。 because `RainText.WithRange` trims only an ASCII full stop.
+  - **Rain range wording, owner decision, 20 December 2026:** the yearly and chart ranges now say "most years" in all three languages. The numbers are unchanged: the middle 80% of simulated years, leaving out the wettest and driest 10% ([RainRange.cs](src/Climate/RainRange.cs)).
+  - **Season notices, owner decision, 20 December 2026:** no percentages, because players don't think in them. Notices say how many times rainier the wet half is than the dry half: 1.5, 2, 3, 4, 5 or "more than 5" times. Below 1.25 they name only the wetter or drier half. When a notice appears is unchanged. The `SeasonNoticeSteps` check now looks for the new wording. It was built but not run.
   - **Stays in English:** the mod's name in the mod list and settings menu, because RimWorld takes both from `About.xml`. Developer diagnostics too.
-  - **Not tested:** nothing was seen in game, so fonts, wrapping and layout are unchecked. No build, because no code changed. The owner has not yet reviewed the full Chinese text, and no native reader has checked the Japanese.
+  - **Not tested:** nothing was seen in game, so fonts, wrapping and layout are unchecked. No native reader has checked the Japanese.
+  - **Owner review, 20 December 2026:** the owner read and approved the Chinese and Japanese text, with the wording changes below. The season notices and typhoon sign descriptions needed small code changes. Their Release build passed.
 - **Wording rule, owner decision, 20 December 2026:** where RimWorld already has a word in that language, use it, so players don't mistake game weather for a new feature.
 - **Wind entries, owner decision, 20 December 2026:** keep the [24 unused entries](#audit-11j) in `WindTab.xml`, in English only, because later addon mods may need them. Don't translate them for now.
 - **Checks.** The owner reviews the Chinese translation. [After Task 13](#deferred-confirmation), verify UI layout at 100%, 125% and 150% scale in each language. Include `LICENSE`, licence notice, and public source link before public Workshop release.
+
+<a id="landing-typhoons"></a>
+### Typhoons on the starting screen · design, 20 December 2026 · not built
+
+**Owner's idea.** The colony ship has a full-range typhoon sensor. Players see every current typhoon and its whole remaining path before landing, and may choose to land in one as a challenge. This replaces the [blanket typhoon-free first 8 days](#integration-11i1) for a new game.
+
+1. **Starting screen only.** Show every typhoon that exists at the landing time, with its full remaining path. Stripes fade as the storm weakens, including over land. After landing, the world map returns to the next 6 hours, which leaves room for a weather technology add-on.
+2. **Weather tab.** Say when a typhoon will reach the selected site and how strong it will be, for example "A strong typhoon will arrive about 2 days after landing".
+3. **First 8 days, owner decision.** A typhoon that exists at landing follows its path and can hit the colony. No typhoon may form after landing if it would reach the colony's tile within 8 days of landing. It is removed from the planet, not just hidden at the colony. Typhoons that miss the tile still form.
+4. **Moving the colony later (Claude's reading, adjustable).** There is no ship sensor then, so the full 8 typhoon-free days stay.
+
+**Notes for the build.**
+- `GenTicks.ConfiguredTicksAbsAtGameStart` sets the date and time from the selected tile and season, so the typhoons shown can change with each selection. Add a short note that they are for a landing at this site. Suggest a summer or autumn start to players who want a typhoon.
+- Apply rule 3 after spacing and meetings, so removing a storm changes no other. `GameInfo.startingTile`, `gameStartAbsTick` and `SettleTick` are already saved by the game, so no new save data should be needed.
+- `ScheduledWeather.IsVetoed` follows the game's 8-day block on thunderstorms. Typhoons allowed by rule 3 need an exception.
+- Check the redraw cost of full paths when the selection changes, and how often the default start shows a typhoon. Neither is measured.
+- New text needs Chinese and Japanese.
+- Update the typhoon line in all three descriptions, which says a new colony has no typhoons for its first 8 days. `LocalWeather_TyphoonsTip` says the same.
+
+**Order (Claude's recommendation).** Finish the owner's read-through of the translations and commit it, build this, then run the [deferred in-game checks](#deferred-confirmation) on everything together.
+
+<a id="later-fronts"></a>
+### Later ideas · weather fronts and forecasting · 20 December 2026
+
+Recorded at the owner's request. Not in the first release, and nothing is built.
+
+1. **Real moving fronts, for the standalone version (owner's preference).** Lines that sweep from west to east, with a wind shift and a temperature drop behind a cold front. This is a new storm system, similar in size to the typhoon tracks. It doesn't depend on being standalone, so it could also come earlier as an update to Local Weather.
+2. **Longer forecast, for the weather technology mod.** Extend the Weather tab's two-day outlook for fronts and other regional storms. Their calendar comes from the world seed, so future storms are already known.
+3. **World map radar, for the weather technology mod.** Show where regional storms are, as the stripes do for typhoons. See the [existing hooks](#hooks-for-a-later-weather-technology-add-on--19-december-2026).
+
+**How fronts work now.** Planetsmith has none. `StormSchedule` places each one as a fixed circle, 7–12° in radius, for 11–24 hours: foggy rain, rain, then foggy rain, or snow when cold. Every tile it reaches starts at the same moment. It doesn't move, shift the wind direction or lower the temperature.
+
+**Limit on any forecast.** The game chooses its ordinary weather only when the previous weather ends, so only scheduled storms can be forecast ahead.
 
 ## Appendix A · Dependency and mod compatibility notes
 

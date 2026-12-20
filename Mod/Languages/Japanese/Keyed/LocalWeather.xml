@@ -78,8 +78,11 @@
   <LocalWeather_IncidentStrength>土地ごとの熱波と寒波</LocalWeather_IncidentStrength>
   <LocalWeather_IncidentStrengthTip>熱帯や海の近くでは、熱波、寒波、火山の冬が穏やかになります。緯度の高い内陸の奥では、通常より強くなることがあります。起こる頻度と続く長さは変わりません。</LocalWeather_IncidentStrengthTip>
   <LocalWeather_Swells>異常なうねり</LocalWeather_Swells>
+  <LocalWeather_SwellsTip>沿岸に異常なうねりが押し寄せています。</LocalWeather_SwellsTip>
   <LocalWeather_Cirrus>高い空の巻雲</LocalWeather_Cirrus>
+  <LocalWeather_CirrusTip>高い空を巻雲が流れています。</LocalWeather_CirrusTip>
   <LocalWeather_RedSunset>真っ赤な夕焼け</LocalWeather_RedSunset>
+  <LocalWeather_RedSunsetTip>真っ赤な夕焼けが、コロニーを不吉な光で染めています。</LocalWeather_RedSunsetTip>
   <LocalWeather_StrongTyphoon>強い台風</LocalWeather_StrongTyphoon>
   <LocalWeather_WeakTyphoon>弱い台風</LocalWeather_WeakTyphoon>
   <LocalWeather_HoursLeft>{0}時間</LocalWeather_HoursLeft>
@@ -180,7 +183,7 @@
   <LocalWeather_SeasonNotices>雨季と乾季の通知を表示</LocalWeather_SeasonNotices>
   <LocalWeather_SeasonNoticesTip>コロニーが、はっきりと雨の多い半年または少ない半年に入ったときに知らせます。「季節の雨」をオンにする必要があります。</LocalWeather_SeasonNoticesTip>
   <LocalWeather_TypicalRain>通常の雨の時間</LocalWeather_TypicalRain>
-  <LocalWeather_AnnualRainRange>年間の範囲：{0}–{1}%の時間（シミュレーションした年の中央80%）</LocalWeather_AnnualRainRange>
+  <LocalWeather_AnnualRainRange>ほとんどの年：{0}–{1}%の時間</LocalWeather_AnnualRainRange>
   <LocalWeather_AnnualRain>（年間平均{0}%）</LocalWeather_AnnualRain>
   <LocalWeather_RainTime>{0}% · {1}日</LocalWeather_RainTime>
   <LocalWeather_Wetter>（多め）</LocalWeather_Wetter>
@@ -199,12 +202,15 @@
   <LocalWeather_RainLimits>雨の日数は、15日間のうち雨が降る時間の合計で、雪は含みません。最初の8日間と、干ばつなどのイベントは推定に含まれません。大規模な火災が起きると、表示より雨が降りやすくなることがあります。</LocalWeather_RainLimits>
   <LocalWeather_WetStart>{0}は雨の多い半年に入りました。</LocalWeather_WetStart>
   <LocalWeather_DryStart>{0}は雨の少ない半年に入りました。</LocalWeather_DryStart>
-  <LocalWeather_WetChange>{0}は雨季に入りました。雨が降る時間は通常{1}%で、これまでの{2}%から増えます。</LocalWeather_WetChange>
-  <LocalWeather_DryChange>{0}は乾季に入りました。雨が降る時間は通常{1}%で、これまでの{2}%から減ります。</LocalWeather_DryChange>
+  <LocalWeather_WetChange>{0}は雨季に入りました。雨季に雨が降る時間は、通常、乾季の{1}です。</LocalWeather_WetChange>
+  <LocalWeather_DryChange>{0}は乾季に入りました。雨季に雨が降る時間は、通常、乾季の{1}です。</LocalWeather_DryChange>
+  <LocalWeather_RainTimes>約{0}倍</LocalWeather_RainTimes>
+  <LocalWeather_RainTwice>約2倍</LocalWeather_RainTwice>
+  <LocalWeather_RainManyTimes>{0}倍以上</LocalWeather_RainManyTimes>
   <LocalWeather_WetLetter>雨季</LocalWeather_WetLetter>
   <LocalWeather_DryLetter>乾季</LocalWeather_DryLetter>
-  <LocalWeather_WetLetterMore>これから約半年間、ここでは通常より雨が降りやすくなります。これらは標準的な数値です。実際の天気は変動し、干ばつなどのイベントが優先されることもあります。</LocalWeather_WetLetterMore>
-  <LocalWeather_DryLetterMore>これから約半年間、ここでは通常より雨が降りにくくなります。これらは標準的な数値です。実際の天気は変動し、干ばつなどのイベントが優先されることもあります。</LocalWeather_DryLetterMore>
+  <LocalWeather_WetLetterMore>これから約半年間は、雨が多くなりそうです。実際の天気は変動し、干ばつなどのイベントの影響も受けます。</LocalWeather_WetLetterMore>
+  <LocalWeather_DryLetterMore>これから約半年間は、雨が少なくなりそうです。実際の天気は変動し、干ばつなどのイベントの影響も受けます。</LocalWeather_DryLetterMore>
   <LocalWeather_Tab>天気</LocalWeather_Tab>
   <LocalWeather_Pin>地点を固定</LocalWeather_Pin>
   <LocalWeather_Clear>固定を解除</LocalWeather_Clear>
@@ -220,14 +226,14 @@
   <LocalWeather_Day>昼</LocalWeather_Day>
   <LocalWeather_Night>夜</LocalWeather_Night>
   <LocalWeather_RainShare>雨</LocalWeather_RainShare>
-  <LocalWeather_RangeExplanation>金色の棒は、イベントのない20年間のサンプルでの最低気温から最高気温までを示します。淡い色の両端は、熱波、寒波、火山の冬が一度起きた場合に、気温がさらにどこまで達しうるかを示します。この推定は、時期や確率を示すものではありません。イベントが重なると、気温がさらに変わることがあります。</LocalWeather_RangeExplanation>
+  <LocalWeather_RangeExplanation>金色の棒は、普段の天気での最低気温と最高気温を示します。淡い色の両端は、異常気象で気温がさらにどこまで変わりうるかを示します。これらは推定であり、実際の異常気象では気温がさらに変わることがあります。</LocalWeather_RangeExplanation>
   <LocalWeather_SnowShare>雪</LocalWeather_SnowShare>
   <LocalWeather_ChartTip>青は雨が降る時間、灰色は吹雪を含む雪が降る時間を示します。棒全体は、雨か雪が降る時間の合計です。線は、現地時間の06:00から18:00までと、夜間の平均気温を示します。淡い目盛線は氷点を示します。</LocalWeather_ChartTip>
   <LocalWeather_ChartStorms>濃い部分は、地域の嵐による追加の雨や雪を示します。嵐が他の雨や雪に置き換わることもあります。</LocalWeather_ChartStorms>
   <LocalWeather_ChartMissing>「？」は、雨と雪を推定できないことを示します。</LocalWeather_ChartMissing>
   <LocalWeather_ChartShares>雨{0} · 雪{1} · 合計{2}</LocalWeather_ChartShares>
   <LocalWeather_ChartOrdinary>嵐を除くと、雨{0} · 雪{1}</LocalWeather_ChartOrdinary>
-  <LocalWeather_ChartRange>シミュレーションした年の中央80%では、雨の時間は{0}%から{1}%です。</LocalWeather_ChartRange>
+  <LocalWeather_ChartRange>ほとんどの年では、雨の時間は{0}%から{1}%です。</LocalWeather_ChartRange>
   <LocalWeather_IncompatibleTitle>土地の天気：互換性のないMOD</LocalWeather_IncompatibleTitle>
   <LocalWeather_IncompatibleAtmosphereOverhaul>{0}とは互換性がありません。独自の風と雨を使うため、「土地の天気」の雨の確率、「天気」タブの予報、季節の通知が、マップ上の天気と一致しなくなります。</LocalWeather_IncompatibleAtmosphereOverhaul>
   <LocalWeather_IncompatibleSeasonalWeather>{0}とは互換性がありません。すべてのバイオームの天気を暦の季節で決めるため、「土地の天気」の季節の雨が加わると季節の変化が二重になります。また、雨の数値と季節の通知はオフになります。</LocalWeather_IncompatibleSeasonalWeather>

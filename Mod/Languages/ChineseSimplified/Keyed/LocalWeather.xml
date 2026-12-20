@@ -78,8 +78,11 @@
   <LocalWeather_IncidentStrength>当地的热浪与寒流</LocalWeather_IncidentStrength>
   <LocalWeather_IncidentStrengthTip>在热带和近海地区，热浪、寒流和火山冬天较为温和；在高纬度的内陆深处，则可能比平常更强。发生的频率和持续时间不变。</LocalWeather_IncidentStrengthTip>
   <LocalWeather_Swells>异常涌浪</LocalWeather_Swells>
+  <LocalWeather_SwellsTip>沿海出现异常涌浪。</LocalWeather_SwellsTip>
   <LocalWeather_Cirrus>高空卷云</LocalWeather_Cirrus>
+  <LocalWeather_CirrusTip>高空卷云横贯天际。</LocalWeather_CirrusTip>
   <LocalWeather_RedSunset>赤红晚霞</LocalWeather_RedSunset>
+  <LocalWeather_RedSunsetTip>赤红的晚霞为殖民地笼上一层不祥的光芒。</LocalWeather_RedSunsetTip>
   <LocalWeather_StrongTyphoon>强台风</LocalWeather_StrongTyphoon>
   <LocalWeather_WeakTyphoon>弱台风</LocalWeather_WeakTyphoon>
   <LocalWeather_HoursLeft>{0}小时</LocalWeather_HoursLeft>
@@ -180,7 +183,7 @@
   <LocalWeather_SeasonNotices>显示雨季和旱季通知</LocalWeather_SeasonNotices>
   <LocalWeather_SeasonNoticesTip>殖民地进入明显多雨或少雨的半年时通知我。需要开启季节性降雨。</LocalWeather_SeasonNoticesTip>
   <LocalWeather_TypicalRain>通常的降雨时间</LocalWeather_TypicalRain>
-  <LocalWeather_AnnualRainRange>全年范围：{0}–{1}%的时间（模拟年份的中间80%）</LocalWeather_AnnualRainRange>
+  <LocalWeather_AnnualRainRange>大多数年份：{0}–{1}%的时间</LocalWeather_AnnualRainRange>
   <LocalWeather_AnnualRain>（全年平均{0}%）</LocalWeather_AnnualRain>
   <LocalWeather_RainTime>{0}% · {1}天</LocalWeather_RainTime>
   <LocalWeather_Wetter>（较多雨）</LocalWeather_Wetter>
@@ -199,12 +202,15 @@
   <LocalWeather_RainLimits>降雨天数表示15天内下雨的总时间，不包括降雪。估算不包括前八天，也不包括干旱等事件。发生大火时，实际降雨几率可能高于所示数值。</LocalWeather_RainLimits>
   <LocalWeather_WetStart>{0}进入多雨半年。</LocalWeather_WetStart>
   <LocalWeather_DryStart>{0}进入少雨半年。</LocalWeather_DryStart>
-  <LocalWeather_WetChange>{0}进入雨季。通常有{1}%的时间在下雨，高于之前的{2}%。</LocalWeather_WetChange>
-  <LocalWeather_DryChange>{0}进入旱季。通常有{1}%的时间在下雨，低于之前的{2}%。</LocalWeather_DryChange>
+  <LocalWeather_WetChange>{0}进入雨季。雨季下雨的时间通常是旱季的{1}。</LocalWeather_WetChange>
+  <LocalWeather_DryChange>{0}进入旱季。雨季下雨的时间通常是旱季的{1}。</LocalWeather_DryChange>
+  <LocalWeather_RainTimes>约{0}倍</LocalWeather_RainTimes>
+  <LocalWeather_RainTwice>约两倍</LocalWeather_RainTwice>
+  <LocalWeather_RainManyTimes>{0}倍以上</LocalWeather_RainManyTimes>
   <LocalWeather_WetLetter>雨季</LocalWeather_WetLetter>
   <LocalWeather_DryLetter>旱季</LocalWeather_DryLetter>
-  <LocalWeather_WetLetterMore>在接下来约半年里，这里会比平常更容易下雨。这些是典型数值：实际天气会有变化，干旱等事件也可能取代它们。</LocalWeather_WetLetterMore>
-  <LocalWeather_DryLetterMore>在接下来约半年里，这里会比平常更少下雨。这些是典型数值：实际天气会有变化，干旱等事件也可能取代它们。</LocalWeather_DryLetterMore>
+  <LocalWeather_WetLetterMore>接下来约半年，雨水可能较多。实际天气会有变化，干旱等事件也会带来影响。</LocalWeather_WetLetterMore>
+  <LocalWeather_DryLetterMore>接下来约半年，雨水可能较少。实际天气会有变化，干旱等事件也会带来影响。</LocalWeather_DryLetterMore>
   <LocalWeather_Tab>天气</LocalWeather_Tab>
   <LocalWeather_Pin>固定地点</LocalWeather_Pin>
   <LocalWeather_Clear>取消固定</LocalWeather_Clear>
@@ -220,14 +226,14 @@
   <LocalWeather_Day>白天</LocalWeather_Day>
   <LocalWeather_Night>夜晚</LocalWeather_Night>
   <LocalWeather_RainShare>雨</LocalWeather_RainShare>
-  <LocalWeather_RangeExplanation>金色条表示在没有事件的20年采样中，最低和最高的温度。浅色两端表示单次热浪、寒流或火山冬天还能使温度偏离多远。这些估算不提供日期或几率。多个事件重叠时，温度可能偏离更远。</LocalWeather_RangeExplanation>
+  <LocalWeather_RangeExplanation>金色条表示平常天气下的最低和最高温度。浅色两端表示异常天气事件还能使温度偏离多远。这些只是估算，实际事件可能使温度偏离更远。</LocalWeather_RangeExplanation>
   <LocalWeather_SnowShare>雪</LocalWeather_SnowShare>
   <LocalWeather_ChartTip>蓝色表示下雨的时间。灰色表示下雪的时间，包括暴雪。整条表示下雨或下雪的总时间。折线表示当地时间06:00至18:00以及夜间的平均温度。浅色网格线标示冰点。</LocalWeather_ChartTip>
   <LocalWeather_ChartStorms>较深的部分表示区域风暴带来的额外雨雪。风暴也可能取代其他降水。</LocalWeather_ChartStorms>
   <LocalWeather_ChartMissing>问号表示无法估算雨雪。</LocalWeather_ChartMissing>
   <LocalWeather_ChartShares>雨{0} · 雪{1} · 合计{2}</LocalWeather_ChartShares>
   <LocalWeather_ChartOrdinary>不计风暴：雨{0} · 雪{1}</LocalWeather_ChartOrdinary>
-  <LocalWeather_ChartRange>在模拟年份的中间80%里，降雨时间占{0}%至{1}%。</LocalWeather_ChartRange>
+  <LocalWeather_ChartRange>在大多数年份，{0}%至{1}%的时间会下雨。</LocalWeather_ChartRange>
   <LocalWeather_IncompatibleTitle>一方天气：不兼容的模组</LocalWeather_IncompatibleTitle>
   <LocalWeather_IncompatibleAtmosphereOverhaul>与{0}不兼容。它使用自己的风和雨，因此一方天气的降雨几率、“天气”标签页的预报和季节通知会与地图上的天气不符。</LocalWeather_IncompatibleAtmosphereOverhaul>
   <LocalWeather_IncompatibleSeasonalWeather>与{0}不兼容。它按日历季节设定每个生物群落的天气，因此一方天气的季节性降雨会再叠加一层季节变化，降雨数值和季节通知也会关闭。</LocalWeather_IncompatibleSeasonalWeather>
