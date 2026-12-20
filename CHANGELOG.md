@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 20 December 2026 · [Investigated both failed runs](IMPLEMENTATION_PLAN.md#deferred-failure-investigation). The coastal test now waits for map preparation before advancing time. It passed with Weather Reimagined and all four tornado sounds initialized. The two-colony passage still fails when RimWorld checks a cached Anomaly pawn after map removal. No gameplay changes.
+
+- 20 December 2026 · [Windowed checks after the open-sea change](IMPLEMENTATION_PLAN.md#deferred-live-4d8d81e). Fixed the coast test to check both dry endings and a shrinking eye over trailing rain. Gameplay is unchanged. Ten of eleven named all-DLC scenarios and the separate Earth-like map passed, including forecast reload. Reviewed the starting forecast and in-play Weather tab in English, Simplified Chinese and Japanese at 100%, 125% and 150%. Verified an overhead landing, controlled first-week hazards, alert cycling and filter choices. The two-colony passage and Weather Reimagined runs failed on game errors. Performance and platform checks remain open.
+
 - 20 December 2026 · [Fixes after Antigravity's review of the landing typhoons](IMPLEMENTATION_PLAN.md#fixes-landing-typhoons): in the first 8 days, a typhoon that misses the landing site now brings its weather to every other place under its stripes, including a second colony. The Weather tab no longer announces a typhoon that has already cleared. Release builds, climate checks and the landing scenario passed.
 
 - 20 December 2026 · Typhoons now form only over [wide, deep sea](docs/TYPHOON_OUTLOOK.md#open-sea), with 300 km of open water on every side, instead of in straits, bays and narrow seas. Full planets get about 10–15% more, while coasts on narrow seas get fewer. The Weather tab stays silent when no typhoon is coming, and player text no longer mentions the first 8 days. Release builds, climate checks and two windowed in-game scenarios passed.

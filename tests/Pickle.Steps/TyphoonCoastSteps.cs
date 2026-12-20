@@ -28,9 +28,13 @@ public static partial class StormScheduleSteps
         Current.Game.CurrentMap = Land(Coast, RiverMapSize);
     }
 
-    [Then("the site seven forecast and resumed rain agree with the river colony", TimeoutSeconds = 300)]
+    [Then("the coastal forecast and resumed rain agree with the river colony", TimeoutSeconds = 300)]
     public static async Task CheckCoastForecast(PickleContext ctx)
     {
+        if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
+        // Map-generation postfixes can queue work that pauses normal play and defers
+        // tornado sound setup. Our direct DoSingleTick calls bypass that pause.
+        await ctx.WaitUntil(() => !LongEventHandler.AnyEventNowOrWaiting, 120f);
         if (!UnityData.IsInMainThread) await ctx.WaitFrames(1);
         NoIncidents();
         var map = MapAt(Coast);
@@ -59,16 +63,32 @@ public static partial class StormScheduleSteps
         var natural = passes.First();
         long during = natural.Arrival + Hour;
         ctx.Assert(TileTyphoons.Footprint(during, 0).Any(t => t.Tile == Coast && t.Here), "No coastal stripe");
-        var track = TileTyphoons.Track(natural.Id, natural.Formed)!;
-        long last = track.EndTick - 1;
-        var centre = track.CentreAt(last)!.Value;
-        var tail = track.Project(centre.Longitude, centre.Belt, 0)!.Value.Rain.End;
-        float Radius(long tick) => TileTyphoons.Centres(tick)
-            .Where(c => Math.Abs(c.LongLat.x - centre.Longitude) < .001 && c.Strength == (float)centre.Strength)
-            .Select(c => c.Eye).FirstOrDefault();
-        float open = Radius(last), closing = Radius((last + tail) / 2), closed = Radius(tail);
-        Log.Message($"[Coast] natural {natural.Id} stripe at {during}, eye {open}/{closing}/{closed}");
-        ctx.Assert(open > closing && closing > 0 && closed == 0, "Trailing eye did not close");
+        // A centre can outlive its rain (Spent < Weakest). Check the first stripe
+        // above independently, then require a real trailing band for the closing eye.
+        bool checkedTail = false;
+        foreach (var passAtCoast in passes)
+        {
+            var track = TileTyphoons.Track(passAtCoast.Id, passAtCoast.Formed)!;
+            long last = track.EndTick - 1;
+            var centre = track.CentreAt(last) ?? throw new InvalidOperationException($"No final centre for {track.Id}");
+            float Radius(long tick) => TileTyphoons.Centres(tick)
+                .Where(c => Math.Abs(c.LongLat.x - centre.Longitude) < .001 && c.Strength == (float)centre.Strength)
+                .Select(c => c.Eye).FirstOrDefault();
+            if (track.Project(centre.Longitude, centre.Belt, 0) is not { } final)
+            {
+                Log.Message($"[Coast] {track.Id} ends without rain at strength {centre.Strength}");
+                ctx.Assert(centre.Strength < TyphoonSchedule.Weakest && Radius(last + 1) == 0,
+                    "A dry centre should disappear at the end of its track");
+                continue;
+            }
+            long tail = final.Rain.End;
+            float open = Radius(last), closing = Radius((last + tail) / 2), closed = Radius(tail);
+            Log.Message($"[Coast] stripe {natural.Id} at {during}, trailing eye {track.Id} {open}/{closing}/{closed}");
+            ctx.Assert(open > closing && closing > 0 && closed == 0, "Trailing eye did not close");
+            checkedTail = true;
+            break;
+        }
+        ctx.Require(checkedTail, "No coastal storm with trailing rain");
         var other = new Harmony(HarmonyId + ".coast");
         var next = AccessTools.DeclaredMethod(typeof(WeatherDecider), "StartNextWeather");
         other.Patch(next, postfix: new HarmonyMethod(typeof(StormScheduleSteps), nameof(OtherOwner)));
@@ -85,7 +105,7 @@ public static partial class StormScheduleSteps
         long start = pass.Rain.CoreStart;
         SetAbs(start - 3);
         Ordinary(map, "Clear", 5000);
-        ctx.Require(RiverFlood.CanStart(map), "Site 7 has no open river bank");
+        ctx.Require(RiverFlood.CanStart(map), "The coast has no open river bank");
         var rain = Def("TorrentialRain");
         int Letters() => Find.Archive.ArchivablesListForReading.OfType<Letter>().Count(l =>
             l.Label.RawText == rain.letterLabel && l.arrivalTick >= start - GameOffset);
