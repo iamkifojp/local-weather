@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 20 December 2026 · [Staged the fifth hidden Workshop update](IMPLEMENTATION_PLAN.md#hidden-5-staged), the first named Local Weather. The package now includes the licence and a notice with the source link. Release build passed. Not uploaded yet.
+
 - 20 December 2026 · [Investigated both failed runs](IMPLEMENTATION_PLAN.md#deferred-failure-investigation). The coastal test now waits for map preparation before advancing time. It passed with Weather Reimagined and all four tornado sounds initialized. The two-colony passage still fails when RimWorld checks a cached Anomaly pawn after map removal. No gameplay changes.
 
 - 20 December 2026 · [Windowed checks after the open-sea change](IMPLEMENTATION_PLAN.md#deferred-live-4d8d81e). Fixed the coast test to check both dry endings and a shrinking eye over trailing rain. Gameplay is unchanged. Ten of eleven named all-DLC scenarios and the separate Earth-like map passed, including forecast reload. Reviewed the starting forecast and in-play Weather tab in English, Simplified Chinese and Japanese at 100%, 125% and 150%. Verified an overhead landing, controlled first-week hazards, alert cycling and filter choices. The two-colony passage and Weather Reimagined runs failed on game errors. Performance and platform checks remain open.

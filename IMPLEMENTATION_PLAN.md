@@ -5261,6 +5261,16 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 <a id="passage-accepted"></a>
 **Owner decision · 20 December 2026 · two-colony passage accepted as a known test limitation.** Claude compared the recorded verdicts with 27 saved reports and reviewed the coast test change. No new mod bugs found, and no tests run. `@typhoon-passage` still fails its final no-errors step, after every gameplay step passes. The logged stack contains only RimWorld's own code, and Local Weather has no code that handles pawns. The test opens and abandons the same map repeatedly within seconds. Whether normal gravship play can cause the same error is unknown. Expect this scenario to keep failing in later runs, and don't rerun or debug it for this error alone. Any other failure in it still counts. The other [remaining checks](#deferred-live-4d8d81e) stay open. This is not release approval.
 
+<a id="hidden-5-staged"></a>
+**Hidden test upload 5 · staged, not uploaded · 20 December 2026 · Claude.** Built from `128c583` for the existing hidden Workshop item [3855699905](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905). First upload under the name Local Weather and the new package ID. Includes `LICENSE` and a new `NOTICE.txt` with the source link.
+- **Package:** `.local/release-stage/hidden-128c583/LocalWeather`, 780 KB, runtime files only. `LocalWeather.dll` SHA-256 is `d26ea520ac11352d4c053da1e86a68e603bc6e3720b5c65145abff995efa0b0f`.
+- **Checks:** Release build with 0 warnings and 0 errors, and all XML parses. Runtime code, text and textures match `4d8d81e`, which had the [in-game checks](#deferred-live-4d8d81e). The package itself was not started in game. It has no `Preview.png` yet.
+- **RimWorld's `Mods/PlanetsmithLocalWeather` link now points to this package.** Until it points back to `Mod/`, local test runs load the staged copy without Pickle features.
+- **After the owner uploads:** check Steam shows the update, point the link back to `Mod/`, tag `v1.0.0-hidden.5` and record the result.
+- **Before the item goes public:** the GitHub repository is still private, so the source link doesn't work for anyone else yet.
+
+**Showcase plan.** `docs/SHOWCASE_PLAN.md` on the `showcase-capture` branch covers the video, animated preview, description GIFs and gallery.
+
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
 
