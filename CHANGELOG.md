@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 20 December 2026 · Added [Simplified Chinese and Japanese](IMPLEMENTATION_PLAN.md#task-13--translation-and-final-release-pending) for all player-facing text, with Steam descriptions in both languages. The mod is called 一方天气 in Chinese and 土地の天気 in Japanese. XML, key and placeholder checks passed. Not yet seen in game.
+
 - 20 December 2026 · The mod is now called [Local Weather](IMPLEMENTATION_PLAN.md#mod-name), described as an addon mod for Planetsmith. Log messages start with `[Local Weather]`. The package ID is now `iamkifojp.localweather`, and the repository is `local-weather`. Settings and the API are unchanged. Turn the mod on again after updating from a hidden test build.
 
 - 20 December 2026 · [Site filter fixes after Antigravity's review](IMPLEMENTATION_PLAN.md#fixes-filters): Landing Tile Filter now offers only weather found on the current planet, and clears old results fully when weather settings change. The in-game check with both mods passed again.

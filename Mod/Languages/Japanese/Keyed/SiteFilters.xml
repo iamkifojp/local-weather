@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Shown inside Rim Embark and Landing Tile Filter. Other choices reuse the Weather tab's names. Two choices must never share a name: Rim Embark would merge them. -->
+  <LocalWeather_FilterTitle>この土地の天気</LocalWeather_FilterTitle>
+  <LocalWeather_FilterWetSummerTip>夏は雨が降りやすくなります。</LocalWeather_FilterWetSummerTip>
+  <LocalWeather_FilterDryWinterTip>冬は雨の少ない時期が長く続きます。</LocalWeather_FilterDryWinterTip>
+  <LocalWeather_FilterSeaWind>海からの風</LocalWeather_FilterSeaWind>
+  <LocalWeather_FilterSeaWindTip>ふだんは海から風が吹きます。</LocalWeather_FilterSeaWindTip>
+  <LocalWeather_FilterWindyBelt>風の強い地帯</LocalWeather_FilterWindyBelt>
+  <LocalWeather_FilterWindyBeltTip>惑星のこの一帯は、風が強い傾向があります。</LocalWeather_FilterWindyBeltTip>
+  <LocalWeather_FilterCalmBelt>風の弱い地帯</LocalWeather_FilterCalmBelt>
+  <LocalWeather_FilterCalmBeltTip>惑星のこの一帯は、風が弱い傾向があります。</LocalWeather_FilterCalmBeltTip>
+  <LocalWeather_FilterSqualls>夏の夕方の暴風雨</LocalWeather_FilterSqualls>
+  <LocalWeather_FilterRareTyphoons>台風（まれ）</LocalWeather_FilterRareTyphoons>
+</LanguageData>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Shown inside Rim Embark and Landing Tile Filter. Other choices reuse the Weather tab's names. Two choices must never share a name: Rim Embark would merge them. -->
+  <LocalWeather_FilterTitle>当地天气</LocalWeather_FilterTitle>
+  <LocalWeather_FilterWetSummerTip>夏季更容易下雨。</LocalWeather_FilterWetSummerTip>
+  <LocalWeather_FilterDryWinterTip>冬季的少雨期会更长。</LocalWeather_FilterDryWinterTip>
+  <LocalWeather_FilterSeaWind>海上来风</LocalWeather_FilterSeaWind>
+  <LocalWeather_FilterSeaWindTip>这里通常吹海上来风。</LocalWeather_FilterSeaWindTip>
+  <LocalWeather_FilterWindyBelt>多风带</LocalWeather_FilterWindyBelt>
+  <LocalWeather_FilterWindyBeltTip>星球的这一带通常多风。</LocalWeather_FilterWindyBeltTip>
+  <LocalWeather_FilterCalmBelt>少风带</LocalWeather_FilterCalmBelt>
+  <LocalWeather_FilterCalmBeltTip>星球的这一带通常风力较弱。</LocalWeather_FilterCalmBeltTip>
+  <LocalWeather_FilterSqualls>夏季傍晚的暴风雨</LocalWeather_FilterSqualls>
+  <LocalWeather_FilterRareTyphoons>有台风，但很少见</LocalWeather_FilterRareTyphoons>
+</LanguageData>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LocalWeather_PanelCoast>海岸</LocalWeather_PanelCoast>
+  <LocalWeather_PanelRange>範囲</LocalWeather_PanelRange>
+  <LocalWeather_PanelUsual>通常の量</LocalWeather_PanelUsual>
+  <LocalWeather_PanelExtra>嵐による追加分</LocalWeather_PanelExtra>
+  <LocalWeather_PanelAcross>{0}～{1}</LocalWeather_PanelAcross>
+  <LocalWeather_PanelBetween>{0}～{1}</LocalWeather_PanelBetween>
+  <LocalWeather_PanelDays>日中の気温</LocalWeather_PanelDays>
+  <LocalWeather_PanelCoolNights>涼しい夜</LocalWeather_PanelCoolNights>
+  <LocalWeather_PanelCooler>約{0}低い</LocalWeather_PanelCooler>
+  <LocalWeather_PanelFreezes>氷点下の寒さ</LocalWeather_PanelFreezes>
+  <LocalWeather_PanelEvenDay>日中でも</LocalWeather_PanelEvenDay>
+  <LocalWeather_PanelHeat>暑い日中</LocalWeather_PanelHeat>
+  <LocalWeather_PanelHotDays>暖かい時期</LocalWeather_PanelHotDays>
+  <LocalWeather_PanelCoolDays>涼しい日中</LocalWeather_PanelCoolDays>
+  <LocalWeather_PanelShortSummer>夏でも</LocalWeather_PanelShortSummer>
+
+  <LocalWeather_PanelRain>雨</LocalWeather_PanelRain>
+  <LocalWeather_PanelRare>ごくまれ</LocalWeather_PanelRare>
+  <LocalWeather_PanelFifth>約5分の1の時間</LocalWeather_PanelFifth>
+  <LocalWeather_PanelQuarter>約4分の1の時間</LocalWeather_PanelQuarter>
+  <LocalWeather_PanelThird>3分の1の時間</LocalWeather_PanelThird>
+  <LocalWeather_PanelPercent>約{0}%の時間</LocalWeather_PanelPercent>
+  <LocalWeather_PanelUnavailable>推定なし</LocalWeather_PanelUnavailable>
+  <LocalWeather_PanelUncertain>年間平均は不確か</LocalWeather_PanelUncertain>
+  <LocalWeather_PanelWetSummer>雨の多い夏</LocalWeather_PanelWetSummer>
+  <LocalWeather_PanelDryWinter>雨の少ない冬</LocalWeather_PanelDryWinter>
+
+  <LocalWeather_PanelWind0>北風</LocalWeather_PanelWind0>
+  <LocalWeather_PanelWind1>北東の風</LocalWeather_PanelWind1>
+  <LocalWeather_PanelWind2>東風</LocalWeather_PanelWind2>
+  <LocalWeather_PanelWind3>南東の風</LocalWeather_PanelWind3>
+  <LocalWeather_PanelWind4>南風</LocalWeather_PanelWind4>
+  <LocalWeather_PanelWind5>南西の風</LocalWeather_PanelWind5>
+  <LocalWeather_PanelWind6>西風</LocalWeather_PanelWind6>
+  <LocalWeather_PanelWind7>北西の風</LocalWeather_PanelWind7>
+  <LocalWeather_PanelPrevailing>いつもの風向き</LocalWeather_PanelPrevailing>
+  <LocalWeather_PanelLand>陸から</LocalWeather_PanelLand>
+  <LocalWeather_PanelOffSea>海から</LocalWeather_PanelOffSea>
+  <LocalWeather_PanelSummerWind>夏の風</LocalWeather_PanelSummerWind>
+  <LocalWeather_PanelWinterWind>冬の風</LocalWeather_PanelWinterWind>
+  <LocalWeather_PanelStronger>やや強め</LocalWeather_PanelStronger>
+
+  <LocalWeather_PanelLongRain>長雨</LocalWeather_PanelLongRain>
+  <LocalWeather_PanelSeaRain>海から来ることがある</LocalWeather_PanelSeaRain>
+  <LocalWeather_PanelPassingFronts>前線の通過による</LocalWeather_PanelPassingFronts>
+  <LocalWeather_PanelHeavySnow>大雪</LocalWeather_PanelHeavySnow>
+  <LocalWeather_PanelColdMonths>寒い時期</LocalWeather_PanelColdMonths>
+  <LocalWeather_PanelThunder>暴風雨</LocalWeather_PanelThunder>
+  <LocalWeather_PanelAllYear>一年中、午後に</LocalWeather_PanelAllYear>
+  <LocalWeather_PanelHumid>湿った午後に</LocalWeather_PanelHumid>
+  <LocalWeather_PanelTyphoons>台風</LocalWeather_PanelTyphoons>
+  <LocalWeather_PanelTyphoonSeason>主に夏と秋</LocalWeather_PanelTyphoonSeason>
+  <LocalWeather_PanelTyphoonRare>ここではまれ</LocalWeather_PanelTyphoonRare>
+  <LocalWeather_PanelWarmSeas>暖かい海から</LocalWeather_PanelWarmSeas>
+  <LocalWeather_PanelBlizzards>吹雪</LocalWeather_PanelBlizzards>
+  <LocalWeather_PanelWinterRisk>冬に起こりうる</LocalWeather_PanelWinterRisk>
+  <LocalWeather_PanelMonsoon>モンスーンの雨</LocalWeather_PanelMonsoon>
+  <LocalWeather_PanelDaysOfRain>何日も続くことがある</LocalWeather_PanelDaysOfRain>
+  <LocalWeather_PanelDust>砂嵐</LocalWeather_PanelDust>
+  <LocalWeather_PanelBlowIn>風に乗って来ることがある</LocalWeather_PanelBlowIn>
+  <LocalWeather_PanelLightning>雷</LocalWeather_PanelLightning>
+  <LocalWeather_PanelFires>火災の原因になりうる</LocalWeather_PanelFires>
+  <LocalWeather_PanelSnow>降雪</LocalWeather_PanelSnow>
+  <LocalWeather_PanelColdWeather>寒いときに</LocalWeather_PanelColdWeather>
+  <LocalWeather_PanelEvenings>夏の夕方に</LocalWeather_PanelEvenings>
+  <LocalWeather_PanelClear>晴れ続き</LocalWeather_PanelClear>
+  <LocalWeather_PanelClearSpells>何日も続くことがある</LocalWeather_PanelClearSpells>
+</LanguageData>

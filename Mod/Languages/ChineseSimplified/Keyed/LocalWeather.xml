@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LocalWeather_SettingsNote>这些设置适用于所有存档。降雨和起雾几率会在下次选择天气时更新。室外温度会在下次温度刷新时更新。风暴选项立即生效。重新载入地图后，牧草生长估算才会更新。</LocalWeather_SettingsNote>
+  <LocalWeather_Preset>预设（{0}）</LocalWeather_Preset>
+  <LocalWeather_PresetBalanced>平衡</LocalWeather_PresetBalanced>
+  <LocalWeather_PresetGentle>温和</LocalWeather_PresetGentle>
+  <LocalWeather_PresetRealistic>写实</LocalWeather_PresetRealistic>
+  <LocalWeather_PresetExtreme>极端</LocalWeather_PresetExtreme>
+  <LocalWeather_PresetApiOnly>仅 API</LocalWeather_PresetApiOnly>
+  <LocalWeather_PresetCustom>自定义</LocalWeather_PresetCustom>
+  <LocalWeather_PresetBalancedTip>使用标准的当地降雨、雾和昼夜温度设置。</LocalWeather_PresetBalancedTip>
+  <LocalWeather_PresetGentleTip>降雨几率、起雾几率和昼夜温度的变化较小。</LocalWeather_PresetGentleTip>
+  <LocalWeather_PresetRealisticTip>季节性降雨、沿海的雾和昼夜温差的变化比“平衡”更强。</LocalWeather_PresetRealisticTip>
+  <LocalWeather_PresetExtremeTip>将季节性降雨、沿海的雾和昼夜温差推向极端。干燥内陆白天更热，夜间霜冻更重。</LocalWeather_PresetExtremeTip>
+  <LocalWeather_PresetApiOnlyTip>关闭玩法改动、风暴和面向玩家的天气信息。其他模组仍可读取当地气候。</LocalWeather_PresetApiOnlyTip>
+  <LocalWeather_ResetAll>全部重置为“平衡”</LocalWeather_ResetAll>
+  <LocalWeather_ResetRain>重置季节性降雨</LocalWeather_ResetRain>
+  <LocalWeather_ResetFog>重置沿海的雾</LocalWeather_ResetFog>
+  <LocalWeather_ResetTemperature>重置昼夜温度</LocalWeather_ResetTemperature>
+  <LocalWeather_ResetProtections>重置天气保护</LocalWeather_ResetProtections>
+  <LocalWeather_ResetDisplay>重置显示</LocalWeather_ResetDisplay>
+  <LocalWeather_ShowAdvanced>显示高级设定</LocalWeather_ShowAdvanced>
+  <LocalWeather_HideAdvanced>隐藏高级设定</LocalWeather_HideAdvanced>
+  <LocalWeather_Protections>天气保护</LocalWeather_Protections>
+  <LocalWeather_Display>天气显示</LocalWeather_Display>
+  <LocalWeather_Value>{0}（{1}）</LocalWeather_Value>
+  <LocalWeather_RainContrast>季节反差</LocalWeather_RainContrast>
+  <LocalWeather_RainContrastTip>调整季风对全年降雨几率的影响强度。设为零时，降雨几率保持平常数值。</LocalWeather_RainContrastTip>
+  <LocalWeather_RainMin>最低降雨倍率</LocalWeather_RainMin>
+  <LocalWeather_RainMinTip>旱季时，降雨权重最低可降至游戏平常数值的多少倍。</LocalWeather_RainMinTip>
+  <LocalWeather_RainMax>最高降雨倍率</LocalWeather_RainMax>
+  <LocalWeather_RainMaxTip>雨季时，降雨权重最高可升至游戏平常数值的多少倍。</LocalWeather_RainMaxTip>
+  <LocalWeather_FogBoost>最大起雾增幅</LocalWeather_FogBoost>
+  <LocalWeather_FogBoostTip>在受冷洋流影响的海岸，游戏的起雾权重最多可提高的百分比。</LocalWeather_FogBoostTip>
+  <LocalWeather_SwingIntensity>昼夜温差强度</LocalWeather_SwingIntensity>
+  <LocalWeather_SwingIntensityTip>当地气候对正常昼夜温差的影响强度。设为零时，保持平常的温差。</LocalWeather_SwingIntensityTip>
+  <LocalWeather_SwingMin>最低昼夜温差倍率</LocalWeather_SwingMin>
+  <LocalWeather_SwingMinTip>当地气候最低可将昼夜温差降至平常的多少倍。</LocalWeather_SwingMinTip>
+  <LocalWeather_SwingMax>最高昼夜温差倍率</LocalWeather_SwingMax>
+  <LocalWeather_SwingMaxTip>当地气候最高可将昼夜温差升至平常的多少倍。</LocalWeather_SwingMaxTip>
+  <LocalWeather_Diagnostics>显示开发者诊断信息</LocalWeather_Diagnostics>
+  <LocalWeather_DiagnosticsTip>开启开发者模式时，显示气候数据、当前系数和天气几率日志操作。</LocalWeather_DiagnosticsTip>
+  <LocalWeather_SeasonalRain>季节性降雨</LocalWeather_SeasonalRain>
+  <LocalWeather_SeasonalRainTip>在 Planetsmith 的季风带来部分年降雨的地区，夏季更容易下雨，冬季较少下雨。</LocalWeather_SeasonalRainTip>
+  <LocalWeather_CoastalFog>沿海的雾</LocalWeather_CoastalFog>
+  <LocalWeather_CoastalFogTip>如果生物群落本身允许起雾，受冷洋流影响的海岸更容易起雾。</LocalWeather_CoastalFogTip>
+  <LocalWeather_DailyTemperature>当地昼夜温度</LocalWeather_DailyTemperature>
+  <LocalWeather_DailyTemperatureTip>海岸和潮湿地区的昼夜变化较小。远离海洋的干燥地区白天更暖，夜晚更冷。日平均和月平均温度保持不变。</LocalWeather_DailyTemperatureTip>
+  <LocalWeather_WildlifeTemperature>为野生动物检查室外温度</LocalWeather_WildlifeTemperature>
+  <LocalWeather_WildlifeTemperatureTip>生成地图或野生动物到来时，只选择能安全承受当前室外温度的物种。已有的动物，以及由任务或模组直接放置的动物不受影响。“仅 API”模式会忽略此设置。</LocalWeather_WildlifeTemperatureTip>
+  <LocalWeather_RegionalWind>区域风力</LocalWeather_RegionalWind>
+  <LocalWeather_RegionalWindTip>风力发电机获得的风力强弱取决于地点：所处风带、上风向是否有开阔海面，以及季风季节。关闭时保持游戏的正常风力。预设和重置不会开启此选项。“仅 API”会始终将其关闭。</LocalWeather_RegionalWindTip>
+  <LocalWeather_WindStrength>区域风力强度</LocalWeather_WindStrength>
+  <LocalWeather_WindStrengthTip>一个地点的风力与游戏正常风力的最大差距。“温和”为5%，“平衡”为10%，“写实”为20%，“极端”为30%。设为10%时，风力发电机的全年发电量与正常风力相比，最多约增减10%。</LocalWeather_WindStrengthTip>
+  <LocalWeather_ResetWind>重置区域风力</LocalWeather_ResetWind>
+  <LocalWeather_RegionalStorms>区域风暴</LocalWeather_RegionalStorms>
+  <LocalWeather_RegionalStormsTip>风暴取决于当地气候：热带暴风雨、季风雨、降雨锋面、暴雪、飑线、沙暴和长时间的连续晴天。每个地方都有自己的风暴季节。关闭此选项后，地图上现有的天气交由游戏处理，并照常结束。
+
+要获得完整的气候，请生成100%的星球。海洋更多、南北半球都有陆地的星球，风暴地带的种类更多，你可以乘逆重飞船前往。较大的星球可能影响性能。</LocalWeather_RegionalStormsTip>
+  <LocalWeather_Typhoons>台风</LocalWeather_Typhoons>
+  <LocalWeather_TyphoonsTip>台风在暖海上形成，横越星球，带来狂风和暴雨，有时还会出现平静的台风眼。世界地图上的粉色条纹显示台风的当前位置和未来几小时的位置。新殖民地在前8天内不会遇到台风。</LocalWeather_TyphoonsTip>
+  <LocalWeather_Tornadoes>龙卷风</LocalWeather_Tornadoes>
+  <LocalWeather_TornadoesTip>台风和内陆的强烈飑线可能带来龙卷风，掀掉屋顶、毁坏建筑。龙卷风会避开山地。每场风暴的第一个龙卷风出现时，会发出一次警告。关闭此选项后不再产生新的龙卷风，地图上已有的会随风暴一起消失。</LocalWeather_TornadoesTip>
+  <LocalWeather_StormFloods>风暴引发的河流洪水</LocalWeather_StormFloods>
+  <LocalWeather_StormFloodsTip>强烈风暴可能使殖民地地图上的河流泛滥。需要 Odyssey。</LocalWeather_StormFloodsTip>
+  <LocalWeather_StormWind>风暴风力</LocalWeather_StormWind>
+  <LocalWeather_StormWindTip>风暴时风力增至狂风，平静期则减弱。风力发电机会随之变化。</LocalWeather_StormWindTip>
+  <LocalWeather_StormColours>风暴色彩</LocalWeather_StormColours>
+  <LocalWeather_StormColoursTip>根据每种风暴为天空着色，并添加薄雾、沙尘、雪和雨。这只改变风暴的外观。</LocalWeather_StormColoursTip>
+  <LocalWeather_StormDimming>更昏暗的风暴</LocalWeather_StormDimming>
+  <LocalWeather_StormDimmingTip>风暴遮挡日光，因此太阳能板发电减少，室外也会变暗。</LocalWeather_StormDimmingTip>
+  <LocalWeather_HeavyThunderRain>更猛烈的暴风雨雨势</LocalWeather_HeavyThunderRain>
+  <LocalWeather_HeavyThunderRainTip>暴风雨的雨势在视觉和声音上更猛烈。实际雨量不变。</LocalWeather_HeavyThunderRainTip>
+  <LocalWeather_FloodSeasons>当地洪水季</LocalWeather_FloodSeasons>
+  <LocalWeather_FloodSeasonsTip>游戏中随机发生的河流洪水，会出现在当地河水上涨的季节，而不再只在春季。需要 Odyssey。</LocalWeather_FloodSeasonsTip>
+  <LocalWeather_TemperatureVariation>当地温度的逐日变化</LocalWeather_TemperatureVariation>
+  <LocalWeather_TemperatureVariationTip>热带和近海地区的温度较稳定，高纬度的内陆深处则逐日变化更大。季节平均值和生长期保持不变。</LocalWeather_TemperatureVariationTip>
+  <LocalWeather_IncidentStrength>当地的热浪与寒流</LocalWeather_IncidentStrength>
+  <LocalWeather_IncidentStrengthTip>在热带和近海地区，热浪、寒流和火山冬天较为温和；在高纬度的内陆深处，则可能比平常更强。发生的频率和持续时间不变。</LocalWeather_IncidentStrengthTip>
+  <LocalWeather_Swells>异常涌浪</LocalWeather_Swells>
+  <LocalWeather_Cirrus>高空卷云</LocalWeather_Cirrus>
+  <LocalWeather_RedSunset>赤红晚霞</LocalWeather_RedSunset>
+  <LocalWeather_StrongTyphoon>强台风</LocalWeather_StrongTyphoon>
+  <LocalWeather_WeakTyphoon>弱台风</LocalWeather_WeakTyphoon>
+  <LocalWeather_HoursLeft>{0}小时</LocalWeather_HoursLeft>
+  <LocalWeather_UnderHour>不到1小时</LocalWeather_UnderHour>
+  <LocalWeather_TyphoonCountdown>{0}\n{1} · {2}</LocalWeather_TyphoonCountdown>
+  <LocalWeather_WarningBands>外围雨带过境时，预计有雨和阵风。</LocalWeather_WarningBands>
+  <LocalWeather_WarningCore>预计将有大雨和狂风。请在风暴到来前将人和动物转移到室内。</LocalWeather_WarningCore>
+  <LocalWeather_WarningEye>预计将有大雨和狂风。台风眼经过时虽然平静，也请留在室内。强风还会再次来袭。</LocalWeather_WarningEye>
+  <LocalWeather_StormClimate>季节天气</LocalWeather_StormClimate>
+  <LocalWeather_StormUnknown>没有可用的区域风暴数据。</LocalWeather_StormUnknown>
+  <LocalWeather_ThunderYear>全年炎热潮湿的午后都可能出现暴风雨。</LocalWeather_ThunderYear>
+  <LocalWeather_ThunderWarm>温暖潮湿的午后可能形成暴风雨。</LocalWeather_ThunderWarm>
+  <LocalWeather_MonsoonSeason>雨季的季风雨可能持续数日。</LocalWeather_MonsoonSeason>
+  <LocalWeather_MarineFronts>海上吹来的风可能带来长时间降雨。</LocalWeather_MarineFronts>
+  <LocalWeather_LandFronts>过境锋面可能带来长时间降雨。</LocalWeather_LandFronts>
+  <LocalWeather_SnowCoast>天冷时，海上吹来的风可能带来降雪。</LocalWeather_SnowCoast>
+  <LocalWeather_InlandSnow>较冷的月份可能下大雪。</LocalWeather_InlandSnow>
+  <LocalWeather_InlandBlizzard>冬季风暴可能带来大雪，有时最终会变成暴雪。</LocalWeather_InlandBlizzard>
+  <LocalWeather_SummerSqualls>夏季傍晚可能出现飑线，带来暴风雨。</LocalWeather_SummerSqualls>
+  <LocalWeather_LightningFires>炎热天气里，旱天雷可能引发火灾。</LocalWeather_LightningFires>
+  <LocalWeather_DesertWind>沙漠吹来的风可能带来沙暴。</LocalWeather_DesertWind>
+  <LocalWeather_ClearSpells>这里位于雨影区，容易出现长时间的连续晴天。</LocalWeather_ClearSpells>
+  <LocalWeather_WarmSeas>来自暖海的台风可能到达这里。</LocalWeather_WarmSeas>
+  <LocalWeather_RareTyphoons>台风很少到达这里。</LocalWeather_RareTyphoons>
+  <LocalWeather_LocalOutlook>截至明日的当地天气展望</LocalWeather_LocalOutlook>
+  <LocalWeather_StormBlocked>当地状况正在取代区域预报。</LocalWeather_StormBlocked>
+  <LocalWeather_StormNow>现在 · {0}</LocalWeather_StormNow>
+  <LocalWeather_NoEpisodes>预计不会有新的区域风暴。当地天气仍可能变化。</LocalWeather_NoEpisodes>
+  <LocalWeather_StormDue>预计{1}：{0}。</LocalWeather_StormDue>
+  <LocalWeather_UpcomingThunder>暴风雨</LocalWeather_UpcomingThunder>
+  <LocalWeather_UpcomingSettled>连续晴天</LocalWeather_UpcomingSettled>
+  <LocalWeather_UpcomingMonsoon>季风雨</LocalWeather_UpcomingMonsoon>
+  <LocalWeather_UpcomingMarine>带来雨或雪的沿海锋面</LocalWeather_UpcomingMarine>
+  <LocalWeather_UpcomingLandFront>带来雨或雪的过境锋面</LocalWeather_UpcomingLandFront>
+  <LocalWeather_UpcomingCoastalSnow>沿海降雪或降雨</LocalWeather_UpcomingCoastalSnow>
+  <LocalWeather_UpcomingInlandSnow>大雪</LocalWeather_UpcomingInlandSnow>
+  <LocalWeather_UpcomingSquall>飑线</LocalWeather_UpcomingSquall>
+  <LocalWeather_UpcomingDryLightning>旱天雷</LocalWeather_UpcomingDryLightning>
+  <LocalWeather_UpcomingDust>沙暴</LocalWeather_UpcomingDust>
+  <LocalWeather_TyphoonEyeDue>预计{0}有台风来袭。请留意台风眼，以及随后再次来袭的强风。</LocalWeather_TyphoonEyeDue>
+  <LocalWeather_TyphoonCoreDue>预计{0}有台风来袭，其核心区可能带来暴雨。</LocalWeather_TyphoonCoreDue>
+  <LocalWeather_TyphoonDue>预计{0}有台风的外围雨带过境。</LocalWeather_TyphoonDue>
+  <LocalWeather_PassageOuter>台风的外围雨带正在过境。</LocalWeather_PassageOuter>
+  <LocalWeather_PassageCore>台风核心区正在过境。</LocalWeather_PassageCore>
+  <LocalWeather_PassageEye>台风眼正在过境，强风可能再次来袭。</LocalWeather_PassageEye>
+  <LocalWeather_PassageRear>台风的后部雨带正在过境。</LocalWeather_PassageRear>
+  <LocalWeather_PassageRecovery>台风正在远离。</LocalWeather_PassageRecovery>
+  <LocalWeather_TodayBeforeDawn>今天凌晨</LocalWeather_TodayBeforeDawn>
+  <LocalWeather_TodayMorning>今天上午</LocalWeather_TodayMorning>
+  <LocalWeather_TodayAfternoon>今天下午</LocalWeather_TodayAfternoon>
+  <LocalWeather_TodayEvening>今天晚上</LocalWeather_TodayEvening>
+  <LocalWeather_TomorrowBeforeDawn>明天凌晨</LocalWeather_TomorrowBeforeDawn>
+  <LocalWeather_TomorrowMorning>明天上午</LocalWeather_TomorrowMorning>
+  <LocalWeather_TomorrowAfternoon>明天下午</LocalWeather_TomorrowAfternoon>
+  <LocalWeather_TomorrowEvening>明天晚上</LocalWeather_TomorrowEvening>
+  <LocalWeather_StormsSection>风暴与极端温度</LocalWeather_StormsSection>
+  <LocalWeather_ResetStorms>重置风暴</LocalWeather_ResetStorms>
+  <LocalWeather_TornadoLetter>龙卷风</LocalWeather_TornadoLetter>
+  <LocalWeather_TornadoTyphoon>{0}上空的台风引发了龙卷风。它会掀掉屋顶，毁坏碰到的一切。请让所有人离开它的路径，并远离不坚固的建筑。
+
+在台风最猛烈的阶段过去之前，可能还会出现更多龙卷风，且不再另行警告。</LocalWeather_TornadoTyphoon>
+  <LocalWeather_TornadoSquall>{0}上空的风暴引发了龙卷风。它会掀掉屋顶，毁坏碰到的一切，还可能改变方向。请让所有人离开它的路径，并远离不坚固的建筑。
+
+风暴结束时，它也会消散。</LocalWeather_TornadoSquall>
+  <LocalWeather_Locked>尚不可用</LocalWeather_Locked>
+  <LocalWeather_ProtectLargeFires>大火期间使用正常几率</LocalWeather_ProtectLargeFires>
+  <LocalWeather_ProtectLargeFiresTip>发生大火时，游戏会大幅提高降雨几率。保持开启，可避免旱季削弱这一效果。</LocalWeather_ProtectLargeFiresTip>
+  <LocalWeather_ProtectDroughts>干旱期间使用正常几率</LocalWeather_ProtectDroughts>
+  <LocalWeather_ProtectDroughtsTip>Odyssey 的干旱期间，游戏本来就不会下雨。保持开启，起雾几率也会保持正常。</LocalWeather_ProtectDroughtsTip>
+  <LocalWeather_ShowWeatherPreview>显示着陆点特征和实时天气信息</LocalWeather_ShowWeatherPreview>
+  <LocalWeather_ShowWeatherPreviewTip>在“地形”和“天气”标签页显示当地天气特征，并在游戏中将鼠标悬停在天气名称上时显示季节说明。</LocalWeather_ShowWeatherPreviewTip>
+  <LocalWeather_TileLabel>当地天气</LocalWeather_TileLabel>
+  <LocalWeather_TerrainRain>{0} · {1}%的时间有雨</LocalWeather_TerrainRain>
+  <LocalWeather_TerrainLine>当地天气：{0}</LocalWeather_TerrainLine>
+  <LocalWeather_TraitLargerSwing>白天更热，夜晚更冷</LocalWeather_TraitLargerSwing>
+  <LocalWeather_TraitSmallerSwing>白天更凉，夜晚更温和</LocalWeather_TraitSmallerSwing>
+  <LocalWeather_TraitNeutral>这里几乎没有当地变化</LocalWeather_TraitNeutral>
+  <LocalWeather_TraitStrongSeasonal>夏季雨水充沛，冬季少雨</LocalWeather_TraitStrongSeasonal>
+  <LocalWeather_TraitStrongSeasonalTip>夏季更容易下雨。冬季的少雨期会更长。</LocalWeather_TraitStrongSeasonalTip>
+  <LocalWeather_TraitModerateSeasonal>夏季多雨，冬季少雨</LocalWeather_TraitModerateSeasonal>
+  <LocalWeather_TraitModerateSeasonalTip>夏季较容易下雨，冬季较少下雨。</LocalWeather_TraitModerateSeasonalTip>
+  <LocalWeather_TraitStrongWetSummer>夏季多雨</LocalWeather_TraitStrongWetSummer>
+  <LocalWeather_TraitStrongWetSummerTip>夏季更容易下雨。这里冬季气温在冰点以下，因此降雪不变。</LocalWeather_TraitStrongWetSummerTip>
+  <LocalWeather_TraitModerateWetSummer>夏季多雨</LocalWeather_TraitModerateWetSummer>
+  <LocalWeather_TraitModerateWetSummerTip>夏季较容易下雨。这里冬季气温在冰点以下，因此降雪不变。</LocalWeather_TraitModerateWetSummerTip>
+  <LocalWeather_TraitCoastalFog>沿海的雾</LocalWeather_TraitCoastalFog>
+  <LocalWeather_TraitCoastalFogTip>由于沿岸海水寒冷，这里更常起雾。</LocalWeather_TraitCoastalFogTip>
+  <LocalWeather_TraitCombine>{0} · {1}</LocalWeather_TraitCombine>
+  <LocalWeather_SwingLabel>昼夜温差</LocalWeather_SwingLabel>
+  <LocalWeather_SwingValue>{0}（平常为{1}）</LocalWeather_SwingValue>
+  <LocalWeather_SwingLargerTip>白天比平常更暖，夜晚更冷。平均温度和生长期不变，因此即使从这些数值看足够温暖，夜间仍可能出现霜冻。</LocalWeather_SwingLargerTip>
+  <LocalWeather_SwingSmallerTip>白天比平常更凉，夜晚更温和。平均温度和生长期不变。</LocalWeather_SwingSmallerTip>
+  <LocalWeather_HudTitle>一方天气</LocalWeather_HudTitle>
+  <LocalWeather_LiveRainWetter>雨季：现在更容易下雨。</LocalWeather_LiveRainWetter>
+  <LocalWeather_LiveRainDrier>旱季：现在较少下雨。</LocalWeather_LiveRainDrier>
+  <LocalWeather_LiveRainAverage>季节性降雨：目前接近平均水平。</LocalWeather_LiveRainAverage>
+  <LocalWeather_LiveFog>沿海的雾：这里更常起雾。</LocalWeather_LiveFog>
+  <LocalWeather_SeasonNotices>显示雨季和旱季通知</LocalWeather_SeasonNotices>
+  <LocalWeather_SeasonNoticesTip>殖民地进入明显多雨或少雨的半年时通知我。需要开启季节性降雨。</LocalWeather_SeasonNoticesTip>
+  <LocalWeather_TypicalRain>通常的降雨时间</LocalWeather_TypicalRain>
+  <LocalWeather_AnnualRainRange>全年范围：{0}–{1}%的时间（模拟年份的中间80%）</LocalWeather_AnnualRainRange>
+  <LocalWeather_AnnualRain>（全年平均{0}%）</LocalWeather_AnnualRain>
+  <LocalWeather_RainTime>{0}% · {1}天</LocalWeather_RainTime>
+  <LocalWeather_Wetter>（较多雨）</LocalWeather_Wetter>
+  <LocalWeather_Drier>（较少雨）</LocalWeather_Drier>
+  <LocalWeather_Average>（平均）</LocalWeather_Average>
+  <LocalWeather_UncertainRain>降雨不确定（合适的时段太少）</LocalWeather_UncertainRain>
+  <LocalWeather_RainEvents>事件可能会暂时取代这些数值。</LocalWeather_RainEvents>
+  <LocalWeather_ClimateUnavailable>没有可用的气候数据</LocalWeather_ClimateUnavailable>
+  <LocalWeather_RainClimate>缺少气候或生物群落数据，无法估算降雨。</LocalWeather_RainClimate>
+  <LocalWeather_RainWindy>这里的永久“强风”状况会改变天气几率，因此无法估算降雨。</LocalWeather_RainWindy>
+  <LocalWeather_RainCondition>永久的地图状况可能改变天气几率，因此无法估算降雨。</LocalWeather_RainCondition>
+  <LocalWeather_RainInvalidWeather>某种天气的持续时间无效，无法估算降雨。</LocalWeather_RainInvalidWeather>
+  <LocalWeather_RainSampling>季节采样失败，无法估算降雨。</LocalWeather_RainSampling>
+  <LocalWeather_RainUnavailable>天气或温度调整未能载入，无法估算降雨。</LocalWeather_RainUnavailable>
+  <LocalWeather_RainBlocked>降雨数值已关闭，因为其他模组改变了天气几率：</LocalWeather_RainBlocked>
+  <LocalWeather_RainLimits>降雨天数表示15天内下雨的总时间，不包括降雪。估算不包括前八天，也不包括干旱等事件。发生大火时，实际降雨几率可能高于所示数值。</LocalWeather_RainLimits>
+  <LocalWeather_WetStart>{0}进入多雨半年。</LocalWeather_WetStart>
+  <LocalWeather_DryStart>{0}进入少雨半年。</LocalWeather_DryStart>
+  <LocalWeather_WetChange>{0}进入雨季。通常有{1}%的时间在下雨，高于之前的{2}%。</LocalWeather_WetChange>
+  <LocalWeather_DryChange>{0}进入旱季。通常有{1}%的时间在下雨，低于之前的{2}%。</LocalWeather_DryChange>
+  <LocalWeather_WetLetter>雨季</LocalWeather_WetLetter>
+  <LocalWeather_DryLetter>旱季</LocalWeather_DryLetter>
+  <LocalWeather_WetLetterMore>在接下来约半年里，这里会比平常更容易下雨。这些是典型数值：实际天气会有变化，干旱等事件也可能取代它们。</LocalWeather_WetLetterMore>
+  <LocalWeather_DryLetterMore>在接下来约半年里，这里会比平常更少下雨。这些是典型数值：实际天气会有变化，干旱等事件也可能取代它们。</LocalWeather_DryLetterMore>
+  <LocalWeather_Tab>天气</LocalWeather_Tab>
+  <LocalWeather_Pin>固定地点</LocalWeather_Pin>
+  <LocalWeather_Clear>取消固定</LocalWeather_Clear>
+  <LocalWeather_Selected>已选择</LocalWeather_Selected>
+  <LocalWeather_Pinned>已固定</LocalWeather_Pinned>
+  <LocalWeather_Distinct>雨季和旱季分明</LocalWeather_Distinct>
+  <LocalWeather_Steady>雨季和旱季不分明</LocalWeather_Steady>
+  <LocalWeather_Unknown>雨季和旱季不确定</LocalWeather_Unknown>
+  <LocalWeather_Contrast>多雨半年{0}% · 少雨半年{1}%</LocalWeather_Contrast>
+  <LocalWeather_MoreRain>所选地点的总降雨更多（{0}%对{1}%）。</LocalWeather_MoreRain>
+  <LocalWeather_LessRain>所选地点的总降雨更少（{0}%对{1}%）。</LocalWeather_LessRain>
+  <LocalWeather_SameRain>两个地点的平均降雨时间都约为{0}%。</LocalWeather_SameRain>
+  <LocalWeather_Day>白天</LocalWeather_Day>
+  <LocalWeather_Night>夜晚</LocalWeather_Night>
+  <LocalWeather_RainShare>雨</LocalWeather_RainShare>
+  <LocalWeather_RangeExplanation>金色条表示在没有事件的20年采样中，最低和最高的温度。浅色两端表示单次热浪、寒流或火山冬天还能使温度偏离多远。这些估算不提供日期或几率。多个事件重叠时，温度可能偏离更远。</LocalWeather_RangeExplanation>
+  <LocalWeather_SnowShare>雪</LocalWeather_SnowShare>
+  <LocalWeather_ChartTip>蓝色表示下雨的时间。灰色表示下雪的时间，包括暴雪。整条表示下雨或下雪的总时间。折线表示当地时间06:00至18:00以及夜间的平均温度。浅色网格线标示冰点。</LocalWeather_ChartTip>
+  <LocalWeather_ChartStorms>较深的部分表示区域风暴带来的额外雨雪。风暴也可能取代其他降水。</LocalWeather_ChartStorms>
+  <LocalWeather_ChartMissing>问号表示无法估算雨雪。</LocalWeather_ChartMissing>
+  <LocalWeather_ChartShares>雨{0} · 雪{1} · 合计{2}</LocalWeather_ChartShares>
+  <LocalWeather_ChartOrdinary>不计风暴：雨{0} · 雪{1}</LocalWeather_ChartOrdinary>
+  <LocalWeather_ChartRange>在模拟年份的中间80%里，降雨时间占{0}%至{1}%。</LocalWeather_ChartRange>
+  <LocalWeather_IncompatibleTitle>一方天气：不兼容的模组</LocalWeather_IncompatibleTitle>
+  <LocalWeather_IncompatibleAtmosphereOverhaul>与{0}不兼容。它使用自己的风和雨，因此一方天气的降雨几率、“天气”标签页的预报和季节通知会与地图上的天气不符。</LocalWeather_IncompatibleAtmosphereOverhaul>
+  <LocalWeather_IncompatibleSeasonalWeather>与{0}不兼容。它按日历季节设定每个生物群落的天气，因此一方天气的季节性降雨会再叠加一层季节变化，降雨数值和季节通知也会关闭。</LocalWeather_IncompatibleSeasonalWeather>
+  <LocalWeather_IncompatibleNpsWeatherEffects>与{0}不兼容。它的季节天气会按季节改变每个生物群落的天气，因此一方天气的季节性降雨会再叠加一层季节变化，“天气”标签页的预报也会与地图上的天气不符。</LocalWeather_IncompatibleNpsWeatherEffects>
+  <LocalWeather_IncompatibleDynamicAtmosphere>与{0}不兼容。它会模拟自己的大气和移动的飓风，因此它的风暴和云会与一方天气的区域风暴、风力或“天气”标签页的预报不符。</LocalWeather_IncompatibleDynamicAtmosphere>
+  <LocalWeather_IncompatiblePredictableWeather>与{0}不兼容。它会提前约一周选定天气及其持续时间，因此一方天气的季节性降雨会延迟到来，其风暴也不会出现在那份预报中。</LocalWeather_IncompatiblePredictableWeather>
+  <LocalWeather_IncompatibleAdvice>请关闭一方天气或上列模组。</LocalWeather_IncompatibleAdvice>
+</LanguageData>

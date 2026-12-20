@@ -5077,7 +5077,14 @@ Waiting on Task 11 completion and filter support (see [§5 Delivery sequence](#5
 
 - **Scope:** Add Simplified Chinese (`ChineseSimplified`) and Japanese (`Japanese`) for all player-facing text (keyed strings, letters, tab and settings labels, and About description). Keep developer diagnostics in English.
 - **Prerequisites:** Final English text across all shipped features, Planetsmith's Chinese terms for shared concepts, and official RimWorld terms in both languages.
-- **Name:** [Local Weather](#mod-name) and its “An addon mod for Planetsmith” line. Translate the line and agree the Chinese and Japanese names with the owner.
+- **Name:** [Local Weather](#mod-name) and its “An addon mod for Planetsmith” line. **Owner decision, 20 December 2026:** 一方天气 in Chinese and 土地の天気 in Japanese. A native reader still needs to check the Japanese, and both names need a Workshop search for duplicates before release.
+- **Glossary:** [reviewed by the owner](docs/GLOSSARY.md), 20 December 2026. Squall and "line of thunderstorms" are the same storm in the mod, so both use 飑线 in Chinese and スコールライン in Japanese. The owner chose these proper weather terms as an exception to the wording rule below. Row 82 ("Typical days") was corrected after the review: it labels daytime temperatures, not a number of days.
+- **Translated, 20 December 2026 · Claude:** all 304 entries in [Chinese](Mod/Languages/ChineseSimplified/Keyed) and [Japanese](Mod/Languages/Japanese/Keyed), everything except the wind entries below. The [Chinese](docs/workshop/description.zh-Hans.txt) and [Japanese](docs/workshop/description.ja.txt) descriptions are for the Steam page. `About.xml` stays in English. Update both if the English description changes. All three descriptions, including `About.xml`, now open with "Every place has its own weather.", at the owner's request.
+  - **Evidence:** XML parses. Keys, their order, placeholders and paragraph breaks match the English. The 20 filter names are distinct in each language. `TraitNeutral` has no closing 。 because `RainText.WithRange` trims only an ASCII full stop.
+  - **Stays in English:** the mod's name in the mod list and settings menu, because RimWorld takes both from `About.xml`. Developer diagnostics too.
+  - **Not tested:** nothing was seen in game, so fonts, wrapping and layout are unchecked. No build, because no code changed. The owner has not yet reviewed the full Chinese text, and no native reader has checked the Japanese.
+- **Wording rule, owner decision, 20 December 2026:** where RimWorld already has a word in that language, use it, so players don't mistake game weather for a new feature.
+- **Wind entries, owner decision, 20 December 2026:** keep the [24 unused entries](#audit-11j) in `WindTab.xml`, in English only, because later addon mods may need them. Don't translate them for now.
 - **Checks.** The owner reviews the Chinese translation. [After Task 13](#deferred-confirmation), verify UI layout at 100%, 125% and 150% scale in each language. Include `LICENSE`, licence notice, and public source link before public Workshop release.
 
 ## Appendix A · Dependency and mod compatibility notes
