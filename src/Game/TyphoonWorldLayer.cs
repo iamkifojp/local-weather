@@ -25,8 +25,8 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
 
     /// <summary>How far ahead the forecast reaches. A forecasting add-on can change it through the API.</summary>
     internal const int DefaultAhead = 0;
-    /// <summary>The longest a storm lives. Nothing further ahead has formed yet.</summary>
-    internal const int MostAhead = (int)TyphoonTrack.Days * 24;
+    /// <summary>Five-day forecast limit, even if storm lifetimes later increase.</summary>
+    internal const int MostAhead = 120;
     internal static int HoursAhead { get; set; } = DefaultAhead;
 
     /// <summary>On the starting screen the whole path shows, unless an add-on keeps the selected site's storms back or no site is selected to ask it about.</summary>
@@ -121,7 +121,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
                 Band(centre, 0, radius - RimWidth, rain);
                 Band(centre, radius - RimWidth, radius, edge);
             }
-            Forecast(storm.Track, centre, now, drawn.Whole ? MostAhead : drawn.Ahead);
+            Forecast(storm.Track, centre, radius, now, drawn.Whole ? MostAhead : drawn.Ahead);
             float eye = Mathf.Clamp(storm.Eye, .24f, .52f);
             Band(centre, 0, eye, shadow);
             Band(centre, 0, eye * .65f, white);
@@ -135,100 +135,102 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         return new(Mathf.Cos(lat) * Mathf.Sin(lon), Mathf.Sin(lat), -Mathf.Cos(lat) * Mathf.Cos(lon));
     }
 
-    private void Forecast(TyphoonTrack track, Vector3 from, long now, int hours)
+    private readonly record struct Disc(Vector3 Centre, float Radius);
+
+    private void Forecast(TyphoonTrack track, Vector3 from, float currentRadius, long now, int hours)
     {
         long end = Math.Min(track.EndTick - 1, now + (long)hours * GenDate.TicksPerHour);
         if (end <= now) return;
         var belts = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
-        // Follow the actual track on the sphere, including turns across the date line.
-        Span<Vector3> points = stackalloc Vector3[MostAhead + 1];
-        points[0] = from;
-        int count = 0;
-        for (long t = now; t < end && count < MostAhead;)
+        Span<Disc> rainBands = stackalloc Disc[MostAhead + 1];
+        rainBands[0] = new(from, currentRadius);
+        int count = 1;
+        Disc previous = default;
+        for (long t = now; t < end && count < rainBands.Length;)
         {
             t = Math.Min(end, t + GenDate.TicksPerHour);
             if (track.CentreAt(t) is not { } c) break;
-            points[++count] = Direction(TileTyphoons.SurfacePosition(belts, c.Longitude, c.Belt));
-        }
-        if (count == 0) return;
+            float wet = (float)track.RainRadius(c.Strength);
+            if (wet <= 0f) continue;
+            Vector3 at = Direction(TileTyphoons.SurfacePosition(belts, c.Longitude, c.Belt));
+            // A schematic allowance for track error, not a measured probability. About
+            // 22 km on day one, growing to 555 km on day five. Never alters the weather.
+            float lead = (t - now) / (float)GenDate.TicksPerDay;
+            float spread = .2f * lead * lead;
+            rainBands[count++] = new(at, wet + spread);
 
-        // The envelope and dashed circles are diagram symbols, not simulated probabilities.
-        // Limit the spread on slow tracks so that successive marks remain distinct.
-        float length = 0f, lastMark = 0f, lastRadius = 0f;
-        Vector3 left = from, right = from, side = default;
-        float dash = 0f;
-        for (int i = 1; i <= count; i++)
-        {
-            Vector3 at = points[i];
-            float step = Vector3.Angle(points[i - 1], at);
-            length += step;
-            if (length < .01f) continue;
-            float lead = Mathf.Min(i, (end - now) / (float)GenDate.TicksPerHour);
-            float r = Mathf.Min(.32f * length, .35f + .055f * lead);
-            // Average neighbouring headings so the border rounds the bends between legs.
-            side = Vector3.Cross(at, points[Math.Min(count, i + 3)] - points[Math.Max(0, i - 3)]).normalized;
-            float width = r + Mathf.Min(.50f, .18f * length);
-            Vector3 offset = side * Mathf.Tan(width * Mathf.Deg2Rad);
-            Vector3 nextLeft = (at + offset).normalized, nextRight = (at - offset).normalized;
-            Line(left, nextLeft, .10f, edge);
-            Line(right, nextRight, .10f, edge);
-            left = nextLeft;
-            right = nextRight;
-
-            // Use angular dash lengths to keep the spacing even as the storm speeds up.
-            for (float d = 0f; d < step;)
-            {
-                float part = Mathf.Min(step - d, .65f - dash);
-                if (dash < .42f)
-                {
-                    Vector3 a = Vector3.Lerp(points[i - 1], at, d / step).normalized;
-                    Vector3 b = Vector3.Lerp(points[i - 1], at, (d + Mathf.Min(part, .42f - dash)) / step).normalized;
-                    Line(a, b, .20f, shadow);
-                    Line(a, b, .11f, white);
-                }
-                d += part;
-                dash += part;
-                if (dash >= .64999f) dash = 0f;
-            }
-
-            if (i == count)
-            {
-                // Round off the far end of the forecast corridor.
-                Vector3 forward = Vector3.Cross(side, at);
-                for (int k = 1; k <= 48; k++)
-                {
-                    float angle = Mathf.PI * k / 48;
-                    Vector3 dir = side * Mathf.Cos(angle) + forward * Mathf.Sin(angle);
-                    Vector3 next = (at + dir * Mathf.Tan(width * Mathf.Deg2Rad)).normalized;
-                    Line(left, next, .10f, edge);
-                    left = next;
-                }
-            }
-            else if (i != 6 && i != 12 && i % 24 != 0) continue;
-            if (r < .32f || length - lastMark < lastRadius + r + .18f) continue;
-            if (i != count && count - i < 4) continue;
+            float core = (float)track.CoreRadius(c.Strength);
+            if (core <= 0f) continue;
+            float r = core + spread;
+            // Sample the near term more often. Avoid stacking circles on slow legs.
+            long elapsed = t - now;
+            if (t != end && elapsed != 6 * GenDate.TicksPerHour && elapsed != 12 * GenDate.TicksPerHour &&
+                elapsed % GenDate.TicksPerDay != 0) continue;
+            if (r < .25f || (previous.Radius > 0f &&
+                Vector3.Angle(previous.Centre, at) < .6f * (previous.Radius + r))) continue;
             Band(at, r - .14f, r + .04f, shadow, dashed: true);
             Band(at, r - .10f, r, white, dashed: true);
-            Band(at, 0, .16f, white);
-            lastMark = length;
-            lastRadius = r;
+            previous = new(at, r);
         }
+        // The current disc already has its own solid rim. Draw only the exposed arcs
+        // of the future discs, so bends and shrinking storms have no interior seams.
+        for (int i = 1; i < count; i++) RainOutline(rainBands[..count], i);
     }
 
-    private void Line(Vector3 a, Vector3 b, float width, Material ink)
+    private void RainOutline(ReadOnlySpan<Disc> discs, int index)
     {
-        Vector3 side = Vector3.Cross(a, b).normalized;
-        if (side.sqrMagnitude == 0f) return;
-        Vector3 offset = side * (width * .5f * Mathf.Deg2Rad);
-        Quad(a - offset, b - offset, b + offset, a + offset, ink);
+        var (up, radius) = discs[index];
+        if (radius < RimWidth) return;
+        Vector3 u = Vector3.Cross(up, Mathf.Abs(up.y) < .9f ? Vector3.up : Vector3.right).normalized;
+        Vector3 v = Vector3.Cross(up, u);
+        float angle = radius * Mathf.Deg2Rad;
+        float sin = Mathf.Sin(angle), cos = Mathf.Cos(angle);
+        const float turn = 2 * Mathf.PI;
+        Span<(float Start, float End)> covered = stackalloc (float, float)[2 * discs.Length];
+        int n = 0;
+        for (int j = 0; j < discs.Length; j++)
+        {
+            if (j == index || discs[j].Radius <= 0f) continue;
+            var (other, size) = discs[j];
+            float distance = Vector3.Angle(up, other);
+            if (distance >= radius + size || distance + size < radius) continue;
+            if (distance + radius <= size)
+            {
+                if (radius == size && j > index) continue;
+                return;
+            }
+            // Points on this rim are up*cos + (u*cos(t) + v*sin(t))*sin.
+            // Solve the other disc's dot-product threshold for the covered interval.
+            float x = Vector3.Dot(other, u), y = Vector3.Dot(other, v);
+            float scale = sin * Mathf.Sqrt(x * x + y * y);
+            if (scale < 1e-9f) continue;
+            float middle = Mathf.Atan2(y, x);
+            float limit = (Mathf.Cos(size * Mathf.Deg2Rad) - cos * Vector3.Dot(up, other)) / scale;
+            float half = Mathf.Acos(Mathf.Clamp(limit, -1f, 1f));
+            float start = Mathf.Repeat(middle - half, turn), stop = start + 2 * half;
+            covered[n++] = (start, Mathf.Min(stop, turn));
+            if (stop > turn) covered[n++] = (0f, stop - turn);
+        }
+
+        covered[..n].Sort();
+        float cursor = 0f;
+        for (int k = 0; k <= n; k++)
+        {
+            float stop = k == n ? turn : covered[k].Start;
+            if (stop > cursor) Band(up, radius - RimWidth, radius, edge, startAngle: cursor, endAngle: stop);
+            if (k < n) cursor = Mathf.Max(cursor, covered[k].End);
+        }
     }
 
     // Concentric strips follow the planet. A flat fan would sink below the terrain.
-    private void Band(Vector3 up, float inner, float outer, Material ink, bool dashed = false)
+    private void Band(Vector3 up, float inner, float outer, Material ink, bool dashed = false,
+        float startAngle = 0f, float endAngle = 2 * Mathf.PI)
     {
         Vector3 u = Vector3.Cross(up, Mathf.Abs(up.y) < .9f ? Vector3.up : Vector3.right).normalized;
         Vector3 v = Vector3.Cross(up, u);
         int segments = Math.Max(64, 8 * Mathf.CeilToInt(outer * 2));
+        bool complete = startAngle == 0f && endAngle == 2 * Mathf.PI;
+        if (!complete) segments = Mathf.CeilToInt(segments * (endAngle - startAngle) / (2 * Mathf.PI));
         int rows = Mathf.CeilToInt((outer - inner) / .75f);
         for (int row = 0; row < rows; row++)
         {
@@ -236,11 +238,11 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             float b = Mathf.Lerp(inner, outer, (row + 1f) / rows) * Mathf.Deg2Rad;
             Vector3 low = up * Mathf.Cos(a), high = up * Mathf.Cos(b);
             float x = Mathf.Sin(a), y = Mathf.Sin(b);
-            Vector3 start = u;
+            Vector3 start = complete ? u : u * Mathf.Cos(startAngle) + v * Mathf.Sin(startAngle);
             for (int i = 0; i < segments; i++)
             {
-                float angle = (i + 1) * (2 * Mathf.PI / segments);
-                Vector3 next = i + 1 == segments ? u : u * Mathf.Cos(angle) + v * Mathf.Sin(angle);
+                float angle = Mathf.Lerp(startAngle, endAngle, (i + 1f) / segments);
+                Vector3 next = complete && i + 1 == segments ? u : u * Mathf.Cos(angle) + v * Mathf.Sin(angle);
                 if (!dashed || i % 4 < 2)
                     Quad(low + start * x, high + start * y, high + next * y, low + next * x, ink);
                 start = next;

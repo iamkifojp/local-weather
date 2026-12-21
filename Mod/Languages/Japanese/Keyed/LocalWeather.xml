@@ -134,7 +134,7 @@
   <LocalWeather_LandingWeak>着陸の約{0}後に弱い台風が到来し、雨と突風になります。</LocalWeather_LandingWeak>
   <LocalWeather_LandingStrongNow>すでに強い台風がこの地点を覆っています。嵐の中に着陸することになります。</LocalWeather_LandingStrongNow>
   <LocalWeather_LandingWeakNow>すでに弱い台風がこの地点を覆っています。雨の中に着陸することになります。</LocalWeather_LandingWeakNow>
-  <LocalWeather_LandingNote>赤い円は現在の台風、白い破線の円は進路上の予想位置です。着陸地点を変えると、着陸日や台風が変わることがあります。</LocalWeather_LandingNote>
+  <LocalWeather_LandingNote>赤い塗りは現在の台風、赤い輪郭は雨が予想される範囲、白い破線の円は台風の中心部が通る可能性のある範囲です。予報は最長5日先までで、先になるほど不確かになります。着陸地点を変えると、着陸日や台風が変わることがあります。</LocalWeather_LandingNote>
   <LocalWeather_TodayBeforeDawn>今日の未明</LocalWeather_TodayBeforeDawn>
   <LocalWeather_TodayMorning>今日の午前</LocalWeather_TodayMorning>
   <LocalWeather_TodayAfternoon>今日の午後</LocalWeather_TodayAfternoon>

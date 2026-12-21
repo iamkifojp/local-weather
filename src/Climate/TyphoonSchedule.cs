@@ -10,6 +10,8 @@ internal enum TyphoonStage { None, Warning, Outer, Core, Eye, Rear, Recovery }
 
 internal readonly record struct TyphoonPass(ulong Id, int Source, long Arrival, float Strength, bool Eye, long Formed = long.MinValue)
 {
+    internal const float CoreThreshold = .4f;
+
     /// <summary>Twelve hours ahead, but never before the storm exists.</summary>
     internal long Warning => Math.Max(Arrival - 12 * Hour, Formed);
     internal long Departure => Arrival + 18 * Hour;
@@ -18,11 +20,11 @@ internal readonly record struct TyphoonPass(ulong Id, int Source, long Arrival, 
     /// The stages over land. A weak storm has no core. The eye lasts two hours, because the game takes 1.6 hours to
     /// clear the sky, and a storm with an eye spends two hours longer in its core.
     /// </summary>
-    internal (TyphoonStage Stage, int Hours)[] Stages => Strength < .4f ? Weak : Eye ? WithEye : Strong;
+    internal (TyphoonStage Stage, int Hours)[] Stages => Strength < CoreThreshold ? Weak : Eye ? WithEye : Strong;
 
     /// <summary>When its rain bands end, and when its core starts and ends. Without a core the last two are equal.</summary>
     internal (long End, long CoreStart, long CoreEnd) Rain =>
-        (Arrival + 15 * Hour, Arrival + 5 * Hour, Arrival + (Strength < .4f ? 5 : Eye ? 12 : 10) * Hour);
+        (Arrival + 15 * Hour, Arrival + 5 * Hour, Arrival + (Strength < CoreThreshold ? 5 : Eye ? 12 : 10) * Hour);
 
     private static readonly (TyphoonStage, int)[] Weak =
         [(TyphoonStage.Outer, 5), (TyphoonStage.Rear, 10), (TyphoonStage.Recovery, 3)];
@@ -284,9 +286,12 @@ internal sealed class TyphoonTrack
     /// <summary>How far the storm reaches each side at this strength: half its full width when newborn.</summary>
     private double Reach(double power) => Width * (.5 + .5 * power);
 
-    // Offshore distance at which Project drops below the weakest visible rain.
-    internal double RainRadius(double power) =>
-        power <= TyphoonSchedule.Weakest ? 0 : Reach(power) * Math.Sqrt(1 - TyphoonSchedule.Weakest / power);
+    // Invert Project's strength falloff before the additional inland attenuation.
+    private double RadiusAt(double power, double threshold) =>
+        power <= threshold ? 0 : Reach(power) * Math.Sqrt(1 - threshold / power);
+
+    internal double RainRadius(double power) => RadiusAt(power, TyphoonSchedule.Weakest);
+    internal double CoreRadius(double power) => RadiusAt(power, TyphoonPass.CoreThreshold);
 
     private static double Scale((double X, double Y) a, (double X, double Y) b) => Math.Cos((a.Y + b.Y) * Math.PI / 360);
 

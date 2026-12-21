@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 21 December 2026 · [Typhoon world map](IMPLEMENTATION_PLAN.md#typhoon-map-trial). The ship shows all active typhoons with dashed forecast tracks and a red outline. Colonies see a storm when warned and during passage. Removed the distance ring. ForecastHours now defaults to 0. Release build, three XML checks and windowed map captures passed.
+- 21 December 2026 · [Typhoon world map](IMPLEMENTATION_PLAN.md#typhoon-map-trial). The ship shows possible core and rain areas up to five days ahead, with greater uncertainty over time. Colonies see a storm when warned and during passage. Removed the distance ring. ForecastHours now defaults to 0. Release build and three XML checks passed. Windowed captures covered the earlier warning change only.
 
 ## 1.0.0 — 21 December 2026
 

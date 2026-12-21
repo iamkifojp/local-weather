@@ -134,7 +134,7 @@
   <LocalWeather_LandingWeak>弱台风将在着陆后约{0}到来，带来雨和阵风。</LocalWeather_LandingWeak>
   <LocalWeather_LandingStrongNow>强台风已在此地上空。你会在风暴中着陆。</LocalWeather_LandingStrongNow>
   <LocalWeather_LandingWeakNow>弱台风已在此地上空。你会在雨中着陆。</LocalWeather_LandingWeakNow>
-  <LocalWeather_LandingNote>红圈表示台风的当前位置，白色虚线圆圈标示预测路径上的未来位置。选择其他地点可能会改变着陆日期和台风。</LocalWeather_LandingNote>
+  <LocalWeather_LandingNote>红色阴影表示台风当前所在的区域，红色轮廓表示可能降雨的范围，白色虚线圈表示台风核心可能经过的区域。预报最长为5天，越往后不确定性越大。选择其他地点可能会改变着陆日期和台风。</LocalWeather_LandingNote>
   <LocalWeather_TodayBeforeDawn>今天凌晨</LocalWeather_TodayBeforeDawn>
   <LocalWeather_TodayMorning>今天上午</LocalWeather_TodayMorning>
   <LocalWeather_TodayAfternoon>今天下午</LocalWeather_TodayAfternoon>
