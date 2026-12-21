@@ -33,13 +33,14 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private static bool WholePath => TileTyphoons.BeforeLanding && (Current.Game.InitData.startingTile is { Valid: true } site
         ? WeatherInformation.IsShown(site, WeatherSection.Storms) : WeatherInformation.Rule == null);
 
-    // At the schedule's scale of 111 km per degree, about 1,500 km.
-    private const float Range = 13.5f;
+    // At the schedule's scale of 111 km per degree, about 600 km.
+    private const float Range = 5.4f;
+    private const float RimWidth = .08f;
     private static TyphoonWorldLayer? current;
     private readonly List<Vector3> homes = [];
     private readonly Material range = Ink(new(.46f, .92f, 1f), .46f, 0);
-    private readonly Material rain = Ink(new(1f, .12f, .12f), .27f, 1);
-    private readonly Material edge = Ink(new(1f, .16f, .13f), .94f, 2);
+    private readonly Material rain = Ink(new(1f, .12f, .12f), .16f, 1);
+    private readonly Material edge = Ink(new(1f, .16f, .13f), .78f, 2);
     private readonly Material shadow = Ink(new(.18f, .04f, .08f), .80f, 3);
     private readonly Material white = Ink(Color.white, .96f, 4);
     private (long HalfHour, int Ahead, bool Whole, long Grace, long Homes, object? Track, object? Summer, object? Winter) drawn;
@@ -127,8 +128,8 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             float radius = (float)storm.Track.RainRadius(storm.Strength) * storm.Remaining;
             if (radius > .4f)
             {
-                Band(centre, 0, radius - .15f, rain);
-                Band(centre, radius - .15f, radius, edge);
+                Band(centre, 0, radius - RimWidth, rain);
+                Band(centre, radius - RimWidth, radius, edge);
             }
             Forecast(storm.Track, centre, now, drawn.Whole ? MostAhead : drawn.Ahead);
             float eye = Mathf.Clamp(storm.Eye, .24f, .52f);
