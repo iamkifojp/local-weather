@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- 21 December 2026 · [Typhoon map trial](IMPLEMENTATION_PLAN.md#typhoon-map-trial). Red circles and white forecast tracks replace pink stripes. The ship sees all active storms. Surface colonies detect centres within about 1,500 km. Release build, three translation XML checks and windowed screenshots passed. No gameplay tests.
+
 ## 1.0.0 — 21 December 2026
 
 - 21 December 2026 · **Added / Changed:** Finalized English, Simplified Chinese, and Japanese Steam Workshop BBCode descriptions (`docs/workshop/description.{en,zh-Hans,ja}.txt`) with 14 SHA-1-verified Steam Artwork GIF embeds (tightening Japanese to 7,169 UTF-8 bytes to fit Steam's 8,000-byte limit) and published [Local Weather 1.0.0](IMPLEMENTATION_PLAN.md#public-release-1-0-0) publicly on Steam Workshop ([3855699905](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905)). **Verified:** Clean `Release` build (0 warnings, 0 errors), XML parse check, allowlist stage manifest, Steam upload `OK` (manifest `5783885575328397954`, `time_updated: 1797800896`, `visibility: 0`), `PublishedFileId.txt` (`3855699905`), and restored `RimWorld.app/Mods/PlanetsmithLocalWeather` symlink to `Mod/`.

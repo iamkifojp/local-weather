@@ -13,7 +13,7 @@ namespace PlanetsmithLocalWeather;
 [Flags]
 internal enum TyphoonSigns { None = 0, Swells = 1, Cirrus = 2, Sunset = 4 }
 
-/// <summary>Both alerts use the colony calendar, independently of Weather tab access and map stripes.</summary>
+/// <summary>Both alerts use the colony calendar, independently of Weather tab access and map overlays.</summary>
 internal static class TyphoonNotice
 {
     private const int HintLead = 36 * Hour;

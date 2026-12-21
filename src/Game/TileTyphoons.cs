@@ -125,9 +125,11 @@ internal static class TileTyphoons
     /// The centre of each storm and its last trailing rain on the surface, as longitude and latitude, with its strength and the radius in
     /// degrees of the eye to draw. The eye grows with strength, but stays inside the band a slow storm is raining on.
     /// </summary>
-    internal static List<(Vector2 LongLat, float Strength, float Eye)> Centres(long now)
+    internal readonly record struct Centre(Vector2 LongLat, float Strength, float Eye, TyphoonTrack Track, float Remaining);
+
+    internal static List<Centre> Centres(long now)
     {
-        List<(Vector2, float, float)> result = [];
+        List<Centre> result = [];
         if (StormStagePatch.HasOtherOwner()) return result;
         if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out var world, out var surface)) return result;
         var calendar = CalendarFor(world, surface);
@@ -147,14 +149,20 @@ internal static class TileTyphoons
                     if (track.Project(c.Longitude, c.Belt, 0) is not { } tail || now >= tail.Rain.End) continue;
                     remaining = (tail.Rain.End - now) / (double)(tail.Rain.End - atTick);
                 }
-                // Undo the bend of the belts. It changes slowly with latitude, so a few corrections settle.
-                var at = new Vector2((float)c.Longitude, (float)c.Belt);
-                for (int i = 0; i < 8; i++) at.y += (float)c.Belt - saved.BeltLatitude(at);
+                var at = SurfacePosition(saved, c.Longitude, c.Belt);
                 var later = track.CentreAt(atTick + Hour) ?? track.CentreAt(atTick - Hour) ?? c;
                 double band = 15 * TyphoonSchedule.Degrees(c.Longitude, c.Belt, later.Longitude, later.Belt);
-                result.Add((at, (float)c.Strength, (float)(remaining * Math.Clamp(.3 * band, .35, .4 + .6 * c.Strength))));
+                result.Add(new(at, (float)c.Strength, (float)(remaining * Math.Clamp(.3 * band, .35, .4 + .6 * c.Strength)), track, (float)remaining));
             }
         return result;
+    }
+
+    internal static Vector2 SurfacePosition(StormTrack saved, double longitude, double belt)
+    {
+        // Undo the bend of the belts for both the observed centre and forecast positions.
+        var at = new Vector2((float)longitude, (float)belt);
+        for (int i = 0; i < 8; i++) at.y += (float)belt - saved.BeltLatitude(at);
+        return at;
     }
 
     internal static TyphoonOutlook Outlook(PlanetTile tile, long tick) =>

@@ -8,7 +8,7 @@ using Verse.Profile;
 
 namespace PlanetsmithLocalWeather;
 
-/// <summary>Draws the typhoon stripes after the game's own world layers. Does nothing while typhoons are off.</summary>
+/// <summary>Draws the typhoon forecast after the game's own world layers. Does nothing while typhoons are off.</summary>
 internal static class TyphoonMapPatch
 {
     internal static bool IsActive { get; private set; }

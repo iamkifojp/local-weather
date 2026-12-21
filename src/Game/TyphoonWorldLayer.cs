@@ -11,14 +11,7 @@ using Verse;
 
 namespace PlanetsmithLocalWeather;
 
-/// <summary>
-/// Pink diagonal stripes on the tiles a typhoon is over now or will
-/// reach in the next few hours, denser where it brings its core. Only storms that have formed are drawn, and never
-/// further ahead, so the rest of the path stays unknown. Before landing the ship tracks every storm, so the whole path
-/// shows and fades as the storm weakens. The stripes follow the same dated list as the weather.
-/// A round hole with a thin rim marks the eye, or the centre of a storm too weak to have one, and moves with the clock.
-/// Drawn beside the game's own layers instead of being added to a Def, so nothing is left without the mod.
-/// </summary>
+/// <summary>Storm positions and forecasts on the globe. The tile calendar still decides local weather.</summary>
 internal sealed class TyphoonWorldLayer : WorldDrawLayer
 {
     private static bool trial;
@@ -30,7 +23,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         set => trial = value;
     }
 
-    /// <summary>How far ahead the stripes reach. A forecasting add-on can change it through the API.</summary>
+    /// <summary>How far ahead the forecast reaches. A forecasting add-on can change it through the API.</summary>
     internal const int DefaultAhead = 6;
     /// <summary>The longest a storm lives. Nothing further ahead has formed yet.</summary>
     internal const int MostAhead = (int)TyphoonTrack.Days * 24;
@@ -40,26 +33,16 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private static bool WholePath => TileTyphoons.BeforeLanding && (Current.Game.InitData.startingTile is { Valid: true } site
         ? WeatherInformation.IsShown(site, WeatherSection.Storms) : WeatherInformation.Rule == null);
 
-    /// <summary>Stripes round the planet. A whole number keeps them unbroken across the date line.</summary>
-    private const int Stripes = 300;
-
-    private static readonly Color Pink = new(1f, .36f, .72f);
+    // At the schedule's scale of 111 km per degree, about 1,500 km.
+    private const float Range = 13.5f;
     private static TyphoonWorldLayer? current;
-
-    private readonly List<Vector3> corners = [];
-    private readonly Material[] materials;
-    private readonly List<(Vector3 Up, float Degrees)> eyes = [];
-    private readonly Material rim = Plain(.55f);
-    private const int Fades = 5;
-    // For whole paths: outer rain and core, each from faint to strong.
-    private readonly Material[] paths = new Material[2 * Fades];
-    private (long HalfHour, int Ahead, bool Whole, long Grace, object? Track, object? Summer, object? Winter) drawn;
-
-    private TyphoonWorldLayer()
-    {
-        // Outer rain and core, each for tiles under the storm now and tiles it has yet to reach.
-        materials = [Stripe(.28f, .42f, .06f), Stripe(.50f, .48f, .10f), Stripe(.28f, .24f, 0f), Stripe(.50f, .30f, .05f)];
-    }
+    private readonly List<Vector3> homes = [];
+    private readonly Material range = Ink(new(.46f, .92f, 1f), .46f, 0);
+    private readonly Material rain = Ink(new(1f, .12f, .12f), .27f, 1);
+    private readonly Material edge = Ink(new(1f, .16f, .13f), .94f, 2);
+    private readonly Material shadow = Ink(new(.18f, .04f, .08f), .80f, 3);
+    private readonly Material white = Ink(Color.white, .96f, 4);
+    private (long HalfHour, int Ahead, bool Whole, long Grace, long Homes, object? Track, object? Summer, object? Winter) drawn;
 
     internal static void Draw()
     {
@@ -89,7 +72,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         void Release()
         {
             layer.Dispose();
-            foreach (Material material in (Material[])[.. layer.materials, .. layer.paths, layer.rim])
+            foreach (Material material in new[] { layer.range, layer.rain, layer.edge, layer.shadow, layer.white })
             {
                 if (material == null) continue;
                 UnityEngine.Object.Destroy(material.mainTexture);
@@ -102,119 +85,153 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
 
     public override bool ShouldRegenerate => Visible && Key != drawn;
 
-    // The sea temperatures decide where storms form, so a change to them redraws the stripes too.
-    private static (long, int, bool, long, object?, object?, object?) Key =>
-        (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, WholePath, TileTyphoons.GraceKey, PlanetsmithClimateCache.StormTrack,
-            PlanetsmithClimateCache.SummerMaximumTemperature, PlanetsmithClimateCache.WinterMinimumTemperature);
+    private static long HomeKey
+    {
+        get
+        {
+            if (TileTyphoons.BeforeLanding) return -1;
+            long key = 0;
+            foreach (Map map in Find.Maps)
+                if (map.IsPlayerHome && map.Tile.Valid && map.Tile.Layer.IsRootSurface)
+                    key = key * 31 + map.Tile.tileId + 1;
+            return key;
+        }
+    }
+
+    private static (long, int, bool, long, long, object?, object?, object?) Key =>
+        (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, WholePath, TileTyphoons.GraceKey, HomeKey,
+            PlanetsmithClimateCache.StormTrack, PlanetsmithClimateCache.SummerMaximumTemperature,
+            PlanetsmithClimateCache.WinterMinimumTemperature);
 
     public override IEnumerable Regenerate()
     {
         foreach (object item in base.Regenerate()) yield return item;
         drawn = Key;
         long now = GenTicks.TicksAbs;
-        eyes.Clear();
-        foreach (var (at, _, eye) in TileTyphoons.Centres(now))
+        bool ship = TileTyphoons.BeforeLanding;
+        homes.Clear();
+        if (!ship)
+            foreach (Map map in Find.Maps)
+            {
+                if (!map.IsPlayerHome || !map.Tile.Valid || map.Tile.Layer != planetLayer) continue;
+                Vector3 home = planetLayer.GetTileCenter(map.Tile).normalized;
+                homes.Add(home);
+                Band(home, Range - .09f, Range, range, dashed: true);
+            }
+
+        foreach (var storm in TileTyphoons.Centres(now))
         {
-            float lon = at.x * Mathf.Deg2Rad, lat = at.y * Mathf.Deg2Rad;
-            eyes.Add((new(Mathf.Cos(lat) * Mathf.Sin(lon), Mathf.Sin(lat), -Mathf.Cos(lat) * Mathf.Cos(lon)), eye));
+            Vector3 centre = Direction(storm.LongLat);
+            // Detect by centre, then show the whole symbol even across the range boundary.
+            if (!ship && !homes.Exists(home => Vector3.Angle(home, centre) <= Range)) continue;
+            float radius = (float)storm.Track.RainRadius(storm.Strength) * storm.Remaining;
+            if (radius > .4f)
+            {
+                Band(centre, 0, radius - .15f, rain);
+                Band(centre, radius - .15f, radius, edge);
+            }
+            Forecast(storm.Track, centre, now, drawn.Whole ? MostAhead : drawn.Ahead);
+            float eye = Mathf.Clamp(storm.Eye, .24f, .52f);
+            Band(centre, 0, eye, shadow);
+            Band(centre, 0, eye * .65f, white);
         }
-        bool whole = drawn.Whole;
-        foreach (var (tile, core, here, fade) in TileTyphoons.Footprint(now, (whole ? MostAhead : HoursAhead) * GenDate.TicksPerHour))
-            Add(tile, whole && !here ? Path(core, fade) : materials[(core ? 1 : 0) + (here ? 0 : 2)]);
         FinalizeMesh(MeshParts.All);
     }
 
-    private Material Path(bool core, float fade)
+    private static Vector3 Direction(Vector2 at)
     {
-        // A storm is felt from 0.15 and rarely passes 0.75 away from its centre.
-        int step = Mathf.Clamp((int)((fade - .1f) / .6f * Fades), 0, Fades - 1);
-        float share = .25f + .75f * step / (Fades - 1);
-        ref Material material = ref paths[(core ? Fades : 0) + step];
-        if (material == null) material = core ? Stripe(.50f, .46f * share, .09f * share) : Stripe(.28f, .40f * share, .05f * share);
-        return material;
+        float lon = at.x * Mathf.Deg2Rad, lat = at.y * Mathf.Deg2Rad;
+        return new(Mathf.Cos(lat) * Mathf.Sin(lon), Mathf.Sin(lat), -Mathf.Cos(lat) * Mathf.Cos(lon));
     }
 
-    private const float Rim = .12f;
-
-    private void Add(int tile, Material material)
+    private void Forecast(TyphoonTrack track, Vector3 from, long now, int hours)
     {
-        planetLayer.GetTileVertices(tile, corners);
-        float middle = planetLayer.LongLatOf(new PlanetTile(tile, planetLayer)).x;
-        Vector3 centre = corners[0].normalized;
-        (Vector3 Up, float Degrees)? near = null;
-        // A tile is about a third of a degree wide.
-        foreach (var eye in eyes)
-            if (Vector3.Dot(centre, eye.Up) > Mathf.Cos((eye.Degrees + Rim + .6f) * Mathf.Deg2Rad)) near = eye;
-        for (int i = 0; i < corners.Count - 2; i++)
-            if (near is { } hole) Cut(corners[0], corners[i + 1], corners[i + 2], hole, material, middle, 4);
-            else Triangle(corners[0], corners[i + 1], corners[i + 2], material, middle);
-    }
-
-    /// <summary>Splits a triangle until each piece is inside the eye (left out), on its rim or outside.</summary>
-    private void Cut(Vector3 a, Vector3 b, Vector3 c, (Vector3 Up, float Degrees) eye, Material material, float middle, int depth)
-    {
-        int Zone(Vector3 v) => Vector3.Angle(v, eye.Up) is var d && d < eye.Degrees ? 0 : d < eye.Degrees + Rim ? 1 : 2;
-        int x = Zone(a), y = Zone(b), z = Zone(c);
-        // A large eye is nearly straight across one tile, so matching corners mean a whole piece, after one split.
-        if (depth == 0 || depth < 4 && x == y && y == z)
+        long end = Math.Min(track.EndTick - 1, now + (long)hours * GenDate.TicksPerHour);
+        if (end <= now) return;
+        var belts = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
+        // Hourly samples follow the bends. Space the daily marks far enough apart on slow legs.
+        Vector3 lastMark = from;
+        for (long t = now; t < end;)
         {
-            int zone = depth == 0 ? Zone((a + b + c) / 3f) : x;
-            if (zone != 0) Triangle(a, b, c, zone == 1 ? rim : material, middle);
-            return;
+            t = Math.Min(end, t + GenDate.TicksPerHour);
+            if (track.CentreAt(t) is not { } c) break;
+            Vector3 to = Direction(TileTyphoons.SurfacePosition(belts, c.Longitude, c.Belt));
+            Vector3 side = Vector3.Cross(from, to).normalized;
+            if (side.sqrMagnitude > 0f)
+            {
+                Stroke(from, to, side, .22f, shadow);
+                Stroke(from, to, side, .11f, white);
+            }
+            from = to;
+            float ahead = (t - now) / (float)GenDate.TicksPerHour;
+            if (t != end && (t - now) % GenDate.TicksPerDay != 0) continue;
+            float distance = Vector3.Angle(lastMark, to);
+            if (distance < .65f) continue;
+            float r = Mathf.Min(.42f * distance, .55f + .018f * ahead);
+            Band(to, r - .17f, r + .05f, shadow, dashed: true);
+            Band(to, r - .12f, r, white, dashed: true);
+            Band(to, 0, .18f, white);
+            lastMark = to;
         }
-        Vector3 ab = (a + b) / 2f, bc = (b + c) / 2f, ca = (c + a) / 2f;
-        Cut(a, ab, ca, eye, material, middle, depth - 1);
-        Cut(ab, b, bc, eye, material, middle, depth - 1);
-        Cut(ca, bc, c, eye, material, middle, depth - 1);
-        Cut(ab, bc, ca, eye, material, middle, depth - 1);
     }
 
-    private void Triangle(Vector3 a, Vector3 b, Vector3 c, Material material, float middle)
+    private void Stroke(Vector3 a, Vector3 b, Vector3 side, float width, Material ink)
     {
-        LayerSubMesh mesh = GetSubMesh(material);
+        Vector3 offset = side * (width * .5f * Mathf.Deg2Rad);
+        Quad(a - offset, b - offset, b + offset, a + offset, ink);
+    }
+
+    // Concentric strips follow the planet. A flat fan would sink below the terrain.
+    private void Band(Vector3 up, float inner, float outer, Material ink, bool dashed = false)
+    {
+        Vector3 u = Vector3.Cross(up, Mathf.Abs(up.y) < .9f ? Vector3.up : Vector3.right).normalized;
+        Vector3 v = Vector3.Cross(up, u);
+        int segments = Math.Max(64, 8 * Mathf.CeilToInt(outer * 2));
+        int rows = Mathf.CeilToInt((outer - inner) / .75f);
+        for (int row = 0; row < rows; row++)
+        {
+            float a = Mathf.Lerp(inner, outer, row / (float)rows) * Mathf.Deg2Rad;
+            float b = Mathf.Lerp(inner, outer, (row + 1f) / rows) * Mathf.Deg2Rad;
+            Vector3 low = up * Mathf.Cos(a), high = up * Mathf.Cos(b);
+            float x = Mathf.Sin(a), y = Mathf.Sin(b);
+            Vector3 start = u;
+            for (int i = 0; i < segments; i++)
+            {
+                float angle = (i + 1) * (2 * Mathf.PI / segments);
+                Vector3 next = i + 1 == segments ? u : u * Mathf.Cos(angle) + v * Mathf.Sin(angle);
+                if (!dashed || i % 4 < 2)
+                    Quad(low + start * x, high + start * y, high + next * y, low + next * x, ink);
+                start = next;
+            }
+        }
+    }
+
+    private void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Material ink)
+    {
+        if (planetLayer.ViewAngle < 180f &&
+            Vector3.Angle(planetLayer.ViewCenter, a + b + c + d) > planetLayer.ViewAngle) return;
+        LayerSubMesh mesh = GetSubMesh(ink);
         int first = mesh.verts.Count;
-        Corner(mesh, a, middle);
-        Corner(mesh, b, middle);
-        Corner(mesh, c, middle);
-        mesh.tris.Add(first + 2);
-        mesh.tris.Add(first + 1);
+        float radius = planetLayer.Radius + WorldAltitudeOffsets.MiscTileOverlay;
+        mesh.verts.Add(a.normalized * radius);
+        mesh.verts.Add(b.normalized * radius);
+        mesh.verts.Add(c.normalized * radius);
+        mesh.verts.Add(d.normalized * radius);
+        for (int i = 0; i < 4; i++) mesh.uvs.Add(Vector3.zero);
         mesh.tris.Add(first);
+        mesh.tris.Add(first + 1);
+        mesh.tris.Add(first + 2);
+        mesh.tris.Add(first);
+        mesh.tris.Add(first + 2);
+        mesh.tris.Add(first + 3);
     }
 
-    private static void Corner(LayerSubMesh mesh, Vector3 corner, float middle)
+    private static Material Ink(Color color, float alpha, int order)
     {
-        Vector3 up = corner.normalized;
-        mesh.verts.Add(corner + up * WorldAltitudeOffsets.MiscTileOverlay);
-        float lat = Mathf.Asin(Mathf.Clamp(up.y, -1f, 1f)) * Mathf.Rad2Deg;
-        // Measured from the tile's middle, so a tile on the date line is not smeared round the planet.
-        float lon = middle + Mathf.DeltaAngle(middle, Mathf.Atan2(up.x, -up.z) * Mathf.Rad2Deg);
-        mesh.uvs.Add(new Vector3((lon + lat) * Stripes / 360f, 0f));
-    }
-
-    private static Material Plain(float alpha)
-    {
-        var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "LocalWeatherTyphoonEye" };
+        var texture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { name = "LocalWeatherTyphoon" };
         texture.SetPixel(0, 0, new Color(1f, 1f, 1f, alpha));
         texture.Apply();
         return new Material(ShaderDatabase.WorldOverlayTransparent)
-            { mainTexture = texture, color = Pink, renderQueue = WorldMaterials.DebugTileRenderQueue };
-    }
-
-    private static Material Stripe(float share, float line, float between)
-    {
-        const int size = 64;
-        var texture = new Texture2D(size, 1, TextureFormat.RGBA32, true)
-        {
-            name = "LocalWeatherTyphoonStripe", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4,
-        };
-        for (int x = 0; x < size; x++)
-        {
-            // Soft edges two texels wide.
-            float inside = Mathf.Clamp01((share * size / 2 - Mathf.Abs(x + .5f - size / 2)) / 2 + .5f);
-            texture.SetPixel(x, 0, new Color(1f, 1f, 1f, Mathf.Lerp(between, line, inside)));
-        }
-        texture.Apply();
-        return new Material(ShaderDatabase.WorldOverlayTransparent)
-            { mainTexture = texture, color = Pink, renderQueue = WorldMaterials.DebugTileRenderQueue };
+            { mainTexture = texture, color = color, renderQueue = WorldMaterials.DebugTileRenderQueue + order };
     }
 }

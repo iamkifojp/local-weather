@@ -58,7 +58,7 @@
 
 For the full climate, generate 100% of the planet. Planets with more ocean and land in both hemispheres have more kinds of storm country, and a gravship can take you there. Larger planets can cost performance.</LocalWeather_RegionalStormsTip>
   <LocalWeather_Typhoons>Typhoons</LocalWeather_Typhoons>
-  <LocalWeather_TyphoonsTip>Typhoons form over warm seas, cross the planet and bring gales, torrential rain and sometimes a calm eye. Before landing, pink stripes on the world map show the whole path of every typhoon. After landing, they show the next few hours. Typhoons are most common in summer and autumn, so choose one of those as your starting season if you want to meet one.</LocalWeather_TyphoonsTip>
+  <LocalWeather_TyphoonsTip>Typhoons form over warm seas, cross the planet and bring gales, torrential rain and sometimes a calm eye. Before landing, the ship tracks every active typhoon to the end of its path. After landing, the blue ring around each colony shows how far it can detect storm centres. Typhoons are most common in summer and autumn, so choose one of those as your starting season if you want to meet one.</LocalWeather_TyphoonsTip>
   <LocalWeather_Tornadoes>Tornadoes</LocalWeather_Tornadoes>
   <LocalWeather_TornadoesTip>Typhoons and severe inland squalls can bring tornadoes that tear off roofs and wreck buildings. They keep away from mountains. One warning comes with each storm's first tornado. Turning this off makes no new ones. Any already on the map leave with their storm.</LocalWeather_TornadoesTip>
   <LocalWeather_StormFloods>River floods from storms</LocalWeather_StormFloods>
@@ -134,7 +134,7 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_LandingWeak>A weak typhoon will arrive about {0} after landing, with rain and gusts.</LocalWeather_LandingWeak>
   <LocalWeather_LandingStrongNow>A strong typhoon is already over this site. You would land in the storm.</LocalWeather_LandingStrongNow>
   <LocalWeather_LandingWeakNow>A weak typhoon is already over this site. You would land in its rain.</LocalWeather_LandingWeakNow>
-  <LocalWeather_LandingNote>Pink stripes show the path of every typhoon. They fade as it weakens. Choosing another site can change the landing date and the typhoons.</LocalWeather_LandingNote>
+  <LocalWeather_LandingNote>Red circles show typhoons now. White lines trace their forecast paths. Changing sites can change the landing date and the storms.</LocalWeather_LandingNote>
   <LocalWeather_TodayBeforeDawn>early this morning</LocalWeather_TodayBeforeDawn>
   <LocalWeather_TodayMorning>this morning</LocalWeather_TodayMorning>
   <LocalWeather_TodayAfternoon>this afternoon</LocalWeather_TodayAfternoon>

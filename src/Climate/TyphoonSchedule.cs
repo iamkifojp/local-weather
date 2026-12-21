@@ -284,6 +284,10 @@ internal sealed class TyphoonTrack
     /// <summary>How far the storm reaches each side at this strength: half its full width when newborn.</summary>
     private double Reach(double power) => Width * (.5 + .5 * power);
 
+    // Offshore distance at which Project drops below the weakest visible rain.
+    internal double RainRadius(double power) =>
+        power <= TyphoonSchedule.Weakest ? 0 : Reach(power) * Math.Sqrt(1 - TyphoonSchedule.Weakest / power);
+
     private static double Scale((double X, double Y) a, (double X, double Y) b) => Math.Cos((a.Y + b.Y) * Math.PI / 360);
 
     /// <summary>
