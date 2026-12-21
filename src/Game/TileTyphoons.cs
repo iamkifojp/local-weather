@@ -165,6 +165,30 @@ internal static class TileTyphoons
         return at;
     }
 
+    internal static Vector3 Direction(Vector2 at)
+    {
+        float lon = at.x * Mathf.Deg2Rad, lat = at.y * Mathf.Deg2Rad;
+        return new(Mathf.Cos(lat) * Mathf.Sin(lon), Mathf.Sin(lat), -Mathf.Cos(lat) * Mathf.Cos(lon));
+    }
+
+    // The range belongs to this colony and storm. Always finish the local passage,
+    // then lose contact on the first outward crossing, even if the track turns back.
+    internal static long TrackUntil(PlanetTile tile, TyphoonPass pass)
+    {
+        if (Track(pass.Id, pass.Formed) is not { } track || track.EndTick <= pass.Departure ||
+            track.CentreAt(pass.Warning) is not { } warning) return pass.Departure;
+        var belts = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
+        Vector3 home = tile.Layer.GetTileCenter(tile).normalized;
+        float Distance((double Longitude, double Belt, double Strength) c) =>
+            Vector3.Angle(home, Direction(SurfacePosition(belts, c.Longitude, c.Belt)));
+
+        float range = Distance(warning);
+        // Sample at the same cadence as the moving map symbol.
+        for (long t = pass.Departure; t < track.EndTick; t += Hour / 2)
+            if (track.CentreAt(t) is not { } centre || Distance(centre) > range) return t;
+        return track.EndTick;
+    }
+
     internal static TyphoonOutlook Outlook(PlanetTile tile, long tick) =>
         TyphoonSchedule.Outlook(Reaching(tile, tick, tick + 1), tick);
 

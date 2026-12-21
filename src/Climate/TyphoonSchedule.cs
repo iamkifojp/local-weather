@@ -56,7 +56,7 @@ internal readonly record struct TyphoonOutlook(TyphoonPass? Current, TyphoonPass
 /// </summary>
 internal sealed class TyphoonSurface(double tileDegrees)
 {
-    private const int Rows = 46;
+    private const int Rows = 64;
 
     /// <summary>How strongly a dip in the belts draws the turn. 0 ignores dips.</summary>
     private const double DipPull = 5;
@@ -189,21 +189,28 @@ internal sealed class TyphoonSurface(double tileDegrees)
 
 /// <summary>
 /// A storm's path and its strength along it. Coordinates follow the bent belts, so the trades carry it west and the
-/// westerlies bring it back east. It drifts through the warm trades and speeds up as it leaves them, five days in all.
+/// westerlies bring it back east. It drifts through the warm trades and speeds up as it leaves them.
 /// It starts barely stronger than ordinary rain and needs about two days before it can have a core. It stops early where the
 /// strength runs out.
 /// </summary>
 internal sealed class TyphoonTrack
 {
-    internal const int LegSteps = 24, Steps = 4 * LegSteps;
+    private const int LegSteps = 48;
     /// <summary>Degrees from the centre, and the strength, at which the eye crosses a tile: about one core in seven.</summary>
     private const double EyeWithin = 2, EyeFrom = .55;
     private readonly (double X, double Y)[] points;
-    /// <summary>Days on each leg: west through the trades, the turn, the curve back and the run east.</summary>
-    private static readonly double[] LegDays = [3, .9, .6, .5];
-    internal const double Days = 5;
+    // Time per equal-distance step falls as the storm gathers speed in the trades,
+    // rises through the poleward turn, then falls again in the westerlies.
+    private static readonly (double Days, double Acceleration)[] Legs =
+    [
+        (3.5, .55), (1.5, -.35), (1, .62), (.5, 0), (1, 0),
+        (1, 0), (1, 0), (1, 0), (1, 0), (1, 0), (1, 0), (.5, 0)
+    ];
+    internal const int Days = 14;
+    private static readonly int Steps = Legs.Length * LegSteps;
+    private static readonly int[] Elapsed = BuildClock();
 
-    private readonly double[] strength = new double[Steps + 1];
+    private double[] strength = new double[4 * LegSteps + 1];
     private int last;
     private long ends = long.MaxValue;
 
@@ -214,23 +221,38 @@ internal sealed class TyphoonTrack
 
     /// <summary>Share of the path covered before the storm dies.</summary>
     internal double Reached => (double)last / Steps;
-    internal long EndTick => Math.Min(ends, Start + (long)Math.Round(Age(last) * Day));
+    internal long EndTick => Math.Min(ends, Start + Elapsed[last]);
 
     internal TyphoonTrack(ulong id, int source, long start, double longitude, double belt, double reach, double width,
         double vigour, float phase, double maturity, TyphoonSurface surface)
     {
         (Id, Source, Start, Longitude, Belt, Width) = (id, source, start, longitude, belt, width);
-        points = [(0, Math.Abs(belt)), (-reach * .75, 21), (-reach, 29), (-reach * .85, 36), (-reach * .3, 44)];
+        // Curve into the westerlies, then follow the ocean east. The farthest point
+        // plus the widest rain band stays within 180 degrees of the source.
+        points = new (double, double)[Legs.Length + 1];
+        points[0] = (0, Math.Abs(belt));
+        points[1] = (-reach * .75, 21);
+        points[2] = (-reach, 29);
+        points[3] = (-reach * .85, 36);
+        points[4] = (-reach * .3, 44);
+        points[5] = (points[4].X + 14, 52);
+        for (int i = 6; i < points.Length; i++) points[i] = (points[i - 1].X + 16 * Legs[i - 1].Days, 56);
         double s = TyphoonSchedule.Newborn;
         for (int i = 0; ; i++)
         {
             if (s < TyphoonSchedule.Spent) break;
+            if (i == strength.Length) Array.Resize(ref strength, Steps + 1);
             strength[i] = s;
             last = i;
             if (i == Steps) break;
             var (x, y, length) = Step(i);
             var (land, water) = surface.At(longitude + x, belt < 0 ? -y : y, phase);
-            s = Math.Min(TyphoonSchedule.Advance(s, vigour, land, water, length, surface.TileDegrees, LegDays[i / LegSteps] / LegSteps), TyphoonSchedule.Grown(Age(i + 1), maturity));
+            // Partial planets have no climate beyond their edge. Do not carry
+            // a storm through unmapped space at unchanged strength for days.
+            if (land == 0 && !double.IsFinite(water)) break;
+            double duration = (Elapsed[i + 1] - Elapsed[i]) / (double)Day;
+            s = Math.Min(TyphoonSchedule.Advance(s, vigour, land, water, length, surface.TileDegrees, duration),
+                TyphoonSchedule.Grown(Elapsed[i + 1] / (double)Day, maturity));
         }
     }
 
@@ -243,26 +265,39 @@ internal sealed class TyphoonTrack
         return (a.X + (b.X - a.X) * t, a.Y + dy * t, Math.Sqrt(dx * dx + dy * dy) / LegSteps);
     }
 
-    /// <summary>Days since formation at a point on the path, counted in steps.</summary>
-    private static double Age(double at)
+    // Use one clock in both directions so the centre, passage dates and collisions agree.
+    private static int[] BuildClock()
     {
-        double days = 0;
-        for (int i = 0; i < LegDays.Length; i++) days += LegDays[i] * Math.Clamp(at / LegSteps - i, 0, 1);
-        return days;
+        int[] ticks = new int[Steps + 1];
+        for (int leg = 0; leg < Legs.Length; leg++)
+        {
+            var (days, acceleration) = Legs[leg];
+            int start = leg * LegSteps;
+            for (int i = 1; i <= LegSteps; i++)
+            {
+                double f = i / (double)LegSteps;
+                ticks[start + i] = ticks[start] + (int)Math.Round(days * Day * f * (1 + acceleration * (1 - f)));
+            }
+        }
+        if (ticks[^1] != Days * Day) throw new InvalidOperationException("Typhoon calendar and path disagree");
+        return ticks;
+    }
+
+    private double StepAt(long tick)
+    {
+        int age = (int)Math.Clamp(tick - Start, 0, Elapsed[last]);
+        int index = Array.BinarySearch(Elapsed, 0, last + 1, age);
+        if (index >= 0) return index;
+        int hi = ~index;
+        return hi - 1 + (age - Elapsed[hi - 1]) / (double)(Elapsed[hi] - Elapsed[hi - 1]);
     }
 
     /// <summary>The same storm, dying out at a tick instead of running its course.</summary>
     internal TyphoonTrack EndedAt(long tick)
     {
         var ended = (TyphoonTrack)MemberwiseClone();
-        double days = Math.Max(0, (double)(tick - Start) / Day), step = 0;
-        foreach (double leg in LegDays)
-        {
-            step += Math.Min(1, days / leg) * LegSteps;
-            days = Math.Max(0, days - leg);
-        }
-        // Rain reaches tiles up to the next step of the track, at most 3 hours on. The centre stops at the tick itself.
-        ended.last = Math.Min(last, (int)Math.Ceiling(step));
+        // Rain reaches tiles up to the next step, at most 3 hours on.
+        ended.last = (int)Math.Ceiling(StepAt(tick));
         ended.ends = tick;
         return ended;
     }
@@ -270,12 +305,10 @@ internal sealed class TyphoonTrack
     /// <summary>The storm's centre at a tick, with its strength there. Null before it forms and after it dies.</summary>
     internal (double Longitude, double Belt, double Strength)? CentreAt(long tick)
     {
-        double days = (double)(tick - Start) / Day;
-        if (days < 0 || tick >= ends) return null;
-        int leg = 0;
-        while (leg < LegDays.Length && days >= LegDays[leg]) days -= LegDays[leg++];
-        if (leg == LegDays.Length) return null;
-        double t = days / LegDays[leg], step = (leg + t) * LegSteps;
+        if (tick < Start || tick >= EndTick) return null;
+        double step = StepAt(tick);
+        int leg = (int)step / LegSteps;
+        double t = step / LegSteps - leg;
         if (step >= last) return null;
         var (a, b, low) = (points[leg], points[leg + 1], (int)step);
         double y = a.Y + (b.Y - a.Y) * t;
@@ -297,12 +330,15 @@ internal sealed class TyphoonTrack
 
     /// <summary>
     /// False when no place within margin degrees of this longitude can feel the storm. Project compares distances
-    /// along each leg scaled by its middle latitude, at most 40°, so the storm's width covers the most longitude there.
+    /// along each leg scaled by its middle latitude. Use the last reached leg as a conservative bound.
     /// </summary>
     internal bool MayReach(double longitude, double margin)
     {
-        double x = Math.IEEERemainder(longitude - Longitude, 360), side = Width / Scale(points[^2], points[^1]) + margin;
-        return x >= points[2].X - side && x <= side;
+        int end = (last + LegSteps - 1) / LegSteps;
+        if (end == 0) return false;
+        double x = Math.IEEERemainder(longitude - Longitude, 360);
+        double side = Width / Scale(points[end - 1], points[end]) + margin;
+        return x >= points[2].X - side && x <= Math.Max(0, points[end].X) + side;
     }
 
     internal TyphoonPass? Project(double longitude, double belt, double inland)
@@ -316,6 +352,8 @@ internal sealed class TyphoonTrack
         {
             var a = points[i];
             var b = points[i + 1];
+            if (y < a.Y - Width) break;
+            if (y > b.Y + Width) continue;
             double scale = Scale(a, b), dx = (b.X - a.X) * scale, dy = b.Y - a.Y, u = (x - a.X) * scale, v = y - a.Y;
             double end = Math.Min(1, (double)(last - i * LegSteps) / LegSteps);
             double t = Math.Clamp((u * dx + v * dy) / (dx * dx + dy * dy), 0, end);
@@ -333,7 +371,9 @@ internal sealed class TyphoonTrack
         double local = best * (1 - .35 * inland);
         if (!(local >= TyphoonSchedule.Weakest)) return null;
         // The centre is closest in the middle of the core.
-        long arrival = Math.Max(Start, Start + (long)Math.Round(Age(at) * Day) - 15 * Hour / 2);
+        int before = Math.Min((int)at, last - 1);
+        long closest = Start + Elapsed[before] + (long)Math.Round((at - before) * (Elapsed[before + 1] - Elapsed[before]));
+        long arrival = Math.Max(Start, closest - 15 * Hour / 2);
         return new(Id, Source, arrival, (float)local, near < EyeWithin * EyeWithin && local >= EyeFrom, Start);
     }
 }
@@ -440,7 +480,7 @@ internal static class TyphoonSchedule
         order.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Id.CompareTo(b.Id));
         List<(long Tick, int A, int B)> meetings = [];
         for (int i = 0; i < order.Count; i++)
-            for (int j = i + 1; j < order.Count && order[j].Start < order[i].Start + (long)(TyphoonTrack.Days * Day); j++)
+            for (int j = i + 1; j < order.Count && order[j].Start < order[i].EndTick; j++)
                 // Whole hours of the calendar, so every list that holds both storms finds the same moment.
                 for (long t = (FloorDiv(order[j].Start, Hour) + 1) * Hour; order[i].CentreAt(t) is { } a && order[j].CentreAt(t) is { } b; t += Hour)
                     if (Degrees(a.Longitude, a.Belt, b.Longitude, b.Belt) < Meeting)

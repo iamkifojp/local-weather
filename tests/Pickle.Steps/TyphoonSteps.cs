@@ -21,6 +21,7 @@ public static partial class StormScheduleSteps
     private const int Last = First + 20 * TyphoonSchedule.Year;
     private static TyphoonPass[] coastPlan = [], otherPlan = [];
     private static int otherTile;
+    private static long[] contactEnds = [];
 
     [Given("the typhoon outlook is recorded on the development coast", TimeoutSeconds = 300)]
     public static async Task RecordTyphoons(PickleContext ctx)
@@ -41,6 +42,7 @@ public static partial class StormScheduleSteps
         for (int i = 0; i < 1000; i++) TileTyphoons.Outlook(new(Coast), First);
         Log.Message($"[Typhoon] first 20-year query {first:F1} ms, outlook {(clock.Elapsed.TotalMilliseconds - first) / 1000:F4} ms");
         otherPlan = TileTyphoons.Between(new(otherTile), First, Last).ToArray();
+        contactEnds = coastPlan.Select(pass => TileTyphoons.TrackUntil(new(Coast), pass)).ToArray();
         ctx.Require(coastPlan.Length > 0, "No typhoon reaches the river coast in 20 years");
         ctx.Assert(rng == SettlementTimingProbe.getRandState(), "Outlook advanced game RNG");
         var p = coastPlan[0];
@@ -54,6 +56,9 @@ public static partial class StormScheduleSteps
         ctx.Require(UnityData.IsInMainThread, "Typhoon queries require the game thread");
         ctx.Assert(otherPlan.SequenceEqual(TileTyphoons.Between(MapAt(otherTile).Tile, First, Last)) &&
             coastPlan.SequenceEqual(TileTyphoons.Between(MapAt(Coast).Tile, First, Last)), "Calendar changed on reload");
+        ctx.Assert(contactEnds.SequenceEqual(coastPlan.Select(pass => TileTyphoons.TrackUntil(new(Coast), pass))) &&
+            coastPlan.Select((pass, i) => contactEnds[i] >= pass.Departure).All(ok => ok), "Tracking changed on reload or lost a local passage");
+        Log.Message($"[Typhoon] tracked after passage: {coastPlan.Where((pass, i) => contactEnds[i] > pass.Departure).Count()}/{coastPlan.Length}");
         NoTwoStormsStayTogether(ctx);
         ForestRainCounts(ctx);
         var p = coastPlan[0];
@@ -72,9 +77,9 @@ public static partial class StormScheduleSteps
         var open = Sea(0, 0, 30);
         var track = Track(open);
         var hit = track.Project(169, -29, 0)!.Value;
-        ctx.Assert(hit == track.Project(-191, -29, 0) && hit.Arrival == track.Start + (long)(3.9 * Day) - 15 * Hour / 2 && hit.Formed == track.Start &&
+        ctx.Assert(hit == track.Project(-191, -29, 0) && hit.Arrival == track.Start + 5 * Day - 15 * Hour / 2 && hit.Formed == track.Start &&
             hit.Strength > track.Project(169, -29, .5)?.Strength && track.Project(169, 29, 0) == null &&
-            track.Project(160, -29, 0) == null && track.Project(-179.8, -44, 0)?.Arrival == track.Start + 5 * Day - 15 * Hour / 2,
+            track.Project(160, -29, 0) == null && track.Project(-179.8, -44, 0)?.Arrival == track.Start + 13 * Day / 2 - 15 * Hour / 2,
             "Seam, inland, near miss or recurvature");
         // It starts as little more than rain, cannot have a core before it matures, and is never announced before it forms.
         var young = track.Project(-175, -15, 0)!.Value;
@@ -103,8 +108,8 @@ public static partial class StormScheduleSteps
         // The centre follows the path and fades with the storm. No storm forms within 1,500 km of a living one's centre.
         TyphoonTrack At(ulong id, double days, double longitude) => new(id, 2, track.Start + (long)(days * Day), longitude, -15, 16, 6, 1, 0, 2, open);
         ctx.Assert(track.CentreAt(track.Start - 1) == null && track.CentreAt(track.Start) is { Longitude: -175, Belt: -15 } &&
-            track.CentreAt(track.Start + 3 * Day + 9 * Day / 10) is { } turn && Math.Abs(turn.Belt + 29) < .01 && Math.Abs(turn.Longitude - 169) < .01 &&
-            track.CentreAt(track.Start + 5 * Day) == null, "The centre left its path");
+            track.CentreAt(track.Start + 5 * Day) is { } turn && Math.Abs(turn.Belt + 29) < .01 && Math.Abs(turn.Longitude - 169) < .01 &&
+            track.CentreAt(track.Start + 6 * Day) != null && track.CentreAt(track.Start + TyphoonTrack.Days * Day) == null, "The centre left its path");
         var kept = TyphoonSchedule.Spaced([At(5, 6, -175), At(4, 1, -160), At(3, .5, -170), track], []).Select(t => t.Id).ToList();
         ctx.Assert(kept.SequenceEqual([1UL, 4UL, 5UL]) && TyphoonSchedule.Spaced([At(3, .5, -170)], [track]).Count == 0,
             $"Storms formed too close together: {string.Join(" ", kept)}");
@@ -152,7 +157,7 @@ var plain = hit with { Eye = false };
     {
         TyphoonSurface surface = new(.29);
         for (int x = -180; x < 180; x++)
-            for (int y = 0; y < 46; y++)
+            for (int y = 0; y < 64; y++)
                 if (y >= low && y < high) surface.AddLand(x + .5, -y - .5);
                 else surface.AddOcean(x + .5, -y - .5, temperature, temperature);
         return surface;
@@ -207,7 +212,7 @@ var plain = hit with { Eye = false };
         long took = watch.ElapsedMilliseconds;
         int ended = 0;
         for (int i = 0; i < storms.Count; i++)
-            for (int j = i + 1; j < storms.Count && storms[j].Start < storms[i].Start + 5 * Day; j++)
+            for (int j = i + 1; j < storms.Count && storms[j].Start < storms[i].EndTick; j++)
                 for (long t = (storms[j].Start / Hour + 1) * Hour; storms[i].CentreAt(t - 1) is { } a && storms[j].CentreAt(t - 1) is { } b; t += Hour)
                 {
                     bool close = TyphoonSchedule.Degrees(a.Longitude, a.Belt, b.Longitude, b.Belt) < TyphoonSchedule.Meeting;

@@ -113,10 +113,11 @@ internal sealed class StormPreview(PlanetTile tile)
         var lines = new List<string>();
         if (!TileStormReader.TryRead(tile, out var inputs, out _)) return text;
         bool rain = inputs.Supported.HasFlag(StormPotential.Monsoon);
-        foreach (var pass in TileTyphoons.Between(tile, now, now + (long)(TyphoonTrack.Days + 1) * Day))
+        long horizon = now + TyphoonWorldLayer.MostAhead * Hour;
+        foreach (var pass in TileTyphoons.Between(tile, now, horizon))
         {
             // The preview ends with its rain. Only clearing weather follows.
-            if (pass.Formed > now || pass.Rain.End <= now) continue;
+            if (pass.Formed > now || pass.Arrival > horizon || pass.Rain.End <= now) continue;
             // The path crosses a biome without rain, but its weather cannot show the storm. Promise neither.
             if (!rain) return text;
             bool strong = pass.Rain.CoreStart < pass.Rain.CoreEnd;

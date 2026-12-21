@@ -26,6 +26,7 @@ internal static class TyphoonNotice
         internal bool Coast;
         internal int Dusk = -Day;
         internal List<TyphoonPass> Passes = [];
+        internal List<(ulong Id, long Departure, long Lost)>? Departing;
     }
 
     internal static (TyphoonPass? Warning, TyphoonSigns Signs) Read(Map map) => Read(map, out _);
@@ -37,7 +38,30 @@ internal static class TyphoonNotice
     }
 
     // The map and the critical alert must agree even between half-hour map updates.
-    internal static TyphoonOutlook Outlook(Map map) => Outlook(map, out _);
+    internal static void AddTracked(Map map, HashSet<ulong> visible)
+    {
+        var outlook = Outlook(map, out var dates);
+        if (dates == null) return;
+        if (outlook.Next is { } warning) visible.Add(warning.Id);
+        if (outlook.Current is { } current) visible.Add(current.Id);
+
+        // Reconstruct each outgoing contact once per calendar day, including after
+        // a reload or a jump in time. No persisted sensor state or new alerts.
+        if (dates.Departing == null)
+        {
+            dates.Departing = [];
+            long created = (long)GenTicks.TicksAbs - GenTicks.TicksGame + map.generationTick;
+            foreach (var p in dates.Passes)
+            {
+                if (p.Departure <= created || p.Departure >= dates.DayStart + Day) continue;
+                long lost = TileTyphoons.TrackUntil(map.Tile, p);
+                if (lost > p.Departure && lost > dates.DayStart) dates.Departing.Add((p.Id, p.Departure, lost));
+            }
+        }
+        int now = GenTicks.TicksAbs;
+        foreach (var contact in dates.Departing)
+            if (now >= contact.Departure && now < contact.Lost) visible.Add(contact.Id);
+    }
 
     private static TyphoonOutlook Outlook(Map map, out Calendar? dates)
     {
@@ -57,8 +81,9 @@ internal static class TyphoonNotice
             dates.DayStart = start;
             dates.Grace = grace;
             dates.Coast = BesideOcean(map.Tile);
+            dates.Departing = null;
             dates.Passes = StormStagePatch.HasOtherOwner() ? [] :
-                TileTyphoons.Reaching(map.Tile, start, start + Day + HintLead);
+                TileTyphoons.Reaching(map.Tile, start - TyphoonTrack.Days * Day, start + Day + HintLead);
         }
 
         return TyphoonSchedule.Outlook(dates.Passes, now);

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 21 December 2026 · [Typhoon movement and tracking](IMPLEMENTATION_PLAN.md#typhoon-lifetime). Storms gather speed, slow at the turn and accelerate eastward. They can survive up to 14 days while forecasts cover five. Colonies track outgoing storms to their warning distance. Existing saves may see shifted dates. Four archived worlds averaged 5.11 days overall. Builds, translation syntax and geographic reach passed. The reload scenario matched tracking times before stopping on an unrelated forest rainfall check.
+
 - 21 December 2026 · [Typhoon world map](IMPLEMENTATION_PLAN.md#typhoon-map-trial). The ship shows possible core and rain areas up to five days ahead, with greater uncertainty over time. Colonies see a storm when warned and during passage. Removed the distance ring. ForecastHours now defaults to 0. Release build and three XML checks passed. Windowed captures covered the earlier warning change only.
 
 ## 1.0.0 — 21 December 2026

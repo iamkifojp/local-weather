@@ -2,6 +2,23 @@
 
 Typhoons have been on by default since Task 11i-1, with their own setting. This page records the 11g trials behind them. The Weather tab counts 20 years of these tracks to say whether typhoons reach a site. The `Cyclone` climate flag describes a possible tropical coast. It is **not** a filter for these tracks. Islands, inland tiles and temperate coasts can see a storm from another region.
 
+## Tracking and lifetime · 21 December 2026
+
+The ship shows up to 120 hours of each active track. The same limit applies to the landing text. An existing storm can still arrive later. The first eight days continue to exclude newly forming storms that would hit the starting site.
+
+Each colony starts tracking at warning time. After the local passage (including three hours of recovery), it loses the storm at the first half-hour sample farther away than the centre was at the warning. An earlier end to the storm also ends tracking once any remaining local passage and trailing rain have cleared. Coordinates use the actual surface after undoing belt displacement. Reloading reconstructs contact times from the calendar. No range ring or new save fields.
+
+Saved full-planet climates, 20 years each, spacing and meetings included. The earlier trials further down this page predate this revision. Values are mean lifetimes in days except for the count and maximum columns.
+
+| Climate | Prior | Extended track only | New pacing | New count | Longest (days) |
+|---|---:|---:|---:|---:|---:|
+| 11-dev | 3.41 | 3.45 | 4.54 | 1,143 | 7.79 |
+| parity-beta | 3.42 | 3.52 | 4.68 | 1,075 | 8.73 |
+| 11-dev Earth40 | 3.99 | 4.15 | 5.39 | 1,763 | 8.60 |
+| parity-beta Earth40 | 3.93 | 4.19 | 5.49 | 1,701 | 9.75 |
+
+The unchanged formation and separation rules yielded fewer storms as longer-lived centres occupied more space. These are offline estimates from rounded planet exports, not a live frequency guarantee.
+
 ## Query contract
 
 Use `TileTyphoons.Between(tile, from, to)` on the game thread for a dated list whose warning or passage intersects the half-open absolute tick window. `TileTyphoons.Outlook(tile, tick)` returns the current passage and the next warned passage separately, so neither hides the other. Call `pass.At(tick)` for the phase. A missing result means no forecast is available or nothing is due. The caller must check eligibility before promising clear weather. Query at calendar refresh or on demand, never per tick. The first lookup scans the surface once. A weak world key and climate array and track identities scope the source catalogue and up to 32 years of tracks. Projected lists are caller-owned.
@@ -13,11 +30,11 @@ A pass warns 12 hours before arrival, but never before the storm has formed. Out
 The owner asked for storms seeded by warm low-latitude sea, strengthened or weakened by what they cross, losing a share of their strength on every land tile, with temperature and not season deciding when they start. All numbers are trial values.
 
 - **Formation.** In each hemisphere, take the deep, open ocean tile closest to the centre of each 10° longitude by 6° belt cell in the 8–20° trades (ties to the lower ID). [Open and deep](#open-sea) were added on 20 December 2026. A cell without such a tile forms no storms. Planetsmith's saved winter and summer air temperatures over water stand in for the sea, delayed by seven days. At 26 °C or above, the daily chance rises from 1.6% to 6.6% at 32 °C. Then it is scaled by how open the sea is within about four degrees: nothing below 40% water, all of it from 80%. Without that rule a lagoon could form a typhoon. No storm forms within 1,500 km (13.5°) of a living storm's centre, by owner decision. There is no season rule, so a warm spring sea can start early and a planet without seasons can have storms all year. Moisture is not used: Planetsmith treats open water as unlimited.
-- **Path.** West to 21°, poleward to 29°, then curving back east through 36° to 44°, turning 2–20° west of the source. The winds east of a dip in the belts draw storms poleward, so a turn there is likelier (weight exp(5 × the belts' poleward climb per degree east)). Straight belts make every distance equally likely. Both hemispheres curve poleward, which is where spin is accounted for. The full path takes five days: three drifting west, then faster through the turn. Land weakens a storm but does not steer it.
+- **Path.** West to 21°, poleward to 29°, then curving back east through 36° to 44°, turning 2–20° west of the source. The winds east of a dip in the belts draw storms poleward, so a turn there is likelier (weight exp(5 × the belts' poleward climb per degree east)). Straight belts make every distance equally likely. Both hemispheres curve poleward, which is where spin is accounted for. Updated 21 December 2026. The centre gathers speed over the first 3.5 days, slows through the turn at day 5 and accelerates again toward 36°. A surviving storm moves through 44° at day 6.5, then toward 52° and east along 56°. These are climate-belt coordinates. The saved wind belts bias where storms turn. A shared clock approximates the speed pattern without sampling local winds. Land weakens a storm but does not steer it.
 - **Growth.** A storm forms at strength 0.18, barely more than ordinary rain. It cannot reach 0.4, where a core and torrential rain begin, until it is 1.5–2.5 days old (each storm draws its own). Real storms usually take 3–5 days, sometimes 2. The owner asked for at least one RimWorld day and preferred slower, so players can watch it build.
 - **Over sea.** Strength moves with time over warm water towards a limit set by the sea below it (40% of the storm's own maximum at 26 °C, all of it at 32 °C). Below 26 °C it fades, faster over colder water.
 - **Over land.** Each tile crossed takes 7%. A tile is about 0.29° (32 km), so about 48% is left after 10 tiles and 23% after 20. One scan of the world fills a 1° grid of land share and sea temperature. Coast cells lose in proportion to their land.
-- **End.** A storm stops where its strength falls below 0.1, and a tile that would feel less than 0.15 gets nothing, so strength decides how far it travels.
+- **End.** A storm stops where its strength falls below 0.1, and a tile that would feel less than 0.15 gets nothing, so strength usually decides how far it travels. A storm also ends on leaving mapped climate, losing a meeting, or reaching day 14.
 - **At a tile.** The storm reaches 6–10° each side at full strength and about half that when weak, growing and shrinking with its power. A tile's passage is timed to the centre's closest approach while it can be felt, so the weather matches the centre on the world map. Strength falls quadratically to that edge, then by up to 35% with continentality for land between the centre and the tile.
 
 <a id="open-sea"></a>

@@ -13,7 +13,7 @@ internal static class TyphoonReachChecks
         // All warm sea, so storms live long and reach as far as they can.
         var sea = new TyphoonSurface(1);
         for (int lon = -180; lon < 180; lon++)
-            for (int lat = -45; lat <= 45; lat++) sea.AddOcean(lon + .5, lat + .5, 30, 30);
+            for (int lat = -64; lat < 64; lat++) sea.AddOcean(lon + .5, lat + .5, 30, 30);
         // A sea 4 degrees wide between two coasts is no birthplace. One 8 degrees wide is, along its middle.
         TyphoonSurface Strait(int half)
         {
@@ -43,7 +43,7 @@ internal static class TyphoonReachChecks
                 // The middle of the 5° strip holding this longitude, as TileTyphoons sorts them.
                 double middle = Math.Floor((lon + 180) / 5) * 5 - 177.5;
                 bool may = storm.MayReach(middle, 2.51);
-                for (double lat = 1; lat < 60; lat += 2)
+                for (double lat = 1; lat < 68; lat += 2)
                 {
                     pairs++;
                     if (may) kept++;

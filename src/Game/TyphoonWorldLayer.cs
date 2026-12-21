@@ -89,12 +89,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     {
         pending.Clear();
         if (!TileTyphoons.BeforeLanding)
-            foreach (Map map in Find.Maps)
-            {
-                var outlook = TyphoonNotice.Outlook(map);
-                if (outlook.Next is { } warning) pending.Add(warning.Id);
-                if (outlook.Current is { } currentPass) pending.Add(currentPass.Id);
-            }
+            foreach (Map map in Find.Maps) TyphoonNotice.AddTracked(map, pending);
         return pending;
     }
 
@@ -114,7 +109,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         foreach (var storm in TileTyphoons.Centres(now))
         {
             if (!drawn.Ship && !shown.Contains(storm.Track.Id)) continue;
-            Vector3 centre = Direction(storm.LongLat);
+            Vector3 centre = TileTyphoons.Direction(storm.LongLat);
             float radius = (float)storm.Track.RainRadius(storm.Strength) * storm.Remaining;
             if (radius > .4f)
             {
@@ -127,12 +122,6 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             Band(centre, 0, eye * .65f, white);
         }
         FinalizeMesh(MeshParts.All);
-    }
-
-    private static Vector3 Direction(Vector2 at)
-    {
-        float lon = at.x * Mathf.Deg2Rad, lat = at.y * Mathf.Deg2Rad;
-        return new(Mathf.Cos(lat) * Mathf.Sin(lon), Mathf.Sin(lat), -Mathf.Cos(lat) * Mathf.Cos(lon));
     }
 
     private readonly record struct Disc(Vector3 Centre, float Radius);
@@ -152,7 +141,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             if (track.CentreAt(t) is not { } c) break;
             float wet = (float)track.RainRadius(c.Strength);
             if (wet <= 0f) continue;
-            Vector3 at = Direction(TileTyphoons.SurfacePosition(belts, c.Longitude, c.Belt));
+            Vector3 at = TileTyphoons.Direction(TileTyphoons.SurfacePosition(belts, c.Longitude, c.Belt));
             // A schematic allowance for track error, not a measured probability. About
             // 22 km on day one, growing to 555 km on day five. Never alters the weather.
             float lead = (t - now) / (float)GenDate.TicksPerDay;

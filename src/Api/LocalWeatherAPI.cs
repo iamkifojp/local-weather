@@ -150,7 +150,7 @@ public static class LocalWeatherAPI
 
     /// <summary>
     /// How many hours ahead the world map marks a typhoon's path, from 0 (only where it is now) to 120. The default
-    /// is 0. After landing, only storms under warning or passing over a colony appear. The starting screen always shows whole paths, unless
+    /// is 0. Colonies track warned storms through passage and until they move beyond their distance at warning time. The starting screen shows up to five days, unless
     /// <see cref="InformationAccess"/> keeps back the Storms section of the selected site. Nothing is saved, so set it again whenever a game loads.
     /// </summary>
     public static int ForecastHours
