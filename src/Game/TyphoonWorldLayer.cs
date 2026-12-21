@@ -24,18 +24,18 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     }
 
     /// <summary>How far ahead the forecast reaches. A forecasting add-on can change it through the API.</summary>
-    internal const int DefaultAhead = 0;
+    internal const int DefaultAhead = MostAhead;
     /// <summary>Five-day forecast limit, even if storm lifetimes later increase.</summary>
     internal const int MostAhead = 120;
     internal static int HoursAhead { get; set; } = DefaultAhead;
 
-    /// <summary>On the starting screen the whole path shows, unless an add-on keeps the selected site's storms back or no site is selected to ask it about.</summary>
+    /// <summary>On the starting screen the five-day forecast shows, unless an add-on keeps the selected site's storms back or no site is selected to ask it about.</summary>
     private static bool WholePath => TileTyphoons.BeforeLanding && (Current.Game.InitData.startingTile is { Valid: true } site
         ? WeatherInformation.IsShown(site, WeatherSection.Storms) : WeatherInformation.Rule == null);
 
     private const float RimWidth = .08f;
     private static TyphoonWorldLayer? current;
-    private readonly HashSet<ulong> shown = [], pending = [];
+    private readonly Dictionary<ulong, long> shown = [], pending = [];
     private readonly Material rain = Ink(new(1f, .12f, .12f), .16f, 1);
     private readonly Material edge = Ink(new(1f, .16f, .13f), .78f, 2);
     private readonly Material shadow = Ink(new(.18f, .04f, .08f), .80f, 3);
@@ -81,11 +81,21 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
 
     public override bool VisibleInBackground => false;
 
-    public override bool ShouldRegenerate => Visible && (Key != drawn || !shown.SetEquals(VisibleStorms()));
+    public override bool ShouldRegenerate
+    {
+        get
+        {
+            if (!Visible) return false;
+            if (Key != drawn || VisibleStorms().Count != shown.Count) return true;
+            foreach (var (id, until) in pending)
+                if (!shown.TryGetValue(id, out long previous) || until != previous) return true;
+            return false;
+        }
+    }
 
     // Compare IDs every frame so a warning can reveal a storm while the map is already open.
     // The daily passes are cached by TyphoonNotice. Early signs alone never reveal a track.
-    private HashSet<ulong> VisibleStorms()
+    private Dictionary<ulong, long> VisibleStorms()
     {
         pending.Clear();
         if (!TileTyphoons.BeforeLanding)
@@ -104,11 +114,20 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         drawn = Key;
         long now = GenTicks.TicksAbs;
         shown.Clear();
-        shown.UnionWith(VisibleStorms());
+        foreach (var (id, until) in VisibleStorms()) shown.Add(id, until);
         if (!drawn.Ship && shown.Count == 0) yield break;
         foreach (var storm in TileTyphoons.Centres(now))
         {
-            if (!drawn.Ship && !shown.Contains(storm.Track.Id)) continue;
+            long until = now + (long)MostAhead * GenDate.TicksPerHour;
+            if (drawn.Ship)
+            {
+                if (!drawn.Whole) until = now;
+            }
+            else
+            {
+                if (!shown.TryGetValue(storm.Track.Id, out long lost)) continue;
+                until = Math.Min(lost - 1, now + (long)drawn.Ahead * GenDate.TicksPerHour);
+            }
             Vector3 centre = TileTyphoons.Direction(storm.LongLat);
             float radius = (float)storm.Track.RainRadius(storm.Strength) * storm.Remaining;
             if (radius > .4f)
@@ -116,7 +135,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
                 Band(centre, 0, radius - RimWidth, rain);
                 Band(centre, radius - RimWidth, radius, edge);
             }
-            Forecast(storm.Track, centre, radius, now, drawn.Whole ? MostAhead : drawn.Ahead);
+            Forecast(storm.Track, centre, radius, now, until);
             float eye = Mathf.Clamp(storm.Eye, .24f, .52f);
             Band(centre, 0, eye, shadow);
             Band(centre, 0, eye * .65f, white);
@@ -126,9 +145,9 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
 
     private readonly record struct Disc(Vector3 Centre, float Radius);
 
-    private void Forecast(TyphoonTrack track, Vector3 from, float currentRadius, long now, int hours)
+    private void Forecast(TyphoonTrack track, Vector3 from, float currentRadius, long now, long until)
     {
-        long end = Math.Min(track.EndTick - 1, now + (long)hours * GenDate.TicksPerHour);
+        long end = Math.Min(track.EndTick - 1, until);
         if (end <= now) return;
         var belts = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
         Span<Disc> rainBands = stackalloc Disc[MostAhead + 1];

@@ -433,14 +433,22 @@ internal static class TyphoonSchedule
         return strength * Math.Pow(1 - LandLoss, degrees * land / tile);
     }
 
+    // About 63 candidates per full planet give 45 formations after the existing
+    // separation rule. Never boost a world with too little warm open sea.
+    internal static double FormationScale(double expected, double coverage) =>
+        expected <= 0 ? 1 : Math.Min(1, 63 * coverage / expected);
+
+    internal static double FormationChance(double sea, double openness) =>
+        sea is >= WarmSea and < 999 ? (.0164 + .0491 * Warmth(sea)) * openness : 0;
+
     // Only the sea's temperature decides when. A warm spring can start the season early.
     internal static TyphoonTrack? Roll(int seed, int region, int source, double longitude, double belt,
-        long day, float phase, double sea, TyphoonSurface surface)
+        long day, float phase, double sea, TyphoonSurface surface, double scale = 1)
     {
         if (!(Math.Abs(belt) is >= 8 and < 20 && sea is >= WarmSea and < 999)) return null;
         // A type of its own keeps these draws apart from the ordinary families, which never schedule it.
         var draw = new Draws(seed, region, day, StormType.Typhoon, 0);
-        if (draw.Next() >= (.0164 + .0491 * Warmth(sea)) * surface.Openness(longitude, belt)) return null;
+        if (draw.Next() >= scale * FormationChance(sea, surface.Openness(longitude, belt))) return null;
         return new(draw.Id, source, day * Day + draw.Ticks(0, Day - 1), longitude, belt,
             surface.TurnWest(longitude, belt, draw.Next()), 6 + 4 * draw.Next(), .65 + .35 * draw.Next(), phase, 1.5 + draw.Next(), surface);
     }

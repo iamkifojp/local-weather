@@ -175,7 +175,7 @@ For a mod that makes players earn their forecast. These change only what Local W
 ```csharp
 public static Func<WeatherAccessRequest, WeatherAccess>? InformationAccess { get; set; } // null shows everything
 public static WeatherAccess GetInformationAccess(PlanetTile tile, WeatherSection section);
-public static int ForecastHours { get; set; } // typhoon forecast on the world map, 0–120, default 0. The starting screen shows up to five days
+public static int ForecastHours { get; set; } // typhoon forecast on the world map, 0–120, default 120. The starting screen shows up to five days
 
 public readonly record struct WeatherAccessRequest(
     PlanetTile Tile, WeatherSection Section, bool ChoosingSite, TechLevel PlayerTechLevel);
@@ -196,7 +196,7 @@ public enum WeatherSection
 - Answer `WeatherAccess.Shown`, `WeatherAccess.Locked("Needs a weather station")` or `WeatherAccess.Hidden`. A locked section shows its reason, so translate it. If every section is hidden, the Weather tab goes too.
 - `Summary` also covers Local Weather's lines on the Terrain tab and in the live weather tooltip. Their rain numbers and tooltip leave out whatever `YearlyRain` and `Quarters` keep back. With `Quarters` kept back, the line gives the yearly average instead of the range between quarters.
 - `Wind` covers wind cards on the Weather tab.
-- `Storms` covers seasonal storm guidance, the ordinary outlook and typhoon passages in the Weather tab. It does not control safety alerts or the world map in play. Colonies track warned storms through passage and until they move beyond their distance at warning time. A positive `ForecastHours` adds projected tracks to those storms. On the starting screen, keeping it back for the selected site limits the forecast to `ForecastHours`.
+- `Storms` covers seasonal storm guidance, the ordinary outlook and typhoon passages in the Weather tab. It does not control safety alerts or the world map in play. Colonies track warned storms through passage and until they move beyond their distance at warning time. Each colony forecast ends at loss of contact. `ForecastHours` can shorten it further, with 0 showing only the current position. Hiding the selected site’s Storms section on the starting screen hides the projected path.
 - `Climograph` controls the chart. `TemperatureExtremes` controls its whiskers and conditional ends. The Weather tab omits detailed temperature tables. The typical daytime card belongs to `Summary` and uses rounded seasonal daytime averages. `Quarters` controls precipitation details on hover. The six cards only draw from visible sections, independently for selected and pinned tiles.
 - `ChoosingSite` is true on the landing screen. `PlayerTechLevel` is known there too.
 - The rule is asked every frame while a forecast is open, so answer from something already worked out.

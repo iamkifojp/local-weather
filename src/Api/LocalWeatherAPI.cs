@@ -149,9 +149,9 @@ public static class LocalWeatherAPI
         WeatherInformation.Ask(tile, section);
 
     /// <summary>
-    /// How many hours ahead the world map marks a typhoon's path, from 0 (only where it is now) to 120. The default
-    /// is 0. Colonies track warned storms through passage and until they move beyond their distance at warning time. The starting screen shows up to five days, unless
-    /// <see cref="InformationAccess"/> keeps back the Storms section of the selected site. Nothing is saved, so set it again whenever a game loads.
+    /// Colony forecast ceiling in hours, 0 (current position only) to 120 (default).
+    /// Forecasts always stop when the last tracking colony loses contact. The ship sees five days
+    /// unless InformationAccess hides the selected site's Storms section. Set again on load.
     /// </summary>
     public static int ForecastHours
     {

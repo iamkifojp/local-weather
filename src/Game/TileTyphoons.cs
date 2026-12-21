@@ -288,6 +288,8 @@ internal static class TileTyphoons
         private readonly float[]? summer = PlanetsmithClimateCache.SummerMaximumTemperature;
         private readonly float[]? winter = PlanetsmithClimateCache.WinterMinimumTemperature;
         private readonly Source?[] sources = new Source[144];
+        private readonly float[,] phases = new float[144, 60];
+        private readonly double formationScale;
         private readonly Dictionary<long, List<TyphoonTrack>> years = [], spaced = [];
         private readonly TyphoonSurface map;
         // For the world map only, filled when it is first drawn.
@@ -364,6 +366,23 @@ internal static class TileTyphoons
             foreach (var (region, latitude, place) in places)
                 if (sources[region] == null && map.OpenSea(place.Longitude, latitude)) sources[region] = place;
             map.ForgetShores();
+
+            // The seasonal cycle repeats every 60 days. Reuse the same phases for
+            // the rate estimate and every calendar year, including partial worlds.
+            double expected = 0;
+            for (int region = 0; region < sources.Length; region++)
+            {
+                if (sources[region] is not { } s) continue;
+                double openness = map.Openness(s.Longitude, s.Belt);
+                for (int d = 0; d < 60; d++)
+                {
+                    float phase = phases[region, d] = TileWindFactor.SummerPhaseAt(new PlanetTile(s.Tile),
+                        (d - TyphoonSchedule.SeaLagDays) * Day + Day / 2, out _);
+                    expected += TyphoonSchedule.FormationChance(TyphoonSchedule.SeaAt(s.Winter, s.Summer, phase), openness);
+                }
+            }
+            double coverage = (1 - Math.Cos(surface.ViewAngle * Math.PI / 180)) / 2;
+            formationScale = TyphoonSchedule.FormationScale(expected, coverage);
         }
 
         private const int StripDegrees = 5;
@@ -418,14 +437,11 @@ internal static class TileTyphoons
             for (int region = 0; region < sources.Length; region++)
             {
                 if (sources[region] is not { } s) continue;
-                PlanetTile tile = new(s.Tile);
                 for (int d = firstDay; d < 60; d++)
                 {
-                    // Without seasons the phase is 0, so a warm sea can bring storms all year.
-                    float phase = TileWindFactor.SummerPhaseAt(tile,
-                        (d - TyphoonSchedule.SeaLagDays) * Day + Day / 2, out _);
+                    float phase = phases[region, d];
                     if (TyphoonSchedule.Roll(seed, region, s.Tile, s.Longitude, s.Belt, year * 60 + d, phase,
-                        TyphoonSchedule.SeaAt(s.Winter, s.Summer, phase), map) is { } storm) tracks.Add(storm);
+                        TyphoonSchedule.SeaAt(s.Winter, s.Summer, phase), map, formationScale) is { } storm) tracks.Add(storm);
                 }
             }
             return tracks;

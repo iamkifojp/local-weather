@@ -26,7 +26,7 @@ internal static class TyphoonNotice
         internal bool Coast;
         internal int Dusk = -Day;
         internal List<TyphoonPass> Passes = [];
-        internal List<(ulong Id, long Departure, long Lost)>? Departing;
+        internal List<(ulong Id, long Departure, long Lost)>? Contacts;
     }
 
     internal static (TyphoonPass? Warning, TyphoonSigns Signs) Read(Map map) => Read(map, out _);
@@ -38,29 +38,31 @@ internal static class TyphoonNotice
     }
 
     // The map and the critical alert must agree even between half-hour map updates.
-    internal static void AddTracked(Map map, HashSet<ulong> visible)
+    internal static void AddTracked(Map map, Dictionary<ulong, long> visible)
     {
         var outlook = Outlook(map, out var dates);
         if (dates == null) return;
-        if (outlook.Next is { } warning) visible.Add(warning.Id);
-        if (outlook.Current is { } current) visible.Add(current.Id);
-
-        // Reconstruct each outgoing contact once per calendar day, including after
-        // a reload or a jump in time. No persisted sensor state or new alerts.
-        if (dates.Departing == null)
+        // Cache the same end tick for both the forecast and the outgoing contact.
+        if (dates.Contacts == null)
         {
-            dates.Departing = [];
+            dates.Contacts = [];
             long created = (long)GenTicks.TicksAbs - GenTicks.TicksGame + map.generationTick;
             foreach (var p in dates.Passes)
             {
-                if (p.Departure <= created || p.Departure >= dates.DayStart + Day) continue;
+                if (p.Departure <= created || p.Warning >= dates.DayStart + Day) continue;
                 long lost = TileTyphoons.TrackUntil(map.Tile, p);
-                if (lost > p.Departure && lost > dates.DayStart) dates.Departing.Add((p.Id, p.Departure, lost));
+                if (lost > dates.DayStart) dates.Contacts.Add((p.Id, p.Departure, lost));
             }
         }
         int now = GenTicks.TicksAbs;
-        foreach (var contact in dates.Departing)
-            if (now >= contact.Departure && now < contact.Lost) visible.Add(contact.Id);
+        foreach (var contact in dates.Contacts)
+        {
+            if (now >= contact.Lost || (now < contact.Departure &&
+                outlook.Next?.Id != contact.Id && outlook.Current?.Id != contact.Id)) continue;
+            // A second colony can keep observing, but only once it has its own contact.
+            if (!visible.TryGetValue(contact.Id, out long until) || contact.Lost > until)
+                visible[contact.Id] = contact.Lost;
+        }
     }
 
     private static TyphoonOutlook Outlook(Map map, out Calendar? dates)
@@ -81,7 +83,7 @@ internal static class TyphoonNotice
             dates.DayStart = start;
             dates.Grace = grace;
             dates.Coast = BesideOcean(map.Tile);
-            dates.Departing = null;
+            dates.Contacts = null;
             dates.Passes = StormStagePatch.HasOtherOwner() ? [] :
                 TileTyphoons.Reaching(map.Tile, start - TyphoonTrack.Days * Day, start + Day + HintLead);
         }

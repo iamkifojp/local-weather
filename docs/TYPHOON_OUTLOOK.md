@@ -2,6 +2,22 @@
 
 Typhoons have been on by default since Task 11i-1, with their own setting. This page records the 11g trials behind them. The Weather tab counts 20 years of these tracks to say whether typhoons reach a site. The `Cyclone` climate flag describes a possible tropical coast. It is **not** a filter for these tracks. Islands, inland tiles and temperate coasts can see a storm from another region.
 
+## Formation rate and forecast window · 21 December 2026
+
+The annual target counts every formation, including storms that never develop a core. Each calendar totals the daily chances across warm open sea. Scale those chances down proportionally if they exceed 63 expected candidates per full planet, adjusted for the area of partial planets. The existing separation rule then removes nearby candidates. Cold and landlocked planets can still have few or no storms.
+
+Offline replay of 50 years per full planet using the saved climate exports, counting formations after separation and before any colony-specific exclusions.
+
+| Planet | Previous annual mean | Revised annual mean |
+|---|---:|---:|
+| 11-dev | 56.36 | 44.08 |
+| parity-beta | 53.48 | 43.34 |
+| 11-dev Earth40 | 88.18 | 46.80 |
+| parity-beta Earth40 | 84.78 | 47.08 |
+| Overall | 70.70 | 45.33 |
+
+The ship forecasts up to five days. A colony sees projected rain and core areas only until it loses contact. If multiple colonies are already tracking the same storm, use the latest of their contact end times. The API can shorten the forecast.
+
 ## Tracking and lifetime · 21 December 2026
 
 The ship shows up to 120 hours of each active track. The same limit applies to the landing text. An existing storm can still arrive later. The first eight days continue to exclude newly forming storms that would hit the starting site.
@@ -17,7 +33,7 @@ Saved full-planet climates, 20 years each, spacing and meetings included. The ea
 | 11-dev Earth40 | 3.99 | 4.15 | 5.39 | 1,763 | 8.60 |
 | parity-beta Earth40 | 3.93 | 4.19 | 5.49 | 1,701 | 9.75 |
 
-The unchanged formation and separation rules yielded fewer storms as longer-lived centres occupied more space. These are offline estimates from rounded planet exports, not a live frequency guarantee.
+Before the subsequent formation adjustment, unchanged formation and separation rules yielded fewer storms as longer-lived centres occupied more space. These are offline estimates from rounded planet exports, not a live frequency guarantee.
 
 ## Query contract
 
