@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 21 December 2026 · [Typhoon symbols](IMPLEMENTATION_PLAN.md#typhoon-symbols). Solid white dots mark storm strength and position. Fainter solid lines join expanding forecast circles, including for weak storms. Release build and three XML syntax checks passed. In-game appearance unverified.
+
 - 21 December 2026 · [Typhoon frequency and colony forecasts](IMPLEMENTATION_PLAN.md#typhoon-rate). Four saved planets averaged 45.3 formations per year after tuning. Colony forecasts end when tracking ends. Release builds and windowed captures of the ship, alert and loss of contact passed.
 
 - 21 December 2026 · [Typhoon movement and tracking](IMPLEMENTATION_PLAN.md#typhoon-lifetime). Storms gather speed, slow at the turn and accelerate eastward. They can survive up to 14 days while forecasts cover five. Colonies track outgoing storms to their warning distance. Existing saves may see shifted dates. Four archived worlds averaged 5.11 days overall. Builds, translation syntax and geographic reach passed. The reload scenario matched tracking times before stopping on an unrelated forest rainfall check.

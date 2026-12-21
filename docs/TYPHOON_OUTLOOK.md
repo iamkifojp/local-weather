@@ -2,6 +2,10 @@
 
 Typhoons have been on by default since Task 11i-1, with their own setting. This page records the 11g trials behind them. The Weather tab counts 20 years of these tracks to say whether typhoons reach a site. The `Cyclone` climate flag describes a possible tropical coast. It is **not** a filter for these tracks. Islands, inland tiles and temperate coasts can see a storm from another region.
 
+## Current map symbols · 21 December 2026
+
+The solid white dot marks the circulation centre even in a weak system. Its size follows strength. The red disc also depends on the storm’s own width. Dashed white circles show possible future centre positions at 6, 12 and 24 hours, then daily and at forecast end where space permits. Crowded marks can be skipped. Their radius grows with lead time in days as 0.55 + 0.55 × days + 0.07 × days² degrees. Solid outer tangents join the symbols. The circles are illustrative and carry no probability estimate. The red outline shows possible rain.
+
 ## Formation rate and forecast window · 21 December 2026
 
 The annual target counts every formation, including storms that never develop a core. Each calendar totals the daily chances across warm open sea. Scale those chances down proportionally if they exceed 63 expected candidates per full planet, adjusted for the area of partial planets. The existing separation rule then removes nearby candidates. Cold and landlocked planets can still have few or no storms.
@@ -16,7 +20,7 @@ Offline replay of 50 years per full planet using the saved climate exports, coun
 | parity-beta Earth40 | 84.78 | 47.08 |
 | Overall | 70.70 | 45.33 |
 
-The ship forecasts up to five days. A colony sees projected rain and core areas only until it loses contact. If multiple colonies are already tracking the same storm, use the latest of their contact end times. The API can shorten the forecast.
+The ship forecasts up to five days. A colony sees projected rain and possible centre positions only until it loses contact. If multiple colonies are already tracking the same storm, use the latest of their contact end times. The API can shorten the forecast.
 
 ## Tracking and lifetime · 21 December 2026
 

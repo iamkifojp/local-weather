@@ -39,7 +39,8 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private readonly Material rain = Ink(new(1f, .12f, .12f), .16f, 1);
     private readonly Material edge = Ink(new(1f, .16f, .13f), .78f, 2);
     private readonly Material shadow = Ink(new(.18f, .04f, .08f), .80f, 3);
-    private readonly Material white = Ink(Color.white, .96f, 4);
+    private readonly Material forecast = Ink(Color.white, .58f, 4);
+    private readonly Material marker = Ink(Color.white, 1f, 5);
     private (long HalfHour, int Ahead, bool Whole, long Grace, bool Ship, object? Track, object? Summer, object? Winter) drawn;
 
     internal static void Draw()
@@ -70,7 +71,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         void Release()
         {
             layer.Dispose();
-            foreach (Material material in new[] { layer.rain, layer.edge, layer.shadow, layer.white })
+            foreach (Material material in new[] { layer.rain, layer.edge, layer.shadow, layer.forecast, layer.marker })
             {
                 if (material == null) continue;
                 UnityEngine.Object.Destroy(material.mainTexture);
@@ -135,54 +136,90 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
                 Band(centre, 0, radius - RimWidth, rain);
                 Band(centre, radius - RimWidth, radius, edge);
             }
-            Forecast(storm.Track, centre, radius, now, until);
-            float eye = Mathf.Clamp(storm.Eye, .24f, .52f);
-            Band(centre, 0, eye, shadow);
-            Band(centre, 0, eye * .65f, white);
+            // A circulation centre remains visible even when there is no calm eye.
+            float dot = .18f + .36f * Mathf.Clamp01(storm.Strength) * storm.Remaining;
+            Forecast(storm.Track, new Disc(centre, dot), radius, now, until);
+            Band(centre, dot, dot + .075f, shadow);
+            Band(centre, 0, dot, marker);
         }
         FinalizeMesh(MeshParts.All);
     }
 
     private readonly record struct Disc(Vector3 Centre, float Radius);
 
-    private void Forecast(TyphoonTrack track, Vector3 from, float currentRadius, long now, long until)
+    private void Forecast(TyphoonTrack track, Disc from, float currentRadius, long now, long until)
     {
         long end = Math.Min(track.EndTick - 1, until);
         if (end <= now) return;
         var belts = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
         Span<Disc> rainBands = stackalloc Disc[MostAhead + 1];
-        rainBands[0] = new(from, currentRadius);
+        rainBands[0] = new(from.Centre, currentRadius);
         int count = 1;
-        Disc previous = default;
+        Disc previous = from;
         for (long t = now; t < end && count < rainBands.Length;)
         {
             t = Math.Min(end, t + GenDate.TicksPerHour);
             if (track.CentreAt(t) is not { } c) break;
-            float wet = (float)track.RainRadius(c.Strength);
-            if (wet <= 0f) continue;
             Vector3 at = TileTyphoons.Direction(TileTyphoons.SurfacePosition(belts, c.Longitude, c.Belt));
-            // A schematic allowance for track error, not a measured probability. About
-            // 22 km on day one, growing to 555 km on day five. Never alters the weather.
             float lead = (t - now) / (float)GenDate.TicksPerDay;
-            float spread = .2f * lead * lead;
-            rainBands[count++] = new(at, wet + spread);
+            // Position uncertainty grows with lead time, independently of intensity.
+            // This is a diagram scale, not a calibrated probability.
+            float uncertainty = .55f + .55f * lead + .07f * lead * lead;
+            float wet = (float)track.RainRadius(c.Strength);
+            if (wet > 0f)
+                rainBands[count++] = new(at, Mathf.Max(wet + .2f * lead * lead, uncertainty + .2f));
 
-            float core = (float)track.CoreRadius(c.Strength);
-            if (core <= 0f) continue;
-            float r = core + spread;
-            // Sample the near term more often. Avoid stacking circles on slow legs.
             long elapsed = t - now;
             if (t != end && elapsed != 6 * GenDate.TicksPerHour && elapsed != 12 * GenDate.TicksPerHour &&
                 elapsed % GenDate.TicksPerDay != 0) continue;
-            if (r < .25f || (previous.Radius > 0f &&
-                Vector3.Angle(previous.Centre, at) < .6f * (previous.Radius + r))) continue;
-            Band(at, r - .14f, r + .04f, shadow, dashed: true);
-            Band(at, r - .10f, r, white, dashed: true);
-            previous = new(at, r);
+            // Skip crowded intermediate marks on slow legs, but always show a
+            // forecast for a moving system, even if it never develops a core.
+            float distance = Vector3.Angle(previous.Centre, at);
+            if (distance < .8f * (previous.Radius + uncertainty) && (t != end || previous != from)) continue;
+            Disc next = new(at, uncertainty);
+            Connect(previous, next);
+            Band(at, uncertainty - .10f, uncertainty, forecast, dashed: true);
+            previous = next;
         }
         // The current disc already has its own solid rim. Draw only the exposed arcs
         // of the future discs, so bends and shrinking storms have no interior seams.
         for (int i = 1; i < count; i++) RainOutline(rainBands[..count], i);
+    }
+
+    // Each outer tangent is a great circle. Its unit normal has dot product
+    // sin(radius) with both centres. The two solutions give the two sides.
+    private void Connect(Disc a, Disc b)
+    {
+        Vector3 across = Vector3.Cross(a.Centre, b.Centre);
+        float separation = across.magnitude;
+        if (separation < 1e-5f) return;
+        across /= separation;
+        Vector3 forward = Vector3.Cross(across, a.Centre);
+        float x = Mathf.Sin((a.Radius - .05f) * Mathf.Deg2Rad);
+        float y = Mathf.Sin((b.Radius - .05f) * Mathf.Deg2Rad);
+        float slope = (y - x * Vector3.Dot(a.Centre, b.Centre)) / separation;
+        float square = 1f - x * x - slope * slope;
+        if (square <= 0f) return; // One circle encloses the other.
+        Vector3 mid = a.Centre * x + forward * slope;
+        Vector3 side = across * Mathf.Sqrt(square);
+        Tangent(mid + side);
+        Tangent(mid - side);
+
+        void Tangent(Vector3 normal)
+        {
+            Vector3 start = (a.Centre - normal * x).normalized;
+            Vector3 end = (b.Centre - normal * y).normalized;
+            int pieces = Mathf.CeilToInt(Vector3.Angle(start, end) / .75f);
+            Vector3 offset = normal * (.05f * Mathf.Deg2Rad);
+            if (Vector3.Dot(Vector3.Cross(start, end), normal) < 0) offset = -offset;
+            Vector3 last = start;
+            for (int i = 1; i <= pieces; i++)
+            {
+                Vector3 next = Vector3.Lerp(start, end, i / (float)pieces).normalized;
+                Quad(last - offset, next - offset, next + offset, last + offset, forecast);
+                last = next;
+            }
+        }
     }
 
     private void RainOutline(ReadOnlySpan<Disc> discs, int index)

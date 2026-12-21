@@ -134,7 +134,7 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_LandingWeak>A weak typhoon will arrive about {0} after landing, with rain and gusts.</LocalWeather_LandingWeak>
   <LocalWeather_LandingStrongNow>A strong typhoon is already over this site. You would land in the storm.</LocalWeather_LandingStrongNow>
   <LocalWeather_LandingWeakNow>A weak typhoon is already over this site. You would land in its rain.</LocalWeather_LandingWeakNow>
-  <LocalWeather_LandingNote>Red shading shows the storm now. The red outline shows possible rain and dashed white circles show where the core may pass. Forecasts grow less certain over five days. Changing sites can change the landing date and the storms.</LocalWeather_LandingNote>
+  <LocalWeather_LandingNote>Red shading shows the storm now. The white dot marks the centre. Larger dots mean stronger storms. Dashed circles show possible future centres. The red outline shows possible rain. Changing sites can change the landing date and the storms.</LocalWeather_LandingNote>
   <LocalWeather_TodayBeforeDawn>early this morning</LocalWeather_TodayBeforeDawn>
   <LocalWeather_TodayMorning>this morning</LocalWeather_TodayMorning>
   <LocalWeather_TodayAfternoon>this afternoon</LocalWeather_TodayAfternoon>
