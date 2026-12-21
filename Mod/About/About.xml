@@ -3,7 +3,7 @@
   <name>Local Weather</name>
   <author>iamkifojp</author>
   <packageId>iamkifojp.localweather</packageId>
-  <modVersion>1.0.0</modVersion>
+  <modVersion>1.1.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
@@ -26,11 +26,11 @@ How the weather works:
 
 Choosing where to land:
 - The Weather tab shows each site's temperatures, rain, snow, wind and likely storms through the year. Pin a site to compare it with another.
-- From orbit, your ship tracks every typhoon on the planet and its whole path. Land well away from them, or in the way of one if you want the challenge.
+- From orbit, your ship tracks every active typhoon and forecasts up to five days ahead. Land well away from them, or in the way of one if you want the challenge.
 - With Rim Embark or Landing Tile Filter, you can search the planet for local weather, such as typhoons, blizzards or coastal fog.
 
 In your colony:
-- Watch for the early signs of a typhoon: swells, high clouds and a red sunset. The world map shows where it is heading over the next few hours, and an alert counts down to its arrival.
+- Watch for the early signs of a typhoon: swells, high clouds and a red sunset. An alert gives up to 12 hours of warning. The world map shows the forecast until your colony loses track of the storm.
 - Storms bring strong winds and dark skies, which cut solar power. With Odyssey, they can also flood rivers.
 - Random wild animals only arrive if they can survive the current temperature.
 

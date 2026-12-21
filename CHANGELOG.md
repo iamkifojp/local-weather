@@ -1,16 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — prepared 21 December 2026
 
-- 21 December 2026 · [Forecast spacing](IMPLEMENTATION_PLAN.md#forecast-spacing). Crowded circles are skipped on the same track. The rain forecast keeps its full extent. Release build passed.
-
-- 21 December 2026 · [Typhoon symbols](IMPLEMENTATION_PLAN.md#typhoon-symbols). Solid white dots mark storm strength and position. Fainter solid lines join expanding forecast circles, including for weak storms. Release build and three XML syntax checks passed. In-game appearance unverified.
-
-- 21 December 2026 · [Typhoon frequency and colony forecasts](IMPLEMENTATION_PLAN.md#typhoon-rate). Four saved planets averaged 45.3 formations per year after tuning. Colony forecasts end when tracking ends. Release builds and windowed captures of the ship, alert and loss of contact passed.
-
-- 21 December 2026 · [Typhoon movement and tracking](IMPLEMENTATION_PLAN.md#typhoon-lifetime). Storms gather speed, slow at the turn and accelerate eastward. They can survive up to 14 days while forecasts cover five. Colonies track outgoing storms to their warning distance. Existing saves may see shifted dates. Four archived worlds averaged 5.11 days overall. Builds, translation syntax and geographic reach passed. The reload scenario matched tracking times before stopping on an unrelated forest rainfall check.
-
-- 21 December 2026 · [Typhoon world map](IMPLEMENTATION_PLAN.md#typhoon-map-trial). The ship shows possible core and rain areas up to five days ahead, with greater uncertainty over time. Colonies see a storm when warned and during passage. Removed the distance ring. ForecastHours now defaults to 0. Release build and three XML checks passed. Windowed captures covered the earlier warning change only.
+- The [world map](IMPLEMENTATION_PLAN.md#forecast-spacing) shows current storms, possible rain areas and expanding circles for future centre positions. Crowded circles are skipped. The ship forecasts up to five days ahead. Colonies get up to 12 hours of warning and see a forecast until they lose contact.
+- [Typhoons](IMPLEMENTATION_PLAN.md#typhoon-lifetime) gather speed, slow through the turn and accelerate eastward. Storms can survive up to 14 days. Four archived full planets averaged [45.3 formations per year](IMPLEMENTATION_PLAN.md#typhoon-rate) after tuning. **Existing saves may see different storm dates and paths.**
+- Included the Weather tab XML patch missing from the previous Workshop package.
+- The [forecast API](docs/API.md) now uses ForecastHours as a ceiling, defaulting to 120 hours. The colony's contact window still limits the forecast.
+- Release builds, XML checks, geographic reach and windowed map captures passed. Captures preceded the final spacing adjustment, which passed a build check. Tracking endpoints matched after reload before the scenario stopped on an unrelated forest rainfall check.
 
 ## 1.0.0 — 21 December 2026
 

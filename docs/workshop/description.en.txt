@@ -10,7 +10,7 @@ Where you settle decides the weather you live with.
 
 [h2]What's out there[/h2]
 
-[b]Typhoons.[/b] They form over warm seas and cross the planet along paths you can follow on the world map. First come swells, high clouds and a red sunset. Then strong wind, heavy rain and dark skies. The strongest can have a calm eye, so don't celebrate too early.
+[b]Typhoons.[/b] Before landing, your ship tracks every active typhoon up to five days ahead. On the ground, watch for swells, high clouds and a red sunset. When the warning comes, open the world map. The white dot marks the storm centre, dashed circles show where it may go, and the red outline shows where rain may fall. Your colony loses track as the storm moves away.
 
 [b]Monsoons.[/b] Wet summers, dry winters and rain that can last for days.
 [img]https://images.steamusercontent.com/ugc/15495211837809385607/B8745E4083EB98F47166019D660ADF06D9010EEF/[/img]

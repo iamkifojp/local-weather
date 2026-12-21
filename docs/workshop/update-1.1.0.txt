@@ -1,0 +1,7 @@
+Local Weather 1.1.0 — Typhoon forecasts
+
+The world map now shows storm centres, possible rain areas and forecast circles. Your ship can see up to five days ahead. Once settled, you get up to 12 hours of warning and can follow the forecast until the storm moves out of tracking range.
+
+Typhoons now change speed as they turn and can survive beyond five days. Adjusted how often they form. The Workshop package also restores the missing Weather tab patch.
+
+Storm dates and paths can change in existing saves.
