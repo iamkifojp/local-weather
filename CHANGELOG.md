@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 21 December 2026 · [Forecast spacing](IMPLEMENTATION_PLAN.md#forecast-spacing). Crowded circles are skipped on the same track. The rain forecast keeps its full extent. Release build passed.
+
 - 21 December 2026 · [Typhoon symbols](IMPLEMENTATION_PLAN.md#typhoon-symbols). Solid white dots mark storm strength and position. Fainter solid lines join expanding forecast circles, including for weak storms. Release build and three XML syntax checks passed. In-game appearance unverified.
 
 - 21 December 2026 · [Typhoon frequency and colony forecasts](IMPLEMENTATION_PLAN.md#typhoon-rate). Four saved planets averaged 45.3 formations per year after tuning. Colony forecasts end when tracking ends. Release builds and windowed captures of the ship, alert and loss of contact passed.

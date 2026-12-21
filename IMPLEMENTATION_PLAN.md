@@ -5270,6 +5270,9 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 - **Steam text is out of date.** The upload left the title and description alone: the English is still from 14 December, and Japanese has no text, so Steam shows the English. Both are edited on the Steam page, one language at a time. Chinese wasn't opened.
 - **Before the item goes public:** the GitHub repository is still private, so the source link doesn't work for anyone else yet.
 
+<a id="forecast-spacing"></a>
+**Forecast circle spacing · 21 December 2026 · Codex.** Owner reviewed windowed captures of 2f14d0f (pickle-ir7a0rqu, site 338945, 43 h of tracking). TyphoonWorldLayer now skips a proposed circle if it would overlap any earlier mark on the same track, including the centre dot, with 0.10° clearance. Applies to both map views. The rain outline still uses every hourly sample. Release build via `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` clean. No new screenshot or regression runs for this layout change. Next is Workshop staging.
+
 <a id="typhoon-symbols"></a>
 **Typhoon centre symbols · 21 December 2026 · Codex.** Follows 4d58aa0. TyphoonWorldLayer uses a solid white strength-scaled dot even without a core. Forecast circles grow with lead time and connect via two spherical tangents, all at 58% opacity. Updated [map notes](docs/TYPHOON_OUTLOOK.md#current-map-symbols--21-december-2026) and the EN, JA and zh-Hans landing legend. No changes to weather or contact times.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with 0 warnings and errors. ElementTree parsed the three LocalWeather.xml files. No live screenshots or regression runs for this revision. Next is owner review of the connectors and contrast.

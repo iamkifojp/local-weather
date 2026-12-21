@@ -155,7 +155,10 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         Span<Disc> rainBands = stackalloc Disc[MostAhead + 1];
         rainBands[0] = new(from.Centre, currentRadius);
         int count = 1;
-        Disc previous = from;
+        // Current position, 6 h, 12 h, daily marks and a possible partial last day.
+        Span<Disc> marks = stackalloc Disc[4 + MostAhead / 24];
+        marks[0] = from;
+        int markCount = 1;
         for (long t = now; t < end && count < rainBands.Length;)
         {
             t = Math.Min(end, t + GenDate.TicksPerHour);
@@ -172,18 +175,24 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             long elapsed = t - now;
             if (t != end && elapsed != 6 * GenDate.TicksPerHour && elapsed != 12 * GenDate.TicksPerHour &&
                 elapsed % GenDate.TicksPerDay != 0) continue;
-            // Skip crowded intermediate marks on slow legs, but always show a
-            // forecast for a moving system, even if it never develops a core.
-            float distance = Vector3.Angle(previous.Centre, at);
-            if (distance < .8f * (previous.Radius + uncertainty) && (t != end || previous != from)) continue;
             Disc next = new(at, uncertainty);
-            Connect(previous, next);
+            if (Crowded(next, marks[..markCount])) continue;
+            Connect(marks[markCount - 1], next);
             Band(at, uncertainty - .10f, uncertainty, forecast, dashed: true);
-            previous = next;
+            marks[markCount++] = next;
         }
         // The current disc already has its own solid rim. Draw only the exposed arcs
         // of the future discs, so bends and shrinking storms have no interior seams.
         for (int i = 1; i < count; i++) RainOutline(rainBands[..count], i);
+    }
+
+    // Leave a stroke of daylight between symbols, even when a track bends
+    // back toward an earlier circle. Skipping a mark never shortens the rain outline.
+    private static bool Crowded(Disc next, ReadOnlySpan<Disc> marks)
+    {
+        foreach (var mark in marks)
+            if (Vector3.Angle(mark.Centre, next.Centre) < mark.Radius + next.Radius + .10f) return true;
+        return false;
     }
 
     // Each outer tangent is a great circle. Its unit normal has dot product
