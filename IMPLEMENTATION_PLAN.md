@@ -117,6 +117,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 
 ## 5. Delivery sequence
 
+**After 1.1.0 · 21 December 2026.** [Standalone is on hold](#standalone-hold). Planetsmith remains required. Prioritize 1.1.x polish and consider moving fronts separately.
+
 Each row is a handoff unit. Complete prerequisites and record evidence before starting dependent work. Initial status for every task is **open**.
 
 | ID | Needs | Work and acceptance check |
@@ -5270,6 +5272,17 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 - **Steam text is out of date.** The upload left the title and description alone: the English is still from 14 December, and Japanese has no text, so Steam shows the English. Both are edited on the Steam page, one language at a time. Chinese wasn't opened.
 - **Before the item goes public:** the GitHub repository is still private, so the source link doesn't work for anyone else yet.
 
+<a id="standalone-hold"></a>
+### Standalone on hold · 21 December 2026 · Codex
+
+**Owner decision.** Keep Planetsmith required. Defer the provider refactor, vanilla climate reconstruction and physical atmosphere work in the [standalone proposal](docs/STANDALONE_PROPOSAL.md). The [1.1.0 release](#workshop-1-1-0) was verified. No open PRs were found at review.
+
+**Recommended next work.** Collect Workshop reports on 1.1.x before retuning storms. Prioritize warning clarity, Windows verification and cases where storm cards, rain estimates or API flags still describe events suppressed by another weather mod. See [compatibility limits](docs/COMPATIBILITY.md). Consider [moving fronts](#later-fronts) as a separate feature for current players, subject to owner review.
+
+**When to revisit.** Look for demand from existing colonies and users of other world generators. Before committing, resolve legacy-save API behaviour and estimate the cost of calibrating a second climate source on partial worlds. Advanced moisture simulation can remain experimental.
+
+**Handoff.** Updated this plan and the proposal only. Documentation check via `git diff --cached --check`. No runtime changes, build or gameplay tests.
+
 <a id="workshop-1-1-0"></a>
 **1.1.0 · published by owner and verified · 21 December 2026 · Codex.** Previous typhoon work and spacing fix pushed to main through 17c3228. No open PRs or listed GitHub runs. Owner reviewed the ship and alert screenshots. The separate ForestRainCounts failure is recorded below. Workshop item [3855699905](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905) is public and updated.
 - Release revision `003235e`, RimWorld 1.7.5041 rev1065. `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` clean. Fresh stage `.local/release-stage/release-003235e/LocalWeather` from tracked About, LoadFolders, 1.7/Patches, Languages, Textures, NOTICE, LICENSE and the compiled DLL. Includes 1.7/Patches/WeatherTab.xml missing in both the previous stage and local Workshop copy. ElementTree parsed 13 XML files. Verified mod and item IDs, 1.1.0 metadata, load folders and 979,026-byte preview. Reviewed 40 files, 1,687,579 bytes, no test or reference assemblies. SHA-256 manifest in parent directory. DLL SHA-256 `4bf9dab98659a76e75d2d7dbd4084e31456a7a34bfa046f56805b375fb230b7f`. No additional simulations, full suite or post-spacing screenshots.
@@ -5329,7 +5342,7 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 
 Recorded at the owner's request. Not in the first release, and nothing is built.
 
-1. **Real moving fronts, for the standalone version (owner's preference).** Lines that sweep from west to east, with a wind shift and a temperature drop behind a cold front. This is a new storm system, similar in size to the typhoon tracks. It doesn't depend on being standalone, so it could also come earlier as an update to Local Weather.
+1. **Real moving fronts.** The original preference was to save these for standalone. The [21 December recommendation](#standalone-hold) is to consider them independently. Lines that sweep from west to east, with a wind shift and a temperature drop behind a cold front. This is a new storm system, similar in size to the typhoon tracks. It doesn't depend on being standalone, so it could also come earlier as an update to Local Weather.
 2. **Longer forecast, for the weather technology mod.** Extend the Weather tab's two-day outlook for fronts and other regional storms. Their calendar comes from the world seed, so future storms are already known.
 3. **World map radar, for the weather technology mod.** Show where regional storms are, as the stripes do for typhoons. See the [existing hooks](#hooks-for-a-later-weather-technology-add-on--19-december-2026).
 
