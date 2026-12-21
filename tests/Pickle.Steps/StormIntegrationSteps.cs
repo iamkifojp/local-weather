@@ -233,7 +233,7 @@ public static partial class StormScheduleSteps
         LocalWeatherAPI.ForecastHours = -1;
         int least = LocalWeatherAPI.ForecastHours;
         LocalWeatherAPI.ForecastHours = TyphoonWorldLayer.DefaultAhead;
-        ctx.Assert(most == 120 && least == 0 && LocalWeatherAPI.ForecastHours == 6, $"Forecast hours {least}–{most}");
+        ctx.Assert(most == 120 && least == 0 && LocalWeatherAPI.ForecastHours == 0, $"Forecast hours {least}–{most}");
     }
 
     [Then("a new colony's own tile has no typhoon stripes for its first 8 days", TimeoutSeconds = 200)]

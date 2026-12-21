@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 21 December 2026 · [Typhoon map trial](IMPLEMENTATION_PLAN.md#typhoon-map-trial). Red circles and white forecast tracks replace pink stripes. The ship sees all active storms. Surface colonies detect centres within about 600 km. Thinned the rim and reduced fill opacity to 16%. Release build, three translation XML checks and windowed screenshots passed. No gameplay tests.
+- 21 December 2026 · [Typhoon world map](IMPLEMENTATION_PLAN.md#typhoon-map-trial). The ship shows all active typhoons with dashed forecast tracks and a red outline. Colonies see a storm when warned and during passage. Removed the distance ring. ForecastHours now defaults to 0. Release build, three XML checks and windowed map captures passed.
 
 ## 1.0.0 — 21 December 2026
 

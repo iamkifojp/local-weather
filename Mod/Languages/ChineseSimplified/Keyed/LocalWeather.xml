@@ -58,7 +58,7 @@
 
 要获得完整的气候，请生成100%的星球。海洋更多、南北半球都有陆地的星球，风暴地带的种类更多，你可以乘逆重飞船前往。较大的星球可能影响性能。</LocalWeather_RegionalStormsTip>
   <LocalWeather_Typhoons>台风</LocalWeather_Typhoons>
-  <LocalWeather_TyphoonsTip>台风在暖海上形成，横越星球，带来狂风和暴雨，有时还会出现平静的台风眼。着陆前，飞船会追踪所有已形成的台风，直至其消散。着陆后，只显示中心位于任一殖民地蓝圈内的台风。台风在夏秋两季最常见，想体验台风的话，可将其中一季选为起始季节。</LocalWeather_TyphoonsTip>
+  <LocalWeather_TyphoonsTip>台风在暖海上形成，横越星球，带来狂风和暴雨，有时还会出现平静的台风眼。着陆前，飞船会追踪所有已形成的台风，直至其消散。着陆后，殖民地收到警报时，台风才会出现在世界地图上，最早可提前12小时。台风在夏秋两季最常见，想体验台风的话，可将其中一季选为起始季节。</LocalWeather_TyphoonsTip>
   <LocalWeather_Tornadoes>龙卷风</LocalWeather_Tornadoes>
   <LocalWeather_TornadoesTip>台风和内陆的强烈飑线可能带来龙卷风，掀掉屋顶、毁坏建筑。龙卷风会避开山地。每场风暴的第一个龙卷风出现时，会发出一次警告。关闭此选项后不再产生新的龙卷风，地图上已有的会随风暴一起消失。</LocalWeather_TornadoesTip>
   <LocalWeather_StormFloods>风暴引发的河流洪水</LocalWeather_StormFloods>
@@ -134,7 +134,7 @@
   <LocalWeather_LandingWeak>弱台风将在着陆后约{0}到来，带来雨和阵风。</LocalWeather_LandingWeak>
   <LocalWeather_LandingStrongNow>强台风已在此地上空。你会在风暴中着陆。</LocalWeather_LandingStrongNow>
   <LocalWeather_LandingWeakNow>弱台风已在此地上空。你会在雨中着陆。</LocalWeather_LandingWeakNow>
-  <LocalWeather_LandingNote>红圈表示台风的当前位置，白线表示预测路径。选择其他地点可能会改变着陆日期和台风。</LocalWeather_LandingNote>
+  <LocalWeather_LandingNote>红圈表示台风的当前位置，白色虚线圆圈标示预测路径上的未来位置。选择其他地点可能会改变着陆日期和台风。</LocalWeather_LandingNote>
   <LocalWeather_TodayBeforeDawn>今天凌晨</LocalWeather_TodayBeforeDawn>
   <LocalWeather_TodayMorning>今天上午</LocalWeather_TodayMorning>
   <LocalWeather_TodayAfternoon>今天下午</LocalWeather_TodayAfternoon>

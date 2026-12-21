@@ -24,7 +24,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     }
 
     /// <summary>How far ahead the forecast reaches. A forecasting add-on can change it through the API.</summary>
-    internal const int DefaultAhead = 6;
+    internal const int DefaultAhead = 0;
     /// <summary>The longest a storm lives. Nothing further ahead has formed yet.</summary>
     internal const int MostAhead = (int)TyphoonTrack.Days * 24;
     internal static int HoursAhead { get; set; } = DefaultAhead;
@@ -33,17 +33,14 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private static bool WholePath => TileTyphoons.BeforeLanding && (Current.Game.InitData.startingTile is { Valid: true } site
         ? WeatherInformation.IsShown(site, WeatherSection.Storms) : WeatherInformation.Rule == null);
 
-    // At the schedule's scale of 111 km per degree, about 600 km.
-    private const float Range = 5.4f;
     private const float RimWidth = .08f;
     private static TyphoonWorldLayer? current;
-    private readonly List<Vector3> homes = [];
-    private readonly Material range = Ink(new(.46f, .92f, 1f), .46f, 0);
+    private readonly HashSet<ulong> shown = [], pending = [];
     private readonly Material rain = Ink(new(1f, .12f, .12f), .16f, 1);
     private readonly Material edge = Ink(new(1f, .16f, .13f), .78f, 2);
     private readonly Material shadow = Ink(new(.18f, .04f, .08f), .80f, 3);
     private readonly Material white = Ink(Color.white, .96f, 4);
-    private (long HalfHour, int Ahead, bool Whole, long Grace, long Homes, object? Track, object? Summer, object? Winter) drawn;
+    private (long HalfHour, int Ahead, bool Whole, long Grace, bool Ship, object? Track, object? Summer, object? Winter) drawn;
 
     internal static void Draw()
     {
@@ -73,7 +70,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         void Release()
         {
             layer.Dispose();
-            foreach (Material material in new[] { layer.range, layer.rain, layer.edge, layer.shadow, layer.white })
+            foreach (Material material in new[] { layer.rain, layer.edge, layer.shadow, layer.white })
             {
                 if (material == null) continue;
                 UnityEngine.Object.Destroy(material.mainTexture);
@@ -84,23 +81,25 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
 
     public override bool VisibleInBackground => false;
 
-    public override bool ShouldRegenerate => Visible && Key != drawn;
+    public override bool ShouldRegenerate => Visible && (Key != drawn || !shown.SetEquals(VisibleStorms()));
 
-    private static long HomeKey
+    // Compare IDs every frame so a warning can reveal a storm while the map is already open.
+    // The daily passes are cached by TyphoonNotice. Early signs alone never reveal a track.
+    private HashSet<ulong> VisibleStorms()
     {
-        get
-        {
-            if (TileTyphoons.BeforeLanding) return -1;
-            long key = 0;
+        pending.Clear();
+        if (!TileTyphoons.BeforeLanding)
             foreach (Map map in Find.Maps)
-                if (map.IsPlayerHome && map.Tile.Valid && map.Tile.Layer.IsRootSurface)
-                    key = key * 31 + map.Tile.tileId + 1;
-            return key;
-        }
+            {
+                var outlook = TyphoonNotice.Outlook(map);
+                if (outlook.Next is { } warning) pending.Add(warning.Id);
+                if (outlook.Current is { } currentPass) pending.Add(currentPass.Id);
+            }
+        return pending;
     }
 
-    private static (long, int, bool, long, long, object?, object?, object?) Key =>
-        (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, WholePath, TileTyphoons.GraceKey, HomeKey,
+    private static (long, int, bool, long, bool, object?, object?, object?) Key =>
+        (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, WholePath, TileTyphoons.GraceKey, TileTyphoons.BeforeLanding,
             PlanetsmithClimateCache.StormTrack, PlanetsmithClimateCache.SummerMaximumTemperature,
             PlanetsmithClimateCache.WinterMinimumTemperature);
 
@@ -109,22 +108,13 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         foreach (object item in base.Regenerate()) yield return item;
         drawn = Key;
         long now = GenTicks.TicksAbs;
-        bool ship = TileTyphoons.BeforeLanding;
-        homes.Clear();
-        if (!ship)
-            foreach (Map map in Find.Maps)
-            {
-                if (!map.IsPlayerHome || !map.Tile.Valid || map.Tile.Layer != planetLayer) continue;
-                Vector3 home = planetLayer.GetTileCenter(map.Tile).normalized;
-                homes.Add(home);
-                Band(home, Range - .09f, Range, range, dashed: true);
-            }
-
+        shown.Clear();
+        shown.UnionWith(VisibleStorms());
+        if (!drawn.Ship && shown.Count == 0) yield break;
         foreach (var storm in TileTyphoons.Centres(now))
         {
+            if (!drawn.Ship && !shown.Contains(storm.Track.Id)) continue;
             Vector3 centre = Direction(storm.LongLat);
-            // Detect by centre, then show the whole symbol even across the range boundary.
-            if (!ship && !homes.Exists(home => Vector3.Angle(home, centre) <= Range)) continue;
             float radius = (float)storm.Track.RainRadius(storm.Strength) * storm.Remaining;
             if (radius > .4f)
             {
@@ -150,34 +140,85 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         long end = Math.Min(track.EndTick - 1, now + (long)hours * GenDate.TicksPerHour);
         if (end <= now) return;
         var belts = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
-        // Hourly samples follow the bends. Space the daily marks far enough apart on slow legs.
-        Vector3 lastMark = from;
-        for (long t = now; t < end;)
+        // Follow the actual track on the sphere, including turns across the date line.
+        Span<Vector3> points = stackalloc Vector3[MostAhead + 1];
+        points[0] = from;
+        int count = 0;
+        for (long t = now; t < end && count < MostAhead;)
         {
             t = Math.Min(end, t + GenDate.TicksPerHour);
             if (track.CentreAt(t) is not { } c) break;
-            Vector3 to = Direction(TileTyphoons.SurfacePosition(belts, c.Longitude, c.Belt));
-            Vector3 side = Vector3.Cross(from, to).normalized;
-            if (side.sqrMagnitude > 0f)
+            points[++count] = Direction(TileTyphoons.SurfacePosition(belts, c.Longitude, c.Belt));
+        }
+        if (count == 0) return;
+
+        // The envelope and dashed circles are diagram symbols, not simulated probabilities.
+        // Limit the spread on slow tracks so that successive marks remain distinct.
+        float length = 0f, lastMark = 0f, lastRadius = 0f;
+        Vector3 left = from, right = from, side = default;
+        float dash = 0f;
+        for (int i = 1; i <= count; i++)
+        {
+            Vector3 at = points[i];
+            float step = Vector3.Angle(points[i - 1], at);
+            length += step;
+            if (length < .01f) continue;
+            float lead = Mathf.Min(i, (end - now) / (float)GenDate.TicksPerHour);
+            float r = Mathf.Min(.32f * length, .35f + .055f * lead);
+            // Average neighbouring headings so the border rounds the bends between legs.
+            side = Vector3.Cross(at, points[Math.Min(count, i + 3)] - points[Math.Max(0, i - 3)]).normalized;
+            float width = r + Mathf.Min(.50f, .18f * length);
+            Vector3 offset = side * Mathf.Tan(width * Mathf.Deg2Rad);
+            Vector3 nextLeft = (at + offset).normalized, nextRight = (at - offset).normalized;
+            Line(left, nextLeft, .10f, edge);
+            Line(right, nextRight, .10f, edge);
+            left = nextLeft;
+            right = nextRight;
+
+            // Use angular dash lengths to keep the spacing even as the storm speeds up.
+            for (float d = 0f; d < step;)
             {
-                Stroke(from, to, side, .22f, shadow);
-                Stroke(from, to, side, .11f, white);
+                float part = Mathf.Min(step - d, .65f - dash);
+                if (dash < .42f)
+                {
+                    Vector3 a = Vector3.Lerp(points[i - 1], at, d / step).normalized;
+                    Vector3 b = Vector3.Lerp(points[i - 1], at, (d + Mathf.Min(part, .42f - dash)) / step).normalized;
+                    Line(a, b, .20f, shadow);
+                    Line(a, b, .11f, white);
+                }
+                d += part;
+                dash += part;
+                if (dash >= .64999f) dash = 0f;
             }
-            from = to;
-            float ahead = (t - now) / (float)GenDate.TicksPerHour;
-            if (t != end && (t - now) % GenDate.TicksPerDay != 0) continue;
-            float distance = Vector3.Angle(lastMark, to);
-            if (distance < .65f) continue;
-            float r = Mathf.Min(.42f * distance, .55f + .018f * ahead);
-            Band(to, r - .17f, r + .05f, shadow, dashed: true);
-            Band(to, r - .12f, r, white, dashed: true);
-            Band(to, 0, .18f, white);
-            lastMark = to;
+
+            if (i == count)
+            {
+                // Round off the far end of the forecast corridor.
+                Vector3 forward = Vector3.Cross(side, at);
+                for (int k = 1; k <= 48; k++)
+                {
+                    float angle = Mathf.PI * k / 48;
+                    Vector3 dir = side * Mathf.Cos(angle) + forward * Mathf.Sin(angle);
+                    Vector3 next = (at + dir * Mathf.Tan(width * Mathf.Deg2Rad)).normalized;
+                    Line(left, next, .10f, edge);
+                    left = next;
+                }
+            }
+            else if (i != 6 && i != 12 && i % 24 != 0) continue;
+            if (r < .32f || length - lastMark < lastRadius + r + .18f) continue;
+            if (i != count && count - i < 4) continue;
+            Band(at, r - .14f, r + .04f, shadow, dashed: true);
+            Band(at, r - .10f, r, white, dashed: true);
+            Band(at, 0, .16f, white);
+            lastMark = length;
+            lastRadius = r;
         }
     }
 
-    private void Stroke(Vector3 a, Vector3 b, Vector3 side, float width, Material ink)
+    private void Line(Vector3 a, Vector3 b, float width, Material ink)
     {
+        Vector3 side = Vector3.Cross(a, b).normalized;
+        if (side.sqrMagnitude == 0f) return;
         Vector3 offset = side * (width * .5f * Mathf.Deg2Rad);
         Quad(a - offset, b - offset, b + offset, a + offset, ink);
     }

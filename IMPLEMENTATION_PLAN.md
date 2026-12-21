@@ -5271,6 +5271,10 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 - **Before the item goes public:** the GitHub repository is still private, so the source link doesn't work for anyone else yet.
 
 <a id="typhoon-map-trial"></a>
+**Alert-based map · 21 December 2026 · Codex.** Supersedes the 600 km trial. TyphoonWorldLayer now uses TyphoonNotice's cached outlook for each colony. Show current and warned storm IDs, never the 36-hour hints alone. No range ring or toggle. Ship forecast has a dashed centreline, widening dashed position circles and red border, schematic only. ForecastHours default changed from 6 to 0, positive overrides still supported. Updated API notes, integration expectation and EN/JA/zh-Hans text.
+- Release build via `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` and steps clean. Three XML files parsed with ElementTree. Same windowed visual fixture below with `--reports .local/alert-map/reports`, pickle-5hapw8kd 1/1 passed. Reviewed .local/alert-map/{ship,colony,warning,arrival}.png. Hidden at landing, visible with warning and on arrival. Capture advanced 53 ticks during framing, so before.png also shows the warning. Exact tick unverified. Removed temporary helper. No other scenarios run. Next is owner review of ship forecast.
+
+
 **600 km revision · 21 December 2026 · Codex.** Owner requested a smaller range, thinner rim and more transparent fill. TyphoonWorldLayer now uses 5.4° for detection, 0.08° for rim width, 78% rim opacity and 16% fill opacity. Whole circles switch together on centre crossing. No mask or toggle. Ship forecast unchanged.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` clean. Same visual setup as below with `--reports .local/radar600/reports`, pickle-ie31to4h 1/1 passed. Reviewed .local/radar600/{ship,near,before,after}.png. Whole disc disappears at the sampled 5.451° exit. Temporary capture step removed. No regression runs. Owner to judge the abrupt cutoff and need for a toggle.
 

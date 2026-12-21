@@ -36,9 +36,12 @@ internal static class TyphoonNotice
         return weight;
     }
 
-    private static (TyphoonPass? Warning, TyphoonSigns Signs) Read(Map map, out float weight)
+    // The map and the critical alert must agree even between half-hour map updates.
+    internal static TyphoonOutlook Outlook(Map map) => Outlook(map, out _);
+
+    private static TyphoonOutlook Outlook(Map map, out Calendar? dates)
     {
-        weight = 0f;
+        dates = null;
         if (!ScheduledWeather.IsActive || !ScheduledWeather.TyphoonTrial || map.Disposed ||
             !map.IsPlayerHome || map.IsPocketMap || !map.Tile.Layer.IsRootSurface)
             return default;
@@ -46,7 +49,7 @@ internal static class TyphoonNotice
         int now = GenTicks.TicksAbs;
         long start = FloorDiv(now, Day) * Day;
         long grace = TileTyphoons.GraceKey;
-        var dates = Calendars.GetOrCreateValue(map);
+        dates = Calendars.GetOrCreateValue(map);
         if (dates.DayStart != start || dates.Tile != map.Tile || dates.Grace != grace)
         {
             dates.Dusk = -Day;
@@ -58,8 +61,15 @@ internal static class TyphoonNotice
                 TileTyphoons.Reaching(map.Tile, start, start + Day + HintLead);
         }
 
-        if (dates.Passes.Count == 0) return default;
-        var outlook = TyphoonSchedule.Outlook(dates.Passes, now);
+        return TyphoonSchedule.Outlook(dates.Passes, now);
+    }
+
+    private static (TyphoonPass? Warning, TyphoonSigns Signs) Read(Map map, out float weight)
+    {
+        weight = 0f;
+        var outlook = Outlook(map, out var dates);
+        if (dates == null || dates.Passes.Count == 0) return default;
+        int now = GenTicks.TicksAbs;
         if (outlook.Next is { } next) return (next, TyphoonSigns.None);
         if (outlook.Current != null) return default;
         foreach (var p in dates.Passes)
