@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.1.0 — [staged for Workshop](IMPLEMENTATION_PLAN.md#workshop-1-1-0) on 21 December 2026
+## 1.1.0 — [published on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905) on 21 December 2026
+
+- [Verified the release](IMPLEMENTATION_PLAN.md#workshop-1-1-0). All 40 staged files matched the downloaded Workshop copy.
 
 - The [world map](IMPLEMENTATION_PLAN.md#forecast-spacing) shows current storms, possible rain areas and expanding circles for future centre positions. Crowded circles are skipped. The ship forecasts up to five days ahead. Colonies get up to 12 hours of warning and see a forecast until they lose contact.
 - [Typhoons](IMPLEMENTATION_PLAN.md#typhoon-lifetime) gather speed, slow through the turn and accelerate eastward. Storms can survive up to 14 days. Four archived full planets averaged [45.3 formations per year](IMPLEMENTATION_PLAN.md#typhoon-rate) after tuning. **Existing saves may see different storm dates and paths.**
