@@ -1,86 +1,81 @@
-[i][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith（行星塑造师）[/url]附属模组[/i]
+花了半小时挑开局地点，最后又选了温带森林？我也一样。
 
-[h2]每个地方，都有自己的天气[/h2]
+玩原版时，我主要看生物群落、有多少山、庄稼一年能种多少天。不过，既然打算在山里挖上五年，[b]我还真想先弄清楚，雨都下在山的哪一边。[/b]
 
-在大多数殖民地，天气就像掷骰子。有了“一方天气”，天气取决于你身在何处。温暖的海岸会迎来台风，季风河谷会连下几天雨，山脉的背风侧则多是连续晴天与旱天雷。
+这就是 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url] 吸引我的地方。它已经算出了哪里有山脉挡雨，洋流又怎样影响沿海气候。我做了[b]一方天气（Local Weather）[/b]，就是想让你落地后也能感受到这些差别。
 
-你在哪里定居，就会经历哪里的天气。
+[img]https://images.steamusercontent.com/ugc/14556003965219367687/FCE9FC0C3F157F596604933FEF4637D901950D1E/[/img]
 
-[img]https://images.steamusercontent.com/ugc/18170296382711700141/4C03A139DF97271DD208ABFBCDA5823158F98CCB/[/img]
+[h2]怎么看「天气」选项卡[/h2]
 
-[h2]世界各处的天气[/h2]
-
-[b]台风。[/b]着陆前，飞船能预测所有已形成的台风在未来5天内的路径。着陆后，留意涌浪、高空薄云和火红的晚霞。收到警报时，打开世界地图。白点表示台风中心，白色虚线圈表示中心可能经过的范围，红色轮廓表示可能降雨的区域。台风过境并远离殖民地后，追踪就会结束。
-
-[b]季风。[/b]夏季多雨，冬季少雨，降雨有时会持续数日。
-[img]https://images.steamusercontent.com/ugc/15495211837809385607/B8745E4083EB98F47166019D660ADF06D9010EEF/[/img]
-
-[b]暴风雨与龙卷风。[/b]温暖潮湿的午后会酝酿暴风雨。夏季傍晚，飑线可能横扫内陆平原，最猛烈的甚至会带来龙卷风。
-[img]https://images.steamusercontent.com/ugc/17860232935311200405/B6120D4D893F59A33A8BB48357E29EAB2C59964B/[/img]
-
-[b]大雪与暴雪。[/b]过境锋面带来长时间的降雪，拥有 Odyssey 时还会出现暴雪。
-
-[b]沿海的雾与温和的海洋。[/b]冷洋流使海岸降温，让那里更常起雾；海洋也让温度保持平稳。深入内陆后，白天更热，夜晚更冷，天气也更难预测。
-[img]https://images.steamusercontent.com/ugc/15047434888488548849/D557C01FB2D7AF2C9E720A75C98E1B93A39096CD/[/img]
-
-[b]干旱地带。[/b]长时间的连续晴天，以及可能引发火灾的旱天雷。拥有 Odyssey 时，沙漠吹来的风可能带来沙暴。
-
-[b]宁静之地。[/b]有些地方风平浪静、气候宜人。你完全可以住在那里。
-
-[h2]着陆前，先选好你的天气[/h2]
-
-“天气”标签页会展示每个地点全年的温度、雨、雪、风以及可能出现的风暴。你可以固定一个地点，与另一个地点并排对比。
-
-[img]https://images.steamusercontent.com/ugc/13686070804901875376/FC6D0A01E47316DEFA40400967DD857D530E6E33/[/img]
-
-搭配 Rim Embark 或 Landing Tile Filter，你可以按想要的当地天气搜索整颗星球。
-
-[h2]玩法建议[/h2]
+在世界地图上选一个地块，打开[b]天气[/b]，先看图表。
 [list]
-[*][b]追风者。[/b]拥有 Odyssey 时，在轨道上追踪台风，让逆重飞船降落在台风路径上。如果够胆，干脆直奔台风眼。
-[*][b]逐日而居。[/b]随着季节驾驶逆重飞船迁徙，永远告别冬天——或者永远告别夏天。
-[*][b]季风农夫。[/b]赶在雨季到来前，把收成收进屋顶下。
-[*][b]台风海岸。[/b]为狂风、河流洪水以及太阳能板发不出电的漫漫长夜做好防备。
-[*][b]岁月静好。[/b]找星球上最平静的山谷，安心钓钓鱼。
+[*][b]两条曲线[/b]分别表示白天和夜间的平均气温。
+[*][b]别漏看金色须线。[/b]它们标出每个季度平常的最低和最高气温。两端的浅色部分表示遇上寒潮或热浪时，气温还可能再降或再升多少。种水稻前，我会先看下限。夜间平均有 8°C，也可能有几晚会结霜。
+[*][b]蓝色和白色柱条[/b]分别表示下雨和下雪的时间占比。深色部分是风暴额外带来的雨雪。把鼠标移到柱条上就能看到具体数字。
+[*][b]当地天气一览。[/b]图表下方的图标会告诉你更多细节。风通常从哪儿吹来？闷热的午后常有雷雨吗？这里有台风季吗？
 [/list]
 
-[img]https://images.steamusercontent.com/ugc/9717393256680909598/21D13E307DBEBBB0934F770A8D8CBA85562934C7/[/img]
+点[b]固定地点[/b]，再选另一块地就能并排比较。要靠两台风力发电机保住满满一冷库的食物，我得先看看夏天的风怎么样。
 
-[h2]幕后原理[/h2]
+[img]https://images.steamusercontent.com/ugc/16360351195581434364/D05D5DF08001910751E664A927B0FF5514928F41/[/img]
 
-玩这款模组不需要懂这些，只是写给好奇的玩家。
+用 [b]Rim Embark[/b] 或 [b]Landing Tile Filter[/b] 还能按天气筛选地块。
 
+[h2]落地之后[/h2]
+
+[b]山脉背风面[/b]可能一连好几天不下雨，接着一道干雷就把林子点着了。
+
+[b]季风区[/b]的冬天干燥，到了夏天，雨一下就是好几天。靠太阳能供电的话，记得备个后手。
+
+[img]https://images.steamusercontent.com/ugc/10640029497783965976/CD969E6E1F5776B156A7791E940A1C2C914B55FC/[/img]
+
+[b]平原上[/b]，闷热的午后可能迎来一整排雷暴，横扫殖民地。强烈的雷暴还可能引发龙卷风。
+
+[img]https://images.steamusercontent.com/ugc/13243920835376482286/3D9288CA88750197E09EC7904D93EBAD6A508275/[/img]
+
+[b]沿海地区[/b]受寒流影响容易起雾，夜里有海洋调节，降温没那么快。深入内陆，昼夜温差更大，冬天的雪也可能连下几天。
+
+[img]https://images.steamusercontent.com/ugc/15732338009508947324/C8857CADDE141E87DFFC45E9FF70E83EA3C24F42/[/img]
+
+[h2]台风警报[/h2]
+
+留意台风逼近的前兆。错过了也没关系，台风来袭前最多12小时仍会弹出倒计时警报。
+
+收到警报后，可在世界地图上追踪台风。白点表示台风中心，白色虚线圈表示它可能经过的范围，红色轮廓表示可能降雨的区域。如果它的路径上有两个殖民地，同一场风暴可能会先后袭击两处。
+
+当心短暂出现的龙卷风。一场台风可能引发多个龙卷风，它们会掀掉屋顶、毁坏建筑。只有第一个出现时会触发警告。
+
+[img]https://images.steamusercontent.com/ugc/12790836864905153343/F25424C1DBC50BBB1EB5B68F4DE4AA160FE02D20/[/img]
+
+[h2]天气是怎么算出来的？[/h2]
+
+[b]降雨。[/b]两个地块的年降雨量都可能是 1,000 毫米。一方天气会根据 Planetsmith 的季风强度，估算其中有多少雨来自季风。占比越高，游戏在选择天气时就越倾向于夏季多雨、冬季干燥。
+
+[b]风力。[/b]风力发电机的出力受行星风带、上风方向的开阔海域面积和夏季风强度影响。
+
+[b]区域风暴。[/b]世界种子、区域和日期决定哪里可能出现风暴，地块气候则决定风暴能否波及当地。邻近的殖民地可能一起淋上好几天雨，存档里也不用额外记录风暴数据。
+
+[b]台风。[/b]台风在水温至少 26°C 的开阔海域形成，受风带引导先向西移动，再转向两极，最后折向东方。暖海让台风增强，登陆或进入较冷的海域后就会减弱。
+
+[h2]设置[/h2]
+
+可选「温和」「平衡」「写实」「极端」四种预设，也可以单独关闭各项功能。
+
+想体验更多天气，可以试试生成 100% 的星球，多留些海洋。星球越大，性能开销也可能越高。想多遇到几次台风，可以试试 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]，仅对新生成的世界生效。
+
+[h2]订阅前请看[/h2]
 [list]
-[*][b]一切始于 Planetsmith。[/b]Planetsmith 计算星球的温度、风、洋流和雨影区；“一方天气”读取这些数据，推算出它们对每个地点意味着什么。
-[*][b]台风需要温暖的海水。[/b]它们在至少26°C的开阔深海上形成，只要海水足够温暖就会继续增强。它们先向西移动，转向极地，再折回东方。较冷的海面和陆地会消耗它们的力量：深入内陆约十格，威力就会减半。
-[*][b]风暴属于整颗星球。[/b]即便没人注视，台风也有真实的位置与路径。它可能先袭击一个殖民地，再吹向下一个。
-[*][b]存档不留额外负担。[/b]风暴完全根据星球和日期推算得出，因此无需在存档中保存风暴数据。
-[*][b]沿用游戏原版天气。[/b]本模组只改变天气何时何地发生，不改动它的视觉表现，因此可以与改变天气外观的模组一同使用。
-[*][b]面向模组作者。[/b]提供只读 API，让你的模组读取当地气候、季节、风力与风暴状况。
+[*][b]加载顺序[/b]　RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]、Local Weather。
+[*][b]Odyssey 可选。[/b]启用后会有暴雪、沙尘暴、暴雨、河流洪水和逆重飞船。
+[*][b]已有存档。[/b]可以中途加入，不会改变生物群落、年降雨量或定居点。移除前，请等风暴和龙卷风结束，再保存并备份。
+[*][b]不兼容的模组。[/b]以下模组也会控制天气选择。
+Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects、Predictable Weather
 [/list]
 
-这些都是为游戏调校过的简化版气象规律。请别拿它来安排野餐。
+[h2]画面与致谢[/h2]
 
-[h2]自由定制[/h2]
-
-可在“温和”、“平衡”、“写实”与“极端”之间选择预设，也可以逐项自行开关。
-
-想体验最丰富的天气，请生成100%的星球，并选择海洋充足、南北半球都有陆地的世界。较大的星球可能影响性能。
-
-想要更多台风，可以试试 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]。它是可选模组，能为完整星球塑造类地海洋与大陆，仅对新生成的世界生效。
-
-[h2]使用须知[/h2]
-[list]
-[*][b]前置需求：[/b]RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]。Odyssey 为可选 DLC，启用后会加入暴雪、沙暴、暴雨、河流洪水与逆重飞船。
-[*][b]中途加入：[/b]可直接加入进行中的存档。
-[*][b]中途移除：[/b]请等待所有风暴和龙卷风结束，再保存并做好备份。
-[*][b]不会修改[/b]生物群落、星球的降雨量或定居点。
-[*][b]不兼容：[/b]Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects 以及 Predictable Weather——这些模组都会自行决定天气。
-[/list]
-
-[h2]展示画面中的可选视觉模组[/h2]
-
-录制画面使用了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]。这五款均为可选项（ReGrowth 2 还会增加生物群落内容）。感谢各位作者！
+一方天气使用游戏自带的天气效果。录制画面使用了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]。这五款均为可选项（ReGrowth 2 还会增加生物群落内容）。感谢各位作者！
 
 [h2]iamkifojp 的其他模组[/h2]
 [list]

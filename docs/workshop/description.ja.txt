@@ -1,93 +1,88 @@
-[i][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]用アドオンMOD[/i]
+入植地選びに30分もかけたのに、結局また温帯森林。そんなこと、ありませんか？
 
-[h2]どの土地にも、それぞれの天気があります[/h2]
+バニラで私が気にするのは、バイオーム、山の多さ、それに作物を育てられる日数くらいです。でも、これから5年も山を掘って暮らすなら、[b]雨がよく降るのは山のどっち側か、知っておきたいですよね。[/b]
 
-普段の天気は運任せですが、「土地の天気」では場所ごとに天気が決まります。暖かい海岸には台風、モンスーンの谷には長雨、山の裏側には晴れ続きと雷が訪れます。
-
-住む場所が、暮らしの天気を決めます。
+そんなとき、山の風下でどれだけ雨が減るか、海流が沿岸の気候にどう影響するかまで計算してくれる惑星生成MODに出会いました。その違いを降り立った後の暮らしでも感じたくて、[b]土地の天気（Local Weather）[/b]を作りました。
 
 [img]https://images.steamusercontent.com/ugc/15512547130183249279/70CDE51529DDA0FF224E399E9E4B6D668387DD08/[/img]
 
-[h2]各地の天気[/h2]
+[h2]「天気」タブの見方[/h2]
 
-[b]台風。[/b]着陸前は、宇宙船がすべての台風の進路を最長5日先まで予測します。地上では、うねりや上空の薄い雲、真っ赤な夕焼けが前兆です。警報が出たらワールドマップを開いてください。白い点が台風の中心、白い破線の円が予報円、赤い輪郭が雨の予想範囲です。通過後、台風が遠ざかると追跡が終わります。
+ワールドマップでタイルを選び、[b]天気[/b]タブを開きます。まずはグラフから。
+[list]
+[*][b]2本の折れ線[/b]は、日中と夜間それぞれの平均気温です。
+[*][b]金色のひげもお見逃しなく。[/b]各季節の普段の最低・最高気温を示します。両端の淡い部分は、寒波や熱波でさらにどこまで気温が変わりうるかの目安です。稲を植える前には下端をチェック。夜の平均が8°Cでも、霜が降りる日はあります。
+[*][b]棒グラフ[/b]は雨（青）や雪（白色）が降っている時間の割合です。色の濃い部分は嵐で増えた分。棒にカーソルを合わせると数値がわかります。
+[*][b]ひと目でわかる土地の天気。[/b]グラフの下のアイコンには、数字だけではわからない情報も。普段の風向きは？ 蒸し暑い午後には雷雨が来る？ 台風の季節はある？
+[/list]
 
-[b]モンスーン。[/b]雨の多い夏と雨の少ない冬。何日も雨が続くことがあります。
-[img]https://images.steamusercontent.com/ugc/15495211837809385607/B8745E4083EB98F47166019D660ADF06D9010EEF/[/img]
-
-[b]暴風雨と竜巻。[/b]暖かく湿った午後に暴風雨が発生します。夏の夕方には内陸をスコールラインが通過し、激しいと竜巻も発生します。
-[img]https://images.steamusercontent.com/ugc/15683662163872865266/CFBFDEB57C66038E127B288ADBA56C11FDB33780/[/img]
-
-[b]大雪と吹雪。[/b]通過する前線で降雪が続き、Odysseyでは吹雪にもなります。
-
-[b]沿岸の霧と穏やかな海。[/b]寒流が海岸を冷やして霧を呼び、海が気温を安定させます。内陸の奥は昼が暑く夜が寒く、天気も変わりやすくなります。
-[img]https://images.steamusercontent.com/ugc/15047434888488548849/D557C01FB2D7AF2C9E720A75C98E1B93A39096CD/[/img]
-
-[b]乾燥した土地。[/b]長い晴れ続きと火災の原因になる雷。Odysseyでは砂漠からの風で砂嵐も起こります。
-
-[b]穏やかな場所。[/b]静かで穏やかな土地もあります。そこに住むのも自由です。
-
-[h2]着陸前に天気を選ぶ[/h2]
-
-「天気」タブで一年の気温・雨・雪・風・嵐を確認し、地点を固定して別の場所と比べられます。
+[b]地点を固定[/b]を押して別のタイルを選ぶと、2か所を並べて比較できます。冷凍庫いっぱいの食料を風力発電機2基に託す前に、私はまず夏の風を確認します。
 
 [img]https://images.steamusercontent.com/ugc/14368670340556149496/0AE196476C132469BB8E29040FED47E5A254CE6E/[/img]
 
-Rim EmbarkやLanding Tile Filterで好みの天気の土地を検索できます。
+[b]Rim Embark[/b]や[b]Landing Tile Filter[/b]なら、天気を条件に入植地を探せます。
 
-[h2]いろいろな遊び方[/h2]
-[list]
-[*][b]ストームチェイサー。[/b]Odysseyで軌道から台風を追い、進路上にグラヴシップで着陸。度胸があれば台風の目を狙いましょう。
-[*][b]太陽を追う。[/b]季節ごとにグラヴシップで移動し、冬のない暮らしも、夏のない暮らしも思いのままです。
-[*][b]モンスーンの農家。[/b]雨季の前に作物を屋根の下へ収めましょう。
-[*][b]台風の海岸。[/b]暴風・川の洪水・太陽光発電の止まる暗闇に備えて拠点を築きましょう。
-[*][b]穏やかな暮らし。[/b]惑星で一番静かな谷を見つけて釣りを楽しみましょう。
-[/list]
+[h2]入植してみると[/h2]
+
+[b]山の風下[/b]では、何日も雨が降らず、ようやく来たのは雨を伴わない雷。おかげで森が燃え始めます。
+
+[b]モンスーン地帯[/b]では、乾いた冬が過ぎると、夏には何日も雨が続きます。太陽光発電が頼りなら、予備の電源をお忘れなく。
+
+[img]https://images.steamusercontent.com/ugc/10640029497783965976/CD969E6E1F5776B156A7791E940A1C2C914B55FC/[/img]
+
+[b]平原[/b]では、蒸し暑い午後に雷雲が列をなしてコロニーを通過することがあります。激しい雷雨には竜巻が伴うことも。
+
+[img]https://images.steamusercontent.com/ugc/15683662163872865266/CFBFDEB57C66038E127B288ADBA56C11FDB33780/[/img]
+
+[b]沿岸部[/b]では寒流の影響で霧が出やすく、海のおかげで夜も冷え込みにくくなります。内陸に入るほど寒暖差が大きく、冬は何日も雪が降り続くことがあります。
+
+[img]https://images.steamusercontent.com/ugc/15732338009508947324/C8857CADDE141E87DFFC45E9FF70E83EA3C24F42/[/img]
+
+[h2]台風警報[/h2]
+
+台風接近の前兆に注意しましょう。見逃しても、到達の最大12時間前にカウントダウン警報が出ます。
+
+警報が出たらワールドマップで追跡できます。白い点が中心、破線の円が予報円、赤い輪郭が雨の予想範囲です。進路上に2つのコロニーがあれば、両方を襲うこともあります。
+
+短時間の竜巻にもご注意ください。1つの台風で複数発生し、屋根を吹き飛ばし建物を壊します。警告は最初の1つだけです。
 
 [img]https://images.steamusercontent.com/ugc/11342379618543132966/C9E7C83B4CFFAA561B6E15CE24073938867DFDE5/[/img]
 
-[h2]仕組みについて[/h2]
+[h2]天気が決まる仕組み[/h2]
 
-遊ぶために知る必要はありません。気になる方向けです。
+[b]雨。[/b]年間降水量が同じ1,000mmでも、モンスーンがもたらす割合は土地ごとに違います。惑星の生成時に決まるモンスーンの強さからこの割合を推定し、割合が高いほど夏に雨が降りやすく、冬に降りにくくします。
 
+[b]風。[/b]風力発電の出力は、惑星の風帯、風上の海の広さ、夏のモンスーンの強さで変わります。
+
+[b]地域の嵐。[/b]ワールドのシード値、地域、日付から嵐の発生候補地を割り出し、各タイルの気候で嵐が届くかを決めます。嵐のデータを保存せずに、近くのコロニーで同じ長雨を再現できます。
+
+[b]台風。[/b]水温が26°C以上の外洋で発生します。惑星の風に乗って西へ進み、極の方へ向きを変え、やがて東へ。暖かい海で勢力を増し、陸地や冷たい海では弱まります。
+
+[h2]設定[/h2]
+
+プリセットは「控えめ」「バランス」「リアル」「極端」の4つ。機能ごとにオフにもできます。
+
+多彩な天気を楽しむなら生成範囲は100%、海は多めに。大きな惑星は動作が重くなることがあります。台風を増やすなら[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]もおすすめです（新規ワールドのみ）。
+
+[h2]サブスクライブの前に[/h2]
 [list]
-[*][b]Planetsmithが土台。[/b]Planetsmithの気温・風・海流・雨陰を読み取り、各地点の天気に変換します。
-[*][b]台風は暖かい海で育つ。[/b]26°C以上の広い深海で発生して成長し、西へ進んで極側へ曲がり東へ抜けます。冷たい海や陸地で弱まり、内陸約10タイルで勢力が半減します。
-[*][b]嵐は惑星のもの。[/b]見ていなくても台風は進路をたどり、複数のコロニーを順に襲うこともあります。
-[*][b]セーブを増やさない。[/b]嵐は惑星と日付から計算するため、独自のセーブデータは残しません。
-[*][b]ゲーム本来の天気を使用。[/b]起こる時期と場所だけを変えるため、見た目のMODと併用できます。
-[*][b]MOD制作者向け。[/b]読み取り専用APIで気候・季節・風・嵐の情報を取得できます。
+[*][b]読み込み順[/b]　RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]、Local Weather。
+[*][b]Odysseyは任意です。[/b]導入すると吹雪、砂嵐、豪雨、川の氾濫、グラヴシップが加わります。
+[*][b]既存のセーブにも導入できます。[/b]バイオーム、年間降水量、集落は変わりません。外すときは嵐や竜巻が過ぎてからセーブし、バックアップを残してください。
+[*][b]併用できないMOD[/b]　以下のMODも独自に天気を決めるため競合します。
+Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects、Predictable Weather
 [/list]
 
-ゲーム向けの簡略版です。ピクニックの予定には使わないでください。
+[h2]撮影に使用したMODと謝辞[/h2]
 
-[h2]好みに合わせて調整[/h2]
-
-「控えめ」「バランス」「リアル」「極端」のプリセットや、機能ごとのオン・オフを選べます。
-
-多彩な天気を楽しむには惑星を100%生成し、海が多く南北両半球に陸地がある構成がおすすめです（大きな惑星は重くなることがあります）。
-
-台風を増やしたい場合は任意の[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]をお試しください（新規惑星のみ）。
-
-[h2]知っておきたいこと[/h2]
-[list]
-[*][b]前提MOD：[/b]RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]。Odysseyは任意（吹雪・砂嵐・豪雨・川の洪水・グラヴシップを追加）。
-[*][b]途中導入：[/b]進行中のセーブに追加可能です。
-[*][b]途中削除：[/b]嵐と竜巻が終わってからセーブし、バックアップを残してください。
-[*][b]変更しないもの：[/b]バイオーム、惑星の降雨量、集落。
-[*][b]非互換：[/b]Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects、Predictable Weather（独自に天気を選択するため）。
-[/list]
-
-[h2]紹介画像・動画の視覚MOD[/h2]
-
-撮影には任意の[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]を使用（ReGrowth 2はバイオーム要素も追加）。各作者に感謝します。
+Local Weatherはゲームの天気エフェクトを使います。撮影には任意の[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]を使用（ReGrowth 2はバイオーム要素も追加）。各作者に感謝します。
 
 [h2]iamkifojpのほかのMOD[/h2]
 [list]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851115665][b]Just Pedal[/b][/url]：人力の自転車。
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695][b]Glycogen[/b][/url]：入植者の筋肉が疲れるようになり、労作・食事・休息が重要になります。
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616][b]Job Posting[/b][/url]：テレパシーではなく人づてや掲示板から仕事を知るようになります。
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533][b]Paper Memories[/b][/url]：入植者自身が書く日誌。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851115665]Just Pedal[/url]：人力の自転車。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695]Glycogen[/url]：入植者の筋肉が疲れるようになり、食事や休息が大切になります。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616]Job Posting[/url]：入植者はテレパシーに頼らず、人づてや掲示板で仕事を知ります。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533]Paper Memories[/url]：入植者自身が書く日誌。
 [/list]
 
 [hr][/hr]
