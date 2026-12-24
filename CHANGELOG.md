@@ -2,6 +2,8 @@
 
 ## 1.1.0 — [published on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905) on 21 December 2026
 
+- 25 December 2026 · **Changed:** Updated the Steam Workshop preview image (`Mod/About/Preview.png`, 725,122 bytes, SHA-256 `66b9433e5e89b7b0b4d8508b701a2c8c83da1ed1c38e6c7bac681adeaed89254`) from revision `9882747` with no code or gameplay changes (`modVersion` remains `1.1.0`). **Verified:** Clean `Release` build (0 warnings, 0 errors), 40 allowlisted files (1,433,675 bytes), 13 valid XML files, Steam Workshop API (`visibility: 0`, `time_updated: 1798131975`, manifest `6281723889918204610`, `file_size: 1590948`), and restored `RimWorld.app/Mods/PlanetsmithLocalWeather` to `Mod/`.
+
 - [Verified the release](IMPLEMENTATION_PLAN.md#workshop-1-1-0). All 40 staged files matched the downloaded Workshop copy.
 
 - The [world map](IMPLEMENTATION_PLAN.md#forecast-spacing) shows current storms, possible rain areas and expanding circles for future centre positions. Crowded circles are skipped. The ship forecasts up to five days ahead. Colonies get up to 12 hours of warning and see a forecast until they lose contact.
