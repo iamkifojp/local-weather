@@ -5342,6 +5342,12 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 
 **Showcase plan.** `docs/SHOWCASE_PLAN.md` on the `showcase-capture` branch covers the video, animated preview, description GIFs and gallery.
 
+### Dynamic wind proposal · 25 December 2026 · Codex
+
+[Design brief](docs/DYNAMIC_WIND_PROPOSAL.md) for discussion only. Planetsmith remains required, standalone stays on hold and 1.1.x polish retains priority.
+Use an existing typhoon to compare wind on opposite flanks and through the eye before considering moving fronts and an animated world map.
+Documentation only. Checked local links and staged whitespace. No gameplay changes, build or regression runs. No implementation scheduled.
+
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
 
