@@ -127,7 +127,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
 | [1C](#atmosphere-1c) | Claude Code | 1B | **Reviewed and complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
 | [1M](#atmosphere-1m) | Codex | 1C | **Conditionally accepted, 25 December 2026** · [M5 provisional freeze](docs/atmosphere/1m-m5-m8.md#provisional-freeze) ([earlier evidence](docs/atmosphere/1m-monsoon.md)) |
-| [1D](#atmosphere-1d) | Antigravity | 1M | Awaiting launch · use M5, reassess the deferred 45° mark at exit |
+| [1D](#atmosphere-1d) | Antigravity | 1M | Active · [fixed protocol](docs/atmosphere/1d-terrain-ocean.md), M5 control |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
 
 #### Working agreement and evidence
