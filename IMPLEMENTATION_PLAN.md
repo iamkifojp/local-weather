@@ -127,7 +127,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
 | [1C](#atmosphere-1c) | Claude Code | 1B | **Reviewed and complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
 | [1M](#atmosphere-1m) | Codex | 1C | **Conditionally accepted, 25 December 2026** · [M5 provisional freeze](docs/atmosphere/1m-m5-m8.md#provisional-freeze) ([earlier evidence](docs/atmosphere/1m-monsoon.md)) |
-| [1D](#atmosphere-1d) | Antigravity | 1M | **Awaiting owner decision, 25 December 2026** · [results](docs/atmosphere/1d-terrain-ocean.md), best 48.85° vs 45°, no freeze |
+| [1D](#atmosphere-1d) | Antigravity | 1M | **Awaiting owner decision, 25 December 2026** · [results](docs/atmosphere/1d-terrain-ocean.md), [gradient diagnosis](docs/atmosphere/1d-arabian-gradient.md), best 48.85° vs 45°, no freeze |
 | [1E](#atmosphere-1e) | Codex | 1D | Blocked by 1D · no frozen confirmation candidate |
 
 #### Working agreement and evidence
@@ -422,6 +422,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Reviewed the provisional freeze and registered `6ede9f6`. Added offline ridge and offshore effects, an SST reader and [matched runner and evidence](docs/atmosphere/1d-terrain-ocean.md#reproduction-and-evidence).
 - All 42 M5 arrays and 18 output hashes matched. Three development worlds passed. Terrain worsened pooled ridge direction. Offshore SST error improved overall but worsened in the North Atlantic.
 - All four missed Arabian Sea 850 hPa. Recommend reviewing lower pressure-gradient orientation before retuning. No 1E freeze, reserved inputs or game launch. Wait for the owner.
+
+**1D Arabian Sea diagnostic · 25 December 2026 · Codex**
+- Owner authorized the [lower-gradient investigation](docs/atmosphere/1d-arabian-gradient.md#reproduce) only. Added the ERA5 geopotential reader, diagnostic runner and bearing diagram.
+- Frozen M5 day 20 pressures and lower winds matched. South of 15°N, 13 of 21 cells have a southward force against zero in ERA5. Substituting observed force direction gives 19.76° for diagnosis only.
+- M5 remains at 48.85° against 45°. No candidate or waiver. Recommend investigating the global belt and heating balance. Wait before 1E.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
