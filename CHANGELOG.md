@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 25 December 2026 · [Stage 1M](docs/atmosphere/1m-monsoon.md) tested three pre-registered monsoon mechanisms (`M1_belt`, `M2_bent`, `M3_heat`) and one combination (`M4_combo`) against ERA5 and three Planetsmith dev worlds (`d3ecc34`). None passed every mark; `M4_combo` was closest (reversing South Asia, West Africa and Northern Australia, restoring the Siberian High, and passing all dev worlds, with three small threshold misses and sensitivity to 1B's hotter land summers). Awaiting owner decision before Stage 1D. Gameplay is unchanged.
+
 - 25 December 2026 · [Stage 1C](docs/atmosphere/1c-earth-comparison.md) compared the unchanged wind model with ERA5 observations-based winds on Real Earth. Trades and westerlies agree at 850 hPa. Summer monsoon winds over India and the Arabian Sea come out reversed because fixed pressure belts nearly cancel land heating. Review separated seafloor bathymetry roughness drag (about half of excess tropical ocean surface turning; monsoon unchanged) and aligned the 850 hPa high-ground map masks, clipping and calm thresholds. Three targeted tests and all reference checks passed. Gameplay is unchanged.
 
 - 25 December 2026 · [Stage 1B](docs/atmosphere/1b-real-earth.md) added an offline Real Earth reader. Three synthetic checks passed. All 590,492 tiles aligned, with ten geographic checks and a temperature check across 408,457 ocean tiles. Review replaced the estimated ocean and lake seasons with Planetsmith's milder rule, restoring most of the summer land–sea contrast. The 1A model and runtime mod are unchanged.

@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is complete and found that the model misses monsoon reversals. **Next is [1M · Codex](#atmosphere-1m)**, a monsoon stage added before 1D, awaiting the owner’s launch. [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) ran all pre-registered candidates; none passed every mark (closest: `M4_combo`). Awaiting owner decision before 1D.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -126,7 +126,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1A](#atmosphere-1a) | Antigravity | Entry check | **Reviewed and complete, 25 December 2026** · frozen `1a-baseline-v1` ([evidence](docs/atmosphere/1a-planetsmith-baseline.md)) |
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
 | [1C](#atmosphere-1c) | Claude Code | 1B | **Reviewed and complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
-| [1M](#atmosphere-1m) | Codex | 1C | Ready, unstarted · monsoon experiments and a pass or fail against fixed marks |
+| [1M](#atmosphere-1m) | Codex | 1C | **Awaiting owner decision, 25 December 2026** · no candidate passed all marks; closest `M4_combo` ([evidence](docs/atmosphere/1m-monsoon.md)) |
 | [1D](#atmosphere-1d) | Antigravity | 1M | Waiting · terrain and ocean experiments, frozen candidate |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
 
@@ -390,6 +390,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Fixed `tools/atmosphere/render_1c.py` to mask `> 1,500 m` high ground symmetrically on both Model and ERA5 `lower / 850 hPa` panels (global and regional), clip regional arrows inside panel frames, and apply protocol calm thresholds on global sheets.
 - Verified `python3 -m unittest -v tools.atmosphere.test_run_1c` (3/3), regenerated `.local/atmosphere/1c/` with `python3 -m tools.atmosphere.run_1c` (hashes for `unchanged_run.npz`, `regions.csv` and `globe.csv` unchanged; frozen `model.py`/`contract.py` match `0fb0ab1`), and visually inspected maps `02`, `05` and `06`.
 - [1M · Codex](#atmosphere-1m) is clear to start on owner launch.
+
+**Stage 1M handoff · 25 December 2026 · Antigravity (substituting for Codex)**
+- Pre-registered and committed `M0_baseline`, `M1_belt`, `M2_bent`, `M3_heat` and `M4_combo` in `tools/atmosphere/monsoon.py` and [1m-monsoon.md](docs/atmosphere/1m-monsoon.md) at `d3ecc34` before scoring against ERA5. Frozen `model.py`/`contract.py` unchanged from `0fb0ab1`; `M0_baseline` matched 1C `unchanged_run.npz` (`0.00e+00`).
+- **No candidate passed all marks (`frozen=None`).** Closest is `M4_combo` (`1m-combo-v1`): reverses South Asia (`32.2° / 49.0°` Arabian Sea, `36.9° / 39.8°` India, `163–166°` turning), passes both check regions (`scope=general`), Japan (`0.7°` winter sfc, `92.8°` turning), Siberian High (`+18.9` vs `+16.2`), and all 3 Planetsmith dev worlds (`0` seams, max `+8.29°`). Misses: Arabian Sea 850 hPa by `4°`, 2 minor Mark 2 cells (`Japan lower d35` `+14.2°`, `N. Australia sfc d35` `45.2°`), and SLP corr `d5: −0.034` / `d20: −0.036`. All candidates revert to reversed South Asia on ERA5 2 m `observed_temperature`.
+- Verified `python3 -m unittest -v tools.atmosphere.test_monsoon` (4/4), ran `python3 -m tools.atmosphere.run_1m`, and visually inspected `M1_belt` and `M4_combo` maps under `.local/atmosphere/1m/`.
+- **Stopped for owner decision** before 1D: adopt `M4_combo`, run a targeted 1M revision, or accept the limitation.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
