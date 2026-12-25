@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) is next, followed by [1O](#atmosphere-1o) and [1T](#atmosphere-1t). [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Review is pending before [1O](#atmosphere-1o) and [1T](#atmosphere-1t). [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -134,8 +134,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-4-1](#atmosphere-1r-4) | Claude Code | 1R-3 | **Diagnosis complete, 25 December 2026** · [findings, observations and predictions](docs/atmosphere/1r4-diagnosis.md) |
 | [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Reviewed and complete, 25 December 2026** (reviewed by Antigravity) · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
 | [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Owner-accepted, 26 December 2026** · [P3_belts](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) frozen for 1R-5 with two exceptions, 6/7 gates |
-| [1R-5](#atmosphere-1r-5) | Claude Code | 1P | Active · Codex substituting for Claude Code · [registered T1–T4](docs/atmosphere/1r5-monsoon.md) on frozen `P3_belts` |
-| [1O](#atmosphere-1o) | Antigravity | 1R-5 | Planned roadmap · general gyre-aware ocean boundary currents |
+| [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Scored, awaiting review · 26 December 2026** · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze |
+| [1O](#atmosphere-1o) | Antigravity | 1R-5 | On hold pending 1R-5 review and accepted atmospheric configuration |
 | [1T](#atmosphere-1t) | Codex | 1O | Planned · reassess ridge deflection and shelter, then compare the combined model with ERA5 |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
@@ -364,7 +364,7 @@ At every stage report the [1P gates](docs/atmosphere/1p-core-physics.md#pre-regi
 <a id="atmosphere-1r-5"></a>
 #### 1R-5 · Claude Code · General monsoon and regional recovery
 
-**26 December 2026 · Active.** Scope is `tools/atmosphere/{regional_1r5,run_1r5}.py` and the [1R-5 protocol](docs/atmosphere/1r5-monsoon.md).
+**26 December 2026 · Scored at `7e52a6c`.** Scope is `tools/atmosphere/{regional_1r5,run_1r5}.py` and the [1R-5 protocol](docs/atmosphere/1r5-monsoon.md).
 
 Use frozen `P3_belts` at `394dc75` as the control. Investigate continent-scale ITCZ and pressure trough migration. Test whether elevation, continental extent or a moisture proxy separates monsoon lows from heated deserts. Consider light upwind momentum relaxation only if the pressure force improves but the wind direction still misses. Leave ocean currents and ridge responses off.
 
@@ -384,6 +384,8 @@ Use unrounded values for decisions. M5 shows what was previously achievable. Rep
 **Monsoon checks.** Require JJA surface and 850 hPa errors ≤45° and summer-to-winter surface turning ≥90° in both the Arabian Sea and India and Bay of Bengal boxes. Report Arabian Sea whole, south and north 850 hPa errors, coverage within 45° and pressure-force bearings against ERA5 on both inputs, using the [corrected 1P diagnostics](docs/atmosphere/1p-core-physics.md#owner-decision-and-review). Check West Africa and Northern Australia for seasonal reversal and correct direction in each season. Label a result regional if either reversal fails. Track Japan, the Siberian and Mascarene highs and the Saharan and northwest Indian lows for side effects.
 
 **Exit.** Present the regional table, global and development-world checks, seasonal maps and a recommendation for owner review. List any unrecovered rows explicitly. Hand the accepted atmospheric configuration to 1O.
+
+**Result · 26 December 2026.** [All four candidates](docs/atmosphere/1r5-monsoon.md#results-and-recommendation--26-december-2026) restored South Asian summer flow and seasonal surface reversal across all four regions. West Africa's winter reference was calm. T3 and T4 recovered four of six rows. T3 JJA surface / 850 hPa errors were 1.92° / 6.21° over the Arabian Sea and 7.78° / 10.69° over India and the Bay. All candidates missed both winter limits and the development-world 850 hPa open-ocean limit. The North Pacific surface error also rose by up to 0.000006°, exceeding the exact exception cap. T3's worst ocean increase was +16.96° vs the 10° limit. No freeze. Retain P3 and review T3's offshore reach and winter gradients before deciding how to proceed.
 
 <a id="atmosphere-1o"></a>
 #### 1O · Antigravity · General gyre-aware ocean currents
@@ -726,6 +728,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Added six regional comparisons to 1R-5 and inserted 1T after 1O. The combined Earth comparison precedes the owner freeze and 1E confirmation.
 - Plan only. Checked Markdown links and stage order. No scoring, game launch or reserved inputs.
 - Next, review the preceding diff and phase gate before registering the 1R-5 protocol on P3.
+
+**1R-5 / scored, awaiting independent review and owner decision / 26 December 2026 / Codex substituting for Claude Code**
+- Registered the [protocol](docs/atmosphere/1r5-monsoon.md), `regional_1r5.py` and `run_1r5.py` at `7e52a6c`. Ran `python3 -B -m tools.atmosphere.run_1r5` once into `.local/atmosphere/1r5/`.
+- Verified 41 source and 35 output hashes and exact agreement with 984 archived control rows. Inspected T3 Asia and 11-dev maps. No tuning, game tests, reserved seeds or full suites.
+- T3/T4 recovered all summer rows. Both winter rows, the strict North Pacific cap and open-ocean lower winds remain open. No freeze or new exceptions.
+- Next, independently review the registered diff and evidence. Wait for the owner before further experiments or 1O.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

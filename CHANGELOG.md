@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 26 December 2026 · [1R-5 monsoon comparison](docs/atmosphere/1r5-monsoon.md) restored summer flow across South Asia in all four candidates. T3 and T4 recovered four of six regional checks. Winter errors, open-ocean lower winds and the strict North Pacific limit prevented a freeze. Verified archived control values and all output hashes. P3 and gameplay remain unchanged.
+
 - 26 December 2026 · The owner accepted [P3_belts](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) for 1R-5 with North Atlantic winter and North Pacific summer surface exceptions and skipped the drag trial. Corrected the P0 pressure correlations, documented upper belt attenuation and verified 20 seasonal turning rows and 10 Arabian Sea diagnostic rows. Physics, gate results and gameplay are unchanged.
 
 - 25 December 2026 · Scored [Stage 1P](docs/atmosphere/1p-core-physics.md#results-and-recommendation) (`1p-core-physics-v1`, Antigravity substituting for Codex) once on daily-free Earth land and three dev worlds. `P3_belts` passed 6 of 7 gates: global SLP correlation rose from `0.596–0.681` to `0.840–0.897`, polar zonal biases dropped by 70–78%, surface trades improved by `17–19°`, opposing 250 hPa upper trades fell from `9/16` to `0/16`, and all dev-world belt and seam checks passed. Only `midlat_non_regression` missed on two agreeing NH westerly surface cells (`+12.5°`, `+10.8°`). No candidate passed automatically. Gameplay is unchanged.
