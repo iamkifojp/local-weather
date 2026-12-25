@@ -69,7 +69,7 @@ SAHARA = (-10, 30, 12, 30)
 ARABIA = (40, 56, 18, 30)
 MASCARENE = (45, 75, -38, -22)
 SIBERIA = (95, 125, 45, 58)
-ERA5_TURN_DEG = {(5, 20): 12.65, (35, 55): 7.50}
+TURN_GATE_TARGET_DEG = {(5, 20): 12.65, (35, 55): 7.50}
 ZONAL_CHECK_BANDS = ((-75.0, -60.0), (60.0, 75.0))
 ZONAL_REPORT_LATS = (-71.25, -61.25, -31.25, -1.25, 28.75, 58.75, 73.75)
 CHECK_TOL = 1e-12
@@ -231,16 +231,36 @@ def _band_bias(model_anom: np.ndarray, obs_anom: np.ndarray, f: Frame, lo: float
     return float(np.sum(w * (model_anom - obs_anom)) / np.sum(w))
 
 
-def _ocean_turning(grid, state: AtmosphereDateField, south: float, north: float) -> float:
-    lat2 = np.broadcast_to(grid.lat_centers[:, None], state.surface.u.shape)
-    area = np.cos(np.radians(lat2))
-    band = (grid.ocean_frac > 0.9) & (np.abs(lat2) >= south) & (np.abs(lat2) < north)
-    m = band & (state.surface.speed >= CFG.calm_threshold) & (state.lower.speed >= CFG.calm_threshold)
-    turn = angular_diff_deg(
-        np.degrees(np.arctan2(state.surface.u, state.surface.v)),
-        np.degrees(np.arctan2(state.lower.u, state.lower.v)),
+def _ocean_turning(f: Frame, surface, lower, calm: float, south: float, north: float) -> float:
+    band = (f.grid.ocean_frac > 0.9) & (np.abs(f.lat2) >= south) & (np.abs(f.lat2) < north)
+    m = band & (np.hypot(*surface) >= calm) & (np.hypot(*lower) >= calm)
+    turn = angular_diff_deg(np.degrees(np.arctan2(*surface)), np.degrees(np.arctan2(*lower)))
+    return weighted_median(turn[m], f.area[m])
+
+
+def _turning_row(name, f, state, ref, day, south, north):
+    return dict(
+        candidate=name, band=f"{south}-{north}", day=day,
+        model_deg=_ocean_turning(f, (state.surface.u, state.surface.v), (state.lower.u, state.lower.v),
+                                 CFG.calm_threshold, south, north),
+        era5_deg=_ocean_turning(f, (ref["u10"], ref["v10"]), (ref["u850"], ref["v850"]),
+                                1.0, south, north),
+        gate_target_deg=TURN_GATE_TARGET_DEG[south, north],
     )
-    return weighted_median(turn[m], area[m])
+
+
+def _arabian_diagnostics(f, state, ref, phi):
+    sea = f.box(ARABIAN)
+    result = {}
+    for part, mask in (("all", sea), ("s", sea & (f.lat2 < 15)), ("n", sea & (f.lat2 >= 15))):
+        stats = score(state.lower.u, state.lower.v, ref["u850"], ref["v850"],
+                      mask, f.area, 1.0, CFG.calm_threshold)
+        prefix = "arab_low" if part == "all" else f"arab_low_{part}"
+        result["arab_low_d20" if part == "all" else f"{prefix}_err"] = stats["regional_error"]
+        result[f"{prefix}_within45"] = stats["within_45"]
+        result[f"arab_force_{part}"] = bearing(*f.force(state.p_low_rel_hpa, mask))
+        result[f"era5_force_{part}"] = bearing(*f.force(phi, mask))
+    return result
 
 
 def _global_slp_map(f: Frame, states, reference, name: str) -> None:
@@ -424,22 +444,10 @@ def _score_candidate(
         if inp_name == "1b_seasonal":
             for south, north in ((5, 20), (35, 55)):
                 for d in (20, 50):
-                    turning_rows.append(dict(
-                        candidate=name, band=f"{south}-{north}", day=d,
-                        model_deg=_ocean_turning(grid, states[d], south, north),
-                        era5_deg=ERA5_TURN_DEG[(south, north)],
-                    ))
+                    turning_rows.append(_turning_row(name, f, states[d], reference[d], d, south, north))
 
         # Diagnostics for 1R-5 starting point
         lk = {(r["region"], r["height"], r["day"]): r for r in region_rows if r["input"] == inp_name}
-        sea = f.box(ARABIAN)
-        sea_s = sea & (f.lat2 < 15.0)
-        sea_n = sea & (f.lat2 >= 15.0)
-        ru850, rv850 = reference[20]["u850"], reference[20]["v850"]
-        s_all = score(states[20].lower.u, states[20].lower.v, ru850, rv850, sea, f.area, 1.0, CFG.calm_threshold)
-        s_s = score(states[20].lower.u, states[20].lower.v, ru850, rv850, sea_s, f.area, 1.0, CFG.calm_threshold)
-        s_n = score(states[20].lower.u, states[20].lower.v, ru850, rv850, sea_n, f.area, 1.0, CFG.calm_threshold)
-
         obs20 = f.anomaly(reference[20]["msl"])
         mod20 = f.anomaly(states[20].p_sfc_rel_hpa)
         obs50 = f.anomaly(reference[50]["msl"])
@@ -452,14 +460,7 @@ def _score_candidate(
         diag_rows.append(dict(
             candidate=name, input=inp_name,
             arab_sfc_d20=lk["Arabian Sea", "surface", 20]["regional_error"],
-            arab_low_d20=s_all["regional_error"],
-            arab_low_within45=s_all["within_45"],
-            arab_low_s_err=s_s["regional_error"],
-            arab_low_n_err=s_n["regional_error"],
-            arab_force_all=bearing(*f.force(states[20].p_low_rel_hpa, sea)),
-            arab_force_s=bearing(*f.force(states[20].p_low_rel_hpa, sea_s)),
-            arab_force_n=bearing(*f.force(states[20].p_low_rel_hpa, sea_n)),
-            era5_force_all=bearing(*f.force(phi, sea)),
+            **_arabian_diagnostics(f, states[20], reference[20], phi),
             india_sfc_d20=lk["India and Bay of Bengal", "surface", 20]["regional_error"],
             india_low_d20=lk["India and Bay of Bengal", "lower", 20]["regional_error"],
             arab_sfc_turn=turn("Arabian Sea"),
@@ -530,7 +531,7 @@ def _evaluate_gates(name: str, sc, p0_sc, dev_rows, dev_summary) -> dict[str, An
     turn_summary = {}
     for band in ("5-20", "35-55"):
         lo, hi = map(int, band.split("-"))
-        target = ERA5_TURN_DEG[(lo, hi)]
+        target = TURN_GATE_TARGET_DEG[(lo, hi)]
         c_m = float(np.mean([r["model_deg"] for r in sc["turning"] if r["band"] == band]))
         p_m = float(np.mean([r["model_deg"] for r in p0_sc["turning"] if r["band"] == band]))
         improved = abs(c_m - target) < abs(p_m - target)

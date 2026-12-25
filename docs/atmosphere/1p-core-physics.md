@@ -66,7 +66,7 @@ Outputs are written to ignored `.local/atmosphere/1p/`. [ERA5 credits](1c-earth-
 
 ## Results and recommendation
 
-**25 December 2026 · Scored once at `394dc75` with zero post-score edits or tuning. `P3_belts` passed 6 of 7 pre-registered gates (`freeze_candidate = None`).** Global SLP correlation jumped from `0.596–0.692` to `0.840–0.897` across all four seasons, opposing tropical upper trades dropped from `9/16` to `0/16`, all four surface trade-wind boxes improved by `17–19°`, and all dev-world belt checks and seam checks passed. The single missed gate (`midlat_non_regression`) came from `P1_drag` slightly over-reducing midlatitude surface-to-850 hPa turning (`12.81° → 5.79°` vs ERA5 `7.50°`), pushing two agreeing NH westerly surface cells past `+10°` delta (both still stay well inside `agrees` at `17.9°` and `22.0°`).
+**25 December 2026 · Scored once at `394dc75` with no subsequent physics or gate changes. `P3_belts` passed 6 of 7 pre-registered gates (`freeze_candidate = None`).** Global SLP correlation jumped from `0.596–0.681` to `0.840–0.897` across all four seasons, opposing tropical upper trades dropped from `9/16` to `0/16`, all four surface trade-wind boxes improved by `17–19°`, and all dev-world belt checks and seam checks passed. The single missed gate (`midlat_non_regression`) first appeared at `P1_drag` alongside reduced midlatitude surface-to-850 hPa turning (`12.81° → 5.79°` vs ERA5 `7.50°`). Two agreeing NH westerly surface cells exceeded `+10°` delta (both still stay well inside `agrees` at `17.9°` and `22.0°`).
 
 ### Gate summary (`1b_seasonal` primary + dev worlds)
 
@@ -84,9 +84,9 @@ All `P1`–`P3` runs share the same two `midlat_non_regression` deltas (both sti
 
 ### Global and zonal-mean SLP (`1b_seasonal`, low ground)
 
-| Candidate / input | MAM d5 | JJA d20 | SON d35 | DJF d50 | `60–75°S` |bias| | `60–75°N` |bias| | Min Δ trop |
+| Candidate / input | MAM d5 | JJA d20 | SON d35 | DJF d50 | `60–75°S` absolute bias | `60–75°N` absolute bias | Min Δ trop |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `P0_control` (`1b_seasonal`) | 0.596 | 0.692 | 0.680 | 0.605 | 14.95 | 10.87 | +0.0000 |
+| `P0_control` (`1b_seasonal`) | 0.613 | 0.676 | 0.681 | 0.596 | 14.95 | 10.87 | +0.0000 |
 | `P3_belts` (`1b_seasonal`) | **0.886** | **0.840** | **0.897** | **0.881** | **3.33** | **3.27** | **−0.0050** |
 | `P3_belts` (`observed_temperature`) | 0.876 | 0.844 | 0.898 | 0.874 | 3.14 | 3.37 | — |
 | `M5_ref` (`1b_seasonal`) | 0.630 | 0.697 | 0.704 | 0.646 | 15.42 | 9.66 | +0.0031 |
@@ -106,7 +106,7 @@ Zonal-mean anomalies (relative hPa vs ERA5 hPa) on key latitudes:
 ### Surface trades, ocean turning, and upper troposphere
 
 - **Surface trades (4-season mean delta vs `P0_control`):** `P3_belts` improved North Pacific `−17.3°`, North Atlantic `−18.9°`, South Pacific `−18.4°`, and South Atlantic `−17.0°`.
-- **Ocean surface-to-850 hPa turning (days 20 & 50 mean):** `5–20°` improved from `22.95° → 15.38°` (ERA5 `12.65°`); `35–55°` moved from `12.81° → 5.79°` (ERA5 `7.50°`, closer in error `5.31° → 1.71°` though slightly under-turned, driving the two NH westerly deltas above).
+- **Ocean surface-to-850 hPa turning (days 20 & 50 mean):** `5–20°` improved from `22.95° → 15.38°` (ERA5 `12.65°`); `35–55°` moved from `12.81° → 5.79°` (ERA5 `7.50°`, closer in error `5.31° → 1.71°` though slightly under-turned).
 - **250 hPa opposing upper trades:** `9/16` (`P0`, `P1`, `M5_ref`) → **`0/16`** (`P2`, `P3`).
 
 ### Development worlds (`11-dev`, `earth30`, `earth40`)
@@ -138,9 +138,29 @@ Zero non-finite values, zero seam flags, and zero wrap differences across all Ea
 - **`P3_belts_global_slp.png`:** The massive red Southern Ocean and blue Arctic error bands seen in `P0_control` are nearly eliminated in every season.
 - **`P3_belts_global_250.png`:** Tropical upper flow reverses into coherent westerlies matching ERA5 bands (`0/16` opposing); speed scale is slightly weaker than ERA5 (because `W_BELT_UPP = 0.10` and `C_SEASON_UPP = 0.40` damp amplitudes uniformly), which does not affect direction scores.
 - **`P3_belts_11-dev.png`:** Clean, seamless flow with strong belt alignment and no coastal discontinuities.
-- **Recommendation (for owner review):** Do **not** auto-freeze because `midlat_non_regression` missed strictly (`+12.5°` and `+10.8°`, both still agreeing). Either (a) **accept `P3_belts` with those two minor NH westerly deltas recorded** as the new planetary base for `1R-5`, or (b) run one narrow pre-registered drag tweak (`R_SFC_OCEAN` `0.13 → 0.16` to match ERA5 `7.5°` midlatitude turning) before freezing for `1R-5`.
+
+## Owner decision and review
+
+**26 December 2026 · Accepted.** The owner froze `P3_belts` from `394dc75` as the planetary base for `1R-5`. The two exceptions apply only to the North Atlantic DJF (+12.48°) and North Pacific JJA (+10.85°) surface westerlies. The 10° gate stays in force. The original 6/7 result and null automatic selection stand. Keep `R_SFC_OCEAN = 0.13`. The owner skipped the proposed 0.16 trial.
+
+**Vertical structure.** The preliminary plan suggested a 0.25–0.35 surface contribution at 250 hPa. The registered equation retains 0.10 of the belt and zero direct surface thermal pressure. This limits the surface trade pattern carried aloft while retaining a weak belt signal. The smoothed column temperature supplies the main upper pressure gradient. P2 changed several terms together, so the ladder cannot isolate the effect of the 0.10 coefficient.
+
+**Evidence corrections.** The corrected P0 row above comes from `pressure.csv`. The original `turning.csv` repeats the fixed gate targets in the ERA5 column. Use `.local/atmosphere/1p/review/turning.csv` for seasonal observations and `gate_target_deg` for the registered comparison. All values below are degrees.
+
+| Ocean band | ERA5 JJA | ERA5 DJF | Fixed target | P3 JJA | P3 DJF |
+|---|---:|---:|---:|---:|---:|
+| 5–20° | 12.62 | 12.71 | 12.65 | 15.00 | 15.76 |
+| 35–55° | 5.95 | 8.96 | 7.50 | 5.78 | 5.79 |
+
+**Arabian Sea, JJA at 850 hPa.** Each triplet gives the whole region, south of 15°N and at or north of 15°N. Coverage measures the area share of moving cells within 45° of ERA5. Bearings describe the direction of the pressure force.
+
+| P3 input | Coverage | Model force (°) | ERA5 force (°) |
+|---|---|---|---|
+| `1b_seasonal` | 0% / 0% / 0% | 184.1 / 184.9 / 183.3 | 352.4 / 351.4 / 353.4 |
+| `observed_temperature` | 0% / 0% / 0% | 193.1 / 189.4 / 196.7 | 352.4 / 351.4 / 353.4 |
 
 ## Handoff
 
-- Scored once at `394dc75`. All 39 code hashes and 22 output hashes in `.local/atmosphere/1p/manifest.json` match. Zero edits to earlier modules, zero reserved seeds, zero game launches, and zero `src/`/`Mod/` changes.
-- Ready for independent review (Claude Code / Codex) and owner decision on `P3_belts` before planning `1R-5`.
+- Codex verified all 39 code and 22 output hashes before the reporting changes. The original manifest identifies the runner at `394dc75`. Its outputs remain intact.
+- A targeted Python check reconstructed days 20 and 50 for the primary input and day 20 for the temperature control. All 20 turning rows matched the original model values and 1C seasonal observations. All 10 rows in `.local/atmosphere/1p/review/diagnostics.csv` retained the original Arabian Sea metrics and added split coverage and ERA5 bearings.
+- No gate rerun, tuning, reserved worlds or game launch. The planetary freeze leaves monsoon reversal for `1R-5` and confirmation at `1E` blocked.
