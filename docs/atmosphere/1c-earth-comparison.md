@@ -4,7 +4,7 @@
 
 ## Result
 
-The frozen model reproduces Earth's steady winds but not its monsoon reversals. Midlatitude westerlies and trades are right near the ground in every season. Summer winds over the Arabian Sea and India blow almost exactly backwards. Supplying observed temperatures does not fix this, so the cause is the model, not the 1B inputs.
+The frozen model reproduces Earth's steady winds but not its monsoon reversals. Westerlies and trades agree at 850 hPa in every season. At the surface, westerlies are within 17° but trades are 22–45° off. Summer winds over the Arabian Sea and India blow almost exactly backwards near the ground. Supplying observed temperatures does not fix this, so 1B's temperature inputs are not the cause. Its straight-belt estimate was not tested.
 
 | Height | Agrees | Partial | Opposes | Calm |
 |---|---:|---:|---:|---:|
@@ -41,9 +41,17 @@ Error of the regional mean wind on days 5 / 20 / 35 / 50. Bold opposes the obser
 
 ## Why the monsoon fails
 
-In June–August the real pressure over northwest India and Pakistan is 11.4 hPa below the global mean. The model puts it 1.2 hPa above. Heating lowers pressure there by 6.2 hPa, but the fixed subtropical high-pressure belt adds 7.3. The belts shift by at most 6° of latitude and at the same rate everywhere, so summer land cannot pull the low-pressure belt north. Observed temperatures make it worse (+3.7 hPa), because 1B's Indian summer is hotter than ERA5's.
+Surface wind turns only 13° from summer to winter over the Arabian Sea, against 159° observed, and 15° over India and the Bay of Bengal, against 176°.
 
-Siberia in winter has the same problem. Observed pressure is 16.2 hPa above the mean and the model gives 1.4, because cooling (+11.3) is cancelled by the fixed 60° low-pressure belt (−10.1). Northern Australia also misses its summer reversal.
+Pressures here are differences from the mean over ground below 1,500 m. ERA5 is in hPa and the model in its own relative hPa. In June–August the real pressure over northwest India and Pakistan is 11.4 below the mean. The model puts it 1.2 above. Heating lowers pressure there by 6.2 hPa, but the fixed subtropical high-pressure belt adds 7.3. The belts shift by at most 6° of latitude and at the same rate everywhere, so the two nearly cancel. Observed temperatures make it worse (+3.7), because 1B's Indian summer is hotter than ERA5's.
+
+Siberia in winter has the same problem. Observed pressure is 16.2 above the mean and the model gives 1.4, because cooling (+11.3) is cancelled by the fixed 60° low-pressure belt (−10.1). Northern Australia also misses its summer reversal.
+
+The cancellation is measured. Its remedy is not. Three candidates remain untested:
+
+- Belts that shift or weaken over heated and cooled land.
+- Bent belts for Earth. 1B assumed straight ones, while tracks on 11-dev bend by up to about 13°. A fixed bend would not reverse with the seasons by itself.
+- Stronger or less smoothed land heating.
 
 ## What each height adds
 
@@ -58,7 +66,7 @@ Siberia in winter has the same problem. Observed pressure is 16.2 hPa above the 
 
 ## Pressure and speed
 
-Pressure patterns correlate at 0.61–0.69 with ERA5. Belts alone reach 0.53–0.66, so land–sea heating adds little. One relative unit is about 4.1 m/s at the surface, 4.8 at 850 hPa and 13.9 at 250 hPa. These factors match speeds, not vectors, so direction errors do not shrink them. The protocol did not say which, and it affects no direction score. Southern Ocean winds come out at about half the observed speed near the surface and a third at 850 hPa.
+Pressure patterns correlate at 0.61–0.69 with ERA5. Belts alone reach 0.53–0.66, so land–sea heating adds little. One relative unit is about 4.1 m/s at the surface, 4.8 at 850 hPa and 13.9 at 250 hPa. These factors match speeds, not vectors, so direction errors do not shrink them. The protocol did not say which, and it affects no direction score. Southern Indian Ocean westerlies come out at a third to a half of the observed speed at the surface and a third at 850 hPa. The South Pacific's are closer, at roughly three-quarters and a half.
 
 ## Input errors
 
@@ -83,7 +91,7 @@ Seasons in the 1B inputs are too strong on land and sea, most of all over the So
 
 ## For 1D
 
-Keep `.local/atmosphere/1c/unchanged_run.npz` as the baseline. Terrain and ocean warmth, 1D's planned effects, do not address the fixed belts. The monsoon needs land heating to move or weaken the belts locally. That changes the frozen equations, so the owner decides whether it joins 1D or gets its own stage. Also review surface turning and tropical upper winds. Score any change on all 12 regions, not only Japan and India.
+Keep `.local/atmosphere/1c/unchanged_run.npz` as the baseline. Terrain and ocean warmth, 1D's planned effects, do not directly address the belt and heating balance. Work on the monsoon would change the frozen equations or 1B's belt estimate, so the owner decides whether it joins 1D or gets its own stage. Test the three candidates above separately. Also review surface turning and tropical upper winds. Score any change on all 12 regions, not only Japan and India.
 
 ## Reproduce
 
