@@ -447,6 +447,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 
 **Stage 1R / owner review pending / 25 December 2026 / Claude Code substituting for Codex**
 - [Reviewed 1D](docs/atmosphere/1d-terrain-ocean.md#review--25-december-2026--claude-code) (`4d44f5a`), then scored the unchanged `f7d5c31` prescription once with [run_1r.py](tools/atmosphere/run_1r.py) (`2621f1b`).
+- Entry check: no open PRs or listed Actions runs. The owner started 1R with the 1D review findings recorded but unfixed (offshore wrong-sign areas, untested lee shelter, record-keeping gaps).
 - Passed 8 of 10 requirements. Failed 1C non-regression (three winds) and the Arabian Sea lower force bearing. All 42 M5 arrays and 10 output hashes matched.
 - Summer wind agreement is largely prescribed, so it is not evidence of a working mechanism. No tuning, freeze, reserved inputs, development worlds or game launch. Wait for the owner.
 
