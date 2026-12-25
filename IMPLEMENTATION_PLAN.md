@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) ran all pre-registered candidates; none passed every mark (closest: `M4_combo`). Owner approved a targeted 1M revision. 1D remains on hold.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) ran all pre-registered candidates; none passed every mark (closest: `M4_combo`). The approved revision passes South Asia with M4 but fails non-regression. 1D remains on hold.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -126,7 +126,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1A](#atmosphere-1a) | Antigravity | Entry check | **Reviewed and complete, 25 December 2026** · frozen `1a-baseline-v1` ([evidence](docs/atmosphere/1a-planetsmith-baseline.md)) |
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
 | [1C](#atmosphere-1c) | Claude Code | 1B | **Reviewed and complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
-| [1M](#atmosphere-1m) | Codex | 1C | **Targeted revision approved, 25 December 2026** · review fixes in progress ([evidence](docs/atmosphere/1m-monsoon.md)) |
+| [1M](#atmosphere-1m) | Codex | 1C | **Revised, 25 December 2026** · no passing candidate, awaiting owner decision ([evidence](docs/atmosphere/1m-monsoon.md)) |
 | [1D](#atmosphere-1d) | Antigravity | 1M | Waiting · terrain and ocean experiments, frozen candidate |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
 
@@ -398,6 +398,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - **Stopped for owner decision** before 1D: adopt `M4_combo`, run a targeted 1M revision, or accept the limitation.
 
 <a id="later-fronts"></a>
+**Stage 1M targeted revision · 25 December 2026 · Codex**
+- Owner approved all three review fixes. Registered `671f161`, corrected the water mean, separated land and ocean controls and generated M4 maps with hashes. [Evidence and exact commands](docs/atmosphere/1m-monsoon.md#reproduce-and-verify).
+- Coastal test passed, M0 wind difference zero, eight output hashes verified. M4 v2 passes South Asia and all dev worlds but fails three wind comparisons and two pressure dates. Land-only substitution removes the reversal.
+- No threshold changes, candidate freeze, reserved seeds, runtime tests or 1D work. Stopped for owner decision.
+
 ### Later ideas · weather fronts and forecasting · 20 December 2026
 
 Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now covers fronts and forecasting.

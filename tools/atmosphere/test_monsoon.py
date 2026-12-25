@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import unittest
 
 import numpy as np
@@ -91,6 +92,20 @@ class TestMonsoon(unittest.TestCase):
         self.assertGreater(float(np.max(np.abs(ridge_n))), 0.5)
         self.assertLessEqual(float(np.max(np.abs(ridge_n))), 16.0)
         self.assertEqual(ridge_n.shape, (360,))
+
+    def test_coastal_water_reference(self) -> None:
+        cfg = ModelConfig()
+        grid = prepare_grid(_make_synthetic_world(with_continent=False), cfg)
+        # Every cell mixes 30 C land with 10 C water. The water mean stays 10 C.
+        water = np.full_like(grid.land_frac, 10.0)
+        land = np.full_like(grid.land_frac, 30.0)
+        half = np.full_like(grid.land_frac, 0.5)
+        coast = replace(grid, land_frac=half, ocean_frac=half,
+                        t_sl_land_winter=land, t_sl_land_summer=land,
+                        t_sl_water_winter=water, t_sl_water_summer=water)
+        for name in ("M3_heat", "M4_combo"):
+            state = evaluate_monsoon_date(coast, 20, cfg, CANDIDATE_MAP[name])
+            np.testing.assert_allclose(state.t_anom_c, 10.0, atol=1e-12)
 
     def test_aqua_planet_invariance(self) -> None:
         cfg = ModelConfig()

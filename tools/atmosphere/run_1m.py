@@ -27,6 +27,7 @@ from .run_1a import _belt_comparison, _guard_not_reserved, _seam_and_geometry_ch
 from .run_1c import (
     HEIGHTS,
     HIGH_GROUND_M,
+    REF,
     REGIONS as REGIONS_1C,
     SEASONS,
     check_reference,
@@ -39,8 +40,8 @@ from .run_1c import (
     weighted_median,
 )
 
-OUT = Path(".local/atmosphere/1m")
-PROTOCOL_COMMIT = "d3ecc34"
+OUT = Path(".local/atmosphere/1m-v2")
+PROTOCOL_COMMIT = "671f161"
 DEV_WORLDS = [
     ".local/11g-typhoon/full-local-weather-11-dev.tsv",
     ".local/11g-typhoon/full-local-weather-11-dev-earth30.tsv",
@@ -59,14 +60,21 @@ def _eval_earth(world, reference, cfg: ModelConfig, m_cfg: MonsoonConfig):
     grid = prepare_grid(w_eff, cfg)
     data, lat, lon, days = reference
     states_1b: dict[int, Any] = {}
-    states_obs: dict[int, Any] = {}
+    masks = {"observed_land": w_eff.is_land, "observed_ocean": w_eff.is_ocean,
+             "observed_temperature": np.ones_like(w_eff.is_land, dtype=bool)}
+    controls = {name: {} for name in masks}
     for day in cfg.sample_days:
         d = int(day)
         states_1b[d] = evaluate_monsoon_date(grid, d, cfg, m_cfg)
         t = interpolate(season_mean(data["t2m"], days, SEASONS[d]), lat, lon, w_eff.lat_deg, w_eff.lon_deg)
-        obs_grid = prepare_grid(replace(w_eff, winter_temp_c=t, summer_temp_c=t), cfg)
-        states_obs[d] = evaluate_monsoon_date(obs_grid, d, cfg, m_cfg)
-    return grid, states_1b, states_obs
+        for name, mask in masks.items():
+            observed = replace(
+                w_eff,
+                winter_temp_c=np.where(mask, t, w_eff.winter_temp_c),
+                summer_temp_c=np.where(mask, t, w_eff.summer_temp_c),
+            )
+            controls[name][d] = evaluate_monsoon_date(prepare_grid(observed, cfg), d, cfg, m_cfg)
+    return grid, states_1b, controls
 
 
 def _score_earth(grid, states_by_input: dict[str, dict[int, Any]], ref0, cfg: ModelConfig):
@@ -260,6 +268,10 @@ def _evaluate_marks(cand_scored, base_scored):
     return dict(
         mark1_south_asia_1b=mark1_1b,
         mark1_south_asia_obs_temp=mark1_obs,
+        isolated_controls={
+            inp: dict(south_asia=_sa_metrics(inp), check_regions=_check_reg(inp))
+            for inp in ("observed_land", "observed_ocean")
+        },
         mark2_non_regression=dict(
             passed=mark2_passed,
             violations=violations,
@@ -426,10 +438,10 @@ def main() -> int:
     earth_states = {}
     earth_scored = {}
     for m_cfg in CANDIDATES:
-        g, s1b, sobs = _eval_earth(world, reference, cfg, m_cfg)
+        g, s1b, controls = _eval_earth(world, reference, cfg, m_cfg)
         earth_grids[m_cfg.name] = g
         earth_states[m_cfg.name] = s1b
-        earth_scored[m_cfg.name] = _score_earth(g, {"1b": s1b, "observed_temperature": sobs}, ref0, cfg)
+        earth_scored[m_cfg.name] = _score_earth(g, {"1b": s1b, **controls}, ref0, cfg)
         if m_cfg.name == "M0_baseline":
             max_diff = 0.0
             for d in SEASONS:
@@ -493,31 +505,11 @@ def main() -> int:
             )
         )
 
-    # Select simplest passing candidate (or closest for diagnostic rendering)
+    # M4 is the requested diagnostic comparison even when no candidate passes.
     passing = [name for name in COMPLEXITY_ORDER if marks_by_cand[name]["all_marks_passed"]]
-    if passing:
-        frozen_name = passing[0]
-        render_name = frozen_name
-    else:
-        frozen_name = None
-
-        def _rank(name: str):
-            mk = marks_by_cand[name]
-            n_pass = sum(
-                (
-                    mk["mark1_south_asia_1b"]["passed"],
-                    mk["mark2_non_regression"]["passed"],
-                    mk["mark4_planetsmith"]["passed"],
-                )
-            )
-            m1 = mk["mark1_south_asia_1b"]
-            sa_errs = [
-                m1[k] if m1[k] is not None else 180.0
-                for k in ("arabian_jja_sfc", "arabian_jja_low", "india_jja_sfc", "india_jja_low")
-            ]
-            return (-n_pass, float(np.mean(sa_errs)))
-
-        render_name = min(COMPLEXITY_ORDER, key=_rank)
+    frozen_name = passing[0] if passing else None
+    render_name = frozen_name or "M4_combo"
+    rendered = list(dict.fromkeys((render_name, "M4_combo")))
 
     # Save frozen_run.npz if a candidate passed
     extra_outputs: list[Path] = []
@@ -546,17 +538,13 @@ def main() -> int:
         np.savez_compressed(frozen_npz, lat=g.lat_centers, lon=g.lon_centers, **fields)
         extra_outputs.append(frozen_npz)
 
-    maps = render_1m_maps(
-        earth_grids[render_name],
-        earth_states[render_name],
-        render_name,
-        ref0,
-        earth_scored[render_name]["scale_ms_per_rel"],
-        ps_11dev_grid,
-        ps_11dev_states[render_name],
-        OUT / "maps",
-        cfg,
-    )
+    maps = []
+    for name in rendered:
+        maps.extend(render_1m_maps(
+            earth_grids[name], earth_states[name], name, ref0,
+            earth_scored[name]["scale_ms_per_rel"], ps_11dev_grid,
+            ps_11dev_states[name], OUT / "maps" / name, cfg,
+        ))
 
     _write_csv(OUT / "summary.csv", summary_rows)
     _write_csv(OUT / "regions.csv", all_region_rows)
@@ -565,6 +553,7 @@ def main() -> int:
         protocol_commit=PROTOCOL_COMMIT,
         frozen_candidate=frozen_name,
         rendered_candidate=render_name,
+        rendered_candidates=rendered,
         passing_candidates=passing,
         candidates=[c.to_dict() for c in CANDIDATES],
         summary=summary_rows,
@@ -581,10 +570,16 @@ def main() -> int:
         protocol_commit=PROTOCOL_COMMIT,
         frozen_candidate=frozen_name,
         rendered_candidate=render_name,
+        rendered_candidates=rendered,
         environment=dict(python=platform.python_version(), numpy=np.__version__, platform=platform.platform()),
         reference_checks=checks,
         input_sha256=world.input_sha256,
-        input_files=audit["hashes"],
+        input_files={
+            **audit["hashes"],
+            **{Path(path).name: compute_sha256(Path(path)) for path in DEV_WORLDS},
+            REF.name: compute_sha256(REF),
+            "unchanged_run.npz": compute_sha256(Path(".local/atmosphere/1c/unchanged_run.npz")),
+        },
         code_sha256={
             n: compute_sha256(here / n)
             for n in (
@@ -593,12 +588,16 @@ def main() -> int:
                 "monsoon.py",
                 "run_1m.py",
                 "render_1m.py",
+                "render.py",
+                "render_1c.py",
+                "run_1a.py",
+                "run_1c.py",
                 "readers/real_earth.py",
                 "readers/planetsmith_tsv.py",
             )
         },
         outputs={
-            p.name: compute_sha256(p)
+            str(p.relative_to(OUT)): compute_sha256(p)
             for p in (
                 OUT / "results.json",
                 OUT / "summary.csv",
