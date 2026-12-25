@@ -130,7 +130,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1D](#atmosphere-1d) | Antigravity | 1M | **Owner authorized 1R with 1D unresolved** · [results](docs/atmosphere/1d-terrain-ocean.md), [gradient diagnosis](docs/atmosphere/1d-arabian-gradient.md), [heating reach](docs/atmosphere/1d-heating-reach.md), best 48.85° vs 45°, no freeze |
 | [1R](#atmosphere-1r) | Codex | 1D | **Reviewed by the owner, 25 December 2026** · [prescribed Earth system](docs/atmosphere/1r-regional.md#results--25-december-2026--claude-code-substituting-for-codex), 8 of 10 requirements, no freeze |
 | [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner-accepted, 25 December 2026** (reviewed by Codex) · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
-| [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | **Owner authorized 1R-4 with 1R-3 unresolved, 25 December 2026** · [six candidates](docs/atmosphere/1r3-regional.md#results-and-recommendation), no freeze |
+| [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | **Owner authorized 1R-4 with 1R-3 unresolved, 25 December 2026** · [six candidates](docs/atmosphere/1r3-regional.md#results-and-recommendation), no freeze ([reviewed by Claude Code](docs/atmosphere/1r3-regional.md#review--25-december-2026--claude-code)) |
 | [1R-4](#atmosphere-1r-4) | Claude Code | 1R-3 | Ready · review and diagnose 1R-3 before testing regional pressure corrections |
 | [1E](#atmosphere-1e) | Codex | 1R-4 and a general candidate | Blocked · no frozen confirmation candidate |
 
@@ -565,6 +565,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Owner authorized [1R-4](#atmosphere-1r-4) with the 1R-3 wind and pressure misses recorded. No new blockers, open PRs or listed remote checks. All 59 code/output hashes matched.
 - Review `6af4781..1e6ddc4` and the 1R-3 maps. Diagnose pressure loss and temperature sensitivity, then commit the diagnosis before implementing H0–H4.
 - Pre-register the ladder separately before scoring. This handoff changes the plan only. M5 stays provisional, ocean work deferred and 1E blocked.
+
+**1R-3 review complete / 25 December 2026 / Claude Code**
+- [Review](docs/atmosphere/1r3-regional.md#review--25-december-2026--claude-code) of `6af4781..1e6ddc4` confirms the results and no-freeze recommendation. All 25 outputs reproduced exactly in scratch storage.
+- Added findings: three 250 hPa agreements lost against M5, land-temperature sensitivity already present in M5, a measured latitude-mean source for the pressure loss, and fewer reversals on 11-dev.
+- Phase gate: only the 1R-3 misses are open, already accepted by the owner for 1R-4. The 1M, 1D and 1R carryovers, ocean deferral and 1E block stand. No open PRs.
+- Next: commit the [1R-4](#atmosphere-1r-4) diagnosis before any H candidate.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

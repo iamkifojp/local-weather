@@ -105,3 +105,14 @@ The 18 PNGs in `.local/atmosphere/1r3/maps/` pair days 20 and 50 for each candid
 - Ran `python3 -m tools.atmosphere.run_1r3` once at `fd12ddd` with Python 3.14.8 and NumPy 2.5.5. Verified frozen M5, all 34 code hashes and 25 output hashes. No changes to registered settings.
 - Keep M5 provisional and 1E blocked. The G3/G5 reference changes the latitude-wide pressure structure because smoothing T across latitudes also changes the zonal mean. A future owner-approved experiment could preserve the original latitude mean and apply only the longitudinal deviations of the regional pressure change. This remains untested.
 - No reserved seeds, game launch, runtime changes, ocean experiments or freeze. Stop for owner review.
+
+## Review · 25 December 2026 · Claude Code
+
+Reviewed `6af4781..1e6ddc4`. **The conclusion stands: no candidate qualifies and M5 stays provisional.** The code matches the registered equations and leaves earlier modules unchanged. All 34 code hashes match. A rerun into scratch storage reproduced all 25 outputs byte for byte. File times are consistent with one scoring run after registration but cannot prove it. Four of the 18 maps were viewed. The sections above are unchanged.
+
+1. **G3 and G5 lose three 250 hPa agreements held by M5.** The gate compares 12 regions with 1C, so its zero violations are correct. West Africa DJF goes from 14.0° to 116.7° (opposes), India and Bay MAM from 17.1° to 51.0° (partial) and Northern Australia SON from 2.2° to calm. 1C also agreed in West Africa DJF (9.6°), but that region is outside the gate. The reference change reaches 250 hPa at full weight. 1R-4 should report agreements lost against M5 as well as 1C.
+2. **The temperature sensitivity is inherited from M5.** With observed land temperatures all six candidates miss the Arabian Sea JJA 850 hPa direction by 166–171°, including G0. With observed ocean temperatures, omitted above, all six pass every South Asian check and G0 improves to 30.95°.
+3. **The latitude-mean explanation is supported.** Between 93% and 98% of the variance of G3's surface pressure change lies in latitude means. From G0 to G3 the area-weighted squared error changes by +14.4 (latitude means) and −1.4 (deviations) in JJA, and by +12.4 and −0.7 in SON, in squared relative hPa. Whether the Arabian Sea gain survives without the latitude means is untested.
+4. **G3 reduces seasonal reversals on 11-dev** from 3,933 to 3,183 surface cells, about 19%. Only the second figure appears above.
+
+Minor: the protocol's S7 at 250 hPa denotes the configured 7.5° width.
