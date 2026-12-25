@@ -117,7 +117,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 
 ## 5. Delivery sequence
 
-**After 1.1.0 · 21 December 2026.** [Standalone is on hold](#standalone-hold). Planetsmith remains required. The owner cleared 1.1.x polish on 25 December 2026. The [shared wind foundation and review](docs/DYNAMIC_WIND_PROPOSAL.md#addendum-antigravity-review) is under discussion and not scheduled.
+**After 1.1.0 · 21 December 2026.** [Standalone is on hold](#standalone-hold). Planetsmith remains required. The owner cleared 1.1.x polish on 25 December 2026. The [consolidated atmosphere proposal](docs/DYNAMIC_WIND_PROPOSAL.md) is ready for review. Offline experiments and implementation remain unscheduled.
 
 Each row is a handoff unit. Complete prerequisites and record evidence before starting dependent work. Initial status for every task is **open**.
 
@@ -5342,25 +5342,18 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 
 **Showcase plan.** `docs/SHOWCASE_PLAN.md` on the `showcase-capture` branch covers the video, animated preview, description GIFs and gallery.
 
+<a id="dynamic-wind-proposal"></a>
 ### Dynamic wind proposal · 25 December 2026 · Codex
 
-[Design brief](docs/DYNAMIC_WIND_PROPOSAL.md) for discussion only. Planetsmith remains required, standalone stays on hold and 1.1.x polish retains priority.
-Use an existing typhoon to compare wind on opposite flanks and through the eye before considering moving fronts and an animated world map.
-Documentation only. Checked local links and staged whitespace. No gameplay changes, build or regression runs. No implementation scheduled.
-
-**Addendum · 25 December 2026 · Claude.** After discussion with the owner, added [a shared wind foundation](docs/DYNAMIC_WIND_PROPOSAL.md#addendum-wind-foundation) to the end of the brief. It proposes base pressure and wind, seasons, passing highs and lows, then typhoons, starting with an offline test.
-- **Owner decision:** 1.1.x polish is cleared and no longer blocks new feature work. Windows verification and forecasts for storms suppressed by other weather mods remain unfinished and are carried forward.
-- **Next:** Antigravity reviews the addendum and its six questions, then a final check and joint discussion. No implementation is scheduled or approved.
-- Documentation only. No build, tests or game launch.
-
-**Review · 25 December 2026 · Antigravity.** Added [review and owner direction](docs/DYNAMIC_WIND_PROPOSAL.md#addendum-antigravity-review) below Claude's addendum, answering Claude's six questions and recording owner decisions (own weather layer for ocean currents and mountain wind effects, stronger daily colony presence, simple local clouds for low-tech forecasting, directional wind turbines with moderate crosswind penalty and opt-out toggle, dying typhoons transitioning into lingering rainstorms, full planet first, opt-in upgrade for existing saves, synoptic chart and HUD barometer behind weather tech).
-- **Next:** Codex performs the final review and summary for joint decision before any work is scheduled.
-- Documentation only. No build, tests, or game launch.
+[Consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) replaces the separate brief and reviews at `ffa3627`, `3a637c3` and `1f942b3`. The owner selected five layers, controlled hybrid weather, educational cloud cues and three atmospheric heights for offline comparison.
+The owner cleared 1.1.x polish. Windows verification and forecasts for storms suppressed by other mods remain carried forward. Planetsmith stays required and standalone remains on hold.
+Checked the installed Real Earth (Worldbuilder) preset, climate files and assembly against Planetsmith 2.3.1 and Local Weather 1.1. Its saved terrain bypasses Planetsmith generation. Live compatibility remains untested.
+Documentation only. Checked local Markdown links and staged whitespace. No build, regression tests or game launch. Next decision is whether to schedule offline demonstration A.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
 
-Recorded at the owner's request. Not in the first release, and nothing is built.
+Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now covers fronts and forecasting.
 
 1. **Real moving fronts.** The original preference was to save these for standalone. The [21 December recommendation](#standalone-hold) is to consider them independently. Lines that sweep from west to east, with a wind shift and a temperature drop behind a cold front. This is a new storm system, similar in size to the typhoon tracks. It doesn't depend on being standalone, so it could also come earlier as an update to Local Weather.
 2. **Longer forecast, for the weather technology mod.** Extend the Weather tab's two-day outlook for fronts and other regional storms. Their calendar comes from the world seed, so future storms are already known.
