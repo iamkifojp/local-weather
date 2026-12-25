@@ -1,6 +1,6 @@
 # Regional storm schedule · Tasks 11c–11d
 
-> **In ordinary play since 11i-1 · 19 December 2026.** Storms and temperature extremes now follow the player's settings and are on by default. See [the record](../IMPLEMENTATION_PLAN.md#integration-11i1). Notes below that call them dormant, trial only or test-only describe the time they were written.
+> **In ordinary play since 11i-1 · 19 December 2026.** Storms and temperature extremes now follow the player's settings and are on by default. See [the record](archive/IMPLEMENTATION_PLAN_1.0.0.md#integration-11i1). Notes below that call them dormant, trial only or test-only describe the time they were written.
 
 **Current 11d trial** · See the [autumn update](#autumn-fronts) and [earlier seasonal retune](#season-retune) for changes to the earlier rules and results below.
 
@@ -110,7 +110,7 @@ Nothing extra is saved, so a map works out from the game's own saved weather whe
 
 The last save looks the same as one where the fire cut the stage short. The fallback loses the rest of that one stage rather than risk forcing it back. The owner approved this on 18 December 2026.
 
-**Accepted exception · 18 December 2026.** If a fire cuts rain short and a rain lock then starts, loading a save while both are active can bring rain back when the lock expires. This case came from [code review](../IMPLEMENTATION_PLAN.md#storm-schedule-accepted) and was outside the tested histories above.
+**Accepted exception · 18 December 2026.** If a fire cuts rain short and a rain lock then starts, loading a save while both are active can bring rain back when the lock expires. This case came from [code review](archive/IMPLEMENTATION_PLAN_1.0.0.md#storm-schedule-accepted) and was outside the tested histories above.
 
 ## Temperature hook
 
@@ -254,7 +254,7 @@ Median width of the annual range in percentage points. For each biome take 50 no
 <a id="season-retune"></a>
 ## 11d retune · 18 December 2026 · Gate C open
 
-This section supersedes the initial 11d trial figures above for the [owner's retune](../IMPLEMENTATION_PLAN.md#storm-retune-decision). Only the extended test calendar changes. The shipping mod still uses its ordinary five-year estimate and no scheduled episodes.
+This section supersedes the initial 11d trial figures above for the [owner's retune](archive/IMPLEMENTATION_PLAN_1.0.0.md#storm-retune-decision). Only the extended test calendar changes. The shipping mod still uses its ordinary five-year estimate and no scheduled episodes.
 
 **Fronts.** Moist temperate land in the westerlies can receive fronts even when the immediate upwind neighbour is land. Multiply the existing chance by 1 − 0.85 × continentality. Keep the positive belt score, temperature and moisture gates. Keep the local onshore requirement for coastal snow. Squalls ramp from zero at seasonal phase −0.25 to full strength at 0.65. No cooldown. The typhoon window is a separate 11g decision.
 
@@ -307,7 +307,7 @@ In four fire runs per arm, relief crossed 0.01 at ticks 1527, 1527, 42, 42 with 
 <a id="autumn-fronts"></a>
 ## Autumn front update · 18 December 2026
 
-[Owner target](../IMPLEMENTATION_PLAN.md#autumn-storm-target). Compare the local midday seasonal phase with the previous day at each marine opportunity. Only while cooling, blend the usual chance into a 12–21% peak as phase falls from 0.60 to 0.40. Fade from −0.05 to −0.88. The peak gains up to five points from moisture and four from westerlies. Retain temperature, biome support and inland attenuation. This opens the calm belt edge during the peak. Spring stays unchanged. The ramp begins in late summer.
+[Owner target](archive/IMPLEMENTATION_PLAN_1.0.0.md#autumn-storm-target). Compare the local midday seasonal phase with the previous day at each marine opportunity. Only while cooling, blend the usual chance into a 12–21% peak as phase falls from 0.60 to 0.40. Fade from −0.05 to −0.88. The peak gains up to five points from moisture and four from westerlies. Retain temperature, biome support and inland attenuation. This opens the calm belt edge during the peak. Spring stays unchanged. The ramp begins in late summer.
 
 Twenty years per tile, same Core sample as before. Count thunder, marine, monsoon and squall starts before overlap. Group by each tile's mean in the quadrum after local summer. Counts below cover ocean-adjacent tiles with absolute belt latitude 30–60° and moisture ≥1.
 

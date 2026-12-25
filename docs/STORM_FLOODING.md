@@ -15,7 +15,7 @@ RimWorld `1.7.5041 rev1065`, macOS arm64, windowed, all DLC, Planetsmith `2.3.1`
 
 ### Flood chance from moisture and season
 
-Set at [Gate D](../IMPLEMENTATION_PLAN.md#gate-d-storms): the owner asked for the chance to follow moisture and vary by season. It replaces the first trial's flat 35% and 10%.
+Set at [Gate D](archive/IMPLEMENTATION_PLAN_1.0.0.md#gate-d-storms): the owner asked for the chance to follow moisture and vary by season. It replaces the first trial's flat 35% and 10%.
 
 **Chance = storm family × moisture × season × strength**, capped at 100%.
 
