@@ -24,7 +24,7 @@ def _arrow(draw, x, y, u, v, length, color, width):
                   (x1 - dx * 5 + dy * 4, y1 - dy * 5 - dx * 4)], fill=color)
 
 
-def _region(grid, model, ref, box, title, vmax, ref_calm, model_calm, scale):
+def _region(grid, model, ref, box, title, vmax, ref_calm, model_calm, scale, mask_high=None):
     """One zoomed panel with both winds drawn from the same points."""
     west, east, south, north = box
     px, top = 11, 30
@@ -33,22 +33,28 @@ def _region(grid, model, ref, box, title, vmax, ref_calm, model_calm, scale):
     world_w, world_h = 360 * px, 180 * px
     land = (grid.land_frac >= 0.5)[::-1]
     base = np.where(land[..., None], (222, 214, 192), (226, 236, 244)).astype(np.uint8)
+    if mask_high is not None:
+        base = np.where(mask_high[::-1][..., None], (190, 190, 190), base).astype(np.uint8)
+        model = tuple(np.where(mask_high, np.nan, a) for a in model)
+        ref = tuple(np.where(mask_high, np.nan, a) for a in ref)
     img = np.asarray(Image.fromarray(base).resize((world_w, world_h), Image.Resampling.NEAREST)).copy()
     img[_coastline_mask(grid.land_frac, world_w, world_h)] = (90, 90, 90)
     x0, y0 = int((west + 180) * px), int((90 - north) * px)
-    canvas.paste(Image.fromarray(img[y0:y0 + h, x0:x0 + w]), (8, top))
-    draw = ImageDraw.Draw(canvas)
-    draw.text((8, 8), title, fill=(24, 26, 34), font=_load_font(15))
+    crop = Image.fromarray(img[y0:y0 + h, x0:x0 + w])
+    crop_draw = ImageDraw.Draw(crop)
     for i, lat in enumerate(grid.lat_centers):
         for j, lon in enumerate(grid.lon_centers):
             if not (south < lat < north and west < lon < east) or (i + j) % 2:
                 continue
-            x, y = 8 + (lon - west) * px, top + (north - lat) * px
+            x, y = (lon - west) * px, (north - lat) * px
             for (u, v), color, calm, width, factor in (
                     (ref, REFERENCE, ref_calm, 3, 1.0), (model, MODEL, model_calm, 2, scale)):
                 speed = math.hypot(u[i, j], v[i, j])
-                if speed >= calm:
-                    _arrow(draw, x, y, u[i, j], v[i, j], 14 + 26 * min(1, speed * factor / vmax), color, width)
+                if math.isfinite(speed) and speed >= calm:
+                    _arrow(crop_draw, x, y, u[i, j], v[i, j], 14 + 26 * min(1, speed * factor / vmax), color, width)
+    canvas.paste(crop, (8, top))
+    draw = ImageDraw.Draw(canvas)
+    draw.text((8, 8), title, fill=(24, 26, 34), font=_load_font(15))
     return canvas
 
 
@@ -68,15 +74,24 @@ def render(grid, states, ref, scales, out, cfg):
 
     for n, (height, (code, label, vmax)) in enumerate(LAYERS.items(), 1):
         panels = []
+        ref_calm = 2.0 if height == "upper" else 1.0
         for day, season in NAMES.items():
             layer, k = getattr(states[day], height), scales[height]
-            for who, u, v in (("Model", layer.u * k, layer.v * k), ("ERA5", ref[day]["u" + code], ref[day]["v" + code])):
+            mu, mv = layer.u * k, layer.v * k
+            if height == "lower":
+                mu, mv = np.where(high, np.nan, mu), np.where(high, np.nan, mv)
+            for who, u, v, calm in (
+                    ("Model", mu, mv, cfg.calm_threshold * k),
+                    ("ERA5", ref[day]["u" + code], ref[day]["v" + code], ref_calm)):
                 panels.append(_render_panel(
                     np.hypot(u, v), grid.land_frac, 0, vmax, CMAP_SPEED,
                     f"{who} | {height if who == 'Model' else label} | {season}", "m/s", u=u, v=v,
-                    calm_threshold=1.0, arrow_ref_speed=vmax * .7, arrow_color=(250, 250, 252)))
+                    calm_threshold=calm, arrow_ref_speed=vmax * .7, arrow_color=(250, 250, 252)))
+        note = f"Model speed multiplied by {scales[height]:.2f} m/s per relative unit. Direction is unscaled."
+        if height == "lower":
+            note += " Gray marks high ground excluded from scoring."
         save(panels, f"0{n}_{height}_model_vs_era5.png", f"Stage 1C | {height} wind | model left, ERA5 {label} right",
-             f"Model speed multiplied by {scales[height]:.2f} m/s per relative unit. Direction is unscaled.")
+             note)
     panels = []
     for day, season in NAMES.items():
         for who, p in (("Model", states[day].p_sfc_rel_hpa), ("ERA5", ref[day]["msl"])):
@@ -93,7 +108,8 @@ def render(grid, states, ref, scales, out, cfg):
                 layer = getattr(states[day], height)
                 panels.append(_region(grid, (layer.u, layer.v), (ref[day]["u" + code], ref[day]["v" + code]), box,
                                       f"{height} / {label} | {NAMES[day]}", vmax, 2.0 if height == "upper" else 1.0,
-                                      cfg.calm_threshold, scales[height]))
+                                      cfg.calm_threshold, scales[height],
+                                      mask_high=high if height == "lower" else None))
         save(panels, f"0{n}_{name}.png", f"Stage 1C | {name.replace('_', ' ').title()} | summer left, winter right",
              "Orange = model. Blue = ERA5. Arrows point where the wind is going. No arrow means calm, or 850 hPa below high ground.")
     return written
