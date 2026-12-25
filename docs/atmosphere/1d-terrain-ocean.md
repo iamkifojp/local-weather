@@ -69,6 +69,22 @@ For 11-dev, earth30 and earth40 the maximum increases in median prevailing-belt 
 | Ocean | 6.63° | 8.88° |
 | Both | 6.43° | 8.87° |
 
+## Review · 25 December 2026 · Claude Code
+
+**The exit decision stands.** An in-memory rerun matched every saved pass mark on Earth and the development-world maxima. No scoring bugs found. These findings do not change the 1R protocol.
+
+- **The offshore rule has the wrong sign in places.** It warms every western ocean edge and cools every eastern one from 12° to 55° latitude. The areas below were chosen after seeing the map, so they are supporting evidence only. They use the same annual SST, zonal centring, mask and weights as the four scored boxes.
+
+| Area | Bounds | ERA5 mean anomaly | Model mean anomaly | Error off → ocean |
+|---|---|---:|---:|---:|
+| Western Europe | 20°W–0°, 36–55°N | +3.14 | −0.51 | 3.19 → 3.65 |
+| Labrador and Newfoundland | 65–45°W, 45–55°N | −2.91 | +0.41 | 2.91 → 3.32 |
+| Western Australia | 100–116°E, 35–18°S | −0.30 | −0.67 | 0.74 → 1.01 |
+
+- Strengthening the rule would worsen these areas. It still helps where it acts: error fell from 2.04 to 1.70°C over the 598 cells with an inferred anomaly above 0.3°C. 1R scores the original four boxes, so a pass there will not show this is fixed. Revisit it with any general model.
+- **Lee shelter is untested, not rejected.** 96 of the 145 ridge samples are lee cells, where the rule changes speed but never direction. Of the 49 windward samples, 34 worsened and 15 improved, which supports dropping the deflection. Shelter speed was not compared with observations.
+- **Record-keeping.** `run_1d.py` does not check for finite winds. The review checked all three heights in every Earth and development-world run and found no non-finite values. The two follow-up manifests omit their plots and `belts.csv`. The gradient manifest keys code by file name, so it records only one of two `__init__.py` files.
+
 ## Reproduction and evidence
 
 Protocol and equations committed at `6ede9f6`. Use the [1C environment, reference and credits](1c-earth-comparison.md#credits), existing exports and [frozen 1M archive](1m-m5-m8.md#provisional-freeze). Python 3.14.8, NumPy 2.5.5, Pillow for maps and the existing numcodecs environment for SST. NOAA's directory responded late. We used the separate ERA5 SST variable to match dates and grid. The downloaded chunk matched the published MD5 (base64 `rHGpAsjSIf41Ik6nqk5P2g==`). Of 8,192 reference positions, 6,228 had finite SST at the first time step. Equal-hour and day means use all 366 climatological days. The reader converts kelvin to °C. Contains modified Copernicus Climate Change Service information 2026 via [WeatherBench 2](https://github.com/google-research/weatherbench2). Neither the European Commission nor ECMWF is responsible for use of this information.
