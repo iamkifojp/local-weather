@@ -2,7 +2,7 @@
 
 ## Unreleased · Offline research
 
-- 25 December 2026 · [Stage 1B](docs/atmosphere/1b-real-earth.md) added an offline Real Earth reader. Three synthetic checks passed. All 590,492 tiles aligned, with ten geographic checks and a temperature check across 408,457 ocean tiles. The 1A model and runtime mod are unchanged.
+- 25 December 2026 · [Stage 1B](docs/atmosphere/1b-real-earth.md) added an offline Real Earth reader. Three synthetic checks passed. All 590,492 tiles aligned, with ten geographic checks and a temperature check across 408,457 ocean tiles. Review replaced the estimated ocean and lake seasons with Planetsmith's milder rule, restoring most of the summer land–sea contrast. The 1A model and runtime mod are unchanged.
 
 - 25 December 2026 · [Stage 1A](docs/atmosphere/1a-planetsmith-baseline.md) established a three-height wind and pressure baseline for Planetsmith exports. Review fixed polar sampling, added a check for jumps across the date line and separated calm air from zero turning on the maps. Eight targeted tests passed and all 7,776 seam comparisons passed across three development worlds. Gameplay is unchanged.
 

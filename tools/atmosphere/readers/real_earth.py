@@ -74,8 +74,9 @@ def _amplitude(raw):
 
 
 def _seasonal(mean, raw, lat):
-    # GenTemperature uses absolute tile center Y/radius, approximated by sin(latitude).
-    fallback = np.interp(np.abs(np.sin(np.radians(lat))), [0, .1, 1], [3, 4, 28])
+    # Planetsmith SeasonalityPass at zero continentality, the convention 1A was built on.
+    # RimWorld's own curve ignores the sea's moderation and overheats summer oceans.
+    fallback = 3 + 19 * np.abs(lat) / 90
     amp = np.where(np.isnan(raw), fallback, raw)
     return mean - amp, mean + amp
 

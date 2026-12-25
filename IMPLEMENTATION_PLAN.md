@@ -124,7 +124,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | Stage | Default turn | Needs | Status and output |
 |---|---|---|---|
 | [1A](#atmosphere-1a) | Antigravity | Entry check | **Reviewed and complete, 25 December 2026** · frozen `1a-baseline-v1` ([evidence](docs/atmosphere/1a-planetsmith-baseline.md)) |
-| [1B](#atmosphere-1b) | Codex | 1A | **Complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
+| [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
 | [1C](#atmosphere-1c) | Claude Code | 1B | Ready, unstarted · unchanged Earth run, reference maps and errors |
 | [1D](#atmosphere-1d) | Antigravity | 1C | Waiting · terrain and ocean experiments, frozen candidate |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
@@ -349,6 +349,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - `python3 -m unittest -v tools.atmosphere.test_real_earth` passed 3/3. `python3 -m tools.atmosphere.run_1b` aligned 590,492 IDs, all array lengths and 10 locations. Frozen 1A code and settings unchanged.
 - No required gaps. Both tracks are estimated straight, ocean means are proxies and 409,375 ocean/lake seasonal amplitudes use the latitude fallback. Daily amplitude stays out of the model. No game, wind run or reserved worlds.
 - [1C · Claude Code](#atmosphere-1c) starts on owner launch. Use `read_real_earth()` for the unchanged run, then compare against independent seasonal winds starting with Japan.
+
+**Stage 1B review · 25 December 2026 · Claude Code**
+- Found one input gap. RimWorld's latitude curve made ocean seasons too strong and weakened or reversed summer land–sea contrast. With owner approval, ocean and lake amplitudes now use Planetsmith's rule, 3 + 19 × |latitude| / 90 °C. This replaces the fallback in the handoff above.
+- `python3 -m unittest tools.atmosphere.test_real_earth` passed 3/3. `python3 -m tools.atmosphere.run_1b` realigned 590,492 tiles and regenerated `.local/atmosphere/1b/`. 1A model, settings and 11-dev inputs unchanged. No wind run.
+- Left for 1C as [input limits](docs/atmosphere/1b-real-earth.md#comparison-and-handoff): warm summer water at 45–60°N, wide land seasons and seafloor roughness drag. 1C is ready on owner launch.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
