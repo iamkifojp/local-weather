@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (Codex to review before 1R-3). [1R-3](#atmosphere-1r-3) goes to Codex next (atmospheric-only). 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) goes to Codex next (atmospheric-only). 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -129,8 +129,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1M](#atmosphere-1m) | Codex | 1C | **Conditionally accepted, 25 December 2026** · [M5 provisional freeze](docs/atmosphere/1m-m5-m8.md#provisional-freeze) ([earlier evidence](docs/atmosphere/1m-monsoon.md)) |
 | [1D](#atmosphere-1d) | Antigravity | 1M | **Owner authorized 1R with 1D unresolved** · [results](docs/atmosphere/1d-terrain-ocean.md), [gradient diagnosis](docs/atmosphere/1d-arabian-gradient.md), [heating reach](docs/atmosphere/1d-heating-reach.md), best 48.85° vs 45°, no freeze |
 | [1R](#atmosphere-1r) | Codex | 1D | **Reviewed by the owner, 25 December 2026** · [prescribed Earth system](docs/atmosphere/1r-regional.md#results--25-december-2026--claude-code-substituting-for-codex), 8 of 10 requirements, no freeze |
-| [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner-accepted, 25 December 2026** (Codex to review before 1R-3) · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
-| [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | Ready · review 1R-2, then general atmospheric regional-layer ladder |
+| [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner-accepted, 25 December 2026** (reviewed by Codex) · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
+| [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | Ready · general atmospheric regional-layer ladder |
 | [1E](#atmosphere-1e) | Codex | 1R-3 and a general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
@@ -238,7 +238,7 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Exit.** Record the review, the result against every requirement and the recommendation for the regional layer. Stop for owner review. No reserved seeds, game launch, general freeze or 1E work.
 
-**Result · 25 December 2026.** Audited 1R (`f956942`) and pre-registered `1r-earth-consistent-v1` (`e6bb3a3`, helper fix `a6c1abd`). The single [1R-2 scoring run](docs/atmosphere/1r2-regional.md#results--25-december-2026--antigravity) met **10 of 10 requirements** with zero 1C or M5 regressions, 850 hPa force bearing error `6.38°` (down from `38.27°` in 1R and `22.92°` in M5), JJA pressure RMSE `2.11 hPa`, and 4-box SST MAE `1.10°C` (including fixing Labrador's sign and Japan's profile). Pressure alone (`no_push`) already clears all four South Asian marks (`18.86–42.44°`). No freeze, reserved seeds or 1E work; stopped for owner review with a regional-layer recommendation.
+**Result · 25 December 2026.** Audited 1R (`f956942`) and pre-registered `1r-earth-consistent-v1` (`e6bb3a3`, helper fix `a6c1abd`). The single [1R-2 scoring run](docs/atmosphere/1r2-regional.md#results--25-december-2026--antigravity) met **10 of 10 requirements** with zero 1C or M5 regressions, 850 hPa force bearing error `6.38°` (down from `38.27°` in 1R and `22.92°` in M5), JJA pressure RMSE `2.11 hPa`, and 4-box SST MAE `1.10°C` (including fixing Labrador's sign and Japan's profile). With currents and upwelling retained, `no_push` clears all four South Asian JJA direction checks (`18.86–42.44°`). No freeze, reserved seeds or 1E work; stopped for owner review with a regional-layer recommendation.
 
 **Owner decision · 25 December 2026.** Accepted `1R-2` as complete. Keep `1D` and `1R` carryovers recorded with no waiver of `1M` limits, and hand the `1R-2` review plus atmospheric-only `1R-3` to Codex.
 
@@ -247,7 +247,7 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Owner decision · 25 December 2026.** Limit `1R-3` to **atmospheric simulation only** (defer gyre-aware ocean boundary currents to a separate follow-up). Keep `1D` and `1R` carryovers recorded with no waiver of `1M` limits. `1E` and `parity-beta*` stay blocked.
 
-**Review first.** Review `1R-2` (`f956942..HEAD`) against its exit criteria and the `1R-2` protocol before writing `1R-3` code.
+**Review complete.** Codex reviewed `1R-2` (`f956942..b5c8460`) against its exit criteria and protocol on 25 December 2026.
 
 **Isolation and pre-registration.** Leave `model.py`, `contract.py`, `monsoon.py`, `regional.py`, `regional_1r2.py`, and `run_1r*.py` untouched. Put `1R-3` in `tools/atmosphere/regional_1r3.py` and `tools/atmosphere/run_1r3.py`, writing outputs to `.local/atmosphere/1r3/`. Commit `docs/atmosphere/1r3-regional.md`, exact settings, and the runner before scoring once. No post-hoc tuning, no `parity-beta*`, no game launches, and no `src/`/`Mod/` edits.
 
@@ -511,13 +511,19 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 **Stage 1R-2 / owner review pending / 25 December 2026 / Antigravity**
 - Committed the [1R review and component audit](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) (`f956942`), isolating upper-pressure propagation (`100%` of upper-wind regressions), Arabia window overwrite, winter target regressions, East Australian onset (`97%` of N. Australia miss) and Japan's inverted SST profile.
 - Pre-registered `1r-earth-consistent-v1` in `tools/atmosphere/regional_1r2.py` and `tools/atmosphere/run_1r2.py` (`e6bb3a3`, helper fix `a6c1abd`), leaving `regional.py` and `run_1r.py` untouched. Ran `python3 -m tools.atmosphere.run_1r2` once into `.local/atmosphere/1r2/`.
-- **10 of 10 requirements passed** with zero 1C/M5 regressions, `6.38°` 850 hPa force error, `2.11 hPa` JJA RMSE, `1.10°C` 4-box SST MAE, and `no_push` alone passing all four South Asian marks (`18.86–42.44°`). All manifest hashes match and all four maps were inspected.
+- **10 of 10 requirements passed** with zero 1C/M5 regressions, `6.38°` 850 hPa force error, `2.11 hPa` JJA RMSE, `1.10°C` 4-box SST MAE, and `no_push` passing all four South Asian JJA direction checks with ocean changes retained (`18.86–42.44°`). All manifest hashes match and all four maps were inspected.
 - No tuning, freeze, reserved seeds, development worlds or game launch. Stopped for owner review with the [regional-layer recommendation](docs/atmosphere/1r2-regional.md#recommendation-for-the-next-stage-general-regional-layer). 1E stays blocked.
 
 **1R-2 to 1R-3 handoff / 25 December 2026 / Antigravity to Codex**
 - Owner accepted `1R-2` as complete and handed `1R-2` review (`f956942..HEAD`) plus atmospheric-only [1R-3](#atmosphere-1r-3) to Codex. Gyre-aware ocean currents are deferred to a separate follow-up.
 - First action: review `1R-2` against its exit criteria, then pre-register `tools/atmosphere/regional_1r3.py`, `tools/atmosphere/run_1r3.py`, and `docs/atmosphere/1r3-regional.md` (`G0`–`G5`) before scoring once into `.local/atmosphere/1r3/`.
 - Leave `model.py`, `contract.py`, `monsoon.py`, `regional.py`, `regional_1r2.py`, and `run_1r*.py` untouched. `1D`/`1R` carryovers stay open with no waiver of `1M` limits; `parity-beta*` and `1E` stay blocked.
+
+**1R-2 review complete / 25 December 2026 / Codex**
+- Reviewed `f956942..b5c8460` against the protocol. All ten gates passed and all 45 manifest hashes matched. No open PRs.
+- Corrected the [component interpretation and speed comparison](docs/atmosphere/1r2-regional.md#south-asian-winds-and-momentum-balance-push). The pressure-only effect remains unmeasured.
+- Checked mean cell speeds against the frozen M5 arrays and saved 1R-2 diagnostics with `python3 -B` and checked formatting with `git diff --check`. No scoring rerun or game launch.
+- Both findings closed. 1R-3 pre-registration remains next. Existing deferrals and 1E restrictions stand.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

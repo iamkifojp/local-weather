@@ -47,18 +47,20 @@ Implemented in [regional_1r2.py](../../tools/atmosphere/regional_1r2.py) and sco
 
 ### South Asian winds and momentum-balance push
 
-June–August (day 20) regional direction errors in degrees and mean speeds in relative units.
+June–August (day 20) direction errors compare regional mean wind vectors with ERA5. Parentheses give the area-weighted mean of individual cell speeds in relative units. The `no_push` run keeps the prescribed pressure adjustment, currents and upwelling. Only the jet push is disabled.
 
-| Region and height | M5 | 1R-2 (pressure only) | 1R-2 (full) | Within 45° (1R-2) |
+| Region and height | M5 | 1R-2 (`no_push`) | 1R-2 (full) | Within 45° (full) |
 |---|---:|---:|---:|---:|
-| Arabian Sea, surface | 36.65° (0.24) | 18.86° (1.05) | 13.13° (1.30) | 100.0% |
-| Arabian Sea, 850 hPa | 48.85° (0.25) | 19.08° (0.78) | 12.69° (2.07) | 100.0% |
-| India and Bay, surface | 31.33° (0.49) | 34.96° (0.78) | 2.46° (0.66) | 100.0% |
-| India and Bay, 850 hPa | 32.51° (0.40) | 42.44° (0.65) | 1.57° (1.04) | 96.6% |
+| Arabian Sea, surface | 36.65° (0.70) | 18.86° (1.05) | 13.13° (1.30) | 100.0% |
+| Arabian Sea, 850 hPa | 48.85° (0.58) | 19.08° (0.78) | 12.69° (2.10) | 100.0% |
+| India and Bay, surface | 31.33° (0.56) | 34.96° (0.78) | 2.46° (0.67) | 100.0% |
+| India and Bay, 850 hPa | 32.51° (0.45) | 42.44° (0.65) | 1.57° (1.05) | 96.6% |
 
-- **How much push is still needed (`rms(|F_push|) / rms(|−∇P|)` on day 20):**
+For M5, average `hypot(u, v)` from day 20 in `.local/atmosphere/1m-m5-provisional/frozen_run.npz` with cosine latitude weights over the same 42 Arabian Sea and 56 India/Bay cells at both heights. Both 1R-2 columns use the corresponding `push_diagnostics` means in `results.json`. The separate `regions.csv` field `model_speed` measures the magnitude of the regional mean vector, which can be smaller when winds vary in direction.
 
-| Height | Region | Cells | Mean `λ` | RMS `|−∇P|` | RMS `|F_push|` | Ratio | Mean speed (`no_push` → `full`) |
+**Jet push and pressure-gradient force on day 20** (ratio of their RMS magnitudes)
+
+| Height | Region | Cells | Mean `λ` | RMS pressure force | RMS jet push | Ratio | Mean cell speed (`no_push` → `full`) |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Surface | Arabian Sea | 42 | 0.341 | 0.502 | 0.337 | 0.672 | 1.05 → 1.30 |
 | Surface | India and Bay | 56 | 0.339 | 0.444 | 0.245 | 0.553 | 0.78 → 0.67 |
@@ -97,14 +99,16 @@ Four scored boxes equal-weighted MAE: `3.01°C` (zero), `2.61°C` (1D), `1.40°C
 
 ## Recommendation for the next stage (general regional layer)
 
-1R-2 demonstrates that a **dynamically consistent summer-only pressure + shallow vertical decay + momentum-balance push** clears every Earth check with zero regressions—and that **pressure alone (`no_push`) already clears `≤45°` everywhere in South Asia** once the Arabia–NW India low and Mascarene High are properly positioned. Before testing general rules on fictional planets (`11-dev`, `earth30`, `earth40`, keeping `parity-beta` closed and `1E` blocked), sequence the next stage as follows:
+The full prescription passed all ten Earth requirements. Without the jet push, the four South Asian regional direction errors still ranged from 18.86° to 42.44° in June–August. Because this run retained currents and upwelling, whether the pressure adjustment alone would meet the 45° threshold remains unknown.
+
+Before testing general rules on fictional planets (`11-dev`, `earth30`, `earth40`, keeping `parity-beta` closed and `1E` blocked), sequence the next stage as follows:
 
 1. **Two foundational prerequisites first (cheap, isolated, global):**
    - **Shallow vertical decay of continental thermal lows:** do not propagate 100% of the surface thermal anomaly straight to 250 hPa without warm-core thickness compensation; 1R showed full propagation alone causes `100%` of the JJA/DJF upper-wind regressions.
    - **Audit tropical damping (`r_eq_low`) and seafloor drag:** 1R showed `solve_damped_wind` under-turns 850 hPa flow by `~26°` over the Arabian Sea, and 1C showed bathymetry depth variance inflates ocean surface drag. Any general momentum-retention rule should not compensate for avoidable drag errors.
 2. **Test the two general monsoon candidates one at a time on unchanged 1B + dev worlds:**
-   - **Regional (rather than latitude-wide) temperature reference:** the 1D heating-reach diagnosis showed the latitude-wide mean subtraction offsets `47%` of the direct heating force in the southern Arabian Sea, while 1R-2 shows that getting the broad Arabia–India–Mascarene pressure shape right cuts 850 hPa error from `48.85°` to `19.08°` with zero wind push.
-   - **Upwind momentum retention (`(r + lam) u + f k × u = −s ∇P + lam u_upwind`):** 1R-2 proves the linear relaxation form integrates cleanly and smoothly with the pressure solver; note that at 850 hPa over the Arabian Sea the prescribed jet push still had `push/pressure = 1.93` (mostly boosting speed `0.78 → 2.10` and aligning India/Bay from `35–42°` to `1.6–2.5°`), so test it cautiously with small `lam` and measure both wind speed and direction.
+   - **Regional (rather than latitude-wide) temperature reference:** the 1D heating-reach diagnosis showed the latitude-wide mean subtraction offsets `47%` of the direct heating force in the southern Arabian Sea, while the combined pressure and ocean changes in `no_push` reduced Arabian Sea 850 hPa error from `48.85°` to `19.08°`.
+   - **Upwind momentum retention (`(r + lam) u + f k × u = −s ∇P + lam u_upwind`):** 1R-2 proves the linear relaxation form integrates cleanly and smoothly with the pressure solver; note that at 850 hPa over the Arabian Sea the prescribed jet push still had `push/pressure = 1.93` (raising mean cell speed `0.78 → 2.10` and aligning India/Bay from `35–42°` to `1.6–2.5°`), so test it cautiously with small `lam` and measure both wind speed and direction.
 3. **Keep winter planetary belts alone** until a general continental high rule is needed, and revisit **gyre-aware ocean boundary currents** separately from the monsoon (since current placement alone explained 97% of 1R's Northern Australia miss and the Labrador/Oyashio reversals).
 
 ## Reproduce
