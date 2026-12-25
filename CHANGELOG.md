@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 25 December 2026 · [Stage 1D](docs/atmosphere/1d-terrain-ocean.md) compared terrain and offshore warmth against frozen M5 on Earth and three procedural worlds. All 42 control arrays matched. Offshore temperature error improved overall, ridge direction worsened and all four configurations missed the 45° Arabian Sea wind limit. No confirmation candidate was frozen. Gameplay is unchanged.
+
 - 25 December 2026 · The owner conditionally accepted [1M](docs/atmosphere/1m-m5-m8.md#provisional-freeze). Froze and verified 42 arrays for the provisional M5 baseline. The Arabian Sea summer 850 hPa error remains 48.8° against 45° and is due for reassessment at the end of 1D. Gameplay is unchanged.
 
 - 25 December 2026 · [Stage 1M M5–M8](docs/atmosphere/1m-m5-m8.md) measured wind strength, local directional agreement and the Arabian Sea to northwest India pressure gradient. M5 cleared all previous regression failures and passed three development worlds. Its Arabian Sea 850 hPa error was 48.8° against 45°. The targeted test passed, both controls reproduced and 26 output hashes matched. No candidate passed all marks.
