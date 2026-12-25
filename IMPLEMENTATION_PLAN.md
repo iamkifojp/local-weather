@@ -117,7 +117,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 
 ## 5. Delivery sequence
 
-**After 1.1.0 · 21 December 2026.** [Standalone is on hold](#standalone-hold). Planetsmith remains required. Prioritize 1.1.x polish and consider moving fronts separately.
+**After 1.1.0 · 21 December 2026.** [Standalone is on hold](#standalone-hold). Planetsmith remains required. The owner cleared 1.1.x polish on 25 December 2026. A [shared wind foundation](docs/DYNAMIC_WIND_PROPOSAL.md#addendum-wind-foundation) is under discussion and not scheduled.
 
 Each row is a handoff unit. Complete prerequisites and record evidence before starting dependent work. Initial status for every task is **open**.
 
@@ -5347,6 +5347,11 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 [Design brief](docs/DYNAMIC_WIND_PROPOSAL.md) for discussion only. Planetsmith remains required, standalone stays on hold and 1.1.x polish retains priority.
 Use an existing typhoon to compare wind on opposite flanks and through the eye before considering moving fronts and an animated world map.
 Documentation only. Checked local links and staged whitespace. No gameplay changes, build or regression runs. No implementation scheduled.
+
+**Addendum · 25 December 2026 · Claude.** After discussion with the owner, added [a shared wind foundation](docs/DYNAMIC_WIND_PROPOSAL.md#addendum-wind-foundation) to the end of the brief. It proposes base pressure and wind, seasons, passing highs and lows, then typhoons, starting with an offline test.
+- **Owner decision:** 1.1.x polish is cleared and no longer blocks new feature work. Windows verification and forecasts for storms suppressed by other weather mods remain unfinished and are carried forward.
+- **Next:** Antigravity reviews the addendum and its six questions, then a final check and joint discussion. No implementation is scheduled or approved.
+- Documentation only. No build, tests or game launch.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
