@@ -30,8 +30,8 @@ class TestRealEarth(unittest.TestCase):
         mean = np.array([10., 10., 25., -2.])
         raw = np.array([7., 7., np.nan, np.nan])
         winter, summer = _seasonal(mean, raw, np.array([45., -45., 0., -90.]))
-        np.testing.assert_equal(winter, [3., 3., 22., -30.])
-        np.testing.assert_equal(summer, [17., 17., 28., 26.])
+        np.testing.assert_equal(winter, [3., 3., 22., -24.])
+        np.testing.assert_equal(summer, [17., 17., 28., 20.])
 
     def test_core_biome_hashes(self):
         self.assertEqual(_short_hash("Ocean"), 27374)

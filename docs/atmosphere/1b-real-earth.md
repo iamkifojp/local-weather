@@ -1,6 +1,6 @@
 # Stage 1B · Real Earth input adapter
 
-25 December 2026 · Codex · Passed for offline comparison
+25 December 2026 · Codex · Reviewed by Claude Code, ocean seasons corrected · Passed for offline comparison
 
 All 590,492 tile IDs aligned. The [reader](../../tools/atmosphere/readers/real_earth.py) supplies the frozen [1A contract](1a-planetsmith-baseline.md) with no unresolved required fields. The main uncertainty is the open-ocean seasonal cycle. Treat this as a temperature-driven experiment and use independent wind and pressure observations for 1C.
 
@@ -42,7 +42,7 @@ Checked the [generator](https://github.com/pprimor/rimworld-earth/blob/ef0c3edf3
 | North and south track, each | 360 | 0 | All estimated as 0° displacement at one-degree longitude intervals. |
 | Continentality, moisture index, monsoon strength, coastal anomaly, each | 0 | 590,492 | Unavailable and optional. No rainfall-to-moisture conversion. |
 
-The [generator](https://github.com/pprimor/rimworld-earth/blob/ef0c3edf3bec3b0dd60377dad73496bf4aff3f76/tools/build_preset.py#L1890-L1902) uses a wider temperature span than seasonal monthly means. Some coastal pixels and dry lake values are filled from neighbors. Both amplitude gaps match exactly the 408,457 ocean and 918 lake tiles. For these the [seasonal patch](https://github.com/pprimor/rimworld-earth/blob/ef0c3edf3bec3b0dd60377dad73496bf4aff3f76/mod/Source/RealEarth.cs#L581-L590) leaves the game's result in place. Approximate RimWorld 1.7 GenTemperature, PlanetLayer and TemperatureTuning by interpolating (0, 3), (0.1, 4), (1, 28) in (absolute sine of latitude, °C). Rounded coordinates approximate the tile center's absolute Y divided by radius. This is a game fallback with high physical uncertainty over water.
+The [generator](https://github.com/pprimor/rimworld-earth/blob/ef0c3edf3bec3b0dd60377dad73496bf4aff3f76/tools/build_preset.py#L1890-L1902) uses a wider temperature span than seasonal monthly means. Some coastal pixels and dry lake values are filled from neighbors. Both amplitude gaps match exactly the 408,457 ocean and 918 lake tiles. For these the [seasonal patch](https://github.com/pprimor/rimworld-earth/blob/ef0c3edf3bec3b0dd60377dad73496bf4aff3f76/mod/Source/RealEarth.cs#L581-L590) leaves the game's result in place. The reader instead estimates amplitude as 3 + 19 × |latitude| / 90 °C, [Planetsmith's seasonal rule](https://github.com/aspctt/planetsmith/blob/bfeb7170ea2f12d549889dda9b60cb5241dbd32e/src/Generation/Passes/SeasonalityPass.cs) at zero continentality and default settings. It reproduces every 11-dev ocean tile within 0.02 °C, so both providers now share the ocean convention behind the 1A model. It was not fitted to Earth observations and remains a high-uncertainty proxy.
 
 The zero tracks keep the baseline's seasonal belt migration while removing longitude-dependent bends. The grid metadata value `storm_track_exact` means direct evaluation of the supplied arrays. Both tracks are synthetic, and their actual displacement is unknown. No Earth wind observations were used to infer them.
 
@@ -76,11 +76,22 @@ Medians use individual tiles within each provider's own mask. These are input di
 | 11-dev | Land | 384,184 | 421 | −3.25 | 26.17 | 14.54 |
 | Earth | Land | 171,893 | 418 | −0.50 | 29.76 | 15.36 |
 | 11-dev | Ocean | 199,978 | −171 | 12.61 | 28.66 | 7.97 |
-| Earth | Ocean | 408,457 | −4129 | 6.45 | 32.57 | 13.75 |
+| Earth | Ocean | 408,457 | −4129 | 11.34 | 28.55 | 8.86 |
 | 11-dev | Other water | 6,330 | −40 | −37.16 | 13.56 | 18.65 |
 | Earth | Other water | 10,142 | −1787 | −29.00 | 1.00 | 15.00 |
 
-Earth's estimated ocean cycle can exaggerate summer warmth and change land–sea contrasts. Its deeper bathymetry can also increase the frozen model's within-cell elevation spread and surface drag. Retain both effects in the first unchanged run and distinguish them from errors in circulation. Do not add a second coastal temperature adjustment.
+**Review correction.** The first version used RimWorld's latitude curve for ocean and lake seasons. It ignores the sea's moderation and weakened or reversed the land–sea contrast. Temperatures below are sea-level values from the prepared grid with the frozen seasonal lags. No wind was evaluated. Coastal cells hold more than 5% each of land and ocean.
+
+| Check | RimWorld curve | Planetsmith rule | 11-dev |
+|---|---:|---:|---:|
+| East Asia land minus northwest Pacific, day 20 | +3.3 °C | +8.0 °C | n/a |
+| Same, day 50 | −9.6 °C | −14.3 °C | n/a |
+| Coastal cells with warmer water, day 20, 30–45°N | 58% | 1% | 4% |
+| Same, 45–60°N | 98% | 70% | 0% |
+
+East Asia is land at 28–45°N, 105–122°E. Northwest Pacific is ocean at 28–45°N, 145–170°E.
+
+**Limits for 1C.** On day 20 water is still warmer than land along most coasts at 45–60°N. Treat summer contrasts there as an input limitation before blaming the model. Land seasons span winter nights to summer afternoons, with a median amplitude of 15.4 °C against about 9.3 °C after subtracting the daily part. Earth's deeper bathymetry can also increase the frozen model's within-cell elevation spread and surface drag. Retain these effects in the first unchanged run and distinguish them from errors in circulation. Do not add a second coastal temperature adjustment.
 
 Three synthetic checks passed for decoding, local seasons and biome hashes. The frozen grid produced finite inputs in 10,332 populated cells plus 36 filled cells. Contract and model files match `0fb0ab1`, and the serialized ModelConfig matches 1A exactly. No wind calculation, Earth fitting, live compatibility check, game launch or reserved-world access in 1B. Next is 1C with independent seasonal observations.
 
