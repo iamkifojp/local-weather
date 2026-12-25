@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 25 December 2026 · [Stage 1R-2](docs/atmosphere/1r2-regional.md) audited 1R and scored the summer-only consistent Earth prescription (`1r-earth-consistent-v1`) against frozen M5. It met 10 of 10 requirements with zero 1C or M5 regressions, improved 850 hPa force bearing error to `6.38°`, lowered 4-box SST MAE to `1.10°C` and showed pressure alone (`no_push`) passes all four South Asian marks. No candidate was frozen and 1E stays blocked. Gameplay is unchanged.
+
 - 25 December 2026 · [Stage 1R](docs/atmosphere/1r-regional.md) scored one prescribed Earth circulation against frozen M5. It met 8 of 10 requirements. Summer monsoon winds and offshore temperatures improved, but three previously agreeing winds regressed and the Arabian Sea pressure force moved further from ERA5. No candidate was frozen and 1E stays blocked. Gameplay is unchanged.
 
 - 25 December 2026 · [Continental heating diagnosis](docs/atmosphere/1d-heating-reach.md) separated offshore smoothing from the latitude-wide reference and local pressure belt response. Both summer dates matched frozen M5. The Arabian Sea error remains 48.85° against 45°. No runtime or model changes.

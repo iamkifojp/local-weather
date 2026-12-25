@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements with the prescribed Earth system and failed two. [1R-2](#atmosphere-1r-2) goes to Antigravity next. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) met 10 of 10 requirements on Earth with no regressions; stopped for owner review. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -129,7 +129,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1M](#atmosphere-1m) | Codex | 1C | **Conditionally accepted, 25 December 2026** · [M5 provisional freeze](docs/atmosphere/1m-m5-m8.md#provisional-freeze) ([earlier evidence](docs/atmosphere/1m-monsoon.md)) |
 | [1D](#atmosphere-1d) | Antigravity | 1M | **Owner authorized 1R with 1D unresolved** · [results](docs/atmosphere/1d-terrain-ocean.md), [gradient diagnosis](docs/atmosphere/1d-arabian-gradient.md), [heating reach](docs/atmosphere/1d-heating-reach.md), best 48.85° vs 45°, no freeze |
 | [1R](#atmosphere-1r) | Codex | 1D | **Reviewed by the owner, 25 December 2026** · [prescribed Earth system](docs/atmosphere/1r-regional.md#results--25-december-2026--claude-code-substituting-for-codex), 8 of 10 requirements, no freeze |
-| [1R-2](#atmosphere-1r-2) | Antigravity | 1R | Ready · independent review, then one corrected Earth run |
+| [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner review pending, 25 December 2026** · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
 | [1E](#atmosphere-1e) | Codex | 1R and a general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
@@ -236,6 +236,8 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 **Also give a view on the next stage.** The idea is a general regional layer between planetary and local weather. Geography triggers a system, which changes pressure, wind and moisture together, and local weather never feeds back. Candidate monsoon rules are comparing land heating with its surrounding region instead of its whole latitude, and letting wind keep some momentum from upwind. Neither is approved or tested. They would need to work for India, West Africa, Northern Australia and the development worlds without place-specific settings.
 
 **Exit.** Record the review, the result against every requirement and the recommendation for the regional layer. Stop for owner review. No reserved seeds, game launch, general freeze or 1E work.
+
+**Result · 25 December 2026.** Audited 1R (`f956942`) and pre-registered `1r-earth-consistent-v1` (`e6bb3a3`, helper fix `a6c1abd`). The single [1R-2 scoring run](docs/atmosphere/1r2-regional.md#results--25-december-2026--antigravity) met **10 of 10 requirements** with zero 1C or M5 regressions, 850 hPa force bearing error `6.38°` (down from `38.27°` in 1R and `22.92°` in M5), JJA pressure RMSE `2.11 hPa`, and 4-box SST MAE `1.10°C` (including fixing Labrador's sign and Japan's profile). Pressure alone (`no_push`) already clears all four South Asian marks (`18.86–42.44°`). No freeze, reserved seeds or 1E work; stopped for owner review with a regional-layer recommendation.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Codex · Confirmation and cost
@@ -476,6 +478,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - The owner reviewed the 1R result and assigned [1R-2](#atmosphere-1r-2) to Antigravity for an independent view. Form your own diagnosis before reading the proposals there.
 - Run `python3 -m tools.atmosphere.run_1r` to reproduce 1R. It overwrites `.local/atmosphere/1r/`, so write 1R-2 output to its own folder.
 - 1D and 1R failures stay open by owner decision. 1E stays blocked.
+
+**Stage 1R-2 / owner review pending / 25 December 2026 / Antigravity**
+- Committed the [1R review and component audit](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) (`f956942`), isolating upper-pressure propagation (`100%` of upper-wind regressions), Arabia window overwrite, winter target regressions, East Australian onset (`97%` of N. Australia miss) and Japan's inverted SST profile.
+- Pre-registered `1r-earth-consistent-v1` in `tools/atmosphere/regional_1r2.py` and `tools/atmosphere/run_1r2.py` (`e6bb3a3`, helper fix `a6c1abd`), leaving `regional.py` and `run_1r.py` untouched. Ran `python3 -m tools.atmosphere.run_1r2` once into `.local/atmosphere/1r2/`.
+- **10 of 10 requirements passed** with zero 1C/M5 regressions, `6.38°` 850 hPa force error, `2.11 hPa` JJA RMSE, `1.10°C` 4-box SST MAE, and `no_push` alone passing all four South Asian marks (`18.86–42.44°`). All manifest hashes match and all four maps were inspected.
+- No tuning, freeze, reserved seeds, development worlds or game launch. Stopped for owner review with the [regional-layer recommendation](docs/atmosphere/1r2-regional.md#recommendation-for-the-next-stage-general-regional-layer). 1E stays blocked.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
