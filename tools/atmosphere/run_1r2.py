@@ -359,7 +359,46 @@ def main():
         )
 
     def diag_nonreg(sc, base_sc):
-        return _evaluate_marks(sc, base_sc)["mark2_non_regression"]
+        lk = {(r["input"], r["region"], r["height"], r["day"]): r for r in sc["regions"]}
+        bl = {(r["input"], r["region"], r["height"], r["day"]): r for r in base_sc["regions"]}
+        violations = []
+        worst_delta = {"surface": -999.0, "lower": -999.0, "upper": -999.0}
+        for reg_name in (
+            "Japan", "Arabian Sea", "India and Bay of Bengal",
+            "North Atlantic westerlies", "North Pacific westerlies",
+            "North Pacific trades", "North Atlantic trades",
+            "South Pacific trades", "South Atlantic trades",
+            "Southern Indian Ocean westerlies", "South Pacific westerlies",
+            "Northern Australia",
+        ):
+            for h in HEIGHTS:
+                for d in SEASONS:
+                    b = bl["1b", reg_name, h, d]
+                    c = lk["1b", reg_name, h, d]
+                    if b["label"] != "agrees":
+                        continue
+                    delta = None if c["regional_error"] is None else float(c["regional_error"] - b["regional_error"])
+                    if delta is not None and delta > worst_delta[h]:
+                        worst_delta[h] = delta
+                    if c["label"] != "agrees" or delta is None or delta > 10.0:
+                        violations.append(
+                            dict(
+                                region=reg_name, height=h, day=d,
+                                base_err=b["regional_error"], cand_err=c["regional_error"],
+                                cand_label=c["label"], delta=delta,
+                            )
+                        )
+        bp = {(r["input"], r["day"]): r["correlation"] for r in base_sc["pressure"]}
+        cp = {(r["input"], r["day"]): r["correlation"] for r in sc["pressure"]}
+        p_deltas = {str(d): float(cp["1b", d] - bp["1b", d]) for d in SEASONS}
+        min_p_delta = min(p_deltas.values())
+        return dict(
+            passed=(len(violations) == 0) and (min_p_delta >= -0.02),
+            violations=violations,
+            worst_delta_by_height=worst_delta,
+            pressure_corr_deltas=p_deltas,
+            min_pressure_corr_delta=min_p_delta,
+        )
 
     for name in ("regions", "pressure", "gradients", "centres"):
         _write_csv(
