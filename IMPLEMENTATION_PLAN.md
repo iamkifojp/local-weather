@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) completed M5–M8. M5 cleared non-regression but missed Arabian Sea 850 hPa by 3.8°. No candidate passed every mark. 1D remains on hold.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. M5 is frozen provisionally for 1D. Reassess Arabian Sea 850 hPa at the end of 1D.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -126,8 +126,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1A](#atmosphere-1a) | Antigravity | Entry check | **Reviewed and complete, 25 December 2026** · frozen `1a-baseline-v1` ([evidence](docs/atmosphere/1a-planetsmith-baseline.md)) |
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
 | [1C](#atmosphere-1c) | Claude Code | 1B | **Reviewed and complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
-| [1M](#atmosphere-1m) | Codex | 1C | **Awaiting owner decision, 25 December 2026** · [M5–M8 results](docs/atmosphere/1m-m5-m8.md), no candidate frozen ([earlier evidence](docs/atmosphere/1m-monsoon.md)) |
-| [1D](#atmosphere-1d) | Antigravity | 1M | Waiting · terrain and ocean experiments, frozen candidate |
+| [1M](#atmosphere-1m) | Codex | 1C | **Conditionally accepted, 25 December 2026** · [M5 provisional freeze](docs/atmosphere/1m-m5-m8.md#provisional-freeze) ([earlier evidence](docs/atmosphere/1m-monsoon.md)) |
+| [1D](#atmosphere-1d) | Antigravity | 1M | Awaiting launch · use M5, reassess the deferred 45° mark at exit |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
 
 #### Working agreement and evidence
@@ -189,12 +189,16 @@ Then try at most one combination. Commit the settings to be tried before scoring
 
 **Exit.** Deliver a table of every candidate against the marks, including failures, with paired summer and winter maps for South Asia, East Asia and one Planetsmith world. Freeze the simplest passing candidate for 1D. If none passes, stop and give the owner the closest result with the choice to proceed, revise or accept the limitation. Keep `parity-beta` closed.
 
+**Owner decision · 25 December 2026.** Conditionally accept 1M and freeze [`M5_heat` / `m5-heat-v1`](docs/atmosphere/1m-m5-m8.md#provisional-freeze) from `a53e2fd` for 1D. The only deferred mark is the Arabian Sea June–August 850 hPa regional wind direction error on 1B inputs (48.8° against ≤45°). This remains a measured failure. The owner approved proceeding to 1D with it open.
+
 <a id="atmosphere-1d"></a>
 #### 1D · Antigravity · Mountains and ocean warmth
 
-Review 1M and the remaining 1C discrepancies. Start from 1M's frozen candidate. Compare four configurations on identical Earth and development-world inputs, with both effects off, terrain only, ocean warmth only and both together. Distinguish broad ridge deflection and shelter from colony-scale winds. Check windward and leeward samples in Taiwan, the Rockies and New Zealand.
+Review 1M and the remaining 1C discrepancies. Use the provisional M5 freeze as the both-effects-off control. Compare four configurations on identical Earth and development-world inputs, with both effects off, terrain only, ocean warmth only and both together. Distinguish broad ridge deflection and shelter from colony-scale winds. Check windward and leeward samples in Taiwan, the Rockies and New Zealand.
 
 Compare a persistent offshore thermal influence with independent sea-surface temperatures near Japan, the North Atlantic, California and the Atacama. Use geography and circulation to infer warm and cool routes. Avoid counting Planetsmith's existing coastal adjustments twice. Leave deep-ocean simulation and cyclone tracks outside this stage.
+
+**Reassess at the end of 1D, before 1E.** Compare the deferred Arabian Sea error for all four configurations using the same day 20, 1B inputs, 1C masks, calm rules and ≤45° threshold. Record whether the selected configuration clears it. Report regional wind strength, non-calm area within 45° and the Arabian Sea to northwest India pressure gradient alongside the South Asian reversal, Siberian High and land-temperature sensitivity. If still over 45°, report the miss for owner review. This deferral covers 1D only.
 
 **Exit.** Show maps and regional changes relative to 1M, 1C and 1A, including regressions and controls. Explain which effects to keep, revise or drop. Freeze a candidate, comparison measures and acceptance tolerances before opening the reserved seed family.
 
@@ -406,6 +410,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Owner approved the four experiments with unchanged thresholds. Registered equations and all three diagnostics at `04d2e3f`. [Results and commands](docs/atmosphere/1m-m5-m8.md#verification-and-handoff).
 - Thermal limits test passed. M0 and M4 marks reproduced, 26 output hashes verified. M5 cleared non-regression and all dev worlds but missed Arabian Sea 850 hPa (48.8°). M6 and M8 had seam flags. M7 exceeded belt limits.
 - No candidate frozen. No reserved seeds or gameplay tests. Stopped before 1D for owner decision.
+
+**Stage 1M conditional acceptance · 25 December 2026 · Codex**
+- Owner approved provisional M5 from `a53e2fd`. Only the 48.8° Arabian Sea lower error is deferred to 1D exit. The 45° limit stands.
+- Verified 11 source and 26 output hashes. `python3 -m tools.atmosphere.freeze_1m` exported and verified 42 arrays ([evidence](docs/atmosphere/1m-m5-m8.md#provisional-freeze)).
+- No rescoring, gameplay tests, reserved seeds or 1D experiments. Next turn is Antigravity on owner launch.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
