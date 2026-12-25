@@ -1,4 +1,4 @@
-# 1R-4 · Diagnosis of the 1R-3 misses
+# 1R-4-1 · Diagnosis of the 1R-3 misses
 
 25 December 2026 · Claude Code · Committed before implementing or scoring any H candidate
 
@@ -7,7 +7,7 @@ The [1R-3 review](1r3-regional.md#review--25-december-2026--claude-code) confirm
 ## Conclusions
 
 1. **The JJA and SON pressure losses come from latitude means south of 60°S.** The evidence supports preserving the latitude means there. Farther north the same change raises the correlation in every season.
-2. **G3's southern Arabian Sea gain also comes from latitude means, but tropical ones.** The regional part of its change pushes the wrong way there. H2 removes both, so it should fix the global pressure and lose the wind gain. No planned candidate separates the two.
+2. **G3's southern Arabian Sea gain also comes from latitude means, but tropical ones.** The regional part of its change pushes the wrong way there. H2 removes both, so it should fix the global pressure and lose the wind gain. H0–H4 do not separate the two, so H5 was added.
 3. **M5 and G3 pass or nearly pass because the 1B land input is much hotter than ERA5's seasonal mean.** With observed South Asian land temperatures, both reverse the Arabian Sea summer wind.
 4. **The model's summer pressure systems are misplaced.** Its deepest low lies over the western Sahara and its southern high over southern Africa. The Indian Ocean high is too weak. The reference change does not correct any of these.
 
@@ -104,7 +104,6 @@ Arabian Sea 850 hPa results. Coverage is the moving area within 45°. The last t
 
 - M5's heating strength may have been selected to suit summer-afternoon temperatures. A seasonal-mean input would then need a different strength.
 - Moist heating over India may sustain the real low when the ground is no hotter than 30°C. The model has no such term.
-- Whether Planetsmith worlds share 1B's afternoon bias was not checked.
 
 ## 3. Pressure systems against 1R-2
 
@@ -126,6 +125,15 @@ June–August sea-level pressure from the global low-ground mean, in relative hP
 - G0's force is too strong near the equator, 0.50 at 3.75°S against 0.18. Its pressure along 55–72°E has a local minimum near 6°N. In ERA5 pressure keeps falling to about 26°N.
 - This fits a planetary trough left over the sea instead of merging with the land low. A thermal reference change does not address that directly.
 
+## Observations and assumptions to revisit
+
+**Narrowed, not fixed.** The polar pressure damage has a clear remedy. The southern Arabian Sea error is only partly reduced by the tropical latitude means. No H candidate directly targets the misplaced trough. M5 remains a usable provisional baseline, but its monsoon marks deserve less confidence than before.
+
+1. **Earth and Planetsmith define summer differently.** Planetsmith's `SeasonalityPass` (read-only checkout `bfeb717`) sets winter and summer to the annual mean minus and plus a seasonal swing with no daily part. 1B's Earth land swing includes the daily part. Subtracting Real Earth's own daily amplitude lowers the median land swing from 15.36 to 9.34°C and the summer means from 40.9 to 33.8°C over Northwest India and from 42.5 to 35.5°C over Arabia. ERA5 gives 29.8 and 34.6°C. The daily-free input is the like-for-like one. The 14.54°C median land swing in 11-dev is close to 1B's, but it measures a different quantity on different geography. It does not validate the hot Earth input.
+2. **Heating alone may not produce the monsoon.** The trough stays over the sea near 6°N. The planetary belts may need to respond more strongly to hot continents. This is a hypothesis.
+3. **A regional mean direction is a weak pass mark.** G3 passed with 44.8% coverage and an 84° error in the southern half. Coverage and both halves should be reported beside every pass.
+4. **One global pressure correlation hides where errors sit.** About 5% of the weight decided G3's failure. Keep the limit and also report the tropics separately.
+
 ## What this means for H0–H4
 
 These are predictions recorded before scoring.
@@ -137,7 +145,11 @@ These are predictions recorded before scoring.
 | H3 | **Uncertain.** Activation would confine the change to heated land and nearby coast, limiting the polar error and the southern sea gain. |
 | H4 | **Uncertain.** Mean removal adds an opposite change elsewhere along each latitude. |
 
-**Recommendation.** Keep M5 provisional. The ladder is cheap and still answers whether activation helps, so it can run as planned with these expectations. It does not test keeping the tropical latitude means while protecting the southern polar ones, which these results favour. Adding that arm is an owner decision. Its boundary would be chosen after seeing Earth scores, so an Earth pass would be weak evidence. A pass on 1B alone should not support a freeze. Before 1E, the owner should decide whether land input means a summer afternoon or a seasonal average, because the monsoon result depends on it.
+**Recommendation.** Keep M5 provisional. The ladder is cheap and still answers whether activation helps, so it can run as planned with these expectations. H0–H4 do not test keeping the tropical latitude means while protecting the southern polar ones, which these results favour. H5 below does. Its boundary was chosen after seeing Earth scores, so an Earth pass is weak evidence. A pass on 1B alone should not support a freeze. Before 1E, the owner should decide whether Earth land input keeps 1B's daily swing. Claude Code recommends the daily-free input because it matches Planetsmith's definition.
+
+**H5, added by the owner on 25 December 2026.** Keep H1's correction but fade its latitude means between 45° and 60° in both hemispheres. The [plan](../../IMPLEMENTATION_PLAN.md#atmosphere-1r-4-2) fixes the equation. The fade is symmetric because a southern-only rule would be specific to Earth. It therefore also gives up the improvement north of 60°N. Expected result: little pressure loss and part of G3's southern Arabian Sea gain. Whether that clears 45° is uncertain, and the daily-free input will probably be harder to pass than 1B.
+
+**After the run.** If no candidate holds up on both land inputs, stop adjusting the heating reference and propose one belt-movement test. If that fails too, consider accepting M5 with its monsoon limits documented. The mod needs believable winds on fictional worlds, and continued tuning to one Earth region risks overfitting.
 
 **Limits.** One resolution, one ERA5 climatology and four dates. Force terms add exactly, but wind direction scores do not. The low-ground mask excludes most of Antarctica's interior, so the southern polar result describes its margins and nearby ocean.
 
