@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 25 December 2026 · [Stage 1M M5–M8](docs/atmosphere/1m-m5-m8.md) measured wind strength, local directional agreement and the Arabian Sea to northwest India pressure gradient. M5 cleared all previous regression failures and passed three development worlds. Its Arabian Sea 850 hPa error was 48.8° against 45°. The targeted test passed, both controls reproduced and 26 output hashes matched. No candidate passed all marks. 1D remains on hold.
+
 - 25 December 2026 · [Stage 1M](docs/atmosphere/1m-monsoon.md) corrected the coastal water temperature reference, separated ERA5 land and ocean controls and made the four M4 maps reproducible. The coastal test passed and all eight output hashes matched. M4 now passes South Asia on 1B inputs but misses three wind comparisons and two pressure limits. No candidate was frozen. 1D remains on hold. Gameplay is unchanged.
 
 - 25 December 2026 · [Stage 1C](docs/atmosphere/1c-earth-comparison.md) compared the unchanged wind model with ERA5 observations-based winds on Real Earth. Trades and westerlies agree at 850 hPa. Summer monsoon winds over India and the Arabian Sea come out reversed because fixed pressure belts nearly cancel land heating. Review separated seafloor bathymetry roughness drag (about half of excess tropical ocean surface turning; monsoon unchanged) and aligned the 850 hPa high-ground map masks, clipping and calm thresholds. Three targeted tests and all reference checks passed. Gameplay is unchanged.

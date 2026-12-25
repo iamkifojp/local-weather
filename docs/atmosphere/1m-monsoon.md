@@ -66,6 +66,8 @@ All candidates had zero non-finite values and zero flagged seams across 11-dev, 
 
 ## Reproduce and verify
 
+These instructions refer to revision `2101137`. The current runner covers [M5–M8](1m-m5-m8.md).
+
 Use the existing [1C inputs and unchanged run](1c-earth-comparison.md#reproduce) and the three development exports. Run from the repository root.
 
 ```sh
@@ -75,4 +77,4 @@ python3 -m tools.atmosphere.run_1m
 
 The mixed coastal cell test passed. M0 matched all 1C wind components exactly. The runner wrote `summary.csv`, `regions.csv`, `planetsmith.csv`, `results.json` and four map sheets under `maps/M4_combo/` in `.local/atmosphere/1m-v2/`. All eight SHA-256 hashes matched `manifest.json`. The maps cover South Asia, East Asia, global pressure and winds, and 11-dev. No game launch, full suite, reserved seeds or 1D experiments.
 
-**Owner decision pending.** M4 is closest on South Asia. Further revision would require a new protocol. Alternatives are accepting its documented regressions or retaining the baseline with the monsoon limitation.
+**Owner decision.** The owner authorized [M5–M8](1m-m5-m8.md) with unchanged thresholds.

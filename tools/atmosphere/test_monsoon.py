@@ -12,6 +12,7 @@ from .contract import WorldInput
 from .model import ModelConfig, evaluate_date, prepare_grid
 from .monsoon import (
     CANDIDATE_MAP,
+    _seasonal_anomaly,
     evaluate_monsoon_date,
     planetsmith_land_storm_track,
 )
@@ -92,6 +93,26 @@ class TestMonsoon(unittest.TestCase):
         self.assertGreater(float(np.max(np.abs(ridge_n))), 0.5)
         self.assertLessEqual(float(np.max(np.abs(ridge_n))), 16.0)
         self.assertEqual(ridge_n.shape, (360,))
+
+    def test_follow_up_thermal_limits(self) -> None:
+        cfg = ModelConfig()
+        ocean = prepare_grid(_make_synthetic_world(with_continent=False), cfg)
+        land = replace(ocean, land_frac=np.ones_like(ocean.land_frac))
+        temp = np.full_like(land.land_frac, 25.0)
+        zonal = temp[:, :1]
+
+        def pressure(name, grid, contrast, seasonal):
+            c = CANDIDATE_MAP[name]
+            anomaly = _seasonal_anomaly(grid, cfg, c, temp, zonal, zonal - contrast, temp - seasonal)
+            return -c.thermal_pressure_coeff * anomaly
+
+        for name in ("M5_heat", "M8_combo"):
+            np.testing.assert_allclose(pressure(name, land, 10, 10), -9.5, atol=1e-12)
+            np.testing.assert_allclose(pressure(name, land, 10, 0), 0, atol=1e-12)
+        for name in ("M6_cool", "M8_combo"):
+            np.testing.assert_allclose(pressure(name, land, -10, -10), 9.5, atol=1e-12)
+        for name in ("M7_ref", "M8_combo"):
+            np.testing.assert_allclose(pressure(name, ocean, 10, 10), 0, atol=1e-12)
 
     def test_coastal_water_reference(self) -> None:
         cfg = ModelConfig()
