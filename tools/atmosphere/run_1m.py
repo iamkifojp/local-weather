@@ -19,7 +19,7 @@ import numpy as np
 
 from .contract import angular_diff_deg, vec_to_bearing_from
 from .model import ModelConfig, evaluate_date, prepare_grid
-from .monsoon import CANDIDATES, MonsoonConfig, apply_planetsmith_land_track, evaluate_monsoon_date
+from .monsoon import FOLLOW_UP, MonsoonConfig, annual_mean, apply_planetsmith_land_track, evaluate_monsoon_date
 from .readers.planetsmith_tsv import compute_sha256, planetsmith_prevailing_wind, read_planetsmith_tsv
 from .readers.real_earth import read_real_earth
 from .render_1m import render_1m_maps
@@ -40,8 +40,8 @@ from .run_1c import (
     weighted_median,
 )
 
-OUT = Path(".local/atmosphere/1m-v2")
-PROTOCOL_COMMIT = "671f161"
+OUT = Path(".local/atmosphere/1m-m5-m8")
+PROTOCOL_COMMIT = "04d2e3f"
 DEV_WORLDS = [
     ".local/11g-typhoon/full-local-weather-11-dev.tsv",
     ".local/11g-typhoon/full-local-weather-11-dev-earth30.tsv",
@@ -52,7 +52,7 @@ CHECK_REGIONS = {
     "Northern Australia": (120, 145, -20, -10),
 }
 ALL_REGIONS = {**REGIONS_1C, "West Africa": CHECK_REGIONS["West Africa"]}
-COMPLEXITY_ORDER = ("M2_bent", "M1_belt", "M3_heat", "M4_combo")
+COMPLEXITY_ORDER = ("M7_ref", "M5_heat", "M6_cool", "M8_combo")
 
 
 def _eval_earth(world, reference, cfg: ModelConfig, m_cfg: MonsoonConfig):
@@ -63,6 +63,14 @@ def _eval_earth(world, reference, cfg: ModelConfig, m_cfg: MonsoonConfig):
     masks = {"observed_land": w_eff.is_land, "observed_ocean": w_eff.is_ocean,
              "observed_temperature": np.ones_like(w_eff.is_land, dtype=bool)}
     controls = {name: {} for name in masks}
+    annual = {}
+    if m_cfg.thermal_rule in ("heating", "cooling", "combined"):
+        mean = interpolate(season_mean(data["t2m"], days, tuple(range(12))),
+                           lat, lon, w_eff.lat_deg, w_eff.lon_deg)
+        for name, mask in masks.items():
+            year = replace(w_eff, winter_temp_c=np.where(mask, mean, w_eff.winter_temp_c),
+                           summer_temp_c=np.where(mask, mean, w_eff.summer_temp_c))
+            annual[name] = annual_mean(prepare_grid(year, cfg))
     for day in cfg.sample_days:
         d = int(day)
         states_1b[d] = evaluate_monsoon_date(grid, d, cfg, m_cfg)
@@ -73,8 +81,25 @@ def _eval_earth(world, reference, cfg: ModelConfig, m_cfg: MonsoonConfig):
                 winter_temp_c=np.where(mask, t, w_eff.winter_temp_c),
                 summer_temp_c=np.where(mask, t, w_eff.summer_temp_c),
             )
-            controls[name][d] = evaluate_monsoon_date(prepare_grid(observed, cfg), d, cfg, m_cfg)
+            controls[name][d] = evaluate_monsoon_date(
+                prepare_grid(observed, cfg), d, cfg, m_cfg, annual=annual.get(name)
+            )
     return grid, states_1b, controls
+
+
+NW_INDIA = (65, 80, 24, 32)
+ARABIAN = ALL_REGIONS["Arabian Sea"]
+
+
+def _centre_distance_km(box1, box2):
+    def centre(box):
+        w, e, s, n = box
+        return np.radians([(w + e) / 2, (s + n) / 2])
+
+    x1, y1 = centre(box1)
+    x2, y2 = centre(box2)
+    h = np.sin((y2 - y1) / 2)**2 + np.cos(y1) * np.cos(y2) * np.sin((x2 - x1) / 2)**2
+    return float(12742 * np.arcsin(np.sqrt(h)))
 
 
 def _score_earth(grid, states_by_input: dict[str, dict[int, Any]], ref0, cfg: ModelConfig):
@@ -88,6 +113,15 @@ def _score_earth(grid, states_by_input: dict[str, dict[int, Any]], ref0, cfg: Mo
     def _anomaly(p):
         return p - np.average(p[low_ground], weights=area[low_ground])
 
+    sea = boxes["Arabian Sea"] & low_ground
+    inland = region_mask(lat2, lon2, NW_INDIA) & low_ground
+    distance = _centre_distance_km(ARABIAN, NW_INDIA)
+
+    def pressure_drop(field):
+        return float(np.average(field[sea], weights=area[sea]) -
+                     np.average(field[inland], weights=area[inland]))
+
+    gradients = []
     region_rows: list[dict[str, Any]] = []
     pressure_rows: list[dict[str, Any]] = []
     centres: list[dict[str, Any]] = []
@@ -113,6 +147,13 @@ def _score_earth(grid, states_by_input: dict[str, dict[int, Any]], ref0, cfg: Mo
         for day in SEASONS:
             p = _anomaly(states[day].p_sfc_rel_hpa)
             r = _anomaly(ref0[day]["msl"])
+            model_drop, ref_drop = pressure_drop(p), pressure_drop(r)
+            gradients.append(dict(
+                input=input_kind, day=day, distance_km=distance,
+                model_drop_rel_hpa=model_drop, era5_drop_hpa=ref_drop,
+                model_rel_hpa_per_1000km=model_drop * 1000 / distance,
+                era5_hpa_per_1000km=ref_drop * 1000 / distance,
+            ))
             w = area * low_ground
             corr = float(np.sum(w * p * r) / np.sqrt(np.sum(w * p * p) * np.sum(w * r * r)))
             pressure_rows.append(dict(input=input_kind, day=day, correlation=corr))
@@ -128,7 +169,7 @@ def _score_earth(grid, states_by_input: dict[str, dict[int, Any]], ref0, cfg: Mo
                 scales[height] = top / bottom
 
             for name, box in {
-                "Northwest India and Pakistan": (65, 80, 24, 32),
+                "Northwest India and Pakistan": NW_INDIA,
                 "Siberia": (95, 125, 45, 58),
                 "Aleutians": (165, -165, 45, 58),
             }.items():
@@ -161,6 +202,7 @@ def _score_earth(grid, states_by_input: dict[str, dict[int, Any]], ref0, cfg: Mo
 
     return dict(
         regions=region_rows,
+        gradients=gradients,
         pressure=pressure_rows,
         centres=centres,
         ocean_turning=ocean_turn,
@@ -356,7 +398,7 @@ def _eval_planetsmith_worlds(cfg: ModelConfig):
     monsoon_geo: dict[str, dict[str, Any]] = {}
     ps_11dev_states: dict[str, dict[int, Any]] = {}
 
-    for m_cfg in CANDIDATES:
+    for m_cfg in FOLLOW_UP:
         nonfinite_total = 0
         seam_flagged_total = 0
         max_d_low = -999.0
@@ -437,7 +479,7 @@ def main() -> int:
     earth_grids = {}
     earth_states = {}
     earth_scored = {}
-    for m_cfg in CANDIDATES:
+    for m_cfg in FOLLOW_UP:
         g, s1b, controls = _eval_earth(world, reference, cfg, m_cfg)
         earth_grids[m_cfg.name] = g
         earth_states[m_cfg.name] = s1b
@@ -462,7 +504,7 @@ def main() -> int:
     all_region_rows: list[dict[str, Any]] = []
     summary_rows: list[dict[str, Any]] = []
 
-    for m_cfg in CANDIDATES:
+    for m_cfg in FOLLOW_UP:
         mk = _evaluate_marks(earth_scored[m_cfg.name], base_scored)
         mk["mark4_planetsmith"] = ps_marks[m_cfg.name]
         all_passed = (
@@ -505,11 +547,11 @@ def main() -> int:
             )
         )
 
-    # M4 is the requested diagnostic comparison even when no candidate passes.
+    # Keep all new experiments and the M4 control available for paired inspection.
     passing = [name for name in COMPLEXITY_ORDER if marks_by_cand[name]["all_marks_passed"]]
     frozen_name = passing[0] if passing else None
     render_name = frozen_name or "M4_combo"
-    rendered = list(dict.fromkeys((render_name, "M4_combo")))
+    rendered = [c.name for c in FOLLOW_UP if c.name != "M0_baseline"]
 
     # Save frozen_run.npz if a candidate passed
     extra_outputs: list[Path] = []
@@ -546,6 +588,18 @@ def main() -> int:
             ps_11dev_states[name], OUT / "maps" / name, cfg,
         ))
 
+    winds = [
+        dict(candidate=r["candidate"], input=r["input"], day=r["day"], region=r["region"],
+             height=r["height"], model_speed_rel=r["model_speed"], era5_speed_ms=r["ref_speed_ms"],
+             within_45_pct=None if r["within_45"] is None else 100 * r["within_45"],
+             calm_share=r["calm_share"])
+        for r in all_region_rows
+        if r["region"] in ("Arabian Sea", "India and Bay of Bengal") and r["height"] in ("surface", "lower")
+    ]
+    gradients = [dict(candidate=name, **row) for name, scores in earth_scored.items()
+                 for row in scores["gradients"]]
+    _write_csv(OUT / "south_asia.csv", winds)
+    _write_csv(OUT / "pressure_gradient.csv", gradients)
     _write_csv(OUT / "summary.csv", summary_rows)
     _write_csv(OUT / "regions.csv", all_region_rows)
     _write_csv(OUT / "planetsmith.csv", ps_rows)
@@ -555,7 +609,7 @@ def main() -> int:
         rendered_candidate=render_name,
         rendered_candidates=rendered,
         passing_candidates=passing,
-        candidates=[c.to_dict() for c in CANDIDATES],
+        candidates=[c.to_dict() for c in FOLLOW_UP],
         summary=summary_rows,
         marks=marks_by_cand,
         pressure_by_candidate={k: v["pressure"] for k, v in earth_scored.items()},
@@ -599,6 +653,8 @@ def main() -> int:
         outputs={
             str(p.relative_to(OUT)): compute_sha256(p)
             for p in (
+                OUT / "south_asia.csv",
+                OUT / "pressure_gradient.csv",
                 OUT / "results.json",
                 OUT / "summary.csv",
                 OUT / "regions.csv",
