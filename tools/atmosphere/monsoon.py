@@ -79,7 +79,7 @@ CANDIDATES: tuple[MonsoonConfig, ...] = (
     ),
     MonsoonConfig(
         name="M3_heat",
-        revision="1m-heat-v1",
+        revision="1m-heat-v2",
         description="Cause 3: stronger, less smoothed land heating referenced to zonal water mean.",
         thermal_pressure_coeff=1.20,
         thermal_sigma_deg=4.5,
@@ -87,7 +87,7 @@ CANDIDATES: tuple[MonsoonConfig, ...] = (
     ),
     MonsoonConfig(
         name="M4_combo",
-        revision="1m-combo-v1",
+        revision="1m-combo-v2",
         description="Single combination: moderate Cause 1 belt response + moderate Cause 3 thermal forcing.",
         belt_weaken_t_c=6.0,
         belt_shift_max_deg=6.0,
@@ -201,7 +201,8 @@ def evaluate_monsoon_date(
         w_ocn = 1.0 - grid.land_frac
         ocn_sum = np.sum(w_ocn, axis=1, keepdims=True)
         ocn_frac_row = np.mean(w_ocn, axis=1, keepdims=True)
-        t_ocn = np.sum(t_sl * w_ocn, axis=1, keepdims=True) / np.maximum(ocn_sum, 1e-6)
+        # Weight only water temperatures, even in mixed coastal cells.
+        t_ocn = np.sum(t_water * w_ocn, axis=1, keepdims=True) / np.maximum(ocn_sum, 1e-6)
         blend = np.clip(ocn_frac_row / 0.20, 0.0, 1.0)
         t_ref_row = blend * t_ocn + (1.0 - blend) * t_zonal_mean
         t_anom_raw = t_sl - t_ref_row

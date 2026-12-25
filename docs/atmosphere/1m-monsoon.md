@@ -2,7 +2,15 @@
 
 25 December 2026 · Antigravity (substituting for Codex) · **No candidate passed all pre-registered marks — awaiting owner decision**
 
-## Headline result
+## Targeted revision · 25 December 2026
+
+Owner approved all three review fixes within 1M. Keep the original run in `.local/atmosphere/1m/`. Write the revision to `.local/atmosphere/1m-v2/`.
+
+- Repeat the same five candidates and all original marks from `d3ecc34`. Only M3 and M4 change equations (v2). Compute the zonal water mean from `t_water` weighted by `1 - land_frac`, including lakes as in 1A. Keep the 20% fallback blend, all coefficients, dates, masks and calm rules.
+- Score only 1B for acceptance. Substitute seasonal ERA5 temperature on land only, ocean only, and all tiles separately. Leave lakes at 1B in both isolated controls. Report South Asian errors and turns alongside the original controls. Do not tune against them.
+- Render M4 explicitly and hash each map. Preserve the simplest-passing selection rule. Stop before 1D.
+
+## Original experiment · 3d57ae5
 
 No pre-registered candidate passed every pass mark simultaneously, so **no candidate is frozen** and Stage 1D waits for the owner's decision. Protocol and candidate settings were committed at `d3ecc34` before any ERA5 scoring. `M0_baseline` reproduced Stage 1C's `unchanged_run.npz` with `max_diff = 0.00e+00`, and `model.py`/`contract.py` remain byte-identical to `0fb0ab1`.
 
@@ -12,7 +20,7 @@ No pre-registered candidate passed every pass mark simultaneously, so **no candi
 - Mark 2 non-regression (2 of 144 cells): `Japan lower day 35` stayed `agrees` (`1.8° → 15.9°`, `+14.2°` vs `+10°` limit) and `Northern Australia surface day 35` slipped `0.2°` into `partial` (`41.9° → 45.2°`).
 - Mark 2 SLP correlation: day 5 **`−0.034`** and day 20 **`−0.036`** (limit `≥ −0.02`), while day 35 (**`+0.096`**) and day 50 (**`+0.157`**) improved strongly.
 
-**Important input caveat (`observed_temperature`).** When 1B's land temperatures are replaced with cooler ERA5 2 m air temperatures, **every** candidate (including `M4_combo`) reverts to reversed South Asia summer winds (`150.8°` Arabian Sea, `171.9°` India) and misses Northern Australia (`169.9°`). `M4_combo`'s reversal on 1B therefore relies partly on 1B's hotter WorldClim BIO5 land summers (~10 °C above seasonal mean, documented in 1B/1C).
+**Important input caveat (`observed_temperature`).** When all 1B temperatures are replaced with ERA5 2 m air temperatures, **every** candidate (including `M4_combo`) reverts to reversed South Asia summer winds (`150.8°` Arabian Sea, `171.9°` India) and misses Northern Australia (`169.9°`). This joint substitution cannot distinguish land from ocean effects.
 
 ## Pre-registered candidates (frozen at `d3ecc34`)
 
