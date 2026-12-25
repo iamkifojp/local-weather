@@ -126,7 +126,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1A](#atmosphere-1a) | Antigravity | Entry check | **Reviewed and complete, 25 December 2026** · frozen `1a-baseline-v1` ([evidence](docs/atmosphere/1a-planetsmith-baseline.md)) |
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
 | [1C](#atmosphere-1c) | Claude Code | 1B | **Reviewed and complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
-| [1M](#atmosphere-1m) | Codex | 1C | **Revised, 25 December 2026** · no passing candidate, awaiting owner decision ([evidence](docs/atmosphere/1m-monsoon.md)) |
+| [1M](#atmosphere-1m) | Codex | 1C | **M5–M8 approved, 25 December 2026** · [protocol](docs/atmosphere/1m-m5-m8.md), 1D on hold ([evidence](docs/atmosphere/1m-monsoon.md)) |
 | [1D](#atmosphere-1d) | Antigravity | 1M | Waiting · terrain and ocean experiments, frozen candidate |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
 
