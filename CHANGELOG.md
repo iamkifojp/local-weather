@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 25 December 2026 · [Continental heating diagnosis](docs/atmosphere/1d-heating-reach.md) separated offshore smoothing from the latitude-wide reference and local pressure belt response. Both summer dates matched frozen M5. The Arabian Sea error remains 48.85° against 45°. No runtime or model changes.
+
 - 25 December 2026 · [Arabian Sea pressure diagnosis](docs/atmosphere/1d-arabian-gradient.md) reproduced frozen M5's 48.85° error and located the largest mismatch south of 15°N. The 45° threshold and model remain unchanged. 1E is blocked.
 
 - 25 December 2026 · [Stage 1D](docs/atmosphere/1d-terrain-ocean.md) compared terrain and offshore warmth against frozen M5 on Earth and three procedural worlds. All 42 control arrays matched. Offshore temperature error improved overall, ridge direction worsened and all four configurations missed the 45° Arabian Sea wind limit. No confirmation candidate was frozen. Gameplay is unchanged.
