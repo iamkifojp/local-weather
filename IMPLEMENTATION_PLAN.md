@@ -357,8 +357,8 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 
 **Stage 1C handoff · 25 December 2026 · Claude Code**
 - Ran the unchanged model on Real Earth and scored 12 regions against ERA5 1990–2019, with the protocol committed first (`0592704`). [Evidence](docs/atmosphere/1c-earth-comparison.md). Baseline for 1D is `.local/atmosphere/1c/unchanged_run.npz`.
-- Trades and westerlies agree near the ground. Japan's winter works broadly, but its surface wind turns 53° between seasons against 128° observed. Summer winds over the Arabian Sea and India are reversed, even with observed temperatures.
-- Cause: fixed pressure belts cancel seasonal land heating. **Owner decision before 1D:** add belts that respond to land heating to 1D, or give them their own stage. Surface turning is also too strong, and tropical upper winds are often reversed.
+- Westerlies and trades agree at 850 hPa. Surface trades are 22–45° off. Japan's winter works broadly, but its surface wind turns 53° between seasons against 128° observed. Summer winds over the Arabian Sea and India are reversed, even with observed temperatures.
+- Fixed pressure belts nearly cancel seasonal land heating. The remedy is untested, and so is 1B's straight-belt estimate. **Owner decision before 1D:** put monsoon work inside 1D or give it its own stage. Surface turning is also too strong, and tropical upper winds are often reversed.
 - `python3 -m unittest tools.atmosphere.test_run_1c` passed 3/3 and all ERA5 reader checks passed. 1A model unchanged. No tuning, game launch or reserved worlds.
 
 <a id="later-fronts"></a>
