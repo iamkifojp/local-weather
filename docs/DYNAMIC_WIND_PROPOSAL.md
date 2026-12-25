@@ -119,7 +119,20 @@ Clouds evolve independently of the game's weather label. Drive coverage, shape, 
 
 **Turbines.** Establish the speed distribution first. Then try a switchable directional efficiency rule on vanilla turbines. Both directions along the axis give full output. The owner's perpendicular target is **50% output**. A candidate multiplier is `1 − 0.5 × sin²(angle)`, giving 75% at 45°. Show prevailing and seasonal direction during placement. Measure annual yield, calm spells, batteries and heat-wave cooling risk before selecting defaults. Evaluate modded turbines separately. No coupling to item physics, gas drift or another wind mod.
 
-## Earth as a reference
+## Planetsmith first, then Real Earth
+
+**Owner decision · 25 December 2026.** Develop the basic wind model on full Planetsmith worlds first. Once that baseline is reviewed, run the same model against Real Earth (Worldbuilder) offline. Check any resulting improvements on a reserved Planetsmith world before accepting them.
+
+Keep the offline calculations independent of the source. Each reader supplies tile positions, elevation, land and water, seasonal temperatures and available climate fields in common units. Record which values are supplied, derived or missing. Keep file formats and game APIs in the readers. This boundary applies to the experiment only. It does not require a runtime provider refactor.
+
+### Demonstration A in order
+
+1. **Build the Planetsmith baseline.** Use existing full-world exports to derive pressure and basic wind from prevailing flow, temperature contrasts and terrain. Compare surface, lower and upper winds across seasons. Save the model revision, parameters, inputs and maps before opening the Earth comparison.
+2. **Read Real Earth offline.** Map the installed preset's terrain and climate arrays to the same inputs. Verify tile coordinates and units. Document how to estimate missing wind belts and storm-track inputs and what cannot be reconstructed. Flag estimates separately so an input mismatch can be distinguished from a wind-model error.
+3. **Compare with Earth.** Run the baseline revision and settings unchanged at all three heights. Compare seasonal directions, pressure belts and monsoon reversals with independent observations. Start with Japan's winter and summer winds. Report discrepancies before tuning. Use the later cyclone experiment for typhoon tracks.
+4. **Check transfer to procedural worlds.** Compare any proposed correction against the original baseline on both Earth and the reserved Planetsmith seed family. Reject location-specific fixes. Record what each height contributes and whether the added cost is justified.
+
+**Possible future live support.** After offline validation, separately consider detecting an active Real Earth preset and reading its climate through an adapter with Planetsmith, Worldbuilder, Real Earth and Local Weather installed. Ordinary generated worlds would keep their Planetsmith inputs. No live support is promised.
 
 ### What Planetsmith supplies
 
@@ -129,7 +142,7 @@ Planetsmith 2.3.1 supplies long-term climate and prevailing wind. Its [ocean cur
 
 ### Real Earth (Worldbuilder) compatibility
 
-**Use [Real Earth (Worldbuilder)](https://steamcommunity.com/sharedfiles/filedetails/?id=3855647317) as an offline reference candidate.** It supplies a climate baseline. Its saved terrain prevents the usual Planetsmith generation path required by Local Weather 1.1. Installing all three mods does not establish that the climate inputs are present.
+**Use [Real Earth (Worldbuilder)](https://steamcommunity.com/sharedfiles/filedetails/?id=3855647317) as the second offline test case.** It supplies a climate baseline. Its saved terrain prevents the usual Planetsmith generation path required by Local Weather 1.1. Having Planetsmith installed does not guarantee a valid climate cache for this preset.
 
 | Evidence checked on 25 December 2026 | Consequence |
 |---|---|
@@ -145,6 +158,8 @@ This was a file and code review. No world was launched. A future integration wou
 
 Verify tile indexing, coordinates, units, ocean values and missing data before using the preset. Matching tile counts alone do not establish correspondence. Use terrain as input and reserve measured climate for comparison wherever possible. If measured temperature drives a run, score its wind and storm behaviour independently. Never add a second coastal warming effect to measured coastal temperatures. Keep external datasets local and follow the package's `Credits.txt` for attribution and individual data licences.
 
+The [Real Earth preset generator](https://github.com/pprimor/rimworld-earth/blob/ef0c3edf3bec3b0dd60377dad73496bf4aff3f76/tools/build_preset.py) approximates open-ocean air temperature from latitude. Do not treat that value as observed sea-surface temperature or evidence of a Kuroshio warm corridor.
+
 If necessary, use [NOAA ETOPO](https://www.ncei.noaa.gov/products/etopo-global-relief-model) for independent geography. Compare offshore warmth with [NOAA OISST](https://psl.noaa.gov/data/gridded/data.noaa.oisst.v2.highres.html). Compare seasonal patterns and distributions, rather than trying to replay particular dates on a 60-day calendar. Repeat the same algorithms on procedural worlds without special rules for Earth.
 
 ## Offline experiments and review decisions
@@ -153,7 +168,7 @@ Each demonstration is a separate review point. Default turns follow the shared r
 
 | Demonstration and default turn | Deliverable | Decision before proceeding |
 |---|---|---|
-| **A. Planetary circulation · Antigravity** | Matched seasonal maps for Earth and full Planetsmith worlds showing geography, baseline temperatures, prevailing winds, ocean anomalies, pressure and wind at **all three heights**. Compare with and without terrain deflection and current warmth. | Can we explain the patterns from the inputs? Show seasonal reversal, persistent belts, mountain shelter and errors against independent observations. Identify what each height adds. |
+| **A. Planetary circulation · Antigravity** | A reviewed Planetsmith baseline, then a [Real Earth comparison](#demonstration-a-in-order) and a check on reserved procedural worlds. Match seasonal maps of geography, baseline temperatures, prevailing winds, ocean anomalies, pressure and wind at **all three heights**. Compare with and without terrain deflection and current warmth. | Can we explain the patterns from the inputs? Show seasonal reversal, persistent belts, mountain shelter and errors against independent observations. Identify what each height adds. |
 | **B. Everyday weather · Codex** | Ten game days at coastal, inland and mountain colonies. Pair pressure, wind at each height, cloud, temperature and rain with the HUD signs available to a low-tech player. Include a fair spell, a dry crossing, a wet front and a storyteller interruption example. | Can a player learn something useful with shadows off? Do uncertain signs have multiple plausible outcomes? Do committed wet passages reach successive colonies on time or show a specific veto? |
 | **C. Tropical systems · Claude Code** | Twenty years of tracks, intensity, landfalls, decay rainfall and timings against 1.1. Compare steering heights and warm-water effects. Plot two opposite flanks, a direct eye crossing and a distant control for one storm. | Do track, eye, winds, alerts and rainfall agree? Do temperate storms remain credible without excessive floods? Is the landing outlook affordable? |
 
