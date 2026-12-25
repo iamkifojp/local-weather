@@ -65,3 +65,88 @@ Use one existing seeded typhoon with an eye. Plot wind arrows at the same times 
 **Compatibility boundary.** Preserve the meaning of prevailing direction and observed speed in [the public API](../src/Api/LocalWeatherAPI.cs). Expose time-specific modelled wind separately if needed. No dependency on another wind mod, item physics, gas movement or building-scale airflow.
 
 **Decision for later review.** Is the three-location passage convincing enough to make dynamic wind part of the next weather feature? If so, use the same calculation for moving fronts and evaluate the animated map separately.
+
+---
+
+<a id="addendum-wind-foundation"></a>
+# Addendum: a shared wind foundation
+
+**Owner discussion with Claude · 25 December 2026 · For Antigravity to review, then a final check and joint discussion. No implementation is scheduled.**
+
+This addendum keeps the brief above as the starting point and proposes a different order of work. Where the two differ, the addendum is the newer suggestion.
+
+## What the owner has said
+
+- Treat 1.1.x polish as cleared, so that new work can be considered. The public release is four days old, with about 65 visitors, 20 subscribers and no comments.
+- Build the underlying wind system first. Typhoons, fronts and monsoons should all use it. Separate approximations would each need balancing, then rebuilding for a later standalone version.
+- Generate a mostly static wind pattern with the world. Seasonal winds, typhoons and other systems change it only while they are present.
+- Calculate as much as possible in advance, including a typhoon's path and whether it meets warm or cold water.
+- Keep tick cost low. No continuous hourly simulation and no Windy-style moving arrows. A full world weather view may come later through the weather technology addon.
+
+## Proposed design: four layers
+
+Pressure is the base quantity. Wind follows from pressure differences, the planet's spin and surface drag.
+
+| Layer | When it is calculated | What it provides |
+|---|---|---|
+| 1. Base | Once per world | Usual pressure and wind, consistent with Planetsmith's belts, plus warm and cold ocean currents |
+| 2. Seasons | Blended by date | Seasonal highs and lows over land and sea, and monsoon winds |
+| 3. Passing highs and lows | In advance, from the world seed | Day-to-day wind changes, warm and cold air, and fronts |
+| 4. Typhoons | At formation, using layers 1–3 | A path that follows the surrounding wind, then a local change to that wind |
+
+Each layer reads only the layers above it. A typhoon therefore cannot steer itself, and its path can be calculated once. The cost of this rule is that a typhoon does not push nearby highs and lows.
+
+Layer 3 is Claude's addition. Without it, wind outside typhoons would barely change within a season and there would be no source for a cold front. To tell warm air from cold, look upwind and use Planetsmith's seasonal temperatures there. A front forms where the two meet around a low.
+
+**Planetsmith keeps its role.** It sets each place's long-term climate. The new layers describe how a given day differs from it. A standalone climate source could later feed the same layers.
+
+**Ocean currents belong in layer 1.** Currents such as the Gulf Stream and the Kuroshio flow all year, so model them as warmer or colder sea. [Existing typhoon notes](TYPHOON_OUTLOOK.md) record that Planetsmith has no warm currents along eastern coasts and that storms at 36–44° stay mostly weak. A warm current could sustain them for longer.
+
+**What remains an approximation.** The seed places the passing highs and lows, and the typhoon core keeps its own model. The aim is one consistent cause for wind, temperature change, fronts and storm paths.
+
+## What the code shows today
+
+- **Typhoon paths do not respond to changing wind.** [TyphoonSchedule](../src/Climate/TyphoonSchedule.cs) forms storms over warm, open sea, then follows a preset curve with a seeded turning point. The curve bends with Planetsmith's wind belts, which are the same all year. Sea temperature and land change a storm's strength, never its route.
+- **Fronts do not move.** [StormSchedule](../src/Climate/StormSchedule.cs) places a fixed circle by climate and chance. Every tile it reaches starts at the same time.
+- **Local timing and the moving centre disagree.** Every passage lasts 18 hours: 15 of rain bands, then 3 of recovery. An eye lasts 2 hours. An estimate for a direct hit by a mid-sized, strong storm gives 33–79 hours inside the drawn rain disc around the turn, at 21–33°, but 13–19 hours at 36–44°. These figures come from the path formula and are not a sampled storm. A colony within 2° of the centre can receive an eye, although the drawn eye never exceeds 1°.
+- **Direction has few visible uses.** It appears in the Weather tab, and [TyphoonTornado](../src/Game/TyphoonTornado.cs) turns the prevailing wind by 60° and reverses it after the eye. Storm rain and cloud overlays use fixed directions. A single-colony player needs some of these to respond before a wind change is noticeable.
+- **Both flanks are equally strong.** Adding the storm's forward motion would strengthen the right side in the northern hemisphere and the left side in the southern.
+
+## Cost and compatibility
+
+- **During play:** each colony needs only its own wind, refreshed at intervals. An open world map can redraw a still picture occasionally. The typhoon layer already refreshes every half hour of game time.
+- **Before landing:** this is the main performance risk. The landing screen uses 20 years of storms, or roughly 1,000 typhoon paths at the current rate of about 45 a year. Measure wind-following paths early.
+- **Saves:** keep the current rule of storing nothing. The same world and date must give the same weather in any order of calls and on any computer.
+- **Existing colonies:** new paths and fronts will move storms in current saves. Decide how to handle this before release.
+- **Balance:** a shared foundation prevents contradictions but does not balance the results. Rain, storm frequency, floods and turbine output need recalibration together. Front rain must replace the existing front events and must not be added on top of them.
+- **Hidden storms:** in play, the map shows only storms that a colony has been warned about. A world wind view would reveal others unless they are masked.
+- **Earlier decision:** Task 10 excluded a rotating wind direction and pressure simulation. Adopting this design would replace that limit.
+
+Leave the released 1.1.0 behaviour in place until the replacement is ready. The size of the change suggests a 2.0 release.
+
+## Suggested order
+
+1. **Offline test.** Work outside the game with the saved planets, after checking that their exports hold enough data. Produce still pressure and wind maps for each season, a sequence of a few days showing passing highs and lows, and a set of typhoon paths over them.
+2. **Owner review.** Continue only if the planet looks believable.
+3. **Typhoons** on the new wind, including passage timing and direction.
+4. **Fronts**, with the wind shift, rain and temperature drop arriving together.
+5. **Recalibration**, then replacement of the old rules.
+6. **World weather view**, as a separate decision for the technology addon.
+
+This replaces the three-location typhoon demonstration above as the first test. Opposite winds on opposite flanks would appear in any rotating storm, so that check says little about the wider model.
+
+| Question for the offline test | Evidence to look for |
+|---|---|
+| Do seasons change the wind? | Monsoon coasts show a clear seasonal shift, and other regions keep their usual belts. |
+| Do highs and lows look natural? | They drift along the belts, vary in strength and do not repeat an obvious pattern. |
+| Do typhoons respond to them? | Paths bend around highs and vary between storms, with some reaching temperate coasts. |
+| Is it affordable? | Time for 20 years of paths is measured against the current calendar on the same planet. |
+
+## Questions for Antigravity and the final check
+
+1. Can pressure be calculated for any date directly and still look natural, or would passing highs and lows look artificial?
+2. Is it acceptable that typhoons do not affect nearby highs and lows?
+3. Should passage length follow the moving centre, which requires new rain and flood calibration, or keep the present 18 hours?
+4. Can ocean currents be inferred reliably from coastlines, including on partial planets, or should they wait?
+5. Which changes would a player with one colony notice first, and does the order above deliver them soon enough?
+6. What should happen to storms in existing colonies when the new system arrives?
