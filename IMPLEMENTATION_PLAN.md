@@ -134,7 +134,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-4-1](#atmosphere-1r-4) | Claude Code | 1R-3 | **Diagnosis complete, 25 December 2026** · [findings, observations and predictions](docs/atmosphere/1r4-diagnosis.md) |
 | [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Reviewed and complete, 25 December 2026** (reviewed by Antigravity) · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
 | [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Owner-accepted, 26 December 2026** · [P3_belts](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) frozen for 1R-5 with two exceptions, 6/7 gates |
-| [1R-5](#atmosphere-1r-5) | Claude Code | 1P | Next · general monsoon and regional recovery on frozen `P3_belts` |
+| [1R-5](#atmosphere-1r-5) | Claude Code | 1P | Active · Codex substituting for Claude Code · [registered T1–T4](docs/atmosphere/1r5-monsoon.md) on frozen `P3_belts` |
 | [1O](#atmosphere-1o) | Antigravity | 1R-5 | Planned roadmap · general gyre-aware ocean boundary currents |
 | [1T](#atmosphere-1t) | Codex | 1O | Planned · reassess ridge deflection and shelter, then compare the combined model with ERA5 |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
@@ -363,6 +363,8 @@ At every stage report the [1P gates](docs/atmosphere/1p-core-physics.md#pre-regi
 
 <a id="atmosphere-1r-5"></a>
 #### 1R-5 · Claude Code · General monsoon and regional recovery
+
+**26 December 2026 · Active.** Scope is `tools/atmosphere/{regional_1r5,run_1r5}.py` and the [1R-5 protocol](docs/atmosphere/1r5-monsoon.md).
 
 Use frozen `P3_belts` at `394dc75` as the control. Investigate continent-scale ITCZ and pressure trough migration. Test whether elevation, continental extent or a moisture proxy separates monsoon lows from heated deserts. Consider light upwind momentum relaxation only if the pressure force improves but the wind direction still misses. Leave ocean currents and ridge responses off.
 
