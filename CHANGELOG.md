@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 25 December 2026 · Completed the independent [1R-4 review](docs/atmosphere/1r4-regional.md#review--25-december-2026--antigravity) confirming no freeze, identifying the isotropic `S30(T)` meridional-curvature artifact behind `H1–H5` latitude-mean failures, and documenting six structural core-physics gaps against ERA5. The owner adopted daily-free Earth land input (`1b_seasonal`), revised the dev-world prevailing-belt gate to annual-mean and open-ocean winds, skipped the `12°` M5 belt-shift test, and planned [Stage 1P](IMPLEMENTATION_PLAN.md#atmosphere-1p) (core planetary physics) for Codex ahead of `1R-5`, `1O`, and blocked `1E`. Gameplay is unchanged.
+
 - 25 December 2026 · [Stage 1R-4-2](docs/atmosphere/1r4-regional.md#results-and-recommendation) scored five regional pressure corrections against M5. None passed. M5 and every candidate failed the South Asian summer check once Earth's daily temperature swing was removed from the land input. No candidate was frozen. Gameplay is unchanged.
 
 - 25 December 2026 · [1R-4 diagnosis](docs/atmosphere/1r4-diagnosis.md) traced the 1R-3 pressure loss to latitude means south of 60°S, and M5's summer monsoon to land temperatures well above ERA5's seasonal mean. It also found that 1B's Earth land seasons include the daily cycle while Planetsmith's do not. H0–H5 are specified for the next stage and not yet scored. Gameplay is unchanged.

@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. The [1R-4 diagnosis](docs/atmosphere/1r4-diagnosis.md) (1R-4-1) is complete. [1R-4-2](#atmosphere-1r-4-2) scored H0–H5 with no passing candidate, and M5 loses its South Asian and Northern Australian monsoon reversals without the daily temperature swing. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (Antigravity, no H candidate passed, no freeze). The owner adopted daily-free Earth land input, revised the dev-world belt gate, and planned [1P](#atmosphere-1p) (core planetary physics, Codex) ahead of [1R-5](#atmosphere-1r-5), [1O](#atmosphere-1o), and blocked [1E](#atmosphere-1e).** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -132,8 +132,11 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner-accepted, 25 December 2026** (reviewed by Codex) · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
 | [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | **Owner authorized 1R-4 with 1R-3 unresolved, 25 December 2026** · [six candidates](docs/atmosphere/1r3-regional.md#results-and-recommendation), no freeze ([reviewed by Claude Code](docs/atmosphere/1r3-regional.md#review--25-december-2026--claude-code)) |
 | [1R-4-1](#atmosphere-1r-4) | Claude Code | 1R-3 | **Diagnosis complete, 25 December 2026** · [findings, observations and predictions](docs/atmosphere/1r4-diagnosis.md) |
-| [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Scored, independent review assigned to Antigravity, 25 December 2026** · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
-| [1E](#atmosphere-1e) | Codex | 1R-4-2 and a general candidate | Blocked · no frozen confirmation candidate |
+| [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Reviewed and complete, 25 December 2026** (reviewed by Antigravity) · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
+| [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Planned, ready on owner launch · 25 December 2026** · core planetary physics and daily-free baseline |
+| [1R-5](#atmosphere-1r-5) | Claude Code | 1P | Planned roadmap · general monsoon mechanism on fixed core |
+| [1O](#atmosphere-1o) | Antigravity | 1R-5 | Planned roadmap · general gyre-aware ocean boundary currents |
+| [1E](#atmosphere-1e) | Codex | 1P, 1R-5, 1O and a frozen general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
 
@@ -316,6 +319,44 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 **Next decision.** If no candidate holds up on both 1B and `1b_seasonal`, recommend against further heating-reference changes and propose one belt-movement test without running it. The owner must also decide before 1E whether Earth land input drops the daily swing. Claude Code recommends that it does.
 
 Deliver a full candidate table, pressure decomposition, paired seasonal Earth and dev maps, and a freeze recommendation. Stop for owner review. No reserved seeds, game launch, runtime changes or 1E work.
+
+<a id="atmosphere-1p"></a>
+#### 1P · Codex · Core planetary physics and daily-free baseline
+
+**Owner decisions · 25 December 2026.**
+
+1. **Adopt daily-free Earth land temperatures (`1b_seasonal`)** — `mean ± (seasonal_amplitude − daily_amplitude)` (median `9.34°C`, 0 negative land tiles) — as the primary Earth benchmark matching Planetsmith's `SeasonalityPass`. Leave `.local/atmosphere/1b/` untouched for provenance, and report fresh `1a-baseline-v1` and `M5` reference scores on `1b_seasonal` alongside `ERA5 t2m`.
+2. **Revise the dev-world prevailing-belt gate (`≤ 10°`)** to evaluate **annual-mean** winds (vector mean across the four sample dates) and **open-ocean** cells (`land_frac < 0.1`), rather than penalizing seasonally reversing summer coastal monsoons against Planetsmith's annual belt. Continue reporting per-date full-world belt deltas as diagnostics.
+3. **Skip Claude's proposed `12°` belt-shift test on M5.** Fix the core planetary physics gaps first in `1P`, then resume general monsoon work (`1R-5`) and gyre-aware ocean currents (`1O`). Keep `1E` and `parity-beta*` blocked, and keep all earlier carryovers (`1M`, `1D`, `1R`, `1R-3`, `1R-4`) recorded.
+
+**Isolation and pre-registration.** Leave `model.py`, `contract.py`, `monsoon.py`, `regional*.py`, and `run_1r*.py` untouched. Implement `1P` in `tools/atmosphere/planetary_1p.py` and `tools/atmosphere/run_1p.py`, writing outputs to `.local/atmosphere/1p/`. Commit `docs/atmosphere/1p-core-physics.md`, exact equations, parameters, and runner before scoring once. Zero Earth-specific coordinates, region names, or `parity-beta*` access. No post-score tuning, game launches, or `src/`/`Mod/` edits.
+
+**Fixed cumulative candidate ladder** (built directly on `1a-baseline-v1`, not M5):
+
+- `P0_control`: Unchanged `1a-baseline-v1` on `1b_seasonal` and `ERA5 t2m` (with frozen `M5_heat` reported alongside as a reference row).
+- `P1_drag`: Land-only roughness (`elev_std_m` weighted by `land_frac`, removing seafloor bathymetry drag) plus recalibrated ocean surface drag (`r_sfc_ocean`) and tropical lower damping (`r_eq_low`).
+- `P2_vertical`: `P1` plus separated vertical structure: surface thermal anomalies (`p_therm`) decay with height (`1.0` surface → `~0.60–0.70` at 850 hPa → `0.0` at 250 hPa), and surface `p_belt`/`p_sfc` is attenuated strongly at 250 hPa (`~0.25–0.35 × p_sfc + alpha_upp × T_upp`) so thermal wind dominates aloft.
+- `P3_belts`: `P2` plus geography-aware planetary pressure belts: (a) subpolar trough depth (`~60°`) scales with the `50–70°` band's open-ocean fraction and seasonal phase (deep circumpolar trough over open-ocean bands, shallower over land-dominated subpolar bands); (b) subtropical ridge (`~30°`) concentrates over oceans and cool winter land, weakening over heated summer continents while conserving/preserving oceanic subtropical highs (avoiding winter-ocean erasure of highs like the Mascarene High). Do **not** use an isotropic 2D broad-blur temperature reference (`S30(T)`).
+
+**Pass marks and diagnostics** (planetary-foundation stage; South Asian monsoon reversal is deferred to `1R-5`, not a `1P` gate):
+
+- **Global & tropical SLP (`1b_seasonal` primary, `ERA5 t2m` control):** Global low-ground seasonal SLP correlation rises substantially over `P0` (`0.61–0.69` → target `≥ 0.80` in all 4 seasons, cutting `60–75°S` and `60–75°N` zonal-mean errors by at least half) while `30°S–30°N` tropical SLP correlation loses at most `0.02`.
+- **Surface trades & midlatitudes:** All four trade-wind surface boxes and ocean surface-to-850 hPa turning (`5–20°` and `35–55°`) improve over `P0` with zero midlatitude westerly regressions (`≤ 10°`).
+- **Upper troposphere (250 hPa):** Opposing tropical upper-trade count drops sharply (from `9/16` in `P0` toward `≤ 3/16`) with zero midlatitude 250 hPa regressions (`≤ 10°`).
+- **Development worlds (`11-dev`, `earth30`, `earth40`):** `0` non-finite values, `0` seam flags, annual-mean and open-ocean prevailing-belt median error increase `≤ 10°` vs `1A` (reporting per-date full-world deltas alongside).
+- **Diagnostic baseline for `1R-5`:** Report South Asia (whole/south/north, `within_45` coverage, and 850 hPa force bearings), West Africa, Northern Australia, Japan, Siberian High, Saharan low, and Mascarene High on both `1b_seasonal` and `ERA5 t2m`.
+
+**Exit.** Deliver the `P0–P3` table, zonal-mean SLP profiles vs ERA5, paired global SLP and seasonal wind maps (Earth + `11-dev`), and a freeze recommendation for the new planetary base feeding `1R-5`. Stop for owner review.
+
+<a id="atmosphere-1r-5"></a>
+#### 1R-5 · Claude Code · General monsoon on fixed core (roadmap)
+
+Built on the frozen `1P` planetary base and `1b_seasonal` input. Test general continent-scale ITCZ/trough migration, elevated-plateau / continental-scale (or moisture-proxy) weighting to separate humid/elevated monsoon lows from arid subtropical deserts (Sahara), and optional light upwind momentum relaxation only if a directional residual remains. Write the detailed protocol after `1P` review.
+
+<a id="atmosphere-1o"></a>
+#### 1O · Antigravity · General gyre-aware ocean currents (roadmap)
+
+Derive warm poleward western-boundary currents and cold equatorward eastern-boundary/upwelling currents from the `1P`/`1R-5` subtropical wind gyres and coastlines, evaluated against `1R-2`'s SST benchmarks and Earth + dev-world wind diagnostics. Write the detailed protocol after `1R-5` review.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Codex · Confirmation and cost
@@ -614,6 +655,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Test the main claims: the daily-free formula and its match to Planetsmith's `SeasonalityPass`, M5's failure on that input, H3's gains and misses, and the corrected latitude-mean conclusion. Inspect the 18 maps in `ladder/maps/`. Claude Code viewed only H3's South Asia and 11-dev maps.
 - Give a view on the two open owner decisions: adopting daily-free Earth land with a fresh M5 baseline, and the proposed 12° belt test.
 - Record findings in a dated review section of `docs/atmosphere/1r4-regional.md`, commit, then stop for the owner. Scoped documentation fixes are fine. No tuning, new candidates, input change, belt test, reserved seeds, game launch or 1E work.
+
+**1R-4 review complete and 1P planned / 25 December 2026 / Antigravity to Codex**
+- Reviewed `1e6ddc4..3e371b4` in [1r4-regional.md](docs/atmosphere/1r4-regional.md#review--25-december-2026--antigravity). Verified all manifest hashes (`5/11` diagnosis, `37/27` ladder), zero post-registration code changes, all 18 ladder maps, Planetsmith `SeasonalityPass` match, and exact (`0.00e+00`) in-memory reproduction from cached `.local/atmosphere/1b/`. Identified the `S30(T)` meridional curvature artifact behind the `H1–H5` latitude-mean failure and six structural core gaps against ERA5.
+- Recorded owner decisions (25 December 2026): adopt daily-free Earth land input (`1b_seasonal`), revise the dev-world `10°` belt gate to annual-mean / open-ocean winds, skip the proposed `12°` M5 belt-shift test, and plan [1P](#atmosphere-1p) (core planetary physics) ahead of `1R-5`, `1O`, and blocked `1E`.
+- Documentation only; no code edits, new runs, reserved seeds, game launch or push. Existing carryovers (`1M`, `1D`, `1R`, `1R-3`, `1R-4`) and `1E`/`parity-beta*` blocks stand.
+- Next (Codex): check `git status` and phase gate, review the `1R-4` review and `1P` plan, then pre-register `tools/atmosphere/planetary_1p.py`, `tools/atmosphere/run_1p.py`, and `docs/atmosphere/1p-core-physics.md` (`P0–P3`) before scoring once into `.local/atmosphere/1p/`.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
