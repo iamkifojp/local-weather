@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. The owner decision is pending before 1E.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. The owner authorized [1R](#atmosphere-1r) to test the complete prescribed Earth system first. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -127,8 +127,9 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
 | [1C](#atmosphere-1c) | Claude Code | 1B | **Reviewed and complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
 | [1M](#atmosphere-1m) | Codex | 1C | **Conditionally accepted, 25 December 2026** · [M5 provisional freeze](docs/atmosphere/1m-m5-m8.md#provisional-freeze) ([earlier evidence](docs/atmosphere/1m-monsoon.md)) |
-| [1D](#atmosphere-1d) | Antigravity | 1M | **Awaiting owner decision, 25 December 2026** · [results](docs/atmosphere/1d-terrain-ocean.md), [gradient diagnosis](docs/atmosphere/1d-arabian-gradient.md), [heating reach](docs/atmosphere/1d-heating-reach.md), best 48.85° vs 45°, no freeze |
-| [1E](#atmosphere-1e) | Codex | 1D | Blocked by 1D · no frozen confirmation candidate |
+| [1D](#atmosphere-1d) | Antigravity | 1M | **Owner authorized 1R with 1D unresolved** · [results](docs/atmosphere/1d-terrain-ocean.md), [gradient diagnosis](docs/atmosphere/1d-arabian-gradient.md), [heating reach](docs/atmosphere/1d-heating-reach.md), best 48.85° vs 45°, no freeze |
+| [1R](#atmosphere-1r) | Codex | 1D | Active · [prescribed Earth system](docs/atmosphere/1r-regional.md) |
+| [1E](#atmosphere-1e) | Codex | 1R and a general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
 
@@ -203,6 +204,15 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 **Exit.** Show maps and regional changes relative to 1M, 1C and 1A, including regressions and controls. Explain which effects to keep, revise or drop. Freeze a candidate, comparison measures and acceptance tolerances before opening the reserved seed family.
 
 **Reassessment · 25 December 2026.** [All four runs](docs/atmosphere/1d-terrain-ocean.md) retained the reversal but missed the 45° Arabian Sea gate (off 48.85°, terrain 48.97°, ocean 49.65°, both 49.78°). The 1M deferral ends here. M5 remains a comparison only. No candidate frozen, pending owner decision before 1E.
+
+<a id="atmosphere-1r"></a>
+#### 1R · Codex · Prescribed regional circulation
+
+**Owner decision · 25 December 2026.** Carry the 1D Arabian Sea 850 hPa miss (48.85° vs ≤45°), rejected terrain adjustment, incomplete offshore warmth and absent general freeze into Earth-only research. No waiver of the 1M limits. Authorize fixed Earth geography only in 1R. Keep frozen M5 as the baseline.
+
+**First experiment.** [Prescribe the complete system together](docs/atmosphere/1r-regional.md) before investigating its causes. Include regional pressure centres, seasonal cross-equatorial winds and ocean-current heating and cooling. Commit settings and measures before scoring. Compare with M5 on identical Real Earth inputs and dates. Report spatial agreement, pressure balance, temperature sensitivity, SST, regressions and offline cost.
+
+**Exit.** Record whether this combined system reproduces the intended patterns and which discrepancies remain. Stop for owner review. Leave individual mechanisms, generation on fictional planets and any general freeze for later decisions. Earth-only results cannot clear 1E or unlock the reserved family.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Codex · Confirmation and cost
