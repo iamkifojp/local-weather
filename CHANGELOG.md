@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 25 December 2026 · Scored [Stage 1P](docs/atmosphere/1p-core-physics.md#results-and-recommendation) (`1p-core-physics-v1`, Antigravity substituting for Codex) once on daily-free Earth land and three dev worlds. `P3_belts` passed 6 of 7 gates: global SLP correlation rose from `0.596–0.692` to `0.840–0.897`, polar zonal biases dropped by 70–78%, surface trades improved by `17–19°`, opposing 250 hPa upper trades fell from `9/16` to `0/16`, and all dev-world belt and seam checks passed. Only `midlat_non_regression` missed on two agreeing NH westerly surface cells (`+12.5°`, `+10.8°`). No auto-freeze; awaiting review and owner decision before `1R-5`. Gameplay is unchanged.
+
 - 25 December 2026 · Completed the independent [1R-4 review](docs/atmosphere/1r4-regional.md#review--25-december-2026--antigravity) confirming no freeze, identifying the isotropic `S30(T)` meridional-curvature artifact behind `H1–H5` latitude-mean failures, and documenting six structural core-physics gaps against ERA5. The owner adopted daily-free Earth land input (`1b_seasonal`), revised the dev-world prevailing-belt gate to annual-mean and open-ocean winds, skipped the `12°` M5 belt-shift test, and planned [Stage 1P](IMPLEMENTATION_PLAN.md#atmosphere-1p) (core planetary physics) for Codex ahead of `1R-5`, `1O`, and blocked `1E`. Gameplay is unchanged.
 
 - 25 December 2026 · [Stage 1R-4-2](docs/atmosphere/1r4-regional.md#results-and-recommendation) scored five regional pressure corrections against M5. None passed. M5 and every candidate failed the South Asian summer check once Earth's daily temperature swing was removed from the land input. No candidate was frozen. Gameplay is unchanged.

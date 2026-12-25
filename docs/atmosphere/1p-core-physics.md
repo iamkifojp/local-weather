@@ -63,3 +63,84 @@ python3 -m tools.atmosphere.run_1p
 ```
 
 Outputs are written to ignored `.local/atmosphere/1p/`. [ERA5 credits](1c-earth-comparison.md#credits) apply.
+
+## Results and recommendation
+
+**25 December 2026 · Scored once at `394dc75` with zero post-score edits or tuning. `P3_belts` passed 6 of 7 pre-registered gates (`freeze_candidate = None`).** Global SLP correlation jumped from `0.596–0.692` to `0.840–0.897` across all four seasons, opposing tropical upper trades dropped from `9/16` to `0/16`, all four surface trade-wind boxes improved by `17–19°`, and all dev-world belt checks and seam checks passed. The single missed gate (`midlat_non_regression`) came from `P1_drag` slightly over-reducing midlatitude surface-to-850 hPa turning (`12.81° → 5.79°` vs ERA5 `7.50°`), pushing two agreeing NH westerly surface cells past `+10°` delta (both still stay well inside `agrees` at `17.9°` and `22.0°`).
+
+### Gate summary (`1b_seasonal` primary + dev worlds)
+
+| Candidate | `slp_global` | `slp_tropics` | `trades_and_turning` | `midlat_non_reg` | `upper_trades` | `health` | `dev_belts` | Min SLP r | Opp 250 | Result |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---:|---:|---|
+| `P0_control` | Fail | Pass | Fail | Pass | Fail | Pass | Pass | 0.596 | 9/16 | Control |
+| `P1_drag` | Fail | Pass | Pass | **Fail** | Fail | Pass | Pass | 0.596 | 9/16 | Fail |
+| `P2_vertical` | Fail | Pass | Pass | **Fail** | Pass | Pass | Pass | 0.596 | 0/16 | Fail |
+| `P3_belts` | **Pass** | **Pass** | **Pass** | **Fail** | **Pass** | **Pass** | **Pass** | **0.840** | **0/16** | **6/7** |
+| `M5_ref` | Fail | Pass | Fail | Pass | Fail | Pass | Pass | 0.630 | 9/16 | Reference |
+
+All `P1`–`P3` runs share the same two `midlat_non_regression` deltas (both still labeled `agrees`):
+- `North Atlantic westerlies`, surface, day 50: `5.5° → 16.9°` (`P1`/`P2`) / `17.9°` (`P3`).
+- `North Pacific westerlies`, surface, day 20: `11.1° → 21.5°` (`P1`/`P2`) / `22.0°` (`P3`).
+
+### Global and zonal-mean SLP (`1b_seasonal`, low ground)
+
+| Candidate / input | MAM d5 | JJA d20 | SON d35 | DJF d50 | `60–75°S` |bias| | `60–75°N` |bias| | Min Δ trop |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `P0_control` (`1b_seasonal`) | 0.596 | 0.692 | 0.680 | 0.605 | 14.95 | 10.87 | +0.0000 |
+| `P3_belts` (`1b_seasonal`) | **0.886** | **0.840** | **0.897** | **0.881** | **3.33** | **3.27** | **−0.0050** |
+| `P3_belts` (`observed_temperature`) | 0.876 | 0.844 | 0.898 | 0.874 | 3.14 | 3.37 | — |
+| `M5_ref` (`1b_seasonal`) | 0.630 | 0.697 | 0.704 | 0.646 | 15.42 | 9.66 | +0.0031 |
+
+Zonal-mean anomalies (relative hPa vs ERA5 hPa) on key latitudes:
+
+| Latitude | JJA ERA5 / P0 / P3 | DJF ERA5 / P0 / P3 |
+|---:|---:|---:|
+| `−71.25°` | −25.12 / −9.58 / **−20.92** | −24.48 / −11.08 / **−24.07** |
+| `−61.25°` | −23.58 / −11.14 / **−22.27** | −24.03 / −11.16 / **−22.30** |
+| `−31.25°` | +9.18 / +6.80 / +6.77 | +5.02 / +8.40 / **+5.85** |
+| `−1.25°` | +0.36 / −1.86 / **+0.39** | −1.37 / −2.82 / **−1.05** |
+| `+28.75°` | +2.28 / +7.82 / **+5.93** | +7.75 / +8.00 / +8.81 |
+| `+58.75°` | −0.52 / −10.23 / **−0.74** | +0.81 / −11.48 / **−4.16** |
+| `+73.75°` | +0.65 / −8.18 / **−0.63** | +1.76 / −6.48 / **−1.74** |
+
+### Surface trades, ocean turning, and upper troposphere
+
+- **Surface trades (4-season mean delta vs `P0_control`):** `P3_belts` improved North Pacific `−17.3°`, North Atlantic `−18.9°`, South Pacific `−18.4°`, and South Atlantic `−17.0°`.
+- **Ocean surface-to-850 hPa turning (days 20 & 50 mean):** `5–20°` improved from `22.95° → 15.38°` (ERA5 `12.65°`); `35–55°` moved from `12.81° → 5.79°` (ERA5 `7.50°`, closer in error `5.31° → 1.71°` though slightly under-turned, driving the two NH westerly deltas above).
+- **250 hPa opposing upper trades:** `9/16` (`P0`, `P1`, `M5_ref`) → **`0/16`** (`P2`, `P3`).
+
+### Development worlds (`11-dev`, `earth30`, `earth40`)
+
+Worst prevailing-belt median delta vs `P0_control` (`1A`), limit `≤ 10.0°` on annual-mean and open-ocean:
+
+| Candidate | Annual sfc / low | Open-ocean sfc / low | Full per-date sfc / low (diag) |
+|---|---:|---:|---:|
+| `P1_drag` | −2.93 / −4.40 | −6.64 / −4.14 | −2.26 / −4.37 |
+| `P2_vertical` | −2.93 / −6.22 | −6.64 / −6.17 | −2.26 / −6.05 |
+| `P3_belts` | **+1.81 / +0.46** | **+1.36 / +2.69** | +6.32 / +4.63 |
+| `M5_ref` | — | — | — |
+
+Zero non-finite values, zero seam flags, and zero wrap differences across all Earth and dev-world runs.
+
+### Starting-point diagnostics for `1R-5` (`1b_seasonal`)
+
+| Candidate | Arabian Sea JJA sfc / low (w45, S / N) | NW India JJA (ERA5 −11.36) | Sahara JJA (ERA5 −1.62) | Mascarene JJA (ERA5 +12.38) | Siberia DJF (ERA5 +16.18) |
+|---|---:|---:|---:|---:|---:|
+| `P0_control` | 169.5° / 168.6° (0%, 164.3° / 171.3°) | +3.66 | +0.21 | +6.97 | −1.02 |
+| `P3_belts` | 164.2° / 175.9° (0%, 174.4° / 177.7°) | **−0.37** | **−0.99** | +6.97 | **+6.78** |
+| `M5_ref` | 179.7° / 178.8° (0%, 174.9° / 163.7°) | −3.33 | −4.44 | +7.25 | +6.18 |
+
+`P3_belts` eliminates the `P0` subtropical high wall over NW India (`+3.66 → −0.37`), cuts the Sahara over-deepening from `M5_ref` (`−4.44 → −0.99` vs ERA5 `−1.62`), and matches/exceeds `M5_ref` on the Siberian High (`+6.78` vs `+6.18`). South Asian monsoon reversal and the weak Mascarene High (`+6.97` vs `+12.38`) remain open for `1R-5` as planned.
+
+### Maps and recommendation
+
+- Visually inspected `P0_control_global_slp.png`, `P3_belts_global_slp.png`, `P0_control_global_250.png`, `P3_belts_global_250.png`, `P3_belts_South_Asia.png`, `P3_belts_East_Asia.png`, and `P3_belts_11-dev.png` under `.local/atmosphere/1p/maps/`.
+- **`P3_belts_global_slp.png`:** The massive red Southern Ocean and blue Arctic error bands seen in `P0_control` are nearly eliminated in every season.
+- **`P3_belts_global_250.png`:** Tropical upper flow reverses into coherent westerlies matching ERA5 bands (`0/16` opposing); speed scale is slightly weaker than ERA5 (because `W_BELT_UPP = 0.10` and `C_SEASON_UPP = 0.40` damp amplitudes uniformly), which does not affect direction scores.
+- **`P3_belts_11-dev.png`:** Clean, seamless flow with strong belt alignment and no coastal discontinuities.
+- **Recommendation (for owner review):** Do **not** auto-freeze because `midlat_non_regression` missed strictly (`+12.5°` and `+10.8°`, both still agreeing). Either (a) **accept `P3_belts` with those two minor NH westerly deltas recorded** as the new planetary base for `1R-5`, or (b) run one narrow pre-registered drag tweak (`R_SFC_OCEAN` `0.13 → 0.16` to match ERA5 `7.5°` midlatitude turning) before freezing for `1R-5`.
+
+## Handoff
+
+- Scored once at `394dc75`. All 39 code hashes and 22 output hashes in `.local/atmosphere/1p/manifest.json` match. Zero edits to earlier modules, zero reserved seeds, zero game launches, and zero `src/`/`Mod/` changes.
+- Ready for independent review (Claude Code / Codex) and owner decision on `P3_belts` before planning `1R-5`.

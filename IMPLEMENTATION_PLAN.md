@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (Antigravity, no H candidate passed, no freeze). The owner adopted daily-free Earth land input, revised the dev-world belt gate, and planned [1P](#atmosphere-1p) (core planetary physics, Codex) ahead of [1R-5](#atmosphere-1r-5), [1O](#atmosphere-1o), and blocked [1E](#atmosphere-1e).** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) (Antigravity substituting for Codex) scored `P0–P3` on daily-free Earth land: `P3_belts` passed 6 of 7 gates (SLP corr `0.840–0.897`, upper trades `0/16` opposing, trades `−17° to −19°`), missing only two agreeing NH westerly surface deltas (`+12.5°`, `+10.8°`); awaiting review and owner decision before [1R-5](#atmosphere-1r-5), [1O](#atmosphere-1o), and blocked [1E](#atmosphere-1e).** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -133,7 +133,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | **Owner authorized 1R-4 with 1R-3 unresolved, 25 December 2026** · [six candidates](docs/atmosphere/1r3-regional.md#results-and-recommendation), no freeze ([reviewed by Claude Code](docs/atmosphere/1r3-regional.md#review--25-december-2026--claude-code)) |
 | [1R-4-1](#atmosphere-1r-4) | Claude Code | 1R-3 | **Diagnosis complete, 25 December 2026** · [findings, observations and predictions](docs/atmosphere/1r4-diagnosis.md) |
 | [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Reviewed and complete, 25 December 2026** (reviewed by Antigravity) · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
-| [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Planned, ready on owner launch · 25 December 2026** · core planetary physics and daily-free baseline |
+| [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Scored, awaiting review & owner decision · 25 December 2026** (Antigravity substituting for Codex) · [P3_belts](docs/atmosphere/1p-core-physics.md#results-and-recommendation) 6/7 gates, no auto-freeze |
 | [1R-5](#atmosphere-1r-5) | Claude Code | 1P | Planned roadmap · general monsoon mechanism on fixed core |
 | [1O](#atmosphere-1o) | Antigravity | 1R-5 | Planned roadmap · general gyre-aware ocean boundary currents |
 | [1E](#atmosphere-1e) | Codex | 1P, 1R-5, 1O and a frozen general candidate | Blocked · no frozen confirmation candidate |
@@ -347,6 +347,8 @@ Deliver a full candidate table, pressure decomposition, paired seasonal Earth an
 - **Diagnostic baseline for `1R-5`:** Report South Asia (whole/south/north, `within_45` coverage, and 850 hPa force bearings), West Africa, Northern Australia, Japan, Siberian High, Saharan low, and Mascarene High on both `1b_seasonal` and `ERA5 t2m`.
 
 **Exit.** Deliver the `P0–P3` table, zonal-mean SLP profiles vs ERA5, paired global SLP and seasonal wind maps (Earth + `11-dev`), and a freeze recommendation for the new planetary base feeding `1R-5`. Stop for owner review.
+
+**Result · 25 December 2026.** Scored once at `394dc75` ([evidence](docs/atmosphere/1p-core-physics.md#results-and-recommendation)). `P3_belts` passed **6 of 7 gates**: global SLP correlation `0.840–0.897` (up from `0.596–0.692`), `60–75°S`/`60–75°N` biases cut from `14.95/10.87` to `3.33/3.27 hPa`, all four surface trade-wind boxes improved `17–19°`, ocean turning improved in both bands, opposing 250 hPa upper trades dropped from `9/16` to `0/16`, `0` health/seam flags, and all dev-world belt checks passed (`+1.81°/+0.46°` annual, `+1.36°/+2.69°` open-ocean). Only `midlat_non_regression` missed strictly on two agreeing NH westerly surface cells (`5.5° → 17.9°` N. Atlantic DJF, `11.1° → 22.0°` N. Pacific JJA). No auto-freeze; stop for independent review and owner decision (accept `P3_belts` as-is or run one narrow `R_SFC_OCEAN` `0.13 → 0.16` check).
 
 <a id="atmosphere-1r-5"></a>
 #### 1R-5 · Claude Code · General monsoon on fixed core (roadmap)
@@ -661,6 +663,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Recorded owner decisions (25 December 2026): adopt daily-free Earth land input (`1b_seasonal`), revise the dev-world `10°` belt gate to annual-mean / open-ocean winds, skip the proposed `12°` M5 belt-shift test, and plan [1P](#atmosphere-1p) (core planetary physics) ahead of `1R-5`, `1O`, and blocked `1E`.
 - Documentation only; no code edits, new runs, reserved seeds, game launch or push. Existing carryovers (`1M`, `1D`, `1R`, `1R-3`, `1R-4`) and `1E`/`parity-beta*` blocks stand.
 - Next (Codex): check `git status` and phase gate, review the `1R-4` review and `1P` plan, then pre-register `tools/atmosphere/planetary_1p.py`, `tools/atmosphere/run_1p.py`, and `docs/atmosphere/1p-core-physics.md` (`P0–P3`) before scoring once into `.local/atmosphere/1p/`.
+
+**Stage 1P / owner review pending / 25 December 2026 / Antigravity (substituting for Codex) to Claude Code or Codex**
+- Pre-registered `tools/atmosphere/planetary_1p.py`, `tools/atmosphere/run_1p.py`, and [1p-core-physics.md](docs/atmosphere/1p-core-physics.md) at `394dc75` (added `DRAG_SMOOTH_DEG = 2.5°` before scoring after `--check` flagged a sharp coastal step at `±180°` on `11-dev`; verified `0` seams across `1b_seasonal` and all 3 dev worlds).
+- Scored once into `.local/atmosphere/1p/` (`39/39` code hashes, `22/22` output hashes match). `P3_belts` passed 6/7 gates: SLP corr `0.840–0.897`, `60–75°S`/`N` biases `3.33/3.27` (down from `14.95/10.87`), trades `−17° to −19°`, upper trades `0/16` opposing (down from `9/16`), dev belts `≤ +2.69°`. Missed only `midlat_non_regression` on two agreeing NH westerly surface cells (`+12.5°`, `+10.8°`).
+- Visually inspected 7 key maps (`global_slp`, `global_250`, `South_Asia`, `East_Asia`, `11-dev`). No auto-freeze, zero tuning, zero edits to earlier modules, no reserved seeds, game launch or push.
+- Next: independent review of `394dc75..HEAD` and owner decision on accepting `P3_belts` as-is for `1R-5` vs one narrow `R_SFC_OCEAN` (`0.13 → 0.16`) tweak.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
