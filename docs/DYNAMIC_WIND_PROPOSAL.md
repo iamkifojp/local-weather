@@ -150,3 +150,54 @@ This replaces the three-location typhoon demonstration above as the first test. 
 4. Can ocean currents be inferred reliably from coastlines, including on partial planets, or should they wait?
 5. Which changes would a player with one colony notice first, and does the order above deliver them soon enough?
 6. What should happen to storms in existing colonies when the new system arrives?
+
+---
+
+<a id="addendum-antigravity-review"></a>
+# Review and owner direction: daily presence and wind foundation
+
+**Owner discussion with Antigravity · 25 December 2026 · For Codex final review, summary and joint decision. No implementation is scheduled.**
+
+## Owner decisions from this review
+
+- **Own the weather layer where Planetsmith leaves gaps.** Keep Planetsmith's terrain and biomes untouched, but compute our own wind, mountain-range deflection/channeling, and ocean-current warmth where Planetsmith's broad model falls short—building a complete weather foundation that also prepares for standalone later.
+- **Make weather clearly seen and felt in daily play.** Avoid hiding the simulation behind subtle vanilla tweaks, while staying grounded (not going overboard like Atmosphere Overhaul). A single-colony player should see and feel wind, clouds, temperature swings, and storms every day.
+- **Simple clouds and natural signs for low-tech forecasting.** Generate simple cloud patterns from the wind and pressure layers. Before forecasting technology, a colony sees only clouds around its own tile alongside wind, heat, and sky cues as early warning.
+- **Forecasting tools belong behind weather technology.** A TV-style synoptic weather map (pressure `H`/`L` markers, isobars, front lines) and a HUD barometer unlock through forecasting tech rather than appearing naturally in the sky.
+- **Directional wind turbines (moderate penalty + toggle).** Aligning vanilla wind turbines (and popular modded turbines later) with the wind becomes part of base layout. Use a moderate crosswind penalty (not zero power) so aligning with usual wind pays off without blacking out a base on every wind shift, plus a settings toggle to disable directional efficiency.
+- **Dying typhoons become lingering rainstorms.** Rather than vanishing abruptly over cool water or late in life, weakening typhoons should transition into broader rainy depressions / post-tropical rainstorms (like late-stage typhoons in Japan) that keep bringing rain as they wind down.
+- **Full planet first.** Build and tune on the 100% planet first, then refine 50% and 30% partial planets later.
+- **Stateless and opt-in for existing colonies.** Preserve zero save state. Existing colonies default to the 1.1 weather system; players can opt in to the new model in settings (advised to switch when no storm is active).
+- **Typhoon passage length & calendar math.** Leave exact passage-duration tuning and 60-day calendar details to engineering review, ensuring the map centre and colony weather agree.
+
+## Answers to Claude's six questions
+
+1. **Direct-date pressure:** Yes, using discrete seed-placed moving highs and lows (same stateless `Draws` pattern as [StormSchedule](../src/Climate/StormSchedule.cs)) rather than raw noise or static sine waves. Attach trailing cold-front arcs to lows for crisp crossing times, and use upwind temperature/moisture to set front cooling and intensity.
+2. **Typhoons independent of highs/lows:** Accepted by the owner to stay stateless and fast. Add a small poleward-westward beta drift so typhoons do not get trapped running straight west in steady trades, and prevent cross-equatorial drift near the equator.
+3. **Passage length:** Keep map centre, wind rotation, and local stages driven by one geometry rather than a detached 18-hour timer, tightening core radius and minimum forward speed so typical direct hits stay playable (~12–28 hours instead of 33–79 hours) and eye clear-sky timing matches the drawn eye.
+4. **Ocean currents:** The owner wants ocean currents (e.g., Kuroshio / Gulf Stream warming) modelled where Planetsmith lacks them. Test on existing ocean temperatures first in Step 1, then add a lightweight warm/cold coastal current layer (local east/west coastal SST ribbon) that works on both full and partial planets without needing closed ocean basins.
+5. **Single-colony noticeability and order:** Pull colony-visible weather forward into Step 3 (directional cloud/mist/snow/dust overlays, bounded rain slant or improved rain texture, local cloud horizon cues, directional wind turbines, wind-steered [TyphoonTornado](../src/Game/TyphoonTornado.cs), and coherent warm-sector → cold-front → cool-air swings).
+6. **Existing colonies:** Keep 1.1 default for existing saves with an explicit opt-in switch in settings (ideally toggled between storms).
+
+## Technical notes and risks for Codex's final check
+
+- **Offline exports already available.** `.local/11g-typhoon/` already holds 6 full-planet exports (`full-local-weather-*.tsv`, 590,492 tiles) and 3 partial-planet exports (~50% and ~30%) containing `StormTrack` (`#N`/`#S`), `lon`, `lat`, `belt`, `kind`, `winter`, `summer`, `inland`, `moist`, `biome`, and `elev`. Only `MonsoonStrength` and `CoastalAnomaly` are absent from those TSVs.
+- **Singularity-free pressure → wind.** Solve damped Ekman/linear-friction balance (`f (k × v) + r v = −(1/ρ) ∇P`) in 3D tangent-plane vectors so wind never blows up at the equator or poles, flows smoothly into the ITCZ and across the equator for monsoons, and encodes ocean/land/mountain drag in `r`. Align Layer 1 zonal pressure with Planetsmith's bent `StormTrack` where Planetsmith is active, while letting mountain deflection and ocean currents add missing detail.
+- **Mountains and local winds.** Model mountain-range deflection/channeling plus a cheap 1–2 tile upwind check on live wind for local Foehn/Chinook downslope warming and onshore/offshore coastal shifts.
+- **RimWorld 60-day year & land/sea thermal lag.** Keep Layer 3 synoptic lifecycles on playable RimWorld days (3–8 days), and use separate seasonal lags for land (~1–2 days) vs. ocean (~7 days) in Layer 2 for realistic spring vs. autumn asymmetry.
+- **Reconcile existing systems (avoid double-counting or cancellation):**
+  - Map `StormSchedule`'s 9 families cleanly (`Settled` → highs; `Marine`, `CoastalSnow`, `InlandSnow`, `Squall`, frontal `Dust` → moving fronts/lows; `Monsoon` → seasonal onshore surge; `Thunder`, `DryLightning` → local convection modulated by pressure/humidity).
+  - Replace ~60–75% of vanilla's uncorrelated daily temperature variation ([TemperatureExtremesPatch](../src/Patches/TemperatureExtremesPatch.cs)) with Layer 3 temperature advection so random noise does not cancel cold fronts.
+  - Blend sustained synoptic wind with scaled vanilla Perlin gusts in [WindSpeedPatch](../src/Patches/WindSpeedPatch.cs) so blocking highs bring real calm (solar-vs-wind power rhythm) and fronts stay consistently windy.
+- **Rain overlay texture note.** Clouds, mist, snow, and dust pan cleanly in 360° in [StormSkyPatch](../src/Patches/StormSkyPatch.cs), whereas rain streaks are drawn vertically in the texture and need bounded horizontal slant or a redrawn/rotated texture.
+- **Asymmetric typhoon flanks & post-tropical decay.** Forward motion strengthens the dangerous flank (right in NH, left in SH) for both wind speed and spin-up tornado odds; weakening typhoons transition into broad rainy depressions.
+- **Performance & partial-planet hygiene.** Precomputing Layer 1+2 on a coarse 2°–3° grid (~7k–16k cells) with year-bucketed discrete Layer 3 systems keeps 20 years of steered typhoon paths well under ~50 ms. Even while building full-planet first, use zero-flux boundary smoothing on the land/sea mask so 50%/30% maps avoid artificial rim monsoons when tuned later.
+
+## Revised suggested order
+
+1. **Offline full-planet test** (existing `.local/11g-typhoon/full-*.tsv`, plus a quick 50%/30% sanity check): Layer 1+2 seasonal pressure/wind with mountains and ocean currents, 10-day Layer 3 highs/lows/fronts/clouds, and 20-year Layer 4 steered typhoons + rainy-depression decay + runtime benchmark.
+2. **Owner review** of maps, cloud/front sequences, and timings.
+3. **Core wind field + daily colony presence + typhoons** (sustained/gust wind, wind-aligned overlays & rain texture/slant check, local cloud cues, directional wind turbines with soft penalty + toggle, wind-steered tornadoes, unified typhoon passage & decay).
+4. **Moving fronts, highs/lows, and local winds** (replace circular `StormSchedule` fronts, temperature advection + Foehn/coastal flips, blocking-high calm spells).
+5. **Joint recalibration, opt-in 1.1/2.0 settings switch, and API v2.**
+6. **Weather technology addon** (TV-style synoptic chart with `H`/`L`, isobars, front lines and fog-of-war masking, plus HUD barometer and numeric forecasts).
