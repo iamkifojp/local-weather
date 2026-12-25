@@ -1,6 +1,6 @@
 # Stage 1C · Real Earth comparison
 
-25 December 2026 · Claude Code · Comparison complete, monsoon failure open for the owner's decision
+25 December 2026 · Claude Code · Comparison complete, monsoon work assigned to [1M](../../IMPLEMENTATION_PLAN.md#atmosphere-1m)
 
 ## Result
 
@@ -89,9 +89,9 @@ Seasons in the 1B inputs are too strong on land and sea, most of all over the So
 - Observed temperature is 2 m air on a 2.8° grid. It blends land and sea at coasts.
 - Terrain deflection and ocean currents are absent by design.
 
-## For 1D
+## For 1M and 1D
 
-Keep `.local/atmosphere/1c/unchanged_run.npz` as the baseline. Terrain and ocean warmth, 1D's planned effects, do not directly address the belt and heating balance. Work on the monsoon would change the frozen equations or 1B's belt estimate, so the owner decides whether it joins 1D or gets its own stage. Test the three candidates above separately. Also review surface turning and tropical upper winds. Score any change on all 12 regions, not only Japan and India.
+Keep `.local/atmosphere/1c/unchanged_run.npz` as the baseline. Terrain and ocean warmth, 1D's planned effects, do not directly address the belt and heating balance. Work on the monsoon would change the frozen equations or 1B's belt estimate, so the owner gave it a separate stage, 1M, before 1D. Test the three candidates above separately. Also review surface turning and tropical upper winds. Score any change on all 12 regions, not only Japan and India.
 
 ## Reproduce
 
