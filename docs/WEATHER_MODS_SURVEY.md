@@ -62,4 +62,4 @@ Every mod that changes weather odds does it **per biome by calendar season**: on
 - Steam Web API `ISteamRemoteStorage/GetPublishedFileDetails` for the IDs above, 16 December 2026.
 - [Predictable Weather source](https://github.com/emipa606/PredictableWeather), [Seasonal Weather source](https://github.com/emipa606/SeasonalWeather), [NPS Weather Effects source](https://github.com/Halicade/NPSWeatherEffects) and its `ModCompatibility.md`.
 - Installed Workshop copies of WeatherControl, Realistic Rain, Weather Reimagined and Weathering.
-- [Atmosphere Overhaul audit](../IMPLEMENTATION_PLAN.md#10b-2--atmosphere-overhaul-audit--16-december-2026--claude).
+- [Atmosphere Overhaul audit](archive/IMPLEMENTATION_PLAN_1.0.0.md#10b-2--atmosphere-overhaul-audit--16-december-2026--claude).

@@ -6,7 +6,7 @@
 
 [Season matrix, gradients and temperature bands](STORM_REGION_TABLES.md) · [Rules](../src/Climate/StormClimate.cs) · [Trial query](../tests/Climate.Tests/StormTrial.cs) · [Checks](../tests/Climate.Tests/StormChecks.cs) · [Survey](../tests/Pickle.Steps/StormClimateSteps.cs) · [Table generator](../tests/ReleaseChecks/storm_regions.py)
 
-**Updated in 11c · 18 December 2026.** The rules moved to [StormClimate](../src/Climate/StormClimate.cs), so tests and the game share one copy. The [Gate B decisions](../IMPLEMENTATION_PLAN.md#gate-b-approved) are applied below and the season matrix is regenerated. Only sites 2, 3 and 4a changed. See the [schedule trial](STORM_SCHEDULE.md).
+**Updated in 11c · 18 December 2026.** The rules moved to [StormClimate](../src/Climate/StormClimate.cs), so tests and the game share one copy. The [Gate B decisions](archive/IMPLEMENTATION_PLAN_1.0.0.md#gate-b-approved) are applied below and the season matrix is regenerated. Only sites 2, 3 and 4a changed. See the [schedule trial](STORM_SCHEDULE.md).
 
 ## Landing preview drafts
 
@@ -50,7 +50,7 @@ The absolute belt latitude follows the saved track, including the straight fallb
 
 **Saved precision.** The monsoon share uses the half-precision monsoon strength and whole-millimetre rainfall that the save keeps.
 
-Compare with the [expected matrix](STORM_FIXTURES.md#9--9-expected-outcomes-matrix-by-season-and-dlc). Site 2 sits in a calm belt and gets a marine flag in autumn only, accepted at [Gate C](../IMPLEMENTATION_PLAN.md#gate-c-approved). Site 3 keeps rain and snow in winter. Site 4a has a vanilla Blizzard weight but misses the inland rule. Site 6 lacks the strong shadow for enhanced dry lightning. The settled rule misses possible clear spells at 2, 5 and 6. 11d calibrates the new subtropical belt. These are useful controls for 11c. No omitted candidate excludes ordinary vanilla occurrences. The cyclone screen covers only direct coastal exposure. Later work must test path, attenuation, late-summer timing and additional stages.
+Compare with the [expected matrix](STORM_FIXTURES.md#9--9-expected-outcomes-matrix-by-season-and-dlc). Site 2 sits in a calm belt and gets a marine flag in autumn only, accepted at [Gate C](archive/IMPLEMENTATION_PLAN_1.0.0.md#gate-c-approved). Site 3 keeps rain and snow in winter. Site 4a has a vanilla Blizzard weight but misses the inland rule. Site 6 lacks the strong shadow for enhanced dry lightning. The settled rule misses possible clear spells at 2, 5 and 6. 11d calibrates the new subtropical belt. These are useful controls for 11c. No omitted candidate excludes ordinary vanilla occurrences. The cyclone screen covers only direct coastal exposure. Later work must test path, attenuation, late-summer timing and additional stages.
 
 ## Gradients and boundaries
 

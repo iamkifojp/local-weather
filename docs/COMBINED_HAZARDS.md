@@ -2,7 +2,7 @@
 
 RimWorld `1.7.5041 rev1065` (macOS arm64, windowed `1600×900`), Harmony `3.0.5.0`, Planetsmith `2.3.1`, Planetsmith - Settlements Addon `1.0.1` (`3856908241`), all five DLCs active, development world `local-weather-11-dev` (`50%` coverage, seed `5122`). Holdout world `local-weather-11-confirm` was **not touched**. All trial switches remain **off by default**.
 
-> Typhoon counts and typhoon damage below predate the [1–10 rule](../IMPLEMENTATION_PLAN.md#typhoon-count-11g3), which replaces the burst slots and their frequency.
+> Typhoon counts and typhoon damage below predate the [1–10 rule](archive/IMPLEMENTATION_PLAN_1.0.0.md#typhoon-count-11g3), which replaces the burst slots and their frequency.
 
 ## 1. Two-Type Tornado System (Owner Decision, 19 December 2026)
 
@@ -28,7 +28,7 @@ Implemented statelessly in RimWorld's saved `Tornado.direction` field (zero new 
 - **Typhoon T2 sweep (`pickle-yjvq39g7`):** `center over mountain = 0` across `187,044` swept points on a `48%` mountain map (`24/24` spawned, `shortLived(<500) = 0`, `headingBad = 0`, `own-disk mountain ticks = 448`, vanilla control spent `4,000` ticks over mountain).
 - **Supercell live auto-spawn & SmallHills steering (`pickle-yjvq39g7`):** `SupercellPotential(mountainMap) == 0.0`. On `SmallHills` mid-latitude tile `91260` (`rock = 5.9%`, `potential = 0.750`), a `T3` supercell auto-spawned on its own at the squall hour (`EpisodeStart + 1 h`), faded cleanly when the squall ended, and across a `12`-supercell (`6 T2 / 6 T3`) steering sweep logged `center over mountain = 0`, `own-disk mountain ticks = 11`, `headingBad = 0` across `215,444` swept points.
 
-**How often tornadoes come** (calculated from saved worlds before live weather vetoes, from [11g-3 review](../IMPLEMENTATION_PLAN.md#review-11g3)):
+**How often tornadoes come** (calculated from saved worlds before live weather vetoes, from [11g-3 review](archive/IMPLEMENTATION_PLAN_1.0.0.md#review-11g3)):
 
 | Type | Where | How often |
 |---|---|---|

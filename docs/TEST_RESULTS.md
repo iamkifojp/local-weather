@@ -14,7 +14,7 @@
 
 ## Task 11 · Storms, typhoons, tornadoes, temperature extremes & Weather tab (11a–11j) · 20 December 2026
 
-**Setup.** macOS arm64, windowed `1600×900` / `1280×820`, RimWorld `1.7.5041 rev1065`, Harmony `3.0.5.0`, Planetsmith `2.3.1`, Planetsmith - Settlements Addon `1.0.1`, seed `5122`, tuning frozen at `8abd203` (`git diff 8abd203 HEAD -- src/Climate/` shows only 5 read-only query lines in `src/Climate/TyphoonSchedule.cs` from `a561d96`). Full record in [IMPLEMENTATION_PLAN.md](../IMPLEMENTATION_PLAN.md#audit-11j).
+**Setup.** macOS arm64, windowed `1600×900` / `1280×820`, RimWorld `1.7.5041 rev1065`, Harmony `3.0.5.0`, Planetsmith `2.3.1`, Planetsmith - Settlements Addon `1.0.1`, seed `5122`, tuning frozen at `8abd203` (`git diff 8abd203 HEAD -- src/Climate/` shows only 5 read-only query lines in `src/Climate/TyphoonSchedule.cs` from `a561d96`). Full record in [IMPLEMENTATION_PLAN.md](archive/IMPLEMENTATION_PLAN_1.0.0.md#audit-11j).
 
 **Detailed reports:** [STORM_AUDIT.md](STORM_AUDIT.md) · [STORM_FIXTURES.md](STORM_FIXTURES.md) · [TEMPERATURE_EXTREMES.md](TEMPERATURE_EXTREMES.md) · [TEMPERATURE_VARIATION.md](TEMPERATURE_VARIATION.md) · [STORM_REGIONS.md](STORM_REGIONS.md) · [STORM_SCHEDULE.md](STORM_SCHEDULE.md) · [STORM_PRESENTATION.md](STORM_PRESENTATION.md) · [STORM_FLOODING.md](STORM_FLOODING.md) · [TYPHOON_OUTLOOK.md](TYPHOON_OUTLOOK.md) · [COMBINED_HAZARDS.md](COMBINED_HAZARDS.md) · [HOLDOUT_CONFIRMATION.md](HOLDOUT_CONFIRMATION.md) · [RAIN_SNOW_CALIBRATION.md](RAIN_SNOW_CALIBRATION.md).
 
@@ -25,7 +25,7 @@
 | Gate F wildlife temperature filter | **1/1** (`pickle-sau8c307`). |
 | `11i-1` runtime integration & review fixes | **10/10** saved `summary.json` passes (`pickle-gmulzy8x`, `pickle-stl3iscs`, `pickle-90wuvytq`, `pickle-t_whzudv`, `pickle-r0u8fqtz`, `pickle-ziszu6ul`, `pickle-obvsb5hr`, `pickle-ccms0e3h`, `pickle-mfqyj30i`, `pickle-3hvs4fa0`), including mid-storm/tornado save removal, consumer forecast hooks, overlapping tornado letters, locked Terrain filtering, and quest/reload/orbit/pocket/world-switch temperature checks. |
 | `11i-2` Weather tab, calibration, alerts, sunset & coast | **9/9** saved `summary.json` passes (`pickle-jr7t4p2b`, `pickle-xuiau78f`, `pickle-95em22on`, `pickle-kj0ek1i7`, `pickle-kzvernlf`, `pickle-aay0f6xs`, `pickle-cjswtt5u`, `pickle-7jgpq902`, `pickle-tqi85hp0`); post-`5af5ff4`/`f08410b` live UI confirmation deferred post-Task 13. |
-| `11j` offline audit (25 final passes verified, out of 44 runs since the freeze, [14 failed](../IMPLEMENTATION_PLAN.md#fixes-11j)) | Zero game launches per [deferred confirmation](../IMPLEMENTATION_PLAN.md#deferred-confirmation). All 5 Release `.csproj` builds clean (`0` warnings, `0` errors), `Mod/1.7/Assemblies/` contains only `LocalWeather.dll`, `tests/Climate.Tests` (`13,820 passed, 0 failed`), `tests/ReleaseChecks` (`53 tests OK`), `weather_sanity.py` matches baseline, XML validation passed. |
+| `11j` offline audit (25 final passes verified, out of 44 runs since the freeze, [14 failed](archive/IMPLEMENTATION_PLAN_1.0.0.md#fixes-11j)) | Zero game launches per [deferred confirmation](archive/IMPLEMENTATION_PLAN_1.0.0.md#deferred-confirmation). All 5 Release `.csproj` builds clean (`0` warnings, `0` errors), `Mod/1.7/Assemblies/` contains only `LocalWeather.dll`, `tests/Climate.Tests` (`13,820 passed, 0 failed`), `tests/ReleaseChecks` (`53 tests OK`), `weather_sanity.py` matches baseline, XML validation passed. |
 
 **Deferred post-Task 13 live checks (unverified — NOT passed):**
 - **UI & Localization:** centered card alignment (`9160ee2`), volcanic winter whiskers, inland passing-front outlook/card copy, and localized layouts (English, Simplified Chinese, Japanese) at 100%, 125% and 150% scale across C/F/K, pre-landing vs. in-play, single & pinned sites, and live-drawn locked/hidden `WeatherAccess` sections.
@@ -37,7 +37,7 @@
 
 ## Task 10 regional wind regression gate (10g) · 17 December 2026
 
-Antigravity ran the gate and Claude reviewed it on 18 December 2026. Full record, including every run ID: [10g in the plan](../IMPLEMENTATION_PLAN.md#10g-regression-gate).
+Antigravity ran the gate and Claude reviewed it on 18 December 2026. Full record, including every run ID: [10g in the plan](archive/IMPLEMENTATION_PLAN_1.0.0.md#10g-regression-gate).
 
 **Setup.** macOS arm64, windowed 1280×820, RimWorld `1.7.5041 rev1065`, Harmony `3.0.5.0`, Planetsmith `2.3.1` (`3773634615`), RimLogging `3733484696`, Pickle `3791648678`, runner seed `5122`. Regional wind on unless a row says otherwise. Runs and profiles are under `.local/wind/10g/`.
 
@@ -134,7 +134,7 @@ Balanced weather selection commonality added a paired median 248 ns per call (23
 
 #### Protocol and controls
 
-The [rules recorded before timing](../IMPLEMENTATION_PLAN.md#r5-analysis-rules) use the prior paired microbenchmarks above. Windowed Core on RimWorld 1.7.5028 rev893 loaded Harmony, Core, Planetsmith 2.2.0, RimLogging, Pickle, optionally Local Weather, and ConsumerSmoke in that order. The mod runtime came from `da630ce`. The Steam client was unavailable to RimWorld. Initial counter attempt `pickle-mkv2u1ux` could not load Harmony and was stopped before any block or summary. For all retries and measurements the same installed Workshop dependencies were linked locally. The Planetsmith DLL matched the checkout (SHA-256 prefix `b7319d9a`). Successful logs contained Steam initialization and Unity shutdown allocation warnings. Neither is a measure of per-tick allocation.
+The [rules recorded before timing](archive/IMPLEMENTATION_PLAN_1.0.0.md#r5-analysis-rules) use the prior paired microbenchmarks above. Windowed Core on RimWorld 1.7.5028 rev893 loaded Harmony, Core, Planetsmith 2.2.0, RimLogging, Pickle, optionally Local Weather, and ConsumerSmoke in that order. The mod runtime came from `da630ce`. The Steam client was unavailable to RimWorld. Initial counter attempt `pickle-mkv2u1ux` could not load Harmony and was stopped before any block or summary. For all retries and measurements the same installed Workshop dependencies were linked locally. The Planetsmith DLL matched the checkout (SHA-256 prefix `b7319d9a`). Successful logs contained Steam initialization and Unity shutdown allocation warnings. Neither is a measure of per-tick allocation.
 
 Each profile used a copy of the matching `.local/task09-ps220/perf-*/Config` (API-only for switches) and the Absent `perf-3map.rws` (SHA-256 `06ca621e82c23ed65d7cc3c626dc1455595936c908a8375f3abde850ca367c83`). Pickle seed 5122, fast mode, one game at a time. Before each block Pickle reloaded the save. The step then applied the condition, disabled diagnostics and reset Verse RNG to 5122 for 9,000 warmup and 9,000 measured calls to `DoSingleTick`. Each block restored settings and patches in a finally block. [Local evidence](../.local/task09-r5-diagnosis/) contains the runner, profiles, Pickle logs and `<profile>/r5-<block>.json` with 18,000 ordered count or stopwatch buckets and per-map snapshots before warmup, before measurement and at the end. Divide elapsed values by Frequency for seconds. No trimming or discarded completed blocks.
 
@@ -180,7 +180,7 @@ The prior API-only gap did **not** persist under the locked rule. Paired median 
 
 Initial ticks were 29–31. Every snapshot had 29 pawns with jobs, three free colonists and Clear/Rain/Clear weather. Things rose from 8,168 to 8,170–8,176 before measurement and ended at 8,164–8,174. Job mixes at measurement start differed in all eight launches. This comparison changes the warmup, preceding workload and Steam availability from the historical experiment. It cannot isolate which changed the result. These checks leave one-map performance, whole-tick allocations and other colony sizes unresolved. No runtime optimization is supported by these data.
 
-**Review, 14 December 2026.** The raw data reproduced these results. The 85.333 µs repeat noise includes the first two blocks of each launch, before timings settled. In blocks 3–6 the mean medians were 20.28 µs (hooks removed), 20.16 µs (API-only) and 20.38 µs (Balanced), and identical states differed by up to 1.5 µs. That split was made after the results were known. The owner accepted R5 with the whole-tick 1% test unresolved. [Review and decision](../IMPLEMENTATION_PLAN.md#review-of-the-r5-diagnosis--accepted--14-december-2026--claude)
+**Review, 14 December 2026.** The raw data reproduced these results. The 85.333 µs repeat noise includes the first two blocks of each launch, before timings settled. In blocks 3–6 the mean medians were 20.28 µs (hooks removed), 20.16 µs (API-only) and 20.38 µs (Balanced), and identical states differed by up to 1.5 µs. That split was made after the results were known. The owner accepted R5 with the whole-tick 1% test unresolved. [Review and decision](archive/IMPLEMENTATION_PLAN_1.0.0.md#review-of-the-r5-diagnosis--accepted--14-december-2026--claude)
 
 ## 1. Pure Logic & Rain Calibration
 

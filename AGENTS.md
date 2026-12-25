@@ -1,6 +1,6 @@
 # Local Weather
 
-- Read [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), especially §5 for task order, §8 for evidence and §9 for handoffs. Read the [development setup](docs/DEVELOPMENT.md) for local build and test paths.
+- Read [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), especially §5 for task order, §8 for evidence and §9 for handoffs. Completed release logs are archived in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md) (Tasks 01–13 through 1.0.0) and [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md) (1.1.0 typhoon update); open them only when auditing earlier milestones. Read the [development setup](docs/DEVELOPMENT.md) for local build and test paths.
 - Use the [RimWorld mod workflow](docs/rimworld-mod-workflow/SKILL.md). The repository copy is the reference for this project.
 - Claude, Codex and Antigravity share this checkout. Start with `git status` and the latest handoff. Use one writer at a time, or give concurrent work its own branch and worktree. Keep Planetsmith and other reference checkouts read-only. Update the plan and commit the scoped work when handing it to another coding tool.
 - Before starting a new task group, check the previous groups against the plan, code, Git and available PR/check status. Report the result even when clear. If earlier work is unresolved and the owner has yet to accept it, finish it first or wait for the owner's decision about proceeding. Record any accepted deferrals.
