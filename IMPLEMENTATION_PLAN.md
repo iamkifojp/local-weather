@@ -132,7 +132,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner-accepted, 25 December 2026** (reviewed by Codex) · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
 | [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | **Owner authorized 1R-4 with 1R-3 unresolved, 25 December 2026** · [six candidates](docs/atmosphere/1r3-regional.md#results-and-recommendation), no freeze ([reviewed by Claude Code](docs/atmosphere/1r3-regional.md#review--25-december-2026--claude-code)) |
 | [1R-4-1](#atmosphere-1r-4) | Claude Code | 1R-3 | **Diagnosis complete, 25 December 2026** · [findings, observations and predictions](docs/atmosphere/1r4-diagnosis.md) |
-| [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Scored, owner review pending, 25 December 2026** · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
+| [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Scored, independent review assigned to Antigravity, 25 December 2026** · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
 | [1E](#atmosphere-1e) | Codex | 1R-4-2 and a general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
@@ -606,7 +606,14 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Owner reassigned the run from Antigravity. Registered at `811191e`, scored once. [Results](docs/atmosphere/1r4-regional.md#results-and-recommendation) in `.local/atmosphere/1r4/ladder/`.
 - H1, H3, H4 and H5 met South Asian marks on 1B, then failed pressure, 250 hPa winds or dev belts. All candidates and M5 failed South Asia on daily-free land. No freeze.
 - Owner decisions: adopt the daily-free Earth land input, and whether to run the proposed single belt test. 1E stays blocked.
-- Recommended, not yet assigned by the owner: independent Antigravity review of `1e6ddc4..HEAD`. No further candidate work before the owner decides.
+- No further candidate work before the review and the owner's decisions.
+
+**1R-4 review handoff / 25 December 2026 / Claude Code to Antigravity**
+- Owner assigned an independent review of `1e6ddc4..3e371b4` before any other work. It covers the 1R-3 review, the 1R-4-1 [diagnosis](docs/atmosphere/1r4-diagnosis.md) and the 1R-4-2 [registration and results](docs/atmosphere/1r4-regional.md). Start with `git status` and the phase gate.
+- Check that `regional_1r4.py` matches the protocol registered at `811191e`, that code and settings did not change after scoring, and that the tables match `.local/atmosphere/1r4/ladder/`. Reproduce into scratch storage only. Leave the saved outputs unchanged.
+- Test the main claims: the daily-free formula and its match to Planetsmith's `SeasonalityPass`, M5's failure on that input, H3's gains and misses, and the corrected latitude-mean conclusion. Inspect the 18 maps in `ladder/maps/`. Claude Code viewed only H3's South Asia and 11-dev maps.
+- Give a view on the two open owner decisions: adopting daily-free Earth land with a fresh M5 baseline, and the proposed 12° belt test.
+- Record findings in a dated review section of `docs/atmosphere/1r4-regional.md`, commit, then stop for the owner. Scoped documentation fixes are fine. No tuning, new candidates, input change, belt test, reserved seeds, game launch or 1E work.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
