@@ -5348,7 +5348,7 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 [Consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) replaces the separate brief and reviews at `ffa3627`, `3a637c3` and `1f942b3`. The owner selected five layers, controlled hybrid weather, educational cloud cues and three atmospheric heights for offline comparison.
 The owner cleared 1.1.x polish. Windows verification and forecasts for storms suppressed by other mods remain carried forward. Planetsmith stays required and standalone remains on hold.
 Checked the installed Real Earth (Worldbuilder) preset, climate files and assembly against Planetsmith 2.3.1 and Local Weather 1.1. Its saved terrain bypasses Planetsmith generation. Live compatibility remains untested.
-Documentation only. Checked local Markdown links and staged whitespace. No build, regression tests or game launch. Next decision is whether to schedule offline demonstration A.
+Documentation only. Checked local Markdown links and staged whitespace. No build, regression tests or game launch. The owner chose the [order for demonstration A](docs/DYNAMIC_WIND_PROPOSAL.md#demonstration-a-in-order) on 25 December 2026. Build and review the basic wind model on Planetsmith exports first, compare the same model with Real Earth offline, then check changes on reserved procedural worlds. Scheduling and live adapter support remain separate decisions.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
