@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1B](#atmosphere-1b) passed its input checks. **Next is [1C · Claude Code](#atmosphere-1c)**, awaiting the owner’s launch. [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is complete and found that the model misses monsoon reversals. **Next is [1D · Antigravity](#atmosphere-1d)**, after the owner decides where the monsoon fix belongs. [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -125,8 +125,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 |---|---|---|---|
 | [1A](#atmosphere-1a) | Antigravity | Entry check | **Reviewed and complete, 25 December 2026** · frozen `1a-baseline-v1` ([evidence](docs/atmosphere/1a-planetsmith-baseline.md)) |
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
-| [1C](#atmosphere-1c) | Claude Code | 1B | Ready, unstarted · unchanged Earth run, reference maps and errors |
-| [1D](#atmosphere-1d) | Antigravity | 1C | Waiting · terrain and ocean experiments, frozen candidate |
+| [1C](#atmosphere-1c) | Claude Code | 1B | **Complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) · monsoon failure needs an owner decision |
+| [1D](#atmosphere-1d) | Antigravity | 1C | Waiting for the monsoon decision and 1C review · terrain and ocean experiments, frozen candidate |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
 
 #### Working agreement and evidence
@@ -354,6 +354,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Found one input gap. RimWorld's latitude curve made ocean seasons too strong and weakened or reversed summer land–sea contrast. With owner approval, ocean and lake amplitudes now use Planetsmith's rule, 3 + 19 × |latitude| / 90 °C. This replaces the fallback in the handoff above.
 - `python3 -m unittest tools.atmosphere.test_real_earth` passed 3/3. `python3 -m tools.atmosphere.run_1b` realigned 590,492 tiles and regenerated `.local/atmosphere/1b/`. 1A model, settings and 11-dev inputs unchanged. No wind run.
 - Left for 1C as [input limits](docs/atmosphere/1b-real-earth.md#comparison-and-handoff): warm summer water at 45–60°N, wide land seasons and seafloor roughness drag. 1C is ready on owner launch.
+
+**Stage 1C handoff · 25 December 2026 · Claude Code**
+- Ran the unchanged model on Real Earth and scored 12 regions against ERA5 1990–2019, with the protocol committed first (`0592704`). [Evidence](docs/atmosphere/1c-earth-comparison.md). Baseline for 1D is `.local/atmosphere/1c/unchanged_run.npz`.
+- Trades and westerlies agree near the ground. Japan's winter works broadly, but its surface wind turns 53° between seasons against 128° observed. Summer winds over the Arabian Sea and India are reversed, even with observed temperatures.
+- Cause: fixed pressure belts cancel seasonal land heating. **Owner decision before 1D:** add belts that respond to land heating to 1D, or give them their own stage. Surface turning is also too strong, and tropical upper winds are often reversed.
+- `python3 -m unittest tools.atmosphere.test_run_1c` passed 3/3 and all ERA5 reader checks passed. 1A model unchanged. No tuning, game launch or reserved worlds.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
