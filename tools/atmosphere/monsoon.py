@@ -51,6 +51,7 @@ class MonsoonConfig:
     thermal_pressure_coeff: float = 0.85
     thermal_sigma_deg: float = 8.0
     use_ocean_ref: bool = False
+    thermal_rule: str = "standard"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -99,7 +100,19 @@ CANDIDATES: tuple[MonsoonConfig, ...] = (
     ),
 )
 
-CANDIDATE_MAP: dict[str, MonsoonConfig] = {c.name: c for c in CANDIDATES}
+M4 = CANDIDATES[-1]
+FOLLOW_UP = (CANDIDATES[0], M4) + tuple(
+    replace(M4, name=name, revision=name.lower().replace("_", "-") + "-v1",
+            thermal_rule=rule, description=description)
+    for name, rule, description in (
+        ("M5_heat", "heating", "Enhance thermal pressure over seasonally heated continents."),
+        ("M6_cool", "cooling", "Broaden the response over seasonally cooled continents."),
+        ("M7_ref", "continental", "Limit the water reference to continental areas."),
+        ("M8_combo", "combined", "Combine seasonal heating, broad cooling and continental reference."),
+    )
+)
+
+CANDIDATE_MAP: dict[str, MonsoonConfig] = {c.name: c for c in (*CANDIDATES, *FOLLOW_UP)}
 
 
 def planetsmith_land_storm_track(
@@ -169,11 +182,57 @@ def apply_planetsmith_land_track(world: WorldInput) -> WorldInput:
     return replace(world, storm_track_north=north, storm_track_south=south, belt_lat_deg=belt_lat)
 
 
+def annual_mean(grid: PreparedGrid) -> np.ndarray:
+    land = (grid.t_sl_land_winter + grid.t_sl_land_summer) * 0.5
+    water = (grid.t_sl_water_winter + grid.t_sl_water_summer) * 0.5
+    return grid.land_frac * land + (1.0 - grid.land_frac) * water
+
+
+def _ramp(x, lo, hi):
+    z = np.clip((x - lo) / (hi - lo), 0.0, 1.0)
+    return z * z * (3.0 - 2.0 * z)
+
+
+def _seasonal_anomaly(grid, cfg, candidate, temperature, zonal, water_ref, annual):
+    """Return effective anomaly in degrees C before the M4 pressure coefficient."""
+    def smooth(field, width):
+        return smooth_spherical(field, width, grid.lat_centers, cfg.grid_deg)
+
+    rule = candidate.thermal_rule
+    continent = _ramp(smooth(grid.land_frac, candidate.land_sigma_deg), 0.10, 0.60)
+    reference = water_ref
+    if rule in ("continental", "combined"):
+        reference = zonal + continent * (water_ref - zonal)
+    enhanced = smooth(temperature - reference, candidate.thermal_sigma_deg)
+    if rule == "continental":
+        return enhanced
+
+    contrast = smooth(temperature - water_ref, 5.0)
+    season = smooth(temperature - (annual_mean(grid) if annual is None else annual), 5.0)
+    cooling = continent * _ramp(-contrast, 0, 6) * _ramp(-season, 0, 5)
+    if rule in ("cooling", "combined"):
+        broad = smooth(temperature - reference, 12.0)
+        if rule == "cooling":
+            return enhanced + cooling * (broad - enhanced)
+
+    heating = continent * _ramp(contrast, 0, 6) * _ramp(season, 0, 5)
+    baseline = smooth(temperature - zonal, cfg.thermal_sigma_deg) * (
+        cfg.thermal_pressure_coeff / candidate.thermal_pressure_coeff
+    )
+    result = baseline + heating * (enhanced - baseline)
+    if rule == "combined":
+        result += cooling * (broad - baseline)
+    elif rule != "heating":
+        raise ValueError(f"Unknown thermal rule: {rule}")
+    return result
+
+
 def evaluate_monsoon_date(
     grid: PreparedGrid,
     day_of_year: float,
     base_cfg: ModelConfig,
     m_cfg: MonsoonConfig,
+    *, annual: np.ndarray | None = None,
 ) -> AtmosphereDateField:
     """Evaluate pressure and three-height wind fields for one date under a 1M candidate."""
     lat = grid.lat_centers
@@ -208,7 +267,10 @@ def evaluate_monsoon_date(
         t_anom_raw = t_sl - t_ref_row
     else:
         t_anom_raw = t_anom_zonal
-    t_anom_s = smooth_spherical(t_anom_raw, m_cfg.thermal_sigma_deg, lat, base_cfg.grid_deg)
+    if m_cfg.thermal_rule == "standard":
+        t_anom_s = smooth_spherical(t_anom_raw, m_cfg.thermal_sigma_deg, lat, base_cfg.grid_deg)
+    else:
+        t_anom_s = _seasonal_anomaly(grid, base_cfg, m_cfg, t_sl, t_zonal_mean, t_ref_row, annual)
 
     # Belt-response anomaly stays decoupled from Cause 3 thermal smoothing/reference
     belt_shift_deg = base_cfg.belt_shift_amp_deg * p_belt
