@@ -1,6 +1,8 @@
 # Stage 1M · Monsoon experiments
 
-25 December 2026 · Antigravity (substituting for Codex) · **No candidate passed all pre-registered marks — awaiting owner decision**
+25 December 2026 · Codex · **No candidate passed all marks. No candidate is frozen. 1D remains on hold.**
+
+M4 now passes the South Asia mark on 1B inputs. Correcting the water reference reduced its Arabian Sea summer 850 hPa error from 49.0° to 44.9°. Its regressions elsewhere increased from two wind comparisons to three, and the worst seasonal pressure correlation loss grew from 0.036 to 0.052.
 
 ## Targeted revision · 25 December 2026
 
@@ -10,19 +12,9 @@ Owner approved all three review fixes within 1M. Keep the original run in `.loca
 - Score only 1B for acceptance. Substitute seasonal ERA5 temperature on land only, ocean only, and all tiles separately. Leave lakes at 1B in both isolated controls. Report South Asian errors and turns alongside the original controls. Do not tune against them.
 - Render M4 explicitly and hash each map. Preserve the simplest-passing selection rule. Stop before 1D.
 
-## Original experiment · 3d57ae5
+The original settings were committed at `d3ecc34`, the original results at `3d57ae5` and this revision protocol at `671f161`. The first run used mixed land and water temperatures in the water mean. Its joint temperature substitution could not separate their effects. Its runner rendered M1 and omitted the separately produced M4 maps from the manifest.
 
-No pre-registered candidate passed every pass mark simultaneously, so **no candidate is frozen** and Stage 1D waits for the owner's decision. Protocol and candidate settings were committed at `d3ecc34` before any ERA5 scoring. `M0_baseline` reproduced Stage 1C's `unchanged_run.npz` with `max_diff = 0.00e+00`, and `model.py`/`contract.py` remain byte-identical to `0fb0ab1`.
-
-**Closest scientific result: `M4_combo` (`1m-combo-v1`).** It achieves the full seasonal monsoon reversal across South Asia, **both** independent check regions (`West Africa` and `Northern Australia` → `scope = general`), Japan (`0.7°` winter surface error, `92.8°` seasonal turning), the Siberian High (`+18.9` vs `+16.2` ERA5) and Aleutian Low (`−10.7` vs `−11.1`), and passes all three Planetsmith dev worlds. It misses only three narrow thresholds:
-
-- Arabian Sea 850 hPa JJA error: **`49.0°`** (limit `≤ 45°`, missed by `4.0°`).
-- Mark 2 non-regression (2 of 144 cells): `Japan lower day 35` stayed `agrees` (`1.8° → 15.9°`, `+14.2°` vs `+10°` limit) and `Northern Australia surface day 35` slipped `0.2°` into `partial` (`41.9° → 45.2°`).
-- Mark 2 SLP correlation: day 5 **`−0.034`** and day 20 **`−0.036`** (limit `≥ −0.02`), while day 35 (**`+0.096`**) and day 50 (**`+0.157`**) improved strongly.
-
-**Important input caveat (`observed_temperature`).** When all 1B temperatures are replaced with ERA5 2 m air temperatures, **every** candidate (including `M4_combo`) reverts to reversed South Asia summer winds (`150.8°` Arabian Sea, `171.9°` India) and misses Northern Australia (`169.9°`). This joint substitution cannot distinguish land from ocean effects.
-
-## Pre-registered candidates (frozen at `d3ecc34`)
+## Pre-registered candidates
 
 All rules are global with zero region-specific settings. Implementation lives in [monsoon.py](../../tools/atmosphere/monsoon.py).
 
@@ -31,74 +23,56 @@ All rules are global with zero region-specific settings. Implementation lives in
 | `M0_baseline` | `1a-baseline-v1` | Control | Unchanged Stage 1A baseline |
 | `M1_belt` | `1m-belt-v1` | 1 · Belt weakening & local shift | `belt_weaken_t_c = 4.0`, `belt_shift_max_deg = 12.0`, `belt_shift_t_c = 6.0`, `land_sigma_deg = 6.0` |
 | `M2_bent` | `1m-bent-v1` | 2 · Bent belts for Earth | `use_planetsmith_land_track = True` (deterministic port of Planetsmith `StormTrackPass` + `StormTrack.AddLandWaves`, omitting random free waves) |
-| `M3_heat` | `1m-heat-v1` | 3 · Stronger, less smoothed heating | `thermal_pressure_coeff = 1.20`, `thermal_sigma_deg = 4.5`, `use_ocean_ref = True` (water-mean reference, blended to zonal mean below 20% water fraction) |
-| `M4_combo` | `1m-combo-v1` | Single combination (1 + 3) | `belt_weaken_t_c = 6.0`, `belt_shift_max_deg = 6.0`, `belt_shift_t_c = 6.0`, `land_sigma_deg = 6.0`, `thermal_pressure_coeff = 0.95`, `thermal_sigma_deg = 5.0`, `use_ocean_ref = True` |
+| `M3_heat` | `1m-heat-v2` | 3 · Stronger, less smoothed heating | `thermal_pressure_coeff = 1.20`, `thermal_sigma_deg = 4.5`, `use_ocean_ref = True` (water-mean reference, blended to zonal mean below 20% water fraction) |
+| `M4_combo` | `1m-combo-v2` | Single combination (1 + 3) | `belt_weaken_t_c = 6.0`, `belt_shift_max_deg = 6.0`, `belt_shift_t_c = 6.0`, `land_sigma_deg = 6.0`, `thermal_pressure_coeff = 0.95`, `thermal_sigma_deg = 5.0`, `use_ocean_ref = True` |
 
-## Master pass/fail table (1B inputs)
+## Results on 1B inputs
 
-Pass marks follow [IMPLEMENTATION_PLAN.md §5](../../IMPLEMENTATION_PLAN.md#atmosphere-1m) using Stage 1C's protocol, dates, heights, masks and calm rules.
+South Asia columns give summer surface error, 850 hPa error and summer-to-winter surface turning in degrees. Both regions need errors ≤45° and turning ≥90°. The regression check allows no lost agreement, no increase above 10° for previously agreeing winds and no pressure correlation loss above 0.02. Check regions describe scope only. All three development worlds require finite winds, zero flagged seams and at most 10° additional median core-belt error.
 
-| Candidate | All pass? | M1 · South Asia JJA & turn | Arab sfc / low / turn | India sfc / low / turn | M2 · Non-reg (viol. / min Δr) | M3 · Scope (WA turn / d20, NA turn / d50) | M4 · Dev worlds (max Δsfc / Δlow / seams) |
-|---|---|---|---|---|---|---|---|
-| `M0_baseline` | No | FAIL | `174.5° / 170.9° / 12.9°` | `176.1° / 167.3° / 14.6°` | PASS (`0 / 0.000`) | regional (`100.9° / 63.6°`, `0.6° / 162.3°`) | PASS (`0.00° / 0.00° / 0`) |
-| `M1_belt` | No | FAIL | `147.5° / 172.6° / 50.8°` | `76.9° / 174.6° / 122.6°` | PASS (`0 / +0.014`) | regional (`153.1° / 13.7°`, `calm / calm`) | PASS (`+5.14° / +8.10° / 0`) |
-| `M2_bent` | No | FAIL | `170.0° / 179.4° / 24.4°` | `164.3° / 177.2° / 29.4°` | FAIL (`10 / −0.007`) | regional (`128.1° / 39.9°`, `0.1° / 163.1°`) | PASS (`0.00° / 0.00° / 0`) |
-| `M3_heat` | No | FAIL | `37.3° / 82.5° / 160.5°` | `49.9° / 66.1° / 150.4°` | FAIL (`3 / −0.055`) | **general** (`164.9° / 0.0°`, `178.7° / 15.5°`) | PASS (`+7.38° / +8.70° / 0`) |
-| `M4_combo` | No | FAIL (by 4° low) | **`32.2°`** / `49.0°` / **`165.9°`** | **`36.9° / 39.8° / 163.2°`** | FAIL (`2 / −0.036`) | **general** (`165.1° / 0.5°`, `178.5° / 15.3°`) | PASS (`+6.88° / +8.29° / 0`) |
+| Candidate | South Asia | Arabian Sea | India and Bay of Bengal | Regression check (wind violations / worst Δr) | Check regions | Dev worlds (max Δsurface / Δlower) |
+|---|---|---|---|---|---|---|
+| M0_baseline | Fail | 174.5 / 170.9 / 12.9 | 176.1 / 167.3 / 14.6 | Pass (0 / 0.0) | regional | Pass (0.0 / 0.0) |
+| M1_belt | Fail | 147.5 / 172.6 / 50.8 | 76.9 / 174.6 / 122.6 | Pass (0 / 0.014) | regional | Pass (5.14 / 8.1) |
+| M2_bent | Fail | 170.0 / 179.4 / 24.4 | 164.3 / 177.2 / 29.4 | Fail (10 / -0.0066) | regional | Pass (0.0 / 0.0) |
+| M3_heat | Fail | 34.2 / 69.4 / 163.6 | 48.0 / 60.2 / 152.2 | Fail (3 / -0.0771) | general | Pass (7.09 / 8.88) |
+| M4_combo | Pass | 30.8 / 44.9 / 167.2 | 36.1 / 38.3 / 164.0 | Fail (3 / -0.052) | general | Pass (6.89 / 8.4) |
 
-### Observed-temperature control (ERA5 2 m air, side-by-side)
+### M4 regressions and limitations
 
-| Candidate | Arab sfc / low / turn | India sfc / low / turn | WA turn / d20 | NA turn / d50 | Scope |
-|---|---|---|---|---|---|
-| `M0_baseline` | `176.8° / 173.3° / 19.1°` | `167.6° / 164.9° / 2.2°` | `37.5° / 125.3°` | `1.6° / 162.3°` | regional |
-| `M1_belt` | `164.5° / 167.3° / 39.1°` | `170.2° / 167.5° / 3.5°` | `134.7° / 29.4°` | `4.4° / 160.5°` | regional |
-| `M2_bent` | `172.7° / 177.2° / 25.2°` | `176.9° / 178.8° / 11.9°` | `calm / calm` | `1.4° / 162.9°` | regional |
-| `M3_heat` | `160.3° / 159.1° / 47.1°` | `171.0° / 165.9° / 5.2°` | `164.5° / 1.0°` | `6.5° / 172.6°` | regional |
-| `M4_combo` | `150.8° / 144.2° / 55.3°` | `171.9° / 167.2° / 6.0°` | `161.0° / 2.8°` | `4.3° / 169.9°` | regional |
+- Japan at 850 hPa worsened from 1.8° to 18.6° on day 35 (+16.9°) and 10.1° to 20.6° on day 50 (+10.5°). Northern Australia surface error crossed the agreement boundary on day 35 (41.9° to 45.3°).
+- Pressure correlation changed by −0.052, −0.039, +0.104 and +0.159 on days 5, 20, 35 and 50 respectively. The first two fail independently.
+- Only 42.2% of non-calm Arabian Sea area and 37.1% of non-calm India and Bay area fell within 45° at the surface in summer. Median cell errors were 58.6° and 53.9°. Regional means conceal substantial local errors.
+- West Africa and Northern Australia passed the check-region rule with 165.5° and 178.5° of model turning and summer surface errors of 0.1° and 15.3°. West Africa's ERA5 winter regional wind was calm (0.95 m/s), so its observed turning is undefined.
+- Upper winds opposed the tropical trades reference in 7 of 16 comparisons. Day 20 median surface-to-lower turning over open ocean was 23.2° at 5–20° latitude and 13.1° at 35–55°. Neither diagnostic was tuned.
 
-## Non-regression audit (Mark 2, 1B inputs)
+## ERA5 temperature controls
 
-- **`M1_belt`:** 0 violations; worst deltas `+5.21°` sfc / `+3.09°` low / `+1.60°` upp; SLP correlations improved on every date (`+0.014` to `+0.059`).
-- **`M2_bent`:** 10 violations, **all in Japan** (up to `+79.3°` at surface day 50 and `+49.1°` lower day 50), because Planetsmith's midlatitude land-wave track bends down to `−14.05°` near `110°E` (East Asia) from the Tibetan Plateau.
-- **`M3_heat`:** 3 violations (`Japan lower d35` `+36.1°`, `Japan lower d50` `+20.6°`, `Northern Australia upper d20` turned calm); SLP correlation `d5: −0.055`, `d20: −0.050`, `d35: +0.096`, `d50: +0.155`.
-- **`M4_combo`:** 2 violations (`Japan lower d35` `1.8° → 15.9°`, still `agrees`, `+14.2°`; `Northern Australia surface d35` `41.9° → 45.2°`, `partial` by `0.2°`); SLP correlation `d5: −0.034`, `d20: −0.036`, `d35: +0.096`, `d50: +0.157`.
+Each entry gives the same three angles as above, first for the Arabian Sea and then for India and the Bay of Bengal. Only the selected tiles receive the seasonal 2 m temperature in both temperature fields before gridding. All other tiles retain their original seasonality.
 
-## Diagnostic report (not tuned)
+| Candidate | Land only | Ocean only | All tiles |
+|---|---|---|---|
+| M0_baseline | 176.3 / 172.7 / 15.8 · 167.5 / 164.6 / 4.9 | 175.0 / 171.4 / 15.9 · 176.6 / 167.9 / 12.6 | 176.8 / 173.3 / 19.1 · 167.6 / 164.9 / 2.2 |
+| M1_belt | 170.7 / 174.5 / 28.5 · 170.0 / 167.5 / 6.5 | 98.8 / 153.4 / 103.2 · 58.7 / 153.2 / 138.1 | 164.5 / 167.3 / 39.1 · 170.2 / 167.5 / 3.5 |
+| M2_bent | 174.3 / 179.1 / 20.0 · 177.3 / 177.7 / 13.0 | 166.3 / 177.1 / 31.1 · 163.6 / 175.5 / 28.3 | 172.7 / 177.2 / 25.2 · 176.9 / 178.8 / 11.9 |
+| M3_heat | 171.4 / 173.1 / 35.2 · 169.5 / 164.9 / 1.8 | 22.8 / 31.5 / 177.9 · 41.9 / 40.2 / 156.9 | 159.9 / 158.7 / 47.5 · 171.1 / 165.9 / 5.3 |
+| M4_combo | 168.0 / 169.6 / 36.4 · 170.1 / 166.1 / 3.6 | 22.7 / 26.8 / 178.1 · 31.6 / 29.0 / 166.8 | 150.4 / 143.6 / 55.7 · 172.0 / 167.2 / 6.1 |
 
-| Candidate | Upper trade opposes (/16) | Japan sfc d20 / d50 / turn | Japan low d20 / d50 | Japan upp d20 / d50 | NW India d20 (ERA5 `−11.4`) | Siberia d50 (ERA5 `+16.2`) | Aleutians d50 (ERA5 `−11.1`) | Ocean turn 5–20° / 35–55° (d20) |
-|---|---:|---|---|---|---|---|---|---|
-| `M0_baseline` | 9 | `35.5° / 39.7° / 52.8°` | `4.3° / 10.1°` | `4.4° / 5.3°` | `+1.2` | `+1.4` | `−15.3` | `23.0° / 13.0°` |
-| `M1_belt` | 9 | `38.2° / 42.0° / 47.9°` | `5.4° / 9.4°` | `4.3° / 5.7°` | `−4.9` | `+10.0` | `−15.4` | `22.9° / 13.1°` |
-| `M2_bent` | 8 | `10.1° / 118.9° / 1.0°` | `21.3° / 59.2°` | `21.7° / 23.1°` | `+1.0` | `+0.9` | `−11.2` | `22.7° / 13.2°` |
-| `M3_heat` | 7 | `30.6° / 13.7° / 111.2°` | `2.5° / 30.7°` | `3.1° / 3.0°` | `−7.4` | `+16.7` | `−11.0` | `23.1° / 13.1°` |
-| `M4_combo` | 7 | `34.6° / 0.7° / 92.8°` | `1.4° / 18.0°` | `1.1° / 1.3°` | `−9.0` | `+18.9` | `−10.7` | `23.2° / 13.1°` |
+For M4, replacing land temperatures alone eliminates the South Asian reversal. Replacing ocean temperatures alone preserves it and reduces all four summer errors. This isolates sensitivity to the land input in this experiment. It does not identify a particular temperature product or season as the sole cause. ERA5 also blends land and sea near coasts.
 
-Open-ocean surface turning is unaffected by monsoon changes (consistent with Stage 1C's review finding that seafloor bathymetry roughness accounts for roughly half of the excess turning).
+## Planetsmith
 
-## Planetsmith dev worlds (`11-dev`, `earth30`, `earth40`)
+All candidates had zero non-finite values and zero flagged seams across 11-dev, earth30 and earth40. On 11-dev, M4 turns at least 90° in 4,457 of 10,010 non-calm cells (368 coastal, 3,453 land and 636 ocean). Of these, 1,524 lie within 35° of the equator. The largest land and coastal clusters span 5°S–10°N at 120–90°W and 150–120°W (68 and 65 cells). Broad continents heat and cool relative to nearby water, reversing the pressure gradient as the belts migrate. Turning alone does not establish a rainfall cycle.
 
-All five candidates passed Mark 4 with **0 non-finite values**, **0 flagged seam rows**, and core-band prevailing-belt deltas well within `+10°` on every date (`M1_belt`: `+5.14° / +8.10°`; `M3_heat`: `+7.38° / +8.70°`; `M4_combo`: `+6.88° / +8.29°`).
+## Reproduce and verify
 
-On `11-dev` under `M4_combo`, `4,453` of `10,009` non-calm cells turn `≥ 90°` between Day 20 and Day 50 (`366` coastal, `3,453` land, `634` ocean; `1,505` within `±35°` latitude). The largest land/coastal monsoon clusters sit along the broad equatorial–subtropical continents where thermal lows alternate with seasonal highs across adjacent oceans: `5°S–10°N, 120°–90°W` (68 cells, mean `165.7°`), `5°S–10°N, 150°–120°W` (63 cells, mean `168.2°`), `5°S–10°N, 150°–180°E` (57 cells, mean `156.0°`), and the southern subtropical coast `35°–20°S, 90°–120°E` (49 cells, mean `148.7°`).
-
-## Visual inspection
-
-Maps were inspected for both `M1_belt` (`.local/atmosphere/1m/maps/`) and `M4_combo` (`.local/atmosphere/1m/maps_m4_combo/`):
-- In `01_south_asia_M4_combo.png`, summer (Jun–Aug) orange model arrows sweep southwest-to-northeast across the Arabian Sea, India and Bay of Bengal alongside ERA5, then cleanly reverse northeast-to-southwest in winter (Dec–Feb).
-- In `03_pressure_and_surface_M4_combo.png`, the winter Siberian High and Aleutian Low closely match ERA5, and the summer South Asian thermal low breaks cleanly through the subtropical ridge.
-- In `04_planetsmith_11dev_monsoons.png`, reversing zones align cleanly with tropical/subtropical coasts and the migrating ridge belt, with no seam discontinuities.
-
-## Options for the owner
-
-1. **Adopt `M4_combo` (`1m-combo-v1`) as the frozen baseline for 1D** (waiving the three small misses: `4°` on Arabian Sea 850 hPa, `2` minor Mark 2 cells, and `−0.014`/`−0.016` SLP correlation gap in spring/summer).
-2. **Revise 1M with one targeted follow-up** (for example, testing a slightly softer ocean-reference weight or fixing 1B's BIO5-vs-mean summer temperature bias so ERA5 observed temperatures also reverse).
-3. **Keep `M1_belt` or `1a-baseline-v1`** (accepting the weak/absent Indian monsoon as a limitation) and proceed to 1D.
-
-## Reproduce
+Use the existing [1C inputs and unchanged run](1c-earth-comparison.md#reproduce) and the three development exports. Run from the repository root.
 
 ```sh
-python3 -m unittest -v tools.atmosphere.test_monsoon
+python3 -m unittest -v tools.atmosphere.test_monsoon.TestMonsoon.test_coastal_water_reference
 python3 -m tools.atmosphere.run_1m
 ```
 
-Outputs under ignored `.local/atmosphere/1m/`: `manifest.json`, `results.json`, `summary.csv`, `regions.csv`, `planetsmith.csv`, `maps/*.png` (runner-selected `M1_belt`), and `maps_m4_combo/*.png` (closest candidate `M4_combo`). Protocol commit: `d3ecc34`.
+The mixed coastal cell test passed. M0 matched all 1C wind components exactly. The runner wrote `summary.csv`, `regions.csv`, `planetsmith.csv`, `results.json` and four map sheets under `maps/M4_combo/` in `.local/atmosphere/1m-v2/`. All eight SHA-256 hashes matched `manifest.json`. The maps cover South Asia, East Asia, global pressure and winds, and 11-dev. No game launch, full suite, reserved seeds or 1D experiments.
+
+**Owner decision pending.** M4 is closest on South Asia. Further revision would require a new protocol. Alternatives are accepting its documented regressions or retaining the baseline with the monsoon limitation.
