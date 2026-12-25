@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. Claude Code takes [1R-4](#atmosphere-1r-4) next, starting with diagnosis. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. The [1R-4 diagnosis](docs/atmosphere/1r4-diagnosis.md) is complete and its H candidates are not yet registered. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -131,7 +131,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R](#atmosphere-1r) | Codex | 1D | **Reviewed by the owner, 25 December 2026** · [prescribed Earth system](docs/atmosphere/1r-regional.md#results--25-december-2026--claude-code-substituting-for-codex), 8 of 10 requirements, no freeze |
 | [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner-accepted, 25 December 2026** (reviewed by Codex) · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
 | [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | **Owner authorized 1R-4 with 1R-3 unresolved, 25 December 2026** · [six candidates](docs/atmosphere/1r3-regional.md#results-and-recommendation), no freeze ([reviewed by Claude Code](docs/atmosphere/1r3-regional.md#review--25-december-2026--claude-code)) |
-| [1R-4](#atmosphere-1r-4) | Claude Code | 1R-3 | Ready · review and diagnose 1R-3 before testing regional pressure corrections |
+| [1R-4](#atmosphere-1r-4) | Claude Code | 1R-3 | **Diagnosis complete, 25 December 2026** · [findings and H predictions](docs/atmosphere/1r4-diagnosis.md) · H0–H4 not yet registered |
 | [1E](#atmosphere-1e) | Codex | 1R-4 and a general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
@@ -283,6 +283,8 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 3. Compare the Arabia–India low, southern Indian Ocean high and intervening gradients with [1R-2](docs/atmosphere/1r2-regional.md). Its no-push case retains currents and upwelling. Use it as a spatial reference only.
 
 **Diagnosis exit.** Commit the review, evidence, commands and conclusions in `docs/atmosphere/1r4-diagnosis.md` before implementing or scoring H candidates. State whether the evidence supports preserving latitude means and where the pressure error originates. Record uncertainty if the diagnosis is inconclusive.
+
+**Diagnosis result · 25 December 2026.** [Evidence and predictions](docs/atmosphere/1r4-diagnosis.md). The pressure loss lies in latitude means, mainly south of 60°S, which supports preserving them. The same means supply G3's southern Arabian Sea gain, so H1 will repeat the pressure failure and H2 will probably miss the wind target. M5's monsoon depends on 1B's hot summer-afternoon land input.
 
 **Candidate tests after diagnosis.** Keep M5 as the planetary background. Add a separate regional pressure correction before solving winds. Keep all earlier modules unchanged. Use new `tools/atmosphere/regional_1r4.py` and `tools/atmosphere/run_1r4.py`. No Earth-specific triggers, G1 shallow adjustment, G2 drag changes, upstream momentum, ocean prescriptions or local weather feedback.
 
@@ -571,6 +573,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Added findings: three 250 hPa agreements lost against M5, land-temperature sensitivity already present in M5, a measured latitude-mean source for the pressure loss, and fewer reversals on 11-dev.
 - Phase gate: only the 1R-3 misses are open, already accepted by the owner for 1R-4. The 1M, 1D and 1R carryovers, ocean deferral and 1E block stand. No open PRs.
 - Next: commit the [1R-4](#atmosphere-1r-4) diagnosis before any H candidate.
+
+**1R-4 diagnosis complete / 25 December 2026 / Claude Code**
+- Added `tools/atmosphere/run_1r4_diagnosis.py` and [findings](docs/atmosphere/1r4-diagnosis.md). Outputs in `.local/atmosphere/1r4/diagnosis/`. Reconstructions matched the frozen M5 arrays and saved 1R-3 and 1R-2 scores. Earlier modules unchanged.
+- H0–H4 are not implemented, registered or scored. Predictions are recorded in the findings.
+- Next: owner go-ahead, then register the H ladder in `regional_1r4.py`, `run_1r4.py` and `docs/atmosphere/1r4-regional.md` before scoring once. Owner decision needed before 1E on whether land input represents summer afternoons or seasonal means.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
