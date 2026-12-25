@@ -111,6 +111,23 @@ def pressure_split(f, runs, reference):
     return totals, bands
 
 
+def correlation_location(f, runs, reference):
+    """Gate correlation when only part of G3's surface pressure change is added to G0."""
+    rows = []
+    for d in SEASONS:
+        obs = f.anomaly(reference[d]["msl"])
+        a, b = (f.anomaly(runs[k][d].p_sfc_rel_hpa) for k in ("G0", "G3"))
+        means = f.zonal(b - a)
+        polar = f.lat2 < -60
+        for part, change in (("none", 0 * means), ("deviations", b - a - means), ("latitude means", means),
+                             ("latitude means south of 60S", means * polar),
+                             ("latitude means north of 60S", means * ~polar), ("all", b - a)):
+            p = f.anomaly(a + change)
+            rows.append(dict(day=d, part=part, correlation=float(
+                (f.w * p * obs).sum() / np.sqrt((f.w * p * p).sum() * (f.w * obs * obs).sum()))))
+    return rows
+
+
 def m5_with_capture(grid, day, annual=None):
     """Run M5 and return the inputs of its heating rule."""
     kept, original = {}, monsoon._seasonal_anomaly
@@ -232,7 +249,7 @@ def systems(f, runs, reference):
     for k, p in fields.items():
         a = f.anomaly(p)
         row = dict(run=k, **{n: f.mean(a, f.box(b)) for n, b in SYSTEMS.items()})
-        for tag, b, pick in (("high", (30, 110, -45, -15), np.argmax), ("low", (35, 95, 10, 36), np.argmin)):
+        for tag, b, pick in (("high", (-20, 110, -45, -15), np.argmax), ("low", (-20, 95, 5, 40), np.argmin)):
             m = f.box(b)
             i = pick(a[m])
             row.update({f"{tag}_value": float(a[m][i]), f"{tag}_lon": float(f.lon2[m][i]),
@@ -322,7 +339,8 @@ def main():
     check("1R-2 no-push force", bearing(*f.force(runs["1R-2 no push"][20].p_low_rel_hpa, f.box(ARABIAN))),
           prescribed["lower_force"]["all"]["model_to"])
     means, profile = systems(f, runs, reference)
-    tables = dict(pressure_totals=totals, pressure_bands=bands, arabian_winds=winds, arabian_terms=terms,
+    tables = dict(pressure_totals=totals, pressure_bands=bands,
+                  correlation_location=correlation_location(f, runs, reference), arabian_winds=winds, arabian_terms=terms,
                   heating=heat, activation=activation_test(f, inputs), upper_losses=upper_losses(f, runs),
                   systems=means, profile=profile)
     for name, rows in tables.items():

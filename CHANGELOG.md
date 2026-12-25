@@ -2,7 +2,7 @@
 
 ## Unreleased · Offline research
 
-- 25 December 2026 · [1R-4 diagnosis](docs/atmosphere/1r4-diagnosis.md) traced the 1R-3 pressure loss to latitude means, mainly south of 60°S, and M5's summer monsoon to land temperatures well above ERA5's seasonal mean. No new candidate was scored. Gameplay is unchanged.
+- 25 December 2026 · [1R-4 diagnosis](docs/atmosphere/1r4-diagnosis.md) traced the 1R-3 pressure loss to latitude means south of 60°S, and M5's summer monsoon to land temperatures well above ERA5's seasonal mean. No new candidate was scored. Gameplay is unchanged.
 
 - 25 December 2026 · [Stage 1R-3](docs/atmosphere/1r3-regional.md#results-and-recommendation) compared six atmospheric configurations on Earth and three development worlds. G3 and G5 met South Asian wind targets but exceeded the seasonal pressure correlation loss limit. All six passed development-world checks. No candidate was frozen. Gameplay is unchanged.
 

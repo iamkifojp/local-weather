@@ -6,10 +6,10 @@ The [1R-3 review](1r3-regional.md#review--25-december-2026--claude-code) confirm
 
 ## Conclusions
 
-1. **The JJA and SON pressure losses come entirely from latitude means, mainly south of 60°S.** The evidence supports preserving latitude means.
-2. **G3's southern Arabian Sea gain comes from those same latitude means.** The regional part of its change pushes the wrong way there. Removing the means should fix the global pressure and remove the wind gain, so H2 is unlikely to pass.
+1. **The JJA and SON pressure losses come from latitude means south of 60°S.** The evidence supports preserving the latitude means there. Farther north the same change raises the correlation in every season.
+2. **G3's southern Arabian Sea gain also comes from latitude means, but tropical ones.** The regional part of its change pushes the wrong way there. H2 removes both, so it should fix the global pressure and lose the wind gain. No planned candidate separates the two.
 3. **M5 and G3 pass or nearly pass because the 1B land input is much hotter than ERA5's seasonal mean.** With observed South Asian land temperatures, both reverse the Arabian Sea summer wind.
-4. **The model's summer pressure systems are misplaced.** Its low sits over Africa and its Indian Ocean high is too weak and too far west. The reference change barely moves either.
+4. **The model's summer pressure systems are misplaced.** Its deepest low lies over the western Sahara and its southern high over southern Africa. The Indian Ocean high is too weak. The reference change does not correct any of these.
 
 ## 1. Pressure loss
 
@@ -31,7 +31,19 @@ G3 improves the deviations in every season. The change in latitude-mean error fr
 | SON | +5.66 / +10.80 | −1.71 / +1.34 | −2.16 / −1.56 | +12.38 |
 | DJF | +4.09 / +5.32 | −4.32 / −3.56 | −2.58 / −1.86 | −2.91 |
 
-- The area south of 60°S holds about 5% of the scored weight. G0 is already about 15–19 relative hPa too high there. Subtracting a 30° average makes the cold cap look colder than its surroundings and raises its pressure further.
+The gate uses correlation, so the same change was also added to G0 in parts.
+
+| G0 plus part of G3's surface pressure change | MAM | JJA | SON | DJF |
+|---|---:|---:|---:|---:|
+| Nothing (G0) | 0.630 | 0.698 | 0.705 | 0.660 |
+| Deviations only | 0.636 | 0.705 | 0.712 | 0.660 |
+| Latitude means south of 60°S only | 0.517 | 0.562 | 0.549 | 0.574 |
+| Latitude means north of 60°S only | 0.755 | 0.706 | 0.752 | 0.763 |
+| Everything (G3) | 0.641 | 0.568 | 0.582 | 0.675 |
+
+These are pressure tests only. The deviations row anticipates H2's surface pressure closely, though H2 may average over whole latitudes instead of low ground.
+
+- The area south of 60°S holds about 5% of the scored weight. G0 is already about 14–19 relative hPa too high there. Subtracting a 30° average makes the cold cap look colder than its surroundings and raises its pressure further.
 - The same effect helps north of 60°N, where G0 is too low. In MAM and DJF the gains outweigh the southern loss. In JJA and SON they do not.
 - **With momentum active,** the G4 to G5 pressure change is identical to G0 to G3. The [1R-3 table](1r3-regional.md#decisions-by-candidate) gives the matching wind changes.
 
@@ -106,10 +118,11 @@ June–August sea-level pressure from the global low-ground mean, in relative hP
 | Arabian Sea north of 15°N | −8.0 | −3.1 | −3.7 | −7.9 |
 | Arabia | −9.7 | −9.6 | −10.3 | −9.1 |
 | Northwest India | −11.4 | −9.6 | −10.5 | −10.9 |
-| Highest point | 61°E, 31°S | 31°E, 24°S | 31°E, 21°S | 61°E, 29°S |
-| Lowest point | 54°E, 24°N | 36°E, 14°N | 36°E, 16°N | 74°E, 26°N |
+| Highest point, 20°W–110°E, 45–15°S | 61°E, 31°S | 24°E, 24°S | 24°E, 21°S | 61°E, 29°S |
+| Lowest point, 20°W–95°E, 5–40°N | 54°E, 24°N | 4°E, 19°N | 1°E, 21°N | 1°E, 19°N |
 
-- The land lows have about the right depth. The gradient over the sea is wrong. At 55–72°E and 8.75–13.75°N, ERA5's northward surface force is 0.35–0.63 hPa per degree. G0 gives −0.09 to −0.02 and G3 −0.01 to +0.06. No push gives 0.39–0.54.
+- The model's Saharan low is too deep, reaching −14.1 in G0 and −15.8 in G3. The 1R-2 case shares it because its prescribed window fades out over West Africa.
+- The lows over Arabia and India have about the right depth. The gradient over the sea is wrong. At 55–72°E and 8.75–13.75°N, ERA5's northward surface force is 0.35–0.63 hPa per degree. In relative hPa, G0 gives −0.09 to −0.02 and G3 −0.01 to +0.06. No push gives 0.39–0.54.
 - G0's force is too strong near the equator, 0.50 at 3.75°S against 0.18. Its pressure along 55–72°E has a local minimum near 6°N. In ERA5 pressure keeps falling to about 26°N.
 - This fits a planetary trough left over the sea instead of merging with the land low. A thermal reference change does not address that directly.
 
@@ -120,11 +133,11 @@ These are predictions recorded before scoring.
 | ID | Prediction |
 |---|---|
 | H1 | **Will fail pressure.** Its surface pressure equals G3's by construction, with the same −0.1215 and −0.1004 losses. |
-| H2 | **Should keep pressure, but probably miss the Arabian Sea.** The remaining deviations oppose the required force. |
+| H2 | **Should keep pressure (about 0.705 in JJA and 0.712 in SON), but probably miss the Arabian Sea.** The remaining deviations oppose the required force. |
 | H3 | **Uncertain.** Activation would confine the change to heated land and nearby coast, limiting the polar error and the southern sea gain. |
 | H4 | **Uncertain.** Mean removal adds an opposite change elsewhere along each latitude. |
 
-**Recommendation.** Keep M5 provisional. The ladder is cheap and still answers whether activation helps, so it can run as planned with these expectations. A pass on 1B alone should not support a freeze. Before 1E, the owner should decide whether land input means a summer afternoon or a seasonal average, because the monsoon result depends on it.
+**Recommendation.** Keep M5 provisional. The ladder is cheap and still answers whether activation helps, so it can run as planned with these expectations. It does not test keeping the tropical latitude means while protecting the southern polar ones, which these results favour. Adding that arm is an owner decision. Its boundary would be chosen after seeing Earth scores, so an Earth pass would be weak evidence. A pass on 1B alone should not support a freeze. Before 1E, the owner should decide whether land input means a summer afternoon or a seasonal average, because the monsoon result depends on it.
 
 **Limits.** One resolution, one ERA5 climatology and four dates. Force terms add exactly, but wind direction scores do not. The low-ground mask excludes most of Antarctica's interior, so the southern polar result describes its margins and nearby ocean.
 
@@ -136,4 +149,4 @@ Needs the [1R-3 inputs and outputs](1r3-regional.md#decision-and-evidence) and t
 python3 -m tools.atmosphere.run_1r4_diagnosis
 ```
 
-The [script](../../tools/atmosphere/run_1r4_diagnosis.py) writes nine CSVs, `pressure.png` and `manifest.json` to ignored `.local/atmosphere/1r4/diagnosis/`. It stops unless it matches the frozen M5 arrays, the saved 1R-3 pressure correlations, Arabian Sea wind errors, coverage and force bearings, and the 1R-2 no-push force. All matched. The force terms rebuild the M5 and G3 850 hPa pressures within 1e−9. No reserved seeds, development worlds, game launch or runtime changes.
+The [script](../../tools/atmosphere/run_1r4_diagnosis.py) writes ten CSVs, `pressure.png` and `manifest.json` to ignored `.local/atmosphere/1r4/diagnosis/`. It stops unless it matches the frozen M5 arrays, the saved 1R-3 pressure correlations, Arabian Sea wind errors, coverage and force bearings, and the 1R-2 no-push force. All matched. The force terms rebuild the M5 and G3 850 hPa pressures within 1e−9. No reserved seeds, development worlds, game launch or runtime changes.

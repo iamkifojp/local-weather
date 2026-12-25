@@ -284,7 +284,7 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Diagnosis exit.** Commit the review, evidence, commands and conclusions in `docs/atmosphere/1r4-diagnosis.md` before implementing or scoring H candidates. State whether the evidence supports preserving latitude means and where the pressure error originates. Record uncertainty if the diagnosis is inconclusive.
 
-**Diagnosis result · 25 December 2026.** [Evidence and predictions](docs/atmosphere/1r4-diagnosis.md). The pressure loss lies in latitude means, mainly south of 60°S, which supports preserving them. The same means supply G3's southern Arabian Sea gain, so H1 will repeat the pressure failure and H2 will probably miss the wind target. M5's monsoon depends on 1B's hot summer-afternoon land input.
+**Diagnosis result · 25 December 2026.** [Evidence and predictions](docs/atmosphere/1r4-diagnosis.md). The pressure loss lies in latitude means south of 60°S. Tropical latitude means supply G3's southern Arabian Sea gain and do not harm the global correlation. H2 removes both and no planned arm separates them, so H1 will repeat the pressure failure and H2 will probably miss the wind target. M5's monsoon depends on 1B's hot summer-afternoon land input.
 
 **Candidate tests after diagnosis.** Keep M5 as the planetary background. Add a separate regional pressure correction before solving winds. Keep all earlier modules unchanged. Use new `tools/atmosphere/regional_1r4.py` and `tools/atmosphere/run_1r4.py`. No Earth-specific triggers, G1 shallow adjustment, G2 drag changes, upstream momentum, ocean prescriptions or local weather feedback.
 
@@ -577,7 +577,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 **1R-4 diagnosis complete / 25 December 2026 / Claude Code**
 - Added `tools/atmosphere/run_1r4_diagnosis.py` and [findings](docs/atmosphere/1r4-diagnosis.md). Outputs in `.local/atmosphere/1r4/diagnosis/`. Reconstructions matched the frozen M5 arrays and saved 1R-3 and 1R-2 scores. Earlier modules unchanged.
 - H0–H4 are not implemented, registered or scored. Predictions are recorded in the findings.
-- Next: owner go-ahead, then register the H ladder in `regional_1r4.py`, `run_1r4.py` and `docs/atmosphere/1r4-regional.md` before scoring once. Owner decision needed before 1E on whether land input represents summer afternoons or seasonal means.
+- Next: owner decides whether to add an arm that keeps tropical latitude means and protects the southern polar ones. Then register the H ladder in `regional_1r4.py`, `run_1r4.py` and `docs/atmosphere/1r4-regional.md` before scoring once. Owner decision needed before 1E on whether land input represents summer afternoons or seasonal means.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
