@@ -2,7 +2,7 @@
 
 **25 December 2026 · Design for review · Baseline 1.1.0 on RimWorld 1.7**
 
-This consolidates the owner's discussions with Codex, Claude and Antigravity. The owner chose a shared atmosphere, controlled hybrid weather and an offline experiment with three atmospheric heights. **2.0 is a working name.** No implementation, experiment or release is scheduled here. Planetsmith remains required. [Standalone](STANDALONE_PROPOSAL.md) stays on hold.
+This consolidates the owner's discussions with Codex, Claude and Antigravity. The owner chose a shared atmosphere, controlled hybrid weather and an offline experiment with three atmospheric heights. **2.0 is a working name.** The [implementation plan](../IMPLEMENTATION_PLAN.md#atmosphere-phase-1) details Phase 1 and assigns the later roadmap. Planetsmith remains required. [Standalone](STANDALONE_PROPOSAL.md) stays on hold.
 
 ## What a player should notice
 
@@ -164,13 +164,13 @@ If necessary, use [NOAA ETOPO](https://www.ncei.noaa.gov/products/etopo-global-r
 
 ## Offline experiments and review decisions
 
-Each demonstration is a separate review point. Default turns follow the shared rotation. Any available harness may substitute. Review the preceding diff and evidence before moving on. At each handoff record the inputs, changed files, results, limitations and decision requested. No experiment is approved by this document.
+Demonstrations A, B and C correspond to Phases 1, 2 and 3. [Section 5](../IMPLEMENTATION_PLAN.md#atmosphere-phase-1) assigns each stage and supersedes the earlier single-owner assignments. Any available harness may substitute. Review the preceding diff and evidence before moving on. At each handoff record the inputs, changed files, results, limitations and decision requested. No experiment is approved by this document.
 
-| Demonstration and default turn | Deliverable | Decision before proceeding |
+| Demonstration | Deliverable | Decision before proceeding |
 |---|---|---|
-| **A. Planetary circulation · Antigravity** | A reviewed Planetsmith baseline, then a [Real Earth comparison](#demonstration-a-in-order) and a check on reserved procedural worlds. Match seasonal maps of geography, baseline temperatures, prevailing winds, ocean anomalies, pressure and wind at **all three heights**. Compare with and without terrain deflection and current warmth. | Can we explain the patterns from the inputs? Show seasonal reversal, persistent belts, mountain shelter and errors against independent observations. Identify what each height adds. |
-| **B. Everyday weather · Codex** | Ten game days at coastal, inland and mountain colonies. Pair pressure, wind at each height, cloud, temperature and rain with the HUD signs available to a low-tech player. Include a fair spell, a dry crossing, a wet front and a storyteller interruption example. | Can a player learn something useful with shadows off? Do uncertain signs have multiple plausible outcomes? Do committed wet passages reach successive colonies on time or show a specific veto? |
-| **C. Tropical systems · Claude Code** | Twenty years of tracks, intensity, landfalls, decay rainfall and timings against 1.1. Compare steering heights and warm-water effects. Plot two opposite flanks, a direct eye crossing and a distant control for one storm. | Do track, eye, winds, alerts and rainfall agree? Do temperate storms remain credible without excessive floods? Is the landing outlook affordable? |
+| **A. Planetary circulation** | A reviewed Planetsmith baseline, then a [Real Earth comparison](#demonstration-a-in-order) and a check on reserved procedural worlds. Match seasonal maps of geography, baseline temperatures, prevailing winds, ocean anomalies, pressure and wind at **all three heights**. Compare with and without terrain deflection and current warmth. | Can we explain the patterns from the inputs? Show seasonal reversal, persistent belts, mountain shelter and errors against independent observations. Identify what each height adds. |
+| **B. Everyday weather** | Ten game days at coastal, inland and mountain colonies. Pair pressure, wind at each height, cloud, temperature and rain with the HUD signs available to a low-tech player. Include a fair spell, a dry crossing, a wet front and a storyteller interruption example. | Can a player learn something useful with shadows off? Do uncertain signs have multiple plausible outcomes? Do committed wet passages reach successive colonies on time or show a specific veto? |
+| **C. Tropical systems** | Twenty years of tracks, intensity, landfalls, decay rainfall and timings against 1.1. Compare steering heights and warm-water effects. Plot two opposite flanks, a direct eye crossing and a distant control for one storm. | Do track, eye, winds, alerts and rainfall agree? Do temperate storms remain credible without excessive floods? Is the landing outlook affordable? |
 
 Start with Japan, the Philippines and Taiwan for steering, seasonal winds, mountains and rain after landfall. Use India for monsoons, western Europe for maritime warmth, California and the Atacama for cool coasts, the Rockies and New Zealand for rain shadows, and Antarctica for polar behaviour. Report failures as well as recognizable successes.
 
