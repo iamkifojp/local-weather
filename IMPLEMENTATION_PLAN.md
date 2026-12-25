@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements with the prescribed Earth system and awaits owner review. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements with the prescribed Earth system and failed two. [1R-2](#atmosphere-1r-2) goes to Antigravity next. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -128,7 +128,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1C](#atmosphere-1c) | Claude Code | 1B | **Reviewed and complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
 | [1M](#atmosphere-1m) | Codex | 1C | **Conditionally accepted, 25 December 2026** · [M5 provisional freeze](docs/atmosphere/1m-m5-m8.md#provisional-freeze) ([earlier evidence](docs/atmosphere/1m-monsoon.md)) |
 | [1D](#atmosphere-1d) | Antigravity | 1M | **Owner authorized 1R with 1D unresolved** · [results](docs/atmosphere/1d-terrain-ocean.md), [gradient diagnosis](docs/atmosphere/1d-arabian-gradient.md), [heating reach](docs/atmosphere/1d-heating-reach.md), best 48.85° vs 45°, no freeze |
-| [1R](#atmosphere-1r) | Codex | 1D | **Awaiting owner review, 25 December 2026** · [prescribed Earth system](docs/atmosphere/1r-regional.md#results--25-december-2026--claude-code-substituting-for-codex), 8 of 10 requirements, no freeze |
+| [1R](#atmosphere-1r) | Codex | 1D | **Reviewed by the owner, 25 December 2026** · [prescribed Earth system](docs/atmosphere/1r-regional.md#results--25-december-2026--claude-code-substituting-for-codex), 8 of 10 requirements, no freeze |
+| [1R-2](#atmosphere-1r-2) | Antigravity | 1R | Ready · independent review, then one corrected Earth run |
 | [1E](#atmosphere-1e) | Codex | 1R and a general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
@@ -215,6 +216,26 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 **Exit.** Record whether this combined system reproduces the intended patterns and which discrepancies remain. Stop for owner review. Leave individual mechanisms, generation on fictional planets and any general freeze for later decisions. Earth-only results cannot clear 1E or unlock the reserved family.
 
 **Result · 25 December 2026.** [The combined system](docs/atmosphere/1r-regional.md#results--25-december-2026--claude-code-substituting-for-codex) reproduced the summer monsoon winds (Arabian Sea 850 hPa 1.69° against M5's 48.85°) but failed two requirements. Three winds that agreed in 1C regressed, and the Arabian Sea lower force bearing error rose from 22.92° to 38.27°. No tuning or freeze. Stopped for owner review.
+
+<a id="atmosphere-1r-2"></a>
+#### 1R-2 · Antigravity · Consistent regional circulation
+
+**Owner decision · 25 December 2026.** Hand the 1R failures to Antigravity for a fresh perspective. Carry forward the [two failed 1R requirements](docs/atmosphere/1r-regional.md#what-failed) and the [1D review findings](docs/atmosphere/1d-terrain-ocean.md#review--25-december-2026--claude-code).
+
+**Review first.** Read the 1R results, maps and `git diff 4d44f5a..HEAD`. Form your own explanation of the pressure, upper-wind, winter and Northern Australia failures before reading the proposals below. Say where you disagree.
+
+**Claude Code's proposals, untested.** Adopt, change or reject each with a reason.
+
+1. Pressure and wind are prescribed separately and can disagree. Extend the summer low west over Arabia, calculate wind from that pressure and add the monsoon jet as a push in the momentum balance instead of replacing the wind. Report how much push is still needed.
+2. Make the monsoon pressure change fade with height. Heat lows are shallow, and passing the change upward may have broken the Arabian Sea upper wind.
+3. Drop the winter wind corridor and winter pressure targets. M5 already had the Arabian Sea winter wind within 3°. This gives up some winter gains over India and in Indian Ocean pressure.
+4. Score ocean currents separately from the monsoon. They alone can cause the Northern Australia miss in September–November. Japan's prescribed warmth is too strong in winter and spring.
+
+**Then one corrected run.** Commit the settings and measures before scoring. Keep frozen M5, 1R's requirements, dates, masks and calm rules. Leave `1r-earth-combined-v1` reproducible and put the new prescription under its own revision. These scores have already been seen, so a pass shows only that the pieces can fit together on Earth.
+
+**Also give a view on the next stage.** The idea is a general regional layer between planetary and local weather. Geography triggers a system, which changes pressure, wind and moisture together, and local weather never feeds back. Candidate monsoon rules are comparing land heating with its surrounding region instead of its whole latitude, and letting wind keep some momentum from upwind. Neither is approved or tested. They would need to work for India, West Africa, Northern Australia and the development worlds without place-specific settings.
+
+**Exit.** Record the review, the result against every requirement and the recommendation for the regional layer. Stop for owner review. No reserved seeds, game launch, general freeze or 1E work.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Codex · Confirmation and cost
@@ -449,7 +470,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - [Reviewed 1D](docs/atmosphere/1d-terrain-ocean.md#review--25-december-2026--claude-code) (`4d44f5a`), then scored the unchanged `f7d5c31` prescription once with [run_1r.py](tools/atmosphere/run_1r.py) (`2621f1b`).
 - Entry check: no open PRs or listed Actions runs. The owner started 1R with the 1D review findings recorded but unfixed (offshore wrong-sign areas, untested lee shelter, record-keeping gaps).
 - Passed 8 of 10 requirements. Failed 1C non-regression (three winds) and the Arabian Sea lower force bearing. All 42 M5 arrays and 10 output hashes matched.
-- Summer wind agreement is largely prescribed, so it is not evidence of a working mechanism. No tuning, freeze, reserved inputs, development worlds or game launch. Wait for the owner.
+- Summer wind agreement is largely prescribed, so it is not evidence of a working mechanism. No tuning, freeze, reserved inputs, development worlds or game launch.
+
+**1R to 1R-2 handoff / 25 December 2026 / Claude Code to Antigravity**
+- The owner reviewed the 1R result and assigned [1R-2](#atmosphere-1r-2) to Antigravity for an independent view. Form your own diagnosis before reading the proposals there.
+- Run `python3 -m tools.atmosphere.run_1r` to reproduce 1R. It overwrites `.local/atmosphere/1r/`, so write 1R-2 output to its own folder.
+- 1D and 1R failures stay open by owner decision. 1E stays blocked.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
