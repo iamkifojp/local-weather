@@ -8,7 +8,9 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **Current status (20 December 2026):** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Also complete:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-completed) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed](#review-11i1) and [corrected](#fixes-11i1). [11i-2 reviewed and fixed](#review-11i2). **[11j audit](#audit-11j) [reviewed](#review-11j) and [corrected](#fixes-11j)**, with [Gates G and H approved](#gate-h-storms). [Live checks originally deferred](#deferred-confirmation), now [partly complete](#deferred-live-4d8d81e), with [one test failure accepted](#passage-accepted). **Filter support:** [Rim Embark and Landing Tile Filter built and checked in game](#filters-built), [reviewed by Antigravity](#review-filters) and [corrected](#fixes-filters). More filter mods [wait for player requests](#filters-on-request). Next is [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is planned. **Next is [1A · Antigravity](#atmosphere-1a)**, awaiting the owner's launch. [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+
+> **Historical status (20 December 2026)** Tasks 01–09, [Task 10 (Wind)](#task-10--regional-wind-completed), and [Task 12 (Forecast & Weather Tab)](#task-12--landing-forecast-rain-estimates-and-weather-tab-completed) are complete. **Also complete:** [Task 11 · Storms and temperature incidents](#task-11--storms-and-temperature-incidents-completed) — [11d and Gate C accepted](#gate-c-approved), [11e measured](#measured-11e), [11f reviewed](#review-11f), [Gate D approved](#gate-d-storms), 11g-1 reviewed and revised, [catch-up checks passed](#catch-up-before-11g2), [11g-2 measured](#typhoons-11g2) and [Gate E approved](#gate-e-storms), [reviewed by Antigravity](#review-11g2), [fixed](#fixes-11g2), [11g-3 measured](#hazards-11g3), [reviewed](#review-11g3), [fixes accepted](#close-11g3) (now [1–10 typhoon tornadoes](#typhoon-count-11g3), closed by the owner), [11h whiskers settled & tuning frozen at `8abd203`](#freeze-11h), and [11h held-out runs](#confirm-11h) with [five review corrections recorded](#fixes-11h). [Gate F approved](#gate-f-storms). [Wildlife filter added](#wildlife-temperature). [11i-1 reviewed](#review-11i1) and [corrected](#fixes-11i1). [11i-2 reviewed and fixed](#review-11i2). **[11j audit](#audit-11j) [reviewed](#review-11j) and [corrected](#fixes-11j)**, with [Gates G and H approved](#gate-h-storms). [Live checks originally deferred](#deferred-confirmation), now [partly complete](#deferred-live-4d8d81e), with [one test failure accepted](#passage-accepted). **Filter support:** [Rim Embark and Landing Tile Filter built and checked in game](#filters-built), [reviewed by Antigravity](#review-filters) and [corrected](#fixes-filters). More filter mods [wait for player requests](#filters-on-request). Next is [Task 13 · Translation and final release](#task-13--translation-and-final-release-pending).
 
 ### Core specification (§1–§9)
 - [1. Ownership and scope](#1-ownership-and-scope)
@@ -117,7 +119,92 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 
 ## 5. Delivery sequence
 
-**After 1.1.0 · 21 December 2026.** [Standalone is on hold](#standalone-hold). Planetsmith remains required. The owner cleared 1.1.x polish on 25 December 2026. The [consolidated atmosphere proposal](docs/DYNAMIC_WIND_PROPOSAL.md) is ready for review. Offline experiments and implementation remain unscheduled.
+<a id="atmosphere-phase-1"></a>
+### Phase 1 · Offline atmospheric research
+
+**Owner direction · 25 December 2026.** Establish a basic wind model on Planetsmith worlds, then evaluate the same model on Real Earth. The [design proposal](docs/DYNAMIC_WIND_PROPOSAL.md) explains the five layers and three heights. This section governs assignments and sequencing. Phase 1 covers planetary and seasonal circulation only. Pressure and directional flow are in scope for offline research. The released 1.1 rules stay intact.
+
+**Entry check · 25 December 2026.** Tasks 01–13 through the verified 1.1.0 release, preview and design reviews through `5b2be47` have no outstanding blockers. Main matched origin, with no open PRs, listed Actions runs or head check runs. The owner cleared 1.1.x polish. Windows verification and forecasts for storms suppressed by other mods remain owner-approved carryovers. The [two-colony passage](#passage-accepted) remains an accepted test limitation. ForestRainCounts was skipped as unrelated. No earlier checks are reopened.
+
+| Stage | Default turn | Needs | Status and output |
+|---|---|---|---|
+| [1A](#atmosphere-1a) | Antigravity | Entry check | Ready, unstarted · reproducible Planetsmith baseline |
+| [1B](#atmosphere-1b) | Codex | 1A | Waiting · offline Real Earth reader and input comparison |
+| [1C](#atmosphere-1c) | Claude Code | 1B | Waiting · unchanged Earth run, reference maps and errors |
+| [1D](#atmosphere-1d) | Antigravity | 1C | Waiting · terrain and ocean experiments, frozen candidate |
+| [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
+
+#### Working agreement and evidence
+
+- Use `main`, one writer and a fresh session on rotation. At every transition check earlier work against §5, code, Git and available PRs/checks. Report blockers and status-only items separately. Wait for owner approval on open gate items before edits. Review the previous diff against its exit criteria. Follow AGENTS.md for scoped fixes and substitutions.
+- Keep reproducible offline tools under `tools/atmosphere/`, concise evidence and commands under `docs/atmosphere/`, and generated data, maps and timings under ignored `.local/atmosphere/<stage>/`. Keep reference checkouts and installed mods read-only. No runtime patches, game launches, new world generation, full suites or release work. Use existing exports. Follow the project calibration policy if inputs prove insufficient.
+- **Input contract.** A reader supplies source and world ID, tile ID, longitude and latitude in degrees, land/water mask, elevation in metres, seasonal temperatures in °C and available climate fields. Document hemisphere conventions, native units, conversions, sentinels and whether each field is supplied, estimated or unavailable. Keep provider-specific code outside the wind calculation.
+- **Output contract.** For a world, configuration, date and location return relative pressure, eastward and northward wind components at surface, lower and upper heights, speed and source bearing. Label relative units. Direction is undefined in calm air. Include grid, date, source, model revision and settings in the run manifest. A second reader must work without changing the calculation.
+- Record input hashes, exact commands and environment, parameters, output locations, measurements, failures, skips and limitations. Compare like dates, masks and grids. State tolerances and reference regions before measuring. Document negative results. At handoff update this table, append a dated 3–5 line note in §9, record passed implementation milestones in CHANGELOG.md and commit scoped work. Follow repository push rules.
+
+<a id="atmosphere-1a"></a>
+#### 1A · Antigravity · Basic pressure and wind
+
+**Start here.** Review the planning diff and [three-height experiment](docs/DYNAMIC_WIND_PROPOSAL.md#three-heights-for-the-offline-experiments). Inspect the full-world header and the export conventions before interpreting temperature, elevation, ocean or missing values. Start with `.local/11g-typhoon/full-local-weather-11-dev.tsv` (590,492 tiles). Its `earth30` and `earth40` siblings are procedural variants. Reserve **all** `parity-beta` variants, including `warm4`, for 1E. Exclude spot summaries and partial worlds from tuning.
+
+1. Inventory the tile columns and north/south storm-track headers. Recover prevailing direction using Planetsmith's WindModel convention. Derive the baseline from belt position, land/sea temperature contrasts and elevation. Document absent monsoon strength and coastal anomaly. Do not infer a wind vector from the `east` column alone.
+2. Specify the equations, signs, grid resolution, seasonal interpolation and drag. Start with a smooth pressure field and a damped response to its gradient and planetary rotation. Check that the imposed belts do not enter twice. Handle the equator, poles and longitude wrap explicitly. Leave detailed ridge deflection and current warmth for 1D.
+3. Sample four evenly spaced dates in a 60-day year, identifying hemisphere and seasonal phase. Compare a shared-flow control with three related height fields. Produce matched still maps of terrain, land/sea temperature, prevailing flow, pressure and wind, plus a small table of representative coastal, inland, mountain and ocean samples.
+
+**Exit.** Reproducible command and manifest, unique tile counts and missing-data summary, finite pressure and vector components on every valid sample, no unexplained seam jumps or reversals, and wind direction compared with prevailing belts in both hemispheres. Explain seasonal changes, calm cases and differences between heights. Freeze the revision and configuration for 1B–1C. No Real Earth fitting, travelling fronts or cyclone work.
+
+<a id="atmosphere-1b"></a>
+#### 1B · Codex · Real Earth input adapter
+
+Review the frozen baseline. Read the installed [Real Earth (Worldbuilder) preset](docs/DYNAMIC_WIND_PROPOSAL.md#real-earth-worldbuilder-compatibility) offline. Inspect its generator and licences. Decode terrain, seasonal and daily amplitudes using documented units. Confirm coordinate orientation and tile indexing against known land, sea and mountain locations. Equal tile counts alone are insufficient.
+
+Map the fields into the 1A contract. Specify estimates for missing wind belts and storm-track inputs, with uncertainty. Keep measured climate separate from predictors used to score the model. Treat latitude-based ocean air temperature as a proxy. Do not apply another daily temperature multiplier or copy third-party datasets into Git.
+
+**Exit.** Reconcile all 590,492 tile IDs and array lengths, report valid and missing counts per field, show coordinate spot checks and supply a reproducible conversion command and provenance table. Confirm that 1A's equations and settings are unchanged. Flag any unresolved alignment or required input gap before 1C.
+
+<a id="atmosphere-1c"></a>
+#### 1C · Claude Code · Earth comparison
+
+Run the frozen 1A calculation on 1B inputs before tuning. Align the four seasonal samples with independent seasonal observations. Record dataset, years, geographic coverage, height or pressure level and averaging method. Identify unmatched heights explicitly. Use common map scales, direction conventions and masks.
+
+Begin with Japan's summer and winter winds. Include Indian monsoon reversal, midlatitude westerlies, tropical trades and southern hemisphere controls. Tabulate regional direction error using the shortest angular distance, calm exclusions and seasonal changes. Compare pressure patterns and relative speeds where units allow. Contrast the shared-flow control with all three heights.
+
+**Exit.** Deliver paired model/reference maps, regional error table, input limitations and an explanation of where each height helps or fails. Separate reader errors from model errors. Preserve the unchanged run for 1D. No Japan-specific tuning.
+
+<a id="atmosphere-1d"></a>
+#### 1D · Antigravity · Mountains and ocean warmth
+
+Review 1C discrepancies. Compare four configurations on identical Earth and development-world inputs, with both effects off, terrain only, ocean warmth only and both together. Distinguish broad ridge deflection and shelter from colony-scale winds. Check windward and leeward samples in Taiwan, the Rockies and New Zealand.
+
+Compare a persistent offshore thermal influence with independent sea-surface temperatures near Japan, the North Atlantic, California and the Atacama. Use geography and circulation to infer warm and cool routes. Avoid counting Planetsmith's existing coastal adjustments twice. Leave deep-ocean simulation and cyclone tracks outside this stage.
+
+**Exit.** Show maps and regional changes relative to 1C and 1A, including regressions and controls. Explain which effects to keep, revise or drop. Freeze a candidate, comparison measures and acceptance tolerances before opening the reserved seed family.
+
+<a id="atmosphere-1e"></a>
+#### 1E · Codex · Confirmation and cost
+
+Compare the original and frozen candidate on the reserved full `parity-beta` family, reporting variants as related cases. Apply the predeclared 1D criteria. Do not tune on confirmation results. Check repeated queries, reversed tile order, switching worlds and seasonal wrap. Compare numeric outputs within declared tolerances and isolate any differences.
+
+Measure cold preparation, warmed sample cost, memory, allocations and batch cost for representative landing queries. Record machine, sample count, median and tail timings. Separate input decoding, calculation and rendering. Estimate the cost for the 20-year outlook with explicit assumptions. Actual steered-track timing belongs to Phase 3. The proposed 50 ms is unverified.
+
+**Exit and Gate A.** Provide a reproducible comparison, cost table, unresolved risks and recommendation for each height and geographical effect. Present the owner with seasonal maps, Earth errors and reserved-world results. Record approval, requested revision or deferral before planning Phase 2 in detail.
+
+<a id="atmosphere-roadmap"></a>
+### Phases 2–6 · Roadmap only
+
+These assignments preserve the agreed rotation. Each phase needs a detailed plan and earlier-phase check before work begins.
+
+| Phase | Stages in order | Owner gate |
+|---|---|---|
+| 2 · Everyday weather | **2A Claude Code** cloud development and signs · **2B Antigravity** pressure systems, air masses and fronts · **2C Codex** temperature advection, moisture and precipitation · **2D Claude Code** ten-day sequences and educational HUD mockups · **2E Antigravity** visual and geographical review | B · Variety, coherence and readability |
+| 3 · Tropical systems | **3A Codex** wind-steered tracks and ocean interaction · **3B Claude Code** circulation, eye and post-tropical decay · **3C Antigravity** 20-year tracks and Earth comparison · **3D Codex** passage timing, rain, floods and performance | C · Storm behaviour and cost |
+| 4 · RimWorld integration | **4A Claude Code** runtime field and interfaces · **4B Antigravity** regional and local winds · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
+| 5 · Player experience | **5A Claude Code** HUD, tooltips and field guide · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
+| 6 · Compatibility and release | **6A Codex** save tags, migration, fallback and API · **6B Claude Code** settings, upgrade UI and localization · **6C Antigravity** calibration across worlds · **6D Codex** performance, compatibility and release verification · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
+
+Live Real Earth compatibility, weather technology, modded turbines and [standalone](#standalone-hold) remain separate decisions. Planetsmith stays required.
+
+### 1.1 release history
 
 Each row is a handoff unit. Complete prerequisites and record evidence before starting dependent work. Initial status for every task is **open**.
 
@@ -5348,7 +5435,12 @@ One owner-approved windowed rerun per failure, seed 5122, RimWorld 1.7.5041 rev1
 [Consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) replaces the separate brief and reviews at `ffa3627`, `3a637c3` and `1f942b3`. The owner selected five layers, controlled hybrid weather, educational cloud cues and three atmospheric heights for offline comparison.
 The owner cleared 1.1.x polish. Windows verification and forecasts for storms suppressed by other mods remain carried forward. Planetsmith stays required and standalone remains on hold.
 Checked the installed Real Earth (Worldbuilder) preset, climate files and assembly against Planetsmith 2.3.1 and Local Weather 1.1. Its saved terrain bypasses Planetsmith generation. Live compatibility remains untested.
-Documentation only. Checked local Markdown links and staged whitespace. No build, regression tests or game launch. The owner chose the [order for demonstration A](docs/DYNAMIC_WIND_PROPOSAL.md#demonstration-a-in-order) on 25 December 2026. Build and review the basic wind model on Planetsmith exports first, compare the same model with Real Earth offline, then check changes on reserved procedural worlds. Scheduling and live adapter support remain separate decisions.
+Documentation only. Checked local Markdown links and staged whitespace. No build, regression tests or game launch. The owner chose the [order for demonstration A](docs/DYNAMIC_WIND_PROPOSAL.md#demonstration-a-in-order) on 25 December 2026. Build and review the basic wind model on Planetsmith exports first, compare the same model with Real Earth offline, then check changes on reserved procedural worlds. Live adapter support remains a separate decision.
+
+**Phase 1 planning handoff · 25 December 2026 · Codex**
+- Formalized [1A–1E](#atmosphere-phase-1) and preserved the remaining assignments at roadmap level. The proposal points to §5 for ownership.
+- Checked Markdown links, stage assignments and staged whitespace. Documentation only. No build, gameplay checks or offline runs.
+- Next is [1A with Antigravity](#atmosphere-1a) on the owner's launch. Start with the 11-dev family and keep parity-beta reserved for Codex in 1E.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
