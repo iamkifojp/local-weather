@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) awaits owner review after no candidate passed. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. Claude Code takes [1R-4](#atmosphere-1r-4) next, starting with diagnosis. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -130,8 +130,9 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1D](#atmosphere-1d) | Antigravity | 1M | **Owner authorized 1R with 1D unresolved** · [results](docs/atmosphere/1d-terrain-ocean.md), [gradient diagnosis](docs/atmosphere/1d-arabian-gradient.md), [heating reach](docs/atmosphere/1d-heating-reach.md), best 48.85° vs 45°, no freeze |
 | [1R](#atmosphere-1r) | Codex | 1D | **Reviewed by the owner, 25 December 2026** · [prescribed Earth system](docs/atmosphere/1r-regional.md#results--25-december-2026--claude-code-substituting-for-codex), 8 of 10 requirements, no freeze |
 | [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner-accepted, 25 December 2026** (reviewed by Codex) · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
-| [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | **Owner review pending, 25 December 2026** · [six candidates](docs/atmosphere/1r3-regional.md#results-and-recommendation), no freeze |
-| [1E](#atmosphere-1e) | Codex | 1R-3 and a general candidate | Blocked · no frozen confirmation candidate |
+| [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | **Owner authorized 1R-4 with 1R-3 unresolved, 25 December 2026** · [six candidates](docs/atmosphere/1r3-regional.md#results-and-recommendation), no freeze |
+| [1R-4](#atmosphere-1r-4) | Claude Code | 1R-3 | Ready · review and diagnose 1R-3 before testing regional pressure corrections |
+| [1E](#atmosphere-1e) | Codex | 1R-4 and a general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
 
@@ -268,7 +269,34 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Exit.** Record the `1R-2` review, full `1R-3` candidate table, paired Earth and dev-world maps, and freeze recommendation. Stop for owner review. No reserved seeds, game launch, or `1E` work.
 
-**Result · 25 December 2026.** The [registered ladder](docs/atmosphere/1r3-regional.md#results-and-recommendation) at `fd12ddd` produced no passing candidate. G3 and G5 cleared the South Asian wind checks but lost 0.1215 and 0.1004 in JJA and SON pressure correlation respectively against the 0.02 limit. All six preserved 1C wind agreements and passed all dev checks. Keep M5 provisional pending owner review.
+**Result · 25 December 2026.** The [registered ladder](docs/atmosphere/1r3-regional.md#results-and-recommendation) at `fd12ddd` produced no passing candidate. G3 and G5 cleared the South Asian wind checks but lost 0.1215 and 0.1004 in JJA and SON pressure correlation respectively against the 0.02 limit. All six preserved 1C wind agreements and passed all dev checks. M5 remains provisional.
+
+<a id="atmosphere-1r-4"></a>
+#### 1R-4 · Claude Code · Separate planetary and regional pressure
+
+**Owner decision · 25 December 2026.** Proceed with the [1R-3 failures](docs/atmosphere/1r3-regional.md#results-and-recommendation) recorded. G0, G1, G2 and G4 missed South Asian wind targets. G3 and G5 missed seasonal pressure correlation. Keep the 1M limits, provisional M5 and 1D/1R carryovers. No candidate is frozen for 1E.
+
+**Review and diagnose first.** Claude Code reviews `git diff 6af4781..1e6ddc4` against the [registered protocol](docs/atmosphere/1r3-regional.md#protocol-registered-before-scoring), results and paired maps. Check the phase gate and report any new findings. Use the saved evidence under `.local/atmosphere/1r3/`. The CSVs contain summaries, so reconstruct missing fields only as needed from the unchanged registered equations and inputs. Check reconstructed scores against the saved summaries. Preserve earlier outputs and keep new work under `.local/atmosphere/1r4/`.
+
+1. Locate the JJA and SON pressure losses. Compare 1C, G0 and G3 against ERA5 across all four seasons by latitude band and land/ocean. Separate the zonal mean from deviations within each latitude on matched masks. Quantify which component accounts for the error, using area-weighted squared errors and the original global correlations. Use G4 versus G5 to isolate the reference change with momentum active.
+2. Trace the Arabian Sea summer pressure gradient and 850 hPa wind through the original, observed-land, observed-ocean and all-observed temperature inputs. Compare whole, southern and northern force vectors, regional direction and moving area within 45°. Explain why G3 passes at 41.03° with only 44.8% coverage, yet reaches 168.91° error with observed land. Distinguish measured causes from hypotheses.
+3. Compare the Arabia–India low, southern Indian Ocean high and intervening gradients with [1R-2](docs/atmosphere/1r2-regional.md). Its no-push case retains currents and upwelling. Use it as a spatial reference only.
+
+**Diagnosis exit.** Commit the review, evidence, commands and conclusions in `docs/atmosphere/1r4-diagnosis.md` before implementing or scoring H candidates. State whether the evidence supports preserving latitude means and where the pressure error originates. Record uncertainty if the diagnosis is inconclusive.
+
+**Candidate tests after diagnosis.** Keep M5 as the planetary background. Add a separate regional pressure correction before solving winds. Keep all earlier modules unchanged. Use new `tools/atmosphere/regional_1r4.py` and `tools/atmosphere/run_1r4.py`. No Earth-specific triggers, G1 shallow adjustment, G2 drag changes, upstream momentum, ocean prescriptions or local weather feedback.
+
+| ID | Change from frozen M5 |
+|---|---|
+| H0 | Unchanged control. Verify the frozen arrays. |
+| H1 | Apply only the 1R-3 regional temperature reference change, expressed as a pressure difference from M5. |
+| H2 | Remove each latitude's mean from the H1 correction to preserve planetary pressure. |
+| H3 | Activate the regional correction using seasonal continental heating and surrounding land–sea thermal contrast, without the H2 constraint. |
+| H4 | Apply H2's mean removal to the H3 correction after activation. |
+
+**Pre-registration and exit.** Commit exact equations, masks, scales, activation, vertical propagation, mean-preservation checks, tolerances, selection order and runner in code and `docs/atmosphere/1r4-regional.md` before scoring once. Verify the intended mean constraint at each affected height. Retain [1R-3's Earth and dev gates](#atmosphere-1r-3), dates, calm rules and diagnostics. Show observed-temperature controls and spatial coverage beside the 1B results for every candidate. Report transfer limitations even if a candidate passes. No post-score tuning.
+
+Deliver a full candidate table, pressure decomposition, paired seasonal Earth and dev maps, and a freeze recommendation. Stop for owner review. No reserved seeds, game launch, runtime changes or 1E work.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Codex · Confirmation and cost
@@ -532,6 +560,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Registered `regional_1r3.py`, `run_1r3.py` and [protocol](docs/atmosphere/1r3-regional.md) at `fd12ddd`. Ran `python3 -m tools.atmosphere.run_1r3` once. Verified 42 M5 arrays and 59 code/output hashes, including 18 seasonal maps in `.local/atmosphere/1r3/maps/`.
 - G3 and G5 passed South Asia but failed pressure correlation. G0, G1, G2 and G4 failed South Asia. No freeze, tuning, reserved seeds, ocean work, game launch or 1E.
 - Stop for owner review. A latitude-mean-preserving pressure change remains an untested proposal.
+
+**1R-3 to 1R-4 handoff / 25 December 2026 / Codex to Claude Code**
+- Owner authorized [1R-4](#atmosphere-1r-4) with the 1R-3 wind and pressure misses recorded. No new blockers, open PRs or listed remote checks. All 59 code/output hashes matched.
+- Review `6af4781..1e6ddc4` and the 1R-3 maps. Diagnose pressure loss and temperature sensitivity, then commit the diagnosis before implementing H0–H4.
+- Pre-register the ladder separately before scoring. This handoff changes the plan only. M5 stays provisional, ocean work deferred and 1E blocked.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
