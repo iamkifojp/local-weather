@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · Offline research
+
+- 25 December 2026 · [Stage 1A](docs/atmosphere/1a-planetsmith-baseline.md) established a three-height wind and pressure baseline for Planetsmith exports. Review fixed polar sampling, added a check for jumps across the date line and separated calm air from zero turning on the maps. Eight targeted tests passed and all 7,776 seam comparisons passed across three development worlds. Gameplay is unchanged.
+
 ## 1.1.0 — [published on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905) on 21 December 2026
 
 - 25 December 2026 · **Changed:** Updated the Steam Workshop preview image (`Mod/About/Preview.png`, 725,122 bytes, SHA-256 `66b9433e5e89b7b0b4d8508b701a2c8c83da1ed1c38e6c7bac681adeaed89254`) from revision `9882747` with no code or gameplay changes (`modVersion` remains `1.1.0`). **Verified:** Clean `Release` build (0 warnings, 0 errors), 40 allowlisted files (1,433,675 bytes), 13 valid XML files, Steam Workshop API (`visibility: 0`, `time_updated: 1798131975`, manifest `6281723889918204610`, `file_size: 1590948`), and restored `RimWorld.app/Mods/PlanetsmithLocalWeather` to `Mod/`.
