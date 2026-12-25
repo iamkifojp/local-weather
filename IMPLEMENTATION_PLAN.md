@@ -117,7 +117,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 
 ## 5. Delivery sequence
 
-**After 1.1.0 · 21 December 2026.** [Standalone is on hold](#standalone-hold). Planetsmith remains required. The owner cleared 1.1.x polish on 25 December 2026. A [shared wind foundation](docs/DYNAMIC_WIND_PROPOSAL.md#addendum-wind-foundation) is under discussion and not scheduled.
+**After 1.1.0 · 21 December 2026.** [Standalone is on hold](#standalone-hold). Planetsmith remains required. The owner cleared 1.1.x polish on 25 December 2026. The [shared wind foundation and review](docs/DYNAMIC_WIND_PROPOSAL.md#addendum-antigravity-review) is under discussion and not scheduled.
 
 Each row is a handoff unit. Complete prerequisites and record evidence before starting dependent work. Initial status for every task is **open**.
 
@@ -5352,6 +5352,10 @@ Documentation only. Checked local links and staged whitespace. No gameplay chang
 - **Owner decision:** 1.1.x polish is cleared and no longer blocks new feature work. Windows verification and forecasts for storms suppressed by other weather mods remain unfinished and are carried forward.
 - **Next:** Antigravity reviews the addendum and its six questions, then a final check and joint discussion. No implementation is scheduled or approved.
 - Documentation only. No build, tests or game launch.
+
+**Review · 25 December 2026 · Antigravity.** Added [review and owner direction](docs/DYNAMIC_WIND_PROPOSAL.md#addendum-antigravity-review) below Claude's addendum, answering Claude's six questions and recording owner decisions (own weather layer for ocean currents and mountain wind effects, stronger daily colony presence, simple local clouds for low-tech forecasting, directional wind turbines with moderate crosswind penalty and opt-out toggle, dying typhoons transitioning into lingering rainstorms, full planet first, opt-in upgrade for existing saves, synoptic chart and HUD barometer behind weather tech).
+- **Next:** Codex performs the final review and summary for joint decision before any work is scheduled.
+- Documentation only. No build, tests, or game launch.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
