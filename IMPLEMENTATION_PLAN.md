@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is complete and found that the model misses monsoon reversals. **Next is [1D · Antigravity](#atmosphere-1d)**, after the owner decides where the monsoon fix belongs. [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is complete and found that the model misses monsoon reversals. **Next is [1M · Codex](#atmosphere-1m)**, a monsoon stage added before 1D, awaiting the owner’s launch. [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -125,8 +125,9 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 |---|---|---|---|
 | [1A](#atmosphere-1a) | Antigravity | Entry check | **Reviewed and complete, 25 December 2026** · frozen `1a-baseline-v1` ([evidence](docs/atmosphere/1a-planetsmith-baseline.md)) |
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
-| [1C](#atmosphere-1c) | Claude Code | 1B | **Complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) · monsoon failure needs an owner decision |
-| [1D](#atmosphere-1d) | Antigravity | 1C | Waiting for the monsoon decision and 1C review · terrain and ocean experiments, frozen candidate |
+| [1C](#atmosphere-1c) | Claude Code | 1B | **Complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
+| [1M](#atmosphere-1m) | Codex | 1C | Ready, unstarted · monsoon experiments and a pass or fail against fixed marks |
+| [1D](#atmosphere-1d) | Antigravity | 1M | Waiting · terrain and ocean experiments, frozen candidate |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
 
 #### Working agreement and evidence
@@ -166,14 +167,36 @@ Begin with Japan's summer and winter winds. Include Indian monsoon reversal, mid
 
 **Exit.** Deliver paired model/reference maps, regional error table, input limitations and an explanation of where each height helps or fails. Separate reader errors from model errors. Preserve the unchanged run for 1D. No Japan-specific tuning.
 
+<a id="atmosphere-1m"></a>
+#### 1M · Codex · Monsoon
+
+**Owner decision · 25 December 2026.** Fix the monsoon in its own stage before 1D, so mountains and ocean warmth are not measured on reversed winds. 1D and 1E keep their labels and turns. Codex takes 1M so that no tool has two stages in a row.
+
+Review the [1C evidence](docs/atmosphere/1c-earth-comparison.md#why-the-monsoon-fails). Over northwest India in June–August, the fixed high-pressure belt nearly cancels summer heating. Test three causes, one at a time, on identical inputs:
+
+1. Pressure belts that shift or weaken over heated and cooled land.
+2. Bent belts for Earth, replacing 1B's straight estimate. Derive them from geography or Planetsmith's own rule, never from ERA5 winds.
+3. Stronger or less smoothed land heating.
+
+Then try at most one combination. Commit the settings to be tried before scoring them. Use one global rule with no region-specific settings. Leave `model.py` and `contract.py` untouched and put new equations in a separate module, so `1a-baseline-v1` and the 1C run stay reproducible. Surface turning and tropical upper winds are reported here, not tuned. Leave terrain deflection, ocean currents and rainfall outside this stage.
+
+**Pass marks.** Use 1C's protocol, dates and calm rules. Pass or fail is judged on 1B inputs. Report observed temperatures beside them to separate input error.
+
+- Arabian Sea and India in June–August: surface and 850 hPa winds within 45° of ERA5, and at least 90° of surface turning between summer and winter.
+- No region and date that agreed in 1C stops agreeing or worsens by more than 10°. No seasonal pressure correlation falls by more than 0.02.
+- West Africa (−15 to 10°E, 5 to 15°N) and Northern Australia are check regions. Do not adjust settings to suit them. If they miss their seasonal reversal, report the fix as regional rather than general.
+- On 11-dev, `earth30` and `earth40`: finite winds, no flagged seams, and prevailing-belt error no more than 10° worse than 1A. Map where monsoons appear and explain them from the geography.
+
+**Exit.** Deliver a table of every candidate against the marks, including failures, with paired summer and winter maps for South Asia, East Asia and one Planetsmith world. Freeze the simplest passing candidate for 1D. If none passes, stop and give the owner the closest result with the choice to proceed, revise or accept the limitation. Keep `parity-beta` closed.
+
 <a id="atmosphere-1d"></a>
 #### 1D · Antigravity · Mountains and ocean warmth
 
-Review 1C discrepancies. Compare four configurations on identical Earth and development-world inputs, with both effects off, terrain only, ocean warmth only and both together. Distinguish broad ridge deflection and shelter from colony-scale winds. Check windward and leeward samples in Taiwan, the Rockies and New Zealand.
+Review 1M and the remaining 1C discrepancies. Start from 1M's frozen candidate. Compare four configurations on identical Earth and development-world inputs, with both effects off, terrain only, ocean warmth only and both together. Distinguish broad ridge deflection and shelter from colony-scale winds. Check windward and leeward samples in Taiwan, the Rockies and New Zealand.
 
 Compare a persistent offshore thermal influence with independent sea-surface temperatures near Japan, the North Atlantic, California and the Atacama. Use geography and circulation to infer warm and cool routes. Avoid counting Planetsmith's existing coastal adjustments twice. Leave deep-ocean simulation and cyclone tracks outside this stage.
 
-**Exit.** Show maps and regional changes relative to 1C and 1A, including regressions and controls. Explain which effects to keep, revise or drop. Freeze a candidate, comparison measures and acceptance tolerances before opening the reserved seed family.
+**Exit.** Show maps and regional changes relative to 1M, 1C and 1A, including regressions and controls. Explain which effects to keep, revise or drop. Freeze a candidate, comparison measures and acceptance tolerances before opening the reserved seed family.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Codex · Confirmation and cost
@@ -360,6 +383,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Westerlies and trades agree at 850 hPa. Surface trades are 22–45° off. Japan's winter works broadly, but its surface wind turns 53° between seasons against 128° observed. Summer winds over the Arabian Sea and India are reversed, even with observed temperatures.
 - Fixed pressure belts nearly cancel seasonal land heating. The remedy is untested, and so is 1B's straight-belt estimate. **Owner decision before 1D:** put monsoon work inside 1D or give it its own stage. Surface turning is also too strong, and tropical upper winds are often reversed.
 - `python3 -m unittest tools.atmosphere.test_run_1c` passed 3/3 and all ERA5 reader checks passed. 1A model unchanged. No tuning, game launch or reserved worlds.
+- **Decided by the owner, 25 December 2026:** the monsoon gets its own stage, [1M · Codex](#atmosphere-1m), before 1D. It starts on owner launch.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
