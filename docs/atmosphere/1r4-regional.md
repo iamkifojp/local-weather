@@ -34,3 +34,92 @@ Run `python3 -m tools.atmosphere.run_1r4` once from the repository root with the
 - **Selection.** Lowest passing tier on 1B, then smallest Arabian Sea JJA 850 hPa error, then candidate ID. Recommend a freeze only if the selected candidate also holds on the daily-free input. H5 was designed after seeing Earth scores, and any pass must say so.
 - **Reported beside the gates.** Arabian Sea errors and coverage for the whole box and both halves split at 15°N, agreements lost against M5 and 1C on the same input across 13 regions, 30°S–30°N pressure correlation, pressure split into latitude means and deviations, and the 1R-3 diagnostics. Maps pair days 20 and 50 for South Asia, East Asia and 11-dev.
 - **If nothing holds on both land inputs,** recommend against further heating-reference changes and propose one belt-movement test without running it. No tuning after scoring. No reserved seeds, game launch or 1E work.
+
+## Results and recommendation
+
+**25 December 2026 · No candidate passes and none is recommended for a freeze.** Scored once at `811191e` with no later change to settings. H1, H3, H4 and H5 meet the South Asian marks on 1B. Each fails another gate, and every one fails South Asia on the daily-free input. So does M5, whose Arabian Sea summer wind is then fully reversed.
+
+### Gates on 1B
+
+JJA errors in degrees, surface / 850 hPa. Δr is the smallest seasonal pressure correlation change from 1C. Belt Δ is the worst surface / lower change against 1A over 12 dev world–date pairs, limit 10°. All runs were finite and seam-free.
+
+| ID | Arabian Sea | India and Bay | South Asia | Min Δr | 1C agreements worsened beyond tolerance | Belt Δ | Result |
+|---|---:|---:|---|---:|---|---:|---|
+| H0 | 36.65 / 48.85 | 31.33 / 32.51 | Fail | +0.0080 | None | 6.70 / 8.86 | Fail |
+| H1 | 26.31 / 31.83 | 23.28 / 20.32 | Pass | −0.1215 | India 250 hPa JJA, 14.7 to 26.5° | 3.20 / 0.57 | Fail |
+| H2 | 34.88 / 54.35 | 25.48 / 19.04 | Fail | +0.0152 | None | 6.03 / 8.05 | Fail |
+| H3 | 23.64 / 29.25 | 22.75 / 21.22 | Pass | −0.0135 | India 250 hPa JJA, 14.7 to 42.7°. Japan 250 hPa JJA, 4.4 to 16.2° | 4.71 / **10.06** | Fail |
+| H4 | 26.13 / 34.93 | 24.19 / 21.84 | Pass | −0.0122 | India 250 hPa JJA, 14.7 to 27.6°. Japan 250 hPa JJA, 4.4 to 15.4° | 5.57 / **10.23** | Fail |
+| H5 | 26.31 / 31.83 | 23.28 / 20.32 | Pass | −0.0311 | India 250 hPa JJA, 14.7 to 26.5° | 6.49 / 4.98 | Fail |
+
+H3 and H4 pass the pressure limit. Their belt misses are both on 11-dev, day 20, where M5 already uses 8.83° of the 10° allowance.
+
+### Arabian Sea at 850 hPa on every input
+
+Each cell gives whole-box error and coverage within 45°. South Asian marks passed in bold.
+
+| ID | 1B | Daily-free land | ERA5 land | ERA5 ocean | ERA5 everywhere |
+|---|---:|---:|---:|---:|---:|
+| H0 | 48.8°, 40% | 178.8°, 0% | 167.6°, 0% | **30.9°, 52%** | 143.4°, 0% |
+| H1 | **31.8°, 57%** | 177.4°, 0% | 165.5°, 0% | **28.0°, 59%** | 142.5°, 0% |
+| H2 | 54.4°, 33% | 173.8°, 0% | 172.7°, 0% | **33.8°, 42%** | 155.1°, 0% |
+| H3 | **29.3°, 59%** | 61.1°, 28% | 124.0°, 0% | **26.9°, 62%** | 90.3°, 7% |
+| H4 | **34.9°, 47%** | 127.7°, 19% | 141.4°, 0% | **30.1°, 57%** | 117.2°, 5% |
+| H5 | **31.8°, 57%** | 177.4°, 0% | 165.5°, 0% | **28.0°, 59%** | 142.5°, 0% |
+
+Errors in the southern / northern halves:
+
+| ID | 1B | Daily-free land |
+|---|---:|---:|
+| H0 | 123.8 / 25.2 | 174.9 / 163.7 |
+| H1, H5 | 62.1 / 20.1 | 176.4 / 163.8 |
+| H2 | 159.6 / 23.4 | 168.4 / 172.8 |
+| H3 | 52.6 / 18.8 | 127.6 / 33.3 |
+| H4 | 79.6 / 20.7 | 168.7 / 47.1 |
+
+No candidate has a correct southern half on either land input.
+
+### Pressure, lost agreements and other diagnostics on 1B
+
+Correlations are JJA / SON. Squared error is JJA, in squared relative hPa.
+
+| ID | Global | 30°S–30°N | Latitude-mean error | Deviation error | Agreements lost against M5 | Upper trades opposed | Reversing cells, 11-dev |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| H0 | 0.698 / 0.705 | 0.749 / 0.781 | 25.57 | 12.20 | 0 | 9 | 3,933 |
+| H1 | 0.568 / 0.582 | 0.771 / 0.836 | 39.96 | 10.77 | 4 | 11 | 3,183 |
+| H2 | 0.705 / 0.711 | 0.752 / 0.802 | 25.54 | 10.77 | 1 | 10 | 3,866 |
+| H3 | 0.676 / 0.706 | 0.742 / 0.787 | 25.36 | 16.28 | 2 | 9 | 3,851 |
+| H4 | 0.677 / 0.705 | 0.724 / 0.782 | 25.71 | 16.28 | 2 | 9 | 3,786 |
+| H5 | 0.659 / 0.686 | 0.771 / 0.836 | 29.60 | 10.77 | 4 | 11 | 3,844 |
+
+"Lost" includes agreements that worsened by more than 10°. All but one are at 250 hPa. West Africa becomes opposing in DJF under H1 and H5 and in JJA under H3. With ERA5 temperatures everywhere, H3 and H4 recover Northern Australia's reversal (179°), which all other runs lose. H3 and H4 raise the JJA deviation error because they deepen land lows that are already too deep.
+
+### Predictions checked
+
+| ID | Predicted | Outcome |
+|---|---|---|
+| H1 | Fails pressure | Correct |
+| H2 | Keeps pressure, misses Arabian Sea | Correct |
+| H3, H4 | Uncertain | Pass South Asia and pressure on 1B, fail upper winds and belts |
+| H5 | Little pressure loss, part of the gain | Arabian Sea passed. Pressure loss was larger than expected and exceeds the limit |
+
+### What this shows
+
+1. **The input definition decides the monsoon.** Removing the daily swing from Earth's land temperatures takes M5 from 48.8° to 178.8°. M5's conditional acceptance in 1M rests on temperatures that Planetsmith's definition does not include.
+2. **Limiting the correction to heated land is the only version with useful robustness.** H3 moves the daily-free error from 178.8° to 61.1°. It is still a miss with 28% coverage.
+3. **Adding the shallow heating change to 250 hPa causes most of the wind losses.** Reducing it aloft is an obvious remedy for H3, but it would be tuning after scoring and would not fix the daily-free miss.
+4. **Fading the poles is not enough.** H5 removes most of H1's pressure loss but still loses 0.031 in JJA.
+
+### Recommendation
+
+- **Freeze nothing.** M5 stays the provisional planetary baseline. Do not describe its summer monsoon as validated. 1E stays blocked.
+- **Settle the input first.** Adopt the daily-free definition for Earth land before any further monsoon test. This is an owner decision because it changes 1B and requires a fresh M5 baseline under the 1C and 1M scoring.
+- **Stop changing the heating reference,** as registered. Keep H3 on record as the most robust variant.
+- **Proposed single belt test, not run.** On the daily-free input, change only M5's maximum local belt shift from 6° to 12°, the value M1 already used. This tests whether the trough can follow heated land. M5 is close to the dev belt limit, so the test may fail there, and the owner should first decide whether departing from Planetsmith's prevailing wind over heated land is a defect or the intended effect.
+- **If that fails,** consider accepting M5 for planetary winds and documenting that monsoon reversals are limited.
+
+### Handoff
+
+- Ran once with Python and NumPy versions recorded in the manifest. All 37 code and 27 output hashes match. Outputs include 18 maps in `.local/atmosphere/1r4/ladder/maps/`. Viewed H3's South Asia and 11-dev maps only.
+- H3's 1B map still shows summer winds too southerly across the western Arabian Sea at 850 hPa.
+- Not done: independent review, reserved seeds, game launch, runtime changes, belt test or input change.

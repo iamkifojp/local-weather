@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. The [1R-4 diagnosis](docs/atmosphere/1r4-diagnosis.md) (1R-4-1) is complete. Claude Code has registered H0–H5 for [1R-4-2](#atmosphere-1r-4-2). 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. The [1R-4 diagnosis](docs/atmosphere/1r4-diagnosis.md) (1R-4-1) is complete. [1R-4-2](#atmosphere-1r-4-2) scored H0–H5 with no passing candidate, and M5 loses its monsoon without the daily temperature swing. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -132,7 +132,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner-accepted, 25 December 2026** (reviewed by Codex) · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
 | [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | **Owner authorized 1R-4 with 1R-3 unresolved, 25 December 2026** · [six candidates](docs/atmosphere/1r3-regional.md#results-and-recommendation), no freeze ([reviewed by Claude Code](docs/atmosphere/1r3-regional.md#review--25-december-2026--claude-code)) |
 | [1R-4-1](#atmosphere-1r-4) | Claude Code | 1R-3 | **Diagnosis complete, 25 December 2026** · [findings, observations and predictions](docs/atmosphere/1r4-diagnosis.md) |
-| [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | [Registered](docs/atmosphere/1r4-regional.md#protocol-registered-before-scoring), scoring next |
+| [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Scored, owner review pending, 25 December 2026** · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
 | [1E](#atmosphere-1e) | Codex | 1R-4-2 and a general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
@@ -601,6 +601,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Then commit `tools/atmosphere/regional_1r4.py`, `tools/atmosphere/run_1r4.py` and `docs/atmosphere/1r4-regional.md` before scoring once into `.local/atmosphere/1r4/`. Leave earlier modules, `run_1r4_diagnosis.py` and `.local/atmosphere/1r4/diagnosis/` unchanged.
 - Nothing in H0–H5 is implemented or scored. The diagnosis script holds reusable checks and force terms. Only 1R-3's accepted misses are open. The 1M, 1D and 1R carryovers, ocean deferral and 1E block stand.
 - Stop for owner review after the results.
+
+**1R-4-2 / owner review pending / 25 December 2026 / Claude Code**
+- Owner reassigned the run from Antigravity. Registered at `811191e`, scored once. [Results](docs/atmosphere/1r4-regional.md#results-and-recommendation) in `.local/atmosphere/1r4/ladder/`.
+- H1, H3, H4 and H5 met South Asian marks on 1B, then failed pressure, 250 hPa winds or dev belts. All candidates and M5 failed South Asia on daily-free land. No freeze.
+- Owner decisions: adopt the daily-free Earth land input, and whether to run the proposed single belt test. 1E stays blocked.
+- Next: Antigravity independently reviews `1e6ddc4..HEAD`. No further candidate work before the owner decides.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
