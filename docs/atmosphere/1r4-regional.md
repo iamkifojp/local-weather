@@ -92,7 +92,31 @@ Correlations are JJA / SON. Squared error is JJA, in squared relative hPa.
 | H4 | 0.677 / 0.705 | 0.724 / 0.782 | 25.71 | 16.28 | 2 | 9 | 3,786 |
 | H5 | 0.659 / 0.686 | 0.771 / 0.836 | 29.60 | 10.77 | 4 | 11 | 3,844 |
 
-"Lost" includes agreements that worsened by more than 10°. All but one are at 250 hPa. West Africa becomes opposing in DJF under H1 and H5 and in JJA under H3. With ERA5 temperatures everywhere, H3 and H4 recover Northern Australia's reversal (179°), which all other runs lose. H3 and H4 raise the JJA deviation error because they deepen land lows that are already too deep.
+"Lost" includes agreements that worsened by more than 10°. All but one are at 250 hPa. West Africa becomes opposing in DJF under H1 and H5 and in JJA under H3. With ERA5 temperatures everywhere, H3 and H4 recover Northern Australia's reversal (179°), which all other runs lose. H3 and H4 raise the JJA deviation error by 4.1, all of it between 0° and 60°N. They deepen land lows that are mostly too deep already. Over the Sahara (10°W–30°E, 12–30°N) H3 gives −14.9 against −10.9 in H0 and −1.6 in ERA5. That box was chosen after scoring to explain the result.
+
+Force bearings are Arabian Sea JJA at 850 hPa, whole / south / north, against ERA5's 352.4 / 351.4 / 353.4°. Japan gives surface errors JJA / DJF and the seasonal turn. Siberia is the DJF anomaly (ERA5 +16.2 hPa). Ocean turning is JJA at 5–20° / 35–55°.
+
+| ID | Force bearings | Japan surface | Japan 850 hPa | Japan 250 hPa | Siberia | Ocean turning |
+|---|---:|---:|---:|---:|---:|---:|
+| H0 | 329.5 / 261.4 / 346.6 | 29.4 / 37.9 / 60.7 | 5.1 / 7.1 | 7.4 / 4.8 | +9.4 | 22.8 / 13.1 |
+| H1 | 343.9 / 320.3 / 351.4 | 27.9 / 24.5 / 75.6 | 5.5 / 4.3 | 2.9 / 8.0 | +13.6 | 23.3 / 13.2 |
+| H2 | 325.7 / 227.0 / 348.3 | 33.4 / 44.1 / 50.6 | 0.7 / 12.4 | 2.6 / 7.0 | +7.5 | 22.9 / 13.2 |
+| H3 | 346.2 / 329.0 / 352.7 | 23.5 / 37.9 / 66.6 | 12.1 / 7.1 | 16.2 / 4.8 | +9.7 | 22.7 / 13.2 |
+| H4 | 340.5 / 303.2 / 350.9 | 25.3 / 37.9 / 64.8 | 10.5 / 7.1 | 15.4 / 4.8 | +9.4 | 22.8 / 13.2 |
+| H5 | 343.9 / 320.3 / 351.4 | 27.8 / 24.6 / 75.6 | 5.7 / 4.3 | 2.9 / 8.0 | +12.4 | 23.3 / 13.3 |
+
+Surface seasonal turns in degrees for West Africa / Northern Australia. A dagger marks failure of the 1M check, which needs a 90° turn and a local summer error of at most 45°.
+
+| ID | 1B | Daily-free land | ERA5 land | ERA5 everywhere |
+|---|---:|---:|---:|---:|
+| H0 | 163.1 / 178.4 | 138.7 / 3.5† | 102.4† / 2.2† | 144.1 / 2.2† |
+| H1 | 168.1 / 178.3 | 150.9 / 5.7† | 142.3 / 3.3† | 157.5 / 6.8† |
+| H2 | 165.5 / 178.2 | 144.4 / 5.2† | 108.0 / 3.1† | 150.7 / 7.0† |
+| H3 | 167.2 / 178.1 | 150.1 / calm† | 143.0 / 5.1† | 157.7 / 178.6 |
+| H4 | 165.8 / 177.7 | 147.6 / 26.8† | 138.3 / 4.8† | 155.2 / 178.8 |
+| H5 | 168.1 / 178.3 | 150.9 / 5.7† | 142.3 / 3.3† | 157.5 / 6.8† |
+
+On daily-free land every run keeps West Africa's reversal and loses Northern Australia's.
 
 ### Predictions checked
 
@@ -107,15 +131,15 @@ Correlations are JJA / SON. Squared error is JJA, in squared relative hPa.
 
 1. **The input definition decides the monsoon.** Removing the daily swing from Earth's land temperatures takes M5 from 48.8° to 178.8°. M5's conditional acceptance in 1M rests on temperatures that Planetsmith's definition does not include.
 2. **Limiting the correction to heated land is the only version with useful robustness.** H3 moves the daily-free error from 178.8° to 61.1°. It is still a miss with 28% coverage.
-3. **Adding the shallow heating change to 250 hPa causes most of the wind losses.** Reducing it aloft is an obvious remedy for H3, but it would be tuning after scoring and would not fix the daily-free miss.
-4. **Fading the poles is not enough.** H5 removes most of H1's pressure loss but still loses 0.031 in JJA.
+3. **Applying the correction at full strength at 250 hPa causes most of the wind losses.** The 250 hPa wind changes only through that term. Reducing it aloft is an obvious remedy for H3, but it would be tuning after scoring and would not fix the daily-free miss.
+4. **A latitude fade cannot separate the wind gain from the pressure loss.** H5 differs from H2 only by the latitude means equatorward of 60°. Adding them improves the Arabian Sea and the tropical correlation, but lowers the global JJA correlation from 0.705 to 0.659. The 1R-4-1 statement that these means do not harm the global score was wrong without the gains north of 60°N.
 
 ### Recommendation
 
 - **Freeze nothing.** M5 stays the provisional planetary baseline. Do not describe its summer monsoon as validated. 1E stays blocked.
-- **Settle the input first.** Adopt the daily-free definition for Earth land before any further monsoon test. This is an owner decision because it changes 1B and requires a fresh M5 baseline under the 1C and 1M scoring.
+- **Settle the input first.** Adopt the daily-free definition for Earth land before any further monsoon test. [1B](1b-real-earth.md) records that the land swing is half the gap between the hottest month's maximum and the coldest month's minimum (BIO5, BIO6), and the daily part is half the mean daily range (BIO2). Their difference approximates the monthly-mean swing that Planetsmith represents. This is an owner decision because it changes 1B and requires a fresh M5 baseline under the 1C and 1M scoring.
 - **Stop changing the heating reference,** as registered. Keep H3 on record as the most robust variant.
-- **Proposed single belt test, not run.** On the daily-free input, change only M5's maximum local belt shift from 6° to 12°, the value M1 already used. This tests whether the trough can follow heated land. M5 is close to the dev belt limit, so the test may fail there, and the owner should first decide whether departing from Planetsmith's prevailing wind over heated land is a defect or the intended effect.
+- **Proposed single belt test, not run.** On the daily-free input, change only M5's maximum local belt shift from 6° to 12°, the value M1 already used. This tests whether the trough can follow heated land. M1 failed South Asia on 1B with that shift (147.5° surface and 172.6° at 850 hPa in the Arabian Sea), without M5's heating, so expectations should be modest. M5 is close to the dev belt limit, so the test may fail there, and the owner should first decide whether departing from Planetsmith's prevailing wind over heated land is a defect or the intended effect.
 - **If that fails,** consider accepting M5 for planetary winds and documenting that monsoon reversals are limited.
 
 ### Handoff

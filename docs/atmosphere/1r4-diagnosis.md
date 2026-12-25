@@ -11,6 +11,8 @@ The [1R-3 review](1r3-regional.md#review--25-december-2026--claude-code) confirm
 3. **M5 and G3 pass or nearly pass because the 1B land input is much hotter than ERA5's seasonal mean.** With observed South Asian land temperatures, both reverse the Arabian Sea summer wind.
 4. **The model's summer pressure systems are misplaced.** Its deepest low lies over the western Sahara and its southern high over southern Africa. The Indian Ocean high is too weak. The reference change does not correct any of these.
 
+> **Correction after scoring · 25 December 2026.** [1R-4-2](1r4-regional.md#what-this-shows) showed that conclusion 1 is incomplete. The correlation gain north of 60°S depended on the change north of 60°N. Latitude means between 60°S and 60°N help the tropics but lower the global correlation when added alone (JJA 0.705 to 0.659). The text and predictions here are otherwise as recorded before scoring.
+
 ## 1. Pressure loss
 
 Area-weighted squared error against ERA5 in squared relative hPa, on 1C's low-ground mask. It splits exactly into latitude means and deviations from them. G1, G2 and G4 share G0's surface pressure, and G5 shares G3's.

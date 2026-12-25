@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. The [1R-4 diagnosis](docs/atmosphere/1r4-diagnosis.md) (1R-4-1) is complete. [1R-4-2](#atmosphere-1r-4-2) scored H0–H5 with no passing candidate, and M5 loses its monsoon without the daily temperature swing. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. The [1R-4 diagnosis](docs/atmosphere/1r4-diagnosis.md) (1R-4-1) is complete. [1R-4-2](#atmosphere-1r-4-2) scored H0–H5 with no passing candidate, and M5 loses its South Asian and Northern Australian monsoon reversals without the daily temperature swing. 1E remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -285,12 +285,12 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Diagnosis exit.** Commit the review, evidence, commands and conclusions in `docs/atmosphere/1r4-diagnosis.md` before implementing or scoring H candidates. State whether the evidence supports preserving latitude means and where the pressure error originates. Record uncertainty if the diagnosis is inconclusive.
 
-**Diagnosis result · 25 December 2026.** [Evidence and predictions](docs/atmosphere/1r4-diagnosis.md). The pressure loss lies in latitude means south of 60°S. Tropical latitude means supply G3's southern Arabian Sea gain and do not harm the global correlation. H2 removes both, so H1 will repeat the pressure failure and H2 will probably miss the wind target. M5's monsoon depends on 1B's hot summer-afternoon land input. Planetsmith's seasonal values contain no daily part, so 1B's Earth land input is not like for like.
+**Diagnosis result · 25 December 2026.** [Evidence and predictions](docs/atmosphere/1r4-diagnosis.md). The pressure loss lies in latitude means south of 60°S. Tropical latitude means supply G3's southern Arabian Sea gain. (Corrected after 1R-4-2: added without the change north of 60°N, they do lower the global correlation.) H2 removes both, so H1 will repeat the pressure failure and H2 will probably miss the wind target. M5's monsoon depends on 1B's hot summer-afternoon land input. Planetsmith's seasonal values contain no daily part, so 1B's Earth land input is not like for like.
 
 <a id="atmosphere-1r-4-2"></a>
 #### 1R-4-2 · Claude Code · Register and score the regional corrections
 
-**Owner decision · 25 December 2026.** Add H5. The owner first assigned the run to Antigravity, then reassigned it to Claude Code before any work started. Antigravity's independent review moves to after the results. It should review `git diff 1e6ddc4..HEAD` (the 1R-3 review and [1R-4-1 diagnosis](docs/atmosphere/1r4-diagnosis.md)) against the 1R-4-1 instructions and check the phase gate.
+**Owner decision · 25 December 2026.** Add H5. The owner first assigned the run to Antigravity, then reassigned it to Claude Code before any work started. Claude Code recommends an independent Antigravity review after the results. Before scoring, review `git diff 1e6ddc4..HEAD` (the 1R-3 review and [1R-4-1 diagnosis](docs/atmosphere/1r4-diagnosis.md)) against the 1R-4-1 instructions and check the phase gate.
 
 **Candidate tests after diagnosis.** Keep M5 as the planetary background. Add a separate regional pressure correction before solving winds. Keep all earlier modules unchanged. Use new `tools/atmosphere/regional_1r4.py` and `tools/atmosphere/run_1r4.py`. No Earth-specific triggers, G1 shallow adjustment, G2 drag changes, upstream momentum, ocean prescriptions or local weather feedback.
 
@@ -606,7 +606,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Owner reassigned the run from Antigravity. Registered at `811191e`, scored once. [Results](docs/atmosphere/1r4-regional.md#results-and-recommendation) in `.local/atmosphere/1r4/ladder/`.
 - H1, H3, H4 and H5 met South Asian marks on 1B, then failed pressure, 250 hPa winds or dev belts. All candidates and M5 failed South Asia on daily-free land. No freeze.
 - Owner decisions: adopt the daily-free Earth land input, and whether to run the proposed single belt test. 1E stays blocked.
-- Next: Antigravity independently reviews `1e6ddc4..HEAD`. No further candidate work before the owner decides.
+- Recommended, not yet assigned by the owner: independent Antigravity review of `1e6ddc4..HEAD`. No further candidate work before the owner decides.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
