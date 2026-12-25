@@ -130,7 +130,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1D](#atmosphere-1d) | Antigravity | 1M | **Owner authorized 1R with 1D unresolved** · [results](docs/atmosphere/1d-terrain-ocean.md), [gradient diagnosis](docs/atmosphere/1d-arabian-gradient.md), [heating reach](docs/atmosphere/1d-heating-reach.md), best 48.85° vs 45°, no freeze |
 | [1R](#atmosphere-1r) | Codex | 1D | **Reviewed by the owner, 25 December 2026** · [prescribed Earth system](docs/atmosphere/1r-regional.md#results--25-december-2026--claude-code-substituting-for-codex), 8 of 10 requirements, no freeze |
 | [1R-2](#atmosphere-1r-2) | Antigravity | 1R | **Owner-accepted, 25 December 2026** (reviewed by Codex) · [1R review](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) + [1R-2 consistent Earth run](docs/atmosphere/1r2-regional.md), 10 of 10 requirements, no freeze |
-| [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | Ready · general atmospheric regional-layer ladder |
+| [1R-3](#atmosphere-1r-3) | Codex | 1R-2 | Active · [registered atmospheric ladder](docs/atmosphere/1r3-regional.md) |
 | [1E](#atmosphere-1e) | Codex | 1R-3 and a general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
