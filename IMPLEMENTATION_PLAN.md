@@ -125,7 +125,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 |---|---|---|---|
 | [1A](#atmosphere-1a) | Antigravity | Entry check | **Reviewed and complete, 25 December 2026** · frozen `1a-baseline-v1` ([evidence](docs/atmosphere/1a-planetsmith-baseline.md)) |
 | [1B](#atmosphere-1b) | Codex | 1A | **Reviewed and complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
-| [1C](#atmosphere-1c) | Claude Code | 1B | **Complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
+| [1C](#atmosphere-1c) | Claude Code | 1B | **Reviewed and complete, 25 December 2026** · [Earth comparison](docs/atmosphere/1c-earth-comparison.md) |
 | [1M](#atmosphere-1m) | Codex | 1C | Ready, unstarted · monsoon experiments and a pass or fail against fixed marks |
 | [1D](#atmosphere-1d) | Antigravity | 1M | Waiting · terrain and ocean experiments, frozen candidate |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
@@ -384,6 +384,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Fixed pressure belts nearly cancel seasonal land heating. The remedy is untested, and so is 1B's straight-belt estimate. **Owner decision before 1D:** put monsoon work inside 1D or give it its own stage. Surface turning is also too strong, and tropical upper winds are often reversed.
 - `python3 -m unittest tools.atmosphere.test_run_1c` passed 3/3 and all ERA5 reader checks passed. 1A model unchanged. No tuning, game launch or reserved worlds.
 - **Decided by the owner, 25 December 2026:** the monsoon gets its own stage, [1M · Codex](#atmosphere-1m), before 1D. It starts on owner launch.
+
+**Stage 1C review · 25 December 2026 · Antigravity**
+- Separated seafloor bathymetry roughness drag in `tools/atmosphere/run_1c.py` (`bathymetry_roughness` in `results.json`): underwater depth variance inflates tropical ocean `r_sfc_eff` (`0.236 → 0.310`) and causes roughly half of the excess ocean surface-to-lower turning (`23.0–23.1° → 18.0°`), without changing the monsoon failure. Carry restricting `elev_std_m` to land/above-sea-level terrain into 1D before tuning `r_sfc_ocean`.
+- Fixed `tools/atmosphere/render_1c.py` to mask `> 1,500 m` high ground symmetrically on both Model and ERA5 `lower / 850 hPa` panels (global and regional), clip regional arrows inside panel frames, and apply protocol calm thresholds on global sheets.
+- Verified `python3 -m unittest -v tools.atmosphere.test_run_1c` (3/3), regenerated `.local/atmosphere/1c/` with `python3 -m tools.atmosphere.run_1c` (hashes for `unchanged_run.npz`, `regions.csv` and `globe.csv` unchanged; frozen `model.py`/`contract.py` match `0fb0ab1`), and visually inspected maps `02`, `05` and `06`.
+- [1M · Codex](#atmosphere-1m) is clear to start on owner launch.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

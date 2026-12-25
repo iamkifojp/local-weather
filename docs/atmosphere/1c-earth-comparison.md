@@ -1,6 +1,6 @@
 # Stage 1C · Real Earth comparison
 
-25 December 2026 · Claude Code · Comparison complete, monsoon work assigned to [1M](../../IMPLEMENTATION_PLAN.md#atmosphere-1m)
+25 December 2026 · Claude Code · Reviewed by Antigravity · Comparison complete, monsoon work assigned to [1M](../../IMPLEMENTATION_PLAN.md#atmosphere-1m)
 
 ## Result
 
@@ -61,7 +61,7 @@ The cancellation is measured. Its remedy is not. Three candidates remain unteste
 | Upper, median cell error | 10° / 13° | 35° / 73° |
 
 - **Upper: keep it outside the tropics.** It is much better than shared flow, and temperature drives the gain. In the trade-wind regions it still blows from the east when the real wind is from the west, in 9 of 16 cases.
-- **Surface: its turning is too strong.** Over tropical ocean the surface wind turns 23° from the lower wind, against 13° observed. At 35–55° it is 13° against 6–9°. Copying the lower direction currently beats the separate surface height.
+- **Surface: its turning is too strong.** Over tropical ocean the surface wind turns 23° from the lower wind, against 13° observed. At 35–55° it is 13° against 6–9°. Copying the lower direction currently beats the separate surface height. Roughly half of the excess turning over tropical ocean comes from seafloor bathymetry entering the roughness drag (see [Input errors](#input-errors)).
 - **Lower: the most dependable height** apart from the summer monsoon.
 
 ## Pressure and speed
@@ -82,16 +82,19 @@ Pressure patterns correlate at 0.61–0.69 with ERA5. Belts alone reach 0.53–0
 
 Seasons in the 1B inputs are too strong on land and sea, most of all over the Southern Ocean. Replacing them with ERA5 leaves the surface and lower counts unchanged. The upper wind pattern improves (vector correlation 0.78 to 0.82 on day 20, 0.76 to 0.83 on day 50), although fewer regions agree (24 instead of 29). Input error is real but does not explain the main failures.
 
+**Seafloor roughness drag.** Because `prepare_grid` computes within-cell `elev_std_m` over raw elevation including underwater depths, Real Earth's bathymetry makes open-ocean cells (`ocean_frac > 0.9`, median `247.7 m`, p90 `919.3 m`) and coastal cells (median `381.0 m`, p90 `1,486.9 m`) more than twice as rough as land (median `111.4 m`, p90 `441.8 m`). Re-evaluating with ocean elevation clamped to `0 m` (`bathymetry_roughness` in `results.json`) lowers tropical ocean `r_sfc_eff` from `0.310` to `0.236` and surface-to-lower turning from `23.0–23.1°` to `18.0°` (vs `12.6–12.7°` ERA5) at 5–20° and from `12.7–13.0°` to `9.4°` (vs `6.0–9.0°` ERA5) at 35–55°. Surface errors improve by 4–6° in all four trade-wind regions, 3–4° in the Southern Hemisphere westerlies, `40° → 32°` in Japan winter, and ~4° in global surface median error (`35.1° → 31.3°` day 20, `28.9° → 24.9°` day 50). The monsoon reversal is unchanged (Arabian Sea `174° → 179°`, India `176° → 180°`, Northern Australia `162° → 164°`).
+
 ## Limits
 
 - The lower and upper pressure levels are assumed matches. ERA5 averages 30 years, so it hides individual storms and years.
 - Grid cells of 2.5° cannot show local Japanese winds, valleys or sea breezes.
 - Observed temperature is 2 m air on a 2.8° grid. It blends land and sea at coasts.
 - Terrain deflection and ocean currents are absent by design.
+- Largest regional surface calm exclusion shares (full table in `regions.csv`): India autumn `70.6%`, Japan summer `41.9%` and spring `34.7%`, India winter `26.1%` and spring `24.9%`, and Northern Australia autumn `22.5%`.
 
 ## For 1M and 1D
 
-Keep `.local/atmosphere/1c/unchanged_run.npz` as the baseline. Terrain and ocean warmth, 1D's planned effects, do not directly address the belt and heating balance. Work on the monsoon would change the frozen equations or 1B's belt estimate, so the owner gave it a separate stage, 1M, before 1D. Test the three candidates above separately. Also review surface turning and tropical upper winds. Score any change on all 12 regions, not only Japan and India.
+Keep `.local/atmosphere/1c/unchanged_run.npz` as the baseline. Terrain and ocean warmth, 1D's planned effects, do not directly address the belt and heating balance. Work on the monsoon would change the frozen equations or 1B's belt estimate, so the owner gave it a separate stage, 1M, before 1D. Test the three candidates above separately. Also review surface turning and tropical upper winds; in 1D, restrict `elev_std_m` to land / above-sea-level terrain before adjusting `r_sfc_ocean`. Score any change on all 12 regions, not only Japan and India.
 
 ## Reproduce
 

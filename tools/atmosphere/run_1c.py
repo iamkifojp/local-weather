@@ -259,6 +259,66 @@ def compare(grid, observed, states, reference, cfg):
                 turning_with_height=turning_with_height, temperature=temperature, zonal_temperature=zonal), ref[0]
 
 
+def audit_bathymetry(world, grid, states, ref, cfg):
+    """Separate seafloor bathymetry roughness drag from surface turning and wind errors."""
+    flat_world = replace(world, elevation_m=np.where(world.is_land, world.elevation_m, 0.0))
+    flat_grid = prepare_grid(flat_world, cfg)
+    flat_states = {int(day): evaluate_date(flat_grid, int(day), cfg) for day in cfg.sample_days}
+    lon2, lat2 = np.meshgrid(grid.lon_centers, grid.lat_centers)
+    area = np.cos(np.radians(lat2))
+    everywhere = np.ones_like(area, dtype=bool)
+
+    roughness = {}
+    for name, mask in (
+        ("ocean_gt_90", grid.ocean_frac > 0.9),
+        ("coastal", (grid.land_frac > 0.05) & (grid.ocean_frac > 0.05)),
+        ("land_gt_90", grid.land_frac > 0.9),
+    ):
+        vals = grid.elev_std_m[mask]
+        roughness[name] = dict(
+            cells=int(mask.sum()),
+            median=float(np.median(vals)),
+            p90=float(np.percentile(vals, 90)),
+        )
+
+    turning = []
+    for south, north in ((5, 20), (35, 55)):
+        band = (grid.ocean_frac > 0.9) & (np.abs(lat2) >= south) & (np.abs(lat2) < north)
+        for day in (20, 50):
+            entry = dict(latitude=[south, north], day=day)
+            for label, st in (("real_bathy", states["unchanged"][day]), ("flat_ocean", flat_states[day])):
+                m = band & (st.surface.speed >= cfg.calm_threshold) & (st.lower.speed >= cfg.calm_threshold)
+                turn = angular_diff_deg(
+                    np.degrees(np.arctan2(st.surface.u, st.surface.v)),
+                    np.degrees(np.arctan2(st.lower.u, st.lower.v)),
+                )
+                entry[label] = weighted_median(turn[m], area[m])
+                entry[f"{label}_r_sfc_eff"] = weighted_median(st.r_sfc_eff[m], area[m])
+            turning.append(entry)
+
+    regional_flat = {}
+    for name, box in REGIONS.items():
+        m = region_mask(lat2, lon2, box)
+        regional_flat[name] = {
+            str(day): score(flat_states[day].surface.u, flat_states[day].surface.v,
+                            ref[day]["u10"], ref[day]["v10"], m, area, 1.0, cfg.calm_threshold)["regional_error"]
+            for day in SEASONS
+        }
+
+    globe_flat = {
+        str(day): score(flat_states[day].surface.u, flat_states[day].surface.v,
+                        ref[day]["u10"], ref[day]["v10"], everywhere, area, 1.0, cfg.calm_threshold)["median_cell_error"]
+        for day in (20, 50)
+    }
+
+    return dict(
+        elev_std_m=roughness,
+        turning_with_height=turning,
+        surface_regional_error_flat_ocean=regional_flat,
+        globe_surface_median_flat_ocean=globe_flat,
+    )
+
+
 def write_csv(path, rows):
     with path.open("w", newline="") as f:
         writer = csv.DictWriter(f, rows[0].keys())
@@ -278,6 +338,7 @@ def main():
     world, audit, _ = read_real_earth()
     grid, observed, states = evaluate(world, reference, cfg)
     results, ref = compare(grid, observed, states, reference, cfg)
+    results["bathymetry_roughness"] = audit_bathymetry(world, grid, states, ref, cfg)
     for by_day in states.values():
         for state in by_day.values():
             for h in HEIGHTS:
