@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1A](#atmosphere-1a) passed review. **Next is [1B · Codex](#atmosphere-1b)**, awaiting the owner’s launch. [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **25 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1B](#atmosphere-1b) passed its input checks. **Next is [1C · Claude Code](#atmosphere-1c)**, awaiting the owner’s launch. [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -124,8 +124,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | Stage | Default turn | Needs | Status and output |
 |---|---|---|---|
 | [1A](#atmosphere-1a) | Antigravity | Entry check | **Reviewed and complete, 25 December 2026** · frozen `1a-baseline-v1` ([evidence](docs/atmosphere/1a-planetsmith-baseline.md)) |
-| [1B](#atmosphere-1b) | Codex | 1A | Ready, unstarted · offline Real Earth reader and input comparison |
-| [1C](#atmosphere-1c) | Claude Code | 1B | Waiting · unchanged Earth run, reference maps and errors |
+| [1B](#atmosphere-1b) | Codex | 1A | **Complete, 25 December 2026** · [Real Earth reader and input comparison](docs/atmosphere/1b-real-earth.md) |
+| [1C](#atmosphere-1c) | Claude Code | 1B | Ready, unstarted · unchanged Earth run, reference maps and errors |
 | [1D](#atmosphere-1d) | Antigravity | 1C | Waiting · terrain and ocean experiments, frozen candidate |
 | [1E](#atmosphere-1e) | Codex | 1D | Waiting · determinism, cost and independent confirmation |
 
@@ -343,6 +343,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - `python3 -m unittest -v tools/atmosphere/test_baseline.py` passed 8/8. `python3 -m tools.atmosphere.run_1a --variants` flagged 0/7,776 seam comparisons. Regenerated eight maps and inspected map 08. [Evidence](docs/atmosphere/1a-planetsmith-baseline.md).
 - No runtime changes, game launch, Real Earth input or reserved worlds. Freeze `1a-baseline-v1` with unchanged pressure and wind equations.
 - [1B · Codex](#atmosphere-1b) is ready on owner launch. Inspect Real Earth inputs and build the reader against `WorldInput` without changing the baseline.
+
+**Stage 1B handoff · 25 December 2026 · Codex**
+- Added the offline Real Earth reader, converter and synthetic checks under `tools/atmosphere/`. [Evidence and credits](docs/atmosphere/1b-real-earth.md). Local arrays and manifest are in `.local/atmosphere/1b/`.
+- `python3 -m unittest -v tools.atmosphere.test_real_earth` passed 3/3. `python3 -m tools.atmosphere.run_1b` aligned 590,492 IDs, all array lengths and 10 locations. Frozen 1A code and settings unchanged.
+- No required gaps. Both tracks are estimated straight, ocean means are proxies and 409,375 ocean/lake seasonal amplitudes use the latitude fallback. Daily amplitude stays out of the model. No game, wind run or reserved worlds.
+- [1C · Claude Code](#atmosphere-1c) starts on owner launch. Use `read_real_earth()` for the unchanged run, then compare against independent seasonal winds starting with Japan.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
