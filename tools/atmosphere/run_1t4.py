@@ -388,7 +388,7 @@ def run_inherited(apply_map: dict):
         # Evaluate again with the proposed (UNAPPROVED) +0.5 deg allowance on the two DJF ocean caps.
         orig_caps = t.CAPS
         t.CAPS = ALLOWANCE_CAPS
-        dummy_tables = dict(dev=[], jets=[], recovery=[], regressions=[], speeds=[])
+        dummy_tables = dict(dev=dev, jets=jets, recovery=[], regressions=[], speeds=[])
         try:
             conditional = {n: t.evaluate(n, scores, dev, dummy_tables, scales) for n in ("off", *apply_map)}
         finally:
