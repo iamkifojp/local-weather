@@ -52,8 +52,12 @@ internal static class AtmosphereTrialHud
             Widgets.Label(new Rect(words.x, words.y, words.width, title), text.Title);
             Text.Font = GameFont.Tiny;
             GUI.color = new Color(.78f, .80f, .83f);
-            Widgets.Label(new Rect(words.x, words.y + title + 2f, words.width, words.height - title - 2f),
-                text.Above.Length == 0 || title > 24f ? text.Wind : text.Wind + "\n" + text.Above);
+            float subY = words.y + title + 1f;
+            Rect sub = new(words.x, subY, words.width, panel.yMax - 4f - subY);
+            string subText = text.Above.Length > 0 && Text.CalcHeight(text.Wind + "\n" + text.Above, sub.width) <= sub.height
+                ? text.Wind + "\n" + text.Above
+                : text.Wind;
+            Widgets.Label(sub, subText);
         }
         finally
         {
@@ -71,20 +75,22 @@ internal static class AtmosphereTrialHud
         }
     }
 
+    internal static void ResetDrag() => grabbed = null;
+
     /// <summary>The export's words, unless the game is keeping different weather on the map.</summary>
     internal static TrialText Words(Map map, TrialText text)
     {
-        if (AtmosphereTrial.Held)
+        if (AtmosphereTrial.Yielding)
             return text with
-            {
-                Title = "Rain is being held back", Watch = "Cloud and wind still pass over as usual.",
-                Change = "Once this ends, only weather that is still on its way can arrive.",
-            };
-        return AtmosphereTrial.Yielding
-            ? text with
             {
                 Title = map.weatherManager.CurWeatherPerceived.LabelCap, Watch = "Something other than the passing weather is deciding this sky.",
                 Change = "The usual signs count again once it ends.",
+            };
+        return AtmosphereTrial.Held
+            ? text with
+            {
+                Title = "Rain is being held back", Watch = "Cloud and wind still pass over as usual.",
+                Change = "Once this ends, only weather that is still on its way can arrive.",
             }
             : text;
     }
@@ -92,7 +98,8 @@ internal static class AtmosphereTrialHud
     private static void Drag(Rect panel)
     {
         Event e = Event.current;
-        if (e.type == EventType.MouseDown && e.button == 0 && panel.Contains(e.mousePosition))
+        if (e.type == EventType.MouseDown && e.button == 0 && panel.Contains(e.mousePosition) &&
+            Find.WindowStack.GetWindowAt(e.mousePosition) == null)
         {
             grabbed = e.mousePosition - panel.position;
             e.Use();
@@ -131,7 +138,7 @@ internal static class AtmosphereTrialHud
                 drift = Wrap(drift - Mathf.Sin(now.WindFrom * Mathf.Deg2Rad) * now.WindMs * step * .002f, 100000f);
             if (now.High > .08f)
             {
-// A veil thins out towards the horizon.
+                // A veil thins out towards the horizon.
                 float veil = .5f * now.High * Mathf.Clamp01((now.High - .2f) / .2f);
                 for (int i = 0; i < 12; i++)
                     Fill(0f, h * .07f * i, w, h * .07f, new Color(.93f, .94f, .97f, veil * (1f - i / 12f)));
@@ -150,7 +157,7 @@ internal static class AtmosphereTrialHud
                 Color light = Color.Lerp(new Color(.20f, .23f, .28f), new Color(.97f, .98f, .99f), day);
                 Color dark = Color.Lerp(new Color(.09f, .10f, .14f), new Color(.36f, .39f, .45f), day);
                 Color low = Color.Lerp(light, dark, now.Dark);
-float tall = h * Mathf.Lerp(.11f + .07f * now.Low, .13f + .20f * now.Depth, now.Heaped);
+                float tall = h * Mathf.Lerp(.11f + .07f * now.Low, .13f + .20f * now.Depth, now.Heaped);
                 const int most = 12;
                 for (int i = 0; i < most; i++)
                 {

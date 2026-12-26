@@ -137,7 +137,7 @@ public static class AtmosphereTrialSteps
     [Then("the loaded colony starts with the trial off and can start it again")]
     public static void AfterLoad(PickleContext ctx)
     {
-        ctx.Assert(!AtmosphereTrial.IsEnabled && !AtmosphereTrial.Controls(Map, out _) && StormSwitches.Storms(false),
+        ctx.Assert(!AtmosphereTrial.IsEnabled && !AtmosphereTrialPatches.Installed && !AtmosphereTrial.Controls(Map, out _) && StormSwitches.Storms(false),
             "The trial survived the load.");
         ctx.Require(AtmosphereTrial.TryEnable(Map.Tile, out _), "The trial would not start in the loaded colony.");
     }

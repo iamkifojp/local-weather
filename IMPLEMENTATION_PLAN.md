@@ -1505,3 +1505,14 @@ For the final version. The trial build stays as it is for T3.
 - **Cloud shadows (4D).** Make them more visible on the map. The trial only dulls colours and softens object shadows. It draws no cloud shadows on the ground.
 
 **T3, Antigravity:** treat these as known and do not report them again as new findings. Do say whether the sky picture and the map can be understood without the panel's text, since that text moves to tooltips, and where stronger cloud shadows would help most.
+
+**T2 review fixes / passed / 27 December 2026 / Antigravity**
+
+- Fixed all review findings without changing the trial panel layout deferred to 4D/5A:
+  - `AtmosphereTrial.IsEnabled` now unpatches hooks via `Disable()` on the main thread when the world changes or `Prefs.DevMode` turns off; `AfterLoad` in `AtmosphereTrialSteps` now asserts `!AtmosphereTrialPatches.Installed`.
+  - `AtmosphereTrial.Tick` no longer sets `Held` while `Yielding`, and `AtmosphereTrialHud.Words` checks `Yielding` before `Held`, so forced weather/fires/tutorials/Anomaly brightness show the game's weather label rather than `"Rain is being held back"`.
+  - `AtmosphereTrialPatches.NameOvercast` now checks `HourAt(TicksAbs).Cover` (matching the HUD title), saves/restores `Text.Anchor`/`Text.Font`, and preserves the `Clear` tooltip; `DrawHud` resets drag state when not drawing.
+  - `WindSpeedPatch.AdjustSpeed` skips 1.1 regional wind on the trial map so it does not compound into the trial's gust term.
+  - `AtmosphereTrialHud` now fits `text.Above` using measured height, ignores `MouseDown` through open windows, adds `ResetDrag()`, and fixes two indentation typos.
+- Verified Release builds (`LocalWeather` and `LocalWeather.Steps`, 0 warnings / 0 errors) and windowed `atmosphere-trial.feature` (`pickle-04rdnt7l`, 1/1 passed in 14.8 s, exit 0, 0 errors in log, `T2 Beijing twin.rws` has 0 trial references). Inspected `manual--t2-dusk--step0.png` (label now reads `Cloudy`) and `manual--t2-veil--step0.png` (`High cloud coming from the west` fits cleanly).
+- Not tested: `atmosphere-input.feature` (unchanged input path), live drag/hover/fires/forced weather, continuous play, and other UI scales (covered in T3).

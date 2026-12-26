@@ -43,14 +43,26 @@ internal static class AtmosphereTrial
             Log.Message("[Local Weather] Trial requires the Beijing twin on 11-dev-earth30, its climate fields and the Pickle/Trial files.");
     }
 
-    internal static bool IsEnabled => enabledWorld != null && Prefs.DevMode &&
-        enabledWorld.TryGetTarget(out var world) && ReferenceEquals(world, Find.World);
+    internal static bool IsEnabled
+    {
+        get
+        {
+            if (enabledWorld == null)
+                return false;
+            if (Prefs.DevMode && enabledWorld.TryGetTarget(out var world) && ReferenceEquals(world, Find.World))
+                return true;
+            if (UnityData.IsInMainThread)
+                Disable();
+            return false;
+        }
+    }
 
     internal static void Disable()
     {
         enabledWorld = null;
         enabledTile = PlanetTile.Invalid;
         Held = Yielding = false;
+        AtmosphereTrialHud.ResetDrag();
         AtmosphereTrialPatches.Remove();
     }
 
@@ -90,10 +102,7 @@ internal static class AtmosphereTrial
             map.fireWatcher.LargeFireDangerPresent || (ModsConfig.AnomalyActive && map.gameConditionManager.BrightnessChanging);
         Held = false;
         if (Yielding)
-        {
-            Held = now.Phase != TrialPhase.None && manager.curWeather.rainRate <= .1f && manager.curWeather.snowRate <= .1f;
             return true;
-        }
         // The decider's timer is saved. Keep it short so the game takes over soon after a load or switching off.
         // Never touch it while the game decides: it quarters the timer in a fire and would pick again and again.
         duration = manager.curWeatherAge + GenDate.TicksPerHour;

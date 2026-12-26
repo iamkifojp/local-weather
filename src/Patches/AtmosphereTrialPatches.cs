@@ -120,19 +120,28 @@ internal static class AtmosphereTrialPatches
     private static bool NameOvercast(WeatherManager __instance, Rect __0)
     {
         if (__instance.CurWeatherPerceived != WeatherDefOf.Clear || !AtmosphereTrial.Controls(__instance.map, out TrialReplay? replay) ||
-            replay.At(GenTicks.TicksAbs).Cover < .5f)
+            replay.HourAt(GenTicks.TicksAbs).Cover < .5f)
             return true;
+        TextAnchor anchor = Text.Anchor;
+        GameFont font = Text.Font;
         Text.Anchor = TextAnchor.MiddleRight;
         Text.Font = GameFont.Small;
         Widgets.Label(new Rect(__0.x, __0.y, __0.width - 15f, __0.height), "Cloudy");
-        Text.Anchor = TextAnchor.UpperLeft;
+        if (!WeatherDefOf.Clear.description.NullOrEmpty())
+            TooltipHandler.TipRegion(__0, WeatherDefOf.Clear.description);
+        Text.Anchor = anchor;
+        Text.Font = font;
         return false;
     }
 
     private static void DrawHud()
     {
-        if (!AtmosphereTrial.Controls(Find.CurrentMap, out TrialReplay? replay) || !WorldRendererUtility.DrawingMap ||
-            Find.UIRoot.screenshotMode.FiltersCurrentEvent)
+        if (!AtmosphereTrial.Controls(Find.CurrentMap, out TrialReplay? replay) || !WorldRendererUtility.DrawingMap)
+        {
+            AtmosphereTrialHud.ResetDrag();
+            return;
+        }
+        if (Find.UIRoot.screenshotMode.FiltersCurrentEvent)
             return;
         try
         {

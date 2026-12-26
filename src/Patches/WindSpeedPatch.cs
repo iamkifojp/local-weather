@@ -40,7 +40,7 @@ internal static class WindSpeedPatch
         // Called every tick on every map, so the dormant path does no other work.
         float k = TileWindFactor.ActiveStrength;
         bool stormWind = StormPresentationState.WindTrialEnabled;
-        if ((k <= 0f && !stormWind) || !IsActive)
+        if ((k <= 0f && !stormWind) || !IsActive || AtmosphereTrial.Controls(___map, out _))
             return;
 
         try
