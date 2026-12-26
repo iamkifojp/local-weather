@@ -141,7 +141,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-2](#atmosphere-1t-2) | Antigravity (Codex substituting) | 1T | **Reviewed and complete, 26 December 2026** · [Rockies findings](docs/atmosphere/1t2-rockies.md#findings--26-december-2026) |
 | [1T-3](#atmosphere-1t-3) | Claude Code | 1T-2 | **Reviewed and complete, 26 December 2026** · [error narrowed to the broad wind, no candidate passed every check](docs/atmosphere/1t3-mountain-edges.md#results--26-december-2026) |
 | [1T-4](#atmosphere-1t-4) | Antigravity | 1T-3 | **Tentative freeze approved, 26 December 2026** · [`p3d_1000_2500_e5` tentatively frozen, misses accepted, both reviews complete](docs/atmosphere/1t4-mountain-wind.md#owner-decision--26-december-2026) |
-| [1T-5](#atmosphere-1t-5) | Claude Code | 1T-4 | **In progress, 26 December 2026** · [ice-sheet winds](docs/atmosphere/1t5-ice-sheets.md), final freeze on hold |
+| [1T-5](#atmosphere-1t-5) | Claude Code | 1T-4 | **Scored, awaiting owner decision, 26 December 2026** · [`seasonal_with_mountain` passed every mark](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5 and Codex + Claude read-only reviews | Blocked · 1T-5 and final owner confirmation pending (`parity-beta*` sealed) |
 
 #### Working agreement and evidence
@@ -509,6 +509,8 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 **Scope.** Add drainage wind on permanently frozen land and switch the mountain layer off there, under the [registered protocol](docs/atmosphere/1t5-ice-sheets.md). Keep e5, O3, runtime code and reserved worlds unchanged. No fitting to either ice sheet and no downloads.
 
 **Exit.** Score once, run all 14 inherited checks, report wind on generated ice and stop for owner review.
+
+**Result · 26 December 2026.** [`seasonal_with_mountain`](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) passed every mark and all 14 inherited checks. Surface wind within 45° rose from 42% to 87% in Antarctica and 12% to 63% in Greenland. Awaiting the owner's decision to add it to the freeze. Blizzards on ice sheets carry to Phases 2 and 4.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
@@ -916,6 +918,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - The gain is mainly above 1,500 m in the Himalaya and Rockies. Edges below 1,500 m, windward direction and wind strength carry to 4B.
 - 1E cannot test mountain accuracy because the reserved worlds have no observed winds. Watch the false jet (4.84 of 5 m/s) and the 850 hPa ocean belt (9.14° of 10°).
 - No game tests, not needed for offline work. Next is the owner's final freeze confirmation. 1E and `parity-beta*` stay blocked until then.
+
+**1T-5 / complete, awaiting owner decision · 26 December 2026 / Claude Code**
+- Owner asked for better ice-sheet wind before the freeze. Registered and scored once at `cf448e4`. [Results](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026).
+- Cold-air drainage passes with e5 left on. e5, O3 and runtime code unchanged. No game tests, not needed for offline work.
+- Reviewer: check the drainage units in `ice_1t5.py`, the fixed ice mask used for observed-temperature input, and frozen summits outside 60° latitude on development worlds.
+- Final freeze, 1E and `parity-beta*` stay on hold.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

@@ -46,3 +46,54 @@ Choose the passing option with the highest similarity averaged over both regions
 ```bash
 python3 -B -m tools.atmosphere.run_1t5
 ```
+
+## Results · 26 December 2026
+
+**`seasonal_with_mountain` passed every mark and is the registered choice.** `seasonal` also passed. Scored once at `cf448e4` into `.local/atmosphere/1t5/`. Nothing was changed after scoring.
+
+| | Within 45° | Similarity | Vector RMSE, m/s | Mean speed, m/s |
+|---|---:|---:|---:|---:|
+| **Antarctica** · O3 | 60% | 0.584 | 5.15 | 1.38 |
+| e5 | 42% | 0.373 | 5.57 | 0.95 |
+| `mountain_off` | 60% | 0.584 | 5.16 | 1.38 |
+| `steady` | 90% | 0.862 | 3.76 | 6.72 |
+| `seasonal` | 86% | 0.873 | 2.88 | 4.56 |
+| **`seasonal_with_mountain`** | **87%** | **0.876** | **2.91** | **4.07** |
+| Observed (calm forecast RMSE) | | | 5.90 | 5.44 |
+| **Greenland** · O3 | 15% | −0.168 | 4.09 | 1.10 |
+| e5 | 12% | −0.096 | 3.90 | 0.77 |
+| `mountain_off` | 15% | −0.171 | 4.09 | 1.10 |
+| `steady` | 74% | 0.768 | 4.06 | 5.30 |
+| `seasonal` | 53% | 0.625 | 2.92 | 2.23 |
+| **`seasonal_with_mountain`** | **63%** | **0.716** | **2.58** | **2.09** |
+| Observed (calm forecast RMSE) | | | 3.70 | 3.12 |
+
+- **Similarity gain over O3.** Antarctica +0.219 to +0.379, Greenland +0.504 to +1.131. Greenland has only 127 cells.
+- **It beats a calm forecast on both ice sheets.** No 1T-3 or 1T-4 candidate did that at mountain edges.
+- **Why `steady` failed.** It has the best directions but is 1.7 times too strong over Greenland, so its vector error is worse than e5.
+- **The mountain layer can stay on.** I expected the opposite when planning this. `mountain_off` restores Antarctica to 60% and no further. Once drainage is present, keeping e5 gives slightly better directions in both regions.
+- **Whole planet.** Surface wind within 45° rises from 71% to 73%, and similarity from 0.731 to 0.756. Other land is unchanged at 62%.
+- **Inherited checks.** All 14 pass at the current caps, with the same headroom as O3.
+
+### Ice sheets on generated worlds
+
+Seasonal mean wind in m/s, e5 → `seasonal_with_mountain`. This has no observations behind it.
+
+| Development world | All ice, winter | Below 1,000 m, winter | From 1,000 m, winter | Strongest seasonal mean |
+|---|---:|---:|---:|---:|
+| `11-dev` | 1.1 → 2.7 | 1.1 → 2.2 | 1.1 → 3.4 | 3.2 → 8.4 |
+| `earth30` | 1.5 → 3.0 | 1.5 → 2.7 | 1.3 → 3.6 | 3.2 → 8.2 |
+| `earth40` | 1.3 → 2.9 | 1.3 → 2.5 | 1.2 → 3.4 | 2.9 → 8.1 |
+
+Winter wind on generated ice roughly doubles, and high or steep ice becomes the windiest. Flat, low ice gains least.
+
+### Limits
+
+- Wind is still a quarter too weak over Antarctica and a third too weak over Greenland. Greenland's summer is the weakest season.
+- The ice test also finds 55–77 frozen summit cells outside 60° latitude on each development world. They gain drainage wind too. Earth has five such cells with any ice weight, so this is almost untested.
+- Two real ice sheets were both seen before registration. This is development evidence.
+- These are seasonal averages. They set how windy an ice sheet is in general and do not produce blizzards. Phases 2 and 4 must supply those, using this wind as the base.
+
+### Recommendation
+
+Add `seasonal_with_mountain` to the tentative freeze. The candidate becomes `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain`. Have another tool review this stage before the final freeze, because I wrote, ran and judged it. Keep 1E blocked and `parity-beta*` sealed until then.
