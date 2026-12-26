@@ -20,6 +20,8 @@ GUIDE = dict(
     mist=('Mist near the ground', 'It usually lifts once the sun is well up.', 'With no wind it can linger.'),
     grey=('A plain grey sky', 'Watch for darker patches or the first gaps.', 'Grey skies can stay dry all day.'),
     clear=('Clear sky', 'Look for high streaks or a change of wind.', 'Fair weather can last for days.'))
+PALE = ('Pale low cloud covers most of the sky', 'If it darkens and the last gaps close, expect rain or snow.', GUIDE['dark_bank'][2])
+FEW = ('A few low clouds', *GUIDE['clear'][1:])
 NIGHT = dict(clear='The stars are out', grey='No stars. Cloud covers the sky', clearing='Stars are showing through again')
 HELD = ('Rain is being held back', 'Cloud and wind still pass over as usual.',
         'Once the event ends, only weather that is still on its way can arrive.')
@@ -43,9 +45,9 @@ def describe(row, held=False):
     if row['sun'] <= .02:
         title = NIGHT.get(sign, title)
     if sign == 'dark_bank' and row['dark'] < .5:
-        title, watch = 'Pale low cloud covers most of the sky', 'If it darkens and the last gaps close, expect rain or snow.'
+        title, watch, change = PALE
     if sign == 'clear' and row['low'] >= .15:
-        title = 'A few low clouds' if row['sun'] > .02 else 'Stars between drifting clouds'
+        title = FEW[0] if row['sun'] > .02 else 'Stars between drifting clouds'
     if sign == 'rain':
         thing = 'snow' if row['phase'] == 'snow' else 'rain'
         title = (f'Light {thing}' if row['mm'] < 1 else f'Steady {thing}' if row['mm'] < 6 else f'Heavy {thing}')

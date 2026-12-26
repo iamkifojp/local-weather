@@ -257,7 +257,7 @@ def merge():
                                      picture(tag+'_second', key, b-12, b+36, name='Second time')]))
     names = dict(rain='Rain or snow', **{q: v[0] for q, v in words.GUIDE.items() if q != 'rain'})
     page = dict(text=[json.loads(q) for q in texts], colonies=colonies, scenes=shown,
-                guide=[(names[q], *words.GUIDE[q][1:]) for q in sky.SIGNS if q != 'clear'])
+                guide=[(names[q], *words.GUIDE[q][1:]) for q in sky.SIGNS if q != 'clear'] + [words.PALE, words.FEW])
     html = (Path(__file__).parent/'hud_2c.html').read_text().replace('/*DATA*/', json.dumps(page, separators=(',', ':'), default=plain))
     (OUT/'hud.html').write_text(html)
     warned = {}

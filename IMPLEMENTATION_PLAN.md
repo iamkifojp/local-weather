@@ -1348,5 +1348,5 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 
 - Added `sea_2c`, `sky_2c`, `words_2c`, `render_2c`, `run_2c`, `hud_2c.html` and `test_2c`. Registered in 91e8ef3 and c6f5983 before scoring. Outputs are in `.local/atmosphere/2c/sea` and `.local/atmosphere/2c/sky`.
 - Checks: 81/81 site-years on the sea run, 27/27 sites and all cloud marks, 7/7 synthetic tests, all pictures inspected. Wording and one example pair changed after scoring with identical marks. No game launch.
-- For Gate B: rain falls on 5–8 of ten days in the first window and often starts near midday. Mountain-edge warning is the narrowest pass (35 of 62). Dry fronts remain rare ([proposal](docs/atmosphere/front-variety-proposal.md)). `main` is unpushed.
+- For Gate B: rain falls on 5–8 of ten days in the first window and often starts near midday. Mountain-edge warning is the narrowest pass (35 of 62), and at the main mountain sites only 13 of 33 had streaks or a veil. Dry fronts remain rare ([proposal](docs/atmosphere/front-variety-proposal.md)). `main` is unpushed.
 - 2D starts with review of `b3127e7..HEAD`, then reads `player/` and the nine colonies in `hud.html` before the scenes, `diagnostic/` or `key.json`.

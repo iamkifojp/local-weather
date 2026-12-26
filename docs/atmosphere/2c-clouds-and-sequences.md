@@ -117,6 +117,17 @@ a9b013530e4095bab3c70b88eb8e1bd7d9f91cd5a7144fa33b386c0ff7fdbbef  .local/atmosph
 
 Mountain edges are closest to the mark of one half. Typical warning is the median and counts fronts without any as zero.
 
+**Is that better than chance?** Checked after scoring, not a mark. The same look back was made from every hour at least 36 hours away from a front.
+
+| Place | Streaks or veil before a wet front | Same, ordinary hours | Any warning before a wet front | Same, ordinary hours |
+|---|---:|---:|---:|---:|
+| Mountain edge, main sites | 13 of 33 (39%) | 5% | 58% | 40% |
+| Mountain edge, opposite slopes | 14 of 29 (48%) | 5% | 55% | 28% |
+| Coast | 13 of 21 (62%) | 4% | 62% | 20% |
+| Interior | 12 of 22 (55%) | 4% | 64% | 20% |
+
+Streaks and veils are real front warnings. Low cloud over most of the sky is a weak one at mountain edges, where it is common anyway. Counting only streaks and veils, mountain edges would fall below one half.
+
 **What followed each sign within 12 hours** (coast, interior and slopes, three years)
 
 | Sign | Seen | Then rain or snow |
@@ -130,31 +141,31 @@ Mountain edges are closest to the mark of one half. Typical warning is the media
 
 High cloud is withheld all year at the three tropical sites and two of the three islands, and for part of the year at three monsoon sites.
 
-**Pictures.** All 66 were opened and read. Each main site has two ten-day windows. Six also have a supplement around their first later front, because no front crossed on days 15–25. The scenes add 18.
+**Pictures.** All 70 were opened and read, and the player views were read again after the wording changed. Each main site has two ten-day windows. Six also have a supplement around their first later front, because no front crossed on days 15–25. The scenes add 22, four of them from the pair added after scoring.
 
 **Changed after scoring, wording and examples only.** The marks file is byte-identical before and after. The pictures as first drawn are in `.local/atmosphere/2c/sky/as_registered/`.
 
 - About three quarters of "dark bank" hours were pale. They now read "Pale low cloud covers most of the sky".
 - "Clear sky" sometimes showed cloud. It now reads "A few low clouds", or "Stars between drifting clouds" at night.
-- The registered "same sign" scene picked two moments five hours apart under one system. It stays as "Same sign, same day". A clearer pair at least five days apart was added by hand-written rule after seeing the results: at the earth30 interior one veil brings snow and another passes dry.
+- The registered "same sign" scene picked two moments five hours apart under one system. It stays as "Same sign, same day". A clearer pair at least five days apart was added by a rule written after seeing the results. It now carries the title "Same sign, two endings": at the earth30 interior one veil brings snow and another passes dry.
 
 **What a player would notice**
 
 - **Rain on many days.** The nine main sites have rain or snow on 5–8 of the ten days from day 15, and on 20–47 of 60 days a year. The earth30 coast once has 29 such days in a row.
 - **Rain often starts around midday.** At the 11-dev coast and the earth40 interior, about three quarters of wet spells begin between 10:00 and 14:00. This is 2B's daytime heating, now visible as similar days in a row.
 - **Quiet wind between systems.** Direction barely changes for days when no system passes.
-- **Fair and dry-wind scenes overlap.** Both come from the earth40 interior in the first four days. The dry system had no front, as only two fronts in three years are dry.
+- **Fair and dry-wind scenes overlap.** The fair scene includes one grey afternoon and a change of wind. Both come from the earth40 interior in the first four days. The dry system had no front, as only two fronts in three years are dry.
 
-**Limits.** The clouds are design choices and were not compared with observed cloud. Speeds and fade times are not calibrated. The interruption is a drawn example, not game behaviour.
+**Limits.** Where high cloud is withheld, a veil can still form from middle cloud, which moves partly with the upper wind. That happened in one hour, at the 11-dev southern monsoon site. The clouds are design choices and were not compared with observed cloud. Speeds and fade times are not calibrated. The interruption is a drawn example, not game behaviour.
 
 **For 2D.** Read `player/` and the nine colonies in `hud.html` first. Open the example situations, `diagnostic/` and `key.json` only afterwards.
 
 ```
-7261f9e3aba5667efb93455bdca67e96cf42087c86456c321e88a565124b68b6  tools/atmosphere/words_2c.py
-a8a9a7b0ada239c9d1bedb2874883cc7c8a5ab01f598bb7df4bd944b86110f24  tools/atmosphere/run_2c.py
+75f310d76986a2f83a7d8e6e1e987dcc0522fad946aa770217f9299756306416  tools/atmosphere/words_2c.py
+461d3628f416e313db52369b88f43eae9389badb0d418cb432ef2df6daf25ef3  tools/atmosphere/run_2c.py
 e9c9379c288399f0fa7e3f6b7f17c374c9dba94a30f060730142c86afff4533d  .local/atmosphere/2c/sky/result.json
 bfdab6e1d1682041c1ca8737e0597f53876ecab9c0f7572b41c91263df2d06db  .local/atmosphere/2c/sky/key.json
-3bf3316be198a2dc0f0938c3c960489cc76fb06580a13d0c8cd3212be3b5472e  .local/atmosphere/2c/sky/hud.html
+6831dc18bf4a4f53472bda6e7ddad470b62a4ac8f406080ad066e80e3b455f19  .local/atmosphere/2c/sky/hud.html
 ded4d13e350fa7f0f61fb84a0bb1280a5303e97c07e5ad19614836ced6dbb257  .local/atmosphere/2c/sky/sites.csv
 465aeeb1a869b56bf765659374adc75d1e45c3b352a644e1eeb336b21e4fe6f1  .local/atmosphere/2c/sky/fronts.csv
 2dbdedcba7e665485b70586e2fc686f6311512117172c9d9fde098f3faba752d  .local/atmosphere/2c/sky/spells.csv
