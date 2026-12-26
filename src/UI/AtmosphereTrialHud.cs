@@ -121,7 +121,7 @@ internal static class AtmosphereTrialHud
             Widgets.DrawBoxSolid(new Rect(0f, 0f, w, h), back);
             if (now.Sun <= .02f)
                 for (int i = 0; i < 16; i++)
-                    Fill(Scatter(i, 1) * w, Scatter(i, 2) * h * .75f, 1.5f, 1.5f, new Color(1f, 1f, 1f, .85f * Mathf.Clamp01(1f - 2f * now.Cover)));
+                    Fill(Scatter(i, 1) * w, Scatter(i, 2) * h * .75f, 1.5f, 1.5f, new Color(1f, 1f, 1f, .85f * Mathf.Clamp01((.02f - now.Sun) / .15f) * Mathf.Clamp01(1f - 2f * now.Cover)));
 
             // Clouds drift with the ground wind's east–west side. The picture faces north.
             // Add up small steps, so a change of wind bends the drift instead of moving every cloud at once.

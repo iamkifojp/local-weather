@@ -1479,14 +1479,17 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$HOME/Library/A
 
 - `pickle-9rxog938` passed 1/1. The screenshots showed clouds merged into one slab, a hard-edged veil, overcast days too dark and a "Clear" label under a dark bank. All four fixed.
 - `pickle-a_025r4t` passed 1/1 in 17 s after the fixes. Clear, rain, veil, dark bank and snow hours matched the export, with outdoor temperature within 0.1 °C. A rain ban held the shower back, the panel said so and the rain returned. Switching off removed every hook and restored the 1.1 day–night offset and storms. Five screenshots inspected.
+- `pickle-kk3hwak0` passed 1/1 after a review found that the trial kept resetting the game's weather timer while a large fire was in charge, so new weather would have been picked about every 830 ticks. The timer is now left alone then. The run also saved with the trial on, loaded with it off, started it again and checked a dusk and a night hour against the map. The fire itself was checked by reading the code only.
+- Stars now fade in after sunset. Build only.
 - The T1 input scenario passed again, because T2 changed how the trial starts.
 
-**Not tested.** Continuous play over several days, dragging the panel, hover text, frame cost, other resolutions and UI scales, saving with the trial on and loading that save, large fires and forced weather. The clock was moved between hours, so snow and wet ground did not build up as they would in play.
+**Not tested.** Continuous play over several days, dragging the panel, hover text, frame cost, other resolutions and UI scales, live large fires and forced weather. The clock was moved between hours, so snow and wet ground did not build up as they would in play.
 
 **Provisional.** 4 m/s counts as full turbine wind. Light and heavy rain use the same game weather and differ only in the panel. Clouds in the picture drift only east or west.
 
 **T2 / passed / 27 December 2026 / Claude Code to Antigravity (T3)**
 
-- Review the T2 commit, then play the saved colony "T2 Beijing twin" in `.local/atmosphere/t2/profile`. It lands on 2 Jugust during rain, with more rain on the 6th, 8th and 9th, and a high veil before rain on the 12th.
-- Start: link `Mod/` as `RimWorld.app/Mods/LocalWeatherT1`, launch with `-savedatafolder=` set to that profile, turn on developer mode, then **Local Weather → Toggle Beijing atmosphere trial**. The trial is off again after every load. Remove the link afterwards.
+- Review `bf89ef0..HEAD`, then play the saved colony "T2 Beijing twin" in `.local/atmosphere/t2/profile`. It lands on 2 Jugust during rain, with more rain on the 6th, 8th and 9th, and a high veil before rain on the 12th.
+- Start: link `Mod/` as `RimWorld.app/Mods/LocalWeatherT1`, launch with `-savedatafolder=` set to that profile, turn on developer mode, then **Local Weather → Toggle Beijing atmosphere trial**. The trial is off again after every load. Remove the link afterwards. Rerunning the scenario overwrites this save.
+- Watch the changeovers, which the screenshots skip. The game fades weather over about an hour and a half, so the map can still show rain after the panel says the cloud is breaking up, and a one-hour shower never reaches full strength.
 - Judge whether the sky and panel make sense before rain arrives, how the 10:00–14:00 starts and unannounced night fronts feel, and the untested items above. `main` is unpushed.

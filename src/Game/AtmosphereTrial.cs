@@ -80,8 +80,6 @@ internal static class AtmosphereTrial
     {
         TrialMoment now = source.HourAt(GenTicks.TicksAbs);
         WeatherManager manager = map.weatherManager;
-        // The decider's timer is saved. Keep it short so the game takes over soon after a load or switching off.
-        duration = manager.curWeatherAge + GenDate.TicksPerHour;
         WeatherDef? planned = KnownWeather.ForStage(now.Phase switch
         {
             TrialPhase.Rain => StormWeather.Rain,
@@ -96,6 +94,9 @@ internal static class AtmosphereTrial
             Held = now.Phase != TrialPhase.None && manager.curWeather.rainRate <= .1f && manager.curWeather.snowRate <= .1f;
             return true;
         }
+        // The decider's timer is saved. Keep it short so the game takes over soon after a load or switching off.
+        // Never touch it while the game decides: it quarters the timer in a fire and would pick again and again.
+        duration = manager.curWeatherAge + GenDate.TicksPerHour;
         if (now.Phase == TrialPhase.Rain && RainBanned(map, rainAllowedAgain))
         {
             Held = true;

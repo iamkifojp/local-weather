@@ -19,6 +19,7 @@ public static class AtmosphereTrialSteps
 {
     private const int Site = 314338;
     private static float vanillaOffset;
+    private static bool devMode;
     private static WeatherDef? before;
 
     private static Map Map => Find.CurrentMap;
@@ -33,6 +34,7 @@ public static class AtmosphereTrialSteps
     public static async Task Start(PickleContext ctx)
     {
         ctx.Require(ModsConfig.IsActive("mrk.earthlikeplanet"), "The earth30 fixture needs Earth-like planet.");
+        devMode = Prefs.DevMode;
         Prefs.DevMode = true;
         StormSwitches.TestsDecide = false;      // the player's own settings, as in real play
         await ctx.WaitUntil(() => !LongEventHandler.AnyEventNowOrWaiting, 30f);
@@ -119,6 +121,10 @@ public static class AtmosphereTrialSteps
         bool Fits(int h)
         {
             TrialMoment m = replay.HourAt(h * 2500L);
+            if (sign == "night")
+                return m.Sun < -.3f && m.Sign == "clear";
+            if (sign == "dusk")
+                return m.Sun is > .02f and < .15f && replay.HourAt((h + 1) * 2500L).Sun < m.Sun;
             if (m.Sun < .25f)
                 return false;
             if (sign is not ("rain" or "snow"))
@@ -126,6 +132,14 @@ public static class AtmosphereTrialSteps
             TrialPhase phase = sign == "rain" ? TrialPhase.Rain : TrialPhase.Snow;
             return m.Phase == phase && replay.HourAt((h - 3) * 2500L).Phase == phase;
         }
+    }
+
+    [Then("the loaded colony starts with the trial off and can start it again")]
+    public static void AfterLoad(PickleContext ctx)
+    {
+        ctx.Assert(!AtmosphereTrial.IsEnabled && !AtmosphereTrial.Controls(Map, out _) && StormSwitches.Storms(false),
+            "The trial survived the load.");
+        ctx.Require(AtmosphereTrial.TryEnable(Map.Tile, out _), "The trial would not start in the loaded colony.");
     }
 
     [Then("a ban on rain holds the shower back and says so")]
@@ -158,5 +172,6 @@ public static class AtmosphereTrialSteps
         FieldInfo duration = AccessTools.Field(typeof(WeatherDecider), "curWeatherDuration");
         ctx.Assert((int)duration.GetValue(Map.weatherDecider)! <= Map.weatherManager.curWeatherAge + 2500,
             "The trial left a long weather timer behind.");
+        Prefs.DevMode = devMode;
     }
 }
