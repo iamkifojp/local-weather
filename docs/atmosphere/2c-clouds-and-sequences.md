@@ -208,3 +208,5 @@ Findings carried into the [`CLEAN` follow-up](2b-rain-temperature.md#2c-review-f
 4. `words_2c.describe` appended `"with the sun still shining"` during overcast rain (`low >= 0.80` in 53 of 966 hours).
 5. `sky_2c.lift_at` omitted the `active` guard on `core`, and the `lift_at` doc note overstated parity with 2A's primary-system selector.
 6. The seeded rain-day sentence omitted the daily threshold (`≥ 1 mm` vs `> 0 mm`).
+
+**Update · 27 December 2026, review fixes (`CLEAN`).** The [`CLEAN` run](2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--285a85d) passed every mark (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, all 5 cloud marks). The accepted weather, pictures, and mockups for 2D are now in `.local/atmosphere/2c/clean` (`sky/player`, `sky/hud.html`, `sky/scenes`, `sky/key.json`, and `clean/cities`), replacing `seeded`.

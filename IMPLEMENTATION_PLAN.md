@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **[Phase 2](#atmosphere-phase-2) approved with moderate pacing. [2A](#atmosphere-2a) is ready for Antigravity.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **[Phase 2](#atmosphere-phase-2) approved with moderate pacing. 2C reviewed and complete; [2D](#atmosphere-2d) is ready for Antigravity.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -720,7 +720,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after second correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | **Complete · 27 December 2026** ([rules and results](docs/atmosphere/2c-clouds-and-sequences.md)) | Cloud layers, ten-day strips and low-tech HUD mockups |
-| [2D](#atmosphere-2d) | Antigravity | **Ready to start** · accepted weather is the fifth rain correction with [seeded spells](docs/atmosphere/2b-rain-temperature.md#seeded-rain-spells-results--27-december-2026--a97e356) | Independent reading of the strips and Gate B recommendation |
+| [2D](#atmosphere-2d) | Antigravity | **Ready to start** · accepted weather is [`CLEAN`](docs/atmosphere/2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--285a85d) (seeded spells with 2C review fixes) | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
 
@@ -1395,3 +1395,9 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - Two seeds now share 19% of rainy days at the same spot (60% before, 17% by chance). The three test worlds share one seed, so colonies 2 and 7 still look alike. That is expected and not a finding for 2D.
 - **2D, Antigravity:** review `10ce634..HEAD`, then read `.local/atmosphere/2c/seeded/sky/player` and the nine colonies in `sky/hud.html` before the scenes, `diagnostic/` or `key.json`. This replaces the earlier 2D file list.
 - Judge especially: interior warning passed at exactly half (11 of 22), afternoon rain may feel regular, and Beijing's winter, Sapporo's summer, deserts and cold inland summers are still too wet. `main` is unpushed.
+
+**2C review and `CLEAN` fixes / passed / 27 December 2026 / Antigravity**
+
+- Reviewed `b3127e7..526fa7c` (no blockers) and registered/scored opt-in `weather_2b.CLEAN` at `285a85d`: frontal shield moved to `frontal` (with `frontal_lift`/`belt_lows` exported for stratiform cloud separation), `sea_snow` land mask (`mask_sea=True`), `lift_at` `active` guard on `core`, overcast guard on `"sun still shining"`, `held` label on blocked interruption strips, and doc threshold/parity notes.
+- Checks: `test_2b`/`test_2c` **10/10 OK**; `screen_2c` (510 unscored tiles) **0** short years, **3** (0.6%) concentrated; single `CLEAN` run **81/81** ledger, **27/27** concentration (max single 44.7%), **27/27** cloud sites, all 5 marks (interior warning **12/22**, median 3.5 h; `streaks`/`veil` 50% vs 4.0% ordinary); `0` overcast `"sun still shining"`; inspected 5 regenerated PNGs.
+- **2D, Antigravity (fresh session):** read `.local/atmosphere/2c/clean/sky/player` and the nine colonies in `sky/hud.html` before opening `scenes/`, `diagnostic/`, or `key.json`. This replaces the `seeded` file list above. `main` is unpushed.

@@ -439,3 +439,39 @@ cb5149e9595fe53213ddc21f51f7cb7ab8b191bfbecdfcf4e2c5fa6a4260776e  tools/atmosphe
 1c9237148f41fb8656450e6aedf1cfd04c8f9d4bcc3ccc14e4c1b087d3d834bc  tools/atmosphere/words_2c.py
 2ed021346b2d44a26505e92a08548d482be0a8257aef77f017e8b01edb737404  tools/atmosphere/render_2c.py
 ```
+
+## 2C review fixes (`CLEAN`), results · 27 December 2026 · 285a85d
+
+**Everything passed on the single run:** **81 of 81** site-years (`samples_kept: true`, `year_end_smooth: true`), **27 of 27** sites on rain concentration (max median `30.9%`, max single year `44.7%`, down from `54.2%`), **27 of 27** cloud sites, and all five cloud marks. This is now the accepted weather. Run it with `quiet=weather_2b.CLEAN`. Earlier rules remain available for replays.
+
+| Check (27 sites, 3 years) | `SEEDED` | `CLEAN` |
+|---|---:|---:|
+| Front rain total (`front_mm`) | 5,742 mm | 6,179 mm |
+| Disturbance wet hours (total) | 7,349 (22,626 mm) | 6,578 (21,390 mm) |
+| Disturbance hours in ±9 h shield window (where background > tapered shield) | 521 (740 mm) | 373 (635 mm) |
+| Shield hours classified `heaped >= 0.5` | 102 (65 wet) | 71 (57 wet) |
+| Disturbance wet hours classified `heaped >= 0.5` | 562 (7.6%) | 439 (6.7%) |
+| `"with the sun still shining"` during overcast rain (`low >= 0.75`) | 53 (`low >= 0.80`) | **0** |
+| Wettest-day single-year maximum share | 54.2% | 44.7% |
+| Mountain edges, wet days/yr (`≥ 1 mm` / `> 0 mm`) | 16.0–18.3 / 18.0–22.3 | 14.7–17.7 / 17.7–22.3 |
+| Deserts, wet days/yr (`≥ 1 mm` / `> 0 mm`) | 9.0–12.0 / 11.7–14.3 | 9.0–12.0 / 11.7–14.3 |
+
+**Front warnings (≥ 3 h lead before first rain/snow) and ordinary-hour base rates**
+
+| Place | `streaks`/`veil` before wet front (vs ordinary) | Any warning before wet front (vs ordinary) |
+|---|---|---|
+| Coast | 6 of 21 (29% vs 3.1%) | 13 of 21 (62% vs 21.2%; median 4.0 h) |
+| Interior | 11 of 22 (50% vs 4.0%) | 12 of 22 (55% vs 12.4%; median 3.5 h) |
+| Mountain edge, main | 23 of 33 (70% vs 7.5%) | 25 of 33 (76% vs 23.4%) |
+| Mountain edge, opposite | 20 of 29 (69% vs 7.4%) | 21 of 29 (72% vs 15.9%) |
+
+**Cities (`clean/cities/summary.json`, real → `CLEAN`)**
+
+- Singapore: Dec–Feb `45→58%`, Mar–May `46→64%`, Jun–Aug `45→64%`, Sep–Nov `52→64%` (`wettest_day_share` 0.07).
+- Numazu: `20→29%`, `33→39%`, `33→42%`, `31→29%` (front share 28%, `wettest_day_share` 0.15).
+- Beijing: `6→20%`, `15→30%`, `35→38%`, `17→22%` (winter snow 81%, `wettest_day_share` 0.32).
+- Sapporo: `68→60%`, `44→61%`, `32→71%`, `48→51%` (winter snow 86%).
+
+**Visuals and HUD.** `hud.html` holds 9 colonies, 7 scenes, and 12 field-guide rows with `0` numeric or `%` strings in player text. Visually inspected `scenes/interruption_blocked_diagnostic.png` (`Player sign` now reads `held` during blocked wet hours), `diagnostic/11-dev_coast_d15_25.png`, `diagnostic/11-dev_interior_supplement.png`, `diagnostic/11-dev-earth30_lower_slope_d15_25.png` (frontal shield snow bars now blue `front`), and `player/colony_8_d15_25.png`.
+
+**Known limits.** One withheld hour showed a mid-cloud `veil` (same documented limitation as original 2C). Remaining rain limits from the fifth correction still stand.

@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · Reviewed 2C and applied all fixes as [`CLEAN`](docs/atmosphere/2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--285a85d) (frontal shield attribution, `sea_snow` land mask, stratiform cloud separation, `lift_at` `active` guard, overcast `"sun still shining"` wording, and `held` sign on blocked strips). All marks passed (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, 10/10 unit tests). Offline only.
+
 - 27 December 2026 · [Wet and dry spells now follow the world seed](docs/atmosphere/2b-rain-temperature.md), so different worlds get different rainy days. All marks passed. Offline only.
 
 - 27 December 2026 · The [fifth rain correction](docs/atmosphere/2b-rain-temperature.md) passed every mark. Dry spells now occur in every climate, deserts keep their rain, and cold mountain edges get regular summer rain. Added a check on hundreds of unscored colony tiles. Offline only.
