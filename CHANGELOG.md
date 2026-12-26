@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · Completed Gate B revision [`fronts_v2`](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5): longer cold fronts with poleward occlusion, variable front strength (with unattenuated upper/mid cirrus), grazing-low `cf < wf` air-jump fix, ±18% seeded year-to-year rainfall variation, London benchmark, and Beijing-twin (`11-dev-earth30`, `tile 314338`) previews. Every registered mark passed (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks, `52/52` paired arrivals, `0` cold-front reversals, `21/21` unit tests). Offline only.
+
 - 27 December 2026 · Completed [Stage 2D blind review and Gate B recommendation](docs/atmosphere/2d-review.md) on `.local/atmosphere/2c/clean/`. All 24 shadows-off views were read blind and reconciled against the 9 diagnostic strips, 11 paired arrivals, 3-year averages, and storyteller veto. Recommends accepting Phase 2 and proceeding to T1/T2 with `Colony 3` (`11-dev-earth30` interior; alternative `Colony 6`), awaiting owner Gate B decision. Offline only.
 
 - 27 December 2026 · Reviewed 2C and applied all fixes as [`CLEAN`](docs/atmosphere/2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--285a85d) (frontal shield attribution, `sea_snow` land mask, stratiform cloud separation, `lift_at` `active` guard, overcast `"sun still shining"` wording, and `held` sign on blocked strips). All marks passed (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, 10/10 unit tests). Offline only.

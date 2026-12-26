@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 complete through [2D](#atmosphere-2d); [Gate B review](docs/atmosphere/2d-review.md) ready for owner decision.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; ready for final Gate B sign-off → T1 (Codex) with Beijing twin (`11-dev-earth30`, `tile 314338`).**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -720,7 +720,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after second correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | **Complete · 27 December 2026** ([rules and results](docs/atmosphere/2c-clouds-and-sequences.md)) | Cloud layers, ten-day strips and low-tech HUD mockups |
-| [2D](#atmosphere-2d) | Antigravity | **Complete · 27 December 2026 · Gate B awaiting owner decision** ([review and Gate B recommendation](docs/atmosphere/2d-review.md)) | Independent reading of the strips and Gate B recommendation |
+| [2D](#atmosphere-2d) | Antigravity | **Complete · Gate B revision (`fronts_v2`) passed, 27 December 2026** ([2D review](docs/atmosphere/2d-review.md), [results](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5)) | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
 
@@ -1408,3 +1408,10 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - Every site type gave useful shadows-off cues (`Colony 1`, `Colony 9` rated Useful; `Colony 3`–`8` Mixed; `Colony 2` Misleading in `d15_25`). All 11 shared coast→interior fronts arrived in order (`+10.7` to `+19.5 h`), and the 36 h veto blocked `18` wet hours (`163.80 mm`) cleanly.
 - True contradictions recorded for T1/4A triage: grazing-low `cf < wf` air-jump reversal on `S+0112-C31-0-L` (`Colony 3`) and `S+0171-C17-0-L` (`Colony 9`), periodic 3.7-day `disturbance` cadence (worst sequence: `colony_1_d15_25`, 10/10 wet days), clockwork `10–14 h` convective starts, and 16 zero-notice nighttime/shield wet fronts.
 - **Gate B recommendation:** accept Phase 2 and proceed to T1/T2 with **`Colony 3`** (`11-dev-earth30` interior, `tile_id 118337`, `TemperateForest`; mild NH coast alt: `Colony 6`). Stopped for owner decision (accept, revise, or defer). `main` is unpushed.
+
+**Gate B revision (`fronts_v2`) / passed, ready for final sign-off → T1 / 27 December 2026 / Antigravity**
+
+- Owner accepted the 4-day rhythm, left day–night #1/#2 to *Realistic Axial Tilt* / *Tilt the Planet!* (#3/#4/#5 deferred to Phase 4), approved front variety + ±18% yearly rainfall + grazing-low `cf < wf` fix, and picked **Beijing twin (`11-dev-earth30`, `tile 314338`)** for T1/T2.
+- First `FRONTS` run (`fd40ec8`) passed core/city/paired/reversal checks but missed `interior` notice (`17/39 = 43.6%`). Option B (`cb9abe5`, `fronts_v2`) decoupled upper/mid cloud advection from `front_strength` and **passed every mark**: `81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks (`coast 31/54 = 57%`, `interior 24/39 = 62%` med `6.0 h`, `mountain edge 90/116 = 78%`), `52/52` paired arrivals, `0` cold-front reversals, `21/21` unit tests.
+- Recorded notes: `earth30` 2A median interval `70.4 h` (vs `72 h`); Earth seed-0 cities London `4.7/yr` (`21%` dry; 3-seed `5.4`), Numazu `7.3/yr` (`32%`), Beijing `8.7/yr` (`42%`; 3-seed `7.3`), Singapore `0.0/yr`. Full evidence: [front-variety-proposal.md](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5).
+- **Next:** owner final Gate B sign-off, then **T1 (Codex)** — neutral `WorldInput` + Planetsmith reader behind a dev switch, confirming the seasonal curve in game code, using **Beijing twin (`tile 314338`)** and `.local/atmosphere/2c/fronts_v2/`. `main` is unpushed.

@@ -106,3 +106,31 @@ b67e24b99de1b0183c2bdaeb891836a09338fff129e01b71d8cd87440792146b  tools/atmosphe
 0e9dff0f0e7471a41a6ed7659c43cc73e8af282831dfcfd31723f7fecaeaaad0  tools/atmosphere/systems_2a.py
 5dbef5a862afe27ee9aa4505570cd7c23d7172d0a51a2016a17c1cfffcf58226  tools/atmosphere/weather_2b.py
 ```
+
+## Gate B revision (`fronts_v2`) results · 27 December 2026 · `cb9abe5`
+
+**Every registered mark passed on the single run:** **`81/81`** ledger (`±18%` `year_factor`, `samples_kept: true`, `year_end_smooth: true`), **`27/27`** concentration, **`27/27`** cloud sites, and **`5/5`** cloud marks (`ledger_and_rain`, `notice`, `both_endings`, `masks_used`, `scenes`). This is now the accepted Phase 2 weather (`.local/atmosphere/2c/fronts_v2/`).
+
+**Front warnings (`≥ 3 h` lead before first rain/snow) and ordinary-hour base rates**
+
+| Place | `fronts` (`fd40ec8`) any | `fronts_v2` (`cb9abe5`) any (vs ordinary) | `fronts_v2` `streaks`/`veil` (vs ordinary) |
+|---|---:|---:|---:|
+| Coast | 28/54 (52%, med 3.0 h) | **31/54 (57%, med 3.0 h)** vs 18.6% | 20/54 (37%) vs 1.6% |
+| Interior | 17/39 (44%, med 1.0 h) — *miss* | **24/39 (62%, med 6.0 h)** vs 8.9% | 20/39 (51%) vs 0.6% |
+| Mountain edge, main | 69/116 combined (60%, med 6.0 h) | **46/58 (79%)** vs 20.4% | 43/58 (74%) vs 4.2% |
+| Mountain edge, opposite | *(combined above)* | **44/58 (76%)** vs 12.0% | 42/58 (72%) vs 3.4% |
+
+*(Combined mountain edge: `90/116 = 77.6%`, median `12.0 h`.)*
+
+**Uncertainty (`both_endings`, wet within 12 h):** `streaks` `65/198` (`32.8%`), `veil` `115/246` (`46.7%`), `dark_bank` `236/405` (`58.3%`), `towers` `68/91` (`74.7%`), `puffs` `90/205` (`43.9%`), `wind_turn` `53/239` (`22.2%`).
+
+**Front variety, paired arrivals, cities, and grazing-low fix (unchanged from `fronts`):**
+- Locked sites: coast `66` fronts (`18.2%` dry), interior `65` fronts (`40.0%` dry), mountain edge `150` fronts (`22.7%` dry).
+- Paired coast → interior arrivals: **`52/52` in order** (`+10.1` to `+21.5 h` lag, 18 wet/dry splits).
+- Grazing-low `cf < wf`: **`0`** cold-front warming reversals.
+- Earth cities (seed 0): London `4.7/yr` (`21%` dry; 3-seed mean `5.4`, band `5–14`), Numazu `7.3/yr` (`32%` dry; band `3.5–10.5`), Beijing `8.7/yr` (`42%` dry; 3-seed mean `7.3`, band `2.5–7.5`), Singapore `0.0/yr`.
+- 2A pacing note (recorded): `11-dev` `17.0 h / 81.7 h`, `earth30` `16.0 h / 70.4 h` (1.6 h below 72 h), `earth40` `16.0 h / 76.0 h`, tropical ratios `0.041–0.046`.
+
+**Beijing-twin T1/T2 trial colony (`11-dev-earth30`, `tile 314338`):** world normal `526.4 mm/yr` → 3-year totals `476.1` (`0.90×`), `533.1` (`1.01×`), `621.1 mm` (`1.18×`); `−11.8` to `+38.7 °C`; `18%` snow; `15–21` wet days/yr (`≥ 1 mm`); `6.7` fronts/yr (`30%` dry, `6/20`).
+
+**Visuals inspected:** `fronts_v2/sky/scenes/dry_shift_player.png` (textbook dry front: high streaks → spreading veil → pale low clouds + wind shift, staying dry), `fronts_v2/trial_beijing/beijing_twin_d15_25_player.png`, and `fronts_v2/trial_beijing/beijing_twin_d55_65_player.png`.
