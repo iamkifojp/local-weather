@@ -78,3 +78,128 @@ Choose the lowest RMSE against the full-season broad wind over mountain-edge and
 **Supported only if**, on unseen mountain-edge tiles and against O3: RMSE falls at least 10% with a block interval above zero, similarity rises above both O3 and *slow only*, median direction error falls on common samples, and RMSE and similarity both improve in two thirds of named ranges with 50 or more edge tiles. It must do this **in both split directions** and pass all 14 inherited atmospheric checks, including development worlds, with a single parameter set refitted on both halves. Prefer the simplest supported form within 1 point of the best RMSE gain.
 
 Then add the frozen Stage 1 local rule and report end-to-end error at the tile against O3. No further search follows this one.
+
+## Results · 26 December 2026
+
+**Not solved yet, but the main fault is found and much of it is fixable.** About three quarters of the wind error at playable mountain edges comes from the broad wind and one fifth from local terrain. The model drives surface wind on high ground with sea-level pressure. Letting high ground follow the wind at its own height cuts median direction error from 48° to 19° in the Rockies and 53° to 22° in Himalaya and Tibet. No candidate met every registered condition, so nothing is adopted. Sites facing into the wind do not improve, because air still blows through ranges that should block and turn it.
+
+Stage 1 ran once at `1030814` and Stage 2 once at `1968393`. No parameter was changed after scoring.
+
+### Playable edges
+
+Real Earth has 9,374 mountain-edge tiles in the study area, plus 6,517 mountainous, 22,702 hill-edge and 52,544 open tiles. It marks no tile impassable, so barriers here are mountainous tiles by proxy. Development exports hold no hilliness and give no edge coverage. They were used for the inherited planetary checks only.
+
+| Mean square error, m²/s² | Total | Broad wind | Local terrain | Sampling |
+|---|---:|---:|---:|---:|
+| Mountain edge | 4.17 | 3.08 | 0.84 | 0.10 |
+| Mountainous | 3.84 | 2.82 | 0.82 | 0.10 |
+| Hill edge | 4.11 | 3.22 | 0.42 | 0.06 |
+| Open | 3.27 | 2.85 | 0.13 | 0.03 |
+
+Parts do not sum exactly because they are correlated. At mountain edges 68% of tile-dates have a seasonal wind below 1 m/s, so direction scores describe the remaining minority.
+
+### What the evidence says about each explanation
+
+| Explanation | Finding |
+|---|---|
+| Broad pressure pattern | **Mixed by range.** Across all edges P3 raises vector similarity 0.44 → 0.53 and U2 to 0.56. P3 worsens direction in the Rockies (31° → 45°), Himalaya (40° → 54°) and Tian Shan (70° → 87°), and U2 worsens Caucasus and Anatolia (46° → 61°). |
+| Terrain drag | **Supported in part.** From the lowest to highest drag quarter O3 turns the wind 25°, 32°, 32° and 34° from 850 hPa. ERA5 turns 21°, 26°, 16° and 12°. Reducing drag alone barely improved unseen edges (33.0° → 32.4°). |
+| Surface wind follows the wrong height | **Best supported.** Following the lower wind alone gave the largest direction gain, concentrated on high plateaus. This is directional evidence and does not measure mixing or descent. |
+| Unresolved local relief | **Real but smaller.** See the local rule below. |
+| Vertical coupling inside a cell | **Weak.** Adding aloft terms to the local rule gained 0.6 to 1.7 points. No cached level clears the ground above 2,710 m, which removes 938 edge tiles from that test. |
+| Weak seasonal winds | **Contributes.** O3 direction error is 51° at 1–2 m/s, 45° at 2–3 and 31° above 3. |
+
+The 1T-2 heights reconcile. On the 57 moving Rockies cells the surface misses by 53.0° and 250 hPa by 10.1°. On the 25 with valid 850 hPa the three heights miss by 60.0°, 27.1° and 10.3°.
+
+### Local rule, driven by observed broad wind
+
+| Rule | Unseen half, gain over coast only | Reverse split |
+|---|---:|---:|
+| Speed (roughness, exposure) | 8.7% | 5.6% |
+| Steering (windward, lee) | 1.1% | 0.5% |
+| Slope wind | 1.0% | 2.2% |
+| All surface terms | 9.9% | 7.1% |
+| All plus aloft | **10.5%, passes** | 8.7%, misses 10% |
+
+The aloft rule met all four criteria on the registered split and three of four in reverse. By the protocol it is **unconfirmed**. Roughness is the strongest term and the coefficients agree closely between halves (0.55 and 0.59), as do the slope wind terms (0.43 and 0.44 m/s, seasonal 0.86 and 0.82). Slope winds improve direction most (17.2° → 15.5°). The coefficients for steering are smaller than 1T's 0.45, and steering adds little. This supports leaving 1T deflection off.
+
+### High-ground surface wind
+
+Each half was tested with parameters chosen on the other. All families chose the same values both times. *Height* follows the lower wind fully at 3,000 m and slows by up to 75% over the strongest terrain. That slowing is the edge of the tested range.
+
+| Unseen mountain edges, broad wind | RMSE gain | Similarity | Direction | Ranges improved |
+|---|---:|---:|---:|---:|
+| O3, registered / reverse | – | 0.605 / 0.502 | 33.0° / 39.5° | – |
+| Slow only | 18.7% / 16.5% | 0.630 / 0.512 | 33.0° / 39.5° | control |
+| Drag | 15.1% / 13.9% | 0.634 / 0.519 | 32.4° / 38.6° | 7/8, 4/8 |
+| **Height** | **18.3% / 15.5%** | **0.645 / 0.523** | **30.2° / 31.8°** | 7/8, 4/8 |
+| Both | 15.1% / 12.9% | 0.648 / 0.525 | 29.5° / 31.7° | 8/8, 4/8 |
+
+Why *height* does not pass:
+
+- In reverse, RMSE falls in all eight ranges but similarity slips in Alaska and Yukon, Mexico, Caucasus and Anatolia, and the Atlas. The rule asked for both in two thirds.
+- It passes 12 of 14 inherited checks. Two winter surface caps are exceeded by less than 0.01°: Arabian Sea 20.348° against 20.34° and North Atlantic 18.064° against 18.06°. The North Atlantic change comes entirely from smoothing the terrain effect out to sea. In the Arabian Sea box about two thirds does, and the rest is on coastal land cells, so a land-only rule should clear the first and may not clear the second.
+
+| Direction by range, same samples | O3 | Height |
+|---|---:|---:|
+| Rockies | 48.4° | 18.8° |
+| Himalaya and Tibet | 52.9° | 21.9° |
+| Northern Andes | 21.5° | 11.8° |
+| Zagros | 38.2° | 27.0° |
+| Tian Shan and Altai | 96.8° | 72.0° |
+| Mexico | 58.1° | 52.4° |
+| Caucasus and Anatolia | 61.2° | 62.6° |
+| Southern Andes | 17.8° | 18.7° |
+| New Zealand | 8.4° | 8.0° |
+
+### End to end at the tile
+
+O3, then *height*, then the local surface rule, each fitted on the other half, against 0.25° ERA5:
+
+| Mountain edges | O3 | Height | Height + local surface rule |
+|---|---:|---:|---:|
+| RMSE m/s, registered | 2.19 | 1.84 | 1.57 |
+| RMSE m/s, reverse | 1.83 | 1.54 | 1.35 |
+| Direction, registered | 57.5° | 41.5° | 38.0° |
+| Direction, reverse | 45.0° | 39.6° | 36.2° |
+
+By position, using the observed broad wind to define the side: **lee direction error falls 45° → 26°, along-slope 51° → 40°, windward stays at 51°.** Exposed edges fall 44° → 32° and sheltered 70° → 63°.
+
+`views/sections.svg` shows the reason. Off Chile and New Zealand the observed wind turns to run along the range well upstream and nearly stops at its foot. O3 and the tested rule both carry it straight across.
+
+### Limits
+
+- Seasonal average vectors only. The slowing improves seasonal means but weakens edges that average above 3 m/s by a further 0.9 m/s. It must not be read as calmer daily weather or used to reduce gusts.
+- ERA5's effective resolution is coarser than a tile. This supports a response over roughly 100 km, not the wind inside one valley. Speed terms partly learn ERA5's own drag.
+- Stage 2's hypotheses came from diagnostics covering both halves. The parameters did not.
+- Humidity, snow and glacier effects are absent. Ascent and descent were not measured.
+
+### Recommendation
+
+1. Keep 1T deflection and shelter off.
+2. Take *height* forward as the basis of a mountain model, confined to land to protect the ocean checks. That changes the rule, so register and test it as a new candidate.
+3. Add **upstream blocking** at the broad scale: wind meeting a tall range slows and turns along it before it arrives. This targets the windward edges, the largest remaining gap. 1T's deflection acted only on the slope itself.
+4. Add the local surface rule last. Leave out the aloft terms.
+5. Caucasus, Mexico and Tian Shan need work on the pressure pattern and should not block this.
+
+No model or gameplay change was made. Terrain choice, combined freeze, `1E` and reserved worlds stay as they were.
+
+### Reproduce
+
+```bash
+bash .local/atmosphere/1t3/era5_025/fetch.sh
+```
+```bash
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.readers.era5_1t3
+```
+```bash
+python3 -B -m tools.atmosphere.run_1t3
+```
+```bash
+python3 -B -m tools.atmosphere.run_1t3b
+```
+```bash
+python3 -B -m tools.atmosphere.view_1t3
+```
+
+The runners refuse to overwrite results. Outputs are under `.local/atmosphere/1t3/`, with hashes in `reference.json`, `manifest.json` and `stage2/manifest.json`. The first command recreates 1.5 GB from `gs://weatherbench2/datasets/era5-hourly-climatology/1990-2019_6h_1440x721.zarr`: chunks 0 and 1 of the hour axis and day chunks 23–47, 53–77, 84–108 (steps of 6) and 114, 120, 4, 10, 16 for both 10 m wind components. [ERA5 credits](1c-earth-comparison.md#credits) apply.
