@@ -124,13 +124,19 @@ def apply_high_ground(grid, state, option: HighGroundOption):
             r_base = np.sqrt(np.maximum(state.r_sfc_eff**2 - tropics**2, 0.0))
             z_gate = option.z0_m if do_pressure else 300.0
             land_mask = lf * np.clip((z - z_gate) / 500.0, 0.0, 1.0)
-            r_new_base = np.maximum(r_base - option.elev_drag_removed * land_mask * extra_elev, R_SFC_OCEAN)
+            r_new_base = np.where(
+                land_mask > 0.0,
+                np.maximum(r_base - option.elev_drag_removed * land_mask * extra_elev, R_SFC_OCEAN),
+                r_base,
+            )
             r_eff = np.sqrt(r_new_base**2 + tropics**2)
         else:
             r_eff = state.r_sfc_eff
 
         wind = solve_damped_wind(gx, gy, lat, r_eff, cfg)
-        u, v = wind.u, wind.v
+        # Preserve exact O3 values on pure ocean cells (avoid float roundtrip drift).
+        u = np.where(lf > 0.0, wind.u, state.surface.u)
+        v = np.where(lf > 0.0, wind.v, state.surface.v)
     else:
         u, v = state.surface.u, state.surface.v
 
