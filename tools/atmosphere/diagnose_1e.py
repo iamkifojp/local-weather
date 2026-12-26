@@ -108,17 +108,72 @@ def largest_step(i):
     return rows
 
 
+def jet_row(label, source, lat, u):
+    """Latitude and strength of the strongest zonal-mean 250 hPa westerly in the winter hemisphere."""
+    out = []
+    for k, season, sign in ((20, "JJA", -1), (50, "DJF", 1)):
+        z = u[k].mean(axis=1)
+        side = np.flatnonzero(sign * lat > 0)
+        i = side[z[side].argmax()]
+        at = lambda y: float(np.interp(y, (sign * lat[side])[::sign], z[side][::sign]))
+        out.append(dict(world=label, source=source, season=season, jet_lat=float(lat[i]), jet_ms=float(z[i]),
+                        at_15_ms=at(15), at_35_ms=at(35)))
+    return out
+
+
+def jets(path):
+    """One generated world, original and frozen."""
+    scale = json.loads((e.OUT / "results.json").read_text())["scales"]["upper"]
+    _, grid, _ = e.load_world(path)
+    st = e.ladder(grid)[0]
+    return [r for arm in (e.ORIGINAL, e.FROZEN) for r in jet_row(
+        path.stem.removeprefix("full-local-weather-"), arm, grid.lat_centers, {k: st[arm][k].upper.u * scale for k in (20, 50)})]
+
+
+def edges_and_earth_jet():
+    """Direction on the 1T-3 playable mountain-edge tiles, scored as 1T-4 did, plus Earth's own jet rows."""
+    from . import run_1t3 as one, run_1t4 as four
+    data = one.load()
+    grid, scales = data["grid"], data["scales"]
+    st = e.ladder(grid)[0]
+    lat, area = data["lat"], np.cos(np.radians(data["lat"]))
+    rows = []
+    for group in ("mountain edge", "mountainous"):
+        tiles = data["groups"][group] & data["study"]
+        for band, m in (("all", tiles), ("within 30 degrees", tiles & (np.abs(lat) <= 30)), ("beyond 30 degrees", tiles & (np.abs(lat) > 30))):
+            for arm in st:
+                wind = four.wind_from_states(data["broad"], scales["surface"], st[arm])
+                err = four.dir_matrix(wind, data["season"])[:, m]
+                w, ok = np.broadcast_to(area[m], err.shape), np.isfinite(err)
+                rows.append(dict(group=group, band=band, model=arm, tiles=int(m.sum()), median=c.weighted_median(err[ok], w[ok]),
+                                 within45=float(w[ok & (err <= 45)].sum() / w[ok].sum()),
+                                 over90=float(w[ok & (err > 90)].sum() / w[ok].sum()), scored=float(ok.mean())))
+    obs = p.reference_fields(p.load_reference(), grid)
+    jet = jet_row("Earth", "ERA5", grid.lat_centers, {k: obs[k]["u250"] for k in (20, 50)})
+    for arm in (e.ORIGINAL, e.FROZEN):
+        jet += jet_row("Earth", arm, grid.lat_centers, {k: st[arm][k].upper.u * scales["upper"] for k in (20, 50)})
+    return rows, jet
+
+
 def main():
     scales = json.loads((e.OUT / "results.json").read_text())["scales"]
     OUT.mkdir(parents=True, exist_ok=True)
     rows = miss()
     basins, trades = earth(scales)
-    with ProcessPoolExecutor(len(e.RESERVED)) as pool:
+    with ProcessPoolExecutor(6) as pool:
+        edge = pool.submit(edges_and_earth_jet)
+        generated = [r for x in pool.map(jets, [*map(Path, p.DEV_WORLDS), *e.RESERVED]) for r in x]
+        edges, jet = edge.result()
+        jet += generated
         steps = [r for rows_ in pool.map(largest_step, range(len(e.RESERVED))) for r in rows_]
-    for name, data in (("daily_steps", steps), ("miss", rows), ("storm_basins", basins), ("ocean_speeds", trades)):
+    for name, data in (("daily_steps", steps), ("mountain_edges", edges), ("jets", jet), ("miss", rows), ("storm_basins", basins), ("ocean_speeds", trades)):
         e._write_csv(OUT / f"{name}.csv", data)
-    for r in steps:
-        print(r)
+    for r in edges + jet:
+        print(*(f"{v:.2f}" if isinstance(v, float) else v for v in r.values()))
+    # The follow-up and cost files were written after the 1E manifest, so record their hashes here.
+    files = [e.OUT / "cost.json", e.OUT / "manifest.json", *sorted(OUT.glob("*.csv"))]
+    code = [Path(__file__), Path(__file__).with_name("cost_1e.py")]
+    t.write_json(OUT / "manifest.json", {str(x.name): p.compute_sha256(x) for x in (*files, *code)})
 
 
 if __name__ == "__main__":

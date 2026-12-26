@@ -51,7 +51,11 @@ python3 -B -m tools.atmosphere.run_1e
 python3 -B -m tools.atmosphere.cost_1e
 ```
 
-`--check` uses development worlds only. Before registration it reproduced all 228 saved 1T-6d belt and jet values with zero difference and passed every determinism check on `11-dev`. Outputs go to `.local/atmosphere/1e/`.
+```bash
+python3 -B -m tools.atmosphere.diagnose_1e
+```
+
+`--check` uses development worlds only. Before registration it reproduced all 228 saved 1T-6d belt and jet values with zero difference and passed every determinism check on `11-dev`. Outputs go to `.local/atmosphere/1e/`. The follow-up diagnosis, added after the results, writes to `.local/atmosphere/1e-diagnosis/` with a hash list that also covers the cost file.
 
 ## Results · 27 December 2026 · Claude Code
 
@@ -117,39 +121,78 @@ Apple M5, macOS 27.3, Python 3.14.8, NumPy 2.5.5, `parity-beta`.
 | 1,000 sites, four dates | 10 | 46 ms | 50 ms |
 | Draw one map panel | 10 | 2.3 ms | 2.4 ms |
 
-**Memory.** The four-date result keeps 11.3 MB, of which winds are 2.0 MB. Peak allocation during calculation is 45.6 MB against 13.1 MB for the original. One query allocates about 3 KB.
+**Memory.** The four-date result keeps 11.3 MB, of which winds are 2.0 MB. Peak allocation during calculation is 45.6 MB against 13.1 MB for the original. The whole Python process peaks at 494 MB, nearly all from decoding the export. One query allocates about 3 KB.
 
 **20-year outlook, estimated.** About 1.3 s the first time in a world: 0.2 s of preparation, 1.1 s for 60 daily steering fields and 4.5 ms to step 1,000 tracks together. Stepping tracks one at a time in Python takes 150 ms. The fields can be reused for every site in the world. Fewer dates with interpolation would cut the largest part, but that is untested. Storm formation, rain and landfall are not included.
 
 These are Python timings. They do not confirm or rule out 50 ms in the game. The preparation belongs outside the landing click, once per world.
 
-## Problems to settle before later phases
+## Problems found
 
-[`diagnose_1e.py`](../../tools/atmosphere/diagnose_1e.py) reads the frozen model against the same ERA5 seasons. The tables are in `.local/atmosphere/1e-diagnosis/`. This follow-up was not registered in advance.
+[`diagnose_1e.py`](../../tools/atmosphere/diagnose_1e.py) compares the frozen model with the same ERA5 seasons and measures the upper jet on all seven generated worlds. This follow-up was not registered in advance. No existing check would have caught item 1, since the false-jet mark covers only 850 hPa at 28–55°.
 
-1. **Upper winds in the typhoon region blow the wrong way. Fix before Phase 3.** In the summer NW Pacific (110–160°E, 5–25°N) only 1% of the 250 hPa wind is within 45° of ERA5 and 83% is more than 90° wrong. The model averages 4.9 m/s towards the east and ERA5 4.4 m/s towards the west. Autumn is 24% and 67%. An even blend of 850 and 250 hPa is more than 90° wrong over 63% of the area in summer, so storms steered by it would tend to drift east. The 850 hPa wind alone is usable: 61% within 45° in summer and 80% in autumn. The fault enters at `P3_belts`. The original scored 76% here, but at six times the observed speed. Agreement aloft is better in the autumn North Atlantic (92%) and mixed elsewhere.
-2. **Lower winds over midlatitude oceans are too slow. Calibrate in 2B.** At 40–60° the 850 hPa speed is 55–76% of ERA5 in the north and 62–65% in the south, although direction is right. Weather systems carried at that speed would cross too slowly.
-3. **Winter trade winds peak too high.** The strongest 5% of surface winds over sea at 5–20°N start at 11.4 m/s in northern winter against 8.2 in ERA5. The mean is 7.1 against 6.1. Watch evaporation and rain in 2C.
-4. **Only four dates are fully defined.** Ocean warmth exists for days 5, 20, 35 and 50. Using its annual mean on every date changes the wind on those four by at most 0.11 m/s at the surface, with a median turn of 0.03°. Recommend adopting that rule before 2D.
+### 1. The upper jet is in the tropics on every generated world
 
-### Recommendation at Gate A
+Strongest zonal-mean 250 hPa westerly in the winter hemisphere, northern winter / southern winter:
 
-**Accept the frozen model for Phase 2 with the `parity-beta` miss recorded.** None of these needs a fix before 2A starts. Make item 1 a required short stage before 3A. A change limited to 250 hPa would leave the surface and 850 hPa winds used for rain untouched, so waiting costs little.
+| World | Latitude | Speed | Speed at 15° |
+|---|---:|---:|---:|
+| Earth, ERA5 | 31° / 29° | 38 / 38 m/s | 15 / 12 m/s |
+| Earth, frozen | 36° / 66° | 25 / 26 m/s | 20 / 21 m/s |
+| Three development worlds, frozen | 14° / 14° | 41–44 / 43–45 m/s | 41–43 / 42–44 m/s |
+| Four reserved worlds, frozen | 14° / 14° | 44–47 / 43–46 m/s | 44–46 / 43–45 m/s |
+| Four reserved worlds, original | 34° / 34° | 55 / 56–59 m/s | 36–42 / 33–39 m/s |
+
+The original had the jet at a sensible latitude but too strong. `P3_belts` removed most of the belt pressure at 250 hPa, which leaves the wind to follow temperature differences alone. Near the equator the planet's rotation gives little resistance to that, so the likely cause is a modest tropical temperature slope producing a very strong wind. This cause has not been tested.
+
+On Earth the same height fails across the Asian tropics. In the summer NW Pacific only 1% of the wind is within 45° of ERA5 and 83% is more than 90° wrong. The model averages 4.9 m/s towards the east and ERA5 4.4 m/s towards the west. Storms steered by an even blend of 850 and 250 hPa would tend to drift east. The fault enters at `P3_belts` there too. The 850 hPa wind alone is usable (61% in summer, 80% in autumn).
+
+This reaches three later stages: high cloud signs in 2A, the paths of lows and fronts in 2B and typhoon steering in 3A.
+
+### 2. Lower winds over midlatitude oceans are too slow
+
+At 40–60° the 850 hPa speed is 55–76% of ERA5 in the north and 62–65% in the south, although direction is right. Weather systems carried at that speed would cross too slowly. Calibrate in 2B.
+
+### 3. Winter trade winds peak too high
+
+The strongest 5% of surface winds over sea at 5–20°N start at 11.4 m/s in northern winter against 8.2 in ERA5. The mean is 7.1 against 6.1. Watch evaporation and rain in 2C.
+
+### 4. Only four dates are defined
+
+Ocean warmth exists for days 5, 20, 35 and 50. Interpolating those four through the year would keep the frozen dates exactly as scored, and is recommended before 2D. The annual mean used for measurement here is simpler but changes the frozen dates (up to 0.11 m/s at the surface, median turn 0.03°, largest 5.4° in weak wind) and drops the seasonal upwelling scored in 1O. Interpolation has not been run.
+
+### Mountain edges improved
+
+Median surface direction error on the 1T-3 playable tiles, against the seasonal ERA5 reference used in 1T-4:
+
+| Tiles | Original | `Final` (1T-5) | Frozen |
+|---|---:|---:|---:|
+| Mountain edge, 9,374 tiles | 46.4° | 33.7° | **31.5°** |
+| Mountain edge within 30° of the equator | 46.7° | 35.4° | **32.6°** |
+| Mountainous, 6,517 tiles | 39.6° | 28.3° | **27.2°** |
+
+At mountain edges, winds more than 90° wrong fell from 19% to 10%. Calm tiles are left out, so 36% of edge tile-dates are scored.
+
+## Recommendation at Gate A
+
+**Keep the frozen surface and 850 hPa winds and accept the `parity-beta` miss. Fix the 250 hPa wind in one short stage before Phase 2 starts.** The change can be limited to 250 hPa, which leaves every surface and 850 hPa result here intact. Fixing it later would mean redoing cloud signs and front paths built on it.
+
+If the owner prefers to start Phase 2 now, 2A and 2B should use only surface and 850 hPa winds until the fix is done.
 
 | Height | Recommendation |
 |---|---|
-| Surface | Use. Largest gain in direction. Keep the regional limits visible |
-| 850 hPa | Use for moisture and fronts, with speed calibrated outside the tropics. First choice for a steering trial |
-| 250 hPa | Use outside the tropics. Do not use for tropical storm steering or tropical high cloud yet |
+| Surface | Use. Largest gain near mountains. Keep the regional limits visible |
+| 850 hPa | Use for moisture and fronts, with speed calibrated outside the tropics |
+| 250 hPa | Do not use on generated worlds yet |
 
 | Effect | Recommendation |
 |---|---|
-| Planetary belts (`P3_belts`) | Keep. Largest gain, but also the source of the reserved miss and the tropical upper fault |
-| Monsoon (`U2_broad` + 1T-6d timing) | Keep. Restores the reversal and the Bay of Bengal seasons |
-| Ocean currents (`O3_soft`) | Keep for sea temperature. Wind changes little and it is half the calculation cost, so first to optimize in Phase 4 |
-| High ground and ice | Keep. Antarctic surface agreement 61 to 87%. Reserved worlds have no frozen summits, so summit wind strength is still unconfirmed |
+| Planetary belts (`P3_belts`) | Keep at the surface and 850 hPa. Revise its 250 hPa part |
+| Monsoon (`U2_broad` and 1T-6d timing) | Keep. Restores the reversal and the Bay of Bengal seasons |
+| Ocean currents (`O3_soft`) | Keep for sea temperature. Wind changes little and it takes half the calculation time, so optimize it first in Phase 4 |
+| High ground and ice | Keep. Antarctic surface agreement rose from 61% to 87%. Reserved worlds have no frozen summits, so summit wind strength is still unconfirmed |
 | Equator correction | Keep at the surface. It does nothing aloft |
 
-**Not tested.** Accuracy on fictional worlds, a second independent seed, in-game speed, Windows, real storm tracks and any gameplay. The reserved family has now been used, so it can no longer serve as unseen evidence for a changed model.
+**Not tested.** Accuracy on fictional worlds, a second independent seed, in-game speed, Windows, real storm tracks and any gameplay. The reserved family has now been used, so a revised 250 hPa wind would need a new unseen world, which means generating one in the game with the owner's approval.
 
 Maps for Earth and all reserved worlds are in `.local/atmosphere/1e/maps/`.

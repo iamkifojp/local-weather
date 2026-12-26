@@ -598,9 +598,9 @@ Compare the original and frozen candidate on the reserved full `parity-beta` fam
 
 Measure cold preparation, warmed sample cost, memory, allocations and batch cost for representative landing queries. Record machine, sample count, median and tail timings. Separate input decoding, calculation and rendering. Estimate the cost for the 20-year outlook with explicit assumptions. Actual steered-track timing belongs to Phase 3. The proposed 50 ms is unverified.
 
-**Result · 27 December 2026.** Registered at `87cf54d`, run once ([evidence](docs/atmosphere/1e-confirmation.md)). `parity-beta` misses the 850 hPa ocean mark on day 50 (12.30° against 10°). Its three variants pass every mark. Repeat, world switching, tile order and year wrap all pass. Preparation takes 211 ms per world in Python and a landing query 0.044 ms. The follow-up found summer 250 hPa winds over the NW Pacific more than 90° wrong across 83% of the area, which would misdirect typhoons.
+**Result · 27 December 2026.** Registered at `87cf54d`, run once ([evidence](docs/atmosphere/1e-confirmation.md)). `parity-beta` misses the 850 hPa ocean mark on day 50 (12.30° against 10°). Its three variants pass every mark. Repeat, world switching, tile order and year wrap all pass. Preparation takes 211 ms per world in Python and a landing query 0.044 ms. The follow-up found the strongest 250 hPa wind at 14° latitude on all seven generated worlds, against about 30° on Earth. Mountain-edge direction error improved from 46.4° to 31.5°.
 
-**Proposed, awaiting the owner.** Accept the miss and start Phase 2. Require a short 250 hPa tropical wind stage before 3A. Calibrate midlatitude 850 hPa speed in 2B. Use the annual ocean anomaly on every date.
+**Proposed, awaiting the owner.** Accept the miss and keep the frozen surface and 850 hPa winds. Fix 250 hPa in one short stage before Phase 2. Calibrate midlatitude 850 hPa speed in 2B. Interpolate the four seasonal ocean states before 2D.
 
 **Exit and Gate A.** Provide a reproducible comparison, cost table, unresolved risks and recommendation for each height and geographical effect. Present the owner with seasonal maps, Earth errors and reserved-world results. Record approval, requested revision or deferral before planning Phase 2 in detail.
 
@@ -1066,7 +1066,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Phase gate clear. Reviewed `f398c8e..e24dbe8`, no blocking defect. Added `run_1e.py`, `cost_1e.py` and `diagnose_1e.py`. No model change.
 - `python3 -B -m tools.atmosphere.run_1e` matched 228 saved 1T-6d values, then [3 of 4 reserved worlds passed](docs/atmosphere/1e-confirmation.md#results--27-december-2026--claude-code). `parity-beta` missed 850 hPa ocean belts at 12.30°. Determinism passed.
 - The plan named the 1P ocean measure. Scored on the later 1R-5b rule, chosen before opening the worlds. Both are reported and both miss on `parity-beta`.
-- Tropical 250 hPa winds are unfit for typhoon steering. No gameplay tests, not needed for offline work. The reserved family is no longer unseen.
+- The 250 hPa jet sits in the tropics on every generated world. Recommend fixing it before 2A. No gameplay tests, not needed for offline work. The reserved family is no longer unseen.
 - Next is the owner's Gate A decision. Do not plan Phase 2 in detail before it.
 
 <a id="later-fronts"></a>
