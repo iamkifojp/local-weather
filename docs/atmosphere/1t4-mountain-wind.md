@@ -169,3 +169,11 @@ Zero non-finite values, zero seam flags, and identical `dev_belts` checks across
 3. Before freezing the **tile-scale local surface rule** for Phase 2+, either drop `exposure`/`lee` or re-check the local rule **without** the negative `exposure` term, because it currently degrades windward edges (`+2.8°` to `+4.4°`).
 4. Separate **wind speed magnitude** from direction: seasonal vector averages understate daily speed, so do not add a `slowing = 0.75` factor to the model. Keep `1E` and `parity-beta*` sealed until the owner decides on this freeze.
 
+### Owner decision · 26 December 2026
+
+The owner approved a **tentative freeze** on **`P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5`** as the Phase 1 broad-circulation candidate, pinned at commit `cdadf87` (scored code commit `7adffcd`):
+
+- **High-ground layer:** `tools/atmosphere/mountain_1t4.py`, `HighGroundOption(name="p3d_1000_2500_e5", z0_m=1000.0, z_low_m=2500.0, use_upper=True, elev_drag_removed=0.5, slowing=0.0)` over frozen `O3_soft` (`ocean_1o.LADDER[3]`) / `U2_broad` (`regional_1r5b.LADDER[1]`) / `P3_belts` (`planetary_1p.LADDER[3]`).
+- **Dropped / deferred:** `1T` deflection/shelter remain **off**. `1T-4` upstream blocking is **dropped**. Tile-scale local wind modifiers (`1T-3` Stage 1) are **deferred** to Phase 4B (not part of the frozen candidate).
+- **Gate before `1E`:** Read-only independent reviews by **Codex** and **Claude Code** are required before proceeding to `1E`. `1E` and all reserved `parity-beta*` worlds remain **blocked and sealed**. No runtime or gameplay changes.
+
