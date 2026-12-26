@@ -717,8 +717,8 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | Stage | Default turn | Starts after | Output for the next turn |
 |---|---|---|---|
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
-| [2B](#atmosphere-2b) | Codex | **Second correction registered** by Claude Code after review ([rules](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
-| [2C](#atmosphere-2c) | Claude Code | Waiting for 2B pass 3 | Cloud layers, ten-day strips and low-tech HUD mockups |
+| [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after second correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
+| [2C](#atmosphere-2c) | Claude Code | Ready, 2B reviewed | Cloud layers, ten-day strips and low-tech HUD mockups |
 | [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
@@ -1330,3 +1330,10 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - `python3 -B -m tools.atmosphere.run_2b` passed 81/81, replay and allocation checks in 26.07 s. Monsoon wet hours averaged 668 versus 1,084. Both desert peaks at 10%. Saved .local/atmosphere/2b/pass1 and pass2.
 - One monsoon year still wet on all 60 calendar days. Highest hour 74.54 mm. No observational calibration of frequency or daily ranges, no gameplay changes or new probe. Monsoon strength remains a supplied dependency.
 - 2C starts with review of 7f0a0de..HEAD, then cyclic sea temperature interpolation and comparison against pass2 before clouds. No further 2B tuning.
+
+**2B review and second correction · 27 December 2026 · Claude Code**
+
+- Reviewed 4d96d4f..09b96d2. Pass 2 reproduced byte for byte. Owner approved one more correction, registered at 254ad76: the wave now joins at 180°, moisture follows sea temperature and ridges act in path order. [Results](docs/atmosphere/2b-rain-temperature.md).
+- `python3 -B -m unittest tools.atmosphere.test_2b` 3/3 and `python3 -B -m tools.atmosphere.run_2b` 81/81. Saved .local/atmosphere/2b/pass3 beside pass1 and pass2. Offline only.
+- Owner decisions still open: rare fronts (1.3–4.0 a year at coasts and interiors), few dry fronts (2 of 131) and identical yearly totals. The first two may reopen 2A.
+- 2C uses pass3 as its baseline, in a new output directory. Judge sea temperature changes on supply and moisture as well as rain.

@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · [2B second correction](docs/atmosphere/2b-rain-temperature.md) removed a break in rain timing at the 180° line, made moisture follow sea temperature and let open sea restore moisture after mountains. All 81 site-years passed. Offline only.
+
 - 27 December 2026 · [2B correction](docs/atmosphere/2b-rain-temperature.md) reduced persistent tropical rain and redistributed excessive hourly amounts. All 81 site-years passed, including annual totals, seasonal timing, hourly limits and temperature drift. Offline only.
 
 - 27 December 2026 · [2B first pass](docs/atmosphere/2b-rain-temperature.md) added offline rainfall budgets and weather-dependent daily temperatures. All 81 annual amounts and seasonal temperature checks passed. Two desert years exceeded the hourly share limit. Paused before correction. No gameplay changes.

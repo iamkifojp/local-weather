@@ -177,3 +177,37 @@ e60a973817c7b8696f66d1cabe19e5282721701fe4fd613a4f057d6bcb12155a  tools/atmosphe
 cefce9ea4bd4a967c81e918b6f4575fc75beef79cc1806bcffcc71bba85fdbf4  .local/atmosphere/2b/review3.py
 3d1bacd0efa6796f122e349ec2cae2a2787b2b5d9a75a66aeaae41e53ec0f959  .local/atmosphere/2b/pass2/audit.csv
 ```
+
+## Second correction results · 27 December 2026 · 254ad76
+
+**81/81 site-years passed** in one registered run of 27.26 s, including cold, switched and shuffled coast replay. Maximum budget error was 9.1e−13 mm and maximum 15-day mean anomaly 9.9e−16 °C. Monsoon sites kept at least 66.8% of rain in their local warm half. The budget and drift marks hold by construction, so they confirm the bookkeeping, not the weather.
+
+| Check | Pass 2 | Pass 3 |
+|---|---:|---:|
+| Shared wet hours for neighbours across 180° | 36–38% | 95–97% |
+| Shared wet hours for a pair elsewhere | 96–98% | 95–99% |
+| Moisture supply at earth30 island, normal seas → 10 °C colder | 1.00 → 1.00 | .94 → .75 |
+| Largest share of a site's rain moved by 10 °C colder seas | 4.1% | 5.2% |
+| Mean ridge cut at earth40 coast | 17.7% | 0% |
+| Mean ridge cut at 11-dev island | 10.3% | 0% |
+
+Rain timing still responds weakly to a uniform sea change. The yearly total is fixed, so a site that dries evenly gets the same amount back when scaled. Supply now responds clearly, so 2C should judge its sea temperature interpolation on `supply` and `moisture` as well as rain.
+
+| Controls | Wet hours pass 2 → 3 | Wet days | Median longest dry spell, hours |
+|---|---:|---:|---:|
+| Monsoon | 668 → 660 | 49.3 → 49.0 | 63.5 → 63.5 |
+| Tropical | 570 → 570 | 46.9 → 45.7 | 65 → 65 |
+| Island | 546 → 541 | 50.1 → 49.6 | 65 → 65 |
+| Desert | 61 → 59 | 16.1 → 15.9 | 456 → 619 |
+
+The median site had 19% of its rain move to other hours. The wave's new timing is the likely main cause, but the three fixes were not run separately. The largest hour is 74.13 mm (74.54 before). Two hours reached the ceiling, down from three. The wettest monsoon year has precipitation on 60 of 60 days. Winter trade diagnostics are identical. On Earth, day 20 flux over south, central and north India is now .93, .57 and 0 (1.00, .62 and 0 before).
+
+### Carried to the owner
+
+These are outside this correction.
+
+- **Fronts are rare.** Coast and interior sites cross 1.3–4.0 fronts a year. Three of the nine primary days 15–25 windows contain one. 2A's pacing also counts highs and lows without fronts.
+- **Fronts are nearly always wet**, 129 of 131. 2C asks for dry wind shifts and similar signs with different outcomes.
+- **Every year has the same total**, as the plan requires. The owner has described Singapore's monsoon years as uneven.
+
+Use pass3 as the baseline for 2C. Keep pass1 and pass2. Logs are `pass3.log` and `review3_0.log` to `review3_2.log` under ignored `.local/atmosphere/2b/`. No game launch, runtime change or full suite. Limits on short-window queries and observational calibration still apply.
