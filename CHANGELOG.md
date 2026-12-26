@@ -2,7 +2,9 @@
 
 ## Unreleased · Offline research
 
-- 26 December 2026 · [1T-6d](docs/atmosphere/1t6d-shelter-drag-heating.md#results--26-december-2026--antigravity) tested smooth basin-fetch shelter (`S`), tight coastal drag (`D`), and row-mean-preserving seasonal land heating (`H`). **`SC+M2+I`** reached **`24/31`** checks with **`14/14` inherited passes** (Arabian DJF cap `20.04° ≤ 20.34°`, Arabian JJA restored to `80.6%`, East Asia SON `80.9%`, DJF speeds `5.42 / 5.34 m/s`). Both `D` and `H` were rejected. All earlier hashes matched; `1E` stays on hold pending owner freeze decision.
+- 27 December 2026 · Owner [froze SC+M2+I for 1E](IMPLEMENTATION_PLAN.md#freeze-1t6d) with seven accepted misses. Codex verified saved code and output hashes and reviewed regional results. Added [later wind reviews](IMPLEMENTATION_PLAN.md#circulation-reviews) and prepared the Claude Code handoff. Reserved worlds remain sealed until 1E. No model or gameplay changes.
+
+- 26 December 2026 · [1T-6d](docs/atmosphere/1t6d-shelter-drag-heating.md#results--26-december-2026--antigravity) tested smooth basin-fetch shelter (`S`), tight coastal drag (`D`), and row-mean-preserving seasonal land heating (`H`). **`SC+M2+I`** reached **`24/31`** checks with **`14/14` inherited passes** (Arabian DJF cap `20.04° ≤ 20.34°`, Arabian JJA restored to `80.6%`, East Asia SON `80.9%`, DJF speeds `5.42 / 5.34 m/s`). Both `D` and `H` were rejected. All earlier hashes matched. The trial ended without an automatic freeze.
 
 - 26 December 2026 · [1T-6c](docs/atmosphere/1t6c-arabian-sea.md) diagnosed the Arabian Sea through the year. Summer wind responds too weakly to pressure in both monsoon seas, which Bengal's steep pressure hides. April and October have the wrong pressure slopes, including almost no east–west slope. Pressure flattening causes the high winter speeds. All rebuilt values match 1T-6b. No model, freeze or gameplay change.
 
