@@ -589,7 +589,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 1. Review `git diff 23ad4ee..HEAD`. Put the equations in a new `tools/atmosphere/slope_1t6d.py`. Leave the equations and constants of earlier models unchanged.
 2. Use general rules only, with no region names or Earth coordinates. Use one strength each for H and R, justified from physics or existing model constants. The ERA5 slopes and fitted drag factors have been seen, so state how each constant was chosen and don't fit to them.
-3. Check structure before scoring. Require finite winds, clean seams, mirrored hemispheres, zero change to each latitude's average pressure from H and R, and unchanged pressure where there is no land nearby. Run Earth and the three development worlds.
+3. Check structure before scoring. Require finite winds, clean seams, mirrored hemispheres, and zero change to each latitude's average pressure from H and R. Holding that average fixed shifts pressure slightly far from land, so report the largest open-ocean wind change. Run Earth and the three development worlds.
 4. Commit the equations, constants and checks. Then score once into `.local/atmosphere/1t6d/`, refusing to overwrite results. Keep `planning.txt`, which is already there.
 
 **What decides it.** Compare C+M2+I+HR with C+M2+I.
