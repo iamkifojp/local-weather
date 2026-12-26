@@ -50,6 +50,9 @@ class WorldInput:
     biome_names: list[str] | None = None  # metadata only; never used in wind math
 
     field_provenance: dict[str, dict[str, Any]] = field(default_factory=dict)
+    annual_rainfall_mm: np.ndarray | None = None  # liquid equivalent per year
+    hilliness: np.ndarray | None = None
+    rain_shadow: np.ndarray | None = None
 
     @property
     def tile_count(self) -> int:
