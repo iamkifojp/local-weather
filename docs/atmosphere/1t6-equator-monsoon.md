@@ -182,3 +182,94 @@ Equations:
 python3 -B -m tools.atmosphere.run_1t6 --check
 python3 -B -m tools.atmosphere.run_1t6
 ```
+
+---
+
+## Results · 26 December 2026 · Antigravity
+
+Pre-registered at `e2c8ff8` and scored once via `python3 -B -m tools.atmosphere.run_1t6` into `.local/atmosphere/1t6/`. No parameters or model code were modified after scoring. All `7/7` code hashes and `8/8` output hashes match `manifest.json`.
+
+**Structural checks (`--check`):** `max_lam0_diff = 0.000e+00`, `max_outside_diff = 0.000e+00` (`|lat| ≥ 20°`), `max_solstice_diff = 0.000e+00` (days 20 & 50), `max_base_mirror_err = 3.603e-08`, `max_mirror_err = 1.673e-09` (delta hemisphere symmetry), `0` non-finite values, `0` seam flags on Earth and all three development worlds.
+
+### Selection and headline outcome
+
+Pre-registered selection picked **`E3_strong + M2_contrast`**. It **missed 3 of 22 checks** (all in the Arabian Sea: `MAM 32.0%`, `SON 0.0%`, `JJA 69.1%` vs `75.6%` floor), so **no freeze is recommended** and 1E stays on hold. On the rest of the planet it produced major gains:
+
+| Region / Metric | Final | `E3_strong` | `M2_contrast` | `E3_strong+M2_contrast` | Target | Status |
+|---|---:|---:|---:|---:|---:|---|
+| Equatorial sea 8°S–8°N, all (spd m/s) | 40.9% (3.49/4.08) | 62.0% | 41.7% | **62.0%** (3.47/4.08) | ≥ 60% | **PASS** |
+| Equatorial sea, MAM / JJA / SON / DJF | 34 / 55 / 38 / 36% | 70 / 70 / 54 / 53% | 34 / 55 / 41 / 36% | **71 / 70 / 54 / 53%** | none lower, DJF ≥ 45% | **PASS** |
+| Equatorial Pacific, all (spd m/s) | 20.9% (3.69/4.94) | 67.3% | 22.0% | **68.7%** (3.99/4.94) | ≥ 50% | **PASS** |
+| Bay of Bengal, MAM / SON (spd m/s) | 0.0 / 0.0% (3.55/3.64) | 0.0 / 0.0% | 84.4 / 95.3% | **93.7 / 54.3%** (0.90/0.89) | ≥ 50% each | **PASS** |
+| Arabian Sea, MAM / SON (spd m/s) | 7.7 / 0.0% (3.69/3.26) | 7.7 / 0.0% | 21.8 / 2.2% | **32.0 / 0.0%** (1.31/1.41) | ≥ 50% each | **MISS** |
+| India land, MAM (spd m/s) | 12.5% (0.95/1.43) | 12.5% | 74.0% | **78.4%** (0.75/1.43) | ≥ 50% | **PASS** |
+| Bay of Bengal, JJA / DJF | 100.0 / 85.3% | 97.4 / 87.9% | 100.0 / 85.3% | **97.4 / 87.9%** | within −5 pp | **PASS** |
+| Arabian Sea, JJA / DJF | 80.6 / 93.7% | 69.1 / 93.7% | 80.6 / 93.7% | **69.1 / 93.7%** | within −5 pp | **MISS** (JJA −11.6 pp) |
+| Trades sea 10–25°, all | 89.5% | 89.4% | 90.8% | **90.7%** | ≥ 86% | **PASS** |
+| Antarctica / Greenland region | 87.4 / 63.0% | 87.4 / 63.0% | 87.4 / 63.0% | **87.4 / 63.0%** | within −2 pp | **PASS** |
+| World, all (spd m/s) | 73.1% (3.00/3.41) | 75.5% | 73.9% | **76.5%** (3.05/3.41) | ≥ 73.1% | **PASS** |
+| Equatorial sea 850 / 250 hPa | 30.6 / 27.2% | 30.6 / 27.2% | 31.8 / 26.7% | **31.8 / 26.7%** | within −2 pp | **PASS** |
+| 14 inherited checks (exact caps) | PASS | PASS | PASS | **PASS** | PASS | **PASS** |
+
+- **Inherited check headroom on `E3_strong+M2_contrast`:** `Arabian Sea DJF sfc` improved from `20.34°` to `16.57°` (`+3.77°` headroom), `North Atlantic DJF sfc` stayed `18.06°` (`+0.002°`), `max_jet_ms` stayed `4.839 m/s`.
+- **Single candidate failure in inherited checks:** `M3_broad` failed `regional_limits` (and `eq_sea_MAM_not_lower`).
+
+### All candidates and `E2_medium` single-part ablations
+
+| Candidate | Eq sea (M/J/S/D) | Eq Pac | BoB (M/J/S/D) | AS (M/J/S/D) | Ind M | Trades | World | Inh |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `Final` | 41% (34/55/38/36) | 21% | 0/100/0/85 | 8/81/0/94 | 13% | 89% | 73% | OK |
+| `E1_light` | 55% (60/67/49/46) | 51% | 0/97/0/85 | 8/72/0/94 | 13% | 89% | 75% | OK |
+| `E2_medium` | 60% (67/69/53/50) | 62% | 0/97/0/88 | 8/71/0/94 | 13% | 89% | 75% | OK |
+| `E3_strong` | 62% (70/70/54/53) | 67% | 0/97/0/88 | 8/69/0/94 | 13% | 89% | 76% | OK |
+| `E2_pressure_only` | 38% (36/46/34/36) | 20% | 0/100/0/85 | 8/79/0/94 | 13% | 89% | 73% | — |
+| `E2_drag_only` | 43% (36/56/39/39) | 23% | 0/100/0/85 | 8/82/0/94 | 13% | 89% | 73% | — |
+| `E2_momentum_only` | 54% (57/67/51/40) | 44% | 0/97/0/85 | 8/74/0/94 | 13% | 89% | 75% | — |
+| `M1_solar` | 42% (34/55/42/36) | 22% | 84/100/95/85 | 17/81/7/94 | 74% | 91% | 74% | OK |
+| `M2_contrast` | 42% (34/55/41/36) | 22% | 84/100/95/85 | 22/81/2/94 | 74% | 91% | 74% | OK |
+| `M3_broad` | 42% (33/55/42/36) | 23% | 91/100/95/85 | 26/81/9/94 | 65% | 91% | 74% | FAIL |
+| **`E3_strong+M2_contrast`** | **62% (71/70/54/53)** | **69%** | **94/97/54/88** | **32/69/0/94** | **78%** | **91%** | **76%** | **OK** |
+
+The ablation confirms Claude Code's hypothesis: zonal momentum carry-over accounts for most of the equatorial gain (`41% → 54%` alone, `44%` Pacific), while pressure flattening alone regresses (`41% → 38%`) and drag relief alone adds only `+2 pp`. Coupled together (`E2_medium`) they reach `60% / 62%` (and `E3_strong` reaches `62% / 67%`), beating the sum of parts.
+
+### Why the Arabian Sea still misses
+
+- **Spring and autumn (MAM/SON):** In ERA5 the Arabian Sea transition wind is very weak and northwesterly (`0.94@312` in Apr, `1.07@303` in Oct), whereas the Bay of Bengal is already southwesterly (`1.57@211` in Apr, `1.27@212` in Oct). `M2_contrast` successfully weakens the winter northeasterly (`3.54@054 → 0.74@073` in Apr, `3.21@055 → 0.93@090` in Oct), raising Bay of Bengal from `0% / 0%` to `94% / 54%`, and lifting Arabian Sea spring from `8%` to `32%` (`May 5% → 48%`, `Sep 21% → 55%`). Because it still points slightly east of north rather than northwest, it stays outside 45° of ERA5 in April and October.
+- **Summer (JJA −11.6 pp):** `E3_strong`'s westward momentum carry-over pulls the southern Arabian Sea's cross-equatorial flow slightly more southerly (`223° → 216°` vs ERA5 `234°`), dropping Arabian Sea JJA from `80.6%` to `69.1%`.
+- **Equatorial Indian Ocean side effect:** Adding uniform westward momentum carry-over fixes the Pacific (`21% → 69%`) and Atlantic (`51% → 80%+` in MAM/DJF), but reverses the Equatorial Indian Ocean westerlies (`JJA 76.8% → 43.9%`, `DJF 64.3% → 42.1%`, `SON 47.1% → 32.5%`). Real Equatorial Indian winds are westerly in JJA/SON (weakly easterly only in MAM), driven by the Walker cell / Asian monsoon rather than Pacific-style trades.
+
+### Month-by-month Arabian Sea & Bay of Bengal (`annual O3 SST`, 5 days/month)
+
+| Mo (day) | AS ERA5 | AS Final (`%`) | AS `E3+M2` (`%`) | BoB ERA5 | BoB Final (`%`) | BoB `E3+M2` (`%`) |
+|---:|---|---|---|---:|---|---|
+| 1 (50) | 4.75@038 | 4.79@049 (97%) | 6.49@047 (97%) | 4.11@045 | 4.86@042 (83%) | 6.67@042 (85%) |
+| 2 (55) | 3.80@037 | 4.49@049 (80%) | 5.81@047 (84%) | 2.89@046 | 4.49@041 (77%) | 5.69@041 (77%) |
+| 3 (00) | 2.24@030 | 4.14@051 (60%) | 3.64@048 (74%) | 0.86@057 | 4.09@042 (54%) | 2.82@040 (52%) |
+| 4 (05) | 0.94@312 | 3.54@054 (26%) | 0.74@073 (43%) | 1.57@211 | 3.47@044 (0%) | 0.86@222 (74%) |
+| 5 (10) | 3.95@246 | 1.92@060 (5%) | 2.45@210 (48%) | 4.62@222 | 1.42@052 (0%) | 4.35@219 (97%) |
+| 6 (15) | 7.83@237 | 2.56@219 (74%) | 4.80@216 (69%) | 6.72@225 | 4.12@221 (100%) | 6.89@220 (97%) |
+| 7 (20) | 8.85@234 | 5.14@223 (84%) | 5.19@216 (72%) | 7.01@227 | 7.18@223 (100%) | 7.19@218 (97%) |
+| 8 (25) | 7.58@234 | 4.32@222 (74%) | 4.55@214 (63%) | 6.52@228 | 6.17@222 (100%) | 6.39@217 (97%) |
+| 9 (30) | 4.76@242 | 0.74@198 (21%) | 2.62@208 (55%) | 4.81@227 | 1.58@210 (98%) | 4.07@213 (95%) |
+| 10 (35) | 1.07@303 | 3.21@055 (0%) | 0.93@090 (13%) | 1.27@212 | 3.58@050 (0%) | 0.61@149 (57%) |
+| 11 (40) | 3.15@038 | 4.53@052 (90%) | 3.96@053 (86%) | 2.32@060 | 4.75@046 (97%) | 3.69@049 (94%) |
+| 12 (45) | 4.66@040 | 4.92@050 (98%) | 6.02@049 (98%) | 4.03@051 | 5.07@044 (90%) | 6.24@044 (93%) |
+
+Note: `Arabian Sea` and `Bay of Bengal` DJF speeds rise from `4.9 m/s` to `6.6–6.8 m/s` (vs ERA5 `3.9–4.6 m/s`) because `E3_strong`'s equatorial drag relief lowers friction near the southern edge of those boxes while winter pressure gradient stays unchanged.
+
+### Whole-planet ranking highlights (`.local/atmosphere/1t6/planet_ranking.csv`)
+
+- **Top gains (`Final → E3+M2`):** Bay of Bengal MAM (`0 → 94%`, `+93.7 pp`), Amazon SON (`14 → 81%`, `+66.7 pp`), India land MAM (`13 → 78%`, `+65.9 pp`), Eq Pacific MAM (`20 → 77%`, `+56.6 pp`), Bay of Bengal SON (`0 → 54%`, `+54.3 pp`), Eq Atlantic MAM (`43 → 93%`, `+50.1 pp`), Eq Pacific JJA (`33 → 80%`, `+47.5 pp`), Amazon JJA (`0 → 47%`, `+46.6 pp`), Eq Atlantic DJF (`21 → 68%`, `+46.3 pp`), Eq Pacific SON (`16 → 61%`, `+45.1 pp`), Congo MAM (`25 → 70%`, `+45.0 pp`), Eq Pacific DJF (`15 → 57%`, `+41.9 pp`).
+- **Biggest losses:** Eq Indian JJA (`77 → 44%`, `−32.9 pp`), East Asia land SON (`84 → 51%`, `−32.2 pp`), Maritime Continent DJF (`69 → 44%`, `−25.3 pp`), Eq Indian DJF (`64 → 42%`, `−22.3 pp`), Maritime Continent SON (`72 → 55%`, `−17.3 pp`), Eq Indian SON (`47 → 33%`, `−14.7 pp`), Japan SON (`56 → 45%`, `−11.8 pp`), Arabian Sea JJA (`81 → 69%`, `−11.6 pp`).
+- **Lowest remaining overall:** Arabian Sea SON (`0%`), India land SON (`0%`), Mediterranean SON (`7%`), West Africa land SON (`9%`), Mediterranean DJF (`24%`), West Africa land MAM (`24%`), Eq Indian MAM (`25%`), Central Asia MAM (`27%`), East Asia land MAM (`28%`), Southern Africa MAM (`31%`), Arabian Sea MAM (`32%`).
+
+### Development worlds (`11-dev`, `earth30`, `earth40`)
+
+All three worlds have `0` non-finite values, `0` seams, and pass all inherited dev-belt and jet checks (`max_jet_ms = 4.839 m/s`). Equatorial sea (`8°S–8°N`) turns westward by `24–37°` across all seasons with zonal mean `u` strengthening from `−0.32..−0.97 m/s` to `−1.01..−2.50 m/s` and mean speed staying realistic (`2.57–4.38 m/s`). Tropical seas (`5–25°`) shift by only `1.3–7.8°`.
+
+### Recommendation (no freeze)
+
+Per the protocol, **do not freeze** and **do not search further**. `E3_strong+M2_contrast` is the sole composed candidate and misses 3 checks (all in the Arabian Sea: `MAM 32.0%`, `SON 0.0%`, `JJA 69.1%`), while raising Equatorial sea `41 → 62%`, Equatorial Pacific `21 → 69%`, Bay of Bengal MAM/SON `0/0 → 94/54%`, India land MAM `13 → 78%`, and World `73 → 76%` with all 14 inherited checks passing. Owner decision needed:
+1. Accept `E3_strong+M2_contrast` with the recorded Arabian Sea misses and Equatorial Indian Ocean regression (plus DJF speed rise to `6.6–6.8 m/s`) as the new freeze for `1E`.
+2. Authorize a follow-up (e.g., `1T-6b`) to test `E2_medium+M2_contrast` or address Equatorial Indian / Arabian Sea cross-equatorial turning and DJF speed.
+3. Keep the `1T-5` freeze (`Final`) and carry equatorial/shoulder-season misses as known limitations.

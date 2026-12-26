@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 26 December 2026 · [1T-6](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity) scored a coupled equatorial correction and extended monsoon season (`E3_strong+M2_contrast`). Equatorial sea rose from 41% to 62%, Equatorial Pacific from 21% to 69%, Bay of Bengal spring/autumn from 0/0% to 94/54%, India spring from 13% to 78%, and World from 73% to 76%, passing all 14 inherited checks (19/22 total). Three Arabian Sea checks missed (`MAM 32%`, `SON 0%`, `JJA 69%`). No freeze yet; 1E stays on hold pending owner decision. No gameplay changes.
+
 - 26 December 2026 · [1T-6 diagnosis](docs/atmosphere/1t6-equator-monsoon.md) found that winds near the equator and in the spring and autumn monsoon seas have been mostly wrong since 1A. 1E is on hold for the fix. No model or gameplay changes.
 
 - 26 December 2026 · [1T-5](docs/atmosphere/1t5-ice-sheets.md) added cold air draining off ice sheets. Surface wind within 45° of ERA5 rose from 42% to 87% in Antarctica and 12% to 63% in the Greenland region. All 14 inherited checks pass. The owner approved the [final freeze](IMPLEMENTATION_PLAN.md#final-1e-freeze) for 1E after Codex verified the saved evidence and recorded the regional mask and frozen summit limitations. No gameplay changes.
