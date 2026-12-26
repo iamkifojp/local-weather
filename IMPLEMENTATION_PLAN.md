@@ -141,7 +141,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-2](#atmosphere-1t-2) | Antigravity (Codex substituting) | 1T | **Reviewed and complete, 26 December 2026** · [Rockies findings](docs/atmosphere/1t2-rockies.md#findings--26-december-2026) |
 | [1T-3](#atmosphere-1t-3) | Claude Code | 1T-2 | **Reviewed and complete, 26 December 2026** · [error narrowed to the broad wind, no candidate passed every check](docs/atmosphere/1t3-mountain-edges.md#results--26-december-2026) |
 | [1T-4](#atmosphere-1t-4) | Antigravity | 1T-3 | **Tentative freeze approved, 26 December 2026** · [`p3d_1000_2500_e5` tentatively frozen, misses accepted, both reviews complete](docs/atmosphere/1t4-mountain-wind.md#owner-decision--26-december-2026) |
-| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4 and Codex + Claude read-only reviews | Blocked · reviews complete, final owner confirmation pending (`parity-beta*` sealed) |
+| [1T-5](#atmosphere-1t-5) | Claude Code | 1T-4 | **In progress, 26 December 2026** · [ice-sheet winds](docs/atmosphere/1t5-ice-sheets.md), final freeze on hold |
+| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5 and Codex + Claude read-only reviews | Blocked · 1T-5 and final owner confirmation pending (`parity-beta*` sealed) |
 
 #### Working agreement and evidence
 
@@ -500,10 +501,19 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Exit.** An independent verdict on 1T-3, a plain answer on pressure against drag, results for the rule and for blocking, and a recommendation to adopt, continue or stop. Stop for owner review. No freeze, no gameplay change, no search beyond the registered options.
 
+<a id="atmosphere-1t-5"></a>
+#### 1T-5 · Claude Code · Winds on ice sheets
+
+**Owner direction · 26 December 2026.** Players choose ice sheets for the challenge, so improve the wind over Antarctica and Greenland before the final freeze. e5 worsened Antarctica because it follows winds aloft where cold air drains downhill.
+
+**Scope.** Add drainage wind on permanently frozen land and switch the mountain layer off there, under the [registered protocol](docs/atmosphere/1t5-ice-sheets.md). Keep e5, O3, runtime code and reserved worlds unchanged. No fitting to either ice sheet and no downloads.
+
+**Exit.** Score once, run all 14 inherited checks, report wind on generated ice and stop for owner review.
+
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
 
-**Blocked.** [Codex](docs/atmosphere/1t4-mountain-wind.md#codex-review) and [Claude Code](docs/atmosphere/1t4-mountain-wind.md#claude-review) completed the 1T-4 reviews and support the freeze. The owner accepted the missed criteria and retained the tentative freeze. Wait for owner approval of the combined freeze. Keep `parity-beta*` sealed until then.
+**Blocked.** [Codex](docs/atmosphere/1t4-mountain-wind.md#codex-review) and [Claude Code](docs/atmosphere/1t4-mountain-wind.md#claude-review) completed the 1T-4 reviews and support the freeze. The owner accepted the missed criteria and retained the tentative freeze. Wait for [1T-5](#atmosphere-1t-5) and owner approval of the combined freeze. Keep `parity-beta*` sealed until then.
 
 Compare the original and frozen candidate on the reserved full `parity-beta` family, reporting variants as related cases. Apply the predeclared 1D confirmation criteria with the owner-approved 1P annual and open-ocean belt measure. Report per-date full-world differences separately. Do not tune on confirmation results. Check repeated queries, reversed tile order, switching worlds and seasonal wrap. Compare numeric outputs within declared tolerances and isolate any differences.
 
