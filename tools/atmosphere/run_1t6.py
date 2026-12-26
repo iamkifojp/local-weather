@@ -113,10 +113,28 @@ def _ranking_masks(lat, lon, sea, land):
     }
 
 
-def run_structural_checks(grid: PreparedGrid, annual: np.ndarray) -> dict[str, float]:
+def adjusted_annual(grid, anomalies):
+    return p.annual_mean(t.o.o1o.apply_ocean_grid(grid, anomalies[0], t.O3.alpha_air))
+
+
+def inherited(options, grid):
+    ice = ice_1t5.ice_weight(grid)
+
+    def adapter(eo, mo):
+        def run(g, state, annual, observed):
+            return eq.apply(g, state, annual, eo, mo, ice=ice if observed else None,
+                            ref_grid=grid if observed else None)
+        return run
+
+    return four.run_inherited({name: adapter(*pair) for name, pair in options.items()}, with_annual=True)
+
+
+def run_structural_checks(grid: PreparedGrid, annual: np.ndarray, combos=None) -> dict[str, float]:
     """Verify finiteness, seams, cutoff, solstice parity, lam=0 equivalence, and mirror symmetry."""
     dates = {d: (grid, annual) for d in DAYS}
-    o3, _ = _base_o3(dates)
+    o3, anomalies = _base_o3(dates)
+    raw_annual = annual
+    annual = adjusted_annual(grid, anomalies)
     baseline = {d: ice_1t5.apply(grid, o3[d], ice_1t5.OPTIONS[3]) for d in DAYS}
     lat = grid.lat_centers
     outside = (np.abs(lat) >= eq.EQ_CUTOFF_DEG)[:, None]
@@ -141,10 +159,10 @@ def run_structural_checks(grid: PreparedGrid, annual: np.ndarray) -> dict[str, f
         raise ValueError(f"E2_drag_only diverged from solve_damped_wind: {max_lam0_diff}")
 
     # 2. Earth checks: finite, seams, |lat| >= 20 exact zero, solstice parity
-    combos = (
+    combos = combos or (
         *[(opt, None) for opt in eq.EQUATOR_OPTIONS],
         *[(None, opt) for opt in eq.MONSOON_OPTIONS],
-        (eq.EQUATOR_OPTIONS[1], eq.MONSOON_OPTIONS[1]),
+        *((e, m) for e in eq.EQUATOR_OPTIONS for m in eq.MONSOON_OPTIONS),
     )
     max_outside_diff = 0.0
     max_solstice_diff = 0.0
@@ -155,23 +173,25 @@ def run_structural_checks(grid: PreparedGrid, annual: np.ndarray) -> dict[str, f
             h = p.health(grid, st)
             if h["nonfinite"] > 0 or h["seams"] > 0:
                 raise ValueError(f"Health/seam failure on Earth {label} day {d}: {h}")
-            if eq_opt is not None and mon_opt is None:
-                dp = float(np.max(np.abs(st.p_sfc_rel_hpa[outside[:, 0]] - baseline[d].p_sfc_rel_hpa[outside[:, 0]])))
-                du = float(np.max(np.abs(st.surface.u[outside[:, 0]] - baseline[d].surface.u[outside[:, 0]])))
-                dv = float(np.max(np.abs(st.surface.v[outside[:, 0]] - baseline[d].surface.v[outside[:, 0]])))
+            if eq_opt is not None:
+                control = eq.apply(grid, o3[d], annual, mon_opt=mon_opt)
+                dp = float(np.max(np.abs(st.p_sfc_rel_hpa[outside[:, 0]] - control.p_sfc_rel_hpa[outside[:, 0]])))
+                du = float(np.max(np.abs(st.surface.u[outside[:, 0]] - control.surface.u[outside[:, 0]])))
+                dv = float(np.max(np.abs(st.surface.v[outside[:, 0]] - control.surface.v[outside[:, 0]])))
                 max_outside_diff = max(max_outside_diff, dp, du, dv)
                 if max(dp, du, dv) != 0.0:
                     raise ValueError(f"{label} leaked outside |lat| >= 20 on day {d}: dp={dp}, du={du}, dv={dv}")
-            if eq_opt is None and mon_opt is not None and d in (20, 50):
+            if mon_opt is not None and d in (20, 50):
+                control = eq.apply(grid, o3[d], annual, eq_opt=eq_opt)
                 for attr in ("p_sfc_rel_hpa", "p_low_rel_hpa", "p_upp_rel_hpa"):
-                    diff = float(np.max(np.abs(getattr(st, attr) - getattr(baseline[d], attr))))
+                    diff = float(np.max(np.abs(getattr(st, attr) - getattr(control, attr))))
                     max_solstice_diff = max(max_solstice_diff, diff)
                     if diff != 0.0:
                         raise ValueError(f"{label} altered solstice {attr} on day {d}: {diff}")
                 for layer in ("surface", "lower", "upper"):
                     for comp in ("u", "v"):
                         diff = float(
-                            np.max(np.abs(getattr(getattr(st, layer), comp) - getattr(getattr(baseline[d], layer), comp)))
+                            np.max(np.abs(getattr(getattr(st, layer), comp) - getattr(getattr(control, layer), comp)))
                         )
                         max_solstice_diff = max(max_solstice_diff, diff)
                         if diff != 0.0:
@@ -179,8 +199,9 @@ def run_structural_checks(grid: PreparedGrid, annual: np.ndarray) -> dict[str, f
 
     # 3. Hemisphere mirror symmetry on Earth grid (compare added delta against baseline mirror err)
     g_flip = _flip_grid_ns(grid)
-    ann_flip = annual[::-1, :].copy()
-    o3_flip, _ = _base_o3({d: (g_flip, ann_flip) for d in DAYS})
+    ann_flip = raw_annual[::-1, :].copy()
+    o3_flip, flipped = _base_o3({d: (g_flip, ann_flip) for d in DAYS})
+    ann_flip = adjusted_annual(g_flip, flipped)
     max_mirror_err = 0.0
     max_base_mirror_err = 0.0
     for d in DAYS:
@@ -221,7 +242,8 @@ def run_structural_checks(grid: PreparedGrid, annual: np.ndarray) -> dict[str, f
         w, _ = p.read_planetsmith_tsv(path)
         g = p.prepare_grid(w, p.CFG)
         ann = p.annual_mean(g)
-        o3_d, _ = _base_o3({d: (g, ann) for d in DAYS})
+        o3_d, anomalies = _base_o3({d: (g, ann) for d in DAYS})
+        ann = adjusted_annual(g, anomalies)
         for eq_opt, mon_opt in combos:
             label = f"{eq_opt.name if eq_opt else 'none'}+{mon_opt.name if mon_opt else 'none'}"
             for d in DAYS:
@@ -357,7 +379,8 @@ def _dev_changes(scales, eq_opt, mon_opt):
         w, _ = p.read_planetsmith_tsv(path)
         g = p.prepare_grid(w, p.CFG)
         ann = p.annual_mean(g)
-        o3_d, _ = _base_o3({d: (g, ann) for d in DAYS})
+        o3_d, anomalies = _base_o3({d: (g, ann) for d in DAYS})
+        ann = adjusted_annual(g, anomalies)
         lat = np.broadcast_to(g.lat_centers[:, None], g.land_frac.shape)
         sea = g.land_frac <= 0.5
         eq_m = sea & (np.abs(lat) <= 8)
@@ -414,20 +437,7 @@ def main(check=False):
     }
 
     o3, anoms = _base_o3(inputs[t.PRIMARY])
-    ice_earth = ice_1t5.ice_weight(grid)
     ann_mod = p.annual_mean(t.o.o1o.apply_ocean_grid(grid, anoms[0], t.O3.alpha_air))
-
-    # Build adapter for run_inherited (handles single-date observed_temperature grids)
-    def make_adapter(eq_opt, mon_opt):
-        def run(g, s):
-            single = np.array_equal(g.t_sl_land_winter, g.t_sl_land_summer)
-            return eq.apply(
-                g, s, ann_mod if not single else p.annual_mean(g),
-                eq_opt=eq_opt, mon_opt=mon_opt,
-                ice=ice_earth if single else None,
-                ref_grid=grid if single else None,
-            )
-        return run
 
     # Stage 1: Score Final baseline, E1-E3, E2 diagnostics, and M1-M3
     stage1_map = {
@@ -442,7 +452,7 @@ def main(check=False):
     }
     # Run all 14 inherited checks on Final, E1-E3, and M1-M3 (exact current caps)
     inh_stage1_names = ["Final", *(o.name for o in eq.EQUATOR_OPTIONS), *(o.name for o in eq.MONSOON_OPTIONS)]
-    exact1, _, caps1, tables1 = four.run_inherited({n: make_adapter(*stage1_map[n]) for n in inh_stage1_names})
+    exact1, _, caps1, tables1 = inherited({n: stage1_map[n] for n in inh_stage1_names}, grid)
 
     base_sc = _score_candidate("Final", stage1_states["Final"], scales, truth_by_h, regions, area, None, exact1["Final"]["passed"])
     scores = {"Final": base_sc}
@@ -475,7 +485,7 @@ def main(check=False):
     # Stage 2: Score the single composed candidate E* + M*
     combo_name = f"{e_star.name}+{m_star.name}"
     combo_states = {d: eq.apply(grid, o3[d], ann_mod, eq_opt=e_star, mon_opt=m_star) for d in DAYS}
-    exact2, _, caps2, tables2 = four.run_inherited({combo_name: make_adapter(e_star, m_star)})
+    exact2, _, caps2, tables2 = inherited({combo_name: (e_star, m_star)}, grid)
     scores[combo_name] = _score_candidate(combo_name, combo_states, scales, truth_by_h, regions, area, base_sc, exact2[combo_name]["passed"])
 
     # Marks CSV

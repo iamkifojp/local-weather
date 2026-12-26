@@ -337,18 +337,28 @@ def evaluate_hg_checks(data, ref_s, o3, slow, cand, test_mask, boxes, range_name
     )
 
 
-def run_inherited(apply_map: dict):
+def run_inherited(apply_map: dict, *, with_annual=False):
     """Run all 14 inherited atmospheric checks for named state-transform functions."""
     original = t.fields
 
     def fields(dates, observed=False):
         p0, p3, u2 = t.o._base_fields(dates)
-        off, _, _ = t.o.o1o.evaluate_ocean_coupled(dates, u2, t.O3, p.CFG, observed_ocean=observed)
+        off, anomalies, _ = t.o.o1o.evaluate_ocean_coupled(dates, u2, t.O3, p.CFG, observed_ocean=observed)
+        # Match the annual field used to build the U2 terms being replaced.
+        if with_annual and not observed:
+            annual = p.annual_mean(t.o.o1o.apply_ocean_grid(dates[20][0], anomalies[0], t.O3.alpha_air))
+
+        def transform(fn, day, state):
+            grid_d, annual_d = dates[day]
+            if with_annual:
+                return fn(grid_d, state, annual_d if observed else annual, observed)
+            return fn(grid_d, state)
+
         return {
             t.P0: p0,
             t.P3: p3,
             "off": off,
-            **{n: {d: fn(dates[d][0], s) for d, s in off.items()} for n, fn in apply_map.items()},
+            **{n: {d: transform(fn, d, s) for d, s in off.items()} for n, fn in apply_map.items()},
         }
 
     t.fields = fields

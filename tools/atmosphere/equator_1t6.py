@@ -47,6 +47,8 @@ class EquatorOption:
     l_m: float
     l_adv: float
     sigma_m: float
+    shelter_pressure: bool = False
+    shelter_momentum: bool = False
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,8 @@ class MonsoonOption:
     name: str
     power: float
     contrast_gamma: float
+    foothill_low: bool = False
+    inland: bool = False
 
 
 EQUATOR_OPTIONS: tuple[EquatorOption, ...] = (
@@ -109,6 +113,29 @@ def summer_footprints(grid: PreparedGrid, sign: int) -> tuple[np.ndarray, np.nda
         _ramp(band(smooth(heated, 9.0), 23.0, 7.0), 0.04, 0.55),
         _ramp(band(smooth(high, 20.0), 31.0, 8.0), 0.045, 0.155),
     )
+
+
+def open_ocean_weight(grid):
+    """Reduce the trade correction near mountain-driven monsoons and island chains."""
+    lat = grid.lat_centers
+    plateau = np.maximum(*(summer_footprints(grid, sign)[1] for sign in (-1, 1)))
+    land = smooth_spherical(grid.land_frac, 8., lat, grid.config.grid_deg)
+    belt = np.exp(-0.5 * (lat / 6.) ** 2)
+    islands = np.average(land, axis=0, weights=belt)
+    return 1. - np.maximum(_ramp(plateau, .15, .85), _ramp(islands, .10, .45))
+
+
+def foothill_pressure(grid, sign, day):
+    """Transition-season low equatorward of a broad heated mountain range."""
+    lat = grid.lat_centers[:, None]
+    y = sign * lat
+    terrain = grid.land_frac * _ramp(grid.land_elev_m, 500., 3000.)
+    high = smooth_spherical(terrain, 8., grid.lat_centers, grid.config.grid_deg)
+    weights = np.cos(np.radians(lat)) * np.exp(-.5 * ((y - 31.) / 7.) ** 2)
+    ridge = (high * weights).sum(axis=0) / weights.sum()
+    heated = summer_footprints(grid, sign)[1]
+    transition = 1. - phi_nh(day, 0., grid.config) ** 2
+    return -2.4 * transition * heated * np.minimum(ridge / .45, 1.) * np.exp(-.5 * ((y - 13.) / 9.) ** 2)
 
 
 def monsoon_season_weight(day_of_year: float, sign: int, cfg: ModelConfig, opt: MonsoonOption) -> float:
@@ -175,6 +202,8 @@ def apply_monsoon_timing(
         changed = True
         os, ol, ou = _u2_hemisphere_terms(grid, state, annual, sign, w_old, static_grid=None)
         ns, nl, nu = _u2_hemisphere_terms(grid, state, annual, sign, w_new, static_grid=fp_grid)
+        if opt.foothill_low:
+            d_sfc += foothill_pressure(fp_grid, sign, state.day_of_year)
         d_sfc += ns - os
         d_low += nl - ol
         d_upp += nu - ou
@@ -202,6 +231,7 @@ def apply_equator_pressure(
     state: AtmosphereDateField,
     annual: np.ndarray,
     opt: EquatorOption,
+    exposure=1.,
 ) -> AtmosphereDateField:
     """Flatten P3's shifted planetary belt pressure near the equator (surface only, |lat| < 20)."""
     if opt.c_shift == 0.0 and opt.c_flat == 0.0:
@@ -219,6 +249,8 @@ def apply_equator_pressure(
 
     gate = 1.0 - _ramp(np.abs(lat)[:, None], EQ_GATE_START_DEG, EQ_CUTOFF_DEG)
     dp_eq = gate * smooth_spherical(p_belt_flat - p_belt_orig, cfg.p_sfc_sigma_deg, lat, cfg.grid_deg)
+    if opt.shelter_pressure:
+        dp_eq *= exposure
     # Enforce exact zero outside cutoff (floating-point safety).
     dp_eq = np.where((np.abs(lat) < EQ_CUTOFF_DEG)[:, None], dp_eq, 0.0)
     p_sfc_new = state.p_sfc_rel_hpa + dp_eq
@@ -266,6 +298,7 @@ def _apply_equator_drag_and_momentum(
     opt: EquatorOption,
     *,
     ice: np.ndarray | None = None,
+    exposure=1.,
 ) -> AtmosphereDateField:
     """Apply equatorial drag relief and 2-pass zonal momentum carry-over strictly inside |lat| < 20."""
     if opt.c_r == 0.0 and opt.lam0 == 0.0:
@@ -290,6 +323,8 @@ def _apply_equator_drag_and_momentum(
         wk /= np.maximum(wk.sum(axis=1, keepdims=True), 1e-30)
 
         lam = opt.lam0 * _eq_bump(lat, opt.l_m)[:, None]
+        if opt.shelter_momentum:
+            lam = lam * exposure
         f = np.sin(np.radians(lat))[:, None]
         r_u = r_eff + lam
         r_v = r_eff
@@ -333,24 +368,38 @@ def apply(
     ref_grid: PreparedGrid | None = None,
 ) -> AtmosphereDateField:
     """Compose 1T-6 on top of an O3_soft state: monsoon -> eq pressure -> ice_1t5 -> eq drag/momentum."""
+    exposure = 1.
+    if eq_opt and (eq_opt.shelter_pressure or eq_opt.shelter_momentum):
+        exposure = open_ocean_weight(grid if ref_grid is None else ref_grid)
     state = o3_state
     if mon_opt is not None:
         state = apply_monsoon_timing(grid, state, annual, mon_opt, ref_grid=ref_grid)
+    before_equator = state
     if eq_opt is not None:
-        state = apply_equator_pressure(grid, state, annual, eq_opt)
+        state = apply_equator_pressure(grid, state, annual, eq_opt, exposure)
     ice_state = ice_1t5.apply(grid, state, ice_1t5.OPTIONS[3], ice=ice)
     if eq_opt is not None:
-        ice_state = _apply_equator_drag_and_momentum(grid, state, ice_state, eq_opt, ice=ice)
+        ice_state = _apply_equator_drag_and_momentum(grid, state, ice_state, eq_opt, ice=ice, exposure=exposure)
         # Ensure land high-ground gradient stencil outside |lat| < 20 cannot leak from dp_eq.
-        if mon_opt is None:
-            orig_ice = ice_1t5.apply(grid, o3_state, ice_1t5.OPTIONS[3], ice=ice)
-            eq_mask = (np.abs(grid.lat_centers) < EQ_CUTOFF_DEG)[:, None]
-            u_f = np.where(eq_mask, ice_state.surface.u, orig_ice.surface.u)
-            v_f = np.where(eq_mask, ice_state.surface.v, orig_ice.surface.v)
-            ice_state = replace(
-                ice_state,
-                surface=LayerWindField(
-                    u_f, v_f, np.hypot(u_f, v_f), vec_to_bearing_from(u_f, v_f, grid.config.calm_threshold)
-                ),
-            )
+        # The centered pressure derivative reaches one row beyond the cutoff.
+        orig_ice = ice_1t5.apply(grid, before_equator, ice_1t5.OPTIONS[3], ice=ice)
+        eq_mask = (np.abs(grid.lat_centers) < EQ_CUTOFF_DEG)[:, None]
+        u_f = np.where(eq_mask, ice_state.surface.u, orig_ice.surface.u)
+        v_f = np.where(eq_mask, ice_state.surface.v, orig_ice.surface.v)
+        ice_state = replace(
+            ice_state,
+            surface=LayerWindField(
+                u_f, v_f, np.hypot(u_f, v_f), vec_to_bearing_from(u_f, v_f, grid.config.calm_threshold)
+            ),
+        )
+    if mon_opt and mon_opt.inland:
+        # Local surface coupling only. Above 20 degrees the equator term is zero.
+        base = ice_1t5.apply(grid, o3_state, ice_1t5.OPTIONS[3], ice=ice).surface
+        land = smooth_spherical(grid.land_frac, 5., grid.lat_centers, grid.config.grid_deg)
+        blend = _ramp(np.abs(grid.lat_centers[:, None]), 20., 31.) * _ramp(land, .25, .8)
+        wind = ice_state.surface
+        u = wind.u + blend * (base.u - wind.u)
+        v = wind.v + blend * (base.v - wind.v)
+        ice_state = replace(ice_state, surface=LayerWindField(
+            u, v, np.hypot(u, v), vec_to_bearing_from(u, v, grid.config.calm_threshold)))
     return ice_state

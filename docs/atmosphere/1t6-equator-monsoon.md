@@ -234,7 +234,7 @@ The ablation confirms Claude Code's hypothesis: zonal momentum carry-over accoun
 
 ### Why the Arabian Sea still misses
 
-- **Spring and autumn (MAM/SON):** In ERA5 the Arabian Sea transition wind is very weak and northwesterly (`0.94@312` in Apr, `1.07@303` in Oct), whereas the Bay of Bengal is already southwesterly (`1.57@211` in Apr, `1.27@212` in Oct). `M2_contrast` successfully weakens the winter northeasterly (`3.54@054 → 0.74@073` in Apr, `3.21@055 → 0.93@090` in Oct), raising Bay of Bengal from `0% / 0%` to `94% / 54%`, and lifting Arabian Sea spring from `8%` to `32%` (`May 5% → 48%`, `Sep 21% → 55%`). Because it still points slightly east of north rather than northwest, it stays outside 45° of ERA5 in April and October.
+- **Spring and autumn (MAM/SON):** In ERA5 the Arabian Sea transition wind is very weak and northwesterly (`0.94@312` in Apr, `1.07@303` in Oct), whereas the Bay of Bengal is already southwesterly (`1.57@211` in Apr, `1.27@212` in Oct). `M2_contrast` successfully weakens the winter northeasterly (`3.54@054 → 0.74@073` in Apr, `3.21@055 → 0.93@090` in Oct), raising Bay of Bengal from `0% / 0%` to `94% / 54%`, and lifting Arabian Sea spring from `8%` to `32%` (`May 5% → 48%`, `Sep 21% → 55%`). Because it still points from the east or east-northeast rather than northwest, it stays outside 45° of ERA5 in April and October.
 - **Summer (JJA −11.6 pp):** `E3_strong`'s westward momentum carry-over pulls the southern Arabian Sea's cross-equatorial flow slightly more southerly (`223° → 216°` vs ERA5 `234°`), dropping Arabian Sea JJA from `80.6%` to `69.1%`.
 - **Equatorial Indian Ocean side effect:** Adding uniform westward momentum carry-over fixes the Pacific (`21% → 69%`) and Atlantic (`51% → 80%+` in MAM/DJF), but reverses the Equatorial Indian Ocean westerlies (`JJA 76.8% → 43.9%`, `DJF 64.3% → 42.1%`, `SON 47.1% → 32.5%`). Real Equatorial Indian winds are westerly in JJA/SON (weakly easterly only in MAM), driven by the Walker cell / Asian monsoon rather than Pacific-style trades.
 
@@ -255,7 +255,7 @@ The ablation confirms Claude Code's hypothesis: zonal momentum carry-over accoun
 | 11 (40) | 3.15@038 | 4.53@052 (90%) | 3.96@053 (86%) | 2.32@060 | 4.75@046 (97%) | 3.69@049 (94%) |
 | 12 (45) | 4.66@040 | 4.92@050 (98%) | 6.02@049 (98%) | 4.03@051 | 5.07@044 (90%) | 6.24@044 (93%) |
 
-Note: `Arabian Sea` and `Bay of Bengal` DJF speeds rise from `4.9 m/s` to `6.6–6.8 m/s` (vs ERA5 `3.9–4.6 m/s`) because `E3_strong`'s equatorial drag relief lowers friction near the southern edge of those boxes while winter pressure gradient stays unchanged.
+Note: `Arabian Sea` and `Bay of Bengal` DJF speeds rise from `4.9 m/s` to `6.6–6.8 m/s` (vs ERA5 `3.9–4.6 m/s`) in the combined run. **Review correction.** The E2 pressure-only run reaches 6.27/6.41 m/s, drag alone 5.07/5.10 and momentum alone 4.90/4.96. Pressure is the strongest isolated contributor at E2. The exact partition at E3 was not measured.
 
 ### Whole-planet ranking highlights (`.local/atmosphere/1t6/planet_ranking.csv`)
 
@@ -273,3 +273,8 @@ Per the protocol, **do not freeze** and **do not search further**. `E3_strong+M2
 1. Accept `E3_strong+M2_contrast` with the recorded Arabian Sea misses and Equatorial Indian Ocean regression (plus DJF speed rise to `6.6–6.8 m/s`) as the new freeze for `1E`.
 2. Authorize a follow-up (e.g., `1T-6b`) to test `E2_medium+M2_contrast` or address Equatorial Indian / Arabian Sea cross-equatorial turning and DJF speed.
 3. Keep the `1T-5` freeze (`Final`) and carry equatorial/shoulder-season misses as known limitations.
+
+
+## Review · 26 December 2026 · Codex
+
+The original 19/22 count matches the saved output. The inherited adapter supplied Earth’s adjusted annual field on development worlds and each season’s temperature as the observed annual mean. Structural coverage included E2+M2 but omitted E3+M2. Use the [corrected comparison](1t6b-followup.md) for the latter combination. The original files in `.local/atmosphere/1t6/` remain the historical record at `e2c8ff8`.

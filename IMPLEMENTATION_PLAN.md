@@ -142,8 +142,9 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-3](#atmosphere-1t-3) | Claude Code | 1T-2 | **Reviewed and complete, 26 December 2026** · [error narrowed to the broad wind, no candidate passed every check](docs/atmosphere/1t3-mountain-edges.md#results--26-december-2026) |
 | [1T-4](#atmosphere-1t-4) | Antigravity | 1T-3 | **Reviewed and complete, 26 December 2026** · [`p3d_1000_2500_e5` retained, misses accepted, both reviews complete](docs/atmosphere/1t4-mountain-wind.md#owner-decision--26-december-2026) |
 | [1T-5](#atmosphere-1t-5) | Claude Code | 1T-4 | **[Final freeze approved](#final-1e-freeze), 26 December 2026** · Codex review complete · [`seasonal_with_mountain` passed every mark](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) |
-| [1T-6](#atmosphere-1t-6) | Antigravity | 1T-5 | **Scored, awaiting owner decision, 26 December 2026** · [`E3_strong+M2_contrast`](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity) 19/22 checks, 3 Arabian Sea misses, no freeze |
-| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6 and Codex + Claude read-only reviews | **On hold for 1T-6** · confirmation and cost only (`parity-beta*` sealed) |
+| [1T-6](#atmosphere-1t-6) | Antigravity | 1T-5 | **Reviewed, follow-up approved, 26 December 2026** · [`E3_strong+M2_contrast`](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity) 19/22 checks, 3 Arabian Sea misses, no freeze |
+| [1T-6b](#atmosphere-1t-6b) | Codex | 1T-6 | **Active** · [protocol](docs/atmosphere/1t6b-followup.md) |
+| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6b and Codex + Claude read-only reviews | **On hold for 1T-6b** · confirmation and cost only (`parity-beta*` sealed) |
 
 #### Working agreement and evidence
 
@@ -531,6 +532,11 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 **Diagnosis.** [No model change](docs/atmosphere/1t6-equator-monsoon.md). Spring and autumn over the Bay of Bengal and Arabian Sea have been mostly wrong since 1A and no mark tested them. Rebuilding from 1A in 1P also lost some spring gains from 1M. The summer trough is too short. Near the equator the seasonal pressure and the friction are both too strong, and a westward push is missing.
 
 **Result · 26 December 2026 · Antigravity.** Pre-registered at `e2c8ff8` and scored once into `.local/atmosphere/1t6/` ([results](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity)). Selection picked **`E3_strong+M2_contrast`**, which passed **19 of 22 checks** (all 14 inherited checks, Equatorial sea `41 → 62%`, Equatorial Pacific `21 → 69%`, Bay of Bengal MAM/SON `0/0 → 94/54%`, India land MAM `13 → 78%`, World `73 → 76%`, Antarctica/Greenland unchanged, 850/250 hPa `32/27%`) and **missed 3 Arabian Sea checks** (`MAM 32.0%`, `SON 0.0%`, `JJA 69.1%` vs `75.6%`). No freeze. Awaiting owner decision; 1E stays on hold and `parity-beta*` sealed.
+
+<a id="atmosphere-1t-6b"></a>
+#### 1T-6b · Codex · Equatorial and monsoon follow-up
+
+**Approved 26 December 2026.** Carry forward the three Arabian Sea misses, Indian Ocean, Maritime Continent and East Asia regressions and excessive winter speeds for investigation. Correct per-world temperatures, check every combination and correct attribution. Scope covers the offline 1T-4 inherited adapter, 1T-6 model and runner, 1T-6b comparison and evidence. No freeze or 1E access.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
