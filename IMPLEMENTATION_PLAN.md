@@ -720,7 +720,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after second correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | **Complete · 27 December 2026** ([rules and results](docs/atmosphere/2c-clouds-and-sequences.md)) | Cloud layers, ten-day strips and low-tech HUD mockups |
-| [2D](#atmosphere-2d) | Antigravity | **Ready** · the [fifth 2B rain correction](docs/atmosphere/2b-rain-temperature.md#fifth-correction-results--27-december-2026--8c0625e) passed. Owner to decide whether seeded rain spells come first | Independent reading of the strips and Gate B recommendation |
+| [2D](#atmosphere-2d) | Antigravity | **Ready to start** · accepted weather is the fifth rain correction with [seeded spells](docs/atmosphere/2b-rain-temperature.md#seeded-rain-spells-results--27-december-2026--a97e356) | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
 
@@ -1388,3 +1388,10 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - New `screen_2c` checks a rule on hundreds of unscored tiles in every climate. Use it before registering any further rain change.
 - Accepted weather is `weather_2b.COLD`, with outputs in `.local/atmosphere/2c/cold`. 2D reads `sky/player` and `sky/hud.html` there first, then scenes, `diagnostic/` and `key.json`.
 - Known issue: wet and quiet spells ignore the world seed, so colonies 2 and 7 share most rainy days. Fix before T1 at the latest. `main` is unpushed.
+
+**2B seeded spells / passed / 27 December 2026 / Claude Code**
+
+- Owner asked for this before 2D. Registered in a97e356 and run once: 81/81 site-years, 27/27 on rain concentration, clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
+- Two seeds now share 19% of rainy days at the same spot (60% before, 17% by chance). The three test worlds share one seed, so colonies 2 and 7 still look alike. That is expected and not a finding for 2D.
+- **2D, Antigravity:** review `10ce634..HEAD`, then read `.local/atmosphere/2c/seeded/sky/player` and the nine colonies in `sky/hud.html` before the scenes, `diagnostic/` or `key.json`. This replaces the earlier 2D file list.
+- Judge especially: interior warning passed at exactly half (11 of 22), afternoon rain may feel regular, and Beijing's winter, Sapporo's summer, deserts and cold inland summers are still too wet. `main` is unpushed.

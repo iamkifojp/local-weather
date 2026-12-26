@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · [Wet and dry spells now follow the world seed](docs/atmosphere/2b-rain-temperature.md), so different worlds get different rainy days. All marks passed. Offline only.
+
 - 27 December 2026 · The [fifth rain correction](docs/atmosphere/2b-rain-temperature.md) passed every mark. Dry spells now occur in every climate, deserts keep their rain, and cold mountain edges get regular summer rain. Added a check on hundreds of unscored colony tiles. Offline only.
 
 - 27 December 2026 · Tried a [fourth rain correction](docs/atmosphere/2b-rain-temperature.md) that restored rain in eight of nine desert years. Cold mountain edges still get too much rain in single storms. The rule stays off. Offline only.

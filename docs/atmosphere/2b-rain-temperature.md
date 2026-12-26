@@ -398,3 +398,14 @@ dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphe
 40d0bddca6e2b38ce8aacc2d6a0292efeee3362be6f9c96d61b14136866de395  tools/atmosphere/screen_2c.py
 2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
 ```
+
+## Seeded rain spells, results · 27 December 2026 · a97e356
+
+**Everything passed on the single run:** 81 of 81 site-years, 27 of 27 sites on rain concentration, 27 of 27 cloud sites and all five cloud marks. This is now the accepted weather. Run it with `quiet=weather_2b.SEEDED`.
+
+- Mountain edges have rain or snow on 16–19 of 60 days, and their wettest day brings a median 19–26% of the year's rain. Deserts have 10–13 rainy days.
+- **Narrowest pass:** interior fronts gave 3 hours of visible warning 11 times out of 22, exactly the required half (16 of 22 before seeding). Coasts gave it 15 of 22 times and mountain edges 47 of 62.
+- Numazu now has rain on 27, 39, 42 and 29% of days from winter to autumn (real 20, 33, 33, 31%). Beijing has 22, 27, 38 and 24% (real 6, 15, 35, 17%). One seed and three years, so a few points either way is chance.
+- All 24 player views and 11 player scenes were inspected, and both mockups load without errors. The diagnostic strips were not reviewed this time.
+
+The other known limits of the fifth correction still stand.
