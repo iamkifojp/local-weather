@@ -72,3 +72,15 @@ U3 improves pressure, the Sahara and West African speed, but lowers Arabian Sea 
 ### Evidence
 
 `.local/atmosphere/1r5b/` holds 25 maps, eleven CSVs, `results.json` and `manifest.json`. All 43 code and 37 output hashes verified. P0, P3, T3 and M5 match 1R-5 exactly where tables overlap (1,248 regional, 32 pressure and 36 development rows). No non-finite values, seam flags or wrap differences. Inspected U2's Asia and `11-dev` maps, where T3's straight bands near 30–35° are gone. The shared map helper titles the regional maps "1R-5". No tuning after scoring, game launches or reserved seeds.
+
+## Owner decision · 26 December 2026
+
+**U3_reach is frozen at `d167944` as the atmospheric base for 1O.** The registered order recommended U2. Both tiers passed every check, and the owner chose U3 after seeing the scores because it performs slightly better overall. This is a post-score choice between two passing tiers, not a new threshold or tuning.
+
+A check of saved scores plus an in-memory comparison on the four scored worlds found no blocker:
+
+- No regional wind changes agreement label between U2 and U3 on either input. The largest U3 loss is 2.5° (West Africa 850 hPa JJA). The largest gain is 3.8° (Arabian Sea 850 hPa JJA).
+- Tropical land with a surface wind turn of at least 90° between days 20 and 50, U2 then U3: Earth 54% and 51%, `11-dev` 60% and 55%, `earth30` 46% and 47%, `earth40` 52% and 53%. At 850 hPa, U3 is lower on Earth (67% to 63%) and higher on all three development worlds.
+- Mean tropical summer wind over land is about 5–14% weaker than in U2.
+
+**Carried forward with U3.** Arabian Sea 850 hPa JJA speed is 0.53 times ERA5 against a 0.50 minimum, so later stages have little room to weaken it. Large dry interiors turn less often than in U2 (surface, `11-dev`: 53% to 46%). The remaining limits listed above also apply, including Japan's JJA 850 hPa error of 18.4°. P3 stays as the fixed comparison.
