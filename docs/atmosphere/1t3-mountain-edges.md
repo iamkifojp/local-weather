@@ -60,3 +60,21 @@ Ladder: none, coast, coast+speed (roughness, exposure), coast+steering (windward
 Prefer the simplest rule within 1 percentage point of the best RMSE reduction. Then apply it unchanged to O3 and report whether the edge improves end to end. Failure there means the broad wind must be fixed first.
 
 Direction needs ERA5 ≥1 m/s and prediction ≥0.3 m/s. Vector errors keep all speeds. O3 uses the 1T surface scale. Tiles within a block are not independent, so intervals use blocks. ERA5's effective resolution is coarser than its grid, so a pass demonstrates terrain response over roughly 100 km, and speed terms partly learn ERA5's own drag scheme.
+
+## Stage 2 · Broad wind over high ground, registered before scoring · 26 December 2026
+
+Stage 1, run once at `1030814`, found that the broad part dominates (3.08 of 4.17 m²/s² at mountain edges against 0.84 local). The full local rule met every criterion on the registered split with a 10.5% gain, but reached only 8.7% in reverse, so it is unconfirmed. In the two higher drag quarters O3 turns the surface wind 32–34° from 850 hPa where ERA5 turns 16° and 12°, while O3's surface wind is also too strong. High ground lies closer to 850 hPa, so this supports two related faults: terrain drag that over-turns the wind, and a surface wind on plateaus driven by *sea-level* pressure although the ground sits high in the lower atmosphere.
+
+These hypotheses came from diagnostics that include both halves. The parameters below are chosen on one half only.
+
+Post-process O3's surface layer on the 2.5° grid. Pressure, 850 and 250 hPa winds, ocean feedback and all lowland drag stay fixed.
+
+- **φ, terrain drag removed** (0, 0.5, 1). Subtract φ·S(0.22·elevation + 0.16·land·roughness) from the drag P1 applies, with P1's own smoothing S, and solve the same balance again.
+- **H, ground height at which the surface wind follows the lower wind** (off, 3000, 2000, 1000 m). h = S(min(ground/H, 1)). Wind = (1 − h)·surface + h·lower, both in their relative units.
+- **μ, slowing by terrain** (0, 0.25, 0.5, 0.75). Multiply by 1 − μ·S(terrain drag / 0.38).
+
+Choose the lowest RMSE against the full-season broad wind over mountain-edge and mountainous tiles in the fit half, separately with H off (*drag only*), φ = 0 (*height only*) and all free (*both*). Slowing alone lowers RMSE without improving a wind, so *slow only* (φ = 0, H off) is the control. Test on the unseen half and repeat in reverse.
+
+**Supported only if**, on unseen mountain-edge tiles and against O3: RMSE falls at least 10% with a block interval above zero, similarity rises above both O3 and *slow only*, median direction error falls on common samples, and RMSE and similarity both improve in two thirds of named ranges with 50 or more edge tiles. It must do this **in both split directions** and pass all 14 inherited atmospheric checks, including development worlds, with a single parameter set refitted on both halves. Prefer the simplest supported form within 1 point of the best RMSE gain.
+
+Then add the frozen Stage 1 local rule and report end-to-end error at the tile against O3. No further search follows this one.
