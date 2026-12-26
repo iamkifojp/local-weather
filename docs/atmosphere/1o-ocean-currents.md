@@ -118,3 +118,15 @@ Inspected `sst_annual.png`, `sst_seasonal.png`, `sst_dev_worlds.png`, `O2_gyre_u
 1. **Accept `O2_gyre_upwell` as an uncoupled SST layer for `1T` (preserves all 14 `U2_broad` wind checks intact):** retain `O2`'s gyre + seasonal Ekman upwelling SST field (`2.014°C` 4-box MAE, `1.183°C` global MAE, Labrador fixed) as a persistent ocean thermal layer feeding Phase 2 moisture / Phase 3 cyclones without altering `U2_broad`'s winds or tripping the two DJF exception caps.
 2. **Accept `O3_soft` coupled (`α_air = 0.25`) with revised DJF exception caps:** smallest wind drift (`Arabian Sea` sfc DJF `+0.38°`, `N. Atlantic` sfc DJF `+0.10°`, India 250 hPa speed `1.465×`), Japan DJF sfc improves `−1.47°`, and full SST field retained.
 3. **Accept `O2_gyre_upwell` coupled (`α_air = 0.50`) with revised DJF exception caps:** strongest Japan improvement (`−2.94°` DJF, turn `86.7°`), slightly larger cap bumps (`+0.79°`, `+0.21°`) and India 250 hPa speed at `1.499×`.
+
+## Owner decision · 26 December 2026
+
+**`O3_soft` (`ocean_1o.LADDER[3]`, `α_air = 0.25`) is frozen at `ddabbdb` as the atmospheric+ocean base for `1T`.** `P3_belts` remains the fixed comparison. The owner chose `O3_soft` to retain ocean–atmosphere coupling (all 3 SST marks passed, global and tropical SLP correlation improved in all four seasons, `North Pacific westerlies` JJA cleared back under the original `+10°` limit at `21.10°`, Japan surface winds improved) while preserving comfortable `250 hPa` speed margin (`1.465×` vs `O2`'s `1.499×`) and smaller upper-wind side shifts (`≤ 4.5°` vs `8.9°`).
+
+**Updated exceptions and carried-forward limits.**
+- `Arabian Sea` surface DJF cap updated from `19.95°` (`P3`) to `20.34°` (`+0.39°`).
+- `North Atlantic westerlies` surface DJF cap updated from `17.95°` (`P3`) to `18.06°` (`+0.11°`).
+- `North Pacific westerlies` surface JJA cleared back under the original `P0 + 10°` limit (`21.10°` vs `21.14°`).
+- Remaining limits carried forward: false jet `4.84 m/s` (limit `5.0`), `11-dev` away-from-coast 850 hPa `+9.14°` (limit `10°`), `India & Bay` 250 hPa JJA speed `1.465×` (limit `1.50×`), `Western Europe` SST `−0.61°C` vs ERA5 `+3.14°C`, and `Japan` JJA 850 hPa `18.4°`.
+
+Codex should independently review `94cd370..HEAD` before registering `1T`. `1E` and `parity-beta*` remain blocked.

@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 26 December 2026 · The owner accepted [`O3_soft`](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) (`α_air = 0.25`) from 1O at `ddabbdb` as the frozen atmospheric+ocean base for `1T`, updating the two DJF exception caps (`Arabian Sea` sfc `20.34°`, `N. Atlantic` sfc `18.06°`). Gameplay is unchanged.
+
 - 26 December 2026 · [Stage 1O gyre-aware ocean currents](docs/atmosphere/1o-ocean-currents.md) scored three candidates on frozen `U2_broad`. All three passed every SST mark (`O2_gyre_upwell`/`O3_soft`: `2.014°C` 4-box MAE, `1.183°C` global MAE, Labrador sign fixed, seasonal Somali upwelling present) and 12/14 atmospheric checks, bumping only the two P3 DJF caps by `0.09–0.79°`. Verified hashes and `O0_off == U2_broad`. Awaiting owner decision. Gameplay is unchanged.
 
 - 26 December 2026 · [Reviewed 1R-5b](docs/atmosphere/1r5b-monsoon.md#review--26-december-2026--antigravity) and recorded the owner's decision to switch the frozen atmospheric base for 1O from `U3_reach` to [`U2_broad`](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026) at `d167944`. Gameplay is unchanged.
