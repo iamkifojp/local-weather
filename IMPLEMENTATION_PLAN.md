@@ -677,8 +677,8 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 | 2 · Everyday weather, offline | **2A Antigravity** moving highs, lows and fronts · **2B Codex** moisture, rain timing and temperature changes under the rain rule · **2C Claude Code** clouds, sky signs, ten-day sequences and educational HUD mockups · **2D Antigravity** review at coast, inland and mountain-edge colonies | B · Does ten days of weather make sense? |
 | T · One-colony trial, in the game | **[T1 Codex passed, 27 December](#t1-evidence)** neutral world input at runtime, with the Planetsmith reader · **[T2 Claude Code passed, 27 December](#t2-evidence)** one colony living through Phase 2 weather with simple sky and HUD signs · **T3 Antigravity** readability review | T · Is it readable and fun? |
 | 3 · Tropical systems | **3A Codex** 1.1 curved tracks as the base, bent by the wind, with ocean interaction · **3B Claude Code** circulation, eye and post-tropical decay · **3C Antigravity** 20-year tracks and Earth comparison · **3D Codex** passage timing, rain, floods and performance | C · Storm behaviour and cost |
-| 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
-| 5 · Player experience | **5A Claude Code** HUD (top of the screen by default, and the player can move it), tooltips and field guide · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
+| 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects ([owner notes](#t2-owner-review)) · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
+| 5 · Player experience | **5A Claude Code** HUD (top of the screen by default, and the player can move it), tooltips and field guide ([owner notes](#t2-owner-review)) · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
 | 6 · Compatibility and release | **6A Codex** save tags, migration, fallback and API · **6B Claude Code** settings, upgrade UI and localization · **6C Antigravity** calibration across Planetsmith worlds · **6D Codex** performance, compatibility and release verification · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
 
 **Labels changed on 27 December 2026.** Documents written before then use the old Phase 2 letters: clouds were 2A (now 2C), pressure systems 2B (now 2A), moisture and rain 2C (now 2B), ten-day sequences 2D (now 2C) and review 2E (now 2D). Phases 3–6 keep their letters.
@@ -1493,3 +1493,15 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$HOME/Library/A
 - Start: link `Mod/` as `RimWorld.app/Mods/LocalWeatherT1`, launch with `-savedatafolder=` set to that profile, turn on developer mode, then **Local Weather → Toggle Beijing atmosphere trial**. The trial is off again after every load. Remove the link afterwards. Rerunning the scenario overwrites this save.
 - Watch the changeovers, which the screenshots skip. The game fades weather over about an hour and a half, so the map can still show rain after the panel says the cloud is breaking up, and a one-hour shower never reaches full strength.
 - Judge whether the sky and panel make sense before rain arrives, how the 10:00–14:00 starts and unannounced night fronts feel, and the untested items above. `main` is unpushed.
+
+<a id="t2-owner-review"></a>
+**T2 owner review / 27 December 2026**
+
+For the final version. The trial build stays as it is for T3.
+
+- **HUD size (5A).** The trial panel looks too big. Make it smaller.
+- **HUD text (5A).** Move the text into tooltips, so the panel itself does not carry the headline and wind lines.
+- **HUD style (5A).** Make the design closer to vanilla RimWorld.
+- **Cloud shadows (4D).** Make them more visible on the map. The trial only dulls colours and softens object shadows. It draws no cloud shadows on the ground.
+
+**T3, Antigravity:** treat these as known and do not report them again as new findings. Do say whether the sky picture and the map can be understood without the panel's text, since that text moves to tooltips, and where stronger cloud shadows would help most.
