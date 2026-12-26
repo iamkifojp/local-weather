@@ -84,3 +84,19 @@ A check of saved scores plus an in-memory comparison on the four scored worlds f
 - Mean tropical summer wind over land is about 5–14% weaker than in U2.
 
 **Carried forward with U3.** Arabian Sea 850 hPa JJA speed is 0.53 times ERA5 against a 0.50 minimum, so later stages have little room to weaken it. Large dry interiors turn less often than in U2 (surface, `11-dev`: 53% to 46%). The remaining limits listed above also apply, including Japan's JJA 850 hPa error of 18.4°. P3 stays as the fixed comparison.
+
+## Review · 26 December 2026 · Antigravity
+
+Reviewed `bc4f976..b1d022d` against the registered protocol, saved outputs, code, and maps.
+
+- **Integrity verified.** `43/43` code hashes and `37/37` output hashes match `.local/atmosphere/1r5b/manifest.json` at `d167944`. Input hashes match 1R-5, all `1,248` overlapping control rows (`P0`, `P3`, `T3`, `M5`) match `.local/atmosphere/1r5/regions.csv` with zero differences, and `regional_1r5b.py` / `run_1r5b.py` match the registered protocol. Both `U2_broad` and `U3_reach` pass all 14 registered checks (while still failing the original 1P `midlat_non_regression` and `dev_belts` gates as written).
+- **Minor reporting gaps.** `run_1r5b.py` omitted the `*_vs_p3` delta columns in `pressure.csv`, `turning.csv`, and `regions.csv` that `run_1r5.py` wrote. Only `U2_broad`'s Asia and `11-dev` maps had been visually inspected prior to acceptance; `U3_reach`'s maps were not checked before the initial freeze.
+- **`U3_reach` claim audit and mechanism decomposition.** Headline whole-box errors and `[5°, 30°]` area-weighted turn figures reproduce (`67.5%` rounds to `68%` rather than `67%`), while on `[0°, 30°]` summer land speed drops up to `−15.3%` and `earth40` surface reversal is flat (`59.0% → 58.8%`). Splitting `U3`'s two edits on Earth JJA (`1b_seasonal`, day 20) shows:
+  1. **Equatorial rise (`0.40G(3,9) → 0.25G(5,6)`):** drives the SLP correlation gain and `11-dev` d20 open-ocean improvement (`+9.09° → +2.73°`), but `U3`'s Arabian Sea 850 hPa whole-box gain (`7.97° → 4.18°`) comes from opposite-signed north/south cancellation (`−14.0° / +16.5°`). Force-bearing error worsens everywhere (`12.20° → 16.45°` whole, `3.37° → 6.70°` south, `23.61° → 29.91°` north), north-half wind error worsens (`10.45° → 16.48°`), surface `within_45` drops `97.6% → 88.3%`, and 850 hPa speed falls to `0.53×`.
+  2. **Dry-interior cutout (`1 − 0.5D(1 − A)`):** does not fire in Australia (`max_dry = 0.00`) and punches a relative high / calm hole into the Sahara (visible in `U3_reach_Africa.png`), degrading West Africa 850 hPa `median_cell_error` (`15.96° → 27.44°`; `16.77° → 30.55°` on `observed_temperature`) and `within_45` (`96.6% → 82.9%`), Sahara surface cells (`23.6° → 31.5°`, `within_45 91.6% → 76.6%`), and Earth dry-interior surface cells (`22.7° → 37.8°`, `within_45 96.1% → 70.0%`).
+
+### Revised owner decision · 26 December 2026
+
+After reviewing these findings and downstream trade-offs, the owner switched the frozen 1R-5b atmospheric base for 1O from `U3_reach` to **`U2_broad`** (`regional_1r5b.LADDER[1]`) at `d167944`. `P3_belts` remains the fixed comparison.
+
+**Carried forward with `U2_broad`.** False jet `4.81 m/s` (limit `5`), India 250 hPa JJA `23.7°` / `1.43×`, `11-dev` away-from-coast ocean `+9.09°` (limit `10°`), Japan JJA 850 hPa error `18.4°` (`+11.4°` vs `P3`), Saharan low `−4.1 hPa` (ERA5 `−1.62 hPa`), and West Africa 850 hPa speed `3.4×` on a weak `1.26 m/s` reference. Arabian Sea 850 hPa JJA speed retains more margin (`0.60×` vs `0.50×` floor).
