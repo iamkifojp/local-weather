@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. Next are [1O](#atmosphere-1o) and [1T](#atmosphere-1t). [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is scored and awaiting owner decision (all 3 SST marks passed; coupled winds bumped 2 P3 DJF caps by 0.09–0.79°). Next is [1T](#atmosphere-1t). [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -136,7 +136,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Owner-accepted, 26 December 2026** · [P3_belts](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) frozen for 1R-5 with two exceptions, 6/7 gates |
 | [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Reviewed, 26 December 2026** (reviewed by Claude Code) · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze · [review](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) |
 | [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | **Reviewed and owner-accepted, 26 December 2026** (reviewed by Antigravity) · [U2_broad](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026) frozen for 1O, passed every registered check |
-| [1O](#atmosphere-1o) | Antigravity | 1R-5b | Next · general gyre-aware ocean currents on frozen `U2_broad` |
+| [1O](#atmosphere-1o) | Antigravity | 1R-5b | **Scored, awaiting owner decision, 26 December 2026** · [O1–O3](docs/atmosphere/1o-ocean-currents.md#results-and-recommendation--26-december-2026--antigravity), all 3 SST marks passed (`2.01°C` 4-box, `1.18°C` global), no auto-freeze |
 | [1T](#atmosphere-1t) | Codex | 1O | Planned · reassess ridge deflection and shelter, then compare the combined model with ERA5 |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
@@ -422,6 +422,8 @@ Fix the exact equations, proposed ranges, jet limit and masks at registration, b
 Compare currents off and on using the accepted post-1R-5b winds and coastlines. Derive warm poleward western-boundary currents and cold equatorward eastern-boundary currents and upwelling. Revisit the [1D offshore failures](docs/atmosphere/1d-terrain-ocean.md) using the [1R-2](#atmosphere-1r-2) SST benchmarks. Check signs, seasonal errors, offshore extent and pooled absolute error. Avoid double-counting Planetsmith coastal land warming.
 
 **Exit.** Report matched SST and wind maps, changes in the 1R-5 regional checks and the shared planetary checks. Recommend retaining or omitting currents for owner review. Hand the accepted configuration to 1T.
+
+**Result · 26 December 2026.** Registered at `393da6a` (import fix `ddabbdb`) and scored once into `.local/atmosphere/1o/`. [All three gyre candidates](docs/atmosphere/1o-ocean-currents.md#results-and-recommendation--26-december-2026--antigravity) passed all 3 SST marks (`O2_gyre_upwell`/`O3_soft`: 4-box MAE `2.014°C` vs `3.015°C` zero and `2.607°C` 1D, global valid ocean MAE `1.183°C`, Labrador flipped to `−1.02°C`, seasonal Somali upwelling swing `−1.08°C`) and passed 12 of 14 atmospheric checks. Coupling back into air temperature tripped only the two pre-pinned P3 DJF exception caps by `+0.09°` to `+0.79°` (`Arabian Sea` sfc DJF `19.95°→20.34–20.75°`, `N. Atlantic` sfc DJF `17.95°→18.05–18.17°`). No auto-freeze (`recommendation = None`). Awaiting owner decision between uncoupled `O2_gyre_upwell` SST, coupled `O3_soft` (`α_air=0.25`), or coupled `O2_gyre_upwell` (`α_air=0.50`).
 
 <a id="atmosphere-1t"></a>
 #### 1T · Codex · Directional mountain effects and combined evaluation
@@ -785,6 +787,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Identified Arabian Sea north/south bias cancellation and force-bearing regression plus a Sahara calm hole from `U3`'s `dry_interior` cutout. Owner switched the frozen 1O base from `U3_reach` to `U2_broad` (`regional_1r5b.LADDER[1]`) at `d167944`.
 - Documentation only; no code, saved output, or push changes.
 - Next: check the phase gate and register 1O on frozen `U2_broad` with `P3_belts` as fixed comparison. `1E` remains blocked.
+
+**1O / scored, awaiting owner decision / 26 December 2026 / Antigravity**
+- Pre-registered pure-NumPy Stommel gyre + Ekman upwelling in `tools/atmosphere/ocean_1o.py`, `run_1o.py`, and [1o-ocean-currents.md](docs/atmosphere/1o-ocean-currents.md) at `393da6a` (import fix `ddabbdb`), then scored once into `.local/atmosphere/1o/`.
+- Verified `45/45` code hashes, `36/36` output hashes, `O0_off == U2_broad` (`0` diffs), `stommel rel_res ≤ 7.71e-9`, `0` non-finite/seam flags, and `0.0` land/lake delta. Inspected all 6 key maps.
+- All 3 SST marks passed (`O2_gyre_upwell`/`O3_soft`: `2.014°C` 4-box MAE, `1.183°C` global MAE, Labrador flipped to `−1.02°C`, seasonal Somali upwelling `−1.08°C`). Coupled winds passed 12/14 checks and bumped only the two P3 DJF caps by `+0.09–0.79°` (`recommendation = None`).
+- Next: owner decides between uncoupled `O2_gyre_upwell` SST, coupled `O3_soft`, or coupled `O2_gyre_upwell` before `1T`. `1E` remains blocked.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
