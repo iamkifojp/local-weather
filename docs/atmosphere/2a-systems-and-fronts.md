@@ -1,6 +1,6 @@
 # Stage 2A · Moving Highs, Lows, and Fronts (Offline)
 
-**Status:** Scored once (no single transport arm passed all 3 worlds; stopped for owner review) · 27 December 2026 · Antigravity.
+**Status:** **Complete (Pass 2 accepted · `blend_bounded` selected)** · 27 December 2026 · Antigravity.
 
 ## Phase Gate and Prior-Diff Review
 
@@ -209,3 +209,43 @@ Pass 1 outputs under `.local/atmosphere/2a/` remain untouched. Pass 2 writes to 
 ```bash
 python3 -B -m tools.atmosphere.run_2a --round pass2
 ```
+
+### Pass 2 Results · Single Scoring Run (`python3 -B -m tools.atmosphere.run_2a --round pass2`)
+
+Committed pre-registration at `ce776d9`. Outputs saved in `.local/atmosphere/2a/pass2/` (Pass 1 under `.local/atmosphere/2a/` preserved intact).
+
+| World | Arm | Births (3 yr) | Mid rate (/yr) | Mid dur med (h) `[12,24]` | Mid int med (h) `[72,120]` | Trop/Mid ratio `≤0.25` | Stall % | Cap % | Skipped bounds | Shared frontal pairs | Pair lag (h) | Interp err C/I (h) | Verdict |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `11-dev` | `850_alone` | `360` | `4.42` | **`25.0`** | **`169.3`** | `0.089` | `8.7%` | `0.1%` | `0` | `3` | `+26.50` | `0.00 / 0.00` | **FAIL** |
+| `11-dev` | **`blend_bounded`** | `360` | `8.31` | **`17.0`** | **`107.0`** | **`0.021`** | `0.5%` | `0.0%` | `0` | **`4`** | **`+19.46`** | **`0.00 / 0.00`** | **PASS** |
+| `11-dev` | `250_diag` | `360` | `12.15` | `12.0` | `77.3` | `0.017` | `0.1%` | `9.0%` | `0` | `6` | `+12.20` | `0.00 / 0.00` | PASS (diag only) |
+| `11-dev-earth30` | `850_alone` | `366` | `6.96` | `17.0` | `108.7` | `0.061` | `6.8%` | `0.1%` | `0` | `3` | `+15.41` | `0.00 / 0.00` | PASS |
+| `11-dev-earth30` | **`blend_bounded`** | `366` | `10.17` | **`15.0`** | **`86.5`** | **`0.016`** | `1.6%` | `0.6%` | `0` | **`3`** | **`+10.72`** | **`0.00 / 0.00`** | **PASS** |
+| `11-dev-earth30` | `250_diag` | `366` | `12.64` | `12.0` | `73.8` | `0.016` | `0.1%` | `8.6%` | `0` | `7` | `+8.23` | `0.00 / 0.00` | PASS (diag only) |
+| `11-dev-earth40` | `850_alone` | `364` | `5.61` | `21.0` | **`138.8`** | `0.072` | `7.8%` | `0.0%` | `0` | `3` | `+26.43` | `0.00 / 0.00` | **FAIL** |
+| `11-dev-earth40` | **`blend_bounded`** | `364` | `9.31` | **`16.0`** | **`94.5`** | **`0.016`** | `1.8%` | `0.1%` | `0` | **`3`** | **`+19.15`** | **`0.00 / 0.00`** | **PASS** |
+| `11-dev-earth40` | `250_diag` | `364` | `12.49` | `12.0` | `74.4` | `0.016` | `0.1%` | `9.1%` | `0` | `7` | `+13.67` | `0.00 / 0.00` | PASS (diag only) |
+
+- **Selected transport:** **`blend_bounded`** (`w_low = 0.5, w_upp = 0.5`, `SCALE_LOW = 1.55`, `SCALE_UPP = 0.36`, `K_STEER = 0.11`, `V_MAX = 1.60 deg/h`, `P_BIRTH_BASE = 0.023`). Every exit mark passed on all 3 dev worlds with `0` few-event sites, `0` skipped boundaries, `0` non-finite values, `0.5–1.8%` stalls, and `0.0–0.6%` capping.
+
+### Following a Frontal System Across Two Sites (`blend_bounded`)
+
+Every world recorded **3–4 shared frontal Low passages** where the same moving front swept the locked coast site first and the locked interior site second, with `0.000 h` error against independent geometric track interpolation:
+
+| World (hemi) | System ID | Coast (tile) WF / CF (h) | Interior (tile) WF / CF (h) | Lag (h) | Geom diff C/I (h) |
+|---|---|---|---|---:|---:|
+| `11-dev` (NH) | `S+0045-C70-0-L` | `594.81` / `598.22` (`452264`) | `616.74` / `617.68` (`22264`) | `+19.46` | `0.000 / 0.000` |
+| `11-dev-earth30` (SH) | `S+0053-C19-0-L` | `710.13` / `712.48` (`72375`) | `714.77` / `723.20` (`118337`) | `+10.72` | `0.000 / 0.000` |
+| `11-dev-earth40` (NH) | `S+0061-C73-0-L` | `—` / `742.27` (`31398`) | `754.91` / `761.42` (`43879`) | `+19.15` | `0.000 / 0.000` |
+
+### Visual Inspection (Pass 2 PNGs)
+
+Inspected `11-dev_paired_track.png`, `11-dev-earth30_paired_track.png`, `11-dev-earth40_paired_track.png`, and `11-dev_coast_d55_65.png`:
+- **Front orientation confirmed:** NH lows extend warm (red) and cold (cyan) fronts **southward** (equatorward); SH low (`11-dev-earth30`) mirrors **northward** (equatorward).
+- **Layout fixed:** Zero clipping on paired-track 3-line footers, crisp right-aligned y-axis tick labels, bar tags cleanly placed outside narrow bars, seamless Day 59 → Day 0 transition.
+
+### Timings & Handoff to 2B (Codex)
+
+- Prep: `0.93–0.99 s/world`; 3-yr track gen (`360–366` systems): `2.52–2.75 s/arm`; 600-site scoring: `0.59–0.65 s/arm`; 10-day single-site query: `3.5–16.6 ms`.
+- **No Phase 1, C#, save, or `parity-beta*` files touched.** All hashes saved in `.local/atmosphere/2a/pass2/manifest.json`.
+- **2B prerequisite reminder:** Annual rainfall in mm/year is absent from the 12-column TSVs. Perform one read-only windowed RimWorld calibration export of `SurfaceTile.rainfall` (plus `hilliness`, `monsoon_strength`, `coastal_anomaly`, `rain_shadow`) for the 3 dev worlds at 100% coverage before scoring 2B.

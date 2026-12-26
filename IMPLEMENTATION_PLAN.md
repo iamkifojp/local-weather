@@ -715,8 +715,8 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 
 | Stage | Default turn | Starts after | Output for the next turn |
 |---|---|---|---|
-| [2A](#atmosphere-2a) | Antigravity | **Scored once · awaiting owner review, 27 December 2026** (no single arm passed all 3 worlds; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
-| [2B](#atmosphere-2b) | Codex | Reviewed 2A and verified annual rain input | Moisture, temperature and timed precipitation at each site |
+| [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
+| [2B](#atmosphere-2b) | Codex | **Ready** (reviewed 2A; needs annual rainfall export prerequisite) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | Reviewed 2B | Cloud layers, ten-day strips and low-tech HUD mockups |
 | [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
 
@@ -1277,6 +1277,13 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Fixed a 1-line rectangle edge-clip guard in `render_2a.py` (no physics changes) and scored once into `.local/atmosphere/2a/`. Zero skipped boundaries and zero non-finite values on all 9 runs; seamless year wrap verified.
 - No single arm passed all 3 worlds: `850_alone` passed `earth30`/`earth40` but missed `11-dev` (`25.0 h`, `142.7 h`, `8.2%` stall); `blend_bounded` passed `11-dev`/`earth40` (`0.7–1.9%` stall) and missed `earth30` interval by `2.6 h` (`69.4 h` vs `72 h`). Visual review caught inverted front-ray sign (`-20°`/`-125°` poleward instead of equatorward) and minor PNG text clipping.
 - Stopped without retuning per the stopping rule. Recommend owner approve the single 2A correction round (`+20°/+125°` front rays, slight pacing nudge for `blend_bounded`, label padding). No Phase 1, C#, or `parity-beta*` files touched.
+
+**Stage 2A / complete (Pass 2 passed) · 27 December 2026 / Antigravity to Codex**
+
+- Owner approved the single correction round (`ce776d9`): equatorward front rays (`+30°/+125°`, exact perpendicular normals `-60°/+35°`), `P_BIRTH_BASE = 0.023`, `warm_front_hour`/`cold_front_hour` on `CrossingRecord`, paired frontal preference, and strip/track layout fixes. Pass 1 preserved under `.local/atmosphere/2a/`; Pass 2 saved to `.local/atmosphere/2a/pass2/`.
+- `test_2a.py` passed 8/8, `--check` passed (`shuf_xyz=1.76e-11`, `year_wrap_dp=0.0079 hPa`). Single Pass 2 run selected **`blend_bounded`** (passed every mark on all 3 worlds: `11-dev` `17.0 h / 107.0 h`, `earth30` `15.0 h / 86.5 h`, `earth40` `16.0 h / 94.5 h`; `tr/mid = 0.016–0.021`; `0.5–1.8%` stalls; `0.0–0.6%` caps; `0` skipped boundaries).
+- Every world showed 3–4 shared frontal Low passages sweeping coast → interior in order with `0.000 h` geometric error (`+19.46 h`, `+10.72 h`, `+19.15 h` lag). Visually verified NH (south) and SH (north) equatorward fronts and clean PNG layout.
+- **Next: Codex takes [2B](#atmosphere-2b).** First review `git diff cf9c18b..HEAD`, then fulfill the annual rainfall prerequisite (`SurfaceTile.rainfall` export at 100% coverage for the 3 dev worlds) before scoring 2B. Keep `SC+M2+I`, `FZ`, `blend_bounded`, and `locked_sites.json` fixed.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
