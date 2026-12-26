@@ -27,6 +27,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 - [Standalone on hold (21 December 2026, now planned for the next release)](#standalone-hold)
 - [Dynamic wind proposal (25 December 2026)](#dynamic-wind-proposal)
 - [On hold · day–night temperature cycle](#daily-temperature-hold)
+- [On hold · more fronts and some dry ones](#front-variety-hold)
 - [Later ideas · weather fronts and forecasting](#later-fronts)
 
 ### Archived implementation logs
@@ -1299,6 +1300,11 @@ The [2B offline model](docs/atmosphere/2b-rain-temperature.md) varies the daily 
 4. Let cloud cover reduce daytime heating and slow nighttime cooling.
 5. Weaken or remove the usual day–night swing during polar day and polar night.
 
+<a id="front-variety-hold"></a>
+### On hold · more fronts and some dry ones · 27 December 2026
+
+**Owner decision.** Revisit at a later stage as an addition. The current fronts work, 2A and 2B stay complete and 2C proceeds with them. No milestone is assigned. The [proposal](docs/atmosphere/front-variety-proposal.md) suggests Gate B.
+
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
 
@@ -1335,5 +1341,5 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 
 - Reviewed 4d96d4f..09b96d2. Pass 2 reproduced byte for byte. Owner approved one more correction, registered at 254ad76: the wave now joins at 180°, moisture follows sea temperature and ridges act in path order. [Results](docs/atmosphere/2b-rain-temperature.md).
 - `python3 -B -m unittest tools.atmosphere.test_2b` 3/3 and `python3 -B -m tools.atmosphere.run_2b` 81/81. Saved .local/atmosphere/2b/pass3 beside pass1 and pass2. Offline only.
-- Owner decisions still open: rare fronts (1.3–4.0 a year at coasts and interiors), few dry fronts (2 of 131) and identical yearly totals. The first two may reopen 2A.
+- Rare fronts (1.3–4.0 a year at coasts and interiors) and few dry ones (2 of 131) are [on hold by the owner](#front-variety-hold), not blocking. Identical yearly totals are noted for later.
 - 2C uses pass3 as its baseline, in a new output directory. Judge sea temperature changes on supply and moisture as well as rain.

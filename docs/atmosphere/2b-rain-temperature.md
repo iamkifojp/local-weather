@@ -204,7 +204,7 @@ The median site had 19% of its rain move to other hours. The wave's new timing i
 
 ### Carried to the owner
 
-These are outside this correction.
+These are outside this correction. The owner put the first two [on hold](front-variety-proposal.md).
 
 - **Fronts are rare.** Coast and interior sites cross 1.3–4.0 fronts a year. Three of the nine primary days 15–25 windows contain one. 2A's pacing also counts highs and lows without fronts.
 - **Fronts are nearly always wet**, 129 of 131. 2C asks for dry wind shifts and similar signs with different outcomes.
