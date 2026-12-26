@@ -15,22 +15,30 @@ Share of area with surface wind within 45° of ERA5. Spring is March–May and a
 | Final candidate | 0 / 100 / 0 / 85% | 8 / 81 / 0 / 94% | 41% |
 | Observed pressure, same wind equation | 82 / 93 / 86 / 90% | 87 / 95 / 75 / 97% | 66% |
 
-All rows use the daily-free `1b_seasonal` inputs adopted in 1P. 1M was judged on the earlier inputs.
+All rows use the daily-free `1b_seasonal` inputs adopted in 1P. 1M was judged on the earlier inputs. The `M5_heat` row reproduces the frozen 1M winds.
 
-1. **Spring and autumn were never fixed.** Later stages did not reverse them. 1M required summer direction and a summer-to-winter turn. Its other checks only stopped regions that agreed in 1C from getting worse, so a region wrong from the start raised no flag. 1R-5b is what fixed summer.
-2. **Monsoon timing is a pressure fault.** Observed pressure in the unchanged wind equation gives 75–87% in spring and autumn. The [1R-5b trough](../../tools/atmosphere/regional_1r5b.py) scales with the square of the summer phase and is zero for the other half of the year. The Bay of Bengal therefore turns southwesterly in June and back by October. In ERA5 it turns by April and is still weakly southwesterly in October. The winter northeasterlies also stay too strong in March, April and October.
-3. **The equator has two faults.** Observed pressure raises direction from 41% to 66%, so the seasonal pressure pattern pushes too hard across the equator. The remaining wind is far too weak, 0.6 against 4.1 m/s in the Pacific in spring. The equation is missing an easterly push of about 2 m/s within 10° of the equator. It has no term for trade winds carrying their momentum toward the equator. Coriolis turning vanishes there, so pressure alone cannot supply it.
+1. **Spring and autumn were never fixed over these seas.** Both have been mostly wrong since 1A. 1M required summer direction and a summer-to-winter turn. Its other checks only stopped regions that agreed in 1C from getting worse, so a region wrong from the start raised no flag.
+2. **Rebuilding from 1A in 1P lost some of 1M's gains.** The final model does not descend from `M5_heat`. India's land in spring fell from 56% to 13% and the Arabian Sea in spring from 32% to 8%. The 1M summer turn was also fragile. It covered 40% of the Arabian Sea and 32% of the Bay of Bengal by area on 1M's own inputs, and 11% and 5% after the inputs were corrected. 1R-5b is what fixed summer.
+3. **Monsoon timing is a pressure fault.** Observed pressure in the unchanged wind equation gives 75–87% in spring and autumn. The [1R-5b trough](../../tools/atmosphere/regional_1r5b.py) scales with the square of the summer phase and is zero for the other half of the year. The Bay of Bengal therefore turns southwesterly in June and back by October. In ERA5 it turns by April and is still weakly southwesterly in October. The winter northeasterlies also stay too strong in March, April and October.
+4. **The equator has at least two faults, probably three.**
+   - **Pressure.** Observed pressure raises direction from 41% to 66%, so the seasonal pressure pattern pushes too hard across the equator.
+   - **Friction.** Removing the extra equatorial drag, recalibrated in 1P, raises that to 76% overall and 80% in the Pacific.
+   - **A missing westward push.** Even then the Pacific wind in spring is 1.1 m/s against 4.1. About 2 m/s remains unexplained within 10° of the equator. The likely cause is trade winds carrying their momentum toward the equator, which the equation omits. This is a hypothesis.
 
-**Probe.** Sharing wind between neighbouring latitudes near the equator, at a width of 8°, raises the equatorial sea from 41% to 60% and the Pacific from 21% to 60%. December–February reaches only 40%, which points to the pressure half of the fault. This was seen before any registration and is not a candidate.
+These faults partly cancel. The current cross-equator flow has about the right strength only because strong pressure meets strong friction, so correcting one alone could look worse.
+
+**Probe.** Sharing the final wind between neighbouring latitudes near the equator, at widths of 4, 6, 8 and 10°, gives 51, 56, 60 and 62% over the equatorial sea. December–February stays at 39–41%. These were seen before any registration and none is a candidate.
+
+**Not diagnosed.** Causes at 850 and 250 hPa, where equatorial winds are also poor (31% and 27%), and the smaller weak regions such as the Mediterranean and Central Asia.
 
 ## Proposed fix, to register before scoring
 
-Two general rules with no region names and no Earth coordinates. Score each alone, then together.
+General rules only, with no region names or Earth coordinates.
 
-- **Momentum carry-over near the equator.** Add the missing exchange at all three heights. Test a smaller seasonal swing of the equatorial low over open ocean beside it.
-- **Longer monsoon season.** Follow the land heating so the trough builds in spring and fades through autumn.
+- **Equator.** Treat pressure, friction and momentum carry-over as one coupled correction. Report each part alone for information and judge the combination.
+- **Monsoon season.** Follow the land heating so the trough builds in spring and fades through autumn.
 
-Keep summer and winter South Asia, the trades, the ice sheets and all 14 inherited checks. Add spring, autumn and equatorial marks at all three heights. Rank the whole planet by region and season before any freeze, so a region that is wrong from the start is reported.
+Keep summer and winter South Asia, the trades, the ice sheets and all 14 inherited checks. Add spring, autumn and equatorial marks. Rank the whole planet by region and season before any freeze, so a region that is wrong from the start is reported. With observed pressure this wind equation reaches 66–76% near the equator, so about 60–75% is a realistic aim there.
 
 ## Reproduce
 

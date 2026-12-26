@@ -528,9 +528,9 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Owner direction · 26 December 2026.** Hold 1E. The equatorial wind error must be fixed, and winds blowing opposite to ERA5 are serious.
 
-**Diagnosis.** [No model change](docs/atmosphere/1t6-equator-monsoon.md). Spring and autumn over the Bay of Bengal and Arabian Sea were wrong from 1A onward and no mark tested them. The summer trough is too short. Near the equator the seasonal pressure pushes too hard across it, and the wind equation lacks an easterly push.
+**Diagnosis.** [No model change](docs/atmosphere/1t6-equator-monsoon.md). Spring and autumn over the Bay of Bengal and Arabian Sea have been mostly wrong since 1A and no mark tested them. Rebuilding from 1A in 1P also lost some spring gains from 1M. The summer trough is too short. Near the equator the seasonal pressure and the friction are both too strong, and a westward push is missing.
 
-**Next.** Register general rules for momentum carry-over near the equator and a longer monsoon season. Score each alone, then together. Rank the whole planet by region and season before asking for a new freeze.
+**Next, after owner approval.** Register a coupled equatorial correction and a longer monsoon season, using general rules. Another tool reviews the result. Rank the whole planet by region and season before asking for a new freeze.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost

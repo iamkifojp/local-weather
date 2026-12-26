@@ -27,6 +27,7 @@ def main():
         return p.region_mask(lat, lon, b)
 
     regions = {"Arabian Sea": sea & box(50, 75, 5, 25), "Bay of Bengal": sea & box(80, 98, 5, 22),
+               "India land": ~sea & box(70, 90, 8, 28),
                "Equatorial sea 8S-8N": sea & (abs(lat) <= 8), "Equatorial Pacific": sea & box(160, -85, -8, 8),
                "Trades sea 10-25": sea & (abs(lat) >= 10) & (abs(lat) <= 25), "World": np.ones_like(sea)}
 
@@ -49,19 +50,31 @@ def main():
                     "1R-5b U2_broad": t.o._base_fields(dates)[2], "Final": final}.items():
         show(name, r.vectors(s, scale))
 
-    # Same wind equation and drag, observed pressure instead of modelled pressure.
-    real = []
-    for d in D:
-        q = obs[d]["msl"]  # already hPa
-        w = solve_damped_wind(*spherical_gradient(q - q.mean(), lats, deg), lats, ladder["off"][d].r_sfc_eff, grid.config)
-        real.append([w.u * scale, w.v * scale])
-    show("Observed pressure in the current wind equation", np.array(real))
-
-    # Probe only: share momentum between neighbouring latitudes near the equator.
-    w = r.vectors(final, scale)
-    mixed = np.array([[smooth_spherical(x, 8, lats, deg) for x in q] for q in w])
+    # Observed pressure in place of modelled pressure, with and without the extra equatorial drag.
     near = np.exp(-(lat / 10) ** 2)
-    show("Final with 8 degree sharing near the equator, probe", w * (1 - near) + mixed * near)
+    push = []
+    for name, extra in {"current drag": True, "no extra equatorial drag": False}.items():
+        real = []
+        for k, d in enumerate(D):
+            drag = ladder["off"][d].r_sfc_eff
+            if not extra:
+                drag = np.sqrt(np.maximum(drag ** 2 - (p.p1p.R_EQ_SFC * near) ** 2, 1e-6))
+            gx, gy = spherical_gradient(obs[d]["msl"], lats, deg)  # already hPa
+            w = solve_damped_wind(gx, gy, lats, drag, grid.config)
+            real.append([w.u * scale, w.v * scale])
+            u, v = truth[k]
+            push.append((name, d, u - (np.sin(np.radians(lat)) * v - grid.config.wind_scale * gx * scale) / drag))
+        show(f"Observed pressure, {name}", np.array(real))
+    print("\n## Eastward push missing with observed pressure over sea, annual m/s at the current balance")
+    for name in ("current drag", "no extra equatorial drag"):
+        q = np.mean([x for n, _, x in push if n == name], axis=0)
+        print(f"  {name:25}", *(f"{lats[i]:.1f}: {q[i][sea[i]].mean():.1f}" for i in range(len(lats)) if abs(lats[i]) < 14))
+
+    # Probes only: share momentum between neighbouring latitudes near the equator.
+    w = r.vectors(final, scale)
+    for width in (4, 6, 8, 10):
+        mixed = np.array([[smooth_spherical(x, width, lats, deg) for x in q] for q in w])
+        show(f"Final with {width} degree sharing near the equator, probe", w * (1 - near) + mixed * near)
 
     print("\n## Months, U2_broad (5 days per month, day 20 = July)")
     g, annual = dates[5]
