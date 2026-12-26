@@ -2,7 +2,7 @@
 
 **25 December 2026 · Design for review · Baseline 1.1.0 on RimWorld 1.7**
 
-This consolidates the owner's discussions with Codex, Claude and Antigravity. The owner chose a shared atmosphere, controlled hybrid weather and an offline experiment with three atmospheric heights. **2.0 is a working name.** The [implementation plan](../IMPLEMENTATION_PLAN.md#atmosphere-phase-1) details Phase 1 and assigns the later roadmap. Planetsmith remains required. **Updated 27 December 2026:** [standalone](STANDALONE_PROPOSAL.md) is now a goal, and the [revised roadmap](../IMPLEMENTATION_PLAN.md#atmosphere-roadmap) sets the stage order and [world data rules](../IMPLEMENTATION_PLAN.md#world-data-rules).
+This consolidates the owner's discussions with Codex, Claude and Antigravity. The owner chose a shared atmosphere, controlled hybrid weather and an offline experiment with three atmospheric heights. **2.0 is a working name.** The [implementation plan](../IMPLEMENTATION_PLAN.md#atmosphere-phase-1) details Phase 1 and assigns the later roadmap. Planetsmith remains required. **Updated 27 December 2026:** [standalone](STANDALONE_PROPOSAL.md) is planned for the next release, and the [revised roadmap](../IMPLEMENTATION_PLAN.md#atmosphere-roadmap) sets the stage order and [world data rules](../IMPLEMENTATION_PLAN.md#world-data-rules).
 
 ## What a player should notice
 
@@ -181,7 +181,7 @@ Start with Japan, the Philippines and Taiwan for steering, seasonal winds, mount
 - **World identity.** Persist one weather-model version tag per world. Untagged existing colonies keep 1.1 and receive a clear opt-in, preferably between storms. New games start tagged for the new model. Show the active choice. Store no evolving atmospheric state. Verify reload, year boundaries, world switching and query-order independence.
 - **Delivery order if approved.** Bring the shared field and visible everyday cues into one colony first. Integrate cyclone geometry and decay, then moving fronts and local winds. Evaluate turbines after speed calibration. Review these as separate handoffs before joint balance work. Leave 1.1 available until the replacement is ready.
 - **Balance and compatibility.** Compare precipitation, snow, flood duration, temperature extremes, tornado risk, solar and wind power, and tick cost against matched 1.1 cases. Check warnings against suppressed storms. Keep prevailing direction and observed speed meanings in [the public API](../src/Api/LocalWeatherAPI.cs). Expose modelled flow, forecast and actual suppression separately. Decide API versioning after identifying consumers.
-- **Separate decisions.** Weather technology and modded turbines remain outside the first experiments. Standalone and other climate sources now follow the [world data rules](../IMPLEMENTATION_PLAN.md#world-data-rules). Future checks follow repository verification limits. The experiment descriptions are design criteria, not a request for a full suite.
+- **Separate decisions.** Weather technology and modded turbines remain outside the first experiments. Standalone and other climate sources belong to the next release. Future checks follow repository verification limits. The experiment descriptions are design criteria, not a request for a full suite.
 
 ## Review history
 

@@ -2,7 +2,7 @@
 
 ## Unreleased · Offline research
 
-- 27 December 2026 · [Roadmap revised](IMPLEMENTATION_PLAN.md#atmosphere-roadmap) with standalone as a goal. New world data rules, a new Phase 2 order, a one-colony trial before typhoons and 1.1 storm tracks bent by wind. An [assumptions review](docs/atmosphere/assumptions-review.md) found that the wind model runs on basic planet data. No model or gameplay changes.
+- 27 December 2026 · [Roadmap revised](IMPLEMENTATION_PLAN.md#atmosphere-roadmap) with standalone planned for the next release. New world data rules, a new Phase 2 order, a one-colony trial before typhoons and 1.1 storm tracks bent by wind. An [assumptions review](docs/atmosphere/assumptions-review.md) found that the wind model runs on basic planet data. No model or gameplay changes.
 
 - 27 December 2026 · [1U-2](docs/atmosphere/1u2-steering.md#results--27-december-2026--codex) retained `FZ`. Both trials preserved the jet, lower winds, pressures and equatorial Atlantic on the applicable checks. Neither met the NW Pacific steering limit in either season. Verified output hashes and recorded maps for Earth and three development worlds. Steering carries to 3A. Claude Code reproduced the results and agreed. It also found that the Earth input lacks the west Pacific warm pool, to be checked before 2C. No gameplay changes.
 

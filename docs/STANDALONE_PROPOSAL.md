@@ -1,6 +1,6 @@
 # Proposal: Standalone Local Weather & Physical Atmosphere Roadmap
 
-**Reopened as a goal by the owner · 27 December 2026.** The [revised roadmap](../IMPLEMENTATION_PLAN.md#atmosphere-roadmap) and its [world data rules](../IMPLEMENTATION_PLAN.md#world-data-rules) govern scope and order. The provider work in section 4 starts at stage T1. Where this document differs, the roadmap applies. Sections below are the earlier proposal.
+**Planned for the next release · owner decision, 27 December 2026.** The current release keeps Planetsmith required. The [revised roadmap](../IMPLEMENTATION_PLAN.md#atmosphere-roadmap) and its [world data rules](../IMPLEMENTATION_PLAN.md#world-data-rules) govern scope and order. Stage T1 adds only the neutral input and the Planetsmith reader. The rest of section 4 waits for the next release. Where this document differs, the roadmap applies. Sections below are the earlier proposal.
 
 **Earlier status:** on hold by owner decision, 21 December 2026
 
