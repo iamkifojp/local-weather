@@ -194,10 +194,41 @@ I support retaining e5 for confirmation. Interpolating pressure gradients accoun
 
 The review checked the registered protocol, scored source at `7adffcd`, saved tables and all 11 output hashes. The reporting supplement preserves the original files. It corrects the reverse comparison, separates positional direction from whole-sample similarity, and replaces differences between unmatched medians with common-sample comparisons.
 
+<a id="claude-review"></a>
+### Independent review by Claude Code · 26 December 2026
+
+**Verdict. Keep e5 and confirm the freeze for 1E. No 1T-5.** I agree with Codex. I reviewed the original report before reading Codex's review. The registered equations match the code, the 11 saved hashes match, and Codex's 15 matched rows reproduce exactly. The corrected West row (0.3213 and 0.3318) now agrees with `end_to_end.csv`.
+
+The checks below were made after scoring, so they explain the result and select nothing. Rerun them with `python3 -B -m tools.atmosphere.review_1t4`. All use broad ERA5 at mountain edges.
+
+**The gain belongs to very high ground.** It comes mainly from the Himalaya and the Rockies, the two ranges that prompted the hypothesis. They rest on 64 and 99 cell-dates.
+
+| Mountain edges | Tiles | Similarity, O3 → e5 | 95% interval of the change | Direction, O3 → e5 |
+|---|---:|---:|---:|---:|
+| All | 9,374 | 0.5642 → 0.5804 | +0.0075 to +0.0270 | 37.1° → 32.9° |
+| Without Rockies and Himalaya | 7,846 | 0.5715 → 0.5721 | −0.0048 to +0.0056 | 35.2° → 34.8° |
+| Below 1,000 m | 4,342 (46%) | 0.6283 → 0.6276 | −0.0015 to −0.0002 | 31.2° → 31.3° |
+| 1,000–1,500 m | 2,162 (23%) | 0.4242 → 0.4127 | −0.0212 to −0.0007 | 45.2° → 44.2° |
+| 1,500–2,500 m | 1,786 (19%) | 0.3928 → 0.4319 | −0.0033 to +0.0887 | 52.8° → 39.9° |
+| Above 2,500 m | 1,084 (12%) | 0.2836 → 0.6055 | +0.2049 to +0.4470 | 50.8° → 22.4° |
+
+**Additions to the accepted misses**
+
+- The registered row scores e10 in the East. The frozen e5 also misses summer there (33.67° → 33.99°), though it passes direction and ranges.
+- In the West without the Rockies, similarity falls slightly (0.4893 → 0.4846).
+- Half drag relief is not shown to improve on `p3_1000_2500`, the same rule without it (0.5800 against 0.5804, interval −0.0008 to +0.0016). Keep e5 because it avoids a small pooled summer loss. Do not cite the relief as a proven effect.
+- The 14 inherited checks show that this land rule does no harm elsewhere. They do not measure mountain accuracy.
+
+**In its favour.** At equal speeds, e5's directions beat slow-only in both halves (East +0.0047 to +0.0143, West +0.0015 to +0.0111). Its loss to that control reflects wind strength, not worse direction.
+
+**What 1E can settle.** The reserved worlds have no observed winds. 1E can confirm stability, planetary behaviour and cost, but not mountain accuracy. That stays supported by Earth development data only. Two inherited results sit close to their limits on development worlds: the false jet (4.84 of 5 m/s) and the 850 hPa ocean belt away from monsoon coasts (9.14° of 10°). If a reserved world exceeds either, report it to the owner without retuning.
+
+**Carry to Phase 4B.** Mountain edges below 1,500 m, windward direction and wind strength remain open.
+
 ### Owner decision · 26 December 2026
 
 The owner approved a **tentative freeze** on **`P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5`** as the Phase 1 broad-circulation candidate, pinned at commit `cdadf87` (scored code commit `7adffcd`):
 
 - **High-ground layer:** `tools/atmosphere/mountain_1t4.py`, `HighGroundOption(name="p3d_1000_2500_e5", z0_m=1000.0, z_low_m=2500.0, use_upper=True, elev_drag_removed=0.5, slowing=0.0)` over frozen `O3_soft` (`ocean_1o.LADDER[3]`) / `U2_broad` (`regional_1r5b.LADDER[1]`) / `P3_belts` (`planetary_1p.LADDER[3]`).
 - **Dropped / deferred:** `1T` deflection/shelter remain **off**. `1T-4` upstream blocking is **dropped**. Tile-scale local wind modifiers (`1T-3` Stage 1) are **deferred** to Phase 4B (not part of the frozen candidate).
-- **Gate before `1E`.** Codex review complete. Claude Code’s independent read-only review and final owner confirmation remain pending. Keep `parity-beta*` sealed.
+- **Gate before `1E`.** Codex and [Claude Code](#claude-review) reviews complete. Both support the freeze. Final owner confirmation remains pending. Keep `parity-beta*` sealed.
