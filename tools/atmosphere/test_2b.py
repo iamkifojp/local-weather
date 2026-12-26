@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Synthetic checks for the second 2B correction. No world data."""
+import unittest
+from types import SimpleNamespace
+
+import numpy as np
+
+from tools.atmosphere.weather_2b import disturbance, fetch
+
+
+def path(sea, heights, temp):
+    """Moisture at a sea-level site with westerly flow. Lists run nearest to farthest."""
+    lats, n = np.arange(-88.75, 90, 2.5), 144
+    ocean, land, elev = (np.zeros((len(lats), n)) for _ in range(3))
+    j0 = 72
+    for k, (s, h) in enumerate(zip(sea, heights), 1):
+        ocean[:, j0-k], land[:, j0-k], elev[:, j0-k] = s, 1-s, h
+    grid = SimpleNamespace(lat_centers=lats, ocean_frac=ocean, land_frac=land, land_elev_m=elev,
+                           config=SimpleNamespace(grid_deg=2.5, calm_threshold=.08))
+    seas = np.full((4, len(lats), n), float(temp))
+    q, _, _, _, loss = fetch(grid, seas, 1.25, 0., 0., np.array([1.]), np.array([0.]), np.array([5.]))
+    return q[0], loss[0]
+
+
+class Correction(unittest.TestCase):
+    def test_wave_joins_at_dateline(self):
+        day = np.arange(0, 180, 1/24)
+        for lat in (-20, 0, 45):
+            np.testing.assert_allclose(disturbance(day, -180, lat), disturbance(day, 180, lat), atol=1e-9)
+
+    def test_open_sea_reaches_its_source(self):
+        for temp in (-5, 0, 15, 30):
+            q, loss = path([1]*6, [0]*6, temp)
+            self.assertAlmostEqual(q, .35+.65*(temp+5)/35)
+            self.assertEqual(loss, 0)
+
+    def test_ridge_order(self):
+        # Sea beyond the ridge is cut in full. Open sea nearer than the ridge restores it.
+        _, behind = path([0, 0, 0, 1, 1, 1], [0, 1800, 0, 0, 0, 0], 30)
+        _, before = path([1, 1, 0, 0, 1, 1], [0, 0, 0, 1800, 0, 0], 30)
+        # A second, equal ridge on the same land is not charged twice.
+        _, twice = path([0, 0, 0, 1, 1, 1], [1800, 0, 1800, 0, 0, 0], 30)
+        self.assertAlmostEqual(behind, 1)
+        self.assertAlmostEqual(before, 0)
+        self.assertAlmostEqual(twice, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

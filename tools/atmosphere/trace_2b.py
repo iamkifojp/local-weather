@@ -35,9 +35,8 @@ def diagnose(name, bg, seas, points, obs=None):
         speed = np.hypot(u, v)*f.S_LOW
         dx = (sample(x+2.5,y)['p_low']-sample(x-2.5,y)['p_low'])/(5*np.cos(np.radians(y)))
         dy = (sample(x,y+2.5)['p_low']-sample(x,y-2.5)['p_low'])/5
-        q, h, ocean, temp = fetch(grid, seas, x, y, u, v, days)
         i, j = int((y+90)/bg.grid_deg), int((x+180)%360/bg.grid_deg)
-        loss = unit((h.max(axis=0)-grid.land_elev_m[i,j])/1800)
+        q, _, ocean, _, loss = fetch(grid, seas, x, y, grid.land_elev_m[i,j], u, v, days)
         flux = q*(.45+.55*unit(speed/9))*(1-.65*loss)
         for k in range(60):
             ref = None

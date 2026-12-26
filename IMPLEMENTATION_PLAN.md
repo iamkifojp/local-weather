@@ -717,8 +717,8 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | Stage | Default turn | Starts after | Output for the next turn |
 |---|---|---|---|
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
-| [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
-| [2C](#atmosphere-2c) | Claude Code | Ready for 2B review | Cloud layers, ten-day strips and low-tech HUD mockups |
+| [2B](#atmosphere-2b) | Codex | **Second correction registered** by Claude Code after review ([rules](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
+| [2C](#atmosphere-2c) | Claude Code | Waiting for 2B pass 3 | Cloud layers, ten-day strips and low-tech HUD mockups |
 | [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)

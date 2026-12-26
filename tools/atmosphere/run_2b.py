@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Registered 2B correction. Never retune or overwrite a scored year."""
+"""Registered 2B second correction. Never retune or overwrite a scored year."""
 import json
 import platform
 import time
@@ -12,7 +12,7 @@ from .budget_2b import OUT, LOCK, DEV, digest, e, join
 from .run_1m import _write_csv
 from .weather_2b import weather, allocate, YEAR, HOURS
 
-DEST = OUT / "pass2"
+DEST = OUT / "pass3"
 MODE = f.TRANSPORT_MODES['blend_bounded']
 
 

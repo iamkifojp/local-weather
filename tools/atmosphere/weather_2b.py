@@ -31,8 +31,17 @@ def sea_states(grid, states, anomaly):
     return np.stack(result)
 
 
-def fetch(grid, seas, lon, lat, u, v, day):
-    """Six steps against local lower flow. Integrate back from the farthest point."""
+def disturbance(day, lon, lat):
+    """Travelling wave in absolute time. Four whole cycles close the longitude circle."""
+    return .5+.3*np.sin(TAU*(day/3.7-lon/90))+.2*np.sin(TAU*(day/2.15+lat/73))
+
+
+def fetch(grid, seas, lon, lat, z, u, v, day):
+    """Six steps against local lower flow. Integrate back from the farthest point.
+
+    Returns supply before relief and the ridge loss still felt at the site, so that
+    delivered moisture is supply * (1 - .65 * loss).
+    """
     speed = np.hypot(u, v)
     moving = speed >= grid.config.calm_threshold
     divisor = np.where(moving, speed, 1.)
@@ -47,10 +56,21 @@ def fetch(grid, seas, lon, lat, u, v, day):
     knot = ((day - 5 + 7.5) // 15).astype(int) % 4
     temp = seas[knot, i, j]
     source = .35 + .65 * unit((temp + 5) / 35)
-    q = np.zeros_like(speed)
+    climb = unit((heights-z)/1800) * moving
+    q = np.zeros_like(speed)          # without relief
+    delivered = np.zeros_like(speed)  # depleted by ridges, recharged by later sea
+    crest = np.zeros_like(speed)      # highest ridge not yet offset by later sea
     for k in reversed(range(6)):
-        q = q * (1 - .14*(1-sea[k])) + (1-q)*sea[k]*source[k]
-    return q, heights, sea.mean(axis=0), temp
+        # Sea draws the air toward its own temperature-dependent source value.
+        keep = 1 - .14*(1-sea[k]) - sea[k]
+        q = q*keep + sea[k]*source[k]
+        delivered = delivered*keep + sea[k]*source[k]
+        crest = crest*(1-sea[k])
+        higher = np.maximum(crest, climb[k])
+        delivered = delivered * (1-.65*higher) / (1-.65*crest)
+        crest = higher
+    ratio = np.divide(delivered, q, out=np.ones_like(q), where=q > 0)
+    return q, heights, sea.mean(axis=0), temp, unit((1-ratio)/.65)
 
 
 def centre(signal):
@@ -107,9 +127,8 @@ def weather(world, bg, systems, seas, site):
     u, v = field('total_low_u'), field('total_low_v')
     speed = field('total_low_ms')
     moving = np.hypot(u, v) >= bg.calm_threshold
-    supply, heights, ocean, _ = fetch(bg.grid, seas, lon, lat, u, v, day)
     z = world.elevation_m[idx]
-    ridge = unit((heights.max(axis=0)-z)/1800) * moving
+    supply, heights, ocean, _, ridge = fetch(bg.grid, seas, lon, lat, z, u, v, day)
     upslope = unit((z-heights[0])/1200) * moving
     humid = unit(world.aridity_moisture[idx]/1.2)
     inland = world.continentality[idx]
@@ -117,7 +136,7 @@ def weather(world, bg, systems, seas, site):
     flux = supply * (.45+.55*unit(speed/9)) * (1-.65*ridge)
     moisture = unit(.08+.45*humid+(.20+.33*humid)*flux)
     # Advect a smooth disturbance envelope in absolute time, independent of site category.
-    wave = .5+.3*np.sin(TAU*(day/3.7-lon/95))+.2*np.sin(TAU*(day/2.15+lat/73))
+    wave = disturbance(day, lon, lat)
     surge = world.monsoon_strength[idx] * warm * (.3+.7*wave) * (.55+.45*unit(speed/8))
     instability = unit((baseline+3)/28) * np.maximum(0, solar) * (.25+.75*wave)
     frontal = field('lift')

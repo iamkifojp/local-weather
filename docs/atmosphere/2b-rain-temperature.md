@@ -156,3 +156,24 @@ The wet front cooled from −4.22 to −10.12°C over the five samples. The dry 
 ### Handoff
 
 Keep .local/atmosphere/2b/pass1 and pass2. Each has the 27 ledgers, nine primary windows for each interval, supplements, crossing examples, diagnostic CSVs and manifest. The comparison used saved data only. Review 7f0a0de through the handoff commit before 2C. Preserve pass2 as the provisional baseline for sea temperature interpolation. Use a new output directory for 2C.
+
+## Second registered correction · 27 December 2026 · Claude Code
+
+The [handoff](#handoff) review reran pass 2 byte for byte (56 of 56 CSVs) and found no failed mark. It found three formula errors the marks do not cover. The owner approved one more correction beyond the single-correction ceiling. Pass 1 and pass 2 stay as they are. Run `python3 -B -m tools.atmosphere.run_2b` once into pass3. Inputs, sites, clock, tolerances and every pass mark are unchanged. Stop for the owner on any miss.
+
+1. **Dateline.** The travelling wave used 360/95 cycles around the globe, so it broke at 180°. Use four whole cycles (95° becomes 90°). Eastward drift changes from 25.7 to 24.3° per day.
+2. **Sea temperature.** Six steps of accumulation filled the air almost completely over any sea (0.97 at 0 °C against 1.00 at 30 °C). Each step over sea now draws the air toward that sea's own source value. The source curve is unchanged and results over a 30 °C sea are identical. No new constant.
+3. **Mountain order.** The ridge cut used the highest cell on the path wherever it stood. Apply it at the ridge, so open sea between the ridge and the site can restore moisture. A lower or equal second ridge on the same land is not charged twice. The 65% limit and 1,800 m scale are unchanged. `ridge_loss` now records the loss still felt at the site.
+
+Before scoring, `python3 -B -m unittest tools.atmosphere.test_2b` passed 3 of 3 on synthetic paths (wave equal at ±180°, open sea reaching its source value, ridge order). No scored site was evaluated with the new code.
+
+Report without thresholds, using `review3.py` on each world: shared wet hours for the pair across 180° and a pair elsewhere, the response to seas 10 °C colder, the mean ridge cut, and pass 2 against pass 3 for wet hours, wet days, dry spells and peaks. Annual totals are fixed, so colder seas can only move rain between hours. Front frequency, dry fronts and equal yearly totals are outside this correction.
+
+```
+2afabaf1cc5dea3f913f15ff536115a97faea058e7b8e29fa7a06aded360df0d  tools/atmosphere/weather_2b.py
+1d5fe3ec889d810e96b6f7fc39058d1878911a5c4f11d80e1a0e1da33164edb9  tools/atmosphere/trace_2b.py
+44cb233e67f7912edb5ad63253686b41ad31f69e5780aeb5e7d8dce7d0ef0067  tools/atmosphere/run_2b.py
+e60a973817c7b8696f66d1cabe19e5282721701fe4fd613a4f057d6bcb12155a  tools/atmosphere/test_2b.py
+cefce9ea4bd4a967c81e918b6f4575fc75beef79cc1806bcffcc71bba85fdbf4  .local/atmosphere/2b/review3.py
+3d1bacd0efa6796f122e349ec2cae2a2787b2b5d9a75a66aeaae41e53ec0f959  .local/atmosphere/2b/pass2/audit.csv
+```
