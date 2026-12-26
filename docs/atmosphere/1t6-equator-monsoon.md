@@ -1,6 +1,6 @@
 # 1T-6 · Equator and monsoon timing
 
-26 December 2026 · Claude Code. The owner put 1E on hold after a whole-planet ranking found two large errors in the frozen candidate. **Diagnosis only. No model change has been made.**
+26 December 2026 · Claude Code. The owner put 1E on hold after a whole-planet ranking found two large errors in the frozen candidate. The owner approved the fix on 26 December 2026. Antigravity implements it and Codex may review it. **No model change has been made yet.**
 
 ## Findings
 
@@ -39,6 +39,34 @@ General rules only, with no region names or Earth coordinates.
 - **Monsoon season.** Follow the land heating so the trough builds in spring and fades through autumn.
 
 Keep summer and winter South Asia, the trades, the ice sheets and all 14 inherited checks. Add spring, autumn and equatorial marks. Rank the whole planet by region and season before any freeze, so a region that is wrong from the start is reported. With observed pressure this wind equation reaches 66–76% near the equator, so about 60–75% is a realistic aim there.
+
+## Protocol for Antigravity
+
+1. **Register.** Put the equations and every constant in a new `equator_1t6.py` and add them here. Commit before scoring. Register at most three equator strengths, three monsoon season shapes and one rule for combining them. Leave earlier model files unchanged.
+2. **Baseline.** Use the [frozen configuration](../../IMPLEMENTATION_PLAN.md#final-1e-freeze). State where each correction enters, because surface wind also drives the O3 ocean currents, e5 and the ice rule.
+3. **Check structure without scores.** Winds are finite, seams are clean, and the equator correction fades out by 20° latitude. Hemispheres mirror each other when geography and season are swapped.
+4. **Score once.** Score the equator correction, the monsoon season and the combination. No changes afterwards. The probe widths above were already seen, so disclose any that are reused.
+
+**Marks for the combination.** Surface wind on `1b_seasonal`, share of area within 45° of ERA5, using the regions in `diagnose_1t6.py` and the scoring in `run_1t5.py`.
+
+| Region | Now | Required |
+|---|---|---:|
+| Equatorial sea, all seasons | 41% | ≥ 60% |
+| Equatorial sea, each season | 34 / 55 / 38 / 36% | none lower, and December–February ≥ 45% |
+| Equatorial Pacific, all seasons | 21% | ≥ 50% |
+| Bay of Bengal, spring and autumn | 0 / 0% | ≥ 50% each |
+| Arabian Sea, spring and autumn | 8 / 0% | ≥ 50% each |
+| India land, spring | 13% | ≥ 50% |
+| Both seas, summer and winter | 81–100% | no more than 5 points lower |
+| Trades sea, 10–25° | 89% | ≥ 86% |
+| Antarctica and the Greenland region | 87 / 63% | no more than 2 points lower |
+| World | 73% | no lower |
+
+- All 14 inherited checks pass at the current caps. The false jet has 0.16 m/s of room and one development-world belt has 0.86°.
+- Equatorial sea at 850 and 250 hPa falls no more than 2 points from 31% and 27%. Report any gain.
+- Report mean speed beside each direction score, month-by-month wind over both seas, and a ranking of the whole planet by region and season. Run the three development worlds and show where monsoons and equatorial winds change.
+
+**Exit.** Record passes and misses, commit, and stop for the owner. If no combination passes, report the closest one and do not search further. Do not freeze anything. Keep 1E blocked and `parity-beta*` sealed. No downloads, runtime changes or game launches.
 
 ## Reproduce
 

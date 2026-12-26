@@ -142,7 +142,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-3](#atmosphere-1t-3) | Claude Code | 1T-2 | **Reviewed and complete, 26 December 2026** · [error narrowed to the broad wind, no candidate passed every check](docs/atmosphere/1t3-mountain-edges.md#results--26-december-2026) |
 | [1T-4](#atmosphere-1t-4) | Antigravity | 1T-3 | **Reviewed and complete, 26 December 2026** · [`p3d_1000_2500_e5` retained, misses accepted, both reviews complete](docs/atmosphere/1t4-mountain-wind.md#owner-decision--26-december-2026) |
 | [1T-5](#atmosphere-1t-5) | Claude Code | 1T-4 | **[Final freeze approved](#final-1e-freeze), 26 December 2026** · Codex review complete · [`seasonal_with_mountain` passed every mark](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) |
-| [1T-6](#atmosphere-1t-6) | Claude Code | 1T-5 | **Diagnosed, fix not started, 26 December 2026** · [equator and monsoon timing](docs/atmosphere/1t6-equator-monsoon.md) |
+| [1T-6](#atmosphere-1t-6) | Antigravity | 1T-5 | **Fix approved, ready for Antigravity, 26 December 2026** · diagnosis by Claude Code · [equator and monsoon timing](docs/atmosphere/1t6-equator-monsoon.md) |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6 and Codex + Claude read-only reviews | **On hold for 1T-6** · confirmation and cost only (`parity-beta*` sealed) |
 
 #### Working agreement and evidence
@@ -524,13 +524,13 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 2. **Frozen summits.** On `11-dev`, `earth30` and `earth40`, respectively, 77, 55 and 62 cells equatorward of 60° have ice weight above 0.5. These summits account for each world's strongest seasonal wind on ice (8.41, 8.20 and 8.08 m/s). The read-only calculation included all positive ice weights and found no speed above 15 m/s. Earth's five cells in that latitude band with any ice weight are mostly water and below 712 m. Neither they nor the reserved worlds validate summit wind strength. Check for double counting when adding local drainage in 4B and review strength across worlds in 6C.
 
 <a id="atmosphere-1t-6"></a>
-#### 1T-6 · Claude Code · Equator and monsoon timing
+#### 1T-6 · Antigravity · Equator and monsoon timing
 
 **Owner direction · 26 December 2026.** Hold 1E. The equatorial wind error must be fixed, and winds blowing opposite to ERA5 are serious.
 
 **Diagnosis.** [No model change](docs/atmosphere/1t6-equator-monsoon.md). Spring and autumn over the Bay of Bengal and Arabian Sea have been mostly wrong since 1A and no mark tested them. Rebuilding from 1A in 1P also lost some spring gains from 1M. The summer trough is too short. Near the equator the seasonal pressure and the friction are both too strong, and a westward push is missing.
 
-**Next, after owner approval.** Register a coupled equatorial correction and a longer monsoon season, using general rules. Another tool reviews the result. Rank the whole planet by region and season before asking for a new freeze.
+**Next · owner approved, 26 December 2026.** Antigravity registers a coupled equatorial correction and a longer monsoon season, using general rules, then scores once under the [protocol and marks](docs/atmosphere/1t6-equator-monsoon.md#protocol-for-antigravity). Codex may review the result. Rank the whole planet by region and season before asking for a new freeze.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
@@ -950,10 +950,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Verified the manifest, observed-temperature masks and development-world ice maxima. No Earth rescore or game tests for this offline review. Reserved worlds remain untouched.
 - Start [1E](#atmosphere-1e) with the original and frozen candidates. Report confirmation, determinism and costs without tuning. Stop at Gate A for owner review.
 
-**1T-6 / diagnosis complete, 1E on hold · 26 December 2026 / Claude Code**
+**1T-6 / fix approved, 1E on hold · 26 December 2026 / Claude Code to Antigravity**
 - Checked the Codex 1T-5 review. No blocking defect. On Greenland alone, by an approximate coastline, direction within 45° is 64% and mean speed 2.3 against 3.7 m/s. The strongest seasonal winds on polar ice are 5.6–6.4 m/s. The 8 m/s values are frozen summits near 54°.
 - Ranked the planet by region and season, then [diagnosed](docs/atmosphere/1t6-equator-monsoon.md) the equator and monsoon timing. Added `diagnose_1t6.py`. No model change, game launch or reserved world.
-- Register the fix before scoring it.
+- Antigravity, follow the [protocol](docs/atmosphere/1t6-equator-monsoon.md#protocol-for-antigravity). Review `git diff 49316a7..HEAD` first. Commit equations and constants before scoring, score once, then stop for the owner.
+- The missing westward push is a hypothesis. Causes at 850 and 250 hPa are not diagnosed.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
