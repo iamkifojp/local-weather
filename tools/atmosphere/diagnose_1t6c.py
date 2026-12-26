@@ -97,7 +97,7 @@ def main():
     # Annual cycle: same conventions as run_1t6._monthly_table.
     data, la, lo, _ = ref
     ocean = t.o.o1o.apply_ocean_grid(grid, anomalies[0], t.O3.alpha_air)
-    cycle, balance, parts, transect, gradients, response = [], [], [], [], [], []
+    cycle, balance, parts, transect, gradients, response, slope_error = [], [], [], [], [], [], []
     for month in range(12):
         day = (20 + 5 * (month - 6)) % 60
         base = p.p1p.evaluate_1p_date(ocean, day, p.CFG, t.o.o1o.P3, annual=annual)
@@ -107,8 +107,8 @@ def main():
         sources = {"ERA5": po}
         # How far would drag or overall strength need to change for ERA5 pressure to give ERA5 wind?
         gx, gy = grad(po)
-        for name in FIT:
-            q = regions[name]
+        bands = {f"{n}, {k} of 12": regions[n] & (lat < 12 if k == "south" else lat >= 12) for n in SEAS for k in ("south", "north")}
+        for name, q in {**{n: regions[n] for n in FIT}, **bands}.items():
             w = area[q]
 
             def misfit(k, a=1.):
@@ -119,7 +119,9 @@ def main():
 
             ks, amps = np.arange(.1, 2.01, .05), np.arange(.4, 2.51, .05)
             k, a = min(ks, key=lambda x: misfit(x)[0]), min(amps, key=lambda x: misfit(1., x)[0])
-            for label, args in (("current", (1., 1.)), ("drag fitted", (k, 1.)), ("strength fitted", (1., a))):
+            k2 = min(ks, key=lambda x: misfit(x, 1.35)[0])
+            for label, args in (("current", (1., 1.)), ("drag fitted", (k, 1.)), ("strength fitted", (1., a)),
+                                ("drag fitted at strength 1.35", (k2, 1.35))):
                 rms, x, y = misfit(*args)
                 response.append(dict(region=name, month=month + 1, fit=label, drag_factor=float(args[0]), strength=float(args[1]),
                                      rms=rms, u=x, v=y, era5_u=mean(uo, q), era5_v=mean(vo, q), mean_drag=mean(start.r_sfc_eff, q)))
@@ -130,6 +132,12 @@ def main():
             seen = closure(replace(s, p_sfc_rel_hpa=po, surface=solve_damped_wind(*grad(po), lats, s.r_sfc_eff, cfg)))
             su, sv = seen.u * scale, seen.v * scale
             r = drag(grid, s, e)
+            # The balance is linear, so each slope's share of the pressure error is exact at this drag.
+            px, py = (x - y for x, y in zip(grad(s.p_sfc_rel_hpa), grad(po)))
+            for label, x, y in (("east-west", px, 0 * py), ("north-south", 0 * px, py)):
+                w = solve_damped_wind(x, y, lats, r, cfg)
+                slope_error += [dict(arm=arm, month=month + 1, region=n, slope=label, du=mean(w.u * scale, regions[n]),
+                                     dv=mean(w.v * scale, regions[n])) for n in SEAS]
             timed = eq.apply_monsoon_timing(grid, start, annual, m, ref_grid=grid) if m else start
             fields = {"belts and heating": base.p_sfc_rel_hpa, "monsoon": timed.p_sfc_rel_hpa - base.p_sfc_rel_hpa,
                       "equator pressure": s.p_sfc_rel_hpa - timed.p_sfc_rel_hpa}
@@ -229,6 +237,8 @@ def main():
             slope(arm, "added, scaled slope", exposure * dx, exposure * dy)
             slope(arm, "added, slope of multiplier", raw * ex, raw * ey)
             gx, gy = grad(timed.p_sfc_rel_hpa)
+            w = solve_damped_wind(gx + exposure * dx + raw * ex, gy + exposure * dy + raw * ey, lats, timed.r_sfc_eff, cfg)
+            record(arm, "pressure, rebuilt from its terms", w.u * scale, w.v * scale)
             w = solve_damped_wind(gx + exposure * dx, gy + exposure * dy, lats, timed.r_sfc_eff, cfg)
             record(arm, "pressure, no multiplier slope (not a real field)", w.u * scale, w.v * scale)
         else:
@@ -238,7 +248,7 @@ def main():
                      for n in regions for s in six.SEASON]
 
     OUT.mkdir()
-    for name, x in dict(cycle=cycle, balance=balance, parts=parts, pressure_map=transect, gradients=gradients, response=response, winter_steps=steps,
+    for name, x in dict(cycle=cycle, balance=balance, parts=parts, pressure_map=transect, gradients=gradients, response=response, slope_error=slope_error, winter_steps=steps,
                         winter_slopes=slopes, reversed=reversed_rows).items():
         _write_csv(OUT / f"{name}.csv", x)
     t.write_json(OUT / "manifest.json", dict(

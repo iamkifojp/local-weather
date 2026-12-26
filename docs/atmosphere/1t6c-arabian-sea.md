@@ -4,7 +4,7 @@
 
 ## Findings
 
-1. **The Arabian Sea has two separate faults.** In summer the pressure is roughly right but the wind responds too weakly to it. In April and October the pressure pattern is wrong.
+1. **The Arabian Sea has two separate faults.** In summer the pressure is roughly right but the wind responds too weakly to it. In April and October the pressure pattern is wrong, with the east–west and north–south slopes about equally to blame.
 2. **Bengal shares the weak response.** There a north–south pressure slope about 50% too steep in July hides it. The 1T-6b review said the shortfall looked specific to the Arabian Sea. Only the net shortfall is.
 3. **The model has almost no east–west pressure slope over either sea.** ERA5 has one that reverses between winter and summer.
 4. **The high winter speeds come from pressure flattening.** The winter direction failure of P and PC comes mainly from the edge of their sheltering multiplier.
@@ -26,7 +26,7 @@ Regional-mean wind error against ERA5 in m/s. Positive is too far eastward. "Pre
 * **Winter.** The response error changes sign because the wind does. The eastward or westward part is always too weak, and the model's steeper pressure more than makes up for it.
 * **April and October.** The shortfall is widespread, not an averaging artifact. It covers 98% of the sea's area in both months in C+M2. ERA5's average northwesterly does include some cancellation, since only 57% of the area blows eastward in April and 74% in October. C+M2 has 38% and 15%.
 * **Reversed or merely weak.** In October 45% of the scored wind in C+M2 is more than 90° wrong. ERA5 is below 1 m/s over 14% of the area, which is excluded. Another 8% is too weak in the model to have a direction. April has 18% reversed, 3% excluded and 5% too weak.
-* **Transition pressure.** In April the monsoon term pushes 2.7 m/s eastward and 2.2 northward, against −3.0 and −2.1 left from the winter pattern. They cancel. ERA5's northwesterly needs pressure falling eastward toward India, which the model lacks.
+* **Transition pressure.** In April the monsoon term pushes 2.7 m/s eastward and 2.2 northward, against −3.0 and −2.1 left from the winter pattern. They cancel. Of C+M2's eastward pressure error, the east–west slope causes −0.8 m/s in April and −0.6 in October. The north–south slope causes −0.7 and −0.6.
 * **PC+L** improves October from 13% to 40% within 45°. Its eastward shortfall is still 1.3 m/s.
 
 Average pressure slope in the model's gradient units. A positive east–west value means pressure rises eastward.
@@ -51,7 +51,11 @@ One factor on the model's drag, or one on overall wind strength, was fitted for 
 | South China Sea | 0.60–1.40 | 1.9 → 1.8 → 1.8 | 0.24 |
 | Four trade-wind boxes | 0.40–0.75 | 1.8–2.2 → 1.4–1.7 → 0.9–1.1 | 0.14 |
 
-Both monsoon seas want about half the drag. Lower drag beats greater strength there in most months, though not in Bengal in April. The trades prefer greater strength, and the South China Sea barely changes. So the evidence supports excess drag in the two monsoon seas, not one factor for every ocean.
+Both monsoon seas want about half the drag. Lower drag beats greater strength there in every month except April in Bengal. The South China Sea barely changes.
+
+**The extra tropical drag is not the cause.** Splitting each sea at 12° latitude gives July factors of 0.60 south and 0.55 north in the Arabian Sea, and 0.55 and 0.50 in Bengal. The tropical term is small in the north. E3 also removes up to 85% of it, yet the July response error stays at −3.1 m/s and the seasonal speed only moves from 5.6 to 5.9.
+
+**No single rule fits every ocean.** At 1.35 times the wind strength with drag refitted (factors 0.50–1.00), error in the trades falls to 0.3–1.2 m/s. In the monsoon seas in July the same strength leaves 3.2 and 2.9 m/s, because the northward wind becomes too strong.
 
 ## Winter
 
@@ -66,7 +70,7 @@ Model day 50 against the ERA5 December–February mean, in the box used by the i
 | + momentum, sheltered (C or PC) | 6.26 / 18.4° | 5.16 / 24.4° |
 
 * **Speed.** Flattening lowers pressure toward the equator and steepens a north–south slope that is already 1.6 times ERA5's over the wider Arabian Sea in Final. It becomes 2.1 times. Drag and momentum barely change the speed.
-* **Direction.** The P multiplier varies with longitude, so it adds its own east–west slope of the wrong sign (+0.04 against ERA5's −0.15). Without that slope the error would be 19.8° instead of 25.7°, inside the cap. That calculation is not a real pressure field, only a way to separate the terms.
+* **Direction.** The P multiplier varies with longitude, so it adds its own east–west slope of the wrong sign (+0.04 against ERA5's −0.15). Without that slope the error would be 19.8° instead of 25.7°, inside the cap. That calculation is not a real pressure field, only a way to separate the terms. Adding the slope back returns 25.7°.
 * **Momentum** then recovers 3–4° at full strength and under 2° when sheltered. This is why C passes and PC doesn't.
 * **Regional and local errors differ.** All arms score 94% within 45° over the wider sea. Mean cell errors in the cap box are 23–27°.
 * **Bengal** has the same speed rise from flattening (4.95 to 6.58 m/s). The multiplier is zero there, so P removes the rise with no added slope.
@@ -92,13 +96,14 @@ The worst left in C+M2 are Arabian autumn (58%, down from 87), West Africa sprin
 
 1. **Flattening causes the winter speed rise.** Isolated directly in both seas.
 2. **The multiplier's edge causes most of P's winter direction failure.** Isolated directly.
-3. **The wind response over the two monsoon seas is too weak east–west, consistent with too much drag.** The sign and size agree in both seas from June to August and again in winter. Against it, the South China Sea shows little and a summer error of 1.9–2.8 m/s remains after fitting. Monthly means, the omitted acceleration of the Somali jet and the fixed wind scale could account for part of it.
-4. **The missing east–west pressure slope causes most of the April and October error.** The slope is measured. Why the model lacks it is inferred. The monsoon term varies smoothly with longitude and has no separate low over Arabia.
+3. **The model lacks an east–west pressure slope.** It is near zero in every arm and month, while ERA5's reverses with the seasons in both seas. It accounts for about half of the April and October pressure error in the Arabian Sea and 1.1 of the 3.4 m/s in January. Why it is missing is inferred. The monsoon term varies smoothly with longitude and has no separate low over Arabia.
+4. **The wind response over the two monsoon seas is too weak east–west.** The size and sign agree in both seas, but the cause is unknown. Lower drag fits best and still leaves 1.9–2.8 m/s in summer. Excess tropical drag is ruled out as the main cause. The omitted acceleration of the Somali jet, monthly averaging and the fixed wind scale remain possible.
 
-**One hypothesis for a future trial.** The extra tropical drag reaches too far from the equator. It fades over 10° of latitude and still acts on both seas, while the 1T-6 relief stops at 12°. This would explain drag of 0.19–0.21 there against 0.14 in the trades. The spread across latitude was not tested separately.
+**One hypothesis for a future trial.** Monsoon pressure should follow where land heats and cools along each latitude, so it can form an east–west slope instead of one broad trough.
 
-* **What would disprove it.** With winter pressure held near ERA5's strength, narrower drag should raise Arabian summer speed from 5.7 toward 8.5 m/s and keep its direction within 5 points of Final's 80.6%. If summer direction or the trades (≥ 86%) fall, reject it.
-* **What it won't fix.** April and October need the east–west slope. On its own, lower drag would also strengthen winter winds that are already too strong and Bengal's summer wind, which is right only because two errors cancel.
+* **What would disprove it.** Arabian spring and autumn should reach the existing 50% marks, and the winter direction error should fall below 20.34°. Reject it if they don't, or if Bengal summer drops more than 5 points.
+* **What it won't fix.** Weak Arabian summer wind. A correct slope adds about 0.9 m/s northward in July and slightly reduces the eastward part. The response fault needs its own explanation before anyone tunes drag.
+* **Risk.** Bengal's summer wind is right only because two errors cancel, so correcting one could make it worse.
 
 **What to preserve**
 
@@ -117,4 +122,4 @@ python3 -B -m tools.atmosphere.diagnose_1t6c
 
 It checks the 1T-6b code, input and output hashes, then stops unless 120 monthly rows, 1,088 seasonal rows and 8 winter cap values match the saved ones. All did. Output and hashes are in `.local/atmosphere/1t6c/`. It refuses to overwrite them. [ERA5 credits](1c-earth-comparison.md#credits).
 
-**Limits.** Monthly model winds use one date per month and the annual ocean temperature, as in 1T-6b. Winter steps depend on the order in which the parts are added. ERA5 pressure is reduced to sea level, so its values over high land are uncertain. An earlier output of this script was replaced after adding the slope and drag checks. Before this stage, the 1T-6b review also scored E3's three parts separately. None of these is a candidate.
+**Limits.** Monthly model winds use one date per month and the annual ocean temperature, as in 1T-6b. Winter steps depend on the order in which the parts are added. ERA5 pressure is reduced to sea level, so its values over high land are uncertain. Earlier outputs of this script were replaced as slope and drag checks were added. The manifest's commit predates the script's final version, so use its code hash. The drag and strength factors were fitted to ERA5, so any trial that reuses them must say so. Other arms and northward components are in `cycle.csv`, `balance.csv` and `slope_error.csv`. Before this stage, the 1T-6b review also scored E3's three parts separately. None of these is a candidate.

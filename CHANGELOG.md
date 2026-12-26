@@ -2,7 +2,7 @@
 
 ## Unreleased · Offline research
 
-- 26 December 2026 · [1T-6c](docs/atmosphere/1t6c-arabian-sea.md) diagnosed the Arabian Sea through the year. Summer wind responds too weakly to pressure in both monsoon seas, which Bengal's steep pressure hides. April and October lack an east–west pressure slope. Pressure flattening causes the high winter speeds. All rebuilt values match 1T-6b. No model, freeze or gameplay change.
+- 26 December 2026 · [1T-6c](docs/atmosphere/1t6c-arabian-sea.md) diagnosed the Arabian Sea through the year. Summer wind responds too weakly to pressure in both monsoon seas, which Bengal's steep pressure hides. April and October have the wrong pressure slopes, including almost no east–west slope. Pressure flattening causes the high winter speeds. All rebuilt values match 1T-6b. No model, freeze or gameplay change.
 
 - 26 December 2026 · [1T-6b](docs/atmosphere/1t6b-followup.md) corrected annual temperatures and the equatorial cutoff, then checked all seven combinations. Corrected E3+M2 retained 14 inherited passes. C+M2 ranked first at 20/30. All candidates missed three Arabian Sea targets. No freeze or gameplay change.
 

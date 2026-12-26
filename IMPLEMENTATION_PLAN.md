@@ -556,7 +556,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Scope.** Start with `.local/atmosphere/1t6b/{manifest.json,results.json,regions.csv,monthly.csv}` and the [registered runner](tools/atmosphere/run_1t6b.py). Verify hashes for the sources and outputs used. If intermediate fields are missing, reconstruct only the registered states needed from cached inputs in `tools/atmosphere/diagnose_1t6c.py`. Match the existing masks, speed thresholds, scales, adjusted annual fields and monthly SST convention. Check reproduced values against saved rows before drawing conclusions. Write new evidence under `.local/atmosphere/1t6c/`. Preserve prior evidence. No candidate search, tuning, full rescoring, downloads, game launch, freeze or access to `parity-beta*`.
 
-**Diagnosed 26 December 2026 · Claude Code.** [Findings](docs/atmosphere/1t6c-arabian-sea.md). Summer flow is weak because the wind responds too little to pressure, consistent with too much drag in both monsoon seas. April and October lack an east–west pressure slope. Pressure flattening causes the winter speed rise and the multiplier's edge causes most of P's direction failure. One hypothesis, that extra tropical drag reaches too far from the equator, is recorded with a test that could disprove it. The three Arabian misses and the regional losses stay open. No candidate is frozen.
+**Diagnosed 26 December 2026 · Claude Code.** [Findings](docs/atmosphere/1t6c-arabian-sea.md). Summer flow is weak because the wind responds too little to pressure in both monsoon seas. The cause is unknown and excess tropical drag is ruled out as the main one. In April and October the east–west and north–south pressure slopes are about equally wrong. Pressure flattening causes the winter speed rise and the multiplier's edge causes most of P's direction failure. One hypothesis, that monsoon pressure should vary with land heating along each latitude, is recorded with a test that could disprove it. The three Arabian misses and the regional losses stay open. No candidate is frozen.
 
 **Exit.** Record commands, input provenance, matched values, limitations and findings in `docs/atmosphere/1t6c-arabian-sea.md`. Update the plan, changelog and handoff, commit locally and stop for the owner. An inconclusive result should state what evidence is missing. 1E stays blocked.
 
@@ -1004,7 +1004,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 **1T-6c / diagnosed, owner decision pending · 26 December 2026 / Claude Code**
 - Reviewed `9ad67d0..23ad4ee`. No blocking defect. The owner widened the scope to the full year and reversed winds in every region.
 - `python3 -B -m tools.atmosphere.diagnose_1t6c` matched 120 monthly, 1,088 seasonal and 8 cap values, then wrote `.local/atmosphere/1t6c/`. [Findings](docs/atmosphere/1t6c-arabian-sea.md).
-- Weak summer wind is a response fault shared with Bengal. April and October are a pressure fault. They need separate fixes, and lower drag alone would strengthen winter winds that are already too strong.
+- Weak summer wind is a response fault shared with Bengal. April and October are a pressure fault. They need separate fixes. The recorded hypothesis covers April, October and winter direction, not summer speed.
 - No candidate search, game launch or reserved worlds. The Arabian misses and regional losses remain open. Keep Final as baseline and 1E on hold until the owner decides on a further trial.
 
 <a id="later-fronts"></a>
