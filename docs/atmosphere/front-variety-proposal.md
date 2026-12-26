@@ -84,3 +84,25 @@ e44f093773d3cd70bac641ce2e6bce1f0df90afdef7b0bc701e109e5d5cee482  tools/atmosphe
 6ae871a06115c7f1f0ffc5b20cf52a25fe6f9304ae9e43e7ad71b428f54a0ac0  tools/atmosphere/screen_2c.py
 db44e5e0078b6cb1548fdceb272157e268874f8c31c99be8e4e13470fa6738c9  tools/atmosphere/sky_2c.py
 ```
+
+## Gate B revision (`FRONTS`) run 1 results · 27 December 2026 · `fd40ec8`
+
+Passed `81/81` ledger (`±18%` `year_factor`), `27/27` concentration, `27/27` sky sites, `both_endings`, `masks_used`, `scenes`, `52/52` paired coast→interior arrivals (`+10.1` to `+21.5 h`, 18 wet/dry splits), `0` cold-front warming reversals, and legacy `RUN1` parity. Front counts: coast `66` (`18.2%` dry), interior `65` (`40.0%` dry), mountain edge `150` (`22.7%` dry). Earth cities (seed 0): London `4.7/yr` (`21%` dry; 3-seed mean `5.4`), Numazu `7.3/yr` (`32%` dry), Beijing `8.7/yr` (`42%` dry; 3-seed mean `7.3`), Singapore `0.0/yr`. 2A pacing: `11-dev` `17.0 h / 81.7 h`, `earth30` `16.0 h / 70.4 h` (1.6 h below 72 h), `earth40` `16.0 h / 76.0 h`, tropical ratios `0.041–0.046`.
+
+**Missed mark:** `marks.notice` on `interior` wet fronts (`17/39 = 43.6%`, median `1.0 h` vs `50%` mark; coast `28/54 = 51.9%`, mountain edge `69/116 = 59.5%`). Of 22 interior misses: 9 night-masked (`high` `0.15–0.89` hidden at `sun <= 0.02`), 8 shield-early (rain started `5–17 h` ahead of crossing), and 5 weak-high (`high < 0.12`).
+
+## Gate B upper-cloud adjustment (`fronts_v2`), registered · 27 December 2026 · Antigravity
+
+Owner selected Option B: decouple upper/mid cloud advection from `front_strength` in `sky_2c.py` (`use_strength=(k == 'low')`), keeping `low` cloud and rain (`weather_2b.FRONTS`) unchanged. Preserves `.local/atmosphere/2c/fronts/` untouched and writes to `.local/atmosphere/2c/fronts_v2/`.
+
+- Also commits the 1-line indentation fix in `cities_2c.py` (`fronts_in`).
+- `python3 -B -m unittest -v tools.atmosphere.test_2a tools.atmosphere.test_2b tools.atmosphere.test_2c`: **21/21 OK**.
+- **The single run:** `python3 -B -m tools.atmosphere.rain_2c 0|1|2`, then `merge`, plus `cities_2c`, writing to `.local/atmosphere/2c/fronts_v2/`. All marks unchanged.
+
+```
+a8b94dddaf5679118215c2894ba1a651512fd6dd32804f562e85ca63a9a15c9e  tools/atmosphere/sky_2c.py
+40ec772babaaf78507afa53254fae22f672d1e53bbd67845686995fdf3cab284  tools/atmosphere/rain_2c.py
+b67e24b99de1b0183c2bdaeb891836a09338fff129e01b71d8cd87440792146b  tools/atmosphere/cities_2c.py
+0e9dff0f0e7471a41a6ed7659c43cc73e8af282831dfcfd31723f7fecaeaaad0  tools/atmosphere/systems_2a.py
+5dbef5a862afe27ee9aa4505570cd7c23d7172d0a51a2016a17c1cfffcf58226  tools/atmosphere/weather_2b.py
+```

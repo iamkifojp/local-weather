@@ -90,6 +90,7 @@ class Sky(unittest.TestCase):
         v_weak = sky_2c.lift_at(weak, np.array([0]), np.array([site]))[0]
         self.assertGreater(v_full, 0.2)
         self.assertAlmostEqual(v_weak, 0.3 * v_full, places=6)
+        self.assertAlmostEqual(sky_2c.lift_at(weak, np.array([0]), np.array([site]), use_strength=False)[0], v_full, places=6)
 
 
 if __name__ == "__main__":

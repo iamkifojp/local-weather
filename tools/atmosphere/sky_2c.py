@@ -20,7 +20,7 @@ def ramp(x, a, b):
     return t*t*(3-2*t)
 
 
-def lift_at(system, k, xyz):
+def lift_at(system, k, xyz, use_strength=True):
     """2A's lift formula for one system at track steps k and unit vectors xyz (same shape)."""
     if system.kind != 'low':
         return np.zeros(len(k))
@@ -34,7 +34,7 @@ def lift_at(system, k, xyz):
     wf_frac = getattr(system, 'wf_length_frac', f.WF_LENGTH_FRAC)
     cf_frac = getattr(system, 'cf_length_frac', f.CF_LENGTH_FRAC)
     cf_back = getattr(system, 'cf_back_frac', 0.0)
-    f_str = getattr(system, 'front_strength', 1.0)
+    f_str = getattr(system, 'front_strength', 1.0) if use_strength else 1.0
     fv = getattr(system, 'front_variety', False)
     out = np.zeros(len(k))
     for ray, normal, length, back, half, peak, sigma, is_cf in (
@@ -62,7 +62,7 @@ def drift(rows):
     return dict(low=low, mid=(low+high)/2, high=high)
 
 
-def carried(systems, lon, lat, hours, motion, longest, fade):
+def carried(systems, lon, lat, hours, motion, longest, fade, use_strength=True):
     """Cloud formed by moving lift upwind, carried here and fading with age."""
     site = f._unit_xyz(lon, lat)
     east, north = f._tangent_basis(site)
@@ -86,7 +86,7 @@ def carried(systems, lon, lat, hours, motion, longest, fade):
                 continue
             angle = np.radians(age*speed[i])[:, None]
             source = np.cos(angle)*site-np.sin(angle)*toward[i]
-            np.maximum.at(best, i, lift_at(system, k, source)*np.exp(-age/fade))
+            np.maximum.at(best, i, lift_at(system, k, source, use_strength)*np.exp(-age/fade))
     return best
 
 
@@ -124,7 +124,7 @@ def sky(world, bg, seas, systems, site, rows, c):
     heaped = heat/(heat+other+.05)          # heaped by daytime heating, or a layer
     motion = drift(rows)
     gate = .35+.65*ramp(moist, .1, .6)
-    aloft = {k: gate*ramp(carried(systems, lon, lat, hours, motion[k], *LAYERS[k]), .03, .40) for k in LAYERS}
+    aloft = {k: gate*ramp(carried(systems, lon, lat, hours, motion[k], *LAYERS[k], use_strength=(k == 'low')), .03, .40) for k in LAYERS}
     sinking = unit(field('pass_p_sfc')/6)*unit(2*(1-ascent))
     layer = .95*ramp(ascent, .35, 1.)
     heaps = .50*ramp(ascent, .25, 1.)+.40*ramp(ascent, 1., 2.2)

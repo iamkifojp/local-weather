@@ -13,7 +13,7 @@ import numpy as np
 
 from . import run_2b as r, run_2c, sky_2c as sky, systems_2a as f, trace_2b as trace, weather_2b as w
 
-OUT = Path(".local/atmosphere/2c/fronts/cities")
+OUT = Path(".local/atmosphere/2c/fronts_v2/cities")
 # 1991-2020 normals, January to December. Met Office (London Heathrow), NEA, JMA (Mishima, 6 km from Numazu) and CMA.
 # rain_days thresholds differ: 1.0, 0.2, 1.0 and 0.1 mm.
 CITIES = dict(
@@ -219,9 +219,9 @@ def main():
                           real_rain=round(float(np.array(c['rain'])[list(v)].sum()/sum(c['rain'])), 2),
                           model_rain=round(float(days[np.isin(m, v)].sum()/days.sum()), 2)) for q, v in SEASONS.items()}
         yearly = [days[60*y:60*y+60].sum(axis=1) for y in range(3)]
-            fronts_in = [e for e in events if bool(e.front_kind) and 0 <= e.crossing_hour < 4320]
-            dry_fronts = sum(not any(cols['mm'][max(0, round(e.crossing_hour)-2):min(len(cols['mm']), round(e.crossing_hour)+3)] > 0) for e in fronts_in)
-            summary[name] = dict(
+        fronts_in = [e for e in events if bool(e.front_kind) and 0 <= e.crossing_hour < 4320]
+        dry_fronts = sum(not any(cols['mm'][max(0, round(e.crossing_hour)-2):min(len(cols['mm']), round(e.crossing_hour)+3)] > 0) for e in fronts_in)
+        summary[name] = dict(
             wettest_day_share=round(float(np.median([v.max()/v.sum() for v in yearly])), 2), wettest_day_mm=round(float(days.sum(axis=1).max())),
             seasons=season, winter_snow=round(float((cols['phase'][winter] == 'snow').mean()), 2) if winter.any() else None,
             inputs=g, real_share=round(sum(c['days'])/365.25, 2), model_share=round(float(wet.mean()), 2),
