@@ -144,8 +144,9 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-5](#atmosphere-1t-5) | Claude Code | 1T-4 | **[Final freeze approved](#final-1e-freeze), 26 December 2026** · Codex review complete · [`seasonal_with_mountain` passed every mark](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) |
 | [1T-6](#atmosphere-1t-6) | Antigravity | 1T-5 | **Reviewed, follow-up approved, 26 December 2026** · [`E3_strong+M2_contrast`](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity) 19/22 checks, 3 Arabian Sea misses, no freeze |
 | [1T-6b](#atmosphere-1t-6b) | Codex | 1T-6 | **Scored, carried into 1T-6c** · [C+M2 20/30, no pass](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex) |
-| [1T-6c](#atmosphere-1t-6c) | Claude Code | 1T-6b | **Diagnosed, owner decision pending, 26 December 2026** · [Findings](docs/atmosphere/1t6c-arabian-sea.md) |
-| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6c and Codex + Claude read-only reviews | **On hold for a new freeze** · confirmation and cost only (`parity-beta*` sealed) |
+| [1T-6c](#atmosphere-1t-6c) | Claude Code | 1T-6b | **Diagnosed, 26 December 2026** · [Findings](docs/atmosphere/1t6c-arabian-sea.md), misses carried into 1T-6d |
+| [1T-6d](#atmosphere-1t-6d) | Antigravity | 1T-6c | **Planned, awaiting approval to start** · east–west monsoon pressure |
+| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6d and Codex + Claude read-only reviews | **On hold for a new freeze** · confirmation and cost only (`parity-beta*` sealed) |
 
 #### Working agreement and evidence
 
@@ -559,6 +560,48 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 **Diagnosed 26 December 2026 · Claude Code.** [Findings](docs/atmosphere/1t6c-arabian-sea.md). Summer flow is weak because the wind responds too little to pressure in both monsoon seas. The cause is unknown and excess tropical drag is ruled out as the main one. In April and October the east–west and north–south pressure slopes are about equally wrong. Pressure flattening causes the winter speed rise and the multiplier's edge causes most of P's direction failure. One hypothesis, that monsoon pressure should vary with land heating along each latitude, is recorded with a test that could disprove it. The three Arabian misses and the regional losses stay open. No candidate is frozen.
 
 **Exit.** Record commands, input provenance, matched values, limitations and findings in `docs/atmosphere/1t6c-arabian-sea.md`. Update the plan, changelog and handoff, commit locally and stop for the owner. An inconclusive result should state what evidence is missing. 1E stays blocked.
+
+<a id="atmosphere-1t-6d"></a>
+#### 1T-6d · Antigravity · East–west monsoon pressure
+
+**Planned 26 December 2026 · Claude Code. Awaiting owner approval to start.** One registered trial of the missing east–west pressure slope found in [1T-6c](docs/atmosphere/1t6c-arabian-sea.md).
+
+**Carried forward as open.** The three Arabian Sea misses, the Indian Ocean, Maritime Continent and East Asia losses, high winter speeds and the weak summer wind response. This trial does not address the summer response. Starting it does not accept any of these.
+
+**Evidence.** Average east–west pressure slope over the Arabian Sea in spring, summer, autumn and winter is −0.05, 0.13, −0.04 and −0.12 in ERA5. The model's heating term gives 0.03–0.05 all year. With ERA5 temperatures it gives 0.00, 0.07, 0.04 and −0.01. Better temperatures would help but can't close the gap, least of all in autumn.
+
+**Two causes to test**
+
+* **H · Heat lows and cold highs over land.** The monsoon term averages heated land over a band of latitude, so its low sits in one broad trough. Let the low form where land is locally hot in summer, and a high where it is locally cold in winter. Keep each latitude's average pressure unchanged, so H redistributes the trough without deepening it.
+* **R · Rain low over warm sea.** Lower the pressure over sea that is warmer than others at its latitude and close to heated land, following the slower ocean season. This might keep a low near India into October. It is a hypothesis with no direct evidence yet. Keep each latitude's average unchanged here too.
+
+**Arms.** All use M2 timing and earlier constants unchanged.
+
+| Arm | Purpose |
+|---|---|
+| Final, C+M2 | Controls. They must reproduce 1T-6b exactly |
+| C+M2+I | Control with LI's inland blend and no foothill low |
+| C+M2+I+H, C+M2+I+R | Each cause alone |
+| C+M2+I+HR | Both together |
+| P+M2+I+HR | Both with P's lower winter speeds |
+
+**Protocol**
+
+1. Review `git diff 23ad4ee..HEAD`. Put the equations in a new `tools/atmosphere/slope_1t6d.py`. Leave the equations and constants of earlier models unchanged.
+2. Use general rules only, with no region names or Earth coordinates. Use one strength each for H and R, justified from physics or existing model constants. The ERA5 slopes and fitted drag factors have been seen, so state how each constant was chosen and don't fit to them.
+3. Check structure before scoring. Require finite winds, clean seams, mirrored hemispheres, zero change to each latitude's average pressure from H and R, and unchanged pressure where there is no land nearby. Run Earth and the three development worlds.
+4. Commit the equations, constants and checks. Then score once into `.local/atmosphere/1t6d/`, refusing to overwrite results. Keep `planning.txt`, which is already there.
+
+**What decides it.** Compare C+M2+I+HR with C+M2+I.
+
+* **Supported** if Arabian spring and autumn both reach 50% within 45°, the Arabian winter direction error is at most 20.34°, and Bengal summer falls no more than 5 points. Also require the east–west slope to have ERA5's sign over the Arabian Sea in all four seasons.
+* **Rejected** if any of these fails. Report H and R alone to show which cause helped. Don't retune.
+
+**What could be frozen.** All 30 existing checks, plus one new check on reversed winds. In every region and season with at least 30 scored cells, the share more than 90° wrong may rise no more than 5 points above Final. No arm is expected to pass everything, because the weak summer response is untouched and C keeps its high winter speeds. A supported result is evidence for the cause, not a freeze.
+
+**Report.** Give all 31 checks, the four seasonal slopes for both seas, speed and direction by month, reversed winds for every region, and changes on the development worlds. Name what got worse.
+
+**Scope and exit.** Offline only. No downloads, game launch, freeze, second round or access to `parity-beta*`. Write `docs/atmosphere/1t6d-east-west-pressure.md`, update the changelog and handoff, commit locally and stop for the owner. If rejected, recommend either accepting the Arabian misses as known limits or diagnosing the summer response. 1E stays blocked.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
@@ -1006,6 +1049,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - `python3 -B -m tools.atmosphere.diagnose_1t6c` matched 120 monthly, 1,088 seasonal and 8 cap values, then wrote `.local/atmosphere/1t6c/`. [Findings](docs/atmosphere/1t6c-arabian-sea.md).
 - Weak summer wind is a response fault shared with Bengal. April and October are a pressure fault. They need separate fixes. The recorded hypothesis covers April, October and winter direction, not summer speed.
 - No candidate search, game launch or reserved worlds. The Arabian misses and regional losses remain open. Keep Final as baseline and 1E on hold until the owner decides on a further trial.
+
+**1T-6d / planned, awaiting owner approval · 26 December 2026 / Claude Code to Antigravity**
+- Wrote the [1T-6d plan](#atmosphere-1t-6d) for one registered trial of the missing east–west pressure slope. No equations or scores yet.
+- `trace_1t6d.py` shows ERA5 temperatures alone don't restore the slope, so the trial tests land heating and a rain low separately and together. The rain low has no direct evidence yet.
+- Once the owner approves, review `git diff 23ad4ee..HEAD`, register before scoring, score once and stop. All earlier misses stay open. Keep 1E on hold and reserved worlds sealed.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

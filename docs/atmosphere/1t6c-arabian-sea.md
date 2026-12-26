@@ -105,6 +105,8 @@ The worst left in C+M2 are Arabian autumn (58%, down from 87), West Africa sprin
 * **What it won't fix.** Weak Arabian summer wind. A correct slope adds about 0.9 m/s northward in July and slightly reduces the eastward part. The response fault needs its own explanation before anyone tunes drag.
 * **Risk.** Bengal's summer wind is right only because two errors cancel, so correcting one could make it worse.
 
+**Update while planning 1T-6d.** The model already turns temperature contrast along each latitude into pressure. Feeding ERA5's temperatures into that term closes about half of the Arabian slope gap in spring and a third in summer and winter. Autumn doesn't improve, and Bengal is mixed. Land heating is therefore unlikely to fix autumn by itself. [1T-6d](../../IMPLEMENTATION_PLAN.md#atmosphere-1t-6d) tests a second cause beside it. Reproduce with `python3 -B -m tools.atmosphere.trace_1t6d`.
+
 **What to preserve**
 
 * The equatorial Pacific gain, which is the same with C and nearly the same with P.
