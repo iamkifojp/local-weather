@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · Completed [Stage 2D blind review and Gate B recommendation](docs/atmosphere/2d-review.md) on `.local/atmosphere/2c/clean/`. All 24 shadows-off views were read blind and reconciled against the 9 diagnostic strips, 11 paired arrivals, 3-year averages, and storyteller veto. Recommends accepting Phase 2 and proceeding to T1/T2 with `Colony 3` (`11-dev-earth30` interior; alternative `Colony 6`), awaiting owner Gate B decision. Offline only.
+
 - 27 December 2026 · Reviewed 2C and applied all fixes as [`CLEAN`](docs/atmosphere/2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--285a85d) (frontal shield attribution, `sea_snow` land mask, stratiform cloud separation, `lift_at` `active` guard, overcast `"sun still shining"` wording, and `held` sign on blocked strips). All marks passed (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, 10/10 unit tests). Offline only.
 
 - 27 December 2026 · [Wet and dry spells now follow the world seed](docs/atmosphere/2b-rain-temperature.md), so different worlds get different rainy days. All marks passed. Offline only.
