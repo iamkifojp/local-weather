@@ -2,7 +2,7 @@
 
 **25 December 2026 · Design for review · Baseline 1.1.0 on RimWorld 1.7**
 
-This consolidates the owner's discussions with Codex, Claude and Antigravity. The owner chose a shared atmosphere, controlled hybrid weather and an offline experiment with three atmospheric heights. **2.0 is a working name.** The [implementation plan](../IMPLEMENTATION_PLAN.md#atmosphere-phase-1) details Phase 1 and assigns the later roadmap. Planetsmith remains required. [Standalone](STANDALONE_PROPOSAL.md) stays on hold.
+This consolidates the owner's discussions with Codex, Claude and Antigravity. The owner chose a shared atmosphere, controlled hybrid weather and an offline experiment with three atmospheric heights. **2.0 is a working name.** The [implementation plan](../IMPLEMENTATION_PLAN.md#atmosphere-phase-1) details Phase 1 and assigns the later roadmap. Planetsmith remains required. **Updated 27 December 2026:** [standalone](STANDALONE_PROPOSAL.md) is now a goal, and the [revised roadmap](../IMPLEMENTATION_PLAN.md#atmosphere-roadmap) sets the stage order and [world data rules](../IMPLEMENTATION_PLAN.md#world-data-rules).
 
 ## What a player should notice
 

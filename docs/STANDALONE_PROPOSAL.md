@@ -1,6 +1,8 @@
 # Proposal: Standalone Local Weather & Physical Atmosphere Roadmap
 
-**On hold by owner decision · 21 December 2026**
+**Reopened as a goal by the owner · 27 December 2026.** The [revised roadmap](../IMPLEMENTATION_PLAN.md#atmosphere-roadmap) and its [world data rules](../IMPLEMENTATION_PLAN.md#world-data-rules) govern scope and order. The provider work in section 4 starts at stage T1. Where this document differs, the roadmap applies. Sections below are the earlier proposal.
+
+**Earlier status:** on hold by owner decision, 21 December 2026
 
 **Baseline:** Local Weather `1.1.0` (RimWorld 1.7, published on Steam Workshop `3855699905`)
 

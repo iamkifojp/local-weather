@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) was reviewed by Antigravity. [1T-4](#atmosphere-1t-4) separated high-ground pressure from drag and verified land-only `p3d_1000_2500_e5` (14/14 inherited checks, automatic selection criteria missed). The owner accepted the 1T-4 misses and approved the [final freeze](#final-1e-freeze) after the [1T-5](#atmosphere-1t-5) review, then reopened it for [1T-6](#atmosphere-1t-6). [1T-6](#atmosphere-1t-6) scored `E3_strong+M2_contrast` (19/22 checks, 3 Arabian Sea misses, no freeze). [1T-6b](#atmosphere-1t-6b) found no passing candidate. [1T-6c](#atmosphere-1t-6c) diagnosed the Arabian Sea errors and was reviewed. [1T-6d](#atmosphere-1t-6d) is [frozen at `SC+M2+I`](#freeze-1t6d) by owner decision (24/31, 14/14 inherited). [1E](#atmosphere-1e) is complete with one accepted miss. [1U](#atmosphere-1u) corrects the 250 hPa wind. The owner froze `FZ`. [1U-2](#atmosphere-1u-2) retained `FZ` and carried steering to 3A.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **27 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) was reviewed by Antigravity. [1T-4](#atmosphere-1t-4) separated high-ground pressure from drag and verified land-only `p3d_1000_2500_e5` (14/14 inherited checks, automatic selection criteria missed). The owner accepted the 1T-4 misses and approved the [final freeze](#final-1e-freeze) after the [1T-5](#atmosphere-1t-5) review, then reopened it for [1T-6](#atmosphere-1t-6). [1T-6](#atmosphere-1t-6) scored `E3_strong+M2_contrast` (19/22 checks, 3 Arabian Sea misses, no freeze). [1T-6b](#atmosphere-1t-6b) found no passing candidate. [1T-6c](#atmosphere-1t-6c) diagnosed the Arabian Sea errors and was reviewed. [1T-6d](#atmosphere-1t-6d) is [frozen at `SC+M2+I`](#freeze-1t6d) by owner decision (24/31, 14/14 inherited). [1E](#atmosphere-1e) is complete with one accepted miss. [1U](#atmosphere-1u) corrects the 250 hPa wind. The owner froze `FZ`. [1U-2](#atmosphere-1u-2) retained `FZ` and carried steering to 3A. The base wind is finished.** [Phases 2–6](#atmosphere-roadmap) were revised on 27 December 2026 for a standalone mod. Next is the detailed Phase 2 plan, starting with 2A.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -24,7 +24,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 - [9. Working across coding tools](#9-working-across-coding-tools)
 
 ### Post-1.1.0 decisions and proposals
-- [Standalone on hold (21 December 2026)](#standalone-hold)
+- [Standalone on hold (21 December 2026, since reopened as a goal)](#standalone-hold)
 - [Dynamic wind proposal (25 December 2026)](#dynamic-wind-proposal)
 - [Later ideas · weather fronts and forecasting](#later-fronts)
 
@@ -36,7 +36,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 ## 1. Ownership and scope
 
 <a id="mod-name"></a>
-**Name, owner decision, 20 December 2026.** The mod is called **Local Weather**. Its description opens with “An addon mod for Planetsmith”. This keeps the name usable if players want the weather without Planetsmith and a standalone version is explored later. No standalone work is planned now, and Planetsmith stays a required dependency.
+**Name, owner decision, 20 December 2026.** The mod is called **Local Weather**. Its description opens with “An addon mod for Planetsmith”. This keeps the name usable if players want the weather without Planetsmith and a standalone version is explored later. No standalone work was planned then. **Changed 27 December 2026:** the owner intends to make the mod standalone. The [world data rules](#world-data-rules) prepare for it, and Planetsmith stays required in the released mod until the owner decides at Gate T.
 
 - **Package ID, changed the same day:** `iamkifojp.localweather`, before the public release, because a later change would break mod lists and other mods that refer to it. It was `iamkifojp.planetsmithlocalweather`. Anyone with a hidden test build must turn the mod on again, and older test saves list the old ID.
 - **Folder and repository, renamed the same day:** `local-weather`, at [iamkifojp/local-weather](https://github.com/iamkifojp/local-weather).
@@ -643,29 +643,64 @@ Measure cold preparation, warmed sample cost, memory, allocations and batch cost
 **For 3A, not now.** The right steering weight needs observed winds between 850 and 250 hPa, such as 700 and 500 hPa. Ask the owner before downloading them.
 
 <a id="atmosphere-roadmap"></a>
-### Phases 2–6 · Roadmap only
+### Phases 2–6 · Roadmap, revised 27 December 2026
 
-These assignments preserve the agreed rotation. Each phase needs a detailed plan and earlier-phase check before work begins.
+**Owner direction · 27 December 2026.** Local Weather will become standalone. A player using any planet-building tool should be able to add this mod and get convincing weather that respects that world. Every stage from here must work from data that any RimWorld planet has, and use richer data when a source such as Planetsmith supplies it. The owner also approved the new stage order, the rain rule, an early trial in the game and wind-bent storm tracks.
+
+**The wind model is finished for now.** `SC+M2+I` followed by [`FZ`](docs/atmosphere/1u-upper-wind.md) is the base wind. Its known misses stay recorded, and storm steering goes to 3A. Reopen it only when a ten-day sequence or storm track visibly fails because of it, with a scoped proposal to the owner first.
+
+<a id="world-data-rules"></a>
+#### World data rules
+
+Every stage follows these. [Evidence](docs/atmosphere/assumptions-review.md).
+
+| Level | Data | Rule |
+|---|---|---|
+| **1. Any planet** | Tile position, land and water, elevation, hilliness, biome, annual temperature, annual rainfall, world seed | Always read. Never changed |
+| **2. Worked out by us** | Seasonal temperatures, wind belts, distance from the sea, dryness, sheltered and windward sides, monsoon strength, coastal warmth | Calculated from level 1 when the source does not supply it. Labelled as derived |
+| **3. Supplied by a source** | Planetsmith's bent storm track, seasonal temperatures, distance inland, rain shadow, monsoon and coastal values | Used in place of the level 2 version |
+
+- **The world wins.** Never alter its temperature, rainfall, biomes or terrain. If our wind disagrees with a wet or dry region, keep the region.
+- **Rain rule.** The world sets *how much* rain a place gets in a year. Our weather decides *when* it falls and from which direction. Planetsmith placed its rain with its own fixed belts, and our yearly wind blows the opposite way over 16–22% of land on the development worlds.
+- **One way in.** Weather code reads the neutral world input ([`WorldInput`](tools/atmosphere/contract.py) offline, its runtime version from T1). No weather calculation names Planetsmith, Worldbuilder or Earth. Each source gets its own reader.
+- **Two runs per stage.** Test on a Planetsmith world with everything supplied, and on the same world with level 1 only. Report what gets worse. Earth remains the check against reality.
+- **Missing is not zero.** Label absent fields and partial planets as unknown. Avoid effects that need the missing part.
+
+#### Stages
+
+Each phase needs a detailed plan and earlier-phase check before work begins.
 
 | Phase | Stages in order | Owner gate |
 |---|---|---|
-| 2 · Everyday weather | **2A Claude Code** cloud development and signs · **2B Antigravity** pressure systems, air masses and fronts · **2C Codex** temperature advection, moisture and precipitation · **2D Claude Code** ten-day sequences and educational HUD mockups · **2E Antigravity** visual and geographical review | B · Variety, coherence and readability |
-| 3 · Tropical systems | **3A Codex** wind-steered tracks and ocean interaction · **3B Claude Code** circulation, eye and post-tropical decay · **3C Antigravity** 20-year tracks and Earth comparison · **3D Codex** passage timing, rain, floods and performance | C · Storm behaviour and cost |
-| 4 · RimWorld integration | **4A Claude Code** runtime field and interfaces · **4B Antigravity** regional and local winds · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
+| 2 · Everyday weather, offline | **2A Antigravity** moving highs, lows and fronts · **2B Codex** moisture, rain timing and temperature changes under the rain rule · **2C Claude Code** clouds, sky signs and ten-day sequences · **2D Antigravity** review at coast, inland and mountain-edge colonies | B · Does ten days of weather make sense? |
+| T · One-colony trial, in the game | **T1 Codex** neutral world input at runtime, with Planetsmith and any-planet readers · **T2 Claude Code** one colony living through Phase 2 weather with simple sky and HUD signs · **T3 Antigravity** readability review | T · Is it readable and fun? Decide whether 2.0 ships standalone |
+| 3 · Tropical systems | **3A Codex** 1.1 curved tracks as the base, bent by the wind, with ocean interaction · **3B Claude Code** circulation, eye and post-tropical decay · **3C Antigravity** 20-year tracks and Earth comparison · **3D Codex** passage timing, rain, floods and performance | C · Storm behaviour and cost |
+| 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
 | 5 · Player experience | **5A Claude Code** HUD, tooltips and field guide · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
-| 6 · Compatibility and release | **6A Codex** save tags, migration, fallback and API · **6B Claude Code** settings, upgrade UI and localization · **6C Antigravity** calibration across worlds · **6D Codex** performance, compatibility and release verification · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
+| 6 · Compatibility and release | **6A Codex** save tags, migration, fallback, source selection and API · **6B Claude Code** settings, upgrade UI and localization · **6C Antigravity** calibration on Planetsmith, vanilla, Worldbuilder and Real Earth worlds · **6D Codex** performance, compatibility and release verification, with and without Planetsmith · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
+
+**Labels changed on 27 December 2026.** Documents written before then use the old Phase 2 letters: clouds were 2A (now 2C), pressure systems 2B (now 2A), moisture and rain 2C (now 2B), ten-day sequences 2D (now 2C) and review 2E (now 2D). Phases 3–6 keep their letters.
+
+#### What each early stage must show
+
+- **2A · Highs, lows and fronts.** Systems born from world seed and date, carried by the base wind. Passages should be frequent in middle latitudes and rare in the tropics. The same front reaches two colonies in the right order. On the level 1 run, belts come from latitude and land. Check two carried items first: 850 hPa winds over midlatitude oceans are 24–45% too slow in the north, and upper winds come out about 36% too strong with Planetsmith's temperature pattern.
+- **2B · Moisture and rain.** Yearly rain at a site stays close to the world's own figure, and wet and dry seasons stay believable. Try reading the wet side of a mountain range from the world's rainfall, so rain arrives from a sensible direction on any planet. Deserts stay dry even when hot. Check for winter trade winds that are too strong. Planetsmith temperatures include random variation, so do not treat every warm patch of sea as a real current.
+- **2C · Clouds and sequences.** Cloud follows from 2A and 2B, never from a separate roll. Interpolate sea temperature between the four sample dates first. Avoid upper-wind cloud signs near the equator and in the tropical NW Pacific, or on similar geography.
+- **2D and T3.** Judge what a player sees over ten days at three kinds of colony. Wind scores are supporting evidence only.
+- **T1 and T2.** Keep this small and behind a developer switch, with 1.1 behaviour unchanged when it is off. T1 replaces the [nine direct Planetsmith readers](docs/STANDALONE_PROPOSAL.md#41-current-planetsmith-coupling-audit) only where the trial needs it. Confirm the seasonal curve in game code.
+- **3A.** The wind may bend a 1.1 track by a limited amount and never replaces it. The 850/250 hPa mix is unproven, so compare it with 850 hPa alone.
 
 <a id="circulation-reviews"></a>
 #### Regional wind reviews · owner approved 27 December 2026
 
-Keep [SC+M2+I](#freeze-1t6d) as the comparison for later changes. Use Earth and development worlds with analogous geography. Preserve the reserved family for confirmation. If downstream evidence shows a persistent circulation error, bring the owner a scoped proposal before revising the equations. Compare against the freeze at all affected heights, including reversed winds and seasonal means. Use geography and physical inputs, never Earth-specific corrections.
+Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and development worlds with analogous geography. The `parity-beta` family is no longer unseen. Use geography and physical inputs, never Earth-specific corrections.
 
-- **2B–2E · Pressure, moisture and rainfall.** Separate seasonal pressure errors from weak wind response over the Arabian Sea and possible compensation over Bengal. Trace lower-level moisture across the equatorial Indian Ocean to Indian land. Check monsoon onset, retreat and inland reach, migration of the rain belt, the opposite season in Australia, island convection and windward rain shadows. At 2E compare sequences and seasonal averages to see which biases persist.
-- **3A–3C · Storm steering.** Compare lower and upper flow independently and in the steering blend. Use 20-year tracks to assess curvature around pressure systems, movement, trapping, equator crossings and landfall distributions. Keep local winds out of steering.
-- **4B · Local geography.** Hold regional flow fixed across an exposed coast, sheltered valley, mountain pass and small island. Check day/night breezes, terrain shelter, channelled wind and rainfall contrasts around archipelagos. Report remaining regional errors separately.
+- **2A–2D · Pressure, moisture and rainfall.** Separate seasonal pressure errors from weak wind response over the Arabian Sea and possible compensation over Bengal. Trace lower-level moisture across the equatorial Indian Ocean to Indian land. Check monsoon onset, retreat and inland reach, migration of the rain belt, the opposite season in Australia, island convection and windward rain shadows. At 2D compare sequences and seasonal averages to see which biases persist.
+- **3A–3C · Storm steering.** Compare lower and upper flow independently and in the steering blend. Check every storm basin, including Australia in southern summer. Use 20-year tracks to assess curvature around pressure systems, movement, trapping, equator crossings and landfall distributions. Keep local winds out of steering.
+- **4B · Local geography.** Start with mountain and hill edges, where most colonies are. Hold regional flow fixed across an exposed coast, sheltered valley, mountain pass and small island. Check day/night breezes, terrain shelter, channelled wind and rainfall contrasts around archipelagos. Report remaining regional errors separately.
 - **5D–5E and 6C · Presentation and calibration.** Check that cloud motion, forecasts and warnings agree with the weather colonies experience. Revisit persistent biases across world types and geographical extremes before release.
 
-Live Real Earth compatibility, weather technology, modded turbines and [standalone](#standalone-hold) remain separate decisions. Planetsmith stays required.
+**Still separate decisions.** Weather technology and modded turbines. **For Gate T:** whether 2.0 itself drops the Planetsmith requirement or a later update does. Until then Planetsmith stays required in the released mod.
 
 ### 1.1 release history
 
@@ -777,6 +812,8 @@ Next task and first action
 
 <a id="standalone-hold"></a>
 ### Standalone on hold · 21 December 2026 · Codex
+
+**Superseded 27 December 2026.** Standalone is now a goal under the [revised roadmap](#atmosphere-roadmap). The text below is the earlier decision.
 
 **Owner decision.** Keep Planetsmith required. Defer the provider refactor, vanilla climate reconstruction and physical atmosphere work in the [standalone proposal](docs/STANDALONE_PROPOSAL.md). The [1.1.0 release](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md#workshop-1-1-0) was verified. No open PRs were found at review.
 
@@ -1126,6 +1163,13 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Agree with keeping `FZ`. All saved outputs reproduced exactly. No model change. Added `review_1u2.py` and a [review](docs/atmosphere/1u2-steering.md#claude-review).
 - **Proposed for 2C:** sea temperature along the equator is almost uniform in the Earth input (0.0–0.2 °C from west to east Pacific, ERA5 1.1–3.5 °C). Check it on Earth and generated worlds before moisture and rain use it.
 - Next is the owner's decision to accept the steering miss into 3A, then the Phase 2 plan starting with 2A. `main` is unpushed.
+
+**Roadmap revised for standalone · 27 December 2026 / Claude Code**
+
+- Owner approved the revised [Phases 2–6](#atmosphere-roadmap): systems before clouds, world rainfall as the yearly total, a one-colony trial after Phase 2, and 1.1 tracks bent by wind. Steering is carried to 3A.
+- Added [world data rules](#world-data-rules) and an [evidence note](docs/atmosphere/assumptions-review.md). Run `python3 -B -m tools.atmosphere.review_assumptions`. No model or game changes.
+- Phase 2 letters changed. Use the mapping under the stage table when reading older documents.
+- Next: check the phase gate and write the detailed Phase 2 plan for owner approval. Antigravity then takes 2A. `main` is unpushed.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
