@@ -143,7 +143,7 @@ Strongest zonal-mean 250 hPa westerly in the winter hemisphere, northern winter 
 | Four reserved worlds, frozen | 14° / 14° | 44–47 / 43–46 m/s | 44–46 / 43–45 m/s |
 | Four reserved worlds, original | 34° / 34° | 55 / 56–59 m/s | 36–42 / 33–39 m/s |
 
-The original had the jet at a sensible latitude but too strong. `P3_belts` removed most of the belt pressure at 250 hPa, which leaves the wind to follow temperature differences alone. Near the equator the planet's rotation gives little resistance to that, so the likely cause is a modest tropical temperature slope producing a very strong wind. This cause has not been tested.
+The original had the jet at a sensible latitude but too strong. `P3_belts` removed most of the belt pressure at 250 hPa, which leaves the wind to follow temperature differences alone. Near the equator the planet's rotation gives little resistance to that, so the tropical temperature slope produces a very strong wind. [1U](1u-upper-wind.md#cause) later confirmed this and found the slope itself about three times as steep as on Earth.
 
 On Earth the same height fails across the Asian tropics. In the summer NW Pacific only 1% of the wind is within 45° of ERA5 and 83% is more than 90° wrong. The model averages 4.9 m/s towards the east and ERA5 4.4 m/s towards the west. Storms steered by an even blend of 850 and 250 hPa would tend to drift east. The fault enters at `P3_belts` there too. The 850 hPa wind alone is usable (61% in summer, 80% in autumn).
 
@@ -183,7 +183,7 @@ If the owner prefers to start Phase 2 now, 2A and 2B should use only surface and
 |---|---|
 | Surface | Use. Largest gain near mountains. Keep the regional limits visible |
 | 850 hPa | Use for moisture and fronts, with speed calibrated outside the tropics |
-| 250 hPa | Do not use on generated worlds yet |
+| 250 hPa | Do not use on generated worlds without the [1U](1u-upper-wind.md) correction |
 
 | Effect | Recommendation |
 |---|---|
