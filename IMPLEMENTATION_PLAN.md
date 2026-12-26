@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) was reviewed by Antigravity. [1T-4](#atmosphere-1t-4) separated high-ground pressure from drag and verified land-only `p3d_1000_2500_e5` (14/14 inherited checks, automatic selection criteria missed). The owner accepted the 1T-4 misses and approved the [final freeze](#final-1e-freeze) after the [1T-5](#atmosphere-1t-5) review, then reopened it for [1T-6](#atmosphere-1t-6). [1T-6](#atmosphere-1t-6) scored `E3_strong+M2_contrast` (19/22 checks, 3 Arabian Sea misses, no freeze). [1T-6b](#atmosphere-1t-6b) found no passing candidate. [1T-6c](#atmosphere-1t-6c) diagnosed the Arabian Sea errors and was reviewed. [1T-6d](#atmosphere-1t-6d) is [frozen at `SC+M2+I`](#freeze-1t6d) by owner decision (24/31, 14/14 inherited). [1E](#atmosphere-1e) is complete with one accepted miss. [1U](#atmosphere-1u) corrects the 250 hPa wind. The owner froze `FZ`. [1U-2](#atmosphere-1u-2) retained `FZ` and carried steering to 3A. The base wind is finished.** [Phases 2–6](#atmosphere-roadmap) were revised on 27 December 2026. Standalone is the next release. Next, Codex writes the detailed Phase 2 plan for owner approval.
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **[Phase 2 plan](#atmosphere-phase-2) awaits owner approval before 2A.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -704,6 +704,88 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 
 **Still separate decisions.** Live Real Earth compatibility, weather technology and modded turbines.
 
+<a id="atmosphere-phase-2"></a>
+### Phase 2 · Everyday weather over ten days
+
+**Proposed 27 December 2026 · Codex · Awaiting owner approval.** The [roadmap](#atmosphere-roadmap) sets the scope. The timings, methods and pass marks below are proposals. Approval starts only the offline sequence. At Gate B the owner decides whether the weather is worth trying in one colony.
+
+**Entry check through `beed305`.** No open items found. Checked the archived releases, §5 and §9 decisions, tags through `v1.1.0`, runtime diff since that tag (preview only), Phase 1 tools and evidence, and the preceding assumptions diff. No open GitHub issues or PRs returned. No combined statuses or push runs listed at `origin/main` (`30dc28f`). The 86 local commits have no remote verification.
+
+**Status only.** Earlier release exceptions in the [Phase 1 entry check](#atmosphere-phase-1) stand, including Windows and suppressed forecasts, the accepted two-colony test limitation and unrelated ForestRainCounts skip. The owner accepted the [surface and regional limitations](#freeze-1t6d) and [1E day 50 miss](docs/atmosphere/1e-confirmation.md). Keep [FZ](docs/atmosphere/1u2-steering.md) and carry tropical steering to 3A. No further Phase 1 tuning. Bring a scoped proposal first if a visible sequence or track failure implicates the base wind.
+
+| Stage | Default turn | Starts after | Output for the next turn |
+|---|---|---|---|
+| [2A](#atmosphere-2a) | Antigravity | Owner approves plan and pace | Fixed sites and clock, moving systems, crossing records |
+| [2B](#atmosphere-2b) | Codex | Reviewed 2A and verified annual rain input | Moisture, temperature and timed precipitation at each site |
+| [2C](#atmosphere-2c) | Claude Code | Reviewed 2B | Cloud layers, ten-day strips and low-tech HUD mockups |
+| [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
+
+#### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
+
+Choose a pace with this plan. These are illustrative crossings at one midlatitude site during ten game days. A passage lasts from the first local change to clearing. A travelling system can live 3–8 days and affect many sites.
+
+| Pace | Example arrival days | Typical local passage | Median interval target |
+|---|---|---|---|
+| Quiet | 2, 8 | 18–30 hours | 5–7 days |
+| **Moderate · recommended** | 1, 5, 9 | 12–24 hours | 3–5 days |
+| Busy | 1, 3, 5, 7, 9 | 8–16 hours | 1.5–2.5 days |
+
+Moderate leaves room to notice the approach, watch a front pass overnight and spend several days between systems. Measure intervals over whole years. Never schedule a quota per strip.
+
+- Adopt recommendations 1, 2, 3, 5 and 6. Fix the pace, use stateless systems, compare transport speeds, lock sites early and score rain amount and timing separately.
+- **4 · I would use game time for the pass mark.** A published Earth frequency alone cannot choose a readable cadence for a 60-day year. Use the saved seasonal ERA5 means for spatial and seasonal comparisons only. Label passage targets as design choices. Claims about real passage rates need an independent, comparably defined reference agreed before scoring. Ask before downloading daily data.
+- **7 · One correction is a ceiling.** A missed mark goes to the owner first under the phase gate. If approved, register one focused correction against the same sites and marks. Keep both results. Stop on another miss. No tuning round in 2D.
+- **8 · Build the same strip in layers.** Show only available signals at each handoff. Invented rain in 2A or placeholder clouds in 2B would conceal whether later stages derive them correctly.
+
+#### Shared inputs, clock and evidence
+
+- Work under `tools/atmosphere/` and `docs/atmosphere/2<letter>-*.md`, with generated files under ignored `.local/atmosphere/2<letter>/`. Keep 1.1, C#, saves, game UI, runtime readers and storm tracks untouched. No standalone reader, stripped-field experiment or live Earth support. Earth is an offline reference only. Follow the [world data rules](#world-data-rules).
+- Before scoring, register hashes, settings, selection rules, masks, tolerances, speed conversions, cadence choice and commands. Use the full `11-dev`, `11-dev-earth30` and `11-dev-earth40` Planetsmith exports as related cases. Keep results separate. No holdout claim for `parity-beta`. Use the same frozen seasonal fields throughout. Interpolate vector components around the year before deriving bearings. Report wind **from** and motion **toward**, calm direction unknown.
+- Lock nine distinct land sites before seeing weather. In each world choose a coast within 1° of ocean, an interior at least 5° inland with low relief, and a lower slope within 2° of land at least 1,000 m higher. Prefer 35–55° absolute latitude, both hemispheres across the set and a coast/interior pair along the prevailing flow. Define low relief, exclusions and deterministic tie breaks in the manifest. Save tile IDs, coordinates, biome, relief and distances. Label habitability unverified where hilliness is absent. Preselect additional tropical, desert, monsoon, island and opposite-slope controls by geography. Report missing classes before scoring.
+- Use absolute game hours (24 per day, 60 days per year), local solar hour for heating, and a shared clock for arrivals. Score years 1–3 with prior births included. Publish days [15,25) of year 1 for all nine sites plus a [55,65) year-boundary check. Keep quiet windows. For missing examples show the first qualifying event in chronological order as a labelled supplement. Never replace a fixed window.
+- At each transition review the previous diff and gate before edits. Rebuild selected queries cold, shuffled and after switching worlds. Require identical event IDs, phases and crossing hours, numeric agreement within declared tolerances and no discontinuity from cache or calendar boundaries. Save commands, versions, input provenance including new level 3 dependencies, raw and summarized results, timings, misses and checks omitted. Update §5, §9 and the changelog for passed implementation milestones. Commit locally and hand off in 3–5 lines. Any available harness can substitute.
+
+<a id="atmosphere-2a"></a>
+#### 2A · Antigravity · Highs, lows and moving fronts
+
+1. Audit the [reader](tools/atmosphere/readers/planetsmith_tsv.py) and [WorldInput](tools/atmosphere/contract.py) against the site list. Identify the source for 2B rainfall early. Recheck the [850 hPa ocean shortfall](docs/atmosphere/1e-confirmation.md) (24–45% in northern middle latitudes) and the [1.36 upper speed ratio](docs/atmosphere/assumptions-review.md) on Earth with the Planetsmith latitude pattern. Show seasonal pressure gradient and wind response separately for the Arabian Sea and Bengal, including reversed flow.
+2. Give each birth a stable key from seed, absolute time slot, spatial cell and system index. Reconstruct only births within the maximum lifetime, including across year end. Move finite highs and lows over the sphere, growing and fading smoothly. Attach warm and cold boundaries to lows using air contrast and rotation. Handle overlap in stable order, poles, longitude wrap and weak tropical rotation. Keep background and passing pressure and wind contributions separately inspectable.
+3. Hold births fixed. Compare transport by 850 alone, 250 alone and a bounded blend. Register weights, layer scales, speed cap and conversion from relative wind to angular travel per game hour before comparison. Prefer 850 alone if it passes, otherwise the passing bounded blend. Use 250 as a diagnostic. Do not change FZ or select typhoon weights here.
+4. Return system and front IDs, track, signed distance, approach/crossing/clearing hours, pressure tendency, lift, air contrast and three wind vectors. Derive the crossing from the moving boundary once for all consumers. Show an hourly pressure and wind strip plus a paired-site track with expected order from geometry.
+
+**Exit.** Count distinct crossings per site-year on a fixed equal-area sample. In each world require the median passage duration and interval at 35–60° to meet the chosen bands and the rate inside 15° to be at most one quarter of the middle-latitude rate. Include zero-count sites in rates. Require a shared crossing at two separated sites in each world, with correct order and arrival within one sample hour of independent track interpolation. Report stalls, skipped boundaries and any site without enough events to measure spacing. Review replay and seam checks before 2B.
+
+<a id="atmosphere-2b"></a>
+#### 2B · Codex · Moisture, rain timing and temperature
+
+**Input prerequisite.** The [12-column exports](docs/atmosphere/1a-planetsmith-baseline.md) contain an aridity moisture index. They omit annual rainfall, hilliness, explicit monsoon strength and coastal anomaly. Obtain actual annual mm through the neutral input, checking existing exports and upstream source first. Join by world configuration and tile ID, verify coordinates and land mask, document units, coverage and missing values. Never invert `moist` or infer the budget from biome. If runtime-only, follow AGENTS.md calibration limits for a single read-only raw export, windowed, without a colony. Stop for the owner if a matching budget cannot be obtained. Keep unknown fields unavailable.
+
+1. Sample a bounded upwind path at lower level for moisture supply, land drying and ridge loss. Compare windward lift alone with a weak directional preference from neighbouring rainfall across a ridge. Keep it only if wet arrivals align better with the wetter slope without reversing actual flow or erasing dry crossings. Log conflicts. Check winter trade peaks and suppress sensitivity to isolated sea temperature noise. Use the four saved sea states for seasonal diagnosis and a declared provisional daily convention until 2C.
+2. Combine moisture with frontal lift, monsoon surges and local daytime instability. Assign a single event ledger per tile and hour with cause, direction, moisture, lift, unscaled amount, temperature anomaly in °C, dry/possible/committed state and rain or snow phase. Preserve night cooling and afternoon heating. Derive bounded air-mass changes from the same crossing and centre anomalies by season. Use one temperature decision for snow and rain.
+3. Allocate each tile-year's supplied total over eligible hours in liquid-equivalent mm, counting overlapping causes once. Publish raw weights, scale factors, peak hourly amounts and residuals. Keep dry hours dry and zero budgets zero. Flag positive budgets with no eligible hours or implausible concentration as failures. Never dump a residual at year end. Keep any simulated veto separate from the atmospheric budget.
+4. Trace lower flow and moisture from the equatorial Indian Ocean across the Arabian Sea and Bengal into India. Compare pressure, response, onset, retreat, inland reach and rain-belt migration with Australian summer and generated analogues. Include island convection, dry heat and paired rain shadows. Distinguish wind errors from moisture errors. A rainfall map used to infer exposure cannot independently validate it.
+
+**Exit.** Require each known site-year within 1% of its budget, zero exact. Independently require the preselected strong monsoon controls in both hemispheres to put over half their raw and final precipitation in the local warm half, with the wet half reversed on the common calendar. Report wet hours, dry spells, onset and retreat before and after scaling. Require fewer wet hours at hot desert controls than paired moist controls and seasonal mean temperature drift within 0.1 °C at each site. Show a wet and a dry crossing with the same fields, including cooling and phase. Pass hourly records and the budget audit to 2C.
+
+<a id="atmosphere-2c"></a>
+#### 2C · Claude Code · Clouds, sky signs and ten-day sequences
+
+1. First interpolate sea temperature cyclically between days 5, 20, 35 and 50, including 50 to next year's 5. Preserve all four values and check continuity at year end. Compare equatorial west–east contrast on Earth and analogous oceans, including the missing warm pool and noisy warm patches. Feed this series through the affected 2B calculations and verify the amount, timing and temperature marks again before drawing clouds. Report changes against the provisional series.
+2. Derive cloud cover, opacity, height, growth and clearing from moisture, stability, heating and lift. Advect each layer with its own vector. Never roll cloud independently. Use broad geographic and flow criteria to withhold unreliable high-cloud clues near the equator and in tropical NW Pacific analogues. Retain lower clues and show where suppression applied.
+3. Pair hourly diagnostic strips (pressure, three winds, boundary, cloud, temperature, precipitation and cause) with a player view showing only observable sky, sunlight and surface wind. Sketch a compact HUD and hover explanation of what to watch and what could still change. Keep it readable with shadows off. Reserve instruments, exact times and hidden tracks. Show similar signs followed by different outcomes.
+4. Include sustained fair weather, a dry wind shift, a wet front reaching two sites, clearing and a scripted storyteller interruption. Show planned and blocked outcomes side by side with the veto reason. The mock interruption exercises the explanation only. Runtime authority belongs to 4C.
+
+**Exit.** Deliver all nine aligned strips and mockups, with zero independent sky draws, no mismatched event IDs, precipitation phases or crossing times, and no unsupported upper clues in the masked cases. Every committed passage must appear on schedule or carry an explicit veto. Supply the player views separately for review.
+
+<a id="atmosphere-2d"></a>
+#### 2D · Antigravity · Independent review and Gate B
+
+Read the shadows-off views before opening the diagnostic strips. Record what appears to be approaching, what remains uncertain and what a colonist might do at each change. Then compare with the hourly record. For every coast, interior and mountain edge report whether timing, wind shifts, cooling, cloud and wet or dry outcomes make sense. Cite site, hour and event ID for contradictions. Compare paired arrivals and explain any veto.
+
+Compare ten-day impressions with three-year seasonal averages and the [regional review](#circulation-reviews). Separate persistent errors from a quiet sample, noisy input or a misleading cue. Include the worst sequence and all missed marks. Wind scores support the diagnosis. They cannot outweigh a misleading player view.
+
+**Gate B.** Recommend proceeding only if 2A–2C marks pass or have explicit owner exceptions, all three site types offer a useful observable clue with shadows off, uncertainty is visible, and no unexplained contradiction remains. Present the nine strips, paired timeline, seasonal summary, limitations and a proposed single T1/T2 colony. Ask the owner to accept, revise or defer. Stop before planning or building the game trial. T1 retains the seasonal-curve source check and Planetsmith-only runtime reader.
+
 ### 1.1 release history
 
 Each row is a handoff unit. Complete prerequisites and record evidence before starting dependent work. Initial status for every task is **open**.
@@ -1174,6 +1256,13 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Phase 2 letters changed. Use the mapping under the stage table when reading older documents.
 - **Next: Codex writes the detailed Phase 2 plan** (owner decision), starting with the phase gate and the [recommendations](docs/atmosphere/assumptions-review.md#phase-2-recommendations). Stop for owner approval before any 2A code. Antigravity then takes 2A.
 - No blocker found at the gate. Steering is carried to 3A. 850 hPa speed, winter trade winds and sea temperature dates are checks in 2A, 2B and 2C. `main` is unpushed.
+
+**Phase 2 plan · 27 December 2026 · Codex · Awaiting approval**
+
+- Reviewed `git diff 5e8f8c0..beed305`, earlier decisions, code, tags and GitHub status. [Entry check and proposed 2A–2D plan](#atmosphere-phase-2) in `IMPLEMENTATION_PLAN.md` only.
+- Recommend moderate pacing. The full TSV lacks annual mm. Identify a matching source in 2A before scoring 2B. Planetsmith remains required.
+- `git diff --check` and local Phase 2 link check passed. Documentation only. No model run, build, regression or game launch.
+- Stop for owner approval of plan and pace. Then Antigravity reviews this diff, checks the gate and registers the 2A sites and comparisons before scoring.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
