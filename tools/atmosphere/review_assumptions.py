@@ -84,7 +84,8 @@ def worlds():
         straight = dict(storm_track_north=None, storm_track_south=None, belt_lat_deg=None)
         for name, w in (("no storm track", replace(world, **straight)),
                         ("no seasonal temperatures", replace(world, winter_temp_c=annual_t - swing, summer_temp_c=annual_t + swing)),
-                        ("neither", replace(world, winter_temp_c=annual_t - swing, summer_temp_c=annual_t + swing, **straight))):
+                        ("all optional fields", replace(world, winter_temp_c=annual_t - swing, summer_temp_c=annual_t + swing,
+                                                       continentality=None, aridity_moisture=None, **straight))):
             g = p.prepare_grid(w, e.CFG)
             other = final(g)
             for region, m in (("world", land | ~land), ("land", land)):

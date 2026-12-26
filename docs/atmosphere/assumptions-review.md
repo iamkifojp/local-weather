@@ -31,7 +31,7 @@ Often not. Planetsmith places rain shadows and wet coasts with its own fixed bel
 | `11-dev-earth30` | 52% | 16% |
 | `11-dev-earth40` | 48% | 19% |
 
-The world's rainfall therefore stays the yearly total, and the weather model decides timing.
+These are yearly averages, so places where the wind reverses with the season raise the second column. The world's rainfall therefore stays the yearly total, and the weather model decides timing.
 
 ## What if a world supplies only the basics?
 
@@ -41,8 +41,10 @@ The same three worlds were run again without Planetsmith's extra fields. Straigh
 |---|---:|---:|---:|
 | Seasonal temperatures | 3% | 0% | 0% |
 | Bent storm track | 16–26% | 15–17% | 0% |
-| Both | 20–28% | 16–18% | 0% |
+| All optional fields | 20–28% | 16–18% | 0% |
 
-With both left out, typical wind speeds over land are 4–10% lower at the surface and 850 hPa. The model runs on basic data, and the storm track is the only extra field that matters much for wind. A replacement could bend the belts using the world seed and land, as the [standalone proposal](../STANDALONE_PROPOSAL.md) suggests.
+The last row also removes distance inland and dryness, which the wind never reads. The replacement seasonal temperatures differ from the supplied ones by about 3 °C on average and 7 °C at most, so the small effect is real.
+
+With everything optional left out, typical wind speeds over land are 4–10% lower at the surface and 850 hPa. The model runs on basic data, and the storm track is the only extra field that matters much for wind. A replacement could bend the belts using the world seed and land, as the [standalone proposal](../STANDALONE_PROPOSAL.md) suggests.
 
 **Limits.** The seasonal curve was entered from memory (3 °C at the equator, 4 °C a tenth of the way to the pole, 28 °C at the pole) and must be checked against the game in T1. Yearly temperature is the midpoint of the exported winter and summer values. These are still Planetsmith worlds with fields removed. No world from vanilla or Worldbuilder generation has been tested, and rain, storms and temperature swings were not checked with basic data.
