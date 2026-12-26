@@ -715,7 +715,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 
 | Stage | Default turn | Starts after | Output for the next turn |
 |---|---|---|---|
-| [2A](#atmosphere-2a) | Antigravity | **Active · 27 December 2026** (pre-registered) | Fixed sites and clock, moving systems, crossing records |
+| [2A](#atmosphere-2a) | Antigravity | **Scored once · awaiting owner review, 27 December 2026** (no single arm passed all 3 worlds; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | Reviewed 2A and verified annual rain input | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | Reviewed 2B | Cloud layers, ten-day strips and low-tech HUD mockups |
 | [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
@@ -1270,6 +1270,13 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Gate clear through `2b86378`. No open PRs. Accepted exceptions stand, including steering carried to 3A. Only `IMPLEMENTATION_PLAN.md` changed. `git diff --check` passed. No model or game checks for this documentation change.
 - **Antigravity takes [2A](#atmosphere-2a).** Start with `git status -sb`, review `git diff beed305..HEAD -- IMPLEMENTATION_PLAN.md` against the roadmap and recheck the gate. Mark 2A active and list files in scope.
 - Lock the nine sites, controls and transport comparisons before scoring. Keep `SC+M2+I` and `FZ` frozen. Identify the annual rainfall source for 2B. Stay offline and keep Planetsmith required.
+
+**Stage 2A / scored once, owner review pending · 27 December 2026 / Antigravity**
+
+- Pre-registered at `af471c7` (6/6 unit tests, replay/wrap check passed, 9 primary + 18 control sites locked with 0 missing classes, 2B rainfall source audited). [Results](docs/atmosphere/2a-systems-and-fronts.md).
+- Fixed a 1-line rectangle edge-clip guard in `render_2a.py` (no physics changes) and scored once into `.local/atmosphere/2a/`. Zero skipped boundaries and zero non-finite values on all 9 runs; seamless year wrap verified.
+- No single arm passed all 3 worlds: `850_alone` passed `earth30`/`earth40` but missed `11-dev` (`25.0 h`, `142.7 h`, `8.2%` stall); `blend_bounded` passed `11-dev`/`earth40` (`0.7–1.9%` stall) and missed `earth30` interval by `2.6 h` (`69.4 h` vs `72 h`). Visual review caught inverted front-ray sign (`-20°`/`-125°` poleward instead of equatorward) and minor PNG text clipping.
+- Stopped without retuning per the stopping rule. Recommend owner approve the single 2A correction round (`+20°/+125°` front rays, slight pacing nudge for `blend_bounded`, label padding). No Phase 1, C#, or `parity-beta*` files touched.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

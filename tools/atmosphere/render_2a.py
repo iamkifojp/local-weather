@@ -282,8 +282,10 @@ def render_paired_track(
             )
             x0, y0 = px(float(glon) - 0.5 * gdeg, float(glat) + 0.5 * gdeg)
             x1, y1 = px(float(glon) + 0.5 * gdeg, float(glat) - 0.5 * gdeg)
-            if x1 > x0 and y1 > y0:
-                draw.rectangle((max(ml, x0), max(mt, y0), min(ml + pw, x1), min(mt + ph, y1)), fill=col)
+            rx0, ry0 = max(ml, x0), max(mt, y0)
+            rx1, ry1 = min(ml + pw, x1), min(mt + ph, y1)
+            if rx1 > rx0 and ry1 > ry0:
+                draw.rectangle((rx0, ry0, rx1, ry1), fill=col)
 
     draw.rectangle((ml, mt, ml + pw, mt + ph), outline=(85, 95, 110), width=2)
 

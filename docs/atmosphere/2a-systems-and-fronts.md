@@ -1,6 +1,6 @@
 # Stage 2A · Moving Highs, Lows, and Fronts (Offline)
 
-**Status:** Pre-registered before scoring · 27 December 2026 · Antigravity.
+**Status:** Scored once (no single transport arm passed all 3 worlds; stopped for owner review) · 27 December 2026 · Antigravity.
 
 ## Phase Gate and Prior-Diff Review
 
@@ -128,3 +128,56 @@ python3 -B -m tools.atmosphere.run_2a --audit
 python3 -B -m tools.atmosphere.run_2a --check
 python3 -B -m tools.atmosphere.run_2a
 ```
+
+---
+
+## Results · Single Pre-Registered Scoring Pass (27 December 2026 · Antigravity)
+
+Pre-registration committed at `af471c7`. Ran `python3 -B -m tools.atmosphere.run_2a` **once** (no physics/constant changes; a 1-line rectangle edge-clip guard in `render_2a.py` was fixed so the script could finish saving `results.json` and the paired-track PNGs).
+
+### Transport Comparison (3 Years `[0, 4320)` h, Fixed Births per World)
+
+| World | Arm | Births (3 yr) | Mid rate (/yr) | Mid dur med (h) `[12,24]` | Mid int med (h) `[72,120]` | Trop/Mid ratio `≤0.25` | Stall % | Cap % | Skipped bounds | Pair lag (h) | Interp err C/I (h) | Verdict |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `11-dev` | `850_alone` | `437` | `5.53` | **`25.0`** | **`142.7`** | `0.082` | `8.2%` | `0.1%` | `0` | `+25.73` | `0.75 / 0.06` | **FAIL** |
+| `11-dev` | `blend_bounded` | `437` | `10.34` | `17.0` | `85.5` | `0.022` | `0.7%` | `0.0%` | `0` | `+20.41` | `0.00 / 0.00` | **PASS** |
+| `11-dev` | `250_diag` | `437` | `15.34` | `14.0` | **`62.1`** | `0.016` | `0.0%` | `9.1%` | `0` | `+11.78` | `0.17 / 0.33` | **FAIL** |
+| `11-dev-earth30` | `850_alone` | `443` | `8.73` | `18.0` | `94.7` | `0.062` | `7.1%` | `0.1%` | `0` | `+9.20` | `0.00 / 0.00` | **PASS** |
+| `11-dev-earth30` | `blend_bounded` | `443` | `12.70` | `15.0` | **`69.4`** | `0.016` | `1.7%` | `0.6%` | `0` | `+7.27` | `0.00 / 0.00` | **FAIL** |
+| `11-dev-earth30` | `250_diag` | `443` | `15.97` | `14.0` | **`59.5`** | `0.014` | `0.1%` | `9.1%` | `0` | `+6.66` | `0.00 / 0.00` | **FAIL** |
+| `11-dev-earth40` | `850_alone` | `437` | `7.02` | `21.0` | `115.8` | `0.073` | `8.1%` | `0.1%` | `0` | `+44.76` | `0.00 / 0.00` | **PASS** |
+| `11-dev-earth40` | `blend_bounded` | `437` | `11.57` | `16.0` | `76.4` | `0.016` | `1.9%` | `0.1%` | `0` | `+14.20` | `0.00 / 0.00` | **PASS** |
+| `11-dev-earth40` | `250_diag` | `437` | `15.70` | `14.0` | **`60.4`** | `0.014` | `0.1%` | `9.0%` | `0` | `+7.18` | `0.00 / 0.00` | **FAIL** |
+
+- **Selected transport:** **`None`** (no single arm passed all 3 worlds; **stopped without retuning** per the stopping rule).
+- **Zero skipped front boundaries** across all 9 `(world, arm)` runs.
+- **Zero non-finite values** and seamless `Day 59 → Day 0` transitions on all worlds.
+- **Few-event sites (`< 2` crossings in 3 yr):** `0` on every run except `11-dev-earth40 / 850_alone` (`1` of `176` midlatitude sites).
+- **Paired arrivals:** Every `(world, arm)` passed with positive downstream lag and independent geometry-interpolation error `0.00–0.75 h` (`≤ 1.0 h`).
+- **Fixed window `[15, 25)` crossings on the 9 locked sites (`850_alone` diagnostic render):** `11-dev` coast `1`, interior `1`, lower_slope `0` (supplement rendered); `11-dev-earth30` coast `3`, interior `2`, lower_slope `1`; `11-dev-earth40` coast `0`, interior `0`, lower_slope `0` (supplements rendered for all three).
+
+### Timings (Apple M5, Python 3.14 / NumPy 2.5)
+
+- World prep (`prepare_grid` + `SC+M2+I + FZ`): `0.92–0.98 s` per world.
+- 3-year track generation (`437–443` systems): `3.04–3.16 s` per arm.
+- 600-point equal-area crossing scoring: `0.41–0.96 s` per arm.
+- Single-site 10-day (`240 h`) hourly strip query: `3.2–17.1 ms`.
+
+### Visual Inspection Findings (PIL PNGs in `.local/atmosphere/2a/`)
+
+Inspected `11-dev_coast_d15_25.png`, `11-dev_coast_d55_65.png`, `11-dev_paired_track.png`, and `11-dev-earth30_paired_track.png`:
+
+1. **Year-boundary wrap (`[55, 65)`) is seamless:** Pressure, wind speeds at all 3 heights, and wind arrows flow smoothly across Day 59 → Day 0. Warm front (`S+0111-C79-0-L`) and cold/warm frontal sequence (`S+0123-C70-0-L`) show clear pressure tendency bars, cyclonic wind shifts, lift spikes, and air contrast swings.
+2. **High-pressure control (`11-dev_coast_d15_25.png`):** Clean `+6.9 hPa` ridge, calm wind trough at the center with anticyclonic turning, zero lift/contrast, zero rain/clouds.
+3. **Defect found in front-ray sign (`systems_2a.py`):** In `11-dev-earth30_paired_track.png` (SH Low `S+0022-C19-0-L`), `WF_RAY_ANGLE_DEG = -20°` and `CF_RAY_ANGLE_DEG = -125°` use negative `sin(...)` along `e_hat`, placing both front rays on the **poleward** side (`-e_hat`, south in SH) instead of the **equatorward** side (`+e_hat`, north in SH). Fix in the owner-approved correction round by flipping the ray/normal angle signs to `+20°` and `+125°` (normal `+35°`).
+4. **Minor cosmetic clipping in `render_2a.py`:** Right-edge text wrap on the paired-track summary line, slight overlap between `Surface Pressure`/`Wind Speed` left labels and axis tick numbers (`6.9`, `12`), and white system-ID text extending past short bars.
+
+### Recommendation for Owner Review (One Allowed Correction Round)
+
+**Recommend `blend_bounded` as the target transport arm** (it already has far lower stalls than `850_alone`: `0.7–1.9%` vs `7.1–8.2%`, virtually zero capping: `0.0–0.6%`, and misses `earth30` median interval by only **2.6 h** — `69.4 h` vs `72.0 h`). With owner approval, run the single allowed 2A correction round:
+
+1. Flip `WF_RAY_ANGLE_DEG`/`WF_NORMAL_ANGLE_DEG` and `CF_RAY_ANGLE_DEG`/`CF_NORMAL_ANGLE_DEG` to positive (`+20°`, `+20°`, `+125°`, `+35°`) so fronts extend equatorward in both hemispheres.
+2. Slightly reduce `P_BIRTH_BASE` (`0.028 → 0.024`) or `blend_bounded` speed scale (`K_STEER 0.11 → 0.10`) so `blend_bounded` clears `72–120 h` median interval on **all three worlds** (`11-dev`, `earth30`, `earth40`).
+3. Fix the minor label clipping/padding in `render_2a.py`.
+
+All saved outputs and SHA-256 hashes are recorded in `.local/atmosphere/2a/manifest.json`.
