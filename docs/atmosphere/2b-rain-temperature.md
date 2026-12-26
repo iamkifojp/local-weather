@@ -94,3 +94,18 @@ Daily transects use the model's lower-level pressure and wind. Flux is a dimensi
 Ignored .local/atmosphere/2b/pass1 holds manifest.json, audit.csv, 27 hourly CSVs (116,640 rows), nine windows per fixed interval, supplements, crossings.csv, wet.csv, dry.csv, trade.csv, slopes.csv and flow.csv. Keep these intact.
 
 Proposed single correction, subject to approval. Cap each hour at the registered smaller of 100 mm and 10% of budget and redistribute excess proportionally among the remaining eligible hours until stable. Fail if capacity is insufficient. Keep every raw weight and dry hour fixed. Report timing after redistribution and recheck the same marks. Persistent rain frequency remains a separate limitation for owner review.
+
+## Registered correction · 27 December 2026
+
+Owner approved the one correction for concentration and excessive tropical frequency. Reviewed 4d96d4f..7f0a0de and the saved replay. No other open gate items. Earlier deferrals and skips stand. Retain the first pass under pass1 and use pass2 for the single `python3 -B -m tools.atmosphere.run_2b` run. All original inputs, locations, atmospheric fields, clock, replay tolerances, concentration limits and pass marks remain fixed. Reuse the verified raw export, no game launch.
+
+1. Apply a continuous suppression factor to nonfrontal lift. Sensitivity is local humidity index times a ramp from 5 to 20°C seasonal temperature. At full sensitivity the existing wave drives activity from zero at 0.30 to full at 0.75. Leave frontal lift intact. No site classes, new random rolls or wet-day quotas. Temperature equations stay fixed, with updated lift and raw precipitation feeding the range and cooling. Report wet hours, wet calendar days and longest dry runs against the first pass for both monsoon controls, tropical and island sites. These are frequency diagnostics, without a new pass threshold.
+2. Fix excessive hours at min(100 mm, 10% of budget) and iteratively scale the remaining positive weights to the remaining amount. A lack of capacity fails without creating new wet hours. The ledger scale applies to unsaturated hours and capped marks hours at the ceiling. Include synthetic zero, surplus and infeasible checks. Compare amounts and timing before and after scaling.
+
+SHA-256 of registered changes and first-pass audit
+
+```
+396d70fb72a4e795d7c1f0b2de7913aad07ccf3850e2d151b19292c8807f23c4  tools/atmosphere/weather_2b.py
+d41920ed866a2c864266b81c0e690a62079c3dd12692cb54e332c11222c90310  tools/atmosphere/run_2b.py
+51cf27e54734bb614a91462577dd4256df3653ecb6530e79397da429b5d97b9e  .local/atmosphere/2b/pass1/audit.csv
+```

@@ -63,10 +63,31 @@ def centre(signal):
     return signal - basis @ np.linalg.solve(matrix, signal.reshape(n, 360).mean(axis=1))
 
 
+def hourly_limit(budget):
+    return min(100., .10 * budget)
+
+
 def allocate(raw, budget):
-    totals = raw.reshape(-1, YEAR).sum(axis=1)
-    scales = np.divide(budget, totals, out=np.zeros_like(totals), where=totals > 0)
-    return np.repeat(scales, YEAR) * raw, scales
+    """Allocate proportionally within each year. Leave infeasible residuals visible."""
+    years = raw.reshape(-1, YEAR)
+    mm = np.zeros_like(years, dtype=float)
+    scales = np.zeros(len(years))
+    limit = hourly_limit(budget)
+    if budget > 0:
+        for i, weights in enumerate(years):
+            eligible = weights > 0
+            remaining = budget
+            while eligible.any():
+                scales[i] = remaining / weights[eligible].sum()
+                proposed = weights * scales[i]
+                saturated = eligible & (proposed > limit)
+                if not saturated.any():
+                    mm[i, eligible] = proposed[eligible]
+                    break
+                mm[i, saturated] = limit
+                eligible[saturated] = False
+                remaining = budget - mm[i].sum()
+    return mm.ravel(), scales
 
 
 def weather(world, bg, systems, seas, site):
@@ -101,7 +122,12 @@ def weather(world, bg, systems, seas, site):
     instability = unit((baseline+3)/28) * np.maximum(0, solar) * (.25+.75*wave)
     frontal = field('lift')
     terrain = upslope * unit(speed/8) * (.15+.35*wave)
-    forcing = np.stack([frontal, surge, instability, terrain, .32*wave**3])
+    # In warm, humid air, separate active and suppressed spells using the
+    # existing disturbance. A passing front can still lift air independently.
+    susceptibility = humid * unit((baseline-5)/15)
+    activity = 1 - susceptibility * (1-unit((wave-.30)/.45))
+    forcing = np.stack([frontal, surge*activity, instability*activity,
+                        terrain*activity, .32*wave**3*activity])
     cause = np.array(['front', 'monsoon', 'convection', 'upslope', 'disturbance'])[forcing.argmax(axis=0)]
     lift = 1-np.prod(1-unit(forcing), axis=0)
     threshold = .14 + .12*(1-humid)
@@ -127,8 +153,9 @@ def weather(world, bg, systems, seas, site):
     phase = np.where(mm>0, np.where(temperature<=0, 'snow', 'rain'), 'none')
     columns = dict(season=season, ocean_fraction=ocean, supply=supply, flux=flux,
                    ridge_loss=ridge, upslope=upslope, moisture=moisture, surge=surge,
-                   instability=instability, cause=cause, combined_lift=lift, raw=raw,
-                   scale=np.repeat(scales, YEAR), mm=mm, state=state, phase=phase,
+                   instability=instability, activity=activity, cause=cause, combined_lift=lift, raw=raw,
+                   scale=np.repeat(scales, YEAR), capped=(mm>0) & (mm==hourly_limit(budget)),
+                   mm=mm, state=state, phase=phase,
                    baseline_c=baseline, solar_range_c=span, air_c=air, cooling_c=cooling,
                    anomaly_c=anomaly, temperature_c=temperature)
     return rows, columns, events, budget

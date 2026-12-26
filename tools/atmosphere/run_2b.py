@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""One registered first pass. Never retune or overwrite a scored year."""
+"""Registered 2B correction. Never retune or overwrite a scored year."""
 import json
 import platform
 import time
@@ -12,7 +12,7 @@ from .budget_2b import OUT, LOCK, DEV, digest, e, join
 from .run_1m import _write_csv
 from .weather_2b import weather, allocate, YEAR, HOURS
 
-DEST = OUT / "pass1"
+DEST = OUT / "pass2"
 MODE = f.TRANSPORT_MODES['blend_bounded']
 
 
@@ -36,13 +36,15 @@ def audit(meta, c, budget, year):
         warm = ~warm
     drift = abs(c['anomaly_c'][sl].reshape(4,360).mean(axis=1)).max()
     residual = mm.sum()-budget
-    result = dict(**meta, year=year+1, budget=budget, raw=raw.sum(), scale=c['scale'][sl][0],
+    capacity = np.count_nonzero(raw) * min(100., .10*budget)
+    result = dict(**meta, capacity=capacity, capped=c['capped'][sl].sum(),
+                  wet_days=np.count_nonzero(mm.reshape(60,24).sum(axis=1)), year=year+1, budget=budget, raw=raw.sum(), scale=c['scale'][sl][0],
                   final=mm.sum(), residual=residual, peak=mm.max(), drift=drift,
                   cold_range=c['solar_range_c'][sl][~warm].mean(),
                   warm_range=c['solar_range_c'][sl][warm].mean())
     for k, weights in [('raw',raw), ('final',mm)]:
         result.update({k+'_'+key:v for key,v in timing(weights,warm).items()})
-    ok = (np.isfinite(mm).all() and abs(residual)<=.01*budget and drift<=.1
+    ok = (capacity+1e-10>=budget and np.isfinite(mm).all() and abs(residual)<=.01*budget and drift<=.1
           and mm.max()<=min(100,.10*budget) and not mm[raw==0].any()
           and (budget==0 or (raw.sum()>0 and np.array_equal(raw>0,mm>0))))
     if meta['category'].startswith('monsoon'):
@@ -160,5 +162,13 @@ def rebuild(world):
 
 if __name__=='__main__':
     assert not allocate(np.ones(YEAR),0)[0].any()
+    # A single extreme weight cannot create rain in a dry hour or another year.
+    weights = np.zeros(2*YEAR)
+    weights[:20] = 1
+    weights[0] = 100
+    weights[YEAR:YEAR+5] = 1
+    amounts, _ = allocate(weights, 200)
+    assert amounts[0] == 20 and np.isclose(amounts[:YEAR].sum(), 200)
+    assert not amounts[weights == 0].any() and amounts[YEAR:].sum() == 100
     DEST.mkdir()
     run()
