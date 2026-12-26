@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 
 from . import ocean_1o as o1o, regional_1r5b as u_reg, run_1p as p, run_1r5 as r5, run_1r5b as r5b
+from .render import CMAP_DIVERGING_TEMP
 from .run_1m import _write_csv
 
 OUT = Path(".local/atmosphere/1o")
@@ -136,10 +137,10 @@ def _sst_scores(grid, ref, anomalies_by_cand: dict[str, dict[int, np.ndarray]]):
 
     # Render sst_annual.png (4 panels)
     ann_panels = [
-        p._render_panel(annual_maps["ERA5 annual SST"], grid.land_frac, -5, 5, p.CMAP_DIVERGING_TEMP, "ERA5 annual SST", "deg C"),
-        p._render_panel(annual_maps["O1_gyre"], grid.land_frac, -5, 5, p.CMAP_DIVERGING_TEMP, "O1_gyre", "deg C"),
-        p._render_panel(annual_maps["O2_gyre_upwell"], grid.land_frac, -5, 5, p.CMAP_DIVERGING_TEMP, "O2_gyre_upwell", "deg C"),
-        p._render_panel(annual_maps["O2_gyre_upwell"] - annual_maps["ERA5 annual SST"], grid.land_frac, -5, 5, p.CMAP_DIVERGING_TEMP, "O2_gyre_upwell minus ERA5", "deg C"),
+        p._render_panel(annual_maps["ERA5 annual SST"], grid.land_frac, -5, 5, CMAP_DIVERGING_TEMP, "ERA5 annual SST", "deg C"),
+        p._render_panel(annual_maps["O1_gyre"], grid.land_frac, -5, 5, CMAP_DIVERGING_TEMP, "O1_gyre", "deg C"),
+        p._render_panel(annual_maps["O2_gyre_upwell"], grid.land_frac, -5, 5, CMAP_DIVERGING_TEMP, "O2_gyre_upwell", "deg C"),
+        p._render_panel(annual_maps["O2_gyre_upwell"] - annual_maps["ERA5 annual SST"], grid.land_frac, -5, 5, CMAP_DIVERGING_TEMP, "O2_gyre_upwell minus ERA5", "deg C"),
     ]
     p._compose_grid(
         ann_panels, 2, "1O | Annual zonally-centred SST anomaly",
@@ -148,7 +149,7 @@ def _sst_scores(grid, ref, anomalies_by_cand: dict[str, dict[int, np.ndarray]]):
 
     # Render sst_seasonal.png (4 panels for O2_gyre_upwell)
     seas_panels = [
-        p._render_panel(seasonal_o2[d], grid.land_frac, -5, 5, p.CMAP_DIVERGING_TEMP, p.NAMES[d], "deg C")
+        p._render_panel(seasonal_o2[d], grid.land_frac, -5, 5, CMAP_DIVERGING_TEMP, p.NAMES[d], "deg C")
         for d in p.SEASONS
     ]
     p._compose_grid(
@@ -271,7 +272,7 @@ def _development(hashes: dict[str, str], scale_lower: float):
                 valid = g.ocean_frac >= 0.5
                 dev_sst_panels.append(p._render_panel(
                     _centre_sst(anom_c[0], valid), g.land_frac, -5, 5,
-                    p.CMAP_DIVERGING_TEMP, f"{label} | O2 annual SST", "deg C"))
+                    CMAP_DIVERGING_TEMP, f"{label} | O2 annual SST", "deg C"))
 
         lon, lat = np.meshgrid(g.lon_centers, g.lat_centers)
         target = p.vec_to_bearing_from(*p.planetsmith_prevailing_wind(
