@@ -715,7 +715,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 
 | Stage | Default turn | Starts after | Output for the next turn |
 |---|---|---|---|
-| [2A](#atmosphere-2a) | Antigravity | **Ready** · plan and moderate pace approved | Fixed sites and clock, moving systems, crossing records |
+| [2A](#atmosphere-2a) | Antigravity | **Active · 27 December 2026** (pre-registered) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | Reviewed 2A and verified annual rain input | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | Reviewed 2B | Cloud layers, ten-day strips and low-tech HUD mockups |
 | [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
