@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · Tried a [fourth rain correction](docs/atmosphere/2b-rain-temperature.md) that restored rain in eight of nine desert years. Cold mountain edges still get too much rain in single storms. The rule stays off. Offline only.
+
 - 27 December 2026 · Tried a [third rain correction](docs/atmosphere/2b-rain-temperature.md) for drier winters and February snow. Rain days improved in Numazu and Beijing, but all nine desert years failed and rain became too concentrated. The rule stays off. Offline only.
 
 - 27 December 2026 · Compared the offline weather with [Singapore, Numazu and Beijing](docs/atmosphere/2c-clouds-and-sequences.md#three-real-places--27-december-2026). Rain falls on too many days in all three. Moved the mockup weather card to the top. No weather rules changed. Offline only.

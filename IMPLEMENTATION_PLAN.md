@@ -720,7 +720,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after second correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | **Complete · 27 December 2026** ([rules and results](docs/atmosphere/2c-clouds-and-sequences.md)) | Cloud layers, ten-day strips and low-tech HUD mockups |
-| [2D](#atmosphere-2d) | Antigravity | **Waiting** · the third 2B rain correction [missed its marks](docs/atmosphere/2b-rain-temperature.md#third-correction-results--27-december-2026--72e7194), owner to decide on a fourth | Independent reading of the strips and Gate B recommendation |
+| [2D](#atmosphere-2d) | Antigravity | **Waiting** · the fourth 2B rain correction [missed its marks](docs/atmosphere/2b-rain-temperature.md#fourth-correction-results--27-december-2026--dd00455), owner to decide on a fifth | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
 
@@ -1374,3 +1374,10 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - Registered in 72e7194 and run once: 72/81 site-years, all nine desert years failed. Clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
 - Rain days now fit Numazu and Beijing far better, but rain is too concentrated, worst at mountain edges. The rule is opt-in and stays off. Outputs are in `.local/atmosphere/2c/rain`.
 - Next: owner decides on the [proposed fourth correction](docs/atmosphere/2b-rain-temperature.md#third-correction-results--27-december-2026--72e7194). 2D waits. `main` is unpushed.
+
+**2B fourth correction / missed, stopped / 27 December 2026 / Claude Code**
+
+- Owner approved an exception to the one-correction limit. Registered in dd00455 and run once: 80/81 site-years, 19/27 sites on the new rain concentration mark, clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
+- Deserts are mostly fixed (8 of 9 years). Five of six mountain-edge sites get too much of their rain in single storms, because cold inland climates were missing from the calibration.
+- The rule is opt-in and stays off. Outputs are in `.local/atmosphere/2c/balanced`. The new pictures there were not inspected.
+- Next: owner decides on the [proposed fifth correction](docs/atmosphere/2b-rain-temperature.md#fourth-correction-results--27-december-2026--dd00455). 2D waits. `main` is unpushed.

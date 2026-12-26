@@ -293,3 +293,20 @@ dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphe
 aa58f777c4df41fc52939ee783a460d332a4bdba99af6b15ee388ac4d11a29f9  tools/atmosphere/cities_2c.py
 2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
 ```
+
+## Fourth correction results · 27 December 2026 · dd00455
+
+**Missed: 80 of 81 site-years and 19 of 27 sites on rain concentration.** All 27 cloud sites and the five cloud marks passed. Stopped for the owner, with no rerun. The rule stays off, so 2C's first run remains the accepted weather.
+
+| Miss | What happened |
+|---|---|
+| 11-dev desert, year 3 | No rain at all. It also fails the concentration mark, since a dry year has no share. The other eight desert years passed (none in the third run). |
+| Five of the six mountain-edge sites | The wettest day brings a median 40–65% of the year's rain (limit 35%). It was 9–13% in the accepted weather. |
+| 11-dev-earth40 interior | Median 35.1%, just over the limit. |
+| 11-dev coast | One year had 94% of its rain on one day (limit 55%). It is fairly dry, with 34 wet hours a year. |
+
+**Cause at the mountain edges.** These sites are far inland and very cold, with coldest temperatures of −22 to −32 °C. None of the fifteen cities has winters like that. In such cold the quiet spells are always at their longest, and the cold-air rule removes nearly all winter amounts. Wet days fall from 26–37 to 9–13 a year, so a few summer storms carry the total.
+
+**What held.** Numazu, Beijing and the February snow kept most of their gains. In the city run Numazu has rain on 27% of winter days (20% real) and 36% of summer days (33% real). Its wettest day is 358 mm, against 389 mm before, but its median share of the year, 17%, is close to the 20% expected from real records.
+
+**Proposed fifth correction, needs approval.** Give cold inland places frequent light snow, as they have in reality, and soften the cold-air rule there. Two changes to the method matter more than the rule itself: add cold inland cities, and check rain days and storm sizes on a few hundred unscored colony tiles in every climate before registering. Both misses came from climates the cities did not cover. The marks and locked sites stay the same.
