@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Rerun 2C's ledger and clouds with an opt-in rain correction, in new folders.
 
-One process per world: python3 -B -m tools.atmosphere.rain_2c 0|1|2 [quiet], then `merge [quiet]`.
-The fourth correction (BALANCED) is the default. `quiet` replays the third.
+One process per world: python3 -B -m tools.atmosphere.rain_2c 0|1|2 [rule], then `merge [rule]`.
+The fifth correction (cold) is the default. `quiet` is the third and `balanced` the fourth.
 """
 import csv
 import json
@@ -13,11 +13,12 @@ import numpy as np
 
 from . import run_2c, sea_2c, weather_2b as w
 
-OLD = sys.argv[2:] == ['quiet']
-ROOT = Path(".local/atmosphere/2c")/('rain' if OLD else 'balanced')
+FOLDER, RULE = dict(quiet=('rain', w.QUIET), balanced=('balanced', w.BALANCED),
+                    cold=('cold', w.COLD))[(sys.argv[2:] or ['cold'])[0]]
+ROOT = Path(".local/atmosphere/2c")/FOLDER
 sea_2c.OUT = run_2c.SEA = ROOT/'ledger'
 run_2c.OUT = ROOT/'sky'
-sea_2c.QUIET = run_2c.QUIET = w.QUIET if OLD else w.BALANCED
+sea_2c.QUIET = run_2c.QUIET = RULE
 # Share of a year's rain on its wettest day: median of the three years, then any single year.
 LIMIT = dict(desert=(.60, .92), other=(.35, .55))
 

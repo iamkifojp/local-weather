@@ -310,3 +310,39 @@ aa58f777c4df41fc52939ee783a460d332a4bdba99af6b15ee388ac4d11a29f9  tools/atmosphe
 **What held.** Numazu, Beijing and the February snow kept most of their gains. In the city run Numazu has rain on 27% of winter days (20% real) and 36% of summer days (33% real). Its wettest day is 358 mm, against 389 mm before, but its median share of the year, 17%, is close to the 20% expected from real records.
 
 **Proposed fifth correction, needs approval.** Give cold inland places frequent light snow, as they have in reality, and soften the cold-air rule there. Two changes to the method matter more than the rule itself: add cold inland cities, and check rain days and storm sizes on a few hundred unscored colony tiles in every climate before registering. Both misses came from climates the cities did not cover. The marks and locked sites stay the same.
+
+## Fifth registered correction · 27 December 2026 · Claude Code
+
+The owner approved a second exception to the one-correction limit. It builds on the fourth rule and is opt-in as `quiet=weather_2b.COLD`.
+
+**Rules**
+
+1. Where winters are bitter, the short warm season is the rainy one even if it stays cool. Quiet spells there no longer stay at their longest all year.
+2. The cold-air rule can cut winter amounts to about a ninth, and no further.
+3. Sea snow and drizzle stay near the sea and fade out inland.
+4. Fairly dry places also get shorter quiet spells, and the driest deserts slightly shorter still.
+
+The proposal also had frequent light snow for cold inland places. It was tried and dropped, because real winters there are fairly dry. Irkutsk, Harbin and Yakutsk have 1 mm or more on only 3–8% of winter days.
+
+**Calibration.** Irkutsk, Harbin, Calgary, Odesa and Yakutsk were added from the same ERA5 source. Calgary's borrowed inputs are coastal, so it was set aside. Ulaanbaatar, Fairbanks and Astana were looked at once. They have the right dry winters but too many rainy summer days (53–58%, real 30–35%).
+
+**Screening, new this time.** `screen_2c` runs the rule on ordinary colony tiles in every climate, never the 27 locked sites, with the same limits as the marks.
+
+| Rule and tiles | Years short of rain | Tiles too concentrated |
+|---|---:|---:|
+| Fourth rule, 270 tiles | 2 of 810 | 38 (14%) |
+| Fifth rule, 510 fresh tiles, before easing the driest deserts | 1 of 1,530 | 3 |
+| Final fifth rule, 510 more fresh tiles | 0 of 1,530 | 7 (1.4%) |
+| Final fifth rule, 160 desert tiles | 0 of 480 | 0 |
+
+**The single run.** `python3 -B -m tools.atmosphere.rain_2c 0|1|2`, then `merge`, writing to `.local/atmosphere/2c/cold`. All marks are the same as for the fourth correction. A missed mark stops for the owner.
+
+```
+06023a47627f0f0627d04b1e8293c04037cfb0b863fa7758fe7c20396505f454  tools/atmosphere/weather_2b.py
+0951fab2cd5ce7faff5a433ef405ff6b7d88f0e4e7b5347b1673e01d9806d518  tools/atmosphere/sea_2c.py
+dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphere/run_2c.py
+6363817281a37a79e9350c3ebd6ee10ae86b3f1758dc2e8cc1462ee9c2df8ca9  tools/atmosphere/rain_2c.py
+78655713b5d7f75debf4a0d13b99801f69270721ee7b9f8df9c5f9bb9e019873  tools/atmosphere/cities_2c.py
+2b73849bda4269ec9e236268ee55cf9cd56e2d6a20da88269c2c467c1c891d55  tools/atmosphere/screen_2c.py
+2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
+```

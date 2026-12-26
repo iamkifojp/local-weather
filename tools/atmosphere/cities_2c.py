@@ -13,7 +13,7 @@ import numpy as np
 
 from . import run_2b as r, run_2c, sky_2c as sky, systems_2a as f, trace_2b as trace, weather_2b as w
 
-OUT = Path(".local/atmosphere/2c/balanced/cities")
+OUT = Path(".local/atmosphere/2c/cold/cities")
 # 1991-2020 normals, January to December. NEA, JMA (Mishima, 6 km from Numazu) and CMA.
 # rain_days thresholds differ: 0.2, 1.0 and 0.1 mm.
 CITIES = dict(
@@ -91,7 +91,45 @@ UNSEEN = {
         rain=(13.9, 16.4, 35.5, 52.8, 67.5, 38.0, 33.2, 31.4, 30.0, 31.9, 16.4, 16.0),
         days=(3.8, 4.2, 5.5, 8.2, 9.6, 7.0, 6.3, 5.5, 4.7, 5.0, 4.0, 3.6)),
 }
-EVERY = {**CITIES, **TUNING, **SECOND, **THIRD, **DRY, **UNSEEN}
+# Same source, for the fifth correction. The first five tuned it. Calgary's look-alike tiles are coastal, so its rain is not comparable.
+COLD = {
+    'Irkutsk': dict(lon=104.35, lat=52.27, elev=484, least=1.,
+        temp=(-19.1, -15.6, -6.1, 3.0, 9.8, 17.0, 19.1, 16.9, 10.5, 1.9, -7.4, -16.2),
+        rain=(6.4, 4.9, 11.9, 20.6, 40.2, 66.8, 96.3, 91.1, 57.9, 23.8, 11.2, 10.3),
+        days=(2.2, 1.6, 4.0, 5.4, 9.2, 10.7, 12.7, 11.1, 9.9, 5.6, 3.4, 3.8)),
+    'Harbin': dict(lon=126.53, lat=45.8, elev=119, least=1.,
+        temp=(-18.0, -12.8, -2.5, 7.2, 15.0, 20.9, 23.1, 21.6, 15.9, 7.1, -4.2, -15.0),
+        rain=(3.5, 6.1, 14.0, 29.0, 64.1, 96.7, 140.3, 123.8, 63.4, 30.8, 16.9, 7.3),
+        days=(1.1, 1.8, 3.4, 5.5, 9.0, 12.6, 14.6, 12.6, 8.4, 5.6, 3.7, 2.0)),
+    'Calgary': dict(lon=-114.07, lat=51.05, elev=1049, least=1.,
+        temp=(-7.3, -6.9, -2.3, 3.6, 9.6, 13.8, 17.3, 16.2, 11.2, 4.2, -2.6, -7.8),
+        rain=(11.9, 13.7, 20.5, 41.3, 66.5, 105.1, 57.3, 61.5, 44.2, 26.3, 19.9, 14.7),
+        days=(3.5, 4.3, 6.2, 8.3, 10.6, 13.8, 10.6, 9.7, 7.8, 6.8, 4.9, 4.0)),
+    'Odesa': dict(lon=30.73, lat=46.48, elev=63, least=1.,
+        temp=(-0.2, 0.8, 4.7, 10.1, 16.8, 21.4, 24.1, 24.0, 18.6, 12.3, 7.0, 2.1),
+        rain=(41.7, 29.8, 33.1, 27.7, 37.6, 46.4, 34.4, 30.7, 35.0, 40.0, 29.8, 29.8),
+        days=(6.7, 5.7, 7.2, 6.0, 7.3, 7.8, 5.8, 3.9, 5.2, 5.5, 5.4, 5.8)),
+    'Yakutsk': dict(lon=129.73, lat=62.03, elev=97, least=1.,
+        temp=(-36.3, -32.1, -16.8, -3.5, 8.1, 17.1, 20.1, 16.2, 6.7, -6.2, -24.1, -35.8),
+        rain=(2.5, 2.1, 4.9, 11.2, 24.0, 25.0, 44.7, 47.4, 37.5, 15.9, 10.3, 2.3),
+        days=(0.8, 0.7, 1.4, 3.4, 7.0, 5.9, 7.3, 8.0, 8.1, 5.0, 3.4, 0.8)),
+}
+# Looked at once before the last change, which only affects very dry places.
+COLD_UNSEEN = {
+    'Ulaanbaatar': dict(lon=106.9, lat=47.92, elev=1299, least=1.,
+        temp=(-19.2, -15.1, -5.6, 2.8, 9.1, 16.0, 18.6, 16.2, 9.8, 1.0, -8.9, -16.7),
+        rain=(1.6, 3.3, 8.3, 13.2, 38.2, 54.1, 64.3, 64.3, 32.1, 14.3, 7.2, 2.1),
+        days=(0.6, 1.1, 2.3, 3.8, 7.0, 9.1, 10.3, 9.9, 6.2, 3.9, 2.5, 0.8)),
+    'Fairbanks': dict(lon=-147.72, lat=64.84, elev=136, least=1.,
+        temp=(-19.7, -14.5, -10.7, 0.6, 10.6, 16.5, 17.5, 14.4, 7.9, -1.2, -12.8, -17.4),
+        rain=(10.1, 10.6, 7.9, 12.4, 23.2, 50.6, 68.3, 63.1, 40.0, 19.6, 17.1, 11.4),
+        days=(3.5, 3.8, 2.6, 3.5, 6.0, 10.6, 10.8, 11.1, 8.2, 5.1, 4.8, 3.8)),
+    'Astana': dict(lon=71.43, lat=51.17, elev=357, least=1.,
+        temp=(-14.6, -12.7, -4.3, 6.2, 14.3, 19.4, 20.2, 19.3, 12.9, 4.5, -4.6, -12.0),
+        rain=(14.5, 16.2, 24.2, 27.1, 32.4, 45.8, 58.2, 31.7, 22.7, 29.7, 29.1, 20.6),
+        days=(4.7, 4.7, 6.7, 7.0, 7.3, 8.9, 11.8, 7.0, 4.8, 6.5, 7.0, 6.5)),
+}
+EVERY = {**CITIES, **TUNING, **SECOND, **THIRD, **DRY, **UNSEEN, **COLD, **COLD_UNSEEN}
 SEASONS = dict(winter=(11, 0, 1), spring=(2, 3, 4), summer=(5, 6, 7), autumn=(8, 9, 10))
 
 
@@ -154,7 +192,7 @@ def main():
                                 continentality=one(g['continentality']), monsoon_strength=one(g['monsoon_strength']),
                                 seed=0, is_land=np.array([True]))
         site = dict(tile_id=0)
-        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True, w.BALANCED)
+        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True, w.COLD)
         s = sky.sky(world, bg, seas, systems, site, rows, cols)
         for i, row in enumerate(rows):
             row.update({q: v[i] for q, v in cols.items()}, **{q: v[i] for q, v in s.items()})
