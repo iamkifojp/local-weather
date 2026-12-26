@@ -2,7 +2,7 @@
 
 ## Unreleased · Offline research
 
-- 26 December 2026 · [1T-5](docs/atmosphere/1t5-ice-sheets.md) added cold air draining off ice sheets. Surface wind within 45° of ERA5 rose from 42% to 87% in Antarctica and 12% to 63% in Greenland. All 14 inherited checks pass. Awaiting owner decision. No gameplay changes.
+- 26 December 2026 · [1T-5](docs/atmosphere/1t5-ice-sheets.md) added cold air draining off ice sheets. Surface wind within 45° of ERA5 rose from 42% to 87% in Antarctica and 12% to 63% in Greenland. All 14 inherited checks pass. The owner added it to the tentative freeze, pending a Codex review. No gameplay changes.
 
 - 26 December 2026 · [Claude Code reviewed 1T-4](docs/atmosphere/1t4-mountain-wind.md#claude-review) and agrees with Codex: keep the tentative freeze, no further tuning. Added a reproducible check showing the gain is mainly on very high ground in the Himalaya and Rockies. Final owner confirmation is pending before 1E. No gameplay or model changes.
 

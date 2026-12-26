@@ -97,3 +97,7 @@ Winter wind on generated ice roughly doubles, and high or steep ice becomes the 
 ### Recommendation
 
 Add `seasonal_with_mountain` to the tentative freeze. The candidate becomes `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain`. Have another tool review this stage before the final freeze, because I wrote, ran and judged it. Keep 1E blocked and `parity-beta*` sealed until then.
+
+### Owner decision · 26 December 2026
+
+The owner approved adding `seasonal_with_mountain` to the **tentative freeze**, now `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain`. The ice rule is `ice_1t5.OPTIONS[3]`, scored at `cf448e4`. Codex reviews this stage before the final freeze. 1E stays blocked and `parity-beta*` sealed until that review and the owner's final confirmation.

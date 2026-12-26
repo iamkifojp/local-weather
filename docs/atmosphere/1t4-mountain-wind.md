@@ -231,4 +231,4 @@ The owner approved a **tentative freeze** on **`P3_belts + U2_broad + O3_soft + 
 
 - **High-ground layer:** `tools/atmosphere/mountain_1t4.py`, `HighGroundOption(name="p3d_1000_2500_e5", z0_m=1000.0, z_low_m=2500.0, use_upper=True, elev_drag_removed=0.5, slowing=0.0)` over frozen `O3_soft` (`ocean_1o.LADDER[3]`) / `U2_broad` (`regional_1r5b.LADDER[1]`) / `P3_belts` (`planetary_1p.LADDER[3]`).
 - **Dropped / deferred:** `1T` deflection/shelter remain **off**. `1T-4` upstream blocking is **dropped**. Tile-scale local wind modifiers (`1T-3` Stage 1) are **deferred** to Phase 4B (not part of the frozen candidate).
-- **Gate before `1E`.** Codex and [Claude Code](#claude-review) reviews complete. Both support the freeze. Final owner confirmation remains pending. Keep `parity-beta*` sealed.
+- **Gate before `1E`.** Codex and [Claude Code](#claude-review) reviews complete. Both support the freeze. The owner has since added the [1T-5 ice-sheet rule](1t5-ice-sheets.md#owner-decision--26-december-2026) to the tentative freeze. Its Codex review and final owner confirmation remain pending. Keep `parity-beta*` sealed.
