@@ -136,8 +136,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Owner-accepted, 26 December 2026** · [P3_belts](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) frozen for 1R-5 with two exceptions, 6/7 gates |
 | [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Reviewed, 26 December 2026** (reviewed by Claude Code) · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze · [review](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) |
 | [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | **Reviewed and owner-accepted, 26 December 2026** (reviewed by Antigravity) · [U2_broad](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026) frozen for 1O, passed every registered check |
-| [1O](#atmosphere-1o) | Antigravity | 1R-5b | **Owner-accepted, 26 December 2026** (awaiting Codex review) · [O3_soft](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) frozen for 1T, all 3 SST marks and 12/14 wind checks passed |
-| [1T](#atmosphere-1t) | Codex | 1O | Next · reassess ridge deflection and shelter on frozen `O3_soft`, then compare the combined model with ERA5 |
+| [1O](#atmosphere-1o) | Antigravity | 1R-5b | **Owner-accepted, 26 December 2026** (reviewed by Codex) · [O3_soft](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) frozen for 1T, all 3 SST marks and 12/14 wind checks passed |
+| [1T](#atmosphere-1t) | Codex | 1O | Active · [terrain protocol](docs/atmosphere/1t-terrain.md), tools/atmosphere/{terrain_1t,run_1t}.py |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
