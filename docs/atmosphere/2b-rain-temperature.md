@@ -211,3 +211,31 @@ These are outside this correction. The owner put the first two [on hold](front-v
 - **Every year has the same total**, as the plan requires. The owner has described Singapore's monsoon years as uneven.
 
 Use pass3 as the baseline for 2C. Keep pass1 and pass2. Logs are `pass3.log` and `review3_0.log` to `review3_2.log` under ignored `.local/atmosphere/2b/`. No game launch, runtime change or full suite. Limits on short-window queries and observational calibration still apply.
+
+## Third registered correction · 27 December 2026 · Claude Code
+
+The owner approved a rain correction after the three-city comparison in the [2C report](2c-clouds-and-sequences.md): Numazu has too much winter rain, Singapore feels right, and Beijing's February precipitation should be snow. Earlier passes and 2C's two runs stay intact. The rule is opt-in (`quiet=weather_2b.QUIET`), so they still reproduce.
+
+**Cause.** The quiet spells added in the first correction switched off as the season cooled to 5 °C. Cool places therefore had almost no quiet weather.
+
+**Rules**
+
+1. Quiet spells apply in every climate, longest outside the tropics. The warm, humid tropics and an active monsoon keep close to their old rhythm. Monsoon land waits for its warm season.
+2. Weak lows bring light rain in sea air poleward of about 38°, in any season. Freezing air over warmer sea brings snow showers.
+3. Cold inland air holds less water, which moves part of the yearly total into the warm season. Yearly totals do not change.
+4. Snow falls up to 1 °C in damp air and up to 5 °C in very dry air.
+
+**Calibration, not validation.** Values were chosen on ten real cities. The first three were the owner's. Berlin and Mumbai, then New York, Sapporo and Darwin, then Halifax and Vladivostok were added to test the values. Each group exposed a miss and led to a change, so no city remains unseen. No locked site was looked at.
+
+**The single run.** `python3 -B -m tools.atmosphere.rain_2c 0|1|2`, then `merge`, writing to `.local/atmosphere/2c/rain`. It must keep the marks already registered for 2B (81 site-years) and 2C (27 sites and five cloud marks). Front crossings must match pass 3, and the ledger of 2C's first run must still reproduce with the rule off. A missed mark stops for the owner.
+
+**Diagnostics without a mark.** Wet days by season, longest dry spells, peak hours and rain moved, compared with 2C's first run.
+
+```
+d069440efd437508e3802c17dd5d301140cecfecee68c01a4cc2e177d099d425  tools/atmosphere/weather_2b.py
+0951fab2cd5ce7faff5a433ef405ff6b7d88f0e4e7b5347b1673e01d9806d518  tools/atmosphere/sea_2c.py
+dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphere/run_2c.py
+cc0f87c4464169ab647715d0e7f4e33c04883cb38d712ee023e96fb14e4c1cdc  tools/atmosphere/rain_2c.py
+c7015da1816127f3834b6aca63609b3d5b3b3f1c6b26272b69d4f5678b699490  tools/atmosphere/cities_2c.py
+2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
+```

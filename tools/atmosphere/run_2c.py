@@ -17,6 +17,7 @@ from .render_2c import player_view, strip, visible
 from .run_1m import _write_csv
 from .sea_2c import OUT as SEA
 
+QUIET = None      # rain_2c sets the third rain correction here
 OUT = Path(".local/atmosphere/2c/sky")
 WINDOWS = dict(d15_25=(360, 600), d55_65=(1320, 1560))
 EDGE = ('lower_slope', 'opposite_slope')
@@ -73,14 +74,14 @@ def run_world(k):
         meta = dict(world=name, category=cat, tile=site['tile_id'])
 
         def once(world, bg, systems, seas):
-            rows, c, events, _ = w.weather(world, bg, systems, seas, site, True)
+            rows, c, events, _ = w.weather(world, bg, systems, seas, site, True, QUIET)
             return rows, c, events, sky.sky(world, bg, seas, systems, site, rows, c)
         rows, c, events, s = once(world, bg, systems, seas)
         if k == 0 and cat == 'coast':
             other = r.join(r.e.p.read_planetsmith_tsv(r.DEV[1])[0])[0]
             away = next(x for x in lock if x['world_id'] == '11-dev-earth30' and x['category'] == 'coast')
             obg, oseas, osys = r.build(other)
-            orows, oc, _, _ = w.weather(other, obg, osys, oseas, away, True)
+            orows, oc, _, _ = w.weather(other, obg, osys, oseas, away, True, QUIET)
             sky.sky(other, obg, oseas, osys, away, orows, oc)
             same(s, once(world, *r.rebuild(world))[3], 0)        # after a world switch, from cold
             mixed = r.e.reorder(world, np.random.default_rng(7).permutation(world.tile_count))

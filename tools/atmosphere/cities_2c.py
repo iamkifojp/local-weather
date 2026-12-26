@@ -13,7 +13,7 @@ import numpy as np
 
 from . import run_2b as r, run_2c, sky_2c as sky, systems_2a as f, trace_2b as trace, weather_2b as w
 
-OUT = Path(".local/atmosphere/2c/cities")
+OUT = Path(".local/atmosphere/2c/rain/cities")
 # 1991-2020 normals, January to December. NEA, JMA (Mishima, 6 km from Numazu) and CMA.
 # rain_days thresholds differ: 0.2, 1.0 and 0.1 mm.
 CITIES = dict(
@@ -30,6 +30,44 @@ CITIES = dict(
                  rain=(2.2, 5.8, 8.6, 21.7, 36.1, 72.4, 169.7, 113.4, 53.7, 28.7, 13.5, 2.2),
                  days=(1.6, 2.3, 3.0, 4.7, 6.0, 10.0, 11.9, 10.5, 7.1, 5.2, 2.9, 1.6)))
 
+# Used for tuning after a first fit to the three cities above failed at Berlin. Berlin counts 0.1 mm days.
+# Mumbai is Colaba, whose published rain days name no threshold. India's usual 2.5 mm is used.
+TUNING = dict(
+    Berlin=dict(lon=13.50, lat=52.38, elev=46, least=.1,
+                temp=(.7, 1.6, 4.6, 9.7, 14.2, 17.6, 19.6, 19.2, 14.7, 9.6, 4.9, 1.8),
+                rain=(41.5, 30.0, 35.9, 27.7, 52.8, 60.2, 70.0, 52.4, 43.6, 40.3, 38.8, 39.1),
+                days=(15.8, 13.9, 14.0, 10.9, 12.8, 12.4, 13.4, 12.7, 11.6, 13.6, 14.5, 16.4)),
+    Mumbai=dict(lon=72.82, lat=18.90, elev=11, least=2.5,
+                temp=(24.9, 25.5, 27.3, 29.2, 30.7, 29.3, 27.7, 27.5, 27.9, 29.1, 28.7, 26.7),
+                rain=(.6, .4, .7, .2, 15.9, 506.0, 768.5, 471.9, 355.6, 81.7, 8.5, 3.4),
+                days=(.1, .1, .1, 0, .6, 14.1, 22.1, 20.2, 14.0, 3.6, .5, .3)))
+# First held out. Sapporo then failed and prompted sea-effect snow, so all three count as tuning.
+SECOND = {
+    'New York': dict(lon=-73.97, lat=40.78, elev=40, least=.25,
+                     temp=(.9, 2.2, 6.0, 12.1, 17.3, 22.2, 25.3, 24.5, 20.7, 14.4, 8.9, 3.9),
+                     rain=(92.5, 81.0, 109.0, 103.9, 100.6, 115.3, 116.8, 115.8, 109.5, 111.3, 90.9, 111.3),
+                     days=(10.8, 10.0, 11.1, 11.4, 11.5, 11.2, 10.5, 10.0, 8.8, 9.5, 9.2, 11.4)),
+    'Sapporo': dict(lon=141.33, lat=43.06, elev=17, least=.5,
+                    temp=(-3.2, -2.7, 1.1, 7.3, 13.0, 17.0, 21.1, 22.3, 18.6, 12.1, 5.2, -.9),
+                    rain=(108.4, 91.9, 77.6, 54.6, 55.5, 60.4, 90.7, 126.8, 142.2, 109.9, 113.8, 114.5),
+                    days=(22.1, 19.2, 18.3, 12.3, 10.2, 9.3, 9.4, 10.5, 11.7, 14.0, 18.3, 19.9)),
+    'Darwin': dict(lon=130.89, lat=-12.42, elev=30, least=1.,
+                   temp=(28.4, 28.3, 28.4, 28.3, 27.0, 25.1, 24.8, 25.6, 27.8, 29.2, 29.4, 29.1),
+                   rain=(470.7, 412.4, 313.7, 105.1, 20.7, 2.1, .9, .8, 14.3, 68.9, 143.5, 279.3),
+                   days=(19.6, 18.2, 16.8, 7.6, 1.7, .2, .1, .2, 1.5, 5.5, 10.1, 15.0))}
+# Held out until the last step, when Vladivostok came out too dry and the storm belt was widened. Vladivostok lists rain and snow days apart, so the larger of the two is a lower bound.
+THIRD = dict(
+    Halifax=dict(lon=-63.58, lat=44.65, elev=70, least=.2,
+                 temp=(-4.1, -3.6, -.2, 4.9, 10.1, 15.2, 18.8, 19.1, 15.5, 9.9, 4.8, -.8),
+                 rain=(139.7, 110.1, 132.5, 118.3, 119.1, 111.8, 110.3, 96.4, 108.9, 124.3, 151.4, 145.1),
+                 days=(13.8, 11.6, 13.1, 15.2, 15.8, 13.6, 12.1, 11.1, 11.7, 14.1, 15.3, 14.5)),
+    Vladivostok=dict(lon=131.93, lat=43.12, elev=183, least=.1,
+                     temp=(-11.9, -8.1, -1.5, 5.3, 10.0, 13.8, 18.1, 20.0, 16.3, 9.2, -.7, -9.2),
+                     rain=(12, 16, 27, 43, 97, 105, 159, 176, 103, 67, 36, 19),
+                     days=(7, 8, 11, 13, 20, 22, 22, 19, 14, 12, 7, 9)))
+EVERY = {**CITIES, **TUNING, **SECOND, **THIRD}
+SEASONS = dict(winter=(11, 0, 1), spring=(2, 3, 4), summer=(5, 6, 7), autumn=(8, 9, 10))
+
 
 def month(day):
     """Calendar month of a game day. The model is warmest in the north on day 20, taken as late July."""
@@ -45,7 +83,7 @@ def lookalikes(count=60):
                      world.annual_rainfall_mm, world.aridity_moisture, world.continentality, world.monsoon_strength)]))
     v = np.concatenate(parts, axis=1)
     out = {}
-    for name, c in CITIES.items():
+    for name, c in EVERY.items():
         gap = ((v[0]-abs(c['lat']))/5)**2+((v[1]-min(c['temp']))/3)**2+((v[2]-max(c['temp']))/3)**2 \
             + (np.log((v[3]+20)/(sum(c['rain'])+20))/.2)**2
         near = np.argsort(gap)[:count]
@@ -59,15 +97,17 @@ def page():
     names = 'January February March April May June July August September October November December'.split()
     texts, views = {}, []
     for name in CITIES:
-        rows = run_2c.read(OUT/f'{name}.csv')[:1440]
-        shown = run_2c.compact(rows, texts)
-        when = [names[q] for q in month(np.arange(len(rows))/24)]
-        for x, q in zip(shown, when):
-            x['month'] = q
-        jumps = [(q, when.index(q)) for q in ('April', 'July', 'October', 'January')]
-        views.append(dict(name=name, panes=[dict(rows=shown)], jumps=jumps))
+        ledger = run_2c.read(OUT/f'{name}.csv')
+        for year in range(3):
+            rows = ledger[1440*year:1440*(year+1)]
+            shown = run_2c.compact(rows, texts)
+            when = [names[q] for q in month(np.arange(len(rows))/24)]
+            for x, q in zip(shown, when):
+                x['month'] = q
+            jumps = [(q, when.index(q)) for q in ('April', 'June', 'July', 'October', 'January', 'February')]
+            views.append(dict(name=f'{name}, year {year+1}', panes=[dict(rows=shown)], jumps=jumps))
     run_2c.write_page(OUT/'hud_cities.html', texts, views, [],
-                      intro='One game year of 60 days in three real places. Each month lasts five days. Jump to a month or press Play.')
+                      intro='Three game years of 60 days each in three real places. Each month lasts five days. Jump to a month or press Play.')
 
 
 def main():
@@ -79,7 +119,7 @@ def main():
     guess = lookalikes()
     OUT.mkdir(parents=True, exist_ok=True)
     summary = {}
-    for name, c in CITIES.items():
+    for name, c in EVERY.items():
         one = lambda v: np.array([float(v)])
         g = guess[name]
         world = SimpleNamespace(tile_ids=np.array([0]), lon_deg=one(c['lon']), lat_deg=one(c['lat']), elevation_m=one(c['elev']),
@@ -88,7 +128,7 @@ def main():
                                 continentality=one(g['continentality']), monsoon_strength=one(g['monsoon_strength']),
                                 seed=0, is_land=np.array([True]))
         site = dict(tile_id=0)
-        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True)
+        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True, w.QUIET)
         s = sky.sky(world, bg, seas, systems, site, rows, cols)
         for i, row in enumerate(rows):
             row.update({q: v[i] for q, v in cols.items()}, **{q: v[i] for q, v in s.items()})
@@ -105,7 +145,13 @@ def main():
         start = [int(hour[i]) for i in range(1, len(rows)) if cols['mm'][i] > 0 and cols['mm'][i-1] == 0]
         length = np.array((31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31))
         by = lambda v: [round(float(v[m == q].mean()), 2) for q in range(12)]
+        winter = np.isin(month(np.arange(len(rows))/24), SEASONS['winter']) & (cols['mm'] > 0)
+        length = np.array((31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31))
+        season = {q: dict(real=round(float((np.array(c['days'])/length)[list(v)].mean()), 2), model=round(float(wet[np.isin(m, v)].mean()), 2),
+                          real_rain=round(float(np.array(c['rain'])[list(v)].sum()/sum(c['rain'])), 2),
+                          model_rain=round(float(days[np.isin(m, v)].sum()/days.sum()), 2)) for q, v in SEASONS.items()}
         summary[name] = dict(
+            seasons=season, winter_snow=round(float((cols['phase'][winter] == 'snow').mean()), 2) if winter.any() else None,
             inputs=g, real_share=round(sum(c['days'])/365.25, 2), model_share=round(float(wet.mean()), 2),
             real_by_month=[round(float(x), 2) for x in np.array(c['days'])/length], model_by_month=by(wet),
             real_rain_by_month=[round(x/sum(c['rain']), 2) for x in c['rain']],

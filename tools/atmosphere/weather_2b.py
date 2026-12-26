@@ -118,7 +118,11 @@ def allocate(raw, budget):
     return mm.ravel(), scales
 
 
-def weather(world, bg, systems, seas, site, interpolate=False):
+QUIET = dict(onset=.50, poleward=.6, snow_c=1., snow_dry_c=27., snow_most_c=5.,
+             inland_dry=.15, drizzle=.30, monsoon_wait=1.5, sea_snow=.45)   # third correction, docs/atmosphere/2b-rain-temperature.md
+
+
+def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
     idx, = np.flatnonzero(world.tile_ids == site['tile_id'])
     lon, lat = world.lon_deg[idx], world.lat_deg[idx]
     rows = fronts.evaluate_site_series(bg, systems, lon, lat, HOURS)
@@ -136,7 +140,7 @@ def weather(world, bg, systems, seas, site, interpolate=False):
     speed = field('total_low_ms')
     moving = np.hypot(u, v) >= bg.calm_threshold
     z = world.elevation_m[idx]
-    supply, heights, ocean, _, ridge = fetch(bg.grid, seas, lon, lat, z, u, v, day, interpolate)
+    supply, heights, ocean, sea_c, ridge = fetch(bg.grid, seas, lon, lat, z, u, v, day, interpolate)
     upslope = unit((z-heights[0])/1200) * moving
     humid = unit(world.aridity_moisture[idx]/1.2)
     inland = world.continentality[idx]
@@ -153,13 +157,30 @@ def weather(world, bg, systems, seas, site, interpolate=False):
     # existing disturbance. A passing front can still lift air independently.
     susceptibility = humid * unit((baseline-5)/15)
     activity = 1 - susceptibility * (1-unit((wave-.30)/.45))
+    if quiet:
+        # Quiet spells in every climate. The warm, humid tropics and an active monsoon keep the old rhythm,
+        # except that monsoon land waits for its warm season.
+        gale = unit(world.monsoon_strength[idx])
+        belt = 1-quiet['poleward']*unit((abs(lat)-10)/20)
+        wait = unit(1-quiet['monsoon_wait']*gale*(1-warm))
+        settled = 1-susceptibility*np.maximum(belt*wait, gale*warm)
+        activity = unit((wave-.30-quiet['onset']*settled)/.45)
+        # Weak lows in sea air under the storm belt bring frequent light rain in any season.
+        belt_lows = quiet['drizzle']*unit((abs(lat)-38)/5)*unit(ocean/.4)*wave
+        # Freezing air crossing warmer open sea picks up heat and moisture and brings showers of snow.
+        warmer = unit((sea_c.max(axis=0)-baseline-4)/8)*unit((3-baseline)/5)*unit(ocean/.4)
+        belt_lows = np.maximum(belt_lows, quiet['sea_snow']*warmer*(.4+.6*wave))
     forcing = np.stack([frontal, surge*activity, instability*activity,
                         terrain*activity, .32*wave**3*activity])
+    if quiet:
+        forcing[4] = np.maximum(forcing[4], belt_lows)
     cause = np.array(['front', 'monsoon', 'convection', 'upslope', 'disturbance'])[forcing.argmax(axis=0)]
     lift = 1-np.prod(1-unit(forcing), axis=0)
     threshold = .14 + .12*(1-humid)
     excess = lift * np.sqrt(moisture) - threshold
     raw = moisture * np.maximum(0, excess) * (1+3*surge)
+    if quiet:   # Cold inland air holds little water. Amounts shift within the year and wet hours stay the same.
+        raw = raw*np.exp(quiet['inland_dry']*inland*(baseline-baseline.max()))
     budget = world.annual_rainfall_mm[idx]
     mm, scales = allocate(raw, budget)
     # Air changes arrive with the shared front, then relax over approximately half a day.
@@ -177,7 +198,9 @@ def weather(world, bg, systems, seas, site, interpolate=False):
     anomaly = centre(.5*span*solar+air+cooling)
     temperature = baseline+anomaly
     state = np.where(mm>0, 'committed', np.where(excess>-.07, 'possible', 'dry'))
-    phase = np.where(mm>0, np.where(temperature<=0, 'snow', 'rain'), 'none')
+    # Snow survives a little above freezing, and further in dry air, where falling flakes cool by evaporation.
+    melt = min(quiet['snow_most_c'], quiet['snow_c']+quiet['snow_dry_c']*(1-humid)**2) if quiet else 0
+    phase = np.where(mm>0, np.where(temperature<=melt, 'snow', 'rain'), 'none')
     columns = dict(season=season, ocean_fraction=ocean, supply=supply, flux=flux,
                    ridge_loss=ridge, upslope=upslope, moisture=moisture, surge=surge,
                    instability=instability, activity=activity, cause=cause, combined_lift=lift, raw=raw,
