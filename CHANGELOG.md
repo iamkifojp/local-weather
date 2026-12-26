@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · [1E](docs/atmosphere/1e-confirmation.md) tested the frozen wind model on the reserved worlds. Three of four pass. `parity-beta` misses the 850 hPa ocean belt mark (12.30° against 10°). Results repeat exactly, and tile order, world switching and year wrap pass. Preparing a world takes 211 ms in Python and a landing query 0.044 ms. Summer upper winds over the NW Pacific blow the wrong way and need a fix before storm steering. Awaiting the owner at Gate A. No model or gameplay changes.
+
 - 27 December 2026 · Owner [froze SC+M2+I for 1E](IMPLEMENTATION_PLAN.md#freeze-1t6d) with seven accepted misses. Codex verified saved code and output hashes and reviewed regional results. Added [later wind reviews](IMPLEMENTATION_PLAN.md#circulation-reviews) and prepared the Claude Code handoff. Reserved worlds remain sealed until 1E. No model or gameplay changes.
 
 - 26 December 2026 · [1T-6d](docs/atmosphere/1t6d-shelter-drag-heating.md#results--26-december-2026--antigravity) tested smooth basin-fetch shelter (`S`), tight coastal drag (`D`), and row-mean-preserving seasonal land heating (`H`). **`SC+M2+I`** reached **`24/31`** checks with **`14/14` inherited passes** (Arabian DJF cap `20.04° ≤ 20.34°`, Arabian JJA restored to `80.6%`, East Asia SON `80.9%`, DJF speeds `5.42 / 5.34 m/s`). Both `D` and `H` were rejected. All earlier hashes matched. The trial ended without an automatic freeze.
