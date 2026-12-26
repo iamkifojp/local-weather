@@ -125,6 +125,44 @@ On `11-dev`, checked after scoring, the largest one-day change at any point is 1
 
 ## Recommendation
 
-**Freeze `FZ` as the 250 hPa wind and accept the steering miss.** 2A can use the upper wind for high cloud, except near the equator over the Pacific and Atlantic and in the tropical NW Pacific. 2B can use it for lows and fronts. 3A should test its own steering before relying on an even blend, starting with more weight on 850 hPa, which alone agrees with ERA5 over 61% of the area in summer and 80% in autumn.
+**Freeze `FZ` as the 250 hPa wind.** The owner accepted it tentatively on 27 December 2026, pending a Codex review. The steering miss goes to [1U-2](../../IMPLEMENTATION_PLAN.md#atmosphere-1u-2). 2A can use the upper wind for high cloud, except near the equator over the Pacific and Atlantic and in the tropical NW Pacific. 2B can use it for lows and fronts. Do not hide the steering error by giving 850 hPa more weight ([follow-up](#follow-up)).
 
 **Limits.** The 12% share and the 30° and 50° edges are based on Earth, so the Earth jet is not independent proof. Accuracy was scored on the four sample dates only. The summer-side jet and its seasonal shift had no mark. Extra cost was not measured. No gameplay tests, not needed for offline work. A new unseen world would need a game launch and the owner's approval.
+
+<a id="follow-up"></a>
+## Follow-up · FZ against FL, and the steering error · 27 December 2026 · Claude Code
+
+Run after scoring with [`diagnose_1u.py`](../../tools/atmosphere/diagnose_1u.py). It selects nothing. Outputs go to `.local/atmosphere/1u-diagnosis/`.
+
+```bash
+python3 -B -m tools.atmosphere.diagnose_1u
+```
+
+### FZ against FL
+
+`FZ` uses one warmest latitude for the whole planet. `FL` finds it separately at each longitude. The average difference is 0.1–0.5 m/s on Earth and the development worlds, and the largest at any point is 3.4 m/s. `FL` is better over the Arabian Sea and West Africa in spring (9 points each) and the North Pacific trades in summer (9 points). It is worse over central Africa in spring (29 points), the Atlantic trades in summer (11 points) and Southeast Asia in autumn (9 points). NW Pacific steering is about the same. `FL` has no overall gain to justify the extra step.
+
+### What the steering error is made of
+
+Splitting the 250 hPa wind into its average along each latitude and the east–west differences around that average, over the NW Pacific:
+
+| Eastward wind | `FZ` latitude average | ERA5 | `FZ` east–west difference | ERA5 | Within 45° now | With ERA5's latitude average | With ERA5's east–west differences |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Summer | −0.7 | −3.3 | **1.9** | **−1.1** | 38% | 39% | **64%** |
+| Autumn | 4.0 | 2.8 | **1.3** | **−4.5** | 39% | 48% | **98%** |
+
+The missing part is mostly the east–west pattern: high pressure aloft over warm water and the summer monsoon. `F`, `FZ` and `FL` mainly correct the latitude average, so none could supply it. The same gap probably explains the wrong winds over the Equatorial Pacific, which has not been tested.
+
+### Why more weight on 850 hPa is not the answer
+
+Share within 45° of ERA5's even blend as the model's 850 hPa weight changes, `FZ`:
+
+| Basin and season | 50% | 70% | 100% |
+|---|---:|---:|---:|
+| NW Pacific, summer | 57% | 73% | 75% |
+| NW Pacific, autumn | 62% | 80% | 83% |
+| N Atlantic, autumn | 59% | 37% | 18% |
+| SW Indian, autumn (southern) | 73% | 38% | 37% |
+| Australia / SW Pacific, summer (southern) | 28% | 0% | 0% |
+
+It would pass the missed mark while harming other basins. The even blend is itself only an assumption, because the saved ERA5 data has no winds between 850 and 250 hPa. **Australia in southern summer is already poor** with the even blend: 28% within 45° and 58% over 90° wrong. Mark 10 looked only at the NW Pacific and did not catch this.
