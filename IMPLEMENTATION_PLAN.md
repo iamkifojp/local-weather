@@ -135,7 +135,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Reviewed and complete, 25 December 2026** (reviewed by Antigravity) · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
 | [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Owner-accepted, 26 December 2026** · [P3_belts](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) frozen for 1R-5 with two exceptions, 6/7 gates |
 | [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Reviewed, 26 December 2026** (reviewed by Claude Code) · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze · [review](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) |
-| [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | Next · one correction round from T3 |
+| [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | Active · [registered U1–U3](docs/atmosphere/1r5b-monsoon.md) |
 | [1O](#atmosphere-1o) | Antigravity | 1R-5b | On hold pending 1R-5b and an accepted atmospheric configuration |
 | [1T](#atmosphere-1t) | Codex | 1O | Planned · reassess ridge deflection and shelter, then compare the combined model with ERA5 |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
