@@ -137,7 +137,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Reviewed, 26 December 2026** (reviewed by Claude Code) · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze · [review](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) |
 | [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | **Reviewed and owner-accepted, 26 December 2026** (reviewed by Antigravity) · [U2_broad](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026) frozen for 1O, passed every registered check |
 | [1O](#atmosphere-1o) | Antigravity | 1R-5b | **Owner-accepted, 26 December 2026** (reviewed by Codex) · [O3_soft](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) frozen for 1T, all 3 SST marks and 12/14 wind checks passed |
-| [1T](#atmosphere-1t) | Codex | 1O | Active · [terrain protocol](docs/atmosphere/1t-terrain.md), tools/atmosphere/{terrain_1t,run_1t}.py |
+| [1T](#atmosphere-1t) | Codex | 1O | **Awaiting owner review, 26 December 2026** · [deflection selected, mixed regional results](docs/atmosphere/1t-terrain.md#results--26-december-2026) |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
@@ -437,6 +437,8 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 - Require lower pooled median direction error for deflection and improved lee speed error for shelter. Report regional losses and apply the shared planetary and 1R-5 checks before recommending either effect. Keep terrain off if neither helps.
 
 **Exit.** Run the [1C Earth comparison](#atmosphere-1c) on the proposed combined configuration, including the terrain-off fallback. Use the same four dates, three heights, masks and calm rules, with daily-free Earth and observed-temperature results separate. Present regional and global errors, pressure and wind maps, development-world checks, retained effects and outstanding misses. Stop for owner review. Pin the approved general candidate, parameters and input hashes before 1E.
+
+**Result · 26 December 2026.** [Registered and scored](docs/atmosphere/1t-terrain.md) at `e9b452f`. Deflection passed 14/14 and lowered pooled median error 24.82° → 23.74° on 146 moving samples, with no regional median gain. Shelter improved lee speed but missed the Arabian Sea winter cap alone. Both passed but required separate qualification. Off and deflection have full 1C comparisons. Awaiting owner decision.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
@@ -800,6 +802,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Owner froze `O3_soft` (`ocean_1o.LADDER[3]`, `α_air = 0.25`) at `ddabbdb` as the base for `1T`, updating the two DJF exception caps (`Arabian Sea` sfc `20.34°`, `N. Atlantic` sfc `18.06°`). `P3_belts` stays as the fixed comparison.
 - First, independently review `94cd370..HEAD`, since Antigravity designed and scored `1O`. Then check the phase gate and pre-register `1T` before scoring.
 - Use `ocean_1o.LADDER[3]` over `regional_1r5b.LADDER[1]` and `P3_belts`. `1E` and `parity-beta*` remain blocked.
+
+**1T / awaiting owner review / 26 December 2026 / Codex**
+- Corrected both 1O figures at `deda919`. Registered terrain_1t.py and run_1t.py at `e9b452f` after a clear gate.
+- Ran `python3 -B -m tools.atmosphere.run_1t` once. Verified 47 code and 46 output hashes in `.local/atmosphere/1t/`. No runtime or reserved-world checks.
+- Review [the mixed terrain evidence](docs/atmosphere/1t-terrain.md) with the owner. After approval pin the configuration and hashes before 1E. Keep parity-beta* sealed.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 26 December 2026 · Corrected the 1O Arabian Sea control and Japan lower-wind errors. [1T](docs/atmosphere/1t-terrain.md) selected ridge deflection on O3, passing 14/14 revised checks. Pooled median direction improved by 1.08° while regional medians stayed flat or worsened. Verified the 1O control, Earth comparisons, three development worlds and manifest hashes. Awaiting owner review. Gameplay is unchanged.
+
 - 26 December 2026 · The owner accepted [`O3_soft`](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) (`α_air = 0.25`) from 1O at `ddabbdb` as the frozen atmospheric+ocean base for `1T`, updating the two DJF exception caps (`Arabian Sea` sfc `20.34°`, `N. Atlantic` sfc `18.06°`). Gameplay is unchanged.
 
 - 26 December 2026 · [Stage 1O gyre-aware ocean currents](docs/atmosphere/1o-ocean-currents.md) scored three candidates on frozen `U2_broad`. All three passed every SST mark (`O2_gyre_upwell`/`O3_soft`: `2.014°C` 4-box MAE, `1.183°C` global MAE, Labrador sign fixed, seasonal Somali upwelling present) and 12/14 atmospheric checks, bumping only the two P3 DJF caps by `0.09–0.79°`. Verified hashes and `O0_off == U2_broad`. Awaiting owner decision. Gameplay is unchanged.
