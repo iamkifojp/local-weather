@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Check a rain rule on unscored colony tiles in every climate before registering it.
 
-One process per world: python3 -B -m tools.atmosphere.screen_2c 0|1|2 BATCH [COLD|BALANCED|QUIET] [COUNT]
+One process per world: python3 -B -m tools.atmosphere.screen_2c 0|1|2 BATCH [SEEDED|COLD|BALANCED|QUIET] [COUNT] [SEED]
+SEED replaces the world's own seed, for its fronts as well as its rain spells.
 Each batch draws different tiles. The 27 locked sites are never used.
 """
+from dataclasses import replace
 import json
 import sys
 
@@ -17,8 +19,10 @@ def limits(damp):
     return (.60, .92) if damp < .25 else (.35, .55)
 
 
-def main(k, batch, rule='COLD', count=170):
+def main(k, batch, rule='SEEDED', count=170, seed=None):
     world, _ = r.join(r.e.p.read_planetsmith_tsv(r.DEV[k])[0])
+    if seed is not None:
+        world = replace(world, seed=seed)
     bg, seas, systems = r.build(world)
     lock = [s['tile_id'] for s in json.loads(r.LOCK.read_text())['sites']]
     damp = np.minimum(1, world.aridity_moisture/1.2)
@@ -42,8 +46,8 @@ def main(k, batch, rule='COLD', count=170):
         if missing or bad:
             print(dict(lat=round(world.lat_deg[t], 1), damp=round(damp[t], 2), winter=round(world.winter_temp_c[t]),
                        rain=round(world.annual_rainfall_mm[t]), missing=missing, median=round(float(np.median(share)), 2), largest=round(float(share.max()), 2)))
-    print(f'world {k}: {len(picks)} tiles, {short} years short of rain, {crowded} tiles too concentrated')
+    print(f'world {k} seed {world.seed}: {len(picks)} tiles, {short} years short of rain, {crowded} tiles too concentrated')
 
 
 if __name__ == '__main__':
-    main(int(sys.argv[1]), int(sys.argv[2]), *sys.argv[3:4], *map(int, sys.argv[4:5]))
+    main(int(sys.argv[1]), int(sys.argv[2]), *sys.argv[3:4], *map(int, sys.argv[4:6]))

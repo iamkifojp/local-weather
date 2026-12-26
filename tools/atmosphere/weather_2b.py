@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Site-year weather from the neutral world contract and the shared 2A clock."""
+import hashlib
+
 import numpy as np
 
 from . import systems_2a as fronts
@@ -31,9 +33,15 @@ def sea_states(grid, states, anomaly):
     return np.stack(result)
 
 
-def disturbance(day, lon, lat):
+def spell_shift(seed):
+    """Where a world starts in each of the two spell cycles, as a fraction of a cycle."""
+    digest = hashlib.blake2b(f"{int(seed)}|spells".encode("ascii"), digest_size=8).digest()
+    return int.from_bytes(digest[:4], "big")/2**32, int.from_bytes(digest[4:], "big")/2**32
+
+
+def disturbance(day, lon, lat, shift=(0., 0.)):
     """Travelling wave in absolute time. Four whole cycles close the longitude circle."""
-    return .5+.3*np.sin(TAU*(day/3.7-lon/90))+.2*np.sin(TAU*(day/2.15+lat/73))
+    return .5+.3*np.sin(TAU*(day/3.7-lon/90+shift[0]))+.2*np.sin(TAU*(day/2.15+lat/73+shift[1]))
 
 
 def sea_weights(day):
@@ -127,6 +135,9 @@ BALANCED = dict(QUIET, dry_ease=.40, spread=.6, shield=.5)
 # Fifth correction. Cold inland summers get frequent showers, sea snow stays near the sea, and dry steppe has fewer long droughts.
 COLD = dict(BALANCED, dry_ease=.45, driest=.12, dry_from=.85, dry_full=.40, short_summer=.8, dry_most=2.2, near_sea=.6)
 
+# The same rule, with wet and quiet spells that differ between worlds.
+SEEDED = dict(COLD, seeded=True)
+
 
 def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
     idx, = np.flatnonzero(world.tile_ids == site['tile_id'])
@@ -154,7 +165,7 @@ def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
     flux = supply * (.45+.55*unit(speed/9)) * (1-.65*ridge)
     moisture = unit(.08+.45*humid+(.20+.33*humid)*flux)
     # Advect a smooth disturbance envelope in absolute time, independent of site category.
-    wave = disturbance(day, lon, lat)
+    wave = disturbance(day, lon, lat, spell_shift(bg.world_seed) if quiet and quiet.get('seeded') else (0., 0.))
     surge = world.monsoon_strength[idx] * warm * (.3+.7*wave) * (.55+.45*unit(speed/8))
     instability = unit((baseline+3)/28) * np.maximum(0, solar) * (.25+.75*wave)
     frontal = field('lift')

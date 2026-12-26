@@ -375,3 +375,26 @@ These cities helped choose the values, so this shows fit, not proof. In Beijing 
 - Heavy monsoon days remain very large, up to 1,438 mm at a site with 4,662 mm a year squeezed into 60 days.
 
 **Proposed small follow-up.** Shift the wet and quiet pattern by the world seed, screen it, and rerun the same marks. Best done before 2D, because its strips would change.
+
+## Seeded rain spells, registered · 27 December 2026 · Claude Code
+
+The owner asked for this before 2D. The fifth rule is unchanged except that each world now starts at its own point in both spell cycles, taken from a hash of its seed. It is opt-in as `quiet=weather_2b.SEEDED`.
+
+**Correction to the note above.** The three test worlds are versions of one planet and share one seed. Colonies 2 and 7 will therefore still share most of their rainy days after this change, and that is expected. The fault was that worlds with different seeds also shared them.
+
+**Checked before registering**
+
+- On 40 unscored tiles, two different seeds shared 60% of their rainy days under the old rule and 19% now. Chance alone gives 17%.
+- `screen_2c` with the real seed and two others: 1,080 tile checks, no year short of rain in 3,240, and 11 tiles (1.0%) too concentrated.
+
+**The single run.** `python3 -B -m tools.atmosphere.rain_2c 0|1|2`, then `merge`, writing to `.local/atmosphere/2c/seeded`. All marks are the same as for the fifth correction. A missed mark stops for the owner.
+
+```
+5df0104341c2095ce0be58f231a0421669edb4d4d4ce12af181187dae42fd783  tools/atmosphere/weather_2b.py
+0951fab2cd5ce7faff5a433ef405ff6b7d88f0e4e7b5347b1673e01d9806d518  tools/atmosphere/sea_2c.py
+dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphere/run_2c.py
+0a00d8bef7b64f09e69f3958e9c521210fe25d530d4ccddbeaa161a8d7189632  tools/atmosphere/rain_2c.py
+1b55e931339dfa3696bc3a35509b391b4cf54e59267ddab04da820268982f444  tools/atmosphere/cities_2c.py
+40d0bddca6e2b38ce8aacc2d6a0292efeee3362be6f9c96d61b14136866de395  tools/atmosphere/screen_2c.py
+2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
+```

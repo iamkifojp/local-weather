@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from tools.atmosphere.weather_2b import disturbance, fetch
+from tools.atmosphere.weather_2b import disturbance, fetch, spell_shift
 
 
 def path(sea, heights, temp):
@@ -27,6 +27,10 @@ class Correction(unittest.TestCase):
         day = np.arange(0, 180, 1/24)
         for lat in (-20, 0, 45):
             np.testing.assert_allclose(disturbance(day, -180, lat), disturbance(day, 180, lat), atol=1e-9)
+            shift = spell_shift(7)
+            np.testing.assert_allclose(disturbance(day, -180, lat, shift), disturbance(day, 180, lat, shift), atol=1e-9)
+            np.testing.assert_array_equal(disturbance(day, 0, lat, shift), disturbance(day, 0, lat, spell_shift(7)))
+            self.assertGreater(np.abs(disturbance(day, 0, lat, shift)-disturbance(day, 0, lat, spell_shift(8))).max(), .1)
 
     def test_open_sea_reaches_its_source(self):
         for temp in (-5, 0, 15, 30):
