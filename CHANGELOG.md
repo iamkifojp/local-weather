@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · The [fifth rain correction](docs/atmosphere/2b-rain-temperature.md) passed every mark. Dry spells now occur in every climate, deserts keep their rain, and cold mountain edges get regular summer rain. Added a check on hundreds of unscored colony tiles. Offline only.
+
 - 27 December 2026 · Tried a [fourth rain correction](docs/atmosphere/2b-rain-temperature.md) that restored rain in eight of nine desert years. Cold mountain edges still get too much rain in single storms. The rule stays off. Offline only.
 
 - 27 December 2026 · Tried a [third rain correction](docs/atmosphere/2b-rain-temperature.md) for drier winters and February snow. Rain days improved in Numazu and Beijing, but all nine desert years failed and rain became too concentrated. The rule stays off. Offline only.

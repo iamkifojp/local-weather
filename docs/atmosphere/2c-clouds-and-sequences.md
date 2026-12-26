@@ -191,3 +191,5 @@ The owner could not judge the rain without knowing the place and asked for Singa
 This was not a mark, and nothing was tuned. The 2B marks never compared the number of rain days with records.
 
 **Update · 27 December 2026.** A [rain correction](2b-rain-temperature.md#third-correction-results--27-december-2026--72e7194) for these cities missed its marks and stays off. The results above still describe the accepted weather. `sea_2c`, `run_2c` and `cities_2c` gained an opt-in switch in 72e7194, so their hashes here match 10ce634. `cities_2c` now runs ten cities with the correction on and writes to `.local/atmosphere/2c/rain/cities`.
+
+**Update · 27 December 2026, later.** The [fifth rain correction](2b-rain-temperature.md#fifth-correction-results--27-december-2026--8c0625e) passed, so the accepted weather, pictures and mockups are now in `.local/atmosphere/2c/cold`. Use `sky/player`, `sky/hud.html`, `sky/scenes` and `sky/key.json` there for 2D. `cities_2c` writes to `cold/cities`.

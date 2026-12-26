@@ -720,7 +720,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after second correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | **Complete · 27 December 2026** ([rules and results](docs/atmosphere/2c-clouds-and-sequences.md)) | Cloud layers, ten-day strips and low-tech HUD mockups |
-| [2D](#atmosphere-2d) | Antigravity | **Waiting** · the fourth 2B rain correction [missed its marks](docs/atmosphere/2b-rain-temperature.md#fourth-correction-results--27-december-2026--dd00455), owner to decide on a fifth | Independent reading of the strips and Gate B recommendation |
+| [2D](#atmosphere-2d) | Antigravity | **Ready** · the [fifth 2B rain correction](docs/atmosphere/2b-rain-temperature.md#fifth-correction-results--27-december-2026--8c0625e) passed. Owner to decide whether seeded rain spells come first | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
 
@@ -1381,3 +1381,10 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - Deserts are mostly fixed (8 of 9 years). Five of six mountain-edge sites get too much of their rain in single storms, because cold inland climates were missing from the calibration.
 - The rule is opt-in and stays off. Outputs are in `.local/atmosphere/2c/balanced`. The new pictures there were not inspected.
 - Next: owner decides on the [proposed fifth correction](docs/atmosphere/2b-rain-temperature.md#fourth-correction-results--27-december-2026--dd00455). 2D waits. `main` is unpushed.
+
+**2B fifth correction / passed / 27 December 2026 / Claude Code**
+
+- Owner approved a second exception. Registered in 8c0625e and run once: 81/81 site-years, 27/27 on rain concentration, clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
+- New `screen_2c` checks a rule on hundreds of unscored tiles in every climate. Use it before registering any further rain change.
+- Accepted weather is `weather_2b.COLD`, with outputs in `.local/atmosphere/2c/cold`. 2D reads `sky/player` and `sky/hud.html` there first, then scenes, `diagnostic/` and `key.json`.
+- Known issue: wet and quiet spells ignore the world seed, so colonies 2 and 7 share most rainy days. Fix before T1 at the latest. `main` is unpushed.

@@ -346,3 +346,32 @@ dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphe
 2b73849bda4269ec9e236268ee55cf9cd56e2d6a20da88269c2c467c1c891d55  tools/atmosphere/screen_2c.py
 2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
 ```
+
+## Fifth correction results · 27 December 2026 · 8c0625e
+
+**Everything passed on the single run:** 81 of 81 site-years, 27 of 27 sites on rain concentration, 27 of 27 cloud sites and all five cloud marks. Front crossings and the earlier ledger reproduced. This is now the accepted weather. Run it with `quiet=weather_2b.COLD`. Earlier rules stay available for replays.
+
+| Scored sites | First run of 2C | Now |
+|---|---:|---:|
+| Mountain edges, days with rain or snow a year | 27–37 of 60 | 17–19 |
+| Mountain edges, wettest day's median share of the year | 9–13% | 21–25% (limit 35%) |
+| Deserts, days with rain a year | 11–18 | 9–12 |
+| Mountain-edge fronts with 3 hours of warning | 35 of 62 | 47 of 62 |
+
+| City, days with rain or snow, real → first → now | Dec–Feb | Mar–May | Jun–Aug | Sep–Nov |
+|---|---:|---:|---:|---:|
+| Singapore | 45 → 67 → 64% | 46 → 68 → 66% | 45 → 64 → 64% | 52 → 67 → 64% |
+| Numazu | 20 → 78 → 27% | 33 → 73 → 34% | 33 → 67 → 36% | 31 → 67 → 36% |
+| Beijing | 6 → 24 → 22% | 15 → 52 → 25% | 35 → 65 → 31% | 17 → 49 → 20% |
+
+These cities helped choose the values, so this shows fit, not proof. In Beijing 29 of 38 wet February hours are snow, and all of January's.
+
+**Pictures.** All 24 player views, 11 player scenes and the nine day 15–25 diagnostic strips were inspected, and both mockups load without errors. The remaining diagnostic strips were not.
+
+**Known limits**
+
+- **Worlds share their rainy days.** `disturbance` sets the wet and quiet spells from place and time only, without the world seed. Colonies 2 and 7 sit at the same coordinates in two worlds and share 50 of 60 wet days (99 of 118 before). It dates from 2B's first pass and matters more now that quiet spells follow it.
+- Beijing's winter still has rain or snow on too many days. Sapporo's summer is far too wet (80%, real 32%). Cold inland summers and deserts also have too many rainy days.
+- Heavy monsoon days remain very large, up to 1,438 mm at a site with 4,662 mm a year squeezed into 60 days.
+
+**Proposed small follow-up.** Shift the wet and quiet pattern by the world seed, screen it, and rerun the same marks. Best done before 2D, because its strips would change.
