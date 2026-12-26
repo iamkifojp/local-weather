@@ -678,7 +678,7 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 | T · One-colony trial, in the game | **T1 Codex** neutral world input at runtime, with the Planetsmith reader · **T2 Claude Code** one colony living through Phase 2 weather with simple sky and HUD signs · **T3 Antigravity** readability review | T · Is it readable and fun? |
 | 3 · Tropical systems | **3A Codex** 1.1 curved tracks as the base, bent by the wind, with ocean interaction · **3B Claude Code** circulation, eye and post-tropical decay · **3C Antigravity** 20-year tracks and Earth comparison · **3D Codex** passage timing, rain, floods and performance | C · Storm behaviour and cost |
 | 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
-| 5 · Player experience | **5A Claude Code** HUD, tooltips and field guide · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
+| 5 · Player experience | **5A Claude Code** HUD (top of the screen by default, and the player can move it), tooltips and field guide · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
 | 6 · Compatibility and release | **6A Codex** save tags, migration, fallback and API · **6B Claude Code** settings, upgrade UI and localization · **6C Antigravity** calibration across Planetsmith worlds · **6D Codex** performance, compatibility and release verification · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
 
 **Labels changed on 27 December 2026.** Documents written before then use the old Phase 2 letters: clouds were 2A (now 2C), pressure systems 2B (now 2A), moisture and rain 2C (now 2B), ten-day sequences 2D (now 2C) and review 2E (now 2D). Phases 3–6 keep their letters.
@@ -720,7 +720,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after second correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | **Complete · 27 December 2026** ([rules and results](docs/atmosphere/2c-clouds-and-sequences.md)) | Cloud layers, ten-day strips and low-tech HUD mockups |
-| [2D](#atmosphere-2d) | Antigravity | **Waiting** · owner decision on [rain frequency](docs/atmosphere/2c-clouds-and-sequences.md#three-real-places--27-december-2026) | Independent reading of the strips and Gate B recommendation |
+| [2D](#atmosphere-2d) | Antigravity | **Waiting** · the third 2B rain correction [missed its marks](docs/atmosphere/2b-rain-temperature.md#third-correction-results--27-december-2026--72e7194), owner to decide on a fourth | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
 
@@ -1367,3 +1367,10 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - Owner decision: the weather card goes at the top of the screen, because the bottom is crowded. The mockup now shows it at the top right. 5A must check it against the colonist bar, resource list and Learning Helper.
 - Added `cities_2c`. Singapore, Numazu and Beijing show rain on 66%, 71% and 47% of days against 47%, 29% and 18% in the records. No weather rule changed and the 2C marks are identical.
 - 2D waits for the owner's decision on a rain frequency correction in 2B.
+
+**2B third correction / missed, stopped / 27 December 2026 / Claude Code**
+
+- Owner decisions: the player must be able to move the weather card in the final version (5A). Numazu's winter was too wet, Singapore feels right, and Beijing's February should snow.
+- Registered in 72e7194 and run once: 72/81 site-years, all nine desert years failed. Clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
+- Rain days now fit Numazu and Beijing far better, but rain is too concentrated, worst at mountain edges. The rule is opt-in and stays off. Outputs are in `.local/atmosphere/2c/rain`.
+- Next: owner decides on the [proposed fourth correction](docs/atmosphere/2b-rain-temperature.md#third-correction-results--27-december-2026--72e7194). 2D waits. `main` is unpushed.

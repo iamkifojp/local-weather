@@ -239,3 +239,22 @@ cc0f87c4464169ab647715d0e7f4e33c04883cb38d712ee023e96fb14e4c1cdc  tools/atmosphe
 c7015da1816127f3834b6aca63609b3d5b3b3f1c6b26272b69d4f5678b699490  tools/atmosphere/cities_2c.py
 2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
 ```
+
+## Third correction results · 27 December 2026 · 72e7194
+
+**Missed: 72 of 81 site-years passed. All nine desert years failed.** Stopped for the owner, with no rerun. The rule stays off, so 2C's first run remains the accepted weather.
+
+- **Deserts lost their rain.** They had 0–5 wet hours a year. With each hour capped at 10% of the year's rain, there was no room for the yearly total, and four of the nine years stayed completely dry. The ten calibration cities included no desert, which is why this was not caught.
+- **Rain became too concentrated.** This was not a mark, but it matters as much. The total is fixed, so fewer wet hours make each one heavier. At the six mountain-edge sites the nine wettest days of three years now bring 83–93% of all rain (23–31% before). The largest day at Numazu rose from 174 to 389 mm, and at Beijing from 90 to 344 mm.
+
+Everything else passed: the other 72 site-years, 27 of 27 cloud sites and all five cloud marks. Front crossings and the earlier ledger reproduced.
+
+| Share of days with rain or snow, real → before → now | Dec–Feb | Mar–May | Jun–Aug | Sep–Nov |
+|---|---:|---:|---:|---:|
+| Singapore | 45 → 67 → 64% | 46 → 68 → 66% | 45 → 64 → 64% | 52 → 67 → 64% |
+| Numazu | 20 → 78 → 24% | 33 → 73 → 34% | 33 → 67 → 33% | 31 → 67 → 29% |
+| Beijing | 6 → 24 → 20% | 15 → 52 → 16% | 35 → 65 → 27% | 17 → 49 → 9% |
+
+In Beijing, 18 of 21 wet February hours are now snow (5 of 34 before). These cities were used to choose the values, so the table shows fit, not proof. Sapporo's summer became too wet (32% real, 76% now), and Halifax and Vladivostok are too dry in spring and autumn.
+
+**Proposed fourth correction, needs approval as an exception to the one-correction limit.** Keep the quiet spells and snow rule. Ease quiet spells in dry climates so deserts keep occasional showers. Spread each storm's rain over more hours and more evenly between storms, so a strong front no longer takes most of the year. Add desert cities and largest-day records to the calibration, and register a mark for rain concentration before scoring.
