@@ -68,3 +68,53 @@ python3 -B -m tools.atmosphere.run_1u
 ```
 
 Before registration `--check` passed on `11-dev`, and the Earth scoring was run with only the ERA5 and frozen rows printed. Outputs go to `.local/atmosphere/1u/`.
+
+## Results · 27 December 2026 · Claude Code
+
+**`FZ` fixes the jet and passes 9 of 10 marks. It misses NW Pacific steering.** Rules were committed at `541b9be` before scoring, and nothing was retuned.
+
+| Model | Marks | World within 45° | Tropics within 45° | Vector error | Misses |
+|---|---:|---:|---:|---:|---|
+| `frozen` | 4/10 | 82.8% | 67% | 10.17 m/s | 3, 4, 5, 7, 8, 10 |
+| `F` | 5/10 | 82% | 66% | 9.35 m/s | 3, 4, 6, 7, 10 |
+| **`FZ`** | **9/10** | **87%** | **76%** | **8.253 m/s** | 10 |
+| `FL` | 9/10 | 87% | 76% | 8.259 m/s | 10 |
+
+`FZ` and `FL` are almost tied. The registered tiebreak picks `FZ`, which is also simpler. Finding the warmest latitude separately for each longitude added nothing useful.
+
+### The jet
+
+Strongest winter average wind, northern winter / southern winter:
+
+| World | Frozen latitude | `FZ` latitude | `FZ` speed |
+|---|---:|---:|---:|
+| Earth (ERA5 31° / 29°, 38 / 38 m/s) | 36° / 66° | 36° / 36° | 40 / 34 m/s |
+| Three development worlds | 14° / 14° | 34° / 34° | 48–49 / 47 m/s |
+| Four reserved worlds | 14° / 14° | 34° / 34° | 49 / 49–50 m/s |
+
+All four reserved worlds pass marks 1–5. They helped reveal the fault, so this is not unseen confirmation. The strongest 250 hPa wind on any world and date fell from 71 to 56 m/s. Surface wind, 850 hPa wind and all pressures are exactly equal to the frozen model on all eight worlds, so the 1E results for those heights stand. `run_1e --check` still passes.
+
+### The miss: NW Pacific steering
+
+Even blend of 850 and 250 hPa over sea, 110–160°E and 5–25°N:
+
+| | Within 45° | Over 90° wrong (limit 25%) |
+|---|---:|---:|
+| Summer, frozen → `FZ` | 23% → 57% | 63% → **38%** |
+| Autumn, frozen → `FZ` | 35% → 62% | 49% → **29%** |
+
+The remaining error depends on latitude. At 5–15°N the average blend now points west as it should, with 20% of cells opposed in summer and at most 12% in autumn. At 20–25°N in summer it still points east everywhere (1.8 m/s, ERA5 1.8 m/s west). In autumn the same happens at 15–20°N. Typhoons steered this way would turn away from Asia too far south. The real summer high over Asia and the west Pacific is missing at this height.
+
+### What got worse
+
+- **Equatorial Pacific:** share over 90° wrong rose from 28% to 44%, and to 77% in northern winter. ERA5 has westerlies there, driven by the difference between the warm west and cool east Pacific. The overturning term gives easterlies at every longitude.
+- **Equatorial Atlantic:** 20% to 33%, and 87% in northern winter. Summer improved to 90% within 45°.
+- Winds at the equator are weak in both cases (about 4 m/s).
+
+Large gains elsewhere: Equatorial Indian Ocean 2% to 80% within 45°, Maritime Continent 6% to 75%, South China Sea 23% to 58%.
+
+## Recommendation
+
+**Freeze `FZ` as the 250 hPa wind and accept the steering miss.** 2A can use the upper wind for high cloud, except within about 8° of the equator over the Pacific and Atlantic. 2B can use it for lows and fronts. 3A should test its own steering before relying on an even blend, starting with more weight on 850 hPa, which alone agrees with ERA5 over 61% of the area in summer and 80% in autumn.
+
+**Limits.** The 12% share was fitted to Earth's average wind, so the Earth jet is not independent proof. Only the four sample dates were scored. Extra cost was not measured. No gameplay tests, not needed for offline work. A new unseen world would need a game launch and the owner's approval.

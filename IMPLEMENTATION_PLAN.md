@@ -147,7 +147,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-6c](#atmosphere-1t-6c) | Claude Code | 1T-6b | **Diagnosed, 26 December 2026** · [Findings](docs/atmosphere/1t6c-arabian-sea.md), misses carried into 1T-6d |
 | [1T-6d](#atmosphere-1t-6d) | Antigravity | 1T-6c | **Owner approved freeze, 27 December 2026** · [`SC+M2+I` 24/31, 14/14 inherited](docs/atmosphere/1t6d-shelter-drag-heating.md#results--26-december-2026--antigravity) ([accepted limitations](#freeze-1t6d)) |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6d and Codex + Claude read-only reviews | **Complete. Owner accepted the `parity-beta` miss, 27 December 2026** · [3 of 4 reserved worlds pass](docs/atmosphere/1e-confirmation.md#results--27-december-2026--claude-code), determinism passes, cost recorded |
-| [1U](#atmosphere-1u) | Claude Code | 1E | **Registered, 27 December 2026** · [250 hPa wind fix before Phase 2](docs/atmosphere/1u-upper-wind.md) |
+| [1U](#atmosphere-1u) | Claude Code | 1E | **Measured, freeze pending owner, 27 December 2026** · [`FZ` passes 9 of 10](docs/atmosphere/1u-upper-wind.md#results--27-december-2026--claude-code) |
 
 #### Working agreement and evidence
 
@@ -609,6 +609,8 @@ Measure cold preparation, warmed sample cost, memory, allocations and batch cost
 #### 1U · Claude Code · Upper wind fix
 
 **Scope.** Correct only the 250 hPa wind, as a last step after the frozen model. Surface and 850 hPa results must stay exactly equal. Rules and marks are in the [stage document](docs/atmosphere/1u-upper-wind.md). The owner gave this stage to the session that measured 1E, so it stays with Claude Code. **Phase gate:** the 1E miss is accepted and nothing else is open.
+
+**Result · 27 December 2026.** `FZ` (flatter tropical temperature aloft plus overturning) moves the jet from 14° to 34° on all seven generated worlds and raises 250 hPa agreement on Earth from 82.8% to 87%. Lower heights are exactly unchanged. It misses NW Pacific steering (38% of summer area over 90° wrong, limit 25%) and worsens the Equatorial Pacific and Atlantic. Recommend freezing it and testing steering in 3A.
 
 **Exit.** Report every candidate, recommend one, and stop for the owner to approve the new freeze before Phase 2 planning. No game launch.
 
@@ -1076,6 +1078,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - The plan named the 1P ocean measure. Scored on the later 1R-5b rule, chosen before opening the worlds. Both are reported and both miss on `parity-beta`.
 - The 250 hPa jet sits in the tropics on every generated world. Recommend fixing it before 2A. No gameplay tests, not needed for offline work. The reserved family is no longer unseen.
 - Next is the owner's Gate A decision. Do not plan Phase 2 in detail before it.
+
+**1U / measured, freeze pending owner · 27 December 2026 / Claude Code**
+
+- Owner accepted the 1E miss and asked for the 250 hPa fix first. Registered at `541b9be`, scored once ([evidence](docs/atmosphere/1u-upper-wind.md)).
+- Recommend `FZ`. Apply `upper_1u.apply(grid, state, OPTIONS["FZ"])` after the frozen `SC+M2+I`. It changes only the 250 hPa wind. Do not feed it back into pressure, since high-ground surface wind reads that.
+- Open: the NW Pacific steering miss, for the owner to accept or not. Then plan Phase 2, starting with 2A.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

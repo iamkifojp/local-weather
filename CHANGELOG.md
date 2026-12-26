@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · [1U](docs/atmosphere/1u-upper-wind.md) corrected the 250 hPa wind. The jet moves from 14° to 34° latitude on every generated world, and Earth agreement rises from 82.8% to 87%. Surface and 850 hPa winds are unchanged. NW Pacific storm steering still misses its mark. Awaiting the owner's freeze. No gameplay changes.
+
 - 27 December 2026 · [1E](docs/atmosphere/1e-confirmation.md) tested the frozen wind model on the reserved worlds. Three of four pass. `parity-beta` misses the 850 hPa ocean belt mark (12.30° against 10°). Results repeat exactly, and tile order, world switching and year wrap pass. Preparing a world takes 211 ms in Python and a landing query 0.044 ms. The strongest upper winds sit too close to the equator on every generated world and need a fix. Mountain-edge winds improved. Awaiting the owner at Gate A. No model or gameplay changes.
 
 - 27 December 2026 · Owner [froze SC+M2+I for 1E](IMPLEMENTATION_PLAN.md#freeze-1t6d) with seven accepted misses. Codex verified saved code and output hashes and reviewed regional results. Added [later wind reviews](IMPLEMENTATION_PLAN.md#circulation-reviews) and prepared the Claude Code handoff. Reserved worlds remain sealed until 1E. No model or gameplay changes.
