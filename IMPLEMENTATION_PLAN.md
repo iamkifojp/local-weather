@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **[Phase 2 plan](#atmosphere-phase-2) awaits owner approval before 2A.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **[Phase 2](#atmosphere-phase-2) approved with moderate pacing. [2A](#atmosphere-2a) is ready for Antigravity.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -707,7 +707,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 <a id="atmosphere-phase-2"></a>
 ### Phase 2 · Everyday weather over ten days
 
-**Proposed 27 December 2026 · Codex · Awaiting owner approval.** The [roadmap](#atmosphere-roadmap) sets the scope. The timings, methods and pass marks below are proposals. Approval starts only the offline sequence. At Gate B the owner decides whether the weather is worth trying in one colony.
+**Owner decision · 27 December 2026.** Approved the offline 2A–2D plan with **moderate pacing** under the [Planetsmith-only roadmap](#atmosphere-roadmap). At Gate B the owner decides whether the weather is worth trying in one colony.
 
 **Entry check through `beed305`.** No open items found. Checked the archived releases, §5 and §9 decisions, tags through `v1.1.0`, runtime diff since that tag (preview only), Phase 1 tools and evidence, and the preceding assumptions diff. No open GitHub issues or PRs returned. No combined statuses or push runs listed at `origin/main` (`30dc28f`). The 86 local commits have no remote verification.
 
@@ -715,19 +715,19 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 
 | Stage | Default turn | Starts after | Output for the next turn |
 |---|---|---|---|
-| [2A](#atmosphere-2a) | Antigravity | Owner approves plan and pace | Fixed sites and clock, moving systems, crossing records |
+| [2A](#atmosphere-2a) | Antigravity | **Ready** · plan and moderate pace approved | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | Reviewed 2A and verified annual rain input | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | Reviewed 2B | Cloud layers, ten-day strips and low-tech HUD mockups |
 | [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
 
-Choose a pace with this plan. These are illustrative crossings at one midlatitude site during ten game days. A passage lasts from the first local change to clearing. A travelling system can live 3–8 days and affect many sites.
+The owner chose moderate pacing. These are illustrative crossings at one midlatitude site during ten game days. A passage lasts from the first local change to clearing. A travelling system can live 3–8 days and affect many sites.
 
 | Pace | Example arrival days | Typical local passage | Median interval target |
 |---|---|---|---|
 | Quiet | 2, 8 | 18–30 hours | 5–7 days |
-| **Moderate · recommended** | 1, 5, 9 | 12–24 hours | 3–5 days |
+| **Moderate · approved** | 1, 5, 9 | 12–24 hours | 3–5 days |
 | Busy | 1, 3, 5, 7, 9 | 8–16 hours | 1.5–2.5 days |
 
 Moderate leaves room to notice the approach, watch a front pass overnight and spend several days between systems. Measure intervals over whole years. Never schedule a quota per strip.
@@ -1263,6 +1263,13 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Recommend moderate pacing. The full TSV lacks annual mm. Identify a matching source in 2A before scoring 2B. Planetsmith remains required.
 - `git diff --check` and local Phase 2 link check passed. Documentation only. No model run, build, regression or game launch.
 - Stop for owner approval of plan and pace. Then Antigravity reviews this diff, checks the gate and registers the 2A sites and comparisons before scoring.
+
+**Phase 2 approved · 2A ready for Antigravity · 27 December 2026 · Codex**
+
+- Owner approved [2A–2D](#atmosphere-phase-2) with moderate pacing. Target a median passage of 12–24 game hours and a median interval of 3–5 days at 35–60° absolute latitude. The example days are illustrative.
+- Gate clear through `2b86378`. No open PRs. Accepted exceptions stand, including steering carried to 3A. Only `IMPLEMENTATION_PLAN.md` changed. `git diff --check` passed. No model or game checks for this documentation change.
+- **Antigravity takes [2A](#atmosphere-2a).** Start with `git status -sb`, review `git diff beed305..HEAD -- IMPLEMENTATION_PLAN.md` against the roadmap and recheck the gate. Mark 2A active and list files in scope.
+- Lock the nine sites, controls and transport comparisons before scoring. Keep `SC+M2+I` and `FZ` frozen. Identify the annual rainfall source for 2B. Stay offline and keep Planetsmith required.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
