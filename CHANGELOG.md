@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 26 December 2026 · [1T-6 diagnosis](docs/atmosphere/1t6-equator-monsoon.md) found that winds near the equator and in the spring and autumn monsoon seas have been wrong since 1A. 1E is on hold for the fix. No model or gameplay changes.
+
 - 26 December 2026 · [1T-5](docs/atmosphere/1t5-ice-sheets.md) added cold air draining off ice sheets. Surface wind within 45° of ERA5 rose from 42% to 87% in Antarctica and 12% to 63% in the Greenland region. All 14 inherited checks pass. The owner approved the [final freeze](IMPLEMENTATION_PLAN.md#final-1e-freeze) for 1E after Codex verified the saved evidence and recorded the regional mask and frozen summit limitations. No gameplay changes.
 
 - 26 December 2026 · [Claude Code reviewed 1T-4](docs/atmosphere/1t4-mountain-wind.md#claude-review) and agrees with Codex: keep the tentative freeze, no further tuning. Added a reproducible check showing the gain is mainly on very high ground in the Himalaya and Rockies. Final owner confirmation is pending before 1E. No gameplay or model changes.

@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) was reviewed by Antigravity. [1T-4](#atmosphere-1t-4) separated high-ground pressure from drag and verified land-only `p3d_1000_2500_e5` (14/14 inherited checks, automatic selection criteria missed). The owner accepted the 1T-4 misses and approved the [final freeze](#final-1e-freeze) after the [1T-5](#atmosphere-1t-5) review. [1E](#atmosphere-1e) is ready for Claude Code.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) was reviewed by Antigravity. [1T-4](#atmosphere-1t-4) separated high-ground pressure from drag and verified land-only `p3d_1000_2500_e5` (14/14 inherited checks, automatic selection criteria missed). The owner accepted the 1T-4 misses and approved the [final freeze](#final-1e-freeze) after the [1T-5](#atmosphere-1t-5) review, then reopened it for [1T-6](#atmosphere-1t-6), equatorial wind and monsoon timing. [1E](#atmosphere-1e) is on hold.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -142,7 +142,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-3](#atmosphere-1t-3) | Claude Code | 1T-2 | **Reviewed and complete, 26 December 2026** · [error narrowed to the broad wind, no candidate passed every check](docs/atmosphere/1t3-mountain-edges.md#results--26-december-2026) |
 | [1T-4](#atmosphere-1t-4) | Antigravity | 1T-3 | **Reviewed and complete, 26 December 2026** · [`p3d_1000_2500_e5` retained, misses accepted, both reviews complete](docs/atmosphere/1t4-mountain-wind.md#owner-decision--26-december-2026) |
 | [1T-5](#atmosphere-1t-5) | Claude Code | 1T-4 | **[Final freeze approved](#final-1e-freeze), 26 December 2026** · Codex review complete · [`seasonal_with_mountain` passed every mark](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) |
-| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5 and Codex + Claude read-only reviews | **Ready for Claude Code** · confirmation and cost only |
+| [1T-6](#atmosphere-1t-6) | Claude Code | 1T-5 | **Diagnosed, fix not started, 26 December 2026** · [equator and monsoon timing](docs/atmosphere/1t6-equator-monsoon.md) |
+| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6 and Codex + Claude read-only reviews | **On hold for 1T-6** · confirmation and cost only (`parity-beta*` sealed) |
 
 #### Working agreement and evidence
 
@@ -513,7 +514,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 **Result · 26 December 2026.** [`seasonal_with_mountain`](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) passed every mark and all 14 inherited checks. Surface wind within 45° rose from 42% to 87% in Antarctica and 12% to 63% in the Greenland region. Blizzards carry to Phases 2 and 4.
 
 <a id="final-1e-freeze"></a>
-**Final freeze · owner approved · 26 December 2026.** Use `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain` as scored at `cf448e4`. Pass the O3 state to [`ice_1t5.apply`](tools/atmosphere/ice_1t5.py#L45) with `OPTIONS[3]`. It applies e5 internally. Keep 1T deflection and shelter off, omit upstream blocking and leave local modifiers to 4B. The owner-approved 1P exceptions and 1T-4 misses stand.
+**Final freeze · owner approved, then reopened for [1T-6](#atmosphere-1t-6) · 26 December 2026.** Baseline for 1T-6: `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain` as scored at `cf448e4`. Pass the O3 state to [`ice_1t5.apply`](tools/atmosphere/ice_1t5.py#L45) with `OPTIONS[3]`. It applies e5 internally. Keep 1T deflection and shelter off, omit upstream blocking and leave local modifiers to 4B. The owner-approved 1P exceptions and 1T-4 misses stand.
 
 **Codex review · 26 December 2026.** Reviewed `git diff 75ed106..70fc3f9` and verified the input, code and output hashes against `.local/atmosphere/1t5/manifest.json`. The saved scores support the registered choice at the existing caps. Drainage has the correct downhill sign and pressure units. It uses O3 drag while e5 uses its adjusted drag for the background wind. All four observed-temperature dates use the fixed seasonal ice mask. No blocking defect found.
 
@@ -522,10 +523,19 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 1. **Greenland region.** The [127-cell land mask](tools/atmosphere/run_1t5.py#L109) includes parts of Arctic Canada and Iceland. Report 63% as a regional score. Accuracy on Greenland alone remains unknown.
 2. **Frozen summits.** On `11-dev`, `earth30` and `earth40`, respectively, 77, 55 and 62 cells equatorward of 60° have ice weight above 0.5. These summits account for each world's strongest seasonal wind on ice (8.41, 8.20 and 8.08 m/s). The read-only calculation included all positive ice weights and found no speed above 15 m/s. Earth's five cells in that latitude band with any ice weight are mostly water and below 712 m. Neither they nor the reserved worlds validate summit wind strength. Check for double counting when adding local drainage in 4B and review strength across worlds in 6C.
 
+<a id="atmosphere-1t-6"></a>
+#### 1T-6 · Claude Code · Equator and monsoon timing
+
+**Owner direction · 26 December 2026.** Hold 1E. The equatorial wind error must be fixed, and winds blowing opposite to ERA5 are serious.
+
+**Diagnosis.** [No model change](docs/atmosphere/1t6-equator-monsoon.md). Spring and autumn over the Bay of Bengal and Arabian Sea were wrong from 1A onward and no mark tested them. The summer trough is too short. Near the equator the seasonal pressure pushes too hard across it, and the wind equation lacks an easterly push.
+
+**Next.** Register general rules for momentum carry-over near the equator and a longer monsoon season. Score each alone, then together. Rank the whole planet by region and season before asking for a new freeze.
+
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
 
-**Ready for Claude Code · 26 December 2026.** Both 1T-4 reviews and the 1T-5 review are complete. The owner approved the [combined freeze](#final-1e-freeze). Open `parity-beta*` only for 1E confirmation. Gate A still requires owner review.
+**On hold · 26 December 2026.** The owner reopened the [combined freeze](#final-1e-freeze) for [1T-6](#atmosphere-1t-6). Keep `parity-beta*` sealed until a new freeze is approved, then open it only for 1E confirmation. Gate A still requires owner review.
 
 Compare the original and frozen candidate on the reserved full `parity-beta` family, reporting variants as related cases. Apply the predeclared 1D confirmation criteria with the owner-approved 1P annual and open-ocean belt measure. Report per-date full-world differences separately. Do not tune on confirmation results. Check repeated queries, reversed tile order, switching worlds and seasonal wrap. Compare numeric outputs within declared tolerances and isolate any differences.
 
@@ -939,6 +949,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Review `git diff 75ed106..HEAD` against the [frozen configuration and limitations](#final-1e-freeze). No model or runtime changes since scoring.
 - Verified the manifest, observed-temperature masks and development-world ice maxima. No Earth rescore or game tests for this offline review. Reserved worlds remain untouched.
 - Start [1E](#atmosphere-1e) with the original and frozen candidates. Report confirmation, determinism and costs without tuning. Stop at Gate A for owner review.
+
+**1T-6 / diagnosis complete, 1E on hold · 26 December 2026 / Claude Code**
+- Checked the Codex 1T-5 review. No blocking defect. On Greenland alone, by an approximate coastline, direction within 45° is 64% and mean speed 2.3 against 3.7 m/s. The strongest seasonal winds on polar ice are 5.6–6.4 m/s. The 8 m/s values are frozen summits near 54°.
+- Ranked the planet by region and season, then [diagnosed](docs/atmosphere/1t6-equator-monsoon.md) the equator and monsoon timing. Added `diagnose_1t6.py`. No model change, game launch or reserved world.
+- Register the fix before scoring it.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
