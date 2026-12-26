@@ -3,7 +3,7 @@
 import numpy as np
 
 from . import audit_2a as a, systems_2a as f
-from .weather_2b import fetch, sea_states, unit
+from .weather_2b import fetch, sea_states, sea_weights, unit
 
 
 def prepare(grid, seed):
@@ -13,7 +13,7 @@ def prepare(grid, seed):
     return f.BackgroundAtmosphere(seed, grid, states), sea_states(grid, states, anomalies)
 
 
-def diagnose(name, bg, seas, points, obs=None):
+def diagnose(name, bg, seas, points, obs=None, interpolate=False):
     grid = bg.grid
     lat = grid.lat_centers[:, None]
     trade = []
@@ -36,7 +36,12 @@ def diagnose(name, bg, seas, points, obs=None):
         dx = (sample(x+2.5,y)['p_low']-sample(x-2.5,y)['p_low'])/(5*np.cos(np.radians(y)))
         dy = (sample(x,y+2.5)['p_low']-sample(x,y-2.5)['p_low'])/5
         i, j = int((y+90)/bg.grid_deg), int((x+180)%360/bg.grid_deg)
-        q, _, ocean, _, loss = fetch(grid, seas, x, y, grid.land_elev_m[i,j], u, v, days)
+        q, _, ocean, _, loss = fetch(grid, seas, x, y, grid.land_elev_m[i,j], u, v, days, interpolate)
+        if interpolate:
+            k0, k1, w = sea_weights(days)
+            local = seas[k0,i,j]*(1-w) + seas[k1,i,j]*w
+        else:
+            local = seas[((days+2.5)//15).astype(int)%4,i,j]
         flux = q*(.45+.55*unit(speed/9))*(1-.65*loss)
         for k in range(60):
             ref = None
@@ -47,19 +52,20 @@ def diagnose(name, bg, seas, points, obs=None):
                               speed_ms=speed[k], north_ms=v[k]*f.S_LOW, east_ms=u[k]*f.S_LOW,
                               wind_from=f.vec_to_bearing_from_scalar(u[k], v[k], bg.calm_threshold),
                               reference_from=ref, ocean=ocean[k], source=q[k], ridge=loss[k],
-                              flux=flux[k], local_sea_c=seas[int((k+2.5)//15)%4,i,j]
+                              flux=flux[k], local_sea_c=local[k]
                               if grid.ocean_frac[i,j]>.5 else None))
     return daily, trade
 
 
-def earth():
+def earth(interpolate=False):
     data, cache, _ = a.p.load_verified_1b_cache()
     ref = a.p.load_reference()
     grid, _, _ = a.p.build_earth_inputs(data, cache, ref)
     points = [('equatorial', 65, 0), ('Arabian', 65, 13), ('Bengal', 89, 15),
               ('south India', 77, 12), ('central India', 78, 21), ('north India', 79, 27),
               ('Timor Sea', 127, -10), ('north Australia', 132, -14), ('interior Australia', 133, -23)]
-    return diagnose('Earth', *prepare(grid, 0), points, a.p.reference_fields(ref, grid))
+    return diagnose('Earth', *prepare(grid, 0), points, a.p.reference_fields(ref, grid),
+                    interpolate)
 
 
 def slope(world, site, rows, cols):

@@ -36,7 +36,13 @@ def disturbance(day, lon, lat):
     return .5+.3*np.sin(TAU*(day/3.7-lon/90))+.2*np.sin(TAU*(day/2.15+lat/73))
 
 
-def fetch(grid, seas, lon, lat, z, u, v, day):
+def sea_weights(day):
+    """2A's cyclic seasonal bracket for an array of days: two sample indices and a weight."""
+    i0, i1, w = np.array([fronts._cyclic_bracket(d) for d in np.atleast_1d(day)]).T
+    return i0.astype(int), i1.astype(int), w
+
+
+def fetch(grid, seas, lon, lat, z, u, v, day, interpolate=False):
     """Six steps against local lower flow. Integrate back from the farthest point.
 
     Returns supply before relief and the ridge loss still felt at the site, so that
@@ -52,9 +58,11 @@ def fetch(grid, seas, lon, lat, z, u, v, day):
     i = np.clip(((y + 90) / grid.config.grid_deg).astype(int), 0, len(grid.lat_centers)-1)
     sea = grid.ocean_frac[i, j] * moving
     heights = grid.land_elev_m[i, j] * grid.land_frac[i, j]
-    # Provisional nearest knot. 2C replaces this lookup with cyclic interpolation.
-    knot = ((day - 5 + 7.5) // 15).astype(int) % 4
-    temp = seas[knot, i, j]
+    if interpolate:
+        k0, k1, w = sea_weights(day)
+        temp = seas[k0, i, j]*(1-w) + seas[k1, i, j]*w
+    else:  # 2B's nearest sample date, kept so its saved passes reproduce
+        temp = seas[((day - 5 + 7.5) // 15).astype(int) % 4, i, j]
     source = .35 + .65 * unit((temp + 5) / 35)
     climb = unit((heights-z)/1800) * moving
     q = np.zeros_like(speed)          # without relief
@@ -110,7 +118,7 @@ def allocate(raw, budget):
     return mm.ravel(), scales
 
 
-def weather(world, bg, systems, seas, site):
+def weather(world, bg, systems, seas, site, interpolate=False):
     idx, = np.flatnonzero(world.tile_ids == site['tile_id'])
     lon, lat = world.lon_deg[idx], world.lat_deg[idx]
     rows = fronts.evaluate_site_series(bg, systems, lon, lat, HOURS)
@@ -128,7 +136,7 @@ def weather(world, bg, systems, seas, site):
     speed = field('total_low_ms')
     moving = np.hypot(u, v) >= bg.calm_threshold
     z = world.elevation_m[idx]
-    supply, heights, ocean, _, ridge = fetch(bg.grid, seas, lon, lat, z, u, v, day)
+    supply, heights, ocean, _, ridge = fetch(bg.grid, seas, lon, lat, z, u, v, day, interpolate)
     upslope = unit((z-heights[0])/1200) * moving
     humid = unit(world.aridity_moisture[idx]/1.2)
     inland = world.continentality[idx]
