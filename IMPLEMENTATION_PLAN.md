@@ -716,7 +716,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | Stage | Default turn | Starts after | Output for the next turn |
 |---|---|---|---|
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
-| [2B](#atmosphere-2b) | Codex | **Active** (2A replay passed, rainfall export first, tools and docs under atmosphere) | Moisture, temperature and timed precipitation at each site |
+| [2B](#atmosphere-2b) | Codex | **Paused** ([Pass 1](docs/atmosphere/2b-rain-temperature.md), two concentration misses) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | Reviewed 2B | Cloud layers, ten-day strips and low-tech HUD mockups |
 | [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
 
@@ -1303,3 +1303,9 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - Reviewed cf9c18b..9b745d9 and Pass 2 results. Owner approved closing replay gap before 2B. No open PRs or listed CI runs.
 - Extended run_2a.py verification only. `python3 -B -m tools.atmosphere.run_2a --check` passed on blend_bounded, 11-dev coast days [15,65), 111 systems and four events. Cold and world-switch identical, shuffled crossing times within 1.3e-10 h, seam 0.0079 hPa. Log in .local/atmosphere/2a/review.log.
 - No rescoring or gameplay tests. Earlier skips and accepted limitations stand. Begin 2B with one isolated raw calibration export.
+
+**2B first pass paused · 27 December 2026 · Codex**
+
+- [Registration and results](docs/atmosphere/2b-rain-temperature.md) at b2d9f88. One windowed raw export pickle-0lwshsvd. Empty-content message for Pickle-only probe. All 1,771,476 tiles matched. New level 3 timing input is monsoon strength.
+- `python3 -B -m tools.atmosphere.budget_2b` and `python3 -B -m tools.atmosphere.run_2b`. Replay, budgets, seasonal temperature and timing passed. Year 1 desert peaks reached 11.72% and 23.39% of annual mm in one hour. 79/81 overall. Frequent tropical rain remains a concern.
+- No changes to 1.1.0, no gameplay tests or retuning. Preserve .local/atmosphere/2b/pass1. Await owner decision on one bounded allocation correction before 2C.

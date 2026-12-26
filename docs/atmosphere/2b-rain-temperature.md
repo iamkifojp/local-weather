@@ -32,3 +32,65 @@ e7ca77334ba4d6ccc857c5fc62ef12a5349014c6aee7ffe95429cd26aea1d2c5  tools/atmosphe
 - Scale annual weight once, zero exact, positive without eligible hours fails. Require error ≤1%, no hour over 100 mm or 10% of annual supply (design guardrails for a compressed year). Dry means zero. Compare each desert with its world's tropical moist site by wet hours each year. Both locked monsoon controls must exceed 50% raw and scaled in local warm half, NH [5,35), SH complement. Report 10% and 90% accumulation dates from local summer-centred years, wrapping within each scored year, and longest in-year dry run in hours.
 - Daily solar range 3–26°C, maximum 15 local, modulated by latitude, season, continentality, aridity, moisture, lift and speed. Front transitions span four hours with 14 h relaxation, combined air effect limited to ±6°C. Rain cooling up to 3°C. Remove a continuous piecewise linear baseline fitted to each 15-day mean. Require ≤0.1°C drift each block. Snow at or below 0°C, rain above, using the same corrected temperature. No inferred cloud layers.
 - Diagnostic masks in trace_2b.py. Compare days 5/20/35/50, ocean fraction >0.5 at 10–25° for trades. Earth uses verified 1B inputs and cached seasonal ERA5 winds only. Daily flux and migration are model proxies. No daily observational claims. First miss goes to owner before any correction.
+
+## First pass · b2d9f88 · stopped for owner review
+
+The registered command completed in 26.44 s. **79 of 81 site-years passed.** No corrections or retries. The two misses are concentration failures in year 1. Both peaks came from fronts. A single multiplier preserved a disproportionate share of the year's raw weight in one hour.
+
+| World | Tile | Hour | Wet hours | Annual mm | Peak mm | Annual share | Scale |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 11-dev | 453134 | 251 | 48 | 91.72 | 10.75 | 11.72% | 408.37 |
+| 11-dev-earth40 | 492212 | 241 | 46 | 112.35 | 26.27 | 23.39% | 492.29 |
+
+All budgets matched within 9.1e-13 mm, with no unallocated site or newly wet hour. No natural zero budget occurred. Synthetic zero stayed zero. All seasonal means stayed within 1.5e-15°C by construction. Exact cold and world-switch replay and shuffled tolerance checks passed on the coast. The model uses a full three-year window for centring. Independent short-window temperature queries remain unverified. No live gameplay, map simulation, cloud model or full regression run.
+
+### What the daily range looks like
+
+Mean of local-day maximum minus minimum for the 179 complete local days in each 11-dev ledger, grouped by local noon season. Includes fronts and rain cooling. These are model outputs, without observational calibration.
+
+| Tile | Cold half °C | Warm half °C |
+|---|---:|---:|
+| Coast 452264 | 10.2 | 13.2 |
+| Interior 22264 | 11.7 | 15.2 |
+| Desert 453134 | 19.1 | 23.0 |
+| Tropical 576049 | 5.1 | 4.1 |
+
+A wetter summer can suppress daytime warming enough to narrow the range. A wet day can still have a wider range than a dry winter day. The provisional moisture and lift terms do not model actual cloud cover.
+
+### Rain timing
+
+Raw and final hours, dry spells and accumulation dates agree in all 81 cases. Each entry gives years 1, 2 and 3. Warm shares are rounded percentages for both series. A smaller retreat date than onset crosses day zero.
+
+| World | Control | Warm % | Wet h | Longest dry h | Onset day | Retreat day |
+|---|---|---|---|---|---|---|
+| 11-dev | N | 75/77/76 | 1004/1032/1016 | 17/16/16 | 2.7/3.3/3.3 | 36.3/35.4/35.4 |
+| 11-dev | S | 85/85/84 | 1164/1163/1185 | 16/17/15 | 37.0/36.3/36.0 | 2.9/2.7/2.7 |
+| earth30 | N | 70/66/66 | 1064/1069/1070 | 16/15/16 | 59.3/58.3/59.3 | 39.3/41.3/41.3 |
+| earth30 | S | 78/79/77 | 1158/1112/1114 | 19/17/19 | 32.9/32.1/33.5 | 3.2/2.1/4.0 |
+| earth40 | N | 78/79/78 | 1066/1078/1062 | 16/16/16 | 3.3/4.8/4.3 | 35.3/35.2/35.1 |
+| earth40 | S | 78/79/77 | 1076/1034/1040 | 51/64/40 | 33.1/33.5/33.9 | 5.6/2.2/4.2 |
+
+The warm half reverses as required. Seasonal totals conceal persistent drizzle risk. Five monsoon sites never went 20 consecutive hours dry within any scored year. Both earth variants recorded rain on all 180 calendar days at the island, with convection dominant for 1,823 wet hours on earth30. The daytime instability term can trigger even with modest forcing. Desert wet hours per year averaged 39/102/49 versus 944/828/986 at the tropical controls, passing all nine pairs.
+
+| First qualifying front | Absolute h | 850 from | Moisture | Lift | Air °C | Cooling °C | Temperature °C | Phase | mm |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| earth40 slope | 79 | 299° | .61 | .80 | +.66 | −1.76 | −7.84 | snow | 2.57 |
+| 11-dev coast | 3748 | 278° | .30 | .36 | +2.00 | 0 | 8.29 | none | 0 |
+
+Over ±2 hours the wet crossing cooled from −4.22 to −10.12°C and the dry one from 14.33 to 4.05°C. The dry crossing remained below the moisture and lift threshold.
+
+### Flow and exposure
+
+Daily transects use the model's lower-level pressure and wind. Flux is a dimensionless imported moisture proxy before local recycling. On Earth the day 20 equatorial wind comes from 153° versus 238° in the nearest ERA5 cell, a directional error despite high flux (.84). Arabian Sea and Bengal gradients of .46 and .65 hPa/degree drive 9.79 and 12.23 m/s from 251° and 255°, versus 266° and 246° observed. Day 50 reverses to 74° and 76° with speeds of 6.27 and 4.59 m/s. Arabian and Bengal sea estimates move from 26.1/24.5°C to 19.4/18.8°C.
+
+- South, central and north India day 20 flux falls from 1.00 to .62 to zero. Central India reaches .5 on day 13 and drops below on day 26. At 27°N the weak 0.92 m/s northwesterly and bounded fetch miss the ocean. This is a supply limit, with the model bearing within 14° of the reference.
+- Day 50 Timor Sea flux .69 reaches .60 in northern Australia and zero in the interior. Northern Australia crosses .5 on day 45 and falls below on day 55. Its wind is from 288° versus 190° observed. The interior's day 20 wind is also reversed. These are model transport windows, without observed daily rain onset data.
+- Along 11-dev's northern transect the .5 supply contour reaches 8° on day 20 and only the equator on day 50. In the south it reaches 16° on day 50. At the earth30 northern control and both earth variant southern controls, imported supply is higher in the cold half at the two solstices. The seasonal surge and recycling terms can overcome that signal. Passing the rainfall test alone cannot verify rain-belt migration.
+- Winter ocean 850 p95 in m/s (N/S) is 8.21/7.91 on Earth versus 8.70/8.02 in ERA5, 4.26/5.34 on 11-dev, 6.72/6.56 on earth30 and 6.35/6.02 on earth40. The strongest generated northern winter cell reaches 10.16 on earth30.
+- Leave the directional preference off. Across earth30 ridge 499884, the wetter side receives only 14.0% of raw weight in flow toward the ridge, rising to 14.1% with preference. The other side receives 95.0%. There were 792 and 1,121 conflicting wet hours. Neither wet hours nor dry crossings changed. The mirrored mask lacked qualifying far-side land at tile 498828 on 11-dev and earth40. The opposite sites yielded 686 and 766 conflicts. No independent exposure validation is claimed.
+
+### Evidence and decision
+
+Ignored .local/atmosphere/2b/pass1 holds manifest.json, audit.csv, 27 hourly CSVs (116,640 rows), nine windows per fixed interval, supplements, crossings.csv, wet.csv, dry.csv, trade.csv, slopes.csv and flow.csv. Keep these intact.
+
+Proposed single correction, subject to approval. Cap each hour at the registered smaller of 100 mm and 10% of budget and redistribute excess proportionally among the remaining eligible hours until stable. Fail if capacity is insufficient. Keep every raw weight and dry hour fixed. Report timing after redistribution and recheck the same marks. Persistent rain frequency remains a separate limitation for owner review.
