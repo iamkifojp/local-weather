@@ -181,3 +181,31 @@ Inspected `11-dev_coast_d15_25.png`, `11-dev_coast_d55_65.png`, `11-dev_paired_t
 3. Fix the minor label clipping/padding in `render_2a.py`.
 
 All saved outputs and SHA-256 hashes are recorded in `.local/atmosphere/2a/manifest.json`.
+
+---
+
+## Pass 2 Correction · Pre-Registration (Owner-Approved Single Round, 27 December 2026)
+
+Pass 1 outputs under `.local/atmosphere/2a/` remain untouched. Pass 2 writes to `.local/atmosphere/2a/pass2/`, reusing the identical locked sites (`.local/atmosphere/2a/pre_registration/locked_sites.json`), frozen Phase 1 wind model (`SC+M2+I + FZ`), and exit marks.
+
+### Changes from Pass 1
+
+1. **Equatorward front geometry & perpendicular normals (`systems_2a.py`):**
+   - `WF_RAY_ANGLE_DEG`: `-20° → +30°`, `WF_NORMAL_ANGLE_DEG`: `-20° → -60°` (`ray - 90°`), `WF_LENGTH_FRAC`: `0.85 → 0.90`.
+   - `CF_RAY_ANGLE_DEG`: `-125° → +125°`, `CF_NORMAL_ANGLE_DEG`: `-35° → +35°` (`ray - 90°`), `CF_LENGTH_FRAC`: `1.00`.
+   - Exact checks: `r · n = 0`, `r · E_hat > 0` (equatorward in both NH and SH), `n · T_hat > 0` (pointing ahead of motion).
+   - Added `warm_front_hour` and `cold_front_hour` to `CrossingRecord` (keeping single passage record per system so intervals are not double-counted).
+2. **Pacing nudge for `blend_bounded` (`systems_2a.py`):**
+   - `P_BIRTH_BASE`: `0.028 → 0.023` (keeps `K_STEER = 0.11`, `SCALE_LOW = 1.55`, `SCALE_UPP = 0.36`, `V_MAX = 1.60` unchanged so durations remain ~15–17 h while lifting `blend_bounded` median interval on `11-dev-earth30` into `[72, 120] h`).
+3. **Render & paired-frontal tracking improvements (`render_2a.py`, `run_2a.py`):**
+   - Right-aligned y-axis tick labels with wider left margin (`ml = 104`), smart bar-tag placement outside narrow bars, `(WF+CF)` dual-front ticks & dashed lines on strips, wider paired-track canvas (`1080 × 650`) with 3-line footer.
+   - Runner supports `--round pass2`, prefers a **shared frontal Low crossing** for `paired_info`, and logs `shared_frontal_pairs_found` plus both WF/CF hours at both sites.
+
+### Pre-Scoring Checks (Passed)
+
+- `python3 -B -m unittest -v tools/atmosphere/test_2a.py` — **8/8 OK** (0.025 s), covering NH & SH dual-front warm-then-cold ordering and paired downstream order.
+- `python3 -B -m tools.atmosphere.run_2a --check` — **PASSED** (`prep=1.00s`, `systems=42`, `shuf_xyz=1.76e-11`, `shuf_p=1.27e-11`, `shuf_u=1.01e-12`, `year_wrap_dp=0.0079 hPa`).
+
+```bash
+python3 -B -m tools.atmosphere.run_2a --round pass2
+```

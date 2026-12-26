@@ -159,6 +159,7 @@ def _score_arm(
     shared_ids = sorted(set(map_c.keys()) & set(map_i.keys()), key=lambda sid: map_c[sid].crossing_hour)
     paired_info: dict[str, Any] | None = None
     paired_pass = False
+    shared_frontal_pairs = 0
     for sid in shared_ids:
         rc, ri = map_c[sid], map_i[sid]
         if ri.crossing_hour > rc.crossing_hour:
@@ -168,21 +169,34 @@ def _score_arm(
             ec = abs(rc.crossing_hour - ic)
             ei = abs(ri.crossing_hour - ii)
             ok = (ec <= PAIRED_INTERP_TOL_H) and (ei <= PAIRED_INTERP_TOL_H)
-            if paired_info is None or (ok and not paired_pass):
-                paired_info = dict(
-                    system=sy,
-                    cr_coast=rc,
-                    cr_int=ri,
-                    indep_coast_h=ic,
-                    indep_int_h=ii,
-                    err_coast_h=ec,
-                    err_int_h=ei,
-                    lag_h=ri.crossing_hour - rc.crossing_hour,
-                    passed=ok,
-                )
+            is_frontal_pair = (
+                sy.kind == "low"
+                and rc.front_kind is not None
+                and ri.front_kind is not None
+            )
+            if is_frontal_pair and ok:
+                shared_frontal_pairs += 1
+            cand = dict(
+                system=sy,
+                cr_coast=rc,
+                cr_int=ri,
+                indep_coast_h=ic,
+                indep_int_h=ii,
+                err_coast_h=ec,
+                err_int_h=ei,
+                lag_h=ri.crossing_hour - rc.crossing_hour,
+                is_frontal_pair=is_frontal_pair,
+                passed=ok,
+            )
+            if paired_info is None:
+                paired_info = cand
                 paired_pass = ok
-            if paired_pass:
-                break
+            elif ok and is_frontal_pair and not (paired_info["passed"] and paired_info["is_frontal_pair"]):
+                paired_info = cand
+                paired_pass = ok
+            elif ok and not paired_pass:
+                paired_info = cand
+                paired_pass = ok
 
     dt_sc = time.perf_counter() - t_sc
     mid_rate_mean = float(np.mean(mid_rates)) if mid_rates else 0.0
@@ -215,7 +229,14 @@ def _score_arm(
         capped_pct=100.0 * capped_pts / max(1, total_pts),
         skipped_boundaries=skipped_total,
         shared_pairs_found=len(shared_ids),
+        shared_frontal_pairs_found=shared_frontal_pairs,
         paired_system_id=paired_info["system"].system_id if paired_info else "",
+        paired_front_coast=paired_info["cr_coast"].front_kind if paired_info else "",
+        paired_front_int=paired_info["cr_int"].front_kind if paired_info else "",
+        paired_wf_coast_h=paired_info["cr_coast"].warm_front_hour if paired_info else None,
+        paired_cf_coast_h=paired_info["cr_coast"].cold_front_hour if paired_info else None,
+        paired_wf_int_h=paired_info["cr_int"].warm_front_hour if paired_info else None,
+        paired_cf_int_h=paired_info["cr_int"].cold_front_hour if paired_info else None,
         paired_lag_h=paired_info["lag_h"] if paired_info else None,
         paired_err_coast_h=paired_info["err_coast_h"] if paired_info else None,
         paired_err_int_h=paired_info["err_int_h"] if paired_info else None,
@@ -227,12 +248,14 @@ def _score_arm(
     return row, systems, paired_info, skipped_total
 
 
-def _score_main() -> None:
-    if (OUT / "results.json").exists():
-        raise FileExistsError(f"{OUT / 'results.json'} already exists; refusing to overwrite a scored run.")
+def _score_main(out_dir: Path | None = None) -> None:
+    out_dir = out_dir or OUT
+    if (out_dir / "results.json").exists():
+        raise FileExistsError(f"{out_dir / 'results.json'} already exists; refusing to overwrite a scored run.")
     sites_path = PRE_DIR / "locked_sites.json"
     if not sites_path.exists():
         raise FileNotFoundError("Missing locked_sites.json; run --audit and commit pre-registration first.")
+    out_dir.mkdir(parents=True, exist_ok=True)
     locked = json.loads(sites_path.read_text(encoding="utf-8"))
     eq_sample = locked["equal_area_sample"]
     all_sites = locked["sites"]
@@ -278,8 +301,8 @@ def _score_main() -> None:
     render_arm = selected or "850_alone"
     strip_rows: list[dict[str, Any]] = []
     crossing_rows: list[dict[str, Any]] = []
-    strip_dir = OUT / "strips"
-    track_dir = OUT / "tracks"
+    strip_dir = out_dir / "strips"
+    track_dir = out_dir / "tracks"
 
     h_fixed = np.arange(360.0, 600.0, dtype=np.float64)     # Year 1 days [15, 25)
     h_wrap = np.arange(1320.0, 1560.0, dtype=np.float64)    # Year boundary days [55, 65)
@@ -309,6 +332,8 @@ def _score_main() -> None:
                         air_contrast_jump_c=round(cr.air_contrast_jump_c, 2),
                         min_dist_deg=round(cr.min_dist_deg, 2),
                         skipped_boundary=cr.skipped_boundary,
+                        warm_front_hour=round(cr.warm_front_hour, 2) if cr.warm_front_hour is not None else None,
+                        cold_front_hour=round(cr.cold_front_hour, 2) if cr.cold_front_hour is not None else None,
                     )
                 )
 
@@ -359,13 +384,19 @@ def _score_main() -> None:
                 track_dir / f"{label}_paired_track.png", render_arm,
             )
 
-    _write_csv(OUT / "transport_comparison.csv", rows)
-    _write_csv(OUT / "primary_site_crossings.csv", crossing_rows)
-    _write_csv(OUT / "strip_summary.csv", strip_rows)
+    _write_csv(out_dir / "transport_comparison.csv", rows)
+    _write_csv(out_dir / "primary_site_crossings.csv", crossing_rows)
+    _write_csv(out_dir / "strip_summary.csv", strip_rows)
 
     results = dict(
+        round=out_dir.name if out_dir != OUT else "pass1",
         selected_transport=selected,
         rendered_transport=render_arm,
+        p_birth_base=s2.P_BIRTH_BASE,
+        wf_ray_angle_deg=s2.WF_RAY_ANGLE_DEG,
+        wf_normal_angle_deg=s2.WF_NORMAL_ANGLE_DEG,
+        cf_ray_angle_deg=s2.CF_RAY_ANGLE_DEG,
+        cf_normal_angle_deg=s2.CF_NORMAL_ANGLE_DEG,
         limits=dict(
             dur_band_h=list(DUR_BAND_H),
             int_band_h=list(INT_BAND_H),
@@ -376,11 +407,12 @@ def _score_main() -> None:
         transport_rows=rows,
         strip_summary=strip_rows,
     )
-    (OUT / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 
     here = Path(__file__).parent
+    cmd_str = "python3 -B -m tools.atmosphere.run_2a" + (f" --round {out_dir.name}" if out_dir != OUT else "")
     manifest = dict(
-        command="python3 -B -m tools.atmosphere.run_2a",
+        command=cmd_str,
         commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         code={
             q.name: e.p.compute_sha256(q)
@@ -392,12 +424,12 @@ def _score_main() -> None:
             for q in sorted(PRE_DIR.glob("*")) if q.is_file()
         },
         outputs={
-            str(q.relative_to(OUT)): e.p.compute_sha256(q)
-            for q in sorted(OUT.rglob("*")) if q.is_file() and PRE_DIR not in q.parents
+            str(q.relative_to(out_dir)): e.p.compute_sha256(q)
+            for q in sorted(out_dir.rglob("*")) if q.is_file() and PRE_DIR not in q.parents
         },
     )
-    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"DONE. selected_transport={selected!r}, rendered={render_arm!r}")
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(f"DONE. selected_transport={selected!r}, rendered={render_arm!r}, out_dir={out_dir}")
 
 
 def main() -> None:
@@ -411,6 +443,9 @@ def main() -> None:
         )
     elif "--check" in sys.argv:
         _run_check()
+    elif "--round" in sys.argv:
+        rname = sys.argv[sys.argv.index("--round") + 1]
+        _score_main(OUT / rname)
     else:
         _score_main()
 

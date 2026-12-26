@@ -49,7 +49,7 @@ MIN_LIFETIME_H = 72.0
 MAX_LIFETIME_H = 192.0
 BIRTH_BAND_EDGES = tuple(-75.0 + 15.0 * i for i in range(11))
 BIRTH_LON_COUNTS = (5, 7, 10, 11, 12, 12, 11, 10, 7, 5)  # 90 near-equal-area cells
-P_BIRTH_BASE = 0.028
+P_BIRTH_BASE = 0.023
 P_BIRTH_CAP = 0.25
 RADIUS_MIN_DEG = 10.5
 RADIUS_MAX_DEG = 13.5
@@ -57,16 +57,18 @@ LOW_PROB = 0.60
 LOW_DP_RANGE = (10.0, 16.0)
 HIGH_DP_RANGE = (7.0, 12.0)
 
-# Attached front geometry (relative to motion vector T_hat and equatorward vector E_hat)
-WF_RAY_ANGLE_DEG = -20.0
-WF_NORMAL_ANGLE_DEG = -20.0
-WF_LENGTH_FRAC = 0.85
+# Attached front geometry (relative to motion vector T_hat and equatorward vector E_hat).
+# Positive E_hat component extends fronts equatorward (south in NH, north in SH).
+# Normals are strictly perpendicular (ray - 90 deg) and point ahead (n . T_hat > 0).
+WF_RAY_ANGLE_DEG = 30.0
+WF_NORMAL_ANGLE_DEG = WF_RAY_ANGLE_DEG - 90.0  # -60.0 deg
+WF_LENGTH_FRAC = 0.90
 WF_HALF_WIDTH_DEG = 3.2
 WF_LIFT_MAX = 0.55
 WF_LIFT_SIGMA_DEG = 1.8
 
-CF_RAY_ANGLE_DEG = -125.0
-CF_NORMAL_ANGLE_DEG = -35.0
+CF_RAY_ANGLE_DEG = 125.0
+CF_NORMAL_ANGLE_DEG = CF_RAY_ANGLE_DEG - 90.0  # +35.0 deg
 CF_LENGTH_FRAC = 1.00
 CF_HALF_WIDTH_DEG = 2.0
 CF_LIFT_MAX = 0.85
@@ -404,6 +406,8 @@ class CrossingRecord:
     air_contrast_jump_c: float
     min_dist_deg: float
     skipped_boundary: bool
+    warm_front_hour: float | None = None
+    cold_front_hour: float | None = None
 
 
 def _integrate_track(
@@ -749,6 +753,8 @@ def derive_system_site_crossing(
             air_contrast_jump_c=contrast_jump,
             min_dist_deg=min_dist,
             skipped_boundary=skipped > 0,
+            warm_front_hour=wf_cross_h,
+            cold_front_hour=cf_cross_h,
         )
     ], skipped
 

@@ -105,13 +105,71 @@ class TestSystems2A(unittest.TestCase):
             center_xyz=xyz[10],
             bound_radius_deg=30.0,
         )
-        # Site east of start and slightly south so both fronts pass cleanly
+        # Site east of start and slightly south (equatorward in NH) so both fronts pass cleanly
         crs, sk = s2.derive_site_crossings([sys_obj], 10.0, 42.0, 0.0, 20.0)
         self.assertEqual(sk, 0)
         self.assertEqual(len(crs), 1)
         cr = crs[0]
+        self.assertIsNotNone(cr.warm_front_hour)
+        self.assertIsNotNone(cr.cold_front_hour)
+        self.assertLess(cr.warm_front_hour, cr.cold_front_hour)
         indep = s2.independent_front_crossing_hour(sys_obj, 10.0, 42.0, cr.front_kind)
         self.assertLess(abs(cr.crossing_hour - indep), 0.05)
+
+    def test_front_angles_equatorward_and_perpendicular(self) -> None:
+        for ray_deg, nrm_deg in (
+            (s2.WF_RAY_ANGLE_DEG, s2.WF_NORMAL_ANGLE_DEG),
+            (s2.CF_RAY_ANGLE_DEG, s2.CF_NORMAL_ANGLE_DEG),
+        ):
+            rt, re = math.cos(math.radians(ray_deg)), math.sin(math.radians(ray_deg))
+            nt, ne = math.cos(math.radians(nrm_deg)), math.sin(math.radians(nrm_deg))
+            # Perpendicularity: r . n == 0
+            self.assertAlmostEqual(rt * nt + re * ne, 0.0, places=12)
+            # Equatorward ray component: r . E > 0
+            self.assertGreater(re, 0.0)
+            # Forward-pointing normal: n . T > 0
+            self.assertGreater(nt, 0.0)
+
+    def test_nh_and_sh_dual_front_and_paired_order(self) -> None:
+        hours = np.arange(0.0, 25.0, dtype=np.float64)
+        lons = hours * 1.0
+        for lat_c, site_lat in ((45.0, 42.0), (-45.0, -42.0)):
+            lats = np.full_like(hours, lat_c)
+            xyz = np.stack([s2._unit_xyz(float(lo), float(la)) for lo, la in zip(lons, lats)], axis=0)
+            t_hat = np.empty_like(xyz)
+            e_hat = np.empty_like(xyz)
+            pole_sign = 1.0 if lat_c >= 0.0 else -1.0
+            for i in range(len(hours)):
+                eh, _ = s2._tangent_basis(xyz[i])
+                t_hat[i] = eh
+                p_vec = np.cross(xyz[i], eh)
+                p_vec /= float(np.linalg.norm(p_vec))
+                e_hat[i] = -pole_sign * p_vec
+            sy = s2.MovingSystem(
+                system_id=f"SYNTH-{'NH' if lat_c > 0 else 'SH'}",
+                kind="low", slot_idx=0, cell_idx=0, sys_idx=0,
+                birth_hour=0.0, lifetime_h=24.0, radius_deg=12.0, peak_dp_hpa=-12.0,
+                hours=hours, lon_deg=lons, lat_deg=lats, xyz=xyz,
+                motion_u=np.ones_like(hours), motion_v=np.zeros_like(hours),
+                motion_speed=np.ones_like(hours), motion_toward_deg=np.full_like(hours, 90.0),
+                t_hat=t_hat, e_hat=e_hat, amp=np.full_like(hours, 0.9),
+                rot_factor=np.full_like(hours, 1.0), air_contrast_scale_c=np.full_like(hours, 6.0),
+                stalled=np.zeros(len(hours), dtype=bool), capped=np.zeros(len(hours), dtype=bool),
+                center_xyz=xyz[12], bound_radius_deg=35.0,
+            )
+            c1 = s2.derive_site_crossings([sy], 8.0, site_lat, 0.0, 24.0)[0][0]
+            c2 = s2.derive_site_crossings([sy], 16.0, site_lat, 0.0, 24.0)[0][0]
+            for c in (c1, c2):
+                self.assertIsNotNone(c.warm_front_hour)
+                self.assertIsNotNone(c.cold_front_hour)
+                self.assertLess(c.warm_front_hour, c.cold_front_hour)
+                indep_wf = s2.independent_front_crossing_hour(sy, 8.0 if c is c1 else 16.0, site_lat, "warm")
+                indep_cf = s2.independent_front_crossing_hour(sy, 8.0 if c is c1 else 16.0, site_lat, "cold")
+                self.assertLess(abs(c.warm_front_hour - indep_wf), 0.05)
+                self.assertLess(abs(c.cold_front_hour - indep_cf), 0.05)
+            # Paired downstream order
+            self.assertGreater(c2.warm_front_hour, c1.warm_front_hour)
+            self.assertGreater(c2.cold_front_hour, c1.cold_front_hour)
 
 
 if __name__ == "__main__":

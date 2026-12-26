@@ -69,12 +69,16 @@ def render_site_strip(
     f_sub = _font(12)
     f_sm = _font(11)
 
-    ml, mr = 82, 36
+    ml, mr = 104, 36
     pw = W - ml - mr
     h0 = series[0]["abs_hour"]
     h1 = series[-1]["abs_hour"]
     span = max(1.0, h1 - h0)
     x_of = lambda h: ml + ((h - h0) / span) * pw
+
+    def _rtext(text: str, y: float, fill: tuple[int, int, int]) -> None:
+        tw = draw.textlength(text, font=f_sm)
+        draw.text((ml - 6 - tw, y), text, fill=fill, font=f_sm)
 
     # Header
     title = f"2A | {site['world_id']} | {site['category']} (tile {site['tile_id']}) | {site['lat_deg']:.2f}°, {site['lon_deg']:.2f}° | {window_label}"
@@ -112,7 +116,7 @@ def render_site_strip(
 
     # ---- Band 0: Active systems & crossings ----
     y0, y1 = panels[0]
-    draw.text((10, y0 + 20), "Systems\n& Fronts", fill=(35, 42, 54), font=f_sm)
+    draw.text((8, y0 + 20), "Systems\n& Fronts", fill=(35, 42, 54), font=f_sm)
     shown_cr = [cr for cr in crossings if cr.clearing_hour >= h0 and cr.approach_hour <= h1]
     for lane, cr in enumerate(shown_cr[:4]):
         bx0 = max(ml + 1, x_of(cr.approach_hour))
@@ -123,12 +127,29 @@ def render_site_strip(
         by1 = by0 + 18
         col = (52, 118, 200) if cr.system_kind == "low" else (212, 142, 34)
         draw.rectangle((bx0, by0, bx1, by1), fill=col, outline=(25, 45, 75))
-        cx = x_of(cr.crossing_hour)
-        if ml <= cx <= ml + pw:
-            tcol = (210, 48, 48) if cr.front_kind == "warm" else (18, 175, 205) if cr.front_kind == "cold" else (255, 255, 255)
-            draw.line((cx, by0 - 2, cx, by1 + 2), fill=tcol, width=3)
-        tag = f"{cr.system_id}" + (f" ({cr.front_kind[0].upper()}F)" if cr.front_kind else "")
-        draw.text((bx0 + 3, by0 + 2), tag[:22], fill=(255, 255, 255), font=f_sm)
+        if cr.warm_front_hour is not None and ml <= x_of(cr.warm_front_hour) <= ml + pw:
+            cx_w = x_of(cr.warm_front_hour)
+            draw.line((cx_w, by0 - 2, cx_w, by1 + 2), fill=(210, 48, 48), width=3)
+        if cr.cold_front_hour is not None and ml <= x_of(cr.cold_front_hour) <= ml + pw:
+            cx_c = x_of(cr.cold_front_hour)
+            draw.line((cx_c, by0 - 2, cx_c, by1 + 2), fill=(18, 175, 205), width=3)
+        if cr.warm_front_hour is None and cr.cold_front_hour is None and ml <= x_of(cr.crossing_hour) <= ml + pw:
+            cx = x_of(cr.crossing_hour)
+            draw.line((cx, by0 - 2, cx, by1 + 2), fill=(255, 255, 255), width=3)
+        if cr.warm_front_hour is not None and cr.cold_front_hour is not None:
+            ftype = " (WF+CF)"
+        elif cr.front_kind:
+            ftype = f" ({cr.front_kind[0].upper()}F)"
+        else:
+            ftype = ""
+        tag = f"{cr.system_id}{ftype}"
+        tw = draw.textlength(tag, font=f_sm)
+        if (bx1 - bx0) >= tw + 8:
+            draw.text((bx0 + 4, by0 + 2), tag, fill=(255, 255, 255), font=f_sm)
+        elif bx1 + 6 + tw <= ml + pw:
+            draw.text((bx1 + 5, by0 + 2), tag, fill=(25, 42, 72), font=f_sm)
+        else:
+            draw.text((max(ml + 2, bx0 - 5 - tw), by0 + 2), tag, fill=(25, 42, 72), font=f_sm)
     if not shown_cr:
         draw.text((ml + 14, y0 + 22), "No crossings in window (quiet baseline)", fill=(110, 118, 130), font=f_sub)
 
@@ -144,9 +165,9 @@ def render_site_strip(
         pmin, pmax = pmid - 2.0, pmid + 2.0
     yp = lambda v: y1 - 8 - (v - pmin) / (pmax - pmin) * (y1 - y0 - 20)
 
-    draw.text((10, y0 + 8), "Surface\nPressure\n(rel hPa)", fill=(35, 42, 54), font=f_sm)
-    draw.text((ml - 42, y0 + 4), f"{pmax:.1f}", fill=(85, 95, 110), font=f_sm)
-    draw.text((ml - 42, y1 - 16), f"{pmin:.1f}", fill=(85, 95, 110), font=f_sm)
+    draw.text((8, y0 + 14), "Surface\nPressure\n(rel hPa)", fill=(35, 42, 54), font=f_sm)
+    _rtext(f"{pmax:.1f}", y0 + 4, (85, 95, 110))
+    _rtext(f"{pmin:.1f}", y1 - 16, (85, 95, 110))
 
     # Tendency bars near bottom baseline
     tbase = y1 - 24
@@ -173,9 +194,9 @@ def render_site_strip(
     wmax = max(12.0, float(np.percentile(np.concatenate([ws, wl]), 99)) * 1.45, float(wu.max()) * 0.45)
     # Keep surface & 850 clearly readable; plot 250 hPa scaled /3 with note
     yw = lambda v: y1 - 44 - (min(wmax, v) / wmax) * (y1 - y0 - 58)
-    draw.text((10, y0 + 12), "Wind Speed\n(m/s)\n& Dir", fill=(35, 42, 54), font=f_sm)
-    draw.text((ml - 36, y0 + 4), f"{wmax:.0f}", fill=(85, 95, 110), font=f_sm)
-    draw.text((ml - 26, y1 - 54), "0", fill=(85, 95, 110), font=f_sm)
+    draw.text((8, y0 + 18), "Wind Speed\n(m/s)\n& Dir", fill=(35, 42, 54), font=f_sm)
+    _rtext(f"{wmax:.0f}", y0 + 4, (85, 95, 110))
+    _rtext("0", y1 - 54, (85, 95, 110))
 
     draw.line([(x_of(hours[i]), yw(wu[i] / 3.0)) for i in range(len(series))], fill=(142, 82, 185), width=2)
     draw.line([(x_of(hours[i]), yw(wl[i])) for i in range(len(series))], fill=(30, 145, 130), width=2)
@@ -183,8 +204,8 @@ def render_site_strip(
     draw.text((ml + pw - 370, y0 + 6), "— Surface   — 850 hPa   — 250 hPa (÷3)", fill=(55, 65, 80), font=f_sm)
 
     # Arrows every 6 hours at bottom of panel 2
-    draw.text((ml - 36, y1 - 37), "850", fill=(30, 145, 130), font=f_sm)
-    draw.text((ml - 36, y1 - 19), "Sfc", fill=(28, 65, 128), font=f_sm)
+    _rtext("850", y1 - 37, (30, 145, 130))
+    _rtext("Sfc", y1 - 19, (28, 65, 128))
     for i in range(0, len(series), 6):
         cx = x_of(hours[i])
         _draw_arrow(draw, cx, y1 - 30, series[i]["total_low_u"], series[i]["total_low_v"], 11.0, (30, 145, 130), width=2)
@@ -197,7 +218,7 @@ def render_site_strip(
     ym = 0.5 * (y0 + y1)
     yl = lambda v: y1 - 8 - np.clip(v, 0.0, 1.0) * (y1 - y0 - 20)
     yc = lambda v: ym - np.clip(v / 8.0, -1.0, 1.0) * (0.42 * (y1 - y0))
-    draw.text((10, y0 + 18), "Front Lift\n(0–1) &\nContrast °C", fill=(35, 42, 54), font=f_sm)
+    draw.text((8, y0 + 18), "Front Lift\n(0–1) &\nContrast °C", fill=(35, 42, 54), font=f_sm)
     draw.line((ml, ym, ml + pw, ym), fill=(200, 206, 215), width=1)
     for i in range(len(series)):
         if lifts[i] > 0.02:
@@ -207,14 +228,21 @@ def render_site_strip(
     draw.line([(x_of(hours[i]), yc(contrast[i])) for i in range(len(series))], fill=(180, 95, 22), width=2)
     draw.text((ml + pw - 335, y0 + 6), "Bars: Lift (R=warm, C=cold)  — Contrast (±8°C)", fill=(55, 65, 80), font=f_sm)
 
-    # Vertical dashed lines for crossings across panels 1-3
+    # Vertical dashed lines for crossings across panels 1-3 (draw both WF and CF when both cross)
     for cr in shown_cr:
-        cx = x_of(cr.crossing_hour)
-        if ml <= cx <= ml + pw:
-            col = (210, 48, 48) if cr.front_kind == "warm" else (18, 175, 205) if cr.front_kind == "cold" else (95, 110, 135)
-            for py0, py1 in panels[1:]:
-                for yy in range(py0, py1, 8):
-                    draw.line((cx, yy, cx, min(py1, yy + 4)), fill=col, width=1)
+        marks: list[tuple[float, tuple[int, int, int]]] = []
+        if cr.warm_front_hour is not None:
+            marks.append((cr.warm_front_hour, (210, 48, 48)))
+        if cr.cold_front_hour is not None:
+            marks.append((cr.cold_front_hour, (18, 175, 205)))
+        if not marks:
+            marks.append((cr.crossing_hour, (95, 110, 135)))
+        for mh, col in marks:
+            cx = x_of(mh)
+            if ml <= cx <= ml + pw:
+                for py0, py1 in panels[1:]:
+                    for yy in range(py0, py1, 8):
+                        draw.line((cx, yy, cx, min(py1, yy + 4)), fill=col, width=1)
 
     draw.text((ml, 756), f"Hours [{h0:.0f}, {h1 + 1:.0f}) | Crossings in window: {len(shown_cr)}", fill=(85, 95, 110), font=f_sm)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -235,13 +263,13 @@ def render_paired_track(
     transport_name: str,
 ) -> None:
     """Render regional land/ocean map with shared system track, front lines, and site arrivals."""
-    W, H = 980, 620
+    W, H = 1080, 650
     img = Image.new("RGB", (W, H), (244, 246, 250))
     draw = ImageDraw.Draw(img)
     f_title = _font(16)
     f_sm = _font(11)
 
-    ml, mt, mr, mb = 58, 66, 28, 86
+    ml, mt, mr, mb = 58, 66, 28, 112
     pw, ph = W - ml - mr, H - mt - mb
 
     # Regional bounds around pair & track
@@ -334,16 +362,24 @@ def render_paired_track(
     draw.text((ml, 14), f"2A Paired Arrival | {world_label} | System {sys.system_id} ({sys.kind})", fill=(22, 26, 34), font=f_title)
     draw.text((ml, 38), f"Transport: {transport_name} | Coast→Interior sep={coast['pair_sep_deg']:.2f}°, align={coast['pair_align_deg']:.1f}° | Track moves along blue line", fill=(75, 85, 100), font=f_sm)
 
+    def _fc_text(cr: CrossingRecord) -> str:
+        parts = []
+        if cr.warm_front_hour is not None:
+            parts.append(f"WF={cr.warm_front_hour:.2f}h")
+        if cr.cold_front_hour is not None:
+            parts.append(f"CF={cr.cold_front_hour:.2f}h")
+        return (" [" + ", ".join(parts) + "]") if parts else ""
+
     lag = cr_int.crossing_hour - cr_coast.crossing_hour
     ec = abs(cr_coast.crossing_hour - indep_coast_h)
     ei = abs(cr_int.crossing_hour - indep_int_h)
-    summary = (
-        f"Upstream coast crossing: {cr_coast.crossing_hour:.2f} h (geom interp: {indep_coast_h:.2f} h, diff={ec:.3f} h) | "
-        f"Downstream interior crossing: {cr_int.crossing_hour:.2f} h (geom interp: {indep_int_h:.2f} h, diff={ei:.3f} h)\n"
-        f"Arrival lag (interior − coast): {lag:+.2f} h (expected > 0) | Front colors: red = warm front, cyan = cold front"
-    )
-    draw.text((ml, H - mb + 14), summary, fill=(35, 42, 54), font=f_sm)
-    draw.text((ml, H - mb + 52), f"View: lat [{lat0:.1f}°, {lat1:.1f}°], center lon {mid_lon:.1f}° ± {half_lon:.0f}°", fill=(95, 102, 118), font=f_sm)
+    line1 = f"Upstream coast ({coast['tile_id']}): crossing={cr_coast.crossing_hour:.2f} h (geom interp: {indep_coast_h:.2f} h, diff={ec:.3f} h){_fc_text(cr_coast)}"
+    line2 = f"Downstream interior ({interior['tile_id']}): crossing={cr_int.crossing_hour:.2f} h (geom interp: {indep_int_h:.2f} h, diff={ei:.3f} h){_fc_text(cr_int)}"
+    line3 = f"Arrival lag (interior − coast): {lag:+.2f} h (expected > 0) | Front rays (equatorward): red = warm front, cyan = cold front"
+    draw.text((ml, H - mb + 12), line1, fill=(35, 42, 54), font=f_sm)
+    draw.text((ml, H - mb + 32), line2, fill=(35, 42, 54), font=f_sm)
+    draw.text((ml, H - mb + 52), line3, fill=(35, 42, 54), font=f_sm)
+    draw.text((ml, H - mb + 76), f"View: lat [{lat0:.1f}°, {lat1:.1f}°], center lon {mid_lon:.1f}° ± {half_lon:.0f}°", fill=(95, 102, 118), font=f_sm)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path)
