@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; T1 passed, T2 next with Beijing twin (`11-dev-earth30`, `tile 314338`).**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; T1 and T2 passed on the Beijing twin (`11-dev-earth30`, `tile 314338`), T3 readability review next.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -675,7 +675,7 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 | Phase | Stages in order | Owner gate |
 |---|---|---|
 | 2 · Everyday weather, offline | **2A Antigravity** moving highs, lows and fronts · **2B Codex** moisture, rain timing and temperature changes under the rain rule · **2C Claude Code** clouds, sky signs, ten-day sequences and educational HUD mockups · **2D Antigravity** review at coast, inland and mountain-edge colonies | B · Does ten days of weather make sense? |
-| T · One-colony trial, in the game | **[T1 Codex passed, 27 December](#t1-evidence)** neutral world input at runtime, with the Planetsmith reader · **T2 Claude Code** one colony living through Phase 2 weather with simple sky and HUD signs · **T3 Antigravity** readability review | T · Is it readable and fun? |
+| T · One-colony trial, in the game | **[T1 Codex passed, 27 December](#t1-evidence)** neutral world input at runtime, with the Planetsmith reader · **[T2 Claude Code passed, 27 December](#t2-evidence)** one colony living through Phase 2 weather with simple sky and HUD signs · **T3 Antigravity** readability review | T · Is it readable and fun? |
 | 3 · Tropical systems | **3A Codex** 1.1 curved tracks as the base, bent by the wind, with ocean interaction · **3B Claude Code** circulation, eye and post-tropical decay · **3C Antigravity** 20-year tracks and Earth comparison · **3D Codex** passage timing, rain, floods and performance | C · Storm behaviour and cost |
 | 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
 | 5 · Player experience | **5A Claude Code** HUD (top of the screen by default, and the player can move it), tooltips and field guide · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
@@ -1448,3 +1448,45 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$HOME/Library/A
 - Runtime and steps built with 0 warnings/errors. Windowed pickle-god_skgn passed 1/1 in 7.526 s, exit 0. Checked off/on, repeat, adjacent tile, export values and game seasons within 0.001 °C on days 5, 20, 35, 50, 60 and 80.
 - World generation only. No colony, debug menu interaction, save/reload, broader regression or offline rescoring. T1 does not simulate weather.
 - T2 · Claude Code · Review `5235325..HEAD` after the phase gate. Use tile 314338 and `.local/atmosphere/2c/fronts_v2/` for the weather, sky and HUD trial. Local main unpushed.
+
+**T1 review / passed, two Phase 2 items closed / 27 December 2026 / Claude Code**
+
+- Reviewed `5235325..bf89ef0`. No blockers. The seasonal formula matches the decompiled RimWorld and Planetsmith code. Runtime, Pickle steps and climate tests build with 0 warnings. No game launch.
+- **Closed, twin data.** The Beijing twin had pictures only. `python3 -B -m tools.atmosphere.trial_t2` now exports its hourly weather and reproduces the recorded 476.1 / 533.1 / 621.1 mm.
+- **Accepted by the owner for the trial, 27 December 2026.** Daytime rain often starts between 10:00 and 14:00 (49–62% of wet starts at colonies 4, 5 and 8), and 16 wet fronts gave no visible notice. Both counts are from `CLEAN`, before `fronts_v2`. T3 judges them in play.
+- For 4A: T1 reads Planetsmith's storm track unrounded, while 1.1 rounds it to what a save keeps (`TileWindFactor.SavedTrack`).
+
+<a id="t2-scope"></a>
+### T2 · One colony living through Phase 2 weather · scope, 27 December 2026
+
+**Approach.** Replay the exported hours at tile 314338. The offline calculation needs the whole planet, which belongs to 4A. The two replay files live in `Mod/Pickle/Trial/`, which never ships. Without them the trial cannot start.
+
+- **Weather.** Rain, snow and clear spells follow the export hour by hour. Forced weather, rain bans and large fires keep the game's own rules. The HUD says when rain is being held back.
+- **Temperature and wind.** The export's change from the seasonal average replaces the day–night and random offsets at this tile. Heat waves and cold snaps still add to it. Wind speed follows the export with the game's gusts.
+- **Sky.** Cloud dims colours and softens shadows. Light level is unchanged, so crops and solar panels are unaffected.
+- **HUD.** A small movable panel shows the sky, a headline and the wind. Hover text says what to watch and what may still change. English only, no numbers or forecasts.
+- **Off.** Hooks are added when the trial starts and removed when it stops. 1.1 storms pause while it runs. Nothing is saved.
+- **Left for later.** Drifting cloud shadows and rain direction (4D), storyteller authority (4C), wind power balance (4F), translation (6B).
+
+**Done when** the build is clean and one windowed scenario shows the replay matching the export for dry, rain and snow hours, a rain ban holding it back, and 1.1 behaviour restored after switching off, with screenshots for T3.
+
+<a id="t2-evidence"></a>
+### T2 · evidence · passed 27 December 2026
+
+[TrialReplay](src/Game/TrialReplay.cs) reads the export, [AtmosphereTrial](src/Game/AtmosphereTrial.cs) decides each tick, [AtmosphereTrialPatches](src/Patches/AtmosphereTrialPatches.cs) holds the seven hooks and [AtmosphereTrialHud](src/UI/AtmosphereTrialHud.cs) draws the panel. 1.1 storms pause through [StormSwitches](src/Settings/StormSwitches.cs), and the 1.1 weather tooltip is hidden on the trial map. The game's own label reads "Cloudy" when cloud covers half the sky, because it would otherwise say "Clear".
+
+[Scenario](Mod/Pickle/Features/atmosphere-trial.feature), windowed, real settlement at tile 314338:
+
+- `pickle-9rxog938` passed 1/1. The screenshots showed clouds merged into one slab, a hard-edged veil, overcast days too dark and a "Clear" label under a dark bank. All four fixed.
+- `pickle-a_025r4t` passed 1/1 in 17 s after the fixes. Clear, rain, veil, dark bank and snow hours matched the export, with outdoor temperature within 0.1 °C. A rain ban held the shower back, the panel said so and the rain returned. Switching off removed every hook and restored the 1.1 day–night offset and storms. Five screenshots inspected.
+- The T1 input scenario passed again, because T2 changed how the trial starts.
+
+**Not tested.** Continuous play over several days, dragging the panel, hover text, frame cost, other resolutions and UI scales, saving with the trial on and loading that save, large fires and forced weather. The clock was moved between hours, so snow and wet ground did not build up as they would in play.
+
+**Provisional.** 4 m/s counts as full turbine wind. Light and heavy rain use the same game weather and differ only in the panel. Clouds in the picture drift only east or west.
+
+**T2 / passed / 27 December 2026 / Claude Code to Antigravity (T3)**
+
+- Review the T2 commit, then play the saved colony "T2 Beijing twin" in `.local/atmosphere/t2/profile`. It lands on 2 Jugust during rain, with more rain on the 6th, 8th and 9th, and a high veil before rain on the 12th.
+- Start: link `Mod/` as `RimWorld.app/Mods/LocalWeatherT1`, launch with `-savedatafolder=` set to that profile, turn on developer mode, then **Local Weather → Toggle Beijing atmosphere trial**. The trial is off again after every load. Remove the link afterwards.
+- Judge whether the sky and panel make sense before rain arrives, how the 10:00–14:00 starts and unannounced night fronts feel, and the untested items above. `main` is unpushed.

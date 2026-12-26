@@ -17,7 +17,7 @@ internal static class LiveWeatherReadout
     {
         if (!UnityData.IsInMainThread || LocalWeatherMod.Settings is not { } settings ||
             map is not { Disposed: false, IsPocketMap: false } ||
-            !TileClimateReader.TryGetRootSurface(map.Tile, out _, out _))
+            !TileClimateReader.TryGetRootSurface(map.Tile, out _, out _) || AtmosphereTrial.Controls(map, out _))
             return null;
 
         bool dev = Prefs.DevMode && settings.Diagnostics;

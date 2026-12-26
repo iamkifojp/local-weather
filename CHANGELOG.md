@@ -2,6 +2,7 @@
 
 ## Unreleased · Developer trial
 
+- 27 December 2026 · Added a developer-only weather trial for one colony. It replays the Phase 2 weather with matching temperature, wind and sky, plus a small movable panel that describes what can be seen. Off by default, never saved, and 1.1 weather is unchanged when it is off. Release build clean. The windowed trial scenario and the T1 input scenario passed. [Evidence](IMPLEMENTATION_PLAN.md#t2-evidence).
 - 27 December 2026 · Added a developer-only input reader for the Beijing twin. The trial starts off and reads one site without changing gameplay. Release build clean. One windowed Pickle scenario matched the climate exports and RimWorld seasons on six dates. [Evidence](IMPLEMENTATION_PLAN.md#t1-evidence).
 
 ## Unreleased · Offline research
