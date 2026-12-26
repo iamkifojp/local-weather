@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Review is pending before [1O](#atmosphere-1o) and [1T](#atmosphere-1t). [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is next, before [1O](#atmosphere-1o) and [1T](#atmosphere-1t). [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -134,10 +134,11 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-4-1](#atmosphere-1r-4) | Claude Code | 1R-3 | **Diagnosis complete, 25 December 2026** · [findings, observations and predictions](docs/atmosphere/1r4-diagnosis.md) |
 | [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Reviewed and complete, 25 December 2026** (reviewed by Antigravity) · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
 | [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Owner-accepted, 26 December 2026** · [P3_belts](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) frozen for 1R-5 with two exceptions, 6/7 gates |
-| [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Scored, awaiting review · 26 December 2026** · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze |
-| [1O](#atmosphere-1o) | Antigravity | 1R-5 | On hold pending 1R-5 review and accepted atmospheric configuration |
+| [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Reviewed, 26 December 2026** (reviewed by Claude Code) · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze · [review](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) |
+| [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | Next · one correction round from T3 |
+| [1O](#atmosphere-1o) | Antigravity | 1R-5b | On hold pending 1R-5b and an accepted atmospheric configuration |
 | [1T](#atmosphere-1t) | Codex | 1O | Planned · reassess ridge deflection and shelter, then compare the combined model with ERA5 |
-| [1E](#atmosphere-1e) | Claude Code | 1R-5, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
+| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
 
@@ -357,7 +358,7 @@ Deliver a full candidate table, pressure decomposition, paired seasonal Earth an
 
 Keep the 1A mathematical checks and 1B reader evidence. Use daily-free `1b_seasonal` for Earth scoring and report the ERA5 temperature control separately. Keep 1R and 1R-2 as Earth benchmarks and reuse the 1R-3 and 1R-4 diagnoses without repeating their candidate searches.
 
-For 1R-5, 1O and 1T, check the phase gate and review the previous diff before work. Register equations, settings, thresholds and selection rules before scoring. Compare each change with the preceding accepted model on identical inputs and retain P3 as a fixed comparison to expose cumulative losses. Use geography and simulated fields only in the model. Named regions and ERA5 belong in evaluation only.
+For 1R-5, 1R-5b, 1O and 1T, check the phase gate and review the previous diff before work. Register equations, settings, thresholds and selection rules before scoring. Compare each change with the preceding accepted model on identical inputs and retain P3 as a fixed comparison to expose cumulative losses. Use geography and simulated fields only in the model. Named regions and ERA5 belong in evaluation only.
 
 At every stage report the [1P gates](docs/atmosphere/1p-core-physics.md#pre-registered-pass-marks-7-gates) against P0 and changes from P3 in seasonal global and tropical pressure correlations, polar biases, surface trades, ocean turning and upper winds. Keep the original 10° regression limit. For the two accepted westerly exceptions flag any further worsening from P3. Retain the annual and open-ocean belt checks, finite outputs and seam checks on `11-dev`, `earth30` and `earth40`. Record misses for owner review before advancing. Keep the 0.13 ocean drag and existing land drag fixed.
 
@@ -387,10 +388,34 @@ Use unrounded values for decisions. M5 shows what was previously achievable. Rep
 
 **Result · 26 December 2026.** [All four candidates](docs/atmosphere/1r5-monsoon.md#results-and-recommendation--26-december-2026) restored South Asian summer flow and seasonal surface reversal across all four regions. West Africa's winter reference was calm. T3 and T4 recovered four of six rows. T3 JJA surface / 850 hPa errors were 1.92° / 6.21° over the Arabian Sea and 7.78° / 10.69° over India and the Bay. All candidates missed both winter limits and the development-world 850 hPa open-ocean limit. The North Pacific surface error also rose by up to 0.000006°, exceeding the exact exception cap. T3's worst ocean increase was +16.96° vs the 10° limit. No freeze. Retain P3 and review T3's offshore reach and winter gradients before deciding how to proceed.
 
+**Review · 26 December 2026.** [Claude Code's review](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) upholds no freeze. It traces both winter misses to 1P drag, finds a false jet at the 29–40° taper and excessive summer wind speeds, and places the ocean misses mainly near heated land.
+
+<a id="atmosphere-1r-5b"></a>
+#### 1R-5b · Claude Code · Monsoon correction round
+
+**Owner decision · 26 December 2026.** Make one narrow round from T3 with the check changes below. Keep P3 as the accepted base and its drag frozen. Do not plan a 1R-5c.
+
+**Changes to T3.** Register two or three candidates covering:
+- A gradual poleward fade in place of the 29–40° cutoff, with no false jet.
+- Weaker pressure corrections, especially at 250 hPa.
+- Less reach across the equator and over deserts such as the Sahara, using geography and simulated fields only.
+
+**Check changes.** Keep every other 1R-5 check.
+- Accept the Arabian Sea surface and India and Bay 850 hPa DJF misses as exceptions. Neither may worsen from P3 (19.95° and 13.08°).
+- Judge seasonal open-ocean winds away from monsoon coasts. Keep the annual check everywhere. Proposed exclusion: summer-tropical ocean within 10° of heated land. Report excluded cells separately.
+- Allow 0.01° tolerance on limits measured against P3, including the North Pacific exception.
+- Add a JJA speed check for both South Asian boxes at 850 and 250 hPa. Proposed range: 0.5–1.5 times ERA5 at P3 scale.
+- Add a false-jet check on zonal wind near the fade, on Earth and `11-dev`.
+- Report Arabian Sea south and north errors, the Saharan low and Japan 850 hPa beside P3 and T3.
+
+Fix the exact equations, proposed ranges, jet limit and masks at registration, before scoring. Weaker forcing may lose the monsoon reversal, so passing is not assured. Use new `1r5b` files and leave 1R-5 code and evidence untouched.
+
+**Exit.** Score once and stop for owner review. Recommend the first passing candidate. If none passes, the owner chooses between the best candidate with its misses recorded and plain P3. Hand the accepted configuration to 1O.
+
 <a id="atmosphere-1o"></a>
 #### 1O · Antigravity · General gyre-aware ocean currents
 
-Compare currents off and on using the accepted 1R-5 winds and coastlines. Derive warm poleward western-boundary currents and cold equatorward eastern-boundary currents and upwelling. Revisit the [1D offshore failures](docs/atmosphere/1d-terrain-ocean.md) using the [1R-2](#atmosphere-1r-2) SST benchmarks. Check signs, seasonal errors, offshore extent and pooled absolute error. Avoid double-counting Planetsmith coastal land warming.
+Compare currents off and on using the accepted post-1R-5b winds and coastlines. Derive warm poleward western-boundary currents and cold equatorward eastern-boundary currents and upwelling. Revisit the [1D offshore failures](docs/atmosphere/1d-terrain-ocean.md) using the [1R-2](#atmosphere-1r-2) SST benchmarks. Check signs, seasonal errors, offshore extent and pooled absolute error. Avoid double-counting Planetsmith coastal land warming.
 
 **Exit.** Report matched SST and wind maps, changes in the 1R-5 regional checks and the shared planetary checks. Recommend retaining or omitting currents for owner review. Hand the accepted configuration to 1T.
 
@@ -734,6 +759,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Verified 41 source and 35 output hashes and exact agreement with 984 archived control rows. Inspected T3 Asia and 11-dev maps. No tuning, game tests, reserved seeds or full suites.
 - T3/T4 recovered all summer rows. Both winter rows, the strict North Pacific cap and open-ocean lower winds remain open. No freeze or new exceptions.
 - Next, independently review the registered diff and evidence. Wait for the owner before further experiments or 1O.
+
+**1R-5 review complete and 1R-5b planned / 26 December 2026 / Claude Code**
+- Reviewed `1e9e32a..eb549c7`. No freeze stands. [Findings](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) correct the winter and open-ocean explanations and add the taper jet and wind speeds.
+- Owner approved [1R-5b](#atmosphere-1r-5b) with two winter exceptions and revised checks. Documentation only. No candidate run, game launch or reserved seeds.
+- Next, check the phase gate and register 1R-5b before scoring. 1O and 1E stay on hold.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

@@ -146,3 +146,25 @@ T3 raises JJA global pressure correlation from 0.840 to 0.855 and tropical corre
 Inspected `maps/T3_column_Asia.png` and `maps/T3_column_dev.png`. Summer surface inflow and upper easterlies over the Arabian Sea follow ERA5 across much of the basin. The 11-dev lower maps show a broad fast tropical band in the summer hemisphere. Because the pressure amplitude is computed per longitude, it can extend over open ocean far from the land that generated it. That is a hypothesis for the belt failures. Before adding currents, investigate the distance from heated land of the affected ocean cells and the winter pressure gradients over both South Asian boxes. No follow-up experiment has been run.
 
 Evidence lives in `.local/atmosphere/1r5/` with 25 seasonal maps, nine CSVs, `results.json` and `manifest.json`. All 41 source and 35 output hashes verified. Compared shared columns against archived 1P tables for P0, P3 and M5 on Earth (936 regional and 24 pressure rows) and P0 and P3 on development worlds (24 rows). All matched exactly. No tuning, game launches, reserved seeds or full suites. Independent review and owner decision pending.
+
+## Review · 26 December 2026 · Claude Code
+
+**No freeze stands.** The code matches the registered equations and the 1R-5 session log shows no scoring before `7e52a6c`. The findings below correct parts of the interpretation above. The registered protocol and results are unchanged.
+
+1. **The two winter misses come from 1P's drag change.** Arabian Sea surface DJF error is 3.75° in P0, 19.55° in P1_drag and 19.95° in P3. India 850 hPa DJF is 2.46°, 13.09° and 13.08°. T1–T3 have no winter term for the cooled hemisphere, and T4 worsens India to 15.06°. With drag frozen, winter pressure gradients are unlikely to be the right lever.
+2. **The 29–40° taper creates a false easterly jet.** Averaged over 60–120°E at 33.75°N in JJA, T3's 850 hPa zonal wind is −1.66 relative (about −9.7 m/s at P3 scale) against −0.1 m/s in ERA5. With the taper removed it is −0.82. 11-dev shows the same bands on days 20 and 50. No registered check covers this.
+3. **The open-ocean misses are mainly near heated land.** The hypothesis above pointed to distant ocean. In 11-dev summer tropics on day 50, median 850 hPa error within 10° of heated land rises from 17.5° in P3 to 81.7° in T3. A smaller rise appears in the winter tropics on day 20 (39.3° to 60.6°). Midlatitude ocean is nearly flat. The target belts contain no monsoon, so a real reversal also scores as error.
+4. **Speeds were neither scored nor reported.** JJA means in m/s at P3 scale:
+
+   | Region and height | P3 | T3 | ERA5 |
+   |---|---:|---:|---:|
+   | India and Bay 250 hPa | 4.8 | 32.8 | 11.0 |
+   | Arabian Sea 250 hPa | 7.1 | 23.7 | 12.3 |
+   | India and Bay 850 hPa | 2.3 | 13.4 | 7.8 |
+
+5. **Some regional results need context.** The Arabian Sea 850 hPa error of 6.2° averages −16.1° in the south and +15.3° in the north. T1 is closer in both halves. The Saharan JJA low deepens from −0.99 hPa in P3 to −5.08 in T3 against −1.62 in ERA5, so deserts are not yet separated from monsoon land. Japan's JJA 850 hPa error rises from 7.0° to 12.5°.
+6. **The North Pacific miss is numerical noise.** It fails the registered rule by 0.000006°. Later stages need a tolerance.
+
+**Checks.** Reproduced 1,017 daily-free regional errors exactly. Matched 936 regional, 24 pressure and 24 development control rows against 1P, plus all 41 code and 35 output hashes. Input hashes equal the 1P manifest, but three source XML files were not located for independent re-hashing. The no-taper comparison and distance bands were in-memory review diagnostics, not candidates. No game tests or reserved seeds.
+
+**Next.** [1R-5b](../../IMPLEMENTATION_PLAN.md#atmosphere-1r-5b) makes one narrow correction round from T3.

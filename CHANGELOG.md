@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 26 December 2026 · [Reviewed 1R-5](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) and planned [1R-5b](IMPLEMENTATION_PLAN.md#atmosphere-1r-5b). No freeze stands. The review traced the winter misses to 1P drag and found a false jet at the correction's cutoff and excessive summer wind speeds. Gameplay is unchanged.
+
 - 26 December 2026 · [1R-5 monsoon comparison](docs/atmosphere/1r5-monsoon.md) restored summer flow across South Asia in all four candidates. T3 and T4 recovered four of six regional checks. Winter errors, open-ocean lower winds and the strict North Pacific limit prevented a freeze. Verified archived control values and all output hashes. P3 and gameplay remain unchanged.
 
 - 26 December 2026 · The owner accepted [P3_belts](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) for 1R-5 with North Atlantic winter and North Pacific summer surface exceptions and skipped the drag trial. Corrected the P0 pressure correlations, documented upper belt attenuation and verified 20 seasonal turning rows and 10 Arabian Sea diagnostic rows. Physics, gate results and gameplay are unchanged.
