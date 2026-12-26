@@ -22,3 +22,44 @@ Use each world's annual mean after O3's annual anomaly, including in structural 
 Keep all 22 [original checks](1t6-equator-monsoon.md#protocol-for-antigravity) including the 14 inherited checks as one group at their exact caps. Add eight safeguards against Final. Allow at most five percentage points of direction loss in equatorial Indian JJA/SON/DJF, Maritime Continent SON/DJF and East Asia land SON. Allow at most 0.5 m/s more absolute mean speed error in each monsoon sea in DJF. These exploratory tolerances are fixed before scoring. Require all 30 for a pass. Rank non-baseline arms by inherited pass, total passes, original passes, summed Arabian Sea spring/summer/autumn direction scores, then world direction score, retaining listed order on ties.
 
 Run `python3 -B -m tools.atmosphere.run_1t6b` once. It runs structure before scores and refuses to replace an existing output directory. Save per-season direction, opposition (>90°), speeds, monthly winds, development changes, exact caps, inputs and hashes under `.local/atmosphere/1t6b/`. Use the 1T-6 monthly convention and [ERA5 credits](1c-earth-comparison.md#credits). Seasonal marks use four representative model dates, each against a three-month reference.
+
+## Results · 26 December 2026 · Codex
+
+**No pass. Keep 1E on hold.** C+M2 ranked first because it preserved all inherited checks. It passed 19 of the original 22 and one new safeguard. PC+LI passed more checks overall but broke two inherited checks. Neither is ready to freeze.
+
+The registered command ran once at `fed2ff8` with Python 3.14.8 and NumPy 2.5.5. Verified 60/60 source and 6/6 output hashes against the saved manifest. All pairs and components passed structural checks on Earth and the three development worlds. No nonfinite values or seams. Maximum added mirror error was 1.67e−9. The zero-momentum control, cutoff and solstice differences were zero. The corrected E3+M2 retains all 14 inherited passes and the same three Arabian Sea misses.
+
+### Direction within 45° of ERA5
+
+Values are area percentages. The original column counts all inherited checks as one. Spring, summer, autumn and winter correspond to MAM, JJA, SON and DJF.
+
+| Candidate | Inherited /14 | Original /22 | Extra /8 | Eq sea | Eq Pacific | Arabian spring / summer / autumn | Bengal spring / autumn | India spring | World |
+|---|---:|---:|---:|---:|---:|---|---|---:|---:|
+| Final | 14 | — | — | 40.9 | 20.9 | 7.7 / 80.6 / 0 | 0 / 0 | 12.5 | 73.1 |
+| E3+M2 | 14 | 19 | 0 | 62.0 | 68.7 | 32.0 / 69.1 / 0 | 93.7 / 54.3 | 78.4 | 76.5 |
+| E2+M2 | 14 | 19 | 0 | 60.1 | 62.8 | 28.1 / 70.7 / 0 | 93.7 / 58.8 | 73.8 | 76.2 |
+| P+M2 | 12 | 18 | 1 | 61.9 | 68.2 | 14.8 / 70.7 / 1.8 | 84.1 / 58.8 | 73.8 | 76.2 |
+| **C+M2** | **14** | **19** | **1** | **63.2** | **68.8** | **28.2 / 72.4 / 0** | **96.9 / 90.9** | **78.4** | **76.3** |
+| PC+M2 | 12 | 18 | 2 | 63.3 | 68.2 | 14.8 / 74.0 / 1.8 | 84.1 / 95.4 | 73.8 | 76.2 |
+| PC+L | 12 | 18 | 2 | 64.7 | 68.2 | 26.4 / 74.0 / 23.6 | 62.7 / 86.5 | 61.3 | 76.3 |
+| PC+LI | 12 | 18 | 3 | 64.7 | 68.2 | 26.4 / 74.0 / 23.6 | 62.7 / 86.5 | 61.3 | 76.3 |
+
+### Regional trade-offs
+
+| Candidate | Eq Indian summer / autumn / winter % | Maritime Continent autumn / winter % | East Asia land autumn % | Arabian / Bengal winter m/s | Arabian winter error ° |
+|---|---|---|---:|---|---:|
+| Final | 76.8 / 47.1 / 64.3 | 72.1 / 69.4 | 83.6 | 4.91 / 4.95 | 20.34 |
+| E3+M2 | 43.9 / 32.5 / 42.1 | 54.8 / 44.1 | 51.4 | 6.62 / 6.77 | 16.57 |
+| E2+M2 | 49.6 / 34.1 / 42.8 | 54.8 / 49.9 | 51.4 | 6.44 / 6.58 | 17.37 |
+| P+M2 | 64.8 / 40.6 / 48.4 | 51.9 / 48.2 | 51.4 | 5.74 / 5.15 | 22.47 |
+| C+M2 | 47.1 / 52.8 / 45.2 | 52.8 / 45.8 | 51.4 | 6.61 / 6.76 | 18.39 |
+| PC+M2 | 69.6 / 54.4 / 53.2 | 51.9 / 53.5 | 51.4 | 5.76 / 5.13 | 24.44 |
+| PC+L | 69.6 / 56.1 / 53.2 | 49.9 / 53.5 | 45.9 | 5.76 / 5.13 | 24.44 |
+| PC+LI | 69.6 / 56.1 / 53.2 | 49.9 / 53.5 | 80.9 | 5.76 / 5.13 | 24.44 |
+
+* Reducing momentum carry-over alone restored Indian Ocean autumn and improved Bengal autumn. It barely changed winter speeds. Reducing pressure flattening improved speeds toward ERA5's 4.55 / 3.88 m/s and helped Indian Ocean summer, but every P variant exceeded the Arabian winter 20.34° cap. That one error failed both regional limits and recovery rows (5/6).
+* The transition low helped Arabian autumn, yet October wind still came from 51° against 303° in ERA5, a 108° error. The share of Arabian autumn winds more than 90° wrong fell from 87.4% in Final to 58.2% in C+M2 and 43.5% in PC+LI. Winter equatorial Indian opposition rose from 17.4% to 34.1% in C+M2. Opposed shares use the same reference speed floor of 1 m/s and model floor of 0.3 m/s as 1T-5.
+* Inland blending recovered 35 points over East Asia versus PC+L. The largest remaining PC+LI losses were Maritime Continent autumn and winter (22.1 and 15.9 points). Japan autumn lost 11.8 points.
+* Across seasons C+M2 median absolute equatorial sea turns were 16–26° on 11-dev, 26–32° on earth30 and 24–30° on earth40. The 5–25° sea band turned 1–8° across those worlds. The inherited false jet maximum was 4.839 m/s.
+
+**Recommendation.** Keep Final as the comparison baseline. Before another candidate round, diagnose the missing eastward component over the Arabian Sea in April and October and separate winter pressure-gradient direction from magnitude. No additional search, game launch or reserved-world validation was performed.

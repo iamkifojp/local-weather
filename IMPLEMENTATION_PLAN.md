@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) was reviewed by Antigravity. [1T-4](#atmosphere-1t-4) separated high-ground pressure from drag and verified land-only `p3d_1000_2500_e5` (14/14 inherited checks, automatic selection criteria missed). The owner accepted the 1T-4 misses and approved the [final freeze](#final-1e-freeze) after the [1T-5](#atmosphere-1t-5) review, then reopened it for [1T-6](#atmosphere-1t-6). [1T-6](#atmosphere-1t-6) scored `E3_strong+M2_contrast` (19/22 checks, 3 Arabian Sea misses, no freeze). [1E](#atmosphere-1e) is on hold.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) was reviewed by Antigravity. [1T-4](#atmosphere-1t-4) separated high-ground pressure from drag and verified land-only `p3d_1000_2500_e5` (14/14 inherited checks, automatic selection criteria missed). The owner accepted the 1T-4 misses and approved the [final freeze](#final-1e-freeze) after the [1T-5](#atmosphere-1t-5) review, then reopened it for [1T-6](#atmosphere-1t-6). [1T-6](#atmosphere-1t-6) scored `E3_strong+M2_contrast` (19/22 checks, 3 Arabian Sea misses, no freeze). [1T-6b](#atmosphere-1t-6b) found no passing candidate. [1E](#atmosphere-1e) is on hold.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -143,7 +143,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-4](#atmosphere-1t-4) | Antigravity | 1T-3 | **Reviewed and complete, 26 December 2026** · [`p3d_1000_2500_e5` retained, misses accepted, both reviews complete](docs/atmosphere/1t4-mountain-wind.md#owner-decision--26-december-2026) |
 | [1T-5](#atmosphere-1t-5) | Claude Code | 1T-4 | **[Final freeze approved](#final-1e-freeze), 26 December 2026** · Codex review complete · [`seasonal_with_mountain` passed every mark](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) |
 | [1T-6](#atmosphere-1t-6) | Antigravity | 1T-5 | **Reviewed, follow-up approved, 26 December 2026** · [`E3_strong+M2_contrast`](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity) 19/22 checks, 3 Arabian Sea misses, no freeze |
-| [1T-6b](#atmosphere-1t-6b) | Codex | 1T-6 | **Active** · [protocol](docs/atmosphere/1t6b-followup.md) |
+| [1T-6b](#atmosphere-1t-6b) | Codex | 1T-6 | **Scored, owner decision pending** · [C+M2 20/30, no pass](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex) |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6b and Codex + Claude read-only reviews | **On hold for 1T-6b** · confirmation and cost only (`parity-beta*` sealed) |
 
 #### Working agreement and evidence
@@ -537,6 +537,8 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 #### 1T-6b · Codex · Equatorial and monsoon follow-up
 
 **Approved 26 December 2026.** Carry forward the three Arabian Sea misses, Indian Ocean, Maritime Continent and East Asia regressions and excessive winter speeds for investigation. Correct per-world temperatures, check every combination and correct attribution. Scope covers the offline 1T-4 inherited adapter, 1T-6 model and runner, 1T-6b comparison and evidence. No freeze or 1E access.
+
+**Scored 26 December 2026.** [Results and corrections](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex). C+M2 passed 14/14 inherited, 19/22 original and 1/8 extra. All seven candidates missed Arabian Sea spring, summer and autumn. No freeze. Awaiting owner decision.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
@@ -967,6 +969,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Scored once into `.local/atmosphere/1t6/` (`7/7` code, `8/8` output hashes verified). **`E3_strong+M2_contrast`** passed **19/22 checks** including all 14 inherited checks: Eq sea `41→62%`, Eq Pacific `21→69%`, BoB MAM/SON `0/0→94/54%`, India MAM `13→78%`, World `73→76%`.
 - Missed 3 Arabian Sea checks (`MAM 32.0%`, `SON 0.0%`, `JJA 69.1%` vs `75.6%`); Eq Indian Ocean regressed (`JJA 77→44%`) and AS/BoB DJF speeds rose to `6.6–6.8 m/s`. Earlier model files untouched; no freeze, no game launch or `1E`/`parity-beta*` access.
 - Next: owner decides whether to accept `E3_strong+M2_contrast` with recorded misses, authorize a narrow follow-up, or keep the `1T-5` freeze.
+
+**1T-6b / scored, owner decision pending · 26 December 2026 / Codex**
+- Reviewed `7189d95..9ad67d0`. Corrected annual fields, combined cutoff, structural coverage and winter attribution. Registered at `fed2ff8`.
+- `python3 -B -m tools.atmosphere.run_1t6b` once. Structure passed, 60 code and 6 output hashes verified in `.local/atmosphere/1t6b/`. [Results](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex).
+- C+M2 ranked first at 20/30. PC+LI recovered East Asia but failed the inherited winter cap. No freeze, game launch or reserved worlds.
+- Keep 1E blocked. Recommend diagnosing Arabian transition direction and winter pressure gradients before any further tuning, pending owner approval.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
