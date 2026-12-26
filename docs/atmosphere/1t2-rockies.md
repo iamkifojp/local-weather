@@ -66,3 +66,14 @@ In the original box, 250 hPa error is 10.13° on the same 57 samples with 53.03�
 Keep the existing elevation effects and O3 comparison. Before choosing extra ridge deflection, investigate the continental pressure field and the summer trough's reach separately, preserving the accepted monsoon and planetary checks. Evaluate mountain-edge exposure against finer terrain and wind data before claiming valley accuracy. No parameter change, terrain selection or freeze was made.
 
 Registered at `bf00fbe`. The primary command reproduced all 236 original 1T off rows including the 57 moving Rockies samples. The subsequent stage trace is exploratory. Both runner hashes and the four CSV hashes were checked. Evidence under `.local/atmosphere/1t2/` includes `cells.csv`, `summary.csv`, `paired.csv`, `trace/stages.csv` and manifests. Signed errors use model minus reference wrapped to [−180°,180°). Blank directions are excluded. Run `python3 -B -m tools.atmosphere.view_1t2` after the trace to generate `rockies.html`. Its 24 season/stage combinations and cell selection were exercised using a Node DOM stub. Browser layout was not inspected.
+
+## Independent review · 26 December 2026 · Claude Code
+
+The stage trace is reproduced from the saved rows, including medians, means and counts over 45°. The Rockies diagnosis stands. Two omissions affect how it should be used.
+
+- **P3 worsens direction but removes excess speed.** Over all 144 Rockies cell-dates on the common O3 scale, mean speed bias falls from +2.01 m/s at P2 to +0.46 at P3 and median vector error from 2.32 to 1.10 m/s. If each stage instead gets its own best Rockies scale, vector error rises from 0.48 to 0.61 m/s and vector similarity falls from 0.753 to 0.593. P3 therefore harmed the direction pattern while correcting the strength. Removing it locally would restore the excess speed.
+- **The P3 explanation does not cover every range.** Median error from P0 to P3 rises in the Rockies (33.8° → 52.6°) and Himalaya (40.2° → 51.4°), but falls in the Andes (65.6° → 58.6°), New Zealand (20.7° → 11.3°) and Taiwan (21.2° → 10.8°). The Andes error predates P3.
+
+**Drag is a lead only.** Solving the saved O3 gradients again without the elevation and roughness drag lowers the pooled Rockies median from 53.0° to 45.1° but raises summer from 82.1° to 91.4°. This post hoc sensitivity is not an attribution. 1T-3 should test it.
+
+The trace manifest names `bf00fbe`, while `trace_1t2.py` was first committed in `c0919dd`. The runner hash matches. `rockies.html` layout remains uninspected.

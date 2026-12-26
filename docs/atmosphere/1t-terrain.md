@@ -67,3 +67,15 @@ Worst deflection changes from P0 in degrees, surface / 850 hPa. Annual and ocean
 | earth40 | −3.26 / −0.93 | −1.61 / +3.51 | −0.39 / +9.18 | +4.96 / +16.20 |
 
 No nonfinite or seam flags. The original 1P midlatitude and unrestricted ocean checks still miss for all four arms. Deflection passes the approved exceptions. North Pacific summer surface has just 0.035° headroom. Worst false jet is 4.836 m/s against 5, India and Bay JJA 250 speed is 1.465× ERA5 against 1.50×. See `results.json`, `dev.csv`, `regressions.csv` and `recovery.csv`. Keep 1E blocked pending owner review and a separate approved freeze.
+
+## Independent review · 26 December 2026 · Claude Code
+
+No code defect or incorrect figure found. All 47 code and 46 output hashes match, and the ridge, global, regional and development-world figures above were recomputed from the saved tables. The model was not rerun and the maps were not inspected.
+
+**Recommendation: keep both terrain additions off.** The registered rule was applied correctly, but the 1.08° deflection gain is not robust.
+
+- Dropping any one region reverses it: without the Rockies 11.29° → 11.39°, without New Zealand 48.78° → 50.11°, without Taiwan 25.19° → 25.29°.
+- Of 54 windward samples, 26 improve and 28 worsen. Resampling the 50 grid cells gives a 95% range of −3.3° to +2.7° for the change.
+- Shelter's lee gain comes mainly from New Zealand, where the model is already 4.0 m/s too fast on the lee side and 3.4 m/s too fast to windward. Taiwan's lee winds are 2.6 m/s too slow and shelter slows them further.
+
+The owner's decision remains deferred through 1T-3.
