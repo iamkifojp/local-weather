@@ -146,7 +146,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-6b](#atmosphere-1t-6b) | Codex | 1T-6 | **Scored, carried into 1T-6c** · [C+M2 20/30, no pass](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex) |
 | [1T-6c](#atmosphere-1t-6c) | Claude Code | 1T-6b | **Diagnosed, 26 December 2026** · [Findings](docs/atmosphere/1t6c-arabian-sea.md), misses carried into 1T-6d |
 | [1T-6d](#atmosphere-1t-6d) | Antigravity | 1T-6c | **Owner approved freeze, 27 December 2026** · [`SC+M2+I` 24/31, 14/14 inherited](docs/atmosphere/1t6d-shelter-drag-heating.md#results--26-december-2026--antigravity) ([accepted limitations](#freeze-1t6d)) |
-| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6d and Codex + Claude read-only reviews | **Measured, Gate A pending owner, 27 December 2026** · [3 of 4 reserved worlds pass](docs/atmosphere/1e-confirmation.md#results--27-december-2026--claude-code), determinism passes, cost recorded |
+| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6d and Codex + Claude read-only reviews | **Complete. Owner accepted the `parity-beta` miss, 27 December 2026** · [3 of 4 reserved worlds pass](docs/atmosphere/1e-confirmation.md#results--27-december-2026--claude-code), determinism passes, cost recorded |
+| [1U](#atmosphere-1u) | Claude Code | 1E | **Registered, 27 December 2026** · [250 hPa wind fix before Phase 2](docs/atmosphere/1u-upper-wind.md) |
 
 #### Working agreement and evidence
 
@@ -600,9 +601,16 @@ Measure cold preparation, warmed sample cost, memory, allocations and batch cost
 
 **Result · 27 December 2026.** Registered at `87cf54d`, run once ([evidence](docs/atmosphere/1e-confirmation.md)). `parity-beta` misses the 850 hPa ocean mark on day 50 (12.30° against 10°). Its three variants pass every mark. Repeat, world switching, tile order and year wrap all pass. Preparation takes 211 ms per world in Python and a landing query 0.044 ms. The follow-up found the strongest 250 hPa wind at 14° latitude on all seven generated worlds, against about 30° on Earth. Mountain-edge direction error improved from 46.4° to 31.5°.
 
-**Proposed, awaiting the owner.** Accept the miss and keep the frozen surface and 850 hPa winds. Fix 250 hPa in one short stage before Phase 2. Calibrate midlatitude 850 hPa speed in 2B. Interpolate the four seasonal ocean states before 2D.
+**Owner decision · 27 December 2026.** Accepted the miss and asked to fix 250 hPa first ("Accept and fix first"). The approved proposal: keep the frozen surface and 850 hPa winds. Fix 250 hPa in one short stage ([1U](#atmosphere-1u)) before Phase 2. Calibrate midlatitude 850 hPa speed in 2B. Interpolate the four seasonal ocean states before 2D.
 
 **Exit and Gate A.** Provide a reproducible comparison, cost table, unresolved risks and recommendation for each height and geographical effect. Present the owner with seasonal maps, Earth errors and reserved-world results. Record approval, requested revision or deferral before planning Phase 2 in detail.
+
+<a id="atmosphere-1u"></a>
+#### 1U · Claude Code · Upper wind fix
+
+**Scope.** Correct only the 250 hPa wind, as a last step after the frozen model. Surface and 850 hPa results must stay exactly equal. Rules and marks are in the [stage document](docs/atmosphere/1u-upper-wind.md). The owner gave this stage to the session that measured 1E, so it stays with Claude Code. **Phase gate:** the 1E miss is accepted and nothing else is open.
+
+**Exit.** Report every candidate, recommend one, and stop for the owner to approve the new freeze before Phase 2 planning. No game launch.
 
 <a id="atmosphere-roadmap"></a>
 ### Phases 2–6 · Roadmap only
