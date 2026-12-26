@@ -80,3 +80,65 @@ All non-`Final` arms use `E3` base constants and `M2` timing unchanged. `I` is `
 **Ranking.** Rank non-baseline arms by `(inherited_14, total_31, extra_and_rev_9, original_22, Arabian_MAM_JJA_SON_sum, World_all)`, preserving listed order on ties.
 
 Run once with `python3 -B -m tools.atmosphere.run_1t6d` into `.local/atmosphere/1t6d/` (preserving `planning.txt`). No post-hoc tuning and no auto-freeze.
+
+## Results · 26 December 2026 · Antigravity
+
+**No pass on all 31 checks, and no auto-freeze.** **`SC+M2+I`** is the clear top candidate (**`24/31`**, up from `C+M2`'s `20/31`), passing **`14/14` inherited checks**, **`20/22` original `1T-6` checks**, and **`4/8` safeguards**. Both **`D`** (tight coastal drag) and **`H`** (seasonal-anomaly land heating) are **rejected**.
+
+### Execution and integrity
+
+- Pre-registration committed at `ca60ab7` after `python3 -B -m tools.atmosphere.run_1t6d --check` passed.
+- Two non-physics runner typos fixed before any scoring output was written: `ice_1t5.ice_weight` → `ice.ice_weight` in `_inherited`, and `anomalies[day]` → `anomalies[0]` in `_monthly_table` (matching `diagnose_1t6c.py`'s annual ocean convention). No equation or constant changed.
+- Structural checks (`112` states across Earth + `11-dev`, `earth30`, `earth40`): `0` non-finite values, `0` seams, cutoff parity `0.0`, solstice parity `0.0`, `H` max row mean `1.97e−16`, mirror error `1.12e−9` (`≤ 1e−7`). `H`'s largest open-ocean wind change was `0.304` (`0.274` in trades `10–25°`, rel units).
+- `Final` and `C+M2` reproduced `1T-6b` within `1e−9` (`regions.csv`) and `1e−6` (caps). All output hashes in `.local/atmosphere/1t6d/manifest.json` match (`0` mismatches) and `planning.txt` is intact and hash-verified.
+
+### Direction within 45° and checks (area %)
+
+| Arm | Inherited /14 | Original /22 | Extra /8 | Rev /1 | Total /31 | Eq sea | Eq Pac | Arabian MAM / JJA / SON | Bengal MAM / SON | India MAM | World |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|---:|---:|
+| `Final` | 14 | — | — | — | — | 40.9 | 20.9 | 7.7 / 80.6 / 0.0 | 0.0 / 0.0 | 12.5 | 73.1 |
+| `C+M2` | 14 | 19 | 1 | 0 | 20 | 63.2 | 68.8 | 28.2 / 72.4 / 0.0 | 96.9 / 90.9 | 78.4 | 76.3 |
+| `PC+M2+I` | 12 | 18 | 3 | 0 | 21 | 63.3 | 68.2 | 14.8 / 74.0 / 1.8 | 84.1 / 95.4 | 69.6 | 76.1 |
+| **`SC+M2+I`** | **14** | **20** | **4** | **0** | **24** | **63.7** | **67.4** | **20.5 / 80.6 / 1.8** | **84.1 / 95.4** | **69.6** | **76.4** |
+| `SC+M2+I+D` | 12 | 18 | 3 | 0 | 21 | 64.0 | 67.8 | 20.5 / 77.6 / 1.8 | 71.6 / 95.4 | 69.4 | 76.3 |
+| `SC+M2+I+H` | 13 | 19 | 2 | 0 | 21 | 64.2 | 68.5 | 14.9 / 83.8 / 3.6 | 84.1 / 95.4 | 65.5 | 76.6 |
+| `SC+M2+I+DH` | 12 | 18 | 3 | 0 | 21 | 64.4 | 68.6 | 16.8 / 82.2 / 3.6 | 71.6 / 95.4 | 61.1 | 76.5 |
+
+### Regional trade-offs and inherited caps
+
+| Arm | Eq Ind JJA / SON / DJF % | Mar. Cont. SON / DJF % | East Asia SON % | AS / BoB DJF m/s | AS DJF cap ° | NA DJF cap ° | Worst rev. rise ≥ 30 cells |
+|---|---|---|---:|---|---:|---:|---|
+| `Final` | 76.8 / 47.1 / 64.3 | 72.1 / 69.4 | 83.6 | 4.91 / 4.95 | 20.34 | 18.06 | — |
+| `C+M2` | 47.1 / 52.8 / 45.2 | 52.8 / 45.8 | 51.4 | 6.61 / 6.76 | 18.39 | 18.06 | East Asia MAM +29.0 pts |
+| `PC+M2+I` | 69.6 / 54.4 / 53.2 | 51.9 / 53.5 | 80.9 | 5.76 / 5.13 | 24.44 | 18.06 | Eq Indian MAM +15.9 pts |
+| **`SC+M2+I`** | **76.8 / 48.7 / 57.2** | **58.6 / 52.3** | **80.9** | **5.42 / 5.34** | **20.04** | **18.06** | **Eq Indian MAM +11.4 pts** |
+| `SC+M2+I+D` | 76.8 / 48.7 / 57.2 | 56.7 / 54.7 | 85.9 | 5.66 / 5.59 | 22.16 | 18.36 | Eq Indian MAM +12.5 pts |
+| `SC+M2+I+H` | 76.8 / 50.4 / 57.2 | 58.6 / 54.7 | 78.2 | 6.03 / 5.97 | 19.76 | 19.24 | Eq Indian MAM +13.7 pts |
+| `SC+M2+I+DH` | 76.8 / 49.6 / 58.0 | 58.6 / 57.0 | 80.5 | 6.30 / 6.25 | 22.04 | 19.56 | Eq Indian MAM +13.7 pts |
+
+- **ERA5 DJF speeds:** Arabian Sea `4.55 m/s`, Bay of Bengal `3.88 m/s`. `SC+M2+I` cuts `C+M2`'s excess from `+1.70 / +1.81 m/s` down to `+0.51 / +0.39 m/s` above `Final` (Bengal passes the `+0.50 m/s` safeguard; Arabian Sea misses by `0.01 m/s`).
+- **Reversed-wind guard in `SC+M2+I`:** only **one** region-season with `≥ 30` scored cells rose more than `5` points above `Final` (`Equatorial Indian MAM: 39.8% → 51.2%`, `+11.4 pts`).
+
+### Seasonal pressure slopes and July speeds
+
+| Region | Source | `gx` MAM / JJA / SON / DJF | `gy` MAM / JJA / SON / DJF |
+|---|---|---|---|
+| Arabian Sea | ERA5 | `−0.049 / +0.126 / −0.036 / −0.121` | `−0.071 / −0.540 / −0.035 / +0.256` |
+| Arabian Sea | `SC+M2+I` | `+0.019 / +0.019 / +0.009 / +0.038` | `+0.009 / −0.471 / +0.070 / +0.432` |
+| Arabian Sea | `SC+M2+I+H` | `+0.017 / +0.025 / +0.011 / +0.032` | `+0.020 / −0.535 / +0.059 / +0.496` |
+| Bay of Bengal | ERA5 | `+0.059 / +0.164 / +0.051 / −0.063` | `−0.118 / −0.415 / −0.036 / +0.217` |
+| Bay of Bengal | `SC+M2+I` | `+0.007 / +0.032 / +0.027 / −0.004` | `−0.129 / −0.665 / −0.005 / +0.442` |
+| Bay of Bengal | `SC+M2+I+H` | `+0.007 / +0.036 / +0.027 / −0.009` | `−0.120 / −0.727 / −0.014 / +0.503` |
+
+- **July monthly speeds:** Arabian Sea `SC+M2+I`: `5.78` vs ERA5 `9.29 m/s` (`83.9%` within 45°); `+D`: `6.05 m/s` (`79.3%`); `+H`: `6.42 m/s` (`83.9%`); `+DH`: `6.74 m/s` (`85.5%`). Bay of Bengal `SC+M2+I`: `7.44` vs ERA5 `7.06 m/s` (`100.0%`); `+D`: `7.85 m/s` (`97.4%`); `+H`: `8.07 m/s` (`100.0%`); `+DH`: `8.52 m/s` (`97.4%`).
+- **Development worlds & false jet:** On `11-dev`, `earth30`, and `earth40`, `SC+M2+I` equatorial sea (`≤ 8°`) turns are `3.9–23.5°` and `5–25°` sea turns are `0.1–8.6°`. Inherited false jet maximum is unchanged at `4.839 m/s` (`≤ 5.0 m/s`).
+
+### Mechanism verdicts (per pre-registered rules)
+
+1. **`S` (smooth basin-fetch shelter) — formally `false`, substantively effective.** Cleared `14/14` inherited checks (`20.04° ≤ 20.34°`), `BoB DJF speed`, `Eq Indian JJA/SON`, `East Asia SON`, `Eq Pacific 67.4%`, and `Eq sea 63.7%`, and restored Arabian JJA to `80.6%` (`83.9%` in July). Missed the strict automated verdict only on `Eq Indian DJF` (`57.2%` vs `Final 64.3%`, `−7.1 pts`) and `Arabian Sea DJF speed` (`+0.51 m/s` vs `Final`, `0.01 m/s` over the `+0.50 m/s` tolerance).
+2. **`D` (tight coastal drag) — rejected (`false`).** Improved July Arabian Sea speed (`5.78 → 6.05 m/s`) but overshot July Bay of Bengal (`7.44 → 7.85` vs `7.06 m/s`), broke `regional_limits` and `regional_rows` (`AS DJF 22.16°`, `NA DJF 18.36°`), and raised DJF speeds (`5.66 / 5.59 m/s`).
+3. **`H` (seasonal land heating) — rejected (`false`).** Slightly improved Arabian `gx` in DJF/JJA (`±0.006`), but steepened `gy` in both seasons, broke `regional_limits` (`NA DJF 19.24°`), dropped East Asia SON to `78.2%`, and raised DJF speeds (`6.03 / 5.97 m/s`).
+
+### Recommendation for the owner
+
+**Freeze `SC+M2+I` as the new baseline for `1E`**, accepting the recorded coarse-grid limits (Arabian Sea MAM/SON transition seasons, Arabian summer speed shortfall, `Eq Indian DJF` `−7.1 pts`, `Eq Indian MAM` reversed `+11.4 pts`, `Mar. Cont. SON/DJF`, and `AS DJF` speed `+0.51 m/s` vs `Final` / `0.01 m/s` over safeguard). Do **not** include `D` or `H`. `1E` remains on hold and `parity-beta*` stays sealed until you confirm.

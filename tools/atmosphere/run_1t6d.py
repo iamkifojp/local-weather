@@ -176,7 +176,7 @@ def _verify_1t6b_source(hashes: dict) -> dict:
 
 
 def _inherited(grid):
-    ice_w = ice_1t5.ice_weight(grid)
+    ice_w = ice.ice_weight(grid)
 
     def adapter(opt: d.Option1T6D):
         def run(g, state, annual, observed):
@@ -191,7 +191,7 @@ def _monthly_table(grid, ref, annual, anomalies, scales, opt: d.Option1T6D, regi
     out = []
     for month in range(12):
         day = (20 + 5 * (month - 6)) % 60
-        ocean = t.o.o1o.apply_ocean_grid(grid, anomalies[day], t.O3.alpha_air)
+        ocean = t.o.o1o.apply_ocean_grid(grid, anomalies[0], t.O3.alpha_air)
         base = p.p1p.evaluate_1p_date(ocean, day, p.CFG, t.o.o1o.P3, annual=annual)
         o3_m = t.o.o1o.u_reg.apply(ocean, base, annual, t.o.o1o.U2)
         st_f = d.apply(grid, o3_m, annual, d.OPTIONS["Final"])
