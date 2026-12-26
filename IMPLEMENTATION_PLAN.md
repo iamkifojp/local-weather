@@ -716,8 +716,8 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | Stage | Default turn | Starts after | Output for the next turn |
 |---|---|---|---|
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
-| [2B](#atmosphere-2b) | Codex | **Active** ([approved correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
-| [2C](#atmosphere-2c) | Claude Code | Reviewed 2B | Cloud layers, ten-day strips and low-tech HUD mockups |
+| [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
+| [2C](#atmosphere-2c) | Claude Code | Ready for 2B review | Cloud layers, ten-day strips and low-tech HUD mockups |
 | [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
@@ -1309,3 +1309,10 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - [Registration and results](docs/atmosphere/2b-rain-temperature.md) at b2d9f88. One windowed raw export pickle-0lwshsvd. Empty-content message for Pickle-only probe. All 1,771,476 tiles matched. New level 3 timing input is monsoon strength.
 - `python3 -B -m tools.atmosphere.budget_2b` and `python3 -B -m tools.atmosphere.run_2b`. Replay, budgets, seasonal temperature and timing passed. Year 1 desert peaks reached 11.72% and 23.39% of annual mm in one hour. 79/81 overall. Frequent tropical rain remains a concern.
 - No changes to 1.1.0, no gameplay tests or retuning. Preserve .local/atmosphere/2b/pass1. Await owner decision on one bounded allocation correction before 2C.
+
+**2B complete · 27 December 2026 · Codex to Claude Code**
+
+- Owner approved one correction for both issues. Registered at 3881cfe in weather_2b.py, run_2b.py and [2B evidence](docs/atmosphere/2b-rain-temperature.md). Nonfrontal lift now weakens during quiet warm humid spells. Allocation caps peaks and shares excess across eligible hours.
+- `python3 -B -m tools.atmosphere.run_2b` passed 81/81, replay and allocation checks in 26.07 s. Monsoon wet hours averaged 668 versus 1,084. Both desert peaks at 10%. Saved .local/atmosphere/2b/pass1 and pass2.
+- One monsoon year still wet on all 60 calendar days. Highest hour 74.54 mm. No observational calibration of frequency or daily ranges, no gameplay changes or new probe. Monsoon strength remains a supplied dependency.
+- 2C starts with review of 7f0a0de..HEAD, then cyclic sea temperature interpolation and comparison against pass2 before clouds. No further 2B tuning.

@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · [2B correction](docs/atmosphere/2b-rain-temperature.md) reduced persistent tropical rain and redistributed excessive hourly amounts. All 81 site-years passed, including annual totals, seasonal timing, hourly limits and temperature drift. Offline only.
+
 - 27 December 2026 · [2B first pass](docs/atmosphere/2b-rain-temperature.md) added offline rainfall budgets and weather-dependent daily temperatures. All 81 annual amounts and seasonal temperature checks passed. Two desert years exceeded the hourly share limit. Paused before correction. No gameplay changes.
 
 - 27 December 2026 · Verified the selected 2A blend across cold, world-switch and reordered input replays including warm and cold arrival times. No model changes.

@@ -109,3 +109,50 @@ SHA-256 of registered changes and first-pass audit
 d41920ed866a2c864266b81c0e690a62079c3dd12692cb54e332c11222c90310  tools/atmosphere/run_2b.py
 51cf27e54734bb614a91462577dd4256df3653ecb6530e79397da429b5d97b9e  .local/atmosphere/2b/pass1/audit.csv
 ```
+
+## Correction results · 27 December 2026 · 3881cfe
+
+**81/81 site-years passed.** The single registered run took 26.07 s. All 27 sites retained their original three-year clocks and annual inputs. Cold, switched and shuffled coast replay and synthetic allocation checks passed. Maximum budget error was 9.1e−13 mm and maximum 15-day mean anomaly was 7.5e−16°C or less. Every desert had fewer wet hours than its paired moist site each year. All 18 monsoon site-years received at least 65.38% in their local warm half before and after scaling.
+
+### Frequency and intensity
+
+A wet hour has any positive liquid equivalent. Wet days use the shared 24-hour calendar, so even brief showers count. Counts are means per 60-day year. Dry spells are the median of each site-year's longest continuous dry run.
+
+| Controls | Wet hours before → after | Wet days before → after | Longest dry spell in hours before → after |
+|---|---:|---:|---:|
+| Monsoon | 1,084 → 668 | 59.9 → 49.3 | 16 → 63.5 |
+| Tropical | 919 → 570 | 60.0 → 46.9 | 16 → 65 |
+| Island | 797 → 546 | 59.6 → 50.1 | 16 → 65 |
+| Desert | 64 → 61 | 16.4 → 16.1 | 456 → 456 |
+
+The shortest annual maximum dry spell among the 18 monsoon cases is now 40 hours. One earth30 southern monsoon year still has precipitation on every calendar day. A dry interval can start after a morning shower and end before the next day's evening shower. Less frequent precipitation concentrates the same total into heavier events. The largest hourly amount rose from 45.36 to 74.54 mm at the overall maximum, now at earth30's northern monsoon site in year 1. These design limits have no observational calibration.
+
+Only three hours reached the ceiling. Year 1 peaks fell from 10.75 to 9.17 mm at 11-dev desert and 26.27 to 11.23 mm at earth40 desert. Both are 10% of annual supply. Within pass 2 the allocator left wet hours and dry spells unchanged. At the first desert it delayed the 90% date by one hour. At the second it advanced the 10% date by 12 hours and delayed the 90% date by two hours. All other accumulation dates were unchanged by allocation. See pass2/audit.csv for individual raw and final dates, weights, scales, counts and amounts.
+
+### How to read the hourly model
+
+The world's annual rainfall fixes the total liquid equivalent, including snowfall. Each hour samples six points upwind at 850 hPa. Warm ocean supplies moisture, land dries it, intervening mountains reduce supply and local humidity contributes recycled moisture. The wind direction sets the path. The experimental rainfall preference stays off because it changed no wet arrivals. Monsoon strength is supplied by the neutral input. The four sea temperatures still use nearest-date lookup.
+
+The model combines frontal, monsoon, afternoon, terrain and disturbance lift into one chance to precipitate each hour. A deterministic pair of travelling waves modulates nonfrontal activity. It does not simulate individual clouds. If lift times the square root of moisture exceeds the local threshold, moisture and monsoon strength weight the excess. A single annual allocation sets amounts. Several causes can act together but the ledger records the largest contributor and one amount. Below threshold, near misses remain possible with zero precipitation.
+
+Temperature starts at a smooth seasonal interpolation of local winter and summer temperatures. The solar component peaks at 15:00 and bottoms at 03:00 local solar time. Its 3–26°C nominal range grows inland and in dry air, varies with latitude and season and shrinks with moisture, lift and wind. Front offsets develop over four hours and relax with a 14-hour time constant, bounded together at ±6°C. Cooling of up to 3°C follows raw precipitation weight, independent of annual scaling. A continuous correction removes the mean anomaly in each 15-day block. The corrected temperature selects snow at or below freezing and rain above. Front timing can shift actual daily extrema outside the solar limits.
+
+| 11-dev control | Mean cold-half daily range °C | Mean warm-half daily range °C |
+|---|---:|---:|
+| Coast | 10.2 | 13.4 |
+| Interior | 11.6 | 15.7 |
+| Desert | 19.1 | 23.0 |
+| Tropical rainforest | 6.4 | 5.7 |
+
+These use 179 complete local days per site and the season at local noon. At the tropical site in the warm half, 68 wet days averaged 5.25°C and 22 dry days averaged 7.07°C. In the cold half the corresponding values were 5.78 and 7.66°C.
+
+| Crossing | Hour | 850 from | Moisture | Lift | Air °C | Cooling °C | Temperature °C | Phase | mm |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| earth40 slope | 79 | 299° | .61 | .80 | +.66 | −1.76 | −7.84 | snow | 2.78 |
+| 11-dev coast | 3748 | 278° | .30 | .36 | +2.00 | 0 | 8.28 | none | 0 |
+
+The wet front cooled from −4.22 to −10.12°C over the five samples. The dry front cooled from 14.33 to 4.04°C. The flow diagnostics and limitations above still apply. Replaying whole years does not establish independent short-window equivalence. No runtime changes, game launch, new probe or full suite in this correction.
+
+### Handoff
+
+Keep .local/atmosphere/2b/pass1 and pass2. Each has the 27 ledgers, nine primary windows for each interval, supplements, crossing examples, diagnostic CSVs and manifest. The comparison used saved data only. Review 7f0a0de through the handoff commit before 2C. Preserve pass2 as the provisional baseline for sea temperature interpolation. Use a new output directory for 2C.
