@@ -622,7 +622,7 @@ Measure cold preparation, warmed sample cost, memory, allocations and batch cost
 
 **Step 1 · Reviewed, 27 December 2026.** Codex agreed with conditions. The [review](docs/atmosphere/1u-upper-wind.md#codex-review) reproduced the scores. Earlier exceptions stand. No open PRs, remote check runs or unapproved blockers.
 
-**Step 2 · Scored, 27 December 2026.** Neither addition passed. Water left NW Pacific blend opposition at 38.5% in summer and 29.4% in autumn. Summer land worsened both. Both preserved the equatorial Atlantic. Keep `FZ` and carry steering to 3A. [Results](docs/atmosphere/1u2-steering.md#results--27-december-2026--codex).
+**Step 2 · Scored, 27 December 2026.** Neither addition passed. Water left NW Pacific blend opposition at 38.5% in summer and 29.4% in autumn. Summer land worsened both. Both preserved the equatorial Atlantic. Keep `FZ` and carry steering to 3A. [Results](docs/atmosphere/1u2-steering.md#results--27-december-2026--codex). [Claude Code agreed](docs/atmosphere/1u2-steering.md#claude-review) after reproducing them. The Earth input lacks the west Pacific warm pool, so the water trial had almost no heat source there. It also failed with observed temperatures.
 
 **Trial design.** [Registered rules and safeguards](docs/atmosphere/1u2-steering.md) cover both the upper layer and the steering blend, with no equatorial Atlantic regression. Add the missing east–west pattern to the 250 hPa wind, in a new module that runs after `FZ`.
 
@@ -1120,6 +1120,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Ran `python3 -B -m tools.atmosphere.run_1u2` once. Verified output hashes. Both candidates preserved the jet, pressures, lower winds and equatorial Atlantic. Neither passed NW Pacific steering.
 - Keep SC+M2+I followed by FZ alone. No second round, reserved worlds or game launch. Carry steering to 3A and flag cloud transport limitations for 2A.
 - Stop for owner review before Phase 2 planning. Main remains unpushed.
+
+**1U-2 / reviewed · 27 December 2026 / Claude Code**
+
+- Agree with keeping `FZ`. All saved outputs reproduced exactly. No model change. Added `review_1u2.py` and a [review](docs/atmosphere/1u2-steering.md#claude-review).
+- **Proposed for 2C:** sea temperature along the equator is almost uniform in the Earth input (0.0–0.2 °C from west to east Pacific, ERA5 1.1–3.5 °C). Check it on Earth and generated worlds before moisture and rain use it.
+- Next is the owner's decision to accept the steering miss into 3A, then the Phase 2 plan starting with 2A. `main` is unpushed.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

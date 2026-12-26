@@ -2,7 +2,7 @@
 
 ## Unreleased · Offline research
 
-- 27 December 2026 · [1U-2](docs/atmosphere/1u2-steering.md#results--27-december-2026--codex) retained `FZ`. Both trials preserved the jet, lower winds, pressures and equatorial Atlantic on the applicable checks. Neither met the NW Pacific steering limit in either season. Verified output hashes and recorded maps for Earth and three development worlds. Steering carries to 3A. No gameplay changes.
+- 27 December 2026 · [1U-2](docs/atmosphere/1u2-steering.md#results--27-december-2026--codex) retained `FZ`. Both trials preserved the jet, lower winds, pressures and equatorial Atlantic on the applicable checks. Neither met the NW Pacific steering limit in either season. Verified output hashes and recorded maps for Earth and three development worlds. Steering carries to 3A. Claude Code reproduced the results and agreed. It also found that the Earth input lacks the west Pacific warm pool, to be checked before 2C. No gameplay changes.
 
 - 27 December 2026 · [1U](docs/atmosphere/1u-upper-wind.md) corrected the 250 hPa wind. The jet moves out of the tropics on every generated world, and Earth agreement rises from 82.8% to 87%. Surface and 850 hPa winds are unchanged. NW Pacific storm steering still misses its mark. Codex reproduced the results. The owner froze `FZ` and accepted the confirmation limitation. No gameplay changes.
 

@@ -55,3 +55,39 @@ Each cell gives m/s, northern season, latitude and longitude in degrees (positiv
 | 11-dev-earth40.png | 10.63 JJA −26.25, 91.25 | 10.63 JJA −26.25, 91.25 |
 
 Verified all hashes in `manifest.json` (SHA-256 `318b54b557d4b427a62397481fa300c321980c145157de317ae22399dc61dca0`). See `basins.csv` for all 12 basin-season pairs at both heights of interest (upper and blend), `regions.csv` for global and equatorial results, `bands.csv` for jets, `health.csv` for peaks and `results.json` for misses. No reserved worlds or game tests. Keep 2A cloud limitations from 1U. Carry steering to 3A, where intermediate-level observations would help assess the blend. No second round.
+
+<a id="claude-review"></a>
+## Claude Code review · 27 December 2026
+
+**Agree: keep `FZ`. The reason needs correcting: the `water` trial had almost no warm water to work with on Earth.** Reviewed `ebbc242..8448011`.
+
+**Confirmed.** All ten saved output files, including maps and manifest, reproduced byte for byte in a temporary folder. The model and runner have not changed since registration at `8e72c50`, and the outputs were written after that commit. The gates match the registered rules, the added wind turns the right way in both hemispheres and the gain units are as stated. No blocking defect in the code.
+
+**The heat source was nearly empty on Earth.** Reproduce with:
+
+```bash
+python3 -B -m tools.atmosphere.review_1u2
+```
+
+| Air over the equatorial Pacific | Model input | ERA5 |
+|---|---:|---:|
+| West minus east, by season | 0.0–0.2 °C | 1.1–3.5 °C |
+| Tropical sea warmer than its latitude average | 3–20% of area | 61–66% of area |
+
+The Earth test input has almost the same sea temperature all along the equator, so the west Pacific warm pool is missing. That explains the added wind below 1 m/s on Earth against about 10 m/s on development worlds. The registered 6 m/s estimate assumed a 1 °C contrast that the input does not have. The rule to compare with the latitude average came from the [plan](../../IMPLEMENTATION_PLAN.md#atmosphere-1u-2) Claude Code wrote, which did not check for this.
+
+**The decision still holds.** As a diagnostic, the same module was given ERA5 temperatures. Pairs are within 45° / over 90° wrong for the even blend.
+
+| Basin and season | `FZ` | `water` with ERA5 temperature |
+|---|---:|---:|
+| NW Pacific, summer | 57 / 38 | 60 / 38 |
+| NW Pacific, autumn | 62 / 29 | 66 / 27 |
+| N Indian, spring | 73 / 6 | 61 / 14 |
+| SW Indian, southern summer | 95 / 0 | 86 / 0 |
+| Australia / SW Pacific, southern summer | 28 / 58 | 15 / 72 |
+
+It still misses both NW Pacific marks and harms three other basins. A better ocean alone would not rescue this design. A second round is not justified.
+
+**Summer land is a separate flaw.** `water_land` treats any hot land as rising moist air. Its largest effect on Earth is over the Sahara (26°N, 14°W), which is dry. That is a likely cause of the North Atlantic loss, not tested. Any later attempt needs moisture, which arrives in 2C.
+
+**Carry forward.** The missing warm pool also matters for rain in 2C and storm formation in 3A. Check sea temperature along the equator on Earth and generated worlds before 2C uses it.
