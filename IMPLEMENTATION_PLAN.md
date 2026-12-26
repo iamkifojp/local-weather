@@ -716,7 +716,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | Stage | Default turn | Starts after | Output for the next turn |
 |---|---|---|---|
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
-| [2B](#atmosphere-2b) | Codex | **Ready** (reviewed 2A; needs annual rainfall export prerequisite) | Moisture, temperature and timed precipitation at each site |
+| [2B](#atmosphere-2b) | Codex | **Active** (2A replay passed, rainfall export first, tools and docs under atmosphere) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | Reviewed 2B | Cloud layers, ten-day strips and low-tech HUD mockups |
 | [2D](#atmosphere-2d) | Antigravity | Reviewed 2C | Independent reading of the strips and Gate B recommendation |
 
@@ -1297,3 +1297,9 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 **How fronts work now.** Planetsmith has none. `StormSchedule` places each one as a fixed circle, 7–12° in radius, for 11–24 hours: foggy rain, rain, then foggy rain, or snow when cold. Every tile it reaches starts at the same moment. It doesn't move, shift the wind direction or lower the temperature.
 
 **Limit on any forecast.** The game chooses its ordinary weather only when the previous weather ends, so only scheduled storms can be forecast ahead.
+
+**2A review complete · 27 December 2026 · Codex**
+
+- Reviewed cf9c18b..9b745d9 and Pass 2 results. Owner approved closing replay gap before 2B. No open PRs or listed CI runs.
+- Extended run_2a.py verification only. `python3 -B -m tools.atmosphere.run_2a --check` passed on blend_bounded, 11-dev coast days [15,65), 111 systems and four events. Cold and world-switch identical, shuffled crossing times within 1.3e-10 h, seam 0.0079 hPa. Log in .local/atmosphere/2a/review.log.
+- No rescoring or gameplay tests. Earlier skips and accepted limitations stand. Begin 2B with one isolated raw calibration export.

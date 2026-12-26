@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · Verified the selected 2A blend across cold, world-switch and reordered input replays including warm and cold arrival times. No model changes.
+
 - 27 December 2026 · [Stage 2A](docs/atmosphere/2a-systems-and-fronts.md) built the offline stateless moving highs, lows, and attached warm/cold fronts engine over frozen `SC+M2+I + FZ`, locked 9 primary + 18 control sites across `11-dev`, `11-dev-earth30`, and `11-dev-earth40`, and audited the 2B rainfall prerequisite (`SurfaceTile.rainfall` absent from the 12-column TSVs). After the owner-approved Pass 2 correction (equatorward front rays `+30°/+125°` with exact perpendicular normals, `P_BIRTH_BASE = 0.023`, dual WF/CF tracking, and layout fixes), **`blend_bounded`** passed every exit mark on all three worlds (`15–17 h` median passage, `86.5–107.0 h` median interval, `0.016–0.021` tropical/midlatitude ratio, `0.5–1.8%` stalls, `0.0–0.6%` caps, `0` skipped boundaries). Every world recorded 3–4 shared frontal Low passages sweeping coast → interior in order with `0.000 h` geometric error. Pass 1 preserved intact under `.local/atmosphere/2a/`. Verified `test_2a.py` (8/8), `--check`, and Pass 2 PNG inspection. Ready for Codex in 2B. No gameplay changes.
 
 - 27 December 2026 · [Roadmap revised](IMPLEMENTATION_PLAN.md#atmosphere-roadmap) with standalone planned for the next release. New world data rules, a new Phase 2 order, a one-colony trial before typhoons and 1.1 storm tracks bent by wind. An [assumptions review](docs/atmosphere/assumptions-review.md) found that the wind model runs on basic planet data. No model or gameplay changes.

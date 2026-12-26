@@ -45,8 +45,8 @@ def _run_check() -> None:
     print("Running Stage 2A structural & replay checks...", flush=True)
     w0, bg0, dt0 = _load_bg(DEV[0])
     _, bg1, _ = _load_bg(DEV[1])
-    t0, t1 = 1320.0, 1560.0  # [55, 65) year boundary
-    mode = s2.TRANSPORT_MODES["850_alone"]
+    t0, t1 = 360.0, 1560.0  # [15, 65) includes year boundary
+    mode = s2.TRANSPORT_MODES["blend_bounded"]
 
     # 1. Cold rebuild exact equality
     sys_a = s2.generate_systems(bg0, t0, t1, mode)
@@ -75,16 +75,38 @@ def _run_check() -> None:
     max_pos_diff = max(float(np.max(np.abs(sa.xyz - ss.xyz))) for sa, ss in zip(sys_a, sys_s))
     assert max_pos_diff <= REPLAY_TOL_FLOAT, f"Shuffled position diff {max_pos_diff} > {REPLAY_TOL_FLOAT}"
 
-    # 4. Crossing & series exactness on sample site across year boundary
-    hours = np.arange(1320.0, 1560.0, dtype=np.float64)
-    ser_a = s2.evaluate_site_series(bg0, sys_a, 10.0, 45.0, hours)
-    ser_s = s2.evaluate_site_series(bg_s, sys_s, 10.0, 45.0, hours)
-    assert all(a["primary_system_id"] == b["primary_system_id"] for a, b in zip(ser_a, ser_s))
-    assert all(a["crossing_phase"] == b["crossing_phase"] for a, b in zip(ser_a, ser_s))
-    max_p_diff = max(abs(a["total_p_sfc"] - b["total_p_sfc"]) for a, b in zip(ser_a, ser_s))
-    max_w_diff = max(abs(a["total_sfc_u"] - b["total_sfc_u"]) for a, b in zip(ser_a, ser_s))
-    assert max_p_diff <= REPLAY_TOL_FLOAT and max_w_diff <= REPLAY_TOL_FLOAT
-    assert all(math.isfinite(r["total_p_sfc"]) and math.isfinite(r["total_sfc_ms"]) for r in ser_a)
+    # Cover a known dual-front crossing as well as the calendar seam.
+    coast = next(site for site in json.loads((PRE_DIR / "locked_sites.json").read_text())["sites"]
+                 if site["world_id"] == "11-dev" and site["category"] == "coast")
+    lon, lat = coast["lon_deg"], coast["lat_deg"]
+    hours = np.arange(t0, t1)
+    reference, skipped = s2.derive_site_crossings(sys_a, lon, lat, t0, t1)
+    assert not skipped and any(c.warm_front_hour and c.cold_front_hour for c in reference)
+    rows = s2.evaluate_site_series(bg0, sys_a, lon, lat, hours)
+    max_p_diff = max_w_diff = max_hour_diff = 0.
+    for bg, systems, tol in ((bg0, sys_b, 0.), (bg0, sys_c, 0.), (bg_s, sys_s, REPLAY_TOL_FLOAT)):
+        events, skipped = s2.derive_site_crossings(systems, lon, lat, t0, t1)
+        assert not skipped and len(events) == len(reference)
+        for a, b in zip(reference, events):
+            assert (a.system_id, a.front_id) == (b.system_id, b.front_id)
+            for key in ("crossing_hour", "warm_front_hour", "cold_front_hour", "approach_hour", "clearing_hour"):
+                x, y = getattr(a, key), getattr(b, key)
+                if x is None or y is None:
+                    assert x is y
+                else:
+                    assert abs(x-y) <= tol
+                    max_hour_diff = max(max_hour_diff, abs(x-y))
+        replay = s2.evaluate_site_series(bg, systems, lon, lat, hours)
+        assert len(rows) == len(replay) == len(hours)
+        for row, other in zip(rows, replay):
+            for key, value in row.items():
+                if isinstance(value, float):
+                    assert abs(value - other[key]) <= tol, key
+                else:
+                    assert value == other[key], key
+            max_p_diff = max(max_p_diff, abs(row["total_p_sfc"] - other["total_p_sfc"]))
+            max_w_diff = max(max_w_diff, abs(row["total_sfc_u"] - other["total_sfc_u"]))
+    print(f"blend_bounded: {len(reference)} events, max hour difference {max_hour_diff:.3g}")
 
     # 5. Year-end continuity check (hour 1439 -> 1440 background jump)
     b0 = bg0.sample_point(1439.0, 10.0, 45.0)
