@@ -69,11 +69,11 @@ Run all 14 inherited checks on `off`, `slow_only`, each pooled-selected high-gro
 
 **Pre-registration and execution.** Registered at `23af95d`. Two bug fixes were committed before any completed score: `4f8d1ab` fixed pure-ocean clamping drift from Fourier smoothing in `mountain_1t4.py`, and `7adffcd` passed the `jets` table to the conditional check evaluator in `run_1t4.py`. `python3 -B -m tools.atmosphere.run_1t4` then ran once cleanly (`manifest.json` commit `7adffcd`, `11` output files), followed by `python3 -B -m tools.atmosphere.view_1t4` (`sections.svg` and `sections_data.csv`, `165` rows). `O3` control parity (`verify_control`), identity parity (`1e-12`), and **exact `0.0` pure-ocean delta** for every land-only high-ground option all passed.
 
-**Headline verdict.** **`high_ground_choice = None`** under the pre-registered automatic rule, because the `slow_only` control (`slowing = 0.75`, land-only) raises vector similarity slightly higher than any un-slowed pressure-gradient candidate (`0.6319` vs `0.6279` registered, `0.5094` vs `0.5065` reverse, `0.5841` vs `0.5804` pooled). Crucially, however, **`pressure_3layer_drag` (`p3d_1000_2500_e5`) passes all 14/14 inherited atmospheric checks at the exact current caps (zero allowance needed)**, wins **11/16** Leave-One-Range-Out (LORO) ranges, **preserves summer in both the Rockies (`80.06° → 68.54°`) and Himalaya (`21.65° → 19.82°`)**, and cuts inland `0.25°` mountain-edge error dramatically when paired with the unchanged Stage 1 local surface rule.
+**Verdict.** No family passed the registered selection rule (`high_ground_choice = null`). The owner accepted the misses and retained the pooled diagnostic `p3d_1000_2500_e5` (e5) as the tentative broad wind candidate. It passed all 14 inherited checks at the exact caps. Both geographical halves had already informed development. See the [independent review](#codex-review) for the limits on interpretation.
 
 ### Stage A · Plain answer on pressure vs. drag
 
-On high ground (`> 1,500 m`, `2,771` pairwise moving tile-dates, `292` cell-dates) against `2.5°` broad ERA5:
+Above 1,500 m, O3 has 2,771 moving tile-dates across 292 cell-dates. Each variant uses its own overlap with O3 for direction. The gradient variant has 2,706 pairs across 288 cell-dates. All eight variants share 2,498 moving tile-dates. Su denotes Day 20.
 
 | Variant | `edges > 1,500 m` sim / dir (Su) | `edges < 1,000 m` sim / dir | Rockies sim / dir (Su) | Himalaya sim / dir (Su) | Speed ratio (`> 1,500 m`) |
 |---|---:|---:|---:|---:|---:|
@@ -86,7 +86,7 @@ On high ground (`> 1,500 m`, `2,771` pairwise moving tile-dates, `292` cell-date
 | **`grad_z_3layer` (`G(z)`)** | **`0.489`** / **`30.8°`** (`43.0°`) | `0.627` / `31.4°` | **`0.697`** / `32.3°` (**`61.9°`**) | **`0.669`** / `22.5°` (**`15.6°`**) | `1.75` |
 | `scalar_Pz_pitfall` (`∇P(z)`) | `0.038` / `69.2°` (`102.0°`) | `0.386` / `48.0°` | `0.481` / `44.2°` (`122.3°`) | `0.080` / `32.6°` (`42.3°`) | `2.51` |
 
-- **High-ground error is chiefly missing hypsometric thermal wind aloft (`+α_low·t_low_s`), not sea-level drag.** Swapping `p_low` (or interpolating horizontal pressure **gradients** `G(z)` up through `p_low` and `p_upp`) delivers almost the entire similarity gain on `> 1,500 m` terrain (`0.356 → 0.489`) and **improves** summer in the Rockies (`80.9° → 61.9°`) and Himalaya (`21.6° → 15.6°`) while leaving `< 1,000 m` edges untouched (`0.628 → 0.627`).
+- **High-ground error is chiefly missing hypsometric thermal wind aloft (`+α_low·t_low_s`), not sea-level drag.** Swapping `p_low` (or interpolating horizontal pressure **gradients** `G(z)` up through `p_low` and `p_upp`) delivers almost the entire similarity gain on `> 1,500 m` terrain (`0.356 → 0.489`) and **improves** summer in the Rockies (`80.9° → 61.9°`) and Himalaya (`21.6° → 15.6°`) while changing similarity little below 1,000 m (`0.628 → 0.627`).
 - **Dropping drag to `r_low` causes the summer regressions.** It rotates winds closer to geostrophic, destroying cross-isobar inflow into summer heat lows (`Rockies: 80.9° → 112.9°`, `Himalaya: 21.6° → 57.6°`, `edges > 1,500 m: 42.8° → 73.4°`) and inflating speed to `2.98×` ERA5.
 - **Never differentiate a blended scalar pressure field `P(z)`.** `scalar_Pz_pitfall` adds a spurious `(P_low - P_sfc)∇w` force along slopes, collapsing similarity from `0.564` to `0.248` (`0.038` above `1,500 m`). Always interpolate the horizontal gradients `G(z)`.
 
@@ -106,7 +106,7 @@ The broad error grows with **elevation** across all land groups (plateaus includ
 
 ### Stage B · Land-only high-ground rule (`registered`, `reverse`, `pooled`, `LORO`)
 
-All families chose `(z0, z_low) = (1000, 2500 m)` on `registered` and `pooled` (`(750, 2250 m)` for `p2`/`p3` on `reverse`; `p3d_1000_2500_e5` on `reverse` and `pooled`).
+The drag family selected full relief (e10) when fitted in the West and half relief (e5) when fitted in the East or pooled. Both use 1,000 and 2,500 m. The registered row therefore evaluates e10 in the East. The pooled row evaluates e5 on its fit data.
 
 | Split | Family (option) | `sim` (`O3 → cand`, `slow_only`) | 95% block CI | Pairwise dir (`O3 → cand`, `n`) | Ranges | Seasons | Passed |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -118,30 +118,53 @@ All families chose `(z0, z_low) = (1000, 2500 m)` on `registered` and `pooled` (
 | reverse | `pressure_3layer_drag` (`e5`) | `0.5017 → 0.5065` (`0.5094`) | `-0.0030..+0.0147` | `40.64° → 37.37°` (`6,280`) | `5/8` | **all ok** | No |
 | pooled | `pressure_3layer_drag` (`e5`) | `0.5642 → 0.5804` (`0.5841`) | `+0.0075..+0.0270` | `37.09° → 32.92°` (`13,583`) | **`11/16`** | **all ok** | No (`sim < slow`) |
 
-- **Leave-One-Range-Out (LORO):** `pressure_2layer` `10/16`, `pressure_3layer` `10/16`, **`pressure_3layer_drag` `11/16`** (`68.8% ≥ 2/3`). The five `pressure_3layer_drag` misses are `Caucasus and Anatolia (-0.0161)`, `East Africa (-0.0050)`, `Atlas (-0.0021)`, `Northern Andes (-0.0075)`, and `New Zealand (+0.0000)`.
-- **Seasonal check on pooled `p3d_1000_2500_e5`:** every single season improves (`5: 39.68° → 36.83°`, `20: 33.65° → 33.64°`, `35: 38.10° → 32.45°`, `50: 36.77° → 29.57°`), including **Rockies summer (`80.06° → 68.54°`, `n = 291`)** and **Himalaya summer (`21.65° → 19.82°`, `n = 67`)**.
-- **Why `slow_only` beat `p3d_1000_2500_e5` on raw `sim`:** `sim` is slightly sensitive to speed variance across regions — uniformly damping high-ground winds lowers over-weighted `O3` speeds relative to calm regions, raising `sim` by `+0.0037` even though `slow_only` has zero directional skill (`37.09° → 37.09°`).
+- **Leave-One-Range-Out (LORO):** `pressure_2layer` `10/16`, `pressure_3layer` `10/16`, **`pressure_3layer_drag` `11/16`** under the registered strict greater-than comparison. Tian Shan and Altai selected e10, the other 15 folds e5. Japan and Korea counts as a win by only 1.11 × 10⁻¹⁶, effectively a tie. That leaves ten gains beyond roundoff. The five `pressure_3layer_drag` misses are `Caucasus and Anatolia (-0.0161)`, `East Africa (-0.0050)`, `Atlas (-0.0021)`, `Northern Andes (-0.0075)`, and `New Zealand (+0.0000)`.
+- **Seasonal check on pooled `p3d_1000_2500_e5`:** Day 20 is effectively flat (0.00285° improvement) and the other three dates improve (`5: 39.68° → 36.83°`, `20: 33.65° → 33.64°`, `35: 38.10° → 32.45°`, `50: 36.77° → 29.57°`), including **Rockies summer (`80.06° → 68.54°`, `n = 291`)** and **Himalaya summer (`21.65° → 19.82°`, `n = 67`)**.
+- **Slowing control.** In `high_ground.csv`, pooled O3 and slow-only errors are 36.43° and 36.41° on 13,245 pairs. Damping varies by grid cell, so it can change the sampled direction slightly after interpolation. Its similarity advantage over e5 is 0.0037. The 37.09° O3 median belongs to the separate e5 comparison.
 
-### Stage C · Upstream blocking hypothesis
+### Stage C · Upstream blocking
 
-On top of `p3d_1000_2500_e5` (and on unchanged `O3`), **upstream blocking failed the pass mark** against both base and slope-only controls:
-- **All edges, windward (`broad 2.5°`):** base `31.49°` (`sim 0.5804`), best slope-only `slope_land_35` `32.24°` (`0.5789`), best upstream land-only `up50_land_35` `31.61°` (`0.5796`).
-- **All edges, windward (`fine 0.25°`):** base `45.43°` (`0.3650`), `slope_land_35` `46.81°` (`0.3610`), `up50_land_35` `45.50°` (`0.3639`).
-- **By barrier (`fine 0.25°` windward):** New Zealand `34.93° → 34.93°` (zero change), Southern Andes `50.29° → 50.79°` (worse), Rockies `38.30° → 38.49°` (worse). Simple downwind elevation differencing on the `2.5°` grid does not fix windward errors.
+Every tested blocking option on e5 worsened pooled windward direction at both resolutions. Each row below uses its own matched windward observations from `blocking.csv`. The file’s similarity and RMSE columns cover the whole geographic sample across positions, so they cannot measure windward performance.
 
-### Stage D · End-to-end with unchanged Stage 1 local rule (pairwise vs `O3`, `0.25°` ERA5)
+| Option on e5 | Broad base → option | Pairs | Fine base → option | Pairs |
+|---|---:|---:|---:|---:|
+| `slope_land_35` | 31.49° → 32.24° | 5,133 | 45.43° → 46.81° | 3,778 |
+| `up50_land_35` | 31.43° → 31.61° | 5,146 | 45.20° → 45.50° | 3,812 |
 
-| Split | Sample (`calm_rmse`) | `O3` sim / dir | `p3d_1000_2500_e5` | `p3d_1000_2500_e5 + local` | `O3 + local` |
-|---|---|---:|---:|---:|---:|
-| registered | mountain edge (`1.075`) | `0.3224` / `57.5°` | `0.3905` / `39.2°` (`O3 55.0°`) | **`0.4060`** / **`37.2°`** (`O3 54.5°`) | `0.3291` / `52.2°` |
-| registered | └─ inland (`1.031`) | `0.1432` / `77.3°` | `0.2957` / `47.1°` (`O3 73.8°`) | **`0.3347`** / **`42.7°`** (`O3 72.8°`) | `0.1847` / `68.3°` |
-| registered | └─ coastal (`1.152`) | `0.4930` / `32.2°` | `0.5014` / `31.0°` (`O3 32.1°`) | `0.4945` / `31.5°` (`O3 32.1°`) | `0.4835` / `31.6°` |
-| registered | └─ windward / lee / along | `61.4° / 51.4° / 59.1°` | **`44.6°`** / `30.3°` / `44.5°` | `47.4°` / **`26.8°`** / **`42.2°`** | `63.3° / 42.4° / 53.3°` |
-| reverse | mountain edge (`1.102`) | `0.3266` / `44.6°` | `0.3408` / `41.1°` | **`0.3479`** / **`39.2°`** (`O3 44.5°`) | `0.3367` / `42.8°` |
-| reverse | └─ inland (`1.070`) | `0.3913` / `41.1°` | `0.4208` / `35.5°` (`O3 41.0°`) | **`0.4388`** / **`33.0°`** (`O3 40.8°`) | `0.4109` / `38.5°` |
-| reverse | └─ windward / lee / along | `47.0° / 40.5° / 47.1°` | **`46.1°`** / `35.1°` / `45.4°` | `50.5°` / **`31.8°`** / **`39.6°`** | `51.4° / 35.9° / 42.1°` |
+For `up50_land_35` the fine windward errors were unchanged in New Zealand (34.93°, 27 pairs), worse in the Southern Andes (50.46° → 50.79°, 777) and worse in the Rockies (38.30° → 38.49°, 191).
 
-The two layers are strongly complementary **except on windward edges**, where the unchanged Stage 1 local rule (which still carries the negative `exposure` term and flips `lee` sign across splits) adds `+2.8°` to `+4.4°` of error.
+### Stage D · Fine mountain edges and the local surface rule
+
+Vector similarity and RMSE use all tile-dates in each half of `end_to_end.csv`. The local rule uses the original 1T-3 surface coefficients. Only the local coefficients vary by split here. Both halves use pooled e5.
+
+| Test half | O3 similarity | e5 | e5 + local | O3 + local | RMSE in m/s, O3 / e5 / e5 + local / calm |
+|---|---:|---:|---:|---:|---:|
+| Registered (East) | 0.3224 | 0.3905 | 0.4060 | 0.3291 | 2.194 / 2.114 / 1.811 / 1.075 |
+| Reverse (West) | 0.3213 | 0.3318 | 0.3479 | 0.3367 | 1.831 / 1.813 / 1.559 / 1.102 |
+
+Run `python3 -B -m tools.atmosphere.report_1t4` from the project root to verify the 11 saved output hashes and reconstruct the counts below from cached Earth inputs. The original positional rows store zero as a placeholder for cell-dates and repeat the whole split’s tile count. Use this table for positional coverage.
+
+Each row uses one common direction sample. The two-value rows compare O3 / e5. Three-value rows compare O3 / e5 / e5 + local against fine ERA5. Reference calm means below 1 m/s. Model calm counts remaining tile-dates with any compared model below 0.3 m/s. These two counts plus moving equal total tile-dates. Cells count distinct 2.5° cell-date pairs among moving samples. A tile can change position by season.
+
+| Sample | Tiles | Tile-dates | Reference calm | Model calm | Moving | Cells | Median errors |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Broad pooled | 9,374 | 37,496 | 23,553 | 360 | 13,583 | 1,712 | 37.09° / 32.92° |
+| Fine registered | 5,270 | 21,080 | 14,297 | 369 | 6,414 | 1,074 | 55.02° / 39.24° |
+| registered all | 5,270 | 21,080 | 14,297 | 489 | 6,294 | 1,064 | 53.76° / 38.94° / 37.11° |
+| registered inland | 3,442 | 13,768 | 9,380 | 440 | 3,948 | 605 | 72.41° / 45.94° / 42.57° |
+| registered coastal | 1,828 | 7,312 | 4,917 | 49 | 2,346 | 540 | 31.79° / 30.86° / 31.52° |
+| registered windward | 3,393 | 7,573 | 5,318 | 222 | 2,033 | 580 | 56.28° / 44.46° / 47.26° |
+| registered lee | 2,711 | 5,787 | 3,586 | 125 | 2,076 | 547 | 48.75° / 29.98° / 26.75° |
+| registered along | 3,588 | 7,720 | 5,393 | 142 | 2,185 | 722 | 56.15° / 43.76° / 42.08° |
+| Fine reverse | 4,104 | 16,416 | 11,302 | 177 | 4,937 | 964 | 44.84° / 42.05° |
+| reverse all | 4,104 | 16,416 | 11,302 | 318 | 4,796 | 949 | 44.44° / 41.67° / 39.14° |
+| reverse inland | 1,876 | 7,504 | 5,088 | 126 | 2,290 | 437 | 40.75° / 35.04° / 33.00° |
+| reverse coastal | 2,228 | 8,912 | 6,214 | 192 | 2,506 | 626 | 49.50° / 49.20° / 46.12° |
+| reverse windward | 2,607 | 5,924 | 4,186 | 82 | 1,656 | 449 | 46.86° / 46.31° / 49.83° |
+| reverse lee | 2,083 | 4,470 | 2,833 | 105 | 1,532 | 486 | 40.41° / 35.10° / 31.72° |
+| reverse along | 2,919 | 6,022 | 4,283 | 131 | 1,608 | 609 | 45.91° / 44.53° / 39.62° |
+
+On matched samples the local rule improves inland and lee direction in both halves. Windward error rises by 2.80° in the East and 3.52° in the West. The eastern coastal median also worsens slightly. The local rule stays outside the freeze.
 
 ### Stage E · All 14 inherited atmospheric checks
 
@@ -160,14 +183,16 @@ Every single candidate tested passed **14/14 checks at the exact current caps** 
 
 Zero non-finite values, zero seam flags, and identical `dev_belts` checks across all three Planetsmith dev worlds (`11-dev`, `earth30`, `earth40`).
 
-### Recommendation for owner review
+<a id="codex-review"></a>
+### Independent review by Codex · 26 December 2026
 
-**Adopt `p3d_1000_2500_e5` (land-only `G(z)` from `1,000 → 2,500 → 10,000 m` with `0.5×` land-only elevation-drag relief, zero slowing) as the broad high-ground layer on top of `O3_soft` — and drop the 1T deflection/shelter and 1T-4 upstream blocking rules.**
+I support retaining e5 for confirmation. Interpolating pressure gradients accounts for most of the high-ground gain. Substituting lower-layer drag worsens summer direction. Half relief retains the pooled summer gains in the Rockies and Himalaya, although the Rockies still have 68.54° median error. Keep blocking off and defer local effects to Phase 4B.
 
-1. It is physically grounded (interpolates horizontal pressure **gradients** at terrain height, never raw scalar pressure), strictly zero on ocean cells, and passes **14/14 inherited checks at exact current caps** with zero allowance needed.
-2. It directly fixes the `1T-2` / `1T-3` Rockies & Himalaya error **without** hurting summer (unlike lowering drag to `r_low`), wins `11/16` LORO ranges, and improves inland `0.25°` mountain edges from `73.8° → 47.1°` (East) and `41.0° → 35.5°` (West).
-3. Before freezing the **tile-scale local surface rule** for Phase 2+, either drop `exposure`/`lee` or re-check the local rule **without** the negative `exposure` term, because it currently degrades windward edges (`+2.8°` to `+4.4°`).
-4. Separate **wind speed magnitude** from direction: seasonal vector averages understate daily speed, so do not add a `slowing = 0.75` factor to the model. Keep `1E` and `parity-beta*` sealed until the owner decides on this freeze.
+**Owner accepted the missed selection criteria on 26 December.** Both fitted choices lost to slowing on similarity. Registered e10 also regressed on Day 20 overall and in the Himalaya. Reverse e5 won 5/8 ranges and its 95% interval included zero (−0.0030 to +0.0147). Pooled e5 lost to slowing too. The owner retained the tentative freeze with these misses recorded. The automatic verdict and exact caps stand.
+
+**Speed remains unresolved.** Pooled broad mountain-edge vector RMSE in m/s is 1.754 for O3, 1.723 for e5, 1.524 for slowing and 1.379 for calm. Seasonal vectors cannot establish daily wind strength. Keep gameplay speed calibration open. Require 1E confirmation and Gate A before detailed Phase 2 planning.
+
+The review checked the registered protocol, scored source at `7adffcd`, saved tables and all 11 output hashes. The reporting supplement preserves the original files. It corrects the reverse comparison, separates positional direction from whole-sample similarity, and replaces differences between unmatched medians with common-sample comparisons.
 
 ### Owner decision · 26 December 2026
 
@@ -175,5 +200,4 @@ The owner approved a **tentative freeze** on **`P3_belts + U2_broad + O3_soft + 
 
 - **High-ground layer:** `tools/atmosphere/mountain_1t4.py`, `HighGroundOption(name="p3d_1000_2500_e5", z0_m=1000.0, z_low_m=2500.0, use_upper=True, elev_drag_removed=0.5, slowing=0.0)` over frozen `O3_soft` (`ocean_1o.LADDER[3]`) / `U2_broad` (`regional_1r5b.LADDER[1]`) / `P3_belts` (`planetary_1p.LADDER[3]`).
 - **Dropped / deferred:** `1T` deflection/shelter remain **off**. `1T-4` upstream blocking is **dropped**. Tile-scale local wind modifiers (`1T-3` Stage 1) are **deferred** to Phase 4B (not part of the frozen candidate).
-- **Gate before `1E`:** Read-only independent reviews by **Codex** and **Claude Code** are required before proceeding to `1E`. `1E` and all reserved `parity-beta*` worlds remain **blocked and sealed**. No runtime or gameplay changes.
-
+- **Gate before `1E`.** Codex review complete. Claude Code’s independent read-only review and final owner confirmation remain pending. Keep `parity-beta*` sealed.
