@@ -2,7 +2,7 @@
 
 ## Unreleased · Offline research
 
-- 26 December 2026 · [1T-3](docs/atmosphere/1t3-mountain-edges.md) compared winds with 0.25° ERA5 on 9,374 playable mountain-edge tiles. Most error comes from the broad wind. Using the lower wind on high ground cut median direction error from 36° to 31°, with large gains in the Rockies and Himalaya except in summer, but no candidate passed every registered check or beat a calm forecast on vector error. Wind model and gameplay unchanged.
+- 26 December 2026 · [1T-3](docs/atmosphere/1t3-mountain-edges.md) compared winds with 0.25° ERA5 on 9,374 playable mountain-edge tiles; using the lower wind on high ground cut median direction error from 36° to 31° with no candidate passing every check. Independent [Antigravity review](docs/atmosphere/1t3-mountain-edges.md#independent-review--26-december-2026--antigravity) corrected coastal mixing, speed-scale bias, `turning.csv` altitude confounding, 5-way calm-mask truncation, and separated high-ground pressure (improves summer) from low drag (causes summer regressions). Wind model and gameplay unchanged.
 
 - 26 December 2026 · [1T-2](docs/atmosphere/1t2-rockies.md) reproduced the 53.03° Rockies surface error and traced seasonal losses to P3 pressure belts and U2 summer circulation. Compared 236 control rows, verified four diagnostic tables and added a local interactive viewer. Wind equations and gameplay are unchanged.
 

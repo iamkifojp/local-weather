@@ -212,3 +212,23 @@ python3 -B -m tools.atmosphere.view_1t3
 ```
 
 The runners refuse to overwrite results. Outputs are under `.local/atmosphere/1t3/`, with hashes in `reference.json`, `manifest.json` and `stage2/manifest.json`. The first command recreates 1.5 GB from `gs://weatherbench2/datasets/era5-hourly-climatology/1990-2019_6h_1440x721.zarr`: chunks 0 and 1 of the hour axis and day chunks 23–47, 53–77, 84–108 (steps of 6) and 114, 120, 4, 10, 16 for both 10 m wind components. [ERA5 credits](1c-earth-comparison.md#credits) apply.
+
+## Independent review · 26 December 2026 · Antigravity
+
+The underlying data pipeline, tile geometry and sample bookkeeping check out. Five parts of the error attribution need tightening before building a new mountain-wind rule.
+
+**Verified clean**
+
+- `readers/era5_1t3.py` reproduces the cached 1C 850 hPa ERA5 field to `≤ 8.9e-16` across all four seasons; `fine.npz` matches coarse ERA5 within `1–3%` over ocean and all land.
+- `terrain_1t3.py` tile graph, spherical gradients and hemisphere signs are sound.
+- 1T-2 Rockies height reconciliation and distinct cell-date counts (`826` cells; `97` Rockies and `40` Himalaya cell-dates) reproduce exactly.
+
+**Imprecise findings corrected**
+
+1. **Error budget & calm RMSE.** `4,056 / 9,374` (`43%`) mountain-edge tiles lie in mixed land/ocean `2.5°` cells (`land_frac ≤ 0.95`), where `Broad` smears `4.7–5.2 m/s` ocean winds onto coastal land (`RMS(season) = 1.47–2.17 m/s` vs `RMS(truth) = 0.96–1.31 m/s`). That explains the `1.38` vs `1.09 m/s` RMS inversion and inflates coastal `local_ms2` (`1.37 m²/s²` coastal vs `0.44 m²/s²` inland). Meanwhile `1.78 / 3.08 m²/s²` (`58%` overall; `68%` inland) of broad MSE is ocean-calibrated speed-scale overestimation (`O3 / truth = 2.02` on edges, `2.60` coastal); a single scalar rescaling (`α = 0.165`) reduces tile RMSE to `1.030 m/s`, beating calm (`1.087 m/s`). Stratifying by cell elevation (omitted in 1T-3) shows the broad error is an elevation/plateau and coast effect rather than specific to mountain edges: at `> 1,500 m`, open land has `broad_sim = -0.010` (`95.4°`), hill edge `0.181` (`66.8°`), and mountain edge `0.356` (`50.8°`); below `500 m`, mountain edge (`0.654`) beats open land (`0.578`).
+2. **Pressure vs. drag & raw relative-unit blending.** `mountain_1t3.py` blends `surface` and `lower` in raw relative units (`|lower| / |surface| ≈ 1.4–1.6`, scale ratio `1.55`), giving `lower` `~52–55%` directional weight in the Rockies while inflating speed — forcing RMSE selection onto the grid boundary `(3000 m, 0.75)`. Direct 2×2 separation on O3 shows swapping *only* `p_low` (keeping `r_sfc`) cuts `> 1,500 m` direction error `49.5° → 31.0°` and **improves** summer in the Rockies (`78.8° → 59.3°`) and Himalaya (`21.6° → 19.1°`). Dropping drag to `r_low` causes the summer regressions (`78.8° → 110.9°` Rockies, `21.6° → 57.6°` Himalaya, `120.1° → 151.1°` Tian Shan) by suppressing cross-isobar inflow into summer heat lows.
+3. **`turning.csv` altitude confounding.** `turning()` restricts to `ground ≤ 1,160 m`, where Q1→Q4 median ground rises `192 → 806 m`, shrinking distance to fixed `850 hPa` (`~1,460 m`). Against `700 hPa` (`~3,010 m`), ERA5 turning no longer drops monotonically (`19.4° → 19.0° → 10.9° → 16.8°`, `s/f` flat `0.23–0.25`).
+4. **Windward blocking & `sections.svg`.** Broad `height only` improved windward direction (`49.7° → 46.5°` vs `0.25°` truth), while the Stage 1 local rule pushed it back up (`46.5° → 49.1°`; `O3 + local = 52.7°`). Andes `33°S` winter is already `80–105°` wrong `500–600 km` offshore over open ocean (misplaced SE Pacific subtropical high, wrong sign of `v`), whereas New Zealand `43.5°S` does show genuine windward deceleration/reversal within `~1°` of the coast on top of an open-ocean `35°` / `2.1×` speed bias.
+5. **Masking & Stage 1 signs.** `run_1t3b.py`'s 5-way `ok` mask intersected with `slow only (0.75)` dropped `46%` of O3's moving Himalaya samples (`612 → 328`), distorting Himalaya `O3 → Height` (`52.9° → 21.9°`, spring `95.1° → 36.1°`, `n = 54` vs pairwise `48.9° → 10.0°`, spring `55.8° → 4.1°`, `n = 160`). `end_to_end.csv` used unmatched denominators across columns. Stage 1 `exposure` (`x·V`) fitted negative (`-0.13` / `-0.23`), slowing exposed crests, and `lee` flipped sign between halves (`-0.086` vs `+0.099`).
+
+These corrections inform the pre-registered [1T-4 trial](1t4-mountain-wind.md). No 1T-3 script or saved output was changed.
