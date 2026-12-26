@@ -161,12 +161,31 @@ High cloud is withheld all year at the three tropical sites and two of the three
 **For 2D.** Read `player/` and the nine colonies in `hud.html` first. Open the example situations, `diagnostic/` and `key.json` only afterwards.
 
 ```
-75f310d76986a2f83a7d8e6e1e987dcc0522fad946aa770217f9299756306416  tools/atmosphere/words_2c.py
-461d3628f416e313db52369b88f43eae9389badb0d418cb432ef2df6daf25ef3  tools/atmosphere/run_2c.py
+ac23654335cd01fe687371a46619d7b2b8a8766bcdeb8c7dfebd6d70cf78aa0d  tools/atmosphere/words_2c.py
+c56e0f2e225475d9ef99132619216b98db095d4836673a63f5857053397758a6  tools/atmosphere/run_2c.py
 e9c9379c288399f0fa7e3f6b7f17c374c9dba94a30f060730142c86afff4533d  .local/atmosphere/2c/sky/result.json
 bfdab6e1d1682041c1ca8737e0597f53876ecab9c0f7572b41c91263df2d06db  .local/atmosphere/2c/sky/key.json
-6831dc18bf4a4f53472bda6e7ddad470b62a4ac8f406080ad066e80e3b455f19  .local/atmosphere/2c/sky/hud.html
+49359ece293d3080998627bacd59288dbce2f1f1f3fed008250c2160a794a62a  .local/atmosphere/2c/sky/hud.html
 ded4d13e350fa7f0f61fb84a0bb1280a5303e97c07e5ad19614836ced6dbb257  .local/atmosphere/2c/sky/sites.csv
 465aeeb1a869b56bf765659374adc75d1e45c3b352a644e1eeb336b21e4fe6f1  .local/atmosphere/2c/sky/fronts.csv
 2dbdedcba7e665485b70586e2fc686f6311512117172c9d9fde098f3faba752d  .local/atmosphere/2c/sky/spells.csv
 ```
+
+## Three real places · 27 December 2026
+
+The owner could not judge the rain without knowing the place and asked for Singapore, Numazu and Beijing. [cities_2c.py](../../tools/atmosphere/cities_2c.py) runs the unchanged weather there on the Earth test grid. Outputs are in `.local/atmosphere/2c/cities/`, with a whole-year mockup in `hud_cities.html`.
+
+**It rains far too often, in every season and all three places.** Share of days with rain or snow:
+
+| | Year, real | Year, model | Dec–Feb, real | Dec–Feb, model | Jun–Aug, real | Jun–Aug, model |
+|---|---:|---:|---:|---:|---:|---:|
+| Singapore | 47% | 66% | 45% | 67% | 44% | 64% |
+| Numazu | 29% | 71% | 20% | 78% | 33% | 67% |
+| Beijing | 18% | 47% | 6% | 24% | 35% | 65% |
+
+- **Seasonal amounts are closer.** Beijing gets 62% of its rain in June–August against 67% in the records. Singapore's wet November–January is missing (25% against 38%). Numazu's autumn is too light (25% against 31%) and its dry winter is wet nearly every day.
+- **Time of day suits Singapore, less so Numazu.** Daytime heating causes 75–89% of the rain in all three. At Numazu fronts bring only 10%.
+- **Records.** 1991–2020 normals from NEA, CMA and JMA, read from the Wikipedia climate tables. Numazu uses Mishima, the nearest JMA station. Its yearly rain was also checked on the JMA page. A rain day means at least 0.2 mm in Singapore, 1 mm at Mishima and 0.1 mm in Beijing, and the model was counted the same way.
+- **Limits.** One seed and three model years, so each month has about 15 days. Dampness, distance inland and monsoon strength are medians of the 60 generated tiles nearest in climate. The Earth grid lacks the Pacific warm pool. A game year puts a whole year of rain into 60 days, so fewer rain days will mean heavier ones.
+
+This was not a mark, and nothing was tuned. The 2B marks never compared the number of rain days with records.

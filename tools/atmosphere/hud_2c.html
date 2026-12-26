@@ -11,22 +11,22 @@ button:focus-visible,input:focus-visible,.card:focus-visible{outline:2px solid #
 .maps{display:flex;gap:10px;flex-wrap:wrap}.map{position:relative;flex:1 1 440px;min-width:0}
 canvas{width:100%;display:block;border:1px solid #000}
 .map b{position:absolute;left:8px;top:6px;font-weight:600;text-shadow:0 1px 2px #000}
-.card{position:absolute;right:10px;bottom:10px;display:flex;gap:9px;align-items:center;background:rgba(21,25,29,.92);border:1px solid #616a72;padding:7px 11px;max-width:300px;cursor:help}
+.card{position:absolute;right:10px;top:10px;display:flex;gap:9px;align-items:center;background:rgba(21,25,29,.92);border:1px solid #616a72;padding:7px 11px;max-width:300px;cursor:help}
 .card svg{flex:none}.card span{display:block}.card small{color:#b9c0c6;font-size:12px}
-.tip{display:none;position:absolute;right:10px;bottom:74px;width:290px;background:#15191d;border:1px solid #616a72;padding:10px 12px;font-size:13px}
+.tip{display:none;position:absolute;right:10px;top:74px;width:290px;background:#15191d;border:1px solid #616a72;padding:10px 12px;font-size:13px}
 .card:hover+.tip,.card:focus+.tip,.open .tip{display:block}.tip strong{display:block;color:#e8c46a;font-weight:600;margin-top:6px}.tip strong:first-child{margin:0}
 .row{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}input[type=range]{flex:1 1 300px}
 table{border-collapse:collapse;width:100%}td,th{border-top:1px solid #3c4044;padding:7px 10px 7px 0;text-align:left;vertical-align:top}th{color:#b9b6ae;font-weight:500}
 details{margin-top:22px;border-top:1px solid #3c4044;padding-top:12px}summary{cursor:pointer}
 </style></head><body><main>
 <h1>Weather HUD mockup</h1>
-<p>Pick a colony and move through ten days. Hover over the weather card, or tab to it, to read more.</p>
-<div id="colonies"></div>
+<p id="intro">Pick a colony and move through ten days. Hover over the weather card, or tab to it, to read more.</p>
+<div id="colonies"></div><div id="jumps"></div>
 <div class="maps" id="maps"></div>
 <div class="row"><button id="play">Play</button><input id="hour" type="range" min="0" value="0" aria-label="Time"><span id="clock"></span></div>
 <div class="row"><label><input type="checkbox" id="shadows"> Cloud shadows</label><label><input type="checkbox" id="pin"> Keep the explanation open</label></div>
 <h2>Field guide</h2><table id="guide"><tr><th>What you see</th><th>What to watch</th><th>What could still change</th></tr></table>
-<details><summary>Example situations. Reviewers: read the nine colonies first.</summary><p id="note">Each one opens in the map above.</p><div id="scenes"></div></details>
+<details id="more"><summary>Example situations. Reviewers: read the nine colonies first.</summary><p id="note">Each one opens in the map above.</p><div id="scenes"></div></details>
 </main><script>
 const DATA=/*DATA*/;
 const $=id=>document.getElementById(id);let view,at=0,timer;
@@ -56,9 +56,11 @@ function draw(c,r,k){const g=c.getContext('2d'),W=c.width=880,H=c.height=460;g.f
 function show(){const maps=$('maps');maps.innerHTML='';view.panes.forEach(p=>{const r=p.rows[at],t=DATA.text[r.text],m=document.createElement('div');m.className='map'+($('pin').checked?' open':'');
  m.innerHTML=(p.name?`<b>${p.name}</b>`:'')+'<canvas></canvas><div class="card" tabindex="0">'+icon(r)+`<div><span>${t.title}</span><small>${t.wind}</small></div></div><div class="tip">${t.above?`<strong>Up high</strong>${t.above}.`:''}<strong>Watch for</strong>${t.watch}<strong>What could still change</strong>${t.change}</div>`;
  maps.append(m);draw(m.querySelector('canvas'),r)});
- const r=view.panes[0].rows[at];$('clock').textContent=`Day ${r.day}, ${r.hour}:00`;$('hour').value=at}
-function open(v,b){view=v;at=0;$('hour').max=v.panes[0].rows.length-1;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('note').textContent=v.note||'Each one opens in the map above.';show()}
+ const r=view.panes[0].rows[at];$('clock').textContent=(r.month?r.month+' · ':'')+`Day ${r.day}, ${r.hour}:00`;$('hour').value=at}
+function open(v,b){view=v;at=0;$('hour').max=v.panes[0].rows.length-1;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));if($('note'))$('note').textContent=v.note||'Each one opens in the map above.';
+ $('jumps').innerHTML='';(v.jumps||[]).forEach(j=>{const x=document.createElement('button');x.textContent=j[0];x.onclick=()=>{at=j[1];show()};$('jumps').append(x)});show()}
 function add(where,v){const b=document.createElement('button');b.textContent=v.name;b.dataset.v=1;b.onclick=()=>open(v,b);$(where).append(b);return b}
+if(DATA.intro)$('intro').textContent=DATA.intro;if(!DATA.scenes.length)$('more').remove();
 const all=DATA.colonies.map(v=>[v,add('colonies',v)]);DATA.scenes.forEach(v=>add('scenes',v));
 DATA.guide.forEach(g=>{const tr=$('guide').insertRow();g.forEach(x=>tr.insertCell().textContent=x)});
 $('hour').oninput=e=>{at=+e.target.value;show()};$('shadows').onchange=$('pin').onchange=show;

@@ -720,7 +720,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after second correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | **Complete · 27 December 2026** ([rules and results](docs/atmosphere/2c-clouds-and-sequences.md)) | Cloud layers, ten-day strips and low-tech HUD mockups |
-| [2D](#atmosphere-2d) | Antigravity | **Ready** · reviewed 2C | Independent reading of the strips and Gate B recommendation |
+| [2D](#atmosphere-2d) | Antigravity | **Waiting** · owner decision on [rain frequency](docs/atmosphere/2c-clouds-and-sequences.md#three-real-places--27-december-2026) | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
 
@@ -1305,6 +1305,17 @@ The [2B offline model](docs/atmosphere/2b-rain-temperature.md) varies the daily 
 
 **Owner decision.** Revisit at a later stage as an addition. The current fronts work, 2A and 2B stay complete and 2C proceeds with them. No milestone is assigned. The [proposal](docs/atmosphere/front-variety-proposal.md) suggests Gate B.
 
+<a id="world-map-clouds"></a>
+### Proposed · clouds on the world map · 27 December 2026
+
+The owner asked how cloud cover can be shown on the world map without an expensive simulation. For 4D, with cost measured in 3D and 6D.
+
+- No particles. Cloud at any place and hour already follows from the weather formulas, so nothing has to be simulated between frames.
+- Work out cloud on a coarse grid over the globe about once per game hour, a slice per frame, only while the world map is open. Write it to one small texture on a sphere, as the typhoon layer already draws its own shapes.
+- Let the graphics card fade between two hourly textures and add fine detail, so clouds drift smoothly.
+- RimWorld already has a planet cloud layer (`WorldDrawLayer_Clouds`). Check first whether it can take this texture or must be hidden.
+- Whether low-tech colonies may see cloud beyond their own region is still open. A full view could belong to the weather technology mod.
+
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
 
@@ -1350,3 +1361,9 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - Checks: 81/81 site-years on the sea run, 27/27 sites and all cloud marks, 7/7 synthetic tests, all pictures inspected. Wording and one example pair changed after scoring with identical marks. No game launch.
 - For Gate B: rain falls on 5–8 of ten days in the first window and often starts near midday. Mountain-edge warning is the narrowest pass (35 of 62), and at the main mountain sites only 13 of 33 had streaks or a veil. Dry fronts remain rare ([proposal](docs/atmosphere/front-variety-proposal.md)). `main` is unpushed.
 - 2D starts with review of `b3127e7..HEAD`, then reads `player/` and the nine colonies in `hud.html` before the scenes, `diagnostic/` or `key.json`.
+
+**2C follow-up / 27 December 2026 / Claude Code**
+
+- Owner decision: the weather card goes at the top of the screen, because the bottom is crowded. The mockup now shows it at the top right. 5A must check it against the colonist bar, resource list and Learning Helper.
+- Added `cities_2c`. Singapore, Numazu and Beijing show rain on 66%, 71% and 47% of days against 47%, 29% and 18% in the records. No weather rule changed and the 2C marks are identical.
+- 2D waits for the owner's decision on a rain frequency correction in 2B.

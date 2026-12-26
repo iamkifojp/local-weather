@@ -44,6 +44,8 @@ def describe(row, held=False):
     title, watch, change = GUIDE[sign]
     if row['sun'] <= .02:
         title = NIGHT.get(sign, title)
+        if sign == 'clearing':
+            watch = 'More stars mean it is moving away.'
     if sign == 'dark_bank' and row['dark'] < .5:
         title, watch, change = PALE
     if sign == 'clear' and row['low'] >= .15:

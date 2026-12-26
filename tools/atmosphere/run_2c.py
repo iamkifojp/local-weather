@@ -186,6 +186,14 @@ def scenes(data):
     return found
 
 
+def write_page(path, texts, colonies, shown, **extra):
+    names = dict(rain='Rain or snow', **{q: v[0] for q, v in words.GUIDE.items() if q != 'rain'})
+    page = dict(text=[json.loads(q) for q in texts], colonies=colonies, scenes=shown, **extra,
+                guide=[(names[q], *words.GUIDE[q][1:]) for q in sky.SIGNS if q != 'clear'] + [words.PALE, words.FEW])
+    html = (Path(__file__).parent/'hud_2c.html').read_text().replace('/*DATA*/', json.dumps(page, separators=(',', ':'), default=plain))
+    path.write_text(html)
+
+
 def merge():
     parts = [json.loads((OUT/f'part_{k}.json').read_text()) for k in range(3)]
     sites, fronts, spells = ([row for p in parts for row in p[q]] for q in ('sites', 'fronts', 'spells'))
@@ -255,11 +263,7 @@ def merge():
             shown.append(dict(name=title, note='Both begin with the same sign. Move forward to see what follows.',
                               panes=[picture(tag+'_first', key, a-12, a+36, name='First time'),
                                      picture(tag+'_second', key, b-12, b+36, name='Second time')]))
-    names = dict(rain='Rain or snow', **{q: v[0] for q, v in words.GUIDE.items() if q != 'rain'})
-    page = dict(text=[json.loads(q) for q in texts], colonies=colonies, scenes=shown,
-                guide=[(names[q], *words.GUIDE[q][1:]) for q in sky.SIGNS if q != 'clear'] + [words.PALE, words.FEW])
-    html = (Path(__file__).parent/'hud_2c.html').read_text().replace('/*DATA*/', json.dumps(page, separators=(',', ':'), default=plain))
-    (OUT/'hud.html').write_text(html)
+    write_page(OUT/'hud.html', texts, colonies, shown)
     warned = {}
     for f in fronts:
         if f['category'] in KIND and f['notice_h'] is not None:
