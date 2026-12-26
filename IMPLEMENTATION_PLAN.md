@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) found that the lower wind better predicts direction on high ground, with no candidate passing every check. A follow-up mountain model awaits owner approval. Terrain choice remains open. [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) found that the lower wind better predicts direction on high ground, with no candidate passing every check. Antigravity takes [1T-4](#atmosphere-1t-4) next for a second opinion and a mountain-wind trial. Terrain choice remains open. [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -139,8 +139,9 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1O](#atmosphere-1o) | Antigravity | 1R-5b | **Owner-accepted, 26 December 2026** (reviewed by Codex) · [O3_soft](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) frozen for 1T, all 3 SST marks and 12/14 wind checks passed |
 | [1T](#atmosphere-1t) | Codex | 1O | **Decision deferred by owner through 1T-3, 26 December 2026** · [deflection selected, mixed regional results](docs/atmosphere/1t-terrain.md#results--26-december-2026) |
 | [1T-2](#atmosphere-1t-2) | Antigravity (Codex substituting) | 1T | **Reviewed and complete, 26 December 2026** · [Rockies findings](docs/atmosphere/1t2-rockies.md#findings--26-december-2026) |
-| [1T-3](#atmosphere-1t-3) | Claude Code | 1T-2 | **Complete, awaiting owner review, 26 December 2026** · [error narrowed to the broad wind, no candidate passed every check](docs/atmosphere/1t3-mountain-edges.md#results--26-december-2026) |
-| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3 and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
+| [1T-3](#atmosphere-1t-3) | Claude Code | 1T-2 | **Complete, second opinion requested, 26 December 2026** · [error narrowed to the broad wind, no candidate passed every check](docs/atmosphere/1t3-mountain-edges.md#results--26-december-2026) |
+| [1T-4](#atmosphere-1t-4) | Antigravity | 1T-3 | **Next** · review 1T-3 independently, then separate pressure from drag on high ground and test a mountain rule |
+| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4 and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
 
@@ -471,12 +472,38 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Result · 26 December 2026.** [Report](docs/atmosphere/1t3-mountain-edges.md#results--26-december-2026). Broad wind causes about three quarters of the error on 9,374 playable edge tiles. Using the lower wind on high ground cut median direction error across edges 36° → 31°, more in the Rockies and Himalaya outside summer, where it got worse. Whether pressure or drag is responsible is not separated. RMSE gains mostly reflect weaker wind and no version beats a calm forecast. It missed two ocean caps by under 0.01° and the range rule in one split. Nothing adopted.
 
-**Proposed 1T-4, needs owner approval.** Separate drag from pressure on high ground, build a land-only rule judged on direction, and test upstream blocking as a hypothesis for windward edges. Same split and 14 checks, with an owner decision on a small tolerance for two winter ocean caps. No work until approved.
+<a id="atmosphere-1t-4"></a>
+#### 1T-4 · Antigravity · Mountain-edge wind, second opinion and trial
+
+**Owner direction · 26 December 2026.** Most colonies are founded beside mountains and hills, so realistic wind there is very important. The owner wants another perspective on [1T-3](docs/atmosphere/1t3-mountain-edges.md) and a trial of its next steps. Disagreement is useful. Replace the approach below if the evidence supports a better one, and say why before scoring.
+
+**Known.** O3's lower wind predicts surface direction on high ground better than O3's surface wind (36° → 31° over all edges). Summer gets worse in the Rockies (78° → 84°) and Himalaya (22° → 49°). Windward edges stay near 51°. No version beats a calm forecast on vector RMSE.
+
+**Not known.** Whether pressure or drag is responsible, whether ranges turn the wind upstream, and how windy an edge is on an ordinary day.
+
+**Scope.** Offline work in new files under `tools/atmosphere/`, a report at `docs/atmosphere/1t4-mountain-wind.md`, evidence in `.local/atmosphere/1t4/`, this plan and the changelog. Keep O3, runtime code, earlier runs and reserved worlds unchanged. Keep 1T deflection and shelter off.
+
+1. **Review first.** Read `git diff 22cbc16..b63d38a` and form a view before reading 1T-3's recommendation. Check the tile graph, edge groups, broad and local split, seasonal sampling and Stage 2 selection. Look at `.local/atmosphere/1t3/views/sections.svg` against the claims made from it. Report disagreements, and fix scoped defects under the handoff rules.
+2. **Register before scoring.** Commit equations, options, masks, thresholds and the choice rule. Both halves have now been seen by 1T-3, so neither is a clean holdout. Fit in both directions, also leave out one named range at a time, and call results development evidence.
+3. **Separate the cause.** On high ground compare four surface winds: O3, the lower layer's pressure with surface drag, sea-level pressure with the lower layer's drag, and the full lower wind. Report by season. Explain the summer loss before building on any winner.
+4. **High-ground rule.** Build it from the winner, on land only and without a slowing term. Choose on vector similarity, not RMSE, because weaker wind lowers RMSE by itself. Include the unchanged O3 and *slow only* controls.
+5. **Upstream blocking.** Treat it as a hypothesis. Test whether wind slows and turns along a tall range before reaching it, using terrain several cells downwind of each site. Score windward edges separately, with a control that turns the wind at the slope only. The Chile example may instead reflect a misplaced Pacific high.
+6. **Local rule last.** Add the 1T-3 surface terms without aloft terms, with their coefficients unchanged, and report the change at the tile.
+
+**Pass marks.** On mountain edges against O3, in both fit directions: higher similarity with a 5° block interval above zero, lower median direction error on common samples, no worse direction in any season over all edges or in Rockies and Himalaya summer, and higher similarity in two thirds of named ranges with 50 or more edge tiles. For blocking, windward direction must also improve. Report tile, cell-date and calm counts, the calm-forecast RMSE and all misses.
+
+**Inherited checks.** Run all 14, including development worlds. O3 itself has under 0.005° of headroom on two winter surface caps (Arabian Sea 20.34°, North Atlantic 18.06°). Report the result at the current caps and with a proposed 0.5° allowance on those two. **The owner has not approved the allowance.** A candidate that needs it is reported as conditional.
+
+**Data.** Use the cached inputs. Any new download needs owner approval with file names and size. Average wind speed (`10m_wind_speed`) is the most useful addition, since seasonal vectors understate how windy a site feels. Without it, make no claim about wind strength.
+
+**Tools to reuse.** `run_1t3.load()` returns tiles, groups, winds and splits. `run_1t3b.inherited()` runs the 14 checks for `mountain_1t3` options and needs a small adapter for other rules. The 1T-3 runs take about 35 seconds each and refuse to overwrite results. This checkout already holds the ignored data they need. A fresh clone does not.
+
+**Exit.** An independent verdict on 1T-3, a plain answer on pressure against drag, results for the rule and for blocking, and a recommendation to adopt, continue or stop. Stop for owner review. No freeze, no gameplay change, no search beyond the registered options.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
 
-**Blocked** until review of 1T through 1T-3 and owner approval of the combined freeze. Keep `parity-beta*` sealed until then.
+**Blocked** until review of 1T through 1T-4 and owner approval of the combined freeze. Keep `parity-beta*` sealed until then.
 
 Compare the original and frozen candidate on the reserved full `parity-beta` family, reporting variants as related cases. Apply the predeclared 1D confirmation criteria with the owner-approved 1P annual and open-ocean belt measure. Report per-date full-world differences separately. Do not tune on confirmation results. Check repeated queries, reversed tile order, switching worlds and seasonal wrap. Compare numeric outputs within declared tolerances and isolate any differences.
 
@@ -854,7 +881,13 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 **1T-3 / complete, awaiting owner review · 26 December 2026 / Claude Code**
 - Reviewed 1T and 1T-2 at `344d608`. Registered stage 1 at `1030814` and stage 2 at `1968393`, one run each. [Report](docs/atmosphere/1t3-mountain-edges.md).
 - Owner approved the 1.5 GB ERA5 sample in `.local/atmosphere/1t3/era5_025/`. No model, gameplay or reserved-world change. No game tests, not needed for offline work.
-- Next: owner decides on the proposed 1T-4. 1T terrain choice, freeze and 1E remain open.
+- 1T terrain choice, freeze and 1E remain open.
+
+**1T-4 / planned · 26 December 2026 / Claude Code to Antigravity**
+- Owner wants another perspective on 1T-3 and a trial of [1T-4](#atmosphere-1t-4). Start with `git diff 22cbc16..b63d38a`, the phase gate and your own reading of the evidence.
+- Phase gate status: nothing blocking. The 1T choice is owner-deferred. Earlier exceptions and policy skips stand. No open PR. `main` is unpushed.
+- Weakest points of 1T-3, worth pressing: the hypothesis came from data in both halves, the Himalaya result rests on 40 cell-dates, and Stage 2 chose the edge of its parameter range using RMSE.
+- The 0.5° cap allowance and any download still need the owner's word.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

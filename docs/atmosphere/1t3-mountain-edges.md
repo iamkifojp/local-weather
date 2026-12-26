@@ -187,15 +187,9 @@ By position, in a breakdown written after scoring that uses the observed broad w
 
 ### Recommendation
 
-Proposed as **1T-4**, registered afresh:
+Continue in [1T-4](../../IMPLEMENTATION_PLAN.md#atmosphere-1t-4), assigned to Antigravity for a second opinion. In short: separate pressure from drag on high ground, build a land-only rule chosen on similarity that does not worsen summer, test upstream blocking as a hypothesis, then add the local surface rule. Judge wind strength separately, against average speeds that are not yet downloaded.
 
-1. **Separate the cause first.** On high ground, swap only the drag, then only the pressure, against the full lower wind.
-2. **Build the high-ground rule from the winner.** Land only, no slowing term, selected on direction similarity rather than RMSE. Require summer not to worsen.
-3. **Test upstream blocking** as a hypothesis for windward edges, at broad scale and against a control.
-4. **Judge speed separately** against ERA5's average wind speed, which needs a further download. Seasonal vectors understate how windy a site feels.
-5. Add the local surface rule last, without aloft terms.
-
-Two winter ocean caps leave O3 itself under 0.005° of headroom, so almost any mountain change will breach them. The owner may want to set a small tolerance before 1T-4. Keep the 1T additions off meanwhile, as the [1T review](1t-terrain.md#independent-review--26-december-2026--claude-code) recommends. Caucasus, Mexico and Tian Shan need work on the pressure pattern.
+Keep the 1T additions off meanwhile, as the [1T review](1t-terrain.md#independent-review--26-december-2026--claude-code) recommends. Two winter ocean caps leave O3 itself under 0.005° of headroom, so almost any mountain change will breach them. A 0.5° allowance is proposed and awaits the owner. Caucasus, Mexico and Tian Shan need work on the pressure pattern.
 
 No model or gameplay change was made. Terrain choice, combined freeze, `1E` and reserved worlds stay as they were.
 
