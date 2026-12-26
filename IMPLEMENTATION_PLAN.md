@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. Terrain choice remains open. [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. Claude Code takes [1T-3](#atmosphere-1t-3) next to investigate vertical airflow at playable mountain edges. Terrain choice remains open. [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -137,9 +137,10 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Reviewed, 26 December 2026** (reviewed by Claude Code) · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze · [review](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) |
 | [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | **Reviewed and owner-accepted, 26 December 2026** (reviewed by Antigravity) · [U2_broad](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026) frozen for 1O, passed every registered check |
 | [1O](#atmosphere-1o) | Antigravity | 1R-5b | **Owner-accepted, 26 December 2026** (reviewed by Codex) · [O3_soft](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) frozen for 1T, all 3 SST marks and 12/14 wind checks passed |
-| [1T](#atmosphere-1t) | Codex | 1O | **Decision deferred by owner for 1T-2, 26 December 2026** · [deflection selected, mixed regional results](docs/atmosphere/1t-terrain.md#results--26-december-2026) |
-| [1T-2](#atmosphere-1t-2) | Antigravity (Codex substituting) | 1T | **Diagnosis complete, 26 December 2026** · [Rockies findings](docs/atmosphere/1t2-rockies.md#findings--26-december-2026), awaiting review |
-| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2 and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
+| [1T](#atmosphere-1t) | Codex | 1O | **Decision deferred by owner through 1T-3, 26 December 2026** · [deflection selected, mixed regional results](docs/atmosphere/1t-terrain.md#results--26-december-2026) |
+| [1T-2](#atmosphere-1t-2) | Antigravity (Codex substituting) | 1T | **Diagnosis complete, 26 December 2026** · [Rockies findings](docs/atmosphere/1t2-rockies.md#findings--26-december-2026), independent review at 1T-3 entry |
+| [1T-3](#atmosphere-1t-3) | Claude Code | 1T-2 | **Next · investigation only** · vertical airflow, elevation and surface winds at playable mountain edges |
+| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3 and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
 
@@ -454,10 +455,22 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Result · 26 December 2026.** [1T-2](docs/atmosphere/1t2-rockies.md#findings--26-december-2026) reproduced 53.03° on 57/144 moving surface samples versus 10.13° aloft. The largest pooled increase occurs with P3 pressure belts, especially in autumn and winter. U2 adds a summer miss. No model changes. The relative role of unresolved valleys remains unmeasured.
 
+<a id="atmosphere-1t-3"></a>
+#### 1T-3 · Claude Code · Vertical airflow and surface winds at playable mountain edges
+
+**Owner direction · 26 December 2026.** Establish how elevation and the air above a range influence the winds a settlement experiences. Give an independent assessment before changing the wind model. Keep the 1T terrain decision open. Use frozen `O3_soft` with the 1T additions off. Scope is offline diagnostics under `tools/atmosphere/`, a report under `docs/atmosphere/`, local evidence under `.local/atmosphere/1t3/`, this plan and the changelog. Preserve earlier runs and model code. No tuning, new wind layers, gameplay changes or freeze.
+
+1. **Review and register.** Independently review `cbb9ecc..c0919dd` against [1T-2](docs/atmosphere/1t2-rockies.md), check the phase gate and report any disagreement. Reconcile the original 57/144 moving Rockies surface samples (53.03° median) with 250 hPa (10.13° on those 57) and 850 hPa (27.10° on only 25, surface 59.98° on those 25). Before new scoring, record hypotheses, reference availability, masks, upstream sampling, comparisons and what evidence would support or weaken each explanation.
+2. **Identify playable edges first.** Verify RimWorld 1.7 settlement eligibility, hilliness and tile adjacency. Start with eligible land bordering impassable mountain tiles. Include separately identified passable valleys, passes and foothills where possible. Compare with nearby eligible land away from barriers, matched for region, season and elevation where feasible. Keep impassable interiors in the barrier and upstream geometry. They need no settlement-scale weather. Audit Real Earth’s `tileHilliness` and the development exports for missing eligibility or adjacency data. Label proxies explicitly. Report mixed 2.5° cells, edge coverage and distinct cell-dates. Do not count multiple tiles sharing one ERA5 wind as independent observations.
+3. **Separate height above ground from pressure level.** ERA5 surface wind is 10 m above local ground. The model’s lower and upper winds are proxies. Compare surface vectors with local and upstream flow at valid heights, retaining the [1C masks and calm rules](docs/atmosphere/1c-earth-comparison.md). Exclude below-ground levels and report sample loss. Assess whether 700 or 500 hPa, terrain-following levels, surface pressure or vertical velocity data would resolve gaps in the cached 850/250 hPa comparison. Document sources, units, averaging and hashes for any additional data. Distinguish direct evidence for ascent, descent or mixing from directional alignment. Seasonal horizontal winds alone cannot trace an air parcel.
+4. **Test competing explanations.** Compare exposed ridges, sheltered edges and windward versus lee sites using reference flow independent of the model. Examine vertical turning, speed changes, cross-ridge flow and whether current elevation and roughness drag coincide with excessive slowing. Check the P3 autumn/winter pressure gradients and U2 summer trough against earlier controls on identical samples. Separate weak winds, seasonal temperature and unresolved relief from evidence of vertical exchange. Note limits from missing humidity, snow and glacier feedback. Start in the Rockies and check whether findings recur in the Andes, Himalaya and maritime controls where coverage permits.
+
+**Exit.** Deliver an edge-first comparison table and annotated cross-sections with denominators, calm exclusions, matched direction errors, speed bias and vector error on a common scale. Report the full-range baseline alongside playable edges, and separate Earth validation from development-world coverage. State what is supported, what remains uncertain at settlement scale and whether pressure, drag, vertical coupling or finer evidence deserves priority. Include reproducible commands and stop for owner review before any wind changes.
+
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
 
-**Blocked** until 1T and 1T-2 review and owner approval of the combined freeze. Keep `parity-beta*` sealed until then.
+**Blocked** until review of 1T through 1T-3 and owner approval of the combined freeze. Keep `parity-beta*` sealed until then.
 
 Compare the original and frozen candidate on the reserved full `parity-beta` family, reporting variants as related cases. Apply the predeclared 1D confirmation criteria with the owner-approved 1P annual and open-ocean belt measure. Report per-date full-world differences separately. Do not tune on confirmation results. Check repeated queries, reversed tile order, switching worlds and seasonal wrap. Compare numeric outputs within declared tolerances and isolate any differences.
 
@@ -826,6 +839,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Registered at `bf00fbe`. Ran `python3 -B -m tools.atmosphere.run_1t2`, then the exploratory `trace_1t2` and `view_1t2` modules. Verified 236 control rows and four CSV hashes.
 - [Evidence](docs/atmosphere/1t2-rockies.md) and local `.local/atmosphere/1t2/rockies.html` separate P3 and U2 effects. No gameplay tests or model edits.
 - Owner review next. Keep terrain choice and combined freeze open, 1E and reserved worlds blocked.
+
+**1T-3 / planned · 26 December 2026 / Codex to Claude Code**
+- Owner requested an independent [vertical airflow and playable mountain-edge investigation](#atmosphere-1t-3). Start with `git diff cbb9ecc..c0919dd`, the 1T-2 report and the phase gate.
+- Plan only. Rechecked both 1T-2 runner hashes and four CSV hashes. No open PR or remote-tip push run listed. Earlier approved exceptions and skips stand.
+- Register diagnostics before scoring. Keep O3 unchanged, terrain choice deferred, 1E and all parity-beta worlds sealed. Return findings to the owner.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
