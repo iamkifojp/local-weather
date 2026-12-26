@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · [Stage 2C](docs/atmosphere/2c-clouds-and-sequences.md) smoothed sea temperature through the year and derived clouds, sky signs and player wording from the offline weather. It adds ten-day pictures for nine colonies, example scenes and an interactive HUD mockup. All registered marks passed. Offline only.
+
 - 27 December 2026 · [2B second correction](docs/atmosphere/2b-rain-temperature.md) removed a break in rain timing at the 180° line, made moisture follow sea temperature and let open sea restore moisture after mountains. All 81 site-years passed. Offline only.
 
 - 27 December 2026 · [2B correction](docs/atmosphere/2b-rain-temperature.md) reduced persistent tropical rain and redistributed excessive hourly amounts. All 81 site-years passed, including annual totals, seasonal timing, hourly limits and temperature drift. Offline only.

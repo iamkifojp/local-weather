@@ -42,6 +42,10 @@ def describe(row, held=False):
     title, watch, change = GUIDE[sign]
     if row['sun'] <= .02:
         title = NIGHT.get(sign, title)
+    if sign == 'dark_bank' and row['dark'] < .5:
+        title, watch = 'Pale low cloud covers most of the sky', 'If it darkens and the last gaps close, expect rain or snow.'
+    if sign == 'clear' and row['low'] >= .15:
+        title = 'A few low clouds' if row['sun'] > .02 else 'Stars between drifting clouds'
     if sign == 'rain':
         thing = 'snow' if row['phase'] == 'snow' else 'rain'
         title = (f'Light {thing}' if row['mm'] < 1 else f'Steady {thing}' if row['mm'] < 6 else f'Heavy {thing}')

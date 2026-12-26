@@ -140,7 +140,7 @@ def scenes(data):
 
     def earliest(options):
         return min(options, key=lambda o: o[0]) if (options := list(options)) else None
-    fair, shift, clear, pair, twins = [], [], [], [], []
+    fair, shift, clear, pair, twins, apart = [], [], [], [], [], []
     for key in order:
         rows, events = data[key]
         mm = np.array([x['mm'] for x in rows])
@@ -170,6 +170,9 @@ def scenes(data):
                         a, b = int(round(e['crossing_hour'])), int(round(g['crossing_hour']))
                         if a >= 48 and b < len(rows)-60 and mm[a-2:a+3].any() and any(inland[0][q]['mm'] > 0 for q in range(b-2, b+3)):
                             pair.append((a, key, e['system_id'], b))
+        later = [(g, i, wet) for g, i, wet in sky.episodes(np.array(sign), mm) if g in ('streaks', 'veil') and i >= 24
+                 and (wet or dry[min(i+37, len(rows))] == dry[i])]
+        apart += [(max(i, j), key, g, i, j) for g, i, a in later for q, j, b in later if a and not b and q == g and abs(i-j) >= 120]
         seen = {}
         for g, i, wet in sky.episodes(np.array(sign), mm):
             if g in ('streaks', 'veil') and i >= 24:
@@ -179,6 +182,7 @@ def scenes(data):
                 twins.append((max(seen[g, True], seen[g, False]), key, g, seen[g, True], seen[g, False]))
     found['fair'], found['dry_shift'], found['clearing'] = earliest(fair), earliest(shift), earliest(clear)
     found['two_colonies'], found['same_sign'] = earliest(pair), earliest(twins)
+    found['same_sign_apart'] = earliest(apart)       # added after the run, not a mark
     return found
 
 
@@ -245,11 +249,12 @@ def merge():
     if found['clearing']:
         t, key, _ = found['clearing']
         shown.append(dict(name='Clearing', panes=[picture('clearing', key, t-36, t+36, name=f'Colony {number[key]}')]))
-    if found['same_sign']:
-        _, key, sign, a, b = found['same_sign']
-        shown.append(dict(name='Same sign, two endings', note='Both begin with the same sign. Move forward to see what follows.',
-                          panes=[picture('same_sign_first', key, a-12, a+36, name='First time'),
-                                 picture('same_sign_second', key, b-12, b+36, name='Second time')]))
+    for tag, title in (('same_sign_apart', 'Same sign, two endings'), ('same_sign', 'Same sign, same day')):
+        if found[tag]:
+            _, key, sign, a, b = found[tag]
+            shown.append(dict(name=title, note='Both begin with the same sign. Move forward to see what follows.',
+                              panes=[picture(tag+'_first', key, a-12, a+36, name='First time'),
+                                     picture(tag+'_second', key, b-12, b+36, name='Second time')]))
     names = dict(rain='Rain or snow', **{q: v[0] for q, v in words.GUIDE.items() if q != 'rain'})
     page = dict(text=[json.loads(q) for q in texts], colonies=colonies, scenes=shown,
                 guide=[(names[q], *words.GUIDE[q][1:]) for q in sky.SIGNS if q != 'clear'])
@@ -267,7 +272,7 @@ def merge():
         sites_passed=sum(s['passed'] for s in sites), sites=len(sites),
         notice={k: dict(wet_fronts=len(v), warned_3h=sum(h >= 3 for h in v), median_h=float(np.median(v))) for k, v in warned.items()},
         outcomes={k: dict(times=len(v), wet=sum(v)) for k, v in outcome.items()},
-        scenes={k: v is not None for k, v in found.items()}, veto=veto, withheld={f"{s['world']} {s['category']}": s['withheld_hours'] for s in sites})
+        scenes={k: v is not None for k, v in found.items() if k != 'same_sign_apart'}, veto=veto, withheld={f"{s['world']} {s['category']}": s['withheld_hours'] for s in sites})
     result['marks'] = dict(
         ledger_and_rain=result['sites_passed'] == len(sites) == 27,
         notice=set(warned) == {'coast', 'interior', 'mountain edge'} and all(v['warned_3h'] >= v['wet_fronts']/2 for v in result['notice'].values()),
