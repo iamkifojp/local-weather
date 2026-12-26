@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is owner-accepted with O3_soft frozen for [1T](#atmosphere-1t) with 1O reviewed. The owner requested [1T-2](#atmosphere-1t-2) before choosing terrain. [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. Terrain choice remains open. [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -138,7 +138,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | **Reviewed and owner-accepted, 26 December 2026** (reviewed by Antigravity) · [U2_broad](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026) frozen for 1O, passed every registered check |
 | [1O](#atmosphere-1o) | Antigravity | 1R-5b | **Owner-accepted, 26 December 2026** (reviewed by Codex) · [O3_soft](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) frozen for 1T, all 3 SST marks and 12/14 wind checks passed |
 | [1T](#atmosphere-1t) | Codex | 1O | **Decision deferred by owner for 1T-2, 26 December 2026** · [deflection selected, mixed regional results](docs/atmosphere/1t-terrain.md#results--26-december-2026) |
-| [1T-2](#atmosphere-1t-2) | Antigravity (Codex substituting) | 1T | Active · [Rockies diagnosis](docs/atmosphere/1t2-rockies.md) |
+| [1T-2](#atmosphere-1t-2) | Antigravity (Codex substituting) | 1T | **Diagnosis complete, 26 December 2026** · [Rockies findings](docs/atmosphere/1t2-rockies.md#findings--26-december-2026), awaiting review |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2 and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
@@ -451,6 +451,8 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 3. Report the best-supported explanation, alternatives and resolution limits. Keep diagnostics separate from calibration. No model changes, tuning, freeze or reserved worlds.
 
 **Exit.** Publish reproducible evidence and a recommendation for owner review before any new terrain work or 1E.
+
+**Result · 26 December 2026.** [1T-2](docs/atmosphere/1t2-rockies.md#findings--26-december-2026) reproduced 53.03° on 57/144 moving surface samples versus 10.13° aloft. The largest pooled increase occurs with P3 pressure belts, especially in autumn and winter. U2 adds a summer miss. No model changes. The relative role of unresolved valleys remains unmeasured.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
@@ -819,6 +821,11 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Corrected both 1O figures at `deda919`. Registered terrain_1t.py and run_1t.py at `e9b452f` after a clear gate.
 - Ran `python3 -B -m tools.atmosphere.run_1t` once. Verified 47 code and 46 output hashes in `.local/atmosphere/1t/`. No runtime or reserved-world checks.
 - Review [the mixed terrain evidence](docs/atmosphere/1t-terrain.md) with the owner. After approval pin the configuration and hashes before 1E. Keep parity-beta* sealed.
+
+**1T-2 / diagnosis complete, awaiting review / 26 December 2026 / Codex**
+- Registered at `bf00fbe`. Ran `python3 -B -m tools.atmosphere.run_1t2`, then the exploratory `trace_1t2` and `view_1t2` modules. Verified 236 control rows and four CSV hashes.
+- [Evidence](docs/atmosphere/1t2-rockies.md) and local `.local/atmosphere/1t2/rockies.html` separate P3 and U2 effects. No gameplay tests or model edits.
+- Owner review next. Keep terrain choice and combined freeze open, 1E and reserved worlds blocked.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

@@ -2,6 +2,8 @@
 
 ## Unreleased · Offline research
 
+- 26 December 2026 · [1T-2](docs/atmosphere/1t2-rockies.md) reproduced the 53.03° Rockies surface error and traced seasonal losses to P3 pressure belts and U2 summer circulation. Compared 236 control rows, verified four diagnostic tables and added a local interactive viewer. Wind equations and gameplay are unchanged.
+
 - 26 December 2026 · Corrected the 1O Arabian Sea control and Japan lower-wind errors. [1T](docs/atmosphere/1t-terrain.md) selected ridge deflection on O3, passing 14/14 revised checks. Pooled median direction improved by 1.08° while regional medians stayed flat or worsened. Verified the 1O control, Earth comparisons, three development worlds and manifest hashes. Awaiting owner review. Gameplay is unchanged.
 
 - 26 December 2026 · The owner accepted [`O3_soft`](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) (`α_air = 0.25`) from 1O at `ddabbdb` as the frozen atmospheric+ocean base for `1T`, updating the two DJF exception caps (`Arabian Sea` sfc `20.34°`, `N. Atlantic` sfc `18.06°`). Gameplay is unchanged.
