@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Synthetic checks for 2C. No world data."""
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
 
-from tools.atmosphere import sea_2c, sky_2c, words_2c
+from tools.atmosphere import sea_2c, sky_2c, systems_2a as f, words_2c
 
 
 class Sea(unittest.TestCase):
@@ -48,6 +49,23 @@ class Sky(unittest.TestCase):
             for text in parts:
                 self.assertFalse(any(ch.isdigit() or ch == '%' for ch in text))
         self.assertEqual(words_2c.wind(3, 270), 'Steady wind from the west')
+
+    def test_sun_still_shining_requires_broken_low_cloud(self):
+        base = dict(sign='rain', sun=.5, light=.45, low=.80, dark=.4, phase='rain', mm=2.,
+                    seen_high=0., high_toward=0., total_sfc_ms=2., total_sfc_from_deg=270.)
+        self.assertNotIn('sun still shining', words_2c.describe(base)['title'])
+        broken = dict(base, low=.60)
+        self.assertIn('sun still shining', words_2c.describe(broken)['title'])
+
+    def test_lift_at_core_requires_active_system(self):
+        xyz = f._unit_xyz(0., 45.)
+        sys_obj = SimpleNamespace(kind='low', xyz=np.array([xyz]), t_hat=np.array([[1., 0., 0.]]),
+                                  e_hat=np.array([[0., 1., 0.]]), amp=np.array([0.5]),
+                                  rot_factor=np.array([0.05]), radius_deg=15., peak_dp_hpa=-10.)
+        self.assertEqual(sky_2c.lift_at(sys_obj, np.array([0]), np.array([xyz]))[0], 0.)
+        sys_obj.amp = np.array([0.10])
+        sys_obj.rot_factor = np.array([1.0])
+        self.assertEqual(sky_2c.lift_at(sys_obj, np.array([0]), np.array([xyz]))[0], 0.)
 
 
 if __name__ == "__main__":

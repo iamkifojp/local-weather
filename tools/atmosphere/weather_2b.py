@@ -50,7 +50,7 @@ def sea_weights(day):
     return i0.astype(int), i1.astype(int), w
 
 
-def fetch(grid, seas, lon, lat, z, u, v, day, interpolate=False):
+def fetch(grid, seas, lon, lat, z, u, v, day, interpolate=False, mask_sea=False):
     """Six steps against local lower flow. Integrate back from the farthest point.
 
     Returns supply before relief and the ridge loss still felt at the site, so that
@@ -86,7 +86,7 @@ def fetch(grid, seas, lon, lat, z, u, v, day, interpolate=False):
         delivered = delivered * (1-.65*higher) / (1-.65*crest)
         crest = higher
     ratio = np.divide(delivered, q, out=np.ones_like(q), where=q > 0)
-    return q, heights, sea.mean(axis=0), temp, unit((1-ratio)/.65)
+    return q, heights, sea.mean(axis=0), np.where(sea > 0, temp, -999.0) if mask_sea else temp, unit((1-ratio)/.65)
 
 
 def centre(signal):
@@ -138,6 +138,10 @@ COLD = dict(BALANCED, dry_ease=.45, driest=.12, dry_from=.85, dry_full=.40, shor
 # The same rule, with wet and quiet spells that differ between worlds.
 SEEDED = dict(COLD, seeded=True)
 
+# 2C review fixes: frontal rain shield stays in front forcing, sea snow masks land cells,
+# and stratiform forcings are exposed for cloud classification.
+CLEAN = dict(SEEDED, clean=True)
+
 
 def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
     idx, = np.flatnonzero(world.tile_ids == site['tile_id'])
@@ -157,7 +161,7 @@ def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
     speed = field('total_low_ms')
     moving = np.hypot(u, v) >= bg.calm_threshold
     z = world.elevation_m[idx]
-    supply, heights, ocean, sea_c, ridge = fetch(bg.grid, seas, lon, lat, z, u, v, day, interpolate)
+    supply, heights, ocean, sea_c, ridge = fetch(bg.grid, seas, lon, lat, z, u, v, day, interpolate, bool(quiet and quiet.get('clean')))
     upslope = unit((z-heights[0])/1200) * moving
     humid = unit(world.aridity_moisture[idx]/1.2)
     inland = world.continentality[idx]
@@ -200,7 +204,10 @@ def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
             # A front's rain shield reaches several hours to either side of its strongest lift.
             ends = np.pad(frontal, 10)
             near = np.max([ends[10+k:10+k+len(day)]*(1-abs(k)/10) for k in range(-9, 10)], axis=0)
-            belt_lows = np.maximum(belt_lows, quiet['shield']*near)
+            if quiet.get('clean'):
+                frontal = np.maximum(frontal, quiet['shield']*near)
+            else:
+                belt_lows = np.maximum(belt_lows, quiet['shield']*near)
     forcing = np.stack([frontal, surge*activity, instability*activity,
                         terrain*activity, .32*wave**3*activity])
     if quiet:
@@ -242,4 +249,6 @@ def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
                    mm=mm, state=state, phase=phase,
                    baseline_c=baseline, solar_range_c=span, air_c=air, cooling_c=cooling,
                    anomaly_c=anomaly, temperature_c=temperature)
+    if quiet and quiet.get('clean'):
+        columns.update(frontal_lift=frontal, belt_lows=belt_lows)
     return rows, columns, events, budget

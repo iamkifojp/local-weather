@@ -403,9 +403,39 @@ dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphe
 
 **Everything passed on the single run:** 81 of 81 site-years, 27 of 27 sites on rain concentration, 27 of 27 cloud sites and all five cloud marks. This is now the accepted weather. Run it with `quiet=weather_2b.SEEDED`.
 
-- Mountain edges have rain or snow on 16–19 of 60 days, and their wettest day brings a median 19–26% of the year's rain. Deserts have 10–13 rainy days.
+- Mountain edges have rain or snow on 16–19 of 60 days (`≥ 1 mm` threshold; 18–22 at `> 0 mm`), and their wettest day brings a median 19–26% of the year's rain. Deserts have 9–12 rainy days (`≥ 1 mm`; 12–14 at `> 0 mm`).
 - **Narrowest pass:** interior fronts gave 3 hours of visible warning 11 times out of 22, exactly the required half (16 of 22 before seeding). Coasts gave it 15 of 22 times and mountain edges 47 of 62.
 - Numazu now has rain on 27, 39, 42 and 29% of days from winter to autumn (real 20, 33, 33, 31%). Beijing has 22, 27, 38 and 24% (real 6, 15, 35, 17%). One seed and three years, so a few points either way is chance.
 - All 24 player views and 11 player scenes were inspected, and both mockups load without errors. The diagnostic strips were not reviewed this time.
 
 The other known limits of the fifth correction still stand.
+
+## 2C review fixes (`CLEAN`), registered · 27 December 2026 · Antigravity
+
+Applies all findings from the [independent 2C review](2c-clouds-and-sequences.md#independent-review--27-december-2026--antigravity) as an opt-in rule (`quiet=weather_2b.CLEAN`), leaving `None`, `QUIET`, `BALANCED`, `COLD`, and `SEEDED` reproducible.
+
+**Changes from `SEEDED`**
+
+1. **Frontal rain shield attribution (`weather_2b.py`).** Merge `quiet['shield']*near` into `frontal` instead of `belt_lows`, so frontal-shield rain is labelled `front` rather than `disturbance` and competes directly with `convection`. Expose `frontal_lift` and `belt_lows` on `columns` when `clean` is set.
+2. **`sea_snow` land mask (`weather_2b.py`).** Add `mask_sea=False` to `fetch()` and pass `mask_sea=True` under `CLEAN` so `sea_c.max(axis=0)` ignores land cells (`sea == 0`).
+3. **Stratiform cloud classification and `core` guard (`sky_2c.py`).** Include `frontal_lift` and `belt_lows` in `other` when computing `heaped`, so frontal-shield and belt-low rain stay layered instead of convective. Add `* active` to `core` in `lift_at()`.
+4. **Wording and diagnostic strip (`words_2c.py`, `render_2c.py`).** Require `low < 0.75` for `"with the sun still shining"`, and show `held` instead of `rain` in the `Player sign` row of `render_2c.strip` for blocked wet hours.
+
+**Checked before registering**
+
+- `python3 -B -m unittest -v tools.atmosphere.test_2b tools.atmosphere.test_2c`: **10/10 OK** (3 new tests for `fetch(..., mask_sea=True)`, overcast sun-rain wording, and `lift_at` `core` guard).
+- `python3 -B -m tools.atmosphere.screen_2c 0|1|2 20 CLEAN`: **510 unscored tiles**, **0 years short of rain** in 1,530 tile-years, **3 tiles (0.6%)** too concentrated (`11-dev`: 2, `earth30`: 1, `earth40`: 0).
+
+**The single run.** `python3 -B -m tools.atmosphere.rain_2c 0|1|2`, then `merge`, writing to `.local/atmosphere/2c/clean`. All marks are the same as for `SEEDED` (81 site-years, 27 concentration sites, 27 cloud sites, and five cloud marks). A missed mark stops for the owner.
+
+```
+bde3cf5aa86ef3740650f7686ee9271a0399b98196d875c4ac5c64e42e2a7871  tools/atmosphere/weather_2b.py
+0951fab2cd5ce7faff5a433ef405ff6b7d88f0e4e7b5347b1673e01d9806d518  tools/atmosphere/sea_2c.py
+dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphere/run_2c.py
+ba4637095409d9204539e69a4a81b555460394b68df217acc60939b2e3b7a6ec  tools/atmosphere/rain_2c.py
+3f5e82c92e1872e647be85fb32d6297993332eb18fe733c08a491c1e811a1656  tools/atmosphere/cities_2c.py
+e6d14e704f1e2991c171ab06f383520df3f1fd9c723fd25d91141a2b0a1b3ca3  tools/atmosphere/screen_2c.py
+cb5149e9595fe53213ddc21f51f7cb7ab8b191bfbecdfcf4e2c5fa6a4260776e  tools/atmosphere/sky_2c.py
+1c9237148f41fb8656450e6aedf1cfd04c8f9d4bcc3ccc14e4c1b087d3d834bc  tools/atmosphere/words_2c.py
+2ed021346b2d44a26505e92a08548d482be0a8257aef77f017e8b01edb737404  tools/atmosphere/render_2c.py
+```

@@ -40,7 +40,7 @@ def lift_at(system, k, xyz):
         inside = active & (along >= 0) & (along <= length*system.radius_deg) & (abs(ahead) <= 2*half)
         out = np.maximum(out, inside*peak*strength*np.exp(-.5*(ahead/sigma)**2))
     phi = f._compact_profile(dist/system.radius_deg)[0]
-    core = .20*strength*phi*(abs(system.peak_dp_hpa*system.amp[k]*phi) >= f.CROSSING_APPROACH_DP_HPA)
+    core = .20*strength*phi*active*(abs(system.peak_dp_hpa*system.amp[k]*phi) >= f.CROSSING_APPROACH_DP_HPA)
     return np.where(out > 0, out, core)
 
 
@@ -113,7 +113,7 @@ def sky(world, bg, seas, systems, site, rows, c):
     # 1 is exactly 2B's rain threshold, so rain and its cloud come from one decision.
     ascent = lift*np.sqrt(moist)/threshold
     heat = c['instability']*c['activity']
-    other = np.maximum(field('lift'), np.maximum(c['surge'], c['upslope']))
+    other = np.maximum.reduce([c.get('frontal_lift', field('lift')), c['surge'], c['upslope'], c.get('belt_lows', 0)])
     heaped = heat/(heat+other+.05)          # heaped by daytime heating, or a layer
     motion = drift(rows)
     gate = .35+.65*ramp(moist, .1, .6)

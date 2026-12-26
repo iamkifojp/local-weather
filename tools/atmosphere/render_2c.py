@@ -247,10 +247,11 @@ def strip(rows, events, title, path, held=None):
         x += 26+d.textlength(name, font=small)
     d.text((x+4, a+2), 'dot = snow, tan line = possible but dry' + (', red outline = blocked' if held is not None else ''), fill=ink, font=small)
     a, b = panels['sign']
+    labels = ['held' if (held is not None and held[i] and rows[i]['mm'] > 0) else str(rows[i]['sign']) for i in range(n)]
     start = 0
     for i in range(1, n+1):
-        if i == n or rows[i]['sign'] != rows[start]['sign']:
-            text = str(rows[start]['sign']).replace('_', ' ')
+        if i == n or labels[i] != labels[start]:
+            text = labels[start].replace('_', ' ')
             x = X(h0+start)
             d.line((x, a, x, b), fill=(170, 176, 186))
             if d.textlength(text, font=small)+4 < X(h0+i)-x:

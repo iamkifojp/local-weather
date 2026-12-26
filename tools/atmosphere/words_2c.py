@@ -53,7 +53,7 @@ def describe(row, held=False):
     if sign == 'rain':
         thing = 'snow' if row['phase'] == 'snow' else 'rain'
         title = (f'Light {thing}' if row['mm'] < 1 else f'Steady {thing}' if row['mm'] < 6 else f'Heavy {thing}')
-        if row['light'] > .35:
+        if row['light'] > .35 and row['low'] < .75:
             title += ' with the sun still shining'
     if sign in ('streaks', 'veil') and row['seen_high'] >= .12:
         above = f"High cloud coming from the {compass(row['high_toward']+180)}"

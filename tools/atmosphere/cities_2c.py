@@ -13,7 +13,7 @@ import numpy as np
 
 from . import run_2b as r, run_2c, sky_2c as sky, systems_2a as f, trace_2b as trace, weather_2b as w
 
-OUT = Path(".local/atmosphere/2c/seeded/cities")
+OUT = Path(".local/atmosphere/2c/clean/cities")
 # 1991-2020 normals, January to December. NEA, JMA (Mishima, 6 km from Numazu) and CMA.
 # rain_days thresholds differ: 0.2, 1.0 and 0.1 mm.
 CITIES = dict(
@@ -192,7 +192,7 @@ def main():
                                 continentality=one(g['continentality']), monsoon_strength=one(g['monsoon_strength']),
                                 seed=0, is_land=np.array([True]))
         site = dict(tile_id=0)
-        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True, w.SEEDED)
+        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True, w.CLEAN)
         s = sky.sky(world, bg, seas, systems, site, rows, cols)
         for i, row in enumerate(rows):
             row.update({q: v[i] for q, v in cols.items()}, **{q: v[i] for q, v in s.items()})

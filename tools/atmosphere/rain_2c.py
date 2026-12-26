@@ -2,8 +2,8 @@
 """Rerun 2C's ledger and clouds with an opt-in rain correction, in new folders.
 
 One process per world: python3 -B -m tools.atmosphere.rain_2c 0|1|2 [rule], then `merge [rule]`.
-The fifth correction with seeded spells (seeded) is the default. `quiet` is the third, `balanced` the
-fourth and `cold` the fifth before seeding.
+The 2C review-fix rule (clean) is the default. `seeded` is the fifth correction with seeded spells,
+`quiet` the third, `balanced` the fourth and `cold` the fifth before seeding.
 """
 import csv
 import json
@@ -15,7 +15,8 @@ import numpy as np
 from . import run_2c, sea_2c, weather_2b as w
 
 FOLDER, RULE = dict(quiet=('rain', w.QUIET), balanced=('balanced', w.BALANCED),
-                    cold=('cold', w.COLD), seeded=('seeded', w.SEEDED))[(sys.argv[2:] or ['seeded'])[0]]
+                    cold=('cold', w.COLD), seeded=('seeded', w.SEEDED),
+                    clean=('clean', w.CLEAN))[(sys.argv[2:] or ['clean'])[0]]
 ROOT = Path(".local/atmosphere/2c")/FOLDER
 sea_2c.OUT = run_2c.SEA = ROOT/'ledger'
 run_2c.OUT = ROOT/'sky'

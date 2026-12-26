@@ -48,6 +48,22 @@ class Correction(unittest.TestCase):
         self.assertAlmostEqual(before, 0)
         self.assertAlmostEqual(twice, 1)
 
+    def test_fetch_mask_sea(self):
+        lats, n = np.arange(-88.75, 90, 2.5), 144
+        ocean, land, elev = (np.zeros((len(lats), n)) for _ in range(3))
+        j0 = 72
+        for k, s in enumerate([1, 0, 1, 0, 0, 0], 1):
+            ocean[:, j0-k], land[:, j0-k] = s, 1-s
+        grid = SimpleNamespace(lat_centers=lats, ocean_frac=ocean, land_frac=land, land_elev_m=elev,
+                               config=SimpleNamespace(grid_deg=2.5, calm_threshold=.08))
+        seas = np.full((4, len(lats), n), 25.0)
+        seas[:, :, j0-2] = 35.0  # land cell hotter than ocean
+        _, _, _, raw, _ = fetch(grid, seas, 1.25, 0., 0., np.array([1.]), np.array([0.]), np.array([5.]))
+        _, _, _, masked, _ = fetch(grid, seas, 1.25, 0., 0., np.array([1.]), np.array([0.]), np.array([5.]), mask_sea=True)
+        self.assertEqual(raw.max(), 35.0)
+        self.assertEqual(masked.max(), 25.0)
+        self.assertEqual(masked[1, 0], -999.0)
+
 
 if __name__ == "__main__":
     unittest.main()

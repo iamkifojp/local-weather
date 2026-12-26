@@ -60,7 +60,7 @@ Run 1's ledger replaces pass 3 as the weather under the clouds.
 - **Three layers, each with its own wind.** Every hour looks back along the wind of its own layer to 2A's moving fronts, for up to 3 hours (low), 8 (middle) and 14 (high), fading with age. High cloud should therefore arrive ahead of a front without being scripted.
 - **Speeds.** Low cloud uses 2A's 850 hPa scale. High cloud uses the 250 hPa wind with its 1.36 inflation removed, capped at 3° per hour. Middle cloud uses the average of the two motions.
 - **Mist** needs moist, slow air around dawn. **Sunlight** follows the sun's height, reduced by cloud.
-- 2A drops lift below 0.05 at the edges of a system. The cloud code keeps it. Otherwise the two agree (44 systems checked at a point outside the sites).
+- 2A drops lift below 0.05 at the edges of a system. The cloud code keeps it, and matches 2A's `active` guard on `core`. `carried()` also takes the maximum over all overlapping lows rather than 2A's single primary system (`14` hours on `11-dev` differ by `0.06–0.38`).
 
 **Where high cloud is withheld.** Within 10° of the equator. Between 5° and 30° where at least 60% of the 25° to the east is sea at 26 °C or warmer, which stands in for the tropical northwest Pacific. Anywhere the 250 hPa wind is below 8 m/s after correction. These follow [1U](1u-upper-wind.md). Lower cloud stays visible.
 
@@ -195,3 +195,16 @@ This was not a mark, and nothing was tuned. The 2B marks never compared the numb
 **Update · 27 December 2026, later.** The [fifth rain correction](2b-rain-temperature.md#fifth-correction-results--27-december-2026--8c0625e) passed, so the accepted weather, pictures and mockups are now in `.local/atmosphere/2c/cold`. Use `sky/player`, `sky/hud.html`, `sky/scenes` and `sky/key.json` there for 2D. `cities_2c` writes to `cold/cities`.
 
 **Update · 27 December 2026, seeded spells.** The [accepted weather](2b-rain-temperature.md#seeded-rain-spells-results--27-december-2026--a97e356) and the files for 2D are now in `.local/atmosphere/2c/seeded`, replacing `cold`. `cities_2c` writes to `seeded/cities`.
+
+## Independent review · 27 December 2026 · Antigravity
+
+Reviewed `b3127e7..526fa7c` (both the original 2C commits and the subsequent rain-correction commits). All 7 seeded source hashes and all 7 Run 1/Run 2 output hashes matched byte-for-byte, synthetic tests passed (`7/7`), runtime mod code was untouched, and player views / `hud.html` contained no leaked ledger fields or numbers. Visually inspected 11 PNGs under `.local/atmosphere/2c/seeded/sky/`.
+
+Findings carried into the [`CLEAN` follow-up](2b-rain-temperature.md#2c-review-fixes-clean-registered--27-december-2026--antigravity):
+
+1. Frontal rain `shield` was merged into `belt_lows` (`disturbance`) instead of `frontal`, mislabelling 521 wet hours (`740.3 mm`) across the 27 seeded sites and letting `sky_2c` treat 102 shield hours (65 wet) and 562/7,349 `disturbance` wet hours as heaped/convective.
+2. `sea_snow` took `sea_c.max(axis=0)` across unmasked land cells (16 hours on `11-dev` coast, max delta `0.012`).
+3. `render_2c.strip` printed `rain` instead of `held` in the `Player sign` row during blocked interruption hours.
+4. `words_2c.describe` appended `"with the sun still shining"` during overcast rain (`low >= 0.80` in 53 of 966 hours).
+5. `sky_2c.lift_at` omitted the `active` guard on `core`, and the `lift_at` doc note overstated parity with 2A's primary-system selector.
+6. The seeded rain-day sentence omitted the daily threshold (`≥ 1 mm` vs `> 0 mm`).
