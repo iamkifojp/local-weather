@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · Developer trial
+
+- 27 December 2026 · Added a developer-only input reader for the Beijing twin. The trial starts off and reads one site without changing gameplay. Release build clean. One windowed Pickle scenario matched the climate exports and RimWorld seasons on six dates. [Evidence](IMPLEMENTATION_PLAN.md#t1-evidence).
+
 ## Unreleased · Offline research
 
 - 27 December 2026 · Restored the original `fronts` cloud replay and pre-CLEAN array fallback. Verified layer selection on synthetic inputs without rescoring Gate B.

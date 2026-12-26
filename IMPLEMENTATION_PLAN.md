@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; T1 ready for Codex with Beijing twin (`11-dev-earth30`, `tile 314338`).**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; T1 passed, T2 next with Beijing twin (`11-dev-earth30`, `tile 314338`).**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -675,7 +675,7 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 | Phase | Stages in order | Owner gate |
 |---|---|---|
 | 2 · Everyday weather, offline | **2A Antigravity** moving highs, lows and fronts · **2B Codex** moisture, rain timing and temperature changes under the rain rule · **2C Claude Code** clouds, sky signs, ten-day sequences and educational HUD mockups · **2D Antigravity** review at coast, inland and mountain-edge colonies | B · Does ten days of weather make sense? |
-| T · One-colony trial, in the game | **T1 Codex** neutral world input at runtime, with the Planetsmith reader · **T2 Claude Code** one colony living through Phase 2 weather with simple sky and HUD signs · **T3 Antigravity** readability review | T · Is it readable and fun? |
+| T · One-colony trial, in the game | **[T1 Codex passed, 27 December](#t1-evidence)** neutral world input at runtime, with the Planetsmith reader · **T2 Claude Code** one colony living through Phase 2 weather with simple sky and HUD signs · **T3 Antigravity** readability review | T · Is it readable and fun? |
 | 3 · Tropical systems | **3A Codex** 1.1 curved tracks as the base, bent by the wind, with ocean interaction · **3B Claude Code** circulation, eye and post-tropical decay · **3C Antigravity** 20-year tracks and Earth comparison · **3D Codex** passage timing, rain, floods and performance | C · Storm behaviour and cost |
 | 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
 | 5 · Player experience | **5A Claude Code** HUD (top of the screen by default, and the player can move it), tooltips and field guide · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
@@ -1422,3 +1422,29 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - Restored strength on all layers for `fronts` only. Fixed the missing belt array fallback for pre-CLEAN inputs.
 - One synthetic Python check with mocked transport confirmed low/mid/high flags TTT for fronts, TFF for fronts_v2 and seeded. No rescoring or game launch. Accepted evidence unchanged.
 - No earlier blockers remain. Owner exceptions stand. Proceed to T1 on Beijing twin 314338.
+
+**T1 / scope / 27 December 2026 / Codex**
+
+- Scope: src/Climate/WorldInput.cs, src/Game/PlanetsmithWorldInput.cs and AtmosphereTrial.cs, one Pickle feature and step, plan and changelog.
+- Done when the opt-in, map-free reader returns the Beijing twin inputs, rejects other sites and disabled reads, and matches the game seasonal baseline. Build and check only this feature. Gameplay and sky belong to T2.
+
+<a id="t1-evidence"></a>
+### T1 · Beijing twin runtime input · passed 27 December 2026
+
+[WorldInput](src/Climate/WorldInput.cs) is an immutable tile sample. [PlanetsmithWorldInput](src/Game/PlanetsmithWorldInput.cs) reuses the existing main-thread surface and cache checks. It reads the local bent belt, seasonal limits, continentality, aridity, shadow, monsoon strength and coastal anomaly from Planetsmith. No whole-planet arrays, weather hooks, settings or save fields added. [AtmosphereTrial](src/Game/AtmosphereTrial.cs) holds only a weak world reference. In developer mode on the trial map use **Local Weather → Toggle Beijing atmosphere trial**. Off by default. T2 should use `AtmosphereTrial.TryRead(map.Tile, out var site)`. A new world or reload needs a fresh opt-in.
+
+ILSpy on installed RimWorld 1.7.5041 rev1065 (`Verse.GenTemperature.OffsetFromSeasonCycle`, `GetTemperatureFromSeasonAtTile`, `RimWorld.SeasonUtility.GetMiddleTwelfth`, `TwelfthUtility.GetBeginningYearPct`) confirmed the 60-day absolute clock. Winter starts its middle twelfth at 10/12, day 50. North peaks on day 20. Planetsmith's `PlanetsmithSeasons` and amplitude postfix sign half the range by hemisphere. Use the game's annual mean and active signed amplitude for the baseline, without adding the season again. The trial read 12.28063 ± 14.56425 °C, 526.3828 mm/year, 277.1268 m and belt 33.98708° at 40.11116° N, 27.56709° E.
+
+[Feature](Mod/Pickle/Features/atmosphere-input.feature) and [step](tests/Pickle.Steps/AtmosphereInputSteps.cs) use all DLC, Harmony, Earth-like planet, Planetsmith and Settlements Addon, RimLogging, Pickle and local Local Weather. Earth-like planet is a fixture dependency only. Use seed `local-weather-11-dev`, 100% coverage, normal settings, Planetsmith sea-level control on and 30% land. Temporary `RimWorld.app/Mods/LocalWeatherT1` link to this checkout's Mod removed after exit. The old Mods location loaded Workshop and found no feature (pickle-kwj2b7rw). Without Earth-like planet the selector correctly rejected 509.1134 mm (pickle-nl_gbji6). Added fixture prerequisite and corrected profile. Unrelated Workshop metadata warnings skipped.
+
+```sh
+/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS/RimWorld" --profile .local/atmosphere/t1/profile --reports .local/atmosphere/t1/reports --filter atmosphere-input.feature --scenario-seconds 240 --minutes 6 --seed 5122
+```
+
+**T1 / passed / 27 December 2026 / Codex**
+
+- Gate B replay fixed in 5235325. Added the single-site neutral input and opt-in reader above. No open findings.
+- Runtime and steps built with 0 warnings/errors. Windowed pickle-god_skgn passed 1/1 in 7.526 s, exit 0. Checked off/on, repeat, adjacent tile, export values and game seasons within 0.001 °C on days 5, 20, 35, 50, 60 and 80.
+- World generation only. No colony, debug menu interaction, save/reload, broader regression or offline rescoring. T1 does not simulate weather.
+- T2 · Claude Code · Review `5235325..HEAD` after the phase gate. Use tile 314338 and `.local/atmosphere/2c/fronts_v2/` for the weather, sky and HUD trial. Local main unpushed.
