@@ -13,10 +13,14 @@ import numpy as np
 
 from . import run_2b as r, run_2c, sky_2c as sky, systems_2a as f, trace_2b as trace, weather_2b as w
 
-OUT = Path(".local/atmosphere/2c/clean/cities")
-# 1991-2020 normals, January to December. NEA, JMA (Mishima, 6 km from Numazu) and CMA.
-# rain_days thresholds differ: 0.2, 1.0 and 0.1 mm.
+OUT = Path(".local/atmosphere/2c/fronts/cities")
+# 1991-2020 normals, January to December. Met Office (London Heathrow), NEA, JMA (Mishima, 6 km from Numazu) and CMA.
+# rain_days thresholds differ: 1.0, 0.2, 1.0 and 0.1 mm.
 CITIES = dict(
+    London=dict(lon=-0.13, lat=51.51, elev=11, least=1.,
+                temp=(5.2, 5.3, 7.6, 9.9, 13.3, 16.5, 18.7, 18.5, 15.7, 12.0, 8.0, 5.5),
+                rain=(55.2, 40.9, 41.6, 43.7, 49.4, 45.1, 44.5, 49.5, 49.1, 68.5, 59.0, 55.2),
+                days=(11.1, 8.5, 9.3, 9.1, 8.8, 8.2, 7.7, 7.5, 8.1, 10.8, 10.3, 10.2)),
     Singapore=dict(lon=103.98, lat=1.37, elev=5, least=.2,
                    temp=(26.8, 27.3, 27.8, 28.2, 28.6, 28.5, 28.2, 28.1, 28.0, 27.9, 27.2, 26.8),
                    rain=(221.6, 105.1, 151.7, 164.3, 164.3, 135.3, 146.6, 146.9, 124.9, 168.3, 252.3, 331.9),
@@ -179,7 +183,7 @@ def main():
     data, cache, _ = a.p.load_verified_1b_cache()
     grid, _, _ = a.p.build_earth_inputs(data, cache, a.p.load_reference())
     bg, seas = trace.prepare(grid, 0)
-    systems = f.generate_systems(bg, 0, w.HOURS.size, r.MODE)
+    systems = f.generate_systems(bg, 0, w.HOURS.size, r.MODE, front_variety=True)
     guess = lookalikes()
     OUT.mkdir(parents=True, exist_ok=True)
     summary = {}
@@ -192,7 +196,7 @@ def main():
                                 continentality=one(g['continentality']), monsoon_strength=one(g['monsoon_strength']),
                                 seed=0, is_land=np.array([True]))
         site = dict(tile_id=0)
-        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True, w.CLEAN)
+        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True, w.FRONTS)
         s = sky.sky(world, bg, seas, systems, site, rows, cols)
         for i, row in enumerate(rows):
             row.update({q: v[i] for q, v in cols.items()}, **{q: v[i] for q, v in s.items()})
@@ -215,7 +219,9 @@ def main():
                           real_rain=round(float(np.array(c['rain'])[list(v)].sum()/sum(c['rain'])), 2),
                           model_rain=round(float(days[np.isin(m, v)].sum()/days.sum()), 2)) for q, v in SEASONS.items()}
         yearly = [days[60*y:60*y+60].sum(axis=1) for y in range(3)]
-        summary[name] = dict(
+            fronts_in = [e for e in events if bool(e.front_kind) and 0 <= e.crossing_hour < 4320]
+            dry_fronts = sum(not any(cols['mm'][max(0, round(e.crossing_hour)-2):min(len(cols['mm']), round(e.crossing_hour)+3)] > 0) for e in fronts_in)
+            summary[name] = dict(
             wettest_day_share=round(float(np.median([v.max()/v.sum() for v in yearly])), 2), wettest_day_mm=round(float(days.sum(axis=1).max())),
             seasons=season, winter_snow=round(float((cols['phase'][winter] == 'snow').mean()), 2) if winter.any() else None,
             inputs=g, real_share=round(sum(c['days'])/365.25, 2), model_share=round(float(wet.mean()), 2),
@@ -226,7 +232,9 @@ def main():
             starts_10_14=round(float(np.mean([10 <= x < 14 for x in start])), 2), wet_hours_on_wet_day=float(np.median((days[wet] > 0).sum(axis=1))),
             longest_wet_run=max(map(len, ''.join('x' if x else ' ' for x in wet).split())),
             longest_dry_run=max(map(len, ''.join(' ' if x else 'x' for x in wet).split())),
-            fronts_per_year=round(sum(bool(e.front_kind) and 0 <= e.crossing_hour < 4320 for e in events)/3, 1),
+            fronts_per_year=round(len(fronts_in)/3, 1),
+            dry_fronts_per_year=round(dry_fronts/3, 1),
+            dry_front_share=round(dry_fronts/len(fronts_in), 2) if fronts_in else None,
             share_by_cause={q: round(float(cols['mm'][cols['cause'] == q].sum()/cols['mm'].sum()), 2) for q in np.unique(cols['cause'])})
     page()
     (OUT/'summary.json').write_text(json.dumps(summary, indent=2))

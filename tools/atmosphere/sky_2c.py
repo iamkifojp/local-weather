@@ -31,14 +31,21 @@ def lift_at(system, k, xyz):
     x, y = (away*t).sum(1)*dist, (away*e).sum(1)*dist
     strength = system.amp[k]*system.rot_factor[k]
     active = (system.amp[k] >= f.MIN_FRONT_AMP) & (system.rot_factor[k] >= f.MIN_ROT_FACTOR)
+    wf_frac = getattr(system, 'wf_length_frac', f.WF_LENGTH_FRAC)
+    cf_frac = getattr(system, 'cf_length_frac', f.CF_LENGTH_FRAC)
+    cf_back = getattr(system, 'cf_back_frac', 0.0)
+    f_str = getattr(system, 'front_strength', 1.0)
+    fv = getattr(system, 'front_variety', False)
     out = np.zeros(len(k))
-    for ray, normal, length, half, peak, sigma in (
-            (f.WF_RAY_ANGLE_DEG, f.WF_NORMAL_ANGLE_DEG, f.WF_LENGTH_FRAC, f.WF_HALF_WIDTH_DEG, f.WF_LIFT_MAX, f.WF_LIFT_SIGMA_DEG),
-            (f.CF_RAY_ANGLE_DEG, f.CF_NORMAL_ANGLE_DEG, f.CF_LENGTH_FRAC, f.CF_HALF_WIDTH_DEG, f.CF_LIFT_MAX, f.CF_LIFT_SIGMA_DEG)):
+    for ray, normal, length, back, half, peak, sigma, is_cf in (
+            (f.WF_RAY_ANGLE_DEG, f.WF_NORMAL_ANGLE_DEG, wf_frac, 0.0, f.WF_HALF_WIDTH_DEG, f.WF_LIFT_MAX, f.WF_LIFT_SIGMA_DEG, False),
+            (f.CF_RAY_ANGLE_DEG, f.CF_NORMAL_ANGLE_DEG, cf_frac, cf_back, f.CF_HALF_WIDTH_DEG, f.CF_LIFT_MAX, f.CF_LIFT_SIGMA_DEG, True)):
         r, n = np.radians(ray), np.radians(normal)
         along, ahead = x*np.cos(r)+y*np.sin(r), x*np.cos(n)+y*np.sin(n)
-        inside = active & (along >= 0) & (along <= length*system.radius_deg) & (abs(ahead) <= 2*half)
-        out = np.maximum(out, inside*peak*strength*np.exp(-.5*(ahead/sigma)**2))
+        lo, hi = -back*system.radius_deg, length*system.radius_deg
+        inside = active & (along >= lo) & (along <= hi) & (abs(ahead) <= 2*half)
+        taper = f._cf_along_taper(along, system.radius_deg, hi, -lo) if (is_cf and fv) else 1.0
+        out = np.maximum(out, inside*peak*f_str*taper*strength*np.exp(-.5*(ahead/sigma)**2))
     phi = f._compact_profile(dist/system.radius_deg)[0]
     core = .20*strength*phi*active*(abs(system.peak_dp_hpa*system.amp[k]*phi) >= f.CROSSING_APPROACH_DP_HPA)
     return np.where(out > 0, out, core)

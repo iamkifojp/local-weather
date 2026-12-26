@@ -1,6 +1,6 @@
 # Proposal · More fronts, and some dry ones
 
-**Status: on hold, 27 December 2026.** The owner chose to revisit this at a later stage. The current fronts work and stay as they are. This is an addition to [2A](2a-systems-and-fronts.md) and [2B](2b-rain-temperature.md), and nothing waits on it.
+**Status: approved and registered at Gate B, 27 December 2026.** Owner approved Option 1 (front variety calibrated against London, Numazu, and Beijing within ±50%, Singapore = 0) and Option 3 (±18% seeded year-to-year rainfall variation), plus the grazing-low `cf < wf` air-jump fix from 2D. Day–night cycle #1/#2 are left to *Realistic Axial Tilt* / *Tilt the Planet!*; #3/#4/#5 stay deferred to Phase 4. **Trial colony for T1/T2:** Beijing twin (`11-dev-earth30`, `tile 314338`).
 
 ## What a player would notice today
 
@@ -53,3 +53,34 @@ Until then 2C uses the existing fronts. Its dry examples can come from the two d
 
 1. Are about 4 fronts a year and one dry in four the right targets?
 2. Is a little less fair weather acceptable if step 2 is needed?
+
+## Gate B revision (`FRONTS`), registered · 27 December 2026 · Antigravity
+
+Implemented as opt-in (`front_variety=True` in `systems_2a`, `quiet=weather_2b.FRONTS`), keeping all earlier runs and rules (`None`, `QUIET`, `BALANCED`, `COLD`, `SEEDED`, `CLEAN`) reproducible.
+
+**Parameters**
+
+- **Longer fronts (`systems_2a.py`):** warm front `1.00 × R` (was `0.90 × R`), cold front `1.35 × R` (was `1.00 × R`), poleward occluded cold-front tail `0.45 × R` (lift tapers `1.0 → 0.65` on `(R, 1.35R]` and `0.55 → 1.0` on `[-0.45R, 0)`). Smooth extended cold-front trough outside the compact core (`-2.2 hPa`, `σ = 2.5°`).
+- **Variable front strength (`systems_2a.py`):** drawn LAST from each low's existing seed RNG (births and tracks stay identical to 2A Pass 2): `front_strength = 0.15 + 1.05 × u^1.5` (`[0.15, 1.20]`); `LOW_PROB` stays `0.60`.
+- **Grazing-low `cf < wf` air-jump fix (`weather_2b.py`):** skip `warm_front_hour` warming when `warm_front_hour >= cold_front_hour`.
+- **Year-to-year rainfall variation (`weather_2b.py`):** stateless, spatially smooth multiplier in `[0.82, 1.18]` (`±18%`) per world seed and year.
+- **Earth front-frequency training targets (±50% band on 60-day year):** London `5–14 / yr`, Numazu `3.5–10.5 / yr`, Beijing `2.5–7.5 / yr`, Singapore `0 / yr`.
+
+**Checked before registering**
+
+- `python3 -B -m unittest -v tools.atmosphere.test_2a tools.atmosphere.test_2b tools.atmosphere.test_2c`: **21/21 OK**.
+- `python3 -B -m tools.atmosphere.screen_2c 0|1|2 30 FRONTS`: **510 unscored tiles**, **0 years short of rain** in 1,530 tile-years, **5 tiles (1.0%)** too concentrated (`11-dev`: 2, `earth30`: 1, `earth40`: 2).
+
+**The single run.** `python3 -B -m tools.atmosphere.rain_2c 0|1|2`, then `merge`, writing to `.local/atmosphere/2c/fronts` (plus `cities_2c` to `.local/atmosphere/2c/fronts/cities`). Marks: `81/81` ledger (per-year target budget within 1%, `year_factor` in `[0.82, 1.18]`), `27/27` concentration, `27/27` cloud sites, all 5 cloud marks, `0` skipped boundaries, paired coast→interior arrival order, and `0` grazing-low `cf < wf` warming reversals.
+
+```
+0e9dff0f0e7471a41a6ed7659c43cc73e8af282831dfcfd31723f7fecaeaaad0  tools/atmosphere/systems_2a.py
+5dbef5a862afe27ee9aa4505570cd7c23d7172d0a51a2016a17c1cfffcf58226  tools/atmosphere/weather_2b.py
+4bd285fc65993ecd8012e8383b0670bc0ba18845aa3171ab27df9ec78175ac72  tools/atmosphere/run_2b.py
+3deff5da98e19033a53269b302b419bd5ed34b92a571b2a3ed0824b514d7807b  tools/atmosphere/sea_2c.py
+4011f8ba102e69d2db62fdb1645c511964c806f5a3b0a4096d3a6d156ab430d3  tools/atmosphere/run_2c.py
+f3f367b96099d6e260f6633d80b01b6979da998595e7b0c726358449ab59f9f8  tools/atmosphere/rain_2c.py
+e44f093773d3cd70bac641ce2e6bce1f0df90afdef7b0bc701e109e5d5cee482  tools/atmosphere/cities_2c.py
+6ae871a06115c7f1f0ffc5b20cf52a25fe6f9304ae9e43e7ad71b428f54a0ac0  tools/atmosphere/screen_2c.py
+db44e5e0078b6cb1548fdceb272157e268874f8c31c99be8e4e13470fa6738c9  tools/atmosphere/sky_2c.py
+```

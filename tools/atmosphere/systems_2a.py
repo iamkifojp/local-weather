@@ -79,6 +79,16 @@ MIN_FRONT_AMP = 0.15
 CROSSING_APPROACH_DP_HPA = 1.0
 CROSSING_MIN_PEAK_DP_HPA = 2.0
 
+# Gate B front-variety extension (opt-in; off by default so earlier runs reproduce)
+FV_WF_LENGTH_FRAC = 1.00
+FV_CF_LENGTH_FRAC = 1.35
+FV_CF_BACK_FRAC = 0.45
+FV_STRENGTH_MIN = 0.15
+FV_STRENGTH_SPAN = 1.05
+FV_STRENGTH_POWER = 1.5
+FV_TROUGH_DP_HPA = -2.2
+FV_TROUGH_SIGMA_DEG = 2.5
+
 
 @dataclass(frozen=True)
 class TransportMode:
@@ -389,6 +399,11 @@ class MovingSystem:
     # Bounding sphere for fast spatial pre-culling
     center_xyz: np.ndarray
     bound_radius_deg: float
+    front_strength: float = 1.0
+    wf_length_frac: float = WF_LENGTH_FRAC
+    cf_length_frac: float = CF_LENGTH_FRAC
+    cf_back_frac: float = 0.0
+    front_variety: bool = False
 
 
 @dataclass(frozen=True)
@@ -513,14 +528,18 @@ def generate_systems(
     mode: TransportMode,
     *,
     births_cache: list[dict[str, Any]] | None = None,
+    front_variety: bool = False,
 ) -> list[MovingSystem]:
     """Reconstruct all systems alive at any point during [t_start, t_end].
 
     Pass ``births_cache`` to hold births strictly identical across transport arms.
     """
     if births_cache is None:
-        births_cache = generate_births(bg, t_start, t_end)
+        births_cache = generate_births(bg, t_start, t_end, front_variety=front_variety)
     systems: list[MovingSystem] = []
+    wf_lf = FV_WF_LENGTH_FRAC if front_variety else WF_LENGTH_FRAC
+    cf_lf = FV_CF_LENGTH_FRAC if front_variety else CF_LENGTH_FRAC
+    cf_bf = FV_CF_BACK_FRAC if front_variety else 0.0
     for b in births_cache:
         trk = _integrate_track(
             bg, b["birth_hour"], b["lon0"], b["lat0"], b["lifetime_h"], b["radius_deg"], mode
@@ -533,6 +552,13 @@ def generate_systems(
             c_xyz = trk["xyz"][0]
         dots = np.clip(trk["xyz"] @ c_xyz, -1.0, 1.0)
         max_track_r = float(np.degrees(np.arccos(dots)).max())
+        f_str = float(b.get("front_strength", 1.0)) if front_variety else 1.0
+        bound_r = (
+            max_track_r
+            + max(1.0, cf_lf, wf_lf) * b["radius_deg"]
+            + (2.0 * CF_HALF_WIDTH_DEG if front_variety else 0.0)
+            + 0.5
+        )
         systems.append(
             MovingSystem(
                 system_id=b["system_id"],
@@ -545,7 +571,12 @@ def generate_systems(
                 radius_deg=b["radius_deg"],
                 peak_dp_hpa=b["peak_dp_hpa"],
                 center_xyz=c_xyz,
-                bound_radius_deg=max_track_r + b["radius_deg"] + 0.5,
+                bound_radius_deg=bound_r,
+                front_strength=f_str,
+                wf_length_frac=wf_lf,
+                cf_length_frac=cf_lf,
+                cf_back_frac=cf_bf,
+                front_variety=front_variety,
                 **trk,
             )
         )
@@ -554,7 +585,13 @@ def generate_systems(
     return systems
 
 
-def generate_births(bg: BackgroundAtmosphere, t_start: float, t_end: float) -> list[dict[str, Any]]:
+def generate_births(
+    bg: BackgroundAtmosphere,
+    t_start: float,
+    t_end: float,
+    *,
+    front_variety: bool = False,
+) -> list[dict[str, Any]]:
     """Stateless birth list derived solely from world seed, time slot, cell, and index."""
     slot_min = int(math.floor((t_start - MAX_LIFETIME_H) / SLOT_HOURS))
     slot_max = int(math.floor(t_end / SLOT_HOURS))
@@ -587,22 +624,72 @@ def generate_births(bg: BackgroundAtmosphere, t_start: float, t_end: float) -> l
                 peak_dp = -(LOW_DP_RANGE[0] + float(rng.random()) * (LOW_DP_RANGE[1] - LOW_DP_RANGE[0]))
             else:
                 peak_dp = HIGH_DP_RANGE[0] + float(rng.random()) * (HIGH_DP_RANGE[1] - HIGH_DP_RANGE[0])
-            births.append(
-                dict(
-                    system_id=f"S{slot_idx:+05d}-C{cell.cell_idx:02d}-0-{'L' if is_low else 'H'}",
-                    kind=kind,
-                    slot_idx=slot_idx,
-                    cell_idx=cell.cell_idx,
-                    sys_idx=0,
-                    birth_hour=birth_hour,
-                    lon0=lon0,
-                    lat0=lat0,
-                    lifetime_h=lifetime_h,
-                    radius_deg=radius_deg,
-                    peak_dp_hpa=peak_dp,
-                )
+            entry = dict(
+                system_id=f"S{slot_idx:+05d}-C{cell.cell_idx:02d}-0-{'L' if is_low else 'H'}",
+                kind=kind,
+                slot_idx=slot_idx,
+                cell_idx=cell.cell_idx,
+                sys_idx=0,
+                birth_hour=birth_hour,
+                lon0=lon0,
+                lat0=lat0,
+                lifetime_h=lifetime_h,
+                radius_deg=radius_deg,
+                peak_dp_hpa=peak_dp,
             )
+            if front_variety:
+                u_front = float(rng.random())
+                entry["front_strength"] = (
+                    FV_STRENGTH_MIN + FV_STRENGTH_SPAN * (u_front ** FV_STRENGTH_POWER)
+                    if is_low else 1.0
+                )
+            births.append(entry)
     return births
+
+
+def _cf_along_taper(cf_s: np.ndarray, radius: float, cf_len: float, cf_back: float) -> np.ndarray:
+    """Along-front lift taper: 1.0 on [0, R], 1.0->0.65 on (R, cf_len], 0.55->1.0 on [-cf_back, 0)."""
+    out = np.zeros_like(cf_s, dtype=np.float64)
+    core = (cf_s >= 0.0) & (cf_s <= radius)
+    out = np.where(core, 1.0, out)
+    if cf_len > radius:
+        ext = (cf_s > radius) & (cf_s <= cf_len)
+        out = np.where(ext, 1.0 - 0.35 * (cf_s - radius) / (cf_len - radius), out)
+    if cf_back > 0.0:
+        back = (cf_s >= -cf_back) & (cf_s < 0.0)
+        out = np.where(back, 1.0 - 0.45 * (-cf_s) / cf_back, out)
+    return out
+
+
+def _cf_trough_fields(
+    sys: MovingSystem,
+    phi: np.ndarray,
+    cf_s: np.ndarray,
+    cf_d: np.ndarray,
+    e_site: np.ndarray | None = None,
+    n_site: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Extended cold-front pressure trough and gradient outside the low's compact core."""
+    zeros = np.zeros_like(cf_s, dtype=np.float64)
+    if not sys.front_variety or sys.kind != "low":
+        return zeros, zeros, zeros
+    cf_len = sys.cf_length_frac * sys.radius_deg
+    cf_back = sys.cf_back_frac * sys.radius_deg
+    edge = 0.20 * sys.radius_deg
+    raw_fade = np.clip((cf_s + cf_back) / edge, 0.0, 1.0) * np.clip((cf_len - cf_s) / edge, 0.0, 1.0)
+    end_fade = raw_fade * raw_fade * (3.0 - 2.0 * raw_fade)
+    g_tr = np.exp(-0.5 * (cf_d / FV_TROUGH_SIGMA_DEG) ** 2)
+    dp_trough = FV_TROUGH_DP_HPA * sys.amp * sys.rot_factor * (1.0 - phi) * end_fade * g_tr
+    if e_site is None or n_site is None:
+        return dp_trough, zeros, zeros
+    dtrough_dd = dp_trough * (-cf_d / (FV_TROUGH_SIGMA_DEG ** 2))
+    cf_n_vec = (
+        math.cos(math.radians(CF_NORMAL_ANGLE_DEG)) * sys.t_hat
+        + math.sin(math.radians(CF_NORMAL_ANGLE_DEG)) * sys.e_hat
+    )
+    grad_e_tr = dtrough_dd * np.sum(cf_n_vec * e_site[None, :], axis=1)
+    grad_n_tr = dtrough_dd * np.sum(cf_n_vec * n_site[None, :], axis=1)
+    return dp_trough, grad_e_tr, grad_n_tr
 
 
 def _front_geometry_at(
@@ -652,20 +739,23 @@ def derive_system_site_crossing(
     dist_deg, wf_s, wf_d, cf_s, cf_d, _ = _front_geometry_at(sys, site_xyz)
     phi, _ = _compact_profile(dist_deg / sys.radius_deg)
     dp = sys.peak_dp_hpa * sys.amp * phi
+    if sys.front_variety and sys.kind == "low":
+        dp = dp + _cf_trough_fields(sys, phi, cf_s, cf_d)[0]
     abs_dp = np.abs(dp)
-    if float(abs_dp.max()) < CROSSING_APPROACH_DP_HPA:
-        return [], 0
 
     active = abs_dp >= CROSSING_APPROACH_DP_HPA
-    wf_len = WF_LENGTH_FRAC * sys.radius_deg
-    cf_len = CF_LENGTH_FRAC * sys.radius_deg
+    wf_len = sys.wf_length_frac * sys.radius_deg
+    cf_len = sys.cf_length_frac * sys.radius_deg
+    cf_back = sys.cf_back_frac * sys.radius_deg
     has_fronts = sys.kind == "low"
 
     wf_in_ray = has_fronts & (wf_s >= 0.0) & (wf_s <= wf_len) & (sys.amp >= MIN_FRONT_AMP) & (sys.rot_factor >= MIN_ROT_FACTOR)
-    cf_in_ray = has_fronts & (cf_s >= 0.0) & (cf_s <= cf_len) & (sys.amp >= MIN_FRONT_AMP) & (sys.rot_factor >= MIN_ROT_FACTOR)
+    cf_in_ray = has_fronts & (cf_s >= -cf_back) & (cf_s <= cf_len) & (sys.amp >= MIN_FRONT_AMP) & (sys.rot_factor >= MIN_ROT_FACTOR)
 
     wf_band = wf_in_ray & (np.abs(wf_d) <= WF_HALF_WIDTH_DEG)
     cf_band = cf_in_ray & (np.abs(cf_d) <= CF_HALF_WIDTH_DEG)
+    if float(abs_dp.max()) < CROSSING_APPROACH_DP_HPA and not (sys.front_variety and has_fronts and np.any(wf_band | cf_band)):
+        return [], 0
     in_event = active | wf_band | cf_band
     if not np.any(in_event):
         return [], 0
@@ -708,18 +798,20 @@ def derive_system_site_crossing(
     min_dist = float(dist_deg.min())
 
     # Determine crossing hour, front identity, lift, and air contrast jump
+    c_scale = (0.55 + 0.45 * sys.front_strength) if sys.front_variety else 1.0
     if cf_cross_h is not None:
         front_id = f"{sys.system_id}-CF"
         front_kind = "cold"
         cross_h = cf_cross_h
-        max_lift = float(CF_LIFT_MAX * sys.amp[cf_cross_idx] * sys.rot_factor[cf_cross_idx])
-        contrast_jump = -float(sys.air_contrast_scale_c[cf_cross_idx])
+        taper = float(_cf_along_taper(np.array([cf_s[cf_cross_idx]]), sys.radius_deg, cf_len, cf_back)[0]) if sys.front_variety else 1.0
+        max_lift = float(CF_LIFT_MAX * sys.front_strength * taper * sys.amp[cf_cross_idx] * sys.rot_factor[cf_cross_idx])
+        contrast_jump = -float(sys.air_contrast_scale_c[cf_cross_idx]) * c_scale
     elif wf_cross_h is not None:
         front_id = f"{sys.system_id}-WF"
         front_kind = "warm"
         cross_h = wf_cross_h
-        max_lift = float(WF_LIFT_MAX * sys.amp[wf_cross_idx] * sys.rot_factor[wf_cross_idx])
-        contrast_jump = float(sys.air_contrast_scale_c[wf_cross_idx])
+        max_lift = float(WF_LIFT_MAX * sys.front_strength * sys.amp[wf_cross_idx] * sys.rot_factor[wf_cross_idx])
+        contrast_jump = float(sys.air_contrast_scale_c[wf_cross_idx]) * c_scale
     else:
         front_id = None
         front_kind = None
@@ -825,23 +917,32 @@ def evaluate_site_series(
         dist_deg, wf_s, wf_d, cf_s, cf_d, t_to_site = _front_geometry_at(sys, s_xyz)
         phi, dphi_dr = _compact_profile(dist_deg / sys.radius_deg)
         dp_s = sys.peak_dp_hpa * sys.amp * phi
-        if not np.any(np.abs(dp_s) > 1e-6):
+        dp_trough, grad_e_tr, grad_n_tr = _cf_trough_fields(sys, phi, cf_s, cf_d, e_site, n_site)
+        dp_total = dp_s + dp_trough
+
+        wf_len = sys.wf_length_frac * sys.radius_deg
+        cf_len = sys.cf_length_frac * sys.radius_deg
+        cf_back = sys.cf_back_frac * sys.radius_deg
+        has_fronts = sys.kind == "low"
+        if not np.any(np.abs(dp_total) > 1e-6) and not (
+            sys.front_variety and has_fronts and np.any(
+                ((cf_s >= -cf_back) & (cf_s <= cf_len) & (np.abs(cf_d) <= 2.0 * CF_HALF_WIDTH_DEG))
+                | ((wf_s >= 0.0) & (wf_s <= wf_len) & (np.abs(wf_d) <= 2.0 * WF_HALF_WIDTH_DEG))
+            )
+        ):
             continue
 
         # Analytical gradient of dp_sfc projected onto site east/north basis
         dp_dd = sys.peak_dp_hpa * sys.amp * (dphi_dr / sys.radius_deg)
-        grad_e = dp_dd * np.sum(t_to_site * e_site[None, :], axis=1)
-        grad_n = dp_dd * np.sum(t_to_site * n_site[None, :], axis=1)
-
-        wf_len = WF_LENGTH_FRAC * sys.radius_deg
-        cf_len = CF_LENGTH_FRAC * sys.radius_deg
-        has_fronts = sys.kind == "low"
+        grad_e = dp_dd * np.sum(t_to_site * e_site[None, :], axis=1) + grad_e_tr
+        grad_n = dp_dd * np.sum(t_to_site * n_site[None, :], axis=1) + grad_n_tr
+        c_scale = (0.55 + 0.45 * sys.front_strength) if sys.front_variety else 1.0
 
         for k, h in enumerate(sys.hours):
             ih = hour_to_idx.get(int(round(h)))
             if ih is None:
                 continue
-            d_s = float(dp_s[k])
+            d_s = float(dp_total[k])
             if abs(d_s) < 1e-8 and not has_fronts:
                 continue
             pass_p_sfc[ih] += d_s
@@ -868,14 +969,18 @@ def evaluate_site_series(
 
             if has_fronts and sys.amp[k] >= MIN_FRONT_AMP and sys.rot_factor[k] >= MIN_ROT_FACTOR:
                 in_wf = (0.0 <= wf_s[k] <= wf_len) and (abs(wf_d[k]) <= 2.0 * WF_HALF_WIDTH_DEG)
-                in_cf = (0.0 <= cf_s[k] <= cf_len) and (abs(cf_d[k]) <= 2.0 * CF_HALF_WIDTH_DEG)
+                in_cf = (-cf_back <= cf_s[k] <= cf_len) and (abs(cf_d[k]) <= 2.0 * CF_HALF_WIDTH_DEG)
                 if in_cf or in_wf:
                     wf_l = (
-                        WF_LIFT_MAX * float(sys.amp[k] * sys.rot_factor[k]) * math.exp(-0.5 * (float(wf_d[k]) / WF_LIFT_SIGMA_DEG) ** 2)
+                        WF_LIFT_MAX * sys.front_strength * float(sys.amp[k] * sys.rot_factor[k]) * math.exp(-0.5 * (float(wf_d[k]) / WF_LIFT_SIGMA_DEG) ** 2)
                         if in_wf else 0.0
                     )
+                    cf_taper = (
+                        float(_cf_along_taper(np.array([cf_s[k]]), sys.radius_deg, cf_len, cf_back)[0])
+                        if (in_cf and sys.front_variety) else 1.0
+                    )
                     cf_l = (
-                        CF_LIFT_MAX * float(sys.amp[k] * sys.rot_factor[k]) * math.exp(-0.5 * (float(cf_d[k]) / CF_LIFT_SIGMA_DEG) ** 2)
+                        CF_LIFT_MAX * sys.front_strength * cf_taper * float(sys.amp[k] * sys.rot_factor[k]) * math.exp(-0.5 * (float(cf_d[k]) / CF_LIFT_SIGMA_DEG) ** 2)
                         if in_cf else 0.0
                     )
                     if cf_l >= wf_l and in_cf:
@@ -883,13 +988,13 @@ def evaluate_site_series(
                         f_id = f"{sys.system_id}-CF"
                         f_kind = "cold"
                         d_signed = float(cf_d[k])
-                        contrast_here = 0.5 * float(sys.air_contrast_scale_c[k]) * math.tanh(d_signed / 1.4)
+                        contrast_here = 0.5 * float(sys.air_contrast_scale_c[k]) * c_scale * math.tanh(d_signed / 1.4)
                     elif in_wf:
                         lift_here = wf_l
                         f_id = f"{sys.system_id}-WF"
                         f_kind = "warm"
                         d_signed = float(wf_d[k])
-                        contrast_here = -0.5 * float(sys.air_contrast_scale_c[k]) * math.tanh(d_signed / 2.2)
+                        contrast_here = -0.5 * float(sys.air_contrast_scale_c[k]) * c_scale * math.tanh(d_signed / 2.2)
 
             if lift_here == 0.0 and has_fronts and abs(d_s) >= CROSSING_APPROACH_DP_HPA:
                 lift_here = 0.20 * float(sys.amp[k] * sys.rot_factor[k]) * float(phi[k])

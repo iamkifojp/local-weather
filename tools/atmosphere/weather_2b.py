@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Site-year weather from the neutral world contract and the shared 2A clock."""
 import hashlib
+import math
 
 import numpy as np
 
@@ -103,26 +104,41 @@ def hourly_limit(budget):
     return min(100., .10 * budget)
 
 
+def year_rain_factors(seed, lon, lat, n_years=3, amp=0.18):
+    """Stateless, spatially smooth yearly rainfall multipliers in [1-amp, 1+amp]."""
+    out = np.ones(n_years, dtype=float)
+    for y in range(n_years):
+        digest = hashlib.blake2b(f"{int(seed)}|year_rain|{y}".encode("ascii"), digest_size=8).digest()
+        p1 = (int.from_bytes(digest[:4], "big") / 2**32) * TAU
+        p2 = (int.from_bytes(digest[4:], "big") / 2**32) * TAU
+        val = 0.6 * math.sin(math.radians(lon) + p1) * math.cos(math.radians(lat)) + 0.4 * math.sin(2 * math.radians(lat) + p2)
+        out[y] = 1.0 + amp * float(np.clip(val / 0.7, -1.0, 1.0))
+    return out
+
+
 def allocate(raw, budget):
-    """Allocate proportionally within each year. Leave infeasible residuals visible."""
+    """Allocate proportionally within each year. Accepts scalar or per-year budget array."""
     years = raw.reshape(-1, YEAR)
+    budgets = np.broadcast_to(np.asarray(budget, dtype=float), len(years))
     mm = np.zeros_like(years, dtype=float)
     scales = np.zeros(len(years))
-    limit = hourly_limit(budget)
-    if budget > 0:
-        for i, weights in enumerate(years):
-            eligible = weights > 0
-            remaining = budget
-            while eligible.any():
-                scales[i] = remaining / weights[eligible].sum()
-                proposed = weights * scales[i]
-                saturated = eligible & (proposed > limit)
-                if not saturated.any():
-                    mm[i, eligible] = proposed[eligible]
-                    break
-                mm[i, saturated] = limit
-                eligible[saturated] = False
-                remaining = budget - mm[i].sum()
+    for i, weights in enumerate(years):
+        yr_budget = float(budgets[i])
+        if yr_budget <= 0:
+            continue
+        limit = hourly_limit(yr_budget)
+        eligible = weights > 0
+        remaining = yr_budget
+        while eligible.any():
+            scales[i] = remaining / weights[eligible].sum()
+            proposed = weights * scales[i]
+            saturated = eligible & (proposed > limit)
+            if not saturated.any():
+                mm[i, eligible] = proposed[eligible]
+                break
+            mm[i, saturated] = limit
+            eligible[saturated] = False
+            remaining = yr_budget - mm[i].sum()
     return mm.ravel(), scales
 
 
@@ -141,6 +157,10 @@ SEEDED = dict(COLD, seeded=True)
 # 2C review fixes: frontal rain shield stays in front forcing, sea snow masks land cells,
 # and stratiform forcings are exposed for cloud classification.
 CLEAN = dict(SEEDED, clean=True)
+
+# Gate B revision: front variety (longer cold fronts, poleward occlusion, variable strength),
+# grazing-low wf/cf clamp, and +/-18% seeded year-to-year rainfall variation.
+FRONTS = dict(CLEAN, fronts=True, annual_var=0.18)
 
 
 def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
@@ -223,11 +243,21 @@ def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
     if quiet:   # Cold inland air holds little water. Amounts shift within the year and wet hours stay the same.
         raw = raw*np.exp(np.maximum(quiet['inland_dry']*inland*(baseline-baseline.max()), -quiet.get('dry_most', np.inf)))
     budget = world.annual_rainfall_mm[idx]
-    mm, scales = allocate(raw, budget)
+    if quiet and quiet.get('annual_var'):
+        factors = year_rain_factors(bg.world_seed, lon, lat, len(HOURS)//YEAR, quiet['annual_var'])
+        budgets = budget * factors
+        mm, scales = allocate(raw, budgets)
+        capped = (mm > 0) & (mm == np.repeat([hourly_limit(b) for b in budgets], YEAR))
+    else:
+        factors = budgets = None
+        mm, scales = allocate(raw, budget)
+        capped = (mm > 0) & (mm == hourly_limit(budget))
     # Air changes arrive with the shared front, then relax over approximately half a day.
     air = np.zeros_like(day)
     for event in events:
-        for at, sign in ((event.warm_front_hour, 1), (event.cold_front_hour, -1)):
+        skip_warm = (quiet and quiet.get('fronts') and event.warm_front_hour is not None
+                     and event.cold_front_hour is not None and event.warm_front_hour >= event.cold_front_hour)
+        for at, sign in ((None if skip_warm else event.warm_front_hour, 1), (event.cold_front_hour, -1)):
             if at is not None:
                 lag = HOURS-at
                 air += sign * abs(event.air_contrast_jump_c) * unit((lag+2)/4) * np.exp(-np.maximum(0, lag)/14)
@@ -245,10 +275,12 @@ def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
     columns = dict(season=season, ocean_fraction=ocean, supply=supply, flux=flux,
                    ridge_loss=ridge, upslope=upslope, moisture=moisture, surge=surge,
                    instability=instability, activity=activity, cause=cause, combined_lift=lift, raw=raw,
-                   scale=np.repeat(scales, YEAR), capped=(mm>0) & (mm==hourly_limit(budget)),
+                   scale=np.repeat(scales, YEAR), capped=capped,
                    mm=mm, state=state, phase=phase,
                    baseline_c=baseline, solar_range_c=span, air_c=air, cooling_c=cooling,
                    anomaly_c=anomaly, temperature_c=temperature)
     if quiet and quiet.get('clean'):
         columns.update(frontal_lift=frontal, belt_lows=belt_lows)
+    if factors is not None:
+        columns.update(year_factor=np.repeat(factors, YEAR), year_budget=np.repeat(budgets, YEAR))
     return rows, columns, events, budget

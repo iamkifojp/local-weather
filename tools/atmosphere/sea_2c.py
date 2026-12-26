@@ -85,7 +85,8 @@ def run_world(k):
     world, evidence = r.join(r.e.p.read_planetsmith_tsv(r.DEV[k])[0])
     name = evidence['world']
     sites = [s for s in lock if s['world_id'] == name]
-    bg, seas, systems = r.build(world)
+    fv = bool(QUIET and QUIET.get('fronts'))
+    bg, seas, systems = r.build(world, fv)
     saved = {}
     with open(PASS3/'crossings.csv') as file:
         for row in csv.DictReader(file):
@@ -98,18 +99,28 @@ def run_world(k):
         base = w.weather(world, bg, systems, seas, site, True, QUIET)
         rows, c, events, budget = base
         if k == 0 and cat == 'coast':
-            r.compare(base, w.weather(world, *r.rebuild(world), site, True, QUIET), 0)
+            r.compare(base, w.weather(world, *r.rebuild(world, fv), site, True, QUIET), 0)
             shuffled = r.e.reorder(world, np.random.default_rng(7).permutation(world.tile_count))
-            r.compare(base, w.weather(shuffled, *r.rebuild(shuffled), site, True, QUIET), 1e-6)
+            r.compare(base, w.weather(shuffled, *r.rebuild(shuffled, fv), site, True, QUIET), 1e-6)
         totals += [r.audit(meta, c, budget, y) for y in range(3)]
         inside = [e for e in events if 0 <= e.crossing_hour < w.HOURS.size]
-        now = [(e.system_id, e.front_kind or '', e.crossing_hour) for e in inside]
-        assert now == saved.get(cat, []), (name, cat, 'crossings differ from pass 3')
+        if fv:
+            assert all(not e.skipped_boundary for e in inside), (name, cat, 'skipped boundary')
+        else:
+            now = [(e.system_id, e.front_kind or '', e.crossing_hour) for e in inside]
+            assert now == saved.get(cat, []), (name, cat, 'crossings differ from pass 3')
         crossings += [dict(**meta, **r.asdict(e)) for e in inside]
-        old = w.weather(world, bg, systems, seas, site, bool(QUIET))[1]       # the ledger this run starts from
         with open((RUN1 if QUIET else PASS3)/f'{name}_{cat}.csv') as file:
-            mm = np.array([float(row['mm']) for row in csv.DictReader(file)])
-        assert np.array_equal(mm, old['mm']), 'the earlier ledger no longer reproduces'
+            saved_rows = list(csv.DictReader(file))
+        mm = np.array([float(row['mm']) for row in saved_rows])
+        if fv:
+            old = {key: np.array([float(row[key]) for row in saved_rows]) for key in ('supply', 'moisture', 'mm', 'temperature_c')}
+            if k == 0 and cat == 'coast':
+                legacy = w.weather(world, *r.rebuild(world, False), site, True, None)[1]
+                assert np.array_equal(mm, legacy['mm']), 'the earlier ledger no longer reproduces'
+        else:
+            old = w.weather(world, bg, systems, seas, site, bool(QUIET))[1]       # the ledger this run starts from
+            assert np.array_equal(mm, old['mm']), 'the earlier ledger no longer reproduces'
         changes.append(dict(**meta, supply_max=np.abs(c['supply']-old['supply']).max(),
                             moisture_max=np.abs(c['moisture']-old['moisture']).max(),
                             wet_before=int((old['mm'] > 0).sum()), wet_after=int((c['mm'] > 0).sum()),

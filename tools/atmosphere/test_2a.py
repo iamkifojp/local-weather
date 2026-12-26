@@ -171,6 +171,30 @@ class TestSystems2A(unittest.TestCase):
             self.assertGreater(c2.warm_front_hour, c1.warm_front_hour)
             self.assertGreater(c2.cold_front_hour, c1.cold_front_hour)
 
+    def test_front_variety_births_preserve_existing_draws(self):
+        class _DummyGrid:
+            belt_lat_grid = np.zeros((72, 144), dtype=np.float64)
+        class _DummyBg:
+            world_seed = 123
+            grid_deg = 2.5
+            grid = _DummyGrid()
+            @staticmethod
+            def dt_sl_dlat(_h, _lo, _la):
+                return 0.45
+        bg = _DummyBg()
+        b0 = s2.generate_births(bg, 0.0, 480.0, front_variety=False)
+        b1 = s2.generate_births(bg, 0.0, 480.0, front_variety=True)
+        self.assertEqual(len(b0), len(b1))
+        self.assertGreater(len(b0), 0)
+        for x, y in zip(b0, b1):
+            for k in x:
+                self.assertEqual(x[k], y[k])
+            if y["kind"] == "low":
+                self.assertGreaterEqual(y["front_strength"], s2.FV_STRENGTH_MIN)
+                self.assertLessEqual(y["front_strength"], s2.FV_STRENGTH_MIN + s2.FV_STRENGTH_SPAN)
+            else:
+                self.assertEqual(y["front_strength"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -67,6 +67,30 @@ class Sky(unittest.TestCase):
         sys_obj.rot_factor = np.array([1.0])
         self.assertEqual(sky_2c.lift_at(sys_obj, np.array([0]), np.array([xyz]))[0], 0.)
 
+    def test_lift_at_front_variety_strength_and_tail(self):
+        c = f._unit_xyz(0., 45.)
+        e_h, n_h = f._tangent_basis(c)
+        # Point on poleward occluded cold-front tail: s = -0.25 * R along CF ray (125 deg from t_hat toward e_hat)
+        t_hat = e_h
+        eq_hat = -n_h
+        r_ang = np.radians(f.CF_RAY_ANGLE_DEG)
+        ray = np.cos(r_ang) * t_hat + np.sin(r_ang) * eq_hat
+        radius = 12.0
+        # Build tangent displacement directly on sphere
+        ang = np.radians(0.25 * radius)
+        site = np.cos(ang) * c - np.sin(ang) * ray
+        site /= np.linalg.norm(site)
+        base = SimpleNamespace(kind='low', xyz=np.array([c]), t_hat=np.array([t_hat]),
+                               e_hat=np.array([eq_hat]), amp=np.array([1.0]),
+                               rot_factor=np.array([1.0]), radius_deg=radius, peak_dp_hpa=-12.,
+                               front_strength=1.0, wf_length_frac=1.0, cf_length_frac=1.35,
+                               cf_back_frac=0.45, front_variety=True)
+        weak = SimpleNamespace(**{**base.__dict__, 'front_strength': 0.3})
+        v_full = sky_2c.lift_at(base, np.array([0]), np.array([site]))[0]
+        v_weak = sky_2c.lift_at(weak, np.array([0]), np.array([site]))[0]
+        self.assertGreater(v_full, 0.2)
+        self.assertAlmostEqual(v_weak, 0.3 * v_full, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()

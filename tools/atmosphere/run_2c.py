@@ -67,7 +67,8 @@ def run_world(k):
     lock = json.loads(r.LOCK.read_text())['sites']
     world, evidence = r.join(r.e.p.read_planetsmith_tsv(r.DEV[k])[0])
     name = evidence['world']
-    bg, seas, systems = r.build(world)
+    fv = bool(QUIET and QUIET.get('fronts'))
+    bg, seas, systems = r.build(world, fv)
     sites, fronts, spells, masks = [], [], [], []
     for site in [s for s in lock if s['world_id'] == name]:
         cat = site['category']
@@ -80,12 +81,12 @@ def run_world(k):
         if k == 0 and cat == 'coast':
             other = r.join(r.e.p.read_planetsmith_tsv(r.DEV[1])[0])[0]
             away = next(x for x in lock if x['world_id'] == '11-dev-earth30' and x['category'] == 'coast')
-            obg, oseas, osys = r.build(other)
+            obg, oseas, osys = r.build(other, fv)
             orows, oc, _, _ = w.weather(other, obg, osys, oseas, away, True, QUIET)
             sky.sky(other, obg, oseas, osys, away, orows, oc)
-            same(s, once(world, *r.rebuild(world))[3], 0)        # after a world switch, from cold
+            same(s, once(world, *r.rebuild(world, fv))[3], 0)        # after a world switch, from cold
             mixed = r.e.reorder(world, np.random.default_rng(7).permutation(world.tile_count))
-            same(s, once(mixed, *r.rebuild(mixed))[3], 1e-6)
+            same(s, once(mixed, *r.rebuild(mixed, fv))[3], 1e-6)
         saved = read(SEA/f'{name}_{cat}.csv')
         wet = c['mm'] > 0
         checks = dict(
@@ -266,9 +267,19 @@ def merge():
                                      picture(tag+'_second', key, b-12, b+36, name='Second time')]))
     write_page(OUT/'hud.html', texts, colonies, shown)
     warned = {}
+    fv_summary = {}
     for f in fronts:
-        if f['category'] in KIND and f['notice_h'] is not None:
-            warned.setdefault(KIND[f['category']], []).append(f['notice_h'])
+        if f['category'] in KIND:
+            k = KIND[f['category']]
+            d = fv_summary.setdefault(k, dict(total_fronts=0, wet_fronts=0, dry_fronts=0))
+            d['total_fronts'] += 1
+            if f['notice_h'] is not None:
+                d['wet_fronts'] += 1
+                warned.setdefault(k, []).append(f['notice_h'])
+            else:
+                d['dry_fronts'] += 1
+    for d in fv_summary.values():
+        d['dry_share'] = round(d['dry_fronts'] / max(1, d['total_fronts']), 3)
     outcome = {}
     for q in spells:
         if q['category'] in KIND:
@@ -276,6 +287,7 @@ def merge():
     result = dict(
         sites_passed=sum(s['passed'] for s in sites), sites=len(sites),
         notice={k: dict(wet_fronts=len(v), warned_3h=sum(h >= 3 for h in v), median_h=float(np.median(v))) for k, v in warned.items()},
+        front_variety=fv_summary,
         outcomes={k: dict(times=len(v), wet=sum(v)) for k, v in outcome.items()},
         scenes={k: v is not None for k, v in found.items() if k != 'same_sign_apart'}, veto=veto, withheld={f"{s['world']} {s['category']}": s['withheld_hours'] for s in sites})
     result['marks'] = dict(

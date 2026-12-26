@@ -35,28 +35,33 @@ def audit(meta, c, budget, year):
     if c["season"][sl][480] < 0:
         warm = ~warm
     drift = abs(c['anomaly_c'][sl].reshape(4,360).mean(axis=1)).max()
-    residual = mm.sum()-budget
-    capacity = np.count_nonzero(raw) * min(100., .10*budget)
+    target = float(c['year_budget'][sl][0]) if 'year_budget' in c else budget
+    residual = mm.sum()-target
+    capacity = np.count_nonzero(raw) * min(100., .10*target)
     result = dict(**meta, capacity=capacity, capped=c['capped'][sl].sum(),
-                  wet_days=np.count_nonzero(mm.reshape(60,24).sum(axis=1)), year=year+1, budget=budget, raw=raw.sum(), scale=c['scale'][sl][0],
+                  wet_days=np.count_nonzero(mm.reshape(60,24).sum(axis=1)), year=year+1, budget=target, raw=raw.sum(), scale=c['scale'][sl][0],
                   final=mm.sum(), residual=residual, peak=mm.max(), drift=drift,
                   cold_range=c['solar_range_c'][sl][~warm].mean(),
                   warm_range=c['solar_range_c'][sl][warm].mean())
     for k, weights in [('raw',raw), ('final',mm)]:
         result.update({k+'_'+key:v for key,v in timing(weights,warm).items()})
-    ok = (capacity+1e-10>=budget and np.isfinite(mm).all() and abs(residual)<=.01*budget and drift<=.1
-          and mm.max()<=min(100,.10*budget) and not mm[raw==0].any()
-          and (budget==0 or (raw.sum()>0 and np.array_equal(raw>0,mm>0))))
+    ok = (capacity+1e-10>=target and np.isfinite(mm).all() and abs(residual)<=.01*target and drift<=.1
+          and mm.max()<=min(100,.10*target) and not mm[raw==0].any()
+          and (target==0 or (raw.sum()>0 and np.array_equal(raw>0,mm>0))))
+    if 'year_factor' in c:
+        yf = float(c['year_factor'][sl][0])
+        result.update(world_budget=budget, year_factor=yf)
+        ok = ok and abs(yf - 1.0) <= 0.18 + 1e-9
     if meta['category'].startswith('monsoon'):
         ok = ok and min(result['raw_warm'], result['final_warm'])>.5
     result['passed'] = bool(ok)
     return result
 
 
-def build(world):
+def build(world, front_variety=False):
     grid = e.p.prepare_grid(world, e.CFG)
     bg, seas = trace.prepare(grid, world.seed)
-    systems = f.generate_systems(bg, 0, HOURS.size, MODE)
+    systems = f.generate_systems(bg, 0, HOURS.size, MODE, front_variety=front_variety)
     return bg, seas, systems
 
 
@@ -155,8 +160,8 @@ def run():
     print(manifest['failures'], manifest['examples'], manifest['seconds'])
 
 
-def rebuild(world):
-    bg, seas, systems = build(world)
+def rebuild(world, front_variety=False):
+    bg, seas, systems = build(world, front_variety=front_variety)
     return bg, systems, seas
 
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Check a rain rule on unscored colony tiles in every climate before registering it.
 
-One process per world: python3 -B -m tools.atmosphere.screen_2c 0|1|2 BATCH [CLEAN|SEEDED|COLD|BALANCED|QUIET] [COUNT] [SEED]
+One process per world: python3 -B -m tools.atmosphere.screen_2c 0|1|2 BATCH [FRONTS|CLEAN|SEEDED|COLD|BALANCED|QUIET] [COUNT] [SEED]
 SEED replaces the world's own seed, for its fronts as well as its rain spells.
 Each batch draws different tiles. The 27 locked sites are never used.
 """
@@ -19,11 +19,12 @@ def limits(damp):
     return (.60, .92) if damp < .25 else (.35, .55)
 
 
-def main(k, batch, rule='CLEAN', count=170, seed=None):
+def main(k, batch, rule='FRONTS', count=170, seed=None):
     world, _ = r.join(r.e.p.read_planetsmith_tsv(r.DEV[k])[0])
     if seed is not None:
         world = replace(world, seed=seed)
-    bg, seas, systems = r.build(world)
+    rule_cfg = getattr(w, rule)
+    bg, seas, systems = r.build(world, front_variety=bool(rule_cfg.get('fronts')))
     lock = [s['tile_id'] for s in json.loads(r.LOCK.read_text())['sites']]
     damp = np.minimum(1, world.aridity_moisture/1.2)
     i = np.flatnonzero(world.is_land & (world.annual_rainfall_mm >= 30) & (world.winter_temp_c > -45)
@@ -34,12 +35,13 @@ def main(k, batch, rule='CLEAN', count=170, seed=None):
     short = crowded = 0
     picks = [g[j] for j in range(20) for g in groups][:count]
     for t in picks:
-        c = w.weather(world, bg, systems, seas, dict(tile_id=int(world.tile_ids[t])), True, getattr(w, rule))[1]
+        c = w.weather(world, bg, systems, seas, dict(tile_id=int(world.tile_ids[t])), True, rule_cfg)[1]
         days = c['mm'].reshape(3, 60, 24).sum(axis=2)
         total = days.sum(axis=1)
         share = np.where(total > 0, days.max(axis=1)/np.maximum(total, 1e-9), 1)
         middle, single = limits(damp[t])
-        missing = int((abs(total/world.annual_rainfall_mm[t]-1) > .01).sum())
+        expected = c['year_budget'].reshape(3, 1440)[:, 0] if 'year_budget' in c else world.annual_rainfall_mm[t]
+        missing = int((abs(total/expected-1) > .01).sum())
         bad = np.median(share) > middle or share.max() > single
         short += missing
         crowded += bad

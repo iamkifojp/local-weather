@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from tools.atmosphere.weather_2b import disturbance, fetch, spell_shift
+from tools.atmosphere.weather_2b import allocate, disturbance, fetch, spell_shift, year_rain_factors
 
 
 def path(sea, heights, temp):
@@ -63,6 +63,19 @@ class Correction(unittest.TestCase):
         self.assertEqual(raw.max(), 35.0)
         self.assertEqual(masked.max(), 25.0)
         self.assertEqual(masked[1, 0], -999.0)
+
+    def test_year_rain_factors_and_allocate(self):
+        f1 = year_rain_factors(42, 116.4, 39.9, n_years=3, amp=0.18)
+        f2 = year_rain_factors(42, 116.4, 39.9, n_years=3, amp=0.18)
+        np.testing.assert_array_equal(f1, f2)
+        self.assertTrue((f1 >= 0.82 - 1e-12).all() and (f1 <= 1.18 + 1e-12).all())
+        near = year_rain_factors(42, 117.0, 40.0, n_years=3, amp=0.18)
+        self.assertLess(np.abs(f1 - near).max(), 0.02)
+        raw = np.ones(3 * 1440)
+        budgets = np.array([0.0, 500.0, 750.0])
+        mm, _ = allocate(raw, budgets)
+        totals = mm.reshape(3, 1440).sum(axis=1)
+        np.testing.assert_allclose(totals, budgets, atol=1e-9)
 
 
 if __name__ == "__main__":
