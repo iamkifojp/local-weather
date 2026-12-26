@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is next, before [1O](#atmosphere-1o) and [1T](#atmosphere-1t). [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) recommends U2_broad, pending owner acceptance before [1O](#atmosphere-1o) and [1T](#atmosphere-1t). [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -135,8 +135,8 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-4-2](#atmosphere-1r-4-2) | Claude Code | 1R-4-1 | **Reviewed and complete, 25 December 2026** (reviewed by Antigravity) · [H0–H5](docs/atmosphere/1r4-regional.md#results-and-recommendation), none passed, no freeze |
 | [1P](#atmosphere-1p) | Codex | 1R-4-2 | **Owner-accepted, 26 December 2026** · [P3_belts](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) frozen for 1R-5 with two exceptions, 6/7 gates |
 | [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Reviewed, 26 December 2026** (reviewed by Claude Code) · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze · [review](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) |
-| [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | Active · [registered U1–U3](docs/atmosphere/1r5b-monsoon.md) |
-| [1O](#atmosphere-1o) | Antigravity | 1R-5b | On hold pending 1R-5b and an accepted atmospheric configuration |
+| [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | **Scored, awaiting owner acceptance · 26 December 2026** · [U2_broad](docs/atmosphere/1r5b-monsoon.md#results-and-recommendation--26-december-2026) passed every registered check |
+| [1O](#atmosphere-1o) | Antigravity | 1R-5b | On hold pending owner acceptance of the 1R-5b configuration |
 | [1T](#atmosphere-1t) | Codex | 1O | Planned · reassess ridge deflection and shelter, then compare the combined model with ERA5 |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
@@ -411,6 +411,8 @@ Use unrounded values for decisions. M5 shows what was previously achievable. Rep
 Fix the exact equations, proposed ranges, jet limit and masks at registration, before scoring. Weaker forcing may lose the monsoon reversal, so passing is not assured. Use new `1r5b` files and leave 1R-5 code and evidence untouched.
 
 **Exit.** Score once and stop for owner review. Recommend the first passing candidate. If none passes, the owner chooses between the best candidate with its misses recorded and plain P3. Hand the accepted configuration to 1O.
+
+**Result · 26 December 2026.** Registered and scored once at `d167944`. [U2_broad](docs/atmosphere/1r5b-monsoon.md#results-and-recommendation--26-december-2026) is the first tier to pass every check. U3 also passes and U1 misses only the jet limit. U2 keeps the monsoon reversal in all four regions, removes T3's false jet and brings South Asian summer speeds to 0.60–1.43 times ERA5. Margins are thin on the jet, India 250 hPa and ocean limits. Japan's JJA 850 hPa error rises 11.4° from P3 and the Saharan low remains too deep. No freeze until the owner accepts.
 
 <a id="atmosphere-1o"></a>
 #### 1O · Antigravity · General gyre-aware ocean currents
@@ -764,6 +766,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Reviewed `1e9e32a..eb549c7`. No freeze stands. [Findings](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) correct the winter and open-ocean explanations and add the taper jet and wind speeds.
 - Owner approved [1R-5b](#atmosphere-1r-5b) with two winter exceptions and revised checks. Documentation only. No candidate run, game launch or reserved seeds.
 - Next, check the phase gate and register 1R-5b before scoring. 1O and 1E stay on hold.
+
+**1R-5b / scored, awaiting owner acceptance / 26 December 2026 / Claude Code**
+- Phase gate clear. No open PRs or Actions runs. Earlier carryovers and exceptions stand.
+- Registered `regional_1r5b.py`, `run_1r5b.py` and the [protocol](docs/atmosphere/1r5b-monsoon.md) at `d167944`, then ran `python3 -B -m tools.atmosphere.run_1r5b` once. Verified all hashes and matching control rows.
+- U2_broad is recommended. No tuning after scoring, game launch, reserved seeds or push.
+- Next, independent review of `bc4f976..HEAD` and the owner's decision on freezing U2 for 1O.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026

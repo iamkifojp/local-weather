@@ -32,3 +32,43 @@ Run `python3 -B -m tools.atmosphere.run_1r5b` once into a fresh `.local/atmosphe
 Report Arabian Sea south and north errors, the Saharan low and Japan 850 hPa beside P3 and T3.
 
 **Selection.** Recommend the first U tier passing every check. Otherwise recommend no freeze and give the owner the choice between the best candidate and P3. No tuning after scoring and no 1R-5c.
+
+## Results and recommendation · 26 December 2026
+
+**Recommend U2_broad.** Scored once at `d167944`. U2 is the first tier to pass every registered check. U1 fails only the jet limit (5.11 m/s). U3 also passes. Nothing is frozen until the owner accepts.
+
+Daily-free Earth, JJA unless noted. Errors are degrees from ERA5. Speeds are ratios to ERA5 at P3 scale.
+
+| Measure | P3 | T3 | U1 | U2 | U3 | Limit |
+|---|---:|---:|---:|---:|---:|---:|
+| Arabian Sea surface / 850 hPa error | 164.2 / 175.9 | 1.9 / 6.2 | 2.8 / 6.4 | 3.9 / 8.0 | 0.9 / 4.2 | 45 |
+| Arabian Sea 850 hPa south / north error | 174.4 / 177.7 | 16.1 / 15.3 | 16.9 / 16.5 | 17.4 / 10.4 | 14.0 / 16.5 | report |
+| India and Bay surface / 850 hPa error | 158.3 / 173.2 | 7.8 / 10.7 | 8.4 / 10.8 | 8.9 / 11.2 | 9.0 / 11.1 | 45 |
+| Arabian Sea 250 hPa error | 52.7 | 1.2 | 16.5 | 16.1 | 16.1 | 29.85 |
+| India and Bay 250 hPa error | 56.3 | 13.9 | 21.2 | 23.7 | 23.7 | 24.46 |
+| Arabian Sea 850 / 250 hPa speed | 0.24 / 0.57 | 0.71 / 1.92 | 0.53 / 1.02 | 0.60 / 1.17 | 0.53 / 1.17 | 0.5–1.5 |
+| India and Bay 850 / 250 hPa speed | 0.30 / 0.44 | 1.72 / 2.98 | 1.32 / 1.40 | 1.24 / 1.43 | 1.11 / 1.43 | 0.5–1.5 |
+| Worst false jet, m/s | 0 | 13.33 | 5.11 | 4.81 | 4.81 | 5 |
+| Worst ocean rise vs P0, away from coasts | — | 10.84 | 9.52 | 9.09 | 8.30 | 10 |
+| Worst ocean rise vs P0, all ocean, 850 hPa | — | 16.96 | 16.12 | 15.58 | 15.50 | report |
+| Saharan low, hPa (ERA5 −1.62) | −0.99 | −5.08 | −4.3 | −4.1 | −3.3 | report |
+| Northwest Indian low, hPa (ERA5 −11.36) | −0.4 | −11.0 | −9.6 | −9.9 | −9.8 | report |
+| Japan 850 hPa error | 7.0 | 12.5 | 16.7 | 18.4 | 18.4 | report |
+| JJA pressure correlation, global / tropical | 0.840 / 0.747 | 0.855 / 0.815 | 0.858 / 0.819 | 0.859 / 0.822 | 0.862 / 0.838 | report |
+
+All U tiers reverse surface winds by at least 160° in all four monsoon regions. West Africa's DJF reference is calm, so its winter direction remains unverified. Both winter exceptions stay within tolerance of P3 (19.93° and 13.08° in U2). The original 1P midlatitude and all-ocean belt gates still fail as written. They pass only under the accepted exceptions and the revised ocean rule.
+
+### Limits of this result
+
+- **Margins are thin.** U2 clears four limits narrowly: false jet, India 250 hPa direction and speed, and away-from-coast ocean.
+- **South Asian agreement is calibrated.** Strengths were chosen from T3's scored results. Later confirmation on independent worlds still matters.
+- **Japan's summer 850 hPa direction worsens** by 11.4° from P3. It still agrees within 45°. This is U2's largest regional loss from P3.
+- **Deserts are only partly separated.** U2's Saharan low is still about 2.5 hPa too deep. U3 is closer.
+- **West African 850 hPa wind is about 3.5 times ERA5**, on a weak 1.25 m/s reference.
+- On observed temperatures, U2 agrees in every South Asian and external monsoon row with a defined reference. India's 250 hPa JJA error is 32.2° there.
+
+U3 improves pressure, the Sahara and West African speed, but lowers Arabian Sea 850 hPa speed to 0.53. The registered order selects U2.
+
+### Evidence
+
+`.local/atmosphere/1r5b/` holds 25 maps, eleven CSVs, `results.json` and `manifest.json`. All 43 code and 37 output hashes verified. P0, P3, T3 and M5 match 1R-5 exactly where tables overlap (1,248 regional, 32 pressure and 36 development rows). No non-finite values, seam flags or wrap differences. Inspected U2's Asia and `11-dev` maps, where T3's straight bands near 30–35° are gone. The shared map helper titles the regional maps "1R-5". No tuning after scoring, game launches or reserved seeds.
