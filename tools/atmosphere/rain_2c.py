@@ -17,7 +17,7 @@ from . import run_2c, sea_2c, weather_2b as w
 
 FOLDER, RULE = dict(quiet=('rain', w.QUIET), balanced=('balanced', w.BALANCED),
                     cold=('cold', w.COLD), seeded=('seeded', w.SEEDED),
-                    clean=('clean', w.CLEAN), fronts=('fronts', w.FRONTS),
+                    clean=('clean', w.CLEAN), fronts=('fronts', dict(w.FRONTS, scale_upper=True)),
                     fronts_v2=('fronts_v2', w.FRONTS))[(sys.argv[2:] or ['fronts_v2'])[0]]
 ROOT = Path(".local/atmosphere/2c")/FOLDER
 sea_2c.OUT = run_2c.SEA = ROOT/'ledger'

@@ -68,6 +68,7 @@ def run_world(k):
     world, evidence = r.join(r.e.p.read_planetsmith_tsv(r.DEV[k])[0])
     name = evidence['world']
     fv = bool(QUIET and QUIET.get('fronts'))
+    scale_upper = bool(QUIET and QUIET.get('scale_upper'))
     bg, seas, systems = r.build(world, fv)
     sites, fronts, spells, masks = [], [], [], []
     for site in [s for s in lock if s['world_id'] == name]:
@@ -76,14 +77,14 @@ def run_world(k):
 
         def once(world, bg, systems, seas):
             rows, c, events, _ = w.weather(world, bg, systems, seas, site, True, QUIET)
-            return rows, c, events, sky.sky(world, bg, seas, systems, site, rows, c)
+            return rows, c, events, sky.sky(world, bg, seas, systems, site, rows, c, scale_upper=scale_upper)
         rows, c, events, s = once(world, bg, systems, seas)
         if k == 0 and cat == 'coast':
             other = r.join(r.e.p.read_planetsmith_tsv(r.DEV[1])[0])[0]
             away = next(x for x in lock if x['world_id'] == '11-dev-earth30' and x['category'] == 'coast')
             obg, oseas, osys = r.build(other, fv)
             orows, oc, _, _ = w.weather(other, obg, osys, oseas, away, True, QUIET)
-            sky.sky(other, obg, oseas, osys, away, orows, oc)
+            sky.sky(other, obg, oseas, osys, away, orows, oc, scale_upper=scale_upper)
             same(s, once(world, *r.rebuild(world, fv))[3], 0)        # after a world switch, from cold
             mixed = r.e.reorder(world, np.random.default_rng(7).permutation(world.tile_count))
             same(s, once(mixed, *r.rebuild(mixed, fv))[3], 1e-6)

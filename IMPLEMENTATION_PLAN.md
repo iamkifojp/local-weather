@@ -1415,3 +1415,10 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 - First `FRONTS` run (`fd40ec8`) passed core/city/paired/reversal checks but missed `interior` notice (`17/39 = 43.6%`). Option B (`cb9abe5`, `fronts_v2`) decoupled upper/mid cloud advection from `front_strength` and **passed every mark**: `81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks (`coast 31/54 = 57%`, `interior 24/39 = 62%` med `6.0 h`, `mountain edge 90/116 = 78%`), `52/52` paired arrivals, `0` cold-front reversals, `21/21` unit tests.
 - Recorded notes: `earth30` 2A median interval `70.4 h` (vs `72 h`); Earth seed-0 cities London `4.7/yr` (`21%` dry; 3-seed `5.4`), Numazu `7.3/yr` (`32%`), Beijing `8.7/yr` (`42%`; 3-seed `7.3`), Singapore `0.0/yr`. Full evidence: [front-variety-proposal.md](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5).
 - **Next:** start **T1 (Codex)** in a fresh session — review `526fa7c..HEAD` (2C `CLEAN` fixes, 2D review, and `fronts_v2`) as the standard stage-handoff check, then plan/build the neutral `WorldInput` + Planetsmith reader behind a dev switch, confirming the seasonal curve in game code, using **Beijing twin (`11-dev-earth30`, `tile 314338`)** and `.local/atmosphere/2c/fronts_v2/`. `main` is unpushed.
+
+**Gate B replay review / closed / 27 December 2026 / Codex**
+
+- Reviewed 526fa7c..26dc171 and verified the five registered hashes and saved results. Owner approved fixing the replay selector before T1.
+- Restored strength on all layers for `fronts` only. Fixed the missing belt array fallback for pre-CLEAN inputs.
+- One synthetic Python check with mocked transport confirmed low/mid/high flags TTT for fronts, TFF for fronts_v2 and seeded. No rescoring or game launch. Accepted evidence unchanged.
+- No earlier blockers remain. Owner exceptions stand. Proceed to T1 on Beijing twin 314338.

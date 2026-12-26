@@ -108,7 +108,7 @@ def withheld(grid, seas, lon, lat, hours, high_ms):
     return (abs(lat) < 10) | margin | (high_ms < 8)
 
 
-def sky(world, bg, seas, systems, site, rows, c):
+def sky(world, bg, seas, systems, site, rows, c, *, scale_upper=False):
     idx, = np.flatnonzero(world.tile_ids == site['tile_id'])
     lon, lat = world.lon_deg[idx], world.lat_deg[idx]
 
@@ -120,11 +120,11 @@ def sky(world, bg, seas, systems, site, rows, c):
     # 1 is exactly 2B's rain threshold, so rain and its cloud come from one decision.
     ascent = lift*np.sqrt(moist)/threshold
     heat = c['instability']*c['activity']
-    other = np.maximum.reduce([c.get('frontal_lift', field('lift')), c['surge'], c['upslope'], c.get('belt_lows', 0)])
+    other = np.maximum.reduce([c.get('frontal_lift', field('lift')), c['surge'], c['upslope'], c.get('belt_lows', np.zeros_like(lift))])
     heaped = heat/(heat+other+.05)          # heaped by daytime heating, or a layer
     motion = drift(rows)
     gate = .35+.65*ramp(moist, .1, .6)
-    aloft = {k: gate*ramp(carried(systems, lon, lat, hours, motion[k], *LAYERS[k], use_strength=(k == 'low')), .03, .40) for k in LAYERS}
+    aloft = {k: gate*ramp(carried(systems, lon, lat, hours, motion[k], *LAYERS[k], use_strength=(scale_upper or k == 'low')), .03, .40) for k in LAYERS}
     sinking = unit(field('pass_p_sfc')/6)*unit(2*(1-ascent))
     layer = .95*ramp(ascent, .35, 1.)
     heaps = .50*ramp(ascent, .25, 1.)+.40*ramp(ascent, 1., 2.2)
