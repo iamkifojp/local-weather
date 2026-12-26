@@ -121,6 +121,9 @@ def allocate(raw, budget):
 QUIET = dict(onset=.50, poleward=.6, snow_c=1., snow_dry_c=27., snow_most_c=5.,
              inland_dry=.15, drizzle=.30, monsoon_wait=1.5, sea_snow=.45)   # third correction, docs/atmosphere/2b-rain-temperature.md
 
+# Fourth correction. Deserts keep occasional showers, and rain is shared between more hours and storms.
+BALANCED = dict(QUIET, dry_ease=.40, spread=.6, shield=.5)
+
 
 def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
     idx, = np.flatnonzero(world.tile_ids == site['tile_id'])
@@ -164,12 +167,18 @@ def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
         belt = 1-quiet['poleward']*unit((abs(lat)-10)/20)
         wait = unit(1-quiet['monsoon_wait']*gale*(1-warm))
         settled = 1-susceptibility*np.maximum(belt*wait, gale*warm)
-        activity = unit((wave-.30-quiet['onset']*settled)/.45)
+        dry = quiet.get('dry_ease', 0)*unit((.55-humid)/.35)
+        activity = unit((wave-.30*(1-dry)-quiet['onset']*(1-dry)*settled)/.45)
         # Weak lows in sea air under the storm belt bring frequent light rain in any season.
         belt_lows = quiet['drizzle']*unit((abs(lat)-38)/5)*unit(ocean/.4)*wave
         # Freezing air crossing warmer open sea picks up heat and moisture and brings showers of snow.
         warmer = unit((sea_c.max(axis=0)-baseline-4)/8)*unit((3-baseline)/5)*unit(ocean/.4)
         belt_lows = np.maximum(belt_lows, quiet['sea_snow']*warmer*(.4+.6*wave))
+        if quiet.get('shield'):
+            # A front's rain shield reaches several hours to either side of its strongest lift.
+            ends = np.pad(frontal, 10)
+            near = np.max([ends[10+k:10+k+len(day)]*(1-abs(k)/10) for k in range(-9, 10)], axis=0)
+            belt_lows = np.maximum(belt_lows, quiet['shield']*near)
     forcing = np.stack([frontal, surge*activity, instability*activity,
                         terrain*activity, .32*wave**3*activity])
     if quiet:
@@ -178,7 +187,10 @@ def weather(world, bg, systems, seas, site, interpolate=False, quiet=None):
     lift = 1-np.prod(1-unit(forcing), axis=0)
     threshold = .14 + .12*(1-humid)
     excess = lift * np.sqrt(moisture) - threshold
-    raw = moisture * np.maximum(0, excess) * (1+3*surge)
+    amount = np.maximum(0, excess)
+    if quiet and 'spread' in quiet:   # strong lift adds rain, but less and less
+        amount = .2*(amount/.2)**quiet['spread']
+    raw = moisture * amount * (1+3*surge)
     if quiet:   # Cold inland air holds little water. Amounts shift within the year and wet hours stay the same.
         raw = raw*np.exp(quiet['inland_dry']*inland*(baseline-baseline.max()))
     budget = world.annual_rainfall_mm[idx]

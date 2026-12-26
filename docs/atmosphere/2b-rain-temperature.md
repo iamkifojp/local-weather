@@ -258,3 +258,38 @@ Everything else passed: the other 72 site-years, 27 of 27 cloud sites and all fi
 In Beijing, 18 of 21 wet February hours are now snow (5 of 34 before). These cities were used to choose the values, so the table shows fit, not proof. Sapporo's summer became too wet (32% real, 76% now), and Halifax and Vladivostok are too dry in spring and autumn.
 
 **Proposed fourth correction, needs approval as an exception to the one-correction limit.** Keep the quiet spells and snow rule. Ease quiet spells in dry climates so deserts keep occasional showers. Spread each storm's rain over more hours and more evenly between storms, so a strong front no longer takes most of the year. Add desert cities and largest-day records to the calibration, and register a mark for rain concentration before scoring.
+
+## Fourth registered correction · 27 December 2026 · Claude Code
+
+The owner approved this as an exception to the one-correction limit. It keeps the third correction's quiet spells and snow rule, and is opt-in as `quiet=weather_2b.BALANCED`. Earlier results stay intact, and the third rule still reproduces.
+
+**Rules**
+
+1. Quiet spells are 40% shorter in effect in the driest climates, easing to no change at a dampness index of 0.55. Deserts keep occasional showers.
+2. Strong lift adds rain more and more slowly (power 0.6). Wet hours do not change, but big storms take less of the year.
+3. A front's rain shield reaches up to nine hours either side of its strongest lift, at half strength, so its rain lasts longer.
+
+**Real storm sizes.** Daily rain for 2001–2020 came from ERA5 through [Open-Meteo](https://open-meteo.com). ERA5 smooths local downpours, so real extremes are larger. A game year has 60 days, so one random day was drawn from each six real days. The wettest day then brings a median 8–33% of the year's rain outside deserts, and 43–60% in Phoenix, Alice Springs, Riyadh and Karachi.
+
+**Calibration.** Phoenix and Alice Springs joined the ten earlier cities. Riyadh, Karachi and Denver were looked at once, after the values were fixed, and nothing changed afterwards. All their years kept their full rain. Rain days by season (real → model):
+
+| Unseen city | Dec–Feb | Mar–May | Jun–Aug | Sep–Nov |
+|---|---:|---:|---:|---:|
+| Riyadh | 5 → 0% | 6 → 11% | 0 → 20% | 3 → 16% |
+| Karachi | 2 → 13% | 1 → 15% | 12 → 17% | 3 → 17% |
+| Denver | 13 → 16% | 25 → 18% | 21 → 13% | 15 → 13% |
+
+**The single run.** `python3 -B -m tools.atmosphere.rain_2c 0|1|2`, then `merge`, writing to `.local/atmosphere/2c/balanced`. The marks are the same 81 site-years, 27 cloud sites and five cloud marks, plus one new mark on all 27 sites:
+
+- **Rain concentration.** The wettest day's share of a year's rain, as the median of three years, is at most 35% (deserts 60%). No single year passes 55% (deserts 92%).
+
+Front crossings must match pass 3. A missed mark stops for the owner.
+
+```
+cb5b38f1c4cc2c0451925d8e689fc45640f0618f94ac83cfa278c09d22ff014a  tools/atmosphere/weather_2b.py
+0951fab2cd5ce7faff5a433ef405ff6b7d88f0e4e7b5347b1673e01d9806d518  tools/atmosphere/sea_2c.py
+dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphere/run_2c.py
+6ea2afae1f5d55e9c127d1c4930c782703e4298fdda96e68e0e7d52e8b0bb602  tools/atmosphere/rain_2c.py
+aa58f777c4df41fc52939ee783a460d332a4bdba99af6b15ee388ac4d11a29f9  tools/atmosphere/cities_2c.py
+2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
+```

@@ -13,7 +13,7 @@ import numpy as np
 
 from . import run_2b as r, run_2c, sky_2c as sky, systems_2a as f, trace_2b as trace, weather_2b as w
 
-OUT = Path(".local/atmosphere/2c/rain/cities")
+OUT = Path(".local/atmosphere/2c/balanced/cities")
 # 1991-2020 normals, January to December. NEA, JMA (Mishima, 6 km from Numazu) and CMA.
 # rain_days thresholds differ: 0.2, 1.0 and 0.1 mm.
 CITIES = dict(
@@ -65,7 +65,33 @@ THIRD = dict(
                      temp=(-11.9, -8.1, -1.5, 5.3, 10.0, 13.8, 18.1, 20.0, 16.3, 9.2, -.7, -9.2),
                      rain=(12, 16, 27, 43, 97, 105, 159, 176, 103, 67, 36, 19),
                      days=(7, 8, 11, 13, 20, 22, 22, 19, 14, 12, 7, 9)))
-EVERY = {**CITIES, **TUNING, **SECOND, **THIRD}
+# ERA5 daily rain and temperature 2001-2020 from Open-Meteo, days of 1 mm or more. Used to tune the fourth correction.
+DRY = {
+    'Phoenix': dict(lon=-112.0, lat=33.43, elev=343, least=1.,
+        temp=(11.7, 13.5, 18.2, 22.6, 27.7, 33.5, 35.2, 34.3, 30.9, 24.2, 17.4, 11.2),
+        rain=(29.9, 32.0, 18.6, 6.5, 4.0, 2.0, 17.7, 20.8, 25.7, 19.4, 16.7, 27.8),
+        days=(3.4, 3.6, 2.1, 1.2, 0.7, 0.3, 3.9, 3.5, 3.0, 2.0, 1.8, 3.9)),
+    'Alice Springs': dict(lon=133.89, lat=-23.8, elev=545, least=1.,
+        temp=(30.4, 29.3, 26.6, 22.9, 16.9, 12.6, 12.8, 15.7, 21.0, 24.8, 27.6, 29.2),
+        rain=(45.6, 28.6, 22.2, 6.4, 14.4, 6.8, 10.0, 3.5, 7.5, 14.2, 20.8, 38.8),
+        days=(4.2, 3.5, 3.0, 0.8, 1.4, 1.4, 1.2, 0.8, 1.4, 1.9, 3.9, 4.7)),
+}
+# Same source. Looked at once, after the fourth correction's values were fixed.
+UNSEEN = {
+    'Riyadh': dict(lon=46.73, lat=24.7, elev=613, least=1.,
+        temp=(14.0, 17.0, 21.5, 26.7, 32.4, 34.9, 36.3, 36.1, 32.9, 27.7, 20.4, 15.1),
+        rain=(6.9, 7.8, 8.8, 17.1, 2.2, 0.0, 0.0, 0.0, 0.0, 0.3, 14.0, 9.4),
+        days=(1.3, 1.6, 1.9, 2.9, 0.7, 0.0, 0.0, 0.0, 0.0, 0.1, 2.2, 1.7)),
+    'Karachi': dict(lon=67.13, lat=24.9, elev=24, least=1.,
+        temp=(19.1, 21.4, 25.0, 28.1, 29.8, 30.4, 29.3, 28.2, 28.2, 28.1, 25.0, 20.6),
+        rain=(3.2, 3.3, 2.5, 0.9, 0.3, 10.1, 49.9, 74.0, 20.8, 2.8, 1.7, 3.3),
+        days=(0.8, 0.6, 0.6, 0.3, 0.0, 1.6, 4.8, 4.8, 2.0, 0.6, 0.2, 0.5)),
+    'Denver': dict(lon=-104.66, lat=39.83, elev=1654, least=1.,
+        temp=(-1.9, -1.1, 4.5, 9.0, 14.0, 20.9, 24.3, 22.7, 18.4, 10.3, 3.7, -2.1),
+        rain=(13.9, 16.4, 35.5, 52.8, 67.5, 38.0, 33.2, 31.4, 30.0, 31.9, 16.4, 16.0),
+        days=(3.8, 4.2, 5.5, 8.2, 9.6, 7.0, 6.3, 5.5, 4.7, 5.0, 4.0, 3.6)),
+}
+EVERY = {**CITIES, **TUNING, **SECOND, **THIRD, **DRY, **UNSEEN}
 SEASONS = dict(winter=(11, 0, 1), spring=(2, 3, 4), summer=(5, 6, 7), autumn=(8, 9, 10))
 
 
@@ -128,7 +154,7 @@ def main():
                                 continentality=one(g['continentality']), monsoon_strength=one(g['monsoon_strength']),
                                 seed=0, is_land=np.array([True]))
         site = dict(tile_id=0)
-        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True, w.QUIET)
+        rows, cols, events, _ = w.weather(world, bg, systems, seas, site, True, w.BALANCED)
         s = sky.sky(world, bg, seas, systems, site, rows, cols)
         for i, row in enumerate(rows):
             row.update({q: v[i] for q, v in cols.items()}, **{q: v[i] for q, v in s.items()})
@@ -150,7 +176,9 @@ def main():
         season = {q: dict(real=round(float((np.array(c['days'])/length)[list(v)].mean()), 2), model=round(float(wet[np.isin(m, v)].mean()), 2),
                           real_rain=round(float(np.array(c['rain'])[list(v)].sum()/sum(c['rain'])), 2),
                           model_rain=round(float(days[np.isin(m, v)].sum()/days.sum()), 2)) for q, v in SEASONS.items()}
+        yearly = [days[60*y:60*y+60].sum(axis=1) for y in range(3)]
         summary[name] = dict(
+            wettest_day_share=round(float(np.median([v.max()/v.sum() for v in yearly])), 2), wettest_day_mm=round(float(days.sum(axis=1).max())),
             seasons=season, winter_snow=round(float((cols['phase'][winter] == 'snow').mean()), 2) if winter.any() else None,
             inputs=g, real_share=round(sum(c['days'])/365.25, 2), model_share=round(float(wet.mean()), 2),
             real_by_month=[round(float(x), 2) for x in np.array(c['days'])/length], model_by_month=by(wet),
