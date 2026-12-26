@@ -125,7 +125,7 @@ On `11-dev`, checked after scoring, the largest one-day change at any point is 1
 
 ## Recommendation
 
-**Freeze `FZ` as the 250 hPa wind.** The owner accepted it tentatively on 27 December 2026, pending a Codex review. The steering miss goes to [1U-2](../../IMPLEMENTATION_PLAN.md#atmosphere-1u-2). 2A can use the upper wind for high cloud, except near the equator over the Pacific and Atlantic and in the tropical NW Pacific. 2B can use it for lows and fronts. Do not hide the steering error by giving 850 hPa more weight ([follow-up](#follow-up)).
+**Freeze `FZ` as the 250 hPa wind.** The owner froze it after the Codex review on 27 December 2026. The steering miss goes to [1U-2](../../IMPLEMENTATION_PLAN.md#atmosphere-1u-2). 2A can use the upper wind for high cloud, except near the equator over the Pacific and Atlantic and in the tropical NW Pacific. 2B can use it for lows and fronts. Do not hide the steering error by giving 850 hPa more weight ([follow-up](#follow-up)).
 
 **Limits.** The 12% share and the 30° and 50° edges are based on Earth, so the Earth jet is not independent proof. Accuracy was scored on the four sample dates only. The summer-side jet and its seasonal shift had no mark. Extra cost was not measured. No gameplay tests, not needed for offline work. A new unseen world would need a game launch and the owner's approval.
 
@@ -166,3 +166,11 @@ Share within 45° of ERA5's even blend as the model's 850 hPa weight changes, `F
 | Australia / SW Pacific, summer (southern) | 28% | 0% | 0% |
 
 It would pass the missed mark while harming other basins. The even blend is itself only an assumption, because the saved ERA5 data has no winds between 850 and 250 hPa. **Australia in southern summer is already poor** with the even blend: 28% within 45° and 58% over 90° wrong. Mark 10 looked only at the NW Pacific and did not catch this.
+
+## Codex review
+
+27 December 2026 · Agree with conditions. Reviewed ea0c470..ebbc242. Reproduced `run_1u --check`, `run_1u` and `diagnose_1u` in a temporary output tree. Outputs and manifests matched. High-ground pressure and lower winds remain frozen. The 12% share and latitude edges give a plausible prescribed jet. The longitudinal swap supports testing the missing pattern, but does not establish its cause.
+
+Reserved hashes matched without rerunning confirmation. The runner saved every candidate on the four reserved worlds while issuing a verdict only for FZ. The owner accepted this limitation. Do not use these as independent comparisons.
+
+For 2A, flag tropical NW Pacific and equatorial Pacific and Atlantic cloud transport. Northern winter ERA5 averages 9.8 and 7.2 m/s in the two equatorial regions against FZ's 3.7 and 3.8. The owner froze FZ and approved [1U-2](1u2-steering.md) with Atlantic protection and direct blend scoring.
