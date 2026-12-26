@@ -90,7 +90,7 @@ Scored once at `ddabbdb` into `.local/atmosphere/1o/` (following the pre-registr
 | Metric | `O0_off` (`U2`) | `O1_gyre` | `O2_gyre_upwell` | `O3_soft` | Limit |
 |---|---:|---:|---:|---:|---:|
 | SST 4-box / global MAE (°C) | `3.015 / 1.406` | `2.137 / 1.223` | **`2.014 / 1.183`** | **`2.014 / 1.183`** | `≤ 2.40 / < 1.406` |
-| Arabian Sea sfc DJF (°) | `19.95` | `20.54` | `20.75` | `20.34` | `≤ 19.96` (P3 cap) |
+| Arabian Sea sfc DJF (°) | `19.93` | `20.54` | `20.75` | `20.34` | `≤ 19.96` (P3 cap) |
 | N. Atlantic westerlies sfc DJF (°) | `17.95` | `18.05` | `18.17` | `18.06` | `≤ 17.96` (P3 cap) |
 | Arabian Sea JJA sfc / 850 hPa (°) | `3.90 / 7.97` | `4.36 / 8.17` | `4.59 / 8.35` | `4.25 / 8.16` | `≤ 45` |
 | India & Bay JJA sfc / 850 hPa (°) | `8.93 / 11.16` | `8.78 / 11.13` | `8.68 / 11.08` | `8.81 / 11.12` | `≤ 45` |
@@ -127,6 +127,6 @@ Inspected `sst_annual.png`, `sst_seasonal.png`, `sst_dev_worlds.png`, `O2_gyre_u
 - `Arabian Sea` surface DJF cap updated from `19.95°` (`P3`) to `20.34°` (`+0.39°`).
 - `North Atlantic westerlies` surface DJF cap updated from `17.95°` (`P3`) to `18.06°` (`+0.11°`).
 - `North Pacific westerlies` surface JJA cleared back under the original `P0 + 10°` limit (`21.10°` vs `21.14°`).
-- Remaining limits carried forward: false jet `4.84 m/s` (limit `5.0`), `11-dev` away-from-coast 850 hPa `+9.14°` (limit `10°`), `India & Bay` 250 hPa JJA speed `1.465×` (limit `1.50×`), `Western Europe` SST `−0.61°C` vs ERA5 `+3.14°C`, and `Japan` JJA 850 hPa `18.4°`.
+- Remaining limits carried forward: false jet `4.84 m/s` (limit `5.0`), `11-dev` away-from-coast 850 hPa `+9.14°` (limit `10°`), `India & Bay` 250 hPa JJA speed `1.465×` (limit `1.50×`), `Western Europe` SST `−0.61°C` vs ERA5 `+3.14°C`, and `Japan` JJA 850 hPa `18.62°`.
 
-Codex should independently review `94cd370..HEAD` before registering `1T`. `1E` and `parity-beta*` remain blocked.
+Codex reviewed `94cd370..ecb5154` on 26 December. All 45 code and 36 output hashes matched, and all 312 control rows matched U2. Corrected the Arabian Sea control (19.93° for U2, 19.95° for P3) and Japan summer lower error (18.62° for O3, 18.40° for U2). `1E` and `parity-beta*` remain blocked.
