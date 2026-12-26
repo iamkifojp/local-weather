@@ -144,7 +144,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-5](#atmosphere-1t-5) | Claude Code | 1T-4 | **[Final freeze approved](#final-1e-freeze), 26 December 2026** · Codex review complete · [`seasonal_with_mountain` passed every mark](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) |
 | [1T-6](#atmosphere-1t-6) | Antigravity | 1T-5 | **Reviewed, follow-up approved, 26 December 2026** · [`E3_strong+M2_contrast`](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity) 19/22 checks, 3 Arabian Sea misses, no freeze |
 | [1T-6b](#atmosphere-1t-6b) | Codex | 1T-6 | **Scored, carried into 1T-6c** · [C+M2 20/30, no pass](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex) |
-| [1T-6c](#atmosphere-1t-6c) | Claude Code | 1T-6b | **Ready for diagnosis only** · Arabian Sea transitions and winter pressure gradients |
+| [1T-6c](#atmosphere-1t-6c) | Claude Code | 1T-6b | **Diagnosed, owner decision pending, 26 December 2026** · [Findings](docs/atmosphere/1t6c-arabian-sea.md) |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6c and Codex + Claude read-only reviews | **On hold for a new freeze** · confirmation and cost only (`parity-beta*` sealed) |
 
 #### Working agreement and evidence
@@ -546,13 +546,17 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Ready for handoff · 26 December 2026.** Review `git diff 9ad67d0..23ad4ee` against the [1T-6b registration and results](docs/atmosphere/1t6b-followup.md). Keep Final (1T-5) as the baseline. Use the corrected 1T-6b controls. The owner requested diagnosis planning while the regional misses remain open. No acceptance thresholds have changed.
 
+**Scope widened by the owner · 26 December 2026.** A review of 1T-6b agreed with its verdict and found the eastward shortfall in regional-mean Arabian wind in all 12 months, largest in summer. Question 1 now covers the full year with Bengal as control and traces the weak summer flow first. Report the share of reversed winds for every region and season. The open misses stay open until 1T-6c reports.
+
 **Questions and evidence**
 
-1. **April and October.** Determine whether the apparent lack of eastward flow is widespread or an artifact of averaging opposing winds. In the Arabian Sea compare Final, E3+M2, C+M2, PC+M2 and PC+L with ERA5. Use Bengal as the neighboring control. Report area-weighted eastward and northward components, speed, direction and the share more than 90° wrong. Distinguish weak or excluded cells from actual reversals. Compare April and October against adjacent months. Keep monthly vectors separate from the seasonal MAM/SON scores. C+M2 scored 0% within 45° in Arabian autumn with 58.2% opposed.
+1. **Annual cycle, summer first.** Compare all 12 months, including why summer flow is too weak. For April and October determine whether the apparent lack of eastward flow is widespread or an artifact of averaging opposing winds. In the Arabian Sea compare Final, E3+M2, C+M2, PC+M2 and PC+L with ERA5. Use Bengal as the neighboring control. Report area-weighted eastward and northward components, speed, direction and the share more than 90° wrong. Distinguish weak or excluded cells from actual reversals. Keep monthly vectors separate from the seasonal MAM/SON scores. C+M2 scored 0% within 45° in Arabian autumn with 58.2% opposed.
 2. **Winter.** Explain why C+M2 gives 6.61 m/s and 18.39° Arabian regional error while PC+M2 gives 5.76 m/s and 24.44° against ERA5 speed 4.55 m/s and the 20.34° cap. Compare E3+M2, P+M2, C+M2 and PC+M2 to isolate pressure and momentum at fixed drag. Separate pressure-gradient magnitude and direction, including the gradient of the spatial multiplier. Trace how drag, rotation and carried momentum affect the final vector. Check Bengal and the equatorial Indian Ocean for the same mechanism. Distinguish regional vector error from cell-level agreement.
 3. **Interpretation.** Rank supported causes, uncertainties and any evidence against each explanation. Account for the remaining Arabian summer miss, Indian Ocean and Maritime Continent losses, and East Asian autumn sensitivity when recommending what to preserve. Identify one general physical hypothesis for a future trial only if supported. Explain which existing metric could falsify it.
 
 **Scope.** Start with `.local/atmosphere/1t6b/{manifest.json,results.json,regions.csv,monthly.csv}` and the [registered runner](tools/atmosphere/run_1t6b.py). Verify hashes for the sources and outputs used. If intermediate fields are missing, reconstruct only the registered states needed from cached inputs in `tools/atmosphere/diagnose_1t6c.py`. Match the existing masks, speed thresholds, scales, adjusted annual fields and monthly SST convention. Check reproduced values against saved rows before drawing conclusions. Write new evidence under `.local/atmosphere/1t6c/`. Preserve prior evidence. No candidate search, tuning, full rescoring, downloads, game launch, freeze or access to `parity-beta*`.
+
+**Diagnosed 26 December 2026 · Claude Code.** [Findings](docs/atmosphere/1t6c-arabian-sea.md). Summer flow is weak because the wind responds too little to pressure, consistent with too much drag in both monsoon seas. April and October lack an east–west pressure slope. Pressure flattening causes the winter speed rise and the multiplier's edge causes most of P's direction failure. One hypothesis, that extra tropical drag reaches too far from the equator, is recorded with a test that could disprove it. The three Arabian misses and the regional losses stay open. No candidate is frozen.
 
 **Exit.** Record commands, input provenance, matched values, limitations and findings in `docs/atmosphere/1t6c-arabian-sea.md`. Update the plan, changelog and handoff, commit locally and stop for the owner. An inconclusive result should state what evidence is missing. 1E stays blocked.
 
@@ -996,6 +1000,12 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Review `git diff 9ad67d0..23ad4ee` and the [1T-6c plan](#atmosphere-1t-6c). The [1T-6b findings](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex) are committed at `23ad4ee`.
 - Start with saved monthly and seasonal evidence. Diagnose Arabian transition winds and the winter speed versus direction trade-off. No new scores or tests in this planning handoff.
 - All three Arabian misses and regional regressions remain open. Keep Final as baseline, 1E on hold and reserved worlds sealed. Stop after reporting the diagnosis.
+
+**1T-6c / diagnosed, owner decision pending · 26 December 2026 / Claude Code**
+- Reviewed `9ad67d0..23ad4ee`. No blocking defect. The owner widened the scope to the full year and reversed winds in every region.
+- `python3 -B -m tools.atmosphere.diagnose_1t6c` matched 120 monthly, 1,088 seasonal and 8 cap values, then wrote `.local/atmosphere/1t6c/`. [Findings](docs/atmosphere/1t6c-arabian-sea.md).
+- Weak summer wind is a response fault shared with Bengal. April and October are a pressure fault. They need separate fixes, and lower drag alone would strengthen winter winds that are already too strong.
+- No candidate search, game launch or reserved worlds. The Arabian misses and regional losses remain open. Keep Final as baseline and 1E on hold until the owner decides on a further trial.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
