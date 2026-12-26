@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is owner-accepted with O3_soft frozen for [1T](#atmosphere-1t) (awaiting Codex review of 1O). [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is owner-accepted with O3_soft frozen for [1T](#atmosphere-1t) with 1O reviewed. The owner requested [1T-2](#atmosphere-1t-2) before choosing terrain. [1E](#atmosphere-1e) remains blocked.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -137,8 +137,9 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1R-5](#atmosphere-1r-5) | Claude Code | 1P | **Reviewed, 26 December 2026** (reviewed by Claude Code) · [T1–T4](docs/atmosphere/1r5-monsoon.md) restored South Asian summer winds, no freeze · [review](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) |
 | [1R-5b](#atmosphere-1r-5b) | Claude Code | 1R-5 | **Reviewed and owner-accepted, 26 December 2026** (reviewed by Antigravity) · [U2_broad](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026) frozen for 1O, passed every registered check |
 | [1O](#atmosphere-1o) | Antigravity | 1R-5b | **Owner-accepted, 26 December 2026** (reviewed by Codex) · [O3_soft](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) frozen for 1T, all 3 SST marks and 12/14 wind checks passed |
-| [1T](#atmosphere-1t) | Codex | 1O | **Awaiting owner review, 26 December 2026** · [deflection selected, mixed regional results](docs/atmosphere/1t-terrain.md#results--26-december-2026) |
-| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
+| [1T](#atmosphere-1t) | Codex | 1O | **Decision deferred by owner for 1T-2, 26 December 2026** · [deflection selected, mixed regional results](docs/atmosphere/1t-terrain.md#results--26-december-2026) |
+| [1T-2](#atmosphere-1t-2) | Antigravity (Codex substituting) | 1T | Active · [Rockies diagnosis](docs/atmosphere/1t2-rockies.md) |
+| [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2 and an approved frozen general candidate | Blocked · no frozen confirmation candidate |
 
 #### Working agreement and evidence
 
@@ -440,10 +441,21 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Result · 26 December 2026.** [Registered and scored](docs/atmosphere/1t-terrain.md) at `e9b452f`. Deflection passed 14/14 and lowered pooled median error 24.82° → 23.74° on 146 moving samples, with no regional median gain. Shelter improved lee speed but missed the Arabian Sea winter cap alone. Both passed but required separate qualification. Off and deflection have full 1C comparisons. Awaiting owner decision.
 
+<a id="atmosphere-1t-2"></a>
+#### 1T-2 · Antigravity (Codex substituting) · Locate the Rockies error
+
+**Owner direction · 26 December 2026.** Defer the 1T choice. Diagnose the 53.03° surface median on frozen O3 before any wind changes. Mountain edges and valley settlements matter even when global errors barely move. Scope is this plan, [diagnostic protocol and evidence](docs/atmosphere/1t2-rockies.md), `tools/atmosphere/run_1t2.py`, changelog and ignored local results.
+
+1. Reproduce the exact 1T control sample. Separate calm selection, weak seasonal vectors, direction, vector error and speed. Check which cells and dates drive the result.
+2. Compare upstream, crest and downstream sections, windward and lee classifications, surface and valid 850/250 hPa flow. Examine pressure gradients, observed-temperature sensitivity, earlier controls and loss of terrain detail. Compare other ranges.
+3. Report the best-supported explanation, alternatives and resolution limits. Keep diagnostics separate from calibration. No model changes, tuning, freeze or reserved worlds.
+
+**Exit.** Publish reproducible evidence and a recommendation for owner review before any new terrain work or 1E.
+
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
 
-**Blocked** until 1T review and owner approval of the combined freeze. Keep `parity-beta*` sealed until then.
+**Blocked** until 1T and 1T-2 review and owner approval of the combined freeze. Keep `parity-beta*` sealed until then.
 
 Compare the original and frozen candidate on the reserved full `parity-beta` family, reporting variants as related cases. Apply the predeclared 1D confirmation criteria with the owner-approved 1P annual and open-ocean belt measure. Report per-date full-world differences separately. Do not tune on confirmation results. Check repeated queries, reversed tile order, switching worlds and seasonal wrap. Compare numeric outputs within declared tolerances and isolate any differences.
 
