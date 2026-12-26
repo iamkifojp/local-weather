@@ -2,7 +2,9 @@
 
 ## Unreleased · Offline research
 
-- 27 December 2026 · [1U](docs/atmosphere/1u-upper-wind.md) corrected the 250 hPa wind. The jet moves out of the tropics on every generated world, and Earth agreement rises from 82.8% to 87%. Surface and 850 hPa winds are unchanged. NW Pacific storm steering still misses its mark. Owner froze `FZ` after Codex reproduced the results and accepted the confirmation limitation. The steering fix is [planned as 1U-2](IMPLEMENTATION_PLAN.md#atmosphere-1u-2). No gameplay changes.
+- 27 December 2026 · [1U-2](docs/atmosphere/1u2-steering.md#results--27-december-2026--codex) retained `FZ`. Both trials preserved the jet, lower winds, pressures and equatorial Atlantic on the applicable checks. Neither met the NW Pacific steering limit in either season. Verified output hashes and recorded maps for Earth and three development worlds. Steering carries to 3A. No gameplay changes.
+
+- 27 December 2026 · [1U](docs/atmosphere/1u-upper-wind.md) corrected the 250 hPa wind. The jet moves out of the tropics on every generated world, and Earth agreement rises from 82.8% to 87%. Surface and 850 hPa winds are unchanged. NW Pacific storm steering still misses its mark. Codex reproduced the results. The owner froze `FZ` and accepted the confirmation limitation. No gameplay changes.
 
 - 27 December 2026 · [1E](docs/atmosphere/1e-confirmation.md) tested the frozen wind model on the reserved worlds. Three of four pass. `parity-beta` misses the 850 hPa ocean belt mark (12.30° against 10°). Results repeat exactly, and tile order, world switching and year wrap pass. Preparing a world takes 211 ms in Python and a landing query 0.044 ms. The strongest upper winds sit too close to the equator on every generated world and need a fix. Mountain-edge winds improved. Awaiting the owner at Gate A. No model or gameplay changes.
 
