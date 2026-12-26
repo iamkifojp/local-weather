@@ -26,6 +26,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 ### Post-1.1.0 decisions and proposals
 - [Standalone on hold (21 December 2026, now planned for the next release)](#standalone-hold)
 - [Dynamic wind proposal (25 December 2026)](#dynamic-wind-proposal)
+- [On hold · day–night temperature cycle](#daily-temperature-hold)
 - [Later ideas · weather fronts and forecasting](#later-fronts)
 
 ### Archived implementation logs
@@ -1284,6 +1285,19 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - `test_2a.py` passed 8/8, `--check` passed (`shuf_xyz=1.76e-11`, `year_wrap_dp=0.0079 hPa`). Single Pass 2 run selected **`blend_bounded`** (passed every mark on all 3 worlds: `11-dev` `17.0 h / 107.0 h`, `earth30` `15.0 h / 86.5 h`, `earth40` `16.0 h / 94.5 h`; `tr/mid = 0.016–0.021`; `0.5–1.8%` stalls; `0.0–0.6%` caps; `0` skipped boundaries).
 - Every world showed 3–4 shared frontal Low passages sweeping coast → interior in order with `0.000 h` geometric error (`+19.46 h`, `+10.72 h`, `+19.15 h` lag). Visually verified NH (south) and SH (north) equatorward fronts and clean PNG layout.
 - **Next: Codex takes [2B](#atmosphere-2b).** First review `git diff cf9c18b..HEAD`, then fulfill the annual rainfall prerequisite (`SurfaceTile.rainfall` export at 100% coverage for the 3 dev worlds) before scoring 2B. Keep `SC+M2+I`, `FZ`, `blend_bounded`, and `locked_sites.json` fixed.
+
+<a id="daily-temperature-hold"></a>
+### On hold · day–night temperature cycle · 27 December 2026
+
+**Owner decision.** Revisit these ideas later. No milestone is assigned. They leave 2B complete and 2C’s cloud work unchanged.
+
+The [2B offline model](docs/atmosphere/2b-rain-temperature.md) varies the daily range with geography, season and weather. Its underlying solar cycle still reaches its minimum at 03:00 and maximum at 15:00 local solar time. When revisiting the model, consider how both the timing and the range should change.
+
+1. Calculate sunrise and sunset from latitude, season and the planet’s axial tilt.
+2. Let longer summer days extend heating and longer winter nights extend cooling.
+3. Allow stronger overnight cooling on clear winter nights.
+4. Let cloud cover reduce daytime heating and slow nighttime cooling.
+5. Weaken or remove the usual day–night swing during polar day and polar night.
 
 <a id="later-fronts"></a>
 ### Later ideas · weather fronts and forecasting · 20 December 2026
