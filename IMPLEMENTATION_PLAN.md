@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) was reviewed by Antigravity. [1T-4](#atmosphere-1t-4) separated high-ground pressure from drag and verified land-only `p3d_1000_2500_e5` (14/14 inherited checks, automatic selection criteria missed). The owner accepted the 1T-4 misses and approved the [final freeze](#final-1e-freeze) after the [1T-5](#atmosphere-1t-5) review, then reopened it for [1T-6](#atmosphere-1t-6). [1T-6](#atmosphere-1t-6) scored `E3_strong+M2_contrast` (19/22 checks, 3 Arabian Sea misses, no freeze). [1T-6b](#atmosphere-1t-6b) found no passing candidate. [1T-6c](#atmosphere-1t-6c) is ready for Claude Code to diagnose the Arabian Sea errors. [1E](#atmosphere-1e) is on hold.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
+> **26 December 2026 · 1.1.0 published.** [Phase 1 · Offline atmospheric research](#atmosphere-phase-1) is underway. [1C](#atmosphere-1c) is reviewed and complete. **[1M](#atmosphere-1m) conditionally accepted. The [1D reassessment](docs/atmosphere/1d-terrain-ocean.md) found no passing configuration. [1R](#atmosphere-1r) met 8 of 10 requirements (audited by Antigravity at `f956942`). [1R-2](#atmosphere-1r-2) is owner-accepted as complete (reviewed by Codex). [1R-3](#atmosphere-1r-3) produced no passing candidate. [1R-4-1](docs/atmosphere/1r4-diagnosis.md) and [1R-4-2](#atmosphere-1r-4-2) are reviewed and complete (no freeze). [1P](#atmosphere-1p) is complete. The owner accepted `P3_belts` with two surface westerly exceptions and skipped the drag trial. [1R-5](#atmosphere-1r-5) restored summer monsoon flow but no candidate passed. Its review is complete. [1R-5b](#atmosphere-1r-5b) is reviewed and complete with U2_broad accepted. [1O](#atmosphere-1o) is reviewed with O3_soft accepted for [1T](#atmosphere-1t). [1T-2](#atmosphere-1t-2) traced the Rockies errors. [1T-3](#atmosphere-1t-3) was reviewed by Antigravity. [1T-4](#atmosphere-1t-4) separated high-ground pressure from drag and verified land-only `p3d_1000_2500_e5` (14/14 inherited checks, automatic selection criteria missed). The owner accepted the 1T-4 misses and approved the [final freeze](#final-1e-freeze) after the [1T-5](#atmosphere-1t-5) review, then reopened it for [1T-6](#atmosphere-1t-6). [1T-6](#atmosphere-1t-6) scored `E3_strong+M2_contrast` (19/22 checks, 3 Arabian Sea misses, no freeze). [1T-6b](#atmosphere-1t-6b) found no passing candidate. [1T-6c](#atmosphere-1t-6c) diagnosed the Arabian Sea errors and was reviewed. [1T-6d](#atmosphere-1t-6d) is active (revised Option 1: smooth shelter, tight coastal drag, seasonal land heating). [1E](#atmosphere-1e) is on hold.** [Phases 2–6](#atmosphere-roadmap) are roadmap only.
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -145,7 +145,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 | [1T-6](#atmosphere-1t-6) | Antigravity | 1T-5 | **Reviewed, follow-up approved, 26 December 2026** · [`E3_strong+M2_contrast`](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity) 19/22 checks, 3 Arabian Sea misses, no freeze |
 | [1T-6b](#atmosphere-1t-6b) | Codex | 1T-6 | **Scored, carried into 1T-6c** · [C+M2 20/30, no pass](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex) |
 | [1T-6c](#atmosphere-1t-6c) | Claude Code | 1T-6b | **Diagnosed, 26 December 2026** · [Findings](docs/atmosphere/1t6c-arabian-sea.md), misses carried into 1T-6d |
-| [1T-6d](#atmosphere-1t-6d) | Antigravity | 1T-6c | **Planned, awaiting approval to start** · east–west monsoon pressure |
+| [1T-6d](#atmosphere-1t-6d) | Antigravity | 1T-6c | **Active (revised Option 1), 26 December 2026** · [protocol](docs/atmosphere/1t6d-shelter-drag-heating.md) · smooth shelter, tight coastal drag, seasonal land heating |
 | [1E](#atmosphere-1e) | Claude Code | 1R-5b, 1O, 1T, 1T-2, 1T-3, 1T-4, 1T-5, 1T-6d and Codex + Claude read-only reviews | **On hold for a new freeze** · confirmation and cost only (`parity-beta*` sealed) |
 
 #### Working agreement and evidence
@@ -562,46 +562,25 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 **Exit.** Record commands, input provenance, matched values, limitations and findings in `docs/atmosphere/1t6c-arabian-sea.md`. Update the plan, changelog and handoff, commit locally and stop for the owner. An inconclusive result should state what evidence is missing. 1E stays blocked.
 
 <a id="atmosphere-1t-6d"></a>
-#### 1T-6d · Antigravity · East–west monsoon pressure
+#### 1T-6d · Antigravity · Smooth shelter, tight coastal drag, and seasonal land heating
 
-**Planned 26 December 2026 · Claude Code. Awaiting owner approval to start.** One registered trial of the missing east–west pressure slope found in [1T-6c](docs/atmosphere/1t6c-arabian-sea.md).
+**Approved and revised 26 December 2026 · Owner chose Option 1 after the 1T-6c review.** One registered offline trial isolating the three directly evidenced defects found in [1T-6c](docs/atmosphere/1t6c-arabian-sea.md) and its review. Full equations, constants and decision rules are pre-registered in [docs/atmosphere/1t6d-shelter-drag-heating.md](docs/atmosphere/1t6d-shelter-drag-heating.md).
 
-**Carried forward as open.** The three Arabian Sea misses, the Indian Ocean, Maritime Continent and East Asia losses, high winter speeds and the weak summer wind response. This trial does not address the summer response. Starting it does not accept any of these.
+**Dropped from the earlier draft.** Cause `R` (warm-sea rain low) has the wrong east–west sign on the `O3` ocean grid (western Arabian Sea is warmer than eastern Arabian Sea in all four seasons and warmer than Bay of Bengal in SON). The 4-season Arabian east–west sign requirement is also dropped because ERA5's SON low sits over the Bay of Bengal while Arabia stays warmer than India.
 
-**Evidence.** Average east–west pressure slope over the Arabian Sea in spring, summer, autumn and winter is −0.05, 0.13, −0.04 and −0.12 in ERA5. The model's heating term gives 0.03–0.05 all year. With ERA5 temperatures it gives 0.00, 0.07, 0.04 and −0.01. Better temperatures would help but can't close the gap, least of all in autumn.
+**Carried forward as open.** The three Arabian Sea misses, the Indian Ocean, Maritime Continent and East Asia losses, high winter speeds and the weak summer wind response. Starting this trial does not accept any of these.
 
-**Two causes to test**
+**Three isolated mechanisms**
 
-* **H · Heat lows and cold highs over land.** The monsoon term averages heated land over a band of latitude, so its low sits in one broad trough. Let the low form where land is locally hot in summer, and a high where it is locally cold in winter. Keep each latitude's average pressure unchanged, so H redistributes the trough without deepening it.
-* **R · Rain low over warm sea.** Lower the pressure over sea that is warmer than others at its latitude and close to heated land, following the slower ocean season. This might keep a low near India into October. It is a hypothesis with no direct evidence yet. Keep each latitude's average unchanged here too.
+1. **`S` · Smooth basin-fetch shelter (paired with `C` as `SC`).** Periodic zonal Gaussian smoothing (`SHELTER_SIGMA_LON_DEG = 18.0°`) of `equator_1t6.open_ocean_weight(grid)` before applying it to `dp_eq` and `lam`. Cuts `P`'s spurious Arabian cap-box gradient by >92% (`+0.0394 → +0.0030`) while preserving `EqPac = 0.94`, `ArabCap = 0.22`, `Bengal = 0.13`, `EqInd = 0.18`.
+2. **`D` · Tight coastal drag.** Recompute surface drag with `grid.land_frac * elev_norm` (fixing unweighted coastal elevation drag) and `TIGHT_DRAG_SMOOTH_DEG = 1.0°` instead of `2.5°` (Arabian Sea `0.194 → 0.165`, Bay of Bengal `0.210 → 0.182`, open-ocean trades unchanged at `0.135`). Use the same `land_frac * elev_norm` smoothed at `1.0°` inside `e5`'s `extra_elev` relief. Surface layer only (`r_low_eff` and `r_upp_eff` untouched).
+3. **`H` · Seasonal-anomaly land heating (optional isolated arm).** Row-mean-preserving surface pressure term from `land_frac * (t_sl_c - annual)` with `C_SEASON_HEAT = 0.5 * cfg.thermal_pressure_coeff` (`0.425 hPa/°C`), faded smoothly between `32°` and `58°` latitude. Surface layer only.
 
-**Arms.** All use M2 timing and earlier constants unchanged.
+**Arms (7 total, all with `E3` base constants and `M2` timing unchanged):** `Final` (1T-5 control), `C+M2` (1T-6b top control), `PC+M2+I` (unsmoothed shelter edge control), `SC+M2+I`, `SC+M2+I+D`, `SC+M2+I+H`, `SC+M2+I+DH`.
 
-| Arm | Purpose |
-|---|---|
-| Final, C+M2 | Controls. They must reproduce 1T-6b exactly |
-| C+M2+I | Control with LI's inland blend and no foothill low |
-| C+M2+I+H, C+M2+I+R | Each cause alone |
-| C+M2+I+HR | Both together |
-| P+M2+I+HR | Both with P's lower winter speeds |
+**Checks (31 total).** All 14 inherited checks at exact `1O`/`1T-4`/`1T-5` caps, all 22 original `1T-6` checks, all 8 `1T-6b` safeguards, and 1 new `1T-6c` reversed-wind safeguard (`reversed_guard`: `≤ +5` points above `Final` in every region and season with `≥ 30` scored cells).
 
-**Protocol**
-
-1. Review `git diff 23ad4ee..HEAD`. Put the equations in a new `tools/atmosphere/slope_1t6d.py`. Leave the equations and constants of earlier models unchanged.
-2. Use general rules only, with no region names or Earth coordinates. Use one strength each for H and R, justified from physics or existing model constants. The ERA5 slopes and fitted drag factors have been seen, so state how each constant was chosen and don't fit to them.
-3. Check structure before scoring. Require finite winds, clean seams, mirrored hemispheres, and zero change to each latitude's average pressure from H and R. Holding that average fixed shifts pressure slightly far from land, so report the largest open-ocean wind change. Run Earth and the three development worlds.
-4. Commit the equations, constants and checks. Then score once into `.local/atmosphere/1t6d/`, refusing to overwrite results. Keep `planning.txt`, which is already there.
-
-**What decides it.** Compare C+M2+I+HR with C+M2+I.
-
-* **Supported** if Arabian spring and autumn both reach 50% within 45°, the Arabian winter direction error is at most 20.34°, and Bengal summer falls no more than 5 points. Also require the east–west slope to have ERA5's sign over the Arabian Sea in all four seasons.
-* **Rejected** if any of these fails. Report H and R alone to show which cause helped. Don't retune.
-
-**What could be frozen.** All 30 existing checks, plus one new check on reversed winds. In every region and season with at least 30 scored cells, the share more than 90° wrong may rise no more than 5 points above Final. No arm is expected to pass everything, because the weak summer response is untouched and C keeps its high winter speeds. A supported result is evidence for the cause, not a freeze.
-
-**Report.** Give all 31 checks, the four seasonal slopes for both seas, speed and direction by month, reversed winds for every region, and changes on the development worlds. Name what got worse.
-
-**Scope and exit.** Offline only. No downloads, game launch, freeze, second round or access to `parity-beta*`. Write `docs/atmosphere/1t6d-east-west-pressure.md`, update the changelog and handoff, commit locally and stop for the owner. If rejected, recommend either accepting the Arabian misses as known limits or diagnosing the summer response. 1E stays blocked.
+**Scope and exit.** Offline only. Put new code in `tools/atmosphere/fix_1t6d.py` and `tools/atmosphere/run_1t6d.py`, leaving all earlier atmosphere modules untouched. Preserve `.local/atmosphere/1t6d/planning.txt`. Verify structure and commit pre-registration before scoring once into `.local/atmosphere/1t6d/`. Record mechanism verdicts (`S`, `D`, `H`), what got worse, and a recommendation for the owner. No auto-freeze, downloads, game launch, or `parity-beta*` access. `1E` stays blocked.
 
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
