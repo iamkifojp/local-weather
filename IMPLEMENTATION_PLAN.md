@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), 3A-2 steering revision stopped on crossings, intensity retained in 3B.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), 3A-2 latitude comparison approved, intensity retained in 3B.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -898,7 +898,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Stopped for owner · 27 December 2026.** Owner accepted [steering first with qualifications](docs/atmosphere/3a-steering-revision.md). All 36 configurations failed the crossing safeguard. Two births crossed in every configuration. Intensity coupling moves to 3B, including the rising-weight replay in the ocean paragraph below.
+**Active · 27 December 2026.** Owner authorized [one latitude comparison](docs/atmosphere/3a-latitude.md) with the crossing failure open. Scope limited to offline 3A-2 tools, evidence and handoff. Owner accepted [steering first with qualifications](docs/atmosphere/3a-steering-revision.md). All 36 configurations failed the crossing safeguard. Two births crossed in every configuration. Intensity coupling moves to 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
