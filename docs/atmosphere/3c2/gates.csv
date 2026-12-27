@@ -1,0 +1,30 @@
+gate,world,value,passed
+1 crossings,11-dev,0,True
+1 bad steps,11-dev,0,True
+1 speed,11-dev,10.041781829123545,True
+1 variety,11-dev,0.500 / 9.30,True
+2 alive120 gain pp,11-dev,6.896551724137934,False
+3 temperate landfall,11-dev,0.034482758620689655,False
+4 peak ratio,11-dev,1.1016060724170245,True
+4 alive120 over 1.1 pp,11-dev,2.403343782654127,True
+4 at limit,11-dev,0.034482758620689655,True
+1 crossings,11-dev-earth30,0,True
+1 bad steps,11-dev-earth30,0,True
+1 speed,11-dev-earth30,9.905421221473238,True
+1 variety,11-dev-earth30,0.622 / 11.21,True
+2 alive120 gain pp,11-dev-earth30,14.28571428571429,True
+3 temperate landfall,11-dev-earth30,0.015037593984962405,False
+4 peak ratio,11-dev-earth30,1.112070779893809,True
+4 alive120 over 1.1 pp,11-dev-earth30,-7.858687815428977,True
+4 at limit,11-dev-earth30,0.08270676691729323,True
+1 crossings,11-dev-earth40,0,True
+1 bad steps,11-dev-earth40,0,True
+1 speed,11-dev-earth40,9.79435993153114,True
+1 variety,11-dev-earth40,0.698 / 11.65,True
+2 alive120 gain pp,11-dev-earth40,7.4074074074074066,False
+3 temperate landfall,11-dev-earth40,0.022222222222222223,False
+4 peak ratio,11-dev-earth40,1.0686107750061133,True
+4 alive120 over 1.1 pp,11-dev-earth40,-16.160241874527586,True
+4 at limit,11-dev-earth40,0.05925925925925926,True
+6 abs alive120 error change pp,Earth,-10.075566750629728,True
+6 landfall MAE change pp,Earth,-4.42680160607069,True

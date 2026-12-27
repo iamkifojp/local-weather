@@ -73,3 +73,82 @@ python3 -B -m tools.atmosphere.score_3c2
 ```
 
 Raw tracks go to `.local/atmosphere/3c2/`, tables and maps to `docs/atmosphere/3c2/`.
+
+## Results · 28 December 2026
+
+**`full` misses the registered marks. Nothing is accepted.** It passed safety, overcorrection, cutoffs and Earth. It missed the lifetime gain on two of three worlds and temperate landfall on all three. Registered at `1480381`, run once in 84 s, no retuning. The precondition passed again before the new rules were read. [All marks](3c2/gates.csv).
+
+| Mark for `full` with trails | 11-dev | earth30 | earth40 |
+|---|---:|---:|---:|
+| Crossings / bad steps | 0 / 0 | 0 / 0 | 0 / 0 |
+| Turn share, spread | 50%, 9.3° | 62%, 11.2° | 70%, 11.7° |
+| Gain in share alive at 120 h (need 10 points) | **+6.9** | +14.3 | **+7.4** |
+| Landfall at or beyond 30° (need 5%) | **3.4%** | **1.5%** | **2.2%** |
+| Median peak wind against control | ×1.10 | ×1.11 | ×1.07 |
+| Reach the 336 h limit (at most 15%) | 3.4% | 8.3% | 5.9% |
+
+### What changed
+
+With trails, control → `full`. [Coupled rows](3c2/coupled.csv), [matched paths](3c2/matched.csv), [maps](3c2/tracks.png).
+
+| | 11-dev | earth30 | earth40 | 1.1, own births |
+|---|---:|---:|---:|---:|
+| Alive at 48 h | 85 → 96% | 85 → 92% | 84 → 95% | 99–100% |
+| Alive at 120 h | 38 → 45% | 44 → 58% | 36 → 44% | 42 / 66 / 60% |
+| Median life, hours | 87 → 105 | 102 → 138 | 84 → 102 | 99 / 144 / 138 |
+| Never strengthens | 5 → 3% | 11 → 2% | 7 → 2% | 13 / 6 / 11% |
+| Reaches 30° alive | 6 → 9% | 12 → 21% | 10 → 18% | 44 / 63 / 59% |
+| Wind lost in 24 h after peak, m/s | 3.0 → 1.3 | 2.7 → 0.6 | 2.9 → 0.6 | |
+| Median pressure deficit at peak, hPa | 20 → 24 | 20 → 23 | 19 → 23 | |
+| Recovers at least 2 m/s after land | 9 → 10 | 0 → 4 | 1 → 4 | |
+
+- **By rule, points of 120 h survival (11-dev / earth30 / earth40):** `sea` +2 / +5 / +4, `vent` +1 / +5 / +4, `land` +3 / +6 / +2, `post` 0 / 0 / 0. `post` does almost nothing alone because few storms live long enough in moist air to change type. Its share inside `full` was not isolated.
+- **Endings.** Shear drops from 24–46% of endings to 8–16%. Land becomes the largest cause on all three worlds. Outer radius changes little.
+- **Wakes** change median life by 0 h and median peak wind by at most 1.1 m/s in `full`.
+- **Endpoint.** Ending at 7.5 m/s instead of 10 adds about 9–13 h to mean life and 4–8 points at 120 h, with the same wind. Requiring 12 h below 10 m/s adds under 2 h.
+- **Crowded births.** Longer lives put 7 / 5 / 7 accepted births within 13.5° of a living storm. [Listed](3c2/conflicts.csv), none dropped. Two die in a meeting within the first hour. Leaving crowded births out changes 120 h survival by at most 1 point.
+
+### Why temperate coasts stay quiet
+
+Life is no longer the only limit. **The new storms need about 210–219 h to reach 30°, twice the 105–108 h of 1.1.** Even the long-lived 1.1 wind rule on these paths lands only 18–24% of storms beyond 30°, with median lives of 9–12 days. Many also meet land first, at a median 16–19°.
+
+The slower pace is closer to reality. For the 1,780 observed Earth starts at 8–20° in the seven basins (measured after scoring, descriptive):
+
+| | Reach 30° | Landfall beyond 30° | Poleward, °/day over 72 h |
+|---|---:|---:|---:|
+| Observed | 28% | 7.8% | 1.4 |
+| 1.1 | 60% | 27.2% | 2.0 |
+| Control | 12% | 2.5% | 1.1 |
+| `full` | 26% | 7.0% | 1.1 |
+
+The pace row uses the 1,081 storms lasting 72 h in every version. So 1.1 sent far too many storms to temperate coasts, the current rules send too few, and `full` is close. Generated worlds remain lower than Earth, with births, land and winds that differ.
+
+### Earth, corrected clock
+
+[Rows](3c2/earth.csv) and [basins](3c2/basins.csv), all 2,921 starts, with trails.
+
+| | Control, old clock | Control, corrected clock | `full` | 1.1 | Observed |
+|---|---:|---:|---:|---:|---:|
+| Alive at 120 h | 42% | 48% | 69% | 61% | 65% |
+| Never strengthens | 43% | 39% | 23% | 37% | |
+| Landfall error, equal basins | 25.2 | 22.5 | 18.1 | 17.7 | |
+
+- The clock alone removed 2.8 points of landfall error. The fused clock first reproduced 20 saved 3C storms exactly. The 576 h wake window holds across a year boundary.
+- NW Pacific landfall error improved from −22.7 to −6.8 points and N Indian from −27.7 to −9.9. SW Indian and SW Pacific worsened to +48.6 and +51.4. Those come from steering shared by every arm.
+- **Some lives are now too long.** 33% reach the 336 h limit, and 96% of N Atlantic starts are alive at 120 h against 71% observed. Median peak wind is still low, 22 m/s in the NW Pacific against 36 observed.
+- **Crossings are now a real issue for 3C-3.** Live crossings rose from 7 to 31 of 2,921 (0.2% to 1.1%). Some travel 10–15° beyond the equator for 10 days and strengthen to 28–30 m/s. [Cases](3c2/crossings.csv). Generated worlds still have none through 336 h. `2014275N06166`, the longest original case, no longer crosses.
+
+### Named examples
+
+[Table](3c2/examples.csv) and [wind curves](3c2/examples.png), picked by the registered rule.
+
+- **Temperate landfall:** 11-dev `1534667817782403973` peaks at 63 m/s and comes ashore beyond 30° at 40 m/s.
+- **Recovery:** earth30 `10614577451429048085` crosses land, falls near 10 m/s, then regains 21 m/s over warm water. Under current rules it dies on land at 48 h.
+- **Lingering:** `13668735476814468583` drifts at 14–19 m/s for 10–14 days on all three worlds.
+- **Crowded:** 11-dev `9186528302488587697` dies within an hour of birth, 5.3° from a living storm.
+
+### Decision for the owner
+
+Recommendation: accept `full` for 3C-3 with the two misses recorded, and do not lengthen lives further. Earth lives are already slightly long, and the remaining gap comes from pace and landfall position. Consider temperate reach with steering in 3C-3 and the deferred birth rate. The alternative is a second lifecycle round that shortens lingering weak storms and targets more reach, at the cost of moving away from observed behaviour.
+
+Limits: years 0–2 on three worlds sharing one seed. Temperate landfalls are 4, 2 and 3 storms, so those shares are rough. 1.1 has its own births and no wind calibration. The 1.1 rows omit a final sample, which shortens lives by about 3 h. Raw tracks, including row-level winds and losses, are in `.local/atmosphere/3c2/`. No game, save or runtime code changed and no game tests ran.

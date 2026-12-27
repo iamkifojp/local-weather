@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [3C-2 storm growth, decay and recovery](docs/atmosphere/3c2-lifecycle.md#results--28-december-2026). Tested gradual sea cooling, shear with dry air, inland decay and post-tropical rules, and corrected the Earth clock. Storms live longer and match observed Earth reach better, but the round missed its lifetime mark on two worlds and temperate landfall on three. Awaiting owner decision. Offline only.
+
 - 28 December 2026 · [Review of 3C-1 and 3C-1b](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026). A from-scratch rebuild matched the accepted births on all three worlds. Corrected the 3C-2 handoff to include prior-year storms, and clarified the repeat, concentration, rate-cap, crossing and replay claims. No model or game changes.
 
 - 28 December 2026 · [3C-1b full open-water birth spots and softened contrast](docs/atmosphere/3c1-formation.md#3c-1b-results--28-december-2026). Two-level selection over **all** warm, deep, open-water tiles (`24,537 / 62,974 / 54,225` tiles — `32–36×` more than 3C-1's 20-tile cap) with softened `f_pres / f_moist / f_dyn` contrast (`4/4` unit tests). `dynamic_rate_both` dropped repeat share to `2.6% / 0.0% / 1.5%` (`113/116`, `133/133`, `133/135` distinct coords), sparse regions to `2 / 0 / 5`, exact `0.0` rebuild diffs, `0` spacing violations in years `-1..2`, and `0` crossings/safeguards. Owner accepted `dynamic_rate_both` and handed its birth cohort to `3C-2 (Codex)`. Offline only.

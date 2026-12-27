@@ -1124,6 +1124,8 @@ Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gat
 <a id="atmosphere-3c-2"></a>
 #### 3C-2 · Codex · Intensification, decay and recovery
 
+**Scored · 28 December 2026 · awaiting owner decision.** Claude Code substituted for Codex. [Results](docs/atmosphere/3c2-lifecycle.md#results--28-december-2026): the new lifecycle passed safety, cutoffs and Earth, but missed the lifetime gain on two worlds and temperate landfall on all three. Recommended for 3C-3 with the misses recorded.
+
 **Opened · 28 December 2026.** Uses the owner-accepted **3C-1b** cohort `dynamic_rate_both` (`.local/atmosphere/3c1b/handoff_3c2.csv`, years `-1..2`, all `24,537 / 62,974 / 54,225` warm, deep, open-water tiles, softened contrast; `PLANET_TARGET_RAW = 63` held per Option 2, with the ~2× global birth-rate revisit deferred until after 3C-2 restores lifetime and temperate reach).
 
 - Hold the accepted birth cohort and initial steering fixed. Separate storms that never strengthen from those that weaken rapidly after peak. Compare the current rules with gradual loss over cooler seas, shear and dry-air effects, land exposure, warm-water recovery after re-entry and bounded moist post-tropical decay. Retain land and dry cutoffs. Check the 10 m/s endpoint separately from the wind evolution.
@@ -1136,6 +1138,7 @@ Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gat
 #### 3C-3 · Claude Code · Equator crossings after the lifetime change
 
 - Revisit the [eight Earth cases](docs/atmosphere/3c/crossings.csv) after 3C-2. Distinguish unrestricted continuations, terminal samples and living cores. Report time and distance beyond the equator, peak wind after crossing, reintensification and land impacts. Check both hemispheres and generated births separately.
+- Longer lives make crossings more serious. [3C-2](docs/atmosphere/3c2-lifecycle.md#earth-corrected-clock) has 31 live Earth crossings against 7, some lasting 10 days and reaching 28–30 m/s. Generated worlds still have none. Look at poleward pace too: storms move 1.1°/day against 1.4 observed and 2.0 in 1.1.
 - Include the [3C-1b control crossing](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026) on `11-dev-earth30` (`matched_weighted_none` and `matched_weighted_both`, 1 each). Identify the storm, since no ID was saved. The accepted arm had none.
 - Trace the shared flow, wobble, drift and inertia before considering a smooth global steering correction. Preserve storm variety and avoid a hard equator wall. If crossings remain weak and rare, present the measured trade-off to the owner before changing the rule.
 - **Exit.** Compare safeguards, spread, turns, speed and headings on matched births. Carry a steering choice and either a passing crossing result or an explicit owner decision on remaining misses to 3C-4. No implied waiver.
@@ -2251,3 +2254,9 @@ For the final version. The trial build stays as it is for T3.
 - Use `.local/atmosphere/3c1b/handoff_3c2.csv` (`492` births, years `-1..2`), which replaces the `handoff_births.csv` instruction above. Report spacing conflicts from longer lifetimes and save track rows.
 - Left open on record: `11-dev` concentration (accepted by owner at `37.0%`, now `36.2%`), the control crossing (3C-3) and the deferred birth rate, which needs a base-rate change on `11-dev`.
 - Movement results were not rechecked because no tracks were saved. Documentation and local evidence only. No physics, runtime or game tests. `main` is unpushed. No open PRs or CI runs listed.
+
+**3C-2 / scored once, owner decision needed / 28 December 2026 / Claude Code (substituting for Codex)**
+- Gate clear through the 3C-1b review. Registered at `1480381` before scoring, then ran once. The control reproduced the accepted 3C-1b cohort exactly. `6/6` unit tests.
+- [Results](docs/atmosphere/3c2-lifecycle.md#results--28-december-2026): 120 h survival rose 7 / 14 / 7 points (needed 10). Temperate landfall 3.4 / 1.5 / 2.2% (needed 5%). Zero generated crossings. Earth landfall error fell from 22.5 to 18.1 points on the corrected clock.
+- Storms take twice as long as 1.1 to reach 30°. On Earth `full` matches observed reach (26% against 28%), while 1.1 overshoots (60%).
+- Open: owner acceptance, lingering weak storms, 31 live Earth crossings for 3C-3, and 7 / 5 / 7 crowded births. No retuning. Offline only, `main` unpushed.
