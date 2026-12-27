@@ -1973,3 +1973,4 @@ For the final version. The trial build stays as it is for T3.
 - Our 850 hPa wind at 5–9° blows 2–4 m/s too strongly toward the equator against ERA5. The wobble only tips the balance.
 - Withdrew the wobble fade. Proposed instead: correct that excess inside the typhoon band, sized on even years and checked on odd. Not authorized yet.
 - Saved data only. No tuning, game or regression checks.
+- Follow-up: [partly connected](docs/atmosphere/3a-limited.md#claude-review) to the southwest Pacific miss. On Earth the trades at 155–180°E are too strong both westward and equatorward. The upper-wind part of that miss is separate. Proposed round now compares north–south only with both parts.

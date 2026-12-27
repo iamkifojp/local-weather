@@ -127,6 +127,22 @@ The owner asked whether this is one region before changing global values. It is 
 
 With ERA5 winds the same band and drift would hold these storms firmly, close to how they really moved in autumn. With ours almost nothing holds them, so a small wobble decides. The wobble is the trigger, not the cause. The Earth comparison shows the bias, but does not prove how much of it applies at the two generated sites. Why those longitudes are the strongest was not traced.
 
+### Link to the southwest Pacific miss
+
+The owner asked whether this is connected to the [earlier regional error](3a-pacific-review.md). In part. The three test worlds have their own continents, so 130°E there is not Australia, and matching longitudes mean nothing by themselves. On the Earth input both errors include low-level trades that are too strong. Excess 850 hPa wind at observed storms, ours minus ERA5, m/s:
+
+| Region | Latitude | Pairs | Too far west | Too far toward equator |
+|---|---|---:|---:|---:|
+| SW Pacific, 155–180°E | 5–9° | 58 | 3.4 | 3.8 |
+| SW Pacific, 155–180°E | 12–16° | 979 | 3.7 | 1.1 |
+| Australia, 110–<155°E | 5–9° | 43 | 0.3 | 0.6 |
+| NW Pacific | 5–9° | 929 | 1.7 | 3.7 |
+| N Indian | 5–9° | 223 | 2.9 | 2.5 |
+| SW Indian | 5–9° | 283 | 1.8 | 1.0 |
+
+- The equatorward excess is broad but uneven. It is large in most basins, small beside Australia and in the SW Indian Ocean. A uniform correction could therefore harm places that are right now.
+- At 16–22°S and 155–180°E most of the earlier miss is upper wind, 8.3 m/s too far west. A low-level correction near the equator would not fix that.
+
 ### Proposed next, not authorized
 
-This replaces the earlier proposal to fade the wobble near the equator. Leave W1 alone. Test one correction inside the typhoon band that weakens the excess equatorward 850 hPa flow close to the equator, sized from the ERA5 comparison on even years and checked on odd years. It would still apply at every longitude, but it corrects a measured error. Do not alter the frozen wind or single out the two sites. Then repeat the crossing check on the worlds' own seed and at least 20 others, with separation, turn variety and Earth scores. Natural coverage, ocean effects, spacing and meetings remain open in 3A-2.
+This replaces the earlier proposal to fade the wobble near the equator. Leave W1 alone. Test one correction inside the typhoon band that weakens the excess equatorward 850 hPa flow close to the equator, sized from the ERA5 comparison on even years and checked on odd years. Compare correcting only its north–south part with correcting both parts, since the trades are also too strong westward. Report every basin, with the SW Pacific split at 155°E, and reject a version that clearly worsens Australia or the SW Indian Ocean. It would still apply at every longitude, but it corrects a measured error. Do not alter the frozen wind or single out the two sites. Then repeat the crossing check on the worlds' own seed and at least 20 others, with separation, turn variety and Earth scores. Natural coverage, ocean effects, spacing and meetings remain open in 3A-2.
