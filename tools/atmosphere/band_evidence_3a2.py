@@ -50,7 +50,7 @@ def land(grid):
     return '<path id="land" fill="#cad6c6" d="'+"".join(commands)+'"/>'
 
 
-def draw(world, grid, paths, sources, starts):
+def draw(world, grid, paths, sources, starts, out=OUT):
     colors = ["#007770", "#c64825", "#664eb2", "#1371ac", "#b37a07", "#933561"]
     ids = sorted((s for s in starts if starts[s] >= 0), key=starts.get)
     source, n = Counter(sources[s] for s in ids).most_common(1)[0]
@@ -99,7 +99,7 @@ def draw(world, grid, paths, sources, starts):
     label(34, 872, "Physical speed   /   Six-hour centres through the lifetime marker   /   Land shown where grid cells are majority land", 15)
     label(34, 898, "Top panels share a local scale. Bottom panels show the whole world. Colours repeat in the annual view.", 15)
     body.append('</svg>')
-    (OUT/(world+".svg")).write_text("\n".join(body))
+    (out/(world+".svg")).write_text("\n".join(body))
 
 
 def main():
