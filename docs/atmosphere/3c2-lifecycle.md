@@ -103,10 +103,10 @@ With trails, control → `full`. [Coupled rows](3c2/coupled.csv), [matched paths
 | Recovers at least 2 m/s after land | 9 → 10 | 0 → 4 | 1 → 4 | |
 
 - **By rule, points of 120 h survival (11-dev / earth30 / earth40):** `sea` +2 / +5 / +4, `vent` +1 / +5 / +4, `land` +3 / +6 / +2, `post` 0 / 0 / 0. `post` does almost nothing alone because few storms live long enough in moist air to change type. Its share inside `full` was not isolated.
-- **Endings.** Shear drops from 24–46% of endings to 8–16%. Land becomes the largest cause on all three worlds. Outer radius changes little.
+- **Endings.** Shear drops from 28–46% of endings to 8–16%. Land is the largest cause on 11-dev and earth40, and ties with cold water on earth30. Outer radius changes little.
 - **Wakes** change median life by 0 h and median peak wind by at most 1.1 m/s in `full`.
 - **Endpoint.** Ending at 7.5 m/s instead of 10 adds about 9–13 h to mean life and 4–8 points at 120 h, with the same wind. Requiring 12 h below 10 m/s adds under 2 h.
-- **Crowded births.** Longer lives put 7 / 5 / 7 accepted births within 13.5° of a living storm. [Listed](3c2/conflicts.csv), none dropped. Two die in a meeting within the first hour. Leaving crowded births out changes 120 h survival by at most 1 point.
+- **Crowded births.** Longer lives put 7 / 5 / 7 accepted births within 13.5° of a living storm. [Listed](3c2/conflicts.csv), none dropped. Two die in a meeting within the first hour. Leaving crowded births out changes 120 h survival by about 1 point at most.
 
 ### Why temperate coasts stay quiet
 
