@@ -903,7 +903,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 **Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial run once](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-variety"></a>
-**Variety trial · [fixed-date requirement missed](docs/atmosphere/3a-variety.md), 27 December 2026 · [stronger wobble target met, awaiting owner](docs/atmosphere/3a-wobble.md).** One round on the retained band. Commit the registration before scoring.
+**Variety trial · [fixed-date requirement missed](docs/atmosphere/3a-variety.md), 27 December 2026 · [stronger wobble target met](docs/atmosphere/3a-wobble.md), [reviewed](docs/atmosphere/3a-wobble.md#claude-review), awaiting owner.** One round on the retained band. Commit the registration before scoring.
 
 - Compare the band alone, with 2A moving systems, with the slow wobble, and with both. Same 425 births and 16 prior tails, physical speed, unchanged band weights, drift and inertia. Everything stays inside the shared band.
 - **Wobble alone.** The earlier `wobble` arm in [forcing_3a2.py](tools/atmosphere/forcing_3a2.py) also carried the static subtropical highs, which raised Earth error. Use only its changing part, with a long-term mean of zero. Its fixed 11-day cycle returns to the same phase every 11 game years, so report that repeat or register a longer one.
@@ -1897,7 +1897,7 @@ For the final version. The trial build stays as it is for T3.
 - All pooled turn and unrestricted movement checks passed. Saved-data exporter handles ineligible basins. Offline only, no game or regression checks.
 - Owner reviews the charts before further action. No second round or refit. Natural coverage, ocean, spacing and meetings stay open. 3B remains closed.
 
-**3A-2 / stronger wobble target met, awaiting owner / 27 December 2026 / Codex**
+**3A-2 / stronger wobble registered / 27 December 2026 / Codex**
 
 - Gate clear through 3A-1. Reviewed a3e9642..c6733c1. Owner approved one more trial with the fixed-date miss and natural coverage open. Ocean, spacing and meetings stay open.
 - [Registration](docs/atmosphere/3a-wobble.md) targets 4–6° after five days over years 0–2. Keep the retained band and moving systems.
@@ -1908,3 +1908,10 @@ For the final version. The trial build stays as it is for T3.
 - Registered in 8856954. [Command, chart, maps and scores](docs/atmosphere/3a-wobble.md). Median 5.71° on 954 matched comparisons versus 1.13° previously. All three worlds in range.
 - Pooled turns passed, zero crossings. More fast tracks and larger IBTrACS errors. Controls matched. Offline only, no runtime changes or regression checks.
 - Owner reviews the trade-off before adoption. No further tuning. Natural coverage, ocean, spacing and meetings remain open. 3B stays closed.
+
+**3A-2 / wobble reviewed / 27 December 2026 / Claude Code**
+
+- [Review](docs/atmosphere/3a-wobble.md#claude-review) of `66f18a4..114d5ec`. Results reproduced. Keep the wobble. Hold the moving systems, which push a few storms to the 30 m/s cap.
+- The larger Earth error is mostly one draw of the wobble repeated over three synthetic years, not a steady bias.
+- Proposed next: the wobble alone, and with limited moving systems. Not authorized yet.
+- Restored the heading of the wobble registration entry. Added `tools/atmosphere/review_wobble_3a2.py`, saved data only. No game or regression checks. Natural coverage, ocean, spacing and meetings stay open. 3B stays closed.

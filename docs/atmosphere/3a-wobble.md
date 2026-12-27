@@ -48,3 +48,52 @@ Each map pairs the retained band with the indicated wobble plus moving systems. 
 In the original sample, errors rose relative to the band in five of six basins on both splits. Only the North Atlantic improved. One three-year sample cannot establish long-term bias.
 
 Ran the registered command once. Validated seven SVGs as XML. Raw paths, repeated endpoints, slow windows, hashes and detailed scores remain in the local output directory. Offline only. No gameplay, full suite or further tuning.
+
+<a id="claude-review"></a>
+## Claude Code review · 27 December 2026
+
+**Keep the wobble. Do not adopt the moving systems it was paired with until their wind is limited.** Reviewed `66f18a4..114d5ec`, both rounds. Rerunning the registered command gave identical tracks, scores and audits. A separate calculation from the saved endpoints matched the separations. The wobble matches its registration, and the controls match the first round. Reproduce the figures below with
+
+```sh
+PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.review_wobble_3a2
+```
+
+These are diagnostics on saved data, made after the results were seen. No new tracks or tuning.
+
+### 1. Moving systems throw a few storms
+
+| Births, 425 each | Added wind above 10 m/s | Largest added | Storms above 20 m/s | Fastest |
+|---|---:|---:|---:|---:|
+| Band | 0 | 0 | 0 | 18.3 |
+| Original wobble alone | 0 | 2.5 | 0 | 17.8 |
+| Moving systems alone | 53 | 53.8 | 8 | 30.0 |
+| Regional wobble + moving | 46 | 54.5 | 6 | 30.0 |
+
+- The new wobble can add at most 2.8 m/s. The extremes come from the moving systems and were already in the first round.
+- 30 m/s is the integrator's safety cap. In 11-dev, storm 2586067549248937058 is born at 13°S already at the cap, 0.97° per hour against 0.26 for the fastest 1.1 storm there. It moves 5.8° in six hours. The band alone gives it 5.4 m/s.
+- [The added wind](../../tools/atmosphere/forcing_3a2.py) has no limit of its own. Its pressure response grows as rotation weakens toward the equator, and a typhoon close to another low takes that low's full core wind.
+- The jump check passes because it only fails above the cap. The fast-track list caught these storms, but both write-ups report counts without the size.
+
+### 2. The larger Earth error is mostly one unlucky draw
+
+The Earth test folds 30 real years onto three synthetic ones, so the same three wobble years repeat and never average out. Even and odd years share them, so their agreement is not independent confirmation. Vector error in m/s, even / odd, with moving systems included:
+
+| Case | Original and bend mean | NW Pacific ≥64 kt |
+|---|---:|---:|
+| Band | 2.088 / 2.104 | 0.801 / 0.870 |
+| Trial, seed 0 | 2.196 / 2.299 | 1.011 / 1.091 |
+| Mean of 40 seeds, three years | 2.121 / 2.150 | 0.897 / 0.942 |
+| Mean of 40 seeds, thirty years | 2.067 / 2.128 | 0.826 / 0.902 |
+
+Seed 0 was among the worst. With 30 separate wobble years the average change is −0.02 to +0.03 m/s. This is not a reason to weaken the wobble.
+
+### 3. How far to trust 5.71°
+
+- The three development worlds share a seed and therefore one wobble. Their agreement counts once.
+- Summing the wobble along saved band paths estimates 5.11° for the wobble alone, and 4.19–5.39° across 40 other seeds. The target looks robust to the seed, and may not need the moving systems. This is an estimate, not a track run.
+- Natural pairs 0–2 days apart reach 7.99° against 4.22° in 1.1, but 3.74° against 4.11° at 2–5 days. With 11 and 14 pairs, neither shows the wobble is too strong or too weak.
+- The [plan](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2) describes a wobble that shifts the subtropical highs. This one is a set of broad waves unrelated to the highs. It was registered that way and does the job more simply.
+
+### Proposed next, not authorized
+
+One round at the same wobble strength: the wobble alone, and the wobble with moving systems whose added wind is limited by a rule registered beforehand. Prefer the wobble alone if it stays within 4–6° and the limited systems add little. Score Earth over 30 separate wobble years and several seeds. Ocean effects, spacing, meetings and the 20-storm natural comparison remain open in 3A-2.
