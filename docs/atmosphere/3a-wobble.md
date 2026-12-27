@@ -52,7 +52,7 @@ Ran the registered command once. Validated seven SVGs as XML. Raw paths, repeate
 <a id="claude-review"></a>
 ## Claude Code review · 27 December 2026
 
-**Keep the wobble. Do not adopt the moving systems it was paired with until their wind is limited.** Reviewed `66f18a4..114d5ec`, both rounds. Rerunning the registered command gave identical tracks, scores and audits. A separate calculation from the saved endpoints matched the separations. The wobble matches its registration, and the controls match the first round. Reproduce the figures below with
+**Keep the wobble. Do not adopt the moving systems it was paired with until their wind is limited.** Reviewed `66f18a4..114d5ec`, both rounds. Rerunning both registered commands gave identical tracks, scores and audits. A separate calculation from the saved endpoints matched the separations. The wobble matches its registration, and the controls match the first round. Reproduce the figures below with
 
 ```sh
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.review_wobble_3a2
@@ -70,8 +70,9 @@ These are diagnostics on saved data, made after the results were seen. No new tr
 | Regional wobble + moving | 46 | 54.5 | 6 | 30.0 |
 
 - The new wobble can add at most 2.8 m/s. The extremes come from the moving systems and were already in the first round.
-- 30 m/s is the integrator's safety cap. In 11-dev, storm 2586067549248937058 is born at 13°S already at the cap, 0.97° per hour against 0.26 for the fastest 1.1 storm there. It moves 5.8° in six hours. The band alone gives it 5.4 m/s.
-- [The added wind](../../tools/atmosphere/forcing_3a2.py) has no limit of its own. Its pressure response grows as rotation weakens toward the equator, and a typhoon close to another low takes that low's full core wind.
+- 30 m/s is the integrator's safety cap. In 11-dev, storm 2586067549248937058 is born at 13°S already at the cap, 0.97° per hour against 0.26 for the fastest 1.1 storm there. It moves 5.8° in six hours. The band alone gives it 5.4 m/s. It forms in year 1, so the year-zero maps do not show it.
+- [The added wind](../../tools/atmosphere/forcing_3a2.py) has no limit of its own. In all eight cases checked with 19 m/s or more, the storm sat 0.2–0.5 of the way out from the centre of a deep moving low, near its strongest winds. Weak rotation near the equator amplifies it further. The worst case is at 5°S. A real pair of storms would circle or merge, which belongs with the open meetings work.
+- The new wobble adds milder speeding of its own. Flagged births rise from 53 to 61 over the old combined variant, and births above 0.3° per hour from 13 to 17. Those above 0.5° stay at 8.
 - The jump check passes because it only fails above the cap. The fast-track list caught these storms, but both write-ups report counts without the size.
 
 ### 2. The larger Earth error is mostly one unlucky draw
@@ -91,7 +92,7 @@ Seed 0 was among the worst. With 30 separate wobble years the average change is 
 
 - The three development worlds share a seed and therefore one wobble. Their agreement counts once.
 - Summing the wobble along saved band paths estimates 5.11° for the wobble alone, and 4.19–5.39° across 40 other seeds. The target looks robust to the seed, and may not need the moving systems. This is an estimate, not a track run.
-- Natural pairs 0–2 days apart reach 7.99° against 4.22° in 1.1, but 3.74° against 4.11° at 2–5 days. With 11 and 14 pairs, neither shows the wobble is too strong or too weak.
+- Natural pairs spread nearly twice as far as 1.1 in three of four date groups: 7.99° against 4.22° (11 pairs), 7.49° against 3.82° (36) and 7.99° against 4.78° (53). The 2–5 day group gives 3.74° against 4.11° (14). The target only covered identical dates, so whether this is too much is for the owner to judge on the maps.
 - The [plan](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2) describes a wobble that shifts the subtropical highs. This one is a set of broad waves unrelated to the highs. It was registered that way and does the job more simply.
 
 ### Proposed next, not authorized
