@@ -900,6 +900,8 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
+**Active · 28 December 2026.** [Calendar and ocean registration](docs/atmosphere/3a-calendar.md). Scope is reference_3a, calendar_3a2.py, offline evidence, plan and changelog. Stop for owner before 3B.
+
 **Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial run once](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-variety"></a>
