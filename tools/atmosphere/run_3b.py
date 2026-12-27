@@ -15,11 +15,11 @@ from xml.etree import ElementTree
 import numpy as np
 
 from . import calendar_3a2 as cal3
-from . import review_3a2 as rev
+from .review_3a2 import gap
 from . import run_3a as a
 from . import structure_3b as s3b
 from . import tracks_3a2 as t
-from .trades_3a2 import OWN, SEEDS, Trade
+from .trades_3a2 import OWN, SEEDS, Trade, rev
 
 OUT = Path(".local/atmosphere/3b")
 DOC = Path("docs/atmosphere/3b")
@@ -149,8 +149,11 @@ def _inspect_coupled(world: str, seed: int, sid: str, rows: list[dict], fastest:
     live_cross = any(r["lat"] * start_lat < 0 for r in act)
     reversals = [i for i, (p, q) in enumerate(pairwise(act[:-1])) if p["u"] * q["u"] < 0]
     osc = any(k - i < 4 for i, k in zip(reversals, reversals[2:]))
-    invalid = any(not isfinite(r[k]) for r in act for k in ("lon", "lat", "u", "v", "v_max", "r_outer"))
-    land_gain = any(p["land"] == 1.0 and q["v_max"] > p["v_max"] + 1e-9 for p, q in pairwise(act))
+    invalid = any(not isfinite(r[k]) for r in act for k in ("lon", "lat", "u", "v", "strength"))
+    land_gain = any(
+        p.get("land", 0.0) == 1.0 and q.get("v_max", q["strength"] * 50.0) > p.get("v_max", p["strength"] * 50.0) + 1e-9
+        for p, q in pairwise(act)
+    )
     peak_speed = max(hypot(r["u"], r["v"]) for r in act)
     turn = next((abs(q["belt"]) for p, q in pairwise(act[:-1]) if p["u"] < 0 <= q["u"]), "")
     west48 = ((act[8]["lon"] - act[0]["lon"] + 180.0) % 360.0 - 180.0) < 0 if len(act) > 8 else None
@@ -160,7 +163,8 @@ def _inspect_coupled(world: str, seed: int, sid: str, rows: list[dict], fastest:
         hours=6 * last, end=act[-1]["reason"], alive120=last >= 20,
         turn=turn, crossing=crossing, live_cross=live_cross, osc=osc, invalid=invalid,
         land_gain=land_gain, peak_speed=peak_speed, west48=west48, fast=fast,
-        max_vmax=max(r["v_max"] for r in act), max_router=max(r["r_outer"] for r in act),
+        max_vmax=max(r.get("v_max", r["strength"] * 50.0) for r in act),
+        max_router=max(r.get("r_outer", 0.0) for r in act),
     )
 
 
@@ -237,7 +241,7 @@ def _run_coupled(envs: dict[str, s3b.WorldEnvironment], warm_all: dict[str, dict
                         ends[rep_yr] = (rows[20]["lon"], rows[20]["lat"])
                 if len(ends) == 3:
                     for i, j in combinations(range(3), 2):
-                        sep_vals.append(rev.gap(ends[i], ends[j]))
+                        sep_vals.append(gap(ends[i], ends[j]))
         turns = _turn_summary(audits, seed)
         turn_rows.extend(turns)
         pooled = [r for r in turns if r["hemisphere"] == "all"]

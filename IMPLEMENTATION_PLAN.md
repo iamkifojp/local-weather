@@ -1059,7 +1059,7 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 <a id="atmosphere-3b"></a>
 #### 3B · Antigravity · How do size and intensity evolve separately?
 
-**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result.
+**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result. **3B-1 scored once, awaiting owner review before 3B-2:** [structure, ablations, and coupled steering replay](docs/atmosphere/3b-structure.md#results--28-december-2026).
 
 **Carried in from 3A-2.**
 
@@ -2150,3 +2150,9 @@ For the final version. The trial build stays as it is for T3.
 - Traced `T2+UV`'s 82 live crossings to removed poleward thermal upper `v` (`2.2–3.6 m/s`) flipping `pole_v(band + drift)` equatorward on 7/9 crossing births (`79/82`); recorded as a check requirement for the world value checker.
 - Verified `15/15` hashes, `alpha=0` separation (`≤4.26e−14 hPa`), `tropics_3a2 --check` (`21×2,582` rows exact), CSV tables, and SVG structure (no rasterizer installed).
 - Owner approved splitting 3B into **3B-1** (structure + ablations + coupled steering) followed by **3B-2** (storm trail). Registering 3B-1 next.
+
+**3B-1 / scored once, awaiting owner review before 3B-2 / 28 December 2026 / Antigravity**
+- Registered at `a803c3e` and scored once (`128.3 s`, `10/10` hashes, `6/6` pure unit tests in `tools.atmosphere.test_3b`, cold reverse replay and `±180°` seam `< 1e−8`, `3/3` SVGs XML-valid). Two minor runner-only fixes in `tools/atmosphere/run_3b.py` (no physics changes).
+- Settled world seed passed `4/4` marks (`0` crossings, `0` safeguards, `11.64 m/s` peak, `3/3` variety). Fixed 21 seeds: `0` crossings, `0` invalid/land-gain, max `12.27 m/s`, separation `4.10–5.58°`, `62/63` variety checks; `17/21` seeds passed every check (`11-dev` seeds 3/6/12 had 1 benign `0.01 m/s` `u`-grazing `osc` flag each; seed 15 spread `5.50°` vs `6.0°`).
+- Independent size/intensity verified (`corr = 0.391` vs `0.999` control); all 4 canonical classes appeared naturally (`177/15/218/73`) with `54` broad storms spanning `ΔP 7.6–94.6 hPa`. [Full results](docs/atmosphere/3b-structure.md#results--28-december-2026).
+- Stop for owner approval to accept 3B-1 (with the 4 `11-dev` fixed-seed flags noted) before registering **3B-2 (storm trail)**. Offline only, `main` is unpushed.

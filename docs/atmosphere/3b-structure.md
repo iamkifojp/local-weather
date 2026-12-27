@@ -103,3 +103,56 @@ ac06bc4015063b880cfe8c3cd07f6fdbe43acbd58d07e5e392a37b178e868b81  .local/atmosph
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m unittest -v tools.atmosphere.test_3b
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.run_3b
 ```
+
+## Results · 28 December 2026
+
+**Scored once (`128.3 s`) — no retuning applied.** All `10/10` pinned input SHA-256 hashes matched, `6/6` pure unit tests in [test_3b.py](../../tools/atmosphere/test_3b.py) passed, cold reverse replay and `±180°` seam (`< 1e−8`) passed, and all three SVGs parsed cleanly as XML (*XML-verified only; no SVG rasterizer installed in sandbox*).
+
+- **Two minor runner-only fixes applied before the successful run** (zero physics changes): corrected `rev.reference_speed` / `gap` import and added a `strength * 50.0` fallback for `cal3.clipped` meeting rows in [run_3b.py](../../tools/atmosphere/run_3b.py).
+
+### Coupled steering marks
+
+- **Settled world seed (`OWN = -1401110502`, years −1..2): 4/4 passed** — `0` equator crossings, `0` safeguard flags, peak speed `11.64 m/s` (`< 30 m/s`), `3/3` worlds passed pooled variety.
+- **Fixed 21 seeds (`483` warm `2C ≥ 26 °C` births/seed):**
+  - **0 equator crossings** (0 live, 0 post-expiry) across all 21 seeds.
+  - **0 invalid steps**, **0 all-land intensity gains**, max speed **`12.27 m/s`**.
+  - **Median day-5 separation:** `4.10–5.58°` (all 21 seeds pass `≥ 4.0°`).
+  - **Pooled variety:** `62/63` world-seed checks passed (`11-dev` seed 17 cleared `6°` at `6.88°`).
+  - **Overall `fixed_21seeds_all_passed`: `17/21` (`False`).** Four `11-dev` flags recorded below for owner review before **3B-2**.
+- **`west48` (report only, not a pass mark):** `11-dev` `35.3%` (`n=133`), `11-dev-earth30` `51.2%` (`n=125`), `11-dev-earth40` `48.8%` (`n=123`).
+
+### Recorded misses on 4 fixed seeds (all in `11-dev`)
+
+- **Seeds 3, 6, 12 (`osc = True`, 1 storm each):** `3348542919842629896` (`8.65°S`), `10882102599583244103` (`9.91°S`), `5576005168054346626` (`15.55°S`). Each moved smoothly poleward (`v = −2.0` to `−5.7 m/s`) while grazing `u ≈ 0.00 ± 0.02 m/s` at the recurvature apex — benign `0.01 m/s` sign-grazing, not zigzagging.
+- **Seed 15 (`variety_ok = False`):** `11-dev` pooled belt turn spread `5.50°` vs `6.0°` (`fraction = 0.404`, `52` five-day storms).
+
+### Storm classes and broad-storm pressure spread
+
+All 4 canonical classes appeared naturally on the 483 warm births ([classes.csv](3b/classes.csv)): `compact_moderate` (`177`), `compact_intense` (`15`), `broad_moderate` (`218`), `broad_intense` (`73`). `54` broad storms reached `r_outer ≥ 6.0°`, spanning from `11-dev-earth30` `4830891110552679740` (`6.00°`, `14.0 m/s`, `ΔP 7.6 hPa`) to `11-dev` `17197591615324581251` (`7.05°`, `67.8 m/s`, `ΔP 94.6 hPa`).
+
+### Ablations (matched paths, `n = 483` warm births)
+
+From [ablations.csv](3b/ablations.csv). `full` achieves `vmax_router_corr = 0.391` versus `0.999` for `intensity_only`.
+
+| Config | Peak `V_max` (m/s) | `ΔV_max` | Peak `r_outer` (°) | `Δr_outer` | Peak `ΔP` (hPa) | `corr(V, R)` |
+|---|---:|---:|---:|---:|---:|---:|
+| `full` | 27.32 | 0.00 | 4.98 | 0.00 | 21.32 | 0.391 |
+| `intensity_only` | 27.32 | 0.00 | 4.56 | −0.43 | 21.93 | 0.999 |
+| `no_warmth` | 25.61 | −1.71 | 5.22 | +0.24 | 18.70 | 0.108 |
+| `no_moisture` | 28.63 | +1.31 | 4.99 | +0.01 | 22.91 | 0.321 |
+| `no_shear` | 37.60 | +10.28 | 5.16 | +0.18 | 37.64 | 0.607 |
+| `no_land` | 27.96 | +0.64 | 5.64 | +0.66 | 23.96 | 0.500 |
+| `no_inflow` | 27.32 | 0.00 | 4.99 | +0.01 | 21.30 | 0.384 |
+| `no_pressure` | 27.32 | 0.00 | 5.00 | +0.02 | 21.01 | 0.313 |
+| `no_latitude` | 27.32 | 0.00 | 4.66 | −0.33 | 21.11 | 0.312 |
+| `no_age` | 27.32 | 0.00 | 4.70 | −0.29 | 21.15 | 0.233 |
+| `no_frontal` | 27.32 | 0.00 | 4.98 | 0.00 | 21.32 | 0.389 |
+
+Per-storm `mean|Δr_step_max| / max` for signed/localized size factors: `no_pressure` `0.317° / 1.349°` (`434/483 ≥ 0.1°`), `no_latitude` `0.480° / 1.927°` (`369/483`), `no_age` `0.398° / 1.327°` (`363/483`), `no_frontal` `0.008° / 0.483°` (`12/483 ≥ 0.1°`; `42/483` encountered a 2A low with `front_interact > 0.1`), and `no_inflow` `0.031° / 0.138°` (`4/483 ≥ 0.1°` — modest because `6°`-smoothed 850 hPa gradients on the 2.5° grid are weak).
+
+### Published figures & tables
+
+- Figures: [canonical.svg](3b/canonical.svg) · [lifecycle.svg](3b/lifecycle.svg) · [crossings.svg](3b/crossings.svg)
+- Tables: [ablations.csv](3b/ablations.csv) · [classes.csv](3b/classes.csv) · [coupled_marks.csv](3b/coupled_marks.csv) · [coupled_seeds.csv](3b/coupled_seeds.csv) · [coupled_turns.csv](3b/coupled_turns.csv) · [west48.csv](3b/west48.csv)
+
+Stopped for owner decision on accepting 3B-1 (with the 4 `11-dev` fixed-seed flags noted) before registering **3B-2 (storm trail)**.

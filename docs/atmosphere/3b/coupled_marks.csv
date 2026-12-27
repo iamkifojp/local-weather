@@ -1,0 +1,7 @@
+check,value,passed
+settled_crossings_zero,0,True
+settled_safeguards_zero,0,True
+settled_peak_below_30,11.637456805574697,True
+settled_pooled_variety,3,True
+fixed_21seeds_all_passed,17,False
+fixed_min_sep_ge_4,4.095898038803638,True

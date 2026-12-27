@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [3B-1 offline storm structure, ablations, and coupled steering](docs/atmosphere/3b-structure.md#results--28-december-2026). Unified `2C` water source (`483` warm births/seed), independent intensity and outer circulation size (`corr = 0.391` vs `0.999` control), tapered Holland + gradient-wind `ΔP` profile, pure exposure sampler, and 21-seed coupled replay. Zero crossings and zero invalid/land-gain steps across all 21 seeds; settled world seed passed `4/4` marks; `17/21` fixed seeds passed all marks (4 minor `11-dev` flags recorded). Awaiting owner approval before **3B-2 (storm trail)**. No game changes.
+
 - 28 December 2026 · [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) for offline typhoon steering. Neither strength passed. The mild one left too many storms moving east, the strong one sent them west but over the equator on every seed and worsened Earth motion. The current band stays. Owner chose a smooth, always-on world value checker over further tuning, accepted the 3A-2 calendar maps and eastward storms, and opened 3B. Antigravity review confirmed the negative result and traced `T2+UV` crossings to removed poleward thermal `v`. No game changes.
 
 - 28 December 2026 · [3A-2 offline calendar and maps](docs/atmosphere/3a-calendar.md). Compared 20 natural births per world, seasonal and 2C water, spacing and meetings. UV + 2C kept 378 storms, with 22 meeting deaths and no equator crossings. All three worlds passed pooled turns and reverse replay. Owner map review pending. No game changes.
