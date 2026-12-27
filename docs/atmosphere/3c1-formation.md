@@ -200,3 +200,5 @@ Replace the 3C-1 handoff cohort with **3C-1b `dynamic_rate_both`** (`.local/atmo
 
 - Tables: [summary.csv](3c1b/summary.csv) · [cohorts.csv](3c1b/cohorts.csv) · [regions.csv](3c1b/regions.csv) · [sparse.csv](3c1b/sparse.csv) · [rejections.csv](3c1b/rejections.csv) · [replay_checks.csv](3c1b/replay_checks.csv)
 - Maps: [births_map.png](3c1b/births_map.png) · [region_zoom.png](3c1b/region_zoom.png)
+
+**Owner decision · 28 December 2026.** Confirmed **3C-1b `dynamic_rate_both`** (all `24,537 / 62,974 / 54,225` warm, deep, open-water tiles, softened contrast, `PLANET_TARGET_RAW = 63` held per Option 2 with ~2× rate revisit deferred until after 3C-2) replaces 3C-1 as the accepted cohort handed to **3C-2 (Codex)** via `.local/atmosphere/3c1b/handoff_births.csv`.
