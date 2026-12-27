@@ -10,6 +10,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · Reviewed 3A-1 and [agreed with conditions](docs/atmosphere/3a-steering.md#claude-review). Results reproduced exactly. Fixed 1/4 and 3/8 tie overall but suit different basins. Offline only.
+
 - 27 December 2026 · Added the [3A-1 offline typhoon reference, motion scores and maps](docs/atmosphere/3a-steering.md). Fixed 3/8 led on both year splits. .NET 10 Release built cleanly, reverse rebuild and longitude checks passed. No runtime changes. Owner review precedes track experiments.
 
 - 27 December 2026 · Restored the original `fronts` cloud replay and pre-CLEAN array fallback. Verified layer selection on synthetic inputs without rescoring Gate B.

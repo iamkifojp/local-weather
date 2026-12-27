@@ -844,6 +844,8 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 
 **Scored · 27 December 2026 · awaiting owner.** [Registration, scorecards and maps](docs/atmosphere/3a-steering.md). Recommend fixed 3/8, 1/4 and 5/12. Regional misses remain. Stop before tracks.
 
+**Reviewed · 27 December 2026 · Claude Code.** [Agree with conditions](docs/atmosphere/3a-steering.md#claude-review). Scores reproduced. 1/4 and 3/8 tie overall but win in different basins. The three conditions for 3A-2 await the owner.
+
 **1.1 reference.** Port the spacing, meeting, depth, open-sea and formation-rate rules from the private calendar in [TileTyphoons](src/Game/TileTyphoons.cs) into the offline harness, calling the unchanged [TyphoonSchedule](src/Climate/TyphoonSchedule.cs). The old `.local/11g-typhoon/replay` is a starting point and lacks those rules. Check any Python copy against the C# harness on the same inputs with exact IDs, stages and ticks and continuous values within 1e-6. The saved exports are rounded, so do not claim parity with a live game. Record 1.1 travel speeds by latitude and the spread of its tracks.
 
 <a id="typhoon-band"></a>
@@ -1776,3 +1778,10 @@ For the final version. The trial build stays as it is for T3.
 - Added tools/atmosphere/reference_3a and run_3a.py. [Commands, checks, interpolation fix and outputs](docs/atmosphere/3a-steering.md). .NET 10 Release clean, cold reverse and seam checks passed. 425 births and 40,745 observed pairs. No gameplay or live parity checks.
 - Fixed 3/8 led at 2.15/2.27 m/s even/odd. Keep 1/4 and 5/12 alongside it. Atlantic speed and Pacific and Indian headings need work. No retuning.
 - Stop for owner. If approved, fresh Codex session reviews this diff and registers 3A-2 before track code.
+
+**3A-1 review / agree with conditions, awaiting owner / 27 December 2026 / Claude Code**
+
+- Reviewed `4e9ba69..49ab35c`. Added `tools/atmosphere/review_3a.py` and the [review](docs/atmosphere/3a-steering.md#claude-review). No code defect, no changes to Codex's results or the 3A-2 plan text.
+- Reran 3A-1 into a temporary folder, all CSVs and maps identical. Harness build 0 warnings/errors. Separately recomputed pairs and fixed-band scores, and checked the belt and season formulas. Wind sampling was not independently checked. No game, runtime or regression checks.
+- Open for the owner, as conditions on 3A-2: judge corrections by basin at both 1/4 and 3/8, cross weights with drift, and score storm motion at 20–35°, where the bend happens.
+- Next: after the owner decides, a fresh Codex session registers 3A-2 with the accepted conditions, commits that registration, then starts track code. `main` is unpushed.

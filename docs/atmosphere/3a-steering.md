@@ -88,3 +88,63 @@ N Atlantic MAM and NE Pacific DJF also lack eligible groups. Australia JJA has o
 | earth40 | 125 | .402 | 147 | .139 | 2.6 / 9.0 / 17.9 |
 
 Cold reverse rebuild and seam checks passed. Sixteen prior survivors and sixteen following tails. Maximum belt residual 0.037°, no flags. The .NET 10 Release build was clean. The first interpolation call passed both vector components to a scalar reader and stopped before motion scoring. Resumed with per-component sampling, keeping completed control and wind rows. Control took about 1.7 s by file timestamps. Resumed scoring and seasonal maps took 5.53 s. The motion map was drawn from saved aggregates. No retuning, runtime build, game runs, regression scenarios or future-stage checks.
+
+<a id="claude-review"></a>
+## Claude Code review · 27 December 2026
+
+**Agree with conditions: carry fixed 3/8, 1/4 and 5/12, but do not treat 3/8 as the leader.** Reviewed `4e9ba69..49ab35c`. No code defect found. The conditions below belong in the 3A-2 registration, for the owner to decide.
+
+**Confirmed.** All CSVs and maps reproduced byte for byte in a temporary folder. Separate code rebuilt the 40,745 storm pairs from IBTrACS and recomputed the fixed-band scores from the saved sampled winds. It did not check the wind sampling itself. The calendar port matches the game code, its belt formula matches the exported belts on all 590,492 tiles of each world within 0.002° (export rounding), and its season formula matches RimWorld's. The registered rules do give these three weights.
+
+Reproduce the tables below with the same Python environment:
+
+```sh
+PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.review_3a
+```
+
+These are review diagnostics made after both year splits were seen, not registered evidence.
+
+### 1. The near tie hides a large basin trade-off
+
+Resampling whole storms, the overall gap between 1/4 and 3/8 could go either way (−0.05 to +0.08 m/s even, −0.02 to +0.12 odd). Within each basin the winner is clear in both splits. Vector error, m/s, even / odd:
+
+| Basin | 1/4 | 3/8 | Better |
+|---|---:|---:|---|
+| NW Pacific | 1.52 / 1.68 | 2.36 / 2.50 | 1/4 |
+| N Atlantic | 2.71 / 2.42 | 3.42 / 3.14 | 1/4 |
+| NE Pacific | 2.36 / 2.25 | 2.21 / 2.11 | 3/8, slightly |
+| N Indian | 2.09 / 2.69 | 1.73 / 2.26 | 3/8 |
+| SW Indian | 2.12 / 2.37 | 1.68 / 1.82 | 3/8 |
+| Australia / SW Pacific | 2.18 / 2.55 | 1.52 / 1.82 | 3/8 |
+
+**The miss table above covers 3/8 only, so its NW Pacific summer and autumn misses are not general.** Error in m/s and heading, even / odd:
+
+| NW Pacific | 1/4 | 3/8 |
+|---|---:|---:|
+| Summer | 1.03, 9° / 1.39, 11° | 2.00, 19° / 2.36, 22° |
+| Autumn | 1.61, 10° / 1.62, 10° | 2.71, 50° / 2.76, 53° |
+
+In autumn north of 15°, 3/8 already moves storms of 34 kt and over slowly east, while the observed averages still head west at 2.0–2.5 m/s. With ERA5 winds the NW Pacific slightly prefers 3/8, so the fault is our 250 hPa wind entering through the weight. In exchange, 1/4 flags more seasons overall (12 / 15 against 11 / 13), mostly in the Indian Ocean and Australia.
+
+**For 3A-2:** list the misses for each carried weight, and judge every correction by basin at both 1/4 and 3/8. A correction that repairs the upper wind in the NW Pacific would remove most of this trade-off.
+
+### 2. Weight and drift must be tested together
+
+Equal-basin error in m/s, even / odd:
+
+| Common drift | 1/4 | 3/8 | 5/12 |
+|---|---:|---:|---:|
+| None | 2.86 / 2.99 | 2.96 / 3.03 | 3.06 / 3.12 |
+| 1 m/s, registered | 2.16 / 2.33 | 2.15 / 2.27 | 2.24 / 2.34 |
+| 2 m/s | 1.76 / 1.90 | 1.59 / 1.74 | 1.66 / 1.79 |
+
+At 2 m/s, 3/8 leads clearly and its flagged seasons fall from 11 / 13 to 4 / 7. Much of the reported slowness is therefore the size of the drift. The plan tests each correction alone first. **For 3A-2:** cross the three weights with drifts of 0, 1 and 2 m/s before adding other corrections.
+
+### 3. The bend was not scored
+
+The storm boxes stop at 20–25° latitude, but 1.1 storms turn near 29° and the owner's question is about the turn. The [plan](../../IMPLEMENTATION_PLAN.md#atmosphere-3a) Claude Code wrote chose those boxes, so this is not an execution fault. **For 3A-2:** register a check of average storm motion at 20–35° before relying on any weight there. It needs no download.
+
+### Minor
+
+- Registration and results share one commit, so Git cannot show that the rules came first. Commit the 3A-2 registration separately before scoring.
+- The generated-world maps show 1/8 and 5/12, not 1/4 or 3/8. At 5/12 much of the area poleward of about 20–30° exceeds 12 m/s. Map the carried weights in 3A-2 and watch for storms racing away.
