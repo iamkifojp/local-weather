@@ -161,3 +161,45 @@ Both marks were missed, so nothing carries forward without a decision.
 Earth closeness is not a reason to accept the miss. Generated worlds are judged on believable behaviour, including stormy temperate coasts.
 
 Limits: years 0–2 on three worlds sharing one seed. Temperate landfalls are 4, 2 and 3 storms, so those shares are rough. 1.1 has its own births and no wind calibration. The 1.1 rows omit a final sample, which shortens lives by about 3 h. Raw tracks, including row-level winds and losses, are in `.local/atmosphere/3c2/`. Manifest SHA-256 `62d72d3b86e948632dc30f487cfad7c27f679d8157c30091d0398a4f0c565ab9`. Follow-up scripts and outputs are in its `review/` folder. Raising the ceiling over 1.1 from 10 to 20 points before scoring did not change any mark (+2.4 / −7.9 / −16.2). No other tool has reviewed this stage. No game, save or runtime code changed and no game tests ran.
+
+## Owner decisions and diagnosis · 28 December 2026
+
+**Decided by the owner**
+- Missing coasts is fine. The 5% landfall mark beyond 30° no longer applies to later rounds.
+- A birth too close to a living storm is cancelled. The birth rate is raised so enough storms remain.
+
+**Question.** Do storms fail before 30° because conditions are too harsh, losses too strict, or movement too slow? Answered by replaying the saved paths. These are what-ifs, not candidate rules.
+
+Conditions over sea at every saved position, all three worlds, against observed Earth tracks sampled in the same way:
+
+| Latitude | Sea, °C: worlds / Earth | Wind shear, m/s: worlds / Earth |
+|---|---:|---:|
+| 20–25° | 23.8–24.8 / 26.4 | 24 / 13 |
+| 25–30° | 21.9–22.3 / 27.1 | 29 / 17 |
+
+Real storms favour kinder places and seasons, so part of this gap is selection.
+
+Share still alive past 30°, on the same paths:
+
+| What if | 11-dev | earth30 | earth40 |
+|---|---:|---:|---:|
+| As run | 9% | 21% | 19% |
+| Ocean losses halved | 11% | 22% | 20% |
+| Movement 1.5× faster | 11% | 21% | 20% |
+| Movement 2× faster | 13% | 22% | 20% |
+| Shear halved, sea +2 °C | 18% | 27% | 23% |
+| No land | 18% | 23% | 24% |
+| Shear halved, sea +2 °C, no land | 60% | 53% | 59% |
+
+- **Conditions: yes.** Past 20° the wind a storm can sustain drops to 4–7 m/s at the median, and to about zero past 25°.
+- **Growth is too weak.** From observed 25–40 m/s winds at 10–15°, our rules lose 2.7 m/s in a day where real storms gained 7.1. Water at 26 °C supports only 20 m/s before moisture and shear.
+- **Loss strength: mostly no.** At 20–40°, daily loss for 25–40 m/s storms is within 0.4 m/s of observed. Losses above 40 m/s are weaker than observed.
+- **Slow movement: a small part alone.** Slowness does not drain the storm directly. It keeps it longer in poor water.
+- **Land and direction matter too.** 75 / 50 / 66 storms cross land and never pass 30°. Our storms drift east from about 15°, while observed storms move west until about 25°. Poleward speed at 20–30° is 2.0–2.2 m/s against 2.6–3.1 observed.
+- **Weak lingerers are rare:** 1 / 1 / 3 storms under 20 m/s last 7 days or more.
+
+**Observed storms past 30°**, winds of 20 kt or more, all starts: 31% overall, N Atlantic 57%, NW Pacific 38%, SW Indian 32%, SW Pacific 28%, Australia 9%, NE Pacific 5%, N Indian 0%.
+
+Scripts and outputs are in `.local/atmosphere/3c2/review/` (`severity`, `combine`, `earthmove`, `basin30`).
+
+**Proposed next round, 3C-2b, not started.** Raise the wind that warm water supports and soften its shear penalty, keep the loss rates, cancel crowded births with a higher base rate and cap, and replace the landfall mark with a share alive past 30°. Early eastward drift and slow poleward movement go to 3C-3.
