@@ -940,7 +940,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 3. **Claude Code.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#claude-review). Results reproduced, no code defect. UV raises winter NW Pacific typhoon error by about 0.5 m/s, which the full-year gate hides. Smooth its jump at the equator before any game use.
 
 <a id="atmosphere-3a-2-tropics"></a>
-**Tropical temperature trial · owner approved one round for Codex, 28 December 2026.** Runs before 3B. On generated worlds 133 of 281 five-day storms never move west. The [wind check](docs/atmosphere/3a-tropics.md) traces this to Planetsmith's tropics, which cool 6°C from the equator to 15–20° where Earth's cool about 1°C. Air above the real tropics stays nearly even in temperature. Our model lets it copy too much of the surface slope. Commit the registration before scoring.
+**Tropical temperature trial · owner approved one round for Codex, 28 December 2026 · [registered](docs/atmosphere/3a-tropics-trial.md), run by Claude Code at the owner's request.** Runs before 3B. On generated worlds 133 of 281 five-day storms never move west. The [wind check](docs/atmosphere/3a-tropics.md) traces this to Planetsmith's tropics, which cool 6°C from the equator to 15–20° where Earth's cool about 1°C. Air above the real tropics stays nearly even in temperature. Our model lets it copy too much of the surface slope. Commit the registration before scoring.
 
 **The change.** Inside the typhoon band only, reduce the wind that comes from the average temperature slope between latitudes. Keep east–west temperature contrasts, so coasts and monsoons still steer storms. Planet temperatures, everyday weather and the frozen winds stay unchanged.
 
