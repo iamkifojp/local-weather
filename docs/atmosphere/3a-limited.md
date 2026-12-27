@@ -100,6 +100,33 @@ PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m 
 - 1.5× and 2× cross on the trial seed as well, so 1× remains the strongest usable setting with this fade.
 - Odd-year Earth error rises 0.047 m/s against a limit of 0.05. It passes narrowly.
 
+### Where the crossing storms are born
+
+The owner asked whether this is one region before changing global values. It is two places, in one season. The three living W1 crossings are two births, one of them crossing in two different years. Every birth that crossed at any strength or seed tried here comes from this list:
+
+| Birth | World | Day of year | Poleward push at birth, m/s |
+|---|---|---:|---:|
+| 174.5°E, 5.9°N | earth40 | 34 | 0.35 |
+| 175°W, 7.8°N | earth30 | 38 | 0.37 |
+| 130°E, 6.3°S | earth30 | 12 | 0.66 |
+| 165°W, 8.5°N | earth30 | 41 | 0.89 |
+| 174°W, 7.8°N | earth40 | 38 | 1.03 |
+
+- The push is the seasonal band plus drift, before any wobble. These five are the weakest of all 425 births. The sixth has 1.57.
+- Three sites lie together near the date line in the north. The other is near 130°E in the south. All five births fall in local autumn. The 130°E site's other five births fall in other weeks and start with 2.2–3.2 m/s.
+- There the 850 hPa wind blows 3.4–8.2 m/s toward the equator, and only the upper wind and drift oppose it.
+
+**Our lower wind is too strong toward the equator.** At observed storms 5–9° from the equator, poleward means in m/s:
+
+| Local season | Pairs | 850 hPa, ours / ERA5 | Band + drift, ours / ERA5 | Observed motion |
+|---|---:|---:|---:|---:|
+| Spring | 465 | −3.85 / −0.86 | 1.04 / 2.16 | 1.41 |
+| Summer | 242 | −1.87 / 0.32 | 0.50 / 1.27 | 1.42 |
+| Autumn | 394 | −2.52 / −0.11 | 0.05 / 1.36 | 1.41 |
+| Winter | 463 | −5.62 / −1.95 | 0.06 / 1.96 | 0.99 |
+
+With ERA5 winds the same band and drift would hold these storms firmly, close to how they really moved in autumn. With ours almost nothing holds them, so a small wobble decides. The wobble is the trigger, not the cause. The Earth comparison shows the bias, but does not prove how much of it applies at the two generated sites. Why those longitudes are the strongest was not traced.
+
 ### Proposed next, not authorized
 
-One small fix at 1×: fade the wobble's north–south part out farther from the equator, with the fade registered first. Leave its east–west part and strength alone. Require zero crossings on the worlds' own seed and at least 20 others, and at least 4° separation. Report separation for births below 10° on its own, since they lose some variety. Natural coverage, ocean effects, spacing and meetings remain open in 3A-2.
+This replaces the earlier proposal to fade the wobble near the equator. Leave W1 alone. Test one correction inside the typhoon band that weakens the excess equatorward 850 hPa flow close to the equator, sized from the ERA5 comparison on even years and checked on odd years. It would still apply at every longitude, but it corrects a measured error. Do not alter the frozen wind or single out the two sites. Then repeat the crossing check on the worlds' own seed and at least 20 others, with separation, turn variety and Earth scores. Natural coverage, ocean effects, spacing and meetings remain open in 3A-2.

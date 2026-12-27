@@ -912,7 +912,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 - Stop for the owner with paired charts. No second round, wind refit, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-limited"></a>
-**Owner decision · 28 December 2026.** Retain [1× regional wobble alone (W1)](docs/atmosphere/3a-limited.md) on the typhoon band for offline steering. Leave moving systems out of typhoon steering. [Review](docs/atmosphere/3a-limited.md#claude-review): W1 crosses the equator on some other seeds. Fix proposed, awaiting owner.
+**Owner decision · 28 December 2026.** Retain [1× regional wobble alone (W1)](docs/atmosphere/3a-limited.md) on the typhoon band for offline steering. Leave moving systems out of typhoon steering. [Review](docs/atmosphere/3a-limited.md#claude-review): W1 crosses the equator on some other seeds, because our lower wind near the equator is too strong. Fix proposed, awaiting owner.
 
 **Limited moving systems · owner approved one round, 27 December 2026.** Follows the [wobble review](docs/atmosphere/3a-wobble.md#claude-review). Commit the registration before scoring.
 
@@ -1966,3 +1966,10 @@ For the final version. The trial build stays as it is for T3.
 - Open safeguard miss: on the five extra seeds, 3 of 6,375 living W1 storms crossed the equator. The trial seed has none.
 - Proposed next: fade the wobble's north–south part farther from the equator and check at least 20 seeds. Not authorized yet.
 - Added `tools/atmosphere/review_limited_3a2.py`, which repeats registered tracks only. No tuning, game or regression checks. Natural coverage, ocean, spacing and meetings stay open. 3B stays closed.
+
+**3A-2 / crossing births traced / 28 December 2026 / Claude Code**
+
+- Owner asked where the crossing storms form. [Finding](docs/atmosphere/3a-limited.md#claude-review): two places, near the date line at 6–8.5°N and 130°E at 6.3°S, always in local autumn. They are the five weakest-held of 425 births before any wobble.
+- Our 850 hPa wind at 5–9° blows 2–4 m/s too strongly toward the equator against ERA5. The wobble only tips the balance.
+- Withdrew the wobble fade. Proposed instead: correct that excess inside the typhoon band, sized on even years and checked on odd. Not authorized yet.
+- Saved data only. No tuning, game or regression checks.

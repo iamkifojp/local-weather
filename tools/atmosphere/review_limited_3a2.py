@@ -39,7 +39,44 @@ def run(seed):
     return "\n".join([f"seed {seed}: {count} paths, fastest {peak:.1f} m/s, {len(found)} crossings", *found])
 
 
+def births():
+    """How firmly the band and drift hold each birth in its own hemisphere, before any wobble."""
+    rows = []
+    for path in a.r.DEV:
+        name = path.stem.removeprefix("full-local-weather-")
+        winds = t.Winds(name)
+        for sid, control in t.calendar()[name].items():
+            x, y, tick = control[0]
+            if tick < 0:
+                continue
+            flow, sign, w = winds(x, y, tick), np.sign(y), Trial.weights(y)["w_north"]
+            rows.append((sign*((1-w)*flow[1]+w*flow[3]+t.drift(y, 2)[1]), name, sid, x, y,
+                         tick % t.YEAR/t.DAY, sign*flow[1], sign*flow[3]))
+    print(f"weakest poleward push at birth, of {len(rows)}: push, world, id, lon, lat, day, 850 and 250 hPa")
+    for push, name, sid, x, y, day, low, high in sorted(rows)[:8]:
+        print(f"  {push:.2f} {name} {sid} {x:.1f} {y:.1f} day {day:.0f} {low:.1f} {high:.1f}")
+
+
+def earth():
+    """Poleward wind at observed storms 5-9 degrees from the equator, model against ERA5."""
+    groups = {}
+    for r in rev.read(a.OUT/"pairs.csv"):
+        y = float(r["lat"])
+        if not 5 <= abs(y) < 9:
+            continue
+        sign, w = np.sign(y), Trial.weights(y)["w_north"]
+        season = ("spring", "summer", "autumn", "winter")[(a.e.SEASON.index(r["season"])+2*(y < 0)) % 4]
+        low, high = [[sign*float(r[k+level+"_v"]) for k in ("model", "era")] for level in ("850", "250")]
+        steer = [(1-w)*p+w*q+sign*t.drift(y, 2)[1] for p, q in zip(low, high)]
+        groups.setdefault(season, []).append((*low, *steer, sign*float(r["v"])))
+    print("local season: n, 850 hPa model / ERA5, band + drift model / ERA5, observed motion, m/s poleward")
+    for season, values in groups.items():
+        print(f"  {season}: {len(values)}", *np.mean(values, axis=0).round(2))
+
+
 if __name__ == "__main__":
+    births()
+    earth()
     with ProcessPoolExecutor(6) as pool:
         for text in pool.map(run, SEEDS):
             print(text, flush=True)
