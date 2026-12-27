@@ -128,3 +128,32 @@ Carry **`dynamic_rate_both`** (with `matched_weighted_both` retained as diagnost
 - Maps: [births_map.png](3c1/births_map.png) · [region_zoom.png](3c1/region_zoom.png)
 
 **Owner decision · 28 December 2026.** Accepted **Option 2**: retain **`dynamic_rate_both`** (with `matched_weighted_both` kept as diagnostic control and `11-dev` top-5 concentration `37.0%` accepted as natural basin clustering), keep `PLANET_TARGET_RAW = 63` for now, defer the ~2× global birth-rate revisit until after `3C-2` restores lifetime and temperate reach, and hand the birth cohort (`.local/atmosphere/3c1/handoff_births.csv`) to **3C-2 (Codex)**.
+
+## 3C-1b revision · Registration · 28 December 2026
+
+Owner follow-up on 28 December 2026: unlock **all** eligible warm, deep, open-water tiles (removing the 20-tile subcell cap that kept only `771–1,796` fixed spots per world) and soften the correlated `f_pres / f_moist / f_dyn` contrast that compressed `11-dev` into a few pockets (`N1: 2`, `S1: 31`), while keeping `PLANET_TARGET_RAW = 63.0` per Option 2.
+
+Leaves `formation_3c1.py`, `run_3c1.py`, `test_3c1.py`, and `docs/atmosphere/3c1/` untouched.
+
+### Two-level all-open-water pools (`tools/atmosphere/formation_3c1b.py`)
+
+- Same eligibility rules (`O`, `8 ≤ |belt| < 20`, `lat * belt > 0`, rounded `elev <= -50 m`, `max_season_2C >= 26.0 °C`, `open_sea` `≤ 2%` land within `2.7°`, `openness > 0`).
+- Every qualifying real tile is stored inside its `2.0° × 1.5°` subcell (`SubcellPool.members`). Subcell representative `rep` (closest to subcell center) scores the coarse `2.5°` atmosphere grid at zero extra `env.sample()` cost.
+- Area-weighted regional mass: `m_sc = len(sc.members) * w_sc`, `base_rate = 0.0164 * sum(m_sc) / total_open_tiles` (strictly tile-count invariant).
+- Level 1 selects a subcell `sc` with probability `m_sc / sum(m_sc)` (`loc` draw). Level 2 selects uniformly among currently `2C ≥ 26.0 °C` members of `sc` (`tile` draw), giving exact joint per-tile probability `w_sc / sum(len(k) * w_k)` with zero subcell-edge distortion.
+- Regions with `total_open_tiles < 5` are flagged `sparse`.
+
+### Softened suitability (zero wake double-counting)
+
+- `f_sst = f_sst_factor(sst_eff)` (unchanged: continuous at `26.0 °C`, `1.0..4.0` warm, `≥ 0.05` cooled).
+- `f_pres = clip(1.0 - 0.05 · (p_env_hpa - 1013.25), 0.75, 1.30)`.
+- `f_moist = clip((q_env - 0.10) / 0.70, 0.40, 1.15) ** 0.7`.
+- `f_shear = 1.0 / (1.0 + (max(0.0, shear_ms - 8.0) / 14.0) ** 2)` (unchanged).
+- `f_dyn = clip(1.0 + 0.15 · clip((vort_env + conv_env) / 0.06, -1.5, 2.0), 0.78, 1.30)`.
+
+### Commands
+
+```sh
+PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m unittest -v tools.atmosphere.test_3c1b
+PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.run_3c1b
+```
