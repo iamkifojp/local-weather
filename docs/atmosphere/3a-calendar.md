@@ -17,3 +17,17 @@ PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m 
 ```
 
 Save raw rolls, steps (world, variant, ID, tick, centre, winds, velocity, drift, strength, land, water, end), decisions, hashes, timing and SVGs in .local/atmosphere/3a/calendar/. Publish maps, source IDs, exposure, movement and turn tables in 3a2/calendar/.
+
+### Input supplement before scoring
+
+Generate the raw schedule between build and Python with the new offline export mode. Use the same joined calibration as 2C. Hashes include the unscored schedule.
+```sh
+mkdir -p .local/atmosphere/3a/calendar
+/opt/homebrew/opt/dotnet@10/bin/dotnet tools/atmosphere/reference_3a/bin/Release/net10.0/Reference.dll --calendar .local/11g-typhoon/full-local-weather-11-dev{,-earth30,-earth40}.tsv > .local/atmosphere/3a/calendar/rolls.csv
+```
+```text
+ac06bc4015063b880cfe8c3cd07f6fdbe43acbd58d07e5e392a37b178e868b81  .local/atmosphere/2b/11-dev-earth30.tsv
+1e6cea36cdeedaed1d1b960c2633a33045b203be97f87ac19630cc2a9f058aa1  .local/atmosphere/2b/11-dev-earth40.tsv
+3c3cf88a6b1f047ba208ed7d2b51f5ab3641ad19c552fd4e405df83182c01ad1  .local/atmosphere/2b/11-dev.tsv
+d16c06138c7f6a7b7016dc79051dfed587bb135ac364a6f5230ddac7cd1d4a60  .local/atmosphere/3a/calendar/rolls.csv
+```
