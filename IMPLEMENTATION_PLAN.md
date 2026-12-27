@@ -1969,7 +1969,7 @@ For the final version. The trial build stays as it is for T3.
 
 **3A-2 / crossing births traced / 28 December 2026 / Claude Code**
 
-- Owner asked where the crossing storms form. [Finding](docs/atmosphere/3a-limited.md#claude-review): two places, near the date line at 6–8.5°N and 130°E at 6.3°S, always in local autumn. They are the five weakest-held of 425 births before any wobble.
+- Owner asked where the crossing storms form. [Finding](docs/atmosphere/3a-limited.md#claude-review): two places, near the date line at 6–8.5°N and 130°E at 6.3°S, always in local autumn. The five births involved are the weakest-held of the 99 within 10° of the equator, before any wobble.
 - Our 850 hPa wind at 5–9° blows 2–4 m/s too strongly toward the equator against ERA5. The wobble only tips the balance.
 - Withdrew the wobble fade. Proposed instead: correct that excess inside the typhoon band, sized on even years and checked on odd. Not authorized yet.
 - Saved data only. No tuning, game or regression checks.

@@ -47,12 +47,12 @@ def births():
         winds = t.Winds(name)
         for sid, control in t.calendar()[name].items():
             x, y, tick = control[0]
-            if tick < 0:
+            if tick < 0 or abs(y) >= 10:
                 continue
             flow, sign, w = winds(x, y, tick), np.sign(y), Trial.weights(y)["w_north"]
             rows.append((sign*((1-w)*flow[1]+w*flow[3]+t.drift(y, 2)[1]), name, sid, x, y,
                          tick % t.YEAR/t.DAY, sign*flow[1], sign*flow[3]))
-    print(f"weakest poleward push at birth, of {len(rows)}: push, world, id, lon, lat, day, 850 and 250 hPa")
+    print(f"weakest poleward push at birth, of {len(rows)} within 10 degrees: push, world, id, lon, lat, day, 850 and 250 hPa")
     for push, name, sid, x, y, day, low, high in sorted(rows)[:8]:
         print(f"  {push:.2f} {name} {sid} {x:.1f} {y:.1f} day {day:.0f} {low:.1f} {high:.1f}")
 

@@ -102,7 +102,7 @@ PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m 
 
 ### Where the crossing storms are born
 
-The owner asked whether this is one region before changing global values. It is two places, in one season. The three living W1 crossings are two births, one of them crossing in two different years. Every birth that crossed at any strength or seed tried here comes from this list:
+The owner asked whether this is one region before changing global values. It is two places, in one season. The three living W1 crossings are two births, one of them crossing in two different years. These five births account for every W1 crossing on any seed tried, and every crossing at any strength on the worlds' own seed. At 1.5× on seed 2, births near 12.5° also crossed, late in life:
 
 | Birth | World | Day of year | Poleward push at birth, m/s |
 |---|---|---:|---:|
@@ -112,7 +112,7 @@ The owner asked whether this is one region before changing global values. It is 
 | 165°W, 8.5°N | earth30 | 41 | 0.89 |
 | 174°W, 7.8°N | earth40 | 38 | 1.03 |
 
-- The push is the seasonal band plus drift, before any wobble. These five are the weakest of all 425 births. The sixth has 1.57.
+- The push is the seasonal band plus drift, before any wobble. These five are the weakest of the 99 births within 10° of the equator. The sixth has 1.57. A few births farther out start with less, but have more room.
 - Three sites lie together near the date line in the north. The other is near 130°E in the south. All five births fall in local autumn. The 130°E site's other five births fall in other weeks and start with 2.2–3.2 m/s.
 - There the 850 hPa wind blows 3.4–8.2 m/s toward the equator, and only the upper wind and drift oppose it.
 
