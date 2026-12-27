@@ -32,3 +32,26 @@ These are a low gameplay priority in the current model. Longer lifetimes may exp
 4. **Local variety and replay evidence · 3C-1 and 3C-4.** No tile had 20 five-day storms. Variable birthplaces make per-tile cohorts smaller still. Retain the tile breakdown and pre-register stable region cohorts. [Cold checks](../../tools/atmosphere/run_3c.py#L259) compare ten no-trail tracks per world. [Reverse reads](../../tools/atmosphere/audit_3c.py#L21) use saved rows. Neither establishes a cold, order-independent rebuild of the settled wake history. Verify that separately before relying on it.
 
 Review used saved data and source only. No scoring rerun, physics change, fallback or exception approval. The [four correction rounds](../../IMPLEMENTATION_PLAN.md#atmosphere-3c-1) carry these items forward.
+
+## Antigravity review · 28 December 2026
+
+**Verdict: Agree.** Neither `none` nor `both` qualifies for 3D, and the approved `3C-1` → `3C-4` sequence targets the main bottlenecks in the right order.
+
+### Verified against saved data, code, and maps
+
+- **Inputs & overlap:** All `20/20` pinned SHA-256 hashes in [inputs.json](3c/inputs.json) match on disk, and [overlap.csv](3c/overlap.csv) reports `0.0` difference against corrected 3B-2.
+- **All four findings above confirmed on `.local/atmosphere/3c/` pickles:**
+  1. **Earth wake timing (high):** `1,966/2,921` (`67.3%`) Earth storms in `both` experienced wake cooling (`> 0.01 °C`, median `0.26 °C`, max `3.03 °C`), pushing `never > 14 m/s` from `1,101` (`none`) to `1,268` (`both`) and `init_sst < 26 °C` from `1,212` to `1,377`.
+  2. **Impact year & coastline (medium):** `29` offshore Earth starts fall in majority-land `2.5°` grid cells (`21` observed landfalls vs `14` predicted in `1.1` over median `11` rows, and `2` in `none`/`both` over median `3` rows).
+  3. **Partial meeting steps (medium):** `11-dev-earth30` storm `6920052310822507544` is the sole partial-120 case across all three worlds (`21` rows, `116.9564 h`, `meeting`), also leaking into [natural.csv](3c/natural.csv). Zero partial-48 cases exist.
+  4. **Local variety & cold settled-wake rebuild:** `0` individual sources reached 20 five-day tracks, and neither `run_3c.py` nor `audit_3c.py` tests a cold, order-independent rebuild of settled `both` wakes.
+- **Prior-year boundary check:** All `6 / 3 / 4` year `-1` prior survivors stayed well clear of the equator (`min |lat| = 11.47° / 13.63° / 12.36°`).
+
+### New findings
+
+1. **High · Earth intra-storm 6× seasonal clock drift (`none` & `both`) — [run_3c.py](../../tools/atmosphere/run_3c.py#L65-L70).** Compressing a calendar year into 60 game days also advances every Earth storm's own seasonal atmosphere (wind, pressure, and SST) `365.25 / 60 ≈ 6.09×` too fast during its lifetime (whereas Earth `1.1` holds birth `phase` fixed). Across `Earth / none`, median lifetime (`108 h`) shifts `+27.4` real seasonal days, p90 (`282 h`) shifts `+71.5` real days, and max (`336 h`) shifts `+85.2` real days. The headline crossing `2014275N06166` (started `2014-10-02` at `5.9°N`, `26.03 °C`) jumped `+54.8` real seasonal days into late November (`24.82 °C`) by crossing at hour `216`; the other 7 active crossings began at `1.4–2.8°N` in boreal winter/spring on `24.42–24.58 °C` water and died weak in `24–60 h`. Fix intra-storm seasonal advance (`1/365.25` yr/day) alongside the wake clock in `3C-2` / `3C-4`.
+2. **Medium · `repeats()` mixes unsettled sources and collides with same-source settled storms in `both` — [run_3c.py](../../tools/atmosphere/run_3c.py#L161-L185).** `chosen` picks from pre-spacing births, pulling `1` zero-birth source each on `11-dev-earth30` and `11-dev-earth40` into `fixed["all"]`. Replaying against settled wakes without excluding concurrent same-source storms drops `30/349` (`8.6%`), `34/549` (`6.2%`), and `20/479` (`4.2%`) of 5-day repeat survivors (`11-dev` pairs `2,601 → 2,239`, `-14%`), with `39/84` lost repeats coinciding with a settled storm at the same source within `≤ 24 d`. Fix in `3C-1` / `3C-4`.
+3. **Low–Medium · Generated `1.1` strict `< EndTick` truncation — [reference_3a/Program.cs](../../tools/atmosphere/reference_3a/Program.cs#L143).** Generated `1.1` omits the final tick while Earth `1.1` uses `<=` and `none`/`both` emit terminal rows. This understates generated `1.1` mean lifetime by `3.04–3.15 h` (true `~110 / 139 / 131 h` vs `107 / 136 / 128 h` in [periods.csv](3c/periods.csv)) and trims `120 h` counts by `2–3` storms per world (`364→361`, `658→655`, `580→578`).
+4. **Low · Visual & descriptive notes.** Visual inspection of all 9 PNGs confirms the rigid `10° × 6°` birth grid and premature poleward death (`50–63` reaching `30°` vs `403–622` in `1.1`; `298–441` open-ocean `"weak"` deaths/world at median SST `23.78–24.09 °C`), Earth's `14 m/s` wall (`38–43%` never intensifying, `41.5%` starting `< 26 °C`), and two distinct Earth landfall error modes (`NW Pacific`/`N Indian` early death vs `SW Indian`/`SW Pacific` westward drive). Also note `Earth / none / S` missed the descriptive `6°` turn spread in [hemispheres.csv](3c/hemispheres.csv) (`5.89°`, `n = 401`, `both` cleared `6.08°`).
+
+Review used saved data, source, and rendered images only. No scoring rerun, physics change, fallback, or exception approval.

@@ -1123,7 +1123,7 @@ Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gat
 #### 3C-2 · Codex · Intensification, decay and recovery
 
 - Hold the accepted birth cohort and initial steering fixed. Separate storms that never strengthen from those that weaken rapidly after peak. Compare the current rules with gradual loss over cooler seas, shear and dry-air effects, land exposure, warm-water recovery after re-entry and bounded moist post-tropical decay. Retain land and dry cutoffs. Check the 10 m/s endpoint separately from the wind evolution.
-- Separate the atmospheric seasonal clock from actual elapsed hours between observed Earth births and wake samples. Verify the 576-hour window across years. Preserve identical observed starts. Keep Earth formation counts out of calibration.
+- Separate the atmospheric seasonal clock from actual elapsed hours between observed Earth births and wake samples, and advance intra-storm Earth seasonal phase at the real calendar rate (`1/365.25` yr/day rather than `1/60` yr/day). Verify the 576-hour window across years. Preserve identical observed starts. Keep Earth formation counts out of calibration.
 - **Exit.** Report matched and coupled wind, pressure, radii, survival at 48/120 hours, peak and decay rates, cause of ending, re-entry, repeat landfall and temperate-coast reach. Compare with 1.1 and the original 3C, separate wake effects and flag changes to crossing severity. Hand off an owner-reviewed lifecycle and named examples.
 
 <a id="atmosphere-3c-3"></a>
@@ -1136,7 +1136,7 @@ Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gat
 <a id="atmosphere-3c-4"></a>
 #### 3C-4 · Antigravity · Repeat the full comparison
 
-Freeze the accepted components and controls before the run. Repeat the [3C design](docs/atmosphere/3c-comparison.md) across years 0–19 and observed Earth starts in 1990–2019. Keep development years separate. Check cold reconstruction of settled wakes, reverse query order, seam, year boundaries, exact sample ages and common Earth starts before scoring. Resolve offshore starts mapped to land and missing coast data explicitly. Count impacts by occurrence year and births by formation year.
+Freeze the accepted components and controls before the run. Repeat the [3C design](docs/atmosphere/3c-comparison.md) across years 0–19 and observed Earth starts in 1990–2019. Keep development years separate. Check cold reconstruction of settled wakes, reverse query order, seam, year boundaries, exact sample ages and common Earth starts before scoring. Clean `repeats()` of unsettled sources and same-source wake self-collisions, and match `1.1` end-tick treatment when comparing lifetimes. Resolve offshore starts mapped to land and missing coast data explicitly. Count impacts by occurrence year and births by formation year.
 
 **Exit.** Record a fresh anonymous map verdict before reading diagnostics. Repeat the full movement, geographic, survival, structure and landfall comparisons with paired uncertainty and named worst cases. Report all exceptions, unresolved findings and changes from original 3C. Freeze one qualifying variant for 3D only after owner acceptance. If none qualifies, stop with the trade-offs.
 
