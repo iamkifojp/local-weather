@@ -16,6 +16,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · Reviewed the [3A-2 typhoon band](docs/atmosphere/3a-pacific-review.md#claude-review). Results reproduced. Storms from one birthplace on similar dates nearly repeat their tracks, so a variety trial is proposed. Added a storm trail that cools the sea and dries the air to the 3B plan. Offline only.
+
 - 27 December 2026 · Reviewed [3A-2 typhoon steering and track checks](docs/atmosphere/3a-tracks.md#antigravity-review-result), fixed the `self.tile` degree-conversion bug (`0.4957625` → `0.284051°`, updating crossings to `19` physical / `18` matched and 14-day survival to `214` / `153` of `425`), and added `25–35°` and ERA5 `bend` diagnostics (`bend_diagnostics.csv`, where `ERA5 1/4` leads `3/8`, `5/12`, and `600 hPa`). Recommends keeping steering first in 3A-2 and environmental intensity in 3B, awaiting owner decision. Offline only; gameplay unchanged.
 
 - 27 December 2026 · Reviewed 3A-1 and [agreed with conditions](docs/atmosphere/3a-steering.md#claude-review). Results reproduced exactly. Fixed 1/4 and 3/8 tie overall but suit different basins. Offline only.

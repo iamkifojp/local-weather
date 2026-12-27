@@ -900,7 +900,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Owner retained the band · 27 December 2026.** [Claude review requested on southwest Pacific steering](docs/atmosphere/3a-pacific-review.md). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
+**Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. Proposed next: the band with moving systems, with the wobble, and with both. Awaiting owner approval. [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -963,6 +963,14 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 - Compare intensity-only scaling with independent growth. Test sea warmth, moisture, shear and land exposure for intensity. Test surrounding low-level inflow and rotation, pressure distribution, latitude, age and frontal interaction for outer growth. Compare with each influence removed on matched paths. A single tile change cannot reset size.
 - Record environmental pressure, central pressure deficit and the radial wind profile together. Derive a consistent deficit from the profile and latitude, then calculate central pressure relative to the surroundings. Compare similar deficits spread across different distances. Avoid prescribing peak wind, radius and pressure independently in ways that contradict one another.
 - Return separate radii for the optional eye, maximum winds, destructive winds, outer circulation and rain bands. Derive threshold crossings from the wind profile, with no destructive zone below threshold. Rain may outlast or extend beyond circulation. Apply translation once and derive local exposure from the signed flank and distance. Carry the same ID through moist expansion, core loss and bounded decay with a dry cutoff.
+
+**Storm trail · owner idea, 27 December 2026 · proposed trial.** A storm should leave cooler sea and drier air behind it, so the next one there is less likely to form or grow. 1.1 has no such effect. It only blocks births within 13.5° of a living storm.
+
+- **Sea temperature.** Cool the water along the past track, more where the storm was strong and slow, little near a weak birth. Most real cooling comes from wind stirring up deeper water, so do not model it only as heat taken by the storm. Recover over days to weeks.
+- **Moisture.** Dry the air behind the storm as a separate effect with its own, shorter recovery. Cooler water also supplies less moisture, so do not count that loss twice. No global moisture field exists yet: Planetsmith's is missing over ocean and 2B's covers single sites. Register a simple estimate from sea warmth and land first.
+- **Effects.** Both lower the chance of a new storm and the growth of one crossing the trail. Neither forbids a birth, since real storms can follow each other within days.
+- **Test.** Compare none, sea only, moisture only and both on the same births and paths. Register cooling, drying, width and recovery from published observations before scoring. Report births prevented, strength lost and gaps between births at one place. The shortest gap in years 0–2 is now 2.4 days.
+- **Limits.** Each storm would depend on earlier ones. Fix a maximum look-back so a query never needs the whole history, include storms before the year boundary, and measure the cost. This does not replace the 3A-2 variety work, because a trail fades long before the next year.
 
 **Exit.** Demonstrate compact and broad storms at both moderate and high intensity, including two broad storms with different pressure deficits. Plot radius, pressure, wind and rain through intensification, landfall, re-entry and post-tropical decay. Require smooth changes, a physically ordered eye and wind profile, and zero contribution beyond each field's reach. Show a weakening core with persistent broad rain and a dry case without a tail. Plot direct, opposite equal-distance flanks and distant crossings in both hemispheres. Require inward rotation counterclockwise north and clockwise south, stronger right flank north and left south in symmetric moving cases, no translation bias at rest and no false eye on weak or grazing passes. Hand off the pure time-and-position sampler and fixtures. HUD and tornado integration remain later work.
 
@@ -1855,3 +1863,10 @@ For the final version. The trial build stays as it is for T3.
 - [Claude review brief](docs/atmosphere/3a-pacific-review.md) covers the retained band, regional errors, level decomposition, evidence limits and proposed diagnostic order.
 - Documentation only. Checked local links and `git diff --check`. No simulations, downloads or model changes.
 - Claude reviews read-only and returns findings to the owner. Same-source coverage and remaining 3A-2 work stay open. No new tuning authorized.
+
+**3A-2 / band reviewed / 27 December 2026 / Claude Code**
+
+- [Review](docs/atmosphere/3a-pacific-review.md#claude-review) of `123346c..5eaf87b`. Results reproduced, no code defect. Keep the band without a regional correction.
+- Same birthplace and similar date nearly repeats the track (0.10° apart at day five, 1.1 gives 4.22°). Proposed next: moving systems and wobble on the band. Not authorized yet.
+- Added the owner's storm trail idea, sea temperature and moisture, to [3B](#atmosphere-3b) as a proposed trial.
+- Offline review script and registered command only. No model changes, game or regression checks. Ocean, spacing and meetings stay open in 3A-2.

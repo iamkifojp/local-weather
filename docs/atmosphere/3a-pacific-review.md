@@ -51,3 +51,49 @@ Use the [input hashes](3a-inputs.txt), [pair construction](../../tools/atmospher
 - The [three-year charts](3a-band.md#result--27-december-2026--movement-and-pooled-variety-passed) contain only 6, 6 and 4 births at the busiest sources. How should the owner resolve the 20-per-source requirement? Several earth30 tracks nearly coincide. Retaining the band leaves this requirement open.
 
 No new round, expanded calendar or 3B work has been authorized. Ocean comparisons, spacing and meetings remain in 3A-2. Environmental intensity and its coupling to steering remain in 3B.
+
+<a id="claude-review"></a>
+## Claude Code review · 27 December 2026
+
+**Agree: keep the band, with no regional correction.** Same-date tracks from one birthplace nearly coincide. Resolve that before 3A-2 closes. Reviewed `123346c..5eaf87b`. No code defect found. The registered command reproduced all ten committed result files, and the sector and level figures matched a separate calculation. Reproduce the tables with
+
+```sh
+PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.review_3a2
+```
+
+These are diagnostics made after both year splits were seen, not registered evidence.
+
+### 1. The same place and date gives the same track
+
+Median separation five days after birth, for births at one source over years 0–2 at physical speed. The date gap ignores the year. All pairs within two days fall in different years.
+
+| Date gap, days | Pairs | 1.1 | Band |
+|---|---:|---:|---:|
+| 0–2 | 11 | 4.22° | **0.10°** |
+| 2–5 | 14 | 4.11° | **1.05°** |
+| 5–10 | 36 | 3.82° | 3.19° |
+| Over 10 | 55 | 4.77° | 4.32° |
+
+The seasonal wind repeats every year. Pooled variety passes because it mixes birthplaces and seasons. More years would add near-copies, so 20 births per source would not answer the owner's question. **Proposed:** replace that requirement with this comparison. Test the band with moving systems, with the wobble, and with both.
+
+### 2. Southwest Pacific
+
+- The level split holds, and the eastern miss remains with the boundary anywhere from 145° to 170°E.
+- Step 1 is largely answered. East of about 160–170°E our wind barely changes with longitude. ERA5 does. Vector error in m/s, even / odd, after replacing one part of our wind:
+
+| Wind | 155–180°E | 110–<155°E | NW Pacific typhoons |
+|---|---:|---:|---:|
+| Model | 4.69 / 5.18 | 1.13 / 1.42 | 0.80 / 0.87 |
+| ERA5 latitude averages | 3.43 / 3.96 | 0.97 / 0.89 | 0.87 / 0.83 |
+| ERA5 east–west pattern | 2.54 / 3.02 | 1.75 / 2.10 | 1.85 / 1.84 |
+| ERA5 both | 1.42 / 1.87 | 0.91 / 0.99 | 1.31 / 1.35 |
+
+- Supplying only the missing pattern harms the other two samples. The band also scores better on NW Pacific typhoons with our wind than with ERA5, so part of that success is cancelling errors.
+- The Earth input has no west Pacific warm pool, so the miss may partly belong to the test input. Rerunning the frozen model with observed temperature and rescoring these pairs would separate the two. Not run, and not needed before the variety trial.
+
+### 3. Other points
+
+- Agree with physical speed. In 31% of 24-hour windows storms moved under 2.5°, against 33% in 1990–2019 IBTrACS. The populations differ, so this is a plausibility check only.
+- Zero crossings is in-sample. The rule was designed on these births, and the three worlds share a seed.
+- Both year splits are spent. IBTrACS storms from 1980–89 and after 2019 were outside this scoring and could serve as a fresh check.
+- Ocean effects, spacing and meetings remain open in 3A-2.
