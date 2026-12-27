@@ -900,7 +900,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Owner retained the band · 27 December 2026.** [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
+**Owner retained the band · 27 December 2026.** [Claude review requested on southwest Pacific steering](docs/atmosphere/3a-pacific-review.md). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1849,3 +1849,9 @@ For the final version. The trial build stays as it is for T3.
 
 - Recorded the owner's decision and [southwest Pacific breakdown](docs/atmosphere/3a-band.md). Excess westward steering comes mainly from 850 hPa at 8–16°S and missing eastward 250 hPa flow at 20–22°S.
 - Saved IBTrACS and ERA5 arithmetic only. No model edits, tuning or simulations. Same-source coverage and remaining 3A-2 work stay open.
+
+**3A-2 / southwest Pacific review requested / 27 December 2026 / Codex**
+
+- [Claude review brief](docs/atmosphere/3a-pacific-review.md) covers the retained band, regional errors, level decomposition, evidence limits and proposed diagnostic order.
+- Documentation only. Checked local links and `git diff --check`. No simulations, downloads or model changes.
+- Claude reviews read-only and returns findings to the owner. Same-source coverage and remaining 3A-2 work stay open. No new tuning authorized.
