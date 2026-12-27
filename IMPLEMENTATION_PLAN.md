@@ -900,7 +900,16 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. Proposed next: the band with moving systems, with the wobble, and with both. Awaiting owner approval. [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
+**Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial approved for Codex](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
+
+<a id="atmosphere-3a-2-variety"></a>
+**Variety trial · owner approved, 27 December 2026 · Codex next.** One round on the retained band. Commit the registration before scoring.
+
+- Compare the band alone, with 2A moving systems, with the slow wobble, and with both. Same 425 births and 16 prior tails, physical speed, unchanged band weights, drift and inertia. Everything stays inside the shared band.
+- **Wobble alone.** The earlier `wobble` arm in [forcing_3a2.py](tools/atmosphere/forcing_3a2.py) also carried the static subtropical highs, which raised Earth error. Use only its changing part, with a long-term mean of zero. Its fixed 11-day cycle returns to the same phase every 11 game years, so report that repeat or register a longer one.
+- **Main measure.** Median separation five days after birth for storms from one source on similar dates, as in the [review](docs/atmosphere/3a-pacific-review.md#claude-review). The band gives 0.10° for gaps of 0–2 days and 1.05° for 2–5 days, against 4.22° and 4.11° in 1.1. Register the required separation before scoring. Report pair counts, since only 11 and 14 qualify, and a larger set of repeated births at fixed places and dates across years 0–2.
+- Repeat unrestricted crossings, pooled variety, stalls, fast tracks and basin scores, including NW Pacific typhoons. Synthetic weather dates on Earth test sensitivity only.
+- Stop for the owner with paired charts. No second round, wind refit, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1870,3 +1879,8 @@ For the final version. The trial build stays as it is for T3.
 - Same birthplace and similar date nearly repeats the track (0.10° apart at day five, 1.1 gives 4.22°). Proposed next: moving systems and wobble on the band. Not authorized yet.
 - Added the owner's storm trail idea, sea temperature and moisture, to [3B](#atmosphere-3b) as a proposed trial.
 - Offline review script and registered command only. No model changes, game or regression checks. Ocean, spacing and meetings stay open in 3A-2.
+
+**3A-2 / variety trial approved / 27 December 2026 / Claude Code**
+
+- Owner approved [one round](#atmosphere-3a-2-variety) of the band with moving systems, the wobble alone, and both. Codex registers and runs it in a fresh session.
+- Plan text only. Checked `git diff --check`. No trial has run. Ocean, spacing and meetings stay open in 3A-2, and the storm trail waits for 3B.
