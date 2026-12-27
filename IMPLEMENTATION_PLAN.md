@@ -824,14 +824,17 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | [3D-2](#atmosphere-3d-2) | Codex | Passage, rain, floods and cost |
 
 <a id="best-track-decision"></a>
-**Owner decision needed · observed storm tracks.** None are stored locally, and without them no steering weight can be called realistic. Our saved ERA5 winds show where our wind is wrong. They cannot show which mix of winds moves a real storm. Recommended file: NOAA [IBTrACS v04r01, since 1980](https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv), CSV, 145.5 MB on 27 December 2026. Offline reference only, kept under ignored `.local/` and never shipped. Download only after the owner says yes. If declined, choose weights by the behaviour marks on generated worlds and make no claim of observed skill. Observed ERA5 700/500 hPa winds remain a separate, later request.
+**Observed storm tracks · approved and downloaded 27 December 2026.** NOAA [IBTrACS v04r01, since 1980](https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv), stored in ignored `.local/atmosphere/reference/ibtracs/` with its response headers. 145,502,300 bytes, 5,024 storms, 312,677 rows, no malformed rows. SHA-256 `35be10a79ac3dc83f54c2e7679c10b2dd71079d505b806be381e14576a245ea4`. Offline reference only, never shipped. Use 1990–2019 to match the saved ERA5 averages, main tracks only, and register the wind-speed conventions.
+
+<a id="mid-level-decision"></a>
+**Owner decision needed · observed 600 hPa wind.** The saved ERA5 files hold 700, 850 and 250 hPa but not 600. The missing files (`u` and `v`, chunk `0.0.2.0.0` of the [same dataset](docs/atmosphere/1c-earth-comparison.md#credits)) hold 400, 500 and 600 hPa and total 241.6 MB. They would check the steering band directly. Not required to start 3A-1. Download only after the owner says yes.
 
 #### Shared experiment and handoff rules
 
 - Offline only. Work under `tools/atmosphere/` with an isolated .NET 10 harness for the 1.1 reference. Keep runtime, saves, API, art and frozen models unchanged. Use [WorldInput](tools/atmosphere/contract.py). Record all source-specific fields, especially belt latitude, seasonal extremes and inland fraction. Unknown ocean or incomplete neighbours cannot supply heat or create a coastline.
 - Use the three Phase 2 development worlds (`11-dev`, `11-dev-earth30`, `11-dev-earth40`) and the Earth comparison grid. Use years 0–2 for development, then the same first 20 complete years for all 3C comparisons. Report years 3–19 separately. Include prior births and following tails at boundaries. Count births by formation year and impacts by occurrence. These worlds share a seed and are not independent holdouts.
 - Use absolute ticks, 2,500 per hour and 60 days per year. Derive everything from world, seed, storm ID and time. Verify cold rebuild, reverse query order, year wrap and longitude seam. Move storms on the globe using physical latitude. Convert to the bent belt only where 1.1 rules need it, through the [1.1 map convention](src/Game/TileTyphoons.cs), and flag inversions outside one source-grid cell.
-- **Earth limits.** The Earth grid has no west Pacific warm pool and no bent belt. Never judge where storms form on it. Start Earth storms from observed formation points when available, otherwise from fixed points chosen by geography before scoring.
+- **Earth limits.** The Earth grid has no west Pacific warm pool and no bent belt. Never judge where storms form on it. Start Earth storms from observed formation points.
 - **No regional patches.** Every correction must work from wind, temperature, land, rotation and storm state on any planet. No basin names, Earth coordinates or per-basin constants.
 - Before scoring each stage, record input hashes, seeds, masks, formulas, tolerances, controls, run command and output schema in `docs/atmosphere/3<letter>-*.md`. Save raw rows, maps, timings and manifest under `.local/atmosphere/3<letter>/`. Keep misses visible. Stop on a required miss for a scoped decision before retuning. No automatic new rounds or wind refits.
 - At each transition check earlier phases and review the preceding diff against its registered plan. Use fresh sessions and the default turns, substituting on quota limits. Record checks and omissions in a 3–5 line §9 handoff, update this plan and changelog and commit locally. Run only directly affected offline checks.
@@ -841,10 +844,12 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 
 **1.1 reference.** Port the spacing, meeting, depth, open-sea and formation-rate rules from the private calendar in [TileTyphoons](src/Game/TileTyphoons.cs) into the offline harness, calling the unchanged [TyphoonSchedule](src/Climate/TyphoonSchedule.cs). The old `.local/11g-typhoon/replay` is a starting point and lacks those rules. Check any Python copy against the C# harness on the same inputs with exact IDs, stages and ticks and continuous values within 1e-6. The saved exports are rounded, so do not claim parity with a live game. Record 1.1 travel speeds by latitude and the spread of its tracks.
 
-**One steering rule.** Steering is `(1 − w) × 850 hPa + w × 250 hPa`, component by component. The weight `w` rises with strength from a weak-storm value at 0.18 to a mature value at 0.55. The earlier 700/500 hPa experiment is dropped, because winds interpolated from these two levels are the same calculation with a different `w`.
+**A steering band only typhoons read · owner idea, 27 December 2026.** Add one band near 600 hPa. Fronts, clouds, rain and local wind never read it, so it can be corrected without touching the frozen winds or anything passed at Gate B.
 
-- **Weak storms:** `w` = 1/8.
-- **Mature storms:** `w` = 0, 1/8, 1/4, 3/8, 11/24 and 1/2. The value 11/24 comes from the previous proposal.
+- **Starting value.** `(1 − w) × 850 hPa + w × 250 hPa`, component by component. A 600 hPa band is `w` = 5/12, about 42% upper wind. On its own this adds no information. Its value is as the one place for typhoon-only corrections, which are tested in [3A-2](#atmosphere-3a-2).
+- **Fixed height.** The same band for every storm, at `w` = 0, 1/8, 1/4, 3/8, 5/12 and 1/2.
+- **Height that rises with strength.** `w` = 1/8 at strength 0.18, reaching each higher value above at 0.55.
+- Prefer the fixed band unless the rising one is clearly better, because it is simpler and cheaper. The earlier separate 700/500 hPa experiment is dropped.
 
 **Already seen, not registered evidence.** On 27 December Claude Code scored the frozen wind against ERA5 at the old proposal's weights. Each pair is the percentage of sea area within 45° / over 90° wrong. The 1/2 result reproduces [1U-2](docs/atmosphere/1u2-steering.md).
 
@@ -859,17 +864,28 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 
 More upper wind hurts some basins and helps others, so no single weight is likely to fix them all.
 
-**Two separate scores.** Never merge them.
+A second look compared three estimates with observed 700 hPa wind, averaged over the 12 basin-seasons:
+
+| Estimate of 700 hPa wind | Within 45° / over 90° wrong | Vector error, m/s |
+|---|---:|---:|
+| Observed 850 and 250 hPa, blended | 78 / 12 | 1.7 |
+| Our 850 and 250 hPa, blended | 61 / 23 | 2.7 |
+| Our 850 hPa pattern on blended latitude averages | 57 / 25 | 3.3 |
+
+Blending two levels works fairly well when the winds are right, except over the N Indian Ocean. Most of the remaining error comes from our winds, not from the missing middle layer. Simply carrying the full 850 hPa pattern upward was worse than the plain blend, so do not repeat it. The band needs its own corrections.
+
+**Separate scores.** Never merge them.
 
 1. **Our wind error.** Model against ERA5 at each `w`, for every [storm basin](tools/atmosphere/diagnose_1e.py) and season: direction, speed and the share under 1 m/s. The target changes with `w`, so this shows how far each mix can be trusted, not which is right.
-2. **What moves real storms.** Requires the [observed tracks](#best-track-decision). Compare seasonal ERA5 steering at each `w`, plus one common drift, with average observed storm motion by basin, season, latitude and intensity. Choose the drift and weights on alternate years and check them on the others. Seasonal mean winds cannot reproduce single storms, so score averages only.
+2. **What moves real storms.** Compare seasonal ERA5 steering at each `w`, plus one common drift, with average IBTrACS storm motion by basin, season, latitude and intensity. Choose the drift and weights on alternate years and check them on the others. Seasonal mean winds cannot reproduce single storms, so score averages only.
+3. **The band itself.** Check it against observed 700 hPa now, and against 600 hPa if the [download](#mid-level-decision) is approved.
 
-**Exit.** Commit the scorecards with maps. Recommend two or three mature weights to carry forward, and name the basins none can fix. Stop for the owner before track code.
+**Exit.** Commit the scorecards with maps. Recommend a fixed or rising band and two or three weights to carry forward, and name the basins none can fix. Stop for the owner before track code.
 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Movement.** At birth and every six hours, sample regional steering around the centre and add the drift. Relax the previous velocity toward the result, then move on the globe. No route points, turning latitude, target or pull toward the 1.1 curve. 1.1 stays as a benchmark only. Register the sampling neighbourhood, relaxation time and bounds. Exclude the storm's own circulation, terrain breezes and gusts. Interpolate continuously between steps, and compare six-hour with twelve-hour steps on the same turning, stalling and coastal cases.
+**Movement.** At birth and every six hours, sample the steering band around the centre and add the drift. Relax the previous velocity toward the result, then move on the globe. No route points, turning latitude, target or pull toward the 1.1 curve. 1.1 stays as a benchmark only. Register the sampling neighbourhood, relaxation time and bounds. Exclude the storm's own circulation, terrain breezes and gusts. Interpolate continuously between steps, and compare six-hour with twelve-hour steps on the same turning, stalling and coastal cases.
 
 **Speed scale.** Physical speed is 0.0324° per hour for each m/s. [2A](tools/atmosphere/systems_2a.py) uses 0.11 with separate height scales, chosen for the pace of fronts. Neither may be adopted silently. Compare physical speed with one common multiplier that matches the median 1.1 travel speed between 10° and 25°, chosen before looking at landfalls. Apply it to steering and drift together. On the generated worlds the estimated steering at 20–30° jumps from about 1–2 m/s at `w` = 1/8 to 6–11 m/s at 11/24, so check storms racing away as carefully as stalls.
 
@@ -889,12 +905,12 @@ More upper wind hurts some basins and helps others, so no single weight is likel
 3. A slow wobble in the tropical and subtropical wind, seeded by world and date. It strengthens, weakens and shifts the subtropical highs over broad areas for several days to weeks, with a long-term mean of zero. Nearby storms on the same dates feel the same wobble. Never give a storm its own random curve.
 4. Storm size, through the drift, once 3B supplies it.
 
-**Corrections for the regional errors.** Hold births, inputs and all other settings fixed. Test each alone against the plain rule, then combine only those that help.
+**Corrections for the regional errors.** All of them act only inside the steering band or on the storm. Hold births, inputs and all other settings fixed. Test each alone against the plain rule, then combine only those that help.
 
 | Factor | Trial | Why it might help |
 |---|---|---|
 | **Poleward and westward drift** | None, 1 and 2 m/s, mostly poleward, fading to zero at the equator | A real effect of the planet's rotation on a storm. It matters most where steering is weak |
-| **Mature weight** | The two or three from 3A-1 | Less reliance on the upper wind where it is wrong |
+| **Band height** | The two or three weights from 3A-1 | Less reliance on the upper wind where it is wrong |
 | **Shallower steering under shear** | Lower `w` as the 850 and 250 hPa winds disagree more | Shear tilts and weakens a storm, so lower winds steer it. May help the NW Pacific, where our two levels oppose each other. Unlikely to help Australia |
 | **Upper wind strength** | As frozen, and divided by the known [1.36](docs/atmosphere/assumptions-review.md) on generated worlds | Our upper wind is too strong with Planetsmith's temperature pattern |
 | **Moving highs and lows** | Off and on | Real storms turn through gaps between highs |
@@ -932,10 +948,7 @@ Freeze variants before opening the long comparison. Plot 1.1 and each candidate 
 
 Compare stall frequency and duration, recurvature, speed changes, peak wind, pressure deficit, wind radii and their evolution at matched life stages. Plot size against intensity by basin, with compact and broad cases at comparable peak wind. Check for broadening during weakening.
 
-**Choosing a variant.** Drop any that fails a 3A-2 safeguard or variety mark.
-
-- **With [observed tracks](#best-track-decision).** Start Earth storms from the same observed formation points and dates in every variant. Rank by equal-basin mean absolute error in landfall share, then median heading error by latitude band on six-hour samples. Landfall share is the fraction of storms born in a basin that reach land at least once. Record coverage, intensity conventions, averaging periods and missing radii. Report sample sizes, paired year uncertainty and years 3A-1 used for choosing weights separately. Keep game-year counts apart from real-year counts.
-- **Without them.** Rank on generated worlds by the variety marks, believable motion and the owner's look. Report the Earth grid as model behaviour only.
+**Choosing a variant.** Drop any that fails a 3A-2 safeguard or variety mark. Start Earth storms from the same [observed formation points](#best-track-decision) and dates in every variant. Rank by equal-basin mean absolute error in landfall share, then median heading error by latitude band on six-hour samples. Landfall share is the fraction of storms born in a basin that reach land at least once. Record coverage, intensity conventions, averaging periods and missing radii. Report sample sizes and paired year uncertainty, and separate the years 3A-1 used for choosing weights. Keep game-year counts apart from real-year counts. The Earth grid's missing warm pool can still weaken storms too early, so report landfall errors caused by early death separately from steering errors.
 
 **Exit.** Independently inspect the worst tracks and both hemispheres. Require all 3A-2 safeguards across the full window, and credible structure as well as tracks. Flag any basin whose absolute landfall-share error is more than five percentage points worse than 1.1. If no variant qualifies, bring the trade-offs to the owner. Do not fall back to the 1.1 curve without a decision. Hand off one frozen variant, alternatives, maps and named crossing cases to 3D.
 
@@ -1736,4 +1749,10 @@ For the final version. The trial build stays as it is for T3.
 - Reviewed the plan at `8679f94` against the code and saved results. Gate clear. The owner chose storms with their own tracks and asked for steering weight tests and other regional corrections. [Rewrote §5 Phase 3](#atmosphere-phase-3), split 3A and 3D, and moved forecasts after 3C.
 - Added weakening over time, a 14-day limit, a declared speed scale, sources of track variety and variety marks. Dropped the 700/500 hPa estimate and the bent 1.1 curve.
 - Read-only scoring of saved ERA5 winds, disclosed in 3A-1. No model, runtime or game checks. Plan links and `git diff --check` checked.
-- Next, after approval: Codex starts 3A-1 with the 1.1 reference. The [observed-track download](#best-track-decision) needs its own yes. `main` is unpushed.
+- Next, after approval: Codex starts 3A-1 with the 1.1 reference. `main` is unpushed.
+
+**Phase 3 steering band / 27 December 2026 / Claude Code**
+
+- The owner approved the IBTrACS download, now saved and hashed, and suggested a 600 hPa band used only by typhoons. Added it to [3A-1](#atmosphere-3a) as the home for all steering corrections.
+- A read-only check against saved 700 hPa wind found that most error comes from our winds, not the missing layer. Results are disclosed in 3A-1. No model, runtime or game checks.
+- Open: the owner's go-ahead for 3A-1, and the optional [241.6 MB ERA5 download](#mid-level-decision).
