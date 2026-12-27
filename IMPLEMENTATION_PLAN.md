@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed. Owner chose a [world value checker](#world-value-checker) over more tuning. Owner review of the calendar maps and approval to open 3B are pending.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed. Owner chose a [world value checker](#world-value-checker) over more tuning. Owner accepted the calendar maps and opened [3B](#atmosphere-3b) with Antigravity.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -671,16 +671,17 @@ These keep the next release easy without adding work to this one. [Evidence](doc
 <a id="world-value-checker"></a>
 #### World value checker · owner approved the idea, 28 December 2026
 
-Local Weather checks each world's values when it loads and brings extremes into the range our weather expects. Players get sensible weather on any planet without tuning. This replaces further tuning of typhoon paths toward Earth. The [last trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) showed one fixed correction cannot suit both Earth and generated worlds.
+Local Weather checks each world's values when it loads and brings extremes into the range our weather expects. Players get sensible weather on any planet without tuning. **It is part of the mod and has no off switch** (owner decision, 28 December 2026). The Workshop page and mod options should say plainly that Local Weather works correctly within a range of world values and moderates anything outside it. This replaces further tuning of typhoon paths toward Earth. The [last trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) showed one fixed correction cannot suit both Earth and generated worlds.
 
 **What it does.** The checker sits behind the neutral input and works on our own copy. The world's temperature, rainfall, biomes and terrain never change.
 
 | Value found | Action |
 |---|---|
 | Inside the expected range | Used exactly as it is |
-| Beyond the range | Eased toward a limit, keeping the order. A hotter world stays hotter and a stormier one stormier |
+| Beyond the range | Eased smoothly toward a limit, keeping the order. A hotter world stays hotter and a stormier one stormier. Never a simple cut-off |
 | Missing or impossible | Labelled unknown. Use a documented fallback, or leave out the effect that needs it |
 
+- **No visible edge.** The owner does not want moderation to feel artificial. Easing starts gently at the edge of the range and grows with distance, with no kink. Two different extreme values never become the same one. Ease the broad pattern across the whole planet and keep local differences on top, so no region turns flat and neighbouring tiles never jump. Test this on maps as well as numbers.
 - **Check patterns as well as single values.** The typhoon problem came from how fast the tropics cool away from the equator. Every single temperature was plausible. Start with that slope, seasonal range, sea warmth, land share, rainfall and elevation, and add others only where a weather rule reads them.
 - **Check results too.** Good inputs can still combine badly. Limit wind and storm speeds, and keep typhoons on their own side of the equator.
 - **Keep worlds different.** Calm and volatile places are both wanted. Set wide limits, and report how many values each world has eased. If ordinary worlds are eased often, the range is too narrow.
@@ -706,7 +707,7 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 |---|---|---|
 | 2 · Everyday weather, offline | **2A Antigravity** moving highs, lows and fronts · **2B Codex** moisture, rain timing and temperature changes under the rain rule · **2C Claude Code** clouds, sky signs, ten-day sequences and educational HUD mockups · **2D Antigravity** review at coast, inland and mountain-edge colonies | B · Does ten days of weather make sense? |
 | T · One-colony trial, in the game | **[T1 Codex passed, 27 December](#t1-evidence)** neutral world input at runtime, with the Planetsmith reader · **[T2 Claude Code passed, 27 December](#t2-evidence)** one colony living through Phase 2 weather with simple sky and HUD signs · **[T3 Antigravity passed, 27 December](docs/atmosphere/t3-readability.md)** readability review · **[Gate T passed by owner, 27 December](#gate-t-passed)** | T · Is it readable and fun? |
-| [3 · Tropical systems](#atmosphere-phase-3) · proposed | **3A Codex** steering weights, then storms that move by themselves · **3B Claude Code** independent size and intensity, eye and decay · **3C Antigravity** 20-year tracks, variety and structure · **3D Codex** five-day forecasts, then passage timing, rain, floods and performance | C · Storm behaviour and cost |
+| [3 · Tropical systems](#atmosphere-phase-3) · proposed | **3A Codex** steering weights, then storms that move by themselves · **3B Antigravity** independent size and intensity, eye and decay · **3C Claude Code** 20-year tracks, variety and structure · **3D Codex** five-day forecasts, then passage timing, rain, floods and performance | C · Storm behaviour and cost |
 | 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects ([owner notes](#t2-owner-review)) · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
 | 5 · Player experience | **5A Claude Code** HUD (top of the screen by default, and the player can move it), tooltips and field guide ([owner notes](#t2-owner-review)) · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
 | 6 · Compatibility and release | **6A Codex** save tags, migration, fallback and API · **6B Claude Code** settings, upgrade UI and localization · **6C Antigravity** calibration across Planetsmith worlds · **6D Codex** performance, compatibility and release verification · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
@@ -848,8 +849,8 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 |---|---|---|
 | [3A-1](#atmosphere-3a) | Codex | 1.1 reference, steering weights scored on winds alone. Stop for the owner |
 | [3A-2](#atmosphere-3a-2) | Codex | Storms that move by themselves, corrections tested one at a time, ocean effects. Stop for the owner to look at the tracks |
-| [3B](#atmosphere-3b) | Claude Code | Separate size and intensity |
-| [3C](#atmosphere-3c) | Antigravity | Twenty years of tracks, one variant frozen |
+| [3B](#atmosphere-3b) | Antigravity | Separate size and intensity |
+| [3C](#atmosphere-3c) | Claude Code | Twenty years of tracks, one variant frozen |
 | [3D-1](#atmosphere-3d) | Codex | Five-day forecasts on the frozen variant |
 | [3D-2](#atmosphere-3d-2) | Codex | Passage, rain, floods and cost |
 
@@ -930,7 +931,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Offline checks passed · 28 December 2026.** [Calendar, ocean, movement and maps](docs/atmosphere/3a-calendar.md#results--28-december-2026). UV + 2C kept 378 births and ended 22 in meetings. All three worlds passed pooled turns. Owner review of the three map pages remains before 3B. [Claude review](docs/atmosphere/3a-calendar.md#claude-review): no code defect, but 133 of 281 five-day storms move east from birth and never west. The [wind check](docs/atmosphere/3a-tropics.md) traces it to Planetsmith's steeper tropical temperature. The owner approved [one trial](#atmosphere-3a-2-tropics) before 3B.
+**Offline checks passed · 28 December 2026.** [Calendar, ocean, movement and maps](docs/atmosphere/3a-calendar.md#results--28-december-2026). UV + 2C kept 378 births and ended 22 in meetings. All three worlds passed pooled turns. **The owner accepted the three map pages on 28 December 2026, including the eastward storms, and opened 3B.** [Claude review](docs/atmosphere/3a-calendar.md#claude-review): no code defect, but 133 of 281 five-day storms move east from birth and never west. The [wind check](docs/atmosphere/3a-tropics.md) traces it to Planetsmith's steeper tropical temperature. The owner approved [one trial](#atmosphere-3a-2-tropics) before 3B.
 
 **Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial run once](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. Only 4–6 births were available then. The [calendar comparison](docs/atmosphere/3a-calendar.md) now supplies 20 per world. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
@@ -1056,7 +1057,16 @@ The underlying miss is the lack of east–west differences in our upper wind. Th
 Hand off timestamped centre, velocity, strength, steering at both levels, drift, sea and land exposure and termination, keyed by world, variant and storm ID.
 
 <a id="atmosphere-3b"></a>
-#### 3B · Claude Code · How do size and intensity evolve separately?
+#### 3B · Antigravity · How do size and intensity evolve separately?
+
+**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result.
+
+**Carried in from 3A-2.**
+
+- Start from the current band with UV, 1× wobble and the [settled calendar](docs/atmosphere/3a-calendar.md). Repeat its movement marks after coupling: no crossings, separation, pooled turns and speed.
+- Eastward storms are accepted until the [value checker](#world-value-checker) exists. Report the share west of birth at 48 hours. It is not a pass mark here, and do not adjust steering to improve it.
+- Choose one water source for both formation and growth. 2C water is 1.7–1.9°C colder at birth than 1.1's and puts 70 of 425 births below the 26°C needed to form.
+- The [storm trail](docs/atmosphere/3a-pacific-review.md#claude-review) below is still a proposed trial. Ask the owner before running it.
 
 **Structure.** Keep one centre and ID. Track peak wind intensity and outer circulation size as separate quantities with memory. Initialize size from disturbance extent where available, otherwise use a documented seeded spread independent of initial intensity. Update them every six hours with separate response times and bounded rates. Keep 3A-2 strength as the steering input for the first comparison. Then let intensity set the steering weight and size set the drift, replay the coupled variant from birth and repeat the 3A-2 exit marks before 3C.
 
@@ -1075,7 +1085,7 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 **Exit.** Demonstrate compact and broad storms at both moderate and high intensity, including two broad storms with different pressure deficits. Plot radius, pressure, wind and rain through intensification, landfall, re-entry and post-tropical decay. Require smooth changes, a physically ordered eye and wind profile, and zero contribution beyond each field's reach. Show a weakening core with persistent broad rain and a dry case without a tail. Plot direct, opposite equal-distance flanks and distant crossings in both hemispheres. Require inward rotation counterclockwise north and clockwise south, stronger right flank north and left south in symmetric moving cases, no translation bias at rest and no false eye on weak or grazing passes. Hand off the pure time-and-position sampler and fixtures. HUD and tornado integration remain later work.
 
 <a id="atmosphere-3c"></a>
-#### 3C · Antigravity · Which tracks survive a twenty-year comparison?
+#### 3C · Claude Code · Which tracks survive a twenty-year comparison?
 
 Freeze variants before opening the long comparison. Plot 1.1 and each candidate on common scales. Cover every [steering basin](tools/atmosphere/diagnose_1e.py), including Australia in DJF, equatorial controls and analogous generated coasts. Show births, tracks, turns around highs, repeated loops, speed, lifetime, peak strength, first and repeat landfalls, latitude at decay and the fraction reaching temperate coasts. Separate ocean and steering effects. Show zero-count regions and year-to-year spread.
 
@@ -2127,3 +2137,10 @@ For the final version. The trial build stays as it is for T3.
 - Owner stopped tuning typhoon paths toward Earth and approved the idea of a [checker](#world-value-checker) that eases a world's extreme values into our expected range. Settings and a map preview sit on top. The extra tuning round suggested in the trial report is withdrawn.
 - Ranges, limits and stage placement are Claude Code's proposal. No values chosen.
 - Plan text only. Checked `git diff --check`. Owner's calendar map review stays open. 3B stays closed until approved. Local only.
+
+**3A-2 closed, 3B opened / ready for Antigravity / 28 December 2026 / Claude Code**
+
+- Owner accepted the calendar maps and the current band's eastward storms, and opened [3B](#atmosphere-3b) with Antigravity. 3C moves to Claude Code. The value checker is always on and must ease smoothly, never as a cut-off.
+- Phase gate: nothing blocks. Status only: SW Pacific and wide-ocean trades deferred, seed 17 exception, UV smoothing at the equator before game use, 49 fast storms flagged. No open PRs or Actions runs at last check.
+- Antigravity first reviews `661e7f8..HEAD`: the [trial registration and result](docs/atmosphere/3a-tropics-trial.md) and [runner](tools/atmosphere/tropics_3a2.py). `--check` replays the current band in about 25 seconds. Don't rerun the trial itself.
+- Then register 3B's ranges, water source and comparisons in their own commit before scoring. Offline only, `main` is unpushed.
