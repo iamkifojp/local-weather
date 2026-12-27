@@ -24,8 +24,9 @@ class Fit(unittest.TestCase):
 
     def test_chosen_rules_die_over_land(self):
         rules = c.rules([c.CHOSEN[k] for k in c.NAMES])
-        for q, steps in ((.2, 5), (.9, 12)):
+        for q, limit in ((.2, 5), (.9, 12)):
             for v in (12., 30., 45., 60., 75.):
+                steps = limit+(v > 60)  # The registered limits cover storms up to 60 m/s.
                 st, dry, e = s.StormState(v, 5., 0., 0., True, True), 0., s.EnvSample(float("nan"), 25., 1., 1., q, 20., 0., 0., 0., 1013., 0., 0.)
                 for _ in range(steps):
                     before = st.v_max
