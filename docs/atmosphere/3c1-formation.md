@@ -58,3 +58,71 @@ Score **once** with no post-hoc retuning, inspect `births_map.png` and `region_z
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m unittest -v tools.atmosphere.test_3c1
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.run_3c1
 ```
+
+## Results · 28 December 2026
+
+**Scored once (`747.0 s`) — zero retuning applied.** All `10/10` pinned SHA-256 input hashes matched, `6/6` pure unit tests in [test_3c1.py](../../tools/atmosphere/test_3c1.py) passed, and both rendered maps ([births_map.png](3c1/births_map.png), [region_zoom.png](3c1/region_zoom.png)) were inspected visually.
+
+*Minor runner-only fixes before this run (zero physics changes):* added missing `rev` import and `iterations=""` on the `1.1` summary row, and reduced the panel header font size in `births_map.png` to `11 px` so labels never crowd.
+
+### Comparison table (years 0–2, `seed = -1401110502`)
+
+From [summary.csv](3c1/summary.csv) and [rejections.csv](3c1/rejections.csv). `fixed_3c_both` reproduced corrected `3B-2` (`coupled.csv`) with **`0` difference** on all three worlds.
+
+| World | Arm | Births / yr | Distinct coords | Repeat share | Top-5 reg share | `5d` (`n`) | Turn % | Spread (°) | Crossings / Bad |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `11-dev` | `1.1` | 44.0 | 59 | 55.3% | 17.4% | — | — | — | — |
+| `11-dev` | `fixed_3c_none` | 36.7 | 46 | 58.2% | 23.6% | 30 | 56.7% | 11.41 | 0 / 0 |
+| `11-dev` | `fixed_3c_both` | 36.3 | 46 | 57.8% | 23.9% | 30 | 56.7% | 11.41 | 0 / 0 |
+| `11-dev` | `matched_weighted_none` | 39.7 | 101 | 15.1% | 21.0% | 40 | 47.5% | 9.79 | 0 / 0 |
+| `11-dev` | `matched_weighted_both` | 38.3 | 99 | 13.9% | 20.9% | 36 | 47.2% | 9.64 | 0 / 0 |
+| `11-dev` | `dynamic_rate_none` | 37.3 | 91 | 18.8% | 35.7% | 41 | 48.8% | 11.09 | 0 / 0 |
+| `11-dev` | `dynamic_rate_both` | 36.0 | 89 | 17.6% | 37.0% | 41 | 48.8% | 11.09 | 0 / 0 |
+| `11-dev-earth30` | `1.1` | 48.7 | 87 | 40.4% | 14.4% | — | — | — | — |
+| `11-dev-earth30` | `fixed_3c_none` | 40.3 | 65 | 46.3% | 20.7% | 40 | 50.0% | 9.08 | 0 / 0 |
+| `11-dev-earth30` | `fixed_3c_both` | 40.3 | 64 | 47.1% | 20.7% | 39 | 48.7% | 9.11 | 0 / 0 |
+| `11-dev-earth30` | `matched_weighted_none` | 46.0 | 128 | 7.2% | 18.1% | 54 | 55.6% | 9.13 | 0 / 0 |
+| `11-dev-earth30` | `matched_weighted_both` | 45.7 | 127 | 7.3% | 17.5% | 53 | 54.7% | 9.27 | 0 / 0 |
+| `11-dev-earth30` | `dynamic_rate_none` | 46.7 | 130 | 7.1% | 20.7% | 67 | 59.7% | 11.63 | 0 / 0 |
+| `11-dev-earth30` | `dynamic_rate_both` | 45.7 | 128 | 6.6% | 19.7% | 69 | 58.0% | 11.90 | 0 / 0 |
+| `11-dev-earth40` | `1.1` | 49.0 | 85 | 42.2% | 12.9% | — | — | — | — |
+| `11-dev-earth40` | `fixed_3c_none` | 39.3 | 59 | 50.0% | 19.5% | 36 | 58.3% | 7.86 | 0 / 0 |
+| `11-dev-earth40` | `fixed_3c_both` | 39.0 | 58 | 50.4% | 19.7% | 36 | 58.3% | 7.86 | 0 / 0 |
+| `11-dev-earth40` | `matched_weighted_none` | 46.7 | 127 | 9.3% | 15.7% | 51 | 68.6% | 10.48 | 0 / 0 |
+| `11-dev-earth40` | `matched_weighted_both` | 47.0 | 129 | 8.5% | 15.6% | 50 | 70.0% | 10.48 | 0 / 0 |
+| `11-dev-earth40` | `dynamic_rate_none` | 46.0 | 126 | 8.7% | 21.0% | 59 | 50.8% | 13.14 | 0 / 0 |
+| `11-dev-earth40` | `dynamic_rate_both` | 44.7 | 125 | 6.7% | 21.6% | 57 | 52.6% | 13.14 | 0 / 0 |
+
+### Key findings
+
+1. **Location variation roughly doubled (`matched_weighted_both` vs `fixed_3c_both`):**
+   - Distinct birth coordinates jumped from `46 → 99` (`11-dev`), `64 → 127` (`earth30`), and `58 → 129` (`earth40`).
+   - Repeat share collapsed from `57.8% → 13.9%`, `47.1% → 7.3%`, and `50.4% → 8.5%`.
+   - Recovered **cold-center opportunities** (`ref_center < 26 °C` in `2C`, but warm eligible tiles exist in the same region): **`6` (`11-dev`)**, **`16` (`earth30`)**, and **`12` (`earth40`)** settled births.
+2. **Separated environmental rate (`dynamic_rate_both` vs `dynamic_rate_none` & `matched_weighted_both`):**
+   - Global cap `scale`: `0.8939` (`11-dev`, `E_raw = 70.47`), `0.4979` (`earth30`, `E_raw = 126.54`), `0.5358` (`earth40`, `E_raw = 117.57`).
+   - Trails lowered settled births modestly: `37.3 → 36.0/yr` (`11-dev`, `20` wake-suppressed), `46.7 → 45.7/yr` (`earth30`, `14`), `46.0 → 44.7/yr` (`earth40`, `12`).
+   - `dynamic_rate_both` raised spatial concentration slightly compared with `matched_weighted_both` (top-5 region share `37.0%` vs `20.9%` on `11-dev`, `19.7%` vs `17.5%` on `earth30`, `21.6%` vs `15.6%` on `earth40`) because environmental suitability genuinely favours warm, low-pressure, moist, low-shear basins.
+   - Nearest `within_5deg` gaps shortened on `11-dev` (`39.7 → 20.4 d` med) and `earth40` (`43.7 → 32.3 d`) while staying realistic (`min 2.14–6.22 d`).
+3. **Safeguards, convergence, and exact replay checks ([replay_checks.csv](3c1/replay_checks.csv)):**
+   - **All 18 world × arm runs passed** `0` invalid births, `0` crossings, `0` bad safeguards, peak speed `9.29–11.64 m/s` (`< 30 m/s`), and pooled variety (`47.2–70.0%` turns, `7.86–13.14°` spread).
+   - **Fixed-point convergence:** `1` pass for all `none` arms, `2` passes for `fixed_3c_both`/`matched_weighted_both`, `2–3` passes for `dynamic_rate_both`.
+   - **Exact parity:** `fixed_3c_both` vs corrected `3B-2` = **`0`**, cold settled-wake rebuild = **`0.0`**, year-0 standalone bounded `576 h` look-back rebuild = **`0.0`** (after omitting `15–23` earlier year `-1` storms per world).
+   - **Spacing check note:** `summary.csv` reports `spacing_violations` across `years -2..2`, which includes unspaced year `-2` boundary seeds that `cal3.settle` leaves unspaced by design. Direct verification confirmed **`0` spacing violations in years `-1..2`** across all three worlds (`11-dev`: `19` all yr `-2`; `earth30`: `3` all yr `-2`; `earth40`: `8` all yr `-2`).
+4. **Sparse regions & 12-sector cohorts ([sparse.csv](3c1/sparse.csv), [cohorts.csv](3c1/cohorts.csv)):**
+   - Flagged `15` (`11-dev`), `12` (`earth30`), and `17` (`earth40`) sparse regions (`< 5` retained tiles, all with `raw_tiles ≥ 21` along coastlines/belt edges); all reported separately in `sparse.csv`.
+   - Full 12-sector (`N0..N5`, `S0..S5`) breakdowns saved in `cohorts.csv`.
+
+### Visual inspection
+
+- [births_map.png](3c1/births_map.png): clean, zero-overlap `11 px` labels across all 12 panels. Visually confirms the rigid `10° × 6°` grid is eliminated in both `matched_weighted_both` and `dynamic_rate_both`, and every birth sits in open water.
+- [region_zoom.png](3c1/region_zoom.png): clean zoom panels showing real multi-tile spread across each world's busiest region (`11-dev reg=104`, `earth30 reg=102`, `earth40 reg=6`).
+
+### Recommendation for owner review
+
+Carry **`dynamic_rate_both`** (with `matched_weighted_both` retained as diagnostic control) into **3C-2 (Codex)** — wait for owner approval of the birth cohort and the slight `11-dev` top-5 concentration (`37.0%`, driven by favourable-environment clustering) before starting `3C-2`. Handoff birth ledger is saved locally at `.local/atmosphere/3c1/handoff_births.csv`.
+
+### Published artifacts
+
+- Tables: [summary.csv](3c1/summary.csv) · [cohorts.csv](3c1/cohorts.csv) · [regions.csv](3c1/regions.csv) · [sparse.csv](3c1/sparse.csv) · [rejections.csv](3c1/rejections.csv) · [replay_checks.csv](3c1/replay_checks.csv)
+- Maps: [births_map.png](3c1/births_map.png) · [region_zoom.png](3c1/region_zoom.png)

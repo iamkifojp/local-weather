@@ -23,7 +23,7 @@ from . import structure_3b as s3b
 from . import tracks_3a2 as t
 from . import trail_3b2 as tr
 from .render_2a import _font
-from .trades_3a2 import OWN, Trade
+from .trades_3a2 import OWN, Trade, rev
 
 OUT = Path(".local/atmosphere/3c1")
 DOC = Path("docs/atmosphere/3c1")
@@ -504,7 +504,7 @@ def _render_maps(
             x0 = pad + i * (w_px + pad)
             pts = map_points[world, col]
             n_dist = len({(round(x, 4), round(y, 4)) for x, y, _ in pts})
-            d.text((x0, top), f"{world}  {col}  (n={len(pts)}, {n_dist} pts)", font=_font(13), fill=INK)
+            d.text((x0, top), f"{world}  {col}  (n={len(pts)}, {n_dist} pts)", font=_font(11), fill=INK)
             xi = (((-180.0 + np.arange(w_px) * 360.0 / w_px + 180.0) % 360.0) / 360.0 * mask.shape[1]).astype(int)
             yi = ((60.0 - np.arange(h_px) * 120.0 / h_px + 90.0) / 180.0 * mask.shape[0]).astype(int)
             land = mask[yi[:, None], xi[None, :]] >= 0.5
@@ -616,6 +616,7 @@ def main() -> None:
             top5_region_share=ref_top5, region_hhi=ref_hhi, **ref_gaps,
             invalid_births=0, spacing_violations=0, crossings=0, bad_safeguards=0,
             peak_speed="", five_days="", turn_fraction="", turn_spread="", variety="",
+            iterations="",
         ))
 
         # 1. Fixed 3C baseline (none & both)

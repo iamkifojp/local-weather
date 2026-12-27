@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [3C-1 dynamic birthplaces and formation frequency](docs/atmosphere/3c1-formation.md#results--28-december-2026). Separated opportunity chance from weighted open-water tile selection with zero wake double-counting (`6/6` unit tests). Distinct birth coordinates roughly doubled (`46→99`, `64→127`, `58→129`; repeat share `47–58% → 7–14%`), `34` cold-center births recovered, exact `3B-2`/cold/bounded-year-0 rebuilds (`0.0` diff), `0` spacing violations in years `-1..2`, and `0` crossings/safeguards across all 18 runs. Awaiting owner review before `3C-2`. Offline only.
+
 - 28 December 2026 · [3C twenty-year comparison](docs/atmosphere/3c-results.md). Both variants passed pooled movement checks on three generated worlds. Each crossed the equator on eight live Earth tracks and missed temperate coasts frequently. Neither qualified for 3D. Verified reference rebuilds, matched starts and the corrected 3B-2 overlap. Offline only.
 
 - 28 December 2026 · [Corrected 3B replay](docs/atmosphere/3b-review.md). Restored the 3A-2 baseline and jump check, independently verified both parity claims and excluded blocked and post-meeting wakes. Coupled suppression fell from 24 to 17 rolls. Both offline runners passed the affected checks with the four accepted seed flags unchanged.
