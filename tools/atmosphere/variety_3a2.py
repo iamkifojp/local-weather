@@ -40,36 +40,40 @@ class VariableBand(base.TyphoonBand):
         return flow, (u+du, v+dv)
 
 
-def earth():
+def earth(out=OUT, extra=None):
     data, inputs, _ = a.p.load_verified_1b_cache()
     grid = a.p.build_earth_inputs(data, inputs, a.p.load_reference())[0]
     systems, highs = Moving(grid, 0), Highs(grid, 0)
     moving, wobble = [VariableBand(None, arm, systems, highs) for arm in ARMS[1:3]]
 
+    regional = extra(None, "regional", systems, highs) if extra else None
+
     @cache
     def effects(x, y, date, season):
         args = x, y, rev.weather_tick(date), a.e.SEASON.index(season)
-        return moving.perturb(*args), wobble.perturb(*args)
+        return moving.perturb(*args), wobble.perturb(*args), regional.perturb(*args) if regional else (0., 0.)
 
     def predict(rows):
         fields = base.predictions(rows)
-        m, w = np.array([effects(float(r["lon"]), float(r["lat"]), r["date"], r["season"])
+        m, w, delta = np.array([effects(float(r["lon"]), float(r["lat"]), r["date"], r["season"])
                          for r in rows]).transpose(1, 2, 0)
         band = fields["model_band"]
         fields.update(model_moving=band+m, model_wobble=band+w, model_both=band+m+w)
+        if regional:
+            fields["model_regional"] = band+delta
         return fields
 
-    trial.observations(OUT, predict)
+    trial.observations(out, predict)
 
 
-def simulate(path, controls, writer, checks, repeats):
+def simulate(path, controls, writer, checks, repeats, arms=ARMS, factory=VariableBand):
     name = path.stem.removeprefix("full-local-weather-")
     world, grid, _ = a.e.load_world(path)
     systems, highs = Moving(grid, world.seed), Highs(grid, world.seed)
     surface, wind = t.Surface(path), t.Winds(name)
     fastest = rev.reference_speed(controls)
-    for arm in ARMS:
-        band = VariableBand(wind, arm, systems, highs)
+    for arm in arms:
+        band = factory(wind, arm, systems, highs)
         for y in (-20, -12, 0, 12, 20):
             for tick in (-1, t.YEAR):
                 assert np.max(abs(np.subtract(*[band.sample(x, y, tick)[1] for x in (-180, 180)]))) < 1e-8
@@ -102,29 +106,29 @@ def simulate(path, controls, writer, checks, repeats):
                 point = repeat[20]
                 repeats.append(dict(**key, year=year, tick=tick, lon=point["lon"], lat=point["lat"],
                                     alive=not any(r["reason"] for r in repeat[:20])))
-        band = VariableBand(t.Winds(name), arm, systems, highs)
+        band = factory(t.Winds(name), arm, systems, highs)
         for sid in reversed(replay):
             for r, s in zip(replay[sid], run(controls[sid][0]), strict=True):
                 assert all(r[k] == s[k] or (k == "sea" and np.isnan(r[k]) and np.isnan(s[k])) for k in r)
         print(name, arm, "replay matched", flush=True)
 
 
-def main():
+def main(out_dir=OUT, arms=ARMS, factory=VariableBand):
     start = perf_counter()
     hashes = rev.inputs()
-    OUT.mkdir(exist_ok=True)
+    out_dir.mkdir(exist_ok=True)
     worlds = t.calendar()
     checks, repeats = [], []
-    with gzip.open(OUT/"tracks.csv.gz", "wt", compresslevel=1) as out:
+    with gzip.open(out_dir/"tracks.csv.gz", "wt", compresslevel=1) as out:
         writer = csv.DictWriter(out, fieldnames=None)
         for path in a.r.DEV:
-            simulate(path, worlds[path.stem.removeprefix("full-local-weather-")], writer, checks, repeats)
-    assert len(checks) == 441*4 and len(repeats) == 425*4*3
-    trial.save("audit", checks, OUT)
-    trial.save("summary", rev.summarize(checks), OUT)
-    trial.save("repeats", repeats, OUT)
-    earth()
-    (OUT/"manifest.json").write_text(json.dumps(dict(hashes=hashes, seconds=perf_counter()-start), indent=2))
+            simulate(path, worlds[path.stem.removeprefix("full-local-weather-")], writer, checks, repeats, arms, factory)
+    assert len(checks) == 441*len(arms) and len(repeats) == 425*len(arms)*3
+    trial.save("audit", checks, out_dir)
+    trial.save("summary", rev.summarize(checks), out_dir)
+    trial.save("repeats", repeats, out_dir)
+    earth(out_dir, factory if "regional" in arms else None)
+    (out_dir/"manifest.json").write_text(json.dumps(dict(hashes=hashes, seconds=perf_counter()-start), indent=2))
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 27 December 2026 · [Regional typhoon wobble](docs/atmosphere/3a-wobble.md) reached 5.71° median day-five separation across three years. All three worlds passed pooled variety without crossings. Fast tracks and historical motion errors increased. Offline candidate only.
+
 - 27 December 2026 · [Typhoon variety trial](docs/atmosphere/3a-variety.md) compared moving systems and wobble on the retained band. Together they cleared both natural date groups but missed fixed-date separation. No equator crossings. Offline only, awaiting owner review.
 
 - 27 December 2026 · [Typhoon-only band](docs/atmosphere/3a-band.md) now blends east–west and north–south steering separately in offline trials. Zero equator crossings, pooled variety passed in all three worlds. NW Pacific typhoon motion improved but combined error rose versus the previous latitude trial. Same-source coverage remains limited. Gameplay unchanged.

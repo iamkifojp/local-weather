@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="478" viewBox="0 0 920 478">
+<rect width="920" height="478" fill="#faf9f5"/>
+<style>text{font-family:Arial,sans-serif;fill:#163645;font-size:16px}</style>
+<text x="32" y="40" style="font-size:25px;font-weight:bold">Five days from identical birthplaces and dates</text>
+<text x="32" y="72">318 births repeated in three years   ·   Line shows middle 50%   ·   Dot shows median</text>
+<rect x="460" y="112" width="120" height="304" fill="#dcebd7"/>
+<text x="475" y="102">4–6° target</text>
+<path d="M220 112v304" stroke="#ccd5d5"/><text x="220" y="442" text-anchor="middle">0°</text>
+<path d="M280 112v304" stroke="#ccd5d5"/><text x="280" y="442" text-anchor="middle">1°</text>
+<path d="M340 112v304" stroke="#ccd5d5"/><text x="340" y="442" text-anchor="middle">2°</text>
+<path d="M400 112v304" stroke="#ccd5d5"/><text x="400" y="442" text-anchor="middle">3°</text>
+<path d="M460 112v304" stroke="#ccd5d5"/><text x="460" y="442" text-anchor="middle">4°</text>
+<path d="M520 112v304" stroke="#ccd5d5"/><text x="520" y="442" text-anchor="middle">5°</text>
+<path d="M580 112v304" stroke="#ccd5d5"/><text x="580" y="442" text-anchor="middle">6°</text>
+<path d="M640 112v304" stroke="#ccd5d5"/><text x="640" y="442" text-anchor="middle">7°</text>
+<path d="M700 112v304" stroke="#ccd5d5"/><text x="700" y="442" text-anchor="middle">8°</text>
+<path d="M760 112v304" stroke="#ccd5d5"/><text x="760" y="442" text-anchor="middle">9°</text>
+<path d="M820 112v304" stroke="#ccd5d5"/><text x="820" y="442" text-anchor="middle">10°</text>
+<text x="32" y="157" font-weight="bold">All year pairs</text>
+<path d="M243.12059388634685 139H406.2171756648047" stroke="#ad542a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="287.81454625840456" cy="139" r="7" fill="#ad542a"/>
+<text x="419.2171756648047" y="144" style="fill:#ad542a">Old 1.13°</text>
+<path d="M434.79466086372236 165H703.6087986522937" stroke="#00756f" stroke-width="5" stroke-linecap="round"/>
+<circle cx="562.5399383204383" cy="165" r="7" fill="#00756f"/>
+<text x="716.6087986522937" y="170" style="fill:#00756f">New 5.71°</text>
+<text x="32" y="233" font-weight="bold">Years 0 and 1</text>
+<path d="M266.9230813713025 215H440.50899320619726" stroke="#ad542a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="325.7571160731954" cy="215" r="7" fill="#ad542a"/>
+<text x="453.50899320619726" y="220" style="fill:#ad542a">Old 1.76°</text>
+<path d="M437.0848481385264 241H679.4787082048981" stroke="#00756f" stroke-width="5" stroke-linecap="round"/>
+<circle cx="520.128286049202" cy="241" r="7" fill="#00756f"/>
+<text x="692.4787082048981" y="246" style="fill:#00756f">New 5.00°</text>
+<text x="32" y="309" font-weight="bold">Years 1 and 2</text>
+<path d="M262.2763252055394 291H434.4056422213222" stroke="#ad542a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="333.1589380860454" cy="291" r="7" fill="#ad542a"/>
+<text x="447.4056422213222" y="296" style="fill:#ad542a">Old 1.89°</text>
+<path d="M478.57454793609503 317H750.9105745657463" stroke="#00756f" stroke-width="5" stroke-linecap="round"/>
+<circle cx="604.5171537873182" cy="317" r="7" fill="#00756f"/>
+<text x="763.9105745657463" y="322" style="fill:#00756f">New 6.41°</text>
+<text x="32" y="385" font-weight="bold">Years 0 and 2</text>
+<path d="M230.69363369832203 367H277.13824068116116" stroke="#ad542a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="246.14893578532678" cy="367" r="7" fill="#ad542a"/>
+<text x="290.13824068116116" y="372" style="fill:#ad542a">Old 0.44°</text>
+<path d="M386.9548669657513 393H710.591200303428" stroke="#00756f" stroke-width="5" stroke-linecap="round"/>
+<circle cx="543.0013716415015" cy="393" r="7" fill="#00756f"/>
+<text x="723.591200303428" y="398" style="fill:#00756f">New 5.38°</text>
+</svg>

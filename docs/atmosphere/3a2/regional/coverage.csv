@@ -1,0 +1,13 @@
+sample,split,pairs,storms,scored_pairs
+original,even,21129,1190,21003
+original,odd,19616,1149,19432
+low,even,1467,243,1370
+low,odd,1390,223,1298
+transition,even,16211,1081,16110
+transition,odd,15092,1044,14929
+bend,even,7401,734,7233
+bend,odd,6668,690,6432
+outer,even,3263,409,3188
+outer,odd,2844,372,2698
+NW_typhoon,even,2782,211,2782
+NW_typhoon,odd,2626,221,2626
