@@ -914,13 +914,14 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2-limited"></a>
 **Limited moving systems · owner approved one round, 27 December 2026.** Follows the [wobble review](docs/atmosphere/3a-wobble.md#claude-review). Commit the registration before scoring.
 
-- Compare the band, the regional wobble alone, and the regional wobble with limited moving systems. Keep the unlimited pair as a control. Same births, prior tails, physical speed, band weights, drift, inertia and wobble strength.
+- Compare the band, the regional wobble alone, and the regional wobble with limited moving systems. Keep the unlimited pair at current strength as a control. Same births, prior tails, physical speed, band weights, drift and inertia.
+- **Wobble strength · owner added, 27 December 2026.** Try 1, 1.5 and 2 times the current 1.15 m/s east and 0.80 m/s north, alone and with the limited systems. The owner wants more variation. Run all three in the same round, with no values added after seeing results.
 - **Wobble seed.** Keep it drawn from world seed and date, so it changes over time and storms nearby on the same dates share it. No seed per storm.
 - **The limit.** Register one rule and its value before running. It must hold down the added wind both near the equator and inside a deep low's strong ring, 0.2–0.5 of the way out, without a hard jump. Take the value from the band's own speeds or published storm motion, not from the results. Report added wind and storm speed by variant, including the largest cases, and check the [storms that ran away](docs/atmosphere/3a-wobble.md#claude-review) by ID.
-- **Measures.** Median separation of 4–6° after five days for identical dates, with all natural date groups shown beside 1.1. Repeat crossings, pooled variety, stalls and fast tracks. No storm may reach the 30 m/s cap.
+- **Measures.** Median separation of at least 4° after five days for identical dates. The earlier 6° ceiling no longer rejects a strength, but report it, with quartiles and all natural date groups beside 1.1. Repeat crossings, pooled variety, stalls and fast tracks. No storm may reach the 30 m/s cap.
 - **Earth scores.** Give the wobble a separate year for each of the 30 real years and report the mean and range over at least 20 seeds, beside the band. Label the moving systems' three synthetic years as a remaining limit.
-- **Seed check.** The three worlds share a seed. Repeat the identical-date separation for the wobble alone with at least five other registered wobble seeds.
-- Prefer the wobble alone if it meets the target and the limited systems add little. Stop for the owner with paired maps, including the year of any flagged storm. No refit, second attempt, ocean, meetings or 3B work.
+- **Seed check.** The three worlds share a seed. Repeat the identical-date separation for the wobble alone, at every strength, with at least five other registered wobble seeds.
+- Recommend the strongest wobble that passes every movement safeguard, keeps the band's fastest storms believable and does not clearly raise the mean Earth error. Prefer it alone if the limited systems add little. Stop for the owner with maps of all three strengths side by side, including the year of any flagged storm. No refit, second attempt, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1932,3 +1933,9 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved [one round](#atmosphere-3a-2-limited): the regional wobble alone, and with limited moving systems. Codex reviews this diff, registers and runs it in a fresh session.
 - Wobble strength and seeding stay as they are. The trial only steers storms and does not change their strength directly.
 - Plan text only. Checked `git diff --check`. No trial has run. Natural coverage, ocean, spacing and meetings stay open in 3A-2. 3B stays closed.
+
+**3A-2 / wobble strengths added / 27 December 2026 / Claude Code**
+
+- Owner allowed several wobble strengths and wants more variation. [The approved round](#atmosphere-3a-2-limited) now compares 1, 1.5 and 2 times the current strength. This replaces the fixed strength in the entry above. Seeding is unchanged.
+- The 6° ceiling becomes a reported figure. The 4° minimum and movement safeguards stay.
+- Plan text only. Checked `git diff --check`. No trial has run.

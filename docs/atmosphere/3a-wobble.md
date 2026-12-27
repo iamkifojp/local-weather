@@ -97,4 +97,4 @@ Seed 0 was among the worst. With 30 separate wobble years the average change is 
 
 ### Next · owner approved, 27 December 2026
 
-[Scope in the plan](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2-limited). One round at the same wobble strength: the wobble alone, and the wobble with moving systems whose added wind is limited by a rule registered beforehand. Prefer the wobble alone if it stays within 4–6° and the limited systems add little. Score Earth over 30 separate wobble years and several seeds. Ocean effects, spacing, meetings and the 20-storm natural comparison remain open in 3A-2.
+[Scope in the plan](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2-limited). The owner later added wobble strengths of 1.5 and 2 times. The original proposal follows. One round at the same wobble strength: the wobble alone, and the wobble with moving systems whose added wind is limited by a rule registered beforehand. Prefer the wobble alone if it stays within 4–6° and the limited systems add little. Score Earth over 30 separate wobble years and several seeds. Ocean effects, spacing, meetings and the 20-storm natural comparison remain open in 3A-2.
