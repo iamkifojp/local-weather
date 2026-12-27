@@ -900,7 +900,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Offline checks passed · 28 December 2026.** [Calendar, ocean, movement and maps](docs/atmosphere/3a-calendar.md#results--28-december-2026). UV + 2C kept 378 births and ended 22 in meetings. All three worlds passed pooled turns. Owner review of the three map pages remains before 3B. [Claude review](docs/atmosphere/3a-calendar.md#claude-review): no code defect, but 133 of 281 five-day storms move east from birth and never west. The [wind check](docs/atmosphere/3a-tropics.md) traces it to Planetsmith's steeper tropical temperature. The owner decides on a correction before 3B.
+**Offline checks passed · 28 December 2026.** [Calendar, ocean, movement and maps](docs/atmosphere/3a-calendar.md#results--28-december-2026). UV + 2C kept 378 births and ended 22 in meetings. All three worlds passed pooled turns. Owner review of the three map pages remains before 3B. [Claude review](docs/atmosphere/3a-calendar.md#claude-review): no code defect, but 133 of 281 five-day storms move east from birth and never west. The [wind check](docs/atmosphere/3a-tropics.md) traces it to Planetsmith's steeper tropical temperature. The owner approved [one trial](#atmosphere-3a-2-tropics) before 3B.
 
 **Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial run once](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. Only 4–6 births were available then. The [calendar comparison](docs/atmosphere/3a-calendar.md) now supplies 20 per world. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
@@ -938,6 +938,39 @@ Blending two levels works fairly well when the winds are right, except over the 
    - **Deferred for a later revisit (owner decision, 28 December 2026):** wide-ocean trade winds (including basin fetch `d_east`) and the remaining `SW Pacific 155–180°E` `12–22°S` miss, to be revisited alongside frozen `850 + 250 hPa` winds.
 
 3. **Claude Code.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#claude-review). Results reproduced, no code defect. UV raises winter NW Pacific typhoon error by about 0.5 m/s, which the full-year gate hides. Smooth its jump at the equator before any game use.
+
+<a id="atmosphere-3a-2-tropics"></a>
+**Tropical temperature trial · owner approved one round for Codex, 28 December 2026.** Runs before 3B. On generated worlds 133 of 281 five-day storms never move west. The [wind check](docs/atmosphere/3a-tropics.md) traces this to Planetsmith's tropics, which cool 6°C from the equator to 15–20° where Earth's cool about 1°C. Air above the real tropics stays nearly even in temperature. Our model lets it copy too much of the surface slope. Commit the registration before scoring.
+
+**The change.** Inside the typhoon band only, reduce the wind that comes from the average temperature slope between latitudes. Keep east–west temperature contrasts, so coasts and monsoons still steer storms. Planet temperatures, everyday weather and the frozen winds stay unchanged.
+
+- Let `s = min(1, |sin latitude| / sin 30°)`, the share the upper wind's `FZ` step in [upper_1u.py](tools/atmosphere/upper_1u.py) already keeps. It is zero at the equator and one from 30° to the poles.
+
+| Version | Share kept, lower wind | Share kept, upper wind | Reason |
+|---|---|---|---|
+| **Current** | all | `s` | Control, as retained |
+| **T1** | `s` | `s` | Gives the lower wind the rule the upper wind already has |
+| **T2** | `s²` | `s²` | Stronger, because the upper wind is still too strong with `s` |
+
+- Run each with and without the UV trade correction, six versions in all. UV weakens trades that are already weak on these worlds, so it may no longer be needed. Apply UV after the temperature step. No other strengths or shapes, and none added after seeing results.
+- These shares are modelling choices, not fits. No upper-air temperature is saved locally and none is needed. Do not download any without asking the owner.
+- First show that keeping the full share reproduces the saved lower and upper winds exactly, and that the change is zero from 30° poleward. If the average slope cannot be separated cleanly from the later steps of the frozen model, stop and report.
+
+**Hold fixed.** The same 425 births and 16 prior tails, physical speed, 1× wobble, drift, inertia and band weights. Use the worlds' own wobble seed and seeds 1–20.
+
+**Required of any version recommended.**
+
+1. **Direction, new.** In every world, on its own wobble seed, at least half the storms still alive at 48 hours are west of their birthplace. The current version gives 32–47% on the settled births. Real basins run from 46% to 96%, and 81% together. Recompute the current version on the fixed births for the comparison.
+2. **Earth.** No rise above +0.10 m/s over the current version, in even or odd years, for Australia `110–<155°E`, the SW Indian Ocean or NW Pacific typhoons `≥64 kt`. Report every basin and season, naming NW Pacific December–February and SW Indian September–November. For versions without UV, show the SW Pacific `155–180°E` cost plainly.
+3. **Movement.** Zero equator crossings through hour 336 on all 21 seeds, at least 4° separation after five days, pooled turns of 15–85% with at least 6° spread, and no storm at the 30 m/s cap. The seed 17 exception covers the current version only.
+
+**Report as well.** Five-day storms by world as west then east, always east, always west, or east then west. A storm that is always east no longer passes unnoticed as "never turns". Add net movement at 48 and 120 hours beside 1.1 and [real storms](docs/atmosphere/3a-calendar.md#claude-review), average lower and upper wind over ocean at 5–20°, and stalls and fast storms.
+
+**Choosing.** Recommend the mildest version that meets all three requirements, T1 before T2. Between equals, prefer the one without UV. If none passes, report the misses and stop.
+
+**Maps.** One page per world comparing 1.1, the current version and the recommended one. Show year 0 and the same 20 births from one birthplace. Register a rule that picks a birthplace in open water, using 1.1 storms only, because the last pages used coastal ones where storms died early.
+
+Scope is one new offline runner, evidence, this plan and the changelog. Stop for the owner. No second round, wind refit, size, intensity or 3B work. If the owner retains a version, replay the [calendar](docs/atmosphere/3a-calendar.md) with it once, since spacing, meetings and water exposure all depend on the paths. Claude Code then reviews both before 3B.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -2042,5 +2075,12 @@ For the final version. The trial build stays as it is for T3.
 
 - Owner approved a read-only check. [Findings](docs/atmosphere/3a-tropics.md). Generated worlds cool 6°C from the equator to 15–20°, Earth about 1°C. The model turns that slope into eastward wind.
 - Giving the worlds Earth's temperature by latitude cuts storms first steered east from 55% to 14%. Too-strong trades on the Earth input and too-weak trades on generated worlds are both real.
-- Proposed, not approved: one trial that reduces the tropical temperature slope inside the typhoon band only, sized from observed air temperature. Recheck whether UV is still needed.
+- Proposed, not approved: one trial that reduces the tropical temperature slope inside the typhoon band only. Recheck whether UV is still needed.
 - Added `diagnose_tropics_3a.py`. No tracks, tuning, game or regression checks. 3B stays closed. `main` is unpushed.
+
+**3A-2 / tropical temperature trial approved / 28 December 2026 / Claude Code**
+
+- Owner approved [one round](#atmosphere-3a-2-tropics) for Codex, in a fresh session. Two strengths, each with and without UV, beside the current band.
+- New requirement on storm direction, since the turn check let storms that always go east pass. Strengths reuse the shape of the `FZ` rule, so no download is needed.
+- Plan text only. No trial has run. Checked `git diff --check`. 3B stays closed. `main` is unpushed.
+- Next: Codex reviews `c321d69..HEAD`, commits the registration, then runs once.

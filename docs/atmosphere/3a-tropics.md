@@ -51,9 +51,11 @@ The [assumptions review](assumptions-review.md) had already found that Planetsmi
 
 ## Suggested correction
 
+**Approved as [one trial](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2-tropics), 28 December 2026.**
+
 Keep the planet's temperatures as they are. Real tropical air mixes well above the ground, so its temperature stays nearly even there whatever the surface does. The model assumes the air aloft copies the surface slope. The lower wind has no allowance for this and the upper wind only a partial one, the `FZ` flattening inside 30°.
 
-One registered trial could reduce the effect of the average temperature slope in the tropics, inside the typhoon band only. The strength should come from observed air temperature, not from these results. It must leave the Earth scores nearly unchanged, since Earth's slope is already small, and keep the crossing, separation and turning checks. It should also report storms that never move west. Then ask whether UV is still needed.
+One registered trial could reduce the effect of the average temperature slope in the tropics, inside the typhoon band only. The strength should be fixed beforehand, not taken from these results. It must leave the Earth scores nearly unchanged, since Earth's slope is already small, and keep the crossing, separation and turning checks. It should also report storms that never move west. Then ask whether UV is still needed.
 
 The swaps above are a test of cause. They are not a proposed fix, and full tracks, crossings and variety are unknown until a trial runs.
 
