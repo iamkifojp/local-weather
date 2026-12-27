@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), 3A-2 steering revision approved, intensity retained in 3B.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), 3A-2 steering revision stopped on crossings, intensity retained in 3B.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -898,7 +898,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Active · 27 December 2026.** Owner accepted [steering first with qualifications](docs/atmosphere/3a-steering-revision.md). The 19 physical and 18 matched crossings remain open. Scope limited to offline 3A-2 tools, evidence and handoff. Intensity coupling moves to 3B, including the rising-weight replay in the ocean paragraph below.
+**Stopped for owner · 27 December 2026.** Owner accepted [steering first with qualifications](docs/atmosphere/3a-steering-revision.md). All 36 configurations failed the crossing safeguard. Two births crossed in every configuration. Intensity coupling moves to 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1822,3 +1822,10 @@ For the final version. The trial build stays as it is for T3.
 - All unchanged registered outputs (`rank.csv`, `scores.csv`, `basins.csv`, `fixtures.csv`, and all three `11-dev*.png` maps) reproduced byte-for-byte. Verified local links and `git diff --check`. No runtime, game, or 3B changes.
 - Recommend **against** moving 3B intensity into 3A-2: all 19 crossings are winter/shoulder low-latitude steering cases (`|lat|` `p50 = 7.35°`), vertical shear does not separate them (`15.16` vs `16.15 m/s`), rising `w` worsens crossings, and the `+24 h` jump is from the stripped-down `tracks_3a2.py` stub (`1.1` has `0/425 ≥ 0.55` at `+24 h`).
 - Next: owner decides on keeping steering first in 3A-2 (three-weight full-track diagnostic, `÷1.36` scaling, geographic-vs-belt audit, and regional steering corrections) and keeping environmental intensity in 3B before re-registration. Local `main` unpushed.
+
+**3A-2 steering revision / crossing safeguard failed / 27 December 2026 / Codex**
+
+- Earlier gate clear through 3A-1. Reviewed 0849be1 and GitHub open items. Owner accepted the steering revision with the existing crossing failure open. Registered separately in 7cfdf8a.
+- [Command, results and decision](docs/atmosphere/3a-steering-revision.md). Corrected the 79 shared fixes, isolated steering corrections and saved unrestricted tracks. Reverse replay matched. No gameplay checks.
+- All 36 configurations crossed. Two earth30 storms crossed while active in every case. Fixed 5/12 reduced crossings to two but missed variety. No intensity coupling or automatic cutoff.
+- Stop for owner decision on a single latitude-dependent comparison. No further tuning, ocean, interaction or 3B work yet. Local commits only.

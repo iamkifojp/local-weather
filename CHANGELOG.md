@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 27 December 2026 · [3A-2 steering revision](docs/atmosphere/3a-steering-revision.md) removed 79 shared observations from the outer sample and traced storms past their normal end to audit crossings. Two storms crossed while active in all 36 configurations. Baseline and reverse replay matched. Offline only. Paused for owner review.
+
 - 27 December 2026 · Corrected [T3 snow evidence](docs/atmosphere/t3-readability.md) and moved cleanup to a scenario hook. The one-hour spell was perceived as snow for 5,060 ticks (2.024 game hours). Release build clean, windowed T3 passed 1/1 (`pickle-crjvt1g5`). Gate T remains passed. No gameplay changes.
 
 - 27 December 2026 · Completed T2 review fixes (`58a9422`, `pickle-04rdnt7l`) and [T3 readability review](docs/atmosphere/t3-readability.md) (`pickle-yj22if_5`, 1/1 passed, 19 screenshots inspected). Owner passed **Gate T** and assigned the T3 changeover, freezing-threshold snow, sky-widget cue, cloud-shadow priority, and hourly-caching items to Phases 4–5. Phase 3 (3A · Codex) is next.
@@ -10,7 +12,7 @@
 
 ## Unreleased · Offline research
 
-- 27 December 2026 · Reviewed [3A-2 typhoon steering and track checks](docs/atmosphere/3a-tracks.md#antigravity-review-result), fixed the `self.tile` degree-conversion bug (`0.4957625` → `0.284051°`, updating crossings to `19` physical / `18` matched and 14-day survival to `214` / `153` of `425`), and added non-overlapping `25–35°` and ERA5 `bend` diagnostics (`bend_diagnostics.csv`, where `ERA5 1/4` leads `3/8`, `5/12`, and `600 hPa`). Recommends keeping steering first in 3A-2 and environmental intensity in 3B, awaiting owner decision. Offline only; gameplay unchanged.
+- 27 December 2026 · Reviewed [3A-2 typhoon steering and track checks](docs/atmosphere/3a-tracks.md#antigravity-review-result), fixed the `self.tile` degree-conversion bug (`0.4957625` → `0.284051°`, updating crossings to `19` physical / `18` matched and 14-day survival to `214` / `153` of `425`), and added `25–35°` and ERA5 `bend` diagnostics (`bend_diagnostics.csv`, where `ERA5 1/4` leads `3/8`, `5/12`, and `600 hPa`). Recommends keeping steering first in 3A-2 and environmental intensity in 3B, awaiting owner decision. Offline only; gameplay unchanged.
 
 - 27 December 2026 · Reviewed 3A-1 and [agreed with conditions](docs/atmosphere/3a-steering.md#claude-review). Results reproduced exactly. Fixed 1/4 and 3/8 tie overall but suit different basins. Offline only.
 

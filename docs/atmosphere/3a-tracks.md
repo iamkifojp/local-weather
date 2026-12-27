@@ -2,6 +2,8 @@
 
 Registered 27 December 2026 on be4ccb1. The [review](3a-steering.md#claude-review) already showed drift results on both splits. This is an exploratory comparison. No blind validation claim. Keep all three weights through mapping.
 
+See the [owner-approved steering revision](3a-steering-revision.md) for the corrected 25–35° sample, current crossing stop and pending decision. The original review below predates the removal of 79 shared observations.
+
 ## Inputs and commands
 
 Use [3A-1 inputs and masks](3a-steering.md), [SHA-256 list](3a-inputs.txt), identical development worlds and seed −1401110502. Under .local/atmosphere/3a use pairs.csv (dfd976d5eb75f8df2d0585e8d21a7ed7b50ddb0db5021a9c8044a1bb383ddf00) and calendar.csv (a59c84fab410be128ee392ff758deb6452ec8685f0525f8eedfd5d3d26a36ff8). No new downloads. From root run in order

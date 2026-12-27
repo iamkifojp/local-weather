@@ -45,12 +45,13 @@ def bend():
     return rows
 
 
-def bend_diagnostics(rows):
+def bend_diagnostics(rows, original_keys, writer=save):
     """Diagnostic equal-basin scores for bend (20-35°) and non-overlapping 25-35°."""
     keys = ("split", "basin", "season", "lat_bin", "intensity")
     summary = []
     subsets = (("bend_20_35", rows),
-               ("bend_25_35", [r for r in rows if r["lat_bin"] != "20-25"]))
+               ("bend_25_35", [r for r in rows if r["lat_bin"] != "20-25"
+                               and (r["sid"], r["date"]) not in original_keys]))
     for sample, sub in subsets:
         groups = defaultdict(list)
         for j, row in enumerate(sub):
@@ -85,11 +86,11 @@ def bend_diagnostics(rows):
                             pooled.append(dict(n=sum(r["n"] for r in entries), **a.metrics(entries)))
                     summary.append(dict(sample=sample, source=src, weight=label, drift=d,
                                         split=split, basins=len(pooled), **a.metrics(pooled, equal=True)))
-    save("bend_diagnostics", summary)
+    writer("bend_diagnostics", summary)
     return summary
 
 
-def score(sample, rows):
+def score(sample, rows, *, adjustment=None, drifts=range(3)):
     groups = defaultdict(list)
     keys = ("split", "basin", "season", "lat_bin", "intensity")
     for j, row in enumerate(rows):
@@ -99,9 +100,11 @@ def score(sample, rows):
                    for p in ("", "model850_", "model250_")]
     detail, basins, scores = [], [], []
     for label, w in WEIGHTS.items():
-        for d in range(3):
+        for d in drifts:
             config = dict(sample=sample, weight=label, drift=d)
             pred = lo + w*(hi-lo) + d*a.drift(lat)
+            if adjustment is not None:
+                pred += adjustment(w, lo, hi)
             bins = defaultdict(list)
             for group, ids in sorted(groups.items()):
                 x, y = pred[:, ids].mean(axis=1), obs[:, ids].mean(axis=1)
@@ -142,10 +145,11 @@ def main():
         if a.p.compute_sha256(a.Path(path)) != digest:
             raise ValueError(path)
     with (a.OUT/"pairs.csv").open() as f:
-        original = score("original", list(csv.DictReader(f)))
+        pairs = list(csv.DictReader(f))
+        original = score("original", pairs)
     bend_rows = bend()
     extended = score("bend", bend_rows)
-    bend_diagnostics(bend_rows)
+    bend_diagnostics(bend_rows, {(r["sid"], r["date"]) for r in pairs})
     for name, x, y in zip(("groups", "basins", "scores"), original, extended):
         save(name, x+y)
     rank = []

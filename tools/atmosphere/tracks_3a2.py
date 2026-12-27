@@ -164,7 +164,7 @@ def calibrate(worlds, winds, w, d):
     return median(speeds), median(speeds)/median(model)
 
 
-def integrate(birth, wind, surface, w, d, pace, multiplier, dt):
+def integrate(birth, wind, surface, w, d, pace, multiplier, dt, *, correction=None, unrestricted=False):
     x, y, start = birth
     offset = round(x/15)*HOUR
     noon = ((start//DAY-7)*DAY+DAY//2+offset)//DAY*DAY+DAY//2-offset
@@ -173,7 +173,11 @@ def integrate(birth, wind, surface, w, d, pace, multiplier, dt):
     for h in range(0, 337, dt):
         tick = start+h*HOUR
         flow = wind(x, y, tick)
-        u, v = relax(old, steering(flow, y, w, d), dt)
+        target = steering(flow, y, w, d)
+        if correction is not None:
+            delta = correction(flow, x, y, tick, w)
+            target = target[0]+delta[0], target[1]+delta[1]
+        u, v = relax(old, target, dt)
         belt, land, sea = surface.at(x, y, phase)
         strength = power*min(1., (336-h)/24)
         reason = "limit" if h == 336 else "weak" if strength < .05 and h <= 312 else ""
@@ -181,7 +185,9 @@ def integrate(birth, wind, surface, w, d, pace, multiplier, dt):
         rows.append(dict(tick=tick, lon=x, lat=y, belt=belt, u=u, v=v, low_u=flow[0], low_v=flow[1],
                          high_u=flow[2], high_v=flow[3], du=du, dv=dv, strength=strength,
                          land=land, sea=sea, reason=reason))
-        if reason:
+        if unrestricted:
+            rows[-1].update(target_u=target[0], target_v=target[1])
+        elif reason:
             break
         power = advance(power, land, sea, dt, pace, surface.tile)
         x, y, *old = move(x, y, u, v, dt*PHYSICAL*multiplier)
