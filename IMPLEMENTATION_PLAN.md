@@ -900,7 +900,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Offline checks passed · 28 December 2026.** [Calendar, ocean, movement and maps](docs/atmosphere/3a-calendar.md#results--28-december-2026). UV + 2C kept 378 births and ended 22 in meetings. All three worlds passed pooled turns. Owner review of the three map pages remains before 3B.
+**Offline checks passed · 28 December 2026.** [Calendar, ocean, movement and maps](docs/atmosphere/3a-calendar.md#results--28-december-2026). UV + 2C kept 378 births and ended 22 in meetings. All three worlds passed pooled turns. Owner review of the three map pages remains before 3B. [Claude review](docs/atmosphere/3a-calendar.md#claude-review): no code defect, but 133 of 281 five-day storms move east from birth and never west. The owner decides on that before 3B.
 
 **Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial run once](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. Only 4–6 births were available then. The [calendar comparison](docs/atmosphere/3a-calendar.md) now supplies 20 per world. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
@@ -2030,3 +2030,10 @@ For the final version. The trial build stays as it is for T3.
 - [Commands and evidence](docs/atmosphere/3a-calendar.md). Registered ee79cb1 and 75235cf. Reference built cleanly. Hashes, reverse replay, seams, ocean continuity, movement and pooled turns passed. No game or regression run.
 - Compare [11-dev](docs/atmosphere/3a2/calendar/11-dev.svg), [Earth30](docs/atmosphere/3a2/calendar/11-dev-earth30.svg) and [Earth40](docs/atmosphere/3a2/calendar/11-dev-earth40.svg). Years 20–59 supplied natural map births only. Keep the 49 fast flags and higher meeting count visible.
 - Stop for owner before 3B. Intensity coupling waits for 3B and equatorial smoothing for game use. Local only.
+
+**3A-2 / calendar reviewed, owner decision on eastward storms / 28 December 2026 / Claude Code**
+
+- [Review](docs/atmosphere/3a-calendar.md#claude-review) of `447559a..c321d69`. Every registered check passes and reproduces. No code defect.
+- Open for the owner: 133 of 281 five-day storms never move west, and the variety mark counts them as "never turns". Cause is weak lower and strong upper tropical wind on generated worlds, which Earth scores cannot show. Suggested a read-only wind diagnosis before 3B.
+- For 3B: 2C water is 1.7–1.9°C colder than 1.1's at birth. Use one source for formation and growth.
+- Added `review_calendar_3a2.py` (saved rows only). Scratch copies re-ran the scoring, fixtures, time steps and 1.1 spacing. No refit, game or regression checks. 3B stays closed. `main` is unpushed.

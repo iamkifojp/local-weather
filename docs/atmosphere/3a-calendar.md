@@ -58,3 +58,55 @@ Each top pair uses the [same 20 natural starts](3a2/calendar/sources.csv), inclu
 The local manifest and per-world compressed steps retain motion beyond expiry for diagnosis. Stop at the first reason or the earlier meeting tick in decisions.csv, omit blocked IDs, and use point() for an intermediate end. Audit rows and flags.csv include prior tails. The source close-ups, movement summary, island and outcome tables were produced from saved data after scoring with the same PYTHONPATH and `python3 -B -c 'from tools.atmosphere.calendar_3a2 import publish; publish()'`. The final runner applies the zoom at drawing time and publishes tables directly. All three SVGs parsed and all 120 source polylines fit their panels.
 
 These are related worlds on one seed. The [seed 17 exception and seasonal errors](3a-trades.md#claude-review) stand. The equatorial correction needs smoothing before game use. No new wind fit, intensity feedback, size model or 3B work.
+
+<a id="claude-review"></a>
+## Claude Code review · 28 December 2026
+
+**The work is correct and every registered check passes. Settle one thing before 3B: on the generated worlds most storms drift east, and almost half of the long-lived ones never move west at all.** Review of `447559a..c321d69`. Tables below come from saved rows:
+
+```sh
+PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.review_calendar_3a2
+```
+
+### Most storms go east from the start
+
+The variety mark asks that at least 15% of five-day storms turn from west to east and at least 15% never turn. A storm that heads east from birth counts as "never turns", so the mark passes without showing what those storms do. UV + 2C, after spacing and meetings:
+
+| World | Five days | West, then east | Always east | Always west | East, then west |
+|---|---:|---:|---:|---:|---:|
+| 11-dev | 76 | 31 | 43 | 0 | 2 |
+| Earth30 | 108 | 61 | 45 | 2 | 0 |
+| Earth40 | 97 | 50 | 45 | 2 | 0 |
+
+Net movement from birth, in degrees of longitude, east positive:
+
+| | West of birth at 48 h | Median | West of birth at 120 h | Median |
+|---|---:|---:|---:|---:|
+| 1.1 | 100% | −3.6 | 100% | −11.2 |
+| UV + 2C | 40% | +1.2 | 25% | +5.5 |
+| Real storms first recorded at 5–20° | 81% | −4.6 | 81% | −11.4 |
+
+- **Not caused by this round.** On the same fixed births, W1 and UV are alike at 48 h, 41% and 40% west. The [latitude trial](3a-latitude.md) saw eastward births in 11-dev. The [band trial](3a-band.md) registered a count of eastward starts, but its report does not give one. My earlier reviews missed it too.
+- **The worlds' winds cause it.** The same band and drift send 95–98% of real storm positions west when fed the Earth input. At the generated birthplaces the westward lower wind is much weaker and the eastward upper wind much stronger:
+
+| Latitude | Worlds, lower / upper | Moving east at birth | Earth input, lower / upper | Moving east | Real storms moving east |
+|---|---:|---:|---:|---:|---:|
+| 5–10° | −1.6 / +3.4 m/s | 30% | −5.0 / +0.5 m/s | 2% | 16% |
+| 10–15° | −1.0 / +9.7 | 55% | −4.3 / +1.9 | 4% | 18% |
+| 15–20° | −1.2 / +13.3 | 73% | −3.9 / +4.8 | 5% | 23% |
+
+- **What this means.** The Earth scores cannot show this error. Generated worlds are not Earth and need not match its shares, but the plan's first bend fixture expects a storm born in the trades to move west first. Dividing the upper wind by 1.36 would still leave 42% moving east at birth, by arithmetic on the saved winds. The weak lower wind matters as well.
+- **Suggested next step.** One read-only look at why tropical winds on generated worlds differ this much from the Earth input, starting with the lower wind at 10–20° and the seasons when storms form. Then the owner chooses a correction. No refit was tried here.
+
+### Smaller points
+
+- **2C water is colder from birth.** It averages 1.7–1.9°C below the seasonal water at the birth position, about half of it from the 2C sea anomaly. That puts 70 of 425 births below the 26°C that 1.1 needs to form a storm. The gap reaches 5–6°C by day 13. The shorter lives reported above therefore come partly from a difference between the two water sources. 3B should choose one for both formation and growth.
+- **Short crossings.** Strength change after them averaged slightly negative on Earth40 (−0.013 seasonal, −0.001 2C). "Positive in every world" holds for all returns to water together, not for the 85 short ones.
+- **Same-source maps.** The chosen birthplaces sit close to land. Only 0, 4 and 1 of the 20 storms last five days, so the top panels show the first few days well and later variety hardly at all. The selection followed the registration.
+
+### Confirmed
+
+- A fresh run into a scratch folder matched all 12 published files and the saved decisions, audit and flags byte for byte. The raw schedule regenerated to its pinned hash. No registered text changed after scoring.
+- The Python spacing and meeting rules, given 1.1's own tracks, matched the 1.1 code on all 778 rolls from years −1 to 2.
+- The four bend fixtures also pass with UV steering, at six and twelve hours. The report relied on the older fixtures. On real births the two time steps differ by 0.17° in the median and 1.38° at most.
+- Counts, lifetimes, slow and fast flags, islands and peak speed were recomputed and agree.
