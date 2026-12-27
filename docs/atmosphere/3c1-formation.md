@@ -157,3 +157,46 @@ Leaves `formation_3c1.py`, `run_3c1.py`, `test_3c1.py`, and `docs/atmosphere/3c1
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m unittest -v tools.atmosphere.test_3c1b
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.run_3c1b
 ```
+
+### 3C-1b results · 28 December 2026
+
+**Scored once in parallel (`349.6 s` total; pool build `2.7–2.9 s`/world) — zero retuning.** All `10/10` input hashes matched, `4/4` unit tests in [test_3c1b.py](../../tools/atmosphere/test_3c1b.py) passed, and both maps ([births_map.png](3c1b/births_map.png), [region_zoom.png](3c1b/region_zoom.png)) were visually inspected.
+
+#### Comparison vs `3C-1` (`dynamic_rate_both`, years 0–2)
+
+From [summary.csv](3c1b/summary.csv), [sparse.csv](3c1b/sparse.csv), [rejections.csv](3c1b/rejections.csv), and [replay_checks.csv](3c1b/replay_checks.csv).
+
+| World | Metric | `fixed_3c_both` | `3C-1` `dynamic_rate_both` | **`3C-1b` `dynamic_rate_both`** |
+|---|---|---:|---:|---:|
+| `11-dev` | Eligible open-water tiles | 46 fixed | 771 | **24,537** (`31.8×`) |
+| `11-dev` | Active / sparse regions | 46 / — | 37 / 15 | **42 / 2** |
+| `11-dev` | Births/yr (distinct / repeat %) | 36.3 (46 / 57.8%) | 36.0 (89 / 17.6%) | **38.7 (113 / 2.6%)** |
+| `11-dev` | Top-5 reg share / `5d` (`n`) | 23.9% / 30 | 37.0% / 41 | 36.2% / **48** |
+| `11-dev` | Crossings / Bad / `yr -1..2` spacing | 0 / 0 / 0 | 0 / 0 / 0 | **0 / 0 / 0** |
+| `11-dev-earth30` | Eligible open-water tiles | 64 fixed | 1,796 | **62,974** (`35.1×`) |
+| `11-dev-earth30` | Active / sparse regions | 64 / — | — / 12 | **67 / 0** |
+| `11-dev-earth30` | Births/yr (distinct / repeat %) | 40.3 (64 / 47.1%) | 45.7 (128 / 6.6%) | **44.3 (133 / 0.0%)** |
+| `11-dev-earth30` | Top-5 reg share / `5d` (`n`) | 20.7% / 39 | 19.7% / 69 | 20.3% / **62** |
+| `11-dev-earth30` | Crossings / Bad / `yr -1..2` spacing | 0 / 0 / 0 | 0 / 0 / 0 | **0 / 0 / 0** |
+| `11-dev-earth40` | Eligible open-water tiles | 58 fixed | 1,523 | **54,225** (`35.6×`) |
+| `11-dev-earth40` | Active / sparse regions | 58 / — | — / 17 | **65 / 5** |
+| `11-dev-earth40` | Births/yr (distinct / repeat %) | 39.0 (58 / 50.4%) | 44.7 (125 / 6.7%) | **45.0 (133 / 1.5%)** |
+| `11-dev-earth40` | Top-5 reg share / `5d` (`n`) | 19.7% / 36 | 21.6% / 57 | 21.5% / **53** |
+| `11-dev-earth40` | Crossings / Bad / `yr -1..2` spacing | 0 / 0 / 0 | 0 / 0 / 0 | **0 / 0 / 0** |
+
+#### Exact checks, descriptive note & visuals
+
+- **Exact parity & convergence:** `fixed_3c_both` vs corrected `3B-2` = **`0`**, cold settled-wake rebuild = **`0.0`**, year-0 standalone bounded `576 h` look-back rebuild = **`0.0`** (after omitting `13–22` earlier year `-1` storms per world), `0` invalid births, `0` spacing violations in years `-1..2`, and `2` convergence passes on every `dynamic_rate_both` world.
+- **Global scale (`PLANET_TARGET_RAW = 63.0` held per Option 2):** `1.0000` (`11-dev`, `E_raw = 62.61`), `0.5492` (`earth30`, `E_raw = 114.72`), `0.5857` (`earth40`, `E_raw = 107.57`).
+- **Pooled variety (`dynamic_rate_both`):** `3/3` worlds passed (`11-dev` `41.7% / 11.31°`, `earth30` `56.5% / 12.24°`, `earth40` `66.0% / 12.12°`; peak speeds `9.81–10.04 m/s`).
+- **Descriptive note on diagnostic control:** `11-dev-earth30` `matched_weighted_none`/`both` recorded `1` equator crossing (to inspect if carried into 3C-3). **`dynamic_rate_none` and `dynamic_rate_both` had `0` crossings across all three worlds.**
+- **Maps inspected:** [births_map.png](3c1b/births_map.png) shows crisp labels and practically zero repeat birth dots (`0.0–2.6%`). [region_zoom.png](3c1b/region_zoom.png) shows the full cloud of real open-water tiles (`pool=670` on `11-dev reg=104`, `pool=174` on `earth40 reg=6`, and genuinely coastal-limited `pool=12` on `earth30 reg=102`); note one minor title touch between columns 2 and 3 on rows 2–3 (cosmetic only).
+
+#### Recommendation
+
+Replace the 3C-1 handoff cohort with **3C-1b `dynamic_rate_both`** (`.local/atmosphere/3c1b/handoff_births.csv`) for **3C-2 (Codex)** — wait for owner confirmation before Codex starts `3C-2`.
+
+#### Published 3C-1b artifacts
+
+- Tables: [summary.csv](3c1b/summary.csv) · [cohorts.csv](3c1b/cohorts.csv) · [regions.csv](3c1b/regions.csv) · [sparse.csv](3c1b/sparse.csv) · [rejections.csv](3c1b/rejections.csv) · [replay_checks.csv](3c1b/replay_checks.csv)
+- Maps: [births_map.png](3c1b/births_map.png) · [region_zoom.png](3c1b/region_zoom.png)

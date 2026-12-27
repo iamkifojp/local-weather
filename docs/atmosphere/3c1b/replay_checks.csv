@@ -1,0 +1,7 @@
+world,arm,fixed_3b2_diff,cold_rebuild_diff,year0_bounded_diff,omitted_yr_minus1,yr0_births
+11-dev,matched_weighted_both,,0.0,0.0,15,49
+11-dev,dynamic_rate_both,0,0.0,0.0,13,62
+11-dev-earth30,matched_weighted_both,,0.0,0.0,22,56
+11-dev-earth30,dynamic_rate_both,0,0.0,0.0,20,58
+11-dev-earth40,matched_weighted_both,,0.0,0.0,20,59
+11-dev-earth40,dynamic_rate_both,0,0.0,0.0,17,57
