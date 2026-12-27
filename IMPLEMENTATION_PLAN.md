@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [Phase 3 plan](#atmosphere-phase-3) awaiting owner approval before 3A.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [Phase 3 plan](#atmosphere-phase-3) ready for Codex to start 3A-1.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -791,7 +791,7 @@ Compare ten-day impressions with three-year seasonal averages and the [regional 
 <a id="atmosphere-phase-3"></a>
 ### Phase 3 · Tropical systems from formation through rainfall
 
-**Revised 27 December 2026 · Claude Code, after owner direction. Awaiting owner approval of this text before 3A code.** All numerical limits below are proposed trial criteria. No Phase 3 results exist yet.
+**Revised 27 December 2026 · Claude Code, after owner direction. Codex begins 3A-1 when the owner starts that session.** All numerical limits below are proposed trial criteria. No Phase 3 results exist yet.
 
 **Owner direction · 27 December 2026.** Storms choose their own tracks. In 1.1 players can plainly see that every typhoon follows the same path. The bend must come from the storm drifting poleward out of the trade winds (blowing from the east) and into the midlatitude westerlies (blowing from the west). Test different steering weights, especially for mature storms, and look for other factors that may correct the regional steering errors. This replaces the earlier approval of a 1.1 curve bent by a limited amount.
 
@@ -827,7 +827,7 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 **Observed storm tracks · approved and downloaded 27 December 2026.** NOAA [IBTrACS v04r01, since 1980](https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv), stored in ignored `.local/atmosphere/reference/ibtracs/` with its response headers. 145,502,300 bytes, 5,024 storms, 312,677 rows, no malformed rows. SHA-256 `35be10a79ac3dc83f54c2e7679c10b2dd71079d505b806be381e14576a245ea4`. Offline reference only, never shipped. Use 1990–2019 to match the saved ERA5 averages, main tracks only, and register the wind-speed conventions.
 
 <a id="mid-level-decision"></a>
-**Owner decision needed · observed 600 hPa wind.** The saved ERA5 files hold 700, 850 and 250 hPa but not 600. The missing files (`u` and `v`, chunk `0.0.2.0.0` of the [same dataset](docs/atmosphere/1c-earth-comparison.md#credits)) hold 400, 500 and 600 hPa and total 241.6 MB. They would check the steering band directly. Not required to start 3A-1. Download only after the owner says yes.
+**Observed 400, 500 and 600 hPa wind · approved and downloaded 27 December 2026.** Files `u` and `v`, chunk `0.0.2.0.0` of the [same ERA5 dataset](docs/atmosphere/1c-earth-comparison.md#credits), stored in ignored `.local/atmosphere/reference/era5-midlevel/`, apart from the hashed 1C inputs. 241.6 MB, published MD5 sums matched, all values finite. SHA-256 `2839f18facc2d64aec6315ec7d087610796bf04bdbe8829c3ca63511084490d6` (u) and `28bca0ee76882840a4473d39195644aedc4f56e6f9c656d05c00cabbc43a1ba2` (v). A reference for diagnosis, not a target.
 
 #### Shared experiment and handoff rules
 
@@ -844,9 +844,18 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 
 **1.1 reference.** Port the spacing, meeting, depth, open-sea and formation-rate rules from the private calendar in [TileTyphoons](src/Game/TileTyphoons.cs) into the offline harness, calling the unchanged [TyphoonSchedule](src/Climate/TyphoonSchedule.cs). The old `.local/11g-typhoon/replay` is a starting point and lacks those rules. Check any Python copy against the C# harness on the same inputs with exact IDs, stages and ticks and continuous values within 1e-6. The saved exports are rounded, so do not claim parity with a live game. Record 1.1 travel speeds by latitude and the spread of its tracks.
 
-**A steering band only typhoons read · owner idea, 27 December 2026.** Add one band near 600 hPa. Fronts, clouds, rain and local wind never read it, so it can be corrected without touching the frozen winds or anything passed at Gate B.
+<a id="typhoon-band"></a>
+**The typhoon band · owner direction, 27 December 2026.** Add one special band near 600 hPa whose only job is to drive typhoons realistically. **It does not need to resemble real 600 hPa wind.** Judge it by how storms move: their direction, speed, turns and variety. Fronts, clouds, rain and local wind never read it, so it can change without touching the frozen winds or anything passed at Gate B. Never show it to players as a measured wind.
 
-- **Starting value.** `(1 − w) × 850 hPa + w × 250 hPa`, component by component. A 600 hPa band is `w` = 5/12, about 42% upper wind. On its own this adds no information. Its value is as the one place for typhoon-only corrections, which are tested in [3A-2](#atmosphere-3a-2).
+What it must still obey:
+
+- One smooth wind field shared by every storm, set by world, place and date. Never a path for a single storm.
+- Built from the world's own wind belts, land, sea and season. The same rules on every planet, with no Earth regions.
+- Tuned against part of the observed storm record and checked on the rest.
+
+How it is tested:
+
+- **Starting value.** `(1 − w) × 850 hPa + w × 250 hPa`, component by component. A 600 hPa band is `w` = 5/12, about 42% upper wind. This is only where the band begins. The typhoon-only corrections in [3A-2](#atmosphere-3a-2) then shape it.
 - **Fixed height.** The same band for every storm, at `w` = 0, 1/8, 1/4, 3/8, 5/12 and 1/2.
 - **Height that rises with strength.** `w` = 1/8 at strength 0.18, reaching each higher value above at 0.55.
 - Prefer the fixed band unless the rising one is clearly better, because it is simpler and cheaper. The earlier separate 700/500 hPa experiment is dropped.
@@ -877,10 +886,10 @@ Blending two levels works fairly well when the winds are right, except over the 
 **Separate scores.** Never merge them.
 
 1. **Our wind error.** Model against ERA5 at each `w`, for every [storm basin](tools/atmosphere/diagnose_1e.py) and season: direction, speed and the share under 1 m/s. The target changes with `w`, so this shows how far each mix can be trusted, not which is right.
-2. **What moves real storms.** Compare seasonal ERA5 steering at each `w`, plus one common drift, with average IBTrACS storm motion by basin, season, latitude and intensity. Choose the drift and weights on alternate years and check them on the others. Seasonal mean winds cannot reproduce single storms, so score averages only.
-3. **The band itself.** Check it against observed 700 hPa now, and against 600 hPa if the [download](#mid-level-decision) is approved.
+2. **Does the band move storms like real ones? This score decides.** Compare the model band plus one common drift with average IBTrACS storm motion by basin, season, latitude and intensity. Choose settings on alternate years and check them on the others. Seasonal mean winds cannot reproduce single storms, so score averages only.
+3. **Why it misses.** Repeat score 2 with ERA5 winds in place of ours, including observed 600 hPa. If ERA5 also misses, the simple steering rule is at fault. If only ours misses, our wind is. Differences between the band and ERA5 600 hPa are reported and never count as a failure.
 
-**Exit.** Commit the scorecards with maps. Recommend a fixed or rising band and two or three weights to carry forward, and name the basins none can fix. Stop for the owner before track code.
+**Exit.** Commit the scorecards with maps. Recommend a fixed or rising band and two or three weights to carry forward, and name the basins and seasons where storm motion is still wrong, for the 3A-2 corrections to address. Stop for the owner before track code.
 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
@@ -913,9 +922,10 @@ Blending two levels works fairly well when the winds are right, except over the 
 | **Band height** | The two or three weights from 3A-1 | Less reliance on the upper wind where it is wrong |
 | **Shallower steering under shear** | Lower `w` as the 850 and 250 hPa winds disagree more | Shear tilts and weakens a storm, so lower winds steer it. May help the NW Pacific, where our two levels oppose each other. Unlikely to help Australia |
 | **Upper wind strength** | As frozen, and divided by the known [1.36](docs/atmosphere/assumptions-review.md) on generated worlds | Our upper wind is too strong with Planetsmith's temperature pattern |
+| **Typhoon highs** | Off, and one registered strength. Broad subtropical highs inside the band, placed by the world's belts, the width of its oceans and the season | Supplies the missing east–west pattern. Storms travel west along the equatorward side, turn poleward around the western end and leave eastward. The wobble moves and weakens these same highs |
 | **Moving highs and lows** | Off and on | Real storms turn through gaps between highs |
 
-The underlying miss is the lack of east–west differences in our upper wind. These factors may hide it without curing it. If a basin still fails, report it. Do not reopen the frozen wind without a scoped proposal to the owner.
+The underlying miss is the lack of east–west differences in our upper wind. The typhoon highs address it directly, inside the band only. They differ from the failed [1U-2](docs/atmosphere/1u2-steering.md) trial, which relied on warm water the Earth input lacks. Report the regional storm motion before and after each correction. If a basin still fails, report it. Do not reopen the frozen wind without a scoped proposal to the owner.
 
 **Ocean.** On fixed paths, compare 1.1 seasonal water with [2C](tools/atmosphere/sea_2c.py) interpolation across four sea states. Apply any coastal anomaly once. Check warm pools, isolated noise, islands, land decay, re-entry and 36–44° coasts. Then let changed intensity alter the steering weight and trace the shift. First hold births fixed, then report what changes when spacing and meetings act on the new positions.
 
@@ -1755,4 +1765,5 @@ For the final version. The trial build stays as it is for T3.
 
 - The owner approved the IBTrACS download, now saved and hashed, and suggested a 600 hPa band used only by typhoons. Added it to [3A-1](#atmosphere-3a) as the home for all steering corrections.
 - A read-only check against saved 700 hPa wind found that most error comes from our winds, not the missing layer. Results are disclosed in 3A-1. No model, runtime or game checks.
-- Open: the owner's go-ahead for 3A-1, and the optional [241.6 MB ERA5 download](#mid-level-decision).
+- The owner then approved the ERA5 download and defined the [band](#typhoon-band) by its purpose: drive typhoons realistically, even if it does not resemble real 600 hPa wind. Storm motion now decides, ERA5 only explains misses, and 3A-2 tests typhoon-only subtropical highs.
+- Next: Codex, fresh session, 3A-1. The owner starting that session is the approval to begin. Stop after the scorecards.
