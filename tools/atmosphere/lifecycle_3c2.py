@@ -19,6 +19,9 @@ class Rules:
     vent: bool = False
     land: bool = False
     post: bool = False
+    warm: float = 20.  # Wind supported at 26 °C before moisture and shear, m/s.
+    cool: float = 22.  # Sea temperature where support reaches zero, °C.
+    width: float = 14.  # Shear scale, m/s. Larger is gentler.
 
 
 CONTROL = Rules("control")
@@ -67,10 +70,10 @@ def step(state, dry_h, e, lat, vigour, rules, dt=6):
     nxt = v
     if wet:
         k = .7+.6*dry if rules.vent else 1.
-        potential = (20+52*clip((sst-26)/6, 0, 1) if sst >= 26 else
-                     20*clip((sst-22)/4, 0, 1) if rules.sea else 0.)
+        potential = (rules.warm+(72-rules.warm)*clip((sst-26)/6, 0, 1) if sst >= 26 else
+                     rules.warm*clip((sst-rules.cool)/(26-rules.cool), 0, 1) if rules.sea else 0.)
         target = (vigour*potential*(.45+.55*clip((q-.15)/.70, 0, 1)**.7) /
-                  (1+(max(0., shear-6)*k/14)**2))
+                  (1+(max(0., shear-6)*k/rules.width)**2))
         if target > v:
             nxt = v+(target-v)*(1-exp(-dt/24))*(1-land)
         else:

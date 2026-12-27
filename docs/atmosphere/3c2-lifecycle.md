@@ -203,3 +203,27 @@ Share still alive past 30°, on the same paths:
 Scripts and outputs are in `.local/atmosphere/3c2/review/` (`severity`, `combine`, `earthmove`, `basin30`).
 
 **Proposed next round, 3C-2b, not started.** Raise the wind that warm water supports and soften its shear penalty, keep the loss rates, cancel crowded births with a higher base rate and cap, and replace the landfall mark with a share alive past 30°. Early eastward drift and slow poleward movement go to 3C-3.
+
+## 3C-2b sizing · 28 December 2026 · paused before scoring
+
+The owner approved 3C-2b with stronger warm-water support, a softer shear penalty, cancelled crowded births, a higher birth rate and a mark of 25% alive past 30° on each world. Sizing on saved births shows the storm changes cannot reach that mark. **No candidate was registered or scored, and the birth changes are not built.**
+
+These are what-ifs on the accepted births, one seed, no storm trails or meetings. "New storm rules" support 34 m/s at 26 °C instead of 20, reach zero at 20 °C instead of 22, and widen the shear scale from 14 to 20 m/s.
+
+| Alive past 30° | 11-dev | earth30 | earth40 |
+|---|---:|---:|---:|
+| 3C-2 rules | 10% | 21% | 19% |
+| New storm rules | 13% | 21% | 19% |
+| New rules, eastward upper wind halved | 23% | 29% | 23% |
+| New rules, sea +2 °C | 18% | 26% | 24% |
+| New rules, both | 26% | 30% | 26% |
+| 3C-2 rules, both | 25% | 31% | 24% |
+
+- **The world's values are the limit.** Strong eastward upper wind raises shear and pushes storms east. The easing is full strength up to 25° and fades out by 40°. Sea warming starts at 10° and is full from 20° to 35°.
+- **It also restores westward movement.** With both eased and the new rules, 55 / 73 / 68% of storms are west of birth at 48 h, against 42 / 56 / 52% as run.
+- **The new storm rules add little.** Once the world is eased they change the share by −1 to +2 points. They also overgrow weak storms: +8.1 m/s a day at 10–20° against +3.7 observed. Support of 28 m/s at 26 °C, with the other terms unchanged, gives +4.7.
+- **Limits.** The easing amounts are rough and not derived from a range. No crossings appeared here, but an earlier [easing trial](3a-tropics-trial.md) crossed the equator on all 21 seeds, so that needs a full check.
+
+**Recommendation.** Bring the offline [world value checker](../../IMPLEMENTATION_PLAN.md#world-value-checker) forward. The plan already places it before the tracks are frozen, and it starts with how fast the tropics cool. Then run 3C-2b on eased worlds with the mild 28 m/s support, the birth changes and the same 25% mark.
+
+`lifecycle_3c2.Rules` gained `warm`, `cool` and `width`. Their defaults keep the 3C-2 rules, and `6/6` unit tests pass. Scripts and outputs are in `.local/atmosphere/3c2b/design/`.
