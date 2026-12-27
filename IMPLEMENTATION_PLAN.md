@@ -898,6 +898,8 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
+**Active · 27 December 2026.** [Registration](docs/atmosphere/3a-tracks.md). Scope limited to offline tools/atmosphere/*_3a2.py, scorecards, documentation and changelog.
+
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
 
