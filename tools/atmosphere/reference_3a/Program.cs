@@ -2,6 +2,18 @@
 using PlanetsmithLocalWeather;
 using static PlanetsmithLocalWeather.StormSchedule;
 
+if (args.FirstOrDefault() == "--calendar")
+{
+    Console.WriteLine("world,id,source,start,end,tick,lon,lat,belt,strength,residual,flag,spaced,naturalEnd");
+    foreach (string path in args.Skip(1))
+    {
+        string name = Path.GetFileNameWithoutExtension(path).Replace("full-local-weather-", "");
+        var calendar = new Calendar(path);
+        foreach (var row in calendar.Comparison(name)) Console.WriteLine(row);
+    }
+    return;
+}
+
 Console.WriteLine("world,id,source,start,end,tick,lon,lat,belt,strength,residual,flag");
 foreach (string path in args)
 {
@@ -105,9 +117,33 @@ sealed class Calendar
         return latitude - shift * MathF.Sin(2 * latitude * (MathF.PI / 180));
     }
 
-    internal IEnumerable<string> Rows(string world, int year)
+    internal IEnumerable<string> Comparison(string world)
     {
-        foreach (var t in Tracks(seed, year))
+        for (int year = -2; year <= 3; year++)
+        {
+            var ends = Tracks(seed, year).ToDictionary(t => t.Id, t => t.EndTick);
+            foreach (var t in Rolled(seed, year, 0))
+            {
+                float lon = (float)t.Longitude, lat = (float)t.Belt;
+                for (int i = 0; i < 8; i++) lat += (float)t.Belt - Belt(lon, lat);
+                if (Math.Abs(Belt(lon, lat) - t.Belt) > map.TileDegrees)
+                    throw new InvalidDataException("Source inversion");
+                bool spaced = ends.TryGetValue(t.Id, out long end);
+                yield return $"{world},{t.Id},{t.Source},{t.Start},{end},{t.Start},{t.Longitude},{lat},{t.Belt},,,,{spaced},{t.EndTick}";
+            }
+        }
+        var sample = Enumerable.Range(20, 40).SelectMany(y => Tracks(seed, y))
+            .GroupBy(t => t.Source).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First()
+            .OrderBy(t => t.Start).ThenBy(t => t.Id).Take(20).ToArray();
+        if (sample.Length != 20) throw new InvalidDataException("Insufficient births");
+        foreach (var row in Positions(world, sample)) yield return row + ",True,";
+    }
+
+    internal IEnumerable<string> Rows(string world, int year) => Positions(world, Tracks(seed, year));
+
+    private IEnumerable<string> Positions(string world, IEnumerable<TyphoonTrack> tracks)
+    {
+        foreach (var t in tracks)
         {
             if (t.EndTick <= 0) continue;
             for (long tick = t.Start; tick < t.EndTick; tick += 6 * Hour)

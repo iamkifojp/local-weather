@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), Owner retained the 3A-2 component band. Same-source coverage remains open. Intensity stays in 3B.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). Owner map review pending before 3B.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -900,9 +900,9 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Active · 28 December 2026.** [Calendar and ocean registration](docs/atmosphere/3a-calendar.md). Scope is reference_3a, calendar_3a2.py, offline evidence, plan and changelog. Stop for owner before 3B.
+**Offline checks passed · 28 December 2026.** [Calendar, ocean, movement and maps](docs/atmosphere/3a-calendar.md#results--28-december-2026). UV + 2C kept 378 births and ended 22 in meetings. All three worlds passed pooled turns. Owner review of the three map pages remains before 3B.
 
-**Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial run once](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
+**Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial run once](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. Only 4–6 births were available then. The [calendar comparison](docs/atmosphere/3a-calendar.md) now supplies 20 per world. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-variety"></a>
 **Variety trial · [fixed-date requirement missed](docs/atmosphere/3a-variety.md), 27 December 2026 · [stronger wobble target met](docs/atmosphere/3a-wobble.md), [reviewed](docs/atmosphere/3a-wobble.md#claude-review) · [next round approved](#atmosphere-3a-2-limited).** One round on the retained band. Commit the registration before scoring.
@@ -2022,3 +2022,11 @@ For the final version. The trial build stays as it is for T3.
 - Added to the record: UV raises NW Pacific typhoon error in December–February by 0.56 / 0.47 m/s (even / odd) and SW Indian error in September–November by 0.40 / 0.23. Full-year gates still pass. Suggest looking at both with the deferred 850 + 250 hPa winds.
 - Before any game use, smooth the correction's jump at the equator. All 12 W1 crossings came from four births, so new worlds remain untested.
 - Report and plan only. No track runs, tuning, game or regression checks. Natural coverage, ocean, spacing and meetings stay open in 3A-2. 3B stays closed. `main` is unpushed.
+
+
+**3A-2 / offline work complete, owner map review pending / 28 December 2026 / Codex**
+
+- Clear through 3A-1. Reviewed de7c184..447559a. No open PRs or listed Actions runs. Existing skips, regional deferrals and seed 17 exception stand.
+- [Commands and evidence](docs/atmosphere/3a-calendar.md). Registered ee79cb1 and 75235cf. Reference built cleanly. Hashes, reverse replay, seams, ocean continuity, movement and pooled turns passed. No game or regression run.
+- Compare [11-dev](docs/atmosphere/3a2/calendar/11-dev.svg), [Earth30](docs/atmosphere/3a2/calendar/11-dev-earth30.svg) and [Earth40](docs/atmosphere/3a2/calendar/11-dev-earth40.svg). Years 20–59 supplied natural map births only. Keep the 49 fast flags and higher meeting count visible.
+- Stop for owner before 3B. Intensity coupling waits for 3B and equatorial smoothing for game use. Local only.
