@@ -642,12 +642,12 @@ Measure cold preparation, warmed sample cost, memory, allocations and batch cost
 
 **Exit.** Update the stage document, plan and changelog, commit locally and stop for the owner. No game launch or reserved worlds. Phase 2 starts after the owner's final freeze.
 
-**For 3A, not now.** First estimate 700 and 500 hPa locally. Independent observations would be needed to validate the intermediate winds. Ask the owner before downloading them.
+**For 3A, not now.** [3A-1](#atmosphere-3a) tests steering weights on the two saved levels. Winds interpolated between them add no information. Ask the owner before downloading observed 700 and 500 hPa winds.
 
 <a id="atmosphere-roadmap"></a>
 ### Phases 2–6 · Roadmap, revised 27 December 2026
 
-**Owner direction · 27 December 2026.** Local Weather will become standalone. A player using any planet-building tool should be able to add this mod and get convincing weather that respects that world. **Scope decided the same day:** this release keeps Planetsmith required, and standalone is the next release. Stages here build and test on Planetsmith worlds only. They keep world data behind one neutral input so the later move stays easy. The owner also approved the new stage order, the rain rule, an early trial in the game and wind-bent storm tracks. The revised [3A proposal](#atmosphere-3a) retains that bend as a comparison and leads with fully dynamic steering.
+**Owner direction · 27 December 2026.** Local Weather will become standalone. A player using any planet-building tool should be able to add this mod and get convincing weather that respects that world. **Scope decided the same day:** this release keeps Planetsmith required, and standalone is the next release. Stages here build and test on Planetsmith worlds only. They keep world data behind one neutral input so the later move stays easy. The owner also approved the new stage order, the rain rule, an early trial in the game and wind-bent storm tracks. Later that day the owner replaced the bend with [storms that steer themselves](#atmosphere-phase-3).
 
 **The wind model is finished for now.** `SC+M2+I` followed by [`FZ`](docs/atmosphere/1u-upper-wind.md) is the base wind. Its known misses stay recorded, and storm steering goes to 3A. Reopen it only when a ten-day sequence or storm track visibly fails because of it, with a scoped proposal to the owner first.
 
@@ -676,7 +676,7 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 |---|---|---|
 | 2 · Everyday weather, offline | **2A Antigravity** moving highs, lows and fronts · **2B Codex** moisture, rain timing and temperature changes under the rain rule · **2C Claude Code** clouds, sky signs, ten-day sequences and educational HUD mockups · **2D Antigravity** review at coast, inland and mountain-edge colonies | B · Does ten days of weather make sense? |
 | T · One-colony trial, in the game | **[T1 Codex passed, 27 December](#t1-evidence)** neutral world input at runtime, with the Planetsmith reader · **[T2 Claude Code passed, 27 December](#t2-evidence)** one colony living through Phase 2 weather with simple sky and HUD signs · **[T3 Antigravity passed, 27 December](docs/atmosphere/t3-readability.md)** readability review · **[Gate T passed by owner, 27 December](#gate-t-passed)** | T · Is it readable and fun? |
-| [3 · Tropical systems](#atmosphere-phase-3) · proposed | **3A Codex** dynamic steering, ocean interaction and rolling five-day forecasts · **3B Claude Code** independent size and intensity, eye and decay · **3C Antigravity** 20-year tracks and structure against Earth · **3D Codex** forecast skill, passage timing, rain, floods and performance | C · Storm behaviour and cost |
+| [3 · Tropical systems](#atmosphere-phase-3) · proposed | **3A Codex** steering weights, then storms that move by themselves · **3B Claude Code** independent size and intensity, eye and decay · **3C Antigravity** 20-year tracks, variety and structure · **3D Codex** five-day forecasts, then passage timing, rain, floods and performance | C · Storm behaviour and cost |
 | 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects ([owner notes](#t2-owner-review)) · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
 | 5 · Player experience | **5A Claude Code** HUD (top of the screen by default, and the player can move it), tooltips and field guide ([owner notes](#t2-owner-review)) · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
 | 6 · Compatibility and release | **6A Codex** save tags, migration, fallback and API · **6B Claude Code** settings, upgrade UI and localization · **6C Antigravity** calibration across Planetsmith worlds · **6D Codex** performance, compatibility and release verification · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
@@ -690,7 +690,7 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 - **2C · Clouds and sequences.** Cloud follows from 2A and 2B, never from a separate roll. Interpolate sea temperature between the four sample dates first. Avoid upper-wind cloud signs near the equator and in the tropical NW Pacific, or on similar geography.
 - **2D and T3.** Judge what a player sees over ten days at three kinds of colony. Wind scores are supporting evidence only.
 - **T1 and T2.** Keep this small and behind a developer switch, with 1.1 behaviour unchanged when it is off. T1 replaces the [nine direct Planetsmith readers](docs/STANDALONE_PROPOSAL.md#41-current-planetsmith-coupling-audit) only where the trial needs it. Confirm the seasonal curve in game code.
-- **3A.** Test dynamic motion against the original and bounded curves. Try estimated 700/500 hPa winds first and isolate the effect of changing steering depth.
+- **3A.** Storms from one birthplace should take visibly different tracks. The turn comes from poleward drift out of the trades into the westerlies, never from a drawn curve.
 
 <a id="circulation-reviews"></a>
 #### Regional wind reviews · owner approved 27 December 2026
@@ -791,11 +791,17 @@ Compare ten-day impressions with three-year seasonal averages and the [regional 
 <a id="atmosphere-phase-3"></a>
 ### Phase 3 · Tropical systems from formation through rainfall
 
-**Proposed 27 December 2026 · awaiting owner approval.** Stop here before writing 3A code. The question for [Gate C](#gate-c) is whether dynamic motion, changing storm size and rolling forecasts improve on 1.1 at an affordable cost. All numerical limits introduced below are proposed trial criteria. No Phase 3 results exist yet.
+**Revised 27 December 2026 · Claude Code, after owner direction. Awaiting owner approval of this text before 3A code.** All numerical limits below are proposed trial criteria. No Phase 3 results exist yet.
 
-#### Entry check · clear through `e7394a3`
+**Owner direction · 27 December 2026.** Storms choose their own tracks. In 1.1 players can plainly see that every typhoon follows the same path. The bend must come from the storm drifting poleward out of the trade winds (blowing from the east) and into the midlatitude westerlies (blowing from the west). Test different steering weights, especially for mature storms, and look for other factors that may correct the regional steering errors. This replaces the earlier approval of a 1.1 curve bent by a limited amount.
 
-Reviewed Git history, the T3 changes since `58a9422` including the final handoff diff, implementation and saved evidence. The only subsequent change through `e7394a3` was the initial plan. Clean local main, 131 commits ahead of origin before this revision. No open GitHub PRs, listed Actions runs or remote main check runs. Local work has no remote CI result.
+**Why 1.1 looks the same every time.** [TyphoonTrack](src/Climate/TyphoonSchedule.cs) sends every storm through the same fixed points. All of them reach their westernmost point at 29° in belt coordinates. Mainly the distance west, 2–20°, varies.
+
+**The question for [Gate C](#gate-c).** Do storms now look like individuals, move believably and stay affordable?
+
+#### Entry check · clear through `8679f94`
+
+Reviewed Git history, the T3 changes since `58a9422` including the final handoff diff, implementation and saved evidence. The changes after `f1082d3` are plan text only. Clean local main, 132 commits ahead of origin before this revision. No open GitHub PRs, issues or listed Actions runs. Local work has no remote CI result.
 
 | Earlier work | Evidence and disposition |
 |---|---|
@@ -806,49 +812,110 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 
 **Status only.** Windows and suppressed forecasts remain owner-deferred, two-colony coverage accepted, ForestRainCounts skipped as unrelated. Phase 1 regional, ice and confirmation misses stand. Keep the accepted Gate B pacing, rainfall variation and day/night decisions. Drag, hover and extended human play remain manual. T3 did not inject a failure. The [Phase 4–5 assignments](#gate-t-passed) stand, including weather fades, snow phase, timing, shadows, HUD and caching. Policy skips remain closed.
 
+#### Order of work
+
+| Stage | Turn | Output |
+|---|---|---|
+| [3A-1](#atmosphere-3a) | Codex | 1.1 reference, steering weights scored on winds alone. Stop for the owner |
+| [3A-2](#atmosphere-3a-2) | Codex | Storms that move by themselves, corrections tested one at a time, ocean effects. Stop for the owner to look at the tracks |
+| [3B](#atmosphere-3b) | Claude Code | Separate size and intensity |
+| [3C](#atmosphere-3c) | Antigravity | Twenty years of tracks, one variant frozen |
+| [3D-1](#atmosphere-3d) | Codex | Five-day forecasts on the frozen variant |
+| [3D-2](#atmosphere-3d-2) | Codex | Passage, rain, floods and cost |
+
+<a id="best-track-decision"></a>
+**Owner decision needed · observed storm tracks.** None are stored locally, and without them no steering weight can be called realistic. Our saved ERA5 winds show where our wind is wrong. They cannot show which mix of winds moves a real storm. Recommended file: NOAA [IBTrACS v04r01, since 1980](https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv), CSV, 145.5 MB on 27 December 2026. Offline reference only, kept under ignored `.local/` and never shipped. Download only after the owner says yes. If declined, choose weights by the behaviour marks on generated worlds and make no claim of observed skill. Observed ERA5 700/500 hPa winds remain a separate, later request.
+
 #### Shared experiment and handoff rules
 
-- Offline only. Work under `tools/atmosphere/` with an isolated .NET 10 comparison harness for the [1.1 schedule](src/Climate/TyphoonSchedule.cs) and costs. Keep runtime, saves, API, art and frozen models unchanged. Use [WorldInput](tools/atmosphere/contract.py). Record all source-specific fields, especially belt latitude, seasonal extremes and inland fraction. Unknown ocean or incomplete neighbours cannot supply heat or create a coastline.
-- Use the three Phase 2 development worlds (`11-dev`, `11-dev-earth30`, `11-dev-earth40`) and the existing Earth comparison grid. Use years 0–2 for development, then the same first 20 complete years for all 3C comparisons. Report years 3–19 separately. Include prior births and following tails at boundaries. Count births by formation year and impacts by occurrence. The related worlds and previously viewed parity family are not independent holdouts.
-- Use absolute ticks, 2,500 per hour and 60 days per year. Derive everything from world, seed, storm ID and time. Verify cold rebuild, reverse query order, year wrap and longitude seam. Keep east/north components in m/s and record the conversion to angular motion. Use physical latitude for winds and distances. Round-trip the bent belt through the [1.1 map convention](src/Game/TileTyphoons.cs) and flag inversions outside one source-grid cell.
+- Offline only. Work under `tools/atmosphere/` with an isolated .NET 10 harness for the 1.1 reference. Keep runtime, saves, API, art and frozen models unchanged. Use [WorldInput](tools/atmosphere/contract.py). Record all source-specific fields, especially belt latitude, seasonal extremes and inland fraction. Unknown ocean or incomplete neighbours cannot supply heat or create a coastline.
+- Use the three Phase 2 development worlds (`11-dev`, `11-dev-earth30`, `11-dev-earth40`) and the Earth comparison grid. Use years 0–2 for development, then the same first 20 complete years for all 3C comparisons. Report years 3–19 separately. Include prior births and following tails at boundaries. Count births by formation year and impacts by occurrence. These worlds share a seed and are not independent holdouts.
+- Use absolute ticks, 2,500 per hour and 60 days per year. Derive everything from world, seed, storm ID and time. Verify cold rebuild, reverse query order, year wrap and longitude seam. Move storms on the globe using physical latitude. Convert to the bent belt only where 1.1 rules need it, through the [1.1 map convention](src/Game/TileTyphoons.cs), and flag inversions outside one source-grid cell.
+- **Earth limits.** The Earth grid has no west Pacific warm pool and no bent belt. Never judge where storms form on it. Start Earth storms from observed formation points when available, otherwise from fixed points chosen by geography before scoring.
+- **No regional patches.** Every correction must work from wind, temperature, land, rotation and storm state on any planet. No basin names, Earth coordinates or per-basin constants.
 - Before scoring each stage, record input hashes, seeds, masks, formulas, tolerances, controls, run command and output schema in `docs/atmosphere/3<letter>-*.md`. Save raw rows, maps, timings and manifest under `.local/atmosphere/3<letter>/`. Keep misses visible. Stop on a required miss for a scoped decision before retuning. No automatic new rounds or wind refits.
-- At each transition check earlier phases and review the preceding diff against its registered plan. Use fresh sessions and the default turns below, substituting on quota limits. Record checks and omissions in a 3–5 line §9 handoff, update this plan and changelog and commit locally. Run only directly affected offline checks.
+- At each transition check earlier phases and review the preceding diff against its registered plan. Use fresh sessions and the default turns, substituting on quota limits. Record checks and omissions in a 3–5 line §9 handoff, update this plan and changelog and commit locally. Run only directly affected offline checks.
 
 <a id="atmosphere-3a"></a>
-#### 3A · Codex · Can the atmosphere steer a storm from formation?
+#### 3A-1 · Codex · What should steer a storm?
 
-**Awaiting owner approval.** The leading candidate derives heading and travel speed from the evolving environment. The 1.1 curve remains a benchmark and fallback for the design decision. Never pull a dynamic path back toward that curve.
+**1.1 reference.** Port the spacing, meeting, depth, open-sea and formation-rate rules from the private calendar in [TileTyphoons](src/Game/TileTyphoons.cs) into the offline harness, calling the unchanged [TyphoonSchedule](src/Climate/TyphoonSchedule.cs). The old `.local/11g-typhoon/replay` is a starting point and lacks those rules. Check any Python copy against the C# harness on the same inputs with exact IDs, stages and ticks and continuous values within 1e-6. The saved exports are rounded, so do not claim parity with a live game. Record 1.1 travel speeds by latitude and the spread of its tracks.
 
-**Control and initial conditions.** Trace `TyphoonSurface`, `Roll`, the leg clock, spacing, collisions and calendar. Export the 1.1 C# reference and verify its replay at every knot, with exact IDs, stages and ticks and continuous values within 1e-6 in recorded units. Exclude geographic-latitude proxies without the original belt from parity claims. Pair source draws, formation time, location, maturity and initial strength across variants. [1.1](src/Climate/TyphoonSchedule.cs) starts all storms at 0.18. Keep that value for the paired comparison and use separate weak and mature fixtures to isolate steering depth. First hold births fixed, then measure changes when spacing, collisions and termination act on the new positions.
+**One steering rule.** Steering is `(1 − w) × 850 hPa + w × 250 hPa`, component by component. The weight `w` rises with strength from a weak-storm value at 0.18 to a mature value at 0.55. The earlier 700/500 hPa experiment is dropped, because winds interpolated from these two levels are the same calculation with a different `w`.
 
-**First experiment · approximate 700 and 500 hPa locally.** Use only frozen `SC+M2+I` + `FZ` inputs. At identical positions and times, interpolate east and north components separately. Start with linear pressure weights. For pressure p in hPa, set a = (850 − p) / 600 and V(p) = (1 − a)V850 + aV250. Thus 700 hPa has 25% upper weight and 500 hPa has 58⅓%. These are derived estimates with no independent vertical information.
+- **Weak storms:** `w` = 1/8.
+- **Mature storms:** `w` = 0, 1/8, 1/4, 3/8, 11/24 and 1/2. The value 11/24 comes from the previous proposal.
 
-1. Compare 850 alone, the [1U-2 equal blend](tools/atmosphere/run_1u2.py), and a trial depth rule. For weak storms average 850 and estimated 700. For mature storms average all four levels. Interpolate between those means using the current strength, clamped from 0.18 to 0.55. Register the exact rule before scoring.
-2. Run a matched two-level control using the same strength interpolation between upper weights 1/8 and 11/24. These are the algebraically equivalent endpoint weights. Verify component agreement within 1e-9 m/s on shared samples. Investigate divergence before crediting any track change. Keep the direct formula if equivalent. A gain over a fixed blend then measures the value of changing steering depth.
-3. Compare paired heading, travel speed, centre separation at 12, 24, 72 and 120 hours, changes in landfall, colony hits and arrival time. Report medians, tails, common survival counts and early deaths separately. Break down by strength, shear and basin. Flag shifts of at least one source-grid cell, changed hits or a six-hour arrival change for inspection. Judge benefit against the 3C evidence. If differences are negligible, record that outcome and keep the simpler rule. Ask separately before downloading any 700/500 hPa ERA5 observations.
+**Already seen, not registered evidence.** On 27 December Claude Code scored the frozen wind against ERA5 at the old proposal's weights. Each pair is the percentage of sea area within 45° / over 90° wrong. The 1/2 result reproduces [1U-2](docs/atmosphere/1u2-steering.md).
 
-**Movement experiment.** Compare the original curve, the earlier bounded bend and fully dynamic motion. The bend retains 1.1 speed and clock and turns one quarter of the angle toward steering, capped at 20° from the original tangent, with no bend below 1 m/s. Use the same wind alternatives for both steering methods.
+| Basin and season | `w` = 1/8 | `w` = 11/24 |
+|---|---:|---:|
+| NW Pacific, summer | 80 / 8 | 61 / 34 |
+| NW Pacific, autumn | 84 / 4 | 64 / 26 |
+| N Atlantic, summer | 99 / 0 | 77 / 15 |
+| NE Pacific, summer | 47 / 23 | 88 / 6 |
+| N Indian, spring | 51 / 19 | 72 / 5 |
+| Australia / SW Pacific, southern summer | 40 / 33 | 15 / 69 |
 
-- At birth sample regional vectors around the formation tile. At each six-hour step resample around the moving centre. Register the neighbourhood, weighting, speed conversion, relaxation time and bounds. Exclude the vortex itself, terrain breezes and gusts. Compare frozen background alone with background plus 2A moving systems. Include the pressure gradient once through environmental flow.
-- Initialize velocity from steering, then relax the previous velocity toward the new vector. Compare with and without a modest latitude-dependent poleward and westward drift. Update position on the globe and strength along the traversed water and land. Weak flow can produce a stall. Missing inputs must be flagged. Interpolate continuously between steps. Compare six-hour and twelve-hour steps on the same turning, stalling and coastal cases.
-- Hold paths fixed to compare 1.1 seasonal water with [2C](tools/atmosphere/sea_2c.py) cyclic interpolation across four sea states. Apply any persistent coastal anomaly once and compare with it disabled. Check warm pools, isolated noise, islands, land decay, re-entry and 36–44° coasts. Then allow changed intensity to alter steering depth and trace the resulting displacement.
+More upper wind hurts some basins and helps others, so no single weight is likely to fix them all.
 
-**Rolling five-day forecasts.** Keep three calculations separate.
+**Two separate scores.** Never merge them.
 
-| Calculation | Inputs and horizon |
-|---|---|
-| Actual path | Advance in six-hour steps (15,000 ticks), reconstructing from formation or a derived checkpoint on demand. No lifetime path required at birth. The same query must give the same answer after reload or cache eviction. |
-| Issued forecast | At formation and every 12 hours thereafter, copy the current storm state and project up to 120 hours in 20 six-hour steps. Use only fields available at issue time. Compare constant velocity with persistence of current steering and extrapolation of currently known pressure systems. Never read later actual states, future births or future weather anomalies. |
-| Landing outlook | Run the actual solver over the requested historical or synthetic years for exposure statistics. Keep its future information out of player forecasts. |
+1. **Our wind error.** Model against ERA5 at each `w`, for every [storm basin](tools/atmosphere/diagnose_1e.py) and season: direction, speed and the share under 1 m/s. The target changes with `w`, so this shows how far each mix can be trusted, not which is right.
+2. **What moves real storms.** Requires the [observed tracks](#best-track-decision). Compare seasonal ERA5 steering at each `w`, plus one common drift, with average observed storm motion by basin, season, latitude and intensity. Choose the drift and weights on alternate years and check them on the others. Seasonal mean winds cannot reproduce single storms, so score averages only.
 
-Preserve each issue by storm ID and issue tick for offline scoring. A new issue can revise the same valid time. Terminate the projected path on predicted dissipation. Estimate uncertainty by lead time from development errors only, freezing the method before years 3–19. No artificial rerolls. Forecast calls must leave actual tracks, random draws and other colonies unchanged.
+**Exit.** Commit the scorecards with maps. Recommend two or three mature weights to carry forward, and name the basins none can fix. Stop for the owner before track code.
 
-**Exit.** Require reference parity, finite repeatable paths, no new geographic equator crossings, no strength gain on all-land steps and no forecast leakage. Report bent-belt crossings separately. Inspect 24-hour motion below one grid cell or net displacement below 10% of distance travelled. Keep stalls supported by weak or opposing steering. Reject numerical oscillation, seam jumps and unexplained trapping. Time cold generation, forecast refresh and repeated lookup. Hand off timestamped centre, velocity, strength, environmental samples, sea/land exposure and termination plus separate issue and valid-time rows. Use world, variant and storm ID throughout.
+<a id="atmosphere-3a-2"></a>
+#### 3A-2 · Codex · Storms that move by themselves
+
+**Movement.** At birth and every six hours, sample regional steering around the centre and add the drift. Relax the previous velocity toward the result, then move on the globe. No route points, turning latitude, target or pull toward the 1.1 curve. 1.1 stays as a benchmark only. Register the sampling neighbourhood, relaxation time and bounds. Exclude the storm's own circulation, terrain breezes and gusts. Interpolate continuously between steps, and compare six-hour with twelve-hour steps on the same turning, stalling and coastal cases.
+
+**Speed scale.** Physical speed is 0.0324° per hour for each m/s. [2A](tools/atmosphere/systems_2a.py) uses 0.11 with separate height scales, chosen for the pace of fronts. Neither may be adopted silently. Compare physical speed with one common multiplier that matches the median 1.1 travel speed between 10° and 25°, chosen before looking at landfalls. Apply it to steering and drift together. On the generated worlds the estimated steering at 20–30° jumps from about 1–2 m/s at `w` = 1/8 to 6–11 m/s at 11/24, so check storms racing away as carefully as stalls.
+
+**Weakening and lifetime.** 1.1 removes strength over land and cold water by distance travelled, so a stalled storm would never weaken there. Convert both to loss per hour, matching 1.1 at its typical travel speed. Allow at most 14 days from formation as 1.1 does, with a smooth fade over the last day, and report how many storms reach the limit. This also bounds how far back a query must look.
+
+**What makes the bend.** Show each on simple fixtures before using real worlds:
+
+1. In straight belts, a storm born in the trades moves west, drifts poleward, slows, crosses into the westerlies and turns east with nothing telling it where to turn.
+2. Without the drift, the turn disappears or comes much later.
+3. Moving the wind belts poleward moves the turn with them. Summer and autumn differ.
+4. The southern hemisphere mirrors the north.
+
+**What makes storms differ.** The seasonal wind repeats every year, and 2A systems form only about 8% as often at 15° belt latitude as at 47°. Two storms born at the same place and date in different years would otherwise follow nearly the same track. Add sources in this order and record how much variety each brings:
+
+1. Birthplace, season and strength.
+2. 2A moving highs and lows, which should matter most near the turn.
+3. A slow wobble in the tropical and subtropical wind, seeded by world and date. It strengthens, weakens and shifts the subtropical highs over broad areas for several days to weeks, with a long-term mean of zero. Nearby storms on the same dates feel the same wobble. Never give a storm its own random curve.
+4. Storm size, through the drift, once 3B supplies it.
+
+**Corrections for the regional errors.** Hold births, inputs and all other settings fixed. Test each alone against the plain rule, then combine only those that help.
+
+| Factor | Trial | Why it might help |
+|---|---|---|
+| **Poleward and westward drift** | None, 1 and 2 m/s, mostly poleward, fading to zero at the equator | A real effect of the planet's rotation on a storm. It matters most where steering is weak |
+| **Mature weight** | The two or three from 3A-1 | Less reliance on the upper wind where it is wrong |
+| **Shallower steering under shear** | Lower `w` as the 850 and 250 hPa winds disagree more | Shear tilts and weakens a storm, so lower winds steer it. May help the NW Pacific, where our two levels oppose each other. Unlikely to help Australia |
+| **Upper wind strength** | As frozen, and divided by the known [1.36](docs/atmosphere/assumptions-review.md) on generated worlds | Our upper wind is too strong with Planetsmith's temperature pattern |
+| **Moving highs and lows** | Off and on | Real storms turn through gaps between highs |
+
+The underlying miss is the lack of east–west differences in our upper wind. These factors may hide it without curing it. If a basin still fails, report it. Do not reopen the frozen wind without a scoped proposal to the owner.
+
+**Ocean.** On fixed paths, compare 1.1 seasonal water with [2C](tools/atmosphere/sea_2c.py) interpolation across four sea states. Apply any coastal anomaly once. Check warm pools, isolated noise, islands, land decay, re-entry and 36–44° coasts. Then let changed intensity alter the steering weight and trace the shift. First hold births fixed, then report what changes when spacing and meetings act on the new positions.
+
+**Exit.**
+
+- The four bend fixtures pass. Paths are finite and repeatable, with no new geographic equator crossings, seam jumps or oscillation, and no strength gain on all-land steps. A storm held still over land or cold water weakens.
+- **Variety, pooled over years 0–2 in each world.** Of storms living at least five days, at least 15% turn from west to east and at least 15% never do. The turning latitude spans at least 6° between its 10th and 90th percentiles, measured in belt coordinates where 1.1 gives zero. Report hemispheres separately, and mark groups under 20 storms as too small to judge.
+- **Believable motion.** Inspect every storm moving less than one grid cell in 24 hours, or ending within 10% of the distance it travelled. Keep stalls and loops that weak or opposing winds explain. List storms moving faster than the fastest 1.1 storm at the same latitude.
+- **For the owner.** One page per world: 20 storms from the same birthplace beside 20 from 1.1, and one full year of tracks. Stop for the owner's look before 3B.
+
+Hand off timestamped centre, velocity, strength, steering at both levels, drift, sea and land exposure and termination, keyed by world, variant and storm ID.
 
 <a id="atmosphere-3b"></a>
 #### 3B · Claude Code · How do size and intensity evolve separately?
 
-**Structure.** Keep one centre and ID. Track peak wind intensity and outer circulation size as separate quantities with memory. Initialize size from disturbance extent where available, otherwise use a documented seeded spread independent of initial intensity. Update them every six hours with separate response times and bounded rates. Preserve 3A strength as the steering input for the first comparison. If revised intensity feeds back into motion, replay the coupled variant from birth before 3C and use the same update rules in forecasts.
+**Structure.** Keep one centre and ID. Track peak wind intensity and outer circulation size as separate quantities with memory. Initialize size from disturbance extent where available, otherwise use a documented seeded spread independent of initial intensity. Update them every six hours with separate response times and bounded rates. Keep 3A-2 strength as the steering input for the first comparison. Then let intensity set the steering weight and size set the drift, replay the coupled variant from birth and repeat the 3A-2 exit marks before 3C.
 
 - Compare intensity-only scaling with independent growth. Test sea warmth, moisture, shear and land exposure for intensity. Test surrounding low-level inflow and rotation, pressure distribution, latitude, age and frontal interaction for outer growth. Compare with each influence removed on matched paths. A single tile change cannot reset size.
 - Record environmental pressure, central pressure deficit and the radial wind profile together. Derive a consistent deficit from the profile and latitude, then calculate central pressure relative to the surroundings. Compare similar deficits spread across different distances. Avoid prescribing peak wind, radius and pressure independently in ways that contradict one another.
@@ -861,27 +928,43 @@ Preserve each issue by storm ID and issue tick for offline scoring. A new issue 
 
 Freeze variants before opening the long comparison. Plot 1.1 and each candidate on common scales. Cover every [steering basin](tools/atmosphere/diagnose_1e.py), including Australia in DJF, equatorial controls and analogous generated coasts. Show births, tracks, turns around highs, repeated loops, speed, lifetime, peak strength, first and repeat landfalls, latitude at decay and the fraction reaching temperate coasts. Separate ocean and steering effects. Show zero-count regions and year-to-year spread.
 
-Compare stall frequency and duration, recurvature, speed changes, peak wind, pressure deficit, wind radii and their evolution at matched life stages. Plot size against intensity by basin, with compact and broad cases at comparable peak wind. Check for broadening during weakening. Match wind thresholds, averaging periods and quadrant conventions before comparing observed radii. Record missing radius observations separately from measured zeros.
+**First question: do they look like individuals?** Before reading the diagnostics, view unlabelled 1.1 and candidate maps and say whether a player would call the storms repetitive. Then repeat the 3A-2 variety marks over 20 years, overall and for each busy birthplace. Report how often consecutive storms reaching the same coast arrive from nearly the same direction.
 
-Check local coverage first. No new data download is included in this proposal. Use a versioned observed best-track record if available. Record coverage, inclusion and intensity conventions, resample to a common interval and compare seasonal fractions, headings and landfall shares with matched masks. Keep game-year counts separate from real-year counts. If observations are missing, report the Earth-grid comparison as model behaviour only and bring the reference-data gap to the owner before claiming observed skill.
+Compare stall frequency and duration, recurvature, speed changes, peak wind, pressure deficit, wind radii and their evolution at matched life stages. Plot size against intensity by basin, with compact and broad cases at comparable peak wind. Check for broadening during weakening.
 
-**Exit.** Independently inspect the worst tracks and both hemispheres. Require all 3A safeguards across the full window. Define landfall share as the fraction of storms born in each basin that reach land at least once. Compare heading distributions by latitude band on the same six-hour sampling grid. Rank candidates by equal-basin mean absolute error in landfall share, then median heading error, using the same eligible observations. Report sample sizes and paired year uncertainty. Assess dynamic steering first. Require credible motion and structure as well as track scores. If gains are inconclusive, present the trade-offs to the owner with 1.1 as the fallback. Flag any basin whose absolute landfall-share error increases by more than five percentage points against the curve for owner review. Hand off the recommended frozen variant, alternatives, maps and named crossing cases to 3D.
+**Choosing a variant.** Drop any that fails a 3A-2 safeguard or variety mark.
+
+- **With [observed tracks](#best-track-decision).** Start Earth storms from the same observed formation points and dates in every variant. Rank by equal-basin mean absolute error in landfall share, then median heading error by latitude band on six-hour samples. Landfall share is the fraction of storms born in a basin that reach land at least once. Record coverage, intensity conventions, averaging periods and missing radii. Report sample sizes, paired year uncertainty and years 3A-1 used for choosing weights separately. Keep game-year counts apart from real-year counts.
+- **Without them.** Rank on generated worlds by the variety marks, believable motion and the owner's look. Report the Earth grid as model behaviour only.
+
+**Exit.** Independently inspect the worst tracks and both hemispheres. Require all 3A-2 safeguards across the full window, and credible structure as well as tracks. Flag any basin whose absolute landfall-share error is more than five percentage points worse than 1.1. If no variant qualifies, bring the trade-offs to the owner. Do not fall back to the 1.1 curve without a decision. Hand off one frozen variant, alternatives, maps and named crossing cases to 3D.
 
 <a id="atmosphere-3d"></a>
-#### 3D · Codex · Are forecasts useful and impacts consistent?
+#### 3D-1 · Codex · Are five-day forecasts useful?
 
-**Score each issued forecast against the actual simulated storm.** Compare with constant velocity and persistent steering at 12, 24, 48, 72, 96 and 120 hours. Report median and p90 position errors, uncertainty coverage and width, missed and false landfalls, dissipation errors, colony hit and miss counts, arrival error and warning lead. Include early deaths in outcome counts. Compare consecutive issues for the same valid time, tracking corrections, reversals and repeated alerts. Verify identical issues on replay, no change to actual motion when forecasts are disabled and no response to changes confined to future inputs at a fixed issue time. Separate predictability within the simulation from the 3C Earth comparison. Recommend a forecast method only where it improves on the simple controls, and identify leads with unreliable guidance.
+Forecasts come after 3C so they use the frozen movement, size and intensity rules. Keep three calculations separate.
 
-**Passage and cost.**
+| Calculation | Inputs and horizon |
+|---|---|
+| Actual path | Advance in six-hour steps (15,000 ticks), reconstructing from formation or a derived checkpoint on demand. The same query must give the same answer after reload or cache eviction. |
+| Issued forecast | At formation and every 12 hours thereafter, copy the current storm state and project up to 120 hours in 20 six-hour steps. Use only fields available at issue time, including the current wobble and known pressure systems. The repeating seasonal climate is known in advance. Never read later actual states, future births or future weather anomalies. |
+| Landing outlook | Run the actual solver over the requested historical or synthetic years for exposure statistics. Keep its future information out of player forecasts. |
 
-1. Derive entry, core, eye, rear and exit from the 3B footprint along the selected tracks. Compare with the 1.1 fixed 18-hour passage. Resolve crossings to one game tick and verify against independent sampled crossings. Check warning lead, formation, closest approach, last rain, recovery, overlaps and year wrap. No warning before formation, false eye or duplicate event. Compare compact intense hits with broad moderate storms and stalls. Report the fraction of direct hits lasting 12–28 hours and eyes long enough for a 4,000-tick sky fade. Do not stretch geometry to fit.
-2. Replay the 81 Gate B site-years with and without storms plus matched coastal, inland, river and decay cases. Allocate bands and tails inside the existing annual budget, resolving overlaps once. Keep the [seeded ±18% variation](tools/atmosphere/weather_2b.py). Require each known total within 1% of its seeded target, zero exact, and retain the Gate B monsoon, desert and concentration checks. Report maximum hourly and 24-hour rain, dry spells and redistribution. Compare [flood eligibility](src/Climate/StormFlood.cs), unique episodes and duration proxies against 1.1. Flag increases by region and explain extreme cases before acceptance. Actual flooded tiles and damage remain runtime questions.
-3. Time equivalent 20-year outlooks in Release on the same machine and worlds. Separate field preparation, six-hour movement, structure updates, projection and cached tile lookup. Measure a twelve-hour forecast refresh separately from the landing outlook, including concurrent storms and cache eviction. Measure at least five cold starts and 30 warmed queries per variant, median, p95, allocations and retained memory. Check cache bounds across year and world changes. Report against 1.1 and the [provisional 50 ms track-only target](docs/DYNAMIC_WIND_PROPOSAL.md). Keep offline timing separate from live landing latency. Explain overruns and propose a bounded remedy before integration.
+Compare constant velocity, persistence of current steering and extrapolation of currently known systems. Preserve each issue by storm ID and issue tick. A new issue can revise the same valid time. End the projected path on predicted dissipation. Estimate uncertainty by lead time from years 0–2 only, freezing the method before years 3–19. No artificial rerolls.
+
+**Exit.** Score each issue against the simulated storm at 12, 24, 48, 72, 96 and 120 hours. Report median and p90 position errors, uncertainty coverage and width, missed and false landfalls, dissipation errors, colony hits and misses, arrival error and warning lead. Include early deaths. Compare consecutive issues for corrections, reversals and repeated alerts. Verify identical issues on replay, no change to actual motion or other colonies when forecasts are disabled, and no response to changes confined to future inputs. Recommend a method only where it beats the simple controls, and name the leads where guidance is unreliable.
+
+<a id="atmosphere-3d-2"></a>
+#### 3D-2 · Codex · Do impacts and cost hold up?
+
+1. **Passage.** Derive entry, core, eye, rear and exit from the 3B footprint along the selected tracks. Compare with the 1.1 fixed 18-hour passage. Resolve crossings to one game tick and verify against independent sampled crossings. Check warning lead, formation, closest approach, last rain, recovery, overlaps and year wrap. No warning before formation, false eye or duplicate event. Compare compact intense hits with broad moderate storms and stalls. Report the fraction of direct hits lasting 12–28 hours and eyes long enough for a 4,000-tick sky fade. Do not stretch geometry to fit.
+2. **Rain and floods.** Replay the 81 Gate B site-years with and without storms plus matched coastal, inland, river and decay cases. Allocate bands and tails inside the existing annual budget, resolving overlaps once. Keep the [seeded ±18% variation](tools/atmosphere/weather_2b.py). Require each known total within 1% of its seeded target, zero exact, and retain the Gate B monsoon, desert and concentration checks. Report maximum hourly and 24-hour rain, dry spells and redistribution. Compare [flood eligibility](src/Climate/StormFlood.cs), unique episodes and duration proxies against 1.1. Flag increases by region and explain extreme cases before acceptance. Actual flooded tiles and damage remain runtime questions.
+3. **Cost.** Port the frozen movement, size and forecast rules to C# in the offline harness, reading the wind fields from an exported file. Match the Python tracks within registered tolerances first. Time equivalent 20-year outlooks in Release on the same machine and worlds. Separate field loading, six-hour movement, structure updates, projection and cached tile lookup. Measure a twelve-hour forecast refresh separately, including concurrent storms and cache eviction. Measure at least five cold starts and 30 warmed queries per variant, median, p95, allocations and retained memory. Check cache bounds across year and world changes. Report against 1.1 and the [provisional 50 ms track-only target](docs/DYNAMIC_WIND_PROPOSAL.md). Building the wind fields in C# belongs to 4A, so report that cost as unknown. Explain overruns and propose a bounded remedy before integration.
 
 <a id="gate-c"></a>
 #### Gate C · Owner decision
 
-Present paired maps, the intermediate-wind comparison, basin and size distributions, four views of one storm, successive five-day forecasts with errors by lead, the timing and flood ledger, and cold/warm costs. Recommend a steering rule, ocean treatment, size and intensity model and forecast method, or retain 1.1. List every failed safeguard, uncertain comparison, flood increase and cost overrun with its consequence. Require passing checks or explicit owner exceptions before advancing. Stop for the owner to accept, revise or defer. Phase 4 planning follows a fresh gate check.
+Open with the two pictures that matter most: many storms from one birthplace and a full year of tracks, each beside 1.1. Then present the steering weights and corrections kept or dropped, basin and size distributions, four views of one storm, successive five-day forecasts with errors by lead, the timing and flood ledger, and cold/warm costs. Recommend a steering rule, ocean treatment, size and intensity model and forecast method. List every failed safeguard, uncertain comparison, flood increase and cost overrun with its consequence. Require passing checks or explicit owner exceptions before advancing. Stop for the owner to accept, revise or defer. Phase 4 planning follows a fresh gate check.
 
 ### 1.1 release history
 
@@ -1647,3 +1730,10 @@ For the final version. The trial build stays as it is for T3.
 - [Updated §5](#atmosphere-phase-3) with dynamic steering as the lead, rolling five-day forecasts and separate size and intensity evolution. Gate T stands.
 - Reviewed `f1082d3..e7394a3`, earlier evidence and GitHub status. No open items. Documentation only. Checked Markdown targets and `git diff --check`.
 - Stop before 3A code. After approval, establish the 1.1 control and try local 700/500 hPa estimates against equivalent direct weights first. No downloads authorized.
+
+**Phase 3 review and revision / awaiting owner approval / 27 December 2026 / Claude Code**
+
+- Reviewed the plan at `8679f94` against the code and saved results. Gate clear. The owner chose storms with their own tracks and asked for steering weight tests and other regional corrections. [Rewrote §5 Phase 3](#atmosphere-phase-3), split 3A and 3D, and moved forecasts after 3C.
+- Added weakening over time, a 14-day limit, a declared speed scale, sources of track variety and variety marks. Dropped the 700/500 hPa estimate and the bent 1.1 curve.
+- Read-only scoring of saved ERA5 winds, disclosed in 3A-1. No model, runtime or game checks. Plan links and `git diff --check` checked.
+- Next, after approval: Codex starts 3A-1 with the 1.1 reference. The [observed-track download](#best-track-decision) needs its own yes. `main` is unpushed.
