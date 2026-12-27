@@ -926,10 +926,10 @@ Blending two levels works fairly well when the winds are right, except over the 
 - Recommend the strongest wobble that passes every movement safeguard, keeps the band's fastest storms believable and does not clearly raise the mean Earth error. Prefer it alone if the limited systems add little. Stop for the owner with maps of all three strengths side by side, including the year of any flagged storm. No refit, second attempt, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-trades"></a>
-**Trade wind correction · owner approved one round, 28 December 2026 · Antigravity reviews first.** Our 850 hPa trades are too strong near the equator, which leaves some storms free to [cross it](docs/atmosphere/3a-limited.md#claude-review).
+**Trade wind correction · [round complete, owner decision pending](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026) · 28 December 2026.** Our 850 hPa trades are too strong near the equator, which leaves some storms free to [cross it](docs/atmosphere/3a-limited.md#claude-review).
 
 1. **Antigravity, read-only.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#antigravity-review): answers the [brief](docs/atmosphere/3a-trades.md) and evaluates the three exometeorology mechanisms. **Owner selected Path A, 28 December 2026.**
-2. **Codex, [Path A registered](docs/atmosphere/3a-trades.md#path-a-registration--28-december-2026), active 28 December 2026.** Scope this round to trades_3a2.py, offline evidence, plan and changelog. Commit the registration before scoring. Inside the typhoon band only, compare `W1` as it is, **`V_ek_rf=0.025`** (N–S only), and **`V_ek025+latU(0.35,16)`** (both parts). Size on even years, check on odd. Use only quantities every generated world has, with no longitude boxes.
+2. **Codex, [Path A registered](docs/atmosphere/3a-trades.md#path-a-registration--28-december-2026), run once 28 December 2026.** Both corrections eliminated crossings. All versions missed pooled turn spread on seed 17 in 11-dev. W1 remains retained pending owner decision. Scope this round to trades_3a2.py, offline evidence, plan and changelog. Commit the registration before scoring. Inside the typhoon band only, compare `W1` as it is, **`V_ek_rf=0.025`** (N–S only), and **`V_ek025+latU(0.35,16)`** (both parts). Size on even years, check on odd. Use only quantities every generated world has, with no longitude boxes.
    - Report every basin, with the SW Pacific split at 155°E. Reject a version that rises `>+0.10 m/s` on either parity split in Australia `110–<155°E`, the SW Indian Ocean, or NW Pacific typhoons `≥64 kt`.
    - Require zero crossings through hour 336 on the worlds' own wobble seed and at least 20 others, at least 4° separation, pooled turn variety and no storm at the 30 m/s cap.
    - Keep the 1× wobble, drift, inertia, upper-wind weights and frozen winds. Stop for the owner with paired maps. No refit, second attempt, ocean, meetings or 3B work.
@@ -1998,3 +1998,10 @@ For the final version. The trial build stays as it is for T3.
 - **Owner selected Path A (28 December 2026):** Codex registers and runs **`W1`** vs **`V_ek_rf=0.025`** (`Comb 2.02/2.03`, min birth push `+1.62 m/s`) vs **`V_ek025+latU(0.35,16)`** (`Comb 2.00/2.01`, zero regressions), rejection threshold `>+0.10 m/s` on either parity split in Aus `110–<155°E`, SWInd, or NWtyp `≥64 kt`.
 - **Deferred revisit:** wide-ocean trade winds (`d_east` basin fetch) and the remaining `SW Pacific 155–180°E` `12–22°S` miss, to be revisited later alongside frozen `850 + 250 hPa` winds.
 - Next: Codex, fresh session, Step 2 of `#atmosphere-3a-2-trades`. Equator-crossing miss on extra seeds, natural coverage, ocean, spacing and meetings remain open in 3A-2. 3B stays closed. `main` is unpushed.
+
+**3A-2 / Path A scored once, awaiting owner / 28 December 2026 / Codex**
+
+- Earlier gate clear through 3A-1. Reviewed a888790..2cc6246, no open PRs or listed Actions runs. Existing skips and deferrals stand. Registered separately in 55b2842.
+- [Runner, exact commands, tables and paired maps](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026). Hashes, seam, reverse replay and SVG parsing passed. Both corrections cleared crossings, separation, speed and basin gates.
+- 11-dev seed 17 missed 6° pooled turn spread in all versions. UV reached 5.946°. Owner to decide whether to accept that miss and retain UV. No retune, runtime or regression checks.
+- Natural coverage, ocean, spacing and meetings stay open. Wide-ocean trades and the SW Pacific residual remain deferred. 3B stays closed. Local only.

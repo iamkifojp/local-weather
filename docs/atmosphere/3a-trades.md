@@ -158,3 +158,43 @@ One offline round on 2cc6246. Inherit all 15 SHA-256 inputs from the [steering r
 ```sh
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.trades_3a2
 ```
+
+## Path A result · 28 December 2026
+
+**Both corrections stopped the crossings. Neither passed every gate.** On seed 17 in 11-dev, 39 of 100 five-day UV storms turned. Their central 80% of turning latitudes spanned **5.946°**, short of 6°. W1 and V also missed there (5.648° and 5.558°). This was the sole failed world/seed combination for pooled turns out of 63 per version. Combining worlds would hide it. The shared world seed passed in all three worlds.
+
+**Recommendation for the owner.** Prefer UV if you accept that specific turn-spread miss. It improved the spread over W1 on that case, eliminated the observed crossings and gave the smallest combined motion error on both splits. W1 remains the retained control pending a decision. No refit or second attempt.
+
+### Generated tracks
+
+[11-dev](3a2/trades/11-dev.svg) · [Earth30](3a2/trades/11-dev-earth30.svg) · [Earth40](3a2/trades/11-dev-earth40.svg). Each row follows the same births on the shared seed. Orange marks birth IDs implicated on any repeat.
+
+| Version | Crossings through 336 h | Active crossings | Lowest seed median at day five | Highest active speed | Shared seed stalls / fast |
+|---|---:|---:|---:|---:|---:|
+| W1 | 12 | 11 | 4.30° | 19.55 m/s | 235 / 49 |
+| V | 0 | 0 | 4.23° | 19.54 m/s | 220 / 54 |
+| UV | 0 | 0 | 4.23° | 19.54 m/s | 223 / 48 |
+
+[21 seeds](3a2/trades/seeds.csv) × (425 births × 3 years + 16 tails) = 27,111 paths per version. These reuse the same birthplaces. [Crossing details](3a2/trades/crossings.csv) list the first crossing hour and lifetime in hours. The alive column describes day-five survival. [Turn counts and movement flags](3a2/trades/turns.csv) use the actual calendar, excluding tails. Hemisphere rows are diagnostic.
+
+On the shared seed, 963 [common comparisons](3a2/trades/pairs.csv) gave 5.21° / 5.22° / 5.22° for W1 / V / UV. The common cohort differs from the earlier eight-version round. [Natural pairs](3a2/trades/separation.csv) gave 7.62° / 7.57° / 7.40° within two days (11 pairs) and 3.74° / 3.69° / 3.65° over two through five days (14 pairs). Both exceed 2.5°. Natural coverage remains open.
+
+### Earth motion
+
+Even / odd vector errors in m/s. [Original and bend by season and basin](3a2/trades/scores.csv) and [combined means](3a2/trades/combined.csv). The sector rows use the full original latitude mask. They do not isolate the deferred 12–22°S problem.
+
+| Original sample unless marked | W1 | V | UV |
+|---|---:|---:|---:|
+| Australia 110–<155°E | 1.13 / 1.42 | 1.12 / 1.42 | 1.09 / 1.37 |
+| SW Pacific 155–180°E | 4.69 / 5.18 | 4.65 / 5.13 | 4.57 / 5.02 |
+| SW Indian | 2.14 / 2.43 | 2.18 / 2.40 | 2.09 / 2.30 |
+| NW Pacific | 0.84 / 0.83 | 0.82 / 0.82 | 0.78 / 0.77 |
+| NW Pacific ≥64 kt | 0.80 / 0.87 | 0.75 / 0.84 | 0.74 / 0.87 |
+| NE Pacific | 1.46 / 1.32 | 1.34 / 1.20 | 1.34 / 1.19 |
+| N Atlantic | 1.60 / 1.33 | 1.32 / 1.01 | 1.33 / 1.05 |
+| N Indian | 1.59 / 2.20 | 1.60 / 2.19 | 1.47 / 2.05 |
+| Original and bend combined | 2.09 / 2.10 | 2.02 / 2.03 | 2.00 / 2.01 |
+
+Neither correction exceeded +0.10 m/s. At full precision UV raised odd NW typhoon error by 0.0024 m/s. V raised even SW Indian by 0.0374 and even N Indian by 0.0130 m/s. Both splits were visible before registration.
+
+The [runner](../../tools/atmosphere/trades_3a2.py) ran in two parts during implementation. The registered command ran tracks first (29.5 s), including input hashes, seam and cold reverse replay. With the same PYTHONPATH, `python3 -B -c 'from tools.atmosphere.trades_3a2 import report; report()'` scored Earth and produced the tables and maps from saved tracks (2.8 s). The finished module calls both in order. All three SVGs parsed. No game, regression suite, ocean, spacing, meetings or 3B work.
