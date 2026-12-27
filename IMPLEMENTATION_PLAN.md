@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed. Owner chose a [world value checker](#world-value-checker) over more tuning. Owner accepted the calendar maps and opened [3B](#atmosphere-3b) with Antigravity.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed ([reviewed](docs/atmosphere/3a-tropics-trial.md#antigravity-review--28-december-2026)). Owner chose a [world value checker](#world-value-checker) over more tuning. [3B-1](docs/atmosphere/3b-structure.md#results--28-december-2026) and [3B-2 (storm trail)](docs/atmosphere/3b-trail.md#results--28-december-2026) accepted; [3C](#atmosphere-3c) opened with Claude Code.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -1059,7 +1059,7 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 <a id="atmosphere-3b"></a>
 #### 3B · Antigravity · How do size and intensity evolve separately?
 
-**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result. **3B complete (28 December 2026):** **3B-1 accepted** ([results](docs/atmosphere/3b-structure.md#results--28-december-2026)), **3B-2 (storm trail) passed every check** ([results](docs/atmosphere/3b-trail.md#results--28-december-2026)). Ready for owner decision on carrying `both` into **3C · Claude Code**.
+**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result. **3B complete & accepted (28 December 2026):** **3B-1 accepted** ([results](docs/atmosphere/3b-structure.md#results--28-december-2026)), **3B-2 (storm trail) accepted** ([results](docs/atmosphere/3b-trail.md#results--28-december-2026)). **3C opened with Claude Code**, carrying `both` (24-day bounded look-back) beside `none` as control.
 
 **Carried in from 3A-2.**
 
@@ -2167,3 +2167,8 @@ For the final version. The trial build stays as it is for T3.
 - On `349` matched settled storms, `both` prevented `3` births (`sea_only`: `1`, `moisture_only`: `0`), weakened `106` wake crossers by `−0.82 m/s` mean (max `−8.09 m/s`, `−0.97 hPa`), and kept close pairs (`min 1.70 d` / `3.15 d`).
 - Coupled-steering check on `both` passed `3/3` worlds (`0` crossings, `0` safeguards, max `11.64 m/s`, spread `8.10–11.38°`). [Full results](docs/atmosphere/3b-trail.md#results--28-december-2026).
 - **3B complete.** Owner decides whether to carry `both` (recommended, beside `none` control) into **3C · Claude Code** (plus keep an eye on birth shear once the world value checker eases tropical `dT/dlat`). Offline only, `main` is unpushed.
+
+**3B accepted, 3C opened / ready for Claude Code / 28 December 2026 / Antigravity**
+- Owner accepted **3B-2 (`both`, 24-day bounded look-back)** alongside `none` as control and opened **[3C](#atmosphere-3c) · Claude Code** (fresh session).
+- Carry on record (status-only): 3B-1's 4 minor `11-dev` fixed-seed flags (seeds 3/6/12 benign `0.01 m/s` `u`-grazing `osc`; seed 15 spread `5.50°`), weak `inflow` size scaling (`max 0.14°`), and checking birth shear + meridional `v` / equator crossings once the world value checker eases tropical `dT/dlat`.
+- `main` is clean and unpushed. Next: Claude Code reviews `0c7f855..HEAD`, runs the Phase Gate check, and freezes 3C's 20-year comparison plan before scoring.

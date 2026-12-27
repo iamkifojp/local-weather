@@ -97,3 +97,5 @@ Carry **`both`** (with bounded `24-day` look-back) into **3C · Claude Code** al
 
 - Figure: [trail.svg](3b2/trail.svg)
 - Tables: [summary.csv](3b2/summary.csv) · [worlds.csv](3b2/worlds.csv) · [gaps.csv](3b2/gaps.csv) · [coupled.csv](3b2/coupled.csv) · [cost.csv](3b2/cost.csv)
+
+**Owner decision · 28 December 2026.** Accepted **3B-2** (`both`, bounded `24-day` look-back) beside `none` as control, and opened **3C · Claude Code**.
