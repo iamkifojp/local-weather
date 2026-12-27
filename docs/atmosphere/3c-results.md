@@ -2,7 +2,9 @@
 
 **28 December 2026 · Neither variant qualifies.** Both passed the pooled movement checks on all three generated worlds. On Earth, both crossed the equator on the same eight active tracks. Neither can be frozen for 3D under the [registered rules](3c-comparison.md). The release curve remains a comparison only.
 
-**Recommendation for the owner.** Keep the two variants paired for diagnosis. First trace the shared equatorward steering on the eight cases below. Separately investigate why so few storms reach temperate coasts. The wake changes intensity and survival, but switching it off leaves all eight crossings. No retuning or new run has been made.
+**Owner follow-up.** [Four correction rounds](../../IMPLEMENTATION_PLAN.md#atmosphere-3c-1) approved. The [review](3c-review.md) records timing limitations and explains why formation and survival come first.
+
+**Original recommendation.** Keep the two variants paired for diagnosis. First trace the shared equatorward steering on the eight cases below. Separately investigate why so few storms reach temperate coasts. The wake changes intensity and survival, but switching it off leaves all eight crossings. No retuning or new run has been made.
 
 ## What a player would see
 
@@ -46,7 +48,7 @@ All three arms used the same 2,921 observed starts. The seven scoring boxes cont
 
 ## Track inspection and structure
 
-- [Flags](3c/flags.csv) count 42 unrestricted crossings per arm through hour 336. The [eight active crossings](3c/crossings.csv) are a subset. All began north of the equator, seven below 3°N. None of their observed tracks crossed. Two cross on the final weak sample. [Case maps](3c/crossings.png) show 2014275N06166 starting at 5.9°N and bending south after travelling west, crossing at hour 216 while still at 13.0 m/s. A near-equator start alone does not explain this case.
+- [Flags](3c/flags.csv) count 42 unrestricted crossings per arm through hour 336. The [eight active crossings](3c/crossings.csv) are a subset. All began north of the equator, seven below 3°N. None of their observed tracks crossed. Two with both trails and one with none first cross on the final weak sample. [Case maps](3c/crossings.png) show 2014275N06166 starting at 5.9°N and bending south after travelling west, crossing at hour 216 while still at 13.0 m/s. A near-equator start alone does not explain this case.
 - [Worst shared endpoints](3c/worst.png) show the northern 2014210N10323 missing the observed turn east and continuing toward Central America, 61.2° astray. Southern 2019359S08175 went west where observations went east, 56.9° astray. The release's largest errors were premature poleward hooks on 2003226N07156 and 2000032S11116. [Turn maps](3c/turns.png) show the two hemispheres against seasonal pressure at the turn. They illustrate the broad ridge, without resolving the actual synoptic high on the observed date.
 - [Stage medians](3c/structure.csv) cover wind, pressure deficit, eye, maximum-wind, gale, destructive, outer and rain radii. With both, 74–78% of generated storms broadened during at least one weakening step. [Matched examples](3c/pairs.csv) include 11-dev sector N1 at 39.2 and 38.8 m/s with outer radii 4.29° and 5.24°. See [11-dev](3c/11-dev-size.png), [earth30](3c/11-dev-earth30-size.png), [earth40](3c/11-dev-earth40-size.png) and [Earth](3c/Earth-size.png). Peaks need not coincide.
 - Earth strength is weak. NW Pacific median peak with both was 18.1 m/s versus 36.0 m/s observed. [Coverage](3c/coverage.csv) includes 77,663 wind and 55,416 pressure values across 88,289 fixes. Only 208,628 of 1,059,468 quadrant radius slots were populated. Missing data were not filled. USA_WIND uses one-minute knots converted to m/s. The model has no equivalent averaging period and 1.1 strength has no wind calibration.

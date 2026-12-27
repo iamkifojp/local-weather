@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed ([reviewed](docs/atmosphere/3a-tropics-trial.md#antigravity-review--28-december-2026)). Owner chose a [world value checker](#world-value-checker) over more tuning. [3B-1](docs/atmosphere/3b-structure.md#results--28-december-2026) and [3B-2 (storm trail)](docs/atmosphere/3b-trail.md#results--28-december-2026) accepted; [3C](#atmosphere-3c) opened with Claude Code.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed ([reviewed](docs/atmosphere/3a-tropics-trial.md#antigravity-review--28-december-2026)). Owner chose a [world value checker](#world-value-checker) over more tuning. [3B-1](docs/atmosphere/3b-structure.md#results--28-december-2026) and [3B-2 (storm trail)](docs/atmosphere/3b-trail.md#results--28-december-2026) accepted; [3C](#atmosphere-3c) scored with no qualifying variant. [3C-1](#atmosphere-3c-1) goes to Antigravity for independent review and formation work.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -707,7 +707,7 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 |---|---|---|
 | 2 · Everyday weather, offline | **2A Antigravity** moving highs, lows and fronts · **2B Codex** moisture, rain timing and temperature changes under the rain rule · **2C Claude Code** clouds, sky signs, ten-day sequences and educational HUD mockups · **2D Antigravity** review at coast, inland and mountain-edge colonies | B · Does ten days of weather make sense? |
 | T · One-colony trial, in the game | **[T1 Codex passed, 27 December](#t1-evidence)** neutral world input at runtime, with the Planetsmith reader · **[T2 Claude Code passed, 27 December](#t2-evidence)** one colony living through Phase 2 weather with simple sky and HUD signs · **[T3 Antigravity passed, 27 December](docs/atmosphere/t3-readability.md)** readability review · **[Gate T passed by owner, 27 December](#gate-t-passed)** | T · Is it readable and fun? |
-| [3 · Tropical systems](#atmosphere-phase-3) · proposed | **3A Codex** steering weights, then storms that move by themselves · **3B Antigravity** independent size and intensity, eye and decay · **3C Claude Code** 20-year tracks, variety and structure · **3D Codex** five-day forecasts, then passage timing, rain, floods and performance | C · Storm behaviour and cost |
+| [3 · Tropical systems](#atmosphere-phase-3) · proposed | **3A Codex** steering weights, then storms that move by themselves · **3B Antigravity** independent size and intensity, eye and decay · **3C** initial comparison and [four correction rounds](#atmosphere-3c-1) · **3D Codex** five-day forecasts, then passage timing, rain, floods and performance | C · Storm behaviour and cost |
 | 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects ([owner notes](#t2-owner-review)) · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
 | 5 · Player experience | **5A Claude Code** HUD (top of the screen by default, and the player can move it), tooltips and field guide ([owner notes](#t2-owner-review)) · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
 | 6 · Compatibility and release | **6A Codex** save tags, migration, fallback and API · **6B Claude Code** settings, upgrade UI and localization · **6C Antigravity** calibration across Planetsmith worlds · **6D Codex** performance, compatibility and release verification · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
@@ -850,7 +850,11 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | [3A-1](#atmosphere-3a) | Codex | 1.1 reference, steering weights scored on winds alone. Stop for the owner |
 | [3A-2](#atmosphere-3a-2) | Codex | Storms that move by themselves, corrections tested one at a time, ocean effects. Stop for the owner to look at the tracks |
 | [3B](#atmosphere-3b) | Antigravity | Separate size and intensity |
-| [3C](#atmosphere-3c) | Claude Code | Twenty years of tracks, one variant frozen |
+| [3C](#atmosphere-3c) | Codex | Initial comparison complete, neither variant qualified |
+| [3C-1](#atmosphere-3c-1) | Antigravity | Review 3C, then dynamic birthplaces and frequency |
+| [3C-2](#atmosphere-3c-2) | Codex | Intensification, decay and recovery |
+| [3C-3](#atmosphere-3c-3) | Claude Code | Crossing diagnosis and steering decision |
+| [3C-4](#atmosphere-3c-4) | Antigravity | Long comparison and freeze decision |
 | [3D-1](#atmosphere-3d) | Codex | Five-day forecasts on the frozen variant |
 | [3D-2](#atmosphere-3d-2) | Codex | Passage, rain, floods and cost |
 
@@ -1059,7 +1063,7 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 <a id="atmosphere-3b"></a>
 #### 3B · Antigravity · How do size and intensity evolve separately?
 
-**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result. **3B complete & accepted (28 December 2026):** **3B-1 accepted** ([results](docs/atmosphere/3b-structure.md#results--28-december-2026)), **3B-2 (storm trail) accepted** ([results](docs/atmosphere/3b-trail.md#results--28-december-2026)). **3C opened with Claude Code**, carrying `both` (24-day bounded look-back) beside `none` as control.
+**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result. **3B complete & accepted (28 December 2026):** **3B-1 accepted** ([results](docs/atmosphere/3b-structure.md#results--28-december-2026)), **3B-2 (storm trail) accepted** ([results](docs/atmosphere/3b-trail.md#results--28-december-2026)). **3C was subsequently scored by Codex**, carrying `both` (24-day bounded look-back) beside `none` as control.
 
 **Carried in from 3A-2.**
 
@@ -1085,9 +1089,9 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 **Exit.** Demonstrate compact and broad storms at both moderate and high intensity, including two broad storms with different pressure deficits. Plot radius, pressure, wind and rain through intensification, landfall, re-entry and post-tropical decay. Require smooth changes, a physically ordered eye and wind profile, and zero contribution beyond each field's reach. Show a weakening core with persistent broad rain and a dry case without a tail. Plot direct, opposite equal-distance flanks and distant crossings in both hemispheres. Require inward rotation counterclockwise north and clockwise south, stronger right flank north and left south in symmetric moving cases, no translation bias at rest and no false eye on weak or grazing passes. Hand off the pure time-and-position sampler and fixtures. HUD and tornado integration remain later work.
 
 <a id="atmosphere-3c"></a>
-#### 3C · Claude Code · Which tracks survive a twenty-year comparison?
+#### 3C · Codex · Which tracks survive a twenty-year comparison?
 
-**Scored · 28 December 2026 · owner decision required.** Codex completed the [registered comparison](docs/atmosphere/3c-comparison.md) and [blind review](docs/atmosphere/3c/blind.md). [Neither variant qualifies](docs/atmosphere/3c-results.md). Both passed pooled checks on three generated worlds, but crossed the equator on eight active Earth tracks each. No variant frozen. **3D remains blocked.**
+**Scored · 28 December 2026 · [four correction rounds approved](#atmosphere-3c-1).** Codex completed the [registered comparison](docs/atmosphere/3c-comparison.md) and [blind review](docs/atmosphere/3c/blind.md). [Neither variant qualifies](docs/atmosphere/3c-results.md). Both passed pooled checks on three generated worlds, but crossed the equator on eight active Earth tracks each. No variant frozen. **3D remains blocked.**
 
 Freeze variants before opening the long comparison. Plot 1.1 and each candidate on common scales. Cover every [steering basin](tools/atmosphere/diagnose_1e.py), including Australia in DJF, equatorial controls and analogous generated coasts. Show births, tracks, turns around highs, repeated loops, speed, lifetime, peak strength, first and repeat landfalls, latitude at decay and the fraction reaching temperate coasts. Separate ocean and steering effects. Show zero-count regions and year-to-year spread.
 
@@ -1098,6 +1102,43 @@ Compare stall frequency and duration, recurvature, speed changes, peak wind, pre
 **Choosing a variant.** Drop any that fails a 3A-2 safeguard or variety mark. Start Earth storms from the same [observed formation points](#best-track-decision) and dates in every variant. Rank by equal-basin mean absolute error in landfall share, then median heading error by latitude band on six-hour samples. Landfall share is the fraction of storms born in a basin that reach land at least once. Record coverage, intensity conventions, averaging periods and missing radii. Report sample sizes and paired year uncertainty, and separate the years 3A-1 used for choosing weights. Keep game-year counts apart from real-year counts. The Earth grid's missing warm pool can still weaken storms too early, so report landfall errors caused by early death separately from steering errors.
 
 **Exit.** Independently inspect the worst tracks and both hemispheres. Require all 3A-2 safeguards across the full window, and credible structure as well as tracks. Flag any basin whose absolute landfall-share error is more than five percentage points worse than 1.1. If no variant qualifies, bring the trade-offs to the owner. Do not fall back to the 1.1 curve without a decision. Hand off one frozen variant, alternatives, maps and named crossing cases to 3D.
+
+#### 3C correction rounds · owner direction, 28 December 2026
+
+The owner approved the following sequence after [3C](docs/atmosphere/3c-results.md). Preserve the original reports and [review findings](docs/atmosphere/3c-review.md). The failed comparison is the baseline for correction. No variant has been accepted for 3D. The owner prioritizes where storms form, how many form and whether they survive. The rare Earth crossings are lower priority, with the original safeguard still in force.
+
+Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gate and reviews the previous diff before edits. Register one scoped offline comparison with controls, inputs, exact measures and pass criteria before scoring. Record misses and stop for the owner at each handoff. Use the three development worlds and years 0–2 for mechanism work. Reserve the full comparison for 3C-4. No runtime, save, release, frozen wind or regional tuning changes.
+
+<a id="atmosphere-3c-1"></a>
+#### 3C-1 · Antigravity · Dynamic birthplaces and formation frequency
+
+**Next handoff.** Independently review `411440b..3bf06fb` and the subsequent plan and [Codex review](docs/atmosphere/3c-review.md) before implementation. Reconcile the registered rules with the calendar, saved tracks and maps. Report agreement or new findings at the gate. Start with [TileTyphoons](src/Game/TileTyphoons.cs), [the reference calendar](tools/atmosphere/reference_3a/Program.cs), [3C inputs](tools/atmosphere/inputs_3c.py) and [the trail](tools/atmosphere/trail_3b2.py). Scope new work to offline formation tooling and evidence.
+
+- Retain multiple eligible warm, deep, open-water tiles per region. Separate the chance of a formation opportunity from the weighted choice of its location. Account for water temperature, pressure, moisture, shear, rotation or convergence, and existing cooling and drying. Avoid counting a wake twice. Do not add a blanket rejection roll or multiply regional chances by tile count.
+- Draw reproducibly from world seed, absolute date, region and opportunity ID. Preserve event identity across controls even when the selected tile changes. Include eligible opportunities the old fixed tile would have rejected. Keep the original 1.1 reference intact and compare fixed versus weighted selection at matched opportunities, then quantify any separate rate change with trails off and on. Keep growth and steering fixed.
+- Show full-year birth maps and repeated events in the same region. Report eligible tiles, opportunities, births before and after each filter, spacing losses, births per year, distinct coordinates, repeat share, nearest gaps and concentration by region. Count actual elapsed ticks at day five, including fractional meeting endpoints. Report sparse tiles separately and register stable regional cohorts before scoring.
+- **Exit.** Demonstrate reproducible location variation where alternatives exist, quantify the rate change against 1.1 and original 3C without forcing Earth counts, and verify no invalid births or spacing violations. Deliver the candidate ledger, source maps, selected and rejected events with reasons, deterministic replay evidence and a recommendation for owner review. Hand the same birth IDs, positions and ticks to 3C-2.
+
+<a id="atmosphere-3c-2"></a>
+#### 3C-2 · Codex · Intensification, decay and recovery
+
+- Hold the accepted birth cohort and initial steering fixed. Separate storms that never strengthen from those that weaken rapidly after peak. Compare the current rules with gradual loss over cooler seas, shear and dry-air effects, land exposure, warm-water recovery after re-entry and bounded moist post-tropical decay. Retain land and dry cutoffs. Check the 10 m/s endpoint separately from the wind evolution.
+- Separate the atmospheric seasonal clock from actual elapsed hours between observed Earth births and wake samples. Verify the 576-hour window across years. Preserve identical observed starts. Keep Earth formation counts out of calibration.
+- **Exit.** Report matched and coupled wind, pressure, radii, survival at 48/120 hours, peak and decay rates, cause of ending, re-entry, repeat landfall and temperate-coast reach. Compare with 1.1 and the original 3C, separate wake effects and flag changes to crossing severity. Hand off an owner-reviewed lifecycle and named examples.
+
+<a id="atmosphere-3c-3"></a>
+#### 3C-3 · Claude Code · Equator crossings after the lifetime change
+
+- Revisit the [eight Earth cases](docs/atmosphere/3c/crossings.csv) after 3C-2. Distinguish unrestricted continuations, terminal samples and living cores. Report time and distance beyond the equator, peak wind after crossing, reintensification and land impacts. Check both hemispheres and generated births separately.
+- Trace the shared flow, wobble, drift and inertia before considering a smooth global steering correction. Preserve storm variety and avoid a hard equator wall. If crossings remain weak and rare, present the measured trade-off to the owner before changing the rule.
+- **Exit.** Compare safeguards, spread, turns, speed and headings on matched births. Carry a steering choice and either a passing crossing result or an explicit owner decision on remaining misses to 3C-4. No implied waiver.
+
+<a id="atmosphere-3c-4"></a>
+#### 3C-4 · Antigravity · Repeat the full comparison
+
+Freeze the accepted components and controls before the run. Repeat the [3C design](docs/atmosphere/3c-comparison.md) across years 0–19 and observed Earth starts in 1990–2019. Keep development years separate. Check cold reconstruction of settled wakes, reverse query order, seam, year boundaries, exact sample ages and common Earth starts before scoring. Resolve offshore starts mapped to land and missing coast data explicitly. Count impacts by occurrence year and births by formation year.
+
+**Exit.** Record a fresh anonymous map verdict before reading diagnostics. Repeat the full movement, geographic, survival, structure and landfall comparisons with paired uncertainty and named worst cases. Report all exceptions, unresolved findings and changes from original 3C. Freeze one qualifying variant for 3D only after owner acceptance. If none qualifies, stop with the trade-offs.
 
 <a id="atmosphere-3d"></a>
 #### 3D-1 · Codex · Are five-day forecasts useful?
@@ -2191,3 +2232,8 @@ For the final version. The trial build stays as it is for T3.
 - [Commands and evidence](docs/atmosphere/3c-results.md#reproduction-and-limits) cover inputs, generation, scoring, tables, maps and saved-row audit. Exact 3B-2 overlap. Offline only, no game changes.
 - All three generated worlds passed pooled movement checks. No source reached 20 five-day tracks. Each arm crossed on 42 unrestricted Earth tracks including eight live cases. Landfall MAE 17.73 / 24.92 / 25.23 points for 1.1 / none / both.
 - Await owner decision on shared steering and temperate-coast reach. No retuning, fallback, variant freeze or 3D work.
+
+**3C review / 3C-1 next for Antigravity / 28 December 2026 / Codex**
+- Owner approved [four correction rounds](#atmosphere-3c-1). Gate clear through 3B with prior exceptions unchanged. No open PRs. 3C remains unresolved and 3D blocked.
+- [Self-review](docs/atmosphere/3c-review.md) of `411440b..3bf06fb`, 20/20 pinned hashes, saved counts and crossing duration. Documentation only, no rerun or tuning.
+- Antigravity takes a fresh session to review 3C independently, report the gate and register weighted formation. Carry the timing, coast, sample and replay findings in the named rounds.
