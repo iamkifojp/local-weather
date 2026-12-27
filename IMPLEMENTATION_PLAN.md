@@ -1945,3 +1945,9 @@ For the final version. The trial build stays as it is for T3.
 - Reviewed 0957e8d..40dc7f1 and prior review. Earlier gate clear, no open PRs or listed Actions runs. Existing deferrals stand.
 - [Registration](docs/atmosphere/3a-limited.md). Scope limited_3a2.py, shared evidence helpers, 3a2/limited, report, plan and changelog.
 - One offline round only. Stop for owner review.
+
+**3A-2 / limited round complete, awaiting owner / 27 December 2026 / Codex**
+
+- [Command, maps and results](docs/atmosphere/3a-limited.md#result--27-december-2026). Registered 4dee416. Recommend W1 at 5.18°, zero crossings and 18.67 m/s peak. L1 added 0.15°. Both stronger settings crossed.
+- All 24 replays matched. Five additional seeds cleared 4°. Earth error rose slightly. Offline only, no game or regression runs.
+- Owner decision next. Natural coverage, ocean, spacing and meetings remain open in 3A-2. No refit or 3B.
