@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed. Owner decision on it and owner review of the calendar maps both pending before 3B.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed. Owner chose a [world value checker](#world-value-checker) over more tuning. Owner review of the calendar maps and approval to open 3B are pending.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -668,6 +668,36 @@ These keep the next release easy without adding work to this one. [Evidence](doc
 - **Note new dependencies.** When a stage starts using a level 3 field, record it in the handoff for the next release. No separate test without Planetsmith data is needed. Earth remains the check against reality.
 - **Missing is not zero.** Label absent fields and partial planets as unknown. Avoid effects that need the missing part.
 
+<a id="world-value-checker"></a>
+#### World value checker · owner approved the idea, 28 December 2026
+
+Local Weather checks each world's values when it loads and brings extremes into the range our weather expects. Players get sensible weather on any planet without tuning. This replaces further tuning of typhoon paths toward Earth. The [last trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) showed one fixed correction cannot suit both Earth and generated worlds.
+
+**What it does.** The checker sits behind the neutral input and works on our own copy. The world's temperature, rainfall, biomes and terrain never change.
+
+| Value found | Action |
+|---|---|
+| Inside the expected range | Used exactly as it is |
+| Beyond the range | Eased toward a limit, keeping the order. A hotter world stays hotter and a stormier one stormier |
+| Missing or impossible | Labelled unknown. Use a documented fallback, or leave out the effect that needs it |
+
+- **Check patterns as well as single values.** The typhoon problem came from how fast the tropics cool away from the equator. Every single temperature was plausible. Start with that slope, seasonal range, sea warmth, land share, rainfall and elevation, and add others only where a weather rule reads them.
+- **Check results too.** Good inputs can still combine badly. Limit wind and storm speeds, and keep typhoons on their own side of the equator.
+- **Keep worlds different.** Calm and volatile places are both wanted. Set wide limits, and report how many values each world has eased. If ordinary worlds are eased often, the range is too narrow.
+- **Scope.** Eased slopes feed typhoon steering first. The frozen everyday winds keep their current input unless the owner reopens them.
+- **Same result every time.** Calculate from the world on load. Save nothing, and give the same answer after a reload.
+- **Tell the player simply.** One line in the mod options, such as "This planet's tropics cool unusually fast. Typhoon paths were adjusted." Full details stay in developer diagnostics.
+
+**Settings on top.** Typhoon paths ("Classic", the 1.1 curve, or "Follow this planet's winds"), westward push, typhoon frequency, storm strength and wind strength. Show a year of typhoon tracks on the world map as they change. Changes should reach future storms only, and the method needs its own check because storms are calculated and never saved. "Classic" is also the fallback when a world's data cannot support wind-driven paths.
+
+| When | Work |
+|---|---|
+| Before 3C freezes the tracks | Offline ranges, registered with their sources before any tracks run. Pass on behaviour: no equator crossings, no runaway speeds, paths that differ. Report motion on Earth without using it as a target |
+| 4A | Runtime checker behind the neutral input |
+| 6B | Settings, map preview and the player's one-line note |
+| 6C | Calibration across Planetsmith worlds |
+| Next release | Vanilla, Worldbuilder and Realistic Planets 2 worlds, whose ranges are not known yet |
+
 #### Stages
 
 Each phase needs a detailed plan and earlier-phase check before work begins.
@@ -940,7 +970,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 3. **Claude Code.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#claude-review). Results reproduced, no code defect. UV raises winter NW Pacific typhoon error by about 0.5 m/s, which the full-year gate hides. Smooth its jump at the equator before any game use.
 
 <a id="atmosphere-3a-2-tropics"></a>
-**Tropical temperature trial · owner approved one round for Codex, 28 December 2026 · [run once, no version passed](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026), by Claude Code at the owner's request.** T1 sends too few storms west. T2 brings back crossings and fails on Earth. The current band stays until the owner decides. Runs before 3B. On generated worlds 133 of 281 five-day storms never move west. The [wind check](docs/atmosphere/3a-tropics.md) traces this to Planetsmith's tropics, which cool 6°C from the equator to 15–20° where Earth's cool about 1°C. Air above the real tropics stays nearly even in temperature. Our model lets it copy too much of the surface slope. Commit the registration before scoring.
+**Tropical temperature trial · owner approved one round for Codex, 28 December 2026 · [run once, no version passed](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026), by Claude Code at the owner's request.** T1 sends too few storms west. T2 brings back crossings and fails on Earth. **Owner decision, 28 December 2026:** stop tuning paths toward Earth and build a [world value checker](#world-value-checker) with player settings instead. The current band stays. Its eastward storms are a known limit for the checker to address. Runs before 3B. On generated worlds 133 of 281 five-day storms never move west. The [wind check](docs/atmosphere/3a-tropics.md) traces this to Planetsmith's tropics, which cool 6°C from the equator to 15–20° where Earth's cool about 1°C. Air above the real tropics stays nearly even in temperature. Our model lets it copy too much of the surface slope. Commit the registration before scoring.
 
 **The change.** Inside the typhoon band only, reduce the wind that comes from the average temperature slope between latitudes. Keep east–west temperature contrasts, so coasts and monsoons still steer storms. Planet temperatures, everyday weather and the frozen winds stay unchanged.
 
@@ -2091,3 +2121,9 @@ For the final version. The trial build stays as it is for T3.
 - Registered in e442541, then [scored once](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026). No version passed. T1 + UV fails only direction (35 / 53 / 45% west). T2 + UV passes direction (65 / 73 / 71%) but crosses 82 times and adds up to 0.49 m/s in the SW Indian Ocean.
 - Added `tropics_3a2.py`. Hashes, saved-row match, seams and reverse replay passed. No calendar replay, game or regression checks. Local only.
 - Owner decides: one more round with a correction tied to each world's own slope, or keep the current band and open 3B. A different harness should review this round. 3B stays closed.
+
+**World value checker planned / awaiting approval to open 3B / 28 December 2026 / Claude Code**
+
+- Owner stopped tuning typhoon paths toward Earth and approved the idea of a [checker](#world-value-checker) that eases a world's extreme values into our expected range. Settings and a map preview sit on top. The extra tuning round suggested in the trial report is withdrawn.
+- Ranges, limits and stage placement are Claude Code's proposal. No values chosen.
+- Plan text only. Checked `git diff --check`. Owner's calendar map review stays open. 3B stays closed until approved. Local only.

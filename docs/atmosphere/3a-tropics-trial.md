@@ -138,6 +138,8 @@ The three worlds share a seed. No calendar, spacing, meetings, ocean, game or re
 
 ### For the owner
 
+**Owner decision · 28 December 2026.** No further round. A [world value checker](../../IMPLEMENTATION_PLAN.md#world-value-checker) replaces tuning toward Earth. The suggestion below is kept as a record.
+
 The registered round is spent and the current version stays. The cause found by the [wind check](3a-tropics.md) stands, since T2 did turn storms west. What failed is a fixed share by latitude.
 
 **Suggested after seeing these results, not approved:** one more round in which the correction depends on each world's own slope. It would remove only the part of the average slope steeper than Earth's, at both levels, keep UV, and leave the Earth input nearly unchanged by design. Crossings are the main risk, because T2 + UV shows that storms freed from the eastward push can drift over the equator. The alternative is to accept eastward storms on generated worlds and go on to 3B.
