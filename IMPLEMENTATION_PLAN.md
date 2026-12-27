@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed ([reviewed](docs/atmosphere/3a-tropics-trial.md#antigravity-review--28-december-2026)). Owner chose a [world value checker](#world-value-checker) over more tuning. [3B-1](docs/atmosphere/3b-structure.md#results--28-december-2026) and [3B-2 (storm trail)](docs/atmosphere/3b-trail.md#results--28-december-2026) accepted; [3C](#atmosphere-3c) scored with no qualifying variant ([Antigravity review](docs/atmosphere/3c-review.md#antigravity-review--28-december-2026)). [3C-1b](docs/atmosphere/3c1-formation.md#3c-1b-results--28-december-2026) accepted (`dynamic_rate_both`, `24.5k–63.0k` open-water tiles); [3C-2](#atmosphere-3c-2) opened with Codex.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed ([reviewed](docs/atmosphere/3a-tropics-trial.md#antigravity-review--28-december-2026)). Owner chose a [world value checker](#world-value-checker) over more tuning. [3B-1](docs/atmosphere/3b-structure.md#results--28-december-2026) and [3B-2 (storm trail)](docs/atmosphere/3b-trail.md#results--28-december-2026) accepted; [3C](#atmosphere-3c) scored with no qualifying variant ([Antigravity review](docs/atmosphere/3c-review.md#antigravity-review--28-december-2026)). [3C-1b](docs/atmosphere/3c1-formation.md#3c-1b-results--28-december-2026) accepted (`dynamic_rate_both`, `24.5k–63.0k` open-water tiles); [3C-2](#atmosphere-3c-2) scored, two marks missed, awaiting owner decision.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -852,7 +852,7 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | [3B](#atmosphere-3b) | Antigravity | Separate size and intensity |
 | [3C](#atmosphere-3c) | Codex | Initial comparison complete, neither variant qualified |
 | [3C-1](#atmosphere-3c-1) | Antigravity | Review 3C, then dynamic birthplaces and frequency |
-| [3C-2](#atmosphere-3c-2) | Codex | Intensification, decay and recovery |
+| [3C-2](#atmosphere-3c-2) | Codex (run by Claude Code) | Scored, two marks missed, awaiting owner decision |
 | [3C-3](#atmosphere-3c-3) | Claude Code | Crossing diagnosis and steering decision |
 | [3C-4](#atmosphere-3c-4) | Antigravity | Long comparison and freeze decision |
 | [3D-1](#atmosphere-3d) | Codex | Five-day forecasts on the frozen variant |
@@ -1124,7 +1124,7 @@ Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gat
 <a id="atmosphere-3c-2"></a>
 #### 3C-2 · Codex · Intensification, decay and recovery
 
-**Scored · 28 December 2026 · awaiting owner decision.** Claude Code substituted for Codex. [Results](docs/atmosphere/3c2-lifecycle.md#results--28-december-2026): the new lifecycle passed safety, cutoffs and Earth, but missed the lifetime gain on two worlds and temperate landfall on all three. Recommended for 3C-3 with the misses recorded.
+**Scored · 28 December 2026 · awaiting owner decision.** Claude Code substituted for Codex. [Results](docs/atmosphere/3c2-lifecycle.md#results--28-december-2026): the new lifecycle passed safety, cutoffs and Earth, but missed the lifetime gain on two worlds and temperate landfall on all three. The [two options](docs/atmosphere/3c2-lifecycle.md#decision-for-the-owner) are with the owner.
 
 **Opened · 28 December 2026.** Uses the owner-accepted **3C-1b** cohort `dynamic_rate_both` (`.local/atmosphere/3c1b/handoff_3c2.csv`, years `-1..2`, all `24,537 / 62,974 / 54,225` warm, deep, open-water tiles, softened contrast; `PLANET_TARGET_RAW = 63` held per Option 2, with the ~2× global birth-rate revisit deferred until after 3C-2 restores lifetime and temperate reach).
 
@@ -1138,7 +1138,7 @@ Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gat
 #### 3C-3 · Claude Code · Equator crossings after the lifetime change
 
 - Revisit the [eight Earth cases](docs/atmosphere/3c/crossings.csv) after 3C-2. Distinguish unrestricted continuations, terminal samples and living cores. Report time and distance beyond the equator, peak wind after crossing, reintensification and land impacts. Check both hemispheres and generated births separately.
-- Longer lives make crossings more serious. [3C-2](docs/atmosphere/3c2-lifecycle.md#earth-corrected-clock) has 31 live Earth crossings against 7, some lasting 10 days and reaching 28–30 m/s. Generated worlds still have none. Look at poleward pace too: storms move 1.1°/day against 1.4 observed and 2.0 in 1.1.
+- Longer lives make crossings more serious. [3C-2](docs/atmosphere/3c2-lifecycle.md#earth-corrected-clock) has 31 live Earth crossings against 7, some lasting 10 days and reaching 28–30 m/s. Generated worlds still have none. Look at poleward pace too: storms take twice as long as 1.1 to reach 30°. On earth30, stronger storms also follow paths further east, which cuts landfall beyond 30° from 6.0% on control paths to 1.5%.
 - Include the [3C-1b control crossing](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026) on `11-dev-earth30` (`matched_weighted_none` and `matched_weighted_both`, 1 each). Identify the storm, since no ID was saved. The accepted arm had none.
 - Trace the shared flow, wobble, drift and inertia before considering a smooth global steering correction. Preserve storm variety and avoid a hard equator wall. If crossings remain weak and rare, present the measured trade-off to the owner before changing the rule.
 - **Exit.** Compare safeguards, spread, turns, speed and headings on matched births. Carry a steering choice and either a passing crossing result or an explicit owner decision on remaining misses to 3C-4. No implied waiver.
@@ -2258,5 +2258,5 @@ For the final version. The trial build stays as it is for T3.
 **3C-2 / scored once, owner decision needed / 28 December 2026 / Claude Code (substituting for Codex)**
 - Gate clear through the 3C-1b review. Registered at `1480381` before scoring, then ran once. The control reproduced the accepted 3C-1b cohort exactly. `6/6` unit tests.
 - [Results](docs/atmosphere/3c2-lifecycle.md#results--28-december-2026): 120 h survival rose 7 / 14 / 7 points (needed 10). Temperate landfall 3.4 / 1.5 / 2.2% (needed 5%). Zero generated crossings. Earth landfall error fell from 22.5 to 18.1 points on the corrected clock.
-- Storms take twice as long as 1.1 to reach 30°. On Earth `full` matches observed reach (26% against 28%), while 1.1 overshoots (60%).
+- Storms take twice as long as 1.1 to reach 30°. On earth30, stronger storms also shift east and miss temperate coasts. On Earth, reach is close to observed only because lives are too long and movement too slow.
 - Open: owner acceptance, lingering weak storms, 31 live Earth crossings for 3C-3, and 7 / 5 / 7 crowded births. No retuning. Offline only, `main` unpushed.

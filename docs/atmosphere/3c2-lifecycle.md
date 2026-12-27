@@ -106,22 +106,26 @@ With trails, control → `full`. [Coupled rows](3c2/coupled.csv), [matched paths
 - **Endings.** Shear drops from 28–46% of endings to 8–16%. Land is the largest cause on 11-dev and earth40, and ties with cold water on earth30. Outer radius changes little.
 - **Wakes** change median life by 0 h and median peak wind by at most 1.1 m/s in `full`.
 - **Endpoint.** Ending at 7.5 m/s instead of 10 adds about 9–13 h to mean life and 4–8 points at 120 h, with the same wind. Requiring 12 h below 10 m/s adds under 2 h.
-- **Crowded births.** Longer lives put 7 / 5 / 7 accepted births within 13.5° of a living storm. [Listed](3c2/conflicts.csv), none dropped. Two die in a meeting within the first hour. Leaving crowded births out changes 120 h survival by about 1 point at most.
+- **Crowded births.** Meetings end 2 / 5 / 6 storms, up from 0 / 1 / 2. Longer lives put 7 / 5 / 7 accepted births within 13.5° of a living storm. [Listed](3c2/conflicts.csv), none dropped. Two die in a meeting within the first hour. Leaving crowded births out changes 120 h survival by about 1 point at most.
 
 ### Why temperate coasts stay quiet
 
-Life is no longer the only limit. **The new storms need about 210–219 h to reach 30°, twice the 105–108 h of 1.1.** Even the long-lived 1.1 wind rule on these paths lands only 18–24% of storms beyond 30°, with median lives of 9–12 days. Many also meet land first, at a median 16–19°.
+- **Slow movement.** Storms need about 210–219 h to reach 30°, twice the 105–108 h of 1.1. Most die first.
+- **Land comes first.** Storms that come ashore first do so at a median 16–19°.
+- **Stronger storms take different paths on earth30.** Wind rules alone, on the control paths, land 6.0% of storms beyond 30° there, above the mark. Once the added strength feeds back into steering, 1.5% do. The six lost landfalls follow paths further east. None ended in a meeting. 11-dev and earth40 miss either way (2.6% and 3.0% on control paths).
 
-The slower pace is closer to reality. For the 1,780 observed Earth starts at 8–20° in the seven basins (measured after scoring, descriptive):
+Longer lives could still clear the mark. The 1.1 wind rule on the control paths lands 18–24% beyond 30°, at median lives of 9–12 days.
 
-| | Reach 30° | Landfall beyond 30° | Poleward, °/day over 72 h |
-|---|---:|---:|---:|
-| Observed | 28% | 7.8% | 1.4 |
-| 1.1 | 60% | 27.2% | 2.0 |
-| Control | 12% | 2.5% | 1.1 |
-| `full` | 26% | 7.0% | 1.1 |
+**Earth, for information only.** Measured after scoring on 1,713 observed starts at 8–20° in the seven basins. Observed tracks stop at the last wind of 20 kt or more.
 
-The pace row uses the 1,081 storms lasting 72 h in every version. So 1.1 sent far too many storms to temperate coasts, the current rules send too few, and `full` is close. Generated worlds remain lower than Earth, with births, land and winds that differ.
+| | Median life, h | Reach 30° | Landfall beyond 30° | Poleward, °/day over 72 h |
+|---|---:|---:|---:|---:|
+| Observed | 150 | 24% | 6.2% | 1.4 |
+| 1.1 | 138 | 62% | 28.1% | 2.0 |
+| Control | 120 | 13% | 2.6% | 1.1 |
+| `full` | 222 | 27% | 7.2% | 1.1 |
+
+`full` reaches 30° about as often as observed because two errors cancel: storms live too long and move poleward too slowly. The 1.1 storms follow a set latitude schedule, so every one still alive passes 30° at 126 h. The pace column uses the 1,054 storms lasting 72 h in every version.
 
 ### Earth, corrected clock
 
@@ -149,6 +153,11 @@ The pace row uses the 1,081 storms lasting 72 h in every version. So 1.1 sent fa
 
 ### Decision for the owner
 
-Recommendation: accept `full` for 3C-3 with the two misses recorded, and do not lengthen lives further. Earth lives are already slightly long, and the remaining gap comes from pace and landfall position. Consider temperate reach with steering in 3C-3 and the deferred birth rate. The alternative is a second lifecycle round that shortens lingering weak storms and targets more reach, at the cost of moving away from observed behaviour.
+Both marks were missed, so nothing carries forward without a decision.
 
-Limits: years 0–2 on three worlds sharing one seed. Temperate landfalls are 4, 2 and 3 storms, so those shares are rough. 1.1 has its own births and no wind calibration. The 1.1 rows omit a final sample, which shortens lives by about 3 h. Raw tracks, including row-level winds and losses, are in `.local/atmosphere/3c2/`. No game, save or runtime code changed and no game tests ran.
+- **A. Take `full` into 3C-3 with the misses recorded (recommended).** Keep 5% temperate landfall as a required mark there. Slow movement and the earth30 path shift are steering problems, which 3C-3 covers. Risk: steering may not close the gap, and weak storms still linger.
+- **B. Run a second 3C-2 round.** Lengthen life further and shorten lingering weak storms. This can raise temperate landfall directly, but the evidence so far needs 9–12 day lives to do it.
+
+Earth closeness is not a reason to accept the miss. Generated worlds are judged on believable behaviour, including stormy temperate coasts.
+
+Limits: years 0–2 on three worlds sharing one seed. Temperate landfalls are 4, 2 and 3 storms, so those shares are rough. 1.1 has its own births and no wind calibration. The 1.1 rows omit a final sample, which shortens lives by about 3 h. Raw tracks, including row-level winds and losses, are in `.local/atmosphere/3c2/`. Manifest SHA-256 `62d72d3b86e948632dc30f487cfad7c27f679d8157c30091d0398a4f0c565ab9`. Follow-up scripts and outputs are in its `review/` folder. Raising the ceiling over 1.1 from 10 to 20 points before scoring did not change any mark (+2.4 / −7.9 / −16.2). No other tool has reviewed this stage. No game, save or runtime code changed and no game tests ran.
