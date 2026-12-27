@@ -912,7 +912,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 - Stop for the owner with paired charts. No second round, wind refit, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-limited"></a>
-**Owner decision · 28 December 2026.** Retain [1× regional wobble alone (W1)](docs/atmosphere/3a-limited.md) on the typhoon band for offline steering. Leave moving systems out of typhoon steering. [Review](docs/atmosphere/3a-limited.md#claude-review): W1 crosses the equator on some other seeds, because our lower wind near the equator is too strong. [Fix approved](#atmosphere-3a-2-trades), Antigravity reviews the method first.
+**Owner decision · 28 December 2026.** Retain the [1× regional wobble](docs/atmosphere/3a-limited.md) with the [UV trade correction](#atmosphere-3a-2-trades) for offline steering. Leave moving systems out of typhoon steering. [Review](docs/atmosphere/3a-limited.md#claude-review): W1 crosses the equator on some other seeds, because our lower wind near the equator is too strong. W1 remains the comparison control.
 
 **Limited moving systems · owner approved one round, 27 December 2026.** Follows the [wobble review](docs/atmosphere/3a-wobble.md#claude-review). Commit the registration before scoring.
 
@@ -926,14 +926,16 @@ Blending two levels works fairly well when the winds are right, except over the 
 - Recommend the strongest wobble that passes every movement safeguard, keeps the band's fastest storms believable and does not clearly raise the mean Earth error. Prefer it alone if the limited systems add little. Stop for the owner with maps of all three strengths side by side, including the year of any flagged storm. No refit, second attempt, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-trades"></a>
-**Trade wind correction · [round complete, owner decision pending](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026) · 28 December 2026.** Our 850 hPa trades are too strong near the equator, which leaves some storms free to [cross it](docs/atmosphere/3a-limited.md#claude-review).
+**Trade wind correction · [UV retained, Claude Code review next](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026) · 28 December 2026.** Our 850 hPa trades are too strong near the equator, which leaves some storms free to [cross it](docs/atmosphere/3a-limited.md#claude-review).
 
 1. **Antigravity, read-only.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#antigravity-review): answers the [brief](docs/atmosphere/3a-trades.md) and evaluates the three exometeorology mechanisms. **Owner selected Path A, 28 December 2026.**
-2. **Codex, [Path A registered](docs/atmosphere/3a-trades.md#path-a-registration--28-december-2026), run once 28 December 2026.** Both corrections eliminated crossings. All versions missed pooled turn spread on seed 17 in 11-dev. W1 remains retained pending owner decision. Scope this round to trades_3a2.py, offline evidence, plan and changelog. Commit the registration before scoring. Inside the typhoon band only, compare `W1` as it is, **`V_ek_rf=0.025`** (N–S only), and **`V_ek025+latU(0.35,16)`** (both parts). Size on even years, check on odd. Use only quantities every generated world has, with no longitude boxes.
+2. **Codex, [Path A registered](docs/atmosphere/3a-trades.md#path-a-registration--28-december-2026), run once 28 December 2026.** Both corrections eliminated crossings. All versions missed pooled turn spread on seed 17 in 11-dev. The owner retained UV and accepted its 5.946° spread only for that case. The 6° rule stands elsewhere. Scope this round to trades_3a2.py, offline evidence, plan and changelog. Commit the registration before scoring. Inside the typhoon band only, compare `W1` as it is, **`V_ek_rf=0.025`** (N–S only), and **`V_ek025+latU(0.35,16)`** (both parts). Size on even years, check on odd. Use only quantities every generated world has, with no longitude boxes.
    - Report every basin, with the SW Pacific split at 155°E. Reject a version that rises `>+0.10 m/s` on either parity split in Australia `110–<155°E`, the SW Indian Ocean, or NW Pacific typhoons `≥64 kt`.
    - Require zero crossings through hour 336 on the worlds' own wobble seed and at least 20 others, at least 4° separation, pooled turn variety and no storm at the 30 m/s cap.
    - Keep the 1× wobble, drift, inertia, upper-wind weights and frozen winds. Stop for the owner with paired maps. No refit, second attempt, ocean, meetings or 3B work.
    - **Deferred for a later revisit (owner decision, 28 December 2026):** wide-ocean trade winds (including basin fetch `d_east`) and the remaining `SW Pacific 155–180°E` `12–22°S` miss, to be revisited alongside frozen `850 + 250 hPa` winds.
+
+3. **Claude Code, fresh session.** [Review UV](docs/atmosphere/3a-trades.md#claude-code-review-brief) against the registration and saved evidence. Return findings to the owner.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -2005,3 +2007,9 @@ For the final version. The trial build stays as it is for T3.
 - [Runner, exact commands, tables and paired maps](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026). Hashes, seam, reverse replay and SVG parsing passed. Both corrections cleared crossings, separation, speed and basin gates.
 - 11-dev seed 17 missed 6° pooled turn spread in all versions. UV reached 5.946°. Owner to decide whether to accept that miss and retain UV. No retune, runtime or regression checks.
 - Natural coverage, ocean, spacing and meetings stay open. Wide-ocean trades and the SW Pacific residual remain deferred. 3B stays closed. Local only.
+
+**3A-2 / UV retained, ready for Claude Code review / 28 December 2026 / Codex**
+
+- Owner retained UV for offline steering and accepted only the 11-dev seed 17 turn spread of 5.946°. Keep the measured miss and the 6° threshold. UV had zero crossings through 336 hours in 27,111 paths.
+- Updated plan, report and changelog. Checked `git diff --check`. No model changes or reruns.
+- Next is [Claude Code review](docs/atmosphere/3a-trades.md#claude-code-review-brief) of `2cc6246..1c35d16`. Report findings only. Natural coverage, ocean, spacing and meetings remain open. Existing regional deferrals stand. 3B stays closed.

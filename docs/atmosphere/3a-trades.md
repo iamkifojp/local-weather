@@ -163,7 +163,7 @@ PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m 
 
 **Both corrections stopped the crossings. Neither passed every gate.** On seed 17 in 11-dev, 39 of 100 five-day UV storms turned. Their central 80% of turning latitudes spanned **5.946°**, short of 6°. W1 and V also missed there (5.648° and 5.558°). This was the sole failed world/seed combination for pooled turns out of 63 per version. Combining worlds would hide it. The shared world seed passed in all three worlds.
 
-**Recommendation for the owner.** Prefer UV if you accept that specific turn-spread miss. It improved the spread over W1 on that case, eliminated the observed crossings and gave the smallest combined motion error on both splits. W1 remains the retained control pending a decision. No refit or second attempt.
+**Owner decision · 28 December 2026.** Retain UV for offline steering. The owner accepted the 5.946° turn spread only on 11-dev seed 17. The 6° threshold stands elsewhere. It improved the spread over W1 on that case, eliminated the observed crossings and gave the smallest combined motion error on both splits. W1 remains the comparison control. No refit or second attempt.
 
 ### Generated tracks
 
@@ -198,3 +198,12 @@ Even / odd vector errors in m/s. [Original and bend by season and basin](3a2/tra
 Neither correction exceeded +0.10 m/s. At full precision UV raised odd NW typhoon error by 0.0024 m/s. V raised even SW Indian by 0.0374 and even N Indian by 0.0130 m/s. Both splits were visible before registration.
 
 The [runner](../../tools/atmosphere/trades_3a2.py) ran in two parts during implementation. The registered command ran tracks first (29.5 s), including input hashes, seam and cold reverse replay. With the same PYTHONPATH, `python3 -B -c 'from tools.atmosphere.trades_3a2 import report; report()'` scored Earth and produced the tables and maps from saved tracks (2.8 s). The finished module calls both in order. All three SVGs parsed. No game, regression suite, ocean, spacing, meetings or 3B work.
+
+## Claude Code review brief
+
+Review `2cc6246..1c35d16` in a fresh session. Compare registration `55b2842` with [the runner](../../tools/atmosphere/trades_3a2.py), [published evidence](3a2/trades/) and saved rows under `.local/atmosphere/3a/trades/`.
+
+- Check that UV uses the original low wind for both corrections, that the Earth and generated paths use the same correction, and that W1, frozen winds and motion settings are preserved.
+- Trace the 21-seed counts, crossing and lifetime definitions, common survivors, cap and pooled turns. Preserve the accepted seed 17 exception in the record.
+- Check the parity and seasonal grouping, protected basin deltas at full precision and how the maps identify repeated births. Distinguish evidence limitations from implementation defects.
+- Return findings with file and line references to the owner. Read-only review using saved data. No new track run, refit, gameplay checks or 3B work.

@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 28 December 2026 · [Offline trade wind comparison](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026). Both corrections eliminated 12 equator crossings across 21 seeds and kept day-five separation above 4°. All three versions missed the 6° turn-spread requirement in one world on seed 17. W1 remains in place pending owner review.
+- 28 December 2026 · [Offline trade wind comparison](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026). Both corrections eliminated 12 equator crossings across 21 seeds and kept day-five separation above 4°. All three versions missed the 6° turn-spread requirement in one world on seed 17. The owner retained UV for offline steering and accepted its 5.946° turn spread only on 11-dev seed 17.
 
 - 27 December 2026 · [Offline wobble comparison](docs/atmosphere/3a-limited.md) found 5.18° day-five separation with 1× wobble alone. Stronger settings crossed the equator. Limited moving systems removed runaway speeds and added little variation. The owner retained 1× wobble alone on 28 December.
 
