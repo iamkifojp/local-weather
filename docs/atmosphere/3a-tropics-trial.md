@@ -51,3 +51,93 @@ PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m 
 ```
 
 Rows go to `.local/atmosphere/3a/tropics/`, tables and maps to `3a2/tropics/`. No refit, second round, calendar replay, game run or 3B work.
+
+## Result · 28 December 2026
+
+**No version passed all three requirements, so none is recommended.** T1 is too weak to send enough storms west. T2 sends them west but brings back equator crossings and fails the Earth limits. UV is still needed: without it, every version crossed the equator on some seeds.
+
+| Version | West at 48 h: 11-dev / Earth30 / Earth40 | Direction | Earth | Crossings, 21 seeds | Movement |
+|---|---:|---|---|---:|---|
+| T0 | 32 / 49 / 40% | miss | miss | 12 | miss |
+| **T0 + UV, current** | 32 / 47 / 39% | miss | control | 0 | pass |
+| T1 | 36 / 53 / 47% | miss | miss | 41 | miss |
+| T1 + UV | 35 / 53 / 45% | miss | pass | 0 | pass |
+| T2 | 65 / 73 / 71% | pass | miss | 978 | miss |
+| T2 + UV | 65 / 73 / 71% | pass | miss | 82 | miss |
+
+1.1 sends every storm west and real storms 81%. [Marks](3a2/tropics/marks.csv), [direction](3a2/tropics/direction.csv), [21 seeds](3a2/tropics/seeds.csv), [crossings](3a2/tropics/crossings.csv). Each version ran 27,111 paths. Separation (at least 4.20°) and speed (at most 19.68 m/s) passed everywhere. Turn spread missed only on 11-dev seed 17, for T0 and the excused T0 + UV.
+
+### Direction
+
+Fixed births on the world seed, all three worlds together, storms lasting five days:
+
+| Version | West, then east | Always east | Always west | East, then west |
+|---|---:|---:|---:|---:|
+| T0 + UV | 168 | 173 | 3 | 1 |
+| T1 + UV | 194 | 147 | 4 | 0 |
+| T2 + UV | 275 | 68 | 19 | 2 |
+
+| Median net movement, east positive | 48 h | 120 h |
+|---|---:|---:|
+| 1.1 | −3.6° | −11.2° |
+| Real storms first recorded at 5–20° | −4.6° | −11.4° |
+| T0 + UV, by world | +2.1 / +0.2 / +1.2° | +7.2 / +4.8 / +5.5° |
+| T1 + UV | +1.4 / −0.4 / +0.4° | +5.5 / +3.7 / +4.7° |
+| T2 + UV | −1.6 / −3.1 / −2.7° | −1.8 / −4.9 / −4.3° |
+
+T1 changes only the lower wind, so the strong upper wind still pushes storms east. Across the other 20 seeds T1 + UV gave 30–40% west in 11-dev, so the miss there is not one seed's luck.
+
+### Wind over ocean at 5–20°
+
+East positive, m/s, lower / upper, before UV. Earth rows for T1 and T2 were read from the same fields after scoring.
+
+| | 11-dev | Earth30 | Earth40 | Earth input |
+|---|---:|---:|---:|---:|
+| T0 | −0.7 / +10.5 | −2.1 / +11.8 | −1.7 / +11.3 | −4.3 / +3.6 |
+| T1 | −1.7 / +10.5 | −3.1 / +11.8 | −2.7 / +11.3 | −4.6 / +3.6 |
+| T2 | −2.1 / +4.5 | −3.5 / +5.6 | −3.1 / +5.2 | −4.8 / +0.9 |
+
+Real Earth is −4.0 / +5.1. **T2 brings the generated worlds close to real Earth but takes the Earth input well below it.** The share depends on latitude alone, so it treats a gentle slope like a steep one. The plan expected little change on Earth because its slope is small at the surface. That was wrong for the upper wind.
+
+### Earth motion
+
+Even / odd errors in m/s, original sample. [Every basin, season and the bend](3a2/tropics/scores.csv), [combined](3a2/tropics/combined.csv).
+
+| | T0 | T0 + UV | T1 | T1 + UV | T2 | T2 + UV |
+|---|---:|---:|---:|---:|---:|---:|
+| Australia 110–<155°E, protected | 1.13 / 1.42 | 1.09 / 1.37 | 1.13 / 1.40 | 1.09 / 1.36 | 1.44 / 1.76 | 1.39 / 1.70 |
+| SW Indian, protected | 2.14 / 2.43 | 2.09 / 2.30 | 2.17 / 2.42 | 2.08 / 2.29 | 2.77 / 2.98 | 2.54 / 2.80 |
+| NW Pacific ≥64 kt, protected | 0.80 / 0.87 | 0.74 / 0.87 | 0.80 / 0.84 | 0.74 / 0.83 | 0.93 / 0.87 | 0.70 / 0.69 |
+| SW Pacific 155–180°E | 4.69 / 5.18 | 4.57 / 5.02 | 4.71 / 5.20 | 4.60 / 5.04 | 5.32 / 5.81 | 5.19 / 5.62 |
+| NW Pacific | 0.84 / 0.83 | 0.78 / 0.77 | 0.87 / 0.89 | 0.79 / 0.79 | 1.15 / 1.10 | 0.91 / 0.86 |
+| NE Pacific | 1.46 / 1.32 | 1.34 / 1.19 | 1.55 / 1.42 | 1.43 / 1.30 | 1.75 / 1.62 | 1.61 / 1.49 |
+| N Atlantic | 1.60 / 1.33 | 1.33 / 1.05 | 1.65 / 1.37 | 1.39 / 1.12 | 1.71 / 1.45 | 1.42 / 1.15 |
+| N Indian | 1.59 / 2.20 | 1.47 / 2.05 | 1.79 / 2.44 | 1.62 / 2.25 | 2.26 / 2.92 | 2.01 / 2.67 |
+| NW Pacific, December–February | 1.02 / 1.32 | 1.64 / 1.64 | 1.41 / 1.73 | 1.60 / 1.79 | 2.90 / 3.26 | 2.22 / 2.54 |
+| SW Indian, September–November | 1.36 / 1.74 | 1.76 / 1.97 | 1.81 / 2.29 | 1.96 / 2.36 | 3.00 / 3.65 | 2.52 / 3.32 |
+| Original and bend combined | 2.09 / 2.10 | 2.00 / 2.01 | 2.13 / 2.14 | 2.03 / 2.04 | 2.40 / 2.35 | 2.26 / 2.22 |
+
+T1 and T0 without UV miss on odd SW Indian years alone, by +0.116 and +0.122 against a limit of +0.10. Dropping UV costs the SW Pacific 0.12–0.18 m/s at T0, 0.10–0.16 at T1 and 0.13–0.19 at T2. T1 + UV is slightly worse than the current version outside the protected basins.
+
+### Crossings and movement
+
+- **T2 + UV crossed on all 21 seeds**, 2–8 times each, from nine births at 6–13° latitude. One Earth30 birth supplied 48 of the 82. Weaker eastward flow leaves these storms longer in the low latitudes, where the model still pushes them toward the equator. That reading was not tested.
+- **T1 without UV** crossed 41 times from five births, 40 of them in Earth30.
+- **Slow storms** over the 425 births: 223 current, 238 for T1 + UV, 324 for T2 + UV. **Fast:** 48, 49 and 48. No loops, oscillation or strength gain on land.
+- T2 + UV turned up to 84% of long-lived storms on one seed, close to the 85% ceiling.
+
+### Maps
+
+[11-dev](3a2/tropics/11-dev.svg) · [Earth30](3a2/tropics/11-dev-earth30.svg) · [Earth40](3a2/tropics/11-dev-earth40.svg). The third column is T1 + UV, which met the most requirements, and is marked as not recommended. It looks almost the same as the current band. The [open-water birthplaces](3a2/tropics/births.csv) worked: 19 or 20 of 20 storms lasted five days in every panel. At the Earth40 birthplace only 1 of 20 was west of its start after 48 hours, in both versions.
+
+### Evidence and limits
+
+[Runner](../../tools/atmosphere/tropics_3a2.py), registration e442541. `--check` first matched Path A's saved W1 and UV rows exactly on all 21 seeds. The registered command then ran once in 56 seconds. Input hashes, saved winds, no change from 30° poleward, saved Earth columns and scores, seams and cold reverse replay all passed. The patched exporter reproduced the saved years −2 to 3 exactly. The runner's independent parts were set to run together before scoring, which does not affect results. All three pages were viewed.
+
+The three worlds share a seed. No calendar, spacing, meetings, ocean, game or regression checks ran.
+
+### For the owner
+
+The registered round is spent and the current version stays. The cause found by the [wind check](3a-tropics.md) stands, since T2 did turn storms west. What failed is a fixed share by latitude.
+
+**Suggested, not approved:** one more round in which the correction depends on each world's own slope. It would remove only the part of the average slope steeper than Earth's, at both levels, keep UV, and leave the Earth input nearly unchanged by design. Crossings are the main risk, because T2 + UV shows that storms freed from the eastward push can drift over the equator. The alternative is to accept eastward storms on generated worlds and go on to 3B.

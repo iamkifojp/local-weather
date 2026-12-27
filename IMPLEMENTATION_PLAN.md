@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). Owner map review pending before 3B.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed. Owner decision pending before 3B.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -940,7 +940,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 3. **Claude Code.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#claude-review). Results reproduced, no code defect. UV raises winter NW Pacific typhoon error by about 0.5 m/s, which the full-year gate hides. Smooth its jump at the equator before any game use.
 
 <a id="atmosphere-3a-2-tropics"></a>
-**Tropical temperature trial · owner approved one round for Codex, 28 December 2026 · [registered](docs/atmosphere/3a-tropics-trial.md), run by Claude Code at the owner's request.** Runs before 3B. On generated worlds 133 of 281 five-day storms never move west. The [wind check](docs/atmosphere/3a-tropics.md) traces this to Planetsmith's tropics, which cool 6°C from the equator to 15–20° where Earth's cool about 1°C. Air above the real tropics stays nearly even in temperature. Our model lets it copy too much of the surface slope. Commit the registration before scoring.
+**Tropical temperature trial · owner approved one round for Codex, 28 December 2026 · [run once, no version passed](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026), by Claude Code at the owner's request.** T1 sends too few storms west. T2 brings back crossings and fails on Earth. The current band stays until the owner decides. Runs before 3B. On generated worlds 133 of 281 five-day storms never move west. The [wind check](docs/atmosphere/3a-tropics.md) traces this to Planetsmith's tropics, which cool 6°C from the equator to 15–20° where Earth's cool about 1°C. Air above the real tropics stays nearly even in temperature. Our model lets it copy too much of the surface slope. Commit the registration before scoring.
 
 **The change.** Inside the typhoon band only, reduce the wind that comes from the average temperature slope between latitudes. Keep east–west temperature contrasts, so coasts and monsoons still steer storms. Planet temperatures, everyday weather and the frozen winds stay unchanged.
 
@@ -2084,3 +2084,10 @@ For the final version. The trial build stays as it is for T3.
 - New requirement on storm direction, since the turn check let storms that always go east pass. Strengths reuse the shape of the `FZ` rule, so no download is needed.
 - Plan text only. No trial has run. Checked `git diff --check`. 3B stays closed. `main` is unpushed.
 - Next: Codex reviews `c321d69..HEAD`, commits the registration, then runs once.
+
+**3A-2 / tropical temperature trial run, awaiting owner / 28 December 2026 / Claude Code**
+
+- Clear through 3A-1. Reviewed `c321d69..661e7f8`, no defect. No open PRs or Actions runs. Existing skips, regional deferrals and the seed 17 exception stand. Owner asked Claude Code to take Codex's turn.
+- Registered in e442541, then [scored once](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026). No version passed. T1 + UV fails only direction (35 / 53 / 45% west). T2 + UV passes direction (65 / 73 / 71%) but crosses 82 times and adds up to 0.49 m/s in the SW Indian Ocean.
+- Added `tropics_3a2.py`. Hashes, saved-row match, seams and reverse replay passed. No calendar replay, game or regression checks. Local only.
+- Owner decides: one more round with a correction tied to each world's own slope, or keep the current band and open 3B. A different harness should review this round. 3B stays closed.

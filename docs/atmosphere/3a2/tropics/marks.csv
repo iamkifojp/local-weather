@@ -1,0 +1,7 @@
+arm,direction,earth,movement,passed
+T0,False,False,False,False
+T0+UV,False,True,True,False
+T1,False,False,False,False
+T1+UV,False,True,True,False
+T2,True,False,False,False
+T2+UV,True,False,False,False
