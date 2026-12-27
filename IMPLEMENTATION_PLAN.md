@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), Phase 3 (3A · Codex) next.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [Phase 3 plan](#atmosphere-phase-3) awaiting owner approval before 3A.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -676,7 +676,7 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 |---|---|---|
 | 2 · Everyday weather, offline | **2A Antigravity** moving highs, lows and fronts · **2B Codex** moisture, rain timing and temperature changes under the rain rule · **2C Claude Code** clouds, sky signs, ten-day sequences and educational HUD mockups · **2D Antigravity** review at coast, inland and mountain-edge colonies | B · Does ten days of weather make sense? |
 | T · One-colony trial, in the game | **[T1 Codex passed, 27 December](#t1-evidence)** neutral world input at runtime, with the Planetsmith reader · **[T2 Claude Code passed, 27 December](#t2-evidence)** one colony living through Phase 2 weather with simple sky and HUD signs · **[T3 Antigravity passed, 27 December](docs/atmosphere/t3-readability.md)** readability review · **[Gate T passed by owner, 27 December](#gate-t-passed)** | T · Is it readable and fun? |
-| 3 · Tropical systems | **3A Codex** 1.1 curved tracks as the base, bent by the wind, with ocean interaction · **3B Claude Code** circulation, eye and post-tropical decay · **3C Antigravity** 20-year tracks and Earth comparison · **3D Codex** passage timing, rain, floods and performance | C · Storm behaviour and cost |
+| [3 · Tropical systems](#atmosphere-phase-3) · proposed | **3A Codex** 1.1 curved tracks as the base, bent by the wind, with ocean interaction · **3B Claude Code** circulation, eye and post-tropical decay · **3C Antigravity** 20-year tracks and Earth comparison · **3D Codex** passage timing, rain, floods and performance | C · Storm behaviour and cost |
 | 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects ([owner notes](#t2-owner-review)) · **4E Antigravity** visual and readability review · **4F Codex** turbines, gusts and power balance | D · Colony gameplay |
 | 5 · Player experience | **5A Claude Code** HUD (top of the screen by default, and the player can move it), tooltips and field guide ([owner notes](#t2-owner-review)) · **5B Antigravity** accessibility and shadow review · **5C Codex** fronts, typhoons and tornado integration · **5D Claude Code** presentation, warnings and forecast consistency · **5E Antigravity** gameplay and visual coherence | E · Player experience |
 | 6 · Compatibility and release | **6A Codex** save tags, migration, fallback and API · **6B Claude Code** settings, upgrade UI and localization · **6C Antigravity** calibration across Planetsmith worlds · **6D Codex** performance, compatibility and release verification · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
@@ -787,6 +787,71 @@ Read the shadows-off views before opening the diagnostic strips. Record what app
 Compare ten-day impressions with three-year seasonal averages and the [regional review](#circulation-reviews). Separate persistent errors from a quiet sample, noisy input or a misleading cue. Include the worst sequence and all missed marks. Wind scores support the diagnosis. They cannot outweigh a misleading player view.
 
 **Gate B.** Recommend proceeding only if 2A–2C marks pass or have explicit owner exceptions, all three site types offer a useful observable clue with shadows off, uncertainty is visible, and no unexplained contradiction remains. Present the nine strips, paired timeline, seasonal summary, limitations and a proposed single T1/T2 colony. Ask the owner to accept, revise or defer. Stop before planning or building the game trial. T1 retains the seasonal-curve source check and Planetsmith-only runtime reader.
+
+<a id="atmosphere-phase-3"></a>
+### Phase 3 · Tropical systems from formation through rainfall
+
+**Proposed 27 December 2026 · awaiting owner approval.** Stop here before writing 3A code. The question for [Gate C](#gate-c) is whether limited wind steering improves the 1.1 tracks while keeping one consistent storm over a colony at an affordable cost. All numerical limits introduced below are proposed trial criteria. No Phase 3 results exist yet.
+
+#### Entry check · clear at `f1082d3`
+
+Reviewed Git history, the T3 changes since `58a9422` including the final handoff diff, implementation and saved evidence. Clean local main, 130 commits ahead of origin before this plan. No open GitHub PRs, listed Actions runs or remote main check runs. Local work has no remote CI result.
+
+| Earlier work | Evidence and disposition |
+|---|---|
+| Releases through 1.1.0 | [Release entry audit](#atmosphere-phase-1) stands. The track and flood calculations still match tag `v1.1.0`. |
+| Phase 1 | [Freeze](#freeze-1t6d) and [1U-2 decision](docs/atmosphere/1u2-steering.md) stand. [2A](tools/atmosphere/systems_2a.py) applies FZ to the frozen fields. |
+| Phase 2 and Gate B | [Owner accepted fronts_v2](docs/atmosphere/front-variety-proposal.md). Saved ledgers cover 27 sites and 81 site-years. The replay selector correction landed in `5235325`. |
+| Trial and Gate T | T1 `pickle-god_skgn`, T2 `pickle-04rdnt7l` and T3 `pickle-crjvt1g5` each passed 1/1 without skips or flakes. [T3](docs/atmosphere/t3-readability.md) now brackets shot 16, counts the complete 5,060 perceived ticks and cleans up after the scenario. [Gate T remains passed](#gate-t-passed). |
+
+**Status only.** Windows and suppressed forecasts remain owner-deferred, two-colony coverage accepted, ForestRainCounts skipped as unrelated. Phase 1 regional, ice and confirmation misses stand. Keep the accepted Gate B pacing, rainfall variation and day/night decisions. Drag, hover and extended human play remain manual. T3 did not inject a failure. The [Phase 4–5 assignments](#gate-t-passed) stand, including weather fades, snow phase, timing, shadows, HUD and caching. Policy skips remain closed.
+
+#### Shared experiment and handoff rules
+
+- Offline only. Work under `tools/atmosphere/` with an isolated .NET 10 comparison harness for the [1.1 schedule](src/Climate/TyphoonSchedule.cs) and costs. Keep runtime, saves, API, art and frozen models unchanged. Use [WorldInput](tools/atmosphere/contract.py). Record all source-specific fields, especially belt latitude, seasonal extremes and inland fraction. Unknown ocean or incomplete neighbours cannot supply heat or create a coastline.
+- Use the three Phase 2 development worlds (`11-dev`, `11-dev-earth30`, `11-dev-earth40`) and the existing Earth comparison grid. Use years 0–2 for development, then the same first 20 complete years for all 3C comparisons. Report years 3–19 separately. Include prior births and following tails at boundaries. Count births by formation year and impacts by occurrence. The related worlds and previously viewed parity family are not independent holdouts.
+- Use absolute ticks, 2,500 per hour and 60 days per year. Derive everything from world, seed, storm ID and time. Verify cold rebuild, reverse query order, year wrap and longitude seam. Keep east/north components in m/s and record the conversion to angular motion. Use physical latitude for winds and distances. Round-trip the bent belt through the [1.1 map convention](src/Game/TileTyphoons.cs) and flag inversions outside one source-grid cell.
+- Before scoring each stage, record input hashes, seeds, masks, formulas, tolerances, controls, run command and output schema in `docs/atmosphere/3<letter>-*.md`. Save raw rows, maps, timings and manifest under `.local/atmosphere/3<letter>/`. Keep misses visible. Stop on a required miss for a scoped decision before retuning. No automatic new rounds or wind refits.
+- At each transition check earlier phases and review the preceding diff against its registered plan. Use fresh sessions and the default turns below, substituting on quota limits. Record checks and omissions in a 3–5 line §9 handoff, update this plan and changelog and commit locally. Run only directly affected offline checks.
+
+<a id="atmosphere-3a"></a>
+#### 3A · Codex · How far should wind bend the curve?
+
+**Starts after owner approval.** First trace `TyphoonSurface`, `Roll`, the leg clock, separation and calendar construction. Export a canonical 1.1 control from the existing C# logic. Check input coverage against the original source before claiming parity. Keep source draws, formation scale, initial positions, maturity, original curve and elapsed ticks paired. Test zero steering against the control at every knot, including IDs, end times and strengths. Require identical discrete fields and continuous values within 1e-6 in their recorded units.
+
+1. Compare the curve alone, curve plus 850 hPa and curve plus the [1U-2 equal vector blend](tools/atmosphere/run_1u2.py) of 850 and 250 hPa. Log both levels separately. Sample frozen `SC+M2+I` + `FZ` at the moving centre and date. Compare background alone with the same bend including 2A travelling pressure anomalies. Exclude the cyclone's own circulation, terrain breezes and local gusts.
+2. Start each step from the original tangent and speed. Turn one quarter of the shortest signed angle toward steering, capped at 20° from that tangent per step. Keep the original speed and clock. Flow below 1 m/s or missing flow gives zero turn. Use the same background for each comparison and pair each alternative with the curve. Record cap hits, fallback share and accumulated displacement. When a grid lacks original belt data, label a geographic-latitude control as a proxy and exclude it from 1.1 parity. Keep genesis fixed for paired comparisons, then report any changes from reapplying spacing and termination separately.
+3. Isolate ocean effects on identical paths. Compare 1.1 seasonal water with the [2C sea inputs](tools/atmosphere/sea_2c.py) interpolated cyclically across four dates. Compare the same route with and without the persistent coastal anomaly where available, applying it once. Trace warm pools, isolated noisy cells, islands, land decay, re-entry and 36–44° coasts. Separate changed strength from changed location. No invented warm currents or basin corrections.
+
+**Exit.** Require control parity, deterministic finite paths, zero bound violations, no new equator crossings or stationary loops and no strength gain on all-land legs. Flag any 24-hour segment with net displacement below 10% of distance travelled for inspection. Treat storms crossing the geographical equator separately from those crossing the bent belt. Report timing for cold generation and repeat lookups. Pass all valid alternatives to 3B and 3C as timestamped centre, velocity, strength, land/water, steering and termination rows keyed by world, variant and ID. Keep the curve as fallback. Ask the owner before downloading 700/500 hPa ERA5 winds. The equal blend remains a hypothesis.
+
+<a id="atmosphere-3b"></a>
+#### 3B · Claude Code · What reaches each side of the storm?
+
+Use the 3A rows to define a single time-dependent centre, outer rain radius, core radius, optional eye radius and decay state. Derive local effects from signed cross-track distance and radius. Add inward rotating flow to the background and account for translation once. Match the existing strength scale and document how radius and wind change over land, cold water and the return to sea. Carry one ID into a broader moist depression with bounded lifetime and a dry cutoff.
+
+**Exit.** Plot the same direct crossing, opposite equal-distance flanks and distant control in both hemispheres. Require counterclockwise rotation north and clockwise south, stronger right flank north and left south in symmetric moving cases, no translation bias at rest, ordered radii and zero storm contribution beyond the footprint. Weak and grazing cases have no eye. Show wind easing before rain ends in a moist decay case and no tail in its dry control. Verify continuity at boundaries. Hand off a pure time-and-position sampler and the crossing fixtures. No HUD or tornado changes.
+
+<a id="atmosphere-3c"></a>
+#### 3C · Antigravity · Which tracks survive a twenty-year comparison?
+
+Freeze variants before opening the long comparison. Plot 1.1 and each candidate on common scales. Cover every [steering basin](tools/atmosphere/diagnose_1e.py), including Australia in DJF, equatorial controls and analogous generated coasts. Show births, tracks, turns around highs, repeated loops, speed, lifetime, peak strength, first and repeat landfalls, latitude at decay and the fraction reaching temperate coasts. Separate ocean and steering effects. Show zero-count regions and year-to-year spread.
+
+Check local coverage first. No new data download is included in this proposal. Use a versioned observed best-track record if available. Record coverage, inclusion and intensity conventions, resample to a common interval and compare seasonal fractions, headings and landfall shares with matched masks. Keep game-year counts separate from real-year counts. If observations are missing, report the Earth-grid comparison as model behaviour only and bring the reference-data gap to the owner before claiming observed skill.
+
+**Exit.** Independently inspect the worst tracks and both hemispheres. Require all 3A safeguards across the full window. Define landfall share as the fraction of storms born in each basin that reach land at least once. Compare heading distributions by latitude band on the same six-hour sampling grid. Rank candidates by equal-basin mean absolute error in landfall share, then median heading error, using the same eligible observations. Report sample sizes and paired year uncertainty. Prefer the curve when improvements are inconclusive. Flag any basin whose absolute landfall-share error increases by more than five percentage points against the curve for owner review. Hand off the recommended frozen variant, alternatives, maps and named crossing cases to 3D.
+
+<a id="atmosphere-3d"></a>
+#### 3D · Codex · Do passage, rain, floods and outlook cost agree?
+
+1. Derive entry, core, eye, rear and exit from the 3B footprint along the selected tracks. Compare with the 1.1 fixed 18-hour passage. Resolve crossings to one game tick and verify against independent sampled crossings. Check warning lead, formation, closest approach, last rain, recovery, overlaps and year wrap. No warning before formation, false eye or duplicate event. Report the fraction of direct hits lasting 12–28 hours and eyes long enough for a 4,000-tick sky fade. Do not stretch geometry to fit.
+2. Replay the 81 Gate B site-years with and without storms plus matched coastal, inland, river and decay cases. Allocate bands and tails inside the existing annual budget, resolving overlaps once. Keep the [seeded ±18% variation](tools/atmosphere/weather_2b.py). Require each known total within 1% of its seeded target, zero exact, and retain the Gate B monsoon, desert and concentration checks. Report maximum hourly and 24-hour rain, dry spells and redistribution. Compare [flood eligibility](src/Climate/StormFlood.cs), unique episodes and duration proxies against 1.1. Flag increases by region and explain extreme cases before acceptance. Actual flooded tiles and damage remain runtime questions.
+3. Time equivalent 20-year outlooks in Release on the same machine and worlds. Separate field preparation, generation, projection and cached tile lookup. Measure at least five cold starts and 30 warmed queries per variant, median, p95, allocations and retained memory. Check cache bounds across year and world changes. Report against 1.1 and the [provisional 50 ms track-only target](docs/DYNAMIC_WIND_PROPOSAL.md). Keep offline timing separate from live landing latency. Explain overruns and propose a bounded remedy before integration.
+
+<a id="gate-c"></a>
+#### Gate C · Owner decision
+
+Present paired maps, the basin scorecard, one storm seen from four sites, the timing and flood ledger, and cold/warm cost breakdown. Recommend a specific steering and sea treatment, or retain 1.1. List every failed safeguard, uncertain comparison, flood increase and cost overrun with its consequence. Require passing checks or explicit owner exceptions before advancing. Stop for the owner to accept, revise or defer. Phase 4 planning follows a fresh gate check.
 
 ### 1.1 release history
 
@@ -1540,3 +1605,9 @@ For the final version. The trial build stays as it is for T3.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` built both projects with 0 warnings/errors. First launch loaded Workshop and found no scenario (`pickle-u2ac4oki`). With the temporary T1 link, ran `python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$rimworld_exe" --profile .local/atmosphere/t2/profile --reports .local/atmosphere/t3/reports --filter atmosphere-t3-review.feature --minutes 9 --seed 5122 --scenario-seconds 420` windowed. Removed link after exit.
 - `pickle-crjvt1g5` passed 1/1 in 20.995 s, exit 0, no errors, unrelated Workshop metadata warnings skipped. 19 shots saved. Verified shot 16 at h2558+2400–2404, 5,060 perceived ticks, fade to zero and cleanup log. Save SHA-1 unchanged.
 - No deliberate failure injection or other scenarios. Prior manual checks and Phase 4–5 deferrals unchanged. Phase 3 planning remains next.
+
+**Phase 3 planning / awaiting owner approval / 27 December 2026 / Codex**
+
+- Added the [Phase 3 plan and entry audit](#atmosphere-phase-3) in §5. No open earlier work. Gates A, B and T stand.
+- Reviewed the T3 handoff diff, local reports and remote PR/check status. Checked new Markdown targets and ran `git diff --check`. Documentation only, no simulations, downloads or game runs.
+- Stop for approval. If approved, Codex begins 3A with the paired 1.1 control and input audit. ERA5 700/500 hPa downloads need separate permission.
