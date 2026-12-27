@@ -35,7 +35,9 @@
 
 ## 4. Continuous-Play Changeovers & Engine Interactions (For 4A / 4C / 4D)
 
-### Screenshot & telemetry summary (`pickle-yj22if_5`)
+### Screenshot & telemetry summary
+
+The original run was `pickle-yj22if_5`. Use the corrected `t3-16` from `.local/atmosphere/t3/reports/pickle-crjvt1g5/` (27 December 2026). The original screenshot followed the observation loop at hour 2560. Its 4,281 ticks counted only part of the perceived snow. The rerun captured the image between two matching readings, then tracked perceived weather and snow rate independently through the fade. The scenario cleanup hook ran at exit. Gate T remains passed.
 
 | Shot | Game time | Export sign / phase | HUD title | Map `cur` / `perc` | Key observation |
 |---|---|---|---|---|---|
@@ -54,14 +56,14 @@
 | `t3-13` | `12 Jug 11h+1250` | `veil` / `None` | A veil of cloud is spreading over the sky | `Clear` / `Clear` | Clear midday warm-front precursor after NW→W wind backing |
 | `t3-14` | `12 Jug 14h+1000` | `rain` / `Rain` (2.02 mm) | Steady rain | `Rain` / `Rain` (`lerp=0.25`) | Clean front arrival; daytime rain streaks faint in sky box |
 | `t3-15` | `12 Jug 22h+1500` | `rain` / `Rain` (0.85 mm) | Light rain | `Rain` / `Rain` (`lerp=0.38`) | Crisp blue rain streaks on dark night sky; feels fair after grey dusk |
-| `t3-16` | `h=2558+2400` | `rain` / `Snow` (0.18 mm) | Light snow | `SnowGentle` / `SnowGentle` (`3.4 °C`) | **Two issues:** 1 h `TransitionTo` jump + snow falling above freezing |
+| `t3-16` | `h=2558+2400–2404` | `rain` / `Snow` (0.18 mm) | Light snow | `SnowGentle` / `SnowGentle` (`3.4 °C`) | **Two issues:** 1 h `TransitionTo` jump + snow falling above freezing |
 | `t3-17` | `h=2720+1211` | `rain` / `Snow` (0.98 mm) | Gentle snow | `Fog` / `SnowGentle` (`Yielding=True`) | Yielding rule works (`Held=False`); widget lacks an override badge |
 | `t3-18` | `12 Jug 04h+1253` | `veil` / `None` | A veil of cloud is spreading over the sky | `Clear` / `Clear` (`125%` UI) | Clean layout, no overlap on 3-colonist bar; `text.Above` fits |
 | `t3-19` | `12 Jug 04h+1253` | `veil` / `None` | A veil of cloud is spreading over the sky | `Clear` / `Clear` (`150%` UI) | Clean layout, no overlap on 3-colonist bar; `text.Above` fits |
 
 ### Three runtime findings to address in Phase 4
 1. **Rain-end lag (`t3-02`, `t3-06`):** Onset (`Clear → Rain`) flips `CurWeatherPerceived` at `720` ticks (`~17` game min, `lerp=0.18`), which feels natural. Ending (`Rain → Clear`) holds `CurWeatherPerceived == Rain` for **`3,280` ticks (`1.31` game h, `lerp=0.82`)** and keeps rain falling for **`4,000` ticks (`1.60` h)**. In `t3-02` (`h=402+1500`), the HUD shows stars and *"Stars are showing through again"* (`cov=0.10`) while the map still pours (`RainRate=0.62`) and the bottom-right label reads `Rain`. Sync tapering-rain wording/sky or shorten rain-out transitions in **4C / 4D / 5A**.
-2. **1-hour spell `TransitionTo` jump (`t3-16`, `h=2558`, `0.18 mm`):** Because RimWorld's `SnowRate` and `RainRate` interpolate linearly from `lastWeather` to `curWeather`, transitioning `SnowGentle → Clear` at the end of a 2,500-tick (`1.0 h`) spell (`peakLerp=0.625`, `SnowRate=0.50`) causes `SnowRate` to **jump UP from `0.50` to `0.80`** (100% `SnowGentle`) on the first tick of `Clear`, stretching a `0.18 mm` dusting to **`4,281` ticks (`1.71` h)** of perceived `Gentle snow`. The same jump affects 1-hour rain showers (`0.625 → 1.00`). Flag for **4C / 4D**.
+2. **1-hour spell `TransitionTo` jump (`t3-16`, `h=2558`, `0.18 mm`):** Because RimWorld's `SnowRate` and `RainRate` interpolate linearly from `lastWeather` to `curWeather`, transitioning `SnowGentle → Clear` at the end of a 2,500-tick (`1.0 h`) spell (`peakLerp=0.625`, `SnowRate=0.50`) causes `SnowRate` to **jump UP from `0.50` to `0.80`** (100% `SnowGentle`) on the first tick of `Clear`, stretching a `0.18 mm` dusting to **`5,060` ticks (`2.024` h)** of perceived `Gentle snow`. Perception began at tick 6,395,720 and switched to clear at 6,400,780. Snow rate jumped from 0.4998 to 0.8000 at 6,397,500 and reached zero at 6,401,500. The same jump affects 1-hour rain showers (`0.625 → 1.00`). Flag for **4C / 4D**.
 3. **Above-freezing snow (`t3-16`, `h=2558`):** `SnowGentle` fell at **`3.4 °C` (`Outdoors 3C`)**. Auditing `.local/atmosphere/2c/fronts_v2/trial_beijing/hourly.csv` shows **`25/78` (`32%`)** of Beijing twin snow hours exceed `+1 °C` (up to **`+4.90 °C`**), because `weather_2b.QUIET` permits dry-air wet-bulb snow up to `5 °C`. In RimWorld this conflicts with vanilla `WeatherDef.temperatureRange` (`≤ 0–1 °C`) and prevents ground snow accumulation, looking like a bug to players. Align runtime rain/snow phase with RimWorld's freezing threshold (`≤ 0.5–1 °C`) in **4A / 4C**.
 
 ## 5. Phase 2 Items Judged in Play (`10:00–14:00` Starts & Night Fronts)
@@ -75,7 +77,7 @@
 - **Live large fire:** Passed (`fireDanger=120.0`, `Yielding=True`, `Held=False`; `0` weather changes and `pinnedToAgePlusHour=0` over 2,000 continuous ticks, `curWeatherDuration` held at `49,173`; resumed `Clear` cleanly when cleared). Note: on desert sand, the test held `fireDanger = 120f` via `FieldRef` (matching `StormScheduleSteps.HoldFire`) after confirming raw spawned fires burn out below `90` on zero-flammability sand.
 - **UI scales (`t3-18` at `125%`, `t3-19` at `150%`):** Zero overlap with the 3-colonist bar, Learning Helper, or right-hand alerts, and `text.Above` fits without clipping. Note for **5A**: the fixed `y=112f` position would collide with row 2 of a 15+ colonist bar at 1080p / 125–150%, reinforcing the owner's 5A plan (smaller, movable, top-right/bar-aware).
 - **Tooltips & drag reset:** Logged tooltip text (`veil`, `rain`, `snow`) is coherent and consistent. `AtmosphereTrialHud.ResetDrag()` cleared `grabbed`.
-- **Tick cost (5,000 warmed ticks at `h=413`):** Trial ON `250.98 ms` (`50.2 µs/tick`) vs OFF `235.76 ms` (`47.2 µs/tick`), delta `+15.23 ms` (`+3.0 µs/tick`, `+6.5%` on a nearly empty 3-colonist desert map). Direct `TrialReplay.At` took `0.70 ms` for 100k calls (`6.97 ns/call`). Cache hourly weather/wind state per hour or every 60 ticks in **4A** so **6D** stays well under `< 1%`.
+- **Tick cost (5,000 warmed ticks at `h=413`):** Trial ON `250.98 ms` (`50.2 µs/tick`) vs OFF `235.76 ms` (`47.2 µs/tick`), delta `+15.23 ms` (`+3.0 µs/tick`, `+6.5%` on a nearly empty 3-colonist desert map). Direct `TrialReplay.At` took `0.70 ms` for 100k calls (`6.97 ns/call`). The corrected run measured +1.4% (49.9 vs 49.2 µs/tick). These single samples vary too much to establish release performance. Cache hourly weather/wind state per hour or every 60 ticks in **4A** so **6D** stays well under `< 1%`.
 - **Still manual-only (not automated):** Interactive mouse drag feel, live hover-tooltip feel, multi-day continuous human play, and other monitor aspect ratios.
 
 ## 7. Gate T Recommendation

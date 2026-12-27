@@ -1,4 +1,5 @@
 Feature: T3 readability and continuous-play review on the Beijing twin
+  @atmosphere-t3
   Scenario: Observe real weather changeovers, yielding rules, UI scales, and tick cost
     Given I load the saved Beijing twin colony and start the trial
     When I observe the 2 Jugust landing ramp
@@ -33,6 +34,7 @@ Feature: T3 readability and continuous-play review on the Beijing twin
     And I take a screenshot "t3-15-12jug-night-rain"
     When I observe the one-hour snow spell at hour 2558
     And I take a screenshot "t3-16-one-hour-snow"
+    Then I track the snow until the fade completes
     When I trigger forced fog during snow at hour 2720
     And I take a screenshot "t3-17-forced-fog"
     Then ending forced fog resumes snow
