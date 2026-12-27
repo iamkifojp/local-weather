@@ -164,7 +164,9 @@ def calibrate(worlds, winds, w, d):
     return median(speeds), median(speeds)/median(model)
 
 
-def integrate(birth, wind, surface, w, d, pace, multiplier, dt, *, correction=None, unrestricted=False):
+def integrate(birth, wind, surface, w, d, pace, multiplier, dt, *, correction=None, unrestricted=False, band=None):
+    if band is not None and correction is not None:
+        raise ValueError("Choose a dedicated band or a fixed-blend correction")
     x, y, start = birth
     offset = round(x/15)*HOUR
     noon = ((start//DAY-7)*DAY+DAY//2+offset)//DAY*DAY+DAY//2-offset
@@ -172,8 +174,13 @@ def integrate(birth, wind, surface, w, d, pace, multiplier, dt, *, correction=No
     old, power, rows = None, .18, []
     for h in range(0, 337, dt):
         tick = start+h*HOUR
-        flow = wind(x, y, tick)
-        target = steering(flow, y, w, d)
+        if band is None:
+            flow = wind(x, y, tick)
+            target = steering(flow, y, w, d)
+        else:
+            flow, (east, north) = band.sample(x, y, tick)
+            du, dv = drift(y, d)
+            target = east+du, north+dv
         if correction is not None:
             delta = correction(flow, x, y, tick, w)
             target = target[0]+delta[0], target[1]+delta[1]
@@ -185,6 +192,8 @@ def integrate(birth, wind, surface, w, d, pace, multiplier, dt, *, correction=No
         rows.append(dict(tick=tick, lon=x, lat=y, belt=belt, u=u, v=v, low_u=flow[0], low_v=flow[1],
                          high_u=flow[2], high_v=flow[3], du=du, dv=dv, strength=strength,
                          land=land, sea=sea, reason=reason))
+        if band is not None:
+            rows[-1].update(band_u=east, band_v=north, **band.weights(y))
         if unrestricted:
             rows[-1].update(target_u=target[0], target_v=target[1])
         elif reason:

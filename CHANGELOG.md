@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 27 December 2026 · [Typhoon-only band](docs/atmosphere/3a-band.md) now blends east–west and north–south steering separately in offline trials. Zero equator crossings, pooled variety passed in all three worlds. NW Pacific typhoon motion improved but combined error rose versus the previous latitude trial. Same-source coverage remains limited. Gameplay unchanged.
+
 - 27 December 2026 · [Latitude-dependent typhoon steering](docs/atmosphere/3a-latitude.md) eliminated crossings at both speeds. Mean motion improved across six basins, but NW Pacific typhoons moved too little westward and 11-dev failed turn variety. Offline trial only. Gameplay unchanged.
 
 - 27 December 2026 · [3A-2 steering revision](docs/atmosphere/3a-steering-revision.md) removed 79 shared observations from the outer sample and traced storms past their normal end to audit crossings. Two storms crossed while active in all 36 configurations. Baseline and reverse replay matched. Offline only. Paused for owner review.

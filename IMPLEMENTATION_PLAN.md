@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), 3A-2 independent band components approved, intensity retained in 3B.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), 3A-2 component trial passed pooled variety and movement, owner review pending. Intensity stays in 3B.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -900,7 +900,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Active · 27 December 2026.** Owner authorized [one component trial](docs/atmosphere/3a-band.md) with variety open. Scope limited to offline 3A-2 tools, evidence and handoff. [Latitude comparison](docs/atmosphere/3a-latitude.md) had zero unrestricted crossings but failed turn variety on 11-dev at both speeds. [Earlier steering revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
+**Owner review pending · 27 December 2026.** [Independent component band, scores and charts](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1838,3 +1838,9 @@ For the final version. The trial build stays as it is for T3.
 - [Command, evidence and next decision](docs/atmosphere/3a-latitude.md). Zero crossings at both speeds through unrestricted tails. Improved overall IBTrACS motion but underestimated westward motion for NW Pacific typhoons.
 - 11-dev turned 7/100 physical and 7/91 matched. Replay and fixed-control checks passed. No game, ocean, interaction or 3B work.
 - Owner reaffirmed one shared typhoon-only 600 hPa band throughout every path. Await decision on the east/west component trial before further tuning.
+
+**3A-2 independent components / awaiting owner review / 27 December 2026 / Codex**
+
+- Gate clear through 3A-1. Reviewed ef31b86..8d56d7e. Owner approved this trial with variety open. Registered separately in 123346c.
+- [Commands, IBTrACS comparison and charts](docs/atmosphere/3a-band.md). Shared band passed movement and pooled variety in all worlds at both speeds. NW typhoons improved, combined error rose relative to latitude. No runtime or game changes.
+- Open 20-storm same-source comparison. Busiest sources had 6, 6 and 4 births. Review the physical-speed charts and decide on coverage before proceeding. No ocean, spacing, meetings or 3B work in this trial.
