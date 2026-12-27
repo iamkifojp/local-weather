@@ -1939,3 +1939,9 @@ For the final version. The trial build stays as it is for T3.
 - Owner allowed several wobble strengths and wants more variation. [The approved round](#atmosphere-3a-2-limited) now compares 1, 1.5 and 2 times the current strength. This replaces the fixed strength in the entry above. Seeding is unchanged.
 - The 6° ceiling becomes a reported figure. The 4° minimum and movement safeguards stay.
 - Plan text only. Checked `git diff --check`. No trial has run.
+
+**3A-2 / limited systems active / 27 December 2026 / Codex**
+
+- Reviewed 0957e8d..40dc7f1 and prior review. Earlier gate clear, no open PRs or listed Actions runs. Existing deferrals stand.
+- [Registration](docs/atmosphere/3a-limited.md). Scope limited_3a2.py, shared evidence helpers, 3a2/limited, report, plan and changelog.
+- One offline round only. Stop for owner review.
