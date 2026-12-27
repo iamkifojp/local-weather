@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [Phase 3 plan](#atmosphere-phase-3) ready for Codex to start 3A-1.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 scored](docs/atmosphere/3a-steering.md), awaiting owner decision before 3A-2.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -791,7 +791,7 @@ Compare ten-day impressions with three-year seasonal averages and the [regional 
 <a id="atmosphere-phase-3"></a>
 ### Phase 3 · Tropical systems from formation through rainfall
 
-**Revised 27 December 2026 · Claude Code, after owner direction. Codex begins 3A-1 when the owner starts that session.** All numerical limits below are proposed trial criteria. No Phase 3 results exist yet.
+**Revised 27 December 2026 · Claude Code, after owner direction. Codex begins 3A-1 when the owner starts that session.** All numerical limits below are proposed trial criteria. See [3A-1 results](docs/atmosphere/3a-steering.md#decision--27-december-2026).
 
 **Owner direction · 27 December 2026.** Storms choose their own tracks. In 1.1 players can plainly see that every typhoon follows the same path. The bend must come from the storm drifting poleward out of the trade winds (blowing from the east) and into the midlatitude westerlies (blowing from the west). Test different steering weights, especially for mature storms, and look for other factors that may correct the regional steering errors. This replaces the earlier approval of a 1.1 curve bent by a limited amount.
 
@@ -841,6 +841,8 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 
 <a id="atmosphere-3a"></a>
 #### 3A-1 · Codex · What should steer a storm?
+
+**Scored · 27 December 2026 · awaiting owner.** [Registration, scorecards and maps](docs/atmosphere/3a-steering.md). Recommend fixed 3/8, 1/4 and 5/12. Regional misses remain. Stop before tracks.
 
 **1.1 reference.** Port the spacing, meeting, depth, open-sea and formation-rate rules from the private calendar in [TileTyphoons](src/Game/TileTyphoons.cs) into the offline harness, calling the unchanged [TyphoonSchedule](src/Climate/TyphoonSchedule.cs). The old `.local/11g-typhoon/replay` is a starting point and lacks those rules. Check any Python copy against the C# harness on the same inputs with exact IDs, stages and ticks and continuous values within 1e-6. The saved exports are rounded, so do not claim parity with a live game. Record 1.1 travel speeds by latitude and the spread of its tracks.
 
@@ -1767,3 +1769,10 @@ For the final version. The trial build stays as it is for T3.
 - A read-only check against saved 700 hPa wind found that most error comes from our winds, not the missing layer. Results are disclosed in 3A-1. No model, runtime or game checks.
 - The owner then approved the ERA5 download and defined the [band](#typhoon-band) by its purpose: drive typhoons realistically, even if it does not resemble real 600 hPa wind. Storm motion now decides, ERA5 only explains misses, and 3A-2 tests typhoon-only subtropical highs.
 - Next: Codex, fresh session, 3A-1. The owner starting that session is the approval to begin. Stop after the scorecards.
+
+**3A-1 / scored, awaiting owner / 27 December 2026 / Codex**
+
+- Gate clear through 4e9ba69. Reviewed the steering revision, unchanged 1.1 schedule, frozen inputs, Gate B and T evidence. No open GitHub issues or PRs. Local commits have no remote CI. Status-only items above stand.
+- Added tools/atmosphere/reference_3a and run_3a.py. [Commands, checks, interpolation fix and outputs](docs/atmosphere/3a-steering.md). .NET 10 Release clean, cold reverse and seam checks passed. 425 births and 40,745 observed pairs. No gameplay or live parity checks.
+- Fixed 3/8 led at 2.15/2.27 m/s even/odd. Keep 1/4 and 5/12 alongside it. Atlantic speed and Pacific and Indian headings need work. No retuning.
+- Stop for owner. If approved, fresh Codex session reviews this diff and registers 3A-2 before track code.

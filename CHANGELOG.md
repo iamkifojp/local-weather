@@ -10,6 +10,8 @@
 
 ## Unreleased · Offline research
 
+- 27 December 2026 · Added the [3A-1 offline typhoon reference, motion scores and maps](docs/atmosphere/3a-steering.md). Fixed 3/8 led on both year splits. .NET 10 Release built cleanly, reverse rebuild and longitude checks passed. No runtime changes. Owner review precedes track experiments.
+
 - 27 December 2026 · Restored the original `fronts` cloud replay and pre-CLEAN array fallback. Verified layer selection on synthetic inputs without rescoring Gate B.
 
 - 27 December 2026 · Completed Gate B revision [`fronts_v2`](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5): longer cold fronts with poleward occlusion, variable front strength (with unattenuated upper/mid cirrus), grazing-low `cf < wf` air-jump fix, ±18% seeded year-to-year rainfall variation, London benchmark, and Beijing-twin (`11-dev-earth30`, `tile 314338`) previews. Every registered mark passed (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks, `52/52` paired arrivals, `0` cold-front reversals, `21/21` unit tests). Offline only.
