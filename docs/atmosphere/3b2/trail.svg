@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="420" viewBox="0 0 1260 420">
+<rect width="100%" height="100%" fill="#faf9f4"/>
+<style>text{font:13px Helvetica,Arial,sans-serif;fill:#173e4c}</style>
+<text x="28" y="32" style="font-size:21px;font-weight:bold">3B-2 Storm Trail: Recovery Curves &amp; Wake Strength Loss</text>
+<text x="65" y="70" style="font-weight:bold">Normalized recovery over 24-day look-back</text>
+<rect x="65" y="80" width="520" height="260" fill="#ffffff" stroke="#ccd"/>
+<line x1="65" y1="340.0" x2="585" y2="340.0" stroke="#eef"/>
+<text x="57" y="345.0" text-anchor="end">0%</text>
+<line x1="65" y1="275.0" x2="585" y2="275.0" stroke="#eef"/>
+<text x="57" y="280.0" text-anchor="end">25%</text>
+<line x1="65" y1="210.0" x2="585" y2="210.0" stroke="#eef"/>
+<text x="57" y="215.0" text-anchor="end">50%</text>
+<line x1="65" y1="145.0" x2="585" y2="145.0" stroke="#eef"/>
+<text x="57" y="150.0" text-anchor="end">75%</text>
+<line x1="65" y1="80.0" x2="585" y2="80.0" stroke="#eef"/>
+<text x="57" y="85.0" text-anchor="end">100%</text>
+<text x="65.0" y="358" text-anchor="middle">0d</text>
+<text x="195.0" y="358" text-anchor="middle">6d</text>
+<text x="325.0" y="358" text-anchor="middle">12d</text>
+<text x="455.0" y="358" text-anchor="middle">18d</text>
+<text x="585.0" y="358" text-anchor="middle">24d</text>
+<polyline points="65.0,80.0 75.8,95.8 86.7,110.6 97.5,124.5 108.3,137.5 119.2,149.8 130.0,161.3 140.8,172.1 151.7,182.3 162.5,191.9 173.3,200.8 184.2,209.3 195.0,217.2 205.8,224.6 216.7,231.6 227.5,238.2 238.3,244.4 249.2,250.1 260.0,255.6 270.8,260.7 281.7,265.5 292.5,270.0 303.3,274.3 314.2,278.2 325.0,282.0 335.8,285.5 346.7,288.8 357.5,291.9 368.3,294.8 379.2,297.6 390.0,300.1 400.8,302.5 411.7,304.8 422.5,306.9 433.3,308.9 444.2,310.8 455.0,312.6 465.8,314.3 476.7,315.8 487.5,317.3 498.3,318.7 509.2,320.0 520.0,321.2 530.8,322.3 541.7,323.4 552.5,324.4 563.3,325.3 574.2,326.2 585.0,327.1" fill="none" stroke="#0b7285" stroke-width="2.4"/>
+<line x1="65" y1="378" x2="85" y2="378" stroke="#0b7285" stroke-width="3"/>
+<text x="91" y="382">Sea cooling (τ=8.0 d)</text>
+<polyline points="65.0,80.0 75.8,127.1 86.7,165.7 97.5,197.3 108.3,223.2 119.2,244.4 130.0,261.7 140.8,275.9 151.7,287.5 162.5,297.0 173.3,304.8 184.2,311.2 195.0,316.4 205.8,320.7 216.7,324.2 227.5,327.1 238.3,329.4 249.2,331.3 260.0,332.9 270.8,334.2 281.7,335.2 292.5,336.1 303.3,336.8 314.2,337.4 325.0,337.9 335.8,338.2 346.7,338.6 357.5,338.8 368.3,339.0 379.2,339.2 390.0,339.4 400.8,339.5 411.7,339.6 422.5,339.6 433.3,339.7 444.2,339.8 455.0,339.8 465.8,339.8 476.7,339.9 487.5,339.9 498.3,339.9 509.2,339.9 520.0,339.9 530.8,340.0 541.7,340.0 552.5,340.0 563.3,340.0 574.2,340.0 585.0,340.0" fill="none" stroke="#d9480f" stroke-width="2.4"/>
+<line x1="65" y1="396" x2="85" y2="396" stroke="#d9480f" stroke-width="3"/>
+<text x="91" y="400">Air drying (τ=2.5 d)</text>
+<text x="680" y="70" style="font-weight:bold">Wake-crossing mean ΔV_max (m/s) &amp; prevented births</text>
+<rect x="680" y="80" width="520" height="260" fill="#ffffff" stroke="#ccd"/>
+<rect x="725" y="340.0" width="72" height="0.0" fill="#868e96"/>
+<text x="761" y="334.0" text-anchor="middle">0.00</text>
+<text x="761" y="358" text-anchor="middle">none</text>
+<text x="761" y="376" text-anchor="middle">prev=0</text>
+<rect x="840" y="178.4" width="72" height="161.6" fill="#0b7285"/>
+<text x="876" y="172.4" text-anchor="middle">-0.78</text>
+<text x="876" y="358" text-anchor="middle">sea_only</text>
+<text x="876" y="376" text-anchor="middle">prev=1</text>
+<rect x="955" y="325.2" width="72" height="14.8" fill="#d9480f"/>
+<text x="991" y="319.2" text-anchor="middle">-0.07</text>
+<text x="991" y="358" text-anchor="middle">moisture_only</text>
+<text x="991" y="376" text-anchor="middle">prev=0</text>
+<rect x="1070" y="169.3" width="72" height="170.7" fill="#5f3dc4"/>
+<text x="1106" y="163.3" text-anchor="middle">-0.82</text>
+<text x="1106" y="358" text-anchor="middle">both</text>
+<text x="1106" y="376" text-anchor="middle">prev=3</text>
+</svg>

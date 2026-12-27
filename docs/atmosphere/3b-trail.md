@@ -59,3 +59,41 @@ Arms: `none` (control), `sea_only`, `moisture_only`, `both`.
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m unittest -v tools.atmosphere.test_3b2
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.run_3b2
 ```
+
+## Results · 28 December 2026
+
+**Scored once (`45.6 s`) — every check passed.** `10/10` input SHA-256 hashes matched, `5/5` pure unit tests in [test_3b2.py](../../tools/atmosphere/test_3b2.py) passed, `none` reproduced 3B-1 exactly (`0.0` diff), bounded `24-day` year-boundary look-back reproduced the continuous year `-1..2` run exactly (`0.0` diff), and [trail.svg](3b2/trail.svg) parsed cleanly as XML (*no SVG rasterizer installed in sandbox*).
+
+### Test A · Matched settled paths (`n = 349`, years 0–2)
+
+From [summary.csv](3b2/summary.csv) and [worlds.csv](3b2/worlds.csv).
+
+| Arm | Kept | Prevented | Wake crossers | Overall `ΔV_max` (m/s) | Wake-crosser `ΔV_max` (m/s) | Max loss `ΔV_max` (m/s) | Wake-crosser `ΔP` (hPa) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `none` | 349 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.00 |
+| `sea_only` | 348 | 1 | 108 | −0.25 | −0.78 | −7.17 | −0.91 |
+| `moisture_only` | 349 | 0 | 109 | −0.02 | −0.07 | −1.22 | −0.09 |
+| `both` | 346 | 3 | 106 | −0.26 | −0.82 | −8.09 | −0.97 |
+
+- **Cold sea wake dominates** (`−0.78 m/s` mean on crossers, up to `−7.17 m/s` on a single storm). Separate air drying adds a smaller, faster-recovering suppression (`−0.07 m/s` mean, up to `−1.22 m/s`).
+- **Birth gaps ([gaps.csv](3b2/gaps.csv)):** minimum gap stayed **`1.70 days`** (`11-dev`) and **`3.15 days`** (`11-dev-earth30` / `11-dev-earth40`) — storms can still follow closely and are never forbidden. In `11-dev` under `both`, median gap shifted from `34.7 → 36.4 days` (`≤ 5°`) and `39.8 → 40.0 days` (same tile).
+- **Bounded look-back cost ([cost.csv](3b2/cost.csv)):** `24-day` look-back ran **`4.7×` faster** than unbounded scanning (`287.5 µs` vs `1,339.9 µs` per query; `100.3 ms` vs `467.6 ms` across 349 queries), with `0.0` difference at the year boundary.
+
+### Test B · Coupled-steering sanity check on `both` (world seed settled calendar)
+
+From [coupled.csv](3b2/coupled.csv). **Passed `3/3` worlds:**
+
+| World | Prevented (pre-spacing) | Settled `n` | Crossings | Safeguard flags | Peak speed (m/s) | 5-day `n` | Turn share | Belt spread | Variety |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `11-dev` | 12 | 113 | 0 | 0 | 9.71 | 29 | 55.2% | 11.38° | True |
+| `11-dev-earth30` | 6 | 122 | 0 | 0 | 11.64 | 39 | 48.7% | 9.11° | True |
+| `11-dev-earth40` | 6 | 119 | 0 | 0 | 11.23 | 35 | 57.1% | 8.10° | True |
+
+### Recommendation
+
+Carry **`both`** (with bounded `24-day` look-back) into **3C · Claude Code** alongside `none` as the clean control — it produces physically sensible cold-wake damping (up to `−8.1 m/s` on back-to-back tracks, `4.7×` cheaper look-back, exact year-boundary parity) without breaking any steering safeguard or forbidding close pairs.
+
+### Published figures & tables
+
+- Figure: [trail.svg](3b2/trail.svg)
+- Tables: [summary.csv](3b2/summary.csv) · [worlds.csv](3b2/worlds.csv) · [gaps.csv](3b2/gaps.csv) · [coupled.csv](3b2/coupled.csv) · [cost.csv](3b2/cost.csv)

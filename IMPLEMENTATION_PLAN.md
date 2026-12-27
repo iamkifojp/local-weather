@@ -1059,7 +1059,7 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 <a id="atmosphere-3b"></a>
 #### 3B · Antigravity · How do size and intensity evolve separately?
 
-**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result. **3B-1 accepted (28 December 2026)** with the 4 minor `11-dev` fixed-seed flags recorded ([results](docs/atmosphere/3b-structure.md#results--28-december-2026)). **3B-2 (storm trail) registered:** [3b-trail.md](docs/atmosphere/3b-trail.md).
+**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result. **3B complete (28 December 2026):** **3B-1 accepted** ([results](docs/atmosphere/3b-structure.md#results--28-december-2026)), **3B-2 (storm trail) passed every check** ([results](docs/atmosphere/3b-trail.md#results--28-december-2026)). Ready for owner decision on carrying `both` into **3C · Claude Code**.
 
 **Carried in from 3A-2.**
 
@@ -2161,3 +2161,9 @@ For the final version. The trial build stays as it is for T3.
 - Owner accepted 3B-1 as-is (4 minor `11-dev` fixed-seed flags carried on record) and authorized **3B-2 (storm trail)**.
 - Pre-registered [3b-trail.md](docs/atmosphere/3b-trail.md) with `trail_3b2.py`, `test_3b2.py`, and `run_3b2.py` before scoring: bounded `24-day` (`576 h`) look-back, `τ_sea = 8.0 d`, `τ_moist = 2.5 d`, no double-counting, non-forbidding birth suppression, and matched-path + coupled-steering checks.
 - Next: run `run_3b2.py` once and record results. Offline only, `main` is unpushed.
+
+**3B-2 / complete, 3B ready for 3C (Claude Code) / 28 December 2026 / Antigravity**
+- Scored `run_3b2.py` once (`45.6 s`): `5/5` pure unit tests, `10/10` hashes, `none` exact (`0.0`), bounded `24-day` year-boundary parity exact (`0.0`), `4.7×` faster look-back (`287.5 µs` vs `1,339.9 µs`/query), and `trail.svg` XML-valid.
+- On `349` matched settled storms, `both` prevented `3` births (`sea_only`: `1`, `moisture_only`: `0`), weakened `106` wake crossers by `−0.82 m/s` mean (max `−8.09 m/s`, `−0.97 hPa`), and kept close pairs (`min 1.70 d` / `3.15 d`).
+- Coupled-steering check on `both` passed `3/3` worlds (`0` crossings, `0` safeguards, max `11.64 m/s`, spread `8.10–11.38°`). [Full results](docs/atmosphere/3b-trail.md#results--28-december-2026).
+- **3B complete.** Owner decides whether to carry `both` (recommended, beside `none` control) into **3C · Claude Code** (plus keep an eye on birth shear once the world value checker eases tropical `dT/dlat`). Offline only, `main` is unpushed.
