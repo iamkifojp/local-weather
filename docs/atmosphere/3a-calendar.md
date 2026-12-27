@@ -97,7 +97,7 @@ Net movement from birth, in degrees of longitude, east positive:
 
 - **It is the wind field, not where 1.1 starts storms.** Averaged over all ocean at 5–20° by world, hemisphere and season, the lower wind runs from −3.8 to +2.1 m/s and the upper from +2.0 to +16.8. Birthplaces in the well-sampled seasons look much the same. The northern lower wind even averages eastward around day 20, when many northern storms form.
 - **What this means.** The Earth scores cannot show this error. Generated worlds are not Earth and need not match its shares. Real basins also differ, from 46% west at 48 h in the South Pacific to 96% in the NE Pacific. Still, the plan's first bend fixture expects a storm born in the trades to move west first. Dividing the upper wind by 1.36 would still leave 42% moving east at birth, by arithmetic on the saved winds. The weak lower wind matters as well.
-- **Suggested next step.** One read-only look at why tropical winds on generated worlds differ this much from the Earth input, starting with the lower wind at 10–20° and the seasons when storms form. Then the owner chooses a correction. No refit was tried here.
+- **Suggested next step.** One read-only look at why tropical winds on generated worlds differ this much from the Earth input, starting with the lower wind at 10–20° and the seasons when storms form. Then the owner chooses a correction. No refit was tried here. **Done, 28 December 2026:** [the cause is Planetsmith's steeper tropical temperature](3a-tropics.md).
 
 ### Smaller points
 

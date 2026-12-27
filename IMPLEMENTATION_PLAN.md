@@ -900,7 +900,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Offline checks passed · 28 December 2026.** [Calendar, ocean, movement and maps](docs/atmosphere/3a-calendar.md#results--28-december-2026). UV + 2C kept 378 births and ended 22 in meetings. All three worlds passed pooled turns. Owner review of the three map pages remains before 3B. [Claude review](docs/atmosphere/3a-calendar.md#claude-review): no code defect, but 133 of 281 five-day storms move east from birth and never west. The owner decides on that before 3B.
+**Offline checks passed · 28 December 2026.** [Calendar, ocean, movement and maps](docs/atmosphere/3a-calendar.md#results--28-december-2026). UV + 2C kept 378 births and ended 22 in meetings. All three worlds passed pooled turns. Owner review of the three map pages remains before 3B. [Claude review](docs/atmosphere/3a-calendar.md#claude-review): no code defect, but 133 of 281 five-day storms move east from birth and never west. The [wind check](docs/atmosphere/3a-tropics.md) traces it to Planetsmith's steeper tropical temperature. The owner decides on a correction before 3B.
 
 **Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial run once](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. Only 4–6 births were available then. The [calendar comparison](docs/atmosphere/3a-calendar.md) now supplies 20 per world. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
@@ -2037,3 +2037,10 @@ For the final version. The trial build stays as it is for T3.
 - Open for the owner: 133 of 281 five-day storms never move west, and the variety mark counts them as "never turns". Cause is weak lower and strong upper wind across the tropical oceans of generated worlds, which Earth scores cannot show. 1.1's choice of birthplaces is not the cause. Suggested a read-only wind diagnosis before 3B.
 - For 3B: 2C water is 1.7–1.9°C colder than 1.1's at birth. Use one source for formation and growth.
 - Added `review_calendar_3a2.py` (saved rows only). Scratch copies re-ran the scoring, fixtures, time steps and 1.1 spacing. No refit, game or regression checks. 3B stays closed. `main` is unpushed.
+
+**3A-2 / tropical wind check, awaiting owner / 28 December 2026 / Claude Code**
+
+- Owner approved a read-only check. [Findings](docs/atmosphere/3a-tropics.md). Generated worlds cool 6°C from the equator to 15–20°, Earth about 1°C. The model turns that slope into eastward wind.
+- Giving the worlds Earth's temperature by latitude cuts storms first steered east from 55% to 14%. Too-strong trades on the Earth input and too-weak trades on generated worlds are both real.
+- Proposed, not approved: one trial that reduces the tropical temperature slope inside the typhoon band only, sized from observed air temperature. Recheck whether UV is still needed.
+- Added `diagnose_tropics_3a.py`. No tracks, tuning, game or regression checks. 3B stays closed. `main` is unpushed.
