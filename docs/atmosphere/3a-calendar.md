@@ -86,7 +86,7 @@ Net movement from birth, in degrees of longitude, east positive:
 | UV + 2C | 40% | +1.2 | 25% | +5.5 |
 | Real storms first recorded at 5–20° | 81% | −4.6 | 81% | −11.4 |
 
-- **Not caused by this round.** On the same fixed births, W1 and UV are alike at 48 h, 41% and 40% west. The [latitude trial](3a-latitude.md) saw eastward births in 11-dev. The [band trial](3a-band.md) registered a count of eastward starts, but its report does not give one. My earlier reviews missed it too.
+- **Not caused by this round.** On the same fixed births, W1 and UV are alike at 48 h, 41% and 40% west. The [latitude trial](3a-latitude.md) saw eastward births in 11-dev. The [band trial](3a-band.md) registered a count of eastward starts, but its report does not give one, and the earlier Claude reviews did not raise it.
 - **The worlds' winds cause it.** The same band and drift send 95–98% of real storm positions west when fed the Earth input. At the generated birthplaces the westward lower wind is much weaker and the eastward upper wind much stronger:
 
 | Latitude | Worlds, lower / upper | Moving east at birth | Earth input, lower / upper | Moving east | Real storms moving east |
@@ -95,16 +95,19 @@ Net movement from birth, in degrees of longitude, east positive:
 | 10–15° | −1.0 / +9.7 | 55% | −4.3 / +1.9 | 4% | 18% |
 | 15–20° | −1.2 / +13.3 | 73% | −3.9 / +4.8 | 5% | 23% |
 
-- **What this means.** The Earth scores cannot show this error. Generated worlds are not Earth and need not match its shares, but the plan's first bend fixture expects a storm born in the trades to move west first. Dividing the upper wind by 1.36 would still leave 42% moving east at birth, by arithmetic on the saved winds. The weak lower wind matters as well.
+- **It is the wind field, not where 1.1 starts storms.** Averaged over all ocean at 5–20° by world, hemisphere and season, the lower wind runs from −3.8 to +2.1 m/s and the upper from +2.0 to +16.8. Birthplaces in the well-sampled seasons look much the same. The northern lower wind even averages eastward around day 20, when many northern storms form.
+- **What this means.** The Earth scores cannot show this error. Generated worlds are not Earth and need not match its shares. Real basins also differ, from 46% west at 48 h in the South Pacific to 96% in the NE Pacific. Still, the plan's first bend fixture expects a storm born in the trades to move west first. Dividing the upper wind by 1.36 would still leave 42% moving east at birth, by arithmetic on the saved winds. The weak lower wind matters as well.
 - **Suggested next step.** One read-only look at why tropical winds on generated worlds differ this much from the Earth input, starting with the lower wind at 10–20° and the seasons when storms form. Then the owner chooses a correction. No refit was tried here.
 
 ### Smaller points
 
-- **2C water is colder from birth.** It averages 1.7–1.9°C below the seasonal water at the birth position, about half of it from the 2C sea anomaly. That puts 70 of 425 births below the 26°C that 1.1 needs to form a storm. The gap reaches 5–6°C by day 13. The shorter lives reported above therefore come partly from a difference between the two water sources. 3B should choose one for both formation and growth.
+- **2C water is colder from birth.** It averages 1.7–1.9°C below the seasonal water at the birth position, about half of it from the 2C sea anomaly. That puts 70 of 425 births below the 26°C that 1.1 needs to form a storm. The seasonal water puts 5 there. The gap averages 4.8–5.9°C by day 13. The shorter lives reported above therefore come partly from a difference between the two water sources. 3B should choose one for both formation and growth.
 - **Short crossings.** Strength change after them averaged slightly negative on Earth40 (−0.013 seasonal, −0.001 2C). "Positive in every world" holds for all returns to water together, not for the 85 short ones.
 - **Same-source maps.** The chosen birthplaces sit close to land. Only 0, 4 and 1 of the 20 storms last five days, so the top panels show the first few days well and later variety hardly at all. The selection followed the registration.
 
 ### Confirmed
+
+The first three checks used scratch copies, so the command above does not repeat them.
 
 - A fresh run into a scratch folder matched all 12 published files and the saved decisions, audit and flags byte for byte. The raw schedule regenerated to its pinned hash. No registered text changed after scoring.
 - The Python spacing and meeting rules, given 1.1's own tracks, matched the 1.1 code on all 778 rolls from years −1 to 2.

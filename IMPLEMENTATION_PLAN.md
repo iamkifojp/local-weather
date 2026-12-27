@@ -2034,6 +2034,6 @@ For the final version. The trial build stays as it is for T3.
 **3A-2 / calendar reviewed, owner decision on eastward storms / 28 December 2026 / Claude Code**
 
 - [Review](docs/atmosphere/3a-calendar.md#claude-review) of `447559a..c321d69`. Every registered check passes and reproduces. No code defect.
-- Open for the owner: 133 of 281 five-day storms never move west, and the variety mark counts them as "never turns". Cause is weak lower and strong upper tropical wind on generated worlds, which Earth scores cannot show. Suggested a read-only wind diagnosis before 3B.
+- Open for the owner: 133 of 281 five-day storms never move west, and the variety mark counts them as "never turns". Cause is weak lower and strong upper wind across the tropical oceans of generated worlds, which Earth scores cannot show. 1.1's choice of birthplaces is not the cause. Suggested a read-only wind diagnosis before 3B.
 - For 3B: 2C water is 1.7–1.9°C colder than 1.1's at birth. Use one source for formation and growth.
 - Added `review_calendar_3a2.py` (saved rows only). Scratch copies re-ran the scoring, fixtures, time steps and 1.1 spacing. No refit, game or regression checks. 3B stays closed. `main` is unpushed.

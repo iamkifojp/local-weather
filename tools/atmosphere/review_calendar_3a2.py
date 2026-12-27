@@ -31,7 +31,7 @@ def early(label, tracks):
 
 
 def observed():
-    fixes = defaultdict(dict)
+    fixes, basins = defaultdict(dict), {}
     with open(IBTRACS) as f:
         rows = csv.DictReader(f)
         next(rows)
@@ -39,14 +39,29 @@ def observed():
             time = r['ISO_TIME']
             if r['TRACK_TYPE'].strip().lower() == 'main' and time[14:] == '00:00' and int(time[11:13]) % 6 == 0:
                 fixes[r['SID']][datetime.fromisoformat(time)] = float(r['LON']), float(r['LAT'])
-    for p in fixes.values():
+                basins.setdefault(r['SID'], r['BASIN'])
+    for sid, p in fixes.items():
         start = min(p)
         if 5 <= abs(p[start][1]) < 20:
             track = []
             while start in p:
                 track.append(p[start][0])
                 start += timedelta(hours=6)
-            yield track
+            yield basins[sid], track
+
+
+def field(name, grid, births):
+    """Ocean mean eastward wind at 5-20 degrees beside the same season's birthplaces, UV not applied."""
+    with np.load(a.OUT/'tracks'/(name+'.npz')) as data:
+        low, high, lat, lon = data['lo'][:, 0], data['hi'][:, 0], data['lat'], data['lon']
+    assert np.allclose(lat, grid.lat_centers) and np.allclose(lon, grid.lon_centers)
+    area = np.cos(np.radians(lat))[:, None]*(grid.ocean_frac > .5)
+    for sign, hemi in ((1, 'N'), (-1, 'S')):
+        mask = area*((lat*sign >= 5) & (lat*sign < 20))[:, None]
+        for k, day in enumerate(ocean.w.fronts.SAMPLE_DAYS):
+            b = np.array([q[1:] for q in births if q[0] == sign and int(q[3]//15) == k])
+            at = f'births n={len(b)} lower {b[:,0].mean():+.1f} upper {b[:,1].mean():+.1f}' if len(b) else 'no births'
+            print(f'  {hemi} day {day:.0f} ocean lower {(low[k]*mask).sum()/mask.sum():+.1f} upper {(high[k]*mask).sum()/mask.sum():+.1f} | {at}')
 
 
 def main():
@@ -92,14 +107,22 @@ def main():
                         lo, hi, f = ocean.w.fronts._cyclic_bracket(int(r['tick'])/t.DAY)
                         seas[world, 'birth'].append((x, y, (1-f)*warm[lo][cell]+f*warm[hi][cell],
                                                      grid.t_sl_water_summer[cell]))
+        field(world, grid, [(np.sign(float(q[0]['lat'])), float(q[0]['low_u']), float(q[0]['high_u']),
+                             int(q[0]['tick']) % t.YEAR/t.DAY) for k, q in rows['2C'].items() if k in own])
         print(world, 'settled five-day storms', dict(kinds[world]))
         b = np.array(seas[world, 'birth'])
         print(f'  sea at birth {b[:,0].mean():.1f} seasonal, {b[:,1].mean():.1f} 2C, of which anomaly {b[:,2].mean():+.2f}, '
               f'grid summer value {b[:,3].mean():.1f}, 2C below 26 at {(b[:,1] < 26).sum()} of {len(b)} births')
         print('  2C minus seasonal by age', {f'day {n}': round(float(np.mean(seas[world, n])), 1) for n in (0, 5, 13)})
-    motion['IBTrACS 5-20'] = list(observed())
+    real = defaultdict(list)
+    for basin, track in observed():
+        real[basin].append(track)
+        motion['IBTrACS 5-20'].append(track)
     for label, tracks in motion.items():
         early(label, tracks)
+    for basin, tracks in real.items():
+        if len(tracks) >= 100:
+            early('  '+basin, tracks)
 
     print('\neastward wind m/s and share moving east, same UV band and drift')
     pairs = rev.read(a.OUT/'pairs.csv')
