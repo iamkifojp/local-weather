@@ -55,3 +55,20 @@ The registered command took 4.74 s. Input hashes, component identities, seam/yea
 - Physical / matched had 255 / 111 slow storms and zero loops. Across the 5,063 / 1,580 windows under 2.5° net displacement, 4,691 / 1,418 also had under 2.5° of travel implied by the steering target plus drift. Another 354 / 154 stayed under 2.5° after relaxation. The remaining 18 / 8 travelled at least 2.5° while changing direction. Only five / three storms lacked any weak-target window, each with one borderline displacement of 2.43–2.50°. See local slow.csv.
 - [Fast tracks](3a2/band/fast.csv) records the largest excess for each ID relative to its world's fastest 1.1 step in the corresponding absolute latitude bin. 41 physical and 122 matched storms exceeded that reference. The largest excess came at birth on earth40 for 1350537103258431171 at 7.35° latitude, 0.238 / 0.346° per hour against 0.129. These are gameplay flags, not real-world speed limits.
 - Recommend physical speed as the next control. It has fewer fast flags and clears the hemisphere spread check, at the cost of more slow storms. Keep the previous latitude comparison visible for its better combined score. The observed errors and the small same-source sample preclude a final freeze. Owner review needed before further experiments. Ocean, spacing, meetings, intensity coupling, game and runtime checks remain outside this trial.
+
+## Owner decision and southwest Pacific diagnosis · 27 December 2026
+
+The owner chose to keep the independent-component band. Same-source coverage and the remaining 3A-2 work stay open. No regional overrides or further tuning approved.
+
+Exploratory decomposition of saved 3a/pairs.csv. Split the original 110–180°E, 8–22°S box at 155°E. Reapply eligibility within each sector by parity, season, original latitude bin and intensity (≥10 fixes, ≥3 IDs). Average eligible pairs directly, positive east. These sectors are diagnostic only. They omit western Australia west of 110°E and the Pacific beyond the date line. Seasonal steering at observed starts is not instantaneous storm motion.
+
+| 155–180°E | Pairs | Observed eastward motion | Model with drift | 850 contribution to model minus ERA5 | 250 contribution |
+|---|---:|---:|---:|---:|---:|
+| 8–<12°S | 380 | −0.06 | −5.25 | −3.00 | −0.26 |
+| 12–<16°S | 962 | −0.29 | −4.85 | −2.80 | −0.84 |
+| 16–<20°S | 773 | +1.12 | −3.74 | −1.66 | −1.78 |
+| 20–22°S | 312 | +2.20 | −2.63 | −0.73 | −2.76 |
+
+Units are m/s. Last columns use 0.75 × (model850_u − era850_u) and 0.25 × (model250_u − era250_u). Both blends have identical drift. Across 2,427 pairs, the observed mean was +0.51, the model −4.28, the ERA5 blend −0.78 and direct ERA5 600 hPa plus drift +0.07. Of the observations 1,383 moved east, compared with 10 eastward seasonal model targets. This difference illustrates the limits of a seasonal field. The mean bias persists in both DJF and MAM. In odd years the previously reported 5.05 m/s discrepancy is east–west only. The grouped vector error was 5.18 m/s.
+
+The [SPCZ review](https://repository.library.noaa.gov/view/noaa/33006/noaa_33006_DS1.pdf) and [Fiji track study](https://journals.ametsoc.org/view/journals/clim/22/14/2009jcli2880.1.xml) support investigating diagonal convergence and changing large-scale flow. The data do not identify a specific high, ENSO phase, friction coefficient or ridge shift as the cause. [Surface drag](../../tools/atmosphere/fix_1t6d.py) is separate from [level damping](../../tools/atmosphere/model.py). The [FZ overturning term](../../tools/atmosphere/upper_1u.py) uses zonal warmth. Prioritize a longitude-by-latitude comparison of both levels at matched seasons before considering changes to the band.
