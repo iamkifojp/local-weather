@@ -117,7 +117,7 @@ Even / odd errors in m/s, original sample. [Every basin, season and the bend](3a
 | SW Indian, September–November | 1.36 / 1.74 | 1.76 / 1.97 | 1.81 / 2.29 | 1.96 / 2.36 | 3.00 / 3.65 | 2.52 / 3.32 |
 | Original and bend combined | 2.09 / 2.10 | 2.00 / 2.01 | 2.13 / 2.14 | 2.03 / 2.04 | 2.40 / 2.35 | 2.26 / 2.22 |
 
-T1 and T0 without UV miss on odd SW Indian years alone, by +0.116 and +0.122 against a limit of +0.10. Dropping UV costs the SW Pacific 0.12–0.18 m/s at T0, 0.10–0.16 at T1 and 0.13–0.19 at T2. T1 + UV is slightly worse than the current version outside the protected basins.
+T1 and T0 without UV miss on odd SW Indian years alone, by +0.116 and +0.122 against a limit of +0.10. Dropping UV costs the SW Pacific 0.12–0.16 m/s at T0 and T1, and 0.14–0.18 at T2. T1 + UV is slightly worse than the current version outside the protected basins.
 
 ### Crossings and movement
 
