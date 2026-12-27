@@ -207,3 +207,40 @@ Review `2cc6246..1c35d16` in a fresh session. Compare registration `55b2842` wit
 - Trace the 21-seed counts, crossing and lifetime definitions, common survivors, cap and pooled turns. Preserve the accepted seed 17 exception in the record.
 - Check the parity and seasonal grouping, protected basin deltas at full precision and how the maps identify repeated births. Distinguish evidence limitations from implementation defects.
 - Return findings with file and line references to the owner. Read-only review using saved data. No new track run, refit, gameplay checks or 3B work.
+
+<a id="claude-review"></a>
+## Claude Code review · 28 December 2026
+
+**No code defect, and the headline results reproduce. Keep UV, but note that it makes some seasons clearly worse.** Read-only review of `2cc6246..1c35d16` from saved data. No track runs, refit or game checks.
+
+### Some seasons get worse
+
+"Neither correction exceeded +0.10 m/s" above holds for the registered gate, which uses full-year averages of the protected subsets. It does not hold by season. The figures are in [scores.csv](3a2/trades/scores.csv) but the result did not mention them. Errors in m/s, even / odd years, original sample:
+
+| Subset | Samples | W1 | V | UV |
+|---|---:|---:|---:|---:|
+| NW Pacific ≥64 kt, Dec–Feb | 214 / 174 | 1.04 / 0.83 | 1.45 / 1.16 | 1.61 / 1.30 |
+| NW Pacific, Dec–Feb | 679 / 642 | 1.02 / 1.32 | 1.64 / 1.82 | 1.64 / 1.64 |
+| SW Indian, Sep–Nov | 560 / 339 | 1.36 / 1.74 | 1.88 / 2.12 | 1.76 / 1.97 |
+
+- December to February is about 7% of the NW Pacific typhoon samples, so the full-year average hides it. An extra 0.5 m/s could shift a track by roughly 2° over five days.
+- Likely cause: for those typhoons the uncorrected 850 hPa flow toward the equator averages 2.05 m/s against 1.70 in ERA5. There is little real excess to remove.
+- Not a gate failure. Suggest looking at it with the deferred 850 + 250 hPa wind work.
+
+### Limits of the evidence
+
+- **Four births.** All 12 W1 crossings come from four birth IDs in Earth30 and Earth40. Seeds 1–5 had been seen before the correction was designed. On the unseen seeds 6–20, W1 crossed 8 times and UV never did. This supports the fix at these birthplaces, not on new worlds.
+- **Maps.** Nothing crossed on the shared seed they show. Orange marks births that crossed on other seeds, so the maps cannot show a crossing being fixed.
+- **Fast tracks and loops, all 21 seeds.** Fast tracks were 1,080 / 1,221 / 1,111 for W1 / V / UV. V and UV each add one loop, storm 2041837970427766598 in 11-dev on seed 10.
+- **One run.** Track files postdate the registration commit. Saved data cannot prove there was no other run.
+
+### Smooth the equator before any game use
+
+The correction removes only flow toward the equator, so its sign flips there ([review_trades_3a2.py](../../tools/atmosphere/review_trades_3a2.py), `v_ek_rf`). With 6 m/s trades and 3 m/s northward flow, the northward part jumps from 0 to 3 m/s across the line. This is the registered formula. No UV storm was closer than 9° on day five, so it had no visible effect here.
+
+### Confirmed
+
+- UV uses the original low wind for both parts. Earth and generated paths share `lower` in [trades_3a2.py](../../tools/atmosphere/trades_3a2.py).
+- All 441 W1 tracks on the shared seed match the limited round exactly. All 15 input hashes match.
+- Path counts, crossings, separation, top speeds, pooled turns and Earth scores were recomputed from saved rows and agree.
+- Seed 17 in 11-dev is the only pooled turn miss, for every version. The owner's exception is recorded correctly at 5.946° for UV.

@@ -926,7 +926,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 - Recommend the strongest wobble that passes every movement safeguard, keeps the band's fastest storms believable and does not clearly raise the mean Earth error. Prefer it alone if the limited systems add little. Stop for the owner with maps of all three strengths side by side, including the year of any flagged storm. No refit, second attempt, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-trades"></a>
-**Trade wind correction · [UV retained, Claude Code review next](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026) · 28 December 2026.** Our 850 hPa trades are too strong near the equator, which leaves some storms free to [cross it](docs/atmosphere/3a-limited.md#claude-review).
+**Trade wind correction · [UV retained](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026), [reviewed](docs/atmosphere/3a-trades.md#claude-review) · 28 December 2026.** Our 850 hPa trades are too strong near the equator, which leaves some storms free to [cross it](docs/atmosphere/3a-limited.md#claude-review).
 
 1. **Antigravity, read-only.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#antigravity-review): answers the [brief](docs/atmosphere/3a-trades.md) and evaluates the three exometeorology mechanisms. **Owner selected Path A, 28 December 2026.**
 2. **Codex, [Path A registered](docs/atmosphere/3a-trades.md#path-a-registration--28-december-2026), run once 28 December 2026.** Both corrections eliminated crossings. All versions missed pooled turn spread on seed 17 in 11-dev. The owner retained UV and accepted its 5.946° spread only for that case. The 6° rule stands elsewhere. Scope this round to trades_3a2.py, offline evidence, plan and changelog. Commit the registration before scoring. Inside the typhoon band only, compare `W1` as it is, **`V_ek_rf=0.025`** (N–S only), and **`V_ek025+latU(0.35,16)`** (both parts). Size on even years, check on odd. Use only quantities every generated world has, with no longitude boxes.
@@ -935,7 +935,7 @@ Blending two levels works fairly well when the winds are right, except over the 
    - Keep the 1× wobble, drift, inertia, upper-wind weights and frozen winds. Stop for the owner with paired maps. No refit, second attempt, ocean, meetings or 3B work.
    - **Deferred for a later revisit (owner decision, 28 December 2026):** wide-ocean trade winds (including basin fetch `d_east`) and the remaining `SW Pacific 155–180°E` `12–22°S` miss, to be revisited alongside frozen `850 + 250 hPa` winds.
 
-3. **Claude Code, fresh session.** [Review UV](docs/atmosphere/3a-trades.md#claude-code-review-brief) against the registration and saved evidence. Return findings to the owner.
+3. **Claude Code.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#claude-review). Results reproduced, no code defect. UV raises winter NW Pacific typhoon error by about 0.5 m/s, which the full-year gate hides. Smooth its jump at the equator before any game use.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -2013,3 +2013,10 @@ For the final version. The trial build stays as it is for T3.
 - Owner retained UV for offline steering and accepted only the 11-dev seed 17 turn spread of 5.946°. Keep the measured miss and the 6° threshold. UV had zero crossings through 336 hours in 27,111 paths.
 - Updated plan, report and changelog. Checked `git diff --check`. No model changes or reruns.
 - Next is [Claude Code review](docs/atmosphere/3a-trades.md#claude-code-review-brief) of `2cc6246..1c35d16`. Report findings only. Natural coverage, ocean, spacing and meetings remain open. Existing regional deferrals stand. 3B stays closed.
+
+**3A-2 / trade wind round reviewed / 28 December 2026 / Claude Code**
+
+- [Review](docs/atmosphere/3a-trades.md#claude-review) of `2cc6246..1c35d16`. Results reproduced from saved rows, no code defect. UV stays retained.
+- Added to the record: UV raises NW Pacific typhoon error in December–February by 0.56 / 0.47 m/s (even / odd) and SW Indian error in September–November by 0.40 / 0.23. Full-year gates still pass. Suggest looking at both with the deferred 850 + 250 hPa winds.
+- Before any game use, smooth the correction's jump at the equator. All 12 W1 crossings came from four births, so new worlds remain untested.
+- Report and plan only. No track runs, tuning, game or regression checks. Natural coverage, ocean, spacing and meetings stay open in 3A-2. 3B stays closed. `main` is unpushed.
