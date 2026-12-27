@@ -27,3 +27,45 @@ First pair accepted 1.1 births including prior tails, years 0–2, follow throug
 If clear, compare fixed paths with interpolated 2C water (anomaly once), then scale weight from 1/8 to nominal over strength .18–.55 and replay. Compare moving systems then shared high displacement and amplitude wobble (world-seeded sinusoid, 11 day period, ±4°, ±30%). Repeat with spacing and meetings. Use [§5 exit marks](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2) unchanged, first west to east sign change for turns. Stop before 3B.
 
 Save CSV under .local/atmosphere/3a/tracks for grouped observed and model vectors, counts, errors, basin-season flags, rankings, fixtures and tracks (world, variant, ID, absolute tick, geographic and belt position, velocity, two winds, drift, strength, sea, land, end reason). Save maps, timings and JSON manifests beside them. Commit summaries and report omissions.
+
+## 27 December result · stopped at the crossing safeguard
+
+**The same 19 of 425 births crossed the geographic equator at both speed scales.** None crossed in the sampled 1.1 control. Both speeds produced 3/132 on 11-dev, 9/146 on earth30 and 7/147 on earth40. The 16 prior tails added no crossings. [Per-storm checks](3a2/checks.csv) include all IDs and both speeds. Treat IDs as strings.
+
+At every first crossing the blended wind pointed toward the equator more strongly than drift pushed away. Across the 38 runs the median opposing components at the preceding fix were 5.34 and 0.18 m/s respectively. Birth latitudes ranged from 5.53° to 12.24° absolute. For example, 11-dev storm 2198317420668711477 went from 0.850°N to 0.175°S between ticks 6593360 and 6608360 at physical speed. Lower wind was 8.95 m/s southward, upper 0.96 northward, drift 0.27 northward. Strength was 0.499 over 27.55°C water. Slowing translation alone did not prevent this failure.
+
+**Decision requested.** Register one comparison of smooth tropical weakening against this unchanged baseline. Below 5° absolute geographic latitude cap strength by its previous value times exp(−hours × (1−|latitude|/5)/12), terminating any remaining circulation at the interpolated equator. Report early deaths, including the strength immediately before termination, survival, crossings and turn variety on the same births at both speeds. This would change lifetime and could hide wind errors. Keep the unconstrained trajectory as a diagnostic. No such change has been applied.
+
+### Motion
+
+[All nine combinations](3a2/rank.csv) · [errors](3a2/scores.csv) · [seasonal misses and coverage](3a2/basins.csv). All input digests matched. 40,745 original pairs and 14,069 bend pairs, partly overlapping. Both samples retained all six basins. Empty means no eligible groups. The two splits had already been seen in the drift review.
+
+| Upper fraction at 2 m/s drift | Original even / odd | Bend even / odd | Combined even / odd |
+|---|---:|---:|---:|
+| 1/4 | 1.76 / 1.90 | 2.51 / 2.41 | 2.13 / 2.16 |
+| 3/8 | 1.59 / 1.74 | 2.81 / 2.85 | 2.20 / 2.29 |
+| 5/12 | 1.66 / 1.79 | 3.03 / 3.08 | 2.34 / 2.43 |
+
+Mean vector errors in m/s. Each weight did best at 2 m/s drift. 1/4 won the registered combined score. Odd-year basin flags at that drift follow. Seasonal flags can occur even where a pooled basin clears.
+
+| Weight | Original misses | Bend misses |
+|---|---|---|
+| 1/4 | N Indian, SW Indian, Australia / SW Pacific | All except NW Pacific |
+| 3/8 | N Atlantic | All except N Indian |
+| 5/12 | NW Pacific, N Atlantic | All except N Indian |
+
+Seasonal maps for [11-dev](3a2/11-dev.png), [earth30](3a2/11-dev-earth30.png) and [earth40](3a2/11-dev-earth40.png). All use the selected drift.
+
+### Movement
+
+[Fixtures](3a2/fixtures.csv) passed. At six hours the first turn was at 21.90° after 198 h. Without drift there was no turn. Moving the transition from 20° to 24° delayed the turn to 282 h at 25.92°. The south mirrored the north. Twelve-hour sampling saw both turns six hours earlier.
+
+The pooled reference median was 0.14202°/h, giving a 1.45118 multiplier. At physical speed 272/425 reached 14 days, compared with 227/425 at matched speed. The six-hour paths were finite with no flagged oscillations, jumps or all-land gains. Stationary cold and land decay, repeat integration in reverse birth order with freshly loaded winds, and the combined seam/year wrap check passed. The cold replay reused the surface table. Six-hour and twelve-hour comparisons show the median and worst maximum simultaneous separation in degrees for overlapping subsets of years 0–2.
+
+| Subset | Physical count and median / worst | Matched count and median / worst |
+|---|---:|---:|
+| Turns | 200 · 0.32 / 2.43 | 201 · 0.64 / 7.79 |
+| Stalls | 306 · 0.27 / 1.69 | 152 · 0.51 / 7.79 |
+| Any land exposure | 343 · 0.27 / 2.43 | 401 · 0.50 / 4.83 |
+
+The registered commands took 5.32 s and 2.65 s respectively. Raw pairs, groups, winds, steps, motion.json and integration.json are in the registered local folder. The integration command reports failed marks in its manifest even when the process exits normally. The crossing stop precedes corrections, ocean comparisons, interactions, full variety and believable-motion review, and owner track pages. No runtime, game or regression checks. No 3B handoff.

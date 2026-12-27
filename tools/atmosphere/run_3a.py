@@ -139,7 +139,7 @@ def wind_card(grid, model, era):
     save("wind", rows)
 
 
-def pairs():
+def pairs(boxes=BASINS):
     """Match exact six-hour fixes even where intermediate three-hour rows exist."""
     prior = {}
     with next((REF / "ibtracs").glob("*.csv")).open() as f:
@@ -161,7 +161,7 @@ def pairs():
             date, lon, lat, knots, coast = old
             if t-date != timedelta(hours=6) or not knots or not coast or float(coast) <= 0:
                 continue
-            for basin, (left, right, low, high, _) in BASINS.items():
+            for basin, (left, right, low, high, _) in boxes.items():
                 if low <= lat <= high and (lon-left) % 360 <= right-left:
                     arc, angle = displacement(lon, lat, x, y)
                     speed = arc * 6371000 / 21600

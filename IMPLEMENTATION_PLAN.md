@@ -898,7 +898,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Active · 27 December 2026.** [Registration](docs/atmosphere/3a-tracks.md). Scope limited to offline tools/atmosphere/*_3a2.py, scorecards, documentation and changelog.
+**Stopped for owner · 27 December 2026.** [Registration and crossing evidence](docs/atmosphere/3a-tracks.md). The same 19/425 storms crossed the equator at both speeds.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1801,3 +1801,10 @@ For the final version. The trial build stays as it is for T3.
 
 - The owner accepted 3A-1 and all three review conditions. Added them to [3A-2](#atmosphere-3a-2-conditions). Plan text only, no checks beyond links and `git diff --check`.
 - Next: Codex, fresh session, 3A-2. Review this diff, register and commit the rules, score weight with drift and the 20–35° motion, then start track code. `main` is unpushed.
+
+**3A-2 / crossing safeguard failed, awaiting owner / 27 December 2026 / Codex**
+
+- Gate clear through be4ccb1. Reviewed the accepted conditions, score and reference code, earlier gates and GitHub open items. Earlier status-only items stand. Registration committed separately as 572306a.
+- [Commands and evidence](docs/atmosphere/3a-tracks.md). Added motion_3a2.py, tracks_3a2.py and optional boxes in run_3a.py. Fixed 1/4 and 2 m/s drift led the combined score. Four bend fixtures passed.
+- 19 new geographic crossings at each speed. No retuning, further corrections, ocean or interaction trials, final variety or track review, runtime or game checks.
+- Owner decision on the scoped weakening comparison before resuming 3A-2. Keep 3B closed. Local commits only.

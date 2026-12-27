@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 27 December 2026 · [Offline typhoon steering and track checks](docs/atmosphere/3a-tracks.md) selected 1/4 upper wind with 2 m/s drift for the baseline. Four bend fixtures passed. The same 19 of 425 storms crossed the equator at both speeds. Paused for owner review. Gameplay unchanged.
+
 - 27 December 2026 · Corrected [T3 snow evidence](docs/atmosphere/t3-readability.md) and moved cleanup to a scenario hook. The one-hour spell was perceived as snow for 5,060 ticks (2.024 game hours). Release build clean, windowed T3 passed 1/1 (`pickle-crjvt1g5`). Gate T remains passed. No gameplay changes.
 
 - 27 December 2026 · Completed T2 review fixes (`58a9422`, `pickle-04rdnt7l`) and [T3 readability review](docs/atmosphere/t3-readability.md) (`pickle-yj22if_5`, 1/1 passed, 19 screenshots inspected). Owner passed **Gate T** and assigned the T3 changeover, freezing-threshold snow, sky-widget cue, cloud-shadow priority, and hourly-caching items to Phases 4–5. Phase 3 (3A · Codex) is next.
