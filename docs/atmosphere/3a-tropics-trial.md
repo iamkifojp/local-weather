@@ -69,13 +69,13 @@ Rows go to `.local/atmosphere/3a/tropics/`, tables and maps to `3a2/tropics/`. N
 
 ### Direction
 
-Fixed births on the world seed, all three worlds together, storms lasting five days:
+Fixed births on the world seed, storms lasting five days. Each cell reads 11-dev / Earth30 / Earth40:
 
 | Version | West, then east | Always east | Always west | East, then west |
 |---|---:|---:|---:|---:|
-| T0 + UV | 168 | 173 | 3 | 1 |
-| T1 + UV | 194 | 147 | 4 | 0 |
-| T2 + UV | 275 | 68 | 19 | 2 |
+| T0 + UV | 39 / 71 / 58 | 62 / 56 / 55 | 0 / 1 / 2 | 1 / 0 / 0 |
+| T1 + UV | 47 / 81 / 66 | 53 / 46 / 48 | 1 / 1 / 2 | 0 / 0 / 0 |
+| T2 + UV | 74 / 103 / 98 | 28 / 22 / 18 | 8 / 6 / 5 | 0 / 0 / 2 |
 
 | Median net movement, east positive | 48 h | 120 h |
 |---|---:|---:|
@@ -85,7 +85,7 @@ Fixed births on the world seed, all three worlds together, storms lasting five d
 | T1 + UV | +1.4 / −0.4 / +0.4° | +5.5 / +3.7 / +4.7° |
 | T2 + UV | −1.6 / −3.1 / −2.7° | −1.8 / −4.9 / −4.3° |
 
-T1 changes only the lower wind, so the strong upper wind still pushes storms east. Across the other 20 seeds T1 + UV gave 30–40% west in 11-dev, so the miss there is not one seed's luck.
+T1 changes only the lower wind, so the strong upper wind still pushes storms east. Across all 21 seeds T1 + UV gave 30–40% west in 11-dev, so the miss there is not one seed's luck.
 
 ### Wind over ocean at 5–20°
 
@@ -132,7 +132,7 @@ T1 and T0 without UV miss on odd SW Indian years alone, by +0.116 and +0.122 aga
 
 ### Evidence and limits
 
-[Runner](../../tools/atmosphere/tropics_3a2.py), registration e442541. `--check` first matched Path A's saved W1 and UV rows exactly on all 21 seeds. The registered command then ran once in 56 seconds. Input hashes, saved winds, no change from 30° poleward, saved Earth columns and scores, seams and cold reverse replay all passed. The patched exporter reproduced the saved years −2 to 3 exactly. The runner's independent parts were set to run together before scoring, which does not affect results. All three pages were viewed.
+[Runner](../../tools/atmosphere/tropics_3a2.py), registration e442541. `--check` first matched Path A's saved W1 and UV rows exactly on all 21 seeds. The registered command then ran once in 56 seconds. Input hashes, saved winds, no change from 30° poleward, saved Earth columns and scores, seams and cold reverse replay all passed. The patched exporter reproduced the saved years −2 to 3 exactly. The runner's independent parts were set to run together before scoring, which does not affect results. All three pages were viewed. After scoring, the grid settings used by the runner were confirmed equal to those in the registered separation check, on Earth and all three worlds. The registration above is unchanged since e442541.
 
 The three worlds share a seed. No calendar, spacing, meetings, ocean, game or regression checks ran.
 
@@ -140,4 +140,4 @@ The three worlds share a seed. No calendar, spacing, meetings, ocean, game or re
 
 The registered round is spent and the current version stays. The cause found by the [wind check](3a-tropics.md) stands, since T2 did turn storms west. What failed is a fixed share by latitude.
 
-**Suggested, not approved:** one more round in which the correction depends on each world's own slope. It would remove only the part of the average slope steeper than Earth's, at both levels, keep UV, and leave the Earth input nearly unchanged by design. Crossings are the main risk, because T2 + UV shows that storms freed from the eastward push can drift over the equator. The alternative is to accept eastward storms on generated worlds and go on to 3B.
+**Suggested after seeing these results, not approved:** one more round in which the correction depends on each world's own slope. It would remove only the part of the average slope steeper than Earth's, at both levels, keep UV, and leave the Earth input nearly unchanged by design. Crossings are the main risk, because T2 + UV shows that storms freed from the eastward push can drift over the equator. The alternative is to accept eastward storms on generated worlds and go on to 3B.
