@@ -912,7 +912,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 - Stop for the owner with paired charts. No second round, wind refit, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-limited"></a>
-**Owner decision · 28 December 2026.** Retain [1× regional wobble alone (W1)](docs/atmosphere/3a-limited.md) on the typhoon band for offline steering. Leave moving systems out of typhoon steering. [Review](docs/atmosphere/3a-limited.md#claude-review): W1 crosses the equator on some other seeds, because our lower wind near the equator is too strong. Fix proposed, awaiting owner.
+**Owner decision · 28 December 2026.** Retain [1× regional wobble alone (W1)](docs/atmosphere/3a-limited.md) on the typhoon band for offline steering. Leave moving systems out of typhoon steering. [Review](docs/atmosphere/3a-limited.md#claude-review): W1 crosses the equator on some other seeds, because our lower wind near the equator is too strong. [Fix approved](#atmosphere-3a-2-trades), Antigravity reviews the method first.
 
 **Limited moving systems · owner approved one round, 27 December 2026.** Follows the [wobble review](docs/atmosphere/3a-wobble.md#claude-review). Commit the registration before scoring.
 
@@ -924,6 +924,15 @@ Blending two levels works fairly well when the winds are right, except over the 
 - **Earth scores.** Give the wobble a separate year for each of the 30 real years and report the mean and range over at least 20 seeds, beside the band. Label the moving systems' three synthetic years as a remaining limit.
 - **Seed check.** The three worlds share a seed. Repeat the identical-date separation for the wobble alone, at every strength, with at least five other registered wobble seeds.
 - Recommend the strongest wobble that passes every movement safeguard, keeps the band's fastest storms believable and does not clearly raise the mean Earth error. Prefer it alone if the limited systems add little. Stop for the owner with maps of all three strengths side by side, including the year of any flagged storm. No refit, second attempt, ocean, meetings or 3B work.
+
+<a id="atmosphere-3a-2-trades"></a>
+**Trade wind correction · owner approved one round, 28 December 2026 · Antigravity reviews first.** Our 850 hPa trades are too strong near the equator, which leaves some storms free to [cross it](docs/atmosphere/3a-limited.md#claude-review).
+
+1. **Antigravity, read-only.** Answer the [brief](docs/atmosphere/3a-trades.md): how to bring the trades at 155–180°E into range, and whether that helps other regions. Stop for the owner.
+2. **Codex, after the owner accepts the method.** Commit the registration before scoring. Inside the typhoon band only, compare W1 as it is, a north–south correction, and one of both parts. Size on even years, check on odd. Use only quantities every generated world has, with no longitude boxes.
+   - Report every basin, with the SW Pacific split at 155°E. Reject a version that clearly worsens Australia, the SW Indian Ocean or NW Pacific typhoons. Register what counts as clearly worse.
+   - Require zero crossings through hour 336 on the worlds' own wobble seed and at least 20 others, at least 4° separation, pooled turn variety and no storm at the 30 m/s cap.
+   - Keep the 1× wobble, drift, inertia, upper-wind weights and frozen winds. Stop for the owner with paired maps. No refit, second attempt, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1974,3 +1983,9 @@ For the final version. The trial build stays as it is for T3.
 - Withdrew the wobble fade. Proposed instead: correct that excess inside the typhoon band, sized on even years and checked on odd. Not authorized yet.
 - Saved data only. No tuning, game or regression checks.
 - Follow-up: [partly connected](docs/atmosphere/3a-limited.md#claude-review) to the southwest Pacific miss. On Earth the trades at 155–180°E are too strong both westward and equatorward. The upper-wind part of that miss is separate. Proposed round now compares north–south only with both parts.
+
+**3A-2 / trade wind round approved / 28 December 2026 / Claude Code**
+
+- Owner approved [one round](#atmosphere-3a-2-trades), with Antigravity checking the method first. [Brief](docs/atmosphere/3a-trades.md).
+- Next: Antigravity, read-only, then the owner, then Codex in a fresh session. The equator safeguard miss on other seeds stays open until this round passes.
+- Plan and brief only. Checked `git diff --check`. No trial has run. Natural coverage, ocean, spacing and meetings stay open in 3A-2. 3B stays closed.
