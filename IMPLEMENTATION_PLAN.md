@@ -912,7 +912,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 - Stop for the owner with paired charts. No second round, wind refit, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-limited"></a>
-**Owner decision · 28 December 2026.** Retain [1× regional wobble alone (W1)](docs/atmosphere/3a-limited.md) on the typhoon band for offline steering. Leave moving systems out of typhoon steering.
+**Owner decision · 28 December 2026.** Retain [1× regional wobble alone (W1)](docs/atmosphere/3a-limited.md) on the typhoon band for offline steering. Leave moving systems out of typhoon steering. [Review](docs/atmosphere/3a-limited.md#claude-review): W1 crosses the equator on some other seeds. Fix proposed, awaiting owner.
 
 **Limited moving systems · owner approved one round, 27 December 2026.** Follows the [wobble review](docs/atmosphere/3a-wobble.md#claude-review). Commit the registration before scoring.
 
@@ -1959,3 +1959,10 @@ For the final version. The trial build stays as it is for T3.
 - Owner accepted 1× wobble alone after reviewing the [comparison](docs/atmosphere/3a-limited.md) in 928ecd7.
 - Plan, report and changelog only. Checked `git diff --check`. No reruns or gameplay changes.
 - Natural coverage, ocean effects, spacing and meetings remain open. No further trial or 3B work authorized.
+
+**3A-2 / limited round reviewed / 28 December 2026 / Claude Code**
+
+- [Review](docs/atmosphere/3a-limited.md#claude-review) of `40dc7f1..a4b59b2`. Results reproduced, no code defect. W1 without moving systems is the right choice.
+- Open safeguard miss: on the five extra seeds, 3 of 6,375 living W1 storms crossed the equator. The trial seed has none.
+- Proposed next: fade the wobble's north–south part farther from the equator and check at least 20 seeds. Not authorized yet.
+- Added `tools/atmosphere/review_limited_3a2.py`, which repeats registered tracks only. No tuning, game or regression checks. Natural coverage, ocean, spacing and meetings stay open. 3B stays closed.
