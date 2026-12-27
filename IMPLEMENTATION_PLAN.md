@@ -928,11 +928,12 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2-trades"></a>
 **Trade wind correction · owner approved one round, 28 December 2026 · Antigravity reviews first.** Our 850 hPa trades are too strong near the equator, which leaves some storms free to [cross it](docs/atmosphere/3a-limited.md#claude-review).
 
-1. **Antigravity, read-only.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#antigravity-review): answers the [brief](docs/atmosphere/3a-trades.md) and evaluates the three exometeorology mechanisms. Stop for the owner (Path A vs Path B).
-2. **Codex, after the owner accepts the method.** Commit the registration before scoring. Inside the typhoon band only, compare W1 as it is, a north–south correction, and one of both parts. Size on even years, check on odd. Use only quantities every generated world has, with no longitude boxes.
-   - Report every basin, with the SW Pacific split at 155°E. Reject a version that clearly worsens Australia, the SW Indian Ocean or NW Pacific typhoons. Register what counts as clearly worse.
+1. **Antigravity, read-only.** [Review complete, 28 December 2026](docs/atmosphere/3a-trades.md#antigravity-review): answers the [brief](docs/atmosphere/3a-trades.md) and evaluates the three exometeorology mechanisms. **Owner selected Path A, 28 December 2026.**
+2. **Codex, fresh session (Path A approved, 28 December 2026).** Commit the registration before scoring. Inside the typhoon band only, compare `W1` as it is, **`V_ek_rf=0.025`** (N–S only), and **`V_ek025+latU(0.35,16)`** (both parts). Size on even years, check on odd. Use only quantities every generated world has, with no longitude boxes.
+   - Report every basin, with the SW Pacific split at 155°E. Reject a version that rises `>+0.10 m/s` on either parity split in Australia `110–<155°E`, the SW Indian Ocean, or NW Pacific typhoons `≥64 kt`.
    - Require zero crossings through hour 336 on the worlds' own wobble seed and at least 20 others, at least 4° separation, pooled turn variety and no storm at the 30 m/s cap.
    - Keep the 1× wobble, drift, inertia, upper-wind weights and frozen winds. Stop for the owner with paired maps. No refit, second attempt, ocean, meetings or 3B work.
+   - **Deferred for a later revisit (owner decision, 28 December 2026):** wide-ocean trade winds (including basin fetch `d_east`) and the remaining `SW Pacific 155–180°E` `12–22°S` miss, to be revisited alongside frozen `850 + 250 hPa` winds.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1990,9 +1991,10 @@ For the final version. The trial build stays as it is for T3.
 - Next: Antigravity, read-only, then the owner, then Codex in a fresh session. The equator safeguard miss on other seeds stays open until this round passes.
 - Plan and brief only. Checked `git diff --check`. No trial has run. Natural coverage, ocean, spacing and meetings stay open in 3A-2. 3B stays closed.
 
-**3A-2 / trade wind review complete, awaiting owner / 28 December 2026 / Antigravity**
+**3A-2 / Path A approved, ready for Codex / 28 December 2026 / Antigravity**
 
 - Added read-only `tools/atmosphere/review_trades_3a2.py` and appended [Antigravity review](docs/atmosphere/3a-trades.md#antigravity-review). No frozen wind, track, runtime, or game edits; reproduced from saved `pairs.csv`, `bend.csv`, Earth 1B/ERA5, and dev-world birth snapshots.
 - Two separate 850 hPa errors found: global cross-isobar inflow excess from `planetary_1p.py` (`R_EQ_LOW = 0.14`, `R_LOW_BASE = 0.06`, `38–64°` vs ERA5 `6–8°`), and flat wide-ocean westward trades (`d_east`). Gemini #1 (basin fetch `d_east`) matches 850 hPa physically (`SWP 4.15→2.30`) but unmasks frozen NW Pacific `250 hPa` (`NWtyp 0.80/0.87→1.50/1.68`); #2 (`hem_land`) compensates for Earth 1B's `+12.2 °C` `46°S` ocean bias and is rejected; #3 (continental thermal offset) is already in `P3`/`U2`/`M2_I`.
-- Recommend N–S arm **`V_ek_rf=0.025`** (`Comb 2.02/2.03`, min birth push `+1.62 m/s`, zero regressions), and owner choice for the both-parts arm: **Path A** `V_ek025+latU(0.35,16)` (zero regressions, `Comb 2.00/2.01`) vs **Path B** `V_ek025+fetch(0.45)` (cuts SWP to `3.13/3.59`, needs NW-typhoon waiver against `ERA850+Mod250` `1.81`). Suggested rejection threshold: `>+0.10 m/s` on either split.
-- Open: owner decision on Path A vs B before Codex registers/runs the track round; equator-crossing miss on extra seeds, natural coverage, ocean, spacing and meetings remain open in 3A-2. 3B stays closed. `main` is unpushed.
+- **Owner selected Path A (28 December 2026):** Codex registers and runs **`W1`** vs **`V_ek_rf=0.025`** (`Comb 2.02/2.03`, min birth push `+1.62 m/s`) vs **`V_ek025+latU(0.35,16)`** (`Comb 2.00/2.01`, zero regressions), rejection threshold `>+0.10 m/s` on either parity split in Aus `110–<155°E`, SWInd, or NWtyp `≥64 kt`.
+- **Deferred revisit:** wide-ocean trade winds (`d_east` basin fetch) and the remaining `SW Pacific 155–180°E` `12–22°S` miss, to be revisited later alongside frozen `850 + 250 hPa` winds.
+- Next: Codex, fresh session, Step 2 of `#atmosphere-3a-2-trades`. Equator-crossing miss on extra seeds, natural coverage, ocean, spacing and meetings remain open in 3A-2. 3B stays closed. `main` is unpushed.
