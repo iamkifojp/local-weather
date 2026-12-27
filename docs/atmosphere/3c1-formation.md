@@ -202,3 +202,28 @@ Replace the 3C-1 handoff cohort with **3C-1b `dynamic_rate_both`** (`.local/atmo
 - Maps: [births_map.png](3c1b/births_map.png) · [region_zoom.png](3c1b/region_zoom.png)
 
 **Owner decision · 28 December 2026.** Confirmed **3C-1b `dynamic_rate_both`** (all `24,537 / 62,974 / 54,225` warm, deep, open-water tiles, softened contrast, `PLANET_TARGET_RAW = 63` held per Option 2 with ~2× rate revisit deferred until after 3C-2) replaces 3C-1 as the accepted cohort handed to **3C-2 (Codex)** via `.local/atmosphere/3c1b/handoff_births.csv`.
+
+## Claude Code review · 28 December 2026
+
+**3C-1b stands. No rerun needed before 3C-2.** Reviewed `1529730..5f81431`, the saved ledgers, tables and both 3C-1b maps. The original results above are preserved. This section corrects how to read them.
+
+A read-only rebuild of `dynamic_rate_both` from empty decisions and an empty sample cache converged in 3 passes per world. All `8,885 / 13,957 / 12,476` ledger events matched the saved status, reason and tile. Blocked births, meeting deaths and chosen tiles also matched a rebuild seeded from the no-trail arm. The final passes have the same inputs, so their tracks follow deterministically. The probe's direct row comparison returned false. Missing sea temperatures over land (`NaN`) never compare equal, so that comparison is not evidence either way. All `10/10` unit tests pass. Script and output: `.local/atmosphere/3c1b/review/`.
+
+### Corrections
+
+Values are in the order `11-dev / earth30 / earth40`.
+
+1. **Handoff file.** `handoff_births.csv` mixes five arms (`384` of `1,894` rows are `dynamic_rate_both`) and starts at year 0. It omits `31 / 41 / 36` accepted year `-1` births, of which `7 / 5 / 4` are still alive at year 0. Without them `7 / 3 / 3` year-0 storms lose wake cooling, by up to `0.35 / 0.62 / 0.51 °C`. Use `handoff_3c2.csv` instead (below).
+2. **Concentration on `11-dev` barely changed.** Top-5 share went `37.0% → 36.2%` and HHI `0.0460 → 0.0462`, against `17.4%` top-5 in 1.1. Softening did move births between sectors (`N1` `2 → 12`, `S1` `31 → 26`). No pass measure was registered for it.
+3. **Repeat share is saturated.** `2.6% / 0.0% / 1.5%` counts births on exactly the same tile among tens of thousands. The share of births with another within `2.5°` over years 0–2 is `74% / 46% / 52%`, against `84% / 74% / 79%` for `fixed_3c_both`. Within `1°` it is `37% / 11% / 24%`. Use distance measures from here on.
+4. **The rate cap does not bind on `11-dev`.** `E_raw = 62.61` is below 63, so `scale = 1` and raising `PLANET_TARGET_RAW` adds no births there. The deferred ~2× revisit needs a base-rate change as well.
+5. **Missed hard check on the control.** The registered `0` crossings failed on `11-dev-earth30` for `matched_weighted_none` and `matched_weighted_both` (1 each). The accepted arm has none. No storm ID was saved. Carried to 3C-3.
+6. **Check wording.** The runner's "cold rebuild" starts from the final decisions and shares the sample cache, so it only replays a fixed point. The rebuild above closes that gap for `dynamic_rate_both` only. "Exact parity" with 3B-2 compares two totals per world, not tracks.
+7. **Evidence limits.** No track rows were saved, so crossings, turns, speeds and safeguards could not be rechecked. The `opportunities` column counts logged events, not all daily chances (`12,600 / 22,140 / 19,620` over years 0–2). Ordinary failed rolls are missing from the ledger. `dt_wake` and `dq_wake` are sampled at the subcell representative, not the birth tile.
+8. **Representative tiles · minor.** Sampling every third day at noon, `2.0–2.3%` of warm tile-days are skipped because the subcell representative is below 26 °C. A similar share of counted members is cold. Joint tile probability is exact only where the whole subcell is warm.
+
+### Corrected handoff for 3C-2
+
+`.local/atmosphere/3c1b/handoff_3c2.csv` holds only accepted `dynamic_rate_both` births for years `-1..2`: `147 / 174 / 171`, `492` in all. Years 0–2 match the original file exactly. SHA-256 `a1278841c676672d093eebba0588655990ac517f86d1539b3d2473ab6d1ce9ff`, filtered from `events.csv` `082f452ec9c566049a42bc57c7a74a9b45f844e64a72f770dda48362dfc46618`. Score years 0–2 and use year `-1` for prior wakes and survivors.
+
+Spacing was settled with today's lifetimes (median `90 / 102 / 90 h` before meeting deaths). Longer lifetimes can put accepted births within `13.5°` of a living storm. 3C-2 must keep the cohort fixed, report those conflicts and never silently drop them.

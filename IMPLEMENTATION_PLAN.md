@@ -1112,6 +1112,8 @@ Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gat
 <a id="atmosphere-3c-1"></a>
 #### 3C-1 · Antigravity · Dynamic birthplaces and formation frequency
 
+**Complete · 28 December 2026.** Owner accepted the [3C-1b revision](docs/atmosphere/3c1-formation.md#3c-1b-results--28-december-2026). [Claude Code review](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026) confirmed the cohort and corrected the handoff.
+
 **Next handoff.** Independently review `411440b..3bf06fb` and the subsequent plan and [Codex review](docs/atmosphere/3c-review.md) before implementation. Reconcile the registered rules with the calendar, saved tracks and maps. Report agreement or new findings at the gate. Start with [TileTyphoons](src/Game/TileTyphoons.cs), [the reference calendar](tools/atmosphere/reference_3a/Program.cs), [3C inputs](tools/atmosphere/inputs_3c.py) and [the trail](tools/atmosphere/trail_3b2.py). Scope new work to offline formation tooling and evidence.
 
 - Retain multiple eligible warm, deep, open-water tiles per region. Separate the chance of a formation opportunity from the weighted choice of its location. Account for water temperature, pressure, moisture, shear, rotation or convergence, and existing cooling and drying. Avoid counting a wake twice. Do not add a blanket rejection roll or multiply regional chances by tile count.
@@ -1122,16 +1124,19 @@ Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gat
 <a id="atmosphere-3c-2"></a>
 #### 3C-2 · Codex · Intensification, decay and recovery
 
-**Opened · 28 December 2026.** Uses the owner-accepted **3C-1b** cohort `dynamic_rate_both` (`.local/atmosphere/3c1b/handoff_births.csv`, all `24,537 / 62,974 / 54,225` warm, deep, open-water tiles, softened contrast; `PLANET_TARGET_RAW = 63` held per Option 2, with the ~2× global birth-rate revisit deferred until after 3C-2 restores lifetime and temperate reach).
+**Opened · 28 December 2026.** Uses the owner-accepted **3C-1b** cohort `dynamic_rate_both` (`.local/atmosphere/3c1b/handoff_3c2.csv`, years `-1..2`, all `24,537 / 62,974 / 54,225` warm, deep, open-water tiles, softened contrast; `PLANET_TARGET_RAW = 63` held per Option 2, with the ~2× global birth-rate revisit deferred until after 3C-2 restores lifetime and temperate reach).
 
 - Hold the accepted birth cohort and initial steering fixed. Separate storms that never strengthen from those that weaken rapidly after peak. Compare the current rules with gradual loss over cooler seas, shear and dry-air effects, land exposure, warm-water recovery after re-entry and bounded moist post-tropical decay. Retain land and dry cutoffs. Check the 10 m/s endpoint separately from the wind evolution.
 - Separate the atmospheric seasonal clock from actual elapsed hours between observed Earth births and wake samples, and advance intra-storm Earth seasonal phase at the real calendar rate (`1/365.25` yr/day rather than `1/60` yr/day). Verify the 576-hour window across years. Preserve identical observed starts. Keep Earth formation counts out of calibration.
+- Follow the [corrected handoff](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026). Verify the file hash, score years 0–2 and use year `-1` births for prior wakes and survivors. Save track rows. Report births that longer lifetimes place within `13.5°` of a living storm, without dropping them.
+- When the deferred birth-rate revisit opens, change the base rate as well as the cap. `11-dev` is already below 63, so a higher `PLANET_TARGET_RAW` alone adds nothing there.
 - **Exit.** Report matched and coupled wind, pressure, radii, survival at 48/120 hours, peak and decay rates, cause of ending, re-entry, repeat landfall and temperate-coast reach. Compare with 1.1 and the original 3C, separate wake effects and flag changes to crossing severity. Hand off an owner-reviewed lifecycle and named examples.
 
 <a id="atmosphere-3c-3"></a>
 #### 3C-3 · Claude Code · Equator crossings after the lifetime change
 
 - Revisit the [eight Earth cases](docs/atmosphere/3c/crossings.csv) after 3C-2. Distinguish unrestricted continuations, terminal samples and living cores. Report time and distance beyond the equator, peak wind after crossing, reintensification and land impacts. Check both hemispheres and generated births separately.
+- Include the [3C-1b control crossing](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026) on `11-dev-earth30` (`matched_weighted_none` and `matched_weighted_both`, 1 each). Identify the storm, since no ID was saved. The accepted arm had none.
 - Trace the shared flow, wobble, drift and inertia before considering a smooth global steering correction. Preserve storm variety and avoid a hard equator wall. If crossings remain weak and rare, present the measured trade-off to the owner before changing the rule.
 - **Exit.** Compare safeguards, spread, turns, speed and headings on matched births. Carry a steering choice and either a passing crossing result or an explicit owner decision on remaining misses to 3C-4. No implied waiver.
 
@@ -2240,3 +2245,9 @@ For the final version. The trial build stays as it is for T3.
 - Codex, start a fresh session on `main`: check `git status` and the phase gate, review `git diff 1529730..HEAD`, and read `.local/atmosphere/3c1b/handoff_births.csv`.
 - Implement [3C-2](#atmosphere-3c-2) with the accepted birth cohort fixed, including separating the Earth wake clock from seasonal phase and advancing intra-storm Earth seasonal phase at `1/365.25` yr/day rather than `1/60` yr/day.
 - Documentation only in this handoff commit; no reruns, game tests, or push. Local `main` is unpushed.
+
+**3C-1 and 3C-1b reviewed, 3C-2 ready / 28 December 2026 / Claude Code to Codex**
+- Reviewed `1529730..5f81431`. A from-scratch rebuild matched every accepted, rejected and located birth on all three worlds, and `10/10` unit tests pass. [Findings and corrections](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026). Owner approved recording them and correcting the handoff.
+- Use `.local/atmosphere/3c1b/handoff_3c2.csv` (`492` births, years `-1..2`), which replaces the `handoff_births.csv` instruction above. Report spacing conflicts from longer lifetimes and save track rows.
+- Left open on record: `11-dev` concentration (accepted by owner at `37.0%`, now `36.2%`), the control crossing (3C-3) and the deferred birth rate, which needs a base-rate change on `11-dev`.
+- Movement results were not rechecked because no tracks were saved. Documentation and local evidence only. No physics, runtime or game tests. `main` is unpushed. No open PRs or CI runs listed.
