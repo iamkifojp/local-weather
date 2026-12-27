@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 scored](docs/atmosphere/3a-steering.md), awaiting owner decision before 3A-2.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), Codex next with 3A-2.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -842,9 +842,9 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 <a id="atmosphere-3a"></a>
 #### 3A-1 · Codex · What should steer a storm?
 
-**Scored · 27 December 2026 · awaiting owner.** [Registration, scorecards and maps](docs/atmosphere/3a-steering.md). Recommend fixed 3/8, 1/4 and 5/12. Regional misses remain. Stop before tracks.
+**Scored and accepted by the owner · 27 December 2026.** [Registration, scorecards and maps](docs/atmosphere/3a-steering.md). Recommend fixed 3/8, 1/4 and 5/12. Regional misses remain.
 
-**Reviewed · 27 December 2026 · Claude Code.** [Agree with conditions](docs/atmosphere/3a-steering.md#claude-review). Scores reproduced. 1/4 and 3/8 tie overall but win in different basins. The three conditions for 3A-2 await the owner.
+**Reviewed · 27 December 2026 · Claude Code.** [Agree with conditions](docs/atmosphere/3a-steering.md#claude-review). Scores reproduced. 1/4 and 3/8 tie overall but win in different basins. The owner accepted all three [conditions for 3A-2](#atmosphere-3a-2-conditions).
 
 **1.1 reference.** Port the spacing, meeting, depth, open-sea and formation-rate rules from the private calendar in [TileTyphoons](src/Game/TileTyphoons.cs) into the offline harness, calling the unchanged [TyphoonSchedule](src/Climate/TyphoonSchedule.cs). The old `.local/11g-typhoon/replay` is a starting point and lacks those rules. Check any Python copy against the C# harness on the same inputs with exact IDs, stages and ticks and continuous values within 1e-6. The saved exports are rounded, so do not claim parity with a live game. Record 1.1 travel speeds by latitude and the spread of its tracks.
 
@@ -898,6 +898,15 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
+<a id="atmosphere-3a-2-conditions"></a>
+**Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
+
+1. **Judge by basin.** List the misses for each carried weight. Report every correction by basin and season at both 1/4 and 3/8, never by the overall average alone.
+2. **Weight and drift together, first.** Score the three weights with drifts of 0, 1 and 2 m/s on average storm motion before adding any other correction. The review's drift results were seen in advance, so say so in the registration.
+3. **Score the bend.** Compare the band with average IBTrACS motion at 20–35° latitude before relying on any weight there. Use the saved data.
+
+Commit the registration on its own before scoring. Map the carried weights on the generated worlds.
+
 **Movement.** At birth and every six hours, sample the steering band around the centre and add the drift. Relax the previous velocity toward the result, then move on the globe. No route points, turning latitude, target or pull toward the 1.1 curve. 1.1 stays as a benchmark only. Register the sampling neighbourhood, relaxation time and bounds. Exclude the storm's own circulation, terrain breezes and gusts. Interpolate continuously between steps, and compare six-hour with twelve-hour steps on the same turning, stalling and coastal cases.
 
 **Speed scale.** Physical speed is 0.0324° per hour for each m/s. [2A](tools/atmosphere/systems_2a.py) uses 0.11 with separate height scales, chosen for the pace of fronts. Neither may be adopted silently. Compare physical speed with one common multiplier that matches the median 1.1 travel speed between 10° and 25°, chosen before looking at landfalls. Apply it to steering and drift together. On the generated worlds the estimated steering at 20–30° jumps from about 1–2 m/s at `w` = 1/8 to 6–11 m/s at 11/24, so check storms racing away as carefully as stalls.
@@ -918,7 +927,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 3. A slow wobble in the tropical and subtropical wind, seeded by world and date. It strengthens, weakens and shifts the subtropical highs over broad areas for several days to weeks, with a long-term mean of zero. Nearby storms on the same dates feel the same wobble. Never give a storm its own random curve.
 4. Storm size, through the drift, once 3B supplies it.
 
-**Corrections for the regional errors.** All of them act only inside the steering band or on the storm. Hold births, inputs and all other settings fixed. Test each alone against the plain rule, then combine only those that help.
+**Corrections for the regional errors.** All of them act only inside the steering band or on the storm. Hold births, inputs and all other settings fixed. Settle weight and drift together first, as the [conditions](#atmosphere-3a-2-conditions) require. Then test each other factor alone against that baseline and combine only those that help.
 
 | Factor | Trial | Why it might help |
 |---|---|---|
@@ -1785,3 +1794,8 @@ For the final version. The trial build stays as it is for T3.
 - Reran 3A-1 into a temporary folder, all CSVs and maps identical. Harness build 0 warnings/errors. Separately recomputed pairs and fixed-band scores, and checked the belt and season formulas. Wind sampling was not independently checked. No game, runtime or regression checks.
 - Open for the owner, as conditions on 3A-2: judge corrections by basin at both 1/4 and 3/8, cross weights with drift, and score storm motion at 20–35°, where the bend happens.
 - Next: after the owner decides, a fresh Codex session registers 3A-2 with the accepted conditions, commits that registration, then starts track code. `main` is unpushed.
+
+**3A-1 accepted / 27 December 2026 / Claude Code**
+
+- The owner accepted 3A-1 and all three review conditions. Added them to [3A-2](#atmosphere-3a-2-conditions). Plan text only, no checks beyond links and `git diff --check`.
+- Next: Codex, fresh session, 3A-2. Review this diff, register and commit the rules, score weight with drift and the 20–35° motion, then start track code. `main` is unpushed.
