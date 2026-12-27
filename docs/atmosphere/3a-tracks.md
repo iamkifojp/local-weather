@@ -34,7 +34,7 @@ Save CSV under .local/atmosphere/3a/tracks for grouped observed and model vector
 
 At every first crossing the blended wind pointed toward the equator more strongly than drift pushed away. Across the 38 runs the median opposing components at the preceding fix were 5.34 and 0.18 m/s respectively. Birth latitudes ranged from 5.53° to 12.24° absolute. For example, 11-dev storm 2198317420668711477 went from 0.850°N to 0.175°S between ticks 6593360 and 6608360 at physical speed. Lower wind was 8.95 m/s southward, upper 0.96 northward, drift 0.27 northward. Strength was 0.499 over 27.55°C water. Slowing translation alone did not prevent this failure.
 
-**Decision requested.** Register one comparison of smooth tropical weakening against this unchanged baseline. Below 5° absolute geographic latitude cap strength by its previous value times exp(−hours × (1−|latitude|/5)/12), terminating any remaining circulation at the interpolated equator. Report early deaths, including the strength immediately before termination, survival, crossings and turn variety on the same births at both speeds. This would change lifetime and could hide wind errors. Keep the unconstrained trajectory as a diagnostic. No such change has been applied.
+**Initial proposal, superseded by the [Antigravity review request](#antigravity-review).** Register one comparison of smooth tropical weakening against this unchanged baseline. Below 5° absolute geographic latitude cap strength by its previous value times exp(−hours × (1−|latitude|/5)/12), terminating any remaining circulation at the interpolated equator. Report early deaths, including the strength immediately before termination, survival, crossings and turn variety on the same births at both speeds. This would change lifetime and could hide wind errors. Keep the unconstrained trajectory as a diagnostic. No such change has been applied.
 
 ### Motion
 
@@ -69,3 +69,24 @@ The pooled reference median was 0.14202°/h, giving a 1.45118 multiplier. At phy
 | Any land exposure | 343 · 0.27 / 2.43 | 401 · 0.50 / 4.83 |
 
 The registered commands took 5.32 s and 2.65 s respectively. Raw pairs, groups, winds, steps, motion.json and integration.json are in the registered local folder. The integration command reports failed marks in its manifest even when the process exits normally. The crossing stop precedes corrections, ocean comparisons, interactions, full variety and believable-motion review, and owner track pages. No runtime, game or regression checks. No 3B handoff.
+
+<a id="antigravity-review"></a>
+## Antigravity review request · 27 December 2026
+
+**Recommendation for review.** Move the minimum intensity growth and decay work needed for steering from 3B into 3A-2 before choosing a final steering weight. Keep independent size, size-dependent drift, pressure deficit and radial wind geometry in 3B. The owner wants observations to guide the physics. Keep 1.1 for gameplay pacing and impact comparisons. The phase change awaits an owner decision.
+
+### Evidence to check
+
+Review `be4ccb1..cba5328` against the registration. These exploratory calculations used saved rows after the crossing stop. They are not new acceptance thresholds.
+
+- **Steering.** All 19 crossing storms started equatorward at 1/4, with lower winds toward the equator and upper winds away. At the same birth positions, recomputing only the initial northward component as `(1−w) low_v + w high_v + dv` leaves 5 moving equatorward at 3/8 and 4 at 5/12. These are initial directions, not crossing counts. [Fixed steering](../../tools/atmosphere/tracks_3a2.py#L150) ignores strength, so changing intensity alone could hide crossings by ending tracks early.
+- **Growth and decay.** [The experiment](../../tools/atmosphere/tracks_3a2.py#L47) starts at 0.18, omits [1.1’s maturity cap](../../src/Climate/TyphoonSchedule.cs#L410), fixes vigour at 0.825 and only approaches the warm-water target from below. In local `tracks.csv`, take physical speed, years 0–2 births, consecutive six-hour steps starting before age 312 h, land = 0 and sea ≥26°C. Of 9,034 steps, 4,017 gained strength and 5,017 stayed above target unchanged. None weakened. Pressure, humidity and shear have no direct role in this update.
+- **Observed comparison.** In the [saved IBTrACS file](../../IMPLEMENTATION_PLAN.md#best-track-decision), select 1990–2019 main tropical fixes at 00/06/12/18 UTC with [one-minute USA_WIND](https://www.ncei.noaa.gov/sites/g/files/anmtlf171/files/2025-09/IBTrACS_v04r01_column_documentation.pdf). Keep storms whose first ≥34 kt fix was offshore at 34–39 kt with complete tropical wind observations every six hours through +24 h. At +24 h, 333/2,141 (15.6%) reached or exceeded 64 kt, versus 247/425 (58.1%) at or above 0.55 in the physical run. The [3A-1 proxy](3a-steering.md) is provisional. Model birth and first observed threshold attainment differ, as do geography and exposure. This signals a calibration issue without establishing a growth rate.
+
+### Questions for the reviewer
+
+1. Should we isolate steering first by comparing full tracks at the three registered weights on identical births and drift? Check the near-equator drift taper and geographic versus belt latitude. Keep unconstrained paths visible. I withdraw the proposed automatic equator cutoff as the next experiment.
+2. Is a two-way intensity response needed before coupling intensity to steering depth? Consider separate bounded growth and decay rates with memory, testing sea warmth, land, moisture and vertical shear on fixed paths before coupling. Check which inputs actually exist. Seasonal ERA5 fields cannot resolve individual storm environments.
+3. How should we match observed starting intensity, latitude and land exposure, then compare six-hour changes, 24-hour distributions and early deaths? Preserve the basin and season comparisons at 1/4 and 3/8 and the 20–35° bend check. Report whether the proposed scope should change before a new registration.
+
+Read-only review requested. Return findings to the owner. The crossing stop remains in force. No retuning, new simulations or 3B work authorized by this note.

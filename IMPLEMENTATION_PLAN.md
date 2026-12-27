@@ -898,7 +898,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Stopped for owner · 27 December 2026.** [Registration and crossing evidence](docs/atmosphere/3a-tracks.md). The same 19/425 storms crossed the equator at both speeds.
+**Stopped for owner · 27 December 2026.** [Registration and crossing evidence](docs/atmosphere/3a-tracks.md). The same 19/425 storms crossed the equator at both speeds. [Antigravity review requested](docs/atmosphere/3a-tracks.md#antigravity-review) before the owner decides whether to move intensity work forward.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1808,3 +1808,10 @@ For the final version. The trial build stays as it is for T3.
 - [Commands and evidence](docs/atmosphere/3a-tracks.md). Added motion_3a2.py, tracks_3a2.py and optional boxes in run_3a.py. Fixed 1/4 and 2 m/s drift led the combined score. Four bend fixtures passed.
 - 19 new geographic crossings at each speed. No retuning, further corrections, ocean or interaction trials, final variety or track review, runtime or game checks.
 - Owner decision on the scoped weakening comparison before resuming 3A-2. Keep 3B closed. Local commits only.
+
+**3A-2 / paused for Antigravity review / 27 December 2026 / Codex**
+
+- [Review brief and saved-data comparisons](docs/atmosphere/3a-tracks.md#antigravity-review). Recommend moving intensity growth and decay into 3A-2 before final steering selection. Keep size, pressure and wind profiles in 3B.
+- Use IBTrACS for intensity and motion and ERA5 for environmental context. Keep 1.1 as a gameplay benchmark. The automatic equator cutoff proposal is withdrawn.
+- Documentation only. Checked links and `git diff --check`. No new simulations or model changes. The 19 crossings remain open.
+- Next, Antigravity reviews `be4ccb1..cba5328` and the proposal read-only. Return findings to the owner before registration or implementation.
