@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [Corrected 3B replay](docs/atmosphere/3b-review.md). Restored the 3A-2 baseline and jump check, independently verified both parity claims and excluded blocked and post-meeting wakes. Coupled suppression fell from 24 to 17 rolls. Both offline runners passed the affected checks with the four accepted seed flags unchanged.
+
 - 28 December 2026 · [3B-2 storm trail trial](docs/atmosphere/3b-trail.md#results--28-december-2026). Compared `none`, `sea_only`, `moisture_only`, and `both` with bounded `24-day` look-back (`4.7×` faster than unbounded, `0.0` year-boundary diff). Across `349` matched settled storms, `both` prevented `3` births, weakened `106` wake crossers by `−0.82 m/s` mean (max `−8.09 m/s`), preserved close pairs (`1.70–3.15 d`), and passed `3/3` coupled-steering checks (`0` crossings, `0` safeguards). **3B complete.** No game changes.
 
 - 28 December 2026 · [3B-1 offline storm structure, ablations, and coupled steering](docs/atmosphere/3b-structure.md#results--28-december-2026). Unified `2C` water source (`483` warm births/seed), independent intensity and outer circulation size (`corr = 0.391` vs `0.999` control), tapered Holland + gradient-wind `ΔP` profile, pure exposure sampler, and 21-seed coupled replay. Zero crossings and zero invalid/land-gain steps across all 21 seeds; settled world seed passed `4/4` marks; `17/21` fixed seeds passed all marks (4 minor `11-dev` flags recorded). Awaiting owner approval before **3B-2 (storm trail)**. No game changes.

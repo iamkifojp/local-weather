@@ -2172,3 +2172,9 @@ For the final version. The trial build stays as it is for T3.
 - Owner accepted **3B-2 (`both`, 24-day bounded look-back)** alongside `none` as control and opened **[3C](#atmosphere-3c) · Claude Code** (fresh session).
 - Carry on record (status-only): 3B-1's 4 minor `11-dev` fixed-seed flags (seeds 3/6/12 benign `0.01 m/s` `u`-grazing `osc`; seed 15 spread `5.50°`), weak `inflow` size scaling (`max 0.14°`), and checking birth shear + meridional `v` / equator crossings once the world value checker eases tropical `dT/dlat`.
 - `main` is clean and unpushed. Next: Claude Code reviews `0c7f855..HEAD`, runs the Phase Gate check, and freezes 3C's 20-year comparison plan before scoring.
+
+**3B review corrections / cleared for 3C / 28 December 2026 / Codex**
+- Owner authorized all five fixes. [Corrected evidence and commands](docs/atmosphere/3b-review.md) supersede the original baseline, jump, parity and coupled-trail claims. No runtime changes.
+- With the documented PYTHONPATH, `python3 -B -m tools.atmosphere.run_3b` (133.5 s) and `python3 -B -m tools.atmosphere.run_3b2` (60.5 s) passed the affected checks. Exact parity, zero jumps, 3/3 coupled worlds, 17 suppressed rolls before spacing.
+- Gate clear through 3B, no open PRs. The same four accepted fixed-seed flags, weak inflow, world-checker follow-ups and prior owner deferrals stand. Offline checks only.
+- Next freeze the 3C comparison design before scoring. Preserve blinded map review.

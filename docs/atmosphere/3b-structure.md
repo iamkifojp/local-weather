@@ -1,5 +1,7 @@
 # 3B-1 · Independent Size, Intensity, Radial Structure, and Coupled Steering
 
+**Correction · 28 December 2026.** Use the [review replay](3b-review.md) for current evidence. The registration and original scores below are preserved.
+
 ## Registration · 28 December 2026
 
 Base commit `0c7f855`. Offline round **3B-1** as approved by the owner on 28 December 2026: verify independent intensity and outer circulation size, environmental ablations, physically consistent radial pressure/wind/rain structure, a pure exposure sampler, and coupled steering replay **before** adding the storm trail in **3B-2**.

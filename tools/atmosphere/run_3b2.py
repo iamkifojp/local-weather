@@ -19,8 +19,8 @@ from . import structure_3b as s3b
 from . import trail_3b2 as tr
 from .trades_3a2 import OWN, Trade
 
-OUT = Path(".local/atmosphere/3b2")
-DOC = Path("docs/atmosphere/3b2")
+OUT = Path(".local/atmosphere/3b2-review")
+DOC = Path("docs/atmosphere/3b2-review")
 
 
 def _gap_stats(kept_births: list[tuple[str, float, float, int]], same_tile: dict[str, str]) -> dict[str, float]:
@@ -53,6 +53,36 @@ def _gap_stats(kept_births: list[tuple[str, float, float, int]], same_tile: dict
     return {**pack(tile_gaps, "tile"), **pack(near_gaps, "near5")}
 
 
+def _settled_replay(env, births, initial, cfg):
+    """Replay until the spacing and meeting decisions used for deposits match the output."""
+    band = Trade(env.winds, "UV", OWN)
+    ordered = sorted(births.items(), key=lambda kv: (kv[1][2], int(kv[0])))
+    blocked, deaths = initial
+    for iteration in range(1, 17):
+        ledger = tr.WakeLedger()
+        live = {}
+        for sid, birth in ordered:
+            if not -2 * s3b.YEAR <= birth[2] < 4 * s3b.YEAR:
+                continue
+            ok, rows = tr.integrate_coupled_with_trail(env, sid, birth, OWN, ledger, cfg, band=band)
+            if not ok:
+                continue
+            act = live[sid] = cal3.active(rows)
+            if sid in blocked or birth[2] < -s3b.YEAR:
+                continue
+            # Only actual six-hour samples up to contact can deposit a wake.
+            end = deaths[sid][0] if sid in deaths else act[-1]["tick"]
+            ledger.add_storm_rows(sid, [r for r in act if r["tick"] <= end])
+        new = cal3.settle(live, env.surface)
+        if new == (blocked, deaths):
+            assert all(seg.storm_id not in blocked and
+                       (seg.storm_id not in deaths or seg.tick <= deaths[seg.storm_id][0])
+                       for seg in ledger.segments)
+            return live, blocked, deaths, iteration
+        blocked, deaths = new
+    raise RuntimeError(f"{env.world}: wake and settlement decisions did not converge")
+
+
 def main() -> None:
     start = perf_counter()
     hashes = r3._verify_hashes()
@@ -73,20 +103,20 @@ def main() -> None:
     fastest = {w: r3.rev.reference_speed(controls[w]) for w in envs}
 
     # Build accepted 3B-1 settled paths (years -1..2) once per world.
+    initial = {}
     settled_paths: dict[str, list[tuple[str, tuple[float, float, int], list[dict]]]] = {}
     for w, env in envs.items():
         band = Trade(env.winds, "UV", OWN)
         live = {sid: cal3.active(s3b.integrate_coupled(env, sid, b, OWN, band=band, unrestricted=True))
                 for sid, b in warm_all[w].items()}
         blocked, deaths = cal3.settle(live, env.surface)
+        initial[w] = blocked, deaths
         items = []
         for sid in sorted(set(live) - set(blocked), key=lambda s: (warm_all[w][s][2], int(s))):
             yr = warm_all[w][sid][2] // s3b.YEAR
             if not (-1 <= yr <= 2):
                 continue
             rows = cal3.clipped(live[sid], deaths.get(sid), env.surface)
-            if yr == -1 and rows[-1]["tick"] <= -tr.LOOKBACK_H * tr.HOUR:
-                continue
             # Ensure meeting-clipped last row retains v_max/r_outer/land keys cleanly
             clean = []
             for r in rows:
@@ -106,6 +136,7 @@ def main() -> None:
     base_peak_dp: dict[tuple[str, str], float] = {}
     summary_rows, world_rows, gap_rows, cost_rows = [], [], [], []
     wake_dv_by_arm: dict[str, list[float]] = {}
+    checks = []
     yb_max_diff = 0.0
     none_max_diff = 0.0
 
@@ -137,8 +168,10 @@ def main() -> None:
                         pv = max(r["v_max"] for r in evo)
                         pd = max(r["dp_centre"] for r in evo)
                         if cfg.name == "none":
-                            base_peak_v[w, sid] = pv
-                            base_peak_dp[w, sid] = pd
+                            ref = s3b.evolve_fixed_path(env, sid, [
+                                (r["lon"], r["lat"], r["tick"]) for r in rows])
+                            base_peak_v[w, sid] = max(r["v_max"] for r in ref)
+                            base_peak_dp[w, sid] = max(r["dp_centre"] for r in ref)
                         dv = pv - base_peak_v[w, sid]
                         dp = pd - base_peak_dp[w, sid]
                         if cfg.name == "none":
@@ -187,11 +220,18 @@ def main() -> None:
                         yr0_bnd[w, sid] = (True, max(r["v_max"] for r in evo_b), max(r["dp_centre"] for r in evo_b))
                     else:
                         yr0_bnd[w, sid] = (False, 0.0, 0.0)
+                assert yr0_cont.keys() == yr0_bnd.keys()
+                old = sum(b[2] < 0 and rows[-1]["tick"] <= -tr.LOOKBACK_H * tr.HOUR
+                          for _, b, rows in settled_paths[w])
+                assert old > 0
+                checks.append(dict(world=w, omitted_prior_storms=old,
+                                   year0_births=sum(k[0] == w for k in yr0_cont)))
                 for key, val in yr0_cont.items():
                     if key[0] != w:
                         continue
                     val_b = yr0_bnd[key]
                     assert val[0] == val_b[0], (key, val, val_b)
+
                     yb_max_diff = max(yb_max_diff, abs(val[1] - val_b[1]), abs(val[2] - val_b[2]))
 
                 # Timing: bounded vs unbounded wake_at across all yr0-2 storm birth ticks
@@ -228,24 +268,10 @@ def main() -> None:
     cfg_both = tr.ARMS[3]
     coupled_rows = []
     for w, env in envs.items():
-        band = Trade(env.winds, "UV", OWN)
-        ledger = tr.WakeLedger()
-        live = {}
-        kept_c = prev_c = 0
-        ordered_births = sorted(warm_all[w].items(), key=lambda kv: (kv[1][2], int(kv[0])))
-        for sid, birth in ordered_births:
-            ok, rows = tr.integrate_coupled_with_trail(env, sid, birth, OWN, ledger, cfg_both, band=band)
-            if not ok:
-                if 0 <= birth[2] < 3 * s3b.YEAR:
-                    prev_c += 1
-                continue
-            act = cal3.active(rows)
-            live[sid] = act
-            if 0 <= birth[2] < 3 * s3b.YEAR:
-                kept_c += 1
-            if rows[-1]["tick"] > -tr.LOOKBACK_H * tr.HOUR:
-                ledger.add_storm_rows(sid, act)
-        blocked, deaths = cal3.settle(live, env.surface)
+        live, blocked, deaths, iterations = _settled_replay(env, warm_all[w], initial[w], cfg_both)
+        scored = {sid for sid, b in warm_all[w].items() if 0 <= b[2] < 3 * s3b.YEAR}
+        kept_c = len(scored.intersection(live))
+        prev_c = len(scored) - kept_c
         audits = []
         for sid in sorted(set(live) - set(blocked)):
             yr = warm_all[w][sid][2] // s3b.YEAR
@@ -259,9 +285,11 @@ def main() -> None:
         pooled = [r for r in turns if r["hemisphere"] == "all"][0]
         coupled_rows.append(dict(
             world=w, kept_before_spacing=kept_c, prevented=prev_c,
-            settled_n=len(audits),
+            settled_n=len(audits), iterations=iterations,
+            blocked=len(scored.intersection(blocked)), meetings=len(scored.intersection(deaths)),
+            jumps=sum(r["jump"] for r in audits),
             crossings=sum(r["crossing"] for r in audits),
-            bad_safeguard=sum(r["invalid"] or r["osc"] or r["land_gain"] for r in audits),
+            bad_safeguard=sum(r["invalid"] or r["jump"] or r["osc"] or r["land_gain"] for r in audits),
             peak_speed=max(r["peak_speed"] for r in audits),
             five_days=pooled["five_days"], fraction=pooled["fraction"],
             spread=pooled["spread"], variety=pooled["variety"],
@@ -284,10 +312,14 @@ def main() -> None:
         ),
         seconds=perf_counter() - start,
     )
+    r3._save_csv("parity", [dict(**row, global_none_max_diff=none_max_diff,
+                                global_year_boundary_max_diff=yb_max_diff) for row in checks], DOC)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2))
     print("3B-2 complete in", f"{manifest['seconds']:.1f}s")
     print("  none_max_diff:", none_max_diff, "year_boundary_max_diff:", yb_max_diff)
     print("  coupled_all_passed:", manifest["coupled_all_passed"])
+    assert len(base_peak_v) == sum(r["kept"] for r in world_rows if r["arm"] == "none") > 0
+    assert none_max_diff < 1e-12 and yb_max_diff == 0.0 and manifest["coupled_all_passed"]
 
 
 def _draw_trail_svg(summary_rows: list[dict]) -> None:

@@ -21,8 +21,8 @@ from . import structure_3b as s3b
 from . import tracks_3a2 as t
 from .trades_3a2 import OWN, SEEDS, Trade, rev
 
-OUT = Path(".local/atmosphere/3b")
-DOC = Path("docs/atmosphere/3b")
+OUT = Path(".local/atmosphere/3b-review")
+DOC = Path("docs/atmosphere/3b-review")
 
 HASHED = (
     ".local/11g-typhoon/full-local-weather-11-dev.tsv",
@@ -87,13 +87,16 @@ def _warm_births(env: s3b.WorldEnvironment, raw: dict[str, tuple[float, float, i
 
 
 def _run_ablations(envs: dict[str, s3b.WorldEnvironment], warm_fixed: dict[str, dict[str, tuple[float, float, int]]]) -> tuple[list[dict], list[dict]]:
-    # Build one baseline coupled path per warm birth (years 0..2) so every ablation runs on identical positions.
+    # Build one frozen 3A-2 path per warm birth (years 0..2) so every ablation runs on identical positions.
     fixed_paths: dict[tuple[str, str], list[tuple[float, float, int]]] = {}
     for w, env in envs.items():
         band = Trade(env.winds, "UV", OWN)
         for sid, birth in warm_fixed[w].items():
             if 0 <= birth[2] < 3 * s3b.YEAR:
-                rows = s3b.integrate_coupled(env, sid, birth, OWN, band=band, unrestricted=True)
+                # 3A-2 strength governs lifetime, not the fixed UV blend or drift.
+                raw = t.integrate(birth, env.winds, env.surface, .25, 2, rev.PACE, 1., 6,
+                                  unrestricted=True, band=band)
+                rows = cal3.active(cal3.replay(raw, env.surface, env.grid, env.seas))
                 fixed_paths[w, sid] = [(r["lon"], r["lat"], r["tick"]) for r in rows]
 
     ab_rows = []
@@ -150,6 +153,8 @@ def _inspect_coupled(world: str, seed: int, sid: str, rows: list[dict], fastest:
     reversals = [i for i, (p, q) in enumerate(pairwise(act[:-1])) if p["u"] * q["u"] < 0]
     osc = any(k - i < 4 for i, k in zip(reversals, reversals[2:]))
     invalid = any(not isfinite(r[k]) for r in act for k in ("lon", "lat", "u", "v", "strength"))
+    jump = any(t.distance(p, q) > 30 * t.PHYSICAL * (q["tick"] - p["tick"]) / t.HOUR + 1e-8
+               for p, q in pairwise(rows))
     land_gain = any(
         p.get("land", 0.0) == 1.0 and q.get("v_max", q["strength"] * 50.0) > p.get("v_max", p["strength"] * 50.0) + 1e-9
         for p, q in pairwise(act)
@@ -162,7 +167,7 @@ def _inspect_coupled(world: str, seed: int, sid: str, rows: list[dict], fastest:
         seed=seed, world=world, id=sid, hemi="N" if start_lat > 0 else "S",
         hours=6 * last, end=act[-1]["reason"], alive120=last >= 20,
         turn=turn, crossing=crossing, live_cross=live_cross, osc=osc, invalid=invalid,
-        land_gain=land_gain, peak_speed=peak_speed, west48=west48, fast=fast,
+        jump=jump, land_gain=land_gain, peak_speed=peak_speed, west48=west48, fast=fast,
         max_vmax=max(r.get("v_max", r["strength"] * 50.0) for r in act),
         max_router=max(r.get("r_outer", 0.0) for r in act),
     )
@@ -249,13 +254,13 @@ def _run_coupled(envs: dict[str, s3b.WorldEnvironment], warm_all: dict[str, dict
         live_all = sum(r["live_cross"] for r in audits)
         peak = max(r["peak_speed"] for r in audits)
         med_sep = float(np.median(sep_vals)) if sep_vals else 0.0
-        bad_inv = sum(r["invalid"] or r["osc"] or r["land_gain"] for r in audits)
+        bad_inv = sum(r["invalid"] or r["jump"] or r["osc"] or r["land_gain"] for r in audits)
         var_ok = all(r["variety"] for r in pooled)
         passed = (cross_all == 0) and (peak < 30.0 - 1e-9) and (med_sep >= 4.0) and (bad_inv == 0) and var_ok
         seed_rows.append(dict(
             seed=seed, n=len(audits), crossings=cross_all, live_cross=live_all,
             median_sep=med_sep, pairs=len(sep_vals), peak_speed=peak,
-            bad_safeguard=bad_inv, variety_ok=var_ok, passed=passed,
+            jumps=sum(r["jump"] for r in audits), bad_safeguard=bad_inv, variety_ok=var_ok, passed=passed,
         ))
         if seed == OWN:
             for w in sorted(envs):
@@ -267,10 +272,12 @@ def _run_coupled(envs: dict[str, s3b.WorldEnvironment], warm_all: dict[str, dict
 
     settled_turns = _turn_summary(settled_audits, OWN)
     marks = [
+        dict(check="settled_jumps_zero", value=sum(r["jump"] for r in settled_audits),
+             passed=all(not r["jump"] for r in settled_audits)),
         dict(check="settled_crossings_zero", value=sum(r["crossing"] for r in settled_audits),
              passed=all(not r["crossing"] for r in settled_audits)),
-        dict(check="settled_safeguards_zero", value=sum(r["invalid"] or r["osc"] or r["land_gain"] for r in settled_audits),
-             passed=all(not (r["invalid"] or r["osc"] or r["land_gain"]) for r in settled_audits)),
+        dict(check="settled_safeguards_zero", value=sum(r["invalid"] or r["jump"] or r["osc"] or r["land_gain"] for r in settled_audits),
+             passed=all(not (r["invalid"] or r["jump"] or r["osc"] or r["land_gain"]) for r in settled_audits)),
         dict(check="settled_peak_below_30", value=max(r["peak_speed"] for r in settled_audits),
              passed=max(r["peak_speed"] for r in settled_audits) < 30.0),
         dict(check="settled_pooled_variety", value=sum(r["variety"] for r in settled_turns if r["hemisphere"] == "all"),
