@@ -1,5 +1,7 @@
 # 3C · Twenty-year storm comparison
 
+[Results and owner decision point](3c-results.md) · Neither arm qualified. The pre-run design follows.
+
 ## Design freeze · 28 December 2026
 
 Start from the [corrected 3B replay](3b-review.md) at `b2de29a`. The owner assigned the long comparison to Claude Code. This freezes the choices below ahead of implementation. No long-window scores or maps have been opened.

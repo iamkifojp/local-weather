@@ -1087,7 +1087,7 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 <a id="atmosphere-3c"></a>
 #### 3C · Claude Code · Which tracks survive a twenty-year comparison?
 
-**Design opened · 28 December 2026.** [Comparison design](docs/atmosphere/3c-comparison.md) frozen after the [3B corrections](docs/atmosphere/3b-review.md). Claude Code owns implementation and blinded review. No long-window scoring yet.
+**Scored · 28 December 2026 · owner decision required.** Codex completed the [registered comparison](docs/atmosphere/3c-comparison.md) and [blind review](docs/atmosphere/3c/blind.md). [Neither variant qualifies](docs/atmosphere/3c-results.md). Both passed pooled checks on three generated worlds, but crossed the equator on eight active Earth tracks each. No variant frozen. **3D remains blocked.**
 
 Freeze variants before opening the long comparison. Plot 1.1 and each candidate on common scales. Cover every [steering basin](tools/atmosphere/diagnose_1e.py), including Australia in DJF, equatorial controls and analogous generated coasts. Show births, tracks, turns around highs, repeated loops, speed, lifetime, peak strength, first and repeat landfalls, latitude at decay and the fraction reaching temperate coasts. Separate ocean and steering effects. Show zero-count regions and year-to-year spread.
 
@@ -2185,3 +2185,9 @@ For the final version. The trial build stays as it is for T3.
 - Reviewed `b2de29a` against the five corrections and registered the [comparison design](docs/atmosphere/3c-comparison.md). Original owner-approved exceptions remain closed.
 - Planning only. No long-window tracks, maps or scores generated. No game tests.
 - Claude Code next extends the short calendar and low index, registers the executable protocol, then presents anonymous maps before diagnostics.
+
+**3C / scored, no qualifying variant / 28 December 2026 / Codex**
+- Gate clear on entry through `411440b`. Registered `875e18a`, extended the isolated 1.1 calendar and atmospheric window, then completed the [blind review](docs/atmosphere/3c/blind.md) before opening scores.
+- [Commands and evidence](docs/atmosphere/3c-results.md#reproduction-and-limits) cover inputs, generation, scoring, tables, maps and saved-row audit. Exact 3B-2 overlap. Offline only, no game changes.
+- All three generated worlds passed pooled movement checks. No source reached 20 five-day tracks. Each arm crossed on 42 unrestricted Earth tracks including eight live cases. Landfall MAE 17.73 / 24.92 / 25.23 points for 1.1 / none / both.
+- Await owner decision on shared steering and temperate-coast reach. No retuning, fallback, variant freeze or 3D work.

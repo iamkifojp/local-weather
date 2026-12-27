@@ -1,0 +1,35 @@
+{
+  "11-dev": {
+    "seconds": 110.62487875000807,
+    "passes": {
+      "none": 1,
+      "both": 2
+    }
+  },
+  "11-dev-earth30": {
+    "seconds": 131.43321975000435,
+    "passes": {
+      "none": 1,
+      "both": 2
+    }
+  },
+  "11-dev-earth40": {
+    "seconds": 127.64238258299883,
+    "passes": {
+      "none": 1,
+      "both": 2
+    }
+  },
+  "Earth": {
+    "seconds": 198.22641841697623,
+    "passes": {
+      "none": 1,
+      "both": 1
+    }
+  },
+  "key": {
+    "A": "none",
+    "B": "1.1",
+    "C": "both"
+  }
+}

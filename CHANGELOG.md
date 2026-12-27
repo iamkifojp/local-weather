@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [3C twenty-year comparison](docs/atmosphere/3c-results.md). Both variants passed pooled movement checks on three generated worlds. Each crossed the equator on eight live Earth tracks and missed temperate coasts frequently. Neither qualified for 3D. Verified reference rebuilds, matched starts and the corrected 3B-2 overlap. Offline only.
+
 - 28 December 2026 · [Corrected 3B replay](docs/atmosphere/3b-review.md). Restored the 3A-2 baseline and jump check, independently verified both parity claims and excluded blocked and post-meeting wakes. Coupled suppression fell from 24 to 17 rolls. Both offline runners passed the affected checks with the four accepted seed flags unchanged.
 
 - 28 December 2026 · [3B-2 storm trail trial](docs/atmosphere/3b-trail.md#results--28-december-2026). Compared `none`, `sea_only`, `moisture_only`, and `both` with bounded `24-day` look-back (`4.7×` faster than unbounded, `0.0` year-boundary diff). Across `349` matched settled storms, `both` prevented `3` births, weakened `106` wake crossers by `−0.82 m/s` mean (max `−8.09 m/s`), preserved close pairs (`1.70–3.15 d`), and passed `3/3` coupled-steering checks (`0` crossings, `0` safeguards). **3B complete.** No game changes.

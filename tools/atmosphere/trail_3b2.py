@@ -241,6 +241,7 @@ def integrate_coupled_with_trail(
     ledger: WakeLedger,
     cfg: TrailConfig,
     band: Trade | None = None,
+    *, force_birth: bool = False,
 ) -> tuple[bool, list[dict[str, Any]]]:
     """Re-integrate coupled steering from birth with active storm trail wake feedback."""
     from .trades_3a2 import lower as uv_lower
@@ -250,7 +251,7 @@ def integrate_coupled_with_trail(
     e0_raw = env_world.sample(x, y, start)
     dt0, dq0 = ledger.wake_at(x, y, start, storm_id, cfg.lookback_h) if (cfg.sea_trail or cfg.moisture_trail) else (0.0, 0.0)
     p_keep = birth_survival_prob(e0_raw.sst_c, dt0, dq0, cfg)
-    if (cfg.sea_trail or cfg.moisture_trail) and s3b._seeded_unit(env_world.world_seed, storm_id, "trail_birth") >= p_keep:
+    if not force_birth and (cfg.sea_trail or cfg.moisture_trail) and s3b._seeded_unit(env_world.world_seed, storm_id, "trail_birth") >= p_keep:
         return False, []
 
     r0 = s3b.initial_r_outer(env_world.world_seed, storm_id, e0_raw.disturb_radius_deg)
@@ -279,6 +280,7 @@ def integrate_coupled_with_trail(
         rows.append(dict(
             tick=tick, lon=x, lat=y, belt=belt, u=u, v=v,
             strength=v_eff / 50.0, v_max=v_eff, r_outer=state.r_outer,
+            front_phase=state.front_phase, p_env=e_now.p_env_hpa,
             land=e_now.land, sea=e_now.sst_c, q_env=e_now.q_env,
             dt_wake=dtw, dq_wake=dqw, reason=reason,
         ))

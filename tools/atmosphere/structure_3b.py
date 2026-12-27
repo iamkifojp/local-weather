@@ -437,14 +437,20 @@ def _cyclic_interp_grid(stack: np.ndarray, tick: int, lat_centers: np.ndarray, l
 class WorldEnvironment:
     """Precomputed world fields derived from frozen SC+M2+I+FZ, 2C water, and 2A systems."""
 
-    def __init__(self, path: Any, world_seed: int = OWN):
-        self.world = path.stem.removeprefix("full-local-weather-")
-        self.world_seed = int(world_seed)
-        data, _ = ocean.r.join(a.p.read_planetsmith_tsv(path)[0])
-        self.grid = a.p.prepare_grid(data, ocean.r.e.CFG)
-        self.bg, self.seas = ocean.trace.prepare(self.grid, self.world_seed)
-        self.surface = t.Surface(path)
-        self.winds = t.Winds(self.world)
+    def __init__(self, path: Any, world_seed: int = OWN, *, earth=None, hours=(-337, 3 * 1440 + 337)):
+        if earth is None:
+            self.world = path.stem.removeprefix("full-local-weather-")
+            self.world_seed = int(world_seed)
+            data, _ = ocean.r.join(a.p.read_planetsmith_tsv(path)[0])
+            self.grid = a.p.prepare_grid(data, ocean.r.e.CFG)
+            self.bg, self.seas = ocean.trace.prepare(self.grid, self.world_seed)
+            self.surface = t.Surface(path)
+            self.winds = t.Winds(self.world)
+        else:
+            self.world_seed = world_seed
+            self.world = "Earth"
+            self.grid, self.surface, self.winds = earth
+            self.bg, self.seas = ocean.trace.prepare(self.grid, world_seed)
         self.lat_centers = self.grid.lat_centers
         self.lon_centers = self.grid.lon_centers
         cfg = self.grid.config
@@ -470,9 +476,9 @@ class WorldEnvironment:
         self._conv = np.stack(conv_list, axis=0)
         self._pring = np.stack(pring_list, axis=0)
 
-        # Index 2A lows by hour across [-337, 3*1440+337].
+        # Index 2A lows across the requested calendar, including tails.
         tracks = s2a.generate_systems(
-            self.bg, -337, 3 * 1440 + 337, s2a.TRANSPORT_MODES["blend_bounded"], front_variety=True
+            self.bg, *hours, s2a.TRANSPORT_MODES["blend_bounded"], front_variety=True
         )
         self._lows_by_h: dict[int, list[tuple[float, float, float, float, float, float]]] = defaultdict(list)
         for sys in tracks:
