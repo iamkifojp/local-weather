@@ -1087,6 +1087,8 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 <a id="atmosphere-3c"></a>
 #### 3C · Claude Code · Which tracks survive a twenty-year comparison?
 
+**Design opened · 28 December 2026.** [Comparison design](docs/atmosphere/3c-comparison.md) frozen after the [3B corrections](docs/atmosphere/3b-review.md). Claude Code owns implementation and blinded review. No long-window scoring yet.
+
 Freeze variants before opening the long comparison. Plot 1.1 and each candidate on common scales. Cover every [steering basin](tools/atmosphere/diagnose_1e.py), including Australia in DJF, equatorial controls and analogous generated coasts. Show births, tracks, turns around highs, repeated loops, speed, lifetime, peak strength, first and repeat landfalls, latitude at decay and the fraction reaching temperate coasts. Separate ocean and steering effects. Show zero-count regions and year-to-year spread.
 
 **First question: do they look like individuals?** Before reading the diagnostics, view unlabelled 1.1 and candidate maps and say whether a player would call the storms repetitive. Then repeat the 3A-2 variety marks over 20 years, overall and for each busy birthplace. Report how often consecutive storms reaching the same coast arrive from nearly the same direction.
@@ -2178,3 +2180,8 @@ For the final version. The trial build stays as it is for T3.
 - With the documented PYTHONPATH, `python3 -B -m tools.atmosphere.run_3b` (133.5 s) and `python3 -B -m tools.atmosphere.run_3b2` (60.5 s) passed the affected checks. Exact parity, zero jumps, 3/3 coupled worlds, 17 suppressed rolls before spacing.
 - Gate clear through 3B, no open PRs. The same four accepted fixed-seed flags, weak inflow, world-checker follow-ups and prior owner deferrals stand. Offline checks only.
 - Next freeze the 3C comparison design before scoring. Preserve blinded map review.
+
+**3C / design started / 28 December 2026 / Codex**
+- Reviewed `b2de29a` against the five corrections and registered the [comparison design](docs/atmosphere/3c-comparison.md). Original owner-approved exceptions remain closed.
+- Planning only. No long-window tracks, maps or scores generated. No game tests.
+- Claude Code next extends the short calendar and low index, registers the executable protocol, then presents anonymous maps before diagnostics.
