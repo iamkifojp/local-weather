@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 28 December 2026 · [3C-1 dynamic birthplaces and formation frequency](docs/atmosphere/3c1-formation.md#results--28-december-2026). Separated opportunity chance from weighted open-water tile selection with zero wake double-counting (`6/6` unit tests). Distinct birth coordinates roughly doubled (`46→99`, `64→127`, `58→129`; repeat share `47–58% → 7–14%`), `34` cold-center births recovered, exact `3B-2`/cold/bounded-year-0 rebuilds (`0.0` diff), `0` spacing violations in years `-1..2`, and `0` crossings/safeguards across all 18 runs. Awaiting owner review before `3C-2`. Offline only.
+- 28 December 2026 · [3C-1 dynamic birthplaces and formation frequency](docs/atmosphere/3c1-formation.md#results--28-december-2026). Separated opportunity chance from weighted open-water tile selection with zero wake double-counting (`6/6` unit tests). Distinct birth coordinates roughly doubled (`46→99`, `64→127`, `58→129`; repeat share `47–58% → 7–14%`), `34` cold-center births recovered, exact `3B-2`/cold/bounded-year-0 rebuilds (`0.0` diff), `0` spacing violations in years `-1..2`, and `0` crossings/safeguards across all 18 runs. Owner accepted `dynamic_rate_both` (keeping `PLANET_TARGET_RAW = 63` until after `3C-2`) and opened `3C-2` with Codex. Offline only.
 
 - 28 December 2026 · [3C twenty-year comparison](docs/atmosphere/3c-results.md). Both variants passed pooled movement checks on three generated worlds. Each crossed the equator on eight live Earth tracks and missed temperate coasts frequently. Neither qualified for 3D. Verified reference rebuilds, matched starts and the corrected 3B-2 overlap. Offline only.
 

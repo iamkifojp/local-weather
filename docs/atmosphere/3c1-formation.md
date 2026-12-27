@@ -126,3 +126,5 @@ Carry **`dynamic_rate_both`** (with `matched_weighted_both` retained as diagnost
 
 - Tables: [summary.csv](3c1/summary.csv) · [cohorts.csv](3c1/cohorts.csv) · [regions.csv](3c1/regions.csv) · [sparse.csv](3c1/sparse.csv) · [rejections.csv](3c1/rejections.csv) · [replay_checks.csv](3c1/replay_checks.csv)
 - Maps: [births_map.png](3c1/births_map.png) · [region_zoom.png](3c1/region_zoom.png)
+
+**Owner decision · 28 December 2026.** Accepted **Option 2**: retain **`dynamic_rate_both`** (with `matched_weighted_both` kept as diagnostic control and `11-dev` top-5 concentration `37.0%` accepted as natural basin clustering), keep `PLANET_TARGET_RAW = 63` for now, defer the ~2× global birth-rate revisit until after `3C-2` restores lifetime and temperate reach, and hand the birth cohort (`.local/atmosphere/3c1/handoff_births.csv`) to **3C-2 (Codex)**.
