@@ -1066,7 +1066,7 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 - Start from the current band with UV, 1× wobble and the [settled calendar](docs/atmosphere/3a-calendar.md). Repeat its movement marks after coupling: no crossings, separation, pooled turns and speed.
 - Eastward storms are accepted until the [value checker](#world-value-checker) exists. Report the share west of birth at 48 hours. It is not a pass mark here, and do not adjust steering to improve it.
 - Choose one water source for both formation and growth. 2C water is 1.7–1.9°C colder at birth than 1.1's and puts 70 of 425 births below the 26°C needed to form.
-- The [storm trail](docs/atmosphere/3a-pacific-review.md#claude-review) below is still a proposed trial. Ask the owner before running it.
+- **Owner decision · 28 December 2026:** run 3B in two sequential offline rounds so core structure is verified before adding another variable: **3B-1** (independent size, intensity, environmental ablations, consistent radial structure, pure sampler, and coupled steering replay) first, then **3B-2** (approved storm trail: none, sea only, moisture only, both) once 3B-1 passes.
 
 **Structure.** Keep one centre and ID. Track peak wind intensity and outer circulation size as separate quantities with memory. Initialize size from disturbance extent where available, otherwise use a documented seeded spread independent of initial intensity. Update them every six hours with separate response times and bounded rates. Keep 3A-2 strength as the steering input for the first comparison. Then let intensity set the steering weight and size set the drift, replay the coupled variant from birth and repeat the 3A-2 exit marks before 3C.
 
@@ -1074,7 +1074,7 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 - Record environmental pressure, central pressure deficit and the radial wind profile together. Derive a consistent deficit from the profile and latitude, then calculate central pressure relative to the surroundings. Compare similar deficits spread across different distances. Avoid prescribing peak wind, radius and pressure independently in ways that contradict one another.
 - Return separate radii for the optional eye, maximum winds, destructive winds, outer circulation and rain bands. Derive threshold crossings from the wind profile, with no destructive zone below threshold. Rain may outlast or extend beyond circulation. Apply translation once and derive local exposure from the signed flank and distance. Carry the same ID through moist expansion, core loss and bounded decay with a dry cutoff.
 
-**Storm trail · owner idea, 27 December 2026 · proposed trial.** A storm should leave cooler sea and drier air behind it, so the next one there is less likely to form or grow. 1.1 has no such effect. It only blocks births within 13.5° of a living storm.
+**Storm trail · owner idea, 27 December 2026 · approved for 3B-2 (after 3B-1 passes), 28 December 2026.** A storm should leave cooler sea and drier air behind it, so the next one there is less likely to form or grow. 1.1 has no such effect. It only blocks births within 13.5° of a living storm.
 
 - **Sea temperature.** Cool the water along the past track, more where the storm was strong and slow, little near a weak birth. Most real cooling comes from wind stirring up deeper water, so do not model it only as heat taken by the storm. Recover over days to weeks.
 - **Moisture.** Dry the air behind the storm as a separate effect with its own, shorter recovery. Cooler water also supplies less moisture, so do not count that loss twice. No global moisture field exists yet: Planetsmith's is missing over ocean and 2B's covers single sites. Register a simple estimate from sea warmth and land first.
@@ -2144,3 +2144,9 @@ For the final version. The trial build stays as it is for T3.
 - Phase gate: nothing blocks. Status only: SW Pacific and wide-ocean trades deferred, seed 17 exception, UV smoothing at the equator before game use, 49 fast storms flagged. No open PRs or Actions runs at last check.
 - Antigravity first reviews `661e7f8..HEAD`: the [trial registration and result](docs/atmosphere/3a-tropics-trial.md) and [runner](tools/atmosphere/tropics_3a2.py). `--check` replays the current band in about 25 seconds. Don't rerun the trial itself.
 - Then register 3B's ranges, water source and comparisons in their own commit before scoring. Offline only, `main` is unpushed.
+
+**3a-tropics-trial review complete, 3B split into 3B-1 & 3B-2 / 28 December 2026 / Antigravity**
+- Appended [Antigravity review](docs/atmosphere/3a-tropics-trial.md#antigravity-review) confirming `chosen = None` (`T0+UV` retained) and updated the stale `CHANGELOG.md` line.
+- Traced `T2+UV`'s 82 live crossings to removed poleward thermal upper `v` (`2.2–3.6 m/s`) flipping `pole_v(band + drift)` equatorward on 7/9 crossing births (`79/82`); recorded as a check requirement for the world value checker.
+- Verified `15/15` hashes, `alpha=0` separation (`≤4.26e−14 hPa`), `tropics_3a2 --check` (`21×2,582` rows exact), CSV tables, and SVG structure (no rasterizer installed).
+- Owner approved splitting 3B into **3B-1** (structure + ablations + coupled steering) followed by **3B-2** (storm trail). Registering 3B-1 next.

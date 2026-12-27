@@ -143,3 +143,27 @@ The three worlds share a seed. No calendar, spacing, meetings, ocean, game or re
 The registered round is spent and the current version stays. The cause found by the [wind check](3a-tropics.md) stands, since T2 did turn storms west. What failed is a fixed share by latitude.
 
 **Suggested after seeing these results, not approved:** one more round in which the correction depends on each world's own slope. It would remove only the part of the average slope steeper than Earth's, at both levels, keep UV, and leave the Earth input nearly unchanged by design. Crossings are the main risk, because T2 + UV shows that storms freed from the eastward push can drift over the equator. The alternative is to accept eastward storms on generated worlds and go on to 3B.
+
+## Antigravity review · 28 December 2026
+
+**Verdict: agree — no blocking defects.** The negative result (`chosen = None`, keep `T0+UV`) stands, and 3A-2 is clear to close into 3B. No frozen Phase 1/2/3A modules, runtime files, or tracked exporter code were modified.
+
+### Checks reproduced
+
+- **Registration and scope:** `git diff e442541..ab9e139` confirms the registered formulas, thresholds, seeds, and selection order above were not altered after `e442541`, and zero edits landed in `src/`, `Mod/`, `tests/`, `tools/atmosphere/reference_3a/`, or frozen Phase 1/2/3A modules.
+- **Hashes and thermal-slope separation:** All `15/15` input SHA-256 hashes match `.local/atmosphere/3a/tropics/manifest.json`. Independent `alpha_low = alpha_upp = 0` runs across Earth and all three dev worlds matched the row-mean pressure term within `≤ 8.88e−15 hPa` (lower) and `≤ 4.26e−14 hPa` (upper), with `dt_sl = 0.000e+00`. Direct `FZ` recomputation using `s²` on the zonal-mean upper thermal slope matched `versions()['T2']` within `≤ 2.13e−14 m/s`. Recomputed `versions(grid)` matched all three cached `.npz` files to `0.000e+00`.
+- **Replay check (`--check`):** Ran `PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.tropics_3a2 --check` (22 s, without rerunning the trial). All `21` seeds × `2,582` rows (`54,222` rows) matched Path A `W1`/`UV` exactly, seam and cold reverse replay passed, and all three `.npz` SHA-256 hashes remained bit-for-bit identical.
+- **Tables and SVGs:** Independently verified Earth `T0` interpolation (`0.000e+00` vs saved `pairs.csv`/`bend.csv`), protected basin deltas (`T0`/`T1` fail odd SW Indian at `+0.122`/`+0.116`; `T1+UV` passes at `≤ −0.001`; `T2`/`T2+UV` fail Australia and SW Indian), SW Pacific UV-drop costs (`+0.116–0.184 m/s`), Earth and dev ocean winds, `425`-birth audit counts (`223/48`, `238/49`, `324/48`; zero loops, oscillations, or all-land gains), `T1+UV` `11-dev` `west48` across all 21 seeds (`30.3%–40.2%`), and `T2+UV` max pooled turn share (`83.6%`). Structurally verified all three SVGs (`6` panels each, `20` top-row polylines, valid headers/viewBoxes, zero broken relative links). *Not raster-viewed: no SVG rasterizer is installed in this sandbox.*
+
+### Crossing cause and World Value Checker implication
+
+The untested explanation under *Crossings and movement* above suggested that weaker eastward flow leaves `T2+UV` storms longer in low latitudes *"where the model still pushes them toward the equator."* Sampling the steering band at birth shows a different primary mechanism:
+
+- In `T0+UV`, all `9` crossing births actually have **poleward** net meridional steering (`pole_v(band + drift)` = `+0.82` to `+2.86 m/s`), because the strong thermal upper-level cross-isobar poleward wind (`+5.0` to `+6.8 m/s` at `6–9°`) offsets the remaining lower-level equatorward inflow through `w_north = 0.45–0.50`.
+- Because `term()` subtracts the full damped-wind vector `(u, v)` of the zonal-mean thermal slope, `T2+UV` removes `2.2–3.6 m/s` of poleward upper `v` (plus `0.3–1.5 m/s` lower `v`), directly flipping `pole_v(band + drift)` to **equatorward (`−0.15` to `−0.29 m/s`)** at birth on 7 of the 9 crossing births (`79/82` crossings; all `82/82` crossings are live before expiry).
+- **Implication for the [world value checker](../../IMPLEMENTATION_PLAN.md#world-value-checker):** easing tropical `dT/dlat` upstream of the wind solver reduces that same poleward thermal `v` at both levels. Before 3C freezes tracks, the checker's offline ranges must be checked against equator crossings and meridional balance (`v` / `V_ek_rf` / `w_north`), not just westward `u`.
+
+### Minor non-blocking notes
+
+- Commit `e442541` locked the registration text here while [tropics_3a2.py](../../tools/atmosphere/tropics_3a2.py) was committed alongside the results at `1666da0` (all formulas and thresholds match `e442541` verbatim).
+- [CHANGELOG.md](../../CHANGELOG.md) still ended the trial bullet with `"Awaiting owner decision."`; updated in the same commit as this review.
