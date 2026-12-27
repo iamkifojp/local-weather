@@ -156,3 +156,5 @@ Per-storm `mean|Δr_step_max| / max` for signed/localized size factors: `no_pres
 - Tables: [ablations.csv](3b/ablations.csv) · [classes.csv](3b/classes.csv) · [coupled_marks.csv](3b/coupled_marks.csv) · [coupled_seeds.csv](3b/coupled_seeds.csv) · [coupled_turns.csv](3b/coupled_turns.csv) · [west48.csv](3b/west48.csv)
 
 Stopped for owner decision on accepting 3B-1 (with the 4 `11-dev` fixed-seed flags noted) before registering **3B-2 (storm trail)**.
+
+**Owner decision · 28 December 2026.** Accepted 3B-1 as-is with the 4 minor `11-dev` fixed-seed flags recorded and opened [3B-2 (storm trail)](3b-trail.md).

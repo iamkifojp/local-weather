@@ -1059,7 +1059,7 @@ Hand off timestamped centre, velocity, strength, steering at both levels, drift,
 <a id="atmosphere-3b"></a>
 #### 3B · Antigravity · How do size and intensity evolve separately?
 
-**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result. **3B-1 scored once, awaiting owner review before 3B-2:** [structure, ablations, and coupled steering replay](docs/atmosphere/3b-structure.md#results--28-december-2026).
+**Opened by the owner, 28 December 2026.** Antigravity takes this turn. Claude Code takes 3C, so a different tool reviews the result. **3B-1 accepted (28 December 2026)** with the 4 minor `11-dev` fixed-seed flags recorded ([results](docs/atmosphere/3b-structure.md#results--28-december-2026)). **3B-2 (storm trail) registered:** [3b-trail.md](docs/atmosphere/3b-trail.md).
 
 **Carried in from 3A-2.**
 
@@ -2156,3 +2156,8 @@ For the final version. The trial build stays as it is for T3.
 - Settled world seed passed `4/4` marks (`0` crossings, `0` safeguards, `11.64 m/s` peak, `3/3` variety). Fixed 21 seeds: `0` crossings, `0` invalid/land-gain, max `12.27 m/s`, separation `4.10–5.58°`, `62/63` variety checks; `17/21` seeds passed every check (`11-dev` seeds 3/6/12 had 1 benign `0.01 m/s` `u`-grazing `osc` flag each; seed 15 spread `5.50°` vs `6.0°`).
 - Independent size/intensity verified (`corr = 0.391` vs `0.999` control); all 4 canonical classes appeared naturally (`177/15/218/73`) with `54` broad storms spanning `ΔP 7.6–94.6 hPa`. [Full results](docs/atmosphere/3b-structure.md#results--28-december-2026).
 - Stop for owner approval to accept 3B-1 (with the 4 `11-dev` fixed-seed flags noted) before registering **3B-2 (storm trail)**. Offline only, `main` is unpushed.
+
+**3B-1 accepted, 3B-2 (storm trail) registered / 28 December 2026 / Antigravity**
+- Owner accepted 3B-1 as-is (4 minor `11-dev` fixed-seed flags carried on record) and authorized **3B-2 (storm trail)**.
+- Pre-registered [3b-trail.md](docs/atmosphere/3b-trail.md) with `trail_3b2.py`, `test_3b2.py`, and `run_3b2.py` before scoring: bounded `24-day` (`576 h`) look-back, `τ_sea = 8.0 d`, `τ_moist = 2.5 d`, no double-counting, non-forbidding birth suppression, and matched-path + coupled-steering checks.
+- Next: run `run_3b2.py` once and record results. Offline only, `main` is unpushed.
