@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), 3A-2 latitude comparison approved, intensity retained in 3B.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), 3A-2 latitude comparison cleared crossings but failed variety, intensity retained in 3B.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -851,6 +851,8 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 <a id="typhoon-band"></a>
 **The typhoon band · owner direction, 27 December 2026.** Add one special band near 600 hPa whose only job is to drive typhoons realistically. **It does not need to resemble real 600 hPa wind.** Judge it by how storms move: their direction, speed, turns and variety. Fronts, clouds, rain and local wind never read it, so it can change without touching the frozen winds or anything passed at Gate B. Never show it to players as a measured wind.
 
+**Owner clarification · 27 December 2026.** Every typhoon uses this one shared, independently tunable band at formation and throughout its calculated path. Initialize it from our two wind levels. Tune only the typhoon band. Direct ERA5 600 hPa remains a comparison.
+
 What it must still obey:
 
 - One smooth wind field shared by every storm, set by world, place and date. Never a path for a single storm.
@@ -898,7 +900,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Active · 27 December 2026.** Owner authorized [one latitude comparison](docs/atmosphere/3a-latitude.md) with the crossing failure open. Scope limited to offline 3A-2 tools, evidence and handoff. Owner accepted [steering first with qualifications](docs/atmosphere/3a-steering-revision.md). All 36 configurations failed the crossing safeguard. Two births crossed in every configuration. Intensity coupling moves to 3B, including the rising-weight replay in the ocean paragraph below.
+**Stopped for owner · 27 December 2026.** [Latitude comparison](docs/atmosphere/3a-latitude.md) had zero unrestricted crossings but failed turn variety on 11-dev at both speeds. [Earlier steering revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1829,3 +1831,10 @@ For the final version. The trial build stays as it is for T3.
 - [Command, results and decision](docs/atmosphere/3a-steering-revision.md). Corrected the 79 shared fixes, isolated steering corrections and saved unrestricted tracks. Reverse replay matched. No gameplay checks.
 - All 36 configurations crossed. Two earth30 storms crossed while active in every case. Fixed 5/12 reduced crossings to two but missed variety. No intensity coupling or automatic cutoff.
 - Stop for owner decision on a single latitude-dependent comparison. No further tuning, ocean, interaction or 3B work yet. Local commits only.
+
+**3A-2 latitude comparison / stopped on variety / 27 December 2026 / Codex**
+
+- Reviewed 7cfdf8a..2cc727f and earlier gate evidence. Owner authorized one comparison with crossings open. Registered separately in ef31b86.
+- [Command, evidence and next decision](docs/atmosphere/3a-latitude.md). Zero crossings at both speeds through unrestricted tails. Improved overall IBTrACS motion but underestimated westward motion for NW Pacific typhoons.
+- 11-dev turned 7/100 physical and 7/91 matched. Replay and fixed-control checks passed. No game, ocean, interaction or 3B work.
+- Owner reaffirmed one shared typhoon-only 600 hPa band throughout every path. Await decision on the east/west component trial before further tuning.

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 27 December 2026 · [Latitude-dependent typhoon steering](docs/atmosphere/3a-latitude.md) eliminated crossings at both speeds. Mean motion improved across six basins, but NW Pacific typhoons moved too little westward and 11-dev failed turn variety. Offline trial only. Gameplay unchanged.
+
 - 27 December 2026 · [3A-2 steering revision](docs/atmosphere/3a-steering-revision.md) removed 79 shared observations from the outer sample and traced storms past their normal end to audit crossings. Two storms crossed while active in all 36 configurations. Baseline and reverse replay matched. Offline only. Paused for owner review.
 
 - 27 December 2026 · Corrected [T3 snow evidence](docs/atmosphere/t3-readability.md) and moved cleanup to a scenario hook. The one-hour spell was perceived as snow for 5,060 ticks (2.024 game hours). Release build clean, windowed T3 passed 1/1 (`pickle-crjvt1g5`). Gate T remains passed. No gameplay changes.

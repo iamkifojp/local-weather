@@ -90,7 +90,7 @@ def bend_diagnostics(rows, original_keys, writer=save):
     return summary
 
 
-def score(sample, rows, *, adjustment=None, drifts=range(3)):
+def score(sample, rows, *, adjustment=None, drifts=range(3), bands=None):
     groups = defaultdict(list)
     keys = ("split", "basin", "season", "lat_bin", "intensity")
     for j, row in enumerate(rows):
@@ -99,12 +99,14 @@ def score(sample, rows, *, adjustment=None, drifts=range(3)):
     obs, lo, hi = [np.array([[float(r[p+c]) for r in rows] for c in "uv"])
                    for p in ("", "model850_", "model250_")]
     detail, basins, scores = [], [], []
-    for label, w in WEIGHTS.items():
+    if bands is None:
+        bands = {label: lo + w*(hi-lo) for label, w in WEIGHTS.items()}
+    for label, wind in bands.items():
         for d in drifts:
             config = dict(sample=sample, weight=label, drift=d)
-            pred = lo + w*(hi-lo) + d*a.drift(lat)
+            pred = wind + d*a.drift(lat)
             if adjustment is not None:
-                pred += adjustment(w, lo, hi)
+                pred += adjustment(WEIGHTS[label], lo, hi)
             bins = defaultdict(list)
             for group, ids in sorted(groups.items()):
                 x, y = pred[:, ids].mean(axis=1), obs[:, ids].mean(axis=1)
