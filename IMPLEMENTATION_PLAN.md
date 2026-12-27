@@ -912,6 +912,8 @@ Blending two levels works fairly well when the winds are right, except over the 
 - Stop for the owner with paired charts. No second round, wind refit, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-limited"></a>
+**Owner decision · 28 December 2026.** Retain [1× regional wobble alone (W1)](docs/atmosphere/3a-limited.md) on the typhoon band for offline steering. Leave moving systems out of typhoon steering.
+
 **Limited moving systems · owner approved one round, 27 December 2026.** Follows the [wobble review](docs/atmosphere/3a-wobble.md#claude-review). Commit the registration before scoring.
 
 - Compare the band, the regional wobble alone, and the regional wobble with limited moving systems. Keep the unlimited pair at current strength as a control. Same births, prior tails, physical speed, band weights, drift and inertia.
@@ -1951,3 +1953,9 @@ For the final version. The trial build stays as it is for T3.
 - [Command, maps and results](docs/atmosphere/3a-limited.md#result--27-december-2026). Registered 4dee416. Recommend W1 at 5.18°, zero crossings and 18.67 m/s peak. L1 added 0.15°. Both stronger settings crossed.
 - All 24 replays matched. Five additional seeds cleared 4°. Earth error rose slightly. Offline only, no game or regression runs.
 - Owner decision next. Natural coverage, ocean, spacing and meetings remain open in 3A-2. No refit or 3B.
+
+**3A-2 / W1 retained / 28 December 2026 / Codex**
+
+- Owner accepted 1× wobble alone after reviewing the [comparison](docs/atmosphere/3a-limited.md) in 928ecd7.
+- Plan, report and changelog only. Checked `git diff --check`. No reruns or gameplay changes.
+- Natural coverage, ocean effects, spacing and meetings remain open. No further trial or 3B work authorized.

@@ -12,7 +12,7 @@ After blending the moving wind m, use m / sqrt(1 + |m|² / 3²) in m/s before ad
 
 ## Result · 27 December 2026
 
-**Recommend 1× wobble alone (W1).** It clears the movement and separation gates. Limited systems (L1) add 0.15° of separation and one fast track. Both higher strengths cross the equator with or without systems. Only the unlimited control hits the speed cap.
+**The owner retained 1× wobble alone (W1) for offline steering on 28 December 2026.** It clears the movement and separation gates. Limited systems (L1) add 0.15° of separation and one fast track. Both higher strengths cross the equator with or without systems. Only the unlimited control hits the speed cap.
 
 [11-dev maps](3a2/limited/11-dev.svg) · [Earth30 maps](3a2/limited/11-dev-earth30.svg) · [Earth40 maps](3a2/limited/11-dev-earth40.svg). Each row compares the three strengths for one birth year. Orange follows the same flagged IDs, including past extremes, across all variants. Colours identify cases for inspection, not failures in every panel.
 
@@ -66,4 +66,4 @@ Registration 4dee416. The four functions ran once in order, in separate invocati
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.limited_3a2
 ```
 
-Raw tracks, repeat endpoints and manifest in .local/atmosphere/3a/limited. No refit, game changes or regression checks. Await owner decision.
+Raw tracks, repeat endpoints and manifest in .local/atmosphere/3a/limited. No refit, game changes or regression checks.

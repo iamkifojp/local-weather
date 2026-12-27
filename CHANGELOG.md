@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 27 December 2026 · [Offline wobble comparison](docs/atmosphere/3a-limited.md) found 5.18° day-five separation with 1× wobble alone. Stronger settings crossed the equator. Limited moving systems removed runaway speeds and added little variation. Awaiting owner review.
+- 27 December 2026 · [Offline wobble comparison](docs/atmosphere/3a-limited.md) found 5.18° day-five separation with 1× wobble alone. Stronger settings crossed the equator. Limited moving systems removed runaway speeds and added little variation. The owner retained 1× wobble alone on 28 December.
 
 - 27 December 2026 · [Regional typhoon wobble](docs/atmosphere/3a-wobble.md) reached 5.71° median day-five separation across three years. All three worlds passed pooled variety without crossings. Fast tracks and historical motion errors increased. Offline candidate only.
 
