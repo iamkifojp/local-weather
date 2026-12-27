@@ -146,3 +146,15 @@ Every Ekman-based option raises all five crossing birthplaces cleanly above the 
 ### Owner decision · 28 December 2026
 
 Proceed with **Path A** for Codex's approved round: compare `W1` as it is, `V_ek_rf=0.025` (N–S only), and `V_ek025+latU(0.35,16)` (both parts), with rejection threshold `>+0.10 m/s` on either parity split in Australia `110–<155°E`, SW Indian, or NW Pacific typhoons `≥64 kt`. Keep frozen winds untouched for 3A-2. **Deferred for a later revisit:** wide-ocean trade winds (including Gemini #1's `d_east` basin fetch) and the remaining `SW Pacific 155–180°E` `12–22°S` miss, to be revisited alongside frozen `850 + 250 hPa` winds so `250 hPa` eastward bias does not offset the fix.
+
+## Path A registration · 28 December 2026
+
+One offline round on 2cc6246. Inherit all 15 SHA-256 inputs from the [steering revision](3a-steering-revision.md) and its motion manifest, verified by revision_3a2.inputs. [Limited-round](3a-limited.md) W1 control, unchanged 1× regional anomaly, physical speed, six-hour steps, 12-hour inertia, 2 m/s drift scale and component weights. Only the sampled low wind changes before blending. V uses [v_ek_rf](../../tools/atmosphere/review_trades_3a2.py) at 0.025 on the original vector, UV adds the Path A westward reduction above, also using original u. No moving systems.
+
+- Earth uses the review's Q4C climatological comparison (zero mean wobble). Both splits were seen during review. Freeze even-year sizing and report odd checks without selection or refit. For original and bend separately, group by parity, basin, season, latitude bin and intensity, ≥10 rows and ≥3 storm IDs. Count-weight vector errors of group means within basin, average six unsplit basins equally then average the two samples. Also regroup at 155°E and for NW ≥64 kt. Reject if original error exceeds W1 by more than 0.10 m/s on either split in any protected subset above. Report seasons and bend separately.
+- All three development worlds, shared seed −1401110502 and replacements 1–20. Repeat each of 425 births at its exact annual date in years 0–2 and include 16 prior tails once per seed. Require no crossing through hour 336 including after expiry and no active speed ≥30 m/s (1e−9 tolerance). Separate active and post-expiry events. Require ≥4° median day-five separation per seed across common three-year survivors, all three year pairs. Report actual-calendar pooled turns per world (≥20 five-day tracks, 15–85% turn, 90th–10th percentile span ≥6°), stalls and fast tracks. Check pooled turns on every seed. On own seed repeat seam and reverse replay and report natural close bins against 2.5° as context. No claim of independent worlds or natural coverage.
+- Save per-path seed, world, ID, arm, dates, crossings, peaks and day-five endpoints, calendar audits, grouped errors, hashes and timing under .local/atmosphere/3a/trades/. Publish seed, separation, turn and Earth tables plus paired actual-calendar SVGs under 3a2/trades/. Stop for owner review. No second attempt.
+
+```sh
+PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.trades_3a2
+```
