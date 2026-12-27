@@ -4,7 +4,7 @@ import csv
 from itertools import groupby, pairwise
 import json
 from math import (asin, atan2, cos, degrees, exp, floor, hypot, isfinite,
-                  radians, sin, tanh, tau)
+                  pi, radians, sin, tanh, tau)
 from statistics import median
 from time import perf_counter
 
@@ -105,7 +105,7 @@ class Surface:
     """1.1 hemisphere-specific one-degree cells and displacement tables."""
     def __init__(self, path):
         with path.open() as f:
-            self.tile = float(f.readline().split()[4])
+            self.tile = float(f.readline().split()[4]) / 100 * 180 / pi
             self.shifts = [list(map(float, f.readline().split()[1:])) for _ in range(2)]
             next(f)
             self.cells = {}

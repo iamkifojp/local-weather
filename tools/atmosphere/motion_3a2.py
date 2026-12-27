@@ -25,20 +25,68 @@ def bend():
              for k, (left, right, low, high, days) in a.BASINS.items()}
     rows = list(a.pairs(boxes))
     data, cache, _ = a.p.load_verified_1b_cache()
-    grid = a.p.build_earth_inputs(data, cache, a.p.load_reference())[0]
+    ref = a.p.load_reference()
+    grid = a.p.build_earth_inputs(data, cache, ref)[0]
     model = a.fields(grid)
+    era = a.reference(grid, ref)
+    levels = (("model850", model[0]), ("model250", model[1]),
+              ("era850", era[0]), ("era250", era[1]), ("era600", era[2]))
     for i, season in enumerate(a.e.SEASON):
         subset = [r for r in rows if r["season"] == season]
         lat, lon = np.array([(r["lat"], r["lon"]) for r in subset]).T
         for r in subset:
             r["lat_bin"] = "20-25" if abs(r["lat"]) < 25 else "25-30" if abs(r["lat"]) < 30 else "30-35"
-        for level, field in zip(("model850", "model250"), model):
+        for level, field in levels:
             for axis, component in zip("uv", field[i]):
                 values = a.interpolate(component, grid.lat_centers, grid.lon_centers, lat, lon)
                 for row, value in zip(subset, values):
                     row[level+"_"+axis] = value
     save("bend", rows)
     return rows
+
+
+def bend_diagnostics(rows):
+    """Diagnostic equal-basin scores for bend (20-35°) and non-overlapping 25-35°."""
+    keys = ("split", "basin", "season", "lat_bin", "intensity")
+    summary = []
+    subsets = (("bend_20_35", rows),
+               ("bend_25_35", [r for r in rows if r["lat_bin"] != "20-25"]))
+    for sample, sub in subsets:
+        groups = defaultdict(list)
+        for j, row in enumerate(sub):
+            groups[tuple(row[k] for k in keys)].append(j)
+        lat = np.array([float(r["lat"]) for r in sub])
+        obs = np.array([[float(r[c]) for r in sub] for c in "uv"])
+        fields = {name: np.array([[float(r[name+"_"+c]) for r in sub] for c in "uv"])
+                  for name in ("model850", "model250", "era850", "era250", "era600")}
+        configs = []
+        for src in ("model", "era"):
+            lo, hi = fields[src+"850"], fields[src+"250"]
+            for label, w in WEIGHTS.items():
+                configs.append((src, label, lo + w*(hi-lo)))
+        configs.append(("era", "600", fields["era600"]))
+        for src, label, base in configs:
+            for d in range(3):
+                pred = base + d*a.drift(lat)
+                bins = defaultdict(list)
+                for group, ids in sorted(groups.items()):
+                    x, y = pred[:, ids].mean(axis=1), obs[:, ids].mean(axis=1)
+                    sx, sy = np.linalg.norm(x), np.linalg.norm(y)
+                    count = len({sub[j]["sid"] for j in ids})
+                    if len(ids) >= 10 and count >= 3:
+                        bins[group[:2]].append(dict(n=len(ids), vector=np.linalg.norm(x-y),
+                                                    speed=abs(sx-sy), bias=sx-sy,
+                                                    angle=a.heading(x, y) if min(sx, sy) >= 1 else ""))
+                for split in ("even", "odd"):
+                    pooled = []
+                    for basin in a.BASINS:
+                        entries = bins[split, basin]
+                        if entries:
+                            pooled.append(dict(n=sum(r["n"] for r in entries), **a.metrics(entries)))
+                    summary.append(dict(sample=sample, source=src, weight=label, drift=d,
+                                        split=split, basins=len(pooled), **a.metrics(pooled, equal=True)))
+    save("bend_diagnostics", summary)
+    return summary
 
 
 def score(sample, rows):
@@ -95,7 +143,9 @@ def main():
             raise ValueError(path)
     with (a.OUT/"pairs.csv").open() as f:
         original = score("original", list(csv.DictReader(f)))
-    extended = score("bend", bend())
+    bend_rows = bend()
+    extended = score("bend", bend_rows)
+    bend_diagnostics(bend_rows)
     for name, x, y in zip(("groups", "basins", "scores"), original, extended):
         save(name, x+y)
     rank = []

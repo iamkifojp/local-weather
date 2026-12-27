@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), Codex next with 3A-2.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), 3A-2 reviewed and `self.tile` fixed; awaiting owner approval to re-register 3A-2 steering first (keeping intensity in 3B).**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -898,7 +898,7 @@ Blending two levels works fairly well when the winds are right, except over the 
 <a id="atmosphere-3a-2"></a>
 #### 3A-2 · Codex · Storms that move by themselves
 
-**Stopped for owner · 27 December 2026.** [Registration and crossing evidence](docs/atmosphere/3a-tracks.md). The same 19/425 storms crossed the equator at both speeds. [Antigravity review requested](docs/atmosphere/3a-tracks.md#antigravity-review) before the owner decides whether to move intensity work forward.
+**Stopped for owner · 27 December 2026.** [Registration, `self.tile` fix, ERA5 `bend` diagnostics, and crossing evidence](docs/atmosphere/3a-tracks.md). After fixing `self.tile`, `19/425` physical and `18/425` matched births crossed the equator. [Antigravity review](docs/atmosphere/3a-tracks.md#antigravity-review-result) recommends keeping steering first in 3A-2 and intensity in 3B, awaiting owner approval before re-registration.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1815,3 +1815,10 @@ For the final version. The trial build stays as it is for T3.
 - Use IBTrACS for intensity and motion and ERA5 for environmental context. Keep 1.1 as a gameplay benchmark. The automatic equator cutoff proposal is withdrawn.
 - Documentation only. Checked links and `git diff --check`. No new simulations or model changes. The 19 crossings remain open.
 - Next, Antigravity reviews `be4ccb1..cba5328` and the proposal read-only. Return findings to the owner before registration or implementation.
+
+**3A-2 review, fixes and revised recommendation / awaiting owner decision / 27 December 2026 / Antigravity**
+
+- Audited `be4ccb1..6980908` in [3a-tracks.md](docs/atmosphere/3a-tracks.md#antigravity-review-result). Fixed `self.tile` degree conversion (`0.4957625` → `0.284051°`) in `tracks_3a2.py` (`19` physical / `18` matched crossings; `214/425` / `153/425` reaching 14 days; `0` other safeguard failures) and added non-overlapping `25–35°` and ERA5 `bend` diagnostics in `motion_3a2.py` (`bend_diagnostics.csv`: `ERA5 1/4` beats `3/8`, `5/12`, and `600 hPa`).
+- All unchanged registered outputs (`rank.csv`, `scores.csv`, `basins.csv`, `fixtures.csv`, and all three `11-dev*.png` maps) reproduced byte-for-byte. Verified local links and `git diff --check`. No runtime, game, or 3B changes.
+- Recommend **against** moving 3B intensity into 3A-2: all 19 crossings are winter/shoulder low-latitude steering cases (`|lat|` `p50 = 7.35°`), vertical shear does not separate them (`15.16` vs `16.15 m/s`), rising `w` worsens crossings, and the `+24 h` jump is from the stripped-down `tracks_3a2.py` stub (`1.1` has `0/425 ≥ 0.55` at `+24 h`).
+- Next: owner decides on keeping steering first in 3A-2 (three-weight full-track diagnostic, `÷1.36` scaling, geographic-vs-belt audit, and regional steering corrections) and keeping environmental intensity in 3B before re-registration. Local `main` unpushed.
