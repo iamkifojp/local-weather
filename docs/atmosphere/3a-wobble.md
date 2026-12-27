@@ -95,6 +95,6 @@ Seed 0 was among the worst. With 30 separate wobble years the average change is 
 - Natural pairs spread nearly twice as far as 1.1 in three of four date groups: 7.99° against 4.22° (11 pairs), 7.49° against 3.82° (36) and 7.99° against 4.78° (53). The 2–5 day group gives 3.74° against 4.11° (14). The target only covered identical dates, so whether this is too much is for the owner to judge on the maps.
 - The [plan](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2) describes a wobble that shifts the subtropical highs. This one is a set of broad waves unrelated to the highs. It was registered that way and does the job more simply.
 
-### Proposed next, not authorized
+### Next · owner approved, 27 December 2026
 
-One round at the same wobble strength: the wobble alone, and the wobble with moving systems whose added wind is limited by a rule registered beforehand. Prefer the wobble alone if it stays within 4–6° and the limited systems add little. Score Earth over 30 separate wobble years and several seeds. Ocean effects, spacing, meetings and the 20-storm natural comparison remain open in 3A-2.
+[Scope in the plan](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2-limited). One round at the same wobble strength: the wobble alone, and the wobble with moving systems whose added wind is limited by a rule registered beforehand. Prefer the wobble alone if it stays within 4–6° and the limited systems add little. Score Earth over 30 separate wobble years and several seeds. Ocean effects, spacing, meetings and the 20-storm natural comparison remain open in 3A-2.

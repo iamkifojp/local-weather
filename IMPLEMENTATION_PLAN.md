@@ -903,13 +903,24 @@ Blending two levels works fairly well when the winds are right, except over the 
 **Owner retained the band · 27 December 2026.** [Claude review](docs/atmosphere/3a-pacific-review.md#claude-review) agrees and finds that storms from one birthplace on similar dates nearly repeat their tracks. [Variety trial run once](#atmosphere-3a-2-variety). [Independent component band, charts and southwest Pacific diagnosis](docs/atmosphere/3a-band.md). No crossings, pooled variety passed at both speeds. The 20-storm same-source comparison remains open, with only 4–6 available. [Latitude control](docs/atmosphere/3a-latitude.md) and [earlier revision](docs/atmosphere/3a-steering-revision.md). Intensity coupling stays in 3B, including the rising-weight replay in the ocean paragraph below.
 
 <a id="atmosphere-3a-2-variety"></a>
-**Variety trial · [fixed-date requirement missed](docs/atmosphere/3a-variety.md), 27 December 2026 · [stronger wobble target met](docs/atmosphere/3a-wobble.md), [reviewed](docs/atmosphere/3a-wobble.md#claude-review), awaiting owner.** One round on the retained band. Commit the registration before scoring.
+**Variety trial · [fixed-date requirement missed](docs/atmosphere/3a-variety.md), 27 December 2026 · [stronger wobble target met](docs/atmosphere/3a-wobble.md), [reviewed](docs/atmosphere/3a-wobble.md#claude-review) · [next round approved](#atmosphere-3a-2-limited).** One round on the retained band. Commit the registration before scoring.
 
 - Compare the band alone, with 2A moving systems, with the slow wobble, and with both. Same 425 births and 16 prior tails, physical speed, unchanged band weights, drift and inertia. Everything stays inside the shared band.
 - **Wobble alone.** The earlier `wobble` arm in [forcing_3a2.py](tools/atmosphere/forcing_3a2.py) also carried the static subtropical highs, which raised Earth error. Use only its changing part, with a long-term mean of zero. Its fixed 11-day cycle returns to the same phase every 11 game years, so report that repeat or register a longer one.
 - **Main measure.** Median separation five days after birth for storms from one source on similar dates, as in the [review](docs/atmosphere/3a-pacific-review.md#claude-review). The band gives 0.10° for gaps of 0–2 days and 1.05° for 2–5 days, against 4.22° and 4.11° in 1.1. Register the required separation before scoring. Report pair counts, since only 11 and 14 qualify, and a larger set of repeated births at fixed places and dates across years 0–2.
 - Repeat unrestricted crossings, pooled variety, stalls, fast tracks and basin scores, including NW Pacific typhoons. Synthetic weather dates on Earth test sensitivity only.
 - Stop for the owner with paired charts. No second round, wind refit, ocean, meetings or 3B work.
+
+<a id="atmosphere-3a-2-limited"></a>
+**Limited moving systems · owner approved one round, 27 December 2026.** Follows the [wobble review](docs/atmosphere/3a-wobble.md#claude-review). Commit the registration before scoring.
+
+- Compare the band, the regional wobble alone, and the regional wobble with limited moving systems. Keep the unlimited pair as a control. Same births, prior tails, physical speed, band weights, drift, inertia and wobble strength.
+- **Wobble seed.** Keep it drawn from world seed and date, so it changes over time and storms nearby on the same dates share it. No seed per storm.
+- **The limit.** Register one rule and its value before running. It must hold down the added wind both near the equator and inside a deep low's strong ring, 0.2–0.5 of the way out, without a hard jump. Take the value from the band's own speeds or published storm motion, not from the results. Report added wind and storm speed by variant, including the largest cases, and check the [storms that ran away](docs/atmosphere/3a-wobble.md#claude-review) by ID.
+- **Measures.** Median separation of 4–6° after five days for identical dates, with all natural date groups shown beside 1.1. Repeat crossings, pooled variety, stalls and fast tracks. No storm may reach the 30 m/s cap.
+- **Earth scores.** Give the wobble a separate year for each of the 30 real years and report the mean and range over at least 20 seeds, beside the band. Label the moving systems' three synthetic years as a remaining limit.
+- **Seed check.** The three worlds share a seed. Repeat the identical-date separation for the wobble alone with at least five other registered wobble seeds.
+- Prefer the wobble alone if it meets the target and the limited systems add little. Stop for the owner with paired maps, including the year of any flagged storm. No refit, second attempt, ocean, meetings or 3B work.
 
 <a id="atmosphere-3a-2-conditions"></a>
 **Conditions from the [3A-1 review](docs/atmosphere/3a-steering.md#claude-review) · owner accepted, 27 December 2026.** Carry fixed `w` = 1/4, 3/8 and 5/12, with no leader yet.
@@ -1915,3 +1926,9 @@ For the final version. The trial build stays as it is for T3.
 - The larger Earth error is mostly one draw of the wobble repeated over three synthetic years, not a steady bias.
 - Proposed next: the wobble alone, and with limited moving systems. Not authorized yet.
 - Restored the heading of the wobble registration entry. Added `tools/atmosphere/review_wobble_3a2.py`, saved data only. No game or regression checks. Natural coverage, ocean, spacing and meetings stay open. 3B stays closed.
+
+**3A-2 / limited moving systems approved / 27 December 2026 / Claude Code**
+
+- Owner approved [one round](#atmosphere-3a-2-limited): the regional wobble alone, and with limited moving systems. Codex reviews this diff, registers and runs it in a fresh session.
+- Wobble strength and seeding stay as they are. The trial only steers storms and does not change their strength directly.
+- Plan text only. Checked `git diff --check`. No trial has run. Natural coverage, ocean, spacing and meetings stay open in 3A-2. 3B stays closed.
