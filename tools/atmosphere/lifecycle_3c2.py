@@ -22,6 +22,12 @@ class Rules:
     warm: float = 20.  # Wind supported at 26 °C before moisture and shear, m/s.
     cool: float = 22.  # Sea temperature where support reaches zero, °C.
     width: float = 14.  # Shear scale, m/s. Larger is gentler.
+    grow: float = 24.  # Hours to close most of the gap to the supported wind.
+    cold: float = .0045  # Loss per hour per °C below 26 °C.
+    tear: float = .008  # Loss per hour per 10 m/s of shear above 14 m/s.
+    settle: float = 0.  # Loss per hour of wind above what the sea supports.
+    top: float = 72.  # Wind supported at 32 °C, m/s.
+    spread: float = 1.  # Widens the difference between storms around the average.
 
 
 CONTROL = Rules("control")
@@ -70,15 +76,15 @@ def step(state, dry_h, e, lat, vigour, rules, dt=6):
     nxt = v
     if wet:
         k = .7+.6*dry if rules.vent else 1.
-        potential = (rules.warm+(72-rules.warm)*clip((sst-26)/6, 0, 1) if sst >= 26 else
+        potential = (rules.warm+(rules.top-rules.warm)*clip((sst-26)/6, 0, 1) if sst >= 26 else
                      rules.warm*clip((sst-rules.cool)/(26-rules.cool), 0, 1) if rules.sea else 0.)
-        target = (vigour*potential*(.45+.55*clip((q-.15)/.70, 0, 1)**.7) /
+        target = ((1+(vigour-1)*rules.spread)*potential*(.45+.55*clip((q-.15)/.70, 0, 1)**.7) /
                   (1+(max(0., shear-6)*k/rules.width)**2))
         if target > v:
-            nxt = v+(target-v)*(1-exp(-dt/24))*(1-land)
+            nxt = v+(target-v)*(1-exp(-dt/rules.grow))*(1-land)
         else:
-            loss["cold"] = .0045*max(0., 26-sst)*(relief if rules.post or sst < 26 else 1.)
-            loss["shear"] = .008*max(0., (shear-14)/10)*(.5+dry if rules.vent else 1.)*(relief if rules.post else 1.)
+            loss["cold"] = rules.settle+rules.cold*max(0., 26-sst)*(relief if rules.post or sst < 26 else 1.)
+            loss["shear"] = rules.tear*max(0., (shear-14)/10)*(.5+dry if rules.vent else 1.)*(relief if rules.post else 1.)
             loss["dry"] = .010*max(0., .55-q) if rules.vent else .006*max(0., .40-q)
             floor = target if rules.sea else 0.
             loss = {n: r*dt*(1-land) for n, r in loss.items()}
