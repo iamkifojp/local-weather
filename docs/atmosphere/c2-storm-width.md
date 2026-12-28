@@ -40,7 +40,7 @@ python3 -B -m tools.atmosphere.width_c2 run
 
 ## Results · 28 December 2026
 
-Scored once. **All 13 width, spread and pressure marks passed. Two others missed:** gale hours in Japan, and light storms near 980 hPa. Nothing was retuned.
+Scored once. **The owner accepted the two misses on 28 December 2026.** **All 13 width, spread and pressure marks passed. Two others missed:** gale hours in Japan, and light storms near 980 hPa. Nothing was retuned.
 
 [Marks](c2/marks.csv) · [widths](c2/widths.csv) · [hours felt](c2/felt.csv) · [benchmarks](c2/benchmarks.csv) · [cities](c2/cities-share.csv) · [C1 marks again](c2/rain/marks.csv)
 
