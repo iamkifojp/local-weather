@@ -25,6 +25,12 @@ class Births(unittest.TestCase):
         self.assertGreater(b.favour(1., np.array(25.), 8., 0., .7), 0)
         self.assertEqual(b.favour(0., np.array(28.), 8., 0., .7), 0)
 
+    def test_spin_and_open_sea(self):
+        s = b.planet_spin(np.array([2., 9., 12., 17., 20.]))
+        self.assertTrue(np.all(np.diff(s) >= 0) and s[0] > 0 and s[-1] == 1)
+        self.assertEqual(b.planet_spin(-12.), b.planet_spin(12.))
+        self.assertAlmostEqual(sum(b.full_region(r, 1000) for r in range(144)), 1000*(np.sin(np.radians(20))-np.sin(np.radians(8))))
+
     def test_crowded_only_near_living(self):
         first = path(178., 12., 0)
         for lon, tick, bad in ((-172., 6*t.HOUR, 1), (-160., 6*t.HOUR, 0), (-172., 60*t.HOUR, 0)):

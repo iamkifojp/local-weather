@@ -368,3 +368,16 @@ The accepted 3C-1b worlds had 39–45 births a year.
 ### Recommendation
 
 Keep the cancelling, the rate and the new chances. Run one short round, 4b: let the chance grow with latitude from 8° to about 14°, and weigh each region by its open sea. Both rules use no Earth coordinates, so they carry over to generated worlds. Then test on a default Planetsmith planet.
+
+## Step 4b · Birthplaces, registered 28 December 2026
+
+**Owner decision.** Step 4 is kept. Run one short round on where storms start. Cancelling, the four fitted chances and the rates (150 tries on the game calendar, 80 on the real one) do not change.
+
+| Change | Rule |
+|---|---|
+| Latitude | The chance grows from almost nothing at 8° to full at 17° (`LOW 8, HIGH 17, RISE .7`). It uses real latitude, not climate belt, because the planet's rotation sets it |
+| Open sea | A region counts by its share of open sea to the power 0.41, so a small bay no longer matches open ocean (`OPEN .41`) |
+
+Fitted on even years by region, 1.5° of latitude and month. The pattern score rises from 0.30 to 0.47, and from 0.24 to 0.39 on odd years. The other half of the real record scores 0.65. Refitting all eight numbers adds only 0.02, so the first four stay. Neither rule uses Earth coordinates.
+
+**Marks, years 6–25.** Sizing used years 1–5 only. Years 6–25 were scored in step 4 under other birth rules, so they are not new, but these births are. All step 4 marks again, with the game calendar's past 30° tightened to within 5 points of real. New, on both calendars: births at 8–10° within 8 points of real, and births in small sea pockets within 6 points. Births by ocean and hemisphere are reported only. A miss stops for the owner.
