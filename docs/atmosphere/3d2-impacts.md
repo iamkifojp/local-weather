@@ -169,7 +169,7 @@ python3 -B -m tools.atmosphere.rain_3d2 run
 <a id="results-2"></a>
 ## Part 2 results · 28 December 2026
 
-Scored once. **One required mark missed, and storms did not cause it.** The rest passed. The larger finding is too many storms at Mumbai and Karachi.
+Scored once. **One required mark missed, and storms did not cause it.** The rest passed. Two larger findings go to Gate C: typhoon rain rarely beats ordinary rain, and too many storms reach Mumbai and Karachi.
 
 [Marks](3d2/rain-marks.csv) · [cities](3d2/rain-cities.csv) · [floods](3d2/floods.csv) · [made-up places](3d2/rain-cases.csv) · [extreme years](3d2/rain-extremes.csv) · controls [0](3d2/rain-control-0.csv), [1](3d2/rain-control-1.csv), [2](3d2/rain-control-2.csv), [Earth](3d2/rain-control-earth.csv)
 
@@ -197,9 +197,12 @@ Yakutsk's middle wettest day holds 35.5% of the year's rain against a limit of 3
 
 One figure means no change. The other 18 cities got under 1%, and 16 of them saw at most two storms in 20 years.
 
-- **Outside Karachi, storms barely change the extremes.** The yearly total is fixed, so a storm takes rain from other days. The heaviest hour never rose in any city.
+**Typhoon rain is too tame.** This conflicts with the aim that events should exceed ordinary extremes. The heaviest hour over 20 years never rose in any city. Leaving out Karachi, there were 99 city-years in which a storm brought the heaviest rain for at least an hour. A storm set the year's wettest hour in 3 of them, and brought most of the wettest day's rain in another 3. Even the made-up direct landfall leaves that year's wettest 24 hours lower than without it, 305 against 358 mm.
+
+- **Likely reason: two different clocks.** Ordinary rain packs a whole year into 60 days, so it falls about six times as hard as in reality. Storm rain keeps its real hourly rate. The middle peak at a city was 3 mm/h, against 18 mm/h for the year's ordinary peak. Scaling to the yearly total then shrinks both. This was worked out after scoring and has not been tested.
+- It also depends on reading the 3B rain rate as true mm/h. 3B calls it a proxy.
 - **Karachi's worst years.** Its yearly rain is only about 170 mm. In year 7, 259 hours of storm rain cut every ordinary shower to a sixth of its size. Its wettest day still stayed under the desert limit.
-- **Inland decay works.** In the made-up case, peak storm rain falls from 21 to 12 mm/h five degrees inland, and the flood chance from 57% to 34%.
+- **Weaker winds inland bring less rain.** In the made-up case, whose decay was written by hand, peak storm rain falls from 21 to 12 mm/h five degrees inland, and the flood chance from 57% to 34%.
 
 ### Floods
 
@@ -215,11 +218,15 @@ Per river colony, over 20 years and all 24 cities:
 
 ### Why Mumbai and Karachi
 
-The Earth calibration [already recorded](3e-earth.md) too many northern Indian Ocean births, 14.9% of the total against 4.2% in reality, and the owner accepted those rules with weaknesses listed. In these 20 years the share is 14.6%, with 5.8 births a year on the Arabian side alone. This test shows what that means on the ground. Rain and flood rules are not at fault, so tuning them would hide it.
+The Earth calibration [already recorded](3e-earth.md) too many northern Indian Ocean births, 14.9% of the total against 4.2% in reality, and the owner accepted those rules with weaknesses listed. In these 20 years the share is 14.6%, with 5.8 births a year on the Arabian side alone.
+
+The flood figures point the same way. Mumbai's storms that could flood rose from 0.4 to 2.15 a year, while the average chance per storm across all cities fell from 0.33 to 0.29, and four cities' expected floods fell. So the rise comes from more storms, not harsher flood rules.
 
 ### Notes
 
 - The first control attempt stopped on import, before scoring anything, because `rain_2c` reads the command line. The import was fixed after registration, and later the city control's Gate B column was blanked because nothing checks it. The scored city run was not repeated.
 - The registered list of 40 extreme years is mostly storm-free, because it ranks by wettest-day share. The Karachi figures come from a look at the saved run afterwards.
+- `rain_3d2.py` therefore no longer matches its registered hash. The scored calculation did not change.
+- The flood comparison is not perfectly even. Only 1.1 discounts places far inland, only the new model applies the −7 °C limit, and only 1.1 counts storms born the year before. Mumbai's inland value is 0.05, so the discount is under 2% there. At Karachi (0.9) it is about 30%, which lowers 1.1's figure.
 - City moisture is a stand-in, so compare flood figures between models and not with real floods.
 - Not tested: storms on generated worlds (6C), flooded tiles and damage, and storms lined up with the cities' own fronts.

@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 28 December 2026 · [Typhoon rain and floods on Earth cities (3D-2, part 2)](docs/atmosphere/3d2-impacts.md#results-2). Storm rain fits inside each city's yearly total over 480 city-years. One mark missed without any storm (Yakutsk). Too many Arabian Sea storms give Karachi 44% of its rain and Mumbai about six times the expected floods of 1.1. Awaiting owner decision. Offline only.
+- 28 December 2026 · [Typhoon rain and floods on Earth cities (3D-2, part 2)](docs/atmosphere/3d2-impacts.md#results-2). Storm rain fits inside each city's yearly total over 480 city-years, but rarely beats ordinary rain extremes. One mark missed without any storm (Yakutsk). Too many Arabian Sea storms give Karachi 44% of its rain and Mumbai about six times the expected floods of 1.1. Awaiting owner decision. Offline only.
 
 - 28 December 2026 · [Typhoon passage and cost (3D-2, parts 1 and 3)](docs/atmosphere/3d2-impacts.md#results). Direct hits last 63 h in the middle case, against a fixed 18 h in 1.1, and eyes are rare. A C# port matched all 1,346 storms and 18,103 forecasts. Twenty years take 749 ms, against 114 ms for 1.1 and a provisional 50 ms target. Rain and floods not yet run. Offline only.
 

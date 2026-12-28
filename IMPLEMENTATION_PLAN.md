@@ -2429,5 +2429,6 @@ For the final version. The trial build stays as it is for T3.
 **3D-2 rain and floods scored, awaiting owner before Gate C / 28 December 2026 / Claude Code, substituting for Codex**
 - Owner chose the 24 Earth cities for storm rain. Storms on the 81 planet site-years move to 6C, and those site-years rebuilt exactly without storms.
 - [Results](docs/atmosphere/3d2-impacts.md#results-2): one required mark missed. Yakutsk's wettest day holds 35.5% of its rain against 35%, with no storm involved. All other marks passed.
-- Storms bring 44% of Karachi's rain and raise Mumbai's expected floods from 2 to 13 in 20 years. The cause is the known excess of northern Indian Ocean births (14.6% against 4.2% real), not the rain or flood rules.
-- **Owner decision needed:** accept both and open Gate C, or first trial fewer births there. No `src/`, `Mod/` or frozen model changes. Local main, unpushed.
+- For Gate C: typhoon rain rarely beats ordinary rain. Outside Karachi a storm set the year's wettest hour in 3 of 99 storm years. Likely reason: ordinary rain is packed into a 60-day year and storm rain is not (untested).
+- For Gate C: storms bring 44% of Karachi's rain and raise Mumbai's expected floods from 2 to 13 in 20 years, consistent with the known excess of northern Indian Ocean births (14.6% against 4.2% real).
+- **Owner decision needed:** accept the Yakutsk miss as an exception in ordinary weather, so Gate C can be prepared. Its pictures and tables are not assembled yet. No `src/`, `Mod/` or frozen model changes. Local main, unpushed.
