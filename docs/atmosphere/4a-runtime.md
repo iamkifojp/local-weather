@@ -445,4 +445,6 @@ Four scoped runtime robustness fixes from the pre-4B review of 4A:
 - The console repeats all 1,440 hours at both colonies from this run's own values.
 - The 674 ms tick did not come back. The longest was 45 ms, in the first load with the weather on.
 - The incomplete climate was made by blanking one value for a moment. The newly founded case also emptied the list of known colonies instead of founding a third one.
-
+- **Side effect of rule 7.** Any surface map with an incomplete climate, a temporary one included, puts the whole world on 1.1 until the next load or until the mod settings are closed again. The box stays ticked.
+- **Not tested:** the guard for a missing storm track, and typhoon rain close to a pole (the guard starts at about 81°, and no compared place lies beyond 65°).
+- **Harmless and left alone:** a background worker can clear shared data just after another starts. It is worked out again to the same values.

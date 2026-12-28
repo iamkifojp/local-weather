@@ -2561,4 +2561,5 @@ For the final version. The trial build stays as it is for T3.
 - Reviewed all of 4A and `5fe7373`. Two items were open: the review fixes had never run in the game, and skipping one incomplete tile left it without 1.1 storms. The owner approved the fix and one launch.
 - `b0fb64f`: an incomplete colony tile keeps the whole world on 1.1 again (rule 7). [One windowed launch](docs/atmosphere/4a-runtime.md#closing-run-results--28-december-2026) passed every new check: late-year load, incomplete climate, main menu. Only known misses remain.
 - Status only: accepted 4A misses, floods with narrower storms (5C), planet tuning (6C), cold cyclones (after the mod). Watch: the 674 ms tick, not repeated.
+- Review `5fe7373..8fcf2dc` at the handoff. Untested: the missing storm track guard and typhoon rain near the poles.
 - Next: Antigravity writes the 4B local winds plan with marks and waits for the owner's approval before code. Local main, unpushed.
