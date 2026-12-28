@@ -301,3 +301,29 @@ Landfall by ocean, share of storms:
 ### Recommendation
 
 Accept this as the Earth typhoon rules. Landfall and track variety are weaknesses, not blockers: the owner has said missing coasts is fine. Move to step 4: cancel births too close to a living storm and raise the birth rate to cover them. Then test on a default Planetsmith planet, and the value checker last.
+
+## Step 4 · Births, registered 28 December 2026
+
+**Owner decision.** Step 2b is accepted as the Earth typhoon rules. Now cancel births too close to a living storm and raise the rate to cover them.
+
+**What was found first.**
+
+- The spacing rule already cancels a birth within 13.5° of a living storm, but nothing replaced it. The accepted 3C-1b worlds lose 25–35% of births that way and keep 39–45 a year. The rule is realistic: 7% of real storms form that close to a living one.
+- The softened contrast from 3C-1b spreads births too evenly over oceans and seasons. Its pattern score by region and month is 0.44, where the other half of the real record scores 0.95.
+- Our storms start only at 8–20° latitude. The real Earth has 71 births a year there and 97 in all.
+
+| Change | Rule | Fitted on |
+|---|---|---|
+| Where and when | Chance rises with sea temperature above 26 °C, moisture and low-level spin, and falls with shear (`WARM .57, SHEAR .92, SPIN .58, MOIST .97`) | Real births by region and month, even years. Score 0.62, and 0.61 on odd years |
+| Cancel | Births run in time order. One within 13.5° of a storm alive at that moment is cancelled. A storm that has merged blocks nothing | none |
+| Rate | 150 births tried a year on Earth in the game's 60-day year, 80 on a real calendar | Years 1–5, to leave about 71 |
+
+Air pressure and passing lows no longer affect the chance, because the fit gave pressure no weight.
+
+**Why two calendars.** The game year is 60 days, so storms are about six times as crowded as on Earth. The real calendar tests the rules against nature. The game calendar shows what players get. Going further, to 97 births in a game year, needs about 280 tries, and trails then cut the typical peak from about 31 to 27 m/s.
+
+**Marks, years 6–25, not looked at before.** On both calendars: births within 10% of 71 a year; no birth within 13.5° of a living storm, rechecked from the finished tracks; no equator crossings; median and 90th percentile peak within 20%. Real calendar: past 30° within 5 points of the 24.7% of real storms born at 8–20°, and at most 15% of tries cancelled. Game calendar: at least 15% past 30°, since sizing gave 16–21%, and an identical repeat run. Births by ocean and hemisphere are reported only. A miss stops for the owner.
+
+```sh
+python3 -B -m tools.atmosphere.births_3e
+```
