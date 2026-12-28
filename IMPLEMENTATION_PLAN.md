@@ -2545,3 +2545,9 @@ For the final version. The trial build stays as it is for T3.
 - Watch: one unexplained 674 ms tick in the first load with the weather on, not repeated.
 - The new weather is off by default. Its text is English only until the translation step. The HUD, alerts, eye, floods and landing screen come in Phase 5.
 - Next: 4B, local winds, starting with mountain and hill edges. It needs a plan the owner approves. Local main, unpushed.
+
+**4A complete / 4B planning ready for Antigravity / 28 December 2026 / Claude Code to Antigravity**
+- The owner assigned 4B to Antigravity. Start a fresh session, run the phase gate, and review `cdf3a84^..ccbbaaf` (4A) against [4a-runtime.md](docs/atmosphere/4a-runtime.md). Then write a 4B plan with marks and wait for the owner's approval before any code.
+- Scope: mountain and hill edges first, then coasts and valleys, with the regional flow held fixed. Still open from 1T-4: edges below 1,500 m, windward direction and wind strength ([notes](docs/atmosphere/1t4-mountain-wind.md)). `1T` deflection and shelter are off, and upstream blocking is dropped.
+- Code: `AtmosphereWorld.Year` joins ordinary and typhoon wind into each colony's hours, and `AtmospherePatches` turns them into map wind, capped at 2 before the game's weather factor. 1.1's `TileWindFactor` is skipped while the new weather controls a map. `AtmosphereSky` also reads ordinary wind, so changing it earlier can change mist and sky signs.
+- Not open: accepted 4A misses, floods with narrower storms (5C), planet tuning (6C), and cold cyclones, birthplaces and Japan's autumn (after the mod). Watch: one unexplained 674 ms tick. Keep 1.1 unchanged with the box off. Local main, unpushed.
