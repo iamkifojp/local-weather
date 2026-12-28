@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Observed and free-moving Earth storms on one plate. Every sixth storm, same births in each panel."""
 import pickle
+import sys
 
 from PIL import Image, ImageDraw
 
@@ -18,23 +19,27 @@ def main():
         if n is not None:
             truth[k] = r[:n+1]
     sets = [("Observed typhoons", truth)]
-    for title, name in (("Real conditions, new strength rules", "free-era5-chosen"), ("Our Earth model, new strength rules", "free-model-chosen"),
-                        ("Our Earth model, 3C-2 rules", "free-model-3C-2")):
+    second = "second" in sys.argv
+    plates = ((("Our wind model, real temperatures, all corrections", "free-sea+upper-north"), ("Our Earth model before, mod temperatures", "free-model-chosen"),
+               ("Real conditions, with mid-latitude change", "free-era5-north")) if second else
+              (("Real conditions, new strength rules", "free-era5-chosen"), ("Our Earth model, new strength rules", "free-model-chosen"),
+               ("Our Earth model, 3C-2 rules", "free-model-3C-2")))
+    for title, name in plates:
         with (OUT/(name+".pkl")).open("rb") as g:
             sets.append((title, pickle.load(g)))
     ids = sorted(truth)[::6]
-    im = Image.new("RGB", (2*760+36, 2*300+40), "white")
+    im = Image.new("RGB", (2*760+36, 2*340+40), "white")
     d = ImageDraw.Draw(im)
     for n, (title, p) in enumerate(sets):
-        x, y = 12+772*(n % 2), 8+310*(n//2)
+        x, y = 12+772*(n % 2), 8+350*(n//2)
         d.text((x, y), title, font=_font(17), fill=INK)
-        im.paste(panel(mask, [p[k] for k in ids], (-180, 180, -60, 60), (760, 254)), (x, y+26))
+        im.paste(panel(mask, [p[k] for k in ids], (-180, 180, -70, 70), (760, 296)), (x, y+26))
         for lat in (30, -30):
-            line = y+26+round((60-lat)/120*254)
+            line = y+26+round((70-lat)/140*296)
             for left in range(x, x+760, 14):
                 d.line((left, line, left+6, line), fill="#c0392b")
     c.DOC.mkdir(parents=True, exist_ok=True)
-    im.save(c.DOC/"earth.png")
+    im.save(c.DOC/("earth-second.png" if second else "earth.png"))
 
 
 if __name__ == "__main__":

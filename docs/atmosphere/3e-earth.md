@@ -121,3 +121,49 @@ python3 -B -m tools.atmosphere.winds_3e
 python3 -B -m tools.atmosphere.calibrate_3e north
 python3 -B -m tools.atmosphere.run_3e second
 ```
+
+## Steps 1b and 3 results · 28 December 2026
+
+**All 11 marks pass on the held-back years, but equator crossings got worse.** Registered at `fb9c722`. The upper wind numbers were corrected at `326ce96` before scoring, because the first set had been fitted on a version with only the tropical sea replaced. [Marks](3e/north-marks.csv), [maps](3e/earth-second.png), [free storms](3e/free-second.csv).
+
+### How much real temperatures change the wind model
+
+Average error against ERA5 over open sea, m/s. The wind model itself is unchanged. [All rows](3e/winds.csv).
+
+| | Surface | 850 hPa | 250 hPa | Sea, °C |
+|---|---:|---:|---:|---:|
+| Tropics 5–20°, mod temperatures | 2.8 | 3.1 | 5.6 | 4.4 |
+| Tropics, real temperatures | 2.7 | 3.1 | 6.1 | 1.7 |
+| 20–35°, mod | 2.6 | 2.4 | 7.7 | 4.7 |
+| 20–35°, real | 2.7 | 2.5 | 7.6 | 2.4 |
+| 35–60°, mod | 2.1 | 3.7 | 7.0 | 7.4 |
+| 35–60°, real | 2.2 | 3.7 | 6.3 | 1.9 |
+
+Everyday surface and 850 hPa winds barely move. Only the 250 hPa wind responds, slightly worse in the tropics and better in mid-latitudes. The sea column is before the level-sea correction, which brings the tropical average from 25.4 to 26.9 °C against 27.1 real.
+
+### Free-moving storms, each change added in turn
+
+| | Observed | Mod temperatures | Real temperatures, level sea | Plus upper wind | ERA5 sea and wind |
+|---|---:|---:|---:|---:|---:|
+| Median peak wind, m/s | 33 | 18 | 28 | **32** | 31 |
+| Strongest tenth, m/s | 64 | 33 | 60 | 71 | 61 |
+| Past 30° | 30.5% | 29.0% | 40.7% | **33.3%** | 35.0% |
+| Past 45° | 5.3% | 9.5% | 8.6% | 8.0% | 8.0% |
+| Past 50° | 2.4% | 6.2% | 4.1% | 4.1% | 3.7% |
+| NW Pacific past 30° | 38% | 36% | 67% | 46% | 39% |
+| N Atlantic past 30° | 57% | 60% | 63% | 57% | 74% |
+| SW Pacific past 30° | 28% | 17% | 69% | 31% | 30% |
+| Reach the 336 h limit | 5% | 32% | 34% | 29% | 34% |
+| Make landfall | 38% | 41% | 39% | 52% | 53% |
+| **Cross the equator** | 0 | 23 | 47 | **83** | 2 |
+
+All four model columns include the mid-latitude change.
+
+- **The 45° cutoff is gone.** The furthest storm reaches 71°, as in the observed record. Slightly too many now pass 45 and 50°.
+- **Crossings come from our low-level wind near the equator.** Most start in the western Pacific at 3–7°N. Along those tracks our 850 hPa wind blows 3.2 m/s toward the equator where ERA5 has none. Both corrections remove eastward or poleward upper flow that had been hiding this. ERA5 winds give 2 crossings under the same storm rules.
+- **Storms last too long.** About 30% reach the 14-day limit against 5% observed, even with ERA5 conditions, so this belongs to the storm rules.
+- **Landfall is too high,** 52% against 38%, and the strongest storms are about 10% too strong.
+
+### Recommendation
+
+Accept the mid-latitude change and the typhoon-only sea and upper wind corrections as the working Earth setup. They are not ready for generated worlds until crossings are fixed. Step 2 should start with the 850 hPa wind near the equator, for typhoons only, and then storm lifetime.

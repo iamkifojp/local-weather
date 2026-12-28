@@ -1,0 +1,12 @@
+mark,value,passed
+past 40 within 2 points,-1.235,True
+past 45 within 2 points,-0.871,True
+past 50 within 2 points,-0.436,True
+"24 h change at 40-60, 10-25 m/s, within 3 m/s",0.142,True
+"24 h change at 40-60, 25-40 m/s, within 3 m/s",-2.589,True
+past 30 within 5 points,-1.452,True
+alive at 48 h within 5 points,-0.944,True
+alive at 120 h within 5 points,-2.469,True
+alive at 240 h within 5 points,-1.452,True
+peak median within 15%,0.981,True
+peak p90 within 15%,1.0,True
