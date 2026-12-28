@@ -49,3 +49,46 @@ python3 -B -m tools.atmosphere.calibrate_3e fit
 python3 -B -m tools.atmosphere.calibrate_3e test
 python3 -B -m tools.atmosphere.run_3e
 ```
+
+## Step 1 results · 28 December 2026
+
+**All 15 marks pass on the held-back years.** Registered at `1f93a59`. One unit test failed at that commit because it applied the 60 m/s land cutoff to a 75 m/s storm. The test was corrected before scoring and no rule changed. [Marks](3e/strength-marks.csv), [maps](3e/earth.png).
+
+| Odd years, observed tracks, real conditions | Observed | 3C-2 rules | New rules |
+|---|---:|---:|---:|
+| Alive past 30° | 30.1% | 29.1% | 28.0% |
+| Alive at 120 h | 63.9% | 61.4% | 60.4% |
+| Median peak wind, m/s | 33.4 | 36.6 | 32.8 |
+| Strongest tenth, m/s | 64.3 | 47.3 | 64.3 |
+| Mean error in 24 h wind change, m/s | | 3.3 | 1.8 |
+
+Past 30° was already right with the 3C-2 rules. What the fit improved is how strong storms get and how fast they change.
+
+### Free-moving storms, all years, for information
+
+These choose their own paths from the observed births, with trails. [Rows](3e/free.csv).
+
+| | Observed | Real conditions | Our Earth model |
+|---|---:|---:|---:|
+| Alive past 30°, all | 30.5% | 31.2% | 28.7% |
+| NW Pacific | 38% | 37% | 36% |
+| N Atlantic | 57% | 74% | 60% |
+| NE Pacific | 4% | 5% | 6% |
+| SW Indian | 30% | 36% | 18% |
+| SW Pacific | 28% | 8% | 17% |
+| Australia | 8% | 0% | 3% |
+| Median peak wind, m/s | 33 | 31 | **17** |
+| Strongest tenth, m/s | 64 | 61 | **33** |
+| Median life, h | 150 | 192 | 162 |
+| Reach the 336 h limit | 5% | 19% | 25% |
+| Make landfall | 38% | 47% | 38% |
+| Cross the equator | 0 | 2 | 23 |
+
+- **With real conditions the storms behave much like real ones.** Zonal speed is within about 0.6 m/s of observed at every latitude band. Poleward speed is 0.7 m/s too slow past 20°.
+- **Our Earth model is now the largest error.** Its cold tropical sea and strong shear halve typhoon strength. It also causes most equator crossings: 23, against 2 with real conditions.
+- **Still wrong:** the SW Pacific and Australia fall well short, storms live too long, and N Atlantic reach is too high. Real storms past 30° also travel further poleward than ours.
+- **Weak storms still grow too fast,** 7.6 against 3.6 m/s a day at 8–20°, and storms end too strong, 23 against 15 m/s. Monthly climate has no daily weather to stop them.
+
+### Recommendation
+
+Accept the new strength rules. Do step 3 before step 2, because our Earth model's tropics cause a larger error than steering. That means correcting its tropical sea temperature and shear, which would reopen frozen parts for typhoons only and needs the owner's approval. Generated worlds use the same climate code, so they may share these errors. That has not been tested.

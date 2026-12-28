@@ -1,0 +1,16 @@
+mark,value,passed
+past 30 within 5 points,-2.033,True
+"past 30 within 10 points, Australia",-3.571,True
+"past 30 within 10 points, N Atlantic",-2.0,True
+"past 30 within 10 points, N Indian",0.0,True
+"past 30 within 10 points, NE Pacific",-1.327,True
+"past 30 within 10 points, NW Pacific",-1.412,True
+"past 30 within 10 points, Other",-2.584,True
+"past 30 within 10 points, SW Indian",-3.488,True
+"past 30 within 10 points, SW Pacific",-1.887,True
+alive at 48 h within 5 points,-1.888,True
+alive at 120 h within 5 points,-3.486,True
+alive at 240 h within 5 points,-2.542,True
+peak median within 15%,0.981,True
+peak p90 within 15%,1.0,True
+24 h change error at most 2.5 m/s and below 3C-2,1.833,True

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [Typhoon strength calibrated on Earth](docs/atmosphere/3e-earth.md#step-1-results--28-december-2026). New strength rules match real typhoons on years held back from the fit. Awaiting owner acceptance. Offline only.
+
 - 28 December 2026 · [3C-2 storm growth, decay and recovery](docs/atmosphere/3c2-lifecycle.md#results--28-december-2026). Tested gradual sea cooling, shear with dry air, inland decay and post-tropical rules, and corrected the Earth clock. Storms live longer, but the round missed its lifetime mark on two worlds and temperate landfall on three. Awaiting owner decision. Offline only.
 
 - 28 December 2026 · [Review of 3C-1 and 3C-1b](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026). A from-scratch rebuild matched the accepted births on all three worlds. Corrected the 3C-2 handoff to include prior-year storms, and clarified the repeat, concentration, rate-cap, crossing and replay claims. No model or game changes.
