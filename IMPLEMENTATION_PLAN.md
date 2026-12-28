@@ -1226,7 +1226,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 
 #### 4A · Claude Code · Full weather in the game · proposed 28 December 2026
 
-[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. 4B–4F are planned after 4A. [4B plan](docs/atmosphere/4b-local-winds.md) approved and closed 29 December 2026. [4C plan](docs/atmosphere/4c-storyteller-authority.md) approved and closed 29 December 2026. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
+[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. 4B–4F are planned after 4A. [4B plan](docs/atmosphere/4b-local-winds.md) approved and closed 29 December 2026. [4C plan](docs/atmosphere/4c-storyteller-authority.md) approved and closed 29 December 2026. [4D plan](docs/atmosphere/4d-clouds-shadows.md) written 29 December 2026, waiting for the owner. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
 
 | Step | Work | Status |
 |---|---|---|
@@ -2618,3 +2618,9 @@ For the final version. The trial build stays as it is for T3.
 - Both are [fixed](docs/atmosphere/4c-storyteller-authority.md#review-and-fixes--29-december-2026). `Climate.Tests` 13,820 passed, and one windowed run (`pickle-ywfkusdp`) passed 1/1 with new checks for both. The 4C record is corrected: six launches before the review, and a tiny rain fade miss that is harmless.
 - `AuthorityReason.TemperatureFallback` no longer exists. For Pickle runs, link `Mod/` into `RimWorld.app/Mods` first, or the game loads the Workshop copy.
 - **Next:** 4D (Claude Code). Write the plan and wait for the owner's approval before code. Local `main`, unpushed.
+
+**4D planned / awaiting owner / 29 December 2026 / Claude Code**
+- Wrote the [4D plan](docs/atmosphere/4d-clouds-shadows.md). At the owner's direction it starts from a list of the clouds we show, then says which ones cast a shadow. Phase gate: nothing open.
+- Five kinds cast moving shadows. Rain and snow lean with the local wind. Found on the way: typhoons pass on no wind direction, so 4D-2 adds it.
+- Owner decides: the cloud list, moving world map clouds to 5D, and leaving blowing dust out. The owner also approves the shadow look after 4D-1.
+- Plan only. No code, builds or launches. Local `main`, unpushed.
