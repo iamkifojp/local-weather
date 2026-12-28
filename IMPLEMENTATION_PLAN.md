@@ -862,11 +862,11 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | [3C-6](#atmosphere-3c-6) | Codex | Frozen by owner, 39/41 with two accepted misses |
 | [3D-1](#atmosphere-3d) | Antigravity | **Accepted, 28 December 2026** · `extrapolate_systems` frozen ([evidence](docs/atmosphere/3d1-forecasts.md#results--28-december-2026)) |
 | [3D-2](#atmosphere-3d-2) | Claude Code, for Codex | **All three parts scored, 28 December 2026.** [Passage and cost](docs/atmosphere/3d2-impacts.md#results), [rain and floods](docs/atmosphere/3d2-impacts.md#results-2). One miss without storms (Yakutsk), skipped by the owner. [Gate C](docs/atmosphere/gate-c.md) accepted with conditions |
-| C1 | Claude Code | [Storm rain from pressure, size and luck](docs/atmosphere/c1-storm-rain.md). **Scored 28 December 2026, all marks passed.** Awaiting the owner. Rescore after C2 |
+| C1 | Claude Code | [Storm rain from pressure, size and luck](docs/atmosphere/c1-storm-rain.md). **Scored 28 December 2026, all marks passed.** Rescored after C2, replaced by the C3 split |
 | C2a | Claude Code | [Storm width and rain benchmarks](docs/atmosphere/c2-storm-width.md). **Scored 28 December 2026.** Widths, sizes and pressure match records. Two marks missed, accepted by the owner |
 | C2b | Claude Code | [Different starting strengths](docs/atmosphere/c2b-starting-strength.md). **Scored 28 December 2026, registered marks passed.** Taiwan's rain share fell just under its C1 floor |
 | C3 | Claude Code | [Ordinary rain makes room for typhoons](docs/atmosphere/c3-rain-split.md). **Scored 28 December 2026, all marks passed.** |
-| C4 | Next, not started | Cold cyclones from the lows and fronts already in ordinary weather, for places typhoons rarely reach. Needs a plan and the owner's approval |
+| C4 | Postponed by the owner, 28 December 2026 | Cold cyclones. Return after the rest of the mod is finished, together with storm birthplaces and the weak autumn |
 
 <a id="best-track-decision"></a>
 **Observed storm tracks · approved and downloaded 27 December 2026.** NOAA [IBTrACS v04r01, since 1980](https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv), stored in ignored `.local/atmosphere/reference/ibtracs/` with its response headers. 145,502,300 bytes, 5,024 storms, 312,677 rows, no malformed rows. SHA-256 `35be10a79ac3dc83f54c2e7679c10b2dd71079d505b806be381e14576a245ea4`. Offline reference only, never shipped. Use 1990–2019 to match the saved ERA5 averages, main tracks only, and register the wind-speed conventions.
@@ -2479,3 +2479,10 @@ For the final version. The trial build stays as it is for T3.
 - [Results](docs/atmosphere/c3-rain-split.md#results--28-december-2026): all nine marks passed. Four of nine benchmark places fall inside the measured range and the rest are low, within half. City averages stay within 5% of normal.
 - Both conditions on Gate C, typhoon rain (C1, C3) and storm sizes (C2), are done offline. Accepted or deferred: gales in Japan too long, light storms near 980 hPa, storm birthplaces, weak autumn.
 - Still to do before or during Phase 4: C# parity and cost with the new width, rain, starts and share. Local main, unpushed.
+
+**Cold cyclones postponed / gate check before Phase 4 / 28 December 2026 / Claude Code**
+- Owner postponed cold cyclones until the mod is finished.
+- Phases 1, 2, T and 3: every gate passed or accepted. No open pull requests, issues or unmerged work apart from the separate `showcase-capture` branch.
+- **Open, needs the owner's approval to carry forward:** (1) the C# version and its timing do not yet include the new width, rain, starting strengths or rain split. Proposed for 4A, which builds that code anyway. (2) Flood chances still use the old, wider storms. Proposed for 5C, which brings typhoons into the game.
+- Status only: deferred storm birthplaces, weak autumn, slow storms near Japan and planet calibration (6C). Accepted misses in 3C-6, Yakutsk and C2a. Typhoon rain shares accepted as approximate.
+- Phase 4 not started. Local main, unpushed.
