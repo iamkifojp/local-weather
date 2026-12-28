@@ -503,6 +503,52 @@ void Colony(string mode)
             File.WriteAllLines($"Mod/Pickle/Live/{tile}.tsv", plain[i].Select((m, h) => Line(h, m)));
         }
     }
+    // The file also rounds each site: place to 0.001 degrees, height to 1 m, temperature 0.01, dampness and inland 0.001.
+    for (int i = 0; mode == "places" && i < sites.Length; i++)
+    {
+        var w = new AtmosphereWorld(Saved(tiles, null), seed);
+        AtmospherePlace p = sites[i].Place;
+        string Worst(string what, Func<double, AtmospherePlace> change)
+        {
+            var found = new double[4];
+            int same = 1440;
+            foreach (double side in new[] { -1.0, -.5, .5, 1 })
+            {
+                AtmospherePlace q = change(side);
+                WeatherMoment[] other = w.Year(q, w.Expected(q), 0);
+                same = Math.Min(same, plain[i].Zip(other).Count(z => z.First.Falling == z.Second.Falling));
+                foreach (var (a, b) in plain[i].Zip(other))
+                    (found[0], found[1], found[2], found[3]) = (Math.Max(found[0], Math.Abs(a.AnomalyC - b.AnomalyC)), Math.Max(found[1], Math.Abs(a.Mm - b.Mm)),
+                        Math.Max(found[2], Math.Abs(a.WindMs - b.WindMs)), Math.Max(found[3], Math.Abs(a.Shade - b.Shade)));
+            }
+            return $"  {what,-10} same {same}, temperature {found[0]:f4} C, rain {found[1]:f4} mm, wind {found[2]:f4} m/s, shade {found[3]:f4}";
+        }
+        Console.WriteLine($"{sites[i].Name} {p}");
+        Console.WriteLine(Worst("place", s => p with { LongitudeDeg = p.LongitudeDeg + .0005 * s, LatitudeDeg = p.LatitudeDeg + .0005 * s }));
+        Console.WriteLine(Worst("height", s => p with { ElevationM = p.ElevationM + s }));
+        Console.WriteLine(Worst("dampness", s => p with { Dampness = p.Dampness + .0005 * s }));
+        Console.WriteLine(Worst("inland", s => p with { Inland = p.Inland + .0005 * s }));
+        Console.WriteLine(Worst("seasons", s => p with { WinterC = p.WinterC + .013 * s, SummerC = p.SummerC - .013 * s }));
+        Console.WriteLine(Worst("all", s => new(p.LongitudeDeg + .0005 * s, p.LatitudeDeg + .0005 * s, p.ElevationM, p.WinterC + .013 * s, p.SummerC - .013 * s, p.AnnualRainMm, p.Dampness + .0005 * s, p.Inland + .0005 * s, p.Monsoon)));
+    }
+    // Every mix of rounding up and down at the stormy coast.
+    if (mode == "corners")
+    {
+        var w = new AtmosphereWorld(Saved(tiles, null), seed);
+        int at = Array.FindIndex(sites, q => q.Name == "coast-primary");
+        AtmospherePlace p = sites[at].Place;
+        double[] most = new double[4];
+        for (int c = 0; c < 64; c++)
+        {
+            double S(int bit) => (c >> bit & 1) * 2 - 1;
+            AtmospherePlace q = p with { LongitudeDeg = p.LongitudeDeg + .0005 * S(0), LatitudeDeg = p.LatitudeDeg + .0005 * S(1), WinterC = p.WinterC + .007 * S(2),
+                SummerC = p.SummerC + .013 * S(3), Inland = p.Inland + .0005 * S(4), ElevationM = p.ElevationM + .5 + .5 * S(5) };
+            foreach (var (a, b) in plain[at].Zip(w.Year(q, w.Expected(q), 0)))
+                (most[0], most[1], most[2], most[3]) = (Math.Max(most[0], Math.Abs(a.AnomalyC - b.AnomalyC)), Math.Max(most[1], Math.Abs(a.Mm - b.Mm)),
+                    Math.Max(most[2], Math.Abs(a.WindMs - b.WindMs)), Math.Max(most[3], Math.Abs(a.Shade - b.Shade)));
+        }
+        Console.WriteLine($"corners: temperature {most[0]:f4} C, rain {most[1]:f4} mm, wind {most[2]:f4} m/s, shade {most[3]:f4}");
+    }
     for (int n = 1; mode == "sensitivity" && n <= 6; n++)
     {
         WeatherMoment[][] other = All(new AtmosphereWorld(Saved(tiles, new Random(n)), seed));
@@ -511,6 +557,77 @@ void Colony(string mode)
             var pairs = plain[i].Zip(other[i]).ToArray();
             Console.WriteLine($"  {n} {sites[i].Name,-24} same falling {pairs.Count(p => p.First.Falling == p.Second.Falling)}/1440, worst temperature {pairs.Max(p => Math.Abs(p.First.AnomalyC - p.Second.AnomalyC)):f3} C, rain {pairs.Max(p => Math.Abs(p.First.Mm - p.Second.Mm)):f3} mm, wind {pairs.Max(p => Math.Abs(p.First.WindMs - p.Second.WindMs)):f3} m/s, shade {pairs.Max(p => Math.Abs(p.First.Shade - p.Second.Shade)):f3}");
         }
+    }
+}
+
+// What one planet keeps after loading, part by part.
+void Memory(string world)
+{
+    var x = Load($"{folder}/{world}.bin");
+    AtmosphereTiles? tiles = Saved(Tiles(x), null);
+    int seed = (int)Load($"{folder}/systems-{world}.bin")["seed"][0];
+    x = null;
+    double from = GC.GetTotalMemory(true) / 1048576.0, last = from;
+    void Kept(string what)
+    {
+        double now = GC.GetTotalMemory(true) / 1048576.0;
+        Console.WriteLine($"{world} {what,-34} {now - last,6:f1} MiB, {now - from:f1} in all");
+        last = now;
+    }
+    var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles)); Kept("winds");
+    var storms = new AtmosphereStorms(winds, tiles, seed); Kept("storm set up");
+    storms.Through(19); Kept("20 years of storms");
+    var systems = new AtmosphereSystems(winds, seed);
+    systems.BornIn(-1); systems.BornIn(0); systems.BornIn(1); Kept("three years of highs and lows");
+    storms.Rest(); Kept("after resting");
+    storms.Through(39); storms.Rest(); Kept("20 more years of storms");
+    GC.KeepAlive((winds, storms, systems));
+    tiles = null; Kept("after dropping the tiles");
+    GC.KeepAlive((winds, storms, systems));
+}
+
+// The same planet as the game makes it, on another thread. Says whether the copied tiles are let go.
+[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+static (AtmosphereWorld World, WeatherMoment[] Hours, WeakReference Tiles) Planet(string world)
+{
+    var x = Load($"{folder}/{world}.bin");
+    AtmosphereTiles tiles = Saved(Tiles(x), null) with { LongitudeDeg = [.. x["tile.lon_deg"]] };
+    int seed = (int)Load($"{folder}/systems-{world}.bin")["seed"][0];
+    AtmospherePlace place = Rounded(Load($"{folder}/site-{world}-coast-primary.bin")["place"]);
+    var made = Task.Run(() =>
+    {
+        var w = new AtmosphereWorld(tiles, seed);
+        WeatherMoment[] hours = w.Year(place, w.Expected(place), 0);
+        w.Rest();
+        return (w, hours);
+    }).Result;
+    return (made.w, made.hours, new(tiles.LongitudeDeg));
+}
+
+void Whole(string world)
+{
+    double from = GC.GetTotalMemory(true) / 1048576.0;
+    var made = Planet(world);
+    for (int i = 0; i < 3; i++)
+    {
+        Thread.Sleep(300);
+        Console.WriteLine($"{world} whole planet keeps {GC.GetTotalMemory(true) / 1048576.0 - from:f1} MiB, tiles held {made.Tiles.IsAlive}, committed {GC.GetGCMemoryInfo().TotalCommittedBytes / 1048576.0:f0}, fragmented {GC.GetGCMemoryInfo().FragmentedBytes / 1048576.0:f1}");
+    }
+    GC.KeepAlive(made);
+}
+
+// Repeats the weather from the exact values the windowed test saved. Every hour must be identical.
+void Game(string from)
+{
+    var x = Load($"{from}/world.bin");
+    var w = new AtmosphereWorld(Tiles(x), (int)x["seed"][0]);
+    foreach (string path in Directory.GetFiles(from, "colony-*.tsv").Order(StringComparer.Ordinal))
+    {
+        string tile = Path.GetFileNameWithoutExtension(path)[7..];
+        double[] p = x[$"place.{tile}"];
+        AtmospherePlace place = new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
+        string[] ours = [.. w.Year(place, w.Expected(place), 0).Select((m, h) => Line(h, m))], theirs = File.ReadAllLines(path);
+        Shares($"colony {tile}", ours.Zip(theirs).Count(z => z.First == z.Second), Math.Max(ours.Length, theirs.Length), 1);
     }
 }
 
@@ -536,6 +653,20 @@ if (args.Contains("cold"))
     _ = new AtmosphereWinds(Given(x));
     Console.WriteLine($"time {args[^1]} winds in a new process {Stopwatch.GetElapsedTime(cold).TotalMilliseconds:f0} ms");
     return 0;
+}
+if (args.Contains("memory"))
+{
+    foreach (string world in new[] { "11-dev", "11-dev-earth30" })
+        Whole(world);
+    foreach (string world in new[] { "11-dev", "11-dev-earth30" })
+        Memory(world);
+    return 0;
+}
+if (args.Contains("game"))
+{
+    Game(args[1]);
+    Console.WriteLine(failed ? "FAILED" : "all matched");
+    return failed ? 1 : 0;
 }
 if (args.Contains("colony"))
 {

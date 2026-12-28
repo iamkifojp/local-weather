@@ -1234,7 +1234,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 | 4A-2 | Everyday weather for one place and year | **Passed, 28 December 2026.** One single-year mark missed and accepted by the owner ([results](docs/atmosphere/4a-runtime.md#4a-2-results--28-december-2026)) |
 | 4A-3 | Typhoons with the C1–C3 rules, and their speed (carried item 1) | **Passed, 28 December 2026.** Closes carried item 1 ([results](docs/atmosphere/4a-runtime.md#4a-3-results--28-december-2026)) |
 | 4A-4 | Snow near freezing, less clockwork showers, cloud before rain | **Passed, 28 December 2026.** One shower timing mark missed and accepted by the owner ([results](docs/atmosphere/4a-runtime.md#4a-4-results--28-december-2026)) |
-| 4A-5 | Live colonies behind a checkbox, off by default, one windowed scenario | Proposed |
+| 4A-5 | Live colonies behind a checkbox, off by default, one windowed scenario | **Built, not passed.** Scenario stopped partway in three launches. See [progress](docs/atmosphere/4a-runtime.md#4a-5-progress--28-december-2026) |
 
 ### 1.1 release history
 
@@ -2532,3 +2532,9 @@ For the final version. The trial build stays as it is for T3.
 - Missed: 63.7% of daytime showers start from 10:00 to 14:00 (72.6% before, limit 60%). Needs the owner's acceptance before 4A-5. Every other mark passed, including the city rain marks.
 - Build clean, console checks only, not connected to the game.
 - 4A-5: world reader, loading-screen work, colony cache, checkbox off by default, one windowed scenario. Keep a colony's typhoon share (8 ms) out of a single frame. Local main, unpushed.
+
+**4A-5 built / scenario unfinished / 28 December 2026 / Claude Code**
+- The owner accepted the 4A-4 shower timing. New: `AtmosphereWorld`, `WeatherSource`, `LiveAtmosphere`, `PlanetsmithWorldTiles`, `AtmosphereColonies`, `GameReadyPatch`, the `NewWeather` setting (off by default). The trial's hooks now serve both.
+- Works in the game: 1.9 s of loading work, 98.4 MiB kept (limit 100), twin colony matches the console.
+- Open: the coast colony is up to 0.0415 °C off (limit 0.01) and not explained. Failure screenshots are plain white. Everything after the second colony is untested.
+- Next: one launch of `atmosphere-live.feature` with the owner's approval, then `Parity.dll game` on the values it saves. Link `Mod/` as `RimWorld.app/Mods/LocalWeatherT1` and remove it afterwards. Local main, unpushed.

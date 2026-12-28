@@ -162,7 +162,9 @@ internal sealed class AtmosphereStormBirths
     private const double SeaRoomDeg = 2.7;
     private const int Farthest = 25, Late = 2;
 
-    private readonly AtmosphereTiles tiles;
+    // Only the tiles of patches, in order. The whole world would take tens of megabytes.
+    private readonly int[] known;
+    private readonly double[] longitude, latitude;
     private readonly double[] size;
     /// <summary>Water, shear, spin and moisture of each patch on each day. Not a number where the sea is too cool.</summary>
     private readonly double[] days;
@@ -174,13 +176,15 @@ internal sealed class AtmosphereStormBirths
     /// <summary>Chance of each region on each day before trails, 60 for each region.</summary>
     internal double[] Plain { get; }
 
-    internal double Longitude(int tile) => tiles.LongitudeDeg[tile];
-    internal double Latitude(int tile) => tiles.LatitudeDeg[tile];
+    internal double Longitude(int tile) => longitude[Array.BinarySearch(known, tile)];
+    internal double Latitude(int tile) => latitude[Array.BinarySearch(known, tile)];
 
     internal AtmosphereStormBirths(AtmosphereTiles tiles, AtmosphereGrid grid, AtmosphereStormSea sea)
     {
-        this.tiles = tiles;
         Patches = Find(tiles, grid, sea);
+        known = [.. Patches.SelectMany(p => p.Tiles.Append(p.Centre)).Distinct().Order()];
+        longitude = Array.ConvertAll(known, t => tiles.LongitudeDeg[t]);
+        latitude = Array.ConvertAll(known, t => tiles.LatitudeDeg[t]);
         var regions = new List<(int, int, int)>();
         for (int first = 0, end; first < Patches.Length; first = end)
         {

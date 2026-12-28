@@ -318,3 +318,30 @@ Written before the windowed run. One scenario, [atmosphere-live.feature](../../M
 ```bash
 /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- colony reference beijing_twin-primary coast-primary
 ```
+
+## 4A-5 progress · 28 December 2026
+
+**Built, but the windowed scenario has not finished.** Three launches stopped partway. The code runs in the game behind the checkbox, off by default. Waiting for the owner before a fourth launch.
+
+| Launch | Reached | Result |
+|---|---|---|
+| 1 | Ticking the box | 136.0 MiB kept, over 100. Loading work 1.9 s |
+| 2, after dropping world tiles, old storm trails and used highs and lows | Same step | 102.2 MiB, still over |
+| 3, after letting go of the copied world | Second colony | 98.4 MiB, passes. Twin matches. **Coast missed** |
+
+| Compared with the console, year 0 | Same rain or snow | Rain | Temperature | Wind | Shade |
+|---|---|---|---|---|---|
+| Limit | 1,440 | 0.02 mm | 0.01 °C | 0.02 m/s | 0.01 |
+| Beijing twin | 1,440 | 0.0151 | 0.0059 | 0.0037 | 0.0016 |
+| Stormy coast | 1,440 | **0.0608** | **0.0415** | **0.0240** | 0.0037 |
+
+- **The memory fixes change no weather.** All 184 storm comparisons still pass and the reference hours are identical. In the console the same planet keeps 30 to 44 MiB, so more than half of the 98.4 is not explained by the weather itself.
+- **The coast's gap is not explained.** The registration varied only the world's temperatures. It left out the rounding of the colony's own values. Varying those too reaches 0.017 to 0.020 °C and 0.08 to 0.09 mm: enough for the rain, not for the temperature.
+- **White screenshots.** The automatic screenshot at each stop is plain white. Earlier trial screenshots show the map. Cause unknown. It may be the moment it was taken or the new sky hook.
+- **Not tested yet:** the map in rain and in a typhoon, the rain ban, New Year, tick times, save and reload, clearing the box, errors.
+
+**Prepared for the next launch.** The limits are unchanged, and a missed number no longer stops the run. The game saves the exact values it copied, and the console must repeat every hour identically from them, which separates rounding from a mistake in the reader. A screenshot before and after ticking the box shows whether the new sky causes the white picture.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet .local/atmosphere/4a/bin/Parity.dll game .local/atmosphere/4a/profile/LiveWeather
+```

@@ -55,6 +55,12 @@ internal static class LiveAtmosphere
             years = [.. Array.FindAll(years, y => Math.Abs(y.Item1 - year) == 1), made];
         }
 
+        private void MakeLater(int year)
+        {
+            Make(year);
+            atmosphere.Rest();
+        }
+
         /// <summary>Main thread. Starts whatever will be needed soon, never two at once.</summary>
         internal void Prepare(long tick)
         {
@@ -67,9 +73,9 @@ internal static class LiveAtmosphere
                 return;
             int year = (int)(tick / TicksPerDay / 60), day = (int)(tick / TicksPerDay % 60);
             if (!Covers(tick))
-                work = Task.Run(() => Make(year));
+                work = Task.Run(() => MakeLater(year));
             else if (day >= PrepareDay && !Covers(tick + (60L - PrepareDay) * TicksPerDay))
-                work = Task.Run(() => Make(year + 1));
+                work = Task.Run(() => MakeLater(year + 1));
         }
     }
 
@@ -184,12 +190,14 @@ internal static class LiveAtmosphere
         {
             long from = Stopwatch.GetTimestamp();
             var calculated = new AtmosphereWorld(tiles, seed);
+            tiles = null;      // the game may hold on to this step for a while
             foreach (var (tile, place) in places)
             {
                 Colony colony = new(calculated, tile, place);
                 colony.Make(year);
                 found.Add(colony);
             }
+            calculated.Rest();
             Took = (copied, Stopwatch.GetElapsedTime(from).TotalMilliseconds);
             made = calculated;
         }, "LocalWeather_PreparingWeather", true, exception =>

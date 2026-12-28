@@ -28,6 +28,7 @@ internal sealed class AtmosphereWorld
         systems = new(winds, seed);
         storms = new(winds, tiles, seed);
         storms.Through(AtmosphereStormSite.ExpectedYears - 1);
+        storms.Rest();
     }
 
     /// <summary>Typhoon rain in an average year. Ask once for each place and pass it to <see cref="Year"/>.</summary>
@@ -61,8 +62,13 @@ internal sealed class AtmosphereWorld
                 (float)site.WindFrom[i], (float)low, (float)sky.SeenMiddle[i], (float)sky.SeenHigh[i], (float)cover, (float)dark,
                 (float)sky.Heaped[i], (float)sky.Depth[i], (float)sky.Sun[i], (float)shade);
         }
-        // Years only move forward. Anything asked for again is worked out again, to the same answer.
-        systems.Forget(year - 2);
         return hours;
+    }
+
+    /// <summary>Drops what is only needed while years are being made. Anything asked for again is worked out to the same answer.</summary>
+    internal void Rest()
+    {
+        storms.Rest();
+        systems.ForgetAll();
     }
 }

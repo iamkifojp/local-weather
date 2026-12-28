@@ -157,6 +157,16 @@ internal sealed class AtmosphereStorms
         }
     }
 
+    /// <summary>Drops what is only needed while storms are being made. It comes back by itself, with the same values.</summary>
+    internal void Rest()
+    {
+        lock (gate)
+        {
+            lows.Clear();
+            systems.ForgetAll();
+        }
+    }
+
     /// <summary>For the comparison with the offline run, which stops on this day and leaves later meetings open.</summary>
     internal AtmosphereStorm[] Until(int day)
     {
@@ -198,7 +208,13 @@ internal sealed class AtmosphereStorms
             return;
         SettleTo(tick);
         living.RemoveAll(s => s.Death != null || s.End <= tick);
-        trails.RemoveAll(s => s.Trail.Length == 0 || s.Trail[^1].Tick < tick - Oldest * (long)Hour);
+        trails.RemoveAll(s =>
+        {
+            if (s.Trail.Length > 0 && s.Trail[^1].Tick >= tick - Oldest * (long)Hour)
+                return false;
+            s.Trail = [];      // too old to be felt by any later storm
+            return true;
+        });
 
         double sum = 0;
         for (int p = first; p < end; p++)

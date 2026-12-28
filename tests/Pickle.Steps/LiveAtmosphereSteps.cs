@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -22,6 +23,16 @@ public static class LiveAtmosphereSteps
     private const int Twin = 314338, Coast = 72375, YearHours = 1440;
     private static WeatherMoment[][] noted = [];
     private static long notedFrom;
+    // Missed numbers are kept for the last step, so that one run still measures everything.
+    private static readonly List<string> missed = [];
+
+    private static void Mark(bool ok, string what)
+    {
+        if (ok)
+            return;
+        missed.Add(what);
+        Log.Message("[4A-5] MISS " + what);
+    }
 
     private static Map MapAt(PickleContext ctx, int tile)
     {
@@ -69,6 +80,7 @@ public static class LiveAtmosphereSteps
     [When("the new weather box is ticked", TimeoutSeconds = 60)]
     public static async Task TickBox(PickleContext ctx)
     {
+        missed.Clear();
         double before = Mebibytes();
         long start = Stopwatch.GetTimestamp();
         LocalWeatherMod.Settings.NewWeather = true;
@@ -77,7 +89,7 @@ public static class LiveAtmosphereSteps
         double waited = Stopwatch.GetElapsedTime(start).TotalMilliseconds, kept = Mebibytes() - before;
         var (copy, work) = LiveAtmosphere.Took;
         Log.Message($"[4A-5] Ready {waited:F0} ms after ticking the box: {copy:F0} ms to read the world, {work:F0} ms to work it out. Keeps {kept:F1} MiB.");
-        ctx.Assert(copy + work < 15000 && kept < 100, $"Took {copy + work:F0} ms and keeps {kept:F1} MiB.");
+        Mark(copy + work < 15000 && kept < 100, $"Took {copy + work:F0} ms and keeps {kept:F1} MiB.");
         ctx.Assert(AtmospherePatches.Installed && !StormSwitches.Storms(false), "1.1 storms still run beside the new weather.");
     }
 
@@ -118,9 +130,47 @@ public static class LiveAtmosphereSteps
             wind = Math.Max(wind, Math.Abs(m.WindMs - N(4)));
             shade = Math.Max(shade, Math.Abs(m.Shade - N(5)));
         }
+        Save(ctx, tile, source);
         string found = $"{tile}: rain or snow the same in {same} of {YearHours} hours, worst rain {mm:F4} mm, temperature {warmth:F4} C, wind {wind:F4} m/s, shade {shade:F4}";
         Log.Message("[4A-5] " + found);
-        ctx.Assert(same == YearHours && mm <= .02f && warmth <= .01f && wind <= .02f && shade <= .01f, found);
+        Mark(same == YearHours && mm <= .02f && warmth <= .01f && wind <= .02f && shade <= .01f, found);
+    }
+
+    /// <summary>Writes the exact values the game copied, and its hours, for the console to repeat.</summary>
+    private static void Save(PickleContext ctx, int tile, WeatherSource source)
+    {
+        string folder = Path.Combine(GenFilePaths.SaveDataFolderPath, "LiveWeather");
+        Directory.CreateDirectory(folder);
+        string world = Path.Combine(folder, "world.bin");
+        bool first = tile == Twin;
+        using (var file = new BinaryWriter(File.Open(world, first ? FileMode.Create : FileMode.Append)))
+        {
+            void Put(string name, double[] values)
+            {
+                file.Write(name.Length);
+                file.Write(System.Text.Encoding.ASCII.GetBytes(name));
+                file.Write(values.Length);
+                file.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(values.AsSpan()));
+            }
+            if (first)
+            {
+                ctx.Require(PlanetsmithWorldTiles.TryCopy(out var t, out string why), why);
+                double[] Flags(bool[] all) => Array.ConvertAll(all, v => v ? 1.0 : 0);
+                Put("seed", [Find.World.info.Seed]);
+                Put("tile.lon_deg", t!.LongitudeDeg); Put("tile.lat_deg", t.LatitudeDeg);
+                Put("tile.is_land", Flags(t.IsLand)); Put("tile.is_ocean", Flags(t.IsOcean));
+                Put("tile.elevation_m", t.ElevationM); Put("tile.winter_temp_c", t.WinterC); Put("tile.summer_temp_c", t.SummerC);
+                Put("track.north", t.TrackNorth); Put("track.south", t.TrackSouth);
+            }
+            ctx.Require(PlanetsmithWorldTiles.TryPlace(new PlanetTile(tile), out var p), $"No climate at {tile}.");
+            Put($"place.{tile}", [p.LongitudeDeg, p.LatitudeDeg, p.ElevationM, p.WinterC, p.SummerC, p.AnnualRainMm, p.Dampness, p.Inland, p.Monsoon]);
+        }
+        File.WriteAllLines(Path.Combine(folder, $"colony-{tile}.tsv"), Enumerable.Range(0, YearHours).Select(h =>
+        {
+            WeatherMoment m = source.HourAt(h * 2500L);
+            string R(float v) => v.ToString("R", CultureInfo.InvariantCulture);
+            return string.Join('\t', h.ToString(CultureInfo.InvariantCulture), m.Falling.ToString(), R(m.Mm), R(m.AnomalyC), R(m.WindMs), R(m.Shade));
+        }));
     }
 
     [When("the twin reaches its next wet afternoon")]
@@ -202,8 +252,8 @@ public static class LiveAtmosphereSteps
         GoTo(YearHours + 50 * 24);
         var busy = TimeTicks(1500);
         Log.Message($"[4A-5] Tick in ms, median and longest. On {on.Median:F4} {on.Longest:F2}, off {off.Median:F4} {off.Longest:F2}, off after a jump {jump.Median:F4} {jump.Longest:F2}, over New Year {newYear.Median:F4} {newYear.Longest:F2}, while a year is made {busy.Median:F4} {busy.Longest:F2}.");
-        ctx.Assert((on.Median - off.Median) * 1000 / 2 <= 3, $"Adds {(on.Median - off.Median) * 500:F2} microseconds a tick for each colony.");
-        ctx.Assert(newYear.Longest - Math.Max(off.Longest, jump.Longest) <= 5 && busy.Longest - Math.Max(off.Longest, jump.Longest) <= 5, "A tick was held up by more than 5 ms.");
+        Mark((on.Median - off.Median) * 1000 / 2 <= 3, $"Adds {(on.Median - off.Median) * 500:F2} microseconds a tick for each colony.");
+        Mark(newYear.Longest - Math.Max(off.Longest, jump.Longest) <= 5 && busy.Longest - Math.Max(off.Longest, jump.Longest) <= 5, "A tick was held up by more than 5 ms.");
         await ctx.WaitUntil(() => ReadyFor(Twin, 2) && ReadyFor(Coast, 2), 20f);
         Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
 
@@ -234,15 +284,17 @@ public static class LiveAtmosphereSteps
         await ctx.WaitUntil(() => LiveAtmosphere.Active && !LongEventHandler.AnyEventNowOrWaiting, 40f);
         var (copy, work) = LiveAtmosphere.Took;
         Log.Message($"[4A-5] Loading added {copy + work:F0} ms.");
-        ctx.Assert(copy + work < 15000, $"Loading added {copy + work:F0} ms.");
+        Mark(copy + work < 15000, $"Loading added {copy + work:F0} ms.");
         ctx.Assert(noted[0].SequenceEqual(Hours(ctx, Twin)) && noted[1].SequenceEqual(Hours(ctx, Coast)), "A loaded game has different weather.");
     }
 
     [Then("clearing the box gives both colonies their 1.1 weather back")]
     public static void ClearBox(PickleContext ctx)
     {
+        double with = Mebibytes();
         LocalWeatherMod.Settings.NewWeather = false;
         LiveAtmosphere.SettingsChanged();
+        Log.Message($"[4A-5] Stopping the weather of both colonies frees {with - Mebibytes():F1} MiB.");
         ctx.Assert(!AtmosphereColonies.Active && !AtmospherePatches.Installed && StormSwitches.Storms(false), "Something of the new weather is left.");
         FieldInfo duration = AccessTools.Field(typeof(WeatherDecider), "curWeatherDuration");
         foreach (int tile in new[] { Twin, Coast })
@@ -256,4 +308,6 @@ public static class LiveAtmosphereSteps
             ctx.Assert((int)duration.GetValue(map.weatherDecider)! <= map.weatherManager.curWeatherAge + 2500, $"{tile} was left with a long weather timer.");
         }
     }
+    [Then("every number is within its limit")]
+    public static void Numbers(PickleContext ctx) => ctx.Assert(missed.Count == 0, string.Join(" ", missed));
 }
