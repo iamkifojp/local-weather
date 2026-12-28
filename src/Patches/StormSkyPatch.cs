@@ -319,6 +319,8 @@ internal static class StormSkyPatch
 
             int ticks = Find.TickManager.TicksGame;
             bool shouldTick = ticks != lastOverlayTick;
+            // The game moves its rain and snow every tick, several times a frame at high speed. Ours keep up in the new weather.
+            int steps = !shouldTick ? 0 : AtmosphereColonies.Controls(___map, out _) ? Mathf.Clamp(ticks - lastOverlayTick, 1, 30) : 1;
             if (shouldTick)
                 lastOverlayTick = ticks;
 
@@ -421,7 +423,7 @@ internal static class StormSkyPatch
                     Mathf.Clamp01(sample.Tint.BlendWeight * (live ? 2.1f : 1.4f)));
                 snowOverlay1 ??= new OffsetSnowOverlay(1.30f, new Vector2(-0.68f, -1f), new Vector2(-0.32f, -1f), 0.88f, new Vector2(0.21f, 0.37f));
                 snowOverlay1.Flakes(live ? 2.2f : 1f);
-                if (shouldTick) snowOverlay1.TickOverlay(___map, 1f);
+                for (int i = 0; i < steps; i++) snowOverlay1.TickOverlay(___map, 1f);
                 snowOverlay1.SetOverlayColor(Layer(snowCol, sample.ExtraSnowLayers));
                 FallingWind.DrawLayer(snowOverlay1, ___map, baseAlt + 0.024f);
 
@@ -429,7 +431,7 @@ internal static class StormSkyPatch
                 {
                     snowOverlay2 ??= new OffsetSnowOverlay(1.65f, new Vector2(-0.85f, -0.9f), new Vector2(-0.20f, -1f), 1.14f, new Vector2(0.63f, 0.19f));
                     snowOverlay2.Flakes(live ? 1.8f : 1f);
-                    if (shouldTick) snowOverlay2.TickOverlay(___map, 1f);
+                    for (int i = 0; i < steps; i++) snowOverlay2.TickOverlay(___map, 1f);
                     snowOverlay2.SetOverlayColor(Layer(snowCol, sample.ExtraSnowLayers - 1f));
                     FallingWind.DrawLayer(snowOverlay2, ___map, baseAlt + 0.028f);
                 }
@@ -438,7 +440,7 @@ internal static class StormSkyPatch
                 {
                     snowOverlay3 ??= new OffsetSnowOverlay(2.05f, new Vector2(-1f, -0.75f), new Vector2(-0.12f, -1f), 1.36f, new Vector2(0.41f, 0.73f));
                     snowOverlay3.Flakes(live ? 1.6f : 1f);
-                    if (shouldTick) snowOverlay3.TickOverlay(___map, 1f);
+                    for (int i = 0; i < steps; i++) snowOverlay3.TickOverlay(___map, 1f);
                     snowOverlay3.SetOverlayColor(Layer(snowCol, sample.ExtraSnowLayers - 2f));
                     FallingWind.DrawLayer(snowOverlay3, ___map, baseAlt + 0.032f);
                 }
@@ -448,14 +450,14 @@ internal static class StormSkyPatch
             {
                 Color rainCol = new(sample.Tint.Overlay.R, sample.Tint.Overlay.G, sample.Tint.Overlay.B, sample.RainAlpha);
                 rainOverlay1 ??= new OffsetRainOverlay(1.32f, new Vector2(-0.34f, -1f), new Vector2(-0.18f, -1f), 0.90f, new Vector2(0.29f, 0.51f));
-                if (shouldTick) rainOverlay1.TickOverlay(___map, 1f);
+                for (int i = 0; i < steps; i++) rainOverlay1.TickOverlay(___map, 1f);
                 rainOverlay1.SetOverlayColor(Layer(rainCol, sample.ExtraRainLayers));
                 FallingWind.DrawLayer(rainOverlay1, ___map, baseAlt + 0.024f);
 
                 if (sample.ExtraRainLayers > 1f)
                 {
                     rainOverlay2 ??= new OffsetRainOverlay(1.70f, new Vector2(-0.48f, -1f), new Vector2(-0.12f, -1f), 1.18f, new Vector2(0.71f, 0.13f));
-                    if (shouldTick) rainOverlay2.TickOverlay(___map, 1f);
+                    for (int i = 0; i < steps; i++) rainOverlay2.TickOverlay(___map, 1f);
                     rainOverlay2.SetOverlayColor(Layer(rainCol, sample.ExtraRainLayers - 1f));
                     FallingWind.DrawLayer(rainOverlay2, ___map, baseAlt + 0.028f);
                 }
@@ -466,6 +468,10 @@ internal static class StormSkyPatch
             Disable(exception);
         }
     }
+
+    /// <summary>How far our first snow and rain layers have moved, for tests.</summary>
+    internal static (Vector2 Snow, Vector2 Rain) Moved =>
+        (snowOverlay1?.worldOverlayMat.mainTextureOffset ?? default, rainOverlay1?.worldOverlayMat.mainTextureOffset ?? default);
 
     /// <summary>A layer that is only partly there while one look becomes another.</summary>
     private static Color Layer(Color colour, float share) => new(colour.r, colour.g, colour.b, colour.a * Mathf.Clamp01(share));

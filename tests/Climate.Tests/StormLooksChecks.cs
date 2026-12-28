@@ -48,6 +48,17 @@ internal static class StormLooksChecks
         }
         Assert(StormLooks.Of(Hour(dry, wind: 8), dry, desert, 28f, false, false).Weather == StormWeather.Clear, "No sandstorm without Odyssey");
 
+        // The new weather's rain keeps its order from light to dark, and coastal rain is not green.
+        float Light(StormType type)
+        {
+            StormVisualSample s = StormLooks.Lighten(StormPresentation.EvaluateVisual(type, StormWeather.Rain, .6f, .9f, 1f, true, false, true), type);
+            Rgb sky = s.Tint.Sky;
+            Assert(type != StormType.Marine || sky.G <= sky.B, "Coastal rain is green");
+            return (1f - s.Tint.BlendWeight) * .8f + s.Tint.BlendWeight * (.3f * sky.R + .59f * sky.G + .11f * sky.B);
+        }
+        Assert(Light(StormType.Marine) > Light(StormType.Monsoon) && Light(StormType.Monsoon) > Light(StormType.Thunder) && Light(StormType.Thunder) > Light(StormType.Typhoon),
+            $"Rain from light to dark: {Light(StormType.Marine)}, {Light(StormType.Monsoon)}, {Light(StormType.Thunder)}, {Light(StormType.Typhoon)}");
+
         // Any look to any other: nothing drawn jumps along the way, and both ends are exact.
         var looks = Enum.GetValues<StormType>().Select(t => StormPresentation.EvaluateVisual(t,
             t is StormType.CoastalSnow or StormType.InlandSnow ? StormWeather.SnowHard : t is StormType.Thunder or StormType.Squall ? StormWeather.RainyThunderstorm : StormWeather.Rain,

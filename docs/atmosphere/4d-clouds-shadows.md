@@ -314,6 +314,13 @@ One rule, [`StormLooks`](../../src/Climate/StormLooks.cs), picks both the game's
 
 **Memory** ranged from 98.6 to 112.6 MiB, the most since the first 4A runs. The looks are not part of what that figure measures when the box is ticked, but it stays on watch.
 
+### After the owner's first look · 29 December 2026
+
+- **Rain colours.** The owner found the rain looks too dark and coastal rain too green. `StormLooks.Lighten` halves their tint in the new weather only, and coastal rain is grey. Brightness against the same scene without storm colours: coastal rain 77 to 96%, monsoon 66 to 88%, thunderstorm 62 to 86%, typhoon 56 to 90%. The typhoon's own scene is darker to begin with, because its cloud is.
+- **Still snow.** The owner saw that the larger flakes did not fall. The clip was at fault: our layers move when a frame is drawn, and the game was paused between ticks. It is now filmed running, and the test fails if our rain or snow stands still. This also showed that at high game speed our layers moved once a frame while the game's moved every tick. They now keep up in the new weather. High speed itself was not filmed.
+- **Checks:** `Climate.Tests` 13,820 passed. `pickle-7ugnweij` passed 1/1, 0 logged errors, one launch.
+- **Rain levels.** Ordinary rain looks the same at any strength. Whether to add light and heavy rain is with the owner.
+
 ## Owner decisions
 
 1. **The cloud list and its shadows.** Approve the ten types, the six looks and the low-tech names, or change them.

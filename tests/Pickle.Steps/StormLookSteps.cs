@@ -130,11 +130,23 @@ public static class StormLookSteps
                 await ctx.WaitFrames(5);
                 Log.Message($"[4D-3b] {name}: drawing adds {cost:F4} ms.");
                 ctx.Assert(cost < .1, $"{name} adds {cost} ms.");
+                // Filmed with the game running, as in play. Some layers move when a frame is drawn, so stepping a paused game holds them still.
+                var before = StormSkyPatch.Moved;
+                int began = GenTicks.TicksGame;
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
                 for (int i = 0; i < 45; i++)
                 {
-                    FallingWindSteps.Tick(1);
+                    Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
                     await CloudLookSteps.Shoot(ctx, $"{name}-{i:D3}.jpg");
                 }
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+                var after = StormSkyPatch.Moved;
+                int ticks = GenTicks.TicksGame - began;
+                float snowCells = (after.Snow - before.Snow).magnitude, rainCells = (after.Rain - before.Rain).magnitude;
+                Log.Message($"[4D-3b] {name}: in {ticks} running ticks our snow picture moved {snowCells:F2} and our rain {rainCells:F2} picture widths.");
+                ctx.Assert(ticks > 20, $"{name}: the game ran only {ticks} ticks.");
+                ctx.Assert(sample.ExtraSnowLayers <= 0f || snowCells > .001f * ticks, $"{name}: our snow stands still.");
+                ctx.Assert(sample.ExtraRainLayers <= 0f || rainCells > .001f * ticks, $"{name}: our rain stands still.");
             }
             ctx.Assert(missing.Count == 0, $"Never shown: {string.Join(", ", missing)}.");
         }

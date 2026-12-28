@@ -65,5 +65,25 @@ internal static class StormLooks
         return StormLook.None(weather);
     }
 
+    /// <summary>
+    /// 1.1's rain colours for the new weather, where the clouds already darken the sky: lighter, and coastal rain grey instead of
+    /// green. From light to dark they stay coastal rain, monsoon, thunder and typhoon. 1.1 itself keeps its own.
+    /// </summary>
+    internal static StormVisualSample Lighten(in StormVisualSample s, StormType type)
+    {
+        float keep = type switch
+        {
+            StormType.Marine or StormType.Monsoon => .5f, StormType.Thunder or StormType.Squall => .5f, StormType.Typhoon => .55f, _ => 1f,
+        };
+        if (keep == 1f)
+            return s;
+        SkyTint tint = s.Tint with { BlendWeight = s.Tint.BlendWeight * keep, Saturation = 1f + (s.Tint.Saturation - 1f) * keep };
+        Rgb mist = s.MistColor;
+        if (type == StormType.Marine)
+            (tint, mist) = (tint with { Sky = new(.46f, .52f, .55f), Overlay = new(.82f, .87f, .90f) }, new(.78f, .81f, .84f));
+        // Bright mist does not darken, so only the storms' dark cloud is thinned.
+        return s with { Tint = tint, MistColor = mist, MistAlpha = type is StormType.Marine or StormType.Monsoon ? s.MistAlpha : s.MistAlpha * keep };
+    }
+
     private static float Part(float x, float from, float to) => Math.Clamp((x - from) / (to - from), 0f, 1f);
 }
