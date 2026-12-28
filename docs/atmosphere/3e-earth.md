@@ -160,9 +160,11 @@ Everyday surface and 850 hPa winds barely move. Only the 250 hPa wind responds, 
 All four model columns include the mid-latitude change.
 
 - **The 45° cutoff is gone.** The furthest storm reaches 71°, as in the observed record. Slightly too many now pass 45 and 50°.
-- **Crossings come from our low-level wind near the equator.** Most start in the western Pacific at 3–7°N. Along those tracks our 850 hPa wind blows 3.2 m/s toward the equator where ERA5 has none. Both corrections remove eastward or poleward upper flow that had been hiding this. ERA5 winds give 2 crossings under the same storm rules.
-- **Storms last too long.** About 30% reach the 14-day limit against 5% observed, even with ERA5 conditions, so this belongs to the storm rules.
+- **Crossings most likely come from our low-level wind near the equator.** This is not yet tested by replacing that wind alone. Most start in the western Pacific at 3–7°N. Along those tracks our 850 hPa wind blows 3.2 m/s toward the equator where ERA5 has none. Both corrections remove eastward or poleward upper flow that had been hiding this. ERA5 winds give 2 crossings under the same storm rules.
+- **Storms last too long.** About 30% reach the 14-day limit against 5% observed, even with ERA5 conditions, so this belongs to the storm rules. The mid-latitude change made it worse: under ERA5 conditions the share was 19% before it and 34% after, and median life rose from 192 to 222 h against 150 observed.
 - **Landfall is too high,** 52% against 38%, and the strongest storms are about 10% too strong.
+
+**Limits of the test.** The odd years had already been scored once in step 1, and the first look at the 45° cutoff used all years. The numbers were fitted on even years only, but this is weaker than a fresh test. The marks use observed tracks, so they do not cover crossings, landfall or the age limit of free-moving storms.
 
 ### Recommendation
 
