@@ -1234,7 +1234,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 | 4A-2 | Everyday weather for one place and year | **Passed, 28 December 2026.** One single-year mark missed and accepted by the owner ([results](docs/atmosphere/4a-runtime.md#4a-2-results--28-december-2026)) |
 | 4A-3 | Typhoons with the C1–C3 rules, and their speed (carried item 1) | **Passed, 28 December 2026.** Closes carried item 1 ([results](docs/atmosphere/4a-runtime.md#4a-3-results--28-december-2026)) |
 | 4A-4 | Snow near freezing, less clockwork showers, cloud before rain | **Passed, 28 December 2026.** One shower timing mark missed and accepted by the owner ([results](docs/atmosphere/4a-runtime.md#4a-4-results--28-december-2026)) |
-| 4A-5 | Live colonies behind a checkbox, off by default, one windowed scenario | **Built, awaiting the owner.** Every behaviour works. Memory 0.5 MiB over, tick times need a fair measurement. See [results](docs/atmosphere/4a-runtime.md#4a-5-results--28-december-2026) |
+| 4A-5 | Live colonies behind a checkbox, off by default, one windowed scenario | **Passed, 28 December 2026.** Memory of 100.5 MiB accepted by the owner. No measurable slowdown. See [results](docs/atmosphere/4a-runtime.md#4a-5-timing-results--28-december-2026) |
 
 ### 1.1 release history
 
@@ -2539,3 +2539,9 @@ For the final version. The trial build stays as it is for T3.
 - Fourth launch finished: both colonies match the console exactly from the game's own values. Rain, typhoon, rain ban, New Year, reload and clearing the box all pass, with no errors.
 - Open: 100.5 MiB kept (limit 100), and tick times (60 µs against 3, New Year peak 42 ms) that were not compared fairly. The owner decides on both.
 - Next: one short on/off timing run with the owner's approval. Link `Mod/` as `RimWorld.app/Mods/LocalWeatherT1` and remove it afterwards. Local main, unpushed.
+
+**4A-5 passed, 4A complete / 28 December 2026 / Claude Code**
+- The owner accepted 100.5 MiB. The timing run passed: the hooks add 0.05 µs a tick for each colony, and New Year is as slow without the new weather as with it.
+- Watch: one unexplained 674 ms tick in the first load with the weather on, not repeated.
+- The new weather is off by default. Its text is English only until the translation step. The HUD, alerts, eye, floods and landing screen come in Phase 5.
+- Next: 4B, local winds, starting with mountain and hill edges. It needs a plan the owner approves. Local main, unpushed.

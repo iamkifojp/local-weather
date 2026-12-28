@@ -383,3 +383,19 @@ Written before the windowed run. One scenario, [atmosphere-live.feature](../../M
 | Ground temperature | Open ground at the coast against the map's outdoor temperature, after 9,000 ticks without a jump | Within 1 °C |
 
 The medians from the four loads are recorded but have no limit, because 1.1 picks different weather for those hours. The hours and memory were scored in the first scenario and are not scored again.
+
+## 4A-5 timing results · 28 December 2026
+
+**All three marks passed on the one approved launch. With the memory accepted by the owner, 4A-5 and the whole of 4A are done.**
+
+| Mark | Result | Limit |
+|---|---|---|
+| Each tick, hooks only | **0.05 µs** more for each colony. Most turns fell between -2.6 and 3.8 | 3 µs |
+| Longest tick across New Year, same save | 30.30 ms on, 28.88 ms off | 5 ms more |
+| Ground temperature | 15.1 °C, the same as outdoors, both times | Within 1 °C |
+
+- **The earlier 60 µs came from comparing different hours.** The median over 9,000 ticks was 0.081 ms on and 0.079 ms off.
+- **New Year is slow in the game itself.** The long tick falls one tick before New Year in the three loads where nothing longer happened, with or without the new weather.
+- **The -2 °C reading does not come back** once the game runs without a clock jump.
+- **To watch: one tick of 674 ms.** It came early in the first load with the weather on, close to when the next year is made in the background. The second load with it on did not repeat it, so the registered rule leaves it out. It was also the first load of that session, and nothing was logged. The cause is unknown. Look for it in the long play sessions of 4E and in the performance work of Phase 6.
+- Memory kept was 96.7 MiB this time.
