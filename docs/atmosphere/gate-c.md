@@ -2,13 +2,15 @@
 
 Prepared 28 December 2026 by Claude Code for the owner's decision. Everything is offline and on Earth. Pictures draw saved runs with [gate_c.py](../../tools/atmosphere/gate_c.py). No model was changed or rerun for this page.
 
-**Recommendation: accept the model, on condition that typhoon rain is fixed in a short offline trial before Phase 4 starts.** Movement, strength and forecasts are much closer to real storms than 1.1. Rain is the one part players would find wrong.
+**Recommendation: accept the model, on condition that a fix for typhoon rain is tried in a short offline trial before Phase 4 starts.** Paths and strengths look much closer to real storms than 1.1. Rain is the part players would most likely find wrong.
+
+**About the 1.1 pictures.** 1.1 has never run on Earth in the game. Its unchanged rules were run here on the Earth test map, whose sea temperatures it was not designed around. The shape of its paths is a fair comparison. Its counts and places are only a guide.
 
 ## Storms from one birthplace
 
 ![Storms from one birthplace in 1.1, the new model and reality](gate-c/birthplace.png)
 
-1.1 repeats one bent curve from one point. New storms start in different places, wander, turn at different times and sometimes hit land. That looks like the real set.
+1.1 repeats one bent curve from one point. New storms start in different places, wander, turn at different times and sometimes hit land. That looks like the real set. The patch is a 1.1 birthplace in open ocean, picked because all three sets have storms there.
 
 ## One full year
 
@@ -17,20 +19,22 @@ Prepared 28 December 2026 by Claude Code for the owner's decision. Everything is
 | Share of births, 20 years | 1.1 | New | Real 2000–2019 |
 |---|---|---|---|
 | Births a year | 50.5 | 67.3 | 78.2 |
-| Northwest Pacific | 19% | 19% | **30%** |
-| Northeast and central Pacific | 16% | 14% | **25%** |
-| North Atlantic | 12% | 11% | 14% |
-| North Indian Ocean | 11% | **15%** | 5% |
-| South Indian Ocean, west of 90°E | 8% | 9% | 9% |
-| Around Australia | 13% | 13% | 10% |
-| South Pacific, east of 160°E | 19% | **17%** | 7% |
-| South Atlantic | 2% | 3% | 0% |
+| Northwest Pacific | 13% | 14% | **27%** |
+| Northeast Pacific | 7% | 7% | **20%** |
+| North Atlantic | 8% | 7% | 8% |
+| North Indian Ocean | 11% | **13%** | 5% |
+| Southwest Indian Ocean | 7% | 8% | 8% |
+| Around Australia | 9% | 8% | 7% |
+| Southwest Pacific | 5% | 5% | 4% |
+| Outside these oceans | 43% | **37%** | 21% |
 
-Paths improved. **Where storms start did not:** the balance between oceans is about the same as in 1.1. The ocean boxes here are rough and differ slightly from the ones used in calibration.
+Paths improved. **Where storms start did not:** the northern Pacific has less than half its real share, and too many begin outside the usual oceans, many of them in the central South Pacific. Ocean limits are the ones used in the calibration, so the North Indian share is lower here than the 14.6% in 3D-2, which used a wider area.
 
 ## One storm at four moments
 
 ![Rain, wind, core and eye at four moments](gate-c/storm.png)
+
+This is the strongest storm whose eye crossed a test colony, so it is far from typical: 67 m/s against 30.
 
 | At their strongest | Weakest tenth | Middle | Strongest tenth | Highest |
 |---|---|---|---|---|
@@ -38,7 +42,7 @@ Paths improved. **Where storms start did not:** the balance between oceans is ab
 | Real, wind m/s | 18 | 33 | 64 | 95 |
 | New, reach of winds | 4.0° | 4.8° | 5.3° | 6.1° |
 
-**Storms are nearly all the same size.** Eight in ten reach between 4.0° and 5.3°, so small intense storms and huge moderate ones hardly occur. This was noticed while preparing this page and has no registered check behind it.
+**Storms are nearly all the same size.** At their closest to a colony, eight in ten reach between 4.2° and 5.5°, and none is below 3.2° or above 6.2°. Small intense storms and huge moderate ones hardly occur. This was noticed while preparing this page and has no registered check behind it.
 
 ## Five-day forecasts
 
@@ -83,23 +87,35 @@ These are already frozen from 3C-6 and 3D-1. Accepting Gate C confirms them for 
 | Item | Consequence | Suggested handling |
 |---|---|---|
 | **Typhoon rain rarely beats ordinary rain** | A direct hit may feel like an ordinary wet day | Fix before Phase 4 (below) |
-| Storms nearly all one size | Less variety between hits | Look at it in the same trial, report first |
+| Storms nearly all one size | Less variety between hits | Separate question. Decide after the rain trial |
 | Too many North Indian Ocean storms | Karachi gets 44% of its rain from storms, Mumbai about six times 1.1's floods | Known when the Earth rules were accepted. Leave |
-| Too few in the northern Pacific, too many in the South Pacific | Japan and Mexico see fewer storms than in reality | Known. Leave |
+| Too few in the northern Pacific, too many outside the usual oceans | Japan and Mexico probably see fewer storms than in reality | Known. Leave |
+| Flat northern season: 44% of births in August to October against 59%, busiest in July instead of September (accepted) | Japan's stormy autumn is weaker than it should be | Leave, or choose option 3 |
 | 14% fewer births than real, 8–10° share too high (accepted) | Slightly quieter world | Leave |
 | No wind samples inside 5° of the equator (accepted) | Unverified there, though no game storm goes that close | Leave |
 | About half of storms reach land, against 39% in reality | More landfalls | Known. Leave |
 | Direct hits last over three times 1.1's length | Events, warnings and pacing built for 18 h need redesign | Phase 5 |
 | 749 ms against a provisional 50 ms | A pause per world if done all at once | Build year by year in 4A, and skip distant trails |
+| Fewer storms alive at five days than in reality in earlier rounds, and 60% against 65% in the frozen one | Slightly fewer long-lived storms | Within the later limits. Leave |
+| Flood comparison is uneven: inland, frost and year-start rules differ between versions, and city moisture is a stand-in | Trust the direction, not the exact count | Check in game later |
+| Rain test reuses three years of ordinary weather for 20 storm years, whose fronts do not line up with the storms | Rare combinations are missed | 5A |
+| Cost leaves out random draws and wind fields. Caches across a year change and refreshes with eviction were not run | True cost is higher than shown | 4A |
 | Yakutsk's wettest day 0.5 points over the limit | None from storms | Owner skipped it |
 | Not tested: generated worlds, RimWorld's own runtime, wind-field cost in C# | Cost and balance may change | 6C and 4A |
 
 ## The rain condition
 
-Ordinary rain squeezes a year into 60 days, so it falls about six times as hard as in reality. Storm rain keeps its real rate. The proposed trial puts both on the same clock and compares it with today's rule, on the same 24 cities and saved storms. It would check that the yearly total still holds, that storms can set the year's extremes, that deserts are not swamped, and what happens to floods. Movement and strength would not change. If it fails, it comes back to the owner without further tuning.
+The likely cause, not yet tested: ordinary rain squeezes a year into 60 days, so it falls about six times as hard as in reality, while storm rain keeps its real rate. The proposed trial puts both on the same clock and compares it with today's rule, on the same 24 cities and saved storms. It would check that the yearly total still holds, that storms can set the year's extremes, that deserts are not swamped, and what happens to floods. Movement and strength would not change. If it fails, it comes back to the owner without further tuning.
 
 ## Choices
 
 1. **Accept with the rain trial first** (recommended).
 2. Accept as it stands and leave rain for Phase 5.
 3. Revise something else first, such as storm sizes or where storms start. That reopens the frozen model, and scores after it would need rerunning.
+
+## Redrawing the pictures
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet tools/atmosphere/reference_3c/bin/Release/net10.0/Reference.dll .local/atmosphere/3d2/rolls-earth.csv .local/atmosphere/3d2/cost/earth-1.1.tsv > .local/atmosphere/3d2/tracks-1.1-earth.csv
+python3 -B -m tools.atmosphere.gate_c
+```

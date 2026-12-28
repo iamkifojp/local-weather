@@ -2436,5 +2436,5 @@ For the final version. The trial build stays as it is for T3.
 **Gate C prepared, awaiting owner / 28 December 2026 / Claude Code**
 - Owner skipped the Yakutsk miss as minor. It is an accepted exception in ordinary weather, with no retuning.
 - [Gate C page](docs/atmosphere/gate-c.md) sets 1.1, the new model and real storms side by side, with every miss and its consequence. It draws saved runs only.
-- Recommended: accept, on condition of one short offline rain trial before Phase 4. Newly noticed: eight in ten storms reach 4.0–5.3°, so sizes hardly vary (no registered check).
+- Recommended: accept, on condition of one short offline rain trial before Phase 4. Newly noticed: eight in ten storms reach 4.2–5.5° when they pass a colony, so sizes hardly vary (no registered check).
 - Stop here. Phase 4 planning needs the owner's decision and a fresh gate check. Local main, unpushed.
