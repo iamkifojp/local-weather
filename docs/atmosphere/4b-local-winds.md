@@ -219,3 +219,24 @@ The owner approved one revised version and one more run. Same data, so a pass is
 - **Marks:** the same as before on each half of Earth and at the idealized places, with two changes. The average over all mountain edges may fall to **75%** of the regional wind, from 85%. Where a steady wind blows into a mountain, the rule must come closer to ERA5 than the version before it.
 - No further versions. If it misses, the owner decides.
 
+### Revision results · 29 December 2026
+
+**One mark missed: average speed at eastern mountain edges.** Registered at `4dee61d`, scored once. It awaits the owner's decision.
+
+| No local layer → before → revised | West | East |
+|---|---|---|
+| Average speed error, mountain edges | 0.78 → 0.78 → **0.74 m/s** | 0.72 → 0.74 → **0.73 m/s, missed** |
+| Same, inland edges only (no mark) | 0.43 → 0.48 → 0.52 | 0.37 → 0.47 → 0.55 |
+
+Every other Earth, contrast and idealized-place mark passed. Direction improves on all sides in both halves, and breezes are unchanged at 16–21° off. Direction samples differ slightly between versions.
+
+| Steady wind at inland edges below 1,200 m | ERA5 | Before | Revised |
+|---|---|---|---|
+| Blows into a mountain | 0.78 | 1.00 | 0.82 |
+| Comes over a mountain | 0.79 | 0.73 | 0.72 |
+| Neither | 0.93 | 1.25 | 1.23 |
+
+- **Better:** the side the wind blows into, which was the purpose. Mountain edges average 79% of the regional wind.
+- **Worse:** inland edges move further from ERA5's average speeds. The gain over all western edges comes from coastal ones. The rule's contrast is stronger than ERA5's smoothed terrain shows, by design.
+- **Closed valleys** fall from 53% to 34% of the regional wind.
+

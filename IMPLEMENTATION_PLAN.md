@@ -2575,3 +2575,8 @@ For the final version. The trial build stays as it is for T3.
 - Breezes and turning work on both halves of Earth. Average speed at mountain edges misses in the East, and ERA5 gives no support for how much mountains shelter.
 - Owner decides: accept shelter 0.62 with breeze 2.5 and its one miss, drop shelter, or look for better evidence. No C# before that.
 - Offline only. No game code changed and no launch. Local main, unpushed.
+
+**4B-1 revision scored / awaiting owner / 29 December 2026 / Claude Code**
+- Checked shelter [by wind direction](docs/atmosphere/4b-local-winds.md#shelter-by-wind-direction--29-december-2026). Mountains slow the wind on both sides, and the surface wind serves as well as 850 hPa.
+- The owner approved one revision, registered at `4dee61d` and [scored once](docs/atmosphere/4b-local-winds.md#revision-results--29-december-2026). It misses only average speed at eastern mountain edges (0.72 → 0.73 m/s).
+- Next, if accepted: 4B-2, `REVISED` in `local_4b.py` to C#. No game code changed. Local main, unpushed.
