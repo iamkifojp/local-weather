@@ -269,3 +269,24 @@ No correction had been run when these marks were written.
 - **Cloud:** at least 80% of daytime showers have two or more hours of growing cloud first. Rain, temperature and wind are identical.
 - **All three together:** the snow, timing and cloud marks again. Each uncertain sign (dark bank, towers, veil, streaks, change of wind, puffs) is followed by rain or snow within 12 hours in 10–90% of cases at coasts, interiors and slopes, so no sign is a certain promise.
 
+## 4A-4 results · 28 December 2026
+
+**Every mark passed except one about shower timing, which waits for the owner.** Scored once at `95a1f52`. Nothing was retuned. The corrections are on by default in the new code, and nothing is connected to the game yet.
+
+| All three corrections, 52 places, three years | Before | After | Mark |
+|---|---|---|---|
+| Snow hours above 1 °C | 207 | 0 | 0 |
+| Daytime showers starting from 10:00 to 14:00 | 72.6% | **63.7%** | at most 60%, **missed** |
+| Next day's shower starting within an hour of the last | 57.7% | 41.8% | at most 45% |
+| Daytime showers with two or more hours of growing cloud first | 56.0% | 93.6% | at least 80% |
+
+- **The miss.** Starts now spread from 07:00 to 19:00 instead of 09:00 to 18:00, and no hour holds more than 18% (21% before). A shift of two hours either way cannot empty a four-hour window around the usual time much further. The 60% was my estimate before any run. A wider shift would reach it, but the promise at Gate T was one to two hours.
+- **Rain.** Every year's rain is unchanged. All city rain marks hold with each correction and with all three. Yakutsk stays the owner's exception.
+- **Signs.** Towers now bring rain within 12 hours in 89.7% of cases (75% before), just inside the limit of 90%. Players can nearly rely on them. The other uncertain signs range from 22% to 60%.
+- **Temperature.** The 15-day averages do not move, but they are levelled by the way the rules work, so that mark could hardly fail. Hour by hour, temperature changes a little where a shower moved.
+- **With everything off,** all 1,600 comparisons with Python give the same lines as in 4A-2, including the 70 misses the owner accepted.
+- A place takes about 5 ms or less for one year, as before. The mod builds with no warnings. No game launch, and the older test suite was not run.
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- corrections
+```
