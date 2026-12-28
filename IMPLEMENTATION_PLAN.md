@@ -242,8 +242,6 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Owner decision · 25 December 2026.** Hand the 1R failures to Antigravity for a fresh perspective. Carry forward the [two failed 1R requirements](docs/atmosphere/1r-regional.md#what-failed) and the [1D review findings](docs/atmosphere/1d-terrain-ocean.md#review--25-december-2026--claude-code).
 
-**Review completed 28 December.** Both fixes were approved. The [corrected 4c results](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026) await owner acceptance before registration.
-
 **Review first.** Read the 1R results, maps and `git diff 4d44f5a..HEAD`. Form your own explanation of the pressure, upper-wind, winter and Northern Australia failures before reading the proposals below. Say where you disagree.
 
 **Claude Code's proposals, untested.** Adopt, change or reject each with a reason.
@@ -494,9 +492,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Scope.** Offline work in new files under `tools/atmosphere/`, a report at `docs/atmosphere/1t4-mountain-wind.md`, evidence in `.local/atmosphere/1t4/`, this plan and the changelog. Keep O3, runtime code, earlier runs and reserved worlds unchanged. Keep 1T deflection and shelter off.
 
-1. **Review completed 28 December.** Both fixes were approved. The [corrected 4c results](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026) await owner acceptance before registration.
-
-**Review first.** Read `git diff 22cbc16..b63d38a` and form a view before reading 1T-3's recommendation. Check the tile graph, edge groups, broad and local split, seasonal sampling and Stage 2 selection. Look at `.local/atmosphere/1t3/views/sections.svg` against the claims made from it. Report disagreements, and fix scoped defects under the handoff rules.
+1. **Review first.** Read `git diff 22cbc16..b63d38a` and form a view before reading 1T-3's recommendation. Check the tile graph, edge groups, broad and local split, seasonal sampling and Stage 2 selection. Look at `.local/atmosphere/1t3/views/sections.svg` against the claims made from it. Report disagreements, and fix scoped defects under the handoff rules.
 2. **Register before scoring.** Commit equations, options, masks, thresholds and the choice rule. Both halves have now been seen by 1T-3, so neither is a clean holdout. Fit in both directions, also leave out one named range at a time, and call results development evidence.
 3. **Separate the cause.** On high ground compare four surface winds: O3, the lower layer's pressure with surface drag, sea-level pressure with the lower layer's drag, and the full lower wind. Report by season. Explain the summer loss before building on any winner.
 4. **High-ground rule.** Build it from the winner, on land only and without a slowing term. Choose on vector similarity, not RMSE, because weaker wind lowers RMSE by itself. Include the unchanged O3 and *slow only* controls.
