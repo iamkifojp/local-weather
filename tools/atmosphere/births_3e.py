@@ -50,12 +50,12 @@ def write_table():
                 g.write("\t".join(map(str, row))+"\n")
 
 
-def pools(env):
+def pools(env, limit=20):
     if not TABLE.exists():
         write_table()
     earth, env.surface = env.surface, t.Surface(TABLE)
     try:
-        return fb.build_full_region_pools(TABLE, env)
+        return fb.build_full_region_pools(TABLE, env, limit=limit)
     finally:
         env.surface = earth
 
@@ -86,7 +86,7 @@ def planet_spin(lat):
 
 def full_region(reg, tiles):
     """Tiles a 10 by 6 degree region would hold if it were all open sea."""
-    lo = 8 if reg % 72 < 36 else 14
+    lo = 8+12*(reg//144)+6*((reg%72)//36)
     return tiles/72*(np.sin(np.radians(lo+6))-np.sin(np.radians(lo)))
 
 
@@ -136,7 +136,7 @@ def climate_day(day, length):
     return (day % length)*60//length
 
 
-def season(env, chances, band, rules, raw, first, years, calendar="game", warmup=40):
+def season(env, chances, band, rules, raw, first, years, calendar="game", warmup=40, *, storm_band=None):
     """Births in time order. `raw` is Earth's yearly chance of birth before trails and cancelling."""
     length = 60 if calendar == "game" else 365
     start_day = first*length-warmup
@@ -185,7 +185,8 @@ def season(env, chances, band, rules, raw, first, years, calendar="game", warmup
             log["cancelled"] += counted
             continue
         clock = f.same(tick) if calendar == "game" else f.Clock(round(tick*60/365), round(tick*60/365), tick, 60/365)
-        path = cal.active(f.integrate(env, oid, tile.lon, tile.lat, clock, band, rules, ledger))
+        steering = storm_band(band, oid, clock) if storm_band else band
+        path = cal.active(f.integrate(env, oid, tile.lon, tile.lat, clock, steering, rules, ledger))
         ledger.add(oid, path)
         for k in living:
             stop = min(path[-1]["tick"], paths[k][-1]["tick"])
@@ -233,12 +234,12 @@ def crowded(paths, surface):
     return bad
 
 
-def truth():
-    """Real storms born at 8-20 degrees, to their last fix of 20 kt."""
+def truth(limit=20):
+    """Real storms born from 8 degrees up to the selected limit, to their last fix of 20 kt."""
     out = {}
     for k, r in old.observed().items():
         n = max((i for i, q in enumerate(r) if q["kt"] and float(q["kt"]) >= 20), default=None)
-        if n is not None and 8 <= abs(r[0]["lat"]) < 20:
+        if n is not None and 8 <= abs(r[0]["lat"]) < limit:
             out[k] = [q for q in r[:n+1] if q["tick"]-r[0]["tick"] <= 336*t.HOUR]
     return out
 
@@ -248,7 +249,7 @@ def places(paths, chances):
     most = max(p.total_open_tiles for p in chances.regions.values())
     small = {k for k, p in chances.regions.items() if p.total_open_tiles < most/4}
     first = [v[0] for v in paths.values()]
-    return dict(edge=100*np.mean([abs(r["lat"]) < 10 for r in first]), pockets=100*np.mean([fb.region_of(r["lon"], r["lat"]) in small for r in first]))
+    return dict(edge=100*np.mean([abs(r["lat"]) < 10 for r in first]), pockets=100*np.mean([fb.pool_region(r["lon"], r["lat"]) in small for r in first]))
 
 
 def months(births):

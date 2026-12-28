@@ -74,8 +74,17 @@ class FullRegionPool:
     sparse: bool
 
 
-def build_full_region_pools(tsv_path: Path, env: s3b.WorldEnvironment) -> dict[int, FullRegionPool]:
+def pool_region(lon, belt):
+    # Preserve every original opportunity ID. Add a second pair of six-degree rows.
+    if abs(belt) < 20:
+        return region_of(lon, belt)
+    return 144 + region_of(lon, belt - (12 if belt > 0 else -12))
+
+
+def build_full_region_pools(tsv_path: Path, env: s3b.WorldEnvironment, *, limit=20) -> dict[int, FullRegionPool]:
     """Build two-level pools retaining ALL eligible warm, deep, open-water tiles per subcell."""
+    if limit not in (20, 26, 30):
+        raise ValueError(limit)
     g = env.grid
     seas = env.seas
     surf = env.surface
@@ -101,13 +110,13 @@ def build_full_region_pools(tsv_path: Path, env: s3b.WorldEnvironment) -> dict[i
             lat = float(r[2])
             belt = float(r[3])
             if kind == "L":
-                if abs(lat) < 25.0:
+                if abs(lat) < limit+5:
                     shores[(lat < 0.0, int(abs(lat)), int(floor(lon + 540.0)) % 360)].append((lon, lat))
                 continue
             if kind != "O":
                 raise ValueError(f"Unexpected tile kind: {kind}")
             ab = abs(belt)
-            if not (8.0 <= ab < 20.0 and lat * belt > 0.0):
+            if not (8.0 <= ab < limit and lat * belt > 0.0):
                 continue
             elev = round(float(r[11]) + 8192.0) - 8192
             if elev > -DEEP_SEA_M:
@@ -122,7 +131,7 @@ def build_full_region_pools(tsv_path: Path, env: s3b.WorldEnvironment) -> dict[i
             warm_2c = isfinite(sea2c_max) and sea2c_max >= WARM_SEA_C
             if not (ref_warm or warm_2c):
                 continue
-            reg = region_of(lon, belt)
+            reg = pool_region(lon, belt)
             ocean_rows.append((reg, int(r[0]), lon, lat, belt, lo, hi, sea2c_max, 1.0 if ref_warm else 0.0))
 
     allowed_land = 0.02 * pi * SEA_ROOM_DEG * SEA_ROOM_DEG / (0.866 * tile_deg * tile_deg)
@@ -140,7 +149,7 @@ def build_full_region_pools(tsv_path: Path, env: s3b.WorldEnvironment) -> dict[i
         ok = True
         for dy in range(-3, 4):
             y2 = lat + dy
-            if abs(y2) >= 25.0:
+            if abs(y2) >= limit+5:
                 continue
             r2 = int(abs(y2))
             s2 = y2 < 0.0
@@ -177,7 +186,7 @@ def build_full_region_pools(tsv_path: Path, env: s3b.WorldEnvironment) -> dict[i
     for reg, tid, lon, lat, belt, lo, hi, sea2c_max, is_ref_warm in ocean_rows:
         x = (lon + 540.0) % 360.0
         col = int(x / 10.0)
-        row = 0 if abs(belt) < 14.0 else 1
+        row = int((abs(belt)-8)//6)
         if is_ref_warm > 0.5:
             dx = x - col * 10.0 - 5.0
             dy = abs(belt) - row * 6.0 - 11.0
@@ -200,7 +209,7 @@ def build_full_region_pools(tsv_path: Path, env: s3b.WorldEnvironment) -> dict[i
         rc_warm = bool(rc is not None and isfinite(rc[4]) and rc[4] >= WARM_SEA_C)
 
         col = reg % 36
-        row = 0 if (reg % 72) < 36 else 1
+        row = 2*(reg//144)+(reg%72)//36
         sc_buckets: dict[tuple[int, int], list[tuple[float, TilePoint]]] = defaultdict(list)
         for tid, lon, lat, belt in warm_2c_by_reg.get(reg, []):
             op = cached_openness(lon, belt)
@@ -232,8 +241,8 @@ def build_full_region_pools(tsv_path: Path, env: s3b.WorldEnvironment) -> dict[i
 
         pools[reg] = FullRegionPool(
             region=reg,
-            hemisphere="N" if reg < 72 else "S",
-            sector=sector_of(reg),
+            hemisphere="N" if reg % 144 < 72 else "S",
+            sector=sector_of(reg % 144),
             total_open_tiles=total_tiles,
             subcells=tuple(subcells),
             ref_center_tile_id=rc_tid,

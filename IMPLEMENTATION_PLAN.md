@@ -2358,3 +2358,8 @@ For the final version. The trial build stays as it is for T3.
 - Game births at 8–10° were 10.53 points high, none reached 60°, neither calendar sampled wind within 5°. All three corrected 4c exceptions met the new bounds.
 - Year 44 matched with 30 game or 20 real days of warm-up in this sample. Preserve history for reloads. No tuning or runtime changes.
 - Recommend holding the freeze. Await owner decision before further work or 3D-1. Generated worlds stay deferred to 6C.
+
+**3C-5 exploratory comparison registered / 28 December 2026 / Codex**
+- Owner requested wider births and more variable tracks. Keep 3C-4 open for low-latitude births, game reach to 60° and both empty equatorial wind samples. No freeze or 3D-1.
+- Reviewed 7f467f5 and 4b. No other earlier blockers or open PRs. Planet calibration remains deferred to 6C.
+- [One paired Earth comparison](docs/atmosphere/3c5-trial.md) of 20°, 26° and 30°, each with and without storm-specific drift. Keep accepted rules as controls.
