@@ -1,0 +1,105 @@
+# 4C · Hybrid authority, vanilla protections and storyteller
+
+Plan written 29 December 2026 by Antigravity (4C was assigned to Codex in §5; the rotation allows a substitute when started in an Antigravity session). **Awaiting owner approval before any code.**
+
+## Goal
+
+Make the new live weather (4A/4B) live cleanly alongside RimWorld's storyteller, vanilla protections, DLC game conditions, multi-colony play, and external weather mods, and fix the T3 weather-transition artefacts assigned to 4C, before 4D draws cloud shadows and 5A builds the live HUD.
+
+**Not in 4C:** cloud shadows and directional rain/wind visuals (4D), live HUD, tooltips and override badges (5A — 4C exposes per-map authority state for 4D/5A to read), typhoon alerts, eye, storm stages and narrower-storm floods (5C), turbine balance and gusts (4F), save tags, migration and API v2 (6A), planet calibration (6C).
+
+## Phase gate · 29 December 2026
+
+**Nothing is open.** 4A closing (`5fe7373..33cad37`) and 4B (`33cad37..df28adc`) were independently reviewed read-only on 29 December 2026 with zero blocking defects (`13,820` `Climate.Tests` passed, `52/52` `Parity -- local` matched, `1,440/1,440` `Parity -- game` matched, all manifest and revision hashes verified). Tree clean on `main`, no open local blockers.
+
+Status only:
+
+- **4B accepted by owner:** 4B-1 eastern mountain-edge speed miss (`0.72 → 0.73 m/s`), shelter strength as a design choice, 4B-2 one-time `7–8 ms` JIT warmup, and 4B-3 `106.5 MiB` memory reading.
+- **Earlier accepted:** 4A-2 single-year temperature, 4A-4 shower timing, ~100 MiB memory, and Phase 1–3 accepted misses.
+- **Deferred:** 4D, 4F, 5A, 5C (including narrower-storm floods), 6C (planet tuning), and post-mod cold cyclones, birthplaces and Japan autumn.
+- **Watch:** one unexplained `674 ms` tick from 4A-5, not repeated.
+
+## What was found
+
+Checked against RimWorld 1.7 decompiled `WeatherDecider.cs`, `WeatherManager.cs`, `WindManager.cs`, `SkyManager.cs`, `GameCondition.cs`, `GameConditionManager.cs`, `GameCondition_Drought.cs`, and `FireWatcher.cs`, plus current `src/`:
+
+| Fact | Effect on the plan |
+|---|---|
+| [AtmosphereTrial](../../src/Game/AtmosphereTrial.cs) stores `Held` and `Yielding` as single `static bool` fields shared across all maps | Multi-colony maps overwrite each other every tick and carry no reason code. Replace with per-map authority state for 4D/5A |
+| [AtmospherePatches](../../src/Patches/AtmospherePatches.cs) `ShadeSky` and `NameOvercast` still tint the sky and rename `Clear` to `"Cloudy"` while `Yielding` | Contradicts forced weather (`Clear`, `Fog`, `BloodRain`, `DeathPall`, `UnnaturalDarkness`) and external weather mods. Skip both while `Yielding` |
+| `AtmospherePatches.ChooseWeather` never checks `StormStagePatch.HasOtherOwner()` | Unlike 1.1, another mod patching `WeatherDeciderTick`, `StartNextWeather`, or `ChooseNextWeather` can fight our live weather |
+| `AtmosphereTrial.Tick` yields unconditionally on `LargeFireDangerPresent` | Ignores `ProtectLargeFires` and yields even while live rain is already falling (`curWeather.rainRate > 0.1f`), letting vanilla quarter `curWeatherDuration` and potentially end rain early |
+| `AtmosphereTrial.RainBanned` scans only map-local `ActiveConditions`, ignores `WeatherCommonalityFactor`, ignores `ProtectDroughts` / `GameCondition_Drought`, and checks `now.Falling == Rain` | Misses world-level `preventRain` conditions (`GetAllGameConditionsAffectingMap`), condition-zeroed weather, Odyssey drought protection, and `SnowHard` (which has `rainRate > 0.1f` in RimWorld) |
+| [AtmosphereWeather](../../src/Climate/AtmosphereWeather.cs) chooses rain vs snow from `UsualC + ChangeC <= 1` without `GameCondition.TemperatureOffset()` | A Cold Snap can leave `Rain` falling below freezing, and a Heat Wave can leave `Snow` falling above freezing |
+| Ending a `< 1.6 h` (`< 4,000`-tick) wet spell calls `TransitionTo(Clear)` with `curWeatherAge = 0` | Jumps `SnowRate`/`RainRate` upward (e.g. `0.50 → 0.80`) and stretches a 1 h dusting to `2.02 h` of perceived snow ([T3 finding #2](t3-readability.md)) |
+| Normal `Rain → Clear` takes `4,000` ticks (`1.60 h`) to finish and `3,280` ticks (`1.31 h`) to flip `CurWeatherPerceived` | Leaves rain pouring well into the clearing hour ([T3 finding #1](t3-readability.md)) |
+| `WeatherManager.TransitionLerpFactor` is a tiny getter that .NET 10 can inline before `AtmospherePatches.Install()` runs mid-session | Advancing `curWeatherAge` directly in `ChooseWeather` avoids Harmony/JIT-inlining bugs, with zero new patches and zero save fields |
+| Non-blocking 4B review notes | [AtmosphereWorld](../../src/Climate/AtmosphereWorld.cs) passes pre-typhoon `sky.Cover[i]` instead of post-typhoon `cover` to `local.At(...)`; [PlanetsmithWorldTiles](../../src/Game/PlanetsmithWorldTiles.cs) `TryNearby` omits `Unset` (`999f`), null-tile, and finite-coordinate guards |
+
+## Authority rules
+
+Each map gets its own authority entry in `AtmosphereAuthority` (`ConditionalWeakTable<Map, AuthorityState>`), exposing:
+
+- **`Mode`:** `Controlled`, `Held`, or `Yielding`
+- **`Reason`:** `None`, `ExternalWeatherMod`, `MissingWeatherDef`, `Tutorial`, `ForcedWeather`, `AnomalyBrightness`, `LargeFire`, `RainBan`, `Drought`, `ConditionVeto`, or `TemperatureFallback`
+- **Planned and applied `WeatherDef`s**
+
+A reusable scratch `List<GameCondition>` avoids per-tick allocations.
+
+### Precedence order
+
+Evaluated top to bottom in `ChooseWeather` on every tick for a controlled map:
+
+1. **External weather mod (`Yielding / ExternalWeatherMod`):** another mod patches `WeatherDeciderTick`, `StartNextWeather`, or `ChooseNextWeather` (excluding `iamkifojp.localweather`; warned once). Yield weather choice, `ShadeSky`, and `NameOvercast`.
+2. **Tutorial (`Yielding / Tutorial`):** `TutorSystem.TutorialMode`. Yield weather choice, `ShadeSky`, and `NameOvercast`.
+3. **Forced weather (`Yielding / ForcedWeather`):** `map.weatherDecider.ForcedWeather != null` (map-local or world-wide: quests, Mech Weather Controller, `BloodRain`, `DeathPall`, `UnnaturalDarkness`, `ForceWeather`, modded forced weather). Yield weather choice, `ShadeSky`, and `NameOvercast`. Keep `SetAnomaly` (temperature incidents add via `GameCondition.TemperatureOffset()`) and `SetWind` (`WindManagerTick` still applies `CurWindSpeedFactor`, `CurWindSpeedOffset`, and `GameCondition.MinWindSpeed()`).
+4. **Anomaly brightness transition (`Yielding / AnomalyBrightness`):** `ModsConfig.AnomalyActive && map.gameConditionManager.BrightnessChanging`. Yield weather choice, `ShadeSky`, and `NameOvercast`.
+5. **Large fire protection (`Yielding / LargeFire`):** when `ProtectLargeFires` is on, `map.fireWatcher.LargeFireDangerPresent` is true, and current map weather is not already raining (`curWeather.rainRate <= 0.1f`): yield weather choice, `ShadeSky`, and `NameOvercast`, leaving `curWeatherDuration` untouched so vanilla's `0.25×` duration quartering and `15×` rain odds bring fire-relief rain. If live rain is already falling (`curWeather.rainRate > 0.1f`), stay `Controlled` so rain keeps fighting the fire. Resume live weather once fire danger clears.
+6. **Live temperature phase & rain/condition bans (`Held / Drought`, `Held / RainBan`, `Held / ConditionVeto`, `Held / TemperatureFallback`):**
+   - Resolve live precipitation against `map.mapTemperature.OutdoorTemp` (`≤ 1 °C` → `SnowGentle` / `SnowHard`, `> 1 °C` → `Rain`) and check `planned.temperatureRange.Includes(OutdoorTemp)` (falling back to the compatible sibling or `Clear` if outside range).
+   - Check `GenTicks.TicksGame < rainAllowedAgain` (`RainBan`, e.g. post-Flashstorm), `GetAllGameConditionsAffectingMap` for `def.preventRain` (`Drought` if `GameCondition_Drought`, else `RainBan`), `ProtectDroughts && map.gameConditionManager.GetActiveCondition<GameCondition_Drought>() != null` (`Drought`), and `condition.WeatherCommonalityFactor(planned, map) <= 0f` (`ConditionVeto`).
+   - If blocked: downgrade `SnowHard` → `SnowGentle` when `SnowGentle` is permitted (only `rainRate > 0.1f` was blocked); otherwise hold to `Clear` with `Mode = Held` and the exact reason. Keep cloud shading (`ShadeSky`), `"Cloudy"` label (`NameOvercast`), wind, and temperature active while `Held` ("cloud and wind still pass over as usual").
+7. **First 8 settled days (`GenDate.DaysPassedSinceSettle < 8`):** keep `Rain` and `SnowGentle` unchanged (preserving day-1 rain such as the Beijing twin), and downgrade `SnowHard` (`favorability < Neutral`) to `SnowGentle` unless a typhoon is active.
+8. **Controlled (`Controlled / None`) & transition fixes:**
+   - Keep `duration = manager.curWeatherAge + GenDate.TicksPerHour` while controlled so saving/loading or switching off hands back promptly.
+   - **Reversal mirroring (T3 `< 1.6 h` spike fix):** when `planned == manager.lastWeather && manager.TransitionLerpFactor < 1f`, capture `prevLerp = manager.TransitionLerpFactor` before `TransitionTo(planned)` and set `manager.curWeatherAge = Mathf.RoundToInt((1f - prevLerp) * WeatherManager.TransitionTicks)` afterwards. Eliminates the upward jump in `RainRate`/`SnowRate`/sky/overlays/audio with zero new patches and zero save fields.
+   - **2× wet→dry fade-out (T3 `1.31–1.60 h` lag fix):** while `Controlled` or `Held`, `manager.curWeather == WeatherDefOf.Clear`, `(manager.lastWeather.rainRate > 0f || manager.lastWeather.snowRate > 0f)`, and `manager.curWeatherAge < (int)WeatherManager.TransitionTicks`, advance `manager.curWeatherAge` by `+1` extra tick per tick in `ChooseWeather`. Smoothly halves fade-out to `2,000` ticks (`0.80 h`) and perceived rain-end lag to `~39` min (`~21` min after a 1 h spell), with zero jump, zero new patches, zero JIT-inlining risk, and zero save fields.
+
+### Interaction with 1.1 settings and features
+
+- **`NewWeather` off or `IsApiOnly`:** 1.1 stays 100% untouched.
+- **`NewWeather` on:** 1.1 storms stay paused via `StormSwitches`. `TemperatureExtremes` incidents (`HeatWave`, `ColdSnap`, `VolcanicWinter`), `WildAnimalTemperaturePatch`, `RiverFloodPatch` (`FloodSeasons`), `ProtectLargeFires`, and `ProtectDroughts` all continue to work cleanly together.
+- **`LocalWeatherAPI` v1:** contract unchanged.
+
+## Steps
+
+| Step | Work | Done when |
+|---|---|---|
+| **4C-1** Pure transition helpers, per-map authority & hooks | `src/Climate/WeatherTransitions.cs` + pure tests in `tests/Climate.Tests/`, `src/Game/AtmosphereAuthority.cs`, updates in [AtmospherePatches](../../src/Patches/AtmospherePatches.cs), [AtmosphereTrial](../../src/Game/AtmosphereTrial.cs), and [AtmosphereTrialHud](../../src/UI/AtmosphereTrialHud.cs); optional 4B cleanups in [AtmosphereWorld](../../src/Climate/AtmosphereWorld.cs) and [PlanetsmithWorldTiles](../../src/Game/PlanetsmithWorldTiles.cs) | Release builds have 0 warnings and `Climate.Tests` passes |
+| **4C-2** Windowed in-game verification | `Mod/Pickle/Features/atmosphere-authority.feature` and `tests/Pickle.Steps/AtmosphereAuthoritySteps.cs` on `11-dev-earth30` (two colonies) | **One windowed launch** passes all marks below |
+
+## Marks & checks
+
+| Check | Pass mark |
+|---|---|
+| Multi-colony isolation | Forced weather on colony A yields A without affecting colony B or its sky |
+| Forced weather & Anomaly brightness | `ForceWeather` (plus `BloodRain`, `DeathPall`, `UnnaturalDarkness` when Anomaly is active) triggers `Yielding`, skips `ShadeSky`/`NameOvercast`, and resumes cleanly on `End()` |
+| Large fire protection | `ProtectLargeFires` on a dry hour yields without pinning `curWeatherDuration`; active live rain stays `Controlled`; `ProtectLargeFires` off stays `Controlled` |
+| Rain bans & drought | `DisableRainFor`, `GameCondition_Drought` with `ProtectDroughts`, world-level `preventRain`, and `WeatherCommonalityFactor == 0` trigger `Held` with clouds and wind intact, resuming cleanly on end |
+| Temperature incidents | `ColdSnap` turns live rain to snow; `HeatWave` turns live snow to rain |
+| External weather mod | A temporary foreign patch on `WeatherDecider.ChooseNextWeather` triggers `Yielding / ExternalWeatherMod` with one warning and restores control when unpatched |
+| Transition fixes | A 1 h wet→dry reversal has zero upward jump (`rateAfter <= rateBefore + 1e-4`); full `Rain → Clear` completes in `≤ 2,050` ticks and flips `CurWeatherPerceived` in `≤ 1,700` ticks, surviving save/reload mid-fade |
+| Cost & hygiene | `0` logged errors, hook overhead `≤ 3 µs` / colony, `NewWeather` off leaves 1.1 untouched, zero new save fields. No full suite, matrix, or planet tuning |
+
+## Owner decisions before 4C code
+
+1. **Plan & 2× wet→dry fade (recommended):** approve this 4C plan and the `2×` wet→dry fade (`4,000 → 2,000` ticks = `0.80 h`) alongside reversal mirroring for `< 1.6 h` spells. *(Alternative: mirror `< 1.6 h` spells only and leave normal `Rain → Clear` at vanilla `4,000` ticks / `1.60 h` for 5A's HUD to describe.)*
+2. **Drought & early-colony grace (recommended):** hold live rain during `GameCondition_Drought` when `ProtectDroughts` is on (so live rain does not cancel an Odyssey drought on tick 60), and downgrade `SnowHard → SnowGentle` during the first 8 settled days (`DaysPassedSinceSettle < 8`; `Rain` and `SnowGentle` unchanged).
+3. **4B review cleanups (recommended):** fold the two small non-blocking 4B review fixes (`cover` instead of `sky.Cover[i]` in [AtmosphereWorld](../../src/Climate/AtmosphereWorld.cs) `Year`, and `Unset`/null/finite guards in [PlanetsmithWorldTiles](../../src/Game/PlanetsmithWorldTiles.cs) `TryNearby`) into 4C-1.
+
+## Risks
+
+- **Dynamic mod patching after `Start()`:** check `StormStagePatch.HasOtherOwner()` with care so newly attached weather mods are noticed without causing per-tick Harmony reflection overhead.
+- **`curWeatherAge` cap:** stop the extra `+1` fade-out tick cleanly at `4,000` ticks (`(int)WeatherManager.TransitionTicks`) so fade acceleration never overshoots.
+- **Test patch cleanup:** apply and remove the temporary foreign Harmony patch in 4C-2 inside a `try`/`finally` block so a failed assertion cannot leave it attached.
+- **Core vs DLC drought def:** Core has no `Drought` `GameConditionDef`; the `4a` profile has all DLCs active, and tests should still handle missing defs gracefully if run elsewhere.
