@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [8–25° tropical births and tapered wobble](docs/atmosphere/3c6-taper.md). The offline candidate passed 39 of 41 marks. All nine equator crossings disappeared while typical game turns stayed within a degree of observations. Game births still cluster at 8–10° and no game wind samples fell inside 5°. Freeze awaits owner review.
+
 - 28 December 2026 · [Wider typhoon births and storm-specific drift](docs/atmosphere/3c5-trial.md). Both controls matched on Earth. Extending births to 26° or 30° restored some far-poleward tracks. Persistent drift improved turns but reintroduced equator crossings. Compared overlap with future extratropical births from 25°. Offline only, no settings adopted.
 
 - 28 December 2026 · [Final Earth typhoon check](docs/atmosphere/3c4-earth-check.md#results--28-december-2026). Years 40–59 passed 32 of 36 marks. Both calendars reproduced exactly with zero crossings or spacing violations. Game births clustered near 8°, no game storm reached 60°, and neither calendar sampled winds inside 5°. Freeze awaits owner review. Offline only.
