@@ -44,7 +44,7 @@ internal sealed class TrialReplay : WeatherSource
                 throw new InvalidDataException($"Trial hour {i} is out of order or has no text.");
             float N(int column) => float.Parse(f[column], CultureInfo.InvariantCulture);
             hours[i] = new(f[1] switch { "rain" => FallingKind.Rain, "snow" => FallingKind.Snow, _ => FallingKind.None },
-                f[2], text, N(4), N(5), N(6), N(7), N(8), N(9), N(10), N(11), N(12), N(13), N(14), N(15), N(16));
+                f[2], text, N(4), N(5), N(6), N(7), N(8), N(9), N(10), N(11), N(12), N(13), N(14), N(15), N(16), N(6), N(7));
         }
         return new(hours, texts);
     }

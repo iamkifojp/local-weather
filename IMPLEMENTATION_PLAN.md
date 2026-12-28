@@ -2580,3 +2580,8 @@ For the final version. The trial build stays as it is for T3.
 - Checked shelter [by wind direction](docs/atmosphere/4b-local-winds.md#shelter-by-wind-direction--29-december-2026). Mountains slow the wind on both sides, and the surface wind serves as well as 850 hPa.
 - The owner approved one revision, registered at `4dee61d` and [scored once](docs/atmosphere/4b-local-winds.md#revision-results--29-december-2026). It misses only average speed at eastern mountain edges (0.72 → 0.73 m/s).
 - Next, if accepted: 4B-2, `REVISED` in `local_4b.py` to C#. No game code changed. Local main, unpushed.
+
+**4B-2 built / 4B-3 next / 29 December 2026 / Claude Code**
+- The owner accepted the 4B-1 revision. The [C# version](docs/atmosphere/4b-local-winds.md#4b-2-results--29-december-2026) matches Python at 52 places, and rain, sky, typhoons and every 4A comparison are unchanged.
+- Missed once: 7–8 ms against 5 for one colony's year while .NET warms up, 0.4 ms after that.
+- 4B-3: read each colony's nearby tiles (hills, height, water, seasonal temperature, rounded as saves round them), pass them to `AtmosphereWorld.Year` off the main thread, and use `LocalMs` in `AtmospherePatches.SetWind`. Then one windowed scenario. Not connected to the game yet. Local main, unpushed.

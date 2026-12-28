@@ -631,6 +631,51 @@ void Game(string from)
     }
 }
 
+// The local wind of 4B at 52 places, from tools/atmosphere/export_4b.py. It must change nothing else.
+void Local(string world)
+{
+    var x = Load($"{folder}/{(world == "earth" ? "storms-earth" : world)}.bin");
+    int seed = (int)Load($"{folder}/systems-{world}.bin")["seed"][0];
+    var planet = new AtmosphereWorld(Tiles(x), seed);
+    int places = 0, others = 0, off = 0, storms = 0;
+    var times = new List<double>();
+    foreach (string path in Directory.GetFiles(folder, $"local-{world}-*.bin").Order(StringComparer.Ordinal))
+    {
+        string name = Path.GetFileNameWithoutExtension(path)[6..];
+        if (world == "11-dev" && name.StartsWith("11-dev-earth"))
+            continue;
+        var r = Load(path);
+        var site = Load($"{folder}/site-{name}.bin");
+        AtmospherePlace Place(double[] p) => new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
+        NearbyTile[] near = [.. r["near"].Chunk(8).Select(n => new NearbyTile(n[0], n[1], n[2], (int)n[3], n[4] > 0, n[5], n[6], (int)n[7]))];
+        var local = new AtmosphereLocalWind(Place(r["place"]), (int)r["hills"][0], near);
+        var wind = site["hour.wind_ms"].Select((ms, h) => local.At(h, ms, site["hour.wind_from"][h], site["hour.cover"][h], site["hour.baseline_c"][h])).ToArray();
+        Compare($"{name} local wind", r["local.ms"], wind.Select(w => w.Ms).ToArray(), 1e-2);
+        Compare($"{name} local from", new double[wind.Length], r["local.from"].Zip(wind.Select(w => w.From), Around).ToArray(), .1);
+
+        AtmospherePlace place = Place(site["place"]);
+        double expected = planet.Expected(place);
+        WeatherMoment[] plain = planet.Year(place, expected, 0), changed = planet.Year(place, expected, 0, local);
+        places++;
+        off += plain.All(m => m.LocalMs == m.WindMs && m.LocalFrom.Equals(m.WindFrom)) ? 1 : 0;
+        others += plain.Zip(changed).All(z => z.First.Equals(z.Second with { LocalMs = z.First.LocalMs, LocalFrom = z.First.LocalFrom })) ? 1 : 0;
+        var (_, blown) = AtmosphereStormSite.Year(planet.Storms(0), place.LongitudeDeg, place.LatitudeDeg, 0);
+        storms += changed.Select((m, h) => m.LocalMs >= (float)blown[h]).All(v => v) ? 1 : 0;
+        for (int round = 0; round < 5; round++)
+        {
+            long start = Stopwatch.GetTimestamp();
+            for (int h = 0; h < 1440; h++)
+                local.At(h, wind[h].Ms, 200, .3, 15);
+            times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        }
+    }
+    Shares($"{world} everything else the same", others, places, 1);
+    Shares($"{world} switched off", off, places, 1);
+    Shares($"{world} typhoon wind kept", storms, places, 1);
+    Console.WriteLine($"time {world} colony years in order: {string.Join(' ', times.Take(12).Select(t => t.ToString("f1")))}, median {times.Order().ElementAt(times.Count / 2):f2} ms");
+    Compare($"{world} slowest colony year, ms", [0], [times.Max()], 5);
+}
+
 static void Time(string what, Action work)
 {
     var times = new List<double>();
@@ -697,6 +742,13 @@ if (args.Contains("everyday"))
 {
     foreach (string world in new[] { "11-dev", "11-dev-earth30", "11-dev-earth40", "earth" })
         Everyday(world);
+    Console.WriteLine(failed ? "FAILED" : "all matched");
+    return failed ? 1 : 0;
+}
+if (args.Contains("local"))
+{
+    foreach (string world in new[] { "11-dev", "11-dev-earth30", "11-dev-earth40", "earth" })
+        Local(world);
     Console.WriteLine(failed ? "FAILED" : "all matched");
     return failed ? 1 : 0;
 }

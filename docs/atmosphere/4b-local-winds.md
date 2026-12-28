@@ -221,7 +221,7 @@ The owner approved one revised version and one more run. Same data, so a pass is
 
 ### Revision results · 29 December 2026
 
-**One mark missed: average speed at eastern mountain edges.** Registered at `4dee61d`, scored once. It awaits the owner's decision.
+**One mark missed: average speed at eastern mountain edges.** Registered at `4dee61d`, scored once. **The owner accepted it the same day**, with the missed mark and shelter strength as a design choice.
 
 | No local layer → before → revised | West | East |
 |---|---|---|
@@ -239,4 +239,33 @@ Every other Earth, contrast and idealized-place mark passed. Direction improves 
 - **Better:** the side the wind blows into, which was the purpose. Mountain edges average 79% of the regional wind.
 - **Worse:** inland edges move further from ERA5's average speeds. The gain over all western edges comes from coastal ones. The rule's contrast is stronger than ERA5's smoothed terrain shows, by design.
 - **Closed valleys** fall from 53% to 34% of the regional wind.
+
+## 4B-2 results · 29 December 2026
+
+**The C# local wind matches Python, and nothing else changes.** One time mark is missed once, while .NET warms up. Not connected to the game yet.
+
+| Compared at the 52 places of 4A, three years by the hour | Result | Mark |
+|---|---|---|
+| Local wind speed | within 1e-12 m/s | 0.01 |
+| Local wind direction | within 1e-10° | 0.1° |
+| Rain, snow, temperature, sky and regional wind with the local wind on | identical at 52 of 52 | identical |
+| Local wind off | equals the regional wind at 52 of 52 | equal |
+| Never below typhoon wind | 52 of 52 | – |
+| One colony's year | 0.4 ms, **7–8 ms once in a new process** | 5 ms |
+| 4A comparisons: winds, typhoons, everyday, corrections, saved game hours | unchanged, with only the accepted misses | unchanged |
+
+- **The slow year** is .NET recompiling the code once while it runs. With that turned off, every year takes 0.4 ms. In the game this work belongs on the loading screen or a background thread, never in a frame. 4B-3 must keep it there.
+- **Hills.** Earth cities use Real Earth's hills. The development exports have none, so theirs were drawn at random. That checks the arithmetic, impassable tiles included, and says nothing about realism there.
+- **Two winds are kept.** `WindMs` stays the region's, so clouds follow it. `LocalMs` is the wind on the ground, for the map in 4B-3.
+- Builds have no warnings and the climate tests pass (13,820). No game launch.
+
+Code: [local wind](../../src/Climate/AtmosphereLocalWind.cs), joined in [AtmosphereWorld](../../src/Climate/AtmosphereWorld.cs). The switch is whether a colony's surroundings are passed in.
+
+```bash
+python3 -B -m tools.atmosphere.export_4b
+```
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- local
+```
 

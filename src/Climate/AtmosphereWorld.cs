@@ -36,7 +36,8 @@ internal sealed class AtmosphereWorld
         AtmosphereStormSite.Expected(storms.Through(AtmosphereStormSite.ExpectedYears - 1), place.LongitudeDeg, place.LatitudeDeg);
 
     /// <summary>Every hour of one year at a place, typhoons included.</summary>
-    internal WeatherMoment[] Year(in AtmospherePlace place, double expected, int year)
+    /// <param name="local">The colony's surroundings. Without them the local wind is the region's.</param>
+    internal WeatherMoment[] Year(in AtmospherePlace place, double expected, int year, AtmosphereLocalWind? local = null)
     {
         SiteWeather site = AtmosphereWeather.Year(systems, place, year);
         var (stormMm, stormMs) = AtmosphereStormSite.Year(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year);
@@ -58,12 +59,18 @@ internal sealed class AtmosphereWorld
                 (low, cover, dark, shade) = (Math.Max(low, .9), 1, Math.Max(dark, .5 + .5 * heavy), Math.Max(shade, .55 + .2 * heavy));
                 sign = Signs[0];
             }
+            // Typhoon wind is not sheltered. It is worked out for the place itself.
+            var (ms, from) = local?.At(site.FirstHour + i, site.WindMs[i], site.WindFrom[i], sky.Cover[i], site.UsualC[i]) ??
+                (site.WindMs[i], site.WindFrom[i]);
             hours[i] = new(falling, sign, -1, (float)site.ChangeC[i], (float)mm[i], (float)Math.Max(site.WindMs[i], stormMs[i]),
                 (float)site.WindFrom[i], (float)low, (float)sky.SeenMiddle[i], (float)sky.SeenHigh[i], (float)cover, (float)dark,
-                (float)sky.Heaped[i], (float)sky.Depth[i], (float)sky.Sun[i], (float)shade);
+                (float)sky.Heaped[i], (float)sky.Depth[i], (float)sky.Sun[i], (float)shade,
+                (float)Math.Max(ms, stormMs[i]), (float)from);
         }
         return hours;
     }
+
+    internal AtmosphereStorm[] Storms(int year) => storms.Through(year);
 
     /// <summary>Drops what is only needed while years are being made. Anything asked for again is worked out to the same answer.</summary>
     internal void Rest()
