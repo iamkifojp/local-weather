@@ -96,7 +96,6 @@ internal static class LiveAtmosphere
     private static System.WeakReference<World>? owner;
     private static AtmosphereWorld? atmosphere;
     private static Colony[] colonies = [];
-    private static HashSet<PlanetTile> skipped = [];
     private static WorkCount workCount = new();
     // Counts starts, so a result that arrives after a newer start or a stop is thrown away.
     private static int run;
@@ -153,12 +152,13 @@ internal static class LiveAtmosphere
                     known.Prepare(GenTicks.TicksAbs);
                     return;
                 }
-            if (!Fits(map) || skipped.Contains(map.Tile))
+            if (!Fits(map))
                 return;
             if (!PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
             {
-                skipped.Add(map.Tile);
-                Log.Warning($"[Local Weather] Tile {map.Tile} has no complete climate; keeping 1.1 weather there.");
+                // The two kinds of weather never share a world, because 1.1 storms are on or off for all of it.
+                Stop();
+                WarnIncomplete(map.Tile);
                 return;
             }
             Colony colony = new(atmosphere!, map.Tile, place, workCount);
@@ -196,7 +196,6 @@ internal static class LiveAtmosphere
         long start = Stopwatch.GetTimestamp();
         List<Colony> found = [];
         List<(PlanetTile Tile, AtmospherePlace Place)> places = [];
-        HashSet<PlanetTile> missing = [];
         WorkCount count = new();
         if (!PlanetsmithWorldTiles.TryCopy(out var tiles, out string why))
         {
@@ -204,15 +203,14 @@ internal static class LiveAtmosphere
             return;
         }
         foreach (Map map in Find.Maps)
-            if (Fits(map) && !places.Exists(p => p.Tile == map.Tile) && !missing.Contains(map.Tile))
+            if (Fits(map) && !places.Exists(p => p.Tile == map.Tile))
             {
-                if (PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
-                    places.Add((map.Tile, place));
-                else
+                if (!PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
                 {
-                    missing.Add(map.Tile);
-                    Log.Warning($"[Local Weather] Tile {map.Tile} has no complete climate; keeping 1.1 weather there.");
+                    WarnIncomplete(map.Tile);
+                    return;
                 }
+                places.Add((map.Tile, place));
             }
         int seed = world.info.Seed, tick = Math.Max(0, GenTicks.TicksAbs), year = tick / TicksPerDay / 60, day = tick / TicksPerDay % 60, mine = ++run;
         double copied = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -247,7 +245,7 @@ internal static class LiveAtmosphere
             {
                 AtmosphereTrial.Disable();
                 AtmospherePatches.Install();
-                (owner, colonies, atmosphere, skipped, workCount) = (new(world), [.. found], made, missing, count);
+                (owner, colonies, atmosphere, workCount) = (new(world), [.. found], made, count);
                 Log.Message($"[Local Weather] New weather ready for {found.Count} map(s). Read the world in {Took.CopyMs:F0} ms, worked out the weather in {Took.WorkMs:F0} ms.");
             }
             catch (Exception exception)
@@ -262,10 +260,13 @@ internal static class LiveAtmosphere
         run++;
         working = false;
         bool was = atmosphere != null;
-        (owner, colonies, atmosphere, skipped, workCount) = (null, [], null, [], new());
+        (owner, colonies, atmosphere, workCount) = (null, [], null, new());
         if (was)
             AtmospherePatches.Remove();
     }
+
+    private static void WarnIncomplete(PlanetTile tile) =>
+        Log.Warning($"[Local Weather] The new weather cannot run here: colony tile {tile} has no complete climate. The 1.1 weather applies to the whole world.");
 
     internal static void Fail(Exception exception)
     {

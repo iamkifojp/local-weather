@@ -414,3 +414,15 @@ Four scoped runtime robustness fixes from the pre-4B review of 4A:
 - `tests/Climate.Tests`: `13820 passed, 0 failed`.
 - `Parity -- game .local/atmosphere/4a/profile/LiveWeather`: `1440 / 1440` exact match on `314338` and `72375`.
 - `Parity -- storms`: `all matched` (`1,354` storms, `33` places, `3` generated worlds).
+
+## 4A closing run · registered 28 December 2026
+
+**Correction to review fix 1.** An incomplete colony tile now keeps the whole world on 1.1, as rule 7 says. Skipping only that tile left it without 1.1 storms, typhoons, tornadoes and storm floods, because that switch covers the whole world. The per-tile `skipped` set is gone.
+
+**One windowed launch, approved by the owner.** It runs [atmosphere-live.feature](../../Mod/Pickle/Features/atmosphere-live.feature) and [atmosphere-timing.feature](../../Mod/Pickle/Features/atmosphere-timing.feature), because the review fixes had never run in the game. Every earlier limit stays the same. New checks:
+
+- A game loaded just before New Year already has the next year.
+- A colony without a complete climate stops the new weather for the whole world and brings 1.1 storms back, both at the start and when the colony is new.
+- Quitting to the main menu stops the new weather at once.
+
+**Expected misses.** The first scenario ends as failed when any number is over its limit. These are known and are not scored again: the coast against the exported file (0.0608 mm, 0.0415 °C, 0.0240 m/s), memory near 100 MiB, and its tick comparison between different hours. The second scenario scores tick cost. Any other miss counts.

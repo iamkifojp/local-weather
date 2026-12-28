@@ -362,6 +362,8 @@ public static class LiveAtmosphereSteps
             LongEventHandler.QueueLongEvent(() => GameDataSaveLoader.LoadGame(TimingSave), "LoadingGame", false, null);
             await ctx.WaitUntil(() => Current.Game != null && !ReferenceEquals(Current.Game, before) && Current.ProgramState == ProgramState.Playing &&
                 !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null && LiveAtmosphere.Active == on, 60f);
+            // Loaded in the last days of a year, so the next one has to come from the loading screen.
+            ctx.Assert(!on || new[] { Twin, Coast }.All(t => Source(ctx, t).Covers(YearHours * 2500L)), "The next year was not ready after loading.");
             Ticks(100);
             int start = GenTicks.TicksAbs, slowest = 0;
             var times = new double[9000];
@@ -389,5 +391,58 @@ public static class LiveAtmosphereSteps
         LiveAtmosphere.SettingsChanged();
         Log.Message($"[4A-5] Same save: longest tick {longest[0]:F2} ms on, {longest[1]:F2} off. Median {median[0]:F4} on, {median[1]:F4} off.");
         Mark(longest[0] - longest[1] <= 5, $"The longest tick is {longest[0]:F2} ms with the new weather and {longest[1]:F2} without.");
+    }
+
+    private static async Task Restart(PickleContext ctx)
+    {
+        LocalWeatherMod.Settings.NewWeather = true;
+        LiveAtmosphere.SettingsChanged();
+        await ctx.WaitUntil(() => LiveAtmosphere.Active && !LongEventHandler.AnyEventNowOrWaiting, 40f);
+    }
+
+    /// <summary>Reads the fields, because asking whether it is active would itself clear up a world that has gone.</summary>
+    private static bool Stopped() => !AtmospherePatches.Installed && AccessTools.Field(typeof(LiveAtmosphere), "atmosphere").GetValue(null) == null;
+
+    /// <summary>One colony loses its climate for a moment, first before the weather starts and then as if it were newly founded.</summary>
+    [Then("a colony without a complete climate keeps the whole world on 1.1", TimeoutSeconds = 120)]
+    public static async Task Incomplete(PickleContext ctx)
+    {
+        float[] dryness = Planetsmith.Generation.PlanetsmithClimateCache.AridityIndex!;
+        float real = dryness[Coast];
+        try
+        {
+            dryness[Coast] = float.NaN;
+            LocalWeatherMod.Settings.NewWeather = true;
+            LiveAtmosphere.SettingsChanged();
+            await ctx.WaitUntil(() => !LongEventHandler.AnyEventNowOrWaiting, 40f);
+            ctx.Assert(Stopped() && StormSwitches.Storms(false), "The new weather started with an incomplete colony.");
+
+            dryness[Coast] = real;
+            await Restart(ctx);
+            ctx.Assert(!StormSwitches.Storms(false), "1.1 storms run beside the new weather.");
+            FieldInfo colonies = AccessTools.Field(typeof(LiveAtmosphere), "colonies");
+            var known = (Array)colonies.GetValue(null)!;
+            colonies.SetValue(null, Array.CreateInstance(known.GetType().GetElementType()!, 0));
+            dryness[Coast] = float.NaN;
+            Ticks(1);
+            ctx.Assert(Stopped() && StormSwitches.Storms(false), "The new weather went on beside an incomplete new colony.");
+            Ticks(60);
+        }
+        finally
+        {
+            dryness[Coast] = real;
+        }
+    }
+
+    [Then("quitting to the main menu leaves nothing of the new weather", TimeoutSeconds = 120)]
+    public static async Task Quit(PickleContext ctx)
+    {
+        await Restart(ctx);
+        GenScene.GoToMainMenu();
+        bool stopped = Stopped();
+        await ctx.WaitUntil(() => Current.ProgramState == ProgramState.Entry && Current.Game == null && !LongEventHandler.AnyEventNowOrWaiting, 40f);
+        LocalWeatherMod.Settings.NewWeather = false;
+        ctx.Assert(stopped && Stopped(), "The new weather was still there after quitting.");
+        Log.Message("[4A-5] Quitting to the main menu stopped the new weather at once.");
     }
 }

@@ -6,5 +6,7 @@ Feature: The cost of the new weather
     When both colonies are saved shortly before New Year
     Then the weather's own code adds little to each tick
     And New Year from the same save is no slower than without it
+    And a colony without a complete climate keeps the whole world on 1.1
+    And quitting to the main menu leaves nothing of the new weather
     And no errors were logged
     And every number is within its limit
