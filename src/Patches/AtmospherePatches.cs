@@ -89,11 +89,12 @@ internal static class AtmospherePatches
             __result = 0f;
     }
 
+    // The wind on the ground, after the hills and coast around the colony. Clouds keep the region's.
     // 4 m/s stands for the game's full turbine wind. Provisional until the power balance in 4F.
     private static void SetWind(int __0, Map ___map, ref float __result)
     {
         if (AtmosphereColonies.Controls(___map, out WeatherSource? source))
-            __result = Mathf.Clamp(source.At(source.Covers(__0) ? __0 : GenTicks.TicksAbs).WindMs / 4f * (.7f + .3f * __result), .04f, 2f);
+            __result = Mathf.Clamp(source.At(source.Covers(__0) ? __0 : GenTicks.TicksAbs).LocalMs / 4f * (.7f + .3f * __result), .04f, 2f);
     }
 
     /// <summary>Colours only. Glow drives crops, solar panels and moods, so it stays the game's.</summary>

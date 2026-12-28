@@ -616,6 +616,8 @@ void Whole(string world)
     GC.KeepAlive(made);
 }
 
+static NearbyTile[] Nearby(double[] x) => [.. x.Chunk(8).Select(n => new NearbyTile(n[0], n[1], n[2], (int)n[3], n[4] > 0, n[5], n[6], (int)n[7]))];
+
 // Repeats the weather from the exact values the windowed test saved. Every hour must be identical.
 void Game(string from)
 {
@@ -626,7 +628,14 @@ void Game(string from)
         string tile = Path.GetFileNameWithoutExtension(path)[7..];
         double[] p = x[$"place.{tile}"];
         AtmospherePlace place = new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
-        string[] ours = [.. w.Year(place, w.Expected(place), 0).Select((m, h) => Line(h, m))], theirs = File.ReadAllLines(path);
+        // Runs from before 4B-3 saved no surroundings and no local wind.
+        AtmosphereLocalWind? local = x.TryGetValue($"near.{tile}", out double[]? near) ? new(place, (int)x[$"hills.{tile}"][0], Nearby(near)) : null;
+        WeatherMoment[] hours = w.Year(place, w.Expected(place), 0, local);
+        string R(float v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        string[] ours = [.. hours.Select((m, h) => Line(h, m) + (local == null ? "" : $"\t{R(m.LocalMs)}\t{R(m.LocalFrom)}"))], theirs = File.ReadAllLines(path);
+        if (local != null)
+            Shares($"colony {tile} all else as without", hours.Zip(w.Year(place, w.Expected(place), 0)).Count(z =>
+                z.Second.Equals(z.First with { LocalMs = z.Second.LocalMs, LocalFrom = z.Second.LocalFrom })), hours.Length, 1);
         Shares($"colony {tile}", ours.Zip(theirs).Count(z => z.First == z.Second), Math.Max(ours.Length, theirs.Length), 1);
     }
 }
@@ -647,8 +656,7 @@ void Local(string world)
         var r = Load(path);
         var site = Load($"{folder}/site-{name}.bin");
         AtmospherePlace Place(double[] p) => new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
-        NearbyTile[] near = [.. r["near"].Chunk(8).Select(n => new NearbyTile(n[0], n[1], n[2], (int)n[3], n[4] > 0, n[5], n[6], (int)n[7]))];
-        var local = new AtmosphereLocalWind(Place(r["place"]), (int)r["hills"][0], near);
+        var local = new AtmosphereLocalWind(Place(r["place"]), (int)r["hills"][0], Nearby(r["near"]));
         var wind = site["hour.wind_ms"].Select((ms, h) => local.At(h, ms, site["hour.wind_from"][h], site["hour.cover"][h], site["hour.baseline_c"][h])).ToArray();
         Compare($"{name} local wind", r["local.ms"], wind.Select(w => w.Ms).ToArray(), 1e-2);
         Compare($"{name} local from", new double[wind.Length], r["local.from"].Zip(wind.Select(w => w.From), Around).ToArray(), .1);

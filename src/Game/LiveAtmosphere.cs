@@ -27,7 +27,7 @@ internal static class LiveAtmosphere
     }
 
     /// <summary>A colony's known years. Reading is safe on any thread while the next year is being made.</summary>
-    private sealed class Colony(AtmosphereWorld atmosphere, PlanetTile tile, AtmospherePlace place, WorkCount workCount) : WeatherSource
+    private sealed class Colony(AtmosphereWorld atmosphere, PlanetTile tile, AtmospherePlace place, AtmosphereLocalWind local, WorkCount workCount) : WeatherSource
     {
         private const int YearHours = AtmosphereSystems.YearHours;
 
@@ -56,7 +56,7 @@ internal static class LiveAtmosphere
         internal void Make(int year)
         {
             double usual = expected ??= atmosphere.Expected(place);
-            var made = Tuple.Create(year, atmosphere.Year(place, usual, year));
+            var made = Tuple.Create(year, atmosphere.Year(place, usual, year, local));
             // The year before stays until the one after is ready.
             years = [.. Array.FindAll(years, y => Math.Abs(y.Item1 - year) == 1), made];
         }
@@ -154,14 +154,14 @@ internal static class LiveAtmosphere
                 }
             if (!Fits(map))
                 return;
-            if (!PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
+            if (!PlanetsmithWorldTiles.TrySite(map.Tile, out var place, out var local))
             {
                 // The two kinds of weather never share a world, because 1.1 storms are on or off for all of it.
                 Stop();
                 WarnIncomplete(map.Tile);
                 return;
             }
-            Colony colony = new(atmosphere!, map.Tile, place, workCount);
+            Colony colony = new(atmosphere!, map.Tile, place, local, workCount);
             colonies = [.. Array.FindAll(colonies, c => Find.Maps.Exists(m => m.Tile == c.Tile)), colony];
             colony.Prepare(GenTicks.TicksAbs);
         }
@@ -195,7 +195,7 @@ internal static class LiveAtmosphere
             return;
         long start = Stopwatch.GetTimestamp();
         List<Colony> found = [];
-        List<(PlanetTile Tile, AtmospherePlace Place)> places = [];
+        List<(PlanetTile Tile, AtmospherePlace Place, AtmosphereLocalWind Local)> places = [];
         WorkCount count = new();
         if (!PlanetsmithWorldTiles.TryCopy(out var tiles, out string why))
         {
@@ -205,12 +205,12 @@ internal static class LiveAtmosphere
         foreach (Map map in Find.Maps)
             if (Fits(map) && !places.Exists(p => p.Tile == map.Tile))
             {
-                if (!PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
+                if (!PlanetsmithWorldTiles.TrySite(map.Tile, out var place, out var local))
                 {
                     WarnIncomplete(map.Tile);
                     return;
                 }
-                places.Add((map.Tile, place));
+                places.Add((map.Tile, place, local));
             }
         int seed = world.info.Seed, tick = Math.Max(0, GenTicks.TicksAbs), year = tick / TicksPerDay / 60, day = tick / TicksPerDay % 60, mine = ++run;
         double copied = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -221,9 +221,9 @@ internal static class LiveAtmosphere
             long from = Stopwatch.GetTimestamp();
             var calculated = new AtmosphereWorld(tiles, seed);
             tiles = null;      // the game may hold on to this step for a while
-            foreach (var (tile, place) in places)
+            foreach (var (tile, place, local) in places)
             {
-                Colony colony = new(calculated, tile, place, count);
+                Colony colony = new(calculated, tile, place, local, count);
                 colony.Make(year);
                 if (day >= PrepareDay)
                     colony.Make(year + 1);

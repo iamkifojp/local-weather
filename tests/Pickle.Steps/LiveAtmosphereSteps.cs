@@ -130,19 +130,18 @@ public static class LiveAtmosphereSteps
             wind = Math.Max(wind, Math.Abs(m.WindMs - N(4)));
             shade = Math.Max(shade, Math.Abs(m.Shade - N(5)));
         }
-        Save(ctx, tile, source);
+        Save(ctx, "LiveWeather", tile, source, tile == Twin);
         string found = $"{tile}: rain or snow the same in {same} of {YearHours} hours, worst rain {mm:F4} mm, temperature {warmth:F4} C, wind {wind:F4} m/s, shade {shade:F4}";
         Log.Message("[4A-5] " + found);
         Mark(same == YearHours && mm <= .02f && warmth <= .01f && wind <= .02f && shade <= .01f, found);
     }
 
     /// <summary>Writes the exact values the game copied, and its hours, for the console to repeat.</summary>
-    private static void Save(PickleContext ctx, int tile, WeatherSource source)
+    internal static void Save(PickleContext ctx, string name, int tile, WeatherSource source, bool first)
     {
-        string folder = Path.Combine(GenFilePaths.SaveDataFolderPath, "LiveWeather");
+        string folder = Path.Combine(GenFilePaths.SaveDataFolderPath, name);
         Directory.CreateDirectory(folder);
         string world = Path.Combine(folder, "world.bin");
-        bool first = tile == Twin;
         using (var file = new BinaryWriter(File.Open(world, first ? FileMode.Create : FileMode.Append)))
         {
             void Put(string name, double[] values)
@@ -164,12 +163,15 @@ public static class LiveAtmosphereSteps
             }
             ctx.Require(PlanetsmithWorldTiles.TryPlace(new PlanetTile(tile), out var p), $"No climate at {tile}.");
             Put($"place.{tile}", [p.LongitudeDeg, p.LatitudeDeg, p.ElevationM, p.WinterC, p.SummerC, p.AnnualRainMm, p.Dampness, p.Inland, p.Monsoon]);
+            ctx.Require(PlanetsmithWorldTiles.TryNearby(new PlanetTile(tile), out int hills, out var nearby), $"No surroundings at {tile}.");
+            Put($"hills.{tile}", [hills]);
+            Put($"near.{tile}", [.. nearby.SelectMany(n => new double[] { n.LongitudeDeg, n.LatitudeDeg, n.ElevationM, n.Hills, n.Water ? 1 : 0, n.WinterC, n.SummerC, n.Steps })]);
         }
         File.WriteAllLines(Path.Combine(folder, $"colony-{tile}.tsv"), Enumerable.Range(0, YearHours).Select(h =>
         {
             WeatherMoment m = source.HourAt(h * 2500L);
             string R(float v) => v.ToString("R", CultureInfo.InvariantCulture);
-            return string.Join('\t', h.ToString(CultureInfo.InvariantCulture), m.Falling.ToString(), R(m.Mm), R(m.AnomalyC), R(m.WindMs), R(m.Shade));
+            return string.Join('\t', h.ToString(CultureInfo.InvariantCulture), m.Falling.ToString(), R(m.Mm), R(m.AnomalyC), R(m.WindMs), R(m.Shade), R(m.LocalMs), R(m.LocalFrom));
         }));
     }
 

@@ -269,3 +269,15 @@ python3 -B -m tools.atmosphere.export_4b
 /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- local
 ```
 
+## 4B-3 windowed run · registered 29 December 2026
+
+**One windowed launch, approved by the owner.** It runs [atmosphere-local-wind.feature](../../Mod/Pickle/Features/atmosphere-local-wind.feature) on `11-dev-earth30`, with the Beijing twin, the stormy coast and the nearest open tile at the foot of mountains.
+
+- Each colony's surroundings are read on the main thread, rounded as saves round them. If a nearby tile has a missing value, the whole world stays on 1.1, as for the colony's own tile.
+- **Shape:** ground wind differs from the region's in more than half the hours. At the mountain edge, the region's wind keeps a share that differs by more than 10 points between sides.
+- **Map wind:** within 1e-4 of the ground wind formula at 400 moments, and visibly apart from the region's.
+- **Loading:** every hour identical. **Checkbox cleared:** no new hook is left and the 1.1 wind at the twin is as before.
+- **Cost:** 3 microseconds a tick for each colony.
+- **Console, afterwards:** it repeats every hour from the saved values, both winds included, and all else is as without the local wind.
+
+**Known risk:** memory sits near its 100 MiB limit, accepted in 4A.

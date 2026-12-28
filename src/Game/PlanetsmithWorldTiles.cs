@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Planetsmith.Generation;
 using RimWorld;
@@ -72,6 +73,52 @@ internal static class PlanetsmithWorldTiles
             RegionalWind.QuantizeHalf(climate.SummerMaximumCelsius), Math.Clamp(Mathf.RoundToInt(climate.AnnualRainfallMm), 0, ushort.MaxValue),
             RegionalWind.QuantizeHalf(climate.AridityRatio), RegionalWind.QuantizeHalf(climate.Continentality),
             RegionalWind.QuantizeHalf(climate.MonsoonStrength));
+        return true;
+    }
+
+    /// <summary>One colony's site and what its surroundings do to the wind. Main thread only.</summary>
+    internal static bool TrySite(PlanetTile tile, out AtmospherePlace place, [NotNullWhen(true)] out AtmosphereLocalWind? local)
+    {
+        local = null;
+        if (!TryPlace(tile, out place) || !TryNearby(tile, out int hills, out var nearby))
+            return false;
+        local = new(place, hills, nearby);
+        return true;
+    }
+
+    /// <summary>The colony's own hills and every tile within three steps, nearest first. Main thread only.</summary>
+    internal static bool TryNearby(PlanetTile tile, out int hills, out List<NearbyTile> nearby)
+    {
+        (hills, nearby) = (0, []);
+        float[]? winter = PlanetsmithClimateCache.WinterMinimumTemperature, summer = PlanetsmithClimateCache.SummerMaximumTemperature;
+        if (!TileClimateReader.TryGetRootSurface(tile, out _, out var surface) || !PlanetsmithClimateCache.IsValid ||
+            winter?.Length != surface.TilesCount || summer?.Length != surface.TilesCount)
+            return false;
+        hills = (int)surface.Tiles[tile.tileId].hilliness;
+        HashSet<int> seen = [tile.tileId];
+        List<PlanetTile> edge = [tile], around = [];
+        for (int steps = 1; steps <= 3; steps++)
+        {
+            List<PlanetTile> next = [];
+            foreach (PlanetTile from in edge)
+            {
+                surface.GetTileNeighbors(from, around);
+                foreach (PlanetTile near in around)
+                {
+                    int i = near.tileId;
+                    if (!seen.Add(i))
+                        continue;
+                    var data = surface.Tiles[i];
+                    if (!float.IsFinite(data.elevation + winter[i] + summer[i]))
+                        return false;
+                    Vector2 at = surface.LongLatOf(near);
+                    nearby.Add(new(at.x, at.y, Height(data.elevation), (int)data.hilliness, data.WaterCovered,
+                        RegionalWind.QuantizeHalf(winter[i]), RegionalWind.QuantizeHalf(summer[i]), steps));
+                    next.Add(near);
+                }
+            }
+            edge = next;
+        }
         return true;
     }
 
