@@ -1221,6 +1221,21 @@ Compare constant velocity, persistence of current steering and extrapolation of 
 
 Open with the two pictures that matter most: many storms from one birthplace and a full year of tracks, each beside 1.1. Then present the steering weights and corrections kept or dropped, basin and size distributions, four views of one storm, successive five-day forecasts with errors by lead, the timing and flood ledger, and cold/warm costs. Recommend a steering rule, ocean treatment, size and intensity model and forecast method. List every failed safeguard, uncertain comparison, flood increase and cost overrun with its consequence. Require passing checks or explicit owner exceptions before advancing. Stop for the owner to accept, revise or defer. Phase 4 planning follows a fresh gate check.
 
+<a id="atmosphere-phase-4"></a>
+### Phase 4 · RimWorld integration
+
+#### 4A · Claude Code · Full weather in the game · proposed 28 December 2026
+
+[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Awaiting owner approval. No code yet.** 4B–4F are planned after 4A.
+
+| Step | Work | Status |
+|---|---|---|
+| 4A-1 | Winds and sea temperatures in C#, matching Python | Proposed |
+| 4A-2 | Everyday weather for one place and year | Proposed |
+| 4A-3 | Typhoons with the C1–C3 rules, and their speed (carried item 1) | Proposed |
+| 4A-4 | Snow near freezing, less clockwork showers, cloud before rain | Proposed |
+| 4A-5 | Live colonies behind the developer switch, one windowed scenario | Proposed |
+
 ### 1.1 release history
 
 Each row is a handoff unit. Complete prerequisites and record evidence before starting dependent work. Initial status for every task is **open**.
@@ -2486,3 +2501,9 @@ For the final version. The trial build stays as it is for T3.
 - **Open, needs the owner's approval to carry forward:** (1) the C# version and its timing do not yet include the new width, rain, starting strengths or rain split. Proposed for 4A, which builds that code anyway. (2) Flood chances still use the old, wider storms. Proposed for 5C, which brings typhoons into the game.
 - Status only: deferred storm birthplaces, weak autumn, slow storms near Japan and planet calibration (6C). Accepted misses in 3C-6, Yakutsk and C2a. Typhoon rain shares accepted as approximate.
 - Phase 4 not started. Local main, unpushed.
+
+**4A planned / awaiting owner approval / 28 December 2026 / Claude Code**
+- Owner agreed to carry both open items forward: C# parity and speed to 4A-3, flood chances to 5C.
+- [Plan](docs/atmosphere/4a-runtime.md): only about 1,280 lines of the wind and front code really run, so only those are ported. Work happens in the background and nothing is saved.
+- Proposed change: replace the 50 ms storm target with a limit of 5 ms added to any frame. Corrected the 3D-2 note about Mono, since RimWorld 1.7 runs on .NET 10.
+- No game code changed. Local main, unpushed.

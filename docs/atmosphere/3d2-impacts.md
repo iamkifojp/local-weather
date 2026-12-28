@@ -120,7 +120,7 @@ All 1,346 storms and 18,103 forecasts match Python in length and meetings, with 
 - Asked for in the plan but not run: cache behaviour across a year change, and a forecast refresh with cache eviction.
 - Earth is the only world tested. Running 1.1 on Earth tiles was set up here for timing only, so its storms there are not a fair test of how often or where they occur. [Gate C](gate-c.md) compares path shapes only.
 - The cost of building wind fields and random draws in C#, unknown until 4A.
-- Timings come from one fast machine under .NET 10. RimWorld's Mono runtime was not tested, and may well be slower.
+- Timings come from one fast machine under .NET 10, outside the game. RimWorld 1.7 also runs on .NET 10, so an earlier note here about Mono was wrong. Timing inside the game was not tested.
 
 <a id="part-2"></a>
 ## Part 2: rain and floods, registered 28 December 2026 before scoring
