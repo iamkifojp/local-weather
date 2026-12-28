@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [Final Earth typhoon check](docs/atmosphere/3c4-earth-check.md#results--28-december-2026). Years 40–59 passed 32 of 36 marks. Both calendars reproduced exactly with zero crossings or spacing violations. Game births clustered near 8°, no game storm reached 60°, and neither calendar sampled winds inside 5°. Freeze awaits owner review. Offline only.
+
 - 28 December 2026 · [Corrected 4c Earth comparison](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026). Fixed day rounding and extended passing weather through year 59 and storm decay. The calendar boundary test passed. Years 6–25 passed the same 23 of 26 marks with zero crossings and spacing violations. Original evidence preserved. Offline only.
 
 - 28 December 2026 · [Typhoon strength calibrated on Earth](docs/atmosphere/3e-earth.md#step-1-results--28-december-2026). New strength rules match real typhoons on years held back from the fit. Accepted by the owner. A second round lets storms continue past 45° and corrects tropical sea temperature and high-level wind for typhoons. A third round corrects low-level wind near the equator, poleward motion and storm lifetime. Lifetimes now match, and equator crossings fell from 83 to 17. A fourth round removed the remaining crossings, limited extreme winds and restored storms past 60°. Births too close to a living storm are now cancelled, with a higher rate to cover them, and start in more realistic places and seasons. Offline only.

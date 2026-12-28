@@ -1,0 +1,37 @@
+calendar,measure,value,minimum,maximum,pass
+game,births/year,64.65,63.7,78.28333333333335,True
+game,spacing violations,0,0,0,True
+game,crossings,0,0,0,True
+game,peak,30.487077452569512,26.751088,40.126631999999994,True
+game,p90,57.745892454856936,53.502176,80.25326399999999,True
+game,past30 gap (pp),-3.3076319798011653,-5,5,True
+game,edge gap (pp),10.53045492663613,-8,8,False
+game,pockets gap (pp),2.721336832629671,-6,6,True
+game,busy_s gap (pp),-12.785087719298247,-15,15,True
+game,busy_n gap (pp),-15.094006364009381,-18.318503883551642,18.318503883551642,True
+game,past55 gap (pp),-0.5805716604088671,-2,2,True
+game,quiet_n,2.4896265560165975,0,5,True
+game,quiet_s,1.9298245614035086,0,5,True
+game,max,91.36324196506592,0,100,True
+game,over80,0.6960556844547563,0,1.5,True
+game,equator,,0,20,False
+game,past60,0.0,0.07733952049497293,2.5,False
+game,repeat,1,1,1,True
+real,births/year,70.45,64.05000000000001,78.28333333333335,True
+real,spacing violations,0,0,0,True
+real,crossings,0,0,0,True
+real,peak,33.705927540422294,26.751088,40.126631999999994,True
+real,p90,62.49888861066055,53.502176,80.25326399999999,True
+real,past30 gap (pp),4.79380629376557,-5,5,True
+real,edge gap (pp),1.4402893410211703,-8,8,True
+real,pockets gap (pp),2.1003153032612385,-6,6,True
+real,busy_s gap (pp),-5.559815950920246,-10,10,True
+real,busy_n gap (pp),-9.269347257943544,-10.348492240344932,10.348492240344932,True
+real,past55 gap (pp),-0.10923421364496899,-2,2,True
+real,quiet_n,2.2457067371202113,0,5,True
+real,quiet_s,3.2208588957055215,0,5,True
+real,max,90.2612539019319,0,100,True
+real,over80,1.20652945351313,0,1.5,True
+real,equator,,0,20,False
+real,past60,0.21291696238466998,0.07097232079488999,2.5,True
+real,cancelled %,12.954279015240328,0,15,True
