@@ -381,3 +381,29 @@ Keep the cancelling, the rate and the new chances. Run one short round, 4b: let 
 Fitted on even years by region, 1.5° of latitude and month. The pattern score rises from 0.30 to 0.47, and from 0.24 to 0.39 on odd years. The other half of the real record scores 0.65. Refitting all eight numbers adds only 0.02, so the first four stay. Neither rule uses Earth coordinates.
 
 **Marks, years 6–25.** Sizing used years 1–5 only. Years 6–25 were scored in step 4 under other birth rules, so they are not new, but these births are. All step 4 marks again, with the game calendar's past 30° tightened to within 5 points of real. New, on both calendars: births at 8–10° within 8 points of real, and births in small sea pockets within 6 points. Births by ocean and hemisphere are reported only. A miss stops for the owner.
+
+## Step 4b results · 28 December 2026
+
+**All 18 marks pass.** Registered at `c5fe8c0`, scored once, nothing retuned. [Marks](3e/births-4b-marks.csv), [maps](3e/births-4b.png), [rows](3e/births-4b.csv).
+
+| Storms born at 8–20° | Real | Real calendar, step 4 | Real calendar, now | Game calendar, step 4 | Game calendar, now |
+|---|---:|---:|---:|---:|---:|
+| Born at 8–10° | 13.7% | 35.1% | 16.5% | 40.7% | 20.1% |
+| Born in small sea pockets | 13.4% | 22.6% | 13.3% | 24.2% | 15.8% |
+| Born a year | 71.2 | 71.8 | 70.5 | 69.2 | 66.3 |
+| Cancelled a year | | 7.8 | 8.3 | 59.5 | 61.1 |
+| Past 30° | 24.7% | 22.4% | 28.1% | 18.0% | 21.3% |
+| Median peak, m/s | 33 | 33 | 32 | 30 | 30 |
+| Strongest tenth, m/s | 67 | 60 | 59 | 58 | 56 |
+| Cross the equator | 0 | 0 | 0 | 0 | 0 |
+
+The step 4 pocket shares were measured slightly differently for real storms (15.2%, which also counted births outside our regions).
+
+### Known weaknesses, carried forward
+
+- The Northern Hemisphere gets 53–54% of births against 72%. The NE Pacific gets 7–8% against 22% and the NW Pacific 14–18% against 26%. The S Pacific gets too many, and a few storms still start in the South Atlantic, where real ones almost never do. These follow our Earth climate, not a birth rule.
+- Peaks are 5–16% weak, tracks are smoother than real ones and landfall is high.
+
+### Recommendation
+
+Accept this and close Earth calibration. Next, run the finished rules on a default Planetsmith planet. Its base rate should be the Earth value per area of open sea, so warmer or wetter planets get more storms and cold ones fewer. The yearly cap is still to be chosen from that result.

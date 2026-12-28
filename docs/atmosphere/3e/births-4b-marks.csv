@@ -1,0 +1,19 @@
+mark,value,passed
+game: births within 10% of real,0.932,True
+game: no birth within 13.5 degrees of a living storm,0.0,True
+game: no equator crossing,0.0,True
+game: peak within 20%,0.885,True
+game: p90 within 20%,0.84,True
+game: past 30 within 5 points,-3.388,True
+game: births at 8-10 degrees within 8 points,6.459,True
+game: births in small sea pockets within 6 points,2.394,True
+game: repeat run is identical,1.0,True
+real: births within 10% of real,0.991,True
+real: no birth within 13.5 degrees of a living storm,0.0,True
+real: no equator crossing,0.0,True
+real: peak within 20%,0.944,True
+real: p90 within 20%,0.881,True
+real: past 30 within 5 points,3.335,True
+real: births at 8-10 degrees within 8 points,2.836,True
+real: births in small sea pockets within 6 points,-0.19,True
+real: at most 15% cancelled,10.164,True
