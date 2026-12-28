@@ -42,6 +42,12 @@ internal static class WeatherTransitionsChecks
         Assert(WeatherTransitions.ResolveFalling(FallingKind.None, -20f) == FallingKind.None, "None stays None");
         Assert(WeatherTransitions.ResolveFalling(FallingKind.Rain, float.NaN) == FallingKind.Rain, "NaN keeps planned");
 
+        // YieldsToFire: only a dry hour, whatever is falling now.
+        Assert(WeatherTransitions.YieldsToFire(true, true, false), "Dry hour in a fire yields");
+        Assert(!WeatherTransitions.YieldsToFire(true, true, true), "Wet hour in a fire stays ours");
+        Assert(!WeatherTransitions.YieldsToFire(false, true, false), "Setting off never yields");
+        Assert(!WeatherTransitions.YieldsToFire(true, false, false), "No fire never yields");
+
         // ResolveStage: early-colony SnowHard softens to SnowGentle unless a typhoon is active.
         Assert(WeatherTransitions.ResolveStage(FallingKind.Snow, 5.9f, false, false) == StormWeather.SnowGentle, "Light snow");
         Assert(WeatherTransitions.ResolveStage(FallingKind.Snow, 6f, false, false) == StormWeather.SnowHard, "Heavy snow normally");

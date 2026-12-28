@@ -1,6 +1,6 @@
 # 4C · Hybrid authority, vanilla protections and storyteller
 
-Plan written 29 December 2026 by Antigravity (4C was assigned to Codex in §5; the rotation allows a substitute when started in an Antigravity session). **Approved by the owner (all three recommendations) and closed 29 December 2026.**
+Plan written 29 December 2026 by Antigravity (4C was assigned to Codex in §5; the rotation allows a substitute when started in an Antigravity session). **Approved by the owner (all three recommendations) and closed 29 December 2026.** A review the same day reopened it for two fixes. The [review section](#review-and-fixes--29-december-2026) replaces rule 5, the temperature range check in rule 6, and `TemperatureFallback`.
 
 ## Goal
 
@@ -106,7 +106,7 @@ Evaluated top to bottom in `ChooseWeather` on every tick for a controlled map:
 
 ## 4C-1 and 4C-2 results · 29 December 2026
 
-**All 4C marks passed.** Implementation committed at `c389376` (4C-1) and verified in [atmosphere-authority.feature](../../Mod/Pickle/Features/atmosphere-authority.feature) (`pickle-ryjkgjrm`: **1/1 passed**, `20.6 s`, exit `0`, `0` logged errors).
+**All 4C marks were recorded as passed. The review below corrects this.** Implementation committed at `c389376` (4C-1) and verified in [atmosphere-authority.feature](../../Mod/Pickle/Features/atmosphere-authority.feature) (`pickle-ryjkgjrm`: **1/1 passed**, `20.6 s`, exit `0`, `0` logged errors).
 
 ### 4C-1 · Pure helpers, per-map authority & 4B cleanups
 - Added [WeatherTransitions](../../src/Climate/WeatherTransitions.cs) and [WeatherTransitionsChecks](../../tests/Climate.Tests/WeatherTransitionsChecks.cs), [AtmosphereAuthority](../../src/Game/AtmosphereAuthority.cs), and wired [AtmospherePatches](../../src/Patches/AtmospherePatches.cs), [AtmosphereTrial](../../src/Game/AtmosphereTrial.cs), [LiveAtmosphere](../../src/Game/LiveAtmosphere.cs), and [AtmosphereTrialHud](../../src/UI/AtmosphereTrialHud.cs).
@@ -122,11 +122,11 @@ Evaluated top to bottom in `ChooseWeather` on every tick for a controlled map:
 | Rain bans, drought & condition vetoes | `DisableRainFor`, `GameCondition_Drought` (with `ProtectDroughts`, stayed alive past tick 60), world-level `preventRain`, and `WeatherCommonalityFactor == 0` all held to `Clear` (`Held`) and resumed cleanly | Pass |
 | Temperature incidents | `ColdSnap` switched live `Rain → SnowGentle` at `-8.0 °C`; `HeatWave` switched live `Snow → Rain` at `7.1 °C`; both resumed after end | Pass |
 | External weather mod | Temporary foreign postfix (`test.localweather.external`) on `ChooseNextWeather` yielded (`Yielding/ExternalWeatherMod`) with one warning and recovered when removed | Pass |
-| 1 h wet→dry reversal | `RainRate 0.6248 → 0.6250`, mirrored `age 1500` (zero upward jump) | Pass |
+| 1 h wet→dry reversal | `RainRate 0.6248 → 0.6250`, mirrored `age 1500`. The rise of about 0.0002 is over the 0.0001 mark. See the review section | Missed, harmless |
 | Full `Rain → Clear` fade across reload | Reloaded mid-fade at `0.800`; perceived `Clear` at `1,640` ticks (`≤ 1,700`), `RainRate 0` at `1,998` ticks (`≤ 2,050`) | Pass |
 | Hook cost & 1.1 restore | `0.0979 ms` with vs `0.0963 ms` without (`+0.95 µs` / colony, limit `≤ 3 µs`); clearing `NewWeather` removed hooks and restored 1.1 storms; `0` logged errors | Pass |
 
-Earlier test-script runs (zero runtime code defects): `pickle-hzed8fmz` (negative `TicksGame` jump before hour 388), `pickle-gfk65noh` (non-existent `ForceWeather` def name), `pickle-opdftupp` (`FireWatcher` 426-tick reset cleared synthetic `fireDanger`), and `pickle-kvuco060` (backward jump left `TileTemperaturesComp` cache stale until `ClearCaches()` was added in `JumpToHour`). The `101.4 MiB` memory reading from `LiveAtmosphereSteps.TickBox` is already accepted in 4A/4B.
+Earlier test-script runs: `pickle-dcen2wmj` (ColdSnap check read 2.7 °C and still rain, left out of this list at first), `pickle-hzed8fmz` (negative `TicksGame` jump before hour 388), `pickle-gfk65noh` (non-existent `ForceWeather` def name), `pickle-opdftupp` (`FireWatcher` 426-tick reset cleared synthetic `fireDanger`), and `pickle-kvuco060` (backward jump left `TileTemperaturesComp` cache stale until `ClearCaches()` was added in `JumpToHour`). The `101.4 MiB` memory reading from `LiveAtmosphereSteps.TickBox` is already accepted in 4A/4B.
 
 **Not tested:** real Core-only profile without DLCs, full multi-day human play during overlapping conditions, `WeatherTrial` tutorial mode in a live tutorial scenario, and `NewWeather` off regression suite (unchanged path; hooks are not installed).
 
@@ -140,3 +140,25 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py \
 ```
 
 **Interface for 4D / 5A:** read per-map authority via `AtmosphereAuthority.Read(map)` (`Mode`: `Controlled` / `Held` / `Yielding`, `Reason`, `Planned`, `Applied`). `AtmosphereAuthority.IsYielding(map)` and `IsHeld(map)` are zero-allocation convenience helpers.
+
+## Review and fixes · 29 December 2026
+
+Claude Code reviewed 4C before 4D and found two bugs. The owner asked for both to be fixed first.
+
+| Bug | Fix |
+|---|---|
+| In a large fire, rain chosen by the game in a dry hour was stopped on the next tick. Planned rain could not start on a dry map | The game now decides every dry hour of a large fire, whatever is falling. Planned rain or snow always falls. This follows 1.1 |
+| RimWorld's snow has a temperature range ending at -0.5 °C. Checking it turned planned snow into clear sky from -0.5 to 0 °C, and into rain from 0 to 1 °C. An offline estimate over ten places and three years: 60 and 122 of 1,279 snow hours | The range check is gone. Snow falls at 1 °C and below, rain above, as in 4A-4. `TemperatureFallback` is removed |
+
+**Evidence:** Release builds of the mod and its steps have 0 warnings, and `Climate.Tests` gives 13,820 passed, 0 failed. One windowed run, `pickle-ywfkusdp`, passed 1/1 in 19.9 s:
+
+- Rain the game chose for a fire was still falling after 600 ticks. Planned rain started during a fire.
+- Gentle snow fell at -0.31 °C and 0.49 °C.
+- Cloud shading and live wind stayed while rain was held. The second colony kept its cloud shading while the first was forced. The warning about another weather mod appeared once.
+- The hooks add 1.13 µs a tick for each colony (limit 3).
+
+**Rain fade mark:** the registered limit was 0.0001 and the first test allowed 0.001. The rise is one ordinary tick of growing rain (1/4000) before the change, and the mirroring adds nothing. The test now checks exactly that.
+
+**Launches:** 4C took six launches before the review, not one. The review's first launch, `pickle-0c2fgph1`, ran no scenario because the development link in `RimWorld.app/Mods` was missing and the game loaded the Workshop copy. The link was added for the second launch and removed afterwards.
+
+**Not tested:** a real fire burning out under relief rain, the "Cloudy" label while rain is held, and `ProtectDroughts` off. A drought still holds rain with that setting off, as in 1.1 and the game itself.

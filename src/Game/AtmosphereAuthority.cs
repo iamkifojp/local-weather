@@ -27,7 +27,6 @@ internal enum AuthorityReason : byte
     RainBan,
     Drought,
     ConditionVeto,
-    TemperatureFallback,
 }
 
 internal readonly record struct AuthoritySnapshot(
@@ -135,8 +134,9 @@ internal static class AtmosphereAuthority
 
         WeatherManager manager = map.weatherManager;
         bool protectFires = LocalWeatherMod.Settings?.ProtectLargeFires ?? true;
-        if (protectFires && map.fireWatcher.LargeFireDangerPresent && manager.curWeather.rainRate <= 0.1f)
+        if (WeatherTransitions.YieldsToFire(protectFires, map.fireWatcher.LargeFireDangerPresent, planned.rainRate > 0.1f))
         {
+            // The game may be raining on the fire already. Taking over in a dry hour would stop it.
             // Never touch curWeatherDuration while yielding to a fire: vanilla quarters it to summon rain sooner.
             Set(map, AuthorityMode.Yielding, AuthorityReason.LargeFire, planned, null);
             return true;
@@ -146,22 +146,7 @@ internal static class AtmosphereAuthority
         AuthorityMode mode = AuthorityMode.Controlled;
         AuthorityReason reason = AuthorityReason.None;
 
-        if (source is not TrialReplay && applied != WeatherDefOf.Clear && !applied.temperatureRange.Includes(outdoorTemp))
-        {
-            bool isSnow = applied.snowRate > 0f;
-            WeatherDef? sibling = KnownWeather.ForStage(isSnow ? StormWeather.Rain : StormWeather.SnowGentle);
-            if (sibling != null && sibling.temperatureRange.Includes(outdoorTemp))
-            {
-                applied = sibling;
-            }
-            else
-            {
-                applied = WeatherDefOf.Clear;
-                mode = AuthorityMode.Held;
-                reason = AuthorityReason.TemperatureFallback;
-            }
-        }
-
+        // Snow falls up to 1 C here. The defs' own temperature ranges only guide the game's random choice, so they are not checked.
         if (applied != WeatherDefOf.Clear)
         {
             conditionsScratch.Clear();

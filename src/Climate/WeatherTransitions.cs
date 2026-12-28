@@ -36,6 +36,11 @@ internal static class WeatherTransitions
             : outdoorCelsius <= FreezeCelsius ? FallingKind.Snow : FallingKind.Rain;
 
     /// <summary>
+    /// In a large fire the game decides every dry hour, so rain it brings is left alone. Planned rain or snow still falls.
+    /// </summary>
+    internal static bool YieldsToFire(bool protect, bool largeFire, bool plannedWet) => protect && largeFire && !plannedWet;
+
+    /// <summary>
     /// Picks the RimWorld weather stage for an hour. Rain and gentle snow run from day 1; heavy snow softens to
     /// gentle snow during a new colony's first 8 days unless a typhoon is active.
     /// </summary>

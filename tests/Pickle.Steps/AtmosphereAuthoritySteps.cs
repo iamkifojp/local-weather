@@ -32,7 +32,41 @@ public static class AtmosphereAuthoritySteps
             weather.rainRate > 0.1f ? 0f : 1f;
     }
 
+    /// <summary>Puts the outdoor temperature at an exact value for a snow hour.</summary>
+    private sealed class OffsetCondition : GameCondition
+    {
+        internal float Offset;
+        public override float TemperatureOffset() => Offset;
+    }
+
     private static void ExternalNoOp() { }
+
+    /// <summary>Ticks with a large fire. The watcher recounts real fires every 426 ticks, so it is set again each tick.</summary>
+    private static void Burn(Map map, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            FireDangerField.SetValue(map.fireWatcher, 120f);
+            Find.TickManager.DoSingleTick();
+            FireDangerField.SetValue(map.fireWatcher, 120f);
+        }
+    }
+
+    /// <summary>Whether our hooks change this colony's clear sky and its wind right now.</summary>
+    private static (bool Sky, bool Wind) HooksChange(Map map)
+    {
+        MethodInfo windAt = AccessTools.DeclaredMethod(typeof(WindManager), "BaseWindSpeedAt", [typeof(int)]);
+        (Color Sky, float Wind) Look() => (WeatherDefOf.Clear.Worker.CurSkyTarget(map).colors.sky,
+            (float)windAt.Invoke(map.windManager, [GenTicks.TicksAbs])!);
+        var with = Look();
+        AtmospherePatches.Remove();
+        try
+        {
+            var without = Look();
+            return (Mathf.Abs(with.Sky.r - without.Sky.r) > 1e-4f, Mathf.Abs(with.Wind - without.Wind) > 1e-4f);
+        }
+        finally { AtmospherePatches.Install(); }
+    }
 
     private static Map MapAt(PickleContext ctx, int tile)
     {
@@ -93,9 +127,9 @@ public static class AtmosphereAuthoritySteps
     public static void ForcedAndAnomaly(PickleContext ctx)
     {
         Map twin = MapAt(ctx, Twin), coast = MapAt(ctx, Coast);
-        WeatherSource twinSrc = Source(ctx, Twin);
-        int overcast = FindHour(twinSrc, 1, (m, _) => m.Cover >= 0.5f && m.Shade > 0.1f && m.Sun > 0.2f);
-        ctx.Require(overcast > 0, "No daytime overcast hour at Twin.");
+        WeatherSource twinSrc = Source(ctx, Twin), coastSrc = Source(ctx, Coast);
+        int overcast = FindHour(twinSrc, 1, (m, h) => m.Cover >= 0.5f && m.Shade > 0.1f && m.Sun > 0.2f && coastSrc.HourAt(h * 2500L).Shade > 0.1f);
+        ctx.Require(overcast > 0, "No daytime hour with cloud at both colonies.");
         JumpToHour(overcast);
         Ticks(2);
 
@@ -122,6 +156,8 @@ public static class AtmosphereAuthoritySteps
                        Mathf.Abs(withHooks.colors.sky.b - withoutHooks.colors.sky.b) < 1e-4f &&
                        Mathf.Abs(withHooks.colors.saturation - withoutHooks.colors.saturation) < 1e-4f,
                 "ShadeSky altered Clear sky while Twin was yielding to ForcedWeather.");
+
+            ctx.Assert(HooksChange(coast).Sky, "Coast lost its cloud shading while only Twin was forced.");
 
             // NameOvercast should return true (not relabel Clear as "Cloudy") while yielding.
             twin.weatherManager.curWeather = WeatherDefOf.Clear;
@@ -241,7 +277,39 @@ public static class AtmosphereAuthoritySteps
             AuthoritySnapshot rainSnap = AtmosphereAuthority.Read(twin);
             ctx.Assert(rainSnap.Mode == AuthorityMode.Controlled,
                 $"Active rain during fire should stay Controlled, got {rainSnap.Mode}/{rainSnap.Reason}.");
-            Log.Message("[4C-2] Large fire protection (dry yield, setting off, active rain kept) passed.");
+
+            // Planned rain starts during a fire even though the map is still dry.
+            JumpToHour(rain);
+            twin.weatherManager.curWeather = twin.weatherManager.lastWeather = WeatherDefOf.Clear;
+            twin.weatherManager.curWeatherAge = 4000;
+            Burn(twin, 2);
+            ctx.Assert(AtmosphereAuthority.Read(twin).Mode == AuthorityMode.Controlled && twin.weatherManager.curWeather.defName == "Rain",
+                $"Planned rain did not start during a fire: {AtmosphereAuthority.Read(twin).Mode}/{twin.weatherManager.curWeather}.");
+
+            // Rain the game itself picks in a dry hour must last.
+            JumpToHour(dry);
+            twin.weatherManager.curWeather = twin.weatherManager.lastWeather = WeatherDefOf.Clear;
+            twin.weatherManager.curWeatherAge = 4000;
+            int picks = 0;
+            while (picks < 1000 && twin.weatherManager.curWeather.rainRate <= 0.1f)
+            {
+                DurationField.SetValue(twin.weatherDecider, 0);
+                Burn(twin, 1);
+                picks++;
+            }
+            WeatherDef relief = twin.weatherManager.curWeather;
+            ctx.Require(relief.rainRate > 0.1f, "The game never picked rain for the fire.");
+            DurationField.SetValue(twin.weatherDecider, 20000);
+            Burn(twin, 600);
+            AuthoritySnapshot reliefSnap = AtmosphereAuthority.Read(twin);
+            ctx.Assert(twin.weatherManager.curWeather == relief && twin.weatherManager.curWeatherAge >= 600 &&
+                reliefSnap.Mode == AuthorityMode.Yielding && reliefSnap.Reason == AuthorityReason.LargeFire,
+                $"Relief rain was stopped: {relief} became {twin.weatherManager.curWeather}, {reliefSnap.Mode}/{reliefSnap.Reason}.");
+            FireDangerField.SetValue(twin.fireWatcher, 0f);
+            Ticks(2);
+            ctx.Assert(AtmosphereAuthority.Read(twin).Mode == AuthorityMode.Controlled && twin.weatherManager.curWeather == WeatherDefOf.Clear,
+                "The planned dry hour did not return after the fire.");
+            Log.Message($"[4C-2] Large fire protection passed. The game's {relief} lasted 600 ticks after {picks} pick(s), and planned rain started during a fire.");
         }
         finally
         {
@@ -259,8 +327,8 @@ public static class AtmosphereAuthoritySteps
         bool origDrought = LocalWeatherMod.Settings.ProtectDroughts;
         try
         {
-            int rain = FindHour(src, 1, (m, h) => m.Falling == FallingKind.Rain && TempAt(twin, h) > 2f);
-            ctx.Require(rain > 0, "No warm rain hour at Twin.");
+            int rain = FindHour(src, 1, (m, h) => m.Falling == FallingKind.Rain && m.Shade > 0.1f && m.Sun > 0.2f && TempAt(twin, h) > 2f);
+            ctx.Require(rain > 0, "No warm daytime rain hour at Twin.");
             JumpToHour(rain);
             ClearConditions(twin);
             Ticks(3);
@@ -272,6 +340,8 @@ public static class AtmosphereAuthoritySteps
             AuthoritySnapshot ban = AtmosphereAuthority.Read(twin);
             ctx.Assert(ban.Mode == AuthorityMode.Held && ban.Reason == AuthorityReason.RainBan && twin.weatherManager.curWeather == WeatherDefOf.Clear,
                 $"DisableRainFor: expected Held/RainBan/Clear, got {ban.Mode}/{ban.Reason}/{twin.weatherManager.curWeather}.");
+            var (sky, wind) = HooksChange(twin);
+            ctx.Assert(sky && wind, $"While rain was held, cloud shading was {sky} and live wind was {wind}.");
             RainLockField.SetValue(twin.weatherDecider, 0);
             Ticks(2);
             ctx.Assert(twin.weatherManager.curWeather.defName == "Rain" && AtmosphereAuthority.Read(twin).Mode == AuthorityMode.Controlled,
@@ -430,6 +500,34 @@ public static class AtmosphereAuthoritySteps
         {
             Log.Message("[4C-2] SKIP HeatWave live check: no snow hour in -15..0 C window.");
         }
+
+        // Near freezing: snow must neither vanish (-0.5..0 C) nor turn to rain (0..1 C).
+        var (snowMap, snowHour) = FindCandidate((m, _) => m.Falling == FallingKind.Snow);
+        ctx.Require(snowHour > 0, "No snow hour at either colony.");
+        ClearConditions(snowMap);
+        foreach (float target in new[] { -0.3f, 0.5f })
+        {
+            JumpToHour(snowHour);
+            OffsetCondition offset = new()
+            {
+                def = new() { defName = "LocalWeatherTest_Offset", label = "test offset", displayOnUI = false },
+                Offset = target - TempAt(snowMap, snowHour), Permanent = true,
+            };
+            snowMap.gameConditionManager.RegisterCondition(offset);
+            try
+            {
+                Ticks(65);
+                float outdoor = snowMap.mapTemperature.OutdoorTemp;
+                ctx.Require(target < 0f ? outdoor is > -0.5f and < 0f : outdoor is > 0f and < 1f, $"Wanted about {target} C, got {outdoor:F2} C.");
+                ctx.Assert(snowMap.weatherManager.curWeather.snowRate > 0f && AtmosphereAuthority.Read(snowMap).Mode == AuthorityMode.Controlled,
+                    $"Snow at {outdoor:F2} C became {snowMap.weatherManager.curWeather}, {AtmosphereAuthority.Read(snowMap).Mode}.");
+                Log.Message($"[4C-2] {snowMap.weatherManager.curWeather} falls at {outdoor:F2} C.");
+            }
+            finally
+            {
+                offset.End();
+            }
+        }
     }
 
     [Then("an external weather mod takes control until removed")]
@@ -447,6 +545,9 @@ public static class AtmosphereAuthoritySteps
             AuthoritySnapshot snap = AtmosphereAuthority.Read(twin);
             ctx.Assert(snap.Mode == AuthorityMode.Yielding && snap.Reason == AuthorityReason.ExternalWeatherMod,
                 $"External mod: expected Yielding/ExternalWeatherMod, got {snap.Mode}/{snap.Reason}.");
+            Ticks(130);      // two more owner checks
+            int warnings = Log.Messages.Where(m => m.text.Contains("test.localweather.external")).Sum(m => m.repeats);
+            ctx.Assert(warnings == 1, $"The external mod warning appeared {warnings} times.");
         }
         finally
         {
@@ -484,7 +585,8 @@ public static class AtmosphereAuthoritySteps
         float rateAfter = twin.weatherManager.RainRate;
         int ageAfter = twin.weatherManager.curWeatherAge;
         Log.Message($"[4C-2] 1 h reversal: RainRate {rateBefore:F4} -> {rateAfter:F4}, age {ageAfter}.");
-        ctx.Assert(rateAfter <= rateBefore + 1e-3f && ageAfter is >= 1480 and <= 1520,
+        // The rain still grows for the one tick before the change, by 1/4000. Nothing may be added to that.
+        ctx.Assert(rateAfter <= rateBefore + 1f / 4000f + 1e-4f && ageAfter is >= 1480 and <= 1520,
             $"1 h reversal jumped: {rateBefore:F4} -> {rateAfter:F4}, age {ageAfter}.");
 
         // 2. Full settled Rain -> Clear fade with mid-fade save & reload.

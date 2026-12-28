@@ -2612,3 +2612,9 @@ For the final version. The trial build stays as it is for T3.
 - Verified: Release builds 0 warnings/errors, `Climate.Tests` `13,820 passed, 0 failed`, `Parity -- local` `52/52` match (accepted `7.78 ms` JIT warmup), and windowed `atmosphere-authority.feature` (`pickle-ryjkgjrm`, **1/1 passed**, `0` errors, `+0.95 µs`/colony, 1 h reversal `0.6248 → 0.6250` at age `1500`, `Rain → Clear` perceived at `1,640` ticks and `0` at `1,998` ticks across mid-fade reload). [Results](docs/atmosphere/4c-storyteller-authority.md#4c-1-and-4c-2-results--29-december-2026).
 - **For 4D / 5A:** read per-map state via `AtmosphereAuthority.Read(map)` (`Mode`, `Reason`, `Planned`, `Applied`). `AtmospherePatches.ShadeSky` and `NameOvercast` already skip while `Yielding`.
 - **Next:** **4D (Claude Code)** — clouds, shadows and directional effects (write plan and wait for owner approval before code). Local `main`, unpushed.
+
+**4C reviewed, fixed and closed / 4D next / 29 December 2026 / Claude Code**
+- Reviewed 4C before 4D and found two bugs: relief rain in large fires stopped after one tick, and planned snow between -0.5 and 1 °C became clear sky or rain. The owner asked for both to be fixed first.
+- Both are [fixed](docs/atmosphere/4c-storyteller-authority.md#review-and-fixes--29-december-2026). `Climate.Tests` 13,820 passed, and one windowed run (`pickle-ywfkusdp`) passed 1/1 with new checks for both. The 4C record is corrected: six launches before the review, and a tiny rain fade miss that is harmless.
+- `AuthorityReason.TemperatureFallback` no longer exists. For Pickle runs, link `Mod/` into `RimWorld.app/Mods` first, or the game loads the Workshop copy.
+- **Next:** 4D (Claude Code). Write the plan and wait for the owner's approval before code. Local `main`, unpushed.
