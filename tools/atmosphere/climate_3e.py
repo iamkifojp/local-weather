@@ -62,7 +62,7 @@ def level_sea(seas, g):
 
 
 # Fitted on Northern ocean cells against ERA5: start and full warmth in °C, westward push in m/s, share of shear removed.
-UPPER = 25., 29.5, 5., .15
+UPPER = 25., 30., 5., .30
 
 
 def warm_upper(flow, seas, g):

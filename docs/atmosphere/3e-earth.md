@@ -109,7 +109,7 @@ Accept the new strength rules. Do step 3 before step 2, because our Earth model'
 |---|---|---|
 | Real temperatures | ERA5 sea and air replace the mod's Earth input | none |
 | Level sea | Remove the belt average from the ocean layer | none |
-| Upper wind | Over sea from 25 to 29.5 °C, push the 250 hPa wind west by up to 5 m/s and remove up to 15% of shear | Northern ocean cells |
+| Upper wind | Over sea from 25 to 30 °C, push the 250 hPa wind west by up to 5 m/s and remove up to 30% of shear | Northern ocean cells |
 | Mid-latitude change | `turn 3` per day over cool sea poleward of 25°, keeping up to `north 30` m/s | Even years |
 
 The nine accepted strength numbers do not change. Southern cells were seen while choosing the upper wind form, so they are only a partial check: their error falls slightly.
