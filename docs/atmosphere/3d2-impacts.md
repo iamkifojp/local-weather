@@ -175,7 +175,7 @@ Scored once. **One required mark missed, and storms did not cause it.** The rest
 
 ### The miss
 
-Yakutsk's middle wettest day holds 35.5% of the year's rain against a limit of 35%, both in years 0–2 and over 20. No storm rain reached it, and its rain is identical with and without storms. This belongs to the accepted ordinary weather. Gate B set the limit for its 27 generated sites and never applied it to cities. My note before scoring that every city met it was wrong: I read a rounded 0.35.
+**The owner skipped this as minor on 28 December 2026.** Yakutsk's middle wettest day holds 35.5% of the year's rain against a limit of 35%, both in years 0–2 and over 20. No storm rain reached it, and its rain is identical with and without storms. This belongs to the accepted ordinary weather. Gate B set the limit for its 27 generated sites and never applied it to cities. My note before scoring that every city met it was wrong: I read a rounded 0.35.
 
 ### The other marks
 
