@@ -22,10 +22,12 @@ NAMES = ("warm", "cool", "width", "grow", "cold", "tear", "settle", "top", "spre
 LOW = np.array([20, 16, 8, 24, .0005, .002, 0, 60, 1])
 NORTH = ("turn", "north")
 LIFE = ("spent", "gust", "span", "vary", "wane")
+EDGE = ("spin", "curl", "peak", "carry")
 CHOSEN = dict(warm=20.76, cool=22.19, width=13.12, grow=114.7, cold=.0019, tear=.0194, settle=.0127, top=125.8, spread=3.839)
 POLE = .14
 CHOSEN_NORTH = dict(CHOSEN, turn=3., north=30.)
 CHOSEN_LIFE = dict(CHOSEN, turn=1.5, north=30., spent=16., gust=13.5, span=370., vary=.6, wane=.05)
+CHOSEN_EDGE = dict(CHOSEN_LIFE, turn=.9, spent=13., spin=6., curl=2.8, peak=108., carry=1.5)
 HIGH = np.array([60, 24, 40, 120, .010, .030, .04, 130, 4])
 LATS, WINDS = ((8, 20), (20, 30), (30, 40), (40, 60)), ((10, 25), (25, 40), (40, 90))
 CHECK = (48, 120, 240)
@@ -101,14 +103,18 @@ class Bench:
 def step(v, phase, dry_h, lat, land, sst, q, shear, vig, r, dt=6, late=0., age=0., born=0.):
     """Array form of lifecycle_3c2.step for full rules without fronts."""
     clip = np.clip
-    warm, cool, width, grow, cold, tear, settle, top, spread, turn, north, spent, _, span, vary, wane = (*r, *[0]*7)[:16]
+    warm, cool, width, grow, cold, tear, settle, top, spread, turn, north, spent, _, span, vary, wane, spin, curl, peak, carry = (*r, *[0]*11)[:20]
     wet = (land < 1) & np.isfinite(sst)
     T = np.where(np.isfinite(sst), sst, 20.)
     dry, moist = clip((.7-q)/.45, 0, 1), clip((q-.28)/.30, 0, 1)
     relief = 1-.65*phase*moist
     potential = np.where(T >= 26, warm+(top-warm)*clip((T-26)/6, 0, 1), warm*clip((T-cool)/(26-cool), 0, 1))
     target = (1+(vig-1)*spread)*potential*(.45+.55*clip((q-.15)/.7, 0, 1)**.7)/(1+(np.maximum(0, shear-6)*(.7+.6*dry)/width)**2)
-    target = np.maximum(target, north*phase*(np.exp(-late/spent) if spent else 1))
+    if peak:
+        target = np.where(target > peak-30, peak-30*np.exp(-(target-peak+30)/30), target)
+    if spin:
+        target = target*np.minimum(1, lat/spin)**curl
+    target = np.maximum(target, north*phase*(np.exp(-late/(spent*np.exp(carry*born))) if spent else 1))
     fresh = 1/(1+(age/(span*np.exp(vary*born)))**4) if span else 1.
     target = target*fresh
     calm = 1-phase if north else 1
@@ -205,11 +211,15 @@ def vector(rules):
 
 
 def rules(r, name="earth"):
-    return replace(f.FULL, name=name, **dict(zip(NAMES+NORTH+LIFE, map(float, r))))
+    return replace(f.FULL, name=name, **dict(zip(NAMES+NORTH+LIFE+EDGE, map(float, r))))
 
 
 def full():
     return replace(rules([CHOSEN_LIFE[k] for k in NAMES+NORTH+LIFE], "full"), pole=POLE)
+
+
+def edge():
+    return replace(rules([CHOSEN_EDGE[k] for k in NAMES+NORTH+LIFE+EDGE], "edge"), pole=POLE)
 
 
 def show(title, m):

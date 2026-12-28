@@ -35,6 +35,10 @@ class Rules:
     vary: float = 0.  # Spread of that age between storms, in natural-log units.
     wane: float = 0.  # Extra loss per hour once fully tired.
     gust: float = 0.  # Daily weather added to seasonal shear, m/s.
+    spin: float = 0.  # Latitude below which support fades toward the equator, degrees. 0 ignores latitude.
+    curl: float = 1.  # Shape of that fade. Larger is weaker near the equator.
+    peak: float = 0.  # Support bends over from 30 m/s below this and never passes it. 0 has no ceiling.
+    carry: float = 0.  # How much longer-lived storms also last longer after the mid-latitude change.
     pole: float = 0.  # Extra poleward motion per degree beyond 17°, up to 3 m/s.
     spread: float = 1.  # Widens the difference between storms around the average.
 
@@ -103,7 +107,12 @@ def step(state, dry_h, e, lat, vigour, rules, dt=6, late=0., life=0.):
                      rules.warm*clip((sst-rules.cool)/(26-rules.cool), 0, 1) if rules.sea else 0.)
         target = ((1+(vigour-1)*rules.spread)*potential*(.45+.55*clip((q-.15)/.70, 0, 1)**.7) /
                   (1+(max(0., shear-6)*k/rules.width)**2))
-        target = max(target, rules.north*phase*(exp(-late/rules.spent) if rules.spent else 1.))
+        if rules.peak and target > rules.peak-30:
+            target = rules.peak-30*exp(-(target-rules.peak+30)/30)
+        if rules.spin:
+            target *= min(1., abs(lat)/rules.spin)**rules.curl
+        hold = rules.spent*(life/rules.span)**(rules.carry/rules.vary) if rules.carry and life else rules.spent
+        target = max(target, rules.north*phase*(exp(-late/hold) if hold else 1.))
         fresh = 1/(1+(state.age_h/life)**4) if life else 1.
         target *= fresh
         if target > v:

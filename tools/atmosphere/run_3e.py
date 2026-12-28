@@ -21,11 +21,12 @@ FIRST = (("model", "3C-2"), ("model", "chosen"), ("era5", "3C-2"), ("era5", "cho
 SECOND = (("model", "north"), ("sea", "north"), ("sea+upper", "north"), ("era5", "north"))
 THIRD = (("sea+upper+low", "steer"), ("sea+upper+low", "full"), ("era5", "full"))
 PATHS = (("era5", "steer"),)  # Long-lived paths on which the life rules are fitted.
-JOBS = SECOND if "second" in sys.argv else THIRD if "third" in sys.argv else PATHS if "paths" in sys.argv else FIRST
+FOURTH = (("sea+upper+low", "edge"), ("era5", "edge"))
+JOBS = FOURTH if "fourth" in sys.argv else SECOND if "second" in sys.argv else THIRD if "third" in sys.argv else PATHS if "paths" in sys.argv else FIRST
 RULES = {"3C-2": f.FULL, "chosen": c.rules([c.CHOSEN[k] for k in c.NAMES], "chosen"),
          "north": c.rules([c.CHOSEN_NORTH[k] for k in c.NAMES+c.NORTH], "north"),
          "steer": replace(c.rules([c.CHOSEN_NORTH[k] for k in c.NAMES+c.NORTH], "steer"), pole=c.POLE)}
-RULES["full"] = c.full()
+RULES["full"], RULES["edge"] = c.full(), c.edge()
 BLOCKS = [range(y, y+6) for y in range(1990, 2020, 6)]
 
 
@@ -115,7 +116,9 @@ def score(parity=None):
                  for o in truth[k] if o["tick"]-truth[k][0]["tick"] == h*t.HOUR]
             row[f"error{h}"] = float(np.median(d))
         row["alive240"] = 100*np.mean(life >= 240)
-        for lat in (40, 45, 50):
+        row["max"], row["over80"] = max(top), 100*np.mean(np.array(top) > 80)
+        row["equator"] = np.median([wind(q) for x in p.values() for q in x if abs(q["lat"]) < 5 and wind(q)])
+        for lat in (40, 45, 50, 55, 60):
             row[f"past{lat}"] = 100*np.mean([any(abs(q["lat"]) >= lat for q in x) for x in p.values()])
         for area in ("NW Pacific", "NE Pacific", "N Atlantic", "N Indian", "SW Indian", "Australia", "SW Pacific", "Other"):
             row["past30 "+area] = 100*np.mean([reach(x) for k, x in p.items() if areas[k] == area])
@@ -125,7 +128,7 @@ def score(parity=None):
     if parity is not None:
         return {r["set"]: r for r in rows}
     c.DOC.mkdir(parents=True, exist_ok=True)
-    with (c.DOC/({SECOND: "free-second.csv", THIRD: "free-third.csv", PATHS: "free-paths.csv"}.get(JOBS, "free.csv"))).open("w") as g:
+    with (c.DOC/({SECOND: "free-second.csv", THIRD: "free-third.csv", FOURTH: "free-fourth.csv", PATHS: "free-paths.csv"}.get(JOBS, "free.csv"))).open("w") as g:
         w = csv.DictWriter(g, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
@@ -137,15 +140,23 @@ def marks():
     """Registered for the third round. Odd years, except crossings, which use every year."""
     every, odd, out = score(), score(1), []
     seen = odd["observed"]
-    for name, slack in (("era5 climate, full", 5), ("sea+upper+low climate, full", 7)):
+    rule = JOBS[-1][1]
+    ours = f"sea+upper+low climate, {rule}"
+    for name, slack in ((f"era5 climate, {rule}", 5), (ours, 7)):
         got = odd[name]
         for k, room in (("alive120", slack), ("alive240", slack), ("limit", slack), ("past30", slack), ("past45", 3)):
             out.append((f"{name}: {k} within {room} points", got[k]-seen[k], abs(got[k]-seen[k]) <= room))
         for k in ("peak", "p90"):
             out.append((f"{name}: {k} within 20%", got[k]/seen[k], abs(got[k]/seen[k]-1) <= .2))
-    cross = every["sea+upper+low climate, full"]["crossings"]
-    out.append(("sea+upper+low climate, full: at most 10 crossings, all years", cross, cross <= 10))
-    with (c.DOC/"life-marks.csv").open("w") as g:
+        if JOBS is FOURTH:
+            out.append((f"{name}: past55 within 2 points", got["past55"]-seen["past55"], abs(got["past55"]-seen["past55"]) <= 2))
+            out.append((f"{name}: some past 60, at most 2.5%", got["past60"], 0 < got["past60"] <= 2.5))
+            out.append((f"{name}: strongest at most 100 m/s", got["max"], got["max"] <= 100))
+            out.append((f"{name}: over 80 m/s at most 1.5%", got["over80"], got["over80"] <= 1.5))
+            out.append((f"{name}: typical wind within 5 degrees of the equator at most 20 m/s", got["equator"], got["equator"] <= 20))
+    cross = every[ours]["crossings"]
+    out.append((f"{ours}: at most 10 crossings, all years", cross, cross <= 10))
+    with (c.DOC/("edge-marks.csv" if JOBS is FOURTH else "life-marks.csv")).open("w") as g:
         w = csv.writer(g, lineterminator="\n")
         w.writerow(("mark", "value", "passed"))
         for k, v, ok in out:
@@ -161,4 +172,4 @@ if __name__ == "__main__":
             full = {k: v for a, b, d in done if (a, b) == (kind, name) for k, v in d.items()}
             with (OUT/f"free-{kind}-{name}.pkl").open("wb") as g:
                 pickle.dump(full, g)
-    (marks if JOBS is THIRD else score)()
+    (marks if JOBS in (THIRD, FOURTH) else score)()

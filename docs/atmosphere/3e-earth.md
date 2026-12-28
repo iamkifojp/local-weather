@@ -240,3 +240,21 @@ python3 -B -m tools.atmosphere.run_3e third
 ### Recommendation
 
 Keep these rules and add one: storm support fades to nothing between about 8° and the equator, with a ceiling near the observed record. Let a few mid-latitude storms last longer, with a mark for storms past 55 and 60°. Then score crossings, peaks and reach once more. After that, step 4: cancel crowded births and raise the birth rate.
+
+## Step 2b · Equator, ceiling and far north, registered 28 December 2026
+
+**Owner decision.** Step 2 is kept, with its two misses recorded. Run one short round on what it left. The accepted strength numbers and the step 2 wind rules do not change.
+
+| Change | Rule |
+|---|---|
+| Equator | Support fades below 6° latitude and reaches nothing at the equator (`spin 6, curl 2.8`) |
+| Ceiling | Support bends over from 78 m/s and never passes 108 (`peak 108`). Real storms rarely reach their support, so the strongest comes out near 90 |
+| Far north | Storms that live longer also last longer after the mid-latitude change (`carry 1.5, turn .9, spent 13`) |
+
+Fitted on even years along the long-lived ERA5 paths. Past 55 and 60° is 1.5 and 0.6% against 1.6 and 0.7% observed. The strongest storm is 90 m/s against 88. Typical wind within 5° of the equator is 14 m/s against 13. Lifetimes barely move. The strongest tenth is 52 m/s against 64, slightly lower than before.
+
+**Marks on odd years, free-moving storms.** All 15 from step 2 again, unchanged. Alive at 120 h with ERA5 conditions missed last time and nothing here aims at it, so it may miss again. New, for ERA5 conditions and our corrected Earth: past 55° within 2 points; some storms past 60° but at most 2.5%; strongest at most 100 m/s; at most 1.5% above 80 m/s; typical wind within 5° of the equator at most 20 m/s. Landfall is reported only. A miss stops for the owner.
+
+```sh
+python3 -B -m tools.atmosphere.run_3e fourth
+```
