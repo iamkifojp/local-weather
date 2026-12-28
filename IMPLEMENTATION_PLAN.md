@@ -1226,7 +1226,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 
 #### 4A · Claude Code · Full weather in the game · proposed 28 December 2026
 
-[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. 4B–4F are planned after 4A. [4B plan](docs/atmosphere/4b-local-winds.md) approved and closed 29 December 2026. [4C plan](docs/atmosphere/4c-storyteller-authority.md) awaiting owner approval. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
+[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. 4B–4F are planned after 4A. [4B plan](docs/atmosphere/4b-local-winds.md) approved and closed 29 December 2026. [4C plan](docs/atmosphere/4c-storyteller-authority.md) approved and closed 29 December 2026. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
 
 | Step | Work | Status |
 |---|---|---|
@@ -2606,3 +2606,9 @@ For the final version. The trial build stays as it is for T3.
 - Wrote [4C plan](docs/atmosphere/4c-storyteller-authority.md): per-map authority and reasons, vanilla protections, external mod yield, live temperature phase, and T3 reversal-mirroring / 2× wet→dry fade fixes.
 - Owner decides: approve plan + 2× wet→dry fade, drought holding + first-8-day `SnowHard` downgrade, and folding two minor 4B review cleanups into 4C-1.
 - Plan only; no `src/`, `tests/`, `Mod/`, builds, or game launches. Local `main`, unpushed.
+
+**4C closed / 4D next / 29 December 2026 / Antigravity**
+- Owner approved all three 4C recommendations. Implemented 4C-1 at `c389376` (per-map `AtmosphereAuthority`, pure `WeatherTransitions`, external mod yield, live temperature phase, `ProtectLargeFires`/`ProtectDroughts`/world `preventRain`/`WeatherCommonalityFactor` checks, reversal mirroring, 2× wet→dry fade, and both 4B review cleanups).
+- Verified: Release builds 0 warnings/errors, `Climate.Tests` `13,820 passed, 0 failed`, `Parity -- local` `52/52` match (accepted `7.78 ms` JIT warmup), and windowed `atmosphere-authority.feature` (`pickle-ryjkgjrm`, **1/1 passed**, `0` errors, `+0.95 µs`/colony, 1 h reversal `0.6248 → 0.6250` at age `1500`, `Rain → Clear` perceived at `1,640` ticks and `0` at `1,998` ticks across mid-fade reload). [Results](docs/atmosphere/4c-storyteller-authority.md#4c-1-and-4c-2-results--29-december-2026).
+- **For 4D / 5A:** read per-map state via `AtmosphereAuthority.Read(map)` (`Mode`, `Reason`, `Planned`, `Applied`). `AtmospherePatches.ShadeSky` and `NameOvercast` already skip while `Yielding`.
+- **Next:** **4D (Claude Code)** — clouds, shadows and directional effects (write plan and wait for owner approval before code). Local `main`, unpushed.

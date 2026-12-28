@@ -1,6 +1,6 @@
 # 4C · Hybrid authority, vanilla protections and storyteller
 
-Plan written 29 December 2026 by Antigravity (4C was assigned to Codex in §5; the rotation allows a substitute when started in an Antigravity session). **Awaiting owner approval before any code.**
+Plan written 29 December 2026 by Antigravity (4C was assigned to Codex in §5; the rotation allows a substitute when started in an Antigravity session). **Approved by the owner (all three recommendations) and closed 29 December 2026.**
 
 ## Goal
 
@@ -103,3 +103,40 @@ Evaluated top to bottom in `ChooseWeather` on every tick for a controlled map:
 - **`curWeatherAge` cap:** stop the extra `+1` fade-out tick cleanly at `4,000` ticks (`(int)WeatherManager.TransitionTicks`) so fade acceleration never overshoots.
 - **Test patch cleanup:** apply and remove the temporary foreign Harmony patch in 4C-2 inside a `try`/`finally` block so a failed assertion cannot leave it attached.
 - **Core vs DLC drought def:** Core has no `Drought` `GameConditionDef`; the `4a` profile has all DLCs active, and tests should still handle missing defs gracefully if run elsewhere.
+
+## 4C-1 and 4C-2 results · 29 December 2026
+
+**All 4C marks passed.** Implementation committed at `c389376` (4C-1) and verified in [atmosphere-authority.feature](../../Mod/Pickle/Features/atmosphere-authority.feature) (`pickle-ryjkgjrm`: **1/1 passed**, `20.6 s`, exit `0`, `0` logged errors).
+
+### 4C-1 · Pure helpers, per-map authority & 4B cleanups
+- Added [WeatherTransitions](../../src/Climate/WeatherTransitions.cs) and [WeatherTransitionsChecks](../../tests/Climate.Tests/WeatherTransitionsChecks.cs), [AtmosphereAuthority](../../src/Game/AtmosphereAuthority.cs), and wired [AtmospherePatches](../../src/Patches/AtmospherePatches.cs), [AtmosphereTrial](../../src/Game/AtmosphereTrial.cs), [LiveAtmosphere](../../src/Game/LiveAtmosphere.cs), and [AtmosphereTrialHud](../../src/UI/AtmosphereTrialHud.cs).
+- Folded both approved 4B review cleanups: post-typhoon `cover` passed to `local.At(...)` (plus `InTyphoon` on `WeatherMoment`) in [AtmosphereWorld](../../src/Climate/AtmosphereWorld.cs), `Steps` clamping in [AtmosphereLocalWind](../../src/Climate/AtmosphereLocalWind.cs), and `Unset`/null/finite guards in [PlanetsmithWorldTiles](../../src/Game/PlanetsmithWorldTiles.cs) `TryNearby`.
+- All four projects built in `Release` with `0` warnings and `0` errors. `Climate.Tests`: `13,820 passed, 0 failed`. `Parity -- local`: `52/52` places match (only the accepted `7.78 ms` one-time JIT warmup spike on `11-dev`).
+
+### 4C-2 · Windowed in-game verification (`pickle-ryjkgjrm`)
+
+| Check | Result | Mark |
+|---|---|---|
+| Multi-colony isolation & forced weather | Twin yielded to `ForceWeather`, `BloodRain`, `DeathPall`, `UnnaturalDarkness`, and `BrightnessChanging`; `ShadeSky` and `NameOvercast` skipped; Coast stayed `Controlled`; resumed cleanly | Pass |
+| Large fire protection | Dry fire yielded (`Yielding/LargeFire`) without changing `curWeatherDuration`; `ProtectLargeFires = false` stayed `Controlled`; active live rain stayed `Controlled` | Pass |
+| Rain bans, drought & condition vetoes | `DisableRainFor`, `GameCondition_Drought` (with `ProtectDroughts`, stayed alive past tick 60), world-level `preventRain`, and `WeatherCommonalityFactor == 0` all held to `Clear` (`Held`) and resumed cleanly | Pass |
+| Temperature incidents | `ColdSnap` switched live `Rain → SnowGentle` at `-8.0 °C`; `HeatWave` switched live `Snow → Rain` at `7.1 °C`; both resumed after end | Pass |
+| External weather mod | Temporary foreign postfix (`test.localweather.external`) on `ChooseNextWeather` yielded (`Yielding/ExternalWeatherMod`) with one warning and recovered when removed | Pass |
+| 1 h wet→dry reversal | `RainRate 0.6248 → 0.6250`, mirrored `age 1500` (zero upward jump) | Pass |
+| Full `Rain → Clear` fade across reload | Reloaded mid-fade at `0.800`; perceived `Clear` at `1,640` ticks (`≤ 1,700`), `RainRate 0` at `1,998` ticks (`≤ 2,050`) | Pass |
+| Hook cost & 1.1 restore | `0.0979 ms` with vs `0.0963 ms` without (`+0.95 µs` / colony, limit `≤ 3 µs`); clearing `NewWeather` removed hooks and restored 1.1 storms; `0` logged errors | Pass |
+
+Earlier test-script runs (zero runtime code defects): `pickle-hzed8fmz` (negative `TicksGame` jump before hour 388), `pickle-gfk65noh` (non-existent `ForceWeather` def name), `pickle-opdftupp` (`FireWatcher` 426-tick reset cleared synthetic `fireDanger`), and `pickle-kvuco060` (backward jump left `TileTemperaturesComp` cache stale until `ClearCaches()` was added in `JumpToHour`). The `101.4 MiB` memory reading from `LiveAtmosphereSteps.TickBox` is already accepted in 4A/4B.
+
+**Not tested:** real Core-only profile without DLCs, full multi-day human play during overlapping conditions, `WeatherTrial` tutorial mode in a live tutorial scenario, and `NewWeather` off regression suite (unchanged path; hooks are not installed).
+
+```bash
+python3 docs/rimworld-mod-workflow/scripts/run_pickle.py \
+  --game "$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS/RimWorld" \
+  --profile .local/atmosphere/4a/profile \
+  --reports .local/atmosphere/4c/reports \
+  --filter atmosphere-authority.feature \
+  --scenario-seconds 360 --minutes 8 --seed 5122
+```
+
+**Interface for 4D / 5A:** read per-map authority via `AtmosphereAuthority.Read(map)` (`Mode`: `Controlled` / `Held` / `Yielding`, `Reason`, `Planned`, `Applied`). `AtmosphereAuthority.IsYielding(map)` and `IsHeld(map)` are zero-allocation convenience helpers.
