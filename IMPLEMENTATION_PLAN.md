@@ -2421,7 +2421,7 @@ For the final version. The trial build stays as it is for T3.
 - 3D-2 must use `run_actual` order or a derived checkpoint. `reconstruct_storm` does not reproduce tracks from the full wake archive.
 
 **3D-2 passage and cost scored, rain and floods waiting / 28 December 2026 / Claude Code, substituting for Codex**
-- [Results](docs/atmosphere/3d2-impacts.md#results): all required marks passed. Direct hits last 41–94 h (middle 63 h) against 1.1's fixed 18 h, and none fell within 12–28 h. Eyes are rare, at nine in 240 colony-years.
-- The C# port matches all 1,346 storms and 18,103 forecasts. Twenty years take 749 ms against 114 ms for 1.1 and a provisional 50 ms. Proposed remedy: one year at a time from checkpoints (32 ms).
+- [Results](docs/atmosphere/3d2-impacts.md#results): all required marks passed. Direct hits last 63 h in the middle case (shortest 33 h) against 1.1's fixed 18 h, so none fell within 12–28 h. The core alone stays about 19 h. Eyes are rare, at nine in 240 colony-years.
+- The C# port matches all 1,346 storms and 18,103 forecasts. Twenty years take 749 ms against 114 ms for 1.1 and a provisional 50 ms. This is paid once per world. Proposed remedy: spread it one year at a time from checkpoints (32 ms for the year measured, same total), and skip out-of-range storm trails at births, which take 56% of the time (untested).
 - **Owner decision needed:** sites for the rain and flood part. The plan names 81 site-years on generated worlds, whose storm runs moved to 6C. Recommended: the 24 Earth cities, with the 81 site-years rechecked without storms.
-- Not tested: Mono speed, and the cost of building fields and random draws in C#. Gate C waits for rain and floods. No `src/`, `Mod/` or frozen model changes. Local main, unpushed.
+- Not tested: caches across a year change, refresh with eviction, other worlds, Mono speed, and the cost of building fields and random draws in C#. Gate C waits for rain and floods. No `src/`, `Mod/` or frozen model changes. Local main, unpushed.

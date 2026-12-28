@@ -71,7 +71,7 @@ Parts 1 and 3 were each scored once. **All required marks passed. The provisiona
 
 [Marks](3d2/passage-marks.csv) · [durations](3d2/passages.csv) · [by colony](3d2/passages-by-colony.csv) · [made-up storms](3d2/passage-cases.csv) · [summary](3d2/passage-summary.json)
 
-All seven marks passed: 6,000 of 6,000 sampled ticks agreed, all 1,477 boundaries were within a tick, and 13 events crossed a year boundary.
+All seven marks passed: 6,000 of 6,000 sampled ticks agreed, all 1,477 boundaries were within a tick, and 13 events crossed a year boundary. Those three could have failed. The other four (warning before formation, false eyes, duplicates and reverse order) hold by the way the code is built, so they say little.
 
 | 20 years, 12 colonies | Events | Middle passage | 10th–90th percentile | Lasting 12–28 h |
 |---|---|---|---|---|
@@ -107,10 +107,17 @@ All 1,346 storms and 18,103 forecasts match Python in length and meetings, with 
 - **Not comparable in every way.** The new model reads its random draws from a file and 1.1 makes its own, so the real gap is wider. The new run also includes a 40-day warm-up. Cold loading differs in kind (binary fields against a text tile list), so it is left out of the table.
 - **Checks passed.** The place cache stayed at its limit of 64, and a new world emptied it. A year rebuilt from a checkpoint matched, leaving out storms whose meeting came too late for the rebuild to see.
 
-**Proposed remedy for 4A:** work out one year at a time from saved checkpoints, never all 20 at once. Each year fits within 50 ms here. Years depend on the ones before, so the first look at a distant year still needs those built, in the background or spread over frames. Skipping old storm trails that are out of range may cut the births share, but that is untested.
+**What the 750 ms means.** It is paid once per world. After that, each further place costs 0.3 ms.
+
+**Proposed remedy for 4A, in two parts:**
+
+1. **Spread it.** Work out one year at a time from saved checkpoints, in the background or over several frames. The one year measured took 32 ms. This does not cut the total: 20 such years still come to about 640 ms, and a distant year needs all those before it.
+2. **Cut it.** A later profile of a scratch copy, not registered, split the largest part. Checking old storm trails at every possible birthplace takes 56% of the whole run (about 415 of 740 ms, over 4,100 possible births). The search for meetings takes 7% and spacing under 1%. Skipping trails that are out of range is the first thing to try, but it is untested.
 
 ### Still open
 
 - Part 2, rain and floods, until the owner chooses its sites.
+- Asked for in the plan but not run: cache behaviour across a year change, and a forecast refresh with cache eviction.
+- Earth is the only world tested. Running 1.1 on Earth tiles was set up here for timing only, so its storms there are not a comparison of behaviour.
 - The cost of building wind fields and random draws in C#, unknown until 4A.
 - Timings come from one fast machine under .NET 10. RimWorld's Mono runtime was not tested, and may well be slower.
