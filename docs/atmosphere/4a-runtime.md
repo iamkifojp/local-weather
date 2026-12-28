@@ -46,7 +46,7 @@ One commit each, in order. Stop and report if a required mark is missed.
 | **4A-4** Small corrections | The changes promised at Gates B and T: snow only near freezing, less clockwork starts for daytime showers, cloud building 2–3 hours before them. Each separate and compared with the exact version | Yearly rain unchanged and the 24-city rain marks still pass |
 | **4A-5** In the game | World reader, loading-screen work, colony cache and the checkbox. The seven trial hooks read live weather | One windowed scenario passes (below) |
 
-4A-1 to 4A-4 change nothing a player can see, even with the switch on. 4A-5 is the first to see in play.
+4A-1 to 4A-4 change nothing a player can see, even with the checkbox on. 4A-5 is the first to see in play.
 
 **During typhoons in 4A-5,** rain and wind come through the same live values as everyday weather. Alerts, the eye, storm stages and floods wait for 5C. Until then 1.1 storms pause on the new-weather colony, as in the trial.
 
@@ -101,3 +101,38 @@ Only what the change needs, as the project rules require:
 2. Flood chances with narrower storms: 5C.
 
 Both were agreed by the owner on 28 December 2026.
+
+## 4A-1 results · 28 December 2026
+
+**All marks passed on the first comparison.** Nothing was retuned. The new code is not connected to the game yet.
+
+| Compared with Python | Largest difference | Limit |
+|---|---|---|
+| Pressure, four worlds | 9e-9 | 1e-6 |
+| Wind at three heights | 1e-9 | 1e-6 |
+| Sea temperature | 3e-7 °C | 0.001 °C |
+| Even random draws | none | identical |
+| Bell-curve draws, 900,000 | 9e-16, in the rare tail only | identical |
+
+The last row is a rounding difference in the final digit, because .NET lacks one function numpy uses. The sequence of draws never drifts apart.
+
+| Speed, outside the game | Time |
+|---|---|
+| Averaging 590,492 tiles onto the grid | 8 ms |
+| Winds and sea temperatures | 65–91 ms, 150 ms in a new process |
+
+- Worlds that are all land or all sea give usable numbers.
+- The mod and climate tests build with no warnings. No game launch, and the older test suite was not run.
+- **Not tested:** ice within 20° of the equator, which none of the four worlds has, and copying tile values from the game (4A-5).
+- **Different computers** may differ in the last digits, because sums are split to suit each processor. The weather should look the same, but this has not been checked.
+- **For release (6G):** the draw tables come from NumPy, so include its licence notice with the mod.
+
+Code: [winds](../../src/Climate/AtmosphereWinds.cs), [grid](../../src/Climate/AtmosphereGrid.cs), [random draws](../../src/Climate/AtmosphereRandom.cs).
+
+```bash
+python3 -B -m tools.atmosphere.export_4a winds
+```
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release
+```

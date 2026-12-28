@@ -1230,8 +1230,8 @@ Open with the two pictures that matter most: many storms from one birthplace and
 
 | Step | Work | Status |
 |---|---|---|
-| 4A-1 | Winds and sea temperatures in C#, matching Python | Proposed |
-| 4A-2 | Everyday weather for one place and year | Proposed |
+| 4A-1 | Winds and sea temperatures in C#, matching Python | **Passed, 28 December 2026** ([results](docs/atmosphere/4a-runtime.md#4a-1-results--28-december-2026)) |
+| 4A-2 | Everyday weather for one place and year | Next |
 | 4A-3 | Typhoons with the C1–C3 rules, and their speed (carried item 1) | Proposed |
 | 4A-4 | Snow near freezing, less clockwork showers, cloud before rain | Proposed |
 | 4A-5 | Live colonies behind a checkbox, off by default, one windowed scenario | Proposed |
@@ -2507,3 +2507,9 @@ For the final version. The trial build stays as it is for T3.
 - [Plan](docs/atmosphere/4a-runtime.md): only about 1,280 lines of the wind and front code really run, so only those are ported. Work happens in the background and nothing is saved.
 - Proposed change: replace the 50 ms storm target with a limit of 5 ms added to any frame. Corrected the 3D-2 note about Mono, since RimWorld 1.7 runs on .NET 10.
 - No game code changed. Local main, unpushed.
+
+**4A-1 passed / 4A-2 next / 28 December 2026 / Claude Code**
+- Owner approved 4A with changes: the mod loads in 1.1 mode, a checkbox turns on the 1.2 weather, and loading may take up to 15 s. After all stages the owner chooses between refining winds and adding cold cyclones.
+- Winds, sea temperatures and random draws in C# match Python on three development worlds and Earth, far inside every limit. About 0.1 s per world.
+- Build clean, one console comparison, no game launch. Not connected to the game. Ice near the equator untested.
+- 4A-2: port highs, lows, fronts, site weather and sky from `systems_2a`, `weather_2b` and `sky_2c`. Extend `export_4a.py` and `parity_4a`. Local main, unpushed.
