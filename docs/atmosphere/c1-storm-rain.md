@@ -51,3 +51,43 @@ Flood chances use wind and moisture, not rain, so they will not change here. On 
 python3 -B -m tools.atmosphere.rain_c1 test
 python3 -B -m tools.atmosphere.rain_c1 run
 ```
+
+## Results · 28 December 2026
+
+Scored once. **All nine marks passed, some only narrowly or on few storms.**
+
+[Marks](c1/marks.csv) · [cities](c1/cities.csv) · [every storm at every city](c1/passes.csv) · [yearly shares](c1/shares.csv)
+
+| Mark | Result | Confidence |
+|---|---|---|
+| Deep passes at least twice a weak one | 1,202 against 203 mm | Four deep passes, two of them lucky draws. The measured average gave about three times, so do not read this as six |
+| 15–60% of storms near 980 hPa are light | 58% | 12 storms, close to the upper limit |
+| Deep passes set the year's wettest day | 3 of 4 | Very few storms |
+| Yearly share: Taiwan, Hainan, eastern Kyushu | 19%, 23%, 8% | All below measured. Kyushu only just inside its limit of 7.5% |
+| 3D-2 marks | All passed | 24 cities |
+
+- Numazu's wettest 24 hours rose from 387 to 714 mm, Darwin's from 318 to 797 mm and Sapporo's from 133 to 261 mm. Ordinary rain is on the same six-times clock, so these are not real-world daily totals.
+- Light ones exist: a 961 hPa storm passing 1.7° from Numazu brought 102 mm in its wettest 24 hours, against 238 mm on a heavy ordinary day.
+- **Karachi:** storms bring 51% of its rain, and in one year leave only 7% for ordinary showers. Its storm count is too high, which is deferred.
+- Flood chances do not change, because they use wind and moisture.
+
+## Why storms take so long to pass
+
+A read-only look at the saved storms, asked for by the owner. No mark was registered. Scripts: [speed](c1/speed_check.py), [width](c1/width_check.py).
+
+**Speed is right.** Middle speed near Japan (30–42°N) is 8.2 m/s against 8.4 recorded. South of Japan it is 5.1 against 5.2. The fastest real storms near Japan are faster (17 against 11 m/s in the top tenth).
+
+**Storms are too wide.** Middle reach from the centre, against IBTrACS 2004–2019 (US agency wind radii, average of four quarters):
+
+| Strongest wind | Gales, game | Gales, real | 50 kt winds, game | 50 kt winds, real |
+|---|---|---|---|---|
+| 26–33 m/s | 3.5° | 1.3° | 1.6° | 0.5° |
+| 33–43 m/s | 3.9° | 1.6° | 2.4° | 0.7° |
+| 43–55 m/s | 4.0° | 1.8° | 2.9° | 0.9° |
+| 55 m/s and over | 4.2° | 2.1° | 3.3° | 1.1° |
+
+Gales reach two to three times too far and the destructive core about three times. The spread is too narrow as well: in the 33–43 m/s class real gales run from 1.0° to 2.8° between the bottom and top tenth, and the game's from 3.4° to 4.3°.
+
+At Tokyo, Numazu and Kagoshima, a direct hit now gives about 25–29 hours of gales and 12–18 hours of core. The earlier 63 hours counted from first to last rain at 12 mostly tropical colonies.
+
+**Consequences.** Wind fields, core hours, warnings, the share of direct hits, central pressure and rain all depend on this width. It belongs in C2 with the variety in size, and C1 must be rescored after it.

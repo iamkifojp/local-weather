@@ -862,8 +862,8 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | [3C-6](#atmosphere-3c-6) | Codex | Frozen by owner, 39/41 with two accepted misses |
 | [3D-1](#atmosphere-3d) | Antigravity | **Accepted, 28 December 2026** · `extrapolate_systems` frozen ([evidence](docs/atmosphere/3d1-forecasts.md#results--28-december-2026)) |
 | [3D-2](#atmosphere-3d-2) | Claude Code, for Codex | **All three parts scored, 28 December 2026.** [Passage and cost](docs/atmosphere/3d2-impacts.md#results), [rain and floods](docs/atmosphere/3d2-impacts.md#results-2). One miss without storms (Yakutsk), skipped by the owner. [Gate C](docs/atmosphere/gate-c.md) accepted with conditions |
-| C1 | Claude Code | [Storm rain from pressure, size and luck](docs/atmosphere/c1-storm-rain.md). Done when scored once and shown to the owner |
-| C2 | Next | Vary storm sizes and starting strengths. Moves tracks, so forecasts and passages need rescoring. Done when the spread is compared with real storms |
+| C1 | Claude Code | [Storm rain from pressure, size and luck](docs/atmosphere/c1-storm-rain.md). **Scored 28 December 2026, all marks passed.** Awaiting the owner. Rescore after C2 |
+| C2 | Next | Narrow the wind field to recorded widths, and vary storm sizes and starting strengths. May move tracks, so forecasts and passages need rescoring. Done when the spread is compared with real storms |
 
 <a id="best-track-decision"></a>
 **Observed storm tracks · approved and downloaded 27 December 2026.** NOAA [IBTrACS v04r01, since 1980](https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv), stored in ignored `.local/atmosphere/reference/ibtracs/` with its response headers. 145,502,300 bytes, 5,024 storms, 312,677 rows, no malformed rows. SHA-256 `35be10a79ac3dc83f54c2e7679c10b2dd71079d505b806be381e14576a245ea4`. Offline reference only, never shipped. Use 1990–2019 to match the saved ERA5 averages, main tracks only, and register the wind-speed conventions.
@@ -2446,3 +2446,9 @@ For the final version. The trial build stays as it is for T3.
 - Rain should follow pressure and size, with a random part, so some 980 hPa typhoons stay light.
 - Storm birthplaces and the weak autumn need the wind model. Deferred until the rest of the mod is finished.
 - The owner finds 63 hours too long. Typhoons in Japan usually pass in 12–18 hours. Speed and outer rain reach near Japan to be checked.
+
+**C1 storm rain scored / storm width fault found / 28 December 2026 / Claude Code**
+- [Rain now follows pressure, size, moisture and luck](docs/atmosphere/c1-storm-rain.md). All nine marks passed on one run. Deep-storm marks rest on four passes, and eastern Kyushu's share is barely inside its limit.
+- Speed near Japan matches records (8.2 against 8.4 m/s). Long passages come from width: gales reach two to three times too far, 50 kt winds about three times.
+- Proposed for C2: fit wind reach to IBTrACS radii, then vary size and starting strength. Rescore rain, passages and forecasts afterwards.
+- `structure_3b`, `src/` and `Mod/` untouched. Local main, unpushed.

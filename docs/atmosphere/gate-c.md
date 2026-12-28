@@ -1,5 +1,7 @@
 # Gate C: is the new typhoon model ready for the game?
 
+**Accepted by the owner on 28 December 2026, on condition that rain ([C1](c1-storm-rain.md)) and then storm sizes (C2) are fixed before Phase 4.** C1 later found that storms are also two to three times too wide, which explains the long passages below.
+
 Prepared 28 December 2026 by Claude Code for the owner's decision. Everything is offline and on Earth. Pictures draw saved runs with [gate_c.py](../../tools/atmosphere/gate_c.py). No model was changed or rerun for this page.
 
 **Recommendation: accept the model, on condition that a fix for typhoon rain is tried in a short offline trial before Phase 4 starts.** Paths and strengths look much closer to real storms than 1.1. Rain is the part players would most likely find wrong.
