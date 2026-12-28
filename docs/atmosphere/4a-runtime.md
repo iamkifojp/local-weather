@@ -345,3 +345,29 @@ Written before the windowed run. One scenario, [atmosphere-live.feature](../../M
 ```bash
 /opt/homebrew/opt/dotnet@10/bin/dotnet .local/atmosphere/4a/bin/Parity.dll game .local/atmosphere/4a/profile/LiveWeather
 ```
+
+## 4A-5 results · 28 December 2026
+
+**The scenario ran to the end on the fourth launch, approved by the owner. Everything works, but three numbers missed their limits.** Nothing was retuned. Waiting for the owner.
+
+| Mark | Result |
+|---|---|
+| Rain or snow in all 1,440 hours, both colonies | Same |
+| Twin's amounts | Pass |
+| Coast's amounts | **Missed**, as before: 0.0608 mm, 0.0415 °C, 0.0240 m/s. Explained below |
+| Colonies differ | Pass. The second had its weather 53 ms after its first tick |
+| Map in rain, and in the typhoon's worst hour | Pass: rain, 22.6 °C at the twin. Rain, 17.0 °C, 24.7 m/s at the coast |
+| Rain ban, New Year, save and reload, clearing the box, no errors | Pass |
+| Loading, aim 5 s | 1.8 s when the box is first ticked, 0.9 s on the reload |
+| Memory kept | **Missed:** 100.5 MiB, limit 100 (98.4 in launch 3) |
+| Median tick, limit 3 µs for each colony | **Missed as measured:** 60.65 µs. Not a fair reading, see below |
+| Longest tick | Pass as registered, but the reading is weak, see below |
+
+- **The coast's gap comes from the exported file.** From the exact values the game copied, the console repeats all 1,440 hours identically at both colonies. The game reads and calculates correctly.
+- **Memory.** Stopping both colonies frees only 23.5 MiB, so much of the total is not the weather itself. It varies by a few MiB between launches.
+- **Tick times cannot be trusted yet.** With the weather on, the median was 0.247 ms against 0.126 ms off, but those were different hours with different weather. In another stretch, on was faster (0.094 ms) than off (0.185 ms). One lookup takes 7 ns in the console, so 60 µs would need about 8,000 lookups in a tick.
+- **New Year.** The longest tick was 42 ms. It passes only against the 49 ms measured without the new weather straight after a clock jump. Ordinary ticks without it peaked at 12 ms. New Year without the new weather was not measured, so a pause there is not ruled out.
+- **White pictures.** The screenshots before and after ticking the box both show a normal map, so the sky hook does not cause them. Cause not found.
+- **In the typhoon picture** the game shows -2 °C while the map's outdoor temperature was 17.0 °C. The clock had just jumped from winter to summer, and that readout probably had not caught up. Not checked.
+
+**Proposed check.** One short windowed run that alternates the weather on and off over the same hours from the same save, New Year included, with the limits unchanged. It confirms or clears both tick readings.

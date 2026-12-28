@@ -662,6 +662,26 @@ if (args.Contains("memory"))
         Memory(world);
     return 0;
 }
+if (args.Contains("lookup"))
+{
+    // What the game's hooks ask of a colony, without the game around them.
+    var x = Load($"{args[1]}/world.bin");
+    double[] p = x["place.72375"];
+    var w = new AtmosphereWorld(Tiles(x), (int)x["seed"][0]);
+    AtmospherePlace place = new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
+    var source = new YearSource(w.Year(place, w.Expected(place), 0));
+    float sum = 0;
+    for (int round = 0; round < 4; round++)
+    {
+        const int asks = 3_400_000;
+        long start = Stopwatch.GetTimestamp();
+        for (int i = 0; i < asks; i++)
+            if (source.Covers(i))
+                sum += source.At(i).AnomalyC;
+        Console.WriteLine($"time one lookup {Stopwatch.GetElapsedTime(start).TotalNanoseconds / asks:f0} ns ({sum:f0})");
+    }
+    return 0;
+}
 if (args.Contains("game"))
 {
     Game(args[1]);
@@ -703,3 +723,9 @@ foreach (bool land in new[] { true, false })
     Plain(land);
 Console.WriteLine(failed ? "FAILED" : "all matched");
 return failed ? 1 : 0;
+
+sealed class YearSource(WeatherMoment[] hours) : WeatherSource
+{
+    protected override bool Has(long hour) => hour >= 0 && hour < hours.Length;
+    protected override WeatherMoment Get(long hour) => hours[hour];
+}
