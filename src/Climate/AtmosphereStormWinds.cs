@@ -194,7 +194,8 @@ internal static class AtmosphereStormSite
         var sums = new double[9];
         Parallel.For(0, 9, n =>
         {
-            double x = lon + (n / 3 - 1) * AroundDeg / Cos(lat * PI / 180), y = lat + (n % 3 - 1) * AroundDeg;
+            double x = lon + (n / 3 - 1) * AroundDeg / Max(Cos(lat * PI / 180), .15);
+            double y = Clamp(lat + (n % 3 - 1) * AroundDeg, -90, 90);
             foreach (AtmosphereStorm storm in storms)
                 foreach (Hour hour in Pass(storm, x, y, withLuck: false))
                     if (hour.At is >= 0 and < ExpectedYears * YearHours)

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 using System.Threading.Tasks;
 using RimWorld.Planet;
 using Verse;
@@ -20,8 +21,13 @@ internal static class LiveAtmosphere
     private const int PrepareDay = 45;
     private const int TicksPerDay = 24 * WeatherSource.TicksPerHour;
 
+    private sealed class WorkCount
+    {
+        internal int Active;
+    }
+
     /// <summary>A colony's known years. Reading is safe on any thread while the next year is being made.</summary>
-    private sealed class Colony(AtmosphereWorld atmosphere, PlanetTile tile, AtmospherePlace place) : WeatherSource
+    private sealed class Colony(AtmosphereWorld atmosphere, PlanetTile tile, AtmospherePlace place, WorkCount workCount) : WeatherSource
     {
         private const int YearHours = AtmosphereSystems.YearHours;
 
@@ -57,8 +63,16 @@ internal static class LiveAtmosphere
 
         private void MakeLater(int year)
         {
-            Make(year);
-            atmosphere.Rest();
+            Interlocked.Increment(ref workCount.Active);
+            try
+            {
+                Make(year);
+            }
+            finally
+            {
+                if (Interlocked.Decrement(ref workCount.Active) == 0)
+                    atmosphere.Rest();
+            }
         }
 
         /// <summary>Main thread. Starts whatever will be needed soon, never two at once.</summary>
@@ -82,6 +96,8 @@ internal static class LiveAtmosphere
     private static System.WeakReference<World>? owner;
     private static AtmosphereWorld? atmosphere;
     private static Colony[] colonies = [];
+    private static HashSet<PlanetTile> skipped = [];
+    private static WorkCount workCount = new();
     // Counts starts, so a result that arrives after a newer start or a stop is thrown away.
     private static int run;
     private static bool working;
@@ -109,9 +125,11 @@ internal static class LiveAtmosphere
     internal static bool Controls(PlanetTile tile, long tick, [NotNullWhen(true)] out WeatherSource? source)
     {
         source = null;
+        if (!Active)
+            return false;
         Colony[] all = colonies;
         for (int i = 0; i < all.Length; i++)
-            if (all[i].Tile == tile && all[i].Covers(tick) && Active)
+            if (all[i].Tile == tile && all[i].Covers(tick))
             {
                 source = all[i];
                 return true;
@@ -135,11 +153,15 @@ internal static class LiveAtmosphere
                     known.Prepare(GenTicks.TicksAbs);
                     return;
                 }
-            if (!Fits(map))
+            if (!Fits(map) || skipped.Contains(map.Tile))
                 return;
             if (!PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
-                throw new InvalidOperationException($"Tile {map.Tile} has no complete climate.");
-            Colony colony = new(atmosphere!, map.Tile, place);
+            {
+                skipped.Add(map.Tile);
+                Log.Warning($"[Local Weather] Tile {map.Tile} has no complete climate; keeping 1.1 weather there.");
+                return;
+            }
+            Colony colony = new(atmosphere!, map.Tile, place, workCount);
             colonies = [.. Array.FindAll(colonies, c => Find.Maps.Exists(m => m.Tile == c.Tile)), colony];
             colony.Prepare(GenTicks.TicksAbs);
         }
@@ -174,15 +196,25 @@ internal static class LiveAtmosphere
         long start = Stopwatch.GetTimestamp();
         List<Colony> found = [];
         List<(PlanetTile Tile, AtmospherePlace Place)> places = [];
+        HashSet<PlanetTile> missing = [];
+        WorkCount count = new();
         if (!PlanetsmithWorldTiles.TryCopy(out var tiles, out string why))
         {
             Log.Warning($"[Local Weather] The new weather cannot run here: {why}. The 1.1 weather applies.");
             return;
         }
         foreach (Map map in Find.Maps)
-            if (Fits(map) && !places.Exists(p => p.Tile == map.Tile) && PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
-                places.Add((map.Tile, place));
-        int seed = world.info.Seed, year = Math.Max(0, GenTicks.TicksAbs / TicksPerDay / 60), mine = ++run;
+            if (Fits(map) && !places.Exists(p => p.Tile == map.Tile) && !missing.Contains(map.Tile))
+            {
+                if (PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
+                    places.Add((map.Tile, place));
+                else
+                {
+                    missing.Add(map.Tile);
+                    Log.Warning($"[Local Weather] Tile {map.Tile} has no complete climate; keeping 1.1 weather there.");
+                }
+            }
+        int seed = world.info.Seed, tick = Math.Max(0, GenTicks.TicksAbs), year = tick / TicksPerDay / 60, day = tick / TicksPerDay % 60, mine = ++run;
         double copied = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         AtmosphereWorld? made = null;
         working = true;
@@ -193,8 +225,10 @@ internal static class LiveAtmosphere
             tiles = null;      // the game may hold on to this step for a while
             foreach (var (tile, place) in places)
             {
-                Colony colony = new(calculated, tile, place);
+                Colony colony = new(calculated, tile, place, count);
                 colony.Make(year);
+                if (day >= PrepareDay)
+                    colony.Make(year + 1);
                 found.Add(colony);
             }
             calculated.Rest();
@@ -213,7 +247,7 @@ internal static class LiveAtmosphere
             {
                 AtmosphereTrial.Disable();
                 AtmospherePatches.Install();
-                (owner, colonies, atmosphere) = (new(world), [.. found], made);
+                (owner, colonies, atmosphere, skipped, workCount) = (new(world), [.. found], made, missing, count);
                 Log.Message($"[Local Weather] New weather ready for {found.Count} map(s). Read the world in {Took.CopyMs:F0} ms, worked out the weather in {Took.WorkMs:F0} ms.");
             }
             catch (Exception exception)
@@ -228,7 +262,7 @@ internal static class LiveAtmosphere
         run++;
         working = false;
         bool was = atmosphere != null;
-        (owner, colonies, atmosphere) = (null, [], null);
+        (owner, colonies, atmosphere, skipped, workCount) = (null, [], null, [], new());
         if (was)
             AtmospherePatches.Remove();
     }

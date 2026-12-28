@@ -48,7 +48,12 @@ internal static class PlanetsmithWorldTiles
             (cold[i], warm[i]) = (RegionalWind.QuantizeHalf(winter[i]), RegionalWind.QuantizeHalf(summer[i]));
             (land[i], ocean[i]) = (!tile.WaterCovered, tile.PrimaryBiome == BiomeDefOf.Ocean);
         }
-        StormTrack track = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
+        if (PlanetsmithClimateCache.StormTrack is not { North.Length: 360, South.Length: 360 } rawTrack)
+        {
+            why = "the storm track is missing";
+            return false;
+        }
+        StormTrack track = TileWindFactor.SavedTrack(rawTrack);
         tiles = new(lon, lat, land, ocean, height, cold, warm,
             Array.ConvertAll(track.North, v => (double)v), Array.ConvertAll(track.South, v => (double)v));
         return true;

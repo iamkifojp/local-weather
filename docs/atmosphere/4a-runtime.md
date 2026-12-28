@@ -399,3 +399,18 @@ The medians from the four loads are recorded but have no limit, because 1.1 pick
 - **The -2 °C reading does not come back** once the game runs without a clock jump.
 - **To watch: one tick of 674 ms.** It came early in the first load with the weather on, close to when the next year is made in the background. The second load with it on did not repeat it, so the registered rule leaves it out. It was also the first load of that session, and nothing was logged. The cause is unknown. Look for it in the long play sessions of 4E and in the performance work of Phase 6.
 - Memory kept was 96.7 MiB this time.
+
+## 4A review fixes · 28 December 2026
+
+Four scoped runtime robustness fixes from the pre-4B review of 4A:
+
+1. **Incomplete map tiles stay on 1.1 instead of stopping the whole world.** `LiveAtmosphere.Start()` and `LiveAtmosphere.Prepare()` now track tiles rejected by `PlanetsmithWorldTiles.TryPlace` in a per-world `skipped` set, log one warning per tile, and leave only that tile on 1.1 weather.
+2. **Clean up immediately when leaving a world or returning to the main menu.** `LiveAtmosphere.Controls()` now checks `!Active` before scanning `colonies`, and `GameReadyPatch` also prefixes `GenScene.GoToMainMenu()` (verified parameterless in RimWorld 1.7 `Assembly-CSharp.dll`) with `LiveAtmosphere.Stop()` in its own `try/catch`.
+3. **Avoid New Year worker stampedes and premature cache clears.** `LiveAtmosphere.Start()` now also builds `year + 1` on the loading screen when `day >= PrepareDay`, and `Colony.MakeLater()` reference-counts active background workers per world so `atmosphere.Rest()` runs only when the last concurrent worker finishes.
+4. **Edge-case guards.** `PlanetsmithWorldTiles.TryCopy()` now checks `PlanetsmithClimateCache.StormTrack` for non-null 360-entry arrays before calling `SavedTrack`. `AtmosphereStormSite.Expected()` clamps `Cos(lat)` to at least `0.15` and `lat ± 2°` to `[-90, 90]`.
+
+**Verified (no RimWorld launch re-run):**
+- `LocalWeather.csproj`, `LocalWeather.Steps.csproj`, and `tools/atmosphere/parity_4a/Parity.csproj` built in `Release` with 0 warnings and 0 errors.
+- `tests/Climate.Tests`: `13820 passed, 0 failed`.
+- `Parity -- game .local/atmosphere/4a/profile/LiveWeather`: `1440 / 1440` exact match on `314338` and `72375`.
+- `Parity -- storms`: `all matched` (`1,354` storms, `33` places, `3` generated worlds).
