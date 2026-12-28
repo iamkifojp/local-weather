@@ -399,11 +399,40 @@ Fitted on even years by region, 1.5° of latitude and month. The pattern score r
 
 The step 4 pocket shares were measured slightly differently for real storms (15.2%, which also counted births outside our regions).
 
-### Known weaknesses, carried forward
+The two new marks use the same real births the rules were fitted to, and years 6–25 are fresh random draws, not new observations. The independent evidence is the odd-year pattern score, 0.24 to 0.39.
 
-- The Northern Hemisphere gets 53–54% of births against 72%. The NE Pacific gets 7–8% against 22% and the NW Pacific 14–18% against 26%. The S Pacific gets too many, and a few storms still start in the South Atlantic, where real ones almost never do. These follow our Earth climate, not a birth rule.
+### Checked after scoring: seasons and clusters
+
+No mark covered birth timing. The saved births show a flattened season, worst on the game calendar. Share of each hemisphere's births:
+
+| | Real | Real calendar | Game calendar |
+|---|---:|---:|---:|
+| North, busiest three months | 60% | 49% | 42% |
+| North, quietest three months | 1% | 5% | 10% |
+| South, busiest three months | 69% | 56% | 44% |
+| South, quietest three months | 1% | 5% | 12% |
+
+The chances are already too flat on the real calendar. The game calendar flattens them further. The likely reason is that cancelling and trails remove most births when storms are most frequent, which has not been tested on its own.
+
+| Share of births | Real | Real calendar | Game calendar |
+|---|---:|---:|---:|
+| North Indian Ocean | 4.2% | 10.2% | 12.8% |
+| of which Arabian Sea | 1.8% | 6.1% | 7.3% |
+| Outside the seven named basins | 19.8% | 30.6% | 36.7% |
+| South Atlantic | 0% | 1.6% | 2.9% |
+
+Clusters remain on the maps in the Arabian Sea and Bay of Bengal. The open-sea rule fixed the total for small pockets, not these.
+
+### Known weaknesses
+
+- Off-season births are too common, as above.
+- The Northern Hemisphere gets 53–54% of births against 72%. The NE Pacific gets 7–8% against 22% and the NW Pacific 14–18% against 26%. Our Earth climate probably contributes. That is not tested.
 - Peaks are 5–16% weak, tracks are smoother than real ones and landfall is high.
 
 ### Recommendation
 
-Accept this and close Earth calibration. Next, run the finished rules on a default Planetsmith planet. Its base rate should be the Earth value per area of open sea, so warmer or wetter planets get more storms and cold ones fewer. The yearly cap is still to be chosen from that result.
+Keep these birthplace rules, then run one more short round, 4c, to sharpen the season, with a mark for off-season births on both calendars. After that, close Earth calibration and run the finished rules on a default Planetsmith planet. Its base rate should be the Earth value per area of open sea, so warmer or wetter planets get more storms and cold ones fewer. The yearly cap is still to be chosen from that result.
+
+The saved `11-dev` world is the candidate. Its [50% version](../STORM_FIXTURES.md) is recorded with normal sliders and default Planetsmith settings. Confirm that the full-planet export used the same settings before relying on it.
+
+`births_3e.py` now runs step 4b. Step 4 reproduces at `269c76e`.
