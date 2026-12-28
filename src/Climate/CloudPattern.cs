@@ -18,15 +18,15 @@ internal enum CloudLook : byte { Clear, Hazy, Patches, Patterned, Dull, Storm, R
 /// <param name="Blur">How far the shadow is blurred, in cells (the standard deviation).</param>
 internal readonly record struct CloudShade(float Cover, float Edge, float Dark, float Even, float Flat, bool Rolls, int Span, float Blur)
 {
-    // Starting points, to be judged by eye. Moving shadows stop at roofs and rock, so most of a storm's gloom is in Even.
+    // Starting points, to be judged by eye. Wide edges let a shadow deepen all the way to its middle. Moving shadows stop at roofs and rock, so most of a storm's gloom is in Even.
     internal static CloudShade Of(CloudLook look) => look switch
     {
         CloudLook.Hazy => new(.50f, .50f, .05f, .925f, .75f, false, 256, 5f),
-        CloudLook.Patches => new(.22f, .10f, .26f, 1f, 0f, false, 256, 2.8f),
-        CloudLook.Patterned => new(.54f, .60f, .28f, 1f, .30f, true, 256, 3.3f),
+        CloudLook.Patches => new(.13f, .24f, .36f, 1f, 0f, false, 256, 6f),
+        CloudLook.Patterned => new(.38f, .75f, .36f, 1f, .30f, true, 256, 5f),
         CloudLook.Dull => new(0f, 1f, 0f, .82f, .90f, false, 256, 0f),
         CloudLook.Rain => new(0f, 1f, 0f, .745f, .90f, false, 256, 0f),
-        CloudLook.Storm => new(.80f, .14f, .17f, .70f, .60f, false, 900, 11f),
+        CloudLook.Storm => new(.74f, .30f, .25f, .76f, .60f, false, 640, 11f),
         _ => new(0f, 1f, 0f, 1f, 0f, false, 256, 0f),
     };
 }

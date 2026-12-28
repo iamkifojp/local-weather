@@ -166,6 +166,24 @@ public static class CloudLookSteps
                     await Look(ctx, map.Center, 60f);
                     await Shoot(ctx, $"{biome}-{name}.png");
                 }
+                map.weatherManager.curWeather = map.weatherManager.lastWeather = WeatherDefOf.Clear;
+                map.weatherManager.ResetSkyTargetLerpCache();
+                if (biome != "Desert")
+                    continue;
+                // The picture's own edges start on the middle of the map, where any seam would show.
+                foreach (var (look, name) in new[] { (CloudLook.Patches, "cumulus"), (CloudLook.Patterned, "stratocumulus") })
+                {
+                    CloudShadows.Test = CloudShade.Of(look);
+                    CloudShadows.Moved = Vector2.zero;
+                    await ctx.WaitFrames(3);
+                    for (int i = 0; i < 120; i++)
+                    {
+                        for (int k = 0; k < 6; k++)
+                            Find.TickManager.DoSingleTick();
+                        await Shoot(ctx, $"seam-{name}-{i:D3}.jpg");
+                    }
+                    Log.Message($"[4D-1] {name}: seam moved from the middle to {CloudShadows.Moved.x:F1} east, {CloudShadows.Moved.y:F1} north.");
+                }
             }
         }
         finally

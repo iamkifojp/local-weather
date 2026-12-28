@@ -197,22 +197,26 @@ After the last run, only an unused comparison sheet was removed. The code was re
 
 ### After the owner's first look
 
-- **Softer edges.** The owner found the shadows too sharp. The first blur then hid the difference between cumulus and stratocumulus, so it was about halved. The owner then asked for a little more. In cells, it is now 2.8 for cumulus, 3.3 for stratocumulus, 5 for hazy cloud and 11 for storms.
+- **Softer edges.** The owner found the shadows too sharp. The first blur then hid the difference between cumulus and stratocumulus, so it was about halved. The owner then asked for a little more. In cells, it is now 6 for cumulus, 5 for stratocumulus, 5 for hazy cloud and 11 for storms.
 - **Lighter overall.** Every cloud takes away about a quarter less light than before.
-- **Cumulus spaced out**, so it is not mistaken for stratocumulus. Cover is down from 35% to 22%, in fewer, separate heaps.
-- **Stratocumulus after a photo.** The owner asked for more blur and spacing, after a photo of broken stratocumulus. Even rows of rolls were tried first. It now has soft rolls that join into clumps or thin out to scraps, with wider openings, cover down from 70% to 54%, and centres slightly darker than cumulus so the softer edges still show.
+- **Cumulus spaced out**, so it is not mistaken for stratocumulus. Cover went from 35% to 22%, then to 13% for more open sky, in fewer, separate heaps.
+- **Gentle fade.** The owner found the shadows flat grey with feathered edges. Cumulus and stratocumulus now deepen all the way to the middle, so small pieces stay pale. Stratocumulus pieces under 250 cells peak at 37-54% of full shadow, and the largest clump at 97%.
+- **Cumulonimbus contrast.** Its lighter areas are brighter again, and its darkest parts are unchanged.
+- **No seams.** `Climate.Tests` checks that every sky joins itself on both sides. A clip with the join placed on the middle of the map shows no line. The pattern repeats every 256 cells, so maps larger than that show the same clouds twice.
+- **Stratocumulus after a photo.** The owner asked for more blur and spacing, after a photo of broken stratocumulus. Even rows of rolls were tried first. It now has soft rolls that join into clumps or thin out to scraps, with wider openings, cover down from 70% to 54%, then 38%, and centres slightly darker than cumulus so the softer edges still show.
 - **Nimbostratus has its own look**, darker than stratus. Test skies also allow for the grey RimWorld already gives rain.
 - **Runs:** `pickle-qls9uag6` (rain clouds), `pickle-gut8j93x` (first blur), `pickle-xsn2z6bj` (less blur, large rolls), `pickle-8lgswaev` (small even rolls), `pickle-jtmen3c8` (stratocumulus after the photo) and `pickle-4fe3jfue` (lighter, cumulus spaced out) all passed with 0 logged errors.
 
-| Cloud | Brightness of the ground, clear sky = 100% |
-|---|---|
-| Cumulus | 74% in shadow, 100% in the sun |
-| Stratocumulus | 73% in the darkest centres, 100% in the openings |
-| Stratus | 83% |
-| Nimbostratus, raining | 77% |
-| Cumulonimbus | 59% in shadow, 63% in its lightest parts |
+| Cloud on flat desert | Darkest 5% of the view | Middle | Lightest 5% |
+|---|---|---|---|
+| Cumulus | 81% | 98% | 100% |
+| Stratocumulus | 73% | 88% | 100% |
+| Nimbostratus, raining | 75% | 77% | 86% |
+| Cumulonimbus, before rain | 58% | 62% | 77% |
 
-**Flat ground:** `pickle-mj2ydai4` captured cumulus, stratocumulus, nimbostratus and cumulonimbus on a flat temperate forest and a flat desert (`cloud-biomes.feature`), with 0 logged errors. Shadows darken both grounds by the same share.
+Brightness of the ground, with clear sky = 100%. Stratus was 83% in the valley.
+
+**Flat ground:** `pickle-mj2ydai4` captured cumulus, stratocumulus, nimbostratus and cumulonimbus on a flat temperate forest and a flat desert (`cloud-biomes.feature`), with 0 logged errors. `pickle-g2sbb7k5` repeated it with the final settings above. Shadows darken both grounds by the same share.
 
 Not tested: snowy ground, dusk, a second colony, or other visual mods.
 

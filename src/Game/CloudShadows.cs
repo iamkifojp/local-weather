@@ -29,7 +29,7 @@ internal static class CloudShadows
     internal static CloudShade? Test;
 
     /// <summary>How far the pattern has moved, in cells east and north.</summary>
-    internal static Vector2 Moved { get; private set; }
+    internal static Vector2 Moved { get; set; }
 
     internal static void Draw(Map map)
     {

@@ -49,10 +49,21 @@ internal static class CloudPatternChecks
             return most;
         }
         Assert(Math.Abs(a.Average() - b.Average()) < .001f && Steepest(b) < .5f * Steepest(a), $"Blur: {a.Average()} {b.Average()}, {Steepest(a)} {Steepest(b)}");
-        float across = 0f;
-        for (int y = 0; y < n; y++)
-            across = Math.Max(across, Math.Abs(b[y * n] - b[y * n + n - 1]));
-        Assert(across <= Steepest(b) + .01f, "Blur leaves a seam");
+        // Every sky joins itself on both sides: no step across a join is larger than the steps inside.
+        foreach (CloudLook look in Enum.GetValues<CloudLook>())
+        {
+            CloudShade sky = CloudShade.Of(look);
+            float[] p = CloudPattern.Picture(CloudPattern.Field(sky.Rolls), sky);
+            float within = 0f, join = 0f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float right = Math.Abs(p[y * n + (x + 1) % n] - p[y * n + x]), up = Math.Abs(p[(y + 1) % n * n + x] - p[y * n + x]);
+                    if (x == n - 1) join = Math.Max(join, right); else within = Math.Max(within, right);
+                    if (y == n - 1) join = Math.Max(join, up); else within = Math.Max(within, up);
+                }
+            Assert(join <= within, $"{look} shows a seam: {join} against {within}");
+        }
 
         var (east, north) = CloudPattern.Drift(3f, 270f);
         Assert(Math.Abs(east - .05f) < 1e-5f && Math.Abs(north) < 1e-5f, "West wind moves shadows east");
