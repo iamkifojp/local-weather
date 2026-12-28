@@ -212,7 +212,9 @@ After the last run, only an unused comparison sheet was removed. The code was re
 | Nimbostratus, raining | 77% |
 | Cumulonimbus | 59% in shadow, 63% in its lightest parts |
 
-Not tested: green or snowy ground, dusk, a second colony, or other visual mods.
+**Flat ground:** `pickle-mj2ydai4` captured cumulus, stratocumulus, nimbostratus and cumulonimbus on a flat temperate forest and a flat desert (`cloud-biomes.feature`), with 0 logged errors. Shadows darken both grounds by the same share.
+
+Not tested: snowy ground, dusk, a second colony, or other visual mods.
 
 ## Owner decisions
 

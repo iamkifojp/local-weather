@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using RimWorld;
+using RimWorld.Planet;
 using RimWorks.Pickle;
 using UnityEngine;
 using Verse;
@@ -103,17 +104,14 @@ public static class CloudLookSteps
         Log.Message($"[4D-1] Scene at {middle}, score {best:F2}.");
     }
 
-    [Then("the six cloud looks are captured", TimeoutSeconds = 120)]
-    public static async Task Looks(PickleContext ctx)
+    /// <summary>Stops the clock on a bright, dry afternoon with the interface hidden.</summary>
+    private static async Task<int> Afternoon(PickleContext ctx, Map map, WeatherSource source)
     {
-        Map map = Find.CurrentMap;
-        ctx.Require(AtmosphereColonies.Controls(map, out var source), "The new weather does not control this map.");
-        Build(ctx, map);
         // Early afternoon with several dry hours after it.
         int first = (int)((GenTicks.TicksAbs - GenTicks.TicksGame) / 2500) + 1, hour = -1;
         for (int h = first; h < 1430 && hour < 0; h++)
         {
-            bool dry = source!.HourAt(h * 2500L).Sun > .6f && source.HourAt(h * 2500L).WindMs > 1.5f;
+            bool dry = source.HourAt(h * 2500L).Sun > .6f && source.HourAt(h * 2500L).WindMs > 1.5f;
             for (int k = 0; k < 4; k++)
                 dry &= source.HourAt((h + k) * 2500L).Falling == FallingKind.None;
             if (dry)
@@ -128,6 +126,62 @@ public static class CloudLookSteps
         Find.UIRoot.screenshotMode.Active = true;
         Find.Selector.ClearSelection();
         await ctx.WaitFrames(5);
+        return hour;
+    }
+
+    [Then("four clouds are captured on a flat forest and a flat desert", TimeoutSeconds = 240)]
+    public static async Task Biomes(PickleContext ctx)
+    {
+        try
+        {
+            foreach (string biome in new[] { "TemperateForest", "Desert" })
+            {
+                int found = -1;
+                for (int i = 0; i < Find.WorldGrid.TilesCount && found < 0; i++)
+                {
+                    PlanetTile at = new(i);
+                    Tile tile = Find.WorldGrid[at];
+                    if (tile.PrimaryBiome.defName == biome && tile.hilliness == Hilliness.Flat && tile.temperature is > 12f and < 24f &&
+                        Find.WorldGrid.LongLatOf(at).y > 20f && tile.Mutators.Count == 0 && !tile.IsCoastal &&
+                        tile is SurfaceTile { Rivers: null or { Count: 0 }, Roads: null or { Count: 0 } } && TileFinder.IsValidTileForNewSettlement(at))
+                        found = i;
+                }
+                ctx.Require(found >= 0, $"No flat {biome}.");
+                PlanetTile site = new(found);
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+                SettleUtility.AddNewHome(site, Faction.OfPlayer);
+                Map map = GetOrGenerateMapUtility.GetOrGenerateMap(site, new IntVec3(250, 1, 250), null);
+                Current.Game.CurrentMap = map;
+                Find.TickManager.DoSingleTick();
+                await ctx.WaitUntil(() => AtmosphereColonies.Controls(map, out _), 20f);
+                ctx.Require(AtmosphereColonies.Controls(map, out var source), "No live weather here.");
+                int hour = await Afternoon(ctx, map, source!);
+                Log.Message($"[4D-1] {biome} at {site}, {Find.WorldGrid.LongLatOf(site)}, hour {hour}, {map.mapTemperature.OutdoorTemp:F1} C, glow {map.skyManager.CurSkyGlow:F2}.");
+                foreach (var (look, weather, name) in new[] { (CloudLook.Patches, "Clear", "cumulus"), (CloudLook.Patterned, "Clear", "stratocumulus"),
+                    (CloudLook.Rain, "Rain", "nimbostratus"), (CloudLook.Storm, "Clear", "cumulonimbus"), (CloudLook.Storm, "RainyThunderstorm", "cumulonimbus-rain"), (CloudLook.Clear, "Clear", "clear") })
+                {
+                    CloudShadows.Test = CloudShade.Of(look);
+                    map.weatherManager.curWeather = map.weatherManager.lastWeather = DefDatabase<WeatherDef>.GetNamed(weather);
+                    map.weatherManager.ResetSkyTargetLerpCache();
+                    await Look(ctx, map.Center, 60f);
+                    await Shoot(ctx, $"{biome}-{name}.png");
+                }
+            }
+        }
+        finally
+        {
+            CloudShadows.Test = null;
+            Find.UIRoot.screenshotMode.Active = false;
+        }
+    }
+
+    [Then("the six cloud looks are captured", TimeoutSeconds = 120)]
+    public static async Task Looks(PickleContext ctx)
+    {
+        Map map = Find.CurrentMap;
+        ctx.Require(AtmosphereColonies.Controls(map, out var source), "The new weather does not control this map.");
+        Build(ctx, map);
+        int hour = await Afternoon(ctx, map, source!);
         float glow = map.skyManager.CurSkyGlow;
         WeatherMoment now = source!.At(GenTicks.TicksAbs);
         Log.Message($"[4D-1] Hour {hour}, wind {now.WindMs:F1} m/s from {now.WindFrom:F0}, glow {glow:F2}.");
