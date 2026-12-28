@@ -116,7 +116,7 @@ internal static class AtmospherePatches
             return;
         }
         SkyChange sky = source.SkyAt(GenTicks.TicksAbs);
-        CloudShadows.Light(sky.Even, sky.Flat, clear, ref __result);
+        CloudShadows.Light(CloudShadows.Under(map, sky.Even), sky.Flat, clear, ref __result);
     }
 
     private static void DrawShadows(WeatherManager __instance)

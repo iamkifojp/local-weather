@@ -105,11 +105,7 @@ internal static class AtmosphereAuthority
             return true;
         }
 
-        WeatherMoment now = source.HourAt(GenTicks.TicksAbs);
-        float outdoorTemp = map.mapTemperature.OutdoorTemp;
-        FallingKind falling = source is TrialReplay ? now.Falling : WeatherTransitions.ResolveFalling(now.Falling, outdoorTemp);
-        StormWeather stage = WeatherTransitions.ResolveStage(falling, now.Mm, now.InTyphoon, GenDate.DaysPassedSinceSettle < 8);
-        WeatherDef? planned = KnownWeather.ForStage(stage);
+        WeatherDef? planned = KnownWeather.ForStage(LiveStorms.At(map, source, GenTicks.TicksAbs).Weather);
         if (planned == null)
         {
             Set(map, AuthorityMode.Yielding, AuthorityReason.MissingWeatherDef, null, null);

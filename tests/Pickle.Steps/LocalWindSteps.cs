@@ -73,7 +73,7 @@ public static class LocalWindSteps
         static bool Low(Tile t) => !t.WaterCovered && t.hilliness is Hilliness.Flat or Hilliness.SmallHills;
     }
 
-    private static async Task Found(PickleContext ctx, int tile)
+    internal static async Task Found(PickleContext ctx, int tile)
     {
         PlanetTile at = new(tile);
         SettleUtility.AddNewHome(at, Faction.OfPlayer);

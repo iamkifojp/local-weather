@@ -280,11 +280,45 @@ The game moves its rain at 14 degrees, but the streaks in its picture lean 9.5. 
 
 **Checks:** `Climate.Tests` 13,820 passed, 0 failed. `pickle-870x3uym` passed 1/1 with 0 logged errors (`falling-wind.feature`), windowed. Drawing takes 0.0004 ms. Five launches: `pickle-p2fgcz6k` and `pickle-s9y7s9u9` failed on mistakes in the test, `pickle-4ite3wbd` ran an old test build, and `pickle-w7z3bu90` passed but showed the 4.5 degree mismatch, since fixed.
 
+## 4D-3b results · 1.1's storm looks · 29 December 2026
+
+The owner asked whether 1.1's rain, thunderstorm, dust, dry lightning and snow looks are used here. **None were.** The new weather only asked for clear, rain, light snow or heavy snow, and it switched 1.1's looks off. No later step had thunder in it. All of them are now connected. Awaiting the owner's view.
+
+One rule, [`StormLooks`](../../src/Climate/StormLooks.cs), picks both the game's weather and the look. The amount and hours of rain and snow are unchanged. Hours a year are for the ten saved places (a year has 1,440 hours).
+
+| Look | When | Hours a year |
+|---|---|---|
+| Thunderstorm | Rain of 8 mm/h or more from a tall heaped cloud | Beijing twin 7, interior 24, tropics about 100 |
+| Squall | The same with a region wind of 5 m/s or more | Island 11 |
+| Monsoon | 4 mm/h or more where the monsoon is strong | 166 to 264 at two monsoon places |
+| Coastal rain | Rain from layered cloud near the sea, 25 degrees or more from the equator | Coast 480 |
+| Typhoon | Rain inside a typhoon. Lightning from 17 m/s | Coast 13 |
+| Light and heavy snow | Heavy from 2 mm/h (was 6) | 18 to 201 |
+| Whiteout | Heavy snow with 6 m/s or more on the ground | Coast 19, slopes 1 to 3 |
+| Dust storm | Dry place, 10 C or more, 6 to 11 m/s on the ground. The drier, the less wind | Desert 9 |
+| Dry lightning | Dry place, 15 C or more, a tower that does not rain | Desert 19 |
+
+- **Cloud and thunder agree.** Outside typhoons, lightning needs a cumulonimbus. Its limit fell from 12 to 8 mm/h, because the Beijing twin had under one such hour a year. A dry tower also counts.
+- **Fades.** Looks blend over the hour around each change. They go when the game takes the weather over or rain is banned.
+- **Wind.** Extra rain and snow lean like the rest. Dust and storm cloud blow with the wind.
+- **Snow.** The game's flakes are too small to see at normal zoom, so ours are drawn 1.6 to 2.2 times as large, and heavy snow has one more layer. 1.1 itself is unchanged.
+- **Object shadows.** 1.1's dark shadow tint gave hard shadows under thick cloud, so the new weather leaves it out.
+- **New colonies** get no lightning or heavy snow for 8 days, as before. A typhoon's snow stays heavy. Sandstorms need Odyssey.
+- **Settings.** 1.1's checkboxes for storm colours, dimming and heavier thunder rain apply.
+
+**Effects on play, to balance in 4F:** lightning can start fires. Sandstorms and thunderstorms slow walking to 80% and raise the wind. Heavy snow slows walking to 80% and settles faster. Storm dimming lowers light for crops and solar panels, as in 1.1.
+
+**Checks:** `Climate.Tests` 13,820 passed, 0 failed, with new checks of every situation and every fade. `pickle-u8egaauh` passed 1/1 with 0 logged errors (`storm-looks.feature`), windowed, nine looks on real hours, at most 0.0011 ms added a frame. `atmosphere-authority` (`pickle-3o9h4xkr`) and `falling-wind` (`pickle-phmrlndc`) still pass. Six launches: `pickle-_gnp46y6`, `pickle-y_id7ixt` and `pickle-cfg2l1ks` failed because the test looked for hours those colonies did not have, or snow above 1 C.
+
+**Not tested in the game:** squalls, the extreme desert's orange sandstorm, looks at night, fades over a real change of weather, the player's checkboxes one at a time. Not used: the game's blizzard, torrential rain and foggy rain.
+
+**Memory** ranged from 98.6 to 112.6 MiB, the most since the first 4A runs. The looks are not part of what that figure measures when the box is ticked, but it stays on watch.
+
 ## Owner decisions
 
 1. **The cloud list and its shadows.** Approve the ten types, the six looks and the low-tech names, or change them.
 2. **Clouds on the world map.** The [27 December idea](../../IMPLEMENTATION_PLAN.md) was pencilled in for 4D. **Recommended: move it to 5D**, where the world map gets its storms and forecasts. It needs cloud for the whole planet, which has not been timed, and whether colonies may see distant cloud is still open. The alternative is a fifth step here, starting with a cost measurement.
-3. **Blowing dust.** The 4B plan left drifting dust to 4D. **Recommended: leave it out for now**, because the new weather has no dust yet.
+3. **Blowing dust.** *Reversed on 29 December 2026: dust storms are back, see 4D-3b.* The 4B plan left drifting dust to 4D. **Recommended: leave it out for now**, because the new weather has no dust yet.
 
 ## Risks
 

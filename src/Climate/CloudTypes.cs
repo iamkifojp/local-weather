@@ -17,6 +17,10 @@ internal enum CloudType : byte
 internal static class CloudTypes
 {
     // Seen from the ground, less than this is not worth a name.
+    /// <summary>A shower this heavy from a tall cloud is a thunderstorm.</summary>
+    internal const float StormMm = 8f;
+    // A tower this tall is about to rain, or its rain dries up on the way down.
+    private const float DryTower = .38f;
     private const float Trace = .06f, Streaks = .12f, Sheet = .35f;
 
     /// <summary>The low cloud, or thick rain cloud, or Clear. Rain and snow always have one.</summary>
@@ -25,9 +29,11 @@ internal static class CloudTypes
         bool heaps = m.Heaped >= .5f;
         if (m.Falling != FallingKind.None)
             return m.InTyphoon || !heaps ? CloudType.Nimbostratus :
-                m.Falling == FallingKind.Rain && m.Depth >= .9f && m.Mm >= 12f ? CloudType.Cumulonimbus : CloudType.Cumulus;
+                m.Falling == FallingKind.Rain && m.Depth >= .9f && m.Mm >= StormMm ? CloudType.Cumulonimbus : CloudType.Cumulus;
         if (m.Low < Trace)
             return CloudType.Clear;
+        if (heaps && m.Depth >= DryTower)
+            return CloudType.Cumulonimbus;
         return heaps ? CloudType.Cumulus : m.Low >= .7f && m.WindMs < 5f ? CloudType.Stratus : CloudType.Stratocumulus;
     }
 

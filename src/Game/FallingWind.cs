@@ -7,6 +7,13 @@ using Verse;
 
 namespace PlanetsmithLocalWeather;
 
+/// <summary>A layer of storm rain or snow drawn over the game's own.</summary>
+internal interface IFallingLayer
+{
+    /// <summary>The way it moves by itself.</summary>
+    Vector2 Falls { get; }
+}
+
 /// <summary>
 /// Turns the game's rain and snow to the wind on the ground at the colony on screen. The whole sheet is turned, so the streaks
 /// and their movement always agree. Only draws, and gives the game's own look back when the game has the weather.
@@ -19,12 +26,12 @@ internal static class FallingWind
 
     private static readonly int RenderLayer = LayerMask.NameToLayer("GravshipExclude");
     private static int lastMap = -1, lastFrame = -1;
-    private static float rain, snow, rainSpeed = 1f, snowSpeed = 1f, share;
+    private static float rain, snow, rainSpeed = 1f, snowSpeed = 1f, share, drift = 270f;
 
     /// <summary>What was last drawn, for tests: degrees from straight down, positive to the east, and the share that is ours.</summary>
     internal static (float Rain, float Snow, float Share) Shown => (rain, snow, share);
 
-    private static bool Ours(object overlay) => overlay.GetType() is var type &&
+    private static bool Ours(object overlay) => overlay is IFallingLayer || overlay.GetType() is var type &&
         (type == typeof(WeatherOverlay_Rain) || type == typeof(WeatherOverlay_SnowGentle) || type == typeof(WeatherOverlay_SnowHard));
 
     private static void Follow(Map map, WeatherSource source)
@@ -40,6 +47,9 @@ internal static class FallingWind
         else
             (rain, snow, share) = (Mathf.MoveTowards(rain, r, DegreesPerFrame), Mathf.MoveTowards(snow, s, DegreesPerFrame),
                 Mathf.MoveTowards(share, wanted, ReturnPerFrame));
+        // Storm cloud follows the region's wind and dust the wind on the ground. Over a colony they are near enough the same.
+        if (float.IsFinite(now.LocalFrom))
+            drift = map.uniqueID != lastMap ? now.LocalFrom : Mathf.MoveTowardsAngle(drift, now.LocalFrom, DegreesPerFrame);
         (rainSpeed, snowSpeed, lastMap, lastFrame) = (rs, ss, map.uniqueID, Time.frameCount);
     }
 
@@ -51,13 +61,39 @@ internal static class FallingWind
         Follow(map, source);
         if (share <= 0f)
             return true;
-        // The picture leans by itself, and flakes have no lean but the way the game moves them.
-        float turn = share * (overlay is WeatherOverlay_Rain ? rain - Streaks : snow - Mathf.Atan2(falls.x, -falls.y) * Mathf.Rad2Deg);
         Graphics.DrawMesh(MeshPool.wholeMapPlane, map.Center.ToVector3Shifted().WithY(AltitudeLayer.Weather.AltitudeFor()),
-            Quaternion.AngleAxis(-turn, Vector3.up), overlay.worldOverlayMat, RenderLayer);
+            Turned(overlay, falls), overlay.worldOverlayMat, RenderLayer);
         if (overlay.screenOverlayMat != null)
             SkyOverlay.DrawScreenOverlay(overlay.screenOverlayMat, RenderLayer);
         return false;
+    }
+
+    // The picture leans by itself, and flakes have no lean but the way the game moves them.
+    private static Quaternion Turned(WeatherOverlayDualPanner overlay, Vector2 falls) => Quaternion.AngleAxis(
+        -share * (overlay is WeatherOverlay_Rain ? rain - Streaks : snow - Mathf.Atan2(falls.x, -falls.y) * Mathf.Rad2Deg), Vector3.up);
+
+    /// <summary>Draws a storm's extra rain or snow, leaning like the rest.</summary>
+    internal static void DrawLayer<T>(T overlay, Map map, float altitude) where T : WeatherOverlayDualPanner, IFallingLayer
+    {
+        Quaternion turn = Quaternion.identity;
+        if (AtmosphereColonies.Controls(map, out WeatherSource? source))
+        {
+            Follow(map, source);
+            turn = Turned(overlay, overlay.Falls);
+        }
+        Graphics.DrawMesh(MeshPool.wholeMapPlane, map.Center.ToVector3Shifted().WithY(altitude), turn, overlay.worldOverlayMat, 0);
+    }
+
+    /// <summary>Draws storm cloud or dust, blowing with the wind. <paramref name="moves"/> is the way it goes by itself.</summary>
+    internal static void DrawDrift(Material sheet, Map map, float altitude, Vector2 moves)
+    {
+        Quaternion turn = Quaternion.identity;
+        if (AtmosphereColonies.Controls(map, out WeatherSource? source))
+        {
+            Follow(map, source);
+            turn = Quaternion.AngleAxis(drift + 180f - Mathf.Atan2(moves.x, moves.y) * Mathf.Rad2Deg, Vector3.up);
+        }
+        Graphics.DrawMesh(MeshPool.wholeMapPlane, map.Center.ToVector3Shifted().WithY(altitude), turn, sheet, 0);
     }
 
     /// <summary>

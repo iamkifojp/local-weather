@@ -15,7 +15,7 @@ namespace PlanetsmithLocalWeather.Tests;
 public static class FallingWindSteps
 {
     /// <summary>The overlays only move while the game runs, so each tick is run at normal speed.</summary>
-    private static void Tick(int count)
+    internal static void Tick(int count)
     {
         for (int i = 0; i < count; i++)
         {
@@ -23,6 +23,24 @@ public static class FallingWindSteps
             Find.TickManager.DoSingleTick();
             Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
         }
+    }
+
+    /// <summary>The most open ground, or the view is all rock.</summary>
+    internal static IntVec3 Open(Map map)
+    {
+        IntVec3 open = map.Center;
+        int most = -1;
+        foreach (IntVec3 c in map.AllCells)
+            if (c.x % 6 == 0 && c.z % 6 == 0 && CellRect.CenteredOn(c, 90, 50) is var view && view.InBounds(map))
+            {
+                int seen = 0;
+                foreach (IntVec3 v in view)
+                    if ((v.x + v.z) % 3 == 0 && !v.Roofed(map) && !v.Fogged(map) && !v.GetTerrain(map).IsWater)
+                        seen++;
+                if (seen > most)
+                    (open, most) = (c, seen);
+            }
+        return open;
     }
 
     [Then("rain and snow lean with the local wind", TimeoutSeconds = 240)]
@@ -54,19 +72,7 @@ public static class FallingWindSteps
             Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
             Find.UIRoot.screenshotMode.Active = true;
             Find.Selector.ClearSelection();
-            // The most open ground near the middle, or the view is all rock.
-            IntVec3 open = map.Center;
-            int most = -1;
-            foreach (IntVec3 c in map.AllCells)
-                if (c.x % 6 == 0 && c.z % 6 == 0 && CellRect.CenteredOn(c, 90, 50) is var view && view.InBounds(map))
-                {
-                    int seen = 0;
-                    foreach (IntVec3 v in view)
-                        if ((v.x + v.z) % 3 == 0 && !v.Roofed(map) && !v.Fogged(map))
-                            seen++;
-                    if (seen > most)
-                        (open, most) = (c, seen);
-                }
+            IntVec3 open = Open(map);
             foreach (var (name, hour, snow) in new[]
             {
                 ("rain-west", Best(FallingKind.Rain, m => m.InTyphoon ? -99f : East(m)), false), ("rain-calm", Best(FallingKind.Rain, m => -m.LocalMs), false),

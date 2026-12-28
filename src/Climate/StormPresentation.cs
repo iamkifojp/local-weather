@@ -14,7 +14,7 @@ internal readonly record struct SkyTint(Rgb Sky, Rgb Shadow, Rgb Overlay, float 
 internal readonly record struct StormVisualSample(
     SkyTint Tint, float GlowMultiplier, float OverlayDensityBoost, float AudioVolumeBoost,
     float MistAlpha = 0f, Rgb MistColor = default,
-    int ExtraSnowLayers = 0, int ExtraRainLayers = 0, int MistPasses = 0,
+    float ExtraSnowLayers = 0f, float ExtraRainLayers = 0f, int MistPasses = 0,
     float MistSpeedScale = 1f, float LampShineIntensity = 1f, float LampShineSize = 1f,
     float ScreenVeilAlpha = 0f, Rgb ScreenVeilColor = default, bool SuppressVanillaOverlay = false,
     float DarkCloudAlpha = 0f, Rgb DarkCloudColor = default, float RainAlpha = 0f)
@@ -23,6 +23,38 @@ internal readonly record struct StormVisualSample(
         new SkyTint(new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), 1f, 0f),
         1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), 0, 0, 0, 1f, 1f, 1f, 0f, new Rgb(1f, 1f, 1f), false,
         0f, new Rgb(1f, 1f, 1f));
+
+    /// <summary>
+    /// One look on its way to another, for t from 0 to 1. Colours are weighted by how strong each look is, so a look fades from
+    /// and to nothing in its own colour. Unlike mists cannot be mixed, so one goes before the other comes.
+    /// </summary>
+    internal static StormVisualSample Mix(in StormVisualSample a, in StormVisualSample b, float t)
+    {
+        if (t <= 0f || a == b)
+            return a;
+        if (t >= 1f)
+            return b;
+        float To(float x, float y) => x + (y - x) * t;
+        // Share of b in a colour, where each side counts by its strength.
+        float By(float x, float y) => x * (1f - t) + y * t is > 0f and var all ? y * t / all : t;
+        static Rgb Blend(Rgb x, Rgb y, float s) => new(x.R + (y.R - x.R) * s, x.G + (y.G - x.G) * s, x.B + (y.B - x.B) * s);
+
+        float tint = By(a.Tint.BlendWeight, b.Tint.BlendWeight), veil = By(a.ScreenVeilAlpha, b.ScreenVeilAlpha), dark = By(a.DarkCloudAlpha, b.DarkCloudAlpha);
+        bool same = a.MistAlpha <= 0f || b.MistAlpha <= 0f ||
+            (a.MistPasses, a.MistSpeedScale, a.SuppressVanillaOverlay) == (b.MistPasses, b.MistSpeedScale, b.SuppressVanillaOverlay);
+        bool second = a.MistAlpha <= 0f || (b.MistAlpha > 0f && t >= .5f);
+        StormVisualSample mist = second ? b : a;
+        return new(
+            new(Blend(a.Tint.Sky, b.Tint.Sky, tint), Blend(a.Tint.Shadow, b.Tint.Shadow, tint), Blend(a.Tint.Overlay, b.Tint.Overlay, tint),
+                To(a.Tint.Saturation, b.Tint.Saturation), To(a.Tint.BlendWeight, b.Tint.BlendWeight)),
+            To(a.GlowMultiplier, b.GlowMultiplier), To(a.OverlayDensityBoost, b.OverlayDensityBoost), To(a.AudioVolumeBoost, b.AudioVolumeBoost),
+            same ? To(a.MistAlpha, b.MistAlpha) : second ? b.MistAlpha * (2f * t - 1f) : a.MistAlpha * (1f - 2f * t),
+            same ? Blend(a.MistColor, b.MistColor, By(a.MistAlpha, b.MistAlpha)) : mist.MistColor,
+            To(a.ExtraSnowLayers, b.ExtraSnowLayers), To(a.ExtraRainLayers, b.ExtraRainLayers), mist.MistPasses, mist.MistSpeedScale,
+            To(a.LampShineIntensity, b.LampShineIntensity), To(a.LampShineSize, b.LampShineSize),
+            To(a.ScreenVeilAlpha, b.ScreenVeilAlpha), Blend(a.ScreenVeilColor, b.ScreenVeilColor, veil), mist.SuppressVanillaOverlay,
+            To(a.DarkCloudAlpha, b.DarkCloudAlpha), Blend(a.DarkCloudColor, b.DarkCloudColor, dark), To(a.RainAlpha, b.RainAlpha));
+    }
 }
 
 /// <summary>

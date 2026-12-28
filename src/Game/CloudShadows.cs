@@ -98,7 +98,7 @@ internal static class CloudShadows
         Lay(map, (sky.Arriving ? sky.From : sky.To).Shade, day * (sky.Arriving ? 1f - sky.Lit : sky.Lit), 0);
         Lay(map, storm, day, 1, sky);
         float clear = Clearness(map.weatherManager);
-        float gloom = 1f - Falling(storm.Even, clear) / Falling(sky.Even, clear);
+        float gloom = 1f - Falling(Under(map, storm.Even), clear) / Falling(Under(map, sky.Even), clear);
         if (gloom > .005f)
         {
             edgeSheet!.color = new Color(0f, 0f, 0f, gloom * day);
@@ -198,6 +198,10 @@ internal static class CloudShadows
 
     /// <summary>The light our colours leave. The game's rain and snow skies are already grey.</summary>
     private static float Falling(float even, float clear) => Mathf.Lerp(Mathf.Min(1f, even / .8f), even, clear);
+
+    /// <summary>A storm's own colours already darken the sky, so the cloud's evenness gives way to them.</summary>
+    internal static float Under(Map map, float even) =>
+        Mathf.Lerp(even, 1f, StormPresentationState.CurrentVisual(map).Tint.BlendWeight / .85f);
 
     /// <summary>Changes the sky's colours. Glow stays the game's.</summary>
     internal static void Light(float even, float flat, bool clear, ref SkyTarget sky)

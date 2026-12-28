@@ -10,7 +10,7 @@ namespace PlanetsmithLocalWeather;
 /// </summary>
 internal static class WeatherTransitions
 {
-    internal const float FreezeCelsius = 1f, HeavySnowMm = 6f;
+    internal const float FreezeCelsius = 1f, HeavySnowMm = 2f;
     internal const int TransitionTicks = 4000;
 
     /// <summary>

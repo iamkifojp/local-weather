@@ -2639,3 +2639,8 @@ For the final version. The trial build stays as it is for T3.
 **4D-3 built / awaiting the look / 29 December 2026 / Claude Code**
 - Rain and snow slant with `LocalMs` and `LocalFrom`. [Results](docs/atmosphere/4d-clouds-shadows.md#4d-3-results--29-december-2026): `Climate.Tests` 13,820 passed, `pickle-870x3uym` passed 1/1, five launches.
 - **Next:** the owner judges the look, then 4D-4, the final two-colony scenario. It should include rain at both colonies, a sunshower, a front, night, dusk, and saving and reloading. Local `main`, unpushed.
+
+**4D-3b built / awaiting the look / 29 December 2026 / Claude Code**
+- The owner asked whether 1.1's storm looks are used. None were, and thunder was in no later step. All are connected through `StormLooks`. [Results](docs/atmosphere/4d-clouds-shadows.md#4d-3b-results--11s-storm-looks--29-december-2026): `Climate.Tests` 13,820 passed, `pickle-u8egaauh` passed 1/1, six launches.
+- Owner decision reversed: dust storms are in. 4F must balance lightning fires, storm wind on turbines, dimming and heavier snow.
+- **Next:** the owner judges the looks, then 4D-4, with a real change from one storm look to another added. Memory on watch (up to 112.6 MiB). Local `main`, unpushed.

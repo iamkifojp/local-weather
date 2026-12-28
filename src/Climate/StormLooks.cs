@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>What a storm needs to know about a place. See <see cref="AtmospherePlace"/>.</summary>
+internal readonly record struct StormPlace(float Dampness, float Inland, float Monsoon, float Latitude)
+{
+    internal static readonly StormPlace Usual = new(1f, .5f, 0f, 45f);
+}
+
+/// <summary>One hour's weather for the game and the 1.1 look that goes with it.</summary>
+/// <param name="Type">The look, or Settled for none.</param>
+/// <param name="Level">How much of the look to show, from 0 to 1.</param>
+internal readonly record struct StormLook(StormType Type, StormWeather Weather, float Strength, float Level)
+{
+    internal static StormLook None(StormWeather weather) => new(StormType.Settled, weather, 0f, 0f);
+}
+
+/// <summary>
+/// Matches each hour of the new weather to one of 1.1's storms. It never changes how much rain or snow there is, or when.
+/// Lightning only comes from a cumulonimbus or a typhoon's core, so the sky and the thunder always agree.
+/// </summary>
+internal static class StormLooks
+{
+    internal const float WhiteoutMs = 6f, SquallMs = 5f, DustC = 10f, DryLightningC = 15f, MonsoonPlace = .5f, MonsoonMm = 4f;
+    // Below this the ground is too dry to hold its dust, and showers can dry up before they land.
+    internal const float DryPlace = .65f;
+
+    /// <param name="falling">Rain or snow after the colony's own temperature has decided.</param>
+    /// <param name="early">A new colony's first days, which 1.1 also spares from lightning and heavy snow.</param>
+    /// <param name="sand">Whether the game has sandstorms.</param>
+    internal static StormLook Of(in WeatherMoment m, FallingKind falling, in StormPlace place, float celsius, bool early, bool sand)
+    {
+        StormWeather weather = WeatherTransitions.ResolveStage(falling, m.Mm, m.InTyphoon, early);
+        switch (falling)
+        {
+            case FallingKind.Snow:
+                bool heavy = weather == StormWeather.SnowHard;
+                return heavy && m.LocalMs >= WhiteoutMs
+                    ? new(StormType.InlandSnow, weather, Part(m.Mm, 2f, 6f), .7f + .3f * Part(m.LocalMs, WhiteoutMs, 12f))
+                    : new(StormType.CoastalSnow, weather, Part(m.Mm, 0f, 6f), heavy ? 1f : .35f + .5f * Part(m.Mm, 0f, WeatherTransitions.HeavySnowMm));
+            case FallingKind.Rain when m.InTyphoon:
+                float force = Math.Max(Part(m.LocalMs, 5f, 25f), Part(m.Mm, 0f, 20f));
+                return new(StormType.Typhoon, !early && m.LocalMs >= 17f ? StormWeather.RainyThunderstorm : weather, force, .4f + .6f * force);
+            case FallingKind.Rain when CloudTypes.Low(m) == CloudType.Cumulonimbus:
+                return new(m.WindMs >= SquallMs ? StormType.Squall : StormType.Thunder, early ? weather : StormWeather.RainyThunderstorm,
+                    Part(m.Mm, CloudTypes.StormMm, 24f), .8f + .2f * Part(m.Mm, CloudTypes.StormMm, 16f));
+            case FallingKind.Rain when place.Monsoon >= MonsoonPlace && m.Mm >= MonsoonMm:
+                return new(StormType.Monsoon, weather, Part(m.Mm, MonsoonMm, 24f), .6f + .4f * Part(m.Mm, MonsoonMm, 12f));
+            case FallingKind.Rain when place.Inland <= .15f && Math.Abs(place.Latitude) >= 25f && m.Heaped < .5f:
+                return new(StormType.Marine, weather, Part(m.Mm, 0f, 8f), .5f + .5f * Part(m.Mm, 0f, 4f));
+            case FallingKind.Rain:
+                return StormLook.None(weather);
+        }
+        if (place.Dampness >= DryPlace)
+            return StormLook.None(weather);
+        // The drier the place, the less wind it takes to raise dust.
+        float raises = 6f + 5f * Part(place.Dampness, .2f, DryPlace);
+        if (sand && celsius >= DustC && m.LocalMs >= raises)
+            return new(StormType.Dust, StormWeather.Sandstorm, Part(m.LocalMs, raises, raises + 6f), .75f + .25f * Part(m.LocalMs, raises, raises + 3f));
+        if (!early && celsius >= DryLightningC && CloudTypes.Low(m) == CloudType.Cumulonimbus)
+            return new(StormType.DryLightning, StormWeather.DryThunderstorm, .5f, .9f);
+        return StormLook.None(weather);
+    }
+
+    private static float Part(float x, float from, float to) => Math.Clamp((x - from) / (to - from), 0f, 1f);
+}

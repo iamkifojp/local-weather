@@ -44,10 +44,28 @@ internal static class StormSkyPatch
         }
     }
 
-    private sealed class OffsetSnowOverlay : WeatherOverlay_SnowHard
+    private sealed class OffsetSnowOverlay : WeatherOverlay_SnowHard, IFallingLayer
     {
+        public Vector2 Falls { get; }
+
+        private Vector2 usual, usual2;
+        private float size = 1f;
+
+        /// <summary>Draws the flakes this many times as large. Their speed over the ground stays the same.</summary>
+        internal void Flakes(float times)
+        {
+            if (worldOverlayMat == null || times == size)
+                return;
+            if (size == 1f)
+                (usual, usual2) = (worldOverlayMat.GetTextureScale("_MainTex"), worldOverlayMat.GetTextureScale("_MainTex2"));
+            size = times;
+            worldOverlayMat.SetTextureScale("_MainTex", usual / times);
+            worldOverlayMat.SetTextureScale("_MainTex2", usual2 / times);
+        }
+
         internal OffsetSnowOverlay(float speedScale, Vector2 dir1, Vector2 dir2, float tileScale = 1f, Vector2 initOffset = default)
         {
+            Falls = dir1.normalized + dir2.normalized;
             worldOverlayPanSpeed1 *= speedScale;
             worldOverlayPanSpeed2 *= speedScale;
             worldPanDir1 = dir1.normalized;
@@ -56,10 +74,13 @@ internal static class StormSkyPatch
         }
     }
 
-    private sealed class OffsetRainOverlay : WeatherOverlay_Rain
+    private sealed class OffsetRainOverlay : WeatherOverlay_Rain, IFallingLayer
     {
+        public Vector2 Falls { get; }
+
         internal OffsetRainOverlay(float speedScale, Vector2 dir1, Vector2 dir2, float tileScale = 1f, Vector2 initOffset = default)
         {
+            Falls = dir1.normalized + dir2.normalized;
             worldOverlayPanSpeed1 *= speedScale;
             worldOverlayPanSpeed2 *= speedScale;
             worldPanDir1 = dir1.normalized;
@@ -119,9 +140,12 @@ internal static class StormSkyPatch
                 panner0.Tick();
                 panner1.Tick();
             }
-            SkyOverlay.DrawWorldOverlay(map, material, altitude);
+            FallingWind.DrawDrift(material, map, altitude, EastSouthEast);
         }
     }
+
+    // The way 1.1's cloud and dust pictures move by themselves. The new weather turns them to the wind.
+    private static readonly Vector2 WestSouthWest = new(-1f, -.1f), EastSouthEast = new(1f, -.2f);
 
     private static OffsetFogOverlay? mistOverlay1;
     private static OffsetFogOverlay? mistOverlay2;
@@ -189,7 +213,8 @@ internal static class StormSkyPatch
         {
             if (map is not { Disposed: false } || map.IsPocketMap ||
                 (map.Biome != null && map.Biome.disableSkyLighting) ||
-                !ReferenceEquals(__instance, map.weatherManager.curWeather.Worker))
+                // The new weather's looks fade by themselves, so they go on the outgoing sky too.
+                (!ReferenceEquals(__instance, map.weatherManager.curWeather.Worker) && !AtmosphereColonies.Controls(map, out _)))
                 return;
 
             StormVisualSample sample = StormPresentationState.CurrentVisual(map);
@@ -198,7 +223,9 @@ internal static class StormSkyPatch
                 SkyTint tint = sample.Tint;
                 float w = tint.BlendWeight;
                 __result.colors.sky = BlendRgb(__result.colors.sky, tint.Sky, w);
-                __result.colors.shadow = BlendRgb(__result.colors.shadow, tint.Shadow, w);
+                // Dark here means hard shadows beside trees and walls. The new weather knows its clouds, and thick cloud leaves almost none.
+                if (!AtmosphereColonies.Controls(map, out _))
+                    __result.colors.shadow = BlendRgb(__result.colors.shadow, tint.Shadow, w);
                 __result.colors.overlay = BlendRgb(__result.colors.overlay, tint.Overlay, w);
                 __result.colors.saturation *= tint.Saturation;
                 __result.lightsourceShineIntensity *= sample.LampShineIntensity;
@@ -259,6 +286,9 @@ internal static class StormSkyPatch
             if (map is not { Disposed: false } || map.IsPocketMap ||
                 !(StormPresentationState.VisualIntensity > 0f))
                 return true;
+            // Every sandstorm of the new weather is ours, also while it fades.
+            if (AtmosphereColonies.Controls(map, out _))
+                return AtmosphereAuthority.IsYielding(map);
             // Include the first tick (zero envelope) and the outgoing worker's entire fade.
             if (ScheduledWeather.IsOutgoingDust(map))
                 return false;
@@ -333,7 +363,7 @@ internal static class StormSkyPatch
                 cloudShadowOverlay ??= new OffsetFogOverlay(8f, new Vector2(-0.95f, -0.30f), new Vector2(-0.75f, 0.45f), 0.65f, new Vector2(0.37f, 0.61f));
                 if (shouldTick) cloudShadowOverlay.TickOverlay(___map, sample.DarkCloudAlpha);
                 cloudShadowOverlay.SetOverlayColor(darkCol);
-                SkyOverlay.DrawWorldOverlay(___map, cloudShadowOverlay.worldOverlayMat, baseAlt - 0.008f);
+                FallingWind.DrawDrift(cloudShadowOverlay.worldOverlayMat, ___map, baseAlt - 0.008f, WestSouthWest);
             }
 
             if (!usedOdysseySandClouds && sample.MistPasses > 0 && sample.MistAlpha > 0f)
@@ -344,19 +374,19 @@ internal static class StormSkyPatch
                     cloudShadowOverlay ??= new OffsetFogOverlay(8f, new Vector2(-0.95f, -0.30f), new Vector2(-0.75f, 0.45f), 0.65f, new Vector2(0.37f, 0.61f));
                     if (shouldTick) cloudShadowOverlay.TickOverlay(___map, sample.MistAlpha);
                     cloudShadowOverlay.SetOverlayColor(mistCol);
-                    SkyOverlay.DrawWorldOverlay(___map, cloudShadowOverlay.worldOverlayMat, baseAlt);
+                    FallingWind.DrawDrift(cloudShadowOverlay.worldOverlayMat, ___map, baseAlt, WestSouthWest);
                 }
                 else if (sample.MistSpeedScale >= 2.5f && sample.MistPasses >= 2)
                 {
                     dustSmoke1 ??= new OffsetFogOverlay(10f, new Vector2(-1f, -0.22f), new Vector2(-0.90f, 0.18f), 0.85f, new Vector2(0.13f, 0.29f));
                     if (shouldTick) dustSmoke1.TickOverlay(___map, sample.MistAlpha);
                     dustSmoke1.SetOverlayColor(mistCol);
-                    SkyOverlay.DrawWorldOverlay(___map, dustSmoke1.worldOverlayMat, baseAlt);
+                    FallingWind.DrawDrift(dustSmoke1.worldOverlayMat, ___map, baseAlt, WestSouthWest);
 
                     dustSmoke2 ??= new OffsetFogOverlay(15f, new Vector2(-0.95f, 0.14f), new Vector2(-1f, -0.35f), 1.30f, new Vector2(0.67f, 0.43f));
                     if (shouldTick) dustSmoke2.TickOverlay(___map, sample.MistAlpha);
                     dustSmoke2.SetOverlayColor(mistCol);
-                    SkyOverlay.DrawWorldOverlay(___map, dustSmoke2.worldOverlayMat, baseAlt + 0.008f);
+                    FallingWind.DrawDrift(dustSmoke2.worldOverlayMat, ___map, baseAlt + 0.008f, WestSouthWest);
                 }
                 else
                 {
@@ -385,27 +415,32 @@ internal static class StormSkyPatch
 
             if (sample.ExtraSnowLayers > 0 && sample.Tint.BlendWeight > 0f)
             {
+                // The game's flakes are pinpricks at normal zoom. The new weather's snow should be seen.
+                bool live = AtmosphereColonies.Controls(___map, out _);
                 Color snowCol = new(sample.Tint.Overlay.R, sample.Tint.Overlay.G, sample.Tint.Overlay.B,
-                    Mathf.Clamp01(sample.Tint.BlendWeight * 1.4f));
+                    Mathf.Clamp01(sample.Tint.BlendWeight * (live ? 2.1f : 1.4f)));
                 snowOverlay1 ??= new OffsetSnowOverlay(1.30f, new Vector2(-0.68f, -1f), new Vector2(-0.32f, -1f), 0.88f, new Vector2(0.21f, 0.37f));
+                snowOverlay1.Flakes(live ? 2.2f : 1f);
                 if (shouldTick) snowOverlay1.TickOverlay(___map, 1f);
-                snowOverlay1.SetOverlayColor(snowCol);
-                SkyOverlay.DrawWorldOverlay(___map, snowOverlay1.worldOverlayMat, baseAlt + 0.024f);
+                snowOverlay1.SetOverlayColor(Layer(snowCol, sample.ExtraSnowLayers));
+                FallingWind.DrawLayer(snowOverlay1, ___map, baseAlt + 0.024f);
 
-                if (sample.ExtraSnowLayers >= 2)
+                if (sample.ExtraSnowLayers > 1f)
                 {
                     snowOverlay2 ??= new OffsetSnowOverlay(1.65f, new Vector2(-0.85f, -0.9f), new Vector2(-0.20f, -1f), 1.14f, new Vector2(0.63f, 0.19f));
+                    snowOverlay2.Flakes(live ? 1.8f : 1f);
                     if (shouldTick) snowOverlay2.TickOverlay(___map, 1f);
-                    snowOverlay2.SetOverlayColor(snowCol);
-                    SkyOverlay.DrawWorldOverlay(___map, snowOverlay2.worldOverlayMat, baseAlt + 0.028f);
+                    snowOverlay2.SetOverlayColor(Layer(snowCol, sample.ExtraSnowLayers - 1f));
+                    FallingWind.DrawLayer(snowOverlay2, ___map, baseAlt + 0.028f);
                 }
 
-                if (sample.ExtraSnowLayers >= 3)
+                if (sample.ExtraSnowLayers > 2f)
                 {
                     snowOverlay3 ??= new OffsetSnowOverlay(2.05f, new Vector2(-1f, -0.75f), new Vector2(-0.12f, -1f), 1.36f, new Vector2(0.41f, 0.73f));
+                    snowOverlay3.Flakes(live ? 1.6f : 1f);
                     if (shouldTick) snowOverlay3.TickOverlay(___map, 1f);
-                    snowOverlay3.SetOverlayColor(snowCol);
-                    SkyOverlay.DrawWorldOverlay(___map, snowOverlay3.worldOverlayMat, baseAlt + 0.032f);
+                    snowOverlay3.SetOverlayColor(Layer(snowCol, sample.ExtraSnowLayers - 2f));
+                    FallingWind.DrawLayer(snowOverlay3, ___map, baseAlt + 0.032f);
                 }
             }
 
@@ -414,15 +449,15 @@ internal static class StormSkyPatch
                 Color rainCol = new(sample.Tint.Overlay.R, sample.Tint.Overlay.G, sample.Tint.Overlay.B, sample.RainAlpha);
                 rainOverlay1 ??= new OffsetRainOverlay(1.32f, new Vector2(-0.34f, -1f), new Vector2(-0.18f, -1f), 0.90f, new Vector2(0.29f, 0.51f));
                 if (shouldTick) rainOverlay1.TickOverlay(___map, 1f);
-                rainOverlay1.SetOverlayColor(rainCol);
-                SkyOverlay.DrawWorldOverlay(___map, rainOverlay1.worldOverlayMat, baseAlt + 0.024f);
+                rainOverlay1.SetOverlayColor(Layer(rainCol, sample.ExtraRainLayers));
+                FallingWind.DrawLayer(rainOverlay1, ___map, baseAlt + 0.024f);
 
-                if (sample.ExtraRainLayers >= 2)
+                if (sample.ExtraRainLayers > 1f)
                 {
                     rainOverlay2 ??= new OffsetRainOverlay(1.70f, new Vector2(-0.48f, -1f), new Vector2(-0.12f, -1f), 1.18f, new Vector2(0.71f, 0.13f));
                     if (shouldTick) rainOverlay2.TickOverlay(___map, 1f);
-                    rainOverlay2.SetOverlayColor(rainCol);
-                    SkyOverlay.DrawWorldOverlay(___map, rainOverlay2.worldOverlayMat, baseAlt + 0.028f);
+                    rainOverlay2.SetOverlayColor(Layer(rainCol, sample.ExtraRainLayers - 1f));
+                    FallingWind.DrawLayer(rainOverlay2, ___map, baseAlt + 0.028f);
                 }
             }
         }
@@ -431,6 +466,9 @@ internal static class StormSkyPatch
             Disable(exception);
         }
     }
+
+    /// <summary>A layer that is only partly there while one look becomes another.</summary>
+    private static Color Layer(Color colour, float share) => new(colour.r, colour.g, colour.b, colour.a * Mathf.Clamp01(share));
 
     private static Color BlendRgb(Color original, Rgb target, float weight) =>
         new(

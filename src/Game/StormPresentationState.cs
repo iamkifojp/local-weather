@@ -99,7 +99,12 @@ internal static class StormPresentationState
 
     internal static StormVisualSample CurrentVisual(Map? map)
     {
-        if (!AnySkyTrialActive || !UnityData.IsInMainThread || !TryGetEffect(map, out var effect))
+        if (!AnySkyTrialActive || !UnityData.IsInMainThread)
+            return StormVisualSample.Neutral;
+        // A pinned effect still wins, so tests can compare looks.
+        if (EffectOverride == null && AtmosphereColonies.Active)
+            return AtmosphereColonies.Controls(map, out WeatherSource? source) ? LiveStorms.Sample(map!, source) : StormVisualSample.Neutral;
+        if (!TryGetEffect(map, out var effect))
             return StormVisualSample.Neutral;
 
         int now = GenTicks.TicksAbs;

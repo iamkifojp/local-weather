@@ -20,6 +20,9 @@ internal abstract class WeatherSource
 {
     internal const int TicksPerHour = 2500;
 
+    /// <summary>How dry, inland and monsoonal the colony's place is.</summary>
+    internal virtual StormPlace Place => StormPlace.Usual;
+
     /// <summary>Whether this hour is known. Never read one that is not.</summary>
     protected abstract bool Has(long hour);
     protected abstract WeatherMoment Get(long hour);

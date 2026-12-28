@@ -59,6 +59,7 @@ StormFloodChecks.Check();
 TornadoProfileChecks.Check();
 TemperatureRangeChecks.Check();
 WeatherTransitionsChecks.Check();
+StormLooksChecks.Check();
 CloudPatternChecks.Check();
 CloudTypeChecks.Check();
 Share();

@@ -37,6 +37,8 @@ internal static class LiveAtmosphere
 
         internal readonly PlanetTile Tile = tile;
 
+        internal override StormPlace Place { get; } = new((float)place.Dampness, (float)place.Inland, (float)place.Monsoon, (float)place.LatitudeDeg);
+
         protected override bool Has(long hour) => Find(hour) != null;
 
         protected override WeatherMoment Get(long hour) =>

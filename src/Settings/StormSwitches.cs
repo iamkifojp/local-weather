@@ -21,13 +21,16 @@ internal static class StormSwitches
     private static LocalWeatherSettings? Stormy =>
         Player is { RegionalStorms: true } settings && !AtmosphereColonies.Active ? settings : null;
 
+    // Storm looks also dress the new weather, which brings its own storms.
+    private static LocalWeatherSettings? Looks => AtmosphereColonies.Active ? Player : Stormy;
+
     internal static bool Storms(bool trial) => TestsDecide ? trial : Stormy != null;
     internal static bool Typhoons(bool trial) => TestsDecide ? trial : Stormy is { Typhoons: true };
     internal static bool Tornadoes(bool trial) => TestsDecide ? trial : Stormy is { Tornadoes: true };
     internal static bool Wind(bool trial) => TestsDecide ? trial : Stormy is { StormWind: true };
-    internal static bool Colours(bool trial) => TestsDecide ? trial : Stormy is { StormColours: true };
-    internal static bool Dimming(bool trial) => TestsDecide ? trial : Stormy is { StormDimming: true };
-    internal static bool HeavyRain(bool trial) => TestsDecide ? trial : Stormy is { HeavyThunderRain: true };
+    internal static bool Colours(bool trial) => TestsDecide ? trial : Looks is { StormColours: true };
+    internal static bool Dimming(bool trial) => TestsDecide ? trial : Looks is { StormDimming: true };
+    internal static bool HeavyRain(bool trial) => TestsDecide ? trial : Looks is { HeavyThunderRain: true };
     internal static bool StormFloods(bool trial) => TestsDecide ? trial : Stormy is { StormFloods: true };
 
     // These three work without storms.
