@@ -47,6 +47,8 @@ internal sealed class AtmosphereWinds
     internal WindDate[] Dates { get; }
     /// <summary>Water temperature in °C on each of <see cref="Days"/>. Only meaningful over water.</summary>
     internal double[][] SeaC { get; }
+    /// <summary>The part of <see cref="SeaC"/> that currents and drawn-up cold water add.</summary>
+    internal double[][] SeaChangeC { get; }
     /// <summary>How strongly the ground and air slow the wind, the same on every date.</summary>
     internal double[] SurfaceDrag => surfaceDrag;
     internal double[] LowerDrag => lowerDrag;
@@ -81,7 +83,7 @@ internal sealed class AtmosphereWinds
         double[] annual = AnnualMean(grid);
         WindDate[] first = Each(day => Broad(grid, Pressure(grid, day, annual), annual));
         // Currents carry warm and cold water about, and wind along a coast can draw up cold water.
-        double[][] change = SeaChange(first);
+        double[][] change = SeaChangeC = SeaChange(first);
         double[] average = Field((_, k) => (change[0][k] + change[1][k] + change[2][k] + change[3][k]) / 4);
         double[] adjusted = AnnualMean(Warmed(average));
         double[] exposure = OpenOcean();

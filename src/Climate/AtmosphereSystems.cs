@@ -276,7 +276,7 @@ internal sealed class AtmosphereSystems
     internal MovingSystem[] BornIn(int year) =>
         years.GetOrAdd(year, y => new(() => Make(y), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
 
-    internal void Forget(int year) => years.TryRemove(year, out _);
+    internal bool Forget(int year) => years.TryRemove(year, out _);
 
     private MovingSystem[] Make(int year)
     {

@@ -143,7 +143,8 @@ internal sealed class AtmosphereGrid
         return best >= 0 ? best : throw new ArgumentException("The world has no tiles.");
     }
 
-    private static double Belt(double lon, double lat, double[] north, double[] south)
+    /// <summary>Latitude measured from the bent storm track. Tracks hold one value per degree of longitude.</summary>
+    internal static double Belt(double lon, double lat, double[] north, double[] south)
     {
         double[] track = lat < 0 ? south : north;
         double at = Wrap(lon + 180), west = Math.Floor(at), part = at - west;

@@ -97,7 +97,7 @@ Only what the change needs, as the project rules require:
 
 ## Carried items
 
-1. C# version and speed of the new typhoon rules: 4A-3.
+1. C# version and speed of the new typhoon rules: 4A-3, **closed 28 December 2026**.
 2. Flood chances with narrower storms: 5C.
 
 Both were agreed by the owner on 28 December 2026.
@@ -139,7 +139,7 @@ python3 -B -m tools.atmosphere.export_4a winds
 
 ## 4A-2 results · 28 December 2026
 
-**The C# weather matches Python. One mark about working out a single year missed and waits for the owner.** No rule or number was changed. Nothing is connected to the game yet.
+**The C# weather matches Python. One mark about working out a single year missed. The owner accepted it on 28 December 2026.** No rule or number was changed. Nothing is connected to the game yet.
 
 Compared over three years at 52 places: the 27 locked sites on the development worlds, the Beijing twin and 24 Earth cities. The registered 14 are among them.
 
@@ -191,4 +191,52 @@ python3 -B -m tools.atmosphere.export_4a sites
 
 ```bash
 /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- everyday
+```
+
+## 4A-3 results · 28 December 2026
+
+**The C# typhoons match Python on every mark. Carried item 1 is closed.** No rule or number was changed. Nothing is connected to the game yet.
+
+| Twenty Earth years | Largest difference | Limit |
+|---|---|---|
+| Storms, lengths, meetings and ends | none, 1,354 of 1,354 storms | none |
+| Position | 0.0000001° | 0.001° |
+| Storm strength | 0.0000002 m/s | 0.01 m/s |
+| Typhoon rain by the hour, 33 places | 0.0000003 mm | 0.01 mm |
+| Wind by the hour, 33 places | 0.000001 m/s | 0.01 m/s |
+| Ordinary and typhoon rain together, 24 cities | 0.0000001 mm | 0.01 mm |
+
+- **Same answer every time:** one year at a time, all at once, an earlier year asked late, two threads and a fresh start give identical storms.
+- **Checkpoints:** the game code has none. A load works out all storms again from the start, so the mark was checked as a run continued year by year against one straight through. They are identical.
+- **Generated worlds:** three worlds give usable storms, 44 to 78 a year, with winds up to 100 m/s. These are not tuned (6C).
+
+### What the first comparisons found
+
+1. **Two porting mistakes, both fixed.** The turning and gathering of the wind used the wrong unit. Sea that is colder in summer than in winter, as off Somalia, must be left out when judging how open the sea is. Earth has 20,801 such tiles and the three generated worlds have none.
+2. **One mistake in the reference export, fixed.** It left out storms that bring wind without rain, so 18 places showed a false miss in wind. The game code was right and was not changed for this.
+
+### Speed, outside the game
+
+| | Time |
+|---|---|
+| Storm sea, wind and birthplaces | 0.02 s |
+| Everything for 20 years of storms | 0.57 s |
+| Everything for 40 years of storms | 1.0 s |
+| Typhoon share of rain at one place, once | 8 ms |
+| One place for one year | 0.1 ms |
+
+- **Old trails:** a storm whose whole trail is too far away is skipped at once. The result is identical.
+- **Memory:** 40 years of storms keep 33–60 MiB in two runs. Each year of highs and lows is dropped after use. The total with a colony's own weather is not measured yet (4A-5).
+- **Frame limit:** a colony's typhoon share takes longer than 5 ms, so it belongs on the loading screen or in the background, never in one frame.
+- The mod builds with no warnings. No game launch, and the older test suite was not run.
+- **Not included:** forecasts, alerts, eyes and floods, which belong to Phase 5.
+
+Code: [births, paths and strength](../../src/Climate/AtmosphereStorms.cs), [sea and birthplaces](../../src/Climate/AtmosphereStormSea.cs), [width, rain and the rain split](../../src/Climate/AtmosphereStormWinds.cs).
+
+```bash
+python3 -B -m tools.atmosphere.export_4a storms
+```
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- storms
 ```

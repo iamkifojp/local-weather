@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using static System.Math;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>
+/// How wide a storm's winds reach, how low its pressure falls and how hard it rains. Widths are fitted on recorded storms and
+/// rain follows a published formula driven by pressure, size and moisture. Repeats tools/atmosphere/width_c2.py.
+/// </summary>
+internal static class AtmosphereStormWinds
+{
+    private const double A = -1.25, B = -.672, C = .216, P = 2.178, Q = .078, Vary = .395, EdgeMs = 12, KmPerDeg = 111.2;
+    /// <summary>Ordinary rain fits a real year into 60 days, so storm rain runs on the same clock.</summary>
+    private const double Clock = 365.0 / 60;
+    /// <summary>Set so that recorded storms give Taiwan and Puerto Rico their measured share of the year's rain.</summary>
+    private const double RainScale = .77;
+    private const double LuckSpread = .5;
+
+    // Points and weights for adding up a curve from 0 to 1.
+    private static readonly (double At, double Weight)[] Points = Legendre(64);
+    private static readonly double[] DropByWind = MakeTable();
+
+    private static (double, double)[] Legendre(int n)
+    {
+        var points = new (double, double)[n];
+        for (int i = 0; i < n; i++)
+        {
+            double x = Cos(PI * (i + .75) / (n + .5)), slope = 0;
+            for (int turn = 0; turn < 100; turn++)
+            {
+                double p = 1, before = 0;
+                for (int k = 1; k <= n; k++)
+                    (p, before) = (((2 * k - 1) * x * p - (k - 1) * before) / k, p);
+                slope = n * (x * p - before) / (x * x - 1);
+                double step = p / slope;
+                x -= step;
+                if (Abs(step) < 1e-15)
+                    break;
+            }
+            points[i] = ((x + 1) / 2, 1 / ((1 - x * x) * slope * slope));
+        }
+        return points;
+    }
+
+    private static double[] MakeTable()
+    {
+        var table = new double[201];
+        for (int i = 0; i < table.Length; i++)
+            table[i] = PressureDrop(i / 2.0, 1, 20);
+        return table;
+    }
+
+    /// <summary>This storm's lasting size against a middle one.</summary>
+    internal static double OwnSize(AtmosphereStorm storm) => Exp(Vary * AtmosphereRandom.Bell(storm.Name + "|width"));
+
+    /// <summary>This storm's lasting wetness. Averages 1. Two in three storms fall between about half and one and a half.</summary>
+    internal static double Luck(AtmosphereStorm storm) =>
+        Exp(LuckSpread * AtmosphereRandom.Bell(storm.Name + "|rain") - LuckSpread * LuckSpread / 2);
+
+    internal static double Width(double ownSize, double sizeDeg, double lat) =>
+        ownSize * Exp(C * (Abs(lat) - 20) / 10) * sizeDeg / (4.72 + .018 * Max(0, Abs(lat) - 12));
+
+    private static double Scaled(double wind) => (Clamp(wind, 15, 85) - 40) / 20;
+
+    /// <summary>Distance in degrees at which the wind has fallen to a speed, or 0 where it is never that strong.</summary>
+    internal static double Reach(double wind, double width, double speed) =>
+        wind < speed ? 0 : Exp(A + B * Scaled(wind) + (P + Q * Scaled(wind)) * Log(Max(wind, 1e-6) / speed)) * width;
+
+    /// <summary>Where the wind is strongest, and where it has faded to nothing.</summary>
+    private static (double Peak, double Edge) Shape(double wind, double width)
+    {
+        double peak = Max(.10, Exp(A + B * Scaled(wind)) * width);
+        return (peak, Max(Reach(wind, width, EdgeMs), 1.5 * Max(peak, width)));
+    }
+
+    /// <summary>Wind in metres per second at a distance in degrees from the centre of a storm.</summary>
+    internal static double WindAt(double distance, double wind, double width)
+    {
+        var (peak, edge) = Shape(wind, width);
+        return At(distance, wind, 1 / (P + Q * Scaled(wind)), peak, edge);
+    }
+
+    private static double At(double d, double wind, double fall, double peak, double edge)
+    {
+        d = Max(d, 1e-9);
+        if (d >= edge)
+            return 0;
+        double value = d < peak ? wind * d / peak : wind * Pow(peak / d, fall);
+        return d <= .75 * edge ? value : value * .5 * (1 + Cos(PI * (d - .75 * edge) / (.25 * edge)));
+    }
+
+    /// <summary>How far the pressure at the centre lies below its surroundings, in hPa, from the balance of wind and pressure.</summary>
+    internal static double PressureDrop(double wind, double width, double lat)
+    {
+        double air = Min(1, Max(.8, .87 + .0035 * (wind - 38))), turning = 2 * 7.2921e-5 * Abs(Sin(lat * PI / 180)), sum = 0;
+        double fall = 1 / (P + Q * Scaled(wind));
+        var (peak, edge) = Shape(wind, width);
+        foreach (var (at, weight) in Points)
+        {
+            double r = at * edge, v = At(r, wind, fall, peak, edge) / air;
+            sum += weight * 1.15 * (v * v / (r * KmPerDeg * 1000) + turning * v);
+        }
+        return sum * edge * KmPerDeg * 1000 / 100;
+    }
+
+    /// <summary>Rain at a distance in degrees, in game millimetres an hour, before the storm's luck.</summary>
+    internal static double RainAt(double distance, double wind, double width, double lat, double damp, double ownSize)
+    {
+        double far = ownSize / Exp(Vary * Vary), edge = 1 - distance / (4.5 * far);
+        if (wind < 7.5 || damp < .28 && wind < 15 || edge <= 0)
+            return 0;
+        // The wind a middle storm would need for the same pressure.
+        double drop = PressureDrop(wind, width, lat);
+        int k = Array.BinarySearch(DropByWind, drop);
+        double felt = k >= 0 ? k / 2.0 : ~k >= DropByWind.Length ? 100 : ~k == 0 ? 0 :
+            (~k - 1 + (drop - DropByWind[~k - 1]) / (DropByWind[~k] - DropByWind[~k - 1])) / 2;
+        double u = 1 + (felt / .514444 - 35) / 33, middle = Max(0, -1.1 + 3.96 * u), top = Max(0, -1.6 + 4.8 * u);
+        double peak = Max(10, 64 - 13 * u), fade = Max(40, 150 - 16 * u), km = distance * KmPerDeg / far;
+        double inches = km <= peak ? middle + (top - middle) * km / peak : top * Exp(-(km - peak) / fade);
+        return inches * 25.4 / 24 * Min(1, edge / .25) * (.4 + .75 * damp) * Clock * RainScale;
+    }
+}
+
+/// <summary>What typhoons do at one place, and how the year's rain is shared with ordinary weather.</summary>
+internal static class AtmosphereStormSite
+{
+    /// <summary>The share of rain expected from typhoons always comes from these first years, so it never changes.</summary>
+    internal const int ExpectedYears = 20;
+    private const double MostShare = .5, AroundDeg = 2, NearDeg = 12;
+    private const int YearHours = AtmosphereSystems.YearHours;
+
+    /// <summary>One storm at one place in one whole hour.</summary>
+    internal readonly record struct Hour(long At, double Distance, double WindMs, double RainMm, double CentreHpa);
+
+    /// <summary>Every whole hour of a storm that ever comes near, or nothing.</summary>
+    internal static Hour[] Pass(AtmosphereStorm storm, double lon, double lat, bool withLuck = true, bool withPressure = false)
+    {
+        Direction place = Direction.At(lon, lat);
+        int shown = storm.Shown;
+        double near = Cos(NearDeg * PI / 180);
+        bool close = false;
+        for (int i = 0; i < shown && !close; i++)
+            close = Direction.At(storm.Path[i].Longitude, storm.Path[i].Latitude).Dot(place) > near;
+        if (!close)
+            return [];
+        long last = storm.Path[shown - 1].Tick;
+        int count = (int)(AtmosphereStorm.HourAfter(last) - storm.FirstHour);
+        double own = AtmosphereStormWinds.OwnSize(storm), luck = withLuck ? AtmosphereStormWinds.Luck(storm) : 1;
+        var hours = new Hour[Max(0, count)];
+        for (int n = 0; n < hours.Length; n++)
+        {
+            long since = (storm.FirstHour + n) * AtmosphereStorm.Hour - storm.Start;
+            ref readonly StormFix a = ref storm.Path[since / AtmosphereStorm.Step];
+            ref readonly StormFix b = ref storm.Path[Min(since / AtmosphereStorm.Step + 1, shown - 1)];
+            double f = since % AtmosphereStorm.Step / (double)AtmosphereStorm.Step;
+            double wind = a.WindMs + f * (b.WindMs - a.WindMs), size = a.SizeDeg + f * (b.SizeDeg - a.SizeDeg), damp = a.Damp + f * (b.Damp - a.Damp);
+            double d = AtmosphereStorm.Distance(storm.Hours[n], place), width = AtmosphereStormWinds.Width(own, size, lat);
+            hours[n] = new(storm.FirstHour + n, d, AtmosphereStormWinds.WindAt(d, wind, width),
+                d < NearDeg ? AtmosphereStormWinds.RainAt(d, wind, width, lat, damp, own) * luck : 0,
+                withPressure ? 1010 - AtmosphereStormWinds.PressureDrop(wind, width, lat) : 0);
+        }
+        return hours;
+    }
+
+    /// <summary>Rain and wind of whichever storm is worst in each hour of one year.</summary>
+    internal static (double[] RainMm, double[] WindMs) Year(AtmosphereStorm[] storms, double lon, double lat, int year)
+    {
+        double[] rain = new double[YearHours], wind = new double[YearHours];
+        long first = (long)year * YearHours;
+        foreach (AtmosphereStorm storm in storms)
+        {
+            if (storm.FirstHour >= first + YearHours || storm.FirstHour + storm.Hours.Length <= first)
+                continue;
+            foreach (Hour hour in Pass(storm, lon, lat))
+                if (hour.At >= first && hour.At < first + YearHours)
+                {
+                    int i = (int)(hour.At - first);
+                    (rain[i], wind[i]) = (Max(rain[i], hour.RainMm), Max(wind[i], hour.WindMs));
+                }
+        }
+        return (rain, wind);
+    }
+
+    /// <summary>
+    /// Typhoon rain in an average year, in mm. It averages the area around a place and leaves out each storm's luck, so that one
+    /// freak storm does not set it. Needs the storms of <see cref="ExpectedYears"/>.
+    /// </summary>
+    internal static double Expected(AtmosphereStorm[] storms, double lon, double lat)
+    {
+        var sums = new double[9];
+        Parallel.For(0, 9, n =>
+        {
+            double x = lon + (n / 3 - 1) * AroundDeg / Cos(lat * PI / 180), y = lat + (n % 3 - 1) * AroundDeg;
+            foreach (AtmosphereStorm storm in storms)
+                foreach (Hour hour in Pass(storm, x, y, withLuck: false))
+                    if (hour.At is >= 0 and < ExpectedYears * YearHours)
+                        sums[n] += hour.RainMm;
+        });
+        double sum = 0;
+        foreach (double s in sums)
+            sum += s / 9;
+        return sum / ExpectedYears;
+    }
+
+    /// <summary>The part of an average year set aside for typhoons, and how far their rain is cut to fit it.</summary>
+    internal static (double SetAside, double Fit) Share(double expected, double usualMm)
+    {
+        double share = usualMm > 0 ? Min(MostShare, expected / usualMm) : 0;
+        return (share, expected > 0 ? share * usualMm / expected : 0);
+    }
+
+    /// <summary>
+    /// One year of rain. Ordinary rain makes room for typhoons every year, and typhoons come on top, so stormy years are wetter.
+    /// Where both rain in an hour the heavier counts. Only typhoon rain is cut to keep the year under its ceiling.
+    /// </summary>
+    internal static double[] Combine(double[] ordinary, double[] storm, double usualMm, double thisYearMm, double expected)
+    {
+        var (share, fit) = Share(expected, usualMm);
+        double hourly = Min(100, .1 * thisYearMm), plain = 0, extra = 0;
+        var total = new double[ordinary.Length];
+        for (int i = 0; i < total.Length; i++)
+        {
+            double usual = ordinary[i] * (1 - share);
+            total[i] = Max(usual, Min(storm[i] * fit, hourly));
+            (plain, extra) = (plain + usual, extra + total[i] - usual);
+        }
+        // Dry places swing further from year to year.
+        double room = (1.8 + 1.2 * Clamp((600 - usualMm) / 400, 0, 1)) * usualMm - plain;
+        if (extra > room)
+            for (int i = 0; i < total.Length; i++)
+                total[i] = ordinary[i] * (1 - share) + (total[i] - ordinary[i] * (1 - share)) * Max(room, 0) / extra;
+        return total;
+    }
+}

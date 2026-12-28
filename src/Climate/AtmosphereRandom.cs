@@ -124,6 +124,49 @@ internal sealed partial class AtmosphereRandom
         10, 2, 8, 4, 7, 6, 1, 5, 15, 11, 9, 14, 3, 12, 13, 0,
     ];
 
+    /// <summary>A whole number from the text, spread evenly over all 64 bits.</summary>
+    internal static ulong Number(string text) => BinaryPrimitives.ReadUInt64BigEndian(Hash(text, 8));
+
+    /// <summary>A number from 0 to 1 from the text.</summary>
+    internal static double Share(string text) => Number(text) / 18446744073709551616.0;
+
+    /// <summary>A draw from the bell curve with average 0 and spread 1.</summary>
+    internal static double Bell(string text) => InverseNormal((Number(text) + .5) / 18446744073709551616.0);
+
+    private static double Series(ReadOnlySpan<double> terms, double r)
+    {
+        double sum = 0;
+        foreach (double term in terms)
+            sum = sum * r + term;
+        return sum;
+    }
+
+    /// <summary>Wichura's method AS 241 (1988), as Python's NormalDist uses.</summary>
+    internal static double InverseNormal(double p)
+    {
+        double q = p - .5;
+        if (Math.Abs(q) <= .425)
+        {
+            double r = .180625 - q * q;
+            return q * Series([2509.0809287301226727, 33430.575583588128105, 67265.770927008700853, 45921.953931549871457,
+                13731.693765509461125, 1971.5909503065514427, 133.14166789178437745, 3.387132872796366608], r) /
+                Series([5226.495278852854561, 28729.085735721942674, 39307.89580009271061, 21213.794301586595867,
+                    5394.1960214247511077, 687.1870074920579083, 42.313330701600911252, 1], r);
+        }
+        double tail = Math.Sqrt(-Math.Log(q <= 0 ? p : 1 - p)), size;
+        if (tail <= 5)
+            size = Series([7.7454501427834140764e-4, .0227238449892691845833, .24178072517745061177, 1.27045825245236838258,
+                3.64784832476320460504, 5.7694972214606914055, 4.6303378461565452959, 1.42343711074968357734], tail - 1.6) /
+                Series([1.05075007164441684324e-9, 5.475938084995344946e-4, .0151986665636164571966, .14810397642748007459,
+                    .68976733498510000455, 1.6763848301838038494, 2.05319162663775882187, 1], tail - 1.6);
+        else
+            size = Series([2.01033439929228813265e-7, 2.71155556874348757815e-5, .0012426609473880784386, .026532189526576123093,
+                .29656057182850489123, 1.7848265399172913358, 5.4637849111641143699, 6.6579046435011037772], tail - 5) /
+                Series([2.04426310338993978564e-15, 1.4215117583164458887e-7, 1.8463183175100546818e-5, 7.868691311456132591e-4,
+                    .0148753612908506148525, .13692988092273580531, .59983220655588793769, 1], tail - 5);
+        return q < 0 ? -size : size;
+    }
+
     /// <summary>BLAKE2b of the text, cut to the given number of bytes (1 to 64).</summary>
     internal static byte[] Hash(string text, int size)
     {

@@ -3,6 +3,7 @@
 
 winds   grid, frozen winds and sea temperatures of three development worlds and Earth, plus random draws
 sites   highs, lows, fronts and three years of hourly weather at 27 colonies, the Beijing twin and 24 cities
+storms  the corrected Earth's tiles, storm fields and birth chances, the 20 saved C2b years, and C2a/C3 rain at 33 places
 tables  the generator's normal-draw tables, copied from the installed numpy into C#
 """
 from concurrent.futures import ProcessPoolExecutor
@@ -135,6 +136,62 @@ def sites():
             print(*job.result())
 
 
+def storm_place(job):
+    """Storm rain and wind by the hour, and the split of ordinary rain where there is any."""
+    from . import split_c3 as c3, width_c2 as w2
+    name, lon, lat, whole = job
+    _, expected, series, _ = c3.place((name, lon, lat, True))
+    blown = np.zeros(len(series))
+    for sid, rows in c3._paths.items():   # also storms that bring wind without rain
+        if not w2.close(rows, lon, lat):
+            continue
+        h = w2.hourly(rows, sid, lon, lat)
+        ok = (h["hours"] >= 0) & (h["hours"] < len(series))
+        np.maximum.at(blown, h["hours"][ok], h["wind"][ok])
+    out = {"place": (lon, lat), "expected": [expected], "storm.mm": series, "storm.wind": blown}
+    if whole:
+        led, years = c3.old.ledger(name), np.arange(c3.Y) % 3
+        base = led["mm"].reshape(3, c3.H)[years].ravel()
+        budgets = led["year_budget"][::c3.H][years]
+        total, share, _ = c3.split(base, series, float(budgets.mean()), expected, budgets)
+        out |= {"base": base, "budgets": budgets, "share": [share], "split.mm": total}
+    save(f"storm-{'city' if whole else 'mark'}-{name}", out)
+    return name
+
+
+def storms():
+    from . import births_3e as b, climate_3e as cl, forecast_3d1 as fc, split_c3 as c3, start_c2b as c2b, width_c2 as w2
+    env, chances, band, _ = fc.load_frozen_inputs()
+    world, _, _ = cl.a.p.load_verified_1b_cache()
+    winter, summer = cl.temperatures(world, cl.a.p.load_reference(), "all")
+    regions = list(chances.regions)
+    cells = [(r, c) for r in regions for c in chances.regions[r].subcells]
+    save("storms-earth", {
+        "seed": [env.world_seed],
+        **{f"tile.{k}": getattr(world, k) for k in "lon_deg lat_deg is_land is_ocean elevation_m".split()},
+        "tile.winter_temp_c": winter, "tile.summer_temp_c": summer,
+        "track.north": world.storm_track_north, "track.south": world.storm_track_south,
+        **grid_arrays(env.grid), "flow": env.winds.flow, "seas": env.seas, "vort": env._vort, "conv": env._conv,
+        "pring": env._pring, "land5": env.land_5deg,
+        "cell.region": [r for r, _ in cells], "cell.rep": [c.rep.tile_id for _, c in cells], "cell.count": [len(c.members) for _, c in cells],
+        "cell.openness": [c.rep.openness for _, c in cells], "mass": [[chances.mass(r, d).sum() for d in range(60)] for r in regions],
+        "rate": [b.TRIES["game"]/chances.total]})
+    paths = c2b.load(c2b.OUT)
+    import pickle
+    with (c2b.OUT/"actual_y0_19.pkl").open("rb") as g:
+        meta = pickle.load(g)["meta"]
+    order = sorted(paths, key=lambda k: paths[k][0]["tick"])
+    halves = [(int(k) >> 32, int(k) & 0xffffffff) for k in order]
+    save("storms-paths", {
+        "id": halves, "length": [len(paths[k]) for k in order], "merged": [meta[k]["merged"] for k in order],
+        "death": [meta[k]["death_tick"] for k in order], "own": [w2.own(k) for k in order], "luck": [w2.c1.luck(k) for k in order],
+        "row": [(r["tick"], r["lon"], r["lat"], r["u"], r["v"], r["v_max"], r["r_outer"], r["q_env"], r["front_phase"]) for k in order for r in paths[k]]})
+    print(len(order), "storms", len(cells), "birth cells")
+    jobs = [(n, c["lon"], c["lat"], True) for n, c in cities_2c.EVERY.items()]+[(n, q[0], q[1], False) for n, q in w2.PLACES.items()]
+    with ProcessPoolExecutor(6, initializer=c3.setup) as pool:
+        print(len(list(pool.map(storm_place, jobs))), "places")
+
+
 def tables():
     blob = Path(np.random.__file__).with_name("_generator.cpython-314-darwin.so").read_bytes()
     out = []
@@ -157,4 +214,4 @@ internal sealed partial class AtmosphereRandom
 
 
 if __name__ == "__main__":
-    dict(winds=winds, sites=sites, tables=tables)[sys.argv[1]]()
+    dict(winds=winds, sites=sites, storms=storms, tables=tables)[sys.argv[1]]()

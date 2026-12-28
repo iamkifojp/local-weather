@@ -219,6 +219,115 @@ void Everyday(string world)
     Time($"{world} one place, one year", () => AtmosphereWeather.Year(systems, last, 1));
 }
 
+static AtmosphereTiles Tiles(Dictionary<string, double[]> x) => new(x["tile.lon_deg"], x["tile.lat_deg"],
+    x["tile.is_land"].Select(v => v > 0).ToArray(), x["tile.is_ocean"].Select(v => v > 0).ToArray(), x["tile.elevation_m"],
+    x["tile.winter_temp_c"], x["tile.summer_temp_c"], x["track.north"], x["track.south"]);
+
+static double[] FixRow(StormFix f) => [f.Tick, f.Longitude, f.Latitude, f.East, f.North, f.WindMs, f.SizeDeg, f.Damp, f.Northern];
+static bool Alike(AtmosphereStorm[] a, AtmosphereStorm[] b) =>
+    a.Length == b.Length && a.Zip(b).All(p => p.First.Id == p.Second.Id && p.First.Death == p.Second.Death && p.First.Path.SequenceEqual(p.Second.Path));
+
+void Typhoons()
+{
+    const int years = 20;
+    var x = Load($"{folder}/storms-earth.bin");
+    AtmosphereTiles tiles = Tiles(x);
+    AtmosphereGrid grid = AtmosphereGrid.Build(tiles);
+    foreach (var (name, a, b) in new[] { ("land", x["grid.land_frac"], grid.Land), ("ocean", x["grid.ocean_frac"], grid.Ocean),
+        ("water winter", x["grid.t_sl_water_winter"], grid.WaterWinterC), ("land summer", x["grid.t_sl_land_summer"], grid.LandSummerC) })
+        Compare($"storm grid.{name}", a, b, 1e-6);
+    var winds = new AtmosphereWinds(grid);
+    int seed = (int)x["seed"][0];
+    var storms = new AtmosphereStorms(winds, tiles, seed);
+    AtmosphereStormSea sea = storms.Sea;
+    AtmosphereStormBirths births = storms.Births;
+    Compare("storm sea", x["seas"], sea.SeaC.SelectMany(f => f).ToArray(), 1e-3);
+    Compare("storm wind", x["flow"], sea.Fields.SelectMany(f => f).ToArray(), 1e-3);
+    Compare("storm spin", x["vort"], sea.Spin.SelectMany(f => f).ToArray(), 1e-5);
+    Compare("storm gather", x["conv"], sea.Gather.SelectMany(f => f).ToArray(), 1e-5);
+    Compare("storm ring", x["pring"], sea.Ring.SelectMany(f => f).ToArray(), 1e-5);
+    Compare("storm near land", x["land5"], sea.NearLand, 1e-6);
+    Compare("birth regions", x["cell.region"], births.Patches.Select(p => (double)p.Region).ToArray(), 0);
+    Compare("birth centres", x["cell.rep"], births.Patches.Select(p => (double)p.Centre).ToArray(), 0);
+    Compare("birth tiles", x["cell.count"], births.Patches.Select(p => (double)p.Tiles.Length).ToArray(), 0);
+    Compare("birth openness", x["cell.openness"], births.Patches.Select(p => p.Openness).ToArray(), 1e-12);
+    Compare("birth chances", x["mass"], births.Plain, 1e-6);
+    Compare("birth rate", x["rate"], [AtmosphereStormBirths.Rate], 1e-15);
+
+    long start = Stopwatch.GetTimestamp();
+    AtmosphereStorm[] ours = storms.Until(years * 60);
+    Console.WriteLine($"time storms, 20 years, first {Stopwatch.GetElapsedTime(start).TotalMilliseconds:f0} ms, {ours.Length} storms");
+    var y = Load($"{folder}/storms-paths.bin");
+    ulong[] ids = [.. y["id"].Chunk(2).Select(p => ((ulong)p[0] << 32) | (ulong)p[1])];
+    Shares("storms", ours.Zip(ids).Count(p => p.First.Id == p.Second), Math.Max(ids.Length, ours.Length), 1);
+    Compare("storm lengths", y["length"], ours.Select(s => (double)s.Shown).ToArray(), 0);
+    Compare("storm meetings", y["merged"], ours.Select(s => s.Death != null ? 1.0 : 0).ToArray(), 0);
+    Compare("storm ends", y["death"], ours.Select(s => (double)(s.Death ?? s.End)).ToArray(), 0);
+    Compare("storm own size", y["own"], ours.Select(AtmosphereStormWinds.OwnSize).ToArray(), 1e-9);
+    Compare("storm luck", y["luck"], ours.Select(AtmosphereStormWinds.Luck).ToArray(), 1e-9);
+    double[][] mine = [.. ours.SelectMany(s => s.Path.Take(s.Shown)).Select(FixRow)], theirs = [.. y["row"].Chunk(9)];
+    if (mine.Length == theirs.Length)
+    {
+        Compare("storm longitude", new double[mine.Length], mine.Zip(theirs, (a, b) => Around(a[1], b[1])).ToArray(), 1e-3);
+        foreach (var (name, k, limit) in new[] { ("tick", 0, 0.0), ("latitude", 2, 1e-3), ("east", 3, 1e-2), ("north", 4, 1e-2), ("wind", 5, 1e-2), ("size", 6, 1e-3), ("moisture", 7, 1e-3), ("northern", 8, 1e-3) })
+            Compare($"storm {name}", theirs.Select(t => t[k]).ToArray(), mine.Select(t => t[k]).ToArray(), limit);
+    }
+
+    foreach (string path in Directory.GetFiles(folder, "storm-*.bin").Order(StringComparer.Ordinal))
+    {
+        string name = Path.GetFileNameWithoutExtension(path)[6..];
+        var r = Load(path);
+        double lon = r["place"][0], lat = r["place"][1], expected = AtmosphereStormSite.Expected(ours, lon, lat);
+        Compare($"{name} expected", r["expected"], [expected], 1e-2);
+        var each = Enumerable.Range(0, years).Select(n => AtmosphereStormSite.Year(ours, lon, lat, n)).ToArray();
+        Compare($"{name} storm rain", r["storm.mm"], each.SelectMany(e => e.RainMm).ToArray(), 1e-2);
+        Compare($"{name} storm wind", r["storm.wind"], each.SelectMany(e => e.WindMs).ToArray(), 1e-2);
+        if (!r.TryGetValue("base", out double[]? ordinary))
+            continue;
+        double usual = r["budgets"].Average();
+        Compare($"{name} set aside", r["share"], [AtmosphereStormSite.Share(expected, usual).SetAside], 1e-6);
+        Compare($"{name} year's rain", r["split.mm"], Enumerable.Range(0, years).SelectMany(n =>
+            AtmosphereStormSite.Combine(ordinary[(n * 1440)..(n * 1440 + 1440)], each[n].RainMm, usual, r["budgets"][n], expected)).ToArray(), 1e-2);
+    }
+
+    // The same storms whether years are asked for one at a time, all at once, backwards or from two threads.
+    AtmosphereStorm[] whole = new AtmosphereStorms(winds, tiles, seed).Through(years - 1);
+    var step = new AtmosphereStorms(winds, tiles, seed);
+    for (int n = 0; n < years; n++)
+        step.Through(n);
+    Shares("storms year by year", Alike(whole, step.Through(years - 1)) ? 1 : 0, 1, 1);
+    Shares("storms, early year asked late", Alike([.. whole.Where(s => s.Start < 5L * 60 * 60000)], step.Through(4)) ? 1 : 0, 1, 1);
+    var shared = new AtmosphereStorms(winds, tiles, seed);
+    var both = new AtmosphereStorm[2][];
+    Parallel.For(0, 2, n => both[n] = shared.Through(years - 1 - 10 * n));
+    Shares("storms from two threads", Alike(whole, both[0]) && Alike([.. whole.Where(s => s.Start < 10L * 60 * 60000)], both[1]) ? 1 : 0, 1, 1);
+
+    Time("storm sea and wind", () => new AtmosphereStormSea(winds));
+    Time("storm births", () => new AtmosphereStormBirths(tiles, grid, sea));
+    Time("storms, set up and 20 years", () => new AtmosphereStorms(winds, tiles, seed).Through(years - 1));
+    Time("typhoon share at Taiwan", () => AtmosphereStormSite.Expected(whole, 121.2, 23.8));
+    Time("typhoon year at Taiwan", () => AtmosphereStormSite.Year(whole, 121.2, 23.8, 7));
+    long before = GC.GetTotalMemory(true);
+    start = Stopwatch.GetTimestamp();
+    var forty = new AtmosphereStorms(winds, tiles, seed);
+    int born = forty.Through(39).Length;
+    double took = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+    Console.WriteLine($"time storms, 40 years {took:f0} ms, {born} storms, keeps {(GC.GetTotalMemory(true) - before) / 1048576.0:f1} MiB");
+    GC.KeepAlive(forty);
+}
+
+// Not tuned yet. Generated worlds must only give usable storms.
+void Generated(string world)
+{
+    var x = Load($"{folder}/{world}.bin");
+    AtmosphereTiles tiles = Tiles(x);
+    var storms = new AtmosphereStorms(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), tiles, (int)Load($"{folder}/systems-{world}.bin")["seed"][0]);
+    AtmosphereStorm[] found = storms.Through(19);
+    bool ok = found.SelectMany(s => s.Path).All(f => double.IsFinite(f.Longitude + f.Latitude + f.WindMs + f.SizeDeg + f.Damp + f.East + f.North));
+    failed |= !ok;
+    Console.WriteLine($"{(ok ? "ok  " : "MISS")} {world} usable storms, {found.Length / 20.0:f1} a year, strongest {found.Select(s => s.Path.Max(f => f.WindMs)).DefaultIfEmpty().Max():f0} m/s");
+}
+
 static void Time(string what, Action work)
 {
     var times = new List<double>();
@@ -246,6 +355,14 @@ if (args.Contains("everyday"))
 {
     foreach (string world in new[] { "11-dev", "11-dev-earth30", "11-dev-earth40", "earth" })
         Everyday(world);
+    Console.WriteLine(failed ? "FAILED" : "all matched");
+    return failed ? 1 : 0;
+}
+if (args.Contains("storms"))
+{
+    Typhoons();
+    foreach (string world in new[] { "11-dev", "11-dev-earth30", "11-dev-earth40" })
+        Generated(world);
     Console.WriteLine(failed ? "FAILED" : "all matched");
     return failed ? 1 : 0;
 }
