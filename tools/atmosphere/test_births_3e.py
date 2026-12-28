@@ -17,6 +17,19 @@ def path(lon, lat, tick, hours=48):
 
 
 class Births(unittest.TestCase):
+    def test_calendar_boundaries(self):
+        for year in (-1, 0, 6, 25, 40, 59):
+            self.assertEqual([b.climate_day(year*60+d, 60) for d in range(60)], list(range(60)))
+            # Each fifth of a real year is exactly 73 days, or 12 climate days.
+            for part in range(6):
+                day = year*365+73*part
+                self.assertEqual(b.climate_day(day-1, 365), (12*part-1) % 60)
+                self.assertEqual(b.climate_day(day, 365), 12*part % 60)
+        for calendar in ("game", "real"):
+            with self.assertRaisesRegex(ValueError, "coverage"):
+                b.season(type("Earth", (), {"weather_years": 31})(), None, None, None,
+                         0, 40, 20, calendar)
+
     def test_favour_directions(self):
         base = b.favour(1., np.array(28.), 8., 0., .7)
         for better in ((29., 8., 0., .7), (28., 4., 0., .7), (28., 8., .06, .7), (28., 8., 0., .8)):

@@ -131,20 +131,28 @@ def apart(r, q):
     return cal.close(r, q, APART)
 
 
+def climate_day(day, length):
+    """Index the 60-day climate at the start of an absolute calendar day."""
+    return (day % length)*60//length
+
+
 def season(env, chances, band, rules, raw, first, years, calendar="game", warmup=40):
     """Births in time order. `raw` is Earth's yearly chance of birth before trails and cancelling."""
     length = 60 if calendar == "game" else 365
+    start_day = first*length-warmup
+    if first+years > env.weather_years or start_day*60 < -40*length:
+        raise ValueError("Birth window including warm-up exceeds the Earth weather coverage")
     per = raw/chances.total*60/length
     ledger, living, contacts, deaths = f.Ledger(), [], [], {}
     paths, log, surface = {}, Counter(), env.surface
     draws = []
-    for day in range(first*length-warmup, (first+years)*length):
+    for day in range(start_day, (first+years)*length):
         for reg in chances.regions:
             oid, tick = fb.make_opportunity(env.world_seed, reg, day)
             draws.append((tick, reg, oid, day))
     for tick, reg, oid, day in sorted(draws):
-        year = (day/length) % 1
-        mass = chances.mass(reg, min(59, int(year*60)))
+        index = climate_day(day, length)
+        mass = chances.mass(reg, index)
         u = fb.draw_unit(env.world_seed, tick, reg, oid, "opp")
         chance = per*mass.sum()
         if u >= min(.95, chance):
@@ -165,7 +173,7 @@ def season(env, chances, band, rules, raw, first, years, calendar="game", warmup
         ledger.prune(tick)
         cells = chances.regions[reg].subcells
         trail = np.array([ledger.wake(c.rep.lon, c.rep.lat, tick, oid) for c in cells])
-        cooled = chances.mass(reg, min(59, int(year*60)), trail[:, 0], trail[:, 1])
+        cooled = chances.mass(reg, index, trail[:, 0], trail[:, 1])
         if u >= min(.95, per*cooled.sum()):
             log["trail"] += counted
             continue
@@ -199,7 +207,8 @@ def season(env, chances, band, rules, raw, first, years, calendar="game", warmup
 def prepare(calendar="game"):
     """Earth, its birth chances and storm steering, cached with the climate."""
     env = environment()
-    path = OUT/"earth-chances-4b.pkl"
+    key = hashlib.sha256(Path(cl.__file__).read_bytes()+Path(__file__).read_bytes()).hexdigest()[:12]
+    path = OUT/f"earth-chances-{key}.pkl"
     if not path.exists():
         with path.open("wb") as g:
             pickle.dump(Chances(env, pools(env), len(a.p.load_verified_1b_cache()[0].lat_deg)), g)
@@ -299,16 +308,18 @@ def main():
         marks += [(f"{kind}: {n} births in busy months within {far} points", r[k]-o[k], abs(r[k]-o[k]) <= far) for n, k in (("northern", "busy_n"), ("southern", "busy_s"))]
         marks += [("real: at most 15% cancelled", 100*r["cancelled"]/r["tried"], r["cancelled"]/r["tried"] <= .15)] if kind == "real" else [
                   ("game: repeat run is identical", int(same), same)]
-    with (OUT/"births-4c.pkl").open("wb") as g:
+    with (OUT/"births-4c-corrected.pkl").open("wb") as g:
         pickle.dump(tracks, g)
-    for name, table in (("births-4c", rows), ("births-4c-marks", [dict(mark=a, value=float(b), passed=bool(c)) for a, b, c in marks])):
+    for name, table in (("births-4c-corrected", rows), ("births-4c-corrected-marks", [dict(mark=a, value=float(b), passed=bool(c)) for a, b, c in marks])):
         with (c.DOC/(name+".csv")).open("w") as g:
             w = csv.DictWriter(g, table[0], lineterminator="\n")
             w.writeheader()
             w.writerows({k: v if isinstance(v, (str, bool)) else round(float(v), 3) for k, v in r.items()} for r in table)
         for r in table:
-            print({k: v if isinstance(v, (str, bool)) else round(float(v), 1 if name == "births-4c" else 3) for k, v in r.items()})
+            print({k: v if isinstance(v, (str, bool)) else round(float(v), 1 if name == "births-4c-corrected" else 3) for k, v in r.items()})
 
 
 if __name__ == "__main__":
-    main()
+    # Cache Chances under its importable module name, even when run with -m.
+    from .births_3e import main as run
+    run()

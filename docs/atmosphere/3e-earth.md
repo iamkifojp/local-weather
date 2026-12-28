@@ -489,3 +489,31 @@ The North Indian Ocean rose to 14.9% of game-calendar births (4.2% real). Other 
 Accept 4c with the three misses recorded and close Earth calibration. The remaining delay is specific to Earth's northern oceans, and a longer delay fitted worse overall. The birth rate has to be set again for generated worlds in any case.
 
 Step 4b reproduces at `bcb6535`.
+
+## Corrected 4c comparison · 28 December 2026
+
+The owner approved both review fixes and a comparison on the original years 6–25. The [corrected rows](3e/births-4c-corrected.csv) and [26 marks](3e/births-4c-corrected-marks.csv) sit beside the original evidence. The map above still shows the original run. Same years, five four-year blocks per calendar, 40 days of warm-up per block, same seeds, rates, rules and limits. **23 of 26 passed again. No mark changed verdict.**
+
+| Measure | Original | Corrected | Registered limit |
+|---|---:|---:|---:|
+| Births per game year | 63.35 | 63.70 | 64.05–78.28 |
+| Northern August–October shortfall, game calendar | 17.804 points | 18.319 points | ≤15 |
+| Northern August–October shortfall, real calendar | 10.418 points | 10.348 points | ≤10 |
+| Births per real year | 69.05 | 69.10 | 64.05–78.28 |
+| Game births past 30° | 20.442% | 21.036% | 19.731–29.731% |
+| Real-calendar births past 30° | 28.168% | 28.148% | 19.731–29.731% |
+| Crossings and spacing violations, both calendars | 0 | 0 | 0 |
+
+**Calendar.** Floating-point truncation selected the previous climate day for 598 of 1,267 original game births and 2 of 1,381 real-calendar births. Integer division now indexes the same day before and after cooling. Matching by block and opportunity ID, the game run lost 134 births and gained 141. Of 1,133 shared births, 23 moved birthplace and 697 had identical complete tracks. The real calendar retained all 1,381 tracks unchanged and gained one. The registered repeat of the first game block matched.
+
+**Weather.** The index now covers the 40-day warm-up through year 59 and the last storm's 336-hour tail. The runner rejects requests beyond coverage. The original and rebuilt low-pressure records matched for all 30,097 hours from 7,680 through 37,776. Sea, wind, vorticity, convergence, smoothed land and all 100 regions' birth inputs matched. Extending the index had no effect on 4c. Low-pressure systems are present in every year from 40 through 59. No storm outcomes were scored for those years.
+
+The chance cache now depends on the climate and birth source files. The corrected run writes separate files. Local comparison details are in `.local/atmosphere/3e/compare_4c.out`. The original tracks and both CSV checksums were unchanged.
+
+```sh
+export PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages
+python3 -B -m unittest tools.atmosphere.test_births_3e.Births.test_calendar_boundaries
+python3 -B -u -m tools.atmosphere.births_3e
+```
+
+Recommend using the corrected values for the three 3C-4 comparisons, subject to owner acceptance. The game-calendar northern shortfall worsened by 0.515 points. No tuning.

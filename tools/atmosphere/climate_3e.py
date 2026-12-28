@@ -91,9 +91,11 @@ def calm_equator(flow, g):
     return out
 
 
-def environment(arm, level=False, upper=False, low=False):
+def environment(arm, level=False, upper=False, low=False, *, years=60):
+    """Cover through the last birth plus 336 hours, including rounding to the nearest hour."""
     g = grid(arm)
-    env = s.WorldEnvironment(None, earth=(g, old.EarthSurface(g), winds(g)), hours=(-337, 31*1440+337))
+    env = s.WorldEnvironment(None, earth=(g, old.EarthSurface(g), winds(g)), hours=(-40*24, years*(t.YEAR//t.HOUR)+337))
+    env.weather_years = years
     if level:
         env.seas = level_sea(env.seas, g)
     if upper:
