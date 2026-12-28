@@ -170,7 +170,7 @@ It also meets every contrast mark and every idealized-place mark: 64% of the reg
 
 - **Breezes, strongly.** The day-to-night change points the right way within about 20°, against a limit of 60° and 90° for guessing. The size is about two thirds of ERA5's.
 - **Turning, modestly.** It helps on every side of a mountain, windward included, where earlier rules failed.
-- **Shelter strength, not at all.** The rule expects the most sheltered fifth of inland edges to have 63% of the region's wind and the most exposed fifth 123%. ERA5 gives 86% and 87%. Its speeds hardly follow this rule from place to place (correlation −0.01 to 0.10).
+- **Shelter strength, not at all when averaged over wind directions.** [Corrected below](#shelter-by-wind-direction--29-december-2026). The rule expects the most sheltered fifth of inland edges to have 63% of the region's wind and the most exposed fifth 123%. ERA5 gives 86% and 87%. Its speeds hardly follow this rule from place to place (correlation −0.01 to 0.10).
 
 That last result has two possible causes, and this data cannot separate them. ERA5 smooths mountains over tens of kilometres, so it may not contain shelter at this scale. Or the rule may be wrong. Shelter by wind direction would then rest on design, not on evidence.
 
@@ -191,3 +191,22 @@ python3 -B -m tools.atmosphere.review_4b
 ```
 
 Outputs are in `.local/atmosphere/4b/`. The runner refuses to overwrite results. [ERA5 credits](1c-earth-comparison.md#credits) apply.
+
+### Shelter by wind direction · 29 December 2026
+
+The owner asked whether shelter follows the wind direction, and whether 850 hPa should set it. The rule already uses the direction, hour by hour, of the regional **surface** wind. The comparison above did not: it averaged all directions. This check was made after scoring and selects nothing. It uses inland mountain edges below 1,200 m, where 850 hPa clears the ground, and seasons with a steady wind (average vector at least 0.7 of average speed).
+
+| Real wind, as a share of the region's | By surface direction | By 850 hPa direction | The rule |
+|---|---|---|---|
+| Mountain behind, wind comes over it | 0.79 | 0.80 | 0.72–0.73 |
+| Mountain ahead, wind blows into it | 0.78 | 0.81 | **1.00** |
+| Neither | 0.93 | 0.92 | 1.24–1.25 |
+
+- **Shelter is real, and direction shows it.** The match between rule and ERA5 rises from about 0.1 to 0.4 where the wind is steady.
+- **Mountains slow the wind on both sides.** The rule leaves out most of the slowing on the side the wind blows into.
+- **850 hPa is no better than the surface wind.** The two differ by 17° in the middle case, within the rule's 37° cone. 850 hPa is also below ground at high colonies.
+- **Limits.** Steady seasons cover only 21–39 separate areas for each row. With all seasons included, the same tile shows almost no difference between having the mountain behind and ahead. ERA5 still smooths mountains, so real shelter is probably stronger than 0.79.
+
+```bash
+python3 -B -m tools.atmosphere.review_4b_direction
+```
