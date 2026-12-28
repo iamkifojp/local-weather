@@ -55,8 +55,11 @@ internal static class LiveStorms
         StormVisualSample Look(long at)
         {
             StormLook look = At(map, source, at);
-            StormVisualSample sample = StormLooks.Lighten(StormPresentation.EvaluateVisual(look.Type, look.Weather, look.Strength, look.Level, StormPresentationState.VisualIntensity,
-                colours, dimming, heavy, StormPresentationState.SandstormVariantOverride ?? map.Biome?.defName == "ExtremeDesert"), look.Type);
+            StormVisualSample sample = StormPresentation.EvaluateVisual(look.Type, look.Weather, look.Strength, look.Level, StormPresentationState.VisualIntensity,
+                colours, dimming, heavy, StormPresentationState.SandstormVariantOverride ?? map.Biome?.defName == "ExtremeDesert");
+            if (!colours)
+                return sample;
+            sample = StormLooks.Fit(sample, look, source.HourAt(at).Mm);
             // Heavy snow should not pass for light snow.
             return look is { Type: StormType.CoastalSnow, Weather: StormWeather.SnowHard } && sample.ExtraSnowLayers > 0f ? sample with { ExtraSnowLayers = 2f } : sample;
         }

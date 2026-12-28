@@ -38,7 +38,7 @@ public static class CloudLookSteps
     private static Grabber? grabber;
     private static IntVec3 middle;
 
-    private static string Folder => Directory.CreateDirectory(
+    internal static string Folder => Directory.CreateDirectory(
         Path.GetFullPath(Path.Combine(GenFilePaths.SaveDataFolderPath, "..", "..", "4d", "looks"))).FullName;
 
     internal static async Task Shoot(PickleContext ctx, string name)

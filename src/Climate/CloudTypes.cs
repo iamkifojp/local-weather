@@ -60,6 +60,8 @@ internal readonly record struct CloudSky(CloudLook Look, byte Amount = 1)
 {
     internal int Rank => (int)Look * 3 + Amount;
 
+    internal bool IsDryStorm => Look == CloudLook.Storm && Amount == 0;
+
     internal static CloudSky Of(in WeatherMoment m)
     {
         if (m.InTyphoon && m.Falling != FallingKind.None)
@@ -72,7 +74,8 @@ internal readonly record struct CloudSky(CloudLook Look, byte Amount = 1)
             CloudType.Stratocumulus => new(CloudLook.Patterned, Step(m.Low, .25f, .5f)),
             CloudType.Stratus => new(CloudLook.Dull),
             CloudType.Nimbostratus => new(CloudLook.Rain),
-            CloudType.Cumulonimbus => new(CloudLook.Storm),
+            // A dry tower stands alone, so its shadow has gaps that a rainy one's lacks.
+            CloudType.Cumulonimbus => new(CloudLook.Storm, (byte)(m.Falling == FallingKind.None ? 0 : 1)),
             _ => new(CloudLook.Clear),
         };
     }
@@ -86,6 +89,7 @@ internal readonly record struct CloudSky(CloudLook Look, byte Amount = 1)
             {
                 (CloudLook.Patches, 0) => usual with { Cover = .09f },
                 (CloudLook.Patches, 2) => usual with { Cover = .20f },
+                (CloudLook.Storm, 0) => usual with { Cover = .50f, Edge = .45f, Dark = .48f, Even = .95f, Span = 256, Blur = 7f },
                 (CloudLook.Patterned, 0) => usual with { Cover = .30f },
                 (CloudLook.Patterned, 2) => usual with { Cover = .50f },
                 _ => usual,

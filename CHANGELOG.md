@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 29 December 2026 · [1.1's storm looks in the new weather (4D-3b)](docs/atmosphere/4d-clouds-shadows.md#4d-3b-results--11s-storm-looks--29-december-2026). Thunderstorms, squalls, monsoon and coastal rain, typhoons, snow, whiteouts, dust storms and dry lightning now appear in matching weather. Heavy snow starts at 2 mm an hour, and snowflakes are easier to see. Rain colours are lighter than in 1.1, and coastal rain is grey instead of green. Nine looks checked on real hours in one windowed scenario. `Climate.Tests` 13,820 passed.
+- 29 December 2026 · [1.1's storm looks in the new weather (4D-3b)](docs/atmosphere/4d-clouds-shadows.md#4d-3b-results--11s-storm-looks--29-december-2026). Thunderstorms, squalls, monsoon and coastal rain, typhoons, snow, whiteouts, dust storms and dry lightning now appear in matching weather. Heavy snow starts at 2 mm an hour, and snowflakes are easier to see. Rain colours are lighter than in 1.1, and coastal rain is only slightly green. Rain looks light, normal or heavy by how hard it falls, and dry lightning has drifting cloud shadows. Nine looks checked on real hours in one windowed scenario. `Climate.Tests` 13,820 passed.
 
 - 29 December 2026 · [Rain and snow in the wind (4D-3)](docs/atmosphere/4d-clouds-shadows.md#4d-3-results--29-december-2026). With the new weather, rain and snow slant and speed up with the wind at the colony, up to 50 degrees in a typhoon. Measured from filmed frames in one windowed scenario. `Climate.Tests` 13,820 passed.
 

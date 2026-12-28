@@ -22,7 +22,7 @@ internal static class CloudShadows
     private const int EdgeSize = 128;
     private const float EdgeWidth = 2.8f;
     // Ticks for shadows to go when the game takes the weather over, and to come back.
-    private const float FadeTicks = 300f;
+    private const float FadeTicks = 300f, DryStormMs = 7f;
 
     private static readonly int SecondTexture = Shader.PropertyToID("_MainTex2");
     private static readonly int Tuning = Shader.PropertyToID("_TuningColor");
@@ -64,7 +64,9 @@ internal static class CloudShadows
         // In still air clouds creep on the way they last went.
         if (float.IsFinite(now.WindFrom))
             lastFrom = now.WindFrom;
-        var (east, north) = CloudPattern.Drift(now.WindMs, lastFrom);
+        // A dry storm brings its own gusts, or its shadow would hang still in calm desert air.
+        bool gusty = Test == null && source.SkyAt(GenTicks.TicksAbs) is var over && (over.From.IsDryStorm || over.To.IsDryStorm);
+        var (east, north) = CloudPattern.Drift(gusty ? Mathf.Max(now.WindMs, DryStormMs) : now.WindMs, lastFrom);
         Vector2 moved = Moved + new Vector2(east, north) * step;
         Moved = new Vector2(Mathf.Repeat(moved.x, Around), Mathf.Repeat(moved.y, Around));
 

@@ -48,16 +48,23 @@ internal static class StormLooksChecks
         }
         Assert(StormLooks.Of(Hour(dry, wind: 8), dry, desert, 28f, false, false).Weather == StormWeather.Clear, "No sandstorm without Odyssey");
 
-        // The new weather's rain keeps its order from light to dark, and coastal rain is not green.
-        float Light(StormType type)
+        // The new weather's rain keeps its order from light to dark, and coastal rain is a little green, but less than in 1.1.
+        static StormVisualSample Fit(StormType type, float mm = 5f, bool fit = true)
         {
-            StormVisualSample s = StormLooks.Lighten(StormPresentation.EvaluateVisual(type, StormWeather.Rain, .6f, .9f, 1f, true, false, true), type);
-            Rgb sky = s.Tint.Sky;
-            Assert(type != StormType.Marine || sky.G <= sky.B, "Coastal rain is green");
-            return (1f - s.Tint.BlendWeight) * .8f + s.Tint.BlendWeight * (.3f * sky.R + .59f * sky.G + .11f * sky.B);
+            var s = StormPresentation.EvaluateVisual(type, StormWeather.Rain, .6f, .9f, 1f, true, false, true);
+            return fit ? StormLooks.Fit(s, new(type, StormWeather.Rain, .6f, .9f), mm) : s;
         }
+        static float Light(StormType type)
+        {
+            SkyTint tint = Fit(type).Tint;
+            return (1f - tint.BlendWeight) * .8f + tint.BlendWeight * (.3f * tint.Sky.R + .59f * tint.Sky.G + .11f * tint.Sky.B);
+        }
+        static float Green(in SkyTint t) => t.BlendWeight * (t.Sky.G - (t.Sky.R + t.Sky.B) / 2f);
         Assert(Light(StormType.Marine) > Light(StormType.Monsoon) && Light(StormType.Monsoon) > Light(StormType.Thunder) && Light(StormType.Thunder) > Light(StormType.Typhoon),
             $"Rain from light to dark: {Light(StormType.Marine)}, {Light(StormType.Monsoon)}, {Light(StormType.Thunder)}, {Light(StormType.Typhoon)}");
+        Assert(Green(Fit(StormType.Marine).Tint) is > .01f and var green && green < .5f * Green(Fit(StormType.Marine, fit: false).Tint), "Coastal rain's green");
+        Assert(Fit(StormType.Settled, 1f) is { RainShare: .5f, ExtraRainLayers: 0f } && Fit(StormType.Settled, 5f) is { RainShare: 1f, ExtraRainLayers: 0f } &&
+            Fit(StormType.Settled, 12f) is { RainShare: 1f, ExtraRainLayers: 2f } && Fit(StormType.Marine, 1f).RainShare == .5f, "Light, normal and heavy rain");
 
         // Any look to any other: nothing drawn jumps along the way, and both ends are exact.
         var looks = Enum.GetValues<StormType>().Select(t => StormPresentation.EvaluateVisual(t,

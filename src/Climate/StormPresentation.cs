@@ -17,7 +17,7 @@ internal readonly record struct StormVisualSample(
     float ExtraSnowLayers = 0f, float ExtraRainLayers = 0f, int MistPasses = 0,
     float MistSpeedScale = 1f, float LampShineIntensity = 1f, float LampShineSize = 1f,
     float ScreenVeilAlpha = 0f, Rgb ScreenVeilColor = default, bool SuppressVanillaOverlay = false,
-    float DarkCloudAlpha = 0f, Rgb DarkCloudColor = default, float RainAlpha = 0f)
+    float DarkCloudAlpha = 0f, Rgb DarkCloudColor = default, float RainAlpha = 0f, float RainShare = 1f)
 {
     internal static readonly StormVisualSample Neutral = new(
         new SkyTint(new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), new Rgb(1f, 1f, 1f), 1f, 0f),
@@ -53,7 +53,7 @@ internal readonly record struct StormVisualSample(
             To(a.ExtraSnowLayers, b.ExtraSnowLayers), To(a.ExtraRainLayers, b.ExtraRainLayers), mist.MistPasses, mist.MistSpeedScale,
             To(a.LampShineIntensity, b.LampShineIntensity), To(a.LampShineSize, b.LampShineSize),
             To(a.ScreenVeilAlpha, b.ScreenVeilAlpha), Blend(a.ScreenVeilColor, b.ScreenVeilColor, veil), mist.SuppressVanillaOverlay,
-            To(a.DarkCloudAlpha, b.DarkCloudAlpha), Blend(a.DarkCloudColor, b.DarkCloudColor, dark), To(a.RainAlpha, b.RainAlpha));
+            To(a.DarkCloudAlpha, b.DarkCloudAlpha), Blend(a.DarkCloudColor, b.DarkCloudColor, dark), To(a.RainAlpha, b.RainAlpha), To(a.RainShare, b.RainShare));
     }
 }
 

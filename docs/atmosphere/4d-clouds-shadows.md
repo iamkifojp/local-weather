@@ -319,7 +319,16 @@ One rule, [`StormLooks`](../../src/Climate/StormLooks.cs), picks both the game's
 - **Rain colours.** The owner found the rain looks too dark and coastal rain too green. `StormLooks.Lighten` halves their tint in the new weather only, and coastal rain is grey. Brightness against the same scene without storm colours: coastal rain 77 to 96%, monsoon 66 to 88%, thunderstorm 62 to 86%, typhoon 56 to 90%. The typhoon's own scene is darker to begin with, because its cloud is.
 - **Still snow.** The owner saw that the larger flakes did not fall. The clip was at fault: our layers move when a frame is drawn, and the game was paused between ticks. It is now filmed running, and the test fails if our rain or snow stands still. This also showed that at high game speed our layers moved once a frame while the game's moved every tick. They now keep up in the new weather. High speed itself was not filmed.
 - **Checks:** `Climate.Tests` 13,820 passed. `pickle-7ugnweij` passed 1/1, 0 logged errors, one launch.
-- **Rain levels.** Ordinary rain looks the same at any strength. Whether to add light and heavy rain is with the owner.
+- **Rain levels.** Ordinary rain looked the same at any strength. See the next section.
+
+### Rain levels, coast and dry lightning · 29 December 2026
+
+- **Dry lightning** looked flat, because its cloud layer was faint and even. The owner saw a uniformly dark scene. It now has large drifting cloud shadows with gaps and half the tint. They move as in a 7 m/s wind at least, or they would hang still in calm desert air. **Owner approved.**
+- **Coastal rain** is slightly green again, well under half of 1.1's. 94% of the brightness without storm colours. **Owner approved.**
+- **Rain levels**, looks only: light under 2.5 mm/h at half strength, normal, and heavy over 8 mm/h with two extra layers and no lightning. They fade into each other. Streaks cover 3.1, 9.5 and 11.8% of the picture. Thunderstorms, monsoon and typhoons keep their own rain. Light rain also applies on the coast.
+- **The game's two rain pictures cannot be drawn apart.** The owner asked whether each had been tried alone. Each alone shows nothing (0.7 and 0.8% against 9.4% together), so light rain is the game's own rain, fainter. Two earlier attempts had blanked one picture. The first also wiped out normal rain and was never committed.
+- **The test had passed both times**, because it checked settings. `rain-levels.feature` now measures streaks in the picture.
+- **Checks:** `Climate.Tests` 13,820 passed. `pickle-nu80md7m` (rain levels) passed 1/1. `pickle-_kmu5m3n` (all looks, before the final light and heavy rain) passed 1/1. 0 logged errors in both. Four launches with `pickle-bkaum_z3` and the comparison `pickle-ryd_1iec`. Not filmed since the last change: light coastal rain.
 
 ## Owner decisions
 

@@ -65,24 +65,44 @@ internal static class StormLooks
         return StormLook.None(weather);
     }
 
+    /// <summary>Ordinary rain below the first is light and above the second heavy, in mm an hour.</summary>
+    internal const float LightRainMm = 2.5f, HeavyRainMm = 8f;
+
     /// <summary>
-    /// 1.1's rain colours for the new weather, where the clouds already darken the sky: lighter, and coastal rain grey instead of
+    /// Fits 1.1's rain and dry lightning to the new weather, where the clouds already darken the sky: lighter, and coastal rain less
     /// green. From light to dark they stay coastal rain, monsoon, thunder and typhoon. 1.1 itself keeps its own.
+    /// Rain also shows how hard it falls: light rain is half as strong as the game's and heavy rain two layers more. Looks only.
     /// </summary>
-    internal static StormVisualSample Lighten(in StormVisualSample s, StormType type)
+    internal static StormVisualSample Fit(in StormVisualSample s, in StormLook look, float mm)
     {
-        float keep = type switch
+        StormVisualSample fit = s;
+        if (look.Weather == StormWeather.Rain && look.Type != StormType.Typhoon)
         {
-            StormType.Marine or StormType.Monsoon => .5f, StormType.Thunder or StormType.Squall => .5f, StormType.Typhoon => .55f, _ => 1f,
+            fit = fit with { RainShare = .5f + .5f * Part(mm, LightRainMm - .5f, LightRainMm + .5f) };
+            float heavy = 2f * Part(mm, HeavyRainMm - 1f, HeavyRainMm + 1f);
+            if (look.Type is StormType.Settled or StormType.Marine && heavy > 0f)
+                fit = fit with
+                {
+                    ExtraRainLayers = Math.Max(fit.ExtraRainLayers, heavy), RainAlpha = Math.Max(fit.RainAlpha, .8f),
+                    // The layer takes its colour from the tint, which is too weak to see here.
+                    Tint = look.Type == StormType.Marine ? fit.Tint : new(new(.7f, .7f, .7f), new(1f, 1f, 1f), new(.85f, .88f, .92f), 1f, .01f),
+                };
+        }
+        float keep = look.Type switch
+        {
+            StormType.Marine or StormType.Monsoon or StormType.Thunder or StormType.Squall or StormType.DryLightning => .5f, StormType.Typhoon => .55f, _ => 1f,
         };
         if (keep == 1f)
-            return s;
-        SkyTint tint = s.Tint with { BlendWeight = s.Tint.BlendWeight * keep, Saturation = 1f + (s.Tint.Saturation - 1f) * keep };
-        Rgb mist = s.MistColor;
-        if (type == StormType.Marine)
-            (tint, mist) = (tint with { Sky = new(.46f, .52f, .55f), Overlay = new(.82f, .87f, .90f) }, new(.78f, .81f, .84f));
-        // Bright mist does not darken, so only the storms' dark cloud is thinned.
-        return s with { Tint = tint, MistColor = mist, MistAlpha = type is StormType.Marine or StormType.Monsoon ? s.MistAlpha : s.MistAlpha * keep };
+            return fit;
+        SkyTint tint = fit.Tint with { BlendWeight = fit.Tint.BlendWeight * keep, Saturation = 1f + (fit.Tint.Saturation - 1f) * keep };
+        if (look.Type == StormType.Marine)
+        {
+            tint = tint with { Sky = new(.37f, .50f, .46f), Overlay = new(.79f, .87f, .86f) };
+            fit = fit with { MistColor = new(.77f, .83f, .82f) };
+        }
+        // Bright mist does not darken, so only the storms' dark cloud is thinned. A dry storm's shows as shadows on the ground instead.
+        float mist = look.Type switch { StormType.Marine or StormType.Monsoon => 1f, StormType.DryLightning => 0f, _ => keep };
+        return fit with { Tint = tint, MistAlpha = fit.MistAlpha * mist };
     }
 
     private static float Part(float x, float from, float to) => Math.Clamp((x - from) / (to - from), 0f, 1f);

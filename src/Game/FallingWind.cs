@@ -25,6 +25,7 @@ internal static class FallingWind
     private const float DegreesPerFrame = 1f, ReturnPerFrame = .02f;
 
     private static readonly int RenderLayer = LayerMask.NameToLayer("GravshipExclude");
+    private static Material? faint;
     private static int lastMap = -1, lastFrame = -1;
     private static float rain, snow, rainSpeed = 1f, snowSpeed = 1f, share, drift = 270f;
 
@@ -56,16 +57,33 @@ internal static class FallingWind
     /// <summary>Returns true when the game should draw the overlay itself.</summary>
     internal static bool Draw(WeatherOverlayDualPanner overlay, Map map, Vector2 falls)
     {
-        if (!Ours(overlay) || overlay.worldOverlayMat == null || !AtmosphereColonies.Controls(map, out WeatherSource? source))
+        if (!Ours(overlay) || overlay.worldOverlayMat == null)
+            return true;
+        if (!AtmosphereColonies.Controls(map, out WeatherSource? source))
             return true;
         Follow(map, source);
         if (share <= 0f)
             return true;
-        Graphics.DrawMesh(MeshPool.wholeMapPlane, map.Center.ToVector3Shifted().WithY(AltitudeLayer.Weather.AltitudeFor()),
-            Turned(overlay, falls), overlay.worldOverlayMat, RenderLayer);
+        // Full rain comes back with the game's own weather.
+        float part = overlay is WeatherOverlay_Rain ? Mathf.Lerp(1f, StormPresentationState.CurrentVisual(map).RainShare, share) : 1f;
+        Graphics.DrawMesh(MeshPool.wholeMapPlane, map.Center.ToVector3Shifted().WithY(AltitudeLayer.Weather.AltitudeFor()), Turned(overlay, falls),
+            part < 1f ? Faint(overlay.worldOverlayMat, part) : overlay.worldOverlayMat, RenderLayer);
         if (overlay.screenOverlayMat != null)
             SkyOverlay.DrawScreenOverlay(overlay.screenOverlayMat, RenderLayer);
         return false;
+    }
+
+    // Light rain is the game's own, fainter. Its two pictures of streaks show nothing without each other, so neither can be left
+    // out. Drawn from a copy, because all colonies and our own layers share the game's material.
+    private static Material Faint(Material usual, float part)
+    {
+        if (faint == null)
+            faint = new Material(usual);
+        else
+            faint.CopyPropertiesFromMaterial(usual);
+        Color colour = usual.color;
+        faint.color = new Color(colour.r, colour.g, colour.b, colour.a * part);
+        return faint;
     }
 
     // The picture leans by itself, and flakes have no lean but the way the game moves them.

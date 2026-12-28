@@ -19,12 +19,12 @@ namespace PlanetsmithLocalWeather.Tests;
 public static class StormLookSteps
 {
     private const int Coast = 72375;
-    private static int desert, monsoon, snowy, stormy;
+    private static int desert, monsoon, snowy, stormy, rainy;
 
     private static StormLook Plan(WeatherMoment m, StormPlace place, float celsius) => StormLooks.Of(m, m.Falling, place, celsius, false, true);
 
     /// <summary>The place, out of some spread over the planet, with the most hours of what is wanted later this year.</summary>
-    private static int Search(PickleContext ctx, Func<AtmospherePlace, bool> fits, Func<StormLook, bool> wanted, string what)
+    private static int Search(PickleContext ctx, Func<AtmospherePlace, bool> fits, Func<StormLook, bool> wanted, string what, float mm = 0f)
     {
         var world = (AtmosphereWorld)AccessTools.DeclaredField(typeof(LiveAtmosphere), "atmosphere").GetValue(null)!;
         int year = GenTicks.TicksAbs / 3600000, best = -1, most = 0, tried = 0, first = GenTicks.TicksAbs / 2500 % 1440 + 200;
@@ -39,7 +39,7 @@ public static class StormLookSteps
             tried++;
             StormPlace storm = new((float)place.Dampness, (float)place.Inland, (float)place.Monsoon, (float)place.LatitudeDeg);
             int count = world.Year(place, world.Expected(place), year, local).Skip(first).Take(1420 - first)
-                .Count(m => m.Sun > .2f && wanted(Plan(m, storm, 25f)));
+                .Count(m => m.Sun > .2f && m.Mm >= mm && wanted(Plan(m, storm, 25f)));
             if (count > most)
                 (best, most) = (i, count);
         }
@@ -55,7 +55,8 @@ public static class StormLookSteps
         monsoon = Search(ctx, p => p.Monsoon >= StormLooks.MonsoonPlace && p.AnnualRainMm > 1500, l => l.Type == StormType.Monsoon, "Monsoon");
         snowy = Search(ctx, p => p.WinterC < -5 && p.SummerC > 10 && p.Dampness > .9, l => l.Weather == StormWeather.SnowHard, "Heavy snow");
         stormy = Search(ctx, p => Math.Abs(p.LatitudeDeg) is > 20 and < 50 && p.Dampness > .7 && p.Monsoon < .3, l => l.Type is StormType.Thunder or StormType.Squall, "Thunder");
-        foreach (int tile in new[] { desert, monsoon, snowy, stormy })
+        rainy = Search(ctx, p => p.WinterC > 6 && p.Dampness > .9 && p.Monsoon < .4 && p.Inland > .2, l => l is { Type: StormType.Settled, Weather: StormWeather.Rain }, "Ordinary heavy rain", 9f);
+        foreach (int tile in new[] { desert, monsoon, snowy, stormy, rainy })
             await LocalWindSteps.Found(ctx, tile);
     }
 
@@ -75,6 +76,10 @@ public static class StormLookSteps
                 ("snow-heavy", snowy, StormType.CoastalSnow, StormWeather.SnowHard, false),
                 ("snow-whiteout", Coast, StormType.InlandSnow, StormWeather.SnowHard, false),
                 ("coastal-rain", Coast, StormType.Marine, StormWeather.Rain, false),
+                ("coastal-light", Coast, StormType.Marine, StormWeather.Rain, false),
+                ("rain-light", rainy, StormType.Settled, StormWeather.Rain, false),
+                ("rain-normal", rainy, StormType.Settled, StormWeather.Rain, false),
+                ("rain-heavy", rainy, StormType.Settled, StormWeather.Rain, false),
                 ("typhoon", Coast, StormType.Typhoon, StormWeather.RainyThunderstorm, false),
                 ("thunderstorm", stormy, StormType.Thunder, StormWeather.RainyThunderstorm, false),
                 ("monsoon", monsoon, StormType.Monsoon, StormWeather.Rain, false),
@@ -86,6 +91,10 @@ public static class StormLookSteps
                 Current.Game.CurrentMap = map;
                 await ctx.WaitFrames(3);
                 ctx.Require(AtmosphereColonies.Controls(map, out WeatherSource? source), $"No live weather at {tile}.");
+                static bool Fits(string name, float mm) => name switch
+                {
+                    "rain-light" or "coastal-light" => mm is > .8f and < 1.9f, "rain-normal" => mm is > 4f and < 6.5f, "rain-heavy" => mm > 9f, _ => true,
+                };
                 int first = (GenTicks.TicksAbs - GenTicks.TicksGame) / 2500 + 200, hour = -1;
                 float most = 0f;
                 for (int h = first; h < 1420; h++)
@@ -94,7 +103,7 @@ public static class StormLookSteps
                     // The hour's own temperature, so that the game agrees when it gets there.
                     float celsius = GenTemperature.GetTemperatureFromSeasonAtTile(h * 2500, map.Tile) + m.AnomalyC;
                     StormLook look = Plan(m, source.Place, celsius);
-                    if (look.Type == type && look.Weather == weather && (m.Falling == FallingKind.Snow ? celsius <= .5f && (name != "snow-light" || m.Mm is > .5f and < 1.2f) : m.Falling != FallingKind.Rain || celsius > 4f) && m.Sun > .15f && m.Sun + look.Level > most)
+                    if (look.Type == type && look.Weather == weather && Fits(name, m.Mm) && (m.Falling == FallingKind.Snow ? celsius <= .5f && (name != "snow-light" || m.Mm is > .5f and < 1.2f) : m.Falling != FallingKind.Rain || celsius > 4f) && m.Sun > .15f && m.Sun + look.Level > most)
                         (hour, most) = (h, m.Sun + look.Level);
                 }
                 if (hour < 0)
@@ -110,9 +119,10 @@ public static class StormLookSteps
                 StormLook now = LiveStorms.At(map, source!, GenTicks.TicksAbs);
                 WeatherMoment at = source!.HourAt(GenTicks.TicksAbs);
                 StormVisualSample sample = StormPresentationState.CurrentVisual(map);
-                Log.Message($"[4D-3b] {name} at hour {hour}: {map.weatherManager.curWeather.defName}, {now.Type}, {at.Mm:F1} mm, ground wind {at.LocalMs:F1} m/s from {at.LocalFrom:F0}, {map.mapTemperature.OutdoorTemp:F1} C, tint {sample.Tint.BlendWeight:F2}, snow layers {sample.ExtraSnowLayers:F1}, rain layers {sample.ExtraRainLayers:F1}, mist {sample.MistAlpha:F2}, light {sample.GlowMultiplier:F2}, glow {map.skyManager.CurSkyGlow:F2}.");
+                Log.Message($"[4D-3b] {name} at hour {hour}: {map.weatherManager.curWeather.defName}, {now.Type}, {at.Mm:F1} mm, ground wind {at.LocalMs:F1} m/s from {at.LocalFrom:F0}, {map.mapTemperature.OutdoorTemp:F1} C, tint {sample.Tint.BlendWeight:F2}, snow layers {sample.ExtraSnowLayers:F1}, rain layers {sample.ExtraRainLayers:F1}, rain share {sample.RainShare:F2}, mist {sample.MistAlpha:F2}, light {sample.GlowMultiplier:F2}, glow {map.skyManager.CurSkyGlow:F2}.");
                 ctx.Assert(now.Type == type && map.weatherManager.curWeather == KnownWeather.ForStage(weather), $"{name} shows {map.weatherManager.curWeather.defName} and {now.Type}.");
-                ctx.Assert(sample.Tint.BlendWeight > .15f, $"{name} has no colours.");
+                ctx.Assert(type == StormType.Settled || sample.Tint.BlendWeight > .12f, $"{name} has no colours.");
+                ctx.Assert(name.EndsWith("-light") && weather == StormWeather.Rain ? sample.RainShare < .6f : sample.RainShare > .9f, $"{name} shows {sample.RainShare} of the game's rain.");
                 settings.StormColours = settings.StormDimming = settings.HeavyThunderRain = false;
                 await ctx.WaitFrames(5);
                 await CloudLookSteps.Shoot(ctx, $"{name}-plain.jpg");
@@ -134,7 +144,7 @@ public static class StormLookSteps
                 var before = StormSkyPatch.Moved;
                 int began = GenTicks.TicksGame;
                 Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
-                for (int i = 0; i < 45; i++)
+                for (int i = 0; i < (name == "dry-lightning" ? 90 : 45); i++)
                 {
                     Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
                     await CloudLookSteps.Shoot(ctx, $"{name}-{i:D3}.jpg");
@@ -153,6 +163,80 @@ public static class StormLookSteps
         finally
         {
             settings.StormColours = settings.StormDimming = settings.HeavyThunderRain = true;
+            Find.UIRoot.screenshotMode.Active = false;
+            Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+        }
+    }
+
+    [When("a colony is founded where it rains hard", TimeoutSeconds = 200)]
+    public static async Task Rainy(PickleContext ctx)
+    {
+        rainy = Search(ctx, p => p.WinterC > 6 && p.Dampness > .9 && p.Monsoon < .4 && p.Inland > .2, l => l is { Type: StormType.Settled, Weather: StormWeather.Rain }, "Ordinary heavy rain", 9f);
+        await LocalWindSteps.Found(ctx, rainy);
+    }
+
+    /// <summary>How much of the picture brightens for a moment as streaks pass, in percent.</summary>
+    private static float Streaks(string name)
+    {
+        var frames = new[] { 0, 9, 18, 27, 36 }.Select(i =>
+        {
+            Texture2D picture = new(2, 2);
+            picture.LoadImage(System.IO.File.ReadAllBytes(System.IO.Path.Combine(CloudLookSteps.Folder, $"{name}-{i:D3}.jpg")));
+            Color32[] pixels = picture.GetPixels32();
+            UnityEngine.Object.Destroy(picture);
+            return pixels;
+        }).ToArray();
+        int moving = 0, all = 0;
+        int[] light = new int[frames.Length];
+        for (int p = 0; p < frames[0].Length; p += 7, all++)
+        {
+            for (int f = 0; f < light.Length; f++)
+                light[f] = (frames[f][p].r * 3 + frames[f][p].g * 6 + frames[f][p].b) / 10;
+            int first = light[0];
+            Array.Sort(light);
+            if (first - light[2] > 8)
+                moving++;
+        }
+        return 100f * moving / all;
+    }
+
+    /// <summary>Measured from the picture itself. Rain once vanished while every setting was right.</summary>
+    [Then("light, normal and heavy rain are seen to fall", TimeoutSeconds = 200)]
+    public static async Task Levels(PickleContext ctx)
+    {
+        try
+        {
+            Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+            Find.UIRoot.screenshotMode.Active = true;
+            Map map = Find.Maps.First(m => m.Tile.tileId == rainy);
+            Current.Game.CurrentMap = map;
+            await ctx.WaitFrames(3);
+            ctx.Require(AtmosphereColonies.Controls(map, out WeatherSource? source), "No live weather.");
+            List<float> seen = [];
+            foreach (var (name, from, to) in new[] { ("level-light", .8f, 1.9f), ("level-normal", 4f, 6.5f), ("level-heavy", 9f, 99f) })
+            {
+                int first = (GenTicks.TicksAbs - GenTicks.TicksGame) / 2500 + 200;
+                int hour = Enumerable.Range(first, 1420 - first).Where(h => source!.HourAt(h * 2500L) is var m && m.Mm >= from && m.Mm <= to &&
+                    Plan(m, source.Place, 25f) is { Type: StormType.Settled, Weather: StormWeather.Rain }).OrderByDescending(h => source!.HourAt(h * 2500L).Sun).FirstOrDefault();
+                ctx.Require(hour > 0, $"No hour for {name}.");
+                await CloudLiveSteps.GoTo(ctx, map, hour);
+                FallingWindSteps.Tick(1250);
+                await CloudLookSteps.Look(ctx, FallingWindSteps.Open(map), 24f);
+                await ctx.WaitFrames(150);
+                for (int i = 0; i < 45; i++)
+                {
+                    Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+                    await CloudLookSteps.Shoot(ctx, $"{name}-{i:D3}.jpg");
+                }
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+                seen.Add(Streaks(name));
+                Log.Message($"[4D-3b] {name} at hour {hour}, {source!.HourAt(GenTicks.TicksAbs).Mm:F1} mm: streaks on {seen[^1]:F2}% of the picture.");
+            }
+            // About .7% moves without any rain.
+            ctx.Assert(seen[0] > 1.5f && seen[0] < .6f * seen[1] && seen[2] > 1.1f * seen[1], $"Streaks on {seen[0]:F1}%, {seen[1]:F1}% and {seen[2]:F1}% of the picture.");
+        }
+        finally
+        {
             Find.UIRoot.screenshotMode.Active = false;
             Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
         }
