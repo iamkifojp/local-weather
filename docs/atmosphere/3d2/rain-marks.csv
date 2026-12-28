@@ -1,0 +1,11 @@
+mark,passed,failures,worst
+yearly total within 1% of its seeded target,True,0,0.0
+no rain in hours with neither ordinary nor storm rain,True,0,0.0
+hourly limit kept,True,0,0.604
+years without storms unchanged,True,0,0.0
+"wettest day share, years 0-2",False,1,0.682
+"wettest day share, 20 years",False,1,0.682
+monsoon cities stay wettest in the warm half,True,0,0.291
+deserts have fewer wet days than Singapore,True,0,0.829
+zero budget stays zero,True,0,0.0
+one flood chance per storm and city,True,0,0.0

@@ -1,0 +1,5 @@
+case,storm_hours,storm_peak_mm_h,year_mm,peak_mm_h,day_mm,plain_day_mm,moved_share,felt,flood_chance_on_river,flood_chance_without_river
+coast,69,20.696,1903.087,29.931,305.421,358.232,0.147,0.8,0.572,0.0
+inland,70,19.896,1903.087,29.878,304.883,358.232,0.149,0.565,0.469,0.0
+deep inland,55,11.835,1903.087,30.962,315.948,358.232,0.118,0.272,0.34,0.0
+"deep inland, no decay",70,20.523,1903.087,29.573,301.769,358.232,0.158,0.8,0.572,0.0

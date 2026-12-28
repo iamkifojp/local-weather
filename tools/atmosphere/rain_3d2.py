@@ -15,7 +15,12 @@ import sys
 
 import numpy as np
 
-from . import calendar_3a2 as cal, cities_2c as city, forecast_3d1 as fc, passage_3d2 as p, rain_2c, run_3a as a, sea_2c, structure_3b as s, tracks_3a2 as t, weather_2b as w
+from . import calendar_3a2 as cal, cities_2c as city, forecast_3d1 as fc, passage_3d2 as p, run_3a as a, sea_2c, structure_3b as s, tracks_3a2 as t, weather_2b as w
+
+# rain_2c picks its rule from the command line on import. Hide ours, so it keeps the accepted fronts_v2.
+ARGS, sys.argv = sys.argv, sys.argv[:1]
+from . import rain_2c  # noqa: E402
+sys.argv = ARGS
 
 OUT, DOC = p.OUT, p.DOC
 PROJECT = a.Path("tools/atmosphere/flood_3d2")
@@ -148,7 +153,7 @@ def control(which):
                                          winter_temp_c=one(min(c["temp"])), summer_temp_c=one(max(c["temp"])), annual_rainfall_mm=one(sum(c["rain"])),
                                          aridity_moisture=one(g["aridity_moisture"]), continentality=one(g["continentality"]),
                                          monsoon_strength=one(g["monsoon_strength"]), seed=0, is_land=np.array([True]))
-            got.append((name, w.weather(world, bg, systems, seas, dict(tile_id=0), True, w.FRONTS)[1]["mm"], ledger(name)["mm"], True))
+            got.append((name, w.weather(world, bg, systems, seas, dict(tile_id=0), True, w.FRONTS)[1]["mm"], ledger(name)["mm"], None))
     else:
         r = sea_2c.r
         world, evidence = r.join(r.e.p.read_planetsmith_tsv(r.DEV[int(which)])[0])
@@ -165,9 +170,9 @@ def control(which):
                 old = np.array([float(x["mm"]) for x in csv.DictReader(g)])
             meta = dict(world=name, category=site["category"], tile=site["tile_id"])
             got.append((f"{name} {site['category']}", c["mm"], old, all(r.audit(meta, c, budget, y)["passed"] for y in range(3)) and passed[name, site["category"]] == "True"))
-    rows = [dict(place=n, years=3, largest_difference_mm=float(abs(x-y).max()), identical=bool(np.array_equal(x, y)), gate_b=bool(ok)) for n, x, y, ok in got]
+    rows = [dict(place=n, years=3, largest_difference_mm=float(abs(x-y).max()), identical=bool(np.array_equal(x, y)), gate_b="" if ok is None else bool(ok)) for n, x, y, ok in got]
     p.write(f"rain-control-{which}", rows)
-    print(which, len(rows), "places,", sum(r["identical"] for r in rows), "identical,", sum(r["gate_b"] for r in rows), "pass Gate B")
+    print(which, len(rows), "places,", sum(r["identical"] for r in rows), "identical,", sum(r["gate_b"] is True for r in rows), "pass Gate B")
 
 
 def run():

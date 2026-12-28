@@ -116,7 +116,7 @@ All 1,346 storms and 18,103 forecasts match Python in length and meetings, with 
 
 ### Still open
 
-- Part 2, rain and floods, until the owner chooses its sites.
+- Part 2, rain and floods: [now scored](#results-2).
 - Asked for in the plan but not run: cache behaviour across a year change, and a forecast refresh with cache eviction.
 - Earth is the only world tested. Running 1.1 on Earth tiles was set up here for timing only, so its storms there are not a comparison of behaviour.
 - The cost of building wind fields and random draws in C#, unknown until 4A.
@@ -158,10 +158,68 @@ Reported without a pass level: heaviest hour and 24 hours, dry spells, rain move
 
 On a required miss, work stops for the owner. Storm rain will not be retuned.
 
-**Seen before registering:** the four made-up places, and the cities' storm-free figures, which all meet the wettest-day limits. No real storm had been run over a city.
+**Seen before registering:** the four made-up places, and the cities' storm-free figures, which all meet the wettest-day limits (*wrong: Yakutsk misses, see the results*). No real storm had been run over a city.
 
 ```bash
 python3 -B -m tools.atmosphere.rain_3d2 test
 python3 -B -m tools.atmosphere.rain_3d2 control 0   # also 1, 2 and earth
 python3 -B -m tools.atmosphere.rain_3d2 run
 ```
+
+<a id="results-2"></a>
+## Part 2 results · 28 December 2026
+
+Scored once. **One required mark missed, and storms did not cause it.** The rest passed. The larger finding is too many storms at Mumbai and Karachi.
+
+[Marks](3d2/rain-marks.csv) · [cities](3d2/rain-cities.csv) · [floods](3d2/floods.csv) · [made-up places](3d2/rain-cases.csv) · [extreme years](3d2/rain-extremes.csv) · controls [0](3d2/rain-control-0.csv), [1](3d2/rain-control-1.csv), [2](3d2/rain-control-2.csv), [Earth](3d2/rain-control-earth.csv)
+
+### The miss
+
+Yakutsk's middle wettest day holds 35.5% of the year's rain against a limit of 35%, both in years 0–2 and over 20. No storm rain reached it, and its rain is identical with and without storms. This belongs to the accepted ordinary weather. Gate B set the limit for its 27 generated sites and never applied it to cities. My note before scoring that every city met it was wrong: I read a rounded 0.35.
+
+### The other marks
+
+- Mumbai and Darwin kept at least 70% of their rain in the warm half of every year.
+- Every desert city had fewer wet days than Singapore. The closest reached 83% of Singapore's count.
+- No hour passed 61% of its limit.
+- All 81 planet site-years and 72 city-years rebuilt exactly, and the planet ones still pass Gate B.
+
+### Rain
+
+| City | Storms a year | Rain from storms | Wettest 24 h, without → with | Longest dry spell |
+|---|---|---|---|---|
+| Karachi | 2.5 | **44%** | 32 → **78 mm** | 8 → 10 days |
+| Mumbai | 2.6 | 11% | 406 → 396 mm | 14 days |
+| Darwin | 1.0 | 7% | 318 mm | 6 days |
+| Sapporo | 0.9 | 4% | 133 → 139 mm | 4 days |
+| Numazu | 1.7 | 3.5% | 387 mm | 8 days |
+| Halifax | 0.75 | 2% | 395 mm | 21 days |
+
+One figure means no change. The other 18 cities got under 1%, and 16 of them saw at most two storms in 20 years.
+
+- **Outside Karachi, storms barely change the extremes.** The yearly total is fixed, so a storm takes rain from other days. The heaviest hour never rose in any city.
+- **Karachi's worst years.** Its yearly rain is only about 170 mm. In year 7, 259 hours of storm rain cut every ordinary shower to a sixth of its size. Its wettest day still stayed under the desert limit.
+- **Inland decay works.** In the made-up case, peak storm rain falls from 21 to 12 mm/h five degrees inland, and the flood chance from 57% to 34%.
+
+### Floods
+
+Per river colony, over 20 years and all 24 cities:
+
+| | 1.1 | New |
+|---|---|---|
+| Storms that could flood | 91 | 140 |
+| Expected floods | 30 | 41 |
+| Floods rolled | 38 | 46 |
+
+**Nearly all of the increase is Mumbai**, from 2 expected floods in 20 years to 13. Sapporo rises from 2 to 5 and Darwin from 2 to 4. Karachi rises too, but stays under one. Numazu, New York, Halifax and Vladivostok fall slightly. Heavy rain lasts longer: 13–28 hours in the middle case, against 10.
+
+### Why Mumbai and Karachi
+
+The Earth calibration [already recorded](3e-earth.md) too many northern Indian Ocean births, 14.9% of the total against 4.2% in reality, and the owner accepted those rules with weaknesses listed. In these 20 years the share is 14.6%, with 5.8 births a year on the Arabian side alone. This test shows what that means on the ground. Rain and flood rules are not at fault, so tuning them would hide it.
+
+### Notes
+
+- The first control attempt stopped on import, before scoring anything, because `rain_2c` reads the command line. The import was fixed after registration, and later the city control's Gate B column was blanked because nothing checks it. The scored city run was not repeated.
+- The registered list of 40 extreme years is mostly storm-free, because it ranks by wettest-day share. The Karachi figures come from a look at the saved run afterwards.
+- City moisture is a stand-in, so compare flood figures between models and not with real floods.
+- Not tested: storms on generated worlds (6C), flooded tiles and damage, and storms lined up with the cities' own fronts.

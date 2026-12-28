@@ -1,0 +1,10 @@
+place,years,largest_difference_mm,identical,gate_b
+11-dev-earth30 coast,3,0.0,True,True
+11-dev-earth30 interior,3,0.0,True,True
+11-dev-earth30 lower_slope,3,0.0,True,True
+11-dev-earth30 tropical,3,0.0,True,True
+11-dev-earth30 desert,3,0.0,True,True
+11-dev-earth30 monsoon_nh,3,0.0,True,True
+11-dev-earth30 monsoon_sh,3,0.0,True,True
+11-dev-earth30 island,3,0.0,True,True
+11-dev-earth30 opposite_slope,3,0.0,True,True

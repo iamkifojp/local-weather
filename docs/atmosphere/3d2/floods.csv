@@ -1,0 +1,9 @@
+city,moisture,old_storms_per_year,old_floods_per_year,old_rolled_20y,old_heavy_hours,new_storms_per_year,new_floods_per_year,new_rolled_20y,new_heavy_hours,increase
+Numazu,1.764,1.45,0.528,12,10.0,1.2,0.467,12,18.5,False
+Mumbai,1.326,0.4,0.107,2,10.0,2.15,0.653,13,23.0,True
+New York,1.659,0.6,0.182,6,10.0,0.35,0.121,3,14.0,False
+Sapporo,2.024,0.3,0.109,4,10.0,0.65,0.24,5,13.0,True
+Darwin,1.132,0.5,0.104,2,10.0,0.7,0.186,2,27.5,True
+Halifax,3.0,0.65,0.349,10,10.0,0.45,0.287,7,14.0,False
+Vladivostok,3.0,0.2,0.1,1,10.0,0.1,0.068,1,20.0,False
+Karachi,0.126,0.45,0.011,1,10.0,1.4,0.036,3,26.5,True
