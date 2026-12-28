@@ -9,7 +9,7 @@ namespace PlanetsmithLocalWeather;
 
 /// <summary>
 /// Cloud and light at a place, hour by hour, from 0 to 1. It follows from the same air that makes the rain, so there is no
-/// separate roll. Repeats the accepted offline rules (tools/atmosphere/sky_2c.py).
+/// separate roll. Repeats the accepted offline rules (tools/atmosphere/sky_2c.py), apart from the build-up before showers.
 /// </summary>
 internal sealed class SiteSky
 {
@@ -31,6 +31,9 @@ internal sealed class SiteSky
     internal required double[] Shade { get; init; }
     internal required SkySign[] Sign { get; init; }
 
+    /// <summary>How grown the cloud is one, two and three hours before a daytime shower. 1 would rain.</summary>
+    private static readonly double[] Growing = [.95, .80, .62];
+
     internal SiteSky Kept(int from, int count)
     {
         T[] Part<T>(T[] all) => all.AsSpan(from, count).ToArray();
@@ -43,7 +46,7 @@ internal sealed class SiteSky
     }
 
     internal static SiteSky Read(AtmosphereSystems world, List<MovingSystem> systems, in AtmospherePlace place, SiteAir air,
-        long first, double threshold, double[] moisture, double[] lift, double[] heat, double[] other, double[] mm)
+        long first, double threshold, double[] moisture, double[] lift, double[] heat, double[] other, double[] mm, bool buildup)
     {
         int count = mm.Length;
         double sinLat = Math.Sin(place.LatitudeDeg * Math.PI / 180), cosLat = Math.Cos(place.LatitudeDeg * Math.PI / 180);
@@ -68,18 +71,29 @@ internal sealed class SiteSky
         double[] shade = new double[count], seenMiddle = new double[count], seenHigh = new double[count], cover = new double[count];
         var sign = new SkySign[count];
         Func<long, bool> doubtful = Doubtful(world.Winds, place);
+        double Ascent(int i) => lift[i] * Math.Sqrt(moisture[i]) / threshold;
+        double Heaps(int i) => heat[i] / (heat[i] + other[i] + .05);
         double anvil = 0;
         int sinceWet = int.MaxValue / 2;
         for (int i = 0; i < count; i++)
         {
             long hour = first + i;
             // 1 is exactly the rain threshold, so rain and its cloud come from one decision.
-            double ascent = lift[i] * Math.Sqrt(moisture[i]) / threshold;
-            double h = heaped[i] = heat[i] / (heat[i] + other[i] + .05);
+            double ascent = Ascent(i), h = Heaps(i), layer = (1 - h) * (.95 * Ramp(ascent, .35, 1));
+            if (buildup && !(mm[i] > 0))
+                for (int k = 1; k <= Growing.Length && i + k < count; k++)
+                    if (mm[i + k] > 0)
+                    {
+                        // Heaps grow towards the shower that is coming, but stay short of rain.
+                        if (Heaps(i + k) >= .5)
+                            (ascent, h) = (Math.Max(ascent, Growing[k - 1]), Math.Max(h, Heaps(i + k)));
+                        break;
+                    }
+            heaped[i] = h;
             double gate = .35 + .65 * Ramp(moisture[i], .1, .6);
             double sinking = Unit(air.Passing[i] / 6) * Unit(2 * (1 - ascent));
             double heaps = .50 * Ramp(ascent, .25, 1) + .40 * Ramp(ascent, 1, 2.2);
-            low[i] = Math.Max((1 - h) * (.95 * Ramp(ascent, .35, 1)) + h * heaps, .6 * (gate * Ramp(carriedLow[i], .03, .40))) * (1 - .5 * sinking);
+            low[i] = Math.Max(Math.Max(layer, (1 - h) * (.95 * Ramp(ascent, .35, 1)) + h * heaps), .6 * (gate * Ramp(carriedLow[i], .03, .40))) * (1 - .5 * sinking);
             depth[i] = Unit((ascent - .35) / 1.5) * (.55 + .45 * h);
             dark[i] = Ramp(ascent, .6, 1.3);
             middle[i] = Math.Max(.85 * (gate * Ramp(carriedMiddle[i], .03, .40)), .5 * (1 - h) * Ramp(ascent, .7, 1.3));

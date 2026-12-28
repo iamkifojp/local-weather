@@ -159,7 +159,7 @@ void Everyday(string world)
         var r = Load(path);
         double[] p = r["place"];
         var place = last = new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
-        SiteWeather w = AtmosphereWeather.Calculate(systems, place, 0, hours, 0, hours);
+        SiteWeather w = AtmosphereWeather.Calculate(systems, place, 0, hours, 0, hours, WeatherCorrections.None);
         List<Passing> passings = AtmosphereWeather.Passings(all, place, -192, hours + 192);
         Compare($"{name} fronts", Filled(r["front"]), Filled(passings.SelectMany(f => new[] { f.Hour, f.WarmFront ?? double.NaN,
             f.ColdFront ?? double.NaN, f.AirChangeC, f.ApproachHour, f.ClearingHour })), 1e-2);
@@ -180,7 +180,7 @@ void Everyday(string world)
         Shares($"{name} sky sign", r["hour.sign"].Where((v, i) => (int)v == (int)s.Sign[i]).Count(), hours, .999);
 
         // One year at a time, as the game asks, against the three-year answer.
-        SiteWeather[] years = [.. Enumerable.Range(0, 3).Select(y => AtmosphereWeather.Year(systems, place, y))];
+        SiteWeather[] years = [.. Enumerable.Range(0, 3).Select(y => AtmosphereWeather.Year(systems, place, y, WeatherCorrections.None))];
         double[] whole = w.UsualC.Zip(w.ChangeC, (a, b) => a + b).ToArray();
         double[] joined = years.SelectMany(y => y.UsualC.Zip(y.ChangeC, (a, b) => a + b)).ToArray();
         for (int y = 0; y < 3; y++)
@@ -190,7 +190,7 @@ void Everyday(string world)
             Compare($"{name} year {y} alone C", whole[(year * y)..(year * y + year)], joined[(year * y)..(year * y + year)], .1);
         }
         // Not a mark: the same years inside a five-year window, whose ends are a full year away.
-        SiteWeather wide = AtmosphereWeather.Calculate(systems, place, -year, 5 * year, year, hours);
+        SiteWeather wide = AtmosphereWeather.Calculate(systems, place, -year, 5 * year, year, hours, WeatherCorrections.None);
         double[] far = wide.UsualC.Zip(wide.ChangeC, (a, b) => a + b).ToArray();
         for (int y = 0; y < 3; y++)
             Console.WriteLine($"note-wide {name} year {y} {far.Zip(joined, (a, b) => Math.Abs(a - b)).Skip(year * y).Take(year).Max():f4} three-year {far.Zip(whole, (a, b) => Math.Abs(a - b)).Skip(year * y).Take(year).Max():f4}");
@@ -217,6 +217,149 @@ void Everyday(string world)
     GC.KeepAlive(timed);
     Time($"{world} highs and lows, 1 year", () => new AtmosphereSystems(winds, seed).BornIn(5));
     Time($"{world} one place, one year", () => AtmosphereWeather.Year(systems, last, 1));
+}
+
+// The small corrections of 4A-4, one at a time and together, against the exact version. Three years at 52 places.
+void Corrected(WeatherCorrections[] arms)
+{
+    const int hours = 4320, year = 1440;
+    string[] deserts = ["Phoenix", "Alice Springs", "Riyadh", "Karachi"];
+    var places = new List<(string World, string Name, bool Slope, AtmospherePlace Place)>();
+    var worlds = new Dictionary<string, AtmosphereSystems>();
+    foreach (string world in new[] { "earth", "11-dev", "11-dev-earth30", "11-dev-earth40" })
+    {
+        worlds[world] = new(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin"))), (int)Load($"{folder}/systems-{world}.bin")["seed"][0]);
+        foreach (string path in Directory.GetFiles(folder, $"site-{world}-*.bin").Order(StringComparer.Ordinal))
+        {
+            string name = Path.GetFileNameWithoutExtension(path)[(6 + world.Length)..];
+            if (world == "11-dev" && name.StartsWith("earth"))
+                continue;
+            double[] p = Load(path)["place"];
+            places.Add((world, name, name.Contains("coast") || name.Contains("interior") || name.Contains("slope"), new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])));
+        }
+    }
+    void Mark(string what, bool ok, string detail)
+    {
+        failed |= !ok;
+        Console.WriteLine($"{(ok ? "ok  " : "MISS")} {what,-44} {detail}");
+    }
+    var results = new Dictionary<WeatherCorrections, SiteWeather[]>();
+    foreach (WeatherCorrections arm in arms.Append(WeatherCorrections.None).Distinct())
+    {
+        var made = new SiteWeather[places.Count];
+        Parallel.For(0, places.Count, n => made[n] = AtmosphereWeather.Calculate(worlds[places[n].World], places[n].Place, 0, hours, 0, hours, arm));
+        results[arm] = made;
+    }
+    foreach (WeatherCorrections arm in arms)
+    {
+        Console.WriteLine($"== {arm}");
+        SiteWeather[] made = results[arm], exact = results[WeatherCorrections.None];
+        double worstYear = 0, worstWarmth = 0;
+        int snow = 0, warmSnow = 0, starts = 0, clock = 0, pairs = 0, alike = 0, rainyBad = 0, rainChanged = 0, windChanged = 0, airChanged = 0, flakes = 0;
+        var at = new int[24];
+        var lead = new int[5];
+        var signs = new Dictionary<SkySign, (int All, int Wet)>();
+        var wetDays = new Dictionary<string, int[]>();
+        double topCloud = 0;
+        for (int n = 0; n < made.Length; n++)
+        {
+            SiteWeather w = made[n], old = exact[n];
+            var (world, name, main, place) = places[n];
+            double[] warmth = [.. w.UsualC.Zip(w.ChangeC, (a, b) => a + b)];
+            rainChanged += w.RainMm.SequenceEqual(old.RainMm) ? 0 : 1;
+            windChanged += w.WindMs.SequenceEqual(old.WindMs) && w.PressureHpa.SequenceEqual(old.PressureHpa) ? 0 : 1;
+            airChanged += w.ChangeC.SequenceEqual(old.ChangeC) ? 0 : 1;
+            flakes += w.Falling.Zip(old.Falling).Count(p => p.First != p.Second);
+            for (int y = 0; y < 3; y++)
+            {
+                double now = w.RainMm.Skip(y * year).Take(year).Sum(), then = old.RainMm.Skip(y * year).Take(year).Sum();
+                worstYear = Math.Max(worstYear, then > 0 ? Math.Abs(now / then - 1) : now);
+                rainyBad += w.RainMm.Skip(y * year).Take(year).Max() > Math.Min(100, .1 * now) + 1e-6 ? 1 : 0;
+            }
+            for (int b = 0; b < hours; b += 360)
+                worstWarmth = Math.Max(worstWarmth, Math.Abs(w.ChangeC.Skip(b).Take(360).Average() - old.ChangeC.Skip(b).Take(360).Average()));
+            int before = -1;
+            for (int i = 0; i < hours; i++)
+            {
+                snow += w.Falling[i] == FallingKind.Snow ? 1 : 0;
+                warmSnow += w.Falling[i] == FallingKind.Snow && warmth[i] > 1 ? 1 : 0;
+                topCloud = Math.Max(topCloud, Math.Max(w.Sky.Low[i], w.Sky.High[i]));
+                if (main && i > 0 && w.Sky.Sign[i] != w.Sky.Sign[i - 1] && i < hours - 12)
+                {
+                    var (all, wet) = signs.GetValueOrDefault(w.Sky.Sign[i]);
+                    signs[w.Sky.Sign[i]] = (all + 1, wet + (w.RainMm.Skip(i + 1).Take(12).Any(v => v > 0) ? 1 : 0));
+                }
+                if (i < 4 || !(w.RainMm[i] > 0) || w.RainMm[i - 1] > 0 || w.Sky.Heaped[i] < .5)
+                    continue;
+                starts++;
+                int local = (int)AtmosphereWeather.SolarHour(i, place.LongitudeDeg);
+                at[local]++;
+                clock += local is >= 10 and < 14 ? 1 : 0;
+                if (before >= 0 && i - before is > 16 and < 32)
+                    (pairs, alike) = (pairs + 1, alike + (Math.Abs(i - before - 24) <= 1 ? 1 : 0));
+                before = i;
+                // Dry hours just before it with cloud that keeps growing.
+                int grown = 0;
+                while (grown < 4 && w.RainMm[i - 1 - grown] == 0 && w.Sky.Low[i - 1 - grown] >= .06 && w.Sky.Low[i - 1 - grown] <= w.Sky.Low[i - grown] + 1e-9)
+                    grown++;
+                lead[grown]++;
+            }
+            if (world != "earth")
+                continue;
+            string city = name[..name.LastIndexOf('-')];
+            int first = (int)((24 - AtmosphereWeather.SolarHour(0, place.LongitudeDeg)) % 24);
+            double[] days = [.. Enumerable.Range(0, 180).Select(d => w.RainMm.Skip(d * 24).Take(24).Sum())];
+            double[] share = [.. Enumerable.Range(0, 3).Select(y => days.Skip(60 * y).Take(60).Max() / days.Skip(60 * y).Take(60).Sum()).Order()];
+            bool desert = deserts.Contains(city);
+            if (city != "Yakutsk")
+                Mark($"{city} wettest day", share[1] <= (desert ? .60 : .35) && share[2] <= (desert ? .92 : .55), $"{share[1]:f3} {share[2]:f3}");
+            else
+                Console.WriteLine($"note Yakutsk wettest day {share[1]:f3} {share[2]:f3}, skipped by the owner");
+            wetDays[city] = [.. Enumerable.Range(0, 3).Select(y => days.Skip(60 * y).Take(60).Count(v => v > 0))];
+            if (city is "Mumbai" or "Darwin")
+                for (int y = 0; y < 3; y++)
+                {
+                    double warm = Enumerable.Range(0, year).Where(h => (h is >= 120 and < 840) == (place.LatitudeDeg > 0)).Sum(h => w.RainMm[y * year + h]);
+                    Mark($"{city} warm half, year {y}", warm > .5 * w.RainMm.Skip(y * year).Take(year).Sum(), $"{warm / w.RainMm.Skip(y * year).Take(year).Sum():f3}");
+                }
+        }
+        foreach (string city in deserts)
+            Mark($"{city} fewer wet days than Singapore", wetDays[city].Zip(wetDays["Singapore"]).All(p => p.First < p.Second), string.Join(" ", wetDays[city]) + " against " + string.Join(" ", wetDays["Singapore"]));
+        Mark("yearly rain unchanged", worstYear < 1e-6, $"worst {worstYear:e1}");
+        Mark("hourly limit kept", rainyBad == 0, $"{rainyBad} years over");
+        bool snowOn = arm.HasFlag(WeatherCorrections.Snow), timingOn = arm.HasFlag(WeatherCorrections.Timing), cloudOn = arm.HasFlag(WeatherCorrections.Buildup);
+        double clockwork = clock / (double)starts, repeated = alike / (double)Math.Max(1, pairs), warned = lead.Skip(2).Sum() / (double)starts;
+        Mark("wind and pressure identical", windChanged == 0, $"{windChanged} places");
+        if (snowOn)
+            Mark("no snow above 1 C", warmSnow == 0, $"{warmSnow} hours");
+        if (!timingOn)
+            Mark("rain and temperature identical", rainChanged + airChanged == 0, $"{rainChanged} {airChanged} places");
+        if (arm == WeatherCorrections.Snow)
+            Mark("only snow becomes rain", made.Zip(exact).All(p => p.First.Falling.Zip(p.Second.Falling).All(q => q.First == q.Second ||
+                q is { First: FallingKind.Rain, Second: FallingKind.Snow })), $"{flakes} hours");
+        if (timingOn)
+        {
+            Mark("starts from 10 to 14", clockwork <= .60, $"{clockwork:f3}");
+            Mark("starts within an hour of the day before", repeated <= .45, $"{repeated:f3}");
+            Mark("15-day temperature", worstWarmth < .1, $"{worstWarmth:f4}");
+        }
+        if (cloudOn)
+            Mark("two hours of growing cloud", warned >= .80, $"{warned:f3}");
+        if (arm == WeatherCorrections.All)
+            foreach (SkySign sign in new[] { SkySign.DarkBank, SkySign.Towers, SkySign.Veil, SkySign.Streaks, SkySign.WindTurn, SkySign.Puffs })
+                Mark($"{sign} is no promise", signs[sign].Wet / (double)signs[sign].All is >= .10 and <= .90, $"{signs[sign].Wet / (double)signs[sign].All:f3}");
+        Mark("cloud between 0 and 1", topCloud <= 1, $"{topCloud:f3}");
+        Console.WriteLine($"stat places changed: rain {rainChanged}, wind or pressure {windChanged}, temperature {airChanged}; hours with another kind of rain or snow {flakes}");
+        Console.WriteLine($"stat 15-day temperature moved at most {worstWarmth:f4} C");
+        Console.WriteLine($"stat snow hours {snow}, above 1 C {warmSnow}");
+        Console.WriteLine($"stat daytime shower starts {starts}, from 10 to 14 {clock / (double)starts:f3}, next day within an hour {alike / (double)Math.Max(1, pairs):f3} of {pairs}");
+        Console.WriteLine($"stat starts by local hour {string.Join(" ", at)}, busiest {at.Max() / (double)starts:f3}");
+        Console.WriteLine($"stat hours of growing cloud before them 0-4: {string.Join(" ", lead.Select(v => (v / (double)starts).ToString("f3")))}");
+        foreach (var (sign, (all, wet)) in signs.OrderBy(s => s.Key))
+            Console.WriteLine($"stat sign {sign,-9} {all} times, rain within 12 h {wet / (double)all:f3}");
+    }
+    foreach (WeatherCorrections arm in arms)
+        Time($"one place, one year, {arm}", () => AtmosphereWeather.Year(worlds["earth"], places[0].Place, 1, arm));
 }
 
 static AtmosphereTiles Tiles(Dictionary<string, double[]> x) => new(x["tile.lon_deg"], x["tile.lat_deg"],
@@ -364,6 +507,14 @@ if (args.Contains("storms"))
     foreach (string world in new[] { "11-dev", "11-dev-earth30", "11-dev-earth40" })
         Generated(world);
     Console.WriteLine(failed ? "FAILED" : "all matched");
+    return failed ? 1 : 0;
+}
+if (args.Contains("corrections"))
+{
+    WeatherCorrections[] arms = args.Contains("baseline") ? [WeatherCorrections.None] :
+        [WeatherCorrections.None, WeatherCorrections.Snow, WeatherCorrections.Timing, WeatherCorrections.Buildup, WeatherCorrections.All];
+    Corrected(arms);
+    Console.WriteLine(failed ? "FAILED" : "all passed");
     return failed ? 1 : 0;
 }
 Draws();

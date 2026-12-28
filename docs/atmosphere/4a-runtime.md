@@ -240,3 +240,32 @@ python3 -B -m tools.atmosphere.export_4a storms
 ```bash
 /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- storms
 ```
+
+## 4A-4 rules and marks · registered 28 December 2026
+
+Three corrections, each with its own switch. With all of them off, the weather still repeats the accepted offline rules exactly.
+
+1. **Snow near freezing.** Snow falls at 1 °C or below everywhere. Before, very dry air allowed it up to 5 °C.
+2. **Shower timing.** The day's heat makes showers up to two hours earlier or later, evenly spread, with one draw a day that neighbours share. Only the heat that makes showers shifts. The daily temperature curve does not.
+3. **Cloud before showers.** In the three dry hours before a daytime shower, heaped cloud grows to 62%, 80% and 95% of what would rain. Only cloud changes. A daytime shower is one with at least half of its lift from the day's heat.
+
+**Measured before registering**, with everything off, over three years at 52 places:
+
+| | Uncorrected |
+|---|---|
+| Snow hours above 1 °C | 207 of 4,635 |
+| Daytime showers starting from 10:00 to 14:00 | 73% of 1,088 |
+| Next day's shower starting within an hour of the last | 58% of 182 |
+| Daytime showers with two or more hours of growing cloud first | 56% |
+
+No correction had been run when these marks were written.
+
+**Marks.** Scored once. On a miss, stop for the owner. No retuning.
+
+- **All:** rain in every year unchanged, hourly limit kept. The city rain marks from 3D-2 hold with each correction and with all three: wettest day (Yakutsk excepted by the owner), warm-season rain in Mumbai and Darwin, and fewer wet days in the desert cities than in Singapore.
+- **Off:** the full comparison with Python from 4A-2 gives the same result as before.
+- **Snow:** none above 1 °C. Rain amounts, temperature and wind are identical to the exact version, and the only change is snow becoming rain.
+- **Timing:** at most 60% of daytime showers start from 10:00 to 14:00, and at most 45% start within an hour of the day before. Wind and pressure are identical, and no 15-day average temperature moves by 0.1 °C.
+- **Cloud:** at least 80% of daytime showers have two or more hours of growing cloud first. Rain, temperature and wind are identical.
+- **All three together:** the snow, timing and cloud marks again. Each uncertain sign (dark bank, towers, veil, streaks, change of wind, puffs) is followed by rain or snow within 12 hours in 10–90% of cases at coasts, interiors and slopes, so no sign is a certain promise.
+

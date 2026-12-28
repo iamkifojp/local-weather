@@ -19,6 +19,20 @@ internal enum FallingKind : byte { None, Rain, Snow }
 /// <summary>What someone outside would notice, most important first.</summary>
 internal enum SkySign : byte { Rain, DarkBank, Towers, Veil, Streaks, Clearing, WindTurn, Puffs, Mist, Grey, Clear }
 
+/// <summary>Small changes to the accepted offline rules. Without them the weather repeats those rules exactly.</summary>
+[Flags]
+internal enum WeatherCorrections
+{
+    None = 0,
+    /// <summary>Snow falls only at or near freezing, as in the game's own weather.</summary>
+    Snow = 1,
+    /// <summary>Daytime showers start up to two hours earlier or later from day to day.</summary>
+    Timing = 2,
+    /// <summary>Heaped cloud grows for three hours before a daytime shower.</summary>
+    Buildup = 4,
+    All = Snow | Timing | Buildup,
+}
+
 /// <summary>A high, low or front going past one place. Hours count from the start of year 0.</summary>
 internal sealed record Passing(
     MovingSystem System, double Hour, double? WarmFront, double? ColdFront, double ApproachHour, double ClearingHour, double AirChangeC);
@@ -46,7 +60,8 @@ internal sealed class SiteWeather
 
 /// <summary>
 /// Rain, snow, temperature, wind and sky at a place, hour by hour. The world decides how much falls in a year and this
-/// decides when. Repeats the accepted offline rules (fronts_v2 in tools/atmosphere/weather_2b.py) step for step.
+/// decides when. Repeats the accepted offline rules (fronts_v2 in tools/atmosphere/weather_2b.py) step for step, apart from
+/// <see cref="WeatherCorrections"/>.
 /// Uses no game objects. Safe on any thread.
 /// </summary>
 internal static class AtmosphereWeather
@@ -60,14 +75,16 @@ internal static class AtmosphereWeather
     /// One game year. It is always worked out with the same 30 days on either side, so the answer never depends on what
     /// else was asked for.
     /// </summary>
-    internal static SiteWeather Year(AtmosphereSystems systems, in AtmospherePlace place, int year) =>
-        Calculate(systems, place, (long)year * YearHours - Margin, YearHours + 2 * Margin, Margin, YearHours);
+    internal static SiteWeather Year(AtmosphereSystems systems, in AtmospherePlace place, int year,
+        WeatherCorrections corrections = WeatherCorrections.All) =>
+        Calculate(systems, place, (long)year * YearHours - Margin, YearHours + 2 * Margin, Margin, YearHours, corrections);
 
     /// <summary>
     /// The hours from <paramref name="first"/>, a whole number of 15-day blocks. Keeps only the part asked for. Amounts of
     /// rain are right only in years that lie wholly inside.
     /// </summary>
-    internal static SiteWeather Calculate(AtmosphereSystems world, in AtmospherePlace place, long first, int count, int keepFrom, int keep)
+    internal static SiteWeather Calculate(AtmosphereSystems world, in AtmospherePlace place, long first, int count, int keepFrom, int keep,
+        WeatherCorrections corrections = WeatherCorrections.All)
     {
         if (first % BlockHours != 0 || count % BlockHours != 0)
             throw new ArgumentException("Weather is worked out in whole blocks of 15 days.");
@@ -82,6 +99,9 @@ internal static class AtmosphereWeather
         double belt = 1 - .6 * Unit((Math.Abs(lat) - 10) / 20);
         byte[] spells = AtmosphereRandom.Hash($"{world.Seed}|spells", 8);
         double shift = Part(spells, 0), slowShift = Part(spells, 4);
+        bool timing = corrections.HasFlag(WeatherCorrections.Timing);
+        long localDay = long.MinValue;
+        double delay = 0;
 
         double[] usual = new double[count], moisture = new double[count], lift = new double[count], raw = new double[count];
         double[] range = new double[count], change = new double[count], solar = new double[count];
@@ -92,7 +112,15 @@ internal static class AtmosphereWeather
             double season = Math.Cos(Tau * (day - 20) / 60) * side, warm = Unit(.5 + .5 * season);
             double baseline = usual[i] = place.WinterC * (1 - warm) + place.SummerC * warm;
             hottest = Math.Max(hottest, baseline);
-            solar[i] = Math.Cos(Tau * (SolarHour(first + i, place.LongitudeDeg) - 15) / 24);
+            double local = SolarHour(first + i, place.LongitudeDeg), heating = solar[i] = Math.Cos(Tau * (local - 15) / 24);
+            if (timing)
+            {
+                // The delay changes at 3:00, when there is never any heating to shift.
+                long today = (long)Math.Floor((first + i + place.LongitudeDeg / 15 - 3) / 24);
+                if (today != localDay)
+                    (localDay, delay) = (today, ShowerDelay(world.Seed, place, today));
+                heating = Math.Cos(Tau * (local - 15 - delay) / 24);
+            }
             double speed = Math.Sqrt(air.LowEast[i] * air.LowEast[i] + air.LowNorth[i] * air.LowNorth[i]) * AtmosphereWinds.LowerMs;
 
             var (supply, slope, ocean, warmestSea, ridge) = Supply(world.Winds, place, air.LowEast[i], air.LowNorth[i], first + i);
@@ -103,7 +131,7 @@ internal static class AtmosphereWeather
             double wave = .5 + .3 * Math.Sin(Tau * (day / 3.7 - place.LongitudeDeg / 90 + shift)) +
                 .2 * Math.Sin(Tau * (day / 2.15 + lat / 73 + slowShift));
             double surge = place.Monsoon * warm * (.3 + .7 * wave) * (.55 + .45 * Unit(speed / 8));
-            double instability = Unit((baseline + 3) / 28) * Math.Max(0, solar[i]) * (.25 + .75 * wave);
+            double instability = Unit((baseline + 3) / 28) * Math.Max(0, heating) * (.25 + .75 * wave);
             double terrain = slope * Unit(speed / 8) * (.15 + .35 * wave);
 
             // The warm, humid tropics and an active monsoon keep a steady rhythm. Other places have longer quiet spells.
@@ -149,12 +177,13 @@ internal static class AtmosphereWeather
         AtmospherePlace here = place;
         double[] mm = Amounts(raw, first, year => here.AnnualRainMm * YearFactor(world.Seed, here, year));
         // Snow survives a little above freezing, and further in dry air, where falling flakes cool.
-        double melt = Math.Min(5, 1 + 27 * (1 - humid) * (1 - humid));
+        double melt = corrections.HasFlag(WeatherCorrections.Snow) ? 1 : Math.Min(5, 1 + 27 * (1 - humid) * (1 - humid));
         var falling = new FallingKind[count];
         for (int i = 0; i < count; i++)
             falling[i] = !(mm[i] > 0) ? FallingKind.None : usual[i] + change[i] <= melt ? FallingKind.Snow : FallingKind.Rain;
 
-        SiteSky sky = SiteSky.Read(world, systems, place, air, first, .14 + .12 * (1 - humid), moisture, lift, heat, other, mm);
+        SiteSky sky = SiteSky.Read(world, systems, place, air, first, .14 + .12 * (1 - humid), moisture, lift, heat, other, mm,
+            corrections.HasFlag(WeatherCorrections.Buildup));
         T[] Kept<T>(T[] all) => all.AsSpan(keepFrom, keep).ToArray();
         long from = first + keepFrom;
         return new()
@@ -170,6 +199,15 @@ internal static class AtmosphereWeather
     {
         double local = (hour + lon / 15) % 24;
         return local < 0 ? local + 24 : local;
+    }
+
+    /// <summary>
+    /// How many hours later than usual the day's heat makes showers, evenly spread from -2 to 2. Neighbours share it.
+    /// </summary>
+    private static double ShowerDelay(int seed, in AtmospherePlace place, long day)
+    {
+        double x = AtmosphereRandom.Share($"{seed}|shower_start|{day}") + place.LongitudeDeg / 90 + place.LatitudeDeg / 45;
+        return 4 * Math.Abs(2 * (x - Math.Floor(x)) - 1) - 2;
     }
 
     private static double Part(byte[] hash, int at) => BinaryPrimitives.ReadUInt32BigEndian(hash.AsSpan(at)) / 4294967296.0;
