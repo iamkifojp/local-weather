@@ -1,0 +1,9 @@
+group,storms,n,passage_p10_h,passage_med_h,passage_p90_h,share_12_28h,rain_med_h,wind_med_h,core_med_h,eye_med_ticks,eyes,eyes_4000
+all,every,564,17.21,44.792,87.718,0.16,41.792,37.521,0.0,8885.0,9,7
+all,neither formed nor died here,389,19.172,42.87,84.562,0.19,39.87,35.824,0.0,9256.0,8,7
+direct_hit,every,129,41.44,62.718,94.311,0.0,59.718,54.472,18.814,8885.0,9,7
+direct_hit,neither formed nor died here,96,41.43,56.523,90.208,0.0,53.523,50.723,18.888,9256.0,8,7
+eye,every,9,50.79,67.604,80.121,0.0,64.604,61.422,28.578,8885.0,9,7
+eye,neither formed nor died here,8,50.318,64.619,76.475,0.0,61.619,59.281,27.522,9256.0,8,7
+passing,every,435,14.301,38.5,79.58,0.207,35.5,31.175,0.0,nan,0,0
+passing,neither formed nor died here,293,18.215,37.779,76.372,0.253,34.779,30.194,0.0,nan,0,0

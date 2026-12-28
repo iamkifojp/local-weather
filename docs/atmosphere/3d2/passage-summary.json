@@ -1,0 +1,24 @@
+{
+  "events": 564,
+  "wet": 564,
+  "check": {
+    "samples": 6000,
+    "wrong": 0,
+    "edges": 1477,
+    "edges_off_by_more_than_one_tick": 0
+  },
+  "gaps": 8,
+  "born_here": 66,
+  "died_here": 123,
+  "overlapping_pairs": 6,
+  "wind_events": 508,
+  "never_alerted": 0,
+  "alerted_no_wind": 247,
+  "lead_h": {
+    "10": 0.5842400000000011,
+    "50": 50.755399999999995,
+    "90": 114.75184
+  },
+  "lead_at_least_12h": 0.8090551181102362,
+  "seconds": 20.800166834000265
+}

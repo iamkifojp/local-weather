@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [Typhoon passage and cost (3D-2, parts 1 and 3)](docs/atmosphere/3d2-impacts.md#results). Direct hits last 63 h in the middle case, against a fixed 18 h in 1.1, and eyes are rare. A C# port matched all 1,346 storms and 18,103 forecasts. Twenty years take 749 ms, against 114 ms for 1.1 and a provisional 50 ms target. Rain and floods not yet run. Offline only.
+
 - 28 December 2026 · [Five-day causal typhoon forecasts (3D-1)](docs/atmosphere/3d1-forecasts.md#results--28-december-2026). Evaluated four strictly causal forecast methods over 20 game years (`1,346` storms, `18,103` issues/method) on the frozen 3C-6 `taper` model with exact frozen parity and derived checkpoint reload determinism. Owner accepted **`extrapolate_systems`**, which beat constant velocity and persistence at every lead (`+12%` at `12 h` to `+47%` at `120 h`, colony `r_outer` CSI `0.664`, `0` pre-birth alerts, calibrated `R67`/`R90` cones). Offline only.
 
 - 28 December 2026 · [8–25° tropical births and tapered wobble](docs/atmosphere/3c6-taper.md). The owner froze the offline model at 39 of 41 marks. All nine equator crossings disappeared while typical game turns stayed within a degree of observations. The owner accepted excess game births at 8–10° and the absence of game wind samples inside 5°.

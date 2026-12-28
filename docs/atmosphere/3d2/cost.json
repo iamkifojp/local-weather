@@ -1,0 +1,168 @@
+{
+  "cold": [
+    {
+      "load_ms": 14.1853,
+      "twenty_years_ms": 871.5016,
+      "first_place_ms": 1.0819,
+      "refresh_ms": 2.1515,
+      "refresh_storms": 9,
+      "storms": 1405,
+      "hits": 34
+    },
+    {
+      "load_ms": 14.1477,
+      "twenty_years_ms": 875.1547,
+      "first_place_ms": 1.2295,
+      "refresh_ms": 2.1128,
+      "refresh_storms": 9,
+      "storms": 1405,
+      "hits": 34
+    },
+    {
+      "load_ms": 14.0395,
+      "twenty_years_ms": 873.1505,
+      "first_place_ms": 1.0831,
+      "refresh_ms": 2.2277,
+      "refresh_storms": 9,
+      "storms": 1405,
+      "hits": 34
+    },
+    {
+      "load_ms": 14.2028,
+      "twenty_years_ms": 873.4497,
+      "first_place_ms": 1.3334,
+      "refresh_ms": 2.1116,
+      "refresh_storms": 9,
+      "storms": 1405,
+      "hits": 34
+    },
+    {
+      "load_ms": 14.3528,
+      "twenty_years_ms": 874.5747,
+      "first_place_ms": 1.0294,
+      "refresh_ms": 2.1783,
+      "refresh_storms": 9,
+      "storms": 1405,
+      "hits": 34
+    }
+  ],
+  "cold11": [
+    {
+      "read_text_and_build_ms": 304.8059,
+      "twenty_years_ms": 305.8933,
+      "first_place_ms": 0.366,
+      "storms": 1010,
+      "hits": 29
+    },
+    {
+      "read_text_and_build_ms": 308.7902,
+      "twenty_years_ms": 307.4411,
+      "first_place_ms": 0.3271,
+      "storms": 1010,
+      "hits": 29
+    },
+    {
+      "read_text_and_build_ms": 304.6235,
+      "twenty_years_ms": 312.641,
+      "first_place_ms": 0.3561,
+      "storms": 1010,
+      "hits": 29
+    },
+    {
+      "read_text_and_build_ms": 307.4544,
+      "twenty_years_ms": 309.7153,
+      "first_place_ms": 0.3355,
+      "storms": 1010,
+      "hits": 29
+    },
+    {
+      "read_text_and_build_ms": 313.3159,
+      "twenty_years_ms": 320.1533,
+      "first_place_ms": 0.362,
+      "storms": 1010,
+      "hits": 29
+    }
+  ],
+  "warm": {
+    "twenty_years": {
+      "n": 30,
+      "median_ms": 749.2343,
+      "p95_ms": 757.0071,
+      "max_ms": 758.522,
+      "median_alloc_kib": 29545.734375
+    },
+    "storms": 1405,
+    "timed_parts": {
+      "whole_ms": 750.1814,
+      "movement_ms": 7.558916,
+      "structure_and_conditions_ms": 251.410214,
+      "births_spacing_meetings_ms": 491.2122700000001
+    },
+    "retained_fields_mib": 35.25392150878906,
+    "retained_tracks_mib": 14.548583984375,
+    "rebuild_one_year_from_checkpoint": {
+      "n": 30,
+      "median_ms": 31.7544,
+      "p95_ms": 31.9673,
+      "max_ms": 32.2652,
+      "median_alloc_kib": 1514.6328125
+    },
+    "rebuild_same": true,
+    "refresh_usual": {
+      "storms": 8,
+      "time": {
+        "n": 30,
+        "median_ms": 1.4446,
+        "p95_ms": 1.5224,
+        "max_ms": 1.6005,
+        "median_alloc_kib": 1036.0703125
+      }
+    },
+    "refresh_most": {
+      "storms": 15,
+      "time": {
+        "n": 30,
+        "median_ms": 1.7702,
+        "p95_ms": 1.8586,
+        "max_ms": 1.93,
+        "median_alloc_kib": 1942.5
+      }
+    },
+    "place_uncached": {
+      "n": 30,
+      "median_ms": 0.2947,
+      "p95_ms": 0.3696,
+      "max_ms": 0.3788,
+      "median_alloc_kib": 4.0234375
+    },
+    "place_cached": {
+      "n": 30,
+      "median_ms": 0,
+      "p95_ms": 0,
+      "max_ms": 0.0002,
+      "median_alloc_kib": 0
+    },
+    "cache_limit": 64,
+    "cache_largest": 64,
+    "cache_cleared_on_world_change": true
+  },
+  "warm11": {
+    "twenty_years": {
+      "n": 30,
+      "median_ms": 114.4774,
+      "p95_ms": 115.1105,
+      "max_ms": 115.692,
+      "median_alloc_kib": 7311.1328125
+    },
+    "storms": 1010,
+    "place_uncached": {
+      "n": 30,
+      "median_ms": 0.0525,
+      "p95_ms": 0.0682,
+      "max_ms": 0.816,
+      "median_alloc_kib": 0
+    },
+    "retained_map_mib": 1.5327987670898438,
+    "retained_tracks_mib": 7.239410400390625
+  }
+}

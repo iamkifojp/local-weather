@@ -61,3 +61,56 @@ python3 -B -m tools.atmosphere.cost_3d2 export
 python3 -B -m tools.atmosphere.cost_3d2 match
 python3 -B -m tools.atmosphere.cost_3d2 time
 ```
+
+<a id="results"></a>
+## Results · 28 December 2026
+
+Parts 1 and 3 were each scored once. **All required marks passed. The provisional 50 ms target was missed.** Part 2 has not been run.
+
+### Passage: storms last far longer than 1.1's 18 hours
+
+[Marks](3d2/passage-marks.csv) · [durations](3d2/passages.csv) · [by colony](3d2/passages-by-colony.csv) · [made-up storms](3d2/passage-cases.csv) · [summary](3d2/passage-summary.json)
+
+All seven marks passed: 6,000 of 6,000 sampled ticks agreed, all 1,477 boundaries were within a tick, and 13 events crossed a year boundary.
+
+| 20 years, 12 colonies | Events | Middle passage | 10th–90th percentile | Lasting 12–28 h |
+|---|---|---|---|---|
+| Every storm with rain | 564 | 45 h | 17–88 h | 16% |
+| Direct hits (50 kt core) | 129 | 63 h | 41–94 h | **none** |
+| Passing storms | 435 | 39 h | 14–80 h | 21% |
+
+- **Direct hits.** The shortest lasted 33 h. The core alone stays for about 19 h, close to 1.1's whole storm. Leaving out storms that formed or died on site shortens this only to 57 h.
+- **Why.** Storms are several degrees wide and usually move at about 5 m/s. A typical made-up storm takes 73 h to pass overhead and a fast one 32 h. Broad moderate storms last much longer than compact intense ones (129 h against 45 h). A nearly stalled one rains for its whole two weeks.
+- **Eyes are rare.** Nine in 240 colony-years, seven of them long enough for the 4,000-tick sky fade.
+- **Rain time.** Storm rain covers 3–12% of the year, most at Cairns and Luzon. This is time inside the rain zone, not an amount.
+- **Warning.** The middle lead is 51 h, and 81% get at least 12 h. In 48 of 508 wind events (9%) the first alert came with the wind already there, and the longest such delay was 3.5 h. A further 247 alerts brought no wind.
+- **Overlaps** are uncommon: six pairs in 20 years. In eight events the rain stopped and returned, which counts as one event.
+
+### Cost: the port is exact, but slower than hoped
+
+[Match](3d2/port-match.json) · [timings](3d2/cost.json)
+
+All 1,346 storms and 18,103 forecasts match Python in length and meetings, with positions within 3e-12°.
+
+| Apple M5, one thread, Release | New model | 1.1 |
+|---|---|---|
+| 20 years, warm, median (p95) | **749 ms** (757) | 114 ms (115) |
+| 20 years, cold start, median | 873 ms | 310 ms |
+| One year from a checkpoint | 32 ms (32) | not measured |
+| Forecast refresh, 8 storms / 15 storms | 1.4 / 1.8 ms | none |
+| New place / cached place | 0.29 ms / under 0.001 ms | 0.05 ms / not measured |
+| Memory allocated for 20 years | 29 MiB | 7 MiB |
+| Memory kept: fields / tracks | 35 / 15 MiB | 1.5 / 7 MiB |
+
+- **50 ms target.** The new model takes about 15 times that, and 6.5 times as long as 1.1. 1.1 misses it too, at 114 ms.
+- **Where it goes.** Births, spacing and meetings take 65%, and structure with sea and air conditions 34%. Movement takes 1%.
+- **Not comparable in every way.** The new model reads its random draws from a file and 1.1 makes its own, so the real gap is wider. The new run also includes a 40-day warm-up. Cold loading differs in kind (binary fields against a text tile list), so it is left out of the table.
+- **Checks passed.** The place cache stayed at its limit of 64, and a new world emptied it. A year rebuilt from a checkpoint matched, leaving out storms whose meeting came too late for the rebuild to see.
+
+**Proposed remedy for 4A:** work out one year at a time from saved checkpoints, never all 20 at once. Each year fits within 50 ms here. Years depend on the ones before, so the first look at a distant year still needs those built, in the background or spread over frames. Skipping old storm trails that are out of range may cut the births share, but that is untested.
+
+### Still open
+
+- Part 2, rain and floods, until the owner chooses its sites.
+- The cost of building wind fields and random draws in C#, unknown until 4A.
+- Timings come from one fast machine under .NET 10. RimWorld's Mono runtime was not tested, and may well be slower.
