@@ -21,12 +21,12 @@ internal readonly record struct CloudShade(float Cover, float Edge, float Dark, 
     // Starting points, to be judged by eye. Moving shadows stop at roofs and rock, so most of a storm's gloom is in Even.
     internal static CloudShade Of(CloudLook look) => look switch
     {
-        CloudLook.Hazy => new(.50f, .50f, .07f, .90f, .75f, false, 256, 8f),
-        CloudLook.Patches => new(.35f, .10f, .34f, 1f, 0f, false, 256, 3.5f),
-        CloudLook.Patterned => new(.68f, .34f, .30f, .95f, .30f, true, 256, 5f),
+        CloudLook.Hazy => new(.50f, .50f, .07f, .90f, .75f, false, 256, 4f),
+        CloudLook.Patches => new(.35f, .10f, .34f, 1f, 0f, false, 256, 1.8f),
+        CloudLook.Patterned => new(.70f, .30f, .32f, 1f, .30f, true, 256, 1.5f),
         CloudLook.Dull => new(0f, 1f, 0f, .76f, .90f, false, 256, 0f),
         CloudLook.Rain => new(0f, 1f, 0f, .66f, .90f, false, 256, 0f),
-        CloudLook.Storm => new(.80f, .14f, .24f, .60f, .60f, false, 900, 14f),
+        CloudLook.Storm => new(.80f, .14f, .24f, .60f, .60f, false, 900, 8f),
         _ => new(0f, 1f, 0f, 1f, 0f, false, 256, 0f),
     };
 }
@@ -49,10 +49,17 @@ internal static class CloudPattern
                 float noise = 0, weight = .5f;
                 for (int period = rolls ? 8 : 7, octave = 0; octave < 4; octave++, period *= 2, weight *= .5f)
                     noise += weight * Noise(u * period, v * period, period, octave);
-                // Bent, or the clouds look like discs. Rolls are stretched as well.
+                // Bent, or the clouds look like discs.
                 float bendX = Noise(u * 6, v * 6, 6, 21) + .5f * Noise(u * 14, v * 14, 14, 22);
                 float bendY = Noise(u * 6, v * 6, 6, 23) + .5f * Noise(u * 14, v * 14, 14, 24);
-                noise = 1.1f * noise - Nearest(u * (rolls ? 6 : 5) + .8f * bendX, v * (rolls ? 11 : 5) + .8f * bendY, rolls ? 6 : 5, rolls ? 11 : 5);
+                if (rolls)
+                {
+                    // Long rolls lying in rows, with narrow, uneven gaps between them.
+                    var (near, next) = Nearest(u * 9 + .5f * bendX, v * 18 + .8f * bendY, 9, 18, .4f);
+                    noise = next - near + .5f * noise;
+                }
+                else
+                    noise = 1.1f * noise - Nearest(u * 5 + .8f * bendX, v * 5 + .8f * bendY, 5, 5, .7f).Near;
                 raw[y * Size + x] = noise;
             }
         var order = new int[raw.Length];
@@ -127,19 +134,33 @@ internal static class CloudPattern
         return low + b * (high - low);
     }
 
-    /// <summary>Distance to the nearest of one scattered point in each square. Low in the middle of a roll.</summary>
-    private static float Nearest(float x, float y, int across, int along)
+    /// <summary>
+    /// Distances to the nearest two of one scattered point in each square. The nearest is low in the middle of a cloud, and
+    /// the two are equal halfway between clouds. With an even number of rows, every second
+    /// row is shifted by half a square, like bricks.
+    /// </summary>
+    private static (float Near, float Next) Nearest(float x, float y, int across, int along, float scatter)
     {
-        int x0 = (int)MathF.Floor(x), y0 = (int)MathF.Floor(y);
-        float best = 9f;
-        for (int i = -1; i <= 1; i++)
-            for (int j = -1; j <= 1; j++)
+        int y0 = (int)MathF.Floor(y);
+        float best = 9f, second = 9f;
+        for (int j = -2; j <= 2; j++)
+        {
+            int cy = (y0 + j + 2 * along) % along;
+            float shift = along % 2 == 0 && cy % 2 == 1 ? .5f : 0f;
+            int x0 = (int)MathF.Floor(x - shift);
+            for (int i = -2; i <= 2; i++)
             {
-                int cx = (x0 + i + 2 * across) % across, cy = (y0 + j + 2 * along) % along;
-                float dx = x0 + i + .15f + .7f * Hash(cx, cy, 11) - x, dy = y0 + j + .15f + .7f * Hash(cx, cy, 12) - y;
-                best = Math.Min(best, dx * dx + dy * dy);
+                int cx = (x0 + i + 2 * across) % across;
+                float dx = x0 + i + shift + .5f + scatter * (Hash(cx, cy, 11) - .5f) - x;
+                float dy = y0 + j + .5f + scatter * (Hash(cx, cy, 12) - .5f) - y;
+                float d = dx * dx + dy * dy;
+                if (d < best)
+                    (best, second) = (d, best);
+                else if (d < second)
+                    second = d;
             }
-        return MathF.Sqrt(best);
+        }
+        return (MathF.Sqrt(best), MathF.Sqrt(second));
     }
 
     private static float Hash(int x, int y, int salt)

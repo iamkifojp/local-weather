@@ -197,17 +197,18 @@ After the last run, only an unused comparison sheet was removed. The code was re
 
 ### After the owner's first look
 
-- **Softer edges.** The owner found the shadows too sharp. They now have a Gaussian blur, measured in cells: 3.5 for cumulus, 5 for stratocumulus, 8 for hazy cloud and 14 for storms.
+- **Softer edges.** The owner found the shadows too sharp. The first blur then hid the difference between cumulus and stratocumulus, so it was about halved. In cells, it is now 1.8 for cumulus, 1.5 for stratocumulus, 4 for hazy cloud and 8 for storms.
+- **Clearer stratocumulus.** It is now rows of rolls about 28 by 14 cells, with narrow, uneven sunny gaps. Rolls twice that size were tried first, but too few fit on open ground to show a pattern.
 - **Nimbostratus has its own look**, darker than stratus. Test skies also allow for the grey RimWorld already gives rain.
-- **Runs:** `pickle-qls9uag6` (rain clouds) and `pickle-gut8j93x` (with blur) both passed with 0 logged errors.
+- **Runs:** `pickle-qls9uag6` (rain clouds), `pickle-gut8j93x` (first blur), `pickle-xsn2z6bj` (less blur, large rolls) and `pickle-8lgswaev` (final) all passed with 0 logged errors.
 
 | Cloud | Brightness of the ground, clear sky = 100% |
 |---|---|
 | Cumulus | 66% in shadow, 100% in the sun |
-| Stratocumulus | 67% in shadow, 93% in the gaps |
+| Stratocumulus | 68% in shadow, 96% in the gaps |
 | Stratus | 77% |
 | Nimbostratus, raining | 69% |
-| Cumulonimbus | 47% in shadow, 61% in its lightest parts |
+| Cumulonimbus | 47% in shadow, 62% in its lightest parts |
 
 Not tested: green or snowy ground, dusk, a second colony, or other visual mods.
 
