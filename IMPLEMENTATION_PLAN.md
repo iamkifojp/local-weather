@@ -2398,3 +2398,8 @@ For the final version. The trial build stays as it is for T3.
 - Owner accepted both game-calendar misses and froze [3C-6](#atmosphere-3c-6) at `6223da4`. The 8–10° excess and unavailable wind inside 5° are status only. Planet calibration remains deferred to 6C.
 - Documentation only. Checked the frozen input hashes and recorded scores against the saved evidence. No simulations rerun or runtime changes. Local main, unpushed.
 - Antigravity takes [3D-1](#atmosphere-3d) in a fresh session. Check the phase gate and review `a93e67e..6223da4` against the registration before edits. Register the forecast comparison before scoring.
+
+**3C-4/5/6 review complete, 3D-1 registered / 28 December 2026 / Antigravity**
+- Phase gate clear through `8c06bb3`. Audited `2f3023b..8c06bb3` in [3c4-earth-check.md](docs/atmosphere/3c4-earth-check.md#antigravity-review--28-december-2026): all 36 3C-4 marks, 123 3C-6 arm marks, cold rebuild, repeat parity, blind map key, hashes and `12/12` unit tests reproduced with `0.00e+00` max diff. No blocking defects.
+- Non-blocking finding for 3D-1/4A: frozen 3C-6 `taper` leaks chained wakes past `warm=30/40/60` days in year 44 (`[0, 0, 0]` at `warm=120`), so reload/eviction determinism uses a derived checkpoint (active storms + wake ledger).
+- Scope for [3D-1](#atmosphere-3d): `tools/atmosphere/forecast_3d1.py`, `run_3d1.py`, `score_3d1.py`, `test_3d1.py`, [3d1-forecasts.md](docs/atmosphere/3d1-forecasts.md) and `docs/atmosphere/3d1/`. All frozen Phase 1–3C modules, `src/` and `Mod/` stay untouched. Local main, unpushed.
