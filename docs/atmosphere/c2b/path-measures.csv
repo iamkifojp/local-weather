@@ -1,0 +1,21 @@
+measure,before,after,low,high,passed_before,passed_after
+births/year,67.3,67.7,63.7,85.543,True,True
+spacing violations,0,0,0,0,True,True
+crossings,0,0,0,0,True,True
+peak,29.643,29.108,26.751,40.127,True,True
+p90,54.556,53.794,51.444,77.167,True,True
+past30 gap (pp),-4.698,-4.464,-5,5,True,True
+edge gap (pp),5.983,5.874,-8,8,True,True
+pockets gap (pp),2.094,2.14,-6,6,True,True
+busy_s gap (pp),-11.861,-12.087,-15,15,True,True
+busy_n gap (pp),-16.87,-16.707,-18.319,18.319,True,True
+past55 gap (pp),0.309,0.153,-2,2,True,True
+quiet_n,2.185,2.174,0,5,True,True
+quiet_s,3.169,3.147,0,5,True,True
+max,88.418,88.11,0,100,True,True
+over80,0.52,0.517,0,1.5,True,True
+equator,50.204,50.005,0,20,False,False
+past60,0.52,0.443,0.074,2.5,True,True
+high gap,-0.76,-1.175,-8,8,True,True
+turn gap,-0.605,-0.601,-2,2,True,True
+sharp gap,-1.437,-1.41,-5,5,True,True

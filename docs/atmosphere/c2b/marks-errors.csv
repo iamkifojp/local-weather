@@ -1,0 +1,6 @@
+mark,value,passed
+"forecast miss at 24 h within 10% of before, and best of four methods","0.74 vs 0.74 deg, next best 0.93",True
+"forecast miss at 48 h within 10% of before, and best of four methods","1.98 vs 1.97 deg, next best 2.41",True
+"forecast miss at 72 h within 10% of before, and best of four methods","3.15 vs 3.16 deg, next best 3.74",True
+"forecast miss at 96 h within 10% of before, and best of four methods","4.23 vs 4.26 deg, next best 4.92",True
+"forecast miss at 120 h within 10% of before, and best of four methods","5.44 vs 5.47 deg, next best 6.08",True

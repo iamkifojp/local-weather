@@ -863,8 +863,9 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | [3D-1](#atmosphere-3d) | Antigravity | **Accepted, 28 December 2026** · `extrapolate_systems` frozen ([evidence](docs/atmosphere/3d1-forecasts.md#results--28-december-2026)) |
 | [3D-2](#atmosphere-3d-2) | Claude Code, for Codex | **All three parts scored, 28 December 2026.** [Passage and cost](docs/atmosphere/3d2-impacts.md#results), [rain and floods](docs/atmosphere/3d2-impacts.md#results-2). One miss without storms (Yakutsk), skipped by the owner. [Gate C](docs/atmosphere/gate-c.md) accepted with conditions |
 | C1 | Claude Code | [Storm rain from pressure, size and luck](docs/atmosphere/c1-storm-rain.md). **Scored 28 December 2026, all marks passed.** Awaiting the owner. Rescore after C2 |
-| C2a | Claude Code | [Storm width and rain benchmarks](docs/atmosphere/c2-storm-width.md). **Scored 28 December 2026.** Widths, sizes and pressure match records. Two marks missed, awaiting the owner |
-| C2b | Next | Vary starting strengths. Moves tracks, so forecasts and passages need rescoring. Done when the spread of strengths is compared with real storms |
+| C2a | Claude Code | [Storm width and rain benchmarks](docs/atmosphere/c2-storm-width.md). **Scored 28 December 2026.** Widths, sizes and pressure match records. Two marks missed, accepted by the owner |
+| C2b | Claude Code | [Different starting strengths](docs/atmosphere/c2b-starting-strength.md). **Scored 28 December 2026, registered marks passed.** Taiwan's rain share fell just under its C1 floor |
+| C3 | Next | Set the typhoon share of yearly rain aside, with a yearly ceiling. Done when long-run averages hold in all 24 cities and quiet years are not filled up |
 
 <a id="best-track-decision"></a>
 **Observed storm tracks · approved and downloaded 27 December 2026.** NOAA [IBTrACS v04r01, since 1980](https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv), stored in ignored `.local/atmosphere/reference/ibtracs/` with its response headers. 145,502,300 bytes, 5,024 storms, 312,677 rows, no malformed rows. SHA-256 `35be10a79ac3dc83f54c2e7679c10b2dd71079d505b806be381e14576a245ea4`. Offline reference only, never shipped. Use 1990–2019 to match the saved ERA5 averages, main tracks only, and register the wind-speed conventions.
@@ -2464,3 +2465,10 @@ For the final version. The trial build stays as it is for T3.
 - Rain scale 0.77. Recorded storms then give measured shares in five of six wet typhoon places, with eastern Kyushu slightly high. Game storms give too little in the northwest Pacific because too few form or arrive.
 - Proposed: outside the tropics set aside the real typhoon share and fill gaps with cold cyclones. In the tropics set aside only the game's own share.
 - Not rescored: passage marks and forecast alerts with the new width. `src/` and `Mod/` untouched. Local main, unpushed.
+
+**C2b starting strength scored / 28 December 2026 / Claude Code**
+- Owner accepted C2a's two misses. Records show real storms start within 10–15 m/s and that this does not predict their peak. The trial draws from that spread.
+- [Results](docs/atmosphere/c2b-starting-strength.md#results--28-december-2026): paths, strengths and forecasts pass. Gales last 12 h in the middle case at the 12 colonies.
+- One new repeat miss: Taiwan's typhoon rain 9.6% against a 10% floor.
+- With real widths, warnings beyond 24 h are often false (44% at 24–48 h). Replaces 3D-1's "0–48 h reliable". Phase 5 should show chances.
+- Not tested: C# cost and parity with the new width, rain and starts. `src/` and `Mod/` untouched. Local main, unpushed.

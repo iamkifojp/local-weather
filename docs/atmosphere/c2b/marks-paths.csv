@@ -1,0 +1,6 @@
+mark,value,passed
+no path measure that passed before now fails,none,True
+"starting strengths within 1.5 m/s of recorded at the low, middle and high tenth",[10.5 13.  15.7] vs [10.3 12.9 15.4],True
+spread of strengths on day 1 within 20% of recorded,[14. 21. 28.] vs [13. 18. 26.],True
+spread of strengths on day 2 within 20% of recorded,[13. 24. 39.] vs [13. 21. 39.],True
+spread of strengths on day 4 within 20% of recorded,[12. 26. 51.] vs [13. 28. 54.],True

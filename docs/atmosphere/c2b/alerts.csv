@@ -1,0 +1,3 @@
+storms,gale_visits,gale_hours_middle,warned_share,warned_12h_share,notice_middle_h,false_0_24h,false_24_48h,false_48_72h,false_72_120h
+before,130,11.0,1.0,0.915,53.849,0.136,0.42,0.577,0.72
+after,121,12.0,1.0,0.934,53.463,0.168,0.438,0.601,0.733

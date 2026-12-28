@@ -40,3 +40,40 @@ python3 -B -m tools.atmosphere.start_c2b test
 python3 -B -m tools.atmosphere.start_c2b storms
 python3 -B -m tools.atmosphere.start_c2b paths    # also errors and towns, side by side
 ```
+
+## Results · 28 December 2026
+
+Scored once. **Marks 1–4 all passed.** The change is small, as expected. 1,354 storms in 20 years, against 1,346.
+
+[Path marks](c2b/marks-paths.csv) · [all path measures](c2b/path-measures.csv) · [strengths by day](c2b/strengths.csv) · [forecast marks](c2b/marks-errors.csv) · [gale warnings](c2b/alerts.csv) · [forecast tables](c2b/forecasts) · [width and rain again](c2b/width)
+
+| Wind in m/s, low / middle / high tenth | Before | Now | Recorded |
+|---|---|---|---|
+| At birth | 14 / 14 / 14 | 10.5 / 13 / 15.7 | 10.3 / 12.9 / 15.4 |
+| After 2 days | 13 / 24 / 40 | 13 / 24 / 39 | 13 / 21 / 39 |
+| After 4 days | 12 / 26 / 52 | 12 / 26 / 51 | 13 / 28 / 54 |
+
+- **Paths:** nothing that passed before now fails. The one measure with an existing miss, storms near the equator, has not changed (50.2 and 50.0).
+- **Forecasts:** misses are the same to within 1%: 2.0° at two days and 5.4° at five.
+
+### Passing times, with real widths
+
+At the 12 test colonies, a storm that brings gales now brings **12 hours of them in the middle case**. The earlier 63 hours counted first to last rain with storms that were too wide.
+
+### Repeated marks
+
+- The two accepted misses repeat: gales in Japan (24 h over nine hits, limit 18) and light storms near 980 hPa (79%, limit 60%).
+- **One new miss:** typhoons bring 9.6% of Taiwan's yearly rain, just under the 10% floor. It was 10.5% before. This is the known shortage of storms in the northwest Pacific.
+- In these 20 years no typhoon beats Numazu's wettest ordinary day (387 mm). In C2a one did. A single storm decides this.
+
+### Warnings are less certain with narrow storms
+
+| Gale warnings at 12 colonies | Before | Now |
+|---|---|---|
+| Gales warned at least 12 h ahead | 92% | 93% |
+| Middle notice | 54 h | 53 h |
+| False, issued under 24 h ahead | 14% | 17% |
+| False, 24–48 h | 42% | 44% |
+| False, 48–72 h | 58% | 60% |
+
+Both columns use real widths. [3D-1](3d1-forecasts.md) called 0–48 hours reliable, with about one strike in five false (nearly one in three for gales), using storms that were too wide. **Only the first 24 hours now earn that.** Forecast paths did not get worse; a narrow storm is simply easier to miss. The player forecast should speak of a chance beyond one day. That belongs to Phase 5.

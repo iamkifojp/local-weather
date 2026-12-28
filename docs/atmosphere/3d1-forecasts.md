@@ -99,6 +99,7 @@ Early-death contingency (`extrapolate_systems`, years `3–19`): at `120 h`, `5,
 
 - **Recommended method: `extrapolate_systems`** for all leads `0–120 h` — it beats both `constant_velocity` and `persistence_steering` by `+12%` (`12 h`) to `+47%` (`120 h`) in median track error and reduces colony false alarms by `~38–40%`.
 - **Guidance reliability by lead time:**
+  - *Later finding: with storms at real widths, only 0–24 h is reliable for a single colony. See [C2b](c2b-starting-strength.md#warnings-are-less-certain-with-narrow-storms).*
   - **0–48 h (reliable strike guidance):** `extrapolate_systems` median error `≤ 1.97°` (`220 km`), `R67 ≤ 2.55°`, arrival MAE `≤ 6.7 h`. Suitable for colony-specific strike warnings and timing.
   - **48–72 h (watch / broad corridor):** median error `3.16°` (`351 km`), `R67 = 4.01°`, `R90 = 5.86°`, arrival MAE `12.7 h`. Useful for general basin watches, **not** precise landfall timing.
   - **72–96 h (outlook only, added in the [review](#claude-review)):** median error reaches `4.26°` by 96 h, arrival MAE `14.9 h`, and about four in ten strike forecasts are false.
