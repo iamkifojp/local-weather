@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using static PlanetsmithLocalWeather.AtmosphereGrid;
+using static PlanetsmithLocalWeather.AtmosphereWeather;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>
+/// Cloud and light at a place, hour by hour, from 0 to 1. It follows from the same air that makes the rain, so there is no
+/// separate roll. Repeats the accepted offline rules (tools/atmosphere/sky_2c.py).
+/// </summary>
+internal sealed class SiteSky
+{
+    internal required double[] Low { get; init; }
+    internal required double[] Middle { get; init; }
+    internal required double[] High { get; init; }
+    /// <summary>What can be seen of the higher layers from the ground.</summary>
+    internal required double[] SeenMiddle { get; init; }
+    internal required double[] SeenHigh { get; init; }
+    internal required double[] Cover { get; init; }
+    internal required double[] Dark { get; init; }
+    /// <summary>1 for separate heaps grown by daytime heat, 0 for an even layer.</summary>
+    internal required double[] Heaped { get; init; }
+    internal required double[] Depth { get; init; }
+    internal required double[] Mist { get; init; }
+    /// <summary>Height of the sun. Negative at night.</summary>
+    internal required double[] Sun { get; init; }
+    /// <summary>The share of daylight that cloud takes away, by day or night.</summary>
+    internal required double[] Shade { get; init; }
+    internal required SkySign[] Sign { get; init; }
+
+    internal SiteSky Kept(int from, int count)
+    {
+        T[] Part<T>(T[] all) => all.AsSpan(from, count).ToArray();
+        return new()
+        {
+            Low = Part(Low), Middle = Part(Middle), High = Part(High), SeenMiddle = Part(SeenMiddle), SeenHigh = Part(SeenHigh),
+            Cover = Part(Cover), Dark = Part(Dark), Heaped = Part(Heaped), Depth = Part(Depth), Mist = Part(Mist), Sun = Part(Sun),
+            Shade = Part(Shade), Sign = Part(Sign),
+        };
+    }
+
+    internal static SiteSky Read(AtmosphereSystems world, List<MovingSystem> systems, in AtmospherePlace place, SiteAir air,
+        long first, double threshold, double[] moisture, double[] lift, double[] heat, double[] other, double[] mm)
+    {
+        int count = mm.Length;
+        double sinLat = Math.Sin(place.LatitudeDeg * Math.PI / 180), cosLat = Math.Cos(place.LatitudeDeg * Math.PI / 180);
+        // Cloud moves with the wind at its own height, in degrees per hour on the same quick clock as the systems.
+        const double lowScale = AtmosphereWinds.LowerMs * 1.55 * .11, highScale = AtmosphereWinds.UpperMs / 1.36 * .11;
+        double[] lowEast = new double[count], lowNorth = new double[count], highEast = new double[count], highNorth = new double[count];
+        double[] middleEast = new double[count], middleNorth = new double[count];
+        for (int i = 0; i < count; i++)
+        {
+            (lowEast[i], lowNorth[i]) = (air.LowEast[i] * lowScale, air.LowNorth[i] * lowScale);
+            double east = air.HighEast[i] * highScale, north = air.HighNorth[i] * highScale;
+            double slower = Math.Min(1, 3 / Math.Max(Math.Sqrt(east * east + north * north), 1e-9));
+            (highEast[i], highNorth[i]) = (east * slower, north * slower);
+            (middleEast[i], middleNorth[i]) = ((lowEast[i] + highEast[i]) / 2, (lowNorth[i] + highNorth[i]) / 2);
+        }
+        double[] carriedLow = Carried(systems, place, first, lowEast, lowNorth, 3, 2, true);
+        double[] carriedMiddle = Carried(systems, place, first, middleEast, middleNorth, 8, 5, false);
+        double[] carriedHigh = Carried(systems, place, first, highEast, highNorth, 14, 9, false);
+
+        double[] low = new double[count], middle = new double[count], high = new double[count], dark = new double[count];
+        double[] heaped = new double[count], depth = new double[count], mist = new double[count], sun = new double[count];
+        double[] shade = new double[count], seenMiddle = new double[count], seenHigh = new double[count], cover = new double[count];
+        var sign = new SkySign[count];
+        Func<long, bool> doubtful = Doubtful(world.Winds, place);
+        double anvil = 0;
+        int sinceWet = int.MaxValue / 2;
+        for (int i = 0; i < count; i++)
+        {
+            long hour = first + i;
+            // 1 is exactly the rain threshold, so rain and its cloud come from one decision.
+            double ascent = lift[i] * Math.Sqrt(moisture[i]) / threshold;
+            double h = heaped[i] = heat[i] / (heat[i] + other[i] + .05);
+            double gate = .35 + .65 * Ramp(moisture[i], .1, .6);
+            double sinking = Unit(air.Passing[i] / 6) * Unit(2 * (1 - ascent));
+            double heaps = .50 * Ramp(ascent, .25, 1) + .40 * Ramp(ascent, 1, 2.2);
+            low[i] = Math.Max((1 - h) * (.95 * Ramp(ascent, .35, 1)) + h * heaps, .6 * (gate * Ramp(carriedLow[i], .03, .40))) * (1 - .5 * sinking);
+            depth[i] = Unit((ascent - .35) / 1.5) * (.55 + .45 * h);
+            dark[i] = Ramp(ascent, .6, 1.3);
+            middle[i] = Math.Max(.85 * (gate * Ramp(carriedMiddle[i], .03, .40)), .5 * (1 - h) * Ramp(ascent, .7, 1.3));
+            // Tall shower tops spread at height and blow away with the upper wind.
+            double aloft = Math.Sqrt(highEast[i] * highEast[i] + highNorth[i] * highNorth[i]);
+            double top = .6 * h * Ramp(depth[i], .55, .95);
+            anvil = i == 0 ? top : Math.Max(top, anvil * Math.Exp(-(aloft / 3 + .15)));
+            high[i] = Math.Max(.9 * (gate * Ramp(carriedHigh[i], .03, .40)), anvil);
+
+            double local = SolarHour(hour, place.LongitudeDeg);
+            double tilt = 23.44 * Math.PI / 180 * Math.Cos(2 * Math.PI * (hour / 24.0 - 20) / 60);
+            sun[i] = sinLat * Math.Sin(tilt) + cosLat * Math.Cos(tilt) * Math.Cos((local - 12) * 15 * Math.PI / 180);
+            mist[i] = Ramp(moisture[i], .50, .80) * (1 - Ramp(air.WindMs[i], 1, 4)) * (1 - Ramp(sun[i], .05, .45)) *
+                Ramp(-Math.Cos((local - 5) * 15 * Math.PI / 180), .3, -.7) * (1 - Ramp(low[i], .5, .9));
+            shade[i] = 1 - (1 - .75 * low[i] * (.4 + .6 * dark[i])) * (1 - .45 * middle[i]) * (1 - .2 * high[i]) * (1 - .3 * mist[i]);
+
+            // What someone standing outside can notice, from this hour and earlier ones only.
+            bool day = sun[i] > .02;
+            double open = 1 - low[i];
+            seenHigh[i] = day && !(doubtful(hour) || air.HighMs[i] / 1.36 < 8) ? high[i] * Ramp(open, .15, .45) : 0;
+            seenMiddle[i] = day ? middle[i] * Ramp(open, .1, .4) : 0;
+            cover[i] = 1 - (1 - low[i]) * (1 - .7 * middle[i]);
+            sinceWet = mm[i] > 0 ? 0 : sinceWet + 1;
+            int five = Math.Max(0, i - 5);
+            double turned = Math.Abs(Math.IEEERemainder(air.WindFrom[i] - air.WindFrom[five], 360));
+            sign[i] = mm[i] > 0 ? SkySign.Rain :
+                day && low[i] >= .60 && dark[i] >= .25 && h < .6 ? SkySign.DarkBank :
+                day && h >= .6 && depth[i] >= .28 && depth[i] > depth[Math.Max(0, i - 2)] ? SkySign.Towers :
+                seenHigh[i] >= .35 || seenMiddle[i] >= .25 ? SkySign.Veil :
+                seenHigh[i] >= .12 ? SkySign.Streaks :
+                sinceWet <= 6 && cover[i] < .45 && cover[i] <= cover[Math.Max(0, i - 3)] ? SkySign.Clearing :
+                turned >= 60 && air.WindMs[i] >= 2 && air.WindMs[five] >= 1 ? SkySign.WindTurn :
+                day && low[i] >= .06 && low[i] < .60 && h >= .5 ? SkySign.Puffs :
+                mist[i] >= .3 ? SkySign.Mist :
+                cover[i] >= .5 ? SkySign.Grey : SkySign.Clear;
+        }
+        return new()
+        {
+            Low = low, Middle = middle, High = high, SeenMiddle = seenMiddle, SeenHigh = seenHigh, Cover = cover, Dark = dark,
+            Heaped = heaped, Depth = depth, Mist = mist, Sun = sun, Shade = shade, Sign = sign,
+        };
+    }
+
+    /// <summary>
+    /// Where the model's upper wind is not to be trusted, so high cloud should give no hint: near the equator, and on the
+    /// warm western side of a tropical ocean.
+    /// </summary>
+    private static Func<long, bool> Doubtful(AtmosphereWinds winds, in AtmospherePlace place)
+    {
+        double size = Math.Abs(place.LatitudeDeg);
+        if (size < 10)
+            return _ => true;
+        if (size > 30)
+            return _ => false;
+        int row = Math.Min((int)((place.LatitudeDeg + 90) / CellDeg), Rows - 1);
+        double around = (place.LongitudeDeg + 180) % 360;
+        int column = (int)((around < 0 ? around + 360 : around) / CellDeg);
+        const int across = 10;
+        double wet = 0;
+        var warm = new double[4];
+        for (int j = 0; j < across; j++)
+        {
+            int k = row * Columns + (column + j) % Columns;
+            wet += winds.Grid.Ocean[k];
+            for (int n = 0; n < 4; n++)
+                warm[n] += winds.SeaC[n][k] * winds.Grid.Ocean[k];
+        }
+        if (wet / across < .6)
+            return _ => false;
+        return hour =>
+        {
+            var (a, b, share) = AtmosphereSystems.Season(hour);
+            return (warm[a] * (1 - share) + warm[b] * share) / wet >= 26;
+        };
+    }
+
+    /// <summary>Cloud made by lift upwind, carried here and fading with age.</summary>
+    private static double[] Carried(List<MovingSystem> systems, in AtmospherePlace place, long first,
+        double[] east, double[] north, int longest, double fade, bool useStrength)
+    {
+        int count = east.Length;
+        Direction site = Direction.At(place.LongitudeDeg, place.LatitudeDeg);
+        var (e, n) = site.Basis();
+        var speed = new double[count];
+        var toward = new Direction[count];
+        double fastest = 0;
+        for (int i = 0; i < count; i++)
+        {
+            speed[i] = Math.Sqrt(east[i] * east[i] + north[i] * north[i]);
+            fastest = Math.Max(fastest, speed[i]);
+            toward[i] = 1 / Math.Max(speed[i], 1e-9) * (east[i] * e + north[i] * n);
+        }
+        double reach = Math.Min(179, longest * fastest + 1);
+        var weight = new double[longest + 1];
+        for (int age = 0; age <= longest; age++)
+            weight[age] = Math.Exp(-age / fade);
+        var best = new double[count];
+        foreach (MovingSystem system in systems)
+        {
+            long last = system.FirstHour + system.Hours.Length - 1;
+            if (!system.IsLow || system.FirstHour > first + count - 1 || last + longest < first ||
+                Math.Acos(Math.Clamp(system.Middle.Dot(site), -1, 1)) * 180 / Math.PI > system.ReachDeg + reach)
+                continue;
+            double front = useStrength ? system.FrontStrength : 1;
+            double edge = Math.Cos((system.ColdLength + 2 * MovingSystem.WarmHalfWidth) * Math.PI / 180);
+            for (int k = 0; k < system.Hours.Length; k++)
+            {
+                ref readonly SystemHour hour = ref system.Hours[k];
+                if (!hour.HasFronts)
+                    continue;
+                for (int age = 0; age <= longest; age++)
+                {
+                    long i = system.FirstHour + k + age - first;
+                    if (i < 0 || i >= count)
+                        continue;
+                    double angle = age * speed[i] * Math.PI / 180;
+                    Direction source = Math.Cos(angle) * site - Math.Sin(angle) * toward[i];
+                    if (hour.Centre.Dot(source) >= edge)
+                        best[i] = Math.Max(best[i], LiftAt(system, hour, source, front) * weight[age]);
+                }
+            }
+        }
+        return best;
+    }
+
+    private static double LiftAt(MovingSystem system, in SystemHour hour, Direction place, double front)
+    {
+        MovingSystem.Position at = MovingSystem.Locate(hour, place);
+        double up = Math.Max(system.InWarm(at) ? MovingSystem.WarmLift(hour, at, front) : 0,
+            system.InCold(at) ? system.ColdLift(hour, at, front) : 0);
+        if (up > 0)
+            return up;
+        double core = system.Core(at.Distance).Share;
+        return Math.Abs(system.PeakHpa * hour.Strength * core) >= 1 ? .20 * (hour.Strength * hour.Turning) * core : 0;
+    }
+}

@@ -1231,7 +1231,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 | Step | Work | Status |
 |---|---|---|
 | 4A-1 | Winds and sea temperatures in C#, matching Python | **Passed, 28 December 2026** ([results](docs/atmosphere/4a-runtime.md#4a-1-results--28-december-2026)) |
-| 4A-2 | Everyday weather for one place and year | Next |
+| 4A-2 | Everyday weather for one place and year | **Matches Python, 28 December 2026.** One single-year mark missed, awaiting the owner ([results](docs/atmosphere/4a-runtime.md#4a-2-results--28-december-2026)) |
 | 4A-3 | Typhoons with the C1–C3 rules, and their speed (carried item 1) | Proposed |
 | 4A-4 | Snow near freezing, less clockwork showers, cloud before rain | Proposed |
 | 4A-5 | Live colonies behind a checkbox, off by default, one windowed scenario | Proposed |
@@ -2513,3 +2513,9 @@ For the final version. The trial build stays as it is for T3.
 - Winds, sea temperatures and random draws in C# match Python on three development worlds and Earth, far inside every limit. About 0.1 s per world.
 - Build clean, one console comparison, no game launch. Not connected to the game. Ice near the equator untested.
 - 4A-2: port highs, lows, fronts, site weather and sky from `systems_2a`, `weather_2b` and `sky_2c`. Extend `export_4a.py` and `parity_4a`. Local main, unpushed.
+
+**4A-2 built / one mark awaiting owner / 28 December 2026 / Claude Code**
+- Highs, lows, fronts, rain, temperature, wind and sky in C# match Python at 52 places over three years, with the same rain, snow and sky sign in every hour.
+- Missed: a single year against the outer ends of the three-year window (0.62 °C, limit 0.1). A five-year window shows the offline window is off at its ends and the single year is right within 0.03 °C. Needs the owner's acceptance before 4A-3.
+- About 9 ms per world year and 3 ms per place year. Build clean, no game launch, not connected to the game.
+- 4A-3: typhoons in C#, from `cost_3d2/Model.cs` plus C1, C2a, C2b and C3. Drop each year of highs and lows after use, because 40 years exceed the memory target. Local main, unpushed.

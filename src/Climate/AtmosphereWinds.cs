@@ -34,12 +34,15 @@ internal sealed class AtmosphereWinds
     internal static readonly int[] Days = [5, 20, 35, 50];
 
     private const double WindScale = .85, EquatorDrag = .2, OceanDrag = .13;
-    private const double EquatorEnd = 20, UpperMs = 23.19341;
+    private const double EquatorEnd = 20;
+    /// <summary>Metres per second in one unit of wind at each height.</summary>
+    internal const double SurfaceMs = 3.79232355335609, LowerMs = 5.871622056138663, UpperMs = 23.193407105866285;
 
     private readonly AtmosphereGrid grid;
     private readonly double[] surfaceDrag, lowerDrag, upperDrag, highDrag, ice, drainEast, drainNorth;
     private readonly double northOcean, southOcean;
 
+    internal AtmosphereGrid Grid => grid;
     /// <summary>One for each of <see cref="Days"/>.</summary>
     internal WindDate[] Dates { get; }
     /// <summary>Water temperature in °C on each of <see cref="Days"/>. Only meaningful over water.</summary>
@@ -118,6 +121,13 @@ internal sealed class AtmosphereWinds
             v[k] = WindScale * (f * east[k] - r * north[k]) / all;
         }
         return new(u, v);
+    }
+
+    /// <summary>The same balance at one place.</summary>
+    internal static (double East, double North) Wind(double east, double north, double drag, double sinLatitude)
+    {
+        double all = sinLatitude * sinLatitude + drag * drag;
+        return (WindScale * (-drag * east - sinLatitude * north) / all, WindScale * (sinLatitude * east - drag * north) / all);
     }
 
     private static WindField Wind(double[] pressure, double[] drag)
@@ -687,7 +697,7 @@ internal sealed class AtmosphereWinds
         {
             double spin = 465 * (Square(Math.Cos(source * Math.PI / 180)) - Square(Cos[i])) / Cos[i];
             double cell = .5 * (1 - (Latitude[i] > source ? 1 : -1) * date.BeltSeason);
-            return .12 * spin * cell * (1 - Ramp(Math.Abs(Latitude[i]), 30, 50)) / UpperMs;
+            return .12 * spin * cell * (1 - Ramp(Math.Abs(Latitude[i]), 30, 50)) / 23.19341;
         });
         return date with { UpperWind = new(Field((i, k) => wind.East[k] + added[i]), wind.North) };
     }

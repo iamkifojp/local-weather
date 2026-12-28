@@ -136,3 +136,59 @@ python3 -B -m tools.atmosphere.export_4a winds
 ```bash
 /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release
 ```
+
+## 4A-2 results · 28 December 2026
+
+**The C# weather matches Python. One mark about working out a single year missed and waits for the owner.** No rule or number was changed. Nothing is connected to the game yet.
+
+Compared over three years at 52 places: the 27 locked sites on the development worlds, the Beijing twin and 24 Earth cities. The registered 14 are among them.
+
+| Compared with Python | Largest difference | Limit |
+|---|---|---|
+| Which highs and lows form, and when | none | same |
+| Their positions | 7e-8° | 0.001° |
+| Front times | 1e-8 h | 0.01 h |
+| Hourly rain | 2e-8 mm | 0.01 mm |
+| Temperature | 6e-9 °C | 0.01 °C |
+| Wind | 1e-8 m/s | 1e-6 |
+| Pressure | 4e-9 hPa | 1e-6 hPa |
+| Rain or snow, and sky sign | same in every hour | 99.9% |
+
+Asking in reverse order, after a rebuild, from two threads or after clearing gives identical years.
+
+**Two porting mistakes were fixed after the first comparison.** Python leaves out the outermost edge of a high, and any system that only brushes past. The C# kept both, which moved the wind by up to 0.00002 m/s.
+
+### The missed mark
+
+The game works out one year at a time, with 30 days on either side. That was to stay within 0.1 °C of the three-year answer.
+
+| | Largest gap from the three-year answer |
+|---|---|
+| Middle year | 0.03 °C |
+| First and last year | **0.62 °C**, missed in 70 of 104 cases |
+| Step at New Year | 0.04 °C (passed) |
+| Rain for the year | none (passed) |
+
+The largest gaps are all within a few hours of the two outer ends of the three-year window. The cause is the window: it stops there, so its own balancing is off at the ends. An added check, not a registered mark, used a five-year window with ends a full year away. The single years are within 0.03 °C of it everywhere, and the three-year answer is off by the same 0.62 °C. **The single-year answer is the better one.** The mark should have covered only the middle year.
+
+### Speed, outside the game
+
+| | Time |
+|---|---|
+| Highs and lows for one year of a world | 9 ms |
+| One place for one year | 1.4–3.1 ms |
+| Highs and lows for 40 years, four threads | 0.1–0.3 s |
+
+- **Long saves:** the unknown cost in Risks is small.
+- **Memory:** 40 years of highs and lows take 121–146 MiB, over the 100 MiB target. 4A-3 needs each year only once, so it should drop them as it goes.
+- The mod builds with no warnings. No game launch, and the older test suite was not run.
+
+Code: [highs, lows and fronts](../../src/Climate/AtmosphereSystems.cs), [rain and temperature](../../src/Climate/AtmosphereWeather.cs), [sky](../../src/Climate/AtmosphereSky.cs).
+
+```bash
+python3 -B -m tools.atmosphere.export_4a sites
+```
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- everyday
+```

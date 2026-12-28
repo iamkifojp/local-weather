@@ -120,6 +120,105 @@ void Plain(bool land)
     Console.WriteLine($"{(ok ? "ok  " : "MISS")} {(land ? "all land" : "all sea")}");
 }
 
+void Shares(string where, int same, int all, double needed)
+{
+    bool ok = same >= needed * all;
+    failed |= !ok;
+    Console.WriteLine($"{(ok ? "ok  " : "MISS")} {where,-34} same {same} of {all}");
+}
+
+static double[] Filled(IEnumerable<double> values) => values.Select(v => double.IsNaN(v) ? -999 : v).ToArray();
+static double Around(double a, double b) => double.IsNaN(a) || double.IsNaN(b) ? (double.IsNaN(a) == double.IsNaN(b) ? 0 : 999) : Math.Abs(Math.IEEERemainder(a - b, 360));
+
+bool Same(SiteWeather a, SiteWeather b) => a.RainMm.SequenceEqual(b.RainMm) && a.ChangeC.SequenceEqual(b.ChangeC) &&
+    a.WindMs.SequenceEqual(b.WindMs) && a.Falling.SequenceEqual(b.Falling) && a.Sky.Sign.SequenceEqual(b.Sky.Sign) && a.Sky.Shade.SequenceEqual(b.Sky.Shade);
+
+void Everyday(string world)
+{
+    const int hours = 4320, year = 1440;
+    var winds = new AtmosphereWinds(Given(Load($"{folder}/{world}.bin")));
+    var x = Load($"{folder}/systems-{world}.bin");
+    int seed = (int)x["seed"][0];
+    var systems = new AtmosphereSystems(winds, seed);
+    List<MovingSystem> all = systems.Between(0, hours);
+    Compare($"{world}.systems", x["system.index"], all.SelectMany(s => new double[] { s.Slot, s.Cell, s.IsLow ? 1 : 0 }).ToArray(), 0);
+    Compare($"{world}.births", x["system.birth"], all.SelectMany(s => new[] { s.BirthHour, s.LifeHours, s.RadiusDeg, s.PeakHpa, s.FrontStrength }).ToArray(), 1e-6);
+    double[][] track = [.. all.SelectMany(s => new[] { 0, s.Hours.Length / 2, s.Hours.Length - 1 }.Select(k => s.Hours[k]))
+        .Select(h => new[] { h.Centre.Longitude, h.Centre.Latitude, h.East, h.North, h.Strength, h.ContrastC })];
+    double[][] expected = [.. x["system.track"].Chunk(6)];
+    Compare($"{world}.track longitude", new double[track.Length], track.Zip(expected, (a, b) => Around(a[0], b[0])).ToArray(), 1e-3);
+    foreach (var (name, k, limit) in new[] { ("latitude", 1, 1e-3), ("east", 2, 1e-6), ("north", 3, 1e-6), ("strength", 4, 1e-6), ("contrast", 5, 1e-3) })
+        Compare($"{world}.track {name}", expected.Select(t => t[k]).ToArray(), track.Select(t => t[k]).ToArray(), limit);
+
+    AtmospherePlace last = default;
+    foreach (string path in Directory.GetFiles(folder, $"site-{world}-*.bin").Order(StringComparer.Ordinal))
+    {
+        string name = Path.GetFileNameWithoutExtension(path)[5..];
+        if (world == "11-dev" && name.StartsWith("11-dev-earth"))
+            continue;
+        var r = Load(path);
+        double[] p = r["place"];
+        var place = last = new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
+        SiteWeather w = AtmosphereWeather.Calculate(systems, place, 0, hours, 0, hours);
+        List<Passing> passings = AtmosphereWeather.Passings(all, place, -192, hours + 192);
+        Compare($"{name} fronts", Filled(r["front"]), Filled(passings.SelectMany(f => new[] { f.Hour, f.WarmFront ?? double.NaN,
+            f.ColdFront ?? double.NaN, f.AirChangeC, f.ApproachHour, f.ClearingHour })), 1e-2);
+        Compare($"{name} rain", r["hour.mm"], w.RainMm, 1e-2);
+        Compare($"{name} usual", r["hour.baseline_c"], w.UsualC, 1e-2);
+        Compare($"{name} temperature", r["hour.temperature_c"], w.UsualC.Zip(w.ChangeC, (a, b) => a + b).ToArray(), 1e-2);
+        Compare($"{name} wind", r["hour.wind_ms"], w.WindMs, 1e-6);
+        Compare($"{name} wind from", new double[hours], r["hour.wind_from"].Zip(w.WindFrom, Around).ToArray(), 1e-3);
+        Compare($"{name} pressure", r["hour.pressure"], w.PressureHpa, 1e-6);
+        Compare($"{name} moisture", r["hour.moisture"], w.Moisture, 1e-6);
+        Compare($"{name} lift", r["hour.combined_lift"], w.Lift, 1e-6);
+        SiteSky s = w.Sky;
+        foreach (var (key, values) in new[] { ("low", s.Low), ("mid", s.Middle), ("high", s.High), ("seen_mid", s.SeenMiddle),
+            ("seen_high", s.SeenHigh), ("cover", s.Cover), ("dark", s.Dark), ("heaped", s.Heaped), ("depth", s.Depth), ("mist", s.Mist),
+            ("sun", s.Sun), ("shade", s.Shade) })
+            Compare($"{name} {key}", r[$"hour.{key}"], values, 1e-6);
+        Shares($"{name} rain or snow", r["hour.phase"].Where((v, i) => (int)v == (int)w.Falling[i]).Count(), hours, .999);
+        Shares($"{name} sky sign", r["hour.sign"].Where((v, i) => (int)v == (int)s.Sign[i]).Count(), hours, .999);
+
+        // One year at a time, as the game asks, against the three-year answer.
+        SiteWeather[] years = [.. Enumerable.Range(0, 3).Select(y => AtmosphereWeather.Year(systems, place, y))];
+        double[] whole = w.UsualC.Zip(w.ChangeC, (a, b) => a + b).ToArray();
+        double[] joined = years.SelectMany(y => y.UsualC.Zip(y.ChangeC, (a, b) => a + b)).ToArray();
+        for (int y = 0; y < 3; y++)
+        {
+            double sum = w.RainMm.Skip(year * y).Take(year).Sum();
+            Compare($"{name} year {y} total share", [1], [sum > 0 ? years[y].RainMm.Sum() / sum : 1], .01);
+            Compare($"{name} year {y} alone C", whole[(year * y)..(year * y + year)], joined[(year * y)..(year * y + year)], .1);
+        }
+        // Not a mark: the same years inside a five-year window, whose ends are a full year away.
+        SiteWeather wide = AtmosphereWeather.Calculate(systems, place, -year, 5 * year, year, hours);
+        double[] far = wide.UsualC.Zip(wide.ChangeC, (a, b) => a + b).ToArray();
+        for (int y = 0; y < 3; y++)
+            Console.WriteLine($"note-wide {name} year {y} {far.Zip(joined, (a, b) => Math.Abs(a - b)).Skip(year * y).Take(year).Max():f4} three-year {far.Zip(whole, (a, b) => Math.Abs(a - b)).Skip(year * y).Take(year).Max():f4}");
+        double[] Steps(double[] t) => [t[year] - t[year - 1], t[2 * year] - t[2 * year - 1]];
+        Compare($"{name} new year step", Steps(whole), Steps(joined), .1);
+        Console.WriteLine($"note {name} hourly rain, one year against three: worst {years.SelectMany(y => y.RainMm).Zip(w.RainMm, (a, b) => Math.Abs(a - b)).Max():f3} mm");
+    }
+
+    // The same answer in reverse, from two threads, after clearing and after a rebuild.
+    SiteWeather[] forward = [.. Enumerable.Range(0, 3).Select(y => AtmosphereWeather.Year(systems, last, y))];
+    var fresh = new AtmosphereSystems(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin"))), seed);
+    Shares($"{world} reverse, rebuilt", new[] { 2, 1, 0 }.Count(y => Same(forward[y], AtmosphereWeather.Year(fresh, last, y))), 3, 1);
+    for (int y = -1; y < 4; y++)
+        systems.Forget(y);
+    var both = new SiteWeather[6];
+    Parallel.For(0, 6, new ParallelOptions { MaxDegreeOfParallelism = 2 }, i => both[i] = AtmosphereWeather.Year(systems, last, i % 3));
+    Shares($"{world} two threads, cleared", both.Where((b, i) => Same(b, forward[i % 3])).Count(), 6, 1);
+
+    long before = GC.GetTotalMemory(true);
+    var timed = new AtmosphereSystems(winds, seed);
+    long start = Stopwatch.GetTimestamp();
+    Parallel.For(0, 40, new ParallelOptions { MaxDegreeOfParallelism = 4 }, y => timed.BornIn(y));
+    Console.WriteLine($"time {world} highs and lows for 40 years, 4 threads {Stopwatch.GetElapsedTime(start).TotalMilliseconds:f0} ms, keeps {(GC.GetTotalMemory(true) - before) / 1048576.0:f1} MiB");
+    GC.KeepAlive(timed);
+    Time($"{world} highs and lows, 1 year", () => new AtmosphereSystems(winds, seed).BornIn(5));
+    Time($"{world} one place, one year", () => AtmosphereWeather.Year(systems, last, 1));
+}
+
 static void Time(string what, Action work)
 {
     var times = new List<double>();
@@ -142,6 +241,13 @@ if (args.Contains("cold"))
     _ = new AtmosphereWinds(Given(x));
     Console.WriteLine($"time {args[^1]} winds in a new process {Stopwatch.GetElapsedTime(cold).TotalMilliseconds:f0} ms");
     return 0;
+}
+if (args.Contains("everyday"))
+{
+    foreach (string world in new[] { "11-dev", "11-dev-earth30", "11-dev-earth40", "earth" })
+        Everyday(world);
+    Console.WriteLine(failed ? "FAILED" : "all matched");
+    return failed ? 1 : 0;
 }
 Draws();
 foreach (string world in new[] { "11-dev", "11-dev-earth30", "11-dev-earth40", "earth" })
