@@ -61,6 +61,25 @@ Trial rules, run over 2,121 daytime hours at the dry Beijing twin (three years).
 | Cumulus | 46 | Half of them with a shower |
 | Cirrocumulus | 0 | **The model cannot tell it apart.** It needs one small extra rule, such as thin high cloud breaking up |
 
+### How each type is chosen
+
+Owner direction, 29 December 2026: simple rules from the weather are enough, because most types are there for flavour. They change only the look and the name, never rain, temperature, wind or light level.
+
+The model already works out moisture, pressure, rising air, daytime heating, ground temperature and wind at two heights for every hour. Moisture says whether there is cloud. **How the air rises** says which kind, so it matters more than temperature or pressure alone.
+
+| Conditions | Type |
+|---|---|
+| Moist, heated ground, weak rise | Cumulus |
+| Moist, heated ground, very strong rise and heavy rain | Cumulonimbus |
+| Moist, gentle rise over a wide area, broken cover | Stratocumulus |
+| Moist, gentle rise, full cover, light wind | Stratus |
+| Wide steady rise with lasting rain or snow, usually low pressure or a front | Nimbostratus |
+| Middle cloud, thick and even / thin or broken | Altostratus / altocumulus |
+| High cloud, widespread / scattered | Cirrostratus / cirrus |
+| Thin high cloud with strong upper wind, for a short time | Cirrocumulus |
+
+The limits are set once from saved hours at a few different places, so that every type appears somewhere and cumulonimbus stays uncommon. No Earth scoring round is needed.
+
 4D-2 adds one shared rule that names the cloud types for each hour. The shadows use it now, and the HUD uses the same rule in 5A, so the two can never disagree.
 
 ### Names in the HUD (5A)
