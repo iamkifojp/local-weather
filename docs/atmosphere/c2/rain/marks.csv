@@ -1,0 +1,10 @@
+mark,passed,failed_at
+yearly total within 1%,True,
+hourly limit kept,True,
+wettest day share,True,
+monsoon cities wettest in the warm half,True,
+deserts have fewer wet days than Singapore,True,
+deep close passes bring at least twice a weak one's rain,True,
+15 to 60% of storms near 980 hPa are light,False,0.81 of 16
+at least half of deep close passes set the year's wettest day,True,
+yearly storm share within a factor of two of measured,True,

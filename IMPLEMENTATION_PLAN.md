@@ -863,7 +863,8 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | [3D-1](#atmosphere-3d) | Antigravity | **Accepted, 28 December 2026** · `extrapolate_systems` frozen ([evidence](docs/atmosphere/3d1-forecasts.md#results--28-december-2026)) |
 | [3D-2](#atmosphere-3d-2) | Claude Code, for Codex | **All three parts scored, 28 December 2026.** [Passage and cost](docs/atmosphere/3d2-impacts.md#results), [rain and floods](docs/atmosphere/3d2-impacts.md#results-2). One miss without storms (Yakutsk), skipped by the owner. [Gate C](docs/atmosphere/gate-c.md) accepted with conditions |
 | C1 | Claude Code | [Storm rain from pressure, size and luck](docs/atmosphere/c1-storm-rain.md). **Scored 28 December 2026, all marks passed.** Awaiting the owner. Rescore after C2 |
-| C2 | Next | Narrow the wind field to recorded widths, and vary storm sizes and starting strengths. May move tracks, so forecasts and passages need rescoring. Done when the spread is compared with real storms |
+| C2a | Claude Code | [Storm width and rain benchmarks](docs/atmosphere/c2-storm-width.md). **Scored 28 December 2026.** Widths, sizes and pressure match records. Two marks missed, awaiting the owner |
+| C2b | Next | Vary starting strengths. Moves tracks, so forecasts and passages need rescoring. Done when the spread of strengths is compared with real storms |
 
 <a id="best-track-decision"></a>
 **Observed storm tracks · approved and downloaded 27 December 2026.** NOAA [IBTrACS v04r01, since 1980](https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv), stored in ignored `.local/atmosphere/reference/ibtracs/` with its response headers. 145,502,300 bytes, 5,024 storms, 312,677 rows, no malformed rows. SHA-256 `35be10a79ac3dc83f54c2e7679c10b2dd71079d505b806be381e14576a245ea4`. Offline reference only, never shipped. Use 1990–2019 to match the saved ERA5 averages, main tracks only, and register the wind-speed conventions.
@@ -2456,3 +2457,10 @@ For the final version. The trial build stays as it is for T3.
 **Yearly rain split / 28 December 2026 / Owner suggestion, checked by Claude Code**
 - Lower ordinary rain by each place's average typhoon share and let storms add on top. [First look](docs/atmosphere/c1-storm-rain.md#splitting-the-years-rain-between-ordinary-weather-and-storms): long-run averages nearly hold and stormy years become wetter. Needs a yearly ceiling. Register and score it with the rain rescore after C2.
 - Cold cyclones: owner wants them for places typhoons rarely reach. Grow them from the lows and fronts already in ordinary weather and move that rain over, without cutting ordinary rain a second time. Not yet scheduled.
+
+**C2a storm width scored / 28 December 2026 / Claude Code**
+- Owner approved narrowing, and asked for Taiwan and Puerto Rico to set the rain benchmark. [Results](docs/atmosphere/c2-storm-width.md#results--28-december-2026): all 13 width, spread and pressure marks passed. Tracks did not move.
+- Missed: gales last 26 h over six hits in Japan (limit 18). A wider look gives 15.5 h for the middle storm against 11 h recorded. Also 81% of storms near 980 hPa are light (limit 60%).
+- Rain scale 0.77. Recorded storms then give measured shares in five of six wet typhoon places, with eastern Kyushu slightly high. Game storms give too little in the northwest Pacific because too few form or arrive.
+- Proposed: outside the tropics set aside the real typhoon share and fill gaps with cold cyclones. In the tropics set aside only the game's own share.
+- Not rescored: passage marks and forecast alerts with the new width. `src/` and `Mod/` untouched. Local main, unpushed.

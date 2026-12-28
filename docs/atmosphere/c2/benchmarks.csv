@@ -1,0 +1,10 @@
+place,measured_low,measured_high,recorded_storms,game_storms,recorded_per_year,game_per_year
+Taiwan,20,35,34.801,10.47,4.533,2.05
+Luzon,30,45,39.204,22.051,5.433,1.9
+Hainan,30,40,37.927,19.01,3.933,1.7
+HongKong,20,30,28.239,16.465,4.0,2.25
+EastKyushu,12,20,22.926,7.542,4.1,0.85
+PuertoRico,9,25,12.666,13.082,1.333,1.6
+PortHedland,35,50,61.439,53.575,1.567,0.95
+BajaSur,35,50,75.173,18.501,2.767,0.65
+GulfCoast,6,10,15.377,7.211,1.333,0.75

@@ -1,0 +1,11 @@
+place,storms,direct_hits_per_year,gale_visits_per_year,gale_h,core_h,rain_1mm_h,any_rain_h
+Tokyo,game,0.1,0.3,31.0,8.0,34.5,46.5
+Tokyo,real,0.567,2.0,10.0,4.0,14.0,19.0
+Numazu,game,0.05,0.35,26.0,11.0,27.0,32.0
+Numazu,real,0.667,2.0,9.5,4.0,15.0,18.5
+Kagoshima,game,0.15,0.55,24.0,8.0,30.0,37.0
+Kagoshima,real,0.8,2.333,21.5,6.5,30.0,38.5
+Naha,game,0.45,0.7,32.0,8.0,42.0,53.0
+Naha,real,1.333,2.767,28.5,9.0,47.0,55.0
+Taiwan,game,0.2,0.85,10.0,6.0,30.0,37.0
+Taiwan,real,1.067,2.4,23.5,8.5,34.5,50.0

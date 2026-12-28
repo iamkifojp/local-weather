@@ -75,7 +75,7 @@ Scored once. **All nine marks passed, some only narrowly or on few storms.**
 
 A read-only look at the saved storms, asked for by the owner. No mark was registered. Scripts: [speed](c1/speed_check.py), [width](c1/width_check.py).
 
-**Speed is right.** Middle speed near Japan (30–42°N) is 8.2 m/s against 8.4 recorded. South of Japan it is 5.1 against 5.2. The fastest real storms near Japan are faster (17 against 11 m/s in the top tenth).
+**Speed is right on average** (*but storms that directly hit Japan are slower than recorded, see [C2a](c2-storm-width.md#miss-1-gales-last-26-hours-in-japan-against-818)*). Middle speed near Japan (30–42°N) is 8.2 m/s against 8.4 recorded. South of Japan it is 5.1 against 5.2. The fastest real storms near Japan are faster (17 against 11 m/s in the top tenth).
 
 **Storms are too wide.** Middle reach from the centre, against IBTrACS 2004–2019 (US agency wind radii, average of four quarters):
 

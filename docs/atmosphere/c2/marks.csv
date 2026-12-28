@@ -1,0 +1,15 @@
+mark,value,passed
+"gales middle reach within 20%, 26-33 m/s",1.15 vs 1.23,True
+"50 kt middle reach within 20%, 26-33 m/s",0.50 vs 0.48,True
+"central pressure within 8 hPa, 26-33 m/s",988 vs 983,True
+"gales middle reach within 20%, 33-43 m/s",1.58 vs 1.58,True
+"gale reach varies as much as recorded, 33-43 m/s, within 30%",2.96 vs 2.87,True
+"50 kt middle reach within 20%, 33-43 m/s",0.68 vs 0.71,True
+"central pressure within 8 hPa, 33-43 m/s",975 vs 974,True
+"gales middle reach within 20%, 43-55 m/s",1.97 vs 1.80,True
+"50 kt middle reach within 20%, 43-55 m/s",0.84 vs 0.87,True
+"central pressure within 8 hPa, 43-55 m/s",955 vs 956,True
+"gales middle reach within 20%, 55-90 m/s",2.32 vs 2.00,True
+"50 kt middle reach within 20%, 55-90 m/s",0.96 vs 1.04,True
+"central pressure within 8 hPa, 55-90 m/s",926 vs 933,True
+a direct hit in Japan brings 8-18 h of gales,26 h over 6 hits (recorded storms 14 h over 61),False
