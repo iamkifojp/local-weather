@@ -1150,7 +1150,7 @@ The original task was written for generated worlds, which have not been run with
 
 **Rewritten 28 December 2026, owner approved.** This replaces the long comparison on generated worlds, which moves to [6C](#planet-calibration-last). The question: do all the typhoon rules, run together from birth to decay, hold up on Earth when another tool checks them?
 
-**Review first.** Read [3E](docs/atmosphere/3e-earth.md) and review the code and results from `403f035` to `66cb9b3` against its registrations. Report the phase gate before any edits. Fix scoped bugs only. Stop if a fix would change a rule or an accepted result.
+**Review first.** Read [3E](docs/atmosphere/3e-earth.md) and review the code and results in `117aca9..66cb9b3` against its registrations. Report the phase gate before any edits. Fix scoped bugs only. Stop if a fix would change a rule or an accepted result.
 
 **Frozen for this stage**
 
@@ -2336,6 +2336,6 @@ For the final version. The trial build stays as it is for T3.
 
 **3E closed, 3C-4 ready / 28 December 2026 / Claude Code to Antigravity**
 - Owner accepted the three 4c misses and closed Earth calibration. 3C-3 is closed, and 3C-4 is rewritten as a [final Earth check](#atmosphere-3c-4).
-- Start in a fresh session. Review `403f035..66cb9b3` first, then register marks before scoring years 40–59.
+- Start in a fresh session. Review `117aca9..66cb9b3` first, then register marks before scoring years 40–59.
 - Watch for: `births_3e.py` overwrites the 4c evidence, the birth-chance cache ignores code changes, and results may depend on the year a run starts.
 - 3D-1 (Codex) waits for the owner to accept the freeze. No code changed in this handoff. `main` unpushed.
