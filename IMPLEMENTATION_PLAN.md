@@ -1192,7 +1192,7 @@ Use the [frozen specification and evidence](docs/atmosphere/3c6-taper.md#owner-f
 <a id="atmosphere-3d"></a>
 #### 3D-1 · Antigravity · Are five-day forecasts useful?
 
-**Accepted by the owner, 28 December 2026.** Adopted **`extrapolate_systems`** ([results](docs/atmosphere/3d1-forecasts.md#results--28-december-2026)) with `0–48 h` reliable for strike warnings, `48–72 h` broad watch corridor, and `96–120 h` wide cone/outlook only. Use the [frozen 3C-6 model](#atmosphere-3c-6) for actual tracks. The precomputed storm offset array includes future innovations. Issued forecasts may use only the history through the issue tick. Keep three calculations separate.
+**Accepted by the owner, 28 December 2026.** Adopted **`extrapolate_systems`** ([results](docs/atmosphere/3d1-forecasts.md#results--28-december-2026)) with `0–48 h` for strike warnings (about one in five false, nearly one in three for gales), `48–72 h` broad watch corridor, and `72–120 h` wide cone/outlook only. Reload from derived checkpoints, never `reconstruct_storm` ([review](docs/atmosphere/3d1-forecasts.md#claude-review)). Use the [frozen 3C-6 model](#atmosphere-3c-6) for actual tracks. The precomputed storm offset array includes future innovations. Issued forecasts may use only the history through the issue tick. Keep three calculations separate.
 
 | Calculation | Inputs and horizon |
 |---|---|
@@ -2414,3 +2414,8 @@ For the final version. The trial build stays as it is for T3.
 - Owner accepted [3D-1](docs/atmosphere/3d1-forecasts.md#results--28-december-2026) and froze **`extrapolate_systems`** (`0–48 h` strike warnings, `48–72 h` watch corridor, `96–120 h` outlook/cone only). Minor `example_issues.png` caption (`"Star: colony"` vs red dot) skipped by owner.
 - Documentation only in this handoff commit. No code, plots or simulations changed. Local main, unpushed.
 - Codex, start a fresh session on `main`: check `git status` and the phase gate, review `8c06bb3..HEAD`, and register [3D-2](#atmosphere-3d-2) (passage, rain/floods, and C# cost harness on frozen 3C-6 `taper` + 3D-1 `extrapolate_systems`).
+
+**3D-1 reviewed and corrected / 3D-2 started / 28 December 2026 / Claude Code, substituting for Codex**
+- Phase gate clear apart from the 3D-1 review findings, which the owner approved for correction. Rerun matched all nine files byte for byte, tests 6/6, no future inputs found.
+- [Corrected wording](docs/atmosphere/3d1-forecasts.md#claude-review) on false alarms, hit rate, strike guidance, the 96–120 h bias and the missing 72–96 h tier. Scores, code and the chosen method are unchanged.
+- 3D-2 must use `run_actual` order or a derived checkpoint. `reconstruct_storm` does not reproduce tracks from the full wake archive.

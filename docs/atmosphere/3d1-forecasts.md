@@ -51,9 +51,11 @@ Input hashes: [docs/atmosphere/3d1/inputs.sha256](3d1/inputs.sha256).
 
 ## Results · 28 December 2026
 
+**Corrected after [Claude Code's review](#claude-review), 28 December 2026.** Wording only. The registered scores and the chosen method are unchanged.
+
 **Owner accepted · 28 December 2026.** Adopted **`extrapolate_systems`** for `0–120 h` with `0–48 h` reliable for strike warnings, `48–72 h` as a broad watch corridor, and `96–120 h` as wide cone/outlook only. Cleared to proceed to **3D-2 · Codex**. (Minor caption note on `example_issues.png` — `"Star: colony"` vs red-dot marker — skipped by owner.)
 
-**`extrapolate_systems` is clearly the best method at every lead time (`12–120 h`)**, beating both `constant_velocity` and `persistence_steering` (and the `seasonal_climate` diagnostic ablation) in track error, skill, landfall detection, dissipation timing, colony false-alarm rate, and consecutive-issue stability. No retuning was performed. After registration (`852b154`), `score_3d1.py` required two non-physics fixes only: passing `"valid_tick"` to `_first_landfall_tick` for forecast rows, and replacing `matplotlib` plotting with `PIL` rendering (all 10 other files in `inputs.sha256` remain byte-for-byte unchanged).
+**`extrapolate_systems` is clearly the best method at every lead time (`12–120 h`)**, beating `constant_velocity`, `persistence_steering` and the `seasonal_climate` diagnostic ablation in track error, landfall detection and dissipation timing. It also beats the first two on colony false alarms and consecutive-issue stability. The seasonal ablation is slightly better on `r_outer` false alarms (`0.332` against `0.336`) and steadier between issues (`0.96°` against `1.20°` median correction). No retuning was performed. After registration (`852b154`), `score_3d1.py` required two non-physics fixes only: passing `"valid_tick"` to `_first_landfall_tick` for forecast rows, and replacing `matplotlib` plotting with `PIL` rendering (all 10 other files in `inputs.sha256` remain byte-for-byte unchanged).
 
 ### Parity & invariance checks
 
@@ -89,9 +91,9 @@ Early-death contingency (`extrapolate_systems`, years `3–19`): at `120 h`, `5,
 | **`extrapolate_systems`** | **`0.721` (`15.6%` / `16.8%`)** | **`10.3 h` / `0.85°`** | **`13.1 h` / `83.0%`** | **`0.664` (`0.336`)** | **`54 h` (`54.9%`)** | **`20.0%`** | **`1.20°` / `2.93°`** | **`3.31%`** |
 | `seasonal_climate` *(abl.)* | `0.698` (`17.1%` / `18.4%`) | `12.1 h` / `0.97°` | `14.7 h` / `80.3%` | `0.668` (`0.332`) | `42 h` (`49.2%`) | `9.3%` | `0.96°` / `2.10°` | `0.31%` |
 
-- **Colony hit totals (`12` colonies, `17` held-out years):** `415` actual `r_outer` events and `242` `r_gale` events (`POD = 1.00` for every method across all modes). `extrapolate_systems` cuts `r_outer` false alarms from `522` (`persistence`) and `491` (`constant_velocity`) down to `210` (`FAR = 0.336`), and cuts `r_gale` FAR from `0.636` / `0.627` to `0.457` (`CSI = 0.543`). Adding the full `R67` cone (`cone67_r_outer`) lifts median lead to `72 h` but increases false alarms to `604` (`FAR = 0.593`, `CSI = 0.407`).
+- **Colony hit totals (`12` colonies, `17` held-out years):** `415` actual `r_outer` events and `242` `r_gale` events (`POD = 1.00` for every method across all modes, which is not evidence of skill, see the [review](#claude-review)). `extrapolate_systems` cuts `r_outer` false alarms from `522` (`persistence`) and `491` (`constant_velocity`) down to `210` (`FAR = 0.336`), and cuts `r_gale` FAR from `0.636` / `0.627` to `0.457` (`CSI = 0.543`). Adding the full `R67` cone (`cone67_r_outer`) lifts median lead to `72 h` but increases false alarms to `604` (`FAR = 0.593`, `CSI = 0.407`).
 - **Why `seasonal_climate` slightly edges `extrapolate_systems` on `r_outer` flip-flop (`9.3%` vs `20.0%`) and `CSI` (`0.668` vs `0.664`):** it ignores the storm's current wobble, so it moves smoothly along the climatological curve at the cost of much worse short/medium-range track errors (`-15.0%` skill at `12 h`, `-2.5%` at `24 h`, `+17–39%` at `48–120 h`) and shorter warning lead (`42 h` vs `54 h`).
-- **Arrival time error (`extrapolate_systems`, `deterministic_r_outer`):** `≤24 h`: MAE `1.0 h` (bias `+0.7 h`); `24–48 h`: MAE `6.7 h` (`+3.4 h`); `48–72 h`: MAE `12.7 h` (`+3.5 h`); `72–96 h`: MAE `14.9 h` (`−2.3 h`); `96–120 h`: MAE `17.4 h` (`−14.2 h`).
+- **Arrival time error (`extrapolate_systems`, `deterministic_r_outer`):** `≤24 h`: MAE `1.0 h` (bias `+0.7 h`); `24–48 h`: MAE `6.7 h` (`+3.4 h`); `48–72 h`: MAE `12.7 h` (`+3.5 h`); `72–96 h`: MAE `14.9 h` (`−2.3 h`); `96–120 h`: MAE `17.4 h` (`−14.2 h`, mostly a scoring effect because forecasts stop at 120 h and late arrivals cannot be counted).
 
 ### Recommendation & unreliable lead times
 
@@ -99,8 +101,28 @@ Early-death contingency (`extrapolate_systems`, years `3–19`): at `120 h`, `5,
 - **Guidance reliability by lead time:**
   - **0–48 h (reliable strike guidance):** `extrapolate_systems` median error `≤ 1.97°` (`220 km`), `R67 ≤ 2.55°`, arrival MAE `≤ 6.7 h`. Suitable for colony-specific strike warnings and timing.
   - **48–72 h (watch / broad corridor):** median error `3.16°` (`351 km`), `R67 = 4.01°`, `R90 = 5.86°`, arrival MAE `12.7 h`. Useful for general basin watches, **not** precise landfall timing.
-  - **96–120 h (unreliable for pinpoint colony alerts):** median error `4.26–5.47°` (`473–608 km`), `R67 = 5.50–6.95°`, `R90 = 8.19–11.21°`, arrival error biased `−14.2 h` early (MAE `17.4 h`), and `cone67_r_outer` FAR reaches `0.593`. Display only as a wide probabilistic outlook/cone, not a deterministic colony strike warning.
+  - **72–96 h (outlook only, added in the [review](#claude-review)):** median error reaches `4.26°` by 96 h, arrival MAE `14.9 h`, and about four in ten strike forecasts are false.
+  - **96–120 h (unreliable for pinpoint colony alerts):** median error `4.26–5.47°` (`473–608 km`), `R67 = 5.50–6.95°`, `R90 = 8.19–11.21°`, arrival MAE `17.4 h`, and `cone67_r_outer` FAR reaches `0.593`. Display only as a wide probabilistic outlook/cone, not a deterministic colony strike warning.
 
 ![Track error, cone coverage, and colony alert skill by lead time](3d1/skill_by_lead.png)
 
 ![Successive 12-hour forecast issues on four representative years 3–19 storms](3d1/example_issues.png)
+
+<a id="claude-review"></a>
+## Claude Code review · 28 December 2026
+
+The owner approved these corrections before 3D-2. A full rerun reproduced all nine result files byte for byte and the tests passed 6/6. The seasonal fields that forecasts read ahead were identical between years at 400 random samples. Issuing forecasts left the actual tracks unchanged. The scorer changes after registration were limited to the disclosed landfall key and plotting code.
+
+The figures below were calculated from the saved issues after scoring. They are diagnostics, not registered marks. All use years 3–19, the 12 colonies and `extrapolate_systems`.
+
+| Forecast arrival | False `r_outer` strikes | Actual hits that far ahead that were forecast | False `r_gale` strikes |
+|---|---:|---:|---:|
+| 0–24 h | 6% | 95% | 18% |
+| 24–48 h | 22% | 80% | 32% |
+| 48–72 h | 33% | 67% | 42% |
+| 72–96 h | 42% | 61% | 45% |
+| 96–120 h | 45% | 41% | 55% |
+
+- **Hit rate.** An alert counts even when the first one coincides with arrival, so 1.00 is nearly automatic. Of 415 `r_outer` hits, 61 (15%) had under 12 hours' notice. That includes 36 storms that formed already in range.
+- **Strike warnings within 48 h.** Per storm and colony, 18% of `r_outer` warnings and 31% of `r_gale` warnings are false. At least 24 hours' notice reaches 72% and 80% of actual hits. "Reliable" describes track error, not certainty of a strike.
+- **Use checkpoints.** `reconstruct_storm` in `forecast_3d1.py` is unused and untested. Given the full wake archive it matched 0 of 53 sampled storms and drifted by up to 7.6°, because a storm feels its own wake. 3D-2 and 4A must use `run_actual` order or a derived checkpoint.
