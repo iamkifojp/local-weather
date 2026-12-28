@@ -1226,7 +1226,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 
 #### 4A · Claude Code · Full weather in the game · proposed 28 December 2026
 
-[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. 4B–4F are planned after 4A. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
+[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. 4B–4F are planned after 4A. [4B plan](docs/atmosphere/4b-local-winds.md) awaits the owner's approval. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
 
 | Step | Work | Status |
 |---|---|---|
@@ -2563,3 +2563,9 @@ For the final version. The trial build stays as it is for T3.
 - Status only: accepted 4A misses, floods with narrower storms (5C), planet tuning (6C), cold cyclones (after the mod). Watch: the 674 ms tick, not repeated.
 - Review `5fe7373..8fcf2dc` at the handoff. Untested: the missing storm track guard and typhoon rain near the poles.
 - Next: Antigravity writes the 4B local winds plan with marks and waits for the owner's approval before code. Local main, unpushed.
+
+**4B planned / awaiting owner / 29 December 2026 / Claude Code**
+- The owner started 4B in a Claude Code session, so Claude Code wrote the [plan](docs/atmosphere/4b-local-winds.md) in Antigravity's place. Phase gate: nothing open.
+- Three steps: choose the rule on Earth, write it in C#, then connect it to the game. Rain, sky and typhoons stay identical.
+- Owner decides: approve the plan, and whether to download about 0.75 GB of average wind speed. No code and no scoring before that.
+- For the next incoming agent: `5fe7373..33cad37` has had no review by another tool. Local main, unpushed.
