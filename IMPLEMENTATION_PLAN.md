@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed ([reviewed](docs/atmosphere/3a-tropics-trial.md#antigravity-review--28-december-2026)). Owner chose a [world value checker](#world-value-checker) over more tuning. [3B-1](docs/atmosphere/3b-structure.md#results--28-december-2026) and [3B-2 (storm trail)](docs/atmosphere/3b-trail.md#results--28-december-2026) accepted; [3C](#atmosphere-3c) scored with no qualifying variant ([Antigravity review](docs/atmosphere/3c-review.md#antigravity-review--28-december-2026)). [3C-1b](docs/atmosphere/3c1-formation.md#3c-1b-results--28-december-2026) accepted (`dynamic_rate_both`, `24.5k–63.0k` open-water tiles); [3C-2](#atmosphere-3c-2) scored, two marks missed; 3C-2b replaced by [3E, calibrate on Earth first](docs/atmosphere/3e-earth.md), closed with 3 accepted misses. Corrected 4c accepted. [3C-4](docs/atmosphere/3c4-earth-check.md) scored 32/36. Freeze on hold for owner. [3C-6 taper](docs/atmosphere/3c6-taper.md) scored 39/41, awaiting owner.**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed ([reviewed](docs/atmosphere/3a-tropics-trial.md#antigravity-review--28-december-2026)). Owner chose a [world value checker](#world-value-checker) over more tuning. [3B-1](docs/atmosphere/3b-structure.md#results--28-december-2026) and [3B-2 (storm trail)](docs/atmosphere/3b-trail.md#results--28-december-2026) accepted; [3C](#atmosphere-3c) scored with no qualifying variant ([Antigravity review](docs/atmosphere/3c-review.md#antigravity-review--28-december-2026)). [3C-1b](docs/atmosphere/3c1-formation.md#3c-1b-results--28-december-2026) accepted (`dynamic_rate_both`, `24.5k–63.0k` open-water tiles); [3C-2](#atmosphere-3c-2) scored, two marks missed; 3C-2b replaced by [3E, calibrate on Earth first](docs/atmosphere/3e-earth.md), closed with 3 accepted misses. Corrected 4c accepted. [3C-4](docs/atmosphere/3c4-earth-check.md) scored 32/36. Owner froze the [3C-6 typhoon model](#atmosphere-3c-6) at 39/41 with both misses accepted. Next is [3D-1](#atmosphere-3d) with Antigravity.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -857,8 +857,10 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | [3C-1](#atmosphere-3c-1) | Antigravity | Review 3C, then dynamic birthplaces and frequency |
 | [3C-2](#atmosphere-3c-2) | Codex (run by Claude Code) | Scored, two marks missed. Continues as [3E](docs/atmosphere/3e-earth.md) |
 | [3C-3](#atmosphere-3c-3) | Claude Code | Closed, fixed in [3E](docs/atmosphere/3e-earth.md) |
-| [3C-4](#atmosphere-3c-4) | Antigravity | [32/36, awaiting owner](docs/atmosphere/3c4-earth-check.md#results--28-december-2026), Codex substituted |
-| [3D-1](#atmosphere-3d) | Codex | Five-day forecasts on the frozen variant |
+| [3C-4](#atmosphere-3c-4) | Antigravity | [32/36, followed by 3C-5 and 3C-6](docs/atmosphere/3c4-earth-check.md#results--28-december-2026), Codex substituted |
+| [3C-5](docs/atmosphere/3c5-trial.md) | Codex | Exploratory comparison, superseded by 3C-6 |
+| [3C-6](#atmosphere-3c-6) | Codex | Frozen by owner, 39/41 with two accepted misses |
+| [3D-1](#atmosphere-3d) | Antigravity | **Next.** Five-day forecasts on the frozen 3C-6 model |
 | [3D-2](#atmosphere-3d-2) | Codex | Passage, rain, floods and cost |
 
 <a id="best-track-decision"></a>
@@ -1148,7 +1150,7 @@ The original task was written for generated worlds, which have not been run with
 <a id="atmosphere-3c-4"></a>
 #### 3C-4 · Antigravity · Final Earth check and freeze
 
-**[Scored 32/36](docs/atmosphere/3c4-earth-check.md#results--28-december-2026), freeze on hold.** Original scope approved 28 December 2026. This replaces the long comparison on generated worlds, which moves to [6C](#planet-calibration-last). The question: do all the typhoon rules, run together from birth to decay, hold up on Earth when another tool checks them?
+**[Scored 32/36](docs/atmosphere/3c4-earth-check.md#results--28-december-2026), followed by 3C-5 and 3C-6.** Original scope approved 28 December 2026. This replaces the long comparison on generated worlds, which moves to [6C](#planet-calibration-last). The question: do all the typhoon rules, run together from birth to decay, hold up on Earth when another tool checks them?
 
 **Review completed 28 December.** Both fixes were approved. The [corrected 4c results](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026) were accepted by the owner on 28 December before registration.
 
@@ -1178,12 +1180,19 @@ The original task was written for generated worlds, which have not been run with
 
 #### 3C-5 · [Wider births and storm movement](docs/atmosphere/3c5-trial.md)
 
-Owner direction, 28 December 2026. Allow for future extratropical cyclone births starting at 25° absolute latitude. Separate new formation from an existing tropical storm changing phase. Keep its identity across that transition. The trial did not decide a new tropical cutoff. The [3C-6 trial](docs/atmosphere/3c6-taper.md) tested a 25° exclusive ceiling without overlap.
+Owner direction, 28 December 2026. Allow for future extratropical cyclone births starting at 25° absolute latitude. Separate new formation from an existing tropical storm changing phase. Keep its identity across that transition. The trial did not decide a new tropical cutoff. The owner subsequently adopted the 25° exclusive ceiling in 3C-6.
+
+<a id="atmosphere-3c-6"></a>
+#### 3C-6 · Typhoon model frozen by owner · 28 December 2026
+
+Use the [frozen specification and evidence](docs/atmosphere/3c6-taper.md#owner-freeze) at `6223da4`. The accepted arm is `taper` in [trial_3c6.py](tools/atmosphere/trial_3c6.py). Tropical births require 8° ≤ |latitude| < 25°. Existing storms may move past 25°. The added wobble fades from full at 12° to zero at 4° in both hemispheres.
+
+**Owner-accepted exceptions, 39/41.** On the game calendar the 8–10° birth share exceeded observations by 9.73 points against 8 allowed. No game fixes inside 5° were available for the wind check. Both are closed for this freeze. Planet calibration remains deferred to 6C.
 
 <a id="atmosphere-3d"></a>
-#### 3D-1 · Codex · Are five-day forecasts useful?
+#### 3D-1 · Antigravity · Are five-day forecasts useful?
 
-Forecasts come after 3C so they use the frozen movement, size and intensity rules. Keep three calculations separate.
+Use the [frozen 3C-6 model](#atmosphere-3c-6) for actual tracks. The precomputed storm offset array includes future innovations. Issued forecasts may use only the history through the issue tick. Keep three calculations separate.
 
 | Calculation | Inputs and horizon |
 |---|---|
@@ -2384,3 +2393,8 @@ For the final version. The trial build stays as it is for T3.
 - Both calendars had zero crossings and spacing violations. Typical game turns 7.47° against 8.22° observed. All nine previous crossing IDs stayed in their original hemisphere.
 - Game misses remain at 8–10° (9.73 points excess against 8) and wind inside 5° (no samples). Real calendar passed 21/21 with six near-equator wind fixes.
 - Recommend the tapered candidate. Await owner decision on the two marks and freeze before 3D-1. Generated planets remain deferred to 6C.
+
+**3C-6 frozen / 28 December 2026 / Codex to Antigravity**
+- Owner accepted both game-calendar misses and froze [3C-6](#atmosphere-3c-6) at `6223da4`. The 8–10° excess and unavailable wind inside 5° are status only. Planet calibration remains deferred to 6C.
+- Documentation only. Checked the frozen input hashes and recorded scores against the saved evidence. No simulations rerun or runtime changes. Local main, unpushed.
+- Antigravity takes [3D-1](#atmosphere-3d) in a fresh session. Check the phase gate and review `a93e67e..6223da4` against the registration before edits. Register the forecast comparison before scoring.

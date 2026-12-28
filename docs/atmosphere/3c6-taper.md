@@ -1,5 +1,14 @@
 # 3C-6 · Tapering storm motion near the equator
 
+## Owner freeze
+
+On 28 December 2026 the owner froze the offline typhoon model at `6223da4` for 3D-1. Use the **taper** arm of [trial_3c6.py](../../tools/atmosphere/trial_3c6.py), including its pool construction and storm-specific steering. The generic birth runner defaults to the older 20° limit and omits this added motion.
+
+- Build pools with `births_3e.pools(env, 25)`. Include 8° and exclude 25° in either hemisphere. This only restricts new tropical births. Keep the existing identity and transition rules as storms move beyond 25°.
+- Use `births_3e.season` with `storm_band=Taper`, regional UV steering, `calibrate_3e.edge()`, existing structure, wakes, spacing and meetings. Keep the [two drift components](3c5-trial.md) and the six-hour taper below. Leave the regional waves and beta drift unchanged.
+- The corrected Earth reference retains 200 game and 82 real attempts per year. Generated-world rates and caps remain deferred to 6C.
+- The owner accepts both game-calendar exceptions in the [results](#results--28-december-2026). The 8–10° share missed its tolerance. The wind check inside 5° remains unverified because there were no samples.
+
 ## Registration · 28 December 2026
 
 Owner approved one offline trial. Keep [3C-5](3c5-trial.md) rules, seed −1401110502, corrected Earth, years 40–59 with 40 warm-up days, and 200/82 annual attempts. Use the same years for paired comparisons, with no claim of a new holdout. [Input hashes](3c6/inputs.sha256).
@@ -11,7 +20,7 @@ Owner approved one offline trial. Keep [3C-5](3c5-trial.md) rules, seed −14011
 
 ## Results · 28 December 2026
 
-**Tapered wobble passed 39 of 41 marks** (18/20 game, 21/21 real). Registered at `df416bb`. Recommend the taper and 8° to below 25° as the leading candidate. Hold the freeze for the owner. This was one paired comparison on previously used years, not independent validation.
+**Tapered wobble passed 39 of 41 marks** (18/20 game, 21/21 real). Registered at `df416bb`. The owner accepted the taper and both exceptions on 28 December 2026. This was one paired comparison on previously used years, not independent validation.
 
 [Year 40 maps](3c6/tracks.png) · [All scores](3c6/marks.csv) · [Measurements](3c6/results.csv) · [Crossing IDs](3c6/crossings.csv) · [Runner](../../tools/atmosphere/trial_3c6.py) · [Scorer](../../tools/atmosphere/score_3c6.py)
 
@@ -33,6 +42,6 @@ Owner approved one offline trial. Keep [3C-5](3c5-trial.md) rules, seed −14011
 
 **Matched storms.** Every crossing ID from the two full runs also appeared in its tapered run. Their closest recorded approaches were 6.10°–9.24° from the equator. The tapered runs produced no crossings or spacing violations across 1,335 game and 1,427 real-calendar storms. The 25° boundary applies only at birth. All pool members and births passed that check. The taper endpoints, reverse lookup and longitude seam passed in both hemispheres.
 
-**Two game-calendar marks remain open.** Births at 8–10° exceeded observations by 9.73 percentage points against 8 allowed. No game fixes inside 5° means no wind estimate there. On the real calendar only six tapered fixes supplied the 11.43 m/s median (limit 20), down from 274 fixes and 27.93 m/s with full wobble. This is limited evidence about near-equator wind. No automatic retuning, generated-world simulations, game launch or runtime changes.
+**Two game-calendar misses accepted by the owner.** Births at 8–10° exceeded observations by 9.73 percentage points against 8 allowed. No game fixes inside 5° means no wind estimate there. On the real calendar only six tapered fixes supplied the 11.43 m/s median (limit 20), down from 274 fixes and 27.93 m/s with full wobble. This is limited evidence about near-equator wind. No automatic retuning, generated-world simulations, game launch or runtime changes.
 
 ![Regional, full and tapered motion in game year 40](3c6/tracks.png)
