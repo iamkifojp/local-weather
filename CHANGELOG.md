@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 29 December 2026 · [Rain and snow in the wind (4D-3)](docs/atmosphere/4d-clouds-shadows.md#4d-3-results--29-december-2026). With the new weather, rain and snow slant and speed up with the wind at the colony, up to 50 degrees in a typhoon. Measured from filmed frames in one windowed scenario. `Climate.Tests` 13,820 passed.
+
 - 29 December 2026 · [Live clouds and shadows (4D-2)](docs/atmosphere/4d-clouds-shadows.md#4d-2-results--29-december-2026). The new weather names ten cloud types by the hour, and their shadows drift over the colony with the wind. Skies change smoothly and a storm arrives as a dark edge. Typhoons now have a wind direction. Rain, temperature and wind speed are unchanged. One windowed scenario passed after six failed launches, and `Climate.Tests` 13,820 passed.
 
 - 29 December 2026 · [Cloud shadow looks (4D-1)](docs/atmosphere/4d-clouds-shadows.md#4d-1-results--29-december-2026). Six test skies, from clear to storm, with cloud shadows that drift with the wind and stay out of roofed rooms. The owner approved the looks.

@@ -20,6 +20,9 @@ internal static class AtmospherePatches
     private static readonly Harmony harmony = new("iamkifojp.localweather");
     private static readonly List<(MethodBase Target, MethodInfo Patch)> installed = [];
 
+    private static float speed1, speed2;
+    private static Vector2 falls1, falls2;
+
     internal static bool Installed => installed.Count > 0;
 
     internal static void Install()
@@ -35,6 +38,9 @@ internal static class AtmospherePatches
             Add(AccessTools.DeclaredMethod(typeof(WeatherWorker), "CurSkyTarget", [typeof(Map)]), nameof(ShadeSky));
             Add(AccessTools.DeclaredMethod(typeof(WeatherManager), "DoWeatherGUI", [typeof(Rect)]), nameof(NameOvercast), true);
             Add(AccessTools.DeclaredMethod(typeof(WeatherManager), "DrawAllWeather", Type.EmptyTypes), nameof(DrawShadows));
+            Add(AccessTools.DeclaredMethod(typeof(WeatherOverlayDualPanner), nameof(SkyOverlay.DrawOverlay), [typeof(Map)]), nameof(TurnFalling), true);
+            Add(AccessTools.DeclaredMethod(typeof(WeatherOverlayDualPanner), nameof(SkyOverlay.TickOverlay), [typeof(Map), typeof(float)]), nameof(HurryFalling), true);
+            Add(AccessTools.DeclaredMethod(typeof(WeatherOverlayDualPanner), nameof(SkyOverlay.TickOverlay), [typeof(Map), typeof(float)]), nameof(ResetFalling));
             Add(AccessTools.DeclaredMethod(typeof(MapInterface), "MapInterfaceOnGUI_BeforeMainTabs", Type.EmptyTypes), nameof(DrawHud));
         }
         catch
@@ -124,6 +130,35 @@ internal static class AtmospherePatches
             AtmosphereColonies.Fail(exception);
         }
     }
+
+    private static bool TurnFalling(WeatherOverlayDualPanner __instance, Map __0, Vector2 ___worldPanDir1)
+    {
+        try
+        {
+            return FallingWind.Draw(__instance, __0, ___worldPanDir1);
+        }
+        catch (Exception exception)
+        {
+            AtmosphereColonies.Fail(exception);
+            return true;
+        }
+    }
+
+    // The game's own tick does the moving. Its speeds and directions are changed for that tick only.
+    private static bool HurryFalling(WeatherOverlayDualPanner __instance, Map __0, ref float ___worldOverlayPanSpeed1, ref float ___worldOverlayPanSpeed2,
+        ref Vector2 ___worldPanDir1, ref Vector2 ___worldPanDir2)
+    {
+        (speed1, speed2, falls1, falls2) = (___worldOverlayPanSpeed1, ___worldOverlayPanSpeed2, ___worldPanDir1, ___worldPanDir2);
+        if (FallingWind.Speed(__instance, __0) is not { } speed)
+            return false;
+        ___worldOverlayPanSpeed1 *= speed;
+        ___worldOverlayPanSpeed2 *= speed;
+        FallingWind.Along(__instance, ref ___worldPanDir1, ref ___worldPanDir2);
+        return true;
+    }
+
+    private static void ResetFalling(ref float ___worldOverlayPanSpeed1, ref float ___worldOverlayPanSpeed2, ref Vector2 ___worldPanDir1, ref Vector2 ___worldPanDir2) =>
+        (___worldOverlayPanSpeed1, ___worldOverlayPanSpeed2, ___worldPanDir1, ___worldPanDir2) = (speed1, speed2, falls1, falls2);
 
     /// <summary>The game has no cloudy weather. Its own label would say Clear under a grey sky.</summary>
     private static bool NameOvercast(WeatherManager __instance, Rect __0)

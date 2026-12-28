@@ -93,6 +93,22 @@ internal static class CloudTypeChecks
         Assert(arriving.Under(-.4f, 0f) > .9f && arriving.Under(.4f, 0f) < .1f, "A storm on a west wind arrives from the west");
         Assert(leaving.Under(-.4f, 0f) < .1f && leaving.Under(.4f, 0f) > .9f, "And leaves to the east");
 
+        // Rain and snow lean downwind, snow further, and never past their limits or in a jump.
+        foreach (bool snow in new[] { false, true })
+        {
+            Assert(FallingLean.At(snow, 0f, 90f) == (0f, 1f) && FallingLean.At(snow, 5f, float.NaN) == (0f, 1f), "Still air falls straight");
+            Assert(FallingLean.At(snow, 5f, 270f).Degrees > 15f && FallingLean.At(snow, 5f, 90f).Degrees < -15f, "A west wind leans it east");
+            Assert(Math.Abs(FallingLean.At(snow, 5f, 0f).Degrees) < .01f && FallingLean.At(snow, 5f, 0f).Speed > 1.2f && FallingLean.At(snow, 5f, 180f).Speed < 1f, "North and south");
+            for (float ms = 0f; ms < 40f; ms += .1f)
+                for (float from = 0f; from < 360f; from += 5f)
+                {
+                    var (lean, speed) = FallingLean.At(snow, ms, from);
+                    Assert(Math.Abs(lean) <= (snow ? 60f : ms <= 12f ? 35f : 50f) && speed is >= .6f and <= 2.5f, $"{lean} at {ms} from {from}");
+                    Assert(Math.Abs(lean - FallingLean.At(snow, ms + .1f, from).Degrees) < 3f && Math.Abs(lean - FallingLean.At(snow, ms, from + 1f).Degrees) < 4f, $"Jump at {ms} from {from}");
+                }
+        }
+        Assert(FallingLean.At(true, 3f, 270f).Degrees > FallingLean.At(false, 3f, 270f).Degrees + 10f && FallingLean.At(false, 25f, 270f).Degrees > 48f, "Snow further, typhoon rain furthest");
+
         // Directions turn the shorter way.
         Assert(Math.Abs(WeatherSource.Turn(350f, 10f, .75f) - 5f) < .001f && Math.Abs(WeatherSource.Turn(10f, 350f, .75f) - 355f) < .001f, "Across north");
         Assert(WeatherSource.Turn(float.NaN, 90f, .1f) == 90f && WeatherSource.Turn(90f, float.NaN, .9f) == 90f && float.IsNaN(WeatherSource.Turn(float.NaN, float.NaN, .5f)), "Still air");

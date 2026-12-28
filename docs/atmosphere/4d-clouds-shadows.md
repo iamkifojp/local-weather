@@ -253,9 +253,32 @@ The owner approved the looks. The live weather now draws them.
 
 **Launches:** seven. `pickle-w9okldjt`, `pickle-6taulkth` and `pickle-u5icw137` failed on mistakes in the test. `pickle-k8dw3456` found shadows frozen in still air. `pickle-rttvssrj` and `pickle-pubclrzf` found the storm edge too slow (0.24 and 0.27 ms a frame), because it was repainted every frame. It is now painted once and slides. `Climate.Tests` 13,820 passed, 0 failed.
 
-**Memory:** the new weather kept 98 to 108 MiB in these runs, against 94 to 100 before. Two of the seven passed the 100 MiB mark. The patterns kept here are about 0.5 MiB, so most of this looks like ordinary variation between runs, but that was not proved.
+**Memory:** the new weather kept 98 to 108 MiB in these runs. Runs from 4A to 4C, before any cloud code, ranged from 94 to 107 (one early run 136), so this is ordinary variation between runs. (Corrected on 29 December. The first version of this note said "94 to 100 before".)
 
 Not tested in the game: a typhoon's sky and wind direction (checked by calculation only), snow, dusk, save and reload, other visual mods.
+
+## 4D-3 results · 29 December 2026
+
+Rain and snow now slant with the wind on the ground at the colony on screen (`LocalMs`, `LocalFrom`). Awaiting the owner's view of the look.
+
+- **How.** The whole sheet is turned, so the streaks and their movement agree. Only the game's normal rain, light snow and heavy snow are touched, which are the only ones the new weather uses.
+- **Amount.** Rain leans at most 35 degrees, rising to 50 as the wind goes from 12 to 20 m/s. Snow leans at most 60. A north wind speeds the fall down the screen and a south wind slows it. Changes are at most 1 degree a frame.
+- **When the game takes over,** its own fixed slant comes back over about 50 frames.
+- **Several colonies** share one picture. Only the colony on screen moves it now. Not yet tested with rain at two colonies.
+
+Measured from the filmed frames on the stormy coast (degrees from straight down, positive to the east):
+
+| Hour | Wind | Wanted | Streaks | Movement |
+|---|---|---|---|---|
+| Rain, calm | 0.5 m/s | 0 | -1.5 | 0 |
+| Rain | 12.8 m/s from the west | 35 | 35 | 35 |
+| Typhoon rain | 22.0 m/s from the east | -50 | -50.5 | -50 |
+| Light snow, light wind | 1.9 m/s | -9 | - | 0 (flakes move too slowly to measure closely) |
+| Light snow, gale | 18.9 m/s from the south-west | 60 | - | 63 |
+
+The game moves its rain at 14 degrees, but the streaks in its picture lean 9.5. Ours moves along the streaks. Light snow has tiny, faint flakes, as in the game, so its slant is hard to see.
+
+**Checks:** `Climate.Tests` 13,820 passed, 0 failed. `pickle-870x3uym` passed 1/1 with 0 logged errors (`falling-wind.feature`), windowed. Drawing takes 0.0004 ms. Five launches: `pickle-p2fgcz6k` and `pickle-s9y7s9u9` failed on mistakes in the test, `pickle-4ite3wbd` ran an old test build, and `pickle-w7z3bu90` passed but showed the 4.5 degree mismatch, since fixed.
 
 ## Owner decisions
 

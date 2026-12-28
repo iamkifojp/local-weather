@@ -2633,5 +2633,9 @@ For the final version. The trial build stays as it is for T3.
 **4D-2 built / 29 December 2026 / Claude Code**
 - The owner approved the looks, and the live weather now draws them. [Results](docs/atmosphere/4d-clouds-shadows.md#4d-2-results--29-december-2026): `Climate.Tests` 13,820 passed, windowed run `pickle-8ntwb3os` passed 1/1, seven launches in all.
 - Owner rule for 5D: planet clouds and each colony's sky must tie in. Draw both from the same moving systems, with no random variety of their own. [Rule](docs/atmosphere/4d-clouds-shadows.md#one-sky-for-the-planet-and-the-colony).
-- Watch: memory passed the 100 MiB mark in two of seven runs (up to 108).
+- Memory passed the 100 MiB mark in two of seven runs (up to 108). Checked in 4D-3: runs before the clouds varied just as much.
 - **Next:** 4D-3, rain and snow that lean with `LocalFrom` and `LocalMs`. Local `main`, unpushed.
+
+**4D-3 built / awaiting the look / 29 December 2026 / Claude Code**
+- Rain and snow slant with `LocalMs` and `LocalFrom`. [Results](docs/atmosphere/4d-clouds-shadows.md#4d-3-results--29-december-2026): `Climate.Tests` 13,820 passed, `pickle-870x3uym` passed 1/1, five launches.
+- **Next:** the owner judges the look, then 4D-4, the final two-colony scenario. It should include rain at both colonies, a sunshower, a front, night, dusk, and saving and reloading. Local `main`, unpushed.

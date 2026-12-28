@@ -15,7 +15,7 @@ namespace PlanetsmithLocalWeather.Tests;
 [PickleSteps]
 public static class CloudLiveSteps
 {
-    private static async Task GoTo(PickleContext ctx, Map map, int hour)
+    internal static async Task GoTo(PickleContext ctx, Map map, int hour)
     {
         Find.TickManager.DebugSetTicksGame(GenTicks.TicksGame + hour * 2500 - GenTicks.TicksAbs);
         Find.World.tileTemperatures.ClearCaches();
