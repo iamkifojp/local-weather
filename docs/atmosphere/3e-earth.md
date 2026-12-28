@@ -327,3 +327,44 @@ Air pressure and passing lows no longer affect the chance, because the fit gave 
 ```sh
 python3 -B -m tools.atmosphere.births_3e
 ```
+
+## Step 4 results · 28 December 2026
+
+**All 14 marks pass, after one scoring error was fixed.** Registered at `760ed4b`, scored once on years 6–25, no rule changed. The identical-repeat mark first read as a miss, because sea temperature over land is blank and a blank never equals itself. A full rerun compared 2,821 storms and 83,955 rows and found no other difference. The comparison was corrected and the table regenerated with the same storm results. [Marks](3e/births-marks.csv), [maps](3e/births.png), [rows](3e/births.csv).
+
+| Storms born at 8–20° | Real | Ours, real calendar | Ours, game calendar |
+|---|---:|---:|---:|
+| Tried a year | | 81.8 | 149.3 |
+| Cancelled, too close to a living storm | | 7.8 | 59.5 |
+| Stopped by an earlier storm's trail | | 2.1 | 20.5 |
+| **Born a year** | 71.2 | 71.8 | 69.2 |
+| Born too close to a living storm | 7%* | 0 | 0 |
+| Median life, h | 156 | 162 | 156 |
+| Past 30° | 24.7% | 22.4% | 18.0% |
+| Median peak, m/s | 33 | 33 | 30 |
+| Strongest tenth, m/s | 67 | 60 | 58 |
+| Cross the equator | 0 | 0 | 0 |
+
+\* Of all real births, at any latitude.
+
+The accepted 3C-1b worlds had 39–45 births a year.
+
+### What is left
+
+| Share of births | Real | Real calendar | Game calendar |
+|---|---:|---:|---:|
+| At 8–10° latitude | 14% | 35% | 41% |
+| In small sea pockets, 4.5% of the eligible sea | 15% | 23% | 24% |
+| South Atlantic | 0% | 2% | 4% |
+| Northern Hemisphere | 72% | 53% | 54% |
+| NW Pacific | 26% | 15% | 12% |
+| NE Pacific | 22% | 9% | 8% |
+
+- **Births hug the edge nearest the equator.** The chance ignores latitude, so the warmest water wins. Real births peak at 12–16°, where the Earth's rotation helps more. Starting this low also leaves less time to pass 30°.
+- **Small pockets get too many.** Each 10° region has a rate that ignores how much open sea it holds, so a small bay counts as much as open ocean. This rule dates from 3C-1.
+- The hemisphere and ocean shares partly come from our Earth climate. No single factor corrected them in the fit.
+- On the game calendar, trails from more frequent storms explain about half of the drop past 30°.
+
+### Recommendation
+
+Keep the cancelling, the rate and the new chances. Run one short round, 4b: let the chance grow with latitude from 8° to about 14°, and weigh each region by its open sea. Both rules use no Earth coordinates, so they carry over to generated worlds. Then test on a default Planetsmith planet.

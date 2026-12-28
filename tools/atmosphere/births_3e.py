@@ -217,7 +217,7 @@ def main():
     jobs = [(k, n, y, 4) for k, n in TRIES.items() for y in YEARS]
     with ProcessPoolExecutor(8) as pool:
         done = list(pool.map(job, jobs+[jobs[0]]))
-    same = done[0][1] == done[-1][1]
+    same = repr(done[0][1]) == repr(done[-1][1])  # Text form, because blank sea temperatures over land never equal themselves.
     seen = truth()
     rows, marks, tracks = [dict(set="real storms", tried="", cancelled="", trail="", merged="", **summary(seen, 30, lambda q: float(q["kt"] or 0)*.514444))], [], {}
     for kind in TRIES:
