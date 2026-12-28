@@ -865,7 +865,8 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | C1 | Claude Code | [Storm rain from pressure, size and luck](docs/atmosphere/c1-storm-rain.md). **Scored 28 December 2026, all marks passed.** Awaiting the owner. Rescore after C2 |
 | C2a | Claude Code | [Storm width and rain benchmarks](docs/atmosphere/c2-storm-width.md). **Scored 28 December 2026.** Widths, sizes and pressure match records. Two marks missed, accepted by the owner |
 | C2b | Claude Code | [Different starting strengths](docs/atmosphere/c2b-starting-strength.md). **Scored 28 December 2026, registered marks passed.** Taiwan's rain share fell just under its C1 floor |
-| C3 | Next | Set the typhoon share of yearly rain aside, with a yearly ceiling. Done when long-run averages hold in all 24 cities and quiet years are not filled up |
+| C3 | Claude Code | [Ordinary rain makes room for typhoons](docs/atmosphere/c3-rain-split.md). **Scored 28 December 2026, all marks passed.** |
+| C4 | Next, not started | Cold cyclones from the lows and fronts already in ordinary weather, for places typhoons rarely reach. Needs a plan and the owner's approval |
 
 <a id="best-track-decision"></a>
 **Observed storm tracks · approved and downloaded 27 December 2026.** NOAA [IBTrACS v04r01, since 1980](https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/csv/ibtracs.since1980.list.v04r01.csv), stored in ignored `.local/atmosphere/reference/ibtracs/` with its response headers. 145,502,300 bytes, 5,024 storms, 312,677 rows, no malformed rows. SHA-256 `35be10a79ac3dc83f54c2e7679c10b2dd71079d505b806be381e14576a245ea4`. Offline reference only, never shipped. Use 1990–2019 to match the saved ERA5 averages, main tracks only, and register the wind-speed conventions.
@@ -2472,3 +2473,9 @@ For the final version. The trial build stays as it is for T3.
 - One new repeat miss: Taiwan's typhoon rain 9.6% against a 10% floor.
 - With real widths, warnings beyond 24 h are often false (44% at 24–48 h). Replaces 3D-1's "0–48 h reliable". Phase 5 should show chances.
 - Not tested: C# cost and parity with the new width, rain and starts. `src/` and `Mod/` untouched. Local main, unpushed.
+
+**C3 rain split scored / Gate C conditions met / 28 December 2026 / Claude Code**
+- Owner chose to set aside only the game's own typhoon share, aiming for a rough Earth-like ratio and not exact figures.
+- [Results](docs/atmosphere/c3-rain-split.md#results--28-december-2026): all nine marks passed. Four of nine benchmark places fall inside the measured range and the rest are low, within half. City averages stay within 5% of normal.
+- Both conditions on Gate C, typhoon rain (C1, C3) and storm sizes (C2), are done offline. Accepted or deferred: gales in Japan too long, light storms near 980 hPa, storm birthplaces, weak autumn.
+- Still to do before or during Phase 4: C# parity and cost with the new width, rain, starts and share. Local main, unpushed.

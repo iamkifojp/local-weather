@@ -30,3 +30,36 @@ Scored once.
 python3 -B -m tools.atmosphere.split_c3 test
 python3 -B -m tools.atmosphere.split_c3 run
 ```
+
+## Results · 28 December 2026
+
+Scored once. **All nine marks passed.** [Marks](c3/marks.csv) · [benchmarks](c3/benchmarks.csv) · [cities](c3/cities.csv)
+
+| Typhoon share of yearly rain | Real | Game |
+|---|---|---|
+| Taiwan | 20–35% | 13% |
+| Luzon | 30–45% | 26% |
+| Hainan | 30–40% | 15% |
+| Hong Kong | 20–30% | 20% |
+| Eastern Kyushu | 12–20% | 8% |
+| Puerto Rico | 9–25% | 19% |
+| Port Hedland | 35–50% | 50% (at the limit) |
+| Southern Baja California | 35–50% | 29% |
+| US Gulf Coast | 6–10% | 7% |
+
+Four of nine land inside the real range and the other five are low, Hainan only just above half its low end. The northwest Pacific is lowest because too few storms form there.
+
+| City | Set aside | Driest to wettest year, before | Now | 20-year average against normal |
+|---|---|---|---|---|
+| Numazu | 5% | 1,862–2,067 mm | 1,760–2,173 mm | 99% |
+| Sapporo | 2% | 1,132–1,286 mm | 1,113–1,426 mm | 100% |
+| Mumbai | 15% | 1,932–2,467 mm | 1,652–2,747 mm | 95% |
+| Darwin | 9% | 1,503–2,162 mm | 1,367–3,379 mm | 100% |
+| Karachi | 50% (limit) | 156–187 mm | 78–513 mm | 103% |
+
+- Darwin and Karachi each reach their yearly ceiling once.
+- The mark on deep storms rests on four passes.
+- Karachi still gets half its rain from storms, and Mumbai more than recorded storms would bring. Both follow from too many storms in the northern Indian Ocean, which is deferred.
+- Inland and high-latitude cities do not change.
+
+**Left for the game version:** each place needs its expected share worked out in advance, which adds to the cost of preparing a world. Neither that cost nor generated planets have been tested.

@@ -1,0 +1,10 @@
+mark,passed,failed_at
+average over 20 years within 10% of normal,True,
+no year over its ceiling,True,
+hourly limit kept,True,
+wettest day share,True,
+"years differ more than before, where typhoons matter",True,
+monsoon cities wettest in the warm half,True,
+deserts have fewer wet days than Singapore,True,
+typhoon share roughly Earth-like: half the measured low to twice the high,True,
+at least half of deep close passes bring most of the year's wettest day,True,
