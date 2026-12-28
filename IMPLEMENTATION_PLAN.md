@@ -2556,3 +2556,9 @@ For the final version. The trial build stays as it is for T3.
 - Fixed the four scoped 4A review findings ([notes](docs/atmosphere/4a-runtime.md#4a-review-fixes--28-december-2026)): per-world `skipped` set for incomplete tiles, `Controls()` `!Active` guard plus `GenScene.GoToMainMenu()` prefix calling `LiveAtmosphere.Stop()`, loading `year + 1` on days 45–59 plus ref-counted `atmosphere.Rest()` across concurrent `MakeLater()` workers, and `StormTrack` / polar `Expected()` bounds guards.
 - Verified: Release builds of `LocalWeather`, `LocalWeather.Steps`, and `Parity` (0 warnings / 0 errors); `Climate.Tests` (`13820 passed, 0 failed`); `Parity -- game` (`1440/1440` on `314338` and `72375`); `Parity -- storms` (`all matched`). No RimWorld launch re-run.
 - Next: write the 4B local winds plan with marks and wait for owner approval before 4B code. Local main, unpushed.
+
+**4A reviewed and closed / ready for 4B planning / 28 December 2026 / Claude Code**
+- Reviewed all of 4A and `5fe7373`. Two items were open: the review fixes had never run in the game, and skipping one incomplete tile left it without 1.1 storms. The owner approved the fix and one launch.
+- `b0fb64f`: an incomplete colony tile keeps the whole world on 1.1 again (rule 7). [One windowed launch](docs/atmosphere/4a-runtime.md#closing-run-results--28-december-2026) passed every new check: late-year load, incomplete climate, main menu. Only known misses remain.
+- Status only: accepted 4A misses, floods with narrower storms (5C), planet tuning (6C), cold cyclones (after the mod). Watch: the 674 ms tick, not repeated.
+- Next: Antigravity writes the 4B local winds plan with marks and waits for the owner's approval before code. Local main, unpushed.

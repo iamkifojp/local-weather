@@ -404,7 +404,7 @@ The medians from the four loads are recorded but have no limit, because 1.1 pick
 
 Four scoped runtime robustness fixes from the pre-4B review of 4A:
 
-1. **Incomplete map tiles stay on 1.1 instead of stopping the whole world.** `LiveAtmosphere.Start()` and `LiveAtmosphere.Prepare()` now track tiles rejected by `PlanetsmithWorldTiles.TryPlace` in a per-world `skipped` set, log one warning per tile, and leave only that tile on 1.1 weather.
+1. **Replaced the same day, see the [closing run](#4a-closing-run--registered-28-december-2026).** **Incomplete map tiles stay on 1.1 instead of stopping the whole world.** `LiveAtmosphere.Start()` and `LiveAtmosphere.Prepare()` now track tiles rejected by `PlanetsmithWorldTiles.TryPlace` in a per-world `skipped` set, log one warning per tile, and leave only that tile on 1.1 weather.
 2. **Clean up immediately when leaving a world or returning to the main menu.** `LiveAtmosphere.Controls()` now checks `!Active` before scanning `colonies`, and `GameReadyPatch` also prefixes `GenScene.GoToMainMenu()` (verified parameterless in RimWorld 1.7 `Assembly-CSharp.dll`) with `LiveAtmosphere.Stop()` in its own `try/catch`.
 3. **Avoid New Year worker stampedes and premature cache clears.** `LiveAtmosphere.Start()` now also builds `year + 1` on the loading screen when `day >= PrepareDay`, and `Colony.MakeLater()` reference-counts active background workers per world so `atmosphere.Rest()` runs only when the last concurrent worker finishes.
 4. **Edge-case guards.** `PlanetsmithWorldTiles.TryCopy()` now checks `PlanetsmithClimateCache.StormTrack` for non-null 360-entry arrays before calling `SavedTrack`. `AtmosphereStormSite.Expected()` clamps `Cos(lat)` to at least `0.15` and `lat ± 2°` to `[-90, 90]`.
@@ -426,3 +426,23 @@ Four scoped runtime robustness fixes from the pre-4B review of 4A:
 - Quitting to the main menu stops the new weather at once.
 
 **Expected misses.** The first scenario ends as failed when any number is over its limit. These are known and are not scored again: the coast against the exported file (0.0608 mm, 0.0415 °C, 0.0240 m/s), memory near 100 MiB, and its tick comparison between different hours. The second scenario scores tick cost. Any other miss counts.
+
+### Closing run results · 28 December 2026
+
+**Every new check passed, and the only misses are the known ones listed above.** Run at `b0fb64f`, one launch. The first scenario ends as failed for those known numbers alone. The second passed.
+
+| Check | Result |
+|---|---|
+| Loaded just before New Year | The next year was ready |
+| Colony without a complete climate, at the start and newly founded | Whole world on 1.1, storms back, one line in the log each time |
+| Quitting to the main menu | Stopped at once |
+| Rain, typhoon, rain ban, New Year, save and reload, clearing the box | Pass |
+| Cost of the hooks, limit 3 µs for each colony | No measurable cost (-0.00) |
+| Longest tick across New Year, limit 5 ms more | 31.82 ms on, 29.76 off |
+| Memory kept, limit 100 MiB | 97.4 MiB |
+| Known misses | Coast against the exported file, unchanged. 10.25 µs in the tick comparison between different hours |
+
+- The console repeats all 1,440 hours at both colonies from this run's own values.
+- The 674 ms tick did not come back. The longest was 45 ms, in the first load with the weather on.
+- The incomplete climate was made by blanking one value for a moment. The newly founded case also emptied the list of known colonies instead of founding a third one.
+
