@@ -1,0 +1,5 @@
+set,past30,life,alive120,limit,peak,p90,landfall,crossings,error72,error120,alive240,past40,past45,past50,past30 NW Pacific,past30 NE Pacific,past30 N Atlantic,past30 N Indian,past30 SW Indian,past30 Australia,past30 SW Pacific,past30 Other
+observed,30.5,150.0,64.9,5.2,33.4,64.3,37.7,0.0,0.0,0.0,19.6,11.7,5.3,2.4,37.9,4.4,57.0,0.0,30.2,7.9,27.8,44.0
+"sea+upper+low climate, steer",39.9,174.0,66.9,24.4,31.1,69.5,56.2,18.0,6.6,10.0,35.4,24.0,20.1,16.4,53.5,0.8,72.6,0.0,55.3,0.0,36.1,57.3
+"sea+upper+low climate, full",33.6,138.0,60.2,6.0,29.2,63.3,47.1,17.0,6.6,9.9,19.2,13.2,7.4,1.5,48.9,0.4,61.8,0.0,31.8,0.0,30.6,48.0
+"era5 climate, full",34.6,162.0,70.4,7.2,28.6,54.8,45.7,1.0,6.2,9.0,22.2,14.3,7.9,1.1,40.5,9.7,79.0,0.0,34.6,0.0,22.2,49.8

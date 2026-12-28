@@ -129,6 +129,7 @@ def score(parity=None):
         w = csv.DictWriter(g, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
+    return {r["set"]: r for r in rows}
 
 
 

@@ -208,3 +208,35 @@ Even-year result on long-lived ERA5 paths: alive at 120, 192, 240 and 288 h is 6
 python3 -B -m tools.atmosphere.run_3e paths
 python3 -B -m tools.atmosphere.run_3e third
 ```
+
+## Step 2 results · 28 December 2026
+
+**13 of 15 marks pass. Two miss, so step 2 stops for the owner.** Registered at `032d41c`, scored once, nothing retuned. A reporting bug crashed the marks table after the storms were saved. It was fixed and the saved storms rescored. [Marks](3e/life-marks.csv), [maps](3e/earth-third.png), [rows](3e/free-third.csv).
+
+- **Miss: equator crossings.** 17 of 2,921 against a limit of 10, down from 85 before this step (83 among the 2,779 storms with a usable observed end).
+- **Miss: alive at 120 h with ERA5 conditions.** 7.3 points too many against a limit of 5. With our corrected Earth it is 3.3 too few, which passes.
+
+| Free-moving storms, all years | Observed | Before | Our Earth now | ERA5 conditions now |
+|---|---:|---:|---:|---:|
+| Median life, h | 150 | 180 | 138 | 162 |
+| Alive at 240 h | 19.6% | | 19.2% | 22.2% |
+| Reach the 336 h limit | 5.2% | 28.6% | 6.0% | 7.2% |
+| Past 30° | 30.5% | 33.3% | 33.6% | 34.6% |
+| Past 45° | 5.3% | 8.0% | 7.4% | 7.9% |
+| Past 50° | 2.4% | 4.1% | 1.5% | 1.1% |
+| Median peak, m/s | 33 | 32 | 29 | 29 |
+| Strongest tenth, m/s | 64 | 71 | 63 | 55 |
+| Make landfall | 38% | 52% | 47% | 46% |
+| Cross the equator | 0 | 83 | 17 | 1 |
+
+### What is left
+
+- **Storms are far too strong near the equator.** Within 5° our median wind is 34 m/s against 13 observed, and the strongest hundredth is 91 against 33. The rules ignore latitude, but a storm needs the Earth's rotation to organise, and that vanishes at the equator. 16 of the 17 crossings were born within about 5° of it, and many cross at 50 m/s or more.
+- **The very strongest storms are too strong.** The record is 118 m/s against 95 observed, and 3.2% exceed 80 m/s against 0.45%.
+- **The far north is thinner again.** Mid-latitude storms now fade sooner, so few pass 50°.
+- Landfall is still high, also with ERA5 conditions. NW Pacific storms pass 30° too often (49% against 38%), and Australian ones never do.
+- On generated worlds no accepted birth lies below 5.5°, so crossings should be rarer there. This has not been tested.
+
+### Recommendation
+
+Keep these rules and add one: storm support fades to nothing between about 8° and the equator, with a ceiling near the observed record. Then score crossings and peaks once more. After that, step 4: cancel crowded births and raise the birth rate.

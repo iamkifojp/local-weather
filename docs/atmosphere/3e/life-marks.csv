@@ -1,0 +1,16 @@
+mark,value,passed
+"era5 climate, full: alive120 within 5 points",7.3,False
+"era5 climate, full: alive240 within 5 points",3.9,True
+"era5 climate, full: limit within 5 points",1.6,True
+"era5 climate, full: past30 within 5 points",4.5,True
+"era5 climate, full: past45 within 3 points",2.8,True
+"era5 climate, full: peak within 20%",0.826,True
+"era5 climate, full: p90 within 20%",0.874,True
+"sea+upper+low climate, full: alive120 within 7 points",-3.3,True
+"sea+upper+low climate, full: alive240 within 7 points",1.4,True
+"sea+upper+low climate, full: limit within 7 points",0.9,True
+"sea+upper+low climate, full: past30 within 7 points",5.3,True
+"sea+upper+low climate, full: past45 within 3 points",3.0,True
+"sea+upper+low climate, full: peak within 20%",0.868,True
+"sea+upper+low climate, full: p90 within 20%",0.997,True
+"sea+upper+low climate, full: at most 10 crossings, all years",17.0,False
