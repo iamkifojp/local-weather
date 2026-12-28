@@ -13,7 +13,7 @@ internal enum CloudLook : byte { Clear, Hazy, Patches, Patterned, Dull, Storm, R
 /// <param name="Dark">The share of light a moving shadow takes away.</param>
 /// <param name="Even">Light over the whole map, before moving shadows. 1 is a clear day.</param>
 /// <param name="Flat">How far the shadows of walls and trees fade. 1 leaves none.</param>
-/// <param name="Rolls">False for separate heaps, true for packed rolls with gaps between them.</param>
+/// <param name="Rolls">False for separate heaps, true for rolls in loose rows and clumps.</param>
 /// <param name="Span">How many cells wide the pattern is before it repeats.</param>
 /// <param name="Blur">How far the shadow is blurred, in cells (the standard deviation).</param>
 internal readonly record struct CloudShade(float Cover, float Edge, float Dark, float Even, float Flat, bool Rolls, int Span, float Blur)
@@ -23,7 +23,7 @@ internal readonly record struct CloudShade(float Cover, float Edge, float Dark, 
     {
         CloudLook.Hazy => new(.50f, .50f, .07f, .90f, .75f, false, 256, 4f),
         CloudLook.Patches => new(.35f, .10f, .34f, 1f, 0f, false, 256, 1.8f),
-        CloudLook.Patterned => new(.70f, .30f, .32f, 1f, .30f, true, 256, 1.5f),
+        CloudLook.Patterned => new(.54f, .60f, .38f, 1f, .30f, true, 256, 2.5f),
         CloudLook.Dull => new(0f, 1f, 0f, .76f, .90f, false, 256, 0f),
         CloudLook.Rain => new(0f, 1f, 0f, .66f, .90f, false, 256, 0f),
         CloudLook.Storm => new(.80f, .14f, .24f, .60f, .60f, false, 900, 8f),
@@ -54,9 +54,9 @@ internal static class CloudPattern
                 float bendY = Noise(u * 6, v * 6, 6, 23) + .5f * Noise(u * 14, v * 14, 14, 24);
                 if (rolls)
                 {
-                    // Long rolls lying in rows, with narrow, uneven gaps between them.
-                    var (near, next) = Nearest(u * 9 + .5f * bendX, v * 18 + .8f * bendY, 9, 18, .4f);
-                    noise = next - near + .5f * noise;
+                    // Long rolls in loose rows. Some join into clumps and some thin out to scraps, with bright openings between.
+                    var (near, next) = Nearest(u * 7 + .6f * bendX, v * 12 + .9f * bendY, 7, 12, .7f);
+                    noise = next - near + .8f * noise + .6f * Noise(u * 4, v * 4, 4, 31);
                 }
                 else
                     noise = 1.1f * noise - Nearest(u * 5 + .8f * bendX, v * 5 + .8f * bendY, 5, 5, .7f).Near;

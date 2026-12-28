@@ -197,15 +197,15 @@ After the last run, only an unused comparison sheet was removed. The code was re
 
 ### After the owner's first look
 
-- **Softer edges.** The owner found the shadows too sharp. The first blur then hid the difference between cumulus and stratocumulus, so it was about halved. In cells, it is now 1.8 for cumulus, 1.5 for stratocumulus, 4 for hazy cloud and 8 for storms.
-- **Clearer stratocumulus.** It is now rows of rolls about 28 by 14 cells, with narrow, uneven sunny gaps. Rolls twice that size were tried first, but too few fit on open ground to show a pattern.
+- **Softer edges.** The owner found the shadows too sharp. The first blur then hid the difference between cumulus and stratocumulus, so it was about halved. In cells, it is now 1.8 for cumulus, 2.5 for stratocumulus, 4 for hazy cloud and 8 for storms.
+- **Stratocumulus after a photo.** The owner asked for more blur and spacing, after a photo of broken stratocumulus. Even rows of rolls were tried first. It now has soft rolls that join into clumps or thin out to scraps, with wider openings, cover down from 70% to 54%, and centres slightly darker than cumulus so the softer edges still show.
 - **Nimbostratus has its own look**, darker than stratus. Test skies also allow for the grey RimWorld already gives rain.
-- **Runs:** `pickle-qls9uag6` (rain clouds), `pickle-gut8j93x` (first blur), `pickle-xsn2z6bj` (less blur, large rolls) and `pickle-8lgswaev` (final) all passed with 0 logged errors.
+- **Runs:** `pickle-qls9uag6` (rain clouds), `pickle-gut8j93x` (first blur), `pickle-xsn2z6bj` (less blur, large rolls), `pickle-8lgswaev` (small even rolls) and `pickle-jtmen3c8` (stratocumulus after the photo) all passed with 0 logged errors.
 
 | Cloud | Brightness of the ground, clear sky = 100% |
 |---|---|
 | Cumulus | 66% in shadow, 100% in the sun |
-| Stratocumulus | 68% in shadow, 96% in the gaps |
+| Stratocumulus | 63% in the darkest centres, 100% in the openings |
 | Stratus | 77% |
 | Nimbostratus, raining | 69% |
 | Cumulonimbus | 47% in shadow, 62% in its lightest parts |
