@@ -60,12 +60,13 @@ internal sealed class AtmosphereWorld
                 sign = Signs[0];
             }
             // Typhoon wind is not sheltered. It is worked out for the place itself.
-            var (ms, from) = local?.At(site.FirstHour + i, site.WindMs[i], site.WindFrom[i], sky.Cover[i], site.UsualC[i]) ??
+            bool inTyphoon = stormMs[i] > 0 || (mm[i] >= LeastStormMm && stormMm[i] > 0);
+            var (ms, from) = local?.At(site.FirstHour + i, site.WindMs[i], site.WindFrom[i], cover, site.UsualC[i]) ??
                 (site.WindMs[i], site.WindFrom[i]);
             hours[i] = new(falling, sign, -1, (float)site.ChangeC[i], (float)mm[i], (float)Math.Max(site.WindMs[i], stormMs[i]),
                 (float)site.WindFrom[i], (float)low, (float)sky.SeenMiddle[i], (float)sky.SeenHigh[i], (float)cover, (float)dark,
                 (float)sky.Heaped[i], (float)sky.Depth[i], (float)sky.Sun[i], (float)shade,
-                (float)Math.Max(ms, stormMs[i]), (float)from);
+                (float)Math.Max(ms, stormMs[i]), (float)from, inTyphoon);
         }
         return hours;
     }

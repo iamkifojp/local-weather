@@ -261,6 +261,7 @@ internal static class LiveAtmosphere
         working = false;
         bool was = atmosphere != null;
         (owner, colonies, atmosphere, workCount) = (null, [], null, new());
+        AtmosphereAuthority.Clear();
         if (was)
             AtmospherePatches.Remove();
     }

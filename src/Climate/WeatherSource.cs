@@ -11,7 +11,8 @@ namespace PlanetsmithLocalWeather;
 /// <param name="Text">The trial's words for this hour, or -1.</param>
 internal readonly record struct WeatherMoment(
     FallingKind Falling, string Sign, int Text, float AnomalyC, float Mm, float WindMs, float WindFrom,
-    float Low, float Mid, float High, float Cover, float Dark, float Heaped, float Depth, float Sun, float Shade, float LocalMs, float LocalFrom);
+    float Low, float Mid, float High, float Cover, float Dark, float Heaped, float Depth, float Sun, float Shade,
+    float LocalMs, float LocalFrom, bool InTyphoon = false);
 
 /// <summary>Where the game's weather hooks read a colony's weather, hour by hour from the start of year 0.</summary>
 internal abstract class WeatherSource

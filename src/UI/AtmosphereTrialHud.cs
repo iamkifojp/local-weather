@@ -42,7 +42,7 @@ internal static class AtmosphereTrialHud
             Widgets.DrawWindowBackground(panel);
             Rect sky = new(panel.x + Pad, panel.y + Pad, SkyWidth, Height - 2f * Pad);
             if (Event.current.type == EventType.Repaint)
-                DrawSky(sky, now, !AtmosphereTrial.Held && !AtmosphereTrial.Yielding);
+                DrawSky(sky, now, AtmosphereAuthority.Read(map).Mode == AuthorityMode.Controlled);
 
             Rect words = new(sky.xMax + 10f, panel.y + Pad, panel.xMax - sky.xMax - 10f - Pad, Height - 2f * Pad);
             Text.Anchor = TextAnchor.UpperLeft;
@@ -80,13 +80,14 @@ internal static class AtmosphereTrialHud
     /// <summary>The export's words, unless the game is keeping different weather on the map.</summary>
     internal static TrialText Words(Map map, TrialText text)
     {
-        if (AtmosphereTrial.Yielding)
+        AuthorityMode mode = AtmosphereAuthority.Read(map).Mode;
+        if (mode == AuthorityMode.Yielding)
             return text with
             {
                 Title = map.weatherManager.CurWeatherPerceived.LabelCap, Watch = "Something other than the passing weather is deciding this sky.",
                 Change = "The usual signs count again once it ends.",
             };
-        return AtmosphereTrial.Held
+        return mode == AuthorityMode.Held
             ? text with
             {
                 Title = "Rain is being held back", Watch = "Cloud and wind still pass over as usual.",

@@ -92,9 +92,11 @@ internal static class PlanetsmithWorldTiles
         (hills, nearby) = (0, []);
         float[]? winter = PlanetsmithClimateCache.WinterMinimumTemperature, summer = PlanetsmithClimateCache.SummerMaximumTemperature;
         if (!TileClimateReader.TryGetRootSurface(tile, out _, out var surface) || !PlanetsmithClimateCache.IsValid ||
+            surface.Tiles.Count != surface.TilesCount || tile.tileId < 0 || tile.tileId >= surface.TilesCount ||
+            surface.Tiles[tile.tileId] is not { } originTile ||
             winter?.Length != surface.TilesCount || summer?.Length != surface.TilesCount)
             return false;
-        hills = (int)surface.Tiles[tile.tileId].hilliness;
+        hills = (int)originTile.hilliness;
         HashSet<int> seen = [tile.tileId];
         List<PlanetTile> edge = [tile], around = [];
         for (int steps = 1; steps <= 3; steps++)
@@ -108,10 +110,12 @@ internal static class PlanetsmithWorldTiles
                     int i = near.tileId;
                     if (!seen.Add(i))
                         continue;
-                    var data = surface.Tiles[i];
-                    if (!float.IsFinite(data.elevation + winter[i] + summer[i]))
+                    if (i < 0 || i >= surface.TilesCount || surface.Tiles[i] is not { } data)
                         return false;
                     Vector2 at = surface.LongLatOf(near);
+                    if (!float.IsFinite(at.x + at.y + data.elevation + winter[i] + summer[i]) ||
+                        Math.Abs(winter[i]) >= Unset || Math.Abs(summer[i]) >= Unset)
+                        return false;
                     nearby.Add(new(at.x, at.y, Height(data.elevation), (int)data.hilliness, data.WaterCovered,
                         RegionalWind.QuantizeHalf(winter[i]), RegionalWind.QuantizeHalf(summer[i]), steps));
                     next.Add(near);

@@ -67,7 +67,7 @@ internal static class AtmospherePatches
             return true;
         try
         {
-            return AtmosphereTrial.Tick(___map, source, ___ticksWhenRainAllowedAgain, ref ___curWeatherDuration);
+            return AtmosphereAuthority.Tick(___map, source, ___ticksWhenRainAllowedAgain, ref ___curWeatherDuration);
         }
         catch (Exception exception)
         {
@@ -100,7 +100,7 @@ internal static class AtmospherePatches
     /// <summary>Colours only. Glow drives crops, solar panels and moods, so it stays the game's.</summary>
     private static void ShadeSky(WeatherWorker __instance, Map map, ref SkyTarget __result)
     {
-        if (!AtmosphereColonies.Controls(map, out WeatherSource? source))
+        if (!AtmosphereColonies.Controls(map, out WeatherSource? source) || AtmosphereAuthority.IsYielding(map))
             return;
         float shade = source.At(GenTicks.TicksAbs).Shade;
         // Nights are already dark. Cloud takes away less there so the map stays readable.
@@ -122,7 +122,7 @@ internal static class AtmospherePatches
     private static bool NameOvercast(WeatherManager __instance, Rect __0)
     {
         if (__instance.CurWeatherPerceived != WeatherDefOf.Clear || !AtmosphereColonies.Controls(__instance.map, out WeatherSource? source) ||
-            source.HourAt(GenTicks.TicksAbs).Cover < .5f)
+            AtmosphereAuthority.IsYielding(__instance.map) || source.HourAt(GenTicks.TicksAbs).Cover < .5f)
             return true;
         TextAnchor anchor = Text.Anchor;
         GameFont font = Text.Font;

@@ -25,9 +25,9 @@ internal static class AtmosphereTrial
     private static TrialReplay? replay;
 
     /// <summary>The export has rain or snow now, and a rule of the game is keeping it away.</summary>
-    internal static bool Held { get; private set; }
+    internal static bool Held => AtmosphereAuthority.IsHeld(Find.CurrentMap);
     /// <summary>The game or an event is choosing the weather for now.</summary>
-    internal static bool Yielding { get; private set; }
+    internal static bool Yielding => AtmosphereAuthority.IsYielding(Find.CurrentMap);
 
     [DebugAction("Local Weather", "Toggle Beijing atmosphere trial", allowedGameStates = AllowedGameStates.PlayingOnMap)]
     private static void Toggle()
@@ -61,10 +61,12 @@ internal static class AtmosphereTrial
     {
         enabledWorld = null;
         enabledTile = PlanetTile.Invalid;
-        Held = Yielding = false;
         AtmosphereTrialHud.ResetDrag();
         if (!LiveAtmosphere.Active)
+        {
+            AtmosphereAuthority.Clear();
             AtmospherePatches.Remove();
+        }
     }
 
     internal static void Fail(Exception exception)
@@ -83,52 +85,6 @@ internal static class AtmosphereTrial
     {
         source = null;
         return map is { Disposed: false, IsPocketMap: false } && Controls(map.Tile, out source);
-    }
-
-    /// <summary>
-    /// Sets this hour's weather, for live colonies too. Returns true when the game should decide instead. Its own forced weather and large
-    /// fires come first, and a ban on rain turns a wet hour dry.
-    /// </summary>
-    internal static bool Tick(Map map, WeatherSource source, int rainAllowedAgain, ref int duration)
-    {
-        WeatherMoment now = source.HourAt(GenTicks.TicksAbs);
-        WeatherManager manager = map.weatherManager;
-        WeatherDef? planned = KnownWeather.ForStage(now.Falling switch
-        {
-            FallingKind.Rain => StormWeather.Rain,
-            FallingKind.Snow => now.Mm < 6f ? StormWeather.SnowGentle : StormWeather.SnowHard,
-            _ => StormWeather.Clear,
-        });
-        Yielding = planned == null || TutorSystem.TutorialMode || map.weatherDecider.ForcedWeather != null ||
-            map.fireWatcher.LargeFireDangerPresent || (ModsConfig.AnomalyActive && map.gameConditionManager.BrightnessChanging);
-        Held = false;
-        if (Yielding)
-            return true;
-        // The decider's timer is saved. Keep it short so the game takes over soon after a load or switching off.
-        // Never touch it while the game decides: it quarters the timer in a fire and would pick again and again.
-        duration = manager.curWeatherAge + GenDate.TicksPerHour;
-        if (now.Falling == FallingKind.Rain && RainBanned(map, rainAllowedAgain))
-        {
-            Held = true;
-            planned = WeatherDefOf.Clear;
-        }
-        if (manager.curWeather != planned)
-        {
-            manager.TransitionTo(planned);
-            duration = GenDate.TicksPerHour;
-        }
-        return false;
-    }
-
-    private static bool RainBanned(Map map, int rainAllowedAgain)
-    {
-        if (GenTicks.TicksGame < rainAllowedAgain)
-            return true;
-        List<GameCondition> conditions = map.gameConditionManager.ActiveConditions;
-        for (int i = 0; i < conditions.Count; i++)
-            if (conditions[i].def.preventRain)
-                return true;
-        return false;
     }
 
     internal static bool TryEnable(PlanetTile tile, out WorldInput input)

@@ -43,7 +43,7 @@ internal sealed class AtmosphereLocalWind
         {
             NearbyTile tile = nearby[i];
             (east[i], north[i]) = Toward(tile.LongitudeDeg, tile.LatitudeDeg);
-            double w = weight[i] = Weight[tile.Steps - 1];
+            double w = weight[i] = Weight[Clamp(tile.Steps, 1, 3) - 1];
             double rise = (tile.Water ? 0 : Max(tile.ElevationM, 0) + Relief(tile.Hills)) - own;
             wall[i] = Max(rise, 0) * w;
             all += w;
