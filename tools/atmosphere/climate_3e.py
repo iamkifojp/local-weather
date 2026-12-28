@@ -79,11 +79,25 @@ def warm_upper(flow, seas, g):
     return out
 
 
-def environment(arm, level=False, upper=False):
+# Fitted on Northern sea cells against ERA5: share of north-south 850 hPa wind kept at the equator, latitude of full wind.
+LOWER = .1, 12.
+
+
+def calm_equator(flow, g):
+    """Our low-level wind blows across the equator far too strongly. Storms only."""
+    keep, full = LOWER
+    out = flow.copy()
+    out[:, 1] *= (keep+(1-keep)*np.clip(abs(g.lat_centers)/full, 0, 1))[:, None]
+    return out
+
+
+def environment(arm, level=False, upper=False, low=False):
     g = grid(arm)
     env = s.WorldEnvironment(None, earth=(g, old.EarthSurface(g), winds(g)), hours=(-337, 31*1440+337))
     if level:
         env.seas = level_sea(env.seas, g)
     if upper:
         env.winds.flow = warm_upper(env.winds.flow, env.seas, g)
+    if low:
+        env.winds.flow = calm_equator(env.winds.flow, g)
     return env

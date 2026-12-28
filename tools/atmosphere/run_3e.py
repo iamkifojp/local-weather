@@ -2,6 +2,7 @@
 """Free-moving Earth storms with model or ERA5 climate conditions. See docs/atmosphere/3e-earth.md."""
 from concurrent.futures import ProcessPoolExecutor
 import csv
+from dataclasses import replace
 from datetime import datetime
 import pickle
 import sys
@@ -18,9 +19,14 @@ from .trades_3a2 import OWN, Trade
 
 FIRST = (("model", "3C-2"), ("model", "chosen"), ("era5", "3C-2"), ("era5", "chosen"))
 SECOND = (("model", "north"), ("sea", "north"), ("sea+upper", "north"), ("era5", "north"))
-JOBS = SECOND if "second" in sys.argv else FIRST
+THIRD = (("sea+upper+low", "steer"), ("sea+upper+low", "full"), ("era5", "full"))
+PATHS = (("era5", "steer"),)  # Long-lived paths on which the life rules are fitted.
+JOBS = SECOND if "second" in sys.argv else THIRD if "third" in sys.argv else PATHS if "paths" in sys.argv else FIRST
 RULES = {"3C-2": f.FULL, "chosen": c.rules([c.CHOSEN[k] for k in c.NAMES], "chosen"),
-         "north": c.rules([c.CHOSEN_NORTH[k] for k in c.NAMES+c.NORTH], "north")}
+         "north": c.rules([c.CHOSEN_NORTH[k] for k in c.NAMES+c.NORTH], "north"),
+         "steer": replace(c.rules([c.CHOSEN_NORTH[k] for k in c.NAMES+c.NORTH], "steer"), pole=c.POLE)}
+RULES["full"] = c.full()
+BLOCKS = [range(y, y+6) for y in range(1990, 2020, 6)]
 
 
 class RealWinds:
@@ -38,7 +44,7 @@ class RealWinds:
 
 def environment(kind):
     if kind.startswith("sea"):
-        return climate_3e.environment("all", level=True, upper=kind == "sea+upper")
+        return climate_3e.environment("all", level=True, upper="upper" in kind, low="low" in kind)
     env = old.earth_environment()
     if kind == "era5":
         climate, sea = Climate(), env.sea_2c_at
@@ -52,17 +58,20 @@ def environment(kind):
 
 
 def job(args):
-    kind, name = args
+    """One six-year block. Storms from the 60 days before it only leave their trails."""
+    kind, name, years = args
     env, obs = environment(kind), old.observed()
     band, ledger, out = Trade(env.winds, "UV", OWN), f.Ledger(), {}
     clocks = {k: earth_clock(datetime.fromisoformat(r[0]["date"])) for k, r in obs.items()}
-    for sid in sorted(obs, key=lambda k: (clocks[k].wake0, k)):
+    first = min(clocks[k].wake0 for k, r in obs.items() if r[0]["year"] in years)
+    inside = [k for k, r in obs.items() if r[0]["year"] in years or 0 <= first-clocks[k].wake0 < 60*t.DAY]
+    for sid in sorted(inside, key=lambda k: (clocks[k].wake0, k)):
         ledger.prune(clocks[sid].wake0)
         rows = cal.active(f.integrate(env, sid, obs[sid][0]["lon"], obs[sid][0]["lat"], clocks[sid], band, RULES[name], ledger))
         ledger.add(sid, rows)
-        out[sid] = rows
-    with (OUT/f"free-{kind}-{name}.pkl").open("wb") as g:
-        pickle.dump(out, g)
+        if obs[sid][0]["year"] in years:
+            out[sid] = rows
+    return kind, name, out
 
 
 def motion(paths):
@@ -79,11 +88,12 @@ def motion(paths):
     return out
 
 
-def score():
+def score(parity=None):
+    """All years, or only even (0) or odd (1) years."""
     obs, truth = old.observed(), {}
     for k, r in obs.items():
         n = max((i for i, q in enumerate(r) if q["kt"] and float(q["kt"]) >= 20), default=None)
-        if n is not None:
+        if n is not None and parity in (None, r[0]["year"] % 2):
             truth[k] = [q for q in r[:n+1] if q["tick"]-r[0]["tick"] <= 336*t.HOUR]
     hours = lambda p: (p[-1]["tick"]-p[0]["tick"])/t.HOUR
     reach = lambda p: any(abs(q["lat"]) >= 30 for q in p)
@@ -104,6 +114,7 @@ def score():
             d = [np.degrees(a.displacement(x[h//6]["lon"], x[h//6]["lat"], o["lon"], o["lat"])[0]) for k, x in p.items() if len(x) > h//6
                  for o in truth[k] if o["tick"]-truth[k][0]["tick"] == h*t.HOUR]
             row[f"error{h}"] = float(np.median(d))
+        row["alive240"] = 100*np.mean(life >= 240)
         for lat in (40, 45, 50):
             row[f"past{lat}"] = 100*np.mean([any(abs(q["lat"]) >= lat for q in x) for x in p.values()])
         for area in ("NW Pacific", "NE Pacific", "N Atlantic", "N Indian", "SW Indian", "Australia", "SW Pacific", "Other"):
@@ -111,15 +122,42 @@ def score():
         rows.append({k: v if isinstance(v, str) else round(float(v), 1) for k, v in row.items()})
         print(rows[-1])
         print("   zonal, poleward m/s by latitude", motion(p.values()))
+    if parity is not None:
+        return {r["set"]: r for r in rows}
     c.DOC.mkdir(parents=True, exist_ok=True)
-    with (c.DOC/("free-second.csv" if JOBS is SECOND else "free.csv")).open("w") as g:
+    with (c.DOC/({SECOND: "free-second.csv", THIRD: "free-third.csv", PATHS: "free-paths.csv"}.get(JOBS, "free.csv"))).open("w") as g:
         w = csv.DictWriter(g, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
 
+
+def marks():
+    """Registered for the third round. Odd years, except crossings, which use every year."""
+    every, odd, out = score(), score(1), []
+    seen = odd["observed"]
+    for name, slack in (("era5 climate, full", 5), ("sea+upper+low climate, full", 7)):
+        got = odd[name]
+        for k, room in (("alive120", slack), ("alive240", slack), ("limit", slack), ("past30", slack), ("past45", 3)):
+            out.append((f"{name}: {k} within {room} points", got[k]-seen[k], abs(got[k]-seen[k]) <= room))
+        for k in ("peak", "p90"):
+            out.append((f"{name}: {k} within 20%", got[k]/seen[k], abs(got[k]/seen[k]-1) <= .2))
+    cross = every["sea+upper+low climate, full"]["crossings"]
+    out.append(("sea+upper+low climate, full: at most 10 crossings, all years", cross, cross <= 10))
+    with (c.DOC/"life-marks.csv").open("w") as g:
+        w = csv.writer(g, lineterminator="\n")
+        w.writerow(("mark", "value", "passed"))
+        for k, v, ok in out:
+            w.writerow((k, round(float(v), 3), bool(ok)))
+            print("PASS" if ok else "MISS", k, round(float(v), 2))
+
+
 if __name__ == "__main__":
     if "score" not in sys.argv:
-        with ProcessPoolExecutor(4) as pool:
-            list(pool.map(job, JOBS))
-    score()
+        with ProcessPoolExecutor(8) as pool:
+            done = list(pool.map(job, [(*j, y) for j in JOBS for y in BLOCKS]))
+        for kind, name in JOBS:
+            full = {k: v for a, b, d in done if (a, b) == (kind, name) for k, v in d.items()}
+            with (OUT/f"free-{kind}-{name}.pkl").open("wb") as g:
+                pickle.dump(full, g)
+    (marks if JOBS is THIRD else score)()

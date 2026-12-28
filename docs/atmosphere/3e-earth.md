@@ -169,3 +169,42 @@ All four model columns include the mid-latitude change.
 ### Recommendation
 
 Accept the mid-latitude change and the typhoon-only sea and upper wind corrections as the working Earth setup. They are not ready for generated worlds until crossings are fixed. Step 2 should start with the 850 hPa wind near the equator, for typhoons only, and then storm lifetime.
+
+## Step 2 · Equator wind, poleward motion and lifetime, registered 28 December 2026
+
+**Owner decision.** Steps 1b and 3 are accepted, with crossings, long lives and landfall left open for this step.
+
+**The cause of the crossings is confirmed.** On the 569 storms born below 10°, one part of our wind was replaced with ERA5 at low latitudes.
+
+| Replaced below about 20° | Crossings |
+|---|---:|
+| Nothing | 85 |
+| Low-level east–west | 104 |
+| High-level, both parts | 36 |
+| Low-level, both parts | 13 |
+| **Low-level north–south** | **8** |
+| Everything | 2 |
+
+**Two more faults.**
+
+- At observed positions with ERA5 winds, our steering is too slow poleward beyond 17°: 0.6 m/s at 20–25°, 1.3 at 25–35° and about 3 at 35–40°. Even and odd years agree. Below 15° it is 0.6–1.1 m/s too fast. That part is left alone, because slowing it could bring crossings back.
+- Storms live too long. The earlier survival marks could not show this, because observed tracks stop when the real storm ends. This step scores our own free-moving tracks instead.
+
+**Changes, for typhoons only.** The nine accepted strength numbers do not change.
+
+| Change | Rule | Fitted on |
+|---|---|---|
+| Equator wind | Keep 10% of the north–south 850 hPa wind at the equator, rising to all of it at 12° | Northern sea cells. Error 1.86 to 0.93 m/s, and 1.77 to 1.26 on Southern cells |
+| Poleward motion | Add 0.14 m/s per degree beyond 17°, up to 3 m/s | All observed positions, so not held back |
+| Passing weather | `gust 13.5` adds slow seeded shear changes, since monthly climate has no daily weather | Even years |
+| Ageing | Support halves at about 370 h, varying by storm (`span 370, vary .6, wane .05`) | Even years |
+| Mid-latitude storms | `turn 1.5`, was 3. Support then fades over `spent 16` h | Even years |
+
+Even-year result on long-lived ERA5 paths: alive at 120, 192, 240 and 288 h is 66, 35, 21 and 11%, the same as observed. Peaks come out 12–17% low. Refitting all strength numbers corrects the peaks but makes weak storms grow 10.5 m/s a day against 3.9 observed, so that was rejected.
+
+**Marks on odd years, free-moving storms.** With ERA5 conditions: alive at 120 and 240 h, reaching 336 h and past 30° within 5 points, past 45° within 3, median and 90th percentile peak within 20%. With our corrected Earth the same, with 7 points in place of 5, and at most 10 crossings over all years. Landfall is reported only. The odd years have been scored in earlier rounds, so this is a check on new rules, not a fresh test. A miss stops for the owner.
+
+```sh
+python3 -B -m tools.atmosphere.run_3e paths
+python3 -B -m tools.atmosphere.run_3e third
+```

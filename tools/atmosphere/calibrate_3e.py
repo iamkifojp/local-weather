@@ -21,11 +21,57 @@ DOC = Path("docs/atmosphere/3e")
 NAMES = ("warm", "cool", "width", "grow", "cold", "tear", "settle", "top", "spread")
 LOW = np.array([20, 16, 8, 24, .0005, .002, 0, 60, 1])
 NORTH = ("turn", "north")
+LIFE = ("spent", "gust", "span", "vary", "wane")
 CHOSEN = dict(warm=20.76, cool=22.19, width=13.12, grow=114.7, cold=.0019, tear=.0194, settle=.0127, top=125.8, spread=3.839)
+POLE = .14
 CHOSEN_NORTH = dict(CHOSEN, turn=3., north=30.)
+CHOSEN_LIFE = dict(CHOSEN, turn=1.5, north=30., spent=16., gust=13.5, span=370., vary=.6, wane=.05)
 HIGH = np.array([60, 24, 40, 120, .010, .030, .04, 130, 4])
 LATS, WINDS = ((8, 20), (20, 30), (30, 40), (40, 60)), ((10, 25), (25, 40), (40, 90))
 CHECK = (48, 120, 240)
+
+
+def spells(ids):
+    return np.array([[f.spell(OWN, k, 6*i) for k in ids] for i in range(57)])
+
+
+def births(ids):
+    """Each storm's place in the spread of natural spans."""
+    return np.log([f.lifespan(OWN, k, f.Rules("one", span=1., vary=1.)) for k in ids])
+
+
+class Free:
+    """Conditions along our own free-moving tracks, which do not stop where the real storm stopped."""
+    def __init__(self, years, name="era5-north"):
+        import pickle
+        from . import run_3c as old, tracks_3a2 as t
+        obs, truth = old.observed(), {}
+        for k, r in obs.items():
+            n = max((i for i, q in enumerate(r) if q["kt"] and float(q["kt"]) >= 20), default=None)
+            if n is not None and r[0]["year"] % 2 in years:
+                truth[k] = [q for q in r[:n+1] if q["tick"]-r[0]["tick"] <= 336*t.HOUR]
+        with (OUT/f"free-{name}.pkl").open("rb") as g:
+            paths = pickle.load(g)
+        self.ids = sorted(truth)
+        z = np.full((57, len(self.ids), 5), np.nan)
+        for j, k in enumerate(self.ids):
+            for i, q in enumerate(paths[k]):
+                z[i, j] = abs(q["lat"]), q["land"], q["sea"], q["q_env"], q["shear"]
+        self.lat, self.land, self.sst, self.q, self.shear = np.moveaxis(z, 2, 0)
+        self.on = np.isfinite(self.lat)
+        self.vig, self.spell, self.born = np.array([s.storm_vigour(OWN, k) for k in self.ids]), spells(self.ids), births(self.ids)
+        self.life = np.array([(truth[k][-1]["tick"]-truth[k][0]["tick"])/t.HOUR for k in self.ids])
+        self.top = np.array([max(float(q["kt"] or 0)*.514444 for q in truth[k]) for k in self.ids])
+        self.north = np.array([max(abs(q["lat"]) for q in truth[k]) for k in self.ids])
+
+
+def lives(b, r):
+    """Life, reach and peak along free tracks as (ours, observed)."""
+    wind, end = run(b, r)
+    far, top, life = np.where(wind > 0, b.lat, 0).max(0), wind.max(0), 6*end
+    out = {f"alive{h}": (100*np.mean(life >= h), 100*np.mean(b.life >= h)) for h in (48, 120, 192, 240, 288, 336)}
+    out |= {f"past{a}": (100*np.mean(far >= a), 100*np.mean(b.north >= a)) for a in (30, 40, 45, 50)}
+    return out | {f"peak{p}": (np.percentile(top, p), np.percentile(b.top, p)) for p in (25, 50, 75, 90)} | {"life": (np.median(life), np.median(b.life))}
 
 
 class Bench:
@@ -43,6 +89,7 @@ class Bench:
         self.last = self.on.sum(0)-1
         self.vig = np.array([s.storm_vigour(OWN, k) for k in self.ids])
         self.basin = np.array([basin(x[i, 0, 0], x[i, 0, 1]) for i in range(len(x))])
+        self.spell, self.born = spells(self.ids), births(self.ids)
         self.north = np.nanmax(np.where(self.on, self.lat, np.nan), 0)
         sea = self.on & (self.land < .05) & np.isfinite(self.sst)
         rows = np.arange(len(self.on)-4)
@@ -51,21 +98,23 @@ class Bench:
         self.change = self.obs[self.i+4, self.k]-self.obs[self.i, self.k]
 
 
-def step(v, phase, dry_h, lat, land, sst, q, shear, vig, r, dt=6):
+def step(v, phase, dry_h, lat, land, sst, q, shear, vig, r, dt=6, late=0., age=0., born=0.):
     """Array form of lifecycle_3c2.step for full rules without fronts."""
     clip = np.clip
-    warm, cool, width, grow, cold, tear, settle, top, spread, turn, north = (*r, 0, 0)[:11]
+    warm, cool, width, grow, cold, tear, settle, top, spread, turn, north, spent, _, span, vary, wane = (*r, *[0]*7)[:16]
     wet = (land < 1) & np.isfinite(sst)
     T = np.where(np.isfinite(sst), sst, 20.)
     dry, moist = clip((.7-q)/.45, 0, 1), clip((q-.28)/.30, 0, 1)
     relief = 1-.65*phase*moist
     potential = np.where(T >= 26, warm+(top-warm)*clip((T-26)/6, 0, 1), warm*clip((T-cool)/(26-cool), 0, 1))
     target = (1+(vig-1)*spread)*potential*(.45+.55*clip((q-.15)/.7, 0, 1)**.7)/(1+(np.maximum(0, shear-6)*(.7+.6*dry)/width)**2)
-    target = np.maximum(target, north*phase)
+    target = np.maximum(target, north*phase*(np.exp(-late/spent) if spent else 1))
+    fresh = 1/(1+(age/(span*np.exp(vary*born)))**4) if span else 1.
+    target = target*fresh
     calm = 1-phase if north else 1
     up = v+(target-v)*(1-np.exp(-dt/grow))*(1-land)
     loss = (settle+cold*np.maximum(0, 26-T)*relief+tear*np.maximum(0, (shear-14)/10)*(.5+dry)*relief*calm +
-            .010*np.maximum(0, .55-q))*dt*(1-land)
+            .010*np.maximum(0, .55-q)+wane*(1-fresh))*dt*(1-land)
     nxt = np.where(wet, np.where(target > v, up, target+(v-target)*np.exp(-loss)), v)
     base = 13*moist*np.exp(-dry_h/48)
     nxt = np.where(land > 0, np.where(nxt > base, base+(nxt-base)*np.exp(-.095*land*dt), nxt*np.exp(-.02*land*dt)), nxt)
@@ -80,14 +129,17 @@ def step(v, phase, dry_h, lat, land, sst, q, shear, vig, r, dt=6):
 def run(b, r):
     """Whole life from 14 m/s along the observed track. Returns wind [step, storm] and last living step."""
     n = b.on.shape[1]
-    v, phase, dry = np.full(n, 14.), np.zeros(n), np.zeros(n)
+    v, phase, dry, late = np.full(n, 14.), np.zeros(n), np.zeros(n), np.zeros(n)
+    shear = np.maximum(0, b.shear+r[12]*b.spell) if len(r) > 12 else b.shear
     wind, alive, end = np.zeros(b.on.shape), np.ones(n, bool), np.zeros(n, int)
     for i in range(len(b.on)):
         w = v*min(1, max(0, (336-6*i)/24))
         alive &= b.on[i] & ((w >= 10) | (6*i > 312))
         wind[i] = np.where(alive, w, 0)
         end[alive] = i
-        v, phase, dry = step(v, phase, dry, *(np.nan_to_num(z[i]) if z is not b.sst else z[i] for z in (b.lat, b.land, b.sst, b.q, b.shear)), b.vig, r)
+        before = phase
+        v, phase, dry = step(v, phase, dry, *(np.nan_to_num(z[i]) if z is not b.sst else z[i] for z in (b.lat, b.land, b.sst, b.q, shear)), b.vig, r, late=late, age=6*i, born=b.born)
+        late = late+6*before
     return wind, end
 
 
@@ -96,7 +148,7 @@ def bins(b, r):
     v0 = v
     for j in range(4):
         i = b.i+j
-        v, phase, dry = step(v, phase, dry, b.lat[i, b.k], b.land[i, b.k], b.sst[i, b.k], b.q[i, b.k], b.shear[i, b.k], 1., r)
+        v, phase, dry = step(v, phase, dry, b.lat[i, b.k], b.land[i, b.k], b.sst[i, b.k], b.q[i, b.k], b.shear[i, b.k], 1., r, age=6*i, born=b.born[b.k])
     la, out = b.lat[b.i, b.k], []
     for lo, hi in LATS:
         for a, c in WINDS:
@@ -153,7 +205,11 @@ def vector(rules):
 
 
 def rules(r, name="earth"):
-    return replace(f.FULL, name=name, **dict(zip(NAMES+NORTH, map(float, r))))
+    return replace(f.FULL, name=name, **dict(zip(NAMES+NORTH+LIFE, map(float, r))))
+
+
+def full():
+    return replace(rules([CHOSEN_LIFE[k] for k in NAMES+NORTH+LIFE], "full"), pole=POLE)
 
 
 def show(title, m):

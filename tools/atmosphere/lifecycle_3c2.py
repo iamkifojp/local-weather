@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """3C-2 offline growth, decay and recovery. See docs/atmosphere/3c2-lifecycle.md."""
 from dataclasses import dataclass, replace
-from math import exp, isfinite
+import hashlib
+from math import exp, isfinite, pi, sin, sqrt
 
 import numpy as np
 
@@ -29,6 +30,12 @@ class Rules:
     top: float = 72.  # Wind supported at 32 °C, m/s.
     turn: float = 0.  # Daily rate of becoming a mid-latitude storm over cool sea poleward of 25°.
     north: float = 0.  # Wind a fully mid-latitude storm keeps over sea, m/s.
+    spent: float = 0.  # Hours for mid-latitude support to fade once a storm has changed. 0 never fades.
+    span: float = 0.  # Typical age in hours at which a storm has lost half its support. 0 never tires.
+    vary: float = 0.  # Spread of that age between storms, in natural-log units.
+    wane: float = 0.  # Extra loss per hour once fully tired.
+    gust: float = 0.  # Daily weather added to seasonal shear, m/s.
+    pole: float = 0.  # Extra poleward motion per degree beyond 17°, up to 3 m/s.
     spread: float = 1.  # Widens the difference between storms around the average.
 
 
@@ -61,11 +68,25 @@ def environment(env, x, y, season, weather):
     return replace(e, p_env_hpa=s.P_STD_HPA+e.p_sfc_rel_hpa+dp, front_interact=fi, disturb_radius_deg=radius)
 
 
+def spell(seed, sid, h):
+    """Passing weather a storm meets, about -2.4 to 2.4 with unit spread. Calm at birth, full after two days."""
+    d = hashlib.blake2b(f"{int(seed)}|{sid}|spell".encode(), digest_size=12).digest()
+    parts = (int.from_bytes(d[4*i:4*i+4], "big")/2**32 for i in range(3))
+    return min(1., h/48)*sqrt(2/3)*sum(sin(2*pi*(h/p+x)) for p, x in zip((120, 192, 312), parts))
+
+
+def lifespan(seed, sid, rules):
+    """Age at which this storm has lost half its support."""
+    d = hashlib.blake2b(f"{int(seed)}|{sid}|span".encode(), digest_size=8).digest()
+    one, two = (int.from_bytes(d[4*i:4*i+4], "big")/2**32 for i in range(2))
+    return rules.span*exp(rules.vary*sqrt(6)*(one+two-1))
+
+
 def moist(q):
     return clip((q-.28)/.30, 0, 1)
 
 
-def step(state, dry_h, e, lat, vigour, rules, dt=6):
+def step(state, dry_h, e, lat, vigour, rules, dt=6, late=0., life=0.):
     """Return state, hours of land exposure and separate loss exponents."""
     land, sst, q, shear, v = e.land, e.sst_c, e.q_env, e.shear_ms, state.v_max
     wet = land < 1 and isfinite(sst)
@@ -74,7 +95,7 @@ def step(state, dry_h, e, lat, vigour, rules, dt=6):
     relief = .60 if e.front_interact > .25 and abs(lat) > 24 and wet and sst < 26 else 1.
     if rules.post:
         relief = min(relief, 1-.65*phase*moist(q))
-    loss = dict(cold=0., shear=0., dry=0., land=0.)
+    loss = dict(cold=0., shear=0., dry=0., age=0., land=0.)
     nxt = v
     if wet:
         k = .7+.6*dry if rules.vent else 1.
@@ -82,7 +103,9 @@ def step(state, dry_h, e, lat, vigour, rules, dt=6):
                      rules.warm*clip((sst-rules.cool)/(26-rules.cool), 0, 1) if rules.sea else 0.)
         target = ((1+(vigour-1)*rules.spread)*potential*(.45+.55*clip((q-.15)/.70, 0, 1)**.7) /
                   (1+(max(0., shear-6)*k/rules.width)**2))
-        target = max(target, rules.north*phase)
+        target = max(target, rules.north*phase*(exp(-late/rules.spent) if rules.spent else 1.))
+        fresh = 1/(1+(state.age_h/life)**4) if life else 1.
+        target *= fresh
         if target > v:
             nxt = v+(target-v)*(1-exp(-dt/rules.grow))*(1-land)
         else:
@@ -91,6 +114,7 @@ def step(state, dry_h, e, lat, vigour, rules, dt=6):
             if rules.north:
                 loss["shear"] *= 1-phase
             loss["dry"] = .010*max(0., .55-q) if rules.vent else .006*max(0., .40-q)
+            loss["age"] = rules.wane*(1-fresh)
             floor = target if rules.sea else 0.
             loss = {n: r*dt*(1-land) for n, r in loss.items()}
             nxt = floor+(v-floor)*exp(-sum(loss.values()))
@@ -165,7 +189,7 @@ def integrate(env, sid, x, y, clock, band, rules, ledger=None):
     """Coupled path through hour 336, retaining rows after the active end."""
     cfg = tr.ARMS[3 if ledger is not None else 0]
     vig, old, dry_h, rows = s.storm_vigour(env.world_seed, sid), None, 0., []
-    state = None
+    state, late, life = None, 0., lifespan(env.world_seed, sid, rules) if rules.span else 0.
     for h in range(0, 337, 6):
         season, weather, tick = clock.at(h)
         e = environment(env, x, y, season, weather)
@@ -173,15 +197,19 @@ def integrate(env, sid, x, y, clock, band, rules, ledger=None):
         if state is None:
             state = s.StormState(14., s.initial_r_outer(env.world_seed, sid, e.disturb_radius_deg), 0., 0., True, True)
         e = tr.apply_trail_env(e, dt, dq, cfg)
+        if rules.gust:
+            e = replace(e, shear_ms=max(0., e.shear_ms+rules.gust*spell(env.world_seed, sid, h)))
         wind = state.v_max*min(1., max(0., (336-h)/24))
         flow = band.winds(x, y, season)
         we, wn = s.coupled_weights(y, wind)
         east, north = band.blend(lower("UV", y, *flow[:2]), flow[2:], we, wn)
         pu, pv = band.perturb(x, y, weather)
         du, dv = t.drift(y, s.coupled_drift_scale(state.r_outer))
+        dv += np.sign(y)*min(3., rules.pole*max(0., abs(y)-17))
         u, v = t.relax(old, (east+pu+du, north+pv+dv), 6)
         reason = "limit" if h == 336 else "weak" if wind < 10 and h <= 312 else ""
-        nxt, dry_h, loss = step(state, dry_h, e, y, vig, rules)
+        nxt, dry_h, loss = step(state, dry_h, e, y, vig, rules, late=late, life=life)
+        late += 6*state.front_phase
         rows.append(dict(tick=tick, age=h, lon=x, lat=y, belt=env.surface.at(x, y, 0.)[0], u=u, v=v,
                          strength=wind/50, v_max=wind, r_outer=state.r_outer, front_phase=state.front_phase,
                          p_env=e.p_env_hpa, land=e.land, sea=e.sst_c, q_env=e.q_env, shear=e.shear_ms,
