@@ -2590,3 +2590,7 @@ For the final version. The trial build stays as it is for T3.
 - Colony maps use the [local wind](docs/atmosphere/4b-local-winds.md#4b-3-results--29-december-2026) while the new weather box is ticked. Clouds keep the region's. One windowed launch: every new wind check passed and the console repeats all hours.
 - Open: the scenario ended as failed, because its 1.1 wind check compared across a reload, which changes the game's own noise. The check is corrected and built, not run. A second launch needs the owner's approval. 4B closes after that, or if the owner accepts it as it is.
 - Next after 4B: follow section 5. Local main, unpushed.
+
+**4B-3 second launch / 29 December 2026 / Claude Code**
+- The corrected 1.1 wind check and every other wind check pass. The scenario ended as failed on memory alone: 106.5 MiB against 100, after 93.5 with the same mod code. [Details](docs/atmosphere/4b-local-winds.md#4b-3-second-launch--29-december-2026).
+- Open: the owner's decision on that reading. If accepted, 4B is closed and 4C (Codex) is next, starting with its phase gate. Local main, unpushed.

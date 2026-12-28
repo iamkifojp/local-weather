@@ -302,3 +302,13 @@ python3 -B -m tools.atmosphere.export_4b
 - **Not reached:** the last two steps, logged errors and collected limits. Read by hand, the log has no error except the failed step itself, and no number missed its limit.
 - The mountain edge has mountains on three of six sides, so it is fairly calm all round. An edge with one mountain side should show more contrast.
 - Wind power is not balanced yet. That is 4F.
+
+### 4B-3 second launch · 29 December 2026
+
+**The corrected 1.1 wind check passes, and so does every wind check. The scenario still ended as failed, only on memory: 106.5 MiB, limit 100.** One windowed launch, approved by the owner.
+
+- 1.1 wind at the twin is exactly as before at 60 of 60 moments. No errors were logged. Wind and weather are identical after loading. The console repeats 1,440 of 1,440 hours at both colonies.
+- Tick cost: 0.18 microseconds for each colony, limit 3.
+- **Memory:** the first launch read 93.5 MiB with the same mod code. The local wind stores two numbers an hour and up to 36 nearby tiles, about 25 KiB for a colony with two years ready. In the console the same planet keeps 43.6 MiB, inside the 30 to 44 seen in 4A. Since the 4A memory fixes, game readings have run from 93.5 to 106.5. The reading counts the whole game's memory before and after, so it moves with whatever else the game does. That is the likely cause of the 13 MiB swing, not a proven one.
+
+**Waiting for the owner:** accept this memory reading and close 4B. No further launch is planned.
