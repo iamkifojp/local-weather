@@ -371,3 +371,15 @@ Written before the windowed run. One scenario, [atmosphere-live.feature](../../M
 - **In the typhoon picture** the game shows -2 °C while the map's outdoor temperature was 17.0 °C. The clock had just jumped from winter to summer, and that readout probably had not caught up. Not checked.
 
 **Proposed check.** One short windowed run that alternates the weather on and off over the same hours from the same save, New Year included, with the limits unchanged. It confirms or clears both tick readings.
+
+## 4A-5 timing registration · 28 December 2026
+
+**The owner accepted the memory result (100.5 MiB) and approved one more launch.** Written before the run: [atmosphere-timing.feature](../../Mod/Pickle/Features/atmosphere-timing.feature), same two colonies.
+
+| Mark | How | Limit |
+|---|---|---|
+| Each tick | Only the hooks go on and off, 24 pairs of 200 ticks, order reversed each time. Same hours, weather and colonists. Median of the paired differences | 3 µs for each colony, as before |
+| Longest tick | The same save loaded on, off, off, on, with 9,000 ticks across New Year each time. The next year is also made in the background then. The smaller of the two longest ticks on each side, since a real pause repeats and a chance one does not | 5 ms more than without, as before |
+| Ground temperature | Open ground at the coast against the map's outdoor temperature, after 9,000 ticks without a jump | Within 1 °C |
+
+The medians from the four loads are recorded but have no limit, because 1.1 picks different weather for those hours. The hours and memory were scored in the first scenario and are not scored again.

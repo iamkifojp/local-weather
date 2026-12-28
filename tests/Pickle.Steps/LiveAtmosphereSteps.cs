@@ -310,4 +310,84 @@ public static class LiveAtmosphereSteps
     }
     [Then("every number is within its limit")]
     public static void Numbers(PickleContext ctx) => ctx.Assert(missed.Count == 0, string.Join(" ", missed));
+
+    private const string TimingSave = "4A-5 timing";
+
+    [When("both colonies are saved shortly before New Year")]
+    public static void SaveBeforeNewYear(PickleContext ctx)
+    {
+        missed.Clear();      // the hours and memory were scored by the other scenario
+        GoTo(YearHours - 2);
+        Ticks(400);
+        GameDataSaveLoader.SaveGame(TimingSave);
+    }
+
+    /// <summary>
+    /// Adds and removes only the hooks, in turns of 200 ticks. The weather on the map stays, because the game waits an hour
+    /// before it picks its own, and 1.1 storms stay paused. So both sides have the same hours, weather and colonists.
+    /// </summary>
+    [Then("the weather's own code adds little to each tick", TimeoutSeconds = 120)]
+    public static void HookCost(PickleContext ctx)
+    {
+        List<double> with = [], without = [], gaps = [];
+        for (int turn = 0; turn < 24; turn++)
+        {
+            double gap = 0;
+            // The order alternates, so that a slow drift falls on both sides alike.
+            foreach (bool hooks in turn % 2 == 0 ? new[] { true, false } : new[] { false, true })
+            {
+                if (hooks) AtmospherePatches.Install(); else AtmospherePatches.Remove();
+                Ticks(60);
+                double median = TimeTicks(200).Median;
+                (hooks ? with : without).Add(median);
+                gap += hooks ? median : -median;
+            }
+            gaps.Add(gap);
+        }
+        AtmospherePatches.Install();
+        gaps.Sort();
+        double each = (gaps[11] + gaps[12]) / 2 * 1000 / 2;
+        Log.Message($"[4A-5] Hooks: median tick {with.Average():F4} ms with, {without.Average():F4} without. Adds {each:F2} microseconds for each colony (most turns from {gaps[2] * 500:F2} to {gaps[21] * 500:F2}).");
+        Mark(each <= 3, $"The hooks add {each:F2} microseconds a tick for each colony.");
+    }
+
+    [Then("New Year from the same save is no slower than without it", TimeoutSeconds = 280)]
+    public static async Task NewYearCost(PickleContext ctx)
+    {
+        double[] longest = [double.MaxValue, double.MaxValue], median = [0, 0];
+        foreach (bool on in new[] { true, false, false, true })
+        {
+            LocalWeatherMod.Settings.NewWeather = on;
+            Game? before = Current.Game;
+            LongEventHandler.QueueLongEvent(() => GameDataSaveLoader.LoadGame(TimingSave), "LoadingGame", false, null);
+            await ctx.WaitUntil(() => Current.Game != null && !ReferenceEquals(Current.Game, before) && Current.ProgramState == ProgramState.Playing &&
+                !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null && LiveAtmosphere.Active == on, 60f);
+            Ticks(100);
+            int start = GenTicks.TicksAbs, slowest = 0;
+            var times = new double[9000];
+            for (int i = 0; i < times.Length; i++)
+            {
+                long from = Stopwatch.GetTimestamp();
+                Find.TickManager.DoSingleTick();
+                times[i] = Stopwatch.GetElapsedTime(from).TotalMilliseconds;
+                if (times[i] > times[slowest]) slowest = i;
+            }
+            int newYear = YearHours * 2500 - start;
+            ctx.Require(newYear > 0 && newYear < times.Length, $"New Year is {newYear} ticks away.");
+            double top = times[slowest], around = times[Math.Max(0, newYear - 50)..Math.Min(times.Length, newYear + 50)].Max();
+            Array.Sort(times);
+            int k = on ? 0 : 1;
+            (longest[k], median[k]) = (Math.Min(longest[k], top), median[k] + times[4500] / 2);
+            Map coast = MapAt(ctx, Coast);
+            IntVec3 outside = coast.AllCells.First(c => !c.Roofed(coast) && c.Walkable(coast) && c.UsesOutdoorTemperature(coast));
+            float cell = outside.GetTemperature(coast), air = coast.mapTemperature.OutdoorTemp;
+            Log.Message($"[4A-5] {(on ? "On" : "Off")}: median {times[4500]:F4} ms, 99.9% under {times[8991]:F2}, longest {top:F2} at {slowest - newYear} ticks from New Year, {around:F2} within 50 ticks of it. Coast ground {cell:F1} C, outdoor {air:F1} C.");
+            if (on)
+                Mark(Math.Abs(cell - air) < 1, $"The ground outside reads {cell:F1} C with {air:F1} C outdoors.");
+        }
+        LocalWeatherMod.Settings.NewWeather = false;
+        LiveAtmosphere.SettingsChanged();
+        Log.Message($"[4A-5] Same save: longest tick {longest[0]:F2} ms on, {longest[1]:F2} off. Median {median[0]:F4} on, {median[1]:F4} off.");
+        Mark(longest[0] - longest[1] <= 5, $"The longest tick is {longest[0]:F2} ms with the new weather and {longest[1]:F2} without.");
+    }
 }
