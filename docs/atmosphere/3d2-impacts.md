@@ -2,7 +2,7 @@
 
 Registered 28 December 2026, before scoring. Claude Code, substituting for Codex. Offline only: no frozen model, `src/` or `Mod/` file changes.
 
-This registers **part 1 (passage)** and **part 3 (cost)**, which use Earth only. **Part 2 (rain and floods) is not registered.** The plan names 81 site-years on generated worlds, while the owner later moved storm runs there to 6C. The owner still has to choose its sites.
+This registers **part 1 (passage)** and **part 3 (cost)**, which use Earth only. Part 2 (rain and floods) waited for the owner to choose sites and is [registered separately below](#part-2).
 
 ## Inputs
 
@@ -121,3 +121,47 @@ All 1,346 storms and 18,103 forecasts match Python in length and meetings, with 
 - Earth is the only world tested. Running 1.1 on Earth tiles was set up here for timing only, so its storms there are not a comparison of behaviour.
 - The cost of building wind fields and random draws in C#, unknown until 4A.
 - Timings come from one fast machine under .NET 10. RimWorld's Mono runtime was not tested, and may well be slower.
+
+<a id="part-2"></a>
+## Part 2: rain and floods, registered 28 December 2026 before scoring
+
+**Sites, chosen by the owner:** the 24 real cities that already have accepted `fronts_v2` weather. The 81 generated-world site-years are rebuilt without storms as the control. Their storm test moves to 6C.
+
+### Method
+
+- **Storm rain** is the frozen 3B rate in mm/h at each hour. The saved ordinary rain is also in mm/h, so nothing new is tuned.
+- **One owner per hour:** the heaviest of ordinary rain and every storm there. Overlaps are never added together.
+- The accepted allocator then scales each year back to its own seeded total (±18%), with the same hourly limit. Storms move rain within a year and never add to it.
+- **Years.** Each city has three saved years of ordinary weather. Storm years 0–19 reuse them in turn, giving 480 city-years. Years 0–2 are the 72 matched ones.
+- **Known gap:** the cities' ordinary fronts and the storms' passing lows come from separate runs, so they do not line up in time.
+
+### Floods
+
+- Both models ask 1.1's own `StormFlood` source: one chance and one roll per storm and city.
+- 1.1 storms are its real tracks on the Earth tiles over the same 20 years. New storms use 1.1's formula for the strength felt on the ground, with wind divided by 50 m/s as in 3A-2 and the storm's own size as its reach. That mapping is an assumption.
+- City moisture has no Earth record, so it is the accepted stand-in from similar generated tiles. The chance assumes a river on the map. Air below −7 °C gives none.
+- The duration proxy is the hours with at least half the storm's peak rain, against 1.1's heaviest stage. Flooded tiles and damage stay runtime questions.
+
+### Required marks
+
+These can fail:
+
+1. Wettest day's share of the year, in years 0–2 and again over all 20. The Gate B limits apply: a middle of 35% and no year above 55%, or 60% and 92% in deserts (moisture under 0.2: Phoenix, Alice Springs, Riyadh, Karachi). The 20-year version is stricter than Gate B, which had three years.
+2. Mumbai and Darwin get over half their rain in the warm half of every year.
+3. Every desert city has fewer wet days than Singapore in every year.
+4. Hourly limit kept: 100 mm or a tenth of the year's rain, whichever is less.
+5. The storm-free ledgers rebuild exactly, 81 planet site-years and 72 city-years, and the planet ones still pass Gate B.
+
+These hold by the way the code is built, and only guard against mistakes: totals within 1%, zero stays zero, no rain in dry hours, storm-free years unchanged, one flood chance per storm and city.
+
+Reported without a pass level: heaviest hour and 24 hours, dry spells, rain moved, and floods per year by city, with every increase over 1.1 flagged. The 40 most extreme years are listed. Four made-up places (coast, inland, deep inland, and deep inland without decay) share one storm and one ordinary year.
+
+On a required miss, work stops for the owner. Storm rain will not be retuned.
+
+**Seen before registering:** the four made-up places, and the cities' storm-free figures, which all meet the wettest-day limits. No real storm had been run over a city.
+
+```bash
+python3 -B -m tools.atmosphere.rain_3d2 test
+python3 -B -m tools.atmosphere.rain_3d2 control 0   # also 1, 2 and earth
+python3 -B -m tools.atmosphere.rain_3d2 run
+```
