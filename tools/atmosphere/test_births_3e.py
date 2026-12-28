@@ -31,6 +31,24 @@ class Births(unittest.TestCase):
         self.assertEqual(b.planet_spin(-12.), b.planet_spin(12.))
         self.assertAlmostEqual(sum(b.full_region(r, 1000) for r in range(144)), 1000*(np.sin(np.radians(20))-np.sin(np.radians(8))))
 
+    def test_season(self):
+        h = b.Chances.__new__(b.Chances)
+        h.regions = {0: None}
+        z = np.tile([28., 8., 0., .7], (2, 60, 1))
+        z[0, :, 0] += np.cos(np.arange(60)*np.pi/30)  # One patch with a season, one without.
+        h.patch = {0: (z, np.ones(2), np.ones(2))}
+        h.tune(0, 0.)
+        flat = np.stack([h.mass(0, d) for d in range(60)])
+        h.tune(2, 1.)
+        sharp = np.stack([h.mass(0, d) for d in range(60)])
+        np.testing.assert_allclose(sharp[:, 1], flat[:, 1])
+        self.assertEqual(sharp[:, 0].argmax(), 2)
+        self.assertLess(sharp[32, 0]/sharp[2, 0], flat[30, 0]/flat[0, 0])
+
+    def test_quiet_months(self):
+        got = b.seasons([(.05, 12), (.65, 12), (.55, -12), (.05, -12)])
+        self.assertEqual((got["quiet_n"], got["busy_n"], got["quiet_s"], got["busy_s"]), (50, 50, 50, 50))
+
     def test_crowded_only_near_living(self):
         first = path(178., 12., 0)
         for lon, tick, bad in ((-172., 6*t.HOUR, 1), (-160., 6*t.HOUR, 0), (-172., 60*t.HOUR, 0)):

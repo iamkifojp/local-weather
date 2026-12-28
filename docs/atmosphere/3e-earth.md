@@ -436,3 +436,21 @@ Keep these birthplace rules, then run one more short round, 4c, to sharpen the s
 The saved `11-dev` world is the candidate. Its [50% version](../STORM_FIXTURES.md) is recorded with normal sliders and default Planetsmith settings. Confirm that the full-planet export used the same settings before relying on it.
 
 `births_3e.py` now runs step 4b. Step 4 reproduces at `269c76e`.
+
+## Step 4c · Season, registered 28 December 2026
+
+**Owner decision.** Step 4b is kept. Run one round on the season.
+
+**Cause.** The chances peak about a month before real births and keep a small tail in quiet months. On the game calendar, crowding then removes most of the peak season and few of the quiet months, which flattens the year.
+
+| Change | Rule |
+|---|---|
+| Delay | Births follow the sea and air of 2 game days earlier, about 12 real days (`LATE 2`) |
+| Season | Each patch's chance is multiplied by its share of its own best day of the year, to a power (`SHARP`): 0.5 on the real calendar, 1.0 on the game calendar to offset crowding |
+| Rate | 200 tries on the game calendar, 82 on the real one, to keep the number of births |
+
+A patch with no season is unchanged, so worlds without seasons are not given one. The delay and the 0.5 are the best on even years by region and month: 0.66 to 0.73, and 0.62 to 0.68 on odd years. The game value and the rates were sized on years 1–5 and 30–39.
+
+**Marks, years 6–25.** All step 4b marks again. New: births in Earth's quiet months (January–March north, July–September south) at most 5% on both calendars. Births in the busy months (August–October north, January–March south) within 10 points of real on the real calendar and 15 on the game calendar, where sizing showed crowding still trims the peak.
+
+**Known risk.** Sizing gave 31% past 30° on the real calendar, above the existing limit of 29.7%. The mark is not loosened. Years 6–25 were scored before under other birth rules. A miss stops for the owner.

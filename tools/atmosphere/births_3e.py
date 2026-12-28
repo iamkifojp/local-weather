@@ -3,6 +3,7 @@
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 import csv
+from datetime import datetime
 import hashlib
 import heapq
 from pathlib import Path
@@ -63,8 +64,11 @@ def pools(env):
 WARM, SHEAR, SPIN, MOIST = .57, .92, .58, .97
 # Fitted the same way: spin of the planet grows from 8 to 17 degrees, and a region counts by its open sea.
 LOW, HIGH, RISE, OPEN = 8., 17., .7, .41
+# Season: days of delay in the 60-day year, and how fast chances fade away from the best days.
+# Crowding removes most peak-season births on the short game year, so it needs a sharper season.
+LATE, SHARP = 2, dict(game=1., real=.5)
 APART, MEET = 13.5, 9.
-TRIES = dict(game=150, real=80)  # Yearly births tried on Earth before trails and cancelling.
+TRIES = dict(game=200, real=82)  # Yearly births tried on Earth before trails and cancelling.
 YEARS = range(6, 26, 4)
 
 
@@ -100,11 +104,24 @@ class Chances:
             size = np.array([len(c.members) for c in pool.subcells])/pool.total_open_tiles
             size = size*(pool.total_open_tiles/full_region(reg, tiles))**OPEN*planet_spin([c.rep.lat for c in pool.subcells])
             self.patch[reg] = z, size, np.array([c.rep.openness for c in pool.subcells])
-        self.total = sum(self.mass(r, d).sum() for r in regions for d in range(60))
+        self.tune(0, 0.)
+
+    def tune(self, late, sharp):
+        """Births follow the sea and air of `late` days ago, and fade faster away from each patch's own best days."""
+        self.late, self.sharp, self.season = late, sharp, {}
+        for r in self.regions:
+            daily = np.stack([self.plain(r, d) for d in range(60)], 1)
+            best = daily.max(1, keepdims=True)
+            self.season[r] = np.divide(daily, best, out=np.zeros_like(daily), where=best > 0)**sharp
+        self.total = sum(self.mass(r, d).sum() for r in self.regions for d in range(60))
+        return self
 
     def mass(self, reg, day, dt=0., dq=0.):
+        return self.plain(reg, day, dt, dq)*self.season[reg][:, day]
+
+    def plain(self, reg, day, dt=0., dq=0.):
         z, size, openness = self.patch[reg]
-        sst, shear, spin, q = z[:, day].T
+        sst, shear, spin, q = z[:, (day-self.late) % 60].T
         heat = lambda x: np.clip((x-12)/14, .25, 1)  # Cooler water also evaporates less, as in the storm trails.
         damp = np.clip(q*heat(sst-dt)/heat(sst)*(1-dq), .05, 1)
         return np.nan_to_num(size*favour(openness, sst-dt, shear, spin, damp))
@@ -179,7 +196,7 @@ def season(env, chances, band, rules, raw, first, years, calendar="game", warmup
     return out, dict(log)
 
 
-def prepare():
+def prepare(calendar="game"):
     """Earth, its birth chances and storm steering, cached with the climate."""
     env = environment()
     path = OUT/"earth-chances-4b.pkl"
@@ -187,12 +204,12 @@ def prepare():
         with path.open("wb") as g:
             pickle.dump(Chances(env, pools(env), len(a.p.load_verified_1b_cache()[0].lat_deg)), g)
     with path.open("rb") as g:
-        return env, pickle.load(g), Trade(env.winds, "UV", OWN)
+        return env, pickle.load(g).tune(LATE, SHARP[calendar]), Trade(env.winds, "UV", OWN)
 
 
 def job(args):
     calendar, raw, first, years = args
-    env, chances, band = prepare()
+    env, chances, band = prepare(calendar)
     return args, *season(env, chances, band, c.edge(), raw, first, years, calendar)
 
 
@@ -225,6 +242,25 @@ def places(paths, chances):
     return dict(edge=100*np.mean([abs(r["lat"]) < 10 for r in first]), pockets=100*np.mean([fb.region_of(r["lon"], r["lat"]) in small for r in first]))
 
 
+def months(births):
+    """Births per calendar month from (year fraction, latitude), as a share of each hemisphere's births."""
+    out = {}
+    for name, sign in (("N", 1), ("S", -1)):
+        h = np.bincount([min(11, int(f*12)) for f, lat in births if lat*sign > 0], minlength=12)
+        out[name] = 100*h/h.sum()
+    return out
+
+
+def seasons(births):
+    """Share in Earth's quietest months (Jan-Mar north, Jul-Sep south) and busiest three (Aug-Oct, Jan-Mar)."""
+    h = months(births)
+    return dict(quiet_n=h["N"][:3].sum(), quiet_s=h["S"][6:9].sum(), busy_n=h["N"][7:10].sum(), busy_s=h["S"][:3].sum())
+
+
+def dated(paths, length):
+    return [((v[0]["tick"]/t.DAY/length-.8) % 1, v[0]["lat"]) for v in paths.values()]
+
+
 def summary(paths, years, wind):
     p, tops = list(paths.values()), [max(map(wind, v)) for v in paths.values()]
     row = dict(births=len(p)/years, life=np.median([(v[-1]["tick"]-v[0]["tick"])/t.HOUR for v in p]),
@@ -240,14 +276,15 @@ def main():
     with ProcessPoolExecutor(8) as pool:
         done = list(pool.map(job, jobs+[jobs[0]]))
     same = repr(done[0][1]) == repr(done[-1][1])  # Text form, because blank sea temperatures over land never equal themselves.
-    seen = truth()
-    rows, marks, tracks = [dict(set="real storms", tried="", cancelled="", trail="", merged="", **summary(seen, 30, lambda q: float(q["kt"] or 0)*.514444), **places(seen, chances))], [], {}
+    seen, dates = truth(), old.observed()
+    when = [((datetime.fromisoformat(dates[k][0]["date"]).timetuple().tm_yday-1)/365.25, v[0]["lat"]) for k, v in seen.items()]
+    rows, marks, tracks = [dict(set="real storms", tried="", cancelled="", trail="", merged="", **summary(seen, 30, lambda q: float(q["kt"] or 0)*.514444), **places(seen, chances), **seasons(when))], [], {}
     for kind in TRIES:
         got = [d for d in done[:-1] if d[0][0] == kind]
         tracks[kind] = {(d[0][2], k): v for d in got for k, v in d[1].items()}
         log = sum((Counter(d[2]) for d in got), Counter())
         r = dict(set=f"ours, {kind} calendar", **{n: log[k]/20 for n, k in (("tried", "raw"), ("cancelled", "cancelled"), ("trail", "trail"), ("merged", "merged"))},
-                 **summary(tracks[kind], 20, lambda q: q["v_max"]), **places(tracks[kind], chances))
+                 **summary(tracks[kind], 20, lambda q: q["v_max"]), **places(tracks[kind], chances), **seasons(dated(tracks[kind], 60 if kind == "game" else 365)))
         rows.append(r)
         o = rows[0]
         marks += [(f"{kind}: births within 10% of real", r["births"]/o["births"], abs(r["births"]/o["births"]-1) <= .1),
@@ -257,17 +294,20 @@ def main():
         marks += [(f"{kind}: past 30 within 5 points", r["past30"]-o["past30"], abs(r["past30"]-o["past30"]) <= 5),
                   (f"{kind}: births at 8-10 degrees within 8 points", r["edge"]-o["edge"], abs(r["edge"]-o["edge"]) <= 8),
                   (f"{kind}: births in small sea pockets within 6 points", r["pockets"]-o["pockets"], abs(r["pockets"]-o["pockets"]) <= 6)]
+        marks += [(f"{kind}: {n} births in quiet months at most 5%", r[k], r[k] <= 5) for n, k in (("northern", "quiet_n"), ("southern", "quiet_s"))]
+        far = 15 if kind == "game" else 10
+        marks += [(f"{kind}: {n} births in busy months within {far} points", r[k]-o[k], abs(r[k]-o[k]) <= far) for n, k in (("northern", "busy_n"), ("southern", "busy_s"))]
         marks += [("real: at most 15% cancelled", 100*r["cancelled"]/r["tried"], r["cancelled"]/r["tried"] <= .15)] if kind == "real" else [
                   ("game: repeat run is identical", int(same), same)]
-    with (OUT/"births-4b.pkl").open("wb") as g:
+    with (OUT/"births-4c.pkl").open("wb") as g:
         pickle.dump(tracks, g)
-    for name, table in (("births-4b", rows), ("births-4b-marks", [dict(mark=a, value=float(b), passed=bool(c)) for a, b, c in marks])):
+    for name, table in (("births-4c", rows), ("births-4c-marks", [dict(mark=a, value=float(b), passed=bool(c)) for a, b, c in marks])):
         with (c.DOC/(name+".csv")).open("w") as g:
             w = csv.DictWriter(g, table[0], lineterminator="\n")
             w.writeheader()
             w.writerows({k: v if isinstance(v, (str, bool)) else round(float(v), 3) for k, v in r.items()} for r in table)
         for r in table:
-            print({k: v if isinstance(v, (str, bool)) else round(float(v), 1 if name == "births-4b" else 3) for k, v in r.items()})
+            print({k: v if isinstance(v, (str, bool)) else round(float(v), 1 if name == "births-4c" else 3) for k, v in r.items()})
 
 
 if __name__ == "__main__":
