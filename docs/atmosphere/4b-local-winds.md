@@ -1,6 +1,6 @@
 # 4B · Local winds
 
-Plan written 29 December 2026 by Claude Code. **Awaiting the owner's approval. No code written and nothing scored.** The stage was assigned to Antigravity. The owner asked for it in a Claude Code session, and the rotation allows a substitute.
+Plan written 29 December 2026 by Claude Code. **Approved by the owner the same day, with the wind speed download (option A).** The stage was assigned to Antigravity. The owner asked for it in a Claude Code session, and the rotation allows a substitute.
 
 ## Goal
 
@@ -123,3 +123,21 @@ Registered here before any code. Exact rule numbers are committed before scoring
 - **Generated worlds** are checked for working and repeating only, as in 4A.
 - **Typhoons** ignore shelter for now. Their wind is far above the map's limit of 2, so a player would rarely see the difference. Revisit in 5C.
 - If no version passes, stop and bring the owner a choice. Do not add versions.
+
+## 4B-1 numbers, registered before scoring · 29 December 2026
+
+Code: [rule](../../tools/atmosphere/local_4b.py), [idealized places](../../tools/atmosphere/places_4b.py), [scorer](../../tools/atmosphere/run_4b.py). The shape was tuned on terrain and the idealized places only. No observed wind was read for it. The scorer was tested on made-up winds.
+
+**Fixed for every version**
+
+- **Ground:** three rings of tiles weighted 1, 0.7 and 0.4. Hill classes add 100, 250, 600 and 1,000 m, from small hills to impassable. A colony stands on its tile's elevation plus half its own class.
+- **Barrier:** average rise within about 37° of a direction, as rise/(rise + 400 m). A broken skyline counts for less.
+- **Strength:** 1, minus shelter × barrier behind, minus 0.3 × shelter × barrier ahead, plus a gain in gaps and along walls, plus up to half for ground above its surroundings.
+- **Breezes:** strongest at 15:00 and 03:00. Night slope wind is 0.7 of the day's. The sea breeze needs land warmer than the sea, and its night part is 0.4. Full cloud removes 80%. A regional wind of 8 m/s hides both. No slope wind where summers stay below freezing.
+
+**The nine versions:** shelter 0.55, 0.62 or 0.70, each with turning 0 or 0.6. Then breezes of 2.5, 3.5 or 4.5 m/s on the best.
+
+**Choosing, on one half of Earth.** Terrain: the lowest sum of direction error and speed error at mountain edges, each against no local layer, among versions that meet the contrast marks and the windward limit. Breeze: the lowest error in the day-to-night change at edges and coasts. The version used is the one chosen on both halves together, and it must pass on each half alone.
+
+**How Earth is read.** 0.25° ERA5, 1990–2019, 60 days, four times of day. The regional wind is the daily average over 2.5° cells, with no daily rhythm, as in the game. Cloud cover is set to 0.5. Direction counts where the real wind is at least 1 m/s and both predictions at least 0.3.
+

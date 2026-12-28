@@ -1226,7 +1226,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 
 #### 4A · Claude Code · Full weather in the game · proposed 28 December 2026
 
-[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. 4B–4F are planned after 4A. [4B plan](docs/atmosphere/4b-local-winds.md) awaits the owner's approval. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
+[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. 4B–4F are planned after 4A. [4B plan](docs/atmosphere/4b-local-winds.md) approved 29 December 2026. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
 
 | Step | Work | Status |
 |---|---|---|
