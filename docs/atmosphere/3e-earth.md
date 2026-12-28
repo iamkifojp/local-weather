@@ -1,6 +1,8 @@
 # 3E · Calibrate typhoons on Earth
 
-**Owner decision · 28 December 2026.** Calibrate every typhoon rule with Earth typhoons as the benchmark. Then test the finished model on a default Planetsmith world. Use the value checker last, to adjust that outcome. Later the same day the owner moved the Planetsmith test to [the end of the whole project](../../IMPLEMENTATION_PLAN.md#planet-calibration-last), so recommendations below to run it next are superseded. This replaces easing world values now, and Earth scores are no longer "information only" for typhoons.
+**Owner decision · 28 December 2026.** Calibrate every typhoon rule with Earth typhoons as the benchmark. Then test the finished model on a default Planetsmith world. Use the value checker last, to adjust that outcome. Later the same day the owner moved the Planetsmith test to [the end of the whole project](../../IMPLEMENTATION_PLAN.md#planet-calibration-last), so recommendations below to run it next are superseded.
+
+**Closed · 28 December 2026.** The owner accepted step 4c with its three misses. The rules go to a [final Earth check by Antigravity](../../IMPLEMENTATION_PLAN.md#atmosphere-3c-4) before they are frozen. This replaces easing world values now, and Earth scores are no longer "information only" for typhoons.
 
 One thing is tuned at a time.
 
