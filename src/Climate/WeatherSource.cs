@@ -8,11 +8,12 @@ namespace PlanetsmithLocalWeather;
 /// <param name="AnomalyC">How far the temperature is from the season's average.</param>
 /// <param name="WindMs">The region's wind, which clouds follow.</param>
 /// <param name="LocalMs">The wind on the ground at the colony, after its hills and coast.</param>
+/// <param name="HighMs">The upper wind, which carries high cloud.</param>
 /// <param name="Text">The trial's words for this hour, or -1.</param>
 internal readonly record struct WeatherMoment(
     FallingKind Falling, string Sign, int Text, float AnomalyC, float Mm, float WindMs, float WindFrom,
     float Low, float Mid, float High, float Cover, float Dark, float Heaped, float Depth, float Sun, float Shade,
-    float LocalMs, float LocalFrom, bool InTyphoon = false);
+    float LocalMs, float LocalFrom, bool InTyphoon = false, float HighMs = 0f);
 
 /// <summary>Where the game's weather hooks read a colony's weather, hour by hour from the start of year 0.</summary>
 internal abstract class WeatherSource
@@ -28,7 +29,7 @@ internal abstract class WeatherSource
     /// <summary>The whole hour in effect. Rain, snow and words change on the hour.</summary>
     internal WeatherMoment HourAt(long absoluteTick) => Get(Hour(absoluteTick));
 
-    /// <summary>As <see cref="HourAt"/>, with temperature, wind speed and cloud moving smoothly to the next hour.</summary>
+    /// <summary>As <see cref="HourAt"/>, with temperature, wind and cloud moving smoothly to the next hour.</summary>
     internal WeatherMoment At(long absoluteTick)
     {
         long hour = Hour(absoluteTick);
@@ -38,10 +39,30 @@ internal abstract class WeatherSource
         return a with
         {
             AnomalyC = Mix(a.AnomalyC, b.AnomalyC), WindMs = Mix(a.WindMs, b.WindMs), LocalMs = Mix(a.LocalMs, b.LocalMs),
+            WindFrom = Turn(a.WindFrom, b.WindFrom, t), LocalFrom = Turn(a.LocalFrom, b.LocalFrom, t),
             Low = Mix(a.Low, b.Low), Mid = Mix(a.Mid, b.Mid), High = Mix(a.High, b.High), Cover = Mix(a.Cover, b.Cover),
             Dark = Mix(a.Dark, b.Dark), Heaped = Mix(a.Heaped, b.Heaped), Depth = Mix(a.Depth, b.Depth),
             Sun = Mix(a.Sun, b.Sun), Shade = Mix(a.Shade, b.Shade),
         };
+    }
+
+    /// <summary>The look of the sky, changing smoothly over an hour whenever the clouds change.</summary>
+    internal SkyChange SkyAt(long absoluteTick)
+    {
+        long hour = Hour(absoluteTick);
+        WeatherMoment moment = Get(hour);
+        CloudSky now = CloudSky.Of(moment);
+        return SkyChange.Between(Has(hour - 1) ? CloudSky.Of(Get(hour - 1)) : now, now, Has(hour + 1) ? CloudSky.Of(Get(hour + 1)) : now,
+            (absoluteTick - hour * TicksPerHour) / (float)TicksPerHour, moment.WindFrom);
+    }
+
+    /// <summary>Turns the shorter way round. Still air has no direction, so the other hour's is used.</summary>
+    internal static float Turn(float from, float to, float t)
+    {
+        if (!float.IsFinite(from) || !float.IsFinite(to))
+            return float.IsFinite(from) ? from : to;
+        float turned = from + t * MathF.IEEERemainder(to - from, 360f);
+        return turned < 0f ? turned + 360f : turned >= 360f ? turned - 360f : turned;
     }
 
     private static long Hour(long tick) => (long)Math.Floor(tick / (double)TicksPerHour);

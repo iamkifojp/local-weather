@@ -4,8 +4,8 @@ using System;
 
 namespace PlanetsmithLocalWeather;
 
-/// <summary>What the ten cloud types come to on the ground.</summary>
-internal enum CloudLook : byte { Clear, Hazy, Patches, Patterned, Dull, Storm, Rain }
+/// <summary>What the ten cloud types come to on the ground, from light to dark. A typhoon's rain cloud has no gaps.</summary>
+internal enum CloudLook : byte { Clear, Hazy, Patches, Patterned, Dull, Rain, Storm, Typhoon }
 
 /// <summary>How one sky lights the map.</summary>
 /// <param name="Cover">The share of ground in moving shadow.</param>
@@ -27,6 +27,7 @@ internal readonly record struct CloudShade(float Cover, float Edge, float Dark, 
         CloudLook.Dull => new(0f, 1f, 0f, .82f, .90f, false, 256, 0f),
         CloudLook.Rain => new(0f, 1f, 0f, .745f, .90f, false, 256, 0f),
         CloudLook.Storm => new(.74f, .30f, .25f, .76f, .60f, false, 640, 11f),
+        CloudLook.Typhoon => new(0f, 1f, 0f, .60f, .90f, false, 256, 0f),
         _ => new(0f, 1f, 0f, 1f, 0f, false, 256, 0f),
     };
 }

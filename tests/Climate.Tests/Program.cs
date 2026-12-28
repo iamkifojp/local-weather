@@ -60,6 +60,7 @@ TornadoProfileChecks.Check();
 TemperatureRangeChecks.Check();
 WeatherTransitionsChecks.Check();
 CloudPatternChecks.Check();
+CloudTypeChecks.Check();
 Share();
 Phase();
 RecordedSeasons();

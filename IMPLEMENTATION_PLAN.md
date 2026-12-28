@@ -2629,3 +2629,9 @@ For the final version. The trial build stays as it is for T3.
 - The owner approved the [4D plan](docs/atmosphere/4d-clouds-shadows.md), with world map clouds moved to 5D and blowing dust left out. They added that clear sky must be common, cloud must match the weather, and no type may fill a quadrum without cause. A count at ten places supports this, and 4D-2 has a mark for it.
 - 4D-1 draws six test skies (`CloudPattern`, `CloudShadows`). Three windowed launches passed, and `Climate.Tests` gives 13,820 passed, 0 failed. [Results](docs/atmosphere/4d-clouds-shadows.md#4d-1-results--29-december-2026).
 - **Next:** the owner judges the look. Then 4D-2 connects live weather. Local `main`, unpushed.
+
+**4D-2 built / 29 December 2026 / Claude Code**
+- The owner approved the looks, and the live weather now draws them. [Results](docs/atmosphere/4d-clouds-shadows.md#4d-2-results--29-december-2026): `Climate.Tests` 13,820 passed, windowed run `pickle-8ntwb3os` passed 1/1, seven launches in all.
+- Owner rule for 5D: planet clouds and each colony's sky must tie in. Draw both from the same moving systems, with no random variety of their own. [Rule](docs/atmosphere/4d-clouds-shadows.md#one-sky-for-the-planet-and-the-colony).
+- Watch: memory passed the 100 MiB mark in two of seven runs (up to 108).
+- **Next:** 4D-3, rain and snow that lean with `LocalFrom` and `LocalMs`. Local `main`, unpushed.

@@ -103,25 +103,14 @@ internal static class AtmospherePatches
     {
         if (!AtmosphereColonies.Controls(map, out WeatherSource? source) || AtmosphereAuthority.IsYielding(map))
             return;
+        bool clear = ReferenceEquals(__instance, WeatherDefOf.Clear.Worker);
         if (CloudShadows.Test is { } look)
         {
-            CloudShadows.Light(look, ReferenceEquals(__instance, WeatherDefOf.Clear.Worker), ref __result);
+            CloudShadows.Light(look.Even, look.Flat, clear, ref __result);
             return;
         }
-        float shade = source.At(GenTicks.TicksAbs).Shade;
-        // Nights are already dark. Cloud takes away less there so the map stays readable.
-        float k = Mathf.Lerp(1f, Mathf.Lerp(.85f, .70f, __result.glow), shade);
-        bool clear = ReferenceEquals(__instance, WeatherDefOf.Clear.Worker);
-        if (!clear)
-            k = Mathf.Min(1f, k / .8f);      // the game's rain and snow skies are already this grey
-        Color sky = __result.colors.sky;
-        __result.colors.sky = new Color(sky.r * k, sky.g * k, sky.b * Mathf.Lerp(1f, k, .85f), sky.a);
-        if (!clear)
-            return;
-        __result.colors.saturation *= Mathf.Lerp(1f, .72f, shade);
-        Color shadow = __result.colors.shadow;
-        Color soft = Color.Lerp(shadow, new Color(.97f, .97f, .97f), shade);
-        __result.colors.shadow = new Color(soft.r, soft.g, soft.b, shadow.a);
+        SkyChange sky = source.SkyAt(GenTicks.TicksAbs);
+        CloudShadows.Light(sky.Even, sky.Flat, clear, ref __result);
     }
 
     private static void DrawShadows(WeatherManager __instance)

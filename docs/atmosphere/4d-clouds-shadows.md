@@ -98,6 +98,15 @@ The planet's average winds are seasonal, but moving highs, lows and fronts chang
 
 4D-2 checks this again with the final rules at the same ten places.
 
+### One sky for the planet and the colony
+
+Owner direction, 29 December 2026: the cloud a tile gets must tie in with the cloud shown on the planet. This is a firm rule for 5D.
+
+- Both are drawn from the same moving highs, lows, fronts and typhoons. Neither adds its own random variety.
+- A colony under a front, a low or a typhoon on the planet view has that cloud in its own sky at the same hour, and a colony under open sky there has no wide cloud sheet.
+- Small local heaps and showers are too fine to show from space. They may appear in a colony's sky without a mark on the planet.
+- 5D checks this by comparing the planet's cloud at several colonies with `CloudTypes` for the same hours.
+
 ### Names in the HUD (5A)
 
 - The HUD can list all ten types. Official names are the default, for industrial colonies and later.
@@ -219,6 +228,34 @@ Brightness of the ground, with clear sky = 100%. Stratus was 83% in the valley.
 **Flat ground:** `pickle-mj2ydai4` captured cumulus, stratocumulus, nimbostratus and cumulonimbus on a flat temperate forest and a flat desert (`cloud-biomes.feature`), with 0 logged errors. `pickle-g2sbb7k5` repeated it with the final settings above. Shadows darken both grounds by the same share.
 
 Not tested: snowy ground, dusk, a second colony, or other visual mods.
+
+## 4D-2 results · 29 December 2026
+
+The owner approved the looks. The live weather now draws them.
+
+- **Rules.** `CloudTypes` names the ten types and `CloudSky` picks the look, in three amounts for cumulus and stratocumulus. The HUD can use the same rules in 5A.
+- **Changes of sky** take one game hour. A darker sky comes in the hour before its own, a lighter one in the hour after, so rain keeps its cloud. Checked every tick over 400 random hours: no jump.
+- **Storm edge.** A cumulonimbus crosses the map as a dark edge, with the wind. The model's heavy storms always grow out of a cumulus shower, so at all ten places some rain falls before the edge arrives.
+- **Wind.** Direction turns smoothly between hours. In still air shadows creep on the way they last went. Typhoons now give their direction: anticlockwise in the north, clockwise in the south, leaning 20 degrees in. `LocalFrom` has it too, for 4D-3.
+- **When the game takes over,** shadows fade out over 300 ticks and fade back afterwards.
+- **Unchanged.** Rain, snow, temperature, wind speeds and cover are bit for bit the same as before over three years at ten places. Glow is the same with the hooks on and off.
+
+| Daylight over three years at ten places | Result |
+|---|---|
+| Clear sky | Most common at eight. The exceptions are a very wet coast (14%) and a tropical island (41%, against 46% cumulus) |
+| Changes of type | 1.0 to 2.1 a day |
+| Largest share of a quadrum | 69% nimbostratus, on the wet coast. No other type passes 55% |
+| Cumulonimbus | 0-2% outside the wet tropics, 5% on the island, 9% in the tropics. Only with at least 12 mm an hour |
+| Rain or snow without a rain cloud | 0 hours |
+| All ten types | Each appears somewhere. Cirrocumulus is the rarest, at up to 0.3% |
+
+**In the game:** `pickle-8ntwb3os` passed 1/1 with 0 logged errors (`cloud-live.feature`), windowed. It filmed a real storm and a morning of growing cumulus, and checked drift (0.0 degrees from the wind), still air, glow, fading, two colonies and switching off. Drawing takes 0.001 ms a frame. Graphics card time was not measured.
+
+**Launches:** seven. `pickle-w9okldjt`, `pickle-6taulkth` and `pickle-u5icw137` failed on mistakes in the test. `pickle-k8dw3456` found shadows frozen in still air. `pickle-rttvssrj` and `pickle-pubclrzf` found the storm edge too slow (0.24 and 0.27 ms a frame), because it was repainted every frame. It is now painted once and slides. `Climate.Tests` 13,820 passed, 0 failed.
+
+**Memory:** the new weather kept 98 to 108 MiB in these runs, against 94 to 100 before. Two of the seven passed the 100 MiB mark. The patterns kept here are about 0.5 MiB, so most of this looks like ordinary variation between runs, but that was not proved.
+
+Not tested in the game: a typhoon's sky and wind direction (checked by calculation only), snow, dusk, save and reload, other visual mods.
 
 ## Owner decisions
 

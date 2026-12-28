@@ -134,12 +134,13 @@ internal static class AtmosphereStormSite
     private const int YearHours = AtmosphereSystems.YearHours;
 
     /// <summary>One storm at one place in one whole hour.</summary>
-    internal readonly record struct Hour(long At, double Distance, double WindMs, double RainMm, double CentreHpa);
+    internal readonly record struct Hour(long At, double Distance, double WindMs, double RainMm, double CentreHpa, double WindFrom);
 
     /// <summary>Every whole hour of a storm that ever comes near, or nothing.</summary>
     internal static Hour[] Pass(AtmosphereStorm storm, double lon, double lat, bool withLuck = true, bool withPressure = false)
     {
         Direction place = Direction.At(lon, lat);
+        var (east, north) = place.Basis();
         int shown = storm.Shown;
         double near = Cos(NearDeg * PI / 180);
         bool close = false;
@@ -161,13 +162,38 @@ internal static class AtmosphereStormSite
             double d = AtmosphereStorm.Distance(storm.Hours[n], place), width = AtmosphereStormWinds.Width(own, size, lat);
             hours[n] = new(storm.FirstHour + n, d, AtmosphereStormWinds.WindAt(d, wind, width),
                 d < NearDeg ? AtmosphereStormWinds.RainAt(d, wind, width, lat, damp, own) * luck : 0,
-                withPressure ? 1010 - AtmosphereStormWinds.PressureDrop(wind, width, lat) : 0);
+                withPressure ? 1010 - AtmosphereStormWinds.PressureDrop(wind, width, lat) : 0,
+                FromCentre(storm.Hours[n].Dot(east), storm.Hours[n].Dot(north), lat));
         }
         return hours;
     }
 
+    /// <summary>
+    /// Where a storm's wind comes from, for a centre that lies this far east and north. It circles anticlockwise in the north and
+    /// clockwise in the south, and leans in towards the centre near the ground.
+    /// </summary>
+    internal static double FromCentre(double east, double north, double lat)
+    {
+        const double inward = 20;
+        double centre = Atan2(east, north) * 180 / PI, from = centre + (lat >= 0 ? -1 : 1) * (90 + inward);
+        return (from % 360 + 360) % 360;
+    }
+
+    /// <summary>Where two winds together come from, in degrees. A direction that is not a number is still air.</summary>
+    internal static double Together(double ms, double from, double otherMs, double otherFrom)
+    {
+        if (!(otherMs > 0) || !double.IsFinite(otherFrom))
+            return from;
+        if (!(ms > 0) || !double.IsFinite(from))
+            return otherFrom;
+        double a = from * PI / 180, b = otherFrom * PI / 180;
+        double turned = Atan2(ms * Sin(a) + otherMs * Sin(b), ms * Cos(a) + otherMs * Cos(b)) * 180 / PI;
+        return turned < 0 ? turned + 360 : turned;
+    }
+
     /// <summary>Rain and wind of whichever storm is worst in each hour of one year.</summary>
-    internal static (double[] RainMm, double[] WindMs) Year(AtmosphereStorm[] storms, double lon, double lat, int year)
+    /// <param name="from">Filled with where the strongest storm wind comes from, for hours that have one.</param>
+    internal static (double[] RainMm, double[] WindMs) Year(AtmosphereStorm[] storms, double lon, double lat, int year, double[]? from = null)
     {
         double[] rain = new double[YearHours], wind = new double[YearHours];
         long first = (long)year * YearHours;
@@ -179,6 +205,8 @@ internal static class AtmosphereStormSite
                 if (hour.At >= first && hour.At < first + YearHours)
                 {
                     int i = (int)(hour.At - first);
+                    if (from != null && hour.WindMs > wind[i])
+                        from[i] = hour.WindFrom;
                     (rain[i], wind[i]) = (Max(rain[i], hour.RainMm), Max(wind[i], hour.WindMs));
                 }
         }

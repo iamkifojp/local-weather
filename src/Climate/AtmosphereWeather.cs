@@ -49,6 +49,7 @@ internal sealed class SiteWeather
     internal required double[] WindMs { get; init; }
     /// <summary>The direction the wind comes from, clockwise from north. Not a number in still air.</summary>
     internal required double[] WindFrom { get; init; }
+    internal required double[] HighMs { get; init; }
     internal required double[] PressureHpa { get; init; }
     internal required double[] Moisture { get; init; }
     internal required double[] Lift { get; init; }
@@ -189,7 +190,7 @@ internal static class AtmosphereWeather
         return new()
         {
             FirstHour = from, RainMm = Kept(mm), Falling = Kept(falling), UsualC = Kept(usual), ChangeC = Kept(change),
-            WindMs = Kept(air.WindMs), WindFrom = Kept(air.WindFrom), PressureHpa = Kept(air.Pressure), Moisture = Kept(moisture),
+            WindMs = Kept(air.WindMs), WindFrom = Kept(air.WindFrom), HighMs = Kept(air.HighMs), PressureHpa = Kept(air.Pressure), Moisture = Kept(moisture),
             Lift = Kept(lift), Sky = sky.Kept(keepFrom, keep),
             Passings = passings.FindAll(p => p.ClearingHour > from && p.ApproachHour < from + keep),
         };

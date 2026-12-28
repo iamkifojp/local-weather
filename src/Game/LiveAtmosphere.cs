@@ -230,6 +230,7 @@ internal static class LiveAtmosphere
                 found.Add(colony);
             }
             calculated.Rest();
+            CloudShadows.Prepare();
             Took = (copied, Stopwatch.GetElapsedTime(from).TotalMilliseconds);
             made = calculated;
         }, "LocalWeather_PreparingWeather", true, exception =>

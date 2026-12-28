@@ -76,7 +76,7 @@ internal static class CloudPatternChecks
         {
             CloudShade s = CloudShade.Of(look);
             float mean = s.Even * (1f - s.Cover * s.Dark);
-            Assert(s.Even <= 1f && mean > (look switch { CloudLook.Storm => .45f, CloudLook.Rain => .6f, _ => .7f }), $"{look} averages {mean}");
+            Assert(s.Even <= 1f && mean > (look switch { CloudLook.Storm => .45f, CloudLook.Typhoon => .55f, CloudLook.Rain => .6f, _ => .7f }), $"{look} averages {mean}");
         }
     }
 }

@@ -2,7 +2,9 @@
 
 ## Unreleased · Developer trial
 
-- 29 December 2026 · [Cloud shadow looks (4D-1)](docs/atmosphere/4d-clouds-shadows.md#4d-1-results--29-december-2026). Six test skies, from clear to storm, with cloud shadows that drift with the wind and stay out of roofed rooms. Not yet connected to live weather. Awaiting the owner's approval of the look.
+- 29 December 2026 · [Live clouds and shadows (4D-2)](docs/atmosphere/4d-clouds-shadows.md#4d-2-results--29-december-2026). The new weather names ten cloud types by the hour, and their shadows drift over the colony with the wind. Skies change smoothly and a storm arrives as a dark edge. Typhoons now have a wind direction. Rain, temperature and wind speed are unchanged. One windowed scenario passed after six failed launches, and `Climate.Tests` 13,820 passed.
+
+- 29 December 2026 · [Cloud shadow looks (4D-1)](docs/atmosphere/4d-clouds-shadows.md#4d-1-results--29-december-2026). Six test skies, from clear to storm, with cloud shadows that drift with the wind and stay out of roofed rooms. The owner approved the looks.
 
 - 29 December 2026 · [Storyteller authority, protections and smooth transitions (4C)](docs/atmosphere/4c-storyteller-authority.md). Live weather now tracks authority per colony (`Controlled`, `Held`, `Yielding` with reason code), yields cleanly to external weather mods, tutorials, forced weather, Anomaly brightness transitions and dry-hour large fires (leaving live rain fighting fires), honours drought and world-level rain bans, aligns rain/snow with live outdoor temperature during Cold Snaps and Heat Waves, softens `SnowHard` in a colony's first 8 days, removes the upward rate jump when short wet spells end, and halves wet-to-dry fade-out to 0.80 h. Verified in Release builds, `Climate.Tests` (`13,820 passed`), `Parity -- local` (`52/52`), and one windowed Pickle launch (`pickle-ryjkgjrm`, `1/1 passed`, `0` errors, `+0.95 µs`/colony). A review then fixed two bugs: rain the game sends to a large fire is no longer stopped, and snow near freezing no longer turns to clear sky or rain. One more windowed run passed (`pickle-ywfkusdp`). 4C is closed.
 

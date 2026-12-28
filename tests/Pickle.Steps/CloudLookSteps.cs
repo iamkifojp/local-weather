@@ -41,7 +41,7 @@ public static class CloudLookSteps
     private static string Folder => Directory.CreateDirectory(
         Path.GetFullPath(Path.Combine(GenFilePaths.SaveDataFolderPath, "..", "..", "4d", "looks"))).FullName;
 
-    private static async Task Shoot(PickleContext ctx, string name)
+    internal static async Task Shoot(PickleContext ctx, string name)
     {
         if (grabber == null)
         {
@@ -56,7 +56,7 @@ public static class CloudLookSteps
         ctx.Require(error == null, $"Could not save {name}: {error}");
     }
 
-    private static async Task Look(PickleContext ctx, IntVec3 at, float size)
+    internal static async Task Look(PickleContext ctx, IntVec3 at, float size)
     {
         for (int i = 0; i < 2; i++)
         {
