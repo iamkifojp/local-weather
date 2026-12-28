@@ -2594,3 +2594,9 @@ For the final version. The trial build stays as it is for T3.
 **4B-3 second launch / 29 December 2026 / Claude Code**
 - The corrected 1.1 wind check and every other wind check pass. The scenario ended as failed on memory alone: 106.5 MiB against 100, after 93.5 with the same mod code. [Details](docs/atmosphere/4b-local-winds.md#4b-3-second-launch--29-december-2026).
 - Open: the owner's decision on that reading. If accepted, 4B is closed and 4C (Codex) is next, starting with its phase gate. Local main, unpushed.
+
+**4B closed / 4C next / 29 December 2026 / Claude Code**
+- The owner accepted the 106.5 MiB memory reading and closed 4B. Accepted with it: one missed 4B-1 speed mark, shelter strength as a design choice, and 7-8 ms once while .NET warms up in 4B-2.
+- **Review first:** no other tool has reviewed `5fe7373..33cad37` (4A closing fix) or 4B (`git log --grep=4B`). Start with [LiveAtmosphere](src/Game/LiveAtmosphere.cs), [PlanetsmithWorldTiles](src/Game/PlanetsmithWorldTiles.cs) and [AtmosphereLocalWind](src/Climate/AtmosphereLocalWind.cs).
+- **For 4C:** the hooks are in [AtmospherePatches](src/Patches/AtmospherePatches.cs). Rain bans already hold live rain back. Write the plan and wait for the owner's approval before code.
+- **Left for later:** turbine balance, including very calm closed valleys (4F), drifting cloud shadows (4D). Local main, unpushed.

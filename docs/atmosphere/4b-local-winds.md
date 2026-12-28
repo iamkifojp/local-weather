@@ -311,4 +311,4 @@ python3 -B -m tools.atmosphere.export_4b
 - Tick cost: 0.18 microseconds for each colony, limit 3.
 - **Memory:** the first launch read 93.5 MiB with the same mod code. The local wind stores two numbers an hour and up to 36 nearby tiles, about 25 KiB for a colony with two years ready. In the console the same planet keeps 43.6 MiB, inside the 30 to 44 seen in 4A. Since the 4A memory fixes, game readings have run from 93.5 to 106.5. The reading counts the whole game's memory before and after, so it moves with whatever else the game does. That is the likely cause of the 13 MiB swing, not a proven one.
 
-**Waiting for the owner:** accept this memory reading and close 4B. No further launch is planned.
+**The owner accepted this memory reading on 29 December 2026. 4B is closed.**
