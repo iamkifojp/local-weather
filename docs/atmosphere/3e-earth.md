@@ -454,3 +454,36 @@ A patch with no season is unchanged, so worlds without seasons are not given one
 **Marks, years 6–25.** All step 4b marks again. New: births in Earth's quiet months (January–March north, July–September south) at most 5% on both calendars. Births in the busy months (August–October north, January–March south) within 10 points of real on the real calendar and 15 on the game calendar, where sizing showed crowding still trims the peak.
 
 **Known risk.** Sizing gave 31% past 30° on the real calendar, above the existing limit of 29.7%. The mark is not loosened. Years 6–25 were scored before under other birth rules. A miss stops for the owner.
+
+## Step 4c results · 28 December 2026
+
+**23 of 26 marks pass. Quiet months are now quiet, but three marks missed.** Registered at `107d861`, scored once, nothing retuned. [Marks](3e/births-4c-marks.csv), [maps](3e/births-4c.png), [rows](3e/births-4c.csv).
+
+| Share of each hemisphere's births | Real | Real calendar, 4b | Real calendar, now | Game calendar, 4b | Game calendar, now |
+|---|---:|---:|---:|---:|---:|
+| North, January–March | 1.3% | 7% | 2.7% | 10% | 1.8% |
+| South, July–September | 1.0% | 5% | 2.7% | 13% | 3.9% |
+| North, August–October | 58.9% | 40% | 48.5% | 33% | 41.1% |
+| South, January–March | 68.8% | 52% | 63.1% | 40% | 57.1% |
+
+The 4b columns add rounded months, so they are good to about one point.
+
+| Missed mark | Result | Limit |
+|---|---:|---:|
+| Game calendar, births a year against real | 63.4, 11% low | 10% |
+| Game calendar, northern busy months | 17.8 points low | 15 |
+| Real calendar, northern busy months | 10.4 points low | 10 |
+
+- **The northern peak is still about a month early.** Ours peaks in July–August, real storms in August–September. Our births in July–September are 54% on the game calendar and 57% on the real one, against 60%.
+- **The busy-month limits were set on a different measure.** Sizing used the busiest three months whenever they fell, and the mark used fixed months, so the sizing did not show this miss.
+- **Births a year** missed by under one storm. Sizing gave 65 with sampling noise.
+- The flagged risk did not happen: 28.2% pass 30° on the real calendar against a limit of 29.7%. The game calendar gives 20.4%.
+- Off-season births fell without weakening storms: the median peak is 30 m/s on the game calendar and 33 on the real one.
+
+The North Indian Ocean rose to 14.9% of game-calendar births (4.2% real). Other weaknesses from 4b are unchanged.
+
+### Recommendation
+
+Accept 4c with the three misses recorded and close Earth calibration. The remaining delay is specific to Earth's northern oceans, and a longer delay fitted worse overall. The birth rate has to be set again for generated worlds in any case.
+
+Step 4b reproduces at `bcb6535`.
