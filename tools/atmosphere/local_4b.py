@@ -21,9 +21,12 @@ class Option:
     shelter: float
     turning: float
     breeze_ms: float
+    ahead: float = .3  # slowing by a mountain the wind blows into, as a share of shelter
 
 
 SHELTER, TURNING, BREEZE = (.55, .62, .70), (0., .6), (2.5, 3.5, 4.5)
+
+REVISED = Option("s0.62_t0.6_b2.5_a0.8", .62, .6, 2.5, .8)
 
 
 def rings(near, tiles):
@@ -90,7 +93,7 @@ class Ground:
         e, n = u / np.maximum(speed, 1e-9), v / np.maximum(speed, 1e-9)
         behind, ahead, left, right = (self.barrier(*d) for d in ((-e, -n), (e, n), (-n, e), (n, -e)))
         gap = np.maximum(1 - 1.6 * behind, 0) * (1 - ahead) * (GAP_ONE * np.maximum(left, right) + GAP_BOTH * np.minimum(left, right))
-        factor = np.maximum(1 - o.shelter * behind - .3 * o.shelter * ahead + gap + .5 * self.exposed, .1)
+        factor = np.maximum(1 - o.shelter * behind - o.ahead * o.shelter * ahead + gap + .5 * self.exposed, .1)
         if o.turning:
             # The part of the wind that blows into the wall ahead is bent along it.
             facing = np.maximum(self.e * e[:, None] + self.n * n[:, None], 0)

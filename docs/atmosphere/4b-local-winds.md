@@ -210,3 +210,12 @@ The owner asked whether shelter follows the wind direction, and whether 850 hPa 
 ```bash
 python3 -B -m tools.atmosphere.review_4b_direction
 ```
+
+## 4B-1 revision, registered before scoring · 29 December 2026
+
+The owner approved one revised version and one more run. Same data, so a pass is weaker evidence than a fresh test.
+
+- **Change:** a mountain the wind blows into slows it by 0.8 × shelter × barrier, up from 0.3. Everything else is the closest version: shelter 0.62, turning 0.6, breeze 2.5. Direction stays that of the regional surface wind.
+- **Marks:** the same as before on each half of Earth and at the idealized places, with two changes. The average over all mountain edges may fall to **75%** of the regional wind, from 85%. Where a steady wind blows into a mountain, the rule must come closer to ERA5 than the version before it.
+- No further versions. If it misses, the owner decides.
+
