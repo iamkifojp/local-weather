@@ -105,7 +105,7 @@ internal static class AtmospherePatches
             return;
         if (CloudShadows.Test is { } look)
         {
-            CloudShadows.Light(look, ref __result);
+            CloudShadows.Light(look, ReferenceEquals(__instance, WeatherDefOf.Clear.Worker), ref __result);
             return;
         }
         float shade = source.At(GenTicks.TicksAbs).Shade;

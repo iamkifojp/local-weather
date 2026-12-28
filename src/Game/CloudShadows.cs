@@ -60,13 +60,14 @@ internal static class CloudShadows
                 { name = "LocalWeather_CloudShadow", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
             painted = default;
         }
-        if (painted.Cover != shade.Cover || painted.Edge != shade.Edge || painted.Rolls != shade.Rolls)
+        if (painted != shade)
         {
             float[] field = fields[shade.Rolls ? 1 : 0] ??= CloudPattern.Field(shade.Rolls);
-            var pixels = new Color32[field.Length];
+            float[] depth = CloudPattern.Picture(field, shade);
+            var pixels = new Color32[depth.Length];
             for (int i = 0; i < pixels.Length; i++)
             {
-                byte a = (byte)Mathf.RoundToInt(255f * CloudPattern.Shadow(field[i], shade.Cover, shade.Edge));
+                byte a = (byte)Mathf.RoundToInt(255f * depth[i]);
                 pixels[i] = new Color32(a, a, a, a);
             }
             picture.SetPixels32(pixels);
@@ -85,12 +86,14 @@ internal static class CloudShadows
     }
 
     /// <summary>Changes the sky's colours for a test sky. Glow stays the game's.</summary>
-    internal static void Light(in CloudShade shade, ref SkyTarget sky)
+    internal static void Light(in CloudShade shade, bool clear, ref SkyTarget sky)
     {
-        // Nights are already dark.
-        float k = Mathf.Lerp(1f, shade.Even, Mathf.Clamp01(sky.glow / .6f));
+        // Nights are already dark, and the game's rain and snow skies are already grey.
+        float k = Mathf.Lerp(1f, clear ? shade.Even : Mathf.Min(1f, shade.Even / .8f), Mathf.Clamp01(sky.glow / .6f));
         Color light = sky.colors.sky, shadow = sky.colors.shadow;
         sky.colors.sky = new Color(light.r * k, light.g * k, light.b * Mathf.Lerp(1f, k, .85f), light.a);
+        if (!clear)
+            return;
         sky.colors.saturation *= Mathf.Lerp(1f, .78f, shade.Flat);
         Color soft = Color.Lerp(shadow, new Color(.97f, .97f, .97f), shade.Flat);
         sky.colors.shadow = new Color(soft.r, soft.g, soft.b, shadow.a);

@@ -195,6 +195,20 @@ Three windowed launches, not the one planned. All passed, and the pictures decid
 
 After the last run, only an unused comparison sheet was removed. The code was rebuilt but not launched again.
 
+### After the owner's first look
+
+- **Softer edges.** The owner found the shadows too sharp. They now have a Gaussian blur, measured in cells: 3.5 for cumulus, 5 for stratocumulus, 8 for hazy cloud and 14 for storms.
+- **Nimbostratus has its own look**, darker than stratus. Test skies also allow for the grey RimWorld already gives rain.
+- **Runs:** `pickle-qls9uag6` (rain clouds) and `pickle-gut8j93x` (with blur) both passed with 0 logged errors.
+
+| Cloud | Brightness of the ground, clear sky = 100% |
+|---|---|
+| Cumulus | 66% in shadow, 100% in the sun |
+| Stratocumulus | 67% in shadow, 93% in the gaps |
+| Stratus | 77% |
+| Nimbostratus, raining | 69% |
+| Cumulonimbus | 47% in shadow, 61% in its lightest parts |
+
 Not tested: green or snowy ground, dusk, a second colony, or other visual mods.
 
 ## Owner decisions

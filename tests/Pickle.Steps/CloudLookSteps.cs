@@ -143,6 +143,19 @@ public static class CloudLookSteps
             await Look(ctx, middle, 60f);
             await Shoot(ctx, $"{(int)look + 1}-{look}-wide.png");
         }
+        // The two rain clouds again, with their rain.
+        foreach (var (look, weather, name) in new[] { (CloudLook.Rain, "Rain", "7-Rain-wet"), (CloudLook.Storm, "RainyThunderstorm", "6-Storm-wet") })
+        {
+            CloudShadows.Test = CloudShade.Of(look);
+            map.weatherManager.curWeather = map.weatherManager.lastWeather = DefDatabase<WeatherDef>.GetNamed(weather);
+            map.weatherManager.ResetSkyTargetLerpCache();
+            await Look(ctx, middle, 26f);
+            await Shoot(ctx, $"{name}.png");
+            await Look(ctx, middle, 60f);
+            await Shoot(ctx, $"{name}-wide.png");
+        }
+        map.weatherManager.curWeather = map.weatherManager.lastWeather = WeatherDefOf.Clear;
+        map.weatherManager.ResetSkyTargetLerpCache();
         CloudShadows.Test = CloudShade.Of(CloudLook.Patches);
         const int draws = 200;
         long from = Stopwatch.GetTimestamp();

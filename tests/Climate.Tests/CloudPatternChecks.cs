@@ -38,6 +38,22 @@ internal static class CloudPatternChecks
         }
         Assert(CloudPattern.Shadow(.99f, 0f, .1f) == 0f, "No cover, no shadow");
 
+        // Blur softens the edges and leaves the average alone.
+        CloudShade soft = CloudShade.Of(CloudLook.Patches), sharp = soft with { Blur = 0f };
+        float[] heaps = CloudPattern.Field(false), a = CloudPattern.Picture(heaps, sharp), b = CloudPattern.Picture(heaps, soft);
+        static float Steepest(float[] p)
+        {
+            float most = 0f;
+            for (int i = 1; i < p.Length; i++)
+                most = Math.Max(most, i % n == 0 ? 0f : Math.Abs(p[i] - p[i - 1]));
+            return most;
+        }
+        Assert(Math.Abs(a.Average() - b.Average()) < .001f && Steepest(b) < .5f * Steepest(a), $"Blur: {a.Average()} {b.Average()}, {Steepest(a)} {Steepest(b)}");
+        float across = 0f;
+        for (int y = 0; y < n; y++)
+            across = Math.Max(across, Math.Abs(b[y * n] - b[y * n + n - 1]));
+        Assert(across <= Steepest(b) + .01f, "Blur leaves a seam");
+
         var (east, north) = CloudPattern.Drift(3f, 270f);
         Assert(Math.Abs(east - .05f) < 1e-5f && Math.Abs(north) < 1e-5f, "West wind moves shadows east");
         (east, north) = CloudPattern.Drift(100f, 0f);
@@ -49,7 +65,7 @@ internal static class CloudPatternChecks
         {
             CloudShade s = CloudShade.Of(look);
             float mean = s.Even * (1f - s.Cover * s.Dark);
-            Assert(s.Even <= 1f && mean > (look == CloudLook.Storm ? .45f : .7f), $"{look} averages {mean}");
+            Assert(s.Even <= 1f && mean > (look switch { CloudLook.Storm => .45f, CloudLook.Rain => .6f, _ => .7f }), $"{look} averages {mean}");
         }
     }
 }

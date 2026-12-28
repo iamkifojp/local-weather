@@ -5,7 +5,7 @@ using System;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>What the ten cloud types come to on the ground.</summary>
-internal enum CloudLook : byte { Clear, Hazy, Patches, Patterned, Dull, Storm }
+internal enum CloudLook : byte { Clear, Hazy, Patches, Patterned, Dull, Storm, Rain }
 
 /// <summary>How one sky lights the map.</summary>
 /// <param name="Cover">The share of ground in moving shadow.</param>
@@ -15,17 +15,19 @@ internal enum CloudLook : byte { Clear, Hazy, Patches, Patterned, Dull, Storm }
 /// <param name="Flat">How far the shadows of walls and trees fade. 1 leaves none.</param>
 /// <param name="Rolls">False for separate heaps, true for packed rolls with gaps between them.</param>
 /// <param name="Span">How many cells wide the pattern is before it repeats.</param>
-internal readonly record struct CloudShade(float Cover, float Edge, float Dark, float Even, float Flat, bool Rolls, int Span)
+/// <param name="Blur">How far the shadow is blurred, in cells (the standard deviation).</param>
+internal readonly record struct CloudShade(float Cover, float Edge, float Dark, float Even, float Flat, bool Rolls, int Span, float Blur)
 {
     // Starting points, to be judged by eye. Moving shadows stop at roofs and rock, so most of a storm's gloom is in Even.
     internal static CloudShade Of(CloudLook look) => look switch
     {
-        CloudLook.Hazy => new(.50f, .50f, .07f, .90f, .75f, false, 256),
-        CloudLook.Patches => new(.35f, .10f, .34f, 1f, 0f, false, 256),
-        CloudLook.Patterned => new(.68f, .34f, .30f, .95f, .30f, true, 256),
-        CloudLook.Dull => new(0f, 1f, 0f, .76f, .90f, false, 256),
-        CloudLook.Storm => new(.80f, .14f, .24f, .60f, .60f, false, 900),
-        _ => new(0f, 1f, 0f, 1f, 0f, false, 256),
+        CloudLook.Hazy => new(.50f, .50f, .07f, .90f, .75f, false, 256, 8f),
+        CloudLook.Patches => new(.35f, .10f, .34f, 1f, 0f, false, 256, 3.5f),
+        CloudLook.Patterned => new(.68f, .34f, .30f, .95f, .30f, true, 256, 5f),
+        CloudLook.Dull => new(0f, 1f, 0f, .76f, .90f, false, 256, 0f),
+        CloudLook.Rain => new(0f, 1f, 0f, .66f, .90f, false, 256, 0f),
+        CloudLook.Storm => new(.80f, .14f, .24f, .60f, .60f, false, 900, 14f),
+        _ => new(0f, 1f, 0f, 1f, 0f, false, 256, 0f),
     };
 }
 
@@ -69,6 +71,36 @@ internal static class CloudPattern
             return 0f;
         float t = Math.Clamp((field - (1f - cover)) / Math.Max(edge, .01f) + .5f, 0f, 1f);
         return t * t * (3f - 2f * t);
+    }
+
+    /// <summary>The whole shadow picture for one sky, blurred across its own seams.</summary>
+    internal static float[] Picture(float[] field, in CloudShade shade)
+    {
+        var from = new float[field.Length];
+        for (int i = 0; i < from.Length; i++)
+            from[i] = Shadow(field[i], shade.Cover, shade.Edge);
+        float sigma = shade.Blur * Size / shade.Span;
+        if (sigma < .1f)
+            return from;
+        int reach = (int)MathF.Ceiling(3f * sigma);
+        var weight = new float[2 * reach + 1];
+        float sum = 0f;
+        for (int i = -reach; i <= reach; i++)
+            sum += weight[i + reach] = MathF.Exp(-i * i / (2f * sigma * sigma));
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var to = new float[from.Length];
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                {
+                    float total = 0f;
+                    for (int i = -reach; i <= reach; i++)
+                        total += weight[i + reach] * (pass == 0 ? from[y * Size + ((x + i) & (Size - 1))] : from[((y + i) & (Size - 1)) * Size + x]);
+                    to[y * Size + x] = total / sum;
+                }
+            from = to;
+        }
+        return from;
     }
 
     /// <summary>How many cells a shadow moves in one tick, east and north. Slowed so that a player can follow it.</summary>
