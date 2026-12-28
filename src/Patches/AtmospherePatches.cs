@@ -34,6 +34,7 @@ internal static class AtmospherePatches
             Add(AccessTools.DeclaredMethod(typeof(WindManager), "BaseWindSpeedAt", [typeof(int)]), nameof(SetWind));
             Add(AccessTools.DeclaredMethod(typeof(WeatherWorker), "CurSkyTarget", [typeof(Map)]), nameof(ShadeSky));
             Add(AccessTools.DeclaredMethod(typeof(WeatherManager), "DoWeatherGUI", [typeof(Rect)]), nameof(NameOvercast), true);
+            Add(AccessTools.DeclaredMethod(typeof(WeatherManager), "DrawAllWeather", Type.EmptyTypes), nameof(DrawShadows));
             Add(AccessTools.DeclaredMethod(typeof(MapInterface), "MapInterfaceOnGUI_BeforeMainTabs", Type.EmptyTypes), nameof(DrawHud));
         }
         catch
@@ -102,6 +103,11 @@ internal static class AtmospherePatches
     {
         if (!AtmosphereColonies.Controls(map, out WeatherSource? source) || AtmosphereAuthority.IsYielding(map))
             return;
+        if (CloudShadows.Test is { } look)
+        {
+            CloudShadows.Light(look, ref __result);
+            return;
+        }
         float shade = source.At(GenTicks.TicksAbs).Shade;
         // Nights are already dark. Cloud takes away less there so the map stays readable.
         float k = Mathf.Lerp(1f, Mathf.Lerp(.85f, .70f, __result.glow), shade);
@@ -116,6 +122,18 @@ internal static class AtmospherePatches
         Color shadow = __result.colors.shadow;
         Color soft = Color.Lerp(shadow, new Color(.97f, .97f, .97f), shade);
         __result.colors.shadow = new Color(soft.r, soft.g, soft.b, shadow.a);
+    }
+
+    private static void DrawShadows(WeatherManager __instance)
+    {
+        try
+        {
+            CloudShadows.Draw(__instance.map);
+        }
+        catch (Exception exception)
+        {
+            AtmosphereColonies.Fail(exception);
+        }
     }
 
     /// <summary>The game has no cloudy weather. Its own label would say Clear under a grey sky.</summary>

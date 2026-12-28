@@ -2624,3 +2624,8 @@ For the final version. The trial build stays as it is for T3.
 - Revised the same day to NOAA's ten cloud types. The map shows six looks, and one shared rule will name the types for both the shadows and the 5A HUD, with everyday names for low-tech colonies. Rain and snow lean with the local wind. Found on the way: typhoons pass on no wind direction, so 4D-2 adds it.
 - Owner decides: the cloud list, moving world map clouds to 5D, and leaving blowing dust out. The owner also approves the shadow look after 4D-1.
 - Plan only. No code, builds or launches. Local `main`, unpushed.
+
+**4D approved, 4D-1 built / awaiting the look / 29 December 2026 / Claude Code**
+- The owner approved the [4D plan](docs/atmosphere/4d-clouds-shadows.md), with world map clouds moved to 5D and blowing dust left out. They added that clear sky must be common, cloud must match the weather, and no type may fill a quadrum without cause. A count at ten places supports this, and 4D-2 has a mark for it.
+- 4D-1 draws six test skies (`CloudPattern`, `CloudShadows`). Three windowed launches passed, and `Climate.Tests` gives 13,820 passed, 0 failed. [Results](docs/atmosphere/4d-clouds-shadows.md#4d-1-results--29-december-2026).
+- **Next:** the owner judges the look. Then 4D-2 connects live weather. Local `main`, unpushed.

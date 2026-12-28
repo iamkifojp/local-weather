@@ -1,6 +1,6 @@
 # 4D · Clouds, shadows and wind-blown rain
 
-Plan written 29 December 2026 by Claude Code. **Waiting for the owner's approval. No code before that.**
+Plan written 29 December 2026 by Claude Code. **Approved by the owner on 29 December 2026**, with clouds on the world map moved to 5D and blowing dust left out.
 
 ## Goal
 
@@ -82,6 +82,22 @@ The limits are set once from saved hours at a few different places, so that ever
 
 4D-2 adds one shared rule that names the cloud types for each hour. The shadows use it now, and the HUD uses the same rule in 5A, so the two can never disagree.
 
+### Clear sky and variety
+
+Owner direction, 29 December 2026: clear sky must be common, cloud must match the weather, and no type may fill a quadrum unless the weather calls for it.
+
+The planet's average winds are seasonal, but moving highs, lows and fronts change the weather hour by hour. Trial rules over three years at ten places on the Earth test world already show this:
+
+| Measure, daytime | Result |
+|---|---|
+| Clear sky | 64-74% at seven places, 49% in the tropics, 41% on an island, 14% on a very wet coast |
+| Changes of cloud type | 1 to 2 a day at every place |
+| Longest unbroken cloud type | 53 daylight hours of nimbostratus, on the wet coast |
+| Longest clear spell | 111 daylight hours |
+| Largest share of a quadrum | 69% for one cloud type, nimbostratus on the wet coast. 93% for clear sky |
+
+4D-2 checks this again with the final rules at the same ten places.
+
 ### Names in the HUD (5A)
 
 - The HUD can list all ten types. Official names are the default, for industrial colonies and later.
@@ -117,9 +133,9 @@ Read from RimWorld's decompiled drawing code and our own source. Nothing was lau
 
 ## How it will behave
 
-1. **Moving.** Shadows drift with the region's wind. At true speed they would cross the map in a second or two of play, so it is slowed. Start at 0.4 cells a second for each m/s, between 0.5 and 5 cells a second at normal game speed. They pause with the game and never jump when the wind changes.
+1. **Moving.** Shadows drift with the region's wind. At true speed they would cross the map in a second or two of play, so it is slowed. Start at 1 cell a second for each m/s, between 0.5 and 8 cells a second at normal game speed. (The first draft said 0.4, which is hard to see at the usual 2 m/s.) They pause with the game and never jump when the wind changes.
 2. **Coverage.** The share of ground in shadow follows the amount of low cloud. More cloud means wider patches and fewer gaps.
-3. **Brightness.** Sunny gaps are brighter than now and shaded ground is darker, but the average stays where `ShadeSky` puts it.
+3. **Brightness.** Sunny gaps are as bright as a clear day, and shaded ground is clearly darker.
 4. **Before rain.** As cloud thickens, its gaps close and the map darkens over the hours before rain that 4A already builds in.
 5. **Dawn, dusk and night.** Shadows fade out as the sun gets low.
 6. **Rain and snow.** They lean and move with the local wind, more in stronger wind. Rain leans at most 35°, or 50° in a typhoon. Snow drifts further than rain. In calm air both fall almost straight.
@@ -144,7 +160,9 @@ If the copied fog material cannot darken the ground, or stops badly at rock, 4D-
 | Check | Pass mark |
 |---|---|
 | Telling skies apart | In screenshots without the HUD, the six looks can be told apart. The owner decides |
-| Average brightness | Shaded and sunny ground together stay within 3% of today's `ShadeSky` for the same hour |
+| Clear sky and variety | Clear sky at all ten places, and most common where rain is low. No cloud type fills over 70% of a quadrum's daylight, unless it is a rain cloud in a wet season |
+| Weather match | Rain or snow only under nimbostratus, cumulus or cumulonimbus. Cumulonimbus only with heavy rain |
+| Average brightness | Sunny gaps are never brighter than a clear day, and no patchy sky is darker on average than full rain cloud. (Changed before the first launch. The first draft kept the average within 3% of today, but that would make cumulus shadows too faint to see) |
 | Direction | Shadow drift within 5° of `WindFrom`. Rain and snow lean to the correct side for `LocalFrom` |
 | No jumps | At a change of hour, shadows move no more than in an ordinary frame, and lean changes by at most 1° a frame |
 | Indoors | No cloud shadow in roofed rooms. No hard line at mountain edges that the owner objects to |
@@ -155,6 +173,29 @@ If the copied fog material cannot darken the ground, or stops badly at rock, 4D-
 | Off | Clearing the new weather box removes everything and restores the game's rain and snow |
 
 Testing stays within the project limits: `Climate.Tests` and the two launches above. No full suite.
+
+## 4D-1 results · 29 December 2026
+
+**Waiting for the owner to approve the look.** The shadows only draw with a test sky, so players see no change yet.
+
+- **Looks:** clear, patches, patterned, dull and storm are easy to tell apart. Hazy is subtle, mainly paler light with weaker object shadows.
+- **Rooms and rock:** a roofed room gets no moving shadow and an open one does. At rock the shadow ends along the visible rock face, which looks natural.
+- **Method:** the copied fog material works, so the fallback was not needed. It must have its `_TuningColor` and `_ColorScale` reset, or shadows come out about five times too faint.
+- **Movement:** 12.7 cells in 4 s at 3.2 m/s, away from the wind, and three times that at triple speed.
+- **Cost:** 0.1 to 0.4 microseconds a frame on the processor. Graphics card time was not measured. Working out a pattern takes 20 to 32 ms once, so 4D-2 should do it while loading.
+- **Light level:** unchanged in every look. 0 logged errors.
+
+Three windowed launches, not the one planned. All passed, and the pictures decided what came next:
+
+| Run | Finding |
+|---|---|
+| `pickle-s7swi78_` | Shadows too faint, and the scene was built inside a mountain |
+| `pickle-ijoxranu` | Strength right. Patterned looked like round discs, and storm left roofs and rock brighter than the ground |
+| `pickle-drxi1lk_` | Both corrected. These are the pictures for the owner |
+
+After the last run, only an unused comparison sheet was removed. The code was rebuilt but not launched again.
+
+Not tested: green or snowy ground, dusk, a second colony, or other visual mods.
 
 ## Owner decisions
 
