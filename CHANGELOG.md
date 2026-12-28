@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 28 December 2026 · [Five-day causal typhoon forecasts (3D-1)](docs/atmosphere/3d1-forecasts.md#results--28-december-2026). Evaluated four strictly causal forecast methods over 20 game years (`1,346` storms, `18,103` issues/method) on the frozen 3C-6 `taper` model with exact frozen parity and derived checkpoint reload determinism. `extrapolate_systems` beat constant velocity and persistence at every lead (`+12%` at `12 h` to `+47%` at `120 h`, colony `r_outer` CSI `0.664`, `0` pre-birth alerts, calibrated `R67`/`R90` cones). Offline only.
+
 - 28 December 2026 · [8–25° tropical births and tapered wobble](docs/atmosphere/3c6-taper.md). The owner froze the offline model at 39 of 41 marks. All nine equator crossings disappeared while typical game turns stayed within a degree of observations. The owner accepted excess game births at 8–10° and the absence of game wind samples inside 5°.
 
 - 28 December 2026 · [Wider typhoon births and storm-specific drift](docs/atmosphere/3c5-trial.md). Both controls matched on Earth. Extending births to 26° or 30° restored some far-poleward tracks. Persistent drift improved turns but reintroduced equator crossings. Compared overlap with future extratropical births from 25°. Offline only, no settings adopted.

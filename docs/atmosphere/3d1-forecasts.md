@@ -48,3 +48,57 @@ python3 -B -m tools.atmosphere.score_3d1
 ```
 
 Input hashes: [docs/atmosphere/3d1/inputs.sha256](3d1/inputs.sha256).
+
+## Results · 28 December 2026
+
+**`extrapolate_systems` is clearly the best method at every lead time (`12–120 h`)**, beating both `constant_velocity` and `persistence_steering` (and the `seasonal_climate` diagnostic ablation) in track error, skill, landfall detection, dissipation timing, colony false-alarm rate, and consecutive-issue stability. No retuning was performed. After registration (`852b154`), `score_3d1.py` required two non-physics fixes only: passing `"valid_tick"` to `_first_landfall_tick` for forecast rows, and replacing `matplotlib` plotting with `PIL` rendering (all 10 other files in `inputs.sha256` remain byte-for-byte unchanged).
+
+### Parity & invariance checks
+
+- **Frozen 3C-6 parity (years `0–2`, `213` storms):** `EXACT` (`repr` match against `births_3e.season(..., storm_band=Taper)`).
+- **Derived checkpoint reload parity:** year `3` (`65` storms) `EXACT`; year `10` (`64` storms) `EXACT`.
+- **Actual 20-year run (`game` calendar, years `0–19`, `warmup=40`):** `1,346` storms (`raw=3,941`, `cancelled=1,977`, `trail=618`, `merged=99`), `18,103` causal forecast issues per method in `60.61 s` total.
+- **Unit & causality tests (`test_3d1.py`):** `6/6` passed (`drift` exact sum, `integrate_with_state` exact parity, checkpoint reload parity, reverse-order replay & colony-list invariance, zero future-input leakage, date-line/year-wrap/dissipation cap).
+- **Pre-birth alerts:** `0` across all methods and modes.
+
+### Track error, skill & cone calibration (held-out years `3–19`, cones frozen on years `0–2`)
+
+[All lead rows](3d1/errors_by_lead.csv) · [Frozen years 0–2 cones](3d1/calibration_y0_2.json) · [Summary chart](3d1/skill_by_lead.png) · [Example issues](3d1/example_issues.png)
+
+| Lead | `const_vel` med / p90 | `persistence` med / p90 | `extrapolate_systems` med / p90 | `seasonal` med / p90 | Skill vs CV / Persist | `extrap.` `R67` (cov%) | `extrap.` `R90` (cov%) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 12 h | `0.21°` / `0.40°` | `0.22°` / `0.40°` | **`0.19°` (`21 km`) / `0.35°` (`39 km`)** | `0.25°` / `0.45°` | `+12.1%` / `+12.5%` | `0.24°` (`66.3%`) | `0.36°` (`90.9%`) |
+| 24 h | `0.92°` / `1.72°` | `0.99°` / `1.82°` | **`0.74°` (`83 km`) / `1.38°` (`153 km`)** | `0.95°` / `1.73°` | `+19.5%` / `+25.0%` | `0.96°` (`68.1%`) | `1.38°` (`90.1%`) |
+| 48 h | `2.92°` / `5.47°` | `3.17°` / `5.89°` | **`1.97°` (`220 km`) / `3.69°` (`410 km`)** | `2.41°` / `4.46°` | `+32.3%` / `+37.7%` | `2.55°` (`67.2%`) | `3.68°` (`89.9%`) |
+| 72 h | `5.22°` / `9.96°` | `5.58°` / `10.52°` | **`3.16°` (`351 km`) / `6.00°` (`667 km`)** | `3.74°` / `7.07°` | `+39.5%` / `+43.5%` | `4.01°` (`66.6%`) | `5.86°` (`89.0%`) |
+| 96 h | `7.62°` / `14.90°` | `8.01°` / `15.57°` | **`4.26°` (`473 km`) / `8.39°` (`933 km`)** | `4.93°` / `9.78°` | `+44.1%` / `+46.8%` | `5.50°` (`66.6%`) | `8.19°` (`89.2%`) |
+| 120 h | `10.09°` / `19.52°` | `10.31°` / `20.52°` | **`5.47°` (`608 km`) / `10.94°` (`1,216 km`)** | `6.12°` / `12.51°` | `+45.8%` / `+46.9%` | `6.95°` (`65.5%`) | `11.21°` (`90.8%`) |
+
+Early-death contingency (`extrapolate_systems`, years `3–19`): at `120 h`, `5,127` both alive, `1,970` actual dead / forecast alive, `753` actual alive / forecast dead, `5,938` both dead (`7.1%` of actual deaths are mergers). Cones calibrated on years `0–2` generalize cleanly to held-out years `3–19` (`R67` coverage `65.5–68.1%`, `R90` coverage `89.0–90.9%`).
+
+### Landfall, dissipation, colony alerts & stability
+
+[Landfall & dissipation](3d1/landfall_dissipation.csv) · [Colony alerts](3d1/colony_alerts.csv) · [Arrival error by lead](3d1/arrival_error_by_lead.csv) · [Issue stability](3d1/issue_stability.csv) · [Landing outlook](3d1/landing_outlook.csv)
+
+| Method | Landfall CSI (miss / FAR) | Landfall timing MAE / pos med | Diss. MAE (no-merge) / ≤24 h | Det. `r_outer` CSI (FAR) | Lead med (`≥48 h`) | Flip-flop | 12h corr. med / p90 | ≥45° rev. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `constant_velocity` | `0.624` (`18.3%` / `27.5%`) | `12.2 h` / `1.16°` | `13.8 h` / `81.6%` | `0.458` (`0.542`) | `42 h` (`49.2%`) | `30.7%` | `1.99°` / `5.96°` | `9.95%` |
+| `persistence_steering` | `0.623` (`22.1%` / `24.2%`) | `11.9 h` / `1.14°` | `13.4 h` / `81.3%` | `0.443` (`0.557`) | `54 h` (`54.9%`) | `43.9%` | `2.93°` / `10.46°` | `23.85%` |
+| **`extrapolate_systems`** | **`0.721` (`15.6%` / `16.8%`)** | **`10.3 h` / `0.85°`** | **`13.1 h` / `83.0%`** | **`0.664` (`0.336`)** | **`54 h` (`54.9%`)** | **`20.0%`** | **`1.20°` / `2.93°`** | **`3.31%`** |
+| `seasonal_climate` *(abl.)* | `0.698` (`17.1%` / `18.4%`) | `12.1 h` / `0.97°` | `14.7 h` / `80.3%` | `0.668` (`0.332`) | `42 h` (`49.2%`) | `9.3%` | `0.96°` / `2.10°` | `0.31%` |
+
+- **Colony hit totals (`12` colonies, `17` held-out years):** `415` actual `r_outer` events and `242` `r_gale` events (`POD = 1.00` for every method across all modes). `extrapolate_systems` cuts `r_outer` false alarms from `522` (`persistence`) and `491` (`constant_velocity`) down to `210` (`FAR = 0.336`), and cuts `r_gale` FAR from `0.636` / `0.627` to `0.457` (`CSI = 0.543`). Adding the full `R67` cone (`cone67_r_outer`) lifts median lead to `72 h` but increases false alarms to `604` (`FAR = 0.593`, `CSI = 0.407`).
+- **Why `seasonal_climate` slightly edges `extrapolate_systems` on `r_outer` flip-flop (`9.3%` vs `20.0%`) and `CSI` (`0.668` vs `0.664`):** it ignores the storm's current wobble, so it moves smoothly along the climatological curve at the cost of much worse short/medium-range track errors (`-15.0%` skill at `12 h`, `-2.5%` at `24 h`, `+17–39%` at `48–120 h`) and shorter warning lead (`42 h` vs `54 h`).
+- **Arrival time error (`extrapolate_systems`, `deterministic_r_outer`):** `≤24 h`: MAE `1.0 h` (bias `+0.7 h`); `24–48 h`: MAE `6.7 h` (`+3.4 h`); `48–72 h`: MAE `12.7 h` (`+3.5 h`); `72–96 h`: MAE `14.9 h` (`−2.3 h`); `96–120 h`: MAE `17.4 h` (`−14.2 h`).
+
+### Recommendation & unreliable lead times
+
+- **Recommended method: `extrapolate_systems`** for all leads `0–120 h` — it beats both `constant_velocity` and `persistence_steering` by `+12%` (`12 h`) to `+47%` (`120 h`) in median track error and reduces colony false alarms by `~38–40%`.
+- **Guidance reliability by lead time:**
+  - **0–48 h (reliable strike guidance):** `extrapolate_systems` median error `≤ 1.97°` (`220 km`), `R67 ≤ 2.55°`, arrival MAE `≤ 6.7 h`. Suitable for colony-specific strike warnings and timing.
+  - **48–72 h (watch / broad corridor):** median error `3.16°` (`351 km`), `R67 = 4.01°`, `R90 = 5.86°`, arrival MAE `12.7 h`. Useful for general basin watches, **not** precise landfall timing.
+  - **96–120 h (unreliable for pinpoint colony alerts):** median error `4.26–5.47°` (`473–608 km`), `R67 = 5.50–6.95°`, `R90 = 8.19–11.21°`, arrival error biased `−14.2 h` early (MAE `17.4 h`), and `cone67_r_outer` FAR reaches `0.593`. Display only as a wide probabilistic outlook/cone, not a deterministic colony strike warning.
+
+![Track error, cone coverage, and colony alert skill by lead time](3d1/skill_by_lead.png)
+
+![Successive 12-hour forecast issues on four representative years 3–19 storms](3d1/example_issues.png)

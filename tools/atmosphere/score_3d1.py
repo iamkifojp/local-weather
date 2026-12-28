@@ -32,10 +32,10 @@ def _actual_by_tick(path: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
     return {int(r["tick"]): r for r in path}
 
 
-def _first_landfall_tick(rows: list[dict[str, Any]]) -> tuple[int, float, float] | None:
+def _first_landfall_tick(rows: list[dict[str, Any]], tick_key: str = "tick") -> tuple[int, float, float] | None:
     for prev, cur in zip(rows, rows[1:]):
         if prev.get("land", 0.0) < 0.5 <= cur.get("land", 0.0):
-            return int(cur["tick"]), float(cur["lon"]), float(cur["lat"])
+            return int(cur[tick_key]), float(cur["lon"]), float(cur["lat"])
     return None
 
 
@@ -193,8 +193,8 @@ def _score_landfall_dissipation(
             a_win = [r for r in ap if itick <= int(r["tick"]) <= end_tick]
             if not a_win:
                 continue
-            a_lf = _first_landfall_tick(a_win)
-            f_lf = _first_landfall_tick(frows)
+            a_lf = _first_landfall_tick(a_win, "tick")
+            f_lf = _first_landfall_tick(frows, "valid_tick")
             if a_lf is not None and f_lf is not None:
                 tp += 1
                 lf_time_errs.append((f_lf[0] - a_lf[0]) / t.HOUR)
@@ -436,78 +436,129 @@ def _plot_skill_by_lead(
     err_rows: list[dict[str, Any]],
     alert_rows: list[dict[str, Any]],
 ) -> None:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
     colors = {
-        "constant_velocity": "#7a869a",
-        "persistence_steering": "#d97706",
-        "extrapolate_systems": "#0f766e",
-        "seasonal_climate": "#6366f1",
+        "constant_velocity": (122, 134, 154),
+        "persistence_steering": (217, 119, 6),
+        "extrapolate_systems": (15, 118, 110),
+        "seasonal_climate": (99, 102, 241),
     }
     labels = {
-        "constant_velocity": "Constant velocity",
+        "constant_velocity": "Const. vel.",
         "persistence_steering": "Persistence",
-        "extrapolate_systems": "Extrapolate systems",
-        "seasonal_climate": "Seasonal climate (ablation)",
+        "extrapolate_systems": "Extrap. sys.",
+        "seasonal_climate": "Seasonal (abl.)",
     }
+    W, H = 1620, 560
+    img = Image.new("RGB", (W, H), "white")
+    draw = ImageDraw.Draw(img)
+    f_title = _font(22)
+    f_sub = _font(16)
+    f_lbl = _font(13)
+    f_sm = _font(12)
+    draw.text((28, 14), "Stage 3D-1 · Five-day forecast skill (calibrated y0–2, evaluated y3–19)", font=f_title, fill=INK)
 
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.9), constrained_layout=True)
     leads = list(fc.LEADS_H)
 
-    # Panel 1: Median & p90 position error (deg)
-    ax = axes[0]
+    def draw_dashed(p1: tuple[float, float], p2: tuple[float, float], color: tuple[int, int, int], width: int = 2, dash: int = 7) -> None:
+        x1, y1 = p1
+        x2, y2 = p2
+        dist = float(np.hypot(x2 - x1, y2 - y1))
+        if dist < 1e-3:
+            return
+        n = max(1, int(dist / (dash * 1.8)))
+        for i in range(n):
+            t0 = i / n
+            t1 = min(1.0, (i + 0.55) / n)
+            draw.line((x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0, x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1), fill=color, width=width)
+
+    # Panel 1: Track error vs lead (solid=median, dashed=p90)
+    px0, py0, pw, ph = 64, 96, 440, 350
+    draw.text((px0, 62), "Track error vs lead (solid=med, dashed=p90)", font=f_sub, fill=INK)
+    draw.rectangle((px0, py0, px0 + pw, py0 + ph), outline="#99a8ad", width=1)
+    ymax = 22.0
+    for yv in (0, 5, 10, 15, 20):
+        yy = py0 + ph - (yv / ymax) * ph
+        draw.line((px0, yy, px0 + pw, yy), fill="#e5ebec", width=1)
+        draw.text((px0 - 34, yy - 7), f"{yv}°", font=f_sm, fill=INK)
+    for L in leads:
+        xx = px0 + (L / 120.0) * pw
+        draw.line((xx, py0, xx, py0 + ph), fill="#eef2f3", width=1)
+        draw.text((xx - 12, py0 + ph + 8), f"{L}h", font=f_sm, fill=INK)
+    draw.text((px0 + pw // 2 - 48, py0 + ph + 28), "Lead time (hours)", font=f_lbl, fill=INK)
+
     for m in fc.METHODS:
         sub = [r for r in err_rows if r["method"] == m]
-        med = [r["median_err_deg"] for r in sub]
-        p90 = [r["p90_err_deg"] for r in sub]
-        ax.plot(leads, med, "-o", color=colors[m], lw=2.2, ms=5, label=f"{labels[m]} (med)")
-        ax.plot(leads, p90, "--", color=colors[m], lw=1.2, alpha=0.65)
-    ax.set_title("Track error vs lead (solid=med, dashed=p90)")
-    ax.set_xlabel("Lead time (hours)")
-    ax.set_ylabel("Great-circle error (deg)")
-    ax.set_xticks(leads)
-    ax.grid(True, alpha=0.25)
-    ax.legend(fontsize=7.5, loc="upper left")
+        med_pts = [(px0 + (r["lead_h"] / 120.0) * pw, py0 + ph - (r["median_err_deg"] / ymax) * ph) for r in sub]
+        p90_pts = [(px0 + (r["lead_h"] / 120.0) * pw, py0 + ph - (min(ymax, r["p90_err_deg"]) / ymax) * ph) for r in sub]
+        for a_p, b_p in zip(p90_pts, p90_pts[1:]):
+            draw_dashed(a_p, b_p, colors[m], width=2, dash=6)
+        draw.line(med_pts, fill=colors[m], width=3)
+        for xx, yy in med_pts:
+            draw.ellipse((xx - 4, yy - 4, xx + 4, yy + 4), fill=colors[m])
+    # Legend inside panel 1
+    ly = py0 + 10
+    for m in fc.METHODS:
+        draw.line((px0 + 12, ly + 7, px0 + 34, ly + 7), fill=colors[m], width=3)
+        draw.text((px0 + 40, ly), labels[m], font=f_sm, fill=INK)
+        ly += 19
 
-    # Panel 2: Empirical coverage of frozen years 0–2 cones on years 3–19
-    ax = axes[1]
+    # Panel 2: Cone coverage on held-out years 3–19
+    qx0, qy0, qw, qh = 590, 96, 440, 350
+    draw.text((qx0, 62), "Cone coverage on held-out years 3–19", font=f_sub, fill=INK)
+    draw.rectangle((qx0, qy0, qx0 + qw, qy0 + qh), outline="#99a8ad", width=1)
+    y0c, y1c = 55.0, 98.0
+    for yv in (60, 67, 75, 85, 90, 95):
+        yy = qy0 + qh - ((yv - y0c) / (y1c - y0c)) * qh
+        if yv in (67, 90):
+            draw_dashed((qx0, yy), (qx0 + qw, yy), (80, 90, 95), width=1, dash=6)
+        else:
+            draw.line((qx0, yy, qx0 + qw, yy), fill="#e5ebec", width=1)
+        draw.text((qx0 - 38, yy - 7), f"{yv}%", font=f_sm, fill=INK)
+    for L in leads:
+        xx = qx0 + (L / 120.0) * qw
+        draw.line((xx, qy0, xx, qy0 + qh), fill="#eef2f3", width=1)
+        draw.text((xx - 12, qy0 + qh + 8), f"{L}h", font=f_sm, fill=INK)
+    draw.text((qx0 + qw // 2 - 48, qy0 + qh + 28), "Lead time (hours)", font=f_lbl, fill=INK)
     for m in fc.METHODS:
         sub = [r for r in err_rows if r["method"] == m]
-        c67 = [r["cov67_pct"] for r in sub]
-        c90 = [r["cov90_pct"] for r in sub]
-        ax.plot(leads, c67, "-o", color=colors[m], lw=2.0, ms=4.5, label=f"{labels[m]} (67%)")
-        ax.plot(leads, c90, ":s", color=colors[m], lw=1.3, ms=3.5, alpha=0.75)
-    ax.axhline(67.0, color="#333333", ls="--", lw=1.0, alpha=0.7)
-    ax.axhline(90.0, color="#333333", ls=":", lw=1.0, alpha=0.7)
-    ax.set_title("Cone coverage on held-out years 3–19")
-    ax.set_xlabel("Lead time (hours)")
-    ax.set_ylabel("Actual inside cone (%)")
-    ax.set_xticks(leads)
-    ax.set_ylim(45, 100)
-    ax.grid(True, alpha=0.25)
-    ax.legend(fontsize=7.5, loc="lower left")
+        c67_pts = [(qx0 + (r["lead_h"] / 120.0) * qw, qy0 + qh - ((r["cov67_pct"] - y0c) / (y1c - y0c)) * qh) for r in sub]
+        c90_pts = [(qx0 + (r["lead_h"] / 120.0) * qw, qy0 + qh - ((r["cov90_pct"] - y0c) / (y1c - y0c)) * qh) for r in sub]
+        draw.line(c67_pts, fill=colors[m], width=3)
+        for a_p, b_p in zip(c90_pts, c90_pts[1:]):
+            draw_dashed(a_p, b_p, colors[m], width=2, dash=4)
+        for xx, yy in c67_pts:
+            draw.ellipse((xx - 3, yy - 3, xx + 3, yy + 3), fill=colors[m])
+    draw.text((qx0 + 12, qy0 + 10), "Dashed: 90% cone   Solid: 67% cone", font=f_sm, fill=INK)
 
-    # Panel 3: Deterministic r_outer colony alert skill (POD vs FAR vs CSI)
-    ax = axes[2]
-    det = [next(r for r in alert_rows if r["method"] == m and r["mode"] == "deterministic_r_outer") for m in fc.METHODS]
-    x = np.arange(len(fc.METHODS))
-    w = 0.26
-    ax.bar(x - w, [r["pod"] for r in det], width=w, color="#0f766e", label="POD (hit rate)")
-    ax.bar(x, [r["far"] for r in det], width=w, color="#dc2626", label="FAR (false alarm)")
-    ax.bar(x + w, [r["csi"] for r in det], width=w, color="#2563eb", label="CSI (threat score)")
-    ax.set_title("Colony alerts (deterministic r_outer)")
-    ax.set_xticks(x)
-    ax.set_xticklabels(["Const.\nvel.", "Persist.", "Extrap.\nsys.", "Seasonal\n(abl.)"], fontsize=8.5)
-    ax.set_ylabel("Score (0–1)")
-    ax.set_ylim(0, 1.0)
-    ax.grid(True, axis="y", alpha=0.25)
-    ax.legend(fontsize=8, loc="upper right")
+    # Panel 3: Deterministic r_outer colony alerts (POD / FAR / CSI)
+    rx0, ry0, rw, rh = 1116, 96, 460, 350
+    draw.text((rx0, 62), "Colony alerts (deterministic r_outer)", font=f_sub, fill=INK)
+    draw.rectangle((rx0, ry0, rx0 + rw, ry0 + rh), outline="#99a8ad", width=1)
+    for yv in (0.0, 0.25, 0.5, 0.75, 1.0):
+        yy = ry0 + rh - yv * rh
+        draw.line((rx0, yy, rx0 + rw, yy), fill="#e5ebec", width=1)
+        draw.text((rx0 - 38, yy - 7), f"{yv:.2f}", font=f_sm, fill=INK)
 
-    fig.suptitle("Stage 3D-1 · Five-day forecast skill (calibrated y0–2, evaluated y3–19)", fontsize=12.5, fontweight="bold")
-    fig.savefig(fc.DOC / "skill_by_lead.png", dpi=150)
-    plt.close(fig)
+    bar_cols = [("pod", (15, 118, 110), "POD (hit)"), ("far", (220, 38, 38), "FAR (false)"), ("csi", (37, 99, 235), "CSI (skill)")]
+    group_w = rw / len(fc.METHODS)
+    bw = 26
+    for i, m in enumerate(fc.METHODS):
+        r = next(row for row in alert_rows if row["method"] == m and row["mode"] == "deterministic_r_outer")
+        cx = rx0 + (i + 0.5) * group_w
+        for bi, (key, col, _lbl) in enumerate(bar_cols):
+            val = float(r[key])
+            bx0 = cx + (bi - 1.5) * (bw + 2)
+            by0 = ry0 + rh - val * rh
+            draw.rectangle((bx0, by0, bx0 + bw, ry0 + rh), fill=col)
+            draw.text((bx0 + 1, by0 - 15), f"{val:.2f}", font=f_sm, fill=INK)
+        draw.text((cx - 38, ry0 + rh + 10), labels[m], font=f_sm, fill=INK)
+    lx = rx0 + 16
+    for _, col, lbl in bar_cols:
+        draw.rectangle((lx, ry0 + rh + 38, lx + 14, ry0 + rh + 50), fill=col)
+        draw.text((lx + 20, ry0 + rh + 36), lbl, font=f_sm, fill=INK)
+        lx += 126
+
+    img.save(fc.DOC / "skill_by_lead.png")
 
 
 def _plot_example_issues(
@@ -516,19 +567,10 @@ def _plot_example_issues(
     extrap_issues: dict[tuple[str, int], list[dict[str, Any]]],
     r67_deg: dict[str, float],
 ) -> None:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import Circle
-
     env = b.environment()
     land = env.grid.land_frac
-    lon_c = env.grid.lon_centers
-    lat_c = env.grid.lat_centers
-
     eval_sids = sorted(sid for sid in actual_paths if EVAL_YEARS[0] <= meta[sid]["birth_year"] <= EVAL_YEARS[1] and len(actual_paths[sid]) >= 14)
 
-    # Programmatically pick 4 diverse representative storms from years 3–19.
     hit_sid = recurve_sid = short_sid = sharp_sid = None
     best_turn = -1.0
     for sid in eval_sids:
@@ -566,83 +608,80 @@ def _plot_example_issues(
         picks.append((f"Sharp turn ({best_turn:.0f}°) · {sharp_sid[:8]}", sharp_sid, None))
     picks = picks[:4]
 
-    fig, axes = plt.subplots(2, 2, figsize=(12.8, 9.2), constrained_layout=True)
-    cmap = plt.cm.viridis
+    pw, ph = 620, 420
+    pad_x, pad_y = 32, 46
+    W = 2 * pw + 3 * pad_x
+    H = 2 * ph + 2 * pad_y + 105
+    img = Image.new("RGB", (W, H), "white")
+    draw = ImageDraw.Draw(img)
+    draw.text((pad_x, 14), "Stage 3D-1 · Successive 12 h forecasts (extrapolate_systems, dotted=48/96 h R67 cone on first issue)", font=_font(21), fill=INK)
+    draw.text((pad_x, 44), "Black: actual track (square=birth)   Coloured: successive 12 h issues (older→newer: blue→teal→amber→red)   Star: colony", font=_font(14), fill=INK)
+    ramp = [(37, 99, 235), (15, 118, 110), (22, 163, 74), (202, 138, 4), (234, 88, 12), (220, 38, 38), (153, 27, 27)]
 
-    for ax, (title, sid, col_pt) in zip(axes.flat, picks):
+    for idx_p, (title, sid, col_pt) in enumerate(picks):
+        gx, gy = idx_p % 2, idx_p // 2
+        x0 = pad_x + gx * (pw + pad_x)
+        y0 = 86 + gy * (ph + pad_y)
+        draw.text((x0, y0 - 24), title, font=_font(17), fill=INK)
+
         p = actual_paths[sid]
-        # Unwrap longitudes around the storm's first fix to avoid dateline jumps.
         lon0 = p[0]["lon"]
         def unw(x: float) -> float:
             return lon0 + ((x - lon0 + 180.0) % 360.0 - 180.0)
 
-        ax_lons = [unw(r["lon"]) for r in p]
-        ax_lats = [r["lat"] for r in p]
-
         iss_keys = sorted(k for k in extrap_issues if k[0] == sid)
-        # Draw up to 7 evenly spaced issues for clarity.
         if len(iss_keys) > 7:
             sel = np.linspace(0, len(iss_keys) - 1, 7, dtype=int)
             iss_keys = [iss_keys[i] for i in sel]
 
-        all_x = list(ax_lons)
-        all_y = list(ax_lats)
+        all_x = [unw(r["lon"]) for r in p]
+        all_y = [r["lat"] for r in p]
         for k in iss_keys:
             for fr in extrap_issues[k]:
                 all_x.append(unw(fr["lon"]))
                 all_y.append(fr["lat"])
-
         xmin, xmax = min(all_x) - 4.0, max(all_x) + 4.0
         ymin, ymax = max(-70.0, min(all_y) - 4.0), min(70.0, max(all_y) + 4.0)
 
-        # Draw land mask in the bounding box (handling wraparound).
-        img_lons = np.linspace(xmin, xmax, 200)
-        img_lats = np.linspace(ymin, ymax, 140)
-        j_idx = ((img_lons + 180.0) % 360.0 / (360.0 / len(lon_c))).astype(int) % len(lon_c)
-        i_idx = np.clip(((img_lats + 90.0) / (180.0 / len(lat_c))).astype(int), 0, len(lat_c) - 1)
-        sub_land = land[np.ix_(i_idx, j_idx)]
-        ax.imshow(
-            sub_land, extent=[xmin, xmax, ymin, ymax], origin="lower",
-            cmap="Greys", alpha=0.22, vmin=0, vmax=1, aspect="auto", zorder=0,
-        )
+        # Render zoomed background map using existing maps_3c.panel logic.
+        plate = panel(land, [], (xmin, xmax, ymin, ymax), (pw, ph))
+        pd = ImageDraw.Draw(plate)
+        def to_px(lx: float, ly: float) -> tuple[float, float]:
+            return (lx - xmin) / (xmax - xmin) * pw, (ymax - ly) / (ymax - ymin) * ph
 
-        # Plot successive 12h forecast issues + R67 cone circle at 48h and 120h.
+        # Successive forecast issues
         for ii, k in enumerate(iss_keys):
             frows = extrap_issues[k]
-            c = cmap(ii / max(1, len(iss_keys) - 1))
-            fx = [unw(fr["lon"]) for fr in frows]
-            fy = [fr["lat"] for fr in frows]
-            age0 = int(frows[0]["age_h"])
-            ax.plot(fx, fy, "-", color=c, lw=1.6, alpha=0.85, label=f"Issue +{age0}h", zorder=2)
-            ax.plot(fx[0], fy[0], "o", color=c, ms=4, zorder=3)
-            # Show R67 circle on the first issue only at 48h & 96h to keep panels legible.
+            col = ramp[min(ii, len(ramp) - 1)]
+            pts = [to_px(unw(fr["lon"]), fr["lat"]) for fr in frows]
+            pd.line(pts, fill=col, width=2)
+            px, py = pts[0]
+            pd.ellipse((px - 3, py - 3, px + 3, py + 3), fill=col)
             if ii == 0:
                 for L in (48, 96):
                     fr_l = next((q for q in frows if int(q["lead_h"]) == L), None)
                     if fr_l is not None:
                         rad = r67_deg[str(L)]
-                        circ = Circle(
-                            (unw(fr_l["lon"]), fr_l["lat"]), rad,
-                            fill=False, edgecolor=c, ls=":", lw=1.3, alpha=0.85, zorder=2,
-                        )
-                        ax.add_patch(circ)
+                        cx, cy = to_px(unw(fr_l["lon"]), fr_l["lat"])
+                        rx = rad / (xmax - xmin) * pw
+                        ry = rad / (ymax - ymin) * ph
+                        for a_deg in range(0, 360, 14):
+                            a1, a2 = np.radians(a_deg), np.radians(a_deg + 8)
+                            pd.line((cx + rx * np.cos(a1), cy + ry * np.sin(a1), cx + rx * np.cos(a2), cy + ry * np.sin(a2)), fill=col, width=2)
 
-        ax.plot(ax_lons, ax_lats, "-k", lw=2.6, label="Actual track", zorder=4)
-        ax.plot(ax_lons[0], ax_lats[0], "sk", ms=6, zorder=5)
+        # Actual track
+        apts = [to_px(unw(r["lon"]), r["lat"]) for r in p]
+        pd.line(apts, fill=(20, 24, 28), width=4)
+        bx, by = apts[0]
+        pd.rectangle((bx - 5, by - 5, bx + 5, by + 5), fill=(20, 24, 28))
         if col_pt is not None:
-            ax.plot(unw(col_pt[0]), col_pt[1], "*", color="#dc2626", ms=12, zorder=6, label="Colony")
+            sx, sy = to_px(unw(col_pt[0]), col_pt[1])
+            pd.ellipse((sx - 7, sy - 7, sx + 7, sy + 7), fill=(220, 38, 38), outline="white", width=2)
+        pd.rectangle((0, 0, pw - 1, ph - 1), outline="#88989e", width=1)
+        img.paste(plate, (x0, y0))
+        draw.text((x0 + 4, y0 + ph + 4), f"{xmin:.0f}° to {xmax:.0f}°E,  {ymin:.0f}° to {ymax:.0f}°N", font=_font(12), fill=INK)
 
-        ax.set_xlim(xmin, xmax)
-        ax.set_ylim(ymin, ymax)
-        ax.set_title(title, fontsize=11)
-        ax.set_xlabel("Longitude (deg)")
-        ax.set_ylabel("Latitude (deg)")
-        ax.grid(True, alpha=0.25)
-        ax.legend(fontsize=7, loc="best", ncol=2)
-
-    fig.suptitle("Stage 3D-1 · Successive 12 h forecasts (extrapolate_systems, dotted=48/96 h R67 cone)", fontsize=12, fontweight="bold")
-    fig.savefig(fc.DOC / "example_issues.png", dpi=150)
-    plt.close(fig)
+    img.save(fc.DOC / "example_issues.png")
 
 
 def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
