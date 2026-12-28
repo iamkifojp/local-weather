@@ -10,27 +10,64 @@ Looking at the colony map alone, a player should be able to tell what kind of sk
 
 ## The clouds we show
 
-This list comes first. The shadows follow from it. Every kind already exists in the weather model (`Low`, `Mid`, `High`, `Heaped`, `Dark`, `Depth`), so nothing new is rolled.
+Revised 29 December 2026 at the owner's direction, to use the ten official types from [NOAA](https://www.noaa.gov/jetstream/clouds/ten-basic-clouds). The shadows follow from the list.
 
-Hours are daytime hours at the Beijing twin over three years (2,121 in all). They show what is common at one dry inland place, not everywhere. Open sky takes the other 1,449.
-
-| # | Cloud | What the player should think | Hours | Shadow on the ground | Strength |
+| Level | Official type | Suggested low-tech name | In the sky | On the ground | Look |
 |---|---|---|---|---|---|
-| 1 | **Small heaps** (fair-weather puffs) | A nice day with passing clouds | 18 | **Yes.** Separate patches with fairly crisp edges and sun between them | Medium |
-| 2 | **Growing towers** | A shower may be building | 5 | **Yes.** Fewer, larger and darker patches | Strong |
-| 3 | **Broken low cloud** (scraps before or after a front) | Mixed sky, clearing or closing in | 216 | **Yes.** Broad patches with soft edges, more gaps when there is less cloud | Light to medium |
-| 4 | **Grey layer** | Dull day | 30 | **No patches.** The whole map is evenly dull, with faint slow variation | Even, light |
-| 5 | **Dark bank** | Rain is likely soon | 44 | **Yes, as a sheet.** Broad dark areas join up until the map is covered | Strong |
-| 6 | **Full rain or snow cloud** | It is raining under a solid sky | 225 | **No patches.** Evenly dark, as now | Even, strong |
-| 7 | **Broken rain cloud** (sunshower) | Rain, with the sun getting through | 78 | **Yes.** Moving sunny gaps in a dark sheet | Strong, with bright gaps |
-| 8 | **Middle veil** | A front may be coming | 13 | **No patches.** Slightly paler light and softer object shadows | Even, faint |
-| 9 | **High streaks and veil** | Fair now, change possible | 43 | **None.** Real high ice cloud barely shades the ground | None |
-| 10 | **Typhoon cloud** | Serious storm | not at this place | **No patches.** Evenly very dark. Bands and the eye are 5C | Even, strongest |
-| 11 | **Any cloud at night** | | | **None.** The map must stay readable | None |
+| High | **Cirrus** | Mares' tails | Thin white threads | Normal sun | A |
+| High | **Cirrocumulus** | Mackerel sky | Fine white ripples | Normal sun | A |
+| High | **Cirrostratus** | Milky veil | Thin sheet, often a halo round the sun | Slightly paler. Things still cast shadows | A |
+| Middle | **Altocumulus** | Sheep clouds | Rows of small rounded clouds | Hazy, with faint mottling | B |
+| Middle | **Altostratus** | Watery sun | Grey sheet, sun as if through ground glass | Hazy overcast. Things cast no clear shadow | B |
+| Middle | **Nimbostratus** | Rain blanket | Thick dark layer that hides the sun, with steady rain or snow | Evenly dark | E |
+| Low | **Cumulus** | Heap clouds | Separate white mounds with flat bases | Distinct moving patches with sun between | C |
+| Low | **Stratocumulus** | Rolling grey cloud | Patches and rolls with darker parts | Broad, soft, patterned patches with thin gaps | D |
+| Low | **Stratus** | Low grey sheet | Even grey layer, sometimes drizzle | Evenly dull | E |
+| Low | **Cumulonimbus** | Thunderhead | Towering storm cloud with a dark base | Very dark, with a clear edge as it arrives and leaves | F |
 
-Kinds 1, 2, 3, 5 and 7 cast moving shadows. The others change only the light over the whole map. Kinds blend into each other as the weather changes, so a sky never jumps from one row to another.
+NOAA's page mentions shadows only for cirrostratus (things still cast them) and altostratus (they do not). The rest follow from its descriptions of thickness and shape. NOAA counts nimbostratus as a middle cloud and cumulonimbus as a low one, though both can reach higher.
 
-The table also shows that small heaps and towers are rare here, and broken low cloud is the common case. Broken low cloud must therefore look good, not only the textbook puffs.
+**Typhoons** are not an eleventh type. Their cloud is mostly thick rain cloud and uses look F without gaps. **At night** no shadows are drawn, so the map stays readable.
+
+### Can players tell them apart?
+
+Not all ten from the ground alone, and they should not have to. The map has **six looks**, and the HUD names the type.
+
+| Look | Clouds | What the player should notice |
+|---|---|---|
+| A · Clear light | Cirrus, cirrocumulus, cirrostratus | An ordinary sunny map |
+| B · Hazy | Altocumulus, altostratus | Pale light, weak or missing shadows |
+| C · Patches | Cumulus | Clear islands of shade drifting by |
+| D · Patterned | Stratocumulus | Mostly shade, with moving gaps of sun |
+| E · Dull | Stratus, nimbostratus | No sun anywhere. Nimbostratus is darker and brings rain or snow |
+| F · Storm | Cumulonimbus | A dark edge sweeps in, then deep gloom |
+
+A real thunderstorm cloud is far wider than a colony, so its shadow is not a shape on the map. Players see its edge arrive and leave. A little light still gets through.
+
+Several types can be up at once, such as cirrostratus above cumulus. The lowest thick layer decides the look, and looks blend as the weather changes.
+
+### What the weather model can tell apart today
+
+Trial rules, run over 2,121 daytime hours at the dry Beijing twin (three years). An hour can count for more than one type.
+
+| Type | Hours | Notes |
+|---|---|---|
+| Stratocumulus | 216 | The most common here, so look D matters most |
+| Cumulonimbus | 145 | **Too many.** This rule catches ordinary heavy showers and must be stricter |
+| Nimbostratus | 135 | Clear from steady rain or snow |
+| Altocumulus / altostratus | 96 / 34 | Split only by how much middle cloud there is |
+| Stratus | 74 | Split from stratocumulus only by how full the sky is |
+| Cirrostratus / cirrus | 53 / 41 | Split only by how much high cloud there is |
+| Cumulus | 46 | Half of them with a shower |
+| Cirrocumulus | 0 | **The model cannot tell it apart.** It needs one small extra rule, such as thin high cloud breaking up |
+
+4D-2 adds one shared rule that names the cloud types for each hour. The shadows use it now, and the HUD uses the same rule in 5A, so the two can never disagree.
+
+### Names in the HUD (5A)
+
+- The HUD can list all ten types. Official names are the default, for industrial colonies and later.
+- Neolithic and medieval colonies see the everyday names. The low-tech names above are suggestions for the owner to change.
+- Chinese and Japanese have their own official names and folk names. Those are translated in 6B, not copied from English.
 
 ## Phase gate · 29 December 2026
 
@@ -64,7 +101,7 @@ Read from RimWorld's decompiled drawing code and our own source. Nothing was lau
 1. **Moving.** Shadows drift with the region's wind. At true speed they would cross the map in a second or two of play, so it is slowed. Start at 0.4 cells a second for each m/s, between 0.5 and 5 cells a second at normal game speed. They pause with the game and never jump when the wind changes.
 2. **Coverage.** The share of ground in shadow follows the amount of low cloud. More cloud means wider patches and fewer gaps.
 3. **Brightness.** Sunny gaps are brighter than now and shaded ground is darker, but the average stays where `ShadeSky` puts it.
-4. **Before rain.** As a dark bank thickens, its patches join up and darken over the hours before rain that 4A already builds in.
+4. **Before rain.** As cloud thickens, its gaps close and the map darkens over the hours before rain that 4A already builds in.
 5. **Dawn, dusk and night.** Shadows fade out as the sun gets low.
 6. **Rain and snow.** They lean and move with the local wind, more in stronger wind. Rain leans at most 35°, or 50° in a typhoon. Snow drifts further than rain. In calm air both fall almost straight.
 7. **When the game takes over.** While 4C reports `Yielding`, shadows fade out and rain returns to the game's own look. While `Held`, shadows continue.
@@ -76,8 +113,8 @@ All numbers are starting points for the owner to judge by eye.
 
 | Step | Work | Done when |
 |---|---|---|
-| **4D-1** Shadow look | One cloud picture and the shadow sheet, with fixed test skies for rows 1–8. One windowed launch at a mountain-edge colony, saving a screenshot of each row and one short raw clip | The rock edge and indoor questions are answered. **The owner approves the look before 4D-2** |
-| **4D-2** Live weather | Pure rules from cloud to coverage, softness and strength. Smooth wind turning, typhoon wind direction, 4C authority | `Climate.Tests` passes with checks for the rules. Rain, snow, temperature and wind speed are unchanged from before |
+| **4D-1** Shadow look | One cloud picture and the shadow sheet, with fixed test skies for looks A–F. One windowed launch at a mountain-edge colony, saving a screenshot of each look and one short raw clip | The rock edge and indoor questions are answered. **The owner approves the look before 4D-2** |
+| **4D-2** Live weather | One shared rule that names the ten cloud types, then rules for coverage, softness and strength. Smooth wind turning, typhoon wind direction, 4C authority | `Climate.Tests` passes with checks for the rules. Rain, snow, temperature and wind speed are unchanged from before |
 | **4D-3** Rain and snow | Lean and speed from the local wind, for the colony on screen | Release builds have no warnings |
 | **4D-4** Check in the game | One windowed scenario on two colonies: a building sky, sunshower, front, night, forced weather and switching off | All marks below pass. The owner sees the raw clips |
 
@@ -87,7 +124,7 @@ If the copied fog material cannot darken the ground, or stops badly at rock, 4D-
 
 | Check | Pass mark |
 |---|---|
-| Telling skies apart | In screenshots without the HUD, rows 1, 3, 4, 5 and 7 can be told apart. The owner decides |
+| Telling skies apart | In screenshots without the HUD, the six looks can be told apart. The owner decides |
 | Average brightness | Shaded and sunny ground together stay within 3% of today's `ShadeSky` for the same hour |
 | Direction | Shadow drift within 5° of `WindFrom`. Rain and snow lean to the correct side for `LocalFrom` |
 | No jumps | At a change of hour, shadows move no more than in an ordinary frame, and lean changes by at most 1° a frame |
@@ -102,7 +139,7 @@ Testing stays within the project limits: `Climate.Tests` and the two launches ab
 
 ## Owner decisions
 
-1. **The cloud list and its shadows.** Approve the table, or change which kinds cast shadows and how strongly.
+1. **The cloud list and its shadows.** Approve the ten types, the six looks and the low-tech names, or change them.
 2. **Clouds on the world map.** The [27 December idea](../../IMPLEMENTATION_PLAN.md) was pencilled in for 4D. **Recommended: move it to 5D**, where the world map gets its storms and forecasts. It needs cloud for the whole planet, which has not been timed, and whether colonies may see distant cloud is still open. The alternative is a fifth step here, starting with a cost measurement.
 3. **Blowing dust.** The 4B plan left drifting dust to 4D. **Recommended: leave it out for now**, because the new weather has no dust yet.
 

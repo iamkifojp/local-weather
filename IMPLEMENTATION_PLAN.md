@@ -2621,6 +2621,6 @@ For the final version. The trial build stays as it is for T3.
 
 **4D planned / awaiting owner / 29 December 2026 / Claude Code**
 - Wrote the [4D plan](docs/atmosphere/4d-clouds-shadows.md). At the owner's direction it starts from a list of the clouds we show, then says which ones cast a shadow. Phase gate: nothing open.
-- Five kinds cast moving shadows. Rain and snow lean with the local wind. Found on the way: typhoons pass on no wind direction, so 4D-2 adds it.
+- Revised the same day to NOAA's ten cloud types. The map shows six looks, and one shared rule will name the types for both the shadows and the 5A HUD, with everyday names for low-tech colonies. Rain and snow lean with the local wind. Found on the way: typhoons pass on no wind direction, so 4D-2 adds it.
 - Owner decides: the cloud list, moving world map clouds to 5D, and leaving blowing dust out. The owner also approves the shadow look after 4D-1.
 - Plan only. No code, builds or launches. Local `main`, unpushed.
