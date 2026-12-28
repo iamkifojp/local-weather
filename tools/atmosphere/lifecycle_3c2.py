@@ -27,6 +27,8 @@ class Rules:
     tear: float = .008  # Loss per hour per 10 m/s of shear above 14 m/s.
     settle: float = 0.  # Loss per hour of wind above what the sea supports.
     top: float = 72.  # Wind supported at 32 °C, m/s.
+    turn: float = 0.  # Daily rate of becoming a mid-latitude storm over cool sea poleward of 25°.
+    north: float = 0.  # Wind a fully mid-latitude storm keeps over sea, m/s.
     spread: float = 1.  # Widens the difference between storms around the average.
 
 
@@ -80,11 +82,14 @@ def step(state, dry_h, e, lat, vigour, rules, dt=6):
                      rules.warm*clip((sst-rules.cool)/(26-rules.cool), 0, 1) if rules.sea else 0.)
         target = ((1+(vigour-1)*rules.spread)*potential*(.45+.55*clip((q-.15)/.70, 0, 1)**.7) /
                   (1+(max(0., shear-6)*k/rules.width)**2))
+        target = max(target, rules.north*phase)
         if target > v:
             nxt = v+(target-v)*(1-exp(-dt/rules.grow))*(1-land)
         else:
             loss["cold"] = rules.settle+rules.cold*max(0., 26-sst)*(relief if rules.post or sst < 26 else 1.)
             loss["shear"] = rules.tear*max(0., (shear-14)/10)*(.5+dry if rules.vent else 1.)*(relief if rules.post else 1.)
+            if rules.north:
+                loss["shear"] *= 1-phase
             loss["dry"] = .010*max(0., .55-q) if rules.vent else .006*max(0., .40-q)
             floor = target if rules.sea else 0.
             loss = {n: r*dt*(1-land) for n, r in loss.items()}
@@ -103,6 +108,8 @@ def step(state, dry_h, e, lat, vigour, rules, dt=6):
     if rules.post:
         push = (.5*clip((shear-12)/15, 0, 1)*clip((abs(lat)-18)/10, 0, 1)*moist(q)
                 if not isfinite(sst) or sst < 26 else 0.)
+        if wet and sst < 26:
+            push += rules.turn*clip((26-sst)/6, 0, 1)*clip((abs(lat)-25)/10, 0, 1)
         phase = clip(old.front_phase+dt/24*push, 0, 1)
     else:
         phase = old.front_phase

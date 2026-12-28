@@ -12,7 +12,7 @@ class Fit(unittest.TestCase):
     def test_array_step_equals_rules(self):
         rng = random.Random(2)
         for n in range(3000):
-            r = c.LOW+(c.HIGH-c.LOW)*np.array([rng.random() for _ in c.LOW]) if n % 2 else c.vector(f.FULL)
+            r = np.r_[c.LOW+(c.HIGH-c.LOW)*np.array([rng.random() for _ in c.LOW]), rng.uniform(0, 2), rng.uniform(5, 35)] if n % 2 else c.vector(f.FULL)
             sst, q, shear = rng.choice([float("nan"), rng.uniform(12, 32)]), rng.uniform(.05, 1), rng.uniform(0, 45)
             land, lat, vig = rng.choice([0., 1., rng.random()]), rng.uniform(0, 45), rng.uniform(.82, 1.18)
             v, phase, dry = rng.uniform(5, 65), rng.random(), rng.uniform(0, 60)
@@ -23,7 +23,7 @@ class Fit(unittest.TestCase):
                 self.assertAlmostEqual(x, float(y), places=9)
 
     def test_chosen_rules_die_over_land(self):
-        rules = c.rules([c.CHOSEN[k] for k in c.NAMES])
+        rules = c.rules([c.CHOSEN_NORTH[k] for k in c.NAMES+c.NORTH])
         for q, limit in ((.2, 5), (.9, 12)):
             for v in (12., 30., 45., 60., 75.):
                 steps = limit+(v > 60)  # The registered limits cover storms up to 60 m/s.

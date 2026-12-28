@@ -9,14 +9,18 @@ import sys
 import numpy as np
 
 from . import calendar_3a2 as cal, calibrate_3e as c, lifecycle_3c2 as f, run_3a as a, run_3c as old, tracks_3a2 as t
+from . import climate_3e
 from .bench_3e import OUT, Climate
 from .maps_3c import basin
 from .run_3c2 import earth_clock
 from .score_3c2 import falls
 from .trades_3a2 import OWN, Trade
 
-JOBS = (("model", "3C-2"), ("model", "chosen"), ("era5", "3C-2"), ("era5", "chosen"))
-RULES = {"3C-2": f.FULL, "chosen": c.rules([c.CHOSEN[k] for k in c.NAMES], "chosen")}
+FIRST = (("model", "3C-2"), ("model", "chosen"), ("era5", "3C-2"), ("era5", "chosen"))
+SECOND = (("model", "north"), ("sea", "north"), ("sea+upper", "north"), ("era5", "north"))
+JOBS = SECOND if "second" in sys.argv else FIRST
+RULES = {"3C-2": f.FULL, "chosen": c.rules([c.CHOSEN[k] for k in c.NAMES], "chosen"),
+         "north": c.rules([c.CHOSEN_NORTH[k] for k in c.NAMES+c.NORTH], "north")}
 
 
 class RealWinds:
@@ -33,6 +37,8 @@ class RealWinds:
 
 
 def environment(kind):
+    if kind.startswith("sea"):
+        return climate_3e.environment("all", level=True, upper=kind == "sea+upper")
     env = old.earth_environment()
     if kind == "era5":
         climate, sea = Climate(), env.sea_2c_at
@@ -98,20 +104,22 @@ def score():
             d = [np.degrees(a.displacement(x[h//6]["lon"], x[h//6]["lat"], o["lon"], o["lat"])[0]) for k, x in p.items() if len(x) > h//6
                  for o in truth[k] if o["tick"]-truth[k][0]["tick"] == h*t.HOUR]
             row[f"error{h}"] = float(np.median(d))
+        for lat in (40, 45, 50):
+            row[f"past{lat}"] = 100*np.mean([any(abs(q["lat"]) >= lat for q in x) for x in p.values()])
         for area in ("NW Pacific", "NE Pacific", "N Atlantic", "N Indian", "SW Indian", "Australia", "SW Pacific", "Other"):
             row["past30 "+area] = 100*np.mean([reach(x) for k, x in p.items() if areas[k] == area])
         rows.append({k: v if isinstance(v, str) else round(float(v), 1) for k, v in row.items()})
         print(rows[-1])
         print("   zonal, poleward m/s by latitude", motion(p.values()))
     c.DOC.mkdir(parents=True, exist_ok=True)
-    with (c.DOC/"free.csv").open("w") as g:
+    with (c.DOC/("free-second.csv" if JOBS is SECOND else "free.csv")).open("w") as g:
         w = csv.DictWriter(g, rows[0], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] != ["score"]:
+    if "score" not in sys.argv:
         with ProcessPoolExecutor(4) as pool:
             list(pool.map(job, JOBS))
     score()

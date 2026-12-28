@@ -20,9 +20,11 @@ from .run_3c2 import OWN
 DOC = Path("docs/atmosphere/3e")
 NAMES = ("warm", "cool", "width", "grow", "cold", "tear", "settle", "top", "spread")
 LOW = np.array([20, 16, 8, 24, .0005, .002, 0, 60, 1])
+NORTH = ("turn", "north")
 CHOSEN = dict(warm=20.76, cool=22.19, width=13.12, grow=114.7, cold=.0019, tear=.0194, settle=.0127, top=125.8, spread=3.839)
+CHOSEN_NORTH = dict(CHOSEN, turn=3., north=30.)
 HIGH = np.array([60, 24, 40, 120, .010, .030, .04, 130, 4])
-LATS, WINDS = ((8, 20), (20, 30), (30, 40)), ((10, 25), (25, 40), (40, 90))
+LATS, WINDS = ((8, 20), (20, 30), (30, 40), (40, 60)), ((10, 25), (25, 40), (40, 90))
 CHECK = (48, 120, 240)
 
 
@@ -52,15 +54,17 @@ class Bench:
 def step(v, phase, dry_h, lat, land, sst, q, shear, vig, r, dt=6):
     """Array form of lifecycle_3c2.step for full rules without fronts."""
     clip = np.clip
-    warm, cool, width, grow, cold, tear, settle, top, spread = r
+    warm, cool, width, grow, cold, tear, settle, top, spread, turn, north = (*r, 0, 0)[:11]
     wet = (land < 1) & np.isfinite(sst)
     T = np.where(np.isfinite(sst), sst, 20.)
     dry, moist = clip((.7-q)/.45, 0, 1), clip((q-.28)/.30, 0, 1)
     relief = 1-.65*phase*moist
     potential = np.where(T >= 26, warm+(top-warm)*clip((T-26)/6, 0, 1), warm*clip((T-cool)/(26-cool), 0, 1))
     target = (1+(vig-1)*spread)*potential*(.45+.55*clip((q-.15)/.7, 0, 1)**.7)/(1+(np.maximum(0, shear-6)*(.7+.6*dry)/width)**2)
+    target = np.maximum(target, north*phase)
+    calm = 1-phase if north else 1
     up = v+(target-v)*(1-np.exp(-dt/grow))*(1-land)
-    loss = (settle+cold*np.maximum(0, 26-T)*relief+tear*np.maximum(0, (shear-14)/10)*(.5+dry)*relief +
+    loss = (settle+cold*np.maximum(0, 26-T)*relief+tear*np.maximum(0, (shear-14)/10)*(.5+dry)*relief*calm +
             .010*np.maximum(0, .55-q))*dt*(1-land)
     nxt = np.where(wet, np.where(target > v, up, target+(v-target)*np.exp(-loss)), v)
     base = 13*moist*np.exp(-dry_h/48)
@@ -69,6 +73,7 @@ def step(v, phase, dry_h, lat, land, sst, q, shear, vig, r, dt=6):
     chill = np.where(np.isfinite(sst), np.maximum(0, (24-T)/6), 0)
     p = clip(phase+dt/24*(.4*chill-.15), 0, 1)
     push = np.where(~np.isfinite(sst) | (T < 26), .5*clip((shear-12)/15, 0, 1)*clip((lat-18)/10, 0, 1)*moist, 0)
+    push = push+np.where(wet & (T < 26), turn*clip((26-T)/6, 0, 1)*clip((lat-25)/10, 0, 1), 0)
     return nxt, clip(p+dt/24*push, 0, 1), np.maximum(0, dry_h+dt*land-.5*dt*(1-land))
 
 
@@ -106,6 +111,8 @@ def measure(b, r):
     out = dict(n=len(past), past30=100*past.mean(), past30_obs=100*(b.north >= 30).mean())
     for h in CHECK:
         out[f"alive{h}"], out[f"alive{h}_obs"] = 100*(end >= h//6).mean(), 100*(b.last >= h//6).mean()
+    for a in (40, 45, 50):
+        out[f"past{a}"], out[f"past{a}_obs"] = 100*(np.where(wind > 0, b.lat, 0) >= a).any(0).mean(), 100*(b.north >= a).mean()
     top, seen = wind.max(0), np.nanmax(np.where(b.on, b.obs, np.nan), 0)
     for name, pct in (("median", 50), ("p90", 90)):
         out["peak_"+name], out[f"peak_{name}_obs"] = float(np.percentile(top, pct)), float(np.percentile(seen, pct))
@@ -146,7 +153,7 @@ def vector(rules):
 
 
 def rules(r, name="earth"):
-    return replace(f.FULL, name=name, **dict(zip(NAMES, map(float, r))))
+    return replace(f.FULL, name=name, **dict(zip(NAMES+NORTH, map(float, r))))
 
 
 def show(title, m):
@@ -172,6 +179,8 @@ def main():
 
     if sys.argv[1] == "test":
         test()
+    if sys.argv[1] == "north":
+        north()
 
 
 def test():
@@ -188,6 +197,27 @@ def test():
     marks += [("24 h change error at most 2.5 m/s and below 3C-2", m["bin_mae"], m["bin_mae"] <= 2.5 and m["bin_mae"] < base["bin_mae"])]
     DOC.mkdir(parents=True, exist_ok=True)
     with (DOC/"strength-marks.csv").open("w") as g:
+        w = csv.writer(g, lineterminator="\n")
+        w.writerow(("mark", "value", "passed"))
+        for k, v, ok in marks:
+            w.writerow((k, round(float(v), 3), bool(ok)))
+            print("PASS" if ok else "MISS", k, round(float(v), 2))
+
+
+
+def north():
+    odd = Bench([1])
+    m = measure(odd, np.array([CHOSEN_NORTH[k] for k in NAMES+NORTH]))
+    before = measure(odd, np.array([CHOSEN[k] for k in NAMES]))
+    show("step 1 rules, held-back years", before)
+    show("with mid-latitude change, held-back years", m)
+    gap = lambda k: m[k]-m[k+"_obs"]
+    marks = [(f"past {a} within 2 points", gap(f"past{a}"), abs(gap(f"past{a}")) <= 2) for a in (40, 45, 50)]
+    marks += [(f"24 h change at 40-60, {w} m/s, within 3 m/s", p-o, abs(p-o) <= 3) for a, w, n, o, p in m["bins"] if a == "40-60" and n >= 30]
+    marks += [("past 30 within 5 points", gap("past30"), abs(gap("past30")) <= 5)]
+    marks += [(f"alive at {h} h within 5 points", gap(f"alive{h}"), abs(gap(f"alive{h}")) <= 5) for h in CHECK]
+    marks += [(f"peak {k} within 15%", m["peak_"+k]/m[f"peak_{k}_obs"], abs(m["peak_"+k]/m[f"peak_{k}_obs"]-1) <= .15) for k in ("median", "p90")]
+    with (DOC/"north-marks.csv").open("w") as g:
         w = csv.writer(g, lineterminator="\n")
         w.writerow(("mark", "value", "passed"))
         for k, v, ok in marks:

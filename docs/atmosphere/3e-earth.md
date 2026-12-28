@@ -92,3 +92,32 @@ These choose their own paths from the observed births, with trails. [Rows](3e/fr
 ### Recommendation
 
 Accept the new strength rules. Do step 3 before step 2, because our Earth model's tropics cause a larger error than steering. That means correcting its tropical sea temperature and shear, which would reopen frozen parts for typhoons only and needs the owner's approval. Generated worlds use the same climate code, so they may share these errors. That has not been tested.
+
+## Steps 1b and 3 · Registered 28 December 2026
+
+**Owner decision.** Step 1 is accepted. Correct the tropical sea and wind shear against real data for typhoons, then report how much the wind model changes. The owner also saw that our storms stop near 45° while a few real ones pass 60°. The mod's Earth data matters less, since every planet will later pass through a value checker.
+
+**What was found first.**
+
+- The mod's Earth gives open sea at 25–40° a median of about 9 °C in winter and 28 °C in summer. Its tropical sea is 22.7 °C against 27.1 °C real.
+- **Two faults are ours.** The ocean layer cools the whole tropical belt by about 1.4 °C, where it should only move heat along it. With real temperatures the unchanged wind model has *more* shear at low-latitude storm positions, 11.4 m/s against 4.4 real (7.6 with the mod's temperatures). The mod's cold tropics had hidden this.
+- **The 45° cutoff is ours.** Past 40° our storms lose 14 m/s a day against 4 observed. The change into a mid-latitude storm almost never starts.
+
+**Changes, for typhoons only.** Everyday sea temperature and wind stay as frozen.
+
+| Change | Rule | Fitted on |
+|---|---|---|
+| Real temperatures | ERA5 sea and air replace the mod's Earth input | none |
+| Level sea | Remove the belt average from the ocean layer | none |
+| Upper wind | Over sea from 25 to 29.5 °C, push the 250 hPa wind west by up to 5 m/s and remove up to 15% of shear | Northern ocean cells |
+| Mid-latitude change | `turn 3` per day over cool sea poleward of 25°, keeping up to `north 30` m/s | Even years |
+
+The nine accepted strength numbers do not change. Southern cells were seen while choosing the upper wind form, so they are only a partial check: their error falls slightly.
+
+**Marks on odd years, observed tracks:** past 40, 45 and 50° within 2 points; 24 h wind change at 40–60° within 3 m/s in each class with 30 or more cases; past 30°, survival and peaks keep their step 1 limits; land cutoffs hold. Free-moving storms are reported with each change added in turn. A miss stops for the owner.
+
+```sh
+python3 -B -m tools.atmosphere.winds_3e
+python3 -B -m tools.atmosphere.calibrate_3e north
+python3 -B -m tools.atmosphere.run_3e second
+```
