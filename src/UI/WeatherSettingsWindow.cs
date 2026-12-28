@@ -43,6 +43,9 @@ internal sealed class WeatherSettingsWindow
         Widgets.BeginScrollView(viewport, ref scroll, content);
         listing.Begin(content);
 
+        // Kept apart from presets and resets.
+        Option("LocalWeather_NewWeather", ref settings.NewWeather);
+        listing.GapLine();
         Toggle("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
         Toggle("LocalWeather_CoastalFog", ref settings.CoastalFog);
         Toggle("LocalWeather_DailyTemperature", ref settings.DailyTemperature);

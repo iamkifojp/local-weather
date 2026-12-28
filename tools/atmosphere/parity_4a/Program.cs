@@ -471,6 +471,49 @@ void Generated(string world)
     Console.WriteLine($"{(ok ? "ok  " : "MISS")} {world} usable storms, {found.Length / 20.0:f1} a year, strongest {found.Select(s => s.Path.Max(f => f.WindMs)).DefaultIfEmpty().Max():f0} m/s");
 }
 
+// What a live colony should see in the game. `reference` writes the hours the windowed test compares with. `sensitivity`
+// measures how far the world file's rounding alone moves them.
+static AtmospherePlace Rounded(double[] p) => new(p[0], p[1], Math.Round(p[2]), Half(p[3]), Half(p[4]), Math.Round(p[5]), Half(p[6]), Half(p[7]), Half(p[8]));
+static double Half(double v) => (double)(Half)(float)v;
+static AtmosphereTiles Saved(AtmosphereTiles t, Random? noise)
+{
+    double[] Near(double[] a) => a.Select(v => Half(v + (noise == null ? 0 : (noise.NextDouble() - .5) * .01))).ToArray();
+    return t with { WinterC = Near(t.WinterC), SummerC = Near(t.SummerC) };
+}
+static string Line(int hour, WeatherMoment m) => string.Join('\t', new object[] { hour, m.Falling, m.Mm, m.AnomalyC, m.WindMs, m.Shade }
+    .Select(v => v is float f ? f.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : v.ToString()));
+
+void Colony(string mode)
+{
+    const string world = "11-dev-earth30";
+    var x = Load($"{folder}/{world}.bin");
+    AtmosphereTiles tiles = Tiles(x);
+    int seed = (int)Load($"{folder}/systems-{world}.bin")["seed"][0];
+    var sites = Directory.GetFiles(folder, $"site-{world}-*.bin").Order(StringComparer.Ordinal)
+        .Select(f => (Name: Path.GetFileNameWithoutExtension(f)[(6 + world.Length)..], Place: Rounded(Load(f)["place"]))).ToArray();
+    WeatherMoment[][] All(AtmosphereWorld w) => [.. sites.Select(s => w.Year(s.Place, w.Expected(s.Place), 0))];
+    WeatherMoment[][] plain = All(new AtmosphereWorld(Saved(tiles, null), seed));
+    for (int i = 0; i < sites.Length; i++)
+    {
+        int tile = Enumerable.Range(0, tiles.LongitudeDeg.Length).First(t => Math.Abs(tiles.LongitudeDeg[t] - sites[i].Place.LongitudeDeg) + Math.Abs(tiles.LatitudeDeg[t] - sites[i].Place.LatitudeDeg) < 1e-3);
+        Console.WriteLine($"{sites[i].Name,-24} tile {tile} rain {plain[i].Sum(m => m.Mm):f0} mm, wet {plain[i].Count(m => m.Falling != FallingKind.None)} h, strongest wind {plain[i].Max(m => m.WindMs):f0} m/s, lon {sites[i].Place.LongitudeDeg:f1} lat {sites[i].Place.LatitudeDeg:f1}");
+        if (mode == "reference" && args[2..].Contains(sites[i].Name))
+        {
+            Directory.CreateDirectory("Mod/Pickle/Live");
+            File.WriteAllLines($"Mod/Pickle/Live/{tile}.tsv", plain[i].Select((m, h) => Line(h, m)));
+        }
+    }
+    for (int n = 1; mode == "sensitivity" && n <= 6; n++)
+    {
+        WeatherMoment[][] other = All(new AtmosphereWorld(Saved(tiles, new Random(n)), seed));
+        for (int i = 0; i < sites.Length; i++)
+        {
+            var pairs = plain[i].Zip(other[i]).ToArray();
+            Console.WriteLine($"  {n} {sites[i].Name,-24} same falling {pairs.Count(p => p.First.Falling == p.Second.Falling)}/1440, worst temperature {pairs.Max(p => Math.Abs(p.First.AnomalyC - p.Second.AnomalyC)):f3} C, rain {pairs.Max(p => Math.Abs(p.First.Mm - p.Second.Mm)):f3} mm, wind {pairs.Max(p => Math.Abs(p.First.WindMs - p.Second.WindMs)):f3} m/s, shade {pairs.Max(p => Math.Abs(p.First.Shade - p.Second.Shade)):f3}");
+        }
+    }
+}
+
 static void Time(string what, Action work)
 {
     var times = new List<double>();
@@ -492,6 +535,11 @@ if (args.Contains("cold"))
     cold = Stopwatch.GetTimestamp();
     _ = new AtmosphereWinds(Given(x));
     Console.WriteLine($"time {args[^1]} winds in a new process {Stopwatch.GetElapsedTime(cold).TotalMilliseconds:f0} ms");
+    return 0;
+}
+if (args.Contains("colony"))
+{
+    Colony(args[1]);
     return 0;
 }
 if (args.Contains("everyday"))

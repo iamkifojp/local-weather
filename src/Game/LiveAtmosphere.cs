@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
+using System.Threading.Tasks;
+using RimWorld.Planet;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>
+/// The new weather in a running game. The planet is worked out on the loading screen when the player has ticked the box,
+/// and each colony keeps its current year by the hour. Nothing is saved. Without it, or if anything is missing, 1.1 applies.
+/// </summary>
+internal static class LiveAtmosphere
+{
+    // Days into the year when the next one is worked out in the background.
+    private const int PrepareDay = 45;
+    private const int TicksPerDay = 24 * WeatherSource.TicksPerHour;
+
+    /// <summary>A colony's known years. Reading is safe on any thread while the next year is being made.</summary>
+    private sealed class Colony(AtmosphereWorld atmosphere, PlanetTile tile, AtmospherePlace place) : WeatherSource
+    {
+        private const int YearHours = AtmosphereSystems.YearHours;
+
+        private volatile Tuple<int, WeatherMoment[]>[] years = [];
+        private double? expected;
+        private Task? work;
+
+        internal readonly PlanetTile Tile = tile;
+
+        protected override bool Has(long hour) => Find(hour) != null;
+
+        protected override WeatherMoment Get(long hour) =>
+            Find(hour) is { } year ? year[(int)(hour - Math.DivRem(hour, YearHours).Quotient * YearHours)]
+                : throw new InvalidOperationException($"Hour {hour} is not ready.");
+
+        private WeatherMoment[]? Find(long hour)
+        {
+            if (hour < 0)
+                return null;
+            foreach (var (year, hours) in years)
+                if (year == hour / YearHours)
+                    return hours;
+            return null;
+        }
+
+        internal void Make(int year)
+        {
+            double usual = expected ??= atmosphere.Expected(place);
+            var made = Tuple.Create(year, atmosphere.Year(place, usual, year));
+            // The year before stays until the one after is ready.
+            years = [.. Array.FindAll(years, y => Math.Abs(y.Item1 - year) == 1), made];
+        }
+
+        /// <summary>Main thread. Starts whatever will be needed soon, never two at once.</summary>
+        internal void Prepare(long tick)
+        {
+            if (work is { IsCompleted: false })
+                return;
+            if (work is { IsFaulted: true })
+                throw new InvalidOperationException("A year of weather could not be worked out.", work.Exception);
+            work = null;
+            if (tick < 0)
+                return;
+            int year = (int)(tick / TicksPerDay / 60), day = (int)(tick / TicksPerDay % 60);
+            if (!Covers(tick))
+                work = Task.Run(() => Make(year));
+            else if (day >= PrepareDay && !Covers(tick + (60L - PrepareDay) * TicksPerDay))
+                work = Task.Run(() => Make(year + 1));
+        }
+    }
+
+    private static System.WeakReference<World>? owner;
+    private static AtmosphereWorld? atmosphere;
+    private static Colony[] colonies = [];
+    // Counts starts, so a result that arrives after a newer start or a stop is thrown away.
+    private static int run;
+    private static bool working;
+
+    /// <summary>What the last preparation took, for tests and the log.</summary>
+    internal static (double CopyMs, double WorkMs) Took { get; private set; }
+
+    internal static bool Wanted => LocalWeatherMod.Settings is { NewWeather: true, IsApiOnly: false };
+
+    /// <summary>True while the new weather runs on the current world.</summary>
+    internal static bool Active
+    {
+        get
+        {
+            if (atmosphere == null)
+                return false;
+            if (owner != null && owner.TryGetTarget(out var world) && ReferenceEquals(world, Find.World))
+                return true;
+            if (UnityData.IsInMainThread)
+                Stop();
+            return false;
+        }
+    }
+
+    internal static bool Controls(PlanetTile tile, long tick, [NotNullWhen(true)] out WeatherSource? source)
+    {
+        source = null;
+        Colony[] all = colonies;
+        for (int i = 0; i < all.Length; i++)
+            if (all[i].Tile == tile && all[i].Covers(tick) && Active)
+            {
+                source = all[i];
+                return true;
+            }
+        return false;
+    }
+
+    internal static bool Fits(Map? map) => map is { Disposed: false, IsPocketMap: false } && map.Tile.Valid &&
+        TileClimateReader.TryGetRootSurface(map.Tile, out _, out _);
+
+    /// <summary>Called from each map's weather clock. Adds new colonies, drops lost ones and gets the next year ready.</summary>
+    internal static void Prepare(Map map)
+    {
+        if (!Active)
+            return;
+        try
+        {
+            foreach (Colony known in colonies)
+                if (known.Tile == map.Tile)
+                {
+                    known.Prepare(GenTicks.TicksAbs);
+                    return;
+                }
+            if (!Fits(map))
+                return;
+            if (!PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
+                throw new InvalidOperationException($"Tile {map.Tile} has no complete climate.");
+            Colony colony = new(atmosphere!, map.Tile, place);
+            colonies = [.. Array.FindAll(colonies, c => Find.Maps.Exists(m => m.Tile == c.Tile)), colony];
+            colony.Prepare(GenTicks.TicksAbs);
+        }
+        catch (Exception exception)
+        {
+            Fail(exception);
+        }
+    }
+
+    /// <summary>A game was started or loaded. The world is read once the loading steps before this one are over.</summary>
+    internal static void GameReady()
+    {
+        Stop();
+        if (Wanted)
+            LongEventHandler.ExecuteWhenFinished(Start);
+    }
+
+    /// <summary>The settings window was closed.</summary>
+    internal static void SettingsChanged()
+    {
+        if (!Wanted)
+            Stop();
+        else if (Current.ProgramState == ProgramState.Playing && !Active && !working)
+            Start();
+    }
+
+    private static void Start()
+    {
+        Stop();
+        if (!Wanted || Current.ProgramState != ProgramState.Playing || Find.World is not { } world)
+            return;
+        long start = Stopwatch.GetTimestamp();
+        List<Colony> found = [];
+        List<(PlanetTile Tile, AtmospherePlace Place)> places = [];
+        if (!PlanetsmithWorldTiles.TryCopy(out var tiles, out string why))
+        {
+            Log.Warning($"[Local Weather] The new weather cannot run here: {why}. The 1.1 weather applies.");
+            return;
+        }
+        foreach (Map map in Find.Maps)
+            if (Fits(map) && !places.Exists(p => p.Tile == map.Tile) && PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
+                places.Add((map.Tile, place));
+        int seed = world.info.Seed, year = Math.Max(0, GenTicks.TicksAbs / TicksPerDay / 60), mine = ++run;
+        double copied = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        AtmosphereWorld? made = null;
+        working = true;
+        LongEventHandler.QueueLongEvent(() =>
+        {
+            long from = Stopwatch.GetTimestamp();
+            var calculated = new AtmosphereWorld(tiles, seed);
+            foreach (var (tile, place) in places)
+            {
+                Colony colony = new(calculated, tile, place);
+                colony.Make(year);
+                found.Add(colony);
+            }
+            Took = (copied, Stopwatch.GetElapsedTime(from).TotalMilliseconds);
+            made = calculated;
+        }, "LocalWeather_PreparingWeather", true, exception =>
+        {
+            working = false;
+            Fail(exception);
+        }, callback: () =>
+        {
+            working = false;
+            if (made == null || mine != run || !Wanted || !ReferenceEquals(world, Find.World))
+                return;
+            try
+            {
+                AtmosphereTrial.Disable();
+                AtmospherePatches.Install();
+                (owner, colonies, atmosphere) = (new(world), [.. found], made);
+                Log.Message($"[Local Weather] New weather ready for {found.Count} map(s). Read the world in {Took.CopyMs:F0} ms, worked out the weather in {Took.WorkMs:F0} ms.");
+            }
+            catch (Exception exception)
+            {
+                Fail(exception);
+            }
+        });
+    }
+
+    internal static void Stop()
+    {
+        run++;
+        working = false;
+        bool was = atmosphere != null;
+        (owner, colonies, atmosphere) = (null, [], null);
+        if (was)
+            AtmospherePatches.Remove();
+    }
+
+    internal static void Fail(Exception exception)
+    {
+        Stop();
+        Log.Warning($"[Local Weather] The new weather stopped. The 1.1 weather applies. {exception}");
+    }
+}

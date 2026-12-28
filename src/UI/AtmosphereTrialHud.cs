@@ -24,7 +24,7 @@ internal static class AtmosphereTrialHud
 
     internal static void Draw(Map map, TrialReplay replay)
     {
-        TrialMoment now = replay.At(GenTicks.TicksAbs);
+        WeatherMoment now = replay.At(GenTicks.TicksAbs);
         TrialText text = Words(map, replay.TextOf(now));
         // The colonist bar owns the top edge, so the panel starts below it.
         Vector2 at = place ?? new Vector2((Verse.UI.screenWidth - Width) / 2f, 112f);
@@ -113,7 +113,7 @@ internal static class AtmosphereTrialHud
             grabbed = null;
     }
 
-    private static void DrawSky(Rect rect, in TrialMoment now, bool falling)
+    private static void DrawSky(Rect rect, in WeatherMoment now, bool falling)
     {
         float day = Mathf.Clamp01((now.Sun + .08f) / .30f);
         Color open = Color.Lerp(NightSky, DaySky, day);
@@ -176,9 +176,9 @@ internal static class AtmosphereTrialHud
                     Puff(x - half * .75f, y + tall * .3f, half * .7f, tall * .65f, tone, show);
                 }
             }
-            if (falling && now.Phase != TrialPhase.None)
+            if (falling && now.Falling != FallingKind.None)
             {
-                bool snow = now.Phase == TrialPhase.Snow;
+                bool snow = now.Falling == FallingKind.Snow;
                 int drops = now.Mm < 1f ? 10 : now.Mm < 6f ? 22 : 40;
                 for (int i = 0; i < drops; i++)
                 {

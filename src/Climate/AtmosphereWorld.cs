@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>
+/// One planet's new weather: its winds, moving highs and lows, and typhoons. Uses no game objects. Safe on any thread.
+/// The same planet, place and year always give the same weather, whatever was asked first.
+/// </summary>
+internal sealed class AtmosphereWorld
+{
+    // A typhoon's faint outer rain counts towards the year's total but is not worth a rainy sky.
+    private const double LeastStormMm = .5;
+
+    private static readonly string[] Signs =
+        ["rain", "dark_bank", "towers", "veil", "streaks", "clearing", "wind_turn", "puffs", "mist", "grey", "clear"];
+
+    private readonly AtmosphereSystems systems;
+    private readonly AtmosphereStorms storms;
+
+    internal int Seed { get; }
+
+    internal AtmosphereWorld(AtmosphereTiles tiles, int seed)
+    {
+        Seed = seed;
+        var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles));
+        systems = new(winds, seed);
+        storms = new(winds, tiles, seed);
+        storms.Through(AtmosphereStormSite.ExpectedYears - 1);
+    }
+
+    /// <summary>Typhoon rain in an average year. Ask once for each place and pass it to <see cref="Year"/>.</summary>
+    internal double Expected(in AtmospherePlace place) =>
+        AtmosphereStormSite.Expected(storms.Through(AtmosphereStormSite.ExpectedYears - 1), place.LongitudeDeg, place.LatitudeDeg);
+
+    /// <summary>Every hour of one year at a place, typhoons included.</summary>
+    internal WeatherMoment[] Year(in AtmospherePlace place, double expected, int year)
+    {
+        SiteWeather site = AtmosphereWeather.Year(systems, place, year);
+        var (stormMm, stormMs) = AtmosphereStormSite.Year(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year);
+        double[] mm = AtmosphereStormSite.Combine(site.RainMm, stormMm, place.AnnualRainMm,
+            place.AnnualRainMm * AtmosphereWeather.YearFactor(Seed, place, year), expected);
+        SiteSky sky = site.Sky;
+        var hours = new WeatherMoment[site.Count];
+        for (int i = 0; i < hours.Length; i++)
+        {
+            FallingKind falling = site.Falling[i];
+            double low = sky.Low[i], cover = sky.Cover[i], dark = sky.Dark[i], shade = sky.Shade[i];
+            string sign = Signs[(int)sky.Sign[i]];
+            if (mm[i] >= LeastStormMm && stormMm[i] > 0)
+            {
+                if (falling == FallingKind.None)
+                    falling = site.UsualC[i] + site.ChangeC[i] <= 1 ? FallingKind.Snow : FallingKind.Rain;
+                // The thick low cloud of a typhoon's rain, darker the harder it rains.
+                double heavy = Math.Min(1, mm[i] / 10);
+                (low, cover, dark, shade) = (Math.Max(low, .9), 1, Math.Max(dark, .5 + .5 * heavy), Math.Max(shade, .55 + .2 * heavy));
+                sign = Signs[0];
+            }
+            hours[i] = new(falling, sign, -1, (float)site.ChangeC[i], (float)mm[i], (float)Math.Max(site.WindMs[i], stormMs[i]),
+                (float)site.WindFrom[i], (float)low, (float)sky.SeenMiddle[i], (float)sky.SeenHigh[i], (float)cover, (float)dark,
+                (float)sky.Heaped[i], (float)sky.Depth[i], (float)sky.Sun[i], (float)shade);
+        }
+        // Years only move forward. Anything asked for again is worked out again, to the same answer.
+        systems.Forget(year - 2);
+        return hours;
+    }
+}

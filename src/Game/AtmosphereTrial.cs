@@ -63,7 +63,8 @@ internal static class AtmosphereTrial
         enabledTile = PlanetTile.Invalid;
         Held = Yielding = false;
         AtmosphereTrialHud.ResetDrag();
-        AtmosphereTrialPatches.Remove();
+        if (!LiveAtmosphere.Active)
+            AtmospherePatches.Remove();
     }
 
     internal static void Fail(Exception exception)
@@ -85,17 +86,17 @@ internal static class AtmosphereTrial
     }
 
     /// <summary>
-    /// Sets this hour's weather. Returns true when the game should decide instead. Its own forced weather and large
+    /// Sets this hour's weather, for live colonies too. Returns true when the game should decide instead. Its own forced weather and large
     /// fires come first, and a ban on rain turns a wet hour dry.
     /// </summary>
-    internal static bool Tick(Map map, TrialReplay source, int rainAllowedAgain, ref int duration)
+    internal static bool Tick(Map map, WeatherSource source, int rainAllowedAgain, ref int duration)
     {
-        TrialMoment now = source.HourAt(GenTicks.TicksAbs);
+        WeatherMoment now = source.HourAt(GenTicks.TicksAbs);
         WeatherManager manager = map.weatherManager;
-        WeatherDef? planned = KnownWeather.ForStage(now.Phase switch
+        WeatherDef? planned = KnownWeather.ForStage(now.Falling switch
         {
-            TrialPhase.Rain => StormWeather.Rain,
-            TrialPhase.Snow => now.Mm < 6f ? StormWeather.SnowGentle : StormWeather.SnowHard,
+            FallingKind.Rain => StormWeather.Rain,
+            FallingKind.Snow => now.Mm < 6f ? StormWeather.SnowGentle : StormWeather.SnowHard,
             _ => StormWeather.Clear,
         });
         Yielding = planned == null || TutorSystem.TutorialMode || map.weatherDecider.ForcedWeather != null ||
@@ -106,7 +107,7 @@ internal static class AtmosphereTrial
         // The decider's timer is saved. Keep it short so the game takes over soon after a load or switching off.
         // Never touch it while the game decides: it quarters the timer in a fire and would pick again and again.
         duration = manager.curWeatherAge + GenDate.TicksPerHour;
-        if (now.Phase == TrialPhase.Rain && RainBanned(map, rainAllowedAgain))
+        if (now.Falling == FallingKind.Rain && RainBanned(map, rainAllowedAgain))
         {
             Held = true;
             planned = WeatherDefOf.Clear;
@@ -134,14 +135,14 @@ internal static class AtmosphereTrial
     {
         Disable();
         input = default;
-        if (!Prefs.DevMode || !TrySite(tile, out input))
+        if (!Prefs.DevMode || LiveAtmosphere.Active || !TrySite(tile, out input))
             return false;
 
         try
         {
             replay ??= TrialReplay.Load(Path.Combine(
                 LoadedModManager.GetMod<LocalWeatherMod>().Content.RootDir, "Pickle", "Trial"));
-            AtmosphereTrialPatches.Install();
+            AtmospherePatches.Install();
         }
         catch (Exception exception)
         {

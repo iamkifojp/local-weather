@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Diagnostics.CodeAnalysis;
+using Planetsmith.Generation;
+using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>
+/// Copies what the new weather needs from a Planetsmith world. Every value is rounded the way a save rounds it, so a
+/// loaded game has the same weather as before.
+/// </summary>
+internal static class PlanetsmithWorldTiles
+{
+    private const float Unset = 999f;
+    private const ClimateFields Required = ClimateFields.AnnualRainfall | ClimateFields.SeasonalTemperatures |
+        ClimateFields.Continentality | ClimateFields.Aridity | ClimateFields.MonsoonStrength;
+
+    /// <summary>The whole surface. Main thread only. On failure, why says what is missing.</summary>
+    internal static bool TryCopy([NotNullWhen(true)] out AtmosphereTiles? tiles, out string why)
+    {
+        tiles = null;
+        why = "this world has no Planetsmith climate";
+        if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out _, out var surface) || !PlanetsmithClimateCache.IsValid)
+            return false;
+        int count = surface.TilesCount;
+        float[]? winter = PlanetsmithClimateCache.WinterMinimumTemperature, summer = PlanetsmithClimateCache.SummerMaximumTemperature;
+        if (winter?.Length != count || summer?.Length != count || surface.Tiles.Count != count)
+            return false;
+
+        double[] lon = new double[count], lat = new double[count], height = new double[count], cold = new double[count], warm = new double[count];
+        bool[] land = new bool[count], ocean = new bool[count];
+        for (int i = 0; i < count; i++)
+        {
+            var tile = surface.Tiles[i];
+            Vector2 at = surface.LongLatOf(new PlanetTile(i));
+            if (tile?.PrimaryBiome == null || !float.IsFinite(at.x + at.y + tile.elevation + winter[i] + summer[i]) ||
+                Math.Abs(winter[i]) >= Unset || Math.Abs(summer[i]) >= Unset)
+            {
+                why = $"tile {i} has a missing value";
+                return false;
+            }
+            (lon[i], lat[i], height[i]) = (at.x, at.y, Height(tile.elevation));
+            (cold[i], warm[i]) = (RegionalWind.QuantizeHalf(winter[i]), RegionalWind.QuantizeHalf(summer[i]));
+            (land[i], ocean[i]) = (!tile.WaterCovered, tile.PrimaryBiome == BiomeDefOf.Ocean);
+        }
+        StormTrack track = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
+        tiles = new(lon, lat, land, ocean, height, cold, warm,
+            Array.ConvertAll(track.North, v => (double)v), Array.ConvertAll(track.South, v => (double)v));
+        return true;
+    }
+
+    /// <summary>One colony's site. Main thread only.</summary>
+    internal static bool TryPlace(PlanetTile tile, out AtmospherePlace place)
+    {
+        place = default;
+        if (!TileClimateReader.TryGetRootSurface(tile, out _, out var surface) ||
+            !TileClimateReader.TryGetTileClimate(tile, out var climate) || !climate.Has(Required) ||
+            !float.IsFinite(surface.Tiles[tile.tileId].elevation))
+            return false;
+        Vector2 at = surface.LongLatOf(tile);
+        place = new(at.x, at.y, Height(surface.Tiles[tile.tileId].elevation), RegionalWind.QuantizeHalf(climate.WinterMinimumCelsius),
+            RegionalWind.QuantizeHalf(climate.SummerMaximumCelsius), Math.Clamp(Mathf.RoundToInt(climate.AnnualRainfallMm), 0, ushort.MaxValue),
+            RegionalWind.QuantizeHalf(climate.AridityRatio), RegionalWind.QuantizeHalf(climate.Continentality),
+            RegionalWind.QuantizeHalf(climate.MonsoonStrength));
+        return true;
+    }
+
+    private static double Height(float elevation) => Mathf.RoundToInt(elevation + 8192f) - 8192;
+}

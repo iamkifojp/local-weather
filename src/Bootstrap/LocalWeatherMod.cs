@@ -34,6 +34,7 @@ internal sealed class LocalWeatherMod : Mod
         TyphoonMapPatch.Install(harmony);
         TornadoPatch.Install(harmony);
         LiveWeatherReadoutPatch.Install(harmony);
+        GameReadyPatch.Install(harmony);
         IncompatibleMods.Install(harmony);
         Log.Message("[Local Weather] Initialized.");
     }
@@ -70,6 +71,7 @@ internal sealed class LocalWeatherMod : Mod
     {
         base.WriteSettings();
         SiteFilters.SettingsChanged();
+        LiveAtmosphere.SettingsChanged();
     }
 
     public override string SettingsCategory() => Content.Name;

@@ -77,11 +77,11 @@ public static class AtmosphereT3Steps
         int abs = GenTicks.TicksAbs;
         int hour = abs / TicksPerHour;
         int tickInHour = abs % TicksPerHour;
-        TrialMoment m = replay.HourAt(abs);
-        TrialMoment mi = replay.At(abs);
+        WeatherMoment m = replay.HourAt(abs);
+        WeatherMoment mi = replay.At(abs);
         TrialText tx = AtmosphereTrialHud.Words(Map, replay.TextOf(mi));
         WeatherManager wm = Map.weatherManager;
-        Log.Message($"[T3] {tag}: h={hour}+{tickInHour} sign={m.Sign} ph={m.Phase} mm={m.Mm:F2} cov={mi.Cover:F2} sh={mi.Shade:F2} sun={mi.Sun:F2} " +
+        Log.Message($"[T3] {tag}: h={hour}+{tickInHour} sign={m.Sign} ph={m.Falling} mm={m.Mm:F2} cov={mi.Cover:F2} sh={mi.Shade:F2} sun={mi.Sun:F2} " +
             $"title='{tx.Title}' wind='{tx.Wind}' above='{tx.Above}' | " +
             $"cur={wm.curWeather.defName} last={wm.lastWeather.defName} perc={wm.CurWeatherPerceived.defName} " +
             $"lerp={wm.TransitionLerpFactor:F2} age={wm.curWeatherAge} rain={wm.RainRate:F2} snow={wm.SnowRate:F2} " +
@@ -131,7 +131,7 @@ public static class AtmosphereT3Steps
             Find.CurrentMap != null, 120f);
         await ctx.WaitTicks(2);
         ctx.Require(Map.Tile.tileId == Site, $"Expected tile {Site}, got {Map.Tile.tileId}.");
-        ctx.Assert(!AtmosphereTrial.IsEnabled && !AtmosphereTrialPatches.Installed, "Trial should start off after load.");
+        ctx.Assert(!AtmosphereTrial.IsEnabled && !AtmospherePatches.Installed, "Trial should start off after load.");
         ctx.Require(AtmosphereTrial.TryEnable(Map.Tile, out _), "AtmosphereTrial.TryEnable failed on T2 Beijing twin.");
         ctx.Assert(AtmosphereTrial.Controls(Map, out _), "Trial does not control the loaded map.");
         Log.Message($"[T3] Loaded T2 Beijing twin at h={GenTicks.TicksAbs / TicksPerHour}+{GenTicks.TicksAbs % TicksPerHour} ({GenTicks.TicksAbs}), cur={Map.weatherManager.curWeather.defName}");
@@ -176,9 +176,9 @@ public static class AtmosphereT3Steps
     {
         TrialReplay replay = Replay(ctx);
         SetAbsTick(startHour * TicksPerHour + 100);
-        TrialMoment m = replay.HourAt(GenTicks.TicksAbs);
-        WeatherDef initial = m.Phase == TrialPhase.Rain ? DefDatabase<WeatherDef>.GetNamed("Rain")
-            : m.Phase == TrialPhase.Snow ? DefDatabase<WeatherDef>.GetNamed("SnowGentle")
+        WeatherMoment m = replay.HourAt(GenTicks.TicksAbs);
+        WeatherDef initial = m.Falling == FallingKind.Rain ? DefDatabase<WeatherDef>.GetNamed("Rain")
+            : m.Falling == FallingKind.Snow ? DefDatabase<WeatherDef>.GetNamed("SnowGentle")
             : WeatherDefOf.Clear;
         SettleWeather(initial);
         Find.TickManager.DoSingleTick();
@@ -413,7 +413,7 @@ public static class AtmosphereT3Steps
         sw.Stop();
         double onMs = sw.Elapsed.TotalMilliseconds;
         AtmosphereTrial.Disable();
-        ctx.Assert(!AtmosphereTrialPatches.Installed, "Trial hooks stayed installed after Disable().");
+        ctx.Assert(!AtmospherePatches.Installed, "Trial hooks stayed installed after Disable().");
         for (int i = 0; i < 500; i++) Find.TickManager.DoSingleTick();
         sw.Restart();
         for (int i = 0; i < 5000; i++) Find.TickManager.DoSingleTick();

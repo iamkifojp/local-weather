@@ -17,9 +17,9 @@ internal static class StormSwitches
     private static LocalWeatherSettings? Player =>
         LocalWeatherMod.Settings is { IsApiOnly: false } settings ? settings : null;
 
-    // The developer weather trial brings its own rain and wind, so 1.1 storms wait until it ends.
+    // The new weather brings its own typhoons, rain and wind, so 1.1 storms wait while it runs.
     private static LocalWeatherSettings? Stormy =>
-        Player is { RegionalStorms: true } settings && !AtmosphereTrial.IsEnabled ? settings : null;
+        Player is { RegionalStorms: true } settings && !AtmosphereColonies.Active ? settings : null;
 
     internal static bool Storms(bool trial) => TestsDecide ? trial : Stormy != null;
     internal static bool Typhoons(bool trial) => TestsDecide ? trial : Stormy is { Typhoons: true };

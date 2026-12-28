@@ -77,14 +77,14 @@ public static class AtmosphereTrialSteps
     [Then("the trial is off, with none of its hooks, until a developer starts it")]
     public static void StartsOff(PickleContext ctx)
     {
-        ctx.Assert(!AtmosphereTrial.IsEnabled && !AtmosphereTrialPatches.Installed && StormSwitches.Storms(false),
+        ctx.Assert(!AtmosphereTrial.IsEnabled && !AtmospherePatches.Installed && StormSwitches.Storms(false),
             "The trial left something on, or 1.1 storms are off.");
         vanillaOffset = GenTemperature.OffsetFromSunCycle(GenTicks.TicksAbs, Map.Tile);
         before = Map.weatherManager.curWeather;
         // Lets T3 open the same colony.
         GameDataSaveLoader.SaveGame("T2 Beijing twin");
         ctx.Require(AtmosphereTrial.TryEnable(Map.Tile, out _), "The trial would not start.");
-        ctx.Assert(AtmosphereTrialPatches.Installed && !StormSwitches.Storms(false), "1.1 storms still run beside the trial.");
+        ctx.Assert(AtmospherePatches.Installed && !StormSwitches.Storms(false), "1.1 storms still run beside the trial.");
     }
 
     /// <summary>Moves the clock to the first later hour with this sign and checks the live map against the export.</summary>
@@ -101,8 +101,8 @@ public static class AtmosphereTrialSteps
         for (int i = 0; i < 62; i++)
             Find.TickManager.DoSingleTick();
 
-        TrialMoment now = replay.HourAt(GenTicks.TicksAbs);
-        string expected = now.Phase == TrialPhase.Rain ? "Rain" : now.Phase == TrialPhase.Snow ? now.Mm < 6f ? "SnowGentle" : "SnowHard" : "Clear";
+        WeatherMoment now = replay.HourAt(GenTicks.TicksAbs);
+        string expected = now.Falling == FallingKind.Rain ? "Rain" : now.Falling == FallingKind.Snow ? now.Mm < 6f ? "SnowGentle" : "SnowHard" : "Clear";
         WeatherManager weather = Map.weatherManager;
         ctx.Assert(weather.curWeather.defName == expected && !AtmosphereTrial.Held && !AtmosphereTrial.Yielding,
             $"Hour {hour} should be {expected}, got {weather.curWeather} held={AtmosphereTrial.Held} yielding={AtmosphereTrial.Yielding}.");
@@ -120,7 +120,7 @@ public static class AtmosphereTrialSteps
 
         bool Fits(int h)
         {
-            TrialMoment m = replay.HourAt(h * 2500L);
+            WeatherMoment m = replay.HourAt(h * 2500L);
             if (sign == "night")
                 return m.Sun < -.3f && m.Sign == "clear";
             if (sign == "dusk")
@@ -129,15 +129,15 @@ public static class AtmosphereTrialSteps
                 return false;
             if (sign is not ("rain" or "snow"))
                 return m.Sign == sign;
-            TrialPhase phase = sign == "rain" ? TrialPhase.Rain : TrialPhase.Snow;
-            return m.Phase == phase && replay.HourAt((h - 3) * 2500L).Phase == phase;
+            FallingKind phase = sign == "rain" ? FallingKind.Rain : FallingKind.Snow;
+            return m.Falling == phase && replay.HourAt((h - 3) * 2500L).Falling == phase;
         }
     }
 
     [Then("the loaded colony starts with the trial off and can start it again")]
     public static void AfterLoad(PickleContext ctx)
     {
-        ctx.Assert(!AtmosphereTrial.IsEnabled && !AtmosphereTrialPatches.Installed && !AtmosphereTrial.Controls(Map, out _) && StormSwitches.Storms(false),
+        ctx.Assert(!AtmosphereTrial.IsEnabled && !AtmospherePatches.Installed && !AtmosphereTrial.Controls(Map, out _) && StormSwitches.Storms(false),
             "The trial survived the load.");
         ctx.Require(AtmosphereTrial.TryEnable(Map.Tile, out _), "The trial would not start in the loaded colony.");
     }
@@ -146,7 +146,7 @@ public static class AtmosphereTrialSteps
     public static void RainBan(PickleContext ctx)
     {
         TrialReplay replay = Replay(ctx);
-        ctx.Require(replay.HourAt(GenTicks.TicksAbs + 10).Phase == TrialPhase.Rain, "Needs a wet hour.");
+        ctx.Require(replay.HourAt(GenTicks.TicksAbs + 10).Falling == FallingKind.Rain, "Needs a wet hour.");
         Map.weatherDecider.DisableRainFor(5);
         Find.TickManager.DoSingleTick();
         string title = AtmosphereTrialHud.Words(Map, replay.TextOf(replay.HourAt(GenTicks.TicksAbs))).Title;
@@ -167,7 +167,7 @@ public static class AtmosphereTrialSteps
         float day = GenDate.DayPercent(tick, Find.WorldGrid.LongLatOf(Map.Tile).x);
         float expected = MathF.Cos(MathF.PI * 2f * (day + .32f)) * 7f * swing;
         float actual = GenTemperature.OffsetFromSunCycle(tick, Map.Tile);
-        ctx.Assert(!AtmosphereTrialPatches.Installed && StormSwitches.Storms(false) && Math.Abs(actual - expected) < .001f,
+        ctx.Assert(!AtmospherePatches.Installed && StormSwitches.Storms(false) && Math.Abs(actual - expected) < .001f,
             $"Offset {actual}, expected {expected}, was {trial} in the trial and {vanillaOffset} at landing ({before}).");
         FieldInfo duration = AccessTools.Field(typeof(WeatherDecider), "curWeatherDuration");
         ctx.Assert((int)duration.GetValue(Map.weatherDecider)! <= Map.weatherManager.curWeatherAge + 2500,

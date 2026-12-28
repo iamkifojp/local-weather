@@ -271,7 +271,7 @@ No correction had been run when these marks were written.
 
 ## 4A-4 results · 28 December 2026
 
-**Every mark passed except one about shower timing, which waits for the owner.** Scored once at `95a1f52`. Nothing was retuned. The corrections are on by default in the new code, and nothing is connected to the game yet.
+**Every mark passed except one about shower timing. The owner accepted it on 28 December 2026.** Scored once at `95a1f52`. Nothing was retuned. The corrections are on by default in the new code, and nothing is connected to the game yet.
 
 | All three corrections, 52 places, three years | Before | After | Mark |
 |---|---|---|---|
@@ -289,4 +289,32 @@ No correction had been run when these marks were written.
 
 ```bash
 /opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- corrections
+```
+
+## 4A-5 registration · 28 December 2026
+
+Written before the windowed run. One scenario, [atmosphere-live.feature](../../Mod/Pickle/Features/atmosphere-live.feature), on `11-dev-earth30`.
+
+**Design.** The world is copied and worked out on the loading screen after a game is started or loaded, or when the box is ticked during play. Every value is rounded the way a save rounds it, so a loaded game keeps its weather. Each colony holds whole years by the hour. The next year is made in the background from day 45. A colony founded later shows 1.1 weather until its first year is ready. Nothing is saved.
+
+**Typhoons on the map.** Hours with at least 0.5 mm of rain that include typhoon rain show as rain, under thick dark cloud. Lighter outer rain counts towards the year but does not turn the sky to rain. The hour's wind is the stronger of the ordinary and the typhoon wind.
+
+**Reference hours.** The console works them out from the exported world file, which holds temperatures to two decimals. The game has the full values. Six runs with that rounding varied changed no rain or snow hour at any of ten places, and moved temperature by at most 0.001 °C, rain by 0.006 mm and wind by 0.005 m/s.
+
+| Mark | Limit |
+|---|---|
+| Beijing twin (tile 314338) and a stormy coast (tile 72375), all 1,440 hours of year 0 | Same rain or snow in every hour. Rain within 0.02 mm, temperature 0.01 °C, wind 0.02 m/s, shade 0.01 |
+| The two colonies differ | In more than 100 hours |
+| The map itself, in a wet hour at the twin and the typhoon's worst hour at the coast | Same weather, and temperature within 0.1 °C |
+| Rain ban | Holds rain back and lets it return |
+| Save and reload | Every hour of the current year identical at both colonies |
+| Clearing the box | No hook left, 1.1 storms and day and night back |
+| Loading | Adds less than 15 s (aim 5 s) |
+| Each tick | At most 3 µs more for each colony, by the median |
+| Longest tick | At most 5 ms more, over New Year and while a year is being made |
+| Memory kept | Under 100 MiB |
+| Errors | None logged |
+
+```bash
+/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release -- colony reference beijing_twin-primary coast-primary
 ```

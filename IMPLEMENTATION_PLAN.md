@@ -1233,7 +1233,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 | 4A-1 | Winds and sea temperatures in C#, matching Python | **Passed, 28 December 2026** ([results](docs/atmosphere/4a-runtime.md#4a-1-results--28-december-2026)) |
 | 4A-2 | Everyday weather for one place and year | **Passed, 28 December 2026.** One single-year mark missed and accepted by the owner ([results](docs/atmosphere/4a-runtime.md#4a-2-results--28-december-2026)) |
 | 4A-3 | Typhoons with the C1–C3 rules, and their speed (carried item 1) | **Passed, 28 December 2026.** Closes carried item 1 ([results](docs/atmosphere/4a-runtime.md#4a-3-results--28-december-2026)) |
-| 4A-4 | Snow near freezing, less clockwork showers, cloud before rain | **Built, 28 December 2026.** One shower timing mark missed, awaiting the owner ([results](docs/atmosphere/4a-runtime.md#4a-4-results--28-december-2026)) |
+| 4A-4 | Snow near freezing, less clockwork showers, cloud before rain | **Passed, 28 December 2026.** One shower timing mark missed and accepted by the owner ([results](docs/atmosphere/4a-runtime.md#4a-4-results--28-december-2026)) |
 | 4A-5 | Live colonies behind a checkbox, off by default, one windowed scenario | Proposed |
 
 ### 1.1 release history

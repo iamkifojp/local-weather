@@ -49,6 +49,12 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal bool IncidentStrength = true;
 
     /// <summary>
+    /// The player's choice to replace 1.1 weather with the new model. Presets and resets leave it alone. Off unless ticked,
+    /// so a file without the key stays on 1.1.
+    /// </summary>
+    internal bool NewWeather;
+
+    /// <summary>
     /// The player's choice to have regional wind, saved under its own key. Presets, resets and reloads never change
     /// it, so an existing installation is never opted in. Off unless <see cref="DecideFirstRun"/> finds a fresh one.
     /// </summary>
@@ -113,6 +119,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         Scribe_Values.Look(ref Diagnostics, "developerDiagnostics", false, forceSave: true);
         // A file without this key predates regional wind, so it belongs to an existing installation: keep wind off.
         Scribe_Values.Look(ref RegionalWind, "regionalWind", false, forceSave: true);
+        Scribe_Values.Look(ref NewWeather, "newWeather", false, forceSave: true);
         float windStrength = Strength(WindStrength, "windStrength", PresetWindStrength(WeatherPreset.Balanced));
 
         string? presetName = Preset.ToString();
