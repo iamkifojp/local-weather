@@ -2569,3 +2569,9 @@ For the final version. The trial build stays as it is for T3.
 - Three steps: choose the rule on Earth, write it in C#, then connect it to the game. Rain, sky and typhoons stay identical.
 - Owner decides: approve the plan, and whether to download about 0.75 GB of average wind speed. No code and no scoring before that.
 - For the next incoming agent: `5fe7373..33cad37` has had no review by another tool. Local main, unpushed.
+
+**4B-1 scored / awaiting owner / 29 December 2026 / Claude Code**
+- The owner approved 4B with the 0.69 GB wind speed download. Nine rules registered at `b5f8cd7` and [scored once](docs/atmosphere/4b-local-winds.md#4b-1-results--29-december-2026). None passed every mark.
+- Breezes and turning work on both halves of Earth. Average speed at mountain edges misses in the East, and ERA5 gives no support for how much mountains shelter.
+- Owner decides: accept shelter 0.62 with breeze 2.5 and its one miss, drop shelter, or look for better evidence. No C# before that.
+- Offline only. No game code changed and no launch. Local main, unpushed.

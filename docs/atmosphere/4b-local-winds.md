@@ -141,3 +141,53 @@ Code: [rule](../../tools/atmosphere/local_4b.py), [idealized places](../../tools
 
 **How Earth is read.** 0.25° ERA5, 1990–2019, 60 days, four times of day. The regional wind is the daily average over 2.5° cells, with no daily rhythm, as in the game. Cloud cover is set to 0.5. Direction counts where the real wind is at least 1 m/s and both predictions at least 0.3.
 
+## 4B-1 results · 29 December 2026
+
+**No version passed every mark, so 4B-1 stops for the owner's decision.** Registered at `b5f8cd7`, scored once, no number changed afterwards. Breezes and direction work. The average speed at mountain edges does not.
+
+| Chosen on | Version | Tested on | Missed |
+|---|---|---|---|
+| West | shelter 0.70, turning, breeze 3.5 | East | lee direction, speed |
+| East | shelter 0.62, turning, breeze 2.5 | West | none |
+| Both halves, the registered choice | shelter 0.70, turning, breeze 3.5 | East | lee direction (13.31° → 13.54°), speed (0.72 → 0.75 m/s) |
+| | | West | none |
+
+**The closest is shelter 0.62 with breeze 2.5.** It misses one mark on one half. Preferring it is a choice made after seeing the scores.
+
+| No local layer → shelter 0.62, breeze 2.5 | West | East |
+|---|---|---|
+| Direction error, all mountain edges | 16.57° → 15.58° | 16.48° → 16.10° |
+| Lee side | 13.63° → 13.08° | 13.38° → 13.25° |
+| Windward side | 16.44° → 15.49° | 19.42° → 18.60° |
+| Edges below 1,500 m | 18.13° → 17.11° | 17.80° → 16.98° |
+| Day-to-night change, mountain edges | 20° | 21° |
+| Day-to-night change, coasts | 16° | 17° |
+| Average speed error, mountain edges | 0.78 → 0.78 m/s, just lower | **0.72 → 0.74 m/s, missed** |
+
+It also meets every contrast mark and every idealized-place mark: 64% of the regional wind behind a mountain, 125% along a pass, 88% averaged over all mountain edges.
+
+**What Earth supports**
+
+- **Breezes, strongly.** The day-to-night change points the right way within about 20°, against a limit of 60° and 90° for guessing. The size is about two thirds of ERA5's.
+- **Turning, modestly.** It helps on every side of a mountain, windward included, where earlier rules failed.
+- **Shelter strength, not at all.** The rule expects the most sheltered fifth of inland edges to have 63% of the region's wind and the most exposed fifth 123%. ERA5 gives 86% and 87%. Its speeds hardly follow this rule from place to place (correlation −0.01 to 0.10).
+
+That last result has two possible causes, and this data cannot separate them. ERA5 smooths mountains over tens of kilometres, so it may not contain shelter at this scale. Or the rule may be wrong. Shelter by wind direction would then rest on design, not on evidence.
+
+**For 4F.** ERA5's average speed is 1.9 m/s at mountain edges, 3.1 at hill edges, 3.4 on open plains and 3.7 on coasts. These are 24-hour averages from a smoothed model.
+
+The speed explanation was made after scoring and selects nothing.
+
+```bash
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.readers.era5_4b
+```
+
+```bash
+python3 -B -m tools.atmosphere.run_4b
+```
+
+```bash
+python3 -B -m tools.atmosphere.review_4b
+```
+
+Outputs are in `.local/atmosphere/4b/`. The runner refuses to overwrite results. [ERA5 credits](1c-earth-comparison.md#credits) apply.
