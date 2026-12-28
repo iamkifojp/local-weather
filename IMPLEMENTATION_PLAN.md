@@ -2283,5 +2283,5 @@ For the final version. The trial build stays as it is for T3.
 **3E step 2 / scored, two marks missed, awaiting owner / 28 December 2026 / Claude Code**
 - Owner accepted steps 1b and 3. The equator wind was confirmed as the main cause of crossings by swapping in real wind.
 - [Results](docs/atmosphere/3e-earth.md#step-2-results--28-december-2026): `13/15` marks, `8/8` unit tests. Storms reaching the 14-day limit fell from 29% to 6% (observed 5%). Crossings fell from 83 to 17, limit 10. Alive at 120 h with ERA5 conditions missed by 2.3 points.
-- Open: storms are far too strong within 5° of the equator, a few exceed any observed storm, few pass 50°, landfall is 47% against 38%.
-- Next, on owner approval: fade support near the equator and cap the extreme peaks, then step 4 births. No game code changed. `main` unpushed.
+- Open: storms are far too strong within 5° of the equator, a few exceed any observed storm, none pass 55° (a new cutoff), landfall is 47% against 38%.
+- Next, on owner approval: fade support near the equator, cap the extreme peaks and restore a few far-north storms, then step 4 births. No game code changed. `main` unpushed.

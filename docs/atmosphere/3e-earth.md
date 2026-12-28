@@ -233,10 +233,10 @@ python3 -B -m tools.atmosphere.run_3e third
 
 - **Storms are far too strong near the equator.** Within 5° our median wind is 34 m/s against 13 observed, and the strongest hundredth is 91 against 33. The rules ignore latitude, but a storm needs the Earth's rotation to organise, and that vanishes at the equator. 16 of the 17 crossings were born within about 5° of it, and many cross at 50 m/s or more.
 - **The very strongest storms are too strong.** The record is 118 m/s against 95 observed, and 3.2% exceed 80 m/s against 0.45%.
-- **The far north is thinner again.** Mid-latitude storms now fade sooner, so few pass 50°.
+- **A northern cutoff is back, now near 55°.** The furthest storm reaches 54.8°, against 71° before this step and in the full observed record. The likely cause is the 16 h fade of mid-latitude storms (`spent`). No mark covered this, which was a gap in the registration.
 - Landfall is still high, also with ERA5 conditions. NW Pacific storms pass 30° too often (49% against 38%), and Australian ones never do.
 - On generated worlds no accepted birth lies below 5.5°, so crossings should be rarer there. This has not been tested.
 
 ### Recommendation
 
-Keep these rules and add one: storm support fades to nothing between about 8° and the equator, with a ceiling near the observed record. Then score crossings and peaks once more. After that, step 4: cancel crowded births and raise the birth rate.
+Keep these rules and add one: storm support fades to nothing between about 8° and the equator, with a ceiling near the observed record. Let a few mid-latitude storms last longer, with a mark for storms past 55 and 60°. Then score crossings, peaks and reach once more. After that, step 4: cancel crowded births and raise the birth rate.
