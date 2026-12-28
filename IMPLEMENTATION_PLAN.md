@@ -2585,3 +2585,8 @@ For the final version. The trial build stays as it is for T3.
 - The owner accepted the 4B-1 revision. The [C# version](docs/atmosphere/4b-local-winds.md#4b-2-results--29-december-2026) matches Python at 52 places, and rain, sky, typhoons and every 4A comparison are unchanged.
 - Missed once: 7–8 ms against 5 for one colony's year while .NET warms up, 0.4 ms after that.
 - 4B-3: read each colony's nearby tiles (hills, height, water, seasonal temperature, rounded as saves round them), pass them to `AtmosphereWorld.Year` off the main thread, and use `LocalMs` in `AtmospherePatches.SetWind`. Then one windowed scenario. Not connected to the game yet. Local main, unpushed.
+
+**4B-3 built, one check open / 29 December 2026 / Claude Code**
+- Colony maps use the [local wind](docs/atmosphere/4b-local-winds.md#4b-3-results--29-december-2026) while the new weather box is ticked. Clouds keep the region's. One windowed launch: every new wind check passed and the console repeats all hours.
+- Open: the scenario ended as failed, because its 1.1 wind check compared across a reload, which changes the game's own noise. The check is corrected and built, not run. A second launch needs the owner's approval. 4B closes after that, or if the owner accepts it as it is.
+- Next after 4B: follow section 5. Local main, unpushed.

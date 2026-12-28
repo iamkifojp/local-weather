@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 29 December 2026 · [Local winds, offline and in C# (4B-1 and 4B-2)](docs/atmosphere/4b-local-winds.md). Mountains slow and turn the wind by its direction, passes are windier, and slopes and coasts get day and night breezes. Breezes and direction are supported by Earth data. The strength of shelter is a design choice, and one speed mark was missed and accepted. The C# matches Python at 52 places and changes nothing else. Not connected to the game yet.
+- 29 December 2026 · [Local winds, offline and in C# (4B-1 and 4B-2)](docs/atmosphere/4b-local-winds.md). Mountains slow and turn the wind by its direction, passes are windier, and slopes and coasts get day and night breezes. Breezes and direction are supported by Earth data. The strength of shelter is a design choice, and one speed mark was missed and accepted. The C# matches Python at 52 places and changes nothing else. In the game (4B-3), colony wind follows it while the new weather box is ticked. One test check is corrected but not yet rerun.
 
 - 28 December 2026 · [New weather in the game (4A-5)](docs/atmosphere/4a-runtime.md#4a-5-results--28-december-2026). A checkbox, off by default, gives every colony live rain, snow, wind, temperature and clouds from moving weather systems and typhoons. It adds 1 to 2 s of loading. One windowed scenario checked two colonies, a typhoon, the rain ban, New Year, reload and switching off. A second run found no measurable slowdown. The owner accepted about 100 MiB of memory. A [closing run](docs/atmosphere/4a-runtime.md#closing-run-results--28-december-2026) after review checked quitting to the main menu, loading late in the year, and keeping the whole world on 1.1 when a colony's climate is incomplete.
 

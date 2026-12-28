@@ -8,10 +8,10 @@ Feature: Local wind around a colony
     When a colony is founded at the foot of the nearest mountains
     Then each colony's wind is shaped by its own surroundings
     And the map wind follows the wind on the ground
+    And clearing the box for a moment gives the twin its 1.1 wind back
     When I note the wind to come
     And I save and reload
     Then the loaded colonies have the same wind to come
     And clearing the box gives both colonies their 1.1 weather back
-    And the twin has its 1.1 wind back
     And no errors were logged
     And every number is within its limit

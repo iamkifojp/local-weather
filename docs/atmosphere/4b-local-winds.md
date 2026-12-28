@@ -281,3 +281,24 @@ python3 -B -m tools.atmosphere.export_4b
 - **Console, afterwards:** it repeats every hour from the saved values, both winds included, and all else is as without the local wind.
 
 **Known risk:** memory sits near its 100 MiB limit, accepted in 4A.
+
+### 4B-3 results · 29 December 2026
+
+**The local wind works in the game. The scenario still ended as failed, 0 of 1, on a faulty check of mine.** One windowed launch, 22 seconds of play.
+
+| Check | Result | Mark |
+|---|---|---|
+| Stormy coast 72375 | region 4.00 m/s, ground 4.13, changed in 989 of 1,440 hours | over half |
+| Mountain edge 34166 | region 2.26 m/s, ground 1.57, changed in 1,409 hours | over half |
+| Mountain edge, share of the region's wind by side | 58% from the south to 73% from the west | over 10 points apart |
+| Map wind | exactly the ground wind formula at both, up to 0.31 and 0.88 from the region's | 1e-4 |
+| After a save and reload | every hour identical | identical |
+| Checkbox cleared | hooks gone, 1.1 temperature and storms back at both older colonies | 1.1 back |
+| Cost | none measurable (-2 microseconds a tick) | 3 |
+| Memory / preparation | 93.5 MiB / 1.9 s | 100 / 15 |
+| Console, from the saved values | 1,440 of 1,440 hours at both, and all else as without local wind | identical |
+
+- **The failure:** 1.1 wind at the twin differed by up to 1.66 before and after. The reload lay between the two readings, and the game seeds each map's wind noise from the map object (`WindManager.BaseWindSpeedAt`, `Map` has no hash of its own), so the noise is new after every load, with or without this mod. The check now runs before the reload. **The corrected scenario is built but has not run.**
+- **Not reached:** the last two steps, logged errors and collected limits. Read by hand, the log has no error except the failed step itself, and no number missed its limit.
+- The mountain edge has mountains on three of six sides, so it is fairly calm all round. An edge with one mountain side should show more contrast.
+- Wind power is not balanced yet. That is 4F.
