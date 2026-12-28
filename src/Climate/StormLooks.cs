@@ -71,7 +71,7 @@ internal static class StormLooks
     /// <summary>
     /// Fits 1.1's rain and dry lightning to the new weather, where the clouds already darken the sky: lighter, and coastal rain less
     /// green. From light to dark they stay coastal rain, monsoon, thunder and typhoon. 1.1 itself keeps its own.
-    /// Rain also shows how hard it falls: light rain is half as strong as the game's and heavy rain two layers more. Looks only.
+    /// Rain also shows how hard it falls: light rain has only the smaller half of the game's streaks and heavy rain two layers more. Looks only.
     /// </summary>
     internal static StormVisualSample Fit(in StormVisualSample s, in StormLook look, float mm)
     {

@@ -25,7 +25,8 @@ internal static class FallingWind
     private const float DegreesPerFrame = 1f, ReturnPerFrame = .02f;
 
     private static readonly int RenderLayer = LayerMask.NameToLayer("GravshipExclude");
-    private static Material? faint;
+    private static Material? small, large;
+    private static Texture2D? blank;
     private static int lastMap = -1, lastFrame = -1;
     private static float rain, snow, rainSpeed = 1f, snowSpeed = 1f, share, drift = 270f;
 
@@ -66,24 +67,38 @@ internal static class FallingWind
             return true;
         // Full rain comes back with the game's own weather.
         float part = overlay is WeatherOverlay_Rain ? Mathf.Lerp(1f, StormPresentationState.CurrentVisual(map).RainShare, share) : 1f;
-        Graphics.DrawMesh(MeshPool.wholeMapPlane, map.Center.ToVector3Shifted().WithY(AltitudeLayer.Weather.AltitudeFor()), Turned(overlay, falls),
-            part < 1f ? Faint(overlay.worldOverlayMat, part) : overlay.worldOverlayMat, RenderLayer);
+        Vector3 centre = map.Center.ToVector3Shifted().WithY(AltitudeLayer.Weather.AltitudeFor());
+        if (part < 1f)
+            DrawLight(overlay.worldOverlayMat, centre, Turned(overlay, falls), part);
+        else
+            Graphics.DrawMesh(MeshPool.wholeMapPlane, centre, Turned(overlay, falls), overlay.worldOverlayMat, RenderLayer);
         if (overlay.screenOverlayMat != null)
             SkyOverlay.DrawScreenOverlay(overlay.screenOverlayMat, RenderLayer);
         return false;
     }
 
-    // Light rain is the game's own, fainter. Its two pictures of streaks show nothing without each other, so neither can be left
-    // out. Drawn from a copy, because all colonies and our own layers share the game's material.
-    private static Material Faint(Material usual, float part)
+    // The game's rain adds two pictures of streaks, small and large. Light rain is the small ones alone, like drizzle, and the
+    // large ones fade in as it rains harder. Drawn from copies, because all colonies and our own layers share the game's material.
+    private static void DrawLight(Material usual, Vector3 centre, Quaternion turn, float part)
     {
-        if (faint == null)
-            faint = new Material(usual);
-        else
-            faint.CopyPropertiesFromMaterial(usual);
-        Color colour = usual.color;
-        faint.color = new Color(colour.r, colour.g, colour.b, colour.a * part);
-        return faint;
+        One(ref small, "_MainTex2", 1f);
+        if (part > .5f)
+            One(ref large, "_MainTex", 2f * part - 1f);
+
+        void One(ref Material? copy, string without, float strength)
+        {
+            if (copy == null)
+                copy = new Material(usual);
+            else
+                copy.CopyPropertiesFromMaterial(usual);
+            // White but clear. The game's own clear picture is black, which darkens the other streaks until they cannot be seen.
+            if (blank == null)
+                blank = SolidColorMaterials.NewSolidColorTexture(new Color(1f, 1f, 1f, 0f));
+            copy.SetTexture(without, blank);
+            Color colour = usual.color;
+            copy.color = new Color(colour.r, colour.g, colour.b, colour.a * strength);
+            Graphics.DrawMesh(MeshPool.wholeMapPlane, centre, turn, copy, RenderLayer);
+        }
     }
 
     // The picture leans by itself, and flakes have no lean but the way the game moves them.

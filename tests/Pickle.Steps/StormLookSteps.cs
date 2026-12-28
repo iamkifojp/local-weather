@@ -208,16 +208,20 @@ public static class StormLookSteps
         {
             Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
             Find.UIRoot.screenshotMode.Active = true;
-            Map map = Find.Maps.First(m => m.Tile.tileId == rainy);
-            Current.Game.CurrentMap = map;
-            await ctx.WaitFrames(3);
-            ctx.Require(AtmosphereColonies.Controls(map, out WeatherSource? source), "No live weather.");
             List<float> seen = [];
-            foreach (var (name, from, to) in new[] { ("level-light", .8f, 1.9f), ("level-normal", 4f, 6.5f), ("level-heavy", 9f, 99f) })
+            foreach (var (name, tile, type, from, to) in new[]
             {
+                ("level-light", rainy, StormType.Settled, .8f, 1.9f), ("level-normal", rainy, StormType.Settled, 4f, 6.5f), ("level-heavy", rainy, StormType.Settled, 9f, 99f),
+                ("level-between", rainy, StormType.Settled, 2.4f, 2.8f), ("level-coast", Coast, StormType.Marine, .8f, 1.9f),
+            })
+            {
+                Map map = Find.Maps.First(m => m.Tile.tileId == tile);
+                Current.Game.CurrentMap = map;
+                await ctx.WaitFrames(3);
+                ctx.Require(AtmosphereColonies.Controls(map, out WeatherSource? source), "No live weather.");
                 int first = (GenTicks.TicksAbs - GenTicks.TicksGame) / 2500 + 200;
                 int hour = Enumerable.Range(first, 1420 - first).Where(h => source!.HourAt(h * 2500L) is var m && m.Mm >= from && m.Mm <= to &&
-                    Plan(m, source.Place, 25f) is { Type: StormType.Settled, Weather: StormWeather.Rain }).OrderByDescending(h => source!.HourAt(h * 2500L).Sun).FirstOrDefault();
+                    Plan(m, source.Place, 25f) is { Weather: StormWeather.Rain } look && look.Type == type && GenTemperature.GetTemperatureFromSeasonAtTile(h * 2500, map.Tile) + m.AnomalyC > 4f).OrderByDescending(h => source!.HourAt(h * 2500L).Sun).FirstOrDefault();
                 ctx.Require(hour > 0, $"No hour for {name}.");
                 await CloudLiveSteps.GoTo(ctx, map, hour);
                 FallingWindSteps.Tick(1250);
@@ -230,10 +234,10 @@ public static class StormLookSteps
                 }
                 Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
                 seen.Add(Streaks(name));
-                Log.Message($"[4D-3b] {name} at hour {hour}, {source!.HourAt(GenTicks.TicksAbs).Mm:F1} mm: streaks on {seen[^1]:F2}% of the picture.");
+                Log.Message($"[4D-3b] {name} at hour {hour}, {source!.HourAt(GenTicks.TicksAbs).Mm:F1} mm, share {StormPresentationState.CurrentVisual(map).RainShare:F2}: streaks on {seen[^1]:F2}% of the picture.");
             }
             // About .7% moves without any rain.
-            ctx.Assert(seen[0] > 1.5f && seen[0] < .6f * seen[1] && seen[2] > 1.1f * seen[1], $"Streaks on {seen[0]:F1}%, {seen[1]:F1}% and {seen[2]:F1}% of the picture.");
+            ctx.Assert(seen[0] > 1.5f && seen[0] < .7f * seen[1] && seen[2] > 1.1f * seen[1] && seen[4] > 1.5f, $"Streaks on {seen[0]:F1}%, {seen[1]:F1}% and {seen[2]:F1}% of the picture, and {seen[4]:F1}% on the coast.");
         }
         finally
         {
