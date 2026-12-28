@@ -21,7 +21,10 @@ def main():
     sets = [("Observed typhoons", truth)]
     second = "second" in sys.argv
     third = "third" in sys.argv
-    plates = ((("Our wind model, before this step", "free-sea+upper-north"), ("Our wind model, after this step", "free-sea+upper+low-full"),
+    fourth = "fourth" in sys.argv
+    plates = ((("Our wind model, previous round", "free-sea+upper+low-full"), ("Our wind model, this round", "free-sea+upper+low-edge"),
+               ("Real conditions, this round", "free-era5-edge")) if fourth else
+              (("Our wind model, before this step", "free-sea+upper-north"), ("Our wind model, after this step", "free-sea+upper+low-full"),
                ("Real conditions, after this step", "free-era5-full")) if third else
               (("Our wind model, real temperatures, all corrections", "free-sea+upper-north"), ("Our Earth model before, mod temperatures", "free-model-chosen"),
                ("Real conditions, with mid-latitude change", "free-era5-north")) if second else
@@ -42,7 +45,7 @@ def main():
             for left in range(x, x+760, 14):
                 d.line((left, line, left+6, line), fill="#c0392b")
     c.DOC.mkdir(parents=True, exist_ok=True)
-    im.save(c.DOC/("earth-third.png" if third else "earth-second.png" if second else "earth.png"))
+    im.save(c.DOC/("earth-fourth.png" if fourth else "earth-third.png" if third else "earth-second.png" if second else "earth.png"))
 
 
 if __name__ == "__main__":

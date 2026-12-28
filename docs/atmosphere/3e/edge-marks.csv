@@ -1,0 +1,26 @@
+mark,value,passed
+"era5 climate, edge: alive120 within 5 points",7.1,False
+"era5 climate, edge: alive240 within 5 points",4.8,True
+"era5 climate, edge: limit within 5 points",3.1,True
+"era5 climate, edge: past30 within 5 points",4.5,True
+"era5 climate, edge: past45 within 3 points",2.0,True
+"era5 climate, edge: peak within 20%",0.826,True
+"era5 climate, edge: p90 within 20%",0.838,True
+"era5 climate, edge: past55 within 2 points",0.9,True
+"era5 climate, edge: some past 60, at most 2.5%",1.1,True
+"era5 climate, edge: strongest at most 100 m/s",85.8,True
+"era5 climate, edge: over 80 m/s at most 1.5%",0.1,True
+"era5 climate, edge: typical wind within 5 degrees of the equator at most 20 m/s",14.0,True
+"sea+upper+low climate, edge: alive120 within 7 points",-4.2,True
+"sea+upper+low climate, edge: alive240 within 7 points",1.2,True
+"sea+upper+low climate, edge: limit within 7 points",1.6,True
+"sea+upper+low climate, edge: past30 within 7 points",4.9,True
+"sea+upper+low climate, edge: past45 within 3 points",2.9,True
+"sea+upper+low climate, edge: peak within 20%",0.856,True
+"sea+upper+low climate, edge: p90 within 20%",0.893,True
+"sea+upper+low climate, edge: past55 within 2 points",0.5,True
+"sea+upper+low climate, edge: some past 60, at most 2.5%",1.2,True
+"sea+upper+low climate, edge: strongest at most 100 m/s",85.5,True
+"sea+upper+low climate, edge: over 80 m/s at most 1.5%",0.4,True
+"sea+upper+low climate, edge: typical wind within 5 degrees of the equator at most 20 m/s",15.3,True
+"sea+upper+low climate, edge: at most 10 crossings, all years",0.0,True

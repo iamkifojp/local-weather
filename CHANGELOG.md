@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 28 December 2026 · [Typhoon strength calibrated on Earth](docs/atmosphere/3e-earth.md#step-1-results--28-december-2026). New strength rules match real typhoons on years held back from the fit. Accepted by the owner. A second round lets storms continue past 45° and corrects tropical sea temperature and high-level wind for typhoons. A third round corrects low-level wind near the equator, poleward motion and storm lifetime. Lifetimes now match, and equator crossings fell from 83 to 17 but still miss their limit. Offline only.
+- 28 December 2026 · [Typhoon strength calibrated on Earth](docs/atmosphere/3e-earth.md#step-1-results--28-december-2026). New strength rules match real typhoons on years held back from the fit. Accepted by the owner. A second round lets storms continue past 45° and corrects tropical sea temperature and high-level wind for typhoons. A third round corrects low-level wind near the equator, poleward motion and storm lifetime. Lifetimes now match, and equator crossings fell from 83 to 17. A fourth round removed the remaining crossings, limited extreme winds and restored storms past 60°. Offline only.
 
 - 28 December 2026 · [3C-2 storm growth, decay and recovery](docs/atmosphere/3c2-lifecycle.md#results--28-december-2026). Tested gradual sea cooling, shear with dry air, inland decay and post-tropical rules, and corrected the Earth clock. Storms live longer, but the round missed its lifetime mark on two worlds and temperate landfall on three. Awaiting owner decision. Offline only.
 

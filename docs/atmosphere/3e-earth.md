@@ -258,3 +258,46 @@ Fitted on even years along the long-lived ERA5 paths. Past 55 and 60° is 1.5 an
 ```sh
 python3 -B -m tools.atmosphere.run_3e fourth
 ```
+
+## Step 2b results · 28 December 2026
+
+**24 of 25 marks pass, and no storm crosses the equator.** Registered at `17c7745`, scored once, nothing retuned. [Marks](3e/edge-marks.csv), [maps](3e/earth-fourth.png), [rows](3e/free-fourth.csv).
+
+- **Miss: alive at 120 h with ERA5 conditions,** 7.1 points too many against a limit of 5. Step 2 missed the same mark by a similar amount. With our corrected Earth it is 4.2 too few, which passes.
+
+| Free-moving storms, all years | Observed | Step 2 | Our Earth now | ERA5 conditions now |
+|---|---:|---:|---:|---:|
+| Cross the equator | 0 | 17 | 0 | 0 |
+| Typical wind within 5° of the equator, m/s | 13 | | 15 | 14 |
+| Strongest storm, m/s | 95 | 118 | 86 | 89 |
+| Above 80 m/s | 0.4% | | 0.5% | 0.1% |
+| Past 50° | 2.4% | 1.5% | 3.6% | 3.6% |
+| Past 55° | 1.3% | 0 | 1.6% | 1.8% |
+| Past 60° | 0.6% | 0 | 1.0% | 1.0% |
+| Past 30° | 30.5% | 33.6% | 33.2% | 34.6% |
+| Median life, h | 150 | 138 | 138 | 162 |
+| Median peak, m/s | 33 | 29 | 29 | 28 |
+| Strongest tenth, m/s | 64 | 63 | 57 | 53 |
+| Make landfall | 38% | 47% | 47% | 46% |
+
+### What is left
+
+Landfall by ocean, share of storms:
+
+| | Observed | Our Earth | ERA5 conditions |
+|---|---:|---:|---:|
+| SW Pacific | 23% | 76% | 32% |
+| N Indian | 72% | 94% | 93% |
+| SW Indian | 20% | 39% | 31% |
+| N Atlantic | 32% | 50% | 44% |
+| NW Pacific | 62% | 75% | 69% |
+| Australia | 57% | 65% | 73% |
+| NE Pacific | 15% | 10% | 29% |
+
+- The largest gap is the SW Pacific. ERA5 winds bring it close, so our winds there are the likely cause. The other oceans stay high with ERA5 too, which points to our steering.
+- On the maps our tracks are smoother and more alike than real ones, which wander, stall and loop.
+- Storms peak 10–15% too weak. Australian storms never pass 30° (8% observed) and NW Pacific ones do so too often (48% against 38%).
+
+### Recommendation
+
+Accept this as the Earth typhoon rules. Landfall and track variety are weaknesses, not blockers: the owner has said missing coasts is fine. Move to step 4: cancel births too close to a living storm and raise the birth rate to cover them. Then test on a default Planetsmith planet, and the value checker last.
