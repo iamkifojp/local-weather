@@ -21,12 +21,12 @@ internal readonly record struct CloudShade(float Cover, float Edge, float Dark, 
     // Starting points, to be judged by eye. Moving shadows stop at roofs and rock, so most of a storm's gloom is in Even.
     internal static CloudShade Of(CloudLook look) => look switch
     {
-        CloudLook.Hazy => new(.50f, .50f, .07f, .90f, .75f, false, 256, 4f),
-        CloudLook.Patches => new(.35f, .10f, .34f, 1f, 0f, false, 256, 1.8f),
-        CloudLook.Patterned => new(.54f, .60f, .38f, 1f, .30f, true, 256, 2.5f),
-        CloudLook.Dull => new(0f, 1f, 0f, .76f, .90f, false, 256, 0f),
-        CloudLook.Rain => new(0f, 1f, 0f, .66f, .90f, false, 256, 0f),
-        CloudLook.Storm => new(.80f, .14f, .24f, .60f, .60f, false, 900, 8f),
+        CloudLook.Hazy => new(.50f, .50f, .05f, .925f, .75f, false, 256, 5f),
+        CloudLook.Patches => new(.22f, .10f, .26f, 1f, 0f, false, 256, 2.8f),
+        CloudLook.Patterned => new(.54f, .60f, .28f, 1f, .30f, true, 256, 3.3f),
+        CloudLook.Dull => new(0f, 1f, 0f, .82f, .90f, false, 256, 0f),
+        CloudLook.Rain => new(0f, 1f, 0f, .745f, .90f, false, 256, 0f),
+        CloudLook.Storm => new(.80f, .14f, .17f, .70f, .60f, false, 900, 11f),
         _ => new(0f, 1f, 0f, 1f, 0f, false, 256, 0f),
     };
 }
@@ -59,7 +59,7 @@ internal static class CloudPattern
                     noise = next - near + .8f * noise + .6f * Noise(u * 4, v * 4, 4, 31);
                 }
                 else
-                    noise = 1.1f * noise - Nearest(u * 5 + .8f * bendX, v * 5 + .8f * bendY, 5, 5, .7f).Near;
+                    noise = .8f * noise - Nearest(u * 4 + .6f * bendX, v * 4 + .6f * bendY, 4, 4, .6f).Near;
                 raw[y * Size + x] = noise;
             }
         var order = new int[raw.Length];

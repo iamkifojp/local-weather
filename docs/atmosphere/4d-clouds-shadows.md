@@ -197,18 +197,20 @@ After the last run, only an unused comparison sheet was removed. The code was re
 
 ### After the owner's first look
 
-- **Softer edges.** The owner found the shadows too sharp. The first blur then hid the difference between cumulus and stratocumulus, so it was about halved. In cells, it is now 1.8 for cumulus, 2.5 for stratocumulus, 4 for hazy cloud and 8 for storms.
+- **Softer edges.** The owner found the shadows too sharp. The first blur then hid the difference between cumulus and stratocumulus, so it was about halved. The owner then asked for a little more. In cells, it is now 2.8 for cumulus, 3.3 for stratocumulus, 5 for hazy cloud and 11 for storms.
+- **Lighter overall.** Every cloud takes away about a quarter less light than before.
+- **Cumulus spaced out**, so it is not mistaken for stratocumulus. Cover is down from 35% to 22%, in fewer, separate heaps.
 - **Stratocumulus after a photo.** The owner asked for more blur and spacing, after a photo of broken stratocumulus. Even rows of rolls were tried first. It now has soft rolls that join into clumps or thin out to scraps, with wider openings, cover down from 70% to 54%, and centres slightly darker than cumulus so the softer edges still show.
 - **Nimbostratus has its own look**, darker than stratus. Test skies also allow for the grey RimWorld already gives rain.
-- **Runs:** `pickle-qls9uag6` (rain clouds), `pickle-gut8j93x` (first blur), `pickle-xsn2z6bj` (less blur, large rolls), `pickle-8lgswaev` (small even rolls) and `pickle-jtmen3c8` (stratocumulus after the photo) all passed with 0 logged errors.
+- **Runs:** `pickle-qls9uag6` (rain clouds), `pickle-gut8j93x` (first blur), `pickle-xsn2z6bj` (less blur, large rolls), `pickle-8lgswaev` (small even rolls), `pickle-jtmen3c8` (stratocumulus after the photo) and `pickle-4fe3jfue` (lighter, cumulus spaced out) all passed with 0 logged errors.
 
 | Cloud | Brightness of the ground, clear sky = 100% |
 |---|---|
-| Cumulus | 66% in shadow, 100% in the sun |
-| Stratocumulus | 63% in the darkest centres, 100% in the openings |
-| Stratus | 77% |
-| Nimbostratus, raining | 69% |
-| Cumulonimbus | 47% in shadow, 62% in its lightest parts |
+| Cumulus | 74% in shadow, 100% in the sun |
+| Stratocumulus | 73% in the darkest centres, 100% in the openings |
+| Stratus | 83% |
+| Nimbostratus, raining | 77% |
+| Cumulonimbus | 59% in shadow, 63% in its lightest parts |
 
 Not tested: green or snowy ground, dusk, a second colony, or other visual mods.
 
