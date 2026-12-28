@@ -8,7 +8,7 @@ This is the working plan for Claude, Antigravity and Codex. Task status is recor
 
 ## Contents
 
-> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed ([reviewed](docs/atmosphere/3a-tropics-trial.md#antigravity-review--28-december-2026)). Owner chose a [world value checker](#world-value-checker) over more tuning. [3B-1](docs/atmosphere/3b-structure.md#results--28-december-2026) and [3B-2 (storm trail)](docs/atmosphere/3b-trail.md#results--28-december-2026) accepted; [3C](#atmosphere-3c) scored with no qualifying variant ([Antigravity review](docs/atmosphere/3c-review.md#antigravity-review--28-december-2026)). [3C-1b](docs/atmosphere/3c1-formation.md#3c-1b-results--28-december-2026) accepted (`dynamic_rate_both`, `24.5k–63.0k` open-water tiles); [3C-2](#atmosphere-3c-2) scored, two marks missed; 3C-2b replaced by [3E, calibrate on Earth first](docs/atmosphere/3e-earth.md), closed with 3 accepted misses. Awaiting owner decision on [corrected 4c results](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026) before [3C-4](#atmosphere-3c-4).**
+> **27 December 2026 · 1.1.0 published.** [Phase 1](#atmosphere-phase-1) closed with `SC+M2+I` and `FZ` frozen. The [revised roadmap](#atmosphere-roadmap) keeps Planetsmith required through this release. **Phase 2 and Gate B revision (`fronts_v2`) complete; Gate B passed by owner; Phase T (T1–T3) passed Gate T by owner on the Beijing twin (`11-dev-earth30`, `tile 314338`), [3A-1 accepted](docs/atmosphere/3a-steering.md#claude-review), [3A-2 checks passed](docs/atmosphere/3a-calendar.md#results--28-december-2026). [Tropical temperature trial](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026) run, no version passed ([reviewed](docs/atmosphere/3a-tropics-trial.md#antigravity-review--28-december-2026)). Owner chose a [world value checker](#world-value-checker) over more tuning. [3B-1](docs/atmosphere/3b-structure.md#results--28-december-2026) and [3B-2 (storm trail)](docs/atmosphere/3b-trail.md#results--28-december-2026) accepted; [3C](#atmosphere-3c) scored with no qualifying variant ([Antigravity review](docs/atmosphere/3c-review.md#antigravity-review--28-december-2026)). [3C-1b](docs/atmosphere/3c1-formation.md#3c-1b-results--28-december-2026) accepted (`dynamic_rate_both`, `24.5k–63.0k` open-water tiles); [3C-2](#atmosphere-3c-2) scored, two marks missed; 3C-2b replaced by [3E, calibrate on Earth first](docs/atmosphere/3e-earth.md), closed with 3 accepted misses. Corrected 4c accepted. [3C-4](docs/atmosphere/3c4-earth-check.md) registered.**
 
 > **Archived logs (split 25 December 2026):** Completed Tasks 01–13 through the public 1.0.0 release are in [docs/archive/IMPLEMENTATION_PLAN_1.0.0.md](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md). The post-1.0.0 typhoon model and 1.1.0 release log is in [docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md). An untouched backup of the full pre-split plan is preserved at [docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md](docs/archive/IMPLEMENTATION_PLAN_backup_2026-12-25.md).
 
@@ -857,7 +857,7 @@ Reviewed Git history, the T3 changes since `58a9422` including the final handoff
 | [3C-1](#atmosphere-3c-1) | Antigravity | Review 3C, then dynamic birthplaces and frequency |
 | [3C-2](#atmosphere-3c-2) | Codex (run by Claude Code) | Scored, two marks missed. Continues as [3E](docs/atmosphere/3e-earth.md) |
 | [3C-3](#atmosphere-3c-3) | Claude Code | Closed, fixed in [3E](docs/atmosphere/3e-earth.md) |
-| [3C-4](#atmosphere-3c-4) | Antigravity | Awaiting corrected 4c baseline approval before the final Earth check |
+| [3C-4](#atmosphere-3c-4) | Antigravity | [Final Earth check registered](docs/atmosphere/3c4-earth-check.md), Codex substituting |
 | [3D-1](#atmosphere-3d) | Codex | Five-day forecasts on the frozen variant |
 | [3D-2](#atmosphere-3d-2) | Codex | Passage, rain, floods and cost |
 
@@ -1150,7 +1150,7 @@ The original task was written for generated worlds, which have not been run with
 
 **Rewritten 28 December 2026, owner approved.** This replaces the long comparison on generated worlds, which moves to [6C](#planet-calibration-last). The question: do all the typhoon rules, run together from birth to decay, hold up on Earth when another tool checks them?
 
-**Review completed 28 December.** Both fixes were approved. The [corrected 4c results](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026) await owner acceptance before registration.
+**Review completed 28 December.** Both fixes were approved. The [corrected 4c results](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026) were accepted by the owner on 28 December before registration.
 
 **Review first.** Read [3E](docs/atmosphere/3e-earth.md) and review the code and results in `117aca9..66cb9b3` against its registrations. Report the phase gate before any edits. Fix scoped bugs only. Stop if a fix would change a rule or an accepted result.
 
@@ -1160,14 +1160,14 @@ The original task was written for generated worlds, which have not been run with
 |---|---|
 | Strength, movement and lifetime | `calibrate_3e.edge()` |
 | Typhoon-only sea and wind corrections | `climate_3e.environment("all", level=True, upper=True, low=True)` |
-| Births, spacing, season and rate | `births_3e.py` at `66cb9b3`, 200 tries on the game calendar and 82 on the real one |
+| Births, spacing, season and rate | `births_3e.py` at `6bf99dd`, 200 tries on the game calendar and 82 on the real one |
 
 **Do**
 
 1. Write a new runner and a report at `docs/atmosphere/3c4-earth-check.md`, with evidence in `.local/atmosphere/3c4/`. Running `births_3e.py` directly overwrites the corrected 4c evidence.
 2. Register the marks and commit before scoring. Score once on years 40–59, which no earlier step used. They are new random draws on the same Earth climate and are compared with the same 1990–2019 storms, so they test repeatability, not new observations.
 3. Start from the 4c marks. Keep every limit, except the three accepted misses. For those, register limits that catch a result worse than 4c: births a game year, and northern busy months on both calendars. Add the step 2b limits for the strongest storm, storms over 80 m/s, storms past 55° and 60°, and wind near the equator. Compare with real storms born at 8–20°, because ours only start there.
-4. Rebuild the climate and birth chances from an empty cache and match the saved run. The birth-chance cache name does not change with the code, so an old file can hide a change.
+4. Rebuild the climate and birth chances from an empty cache and match the saved run. The corrected cache key includes both source files. Still verify a cold rebuild.
 5. Check the same year when the run starts at different years. Births depend on earlier storms, so history may leak across the start. Report how many storms change and how long a warm-up removes it. 3D and 4A need this answer for reloads.
 6. Check the date line, year boundary, day-five ages, storms over cells with missing sea data, and whether a storm can meet its own trail. Test the spacing rule from finished tracks.
 7. Make a blind map verdict before reading the scores: a full year of tracks and birthplaces, unlabelled, for real storms, ours on both calendars and 1.1 where it can run on Earth. Say so if it cannot.
@@ -2347,3 +2347,8 @@ For the final version. The trial build stays as it is for T3.
 - [Commands and evidence](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026) for the boundary test and years 6–25. Same 23/26, zero crossings and spacing violations. Rebuilt chance cache loads across processes.
 - Request acceptance of 63.70 game births/year and northern shortfalls of 18.319 and 10.348 points as the corrected reference. No tuning, game tests or 3C-4 scoring.
 - Once accepted, use the corrected calendar and weather coverage with the frozen rules and register 3C-4 before scoring years 40–59.
+
+**3C-4 registered / 28 December 2026 / Codex**
+- Owner accepted corrected 4c including all three misses. Reviewed the correction diff through `2f3023b`, earlier gate clear, no open PRs. Generated worlds remain deferred to 6C.
+- [Registration](docs/atmosphere/3c4-earth-check.md) uses corrected unrounded limits. No outcome scoring yet.
+- Next run anonymous maps, record verdict, then score once and stop for the owner.
