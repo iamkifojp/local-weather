@@ -91,3 +91,25 @@ Gales reach two to three times too far and the destructive core about three time
 At Tokyo, Numazu and Kagoshima, a direct hit now gives about 25–29 hours of gales and 12–18 hours of core. The earlier 63 hours counted from first to last rain at 12 mostly tropical colonies.
 
 **Consequences.** Wind fields, core hours, warnings, the share of direct hits, central pressure and rain all depend on this width. It belongs in C2 with the variety in size, and C1 must be rescored after it.
+
+## Splitting the year's rain between ordinary weather and storms
+
+Owner's suggestion, 28 December 2026: lower ordinary rain so typhoons, and later cold cyclones, have room. Looked at on the saved storms with [split_check.py](c1/split_check.py), no marks registered. [All cities](c1/split.csv).
+
+**Today** every year is forced to its own total. A year with typhoons squeezes ordinary rain, and a year without them gets the typhoon share back as ordinary rain.
+
+**Set aside** lowers ordinary rain by the place's average typhoon share every year, and lets storms add on top.
+
+| Lowest to highest year, mm | Set aside | Today | Set aside instead |
+|---|---|---|---|
+| Numazu | 9% | 1,862–2,067 | 1,700–2,770 |
+| Sapporo | 5% | 1,132–1,286 | 1,070–1,436 |
+| Mumbai | 27% | 1,932–2,467 | 1,485–2,977 |
+| Darwin | 21% | 1,503–2,162 | 1,194–5,377 |
+| Karachi | 60% (limit) | 156–187 | 68–617 |
+
+The long-run average stays within 2.5% in every city except Mumbai (7% lower). Quiet years become drier and stormy years wetter. Twelve of the 24 cities had no storm rain, or almost none, and do not change.
+
+Open points: one storm gives Darwin 3,800 mm, so a yearly ceiling is needed. This look did not apply the hourly limit. The game would also need each place's average typhoon share in advance.
+
+**Cold cyclones are partly there already.** Ordinary weather has moving lows and fronts. Fronts bring 64% of cold-half rain in Numazu and 63% in New York, 35% in Halifax and 14% in London, where light rain from weak lows brings most of the rest. Setting aside more rain for cold cyclones would count this twice. What is missing is strength: the lows are 9–18 hPa deep in cities outside the tropics and deserts (Fairbanks 4), and add at most about 4 m/s of wind. The better route is to let some of these lows grow into real storms, and move their rain from the frontal and light-low share.

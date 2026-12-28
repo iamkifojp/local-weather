@@ -2452,3 +2452,7 @@ For the final version. The trial build stays as it is for T3.
 - Speed near Japan matches records (8.2 against 8.4 m/s). Long passages come from width: gales reach two to three times too far, 50 kt winds about three times.
 - Proposed for C2: fit wind reach to IBTrACS radii, then vary size and starting strength. Rescore rain, passages and forecasts afterwards.
 - `structure_3b`, `src/` and `Mod/` untouched. Local main, unpushed.
+
+**Yearly rain split / 28 December 2026 / Owner suggestion, checked by Claude Code**
+- Lower ordinary rain by each place's average typhoon share and let storms add on top. [First look](docs/atmosphere/c1-storm-rain.md#splitting-the-years-rain-between-ordinary-weather-and-storms): long-run averages nearly hold and stormy years become wetter. Needs a yearly ceiling. Register and score it with the rain rescore after C2.
+- Cold cyclones: owner wants them for places typhoons rarely reach. Grow them from the lows and fronts already in ordinary weather and move that rain over, without cutting ordinary rain a second time. Not yet scheduled.
