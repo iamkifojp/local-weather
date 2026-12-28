@@ -57,7 +57,7 @@ Four of nine land inside the real range and the other five are low, Hainan only 
 | Darwin | 9% | 1,503–2,162 mm | 1,367–3,379 mm | 100% |
 | Karachi | 50% (limit) | 156–187 mm | 78–513 mm | 103% |
 
-- Darwin and Karachi each reach their yearly ceiling once.
+- Darwin and Karachi both reach their yearly ceiling in at least one year.
 - The mark on deep storms rests on four passes.
 - Karachi still gets half its rain from storms, and Mumbai more than recorded storms would bring. Both follow from too many storms in the northern Indian Ocean, which is deferred.
 - Inland and high-latitude cities do not change.
