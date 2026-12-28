@@ -1226,7 +1226,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 
 #### 4A · Claude Code · Full weather in the game · proposed 28 December 2026
 
-[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Awaiting owner approval. No code yet.** 4B–4F are planned after 4A.
+[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. 4B–4F are planned after 4A. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
 
 | Step | Work | Status |
 |---|---|---|
@@ -1234,7 +1234,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 | 4A-2 | Everyday weather for one place and year | Proposed |
 | 4A-3 | Typhoons with the C1–C3 rules, and their speed (carried item 1) | Proposed |
 | 4A-4 | Snow near freezing, less clockwork showers, cloud before rain | Proposed |
-| 4A-5 | Live colonies behind the developer switch, one windowed scenario | Proposed |
+| 4A-5 | Live colonies behind a checkbox, off by default, one windowed scenario | Proposed |
 
 ### 1.1 release history
 
