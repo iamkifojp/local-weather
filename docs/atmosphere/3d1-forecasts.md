@@ -51,6 +51,8 @@ Input hashes: [docs/atmosphere/3d1/inputs.sha256](3d1/inputs.sha256).
 
 ## Results · 28 December 2026
 
+**Owner accepted · 28 December 2026.** Adopted **`extrapolate_systems`** for `0–120 h` with `0–48 h` reliable for strike warnings, `48–72 h` as a broad watch corridor, and `96–120 h` as wide cone/outlook only. Cleared to proceed to **3D-2 · Codex**. (Minor caption note on `example_issues.png` — `"Star: colony"` vs red-dot marker — skipped by owner.)
+
 **`extrapolate_systems` is clearly the best method at every lead time (`12–120 h`)**, beating both `constant_velocity` and `persistence_steering` (and the `seasonal_climate` diagnostic ablation) in track error, skill, landfall detection, dissipation timing, colony false-alarm rate, and consecutive-issue stability. No retuning was performed. After registration (`852b154`), `score_3d1.py` required two non-physics fixes only: passing `"valid_tick"` to `_first_landfall_tick` for forecast rows, and replacing `matplotlib` plotting with `PIL` rendering (all 10 other files in `inputs.sha256` remain byte-for-byte unchanged).
 
 ### Parity & invariance checks
