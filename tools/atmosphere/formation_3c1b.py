@@ -83,7 +83,7 @@ def pool_region(lon, belt):
 
 def build_full_region_pools(tsv_path: Path, env: s3b.WorldEnvironment, *, limit=20) -> dict[int, FullRegionPool]:
     """Build two-level pools retaining ALL eligible warm, deep, open-water tiles per subcell."""
-    if limit not in (20, 26, 30):
+    if limit not in (20, 25, 26, 30):
         raise ValueError(limit)
     g = env.grid
     seas = env.seas

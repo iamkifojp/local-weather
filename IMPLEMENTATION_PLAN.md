@@ -2373,3 +2373,8 @@ For the final version. The trial build stays as it is for T3.
 - Persistent drift matched turn statistics but caused 4–6 live crossings per arm. Near-equator wind failed on the real calendar and remains unverified without drift.
 - Owner flagged future extratropical formation from 25°. Recorded overlap after scoring. No experimental settings adopted, runtime unchanged.
 - Await owner decision before a 25° trial or latitude taper. 3D-1 remains on hold. Generated worlds deferred to 6C.
+
+**3C-6 registered / 28 December 2026 / Codex**
+- Owner approved [8–25° births and an equatorial taper](docs/atmosphere/3c6-taper.md). Reviewed the 3C-5 handoff through a93e67e. No other blockers or open PRs.
+- Carry forward 3C-4/5 low-latitude excess, high-latitude reach, equatorial wind and drift crossings. The 30° rate miss remains recorded. Generated worlds deferred to 6C.
+- Compare regional, full and tapered motion on both calendars. No freeze or runtime changes.
