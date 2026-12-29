@@ -83,6 +83,8 @@ internal static class StormStagePatch
 
     private static void BeforeDecision(Map ___map, int ___ticksWhenRainAllowedAgain, ref int ___curWeatherDuration)
     {
+        // The live weather prefix steers these after resolving weather ownership.
+        if (LiveAtmosphere.Active && AtmosphereColonies.Controls(___map, out _)) return;
         // Runs every tick on every map, so the dormant path does almost no work.
         // Still fade out any already-spawned marked tornado if storms or API-only are toggled off mid-tornado.
         if (!ScheduledWeather.TrialEnabled || !ScheduledWeather.IsActive)
@@ -106,11 +108,13 @@ internal static class StormStagePatch
             SafeTickTornado(___map, allowSpawn: ScheduledWeather.TyphoonTrial || ScheduledWeather.ExtendedTrial);
     }
 
-    private static void SafeTickTornado(Map map, bool allowSpawn)
+    internal static void SafeTickTornado(Map map, bool allowSpawn, WeatherSource? live = null)
     {
+        if (tornadoFailed) return;
         try
         {
-            TyphoonTornado.Tick(map, allowSpawn);
+            if (live != null) TyphoonTornado.TickLive(map, live, allowSpawn);
+            else TyphoonTornado.Tick(map, allowSpawn);
         }
         catch (Exception exception)
         {

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [Live tornadoes](docs/atmosphere/5c-typhoons.md#5c-4-evidence) can form outside the eye from 33 m/s, with at most two per typhoon per tile. Squalls use 1.1 supercell rules. Damage tiers are unchanged. Release builds and the focused tornado check passed. In-game verification remains in 5C-5.
+
 - 30 December 2026 · Overlapping typhoons now credit rain to the wettest storm even if another brings the strongest wind. Release builds and the focused flood check passed.
 
 - 30 December 2026 · [Live typhoons](docs/atmosphere/5c-typhoons.md#5c-3-evidence) can now trigger an Odyssey river flood after three rainfall units in six hours. Each storm gets one chance per colony using the existing odds. Release builds and the focused rainfall check passed. In-game verification remains in 5C-5.

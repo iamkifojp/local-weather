@@ -25,6 +25,29 @@ internal static class TornadoLetter
         string label = "LocalWeather_TornadoLetter".Translate().CapitalizeFirst();
         if (Sent(label, map, storm))
             return;
+        Send(map, tornado, type, label);
+    }
+
+    internal static void FormedLive(Map map, Thing tornado, StormType type)
+    {
+        if (StormSwitches.LiveTornadoes(trial))
+            Send(map, tornado, type, "LocalWeather_TornadoLetter".Translate().CapitalizeFirst());
+    }
+
+    internal static bool FormedAt(Map map, long tick)
+    {
+        string label = "LocalWeather_TornadoLetter".Translate().CapitalizeFirst();
+        long arrival = tick - (GenTicks.TicksAbs - GenTicks.TicksGame);
+        foreach (var entry in Find.Archive.ArchivablesListForReading)
+            if (entry is Letter letter && letter.arrivalTick == arrival && letter.Label.RawText == label &&
+                letter.lookTargets?.targets is { } targets)
+                foreach (GlobalTargetInfo target in targets)
+                    if (target.WorldObject == map.Parent) return true;
+        return false;
+    }
+
+    private static void Send(Map map, Thing tornado, StormType type, string label)
+    {
         string text = (type == StormType.Typhoon ? "LocalWeather_TornadoTyphoon" : "LocalWeather_TornadoSquall").Translate(map.Parent.LabelCap);
         // The second target names the colony after the tornado is gone.
         Find.LetterStack.ReceiveLetter(label, text, LetterDefOf.ThreatBig,

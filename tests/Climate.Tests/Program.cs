@@ -11,6 +11,13 @@ const int TicksPerDay = 60000;
 const int Year = 60 * TicksPerDay;
 int passed = 0, failed = 0;
 
+if (args is ["live-tornado"])
+{
+    LiveTornadoChecks.Check();
+    Console.WriteLine("Live tornado checks passed.");
+    return 0;
+}
+
 if (args is ["typhoon-flood"])
 {
     TyphoonFloodChecks.Check();

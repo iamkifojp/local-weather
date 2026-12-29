@@ -81,6 +81,8 @@ internal static class AtmospherePatches
         try
         {
             bool letGameDecide = AtmosphereAuthority.Tick(___map, source, ___ticksWhenRainAllowedAgain, ref ___curWeatherDuration);
+            if (LiveAtmosphere.Active)
+                StormStagePatch.SafeTickTornado(___map, TornadoPatch.IsActive, source);
             if (GenTicks.TicksAbs % WeatherSource.TicksPerHour == WeatherSource.TicksPerHour - 1)
                 RiverFloodPatch.AfterLiveHour(___map, source);
             return letGameDecide;

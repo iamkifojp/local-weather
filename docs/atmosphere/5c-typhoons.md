@@ -20,7 +20,7 @@ Use the existing track, intensification, decay and local wind direction. Carry t
 
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release` built runtime and steps with zero warnings and errors.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release --no-restore -p:UseSharedCompilation=false -- typhoon-passage` passed. [Synthetic track](../../tests/Climate.Tests/TyphoonPassageChecks.cs) crosses between hours, with two near-50 m/s eyewalls, calm centre, reversed wind, persistent warning and four negative cases.
-- No game launch, visual review, performance run or full suite. Check the actual fade in 5C-5. For 5C-4, the passage's hourly peak can miss a compact eyewall. Include the between-hour maximum when determining tornado odds. Translate the three eye lines in 6B.
+- No game launch, visual review, performance run or full suite. Check the actual fade in 5C-5. For 5C-4, the passage's hourly peak can miss a compact eyewall. 5C-4 now samples the changing wind between hours. Translate the three eye lines in 6B.
 
 ### 5C-2a review follow-up · 30 December 2026
 
@@ -91,9 +91,9 @@ The window uses absolute hours. On reload, reconstruct earlier samples from the 
 
 Overlapping typhoons can supply different wind and rain maxima. Keep a separate rain passage for the live flood window, its reconstruction and the previous-year lookup. The original wind passage continues to drive wind damage. Both Release projects built cleanly and the same `typhoon-flood` command above passed with an overlap and reconstructed history case. Owner deferred recovery of historical overrides to 6A.
 
-## 5C-4 · Codex · Tornadoes
+## 5C-4 · Codex · Tornadoes · Complete
 
-Preserve 1.1 supercell behaviour for 1.2 squalls. For typhoons use peak local wind, interpolate between the following knots and clamp above 70 m/s. Each second chance is conditional on the first tornado forming.
+Preserve 1.1 supercell behaviour for 1.2 squalls. For typhoons sample current local wind every 25 ticks, including between hours, interpolate between the following knots and clamp above 70 m/s. Each second chance is conditional on the first tornado forming.
 
 | m/s | First | Second given first |
 |---:|---:|---:|
@@ -104,7 +104,16 @@ Preserve 1.1 supercell behaviour for 1.2 squalls. For typhoons use peak local wi
 | 59 | 20% | 20% |
 | 70 | 30% | 30% |
 
-At most two per tile per typhoon, outside the eye. Resolve once per passage, including across reloads and year boundaries. Exit when both tornado types respect the switch and cap.
+At most two per tile per typhoon, outside the eye. Use two fixed draws per tile and track. Each gets one opportunity when the wind reaches its threshold, including across reloads and year boundaries. The second can form from the next sample onward. Exit when both tornado types respect the switch and cap.
+
+### 5C-4 evidence
+
+30 December 2026 · Reviewed 5C-3 through `fa30178`. No open PRs. Overlap corrected first. The owner deferred pre-load flood overrides to 6A.
+
+- [Formation](../../src/Climate/TornadoThresholds.cs) uses world, tile and track identity. At 70 m/s the two draws give a 9% chance of two if both placements are possible and the storm stays strong for another sample. No retries after a failed placement or suppressed opportunity. The first formation sends the warning. On reload or New Year, reconstruct past crossings from modelled winds. If the first warning cannot be matched by colony, label and tick in the archive, suppress the second. No new save fields.
+- [Live tornadoes](../../src/Game/TyphoonTornado.cs) follow the downwind heading and fade in the eye or on loss of weather control. Normalize speed at formation by 80 m/s for the unchanged four tiers (steps at 44, 56 and 68 m/s). Both types require regional storms and tornadoes, with typhoons also required for spin-ups. Direct wind damage remains independent.
+- A continuous run of squall hours has one opportunity one hour after onset while rain is applied. Reuse the 1.1 terrain and climate potential, 22% base chance scaled by potential and strength, tier blend, movement and damage.
+- Runtime and Pickle steps Release build passed with zero warnings and errors. [Focused check](../../tests/Climate.Tests/LiveTornadoChecks.cs) `live-tornado` passed for knots, interpolation, eye, repeat crossings, failed placement logic, conditional second, New Year reconstruction and squall timing. No full suite or game launch. Verify actual spawning, warning, switches, steering and fade in 5C-5.
 
 ## 5C-5 · Antigravity · One combined windowed check
 

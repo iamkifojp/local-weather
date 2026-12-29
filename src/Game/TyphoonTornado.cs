@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
@@ -13,7 +14,7 @@ namespace PlanetsmithLocalWeather;
 /// <summary>
 /// Local Weather's tornadoes. Supports two distinct types encoded
 /// statelessly in RimWorld's saved Tornado.direction field (zero new save state, safe mod removal):
-/// - Typhoon spin-ups: short, narrow, one to ten per core by strength on a normal map (scaled by map area), straight-line wind-aligned path.
+/// - Typhoon spin-ups: short, narrow, up to two per live passage (1.1 uses area and strength), straight-line wind-aligned path.
 /// - Mid-latitude supercells: single, wide, long-tracked wandering tornado on severe flat continental Squalls.
 /// </summary>
 internal static class TyphoonTornado
@@ -116,23 +117,82 @@ internal static class TyphoonTornado
                         TornadoLetter.Formed(map, formed, effect.Type);
             }
             else if (squallActive && effect.Stage == 0 && GenTicks.TicksAbs == effect.EpisodeStart + StormSchedule.Hour)
+                Supercell(map, effect.EpisodeStart, effect.Strength, live: false);
+        }
+
+        SteerAll(map, tyCore, squallActive, tyCore ? TyphoonWindHeading(map, effect) : null);
+    }
+
+    private static void Supercell(Map map, long start, float strength, bool live)
+    {
+        float potential = SupercellPotential(map);
+        if (potential > 0.1f && Draw(start, map, StormType.Squall, 1) < SupercellChance * potential * strength)
+        {
+            int tier = TornadoProfile.SupercellTier(0.55f * potential + 0.45f * strength);
+            if (TrySpawn(map, Gen.HashCombineInt((int)start, map.Tile.tileId), TornadoKind.Supercell, tier) is { } formed)
             {
-                float potential = SupercellPotential(map);
-                if (potential > 0.1f &&
-                    Draw(effect.EpisodeStart, map, StormType.Squall, 1) < SupercellChance * potential * effect.Strength)
+                if (live) TornadoLetter.FormedLive(map, formed, StormType.Squall);
+                else TornadoLetter.Formed(map, formed, StormType.Squall);
+            }
+        }
+    }
+
+    private static readonly ConditionalWeakTable<TyphoonPassage, TornadoThresholds> opportunities = new();
+
+    internal static void TickLive(Map map, WeatherSource source, bool allowSpawn)
+    {
+        long now = GenTicks.TicksAbs;
+        bool sample = now % TornadoThresholds.Interval == 0;
+        bool steer = HasAny(map);
+        if (!steer && (!sample || !map.IsPlayerHome)) return;
+
+        bool controlled = AtmosphereAuthority.Read(map).Mode == AuthorityMode.Controlled;
+        bool canSpawn = sample && allowSpawn && controlled && map.IsPlayerHome && StormSwitches.LiveTornadoes(trial);
+        WeatherMoment wind = source.At(now);
+        bool core = controlled && wind.Passage != null && wind.EyeClear == 0 && ScheduledWeather.LiveTyphoons;
+        float heading = GenMath.PositiveMod(wind.LocalFrom + 180f, 360f);
+        if (sample && map.IsPlayerHome && wind.Passage is { } track && wind.LocalMs >= 33)
+        {
+            long id = unchecked((long)track.Id);
+            if (!opportunities.TryGetValue(track, out var rolls))
+            {
+                rolls = new(Draw(id, map, StormType.Typhoon, 41), Draw(id, map, StormType.Typhoon, 42));
+                rolls.Restore(source, track, now);
+                if (rolls.FirstTick >= 0)
+                    rolls.FirstFormed = TornadoLetter.FormedAt(map, rolls.FirstTick);
+                opportunities.Add(track, rolls);
+            }
+            // A disabled, overridden or obstructed opportunity expires at the same tick as a successful one.
+            int slot = rolls.Advance(now, wind);
+            if (slot != 0 && canSpawn && core)
+            {
+                int seed = Gen.HashCombineInt(unchecked((int)id + slot * 97), map.Tile.tileId);
+                int tier = TornadoProfile.TyphoonTier(wind.LocalMs / 80f);
+                if (TrySpawn(map, seed, TornadoKind.Typhoon, tier, heading) is { } formed && slot == 1)
                 {
-                    int tier = TornadoProfile.SupercellTier(0.55f * potential + 0.45f * effect.Strength);
-                    if (TrySpawn(map, Gen.HashCombineInt((int)effect.EpisodeStart, map.Tile.tileId),
-                        TornadoKind.Supercell, tier) is { } formed)
-                        TornadoLetter.Formed(map, formed, effect.Type);
+                    rolls.FirstFormed = true;
+                    TornadoLetter.FormedLive(map, formed, StormType.Typhoon);
                 }
             }
         }
 
+        bool squall = false;
+        if (!wind.InTyphoon && (steer || (canSpawn && now % WeatherSource.TicksPerHour == 0)) &&
+            AtmosphereAuthority.Read(map) is { Mode: AuthorityMode.Controlled, Applied.rainRate: > .1f } &&
+            LiveStorms.At(map, source, now) is { Type: StormType.Squall } look)
+        {
+            squall = true;
+            if (canSpawn && TornadoThresholds.SupercellTime(source, now))
+                Supercell(map, now - WeatherSource.TicksPerHour, look.Strength, live: true);
+        }
+        if (steer || canSpawn) SteerAll(map, core, squall, core ? heading : null);
+    }
+
+    private static void SteerAll(Map map, bool tyCore, bool squallActive, float? tyHeading)
+    {
         if (Def is not { } def) return;
         List<Thing> tornadoes = map.listerThings.ThingsOfDef(def);
         if (tornadoes.Count == 0) return;
-        float? tyHeading = tyCore ? TyphoonWindHeading(map, effect) : null;
         for (int i = 0; i < tornadoes.Count; i++)
         {
             if (tornadoes[i] is not Tornado t || !TornadoProfile.TryDecode(Heading(t), out TornadoKind kind, out int tier))
