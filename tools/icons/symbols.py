@@ -231,7 +231,7 @@ LIGHT = dict(
 
 
 CLEAR_DAY = dict(clear=lambda: sunny(canvas(), 64, 52))
-CLEAR_NIGHT = dict(clear_night=lambda: star(crescent(canvas(), 60, 55, 25), 86, 36, 11))
+CLEAR_NIGHT = dict(clear_night=lambda: star(crescent(canvas(), 60, 55, 25), 86, 36, 11), aurora=lambda: aurora(canvas()))
 
 
 # Moisture
@@ -343,6 +343,83 @@ def alert(out):
     return out
 
 
+# The game's own events, and the deep lows planned for later
+
+TOXIC, TOXIC_LOW, SMOKE, SMOKE_LOW, BLOOD = (150, 186, 92), (104, 138, 62), (112, 116, 122), (78, 82, 88), (178, 44, 44)
+INKY = (30, 32, 38)
+
+
+def skull(out, x, y, scale=1):
+    def masks(grow):
+        jaw = [(x - 9 * scale, y + 6 * scale), (x + 9 * scale, y + 6 * scale), (x + 8 * scale, y + 19 * scale), (x - 8 * scale, y + 19 * scale)]
+        base = ImageChops.lighter(disc(x, y, 16 * scale + grow), filled(jaw))
+        return ImageChops.lighter(base, edge(jaw, grow)) if grow else base
+    blot(out, masks, PALE)
+    for side in (-1, 1):
+        paint(out, disc(x + 6.5 * side * scale, y + 2 * scale, 4.6 * scale), BLACK)
+        paint(out, stroke([(x + 3 * side * scale, y + 14 * scale), (x + 3 * side * scale, y + 18 * scale)], 1.8), BLACK)
+    paint(out, filled([(x, y + 6 * scale), (x + 2.4 * scale, y + 11 * scale), (x - 2.4 * scale, y + 11 * scale)]), BLACK)
+    return out
+
+
+def eclipse(out):
+    sunny(out, 64, 71, 20, 7)
+    shapes(out, (circle(16.5, 66, 69), INKY))
+    return out
+
+
+def dark_sky(out):
+    return cloud(sunny(out, 78, 54, 12, 5), 61, 78, 1.18, SMOKE, SMOKE_LOW)
+
+
+def toxic(out):
+    shapes(out, *((circle(r, x, y), TOXIC) for x, y, r in ((45, 88, 4.5), (62, 86, 4), (80, 89, 4.5), (54, 101, 4), (72, 102, 4.5))))
+    return cloud(out, 64, 61, 1.1, TOXIC, TOXIC_LOW)
+
+
+def volcano(out):
+    shapes(out, ([(54, 70), (74, 70), (96, 107), (32, 107)], (128, 104, 92)))
+    shapes(out, ([(54, 70), (74, 70), (77, 82), (71, 79), (68, 91), (62, 80), (55, 88)], EMBER))
+    return cloud(out, 65, 53, .92, SMOKE, SMOKE_LOW)
+
+
+def blood_rain(out):
+    drops = [[(64 + dx + 3, 83), (64 + dx - 4, 99)] for dx in (-17, 0, 17)]
+    lines(out, 6.5, *((drop, BLOOD) for drop in drops))
+    return cloud(out, 64, 61, 1.1, SMOKE, SMOKE_LOW)
+
+
+def pall(out):
+    parts = [([(px, py) for px, py in stream(34, 94, y, 4)], (3, 7, 7.5, 7, 3), colour) for y, colour in ((88, SMOKE), (102, SMOKE_LOW))]
+    return ribbons(skull(out, 64, 57, 1.05), *parts)
+
+
+def deep_low(out):
+    """One long spiral arm winding into a cold low. A typhoon has two arms and an open eye."""
+    arm = [(61 + (4 + 31 * t / 80) * math.cos(math.radians(200 + 7 * t)), 70 + (4 + 29 * t / 80) * math.sin(math.radians(200 + 7 * t))) for t in range(81)]
+    ribbons(out, (arm, (7, 8, 9, 10, 9, 3), PALE))
+    return small_flake(out, 90, 96, 14)
+
+
+def flashstorm(out):
+    bolt(out, 44, 77, .72)
+    bolt(out, 86, 77, .72)
+    return bolt(out, 65, 70, 1.12)
+
+
+def aurora(out):
+    """One hanging curtain, green at the foot and violet at the top."""
+    foot = [(28 + 72 * t / 60, 70 + 7 * math.sin(math.pi * t / 20)) for t in range(61)]
+    def band(low, high):
+        return foot_at(low) + foot_at(high)[::-1]
+    def foot_at(rise):
+        return [(x, y - rise * (1 + .12 * math.sin(x / 5))) for x, y in foot]
+    shapes(out, (band(0, 40), (150, 132, 214)))
+    paint(out, filled(band(0, 28)), (92, 178, 196))
+    paint(out, filled(band(0, 15)), (122, 226, 164))
+    return star(star(out, 34, 88, 7), 92, 90, 5)
+
+
 HAZARDS = dict(
     typhoon=lambda: typhoon(canvas()),
     tornado=lambda: tornado(canvas()),
@@ -356,6 +433,15 @@ HAZARDS = dict(
     heat_wave=lambda: thermometer(sunny(canvas(), 50, 72, 12, 6), 82, FLUID, 1, 45, 94),
     cold_snap=lambda: thermometer(small_flake(canvas(), 48, 76, 18), 80, FLUID, .1, 45, 94),
     drought=lambda: drought(canvas()),
+    flashstorm=lambda: flashstorm(canvas()),
+    solar_flare=lambda: bolt(sunny(canvas(), 54, 66, 15, 7), 86, 86, .8, PALE),
+    eclipse=lambda: eclipse(canvas()),
+    dark_sky=lambda: dark_sky(canvas()),
+    toxic=lambda: toxic(canvas()),
+    volcano=lambda: volcano(canvas()),
+    blood_rain=lambda: blood_rain(canvas()),
+    pall=lambda: pall(canvas()),
+    deep_low=lambda: deep_low(canvas()),
     alert=lambda: alert(canvas()),
 )
 
@@ -505,4 +591,7 @@ if __name__ == '__main__':
     icons['held_thunder'] = Image.alpha_composite(icons['thunder'], marks['locked'])
     family_preview(icons, (('Typhoon, tornado, monsoon, thunderstorm, squall', names[:5]), ('Blizzard, dust storm, dry lightning, flood, drought', [*names[5:9], 'drought']),
                            ('Heat wave, cold snap, any other event, forced thunderstorm', ['heat_wave', 'cold_snap', 'alert', 'held_thunder']))).save(out / 'preview-hazards.png')
+    family_preview(icons, (('Flashstorm, solar flare, eclipse, darkened sky, toxic', ['flashstorm', 'solar_flare', 'eclipse', 'dark_sky', 'toxic']),
+                           ('Volcanic, blood rain, death or gray pall, bomb cyclone, typhoon', ['volcano', 'blood_rain', 'pall', 'deep_low', 'typhoon']),
+                           ('Aurora, on the night sky', ['aurora', 'clear_night']))).save(out / 'preview-events.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')

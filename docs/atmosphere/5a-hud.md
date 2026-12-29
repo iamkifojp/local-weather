@@ -142,3 +142,27 @@ The owner suggested temperature or pressure for the last steps, whichever matter
 
 The hot limit matches the Weather tab's hot days. The Moisture and temperature icons are therefore used on the HUD as well as in the Weather tab.
 - **Hazards drafted, 30 December** (`preview-hazards.png`): `typhoon`, `tornado`, `monsoon`, `thunder`, `squall`, `blizzard`, `dust`, `dry_lightning`, `flood`, `drought`, `heat_wave`, `cold_snap`, and `alert` for any other event. Awaiting the owner's look.
+- **Event icons drafted, 30 December** (`preview-events.png`), from the installed Core and DLC `GameConditionDef` and `WeatherDef` lists. Awaiting the owner's look. Proposed mapping by defName:
+
+| Icon | Game conditions and weathers |
+|---|---|
+| `flashstorm` | Flashstorm |
+| `solar_flare` | SolarFlare, EMIField |
+| `eclipse` | Eclipse |
+| `dark_sky` | SunBlocker, GiantSmokeCloud, DarkenedSkies, UnnaturalDarkness and its two weathers |
+| `toxic` | ToxicFallout, ToxicSpewer, NoxiousHaze, ToxRain |
+| `volcano` | VolcanicWinter, VolcanicAsh, VolcanicDebris, LavaFlow |
+| `blood_rain` | BloodRain |
+| `pall` | DeathPall, GrayPall, UnnaturalFog |
+| `heat_wave` | HeatWave, UnnaturalHeat, HeatVentHeat |
+| `cold_snap` | ColdSnap, DeepFreeze |
+| `drought` | DroughtInitial, Drought |
+| `thunder`, `dry_lightning`, `blizzard`, `dust` | RainyThunderstorm, DryThunderstorm, Blizzard, Sandstorm |
+| `aurora`, in the Sky slot, not a warning | Aurora |
+| Moisture or Wind icon with an arrow | TorrentialRain, BlindFog, Windy |
+| `temperature` with the padlock | ClimateAdjustment |
+| Padlock on the current weather's icon | WeatherController |
+| `alert` | Weather events from other mods |
+| No icon, not weather | Psychic conditions, HateChantDrone, GillRot, BioluminescentSpores, Planetkiller, ClimateCycle |
+
+`deep_low` is for the extratropical cyclones planned from 25° latitude. Nothing in the mod creates them yet, so it stays unused until then. Our Marine, CoastalSnow and InlandSnow storms use `rain` or `snow` with an arrow, and `blizzard` when severe.
