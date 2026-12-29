@@ -127,7 +127,7 @@ Approved by the owner before 5A-2.
 | Weather tab, yearly rain / hardly any | `rain` / `no_rain` (was `dry`) |
 | Weather tab, wet summer and dry winter | `wet_summer` (was `sun`) |
 
-Heat waves and cold snaps are Hazards. Awaiting the owner's look.
+Heat waves and cold snaps are Hazards. **Locked by owner.**
 - **HUD slots, owner's correction, 30 December:** wind, clouds, warnings, in that order. This replaces Clouds, Current Condition, Wind above. So rain and snow show as streaks under the cloud in the Sky icon, and the Moisture and temperature icons stay in the Weather tab. The third slot shows the most important other condition until a warning takes it over (owner's idea). Proposed order, first match wins:
 
 | Third slot | Icon |
@@ -138,7 +138,7 @@ Heat waves and cold snaps are Hazards. Awaiting the owner's look.
 | 4. Freezing, or hot at 30 °C and above | `freezing`, or `temperature` with the red arrow |
 | 5. Nothing special | `temperature` |
 
-The owner suggested temperature or pressure for the last steps, whichever matters more. Pressure is not in `WeatherMoment` and is reserved for Weather Tech. Proposed: leave it to that add-on, where a barometer could unlock it between steps 3 and 4. Awaiting the owner.
+The owner suggested temperature or pressure for the last steps, whichever matters more. Pressure is not in `WeatherMoment` and is reserved for Weather Tech. Proposed: leave it to that add-on, where a barometer could unlock it between steps 3 and 4.
 
 The hot limit matches the Weather tab's hot days. The Moisture and temperature icons are therefore used on the HUD as well as in the Weather tab.
 - **Hazards drafted, 30 December** (`preview-hazards.png`): `typhoon`, `tornado`, `monsoon`, `thunder`, `squall`, `blizzard`, `dust`, `dry_lightning`, `flood`, `drought`, `heat_wave`, `cold_snap`, and `alert` for any other event. **Locked by owner.**
@@ -167,3 +167,18 @@ The hot limit matches the Weather tab's hot days. The Moisture and temperature i
 
 `deep_low` is for the extratropical cyclones planned from 25° latitude. Nothing in the mod creates them yet, so it stays unused until then. Our Marine, CoastalSnow and InlandSnow storms use `rain` or `snow` with an arrow, and `blizzard` when severe.
 - **Sky family, 30 December** (`preview-sky.png`). Owner rules: one day frame for every hour, so dusk and night frames are dropped, along with the dusk and night cloud tints. Night shows only as a moon in place of the sun. Cirrocumulus is one outlined sheet with blue lines between its grains. Its grains are small ovals so more blue shows, **chosen by owner**. Cirrostratus is three sheets of thin cloud, with a small sun and a wide, thin orange halo off to one side, because the cloud is the subject. Rain streaks are grey in every family, including `rain`, `no_rain`, `wet_summer` and `monsoon`. On the Sky icons, rain and snow fall out through the curve below the frame. Awaiting the owner's look. The HUD stacks three layers: `sky`, then what falls (`fall-light_rain`, `fall-rain`, `fall-heavy_rain`, `fall-light_snow`, `fall-heavy_snow`), then `cloud-<type>`. Cirrostratus, altostratus and cumulus also have a `-night` version. `clear`, `clear_night` and `aurora` are whole icons. Tapering rain or snow uses the light layer. Proposed: the upper cloud stays in the tooltip, because a second cloud is unreadable at this size.
+
+## 5A-2 results · 30 December 2026 · Claude Code
+
+**The Sky HUD works in the game, and the Weather tab uses the same icons.** The owner locked all icon families. These results replace the earlier `Hud/` and `Panel/` folders and the Clouds, Condition, Wind order above.
+
+- **Icons:** one shared folder, `Mod/Textures/PlanetsmithLocalWeather/Icons/`, so no picture is stored twice. The old `Panel/` set is gone. Export with `python3 tools/icons/symbols.py .local/atmosphere/5a/symbols Mod/Textures/PlanetsmithLocalWeather/Icons`.
+- **Rules:** [SkyIcons.cs](../../src/Climate/SkyIcons.cs) picks every icon, arrow and warning without the game. When several warnings run at once, the most dangerous one is shown and the tooltip names the others.
+- **HUD:** [LiveSkyHud.cs](../../src/UI/LiveSkyHud.cs), 200 × 72, vanilla menu background. Drag to move, right-click to reset. It hides on the world map, in screenshot mode, with the weather preview setting off, and when an add-on hides the information. A fault turns off only the HUD.
+- **Animation (owner's idea):** a changed icon crossfades in 0.8 s. A new warning also swells twice in 1.8 s. Nothing moves otherwise.
+- **Learning Helper:** starts 86 px from the top while the HUD is in its corner, and at its usual 8 px otherwise.
+- **Found in the first run and fixed:** the HUD announced rain up to 720 ticks (12 seconds at normal speed) before the game showed it. It now waits for the game's own weather label. Warnings still appear at once.
+
+**Evidence:** Release builds of the mod and steps have 0 warnings and 0 errors. `Climate.Tests -- sky-readout` passed. [sky-hud.feature](../../Mod/Pickle/Features/sky-hud.feature) passed 1/1 in both windowed 1600 × 900 runs (`pickle-5yudhppz`, then `pickle-r_etj0kf` after the fix). Pictures are in `.local/atmosphere/5a/verify`.
+
+**Not tested, for 5A-3:** dragging and right-click with a real mouse, hovering for tooltips, larger UI scales, night, snow, forced weather with the padlock, typhoon and tornado warnings, and the locked state. Full `Climate.Tests` was not run.

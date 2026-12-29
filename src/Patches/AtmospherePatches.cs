@@ -45,6 +45,8 @@ internal static class AtmospherePatches
             Add(AccessTools.DeclaredMethod(typeof(WeatherOverlayDualPanner), nameof(SkyOverlay.TickOverlay), [typeof(Map), typeof(float)]), nameof(HurryFalling), true);
             Add(AccessTools.DeclaredMethod(typeof(WeatherOverlayDualPanner), nameof(SkyOverlay.TickOverlay), [typeof(Map), typeof(float)]), nameof(ResetFalling));
             Add(AccessTools.DeclaredMethod(typeof(MapInterface), "MapInterfaceOnGUI_BeforeMainTabs", Type.EmptyTypes), nameof(DrawHud));
+            Add(AccessTools.DeclaredMethod(typeof(LearningReadout), nameof(LearningReadout.LearningReadoutOnGUI), Type.EmptyTypes),
+                nameof(LowerLearningHelper), transpiler: true);
         }
         catch
         {
@@ -68,6 +70,7 @@ internal static class AtmospherePatches
         foreach (var (target, patch) in installed)
             harmony.Unpatch(target, patch);
         installed.Clear();
+        LiveSkyHud.Reset();
     }
 
     private static bool ChooseWeather(Map ___map, int ___ticksWhenRainAllowedAgain, ref int ___curWeatherDuration)
@@ -207,11 +210,28 @@ internal static class AtmospherePatches
         return false;
     }
 
+    /// <summary>
+    /// The Learning Helper's window is 200 wide and starts 8 from the top. Only that top edge changes, and only while our panel
+    /// is above it. Without a match the two overlap, which is no reason to stop the weather.
+    /// </summary>
+    private static IEnumerable<CodeInstruction> LowerLearningHelper(IEnumerable<CodeInstruction> instructions)
+    {
+        List<CodeInstruction> code = [.. instructions];
+        int top = code.FindIndex(i => i.LoadsConstant(8f));
+        while (top >= 0 && !(top + 1 < code.Count && code[top + 1].LoadsConstant(200f)))
+            top = code.FindIndex(top + 1, i => i.LoadsConstant(8f));
+        if (top < 0)
+            Log.Warning("[Local Weather] The Learning Helper has changed, so it may overlap the sky panel. Drag the panel to move it.");
+        else
+            code.Insert(top + 1, new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(LiveSkyHud), nameof(LiveSkyHud.LearningTop))));
+        return code;
+    }
+
     private static void DrawHud()
     {
         if (LiveAtmosphere.Active && WorldRendererUtility.DrawingMap && !Find.UIRoot.screenshotMode.FiltersCurrentEvent)
             TurbinePlacement.Draw();
-        // The live weather gets its own HUD in 5A.
+        LiveSkyHud.OnGUI(Find.CurrentMap);
         if (!AtmosphereTrial.Controls(Find.CurrentMap, out TrialReplay? replay) || !WorldRendererUtility.DrawingMap)
         {
             AtmosphereTrialHud.ResetDrag();

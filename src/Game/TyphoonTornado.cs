@@ -36,7 +36,7 @@ internal static class TyphoonTornado
     private static readonly AccessTools.FieldRef<Tornado, int> Fading = AccessTools.FieldRefAccess<Tornado, int>("leftFadeOutTicks");
     private static readonly AccessTools.FieldRef<Tornado, int> TicksLeft = AccessTools.FieldRefAccess<Tornado, int>("ticksLeftToDisappear");
 
-    private static ThingDef? Def
+    internal static ThingDef? Def
     {
         get
         {

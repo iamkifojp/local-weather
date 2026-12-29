@@ -37,6 +37,23 @@ internal static class SkyReadoutChecks
         Assert(SkyReadout.CloudKey(CloudType.Clear, SkyCloudStyle.Official) == "", "Clear official key should be empty");
         Assert(SkyReadout.CloudKey(CloudType.Clear, SkyCloudStyle.Everyday) == "", "Clear everyday key should be empty");
 
+        // The three HUD boxes. Rain beats temperature, and lightning a new colony is spared is no warning.
+        for (int i = 1; i <= 10; i++)
+            Assert(SkyIcons.Cloud((CloudType)i, false) != null && SkyIcons.Cloud((CloudType)i, true) != null, $"no icon for {(CloudType)i}");
+        Assert(SkyIcons.Everyday(SkyPrecipVisual.NormalRain, false, true, 35f) == new SkyIcon("rain"), "rain before fog and heat");
+        Assert(SkyIcons.Everyday(SkyPrecipVisual.None, true, true, 35f) == new SkyIcon("no_rain"), "held before fog");
+        Assert(SkyIcons.Everyday(SkyPrecipVisual.TaperingSnow, true, false, -5f) == new SkyIcon("snow", SkyMark.LessGood), "snow still fading while held");
+        Assert(SkyIcons.Everyday(SkyPrecipVisual.None, false, false, 0f).Name == "freezing" && SkyIcons.Everyday(SkyPrecipVisual.None, false, false, 30f).Mark == SkyMark.MoreBad &&
+            SkyIcons.Everyday(SkyPrecipVisual.None, false, false, 20f) == new SkyIcon("temperature"), "temperature steps");
+        Assert(SkyIcons.Storm(new(StormType.Thunder, StormWeather.RainyThunderstorm, 1f, 1f)) == "thunder" &&
+            SkyIcons.Storm(new(StormType.Thunder, StormWeather.Rain, 1f, 1f)) == null && SkyIcons.Storm(StormLook.None(StormWeather.Rain)) == null, "storm warnings");
+        Assert(SkyIcons.Rank("typhoon") > SkyIcons.Rank("drought") && SkyIcons.Rank("drought") > SkyIcons.Rank(null), "warning order");
+        Assert(SkyIcons.StillComing(SkyPrecipVisual.NormalRain, 0f, 0f) && !SkyIcons.StillComing(SkyPrecipVisual.NormalRain, 1f, 0f) &&
+            !SkyIcons.StillComing(SkyPrecipVisual.TaperingRain, 0f, 0f) && !SkyIcons.StillComing(SkyPrecipVisual.None, 0f, 0f), "rain waits for the map");
+        var windy = SkyReadout.Evaluate(Moment(localMs: 12f, localFrom: 350f), StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
+        var still = SkyReadout.Evaluate(Moment(localMs: .2f), StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
+        Assert(SkyIcons.Wind(windy) == new SkyIcon("N", SkyMark.ExtremeBad) && SkyIcons.Wind(still) == new SkyIcon("calm"), "wind icons");
+
         // 2. Day vs night: night suppresses UpperCloud, flips clear/grey/clearing, preserves WindShifted.
         WeatherMoment dayHigh = Moment(sign: "wind_turn", high: 0.45f, sun: 0.5f, localFrom: 270f);
         var rDay = SkyReadout.Evaluate(dayHigh, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Everyday);

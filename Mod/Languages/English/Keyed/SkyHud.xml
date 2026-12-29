@@ -120,6 +120,10 @@
   <LocalWeather_SkyReason_Drought>Drought protection</LocalWeather_SkyReason_Drought>
   <LocalWeather_SkyReason_ConditionVeto>Blocked by an active map condition</LocalWeather_SkyReason_ConditionVeto>
 
+  <!-- Third box -->
+  <LocalWeather_SkyOutdoors>Outdoors: {0}</LocalWeather_SkyOutdoors>
+  <LocalWeather_SkyAlso>Also: {0}</LocalWeather_SkyAlso>
+
   <!-- Controls -->
   <LocalWeather_SkyHudHint>Drag to move · Right-click to reset</LocalWeather_SkyHudHint>
 </LanguageData>

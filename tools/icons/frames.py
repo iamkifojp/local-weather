@@ -216,7 +216,7 @@ def preview(frames, old):
 
     def icon(name, glyph):
         out, family = frames[name].copy(), name.split('_')[0]
-        if glyph:
+        if glyph and old.exists():
             x, y, room = ROOM[family]
             art = Image.open(old / f'{stand_in[family]}.png').convert('RGBA').resize((room, room), Image.LANCZOS)
             out.alpha_composite(art, (x - room // 2, y - room // 2))

@@ -767,3 +767,13 @@ if __name__ == '__main__':
                            ('Night: cirrostratus, altostratus, cumulus, clear, aurora', [*(f'{n}-night' for n in moonlit), 'clear_night', 'aurora']),
                            ('Light rain, rain, heavy rain, light snow, heavy snow', ['drizzle', 'steady', 'pour', 'flurry', 'snowfall']))).save(out / 'preview-sky.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')
+    if len(sys.argv) > 2:
+        # The set the mod ships. Deep lows, pressure and the good "more" mark have no use yet.
+        mod = Path(sys.argv[2])
+        mod.mkdir(parents=True, exist_ok=True)
+        skip = {'deep_low', 'held_thunder', 'mark-more_good'}
+        for file in out.glob('*.png'):
+            if not file.stem.startswith('preview') and file.stem not in skip:
+                (mod / file.name).write_bytes(file.read_bytes())
+        lock = marks['locked']
+        lock.crop(lock.getbbox()).resize((44, 48), Image.LANCZOS).save(mod / 'padlock.png')

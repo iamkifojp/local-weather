@@ -14,10 +14,9 @@ namespace PlanetsmithLocalWeather;
 /// <summary>Cache the site's climate, but choose visible cards again whenever access changes.</summary>
 internal sealed class WeatherPanel
 {
-    private sealed record Card(WeatherSection Section, Texture2D Icon, string Title, string Caption, string? Tip);
+    private sealed record Card(WeatherSection Section, SkyIcon Icon, string Title, string Caption, string? Tip);
     private readonly List<Card> candidates = [];
     private readonly Card[] visible = new Card[6];
-    private static readonly Dictionary<string, Texture2D> textures = new();
     private readonly float windStrength = TileWindFactor.ActiveStrength;
     private readonly bool storms = ScheduledWeather.IsActive, typhoons = ScheduledWeather.TyphoonTrial;
     private readonly bool seasonal = LocalWeatherMod.Settings.RainActive;
@@ -27,12 +26,8 @@ internal sealed class WeatherPanel
 
     private static string L(string key) => ("LocalWeather_Panel" + key).Translate();
 
-    private void Add(WeatherSection section, string icon, string title, string caption, string? tip = null)
-    {
-        if (!textures.TryGetValue(icon, out var texture))
-            textures[icon] = texture = ContentFinder<Texture2D>.Get("PlanetsmithLocalWeather/Panel/" + icon);
-        candidates.Add(new(section, texture, $"<b>{title}</b>", $"<color=#D4DFE6>{caption}</color>", tip));
-    }
+    private void Add(WeatherSection section, string icon, string title, string caption, string? tip = null, SkyMark mark = SkyMark.None) =>
+        candidates.Add(new(section, new(icon, mark), $"<b>{title}</b>", $"<color=#D4DFE6>{caption}</color>", tip));
 
     internal WeatherPanel(PlanetTile tile, Climograph chart, RainYear? year, TileWindPreview.Result? previewWind)
     {
@@ -52,7 +47,7 @@ internal sealed class WeatherPanel
         if (lastVal == 0 && end.StartsWith("-")) end = end.Substring(1);
         string range = first == last ? end :
             (firstVal < 0 ? "LocalWeather_PanelAcross" : "LocalWeather_PanelBetween").Translate(first, end);
-        Add(Summary, high < 16 ? "cold" : "hot", range, L("Days"));
+        Add(Summary, "temperature", range, L("Days"));
 
         var wind = WindTab.Read(tile);
         AddWind(wind, previewWind);
@@ -60,9 +55,9 @@ internal sealed class WeatherPanel
         TileStormClimate.TryGet(tile, out var climate);
         var all = climate.Spring.Active | climate.Summer.Active | climate.Autumn.Active | climate.Winter.Active;
         var always = climate.Spring.Active & climate.Summer.Active & climate.Autumn.Active & climate.Winter.Active;
-        void Hazard(StormFamilies family, string icon, string name, string when)
+        void Hazard(StormFamilies family, string icon, string name, string when, SkyMark mark = SkyMark.None)
         {
-            if ((all & family) != 0) Add(Storms, icon, L(name), L(when));
+            if ((all & family) != 0) Add(Storms, icon, L(name), L(when), mark: mark);
         }
 
         // Lead with everyday conditions. When a frozen quarter makes the yearly average
@@ -78,14 +73,14 @@ internal sealed class WeatherPanel
                 >= 32 and <= 35 => L("Third"),
                 _ => "LocalWeather_PanelPercent".Translate(pct)
             };
-            Add(YearlyRain, pct <= 1 ? "dry" : "rain", L("Rain"), amount);
+            Add(YearlyRain, pct <= 1 ? "no_rain" : "rain", L("Rain"), amount);
         }
         bool seaWind = wind.Scores is { Exposure: > 0 };
         bool marine = (all & MarineRain) != 0;
         bool earlySnow = !marine && (all & InlandSnow) != 0;
         if (marine) Hazard(MarineRain, "rain", "LongRain", seaWind ? "SeaRain" : "PassingFronts");
-        if (earlySnow) Hazard(InlandSnow, "snow", "HeavySnow", "ColdMonths");
-        Hazard(Thunder, "storm", "Thunder", (always & Thunder) != 0 ? "AllYear" : "Humid");
+        if (earlySnow) Hazard(InlandSnow, "snow", "HeavySnow", "ColdMonths", SkyMark.MoreBad);
+        Hazard(Thunder, "thunder", "Thunder", (always & Thunder) != 0 ? "AllYear" : "Humid");
         if (year == null) Add(YearlyRain, "rain", L("Rain"), L("Unavailable"));
 
         // Reserve room for exceptional local hazards before filling in milder seasonal details.
@@ -100,28 +95,28 @@ internal sealed class WeatherPanel
         Hazard(Blizzard, "blizzard", "Blizzards", "WinterRisk");
         Hazard(Monsoon, "monsoon", "Monsoon", "DaysOfRain");
         Hazard(Dust, "dust", "Dust", "BlowIn");
-        Hazard(DryLightning, "storm", "Lightning", "Fires");
-        if (!earlySnow) Hazard(InlandSnow, "snow", "HeavySnow", "ColdMonths");
+        Hazard(DryLightning, "dry_lightning", "Lightning", "Fires");
+        if (!earlySnow) Hazard(InlandSnow, "snow", "HeavySnow", "ColdMonths", SkyMark.MoreBad);
         Hazard(CoastalSnow, "snow", "Snow", "ColdWeather");
-        if ((all & Thunder) == 0) Hazard(Squall, "storm", "Thunder", "Evenings");
-        Hazard(Settled, "sun", "Clear", "ClearSpells");
+        if ((all & Thunder) == 0) Hazard(Squall, "squall", "Thunder", "Evenings");
+        Hazard(Settled, "clear", "Clear", "ClearSpells");
 
         if (previewWind == null && wind.Scores is { } factors && wind.Seasonal && wind.Strength > 0)
         {
             float change = RegionalWind.Factor(factors, 1, true, wind.Strength) -
                 RegionalWind.Factor(factors, -1, true, wind.Strength);
             if (Math.Abs(change) >= WindTab.SeasonSplitMinimum)
-                Add(Wind, change > 0 ? "breeze" : "frost", L(change > 0 ? "SummerWind" : "WinterWind"), L("Stronger"));
+                Add(Wind, change > 0 ? "summer_wind" : "winter_wind", L(change > 0 ? "SummerWind" : "WinterWind"), L("Stronger"));
         }
         if (seasonal && year is { SeasonalRainDisabled: false } &&
             WeatherTab.HasDistinctSeasons(tile, year, out _, out _) &&
             TileWeatherReadout.TryEvaluate(tile, tile.Tile, out var preview) && preview.Rain is RainPreviewKind.ModerateSeasonal or RainPreviewKind.StrongSeasonal)
-            Add(WetAndDrySeasons, "sun", L("WetSummer"), L("DryWinter"));
-        if (low < 0) Add(Summary, "frost", L("Freezes"), L("EvenDay"));
-        if (high >= 30) Add(Summary, "sun", L("Heat"), L("HotDays"));
-        if (swing >= 1) Add(Summary, "moon", L("CoolNights"),
+            Add(WetAndDrySeasons, "wet_summer", L("WetSummer"), L("DryWinter"));
+        if (low < 0) Add(Summary, "freezing", L("Freezes"), L("EvenDay"));
+        if (high >= 30) Add(Summary, "temperature", L("Heat"), L("HotDays"), mark: SkyMark.MoreBad);
+        if (swing >= 1) Add(Summary, "cool_nights", L("CoolNights"),
             "LocalWeather_PanelCooler".Translate(swing.ToStringTemperatureOffset("F0")));
-        if (high < 16) Add(Summary, "sun", L("CoolDays"), L("ShortSummer"));
+        if (high < 16) Add(Summary, "temperature", L("CoolDays"), L("ShortSummer"), mark: SkyMark.LessBad);
         if (year != null && RainText.Annual(year) == null)
             Add(YearlyRain, "rain", L("Rain"), L("Uncertain"));
     }
@@ -214,7 +209,7 @@ internal sealed class WeatherPanel
                     float title = titles[i - row], caption = captions[i - row];
                     float iconY = y + (h - iconSize - gap - title - caption) / 2;
                     float titleY = iconY + iconSize + gap;
-                    GUI.DrawTexture(new Rect(left + (cell - iconSize) / 2, iconY, iconSize, iconSize), card.Icon);
+                    WeatherIcons.Draw(new Rect(left + (cell - iconSize) / 2, iconY, iconSize, iconSize), card.Icon);
                     Widgets.Label(new Rect(left + 3, titleY, cell - 6, title), card.Title);
                     Widgets.Label(new Rect(left + 3, titleY + title, cell - 6, caption), card.Caption);
                     if (card.Tip != null)
