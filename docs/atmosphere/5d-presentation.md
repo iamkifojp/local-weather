@@ -90,7 +90,18 @@ The most serious gap, so it comes first.
 - **Circle.** Storms reach further on their poleward side, so the circle is shifted and sized to fit. Against 300 sites over one year on the saved planet, 1,385 of 1,491 typhoon hours lie inside it, and no hour inside it is without a typhoon. Of the 106 outside, 33 are more than 50 km out. Many of those mix ordinary rain with a trace of typhoon rain.
 - **Cost, offline on one fast Mac:** planet 1.4–1.5 s in the background, 30 MiB kept while choosing a site, tile fingerprint 6 ms, paths of up to six storms 8 ms, first site 55 ms on click and less afterwards. The wind card now waits for the whole planet, so it appears a little later than before. Frame times in the game are not measured.
 - **Checks:** Release build 0 warnings, 0 errors. `typhoon-approach` passed with the ship's list, the map and the alert naming the same storm and hour. No game launch. The look, the handover to a starting game and 1.1 with the box off are for 5D-5.
-- **Open, for the owner:** 1.1 removes any typhoon that would form after landing and reach the starting site within 8 days. The new weather has no such rule, so a calm forecast on the ship can still be followed by an early typhoon.
+- **Open, for the owner:** 1.1 removes any typhoon that would form after landing and reach the starting site within 8 days. The new weather has no such rule. Measured at the owner's request on the saved planet, 1,743 storms over 40 years (`.local/atmosphere/5d/grace`):
+
+| Strongest wind anywhere in the storm | Storms that get there | Fastest | Middle |
+|---|---|---|---|
+| 43 m/s, Balanced starts to damage walls | 28% | 1.8 days | 2.2 days |
+| 50 m/s, 20 HP an hour | 19% | 2.2 days | 3 days |
+| 60 m/s | 9% | 3.2 days | 4 days |
+| 70 m/s | 4% | 4.5 days | 5 days |
+| 80 m/s, 96 HP an hour | 1% | 6 days | 6.8 days |
+
+  At 40,000 land sites the earliest wind of 50 m/s came 3.2 days after the storm's birth and of 60 m/s 4.8 days. None had 70 m/s. At the worst site, the chance that a storm born after landing brings 43 m/s or more within 8 days is 0.9%. **Recommended: no 8-day rule.** One planet only, so check again on others in 6C.
+- **Fixed after 5D-2:** the ship's map could have drawn a storm twice for a landing after the first year.
 
 ### 5D-3 · Weather tab, site choice and season letters
 

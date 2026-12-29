@@ -87,10 +87,10 @@ internal static class LiveTyphoonMap
         List<MapStorm> found = [];
         int year = (int)(now / GenDate.TicksPerYear);
         if (!StormStagePatch.HasOtherOwner())
-            for (int y = Math.Max(0, year - 1); y <= year; y++)
-                foreach (AtmosphereStorm storm in planet.Storms(y))
-                    if (storm.Start <= now && now < storm.ShownEnd)
-                        found.Add(new LiveMapStorm(storm));
+            // Every storm since year 0, so one from the end of last year is included.
+            foreach (AtmosphereStorm storm in planet.Storms(year))
+                if (storm.Start <= now && now < storm.ShownEnd)
+                    found.Add(new LiveMapStorm(storm));
         landing = (planet, now / HalfHour, found);
         return found;
     }
