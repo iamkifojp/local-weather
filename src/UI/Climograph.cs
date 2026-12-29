@@ -17,8 +17,8 @@ internal sealed class Climograph
     private static readonly Color ExtraSnow = new(Snow.r, Snow.g, Snow.b, .45f);
     private static readonly Color Gold = new(1f, .85f, .5f);
     private static readonly Color Outline = new(.06f, .1f, .15f);
-    private readonly bool hasSnow;
-    private readonly bool hasExtraRain, hasExtraSnow;
+    private bool hasSnow;
+    private bool hasExtraRain, hasExtraSnow;
 
     // Keep the matched ordinary trajectory. Storms can displace either component.
     private readonly record struct Bar(Precipitation Local, Precipitation Ordinary)
@@ -74,10 +74,16 @@ internal sealed class Climograph
         else if (year.WithoutEpisodes != null)
             tip += "\n" + "LocalWeather_ChartStorms".Translate();
         int start = GenDate.TicksPerYear - (int)GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(tile).x);
-        preview = new(() => new TemperaturePreview(tile, start));
+        preview = new(() => year?.Live is { } known ? new TemperaturePreview(known) : new TemperaturePreview(tile, start));
         var fixedTemp = tile.Tile.PrimaryBiome.constantOutdoorTemperature;
         for (int q = 0; q < 4; q++)
         {
+            if (year?.Live is { } site)
+            {
+                (day[q], night[q]) = (site.DayC[q], site.NightC[q]);
+                Describe(q);
+                continue;
+            }
             double warm = 0, cool = 0;
             const int hours = GenDate.TicksPerQuadrum / GenDate.TicksPerHour;
             for (int h = 0; h < hours; h++)
@@ -90,13 +96,18 @@ internal sealed class Climograph
             }
             day[q] = (float)(warm * 2 / hours);
             night[q] = (float)(cool * 2 / hours);
+            Describe(q);
+        }
+
+        void Describe(int q)
+        {
             var quadrum = QuadrumUtility.QuadrumsInChronologicalOrder[q];
             labels[q] = quadrum.Label();
             details[q] = labels[q];
             if (year == null)
             {
                 details[q] += "\n\n" + tip;
-                continue;
+                return;
             }
 
             // The calibrated chart uses raw shares even in a mostly frozen quadrum.

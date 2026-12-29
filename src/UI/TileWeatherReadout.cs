@@ -78,6 +78,8 @@ internal static class TileWeatherReadout
         tooltipText = string.Empty;
         if (tileData is not { WaterCovered: false } || !TileClimateReader.TryGetRootSurface(tile, out _, out _))
             return false;
+        if (SiteForecast.Applies)
+            return FormatLive(tile, out valueText, out tooltipText, rainFogOnly, yearly, quarters);
         SwingModifier swing = TerrainSwing(tile, tileData);
         if (!TryEvaluate(tile, tileData, out TileWeatherPreview preview) || swing.Reason == FactorReason.ClimateUnavailable)
         {
@@ -213,6 +215,33 @@ internal static class TileWeatherReadout
         return true;
     }
 
+    private static (RainYear? Year, string? Reason, PlanetTile Tile, bool Alone, bool Yearly, bool Quarters, string Value, string Tip)? live;
+
+    // The new weather's rain, in the same places as 1.1's. It has no local fog or day-night setting of its own.
+    private static bool FormatLive(PlanetTile tile, out string value, out string tip, bool alone, bool yearly, bool quarters)
+    {
+        RainYear? year = TileRain.ForTile(tile, out _, out string? reason);
+        if (live is not { } known || !ReferenceEquals(known.Year, year) || known.Reason != reason || known.Tile != tile ||
+            known.Alone != alone || known.Yearly != yearly || known.Quarters != quarters)
+        {
+            string words = reason == null || year != null ? "" : reason.Translate(), more = "";
+            if (year?.Live is { } site)
+            {
+                words = SiteWords.Seasons(tile, site) is var (wet, dry) ? "LocalWeather_SiteSeasons".Translate(wet, dry) :
+                    RainText.Annual(year) < .03 ? "LocalWeather_SiteArid".Translate() : "LocalWeather_SiteEven".Translate();
+                if (yearly || quarters) more = RainText.Tooltip(year, yearly, quarters);
+            }
+            if (!alone)
+            {
+                words = "LocalWeather_TerrainLine".Translate(words);
+                if (year != null && yearly) words = RainText.WithRange(words, year, quarters);
+            }
+            live = known = (year, reason, tile, alone, yearly, quarters, words, more);
+        }
+        (value, tip) = (known.Value, known.Tip);
+        return !alone || year?.Live?.WetStart != null;
+    }
+
     /// <summary>The Terrain tab's text, without the rain numbers another mod keeps from the player.</summary>
     internal static bool TryFormatAllowed(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText,
         bool rainFogOnly = false) =>
@@ -230,6 +259,9 @@ internal static class TileWeatherReadout
     internal static bool TryFormatSwing(PlanetTile tile, Tile? tileData, out string valueText, out string tooltipText)
     {
         valueText = tooltipText = string.Empty;
+        // The new weather brings its own days and nights.
+        if (SiteForecast.Applies)
+            return false;
         float factor = TerrainSwing(tile, tileData).Factor;
         if (!TemperatureTendency.IsNoticeable(factor))
             return false;

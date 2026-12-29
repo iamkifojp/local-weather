@@ -97,6 +97,11 @@ public static class LocalWeatherAPI
             if (ScheduledWeather.IsActive)
                 active |= ScheduledWeather.TyphoonTrial
                     ? WeatherCapabilities.RegionalStorms | WeatherCapabilities.Typhoons : WeatherCapabilities.RegionalStorms;
+            else if (LiveAtmosphere.Active)
+            {
+                if (ScheduledWeather.LiveStorms) active |= WeatherCapabilities.RegionalStorms;
+                if (ScheduledWeather.LiveTyphoons) active |= WeatherCapabilities.Typhoons;
+            }
             if (TemperatureExtremesPatch.VariationActive && TemperatureExtremes.VariationEnabled)
                 active |= WeatherCapabilities.TemperatureVariation;
             if (TemperatureExtremesPatch.IncidentsActive && TemperatureExtremes.IncidentsEnabled)
@@ -128,9 +133,16 @@ public static class LocalWeatherAPI
 
     /// <summary>
     /// The storms a land tile's climate suits in each local season, and its temperature extremes. Needs no map.
+    /// False while the new weather model is in use, because it does not schedule storms by family.
     /// </summary>
     public static bool TryGetStormClimate(PlanetTile tile, out StormClimateSample sample) =>
-        TileStormClimate.TryGet(tile, out sample);
+        TryReadStormClimate(tile, out sample);
+
+    private static bool TryReadStormClimate(PlanetTile tile, out StormClimateSample sample)
+    {
+        sample = default;
+        return !SiteForecast.Applies && TileStormClimate.TryGet(tile, out sample);
+    }
 
     /// <summary>
     /// Decides which parts of Local Weather's forecast the player may see. Null, the default, shows everything. It

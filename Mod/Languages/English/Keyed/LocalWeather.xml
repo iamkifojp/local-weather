@@ -41,7 +41,7 @@
   <LocalWeather_Diagnostics>Show developer diagnostics</LocalWeather_Diagnostics>
   <LocalWeather_DiagnosticsTip>Show climate data, current factors and the weather odds log action while developer mode is on.</LocalWeather_DiagnosticsTip>
   <LocalWeather_NewWeather>New weather model (1.2, in testing)</LocalWeather_NewWeather>
-  <LocalWeather_NewWeatherTip>Moving highs, lows, fronts and typhoons cross the whole planet and decide each colony's rain, snow, wind, temperature and clouds. The planet's weather is worked out when a game is started or loaded, which makes loading a little longer. While this is on, it replaces the regional storms below. The Weather tab previews local wind before landing. Other landing forecasts still describe the older weather. Off by default. Presets and resets leave it alone, and API only turns it off.</LocalWeather_NewWeatherTip>
+  <LocalWeather_NewWeatherTip>Moving highs, lows, fronts and typhoons cross the whole planet and decide each colony's rain, snow, wind, temperature and clouds. The planet's weather is worked out when a game is started or loaded, which makes loading a little longer. While this is on, it replaces the regional storms below. The Weather tab and world map describe it too. Site filters cannot search for its storms. Off by default. Presets and resets leave it alone, and API only turns it off.</LocalWeather_NewWeatherTip>
   <LocalWeather_PreparingWeather>Working out the planet's weather</LocalWeather_PreparingWeather>
   <LocalWeather_SeasonalRain>Seasonal rain</LocalWeather_SeasonalRain>
   <LocalWeather_SeasonalRainTip>Where Planetsmith's monsoon brings part of the year's rain, rain is more likely in summer and less likely in winter.</LocalWeather_SeasonalRainTip>
@@ -140,6 +140,43 @@ Balanced reduces damage. Realistic also lets winds tear off constructed roofs. N
   <LocalWeather_PassageEye>The eye is passing. Strong winds can return.</LocalWeather_PassageEye>
   <LocalWeather_PassageRear>The rear bands of the typhoon are passing.</LocalWeather_PassageRear>
   <LocalWeather_PassageRecovery>The typhoon is moving away.</LocalWeather_PassageRecovery>
+  <LocalWeather_SiteWait>Working out this site's weather…</LocalWeather_SiteWait>
+  <LocalWeather_SiteOtherMod>No estimate, because another mod controls the weather.</LocalWeather_SiteOtherMod>
+  <LocalWeather_SiteSeasons>{0}, {1}</LocalWeather_SiteSeasons>
+  <LocalWeather_SiteEven>Rain at any time of year</LocalWeather_SiteEven>
+  <LocalWeather_SiteArid>Rain is rare all year</LocalWeather_SiteArid>
+  <LocalWeather_SiteWetSeason>Wet season</LocalWeather_SiteWetSeason>
+  <LocalWeather_SiteWettest>Wettest around {0}</LocalWeather_SiteWettest>
+  <LocalWeather_SiteWetAutumn>Wetter autumns</LocalWeather_SiteWetAutumn>
+  <LocalWeather_SiteDrySpring>Drier springs</LocalWeather_SiteDrySpring>
+  <LocalWeather_SiteWetWinter>Wetter winters</LocalWeather_SiteWetWinter>
+  <LocalWeather_SiteDrySummer>Drier summers</LocalWeather_SiteDrySummer>
+  <LocalWeather_SiteWetSpring>Wetter springs</LocalWeather_SiteWetSpring>
+  <LocalWeather_SiteDryAutumn>Drier autumns</LocalWeather_SiteDryAutumn>
+  <LocalWeather_SiteNotYearly>Not every year</LocalWeather_SiteNotYearly>
+  <LocalWeather_SiteOneDay>About one day a year</LocalWeather_SiteOneDay>
+  <LocalWeather_SiteDays>About {0} days a year</LocalWeather_SiteDays>
+  <LocalWeather_SiteAnyTime>At any time of year.</LocalWeather_SiteAnyTime>
+  <LocalWeather_SiteMostly>Mostly around {0} ({1}).</LocalWeather_SiteMostly>
+  <LocalWeather_SiteTyphoons>About {0} a year</LocalWeather_SiteTyphoons>
+  <LocalWeather_SiteOneTyphoon>About one a year</LocalWeather_SiteOneTyphoon>
+  <LocalWeather_SiteFewTyphoons>Every few years</LocalWeather_SiteFewTyphoons>
+  <LocalWeather_SiteGales>About {0} a year are strong, with gales. The rest bring rain and gusts.</LocalWeather_SiteGales>
+  <LocalWeather_SiteGalesMostYears>A strong one with gales comes most years. The rest bring rain and gusts.</LocalWeather_SiteGalesMostYears>
+  <LocalWeather_SiteGalesEvery>A strong one with gales comes about once in {0} years. The rest bring rain and gusts.</LocalWeather_SiteGalesEvery>
+  <LocalWeather_SiteGalesNone>They bring rain and gusts. Strong ones hardly ever reach this site.</LocalWeather_SiteGalesNone>
+  <LocalWeather_OutlookEases>Now · {0}, likely to end {1}.</LocalWeather_OutlookEases>
+  <LocalWeather_OutlookLasts>Now · {0}, likely to last through tomorrow.</LocalWeather_OutlookLasts>
+  <LocalWeather_OutlookLikely>{0} likely {1}.</LocalWeather_OutlookLikely>
+  <LocalWeather_OutlookDry>No rain or snow likely through tomorrow.</LocalWeather_OutlookDry>
+  <LocalWeather_OutlookRain>Rain</LocalWeather_OutlookRain>
+  <LocalWeather_OutlookSnow>Snow</LocalWeather_OutlookSnow>
+  <LocalWeather_OutlookMonsoon>Monsoon rain</LocalWeather_OutlookMonsoon>
+  <LocalWeather_OutlookHeavySnow>Heavy snow</LocalWeather_OutlookHeavySnow>
+  <LocalWeather_OutlookDryLightning>Dry lightning</LocalWeather_OutlookDryLightning>
+  <LocalWeather_OutlookDust>A dust storm</LocalWeather_OutlookDust>
+  <LocalWeather_OutlookThunder>A thunderstorm</LocalWeather_OutlookThunder>
+  <LocalWeather_OutlookBlizzard>A blizzard</LocalWeather_OutlookBlizzard>
   <LocalWeather_LandingWait>Looking for typhoons…</LocalWeather_LandingWait>
   <LocalWeather_LandingStrong>A strong typhoon will arrive about {0} after landing, with heavy rain and gales.</LocalWeather_LandingStrong>
   <LocalWeather_LandingWeak>A weak typhoon will arrive about {0} after landing, with rain and gusts.</LocalWeather_LandingWeak>

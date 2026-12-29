@@ -15,6 +15,8 @@ internal sealed record RainYear(IReadOnlyList<Precipitation> Absent, IReadOnlyLi
     internal IReadOnlyList<RainRange>? QuadrumRanges { get; init; }
     internal RainRange? Range { get; init; }
     internal bool SeasonalRainDisabled { get; init; }
+    /// <summary>The whole site when the new weather supplied these numbers.</summary>
+    internal SiteClimate? Live { get; init; }
 }
 
 internal static class TileRain
@@ -35,8 +37,11 @@ internal static class TileRain
         policy = null;
         reason = "LocalWeather_RainUnavailable";
         if (!TileClimateReader.TryGetRootSurface(tile, out var current, out var surface) ||
-            surface.Tiles[tile.tileId] is not { WaterCovered: false } data ||
-            !WeatherOddsPatch.IsActive || !TemperatureSwingPatch.IsActive)
+            surface.Tiles[tile.tileId] is not { WaterCovered: false } data)
+            return null;
+        if (SiteForecast.Applies)
+            return SiteForecast.Read(tile, out reason);
+        if (!WeatherOddsPatch.IsActive || !TemperatureSwingPatch.IsActive)
             return null;
 
         var settings = LocalWeatherMod.Settings;
@@ -82,12 +87,8 @@ internal static class TileRain
             (options.Fog && !climate.Has(ClimateFields.CoastalAnomaly | ClimateFields.CoastalInfluence)))
             return new(null, "LocalWeather_RainClimate");
 
-        // Permanent map conditions can veto the biome odds before mutators run.
-        // Odyssey Windy, for example, suppresses Fog and FoggyRain.
-        foreach (var mutator in data.Mutators)
-            if (mutator.additionalGameConditions is { Count: > 0 })
-                return new(null, mutator.additionalGameConditions.Exists(c => c.defName == "WindyGameCondition")
-                    ? "LocalWeather_RainWindy" : "LocalWeather_RainCondition");
+        if (PermanentCondition(data) is { } condition)
+            return new(null, condition);
 
         List<WeatherChoice> choices = [];
         List<WeatherDef>? defs = options.Episodes ? [] : null;
@@ -120,6 +121,17 @@ internal static class TileRain
         if (removedSeasonal && !choices.Exists(c => c.ScaleRain))
             year = year with { SeasonalRainDisabled = true };
         return new(year, null);
+    }
+
+    // Permanent map conditions can veto the biome odds before mutators run.
+    // Odyssey Windy, for example, suppresses Fog and FoggyRain.
+    internal static string? PermanentCondition(Tile data)
+    {
+        foreach (var mutator in data.Mutators)
+            if (mutator.additionalGameConditions is { Count: > 0 })
+                return mutator.additionalGameConditions.Exists(c => c.defName == "WindyGameCondition")
+                    ? "LocalWeather_RainWindy" : "LocalWeather_RainCondition";
+        return null;
     }
 
     /// <summary>The tile's own weight for a weather before any live condition: biome, rainfall and tile features.</summary>

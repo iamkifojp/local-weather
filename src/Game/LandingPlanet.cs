@@ -116,6 +116,7 @@ internal static class LandingPlanet
     {
         (owner, climate, copy, start, frame, print, work, site, failed) = (null, null, null, 0, -1, 0, null, null, false);
         LiveTyphoonMap.Forget();
+        SiteForecast.Clear();
     }
 
     private static void Fail(Exception exception)

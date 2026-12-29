@@ -65,6 +65,9 @@
   <LocalWeather_PanelSnow>Snow showers</LocalWeather_PanelSnow>
   <LocalWeather_PanelColdWeather>In cold weather</LocalWeather_PanelColdWeather>
   <LocalWeather_PanelEvenings>On summer evenings</LocalWeather_PanelEvenings>
+  <LocalWeather_PanelSnowDays>Snow</LocalWeather_PanelSnowDays>
+  <LocalWeather_PanelDrySpells>Dry spells</LocalWeather_PanelDrySpells>
+  <LocalWeather_PanelDryDays>Up to {0} days without rain</LocalWeather_PanelDryDays>
   <LocalWeather_PanelClear>Clear spells</LocalWeather_PanelClear>
   <LocalWeather_PanelClearSpells>Can last for days</LocalWeather_PanelClearSpells>
   <LocalWeather_PanelWindTitle>Wind</LocalWeather_PanelWindTitle>

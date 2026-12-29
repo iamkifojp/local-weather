@@ -67,6 +67,13 @@ internal sealed class WeatherTab : WITab
     internal static bool HasDistinctSeasons(PlanetTile tile, RainYear? year, out double wet, out double dry)
     {
         wet = dry = 0;
+        if (year?.Live is { } site)
+        {
+            if (site.WetStart is not { } from) return false;
+            (wet, dry) = (site.Half(from), site.Half(from + 6));
+            return true;
+        }
+        if (SiteForecast.Applies) return false;
         if (!LocalWeatherMod.Settings.RainActive || year?.SeasonalRainDisabled == true ||
             year == null || !TileWeatherReadout.TryEvaluate(tile, tile.Tile, out var preview) ||
             preview.Rain == RainPreviewKind.None)
@@ -82,6 +89,10 @@ internal sealed class WeatherTab : WITab
 
     internal static string Seasons(PlanetTile tile, RainYear? year)
     {
+        if (SiteForecast.Applies)
+            return year == null ? "LocalWeather_Unknown".Translate() :
+                !HasDistinctSeasons(tile, year, out double rainy, out double drier) ? "LocalWeather_Steady".Translate() :
+                "LocalWeather_Distinct".Translate() + "\n" + "LocalWeather_Contrast".Translate(RainText.Percent(rainy), RainText.Percent(drier));
         if (!LocalWeatherMod.Settings.RainActive || year?.SeasonalRainDisabled == true)
             return "LocalWeather_Steady".Translate();
         if (year == null || !TileWeatherReadout.TryEvaluate(tile, tile.Tile, out var preview))
@@ -132,7 +143,7 @@ internal sealed class WeatherTab : WITab
             if (panel == null || !panel.Current || !ReferenceEquals(wind, next))
             {
                 wind = next;
-                panel = new WeatherPanel(tile, Chart, year, wind);
+                panel = new WeatherPanel(tile, Chart, year, wind, reason == SiteForecast.Waiting);
             }
             return panel.Draw(x, y, width, room, tile, climate ?? "");
         }

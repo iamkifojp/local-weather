@@ -21,7 +21,9 @@ internal sealed class WeatherPanel
     private readonly bool storms = ScheduledWeather.IsActive, typhoons = ScheduledWeather.TyphoonTrial;
     private readonly bool seasonal = LocalWeatherMod.Settings.RainActive;
 
-    internal bool Current => windStrength == TileWindFactor.ActiveStrength && storms == ScheduledWeather.IsActive &&
+    private readonly bool live = SiteForecast.Applies;
+
+    internal bool Current => live == SiteForecast.Applies && windStrength == TileWindFactor.ActiveStrength && storms == ScheduledWeather.IsActive &&
         typhoons == ScheduledWeather.TyphoonTrial && seasonal == LocalWeatherMod.Settings.RainActive;
 
     private static string L(string key) => ("LocalWeather_Panel" + key).Translate();
@@ -29,7 +31,7 @@ internal sealed class WeatherPanel
     private void Add(WeatherSection section, string icon, string title, string caption, string? tip = null, SkyMark mark = SkyMark.None) =>
         candidates.Add(new(section, new(icon, mark), $"<b>{title}</b>", $"<color=#D4DFE6>{caption}</color>", tip));
 
-    internal WeatherPanel(PlanetTile tile, Climograph chart, RainYear? year, TileWindPreview.Result? previewWind)
+    internal WeatherPanel(PlanetTile tile, Climograph chart, RainYear? year, TileWindPreview.Result? previewWind, bool waiting = false)
     {
         float low = float.MaxValue, high = float.MinValue, swing = 0f;
         for (int q = 0; q < 4; q++)
@@ -52,6 +54,22 @@ internal sealed class WeatherPanel
         var wind = WindTab.Read(tile);
         AddWind(wind, previewWind);
 
+        void AddTemperatures()
+        {
+            if (low < 0) Add(Summary, "freezing", L("Freezes"), L("EvenDay"));
+            if (high >= 30) Add(Summary, "temperature", L("Heat"), L("HotDays"), mark: SkyMark.MoreBad);
+            if (swing >= 1) Add(Summary, "cool_nights", L("CoolNights"),
+                "LocalWeather_PanelCooler".Translate(swing.ToStringTemperatureOffset("F0")));
+            if (high < 16) Add(Summary, "temperature", L("CoolDays"), L("ShortSummer"), mark: SkyMark.LessBad);
+        }
+
+        if (live)
+        {
+            AddLive(tile, year, waiting);
+            AddTemperatures();
+            return;
+        }
+
         TileStormClimate.TryGet(tile, out var climate);
         var all = climate.Spring.Active | climate.Summer.Active | climate.Autumn.Active | climate.Winter.Active;
         var always = climate.Spring.Active & climate.Summer.Active & climate.Autumn.Active & climate.Winter.Active;
@@ -62,19 +80,7 @@ internal sealed class WeatherPanel
 
         // Lead with everyday conditions. When a frozen quarter makes the yearly average
         // uncertain, use the supported storm family instead of inventing a rain percentage.
-        if (year != null && RainText.Annual(year) is double average)
-        {
-            int pct = RainText.Percent(average);
-            string amount = pct switch
-            {
-                <= 1 => L("Rare"),
-                >= 19 and <= 21 => L("Fifth"),
-                >= 24 and <= 27 => L("Quarter"),
-                >= 32 and <= 35 => L("Third"),
-                _ => "LocalWeather_PanelPercent".Translate(pct)
-            };
-            Add(YearlyRain, pct <= 1 ? "no_rain" : "rain", L("Rain"), amount);
-        }
+        AddRain(year);
         bool seaWind = wind.Scores is { Exposure: > 0 };
         bool marine = (all & MarineRain) != 0;
         bool earlySnow = !marine && (all & InlandSnow) != 0;
@@ -112,13 +118,56 @@ internal sealed class WeatherPanel
             WeatherTab.HasDistinctSeasons(tile, year, out _, out _) &&
             TileWeatherReadout.TryEvaluate(tile, tile.Tile, out var preview) && preview.Rain is RainPreviewKind.ModerateSeasonal or RainPreviewKind.StrongSeasonal)
             Add(WetAndDrySeasons, "wet_summer", L("WetSummer"), L("DryWinter"));
-        if (low < 0) Add(Summary, "freezing", L("Freezes"), L("EvenDay"));
-        if (high >= 30) Add(Summary, "temperature", L("Heat"), L("HotDays"), mark: SkyMark.MoreBad);
-        if (swing >= 1) Add(Summary, "cool_nights", L("CoolNights"),
-            "LocalWeather_PanelCooler".Translate(swing.ToStringTemperatureOffset("F0")));
-        if (high < 16) Add(Summary, "temperature", L("CoolDays"), L("ShortSummer"), mark: SkyMark.LessBad);
+        AddTemperatures();
         if (year != null && RainText.Annual(year) == null)
             Add(YearlyRain, "rain", L("Rain"), L("Uncertain"));
+    }
+
+    private void AddRain(RainYear? year)
+    {
+        if (year == null || RainText.Annual(year) is not double average)
+            return;
+        int pct = RainText.Percent(average);
+        string amount = pct switch
+        {
+            <= 1 => L("Rare"),
+            >= 19 and <= 21 => L("Fifth"),
+            >= 24 and <= 27 => L("Quarter"),
+            >= 32 and <= 35 => L("Third"),
+            _ => "LocalWeather_PanelPercent".Translate(pct)
+        };
+        Add(YearlyRain, pct <= 1 ? "no_rain" : "rain", L("Rain"), amount);
+    }
+
+    // The new weather's own days at this site. What matters most when choosing where to land comes first.
+    private void AddLive(PlanetTile tile, RainYear? year, bool waiting)
+    {
+        if (year?.Live is not { } site)
+        {
+            Add(YearlyRain, "rain", L("Rain"), L(waiting ? "WindWait" : "Unavailable"));
+            return;
+        }
+        void Hazard(HourKind kind, double least, string icon, string name, string? risk = null, SkyMark mark = SkyMark.None)
+        {
+            if (site[kind].Days < least) return;
+            string tip = SiteWords.When(tile, site[kind]);
+            Add(Storms, icon, L(name), SiteWords.Days(site[kind].Days), risk == null ? tip : L(risk) + "\n" + tip, mark);
+        }
+
+        AddRain(year);
+        if (SiteWords.Seasons(tile, site) is var (wet, dry))
+            Add(WetAndDrySeasons, "wet_summer", wet, dry, WeatherTab.Seasons(tile, year));
+        if (site.Typhoons.Days >= .1 || site.GalesAYear > 0)
+            Add(Storms, "typhoon", L("Typhoons"), SiteWords.Typhoons(site.Typhoons.Days),
+                SiteWords.Gales(site.GalesAYear) + (site.Typhoons.Days > 0 ? "\n" + SiteWords.When(tile, site.Typhoons) : ""));
+        Hazard(HourKind.Blizzard, .5, "blizzard", "Blizzards");
+        Hazard(HourKind.Thunder, .5, "thunder", "Thunder");
+        Hazard(HourKind.Dust, .5, "dust", "Dust");
+        Hazard(HourKind.DryLightning, .5, "dry_lightning", "Lightning", "Fires");
+        Hazard(HourKind.Snow, .5, "snow", "SnowDays");
+        if (site.DryDays >= 8)
+            Add(YearlyRain, "clear", L("DrySpells"), "LocalWeather_PanelDryDays".Translate(site.DryDays));
+        Hazard(HourKind.Monsoon, 3, "monsoon", "Monsoon");
     }
 
     private void AddWind(WindTab legacy, TileWindPreview.Result? result)

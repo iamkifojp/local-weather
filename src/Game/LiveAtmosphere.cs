@@ -112,6 +112,9 @@ internal static class LiveAtmosphere
     /// <summary>What the last preparation took, for tests and the log.</summary>
     internal static (double CopyMs, double WorkMs) Took { get; private set; }
 
+    /// <summary>The planet in play, or null while 1.1 applies.</summary>
+    internal static AtmosphereWorld? Planet => Active ? atmosphere : null;
+
     internal static AtmosphereSystems? PreviewSystems() => Active ? atmosphere!.PreviewSystems() : null;
 
     internal static bool Wanted => LocalWeatherMod.Settings is { NewWeather: true, IsApiOnly: false };
@@ -286,6 +289,7 @@ internal static class LiveAtmosphere
         bool was = atmosphere != null;
         (owner, colonies, atmosphere, workCount) = (null, [], null, new());
         AtmosphereAuthority.Clear();
+        SiteForecast.Clear();
         if (was)
             AtmospherePatches.Remove();
     }

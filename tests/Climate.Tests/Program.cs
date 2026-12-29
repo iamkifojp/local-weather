@@ -18,6 +18,11 @@ if (args is ["live-tornado"])
     return 0;
 }
 
+if (args is ["site-climate"])
+{
+    SiteClimateChecks.Check();
+    return 0;
+}
 if (args is ["typhoon-approach"])
 {
     TyphoonApproachChecks.Check();

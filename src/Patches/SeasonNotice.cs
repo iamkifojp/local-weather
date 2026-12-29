@@ -27,12 +27,18 @@ internal static class SeasonNotice
     // previous session state to restore and cannot replay an earlier crossing.
     internal static void AfterTick()
     {
-        if (disabled || LocalWeatherMod.Settings is not { SeasonNotices: true, RainActive: true })
+        if (disabled || LocalWeatherMod.Settings is not { SeasonNotices: true } settings)
             return;
         try
         {
             int tick = GenTicks.TicksAbs;
             if (tick <= 0) return;
+            if (LiveAtmosphere.Active)
+            {
+                if (tick % GenDate.TicksPerHour == 0) AfterLiveHour(tick);
+                return;
+            }
+            if (!settings.RainActive) return;
             var maps = Find.Maps;
             for (int i = 0; i < maps.Count; i++)
             {
@@ -51,6 +57,34 @@ internal static class SeasonNotice
             }
         }
         catch (Exception error) { Disable(error); }
+    }
+
+    private static readonly System.Collections.Generic.Dictionary<int, long> waiting = [];
+
+    // The new weather's wet half can start in any twelfth. The site may still be being worked out when one begins, so ask
+    // again each hour for a day. Only a start seen in this session counts, so a reload never repeats a letter.
+    private static void AfterLiveHour(int tick)
+    {
+        const int twelfth = GenDate.TicksPerYear / 12;
+        var maps = Find.Maps;
+        for (int i = 0; i < maps.Count; i++)
+        {
+            var map = maps[i];
+            if (tick % twelfth == 0) waiting[map.uniqueID] = tick;
+            if (!waiting.TryGetValue(map.uniqueID, out long began)) continue;
+            if (!map.IsPlayerHome || tick < began || tick - began > GenDate.TicksPerDay)
+            {
+                waiting.Remove(map.uniqueID);
+                continue;
+            }
+            var year = TileRain.ForTile(map.Tile, out _, out string? reason);
+            if (year == null && reason == SiteForecast.Waiting) continue;
+            waiting.Remove(map.uniqueID);
+            if (year?.Live?.WetStart is not { } wet) continue;
+            int now = (int)(began / twelfth % 12);
+            if ((now == wet || now == (wet + 6) % 12) && RainText.Notice(year, now, now == wet, map.Parent.LabelCap) is { } text)
+                Send(map, text, now == wet);
+        }
     }
 
     internal static string? ForMap(Map map, int start, bool wet)

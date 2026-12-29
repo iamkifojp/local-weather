@@ -12,6 +12,8 @@ internal sealed class TemperaturePreview
 
     internal TemperaturePreview(PlanetTile tile, int start) => Ranges = Sample(tile, start);
 
+    internal TemperaturePreview(SiteClimate site) => Ranges = site.Temperatures;
+
     private static TemperatureWhiskers? Sample(PlanetTile tile, int start)
     {
         if (tile.Tile.PrimaryBiome.constantOutdoorTemperature is float fixedTemp)

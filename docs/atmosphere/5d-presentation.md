@@ -1,6 +1,6 @@
 # 5D · Forecasts, warnings and the planet view
 
-Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 and 5D-2 are built and checked offline, not yet seen in the game.**
+Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 to 5D-3 are built and checked offline, not yet seen in the game.**
 
 **Goal.** With the new weather on, everything a player reads before and during a colony describes the weather that colony will really get.
 
@@ -90,7 +90,7 @@ The most serious gap, so it comes first.
 - **Circle.** Storms reach further on their poleward side, so the circle is shifted and sized to fit. Against 300 sites over one year on the saved planet, 1,385 of 1,491 typhoon hours lie inside it, and no hour inside it is without a typhoon. Of the 106 outside, 33 are more than 50 km out. Many of those mix ordinary rain with a trace of typhoon rain.
 - **Cost, offline on one fast Mac:** planet 1.4–1.5 s in the background, 30 MiB kept while choosing a site, tile fingerprint 6 ms, paths of up to six storms 8 ms, first site 55 ms on click and less afterwards. The wind card now waits for the whole planet, so it appears a little later than before. Frame times in the game are not measured.
 - **Checks:** Release build 0 warnings, 0 errors. `typhoon-approach` passed with the ship's list, the map and the alert naming the same storm and hour. No game launch. The look, the handover to a starting game and 1.1 with the box off are for 5D-5.
-- **Open, for the owner:** 1.1 removes any typhoon that would form after landing and reach the starting site within 8 days. The new weather has no such rule. Measured at the owner's request on the saved planet, 1,743 storms over 40 years (`.local/atmosphere/5d/grace`):
+- **Decided by the owner, 30 December 2026: no 8-day rule in the new weather.** 1.1 removes any typhoon that would form after landing and reach the starting site within 8 days. The new weather has no such rule. Measured at the owner's request on the saved planet, 1,743 storms over 40 years (`.local/atmosphere/5d/grace`):
 
 | Strongest wind anywhere in the storm | Storms that get there | Fastest | Middle |
 |---|---|---|---|
@@ -113,6 +113,20 @@ The most serious gap, so it comes first.
 - Other mods: report the new weather's storms and typhoons as active, within API version 1. Storm climate says it has no answer instead of giving 1.1's.
 
 **Done when:** the text at a wet coast, dry inland, monsoon and typhoon coast site agrees with the hours those colonies get.
+
+#### 5D-3 results, 30 December 2026
+
+- **One summary.** [SiteClimate](../../src/Climate/SiteClimate.cs) reads ten years of the site's own new weather, with the colony's temperature and storm rules. The chart, cards, Terrain line and season letters all use it. [SiteForecast](../../src/Game/SiteForecast.cs) works each site out once in the background, on the ship and in play. It says "Working out this site's weather…" until ready.
+- **Cards:** rain, wetter and drier seasons in any part of the year, typhoons a year, then days a year with blizzards, thunderstorms, dust, dry lightning and snow, and the longest usual dry spell. Six show at most, in that order. Tips say when they come and how often a typhoon brings gales.
+- **Chart:** day, night and yearly range come from the new weather. 1.1's day and night line, fog and "extra from storms" are hidden.
+- **Outlook:** today and tomorrow for a colony, from its own hours. A typhoon is named only after its 12-hour warning. Before that its rain is just rain.
+- **Season letters** follow the wetter half wherever it falls in the year. A cold half with less rain because it snows is not called dry.
+- **Agreement:** at 15 sites (wet coast, dry inland, monsoon, temperate, typhoon coast) the tab's years 0–9 were compared with years 10–29. Rain in each quadrum was within 4 points of the time, typhoons within 0.7 a year, and snow days within 0.7. Thunderstorm days were 2.9 against 4.1 a year at worst. `.local/atmosphere/5d/tab`. Season temperatures there are the model's own, not the game's.
+- **Cost:** about 35 ms a site, plus 0.2 s for the first. About 40 MiB is kept while choosing a site and released after each site in play. Frame times are not measured.
+- **Site filters:** describing all 384,184 land tiles would take about 100 minutes on ten threads. Storm, typhoon, fog and day-night filters are hidden while the box is ticked. Wetter summer, drier winter and wind filters remain and still use 1.1's rules.
+- **Other mods:** storms and typhoons are reported as active. `TryGetStormClimate` returns false.
+- **Checks:** Release build 0 warnings, 0 errors. `site-climate` passed. No game launch. Layout, wording in place, letters and 1.1 with the box off are for 5D-5. Japanese and Chinese wait for 6B.
+- **Open, for the owner:** what to do with the remaining 1.1 site filters.
 
 ### 5D-4 · Clouds on the world map
 

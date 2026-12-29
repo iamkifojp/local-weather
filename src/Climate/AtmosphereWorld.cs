@@ -31,6 +31,25 @@ internal sealed class AtmosphereWorld
         storms.Rest();
     }
 
+    private AtmosphereWorld(AtmosphereWorld planet) => (Seed, systems, storms) = (planet.Seed, planet.PreviewSystems(), planet.storms);
+
+    /// <summary>The same planet with its own working memory, so that reading other places never disturbs a colony.</summary>
+    internal AtmosphereWorld Preview() => new(this);
+
+    /// <summary>Typhoons a year that bring gales to a place, over as many years as its usual typhoon rain.</summary>
+    internal double Gales(in AtmospherePlace place)
+    {
+        int found = 0;
+        foreach (AtmosphereStorm storm in storms.Through(AtmosphereStormSite.ExpectedYears - 1))
+            foreach (var hour in AtmosphereStormSite.Pass(storm, place.LongitudeDeg, place.LatitudeDeg))
+                if (hour.WindMs >= TyphoonApproach.GaleMs)
+                {
+                    found++;
+                    break;
+                }
+        return found / (double)AtmosphereStormSite.ExpectedYears;
+    }
+
     /// <summary>Typhoon rain in an average year. Ask once for each place and pass it to <see cref="Year"/>.</summary>
     internal double Expected(in AtmospherePlace place) =>
         AtmosphereStormSite.Expected(storms.Through(AtmosphereStormSite.ExpectedYears - 1), place.LongitudeDeg, place.LatitudeDeg);

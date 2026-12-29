@@ -14,7 +14,7 @@ internal sealed class StormPreview(PlanetTile tile)
     private readonly bool typhoons = ScheduledWeather.TyphoonTrial;
     private readonly bool enabled = ScheduledWeather.IsActive;
     // The landing screen speaks for whichever weather the game will have.
-    private readonly (bool Applies, bool Typhoons) live = (LandingPlanet.Applies, ScheduledWeather.LiveTyphoons);
+    private readonly (bool Applies, bool Typhoons) live = (SiteForecast.Applies, ScheduledWeather.LiveTyphoons);
     private readonly bool seaWind = WindTab.Read(tile).Scores is { Exposure: > 0 };
     private readonly long offset = GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(tile).x);
     internal readonly string ClimateText = Climate(tile);
@@ -27,11 +27,11 @@ internal sealed class StormPreview(PlanetTile tile)
     private string text = "";
 
     internal bool Matches => enabled == ScheduledWeather.IsActive && typhoons == ScheduledWeather.TyphoonTrial &&
-        live == (LandingPlanet.Applies, ScheduledWeather.LiveTyphoons);
+        live == (SiteForecast.Applies, ScheduledWeather.LiveTyphoons);
 
     private static string Climate(PlanetTile tile)
     {
-        if (!ScheduledWeather.IsActive) return "";
+        if (SiteForecast.Applies || !ScheduledWeather.IsActive) return "";
         if (!TileStormClimate.TryGet(tile, out var c)) return "LocalWeather_StormUnknown".Translate();
         var all = c.Spring.Active | c.Summer.Active | c.Autumn.Active | c.Winter.Active;
         var lines = new List<string>();
@@ -62,6 +62,7 @@ internal sealed class StormPreview(PlanetTile tile)
     internal string Read()
     {
         if (TileTyphoons.BeforeLanding && LandingPlanet.Applies) return LiveLanding();
+        if (LiveAtmosphere.Active) return LiveOutlook();
         if (!enabled) return "";
         if (TileTyphoons.BeforeLanding) return Landing();
         if (Current.ProgramState != ProgramState.Playing) return "";
@@ -153,6 +154,54 @@ internal sealed class StormPreview(PlanetTile tile)
         if (lines.Count == 0) return text;
         lines.Add("LocalWeather_LandingNote".Translate());
         return text = string.Join("\n", lines);
+    }
+
+    private (long Hour, bool Blocked)? told;
+
+    // From the hours the colony will live through, in words that leave room for surprises. A typhoon is only named once warned of.
+    private string LiveOutlook()
+    {
+        if (Current.Game.FindMap(tile) is not { } map || !AtmosphereColonies.Controls(map, out var source)) return "";
+        var authority = AtmosphereAuthority.Read(map);
+        if (authority.Reason == AuthorityReason.ExternalWeatherMod) return "";
+        long now = GenTicks.TicksAbs;
+        bool blocked = authority.Mode != AuthorityMode.Controlled;
+        if (told == (now / Hour, blocked)) return text;
+        told = (now / Hour, blocked);
+        midnight = FloorDiv(now + offset, Day) * Day - offset;
+        if (blocked)
+            return text = "LocalWeather_LocalOutlook".Translate() + "\n" + "LocalWeather_StormBlocked".Translate();
+
+        bool early = GenDate.DaysPassedSinceSettle < 8, sand = KnownWeather.ForStage(StormWeather.Sandstorm) != null;
+        float? same = tile.Tile.PrimaryBiome.constantOutdoorTemperature;
+        HourKind Kind(long tick)
+        {
+            WeatherMoment m = source.HourAt(tick);
+            float celsius = tick <= now ? map.mapTemperature.OutdoorTemp :
+                same ?? GenTemperature.GetTemperatureFromSeasonAtTile((int)tick, tile) + m.AnomalyC;
+            return SiteClimate.Kind(m, source.Place, celsius, early, sand);
+        }
+        var outlook = SiteOutlook.Read(source, now, midnight + 2 * Day, Kind);
+        var lines = new List<string>();
+        WeatherMoment moment = source.HourAt(now);
+        TyphoonApproach? coming = ScheduledWeather.LiveTyphoons && TyphoonApproach.Next(source, now) is { } near &&
+            near.Arrival - 12 * Hour <= now ? near : null;
+        if (ScheduledWeather.LiveTyphoons && moment.InTyphoon)
+            lines.Add((moment.EyeClear > 0 ? "LocalWeather_PassageEye" : moment.LocalMs >= TyphoonApproach.GaleMs ? "LocalWeather_PassageCore" :
+                "LocalWeather_PassageOuter").Translate());
+        else if (outlook.Now != HourKind.Dry)
+            lines.Add(outlook.Ends is { } ends
+                ? "LocalWeather_OutlookEases".Translate(("LocalWeather_Outlook" + outlook.Now).Translate(), Window(ends))
+                : "LocalWeather_OutlookLasts".Translate(("LocalWeather_Outlook" + outlook.Now).Translate()));
+        if (coming is { } typhoon)
+            lines.Add((typhoon.HasEye(source) ? "LocalWeather_TyphoonEyeDue" : typhoon.Strong ? "LocalWeather_TyphoonCoreDue" : "LocalWeather_TyphoonDue")
+                .Translate(Window(typhoon.Arrival)));
+        // The typhoon's own line already covers its rain.
+        if (outlook.Next != HourKind.Dry && (coming == null || outlook.Starts < coming.Value.Arrival))
+            lines.Add("LocalWeather_OutlookLikely".Translate(("LocalWeather_Outlook" + outlook.Next).Translate(), Window(outlook.Starts)));
+        else if (lines.Count == 0 && outlook.Known)
+            lines.Add("LocalWeather_OutlookDry".Translate());
+        return text = lines.Count == 0 ? "" : "LocalWeather_LocalOutlook".Translate() + "\n" + string.Join("\n", lines);
     }
 
     private static bool Blocked(Map map)

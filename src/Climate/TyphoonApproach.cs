@@ -13,7 +13,7 @@ internal readonly record struct TyphoonApproach(TyphoonPassage Passage, long Arr
 {
     /// <summary>1.1's early signs begin this long before the edge arrives.</summary>
     internal const int SignHours = 36;
-    private const double GaleMs = 17.5;
+    internal const double GaleMs = 17.5;
 
     internal bool Strong => Passage.PeakMs >= GaleMs;
 

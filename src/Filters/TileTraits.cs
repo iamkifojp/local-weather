@@ -57,12 +57,12 @@ internal static class TileTraits
 
     /// <summary>Everything in the settings that can change an answer. Off hides the filters altogether.</summary>
     internal readonly record struct Rules(bool On, WeatherTuning Tuning, bool Rain, bool Fog, bool Swing, bool Wind,
-        bool Storms, bool Typhoons)
+        bool Storms, bool Typhoons, bool Live)
     {
         internal static Rules Now => LocalWeatherMod.Settings is { ShowWeatherPreview: true, IsApiOnly: false } s
             ? new(true, s.Tuning, s.RainActive && WeatherOddsPatch.IsActive, s.FogActive && WeatherOddsPatch.IsActive,
                 s.SwingActive && TemperatureSwingPatch.IsActive, WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f,
-                ScheduledWeather.IsActive, ScheduledWeather.IsActive && ScheduledWeather.TyphoonTrial)
+                ScheduledWeather.IsActive, ScheduledWeather.IsActive && ScheduledWeather.TyphoonTrial, SiteForecast.Applies)
             : default;
     }
 
@@ -134,9 +134,10 @@ internal static class TileTraits
         {
             Add(preview.Rain != RainPreviewKind.None, WeatherTraits.WetSummer);
             Add(preview.Rain is RainPreviewKind.ModerateSeasonal or RainPreviewKind.StrongSeasonal, WeatherTraits.DryWinter);
-            Add(preview.Fog == FogPreviewKind.MoreFrequent, WeatherTraits.CoastalFog);
+            Add(!rules.Live && preview.Fog == FogPreviewKind.MoreFrequent, WeatherTraits.CoastalFog);
         }
-        if (data.PrimaryBiome?.constantOutdoorTemperature == null &&
+        // The new weather has no fog, and its own days, nights and storms. Reading those for a whole planet takes over an hour.
+        if (!rules.Live && data.PrimaryBiome?.constantOutdoorTemperature == null &&
             TemperatureSwing.ForTile(tile).Factor is var swing && TemperatureTendency.IsNoticeable(swing))
             traits |= swing > 1f ? WeatherTraits.WideSwing : WeatherTraits.MildSwing;
 
@@ -147,7 +148,7 @@ internal static class TileTraits
             Add(rules.Wind && wind.Belt <= -WindTab.BeltNeutralBand, WeatherTraits.CalmBelt);
         }
 
-        if (!rules.Storms || !TileStormReader.TryRead(tile, out var inputs, out _)) return traits;
+        if (rules.Live || !rules.Storms || !TileStormReader.TryRead(tile, out var inputs, out _)) return traits;
         if (TileStormClimate.TryGet(tile, inputs, out var climate))
         {
             var all = climate.Spring.Active | climate.Summer.Active | climate.Autumn.Active | climate.Winter.Active;
