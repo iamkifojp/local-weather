@@ -510,15 +510,13 @@ def cirrocumulus(out, kind, top, foot, dark, under):
 
 
 def cirrostratus(out, kind, top, foot, dark, under):
-    """Thin cloud drawn across the sun or moon, with the halo it makes."""
+    """Thin cloud over the halo it makes, with the sun or moon in front of it all."""
     ring = circle(27, 64, 53)
     paint(out, stroke(ring + ring[:2], 5 + 2 * INK), BLACK)
     paint(out, stroke(ring + ring[:2], 5), HALO)
-    lamp(out, kind, 64, 53, 12, False)
-    # The cloud crosses the halo but leaves the sun clear.
     wisps = [([(x0 + (x1 - x0) * i / 40, y + 3 * math.sin(math.pi * 2 * i / 40 + turn)) for i in range(41)], (1.5, 5.5, 7, 5.5, 1.5), colour)
-             for x0, x1, y, turn, colour in ((78, 114, 38, 0, top), (13, 94, 73, .4, top), (42, 114, 86, .4, foot))]
-    return ribbons(out, *wisps)
+             for x0, x1, y, turn, colour in ((50, 114, 42, .4, top), (13, 88, 63, .4, top), (38, 112, 82, .4, foot))]
+    return lamp(ribbons(out, *wisps), kind, 64, 53, 14, False)
 
 
 def altocumulus(out, kind, top, foot, dark, under):
