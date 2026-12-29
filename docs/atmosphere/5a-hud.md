@@ -141,8 +141,8 @@ Heat waves and cold snaps are Hazards. Awaiting the owner's look.
 The owner suggested temperature or pressure for the last steps, whichever matters more. Pressure is not in `WeatherMoment` and is reserved for Weather Tech. Proposed: leave it to that add-on, where a barometer could unlock it between steps 3 and 4. Awaiting the owner.
 
 The hot limit matches the Weather tab's hot days. The Moisture and temperature icons are therefore used on the HUD as well as in the Weather tab.
-- **Hazards drafted, 30 December** (`preview-hazards.png`): `typhoon`, `tornado`, `monsoon`, `thunder`, `squall`, `blizzard`, `dust`, `dry_lightning`, `flood`, `drought`, `heat_wave`, `cold_snap`, and `alert` for any other event. Awaiting the owner's look.
-- **Event icons drafted, 30 December** (`preview-events.png`), from the installed Core and DLC `GameConditionDef` and `WeatherDef` lists. Awaiting the owner's look. Proposed mapping by defName:
+- **Hazards drafted, 30 December** (`preview-hazards.png`): `typhoon`, `tornado`, `monsoon`, `thunder`, `squall`, `blizzard`, `dust`, `dry_lightning`, `flood`, `drought`, `heat_wave`, `cold_snap`, and `alert` for any other event. **Locked by owner.**
+- **Event icons drafted, 30 December** (`preview-events.png`), from the installed Core and DLC `GameConditionDef` and `WeatherDef` lists. **Accepted by owner**, with the sun in `dark_sky` hidden further, which awaits a last look. Mapping by defName:
 
 | Icon | Game conditions and weathers |
 |---|---|

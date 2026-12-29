@@ -369,7 +369,7 @@ def eclipse(out):
 
 
 def dark_sky(out):
-    return cloud(sunny(out, 78, 54, 12, 5), 61, 78, 1.18, SMOKE, SMOKE_LOW)
+    return cloud(cloud(sunny(out, 70, 57, 12, 5), 78, 67, .92, SMOKE_LOW, SMOKE_LOW), 58, 80, 1.16, SMOKE, SMOKE_LOW)
 
 
 def toxic(out):
