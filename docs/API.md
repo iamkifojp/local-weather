@@ -13,6 +13,8 @@ Package ID: `iamkifojp.localweather` (RimWorld 1.7)
 - **No permanent negative caching:** If a query returns `false` (for example, too early during world generation), retry later once `Find.World` and Planetsmith's climate cache are ready.
 - **`API only` preset:** Selecting `API only` disables all gameplay weather/temperature changes and player-facing UI additions while keeping `TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers` and `TryGetWind` active (`Modifiers` reports `WeatherFactor = 1f` and `DailySwingFactor = 1f`, and `WindSample` reports `RegionalWindEnabled = false` with `RegionalFactor = 1f`). `TryGetStormClimate` keeps reporting the climate with empty `Active` flags. The reason is usually `FactorReason.FeatureOff`. A weather Local Weather never adjusts, such as `Clear`, reports `WeatherNotAdjusted` whatever the settings.
 
+While the new weather model (1.2) is in use, `TryGetStormClimate` returns false. The `RegionalStorms` and `Typhoons` capabilities still report whether the new model's storms are active.
+
 ## Safe Load Timing
 
 | Stage | `TryGetTileClimate` | `TryGetSeason` | `TryGetConditions` / `TryGetModifiers` / `TryGetWind` |
