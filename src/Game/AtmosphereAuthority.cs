@@ -227,6 +227,8 @@ internal static class AtmosphereAuthority
         }
 
         Set(map, mode, reason, planned, applied);
+        if (mode == AuthorityMode.Controlled && moment.Passage != null && moment.EyeClear == 0)
+            TyphoonWindDamage.Tick(map, source);
         return false;
     }
 }

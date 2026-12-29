@@ -29,7 +29,7 @@ Owner approved correcting the compass. [LiveSkyHud](../../src/UI/LiveSkyHud.cs) 
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with zero warnings and errors.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release --no-restore -p:UseSharedCompilation=false -- sky-readout` passed. This covers the compass rules. Observe the live arrow during reversal in 5C-5.
 
-## 5C-2b · Claude Code · Wind damage
+## 5C-2b · Codex · Wind damage complete · 30 December 2026
 
 Use local wind speed and direction to damage exposed walls, doors, outdoor equipment, crops and trees. Re-evaluate cover as wind turns or walls fail. Rock and solid walls shelter downwind cells, mature trees give partial shelter. Ignore young trees and fences as windbreaks. Protect enclosed interiors. No direct pawn damage. Skip wild grass, flowers and bushes.
 
@@ -41,19 +41,28 @@ Use local wind speed and direction to damage exposed walls, doors, outdoor equip
 
 Spread work over ticks only during damaging winds. Start with 25 scattered cells per tick on a 250 × 250 map, one pass per game hour. Bound destruction work and use existing hit points without new per-plant save data. Exit when reversed winds change exposed faces and the settings govern damage independently.
 
-### Fixed damage pattern · owner decision
+### Fixed pattern with variable coverage · owner decision
 
-Select susceptible cells once per typhoon and colony. Derive the same selection on demand from the storm ID, world tile and map cell coordinates. Keep it through gusts, the eye, wind reversal, year boundaries and reloads. A new typhoon gets a new pattern. No saved grid is needed.
+Each cell has a fixed score derived from storm ID, world tile and map coordinates. The same storm keeps those scores through gusts, repairs, the eye, wind reversal, year boundaries and reloads. Nothing is saved per cell. Weaker winds reach fewer cells. The cutoff grows linearly from 5% at 33 m/s or less to 20% at 70 m/s or more, about 12% at 50 m/s. Both modes use the same cutoff. Returning to a previous speed restores exactly the same selection.
 
-Recheck shelter as the wind turns or a wall breaks. A breach can expose an interior object, but only a selected cell can take direct wind damage. A newly exposed wall end outside the pattern stays exempt. Repeated hits concentrate on the same susceptible locations.
+**Option B.** Exposed wall ends, corners and windward constructed roof edges qualify independently of the scattered pattern. Recheck neighbours and shelter at each visit. A breach can expose the next edge. Equipment and vegetation behind it still need a qualifying score. Repairs restore HP without changing the score. A new windbreak can protect a target at its next visit.
 
 ### Hourly damage
 
-Visit each selected location once per game hour during damaging winds, spreading the work across ticks. Use the current local wind and exposure at each visit to determine a fixed hit point loss. Do not roll again for a hit. A newly built windbreak can protect a target at its next check. Repairing restores hit points and leaves susceptibility unchanged.
+[TyphoonWindDamage](../../src/Game/TyphoonWindDamage.cs) runs on player home maps during controlled 1.2 passages outside the eye. Regional storms and typhoons must be on. The scattered pass visits each location at its own tick in the hour, so a brief eyewall can pass between visits. Each visit uses live local speed and bearing. Multi-cell equipment uses its origin. The workload is bounded by the cell batch, up to 25 cells on a 250 × 250 map. No separate destruction queue.
 
-Recheck the current windward edge of walls and constructed roofs. After a section breaks, the next connected section becomes an edge and gets edge weighting if selected. This lets a breach progress until it encounters shelter or an unselected cell. Count a multi-cell target at most once per pass. Keep direct roof removal exclusive to Realistic.
+[Initial tuning](../../src/Climate/WindDamage.cs) chosen for implementation, subject to live review.
 
-**Still proposed.** The 20% Balanced and 40% Realistic values refer to the approximate share of eligible map cells over a whole passage. Selection density, wind thresholds, damage amounts and edge multipliers are open for owner review.
+- Trace upwind up to eight cells. Solid walls, closed doors and rock block damage. Each mature tree transmits 60%. Check enclosed rooms beyond the short ray. No direct pawn hits.
+- Realistic starts at 25 m/s for trees and sown plants, 33 for equipment and 43 for structures. Balanced starts at 33 for vegetation and 43 for buildings. Damage is 50 HP at 50 m/s, scaled by speed squared and shelter. Wall ends take 1.5× and corners 2×. Balanced applies 40%. The game handles the resulting crush damage.
+- Constructed roofs have no HP. Realistic uses a fixed lift threshold of 43–63 m/s at the upwind edge or 59–79 m/s for selected inner cells, depending on the cell score. Shelter reduces effective speed. Rock roofs are untouched. Balanced leaves collapse to the game.
+- The settings menu under Typhoons saves the mode. Both storm reset and full reset restore Balanced. Translate the five new English keys in 6B.
+
+### 5C-2b evidence
+
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` built runtime and steps with zero warnings or errors. English LocalWeather.xml parsed successfully with ElementTree.
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release --no-restore -p:UseSharedCompilation=false -- wind-damage` passed after qualifying a conflicting test helper name. [Calculation check](../../tests/Climate.Tests/WindDamageChecks.cs) covers visit order, score stability, coverage, edges, direction, shelter multipliers, modes and roof rules.
+- No launch, wider tests or performance measurement. Actual damage, reversals, shelter, settings and tick cost remain for 5C-5.
 
 ## 5C-3 · Antigravity · Flood trigger
 
@@ -76,4 +85,4 @@ At most two per tile per typhoon, outside the eye. Resolve once per passage, inc
 
 ## 5C-5 · Antigravity · One combined windowed check
 
-Show a direct passage and wind reversal, the same susceptible cells before and after a breach, exposed and sheltered structures and vegetation, roof rules, disabled damage, flooding and both tornado paths at least once. Use controlled triggers for rare outcomes. Measure tick cost during the same run. No separate performance study, statistical survey or full suite. Record evidence and review with the owner before 5D.
+Show a direct passage and wind reversal, the same scattered pattern at equal wind speed and newly vulnerable edges after a breach, exposed and sheltered structures and vegetation, roof rules, disabled damage, flooding and both tornado paths at least once. Use controlled triggers for rare outcomes. Measure tick cost during the same run. No separate performance study, statistical survey or full suite. Record evidence and review with the owner before 5D.

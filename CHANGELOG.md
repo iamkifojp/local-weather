@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · Added [directional typhoon damage](docs/atmosphere/5c-typhoons.md#5c-2b-evidence) with Balanced, Realistic and No damage settings. Stronger winds reach more of the same scattered pattern. Exposed wall ends and corners can break, and Realistic winds can strip constructed roofs. Release builds, English XML parsing and the focused wind damage check passed. Live verification remains in 5C-5.
+
 - 30 December 2026 · The Sky HUD compass and tooltip now follow the changing local wind between hourly readings. Release build and `sky-readout` passed. Live reversal remains in 5C-5.
 
 - 30 December 2026 · [5C-2a](docs/atmosphere/5c-typhoons.md) gives direct typhoon hits a calm eye between the two eyewalls. The Sky HUD warns that winds can return from the other direction. Release builds were clean and the focused `typhoon-passage` check passed. In-game verification is scheduled for 5C-5.

@@ -337,7 +337,7 @@ internal static class StormSchedule
 
         internal int Ticks(int minimum, int maximum) => minimum + (int)(Next() * (maximum - minimum + 1));
 
-        private static ulong Mix(ulong z)
+        internal static ulong Mix(ulong z)
         {
             z += 0x9E37_79B9_7F4A_7C15UL;
             z = (z ^ (z >> 30)) * 0xBF58_476D_1CE4_E5B9UL;

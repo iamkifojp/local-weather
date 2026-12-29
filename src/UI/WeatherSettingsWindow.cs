@@ -76,6 +76,21 @@ internal sealed class WeatherSettingsWindow
         // Both weather models share the storm appearance controls.
         Option("LocalWeather_RegionalStorms", ref settings.RegionalStorms);
         Option("LocalWeather_Typhoons", ref settings.Typhoons, storm: true);
+        if (settings.NewWeather && !settings.IsApiOnly && settings.RegionalStorms && settings.Typhoons)
+        {
+            string DamageLabel(WindDamageMode mode) => ("LocalWeather_WindDamage" + mode).Translate();
+            Rect row = listing.GetRect(30f);
+            row.xMin += 48f;
+            if (Widgets.ButtonText(row, "LocalWeather_WindDamage".Translate(DamageLabel(settings.TyphoonDamage))))
+            {
+                List<FloatMenuOption> modes = [];
+                foreach (WindDamageMode mode in Enum.GetValues<WindDamageMode>())
+                    modes.Add(new FloatMenuOption(DamageLabel(mode), () => settings.TyphoonDamage = mode));
+                Find.WindowStack.Add(new FloatMenu(modes));
+            }
+            TooltipHandler.TipRegion(row, "LocalWeather_WindDamageTip".Translate());
+            listing.Gap(listing.verticalSpacing);
+        }
         Option("LocalWeather_Tornadoes", ref settings.Tornadoes, storm: true);
         Option("LocalWeather_StormFloods", ref settings.StormFloods, storm: true);
         Option("LocalWeather_StormWind", ref settings.StormWind, storm: true);

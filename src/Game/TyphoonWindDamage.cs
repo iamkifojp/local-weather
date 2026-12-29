@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using RimWorld;
+using Verse;
+
+namespace PlanetsmithLocalWeather;
+
+/// <summary>One staggered visit per map cell per hour. Only the colony's current layout provides shelter.</summary>
+internal static class TyphoonWindDamage
+{
+    private static bool failed;
+
+    internal static void Tick(Map map, WeatherSource source)
+    {
+        if (failed || !map.IsPlayerHome || LocalWeatherMod.Settings is not
+            { IsApiOnly: false, NewWeather: true, RegionalStorms: true, Typhoons: true, TyphoonDamage: var mode }
+            || mode == WindDamageMode.None)
+            return;
+        try
+        {
+            int tick = GenTicks.TicksAbs;
+            WeatherMoment now = source.At(tick);
+            if (now.Passage == null || !float.IsFinite(now.LocalFrom) || !float.IsFinite(now.LocalMs)
+                || now.LocalMs < WindDamage.Minimum(mode, WindTarget.Plant))
+                return;
+
+            var gust = new Gust(map, now.LocalFrom, now.LocalMs, mode, now.Passage.Id);
+            int width = map.Size.x, height = map.Size.z;
+            for (int i = tick % WeatherSource.TicksPerHour; i < width * height; i += WeatherSource.TicksPerHour)
+            {
+                var (x, z) = WindDamage.Cell(i, width, height);
+                gust.Visit(new IntVec3(x, 0, z));
+            }
+        }
+        catch (Exception error)
+        {
+            failed = true;
+            Log.Error($"[Local Weather] Typhoon wind damage disabled until restart. {error}");
+        }
+    }
+
+    private readonly struct Gust
+    {
+        private readonly Map map;
+        private readonly float speed, dx, dz;
+        private readonly WindDamageMode mode;
+        private readonly ulong storm;
+        private readonly IntVec3 upwind;
+
+        internal Gust(Map map, float from, float speed, WindDamageMode mode, ulong storm)
+        {
+            (this.map, this.speed, this.mode, this.storm) = (map, speed, mode, storm);
+            (dx, dz) = WindDamage.Upwind(from);
+            upwind = Step(1);
+        }
+
+        private IntVec3 Step(int n) => new((int)MathF.Round(dx * n), 0, (int)MathF.Round(dz * n));
+
+        internal void Visit(IntVec3 cell)
+        {
+            float score = WindDamage.Pattern(storm, map.Tile.tileId, cell.x, cell.z);
+            bool selected = score < WindDamage.Share(speed);
+            bool structural = speed >= WindDamage.Minimum(mode, WindTarget.Wall);
+            if (!selected && !structural)
+                return;
+
+            Building? building = cell.GetEdifice(map);
+            bool wall = building != null && building.Faction == Faction.OfPlayer && !building.def.IsSmoothed &&
+                building.def.IsBuildingArtificial && (building.def.IsWall || building.def.IsDoor);
+            bool roof = structural && mode == WindDamageMode.Realistic && map.roofGrid.RoofAt(cell) == RoofDefOf.RoofConstructed;
+            if (!selected && !wall && !roof)
+                return;
+
+            IntVec3 front = cell + upwind;
+            if (roof)
+            {
+                bool edge = !front.InBounds(map) || !map.roofGrid.Roofed(front);
+                if ((edge || selected) && WindDamage.Lift(mode, edge, score, speed, Exposure(cell, null)))
+                    map.roofGrid.SetRoof(cell, null);
+            }
+
+            if (wall && structural && building!.Position == cell)
+            {
+                var kind = WindDamage.Wall(Connected(cell + IntVec3.North), Connected(cell + IntVec3.East),
+                    Connected(cell + IntVec3.South), Connected(cell + IntVec3.West));
+                if (selected || kind != WindTarget.Wall)
+                    Strike(building, kind, score, cell);
+                return;
+            }
+            if (!selected)
+                return;
+
+            // Anchor multi-cell equipment at its origin so it cannot take several hits in one pass.
+            var things = cell.GetThingList(map);
+            for (int i = things.Count - 1; i >= 0; i--)
+            {
+                Thing thing = things[i];
+                if (thing.Position != cell)
+                    continue;
+                if (thing is Plant plant && (plant.sown || plant.def.plant.IsTree))
+                {
+                    Strike(plant, WindTarget.Plant, score, cell);
+                    return;
+                }
+                if (thing is Building equipment && equipment.Faction == Faction.OfPlayer && !equipment.def.IsFence &&
+                    !equipment.def.IsWall && !equipment.def.IsDoor && equipment.def.IsBuildingArtificial && !equipment.def.IsSmoothed)
+                {
+                    Strike(equipment, WindTarget.Equipment, score, cell);
+                    return;
+                }
+            }
+        }
+
+        private bool Connected(IntVec3 cell) =>
+            cell.InBounds(map) && cell.GetEdifice(map) is { } b && (b.def.IsWall || b.def.IsDoor);
+
+        private void Strike(Thing target, WindTarget kind, float score, IntVec3 cell)
+        {
+            if (!target.def.destroyable || !target.def.useHitPoints || speed < WindDamage.Minimum(mode, kind))
+                return;
+            int loss = WindDamage.Loss(mode, kind, score, speed, Exposure(cell, target));
+            if (loss > 0)
+                target.TakeDamage(new DamageInfo(DamageDefOf.Crush, loss));
+        }
+
+        private float Exposure(IntVec3 cell, Thing? target)
+        {
+            float exposure = 1;
+            for (int n = 1; n <= 8; n++)
+            {
+                IntVec3 c = cell + Step(n);
+                if (!c.InBounds(map))
+                    break;
+                Building? obstacle = c.GetEdifice(map);
+                if (obstacle != null && obstacle != target && !obstacle.def.IsFence &&
+                    (obstacle is Building_Door door ? !door.Open :
+                     obstacle.def.IsWall || obstacle.def.building?.isNaturalRock == true || obstacle.def.IsSmoothed))
+                    return 0;
+                if (c.GetPlant(map) is { LifeStage: PlantLifeStage.Mature } tree && tree.def.plant.IsTree)
+                    exposure *= .6f;
+            }
+            // A short ray in a large intact room can stop before reaching its outer wall.
+            IntVec3 front = cell + upwind;
+            if (target != null && front.InBounds(map) && front.Roofed(map) && front.GetRoom(map) is { UsesOutdoorTemperature: false })
+                return 0;
+            return exposure;
+        }
+    }
+}

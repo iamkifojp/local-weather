@@ -38,6 +38,7 @@ internal sealed class LocalWeatherSettings : ModSettings
     // Custom included, so a missing key reads as on. Presets leave them alone and API only bypasses them all.
     internal bool RegionalStorms = true;
     internal bool Typhoons = true;
+    internal WindDamageMode TyphoonDamage = WindDamageMode.Balanced;
     internal bool Tornadoes = true;
     internal bool StormWind = true;
     internal bool StormColours = true;
@@ -118,6 +119,10 @@ internal sealed class LocalWeatherSettings : ModSettings
         Scribe_Values.Look(ref SeasonNotices, "seasonNotices", true, forceSave: true);
         Scribe_Values.Look(ref RegionalStorms, "regionalStorms", true, forceSave: true);
         Scribe_Values.Look(ref Typhoons, "typhoons", true, forceSave: true);
+        string? damage = TyphoonDamage.ToString();
+        Scribe_Values.Look(ref damage, "typhoonWindDamage", "Balanced", forceSave: true);
+        TyphoonDamage = Enum.TryParse(damage, out WindDamageMode parsedDamage) && Enum.IsDefined(parsedDamage)
+            ? parsedDamage : WindDamageMode.Balanced;
         Scribe_Values.Look(ref Tornadoes, "tornadoes", true, forceSave: true);
         Scribe_Values.Look(ref StormWind, "stormWind", true, forceSave: true);
         Scribe_Values.Look(ref StormColours, "stormColours", true, forceSave: true);
@@ -234,9 +239,12 @@ internal sealed class LocalWeatherSettings : ModSettings
     }
 
     /// <summary>Storms, floods and temperature extremes back on. The preset stays as it is.</summary>
-    internal void ResetStorms() =>
+    internal void ResetStorms()
+    {
+        TyphoonDamage = WindDamageMode.Balanced;
         RegionalStorms = Typhoons = Tornadoes = StormWind = StormColours = StormDimming = HeavyThunderRain =
             StormFloods = FloodSeasons = TemperatureVariation = IncidentStrength = true;
+    }
 
     internal void ResetDisplay()
     {
