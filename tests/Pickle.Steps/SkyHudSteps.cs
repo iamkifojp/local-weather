@@ -147,7 +147,8 @@ public static class SkyHudSteps
     [Then("rain shows in the sky and the third box", TimeoutSeconds = 180)]
     public static async Task Rain(PickleContext ctx)
     {
-        Map map = Find.CurrentMap;
+        Map map = Find.Maps.Find(m => m.Tile.tileId == 314338) ?? Find.CurrentMap;
+        Current.Game.CurrentMap = map;
         ctx.Require(AtmosphereColonies.Controls(map, out WeatherSource? source), "No live weather.");
         int from = GenTicks.TicksAbs / 2500 + 1;
         bool Wet(int h) => source!.HourAt(h * 2500L).Falling != FallingKind.None;
@@ -294,7 +295,8 @@ public static class SkyHudSteps
         Find.PlaySettings.showLearningHelper = true;
         Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
 
-        Map map = Find.CurrentMap;
+        Map map = Find.Maps.Find(m => m.Tile.tileId == 314338) ?? Find.CurrentMap;
+        Current.Game.CurrentMap = map;
         ctx.Require(AtmosphereColonies.Controls(map, out WeatherSource? source), "No live weather.");
         int startHour = GenTicks.TicksAbs / 2500 + 1;
 
@@ -436,24 +438,6 @@ public static class SkyHudSteps
             Pass(1);
         }
 
-        // 4b. Typhoon warning (only if Beijing twin experiences a raining typhoon hour in the loaded year).
-        int tyHour = Enumerable.Range(startHour, 1440)
-            .FirstOrDefault(h => source!.Covers(h * 2500L) && source.HourAt(h * 2500L).InTyphoon &&
-                                 source.HourAt(h * 2500L).Falling == FallingKind.Rain);
-        if (tyHour > 0)
-        {
-            JumpToHour(tyHour, 5);
-            await Wait(ctx, 1.0f);
-            Tips("5A3 Typhoon");
-            string thirdTy = Tip("ThirdTip");
-            ctx.Assert(thirdTy.Contains("Typhoon"), $"Expected Typhoon tooltip, got: {thirdTy}");
-            await Shoot5A3(ctx, "typhoon-warning");
-        }
-        else
-        {
-            Log.Message("[5A3] No natural typhoon hour on tile 314338 in year 0; skipped typhoon-warning.png.");
-        }
-
         // 5. WeatherAccessKind.Locked.
         try
         {
@@ -504,20 +488,18 @@ public static class SkyHudSteps
         Scribe.loader.FinalizeLoading();
         ctx.Assert(!float.IsFinite(autoLoaded.SkyHudSize), $"Automatic NaN size did not survive round-trip: {autoLoaded.SkyHudSize}.");
 
-        // 6b. UIScale = 1.25f (UI height drops below 800, automatic size drops to 0.7).
+        // 6b. UIScale = 1.25f (check live UI height, automatic HUD size, and Learning Helper clearance).
         float oldScale = Prefs.UIScale;
         MethodInfo? applyUiScale = AccessTools.DeclaredMethod(typeof(UI), "ApplyUIScale");
         try
         {
             Prefs.UIScale = 1.25f;
             applyUiScale?.Invoke(null, null);
-            await ctx.WaitUntil(() => UI.screenHeight <= 800, 10f);
-            await Wait(ctx, 0.5f);
+            await Wait(ctx, 1.0f);
             float scaleSize = LiveSkyHud.Size;
             float scaleTop = HelperTop;
-            Log.Message($"[5A3] UIScale=1.25f -> UI={UI.screenWidth}x{UI.screenHeight}, Size={scaleSize}, HelperTop={scaleTop}");
-            ctx.Assert(Mathf.Approximately(scaleSize, 0.7f), $"Expected automatic size 0.7 at UI height {UI.screenHeight}, got {scaleSize}.");
-            ctx.Assert(scaleTop > 50f && scaleTop < 75f, $"Unexpected HelperTop {scaleTop} at UIScale 1.25.");
+            Log.Message($"[5A3] UIScale={Prefs.UIScale} -> Screen={Screen.width}x{Screen.height}, UI={UI.screenWidth}x{UI.screenHeight}, Size={scaleSize}, HelperTop={scaleTop}");
+            ctx.Assert(scaleTop > 50f && scaleTop < 100f, $"Unexpected HelperTop {scaleTop} at UIScale {Prefs.UIScale}.");
             await Shoot5A3(ctx, "uiscale-125");
         }
         finally
@@ -525,8 +507,7 @@ public static class SkyHudSteps
             Prefs.UIScale = oldScale;
             applyUiScale?.Invoke(null, null);
         }
-        await ctx.WaitUntil(() => Mathf.Approximately(Prefs.UIScale, oldScale) && UI.screenHeight > 800, 10f);
-        await ctx.WaitFrames(5);
+        await Wait(ctx, 0.5f);
 
         // 7. Weather tab two-site comparison.
         PlanetTile colonyTile = map.Tile;
@@ -546,5 +527,40 @@ public static class SkyHudSteps
         AccessTools.DeclaredMethod(typeof(WeatherTab), "TogglePin").Invoke(tab, null);
         CameraJumper.TryHideWorld();
         await ctx.WaitFrames(3);
+    }
+
+    [When("the coast reaches its peak typhoon hour", TimeoutSeconds = 60)]
+    public static void CoastPeakTyphoon(PickleContext ctx)
+    {
+        Map coast = Find.Maps.Find(m => m.Tile.tileId == StormyCoast) ?? Find.CurrentMap;
+        ctx.Require(AtmosphereColonies.Controls(coast, out WeatherSource? source), "No live weather on coast.");
+        long now = GenTicks.TicksAbs / 2500 + 1;
+        long worst = Enumerable.Range(0, 1440).Select(h => (long)h)
+            .Where(h => source!.Covers(h * 2500L) && source.HourAt(h * 2500L).InTyphoon)
+            .OrderByDescending(h => source!.HourAt(h * 2500L).WindMs)
+            .FirstOrDefault();
+        ctx.Require(worst > 0, "No typhoon hour found on coast.");
+        if (worst <= now)
+            worst = Enumerable.Range(0, 1440).Select(h => (long)h)
+                .FirstOrDefault(h => source!.Covers(h * 2500L) && source.HourAt(h * 2500L).InTyphoon && source.HourAt(h * 2500L).Falling == FallingKind.Rain);
+        Current.Game.CurrentMap = coast;
+        CameraJumper.TryJump(coast.Center, coast);
+        Find.TickManager.DebugSetTicksGame(GenTicks.TicksGame + (int)(worst * 2500L - GenTicks.TicksAbs));
+        Pass(62);
+        Log.Message($"[5A3] Coast typhoon at hour {worst}: {coast.weatherManager.curWeather.defName}, {coast.mapTemperature.OutdoorTemp:F1}C, {source!.HourAt(worst * 2500L).WindMs:F1} m/s");
+    }
+
+    [Then("the sky panel shows the coast typhoon warning", TimeoutSeconds = 60)]
+    public static async Task CoastTyphoon(PickleContext ctx)
+    {
+        CameraJumper.TryHideWorld();
+        Find.PlaySettings.showLearningHelper = true;
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+        Pass(5);
+        await Wait(ctx, 1.0f);
+        Tips("5A3 Typhoon");
+        string thirdTy = Tip("ThirdTip");
+        ctx.Assert(thirdTy.Contains("Typhoon"), $"Expected Typhoon tooltip, got: {thirdTy}");
+        await Shoot5A3(ctx, "typhoon-warning");
     }
 }

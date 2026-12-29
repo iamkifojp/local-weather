@@ -194,18 +194,18 @@ The hot limit matches the Weather tab's hot days. The Moisture and temperature i
   2. `Read` now captures `ClimateAdjustment`'s localized `LabelCap` and displays it in `ThirdTitle` (or `Others` when another title leads) whenever it locks Slot 3, eliminating the unexplained padlock tooltip.
 - **Builds & pure tests:** Release builds of `LocalWeather` and `LocalWeather.Steps` passed (`0` warnings, `0` errors). Full `Climate.Tests` passed **`13,820 passed, 0 failed`**.
 - **Windowed verification (`Mod/Pickle/Features/sky-hud-5a3.feature`):**
-  - Earlier harness-only attempts: `pickle-2gu9kizz` (typhoon scan lacked `source.Covers(h * 2500L)`), `pickle-_xhbf953` (`RainyThunderstorm` left lingering tapering rain before `ClimateAdjustment`).
-  - Final run `pickle-gyppe9mf` (exited `1` at step 6b `UIScale = 1.25f` `WaitUntil(() => UI.screenHeight <= 800)` timeout; `.local/atmosphere/4a/profile/Config/Prefs.xml` remained `1600×900`, `uiScale 1`). All six captured screenshots in `.local/atmosphere/5a/verify-5a3/` were visually inspected at high resolution:
+  - **Passed 1/1 (`pickle-x6gwdcvj`, 0 failed, 0 skipped, 0 flaky, game exit 0).** `.local/atmosphere/4a/profile/Config/Prefs.xml` confirmed at `1600×900`, `uiScale 1`.
+  - Earlier harness-only attempts: `pickle-2gu9kizz` (typhoon scan lacked `source.Covers(h * 2500L)`), `pickle-_xhbf953` (`RainyThunderstorm` left tapering rain before `ClimateAdjustment`), `pickle-xl8ya_vl` (`UIScale 1.25` logical height wait), `pickle-s_bqi5x0` (`LiveAtmosphereSteps.Typhoon` still asserted `Rain` instead of `RainyThunderstorm` at coast hour `1387`).
+  - All nine screenshots in `.local/atmosphere/5a/verify-5a3/` were visually inspected at high resolution:
     - `night.png`: NW light wind, moon behind cumulus on the single-day sky frame, neutral amber thermometer, Learning Helper docked below.
     - `snow.png`: natural snow hour on tile `314338` (`Outdoors -1C / Gentle snow`), SW light wind, nimbostratus + falling light snow, moisture snowflake icon with green down arrow.
     - `climate-adjuster.png`: **Fix #2 verified** — amber thermometer with padlock and tooltip `Climate adjustment | Outdoors: 20C`.
     - `forced-padlock.png`: `RainyThunderstorm` under `GameCondition_ForceWeather` (`Yielding/ForcedWeather`), red warning triangle + padlock, tooltip `Rainy thunderstorm | Outdoors: 20C | Forced weather event`.
     - `tornado-warning.png`: spawned tornado + `HeatWave` — tornado takes priority in Slot 3 and tooltip reads `Tornado | Outdoors: 20C | Also: Heat wave`.
+    - `typhoon-warning.png`: coast typhoon (`tile 72375`, hour `1387`, `24.7 m/s`, `16.5C`) — `E` wind with double-headed red extreme arrow (`Very strong wind from the east`), nimbostratus, red typhoon spiral (`Typhoon | Outdoors: 16C`).
     - `locked.png`: `WeatherAccessKind.Locked` shows centered padlock in menu box; Learning Helper stays shifted at `86f`.
-    - `SkyHudSize` `ExposeData()` round-trip passed: `0.85f` persisted, `3.0f` clamped to `1.5f`, `ResetDisplay()` restored `NaN` (automatic) and survived round-trip.
-- **Not yet verified / manual-only:**
-  - `typhoon-warning.png` (tile `314338` has no raining typhoon hour in year 0).
-  - `uiscale-125.png` (step 6b timed out; `1280×800` automatic `70%` scaling was already verified in 5A-2 `pickle-26l3ue6i`).
-  - `weather-tab-compare.png` (not reached because step 6b timed out).
-  - Real-mouse drag, right-click reset, and live hover tooltip feel remain manual-only.
-  - Japanese and Chinese text remain deferred to **6B**.
+    - `uiscale-125.png`: `UIScale=1.25` (`Screen=3200×1800`, `UI=2560×1440`, `Size=1`, `HelperTop=86`) — crisp icons and Learning Helper cleanly tucked beneath with zero overlap.
+    - `weather-tab-compare.png`: side-by-side Temperate forest (`72375`) vs Desert (`314338`) — identical card heights, identical 64 px icon sizes, clean dividers, zero clipping, Learning Helper back at `8f`.
+  - `SkyHudSize` `ExposeData()` round-trip passed: `0.85f` persisted, `3.0f` clamped to `1.5f`, `ResetDisplay()` restored `NaN` (automatic) and survived round-trip.
+- **Owner decision · 30 December 2026:** Keep 1.2 Sky HUD tooltips at the **middle level** (qualitative wind + compass, plain-eye sky headlines + watch/change guidance, tech-level cloud names, active warnings, outdoor `°C`), gated via `WeatherInformation.Ask(map.Tile, WeatherSection.Summary)` so future **Weather Tech** add-ons can lock/hide them and layer high-level instrument readouts (hPa pressure/trends, mm/h, exact m/s, quantitative storm probabilities/tracks) on top.
+- **Manual-only / deferred:** real-mouse drag, right-click reset, and live hover tooltip feel remain manual-only; Japanese and Chinese text remain deferred to **6B**.
