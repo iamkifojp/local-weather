@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 29 December 2026 · [4F-1 coastal power baseline](docs/atmosphere/4f-gameplay.md#4f-1-measured-results--29-december-2026). All three 60-day repeats passed with enclosed batteries and hidden conduits. The 1.2 turbine produced less energy but spent fewer hours below 345 W. Solar output stayed close across profiles. The directional comparison used saved weather. No gameplay changes.
+
 - 29 December 2026 · Fixed three greyed-out controls in 4D. Storm colors, darker storms and heavier thunderstorm rain can now be changed with New Weather on even when Regional Storms is off. Release build passed with 0 warnings and 0 errors. Tier 0 build only.
 
 - 29 December 2026 · [Final check of clouds, shadows, rain and storms together (4D-4)](docs/atmosphere/4d-clouds-shadows.md#4d-4-results--29-december-2026). Two whole storms, a sunshower, a front, night, two raining colonies, forced weather and a reload in one windowed scenario, 0 logged errors. The owner approved the looks and closed 4D.

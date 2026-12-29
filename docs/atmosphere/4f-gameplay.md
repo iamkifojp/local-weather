@@ -1,6 +1,6 @@
 # 4F · Wind power and storm effects
 
-**4F-1 started 29 December 2026 by Codex.** The owner approved the start and the shared ±45° placement margin. Can a colony rely on wind and solar power, and what does a storm cost it in fires, growing time and travel?
+**4F-1 baseline complete 29 December 2026 by Codex.** The owner approved the start and the shared ±45° placement margin. Can a colony rely on wind and solar power, and what does a storm cost it in fires, growing time and travel?
 
 ## Entry check
 
@@ -24,7 +24,7 @@ Compare one 60-day year per setup, including energy by quadrum, peak output, tim
 
 **Done when** the three results show typical production, outages and missing conditions. Publish limits before tuning. A single coast cannot establish global balance.
 
-### 4F-1 findings · 29 December 2026 · in progress
+### 4F-1 source findings · 29 December 2026
 
 **The game can drive a turbine close to maximum even during a weak local wind.** In RimWorld 1.7.5041 rev1065, `Verse.WindManager` updates every tick. For base noise n, 1.2 sets `b = clamp(LocalMs / 4 × (0.7 + 0.3n), 0.04, 2)`. Weather factor f and offset m blend across transitions. With no other wind sources or game conditions, final wind is `bf` when m is zero, otherwise `m + (b − 0.04) / 1.96 × (2f − m)`. Conditions can raise the minimum and a local wind source can raise the result further.
 
@@ -46,7 +46,33 @@ Calculated at full weather strength with fixed n = 0.55 from [WindSurveyModel](.
 
 **Other systems.** The installed `CompPowerPlantSolar` follows current sky glow each powered tick. A full-strength typhoon multiplier of 0.55 would reduce an otherwise full 1,700 W to 935 W before other effects. Growth uses cell light between each plant's minimum and optimum, updated in 2,000-tick batches. Both thunder definitions separately schedule strikes and flashes at strength / 1,200 per tick. A strike need not ignite a fire. Gentle and heavy snow rates are 0.8 and 1.2. SteadyEnvironmentEffects samples about 0.06% of cells per tick and passes 0.046 times the blended rate to snow deposition before local adjustments and melt.
 
-**Pending approval under AGENTS.md.** The saves lack simultaneous wind noise, weather transitions, sky glow and electrical output for the three profiles. A world-only probe cannot supply those map histories. Propose one windowed 60-day run per profile at 250 × 250, same local calendar start, one clear turbine, one uncovered panel and one sheltered 600 Wd battery at half charge. Record generator output every 250 ticks, faults separately, and replay a common 1,000 W base load plus 200 W cooling demand above 30 °C offline. Use stock 50% battery charging efficiency. Compare daily and quadrum energy, longest lull, cap share and unmet cooling hours. Preserve pure vanilla gameplay and disclose any measurement tooling. No probe or map simulation launched. No balance decision until the matched results are available.
+### 4F-1 measured results · 29 December 2026
+
+All three owner-approved repeats passed 1/1 in windowed RimWorld 1.7.5041 rev1065 with no logged errors, skips or flakes. The [observer and commands](../../tests/PowerBaseline/README.md) record setup, profiles, analysis and replay. Raw data, energy.csv, quadrums.csv, results.json, placement.txt and Pickle reports are under `.local/atmosphere/4f/`. No gameplay code changed.
+
+| Core + Odyssey, with test tooling | Vanilla | Planetsmith 2.3.1 + 1.1.0 | Planetsmith 2.3.1 + 1.2 |
+|---|---:|---:|---:|
+| Pickle | pickle-gea00ahr | pickle-y2yetec_ | pickle-ih7ayvbg |
+| Tile | 111869 | 27296 | 27296 |
+| Latitude, longitude | 25.31 N, 21.97 E | 31.07 N, 137.48 E | 31.07 N, 137.48 E |
+| Elevation, ocean side | 16 m, west | 2 m, east | 2 m, east |
+| Start tick, summer | 972757 | 952757 | 952756 |
+| Turbine mean W | 1,322 | 1,509 | 1,112 |
+| Solar mean W | 898 | 908 | 904 |
+| Wind kWh in 60 days | 1,904 | 2,173 | 1,602 |
+| Solar kWh in 60 days | 1,293 | 1,308 | 1,302 |
+| Wind at cap | 11.7% | 14.8% | 0.8% |
+| Wind below 345 W, total / longest hours | 351.4 / 21.0 | 285.3 / 9.0 | 91.4 / 6.8 |
+| Solar below 170 W, total / longest hours | 530.8 / 31.6 | 509.1 / 18.4 | 512.7 / 22.0 |
+| Offline shortage hours / during cooling demand | 39.6 / 10.2 | 0 / 0 | 0 / 0 |
+
+Each generator reached its stock peak of 3,450 W or 1,700 W. Every trace has 14,400 samples at exactly 250 ticks. Planetsmith starts differed by one tick, with maximum absolute noise difference 0.000390. Both used the same map and equipment positions. Vanilla's closest qualifying grassland lay below the target latitude. Climate and weather incidents differ, so use vanilla as context. This one site and year cannot predict all colonies.
+
+The enclosed, roofed battery and hidden conduits had zero exposed readings or unexplained discharges. Largest observed drop was 0.0153 Wd, within normal 5 W self-discharge. One 1.2 turbine breakdown was repaired and included. Offline demand used 1,000 W plus 200 W above 30 °C with a 600 Wd battery initially half full. The owner prioritized annual generation over storage tuning. No further charging runs planned.
+
+**Balanced placement estimate.** The 50% penalty is a perpendicular limit. Replaying the saved 1.2 climate against the measured turbine output gives 1,549 kWh east–west (3.3% loss) and 1,193 kWh north–south (25.5% loss). The 1.2 baseline was already 15.9% below vanilla before direction. A perpendicular pair would yield about 2,742 kWh, 14.4% below two unpenalized 1.2 machines, 44% above one vanilla machine and 28% below two. These are estimates assuming equal unobstructed exposure. No placement penalty was active in the runs. Reconstructed speeds agreed with measured map wind within 0.000148 over 12,853 fully clear samples. Direction itself was reconstructed. Leave placement strategy to players.
+
+**Excluded attempts.** Initial setup caught tick drift and station damage. The first three complete traces had four abrupt charge losses and 1.1 lacked a terminal verdict. Those data are archived in `initial/`. The owner authorized repeats. Switched from regular conduits to hidden ones and enclosed both battery cells under a supported roof. Incomplete repeats `pickle-_ttjzn7l` and `pickle-n51jtope` stopped on a charge loss before recording the cause. RimWorld also drains a battery on mechanical breakdown. The observer now distinguishes a confirmed breakdown before repair. No cause was inferred for the earlier losses. The completed 1.2 repeat used the stricter unconditional drop check and passed.
 
 ## 4F-2 · Player settings for wind and solar
 

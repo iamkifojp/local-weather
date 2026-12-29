@@ -1,0 +1,7 @@
+<ModMetaData>
+  <name>Power baseline observer</name>
+  <author>Local Weather tests</author>
+  <packageId>iamkifojp.powerbaseline</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <description>Isolated Pickle measurements for 4F-1.</description>
+</ModMetaData>
