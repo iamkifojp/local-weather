@@ -59,7 +59,7 @@ internal readonly record struct SkyReadout(
     bool Sunshower)
 {
     internal const float NightSun = 0.02f;
-    internal const float CalmMs = 0.7f;
+    internal const float CalmMs = 0.5f;
     internal const float TaperRateThreshold = 0.05f;
 
     internal static SkyReadout Evaluate(
@@ -283,12 +283,13 @@ internal readonly record struct SkyReadout(
         _ => ("LocalWeather_SkyHead_Clear", "LocalWeather_SkyWatch_Clear", "LocalWeather_SkyChange_Clear"),
     };
 
+    // The same steps and words as the Weather tab's wind card.
     private static string WindStrength(float ms) =>
         !float.IsFinite(ms) || ms < CalmMs ? "LocalWeather_SkyWindCalm"
-        : ms < 2.5f ? "LocalWeather_SkyWindLight"
-        : ms < 5f ? "LocalWeather_SkyWindSteady"
+        : ms < 3f ? "LocalWeather_SkyWindLight"
+        : ms < 6f ? "LocalWeather_SkyWindModerate"
         : ms < 10f ? "LocalWeather_SkyWindStrong"
-        : "LocalWeather_SkyWindGale";
+        : "LocalWeather_SkyWindVeryStrong";
 
     private static int Octant(float deg) =>
         float.IsFinite(deg) ? (int)MathF.Floor(deg / 45f + 0.5f) & 7 : -1;

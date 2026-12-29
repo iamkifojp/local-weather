@@ -102,9 +102,9 @@
   <!-- Wind and upper layer -->
   <LocalWeather_SkyWindCalm>Still air</LocalWeather_SkyWindCalm>
   <LocalWeather_SkyWindLight>Light wind</LocalWeather_SkyWindLight>
-  <LocalWeather_SkyWindSteady>Steady wind</LocalWeather_SkyWindSteady>
+  <LocalWeather_SkyWindModerate>Moderate wind</LocalWeather_SkyWindModerate>
   <LocalWeather_SkyWindStrong>Strong wind</LocalWeather_SkyWindStrong>
-  <LocalWeather_SkyWindGale>Gale-force wind</LocalWeather_SkyWindGale>
+  <LocalWeather_SkyWindVeryStrong>Very strong wind</LocalWeather_SkyWindVeryStrong>
   <LocalWeather_SkyWindFrom>{0} from the {1}</LocalWeather_SkyWindFrom>
   <LocalWeather_SkyWindShift>Wind shifted</LocalWeather_SkyWindShift>
   <LocalWeather_SkyAbove>Above: {0}</LocalWeather_SkyAbove>

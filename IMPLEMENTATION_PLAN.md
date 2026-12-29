@@ -2758,4 +2758,8 @@ For the final version. The trial build stays as it is for T3.
 - Gate clear for Phases 1–4 through `eba0a42`. No open PRs. Existing deferrals and watch items stand.
 - Fixed three `SkyReadout` bugs with owner approval: planned instead of resolved rain or snow, rain vanishing when a ban begins, and a surface wind direction given for upper cloud ([details](docs/atmosphere/5a-hud.md#5a-1-review-fixes--29-december-2026--claude-code)).
 - Release build clean and `Climate.Tests -- sky-readout` passed. Full suite, Steps build and game not run.
-- **Next:** 5A-2 as specified above. Owner may still choose one wind scale for the HUD and Weather tab, and the early "Thunderstorm" wording. Local `main`, unpushed.
+- **Next:** 5A-2 as specified above. Owner may still choose the early "Thunderstorm" wording. Local `main`, unpushed.
+
+**5A-2 started / frames awaiting owner / 29 December 2026 / Claude Code**
+- Vanilla window colours only, by owner decision. HUD wind words now match the Weather tab. Five frame drafts and a preview are ready ([progress](docs/atmosphere/5a-hud.md#5a-2-progress--29-december-2026--claude-code)). Build and `sky-readout` check passed.
+- **Next:** owner picks frames or no frames, then symbols one family at a time, then `LiveSkyHud`. Local `main`, unpushed.

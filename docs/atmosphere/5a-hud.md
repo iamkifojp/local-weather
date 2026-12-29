@@ -92,4 +92,10 @@ Approved by the owner before 5A-2.
 - **Upper cloud:** removed `UpperOctant` and `LocalWeather_SkyAboveFrom`. They used the surface wind, and the live weather keeps no upper wind direction. Use `LocalWeather_SkyAbove` for the name alone.
 - **Checked:** Release build of `LocalWeather` (`0` warnings/errors), `Climate.Tests -- sky-readout` passed, `474` unique English keys with `103/103` references resolved. Not run: full `Climate.Tests`, the Steps build, any game launch.
 - **For 5A-2:** `Yielding` returns a clear sky and no precipitation, so read the map's current weather there. Compass names already exist as `LocalWeather_WindDirection0`–`7`.
-- **Open for the owner, not blocking:** the HUD's wind words change at 0.7 / 2.5 / 5 / 10 m/s and the Weather tab's at 0.5 / 3 / 6 / 10. A new colony can read "Thunderstorm" while lightning is suppressed.
+- **Open for the owner, not blocking:** a new colony can read "Thunderstorm" while lightning is suppressed.
+
+## 5A-2 progress · 29 December 2026 · Claude Code
+
+- **Owner decision:** the HUD must look like vanilla. Use the game's window background (`Widgets.DrawWindowBackground`, fill `21, 25, 29`, border `97, 108, 122`), with no new background colours.
+- **Wind words:** now the Weather tab's steps and names (Calm, Light, Moderate, Strong, Very strong at 0.5 / 3 / 6 / 10 m/s). Release build and `Climate.Tests -- sky-readout` passed.
+- **Frame drafts:** `python3 tools/icons/frames.py .local/atmosphere/5a/frames` draws the five frames in those colours and a preview at 56 and 40 px. Not in the mod yet. Framed symbols shrink to 39–58% of their unframed width. Awaiting the owner's choice between frames and no frames before any symbols are drawn.

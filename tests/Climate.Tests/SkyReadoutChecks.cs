@@ -101,7 +101,7 @@ internal static class SkyReadoutChecks
         var calm = SkyReadout.Evaluate(Moment(localMs: 0.3f, localFrom: float.NaN), StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
         Assert(calm.WindOctant == -1 && calm.WindStrengthKey == "LocalWeather_SkyWindCalm", "calm wind");
         var northWrap = SkyReadout.Evaluate(Moment(localMs: 4f, localFrom: 359f), StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
-        Assert(northWrap.WindOctant == 0 && northWrap.WindStrengthKey == "LocalWeather_SkyWindSteady", "north wrap");
+        Assert(northWrap.WindOctant == 0 && northWrap.WindStrengthKey == "LocalWeather_SkyWindModerate", "north wrap");
 
         // 7. Zero allocations on the hot path.
         WeatherMoment hot = Moment(FallingKind.None, "puffs", low: 0.4f, heaped: 1f, high: 0.3f, localMs: 3.5f, localFrom: 180f);
