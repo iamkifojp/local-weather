@@ -17,7 +17,7 @@ A player should be able to read the Sky HUD at any interface size, without relyi
 
 | Finding | Evidence | Proposal |
 |---|---|---|
-| **Enlarging the interface can shrink the HUD.** The 70% size starts when the interface is 800 px tall or less. In a 1600 × 900 window, a 125% interface is 720 px tall. HUD icons drop from 56 to 49 px at normal scale, just when the player asked for larger ones | Calculated from `LiveSkyHud.Size` and the game's `UI.ApplyUIScale` | Decide from the screen height before the player's own scaling: `UI.screenHeight * Prefs.UIScalePreference`. A Steam Deck at 100% still gets 70%. The player's slider still wins |
+| **Enlarging the interface can shrink the HUD.** The 70% size starts when the interface is 800 px tall or less. At 1600 × 1000, a 125% interface is 800 px tall. HUD icons drop from 56 to 49 px at normal scale, just when the player asked for larger ones. (Corrected in 5B-3: the first example was 1600 × 900, where the game refuses 125%) | Calculated from `LiveSkyHud.Size` and the game's `UI.ApplyUIScale` | Decide from the screen height before the player's own scaling: `UI.screenHeight * Prefs.UIScalePreference`. A Steam Deck at 100% still gets 70%. The player's slider still wins |
 | **The icon can contradict its tooltip.** "No stars. Cloud covers the sky" appeared beside a moon and a small cloud | `night.png` and its log in `pickle-x6gwdcvj`. The words follow total cloud, the icon follows cloud type | Keep the locked icons. When the cloud is cumulus, use new words (owner's choice): "Mostly cloudy, with some blue sky" by day and "Mostly cloudy, with a few stars" at night |
 | **Shadows cannot be turned off** | No setting. 4D suggested a checkbox in 6B | Add it now: "Cloud shadows", on by default. It removes the moving shadows only. Overcast days still look dull |
 
@@ -70,7 +70,7 @@ If the game limits 150% in the test window, record that instead of forcing it. S
 
 1. Plan approved, including one windowed launch.
 2. Add the cloud shadow checkbox now, not in 6B.
-3. Keep the HUD full size when a player enlarges the interface. The catch is that a full-size HUD takes more of the screen: 200 of 1280 px across at 125% in a 1600 × 900 window.
+3. Keep the HUD full size when a player enlarges the interface. The catch is that a full-size HUD takes more of the screen: 200 of 1280 px across at 125% in a 1600 × 1000 window.
 
 ## 5B-1 results · 30 December 2026 · Claude Code
 
@@ -110,7 +110,7 @@ Repeat with `python3 tools/icons/check.py .local/atmosphere/5b` and `dotnet run 
 | Raining clouds | New `cloud-cumulus-rain` picture: the same puffy clouds without the sun or moon. Used while rain or snow falls or fades, except in a sunshower. Nimbostratus and cumulonimbus already had no sun |
 | Red arrows | Brighter on the HUD and the Weather tab. The red "none" slash keeps Biotech's red |
 | Words | "Mostly cloudy, with some blue sky" or "with a few stars" for cumulus and stratocumulus, with matching advice below. "A few clouds" whenever a small cloud shows, and "Stars between drifting clouds" at night |
-| HUD size | The automatic size now ignores the player's interface scale. By calculation, a 1600 x 900 window stays at 100% when the interface is enlarged, and a 1280 x 800 screen stays at 70% |
+| HUD size | The automatic size now ignores the player's interface scale. By calculation, the panel stays at 100% when the interface is enlarged, and a 1280 x 800 screen stays at 70% |
 | Cloud shadows | New checkbox under the new weather, on by default, saved, and restored by both resets. Turning it off removes the moving shadows and a storm's dark edge. Dull light on cloudy days stays |
 
 **Checked:** Release builds of the mod and steps have 0 warnings and 0 errors. `Climate.Tests -- sky-readout` passed with new checks for the words and raining clouds. The same two colony years now have none of the 237 mismatched hours. Exporting the icons before the change reproduced the shipped set exactly, so only the intended pictures changed.
@@ -118,3 +118,24 @@ Repeat with `python3 tools/icons/check.py .local/atmosphere/5b` and `dotnet run 
 **Not checked:** nothing has run in the game. The HUD size, checkbox and pictures there are for 5B-3. The full test suite was not run.
 
 **For 6B:** translate the changed "A few clouds", the four new headline and advice lines, and the two checkbox lines.
+
+## 5B-3 results · 30 December 2026 · Claude Code
+
+One windowed launch: [accessibility-5b3.feature](../../Mod/Pickle/Features/accessibility-5b3.feature) passed 1/1 with no errors logged (`pickle-rkkim3i9`). Pictures and clips are in `.local/atmosphere/5b/`.
+
+| View | Result |
+|---|---|
+| Interface at 100%, 125%, 150% | Pass. The panel stays at 100% and its icons grow from 112 to 140 and 168 px on this 2x display. No overlap with the colonist bar or Learning Helper |
+| Dusk | Pass. Shadows fade evenly from 55% light and are gone at 30%. No step in the light between pictures |
+| Night | Pass. The pictures with shadows on and off are identical |
+| Snowy ground | Pass. Shadows are clear and colonists stay easy to see. The snow was laid by the test on a desert colony |
+| 3x speed, then paused | Pass. Even movement, and no drift while paused |
+| Checkbox | Pass. Off only removes darkening, and on again gives back the identical picture |
+| Rain from puffy clouds | Pass. The same clouds with rain and no sun |
+| Typhoon in rain | Pass. The Sky icon shows heavy rain beside the typhoon warning |
+
+**Window size:** the game needs an interface at least 768 px tall, so it refuses 125% at 1600 x 900. The scale check used 1920 x 1200, where it allows both sizes. This narrows the old HUD size bug to screens whose enlarged interface is 768 to 800 px tall.
+
+**Seen, not changed:** in the typhoon picture, the bottom of the Learning Helper covers the top of a long alert list. The panel moves the helper down 78 px, so this can happen sooner than without it. Closing the helper or moving the panel clears it.
+
+**Not checked:** the mouse (after the mod is finished), the settings window's new checkbox by eye, snow in a naturally snowy colony, and the full test suite. The dusk clip is sped up.
