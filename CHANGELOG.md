@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · Completed [5C-5 combined windowed verification](docs/atmosphere/5c-typhoons.md#5c-5-results--30-december-2026) (`pickle-u8e9gppr`, **1/1 passed**, 0 errors) covering direct typhoon eye passage & reversal, directional wind damage & roof rules, Odyssey river flood deduplication, live typhoon spin-ups & 1.2 squall supercells, `TyphoonDamage` settings round-trip, and tick cost (`0.166 ms` median during Realistic 70 m/s damage).
+
 - 30 December 2026 · Fixed six [5C-1 to 5C-4 review findings](docs/atmosphere/5c-typhoons.md#5c-1-to-5c-4-review-fixes--30-december-2026) before 5C-5: roof lift shelter, flood window expiry on final sampled hours, 1.2 supercell first-8-day and `RegionalStorms` gates, land/transition eyewall wind resolution, wind-damage barrier/conduit/wall-fallthrough handling, and tornado heading/opportunity tracking. Release builds and focused checks passed.
 
 - 30 December 2026 · [Live tornadoes](docs/atmosphere/5c-typhoons.md#5c-4-evidence) can form outside the eye from 33 m/s, with at most two per typhoon per tile. Squalls use 1.1 supercell rules. Damage tiers are unchanged. Release builds and the focused tornado check passed. In-game verification remains in 5C-5.
