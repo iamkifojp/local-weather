@@ -110,13 +110,22 @@ WIND |= dict(calm=calm, breeze=lambda: gust(canvas(), 1.12, 0, -1), summer_wind=
 
 # Corner marks: chunky, muted block arrows bottom right, after Biotech's, and the padlock top right so both can show.
 # Biotech's red and green say bad and good. Weather is neither, so ours are amber for more and blue for less.
-STRONG, EXTREME, LESS, IRON = (206, 148, 58), (168, 62, 54), (132, 182, 204), (142, 148, 154)
+MORE, LESS, IRON = (206, 148, 58), (132, 182, 204), (142, 148, 154)
 
 
 def block(colour, up=True):
     points = [(98, 79), (124, 102), (110, 102), (110, 121), (86, 121), (86, 102), (72, 102)]
     out = canvas()
     shapes(out, (points if up else [(x, 200 - y) for x, y in points], colour))
+    return out
+
+
+def double():
+    """Two heads on one shaft for extreme, so strength never rests on telling amber from red."""
+    out = canvas()
+    shapes(out, ([(98, 83), (124, 107), (109, 107), (109, 121), (87, 121), (87, 107), (72, 107)], MORE))
+    # Drawn second, so its outline parts the heads.
+    shapes(out, ([(98, 65), (124, 89), (72, 89)], MORE))
     return out
 
 
@@ -127,7 +136,7 @@ def locked():
     return out
 
 
-MARKS = dict(more=lambda: block(STRONG), more_extreme=lambda: block(EXTREME), less=lambda: block(LESS, False), locked=locked)
+MARKS = dict(more=lambda: block(MORE), more_extreme=double, less=lambda: block(LESS, False), locked=locked)
 FAMILIES = dict(wind=(wind, WIND))
 
 
