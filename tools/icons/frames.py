@@ -76,10 +76,41 @@ def outline(out, *shapes):
         paint(out, ImageChops.lighter(filled(points), edge(points, LINE)), BLACK)
 
 
-def two_tone(out, points, tone, band=BAND):
-    whole = filled(points)
-    paint(out, whole, tone[0])
-    paint(out, ImageChops.subtract(whole, edge(points, band)), tone[1])
+def eased(t):
+    """Level at both ends, so a fade settles before it reaches the edge of the shape."""
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def across(left=20, right=108):
+    """0 on the left to 1 on the right."""
+    return eased((np.mgrid[0:BIG, 0:BIG][1] / SS - left) / (right - left))
+
+
+def inward(cy=64, r=CENTRE):
+    """0 at the rim of the centre to 1 in the middle."""
+    y, x = np.mgrid[0:BIG, 0:BIG] / SS
+    return eased(1 - np.hypot(x - 64, y - cy) / r)
+
+
+def shaded(fade, dark, pale):
+    dark, pale = np.array(dark, float), np.array(pale, float)
+    return Image.fromarray((dark + (pale - dark) * fade[..., None]).astype('uint8')).convert('RGBA')
+
+
+def mixed(a, b, share):
+    return tuple(round(x + (y - x) * share) for x, y in zip(a, b))
+
+
+def two_tone(out, points, tone, band=BAND, fade=None, both=False):
+    """With a fade, the centre runs from a little darker to part of the way towards the band. both fades the band too."""
+    whole, rim, centre = filled(points), tone[0], tone[1]
+    if fade is not None:
+        centre = shaded(fade, mixed(tone[1], BLACK, .22), mixed(tone[1], tone[0], .34 if both else .42))
+        if both:
+            rim = shaded(fade, mixed(tone[0], BLACK, .16), mixed(tone[0], (255, 255, 255), .04))
+    paint(out, whole, rim)
+    paint(out, ImageChops.subtract(whole, edge(points, band)), centre)
 
 
 def sky(kind='sky'):
@@ -101,7 +132,7 @@ def sky(kind='sky'):
     return out
 
 
-def wind():
+def wind(graded=True):
     out, tone = canvas(), TONES['wind']
     points = []
     for i in range(4):
@@ -109,26 +140,27 @@ def wind():
         turn = lambda along, side: (64 + math.cos(a) * along - math.sin(a) * side, 64 + math.sin(a) * along + math.cos(a) * side)
         points.append((turn(59, 0), turn(24, 29), turn(24, -29)))
     outline(out, *points, circle(44))
-    paint(out, filled(circle(44)), tone[0])
+    fade = across() if graded else None
+    rim = shaded(fade, mixed(tone[0], BLACK, .16), mixed(tone[0], (255, 255, 255), .04)) if graded else tone[0]
     for tip, right, left in points:
-        paint(out, filled((tip, right, left)), tone[0])
+        paint(out, filled((tip, right, left)), rim)
         # Each point is split down the middle like a compass rose.
         paint(out, filled((tip, right, (64, 64))), tuple((a + b) // 2 for a, b in zip(*tone)))
-    two_tone(out, circle(44), tone, 44 - CENTRE)
+    two_tone(out, circle(44), tone, 44 - CENTRE, fade, True)
     return out
 
 
-def moisture():
+def moisture(graded=True):
     r, cy, top = 45, 77, 5
     lean = math.degrees(math.asin(r / (cy - top)))
     points = [(64, top)] + arc(64, cy, r, -lean, 180 + lean)
     out = canvas()
     outline(out, points)
-    two_tone(out, points, TONES['moisture'])
+    two_tone(out, points, TONES['moisture'], fade=inward(cy, 40) if graded else None)
     return out
 
 
-def light(kind='light'):
+def light(kind='light', graded=True):
     rays = []
     for i in range(16):
         a = math.pi * i / 8 - math.pi / 2
@@ -137,11 +169,11 @@ def light(kind='light'):
     outline(out, *rays, circle(47))
     for ray in rays:
         paint(out, filled(ray), TONES[kind][0])
-    two_tone(out, circle(47), TONES[kind], 47 - CENTRE)
+    two_tone(out, circle(47), TONES[kind], 47 - CENTRE, inward() if graded else None)
     return out
 
 
-def hazard():
+def hazard(graded=True):
     """A Reuleaux triangle: as wide from every side, with softened corners."""
     soft, wide = 9, 116
     side = wide - 2 * soft
@@ -152,11 +184,11 @@ def hazard():
               arc(*left, soft, 120, 180, 20) + arc(*right, big, 180, 240) + arc(*top, soft, 240, 300, 20))
     out = canvas()
     outline(out, points)
-    two_tone(out, points, TONES['hazard'])
+    two_tone(out, points, TONES['hazard'], fade=across() if graded else None, both=True)
     return out
 
 
-def pressure():
+def pressure(graded=True):
     """Arrows pressing in from the four corners."""
     out, tone, arrows = canvas(), TONES['pressure'], []
     for i in range(4):
@@ -164,7 +196,7 @@ def pressure():
         arrows.append([(64 + math.cos(a) * r - math.sin(a) * w, 64 + math.sin(a) * r + math.cos(a) * w)
                        for r, w in ((42, 0), (61, 21), (61, 10), (73, 10), (73, -10), (61, -10), (61, -21))])
     outline(out, circle(45))
-    two_tone(out, circle(45), tone, 45 - CENTRE)
+    two_tone(out, circle(45), tone, 45 - CENTRE, inward() if graded else None)
     outline(out, *arrows)
     for arrow in arrows:
         paint(out, filled(arrow), tone[0])
@@ -172,52 +204,47 @@ def pressure():
 
 
 FRAMES = dict(sky=sky, wind=wind, moisture=moisture, light=light, hazard=hazard, pressure=pressure,
-              sky_dusk=lambda: sky('sky_dusk'), sky_night=lambda: sky('sky_night'), light_cool=lambda: light('light_cool'))
+              sky_dusk=lambda: sky('sky_dusk'), sky_night=lambda: sky('sky_night'), light_cool=lambda: light('light_cool'),
+              **{f'{f.__name__}_flat': (lambda f=f: f(graded=False)) for f in (wind, moisture, light, hazard, pressure)})
 MAIN = ('sky', 'wind', 'moisture', 'light', 'hazard', 'pressure')
 # Where a symbol sits in each frame: centre and the square it gets.
 # Symbols may overlap the band, as Biotech's do.
 ROOM = dict(sky=(64, 53, 94), wind=(64, 64, 84), moisture=(64, 76, 80), light=(64, 64, 84), hazard=(64, 70, 90), pressure=(64, 64, 84))
-# Verse.Widgets: window, menu section and unselected option backgrounds, with their borders.
-BACKS = (('A · Window (now)', (21, 25, 29), (97, 108, 122)), ('B · Menu section', (42, 43, 44), (135, 135, 135)), ('C · Option', (54, 54, 54), (96, 96, 96)))
+# Verse.Widgets.DrawMenuSection, the owner's choice for the panel.
+BACK, RIM = (42, 43, 44), (135, 135, 135)
 
 
 def preview(frames, old):
     stand_in = dict(sky='rain', wind='breeze', moisture='snow', light='sun', hazard='storm', pressure='moon')
 
     def icon(name, glyph):
-        out = frames[name].copy()
-        if glyph and name in stand_in:
-            x, y, room = ROOM[name]
-            art = Image.open(old / f'{stand_in[name]}.png').convert('RGBA').resize((room, room), Image.LANCZOS)
+        out, family = frames[name].copy(), name.split('_')[0]
+        if glyph:
+            x, y, room = ROOM[family]
+            art = Image.open(old / f'{stand_in[family]}.png').convert('RGBA').resize((room, room), Image.LANCZOS)
             out.alpha_composite(art, (x - room // 2, y - room // 2))
         return out
 
-    def strip(names, px, glyph, back, rim):
-        out = Image.new('RGB', (8 + len(names) * (px + 8), px + 16), back)
-        ImageDraw.Draw(out).rectangle((0, 0, out.width - 1, out.height - 1), outline=rim)
+    def strip(names, px, glyph):
+        out = Image.new('RGB', (8 + len(names) * (px + 8), px + 16), BACK)
+        ImageDraw.Draw(out).rectangle((0, 0, out.width - 1, out.height - 1), outline=RIM)
         for i, name in enumerate(names):
             art = icon(name, glyph).resize((px, px), Image.LANCZOS)
             out.paste(art, (8 + i * (px + 8), 8), art)
         return out
 
     font = ImageFont.load_default(16)
-    page = Image.new('RGB', (1260, 4 * 166 + 10), (104, 98, 82))   # about the colour of soil on the map
+    page = Image.new('RGB', (1200, 3 * 166 + 10), (104, 98, 82))   # about the colour of soil on the map
     draw = ImageDraw.Draw(page)
-    for r, (label, back, rim) in enumerate(BACKS):
+    flat = ('sky',) + tuple(f'{name}_flat' for name in MAIN[1:])
+    for r, (label, names) in enumerate((('1 · Flat', flat), ('2 · Graded', MAIN), ('Later variants', ('sky', 'sky_dusk', 'sky_night', 'light', 'light_cool')))):
         y = 8 + r * 166
         draw.text((14, y), label, font=font, fill='white')
-        page.paste(strip(MAIN, 112, False, back, rim), (14, y + 24))
-        page.paste(strip(MAIN, 56, False, back, rim), (780, y + 24))
-        page.paste(strip(MAIN, 40, True, back, rim), (780, y + 101))
-        if r == 0:
-            draw.text((1175, y + 50), '56 px', font=font, fill='white')
-            draw.text((1085, y + 120), '40 px, old symbols', font=font, fill='white')
-    y = 8 + 3 * 166
-    draw.text((14, y), 'Later variants: day, dusk, night, warm, cool', font=font, fill='white')
-    names = ('sky', 'sky_dusk', 'sky_night', 'light', 'light_cool')
-    page.paste(strip(names, 112, False, *BACKS[1][1:]), (14, y + 24))
-    page.paste(strip(MAIN, 56, True, *BACKS[1][1:]), (780, y + 24))
-    draw.text((780, y + 102), '56 px, old symbols', font=font, fill='white')
+        page.paste(strip(names, 112, False), (14, y + 24))
+        if r < 2:
+            draw.text((780, y), '56 and 40 px, old symbols', font=font, fill='white')
+            page.paste(strip(names, 56, True), (780, y + 24))
+            page.paste(strip(names, 40, True), (780, y + 101))
     return page
 
 
