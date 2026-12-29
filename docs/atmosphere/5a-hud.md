@@ -114,4 +114,17 @@ Approved by the owner before 5A-2.
 - **Gradation trial, 30 December:** Wind and Hazards fade left to right, band included. Moisture, Light and Pressure fade from a darker rim to a lighter middle. Fades level off near the edges. **Graded frames accepted by owner.**
 - **Corner marks and Wind drafted, 30 December:** `python3 tools/icons/symbols.py .local/atmosphere/5a/symbols`. Marks sit bottom right: amber or red up, blue down, lock. Wind has 12 icons: eight arrows pointing the way the air moves (wind from the north points down), a limp windsock for calm, a general gust, and summer and winter gusts. No letters. `WeatherPanel` uses `frost` for its winter wind card, so point it at `winter_wind`, and the summer card at `summer_wind`, when the set is wired in. Awaiting the owner's look.
 - **Marks redrawn after the owner's Biotech references, 30 December:** muted block arrows bottom right, direction for more or less, two heads for extreme, and Biotech's own colours by owner decision: red `124, 60, 60` for bad, green `85, 136, 79` for good. Proposed for the HUD: red up for heavy rain or snow and strong wind, red double for very strong wind, green down for light or easing weather. Green up and red down are drawn for later use. These replace the amber and blue marks above. The padlock is flat metal grey with no keyhole, by owner request, and moves to the top right so both can show. Hazards never carry an arrow, only the padlock, because that frame already means severe weather. **Marks, colours and this rule locked by owner.**
-- **Wind redrawn, 30 December, on the owner's direction:** one flowing gust that never turns, replacing the arrows, with the compass label bottom left (where the wind comes from), strength bottom right and the padlock top right. Compass letters are an exception to the text-free icon rule. Calm keeps the limp windsock. General, summer and winter winds use the gust without a label. Awaiting the owner's look.
+- **Wind redrawn, 30 December, on the owner's direction:** one flowing gust that never turns, replacing the arrows, with the compass label bottom left (where the wind comes from), strength bottom right and the padlock top right. Compass letters are an exception to the text-free icon rule. Calm keeps the limp windsock. General, summer and winter winds use the gust without a label. The seasonal pair appears only on the 1.1 Weather tab card. **Wind locked by owner.**
+- **Temperature and light drafted, 30 December** (`preview-sun.png`). Amber frame: `sun`, `sun_cloud`, `hot`, `heat`. Cool blue frame: `moon`, `moon_cloud`, `cold`, `frost`, `cool_days`, `cool_nights`. Awaiting the owner's look. When wired in:
+
+| Where | Icon |
+|---|---|
+| HUD, settled day or night | `sun` / `moon`, or `sun_cloud` / `moon_cloud` when cloud leads |
+| Weather tab, daytime range | `hot`, or `cold` below 16 °C |
+| Weather tab, hot days | `heat` (was `sun`) |
+| Weather tab, cool days | `cool_days` (was `sun`) |
+| Weather tab, clear spells | `sun` |
+| Weather tab, cool nights | `cool_nights` (was `moon`) |
+| Weather tab, freezing | `frost` |
+
+The wet summer and dry winter card moves from `sun` to the Moisture family. Heat waves and cold snaps are Hazards.

@@ -156,6 +156,93 @@ WIND = {name: (lambda name=name: blowing(name)) for name in ('N', 'NE', 'E', 'SE
 WIND |= dict(calm=calm, breeze=lambda: gust(canvas(), 1.12, 1, 2), summer_wind=lambda: season(small_sun), winter_wind=lambda: season(small_flake))
 
 
+# Temperature and light
+
+GOLD, MILD, NIGHT = (250, 206, 92), (238, 226, 176), (226, 232, 240)
+HOT, COLD, GLASS = (206, 74, 58), (84, 146, 206), (236, 241, 244)
+
+
+def blot(out, masks, colour):
+    """Fill masks given as a function of how far to grow them, with one outline round them all."""
+    paint(out, masks(INK), BLACK)
+    paint(out, masks(0), colour)
+
+
+def disc(x, y, r):
+    return filled(circle(r, x, y))
+
+
+def sunny(out, x=64, y=64, r=18, ray=9, colour=GOLD):
+    rays = [[(x + math.cos(a) * d, y + math.sin(a) * d) for d in (r + 8, r + 8 + ray)] for a in (math.pi * i / 4 for i in range(8))]
+    lines(out, max(4, r * .4), *((line, colour) for line in rays))
+    shapes(out, (circle(r, x, y), colour))
+    return out
+
+
+def crescent(out, x=64, y=64, r=26):
+    def masks(grow):
+        return ImageChops.subtract(disc(x, y, r + grow), disc(x + r * .52, y - r * .30, r * .80 - grow))
+    blot(out, masks, NIGHT)
+    return out
+
+
+def star(out, x, y, r):
+    points = [(x + math.cos(math.pi * i / 4 - math.pi / 2) * (r if i % 2 == 0 else r * .36), y + math.sin(math.pi * i / 4 - math.pi / 2) * (r if i % 2 == 0 else r * .36)) for i in range(8)]
+    shapes(out, (points, GOLD))
+    return out
+
+
+def cloud(out, x, y, scale=1, top=PALE, foot=SHADE):
+    def masks(grow):
+        mask = Image.new('L', (BIG, BIG))
+        for cx, cy, r in ((-17, 3, 11), (-1, -6, 16), (17, 2, 12)):
+            mask = ImageChops.lighter(mask, disc(x + cx * scale, y + cy * scale, r * scale + grow))
+        return ImageChops.lighter(mask, stroke([(x - 17 * scale, y + 8 * scale), (x + 17 * scale, y + 8 * scale)], 12 * scale + 2 * grow))
+    blot(out, masks, top)
+    low = Image.new('L', (BIG, BIG))
+    ImageDraw.Draw(low).rectangle((0, (y + 5 * scale) * SS, BIG, BIG), fill=255)
+    paint(out, ImageChops.multiply(masks(0), low), foot)
+    return out
+
+
+def thermometer(out, x, colour, level, top=33, bulb=88, scale=1):
+    """level is where the liquid stops, from 0 at the bulb to 1 at the top."""
+    def masks(grow):
+        return ImageChops.lighter(stroke([(x, top), (x, bulb)], 15 * scale + 2 * grow), disc(x, bulb, 13 * scale + grow))
+    blot(out, masks, GLASS)
+    paint(out, disc(x, bulb, 9 * scale), colour)
+    paint(out, stroke([(x, bulb), (x, bulb + (top - bulb) * level)], 7 * scale), colour)
+    return out
+
+
+def flake(out, x=64, y=64, r=31):
+    arms = []
+    for i in range(6):
+        a = math.pi * i / 3 + math.pi / 2
+        arms.append([(x, y), (x + math.cos(a) * r, y + math.sin(a) * r)])
+        fork = (x + math.cos(a) * r * .56, y + math.sin(a) * r * .56)
+        for side in (-.85, .85):
+            arms.append([fork, (fork[0] + math.cos(a + side) * r * .36, fork[1] + math.sin(a + side) * r * .36)])
+    lines(out, 5.5, *((arm, ICE) for arm in arms))
+    return out
+
+
+WARM = dict(
+    sun=lambda: sunny(canvas()),
+    sun_cloud=lambda: cloud(sunny(canvas(), 74, 51, 13, 6), 60, 74, 1.12),
+    hot=lambda: thermometer(canvas(), 64, HOT, .62),
+    heat=lambda: thermometer(sunny(canvas(), 52, 60, 14, 7), 86, HOT, .95, 36, 88),
+)
+CHILLY = dict(
+    moon=lambda: star(crescent(canvas(), 61, 66, 27), 86, 46, 11),
+    moon_cloud=lambda: cloud(crescent(canvas(), 70, 52, 20), 60, 77, 1.05),
+    cold=lambda: thermometer(canvas(), 64, COLD, .25),
+    frost=lambda: flake(canvas()),
+    cool_days=lambda: thermometer(sunny(canvas(), 52, 60, 14, 7, MILD), 86, COLD, .4, 36, 88),
+    cool_nights=lambda: thermometer(crescent(canvas(), 52, 62, 22), 86, COLD, .4, 36, 88),
+)
+
+
 # Corner marks: chunky, muted block arrows bottom right, after Biotech's, and the padlock top right so both can show.
 # As in Biotech, the direction says more or less and the colour says good or bad for the colony. Its own red and green.
 BAD, GOOD, IRON = (124, 60, 60), (85, 136, 79), (142, 148, 154)
@@ -186,7 +273,7 @@ def locked():
 
 MARKS = dict(more_bad=lambda: block(BAD), extreme_bad=lambda: double(BAD), less_good=lambda: block(GOOD, False),
              more_good=lambda: block(GOOD), less_bad=lambda: block(BAD, False), locked=locked)
-FAMILIES = dict(wind=(wind, WIND))
+FAMILIES = dict(wind=(wind, WIND), warm=(light, WARM), chilly=(lambda: light('light_cool'), CHILLY))
 
 
 def small(image):
@@ -219,7 +306,7 @@ def preview(icons, marks):
     def marked(name, mark):
         return Image.alpha_composite(icons[name], marks[mark])
 
-    names = list(icons)
+    names = list(WIND)
     strip([icons[n] for n in names[:8]], 112, 14, 32, 'Wind from N, NE, E, SE, S, SW, W, NW')
     strip([icons[n] for n in names[8:]], 112, 14, 190, 'Calm, general, summer, winter')
     strip([small(f()) for f in (sky, moisture, light, hazard)], 112, 510, 190, 'Corner marks')
@@ -262,6 +349,23 @@ def marks_preview(icons, marks):
     return page
 
 
+def family_preview(icons, rows):
+    """Rows of (label, icon names), each at 112, 56 and 40 px."""
+    page = Image.new('RGB', (76 + max(len(n) for _, n in rows) * 232, 10 + len(rows) * 160), (104, 98, 82))
+    draw, font = ImageDraw.Draw(page), ImageFont.load_default(16)
+    for row, (label, names) in enumerate(rows):
+        x, y = 14, 8 + row * 160
+        draw.text((x, y), label, font=font, fill='white')
+        for px in (112, 56, 40):
+            wide = 8 + len(names) * (px + 8)
+            draw.rectangle((x, y + 24, x + wide - 1, y + 39 + px), fill=BACK, outline=RIM)
+            for i, name in enumerate(names):
+                art = icons[name].resize((px, px), Image.LANCZOS)
+                page.paste(art, (x + 8 + i * (px + 8), y + 32), art)
+            x += wide + 12
+    return page
+
+
 if __name__ == '__main__':
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
@@ -269,4 +373,5 @@ if __name__ == '__main__':
     for name, image in {**icons, **{f'mark-{k}': v for k, v in marks.items()}}.items():
         image.save(out / f'{name}.png')
     preview(icons, marks).save(out / 'preview.png')
+    family_preview(icons, (('Sun, sun and cloud, warm days, hot spells', list(WARM)), ('Moon, moon and cloud, cold days, freezing', list(CHILLY)[:4]), ('Cool days, cool nights', list(CHILLY)[4:]))).save(out / 'preview-sun.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')
