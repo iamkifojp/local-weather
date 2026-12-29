@@ -2734,3 +2734,4 @@ For the final version. The trial build stays as it is for T3.
 - Entry check clear through `3468682`. No open PRs or reported remote checks. Earlier skips, accepted misses and deferrals stand, including 4E.
 - [Five saved-input years](docs/atmosphere/4f-gameplay.md#4f-3-results--29-december-2026) cover lightning, dimming and snow. Fire losses, actual harvests and pawn travel remain unmeasured. No live simulations or gameplay changes.
 - Recommend retaining current settings. Stop at 4F per owner. Gate D is pending and no subsequent stage has started.
+- Owner accepted storm dimming as designed. Players manage additional light changes from mods such as Realistic Axial Tilt. Rain-related fertility bonuses from other mods may offset some growth losses. The light comparison does not predict net harvests for those combinations.
