@@ -69,6 +69,7 @@ WeatherTransitionsChecks.Check();
 StormLooksChecks.Check();
 CloudPatternChecks.Check();
 CloudTypeChecks.Check();
+SkyReadoutChecks.Check();
 Share();
 Phase();
 RecordedSeasons();

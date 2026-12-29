@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+using System;
+using System.Collections.Generic;
+
+namespace PlanetsmithLocalWeather.Tests;
+
+internal static class SkyReadoutChecks
+{
+    internal static void Check()
+    {
+        static void Assert(bool ok, string msg)
+        {
+            if (!ok)
+                throw new Exception($"SkyReadout: {msg}");
+        }
+
+        static WeatherMoment Moment(
+            FallingKind falling = FallingKind.None, string sign = "clear", float mm = 0f,
+            float windMs = 2f, float windFrom = 270f, float low = 0f, float mid = 0f, float high = 0f,
+            float cover = 0f, float dark = 0f, float heaped = 0f, float depth = 0f, float sun = 0.6f,
+            float localMs = 2f, float localFrom = 270f, bool inTyphoon = false, float highMs = 15f) =>
+            new(falling, sign, -1, 0f, mm, windMs, windFrom, low, mid, high, cover, dark, heaped, depth, sun, 0f,
+                localMs, localFrom, inTyphoon, highMs);
+
+        // 1. All 10 official + everyday cloud keys exist and are distinct.
+        var official = new HashSet<string>();
+        var everyday = new HashSet<string>();
+        for (int i = 1; i <= 10; i++)
+        {
+            var type = (CloudType)i;
+            string ok = SkyReadout.CloudKey(type, SkyCloudStyle.Official);
+            string ek = SkyReadout.CloudKey(type, SkyCloudStyle.Everyday);
+            Assert(ok.StartsWith("LocalWeather_CloudOfficial_") && official.Add(ok), $"bad/dup official key for {type}");
+            Assert(ek.StartsWith("LocalWeather_CloudEveryday_") && everyday.Add(ek), $"bad/dup everyday key for {type}");
+        }
+        Assert(SkyReadout.CloudKey(CloudType.Clear, SkyCloudStyle.Official) == "", "Clear official key should be empty");
+        Assert(SkyReadout.CloudKey(CloudType.Clear, SkyCloudStyle.Everyday) == "", "Clear everyday key should be empty");
+
+        // 2. Day vs night: night suppresses UpperCloud, flips clear/grey/clearing, preserves WindShifted.
+        WeatherMoment dayHigh = Moment(sign: "wind_turn", high: 0.45f, sun: 0.5f, localFrom: 270f);
+        var rDay = SkyReadout.Evaluate(dayHigh, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Everyday);
+        Assert(rDay.UpperCloud == CloudType.Clear && rDay.LeadingCloud == CloudType.Cirrostratus, "day high leading");
+        Assert(rDay.HeadlineKey == "LocalWeather_SkyHead_WindTurn" && rDay.WindShifted && !rDay.IsNight, "day wind turn");
+
+        WeatherMoment dayWithBoth = Moment(sign: "puffs", low: 0.4f, heaped: 1f, high: 0.4f, sun: 0.5f, windFrom: 90f);
+        var rBoth = SkyReadout.Evaluate(dayWithBoth, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
+        Assert(rBoth.LeadingCloud == CloudType.Cumulus && rBoth.UpperCloud == CloudType.Cirrostratus && rBoth.UpperOctant == 2, "day upper cloud");
+
+        var rNight = SkyReadout.Evaluate(dayWithBoth with { Sun = -0.1f, Sign = "wind_turn" }, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
+        Assert(rNight.UpperCloud == CloudType.Clear && rNight.UpperOctant == -1 && rNight.IsNight, "night hides upper");
+        Assert(rNight.HeadlineKey == "LocalWeather_SkyHead_WindTurnNight" && rNight.WindShifted, "night keeps wind turn");
+
+        // 3. Tapering sync (T3 rain-end lag fix).
+        var clear = Moment(sign: "clearing", low: 0.1f);
+        var taperRain = SkyReadout.Evaluate(clear, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official, mapRainRate: 0.35f);
+        Assert(taperRain.Precip == SkyPrecipVisual.TaperingRain && taperRain.HeadlineKey == "LocalWeather_SkyHead_TaperingRain", "tapering rain");
+        var taperSnow = SkyReadout.Evaluate(clear, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official, mapSnowRate: 0.25f);
+        Assert(taperSnow.Precip == SkyPrecipVisual.TaperingSnow && taperSnow.HeadlineKey == "LocalWeather_SkyHead_TaperingSnow", "tapering snow");
+        var noTaper = SkyReadout.Evaluate(clear, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official, mapRainRate: 0.05f, mapSnowRate: 0.05f);
+        Assert(noTaper.Precip == SkyPrecipVisual.None && noTaper.HeadlineKey == "LocalWeather_SkyHead_Clearing", "at threshold no taper");
+
+        // 4. Precipitation & storm looks (including 3.0 mm/h heavy snow cutoff).
+        Assert(SkyReadout.Evaluate(Moment(FallingKind.Rain, "rain", 1.5f, low: 0.8f, cover: 0.9f), StormLook.None(StormWeather.Rain), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).Precip == SkyPrecipVisual.LightRain, "light rain");
+        Assert(SkyReadout.Evaluate(Moment(FallingKind.Rain, "rain", 4f, low: 0.8f, cover: 0.9f), StormLook.None(StormWeather.Rain), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).Precip == SkyPrecipVisual.NormalRain, "normal rain");
+        Assert(SkyReadout.Evaluate(Moment(FallingKind.Rain, "rain", 9f, low: 0.9f, cover: 0.95f), StormLook.None(StormWeather.Rain), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).Precip == SkyPrecipVisual.HeavyRain, "heavy rain");
+        var sunshower = SkyReadout.Evaluate(Moment(FallingKind.Rain, "rain", 3f, low: 0.6f, cover: 0.6f, sun: 0.5f), StormLook.None(StormWeather.Rain), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
+        Assert(sunshower.Sunshower && sunshower.HeadlineKey == "LocalWeather_SkyHead_Sunshower", "sunshower");
+
+        Assert(SkyReadout.Evaluate(Moment(FallingKind.Snow, "rain", 2.9f, low: 0.8f), new(StormType.CoastalSnow, StormWeather.SnowGentle, 0.5f, 0.6f), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).Precip == SkyPrecipVisual.LightSnow, "light snow below 3mm");
+        Assert(SkyReadout.Evaluate(Moment(FallingKind.Snow, "rain", 3.0f, low: 0.8f), new(StormType.CoastalSnow, StormWeather.SnowHard, 0.5f, 1f), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).Precip == SkyPrecipVisual.HeavySnow, "heavy snow at 3mm");
+        Assert(SkyReadout.Evaluate(Moment(FallingKind.Snow, "rain", 4.0f, low: 0.9f, localMs: 8f), new(StormType.InlandSnow, StormWeather.SnowHard, 0.7f, 1f), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).HeadlineKey == "LocalWeather_SkyHead_Whiteout", "whiteout");
+        Assert(SkyReadout.Evaluate(Moment(FallingKind.Rain, "rain", 12f, low: 1f, inTyphoon: true), new(StormType.Typhoon, StormWeather.RainyThunderstorm, 1f, 1f), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).HeadlineKey == "LocalWeather_SkyHead_Typhoon", "typhoon");
+        Assert(SkyReadout.Evaluate(Moment(FallingKind.None, "clear", localMs: 9f), new(StormType.Dust, StormWeather.Sandstorm, 0.8f, 0.9f), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).HeadlineKey == "LocalWeather_SkyHead_Dust", "dust");
+        Assert(SkyReadout.Evaluate(Moment(FallingKind.None, "towers", low: 0.5f, heaped: 1f, depth: 0.5f), new(StormType.DryLightning, StormWeather.DryThunderstorm, 0.5f, 0.9f), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).HeadlineKey == "LocalWeather_SkyHead_DryLightning", "dry lightning");
+
+        // 5. Held and Yielding.
+        var held = SkyReadout.Evaluate(Moment(FallingKind.Rain, "rain", 5f, low: 0.9f), StormLook.None(StormWeather.Rain), SkyControl.Held, SkyControlReason.Drought, SkyCloudStyle.Official);
+        Assert(held.Badge == SkyBadge.Held && held.Precip == SkyPrecipVisual.None && held.OverrideReasonKey == "LocalWeather_SkyReason_Drought", "held drought");
+        var yielding = SkyReadout.Evaluate(Moment(FallingKind.Snow, "rain", 5f, low: 0.9f), StormLook.None(StormWeather.SnowHard), SkyControl.Yielding, SkyControlReason.ForcedWeather, SkyCloudStyle.Official);
+        Assert(yielding.Badge == SkyBadge.Yielding && yielding.LeadingCloud == CloudType.Clear && yielding.Precip == SkyPrecipVisual.None && yielding.OverrideReasonKey == "LocalWeather_SkyReason_ForcedWeather", "yielding forced");
+
+        // 6. Calm wind and octant wrap.
+        var calm = SkyReadout.Evaluate(Moment(localMs: 0.3f, localFrom: float.NaN), StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
+        Assert(calm.WindOctant == -1 && calm.WindStrengthKey == "LocalWeather_SkyWindCalm", "calm wind");
+        var northWrap = SkyReadout.Evaluate(Moment(localMs: 4f, localFrom: 359f), StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
+        Assert(northWrap.WindOctant == 0 && northWrap.WindStrengthKey == "LocalWeather_SkyWindSteady", "north wrap");
+
+        // 7. Zero allocations on the hot path.
+        WeatherMoment hot = Moment(FallingKind.None, "puffs", low: 0.4f, heaped: 1f, high: 0.3f, localMs: 3.5f, localFrom: 180f);
+        StormLook none = StormLook.None(StormWeather.Clear);
+        _ = SkyReadout.Evaluate(hot, none, SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Everyday);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        int sink = 0;
+        for (int i = 0; i < 10000; i++)
+            sink += SkyReadout.Evaluate(hot, none, SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Everyday).WindOctant;
+        Assert(GC.GetAllocatedBytesForCurrentThread() == before && sink > 0, "hot path allocated memory");
+    }
+}

@@ -55,6 +55,11 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal bool NewWeather;
     internal TurbineMode TurbineDirection = TurbineMode.Balanced;
     internal TurbineMode TurbineSpeed = TurbineMode.Vanilla;
+    // Unset (NaN) keeps the 1.2 Sky HUD docked at the default top-right corner.
+    internal float SkyHudX = float.NaN;
+    internal float SkyHudY = float.NaN;
+    internal bool HasCustomSkyHudPosition => float.IsFinite(SkyHudX) && float.IsFinite(SkyHudY);
+    internal void ResetSkyHudPosition() => (SkyHudX, SkyHudY) = (float.NaN, float.NaN);
 
     /// <summary>
     /// The player's choice to have regional wind, saved under its own key. Presets, resets and reloads never change
@@ -125,6 +130,8 @@ internal sealed class LocalWeatherSettings : ModSettings
         // Existing turbinePower selections controlled direction only.
         TurbineDirection = TurbineSetting("turbinePower", TurbineDirection, TurbineMode.Balanced);
         TurbineSpeed = TurbineSetting("turbineSpeed", TurbineSpeed, TurbineMode.Vanilla);
+        SkyHudX = OptionalCoordinate(SkyHudX, "skyHudX");
+        SkyHudY = OptionalCoordinate(SkyHudY, "skyHudY");
 
         static TurbineMode TurbineSetting(string key, TurbineMode value, TurbineMode fallback)
         {
@@ -170,6 +177,17 @@ internal sealed class LocalWeatherSettings : ModSettings
         }
     }
 
+    private static float OptionalCoordinate(float value, string label)
+    {
+        string? text = float.IsFinite(value) ? value.ToString("G9", CultureInfo.InvariantCulture) : "";
+        Scribe_Values.Look(ref text, label, "", forceSave: true);
+        if (Scribe.mode != LoadSaveMode.LoadingVars)
+            return value;
+        return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed) && float.IsFinite(parsed)
+            ? Math.Clamp(parsed, -10000f, 10000f)
+            : float.NaN;
+    }
+
     /// <summary>Reads as text because the game turns an unreadable number into 0, which would switch a feature off.</summary>
     private static float Strength(float value, string label, float fallback)
     {
@@ -201,6 +219,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         ResetStorms();
         SeasonNotices = true;
         Diagnostics = false;
+        ResetSkyHudPosition();
     }
 
     /// <summary>Storms, floods and temperature extremes back on. The preset stays as it is.</summary>
@@ -217,6 +236,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         }
         SeasonNotices = true;
         Diagnostics = false;
+        ResetSkyHudPosition();
     }
 
     internal void MarkCustom() => preset = WeatherPreset.Custom;
