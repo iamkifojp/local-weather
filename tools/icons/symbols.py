@@ -122,11 +122,8 @@ def blowing(word):
 
 
 def none(out, y=64, reach=30):
-    """The one sign for none: a slash from top left to bottom right, clear of the padlock's corner. The symbol dims beneath it."""
-    alpha = out.getchannel('A')
-    out = Image.blend(out.convert('RGB'), Image.new('RGB', out.size, (40, 46, 52)), .42).convert('RGBA')
-    out.putalpha(alpha)
-    lines(out, 7.5, ([(64 - reach, y - reach), (64 + reach, y + reach)], PALE))
+    """The one sign for none: a red slash from top left to bottom right, clear of the padlock's corner."""
+    lines(out, 7.5, ([(64 - reach, y - reach), (64 + reach, y + reach)], BAD))
     return out
 
 

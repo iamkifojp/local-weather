@@ -115,15 +115,11 @@ Approved by the owner before 5A-2.
 - **Corner marks and Wind drafted, 30 December:** `python3 tools/icons/symbols.py .local/atmosphere/5a/symbols`. Marks sit bottom right: amber or red up, blue down, lock. Wind has 12 icons: eight arrows pointing the way the air moves (wind from the north points down), a limp windsock for calm, a general gust, and summer and winter gusts. No letters. `WeatherPanel` uses `frost` for its winter wind card, so point it at `winter_wind`, and the summer card at `summer_wind`, when the set is wired in. Awaiting the owner's look.
 - **Marks redrawn after the owner's Biotech references, 30 December:** muted block arrows bottom right, direction for more or less, two heads for extreme, and Biotech's own colours by owner decision: red `124, 60, 60` for bad, green `85, 136, 79` for good. Proposed for the HUD: red up for heavy rain or snow and strong wind, red double for very strong wind, green down for light or easing weather. Green up and red down are drawn for later use. These replace the amber and blue marks above. The padlock is flat metal grey with no keyhole, by owner request, and moves to the top right so both can show. Hazards never carry an arrow, only the padlock, because that frame already means severe weather. **Marks, colours and this rule locked by owner.**
 - **Wind redrawn, 30 December, on the owner's direction:** one flowing gust that never turns, replacing the arrows, with the compass label bottom left (where the wind comes from), strength bottom right and the padlock top right. Compass letters are an exception to the text-free icon rule. General, summer and winter winds use the gust without a label. The seasonal pair appears only on the 1.1 Weather tab card. **Wind locked by owner.**
-- **Family rules, 30 December, by owner decision:** one frame shape and one frame colour each, except the Sky's day, dusk and night, so no family rests on colour. A diagonal slash over a dimmed symbol means none: no rain, no wind (replaces the windsock). Clear day and clear night belong to Sky. The amber frame is now temperature only: one neutral `temperature` that takes the shared arrows, `freezing` and `cool_nights`. The cool blue frame is dropped. **Temperature awaits a last look with the rest.**
-- **Moisture drafted, 30 December** (`preview-water.png`): `rain`, `snow`, `fog`, `no_rain`, `wet_summer`. Strength uses the shared arrows. To avoid two rain clouds side by side, the proposal is that Sky icons show clouds only, without rain or snow streaks.
+- **Family rules, 30 December, by owner decision:** one frame shape and one frame colour each, except the Sky's day, dusk and night, so no family rests on colour. A diagonal slash in Biotech's red means none: no rain, no wind (replaces the windsock). Clear day and clear night belong to Sky. The amber frame is now temperature only: one neutral `temperature` that takes the shared arrows, `freezing` and `cool_nights`. The cool blue frame is dropped. **Temperature awaits a last look with the rest.**
+- **Moisture drafted, 30 December** (`preview-water.png`): `rain`, `snow`, `fog`, `no_rain`, `wet_summer`. Strength uses the shared arrows. These are for the Weather tab.
 
 | Where | Icon |
 |---|---|
-| HUD sky slot, clear | `clear` / `clear_night` |
-| HUD condition slot, dry, clear or cloudy | `no_rain`, with the padlock while rain is held back |
-| HUD condition slot, rain, snow, fog | `rain`, `snow`, `fog`, with an arrow for heavy or light |
-| HUD wind slot, calm | `calm` |
 | Weather tab, daytime range | `temperature`, no arrow |
 | Weather tab, hot days / cool days | `temperature` with red up / red down (were `sun`) |
 | Weather tab, cool nights / freezing | `cool_nights` (was `moon`) / `freezing` (was `frost`) |
@@ -132,3 +128,4 @@ Approved by the owner before 5A-2.
 | Weather tab, wet summer and dry winter | `wet_summer` (was `sun`) |
 
 Heat waves and cold snaps are Hazards. Awaiting the owner's look.
+- **HUD slots, owner's correction, 30 December:** wind, clouds, warnings, in that order. This replaces Clouds, Current Condition, Wind above. So rain and snow show as streaks under the cloud in the Sky icon, and the Moisture and temperature icons stay in the Weather tab. Proposed, awaiting the owner: a faint empty warning frame while nothing is wrong, and the padlock on the warning slot when something overrides the weather.
