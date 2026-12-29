@@ -235,12 +235,13 @@ CLEAR = dict(clear=lambda: sunny(canvas(), 64, 52), clear_night=lambda: star(cre
 
 # Moisture
 
-WATER = (142, 196, 236)
+# Rain is grey in every family. Blue is for standing water.
+WATER, RAIN = (142, 196, 236), (196, 204, 211)
 
 
 def raining(out, x=64, y=61, scale=.95):
     drops = [[(x + (dx + 3) * scale, y + 25 * scale), (x + (dx - 4) * scale, y + 40 * scale)] for dx in (-17, 0, 17)]
-    lines(out, 6.5 * scale, *((drop, WATER) for drop in drops))
+    lines(out, 6.5 * scale, *((drop, RAIN) for drop in drops))
     return cloud(out, x, y, scale)
 
 
@@ -305,7 +306,7 @@ def wave(out, y, colour=WATER, x0=34, x1=94, width=7):
 
 def monsoon(out):
     drops = [[(64 + dx + 3, y), (64 + dx - 4, y + 13)] for dx, y in ((-22, 76), (-7, 76), (8, 76), (23, 76), (-15, 95), (0, 95), (15, 95))]
-    lines(out, 6, *((drop, WATER) for drop in drops))
+    lines(out, 6, *((drop, RAIN) for drop in drops))
     return cloud(out, 64, 58, 1.02)
 
 
@@ -449,7 +450,7 @@ HAZARDS = dict(
 
 # Lit top, shaded foot, dark top, dark foot. Night changes only the sun into a moon.
 TINT = ((240, 244, 247), (186, 200, 211), (142, 152, 164), (102, 112, 126))
-RIPPLE, HALO, RAIN = (92, 142, 190), (240, 152, 66), (196, 204, 211)
+RIPPLE, HALO = (92, 142, 190), (240, 152, 66)
 
 
 def mass(out, circles, bars, top, foot, split):
@@ -540,7 +541,7 @@ def altostratus(out, kind, top, foot, dark, under):
 
 
 def nimbostratus(out, kind, top, foot, dark, under):
-    return mass(out, ((30, 47, 14), (50, 40, 17), (74, 41, 18), (97, 48, 14)), ((26, 102, 58, 18),), dark, under, 56)
+    return mass(out, ((30, 58, 14), (50, 51, 17), (74, 52, 18), (97, 59, 14)), ((26, 102, 69, 18),), dark, under, 67)
 
 
 def cumulus(out, kind, top, foot, dark, under):
