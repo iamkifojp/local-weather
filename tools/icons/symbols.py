@@ -66,6 +66,43 @@ def blowing(octant):
     return out
 
 
+# Drawn as lines 30 high, so no font is needed. Width, then strokes.
+LETTERS = dict(
+    N=(19, [[(0, 30), (0, 0), (19, 30), (19, 0)]]),
+    E=(15, [[(15, 0), (0, 0), (0, 30), (15, 30)], [(0, 15), (12, 15)]]),
+    S=(17, [arc(8.5, 7.5, 7.5, -25, -270, 40) + arc(8.5, 22.5, 7.5, -90, 155, 40)]),
+    W=(29, [[(0, 0), (7, 30), (14.5, 6), (22, 30), (29, 0)]]),
+)
+
+
+def written(out, word, x, y, scale, width):
+    """A word centred on a point."""
+    gap = 10.5
+    total = sum(LETTERS[c][0] for c in word) + gap * (len(word) - 1)
+    left, parts = -total / 2, []
+    for c in word:
+        wide, strokes = LETTERS[c]
+        parts += [([(x + (left + px) * scale, y + (py - 15) * scale) for px, py in points], PALE) for points in strokes]
+        left += wide + gap
+    lines(out, width, *parts)
+
+
+def lettered(word, octant):
+    """Large letters, with a wedge on the rim where the wind comes in."""
+    out = canvas()
+    shapes(out, (turned([(-60, -11), (-41, 0), (-60, 11)], octant * 45 + 90), PALE))
+    # Two letters sit a little high and left, clear of the strength mark.
+    written(out, word, *((64, 64, 1.3, 8.5) if len(word) == 1 else (61, 56, 1, 7.5)))
+    return out
+
+
+def labelled(word, octant):
+    """The arrow, with a small label in the bottom left corner."""
+    out = blowing(octant)
+    written(out, word, 25 if len(word) == 2 else 14, 109, .8, 6.5)
+    return out
+
+
 def gust(out, scale=1, x=0, y=0):
     top = [(36, 54)] + arc(64, 43, 11, 90, -150, 40)
     middle = [(29, 68)] + arc(85, 55, 13, 90, -150, 40)
@@ -211,6 +248,24 @@ def marks_preview(icons, marks):
     return page
 
 
+def letters_preview():
+    page = Image.new('RGB', (1000, 540), (104, 98, 82))
+    draw, font, base = ImageDraw.Draw(page), ImageFont.load_default(16), wind()
+    for row, (label, make) in enumerate((('A · Letters, wedge where the wind comes from', lettered), ('B · Arrow with a label', labelled))):
+        icons = [small(Image.alpha_composite(base, make(word, i))) for i, word in enumerate(('N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'))]
+        icons += [Image.alpha_composite(icons[i], small(MARKS[m]())) for i, m in ((3, 'more_bad'), (5, 'extreme_bad'), (7, 'less_good'))]
+        y = 8 + row * 266
+        draw.text((14, y), label, font=font, fill='white')
+        for px, top, some in ((112, y + 24, icons[:8]), (56, y + 158, icons), (40, y + 182, icons)):
+            left = 14 if px != 40 else 734
+            some = some if px != 40 else icons[:5]
+            draw.rectangle((left, top, left + 7 + len(some) * (px + 8), top + px + 15), fill=BACK, outline=RIM)
+            for i, image in enumerate(some):
+                art = image.resize((px, px), Image.LANCZOS)
+                page.paste(art, (left + 8 + i * (px + 8), top + 8), art)
+    return page
+
+
 if __name__ == '__main__':
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
@@ -218,4 +273,5 @@ if __name__ == '__main__':
     for name, image in {**icons, **{f'mark-{k}': v for k, v in marks.items()}}.items():
         image.save(out / f'{name}.png')
     preview(icons, marks).save(out / 'preview.png')
+    letters_preview().save(out / 'preview-letters.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')
