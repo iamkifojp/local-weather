@@ -25,7 +25,6 @@ TONES = dict(
     wind=((142, 157, 170), (86, 100, 112)),
     moisture=((94, 138, 184), (50, 84, 128)),
     light=((208, 168, 92), (148, 102, 46)),
-    light_cool=((146, 184, 198), (78, 118, 138)),
     hazard=((184, 86, 78), (112, 42, 42)),
     pressure=((150, 132, 174), (88, 72, 114)),
 )
@@ -160,7 +159,7 @@ def moisture(graded=True):
     return out
 
 
-def light(kind='light', graded=True):
+def light(graded=True):
     rays = []
     for i in range(16):
         a = math.pi * i / 8 - math.pi / 2
@@ -168,8 +167,8 @@ def light(kind='light', graded=True):
     out = canvas()
     outline(out, *rays, circle(47))
     for ray in rays:
-        paint(out, filled(ray), TONES[kind][0])
-    two_tone(out, circle(47), TONES[kind], 47 - CENTRE, inward() if graded else None)
+        paint(out, filled(ray), TONES['light'][0])
+    two_tone(out, circle(47), TONES['light'], 47 - CENTRE, inward() if graded else None)
     return out
 
 
@@ -204,7 +203,7 @@ def pressure(graded=True):
 
 
 FRAMES = dict(sky=sky, wind=wind, moisture=moisture, light=light, hazard=hazard, pressure=pressure,
-              sky_dusk=lambda: sky('sky_dusk'), sky_night=lambda: sky('sky_night'), light_cool=lambda: light('light_cool'),
+              sky_dusk=lambda: sky('sky_dusk'), sky_night=lambda: sky('sky_night'),
               **{f'{f.__name__}_flat': (lambda f=f: f(graded=False)) for f in (wind, moisture, light, hazard, pressure)})
 MAIN = ('sky', 'wind', 'moisture', 'light', 'hazard', 'pressure')
 # Where a symbol sits in each frame: centre and the square it gets.
@@ -237,7 +236,7 @@ def preview(frames, old):
     page = Image.new('RGB', (1200, 3 * 166 + 10), (104, 98, 82))   # about the colour of soil on the map
     draw = ImageDraw.Draw(page)
     flat = ('sky',) + tuple(f'{name}_flat' for name in MAIN[1:])
-    for r, (label, names) in enumerate((('1 · Flat', flat), ('2 · Graded', MAIN), ('Later variants', ('sky', 'sky_dusk', 'sky_night', 'light', 'light_cool')))):
+    for r, (label, names) in enumerate((('1 · Flat', flat), ('2 · Graded', MAIN), ('Later variants', ('sky', 'sky_dusk', 'sky_night')))):
         y = 8 + r * 166
         draw.text((14, y), label, font=font, fill='white')
         page.paste(strip(names, 112, False), (14, y + 24))

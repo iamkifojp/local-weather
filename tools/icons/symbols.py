@@ -144,6 +144,7 @@ def small_sun(out, x, y, r=11):
 def small_flake(out, x, y, r=19):
     arms = [[(x - math.cos(a) * r, y - math.sin(a) * r), (x + math.cos(a) * r, y + math.sin(a) * r)] for a in (math.pi * i / 3 + math.pi / 2 for i in range(3))]
     lines(out, 5, *((arm, ICE) for arm in arms))
+    return out
 
 
 def season(mark):
@@ -158,8 +159,9 @@ WIND |= dict(calm=calm, breeze=lambda: gust(canvas(), 1.12, 1, 2), summer_wind=l
 
 # Temperature and light
 
-GOLD, MILD, NIGHT = (250, 206, 92), (238, 226, 176), (226, 232, 240)
-HOT, COLD, GLASS = (206, 74, 58), (84, 146, 206), (236, 241, 244)
+GOLD, NIGHT = (250, 206, 92), (226, 232, 240)
+# The liquid is Biotech's slate blue, so it never reads as a verdict.
+FLUID, GLASS = (100, 124, 172), (236, 241, 244)
 
 
 def blot(out, masks, colour):
@@ -227,19 +229,13 @@ def flake(out, x=64, y=64, r=31):
     return out
 
 
-WARM = dict(
+# One frame colour and one neutral thermometer. Hot and cold are the arrow's job, and clouds belong to the Sky family.
+LIGHT = dict(
     sun=lambda: sunny(canvas()),
-    sun_cloud=lambda: cloud(sunny(canvas(), 74, 51, 13, 6), 60, 74, 1.12),
-    hot=lambda: thermometer(canvas(), 64, HOT, .62),
-    heat=lambda: thermometer(sunny(canvas(), 52, 60, 14, 7), 86, HOT, .95, 36, 88),
-)
-CHILLY = dict(
     moon=lambda: star(crescent(canvas(), 61, 66, 27), 86, 46, 11),
-    moon_cloud=lambda: cloud(crescent(canvas(), 70, 52, 20), 60, 77, 1.05),
-    cold=lambda: thermometer(canvas(), 64, COLD, .25),
-    frost=lambda: flake(canvas()),
-    cool_days=lambda: thermometer(sunny(canvas(), 52, 60, 14, 7, MILD), 86, COLD, .4, 36, 88),
-    cool_nights=lambda: thermometer(crescent(canvas(), 52, 62, 22), 86, COLD, .4, 36, 88),
+    temperature=lambda: thermometer(canvas(), 57, FLUID, .5),
+    freezing=lambda: small_flake(thermometer(canvas(), 48, FLUID, .15), 82, 62, 17),
+    cool_nights=lambda: crescent(thermometer(canvas(), 45, FLUID, .3), 80, 60, 18),
 )
 
 
@@ -273,7 +269,7 @@ def locked():
 
 MARKS = dict(more_bad=lambda: block(BAD), extreme_bad=lambda: double(BAD), less_good=lambda: block(GOOD, False),
              more_good=lambda: block(GOOD), less_bad=lambda: block(BAD, False), locked=locked)
-FAMILIES = dict(wind=(wind, WIND), warm=(light, WARM), chilly=(lambda: light('light_cool'), CHILLY))
+FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT))
 
 
 def small(image):
@@ -373,5 +369,8 @@ if __name__ == '__main__':
     for name, image in {**icons, **{f'mark-{k}': v for k, v in marks.items()}}.items():
         image.save(out / f'{name}.png')
     preview(icons, marks).save(out / 'preview.png')
-    family_preview(icons, (('Sun, sun and cloud, warm days, hot spells', list(WARM)), ('Moon, moon and cloud, cold days, freezing', list(CHILLY)[:4]), ('Cool days, cool nights', list(CHILLY)[4:]))).save(out / 'preview-sun.png')
+    hot, cold = (Image.alpha_composite(icons['temperature'], marks[k]) for k in ('more_bad', 'less_bad'))
+    sheet = {**icons, 'hot': hot, 'very_hot': Image.alpha_composite(icons['temperature'], marks['extreme_bad']), 'cold': cold}
+    family_preview(sheet, (('Sun, moon, temperature, freezing, cool nights', list(LIGHT)),
+                           ('Temperature with arrows: hot, very hot, cold', ['hot', 'very_hot', 'cold']))).save(out / 'preview-sun.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')
