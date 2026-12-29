@@ -71,3 +71,34 @@ If the game limits 150% in the test window, record that instead of forcing it. S
 1. Plan approved, including one windowed launch.
 2. Add the cloud shadow checkbox now, not in 6B.
 3. Keep the HUD full size when a player enlarges the interface. The catch is that a full-size HUD takes more of the screen: 200 of 1280 px across at 125% in a 1600 × 900 window.
+
+## 5B-1 results · 30 December 2026 · Claude Code
+
+Claude Code took this stage at the owner's request. No game launch and no change to the mod. Pictures and tables are in `.local/atmosphere/5b/`.
+
+| Check | Result |
+|---|---|
+| Colour | **Pass, with one weak point.** Every icon, arrow direction and padlock can be told apart by shape in all three simulations and in grey, judged by eye. The red arrows are faint: 1.7 to 1 against the panel, 1.5 with red-weak sight. The green arrow has 3.4. A common guide for symbols is 3 |
+| Compass letters | **Pass** at 39 px, and still readable at 34 px |
+| Words and icons | **Three mismatches**, below |
+| Flashing | **Pass.** A new warning swells and glows about 1.1 times a second and stops after 4 seconds |
+| Saved shadow pictures | Shadows read on forest and desert, faintest for cumulus on dark forest soil. None at night. Snowy ground was never filmed with moving shadows, and dusk only as a still. Both stay in 5B-3 |
+
+### Mismatches
+
+Two colony years, 2,880 hours. The rebuilt hours match the ones saved by the game exactly. The season was approximated, which only affects dust, dry lightning and whether rain falls as snow.
+
+| Words | Icon | Hours | Proposal |
+|---|---|---|---|
+| "A plain grey sky" or "No stars. Cloud covers the sky" | Cloud with gaps (cumulus or stratocumulus). Often only half the sky is covered | 110 | Approved words: "Mostly cloudy, with some blue sky" and "Mostly cloudy, with a few stars". Use them for stratocumulus too, not only cumulus |
+| "Clear sky" or "The stars are out" | A cloud | 66 | Use "A few clouds" by day, and the existing "Stars between drifting clouds" at night, whenever the icon shows a cloud |
+| Steady or heavy rain or snow | Sun or moon beside the cloud | 61 | Show the grey rain cloud instead. Keep the sun for "Rain with the sun still shining" |
+
+The first plan knew only about the grey night with cumulus, which is 2 of these hours. "A few low clouds" becomes "A few clouds", because the cloud is sometimes higher up. High cloud words above a low cloud icon (22 hours) are left alone, since the tooltip names both clouds.
+
+### Owner decides before 5B-2
+
+1. Use the grey rain cloud when it rains or snows without sun. This uses an existing picture.
+2. Brighten the red arrows from `124, 60, 60` to `208, 96, 88`, which gives 3.0 or more in every simulation. The current red was locked as Biotech's own colour.
+
+Repeat with `python3 tools/icons/check.py .local/atmosphere/5b` and `dotnet run --project tools/atmosphere/parity_4a -c Release -- words .local/atmosphere/4a/profile/LiveWeather`.

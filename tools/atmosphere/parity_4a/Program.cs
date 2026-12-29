@@ -640,6 +640,34 @@ void Game(string from)
     }
 }
 
+// Every headline the Sky HUD can put beside a cloud icon in the saved colony years, with its hours. For 5B.
+// The season is a plain curve between the place's winter and summer, which only decides dust, dry lightning and snow.
+void Words(string from)
+{
+    var x = Load($"{from}/world.bin");
+    var w = new AtmosphereWorld(Tiles(x), (int)x["seed"][0]);
+    var text = System.Xml.Linq.XDocument.Load("Mod/Languages/English/Keyed/SkyHud.xml").Root!.Elements().ToDictionary(e => e.Name.LocalName, e => e.Value);
+    Console.WriteLine("tile\thours\tnight\ticon\tfalls\theadline\tlow\tcover");
+    foreach (string path in Directory.GetFiles(from, "colony-*.tsv").Order(StringComparer.Ordinal))
+    {
+        string tile = Path.GetFileNameWithoutExtension(path)[7..];
+        double[] p = x[$"place.{tile}"];
+        AtmospherePlace place = new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
+        AtmosphereLocalWind? local = x.TryGetValue($"near.{tile}", out double[]? near) ? new(place, (int)x[$"hills.{tile}"][0], Nearby(near)) : null;
+        StormPlace storm = new((float)p[6], (float)p[7], (float)p[8], (float)p[1]);
+        var rows = w.Year(place, w.Expected(place), 0, local).Select((m, h) =>
+        {
+            float celsius = (float)((p[3] + p[4]) / 2 + (p[4] - p[3]) / 2 * Math.Cos(2 * Math.PI * (h - 540) / 1440)) + m.AnomalyC;
+            StormLook look = StormLooks.Of(m, WeatherTransitions.ResolveFalling(m.Falling, celsius), storm, celsius, false, true);
+            SkyReadout sky = SkyReadout.Evaluate(m, look, SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
+            string? cloud = SkyIcons.Cloud(sky.LeadingCloud, sky.IsNight);
+            return (Night: sky.IsNight, Icon: cloud ?? (sky.IsNight ? "clear_night" : "clear"), Falls: SkyIcons.Fall(sky.Precip) ?? "-", Head: text[sky.HeadlineKey], m.Low, m.Cover);
+        });
+        foreach (var g in rows.GroupBy(r => (r.Night, r.Icon, r.Falls, r.Head)).OrderByDescending(g => g.Count()))
+            Console.WriteLine($"{tile}\t{g.Count()}\t{g.Key.Night}\t{g.Key.Icon}\t{g.Key.Falls}\t{g.Key.Head}\t{g.Min(r => r.Low):f2}-{g.Max(r => r.Low):f2}\t{g.Min(r => r.Cover):f2}-{g.Max(r => r.Cover):f2}");
+    }
+}
+
 // The local wind of 4B at 52 places, from tools/atmosphere/export_4b.py. It must change nothing else.
 void Local(string world)
 {
@@ -776,6 +804,11 @@ if (args.Contains("game"))
     Game(args[1]);
     Console.WriteLine(failed ? "FAILED" : "all matched");
     return failed ? 1 : 0;
+}
+if (args.Contains("words"))
+{
+    Words(args[1]);
+    return 0;
 }
 if (args.Contains("colony"))
 {
