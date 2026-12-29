@@ -98,4 +98,15 @@ Approved by the owner before 5A-2.
 
 - **Owner decision:** the HUD must look like vanilla. Use the game's window background (`Widgets.DrawWindowBackground`, fill `21, 25, 29`, border `97, 108, 122`), with no new background colours.
 - **Wind words:** now the Weather tab's steps and names (Calm, Light, Moderate, Strong, Very strong at 0.5 / 3 / 6 / 10 m/s). Release build and `Climate.Tests -- sky-readout` passed.
-- **Frame drafts:** `python3 tools/icons/frames.py .local/atmosphere/5a/frames` draws the five frames in those colours and a preview at 56 and 40 px. Not in the mod yet. Framed symbols shrink to 39–58% of their unframed width. Awaiting the owner's choice between frames and no frames before any symbols are drawn.
+- **Owner decision, 30 December 2026:** keep the frames and shade them like Biotech's gene backgrounds: black outline, flat lighter band, darker flat centre, muted colours (about 4 and 14 px on 128). Our own shapes. This replaces the slate outline drafts and the earlier frame descriptions above where they differ:
+
+| Family | Shape | Colour |
+|---|---|---|
+| Sky | Square top and sides over the planet's curve | Air gradient, day, dusk and night |
+| Wind | Compass star with four large points | Blue-grey |
+| Moisture | Raindrop, as before | Blue |
+| Light | Short-ray sunburst, as before | Amber, cool blue variant |
+| Hazards | Reuleaux triangle with soft corners | Red |
+| Pressure | Four corner arrows pressing on a disc | Violet, for Weather Tech |
+
+- **Frame drafts, round two:** `python3 tools/icons/frames.py .local/atmosphere/5a/frames` draws them and a preview at 56 and 40 px on three vanilla backgrounds. Not in the mod yet. The owner is considering a lighter background so the outline shows. Recommended: the game's menu section (`Widgets.DrawMenuSection`, fill `42, 43, 44`, border `135, 135, 135`). Awaiting the owner's look.

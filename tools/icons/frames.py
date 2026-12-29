@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The five icon frames for the Sky HUD and Weather tab, in RimWorld's own window colours.
+"""The six icon frames for the Sky HUD, Weather tab and Weather Tech.
+
+Shaded the way Biotech shades its gene backgrounds: black outline, a flat lighter band and a darker flat centre.
+The shapes are our own.
 
 python3 tools/icons/frames.py OUT_DIR   writes the frames and preview.png
 """
@@ -7,125 +10,212 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 SIZE, SS = 128, 8
-# Verse.Widgets: WindowBGFillColor and WindowBGBorderColor. Hazards alone get a red rim.
-FILL, RIM, HAZARD = (21, 25, 29), (97, 108, 122), (176, 58, 52)
-WEIGHT = 5.5
+BIG = SIZE * SS
+# Biotech's own are 3-4 and 14 on 128 px.
+LINE, BAND = 4.5, 13
+BLACK = (0, 0, 0)
+# Band, centre.
+TONES = dict(
+    wind=((142, 157, 170), (86, 100, 112)),
+    moisture=((94, 138, 184), (50, 84, 128)),
+    light=((208, 168, 92), (148, 102, 46)),
+    light_cool=((146, 184, 198), (78, 118, 138)),
+    hazard=((184, 86, 78), (112, 42, 42)),
+    pressure=((150, 132, 174), (88, 72, 114)),
+)
+# From the horizon up.
+SKIES = dict(
+    sky=((190, 212, 220), (104, 154, 190), (46, 84, 136)),
+    sky_dusk=((250, 190, 112), (190, 106, 112), (60, 52, 102)),
+    sky_night=((72, 92, 132), (34, 46, 84), (14, 18, 42)),
+)
 
 
-def arc(cx, cy, r, a, b, n=90):
-    """Points clockwise on screen from angle a to b, in degrees, 0 to the right and 90 down."""
+def arc(cx, cy, r, a, b, n=120):
+    """Points from angle a to b in degrees, 0 to the right and 90 down."""
     return [(cx + r * math.cos(math.radians(a + (b - a) * i / n)), cy + r * math.sin(math.radians(a + (b - a) * i / n))) for i in range(n + 1)]
 
 
-def rounded(corners, r):
-    """A convex shape through circles of radius r centred on clockwise corners."""
-    points = []
-    for i, (x, y) in enumerate(corners):
-        px, py = corners[i - 1]
-        nx, ny = corners[(i + 1) % len(corners)]
-        a = math.degrees(math.atan2(y - py, x - px)) - 90
-        b = math.degrees(math.atan2(ny - y, nx - x)) - 90
-        points += arc(x, y, r, a, a + (b - a) % 360, 24)
-    return points
+def circle(r, cx=64, cy=64):
+    return arc(cx, cy, r, 0, 360, 240)
 
 
-def shape(points, rim):
-    big = SIZE * SS
-    scaled = [(x * SS, y * SS) for x, y in points]
-    mask = Image.new('L', (big, big))
-    ImageDraw.Draw(mask).polygon(scaled, fill=255)
-    line = Image.new('L', (big, big))
-    ImageDraw.Draw(line).line(scaled + scaled[:2], fill=255, width=round(2 * WEIGHT * SS), joint='curve')
-    out = Image.new('RGBA', (big, big), rim + (0,))
-    out.paste(FILL + (255,), mask=mask)
-    out.paste(rim + (255,), mask=ImageChops.multiply(mask, line))
+def filled(points):
+    mask = Image.new('L', (BIG, BIG))
+    ImageDraw.Draw(mask).polygon([(x * SS, y * SS) for x, y in points], fill=255)
+    return mask
+
+
+def edge(points, width):
+    """A line along the shape's edge, reaching width to either side."""
+    mask = Image.new('L', (BIG, BIG))
+    draw, scaled = ImageDraw.Draw(mask), [(x * SS, y * SS) for x, y in points]
+    draw.line(scaled + scaled[:1], fill=255, width=round(2 * width * SS))
+    r = width * SS
+    for x, y in scaled:
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=255)
+    return mask
+
+
+def canvas():
+    return Image.new('RGBA', (BIG, BIG))
+
+
+def paint(out, mask, colour):
+    out.paste(colour if isinstance(colour, Image.Image) else colour + (255,), mask=mask)
+
+
+def outline(out, *shapes):
+    for points in shapes:
+        paint(out, ImageChops.lighter(filled(points), edge(points, LINE)), BLACK)
+
+
+def two_tone(out, points, tone, band=BAND):
+    whole = filled(points)
+    paint(out, whole, tone[0])
+    paint(out, ImageChops.subtract(whole, edge(points, band)), tone[1])
+
+
+def sky(kind='sky'):
+    """A square sky over the planet's curve, shaded like the air above it."""
+    left, right, top, foot, rise = 6, 122, 6, 121, 25
+    half = (right - left) / 2
+    r = (half * half + rise * rise) / (2 * rise)
+    cy, lean = foot - rise + r, math.degrees(math.asin(half / r))
+    points = [(left, top), (right, top)] + arc(64, cy, r, -90 + lean, -90 - lean)
+    y, x = np.mgrid[0:BIG, 0:BIG] / SS
+    height = np.clip((np.hypot(x - 64, y - cy) - r) / (foot - rise - top), 0, 1)
+    colours = np.array(SKIES[kind], float)
+    shade = np.stack([np.interp(height, (0, .4, 1), colours[:, c]) for c in range(3)], -1)
+    lighter = shade + (255 - shade) * .28
+    out, whole = canvas(), filled(points)
+    outline(out, points)
+    paint(out, whole, Image.fromarray(lighter.astype('uint8')).convert('RGBA'))
+    paint(out, ImageChops.subtract(whole, edge(points, 11)), Image.fromarray(shade.astype('uint8')).convert('RGBA'))
     return out
-
-
-def spikes(count, inner, outer, half):
-    """Solid points round a disc."""
-    big = SIZE * SS
-    out = Image.new('RGBA', (big, big), RIM + (0,))
-    draw = ImageDraw.Draw(out)
-    for i in range(count):
-        a = 2 * math.pi * i / count - math.pi / 2
-        c, s = math.cos(a), math.sin(a)
-        draw.polygon([((64 + c * r - s * w) * SS, (64 + s * r + c * w) * SS) for r, w in ((inner, -half), (outer, 0), (inner, half))], fill=RIM + (255,))
-    return out
-
-
-def sky():
-    # An arched sky over the curve of the planet.
-    return shape(arc(64, 66, 58, 180, 360) + [(122, 108)] + arc(64, 220, math.hypot(58, 112), -math.degrees(math.atan2(112, 58)), -180 + math.degrees(math.atan2(112, 58))), RIM)
 
 
 def wind():
-    out = spikes(4, 44, 62, 13)
-    out.alpha_composite(shape(arc(64, 64, 49, 0, 360, 180), RIM))
+    out, tone = canvas(), TONES['wind']
+    points = []
+    for i in range(4):
+        a = math.pi / 2 * i - math.pi / 2
+        turn = lambda along, side: (64 + math.cos(a) * along - math.sin(a) * side, 64 + math.sin(a) * along + math.cos(a) * side)
+        points.append((turn(59, 0), turn(23, 24), turn(23, -24)))
+    outline(out, *points, circle(35))
+    paint(out, filled(circle(35)), tone[0])
+    for tip, right, left in points:
+        paint(out, filled((tip, right, left)), tone[0])
+        # Each point is split down the middle like a compass rose.
+        paint(out, filled((tip, right, (64, 64))), tuple((a + b) // 2 for a, b in zip(*tone)))
+    two_tone(out, circle(35), tone, 8)
     return out
 
 
 def moisture():
-    r, cy, top = 47, 77, 3
+    r, cy, top = 45, 77, 5
     lean = math.degrees(math.asin(r / (cy - top)))
-    return shape([(64, top)] + arc(64, cy, r, -lean, 180 + lean, 180), RIM)
+    points = [(64, top)] + arc(64, cy, r, -lean, 180 + lean)
+    out = canvas()
+    outline(out, points)
+    two_tone(out, points, TONES['moisture'])
+    return out
 
 
-def light():
-    out = spikes(16, 46, 61, 7)
-    out.alpha_composite(shape(arc(64, 64, 50, 0, 360, 180), RIM))
+def light(kind='light'):
+    rays = []
+    for i in range(16):
+        a = math.pi * i / 8 - math.pi / 2
+        rays.append([(64 + math.cos(a) * r - math.sin(a) * w, 64 + math.sin(a) * r + math.cos(a) * w) for r, w in ((42, -8.5), (58.5, 0), (42, 8.5))])
+    out = canvas()
+    outline(out, *rays, circle(47))
+    for ray in rays:
+        paint(out, filled(ray), TONES[kind][0])
+    two_tone(out, circle(47), TONES[kind], 10)
     return out
 
 
 def hazard():
-    return shape(rounded([(64, 17), (111, 104), (17, 104)], 13), HAZARD)
+    """A Reuleaux triangle: as wide from every side, with softened corners."""
+    soft, wide = 9, 116
+    side = wide - 2 * soft
+    top = (64, 5 + soft)
+    right, left = (64 + side / 2, top[1] + side * math.sqrt(3) / 2), (64 - side / 2, top[1] + side * math.sqrt(3) / 2)
+    big = side + soft
+    points = (arc(*left, big, -60, 0) + arc(*right, soft, 0, 60, 20) + arc(*top, big, 60, 120) +
+              arc(*left, soft, 120, 180, 20) + arc(*right, big, 180, 240) + arc(*top, soft, 240, 300, 20))
+    out = canvas()
+    outline(out, points)
+    two_tone(out, points, TONES['hazard'])
+    return out
 
 
-FRAMES = dict(sky=sky, wind=wind, moisture=moisture, light=light, hazard=hazard)
-# Where a symbol sits in each frame: centre and the largest square that fits.
-ROOM = dict(sky=(64, 61, 74), wind=(64, 64, 62), moisture=(64, 78, 58), light=(64, 64, 62), hazard=(64, 80, 50))
+def pressure():
+    """Arrows pressing in from the four corners."""
+    out, tone, arrows = canvas(), TONES['pressure'], []
+    for i in range(4):
+        a = math.pi / 2 * i + math.pi / 4
+        arrows.append([(64 + math.cos(a) * r - math.sin(a) * w, 64 + math.sin(a) * r + math.cos(a) * w)
+                       for r, w in ((40, 0), (60, 21), (60, 10), (73, 10), (73, -10), (60, -10), (60, -21))])
+    outline(out, circle(39))
+    two_tone(out, circle(39), tone, 9)
+    outline(out, *arrows)
+    for arrow in arrows:
+        paint(out, filled(arrow), tone[0])
+    return out
+
+
+FRAMES = dict(sky=sky, wind=wind, moisture=moisture, light=light, hazard=hazard, pressure=pressure,
+              sky_dusk=lambda: sky('sky_dusk'), sky_night=lambda: sky('sky_night'), light_cool=lambda: light('light_cool'))
+MAIN = ('sky', 'wind', 'moisture', 'light', 'hazard', 'pressure')
+# Where a symbol sits in each frame: centre and the square it gets.
+# Symbols may overlap the band, as Biotech's do.
+ROOM = dict(sky=(64, 53, 94), wind=(64, 64, 74), moisture=(64, 76, 80), light=(64, 64, 84), hazard=(64, 70, 90), pressure=(64, 64, 64))
+# Verse.Widgets: window, menu section and unselected option backgrounds, with their borders.
+BACKS = (('A · Window (now)', (21, 25, 29), (97, 108, 122)), ('B · Menu section', (42, 43, 44), (135, 135, 135)), ('C · Option', (54, 54, 54), (96, 96, 96)))
 
 
 def preview(frames, old):
     stand_in = dict(sky='rain', wind='breeze', moisture='snow', light='sun', hazard='storm')
-    names = list(frames)
 
-    def icon(name, glyph, framed):
-        art = Image.open(old / f'{stand_in[name]}.png').convert('RGBA') if glyph else None
-        if not framed:
-            return art
+    def icon(name, glyph):
         out = frames[name].copy()
-        if art:
+        if glyph and name in stand_in:
             x, y, room = ROOM[name]
-            art = art.resize((room, room), Image.LANCZOS)
+            art = Image.open(old / f'{stand_in[name]}.png').convert('RGBA').resize((room, room), Image.LANCZOS)
             out.alpha_composite(art, (x - room // 2, y - room // 2))
         return out
 
-    def strip(px, glyph, framed):
-        w, h = 8 + len(names) * (px + 8), px + 16
-        out = Image.new('RGB', (w, h), FILL)
-        ImageDraw.Draw(out).rectangle((0, 0, w - 1, h - 1), outline=RIM)
+    def strip(names, px, glyph, back, rim):
+        out = Image.new('RGB', (8 + len(names) * (px + 8), px + 16), back)
+        ImageDraw.Draw(out).rectangle((0, 0, out.width - 1, out.height - 1), outline=rim)
         for i, name in enumerate(names):
-            art = icon(name, glyph, framed).resize((px, px), Image.LANCZOS)
+            art = icon(name, glyph).resize((px, px), Image.LANCZOS)
             out.paste(art, (8 + i * (px + 8), 8), art)
         return out
 
-    rows = (('Frames only', False, True), ('Framed, old symbols as stand-ins', True, True), ('No frames, same symbols', True, False))
     font = ImageFont.load_default(16)
-    page = Image.new('RGB', (1230, 3 * 210), (104, 98, 82))   # about the colour of soil on the map
+    page = Image.new('RGB', (1260, 4 * 166 + 10), (104, 98, 82))   # about the colour of soil on the map
     draw = ImageDraw.Draw(page)
-    for r, (label, glyph, framed) in enumerate(rows):
-        y = 10 + r * 210
+    for r, (label, back, rim) in enumerate(BACKS):
+        y = 8 + r * 166
         draw.text((14, y), label, font=font, fill='white')
-        big, small = strip(56, glyph, framed), strip(40, glyph, framed)
-        page.paste(big.resize((big.width * 2, big.height * 2), Image.LANCZOS), (14, y + 26))
-        page.paste(big, (700, y + 26))
-        page.paste(small, (700, y + 112))
-        draw.text((1040, y + 50), 'HUD, 56 px', font=font, fill='white')
-        draw.text((1040, y + 130), 'Weather tab, 40 px', font=font, fill='white')
+        page.paste(strip(MAIN, 112, False, back, rim), (14, y + 24))
+        page.paste(strip(MAIN, 56, False, back, rim), (780, y + 24))
+        page.paste(strip(MAIN[:5], 40, True, back, rim), (780, y + 101))
+        if r == 0:
+            draw.text((1175, y + 50), '56 px', font=font, fill='white')
+            draw.text((1035, y + 120), '40 px, old symbols', font=font, fill='white')
+    y = 8 + 3 * 166
+    draw.text((14, y), 'Later variants: day, dusk, night, warm, cool', font=font, fill='white')
+    names = ('sky', 'sky_dusk', 'sky_night', 'light', 'light_cool')
+    page.paste(strip(names, 112, False, *BACKS[1][1:]), (14, y + 24))
+    page.paste(strip(MAIN[:5], 56, True, *BACKS[1][1:]), (780, y + 24))
+    draw.text((780, y + 102), '56 px, old symbols', font=font, fill='white')
     return page
 
 
