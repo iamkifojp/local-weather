@@ -14,6 +14,7 @@ internal sealed class TyphoonPassage
     private readonly long end;
 
     internal ulong Id => storm.Id;
+    internal long Formed => storm.Start;
     internal long FirstHour => storm.FirstHour;
     internal long EndTick => end;
     internal long SampleEndTick => AtmosphereStorm.HourAfter(end) * AtmosphereStorm.Hour;

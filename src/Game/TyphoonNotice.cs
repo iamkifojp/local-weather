@@ -29,6 +29,52 @@ internal static class TyphoonNotice
         internal List<(ulong Id, long Departure, long Lost)>? Contacts;
     }
 
+    // The new weather's storms, as 1.1 passes so that the alerts and the sunset are the same for both.
+    private sealed class Watch
+    {
+        internal WeatherSource? Source;
+        internal long Checked = long.MinValue;
+        internal TyphoonPass? Next;
+        internal PlanetTile Tile = PlanetTile.Invalid;
+        internal bool Coast;
+        internal int Dusk = -Day;
+    }
+
+    private static readonly ConditionalWeakTable<Map, Watch> Watches = new();
+
+    private static (TyphoonPass? Warning, TyphoonSigns Signs) ReadLive(Map map, WeatherSource source, out float weight)
+    {
+        weight = 0f;
+        if (!ScheduledWeather.LiveTyphoons || !map.IsPlayerHome ||
+            AtmosphereAuthority.Read(map).Reason == AuthorityReason.ExternalWeatherMod)
+            return default;
+        int now = GenTicks.TicksAbs;
+        var watch = Watches.GetOrCreateValue(map);
+        if (watch.Tile != map.Tile)
+            (watch.Tile, watch.Coast, watch.Source) = (map.Tile, BesideOcean(map.Tile), null);
+        if (!ReferenceEquals(watch.Source, source) || watch.Checked != now / (Hour / 10))
+        {
+            (watch.Source, watch.Checked) = (source, now / (Hour / 10));
+            watch.Next = TyphoonApproach.Next(source, now) is { } a
+                ? new TyphoonPass(a.Passage.Id, 0, a.Arrival, a.Strong ? 1f : 0f, a.HasEye(source), a.Passage.Formed) : null;
+        }
+        if (watch.Next is not { } pass || now >= pass.Arrival)
+            return default;
+        if (now >= pass.Warning)
+            return (pass, TyphoonSigns.None);
+        WeatherMoment sky = source.HourAt(now);
+        if (sky.InTyphoon)
+            return default;
+        // Owner decision, 30 December 2026: high cloud is only a hint, because ordinary weather and typhoons that pass by bring it
+        // too. The Sky HUD shows it. Naming it here, where only real arrivals count, would give the storm away.
+        var signs = VisibleSigns(map, watch.Coast, now) & ~TyphoonSigns.Cirrus;
+        if (sky.Low >= .6f || CloudTypes.Middle(sky) == CloudType.Altostratus)
+            signs &= ~TyphoonSigns.Sunset;
+        if ((signs & TyphoonSigns.Sunset) != 0)
+            weight = Redness(map, pass, now, ref watch.Dusk);
+        return (null, signs);
+    }
+
     internal static (TyphoonPass? Warning, TyphoonSigns Signs) Read(Map map) => Read(map, out _);
 
     internal static float SunsetWeight(Map map)
@@ -93,6 +139,8 @@ internal static class TyphoonNotice
 
     private static (TyphoonPass? Warning, TyphoonSigns Signs) Read(Map map, out float weight)
     {
+        if (AtmosphereColonies.Controls(map, out var source))
+            return ReadLive(map, source, out weight);
         weight = 0f;
         var outlook = Outlook(map, out var dates);
         if (dates == null || dates.Passes.Count == 0) return default;
@@ -104,18 +152,21 @@ internal static class TyphoonNotice
             {
                 var signs = VisibleSigns(map, dates.Coast, now);
                 if ((signs & TyphoonSigns.Sunset) != 0)
-                {
-                    // The sign already brackets dusk. Locate the crossing once, then fade
-                    // on both sides, shortening the fade if the hint itself starts or ends.
-                    if (Math.Abs((long)now - dates.Dusk) > Hour / 2)
-                        dates.Dusk = FindDusk(map, now);
-                    long edge = Math.Min(now - Math.Max(p.Formed, p.Arrival - HintLead), p.Warning - now);
-                    float t = Math.Min(edge, Hour / 2 - Math.Abs(now - dates.Dusk)) / (Hour / 2f);
-                    weight = t * t * (3f - 2f * t);
-                }
+                    weight = Redness(map, p, now, ref dates.Dusk);
                 return (null, signs);
             }
         return default;
+    }
+
+    private static float Redness(Map map, in TyphoonPass p, int now, ref int dusk)
+    {
+        // The sign already brackets dusk. Locate the crossing once, then fade
+        // on both sides, shortening the fade if the hint itself starts or ends.
+        if (Math.Abs((long)now - dusk) > Hour / 2)
+            dusk = FindDusk(map, now);
+        long edge = Math.Min(now - Math.Max(p.Formed, p.Arrival - HintLead), p.Warning - now);
+        float t = Math.Clamp(Math.Min(edge, Hour / 2 - Math.Abs(now - dusk)) / (Hour / 2f), 0f, 1f);
+        return t * t * (3f - 2f * t);
     }
 
     private static int FindDusk(Map map, int now)

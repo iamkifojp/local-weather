@@ -93,6 +93,33 @@ internal static class AtmosphereStormWinds
         return d <= .75 * edge ? value : value * .5 * (1 + Cos(PI * (d - .75 * edge) / (.25 * edge)));
     }
 
+    /// <summary>How far beyond its edge a storm's high cloud reaches.</summary>
+    internal const double CloudDeg = 7;
+
+    /// <summary>
+    /// High cloud from 0 to 1 at a distance in degrees beyond the storm's edge. Thin streaks reach far ahead of it, spiral bands of
+    /// cirrus thicken 150 to 80 km out, and closer in they join into a sheet. The bands curl out against the storm's own turn.
+    /// </summary>
+    /// <param name="angle">Where the place lies from the centre, anticlockwise from east, in radians.</param>
+    internal static double HighCloudAt(double beyond, double distance, double angle, double lat)
+    {
+        if (beyond >= CloudDeg)
+            return 0;
+        double band = .5 + .5 * Cos(2 * (angle + (lat >= 0 ? 1.5 : -1.5) * Log(Max(distance, .1))));
+        return Along(beyond, [(0, .6), (.72, .36), (1.35, .2), (6.3, .13), (7, 0)]) +
+            band * Along(beyond, [(.72, 0), (1.35, .2), (3, .1), (6.3, .02), (7, 0)]);
+    }
+
+    private static double Along(double x, ReadOnlySpan<(double At, double Value)> points)
+    {
+        if (x <= points[0].At)
+            return points[0].Value;
+        for (int i = 1; i < points.Length; i++)
+            if (x < points[i].At)
+                return points[i - 1].Value + (points[i].Value - points[i - 1].Value) * (x - points[i - 1].At) / (points[i].At - points[i - 1].At);
+        return points[^1].Value;
+    }
+
     /// <summary>How far the pressure at the centre lies below its surroundings, in hPa, from the balance of wind and pressure.</summary>
     internal static double PressureDrop(double wind, double width, double lat)
     {
@@ -130,14 +157,16 @@ internal static class AtmosphereStormSite
 {
     /// <summary>The share of rain expected from typhoons always comes from these first years, so it never changes.</summary>
     internal const int ExpectedYears = 20;
+    /// <summary>A typhoon's fainter outer rain counts towards the year's total but is not worth a rainy sky.</summary>
+    internal const double LeastMm = .5;
     private const double MostShare = .5, AroundDeg = 2, NearDeg = 12;
     private const int YearHours = AtmosphereSystems.YearHours;
 
     /// <summary>One storm at one place in one whole hour.</summary>
-    internal readonly record struct Hour(long At, double Distance, double WindMs, double RainMm, double CentreHpa, double WindFrom);
+    internal readonly record struct Hour(long At, double Distance, double WindMs, double RainMm, double CentreHpa, double WindFrom, double HighCloud = 0);
 
     /// <summary>Every whole hour of a storm that ever comes near, or nothing.</summary>
-    internal static Hour[] Pass(AtmosphereStorm storm, double lon, double lat, bool withLuck = true, bool withPressure = false)
+    internal static Hour[] Pass(AtmosphereStorm storm, double lon, double lat, bool withLuck = true, bool withPressure = false, bool withCloud = false)
     {
         Direction place = Direction.At(lon, lat);
         var (east, north) = place.Basis();
@@ -163,7 +192,30 @@ internal static class AtmosphereStormSite
             hours[n] = new(storm.FirstHour + n, d, AtmosphereStormWinds.WindAt(d, wind, width),
                 d < NearDeg ? AtmosphereStormWinds.RainAt(d, wind, width, lat, damp, own) * luck : 0,
                 withPressure ? 1010 - AtmosphereStormWinds.PressureDrop(wind, width, lat) : 0,
-                FromCentre(storm.Hours[n].Dot(east), storm.Hours[n].Dot(north), lat));
+                FromCentre(storm.Hours[n].Dot(east), storm.Hours[n].Dot(north), lat),
+                withCloud ? Cloud(storm.Hours[n]) : 0);
+
+            double Cloud(Direction centre)
+            {
+                var (outEast, outNorth) = centre.Basis();
+                double edge = AtmosphereStormWinds.Shape(wind, width).Edge;
+                if (d - edge >= AtmosphereStormWinds.CloudDeg)
+                    return 0;
+                // Rain that would darken the sky can reach further than the wind.
+                double wet = edge, dry = Max(edge, d);
+                if (AtmosphereStormWinds.RainAt(dry, wind, width, lat, damp, own) * luck >= LeastMm)
+                    wet = dry;
+                else if (AtmosphereStormWinds.RainAt(edge, wind, width, lat, damp, own) * luck >= LeastMm)
+                    for (int i = 0; i < 7; i++)
+                    {
+                        double middle = (wet + dry) / 2;
+                        if (AtmosphereStormWinds.RainAt(middle, wind, width, lat, damp, own) * luck >= LeastMm)
+                            wet = middle;
+                        else
+                            dry = middle;
+                    }
+                return AtmosphereStormWinds.HighCloudAt(d - wet, d, Atan2(place.Dot(outNorth), place.Dot(outEast)), lat);
+            }
         }
         return hours;
     }
@@ -193,8 +245,9 @@ internal static class AtmosphereStormSite
 
     /// <summary>Rain and wind of whichever storm is worst in each hour of one year.</summary>
     /// <param name="from">Filled with where the strongest storm wind comes from, for hours that have one.</param>
+    /// <param name="highCloud">Filled with the storms' high cloud, which reaches well ahead of their wind and rain.</param>
     internal static (double[] RainMm, double[] WindMs) Year(AtmosphereStorm[] storms, double lon, double lat, int year, double[]? from = null, TyphoonPassage?[]? passages = null,
-        TyphoonPassage?[]? rainPassages = null)
+        TyphoonPassage?[]? rainPassages = null, double[]? highCloud = null)
     {
         double[] rain = new double[YearHours], wind = new double[YearHours];
         long first = (long)year * YearHours;
@@ -202,7 +255,7 @@ internal static class AtmosphereStormSite
         {
             if (storm.FirstHour >= first + YearHours || storm.FirstHour + storm.Hours.Length <= first)
                 continue;
-            Hour[] hours = Pass(storm, lon, lat);
+            Hour[] hours = Pass(storm, lon, lat, withCloud: highCloud != null);
             TyphoonPassage? passage = null;
             foreach (Hour hour in hours)
                 if (hour.At >= first && hour.At < first + YearHours)
@@ -214,6 +267,8 @@ internal static class AtmosphereStormSite
                         rainPassages[i] = passage ??= new(storm, lon, lat, hours);
                     if (from != null && hour.WindMs > wind[i])
                         from[i] = hour.WindFrom;
+                    if (highCloud != null)
+                        highCloud[i] = Max(highCloud[i], hour.HighCloud);
                     (rain[i], wind[i]) = (Max(rain[i], hour.RainMm), Max(wind[i], hour.WindMs));
                 }
         }

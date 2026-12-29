@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [Typhoon signs and warnings](docs/atmosphere/5d-presentation.md#results-30-december-2026) now work in the new weather, as in 1.1: swells and a red sunset up to 36 hours ahead, and a warning up to 12 hours ahead. Spiral cirrus now runs ahead of each typhoon and shows in the Sky HUD, including for storms that pass by. Release build and the focused `typhoon-approach` check passed. In-game verification remains in 5D-5.
+
 - 30 December 2026 · Fixed [supercell tornadoes](docs/atmosphere/5c-typhoons.md#5c-4-supercell-correction--30-december-2026) almost never forming in the new weather. Any rainy inland thunderstorm on suitable land can now bring one, about as often as in 1.1, and it stays until the storm ends. Release builds, the focused tornado check and an offline replay passed. Not yet seen in the game.
 
 - 30 December 2026 · Completed [5C-5 combined windowed verification](docs/atmosphere/5c-typhoons.md#5c-5-results--30-december-2026) (`pickle-u8e9gppr`, **1/1 passed**, 0 errors) covering direct typhoon eye passage & reversal, directional wind damage & roof rules, Odyssey river flood deduplication, live typhoon spin-ups & 1.2 squall supercells, `TyphoonDamage` settings round-trip, and tick cost (`0.166 ms` median during Realistic 70 m/s damage).

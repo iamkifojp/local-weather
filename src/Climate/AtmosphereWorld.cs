@@ -10,9 +10,6 @@ namespace PlanetsmithLocalWeather;
 /// </summary>
 internal sealed class AtmosphereWorld
 {
-    // A typhoon's faint outer rain counts towards the year's total but is not worth a rainy sky.
-    private const double LeastStormMm = .5;
-
     private static readonly string[] Signs =
         ["rain", "dark_bank", "towers", "veil", "streaks", "clearing", "wind_turn", "puffs", "mist", "grey", "clear"];
 
@@ -44,9 +41,10 @@ internal sealed class AtmosphereWorld
     {
         SiteWeather site = AtmosphereWeather.Year(systems, place, year);
         var stormFrom = new double[AtmosphereSystems.YearHours];
+        var stormHigh = new double[AtmosphereSystems.YearHours];
         var passages = new TyphoonPassage?[AtmosphereSystems.YearHours];
         var rainPassages = new TyphoonPassage?[AtmosphereSystems.YearHours];
-        var (stormMm, stormMs) = AtmosphereStormSite.Year(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year, stormFrom, passages, rainPassages);
+        var (stormMm, stormMs) = AtmosphereStormSite.Year(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year, stormFrom, passages, rainPassages, stormHigh);
         double[] mm = AtmosphereStormSite.Combine(site.RainMm, stormMm, place.AnnualRainMm,
             place.AnnualRainMm * AtmosphereWeather.YearFactor(Seed, place, year), expected);
         double ordinaryShare = 1 - AtmosphereStormSite.Share(expected, place.AnnualRainMm).SetAside;
@@ -56,8 +54,10 @@ internal sealed class AtmosphereWorld
         {
             FallingKind falling = site.Falling[i];
             double low = sky.Low[i], cover = sky.Cover[i], dark = sky.Dark[i], shade = sky.Shade[i];
-            string sign = Signs[(int)sky.Sign[i]];
-            if (mm[i] >= LeastStormMm && stormMm[i] > 0)
+            // Seen from the ground like any other high cloud: by day, through gaps in the low cloud.
+            double high = Math.Max(sky.SeenHigh[i], sky.Sun[i] > .02 ? stormHigh[i] * Math.Clamp((1 - low - .15) / .3, 0, 1) : 0);
+            string sign = Signs[Math.Min((int)sky.Sign[i], (int)(high >= .35 ? SkySign.Veil : high >= .12 ? SkySign.Streaks : SkySign.Clear))];
+            if (mm[i] >= AtmosphereStormSite.LeastMm && stormMm[i] > 0)
             {
                 if (falling == FallingKind.None)
                     falling = site.UsualC[i] + site.ChangeC[i] <= 1 ? FallingKind.Snow : FallingKind.Rain;
@@ -67,11 +67,11 @@ internal sealed class AtmosphereWorld
                 sign = Signs[0];
             }
             // Typhoon wind is not sheltered. It is worked out for the place itself.
-            bool inTyphoon = stormMs[i] > 0 || (mm[i] >= LeastStormMm && stormMm[i] > 0);
+            bool inTyphoon = stormMs[i] > 0 || (mm[i] >= AtmosphereStormSite.LeastMm && stormMm[i] > 0);
             var (ms, from) = local?.At(site.FirstHour + i, site.WindMs[i], site.WindFrom[i], cover, site.UsualC[i]) ??
                 (site.WindMs[i], site.WindFrom[i]);
             hours[i] = new(falling, sign, -1, (float)site.ChangeC[i], (float)mm[i], (float)Math.Max(site.WindMs[i], stormMs[i]),
-                (float)AtmosphereStormSite.Together(site.WindMs[i], site.WindFrom[i], stormMs[i], stormFrom[i]), (float)low, (float)sky.SeenMiddle[i], (float)sky.SeenHigh[i], (float)cover, (float)dark,
+                (float)AtmosphereStormSite.Together(site.WindMs[i], site.WindFrom[i], stormMs[i], stormFrom[i]), (float)low, (float)sky.SeenMiddle[i], (float)high, (float)cover, (float)dark,
                 (float)sky.Heaped[i], (float)sky.Depth[i], (float)sky.Sun[i], (float)shade,
                 (float)Math.Max(ms, stormMs[i]), (float)AtmosphereStormSite.Together(ms, from, stormMs[i], stormFrom[i]), inTyphoon, (float)site.HighMs[i], inTyphoon ? passages[i] : null,
                 RainPassage: mm[i] > site.RainMm[i] * ordinaryShare ? rainPassages[i] : null);

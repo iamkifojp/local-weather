@@ -18,6 +18,13 @@ if (args is ["live-tornado"])
     return 0;
 }
 
+if (args is ["typhoon-approach"])
+{
+    TyphoonApproachChecks.Check();
+    Console.WriteLine("Typhoon approach checks passed.");
+    return 0;
+}
+
 if (args is ["typhoon-flood"])
 {
     TyphoonFloodChecks.Check();

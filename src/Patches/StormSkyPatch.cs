@@ -234,7 +234,7 @@ internal static class StormSkyPatch
 
             // A red sunset is a visual warning only. Keep alpha, glow and lamp settings intact.
             if (StormPresentationState.VisualTrialEnabled && UnityData.IsInMainThread &&
-                Current.ProgramState == ProgramState.Playing && ScheduledWeather.TyphoonTrial &&
+                Current.ProgramState == ProgramState.Playing && (ScheduledWeather.TyphoonTrial || ScheduledWeather.LiveTyphoons) &&
                 TyphoonNotice.SunsetWeight(map) is > 0f and var sunset)
             {
                 __result.colors.sky = BlendRgb(__result.colors.sky, new Rgb(1f, .24f, .19f), .56f * sunset);
