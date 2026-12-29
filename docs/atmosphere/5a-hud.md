@@ -8,19 +8,23 @@
 - **Persisted position:** Save the dragged HUD position in `LocalWeatherSettings` (`skyHudX`, `skyHudY`). Right-clicking the widget or clicking **Reset Display** restores the default top-right dock.
 - **No text on the widget face:** All headlines, wind descriptions, cloud names, and guidance live in the hover tooltip. Keep the widget compact and styled to match vanilla RimWorld.
 - **3-icon `200 × 72 px` HUD box:** Single row flush with Learning Helper's `200 px` width, containing **three large `56 × 56 px` text-free icons** (`8 px` margins and gaps) for the three things invisible on the map:
-  1. **Clouds** — sky/cloud silhouette + day/dusk/night tint + rain/snow streaks (plus upper cloud layer when present).
-  2. **Current Condition** — priority order: severe weather (`typhoon`, `blizzard`, `storm` / dry lightning, `dust`, `monsoon`) → active RimWorld map conditions (`HeatWave`, `ColdSnap`, `Drought`) → ordinary precipitation (`rain`, `snow`) → settled (`breeze`, `sun`, `moon`).
-  3. **Wind** — `N`–`NW` origin or `Calm`, with `WindShifted` modifier visible day and night.
-- **Biotech-inspired 3-layer icon system (HUD + Weather Tab):**
-  - **Layer 1 (Background shape = family — 5 distinct silhouettes, unmistakable at `40–56 px`):**
-    1. **Clouds / Sky** — rounded sky-window frame (tinted for day / dusk / night; the 10 clouds + clear day/night + upper cloud layer + rain/snow streaks).
-    2. **Wind** — circular compass disc (`N`–`NW`, calm, seasonal winds).
-    3. **Moisture / Precipitation** — shield / droplet-arch frame (rain, snow, fog/mist, wet/dry seasons, annual rain).
-    4. **Temperature / Sun** — hexagon or rounded square (hot, cold, frost, cool nights, sun, moon, clear spells).
-    5. **Events / Hazards** — **rounded red warning triangle** (crimson/red RimWorld-toned border with dark interior so the foreground glyph stays crisp in the wider lower-center area: typhoon, monsoon, blizzard/whiteout, thunderstorm, squall, dry lightning, dust/sandstorm, Heat Wave, Cold Snap, Drought).
-    *(Reserve **Pressure** for the future **Weather Tech** add-on.)*
-  - **Layer 2 (Foreground glyph):** Bold flat-vector weather/cloud/wind symbol.
-  - **Layer 3 (Colored corner modifier):** Optional small pip/arrow for intensity or state (up/down arrows for light/heavy or strong/gale, turn arrow for `WindShifted`, dry/bolt cue for `Dry Lightning`, lock/pause for `Held`, yield cue for `Yielding`).
+  1. **Clouds** — curved-horizon sky dome + day/dusk/night tint + distinct cloud silhouettes + upper cloud layer + rain/snow streaks (keep Slot 1 free of corner modifiers).
+  2. **Current Condition** — **always shows the actual active weather or event icon**, even during `Held` or `Yielding` (checking `SkyReadout`, `StormLooks`, `map.weatherManager.curWeather`, and active `GameCondition`s such as `HeatWave`, `ColdSnap`, `Drought`, forced `RainyThunderstorm`, forced `Fog`, etc.; priority: severe weather → active map condition → ordinary precipitation → settled), with `🔒` overlaid when forced/held.
+  3. **Wind** — `N`–`NW` origin or `Calm` (visible day and night), with `▲`/`▼` strength modifiers; `WindShifted` stays in the hover tooltip rather than adding a 4th icon modifier.
+- **Custom 3-layer weather icon standard (HUD + Weather Tab + future Weather Tech — borrowing the 3-layer structure, reusing zero Biotech shapes):**
+  - **Layer 1 — Custom weather-silhouette family frames (6 standardized; 5 drawn in 5A-2, 1 reserved for Weather Tech):**
+    1. **Sky & Clouds** — **curved-horizon sky dome** (planet-curve bottom + arched sky top; day/dusk/night tint; 10 cloud types + clear sky + upper layer + rain/snow streaks).
+    2. **Wind** — **4-point compass rose** (round disc with crisp N/E/S/W cardinal points; `N`–`NW`, calm, breeze, seasonal winds).
+    3. **Moisture & Precipitation** — **wide raindrop silhouette** (pointed top, generous rounded belly; rain, snow, fog/mist, annual rain, dry/rare rain, wet/dry seasons; future Weather Tech **humidity**).
+    4. **Temperature & Light** — **short-ray sunburst medallion** (clean disc rimmed with short radiating rays, tinted warm amber or cool ice-blue; sun, moon, clear spells, hot/cold/cool days, frost/freeze, cool nights).
+    5. **Events & Hazards** — **rounded red warning triangle** (crimson rim, dark interior; typhoon, monsoon, blizzard/whiteout, thunderstorm, squall, dry lightning, dust/sandstorm, Heat Wave, Cold Snap, Drought, plus active DLC map hazards).
+    6. **Pressure** *(reserved for Weather Tech)* — **inward-arrows compression badge** (4 bold arrows pointing inward around a dark center; not drawn in base 5A-2, reserved so no other family uses this silhouette).
+    - *Boundary rule:* Everyday weather & site climate use their physical family frame (1–4, or 6 later); active storms & hazards use **Events & Hazards** (5).
+  - **Layer 2 — Foreground glyph:** Bold flat-vector weather symbol centered cleanly inside the frame's dark interior (give `Dry Lightning` its own distinct dry/ember lightning glyph inside the red warning triangle rather than sharing wet thunder + modifier).
+  - **Layer 3 — Universal corner modifiers (3 total):**
+    1. **`▲`** — Heavy / Strong / High / Rising *(amber; red for gale/extreme)*
+    2. **`▼`** — Light / Tapering / Low / Falling *(cool blue/cyan)*
+    3. **`🔒`** — Forced / Held *(game condition, quest, fire protection, or external mod locking/overriding weather — while Slot 2 still shows the real active event/weather icon; hover tooltip explains why via `OverrideReasonKey`)*
 - **Unified icon replacement:** Replace the Weather Tab icons under `Mod/Textures/PlanetsmithLocalWeather/Panel/` using the same 3-layer icon system as `Mod/Textures/PlanetsmithLocalWeather/Hud/` so the mod has one unique, cohesive visual identity (this also eliminates the stray cyan right-edge crop pixels currently in `Panel/SW.png` and `Panel/dust.png`).
 - **Plain everyday cloud names (Neolithic / Medieval):** Use no "mid" label, reserve grey/dark words for rain-foreshadowing/raining clouds, and map **`Altocumulus` → `Mackerel sky`** and **`Cirrocumulus` → `Rippled high clouds`** (confirmed against [clouds-online.com](https://www.clouds-online.com/glossary/altocumulus)). Industrial+ (or `Undefined`) uses the ten official NOAA names.
 - **Field Guide deferred:** Do not build a cloud encyclopedia dialog in 5A. It belongs in the future **Weather Tech** add-on.
@@ -52,11 +56,11 @@
 
 ## 5A-2 handoff for Claude Code (fresh session)
 
-1. **Create the unified Biotech-inspired 3-layer icon set** across both `Mod/Textures/PlanetsmithLocalWeather/Hud/` and `Mod/Textures/PlanetsmithLocalWeather/Panel/` (5-family background silhouettes: `Clouds/Sky`, `Wind`, `Moisture/Precip`, `Temperature/Sun`, and `Events/Hazards` as a rounded red warning triangle + bold flat-vector foreground glyph + colored corner modifier pips/arrows; note that `Panel/SW.png` and `Panel/dust.png` currently have stray cyan right-edge crop artifacts and will be superseded by the new unified set). Build `src/UI/LiveSkyHud.cs` as a **`200 × 72 px` single-row panel** with **three large `56 × 56 px` text-free icons** (`8 px` margins and gaps): **Clouds · Current Condition · Wind** (checking active `map.gameConditionManager` conditions for `HeatWave`/`ColdSnap`/`Drought` in Slot 2 alongside `SkyReadout`). Replace the dormant T2 trial panel on live 1.2 maps (keep `AtmosphereTrialHud` only for the dev trial or route both cleanly).
+1. **Create the custom 3-layer weather icon set** across both `Mod/Textures/PlanetsmithLocalWeather/Hud/` and `Mod/Textures/PlanetsmithLocalWeather/Panel/` (5 active custom silhouettes — curved-horizon sky dome, 4-point compass rose, wide raindrop, short-ray sunburst, rounded red warning triangle; inward-arrows Pressure reserved for Weather Tech; zero Biotech shapes reused + bold flat-vector foreground glyph + 3 shared corner modifiers `▲`/`▼`/`🔒`; note that `Panel/SW.png` and `Panel/dust.png` currently have stray cyan right-edge crop artifacts and will be superseded by the new unified set). Build `src/UI/LiveSkyHud.cs` as a **`200 × 72 px` single-row panel** with **three large `56 × 56 px` text-free icons** (`8 px` margins and gaps): **Clouds · Current Condition · Wind** (checking active `map.weatherManager.curWeather` and `map.gameConditionManager` conditions for `HeatWave`/`ColdSnap`/`Drought`/forced weather in Slot 2 alongside `SkyReadout` so Slot 2 always shows the active weather/event icon even under `Held`/`Yielding`). Replace the dormant T2 trial panel on live 1.2 maps (keep `AtmosphereTrialHud` only for the dev trial or route both cleanly).
    - **Work systematically, layer by layer and family by family** so style, line weights, and silhouette balance stay locked across the whole set:
-     1. **Base family frames first:** design and lock all 5 background silhouettes together (`Clouds/Sky`, `Wind`, `Moisture/Precip`, `Temperature/Sun`, and the rounded red warning triangle for `Events/Hazards`) and check that they read cleanly side by side at both `40 px` (Weather Tab) and `56 px` (Sky HUD).
-     2. **Corner modifier badges next:** create the shared Layer 3 modifier pips/arrows (`▲`/`▼` intensity, `WindShifted`, dry/fire bolt, `Held`, `Yielding`) so their placement and contrast work across all 5 frames.
-     3. **Foreground glyphs one family at a time:** finish every icon in one family before moving to the next (`Wind` → `Temperature/Sun` → `Moisture/Precip` → `Events/Hazards` → `Clouds/Sky`), keeping stroke weight, padding, and shading uniform within and across families.
+     1. **Base family frames first:** design and lock all 5 active custom background silhouettes together (`Sky/Clouds` curved-horizon dome, `Wind` 4-point compass rose, `Moisture/Precip` wide raindrop, `Temperature/Light` short-ray sunburst, and `Events/Hazards` rounded red warning triangle) and check that they read cleanly side by side at both `40 px` (Weather Tab) and `56 px` (Sky HUD).
+     2. **Corner modifier badges next:** create the 3 shared Layer 3 modifiers (`▲` Heavy/Strong/High/Rising, `▼` Light/Tapering/Low/Falling, `🔒` Forced/Held) so their placement and contrast work across the active frames (keep Slot 1 free of corner modifiers).
+     3. **Foreground glyphs one family at a time:** finish every icon in one family before moving to the next (`Wind` → `Temperature/Light` → `Moisture/Precip` → `Events/Hazards` → `Sky/Clouds`), keeping stroke weight, padding, and shading uniform within and across families.
      4. **Wire UI last:** integrate the finalized `Hud/` and `Panel/` sets into `src/UI/LiveSkyHud.cs` (and verify `WeatherPanel.cs` picks up the refreshed `Panel/` set cleanly).
 2. **Match RimWorld's top-right edge:** `LearningReadout.LearningReadoutOnGUI()` in RimWorld 1.7.5041 rev1065 places its window at:
    ```csharp
@@ -67,7 +71,7 @@
    - Distinct silhouettes for `Cumulus` (separate puffy mounds + blue sky), `Stratocumulus` (soft rolled clumps with gaps), `Stratus` (flat sheet), `Nimbostratus` (dark rain overcast), and `Cumulonimbus` (towering storm cloud).
    - Higher-contrast slanted daytime rain/snow streaks matching `LocalFrom`/`LocalMs`, plus tapering streaks while `SkyReadout.Precip` is `TaperingRain`/`TaperingSnow`.
    - Warm dusk horizon band beneath darker cloud silhouettes.
-   - Subtle wind-direction / `WindShifted` cue (visible at night too) and clear `Held` / `Yielding` corner badges.
+   - `N`–`NW` / `Calm` wind icon in Slot 3 visible day and night (`WindShifted` kept in the hover tooltip), and `🔒` corner modifier on Slot 2 while Slot 2 shows the active weather/event icon under `Held` / `Yielding`.
 4. **Input & visibility rules:** Left-drag saves `settings.SkyHudX`/`SkyHudY` (and writes settings on mouse-up); right-click calls `settings.ResetSkyHudPosition()`. Show only when `LiveAtmosphere.Active`, `ShowWeatherPreview`, `!IsApiOnly`, `!screenshotMode.FiltersCurrentEvent`, and `WeatherInformation.Ask(map.Tile, WeatherSection.Summary) != Hidden` (if `Locked`, show locked tooltip).
 5. **Respect `AtmospherePatches.Install()` / `Remove()`** so clearing `NewWeather` cleanly removes both `LiveSkyHud` and the `LearningReadout` shift.
 
