@@ -196,7 +196,7 @@ internal readonly record struct SkyReadout(
         }
         else
         {
-            (headline, watch, change) = DryText(m, night);
+            (headline, watch, change) = DryText(m, leading, night);
         }
 
         return new(
@@ -262,7 +262,7 @@ internal readonly record struct SkyReadout(
         return mid != CloudType.Clear && mid != leading ? mid : CloudType.Clear;
     }
 
-    private static (string Headline, string Watch, string Change) DryText(in WeatherMoment m, bool night) => m.Sign switch
+    private static (string Headline, string Watch, string Change) DryText(in WeatherMoment m, CloudType leading, bool night) => m.Sign switch
     {
         "dark_bank" when m.Dark < 0.5f => ("LocalWeather_SkyHead_PaleBank", "LocalWeather_SkyWatch_PaleBank", "LocalWeather_SkyChange_DarkBank"),
         "dark_bank" => ("LocalWeather_SkyHead_DarkBank", "LocalWeather_SkyWatch_DarkBank", "LocalWeather_SkyChange_DarkBank"),
@@ -275,10 +275,13 @@ internal readonly record struct SkyReadout(
         "wind_turn" => ("LocalWeather_SkyHead_WindTurn", "LocalWeather_SkyWatch_WindTurn", "LocalWeather_SkyChange_WindTurn"),
         "puffs" => ("LocalWeather_SkyHead_Puffs", "LocalWeather_SkyWatch_Puffs", "LocalWeather_SkyChange_Puffs"),
         "mist" => ("LocalWeather_SkyHead_Mist", "LocalWeather_SkyWatch_Mist", "LocalWeather_SkyChange_Mist"),
+        // These clouds have gaps, and their icons show them.
+        "grey" when leading is CloudType.Cumulus or CloudType.Stratocumulus =>
+            (night ? "LocalWeather_SkyHead_MostlyNight" : "LocalWeather_SkyHead_Mostly", "LocalWeather_SkyWatch_Mostly", "LocalWeather_SkyChange_Mostly"),
         "grey" when night => ("LocalWeather_SkyHead_GreyNight", "LocalWeather_SkyWatch_Grey", "LocalWeather_SkyChange_Grey"),
         "grey" => ("LocalWeather_SkyHead_Grey", "LocalWeather_SkyWatch_Grey", "LocalWeather_SkyChange_Grey"),
-        "clear" when m.Low >= 0.15f && night => ("LocalWeather_SkyHead_FewNight", "LocalWeather_SkyWatch_Clear", "LocalWeather_SkyChange_Clear"),
-        "clear" when m.Low >= 0.15f => ("LocalWeather_SkyHead_Few", "LocalWeather_SkyWatch_Clear", "LocalWeather_SkyChange_Clear"),
+        "clear" when leading != CloudType.Clear && night => ("LocalWeather_SkyHead_FewNight", "LocalWeather_SkyWatch_Clear", "LocalWeather_SkyChange_Clear"),
+        "clear" when leading != CloudType.Clear => ("LocalWeather_SkyHead_Few", "LocalWeather_SkyWatch_Clear", "LocalWeather_SkyChange_Clear"),
         "clear" when night => ("LocalWeather_SkyHead_ClearNight", "LocalWeather_SkyWatch_Clear", "LocalWeather_SkyChange_Clear"),
         _ => ("LocalWeather_SkyHead_Clear", "LocalWeather_SkyWatch_Clear", "LocalWeather_SkyChange_Clear"),
     };

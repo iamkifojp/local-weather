@@ -92,13 +92,29 @@ Two colony years, 2,880 hours. The rebuilt hours match the ones saved by the gam
 |---|---|---|---|
 | "A plain grey sky" or "No stars. Cloud covers the sky" | Cloud with gaps (cumulus or stratocumulus). Often only half the sky is covered | 110 | Approved words: "Mostly cloudy, with some blue sky" and "Mostly cloudy, with a few stars". Use them for stratocumulus too, not only cumulus |
 | "Clear sky" or "The stars are out" | A cloud | 66 | Use "A few clouds" by day, and the existing "Stars between drifting clouds" at night, whenever the icon shows a cloud |
-| Steady or heavy rain or snow | Sun or moon beside the cloud | 61 | Show the grey rain cloud instead. Keep the sun for "Rain with the sun still shining" |
+| Steady or heavy rain or snow | Sun or moon beside the cloud | 61 | Keep the same cloud and leave out the sun or moon. Keep the sun for "Rain with the sun still shining" |
 
 The first plan knew only about the grey night with cumulus, which is 2 of these hours. "A few low clouds" becomes "A few clouds", because the cloud is sometimes higher up. High cloud words above a low cloud icon (22 hours) are left alone, since the tooltip names both clouds.
 
-### Owner decides before 5B-2
+### Owner decisions before 5B-2 · 30 December 2026
 
-1. Use the grey rain cloud when it rains or snows without sun. This uses an existing picture.
-2. Brighten the red arrows from `124, 60, 60` to `208, 96, 88`, which gives 3.0 or more in every simulation. The current red was locked as Biotech's own colour.
+1. **The Sky icon shows the cloud over the colony now, and the rain or snow falling from it.** The first proposal, a grey rain cloud for raining cumulus, was dropped because it shows a cloud that is not there. Clouds still change from hour to hour, storm clouds included.
+2. Brighten the red arrows from `124, 60, 60` to `208, 96, 88`, which gives 3.0 or more in every simulation. This replaces Biotech's own red on the arrows only.
 
 Repeat with `python3 tools/icons/check.py .local/atmosphere/5b` and `dotnet run --project tools/atmosphere/parity_4a -c Release -- words .local/atmosphere/4a/profile/LiveWeather`.
+
+## 5B-2 results · 30 December 2026 · Claude Code
+
+| Change | Detail |
+|---|---|
+| Raining clouds | New `cloud-cumulus-rain` picture: the same puffy clouds without the sun or moon. Used while rain or snow falls or fades, except in a sunshower. Nimbostratus and cumulonimbus already had no sun |
+| Red arrows | Brighter on the HUD and the Weather tab. The red "none" slash keeps Biotech's red |
+| Words | "Mostly cloudy, with some blue sky" or "with a few stars" for cumulus and stratocumulus, with matching advice below. "A few clouds" whenever a small cloud shows, and "Stars between drifting clouds" at night |
+| HUD size | The automatic size now ignores the player's interface scale. By calculation, a 1600 x 900 window stays at 100% when the interface is enlarged, and a 1280 x 800 screen stays at 70% |
+| Cloud shadows | New checkbox under the new weather, on by default, saved, and restored by both resets. Turning it off removes the moving shadows and a storm's dark edge. Dull light on cloudy days stays |
+
+**Checked:** Release builds of the mod and steps have 0 warnings and 0 errors. `Climate.Tests -- sky-readout` passed with new checks for the words and raining clouds. The same two colony years now have none of the 237 mismatched hours. Exporting the icons before the change reproduced the shipped set exactly, so only the intended pictures changed.
+
+**Not checked:** nothing has run in the game. The HUD size, checkbox and pictures there are for 5B-3. The full test suite was not run.
+
+**For 6B:** translate the changed "A few clouds", the four new headline and advice lines, and the two checkbox lines.

@@ -18,9 +18,12 @@ internal static class LiveSkyHud
 {
     private const float Margin = 8f, SmallScreen = 800f, SmallSize = .7f;
 
-    /// <summary>The player's size, or a smaller one by default when the screen is no taller than a Steam Deck's.</summary>
+    /// <summary>
+    /// The player's size, or a smaller one by default when the screen is no taller than a Steam Deck's. The height is the one
+    /// before the player's own interface scale, or enlarging the interface would shrink the panel. 1 allows for rounding.
+    /// </summary>
     internal static float Size => LocalWeatherMod.Settings is { SkyHudSize: var size } && float.IsFinite(size) ? size
-        : Verse.UI.screenHeight <= SmallScreen ? SmallSize : 1f;
+        : Verse.UI.screenHeight * Prefs.UIScalePreference <= SmallScreen + 1f ? SmallSize : 1f;
 
     // Whole pixels, so icons and borders stay sharp.
     private static float Icon => Mathf.Round(56f * Size);
@@ -234,7 +237,7 @@ internal static class LiveSkyHud
 
     private static Face SkyFace()
     {
-        string? cloud = SkyIcons.Cloud(state.Cloud, state.Sky.IsNight), falls = SkyIcons.Fall(state.Falls);
+        string? cloud = SkyIcons.Cloud(state.Cloud, state.Sky.IsNight, state.Falls != SkyPrecipVisual.None && !state.Sky.Sunshower), falls = SkyIcons.Fall(state.Falls);
         if (state.Aurora && falls == null)
             return new("aurora");
         return cloud == null && falls == null ? new(state.Sky.IsNight ? "clear_night" : "clear") : new("sky", falls, cloud ?? "cloud-nimbostratus");

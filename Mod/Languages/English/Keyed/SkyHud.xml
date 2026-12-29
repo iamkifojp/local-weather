@@ -27,10 +27,12 @@
   <!-- Headlines -->
   <LocalWeather_SkyHead_Clear>Clear sky</LocalWeather_SkyHead_Clear>
   <LocalWeather_SkyHead_ClearNight>The stars are out</LocalWeather_SkyHead_ClearNight>
-  <LocalWeather_SkyHead_Few>A few low clouds</LocalWeather_SkyHead_Few>
+  <LocalWeather_SkyHead_Few>A few clouds</LocalWeather_SkyHead_Few>
   <LocalWeather_SkyHead_FewNight>Stars between drifting clouds</LocalWeather_SkyHead_FewNight>
   <LocalWeather_SkyHead_Grey>A plain grey sky</LocalWeather_SkyHead_Grey>
   <LocalWeather_SkyHead_GreyNight>No stars. Cloud covers the sky</LocalWeather_SkyHead_GreyNight>
+  <LocalWeather_SkyHead_Mostly>Mostly cloudy, with some blue sky</LocalWeather_SkyHead_Mostly>
+  <LocalWeather_SkyHead_MostlyNight>Mostly cloudy, with a few stars</LocalWeather_SkyHead_MostlyNight>
   <LocalWeather_SkyHead_Mist>Mist near the ground</LocalWeather_SkyHead_Mist>
   <LocalWeather_SkyHead_Puffs>Small puffy clouds</LocalWeather_SkyHead_Puffs>
   <LocalWeather_SkyHead_WindTurn>The wind has swung round</LocalWeather_SkyHead_WindTurn>
@@ -66,6 +68,7 @@
   <!-- What to watch -->
   <LocalWeather_SkyWatch_Clear>Look for high streaks or a change of wind.</LocalWeather_SkyWatch_Clear>
   <LocalWeather_SkyWatch_Grey>Watch for darker patches or the first gaps.</LocalWeather_SkyWatch_Grey>
+  <LocalWeather_SkyWatch_Mostly>See whether the cloud closes over or opens up.</LocalWeather_SkyWatch_Mostly>
   <LocalWeather_SkyWatch_Mist>It usually lifts once the sun is well up.</LocalWeather_SkyWatch_Mist>
   <LocalWeather_SkyWatch_Puffs>If they grow taller than they are wide, a shower may build.</LocalWeather_SkyWatch_Puffs>
   <LocalWeather_SkyWatch_WindTurn>Different air may be arriving. It can soon feel warmer or cooler.</LocalWeather_SkyWatch_WindTurn>
@@ -85,6 +88,7 @@
   <!-- What may still change -->
   <LocalWeather_SkyChange_Clear>Fair weather can last for days.</LocalWeather_SkyChange_Clear>
   <LocalWeather_SkyChange_Grey>Grey skies can stay dry all day.</LocalWeather_SkyChange_Grey>
+  <LocalWeather_SkyChange_Mostly>A cloudy sky can stay dry all day.</LocalWeather_SkyChange_Mostly>
   <LocalWeather_SkyChange_Mist>With no wind it can linger.</LocalWeather_SkyChange_Mist>
   <LocalWeather_SkyChange_Puffs>On many days they stay small and fade by evening.</LocalWeather_SkyChange_Puffs>
   <LocalWeather_SkyChange_WindTurn>A change of wind can come with rain or stay completely dry.</LocalWeather_SkyChange_WindTurn>
@@ -128,4 +132,6 @@
   <LocalWeather_SkyHudHint>Drag to move · Right-click to reset</LocalWeather_SkyHudHint>
   <LocalWeather_SkyHudSize>Sky panel size: {0}</LocalWeather_SkyHudSize>
   <LocalWeather_SkyHudSizeTip>The size of the weather panel on the colony map. It starts smaller on small screens such as the Steam Deck. Reset display settings to go back to the automatic size.</LocalWeather_SkyHudSizeTip>
+  <LocalWeather_CloudShadows>Cloud shadows</LocalWeather_CloudShadows>
+  <LocalWeather_CloudShadowsTip>Shows the shadows of passing clouds moving over the ground. Cloudy days still look duller when this is off. The weather itself does not change.</LocalWeather_CloudShadowsTip>
 </LanguageData>

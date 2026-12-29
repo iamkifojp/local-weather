@@ -660,7 +660,7 @@ void Words(string from)
             float celsius = (float)((p[3] + p[4]) / 2 + (p[4] - p[3]) / 2 * Math.Cos(2 * Math.PI * (h - 540) / 1440)) + m.AnomalyC;
             StormLook look = StormLooks.Of(m, WeatherTransitions.ResolveFalling(m.Falling, celsius), storm, celsius, false, true);
             SkyReadout sky = SkyReadout.Evaluate(m, look, SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
-            string? cloud = SkyIcons.Cloud(sky.LeadingCloud, sky.IsNight);
+            string? cloud = SkyIcons.Cloud(sky.LeadingCloud, sky.IsNight, sky.Precip != SkyPrecipVisual.None && !sky.Sunshower);
             return (Night: sky.IsNight, Icon: cloud ?? (sky.IsNight ? "clear_night" : "clear"), Falls: SkyIcons.Fall(sky.Precip) ?? "-", Head: text[sky.HeadlineKey], m.Low, m.Cover);
         });
         foreach (var g in rows.GroupBy(r => (r.Night, r.Icon, r.Falls, r.Head)).OrderByDescending(g => g.Count()))

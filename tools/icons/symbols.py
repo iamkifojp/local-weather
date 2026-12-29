@@ -545,7 +545,9 @@ def nimbostratus(out, kind, top, foot, dark, under):
 
 
 def cumulus(out, kind, top, foot, dark, under):
-    lamp(out, kind, 84, 38, 12)
+    # Rain hides the sun and moon.
+    if kind != 'rain':
+        lamp(out, kind, 84, 38, 12)
     mass(out, ((82, 66, 8), (93, 62, 10), (103, 67, 7)), ((80, 104, 70, 8),), top, foot, 68)
     return mass(out, ((33, 64, 11), (49, 55, 16), (66, 64, 11)), ((32, 67, 70, 11),), top, foot, 68)
 
@@ -607,6 +609,8 @@ def sky_icon(kind, name, fall=None):
 # Corner marks: chunky, muted block arrows bottom right, after Biotech's, and the padlock top right so both can show.
 # As in Biotech, the direction says more or less and the colour says good or bad for the colony. Its own red and green.
 BAD, GOOD, IRON = (124, 60, 60), (85, 136, 79), (142, 148, 154)
+# Biotech's red is too dark for a small arrow on the panel, above all for red-weak sight. This has 3 to 1 or more.
+UP = (208, 96, 88)
 
 
 def block(colour, up=True):
@@ -632,8 +636,8 @@ def locked():
     return out
 
 
-MARKS = dict(more_bad=lambda: block(BAD), extreme_bad=lambda: double(BAD), less_good=lambda: block(GOOD, False),
-             more_good=lambda: block(GOOD), less_bad=lambda: block(BAD, False), locked=locked)
+MARKS = dict(more_bad=lambda: block(UP), extreme_bad=lambda: double(UP), less_good=lambda: block(GOOD, False),
+             more_good=lambda: block(GOOD), less_bad=lambda: block(UP, False), locked=locked)
 FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT), moisture=(moisture, MOISTURE), hazards=(hazard, HAZARDS), clear=(sky, CLEAR))
 
 
@@ -759,6 +763,7 @@ if __name__ == '__main__':
         small(cloud_layer(name)).save(out / f'cloud-{name}.png')
     for name in moonlit:
         small(cloud_layer(name, 'night')).save(out / f'cloud-{name}-night.png')
+    small(cloud_layer('cumulus', 'rain')).save(out / 'cloud-cumulus-rain.png')
     for name, draw in FALLS.items():
         small(draw()).save(out / f'fall-{name}.png')
     skies |= dict(drizzle=sky_icon('day', 'stratus', 'light_rain'), steady=sky_icon('day', 'nimbostratus', 'rain'), pour=sky_icon('day', 'cumulonimbus', 'heavy_rain'),

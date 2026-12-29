@@ -62,6 +62,8 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal const float SkyHudSmallest = .6f, SkyHudLargest = 1.5f;
     // Unset (NaN) lets the HUD choose: smaller on small screens such as the Steam Deck.
     internal float SkyHudSize = float.NaN;
+    // The new weather's moving shadows on the ground. Overcast days are dull either way.
+    internal bool ShowCloudShadows = true;
     internal void ResetSkyHudPosition() => (SkyHudX, SkyHudY) = (float.NaN, float.NaN);
 
     /// <summary>
@@ -133,6 +135,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         // Existing turbinePower selections controlled direction only.
         TurbineDirection = TurbineSetting("turbinePower", TurbineDirection, TurbineMode.Balanced);
         TurbineSpeed = TurbineSetting("turbineSpeed", TurbineSpeed, TurbineMode.Vanilla);
+        Scribe_Values.Look(ref ShowCloudShadows, "showCloudShadows", true, forceSave: true);
         SkyHudX = OptionalCoordinate(SkyHudX, "skyHudX");
         SkyHudY = OptionalCoordinate(SkyHudY, "skyHudY");
         SkyHudSize = OptionalCoordinate(SkyHudSize, "skyHudSize");
@@ -227,6 +230,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         Diagnostics = false;
         ResetSkyHudPosition();
         SkyHudSize = float.NaN;
+        ShowCloudShadows = true;
     }
 
     /// <summary>Storms, floods and temperature extremes back on. The preset stays as it is.</summary>
@@ -245,6 +249,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         Diagnostics = false;
         ResetSkyHudPosition();
         SkyHudSize = float.NaN;
+        ShowCloudShadows = true;
     }
 
     internal void MarkCustom() => preset = WeatherPreset.Custom;

@@ -73,6 +73,8 @@ internal static class CloudShadows
         float wanted = AtmosphereAuthority.IsYielding(map) ? 0f : 1f;
         shown = map.uniqueID == lastMap ? Mathf.MoveTowards(shown, wanted, step / FadeTicks) : wanted;
         lastMap = map.uniqueID;
+        if (LocalWeatherMod.Settings is { ShowCloudShadows: false })
+            return;
         // Gone by dusk, so nights stay readable.
         float day = shown * Mathf.Clamp01((map.skyManager.CurSkyGlow - .3f) / .3f);
         if (day <= .005f)

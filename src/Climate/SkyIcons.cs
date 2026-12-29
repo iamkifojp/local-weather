@@ -23,7 +23,8 @@ internal static class SkyIcons
     });
 
     /// <summary>The cloud layer, or null for a clear sky.</summary>
-    internal static string? Cloud(CloudType type, bool night) => type switch
+    /// <param name="hidden">Rain or snow hides the sun and moon that are drawn beside cumulus.</param>
+    internal static string? Cloud(CloudType type, bool night, bool hidden = false) => type switch
     {
         CloudType.Cirrus => "cloud-cirrus",
         CloudType.Cirrocumulus => "cloud-cirrocumulus",
@@ -31,7 +32,7 @@ internal static class SkyIcons
         CloudType.Altocumulus => "cloud-altocumulus",
         CloudType.Altostratus => night ? "cloud-altostratus-night" : "cloud-altostratus",
         CloudType.Nimbostratus => "cloud-nimbostratus",
-        CloudType.Cumulus => night ? "cloud-cumulus-night" : "cloud-cumulus",
+        CloudType.Cumulus => hidden ? "cloud-cumulus-rain" : night ? "cloud-cumulus-night" : "cloud-cumulus",
         CloudType.Stratocumulus => "cloud-stratocumulus",
         CloudType.Stratus => "cloud-stratus",
         CloudType.Cumulonimbus => "cloud-cumulonimbus",

@@ -68,6 +68,20 @@ internal static class SkyReadoutChecks
         Assert(rNight.UpperCloud == CloudType.Clear && rNight.IsNight, "night hides upper");
         Assert(rNight.HeadlineKey == "LocalWeather_SkyHead_WindTurnNight" && rNight.WindShifted, "night keeps wind turn");
 
+        // The words match a cloud with gaps, a closed sheet and a small cloud beside the sun or stars.
+        static string Head(in WeatherMoment m) =>
+            SkyReadout.Evaluate(m, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official).HeadlineKey;
+        WeatherMoment heaps = Moment(sign: "grey", low: 0.65f, cover: 0.65f, heaped: 1f), rolls = heaps with { Heaped = 0f }, sheet = rolls with { Low = 0.8f, Cover = 0.8f };
+        Assert(Head(heaps) == "LocalWeather_SkyHead_Mostly" && Head(rolls) == "LocalWeather_SkyHead_Mostly" &&
+            Head(heaps with { Sun = -0.1f }) == "LocalWeather_SkyHead_MostlyNight" && Head(sheet) == "LocalWeather_SkyHead_Grey" &&
+            Head(sheet with { Sun = -0.1f }) == "LocalWeather_SkyHead_GreyNight", "grey sky words");
+        WeatherMoment scrap = Moment(low: 0.1f, cover: 0.1f);
+        Assert(Head(scrap) == "LocalWeather_SkyHead_Few" && Head(scrap with { Sun = -0.1f }) == "LocalWeather_SkyHead_FewNight" &&
+            Head(Moment()) == "LocalWeather_SkyHead_Clear", "small cloud words");
+        // Rain keeps its own cloud and only loses the sun and moon.
+        Assert(SkyIcons.Cloud(CloudType.Cumulus, false, true) == "cloud-cumulus-rain" && SkyIcons.Cloud(CloudType.Cumulus, true, true) == "cloud-cumulus-rain" &&
+            SkyIcons.Cloud(CloudType.Cumulus, false) == "cloud-cumulus" && SkyIcons.Cloud(CloudType.Cumulonimbus, false, true) == "cloud-cumulonimbus", "raining clouds");
+
         // 3. Tapering sync (T3 rain-end lag fix).
         var clear = Moment(sign: "clearing", low: 0.1f);
         var taperRain = SkyReadout.Evaluate(clear, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official, mapRainRate: 0.35f);

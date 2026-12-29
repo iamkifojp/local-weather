@@ -22,11 +22,12 @@ SIGHT = {
 }
 
 CLOUDS = ["cirrus", "cirrocumulus", "cirrostratus", "cirrostratus-night", "altocumulus", "altostratus", "altostratus-night", "nimbostratus",
-          "cumulus", "cumulus-night", "stratocumulus", "stratus", "cumulonimbus"]
+          "cumulus", "cumulus-night", "cumulus-rain", "stratocumulus", "stratus", "cumulonimbus"]
 ROWS = {
     "wind": [[n, m] for n, m in zip(["N", "NE", "E", "SE", "S", "SW", "W", "NW"], ["mark-less_good", None, "mark-more_bad", "mark-extreme_bad"] * 2)] + [["calm"]],
     "sky": [["clear"], ["clear_night"], ["aurora"]] + [["sky", "cloud-" + c] for c in CLOUDS],
-    "falls": [["sky", "fall-" + f, "cloud-nimbostratus"] for f in ("light_rain", "rain", "heavy_rain", "light_snow", "heavy_snow")],
+    "falls": [["sky", "fall-" + f, "cloud-" + c] for c in ("nimbostratus", "cumulus-rain") for f in ("light_rain", "rain", "heavy_rain", "light_snow", "heavy_snow")] +
+             [["sky", "fall-heavy_rain", "cloud-cumulonimbus"], ["sky", "fall-rain", "cloud-cumulus"]],
     "third": [["rain", "mark-less_good"], ["rain"], ["rain", "mark-more_bad"], ["snow", "mark-less_good"], ["snow"], ["snow", "mark-more_bad"], ["no_rain", "mark-locked"],
               ["fog"], ["freezing"], ["temperature"], ["temperature", "mark-more_bad"], ["temperature", "mark-locked"]],
     "warning": [[n] for n in ("typhoon", "tornado", "monsoon", "thunder", "squall", "blizzard", "dust", "dry_lightning", "flood", "drought", "heat_wave",

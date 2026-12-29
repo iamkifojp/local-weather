@@ -61,6 +61,7 @@ internal sealed class WeatherSettingsWindow
                 if (Math.Abs(chosen - size) > .01f)
                     settings.SkyHudSize = chosen;
             }
+            Option("LocalWeather_CloudShadows", ref settings.ShowCloudShadows);
         }
         listing.GapLine();
         Toggle("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
