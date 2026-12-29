@@ -186,3 +186,26 @@ The hot limit matches the Weather tab's hot days. The Moisture and temperature i
 **Size setting, 30 December (owner):** the owner approved the glows and larger grid, and found the HUD a bit big. A slider in the mod settings runs from 60% to 150%. Until the player moves it, the size is automatic: 70% (141 × 51 px) when the interface is 800 px tall or less, such as on a Steam Deck, and 100% (200 × 72 px) otherwise. Resetting display settings makes it automatic again. [sky-hud-size.feature](../../Mod/Pickle/Features/sky-hud-size.feature) passed 1/1 in a window with a 1280 × 800 interface (`pickle-26l3ue6i`), and Release builds are clean. The scenario leaves the test profile at 1280 × 800, so restore its `Prefs.xml` afterwards. Not tried on a real Steam Deck. Moving the slider by hand and keeping the size after a restart are for 5A-3.
 
 **Not tested, for 5A-3:** dragging and right-click with a real mouse, hovering for tooltips, larger UI scales, night, snow, forced weather with the padlock, typhoon and tornado warnings, and the locked state. Full `Climate.Tests` was not run.
+
+## 5A-3 review fixes and verification · 30 December 2026 · Antigravity
+
+- **Scoped fixes in [LiveSkyHud.cs](../../src/UI/LiveSkyHud.cs):**
+  1. `Box.Show` now handles `if (fresh)` *before* `if (face == shown) return;` so map switches, reloads, and toggling `NewWeather` off/on always clear stale fade/glow/pulse timers even when the new face matches the old one.
+  2. `Read` now captures `ClimateAdjustment`'s localized `LabelCap` and displays it in `ThirdTitle` (or `Others` when another title leads) whenever it locks Slot 3, eliminating the unexplained padlock tooltip.
+- **Builds & pure tests:** Release builds of `LocalWeather` and `LocalWeather.Steps` passed (`0` warnings, `0` errors). Full `Climate.Tests` passed **`13,820 passed, 0 failed`**.
+- **Windowed verification (`Mod/Pickle/Features/sky-hud-5a3.feature`):**
+  - Earlier harness-only attempts: `pickle-2gu9kizz` (typhoon scan lacked `source.Covers(h * 2500L)`), `pickle-_xhbf953` (`RainyThunderstorm` left lingering tapering rain before `ClimateAdjustment`).
+  - Final run `pickle-gyppe9mf` (exited `1` at step 6b `UIScale = 1.25f` `WaitUntil(() => UI.screenHeight <= 800)` timeout; `.local/atmosphere/4a/profile/Config/Prefs.xml` remained `1600×900`, `uiScale 1`). All six captured screenshots in `.local/atmosphere/5a/verify-5a3/` were visually inspected at high resolution:
+    - `night.png`: NW light wind, moon behind cumulus on the single-day sky frame, neutral amber thermometer, Learning Helper docked below.
+    - `snow.png`: natural snow hour on tile `314338` (`Outdoors -1C / Gentle snow`), SW light wind, nimbostratus + falling light snow, moisture snowflake icon with green down arrow.
+    - `climate-adjuster.png`: **Fix #2 verified** — amber thermometer with padlock and tooltip `Climate adjustment | Outdoors: 20C`.
+    - `forced-padlock.png`: `RainyThunderstorm` under `GameCondition_ForceWeather` (`Yielding/ForcedWeather`), red warning triangle + padlock, tooltip `Rainy thunderstorm | Outdoors: 20C | Forced weather event`.
+    - `tornado-warning.png`: spawned tornado + `HeatWave` — tornado takes priority in Slot 3 and tooltip reads `Tornado | Outdoors: 20C | Also: Heat wave`.
+    - `locked.png`: `WeatherAccessKind.Locked` shows centered padlock in menu box; Learning Helper stays shifted at `86f`.
+    - `SkyHudSize` `ExposeData()` round-trip passed: `0.85f` persisted, `3.0f` clamped to `1.5f`, `ResetDisplay()` restored `NaN` (automatic) and survived round-trip.
+- **Not yet verified / manual-only:**
+  - `typhoon-warning.png` (tile `314338` has no raining typhoon hour in year 0).
+  - `uiscale-125.png` (step 6b timed out; `1280×800` automatic `70%` scaling was already verified in 5A-2 `pickle-26l3ue6i`).
+  - `weather-tab-compare.png` (not reached because step 6b timed out).
+  - Real-mouse drag, right-click reset, and live hover tooltip feel remain manual-only.
+  - Japanese and Chinese text remain deferred to **6B**.

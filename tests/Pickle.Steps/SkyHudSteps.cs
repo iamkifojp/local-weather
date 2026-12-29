@@ -41,10 +41,13 @@ public static class SkyHudSteps
 
     private static float HelperTop => ((Rect)HelperRect.GetValue(Find.Tutor.learningReadout)!).y;
 
+    private static string Tip(string name) =>
+        ((string)AccessTools.DeclaredMethod(typeof(LiveSkyHud), name).Invoke(null, null)!).Replace("\r", "").Replace("\n", " | ");
+
     private static void Tips(string when)
     {
         foreach (string tip in new[] { "WindTip", "SkyTip", "ThirdTip" })
-            Log.Message($"[5A] {when} {tip}: " + ((string)AccessTools.DeclaredMethod(typeof(LiveSkyHud), tip).Invoke(null, null)!).Replace("\r", "").Replace("\n", " | "));
+            Log.Message($"[5A] {when} {tip}: " + Tip(tip));
     }
 
     private static void Pass(int ticks)
@@ -249,5 +252,299 @@ public static class SkyHudSteps
             Screen.SetResolution(wide, high, false);
         }
         await ctx.WaitFrames(10);
+    }
+
+    private const string Folder5A3 = ".local/atmosphere/5a/verify-5a3";
+
+    private static async Task Shoot5A3(PickleContext ctx, string name)
+    {
+        Directory.CreateDirectory(Folder5A3);
+        string shot = Path.GetFullPath(Path.Combine(Folder5A3, name + ".png"));
+        File.Delete(shot);
+        ScreenCapture.CaptureScreenshot(shot);
+        await ctx.WaitUntil(() => File.Exists(shot) && new FileInfo(shot).Length > 0, 10f);
+    }
+
+    private static void JumpToHour(int targetAbsHour, int settleTicks)
+    {
+        Find.TickManager.DebugSetTicksGame(GenTicks.TicksGame + targetAbsHour * 2500 - GenTicks.TicksAbs);
+        Pass(settleTicks);
+    }
+
+    private static IntVec3 FindOpenCell(Map map)
+    {
+        if (!map.Center.Roofed(map) && !TyphoonTornado.IsMountain(map, map.Center))
+            return map.Center;
+        for (int i = 0; i < 200; i++)
+        {
+            IntVec3 c = CellFinder.RandomNotEdgeCell(15, map);
+            if (!c.Roofed(map) && !TyphoonTornado.IsMountain(map, c))
+                return c;
+        }
+        return map.Center;
+    }
+
+    [Then("the 5A-3 checks pass on the sky panel", TimeoutSeconds = 180)]
+    public static async Task Verify5A3(PickleContext ctx)
+    {
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        settings.ResetSkyHudPosition();
+        settings.SkyHudSize = float.NaN;
+        CameraJumper.TryHideWorld();
+        Find.PlaySettings.showLearningHelper = true;
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+
+        Map map = Find.CurrentMap;
+        ctx.Require(AtmosphereColonies.Controls(map, out WeatherSource? source), "No live weather.");
+        int startHour = GenTicks.TicksAbs / 2500 + 1;
+
+        // 1. Night (dry hour with low sun).
+        int nightHour = Enumerable.Range(startHour + 2, 1440)
+            .FirstOrDefault(h => source!.Covers(h * 2500L) &&
+                                 source.HourAt(h * 2500L).Sun <= SkyReadout.NightSun &&
+                                 source.HourAt(h * 2500L).Falling == FallingKind.None);
+        ctx.Require(nightHour > 0, "No dry night hour found.");
+        JumpToHour(nightHour, 900);
+        await Wait(ctx, 1.0f);
+        Tips("5A3 Night");
+        await Shoot5A3(ctx, "night");
+
+        // 2. Snow (search the loaded year; fall back to forced SnowHard if absent).
+        int snowHour = Enumerable.Range(startHour + 2, 1440)
+            .FirstOrDefault(h => source!.Covers(h * 2500L) &&
+                                 source.HourAt(h * 2500L).Falling == FallingKind.Snow);
+        if (snowHour > 0)
+        {
+            JumpToHour(snowHour, 900);
+            await Wait(ctx, 1.0f);
+            Tips("5A3 Snow");
+            ctx.Assert(LiveSkyHud.Falls is SkyPrecipVisual.LightSnow or SkyPrecipVisual.HeavySnow,
+                $"Expected snow on panel at hour {snowHour}, got {LiveSkyHud.Falls}.");
+            await Shoot5A3(ctx, "snow");
+        }
+        else
+        {
+            Log.Message("[5A3] No natural snow hour on tile 314338 in year 0; checking via forced SnowHard.");
+            WeatherDef snowDef = DefDatabase<WeatherDef>.GetNamed("SnowHard");
+            GameConditionDef snowForceDef = new() { defName = "LocalWeather5A3_Snow", label = "forced snow", displayOnUI = false };
+            GameCondition_ForceWeather snowForce = new() { def = snowForceDef, weather = snowDef, Permanent = true };
+            map.gameConditionManager.RegisterCondition(snowForce);
+            try
+            {
+                Pass(900);
+                await Wait(ctx, 1.0f);
+                Tips("5A3 Snow (forced)");
+                ctx.Assert(LiveSkyHud.Falls is SkyPrecipVisual.LightSnow or SkyPrecipVisual.HeavySnow,
+                    $"Expected snow on panel under forced SnowHard, got {LiveSkyHud.Falls}.");
+                await Shoot5A3(ctx, "snow");
+            }
+            finally
+            {
+                snowForce.End();
+                Pass(1);
+            }
+        }
+
+        // Return to a dry hour for forced weather, ClimateAdjustment, and tornado checks.
+        int dryHour = Enumerable.Range(startHour + 2, 1440)
+            .FirstOrDefault(h => source!.Covers(h * 2500L) &&
+                                 source.HourAt(h * 2500L).Falling == FallingKind.None &&
+                                 !source.HourAt(h * 2500L).InTyphoon &&
+                                 source.HourAt(h * 2500L).Sign != "mist" &&
+                                 source.HourAt(h * 2500L).Sun > SkyReadout.NightSun);
+        ctx.Require(dryHour > 0, "No dry day hour found.");
+        JumpToHour(dryHour, 900);
+        await Wait(ctx, 1.0f);
+
+        // 3a. ClimateAdjustment padlock explanation (Fix #2) — run before forced thunderstorm so map starts dry.
+        GameConditionDef? adjusterDef = DefDatabase<GameConditionDef>.GetNamedSilentFail("ClimateAdjustment");
+        if (adjusterDef != null)
+        {
+            GameCondition adjuster = GameConditionMaker.MakeCondition(adjusterDef, 60000);
+            map.gameConditionManager.RegisterCondition(adjuster);
+            try
+            {
+                Pass(1);
+                await Wait(ctx, 1.0f);
+                Tips("5A3 ClimateAdjustment");
+                string adjusterLabel = adjuster.LabelCap.ToString();
+                string thirdAdjuster = Tip("ThirdTip");
+                ctx.Assert(thirdAdjuster.Contains(adjusterLabel),
+                    $"ClimateAdjustment tooltip missing label '{adjusterLabel}': {thirdAdjuster}");
+                await Shoot5A3(ctx, "climate-adjuster");
+            }
+            finally
+            {
+                adjuster.End();
+                Pass(1);
+            }
+        }
+        else
+        {
+            Log.Message("[5A3] ClimateAdjustment def not loaded in this profile; skipped.");
+        }
+
+        // 3b. Forced weather with padlock.
+        GameConditionDef forceDef = new() { defName = "LocalWeather5A3_Forced", label = "forced thunderstorm", displayOnUI = false };
+        GameCondition_ForceWeather forced = new() { def = forceDef, weather = DefDatabase<WeatherDef>.GetNamed("RainyThunderstorm"), Permanent = true };
+        map.gameConditionManager.RegisterCondition(forced);
+        try
+        {
+            Pass(900);
+            await Wait(ctx, 1.0f);
+            Tips("5A3 Forced");
+            AuthoritySnapshot auth = AtmosphereAuthority.Read(map);
+            ctx.Assert(auth.Mode == AuthorityMode.Yielding && auth.Reason == AuthorityReason.ForcedWeather,
+                $"Expected Yielding/ForcedWeather, got {auth.Mode}/{auth.Reason}.");
+            string thirdForced = Tip("ThirdTip");
+            ctx.Assert(thirdForced.Contains("Forced weather event"),
+                $"Forced weather tooltip missing reason: {thirdForced}");
+            await Shoot5A3(ctx, "forced-padlock");
+        }
+        finally
+        {
+            forced.End();
+            map.weatherManager.TransitionTo(WeatherDefOf.Clear);
+            map.weatherManager.curWeatherAge = (int)WeatherManager.TransitionTicks;
+            Pass(1);
+        }
+
+        // 4a. Tornado + HeatWave multi-warning priority.
+        GameCondition wave = GameConditionMaker.MakeCondition(GameConditionDefOf.HeatWave, 60000);
+        map.gameConditionManager.RegisterCondition(wave);
+        Tornado? tornado = null;
+        try
+        {
+            IntVec3 cell = FindOpenCell(map);
+            tornado = TyphoonTornado.TrySpawnAt(map, cell, TornadoKind.Typhoon, 2, 90f, 3000);
+            ctx.Require(tornado != null, "Failed to spawn test tornado.");
+            Pass(1);
+            await Wait(ctx, 1.0f);
+            Tips("5A3 Tornado+HeatWave");
+            string thirdTornado = Tip("ThirdTip");
+            string tornadoLabel = TyphoonTornado.Def!.LabelCap.ToString();
+            string waveLabel = wave.LabelCap.ToString();
+            ctx.Assert(thirdTornado.Contains(tornadoLabel) && thirdTornado.Contains("Also:") && thirdTornado.Contains(waveLabel),
+                $"Expected tornado priority with 'Also: {waveLabel}', got: {thirdTornado}");
+            await Shoot5A3(ctx, "tornado-warning");
+        }
+        finally
+        {
+            if (tornado != null && !tornado.Destroyed)
+                tornado.Destroy();
+            wave.End();
+            Pass(1);
+        }
+
+        // 4b. Typhoon warning (only if Beijing twin experiences a raining typhoon hour in the loaded year).
+        int tyHour = Enumerable.Range(startHour, 1440)
+            .FirstOrDefault(h => source!.Covers(h * 2500L) && source.HourAt(h * 2500L).InTyphoon &&
+                                 source.HourAt(h * 2500L).Falling == FallingKind.Rain);
+        if (tyHour > 0)
+        {
+            JumpToHour(tyHour, 5);
+            await Wait(ctx, 1.0f);
+            Tips("5A3 Typhoon");
+            string thirdTy = Tip("ThirdTip");
+            ctx.Assert(thirdTy.Contains("Typhoon"), $"Expected Typhoon tooltip, got: {thirdTy}");
+            await Shoot5A3(ctx, "typhoon-warning");
+        }
+        else
+        {
+            Log.Message("[5A3] No natural typhoon hour on tile 314338 in year 0; skipped typhoon-warning.png.");
+        }
+
+        // 5. WeatherAccessKind.Locked.
+        try
+        {
+            WeatherInformation.Rule = _ => WeatherAccess.Locked("Needs a weather station");
+            await Wait(ctx, 0.5f);
+            float lockedTop = HelperTop;
+            ctx.Assert(Mathf.Approximately(lockedTop, 86f),
+                $"Under Locked access, Learning Helper starts at {lockedTop}, not 86.");
+            await Shoot5A3(ctx, "locked");
+        }
+        finally
+        {
+            WeatherInformation.Rule = null;
+        }
+        await ctx.WaitFrames(5);
+
+        // 6a. SkyHudSize persistence round-trip, clamping, and ResetDisplay.
+        Directory.CreateDirectory(Folder5A3);
+        string rtPath = Path.GetFullPath(Path.Combine(Folder5A3, "settings-roundtrip.xml"));
+        var saved = new LocalWeatherSettings { SkyHudSize = 0.85f };
+        Scribe.saver.InitSaving(rtPath, "ModSettings");
+        saved.ExposeData();
+        Scribe.saver.FinalizeSaving();
+        var loaded = new LocalWeatherSettings();
+        Scribe.loader.InitLoading(rtPath);
+        loaded.ExposeData();
+        Scribe.loader.FinalizeLoading();
+        ctx.Assert(Mathf.Approximately(loaded.SkyHudSize, 0.85f), $"Expected SkyHudSize 0.85, got {loaded.SkyHudSize}.");
+
+        var overMax = new LocalWeatherSettings { SkyHudSize = 3.0f };
+        Scribe.saver.InitSaving(rtPath, "ModSettings");
+        overMax.ExposeData();
+        Scribe.saver.FinalizeSaving();
+        var clamped = new LocalWeatherSettings();
+        Scribe.loader.InitLoading(rtPath);
+        clamped.ExposeData();
+        Scribe.loader.FinalizeLoading();
+        ctx.Assert(Mathf.Approximately(clamped.SkyHudSize, 1.5f), $"Expected clamped SkyHudSize 1.5, got {clamped.SkyHudSize}.");
+
+        loaded.ResetDisplay();
+        ctx.Assert(!float.IsFinite(loaded.SkyHudSize), $"ResetDisplay did not restore automatic NaN size: {loaded.SkyHudSize}.");
+        Scribe.saver.InitSaving(rtPath, "ModSettings");
+        loaded.ExposeData();
+        Scribe.saver.FinalizeSaving();
+        var autoLoaded = new LocalWeatherSettings();
+        Scribe.loader.InitLoading(rtPath);
+        autoLoaded.ExposeData();
+        Scribe.loader.FinalizeLoading();
+        ctx.Assert(!float.IsFinite(autoLoaded.SkyHudSize), $"Automatic NaN size did not survive round-trip: {autoLoaded.SkyHudSize}.");
+
+        // 6b. UIScale = 1.25f (UI height drops below 800, automatic size drops to 0.7).
+        float oldScale = Prefs.UIScale;
+        MethodInfo? applyUiScale = AccessTools.DeclaredMethod(typeof(UI), "ApplyUIScale");
+        try
+        {
+            Prefs.UIScale = 1.25f;
+            applyUiScale?.Invoke(null, null);
+            await ctx.WaitUntil(() => UI.screenHeight <= 800, 10f);
+            await Wait(ctx, 0.5f);
+            float scaleSize = LiveSkyHud.Size;
+            float scaleTop = HelperTop;
+            Log.Message($"[5A3] UIScale=1.25f -> UI={UI.screenWidth}x{UI.screenHeight}, Size={scaleSize}, HelperTop={scaleTop}");
+            ctx.Assert(Mathf.Approximately(scaleSize, 0.7f), $"Expected automatic size 0.7 at UI height {UI.screenHeight}, got {scaleSize}.");
+            ctx.Assert(scaleTop > 50f && scaleTop < 75f, $"Unexpected HelperTop {scaleTop} at UIScale 1.25.");
+            await Shoot5A3(ctx, "uiscale-125");
+        }
+        finally
+        {
+            Prefs.UIScale = oldScale;
+            applyUiScale?.Invoke(null, null);
+        }
+        await ctx.WaitUntil(() => Mathf.Approximately(Prefs.UIScale, oldScale) && UI.screenHeight > 800, 10f);
+        await ctx.WaitFrames(5);
+
+        // 7. Weather tab two-site comparison.
+        PlanetTile colonyTile = map.Tile;
+        CameraJumper.TryShowWorld();
+        await ctx.WaitFrames(3);
+        Find.WorldSelector.ClearSelection();
+        Find.WorldSelector.SelectedTile = colonyTile;
+        Find.WorldInterface.inspectPane.OpenTabType = typeof(WeatherTab);
+        await ctx.WaitFrames(5);
+        WeatherTab? tab = Find.WorldInterface.inspectPane.CurTabs?.OfType<WeatherTab>().FirstOrDefault();
+        ctx.Require(tab != null, "Could not find WeatherTab instance.");
+        AccessTools.DeclaredMethod(typeof(WeatherTab), "TogglePin").Invoke(tab, null);
+        Find.WorldSelector.SelectedTile = new PlanetTile(StormyCoast);
+        Find.WorldInterface.inspectPane.OpenTabType = typeof(WeatherTab);
+        await Wait(ctx, 3.0f);
+        await Shoot5A3(ctx, "weather-tab-compare");
+        AccessTools.DeclaredMethod(typeof(WeatherTab), "TogglePin").Invoke(tab, null);
+        CameraJumper.TryHideWorld();
+        await ctx.WaitFrames(3);
     }
 }

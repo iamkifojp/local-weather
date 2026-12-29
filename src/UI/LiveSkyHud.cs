@@ -48,18 +48,19 @@ internal static class LiveSkyHud
 
         internal void Show(Face face, bool warning, bool fresh)
         {
+            if (fresh)
+            {
+                (changed, warned, lit) = (float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
+                shown = face;
+                return;
+            }
             if (face == shown)
                 return;
             float now = Now;
-            if (fresh)
-                (changed, warned, lit) = (float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
-            else
-            {
-                (before, changed) = (shown, now);
-                // An arrow or padlock alone only fades. The sky keeps its frame, so there a new cloud or rain is the new icon.
-                if (face.Back != shown.Back || face.Back == "sky")
-                    (lit, warned) = (now, warning ? now : float.NegativeInfinity);
-            }
+            (before, changed) = (shown, now);
+            // An arrow or padlock alone only fades. The sky keeps its frame, so there a new cloud or rain is the new icon.
+            if (face.Back != shown.Back || face.Back == "sky")
+                (lit, warned) = (now, warning ? now : float.NegativeInfinity);
             shown = face;
         }
 
@@ -324,7 +325,7 @@ internal static class LiveSkyHud
             Warn("tornado", tornado.LabelCap);
         if (ThingDefOf.SeasonalFlood != null && RiverFlood.IsActive(map))
             Warn("flood", ThingDefOf.SeasonalFlood.LabelCap);
-        bool adjusted = false;
+        string? adjusted = null;
         conditions.Clear();
         try
         {
@@ -335,7 +336,8 @@ internal static class LiveSkyHud
                     continue;
                 string name = condition.def.defName;
                 state.Aurora |= name == "Aurora";
-                adjusted |= name == "ClimateAdjustment";
+                if (name == "ClimateAdjustment")
+                    adjusted = condition.LabelCap;
                 Warn(SkyIcons.Condition(name), condition.LabelCap);
             }
         }
@@ -352,10 +354,13 @@ internal static class LiveSkyHud
             return;
         }
         SkyIcon third = SkyIcons.Everyday(state.Falls, held, fog, map.mapTemperature.OutdoorTemp);
-        state.Locked |= adjusted && (third.Name is "temperature" or "freezing");
+        bool tempAdjusted = adjusted != null && third.Name is "temperature" or "freezing";
+        state.Locked |= tempAdjusted;
         state.ThirdTitle = yielding ? current.LabelCap
             : held || state.Falls != SkyPrecipVisual.None || fog ? sky.HeadlineKey.Translate()
-            : "";
+            : tempAdjusted ? adjusted! : "";
+        if (tempAdjusted && state.ThirdTitle != adjusted && !state.Others.Contains(adjusted!))
+            state.Others.Add(adjusted!);
         thirdBox.Show(new(third.Name, WeatherIcons.MarkName(third.Mark), state.Locked ? "mark-locked" : null), false, fresh);
     }
 

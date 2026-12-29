@@ -2772,3 +2772,9 @@ For the final version. The trial build stays as it is for T3.
 - Release builds clean, `sky-readout` passed, `sky-hud.feature` 1/1 windowed. Full suite not run.
 - Owner approved the result after larger Weather tab icons, HUD glows and a HUD size slider with a smaller Steam Deck default were added.
 - **Next (5A-3 · Antigravity):** review this diff, then check the untested items listed in the results. Japanese and Chinese text stays in 6B. Local `main`, unpushed.
+
+**5A-3 fixes & partial run complete / owner review on tooltip depth & remaining checks / 30 December 2026 / Antigravity**
+- Fixed both 5A-2 review bugs in `src/UI/LiveSkyHud.cs` (`Box.Show` fresh timer reset before equality check; `ClimateAdjustment` padlock tooltip label) ([details](docs/atmosphere/5a-hud.md#5a-3-review-fixes-and-verification--30-december-2026--antigravity)).
+- Release builds clean (`0` warnings/errors); full `Climate.Tests` `13,820 passed, 0 failed`. Windowed `sky-hud-5a3.feature` (`pickle-gyppe9mf`) verified and captured `night`, natural `snow` (`-1C`), `climate-adjuster` (Fix #2), `forced-padlock`, `tornado-warning` (`Also: Heat wave`), `locked`, and `SkyHudSize` save/load/clamp/reset.
+- Open (stopped without extra unapproved runs): `pickle-gyppe9mf` timed out on `UIScale = 1.25f` (`UI.screenHeight <= 800`), so `uiscale-125.png` and `weather-tab-compare.png` were not captured; tile `314338` has no year-0 raining typhoon; real-mouse drag/right-click & live hover remain manual-only.
+- **Next:** owner decides whether to wrap 5A with these open items noted and confirms 1.2 tooltip depth vs Weather Tech before **5B**. Local `main`, unpushed.
