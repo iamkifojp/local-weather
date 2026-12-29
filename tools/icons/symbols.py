@@ -449,7 +449,7 @@ HAZARDS = dict(
 
 # Lit top, shaded foot, dark top, dark foot. Night changes only the sun into a moon.
 TINT = ((240, 244, 247), (186, 200, 211), (142, 152, 164), (102, 112, 126))
-RIPPLE, HALO = (92, 142, 190), (240, 152, 66)
+RIPPLE, HALO, RAIN = (92, 142, 190), (240, 152, 66), (196, 204, 211)
 
 
 def mass(out, circles, bars, top, foot, split):
@@ -519,13 +519,13 @@ def cirrocumulus(out, kind, top, foot, dark, under):
 def cirrostratus(out, kind, top, foot, dark, under):
     """Wide sheets of thin cloud, with a small sun or moon and its halo off to one side."""
     sheets = [([(x0 + (x1 - x0) * i / 40, y - (x0 + (x1 - x0) * i / 40 - 64) * .1 + 3.2 * math.sin(math.pi * 2 * i / 40 + turn)) for i in range(41)], (2, 8, 11, 8, 2), colour)
-              for x0, x1, y, turn, colour in ((26, 112, 34, .5, foot), (12, 104, 50, .2, top), (24, 116, 66, .6, foot), (12, 98, 82, .3, top))]
+              for x0, x1, y, turn, colour in ((14, 106, 41, .2, top), (24, 116, 61, .6, foot), (12, 100, 81, .3, top))]
     ribbons(out, *sheets)
     x, y = 86, 41
     ring = circle(16.5, x, y)
     paint(out, stroke(ring + ring[:2], 4.5 + 2 * INK), BLACK)
     paint(out, stroke(ring + ring[:2], 4.5), HALO)
-    return lamp(out, kind, x, y, 7.5, False)
+    return lamp(out, kind, x, y, 5, False)
 
 
 def altocumulus(out, kind, top, foot, dark, under):
@@ -571,7 +571,7 @@ CLOUDS = (cirrus, cirrocumulus, cirrostratus, altocumulus, altostratus, nimbostr
 
 
 def streaks(out, places):
-    lines(out, 6, *(([(x + 3, y), (x - 4, y + 14)], WATER) for x, y in places))
+    lines(out, 6, *(([(x + 3, y), (x - 4, y + 14)], RAIN) for x, y in places))
     return out
 
 
