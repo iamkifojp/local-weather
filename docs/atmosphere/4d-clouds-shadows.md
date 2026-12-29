@@ -1,6 +1,8 @@
 # 4D · Clouds, shadows and wind-blown rain
 
-Plan written 29 December 2026 by Claude Code. **Approved by the owner on 29 December 2026**, with clouds on the world map moved to 5D and blowing dust left out.
+Plan written 29 December 2026 by Claude Code. **Approved by the owner on 29 December 2026**, with clouds on the world map moved to 5D and blowing dust left out. Dust storms came back in 4D-3b.
+
+**Closed by the owner on 29 December 2026.** All steps are built and checked, and the owner approved the looks. Handoff to 4E in the [plan](../../IMPLEMENTATION_PLAN.md).
 
 ## Goal
 
@@ -185,7 +187,7 @@ Testing stays within the project limits: `Climate.Tests` and the two launches ab
 
 ## 4D-1 results · 29 December 2026
 
-**Waiting for the owner to approve the look.** The shadows only draw with a test sky, so players see no change yet.
+**Approved by the owner.** In this step the shadows only drew with a test sky.
 
 - **Looks:** clear, patches, patterned, dull and storm are easy to tell apart. Hazy is subtle, mainly paler light with weaker object shadows.
 - **Rooms and rock:** a roofed room gets no moving shadow and an open one does. At rock the shadow ends along the visible rock face, which looks natural.
@@ -259,7 +261,7 @@ Not tested in the game: a typhoon's sky and wind direction (checked by calculati
 
 ## 4D-3 results · 29 December 2026
 
-Rain and snow now slant with the wind on the ground at the colony on screen (`LocalMs`, `LocalFrom`). Awaiting the owner's view of the look.
+Rain and snow now slant with the wind on the ground at the colony on screen (`LocalMs`, `LocalFrom`). Approved with the whole of 4D.
 
 - **How.** The whole sheet is turned, so the streaks and their movement agree. Only the game's normal rain, light snow and heavy snow are touched, which are the only ones the new weather uses.
 - **Amount.** Rain leans at most 35 degrees, rising to 50 as the wind goes from 12 to 20 m/s. Snow leans at most 60. A north wind speeds the fall down the screen and a south wind slows it. Changes are at most 1 degree a frame.
@@ -282,7 +284,7 @@ The game moves its rain at 14 degrees, but the streaks in its picture lean 9.5. 
 
 ## 4D-3b results · 1.1's storm looks · 29 December 2026
 
-The owner asked whether 1.1's rain, thunderstorm, dust, dry lightning and snow looks are used here. **None were.** The new weather only asked for clear, rain, light snow or heavy snow, and it switched 1.1's looks off. No later step had thunder in it. All of them are now connected. Awaiting the owner's view.
+The owner asked whether 1.1's rain, thunderstorm, dust, dry lightning and snow looks are used here. **None were.** The new weather only asked for clear, rain, light snow or heavy snow, and it switched 1.1's looks off. No later step had thunder in it. All of them are now connected. Approved with the whole of 4D.
 
 One rule, [`StormLooks`](../../src/Climate/StormLooks.cs), picks both the game's weather and the look. The amount and hours of rain and snow are unchanged. Hours a year are for the ten saved places (a year has 1,440 hours).
 
@@ -332,7 +334,7 @@ One rule, [`StormLooks`](../../src/Climate/StormLooks.cs), picks both the game's
 
 ## 4D-4 results · 29 December 2026
 
-`cloud-final.feature`, `pickle-u0vp08bj`: 1/1 passed, windowed, 0 logged errors. A tropical colony, the stormy coast and the Beijing twin in one game. Awaiting the owner's look at the clips.
+`cloud-final.feature`, `pickle-u0vp08bj`: 1/1 passed, windowed, 0 logged errors. A tropical colony, the stormy coast and the Beijing twin in one game. Approved by the owner.
 
 - **Whole storms.** One opens as a drizzle (mm: 1.0, 1.9, 2.4, 2.7, 2.8, 2.9, 6.1, then thunder up to 15.4) and stops at 6.2. One opens as normal rain (3.9, 6.5, 8.3, thunder up to 10.6) and thins out at 1.8. In 25 ticks the looks change by at most 3% of a rain layer, .7% of the rain and .5% of the tint.
 - **How rain begins and ends is left to the model.** The owner does not want every rain to open or close with a drizzle. Of 125 spells with thunder in three years at ten places, 1 in 100 opens at full strength and 37 have drizzle and normal rain on both sides. No code was changed for this.

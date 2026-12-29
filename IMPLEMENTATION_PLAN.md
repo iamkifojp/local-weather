@@ -2650,3 +2650,10 @@ For the final version. The trial build stays as it is for T3.
 - `pickle-u0vp08bj` passed 1/1: whole storms, sunshower, front, night, two raining colonies, forced weather, reload, switching off. [Results](docs/atmosphere/4d-clouds-shadows.md#4d-4-results--29-december-2026).
 - Owner decision: rain need not open or close with a drizzle. The model's own variety stays.
 - **Next:** the owner's look closes 4D. Then the Phase Gate for the next stage. Local `main`, unpushed.
+
+**4D closed / 4E next / 29 December 2026 / Claude Code**
+- The owner approved the storms and skies and closed 4D ([record](docs/atmosphere/4d-clouds-shadows.md)). Phase check of 4A to 4D: nothing open. Status only: accepted 4A speed and memory misses, memory on watch (98.6 to 112.6 MiB, 100.0 in the last run), the single 674 ms tick to look for in 4E's long sessions, and the earlier deferrals.
+- **For 4E (Antigravity), a visual and readability review.** Not seen in 4D: shadows fading at dusk, squalls, the extreme desert's orange sandstorm, looks at high game speed, and other visual mods. Also judge whether colonists stay easy to see in typhoons and thunderstorms, and whether constant shadow movement tires the eye.
+- **To run the looks:** link `Mod/` into `RimWorld.app/Mods` first, then `storm-looks.feature`, `rain-levels.feature` or `cloud-final.feature`. Clips go to `.local/atmosphere/4d/looks/`. Judge the picture itself: rain once vanished while every setting was right.
+- **For 4F:** lightning fires, storm wind on turbines, storm dimming on crops and solar panels, and heavy snow from 2 mm/h.
+- **Next:** 4E writes a short plan and waits for the owner's approval. Local `main`, unpushed.
