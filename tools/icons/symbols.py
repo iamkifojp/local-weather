@@ -13,7 +13,7 @@ from frames import BACK, BIG, BLACK, RIM, SIZE, SS, arc, canvas, circle, edge, f
 
 INK = 3.6
 PALE, SHADE = (236, 241, 244), (188, 201, 210)
-AMBER, RED, COOL, STEEL = (244, 184, 72), (226, 78, 66), (112, 200, 232), (176, 184, 192)
+AMBER, STEEL = (244, 184, 72), (176, 184, 192)
 ORANGE, ICE = (222, 124, 62), (206, 236, 248)
 
 
@@ -108,30 +108,28 @@ WIND = {name: (lambda i=i: blowing(i)) for i, name in enumerate(('N', 'NE', 'E',
 WIND |= dict(calm=calm, breeze=lambda: gust(canvas(), 1.12, 0, -1), summer_wind=lambda: season(small_sun), winter_wind=lambda: season(small_flake))
 
 
-# Corner marks, bottom right
+# Corner marks: chunky, muted block arrows bottom right, after Biotech's, and the padlock top right so both can show.
+# Biotech's red and green say bad and good. Weather is neither, so ours are amber for more and blue for less.
+STRONG, EXTREME, LESS, BRASS = (206, 148, 58), (168, 62, 54), (132, 182, 204), (202, 158, 74)
 
-def more(colour=AMBER):
+
+def block(colour, up=True):
+    points = [(98, 79), (124, 102), (110, 102), (110, 121), (86, 121), (86, 102), (72, 102)]
     out = canvas()
-    shapes(out, ([(103, 81), (123, 116), (83, 116)], colour))
-    return out
-
-
-def less():
-    out = canvas()
-    shapes(out, ([(83, 85), (123, 85), (103, 120)], COOL))
+    shapes(out, (points if up else [(x, 200 - y) for x, y in points], colour))
     return out
 
 
 def locked():
     out = canvas()
-    lines(out, 6, ([(94, 100), (94, 91)] + arc(103, 91, 9, 180, 360, 30) + [(112, 100)], STEEL))
-    shapes(out, ([(86, 98), (120, 98), (120, 121), (86, 121)], AMBER))
-    paint(out, filled(circle(3.6, 103, 107)), BLACK)
-    paint(out, filled([(101.2, 107), (104.8, 107), (104.8, 115), (101.2, 115)]), BLACK)
+    lines(out, 6, ([(94, 26), (94, 17)] + arc(103, 17, 9, 180, 360, 30) + [(112, 26)], STEEL))
+    shapes(out, ([(86, 24), (120, 24), (120, 47), (86, 47)], BRASS))
+    paint(out, filled(circle(3.6, 103, 33)), BLACK)
+    paint(out, filled([(101.2, 33), (104.8, 33), (104.8, 41), (101.2, 41)]), BLACK)
     return out
 
 
-MARKS = dict(more=more, more_extreme=lambda: more(RED), less=less, locked=locked)
+MARKS = dict(more=lambda: block(STRONG), more_extreme=lambda: block(EXTREME), less=lambda: block(LESS, False), locked=locked)
 FAMILIES = dict(wind=(wind, WIND))
 
 
@@ -178,7 +176,7 @@ def preview(icons, marks):
 
 
 def marks_preview(icons, marks):
-    """Each mark alone, then on every frame that can carry one. The sky never does."""
+    """Each mark alone, then on the frames that carry it. The sky has none, and warnings only the padlock."""
     bases = [icons['W'], *(small(f()) for f in (moisture, light, hazard))]
     page = Image.new('RGB', (1180, 600), (104, 98, 82))
     draw, font = ImageDraw.Draw(page), ImageFont.load_default(16)
@@ -191,8 +189,13 @@ def marks_preview(icons, marks):
         x = 14 + col * 290
         draw.text((x, 8), label, font=font, fill='white')
         draw.rectangle((x, 30, x + 277, 590), fill=BACK, outline=RIM)
-        cell(mark.crop((74, 74, 128, 128)), 108, x + 85, 38)
+        box = mark.getbbox()
+        side = max(box[2] - box[0], box[3] - box[1])
+        cell(mark.crop((box[0], box[1], box[0] + side, box[1] + side)), 108, x + 85, 38)
         for row, base in enumerate(bases):
+            if row == 3 and col < 3:
+                # No strength on a warning: show the padlock and an arrow together on the frames that can have both.
+                base = Image.alpha_composite(bases[min(col, 1)], marks['locked'])
             both, y = Image.alpha_composite(base, mark), 158 + row * 108
             cell(both, 100, x + 10, y)
             cell(both, 56, x + 126, y + 22)
