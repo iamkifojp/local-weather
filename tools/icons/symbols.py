@@ -231,6 +231,7 @@ LIGHT = dict(
 
 
 CLEAR_DAY = dict(clear=lambda: sunny(canvas(), 64, 52))
+CLEAR_DUSK = dict(clear_dusk=lambda: sunny(canvas(), 64, 66))
 CLEAR_NIGHT = dict(clear_night=lambda: star(crescent(canvas(), 60, 55, 25), 86, 36, 11), aurora=lambda: aurora(canvas()))
 
 
@@ -612,7 +613,7 @@ def locked():
 
 MARKS = dict(more_bad=lambda: block(BAD), extreme_bad=lambda: double(BAD), less_good=lambda: block(GOOD, False),
              more_good=lambda: block(GOOD), less_bad=lambda: block(BAD, False), locked=locked)
-FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT), moisture=(moisture, MOISTURE), hazards=(hazard, HAZARDS), clear=(sky, CLEAR_DAY),
+FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT), moisture=(moisture, MOISTURE), hazards=(hazard, HAZARDS), clear=(sky, CLEAR_DAY), clear_dusk=(lambda: sky('sky_dusk'), CLEAR_DUSK),
                 clear_night=(lambda: sky('sky_night'), CLEAR_NIGHT))
 
 
@@ -743,5 +744,7 @@ if __name__ == '__main__':
         skies[name] = sky_icon(*how)
     every = [c.__name__ for c in CLOUDS]
     rows = [(f'{label}: ' + ', '.join(half), [f'{kind}-{n}' for n in half]) for label, kind in (('Day', 'sky'), ('Dusk', 'sky_dusk'), ('Night', 'sky_night')) for half in (every[:5], every[5:])]
-    family_preview(skies, rows + [('Light rain, rain, heavy rain, light snow, heavy snow at night', ['drizzle', 'steady', 'pour', 'flurry', 'snowfall'])]).save(out / 'preview-sky.png')
+    skies |= {n: icons[n] for n in ('clear', 'clear_dusk', 'clear_night', 'aurora')}
+    family_preview(skies, rows + [('Clear day, dusk and night, aurora', ['clear', 'clear_dusk', 'clear_night', 'aurora']),
+                                  ('Light rain, rain, heavy rain, light snow, heavy snow at night', ['drizzle', 'steady', 'pour', 'flurry', 'snowfall'])]).save(out / 'preview-sky.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')
