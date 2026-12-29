@@ -23,14 +23,16 @@ internal static class TurbineChecks
         foreach (float reversal in new[] { 0f, 180f, -180f })
         {
             float from = angle + reversal + (eastWest ? 90f : 0f);
-            Near(TurbinePower.Output(TurbineMode.Vanilla, .8f, 11f, from, eastWest), .8f);
-            Near(TurbinePower.Output(TurbineMode.Balanced, 2f, 11f, from, eastWest), 1.5f * balanced);
-            Near(TurbinePower.Output(TurbineMode.Realistic, .2f, 11f, from, eastWest), 1.5f * realistic);
+            foreach (float wind in new[] { .04f, .2f, .8f, 1.5f, 2f })
+            {
+                float capped = Math.Min(wind, 1.5f);
+                Near(TurbinePower.Output(TurbineMode.Vanilla, wind, from, eastWest), capped);
+                Near(TurbinePower.Output(TurbineMode.Balanced, wind, from, eastWest), capped * balanced);
+                Near(TurbinePower.Output(TurbineMode.Realistic, wind, from, eastWest), capped * realistic);
+            }
         }
         Near(TurbinePower.NativeWind(.55f, 1.5f, 0f), .825f);
         Near(TurbinePower.NativeWind(.04f, 1.5f, 1.25f), 1.25f);
         Near(TurbinePower.NativeWind(1.02f, 1.5f, 1.25f), 2.125f);
-        foreach (var (speed, output) in new[] { (3f, 0f), (6f, 1.5f * 189f / 1304f), (17f, 1.5f), (18f, 0f) })
-            Near(TurbinePower.Output(TurbineMode.Realistic, 2f, speed, 0f, false), output);
     }
 }

@@ -33,13 +33,10 @@ internal sealed class TurbineWindInput
 
         var mode = LocalWeatherMod.Settings.Turbines;
         var map = parent.Map;
-        if (mode == TurbineMode.Vanilla)
-            return WithSources(map, TurbinePower.NativeWind(input.noise, input.factor, Math.Max(input.offset, input.Minimum(map))));
-
-        var now = source.At(GenTicks.TicksAbs);
-        float output = TurbinePower.Output(mode, wind, now.LocalMs, now.LocalFrom, parent.Rotation.IsHorizontal);
-        // Local speed already contains storm winds. Keep independent condition and artificial wind sources.
-        return mode == TurbineMode.Realistic ? WithSources(map, Math.Max(output, input.Minimum(map))) : output;
+        float minimum = Math.Max(input.offset, input.Minimum(map));
+        float native = WithSources(map, TurbinePower.NativeWind(input.noise, input.factor, minimum));
+        float from = mode == TurbineMode.Vanilla ? float.NaN : source.At(GenTicks.TicksAbs).LocalFrom;
+        return TurbinePower.Output(mode, native, from, parent.Rotation.IsHorizontal);
     }
 
     private float Minimum(Map map)

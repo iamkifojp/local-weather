@@ -251,8 +251,8 @@
   <LocalWeather_TurbineBalanced>バランス</LocalWeather_TurbineBalanced>
   <LocalWeather_TurbineRealistic>リアル</LocalWeather_TurbineRealistic>
   <LocalWeather_TurbineVanillaTip>RimWorld標準の風と天候を使用します。風車の向きは発電量に影響しません。</LocalWeather_TurbineVanillaTip>
-  <LocalWeather_TurbineBalancedTip>局地風と突風を使用します。正面または背面から45°以内なら発電量は低下せず、真横からでも半分を維持します。</LocalWeather_TurbineBalancedTip>
-  <LocalWeather_TurbineRealisticTip>風が弱いと何日も発電できないことがあります。局地風が秒速3mを超えると発電を始め、秒速11mで最大出力に達し、秒速18mで停止します。前後45°以内なら出力は低下せず、真横からの風では発電しません。</LocalWeather_TurbineRealisticTip>
+  <LocalWeather_TurbineBalancedTip>標準の風速を使用します。正面または背面から45°以内なら発電量は低下せず、真横からの風では半分になります。</LocalWeather_TurbineBalancedTip>
+  <LocalWeather_TurbineRealisticTip>標準の風速を使用します。正面または背面から45°以内なら発電量は低下しません。45°を超えると急激に低下し、真横からの風では発電しません。</LocalWeather_TurbineRealisticTip>
   <LocalWeather_TurbinePlacement>年間の卓越風向 · {0}　今季 · {1}</LocalWeather_TurbinePlacement>
   <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
   <LocalWeather_WindDirection1>北東</LocalWeather_WindDirection1>

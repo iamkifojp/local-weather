@@ -251,8 +251,8 @@
   <LocalWeather_TurbineBalanced>平衡</LocalWeather_TurbineBalanced>
   <LocalWeather_TurbineRealistic>拟真</LocalWeather_TurbineRealistic>
   <LocalWeather_TurbineVanillaTip>使用原版风力和天气。风机朝向不影响发电量。</LocalWeather_TurbineVanillaTip>
-  <LocalWeather_TurbineBalancedTip>使用当地风力和阵风。来风与风机正面或背面的夹角在45°以内时没有损失，正侧风时仍保留一半输出。</LocalWeather_TurbineBalancedTip>
-  <LocalWeather_TurbineRealisticTip>风力较弱时可能连续数天无法发电。使用当地持续风速。超过3米/秒开始发电，11米/秒达到满功率，18米/秒停机。正面或背面45°以内没有损失，正侧风时输出为零。</LocalWeather_TurbineRealisticTip>
+  <LocalWeather_TurbineBalancedTip>使用原版风速。来风与风机正面或背面的夹角在45°以内时没有损失，正侧风时保留一半输出。</LocalWeather_TurbineBalancedTip>
+  <LocalWeather_TurbineRealisticTip>使用原版风速。来风与风机正面或背面的夹角在45°以内时没有损失，超过45°后输出下降更快，正侧风时输出为零。</LocalWeather_TurbineRealisticTip>
   <LocalWeather_TurbinePlacement>全年盛行风向 · {0}　本季盛行风向 · {1}</LocalWeather_TurbinePlacement>
   <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
   <LocalWeather_WindDirection1>东北</LocalWeather_WindDirection1>

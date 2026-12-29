@@ -2694,3 +2694,9 @@ For the final version. The trial build stays as it is for T3.
 - [Saved coastal comparison](docs/atmosphere/4f-gameplay.md) estimates east–west annual generation of 1,839, 1,549 and 32 kWh respectively. Realistic is a demanding opt-in.
 - Release build, focused turbine check and translation XML checks passed. No new launches or live hook, settings reload or UI verification. Local main, unpushed.
 - Next is the gate and diff review before 4F-3 storm consequences. Leave further charging and placement experiments to players.
+
+**4F-2 direction-only revision / 29 December 2026 / Codex**
+- Owner chose stock wind speed for all three turbine modes. Only direction differs. Balanced remains the default and both directional modes retain the ±45° margin.
+- [Saved 60-day replay](docs/atmosphere/4f-gameplay.md) estimates east–west Vanilla / Balanced / Realistic at 1,839 / 1,718 / 1,560 kWh. This supersedes the initial speed-based estimates.
+- Release build passed with zero warnings or errors. Focused turbine checks and translation XML validation passed. No new game launches or live UI verification.
+- 4F-3 paused during the wind discussion. Review this diff and the gate before resuming. Local main, unpushed.

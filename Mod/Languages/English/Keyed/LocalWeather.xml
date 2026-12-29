@@ -254,7 +254,7 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_TurbineBalanced>Balanced</LocalWeather_TurbineBalanced>
   <LocalWeather_TurbineRealistic>Realistic</LocalWeather_TurbineRealistic>
   <LocalWeather_TurbineVanillaTip>Use RimWorld wind and weather. Turbine orientation has no effect.</LocalWeather_TurbineVanillaTip>
-  <LocalWeather_TurbineBalancedTip>Use local wind and gusts. Either end can face the wind. Full output within 45°, at least half in a crosswind.</LocalWeather_TurbineBalancedTip>
-  <LocalWeather_TurbineRealisticTip>Light winds can leave this turbine idle for days. Use sustained local wind. Generation begins above 3 m/s, reaches full power at 11 m/s and stops at 18 m/s. Full output within 45° of either end, zero in a direct crosswind.</LocalWeather_TurbineRealisticTip>
+  <LocalWeather_TurbineBalancedTip>Use RimWorld wind speed. Wind within 45° of either end gives full output. A direct crosswind halves output.</LocalWeather_TurbineBalancedTip>
+  <LocalWeather_TurbineRealisticTip>Use RimWorld wind speed. Wind within 45° of either end gives full output. Output falls more sharply beyond 45°, reaching zero in a direct crosswind.</LocalWeather_TurbineRealisticTip>
   <LocalWeather_TurbinePlacement>Prevailing wind from {0}  ·  This quadrum from {1}</LocalWeather_TurbinePlacement>
 </LanguageData>

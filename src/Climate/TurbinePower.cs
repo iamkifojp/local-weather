@@ -9,18 +9,10 @@ internal enum TurbineMode { Vanilla, Balanced, Realistic }
 internal static class TurbinePower
 {
     // Stock units of 2300 W. Cap before applying direction.
-    internal static float Output(TurbineMode mode, float wind, float speed, float from, bool horizontal)
+    internal static float Output(TurbineMode mode, float wind, float from, bool horizontal)
     {
         float aligned = Math.Min(wind, 1.5f);
-        if (mode == TurbineMode.Vanilla)
-            return aligned;
-        if (mode == TurbineMode.Realistic && float.IsFinite(speed))
-        {
-            // RIAM 3 kW thresholds, cubic interpolation scaled to the game's peak.
-            aligned = speed is <= 3f or >= 18f ? 0f : speed >= 11f ? 1.5f :
-                1.5f * (speed * speed * speed - 27f) / (1331f - 27f);
-        }
-        if (!float.IsFinite(from))
+        if (mode == TurbineMode.Vanilla || !float.IsFinite(from))
             return aligned;
         float angle = MathF.Abs(MathF.IEEERemainder(from - (horizontal ? 90f : 0f), 180f));
         if (angle <= 45f)

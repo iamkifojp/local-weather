@@ -70,7 +70,7 @@ Each generator reached its stock peak of 3,450 W or 1,700 W. Every trace has 14,
 
 The enclosed, roofed battery and hidden conduits had zero exposed readings or unexplained discharges. Largest observed drop was 0.0153 Wd, within normal 5 W self-discharge. One 1.2 turbine breakdown was repaired and included. Offline demand used 1,000 W plus 200 W above 30 °C with a 600 Wd battery initially half full. The owner prioritized annual generation over storage tuning. No further charging runs planned.
 
-**Balanced placement estimate.** The 50% penalty is a perpendicular limit. Replaying the saved 1.2 climate against the measured turbine output gives 1,549 kWh east–west (3.3% loss) and 1,193 kWh north–south (25.5% loss). The 1.2 baseline was already 15.9% below vanilla before direction. A perpendicular pair would yield about 2,742 kWh, 14.4% below two unpenalized 1.2 machines, 44% above one vanilla machine and 28% below two. These are estimates assuming equal unobstructed exposure. No placement penalty was active in the runs. Reconstructed speeds agreed with measured map wind within 0.000148 over 12,853 fully clear samples. Direction itself was reconstructed. Leave placement strategy to players.
+**Historical Balanced placement estimate before the direction-only revision.** The 50% penalty is a perpendicular limit. Replaying the saved 1.2 climate against the measured turbine output gives 1,549 kWh east–west (3.3% loss) and 1,193 kWh north–south (25.5% loss). The 1.2 baseline was already 15.9% below vanilla before direction. A perpendicular pair would yield about 2,742 kWh, 14.4% below two unpenalized 1.2 machines, 44% above one vanilla machine and 28% below two. These are estimates assuming equal unobstructed exposure. No placement penalty was active in the runs. Reconstructed speeds agreed with measured map wind within 0.000148 over 12,853 fully clear samples. Direction itself was reconstructed. Leave placement strategy to players.
 
 **Excluded attempts.** Initial setup caught tick drift and station damage. The first three complete traces had four abrupt charge losses and 1.1 lacked a terminal verdict. Those data are archived in `initial/`. The owner authorized repeats. Switched from regular conduits to hidden ones and enclosed both battery cells under a supported roof. Incomplete repeats `pickle-_ttjzn7l` and `pickle-n51jtope` stopped on a charge loss before recording the cause. RimWorld also drains a battery on mechanical breakdown. The observer now distinguishes a confirmed breakdown before repair. No cause was inferred for the earlier losses. The completed 1.2 repeat used the stricter unconditional drop check and passed.
 
@@ -80,17 +80,17 @@ Gate clear through `d0c8518`. The three final 4F-1 runs passed. Previous deferra
 
 **Balanced is the default** when no turbine preference is saved. The selector appears under New weather outside API only. Presets and resets preserve it. Only the stock WindTurbine on live 1.2 maps uses the change. The game still handles the 250-tick refresh, obstruction losses, orbit and breakdowns. Placement shows the most frequent wind origin for the model year and current model quadrum.
 
-| Mode | North–south kWh | East–west kWh | Always aligned kWh |
+**Direction-only revision.** The owner chose RimWorld wind speed in all three modes. Vanilla uses the native noise, weather, condition minimum and wind sources. Balanced and Realistic use that same output capped at 3,450 W, then apply only the angle rule below. Local speed continues to drive map wind. The initial Realistic speed curve produced only 39 kWh even with perfect alignment because 78.5% of samples were at or below its starting speed. That curve and the Balanced local speed adjustment have been removed from stock turbine generation.
+
+| Mode | North–south kWh | East–west kWh | Perpendicular pair kWh |
 |---|---:|---:|---:|
-| Vanilla | 1,839 | 1,839 | 1,839 |
-| Balanced | 1,193 | 1,549 | 1,602 |
-| Realistic | 19 | 32 | 39 |
+| Vanilla | 1,839 | 1,839 | 3,677 |
+| Balanced | 1,503 (−18.2%) | 1,718 (−6.6%) | 3,221 (−12.4%) |
+| Realistic | 1,041 (−43.4%) | 1,560 (−15.2%) | 2,601 (−29.3%) |
 
-Offline estimates over the same 14,400 saved coastal samples. Run `python3 modes.py` in `.local/atmosphere/4f/` using `wind.csv` and `v12/power.csv`. Results in `modes.txt`. Vanilla uses the saved noise and blended Clear/Rain factors with no additional sources assumed. This differs from the separate vanilla map's measured 1,904 kWh. Balanced uses measured watts with reconstructed directions. Sustained speed alone at the game scale would give 1,758 kWh aligned, adding the gust mix gives 1,516 and native weather brings that to 1,602. Retain the measured mix for continuity.
+Offline estimates from 14,400 samples over 60 days. Run `python3 tools/atmosphere/power_4f/placement.py` from the repository root. See the direction-only section of `.local/atmosphere/4f/direction-only.txt`. The comparison uses the saved 1.2 noise, Clear/Rain transitions and reconstructed local directions. It assumes unobstructed turbines, no forced wind and no downtime. Losses are relative to the same number of Vanilla turbines on that trace. The separate vanilla map measured 1,904 kWh with different weather. Pair totals use unrounded values.
 
-Realistic uses the [RIAM 3 kW turbine](https://riamwind.co.jp/english/3kw/) thresholds. Approximate power between 3 and 11 m/s by scaling the 3,450 W game peak by `(v³ − 27) / (1331 − 27)`. Hold peak until shutdown at 18 m/s. Use sustained local wind without another weather boost. Game conditions and artificial sources can independently raise output. The curve is an approximation. Wind was at or below cut-in 78.5% of the time and peaked at 8.61 m/s. This makes Realistic a demanding opt-in on this coast.
-
-Release build passed with zero warnings and errors. The focused `dotnet run --project tests/Climate.Tests -c Release --no-restore -- turbine` check passed for both axes, reversals, unknown direction, caps, thresholds and native weather scaling. Three translation sets parsed. No new game launches, live Harmony, save round-trip or visual checks.
+Release build passed with zero warnings and errors. The focused `dotnet run --project tests/Climate.Tests -c Release --no-restore -- turbine` check passed for both axes, reversals, unknown direction, five wind inputs spanning the cap and native weather scaling. Three translation sets parsed. No new game launches, live Harmony, save round-trip or visual checks.
 
 ### Placement rule approved 29 December 2026
 
