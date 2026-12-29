@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Symbols and corner marks for the icon frames, one family at a time.
 
-python3 tools/icons/symbols.py OUT_DIR   writes the finished icons and preview.png
+python3 tools/icons/symbols.py OUT_DIR   writes the finished icons and the preview sheets
 """
 import math
 import sys
@@ -177,6 +177,29 @@ def preview(icons, marks):
     return page
 
 
+def marks_preview(icons, marks):
+    """Each mark alone, then on every frame that can carry one. The sky never does."""
+    bases = [icons['W'], *(small(f()) for f in (moisture, light, hazard))]
+    page = Image.new('RGB', (1180, 600), (104, 98, 82))
+    draw, font = ImageDraw.Draw(page), ImageFont.load_default(16)
+
+    def cell(image, px, x, y):
+        art = image.resize((px, px), Image.LANCZOS)
+        page.paste(art, (x, y), art)
+
+    for col, (label, mark) in enumerate(zip(('Heavy / strong', 'Extreme', 'Light / easing', 'Forced / held'), marks.values())):
+        x = 14 + col * 290
+        draw.text((x, 8), label, font=font, fill='white')
+        draw.rectangle((x, 30, x + 277, 590), fill=BACK, outline=RIM)
+        cell(mark.crop((74, 74, 128, 128)), 108, x + 85, 38)
+        for row, base in enumerate(bases):
+            both, y = Image.alpha_composite(base, mark), 158 + row * 108
+            cell(both, 100, x + 10, y)
+            cell(both, 56, x + 126, y + 22)
+            cell(both, 40, x + 204, y + 30)
+    return page
+
+
 if __name__ == '__main__':
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
@@ -184,3 +207,4 @@ if __name__ == '__main__':
     for name, image in {**icons, **{f'mark-{k}': v for k, v in marks.items()}}.items():
         image.save(out / f'{name}.png')
     preview(icons, marks).save(out / 'preview.png')
+    marks_preview(icons, marks).save(out / 'preview-marks.png')
