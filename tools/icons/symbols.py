@@ -512,27 +512,20 @@ def ripples(out, top, rows, step, drop, wide, high, gap, centre=64):
     return out
 
 
-def cirrocumulus_round(out, top):
-    return ripples(out, top, (range(0, 4), range(-3, 3), range(-3, 4), range(-4, 2), range(-2, 2)), 13.2, 11.6, 4.9, 4.9, 3.6, 68)
-
-
-def cirrocumulus_oval(out, top):
+def cirrocumulus(out, kind, top, foot, dark, under):
     return ripples(out, top, (range(0, 3), range(-2, 2), range(-2, 3), range(-3, 2), range(-1, 1)), 17.6, 10.8, 7.2, 4, 3.6, 66)
 
 
-def cirrocumulus(out, kind, top, foot, dark, under):
-    return cirrocumulus_oval(out, top)
-
-
 def cirrostratus(out, kind, top, foot, dark, under):
-    """The sun or moon and its halo, in front of thin wisps."""
-    wisps = [([(x0 + (x1 - x0) * i / 40, y + 3 * math.sin(math.pi * 2 * i / 40 + turn)) for i in range(41)], (1.5, 5.5, 7, 5.5, 1.5), colour)
-             for x0, x1, y, turn, colour in ((50, 115, 38, .4, top), (12, 88, 62, .4, top), (36, 114, 83, .4, foot))]
-    ribbons(out, *wisps)
-    ring = circle(27, 64, 53)
-    paint(out, stroke(ring + ring[:2], 5 + 2 * INK), BLACK)
-    paint(out, stroke(ring + ring[:2], 5), HALO)
-    return lamp(out, kind, 64, 53, 13, False)
+    """Wide sheets of thin cloud, with a small sun or moon and its halo off to one side."""
+    sheets = [([(x0 + (x1 - x0) * i / 40, y - (x0 + (x1 - x0) * i / 40 - 64) * .1 + 3.2 * math.sin(math.pi * 2 * i / 40 + turn)) for i in range(41)], (2, 8, 11, 8, 2), colour)
+              for x0, x1, y, turn, colour in ((26, 112, 34, .5, foot), (12, 104, 50, .2, top), (24, 116, 66, .6, foot), (12, 98, 82, .3, top))]
+    ribbons(out, *sheets)
+    x, y = 86, 41
+    ring = circle(16.5, x, y)
+    paint(out, stroke(ring + ring[:2], 4.5 + 2 * INK), BLACK)
+    paint(out, stroke(ring + ring[:2], 4.5), HALO)
+    return lamp(out, kind, x, y, 7.5, False)
 
 
 def altocumulus(out, kind, top, foot, dark, under):
