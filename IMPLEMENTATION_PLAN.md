@@ -2673,3 +2673,8 @@ For the final version. The trial build stays as it is for T3.
 - Gate clear through `d4c1d83`. Reviewed the documentation-only handoff. Existing accepted misses, Tier 0 skips and deferrals stand.
 - [4F plan](docs/atmosphere/4f-gameplay.md) covers wind power, gusts, turbine direction, lightning fires, dimming and heavy snow. No code, builds or launches. Local main, unpushed.
 - Next after approval is 4F-1 with Codex, starting with installed rules and saved 4B data.
+
+**4F plan revised / awaiting owner approval / 29 December 2026 / Codex**
+- Owner requested three coastal grassland comparisons and Vanilla, Balanced and Realistic settings. [Revised plan](docs/atmosphere/4f-gameplay.md) separates the test setups from the player controls.
+- Checked installed 1.7 generator classes and XML, Odyssey Grasslands, 1.2 wind and glow hooks and a passive-yaw reference. Angle outputs are calculations. No builds, probes or simulations.
+- Proposed independent selectors, Balanced wind and Vanilla solar. Next is owner review before 4F-1 measurements.
