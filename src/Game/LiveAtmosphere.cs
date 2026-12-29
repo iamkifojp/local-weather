@@ -59,6 +59,11 @@ internal static class LiveAtmosphere
         {
             double usual = expected ??= atmosphere.Expected(place);
             var made = Tuple.Create(year, atmosphere.Year(place, usual, year, local));
+            // A reload just after New Year can land in a track that already had its flood opportunity.
+            // Only recover the earlier year when the starting colony actually has a cross-year passage.
+            long first = (long)year * YearHours;
+            if (year > 0 && years.Length == 0 && Array.Exists(made.Item2, m => m.Passage is { } p && p.FirstHour < first))
+                years = [Tuple.Create(year - 1, atmosphere.Year(place, usual, year - 1, local))];
             // The year before stays until the one after is ready.
             years = [.. Array.FindAll(years, y => Math.Abs(y.Item1 - year) == 1), made];
         }

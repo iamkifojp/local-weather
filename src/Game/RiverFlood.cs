@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -8,7 +9,7 @@ using Verse;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>
-/// Starts Odyssey's own river flood from a scheduled storm, and gives
+/// Starts Odyssey's own river flood from a scheduled storm or live typhoon, and gives
 /// the storyteller's random river floods the region's season. Nothing is saved. The game owns the flood once it
 /// begins.
 /// </summary>
@@ -38,6 +39,41 @@ internal static class RiverFlood
             return;
         if (CanStart(map))
             Start(map, segment.Episode);
+    }
+
+    private static readonly ConditionalWeakTable<Map, List<(ulong Id, long End, TyphoonRain Rain)>> windows = new();
+
+    /// <summary>Sample the completed hour after the live weather decision, including holds and overrides.</summary>
+    internal static void LiveHour(Map map, WeatherSource source)
+    {
+        int tick = GenTicks.TicksAbs;
+        WeatherMoment m = source.HourAt(tick);
+        if (m.Passage is not { } passage || passage.FloodStrength < TyphoonSchedule.Weakest || !HasRiver(map))
+            return;
+
+        long hour = tick / WeatherSource.TicksPerHour;
+        var active = windows.GetOrCreateValue(map);
+        TyphoonRain? rain = null;
+        for (int i = active.Count - 1; i >= 0; i--)
+        {
+            if (active[i].End <= tick)
+                active.RemoveAt(i);
+            else if (active[i].Id == passage.Id)
+                rain = active[i].Rain;
+        }
+        if (rain == null)
+        {
+            rain = new TyphoonRain();
+            rain.Restore(source, passage, hour);
+            active.Add((passage.Id, passage.EndTick, rain));
+        }
+
+        bool wet = m.StormRain && m.Falling == FallingKind.Rain && m.EyeClear == 0 &&
+            AtmosphereAuthority.Read(map) is { Mode: AuthorityMode.Controlled, Applied.rainRate: > .1f };
+        if (!rain.Record(hour, wet ? m.Mm : 0) || !StormSwitches.LiveTyphoonFloods(episodeTrial))
+            return;
+        if (StormFlood.Floods(passage.Id, ChanceAt(map.Tile, StormType.Typhoon, passage.FloodStrength, tick)) && CanStart(map))
+            Start(map, passage.Id);
     }
 
     /// <summary>

@@ -14,6 +14,9 @@ internal sealed class TyphoonPassage
     private readonly long end;
 
     internal ulong Id => storm.Id;
+    internal long FirstHour => storm.FirstHour;
+    internal long EndTick => end;
+    internal float FloodStrength { get; }
     internal long ClosestHour { get; }
     internal long WettestHour { get; }
     internal double PeakMs { get; }
@@ -35,6 +38,16 @@ internal sealed class TyphoonPassage
                 (wettest, WettestHour) = (h.RainMm, h.At);
             PeakMs = Max(PeakMs, h.WindMs);
         }
+
+        // 3D-2's closest-approach strength, with the current wind footprint as the reach.
+        // The local wind in the calm eye would make a direct hit look like a miss.
+        long tick = ClosestHour * AtmosphereStorm.Hour;
+        long index = DivRem(tick - storm.Start, AtmosphereStorm.Step, out long left);
+        double size = storm.Path[index].SizeDeg;
+        size += (storm.Path[index + 1].SizeDeg - size) * left / AtmosphereStorm.Step;
+        double wind = storm.WindAt(tick);
+        double reach = AtmosphereStormWinds.Shape(wind, AtmosphereStormWinds.Width(ownSize, size, lat)).Edge;
+        FloodStrength = (float)(Min(1, wind / 50) * Max(0, 1 - nearest * nearest / (reach * reach)));
     }
 
     // Resolve the inner circulation from the track. Linear interpolation between hourly winds can both

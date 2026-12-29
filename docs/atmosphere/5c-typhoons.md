@@ -64,9 +64,28 @@ Each cell has a fixed score derived from storm ID, world tile and map coordinate
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release --no-restore -p:UseSharedCompilation=false -- wind-damage` passed after qualifying a conflicting test helper name. [Calculation check](../../tests/Climate.Tests/WindDamageChecks.cs) covers visit order, score stability, coverage, edges, direction, shelter multipliers, modes and roof rules.
 - No launch, wider tests or performance measurement. Actual damage, reversals, shelter, settings and tick cost remain for 5C-5.
 
-## 5C-3 · Antigravity · Flood trigger
+## 5C-3 · Codex · Flood trigger complete · 30 December 2026
 
-Owner narrowed the carried flood review to a working trigger check. Feed the existing chance and eligibility rules from the heaviest wet band of the 1.2 passage. Allow one opportunity per storm and tile. Verify an eligible Odyssey river flood and no duplicate. No recalibration or new survey.
+The owner chose a rolling six-hour rainfall threshold for live typhoons. The [rain window](../../src/Climate/TyphoonRain.cs) sums the current and five preceding game hours for one storm at one colony. At three units the colony gets its one flood opportunity. A failed roll or blocked flood consumes the opportunity.
+
+| Local rain in mm/h | Units |
+|---|---:|
+| Below 6 | 0 |
+| 6 to below 12 | 0.5 |
+| 12 to below 24 | 1 |
+| 24 or more | 1.5 |
+
+[RiverFlood](../../src/Game/RiverFlood.cs) samples the last tick of each game hour. Count the local total after the annual and hourly limits when the typhoon raised it above ordinary precipitation. Require modeled rain and a controlled rainy weather def. Snow, the eye, held and overridden weather at the sample contribute zero. Partial hours are sampled, not prorated. Only active Odyssey river colonies need a window.
+
+Keep the existing chance, ID-based roll, riverbank, temperature, incident and active flood checks. Use [3D-2](3d2-impacts.md#floods) strength at closest approach with the current wind footprint as reach and the existing 0.15 minimum. The regional storm, typhoon and storm flood switches must be on. Wind damage and tornado settings are independent. The 1.1 peak trigger and random seasonal floods are unchanged.
+
+The window uses absolute hours. On reload, reconstruct earlier samples from the generated weather, including the previous year for a crossing track. No new save fields. A past override or temperature change that altered precipitation cannot be reconstructed from that history. After a reload this can change eligibility compared with uninterrupted play.
+
+### 5C-3 evidence
+
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` built runtime and steps with zero warnings or errors.
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release --no-restore -p:UseSharedCompilation=false -- typhoon-flood` passed. [Focused calculation check](../../tests/Climate.Tests/TyphoonFloodChecks.cs) covers all four bands, expiry, duplicate prevention, a simulated reload across New Year, the eye, snow, ordinary rain and the existing probability at reference strength.
+- No launch, full suite or recalibration. Demonstrate one actual Odyssey flood without duplication in 5C-5.
 
 ## 5C-4 · Codex · Tornadoes
 

@@ -33,6 +33,9 @@ internal static class StormSwitches
     internal static bool HeavyRain(bool trial) => TestsDecide ? trial : Looks is { HeavyThunderRain: true };
     internal static bool StormFloods(bool trial) => TestsDecide ? trial : Stormy is { StormFloods: true };
 
+    internal static bool LiveTyphoonFloods(bool trial) => TestsDecide ? trial :
+        Player is { NewWeather: true, RegionalStorms: true, Typhoons: true, StormFloods: true };
+
     // These three work without storms.
     internal static bool FloodSeasons(bool trial) => TestsDecide ? trial : Player is { FloodSeasons: true };
     internal static bool Variation(bool trial) => TestsDecide ? trial : Player is { TemperatureVariation: true };

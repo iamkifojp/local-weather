@@ -51,6 +51,20 @@ internal static class RiverFloodPatch
         }
     }
 
+    internal static void AfterLiveHour(Map map, WeatherSource source)
+    {
+        if (!IsActive || !ModsConfig.OdysseyActive || !map.IsPlayerHome || map.IsPocketMap)
+            return;
+        try
+        {
+            RiverFlood.LiveHour(map, source);
+        }
+        catch (Exception exception)
+        {
+            Disable(exception);
+        }
+    }
+
     private static bool UseRegionalSeason(IncidentParms parms, ref int ___lastCheckCanRunTick, ref bool __result)
     {
         if (!RiverFlood.SeasonTrialEnabled || !IsActive || parms.target is not Map map ||

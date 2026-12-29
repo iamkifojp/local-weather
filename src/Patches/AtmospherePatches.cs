@@ -80,7 +80,10 @@ internal static class AtmospherePatches
             return true;
         try
         {
-            return AtmosphereAuthority.Tick(___map, source, ___ticksWhenRainAllowedAgain, ref ___curWeatherDuration);
+            bool letGameDecide = AtmosphereAuthority.Tick(___map, source, ___ticksWhenRainAllowedAgain, ref ___curWeatherDuration);
+            if (GenTicks.TicksAbs % WeatherSource.TicksPerHour == WeatherSource.TicksPerHour - 1)
+                RiverFloodPatch.AfterLiveHour(___map, source);
+            return letGameDecide;
         }
         catch (Exception exception)
         {

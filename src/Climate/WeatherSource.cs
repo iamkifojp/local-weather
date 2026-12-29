@@ -14,7 +14,7 @@ internal readonly record struct WeatherMoment(
     FallingKind Falling, string Sign, int Text, float AnomalyC, float Mm, float WindMs, float WindFrom,
     float Low, float Mid, float High, float Cover, float Dark, float Heaped, float Depth, float Sun, float Shade,
     float LocalMs, float LocalFrom, bool InTyphoon = false, float HighMs = 0f,
-    TyphoonPassage? Passage = null, float EyeClear = 0f)
+    TyphoonPassage? Passage = null, float EyeClear = 0f, bool StormRain = false)
 {
     internal WeatherMoment Resolve(long tick) => Passage == null ? this : Passage.Resolve(this, tick);
 }
