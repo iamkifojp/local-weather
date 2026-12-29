@@ -10,7 +10,7 @@ A player should be able to read the Sky HUD at any interface size, without relyi
 
 - 5A-3 reviewed. Its two code fixes are correct. [Corrections to its record](5a-hud.md#5a-3-record-corrections--30-december-2026--claude-code).
 - The outdated typhoon test is fixed and built, not run in the game.
-- Real mouse dragging, right-click reset and hovering are left to the owner.
+- Real mouse dragging, right-click reset and hovering: deferred by the owner on 30 December 2026 until the mod is finished.
 - Status only: 4E deferred to colony play, floods in 5C, world clouds in 5D, Japanese and Chinese text in 6B, planet and wind tuning in 6C. Memory (up to 112.6 MiB) and the single 674 ms tick stay on watch.
 
 ## What we already know

@@ -2783,5 +2783,5 @@ For the final version. The trial build stays as it is for T3.
 - Both 5A-3 code fixes hold. [Record corrected](docs/atmosphere/5a-hud.md#5a-3-record-corrections--30-december-2026--claude-code): larger interface scales were never tested, and one failed launch was missing.
 - Fixed the outdated typhoon and rain ban checks in `LiveAtmosphereSteps`. Release builds clean and `sky-readout` passed. `atmosphere-live.feature` has not been rerun.
 - [5B plan](docs/atmosphere/5b-accessibility.md): offline colour and wording checks, three small fixes, then one windowed launch.
-- Status only: mouse checks left to the owner, earlier deferrals and watch items stand. No open PRs.
+- Status only: mouse checks deferred by the owner until the mod is finished, earlier deferrals and watch items stand. No open PRs.
 - **Next:** the owner approves the 5B plan, then Antigravity starts 5B-1. Local `main`, unpushed.

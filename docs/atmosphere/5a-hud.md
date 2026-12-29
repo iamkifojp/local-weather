@@ -220,4 +220,4 @@ Both code fixes hold. The timer fix was checked by reading the code, because no 
 - **Weather tab comparison:** the icons are about 40 px, the intended size when space is short, not 64.
 - **Typhoon picture:** it shows the warning and wind, but was taken before the Sky icon showed rain.
 - **Night picture:** the tooltip says cloud covers the sky while the icon shows a moon. Carried to 5B.
-- **Mouse:** dragging, right-click reset and hovering are left to the owner, agreed 30 December.
+- **Mouse:** dragging, right-click reset and hovering are deferred by the owner until the mod is finished (30 December).
