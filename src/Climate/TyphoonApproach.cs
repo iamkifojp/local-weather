@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 
 namespace PlanetsmithLocalWeather;
 
@@ -15,6 +16,59 @@ internal readonly record struct TyphoonApproach(TyphoonPassage Passage, long Arr
     private const double GaleMs = 17.5;
 
     internal bool Strong => Passage.PeakMs >= GaleMs;
+
+    /// <summary>A storm's time at a colony, from its warning to the last hour it touches.</summary>
+    internal readonly record struct Visit(TyphoonPassage Passage, long Arrival, long Last)
+    {
+        internal long Warning => Math.Max(Arrival - 12 * WeatherSource.TicksPerHour, Passage.Formed);
+
+        /// <summary>
+        /// When the colony loses sight of it: once it has passed and is farther off than at the warning. Sampled each half hour,
+        /// like the map's symbol.
+        /// </summary>
+        internal long LostAt(Direction place)
+        {
+            AtmosphereStorm storm = Passage.Storm;
+            double range = AtmosphereStorm.Distance(storm.CentreAt(Warning), place);
+            for (long t = Last; t < storm.ShownEnd; t += WeatherSource.TicksPerHour / 2)
+                if (AtmosphereStorm.Distance(storm.CentreAt(t), place) > range)
+                    return t;
+            return storm.ShownEnd;
+        }
+    }
+
+    /// <summary>Every storm that is warned of, overhead or still near a colony, as far as its hours are known.</summary>
+    internal static List<Visit> Visits(WeatherSource source, long tick)
+    {
+        const int hour = WeatherSource.TicksPerHour, longest = 14 * 24;
+        long now = Math.DivRem(tick, hour).Quotient;
+        var found = new List<Visit>();
+        // A storm lives two weeks, and one overhead now may stay that long.
+        for (long h = Math.Max(0, now - longest); h <= now + longest && (h <= now + 12 || found.Exists(v => v.Last == (h - 1) * hour || h * hour < v.Passage.EndTick)); h++)
+        {
+            if (!source.Covers(h * hour) || source.BaseHour(h * hour) is not { InTyphoon: true, Passage: { } passage })
+                continue;
+            int i = found.FindIndex(v => v.Passage.Id == passage.Id);
+            if (i >= 0)
+                found[i] = found[i] with { Last = h * hour };
+            else if (h <= now + 12)
+                found.Add(new(passage, h * hour, h * hour));
+        }
+        return found;
+    }
+
+    /// <summary>Storms that have formed and reach the colony within some hours, soonest first. One already overhead arrives now.</summary>
+    internal static List<TyphoonApproach> Within(WeatherSource source, long tick, int hours)
+    {
+        const int hour = WeatherSource.TicksPerHour;
+        long now = Math.DivRem(tick, hour).Quotient;
+        var found = new List<TyphoonApproach>();
+        for (long h = now; h * hour <= tick + hours * (long)hour && source.Covers(h * hour); h++)
+            if (source.BaseHour(h * hour) is { InTyphoon: true, Passage: { } passage } && passage.Formed <= tick &&
+                !found.Exists(a => a.Passage.Id == passage.Id))
+                found.Add(new(passage, Math.Max(tick, h * hour)));
+        return found;
+    }
 
     /// <summary>The first storm that has formed but not touched the colony yet, or null when none comes within the signs' reach.</summary>
     internal static TyphoonApproach? Next(WeatherSource source, long tick)

@@ -9,7 +9,21 @@ namespace PlanetsmithLocalWeather;
 /// <summary>What the winds need from every surface tile, copied from the world. Temperatures are at ground level.</summary>
 internal sealed record AtmosphereTiles(
     double[] LongitudeDeg, double[] LatitudeDeg, bool[] IsLand, bool[] IsOcean, double[] ElevationM,
-    double[] WinterC, double[] SummerC, double[] TrackNorth, double[] TrackSouth);
+    double[] WinterC, double[] SummerC, double[] TrackNorth, double[] TrackSouth)
+{
+    /// <summary>A number that changes when any value does, so that weather is never reused for a planet that was edited.</summary>
+    internal ulong Fingerprint()
+    {
+        ulong sum = 14695981039346656037;
+        void Mix(ulong value) => sum = System.Numerics.BitOperations.RotateLeft((sum ^ value) * 1099511628211, 29);
+        foreach (double[] values in new[] { LongitudeDeg, LatitudeDeg, ElevationM, WinterC, SummerC, TrackNorth, TrackSouth })
+            foreach (double value in values)
+                Mix((ulong)System.BitConverter.DoubleToInt64Bits(value));
+        for (int i = 0; i < IsLand.Length; i++)
+            Mix((IsLand[i] ? 1ul : 0) | (IsOcean[i] ? 2ul : 0));
+        return sum;
+    }
+}
 
 /// <summary>
 /// The world averaged onto cells of 2.5°, south to north and then west to east from 180°. Temperatures are at sea level.

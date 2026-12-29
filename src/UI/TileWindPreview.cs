@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using RimWorld.Planet;
-using UnityEngine;
 using Verse;
 
 namespace PlanetsmithLocalWeather;
@@ -17,9 +16,7 @@ internal sealed class TileWindPreview
 
     private readonly Dictionary<(int, TurbineMode, TurbineMode), Result> cache = [];
     private readonly Queue<(int, TurbineMode, TurbineMode)> order = [];
-    private AtmosphereTiles? copy;
-    private int start, frame = -1;
-    private Task<AtmosphereSystems>? systems;
+    private AtmosphereSystems? systems;
     private Task<TurbineEstimate?>? work;
     private (int, TurbineMode, TurbineMode) working;
     private bool failed;
@@ -42,29 +39,15 @@ internal sealed class TileWindPreview
             if (work != null) return Pending;
             if (systems == null)
             {
-                if (LiveAtmosphere.PreviewSystems() is { } live)
+                systems = LiveAtmosphere.PreviewSystems();
+                if (systems == null)
                 {
-                    copy = null;
-                    systems = Task.FromResult(live);
-                }
-                else
-                {
-                    if (Current.ProgramState == ProgramState.Playing) return Unavailable;
-                    if (frame == Time.frameCount) return Pending;
-                    frame = Time.frameCount;
-                    if (!PlanetsmithWorldTiles.CopyBatch(ref copy, ref start, 16384, out _) || copy == null)
-                    {
-                        copy = null;
-                        failed = true;
-                        return Unavailable;
-                    }
-                    if (start < copy.LatitudeDeg.Length) return Pending;
-                    systems = Prepare(copy, Find.World.info.Seed);
-                    copy = null;
+                    if (!LandingPlanet.Applies) return Unavailable;
+                    systems = LandingPlanet.Ready()?.PreviewSystems();
+                    if (systems == null) return Pending;
                 }
             }
-            if (!systems.IsCompleted) return Pending;
-            var climate = systems.GetAwaiter().GetResult();
+            var climate = systems;
             if (!PlanetsmithWorldTiles.TrySite(tile, out var place, out var local))
                 return Save(key, Unavailable);
             working = key;
@@ -74,14 +57,10 @@ internal sealed class TileWindPreview
         catch (Exception e)
         {
             failed = true;
-            copy = null;
             Log.Warning($"[Local Weather] Wind estimates unavailable for this world. {e}");
             return Unavailable;
         }
     }
-
-    private static Task<AtmosphereSystems> Prepare(AtmosphereTiles tiles, int seed) =>
-        Task.Run(() => new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), seed));
 
     private Result Save((int, TurbineMode, TurbineMode) key, Result result)
     {

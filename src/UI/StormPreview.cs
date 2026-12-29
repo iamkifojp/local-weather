@@ -13,6 +13,8 @@ internal sealed class StormPreview(PlanetTile tile)
 {
     private readonly bool typhoons = ScheduledWeather.TyphoonTrial;
     private readonly bool enabled = ScheduledWeather.IsActive;
+    // The landing screen speaks for whichever weather the game will have.
+    private readonly (bool Applies, bool Typhoons) live = (LandingPlanet.Applies, ScheduledWeather.LiveTyphoons);
     private readonly bool seaWind = WindTab.Read(tile).Scores is { Exposure: > 0 };
     private readonly long offset = GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(tile).x);
     internal readonly string ClimateText = Climate(tile);
@@ -24,7 +26,8 @@ internal sealed class StormPreview(PlanetTile tile)
     private Outlook? last;
     private string text = "";
 
-    internal bool Matches => enabled == ScheduledWeather.IsActive && typhoons == ScheduledWeather.TyphoonTrial;
+    internal bool Matches => enabled == ScheduledWeather.IsActive && typhoons == ScheduledWeather.TyphoonTrial &&
+        live == (LandingPlanet.Applies, ScheduledWeather.LiveTyphoons);
 
     private static string Climate(PlanetTile tile)
     {
@@ -58,6 +61,7 @@ internal sealed class StormPreview(PlanetTile tile)
     // Refresh the calendars once per local day. Check map conditions and exact stage boundaries every draw.
     internal string Read()
     {
+        if (TileTyphoons.BeforeLanding && LandingPlanet.Applies) return LiveLanding();
         if (!enabled) return "";
         if (TileTyphoons.BeforeLanding) return Landing();
         if (Current.ProgramState != ProgramState.Playing) return "";
@@ -120,12 +124,32 @@ internal sealed class StormPreview(PlanetTile tile)
             if (pass.Formed > now || pass.Arrival > horizon || pass.Rain.End <= now) continue;
             // The path crosses a biome without rain, but its weather cannot show the storm. Promise neither.
             if (!rain) return text;
-            bool strong = pass.Rain.CoreStart < pass.Rain.CoreEnd;
-            if (pass.Arrival - now < Hour / 2) lines.Add((strong ? "LocalWeather_LandingStrongNow" : "LocalWeather_LandingWeakNow").Translate());
-            else lines.Add((strong ? "LocalWeather_LandingStrong" : "LocalWeather_LandingWeak")
-                .Translate(((int)(pass.Arrival - now)).ToStringTicksToPeriod(allowSeconds: false)));
+            lines.Add(LandingLine(pass.Rain.CoreStart < pass.Rain.CoreEnd, pass.Arrival - now));
         }
         // Say nothing about a storm that isn't coming (owner decision). Most sites never see one.
+        if (lines.Count == 0) return text;
+        lines.Add("LocalWeather_LandingNote".Translate());
+        return text = string.Join("\n", lines);
+    }
+
+    private static string LandingLine(bool strong, long wait) => wait < Hour / 2
+        ? (strong ? "LocalWeather_LandingStrongNow" : "LocalWeather_LandingWeakNow").Translate()
+        : (strong ? "LocalWeather_LandingStrong" : "LocalWeather_LandingWeak").Translate(((int)wait).ToStringTicksToPeriod(allowSeconds: false));
+
+    // The same storms and hours the colony will get, once the planet is ready.
+    private string LiveLanding()
+    {
+        if (!ScheduledWeather.LiveTyphoons || tile != Current.Game.InitData.startingTile) return "";
+        long now = GenTicks.TicksAbs;
+        if (landing == now) return text;
+        if (LandingPlanet.Ready() == null)
+            return LandingPlanet.Applies ? "LocalWeather_LandingWait".Translate() : "";
+        landing = now;
+        text = "";
+        if (StormStagePatch.HasOtherOwner() || LandingPlanet.Hours(tile, now) is not { } hours) return text;
+        var lines = new List<string>();
+        foreach (var storm in TyphoonApproach.Within(hours, now, TyphoonWorldLayer.MostAhead))
+            lines.Add(LandingLine(storm.Strong, storm.Arrival - now));
         if (lines.Count == 0) return text;
         lines.Add("LocalWeather_LandingNote".Translate());
         return text = string.Join("\n", lines);

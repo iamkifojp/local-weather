@@ -34,18 +34,20 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         ? WeatherInformation.IsShown(site, WeatherSection.Storms) : WeatherInformation.Rule == null);
 
     private const float RimWidth = .08f;
+    private static readonly object Waiting = new(), Playing = new();
     private static TyphoonWorldLayer? current;
     private readonly Dictionary<ulong, long> shown = [], pending = [];
+    private readonly Dictionary<ulong, MapStorm> live = [];
     private readonly Material rain = Ink(new(1f, .12f, .12f), .16f, 1);
     private readonly Material edge = Ink(new(1f, .16f, .13f), .78f, 2);
     private readonly Material shadow = Ink(new(.18f, .04f, .08f), .80f, 3);
     private readonly Material forecast = Ink(Color.white, .58f, 4);
     private readonly Material marker = Ink(Color.white, 1f, 5);
-    private (long HalfHour, int Ahead, bool Whole, long Grace, bool Ship, object? Track, object? Summer, object? Winter) drawn;
+    private (long HalfHour, int Ahead, bool Whole, long Grace, bool Ship, object? Planet, object? Track, object? Summer, object? Winter) drawn;
 
     internal static void Draw()
     {
-        if (!TrialEnabled)
+        if (!(LiveTyphoonMap.Applies ? ScheduledWeather.LiveTyphoons : TrialEnabled))
         {
             Clear();
             return;
@@ -99,13 +101,18 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private Dictionary<ulong, long> VisibleStorms()
     {
         pending.Clear();
+        live.Clear();
         if (!TileTyphoons.BeforeLanding)
-            foreach (Map map in Find.Maps) TyphoonNotice.AddTracked(map, pending);
+            foreach (Map map in Find.Maps)
+                if (LiveTyphoonMap.Applies) LiveTyphoonMap.AddTracked(map, pending, live);
+                else TyphoonNotice.AddTracked(map, pending);
         return pending;
     }
 
-    private static (long, int, bool, long, bool, object?, object?, object?) Key =>
+    private static (long, int, bool, long, bool, object?, object?, object?, object?) Key =>
         (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, WholePath, TileTyphoons.GraceKey, TileTyphoons.BeforeLanding,
+            // Redraws when the planet is ready, and when the choice of weather changes.
+            LandingPlanet.Applies ? (object?)LandingPlanet.Ready() ?? Waiting : LiveAtmosphere.Active ? Playing : null,
             PlanetsmithClimateCache.StormTrack, PlanetsmithClimateCache.SummerMaximumTemperature,
             PlanetsmithClimateCache.WinterMinimumTemperature);
 
@@ -117,7 +124,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         shown.Clear();
         foreach (var (id, until) in VisibleStorms()) shown.Add(id, until);
         if (!drawn.Ship && shown.Count == 0) yield break;
-        foreach (var storm in TileTyphoons.Centres(now))
+        foreach (var (storm, remaining) in Storms(now, drawn.Ship))
         {
             long until = now + (long)MostAhead * GenDate.TicksPerHour;
             if (drawn.Ship)
@@ -126,34 +133,46 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             }
             else
             {
-                if (!shown.TryGetValue(storm.Track.Id, out long lost)) continue;
+                if (!shown.TryGetValue(storm.Id, out long lost)) continue;
                 until = Math.Min(lost - 1, now + (long)drawn.Ahead * GenDate.TicksPerHour);
             }
-            Vector3 centre = TileTyphoons.Direction(storm.LongLat);
-            float radius = (float)storm.Track.RainRadius(storm.Strength) * storm.Remaining;
+            if (!storm.At(Math.Min(now, storm.End - 1), out Vector3 centre, out float strength, out Vector3 middle, out float radius)) continue;
+            radius *= remaining;
             if (radius > .4f)
             {
-                Band(centre, 0, radius - RimWidth, rain);
-                Band(centre, radius - RimWidth, radius, edge);
+                Band(middle, 0, radius - RimWidth, rain);
+                Band(middle, radius - RimWidth, radius, edge);
             }
             // A circulation centre remains visible even when there is no calm eye.
-            float dot = .18f + .36f * Mathf.Clamp01(storm.Strength) * storm.Remaining;
-            Forecast(storm.Track, new Disc(centre, dot), radius, now, until);
+            float dot = .18f + .36f * Mathf.Clamp01(strength) * remaining;
+            Forecast(storm, new Disc(centre, dot), new Disc(middle, radius), now, until);
             Band(centre, dot, dot + .075f, shadow);
             Band(centre, 0, dot, marker);
         }
         FinalizeMesh(MeshParts.All);
     }
 
+    private IEnumerable<(MapStorm Storm, float Remaining)> Storms(long now, bool ship)
+    {
+        if (LiveTyphoonMap.Applies)
+        {
+            foreach (MapStorm storm in ship ? LiveTyphoonMap.BeforeLanding(now) ?? [] : [.. live.Values])
+                yield return (storm, 1f);
+            yield break;
+        }
+        var belts = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
+        foreach (var storm in TileTyphoons.Centres(now))
+            yield return (new ScheduledMapStorm(storm.Track, belts), storm.Remaining);
+    }
+
     private readonly record struct Disc(Vector3 Centre, float Radius);
 
-    private void Forecast(TyphoonTrack track, Disc from, float currentRadius, long now, long until)
+    private void Forecast(MapStorm storm, Disc from, Disc current, long now, long until)
     {
-        long end = Math.Min(track.EndTick - 1, until);
+        long end = Math.Min(storm.End - 1, until);
         if (end <= now) return;
-        var belts = TileWindFactor.SavedTrack(PlanetsmithClimateCache.StormTrack);
         Span<Disc> rainBands = stackalloc Disc[MostAhead + 1];
-        rainBands[0] = new(from.Centre, currentRadius);
+        rainBands[0] = current;
         int count = 1;
         // Current position, 6 h, 12 h, daily marks and a possible partial last day.
         Span<Disc> marks = stackalloc Disc[4 + MostAhead / 24];
@@ -162,15 +181,13 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         for (long t = now; t < end && count < rainBands.Length;)
         {
             t = Math.Min(end, t + GenDate.TicksPerHour);
-            if (track.CentreAt(t) is not { } c) break;
-            Vector3 at = TileTyphoons.Direction(TileTyphoons.SurfacePosition(belts, c.Longitude, c.Belt));
+            if (!storm.At(t, out Vector3 at, out _, out Vector3 middle, out float wet)) break;
             float lead = (t - now) / (float)GenDate.TicksPerDay;
             // Position uncertainty grows with lead time, independently of intensity.
             // This is a diagram scale, not a calibrated probability.
             float uncertainty = .55f + .55f * lead + .07f * lead * lead;
-            float wet = (float)track.RainRadius(c.Strength);
             if (wet > 0f)
-                rainBands[count++] = new(at, Mathf.Max(wet + .2f * lead * lead, uncertainty + .2f));
+                rainBands[count++] = new(middle, Mathf.Max(wet + .2f * lead * lead, uncertainty + .2f));
 
             long elapsed = t - now;
             if (t != end && elapsed != 6 * GenDate.TicksPerHour && elapsed != 12 * GenDate.TicksPerHour &&

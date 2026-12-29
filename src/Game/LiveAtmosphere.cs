@@ -187,6 +187,8 @@ internal static class LiveAtmosphere
         Stop();
         if (Wanted)
             LongEventHandler.ExecuteWhenFinished(Start);
+        else
+            LandingPlanet.Clear();
     }
 
     /// <summary>The settings window was closed.</summary>
@@ -209,9 +211,12 @@ internal static class LiveAtmosphere
         WorkCount count = new();
         if (!PlanetsmithWorldTiles.TryCopy(out var tiles, out string why))
         {
+            LandingPlanet.Clear();
             Log.Warning($"[Local Weather] The new weather cannot run here: {why}. The 1.1 weather applies.");
             return;
         }
+        // The landing screen may have worked this planet out already.
+        var begun = LandingPlanet.Take(world, tiles);
         foreach (Map map in Find.Maps)
             if (Fits(map) && !places.Exists(p => p.Tile == map.Tile))
             {
@@ -229,8 +234,16 @@ internal static class LiveAtmosphere
         LongEventHandler.QueueLongEvent(() =>
         {
             long from = Stopwatch.GetTimestamp();
-            var calculated = new AtmosphereWorld(tiles, seed);
-            tiles = null;      // the game may hold on to this step for a while
+            AtmosphereWorld calculated;
+            try
+            {
+                calculated = begun?.GetAwaiter().GetResult() ?? new AtmosphereWorld(tiles, seed);
+            }
+            catch (Exception) when (begun is { IsFaulted: true })
+            {
+                calculated = new AtmosphereWorld(tiles, seed);
+            }
+            (tiles, begun) = (null, null);      // the game may hold on to this step for a while
             foreach (var (tile, place, local) in places)
             {
                 Colony colony = new(calculated, tile, place, local, count);

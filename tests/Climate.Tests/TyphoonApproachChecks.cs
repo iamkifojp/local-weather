@@ -91,6 +91,31 @@ internal static class TyphoonApproachChecks
         }
         Require(least >= .12 && least < .35 && most >= .35, "No spiral bands 130 km out");
 
+        // 5D-2: the ship's list, the map's contact and the alert name the same storm and hour.
+        long day = arrival - 24 * Hour, alert = arrival - 12 * Hour;
+        Require(TyphoonApproach.Within(source, day, 120) is [var listed] && listed.Arrival == arrival && listed.Passage.Id == 11, "Ship lists another arrival");
+        Require(TyphoonApproach.Within(source, arrival - 130 * Hour, 120).Count == 0, "Ship sees past five days");
+        Require(TyphoonApproach.Within(source, arrival + 2 * Hour, 120) is [var over] && over.Arrival == arrival + 2 * Hour, "Storm overhead is not listed as here now");
+        Require(TyphoonApproach.Visits(source, alert - Hour).Count == 0, "On the map before the warning");
+        var visit = TyphoonApproach.Visits(source, alert) is [var one] ? one : throw new Exception("Not on the map at the warning");
+        Require(visit.Arrival == arrival && visit.Warning == pass.Warning && ReferenceEquals(visit.Passage.Storm, storm), "Map and alert disagree");
+        int gone = Array.FindLastIndex(hours, h => h.InTyphoon);
+        Require(visit.Last == gone * (long)Hour, "Wrong last hour");
+        Direction home = Direction.At(130, 20);
+        long lost = visit.LostAt(home);
+        double range = AtmosphereStorm.Distance(storm.CentreAt(alert), home);
+        Require(lost >= visit.Last && lost < storm.ShownEnd && AtmosphereStorm.Distance(storm.CentreAt(lost), home) > range &&
+            (lost == visit.Last || AtmosphereStorm.Distance(storm.CentreAt(lost - Hour / 2), home) <= range), "Lost at the wrong distance");
+        Require(TyphoonApproach.Visits(source, lost) is [var late] && late.LostAt(home) == lost, "Contact changed after the storm passed");
+        // The drawn circle ends where the colony's storm begins, to within the hour's travel.
+        var (middle, drawn) = AtmosphereStormSite.Circle(storm, arrival);
+        double away = AtmosphereStorm.Distance(middle, home);
+        Require(away <= drawn + .02 && drawn - away < .25, $"Circle {drawn:F2} against {away:F2}");
+
+        // A planet is only reused when no tile changed.
+        static AtmosphereTiles Tiles(double height) => new([1, 2], [3, 4], [true, false], [false, true], [height, 0], [5, 6], [7, 8], [9], [10]);
+        Require(Tiles(1).Fingerprint() == Tiles(1).Fingerprint() && Tiles(1).Fingerprint() != Tiles(2).Fingerprint(), "Fingerprint missed an edit");
+
         // One that passes by brings the cloud without ever arriving.
         var miss = Pass(16, longitude: 141);
         Require(!Array.Exists(miss.Hours, h => h.InTyphoon) && Array.Exists(miss.Cloud, c => c >= .12), "A miss should still show cirrus");

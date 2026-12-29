@@ -36,5 +36,9 @@ internal static class GameReadyPatch
 
     private static void Ready() => LiveAtmosphere.GameReady();
 
-    private static void Leaving() => LiveAtmosphere.Stop();
+    private static void Leaving()
+    {
+        LiveAtmosphere.Stop();
+        LandingPlanet.Clear();
+    }
 }

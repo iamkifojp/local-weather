@@ -1,6 +1,6 @@
 # 5D · Forecasts, warnings and the planet view
 
-Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 is built and checked offline, not yet seen in the game.**
+Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 and 5D-2 are built and checked offline, not yet seen in the game.**
 
 **Goal.** With the new weather on, everything a player reads before and during a colony describes the weather that colony will really get.
 
@@ -81,6 +81,16 @@ The most serious gap, so it comes first.
 - Before landing, prepare the planet once in the background, share it with the wind card, and pass it to the game when the colony starts. Show a short "working it out" line until it is ready, never 1.1's storms.
 
 **Done when:** the storm on the map, the alert and the colony's weather name the same storm. Preparation time and memory are recorded.
+
+#### 5D-2 results, 30 December 2026
+
+- **One planet.** [LandingPlanet](../../src/Game/LandingPlanet.cs) copies the world over several frames and works it out in the background. The wind card, map and landing text share it, and the starting game takes it over only if a fingerprint of every tile still matches. Otherwise the game works it out again. If the new weather cannot run on a planet, the landing screen shows 1.1's, as the game will.
+- **Map.** [MapStorm](../../src/Game/MapStorm.cs) gives both weathers to the same drawing code. In play a storm appears at its 12-hour warning and is lost once it has passed and is farther off than it was then, as in 1.1.
+- **Landing text** reads the selected site's own hours for the next five days. Until the planet is ready it says "Looking for typhoons…". Japanese and Chinese wait for 6B.
+- **Circle.** Storms reach further on their poleward side, so the circle is shifted and sized to fit. Against 300 sites over one year on the saved planet, 1,385 of 1,491 typhoon hours lie inside it, and no hour inside it is without a typhoon. Of the 106 outside, 33 are more than 50 km out. Many of those mix ordinary rain with a trace of typhoon rain.
+- **Cost, offline on one fast Mac:** planet 1.4–1.5 s in the background, 30 MiB kept while choosing a site, tile fingerprint 6 ms, paths of up to six storms 8 ms, first site 55 ms on click and less afterwards. The wind card now waits for the whole planet, so it appears a little later than before. Frame times in the game are not measured.
+- **Checks:** Release build 0 warnings, 0 errors. `typhoon-approach` passed with the ship's list, the map and the alert naming the same storm and hour. No game launch. The look, the handover to a starting game and 1.1 with the box off are for 5D-5.
+- **Open, for the owner:** 1.1 removes any typhoon that would form after landing and reach the starting site within 8 days. The new weather has no such rule, so a calm forecast on the ship can still be followed by an early typhoon.
 
 ### 5D-3 · Weather tab, site choice and season letters
 

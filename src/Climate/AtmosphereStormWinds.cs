@@ -201,23 +201,48 @@ internal static class AtmosphereStormSite
                 double edge = AtmosphereStormWinds.Shape(wind, width).Edge;
                 if (d - edge >= AtmosphereStormWinds.CloudDeg)
                     return 0;
-                // Rain that would darken the sky can reach further than the wind.
-                double wet = edge, dry = Max(edge, d);
-                if (AtmosphereStormWinds.RainAt(dry, wind, width, lat, damp, own) * luck >= LeastMm)
-                    wet = dry;
-                else if (AtmosphereStormWinds.RainAt(edge, wind, width, lat, damp, own) * luck >= LeastMm)
-                    for (int i = 0; i < 7; i++)
-                    {
-                        double middle = (wet + dry) / 2;
-                        if (AtmosphereStormWinds.RainAt(middle, wind, width, lat, damp, own) * luck >= LeastMm)
-                            wet = middle;
-                        else
-                            dry = middle;
-                    }
+                double wet = Edge(wind, width, lat, damp, own, luck, Max(edge, d));
                 return AtmosphereStormWinds.HighCloudAt(d - wet, d, Atan2(place.Dot(outNorth), place.Dot(outEast)), lat);
             }
         }
         return hours;
+    }
+
+    /// <summary>
+    /// How far out, in degrees, a storm's wind or its real rain reaches. Rain that would darken the sky can go further than the
+    /// wind. Looks no further than the distance given.
+    /// </summary>
+    private static double Edge(double wind, double width, double lat, double damp, double own, double luck, double most)
+    {
+        double wet = AtmosphereStormWinds.Shape(wind, width).Edge, dry = Max(wet, most);
+        bool Rains(double at) => AtmosphereStormWinds.RainAt(at, wind, width, lat, damp, own) * luck >= LeastMm;
+        if (Rains(dry))
+            return dry;
+        if (Rains(wet))
+            for (int i = 0; i < 7; i++)
+            {
+                double middle = (wet + dry) / 2;
+                (wet, dry) = Rains(middle) ? (middle, dry) : (wet, middle);
+            }
+        return wet;
+    }
+
+    /// <summary>
+    /// The circle a living storm's wind and rain fill at one moment, for the world map. A storm reaches further on its poleward
+    /// side, so the middle of the circle lies a little poleward of the storm's centre.
+    /// </summary>
+    internal static (Direction Middle, double Radius) Circle(AtmosphereStorm storm, long tick)
+    {
+        long index = DivRem(tick - storm.Start, AtmosphereStorm.Step, out long left);
+        StormFix a = storm.Path[index], b = storm.Path[Min(index + 1, storm.Path.Length - 1)];
+        double f = left / (double)AtmosphereStorm.Step, own = AtmosphereStormWinds.OwnSize(storm), luck = AtmosphereStormWinds.Luck(storm);
+        double Mix(double x, double y) => x + f * (y - x);
+        double wind = Mix(a.WindMs, b.WindMs), size = Mix(a.SizeDeg, b.SizeDeg), damp = Mix(a.Damp, b.Damp);
+        Direction centre = storm.CentreAt(tick);
+        double lat = centre.Latitude;
+        double At(double there) => Edge(wind, AtmosphereStormWinds.Width(own, size, there), there, damp, own, luck, NearDeg);
+        double about = At(lat), north = At(Min(lat + about, 90)), south = At(Max(lat - about, -90));
+        return (Direction.At(centre.Longitude, Clamp(lat + (north - south) / 2, -90, 90)), (north + south) / 2);
     }
 
     /// <summary>

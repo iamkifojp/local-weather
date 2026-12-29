@@ -140,6 +140,7 @@ Balanced reduces damage. Realistic also lets winds tear off constructed roofs. N
   <LocalWeather_PassageEye>The eye is passing. Strong winds can return.</LocalWeather_PassageEye>
   <LocalWeather_PassageRear>The rear bands of the typhoon are passing.</LocalWeather_PassageRear>
   <LocalWeather_PassageRecovery>The typhoon is moving away.</LocalWeather_PassageRecovery>
+  <LocalWeather_LandingWait>Looking for typhoons…</LocalWeather_LandingWait>
   <LocalWeather_LandingStrong>A strong typhoon will arrive about {0} after landing, with heavy rain and gales.</LocalWeather_LandingStrong>
   <LocalWeather_LandingWeak>A weak typhoon will arrive about {0} after landing, with rain and gusts.</LocalWeather_LandingWeak>
   <LocalWeather_LandingStrongNow>A strong typhoon is already over this site. You would land in the storm.</LocalWeather_LandingStrongNow>

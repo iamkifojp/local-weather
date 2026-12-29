@@ -43,6 +43,9 @@ internal sealed class AtmosphereStorm
     /// <summary>Fixes up to the meeting that ended it.</summary>
     internal int Shown => Death is { } death ? (int)Min(Path.Length, (death - Start) / Step + 1) : Path.Length;
 
+    /// <summary>When it is gone, by itself or in that meeting.</summary>
+    internal long ShownEnd => Path[Shown - 1].Tick;
+
     internal static long HourAfter(long tick) => -FloorDiv(-tick, Hour);
     private static long FloorDiv(long a, long b) => a >= 0 ? a / b : -((b - 1 - a) / b);
 

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · The world map and landing screen now show the [new weather's own typhoons](docs/atmosphere/5d-presentation.md#5d-2-results-30-december-2026) instead of 1.1's. The planet is worked out once in the background while you choose a site, and the game reuses it. Release build and the focused `typhoon-approach` check passed. In-game verification remains in 5D-5.
+
 - 30 December 2026 · [Typhoon signs and warnings](docs/atmosphere/5d-presentation.md#results-30-december-2026) now work in the new weather, as in 1.1: swells and a red sunset up to 36 hours ahead, and a warning up to 12 hours ahead. Spiral cirrus now runs ahead of each typhoon and shows in the Sky HUD, including for storms that pass by. Release build and the focused `typhoon-approach` check passed. In-game verification remains in 5D-5.
 
 - 30 December 2026 · Fixed [supercell tornadoes](docs/atmosphere/5c-typhoons.md#5c-4-supercell-correction--30-december-2026) almost never forming in the new weather. Any rainy inland thunderstorm on suitable land can now bring one, about as often as in 1.1, and it stays until the storm ends. Release builds, the focused tornado check and an offline replay passed. Not yet seen in the game.
