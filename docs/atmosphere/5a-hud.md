@@ -209,3 +209,15 @@ The hot limit matches the Weather tab's hot days. The Moisture and temperature i
   - `SkyHudSize` `ExposeData()` round-trip passed: `0.85f` persisted, `3.0f` clamped to `1.5f`, `ResetDisplay()` restored `NaN` (automatic) and survived round-trip.
 - **Owner decision · 30 December 2026:** Keep 1.2 Sky HUD tooltips at the **middle level** (qualitative wind + compass, plain-eye sky headlines + watch/change guidance, tech-level cloud names, active warnings, outdoor `°C`), gated via `WeatherInformation.Ask(map.Tile, WeatherSection.Summary)` so future **Weather Tech** add-ons can lock/hide them and layer high-level instrument readouts (hPa pressure/trends, mm/h, exact m/s, quantitative storm probabilities/tracks) on top.
 - **Manual-only / deferred:** real-mouse drag, right-click reset, and live hover tooltip feel remain manual-only; Japanese and Chinese text remain deferred to **6B**.
+
+## 5A-3 record corrections · 30 December 2026 · Claude Code
+
+Both code fixes hold. The timer fix was checked by reading the code, because no test covers it. These notes replace the matching claims above.
+
+- **UI scale:** the "1.25" check made the interface smaller. `Prefs.UIScale` already includes the display's own 2×, so the run measured 2560 × 1440 units instead of the usual 1600 × 900. Larger interface scales remain untested and move to [5B](5b-accessibility.md).
+- **Launches:** six, with five failures. `pickle-gyppe9mf` (a 10 second wait timed out) was missing from the list.
+- **Typhoon test:** the failure in `pickle-s_bqi5x0` was an outdated check in `atmosphere-live.feature`, broken since 4D-3b brought lightning to strong typhoons. `LiveAtmosphereSteps` now expects the hour's resolved weather, and its rain ban check expects the same weather back. Built with 0 warnings and 0 errors, not run in the game.
+- **Weather tab comparison:** the icons are about 40 px, the intended size when space is short, not 64.
+- **Typhoon picture:** it shows the warning and wind, but was taken before the Sky icon showed rain.
+- **Night picture:** the tooltip says cloud covers the sky while the icon shows a moon. Carried to 5B.
+- **Mouse:** dragging, right-click reset and hovering are left to the owner, agreed 30 December.

@@ -206,7 +206,8 @@ public static class LiveAtmosphereSteps
         Map map = MapAt(ctx, tile);
         WeatherSource source = Source(ctx, tile);
         WeatherMoment now = source.HourAt(GenTicks.TicksAbs), smooth = source.At(GenTicks.TicksAbs);
-        string expected = now.Falling == FallingKind.Rain ? "Rain" : now.Falling == FallingKind.Snow ? now.Mm < 6f ? "SnowGentle" : "SnowHard" : "Clear";
+        // Storms can bring lightning, so ask for the hour's resolved weather and not only whether it rains.
+        string expected = (KnownWeather.ForStage(LiveStorms.At(map, source, GenTicks.TicksAbs).Weather) ?? WeatherDefOf.Clear).defName;
         float season = map.TileInfo.temperature + GenTemperature.OffsetFromSeasonCycle(GenTicks.TicksAbs, map.Tile) +
             (float)AccessTools.Method(typeof(GameConditionManager), "AggregateTemperatureOffset").Invoke(map.gameConditionManager, null)!;
         string found = $"{tile} at hour {hour}: {map.weatherManager.curWeather.defName}, {map.mapTemperature.OutdoorTemp:F1} C, {now.Mm:F1} mm, wind {now.WindMs:F1} m/s -> {map.windManager.WindSpeed:F2}, shade {now.Shade:F2}";
@@ -222,11 +223,13 @@ public static class LiveAtmosphereSteps
     public static void RainBan(PickleContext ctx)
     {
         Map map = MapAt(ctx, Twin);
+        WeatherDef before = map.weatherManager.curWeather;
+        ctx.Require(before.rainRate > 0f, $"Expected rain before the ban, got {before.defName}.");
         map.weatherDecider.DisableRainFor(5);
         Ticks(1);
         ctx.Assert(map.weatherManager.curWeather == WeatherDefOf.Clear, $"Got {map.weatherManager.curWeather} during the ban.");
         Ticks(6);
-        ctx.Assert(map.weatherManager.curWeather.defName == "Rain", "The rain did not come back.");
+        ctx.Assert(map.weatherManager.curWeather == before, $"{before.defName} did not come back.");
     }
 
     [Then("the next year is ready before New Year and no tick is held up", TimeoutSeconds = 120)]
