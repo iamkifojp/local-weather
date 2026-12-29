@@ -1,6 +1,6 @@
 # 5B · Can every player read the weather?
 
-**Planned 30 December 2026 by Claude Code. Awaiting owner approval.** Default turn: Antigravity. No game code before approval.
+**Planned by Claude Code and approved by the owner, 30 December 2026**, with the three fixes, one windowed launch and the cloud wording below. Default turn: Antigravity.
 
 ## Goal
 
@@ -18,7 +18,7 @@ A player should be able to read the Sky HUD at any interface size, without relyi
 | Finding | Evidence | Proposal |
 |---|---|---|
 | **Enlarging the interface can shrink the HUD.** The 70% size starts when the interface is 800 px tall or less. In a 1600 × 900 window, a 125% interface is 720 px tall. HUD icons drop from 56 to 49 px at normal scale, just when the player asked for larger ones | Calculated from `LiveSkyHud.Size` and the game's `UI.ApplyUIScale` | Decide from the screen height before the player's own scaling: `UI.screenHeight * Prefs.UIScalePreference`. A Steam Deck at 100% still gets 70%. The player's slider still wins |
-| **The icon can contradict its tooltip.** "No stars. Cloud covers the sky" appeared beside a moon and a small cloud | `night.png` and its log in `pickle-x6gwdcvj`. The words follow total cloud, the icon follows cloud type | Keep the locked icons. When the cloud is cumulus, use new words: "Mostly cloudy, with a few gaps", day and night |
+| **The icon can contradict its tooltip.** "No stars. Cloud covers the sky" appeared beside a moon and a small cloud | `night.png` and its log in `pickle-x6gwdcvj`. The words follow total cloud, the icon follows cloud type | Keep the locked icons. When the cloud is cumulus, use new words (owner's choice): "Mostly cloudy, with some blue sky" by day and "Mostly cloudy, with a few stars" at night |
 | **Shadows cannot be turned off** | No setting. 4D suggested a checkbox in 6B | Add it now: "Cloud shadows", on by default. It removes the moving shadows only. Overcast days still look dull |
 
 ## Steps
@@ -66,8 +66,8 @@ If the game limits 150% in the test window, record that instead of forcing it. S
 - The three fixes are in, or the owner has declined them.
 - The owner has seen the clips and any failed icon.
 
-## Owner decides
+## Owner decisions · 30 December 2026
 
-1. Approve the plan, including one windowed launch.
-2. Add the cloud shadow checkbox now, as recommended, or leave it for 6B.
-3. Keep the HUD full size when a player enlarges the interface, as recommended, or keep today's rule. The catch is that a full-size HUD takes more of the screen: 200 of 1280 px across at 125% in a 1600 × 900 window.
+1. Plan approved, including one windowed launch.
+2. Add the cloud shadow checkbox now, not in 6B.
+3. Keep the HUD full size when a player enlarges the interface. The catch is that a full-size HUD takes more of the screen: 200 of 1280 px across at 125% in a 1600 × 900 window.
