@@ -139,3 +139,5 @@ One windowed launch: [accessibility-5b3.feature](../../Mod/Pickle/Features/acces
 **Seen, not changed:** in the typhoon picture, the bottom of the Learning Helper covers the top of a long alert list. The panel moves the helper down 78 px, so this can happen sooner than without it. Closing the helper or moving the panel clears it.
 
 **Not checked:** the mouse (after the mod is finished), the settings window's new checkbox by eye, snow in a naturally snowy colony, and the full test suite. The dusk clip is sped up.
+
+**Owner review:** dusk and 3x speed clips approved on 30 December 2026. 5B is closed.
