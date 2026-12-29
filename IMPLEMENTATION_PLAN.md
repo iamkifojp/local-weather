@@ -2645,3 +2645,8 @@ For the final version. The trial build stays as it is for T3.
 - Owner decision reversed: dust storms are in. 4F must balance lightning fires, storm wind on turbines, dimming and heavier snow.
 - After the owner's first look: rain tints halved, coastal rain grey, layers keep up at high speed. `pickle-7ugnweij` passed 1/1. Then light, normal and heavy rain, and cloud shadows for dry lightning. Light rain is a drizzle of the game's small streaks, the owner's choice. `pickle-dk2psdzk` passed 1/1. The owner approved coastal rain and dry lightning.
 - **Next:** the owner judges the looks, then 4D-4, with a real change from one storm look to another added. Memory on watch (up to 112.6 MiB). Local `main`, unpushed.
+
+**4D-4 passed / awaiting the owner's look / 29 December 2026 / Claude Code**
+- `pickle-u0vp08bj` passed 1/1: whole storms, sunshower, front, night, two raining colonies, forced weather, reload, switching off. [Results](docs/atmosphere/4d-clouds-shadows.md#4d-4-results--29-december-2026).
+- Owner decision: rain need not open or close with a drizzle. The model's own variety stays.
+- **Next:** the owner's look closes 4D. Then the Phase Gate for the next stage. Local `main`, unpushed.

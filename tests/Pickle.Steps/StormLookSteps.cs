@@ -21,10 +21,10 @@ public static class StormLookSteps
     private const int Coast = 72375;
     private static int desert, monsoon, snowy, stormy, rainy;
 
-    private static StormLook Plan(WeatherMoment m, StormPlace place, float celsius) => StormLooks.Of(m, m.Falling, place, celsius, false, true);
+    internal static StormLook Plan(WeatherMoment m, StormPlace place, float celsius) => StormLooks.Of(m, m.Falling, place, celsius, false, true);
 
     /// <summary>The place, out of some spread over the planet, with the most hours of what is wanted later this year.</summary>
-    private static int Search(PickleContext ctx, Func<AtmospherePlace, bool> fits, Func<StormLook, bool> wanted, string what, float mm = 0f)
+    internal static int Search(PickleContext ctx, Func<AtmospherePlace, bool> fits, Func<StormLook, bool> wanted, string what, float mm = 0f)
     {
         var world = (AtmosphereWorld)AccessTools.DeclaredField(typeof(LiveAtmosphere), "atmosphere").GetValue(null)!;
         int year = GenTicks.TicksAbs / 3600000, best = -1, most = 0, tried = 0, first = GenTicks.TicksAbs / 2500 % 1440 + 200;

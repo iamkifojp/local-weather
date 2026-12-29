@@ -330,6 +330,21 @@ One rule, [`StormLooks`](../../src/Climate/StormLooks.cs), picks both the game's
 - **The test had passed both times**, because it checked settings. `rain-levels.feature` now measures streaks in the picture.
 - **Checks:** `Climate.Tests` 13,820 passed, before the drizzle, which changed only drawing. `pickle-dk2psdzk` (final rain levels and coast) passed 1/1. `pickle-_kmu5m3n` (all looks, before the final light and heavy rain) passed 1/1. 0 logged errors. Seven launches in all, with `pickle-bkaum_z3`, `pickle-nu80md7m` and the comparisons `pickle-ryd_1iec`, `pickle-pgri6tw3` and `pickle-0vijyshs`.
 
+## 4D-4 results · 29 December 2026
+
+`cloud-final.feature`, `pickle-u0vp08bj`: 1/1 passed, windowed, 0 logged errors. A tropical colony, the stormy coast and the Beijing twin in one game. Awaiting the owner's look at the clips.
+
+- **Whole storms.** One opens as a drizzle (mm: 1.0, 1.9, 2.4, 2.7, 2.8, 2.9, 6.1, then thunder up to 15.4) and stops at 6.2. One opens as normal rain (3.9, 6.5, 8.3, thunder up to 10.6) and thins out at 1.8. In 25 ticks the looks change by at most 3% of a rain layer, .7% of the rain and .5% of the tint.
+- **How rain begins and ends is left to the model.** The owner does not want every rain to open or close with a drizzle. Of 125 spells with thunder in three years at ten places, 1 in 100 opens at full strength and 37 have drizzle and normal rain on both sides. No code was changed for this.
+- **Skies.** Sunshower, a front arriving, late sun, night without shadows, rain before dawn.
+- **Two raining colonies**, switched back and forth: each keeps its own lean (-13.8 and 29.2 degrees, both exact), rain and sky.
+- **Forced rain** gives the game its own rain, lean and light back, and ours returns after it.
+- **Reload** in a thunderstorm: same weather, layers, tint and sky. **Switching off** removes the hooks.
+- **Launches:** three. `pickle-5inl6swd` failed because the test's colony had no storm of the wanted length, and `pickle-rqc580w1` because the test drew no frames while the shadows should fade.
+- **Memory** 100.0 MiB, inside the mark this time.
+
+**Not seen in the game:** the shadows' fade at dusk itself (light between 30 and 60%), squalls, the extreme desert's orange sandstorm, looks at high game speed, other visual mods.
+
 ## Owner decisions
 
 1. **The cloud list and its shadows.** Approve the ten types, the six looks and the low-tech names, or change them.
