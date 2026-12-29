@@ -117,7 +117,7 @@ Clouds evolve independently of the game's weather label. Drive coverage, shape, 
 
 **Wind in play.** Align cloud, mist, dust and snow movement with the appropriate flow. Check bounded slant for rain because the streaks are drawn into the texture. Separate sustained wind from gusts and apply storm speed once in [WindSpeedPatch](../src/Patches/WindSpeedPatch.cs). Keep current gameplay as the fallback if inputs are unavailable.
 
-**Turbines.** Establish the speed distribution first. Then try a switchable directional efficiency rule on vanilla turbines. Both directions along the axis give full output. The owner's perpendicular target is **50% output**. A candidate multiplier is `1 − 0.5 × sin²(angle)`, giving 75% at 45°. Show prevailing and seasonal direction during placement. Measure annual yield, calm spells, batteries and heat-wave cooling risk before selecting defaults. Evaluate modded turbines separately. No coupling to item physics, gas drift or another wind mod.
+**Turbines.** Establish the speed distribution first. Then try a switchable directional efficiency rule on vanilla turbines. Both directions along the axis give full output. The owner approved a [±45° margin](atmosphere/4f-gameplay.md#placement-rule-approved-29-december-2026) for Balanced and Realistic on 29 December 2026. Perpendicular output is 50% and 0% respectively. Vanilla ignores direction. Show prevailing and seasonal direction during placement. Measure annual yield, calm spells, batteries and heat-wave cooling risk before selecting defaults. Evaluate modded turbines separately. No coupling to item physics, gas drift or another wind mod.
 
 ## Planetsmith first, then Real Earth
 

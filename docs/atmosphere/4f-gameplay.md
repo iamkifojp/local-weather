@@ -1,10 +1,10 @@
 # 4F · Wind power and storm effects
 
-**Proposed 29 December 2026 by Codex. Awaiting owner approval.** Can a colony rely on wind and solar power, and what does a storm cost it in fires, growing time and travel?
+**4F-1 started 29 December 2026 by Codex.** The owner approved the start and the shared ±45° placement margin. Can a colony rely on wind and solar power, and what does a storm cost it in fires, growing time and travel?
 
 ## Entry check
 
-Clear through `d4c1d83`. The 4E diff was documentation only. The owner deferred [visual review](4e-readability.md) to colony play and player feedback. No open PRs or statuses on the tracked remote commit. The 4D checkbox fix passed its Tier 0 build. Regression and live checks were skipped per Tier 0.
+Clear through `654312a`. The 4E deferral and 4F planning diffs were documentation only. The owner deferred [visual review](4e-readability.md) to colony play and player feedback. No open PRs or statuses on the tracked remote commit. The 4D checkbox fix passed its Tier 0 build. Regression and live checks were skipped per Tier 0.
 
 Status only. Earlier accepted calibration, speed, memory and rain fade misses stand. The isolated 674 ms tick remains on watch. Narrower storm floods and the typhoon eye stay in 5C, world clouds in 5D, visual mod compatibility in 6D and planet tuning in 6C. Earlier release and research deferrals are unchanged.
 
@@ -24,6 +24,30 @@ Compare one 60-day year per setup, including energy by quadrum, peak output, tim
 
 **Done when** the three results show typical production, outages and missing conditions. Publish limits before tuning. A single coast cannot establish global balance.
 
+### 4F-1 findings · 29 December 2026 · in progress
+
+**The game can drive a turbine close to maximum even during a weak local wind.** In RimWorld 1.7.5041 rev1065, `Verse.WindManager` updates every tick. For base noise n, 1.2 sets `b = clamp(LocalMs / 4 × (0.7 + 0.3n), 0.04, 2)`. Weather factor f and offset m blend across transitions. With no other wind sources or game conditions, final wind is `bf` when m is zero, otherwise `m + (b − 0.04) / 1.96 × (2f − m)`. Conditions can raise the minimum and a local wind source can raise the result further.
+
+`CompPowerPlantWind` samples every 250 ticks. Core and Odyssey WeatherDefs supply the values below. The 1.1 wind hook skips controlled maps. The extra effect is native weather scaling on top of modeled wind. 4F-2 should isolate this effect before choosing gust strength.
+
+| Weather | Local m/s | f | m | Base W | With weather W |
+|---|---:|---:|---:|---:|---:|
+| Calm clear example | 0 | 1 | 0 | 92 | 92 |
+| Coastal rain | 3.8 | 1.5 | 0 | 1,890 | 2,835 |
+| Rainy thunderstorm | 0.7 | 1.5 | 1.25 | 348 | 3,104 |
+| Sandstorm | 13.9 | 1.5 | 1.25 | 3,450 | 3,450 |
+| Typhoon with thunder | 17.3 | 1.5 | 1.25 | 3,450 | 3,450 |
+
+Calculated at full weather strength with fixed n = 0.55 from [WindSurveyModel](../../tests/Pickle.Steps/WindSurveyModel.cs), unobstructed, using rounded speeds logged in `pickle-u8egaauh` except the calm example. The wattages are estimates. At full thunder strength even minimum base wind gives 2,875 W.
+
+**Saved data.** Ran `python3 .local/atmosphere/4f/survey.py` and saved `survey.txt` alongside it. With fixed n = 0.55 and weather scaling omitted, 1,440 hourly samples per site from 4B's LocalWind export imply 1,917 W mean at coast 72375 and 783 W at mountain edge 34166. The coast is temperate forest. Neither result counts toward the three matched runs.
+
+**Site search.** Matched all 8,629 Grasslands records from the earth30 export to the biome code in the 4D save. Of 6,837 flat grassland tiles, the two above 30° absolute latitude were surrounded by ocean. Closest non-island candidate by the six nearest centers is 93220 at 29.77° N, 130.24° E, elevation 50 m, ocean to the north. That world used extra mods and 30% land. Prefer 35–45° in the actual profiles, then the closest non-island match to 40°. Record any latitude shortfall.
+
+**Other systems.** The installed `CompPowerPlantSolar` follows current sky glow each powered tick. A full-strength typhoon multiplier of 0.55 would reduce an otherwise full 1,700 W to 935 W before other effects. Growth uses cell light between each plant's minimum and optimum, updated in 2,000-tick batches. Both thunder definitions separately schedule strikes and flashes at strength / 1,200 per tick. A strike need not ignite a fire. Gentle and heavy snow rates are 0.8 and 1.2. SteadyEnvironmentEffects samples about 0.06% of cells per tick and passes 0.046 times the blended rate to snow deposition before local adjustments and melt.
+
+**Pending approval under AGENTS.md.** The saves lack simultaneous wind noise, weather transitions, sky glow and electrical output for the three profiles. A world-only probe cannot supply those map histories. Propose one windowed 60-day run per profile at 250 × 250, same local calendar start, one clear turbine, one uncovered panel and one sheltered 600 Wd battery at half charge. Record generator output every 250 ticks, faults separately, and replay a common 1,000 W base load plus 200 W cooling demand above 30 °C offline. Use stock 50% battery charging efficiency. Compare daily and quadrum energy, longest lull, cap share and unmet cooling hours. Preserve pure vanilla gameplay and disclose any measurement tooling. No probe or map simulation launched. No balance decision until the matched results are available.
+
 ## 4F-2 · Player settings for wind and solar
 
 The owner requested Vanilla, Balanced and Realistic. Propose independent 1.2 controls for turbine power and solar power, separate from the overall weather preset. Compare the settings offline on identical 1.2 hours. Keep 1.1 and API-only behavior intact.
@@ -31,8 +55,8 @@ The owner requested Vanilla, Balanced and Realistic. Propose independent 1.2 con
 | Setting | Wind turbine | Solar generator |
 |---|---|---|
 | Vanilla | Use the game's base wind noise and native weather modifiers for generation. No Local Weather local-speed adjustment, extra gusts or direction penalty. | Use the game's sky glow before extra Local Weather dimming. No extra panel multiplier. |
-| Balanced | Use local wind and bounded gusts. Compare the earlier 100/75/50% placement rule at 0/45/90° with direction off. | Apply half the additional storm dimming loss once. |
-| Realistic | Compare a small turbine power curve with local speed and temporary misalignment as the rotor turns toward the wind. | Use the full storm dimming estimate once. Treat this as a weather approximation pending irradiance calibration. |
+| Balanced | Use local wind and bounded gusts. Use the approved ±45° margin and a 50% floor. | Apply half the additional storm dimming loss once. |
+| Realistic | Compare a small turbine power curve using local speed and the approved ±45° margin with a 0% floor. | Use the full storm dimming estimate once. Treat this as a weather approximation pending irradiance calibration. |
 
 Vanilla means zero direct adjustment at the generator for the same game weather. Changed weather frequency can still change annual totals. Verify against vanilla calculations for the same inputs. Bypass only the generator effects so wind visuals and crops retain their own rules. Confirm access to unmodified wind and glow before choosing hooks. Respect other mods, roof coverage, obstacles, conditions and existing player opt-outs. Never divide final output by a guessed multiplier.
 
@@ -40,14 +64,17 @@ Vanilla means zero direct adjustment at the generator for the same game weather.
 
 The installed default turbine produces `2300 × min(game wind, 1.5)` W before obstructions, up to 3,450 W. It loses 20% per blocked cell. Compare the current gust mix with sustained wind alone and check weather amplification once. Keep storms and tracks fixed.
 
-A [3 kW turbine with passive yaw](https://riamwind.co.jp/english/3kw/) turns toward the wind. Building rotation alone does not establish rotor misalignment. For a fixed rotor below rated speed, [the cosine-cubed approximation](https://wes.copernicus.org/articles/9/1547/2024/wes-9-1547-2024.html) gives the following examples. These are idealized, especially at large angles. Obtain a documented speed curve and yaw response before claiming measured realism.
+### Placement rule approved 29 December 2026
 
-| Residual angle | 0° | 15° | 30° | 45° | 60° | 90° |
-|---|---:|---:|---:|---:|---:|---:|
-| Fraction of aligned power | 100% | 90.1% | 65.0% | 35.4% | 12.5% | 0% |
-| At 2,300 W aligned | 2,300 | 2,073 | 1,494 | 813 | 288 | 0 |
+RimWorld only allows cardinal placement. Measure the smallest angle `a` to **either end** of the turbine axis, from 0° to 90°. A 180° wind reversal therefore leaves efficiency unchanged. For unknown direction use 100%. Otherwise set `θ = 2 × max(0°, a − 45°)`. Convert θ to radians for trigonometry. Apply the multiplier once to aligned output in 4F-2. Keep 4F-1 free of placement penalties.
 
-For the [Balanced placement option](../DYNAMIC_WIND_PROPOSAL.md), compare both axes with `1 − 0.5 × sin²(angle)`. Unknown direction leaves output unchanged. Show seasonal and prevailing wind during placement before enabling a permanent placement penalty. Report the effect of poor orientation and calm spells separately.
+| Angle from axis | 0–45° inclusive | 60° | 75° | 90° |
+|---|---:|---:|---:|---:|
+| Vanilla | 100% | 100% | 100% | 100% |
+| Balanced · `1 − 0.5 × sin²(θ)` | 100% | 87.5% | 62.5% | 50% |
+| Realistic · `cos³(θ)` | 100% | 64.95% | 12.5% | 0% |
+
+The compressed angle adapts the [cosine-cubed model](https://wes.copernicus.org/articles/9/1547/2024/wes-9-1547-2024.html) for play. Real [passive-yaw turbines](https://riamwind.co.jp/english/3kw/) can turn into the wind. Do not stack a separate yaw penalty. Show prevailing and seasonal wind during placement. Compare both axes and direction off at the same site.
 
 ### Solar reference
 
