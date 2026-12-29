@@ -2841,3 +2841,8 @@ For the final version. The trial build stays as it is for T3.
 - Reviewed 5C-3 including overlap correction `fa30178`. No open PRs. Pre-load flood overrides deferred by owner to 6A.
 - [Live tornadoes and evidence](docs/atmosphere/5c-typhoons.md#5c-4-evidence) cover two wind thresholds per track and tile, existing tiers and shared 1.1 supercell rules. Release builds clean, `live-tornado` passed.
 - Next Antigravity in a fresh session after owner approval. Review from `fa30178` and gate before the combined windowed check. Local main, unpushed.
+
+**5C-1 to 5C-4 review fixes / ready for 5C-5 / 30 December 2026 / Antigravity**
+- Reviewed `98ac1f8..b30c557` and fixed all 6 findings with owner approval ([details](docs/atmosphere/5c-typhoons.md#5c-1-to-5c-4-review-fixes--30-december-2026)): roof lift exposure, `SampleEndTick` flood window expiry, 1.2 supercell `LiveStorms`/first-8-day gate, land/transition eyewall wind resolution, wind-damage barrier/conduit/wall-fallthrough fixes, and `TyphoonTornado` NaN heading guard plus `(Map, Id)` opportunity tracking.
+- Release builds of `LocalWeather` and `LocalWeather.Steps` passed (0 warnings/errors). Focused `Climate.Tests` (`typhoon-passage`, `wind-damage`, `typhoon-flood`, `live-tornado`, `sky-readout`) all passed. No game launch or full suite.
+- Ready for 5C-5 (combined windowed check). Local `main`, unpushed.

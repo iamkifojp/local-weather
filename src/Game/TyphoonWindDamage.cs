@@ -13,9 +13,9 @@ internal static class TyphoonWindDamage
 
     internal static void Tick(Map map, WeatherSource source)
     {
-        if (failed || !map.IsPlayerHome || LocalWeatherMod.Settings is not
-            { IsApiOnly: false, NewWeather: true, RegionalStorms: true, Typhoons: true, TyphoonDamage: var mode }
-            || mode == WindDamageMode.None)
+        if (failed || !map.IsPlayerHome || !ScheduledWeather.LiveTyphoons ||
+            LocalWeatherMod.Settings is not { IsApiOnly: false, NewWeather: true, TyphoonDamage: var mode } ||
+            mode == WindDamageMode.None)
             return;
         try
         {
@@ -80,12 +80,15 @@ internal static class TyphoonWindDamage
                     map.roofGrid.SetRoof(cell, null);
             }
 
-            if (wall && structural && building!.Position == cell)
+            if (wall)
             {
-                var kind = WindDamage.Wall(Connected(cell + IntVec3.North), Connected(cell + IntVec3.East),
-                    Connected(cell + IntVec3.South), Connected(cell + IntVec3.West));
-                if (selected || kind != WindTarget.Wall)
-                    Strike(building, kind, score, cell);
+                if (structural && building!.Position == cell)
+                {
+                    var kind = WindDamage.Wall(Connected(cell + IntVec3.North), Connected(cell + IntVec3.East),
+                        Connected(cell + IntVec3.South), Connected(cell + IntVec3.West));
+                    if (selected || kind != WindTarget.Wall)
+                        Strike(building, kind, score, cell);
+                }
                 return;
             }
             if (!selected)
@@ -104,7 +107,9 @@ internal static class TyphoonWindDamage
                     return;
                 }
                 if (thing is Building equipment && equipment.Faction == Faction.OfPlayer && !equipment.def.IsFence &&
-                    !equipment.def.IsWall && !equipment.def.IsDoor && equipment.def.IsBuildingArtificial && !equipment.def.IsSmoothed)
+                    !equipment.def.IsWall && !equipment.def.IsDoor && equipment.def.IsBuildingArtificial && !equipment.def.IsSmoothed &&
+                    equipment.def.altitudeLayer != AltitudeLayer.Conduits &&
+                    (equipment.def.fillPercent > 0f || equipment.def.passability != Traversability.Standable))
                 {
                     Strike(equipment, WindTarget.Equipment, score, cell);
                     return;
@@ -112,8 +117,12 @@ internal static class TyphoonWindDamage
             }
         }
 
+        private static bool IsSolidBarrier(Building b) =>
+            !b.def.IsFence && (b.def.IsWall || b.def.building?.isNaturalRock == true || b.def.IsSmoothed ||
+                (b.def.passability == Traversability.Impassable && b.def.fillPercent >= 0.99f));
+
         private bool Connected(IntVec3 cell) =>
-            cell.InBounds(map) && cell.GetEdifice(map) is { } b && (b.def.IsWall || b.def.IsDoor);
+            cell.InBounds(map) && cell.GetEdifice(map) is { } b && (b.def.IsDoor || IsSolidBarrier(b));
 
         private void Strike(Thing target, WindTarget kind, float score, IntVec3 cell)
         {
@@ -132,10 +141,14 @@ internal static class TyphoonWindDamage
                 IntVec3 c = cell + Step(n);
                 if (!c.InBounds(map))
                     break;
-                Building? obstacle = c.GetEdifice(map);
-                if (obstacle != null && obstacle != target && !obstacle.def.IsFence &&
-                    (obstacle is Building_Door door ? !door.Open :
-                     obstacle.def.IsWall || obstacle.def.building?.isNaturalRock == true || obstacle.def.IsSmoothed))
+                if (target == null)
+                {
+                    if (c.GetRoof(map) is { isThickRoof: true } ||
+                        (c.GetEdifice(map) is { } rock && (rock.def.building?.isNaturalRock == true || rock.def.IsSmoothed)))
+                        return 0;
+                }
+                else if (c.GetEdifice(map) is { } obstacle && obstacle != target &&
+                    (obstacle is Building_Door door ? !door.Open : IsSolidBarrier(obstacle)))
                     return 0;
                 if (c.GetPlant(map) is { LifeStage: PlantLifeStage.Mature } tree && tree.def.plant.IsTree)
                     exposure *= .6f;

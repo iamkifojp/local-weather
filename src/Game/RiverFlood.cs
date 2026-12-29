@@ -65,7 +65,7 @@ internal static class RiverFlood
         {
             rain = new TyphoonRain();
             rain.Restore(source, passage, hour);
-            active.Add((passage.Id, passage.EndTick, rain));
+            active.Add((passage.Id, passage.SampleEndTick, rain));
         }
 
         bool wet = m.Falling == FallingKind.Rain && m.EyeClear == 0 &&

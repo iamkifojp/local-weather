@@ -115,6 +115,20 @@ At most two per tile per typhoon, outside the eye. Use two fixed draws per tile 
 - A continuous run of squall hours has one opportunity one hour after onset while rain is applied. Reuse the 1.1 terrain and climate potential, 22% base chance scaled by potential and strength, tier blend, movement and damage.
 - Runtime and Pickle steps Release build passed with zero warnings and errors. [Focused check](../../tests/Climate.Tests/LiveTornadoChecks.cs) `live-tornado` passed for knots, interpolation, eye, repeat crossings, failed placement logic, conditional second, New Year reconstruction and squall timing. No full suite or game launch. Verify actual spawning, warning, switches, steering and fade in 5C-5.
 
+### 5C-1 to 5C-4 review fixes · 30 December 2026
+
+Reviewed `98ac1f8..b30c557` before 5C-5 and fixed all six findings:
+
+1. **Roof lift shelter (`TyphoonWindDamage.cs`):** Roof lift (`target == null`) is no longer blocked by artificial walls or closed doors; only natural/smoothed rock, overhead mountain (`isThickRoof`), and mature trees shelter roofs.
+2. **Flood window expiry (`TyphoonPassage.cs`, `RiverFlood.cs`):** Added `SampleEndTick = HourAfter(end) * Hour` so live `TyphoonRain` windows are not evicted and rebuilt on the final sampled hour of non-hour-aligned storms.
+3. **1.2 supercell gates (`StormSwitches.cs`, `ScheduledWeather.cs`, `TyphoonTornado.cs`):** Added `LiveStorms` (`NewWeather && RegionalStorms`) and required `StormWeather.RainyThunderstorm`, restoring first-8-day protection and fading active 1.2 supercells when `RegionalStorms` is turned off.
+4. **Land/transition eyewall wind (`TyphoonPassage.cs`):** Only `EyeClear` is gated on `Northern < 0.55 && Land < 0.5`; inner eyewall wind speed and 180° reversal now resolve whenever `wind >= 33`.
+5. **Wind damage edge cases (`TyphoonWindDamage.cs`):** Routed `Tick` through `ScheduledWeather.LiveTyphoons`; stopped `wall && !structural` cells from falling through to conduits/wall lamps; excluded floor-level conduits from equipment hits; treated natural/smoothed rock and impassable full-fill buildings (coolers/vents) as solid barriers for both `Connected` and ground-level `Exposure`.
+6. **Live tornado heading & opportunity tracking (`TyphoonTornado.cs`):** Guarded `heading` against non-finite `LocalFrom` and keyed `opportunities` by `(Map, track.Id)` expiring at `SampleEndTick`, registering passages before 33 m/s so uninterrupted play and New Year avoid redundant `Restore` replays.
+
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with 0 warnings and 0 errors.
+- `tests/Climate.Tests` focused checks (`typhoon-passage`, `wind-damage`, `typhoon-flood`, `live-tornado`, `sky-readout`) all passed, including new assertions for land eyewall wind/reversal and non-hour-aligned `SampleEndTick`. No game launch or full suite.
+
 ## 5C-5 · Antigravity · One combined windowed check
 
 Show a direct passage and wind reversal, the same scattered pattern at equal wind speed and newly vulnerable edges after a breach, exposed and sheltered structures and vegetation, roof rules, disabled damage, flooding and both tornado paths at least once. Use controlled triggers for rare outcomes. Measure tick cost during the same run. No separate performance study, statistical survey or full suite. Record evidence and review with the owner before 5D.

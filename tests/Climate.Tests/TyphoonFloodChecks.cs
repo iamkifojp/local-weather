@@ -75,5 +75,14 @@ internal static class TyphoonFloodChecks
         Require(overlap.Record(first + 2, 12), "Overlapping rain lost on reload");
         float odds = StormFlood.Chance(StormType.Typhoon, default(StormRegionInputs) with { Moisture = 1 }, 0, true, false, .5f);
         Require(odds == .25f, "Existing typhoon probability changed");
+
+        // Non-hour-aligned birth must stay alive through the final sampled tick of its last hour.
+        var shifted = new AtmosphereStorm { Id = 19, Name = "shifted", Path = new StormFix[2] };
+        for (int i = 0; i < 2; i++)
+            shifted.Path[i] = new((first + 6 * i) * AtmosphereStorm.Hour + 500, 130, 20, 0, 0, 50, 5, 0, 0, .8);
+        shifted.MarkHours();
+        var shiftedPassage = new TyphoonPassage(shifted, 130, 20, AtmosphereStormSite.Pass(shifted, 130, 20));
+        long lastSampleTick = (AtmosphereStorm.HourAfter(shiftedPassage.EndTick) - 1) * WeatherSource.TicksPerHour + WeatherSource.TicksPerHour - 1;
+        Require(shiftedPassage.SampleEndTick > lastSampleTick, "Flood window expires before final sampled hour");
     }
 }

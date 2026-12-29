@@ -137,7 +137,7 @@ internal static class TyphoonTornado
         }
     }
 
-    private static readonly ConditionalWeakTable<TyphoonPassage, TornadoThresholds> opportunities = new();
+    private static readonly ConditionalWeakTable<Map, List<(ulong Id, long End, TornadoThresholds Rolls)>> opportunities = new();
 
     internal static void TickLive(Map map, WeatherSource source, bool allowSpawn)
     {
@@ -150,36 +150,48 @@ internal static class TyphoonTornado
         bool canSpawn = sample && allowSpawn && controlled && map.IsPlayerHome && StormSwitches.LiveTornadoes(trial);
         WeatherMoment wind = source.At(now);
         bool core = controlled && wind.Passage != null && wind.EyeClear == 0 && ScheduledWeather.LiveTyphoons;
-        float heading = GenMath.PositiveMod(wind.LocalFrom + 180f, 360f);
-        if (sample && map.IsPlayerHome && wind.Passage is { } track && wind.LocalMs >= 33)
+        float? heading = float.IsFinite(wind.LocalFrom) ? GenMath.PositiveMod(wind.LocalFrom + 180f, 360f) : null;
+        if (sample && map.IsPlayerHome && wind.Passage is { } track)
         {
+            var active = opportunities.GetOrCreateValue(map);
+            TornadoThresholds? rolls = null;
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                if (active[i].End <= now)
+                    active.RemoveAt(i);
+                else if (active[i].Id == track.Id)
+                    rolls = active[i].Rolls;
+            }
             long id = unchecked((long)track.Id);
-            if (!opportunities.TryGetValue(track, out var rolls))
+            if (rolls == null)
             {
                 rolls = new(Draw(id, map, StormType.Typhoon, 41), Draw(id, map, StormType.Typhoon, 42));
                 rolls.Restore(source, track, now);
                 if (rolls.FirstTick >= 0)
                     rolls.FirstFormed = TornadoLetter.FormedAt(map, rolls.FirstTick);
-                opportunities.Add(track, rolls);
+                active.Add((track.Id, track.SampleEndTick, rolls));
             }
-            // A disabled, overridden or obstructed opportunity expires at the same tick as a successful one.
-            int slot = rolls.Advance(now, wind);
-            if (slot != 0 && canSpawn && core)
+            if (wind.LocalMs >= 33)
             {
-                int seed = Gen.HashCombineInt(unchecked((int)id + slot * 97), map.Tile.tileId);
-                int tier = TornadoProfile.TyphoonTier(wind.LocalMs / 80f);
-                if (TrySpawn(map, seed, TornadoKind.Typhoon, tier, heading) is { } formed && slot == 1)
+                // A disabled, overridden or obstructed opportunity expires at the same tick as a successful one.
+                int slot = rolls.Advance(now, wind);
+                if (slot != 0 && canSpawn && core)
                 {
-                    rolls.FirstFormed = true;
-                    TornadoLetter.FormedLive(map, formed, StormType.Typhoon);
+                    int seed = Gen.HashCombineInt(unchecked((int)id + slot * 97), map.Tile.tileId);
+                    int tier = TornadoProfile.TyphoonTier(wind.LocalMs / 80f);
+                    if (TrySpawn(map, seed, TornadoKind.Typhoon, tier, heading) is { } formed && slot == 1)
+                    {
+                        rolls.FirstFormed = true;
+                        TornadoLetter.FormedLive(map, formed, StormType.Typhoon);
+                    }
                 }
             }
         }
 
         bool squall = false;
-        if (!wind.InTyphoon && (steer || (canSpawn && now % WeatherSource.TicksPerHour == 0)) &&
+        if (!wind.InTyphoon && ScheduledWeather.LiveStorms && (steer || (canSpawn && now % WeatherSource.TicksPerHour == 0)) &&
             AtmosphereAuthority.Read(map) is { Mode: AuthorityMode.Controlled, Applied.rainRate: > .1f } &&
-            LiveStorms.At(map, source, now) is { Type: StormType.Squall } look)
+            LiveStorms.At(map, source, now) is { Type: StormType.Squall, Weather: StormWeather.RainyThunderstorm } look)
         {
             squall = true;
             if (canSpawn && TornadoThresholds.SupercellTime(source, now))

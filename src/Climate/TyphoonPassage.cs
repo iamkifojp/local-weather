@@ -16,6 +16,7 @@ internal sealed class TyphoonPassage
     internal ulong Id => storm.Id;
     internal long FirstHour => storm.FirstHour;
     internal long EndTick => end;
+    internal long SampleEndTick => AtmosphereStorm.HourAfter(end) * AtmosphereStorm.Hour;
     internal float FloodStrength { get; }
     internal long ClosestHour { get; }
     internal long WettestHour { get; }
@@ -62,7 +63,7 @@ internal sealed class TyphoonPassage
         double t = left / (double)AtmosphereStorm.Step;
         double Mix(double x, double y) => x + t * (y - x);
         double wind = Mix(a.WindMs, b.WindMs);
-        if (wind < 33 || Mix(a.Northern, b.Northern) >= .55 || Mix(a.Land, b.Land) >= .5)
+        if (wind < 33)
             return m;
 
         double width = AtmosphereStormWinds.Width(ownSize, Mix(a.SizeDeg, b.SizeDeg), latitude);
@@ -77,7 +78,8 @@ internal sealed class TyphoonPassage
         float from = (float)AtmosphereStormSite.FromCentre(centre.Dot(east), centre.Dot(north), latitude);
         float speed = (float)AtmosphereStormWinds.WindAt(radius * peak, wind, width);
         // 3D-2 uses 55% of the radius of maximum wind. Ease down through its inner edge.
-        float clear = (float)Clamp((.55 - radius) / .2, 0, 1);
+        bool canClear = Mix(a.Northern, b.Northern) < .55 && Mix(a.Land, b.Land) < .5;
+        float clear = canClear ? (float)Clamp((.55 - radius) / .2, 0, 1) : 0f;
         float Blend(float previous) => (previous + weight * (speed - previous)) * (1 - clear);
         var current = m with
         {

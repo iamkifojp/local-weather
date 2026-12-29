@@ -53,5 +53,11 @@ internal static class TyphoonPassageChecks
         Require(source.HourAt(2 * hour).EyeClear == 0 && source.HourAt(3 * hour).EyeClear == 0, "Eye stretched to an hour");
         foreach (var miss in new[] { At(130.3), At(130, 32), At(130, land: .5), At(130, northern: .55) })
             Require(miss.HourAt(middle).EyeClear == 0 && miss.At(middle).Falling == FallingKind.Rain, "False eye");
+
+        Crossing land = At(130, land: .5);
+        WeatherMoment landFirst = land.At(middle - offset), landRear = land.At(middle + offset);
+        Require(landFirst.LocalMs > 49 && landRear.LocalMs > 49, "Land passage missed eyewall wind");
+        Require(Math.Abs(landFirst.LocalFrom - landRear.LocalFrom) > 179 && Math.Abs(landFirst.LocalFrom - landRear.LocalFrom) < 181,
+            "Land passage did not reverse wind");
     }
 }

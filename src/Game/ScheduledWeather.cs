@@ -50,6 +50,7 @@ internal static class ScheduledWeather
     /// <summary>The full calendar, with every storm family. The shorter 11c one remains only for its tests.</summary>
     internal static bool ExtendedTrial { get => StormSwitches.Storms(extendedTrial); set => extendedTrial = value; }
     /// <summary>Typhoons outrank every ordinary storm on the maps they cross.</summary>
+    internal static bool LiveStorms => StormSwitches.LiveStorms(trialEnabled);
     internal static bool LiveTyphoons => StormSwitches.LiveTyphoons(typhoonTrial);
     internal static bool TyphoonTrial { get => StormSwitches.Typhoons(typhoonTrial); set => typhoonTrial = value; }
 
