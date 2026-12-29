@@ -11,6 +11,13 @@ const int TicksPerDay = 60000;
 const int Year = 60 * TicksPerDay;
 int passed = 0, failed = 0;
 
+if (args is ["turbine"])
+{
+    TurbineChecks.Check();
+    Console.WriteLine("Turbine checks passed.");
+    return 0;
+}
+
 if (args is ["report"])
 {
     Report();

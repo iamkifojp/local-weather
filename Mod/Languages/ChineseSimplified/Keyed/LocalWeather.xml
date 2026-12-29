@@ -246,4 +246,20 @@
   <LocalWeather_IncompatibleDynamicAtmosphere>与{0}不兼容。它会模拟自己的大气和移动的飓风，因此它的风暴和云会与一方天气的区域风暴、风力或“天气”标签页的预报不符。</LocalWeather_IncompatibleDynamicAtmosphere>
   <LocalWeather_IncompatiblePredictableWeather>与{0}不兼容。它会提前约一周选定天气及其持续时间，因此一方天气的季节性降雨会延迟到来，其风暴也不会出现在那份预报中。</LocalWeather_IncompatiblePredictableWeather>
   <LocalWeather_IncompatibleAdvice>请关闭一方天气或上列模组。</LocalWeather_IncompatibleAdvice>
+  <LocalWeather_Turbines>风力发电机 · {0}</LocalWeather_Turbines>
+  <LocalWeather_TurbineVanilla>原版</LocalWeather_TurbineVanilla>
+  <LocalWeather_TurbineBalanced>平衡</LocalWeather_TurbineBalanced>
+  <LocalWeather_TurbineRealistic>拟真</LocalWeather_TurbineRealistic>
+  <LocalWeather_TurbineVanillaTip>使用原版风力和天气。风机朝向不影响发电量。</LocalWeather_TurbineVanillaTip>
+  <LocalWeather_TurbineBalancedTip>使用当地风力和阵风。来风与风机正面或背面的夹角在45°以内时没有损失，正侧风时仍保留一半输出。</LocalWeather_TurbineBalancedTip>
+  <LocalWeather_TurbineRealisticTip>风力较弱时可能连续数天无法发电。使用当地持续风速。超过3米/秒开始发电，11米/秒达到满功率，18米/秒停机。正面或背面45°以内没有损失，正侧风时输出为零。</LocalWeather_TurbineRealisticTip>
+  <LocalWeather_TurbinePlacement>全年盛行风向 · {0}　本季盛行风向 · {1}</LocalWeather_TurbinePlacement>
+  <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
+  <LocalWeather_WindDirection1>东北</LocalWeather_WindDirection1>
+  <LocalWeather_WindDirection2>东</LocalWeather_WindDirection2>
+  <LocalWeather_WindDirection3>东南</LocalWeather_WindDirection3>
+  <LocalWeather_WindDirection4>南</LocalWeather_WindDirection4>
+  <LocalWeather_WindDirection5>西南</LocalWeather_WindDirection5>
+  <LocalWeather_WindDirection6>西</LocalWeather_WindDirection6>
+  <LocalWeather_WindDirection7>西北</LocalWeather_WindDirection7>
 </LanguageData>

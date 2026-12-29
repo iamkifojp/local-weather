@@ -45,6 +45,20 @@ internal sealed class WeatherSettingsWindow
 
         // Kept apart from presets and resets.
         Option("LocalWeather_NewWeather", ref settings.NewWeather);
+        if (settings.NewWeather && !settings.IsApiOnly)
+        {
+            static string Label(TurbineMode mode) => ("LocalWeather_Turbine" + mode).Translate();
+            if (listing.ButtonText("LocalWeather_Turbines".Translate(Label(settings.Turbines))))
+            {
+                List<FloatMenuOption> modes = [];
+                foreach (var choice in Enum.GetValues<TurbineMode>())
+                    modes.Add(new FloatMenuOption(Label(choice), () => settings.Turbines = choice)
+                    {
+                        tooltip = new TipSignal(("LocalWeather_Turbine" + choice + "Tip").Translate()),
+                    });
+                Find.WindowStack.Add(new FloatMenu(modes));
+            }
+        }
         listing.GapLine();
         Toggle("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
         Toggle("LocalWeather_CoastalFog", ref settings.CoastalFog);

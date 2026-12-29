@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
@@ -35,6 +36,8 @@ internal static class AtmospherePatches
             Add(AccessTools.DeclaredMethod(AccessTools.Inner(typeof(TileTemperaturesComp), "CachedTileTemperatureData"),
                 "OffsetFromDailyRandomVariation", [typeof(int)]), nameof(ClearVariation));
             Add(AccessTools.DeclaredMethod(typeof(WindManager), "BaseWindSpeedAt", [typeof(int)]), nameof(SetWind));
+            Add(AccessTools.DeclaredMethod(typeof(CompPowerPlantWind), nameof(CompPowerPlantWind.CompTick), Type.EmptyTypes),
+                nameof(TurbineWind), transpiler: true);
             Add(AccessTools.DeclaredMethod(typeof(WeatherWorker), "CurSkyTarget", [typeof(Map)]), nameof(ShadeSky));
             Add(AccessTools.DeclaredMethod(typeof(WeatherManager), "DoWeatherGUI", [typeof(Rect)]), nameof(NameOvercast), true);
             Add(AccessTools.DeclaredMethod(typeof(WeatherManager), "DrawAllWeather", Type.EmptyTypes), nameof(DrawShadows));
@@ -49,13 +52,13 @@ internal static class AtmospherePatches
             throw;
         }
 
-        static void Add(MethodInfo? target, string name, bool prefix = false)
+        static void Add(MethodInfo? target, string name, bool prefix = false, bool transpiler = false)
         {
             if (target == null)
                 throw new MissingMethodException($"No game method for the new weather's {name} hook.");
             MethodInfo patch = AccessTools.DeclaredMethod(typeof(AtmospherePatches), name);
             HarmonyMethod hook = new(patch, Priority.Last);
-            harmony.Patch(target, prefix ? hook : null, prefix ? null : hook);
+            harmony.Patch(target, prefix ? hook : null, prefix || transpiler ? null : hook, transpiler ? hook : null);
             installed.Add((target, patch));
         }
     }
@@ -97,11 +100,31 @@ internal static class AtmospherePatches
     }
 
     // The wind on the ground, after the hills and coast around the colony. Clouds keep the region's.
-    // 4 m/s stands for the game's full turbine wind. Provisional until the power balance in 4F.
+    // At 4 m/s the base wind is one game unit before gusts.
     private static void SetWind(int __0, Map ___map, ref float __result)
     {
         if (AtmosphereColonies.Controls(___map, out WeatherSource? source))
+        {
+            if (__0 == GenTicks.TicksAbs && LiveAtmosphere.Active)
+                TurbineWindInput.Remember(___map, __result);
             __result = Mathf.Clamp(source.At(source.Covers(__0) ? __0 : GenTicks.TicksAbs).LocalMs / 4f * (.7f + .3f * __result), .04f, 2f);
+        }
+    }
+
+    // Change only the generator's wind read. The game still handles obstructions and breakdowns.
+    private static IEnumerable<CodeInstruction> TurbineWind(IEnumerable<CodeInstruction> instructions)
+    {
+        var getter = AccessTools.PropertyGetter(typeof(WindManager), nameof(WindManager.WindSpeed));
+        var adjust = AccessTools.Method(typeof(TurbineWindInput), nameof(TurbineWindInput.For));
+        foreach (var instruction in instructions)
+        {
+            yield return instruction;
+            if (instruction.Calls(getter))
+            {
+                yield return new CodeInstruction(OpCodes.Ldarg_0);
+                yield return new CodeInstruction(OpCodes.Call, adjust);
+            }
+        }
     }
 
     /// <summary>Colours only. Glow drives crops, solar panels and moods, so it stays the game's.</summary>
@@ -180,6 +203,8 @@ internal static class AtmospherePatches
 
     private static void DrawHud()
     {
+        if (LiveAtmosphere.Active && WorldRendererUtility.DrawingMap && !Find.UIRoot.screenshotMode.FiltersCurrentEvent)
+            TurbinePlacement.Draw();
         // The live weather gets its own HUD in 5A.
         if (!AtmosphereTrial.Controls(Find.CurrentMap, out TrialReplay? replay) || !WorldRendererUtility.DrawingMap)
         {

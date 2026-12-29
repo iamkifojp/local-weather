@@ -246,4 +246,20 @@
   <LocalWeather_IncompatibleDynamicAtmosphere>{0}とは互換性がありません。独自の大気と移動するハリケーンをシミュレートするため、その嵐や雲が、「土地の天気」の地域の嵐、風、「天気」タブの予報と一致しません。</LocalWeather_IncompatibleDynamicAtmosphere>
   <LocalWeather_IncompatiblePredictableWeather>{0}とは互換性がありません。天気とその長さを約1週間前に決めるため、「土地の天気」の季節の雨は遅れて現れ、嵐はその予報に表示されません。</LocalWeather_IncompatiblePredictableWeather>
   <LocalWeather_IncompatibleAdvice>「土地の天気」か、上に挙げたMODをオフにしてください。</LocalWeather_IncompatibleAdvice>
+  <LocalWeather_Turbines>風力発電機 · {0}</LocalWeather_Turbines>
+  <LocalWeather_TurbineVanilla>バニラ</LocalWeather_TurbineVanilla>
+  <LocalWeather_TurbineBalanced>バランス</LocalWeather_TurbineBalanced>
+  <LocalWeather_TurbineRealistic>リアル</LocalWeather_TurbineRealistic>
+  <LocalWeather_TurbineVanillaTip>RimWorld標準の風と天候を使用します。風車の向きは発電量に影響しません。</LocalWeather_TurbineVanillaTip>
+  <LocalWeather_TurbineBalancedTip>局地風と突風を使用します。正面または背面から45°以内なら発電量は低下せず、真横からでも半分を維持します。</LocalWeather_TurbineBalancedTip>
+  <LocalWeather_TurbineRealisticTip>風が弱いと何日も発電できないことがあります。局地風が秒速3mを超えると発電を始め、秒速11mで最大出力に達し、秒速18mで停止します。前後45°以内なら出力は低下せず、真横からの風では発電しません。</LocalWeather_TurbineRealisticTip>
+  <LocalWeather_TurbinePlacement>年間の卓越風向 · {0}　今季 · {1}</LocalWeather_TurbinePlacement>
+  <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
+  <LocalWeather_WindDirection1>北東</LocalWeather_WindDirection1>
+  <LocalWeather_WindDirection2>東</LocalWeather_WindDirection2>
+  <LocalWeather_WindDirection3>南東</LocalWeather_WindDirection3>
+  <LocalWeather_WindDirection4>南</LocalWeather_WindDirection4>
+  <LocalWeather_WindDirection5>南西</LocalWeather_WindDirection5>
+  <LocalWeather_WindDirection6>西</LocalWeather_WindDirection6>
+  <LocalWeather_WindDirection7>北西</LocalWeather_WindDirection7>
 </LanguageData>

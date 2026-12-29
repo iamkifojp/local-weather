@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 29 December 2026 · Added [wind turbine settings](docs/atmosphere/4f-gameplay.md) for the new weather model. Vanilla ignores direction. Balanced (default) and Realistic allow 45° either side of the axis. Placement shows prevailing and seasonal winds. Solar behavior is unchanged. Release build, turbine checks and translation XML checks passed. No new game runs.
+
 - 29 December 2026 · [4F-1 coastal power baseline](docs/atmosphere/4f-gameplay.md#4f-1-measured-results--29-december-2026). All three 60-day repeats passed with enclosed batteries and hidden conduits. The 1.2 turbine produced less energy but spent fewer hours below 345 W. Solar output stayed close across profiles. The directional comparison used saved weather. No gameplay changes.
 
 - 29 December 2026 · Fixed three greyed-out controls in 4D. Storm colors, darker storms and heavier thunderstorm rain can now be changed with New Weather on even when Regional Storms is off. Release build passed with 0 warnings and 0 errors. Tier 0 build only.
