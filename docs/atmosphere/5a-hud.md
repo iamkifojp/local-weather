@@ -128,4 +128,15 @@ Approved by the owner before 5A-2.
 | Weather tab, wet summer and dry winter | `wet_summer` (was `sun`) |
 
 Heat waves and cold snaps are Hazards. Awaiting the owner's look.
-- **HUD slots, owner's correction, 30 December:** wind, clouds, warnings, in that order. This replaces Clouds, Current Condition, Wind above. So rain and snow show as streaks under the cloud in the Sky icon, and the Moisture and temperature icons stay in the Weather tab. Proposed, awaiting the owner: a faint empty warning frame while nothing is wrong, and the padlock on the warning slot when something overrides the weather.
+- **HUD slots, owner's correction, 30 December:** wind, clouds, warnings, in that order. This replaces Clouds, Current Condition, Wind above. So rain and snow show as streaks under the cloud in the Sky icon, and the Moisture and temperature icons stay in the Weather tab. The third slot shows the most important other condition until a warning takes it over (owner's idea). Proposed order, first match wins:
+
+| Third slot | Icon |
+|---|---|
+| 1. Storm, map event or other override | Hazards, with the padlock when forced |
+| 2. Rain or snow held back | `no_rain` with the padlock |
+| 3. Heavy rain or snow | `rain` or `snow` with the red arrow |
+| 4. Fog | `fog` |
+| 5. Freezing, or hot at 30 °C and above | `freezing`, or `temperature` with the red arrow |
+| 6. Nothing special | `temperature` |
+
+The hot limit matches the Weather tab's hot days. The Moisture and temperature icons are therefore used on the HUD as well as in the Weather tab.
