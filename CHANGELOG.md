@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 30 December 2026 · Increased Realistic wind damage above 50 m/s. At 80 m/s a fully exposed selected wall takes 240 HP per hour and an exposed corner takes 480. Balanced is unchanged. Release build passed, Tier 0 tuning only.
+- 30 December 2026 · Increased Realistic wind damage above 50 m/s. At 80 m/s a fully exposed selected wall takes 240 HP per hour and an exposed corner takes 480. Balanced now uses 40% of the same curve, giving 96 HP and 192 HP respectively. Release build passed, Tier 0 tuning only.
 
 - 30 December 2026 · Added [directional typhoon damage](docs/atmosphere/5c-typhoons.md#5c-2b-evidence) with Balanced, Realistic and No damage settings. Stronger winds reach more of the same scattered pattern. Exposed wall ends and corners can break, and Realistic winds can strip constructed roofs. Release builds, English XML parsing and the focused wind damage check passed. Live verification remains in 5C-5.
 

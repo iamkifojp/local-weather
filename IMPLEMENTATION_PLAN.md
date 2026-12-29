@@ -2821,3 +2821,8 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved [240 HP at 80 m/s](docs/atmosphere/5c-typhoons.md#hourly-damage) before shelter and edge multipliers. Balanced and roof rules unchanged.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with zero warnings or errors. Regression and gameplay tests skipped per Tier 0.
 - Next remains 5C-3 after handoff review and gate. Local main, unpushed.
+
+**5C-2b Balanced tuning / 30 December 2026 / Codex**
+- Owner approved 40% of the [Realistic curve](docs/atmosphere/5c-typhoons.md#hourly-damage) before rounding. Eligibility thresholds, scattered pattern and roof rules unchanged.
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with zero warnings or errors. Regression and gameplay tests skipped per Tier 0.
+- Next remains 5C-3 after handoff review and gate. Local main, unpushed.

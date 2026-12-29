@@ -65,9 +65,7 @@ internal static class WindDamage
             return 0;
         float factor = target == WindTarget.Corner ? 2 : target == WindTarget.End ? 1.5f : 1;
         float baseLoss = 50 * (speed / 50) * (speed / 50);
-        if (mode == WindDamageMode.Balanced)
-            baseLoss *= .4f;
-        else if (speed > 50)
+        if (speed > 50)
             // Linear between the Realistic targets. Continue the final slope above 90 m/s.
             baseLoss = speed switch
             {
@@ -76,6 +74,8 @@ internal static class WindDamage
                 <= 80 => 150 + 9 * (speed - 70),
                 _ => 240 + 11 * (speed - 80),
             };
+        if (mode == WindDamageMode.Balanced)
+            baseLoss *= .4f;
         return (int)MathF.Round(baseLoss * exposure * factor);
     }
 
