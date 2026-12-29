@@ -282,7 +282,10 @@ internal static class LiveSkyHud
         WeatherManager weather = map.weatherManager;
         WeatherDef current = weather.CurWeatherPerceived;      // what the game itself names on screen
         bool yielding = authority.Mode == AuthorityMode.Yielding, held = authority.Mode == AuthorityMode.Held;
-        SkyReadout sky = SkyReadout.Evaluate(now, look, Control(authority.Mode), Reason(authority.Reason), Style, weather.RainRate, weather.SnowRate);
+        // Keep the hourly sky and resolved precipitation. The compass follows the same live wind as falling rain.
+        WeatherMoment live = source.At(tick);
+        WeatherMoment display = now with { LocalMs = live.LocalMs, LocalFrom = live.LocalFrom };
+        SkyReadout sky = SkyReadout.Evaluate(display, look, Control(authority.Mode), Reason(authority.Reason), Style, weather.RainRate, weather.SnowRate);
 
         // Opening another map, or this one for the first time, is not a change of weather.
         bool fresh = !ReferenceEquals(state.Map, map);
