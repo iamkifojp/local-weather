@@ -109,8 +109,8 @@ WIND |= dict(calm=calm, breeze=lambda: gust(canvas(), 1.12, 0, -1), summer_wind=
 
 
 # Corner marks: chunky, muted block arrows bottom right, after Biotech's, and the padlock top right so both can show.
-# Biotech's red and green say bad and good. Weather is neither, so ours are amber for more and blue for less.
-MORE, LESS, IRON = (206, 148, 58), (132, 182, 204), (142, 148, 154)
+# As in Biotech, the direction says more or less and the colour says good or bad for the colony. Its own red and green.
+BAD, GOOD, IRON = (124, 60, 60), (85, 136, 79), (142, 148, 154)
 
 
 def block(colour, up=True):
@@ -120,12 +120,12 @@ def block(colour, up=True):
     return out
 
 
-def double():
-    """Two heads on one shaft for extreme, so strength never rests on telling amber from red."""
+def double(colour):
+    """Two heads on one shaft for extreme, so strength never rests on colour."""
     out = canvas()
     # One solid shape, outlined only on the outside. Swept barbs and deep notches keep the two heads apart.
     right = [(124, 87), (124, 91), (107, 85), (107, 90), (124, 105), (124, 109), (107, 103), (107, 121)]
-    shapes(out, ([(98, 64)] + right + [(196 - x, y) for x, y in right[::-1]], MORE))
+    shapes(out, ([(98, 64)] + right + [(196 - x, y) for x, y in right[::-1]], colour))
     return out
 
 
@@ -136,7 +136,8 @@ def locked():
     return out
 
 
-MARKS = dict(more=lambda: block(MORE), more_extreme=double, less=lambda: block(LESS, False), locked=locked)
+MARKS = dict(more_bad=lambda: block(BAD), extreme_bad=lambda: double(BAD), less_good=lambda: block(GOOD, False),
+             more_good=lambda: block(GOOD), less_bad=lambda: block(BAD, False), locked=locked)
 FAMILIES = dict(wind=(wind, WIND))
 
 
@@ -174,39 +175,39 @@ def preview(icons, marks):
     strip([icons[n] for n in names[:8]], 112, 14, 32, 'Wind from N, NE, E, SE, S, SW, W, NW')
     strip([icons[n] for n in names[8:]], 112, 14, 190, 'Calm, general, summer, winter')
     strip([small(f()) for f in (sky, moisture, light, hazard)], 112, 510, 190, 'Corner marks')
-    for i, mark in enumerate(marks.values()):
+    for i, mark in enumerate(marks[k] for k in ('more_bad', 'extreme_bad', 'less_good', 'locked')):
         page.paste(mark.resize((112, 112), Image.LANCZOS), (518 + i * 120, 198), mark.resize((112, 112), Image.LANCZOS))
     strip([icons[n] for n in names], 56, 14, 350, '56 px')
     strip([icons[n] for n in names], 40, 14, 450, '40 px')
-    strip([marked('W', 'less'), icons['W'], marked('W', 'more'), marked('W', 'more_extreme'), icons['calm']], 56, 14, 540, 'Light, moderate, strong, very strong, calm at 56 px')
+    strip([marked('W', 'less_good'), icons['W'], marked('W', 'more_bad'), marked('W', 'extreme_bad'), icons['calm']], 56, 14, 540, 'Light, moderate, strong, very strong, calm at 56 px')
     return page
 
 
 def marks_preview(icons, marks):
     """Each mark alone, then on the frames that carry it. The sky has none, and warnings only the padlock."""
     bases = [icons['W'], *(small(f()) for f in (moisture, light, hazard))]
-    page = Image.new('RGB', (1180, 600), (104, 98, 82))
+    page = Image.new('RGB', (1190, 480), (104, 98, 82))
     draw, font = ImageDraw.Draw(page), ImageFont.load_default(16)
 
     def cell(image, px, x, y):
         art = image.resize((px, px), Image.LANCZOS)
         page.paste(art, (x, y), art)
 
-    for col, (label, mark) in enumerate(zip(('Heavy / strong', 'Extreme', 'Light / easing', 'Forced / held'), marks.values())):
-        x = 14 + col * 290
+    labels = ('Stronger, bad', 'Extreme, bad', 'Easing, good', 'More, good', 'Less, bad', 'Forced or held')
+    for col, (label, mark) in enumerate(zip(labels, marks.values())):
+        x = 14 + col * 195
         draw.text((x, 8), label, font=font, fill='white')
-        draw.rectangle((x, 30, x + 277, 590), fill=BACK, outline=RIM)
+        draw.rectangle((x, 30, x + 184, 470), fill=BACK, outline=RIM)
         box = mark.getbbox()
         side = max(box[2] - box[0], box[3] - box[1])
-        cell(mark.crop((box[0], box[1], box[0] + side, box[1] + side)), 108, x + 85, 38)
+        cell(mark.crop((box[0], box[1], box[0] + side, box[1] + side)), 108, x + 38, 40)
         for row, base in enumerate(bases):
-            if row == 3 and col < 3:
-                # No strength on a warning: show the padlock and an arrow together on the frames that can have both.
-                base = Image.alpha_composite(bases[min(col, 1)], marks['locked'])
-            both, y = Image.alpha_composite(base, mark), 158 + row * 108
-            cell(both, 100, x + 10, y)
-            cell(both, 56, x + 126, y + 22)
-            cell(both, 40, x + 204, y + 30)
+            if row == 3 and label != labels[-1]:
+                # No strength on a warning: show the padlock and an arrow together instead.
+                base = Image.alpha_composite(bases[col % 2], marks['locked'])
+            both, y = Image.alpha_composite(base, mark), 162 + row * 76
+            cell(both, 56, x + 30, y + 8)
+            cell(both, 40, x + 112, y + 16)
     return page
 
 
