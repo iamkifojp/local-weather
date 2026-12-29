@@ -17,6 +17,8 @@ SIZE, SS = 128, 8
 BIG = SIZE * SS
 # Biotech's own are 3-4 and 14 on 128 px.
 LINE, BAND = 4.5, 13
+# Radius of the dark centre in the round frames, so their symbols are all the same size.
+CENTRE = 37
 BLACK = (0, 0, 0)
 # Band, centre.
 TONES = dict(
@@ -105,14 +107,14 @@ def wind():
     for i in range(4):
         a = math.pi / 2 * i - math.pi / 2
         turn = lambda along, side: (64 + math.cos(a) * along - math.sin(a) * side, 64 + math.sin(a) * along + math.cos(a) * side)
-        points.append((turn(59, 0), turn(23, 24), turn(23, -24)))
-    outline(out, *points, circle(35))
-    paint(out, filled(circle(35)), tone[0])
+        points.append((turn(59, 0), turn(24, 29), turn(24, -29)))
+    outline(out, *points, circle(44))
+    paint(out, filled(circle(44)), tone[0])
     for tip, right, left in points:
         paint(out, filled((tip, right, left)), tone[0])
         # Each point is split down the middle like a compass rose.
         paint(out, filled((tip, right, (64, 64))), tuple((a + b) // 2 for a, b in zip(*tone)))
-    two_tone(out, circle(35), tone, 8)
+    two_tone(out, circle(44), tone, 44 - CENTRE)
     return out
 
 
@@ -135,7 +137,7 @@ def light(kind='light'):
     outline(out, *rays, circle(47))
     for ray in rays:
         paint(out, filled(ray), TONES[kind][0])
-    two_tone(out, circle(47), TONES[kind], 10)
+    two_tone(out, circle(47), TONES[kind], 47 - CENTRE)
     return out
 
 
@@ -160,9 +162,9 @@ def pressure():
     for i in range(4):
         a = math.pi / 2 * i + math.pi / 4
         arrows.append([(64 + math.cos(a) * r - math.sin(a) * w, 64 + math.sin(a) * r + math.cos(a) * w)
-                       for r, w in ((40, 0), (60, 21), (60, 10), (73, 10), (73, -10), (60, -10), (60, -21))])
-    outline(out, circle(39))
-    two_tone(out, circle(39), tone, 9)
+                       for r, w in ((42, 0), (61, 21), (61, 10), (73, 10), (73, -10), (61, -10), (61, -21))])
+    outline(out, circle(45))
+    two_tone(out, circle(45), tone, 45 - CENTRE)
     outline(out, *arrows)
     for arrow in arrows:
         paint(out, filled(arrow), tone[0])
@@ -174,13 +176,13 @@ FRAMES = dict(sky=sky, wind=wind, moisture=moisture, light=light, hazard=hazard,
 MAIN = ('sky', 'wind', 'moisture', 'light', 'hazard', 'pressure')
 # Where a symbol sits in each frame: centre and the square it gets.
 # Symbols may overlap the band, as Biotech's do.
-ROOM = dict(sky=(64, 53, 94), wind=(64, 64, 74), moisture=(64, 76, 80), light=(64, 64, 84), hazard=(64, 70, 90), pressure=(64, 64, 64))
+ROOM = dict(sky=(64, 53, 94), wind=(64, 64, 84), moisture=(64, 76, 80), light=(64, 64, 84), hazard=(64, 70, 90), pressure=(64, 64, 84))
 # Verse.Widgets: window, menu section and unselected option backgrounds, with their borders.
 BACKS = (('A · Window (now)', (21, 25, 29), (97, 108, 122)), ('B · Menu section', (42, 43, 44), (135, 135, 135)), ('C · Option', (54, 54, 54), (96, 96, 96)))
 
 
 def preview(frames, old):
-    stand_in = dict(sky='rain', wind='breeze', moisture='snow', light='sun', hazard='storm')
+    stand_in = dict(sky='rain', wind='breeze', moisture='snow', light='sun', hazard='storm', pressure='moon')
 
     def icon(name, glyph):
         out = frames[name].copy()
@@ -206,15 +208,15 @@ def preview(frames, old):
         draw.text((14, y), label, font=font, fill='white')
         page.paste(strip(MAIN, 112, False, back, rim), (14, y + 24))
         page.paste(strip(MAIN, 56, False, back, rim), (780, y + 24))
-        page.paste(strip(MAIN[:5], 40, True, back, rim), (780, y + 101))
+        page.paste(strip(MAIN, 40, True, back, rim), (780, y + 101))
         if r == 0:
             draw.text((1175, y + 50), '56 px', font=font, fill='white')
-            draw.text((1035, y + 120), '40 px, old symbols', font=font, fill='white')
+            draw.text((1085, y + 120), '40 px, old symbols', font=font, fill='white')
     y = 8 + 3 * 166
     draw.text((14, y), 'Later variants: day, dusk, night, warm, cool', font=font, fill='white')
     names = ('sky', 'sky_dusk', 'sky_night', 'light', 'light_cool')
     page.paste(strip(names, 112, False, *BACKS[1][1:]), (14, y + 24))
-    page.paste(strip(MAIN[:5], 56, True, *BACKS[1][1:]), (780, y + 24))
+    page.paste(strip(MAIN, 56, True, *BACKS[1][1:]), (780, y + 24))
     draw.text((780, y + 102), '56 px, old symbols', font=font, fill='white')
     return page
 

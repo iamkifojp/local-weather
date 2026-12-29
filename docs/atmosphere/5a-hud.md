@@ -110,3 +110,4 @@ Approved by the owner before 5A-2.
 | Pressure | Four corner arrows pressing on a disc | Violet, for Weather Tech |
 
 - **Frame drafts, round two:** `python3 tools/icons/frames.py .local/atmosphere/5a/frames` draws them and a preview at 56 and 40 px on three vanilla backgrounds. Not in the mod yet. The owner is considering a lighter background so the outline shows. Recommended: the game's menu section (`Widgets.DrawMenuSection`, fill `42, 43, 44`, border `135, 135, 135`). Awaiting the owner's look.
+- **Owner request, 30 December:** more room for symbols in Wind and Pressure. Both now have the Sun's dark centre (74 px across on 128) and the same 84 px symbol size.
