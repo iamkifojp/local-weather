@@ -123,9 +123,9 @@ def block(colour, up=True):
 def double():
     """Two heads on one shaft for extreme, so strength never rests on telling amber from red."""
     out = canvas()
-    shapes(out, ([(98, 83), (124, 107), (109, 107), (109, 121), (87, 121), (87, 107), (72, 107)], MORE))
-    # Drawn second, so its outline parts the heads.
-    shapes(out, ([(98, 65), (124, 89), (72, 89)], MORE))
+    # One solid shape, outlined only on the outside. Swept barbs and deep notches keep the two heads apart.
+    right = [(124, 87), (124, 91), (107, 85), (107, 90), (124, 105), (124, 109), (107, 103), (107, 121)]
+    shapes(out, ([(98, 64)] + right + [(196 - x, y) for x, y in right[::-1]], MORE))
     return out
 
 
