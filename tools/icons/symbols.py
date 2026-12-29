@@ -13,8 +13,7 @@ from frames import BACK, BIG, BLACK, RIM, SIZE, SS, arc, canvas, circle, edge, f
 
 INK = 3.6
 PALE, SHADE = (236, 241, 244), (188, 201, 210)
-AMBER, STEEL = (244, 184, 72), (176, 184, 192)
-ORANGE, ICE = (222, 124, 62), (206, 236, 248)
+AMBER, STEEL, ICE = (244, 184, 72), (176, 184, 192), (206, 236, 248)
 
 
 def stroke(points, width):
@@ -122,16 +121,12 @@ def blowing(word):
     return out
 
 
-def calm():
-    """A windsock hanging limp."""
-    out = canvas()
-    shapes(out, ([(43, 34), (49, 34), (49, 98), (43, 98)], STEEL))
-    left = [(50, 38), (56, 53), (59, 68), (61, 81), (62, 92)]
-    right = [(74, 37), (77, 53), (77, 68), (76, 81), (74, 92)]
-    whole = left + right[::-1]
-    paint(out, ImageChops.lighter(filled(whole), edge(whole, INK)), BLACK)
-    for i in range(4):
-        paint(out, filled([left[i], right[i], right[i + 1], left[i + 1]]), PALE if i % 2 else ORANGE)
+def none(out, y=64, reach=30):
+    """The one sign for none: a slash from top left to bottom right, clear of the padlock's corner. The symbol dims beneath it."""
+    alpha = out.getchannel('A')
+    out = Image.blend(out.convert('RGB'), Image.new('RGB', out.size, (40, 46, 52)), .42).convert('RGBA')
+    out.putalpha(alpha)
+    lines(out, 7.5, ([(64 - reach, y - reach), (64 + reach, y + reach)], PALE))
     return out
 
 
@@ -139,6 +134,7 @@ def small_sun(out, x, y, r=11):
     rays = [[(x + math.cos(a) * d, y + math.sin(a) * d) for d in (r + 4, r + 9)] for a in (math.pi * i / 4 for i in range(8))]
     lines(out, 3.5, *((ray, AMBER) for ray in rays))
     shapes(out, (circle(r, x, y), AMBER))
+    return out
 
 
 def small_flake(out, x, y, r=19):
@@ -154,7 +150,7 @@ def season(mark):
 
 
 WIND = {name: (lambda name=name: blowing(name)) for name in ('N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW')}
-WIND |= dict(calm=calm, breeze=lambda: gust(canvas(), 1.12, 1, 2), summer_wind=lambda: season(small_sun), winter_wind=lambda: season(small_flake))
+WIND |= dict(calm=lambda: none(gust(canvas(), 1.12, 1, 2)), breeze=lambda: gust(canvas(), 1.12, 1, 2), summer_wind=lambda: season(small_sun), winter_wind=lambda: season(small_flake))
 
 
 # Temperature and light
@@ -229,13 +225,45 @@ def flake(out, x=64, y=64, r=31):
     return out
 
 
-# One frame colour and one neutral thermometer. Hot and cold are the arrow's job, and clouds belong to the Sky family.
+# One frame colour and one neutral thermometer. Hot and cold are the arrow's job. Clear skies belong to the Sky family.
 LIGHT = dict(
-    sun=lambda: sunny(canvas()),
-    moon=lambda: star(crescent(canvas(), 61, 66, 27), 86, 46, 11),
     temperature=lambda: thermometer(canvas(), 57, FLUID, .5),
     freezing=lambda: small_flake(thermometer(canvas(), 48, FLUID, .15), 82, 62, 17),
     cool_nights=lambda: crescent(thermometer(canvas(), 45, FLUID, .3), 80, 60, 18),
+)
+
+
+CLEAR_DAY = dict(clear=lambda: sunny(canvas(), 64, 52))
+CLEAR_NIGHT = dict(clear_night=lambda: star(crescent(canvas(), 60, 55, 25), 86, 36, 11))
+
+
+# Moisture
+
+WATER = (142, 196, 236)
+
+
+def raining(out, x=64, y=61, scale=.95):
+    drops = [[(x + (dx + 3) * scale, y + 25 * scale), (x + (dx - 4) * scale, y + 40 * scale)] for dx in (-17, 0, 17)]
+    lines(out, 6.5 * scale, *((drop, WATER) for drop in drops))
+    return cloud(out, x, y, scale)
+
+
+def fog(out):
+    streams = [(stream(34 + d, 94 - e, y, 4), colour) for y, d, e, colour in ((61, 9, 7, PALE), (76, 0, 0, SHADE), (91, 7, 9, PALE))]
+    widths = (3, 7, 7.5, 7, 3)
+    for points, _ in streams:
+        paint(out, ribbon(points, widths, INK), BLACK)
+    for points, colour in streams:
+        paint(out, ribbon(points, widths), colour)
+    return out
+
+
+MOISTURE = dict(
+    rain=lambda: raining(canvas()),
+    snow=lambda: flake(canvas(), 64, 76, 28),
+    fog=lambda: fog(canvas()),
+    no_rain=lambda: none(raining(canvas()), 74, 29),
+    wet_summer=lambda: small_sun(raining(canvas(), 60, 58), 97, 100),
 )
 
 
@@ -269,7 +297,8 @@ def locked():
 
 MARKS = dict(more_bad=lambda: block(BAD), extreme_bad=lambda: double(BAD), less_good=lambda: block(GOOD, False),
              more_good=lambda: block(GOOD), less_bad=lambda: block(BAD, False), locked=locked)
-FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT))
+FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT), moisture=(moisture, MOISTURE), clear=(sky, CLEAR_DAY),
+                clear_night=(lambda: sky('sky_night'), CLEAR_NIGHT))
 
 
 def small(image):
@@ -304,7 +333,7 @@ def preview(icons, marks):
 
     names = list(WIND)
     strip([icons[n] for n in names[:8]], 112, 14, 32, 'Wind from N, NE, E, SE, S, SW, W, NW')
-    strip([icons[n] for n in names[8:]], 112, 14, 190, 'Calm, general, summer, winter')
+    strip([icons[n] for n in names[8:]], 112, 14, 190, 'No wind, general, summer, winter')
     strip([small(f()) for f in (sky, moisture, light, hazard)], 112, 510, 190, 'Corner marks')
     for i, mark in enumerate(marks[k] for k in ('more_bad', 'extreme_bad', 'less_good', 'locked')):
         page.paste(mark.resize((112, 112), Image.LANCZOS), (518 + i * 120, 198), mark.resize((112, 112), Image.LANCZOS))
@@ -312,7 +341,7 @@ def preview(icons, marks):
     strip([icons[n] for n in names], 40, 14, 450, '40 px')
     held = Image.alpha_composite(marked('NW', 'extreme_bad'), marks['locked'])
     states = [marked('SW', 'less_good'), icons['SW'], marked('SW', 'more_bad'), marked('SW', 'extreme_bad'), held, icons['calm']]
-    strip(states, 56, 14, 540, 'Light, moderate, strong, very strong, very strong and forced, calm')
+    strip(states, 56, 14, 540, 'Light, moderate, strong, very strong, very strong and forced, no wind')
     strip(states, 40, 440, 540)
     return page
 
@@ -371,6 +400,12 @@ if __name__ == '__main__':
     preview(icons, marks).save(out / 'preview.png')
     hot, cold = (Image.alpha_composite(icons['temperature'], marks[k]) for k in ('more_bad', 'less_bad'))
     sheet = {**icons, 'hot': hot, 'very_hot': Image.alpha_composite(icons['temperature'], marks['extreme_bad']), 'cold': cold}
-    family_preview(sheet, (('Sun, moon, temperature, freezing, cool nights', list(LIGHT)),
+    family_preview(sheet, (('Temperature, freezing, cool nights', list(LIGHT)),
                            ('Temperature with arrows: hot, very hot, cold', ['hot', 'very_hot', 'cold']))).save(out / 'preview-sun.png')
+    sheet = dict(icons)
+    for name, base, *put in (('heavy', 'rain', 'more_bad'), ('downpour', 'rain', 'extreme_bad'), ('drizzle', 'rain', 'less_good'),
+                             ('held', 'no_rain', 'locked'), ('blizzardy', 'snow', 'more_bad'), ('still_held', 'calm', 'locked')):
+        sheet[name] = Image.alpha_composite(icons[base], marks[put[0]])
+    family_preview(sheet, (('Rain, snow, fog, no rain, wet summers', list(MOISTURE)), ('Heavy, extreme, light, rain held back, heavy snow', ['heavy', 'downpour', 'drizzle', 'held', 'blizzardy']),
+                           ('No rain, no wind, clear day, clear night', ['no_rain', 'calm', 'clear', 'clear_night']))).save(out / 'preview-water.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')

@@ -114,18 +114,21 @@ Approved by the owner before 5A-2.
 - **Gradation trial, 30 December:** Wind and Hazards fade left to right, band included. Moisture, Light and Pressure fade from a darker rim to a lighter middle. Fades level off near the edges. **Graded frames accepted by owner.**
 - **Corner marks and Wind drafted, 30 December:** `python3 tools/icons/symbols.py .local/atmosphere/5a/symbols`. Marks sit bottom right: amber or red up, blue down, lock. Wind has 12 icons: eight arrows pointing the way the air moves (wind from the north points down), a limp windsock for calm, a general gust, and summer and winter gusts. No letters. `WeatherPanel` uses `frost` for its winter wind card, so point it at `winter_wind`, and the summer card at `summer_wind`, when the set is wired in. Awaiting the owner's look.
 - **Marks redrawn after the owner's Biotech references, 30 December:** muted block arrows bottom right, direction for more or less, two heads for extreme, and Biotech's own colours by owner decision: red `124, 60, 60` for bad, green `85, 136, 79` for good. Proposed for the HUD: red up for heavy rain or snow and strong wind, red double for very strong wind, green down for light or easing weather. Green up and red down are drawn for later use. These replace the amber and blue marks above. The padlock is flat metal grey with no keyhole, by owner request, and moves to the top right so both can show. Hazards never carry an arrow, only the padlock, because that frame already means severe weather. **Marks, colours and this rule locked by owner.**
-- **Wind redrawn, 30 December, on the owner's direction:** one flowing gust that never turns, replacing the arrows, with the compass label bottom left (where the wind comes from), strength bottom right and the padlock top right. Compass letters are an exception to the text-free icon rule. Calm keeps the limp windsock. General, summer and winter winds use the gust without a label. The seasonal pair appears only on the 1.1 Weather tab card. **Wind locked by owner.**
-- **Temperature and light, 30 December** (`preview-sun.png`). Owner rules: one amber frame, so the family never rests on colour; no clouds, which belong to the Sky family; and one neutral thermometer that takes the shared arrows instead of red and blue versions. Five symbols: `sun`, `moon`, `temperature`, `freezing`, `cool_nights`. The cool blue frame is dropped. Freezing has its own symbol so the plain snowflake can mean snow. Awaiting the owner's look. When wired in:
+- **Wind redrawn, 30 December, on the owner's direction:** one flowing gust that never turns, replacing the arrows, with the compass label bottom left (where the wind comes from), strength bottom right and the padlock top right. Compass letters are an exception to the text-free icon rule. General, summer and winter winds use the gust without a label. The seasonal pair appears only on the 1.1 Weather tab card. **Wind locked by owner.**
+- **Family rules, 30 December, by owner decision:** one frame shape and one frame colour each, except the Sky's day, dusk and night, so no family rests on colour. A diagonal slash over a dimmed symbol means none: no rain, no wind (replaces the windsock). Clear day and clear night belong to Sky. The amber frame is now temperature only: one neutral `temperature` that takes the shared arrows, `freezing` and `cool_nights`. The cool blue frame is dropped. **Temperature awaits a last look with the rest.**
+- **Moisture drafted, 30 December** (`preview-water.png`): `rain`, `snow`, `fog`, `no_rain`, `wet_summer`. Strength uses the shared arrows. To avoid two rain clouds side by side, the proposal is that Sky icons show clouds only, without rain or snow streaks.
 
 | Where | Icon |
 |---|---|
-| HUD, clear day or night | `sun` / `moon` |
-| HUD, dry but cloudy (proposed) | `temperature`, with an arrow only when hot or cold |
+| HUD sky slot, clear | `clear` / `clear_night` |
+| HUD condition slot, dry, clear or cloudy | `no_rain`, with the padlock while rain is held back |
+| HUD condition slot, rain, snow, fog | `rain`, `snow`, `fog`, with an arrow for heavy or light |
+| HUD wind slot, calm | `calm` |
 | Weather tab, daytime range | `temperature`, no arrow |
-| Weather tab, hot days | `temperature` with red up (was `sun`) |
-| Weather tab, cool days | `temperature` with red down (was `sun`) |
-| Weather tab, clear spells | `sun` |
-| Weather tab, cool nights | `cool_nights` (was `moon`) |
-| Weather tab, freezing | `freezing` (was `frost`) |
+| Weather tab, hot days / cool days | `temperature` with red up / red down (were `sun`) |
+| Weather tab, cool nights / freezing | `cool_nights` (was `moon`) / `freezing` (was `frost`) |
+| Weather tab, clear spells | `clear` (was `sun`) |
+| Weather tab, yearly rain / hardly any | `rain` / `no_rain` (was `dry`) |
+| Weather tab, wet summer and dry winter | `wet_summer` (was `sun`) |
 
-The wet summer and dry winter card moves from `sun` to the Moisture family. Heat waves and cold snaps are Hazards.
+Heat waves and cold snaps are Hazards. Awaiting the owner's look.
