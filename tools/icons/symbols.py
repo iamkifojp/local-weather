@@ -264,6 +264,102 @@ MOISTURE = dict(
 )
 
 
+# Hazards. The frame is widest low down, so symbols centre near (64, 72).
+
+SAND, EMBER, EARTH = (222, 184, 124), (236, 134, 58), (190, 146, 98)
+
+
+def ribbons(out, *parts):
+    for points, widths, _ in parts:
+        paint(out, ribbon(points, widths, INK), BLACK)
+    for points, widths, colour in parts:
+        paint(out, ribbon(points, widths), colour)
+    return out
+
+
+def bolt(out, x, y, scale=1, colour=GOLD):
+    points = [(4, -27), (-15, 4), (-3, 4), (-9, 27), (15, -7), (3, -7), (13, -27)]
+    shapes(out, ([(x + px * scale, y + py * scale) for px, py in points], colour))
+    return out
+
+
+def typhoon(out, x=64, y=73):
+    def arm(turn):
+        return [(x + (15 + 19 * t / 40) * math.cos(math.radians(turn - 4.6 * t)), y + (15 + 19 * t / 40) * math.sin(math.radians(turn - 4.6 * t))) for t in range(41)]
+    ribbons(out, *((arm(turn), (15, 12, 8, 2), PALE) for turn in (20, 200)))
+    paint(out, disc(x, y, 18), PALE)
+    paint(out, disc(x, y, 7), BLACK)
+    return out
+
+
+def tornado(out):
+    rows = ((66, 45, 27, PALE), (62, 58, 21, SHADE), (66, 71, 15, PALE), (70, 84, 9, SHADE), (66, 96, 4, PALE))
+    lines(out, 7, *(([(x - half, y), (x + half, y)], colour) for x, y, half, colour in rows))
+    return out
+
+
+def wave(out, y, colour=WATER, x0=34, x1=94, width=7):
+    points = [(x0 + (x1 - x0) * i / 60, y + 3.4 * math.sin(4 * math.pi * i / 60)) for i in range(61)]
+    lines(out, width, (points, colour))
+    return out
+
+
+def monsoon(out):
+    drops = [[(64 + dx + 3, y), (64 + dx - 4, y + 13)] for dx, y in ((-22, 76), (-7, 76), (8, 76), (23, 76), (-15, 95), (0, 95), (15, 95))]
+    lines(out, 6, *((drop, WATER) for drop in drops))
+    return cloud(out, 64, 58, 1.02)
+
+
+def flood(out):
+    shapes(out, ([(47, 62), (81, 62), (81, 92), (47, 92)], SHADE), ([(64, 40), (90, 64), (38, 64)], PALE))
+    paint(out, filled([(59, 70), (69, 70), (69, 92), (59, 92)]), (70, 60, 60))
+    return wave(wave(out, 86), 99, x0=38, x1=90)
+
+
+def flame(out, x, y, scale=1):
+    points = [(0, -17), (8, -6), (11, 4), (7, 13), (0, 16), (-7, 13), (-11, 4), (-6, -4), (-3, -2)]
+    shapes(out, ([(x + px * scale, y + py * scale) for px, py in points], EMBER))
+    return out
+
+
+def dust(out):
+    streams = [(moved(stream(37, 58, 49, 2, 10), 1.02, 0, 9), (2.5, 6, 7, 4.5), SAND), (moved(stream(38, 97, 79, 4.5), 1.02, 0, 9), (2, 7, 7.5, 6, 1.5), EARTH),
+               (moved(stream(25, 85, 65, 4.5, 15), 1.02, 0, 9), (2.5, 7, 9, 8.5, 5), SAND)]
+    ribbons(out, *streams)
+    shapes(out, *((circle(r, x, y), SAND) for x, y, r in ((52, 103, 3.5), (68, 105, 3), (84, 101, 3.5))))
+    return out
+
+
+def drought(out):
+    sunny(out, 64, 53, 12, 6)
+    shapes(out, ([(33, 82), (48, 79), (64, 82), (80, 79), (95, 82), (91, 105), (64, 108), (37, 105)], EARTH))
+    for crack in ([(62, 82), (57, 90), (64, 96), (60, 107)], [(57, 90), (45, 94), (41, 104)], [(64, 96), (78, 92), (84, 98), (82, 105)], [(78, 92), (80, 81)]):
+        paint(out, stroke(crack, 2.8), BLACK)
+    return out
+
+
+def alert(out):
+    shapes(out, ([(57, 42), (71, 42), (68, 80), (60, 80)], PALE), (circle(6.5, 64, 95), PALE))
+    return out
+
+
+HAZARDS = dict(
+    typhoon=lambda: typhoon(canvas()),
+    tornado=lambda: tornado(canvas()),
+    monsoon=lambda: monsoon(canvas()),
+    thunder=lambda: bolt(cloud(canvas(), 64, 60, 1.15), 65, 86, .8),
+    squall=lambda: bolt(gust(canvas(), .98, -2, 0), 84, 90, .72),
+    blizzard=lambda: small_flake(gust(canvas(), 1, 0, 2), 85, 94, 15),
+    dust=lambda: dust(canvas()),
+    dry_lightning=lambda: flame(bolt(canvas(), 58, 67, 1.12), 84, 91, .95),
+    flood=lambda: flood(canvas()),
+    heat_wave=lambda: thermometer(sunny(canvas(), 50, 72, 12, 6), 82, FLUID, 1, 45, 94),
+    cold_snap=lambda: thermometer(small_flake(canvas(), 48, 76, 18), 80, FLUID, .1, 45, 94),
+    drought=lambda: drought(canvas()),
+    alert=lambda: alert(canvas()),
+)
+
+
 # Corner marks: chunky, muted block arrows bottom right, after Biotech's, and the padlock top right so both can show.
 # As in Biotech, the direction says more or less and the colour says good or bad for the colony. Its own red and green.
 BAD, GOOD, IRON = (124, 60, 60), (85, 136, 79), (142, 148, 154)
@@ -294,7 +390,7 @@ def locked():
 
 MARKS = dict(more_bad=lambda: block(BAD), extreme_bad=lambda: double(BAD), less_good=lambda: block(GOOD, False),
              more_good=lambda: block(GOOD), less_bad=lambda: block(BAD, False), locked=locked)
-FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT), moisture=(moisture, MOISTURE), clear=(sky, CLEAR_DAY),
+FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT), moisture=(moisture, MOISTURE), hazards=(hazard, HAZARDS), clear=(sky, CLEAR_DAY),
                 clear_night=(lambda: sky('sky_night'), CLEAR_NIGHT))
 
 
@@ -405,4 +501,8 @@ if __name__ == '__main__':
         sheet[name] = Image.alpha_composite(icons[base], marks[put[0]])
     family_preview(sheet, (('Rain, snow, fog, no rain, wet summers', list(MOISTURE)), ('Heavy, extreme, light, rain held back, heavy snow', ['heavy', 'downpour', 'drizzle', 'held', 'blizzardy']),
                            ('No rain, no wind, clear day, clear night', ['no_rain', 'calm', 'clear', 'clear_night']))).save(out / 'preview-water.png')
+    names = list(HAZARDS)
+    icons['held_thunder'] = Image.alpha_composite(icons['thunder'], marks['locked'])
+    family_preview(icons, (('Typhoon, tornado, monsoon, thunderstorm, squall', names[:5]), ('Blizzard, dust storm, dry lightning, flood, drought', [*names[5:9], 'drought']),
+                           ('Heat wave, cold snap, any other event, forced thunderstorm', ['heat_wave', 'cold_snap', 'alert', 'held_thunder']))).save(out / 'preview-hazards.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')

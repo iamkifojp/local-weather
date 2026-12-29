@@ -133,10 +133,12 @@ Heat waves and cold snaps are Hazards. Awaiting the owner's look.
 | Third slot | Icon |
 |---|---|
 | 1. Storm, map event or other override | Hazards, with the padlock when forced |
-| 2. Rain or snow held back | `no_rain` with the padlock |
-| 3. Heavy rain or snow | `rain` or `snow` with the red arrow |
-| 4. Fog | `fog` |
-| 5. Freezing, or hot at 30 °C and above | `freezing`, or `temperature` with the red arrow |
-| 6. Nothing special | `temperature` |
+| 2. Any rain or snow, by owner decision | `rain` or `snow`, with an arrow for light or heavy. `no_rain` with the padlock when it is held back |
+| 3. Fog | `fog` |
+| 4. Freezing, or hot at 30 °C and above | `freezing`, or `temperature` with the red arrow |
+| 5. Nothing special | `temperature` |
+
+The owner suggested temperature or pressure for the last steps, whichever matters more. Pressure is not in `WeatherMoment` and is reserved for Weather Tech. Proposed: leave it to that add-on, where a barometer could unlock it between steps 3 and 4. Awaiting the owner.
 
 The hot limit matches the Weather tab's hot days. The Moisture and temperature icons are therefore used on the HUD as well as in the Weather tab.
+- **Hazards drafted, 30 December** (`preview-hazards.png`): `typhoon`, `tornado`, `monsoon`, `thunder`, `squall`, `blizzard`, `dust`, `dry_lightning`, `flood`, `drought`, `heat_wave`, `cold_snap`, and `alert` for any other event. Awaiting the owner's look.
