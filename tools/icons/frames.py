@@ -31,8 +31,6 @@ TONES = dict(
 # From the horizon up.
 SKIES = dict(
     sky=((190, 212, 220), (104, 154, 190), (46, 84, 136)),
-    sky_dusk=((250, 190, 112), (190, 106, 112), (60, 52, 102)),
-    sky_night=((72, 92, 132), (34, 46, 84), (14, 18, 42)),
 )
 
 
@@ -203,7 +201,7 @@ def pressure(graded=True):
 
 
 FRAMES = dict(sky=sky, wind=wind, moisture=moisture, light=light, hazard=hazard, pressure=pressure,
-              sky_dusk=lambda: sky('sky_dusk'), sky_night=lambda: sky('sky_night'),
+
               **{f'{f.__name__}_flat': (lambda f=f: f(graded=False)) for f in (wind, moisture, light, hazard, pressure)})
 MAIN = ('sky', 'wind', 'moisture', 'light', 'hazard', 'pressure')
 # Where a symbol sits in each frame: centre and the square it gets.
@@ -236,7 +234,7 @@ def preview(frames, old):
     page = Image.new('RGB', (1200, 3 * 166 + 10), (104, 98, 82))   # about the colour of soil on the map
     draw = ImageDraw.Draw(page)
     flat = ('sky',) + tuple(f'{name}_flat' for name in MAIN[1:])
-    for r, (label, names) in enumerate((('1 · Flat', flat), ('2 · Graded', MAIN), ('Later variants', ('sky', 'sky_dusk', 'sky_night')))):
+    for r, (label, names) in enumerate((('1 · Flat', flat), ('2 · Graded', MAIN))):
         y = 8 + r * 166
         draw.text((14, y), label, font=font, fill='white')
         page.paste(strip(names, 112, False), (14, y + 24))

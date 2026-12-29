@@ -230,9 +230,7 @@ LIGHT = dict(
 )
 
 
-CLEAR_DAY = dict(clear=lambda: sunny(canvas(), 64, 52))
-CLEAR_DUSK = dict(clear_dusk=lambda: sunny(canvas(), 64, 66))
-CLEAR_NIGHT = dict(clear_night=lambda: star(crescent(canvas(), 60, 55, 25), 86, 36, 11), aurora=lambda: aurora(canvas()))
+CLEAR = dict(clear=lambda: sunny(canvas(), 64, 52), clear_night=lambda: star(crescent(canvas(), 60, 55, 25), 86, 36, 11), aurora=lambda: aurora(canvas()))
 
 
 # Moisture
@@ -449,12 +447,9 @@ HAZARDS = dict(
 
 # Clouds. Three layers, sky then rain or snow then cloud, so any mix works. High clouds sit high in the frame.
 
-# Lit top, shaded foot, dark top, dark foot.
-TINTS = dict(
-    sky=((240, 244, 247), (186, 200, 211), (142, 152, 164), (102, 112, 126)),
-    sky_dusk=((252, 222, 196), (206, 156, 150), (150, 124, 136), (106, 88, 106)),
-    sky_night=((206, 215, 233), (150, 163, 194), (122, 132, 162), (82, 90, 118)),
-)
+# Lit top, shaded foot, dark top, dark foot. Night changes only the sun into a moon.
+TINT = ((240, 244, 247), (186, 200, 211), (142, 152, 164), (102, 112, 126))
+RIPPLE, HALO = (92, 142, 190), (240, 152, 66)
 
 
 def mass(out, circles, bars, top, foot, split):
@@ -474,8 +469,8 @@ def mass(out, circles, bars, top, foot, split):
 
 
 def lamp(out, kind, x, y, r, rays=True):
-    """The sun by day and dusk, the moon by night."""
-    if kind == 'sky_night':
+    """The sun by day, the moon by night."""
+    if kind == 'night':
         return crescent(out, x, y, r * 1.25)
     if rays:
         return sunny(out, x, y, r, r * .5)
@@ -494,19 +489,36 @@ def cirrus(out, kind, top, foot, dark, under):
 
 
 def cirrocumulus(out, kind, top, foot, dark, under):
-    # Fine ripples: three bowed rows of small grains.
-    for row, count in enumerate((5, 6, 5)):
-        for i in range(count):
-            side = i - (count - 1) / 2
-            shapes(out, (circle(5.4, 64 + side * 14.5, 36 + row * 18 + side * side * 1.1), top if row != 1 else foot))
+    """One uneven sheet: a single black outline outside, with lines of blue sky between its grains."""
+    cells = []
+    for row, columns in enumerate((range(3, 7), range(1, 7), range(0, 7), range(0, 6), range(1, 5))):
+        for column in columns:
+            x = 21 + column * 13.6 + (6.8 if row % 2 else 0) - (3 if row == 4 else 0)
+            size = 6.3 + .7 * math.sin(column * 2.3 + row * 1.9)
+            cells.append((x, 57 + (row - 2) * 11.4 - (x - 64) * .13 + 1.2 * math.sin(column * 1.7 + row), size))
+    def grains(grow):
+        mask = Image.new('L', (BIG, BIG))
+        for x, y, size in cells:
+            mask = ImageChops.lighter(mask, disc(x, y, size + grow))
+        return mask
+    paint(out, grains(1.9 + INK), BLACK)
+    paint(out, grains(1.9), RIPPLE)
+    for x, y, size in cells:
+        paint(out, disc(x, y, size + .9), RIPPLE)
+        paint(out, disc(x, y, size - .3), top)
     return out
 
 
 def cirrostratus(out, kind, top, foot, dark, under):
-    ring = circle(29, 64, 55)
+    """Thin cloud drawn across the sun or moon, with the halo it makes."""
+    ring = circle(27, 64, 53)
     paint(out, stroke(ring + ring[:2], 5 + 2 * INK), BLACK)
-    paint(out, stroke(ring + ring[:2], 5), top)
-    return lamp(out, kind, 64, 55, 13, False)
+    paint(out, stroke(ring + ring[:2], 5), HALO)
+    lamp(out, kind, 64, 53, 12, False)
+    # The cloud crosses the halo but leaves the sun clear.
+    wisps = [([(x0 + (x1 - x0) * i / 40, y + 3 * math.sin(math.pi * 2 * i / 40 + turn)) for i in range(41)], (1.5, 5.5, 7, 5.5, 1.5), colour)
+             for x0, x1, y, turn, colour in ((78, 114, 38, 0, top), (13, 94, 73, .4, top), (42, 114, 86, .4, foot))]
+    return ribbons(out, *wisps)
 
 
 def altocumulus(out, kind, top, foot, dark, under):
@@ -571,13 +583,13 @@ FALLS = dict(
 )
 
 
-def cloud_layer(name, kind):
+def cloud_layer(name, kind='day'):
     draw = next(c for c in CLOUDS if c.__name__ == name)
-    return draw(canvas(), kind, *TINTS[kind])
+    return draw(canvas(), kind, *TINT)
 
 
 def sky_icon(kind, name, fall=None):
-    out = sky(kind)
+    out = sky()
     if fall:
         out = Image.alpha_composite(out, FALLS[fall]())
     return small(Image.alpha_composite(out, cloud_layer(name, kind)))
@@ -613,8 +625,7 @@ def locked():
 
 MARKS = dict(more_bad=lambda: block(BAD), extreme_bad=lambda: double(BAD), less_good=lambda: block(GOOD, False),
              more_good=lambda: block(GOOD), less_bad=lambda: block(BAD, False), locked=locked)
-FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT), moisture=(moisture, MOISTURE), hazards=(hazard, HAZARDS), clear=(sky, CLEAR_DAY), clear_dusk=(lambda: sky('sky_dusk'), CLEAR_DUSK),
-                clear_night=(lambda: sky('sky_night'), CLEAR_NIGHT))
+FAMILIES = dict(wind=(wind, WIND), light=(light, LIGHT), moisture=(moisture, MOISTURE), hazards=(hazard, HAZARDS), clear=(sky, CLEAR))
 
 
 def small(image):
@@ -730,21 +741,20 @@ if __name__ == '__main__':
                            ('Heat wave, cold snap, any other event, forced thunderstorm', ['heat_wave', 'cold_snap', 'alert', 'held_thunder']))).save(out / 'preview-hazards.png')
     family_preview(icons, (('Flashstorm, solar flare, eclipse, darkened sky, toxic', ['flashstorm', 'solar_flare', 'eclipse', 'dark_sky', 'toxic']),
                            ('Volcanic, blood rain, death or gray pall, bomb cyclone, typhoon', ['volcano', 'blood_rain', 'pall', 'deep_low', 'typhoon']),
-                           ('Aurora, on the night sky', ['aurora', 'clear_night']))).save(out / 'preview-events.png')
-    skies = {}
-    for kind in TINTS:
-        small(sky(kind)).save(out / f'{kind}.png')
-        for draw in CLOUDS:
-            small(cloud_layer(draw.__name__, kind)).save(out / f'{kind}-{draw.__name__}.png')
-            skies[f'{kind}-{draw.__name__}'] = sky_icon(kind, draw.__name__)
+                           ('Aurora', ['aurora', 'clear_night']))).save(out / 'preview-events.png')
+    small(sky()).save(out / 'sky.png')
+    every = [c.__name__ for c in CLOUDS]
+    moonlit = ['cirrostratus', 'altostratus', 'cumulus']
+    skies = {n: icons[n] for n in CLEAR} | {n: sky_icon('day', n) for n in every} | {f'{n}-night': sky_icon('night', n) for n in moonlit}
+    for name in every:
+        small(cloud_layer(name)).save(out / f'cloud-{name}.png')
+    for name in moonlit:
+        small(cloud_layer(name, 'night')).save(out / f'cloud-{name}-night.png')
     for name, draw in FALLS.items():
         small(draw()).save(out / f'fall-{name}.png')
-    for name, *how in (('drizzle', 'sky', 'stratus', 'light_rain'), ('steady', 'sky', 'nimbostratus', 'rain'), ('pour', 'sky', 'cumulonimbus', 'heavy_rain'),
-                       ('flurry', 'sky', 'stratocumulus', 'light_snow'), ('snowfall', 'sky_night', 'nimbostratus', 'heavy_snow')):
-        skies[name] = sky_icon(*how)
-    every = [c.__name__ for c in CLOUDS]
-    rows = [(f'{label}: ' + ', '.join(half), [f'{kind}-{n}' for n in half]) for label, kind in (('Day', 'sky'), ('Dusk', 'sky_dusk'), ('Night', 'sky_night')) for half in (every[:5], every[5:])]
-    skies |= {n: icons[n] for n in ('clear', 'clear_dusk', 'clear_night', 'aurora')}
-    family_preview(skies, rows + [('Clear day, dusk and night, aurora', ['clear', 'clear_dusk', 'clear_night', 'aurora']),
-                                  ('Light rain, rain, heavy rain, light snow, heavy snow at night', ['drizzle', 'steady', 'pour', 'flurry', 'snowfall'])]).save(out / 'preview-sky.png')
+    skies |= dict(drizzle=sky_icon('day', 'stratus', 'light_rain'), steady=sky_icon('day', 'nimbostratus', 'rain'), pour=sky_icon('day', 'cumulonimbus', 'heavy_rain'),
+                  flurry=sky_icon('day', 'stratocumulus', 'light_snow'), snowfall=sky_icon('day', 'nimbostratus', 'heavy_snow'))
+    family_preview(skies, ((', '.join(every[:5]).capitalize(), every[:5]), (', '.join(every[5:]).capitalize(), every[5:]),
+                           ('Night: cirrostratus, altostratus, cumulus, clear, aurora', [*(f'{n}-night' for n in moonlit), 'clear_night', 'aurora']),
+                           ('Light rain, rain, heavy rain, light snow, heavy snow', ['drizzle', 'steady', 'pour', 'flurry', 'snowfall']))).save(out / 'preview-sky.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')
