@@ -142,7 +142,7 @@ The owner suggested temperature or pressure for the last steps, whichever matter
 
 The hot limit matches the Weather tab's hot days. The Moisture and temperature icons are therefore used on the HUD as well as in the Weather tab.
 - **Hazards drafted, 30 December** (`preview-hazards.png`): `typhoon`, `tornado`, `monsoon`, `thunder`, `squall`, `blizzard`, `dust`, `dry_lightning`, `flood`, `drought`, `heat_wave`, `cold_snap`, and `alert` for any other event. **Locked by owner.**
-- **Event icons drafted, 30 December** (`preview-events.png`), from the installed Core and DLC `GameConditionDef` and `WeatherDef` lists. **Accepted by owner**, with the sun in `dark_sky` hidden further, which awaits a last look. Mapping by defName:
+- **Event icons drafted, 30 December** (`preview-events.png`), from the installed Core and DLC `GameConditionDef` and `WeatherDef` lists. **Accepted by owner**, with the sun in `dark_sky` hidden further at the owner's request. Mapping by defName:
 
 | Icon | Game conditions and weathers |
 |---|---|
@@ -166,3 +166,4 @@ The hot limit matches the Weather tab's hot days. The Moisture and temperature i
 | No icon, not weather | Psychic conditions, HateChantDrone, GillRot, BioluminescentSpores, Planetkiller, ClimateCycle |
 
 `deep_low` is for the extratropical cyclones planned from 25° latitude. Nothing in the mod creates them yet, so it stays unused until then. Our Marine, CoastalSnow and InlandSnow storms use `rain` or `snow` with an arrow, and `blizzard` when severe.
+- **Sky family drafted, 30 December** (`preview-sky.png`). Awaiting the owner's look. The HUD stacks three layers, so no combination needs its own file: the sky (`sky`, `sky_dusk`, `sky_night`), then what falls (`fall-light_rain`, `fall-rain`, `fall-heavy_rain`, `fall-light_snow`, `fall-heavy_snow`), then the cloud (`<sky>-<cloud type>`, ten types tinted for each sky). High clouds sit high in the frame. Cirrostratus is the halo round the sun or moon, altostratus the sun or moon sinking into grey layers. Tapering rain or snow uses the light layer. Proposed: the upper cloud stays in the tooltip, because a second cloud is unreadable at this size. `clear`, `clear_night` and `aurora` are unchanged. Clear dusk still needs an icon.

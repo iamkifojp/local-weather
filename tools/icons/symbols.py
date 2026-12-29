@@ -446,6 +446,142 @@ HAZARDS = dict(
 )
 
 
+# Clouds. Three layers, sky then rain or snow then cloud, so any mix works. High clouds sit high in the frame.
+
+# Lit top, shaded foot, dark top, dark foot.
+TINTS = dict(
+    sky=((240, 244, 247), (186, 200, 211), (142, 152, 164), (102, 112, 126)),
+    sky_dusk=((252, 222, 196), (206, 156, 150), (150, 124, 136), (106, 88, 106)),
+    sky_night=((206, 215, 233), (150, 163, 194), (122, 132, 162), (82, 90, 118)),
+)
+
+
+def mass(out, circles, bars, top, foot, split):
+    """One cloud from circles (x, y, r) and flat bars (x0, x1, y, thickness), shaded below split."""
+    def masks(grow):
+        mask = Image.new('L', (BIG, BIG))
+        for x, y, r in circles:
+            mask = ImageChops.lighter(mask, disc(x, y, r + grow))
+        for x0, x1, y, thick in bars:
+            mask = ImageChops.lighter(mask, stroke([(x0, y), (x1, y)], thick + 2 * grow))
+        return mask
+    blot(out, masks, top)
+    low = Image.new('L', (BIG, BIG))
+    ImageDraw.Draw(low).rectangle((0, split * SS, BIG, BIG), fill=255)
+    paint(out, ImageChops.multiply(masks(0), low), foot)
+    return out
+
+
+def lamp(out, kind, x, y, r, rays=True):
+    """The sun by day and dusk, the moon by night."""
+    if kind == 'sky_night':
+        return crescent(out, x, y, r * 1.25)
+    if rays:
+        return sunny(out, x, y, r, r * .5)
+    shapes(out, (circle(r, x, y), GOLD))
+    return out
+
+
+def cirrus(out, kind, top, foot, dark, under):
+    parts = []
+    for x, y, long in ((24, 41, 60), (38, 57, 62), (22, 73, 52)):
+        line = [(x + long * t / 40, y - 5 * math.sin(math.pi * t / 80)) for t in range(41)]
+        ex, ey = line[-1]
+        line += [(ex + 8 * math.sin(math.radians(a)), ey - 8 + 8 * math.cos(math.radians(a))) for a in range(10, 200, 10)]
+        parts.append((line, (1.5, 4, 6, 6, 3), top))
+    return ribbons(out, *parts)
+
+
+def cirrocumulus(out, kind, top, foot, dark, under):
+    # Fine ripples: three bowed rows of small grains.
+    for row, count in enumerate((5, 6, 5)):
+        for i in range(count):
+            side = i - (count - 1) / 2
+            shapes(out, (circle(5.4, 64 + side * 14.5, 36 + row * 18 + side * side * 1.1), top if row != 1 else foot))
+    return out
+
+
+def cirrostratus(out, kind, top, foot, dark, under):
+    ring = circle(29, 64, 55)
+    paint(out, stroke(ring + ring[:2], 5 + 2 * INK), BLACK)
+    paint(out, stroke(ring + ring[:2], 5), top)
+    return lamp(out, kind, 64, 55, 13, False)
+
+
+def altocumulus(out, kind, top, foot, dark, under):
+    for x, y in ((36, 34), (66, 30), (94, 37), (32, 58), (62, 54), (92, 61), (48, 77), (78, 78)):
+        mass(out, ((x - 5, y, 6), (x + 5, y - 1, 7)), ((x - 7, x + 8, y + 4, 6),), top, foot, y + 3)
+    return out
+
+
+def altostratus(out, kind, top, foot, dark, under):
+    lamp(out, kind, 64, 43, 17, False)
+    return mass(mass(out, (), ((30, 98, 52, 12),), foot, foot, 99), (), ((24, 90, 68, 13),), foot, dark, 69)
+
+
+def nimbostratus(out, kind, top, foot, dark, under):
+    return mass(out, ((30, 47, 14), (50, 40, 17), (74, 41, 18), (97, 48, 14)), ((26, 102, 58, 18),), dark, under, 56)
+
+
+def cumulus(out, kind, top, foot, dark, under):
+    lamp(out, kind, 84, 38, 12)
+    mass(out, ((82, 66, 8), (93, 62, 10), (103, 67, 7)), ((80, 104, 70, 8),), top, foot, 68)
+    return mass(out, ((33, 64, 11), (49, 55, 16), (66, 64, 11)), ((32, 67, 70, 11),), top, foot, 68)
+
+
+def stratocumulus(out, kind, top, foot, dark, under):
+    for x, y, w in ((42, 45, .92), (86, 47, .92), (26, 68, .8), (64, 66, 1.05), (102, 69, .8)):
+        mass(out, ((x - 8 * w, y, 9 * w), (x + 6 * w, y - 2, 11 * w)), ((x - 13 * w, x + 13 * w, y + 5, 10 * w),), top, foot, y + 4)
+    return out
+
+
+def stratus(out, kind, top, foot, dark, under):
+    for x0, x1, y, colour in ((36, 104, 45, foot), (22, 92, 60, top), (34, 106, 75, foot)):
+        mass(out, (), ((x0, x1, y, 11),), colour, colour, 99)
+    return out
+
+
+def cumulonimbus(out, kind, top, foot, dark, under):
+    # One tower that spreads into an anvil, so the outline never cuts the top off.
+    tower = ((30, 67, 10), (45, 61, 13), (64, 55, 17), (82, 60, 13), (98, 67, 10), (54, 45, 13), (73, 43, 13), (64, 32, 15), (50, 28, 9), (79, 28, 9))
+    return mass(out, tower, ((29, 99, 72, 13), (28, 104, 24, 9)), top, under, 66)
+
+
+CLOUDS = (cirrus, cirrocumulus, cirrostratus, altocumulus, altostratus, nimbostratus, cumulus, stratocumulus, stratus, cumulonimbus)
+
+
+def streaks(out, places):
+    lines(out, 6, *(([(x + 3, y), (x - 4, y + 14)], WATER) for x, y in places))
+    return out
+
+
+def snowing(out, places):
+    for x, y in places:
+        shapes(out, (circle(4.6, x, y), ICE))
+    return out
+
+
+FALLS = dict(
+    light_rain=lambda: streaks(canvas(), ((50, 82), (78, 82))),
+    rain=lambda: streaks(canvas(), ((40, 82), (64, 82), (88, 82))),
+    heavy_rain=lambda: streaks(canvas(), ((28, 82), (46, 82), (64, 82), (82, 82), (100, 82))),
+    light_snow=lambda: snowing(canvas(), ((46, 88), (64, 95), (82, 88))),
+    heavy_snow=lambda: snowing(canvas(), ((28, 88), (46, 96), (55, 84), (73, 84), (64, 97), (82, 96), (100, 88))),
+)
+
+
+def cloud_layer(name, kind):
+    draw = next(c for c in CLOUDS if c.__name__ == name)
+    return draw(canvas(), kind, *TINTS[kind])
+
+
+def sky_icon(kind, name, fall=None):
+    out = sky(kind)
+    if fall:
+        out = Image.alpha_composite(out, FALLS[fall]())
+    return small(Image.alpha_composite(out, cloud_layer(name, kind)))
+
+
 # Corner marks: chunky, muted block arrows bottom right, after Biotech's, and the padlock top right so both can show.
 # As in Biotech, the direction says more or less and the colour says good or bad for the colony. Its own red and green.
 BAD, GOOD, IRON = (124, 60, 60), (85, 136, 79), (142, 148, 154)
@@ -594,4 +730,18 @@ if __name__ == '__main__':
     family_preview(icons, (('Flashstorm, solar flare, eclipse, darkened sky, toxic', ['flashstorm', 'solar_flare', 'eclipse', 'dark_sky', 'toxic']),
                            ('Volcanic, blood rain, death or gray pall, bomb cyclone, typhoon', ['volcano', 'blood_rain', 'pall', 'deep_low', 'typhoon']),
                            ('Aurora, on the night sky', ['aurora', 'clear_night']))).save(out / 'preview-events.png')
+    skies = {}
+    for kind in TINTS:
+        small(sky(kind)).save(out / f'{kind}.png')
+        for draw in CLOUDS:
+            small(cloud_layer(draw.__name__, kind)).save(out / f'{kind}-{draw.__name__}.png')
+            skies[f'{kind}-{draw.__name__}'] = sky_icon(kind, draw.__name__)
+    for name, draw in FALLS.items():
+        small(draw()).save(out / f'fall-{name}.png')
+    for name, *how in (('drizzle', 'sky', 'stratus', 'light_rain'), ('steady', 'sky', 'nimbostratus', 'rain'), ('pour', 'sky', 'cumulonimbus', 'heavy_rain'),
+                       ('flurry', 'sky', 'stratocumulus', 'light_snow'), ('snowfall', 'sky_night', 'nimbostratus', 'heavy_snow')):
+        skies[name] = sky_icon(*how)
+    every = [c.__name__ for c in CLOUDS]
+    rows = [(f'{label}: ' + ', '.join(half), [f'{kind}-{n}' for n in half]) for label, kind in (('Day', 'sky'), ('Dusk', 'sky_dusk'), ('Night', 'sky_night')) for half in (every[:5], every[5:])]
+    family_preview(skies, rows + [('Light rain, rain, heavy rain, light snow, heavy snow at night', ['drizzle', 'steady', 'pour', 'flurry', 'snowfall'])]).save(out / 'preview-sky.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')
