@@ -70,11 +70,17 @@
   <LocalWeather_PanelWindTitle>Wind</LocalWeather_PanelWindTitle>
   <LocalWeather_PanelWindStock>Vanilla wind</LocalWeather_PanelWindStock>
   <LocalWeather_PanelWindWait>Estimating…</LocalWeather_PanelWindWait>
-  <LocalWeather_PanelWindPoor>Poor site</LocalWeather_PanelWindPoor>
-  <LocalWeather_PanelWindPower>Turbine</LocalWeather_PanelWindPower>
+  <LocalWeather_PanelWindCalm>Calm</LocalWeather_PanelWindCalm>
+  <LocalWeather_PanelWindLight>Light winds</LocalWeather_PanelWindLight>
+  <LocalWeather_PanelWindModerate>Moderate winds</LocalWeather_PanelWindModerate>
+  <LocalWeather_PanelWindStrong>Strong winds</LocalWeather_PanelWindStrong>
+  <LocalWeather_PanelWindVeryStrong>Very strong winds</LocalWeather_PanelWindVeryStrong>
+  <LocalWeather_PanelWindTurbine>Vanilla wind turbine</LocalWeather_PanelWindTurbine>
+  <LocalWeather_PanelWindEfficiency>Average power retained</LocalWeather_PanelWindEfficiency>
+  <LocalWeather_PanelWindOutput>Estimated average output</LocalWeather_PanelWindOutput>
   <LocalWeather_PanelWindModes>Turbine speed · {0}     Direction · {1}</LocalWeather_PanelWindModes>
   <LocalWeather_PanelWindRetention>Vanilla speed ignores local wind strength. The percentage shows how much power the better orientation retains on average, weighting each hour equally.</LocalWeather_PanelWindRetention>
-  <LocalWeather_PanelWindLulls>Estimated mean output in the better orientation. Below 345 W for {0}% of hours.</LocalWeather_PanelWindLulls>
+  <LocalWeather_PanelWindLulls>Output falls below 345 W for {0}% of hours with the better orientation.</LocalWeather_PanelWindLulls>
   <LocalWeather_PanelWindAxes>North–south {0}     East–west {1}</LocalWeather_PanelWindAxes>
   <LocalWeather_PanelWindQuarters>Mean wind by quadrum, starting in Aprimay</LocalWeather_PanelWindQuarters>
   <LocalWeather_PanelWindBasis>One sample year with clear wind paths. Excludes typhoons, breakdowns and forced wind.</LocalWeather_PanelWindBasis>

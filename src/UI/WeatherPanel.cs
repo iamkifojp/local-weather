@@ -149,19 +149,29 @@ internal sealed class WeatherPanel
         string unit = vanilla ? "%" : " W";
         string Value(float amount) => amount.ToString("F0") + unit;
         string direction = wind.From < 0 ? "breeze" : compass[wind.From];
-        string title = (wind.From < 0 ? "" : direction + " · ") + wind.MeanMs.ToString("F1") + " m/s";
-        string label = L(wind.Poor ? "WindPoor" : "WindPower");
-        string tip = "LocalWeather_PanelWindModes".Translate(
+        float mean = MathF.Round(wind.MeanMs, 1);
+        string title = (wind.From < 0 ? "" : direction + " · ") + mean.ToString("F1") + " m/s";
+        string label = L(mean switch
+        {
+            < 0.5f => "WindCalm",
+            < 3f => "WindLight",
+            < 6f => "WindModerate",
+            < 10f => "WindStrong",
+            _ => "WindVeryStrong"
+        });
+        string tip = wind.From < 0 ? "" :
+            "LocalWeather_WindFrom".Translate(("LocalWeather_WindDirection" + wind.From).Translate()) + "\n";
+        tip += L("WindQuarters") + " " + string.Join(" / ", Array.ConvertAll(wind.SeasonalMs, m => m.ToString("F1"))) + " m/s";
+        tip += "\n\n" + L("WindTurbine");
+        tip += "\n" + "LocalWeather_PanelWindModes".Translate(
             ("LocalWeather_Turbine" + wind.Speed).Translate(), ("LocalWeather_Turbine" + wind.Direction).Translate());
-        if (wind.From >= 0)
-            tip += "\n" + "LocalWeather_WindFrom".Translate(("LocalWeather_WindDirection" + wind.From).Translate());
-        tip += "\n" + (vanilla ? L("WindRetention") :
-            "LocalWeather_PanelWindLulls".Translate((wind.WeakShare * 100).ToString("F0")).ToString());
+        tip += "\n" + L(vanilla ? "WindEfficiency" : "WindOutput") + " · " + Value(wind.Best);
         if (wind.Direction != TurbineMode.Vanilla)
             tip += "\n" + "LocalWeather_PanelWindAxes".Translate(Value(wind.NorthSouth), Value(wind.EastWest));
-        tip += "\n" + L("WindQuarters") + " " + string.Join(" / ", Array.ConvertAll(wind.SeasonalMs, m => m.ToString("F1"))) + " m/s";
+        tip += "\n" + (vanilla ? L("WindRetention") :
+            "LocalWeather_PanelWindLulls".Translate((wind.WeakShare * 100).ToString("F0")).ToString());
         tip += "\n" + L("WindBasis");
-        Add(Wind, direction, title, label + " · " + Value(wind.Best), tip);
+        Add(Wind, direction, title, label, tip);
     }
 
     internal float Draw(float x, float y, float width, PlanetTile tile, string climateTip)

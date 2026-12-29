@@ -2724,3 +2724,8 @@ For the final version. The trial build stays as it is for T3.
 - Gate clear through `ca6c6de`. Wind follows temperature in slot two for selected and pinned sites. The 1.2 preview estimates the better turbine orientation, average speed and seasonal winds.
 - [Verification and limits](docs/atmosphere/4f-gameplay.md#weather-tab-wind-summary--29-december-2026). Release build, three translation sets and focused checks passed. Saved colony wind agreed on prevailing sector and site classification for all nine combinations. No live UI or timing checks.
 - Revisit ordinary-year estimates and the poor-site threshold with wind calibration in 6C. Earlier skips and deferrals stand. Next is gate and diff review before 4F-3. Local main, unpushed.
+
+**4F-2B wind card revision / 29 December 2026 / Codex**
+- The 1.2 card describes wind strength beside temperature. The tooltip identifies the vanilla turbine and shows average watts or retained power. The earlier screenshot predates this revision.
+- Release build passed with zero warnings or errors. All three WeatherPanel XML files parsed. Tier 0 skipped regression and in-game checks.
+- Owner deferred modded turbine compatibility. No change to wind or power calculations. 4F-3 remains paused.
