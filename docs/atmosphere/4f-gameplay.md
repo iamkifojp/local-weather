@@ -1,6 +1,6 @@
 # 4F · Wind power and storm effects
 
-**4F-2 turbine settings implemented 29 December 2026 by Codex.** The owner approved the start and the shared ±45° placement margin. Can a colony rely on wind and solar power, and what does a storm cost it in fires, growing time and travel?
+**4F-3 complete; review fixes and live turbine verification passed 29 December 2026 by Antigravity. Gate D pending.** The owner approved the start and the shared ±45° placement margin. Can a colony rely on wind and solar power, and what does a storm cost it in fires, growing time and travel?
 
 ## Entry check
 
@@ -237,3 +237,13 @@ Other sites had no snow. Heavy snow sets outdoor movement speed to 80% while fal
 Estimate one exposed snow-holding cell starting empty, with 1.5 expected visits/hour, fixed deposition noise factor 0.5, and depth capped at 1. Each hour subtract temperature melt first (0.0058 × positive °C × min(1, positive °C / 10) per visit), then add 0.046 × noise × snow rate (0.8 gentle or 1.2 heavy) per visit. This is a low-deposition example. Local noise, roofs, path clearing, weather blending and live outdoor temperature can change the results.
 
 **Evidence.** Local files in `.local/atmosphere/4f/storms/` include the offline extractor adapted from [4A](../../tools/atmosphere/parity_4a/Program.cs), five hourly CSVs, `effects.py` and `effects.txt`. Run the local Hours project with arguments `game .local/atmosphere/4a/profile/LocalWind` from repository root, then run the Python calculation from the output directory. Both archived colonies matched falling type, amount and local speed for every hour. Coastal wind bearing differed in 36 hours after 4D's typhoon direction change in `fd57751`. These comparisons do not use bearing. No game launch, regression suite or runtime edits.
+
+## 4F review fixes and live verification · 29 December 2026
+
+Three scoped defects found before Gate D were fixed:
+
+- **Placement banner (`src/UI/TurbinePlacement.cs`):** saved, set (`GameFont.Small`, `TextAnchor.MiddleCenter`), and restored `Text.Font` and `Text.Anchor` in `try/finally`, clamped width to screen bounds, and moved the banner from `y = 44f` to `y = 112f` below the colonist bar.
+- **Transpiler guard (`src/Patches/AtmospherePatches.cs`):** `TurbineWind` now checks non-null `getter`/`adjust` and throws `InvalidOperationException` if zero `WindManager.WindSpeed` reads match in `CompPowerPlantWind.CompTick`.
+- **Localization (`Mod/Languages/*/Keyed/LocalWeather.xml`):** added missing `LocalWeather_WindFrom` in Japanese and Simplified Chinese so the 1.2 Wind tooltip is no longer mixed with English.
+
+**Verification.** Release builds of `LocalWeather`, `LocalWeather.Steps`, and `LocalWeather.Climate.Tests` passed with 0 warnings and 0 errors; `Climate.Tests -- turbine`, `Parity -- wind-preview`, and all 10 translation XML files passed (`LocalWeather_WindFrom` present in all three languages). One windowed Pickle run (`atmosphere-turbines.feature`, `pickle-nsvsjir0`, `1/1 passed`, `0` failed/skipped/flaky, game exit `0`, `14.1 s`, memory watch `107.2 MiB`) confirmed live `CompPowerPlantWind` output on the Beijing twin (`tile 314338`, hour `946`, `3.41 m/s` from `275.7°`) across all five tested pairs within `0.4 W` (`Vanilla/Vanilla` N `2593.1` / E `2593.1` vs `2593.4 W`; `Vanilla/Balanced` N `1347.9` / E `2593.8` vs `1348.2`/`2594.2 W`; `Vanilla/Realistic` N `20.3` / E `2594.5` vs `20.4`/`2594.9 W`; `Balanced/Balanced` N `1020.9` / E `1963.9` vs `1021.0`/`1964.0 W`; `Realistic/Realistic` N `1.2` / E `156.1` vs `1.2`/`156.1 W`), settings `ExposeData` round-trip and legacy `turbinePower` migration, and both screenshots: `.local/atmosphere/4f/verify/turbine-placement.png` (banner centered below colonist bar, no overlap) and `.local/atmosphere/4f/verify/weather-tab-wind.png` (`SW · 1.2 m/s` / `Light winds` in slot 2 beside `1–27C`, `mean=1.20 m/s`, `best=618 W`). Earlier harness-only attempts (`pickle-0ip4t76l` screenshot flush timing; `pickle-cnkn1l5r` absolute wattage gap at random noise floor `0.04`) were fixed in `AtmosphereTurbineSteps.cs` without changing mod code. The temporary `LocalWeatherT1` link was removed after exit.

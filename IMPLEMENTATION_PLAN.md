@@ -1234,7 +1234,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 
 #### 4A · Claude Code · Full weather in the game · proposed 28 December 2026
 
-[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. [4B plan](docs/atmosphere/4b-local-winds.md) approved and closed 29 December 2026. [4C plan](docs/atmosphere/4c-storyteller-authority.md) approved and closed 29 December 2026. [4D plan](docs/atmosphere/4d-clouds-shadows.md) closed 29 December 2026, including the shared controls fix in `44f216d`. The owner deferred [4E](docs/atmosphere/4e-readability.md) to colony play and player feedback. [4F-2](docs/atmosphere/4f-gameplay.md) turbine settings implemented on 29 December 2026. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
+[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. [4B plan](docs/atmosphere/4b-local-winds.md) approved and closed 29 December 2026. [4C plan](docs/atmosphere/4c-storyteller-authority.md) approved and closed 29 December 2026. [4D plan](docs/atmosphere/4d-clouds-shadows.md) closed 29 December 2026, including the shared controls fix in `44f216d`. The owner deferred [4E](docs/atmosphere/4e-readability.md) to colony play and player feedback. [4F](docs/atmosphere/4f-gameplay.md) complete (review fixes and live turbine verification passed, storm dimming accepted); Gate D pending. When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
 
 | Step | Work | Status |
 |---|---|---|
@@ -2735,3 +2735,9 @@ For the final version. The trial build stays as it is for T3.
 - [Five saved-input years](docs/atmosphere/4f-gameplay.md#4f-3-results--29-december-2026) cover lightning, dimming and snow. Fire losses, actual harvests and pawn travel remain unmeasured. No live simulations or gameplay changes.
 - Recommend retaining current settings. Stop at 4F per owner. Gate D is pending and no subsequent stage has started.
 - Owner accepted storm dimming as designed. Players manage additional light changes from mods such as Realistic Axial Tilt. Rain-related fertility bonuses from other mods may offset some growth losses. The light comparison does not predict net harvests for those combinations.
+
+**4F review fixes & live verification complete / Gate D ready / 29 December 2026 / Antigravity**
+- Fixed the three scoped 4F defects: `TurbinePlacement.Draw()` font/anchor save-restore and moved below colonist bar (`y = 112f`), `TurbineWind` transpiler non-null and zero-match guard, and missing `LocalWeather_WindFrom` in JP/ZH. Updated stale 4F-2 headers in `4f-gameplay.md` and Phase 4 status.
+- Release builds of `LocalWeather`, `LocalWeather.Steps`, and `Climate.Tests` passed (0 warnings/errors); `turbine`, `wind-preview`, and all 10 translation XML checks passed.
+- Windowed `atmosphere-turbines.feature` (`pickle-nsvsjir0`, `1/1 passed`, exit `0`, `14.1 s`, memory watch `107.2 MiB`) verified live `CompPowerPlantWind` across 5 speed/direction pairs within `0.4 W`, settings round-trip + legacy `turbinePower` migration, and both screenshots (`turbine-placement.png`, `weather-tab-wind.png`). [Details](docs/atmosphere/4f-gameplay.md#4f-review-fixes-and-live-verification--29-december-2026).
+- Ready for owner **Gate D** decision on 4F-3 lightning and 2 mm/h heavy snow (storm dimming already accepted). Local `main`, unpushed.

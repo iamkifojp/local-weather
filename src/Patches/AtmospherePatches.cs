@@ -114,17 +114,23 @@ internal static class AtmospherePatches
     // Change only the generator's wind read. The game still handles obstructions and breakdowns.
     private static IEnumerable<CodeInstruction> TurbineWind(IEnumerable<CodeInstruction> instructions)
     {
-        var getter = AccessTools.PropertyGetter(typeof(WindManager), nameof(WindManager.WindSpeed));
-        var adjust = AccessTools.Method(typeof(TurbineWindInput), nameof(TurbineWindInput.For));
+        var getter = AccessTools.PropertyGetter(typeof(WindManager), nameof(WindManager.WindSpeed))
+            ?? throw new MissingMethodException(typeof(WindManager).FullName, $"get_{nameof(WindManager.WindSpeed)}");
+        var adjust = AccessTools.Method(typeof(TurbineWindInput), nameof(TurbineWindInput.For))
+            ?? throw new MissingMethodException(typeof(TurbineWindInput).FullName, nameof(TurbineWindInput.For));
+        int matched = 0;
         foreach (var instruction in instructions)
         {
             yield return instruction;
             if (instruction.Calls(getter))
             {
+                matched++;
                 yield return new CodeInstruction(OpCodes.Ldarg_0);
                 yield return new CodeInstruction(OpCodes.Call, adjust);
             }
         }
+        if (matched == 0)
+            throw new InvalidOperationException("No WindManager.WindSpeed read found in CompPowerPlantWind.CompTick.");
     }
 
     /// <summary>Colours only. Glow drives crops, solar panels and moods, so it stays the game's.</summary>

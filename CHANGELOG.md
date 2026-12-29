@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 29 December 2026 · Fixed three [4F review items](docs/atmosphere/4f-gameplay.md#4f-review-fixes-and-live-verification--29-december-2026): moved the turbine placement banner below the colonist bar and restored GUI text state, guarded the `TurbineWind` transpiler against silent zero-match, and added missing `LocalWeather_WindFrom` in Japanese and Simplified Chinese. Verified with Release builds, offline checks, and windowed `atmosphere-turbines.feature` (`pickle-nsvsjir0`, 1/1 passed: live turbine output, settings migration, placement banner, and Weather tab Wind card).
+
 - 29 December 2026 · [4F-3 storm comparisons](docs/atmosphere/4f-gameplay.md#4f-3-results--29-december-2026) estimated lightning exposure, solar and crop light changes, and snow movement costs from five archived weather inputs. No new game runs or gameplay changes.
 
 - 29 December 2026 · Wind now sits beside temperature in the Weather tab, including before landing and when comparing tiles. With 1.2 enabled, hover for seasonal winds and turbine placement estimates. The card describes wind strength. The vanilla turbine tooltip shows directional efficiency for Vanilla speed or average watts for Balanced and Realistic speeds. [Build, translation and saved colony checks passed](docs/atmosphere/4f-gameplay.md#weather-tab-wind-summary--29-december-2026). The revised wording passed a Release build and XML syntax checks. No live check of the revised card.

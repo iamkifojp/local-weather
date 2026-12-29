@@ -254,6 +254,7 @@
   <LocalWeather_TurbineBalanced>平衡</LocalWeather_TurbineBalanced>
   <LocalWeather_TurbineRealistic>拟真</LocalWeather_TurbineRealistic>
   <LocalWeather_TurbinePlacement>全年盛行风向 · {0}　本季盛行风向 · {1}</LocalWeather_TurbinePlacement>
+  <LocalWeather_WindFrom>常年多吹{0}风</LocalWeather_WindFrom>
   <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
   <LocalWeather_WindDirection1>东北</LocalWeather_WindDirection1>
   <LocalWeather_WindDirection2>东</LocalWeather_WindDirection2>

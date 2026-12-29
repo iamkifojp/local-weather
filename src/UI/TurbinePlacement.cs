@@ -28,10 +28,25 @@ internal sealed class TurbinePlacement
             hint.Count(source, tick / Year);
         string Direction(int i) => hint.prevailing[i] < 0 ? "—" : ("LocalWeather_WindDirection" + hint.prevailing[i]).Translate();
         string label = "LocalWeather_TurbinePlacement".Translate(Direction(0), Direction(1 + tick % Year / (Year / 4)));
-        float width = Text.CalcSize(label).x + 24f;
-        Rect box = new((UI.screenWidth - width) / 2f, 44f, width, Text.LineHeight + 12f);
-        Widgets.DrawWindowBackground(box);
-        Widgets.Label(box.ContractedBy(6f), label);
+        GameFont font = Text.Font;
+        TextAnchor anchor = Text.Anchor;
+        try
+        {
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.MiddleCenter;
+            float width = Mathf.Min(UI.screenWidth, Text.CalcSize(label).x + 24f);
+            float height = Text.LineHeight + 12f;
+            float x = Mathf.Clamp((UI.screenWidth - width) / 2f, 0f, Mathf.Max(0f, UI.screenWidth - width));
+            // The colonist bar owns the top edge, so the banner sits below it.
+            Rect box = new(x, 112f, width, height);
+            Widgets.DrawWindowBackground(box);
+            Widgets.Label(box, label);
+        }
+        finally
+        {
+            Text.Anchor = anchor;
+            Text.Font = font;
+        }
     }
 
     // Most frequent wind origin for this model year and each of its four quadrums.

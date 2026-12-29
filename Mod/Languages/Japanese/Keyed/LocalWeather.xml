@@ -254,6 +254,7 @@
   <LocalWeather_TurbineBalanced>バランス</LocalWeather_TurbineBalanced>
   <LocalWeather_TurbineRealistic>リアル</LocalWeather_TurbineRealistic>
   <LocalWeather_TurbinePlacement>年間の卓越風向 · {0}　今季 · {1}</LocalWeather_TurbinePlacement>
+  <LocalWeather_WindFrom>普段は{0}からの風が多い</LocalWeather_WindFrom>
   <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
   <LocalWeather_WindDirection1>北東</LocalWeather_WindDirection1>
   <LocalWeather_WindDirection2>東</LocalWeather_WindDirection2>
