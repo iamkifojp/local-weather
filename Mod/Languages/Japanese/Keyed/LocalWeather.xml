@@ -246,13 +246,13 @@
   <LocalWeather_IncompatibleDynamicAtmosphere>{0}とは互換性がありません。独自の大気と移動するハリケーンをシミュレートするため、その嵐や雲が、「土地の天気」の地域の嵐、風、「天気」タブの予報と一致しません。</LocalWeather_IncompatibleDynamicAtmosphere>
   <LocalWeather_IncompatiblePredictableWeather>{0}とは互換性がありません。天気とその長さを約1週間前に決めるため、「土地の天気」の季節の雨は遅れて現れ、嵐はその予報に表示されません。</LocalWeather_IncompatiblePredictableWeather>
   <LocalWeather_IncompatibleAdvice>「土地の天気」か、上に挙げたMODをオフにしてください。</LocalWeather_IncompatibleAdvice>
-  <LocalWeather_Turbines>風力発電機 · {0}</LocalWeather_Turbines>
+  <LocalWeather_TurbineSpeed>風力発電機の風速設定 · {0}</LocalWeather_TurbineSpeed>
+  <LocalWeather_TurbineDirection>風力発電機の風向設定 · {0}</LocalWeather_TurbineDirection>
+  <LocalWeather_TurbineSpeedTip>バニラは標準の風速を使います。バランスは局地風を使い、秒速6mで最大出力に達します。リアルは秒速2mを超えると発電を始め、風が遮られる場所ではほとんど発電できません。局地風の強さは調整中です。</LocalWeather_TurbineSpeedTip>
+  <LocalWeather_TurbineDirectionTip>バニラは風向を無視します。バランスとリアルは正面または背面から45°以内なら出力が低下しません。真横からの風ではバランスは半分、リアルはゼロになります。</LocalWeather_TurbineDirectionTip>
   <LocalWeather_TurbineVanilla>バニラ</LocalWeather_TurbineVanilla>
   <LocalWeather_TurbineBalanced>バランス</LocalWeather_TurbineBalanced>
   <LocalWeather_TurbineRealistic>リアル</LocalWeather_TurbineRealistic>
-  <LocalWeather_TurbineVanillaTip>RimWorld標準の風と天候を使用します。風車の向きは発電量に影響しません。</LocalWeather_TurbineVanillaTip>
-  <LocalWeather_TurbineBalancedTip>標準の風速を使用します。正面または背面から45°以内なら発電量は低下せず、真横からの風では半分になります。</LocalWeather_TurbineBalancedTip>
-  <LocalWeather_TurbineRealisticTip>標準の風速を使用します。正面または背面から45°以内なら発電量は低下しません。45°を超えると急激に低下し、真横からの風では発電しません。</LocalWeather_TurbineRealisticTip>
   <LocalWeather_TurbinePlacement>年間の卓越風向 · {0}　今季 · {1}</LocalWeather_TurbinePlacement>
   <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
   <LocalWeather_WindDirection1>北東</LocalWeather_WindDirection1>

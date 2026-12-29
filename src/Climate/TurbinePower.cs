@@ -8,6 +8,34 @@ internal enum TurbineMode { Vanilla, Balanced, Realistic }
 
 internal static class TurbinePower
 {
+    // Provisional 4F-2B fit to annual energy, not measured instantaneous output.
+    // Recheck against site distributions after the Phase 1 wind review in 6C.
+    private static readonly float[] Speeds = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 25];
+    private static readonly float[] Watts = [0, 90, 200, 360, 600, 900, 1200, 1500, 1750, 1900, 2200, 3000];
+
+    // Convert local m/s directly to game wind units. Storms already contribute to local speed.
+    internal static float Speed(TurbineMode mode, float native, float ms, float forced)
+    {
+        if (mode == TurbineMode.Vanilla || !float.IsFinite(ms))
+            return native;
+        float local = mode == TurbineMode.Balanced ? ms / 4f : Curve(ms) / 2000f;
+        return Math.Max(forced, local);
+    }
+
+    private static float Curve(float ms)
+    {
+        if (ms <= Speeds[0])
+            return 0f;
+        for (int i = 1; i < Speeds.Length; i++)
+        {
+            if (ms > Speeds[i])
+                continue;
+            float t = (ms - Speeds[i - 1]) / (Speeds[i] - Speeds[i - 1]);
+            return Watts[i - 1] + t * (Watts[i] - Watts[i - 1]);
+        }
+        return Watts[^1];
+    }
+
     // Stock units of 2300 W. Cap before applying direction.
     internal static float Output(TurbineMode mode, float wind, float from, bool horizontal)
     {

@@ -47,17 +47,8 @@ internal sealed class WeatherSettingsWindow
         Option("LocalWeather_NewWeather", ref settings.NewWeather);
         if (settings.NewWeather && !settings.IsApiOnly)
         {
-            static string Label(TurbineMode mode) => ("LocalWeather_Turbine" + mode).Translate();
-            if (listing.ButtonText("LocalWeather_Turbines".Translate(Label(settings.Turbines))))
-            {
-                List<FloatMenuOption> modes = [];
-                foreach (var choice in Enum.GetValues<TurbineMode>())
-                    modes.Add(new FloatMenuOption(Label(choice), () => settings.Turbines = choice)
-                    {
-                        tooltip = new TipSignal(("LocalWeather_Turbine" + choice + "Tip").Translate()),
-                    });
-                Find.WindowStack.Add(new FloatMenu(modes));
-            }
+            settings.TurbineSpeed = TurbineSlider("LocalWeather_TurbineSpeed", settings.TurbineSpeed);
+            settings.TurbineDirection = TurbineSlider("LocalWeather_TurbineDirection", settings.TurbineDirection);
         }
         listing.GapLine();
         Toggle("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
@@ -174,6 +165,17 @@ internal sealed class WeatherSettingsWindow
             Rect row = listing.GetRect(26f);
             Widgets.Label(row.LeftPart(0.68f), key.Translate());
             return Widgets.ButtonText(row.RightPart(0.30f), resetKey.Translate());
+        }
+
+        TurbineMode TurbineSlider(string key, TurbineMode value)
+        {
+            string Label(TurbineMode mode) => ("LocalWeather_Turbine" + mode).Translate();
+            listing.Label(key.Translate(Label(value)));
+            var row = listing.GetRect(30f);
+            float position = Widgets.HorizontalSlider(row, (float)value, 0f, 2f, middleAlignment: true,
+                leftAlignedLabel: Label(TurbineMode.Vanilla), rightAlignedLabel: Label(TurbineMode.Realistic), roundTo: 1f);
+            TooltipHandler.TipRegion(row, (key + "Tip").Translate());
+            return (TurbineMode)Math.Round(position);
         }
 
         float Slider(string key, float value, float min, float max, string format)

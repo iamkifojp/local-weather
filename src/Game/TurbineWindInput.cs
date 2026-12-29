@@ -31,12 +31,16 @@ internal sealed class TurbineWindInput
             !inputs.TryGetValue(parent.Map, out var input))
             return wind;
 
-        var mode = LocalWeatherMod.Settings.Turbines;
+        var settings = LocalWeatherMod.Settings;
         var map = parent.Map;
-        float minimum = Math.Max(input.offset, input.Minimum(map));
-        float native = WithSources(map, TurbinePower.NativeWind(input.noise, input.factor, minimum));
-        float from = mode == TurbineMode.Vanilla ? float.NaN : source.At(GenTicks.TicksAbs).LocalFrom;
-        return TurbinePower.Output(mode, native, from, parent.Rotation.IsHorizontal);
+        float condition = input.Minimum(map);
+        float artificial = ArtificialWind(map);
+        float native = Math.Max(artificial, TurbinePower.NativeWind(input.noise, input.factor, Math.Max(input.offset, condition)));
+        if (settings.TurbineSpeed == TurbineMode.Vanilla && settings.TurbineDirection == TurbineMode.Vanilla)
+            return native;
+        var local = source.At(GenTicks.TicksAbs);
+        float speed = TurbinePower.Speed(settings.TurbineSpeed, native, local.LocalMs, Math.Max(condition, artificial));
+        return TurbinePower.Output(settings.TurbineDirection, speed, local.LocalFrom, parent.Rotation.IsHorizontal);
     }
 
     private float Minimum(Map map)
@@ -49,8 +53,9 @@ internal sealed class TurbineWindInput
         return minimum;
     }
 
-    private static float WithSources(Map map, float speed)
+    private static float ArtificialWind(Map map)
     {
+        float speed = 0f;
         foreach (var thing in map.listerThings.ThingsInGroup(ThingRequestGroup.WindSource))
             speed = Math.Max(speed, thing.TryGetComp<CompWindSource>().wind);
         return speed;

@@ -106,13 +106,13 @@ The compressed angle adapts the [cosine-cubed model](https://wes.copernicus.org/
 
 ## 4F-2B · Wind resource and generation calibration · 29 December 2026
 
-**Owner decisions.** Give speed and direction separate three-position sliders. Allow genuinely windless or sheltered locations to produce too little energy to justify a turbine. The Weather tab must make that risk visible alongside temperature before settling. Check the wind model before activating speed-dependent generation. The existing direction-only release candidate remains unchanged.
+**Owner decisions.** Give speed and direction separate three-position sliders. Allow genuinely windless or sheltered locations to produce too little energy to justify a turbine. The Weather tab must make that risk visible alongside temperature before settling. The owner deferred the full wind review to 6C. Local speed modes are provisional and opt-in.
 
 | Choice | Speed | Direction |
 |---|---|---|
 | Vanilla | Native RimWorld wind, weather and sources | Ignore direction |
 | Balanced | Local speed scaled for play | 45° tolerance, 50% minimum |
-| Realistic | Calibrated turbine curve with no guaranteed output | 45° tolerance, zero at 90° |
+| Realistic | Provisional turbine curve with no guaranteed output | 45° tolerance, zero at 90° |
 
 Keep Vanilla speed and Balanced direction as defaults. Preserve the stored `turbinePower` choice as direction on upgrade. All nine combinations must apply speed once, cap output, then apply direction once. Keep choices outside presets, 1.1 and API only.
 
@@ -150,11 +150,27 @@ For the grassland 3 kW example, changing every speed by −10% or +10% gives 60 
 
 Consider 1 kW and 2 kW turbines as smaller alternatives to the stock generator, plus vertical-axis designs. A vertical-axis rotor should accept wind from every bearing without a placement penalty. Give each model its own measured cut-in and power curve. Compare materials, footprint, clearance, energy and downtime on the same sites. Keep uneconomic sites possible even for small turbines. These are future candidates, with no new buildings or dependencies in Local Weather.
 
-### Remaining work before release of speed controls
+### Provisional turbine settings and 6C review
 
-1. **Regional wind review · Codex.** Trace the regional speed scale, compare scalar speeds with prevailing vectors and check calm frequency and high winds against time series if available. Separate near-surface and hub-height assumptions. Preserve naturally poor sites. Present any proposed correction and its effects on weather, energy and site differences before changing regional physics.
-2. **Power and settings.** Once the resource is credible, validate the representative curve against independent production figures under matched wind distributions. Compare Balanced yield and downtime with vanilla across sheltered, exposed and open sites. Implement the two sliders and verify all combinations and migration.
-3. **Weather tab.** Put prevailing direction, typical speed and a plain-language turbine suitability estimate beside temperature in Summary, before landing and in play. Base suitability on expected generation and calm periods under the selected modes. Show when Vanilla speed ignores local wind. Keep seasonal details under Wind. The current `WeatherPanel` uses 1.1 regional scores in Wind. LiveAtmosphere currently builds colony years after landing, so the preview needs a bounded, cached estimate validated against colony data. Do not build a whole climate year on every UI draw. Show an unavailable state if a credible estimate cannot be made.
+**29 December 2026.** The owner wants to see the finished weather system before revisiting Phase 1. See the [6C review checklist](../../IMPLEMENTATION_PLAN.md#planet-calibration-last). No changes to wind physics, terrain, solar or the Value Checker. This supersedes the initial direction-only design above.
+
+**Five-city evidence.** London, New York, Beijing, Cape Town and Sydney averaged 3.88 m/s in hourly 2010–2019 ERA5 land cells, 2.48 with the Worldbuilder inputs and 2.47 with ERA5 seasonal air and sea temperatures. Only the temperature fields were replaced in the second run. Feeding the local rules four surrounding ERA5 wind vectors averaged hourly gave 3.86 m/s incoming, 3.66 after terrain and 3.72 after breezes at half cloud cover. Hourly mean absolute error went from 0.78 to 0.82 m/s. The aggregate conceals differences between sites. The grid already includes some terrain. No individual mechanism has been established as the cause. Saved methods and tables are under `.local/atmosphere/4f/cities/`, including `corrected/paired.csv` and `terrain/results.csv`.
+
+**Controls.** Existing `turbinePower` stores direction. New `turbineSpeed` defaults to Vanilla. Balanced speed uses local m/s divided by four in game units, reaching the stock cap at 6 m/s. Realistic interpolates [provisional power samples](../../src/Climate/TurbinePower.cs) above 2 m/s, scaled from 3,000 to 3,450 W. This is a game approximation designed to reproduce the [E-3 annual table](https://framerusercontent.com/images/FLP5srBXkFdJBOojM3exZ7V9Ft0.webp) under assumed Rayleigh winds. The estimated reference output is within 2.9% at the nine mean speeds from 2 through 10 m/s before game scaling. This is a fit to annual totals, not validation of instantaneous power or the high-wind tail. Neither local option adds weather boosts a second time. Condition minima and artificial wind sources remain available. Cap before applying direction.
+
+**East–west turbine, saved 60-day coastal trace, kWh.** No faults, obstacles or artificial sources assumed. These offline estimates from `.local/atmosphere/4f/provisional.py` are illustrative only. No generated world was used to choose the curve.
+
+| Speed ↓ / Direction → | Vanilla | Balanced | Realistic |
+|---|---:|---:|---:|
+| Vanilla | 1,839 | 1,718 | 1,560 |
+| Balanced | 1,758 | 1,701 | 1,625 |
+| Realistic | 99 | 94 | 89 |
+
+Realistic speed was below or at cut-in 50.6% of the time. Keep this trade-off visible. Release build passed with zero warnings or errors. The focused turbine check covered all nine pairs, cut-in, interpolation, forced wind, native weather, unknown values and angle limits. Translation XML parsed in all three languages. No live settings migration or UI check.
+
+### Remaining work in 4F-2B
+
+**Weather tab.** Put prevailing direction, typical speed and a plain-language turbine suitability estimate beside temperature in Summary, before landing and in play. Base suitability on expected generation and calm periods under the selected modes. Show when Vanilla speed ignores local wind. Keep seasonal details under Wind. The current `WeatherPanel` uses 1.1 regional scores in Wind. LiveAtmosphere currently builds colony years after landing, so the preview needs a bounded, cached estimate validated against colony data. Do not build a whole climate year on every UI draw. Show an unavailable state if a credible estimate cannot be made.
 
 ## 4F-3 · Check the consequences of storms
 

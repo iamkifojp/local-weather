@@ -53,7 +53,8 @@ internal sealed class LocalWeatherSettings : ModSettings
     /// so a file without the key stays on 1.1.
     /// </summary>
     internal bool NewWeather;
-    internal TurbineMode Turbines = TurbineMode.Balanced;
+    internal TurbineMode TurbineDirection = TurbineMode.Balanced;
+    internal TurbineMode TurbineSpeed = TurbineMode.Vanilla;
 
     /// <summary>
     /// The player's choice to have regional wind, saved under its own key. Presets, resets and reloads never change
@@ -121,9 +122,17 @@ internal sealed class LocalWeatherSettings : ModSettings
         // A file without this key predates regional wind, so it belongs to an existing installation: keep wind off.
         Scribe_Values.Look(ref RegionalWind, "regionalWind", false, forceSave: true);
         Scribe_Values.Look(ref NewWeather, "newWeather", false, forceSave: true);
-        string? turbines = Turbines.ToString();
-        Scribe_Values.Look(ref turbines, "turbinePower", "Balanced", forceSave: true);
-        Turbines = Enum.TryParse(turbines, out TurbineMode mode) && Enum.IsDefined(mode) ? mode : TurbineMode.Balanced;
+        // Existing turbinePower selections controlled direction only.
+        TurbineDirection = TurbineSetting("turbinePower", TurbineDirection, TurbineMode.Balanced);
+        TurbineSpeed = TurbineSetting("turbineSpeed", TurbineSpeed, TurbineMode.Vanilla);
+
+        static TurbineMode TurbineSetting(string key, TurbineMode value, TurbineMode fallback)
+        {
+            string? name = value.ToString();
+            Scribe_Values.Look(ref name, key, fallback.ToString(), forceSave: true);
+            return Enum.TryParse(name, out TurbineMode mode) && Enum.IsDefined(mode) ? mode : fallback;
+        }
+
         float windStrength = Strength(WindStrength, "windStrength", PresetWindStrength(WeatherPreset.Balanced));
 
         string? presetName = Preset.ToString();

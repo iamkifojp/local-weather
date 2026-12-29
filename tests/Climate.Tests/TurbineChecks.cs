@@ -31,6 +31,20 @@ internal static class TurbineChecks
                 Near(TurbinePower.Output(TurbineMode.Realistic, wind, from, eastWest), capped * realistic);
             }
         }
+        foreach (var (speed, expected) in new[] { (TurbineMode.Vanilla, .8f), (TurbineMode.Balanced, 1f), (TurbineMode.Realistic, .1f) })
+        {
+            float wind = TurbinePower.Speed(speed, .8f, 4f, 0f);
+            Near(TurbinePower.Output(TurbineMode.Vanilla, wind, 90f, false), expected);
+            Near(TurbinePower.Output(TurbineMode.Balanced, wind, 90f, false), .5f * expected);
+            Near(TurbinePower.Output(TurbineMode.Realistic, wind, 90f, false), 0f);
+            Near(TurbinePower.Speed(speed, .8f, float.NaN, 0f), .8f);
+        }
+        Near(TurbinePower.Speed(TurbineMode.Realistic, 1f, 2f, 0f), 0f);
+        Near(TurbinePower.Speed(TurbineMode.Realistic, 1f, 2.5f, 0f), .0225f);
+        Near(TurbinePower.Speed(TurbineMode.Realistic, 1f, 30f, 0f), 1.5f);
+        Near(TurbinePower.Speed(TurbineMode.Realistic, 1f, 0f, .7f), .7f);
+        Near(TurbinePower.Speed(TurbineMode.Balanced, 1f, 0f, 0f), 0f);
+        Near(TurbinePower.Speed(TurbineMode.Balanced, 1f, 6f, 0f), 1.5f);
         Near(TurbinePower.NativeWind(.55f, 1.5f, 0f), .825f);
         Near(TurbinePower.NativeWind(.04f, 1.5f, 1.25f), 1.25f);
         Near(TurbinePower.NativeWind(1.02f, 1.5f, 1.25f), 2.125f);

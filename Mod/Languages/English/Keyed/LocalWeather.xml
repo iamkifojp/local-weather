@@ -249,12 +249,12 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_IncompatibleDynamicAtmosphere>Not compatible with {0}. It simulates its own atmosphere and moving hurricanes, so its storms and clouds will not match Local Weather's regional storms, wind or Weather tab forecast.</LocalWeather_IncompatibleDynamicAtmosphere>
   <LocalWeather_IncompatiblePredictableWeather>Not compatible with {0}. It picks the weather and its length about a week ahead, so Local Weather's seasonal rain arrives late and its storms do not appear in that forecast.</LocalWeather_IncompatiblePredictableWeather>
   <LocalWeather_IncompatibleAdvice>Turn off Local Weather or the mods listed.</LocalWeather_IncompatibleAdvice>
-  <LocalWeather_Turbines>Wind turbines · {0}</LocalWeather_Turbines>
+  <LocalWeather_TurbineSpeed>Turbine wind speed · {0}</LocalWeather_TurbineSpeed>
+  <LocalWeather_TurbineDirection>Turbine wind direction · {0}</LocalWeather_TurbineDirection>
+  <LocalWeather_TurbineSpeedTip>Vanilla uses RimWorld wind. Balanced uses local wind and reaches full power at 6 m/s. Realistic starts above 2 m/s and can produce very little in sheltered areas. Local speeds are still being calibrated.</LocalWeather_TurbineSpeedTip>
+  <LocalWeather_TurbineDirectionTip>Vanilla ignores direction. Balanced and Realistic allow 45° from either end of the turbine. In a direct crosswind Balanced keeps half the output and Realistic produces none.</LocalWeather_TurbineDirectionTip>
   <LocalWeather_TurbineVanilla>Vanilla</LocalWeather_TurbineVanilla>
   <LocalWeather_TurbineBalanced>Balanced</LocalWeather_TurbineBalanced>
   <LocalWeather_TurbineRealistic>Realistic</LocalWeather_TurbineRealistic>
-  <LocalWeather_TurbineVanillaTip>Use RimWorld wind and weather. Turbine orientation has no effect.</LocalWeather_TurbineVanillaTip>
-  <LocalWeather_TurbineBalancedTip>Use RimWorld wind speed. Wind within 45° of either end gives full output. A direct crosswind halves output.</LocalWeather_TurbineBalancedTip>
-  <LocalWeather_TurbineRealisticTip>Use RimWorld wind speed. Wind within 45° of either end gives full output. Output falls more sharply beyond 45°, reaching zero in a direct crosswind.</LocalWeather_TurbineRealisticTip>
   <LocalWeather_TurbinePlacement>Prevailing wind from {0}  ·  This quadrum from {1}</LocalWeather_TurbinePlacement>
 </LanguageData>

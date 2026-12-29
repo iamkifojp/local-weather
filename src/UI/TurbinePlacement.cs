@@ -18,7 +18,7 @@ internal sealed class TurbinePlacement
     internal static void Draw()
     {
         if (Find.DesignatorManager.SelectedDesignator is not Designator_Build { PlacingDef.defName: "WindTurbine" } ||
-            LocalWeatherMod.Settings.Turbines == TurbineMode.Vanilla ||
+            LocalWeatherMod.Settings.TurbineDirection == TurbineMode.Vanilla ||
             !AtmosphereColonies.Controls(Find.CurrentMap, out var source))
             return;
 
