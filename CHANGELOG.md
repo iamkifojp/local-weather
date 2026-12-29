@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 29 December 2026 · Fixed three greyed-out controls in 4D. Storm colors, darker storms and heavier thunderstorm rain can now be changed with New Weather on even when Regional Storms is off. Release build passed with 0 warnings and 0 errors. Tier 0 build only.
+
 - 29 December 2026 · [Final check of clouds, shadows, rain and storms together (4D-4)](docs/atmosphere/4d-clouds-shadows.md#4d-4-results--29-december-2026). Two whole storms, a sunshower, a front, night, two raining colonies, forced weather and a reload in one windowed scenario, 0 logged errors. The owner approved the looks and closed 4D.
 
 - 29 December 2026 · [1.1's storm looks in the new weather (4D-3b)](docs/atmosphere/4d-clouds-shadows.md#4d-3b-results--11s-storm-looks--29-december-2026). Thunderstorms, squalls, monsoon and coastal rain, typhoons, snow, whiteouts, dust storms and dry lightning now appear in matching weather. Heavy snow starts at 2 mm an hour, and snowflakes are easier to see. Rain colours are lighter than in 1.1, and coastal rain is only slightly green. Rain looks light, normal or heavy by how hard it falls, and dry lightning has drifting cloud shadows. Nine looks checked on real hours in one windowed scenario. `Climate.Tests` 13,820 passed.

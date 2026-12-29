@@ -55,15 +55,15 @@ internal sealed class WeatherSettingsWindow
         listing.CheckboxLabeled("LocalWeather_RegionalWind".Translate(), ref settings.RegionalWind,
             "LocalWeather_RegionalWindTip".Translate());
         listing.GapLine();
-        // Storms and temperature extremes keep the current preset too. The indented ones need regional storms.
+        // Both weather models share the storm appearance controls.
         Option("LocalWeather_RegionalStorms", ref settings.RegionalStorms);
         Option("LocalWeather_Typhoons", ref settings.Typhoons, storm: true);
         Option("LocalWeather_Tornadoes", ref settings.Tornadoes, storm: true);
         Option("LocalWeather_StormFloods", ref settings.StormFloods, storm: true);
         Option("LocalWeather_StormWind", ref settings.StormWind, storm: true);
-        Option("LocalWeather_StormColours", ref settings.StormColours, storm: true);
-        Option("LocalWeather_StormDimming", ref settings.StormDimming, storm: true);
-        Option("LocalWeather_HeavyThunderRain", ref settings.HeavyThunderRain, storm: true);
+        Option("LocalWeather_StormColours", ref settings.StormColours, sharedStorm: true);
+        Option("LocalWeather_StormDimming", ref settings.StormDimming, sharedStorm: true);
+        Option("LocalWeather_HeavyThunderRain", ref settings.HeavyThunderRain, sharedStorm: true);
         Option("LocalWeather_FloodSeasons", ref settings.FloodSeasons);
         Option("LocalWeather_TemperatureVariation", ref settings.TemperatureVariation);
         Option("LocalWeather_IncidentStrength", ref settings.IncidentStrength);
@@ -143,14 +143,15 @@ internal sealed class WeatherSettingsWindow
                 settings.MarkCustom();
         }
 
-        void Option(string key, ref bool value, bool storm = false)
+        void Option(string key, ref bool value, bool storm = false, bool sharedStorm = false)
         {
             Rect row = listing.GetRect(Text.LineHeight);
             listing.Gap(listing.verticalSpacing);
-            if (storm) row.xMin += 24f;
+            if (storm || sharedStorm) row.xMin += 24f;
             Widgets.DrawHighlightIfMouseover(row);
             TooltipHandler.TipRegion(row, (key + "Tip").Translate());
-            Widgets.CheckboxLabeled(row, key.Translate(), ref value, disabled: storm && !settings.RegionalStorms);
+            bool disabled = !settings.RegionalStorms && (storm || (sharedStorm && !settings.NewWeather));
+            Widgets.CheckboxLabeled(row, key.Translate(), ref value, disabled: disabled);
         }
 
         bool Section(string key, string resetKey)

@@ -4,7 +4,7 @@ namespace PlanetsmithLocalWeather;
 
 /// <summary>
 /// The one place that turns the player's storm and temperature settings into on or off. API only turns everything
-/// off, and every storm option also needs regional storms. Nothing here is saved.
+/// off. Both weather models use the same storm colours, dimming and heavy rain options. Nothing here is saved.
 /// </summary>
 internal static class StormSwitches
 {

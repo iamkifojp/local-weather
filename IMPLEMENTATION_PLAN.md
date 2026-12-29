@@ -2657,3 +2657,8 @@ For the final version. The trial build stays as it is for T3.
 - **To run the looks:** link `Mod/` into `RimWorld.app/Mods` first, then `storm-looks.feature`, `rain-levels.feature` or `cloud-final.feature`. Clips go to `.local/atmosphere/4d/looks/`. Judge the picture itself: rain once vanished while every setting was right.
 - **For 4F:** lightning fires, storm wind on turbines, storm dimming on crops and solar panels, and heavy snow from 2 mm/h.
 - **Next:** 4E writes a short plan and waits for the owner's approval. Local `main`, unpushed.
+
+**4D review fix complete / 29 December 2026 / Codex**
+- Owner approved fixing the three shared checkboxes before 4E. WeatherSettingsWindow enables storm colors, darker storms and heavier thunderstorm rain when either model is selected. Updated the StormSwitches comment. Runtime behavior and 1.1-only controls are unchanged.
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release` passed with 0 warnings and 0 errors. Tier 0 UI change. Skipped regression tests, Pickle and live UI checks.
+- Next is the 4E entry check and review plan on local main.
