@@ -735,6 +735,42 @@ if (args.Contains("lookup"))
     }
     return 0;
 }
+if (args is ["wind-preview", var archive])
+{
+    var x = Load($"{archive}/world.bin");
+    var systems = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(Tiles(x))), (int)x["seed"][0]);
+    var paths = Directory.GetFiles(archive, "colony-*.tsv");
+    if (paths.Length == 0) throw new InvalidDataException("Missing colony traces.");
+    foreach (string path in paths)
+    {
+        string tile = Path.GetFileNameWithoutExtension(path)[7..];
+        double[] p = x[$"place.{tile}"];
+        var place = new AtmospherePlace(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
+        var local = new AtmosphereLocalWind(place, (int)x[$"hills.{tile}"][0], Nearby(x[$"near.{tile}"]));
+        var trace = File.ReadLines(path).Select(line => line.Split('\t'))
+            .Select(r => (float.Parse(r[6]), float.Parse(r[7]))).ToArray();
+        foreach (var speed in Enum.GetValues<TurbineMode>())
+        foreach (var direction in Enum.GetValues<TurbineMode>())
+        {
+            var preview = TurbineEstimate.Calculate(systems, place, local, speed, direction) ?? throw new InvalidDataException();
+            var saved = TurbineEstimate.Measure(trace, speed, direction) ?? throw new InvalidDataException();
+            Console.WriteLine($"{tile} {speed}/{direction} preview {preview.MeanMs:F2} m/s {preview.Best:F1}, saved {saved.MeanMs:F2} m/s {saved.Best:F1}");
+            // The preview excludes typhoons. Compare the decision and report the difference in output.
+            if (preview.Poor != saved.Poor || preview.From != saved.From || !float.IsFinite(preview.Best))
+                failed = true;
+        }
+    }
+    var east = Enumerable.Repeat((4f, 90f), AtmosphereSystems.YearHours).ToArray();
+    var aligned = TurbineEstimate.Measure(east, TurbineMode.Balanced, TurbineMode.Balanced);
+    var stock = TurbineEstimate.Measure(east, TurbineMode.Vanilla, TurbineMode.Realistic);
+    var calm = TurbineEstimate.Measure(new (float, float)[east.Length], TurbineMode.Realistic, TurbineMode.Realistic);
+    if (aligned is not { From: 2, EastWest: 2300, NorthSouth: 1150, Poor: false } ||
+        stock is not { EastWest: 100, NorthSouth: 0 } || calm is not { From: -1, Poor: true, WeakShare: 1 } ||
+        TurbineEstimate.Measure([], TurbineMode.Balanced, TurbineMode.Vanilla) != null)
+        failed = true;
+    Console.WriteLine(failed ? "FAILED" : "wind preview checks passed");
+    return failed ? 1 : 0;
+}
 if (args.Contains("game"))
 {
     Game(args[1]);

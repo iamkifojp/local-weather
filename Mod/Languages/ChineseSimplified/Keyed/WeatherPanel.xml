@@ -67,4 +67,15 @@
   <LocalWeather_PanelEvenings>在夏季傍晚</LocalWeather_PanelEvenings>
   <LocalWeather_PanelClear>连续晴天</LocalWeather_PanelClear>
   <LocalWeather_PanelClearSpells>可能持续数日</LocalWeather_PanelClearSpells>
+  <LocalWeather_PanelWindTitle>风力</LocalWeather_PanelWindTitle>
+  <LocalWeather_PanelWindStock>原版风力</LocalWeather_PanelWindStock>
+  <LocalWeather_PanelWindWait>估算中…</LocalWeather_PanelWindWait>
+  <LocalWeather_PanelWindPoor>不宜风电</LocalWeather_PanelWindPoor>
+  <LocalWeather_PanelWindPower>风力发电</LocalWeather_PanelWindPower>
+  <LocalWeather_PanelWindModes>风速设置 · {0}　风向设置 · {1}</LocalWeather_PanelWindModes>
+  <LocalWeather_PanelWindRetention>原版风速不受本地风力影响。百分比表示选择较佳朝向时保留的平均输出比例，每小时权重相同。</LocalWeather_PanelWindRetention>
+  <LocalWeather_PanelWindLulls>较佳朝向下的预计平均输出。约有{0}%的时间低于345 W。</LocalWeather_PanelWindLulls>
+  <LocalWeather_PanelWindAxes>南北 {0}　东西 {1}</LocalWeather_PanelWindAxes>
+  <LocalWeather_PanelWindQuarters>从第一象限开始的各季平均风速</LocalWeather_PanelWindQuarters>
+  <LocalWeather_PanelWindBasis>按无遮挡条件下的一个模拟年估算，不计台风、故障和强制风力。</LocalWeather_PanelWindBasis>
 </LanguageData>

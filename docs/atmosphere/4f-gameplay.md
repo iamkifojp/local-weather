@@ -168,9 +168,22 @@ Consider 1 kW and 2 kW turbines as smaller alternatives to the stock generator, 
 
 Realistic speed was below or at cut-in 50.6% of the time. Keep this trade-off visible. Release build passed with zero warnings or errors. The focused turbine check covered all nine pairs, cut-in, interpolation, forced wind, native weather, unknown values and angle limits. Translation XML parsed in all three languages. No live settings migration or UI check.
 
-### Remaining work in 4F-2B
+### Weather tab wind summary · 29 December 2026
 
-**Weather tab.** Put prevailing direction, typical speed and a plain-language turbine suitability estimate beside temperature in Summary, before landing and in play. Base suitability on expected generation and calm periods under the selected modes. Show when Vanilla speed ignores local wind. Keep seasonal details under Wind. The current `WeatherPanel` uses 1.1 regional scores in Wind. LiveAtmosphere currently builds colony years after landing, so the preview needs a bounded, cached estimate validated against colony data. Do not build a whole climate year on every UI draw. Show an unavailable state if a credible estimate cannot be made.
+Wind is the second of the six cards after daytime temperature, including pinned comparisons. The Wind access rule still applies. The 1.1 card shows prevailing direction and the regional wind modifier when available. The 1.2 card shows prevailing origin and mean speed. Its tooltip gives the four quadrum means and both axes when orientation matters.
+
+- **Vanilla speed** ignores local speed. The percentage is the mean directional efficiency for the better axis, with equal weight per hour. Native wind noise is unavailable before landing. This is not an energy forecast.
+- **Balanced and Realistic speeds** show estimated mean watts for an unobstructed stock turbine on the better axis. The tooltip gives the share of hours under 345 W. The provisional poor-site flag means the estimated mean is below 10% of peak (345 W) or at least 75% of hours fall below that threshold. Revisit this rule with the 6C calibration.
+- **Preview scope.** Sample all 1,440 hours of model year zero with local terrain and breezes. Exclude the separate typhoon overlay, obstructions, breakdowns and forced wind. World data is copied in batches of up to 16,384 tiles per frame before landing. In play the preview shares the existing wind fields. Only one site calculation runs at once per tab. Cache up to 32 tile and settings combinations. Missing inputs yield no estimate.
+
+The release build passed without warnings or errors. The [focused preview check](../../tools/atmosphere/parity_4a/Program.cs) passed with `dotnet run --project tools/atmosphere/parity_4a/Parity.csproj -c Release --no-restore -- wind-preview .local/atmosphere/4a/profile/LocalWind`. Both archived colony traces agreed on prevailing sector and the poor-site flag across all nine combinations. Synthetic checks covered still air, missing hours and east wind. Three language sets parsed. No new game launches, live layout, frame timing or memory checks.
+
+| Saved colony | Preview / saved mean m/s | Balanced speed and direction, preview / saved W | Realistic speed and Balanced direction, preview / saved W |
+|---|---:|---:|---:|
+| Mountain edge 34166 | 1.57 / 1.57 | 832 / 832 | 8 / 8 |
+| Coast 72375 | 3.90 / 4.13 | 2,097 / 2,125 | 260 / 307 |
+
+Saved watts above are calculated from the archived hourly wind series. Omitting typhoons can understate production on a stormy coast.
 
 ## 4F-3 · Check the consequences of storms
 

@@ -67,4 +67,15 @@
   <LocalWeather_PanelEvenings>夏の夕方に</LocalWeather_PanelEvenings>
   <LocalWeather_PanelClear>晴れ続き</LocalWeather_PanelClear>
   <LocalWeather_PanelClearSpells>何日も続くことがある</LocalWeather_PanelClearSpells>
+  <LocalWeather_PanelWindTitle>風</LocalWeather_PanelWindTitle>
+  <LocalWeather_PanelWindStock>バニラの風</LocalWeather_PanelWindStock>
+  <LocalWeather_PanelWindWait>計算中…</LocalWeather_PanelWindWait>
+  <LocalWeather_PanelWindPoor>風力に不向き</LocalWeather_PanelWindPoor>
+  <LocalWeather_PanelWindPower>風力発電</LocalWeather_PanelWindPower>
+  <LocalWeather_PanelWindModes>風速設定 · {0}　風向設定 · {1}</LocalWeather_PanelWindModes>
+  <LocalWeather_PanelWindRetention>バニラの風速では局地風の強さは発電量に影響しません。各時間を同じ重みで平均し、有利な向きで維持できる出力の割合を示します。</LocalWeather_PanelWindRetention>
+  <LocalWeather_PanelWindLulls>有利な向きでの推定平均出力です。全体の{0}%の時間で345 Wを下回ります。</LocalWeather_PanelWindLulls>
+  <LocalWeather_PanelWindAxes>南北 {0}　東西 {1}</LocalWeather_PanelWindAxes>
+  <LocalWeather_PanelWindQuarters>第1節からの各季の平均風速</LocalWeather_PanelWindQuarters>
+  <LocalWeather_PanelWindBasis>障害物のない場所での1年分の推定です。台風、故障、強制的な風を除きます。</LocalWeather_PanelWindBasis>
 </LanguageData>

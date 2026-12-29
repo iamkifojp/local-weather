@@ -25,6 +25,16 @@ internal static class PlanetsmithWorldTiles
     internal static bool TryCopy([NotNullWhen(true)] out AtmosphereTiles? tiles, out string why)
     {
         tiles = null;
+        int start = 0;
+        if (CopyBatch(ref tiles, ref start, int.MaxValue, out why) && tiles != null)
+            return true;
+        tiles = null;
+        return false;
+    }
+
+    // The landing screen spreads its read over frames. Game loading still copies in one pass.
+    internal static bool CopyBatch(ref AtmosphereTiles? tiles, ref int start, int limit, out string why)
+    {
         why = "this world has no Planetsmith climate";
         if (!TileClimateReader.TryGetRootSurface(new PlanetTile(0), out _, out var surface) || !PlanetsmithClimateCache.IsValid)
             return false;
@@ -33,9 +43,22 @@ internal static class PlanetsmithWorldTiles
         if (winter?.Length != count || summer?.Length != count || surface.Tiles.Count != count)
             return false;
 
-        double[] lon = new double[count], lat = new double[count], height = new double[count], cold = new double[count], warm = new double[count];
-        bool[] land = new bool[count], ocean = new bool[count];
-        for (int i = 0; i < count; i++)
+        if (tiles == null)
+        {
+            if (PlanetsmithClimateCache.StormTrack is not { North.Length: 360, South.Length: 360 } rawTrack)
+            {
+                why = "the storm track is missing";
+                return false;
+            }
+            StormTrack track = TileWindFactor.SavedTrack(rawTrack);
+            tiles = new(new double[count], new double[count], new bool[count], new bool[count], new double[count],
+                new double[count], new double[count], Array.ConvertAll(track.North, v => (double)v),
+                Array.ConvertAll(track.South, v => (double)v));
+        }
+        if (tiles.LatitudeDeg.Length != count)
+            return false;
+        int end = start + Math.Min(limit, count - start);
+        for (int i = start; i < end; i++)
         {
             var tile = surface.Tiles[i];
             Vector2 at = surface.LongLatOf(new PlanetTile(i));
@@ -45,18 +68,11 @@ internal static class PlanetsmithWorldTiles
                 why = $"tile {i} has a missing value";
                 return false;
             }
-            (lon[i], lat[i], height[i]) = (at.x, at.y, Height(tile.elevation));
-            (cold[i], warm[i]) = (RegionalWind.QuantizeHalf(winter[i]), RegionalWind.QuantizeHalf(summer[i]));
-            (land[i], ocean[i]) = (!tile.WaterCovered, tile.PrimaryBiome == BiomeDefOf.Ocean);
+            (tiles.LongitudeDeg[i], tiles.LatitudeDeg[i], tiles.ElevationM[i]) = (at.x, at.y, Height(tile.elevation));
+            (tiles.WinterC[i], tiles.SummerC[i]) = (RegionalWind.QuantizeHalf(winter[i]), RegionalWind.QuantizeHalf(summer[i]));
+            (tiles.IsLand[i], tiles.IsOcean[i]) = (!tile.WaterCovered, tile.PrimaryBiome == BiomeDefOf.Ocean);
         }
-        if (PlanetsmithClimateCache.StormTrack is not { North.Length: 360, South.Length: 360 } rawTrack)
-        {
-            why = "the storm track is missing";
-            return false;
-        }
-        StormTrack track = TileWindFactor.SavedTrack(rawTrack);
-        tiles = new(lon, lat, land, ocean, height, cold, warm,
-            Array.ConvertAll(track.North, v => (double)v), Array.ConvertAll(track.South, v => (double)v));
+        start = end;
         return true;
     }
 

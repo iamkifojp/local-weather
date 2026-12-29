@@ -14,7 +14,7 @@ namespace PlanetsmithLocalWeather;
 /// <summary>Cache the site's climate, but choose visible cards again whenever access changes.</summary>
 internal sealed class WeatherPanel
 {
-    private sealed record Card(WeatherSection Section, Texture2D Icon, string Title, string Caption);
+    private sealed record Card(WeatherSection Section, Texture2D Icon, string Title, string Caption, string? Tip);
     private readonly List<Card> candidates = [];
     private readonly Card[] visible = new Card[6];
     private static readonly Dictionary<string, Texture2D> textures = new();
@@ -27,14 +27,14 @@ internal sealed class WeatherPanel
 
     private static string L(string key) => ("LocalWeather_Panel" + key).Translate();
 
-    private void Add(WeatherSection section, string icon, string title, string caption)
+    private void Add(WeatherSection section, string icon, string title, string caption, string? tip = null)
     {
         if (!textures.TryGetValue(icon, out var texture))
             textures[icon] = texture = ContentFinder<Texture2D>.Get("PlanetsmithLocalWeather/Panel/" + icon);
-        candidates.Add(new(section, texture, $"<b>{title}</b>", $"<color=#D4DFE6>{caption}</color>"));
+        candidates.Add(new(section, texture, $"<b>{title}</b>", $"<color=#D4DFE6>{caption}</color>", tip));
     }
 
-    internal WeatherPanel(PlanetTile tile, Climograph chart, RainYear? year)
+    internal WeatherPanel(PlanetTile tile, Climograph chart, RainYear? year, TileWindPreview.Result? previewWind)
     {
         float low = float.MaxValue, high = float.MinValue, swing = 0f;
         for (int q = 0; q < 4; q++)
@@ -53,6 +53,9 @@ internal sealed class WeatherPanel
         string range = first == last ? end :
             (firstVal < 0 ? "LocalWeather_PanelAcross" : "LocalWeather_PanelBetween").Translate(first, end);
         Add(Summary, high < 16 ? "cold" : "hot", range, L("Days"));
+
+        var wind = WindTab.Read(tile);
+        AddWind(wind, previewWind);
 
         TileStormClimate.TryGet(tile, out var climate);
         var all = climate.Spring.Active | climate.Summer.Active | climate.Autumn.Active | climate.Winter.Active;
@@ -77,7 +80,6 @@ internal sealed class WeatherPanel
             };
             Add(YearlyRain, pct <= 1 ? "dry" : "rain", L("Rain"), amount);
         }
-        var wind = WindTab.Read(tile);
         bool seaWind = wind.Scores is { Exposure: > 0 };
         bool marine = (all & MarineRain) != 0;
         bool earlySnow = !marine && (all & InlandSnow) != 0;
@@ -85,13 +87,6 @@ internal sealed class WeatherPanel
         if (earlySnow) Hazard(InlandSnow, "snow", "HeavySnow", "ColdMonths");
         Hazard(Thunder, "storm", "Thunder", (always & Thunder) != 0 ? "AllYear" : "Humid");
         if (year == null) Add(YearlyRain, "rain", L("Rain"), L("Unavailable"));
-
-        if (wind.From is int octant and >= 0 and < 8)
-        {
-            string[] directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-            Add(Wind, directions[octant], L("Wind" + octant), wind.Scores is { } scores
-                ? L(scores.Exposure > 0 ? "OffSea" : "Land") : L("Prevailing"));
-        }
 
         // Reserve room for exceptional local hazards before filling in milder seasonal details.
         var risk = typhoons && storms ? TileTyphoons.RiskAt(tile) : TyphoonRisk.None;
@@ -111,7 +106,7 @@ internal sealed class WeatherPanel
         if ((all & Thunder) == 0) Hazard(Squall, "storm", "Thunder", "Evenings");
         Hazard(Settled, "sun", "Clear", "ClearSpells");
 
-        if (wind.Scores is { } factors && wind.Seasonal && wind.Strength > 0)
+        if (previewWind == null && wind.Scores is { } factors && wind.Seasonal && wind.Strength > 0)
         {
             float change = RegionalWind.Factor(factors, 1, true, wind.Strength) -
                 RegionalWind.Factor(factors, -1, true, wind.Strength);
@@ -129,6 +124,44 @@ internal sealed class WeatherPanel
         if (high < 16) Add(Summary, "sun", L("CoolDays"), L("ShortSummer"));
         if (year != null && RainText.Annual(year) == null)
             Add(YearlyRain, "rain", L("Rain"), L("Uncertain"));
+    }
+
+    private void AddWind(WindTab legacy, TileWindPreview.Result? result)
+    {
+        string[] compass = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+        if (result == null)
+        {
+            int from = legacy.From ?? -1;
+            string caption = legacy.Strength <= 0f ? L("WindStock") : L("Unavailable");
+            if (legacy.Strength > 0f && legacy.Scores is { } scores)
+                caption = WindTab.Change(RegionalWind.Factor(scores, 0f, legacy.Seasonal, legacy.Strength));
+            Add(Wind, from is >= 0 and < 8 ? compass[from] : "breeze",
+                from is >= 0 and < 8 ? L("Wind" + from) : L("WindTitle"), caption, legacy.Describe());
+            return;
+        }
+        if (result.Estimate is not { } wind)
+        {
+            Add(Wind, "breeze", L("WindTitle"), L(ReferenceEquals(result, TileWindPreview.Pending) ? "WindWait" : "Unavailable"));
+            return;
+        }
+
+        bool vanilla = wind.Speed == TurbineMode.Vanilla;
+        string unit = vanilla ? "%" : " W";
+        string Value(float amount) => amount.ToString("F0") + unit;
+        string direction = wind.From < 0 ? "breeze" : compass[wind.From];
+        string title = (wind.From < 0 ? "" : direction + " · ") + wind.MeanMs.ToString("F1") + " m/s";
+        string label = L(wind.Poor ? "WindPoor" : "WindPower");
+        string tip = "LocalWeather_PanelWindModes".Translate(
+            ("LocalWeather_Turbine" + wind.Speed).Translate(), ("LocalWeather_Turbine" + wind.Direction).Translate());
+        if (wind.From >= 0)
+            tip += "\n" + "LocalWeather_WindFrom".Translate(("LocalWeather_WindDirection" + wind.From).Translate());
+        tip += "\n" + (vanilla ? L("WindRetention") :
+            "LocalWeather_PanelWindLulls".Translate((wind.WeakShare * 100).ToString("F0")).ToString());
+        if (wind.Direction != TurbineMode.Vanilla)
+            tip += "\n" + "LocalWeather_PanelWindAxes".Translate(Value(wind.NorthSouth), Value(wind.EastWest));
+        tip += "\n" + L("WindQuarters") + " " + string.Join(" / ", Array.ConvertAll(wind.SeasonalMs, m => m.ToString("F1"))) + " m/s";
+        tip += "\n" + L("WindBasis");
+        Add(Wind, direction, title, label + " · " + Value(wind.Best), tip);
     }
 
     internal float Draw(float x, float y, float width, PlanetTile tile, string climateTip)
@@ -174,6 +207,8 @@ internal sealed class WeatherPanel
                     GUI.DrawTexture(new Rect(left + (cell - iconSize) / 2, iconY, iconSize, iconSize), card.Icon);
                     Widgets.Label(new Rect(left + 3, titleY, cell - 6, title), card.Title);
                     Widgets.Label(new Rect(left + 3, titleY + title, cell - 6, caption), card.Caption);
+                    if (card.Tip != null)
+                        TooltipHandler.TipRegion(new Rect(left, y, cell, h), card.Tip);
                     if (card.Section == Storms && climateTip.Length > 0)
                         TooltipHandler.TipRegion(new Rect(left, y, cell, h), climateTip);
                 }

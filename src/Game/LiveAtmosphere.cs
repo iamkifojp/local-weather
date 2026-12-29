@@ -106,6 +106,8 @@ internal static class LiveAtmosphere
     /// <summary>What the last preparation took, for tests and the log.</summary>
     internal static (double CopyMs, double WorkMs) Took { get; private set; }
 
+    internal static AtmosphereSystems? PreviewSystems() => Active ? atmosphere!.PreviewSystems() : null;
+
     internal static bool Wanted => LocalWeatherMod.Settings is { NewWeather: true, IsApiOnly: false };
 
     /// <summary>True while the new weather runs on the current world.</summary>

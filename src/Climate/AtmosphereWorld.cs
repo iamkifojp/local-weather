@@ -21,6 +21,9 @@ internal sealed class AtmosphereWorld
 
     internal int Seed { get; }
 
+    // Share the immutable wind fields without retaining the colony's moving systems.
+    internal AtmosphereSystems PreviewSystems() => new(systems.Winds, Seed);
+
     internal AtmosphereWorld(AtmosphereTiles tiles, int seed)
     {
         Seed = seed;

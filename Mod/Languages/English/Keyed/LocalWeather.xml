@@ -41,7 +41,7 @@
   <LocalWeather_Diagnostics>Show developer diagnostics</LocalWeather_Diagnostics>
   <LocalWeather_DiagnosticsTip>Show climate data, current factors and the weather odds log action while developer mode is on.</LocalWeather_DiagnosticsTip>
   <LocalWeather_NewWeather>New weather model (1.2, in testing)</LocalWeather_NewWeather>
-  <LocalWeather_NewWeatherTip>Moving highs, lows, fronts and typhoons cross the whole planet and decide each colony's rain, snow, wind, temperature and clouds. The planet's weather is worked out when a game is started or loaded, which makes loading a little longer. While this is on, it replaces the regional storms below. The landing screen still describes the older weather. Off by default. Presets and resets leave it alone, and API only turns it off.</LocalWeather_NewWeatherTip>
+  <LocalWeather_NewWeatherTip>Moving highs, lows, fronts and typhoons cross the whole planet and decide each colony's rain, snow, wind, temperature and clouds. The planet's weather is worked out when a game is started or loaded, which makes loading a little longer. While this is on, it replaces the regional storms below. The Weather tab previews local wind before landing. Other landing forecasts still describe the older weather. Off by default. Presets and resets leave it alone, and API only turns it off.</LocalWeather_NewWeatherTip>
   <LocalWeather_PreparingWeather>Working out the planet's weather</LocalWeather_PreparingWeather>
   <LocalWeather_SeasonalRain>Seasonal rain</LocalWeather_SeasonalRain>
   <LocalWeather_SeasonalRainTip>Where Planetsmith's monsoon brings part of the year's rain, rain is more likely in summer and less likely in winter.</LocalWeather_SeasonalRainTip>

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 29 December 2026 · Wind now sits beside temperature in the Weather tab, including before landing and when comparing tiles. With 1.2 enabled, hover for seasonal winds and turbine placement estimates. Vanilla speed shows directional efficiency. Local speeds show watts and flag poor sites. [Build, translation and saved colony checks passed](docs/atmosphere/4f-gameplay.md#weather-tab-wind-summary--29-december-2026). No live UI check.
+
 - 29 December 2026 · Added [wind turbine settings](docs/atmosphere/4f-gameplay.md) for the new weather model. Separate speed and direction sliders each offer Vanilla, Balanced and Realistic. Speed defaults to Vanilla. Direction keeps the previous choice or defaults to Balanced. Both directional penalties allow 45° either side of the axis. Local power curves are provisional until the 6C wind review. Placement shows prevailing and seasonal winds. Solar behavior is unchanged. Release build, turbine checks and translation XML checks passed. No new game runs.
 
 - 29 December 2026 · [4F-1 coastal power baseline](docs/atmosphere/4f-gameplay.md#4f-1-measured-results--29-december-2026). All three 60-day repeats passed with enclosed batteries and hidden conduits. The 1.2 turbine produced less energy but spent fewer hours below 345 W. Solar output stayed close across profiles. The directional comparison used saved weather. No gameplay changes.

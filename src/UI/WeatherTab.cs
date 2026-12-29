@@ -15,6 +15,8 @@ internal sealed class WeatherTab : WITab
     private Vector2 scroll;
     private float height;
     private Site? selected, comparison;
+    private TileWindPreview windPreview = new();
+    private bool choosing;
 
     public WeatherTab()
     {
@@ -39,6 +41,7 @@ internal sealed class WeatherTab : WITab
         world = null;
         pinned = PlanetTile.Invalid;
         selected = comparison = null;
+        windPreview = new();
         scroll = default;
     }
 
@@ -50,10 +53,11 @@ internal sealed class WeatherTab : WITab
 
     protected override void UpdateSize()
     {
-        if (world == null || !world.TryGetTarget(out var previous) || previous != Find.World)
+        if (world == null || !world.TryGetTarget(out var previous) || previous != Find.World || choosing != WeatherInformation.ChoosingSite)
         {
             Notify_ClearingAllMapsMemory();
             world = new(Find.World);
+            choosing = WeatherInformation.ChoosingSite;
         }
         size = new Vector2(Math.Min(UI.screenWidth, Comparing ? 920f : 480f), Math.Min(620f, PaneTopY - 32f));
     }
@@ -120,9 +124,16 @@ internal sealed class WeatherTab : WITab
         }
 
         private WeatherPanel? panel;
-        internal float Cards(float x, float y, float width, string? climate)
+        private TileWindPreview.Result? wind;
+        internal float Cards(float x, float y, float width, string? climate, TileWindPreview preview)
         {
-            if (panel == null || !panel.Current) panel = new WeatherPanel(tile, Chart, year);
+            var next = LiveAtmosphere.Wanted && WeatherInformation.IsShown(tile, WeatherSection.Wind)
+                ? preview.Read(tile) : null;
+            if (panel == null || !panel.Current || !ReferenceEquals(wind, next))
+            {
+                wind = next;
+                panel = new WeatherPanel(tile, Chart, year, wind);
+            }
             return panel.Draw(x, y, width, tile, climate ?? "");
         }
 
@@ -265,9 +276,9 @@ internal sealed class WeatherTab : WITab
             if (right != null)
                 chartHeight = Math.Max(chartHeight, second.DrawChart(column + 16, y, column, scale));
             y += chartHeight;
-            float cards = left.Cards(0, y, column, local.Climate);
+            float cards = left.Cards(0, y, column, local.Climate, windPreview);
             if (right != null)
-                cards = Math.Max(cards, right.Cards(column + 16, y, column, other.Climate));
+                cards = Math.Max(cards, right.Cards(column + 16, y, column, other.Climate, windPreview));
             y += cards;
             y += Math.Max(Draw(0, y, column, left.Locks(), false),
                 Draw(column + 16, y, column, right?.Locks(), false));
