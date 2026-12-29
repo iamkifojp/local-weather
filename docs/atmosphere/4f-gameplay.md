@@ -202,3 +202,38 @@ Use [4D’s storm rules](4d-clouds-shadows.md) and the saved weather hours. Chan
 Save inputs, commands and tables under `.local/atmosphere/4f/` and summarize results here. If source and saved data lack runtime values, use at most one windowed read-only calibration probe for raw values. Ask before a second probe or full map simulation. Use the [standard colony](../DEVELOPMENT.md#standard-colony) if a base is needed. Apply repository verification tiers to approved changes only.
 
 At each handoff review the preceding diff and gate. Codex owns 4F, with Claude Code preferred for placement UI and Antigravity for visual review if needed. Bring the balance table, unresolved trade-offs and proposed defaults to the owner for Gate D before Phase 5.
+
+## 4F-3 results · 29 December 2026
+
+**Recommendation for Gate D.** Keep the current storm settings. Dimming matters most on the wet coast. Heavy snow affects travel even where the ground would eventually reach the same depth. There is no observed fire-loss evidence to justify reducing lightning. The owner decides whether to accept these limits. No gameplay changes.
+
+The entry review through `3468682` found no blockers, open PRs or reported remote checks. The latest change moved the vanilla turbine estimate to the tooltip and left the weather calculations intact. Earlier skips, accepted misses and deferrals stand, including 4E and the 6C wind review.
+
+### Exposure over one 60-day year per site
+
+Reconstructed 1,440 hours each from two saved LocalWind sites and three 11-dev-earth30 controls. Settlement starts at hour zero. Columns with a slash give total hours / longest uninterrupted spell in hours. Expected strikes use full-strength hours × 2,500 ticks / 1,200 ticks per strike, excluding flashes.
+
+| Site | Wet thunder | Dry thunder | Expected strikes | Dimmed daylight | Solar off → on (kWh) | Equivalent growth hours off → on | Hours losing all growth light |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Mountain edge 34166 | 0 | 0 | 0 | 7 / 3 | 1335.25 → 1334.57 | 689.0 → 688.3 | 0 |
+| Coast 72375 | 7 / 7 | 0 | 14.6 | 456 / 16 | 1335.41 → 1263.94 | 689.0 → 609.5 | 2 |
+| Desert | 0 | 16 / 1 | 33.3 | 16 / 1 | 1331.27 → 1328.44 | 689.6 → 686.3 | 0 |
+| Northern monsoon | 0 | 0 | 0 | 189 / 16 | 1331.99 → 1283.28 | 688.9 → 633.5 | 1 |
+| Tropical | 98 / 10 | 0 | 204.2 | 110 / 10 | 1336.66 → 1286.79 | 679.7 → 623.3 | 11 |
+
+**Lightning.** The first eight days suppressed three dry thunder hours in the desert and 15 wet hours in the tropics. None remained at any site during that period. The longest tropical spell implies about 21 potential strikes in rain. With large-fire protection enabled, [4C](../../src/Game/AtmosphereAuthority.cs) yields dry hours to RimWorld when fire danger exceeds 90 and lets planned precipitation proceed. This does not prevent ignition. Weather transitions, actual fires, relief timing and losses were not measured.
+
+**Dimming.** To isolate Darker storms, use a common clear-day profile from 4F-1 vanilla median sky glow in 250-tick local-time bins, sampled at each site's local mid-hour. Apply the [1.2 look](../../src/Climate/StormLooks.cs) and [glow rule](../../src/Climate/StormPresentation.cs) with colours on. Dimming off gave a multiplier of 1 in all 7,200 hours. Sum 1.7 kW × glow for one unroofed panel. For a sunlit crop at ideal temperature, sum the light factor clamped from zero at 51% glow to one at 100%. Every complete loss of growth light lasted a single hour. Reduced growth during brighter hours accounts for most of the coastal effect. This comparison omits seasonal daylight variation, native weather darkening, transitions, plant rest and tick batching. It estimates sensitivity, not harvests or actual colony energy.
+
+### Snow on identical cold hours
+
+| Site | Snow hours / longest | Heavy at 2 mm/h | Heavy at 6 mm/h | Peak depth 2 → 6 | Hours with ground cost 2 → 6 | Extra cost hours / longest at 2 |
+|---|---:|---:|---:|---:|---:|---:|
+| Mountain edge | 17 / 9 | 8 / 4 | 0 | 0.454 → 0.343 | 62 → 40 | 22 / 20 |
+| Coast | 239 / 57 | 70 / 15 | 0 | 1 → 1 | 489 → 485 | 21 / 13 |
+
+Other sites had no snow. Heavy snow sets outdoor movement speed to 80% while falling. Separately, ground buildup adds 4, 8 or 12 movement ticks at depths 0.25, 0.50 and 0.75. The lower threshold added at most 4 ticks per cell relative to 6 mm/h. Both thresholds retain [eight-day protection except in typhoons](../../src/Climate/WeatherTransitions.cs). No early heavy snow qualified in these samples.
+
+Estimate one exposed snow-holding cell starting empty, with 1.5 expected visits/hour, fixed deposition noise factor 0.5, and depth capped at 1. Each hour subtract temperature melt first (0.0058 × positive °C × min(1, positive °C / 10) per visit), then add 0.046 × noise × snow rate (0.8 gentle or 1.2 heavy) per visit. This is a low-deposition example. Local noise, roofs, path clearing, weather blending and live outdoor temperature can change the results.
+
+**Evidence.** Local files in `.local/atmosphere/4f/storms/` include the offline extractor adapted from [4A](../../tools/atmosphere/parity_4a/Program.cs), five hourly CSVs, `effects.py` and `effects.txt`. Run the local Hours project with arguments `game .local/atmosphere/4a/profile/LocalWind` from repository root, then run the Python calculation from the output directory. Both archived colonies matched falling type, amount and local speed for every hour. Coastal wind bearing differed in 36 hours after 4D's typhoon direction change in `fd57751`. These comparisons do not use bearing. No game launch, regression suite or runtime edits.

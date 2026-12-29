@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 29 December 2026 · [4F-3 storm comparisons](docs/atmosphere/4f-gameplay.md#4f-3-results--29-december-2026) estimated lightning exposure, solar and crop light changes, and snow movement costs from five archived weather inputs. No new game runs or gameplay changes.
+
 - 29 December 2026 · Wind now sits beside temperature in the Weather tab, including before landing and when comparing tiles. With 1.2 enabled, hover for seasonal winds and turbine placement estimates. The card describes wind strength. The vanilla turbine tooltip shows directional efficiency for Vanilla speed or average watts for Balanced and Realistic speeds. [Build, translation and saved colony checks passed](docs/atmosphere/4f-gameplay.md#weather-tab-wind-summary--29-december-2026). The revised wording passed a Release build and XML syntax checks. No live check of the revised card.
 
 - 29 December 2026 · Added [wind turbine settings](docs/atmosphere/4f-gameplay.md) for the new weather model. Separate speed and direction sliders each offer Vanilla, Balanced and Realistic. Speed defaults to Vanilla. Direction keeps the previous choice or defaults to Balanced. Both directional penalties allow 45° either side of the axis. Local power curves are provisional until the 6C wind review. Placement shows prevailing and seasonal winds. Solar behavior is unchanged. Release build, turbine checks and translation XML checks passed. No new game runs.
