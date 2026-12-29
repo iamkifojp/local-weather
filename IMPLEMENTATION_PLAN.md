@@ -2816,3 +2816,8 @@ For the final version. The trial build stays as it is for T3.
 - Reviewed `4d9c903..b39ea7d` after the approved compass fix. Gate clear, no open PRs. Owner chose option B and variable 5–20% scattered coverage. [Implementation and evidence](docs/atmosphere/5c-typhoons.md#5c-2b-evidence).
 - Added wind damage rules, map visits and settings. Runtime and steps built cleanly, English XML parsed and `wind-damage` passed. In-game verification and timing remain in 5C-5.
 - Next (Antigravity, fresh session) review the diff from `b39ea7d` and gate before 5C-3. Connect the existing flood trigger without recalibration. Local main, unpushed.
+
+**5C-2b Realistic tuning / 30 December 2026 / Codex**
+- Owner approved [240 HP at 80 m/s](docs/atmosphere/5c-typhoons.md#hourly-damage) before shelter and edge multipliers. Balanced and roof rules unchanged.
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with zero warnings or errors. Regression and gameplay tests skipped per Tier 0.
+- Next remains 5C-3 after handoff review and gate. Local main, unpushed.

@@ -54,7 +54,7 @@ Each cell has a fixed score derived from storm ID, world tile and map coordinate
 [Initial tuning](../../src/Climate/WindDamage.cs) chosen for implementation, subject to live review.
 
 - Trace upwind up to eight cells. Solid walls, closed doors and rock block damage. Each mature tree transmits 60%. Check enclosed rooms beyond the short ray. No direct pawn hits.
-- Realistic starts at 25 m/s for trees and sown plants, 33 for equipment and 43 for structures. Balanced starts at 33 for vegetation and 43 for buildings. Damage is 50 HP at 50 m/s, scaled by speed squared and shelter. Wall ends take 1.5× and corners 2×. Balanced applies 40%. The game handles the resulting crush damage.
+- Realistic starts at 25 m/s for trees and sown plants, 33 for equipment and 43 for structures. Balanced starts at 33 for vegetation and 43 for buildings. Balanced keeps the original quadratic curve, 20 HP at 50 m/s. Realistic scales with speed squared up to 50 m/s, then interpolates linearly through 50, 90, 150, 240 and 350 HP at 50, 60, 70, 80 and 90 m/s. Above 90 m/s the last slope continues. Apply shelter and the wall end (1.5×) or corner (2×) multiplier before rounding. The game handles the resulting crush damage.
 - Constructed roofs have no HP. Realistic uses a fixed lift threshold of 43–63 m/s at the upwind edge or 59–79 m/s for selected inner cells, depending on the cell score. Shelter reduces effective speed. Rock roofs are untouched. Balanced leaves collapse to the game.
 - The settings menu under Typhoons saves the mode. Both storm reset and full reset restore Balanced. Translate the five new English keys in 6B.
 

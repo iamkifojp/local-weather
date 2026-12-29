@@ -64,8 +64,19 @@ internal static class WindDamage
         if (!edge && score >= Share(speed))
             return 0;
         float factor = target == WindTarget.Corner ? 2 : target == WindTarget.End ? 1.5f : 1;
-        float scale = mode == WindDamageMode.Balanced ? .4f : 1;
-        return (int)MathF.Round(50 * (speed / 50) * (speed / 50) * scale * exposure * factor);
+        float baseLoss = 50 * (speed / 50) * (speed / 50);
+        if (mode == WindDamageMode.Balanced)
+            baseLoss *= .4f;
+        else if (speed > 50)
+            // Linear between the Realistic targets. Continue the final slope above 90 m/s.
+            baseLoss = speed switch
+            {
+                <= 60 => 50 + 4 * (speed - 50),
+                <= 70 => 90 + 6 * (speed - 60),
+                <= 80 => 150 + 9 * (speed - 70),
+                _ => 240 + 11 * (speed - 80),
+            };
+        return (int)MathF.Round(baseLoss * exposure * factor);
     }
 
     // Roof cells have no HP. A fixed resistance keeps another hour of the same wind from rerolling a roof.
