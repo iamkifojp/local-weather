@@ -169,7 +169,8 @@ internal sealed class WeatherPanel
         Add(Wind, direction, title, label, tip);
     }
 
-    internal float Draw(float x, float y, float width, PlanetTile tile, string climateTip)
+    /// <summary>Icons and rows grow into the room the tab has left, up to 64 pixels, and never shrink below 40.</summary>
+    internal float Draw(float x, float y, float width, float room, PlanetTile tile, string climateTip)
     {
         int count = 0;
         foreach (var card in candidates)
@@ -180,7 +181,7 @@ internal sealed class WeatherPanel
         }
         if (count == 0) return 0;
         float cell = width / 3;
-        const float iconSize = 40f, gap = 1f;
+        const float gap = 1f;
         Span<float> titles = stackalloc float[3];
         Span<float> captions = stackalloc float[3];
         var anchor = Text.Anchor;
@@ -188,10 +189,16 @@ internal sealed class WeatherPanel
         try
         {
             Text.Anchor = TextAnchor.MiddleCenter;
+            // At least a two-line caption, so sites side by side get the same size.
+            float words = 3f * Text.LineHeight;
+            for (int i = 0; i < count; i++)
+                words = Math.Max(words, Text.CalcHeight(visible[i].Title, cell - 6) + Text.CalcHeight(visible[i].Caption, cell - 6));
+            float share = room / 2f - 1f, iconSize = Mathf.Floor(Mathf.Clamp(share - words - gap - 10f, 40f, 64f));
+            float least = Mathf.Floor(Mathf.Clamp(share, 110f, iconSize + gap + words + 14f));
             for (int row = 0; row < count; row += 3)
             {
                 int end = Math.Min(row + 3, count);
-                float h = 110f;
+                float h = least;
                 for (int i = row; i < end; i++)
                 {
                     int col = i - row;

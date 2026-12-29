@@ -7,7 +7,7 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from frames import BACK, BIG, BLACK, RIM, SIZE, SS, arc, canvas, circle, edge, filled, light, moisture, paint, sky, wind, hazard
 
@@ -775,5 +775,13 @@ if __name__ == '__main__':
         for file in out.glob('*.png'):
             if not file.stem.startswith('preview') and file.stem not in skip:
                 (mod / file.name).write_bytes(file.read_bytes())
+        for family, name in (('sky', 'sky'), ('moisture', 'rain'), ('light', 'temperature'), ('wind', 'calm'), ('hazards', 'alert')):
+            # A blurred silhouette on a canvas half as wide again, for the HUD's new-icon and warning glows.
+            solid = Image.new('L', (192, 192))
+            solid.paste(Image.open(out / f'{name}.png').getchannel('A'), (32, 32))
+            soft = solid.filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(9))
+            glow = Image.new('RGBA', soft.size, 'white')
+            glow.putalpha(soft)
+            glow.save(mod / f'glow-{family}.png')
         lock = marks['locked']
         lock.crop(lock.getbbox()).resize((44, 48), Image.LANCZOS).save(mod / 'padlock.png')

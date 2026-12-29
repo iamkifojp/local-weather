@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 30 December 2026 · Added the [Sky HUD and a new weather icon set](docs/atmosphere/5a-hud.md#5a-2-results--30-december-2026--claude-code) for the new weather. Three icons show wind, sky, and the most important condition or warning, with details in tooltips. Icons fade when the weather changes, and new warnings pulse briefly. The Learning Helper moves down to make room. The Weather tab uses the same icons. Verified: Release builds (`0` warnings/errors), `Climate.Tests -- sky-readout`, and `sky-hud.feature` 1/1 in a windowed game.
+- 30 December 2026 · Added the [Sky HUD and a new weather icon set](docs/atmosphere/5a-hud.md#5a-2-results--30-december-2026--claude-code) for the new weather. Three icons show wind, sky, and the most important condition or warning, with details in tooltips. New icons fade in with a soft glow, and new warnings swell with a longer red glow. The Learning Helper moves down to make room. The Weather tab uses the same icons, larger than before. Verified: Release builds (`0` warnings/errors), `Climate.Tests -- sky-readout`, and `sky-hud.feature` 1/1 in a windowed game.
 
 - 29 December 2026 · Fixed three 5A-1 Sky HUD readout bugs ([details](docs/atmosphere/5a-hud.md#5a-1-review-fixes--29-december-2026--claude-code)): rain or snow now follows the colony's own temperature and early snow protection, precipitation keeps tapering when a ban begins, and upper cloud no longer claims a direction. Verified: Release build (`0` warnings/errors) and `Climate.Tests -- sky-readout`.
 

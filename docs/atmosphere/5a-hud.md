@@ -175,10 +175,12 @@ The hot limit matches the Weather tab's hot days. The Moisture and temperature i
 - **Icons:** one shared folder, `Mod/Textures/PlanetsmithLocalWeather/Icons/`, so no picture is stored twice. The old `Panel/` set is gone. Export with `python3 tools/icons/symbols.py .local/atmosphere/5a/symbols Mod/Textures/PlanetsmithLocalWeather/Icons`.
 - **Rules:** [SkyIcons.cs](../../src/Climate/SkyIcons.cs) picks every icon, arrow and warning without the game. When several warnings run at once, the most dangerous one is shown and the tooltip names the others.
 - **HUD:** [LiveSkyHud.cs](../../src/UI/LiveSkyHud.cs), 200 × 72, vanilla menu background. Drag to move, right-click to reset. It hides on the world map, in screenshot mode, with the weather preview setting off, and when an add-on hides the information. A fault turns off only the HUD.
-- **Animation (owner's idea):** a changed icon crossfades in 0.8 s. A new warning also swells twice in 1.8 s. Nothing moves otherwise.
+- **Animation (owner's idea):** a changed icon crossfades in 0.8 s. A new icon has a soft white glow for 2 s. A new warning swells twice in 1.8 s with a stronger, pulsing red glow for 4 s. An arrow or padlock change alone only crossfades. Nothing moves otherwise.
 - **Learning Helper:** starts 86 px from the top while the HUD is in its corner, and at its usual 8 px otherwise.
 - **Found in the first run and fixed:** the HUD announced rain up to 720 ticks (12 seconds at normal speed) before the game showed it. It now waits for the game's own weather label. Warnings still appear at once.
 
 **Evidence:** Release builds of the mod and steps have 0 warnings and 0 errors. `Climate.Tests -- sky-readout` passed. [sky-hud.feature](../../Mod/Pickle/Features/sky-hud.feature) passed 1/1 in both windowed 1600 × 900 runs (`pickle-5yudhppz`, then `pickle-r_etj0kf` after the fix). Pictures are in `.local/atmosphere/5a/verify`.
+
+**Follow-up, 30 December (owner):** the Weather tab's icons grow from 40 to as much as 64 px and the rows fill the room below the chart, shrinking again when a notice or comparison needs it. Glows added as above. Release builds clean, `sky-readout` passed, and `sky-hud.feature` passed 1/1 twice more (`pickle-hde54g60`, `pickle-iokm9njc`). The last run also filmed `hud-animation.mp4` at 30 frames a second of the HUD's own clock. Comparing two sites, a full six-card grid and the storm notice above the chart were not looked at.
 
 **Not tested, for 5A-3:** dragging and right-click with a real mouse, hovering for tooltips, larger UI scales, night, snow, forced weather with the padlock, typhoon and tornado warnings, and the locked state. Full `Climate.Tests` was not run.

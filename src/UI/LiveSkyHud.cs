@@ -21,37 +21,60 @@ internal static class LiveSkyHud
     private const int TipId = 0x4C575A10;
 
     // Seconds of real time, so changes also show while the game is paused.
-    private const float FadeSeconds = .8f, PulseSeconds = 1.8f;
+    private const float FadeSeconds = .8f, PulseSeconds = 1.8f, GlowSeconds = 2f, WarningGlowSeconds = 4f;
+    private static readonly Color newGlow = new(1f, .97f, .85f), warningGlow = new(1f, .13f, .08f);
+
+    /// <summary>Lets a test film the panel frame by frame.</summary>
+    internal static float? FilmClock;
+    private static float Now => FilmClock ?? Time.realtimeSinceStartup;
 
     /// <summary>The textures of one box, from back to front.</summary>
     private readonly record struct Face(string? Back, string? Middle = null, string? Front = null);
 
-    /// <summary>One box. A new face fades in over the old one, and a new warning also swells twice.</summary>
+    /// <summary>One box. A new face fades in over the old one with a soft glow. A new warning swells twice and glows red for longer.</summary>
     private sealed class Box
     {
         private Face shown, before;
-        private float changed = float.NegativeInfinity, warned = float.NegativeInfinity;
+        private float changed = float.NegativeInfinity, warned = float.NegativeInfinity, lit = float.NegativeInfinity;
 
         internal void Show(Face face, bool warning, bool fresh)
         {
             if (face == shown)
                 return;
-            float now = Time.realtimeSinceStartup;
+            float now = Now;
             if (fresh)
-                (changed, warned) = (float.NegativeInfinity, float.NegativeInfinity);
+                (changed, warned, lit) = (float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
             else
             {
                 (before, changed) = (shown, now);
-                warned = warning && face.Back != shown.Back ? now : float.NegativeInfinity;
+                // An arrow or padlock alone only fades. The sky keeps its frame, so there a new cloud or rain is the new icon.
+                if (face.Back != shown.Back || face.Back == "sky")
+                    (lit, warned) = (now, warning ? now : float.NegativeInfinity);
             }
             shown = face;
         }
 
+        /// <summary>Drawn for all boxes before any icon, so a glow never covers its neighbour.</summary>
+        internal void DrawGlow(Rect rect)
+        {
+            float age = Now - lit;
+            bool warning = warned == lit;
+            float part = age / (warning ? WarningGlowSeconds : GlowSeconds);
+            if (shown.Back == null || part is not (>= 0f and < 1f))
+                return;
+            float alpha = Mathf.Clamp01(age / .25f) * Mathf.Clamp01(2f - 2f * part);
+            // The red beats with the swelling icon, then twice more.
+            alpha *= warning ? .7f - .3f * Mathf.Cos(4f * Mathf.PI * age / PulseSeconds) : .6f;
+            GUI.color = (warning ? warningGlow : newGlow) with { a = alpha };
+            // The glow pictures reach a quarter of an icon past each edge.
+            GUI.DrawTexture(Swell(rect).ExpandedBy(rect.width / 4f + (warning ? 3f : 0f)), WeatherIcons.Get(SkyIcons.Glow(shown.Back)));
+            GUI.color = Color.white;
+        }
+
         internal void Draw(Rect rect)
         {
-            float now = Time.realtimeSinceStartup, pulse = (now - warned) / PulseSeconds, fade = (now - changed) / FadeSeconds;
-            if (pulse is >= 0f and < 1f)
-                rect = rect.ExpandedBy(5f * Mathf.Abs(Mathf.Sin(2f * Mathf.PI * pulse)));
+            float fade = (Now - changed) / FadeSeconds;
+            rect = Swell(rect);
             if (fade >= 1f)
             {
                 Paint(rect, shown, 1f);
@@ -61,6 +84,9 @@ internal static class LiveSkyHud
             Paint(rect, before, Mathf.Clamp01(2f - 2f * fade));
             Paint(rect, shown, Mathf.Clamp01(2f * fade));
         }
+
+        private Rect Swell(Rect rect) => (Now - warned) / PulseSeconds is >= 0f and < 1f and var pulse
+            ? rect.ExpandedBy(5f * Mathf.Abs(Mathf.Sin(2f * Mathf.PI * pulse))) : rect;
 
         private static void Paint(Rect rect, in Face face, float alpha)
         {
@@ -176,6 +202,9 @@ internal static class LiveSkyHud
             Rect wind = new(panel.x + Gap, panel.y + Gap, Icon, Icon), sky = wind, third = wind;
             sky.x += Icon + Gap;
             third.x += 2f * (Icon + Gap);
+            windBox.DrawGlow(wind);
+            skyBox.DrawGlow(sky);
+            thirdBox.DrawGlow(third);
             windBox.Draw(wind);
             skyBox.Draw(sky);
             thirdBox.Draw(third);

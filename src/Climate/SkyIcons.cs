@@ -49,6 +49,16 @@ internal static class SkyIcons
         _ => null,
     };
 
+    /// <summary>The glow in the shape of an icon's frame.</summary>
+    internal static string Glow(string icon) => icon switch
+    {
+        "sky" or "clear" or "clear_night" or "aurora" => "glow-sky",
+        "rain" or "snow" or "fog" or "no_rain" => "glow-moisture",
+        "temperature" or "freezing" => "glow-light",
+        "calm" => "glow-wind",
+        _ => System.Array.IndexOf(compass, icon) >= 0 ? "glow-wind" : "glow-hazards",
+    };
+
     /// <summary>The warning for a storm of ours. Lightning that a new colony is spared is only rain.</summary>
     internal static string? Storm(in StormLook look) => look.Type switch
     {

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -18,6 +20,7 @@ namespace PlanetsmithLocalWeather.Tests;
 [PickleSteps]
 public static class SkyHudSteps
 {
+    private const int StormyCoast = 72375;
     private const string Folder = ".local/atmosphere/5a/verify";
     private static readonly FieldInfo HelperRect = AccessTools.DeclaredField(typeof(LearningReadout), "windowRect");
 
@@ -48,6 +51,62 @@ public static class SkyHudSteps
     {
         for (int i = 0; i < ticks; i++)
             Find.TickManager.DoSingleTick();
+    }
+
+    /// <summary>Films the panel's corner at 30 frames a second of its own clock, for the owner to judge the fades and glows.</summary>
+    private sealed class Camera : MonoBehaviour
+    {
+        internal readonly List<byte[]> Frames = [];
+        internal int Wide, High;
+        internal bool Rolling;
+
+        internal IEnumerator Roll()
+        {
+            float scale = Prefs.UIScale * Screen.width / (UI.screenWidth * Prefs.UIScale);
+            (Wide, High) = ((int)(260 * scale) / 2 * 2, (int)(130 * scale) / 2 * 2);
+            Texture2D frame = new(Wide, High, TextureFormat.RGB24, false);
+            Rolling = true;
+            LiveSkyHud.FilmClock = Time.realtimeSinceStartup;
+            while (Rolling)
+            {
+                yield return new WaitForEndOfFrame();
+                frame.ReadPixels(new Rect(Screen.width - Wide, Screen.height - High, Wide, High), 0, 0, false);
+                Frames.Add(frame.GetRawTextureData());
+                LiveSkyHud.FilmClock += 1f / 30f;
+            }
+            LiveSkyHud.FilmClock = null;
+            Destroy(frame);
+        }
+    }
+
+    /// <summary>Rain reaches the ground, then a heat wave comes and goes.</summary>
+    private static async Task Film(PickleContext ctx, Map map)
+    {
+        GameObject host = new("LocalWeatherSkyFilm");
+        Camera camera = host.AddComponent<Camera>();
+        camera.StartCoroutine(camera.Roll());
+        await Reel(30);
+        map.weatherManager.curWeatherAge = 800;
+        Pass(1);
+        await Reel(135);
+        GameCondition wave = GameConditionMaker.MakeCondition(GameConditionDefOf.HeatWave, 60000);
+        map.gameConditionManager.RegisterCondition(wave);
+        Pass(1);
+        await Reel(300);
+        wave.End();
+        Pass(1);
+        await Reel(435);
+        camera.Rolling = false;
+        await ctx.WaitFrames(3);
+        string raw = Path.GetFullPath(Path.Combine(Folder, "film.rgb"));
+        using (FileStream file = File.Create(raw))
+            foreach (byte[] pixels in camera.Frames)
+                file.Write(pixels, 0, pixels.Length);
+        File.WriteAllText(raw + ".txt", $"{camera.Wide} {camera.High}");
+        Log.Message($"[5A] Filmed {camera.Frames.Count} frames.");
+        UnityEngine.Object.Destroy(host);
+
+        async Task Reel(int frames) => await ctx.WaitUntil(() => camera.Frames.Count >= frames, 60f);
     }
 
     [Then("the sky panel sits above the Learning Helper", TimeoutSeconds = 60)]
@@ -82,7 +141,7 @@ public static class SkyHudSteps
         await Shoot(ctx, "warning-over");
     }
 
-    [Then("rain shows in the sky and the third box", TimeoutSeconds = 150)]
+    [Then("rain shows in the sky and the third box", TimeoutSeconds = 180)]
     public static async Task Rain(PickleContext ctx)
     {
         Map map = Find.CurrentMap;
@@ -101,6 +160,7 @@ public static class SkyHudSteps
         await Shoot(ctx, "rain-coming");
         Tips("Rain coming");
         ctx.Assert(LiveSkyHud.Falls == SkyPrecipVisual.None, $"The panel shows {LiveSkyHud.Falls} before the map does.");
+        await Film(ctx, map);
         Pass(900);
         await Wait(ctx, 1.2f);
         await Shoot(ctx, "rain");
@@ -130,6 +190,11 @@ public static class SkyHudSteps
         await Wait(ctx, 4f);
         await Shoot(ctx, "weather-tab");
         ctx.Assert(Mathf.Approximately(HelperTop, 8f), $"On the world map the Learning Helper starts at {HelperTop}, not 8.");
+        // A stormy coast has more to say, so both rows fill up.
+        Find.WorldSelector.SelectedTile = new PlanetTile(StormyCoast);
+        Find.WorldInterface.inspectPane.OpenTabType = typeof(WeatherTab);
+        await Wait(ctx, 4f);
+        await Shoot(ctx, "weather-tab-coast");
         CameraJumper.TryHideWorld();
         await ctx.WaitFrames(3);
     }

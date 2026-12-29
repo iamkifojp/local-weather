@@ -125,7 +125,7 @@ internal sealed class WeatherTab : WITab
 
         private WeatherPanel? panel;
         private TileWindPreview.Result? wind;
-        internal float Cards(float x, float y, float width, string? climate, TileWindPreview preview)
+        internal float Cards(float x, float y, float width, float room, string? climate, TileWindPreview preview)
         {
             var next = LiveAtmosphere.Wanted && WeatherInformation.IsShown(tile, WeatherSection.Wind)
                 ? preview.Read(tile) : null;
@@ -134,7 +134,7 @@ internal sealed class WeatherTab : WITab
                 wind = next;
                 panel = new WeatherPanel(tile, Chart, year, wind);
             }
-            return panel.Draw(x, y, width, tile, climate ?? "");
+            return panel.Draw(x, y, width, room, tile, climate ?? "");
         }
 
         internal readonly string Title = tile.Tile.PrimaryBiome.LabelCap;
@@ -276,12 +276,14 @@ internal sealed class WeatherTab : WITab
             if (right != null)
                 chartHeight = Math.Max(chartHeight, second.DrawChart(column + 16, y, column, scale));
             y += chartHeight;
-            float cards = left.Cards(0, y, column, local.Climate, windPreview);
+            string? locks = left.Locks(), otherLocks = right?.Locks();
+            float room = outer.height - y - Math.Max(RowHeight(column, locks), RowHeight(column, otherLocks)) - (right == null ? 0f : 60f);
+            float cards = left.Cards(0, y, column, room, local.Climate, windPreview);
             if (right != null)
-                cards = Math.Max(cards, right.Cards(column + 16, y, column, other.Climate, windPreview));
+                cards = Math.Max(cards, right.Cards(column + 16, y, column, room, other.Climate, windPreview));
             y += cards;
-            y += Math.Max(Draw(0, y, column, left.Locks(), false),
-                Draw(column + 16, y, column, right?.Locks(), false));
+            y += Math.Max(Draw(0, y, column, locks, false),
+                Draw(column + 16, y, column, otherLocks, false));
             if (right?.Average is int b && left.Average is int a && left.ShowsAverage && right.ShowsAverage)
             {
                 string difference = a == b ? "LocalWeather_SameRain".Translate(a) :
@@ -322,6 +324,8 @@ internal sealed class WeatherTab : WITab
             return Climograph.Height;
         }
     }
+
+    private static float RowHeight(float width, string? text) => string.IsNullOrEmpty(text) ? 0f : Text.CalcHeight(text, width - 12) + 8;
 
     private static float Draw(float x, float y, float width, string? text, bool highlight)
     {
