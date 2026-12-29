@@ -79,13 +79,17 @@ The owner chose a rolling six-hour rainfall threshold for live typhoons. The [ra
 
 Keep the existing chance, ID-based roll, riverbank, temperature, incident and active flood checks. Use [3D-2](3d2-impacts.md#floods) strength at closest approach with the current wind footprint as reach and the existing 0.15 minimum. The regional storm, typhoon and storm flood switches must be on. Wind damage and tornado settings are independent. The 1.1 peak trigger and random seasonal floods are unchanged.
 
-The window uses absolute hours. On reload, reconstruct earlier samples from the generated weather, including the previous year for a crossing track. No new save fields. A past override or temperature change that altered precipitation cannot be reconstructed from that history. After a reload this can change eligibility compared with uninterrupted play.
+The window uses absolute hours. On reload, reconstruct earlier samples from the generated weather, including the previous year for a crossing track. No new save fields. **Owner deferred historical override recovery to 6A.** A past override or temperature change that altered precipitation cannot be reconstructed from that history. After a reload this can change eligibility compared with uninterrupted play.
 
 ### 5C-3 evidence
 
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` built runtime and steps with zero warnings or errors.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests -c Release --no-restore -p:UseSharedCompilation=false -- typhoon-flood` passed. [Focused calculation check](../../tests/Climate.Tests/TyphoonFloodChecks.cs) covers all four bands, expiry, duplicate prevention, a simulated reload across New Year, the eye, snow, ordinary rain and the existing probability at reference strength.
 - No launch, full suite or recalibration. Demonstrate one actual Odyssey flood without duplication in 5C-5.
+
+### 5C-3 review correction · 30 December 2026
+
+Overlapping typhoons can supply different wind and rain maxima. Keep a separate rain passage for the live flood window, its reconstruction and the previous-year lookup. The original wind passage continues to drive wind damage. Both Release projects built cleanly and the same `typhoon-flood` command above passed with an overlap and reconstructed history case. Owner deferred recovery of historical overrides to 6A.
 
 ## 5C-4 · Codex · Tornadoes
 

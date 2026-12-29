@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · Overlapping typhoons now credit rain to the wettest storm even if another brings the strongest wind. Release builds and the focused flood check passed.
+
 - 30 December 2026 · [Live typhoons](docs/atmosphere/5c-typhoons.md#5c-3-evidence) can now trigger an Odyssey river flood after three rainfall units in six hours. Each storm gets one chance per colony using the existing odds. Release builds and the focused rainfall check passed. In-game verification remains in 5C-5.
 
 - 30 December 2026 · Increased Realistic wind damage above 50 m/s. At 80 m/s a fully exposed selected wall takes 240 HP per hour and an exposed corner takes 480. Balanced now uses 40% of the same curve, giving 96 HP and 192 HP respectively. Release build passed, Tier 0 tuning only.

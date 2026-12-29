@@ -48,7 +48,7 @@ internal static class RiverFlood
     {
         int tick = GenTicks.TicksAbs;
         WeatherMoment m = source.HourAt(tick);
-        if (m.Passage is not { } passage || passage.FloodStrength < TyphoonSchedule.Weakest || !HasRiver(map))
+        if (m.RainPassage is not { } passage || passage.FloodStrength < TyphoonSchedule.Weakest || !HasRiver(map))
             return;
 
         long hour = tick / WeatherSource.TicksPerHour;
@@ -68,7 +68,7 @@ internal static class RiverFlood
             active.Add((passage.Id, passage.EndTick, rain));
         }
 
-        bool wet = m.StormRain && m.Falling == FallingKind.Rain && m.EyeClear == 0 &&
+        bool wet = m.Falling == FallingKind.Rain && m.EyeClear == 0 &&
             AtmosphereAuthority.Read(map) is { Mode: AuthorityMode.Controlled, Applied.rainRate: > .1f };
         if (!rain.Record(hour, wet ? m.Mm : 0) || !StormSwitches.LiveTyphoonFloods(episodeTrial))
             return;

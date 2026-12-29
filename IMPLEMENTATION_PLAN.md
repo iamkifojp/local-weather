@@ -2831,3 +2831,8 @@ For the final version. The trial build stays as it is for T3.
 - Reviewed `b39ea7d..6e89aaf`, no blocking findings or open PRs. Owner approved four rainfall bands and three units within six hours. [Flood trigger and evidence](docs/atmosphere/5c-typhoons.md#5c-3-evidence).
 - Connected live typhoon rain to the existing odds and Odyssey checks. Release builds clean and `typhoon-flood` passed. Pre-load weather overrides cannot be reconstructed. Live flood and duplicate check in 5C-5.
 - Next (Codex, fresh session) review the diff from `6e89aaf` and gate before 5C-4. Local main, unpushed.
+
+**5C-3 review correction / 30 December 2026 / Codex**
+- Owner approved separating the rain and wind tracks and deferred historical weather overrides on reload to 6A.
+- [Review evidence](docs/atmosphere/5c-typhoons.md#5c-3-review-correction--30-december-2026) covers clean Release builds and `typhoon-flood` including overlap and reconstruction. No game launch.
+- Next 5C-4 after gate, using live wind thresholds. Local main, unpushed.

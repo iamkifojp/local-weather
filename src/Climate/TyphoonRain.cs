@@ -42,7 +42,7 @@ internal sealed class TyphoonRain
             if (!source.Covers(tick))
                 continue;
             WeatherMoment m = source.HourAt(tick);
-            if (m.Passage?.Id == passage.Id && m.Falling == FallingKind.Rain && m.StormRain)
+            if (m.RainPassage?.Id == passage.Id && m.Falling == FallingKind.Rain)
                 Record(hour, m.Mm);
         }
     }
