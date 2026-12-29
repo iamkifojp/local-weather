@@ -70,7 +70,7 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
 
 Balanced reduces damage. Realistic also lets winds tear off constructed roofs. No damage leaves the wind blowing. Tornadoes and floods have separate settings.</LocalWeather_WindDamageTip>
   <LocalWeather_Tornadoes>Tornadoes</LocalWeather_Tornadoes>
-  <LocalWeather_TornadoesTip>Typhoons and severe inland squalls can bring tornadoes that tear off roofs and wreck buildings. They keep away from mountains. One warning comes with each storm's first tornado. Turning this off makes no new ones. Any already on the map leave with their storm.</LocalWeather_TornadoesTip>
+  <LocalWeather_TornadoesTip>Typhoons and severe inland thunderstorms can bring tornadoes that tear off roofs and wreck buildings. They keep away from mountains. One warning comes with each storm's first tornado. Turning this off makes no new ones. Any already on the map leave with their storm.</LocalWeather_TornadoesTip>
   <LocalWeather_StormFloods>River floods from storms</LocalWeather_StormFloods>
   <LocalWeather_StormFloodsTip>Heavy storms can make a river on your colony's map flood. Needs Odyssey.</LocalWeather_StormFloodsTip>
   <LocalWeather_StormWind>Storm wind</LocalWeather_StormWind>

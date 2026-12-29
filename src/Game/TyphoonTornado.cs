@@ -15,7 +15,8 @@ namespace PlanetsmithLocalWeather;
 /// Local Weather's tornadoes. Supports two distinct types encoded
 /// statelessly in RimWorld's saved Tornado.direction field (zero new save state, safe mod removal):
 /// - Typhoon spin-ups: short, narrow, up to two per live passage (1.1 uses area and strength), straight-line wind-aligned path.
-/// - Mid-latitude supercells: single, wide, long-tracked wandering tornado on severe flat continental Squalls.
+/// - Mid-latitude supercells: single, wide, long-tracked wandering tornado on severe flat continental Squalls, or any rainy
+///   thunderstorm there in the live weather.
 /// </summary>
 internal static class TyphoonTornado
 {
@@ -24,7 +25,7 @@ internal static class TyphoonTornado
     /// <summary>The player's tornado setting, for both types. Setting it has an effect only while tests decide.</summary>
     internal static bool TrialEnabled { get => StormSwitches.Tornadoes(trial); set => trial = value; }
 
-    /// <summary>Base chance for a peak mid-latitude supercell squall to spawn a tornado.</summary>
+    /// <summary>Base chance for a peak mid-latitude supercell squall to spawn a tornado in 1.1 weather.</summary>
     internal const float SupercellChance = 0.22f;
 
     /// <summary>Cells looked ahead for mountain avoidance.</summary>
@@ -126,7 +127,8 @@ internal static class TyphoonTornado
     private static void Supercell(Map map, long start, float strength, bool live)
     {
         float potential = SupercellPotential(map);
-        if (potential > 0.1f && Draw(start, map, StormType.Squall, 1) < SupercellChance * potential * strength)
+        float chance = live ? TornadoThresholds.LiveSupercellChance : SupercellChance;
+        if (potential > 0.1f && Draw(start, map, StormType.Squall, 1) < chance * potential * strength)
         {
             int tier = TornadoProfile.SupercellTier(0.55f * potential + 0.45f * strength);
             if (TrySpawn(map, Gen.HashCombineInt((int)start, map.Tile.tileId), TornadoKind.Supercell, tier) is { } formed)
@@ -188,16 +190,16 @@ internal static class TyphoonTornado
             }
         }
 
-        bool squall = false;
+        bool thunderstorm = false;
         if (!wind.InTyphoon && ScheduledWeather.LiveStorms && (steer || (canSpawn && now % WeatherSource.TicksPerHour == 0)) &&
             AtmosphereAuthority.Read(map) is { Mode: AuthorityMode.Controlled, Applied.rainRate: > .1f } &&
-            LiveStorms.At(map, source, now) is { Type: StormType.Squall, Weather: StormWeather.RainyThunderstorm } look)
+            LiveStorms.At(map, source, now) is var look && TornadoThresholds.CanSupercell(look))
         {
-            squall = true;
+            thunderstorm = true;
             if (canSpawn && TornadoThresholds.SupercellTime(source, now))
                 Supercell(map, now - WeatherSource.TicksPerHour, look.Strength, live: true);
         }
-        if (steer || canSpawn) SteerAll(map, core, squall, core ? heading : null);
+        if (steer || canSpawn) SteerAll(map, core, thunderstorm, core ? heading : null);
     }
 
     private static void SteerAll(Map map, bool tyCore, bool squallActive, float? tyHeading)

@@ -63,5 +63,18 @@ internal static class LiveTornadoChecks
         Require(!TornadoThresholds.SupercellTime(run, year - hour) && TornadoThresholds.SupercellTime(run, year) &&
             !TornadoThresholds.SupercellTime(run, year + 25) && !TornadoThresholds.SupercellTime(run, year + hour),
             "Expected one opportunity an hour into a squall");
+
+        // Most live thunderstorms have little regional wind. A squall easing to thunder and back is still one storm.
+        WeatherMoment thunder = squall with { WindMs = 1 };
+        foreach (var hours in new[] { new[] { thunder, thunder, thunder, thunder }, new[] { squall, thunder, squall, thunder } })
+        {
+            var storm2 = new History(start, hours);
+            int opportunities = 0;
+            for (int i = 1; i < hours.Length; i++)
+                if (TornadoThresholds.SupercellTime(storm2, (start + (long)i) * hour)) opportunities++;
+            Require(opportunities == 1 && TornadoThresholds.SupercellTime(storm2, year), "Expected one opportunity in a thunderstorm");
+        }
+        foreach (var other in new[] { squall with { Mm = 4 }, squall with { Falling = FallingKind.None }, wind with { Falling = FallingKind.Rain, Mm = 24 } })
+            Require(!TornadoThresholds.Thunderstorm(other), "Shower, dry storm or typhoon counted as a supercell storm");
     }
 }

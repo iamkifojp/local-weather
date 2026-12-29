@@ -62,7 +62,7 @@ internal static class LiveAtmosphere
             // A reload just after New Year can land in a storm that already had its flood or tornado opportunity.
             // Only recover the earlier year when the starting colony actually has a cross-year passage.
             long first = (long)year * YearHours;
-            if (year > 0 && years.Length == 0 && (TornadoThresholds.Squall(made.Item2[0]) ||
+            if (year > 0 && years.Length == 0 && (TornadoThresholds.Thunderstorm(made.Item2[0]) ||
                 Array.Exists(made.Item2, m => m.RainPassage?.FirstHour < first || m.Passage?.FirstHour < first)))
                 years = [Tuple.Create(year - 1, atmosphere.Year(place, usual, year - 1, local))];
             // The year before stays until the one after is ready.

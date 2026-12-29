@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · Fixed [supercell tornadoes](docs/atmosphere/5c-typhoons.md#5c-4-supercell-correction--30-december-2026) almost never forming in the new weather. Any rainy inland thunderstorm on suitable land can now bring one, about as often as in 1.1, and it stays until the storm ends. Release builds, the focused tornado check and an offline replay passed. Not yet seen in the game.
+
 - 30 December 2026 · Completed [5C-5 combined windowed verification](docs/atmosphere/5c-typhoons.md#5c-5-results--30-december-2026) (`pickle-u8e9gppr`, **1/1 passed**, 0 errors) covering direct typhoon eye passage & reversal, directional wind damage & roof rules, Odyssey river flood deduplication, live typhoon spin-ups & 1.2 squall supercells, `TyphoonDamage` settings round-trip, and tick cost (`0.166 ms` median during Realistic 70 m/s damage).
 
 - 30 December 2026 · Fixed six [5C-1 to 5C-4 review findings](docs/atmosphere/5c-typhoons.md#5c-1-to-5c-4-review-fixes--30-december-2026) before 5C-5: roof lift shelter, flood window expiry on final sampled hours, 1.2 supercell first-8-day and `RegionalStorms` gates, land/transition eyewall wind resolution, wind-damage barrier/conduit/wall-fallthrough handling, and tornado heading/opportunity tracking. Release builds and focused checks passed.

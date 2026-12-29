@@ -2851,3 +2851,9 @@ For the final version. The trial build stays as it is for T3.
 - Windowed `typhoon-5c5.feature` (`pickle-u8e9gppr`, **1/1 passed**, game exit `0`, zero mod errors) verified 5C-2a (both eyewalls, calm eye, 180° reversal, Sky HUD), 5C-2b (nested/fixed scattered pattern, breach edge, shelter/cooler/mature/young/fence/grass/conduit, reversal, `None`/`Balanced`/`Realistic` roofs, `RoofRockThick`), 5C-3 (1 Odyssey flood at 3.0 units, no duplicate through final hour), 5C-4 (typhoon spin-ups capped at 2 + eye fade + switch off; 1.2 supercell first-8-day gate + single spawn + `RegionalStorms` fade), and `TyphoonDamage` Scribe round-trip. [Results](docs/atmosphere/5c-typhoons.md#5c-5-results--30-december-2026).
 - Tick cost: baseline `0.319/13.865 ms`, damage `0.166/31.227 ms`, tornado `0.099/3.467 ms`. All 7 screenshots inspected under `.local/atmosphere/5c/verify/`. Earlier 4 attempts were harness-only fixes in `Typhoon5C5Steps.cs` (zero `src/` edits).
 - Stop for owner review before **5D (Claude Code)**. Local `main`, unpushed.
+
+**5C-4 supercell correction / ready for 5D / 30 December 2026 / Claude Code**
+- Reviewed 5C-4 with its later fixes and 5C-5. Live supercells came about once in 770 years on suitable land because they needed 5 m/s of regional wind. The owner approved fixing this before 5D.
+- Any rainy thunderstorm outside a typhoon can now bring one, at a provisional base chance of 0.7. The offline replay gives one in nine years, matching 1.1. [Evidence and limits](docs/atmosphere/5c-typhoons.md#5c-4-supercell-correction--30-december-2026). Release builds clean, `live-tornado` passed. No game launch.
+- Status only: supercell funnel and longer stay to be seen in 5E, chance and peak tiers in 6C, Japanese and Chinese tooltips in 6B. Earlier deferrals and watch items stand. No open PRs.
+- Next 5D (Claude Code). Local `main`, unpushed.

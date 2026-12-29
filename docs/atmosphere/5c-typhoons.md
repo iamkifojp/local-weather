@@ -93,7 +93,7 @@ Overlapping typhoons can supply different wind and rain maxima. Keep a separate 
 
 ## 5C-4 · Codex · Tornadoes · Complete
 
-Preserve 1.1 supercell behaviour for 1.2 squalls. For typhoons sample current local wind every 25 ticks, including between hours, interpolate between the following knots and clamp above 70 m/s. Each second chance is conditional on the first tornado forming.
+Preserve how often 1.1 supercells come. Any rainy thunderstorm outside a typhoon can bring one ([owner-approved correction](#5c-4-supercell-correction--30-december-2026)). For typhoons sample current local wind every 25 ticks, including between hours, interpolate between the following knots and clamp above 70 m/s. Each second chance is conditional on the first tornado forming.
 
 | m/s | First | Second given first |
 |---:|---:|---:|
@@ -128,6 +128,18 @@ Reviewed `98ac1f8..b30c557` before 5C-5 and fixed all six findings:
 
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` passed with 0 warnings and 0 errors.
 - `tests/Climate.Tests` focused checks (`typhoon-passage`, `wind-damage`, `typhoon-flood`, `live-tornado`, `sky-readout`) all passed, including new assertions for land eyewall wind/reversal and non-hour-aligned `SampleEndTick`. No game launch or full suite.
+
+### 5C-4 supercell correction · 30 December 2026
+
+Claude Code's review before 5D found that live supercells had almost disappeared. They needed a squall, a thunderstorm with at least 5 m/s of regional wind, but the median in live thunderstorms is 1.1 m/s. The owner approved fixing this before 5D.
+
+- Any rainy thunderstorm outside a typhoon now counts. An unbroken storm has one opportunity, an hour in, and its tornado stays until the thunderstorm ends even if the wind drops.
+- The live base chance is 0.7. 1.1 keeps 0.22 and its squalls. Terrain, climate, strength, tiers, movement and damage rules are unchanged.
+- An offline replay of 300 suitable sites on the saved 4F world gives 0.112 tornadoes a year, about one in nine years. Before the fix it was 0.0013. 1.1 measured 0.111 on its [50 suitable tiles](../archive/IMPLEMENTATION_PLAN_1.0.0.md). The older figure of one in 5–6 years was an upper limit that treated all land as flat.
+- **Differences left for 6C:** the worst site has 0.88 a year against 0.45 in 1.1, and 3% are peak tier against 14%. The chance is provisional because it comes from one world, with storm belts approximated by latitude.
+- Runtime and Pickle steps Release builds passed with zero warnings and errors. `live-tornado` passed with new cases for weak wind, a squall easing to thunder and back, light showers, dry storms and typhoons. English XML parsed.
+- **Not tested in the game:** the wider trigger and longer stay. `07-supercell-tornado.png` from 5C-5 shows no funnel, probably because it was taken about three ticks after spawning. Look at one in 5E. Reloading during a typhoon has only been checked offline.
+- The Japanese and Chinese tornado tooltips still say squall lines. Update them in 6B.
 
 ## 5C-5 · Antigravity · One combined windowed check · Complete
 

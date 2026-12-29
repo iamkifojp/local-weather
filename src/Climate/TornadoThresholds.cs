@@ -51,11 +51,21 @@ internal sealed class TornadoThresholds(double first, double second)
         }
     }
 
-    internal static bool Squall(in WeatherMoment m) =>
-        StormLooks.Of(m, m.Falling, StormPlace.Usual, 20, false, false).Type == StormType.Squall;
+    /// <summary>
+    /// Base chance for one live thunderstorm. 1.1's 0.22 was for its rarer squalls. Matches 1.1's measured average on suitable
+    /// land, about one tornado in nine years. Provisional until the 6C wind and planet calibration.
+    /// </summary>
+    internal const float LiveSupercellChance = .7f;
 
-    // A contiguous run of squall hours has one opportunity, an hour into the run.
+    // Regional wind in the new weather's thunderstorms is mostly near 1 m/s, so wind does not decide which can bring a tornado.
+    internal static bool CanSupercell(in StormLook look) =>
+        look is { Type: StormType.Squall or StormType.Thunder, Weather: StormWeather.RainyThunderstorm };
+
+    internal static bool Thunderstorm(in WeatherMoment m) =>
+        CanSupercell(StormLooks.Of(m, m.Falling, StormPlace.Usual, 20, false, false));
+
+    // An unbroken thunderstorm has one opportunity, an hour in, however its wind changes.
     internal static bool SupercellTime(WeatherSource source, long now) =>
-        now % Hour == 0 && source.Covers(now - Hour) && Squall(source.BaseHour(now - Hour)) &&
-        (!source.Covers(now - 2 * Hour) || !Squall(source.BaseHour(now - 2 * Hour)));
+        now % Hour == 0 && source.Covers(now - Hour) && Thunderstorm(source.BaseHour(now - Hour)) &&
+        (!source.Covers(now - 2 * Hour) || !Thunderstorm(source.BaseHour(now - 2 * Hour)));
 }
