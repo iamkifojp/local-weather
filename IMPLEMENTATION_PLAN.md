@@ -2763,4 +2763,5 @@ For the final version. The trial build stays as it is for T3.
 **5A-2 started / frames awaiting owner / 29 December 2026 / Claude Code**
 - Vanilla window colours only, by owner decision. HUD wind words now match the Weather tab. Five frame drafts and a preview are ready ([progress](docs/atmosphere/5a-hud.md#5a-2-progress--29-december-2026--claude-code)). Build and `sky-readout` check passed.
 - 30 December: owner kept the frames, in Biotech-style shading. Six redrawn, Pressure included.
-- **Next:** owner approves the frames and background, then symbols one family at a time, then `LiveSkyHud`. Local `main`, unpushed.
+- 30 December: graded frames and the menu section background locked. Corner marks and Wind drafted.
+- **Next:** owner reviews Wind, then Light, Moisture, Hazards and Sky symbols, then `LiveSkyHud`. Local `main`, unpushed.
