@@ -1,6 +1,6 @@
 # 4E · Can you follow a colonist through a storm?
 
-Proposed 29 December 2026 by Codex. **Awaiting owner approval.** Antigravity takes the visual review. Another harness can use the same evidence and criteria.
+**Deferred by the owner on 29 December 2026.** No separate 4E run. The owner will judge readability and comfort during colony play once development is complete. Player feedback can identify further issues. Keep 5B and 6F for their planned reviews and leave visual mod compatibility to 6D. The notes below are optional references. 4F can proceed.
 
 ## Entry check
 
@@ -25,5 +25,3 @@ Start with the original frames in `.local/atmosphere/4d/looks/` and the matching
 After approval, fill only missing views in windowed RimWorld using the local Mod link and an isolated profile. Use the 4D storm, rain and cloud scenarios as references. Check that the chosen hours actually produce each event before filming. Keep new checks scoped to the missing views. Use the [standard colony](../DEVELOPMENT.md#standard-colony) where a base is needed.
 
 Save raw evidence under `.local/atmosphere/4e/`. Record versions, load order, seed, tile, hour, zoom, speed, run ID and clip timestamps for each verdict. Mark each row pass, fail or unseen. Give the owner the shortest clips that show each finding and flag any new errors. Leave visual tuning for a separate decision.
-
-Close after owner review of visibility and comfort, with failures resolved and any remaining gaps explicitly accepted. Hand lightning fires, turbine output, crop and solar dimming, and heavy snow from 2 mm/h to Codex in 4F. Review the 4E diff and check the phase gate before starting 4F.
