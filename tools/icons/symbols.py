@@ -521,11 +521,11 @@ def cirrostratus(out, kind, top, foot, dark, under):
     sheets = [([(x0 + (x1 - x0) * i / 40, y - (x0 + (x1 - x0) * i / 40 - 64) * .1 + 3.2 * math.sin(math.pi * 2 * i / 40 + turn)) for i in range(41)], (2, 8, 11, 8, 2), colour)
               for x0, x1, y, turn, colour in ((14, 106, 41, .2, top), (24, 116, 61, .6, foot), (12, 100, 81, .3, top))]
     ribbons(out, *sheets)
-    x, y = 86, 41
-    ring = circle(16.5, x, y)
-    paint(out, stroke(ring + ring[:2], 4.5 + 2 * INK), BLACK)
-    paint(out, stroke(ring + ring[:2], 4.5), HALO)
-    return lamp(out, kind, x, y, 5, False)
+    x, y = 81, 46
+    ring = circle(25, x, y)
+    paint(out, stroke(ring + ring[:2], 4 + 2 * INK), BLACK)
+    paint(out, stroke(ring + ring[:2], 4), HALO)
+    return lamp(out, kind, x, y, 6.5, False)
 
 
 def altocumulus(out, kind, top, foot, dark, under):
@@ -570,23 +570,24 @@ def cumulonimbus(out, kind, top, foot, dark, under):
 CLOUDS = (cirrus, cirrocumulus, cirrostratus, altocumulus, altostratus, nimbostratus, cumulus, stratocumulus, stratus, cumulonimbus)
 
 
+# Rain and snow fall out through the curve under the frame, where the dark panel shows them best.
 def streaks(out, places):
-    lines(out, 6, *(([(x + 3, y), (x - 4, y + 14)], RAIN) for x, y in places))
+    lines(out, 6.5, *(([(x + 4, y), (x - 5, y + 27)], RAIN) for x, y in places))
     return out
 
 
 def snowing(out, places):
     for x, y in places:
-        shapes(out, (circle(4.6, x, y), ICE))
+        shapes(out, (circle(5.6, x, y), ICE))
     return out
 
 
 FALLS = dict(
-    light_rain=lambda: streaks(canvas(), ((50, 82), (78, 82))),
-    rain=lambda: streaks(canvas(), ((40, 82), (64, 82), (88, 82))),
-    heavy_rain=lambda: streaks(canvas(), ((28, 82), (46, 82), (64, 82), (82, 82), (100, 82))),
-    light_snow=lambda: snowing(canvas(), ((46, 88), (64, 95), (82, 88))),
-    heavy_snow=lambda: snowing(canvas(), ((28, 88), (46, 96), (55, 84), (73, 84), (64, 97), (82, 96), (100, 88))),
+    light_rain=lambda: streaks(canvas(), ((52, 90), (78, 90))),
+    rain=lambda: streaks(canvas(), ((40, 91), (65, 88), (90, 91))),
+    heavy_rain=lambda: streaks(canvas(), ((29, 93), (47, 89), (65, 87), (83, 89), (101, 93))),
+    light_snow=lambda: snowing(canvas(), ((46, 95), (65, 112), (84, 95))),
+    heavy_snow=lambda: snowing(canvas(), ((28, 96), (43, 113), (52, 94), (64, 109), (76, 94), (85, 113), (100, 96))),
 )
 
 
