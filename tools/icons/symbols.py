@@ -124,8 +124,6 @@ def locked():
     out = canvas()
     lines(out, 6, ([(94, 26), (94, 17)] + arc(103, 17, 9, 180, 360, 30) + [(112, 26)], STEEL))
     shapes(out, ([(86, 24), (120, 24), (120, 47), (86, 47)], IRON))
-    paint(out, filled(circle(3.6, 103, 33)), BLACK)
-    paint(out, filled([(101.2, 33), (104.8, 33), (104.8, 41), (101.2, 41)]), BLACK)
     return out
 
 
