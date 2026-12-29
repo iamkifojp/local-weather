@@ -104,6 +104,58 @@ RimWorld only allows cardinal placement. Measure the smallest angle `a` to **eit
 
 The compressed angle adapts the [cosine-cubed model](https://wes.copernicus.org/articles/9/1547/2024/wes-9-1547-2024.html) for play. Real [passive-yaw turbines](https://riamwind.co.jp/english/3kw/) can turn into the wind. Do not stack a separate yaw penalty. Show prevailing and seasonal wind during placement. Compare both axes and direction off at the same site.
 
+## 4F-2B · Wind resource and generation calibration · 29 December 2026
+
+**Owner decisions.** Give speed and direction separate three-position sliders. Allow genuinely windless or sheltered locations to produce too little energy to justify a turbine. The Weather tab must make that risk visible alongside temperature before settling. Check the wind model before activating speed-dependent generation. The existing direction-only release candidate remains unchanged.
+
+| Choice | Speed | Direction |
+|---|---|---|
+| Vanilla | Native RimWorld wind, weather and sources | Ignore direction |
+| Balanced | Local speed scaled for play | 45° tolerance, 50% minimum |
+| Realistic | Calibrated turbine curve with no guaranteed output | 45° tolerance, zero at 90° |
+
+Keep Vanilla speed and Balanced direction as defaults. Preserve the stored `turbinePower` choice as direction on upgrade. All nine combinations must apply speed once, cap output, then apply direction once. Keep choices outside presets, 1.1 and API only.
+
+### Offline findings
+
+Gate clear through `79ab6f8`. Run `python3 -B -m tools.atmosphere.power_4f.resource` from the project root. Results in `.local/atmosphere/4f/resource.csv` and console output saved as `resource.txt`. No game launch. Compared the 24 Earth city fixtures from 4A/4B at their land tile centres. Each has 4,320 simulated hourly winds over three game years. Reference is the 4B WeatherBench2 ERA5 1990–2019 10 m speed sample, bilinearly interpolated and equally weighted across four seasonal windows and four UTC hours. It contains climatological means. It cannot validate individual gusts, calm spells or the full speed distribution. The fixtures omit the live typhoon overlay and only approximate the site at a tile centre.
+
+| Wind source | Site mean m/s | Mean absolute error m/s | Sites below reference |
+|---|---:|---:|---:|
+| ERA5 sample | 3.18 | — | — |
+| Regional | 1.79 | 1.45 | 22/24 |
+| Local after terrain and breezes | 1.78 | 1.50 | 22/24 |
+
+The local and reference site means have Pearson correlation 0.17. Scaling every tile by the same factor would leave that weak correlation unchanged. Most of the mean gap precedes local shelter. This is a new generation calibration question. The earlier owner-accepted terrain trade-off in 4B stands.
+
+### Regional wind diagnosis
+
+`SiteAir.Read` adds moving systems to interpolated seasonal east and north components, then converts their magnitude to m/s with `AtmosphereWinds.SurfaceMs` (3.7923). A wind that reverses still generates power even when its mean vector cancels. For each site, average the vectors within each season before taking their magnitudes. The reference averages 1.25 m/s by this measure, regional winds 1.53 and local winds 1.42. Simulated seasons use 15-day windows centred on days 5, 20, 35 and 50, with unknown directions contributing zero vector. The ERA5 reference samples selected dates over 30 years versus three simulated years.
+
+The regional prevailing component is already stronger on average even though mean speed is weaker. Investigate missing variability and directional persistence before increasing any multiplier. This diagnostic alone cannot distinguish sub-hourly gusts from day-to-day or year-to-year changes.
+
+### Illustrative energy over 60 days
+
+| Saved site | Mean m/s | 1 kW | 2 kW | 3 kW |
+|---|---:|---:|---:|---:|
+| Mountain edge 34166 | 1.57 | 0.9 kWh | 1.2 kWh | 5.3 kWh |
+| Coastal grassland 27296 | 2.14 | 28 kWh | 34 kWh | 90 kWh |
+| Forest coast 72375 | 4.13 | 158 kWh | 233 kWh | 473 kWh |
+
+These are sensitivity estimates with perfect alignment and no downtime. Interpolate the [Aeolos-H generator wattages](https://www.windturbinestar.com/uploads/pdf/aeolos-output.pdf) from 3 to 10 m/s, assume zero at and below 2.5 m/s, hold the 10 m/s value above that speed and cap at nameplate. These assumptions are for screening only. The manufacturer's constant-speed annual figures cannot substitute for a variable-speed trace. The grassland uses 14,400 saved intervals, the other two use 1,440 hourly values each.
+
+For the grassland 3 kW example, changing every speed by −10% or +10% gives 60 or 126 kWh. Splitting each sample equally between 80% and 120% of its speed gives 101 kWh at the original mean. Neither experiment establishes actual mast height or turbulence. Use the [Ryse E-3 annual estimates](https://framerusercontent.com/images/FLP5srBXkFdJBOojM3exZ7V9Ft0.webp) only as a separate model comparison. Its website's instantaneous chart labels other machines.
+
+### Later Weather Tech add-on
+
+Consider 1 kW and 2 kW turbines as smaller alternatives to the stock generator, plus vertical-axis designs. A vertical-axis rotor should accept wind from every bearing without a placement penalty. Give each model its own measured cut-in and power curve. Compare materials, footprint, clearance, energy and downtime on the same sites. Keep uneconomic sites possible even for small turbines. These are future candidates, with no new buildings or dependencies in Local Weather.
+
+### Remaining work before release of speed controls
+
+1. **Regional wind review · Codex.** Trace the regional speed scale, compare scalar speeds with prevailing vectors and check calm frequency and high winds against time series if available. Separate near-surface and hub-height assumptions. Preserve naturally poor sites. Present any proposed correction and its effects on weather, energy and site differences before changing regional physics.
+2. **Power and settings.** Once the resource is credible, validate the representative curve against independent production figures under matched wind distributions. Compare Balanced yield and downtime with vanilla across sheltered, exposed and open sites. Implement the two sliders and verify all combinations and migration.
+3. **Weather tab.** Put prevailing direction, typical speed and a plain-language turbine suitability estimate beside temperature in Summary, before landing and in play. Base suitability on expected generation and calm periods under the selected modes. Show when Vanilla speed ignores local wind. Keep seasonal details under Wind. The current `WeatherPanel` uses 1.1 regional scores in Wind. LiveAtmosphere currently builds colony years after landing, so the preview needs a bounded, cached estimate validated against colony data. Do not build a whole climate year on every UI draw. Show an unavailable state if a credible estimate cannot be made.
+
 ## 4F-3 · Check the consequences of storms
 
 Use [4D’s storm rules](4d-clouds-shadows.md) and the saved weather hours. Change one input at a time. Report both the annual exposure and the worst spell.
