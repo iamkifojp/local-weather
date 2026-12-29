@@ -44,7 +44,8 @@ internal sealed class AtmosphereWorld
     {
         SiteWeather site = AtmosphereWeather.Year(systems, place, year);
         var stormFrom = new double[AtmosphereSystems.YearHours];
-        var (stormMm, stormMs) = AtmosphereStormSite.Year(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year, stormFrom);
+        var passages = new TyphoonPassage?[AtmosphereSystems.YearHours];
+        var (stormMm, stormMs) = AtmosphereStormSite.Year(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year, stormFrom, passages);
         double[] mm = AtmosphereStormSite.Combine(site.RainMm, stormMm, place.AnnualRainMm,
             place.AnnualRainMm * AtmosphereWeather.YearFactor(Seed, place, year), expected);
         SiteSky sky = site.Sky;
@@ -70,7 +71,7 @@ internal sealed class AtmosphereWorld
             hours[i] = new(falling, sign, -1, (float)site.ChangeC[i], (float)mm[i], (float)Math.Max(site.WindMs[i], stormMs[i]),
                 (float)AtmosphereStormSite.Together(site.WindMs[i], site.WindFrom[i], stormMs[i], stormFrom[i]), (float)low, (float)sky.SeenMiddle[i], (float)sky.SeenHigh[i], (float)cover, (float)dark,
                 (float)sky.Heaped[i], (float)sky.Depth[i], (float)sky.Sun[i], (float)shade,
-                (float)Math.Max(ms, stormMs[i]), (float)AtmosphereStormSite.Together(ms, from, stormMs[i], stormFrom[i]), inTyphoon, (float)site.HighMs[i]);
+                (float)Math.Max(ms, stormMs[i]), (float)AtmosphereStormSite.Together(ms, from, stormMs[i], stormFrom[i]), inTyphoon, (float)site.HighMs[i], inTyphoon ? passages[i] : null);
         }
         return hours;
     }

@@ -105,7 +105,8 @@ internal static class AtmosphereAuthority
             return true;
         }
 
-        WeatherDef? planned = KnownWeather.ForStage(LiveStorms.At(map, source, GenTicks.TicksAbs).Weather);
+        WeatherMoment moment = source.HourAt(GenTicks.TicksAbs);
+        WeatherDef? planned = KnownWeather.ForStage(LiveStorms.Resolve(map, source, moment).Weather);
         if (planned == null)
         {
             Set(map, AuthorityMode.Yielding, AuthorityReason.MissingWeatherDef, null, null);
@@ -215,6 +216,13 @@ internal static class AtmosphereAuthority
             if (extra > 0)
                 manager.curWeatherAge = Math.Min(transitionTicks, manager.curWeatherAge + extra);
             // Keep duration short so a load or switching off hands back to the game promptly.
+            duration = manager.curWeatherAge + GenDate.TicksPerHour;
+        }
+
+        // A compact eye can cross before the usual wet-to-clear fade finishes.
+        if (mode == AuthorityMode.Controlled && moment.EyeClear > 0 && applied == WeatherDefOf.Clear)
+        {
+            manager.curWeatherAge = Math.Max(manager.curWeatherAge, (int)(transitionTicks * moment.EyeClear));
             duration = manager.curWeatherAge + GenDate.TicksPerHour;
         }
 

@@ -277,7 +277,7 @@ internal static class LiveSkyHud
             return;
         long tick = GenTicks.TicksAbs;
         WeatherMoment now = source.HourAt(tick);
-        StormLook look = LiveStorms.At(map, source, tick);
+        StormLook look = LiveStorms.Resolve(map, source, now);
         AuthoritySnapshot authority = AtmosphereAuthority.Read(map);
         WeatherManager weather = map.weatherManager;
         WeatherDef current = weather.CurWeatherPerceived;      // what the game itself names on screen

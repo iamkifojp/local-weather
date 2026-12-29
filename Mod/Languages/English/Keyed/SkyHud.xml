@@ -53,6 +53,9 @@
   <LocalWeather_SkyHead_Whiteout>Blizzard conditions</LocalWeather_SkyHead_Whiteout>
   <LocalWeather_SkyHead_TaperingRain>Rain is tapering off</LocalWeather_SkyHead_TaperingRain>
   <LocalWeather_SkyHead_TaperingSnow>Snow is tapering off</LocalWeather_SkyHead_TaperingSnow>
+  <LocalWeather_SkyHead_Eye>Eye of the typhoon</LocalWeather_SkyHead_Eye>
+  <LocalWeather_SkyWatch_Eye>Stay under cover during the lull.</LocalWeather_SkyWatch_Eye>
+  <LocalWeather_SkyChange_Eye>Strong winds can return from the other direction.</LocalWeather_SkyChange_Eye>
   <LocalWeather_SkyHead_Typhoon>Typhoon</LocalWeather_SkyHead_Typhoon>
   <LocalWeather_SkyHead_Squall>Squall</LocalWeather_SkyHead_Squall>
   <LocalWeather_SkyHead_Thunder>Thunderstorm</LocalWeather_SkyHead_Thunder>

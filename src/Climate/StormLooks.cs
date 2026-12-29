@@ -33,6 +33,8 @@ internal static class StormLooks
     /// <param name="sand">Whether the game has sandstorms.</param>
     internal static StormLook Of(in WeatherMoment m, FallingKind falling, in StormPlace place, float celsius, bool early, bool sand)
     {
+        if (m.EyeClear > 0)
+            return new(StormType.Typhoon, StormWeather.Clear, 0, 0);
         StormWeather weather = WeatherTransitions.ResolveStage(falling, m.Mm, m.InTyphoon, early);
         switch (falling)
         {

@@ -13,7 +13,11 @@ namespace PlanetsmithLocalWeather;
 internal readonly record struct WeatherMoment(
     FallingKind Falling, string Sign, int Text, float AnomalyC, float Mm, float WindMs, float WindFrom,
     float Low, float Mid, float High, float Cover, float Dark, float Heaped, float Depth, float Sun, float Shade,
-    float LocalMs, float LocalFrom, bool InTyphoon = false, float HighMs = 0f);
+    float LocalMs, float LocalFrom, bool InTyphoon = false, float HighMs = 0f,
+    TyphoonPassage? Passage = null, float EyeClear = 0f)
+{
+    internal WeatherMoment Resolve(long tick) => Passage == null ? this : Passage.Resolve(this, tick);
+}
 
 /// <summary>Where the game's weather hooks read a colony's weather, hour by hour from the start of year 0.</summary>
 internal abstract class WeatherSource
@@ -29,8 +33,11 @@ internal abstract class WeatherSource
 
     internal bool Covers(long absoluteTick) => Has(Hour(absoluteTick));
 
-    /// <summary>The whole hour in effect. Rain, snow and words change on the hour.</summary>
-    internal WeatherMoment HourAt(long absoluteTick) => Get(Hour(absoluteTick));
+    // The two ends of a visual crossfade must exclude the eye. Apply it once at the current tick.
+    internal WeatherMoment BaseHour(long tick) => Get(Hour(tick));
+
+    /// <summary>The hour in effect, with the typhoon eye resolved at the requested tick.</summary>
+    internal WeatherMoment HourAt(long absoluteTick) => BaseHour(absoluteTick).Resolve(absoluteTick);
 
     /// <summary>As <see cref="HourAt"/>, with temperature, wind and cloud moving smoothly to the next hour.</summary>
     internal WeatherMoment At(long absoluteTick)
@@ -39,7 +46,7 @@ internal abstract class WeatherSource
         WeatherMoment a = Get(hour), b = Has(hour + 1) ? Get(hour + 1) : a;
         float t = (absoluteTick - hour * TicksPerHour) / (float)TicksPerHour;
         float Mix(float x, float y) => x + (y - x) * t;
-        return a with
+        var smooth = a with
         {
             AnomalyC = Mix(a.AnomalyC, b.AnomalyC), WindMs = Mix(a.WindMs, b.WindMs), LocalMs = Mix(a.LocalMs, b.LocalMs),
             WindFrom = Turn(a.WindFrom, b.WindFrom, t), LocalFrom = Turn(a.LocalFrom, b.LocalFrom, t),
@@ -47,6 +54,7 @@ internal abstract class WeatherSource
             Dark = Mix(a.Dark, b.Dark), Heaped = Mix(a.Heaped, b.Heaped), Depth = Mix(a.Depth, b.Depth),
             Sun = Mix(a.Sun, b.Sun), Shade = Mix(a.Shade, b.Shade),
         };
+        return smooth.Resolve(absoluteTick);
     }
 
     /// <summary>The look of the sky, changing smoothly over an hour whenever the clouds change.</summary>
@@ -55,6 +63,8 @@ internal abstract class WeatherSource
         long hour = Hour(absoluteTick);
         WeatherMoment moment = Get(hour);
         CloudSky now = CloudSky.Of(moment);
+        if (moment.Passage != null && moment.Resolve(absoluteTick) is { EyeClear: > 0 } eye)
+            return new(now, CloudSky.Of(eye), eye.EyeClear, eye.WindFrom);
         return SkyChange.Between(Has(hour - 1) ? CloudSky.Of(Get(hour - 1)) : now, now, Has(hour + 1) ? CloudSky.Of(Get(hour + 1)) : now,
             (absoluteTick - hour * TicksPerHour) / (float)TicksPerHour, moment.WindFrom);
     }

@@ -71,7 +71,7 @@ internal static class AtmosphereStormWinds
         wind < speed ? 0 : Exp(A + B * Scaled(wind) + (P + Q * Scaled(wind)) * Log(Max(wind, 1e-6) / speed)) * width;
 
     /// <summary>Where the wind is strongest, and where it has faded to nothing.</summary>
-    private static (double Peak, double Edge) Shape(double wind, double width)
+    internal static (double Peak, double Edge) Shape(double wind, double width)
     {
         double peak = Max(.10, Exp(A + B * Scaled(wind)) * width);
         return (peak, Max(Reach(wind, width, EdgeMs), 1.5 * Max(peak, width)));
@@ -193,7 +193,7 @@ internal static class AtmosphereStormSite
 
     /// <summary>Rain and wind of whichever storm is worst in each hour of one year.</summary>
     /// <param name="from">Filled with where the strongest storm wind comes from, for hours that have one.</param>
-    internal static (double[] RainMm, double[] WindMs) Year(AtmosphereStorm[] storms, double lon, double lat, int year, double[]? from = null)
+    internal static (double[] RainMm, double[] WindMs) Year(AtmosphereStorm[] storms, double lon, double lat, int year, double[]? from = null, TyphoonPassage?[]? passages = null)
     {
         double[] rain = new double[YearHours], wind = new double[YearHours];
         long first = (long)year * YearHours;
@@ -201,10 +201,14 @@ internal static class AtmosphereStormSite
         {
             if (storm.FirstHour >= first + YearHours || storm.FirstHour + storm.Hours.Length <= first)
                 continue;
-            foreach (Hour hour in Pass(storm, lon, lat))
+            Hour[] hours = Pass(storm, lon, lat);
+            TyphoonPassage? passage = null;
+            foreach (Hour hour in hours)
                 if (hour.At >= first && hour.At < first + YearHours)
                 {
                     int i = (int)(hour.At - first);
+                    if (passages != null && (hour.WindMs > wind[i] || (wind[i] == 0 && hour.RainMm > rain[i])))
+                        passages[i] = passage ??= new(storm, lon, lat, hours);
                     if (from != null && hour.WindMs > wind[i])
                         from[i] = hour.WindFrom;
                     (rain[i], wind[i]) = (Max(rain[i], hour.RainMm), Max(wind[i], hour.WindMs));

@@ -138,7 +138,14 @@ internal readonly record struct SkyReadout(
         SkyPrecipVisual precip = SkyPrecipVisual.None;
         bool sunshower = false;
 
-        if (snowing)
+        if (m.EyeClear > 0)
+        {
+            precip = fading;
+            headline = "LocalWeather_SkyHead_Eye";
+            watch = "LocalWeather_SkyWatch_Eye";
+            change = "LocalWeather_SkyChange_Eye";
+        }
+        else if (snowing)
         {
             precip = look.Weather == StormWeather.SnowHard ? SkyPrecipVisual.HeavySnow : SkyPrecipVisual.LightSnow;
             headline = look.Type == StormType.InlandSnow

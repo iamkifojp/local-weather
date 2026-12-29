@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [5C-2a](docs/atmosphere/5c-typhoons.md) gives direct typhoon hits a calm eye between the two eyewalls. The Sky HUD warns that winds can return from the other direction. Release builds were clean and the focused `typhoon-passage` check passed. In-game verification is scheduled for 5C-5.
+
 - 30 December 2026 · Made the Sky HUD [easier to read](docs/atmosphere/5b-accessibility.md#5b-2-results--30-december-2026--claude-code). Rain and snow now fall from the cloud over the colony without a sun or moon beside it, unless the sun is really shining. Red arrows are brighter, cloud descriptions match their icons, and enlarging the interface no longer shrinks the panel. Added a "Cloud shadows" checkbox. Verified: Release builds (`0` warnings/errors), `Climate.Tests -- sky-readout` and one windowed run of `accessibility-5b3.feature`, which passed 1/1.
 
 - 30 December 2026 · Reviewed 5A-3, [corrected its record](docs/atmosphere/5a-hud.md#5a-3-record-corrections--30-december-2026--claude-code) and fixed an outdated typhoon check in the live weather test. No change to the mod itself. Verified: Release builds (`0` warnings/errors) and `Climate.Tests -- sky-readout`. The corrected test has not been run in the game.
