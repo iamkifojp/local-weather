@@ -488,35 +488,51 @@ def cirrus(out, kind, top, foot, dark, under):
     return ribbons(out, *parts)
 
 
-def cirrocumulus(out, kind, top, foot, dark, under):
-    """One uneven sheet: a single black outline outside, with lines of blue sky between its grains."""
+def oval(x, y, wide, high, lean=-12):
+    c, d = math.cos(math.radians(lean)), math.sin(math.radians(lean))
+    return filled([(x + wide * math.cos(a) * c - high * math.sin(a) * d, y + wide * math.cos(a) * d + high * math.sin(a) * c) for a in (math.pi * i / 24 for i in range(48))])
+
+
+def ripples(out, top, rows, step, drop, wide, high, gap, centre=64):
+    """One uneven sheet: a single black outline outside, with blue sky between its grains."""
     cells = []
-    for row, columns in enumerate((range(3, 7), range(1, 7), range(0, 7), range(0, 6), range(1, 5))):
+    for row, columns in enumerate(rows):
         for column in columns:
-            x = 21 + column * 13.6 + (6.8 if row % 2 else 0) - (3 if row == 4 else 0)
-            size = 6.3 + .7 * math.sin(column * 2.3 + row * 1.9)
-            cells.append((x, 57 + (row - 2) * 11.4 - (x - 64) * .13 + 1.2 * math.sin(column * 1.7 + row), size))
+            x = centre + (column + (.5 if row % 2 else 0)) * step
+            size = 1 + .1 * math.sin(column * 2.3 + row * 1.9)
+            cells.append((x, 57 + (row - (len(rows) - 1) / 2) * drop - (x - 64) * .13 + 1.2 * math.sin(column * 1.7 + row), size))
     def grains(grow):
         mask = Image.new('L', (BIG, BIG))
         for x, y, size in cells:
-            mask = ImageChops.lighter(mask, disc(x, y, size + grow))
+            mask = ImageChops.lighter(mask, oval(x, y, wide * size + grow, high * size + grow))
         return mask
-    paint(out, grains(1.9 + INK), BLACK)
-    paint(out, grains(1.9), RIPPLE)
-    for x, y, size in cells:
-        paint(out, disc(x, y, size + .9), RIPPLE)
-        paint(out, disc(x, y, size - .3), top)
+    paint(out, grains(gap + INK), BLACK)
+    paint(out, grains(gap), RIPPLE)
+    paint(out, grains(0), top)
     return out
 
 
+def cirrocumulus_round(out, top):
+    return ripples(out, top, (range(0, 4), range(-3, 3), range(-3, 4), range(-4, 2), range(-2, 2)), 13.2, 11.6, 4.9, 4.9, 3.6, 68)
+
+
+def cirrocumulus_oval(out, top):
+    return ripples(out, top, (range(0, 3), range(-2, 2), range(-2, 3), range(-3, 2), range(-1, 1)), 17.6, 10.8, 7.2, 4, 3.6, 66)
+
+
+def cirrocumulus(out, kind, top, foot, dark, under):
+    return cirrocumulus_oval(out, top)
+
+
 def cirrostratus(out, kind, top, foot, dark, under):
-    """Thin cloud over the halo it makes, with the sun or moon in front of it all."""
+    """The sun or moon and its halo, in front of thin wisps."""
+    wisps = [([(x0 + (x1 - x0) * i / 40, y + 3 * math.sin(math.pi * 2 * i / 40 + turn)) for i in range(41)], (1.5, 5.5, 7, 5.5, 1.5), colour)
+             for x0, x1, y, turn, colour in ((50, 115, 38, .4, top), (12, 88, 62, .4, top), (36, 114, 83, .4, foot))]
+    ribbons(out, *wisps)
     ring = circle(27, 64, 53)
     paint(out, stroke(ring + ring[:2], 5 + 2 * INK), BLACK)
     paint(out, stroke(ring + ring[:2], 5), HALO)
-    wisps = [([(x0 + (x1 - x0) * i / 40, y + 3 * math.sin(math.pi * 2 * i / 40 + turn)) for i in range(41)], (1.5, 5.5, 7, 5.5, 1.5), colour)
-             for x0, x1, y, turn, colour in ((50, 114, 42, .4, top), (13, 88, 63, .4, top), (38, 112, 82, .4, foot))]
-    return lamp(ribbons(out, *wisps), kind, 64, 53, 14, False)
+    return lamp(out, kind, 64, 53, 13, False)
 
 
 def altocumulus(out, kind, top, foot, dark, under):
