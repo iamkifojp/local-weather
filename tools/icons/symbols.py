@@ -54,16 +54,31 @@ def moved(points, scale, x, y):
 
 # Wind
 
-def blowing(octant):
-    """An arrow the way the air moves, with two streaks trailing towards where it comes from."""
-    out = canvas()
-    way = octant * 45 + 90      # from north blows down the screen
-    for side in (-1, 1):
-        lines(out, 6.5, (turned([(-29, 19 * side), (-13, 19 * side)], way), SHADE))
-    shapes(out,
-           (turned([(-39, -7.5), (5, -7.5), (5, -25), (42, 0), (-39, 0)], way), PALE),
-           (turned([(42, 0), (5, 25), (5, 7.5), (-39, 7.5), (-39, 0)], way), SHADE))
-    return out
+def ribbon(points, widths, grow=0):
+    """A line that swells and tapers. Widths are spread evenly along it."""
+    mask = Image.new('L', (BIG, BIG))
+    draw, last = ImageDraw.Draw(mask), len(points) - 1
+    for i in range(last):
+        for k in range(6):
+            t = (i + k / 6) / last
+            (x0, y0), (x1, y1) = points[i], points[i + 1]
+            x, y = x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6
+            at = t * (len(widths) - 1)
+            n = min(int(at), len(widths) - 2)
+            r = ((widths[n] + (widths[n + 1] - widths[n]) * (at - n)) / 2 + grow) * SS
+            draw.ellipse((x * SS - r, y * SS - r, x * SS + r, y * SS + r), fill=255)
+    return mask
+
+
+def stream(x0, x1, y, sway, curl=0):
+    """A wavy line of air from left to right, rolling up into a curl of the given radius."""
+    n = 60
+    points = [(x0 + (x1 - x0) * i / n, y + sway * math.sin(2 * math.pi * i / n) * (1 - i / n)) for i in range(n + 1)]
+    if curl:
+        for i in range(1, 71):
+            a, r = math.radians(90 - 290 * i / 70), curl * (1 - .42 * i / 70)
+            points.append((x1 + r * math.cos(a), y - curl + r * math.sin(a)))
+    return points
 
 
 # Drawn as lines 30 high, so no font is needed. Width, then strokes.
@@ -87,27 +102,23 @@ def written(out, word, x, y, scale, width):
     lines(out, width, *parts)
 
 
-def lettered(word, octant):
-    """Large letters, with a wedge on the rim where the wind comes in."""
-    out = canvas()
-    shapes(out, (turned([(-60, -11), (-41, 0), (-60, 11)], octant * 45 + 90), PALE))
-    # Two letters sit a little high and left, clear of the strength mark.
-    written(out, word, *((64, 64, 1.3, 8.5) if len(word) == 1 else (61, 56, 1, 7.5)))
-    return out
-
-
-def labelled(word, octant):
-    """The arrow, with a small label in the bottom left corner."""
-    out = blowing(octant)
-    written(out, word, 25 if len(word) == 2 else 14, 109, .8, 6.5)
-    return out
-
-
 def gust(out, scale=1, x=0, y=0):
-    top = [(36, 54)] + arc(64, 43, 11, 90, -150, 40)
-    middle = [(29, 68)] + arc(85, 55, 13, 90, -150, 40)
-    foot = [(41, 82)] + arc(67, 91, 9, -90, 130, 40)
-    lines(out, 7 * scale, *((moved(points, scale, x, y), colour) for points, colour in ((top, PALE), (foot, SHADE), (middle, PALE))))
+    """Three streams of air. It never turns: the label says where the wind comes from."""
+    streams = ((stream(37, 58, 49, 2, 10), (2.5, 6, 7, 4.5), PALE), (stream(38, 97, 79, 4.5), (2, 7, 7.5, 6, 1.5), SHADE),
+               (stream(25, 85, 65, 4.5, 15), (2.5, 7, 9, 8.5, 5), PALE))
+    streams = [(moved(points, scale, x, y), [w * scale for w in widths], colour) for points, widths, colour in streams]
+    for points, widths, _ in streams:
+        paint(out, ribbon(points, widths, INK), BLACK)
+    for points, widths, colour in streams:
+        paint(out, ribbon(points, widths), colour)
+    return out
+
+
+def blowing(word):
+    """The label sits bottom left. Strength goes bottom right and the padlock top right, so all three can show."""
+    out = gust(canvas(), 1.08, 1, -4)
+    wide = sum(LETTERS[c][0] for c in word) + 10.5 * (len(word) - 1)
+    written(out, word, 8 + wide * .475, 107, .95, 7.5)
     return out
 
 
@@ -124,25 +135,25 @@ def calm():
     return out
 
 
-def small_sun(out, x, y, r=10):
+def small_sun(out, x, y, r=11):
     rays = [[(x + math.cos(a) * d, y + math.sin(a) * d) for d in (r + 4, r + 9)] for a in (math.pi * i / 4 for i in range(8))]
     lines(out, 3.5, *((ray, AMBER) for ray in rays))
     shapes(out, (circle(r, x, y), AMBER))
 
 
-def small_flake(out, x, y, r=17):
+def small_flake(out, x, y, r=19):
     arms = [[(x - math.cos(a) * r, y - math.sin(a) * r), (x + math.cos(a) * r, y + math.sin(a) * r)] for a in (math.pi * i / 3 + math.pi / 2 for i in range(3))]
     lines(out, 5, *((arm, ICE) for arm in arms))
 
 
 def season(mark):
-    out = gust(canvas(), .95, -5, 9)
-    mark(out, 87, 38)
+    out = gust(canvas(), 1.08, 1, -4)
+    mark(out, 97, 98)
     return out
 
 
-WIND = {name: (lambda i=i: blowing(i)) for i, name in enumerate(('N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'))}
-WIND |= dict(calm=calm, breeze=lambda: gust(canvas(), 1.12, 0, -1), summer_wind=lambda: season(small_sun), winter_wind=lambda: season(small_flake))
+WIND = {name: (lambda name=name: blowing(name)) for name in ('N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW')}
+WIND |= dict(calm=calm, breeze=lambda: gust(canvas(), 1.12, 1, 2), summer_wind=lambda: season(small_sun), winter_wind=lambda: season(small_flake))
 
 
 # Corner marks: chunky, muted block arrows bottom right, after Biotech's, and the padlock top right so both can show.
@@ -216,7 +227,10 @@ def preview(icons, marks):
         page.paste(mark.resize((112, 112), Image.LANCZOS), (518 + i * 120, 198), mark.resize((112, 112), Image.LANCZOS))
     strip([icons[n] for n in names], 56, 14, 350, '56 px')
     strip([icons[n] for n in names], 40, 14, 450, '40 px')
-    strip([marked('W', 'less_good'), icons['W'], marked('W', 'more_bad'), marked('W', 'extreme_bad'), icons['calm']], 56, 14, 540, 'Light, moderate, strong, very strong, calm at 56 px')
+    held = Image.alpha_composite(marked('NW', 'extreme_bad'), marks['locked'])
+    states = [marked('SW', 'less_good'), icons['SW'], marked('SW', 'more_bad'), marked('SW', 'extreme_bad'), held, icons['calm']]
+    strip(states, 56, 14, 540, 'Light, moderate, strong, very strong, very strong and forced, calm')
+    strip(states, 40, 440, 540)
     return page
 
 
@@ -248,24 +262,6 @@ def marks_preview(icons, marks):
     return page
 
 
-def letters_preview():
-    page = Image.new('RGB', (1000, 540), (104, 98, 82))
-    draw, font, base = ImageDraw.Draw(page), ImageFont.load_default(16), wind()
-    for row, (label, make) in enumerate((('A · Letters, wedge where the wind comes from', lettered), ('B · Arrow with a label', labelled))):
-        icons = [small(Image.alpha_composite(base, make(word, i))) for i, word in enumerate(('N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'))]
-        icons += [Image.alpha_composite(icons[i], small(MARKS[m]())) for i, m in ((3, 'more_bad'), (5, 'extreme_bad'), (7, 'less_good'))]
-        y = 8 + row * 266
-        draw.text((14, y), label, font=font, fill='white')
-        for px, top, some in ((112, y + 24, icons[:8]), (56, y + 158, icons), (40, y + 182, icons)):
-            left = 14 if px != 40 else 734
-            some = some if px != 40 else icons[:5]
-            draw.rectangle((left, top, left + 7 + len(some) * (px + 8), top + px + 15), fill=BACK, outline=RIM)
-            for i, image in enumerate(some):
-                art = image.resize((px, px), Image.LANCZOS)
-                page.paste(art, (left + 8 + i * (px + 8), top + 8), art)
-    return page
-
-
 if __name__ == '__main__':
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
@@ -273,5 +269,4 @@ if __name__ == '__main__':
     for name, image in {**icons, **{f'mark-{k}': v for k, v in marks.items()}}.items():
         image.save(out / f'{name}.png')
     preview(icons, marks).save(out / 'preview.png')
-    letters_preview().save(out / 'preview-letters.png')
     marks_preview(icons, marks).save(out / 'preview-marks.png')
