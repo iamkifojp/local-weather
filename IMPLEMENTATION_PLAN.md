@@ -2805,4 +2805,4 @@ For the final version. The trial build stays as it is for T3.
 **5C-2a complete / 5C-2b next / 30 December 2026 / Codex**
 - Reviewed `5d5703c^..98ac1f8`. No open earlier gates or PRs. Owner deferred 5C-1 to extratropical cyclones and narrowed 5C-3 to trigger verification. [Approved plan and evidence](docs/atmosphere/5c-typhoons.md).
 - Climate and game weather now resolve a passing eye between hours. The Sky HUD warns of returning winds. Release runtime and steps built cleanly and `typhoon-passage` passed. Live check in 5C-5.
-- Next (Claude Code, fresh session) review the diff from `98ac1f8` and check the gate before 5C-2b. Discuss the proposed edge weighting for wind damage. Local main, unpushed.
+- Next (Claude Code, fresh session) review the diff from `98ac1f8` and check the gate before 5C-2b. Keep the owner-approved damage pattern fixed for the entire typhoon, including after breaches. Edge weighting remains proposed. Local main, unpushed.

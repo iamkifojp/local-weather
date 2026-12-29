@@ -34,9 +34,13 @@ Use local wind speed and direction to damage exposed walls, doors, outdoor equip
 
 Spread work over ticks only during damaging winds. Start with 25 scattered cells per tick on a 250 × 250 map, one pass per game hour. Bound destruction work and use existing hit points without new per-plant save data. Exit when reversed winds change exposed faces and the settings govern damage independently.
 
-### Proposed wall targeting · for owner review
+### Fixed damage pattern · owner decision
 
-The owner suggested concentrating damage on exposed edges. For a straight windward wall, give the two ends and projecting corners priority. Use the two neighbouring wall cells along its face to identify these points, after checking upwind shelter. Use a repeatable scattered selection for other exposed cells, keyed by storm, tile, cell and gust interval. Leave most untouched in each gust. Reassess after a breach or reversal. Count a corner or multi-cell object only once per gust. Do not transfer the whole wall's damage to its ends, which would make long walls fail faster just for being long. No persistent exposure map.
+Select susceptible cells once per typhoon and colony. Derive the same selection on demand from the storm ID, world tile and map cell coordinates. Keep it through gusts, the eye, wind reversal, year boundaries and reloads. A new typhoon gets a new pattern. No saved grid is needed.
+
+Recheck shelter as the wind turns or a wall breaks. A breach can expose an interior object, but only a selected cell can take direct wind damage. A newly exposed wall end outside the pattern stays exempt. Repeated hits concentrate on the same susceptible locations.
+
+**Proposed edge weighting.** Among selected cells, favour exposed corners and wall ends. Count each object once per gust. Avoid concentrating a whole wall's damage budget on its ends, which would penalize longer walls.
 
 ## 5C-3 · Antigravity · Flood trigger
 
@@ -59,4 +63,4 @@ At most two per tile per typhoon, outside the eye. Resolve once per passage, inc
 
 ## 5C-5 · Antigravity · One combined windowed check
 
-Show a direct passage and wind reversal, exposed and sheltered structures and vegetation, roof rules, disabled damage, flooding and both tornado paths at least once. Use controlled triggers for rare outcomes. Measure tick cost during the same run. No separate performance study, statistical survey or full suite. Record evidence and review with the owner before 5D.
+Show a direct passage and wind reversal, the same susceptible cells before and after a breach, exposed and sheltered structures and vegetation, roof rules, disabled damage, flooding and both tornado paths at least once. Use controlled triggers for rare outcomes. Measure tick cost during the same run. No separate performance study, statistical survey or full suite. Record evidence and review with the owner before 5D.
