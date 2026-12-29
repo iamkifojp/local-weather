@@ -59,6 +59,8 @@
   <LocalWeather_SkyHead_Dust>Blowing dust</LocalWeather_SkyHead_Dust>
   <LocalWeather_SkyHead_DryLightning>Dry lightning</LocalWeather_SkyHead_DryLightning>
   <LocalWeather_SkyHead_Held>Rain is being held back</LocalWeather_SkyHead_Held>
+  <LocalWeather_SkyHead_HeldSnow>Snow is being held back</LocalWeather_SkyHead_HeldSnow>
+  <LocalWeather_SkyHead_HeldDry>A dry storm is being held back</LocalWeather_SkyHead_HeldDry>
   <LocalWeather_SkyHead_Yielding>Game weather active</LocalWeather_SkyHead_Yielding>
 
   <!-- What to watch -->
@@ -106,7 +108,6 @@
   <LocalWeather_SkyWindFrom>{0} from the {1}</LocalWeather_SkyWindFrom>
   <LocalWeather_SkyWindShift>Wind shifted</LocalWeather_SkyWindShift>
   <LocalWeather_SkyAbove>Above: {0}</LocalWeather_SkyAbove>
-  <LocalWeather_SkyAboveFrom>Above: {0} moving from the {1}</LocalWeather_SkyAboveFrom>
 
   <!-- Override reasons -->
   <LocalWeather_SkyReason_ExternalWeatherMod>Controlled by another weather mod</LocalWeather_SkyReason_ExternalWeatherMod>

@@ -34,9 +34,9 @@
 
 | File | What it provides |
 |---|---|
-| [src/Climate/SkyReadout.cs](../../src/Climate/SkyReadout.cs) | Zero-allocation pure state evaluator (`SkyReadout.Evaluate(in WeatherMoment, in StormLook, SkyControl, SkyControlReason, SkyCloudStyle, float mapRainRate = 0f, float mapSnowRate = 0f)`) backed by shared `CloudTypes` and `StormLooks`. Exposes `LeadingCloud`, `UpperCloud` (hidden at night), `CloudNameKey`, `UpperCloudNameKey`, `HeadlineKey`, `WatchKey`, `ChangeKey`, `WindStrengthKey`, `WindOctant` (`-1` calm), `WindShifted` (day and night), `UpperOctant`, `Badge` (`None`/`Held`/`Yielding`), `OverrideReasonKey`, `Precip` (including `TaperingRain`/`TaperingSnow` when `mapRainRate`/`mapSnowRate > 0.05f`), `IsNight`, and `Sunshower`. |
+| [src/Climate/SkyReadout.cs](../../src/Climate/SkyReadout.cs) | Zero-allocation pure state evaluator (`SkyReadout.Evaluate(in WeatherMoment, in StormLook, SkyControl, SkyControlReason, SkyCloudStyle, float mapRainRate = 0f, float mapSnowRate = 0f)`) backed by shared `CloudTypes` and `StormLooks`. Exposes `LeadingCloud`, `UpperCloud` (hidden at night), `CloudNameKey`, `UpperCloudNameKey`, `HeadlineKey`, `WatchKey`, `ChangeKey`, `WindStrengthKey`, `WindOctant` (`-1` calm), `WindShifted` (day and night), `Badge` (`None`/`Held`/`Yielding`), `OverrideReasonKey`, `Precip` (from the resolved `StormLook.Weather`, never the planned `WeatherMoment.Falling`; `TaperingRain`/`TaperingSnow` when `mapRainRate`/`mapSnowRate > 0.05f`, also under `Held`), `IsNight`, and `Sunshower`. |
 | [src/Settings/LocalWeatherSettings.cs](../../src/Settings/LocalWeatherSettings.cs) | `SkyHudX`, `SkyHudY` (defaults `float.NaN` = docked top-right), `HasCustomSkyHudPosition`, and `ResetSkyHudPosition()`, persisted via `ExposeData()` as optional strings (`skyHudX`, `skyHudY`) and cleared in `ResetDisplay()` and `ResetAll()`. |
-| [Mod/Languages/English/Keyed/SkyHud.xml](../../Mod/Languages/English/Keyed/SkyHud.xml) | All 101 English translation keys referenced by `SkyReadout.cs`, plus `LocalWeather_SkyHudHint` (`Drag to move · Right-click to reset`). Validated with `0` duplicates and `0` missing keys. |
+| [Mod/Languages/English/Keyed/SkyHud.xml](../../Mod/Languages/English/Keyed/SkyHud.xml) | All 103 English translation keys referenced by `SkyReadout.cs`, plus `LocalWeather_SkyHudHint` (`Drag to move · Right-click to reset`). Validated with `0` duplicates and `0` missing keys. |
 | [tests/Climate.Tests/SkyReadoutChecks.cs](../../tests/Climate.Tests/SkyReadoutChecks.cs) | Pure checks for all 10 official/everyday cloud names, day/night rules, `TaperingRain`/`TaperingSnow`, `HeavySnowMm = 3f`, storm looks, `Held`/`Yielding`, calm/wrap wind, and zero heap allocations across 10,000 calls. |
 
 ### Everyday cloud names (approved)
@@ -80,4 +80,16 @@
 - Release builds of `LocalWeather`, `LocalWeather.Climate.Tests`, and `LocalWeather.Steps`: **`0` warnings, `0` errors**.
 - `Climate.Tests`: **`13,820 passed, 0 failed`** (includes `SkyReadoutChecks` and zero-allocation check).
 - English XML parity check: **`473` unique keys, `101/101` `SkyReadout` references resolved, `0` missing**.
+- The counts above are from the original handoff. `SkyReadoutChecks` throws on failure and adds nothing to the passed count.
 - No game launch in 5A-1 (visual HUD check happens in 5A-3 after Claude Code builds 5A-2).
+
+## 5A-1 review fixes · 29 December 2026 · Claude Code
+
+Approved by the owner before 5A-2.
+
+- **Rain or snow:** read from the resolved `look.Weather`, so the HUD follows the colony's own temperature and the gentler snow of its first eight days. Always pass the look from `LiveStorms.At`.
+- **Held:** rain or snow already falling shows as tapering until it has faded on the map. New headlines for held snow and held dry storms.
+- **Upper cloud:** removed `UpperOctant` and `LocalWeather_SkyAboveFrom`. They used the surface wind, and the live weather keeps no upper wind direction. Use `LocalWeather_SkyAbove` for the name alone.
+- **Checked:** Release build of `LocalWeather` (`0` warnings/errors), `Climate.Tests -- sky-readout` passed, `474` unique English keys with `103/103` references resolved. Not run: full `Climate.Tests`, the Steps build, any game launch.
+- **For 5A-2:** `Yielding` returns a clear sky and no precipitation, so read the map's current weather there. Compass names already exist as `LocalWeather_WindDirection0`–`7`.
+- **Open for the owner, not blocking:** the HUD's wind words change at 0.7 / 2.5 / 5 / 10 m/s and the Weather tab's at 0.5 / 3 / 6 / 10. A new colony can read "Thunderstorm" while lightning is suppressed.

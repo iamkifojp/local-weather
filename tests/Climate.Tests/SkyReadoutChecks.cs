@@ -45,10 +45,10 @@ internal static class SkyReadoutChecks
 
         WeatherMoment dayWithBoth = Moment(sign: "puffs", low: 0.4f, heaped: 1f, high: 0.4f, sun: 0.5f, windFrom: 90f);
         var rBoth = SkyReadout.Evaluate(dayWithBoth, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
-        Assert(rBoth.LeadingCloud == CloudType.Cumulus && rBoth.UpperCloud == CloudType.Cirrostratus && rBoth.UpperOctant == 2, "day upper cloud");
+        Assert(rBoth.LeadingCloud == CloudType.Cumulus && rBoth.UpperCloud == CloudType.Cirrostratus, "day upper cloud");
 
         var rNight = SkyReadout.Evaluate(dayWithBoth with { Sun = -0.1f, Sign = "wind_turn" }, StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);
-        Assert(rNight.UpperCloud == CloudType.Clear && rNight.UpperOctant == -1 && rNight.IsNight, "night hides upper");
+        Assert(rNight.UpperCloud == CloudType.Clear && rNight.IsNight, "night hides upper");
         Assert(rNight.HeadlineKey == "LocalWeather_SkyHead_WindTurnNight" && rNight.WindShifted, "night keeps wind turn");
 
         // 3. Tapering sync (T3 rain-end lag fix).
@@ -79,6 +79,23 @@ internal static class SkyReadoutChecks
         Assert(held.Badge == SkyBadge.Held && held.Precip == SkyPrecipVisual.None && held.OverrideReasonKey == "LocalWeather_SkyReason_Drought", "held drought");
         var yielding = SkyReadout.Evaluate(Moment(FallingKind.Snow, "rain", 5f, low: 0.9f), StormLook.None(StormWeather.SnowHard), SkyControl.Yielding, SkyControlReason.ForcedWeather, SkyCloudStyle.Official);
         Assert(yielding.Badge == SkyBadge.Yielding && yielding.LeadingCloud == CloudType.Clear && yielding.Precip == SkyPrecipVisual.None && yielding.OverrideReasonKey == "LocalWeather_SkyReason_ForcedWeather", "yielding forced");
+
+        // What was falling when a ban began still shows until it has faded on the map.
+        WeatherMoment shower = Moment(FallingKind.Rain, "rain", 5f, low: 0.9f);
+        var banned = SkyReadout.Evaluate(shower, StormLook.None(StormWeather.Rain), SkyControl.Held, SkyControlReason.RainBan, SkyCloudStyle.Official, mapRainRate: 0.8f);
+        Assert(banned.Badge == SkyBadge.Held && banned.Precip == SkyPrecipVisual.TaperingRain && banned.HeadlineKey == "LocalWeather_SkyHead_TaperingRain", "held while rain fades");
+        Assert(held.HeadlineKey == "LocalWeather_SkyHead_Held", "held rain headline");
+
+        // The colony's own temperature and age decide what falls, through the same steps the game uses.
+        static SkyReadout Live(in WeatherMoment m, float celsius, bool early, SkyControl control = SkyControl.Controlled) =>
+            SkyReadout.Evaluate(m, StormLooks.Of(m, WeatherTransitions.ResolveFalling(m.Falling, celsius), StormPlace.Usual, celsius, early, true),
+                control, control == SkyControl.Held ? SkyControlReason.ConditionVeto : SkyControlReason.None, SkyCloudStyle.Official);
+        WeatherMoment snowfall = Moment(FallingKind.Snow, "rain", 4f, low: 0.9f, cover: 0.95f);
+        Assert(Live(shower, -3f, false).HeadlineKey == "LocalWeather_SkyHead_HeavySnow", "planned rain in a freezing colony");
+        Assert(Live(snowfall, 4f, false) is { Precip: SkyPrecipVisual.NormalRain, HeadlineKey: "LocalWeather_SkyHead_SteadyRain" }, "planned snow in a mild colony");
+        Assert(Live(snowfall, -5f, true).Precip == SkyPrecipVisual.LightSnow, "a new colony's heavy snow is gentle");
+        Assert(Live(snowfall, -5f, false, SkyControl.Held).HeadlineKey == "LocalWeather_SkyHead_HeldSnow", "held snow headline");
+        Assert(SkyReadout.Evaluate(Moment(localMs: 12f), new(StormType.Dust, StormWeather.Sandstorm, 0.8f, 0.9f), SkyControl.Held, SkyControlReason.ConditionVeto, SkyCloudStyle.Official).HeadlineKey == "LocalWeather_SkyHead_HeldDry", "held dry headline");
 
         // 6. Calm wind and octant wrap.
         var calm = SkyReadout.Evaluate(Moment(localMs: 0.3f, localFrom: float.NaN), StormLook.None(StormWeather.Clear), SkyControl.Controlled, SkyControlReason.None, SkyCloudStyle.Official);

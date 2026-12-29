@@ -52,7 +52,6 @@ internal readonly record struct SkyReadout(
     string WindStrengthKey,
     int WindOctant,
     bool WindShifted,
-    int UpperOctant,
     SkyBadge Badge,
     string OverrideReasonKey,
     SkyPrecipVisual Precip,
@@ -91,7 +90,6 @@ internal readonly record struct SkyReadout(
                 windStrength,
                 windOctant,
                 windShifted,
-                -1,
                 SkyBadge.Yielding,
                 ReasonKey(reason),
                 SkyPrecipVisual.None,
@@ -101,7 +99,11 @@ internal readonly record struct SkyReadout(
 
         CloudType leading = CloudTypes.Leading(m);
         CloudType upper = PickUpper(m, leading, night);
-        int upperOctant = upper == CloudType.Clear ? -1 : Octant(m.WindFrom);
+        // The colony's own temperature and age decide what really falls, so read the resolved stage, never m.Falling.
+        bool snowing = look.Weather is StormWeather.SnowGentle or StormWeather.SnowHard;
+        bool raining = look.Weather is StormWeather.Rain or StormWeather.RainyThunderstorm;
+        SkyPrecipVisual fading = mapSnowRate > TaperRateThreshold ? SkyPrecipVisual.TaperingSnow
+            : mapRainRate > TaperRateThreshold ? SkyPrecipVisual.TaperingRain : SkyPrecipVisual.None;
 
         if (control == SkyControl.Held)
         {
@@ -111,16 +113,23 @@ internal readonly record struct SkyReadout(
                 style,
                 CloudKey(leading, style),
                 CloudKey(upper, style),
-                "LocalWeather_SkyHead_Held",
+                // What was already falling fades out before the sky is truly held.
+                fading switch
+                {
+                    SkyPrecipVisual.TaperingSnow => "LocalWeather_SkyHead_TaperingSnow",
+                    SkyPrecipVisual.TaperingRain => "LocalWeather_SkyHead_TaperingRain",
+                    _ when snowing => "LocalWeather_SkyHead_HeldSnow",
+                    _ when raining => "LocalWeather_SkyHead_Held",
+                    _ => "LocalWeather_SkyHead_HeldDry",
+                },
                 "LocalWeather_SkyWatch_Held",
                 "LocalWeather_SkyChange_Held",
                 windStrength,
                 windOctant,
                 windShifted,
-                upperOctant,
                 SkyBadge.Held,
                 ReasonKey(reason),
-                SkyPrecipVisual.None,
+                fading,
                 night,
                 false);
         }
@@ -129,16 +138,16 @@ internal readonly record struct SkyReadout(
         SkyPrecipVisual precip = SkyPrecipVisual.None;
         bool sunshower = false;
 
-        if (m.Falling == FallingKind.Snow)
+        if (snowing)
         {
-            precip = m.Mm >= WeatherTransitions.HeavySnowMm ? SkyPrecipVisual.HeavySnow : SkyPrecipVisual.LightSnow;
+            precip = look.Weather == StormWeather.SnowHard ? SkyPrecipVisual.HeavySnow : SkyPrecipVisual.LightSnow;
             headline = look.Type == StormType.InlandSnow
                 ? "LocalWeather_SkyHead_Whiteout"
                 : precip == SkyPrecipVisual.HeavySnow ? "LocalWeather_SkyHead_HeavySnow" : "LocalWeather_SkyHead_LightSnow";
             watch = "LocalWeather_SkyWatch_Rain";
             change = "LocalWeather_SkyChange_Rain";
         }
-        else if (m.Falling == FallingKind.Rain)
+        else if (raining)
         {
             precip = m.Mm < StormLooks.LightRainMm
                 ? SkyPrecipVisual.LightRain
@@ -159,16 +168,16 @@ internal readonly record struct SkyReadout(
             watch = "LocalWeather_SkyWatch_Rain";
             change = "LocalWeather_SkyChange_Rain";
         }
-        else if (mapSnowRate > TaperRateThreshold)
+        else if (fading == SkyPrecipVisual.TaperingSnow)
         {
-            precip = SkyPrecipVisual.TaperingSnow;
+            precip = fading;
             headline = "LocalWeather_SkyHead_TaperingSnow";
             watch = "LocalWeather_SkyWatch_Clearing";
             change = "LocalWeather_SkyChange_Clearing";
         }
-        else if (mapRainRate > TaperRateThreshold)
+        else if (fading == SkyPrecipVisual.TaperingRain)
         {
-            precip = SkyPrecipVisual.TaperingRain;
+            precip = fading;
             headline = "LocalWeather_SkyHead_TaperingRain";
             watch = "LocalWeather_SkyWatch_Clearing";
             change = "LocalWeather_SkyChange_Clearing";
@@ -202,7 +211,6 @@ internal readonly record struct SkyReadout(
             windStrength,
             windOctant,
             windShifted,
-            upperOctant,
             SkyBadge.None,
             "",
             precip,

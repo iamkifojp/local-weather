@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 29 December 2026 · Fixed three 5A-1 Sky HUD readout bugs ([details](docs/atmosphere/5a-hud.md#5a-1-review-fixes--29-december-2026--claude-code)): rain or snow now follows the colony's own temperature and early snow protection, precipitation keeps tapering when a ban begins, and upper cloud no longer claims a direction. Verified: Release build (`0` warnings/errors) and `Climate.Tests -- sky-readout`.
+
 - 29 December 2026 · Added [5A-1 pure Sky HUD readout and persisted position](docs/atmosphere/5a-hud.md): `SkyReadout` (zero-allocation cloud/weather/wind/override state using shared `CloudTypes` and `StormLooks`, tapering rain/snow sync, official NOAA and plain everyday cloud names including `Altocumulus = Mackerel sky` and `Cirrocumulus = Rippled high clouds`), `LocalWeatherSettings` `skyHudX`/`skyHudY` persistence, `SkyHud.xml` English keys, and `SkyReadoutChecks`. Verified: Release builds (`0` warnings/errors), `Climate.Tests` (`13,820 passed, 0 failed`), English XML parity (`101/101` keys resolved). Ready for Claude Code on 5A-2 HUD graphics/textures.
 
 - 29 December 2026 · **Gate D passed, Phase 4 closed** ([decision](docs/atmosphere/4f-gameplay.md#gate-d-decision--29-december-2026)). Raised `WeatherTransitions.HeavySnowMm` from `2.0` to `3.0 mm/h` (and aligned `StormLooks` whiteout intensity range) after a 6-city ERA5-adjusted 1.2 vs 2010–2019 ERA5 snow comparison; kept storm dimming and lightning rules as-is. Revisit `HeavySnowMm` and `WhiteoutMs` in 6C with wind calibration. Verified: Release builds of `LocalWeather` and `LocalWeather.Climate.Tests` (`0` warnings/errors) and `Climate.Tests` (`13,820 passed, 0 failed`).

@@ -18,6 +18,13 @@ if (args is ["turbine"])
     return 0;
 }
 
+if (args is ["sky-readout"])
+{
+    SkyReadoutChecks.Check();
+    Console.WriteLine("Sky readout checks passed.");
+    return 0;
+}
+
 if (args is ["report"])
 {
     Report();
