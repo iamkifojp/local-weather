@@ -208,4 +208,46 @@ public static class SkyHudSteps
         await Shoot(ctx, "off");
         ctx.Assert(!AtmospherePatches.Installed && Mathf.Approximately(HelperTop, 8f), $"Something is left. The Learning Helper starts at {HelperTop}.");
     }
+
+    [Then("the sky panel is smaller on a Steam Deck screen", TimeoutSeconds = 90)]
+    public static async Task Deck(PickleContext ctx)
+    {
+        LocalWeatherSettings settings = LocalWeatherMod.Settings;
+        settings.ResetSkyHudPosition();
+        settings.SkyHudSize = float.NaN;
+        CameraJumper.TryHideWorld();
+        Find.PlaySettings.showLearningHelper = true;
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+        Pass(5);
+        ctx.Assert(LiveSkyHud.Size == 1f, $"The panel starts at {LiveSkyHud.Size} on a {UI.screenHeight} screen.");
+        int wide = Screen.width, high = Screen.height;
+        float dense = (float)wide / UI.screenWidth;
+        try
+        {
+            Screen.SetResolution(Mathf.RoundToInt(1280 * dense), Mathf.RoundToInt(800 * dense), false);
+            await ctx.WaitUntil(() => UI.screenWidth == 1280 && UI.screenHeight == 800, 15f);
+            await Wait(ctx, 1f);
+            ctx.Assert(LiveSkyHud.Size == .7f, $"The panel is at {LiveSkyHud.Size} on a Steam Deck screen.");
+            await Shoot(ctx, "deck-automatic");
+            ctx.Assert(HelperTop < 70f, $"The Learning Helper starts at {HelperTop}.");
+            foreach (float size in new[] { .6f, 1f })
+            {
+                settings.SkyHudSize = size;
+                await ctx.WaitFrames(5);
+                await Shoot(ctx, "deck-" + Mathf.RoundToInt(size * 100f));
+            }
+            settings.SkyHudSize = float.NaN;
+            Find.WindowStack.Add(new Dialog_ModSettings(LoadedModManager.GetMod<LocalWeatherMod>()));
+            await Wait(ctx, 1f);
+            await Shoot(ctx, "deck-settings");
+            Find.WindowStack.TryRemove(typeof(Dialog_ModSettings));
+            ctx.Assert(!float.IsFinite(settings.SkyHudSize), "Opening the settings fixed the automatic size.");
+        }
+        finally
+        {
+            settings.SkyHudSize = float.NaN;
+            Screen.SetResolution(wide, high, false);
+        }
+        await ctx.WaitFrames(10);
+    }
 }

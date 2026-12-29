@@ -126,4 +126,6 @@
 
   <!-- Controls -->
   <LocalWeather_SkyHudHint>Drag to move · Right-click to reset</LocalWeather_SkyHudHint>
+  <LocalWeather_SkyHudSize>Sky panel size: {0}</LocalWeather_SkyHudSize>
+  <LocalWeather_SkyHudSizeTip>The size of the weather panel on the colony map. It starts smaller on small screens such as the Steam Deck. Reset display settings to go back to the automatic size.</LocalWeather_SkyHudSizeTip>
 </LanguageData>

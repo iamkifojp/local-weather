@@ -16,8 +16,17 @@ namespace PlanetsmithLocalWeather;
 /// </summary>
 internal static class LiveSkyHud
 {
-    private const float Icon = 56f, Gap = 8f, Margin = 8f;
-    internal const float Width = 3f * Icon + 4f * Gap, Height = Icon + 2f * Gap;
+    private const float Margin = 8f, SmallScreen = 800f, SmallSize = .7f;
+
+    /// <summary>The player's size, or a smaller one by default when the screen is no taller than a Steam Deck's.</summary>
+    internal static float Size => LocalWeatherMod.Settings is { SkyHudSize: var size } && float.IsFinite(size) ? size
+        : Verse.UI.screenHeight <= SmallScreen ? SmallSize : 1f;
+
+    // Whole pixels, so icons and borders stay sharp.
+    private static float Icon => Mathf.Round(56f * Size);
+    private static float Gap => Mathf.Round(8f * Size);
+    private static float Width => 3f * Icon + 4f * Gap;
+    private static float Height => Icon + 2f * Gap;
     private const int TipId = 0x4C575A10;
 
     // Seconds of real time, so changes also show while the game is paused.
@@ -67,7 +76,7 @@ internal static class LiveSkyHud
             alpha *= warning ? .7f - .3f * Mathf.Cos(4f * Mathf.PI * age / PulseSeconds) : .6f;
             GUI.color = (warning ? warningGlow : newGlow) with { a = alpha };
             // The glow pictures reach a quarter of an icon past each edge.
-            GUI.DrawTexture(Swell(rect).ExpandedBy(rect.width / 4f + (warning ? 3f : 0f)), WeatherIcons.Get(SkyIcons.Glow(shown.Back)));
+            GUI.DrawTexture(Swell(rect).ExpandedBy(rect.width / 4f + (warning ? rect.width / 20f : 0f)), WeatherIcons.Get(SkyIcons.Glow(shown.Back)));
             GUI.color = Color.white;
         }
 
@@ -86,7 +95,7 @@ internal static class LiveSkyHud
         }
 
         private Rect Swell(Rect rect) => (Now - warned) / PulseSeconds is >= 0f and < 1f and var pulse
-            ? rect.ExpandedBy(5f * Mathf.Abs(Mathf.Sin(2f * Mathf.PI * pulse))) : rect;
+            ? rect.ExpandedBy(rect.width / 11f * Mathf.Abs(Mathf.Sin(2f * Mathf.PI * pulse))) : rect;
 
         private static void Paint(Rect rect, in Face face, float alpha)
         {
@@ -192,7 +201,7 @@ internal static class LiveSkyHud
             GUI.color = Color.white;
             if (access.Kind == WeatherAccessKind.Locked)
             {
-                GUI.DrawTexture(new Rect(panel.center.x - 22f, panel.center.y - 24f, 44f, 48f), WeatherIcons.Get("padlock"));
+                GUI.DrawTexture(new Rect(panel.center.x - 22f * Size, panel.center.y - 24f * Size, 44f * Size, 48f * Size), WeatherIcons.Get("padlock"));
                 if (Hovered(panel))
                     TooltipHandler.TipRegion(panel, new TipSignal(WeatherInformation.Reason(access), TipId));
                 return;

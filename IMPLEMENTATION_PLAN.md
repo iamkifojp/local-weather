@@ -2770,4 +2770,5 @@ For the final version. The trial build stays as it is for T3.
 - Owner locked every icon family. Built `SkyIcons`, `WeatherIcons` and `LiveSkyHud`, moved the Learning Helper below the HUD, and switched the Weather tab to the shared `Icons/` folder ([results](docs/atmosphere/5a-hud.md#5a-2-results--30-december-2026--claude-code)).
 - Added a crossfade and warning pulse at the owner's request. The HUD now waits for the game's own label before showing rain or snow.
 - Release builds clean, `sky-readout` passed, `sky-hud.feature` 1/1 windowed. Full suite not run.
+- Owner approved the result after larger Weather tab icons, HUD glows and a HUD size slider with a smaller Steam Deck default were added.
 - **Next (5A-3 · Antigravity):** review this diff, then check the untested items listed in the results. Japanese and Chinese text stays in 6B. Local `main`, unpushed.

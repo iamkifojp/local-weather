@@ -59,6 +59,9 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal float SkyHudX = float.NaN;
     internal float SkyHudY = float.NaN;
     internal bool HasCustomSkyHudPosition => float.IsFinite(SkyHudX) && float.IsFinite(SkyHudY);
+    internal const float SkyHudSmallest = .6f, SkyHudLargest = 1.5f;
+    // Unset (NaN) lets the HUD choose: smaller on small screens such as the Steam Deck.
+    internal float SkyHudSize = float.NaN;
     internal void ResetSkyHudPosition() => (SkyHudX, SkyHudY) = (float.NaN, float.NaN);
 
     /// <summary>
@@ -132,6 +135,9 @@ internal sealed class LocalWeatherSettings : ModSettings
         TurbineSpeed = TurbineSetting("turbineSpeed", TurbineSpeed, TurbineMode.Vanilla);
         SkyHudX = OptionalCoordinate(SkyHudX, "skyHudX");
         SkyHudY = OptionalCoordinate(SkyHudY, "skyHudY");
+        SkyHudSize = OptionalCoordinate(SkyHudSize, "skyHudSize");
+        if (float.IsFinite(SkyHudSize))
+            SkyHudSize = Math.Clamp(SkyHudSize, SkyHudSmallest, SkyHudLargest);
 
         static TurbineMode TurbineSetting(string key, TurbineMode value, TurbineMode fallback)
         {
@@ -220,6 +226,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         SeasonNotices = true;
         Diagnostics = false;
         ResetSkyHudPosition();
+        SkyHudSize = float.NaN;
     }
 
     /// <summary>Storms, floods and temperature extremes back on. The preset stays as it is.</summary>
@@ -237,6 +244,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         SeasonNotices = true;
         Diagnostics = false;
         ResetSkyHudPosition();
+        SkyHudSize = float.NaN;
     }
 
     internal void MarkCustom() => preset = WeatherPreset.Custom;

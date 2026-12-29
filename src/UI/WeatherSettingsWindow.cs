@@ -49,6 +49,18 @@ internal sealed class WeatherSettingsWindow
         {
             settings.TurbineSpeed = TurbineSlider("LocalWeather_TurbineSpeed", settings.TurbineSpeed);
             settings.TurbineDirection = TurbineSlider("LocalWeather_TurbineDirection", settings.TurbineDirection);
+            if (settings.ShowWeatherPreview)
+            {
+                float size = LiveSkyHud.Size;
+                listing.Label("LocalWeather_SkyHudSize".Translate(size.ToString("P0")));
+                Rect row = listing.GetRect(30f);
+                float chosen = Widgets.HorizontalSlider(row, size, LocalWeatherSettings.SkyHudSmallest, LocalWeatherSettings.SkyHudLargest, middleAlignment: true,
+                    leftAlignedLabel: LocalWeatherSettings.SkyHudSmallest.ToString("P0"), rightAlignedLabel: LocalWeatherSettings.SkyHudLargest.ToString("P0"), roundTo: .05f);
+                TooltipHandler.TipRegion(row, "LocalWeather_SkyHudSizeTip".Translate());
+                // Left alone, the size stays automatic.
+                if (Math.Abs(chosen - size) > .01f)
+                    settings.SkyHudSize = chosen;
+            }
         }
         listing.GapLine();
         Toggle("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
