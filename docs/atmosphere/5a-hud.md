@@ -7,6 +7,15 @@
 - **Default position:** **Top-right corner** (avoiding left resource list, top-center colonist bar, bottom-center Architect/gizmos, and bottom-right modded toggles/clock/alerts). When docked in the top-right corner, **shift RimWorld's Learning Helper directly below our Sky HUD**; when dragged away or when 1.2 is off, Learning Helper stays at its vanilla position (`y = 8f`).
 - **Persisted position:** Save the dragged HUD position in `LocalWeatherSettings` (`skyHudX`, `skyHudY`). Right-clicking the widget or clicking **Reset Display** restores the default top-right dock.
 - **No text on the widget face:** All headlines, wind descriptions, cloud names, and guidance live in the hover tooltip. Keep the widget compact and styled to match vanilla RimWorld.
+- **3-icon `200 × 72 px` HUD box:** Single row flush with Learning Helper's `200 px` width, containing **three large `56 × 56 px` text-free icons** (`8 px` margins and gaps) for the three things invisible on the map:
+  1. **Clouds** — sky/cloud silhouette + day/dusk/night tint + rain/snow streaks (plus upper cloud layer when present).
+  2. **Current Condition** — priority order: severe weather (`typhoon`, `blizzard`, `storm` / dry lightning, `dust`, `monsoon`) → active RimWorld map conditions (`HeatWave`, `ColdSnap`, `Drought`) → ordinary precipitation (`rain`, `snow`) → settled (`breeze`, `sun`, `moon`).
+  3. **Wind** — `N`–`NW` origin or `Calm`, with `WindShifted` modifier visible day and night.
+- **Biotech-inspired 3-layer icon system (HUD + Weather Tab):**
+  - **Layer 1 (Background shape = family):** Recommend **4 crisp silhouettes** now so icons stay unmistakable at `32–56 px` (like Biotech's 3 gene frames): **Sky/Clouds** (rounded sky-window frame), **Wind** (circular compass disc), **Everyday Conditions** (moisture/thermal/light — soft square/shield), and **Events/Hazards** (diamond or octagon warning badge). Keep **Pressure** (and standalone Light/UV if ever needed) reserved for the future **Weather Tech** add-on rather than squeezing 7 distinct shapes into `56 px`.
+  - **Layer 2 (Foreground glyph):** Bold flat-vector weather/cloud/wind symbol.
+  - **Layer 3 (Colored corner modifier):** Optional small pip/arrow for intensity or state (up/down arrows for light/heavy or strong/gale, turn arrow for `WindShifted`, dry/bolt cue for `Dry Lightning`, lock/pause for `Held`, yield cue for `Yielding`).
+- **Unified icon replacement:** Replace the Weather Tab icons under `Mod/Textures/PlanetsmithLocalWeather/Panel/` using the same 3-layer icon system as `Mod/Textures/PlanetsmithLocalWeather/Hud/` so the mod has one unique, cohesive visual identity (this also eliminates the stray cyan right-edge crop pixels currently in `Panel/SW.png` and `Panel/dust.png`).
 - **Plain everyday cloud names (Neolithic / Medieval):** Use no "mid" label, reserve grey/dark words for rain-foreshadowing/raining clouds, and map **`Altocumulus` → `Mackerel sky`** and **`Cirrocumulus` → `Rippled high clouds`** (confirmed against [clouds-online.com](https://www.clouds-online.com/glossary/altocumulus)). Industrial+ (or `Undefined`) uses the ten official NOAA names.
 - **Field Guide deferred:** Do not build a cloud encyclopedia dialog in 5A. It belongs in the future **Weather Tech** add-on.
 - **Graphics ownership:** **Claude Code** creates all textures, icons, and visual elements in 5A-2.
@@ -37,7 +46,7 @@
 
 ## 5A-2 handoff for Claude Code (fresh session)
 
-1. **Create custom visual assets** under `Mod/Textures/PlanetsmithLocalWeather/Hud/` and build `src/UI/LiveSkyHud.cs` (replacing the dormant T2 trial panel on live 1.2 maps; keep `AtmosphereTrialHud` only for the dev trial or route both cleanly).
+1. **Create the unified Biotech-inspired 3-layer icon set** across both `Mod/Textures/PlanetsmithLocalWeather/Hud/` and `Mod/Textures/PlanetsmithLocalWeather/Panel/` (4-family background silhouettes: Sky/Clouds, Wind, Everyday Conditions, Events/Hazards + bold flat-vector foreground glyph + colored corner modifier pips/arrows; note that `Panel/SW.png` and `Panel/dust.png` currently have stray cyan right-edge crop artifacts and will be superseded by the new unified set). Build `src/UI/LiveSkyHud.cs` as a **`200 × 72 px` single-row panel** with **three large `56 × 56 px` text-free icons** (`8 px` margins and gaps): **Clouds · Current Condition · Wind** (checking active `map.gameConditionManager` conditions for `HeatWave`/`ColdSnap`/`Drought` in Slot 2 alongside `SkyReadout`). Replace the dormant T2 trial panel on live 1.2 maps (keep `AtmosphereTrialHud` only for the dev trial or route both cleanly).
 2. **Match RimWorld's top-right edge:** `LearningReadout.LearningReadoutOnGUI()` in RimWorld 1.7.5041 rev1065 places its window at:
    ```csharp
    windowRect = new Rect((float)UI.screenWidth - 8f - 200f, 8f, 200f, Mathf.Min(a, b));
