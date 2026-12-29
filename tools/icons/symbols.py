@@ -110,7 +110,7 @@ WIND |= dict(calm=calm, breeze=lambda: gust(canvas(), 1.12, 0, -1), summer_wind=
 
 # Corner marks: chunky, muted block arrows bottom right, after Biotech's, and the padlock top right so both can show.
 # Biotech's red and green say bad and good. Weather is neither, so ours are amber for more and blue for less.
-STRONG, EXTREME, LESS, BRASS = (206, 148, 58), (168, 62, 54), (132, 182, 204), (202, 158, 74)
+STRONG, EXTREME, LESS, IRON = (206, 148, 58), (168, 62, 54), (132, 182, 204), (142, 148, 154)
 
 
 def block(colour, up=True):
@@ -123,7 +123,7 @@ def block(colour, up=True):
 def locked():
     out = canvas()
     lines(out, 6, ([(94, 26), (94, 17)] + arc(103, 17, 9, 180, 360, 30) + [(112, 26)], STEEL))
-    shapes(out, ([(86, 24), (120, 24), (120, 47), (86, 47)], BRASS))
+    shapes(out, ([(86, 24), (120, 24), (120, 47), (86, 47)], IRON))
     paint(out, filled(circle(3.6, 103, 33)), BLACK)
     paint(out, filled([(101.2, 33), (104.8, 33), (104.8, 41), (101.2, 41)]), BLACK)
     return out
