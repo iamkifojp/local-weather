@@ -39,7 +39,7 @@ internal static class StormLooks
             case FallingKind.Snow:
                 bool heavy = weather == StormWeather.SnowHard;
                 return heavy && m.LocalMs >= WhiteoutMs
-                    ? new(StormType.InlandSnow, weather, Part(m.Mm, 2f, 6f), .7f + .3f * Part(m.LocalMs, WhiteoutMs, 12f))
+                    ? new(StormType.InlandSnow, weather, Part(m.Mm, WeatherTransitions.HeavySnowMm, 6f), .7f + .3f * Part(m.LocalMs, WhiteoutMs, 12f))
                     : new(StormType.CoastalSnow, weather, Part(m.Mm, 0f, 6f), heavy ? 1f : .35f + .5f * Part(m.Mm, 0f, WeatherTransitions.HeavySnowMm));
             case FallingKind.Rain when m.InTyphoon:
                 float force = Math.Max(Part(m.LocalMs, 5f, 25f), Part(m.Mm, 0f, 20f));

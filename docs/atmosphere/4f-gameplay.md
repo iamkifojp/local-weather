@@ -1,6 +1,6 @@
 # 4F · Wind power and storm effects
 
-**4F-3 complete; review fixes and live turbine verification passed 29 December 2026 by Antigravity. Gate D pending.** The owner approved the start and the shared ±45° placement margin. Can a colony rely on wind and solar power, and what does a storm cost it in fires, growing time and travel?
+**Gate D passed by owner on 29 December 2026.** The owner approved the start, the shared ±45° placement margin, keeping lightning and storm dimming as-is, and raising `HeavySnowMm` to `3.0 mm/h`. Can a colony rely on wind and solar power, and what does a storm cost it in fires, growing time and travel?
 
 ## Entry check
 
@@ -247,3 +247,11 @@ Three scoped defects found before Gate D were fixed:
 - **Localization (`Mod/Languages/*/Keyed/LocalWeather.xml`):** added missing `LocalWeather_WindFrom` in Japanese and Simplified Chinese so the 1.2 Wind tooltip is no longer mixed with English.
 
 **Verification.** Release builds of `LocalWeather`, `LocalWeather.Steps`, and `LocalWeather.Climate.Tests` passed with 0 warnings and 0 errors; `Climate.Tests -- turbine`, `Parity -- wind-preview`, and all 10 translation XML files passed (`LocalWeather_WindFrom` present in all three languages). One windowed Pickle run (`atmosphere-turbines.feature`, `pickle-nsvsjir0`, `1/1 passed`, `0` failed/skipped/flaky, game exit `0`, `14.1 s`, memory watch `107.2 MiB`) confirmed live `CompPowerPlantWind` output on the Beijing twin (`tile 314338`, hour `946`, `3.41 m/s` from `275.7°`) across all five tested pairs within `0.4 W` (`Vanilla/Vanilla` N `2593.1` / E `2593.1` vs `2593.4 W`; `Vanilla/Balanced` N `1347.9` / E `2593.8` vs `1348.2`/`2594.2 W`; `Vanilla/Realistic` N `20.3` / E `2594.5` vs `20.4`/`2594.9 W`; `Balanced/Balanced` N `1020.9` / E `1963.9` vs `1021.0`/`1964.0 W`; `Realistic/Realistic` N `1.2` / E `156.1` vs `1.2`/`156.1 W`), settings `ExposeData` round-trip and legacy `turbinePower` migration, and both screenshots: `.local/atmosphere/4f/verify/turbine-placement.png` (banner centered below colonist bar, no overlap) and `.local/atmosphere/4f/verify/weather-tab-wind.png` (`SW · 1.2 m/s` / `Light winds` in slot 2 beside `1–27C`, `mean=1.20 m/s`, `best=618 W`). Earlier harness-only attempts (`pickle-0ip4t76l` screenshot flush timing; `pickle-cnkn1l5r` absolute wattage gap at random noise floor `0.04`) were fixed in `AtmosphereTurbineSteps.cs` without changing mod code. The temporary `LocalWeatherT1` link was removed after exit.
+
+## Gate D decision · 29 December 2026
+
+**Gate D passed by owner.** Phase 4 is closed and Phase 5 (`5A · Claude Code`) may begin.
+
+- **Storm dimming:** Accepted as designed (`e8145b4`).
+- **Lightning:** Accepted as-is under current 4C/4D rules (unmeasured live fire losses accepted unless playtesting shows unmanageable fires).
+- **Heavy snow cutoff raised from `2.0` to `3.0 mm/h`:** Updated `WeatherTransitions.HeavySnowMm = 3f`, aligned `StormLooks` whiteout intensity range (`Part(m.Mm, WeatherTransitions.HeavySnowMm, 6f)`), and updated `WeatherTransitionsChecks`. Grounded in the offline 6-city comparison (`.local/atmosphere/4f/snow/`: 1.2 on ERA5-adjusted `corrected.bin` over 10 model years vs 2010–2019 hourly Open-Meteo ERA5 across Sapporo, Halifax, Berlin, Harbin, Beijing, New York): `2.0 mm/h` classified `32.9%` of pooled snow hours as `SnowHard` (`9.0%` whiteout at `1.0×` wind, `16.1–18.9%` at `1.5–1.8×`), whereas `3.0 mm/h` yields `22.4%` (`11.9%` Sapporo, `20.2%` Beijing, `2.3%` Berlin, `6.1%` whiteout now / `11.1–12.9%` at `1.5–1.8×`). Tier 0 verification: Release builds of `LocalWeather` and `LocalWeather.Climate.Tests` (`0` warnings/errors) and `Climate.Tests` (`13,820 passed, 0 failed`). No game launch. Revisit both `HeavySnowMm` and `WhiteoutMs` in **6C** once base wind is retuned.

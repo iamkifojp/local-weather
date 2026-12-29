@@ -49,8 +49,8 @@ internal static class WeatherTransitionsChecks
         Assert(!WeatherTransitions.YieldsToFire(true, false, false), "No fire never yields");
 
         // ResolveStage: early-colony SnowHard softens to SnowGentle unless a typhoon is active.
-        Assert(WeatherTransitions.ResolveStage(FallingKind.Snow, 1.9f, false, false) == StormWeather.SnowGentle, "Light snow");
-        Assert(WeatherTransitions.ResolveStage(FallingKind.Snow, 2f, false, false) == StormWeather.SnowHard, "Heavy snow normally");
+        Assert(WeatherTransitions.ResolveStage(FallingKind.Snow, 2.9f, false, false) == StormWeather.SnowGentle, "Light snow");
+        Assert(WeatherTransitions.ResolveStage(FallingKind.Snow, 3f, false, false) == StormWeather.SnowHard, "Heavy snow normally");
         Assert(WeatherTransitions.ResolveStage(FallingKind.Snow, 10f, false, true) == StormWeather.SnowGentle, "Early-colony non-typhoon snow softens");
         Assert(WeatherTransitions.ResolveStage(FallingKind.Snow, 10f, true, true) == StormWeather.SnowHard, "Early-colony typhoon snow stays hard");
         Assert(WeatherTransitions.ResolveStage(FallingKind.Rain, 5f, false, true) == StormWeather.Rain, "Early-colony rain stays Rain");

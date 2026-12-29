@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 29 December 2026 · **Gate D passed, Phase 4 closed** ([decision](docs/atmosphere/4f-gameplay.md#gate-d-decision--29-december-2026)). Raised `WeatherTransitions.HeavySnowMm` from `2.0` to `3.0 mm/h` (and aligned `StormLooks` whiteout intensity range) after a 6-city ERA5-adjusted 1.2 vs 2010–2019 ERA5 snow comparison; kept storm dimming and lightning rules as-is. Revisit `HeavySnowMm` and `WhiteoutMs` in 6C with wind calibration. Verified: Release builds of `LocalWeather` and `LocalWeather.Climate.Tests` (`0` warnings/errors) and `Climate.Tests` (`13,820 passed, 0 failed`).
+
 - 29 December 2026 · Fixed three [4F review items](docs/atmosphere/4f-gameplay.md#4f-review-fixes-and-live-verification--29-december-2026): moved the turbine placement banner below the colonist bar and restored GUI text state, guarded the `TurbineWind` transpiler against silent zero-match, and added missing `LocalWeather_WindFrom` in Japanese and Simplified Chinese. Verified with Release builds, offline checks, and windowed `atmosphere-turbines.feature` (`pickle-nsvsjir0`, 1/1 passed: live turbine output, settings migration, placement banner, and Weather tab Wind card).
 
 - 29 December 2026 · [4F-3 storm comparisons](docs/atmosphere/4f-gameplay.md#4f-3-results--29-december-2026) estimated lightning exposure, solar and crop light changes, and snow movement costs from five archived weather inputs. No new game runs or gameplay changes.
