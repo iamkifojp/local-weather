@@ -230,7 +230,7 @@ Baseline rescore and diagnostics in [6c4-baseline.md](6c4-baseline.md); pre-regi
 
 ### 6C-5 · Value checker
 
-**30 December 2026 · [Narrower warming and split inputs](6c5-checker.md#narrower-band-results--30-december-2026).** All Real Earth climate fields are adjustable on the private copy. The 27–37° fade reduced poleward reach with a small survival cost. Separate everyday inputs had little effect on high coastal winds. Await direction on coastal diagnosis before adoption.
+**30 December 2026 · [Narrower warming and split inputs](6c5-checker.md#narrower-band-results--30-december-2026).** All Real Earth climate fields are adjustable on the private copy. The 27–37° fade reduced poleward reach with a small survival cost. Separate everyday inputs had little effect on high coastal winds. The owner retained the shared 27–37° fade. [Exposure diagnosis](6c5-checker.md#storm-exposure-at-three-cities--30-december-2026) attributes high winds primarily to typhoons at Numazu, both sources at Miami and ordinary seasonal winds at Darwin. No runtime adoption.
 
 1. **Real Earth mod, unchanged at source.** Start with its own values. Assess winds, precipitation, temperature and storm behaviour against observations and the ERA5 climate run. Exact agreement with ERA5 input values is unnecessary.
 2. **Default Planetsmith worlds.** Use the same settings on several worlds. No equator crossings or runaway speeds, typhoon paths that differ, and both calm and volatile places. Set the birth rate and yearly cap here.

@@ -80,7 +80,18 @@ var cases = new List<(string Name, AtmosphereTiles Tiles)>();
 string cityFile = $"{output}/cities.csv";
 const string bands = output + "/bands";
 var paired = new Dictionary<string, AtmosphereWorld>();
-if (args is ["bands"] or ["holdout", _])
+AtmosphereStorms? exposure = null;
+if (args is ["exposure"])
+{
+    var ocean = Ocean("shelf-partial", 27);
+    var wind = new AtmosphereWinds(AtmosphereGrid.Build(ocean));
+    exposure = new(wind, ocean, earthSeed);
+    cases.Add(("27-shared", ocean));
+    paired.Add("27-shared", new(wind, earthSeed, exposure));
+    Directory.CreateDirectory($"{output}/exposure");
+    cityFile = $"{output}/exposure/replay.csv";
+}
+else if (args is ["bands"] or ["holdout", _])
 {
     Directory.CreateDirectory(bands);
     cityFile = $"{bands}/cities.csv";
@@ -138,7 +149,7 @@ else if (args.Length == 0)
     Tracks("real-regional", regional, earthSeed);
     cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
 }
-else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands or holdout FADE.");
+else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure or holdout FADE.");
 
 using var rows = new StreamWriter(cityFile);
 rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c" +
@@ -160,12 +171,15 @@ foreach (var (name, tiles) in cases)
             near[n] = new(tiles.LongitudeDeg[j], tiles.LatitudeDeg[j], tiles.ElevationM[j], hill,
                 !tiles.IsLand[j], tiles.WinterC[j], tiles.SummerC[j], step);
         }
+        if (exposure != null && i is not (418944 or 395229 or 572593)) continue;
         var p = sites[i];
         var place = new AtmospherePlace(tiles.LongitudeDeg[i], tiles.LatitudeDeg[i], tiles.ElevationM[i],
             tiles.WinterC[i], tiles.SummerC[i], p[0], p[1], p[2], p[3]);
         var local = new AtmosphereLocalWind(place, hills, near);
         double expected = world.Expected(place);
         var hours = Enumerable.Range(0, 10).SelectMany(y => world.Year(place, expected, y, local)).ToArray();
+        if (exposure != null)
+            Exposure.Write($"{output}/exposure/{i}.csv", world, exposure, place, local, hours);
         double[] speeds = hours.Select(h => (double)h.LocalMs).Order().ToArray();
         double calm = 100d * speeds.Count(v => v < 3) / speeds.Length;
         double strong = 100d * speeds.Count(v => v >= 5) / speeds.Length;

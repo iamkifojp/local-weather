@@ -1,0 +1,4 @@
+city,contacts,wind_events,gale_events,contact_h,median_contact_h,storm_wind_h,dominant_h,gale_h,peak_storm_ms,strong_h,added_strong_h,top_h,top_storm_h,mean_lift_ms,eye_changes
+Numazu,21,19,8,1066,30.0,999,904,163,41.4591,1535,812,720,687,0.758,0
+Miami,21,19,6,859,36.0,696,545,85,32.9496,2979,395,720,440,0.3752,0
+Darwin,1,1,1,114,114.0,61,54,2,17.8468,4738,51,720,45,0.034,0

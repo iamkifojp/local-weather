@@ -277,3 +277,59 @@ tool=tools/atmosphere/check_6c5/weather
 "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" holdout 27
 "$py" -B -m tools.atmosphere.check_6c5.weather.bands --holdout
 ```
+
+## Storm exposure at three cities · 30 December 2026
+
+**Keep the shared 27–37° ocean.** Numazu’s high-wind error is concentrated in typhoon hours. Miami has strong storm winds and a high everyday baseline. Darwin is already too windy in the seasonal field. A global reduction in storm intensity would leave Darwin’s main problem untouched and risk the gains in survival.
+
+### What reaches a colony
+
+[Hourly wind layers](6c5/exposure/layers.csv) and [exposure counts](6c5/exposure/summary.csv). P95 is the speed at the 95th percentile in m/s. Everyday wind is recomputed at **every** hour with ordinary clouds, terrain and breezes, without typhoon wind. Outside-contact P95 instead drops hours flagged as typhoons. The final column counts the hours in the fastest 5% when the storm wind exceeded the local wind.
+
+| City | ERA5 P95 | Everyday P95 | Outside-contact P95 | Final P95 | Typhoon-dominated top hours |
+|---|---:|---:|---:|---:|---:|
+| Numazu | 5.86 | 5.02 | 5.04 | 11.13 | 687/720 (95.4%) |
+| Miami | 5.41 | 7.10 | 7.01 | 9.03 | 440/720 (61.1%) |
+| Darwin | 4.63 | 8.12 | 8.12 | 8.17 | 45/720 (6.3%) |
+
+[Individual passages](6c5/exposure/events.csv) are grouped by storm ID across ten game years. Contact includes real rain without wind. Durations count affected hours across any gaps. Gales start at 17.5 m/s. The wind maximum is the storm wind **at the city**.
+
+| City | Contacts / with wind / with gales | Median contact | Hours in contact | Storm stronger | Storm gale hours | Peak storm m/s |
+|---|---:|---:|---:|---:|---:|---:|
+| Numazu | 21 / 19 / 8 | 30 h | 1,066 | 904 | 163 | 41.46 |
+| Miami | 21 / 19 / 6 | 36 h | 859 | 545 | 85 | 32.95 |
+| Darwin | 1 / 1 / 1 | 114 h | 114 | 54 | 2 | 17.85 |
+
+- **Numazu.** Everyday wind averages 2.38 m/s compared with 2.73 in the complete ERA5 record. Direct storm wind adds 0.76 m/s on average. Typhoons account for 812 of 1,535 crossings of the 5 m/s threshold counted by hour. Of 904 hours when storm wind prevailed, 765 fall in September–November on the game calendar.
+- **Miami.** Everyday wind already averages 3.40 m/s against 2.67. It reaches 5 m/s in 17.94% of hours against 7.61% in ERA5. The seasonal field plus passing systems gives a regional P95 of 3.75 m/s. Adding drifting pressure variation brings this to 7.06. Local terrain and breezes shift it only to 7.10. Storm wind adds another 0.38 m/s to the mean.
+- **Darwin.** Seasonal wind alone has a P95 of 7.83 m/s. June–August averages 7.11 m/s before adding passing systems, against 2.56 in ERA5. No typhoon won an hour in that season. Ordinary wind accounts for 32 of 34 gale hours over the decade. One storm is too small a sample to estimate typical storm strength. [Seasonal breakdown](6c5/exposure/seasons.csv).
+
+### Track frequency and time near a storm
+
+The game fits a year into 60 days. Comparing counts alone can hide how much of a colony’s time is spent near a storm. [Proximity estimates](6c5/exposure/nearby.csv) use saved model tracks and IBTrACS main tracks for 2010–2019, paired with the existing ERA5 city winds. Each pair below gives model and historical values, in that order.
+
+| City | Tracks within 500 km | Share of hours within 500 km | P95 inside, m/s | P95 outside, m/s |
+|---|---:|---:|---:|---:|
+| Numazu | 18 / 64 | 3.61% / 1.49% | 29.93 / 9.93 | 7.33 / 5.79 |
+| Miami | 20 / 25 | 5.06% / 0.94% | 22.25 / 10.40 | 7.85 / 5.37 |
+| Darwin | 3 / 27 | 1.26% / 1.84% | 14.48 / 7.05 | 8.13 / 4.55 |
+
+[Reweighting the model hours](6c5/exposure/matched.csv) to the historical time shares at 0–250, 250–500, 500–1,000 and over 1,000 km takes P95 from 11.13 to **7.50** at Numazu, 9.03 to **7.48** at Miami and 8.17 to **8.18** at Darwin. Numazu’s gap shrinks by about 69%. Differences remain within distance bands. This calculation changes no storm and cannot separate calendar compression from track geometry, storm size or the time a storm spends nearby.
+
+**Limits.** The diagnostic samples six-hour fixes, interpolating intact steps hourly, and follows historical main tracks from the first TS flag through their recorded remainder. It uses the city tile coordinates for both sets. Proximity is a common geometric measure, not a claim that a named storm caused each observed wind. Model years 0–9 and the historical decade represent different storms. ERA5 grid winds smooth local extremes, and Numazu’s comparison grid point is 0.218° from its model tile. These results do not establish a site-specific wind multiplier.
+
+### Next decision
+
+First compare the duration and radial reach of strong typhoon winds at Numazu and Miami against the available historical storm wind radii. Keep the accepted ocean, track and lifetime rules fixed. Investigate Darwin’s seasonal field and Miami’s drifting pressure contribution separately before considering changes to the accepted everyday wind calibration. No tuning or runtime adoption in this diagnosis.
+
+### Reproduction
+
+[Exposure replay](../../tools/atmosphere/check_6c5/weather/Exposure.cs) and [analysis](../../tools/atmosphere/check_6c5/weather/exposure.py). The previous shared case matched exactly at all three sites. Across 43,200 hours the larger of the local wind under actual cloud and the strongest storm wind reproduced final speed within 0.0001 m/s. Resolving the eye at hour boundaries changed no sampled speeds. Subhourly conditions were not measured. The analysis uses the [existing city records](6c1-earth-era5.md), saved IBTrACS v04r01 tracks and the previous 27° track file. No network data retrieval, game launch or full suite. The offline Release build had zero warnings and errors.
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+tool=tools/atmosphere/check_6c5/weather
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" exposure
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.exposure
+```

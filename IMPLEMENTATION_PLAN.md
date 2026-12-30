@@ -3103,3 +3103,13 @@ For the final version. The trial build stays as it is for T3.
 - [Commands, results and limitations](docs/atmosphere/6c5-checker.md#narrower-band-results--30-december-2026). Release tool clean. Three narrower fades, seven new ten-year city runs and a separate 20-year comparison. No runtime changes, game launch or full suite.
 - Only 27–37° qualified. Reserved years gave 58.79% survival vs 59.60%, 30.42% past 30° vs 30.96%. Coastal P95 error 2.388 → 2.293 m/s shared, 2.297 split. No crossings or unsafe speeds.
 - Await owner direction. Recommend the shared 27–37° band as the offline baseline and a storm exposure comparison at Numazu, Miami and Darwin. No rate, cap or adoption decision. Local main, unpushed.
+
+**6C-5 / storm exposure diagnosis approved / 30 December 2026 / Codex**
+
+- Keep shared 27–37° ocean inputs. Investigate Numazu, Miami and Darwin with the same ten-year site records and separate local and storm winds. Offline scope in `tools/atmosphere/check_6c5/weather`. No parameter changes.
+
+**6C-5 / exposure diagnosis complete, awaiting owner direction / 30 December 2026 / Codex**
+
+- [Commands, findings and evidence](docs/atmosphere/6c5-checker.md#storm-exposure-at-three-cities--30-december-2026). Kept the shared 27–37° ocean. Release tool clean, 43,200 hourly speeds reproduced across the three sites, saved ERA5 and IBTrACS comparisons. No game launch, full suite or runtime change.
+- Storms dominated 687/720 top hours at Numazu, 440/720 at Miami and 45/720 at Darwin. Everyday winds already run high at Miami and Darwin. No blanket wind change recommended.
+- Next decision is whether to compare storm wind duration and reach first. Keep everyday calibration, tracks and survival fixed. Generated-world settings and runtime adoption still open in 6C-5. Local main, unpushed.
