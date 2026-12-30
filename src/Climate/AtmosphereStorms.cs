@@ -151,7 +151,7 @@ internal sealed class AtmosphereStorms
         sea = new(winds);
         births = new(tiles, winds.Grid, sea, this.rules.StormLate, this.rules.StormRise);
         // Its own copy, so that dropping past years never touches the weather a colony is using.
-        systems = new(ordinary ?? winds, seed, this.rules);
+        systems = new(ordinary ?? winds, seed, this.rules with { Winter = 0 });
     }
 
     /// <summary>
