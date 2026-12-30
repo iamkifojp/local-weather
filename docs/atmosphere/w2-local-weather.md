@@ -32,3 +32,19 @@ Forty model years on Earth (`6c1` 18 cities + `4f` 6 snow cities), ten years on 
 | 8 | No double counting with transitioning typhoons | Zero double-counted rain in overlap hours; zero `InWinter` during `InTyphoon` hours; zero double-counted events when a winter low overlaps a transitioning typhoon (`Northern >= 0.25` within `15°`) |
 | 9 | Planet clouds & frozen parity | `WindRules.Frozen` (`Winter = 0`) unchanged; `planet-clouds` (`>= 98%` colony/world agreement), `site-climate`, `planet-check`, `orbital-filter`, `sky-readout`, and `live-tornado` all pass |
 | 10 | Default Planetsmith world (`11-dev`, 10 yr) | Finite weather everywhere, yearly totals unchanged, zero winter-cyclone precipitation effects within `15°` of the equator, and poleward/equatorward contrast holds on mid-latitude coasts (`30–60°`) |
+
+## Round 1 results · 31 December 2026
+
+Output saved to `.local/atmosphere/w2/round1.txt` (`16.8 s`). Marks 1, 2, 4, 5, 6, 7, 8, and 9 all passed; two marks missed:
+
+- **Mark 3 (`wetHrs <= ±15%`):** `4f Harbin` reached `+20.0%` (all other 23 cities stayed within `±14%`, e.g. `Beijing +14.0%`, `NY +13.3%`, `Halifax +10.7%`, `Sapporo +4.9%`, `Numazu +4.2%`).
+- **Mark 10 (`11-dev` `|lat| < 15°`):** `33,671` tropical site-hours differed from W1 because outer winter-cyclone frontal/wrap tails extend past `15°`.
+
+## Round 2 · registered before applying
+
+Two general adjustments (zero city-specific rules, W1 wind parameters untouched):
+
+1. **Tighter winter-cyclone precipitation footprint:** narrow the warm-front taper from `(.55 * r, .85 * r)` to `(.45 * r, .72 * r)` and comma-head wrap-around axes from `(.62 * r, .48 * r)` to `(.52 * r, .40 * r)`, and trim the `raw[i]` storm-weight boost from `(1 + 2.5 * squall + 1.2 * shield)` to `(1 + 2.0 * squall + 0.9 * shield)`.
+2. **Smooth tropical precipitation cutoff:** scale `WinterAt` output by `Ramp(|siteLat|, 15, 22)` (applied identically in `SiteAir.Read` and `SiteSky.LiftAt`) so winter-cyclone precipitation effects vanish smoothly before `15°` latitude.
+
+Score once and save to `.local/atmosphere/w2/round2.txt`, then stop regardless of remaining misses.
