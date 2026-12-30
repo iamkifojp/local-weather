@@ -2926,7 +2926,7 @@ For the final version. The trial build stays as it is for T3.
 
 **5E reviewed / Phase 6 plan proposed, awaiting owner / 30 December 2026 / Claude Code**
 
-- Reviewed `92d815c` and `e48248c..f16d9dc` against code, raw timings, logs and pictures. No mod defect and no fallback to 1.1 in either log. Release build clean. No game launch or other tests.
-- Two items need the owner's word: the HUD clearing after a typhoon was pictured mid-fade, and the 5C-5 pictures are still marked as awaiting review. Tick cost is inconclusive and moves to 6D. [Details](docs/atmosphere/6-release-plan.md#entry-gate).
-- [Phase 6 plan](docs/atmosphere/6-release-plan.md) proposes splitting 6B so translation follows 6C. 6A needs two owner decisions first: whether each save remembers its weather, and how flood history survives a reload.
-- Next is 6A (Codex, fresh session) after approval. No 6A work has begun. Local `main`, unpushed.
+- Reviewed `24f4cf4..f16d9dc` against code, raw timings, logs and pictures. No mod defect and no fallback to 1.1 in either log. Release build clean. No game launch or other tests.
+- Two items need the owner's word: the HUD clearing after a typhoon was pictured mid-fade (recommend one corrected windowed rerun before 6A), and the 5C-5 pictures are still marked as awaiting review. Tick cost is inconclusive and moves to 6D. [Details](docs/atmosphere/6-release-plan.md#entry-gate).
+- [Phase 6 plan](docs/atmosphere/6-release-plan.md) proposes splitting 6B so translation follows 6C. 6A needs three owner decisions first: whether each save remembers its weather, how flood history survives a reload, and the API version.
+- Next is 6A (Codex, fresh session) once both items are settled and the plan is approved. No 6A work has begun. Local `main`, unpushed.
