@@ -929,3 +929,14 @@ The finished 6C-4 trial tool (`trial_6c4b`) replaces two storm files with its ow
 ```sh
 "$dotnet10" tests/Climate.Tests/bin/Release/net10.0/LocalWeather.Climate.Tests.dll planet-check
 ```
+
+## Northward belt change and outer wind fade in the game · 31 December 2026
+
+**Owner decision.** Add both changes that passed offline. The 27–37° ocean stays out, because it corrects Earth’s own geography.
+
+**Before building.** The game must repeat the arms that were scored, so the marks are parity with their saved exports, not new scores.
+
+- **Belt change.** Keep it as a separate northward field for days 20 and 35 and add it by the hour in the June–November window. `Dates` stays as it was, so storms, moving systems, sea temperature and rain cannot change. Darwin’s hourly local wind must equal the `beltnorth95` column to rounding. One intended difference: the trial skipped hours too calm to have a direction and the game does not.
+- **Outer fade.** Apply it to a storm’s wind at a place only. The wind curve behind pressure and rain, the edge behind cloud and floods, and the map circle keep the old shape. Each storm hour must equal `Tapered()` of the saved wind. Expect 908, 826 and 900 hours at 12 m/s or more in years 0–9, 60–69 and 70–79, with gale hours unchanged at 360, 321 and 325.
+- **Locks.** December–May everyday wind, places outside 0–20°S, rain, cloud, temperature and tracks identical to `07799ab`. Gales and warnings of strong typhoons unchanged.
+- **Report.** Typhoon hours and warning times at Numazu, Miami and Darwin, and loading time.
