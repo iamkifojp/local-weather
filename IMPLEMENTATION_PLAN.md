@@ -3124,3 +3124,13 @@ For the final version. The trial build stays as it is for T3.
 - [Evidence and reproduction](docs/atmosphere/6c5-checker.md#wind-radius-results--31-december-2026). Offline Release replay matched the previous 20-year tracks and three city summaries byte for byte. Shared ocean, survival, runtime and gameplay unchanged. No full suite or game launch.
 - Distant winds inflate Numazu’s P95. Miami retains excess ordinary wind. Reducing Darwin’s day-20 vector by 75% reproduced the dry-season mean but left too many light hours.
 - Await owner direction on a smooth outer wind trial and a separate northern Australian seasonal diagnosis. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.
+
+**6C-5 / gradual outer wind trial approved / 31 December 2026 / Codex**
+
+- Offline wind-only comparison on the shared 27–37° catalogue. Preserve inner wind, gales, ocean inputs and storm survival. Diagnose northern Australia separately.
+
+**6C-5 / gradual outer winds and northern Australia complete / 31 December 2026 / Codex**
+
+- [Commands and evidence](docs/atmosphere/6c5-checker.md#gradual-outer-winds-and-northern-australia--31-december-2026). Release build clean. The fixed 20-year tracks and 18 baseline rows matched. Four saved-data variants preserved all inner winds and 360 gale hours. No runtime change, game launch or full suite.
+- The 250–1,000 km full fade reduced coastal P95 error from 2.293 to 1.987 m/s. Mumbai and Sydney slipped slightly. Northern Australia retained excess northward flow even with ERA5 land temperatures.
+- Await owner direction on separate-year validation and tracing the seasonal pressure and surface wind calculations. Generated-world settings and runtime adoption remain open in 6C-5. Local main, unpushed.

@@ -82,7 +82,8 @@ const string bands = output + "/bands";
 var paired = new Dictionary<string, AtmosphereWorld>();
 AtmosphereStorms? exposure = null;
 bool radius = args is ["radius"];
-if (radius || args is ["exposure"])
+bool taper = args is ["taper"];
+if (radius || taper || args is ["exposure"])
 {
     var ocean = Ocean("shelf-partial", 27);
     var wind = new AtmosphereWinds(AtmosphereGrid.Build(ocean));
@@ -91,7 +92,14 @@ if (radius || args is ["exposure"])
     paired.Add("27-shared", new(wind, earthSeed, exposure));
     Directory.CreateDirectory($"{output}/exposure");
     cityFile = $"{output}/exposure/replay.csv";
-    if (radius)
+    if (taper)
+    {
+        Directory.CreateDirectory($"{output}/taper");
+        WriteTracks("taper/fixed", exposure, 0);
+        cityFile = $"{output}/taper/replay.csv";
+        WindTrial.Region($"{output}/taper/north.csv", ocean, wind, Load("era5").Raw);
+    }
+    else if (radius)
     {
         Directory.CreateDirectory($"{output}/radius");
         WriteTracks("radius/fixed", exposure, 0);
@@ -156,7 +164,7 @@ else if (args.Length == 0)
     Tracks("real-regional", regional, earthSeed);
     cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
 }
-else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius or holdout FADE.");
+else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper or holdout FADE.");
 
 using var rows = new StreamWriter(cityFile);
 rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c" +
@@ -178,14 +186,19 @@ foreach (var (name, tiles) in cases)
             near[n] = new(tiles.LongitudeDeg[j], tiles.LatitudeDeg[j], tiles.ElevationM[j], hill,
                 !tiles.IsLand[j], tiles.WinterC[j], tiles.SummerC[j], step);
         }
-        if (exposure != null && i is not (418944 or 395229 or 572593)) continue;
+        if (!taper && exposure != null && i is not (418944 or 395229 or 572593)) continue;
         var p = sites[i];
         var place = new AtmospherePlace(tiles.LongitudeDeg[i], tiles.LatitudeDeg[i], tiles.ElevationM[i],
             tiles.WinterC[i], tiles.SummerC[i], p[0], p[1], p[2], p[3]);
         var local = new AtmosphereLocalWind(place, hills, near);
         double expected = world.Expected(place);
         var hours = Enumerable.Range(0, 10).SelectMany(y => world.Year(place, expected, y, local)).ToArray();
-        if (radius)
+        if (taper)
+        {
+            Exposure.Write($"{output}/taper/{i}.csv", world, exposure!, place, local, hours);
+            WindTrial.Passes($"{output}/taper/{i}-passes.csv", exposure!, place, hours.Length);
+        }
+        else if (radius)
             WindRadius.Write($"{output}/radius", i, world, exposure!, place, local, hours);
         else if (exposure != null)
             Exposure.Write($"{output}/exposure/{i}.csv", world, exposure, place, local, hours);

@@ -402,3 +402,54 @@ cmp "$out/bands/27-0.csv" "$out/radius/fixed.csv"
 cmp "$out/exposure/replay.csv" "$out/radius/replay.csv"
 .local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.radius
 ```
+
+### Gradual outer winds and northern Australia · 31 December 2026
+
+**Trial design.** Use the 18 sites and ten years of the shared 27–37° run. Test a smooth distance fade from 500 to 1,500 km and an earlier fade from 250 to 1,000 km, each at 50% and 100% maximum reduction. Protect the core through peak radius and all winds at or above 34 kt. Blend the reduction from full at 12 m/s to zero at 34 kt. Apply it per storm before taking the maximum with other storms and unchanged cloudy local winds. Require exact track and baseline site export parity, unchanged inner winds and gale hours, and no wind increases. Compare coastal, check and all-site absolute errors, plus individual regressions. Keep this diagnostic outside gameplay.
+
+**Separate regional comparison.** Examine four seasonal surface wind vectors in the 10–20°S, 120–150°E box. Compare the shared case with the archived ERA5 wind climatology. As a sensitivity check substitute only ERA5 land temperatures on a separate copy with the same ocean inputs. Never feed that copy to the storms or city replay.
+
+#### Outer wind findings
+
+The **250–1,000 km full fade** gave the lowest coastal P95 error in this trial. Keep it as the offline candidate. Across 259,200 site-hours all four trials preserved every inner wind sample and every wind at or above 34 kt. The 20-year track file and all 18 baseline city rows matched the prior exports byte for byte. The calculation runs after storm evolution, so it leaves survival, the shared 27–37° ocean, rainfall, pressure and cloud unchanged. It does not exercise gameplay, warnings or forecast integration.
+
+| Fade and maximum reduction | Coastal P95 error | Check P95 error | All-site P95 error | Hours ≥12 m/s | Hours ≥17.5 m/s |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 2.293 | 1.513 | 2.131 | 1,425 | 360 |
+| 500–1,500 km, 50% | 2.159 | 1.505 | 2.012 | 1,213 | 360 |
+| 500–1,500 km, 100% | 2.091 | 1.502 | 1.951 | 1,145 | 360 |
+| 250–1,000 km, 50% | 2.093 | 1.494 | 1.953 | 1,020 | 360 |
+| 250–1,000 km, 100% | 1.987 | 1.485 | 1.858 | 908 | 360 |
+
+[Errors](6c5/taper/errors.csv) are mean absolute differences in m/s across 16 coastal sites, seven check sites or all 18. The groups overlap. Hours count the strongest storm at each site each hour before the ordinary wind comparison. The fade multiplies cubic smoothstep weights for distance and speed. If the peak radius exceeds the start distance, shift the whole fade out to begin at the peak. Even at full distance weight a wind between 12 m/s and 34 kt retains part of its strength.
+
+[Site results](6c5/taper/sites.csv) show only five P95 changes at four decimal places. Numazu improved from 11.13 to 7.18 m/s against 5.86, Miami from 9.03 to 8.14 against 5.41 and New York from 8.25 to 8.05 against 6.13. Numazu kept all 163 gale hours while its 12 m/s hours fell from 663 to 320. Applying the same weights to the earlier 1,124 km near miss cut its peak from 15.66 to 11.60 m/s and eliminated all 135 hours at or above 12 m/s.
+
+Mumbai slipped from 6.06 to 5.94 against 6.07 and Sydney from 7.12 to 7.10 against 9.04. Across all sites, mean speed error improved from 0.731 to 0.712 m/s but error in the share below 3 m/s rose from 13.57 to 13.64 percentage points. Numazu accounts for most of the gain. Check the candidate on separate years before adoption, keeping the same track inputs and recording any loss of weaker storm exposure.
+
+#### Northern Australian seasonal winds
+
+[Regional vectors](6c5/taper/region.csv) compare days 5, 20, 35 and 50 with day-weighted seasonal means from the archived 1990–2019 ERA5 10 m grid, interpolated to 48 model cell centres. Area weights use cosine latitude. Land cells have at least 80% land, water cells at most 20%, with 11 mixed cells between. The four cells surrounding Darwin overlap these groups. Speeds average the magnitudes of seasonal cell vectors. Bearings use the group mean vector. These are coarser than the prior hourly Darwin comparison.
+
+| Darwin area | Shared speed | ERA5 speed | Shared wind from | ERA5 wind from | Model speed with ERA5 land temperatures |
+|---|---:|---:|---:|---:|---:|
+| March–May | 3.05 | 1.90 | 142° | 113° | 3.16 |
+| June–August | 8.01 | 3.80 | 141° | 116° | 7.85 |
+| September–November | 3.77 | 1.03 | 144° | 47° | 3.81 |
+| December–February | 1.99 | 2.69 | 316° | 288° | 1.65 |
+
+June–August winds were faster than the reference in 39 of 48 cells. The northward component averaged 3.25 versus 1.52 m/s over land, 4.80 versus 2.58 in mixed cells and 6.39 versus 3.16 over water. Around Darwin it was still +3.04 m/s in September–November when ERA5 averaged −0.40. The reference vector is weak then, so the component difference is more informative than the bearing alone. In December–February the eastward flow was only 1.38 versus 2.54 m/s.
+
+Replacing land temperatures across the separate world copy barely affected the September–November discrepancy and weakened the December–February flow further. Next trace the seasonal pressure gradient and the conversion to surface wind across northern Australia. Compare the northward component before and after the tropical wind corrections before selecting any adjustment. Keep the ocean and storm inputs frozen.
+
+#### Reproduce the taper trial
+
+Use the existing bands inputs and the 1C monthly wind archive. From the repository root run
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+tool=tools/atmosphere/check_6c5/weather
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" taper
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.taper
+```
