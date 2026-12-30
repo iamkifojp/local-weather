@@ -2974,3 +2974,10 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved the weighting fix and matching Halifax download. [Revised evidence](docs/atmosphere/6c1-earth-era5.md#review--30-december-2026) supersedes the earlier tile means, including tropical ocean 26.56 / 27.67 °C.
 - Rebuilt with run_6c1 and passed test_6c1 199/199. Only terrain CSV changed among prior hashed outputs. No runtime change or game tests.
 - Earlier phases clear, no open PRs. Prior approved deferrals and skips stand. Next 6C-2, offline diagnosis only.
+
+**6C-2 / diagnosis complete, awaiting owner / 30 December 2026 / Codex**
+
+- Reviewed 6C-1 and closed the approved corrections in bff2358. Earlier gates clear. No open PRs. Status-only items unchanged.
+- [Commands, targets and results](docs/atmosphere/6c2-wind-diagnosis.md). Seed 0 offline Release replay, 320 terrain sites, four global dates, 11 calibration cities and five matched pressure records. No check-city scoring, runtime edits or game tests.
+- Mean 2.26 vs 3.61 m/s. Lows change speed by <0.1 m/s in 92.2% of hours. Recommend ordinary variability first and no dedicated cold cyclones in 1.2.
+- Stop for owner decision on targets, scope and cold cyclones. 6C-3 (Claude Code) has not started. Local main, unpushed.

@@ -35,7 +35,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | 6A complete | Codex | Saves, flood history, fallback, API | A 1.1 colony updates unchanged, and every save keeps its own weather |
 | 6B-1 complete | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
 | [6C-1 complete](6c1-earth-era5.md) | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
-| 6C-2 | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
+| [6C-2 diagnosis complete](6c2-wind-diagnosis.md) | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
 | 6C-3 | Claude Code | Recalibrate the wind, with cold cyclones if chosen | **Stop.** The owner accepts the new freeze |
 | 6C-4 | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
 | 6C-5 | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
@@ -176,6 +176,8 @@ So the rules must be chosen again with the better climate, and the changing part
 4. Complete the [cold cyclone study](#cold-cyclones).
 
 **Stop** with a recommendation.
+
+**30 December 2026 · Awaiting owner.** [Diagnosis, proposed targets and cold-cyclone study](6c2-wind-diagnosis.md). The replay supersedes the original 4 m/s estimate. Low-only gains exceed 4 m/s in 1.49% of calibration hours. The core depth draw is 10–16 hPa. Recommend ordinary wind variability first and deferring a dedicated cyclone feature.
 
 ### 6C-3 · Recalibration
 

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [6C-2](docs/atmosphere/6c2-wind-diagnosis.md) compared unchanged winds at 320 terrain sites and 11 calibration cities, scored four seasonal maps and measured 189 low-pressure passages at five cities. Offline Release replay completed. No gameplay changes.
+
 - 30 December 2026 · Corrected 6C-1 to count each Earth tile once. Matched Halifax wind and pressure over 87,648 hours. Offline checks passed 199/199.
 
 - 30 December 2026 · [6C-1](docs/atmosphere/6c1-earth-era5.md) builds the canonical `590,492`-tile Earth input from Real Earth terrain and ERA5 `0.25°` daily-free seasonal air/sea temperatures and annual rainfall, plus `18` ten-year hourly ERA5 city records (`11` calibration, `7` check-only), `5` cold-cyclone `pressure_msl` series, and the `0.25°` terrain-edge wind baseline. Global precip matches full-year `128×64` (`-0.02%`); `test_6c1` passed `199/199`.
