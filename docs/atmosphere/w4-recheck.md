@@ -1,8 +1,8 @@
 # W4 · Winter snow and site filters
 
-31 December 2026 · Codex · Owner decision pending. No gameplay values changed.
+31 December 2026 · Codex · W4 complete. The owner approved the thresholds and filters. No gameplay values changed.
 
-## Recommendation
+## Approved settings
 
 Keep heavy snow at 3 mm/h and whiteout wind at 8 m/s. Keep Snow, Windy and Calm available. Leave Heavy snow and Blizzard out of the 1.2 site search. The estimates below use the [same fixtures as 6C-6](6c6-final-values.md) with W3 storms and spacing.
 
@@ -62,4 +62,4 @@ The first image is in `.local/atmosphere/w4/20261231-054757/cirrus.png`. The sec
 
 One further owner-approved windowed run with the PNG wait passed 1/1, exit 0, no skips or flakes (`.local/test-runs/pickle-eq2vxjzx/`). Both PNGs saved in `.local/atmosphere/w4/20261231-055049/`. The temporary mod link was removed on exit.
 
-The 5120 × 2764 blizzard screenshot shows blowing snow over the shore and forest, reduced visibility with colony labels still readable, the winter storm icon and the game's “Hard snow” readout at −9 °C. The same storm at tile 2768 reached InlandSnow strength and level 1 at tick 53276223, −8.9 °C, 14.18 mm/h, wind 14.2 m/s, panel Nimbostratus. This closes the visual check. Final values still await owner approval.
+The 5120 × 2764 blizzard screenshot shows blowing snow over the shore and forest, reduced visibility with colony labels still readable, the winter storm icon and the game's “Hard snow” readout at −9 °C. The same storm at tile 2768 reached InlandSnow strength and level 1 at tick 53276223, −8.9 °C, 14.18 mm/h, wind 14.2 m/s, panel Nimbostratus. This closes the visual check.

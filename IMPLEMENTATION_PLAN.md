@@ -3308,3 +3308,9 @@ For the final version. The trial build stays as it is for T3.
 - One owner-approved windowed run using the two-storm command above passed 1/1, no skips or flakes, exit 0 (`pickle-eq2vxjzx`). Temporary link removed.
 - [Both PNGs saved](docs/atmosphere/w4-recheck.md#blizzard-screenshot-verified--31-december-2026). Visually confirmed blowing snow, reduced visibility, storm icon and Hard snow at tile 2768. Live strength and level both 1. No gameplay changes.
 - Visual check closed. W4 awaits owner approval of 3 mm/h, 8 m/s and the existing site filter choices.
+
+### W4 complete · 31 December 2026 · Codex
+
+- Owner approved the [W4 results](docs/atmosphere/w4-recheck.md). Keep heavy snow at 3 mm/h and whiteout wind at 8 m/s. Keep Snow, Windy and Calm in the 1.2 site search. Heavy snow and Blizzard stay unavailable as filters.
+- Confirmed the approved settings in WeatherTransitions, StormLooks, OrbitalFilter and TileTraits. Offline measurements and the windowed two-storm check are complete. Documentation only at closure, no gameplay changes or test reruns.
+- Nothing remains open in W4. Next planned task is 6B-2, Claude Code, after the phase gate. Local main, unpushed.

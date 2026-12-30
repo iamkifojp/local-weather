@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 31 December 2026 · [W4 offline recheck](docs/atmosphere/w4-recheck.md). Measured snow, whiteouts and site filters with winter storms enabled. No gameplay changes. The revised two-storm check passed. Verified natural cirrus and a full-strength blizzard at the same colony. Waiting for the final PNG fixed the missing screenshot in the windowed check.
+- 31 December 2026 · [W4 complete](docs/atmosphere/w4-recheck.md). The owner approved keeping heavy snow at 3 mm/h and whiteouts at 8 m/s. The 1.2 site search keeps Snow, Windy and Calm. Heavy snow and Blizzard remain unavailable as filters. The revised two-storm check passed. Verified natural cirrus and a full-strength blizzard at the same colony. Waiting for the final PNG fixed the missing screenshot in the windowed check.
 
 - 31 December 2026 · Winter storm warnings now account for the exact end of the first eight days. Map symbols stay through the last affected hour. Release build and `winter-approach` passed.
 
