@@ -124,6 +124,8 @@ Also: API only moved from the presets to Advanced, and grays out the other optio
 
 **Owner feedback, same day.** The layout looks good, but gray headings read like grayed-out options. Headings are now gold with a line below, and the tag says "1.2 only". The same look passed again 1/1 (`pickle-vqr1vr05`). The slider titles under Advanced got the gold color afterwards, build only.
 
+**Renamed.** The owner found "Regional wind" unclear, so the 1.1 option is now "Local wind for turbines". Its default and saved key are unchanged. The Japanese and Chinese names still say regional wind and change in 6B-2.
+
 Japanese and Chinese show English for the new text until 6B-2.
 
 ## 6C · Wind model and calibration

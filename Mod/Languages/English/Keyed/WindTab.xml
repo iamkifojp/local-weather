@@ -11,8 +11,8 @@
   <LocalWeather_WindDirection7>northwest</LocalWeather_WindDirection7>
   <LocalWeather_WindUnknown>No steady wind direction here</LocalWeather_WindUnknown>
   <LocalWeather_WindLive>Wind on the map now: {0} on the game's wind scale</LocalWeather_WindLive>
-  <LocalWeather_WindOff>Regional wind is off. Turn it on in Local Weather's mod settings.</LocalWeather_WindOff>
-  <LocalWeather_WindMissing>No regional wind information for this site</LocalWeather_WindMissing>
+  <LocalWeather_WindOff>Local wind for turbines is off. Turn it on in Local Weather's mod settings.</LocalWeather_WindOff>
+  <LocalWeather_WindMissing>No local wind information for this site</LocalWeather_WindMissing>
   <LocalWeather_WindStrong>In a windy belt</LocalWeather_WindStrong>
   <LocalWeather_WindWeak>In a calm belt</LocalWeather_WindWeak>
   <LocalWeather_WindNeutral>Between wind belts</LocalWeather_WindNeutral>

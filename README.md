@@ -12,7 +12,7 @@ Every place has its own weather. Planetsmith generates your planet's climate—m
 - **Passing fronts, snow, and blizzards** — heavy inland snow, plus blizzards when **Odyssey** is active.
 - **Rain shadows and dry lands** with long clear spells, dry lightning, and dust storms when **Odyssey** is active.
 - **Coastal fog and temperature swings** — cold ocean currents favor fog; dry continental interiors have wider day–night swings, bigger day-to-day shifts, and stronger heat waves and cold snaps.
-- **Regional wind** driven by planetary wind belts, upwind open sea, and monsoons, affecting wind turbine output.
+- **Local wind for turbines** driven by planetary wind belts, upwind open sea, and monsoons, affecting wind turbine output.
 - **Weather tab** with a 12-month climograph, rain/snow/wind/storm outlook, and pinned site comparison.
 - **Site filter integration** for **Rim Embark** and **Landing Tile Filter**.
 - **Configurable presets** (`Gentle`, `Balanced`, `Realistic`, `Extreme`, `API only`, and `Custom`) with independent toggles per system.
