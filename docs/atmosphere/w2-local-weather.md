@@ -66,6 +66,14 @@ Output saved to `.local/atmosphere/w2/round2.txt` (`17.1 s`), with New York trac
 | 9 | Planet clouds & frozen parity | `planet-clouds` (`257/257` sheets, `484/484` open skies), `site-climate`, `planet-check`, `orbital-filter`, `sky-readout`, `live-tornado` all passed | Met |
 | 10 | Default Planetsmith world (`11-dev`, 10 yr) | `0` non-finite, `0.000000 mm/yr` ord yearly diff, coasts eq `13.0 h / +5.82 °C` vs pol `29.0 h`; **`17,555` tropical `|lat| < 15°` site-hours differ from W1** | Missed (indirect wind tail) |
 
+### Correction after review · 31 December 2026 · Claude Code
+
+- **Upper wind.** W2 added winter cyclones' upper wind to the wrong component (`highV` started from `highU`). Fixed with the owner's approval. Before the fix, hours with 5 hPa or more of extra drop were off by about 6 m/s on average and 53 m/s at most, which misplaced some high and middle cloud and sky signs. Rain, surface wind, low cloud type and every Round 2 score are the same with the fix.
+- **Mark 4, cold drop.** The `3.28 °C` includes normal cooling from day to night. Against the same hours ten days earlier, the front itself adds a median of about `0.8 °C` (157 passages, 103 of them colder), so a `2 °C` drop from the front is not shown. The model stays as accepted.
+- **Mark 4, warm rise.** The `4.70 °C` used the warmest hour. The registered median is `2.55 °C` (115 passages), still above the `1.5 °C` limit.
+- **For W3.** 643 of 1,294 strong squall hours fall where the extra drop is under 5 hPa, so `InWinter` is off there.
+- **For W4.** The whiteout figures marked `W1` were made with winter cyclones switched off, so the increase includes W1's wind.
+
 ### Residual misses & notes
 
 - **Mark 3 (`4f Harbin +15.3%` vs `<= 15%`):** dry inland winter has few ordinary wet hours, so narrowed winter-cyclone shields still add `15.3%` light wet hours (down from `+20.0%` in Round 1). Every other city is within `±11.1%`.

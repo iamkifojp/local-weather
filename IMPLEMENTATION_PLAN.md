@@ -3263,3 +3263,9 @@ For the final version. The trial build stays as it is for T3.
 - **Checks.** Release builds clean (`0` warnings / `0` errors): `LocalWeather`, `Climate.Tests`, `study_w1`, `study_w2`. Targeted `Climate.Tests` (`planet-clouds`, `site-climate`, `planet-check`, `orbital-filter`, `sky-readout`, `live-tornado`) all passed. No game launch or full suite.
 - **Accepted by the owner, 31 December 2026.** `4f Harbin` wet hours (`+15.3%`) and `11-dev` tropical `|lat| < 15°` indirect `lowWind` diffs stay as recorded. Do not retune.
 - **Next: W3, Claude Code (fresh session).** Start from `WeatherMoment.InWinter`, `SiteWeather.WinterDropHpa`, and `MovingSystem.Winter` (name, warning, map symbol, unused `deep_low` icon, Weather tab line, wind damage, and one windowed storm at a test colony with reload and clearing). Local `main`, unpushed.
+
+### W2 review · 31 December 2026 · Claude Code
+
+- **Fixed with the owner's approval.** Winter cyclones' upper wind used the wrong component. [Mark 4's temperature evidence](docs/atmosphere/w2-local-weather.md#correction-after-review--31-december-2026) is corrected, with no model change.
+- **`FeltAt` accepted by the owner, 31 December 2026.** The outer typhoon wind fade stays as built. This closes 6C-5 review finding #3.
+- **Earlier phases.** Nothing else open. No pull requests.

@@ -636,7 +636,7 @@ internal sealed class SiteAir
                 (lowU[i], lowV[i]) = (lowU[i] + lowWind.East, lowV[i] + lowWind.North);
                 (rainU[i], rainV[i]) = (rainU[i] + lowWind.East, rainV[i] + lowWind.North);
                 wind = AtmosphereWinds.Wind(rules.UpperSlope * slopeEast, rules.UpperSlope * slopeNorth, highDrag, sin);
-                (highU[i], highV[i]) = (highU[i] + wind.East, highU[i] + wind.North);
+                (highU[i], highV[i]) = (highU[i] + wind.East, highV[i] + wind.North);
             }
         }
 
