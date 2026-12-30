@@ -344,6 +344,10 @@ def section_benchmarks_passages():
         print(f"{p:<12} {vals} {rows['3e_frozen'][i]['gale_hours']:>9} {rows['3e_current'][i]['gale_hours']:>9} "
               f"{rows['6c1_frozen'][i]['eye_hours']:>8} {rows['6c1_current'][i]['eye_hours']:>8} {rows['6c1_current'][i]['expected_spinups']:>9}")
 
+    section_passages()
+
+
+def section_passages():
     print("\n--- 24-city passages summary (y0-19) ---")
     for a in ARMS:
         ps = list(csv.DictReader((OUT / f"passages-{a}.csv").open()))
@@ -353,10 +357,20 @@ def section_benchmarks_passages():
         gale_h = sum(int(r["gale_hours"]) for r in ps)
         core_h = sum(int(r["core_hours"]) for r in ps)
         eyes = sum(int(r["eye_hits"]) for r in ps)
+        if not (OUT / f"warnings-{a}.csv").exists():
+            print(f"  {a:<12}: historical proximity counts only, local arrivals unavailable")
+            continue
+        with (OUT / f"warnings-{a}.csv").open() as f:
+            windows = list(csv.DictReader(f))
+        if not hits or len(windows) != hits:
+            raise ValueError(f"{a}: missing or inconsistent warning records")
         warn_m = sum(float(r["warn_lead_h_sum"]) for r in ps) / max(hits, 1)
         sign_m = sum(float(r["sign_lead_h_sum"]) for r in ps) / max(hits, 1)
         print(f"  {a:<12}: hits={hits} direct={direct} gale_passages={gale_p} avg_gale_h={gale_h/max(gale_p,1):.1f} "
-              f"core_h={core_h} eyes={eyes} mean_warn_lead={warn_m:.1f}h mean_sign_lead={sign_m:.1f}h")
+              f"core_h={core_h} eyes={eyes} mean_warning_window={warn_m:.2f}h mean_sign_window={sign_m:.2f}h")
+        for key in ("alert_poll_h", "hourly_outlook_h"):
+            missed = [w for w in windows if float(w["warning_h"]) > 0 and float(w[key]) == 0]
+            print(f"    {key}: missed at refresh boundaries={len(missed)}, gales={sum(w['gale'] == 'True' for w in missed)}")
 
 
 def section_sea_trades():
@@ -479,6 +493,9 @@ def section_downstream():
 
 
 def main():
+    if "--warnings" in sys.argv:
+        section_passages()
+        return
     section_typhoons()
     section_benchmarks_passages()
     section_sea_trades()

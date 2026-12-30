@@ -80,13 +80,13 @@ IBTrACS `1990–2019` (`8° ≤ |lat| < 25°`) from [3C-6 results](3c6/results.c
 | BajaSur | 29.1 | 29.1 | 26.3 | 26.3 | 15 / 15 | 0 / 0 | 0.000 |
 | GulfCoast | 7.2 | 7.2 | 6.6 | 6.6 | 152 / 151 | 0 / 0 | 0.037 |
 
-**24-city passages (`y0–19`):**
+**Historical 24-city proximity counts (`y0–19`). The hits below include near misses.**
 - `3e_frozen`: `782` hits, `1` direct, `31` gale passages (`16.6 h` avg), `22` core h, `0` eyes.
 - `3e_current`: `780` hits, `1` direct, `32` gale passages (`16.5 h` avg), `22` core h, `0` eyes.
 - `6c1_frozen`: `774` hits, `2` direct, `35` gale passages (`16.4 h` avg), `28` core h, `1` eye.
 - `6c1_current`: `774` hits, `2` direct, `36` gale passages (`16.3 h` avg), `28` core h, `1` eye.
 
-*(Note: `Audit.dll` recorded `pass[0]` relative to `s.Start`, so the printed `0.0h` lead summary in `report.txt` is ignored here; because `57%` of tracks are identical and the median max difference is `0.00°`, `TyphoonApproach` 36 h signs and 12 h warnings are unchanged from 5D.)*
+The original audit measured from the first track sample. Its zero lead times and inference about unchanged warnings are superseded by the [warning reassessment](6c4b-births.md#warning-and-forecast-reassessment--30-december-2026).
 
 ---
 

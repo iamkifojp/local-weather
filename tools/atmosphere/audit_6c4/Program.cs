@@ -150,6 +150,11 @@ AtmosphereStorms? storms6c1Current = null;
 var armStorms = new Dictionary<string, AtmosphereStorm[]>();
 foreach (var (name, w, t, r) in arms)
 {
+    if (args.Contains("--warnings"))
+    {
+        WritePassages(name, t, r);
+        continue;
+    }
     var storms = new AtmosphereStorms(w, t, Seed, r);
     var all = storms.Through(59);
     armStorms[name] = all;
@@ -226,73 +231,11 @@ foreach (var (name, w, t, r) in arms)
         }
     }
 
-    // Passages over 24 4A cities
-    using (var pf = new StreamWriter(Path.Combine(OutDir, $"passages-{name}.csv")))
-    {
-        pf.WriteLine("city,lon,lat,storms_hit,direct_hits,gale_hours,core_hours,eye_hits,warn_lead_h_sum,sign_lead_h_sum,gale_passages,avg_gale_dur_h");
-        foreach (var (cname, place) in cities24)
-        {
-            int hit = 0, direct = 0, galeH = 0, coreH = 0, eyeHits = 0, galePassages = 0;
-            double warnSum = 0, signSum = 0;
-            foreach (var s in y019)
-            {
-                var pass = AtmosphereStormSite.Pass(s, place.LongitudeDeg, place.LatitudeDeg);
-                if (pass.Length == 0) continue;
-                hit++;
-                int pGale = 0, pCore = 0;
-                bool sawEye = false;
-                double own = AtmosphereStormWinds.OwnSize(s);
-                foreach (var h in pass)
-                {
-                    if (h.WindMs >= TyphoonApproach.GaleMs) pGale++;
-                    if (h.WindMs >= 33) pCore++;
-                    long tick = h.At * HourTicks;
-                    if (s.WindAt(tick) >= 33 && tick >= s.Start && tick < s.End)
-                    {
-                        long idx = Math.DivRem(tick - s.Start, AtmosphereStorm.Step, out long rem);
-                        double tt = rem / (double)AtmosphereStorm.Step;
-                        double size = s.Path[idx].SizeDeg + tt * (s.Path[idx + 1].SizeDeg - s.Path[idx].SizeDeg);
-                        double north = s.Path[idx].Northern + tt * (s.Path[idx + 1].Northern - s.Path[idx].Northern);
-                        double land = s.Path[idx].Land + tt * (s.Path[idx + 1].Land - s.Path[idx].Land);
-                        double peak = AtmosphereStormWinds.Shape(s.WindAt(tick), AtmosphereStormWinds.Width(own, size, place.LatitudeDeg)).Peak;
-                        if (h.Distance < peak) direct |= 1;
-                        if (h.Distance < 0.55 * peak && north < 0.55 && land < 0.5) sawEye = true;
-                    }
-                }
-                if (sawEye) eyeHits++;
-                if (pGale > 0) { galePassages++; galeH += pGale; }
-                coreH += pCore;
-                long firstTick = pass[0].At * HourTicks;
-                long ageH = Math.Max(0, (firstTick - s.Start) / HourTicks);
-                warnSum += Math.Min(12, ageH);
-                signSum += Math.Min(TyphoonApproach.SignHours, ageH);
-            }
-            // Count direct hits properly as count of storms
-            direct = 0;
-            foreach (var s in y019)
-            {
-                var pass = AtmosphereStormSite.Pass(s, place.LongitudeDeg, place.LatitudeDeg);
-                if (pass.Length == 0) continue;
-                double own = AtmosphereStormWinds.OwnSize(s);
-                foreach (var h in pass)
-                {
-                    long tick = h.At * HourTicks;
-                    if (s.WindAt(tick) >= 33 && tick >= s.Start && tick < s.End)
-                    {
-                        long idx = Math.DivRem(tick - s.Start, AtmosphereStorm.Step, out long rem);
-                        double tt = rem / (double)AtmosphereStorm.Step;
-                        double size = s.Path[idx].SizeDeg + tt * (s.Path[idx + 1].SizeDeg - s.Path[idx].SizeDeg);
-                        double peak = AtmosphereStormWinds.Shape(s.WindAt(tick), AtmosphereStormWinds.Width(own, size, place.LatitudeDeg)).Peak;
-                        if (h.Distance < peak) { direct++; break; }
-                    }
-                }
-            }
-            double avgGale = galePassages > 0 ? (double)galeH / galePassages : double.NaN;
-            pf.WriteLine($"{cname},{F(place.LongitudeDeg, "F2")},{F(place.LatitudeDeg, "F2")},{hit},{direct},{galeH},{coreH},{eyeHits},{F(warnSum, "F1")},{F(signSum, "F1")},{galePassages},{F(avgGale, "F2")}");
-        }
-    }
+    WritePassages(name, t, r);
     Console.WriteLine($"[A] {name}: {all.Length} storms (60y), elapsed {sw.Elapsed.TotalSeconds:F1} s");
 }
+
+if (args.Contains("--warnings")) return;
 
 // --- B. Sea, trades, and birthplace environment dump on 6C-1 Earth ---
 {
@@ -595,3 +538,123 @@ using (var tf = new StreamWriter(Path.Combine(OutDir, "tornadoes.csv")))
     }
 }
 Console.WriteLine($"[D] turbines.csv, snow.csv, tornadoes.csv done in {sw.Elapsed.TotalSeconds:F1} s");
+
+// Match the main audit's birth cohort. Include the following year for late arrivals.
+void WritePassages(string name, AtmosphereTiles tiles, WindRules rules)
+{
+    var world = new AtmosphereWorld(tiles, Seed, rules);
+    using var pf = new StreamWriter(Path.Combine(OutDir, $"passages-{name}.csv"));
+    using var log = new StreamWriter(Path.Combine(OutDir, $"warnings-{name}.csv"));
+    pf.WriteLine("city,lon,lat,storms_hit,direct_hits,gale_hours,core_hours,eye_hits,warn_lead_h_sum,sign_lead_h_sum,gale_passages,avg_gale_dur_h");
+    log.WriteLine("city,id,formed,arrival,sign_h,warning_h,hourly_outlook_h,alert_poll_h,gale");
+    int total = 0, errors = 0, stale = 0, outlookMisses = 0;
+    foreach (var (city, place) in cities24)
+    {
+        double expected = world.Expected(place);
+        var hours = Enumerable.Range(0, 21).SelectMany(y => world.Year(place, expected, y)).ToArray();
+        var source = new ReplayHours(hours);
+        var arrivals = new Dictionary<ulong, TyphoonApproach>();
+        for (int h = 0; h < hours.Length; h++)
+            if (hours[h].InTyphoon)
+            {
+                var passage = hours[h].Passage ?? throw new InvalidDataException("Missing passage");
+                arrivals.TryAdd(passage.Id, new(passage, h * HourTicks));
+            }
+
+        // Independent oracle for the single upcoming storm slot. A nearer arrival
+        // can hide another. Keep that delay separate from late formation.
+        var due = new Dictionary<long, TyphoonApproach>();
+        foreach (var a in arrivals.Values.OrderBy(a => a.Arrival))
+            for (long h = Math.Max(0, a.Arrival / HourTicks - TyphoonApproach.SignHours); h * HourTicks < a.Arrival; h++)
+                if (a.Passage.Formed <= h * HourTicks) due.TryAdd(h, a);
+        var named = new Dictionary<ulong, long>();
+        for (long h = 0; h < 20 * YearHours + 14 * 24; h++)
+        {
+            long tick = h * HourTicks;
+            var next = TyphoonApproach.Next(source, tick);
+            bool found = due.TryGetValue(h, out var want);
+            if (found != next.HasValue || (found && (next?.Passage.Id != want.Passage.Id || next?.Arrival != want.Arrival)))
+                throw new InvalidDataException($"{name} {city} hour {h}: unexpected approach");
+            if (next is not { } n) continue;
+            var pass = new TyphoonPass(n.Passage.Id, 0, n.Arrival, n.Strong ? 1f : 0f, false, n.Passage.Formed);
+            bool outlook = n.Arrival - 12 * HourTicks <= tick;
+            if (outlook != (tick >= pass.Warning) || tick < n.Passage.Formed)
+                throw new InvalidDataException($"{name} {city} hour {h}: outlook disagrees with warning");
+            if (outlook) named.TryAdd(n.Passage.Id, tick);
+        }
+
+        int hit = 0, direct = 0, galeH = 0, coreH = 0, eyes = 0, gales = 0;
+        double warnSum = 0, signSum = 0;
+        foreach (var a in arrivals.Values)
+        {
+            var s = a.Passage.Storm;
+            if (s.Start < 0 || s.Start >= 20 * YearTicks) continue;
+            hit++;
+            var visit = TyphoonApproach.Visits(source, a.Arrival).Single(v => v.Passage.Id == s.Id);
+            long warning = Math.Max(s.Start, a.Arrival - 12 * HourTicks);
+            if (visit.Arrival != a.Arrival || visit.Warning != warning ||
+                !TyphoonApproach.Within(source, warning, 12).Any(x => x.Passage.Id == s.Id && x.Arrival == a.Arrival))
+                throw new InvalidDataException($"{name} {city} storm {s.Id}: map or forecast time mismatch");
+            double sign = Math.Min(TyphoonApproach.SignHours, (a.Arrival - s.Start) / (double)HourTicks);
+            double warn = (a.Arrival - warning) / (double)HourTicks;
+            double first = named.TryGetValue(s.Id, out long seen) ? (a.Arrival - seen) / (double)HourTicks : 0;
+            // Birth ticks need not fall on an hour. Check the exact boundaries
+            // separately from the UI caches, assuming reads at each bucket start.
+            bool Matches(long tick) => TyphoonApproach.Next(source, tick) is { } next &&
+                next.Passage.Id == s.Id && next.Arrival == a.Arrival;
+            long start = Math.Max(s.Start, a.Arrival - TyphoonApproach.SignHours * HourTicks);
+            // Signs refer to the nearest eligible storm only. Another storm can
+            // arrive between this one's sign and warning (Sapporo, frozen rules).
+            var nearest = arrivals.Values.Where(x => x.Passage.Formed <= start && x.Arrival > start &&
+                x.Arrival <= start + TyphoonApproach.SignHours * HourTicks).MinBy(x => x.Arrival);
+            if (Matches(start - 1) || (start < a.Arrival && TyphoonApproach.Next(source, start)?.Passage.Id != nearest.Passage.Id) ||
+                (warning < a.Arrival && !Matches(warning))) errors++;
+            long forecast = Math.Max(s.Start, a.Arrival - 120 * HourTicks);
+            if (!TyphoonApproach.Within(source, forecast, 120).Any(x => x.Passage.Id == s.Id && x.Arrival == a.Arrival) ||
+                TyphoonApproach.Within(source, forecast - 1, 120).Any(x => x.Passage.Id == s.Id))
+                throw new InvalidDataException($"{name} {city} storm {s.Id}: ship forecast mismatch");
+            const long poll = HourTicks / 10;
+            long refresh = ((warning + poll - 1) / poll) * poll;
+            double alert = refresh < a.Arrival && Matches(refresh) ? (a.Arrival - refresh) / (double)HourTicks : 0;
+            if (warn > 0 && alert == 0) stale++;
+            if (warn > 0 && first == 0) outlookMisses++;
+            warnSum += warn;
+            signSum += sign;
+            log.WriteLine($"{city},{s.Id},{s.Start},{a.Arrival},{F(sign)},{F(warn)},{F(first)},{F(alert)},{a.Strong}");
+
+            var pass = AtmosphereStormSite.Pass(s, place.LongitudeDeg, place.LatitudeDeg);
+            int gale = pass.Count(h => h.WindMs >= TyphoonApproach.GaleMs);
+            if (gale > 0) gales++;
+            galeH += gale;
+            coreH += pass.Count(h => h.WindMs >= 33);
+            double own = AtmosphereStormWinds.OwnSize(s);
+            bool close = false, eye = false;
+            foreach (var h in pass)
+            {
+                long tick = h.At * HourTicks;
+                if (tick >= s.End || s.WindAt(tick) < 33) continue;
+                long i = Math.DivRem(tick - s.Start, AtmosphereStorm.Step, out long rem);
+                double f = rem / (double)AtmosphereStorm.Step;
+                var left = s.Path[i];
+                var right = s.Path[i + 1];
+                double size = left.SizeDeg + f * (right.SizeDeg - left.SizeDeg);
+                double peak = AtmosphereStormWinds.Shape(s.WindAt(tick), AtmosphereStormWinds.Width(own, size, place.LatitudeDeg)).Peak;
+                close |= h.Distance < peak;
+                eye |= h.Distance < .55 * peak && left.Northern + f * (right.Northern - left.Northern) < .55 &&
+                    left.Land + f * (right.Land - left.Land) < .5;
+            }
+            if (close) direct++;
+            if (eye) eyes++;
+        }
+        total += hit;
+        pf.WriteLine($"{city},{F(place.LongitudeDeg, "F2")},{F(place.LatitudeDeg, "F2")},{hit},{direct},{galeH},{coreH},{eyes},{F(warnSum)},{F(signSum)},{gales},{F((double)galeH / gales, "F2")}");
+    }
+    Console.WriteLine($"{name}: {total} arrivals, {errors} timing mismatches, {stale} alert and {outlookMisses} outlook windows missed at refresh boundaries");
+    if (total == 0 || errors > 0 || stale > 0 || outlookMisses > 0) Environment.ExitCode = 1;
+}
+
+sealed class ReplayHours(WeatherMoment[] hours) : WeatherSource
+{
+    protected override bool Has(long hour) => hour >= 0 && hour < hours.Length;
+    protected override WeatherMoment Get(long hour) => hours[hour];
+}

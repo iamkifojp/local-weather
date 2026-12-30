@@ -166,3 +166,29 @@ The owner approved **Option 1**: waive the `−0.66 pt` `Alive 120 h` miss (`57.
   - Sea levelling: `winds.SeaC == storm.SeaC` (`dT = +0.00 °C`, `dSupply = +0.000` in all bands; `0–20° = 27.09 °C` vs `27.25 °C` ERA5).
   - Rain & monsoon: all 24 4A Earth cities (`20 y`, `mean_ratio=[0.81, 1.01]`, `max_yr/ceil=0.780`, `max_hr/cap=0.920`, `monsoon_min_warm=0.784`, `wd_over=none`) and 18 6C-1 cities (`10 y`, `mean_ratio=[0.95, 1.05]`, `max_yr/ceil=0.684`, `max_hr/cap=0.613`, `monsoon_min_warm=0.711`, `wd_over=none`) hold.
   - Downstream shifts recorded for 6C-6 (report only): `terrain320` thunder runs `2.015 → 1.924`/yr, squall runs `0.075 → 0.118`/yr (`ge5% 3.8 → 5.9%`); snowy cities see higher wind in snow (`Tromsø whiteout 0.5 → 5.2`/yr, `Halifax 5.4 → 13.0`/yr, `Sapporo 4.5 → 7.9`/yr); windier sites see higher Balanced/Realistic turbine output (e.g. `Hamburg ms 2.36 → 4.39`, `colony_34166 1.68 → 1.33`).
+
+### Warning and forecast reassessment · 30 December 2026
+
+**6C-4 remains open for a UI timing decision.** The offline forecast picked the correct arrival across all four comparisons. A cached answer can hide a short warning until impact. This also happens with frozen rules.
+
+The old audit counted storms that came near a city and used their first track hour as the arrival. [The corrected audit](../../tools/atmosphere/audit_6c4/Program.cs) reads the first local `InTyphoon` hour for each storm ID from `AtmosphereWorld.Year`. It follows storms born in years 0–19 into year 20. All four runs used the same 24 city sites and seed −1401110502. The 6C-1 comparisons use ERA5 world fields with the same 24 local inputs as the 3E comparisons.
+
+| World and rules | Local arrivals | Mean sign window | Mean warning window | Alert windows missed | Outlook windows missed (gales) |
+|---|---:|---:|---:|---:|---:|
+| 3E frozen | 178 | 29.21 h | 10.56 h | 3 | 16 (2) |
+| 3E current | 181 | 30.45 h | 10.98 h | 2 | 12 (3) |
+| 6C-1 frozen | 175 | 28.95 h | 10.56 h | 3 | 16 (2) |
+| 6C-1 current | 184 | 30.65 h | 11.06 h | 2 | 11 (4) |
+
+- **Timing passed.** All 718 local arrivals agreed with the map visit and ship forecast checks. Every hourly approach matched the earliest eligible local arrival. At the exact 36 h sign boundary (or formation if later), the nearer storm took priority when two approached Sapporo. Each storm was available at its 12 h warning or formation, whichever came later. The 120 h ship list excluded storms before formation or outside its horizon. [5D](5d-presentation.md) reserves the separate 3D-1 prediction model for Weather Tech.
+- **Refresh check failed.** The table assumes a read at the beginning of each [250-tick alert interval](../../src/Game/TyphoonNotice.cs#L55) and [2,500-tick outlook hour](../../src/UI/StormPreview.cs#L169), with the same weather source and authority. In 6C-1 current, two weak storms formed 225 and 43 ticks before hitting Mumbai. The previous cached answer could last through both windows. The 11 outlook cases include those two. Four involved gales. These are possible misses under that schedule. Actual UI polling and sign visibility were not measured.
+- **Recommendation.** Invalidate cached approaches and outlook text when a newly formed storm becomes eligible. Preserve the rule against revealing any storm before formation. Await owner approval before changing runtime code.
+
+The first replay sampled only whole hours. Exact formation checks separated short notice from cache delays. The final replay accounted for overlapping signs in the frozen Sapporo case. Release build clean. The audit exits 1 for the refresh misses. Saved results are in `.local/atmosphere/6c4/notice/`. No game launch or full suite.
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$dotnet10" build tools/atmosphere/audit_6c4 -c Release --no-restore -p:UseSharedCompilation=false
+"$dotnet10" tools/atmosphere/audit_6c4/bin/Release/net10.0/Audit.dll .local/atmosphere/6c4/notice --warnings
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.report_6c4 .local/atmosphere/6c4/notice --warnings
+```

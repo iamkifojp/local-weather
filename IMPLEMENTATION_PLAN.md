@@ -3047,3 +3047,9 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved **Option 1** ([details and verification](docs/atmosphere/6c4b-births.md#applied--30-december-2026)): waived the `−0.66 pt` `Alive 120 h` miss (`57.06%` vs `57.72%`) and applied `B5_wake_spin` (`Late=5`, wake `48/24/144 h`, `Apart=10.0°`, `Rise=1.0`, `Rate=0.0678125`) plus Option B (`Level` moved into `AtmosphereWinds.SeaC` only, base winds untouched) under `WindRules.Current`. `WindRules.Frozen` keeps pre-6C-3/pre-6C-4 parity; Option D (wide-ocean trades) skipped.
 - Verified offline (no game launch, no full suite): all 6 Release builds clean (0 warnings/errors); `Climate.Tests` `13,820 passed, 0 failed`; `Parity.dll` default, `storms`, and `wind-preview` passed (`everyday` has 0 non-edge misses); post-apply `audit_6c4` `6c1_current` matches `B5_wake_spin` byte-for-byte, `winds.SeaC == storm.SeaC` (`dT=+0.00 °C`, `0–20° = 27.09 °C`), and 24/18-city rain & monsoon marks hold. Downstream turbine/snow/squall shifts recorded for 6C-6.
 - Next is **6C-5 Value Checker (Codex, fresh session)**. Review `4bf36a7..HEAD` first, then run Real Earth (unchanged) and default Planetsmith worlds through the checker. Local `main`, unpushed.
+
+**6C-4 review / reopened, 6C-5 blocked / 30 December 2026 / Codex**
+
+- Fixed local arrival counting in `audit_6c4` and `report_6c4.py`. [Commands and evidence](docs/atmosphere/6c4b-births.md#warning-and-forecast-reassessment--30-december-2026). Release build clean, offline replay exited 1. No game launch or full suite.
+- Exact warning, map and forecast timing passed for 718 arrivals. On current ERA5 tracks, reads at refresh boundaries can miss 2 of 184 alerts and 11 outlook windows, including 4 gale outlooks. The frozen comparison also shows misses.
+- Await owner approval to address cache timing in TyphoonNotice and StormPreview before 6C-5. Runtime unchanged. Existing waivers and deferrals stand.
