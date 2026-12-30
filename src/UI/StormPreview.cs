@@ -184,14 +184,16 @@ internal sealed class StormPreview(PlanetTile tile)
         if (blocked)
             return text = "LocalWeather_LocalOutlook".Translate() + "\n" + "LocalWeather_StormBlocked".Translate();
 
-        bool early = GenDate.DaysPassedSinceSettle < 8, sand = KnownWeather.ForStage(StormWeather.Sandstorm) != null;
+        // A new colony's weather is softened for eight days. Later hours are not, even when read before then.
+        long softened = now - Find.TickManager.TicksSinceSettle + 8L * Day;
+        bool sand = KnownWeather.ForStage(StormWeather.Sandstorm) != null;
         float? same = tile.Tile.PrimaryBiome.constantOutdoorTemperature;
         HourKind Kind(long tick)
         {
             WeatherMoment m = source.HourAt(tick);
             float celsius = tick <= now ? map.mapTemperature.OutdoorTemp :
                 same ?? GenTemperature.GetTemperatureFromSeasonAtTile((int)tick, tile) + m.AnomalyC;
-            return SiteClimate.Kind(m, source.Place, celsius, early, sand);
+            return SiteClimate.Kind(m, source.Place, celsius, early: System.Math.Max(tick, now) < softened, sand);
         }
         var outlook = SiteOutlook.Read(source, now, midnight + 2 * Day, Kind);
         var lines = new List<string>();

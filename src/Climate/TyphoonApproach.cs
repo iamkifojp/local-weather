@@ -30,10 +30,10 @@ internal readonly record struct TyphoonApproach(TyphoonPassage Passage, long Arr
         {
             AtmosphereStorm storm = Passage.Storm;
             double range = AtmosphereStorm.Distance(storm.CentreAt(Warning), place);
-            for (long t = Last; t < storm.ShownEnd; t += WeatherSource.TicksPerHour / 2)
+            for (long t = Last + WeatherSource.TicksPerHour; t < storm.ShownEnd; t += WeatherSource.TicksPerHour / 2)
                 if (AtmosphereStorm.Distance(storm.CentreAt(t), place) > range)
                     return t;
-            return storm.ShownEnd;
+            return Math.Max(storm.ShownEnd, Last + WeatherSource.TicksPerHour);
         }
     }
 

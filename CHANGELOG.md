@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · The Weather tab no longer understates storms due just after a new colony's first eight days. A typhoon's map symbol now stays through its last affected hour. Release build and `typhoon-approach` passed. Not checked in the game.
+
 - 31 December 2026 · [W4 complete](docs/atmosphere/w4-recheck.md). The owner approved keeping heavy snow at 3 mm/h and whiteouts at 8 m/s. The 1.2 site search keeps Snow, Windy and Calm. Heavy snow and Blizzard remain unavailable as filters. The revised two-storm check passed. Verified natural cirrus and a full-strength blizzard at the same colony. Waiting for the final PNG fixed the missing screenshot in the windowed check.
 
 - 31 December 2026 · Winter storm warnings now account for the exact end of the first eight days. Map symbols stay through the last affected hour. Release build and `winter-approach` passed.

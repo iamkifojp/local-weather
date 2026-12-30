@@ -3314,3 +3314,10 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved the [W4 results](docs/atmosphere/w4-recheck.md). Keep heavy snow at 3 mm/h and whiteout wind at 8 m/s. Keep Snow, Windy and Calm in the 1.2 site search. Heavy snow and Blizzard stay unavailable as filters.
 - Confirmed the approved settings in WeatherTransitions, StormLooks, OrbitalFilter and TileTraits. Offline measurements and the windowed two-storm check are complete. Documentation only at closure, no gameplay changes or test reruns.
 - Nothing remains open in W4. Next planned task is 6B-2, Claude Code, after the phase gate. Local main, unpushed.
+
+### W4 review and two Phase 5 display fixes · 31 December 2026 · Claude Code
+
+- **W4 review.** No defects in its changes. Tables match the saved results, approved values are in the code, and both screenshots match the notes.
+- **Fixed with the owner's approval**, both from Phase 5 and the same mistakes `aa3a4c6` fixed for winter storms. `StormPreview` judges the first eight days hour by hour, so the Weather tab no longer understates weather after them. `TyphoonApproach.LostAt` keeps the map symbol through the last affected hour. The weather itself is unchanged.
+- **Checks.** Release build clean, `typhoon-approach` passed with the stronger last-hour assertion. The Weather tab fix was reviewed in code only. No game launch.
+- Earlier phases clear, no open PRs. Accepted misses and existing deferrals stand. **Next: 6B-2, Claude Code.** Local `main`, unpushed.

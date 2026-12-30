@@ -104,8 +104,8 @@ internal static class TyphoonApproachChecks
         Direction home = Direction.At(130, 20);
         long lost = visit.LostAt(home);
         double range = AtmosphereStorm.Distance(storm.CentreAt(alert), home);
-        Require(lost >= visit.Last && lost < storm.ShownEnd && AtmosphereStorm.Distance(storm.CentreAt(lost), home) > range &&
-            (lost == visit.Last || AtmosphereStorm.Distance(storm.CentreAt(lost - Hour / 2), home) <= range), "Lost at the wrong distance");
+        Require(lost >= visit.Last + Hour && lost < storm.ShownEnd && AtmosphereStorm.Distance(storm.CentreAt(lost), home) > range &&
+            (lost == visit.Last + Hour || AtmosphereStorm.Distance(storm.CentreAt(lost - Hour / 2), home) <= range), "Lost at the wrong distance");
         Require(TyphoonApproach.Visits(source, lost) is [var late] && late.LostAt(home) == lost, "Contact changed after the storm passed");
         // The drawn circle ends where the colony's storm begins, to within the hour's travel.
         var (middle, drawn) = AtmosphereStormSite.Circle(storm, arrival);
