@@ -790,7 +790,7 @@ for part in sweep edges limits box eased; do "$dotnet10" "$tool/bin/Release/net1
 2. If nothing is outside, pass the same input through without copying it. Otherwise change the season, then the fall, then the mean on a private copy, with the same shapes as the stress runs.
 3. Build typhoon winds, sea, births and tracks from the copy. Passing lows near typhoons still come from the planet’s own winds, so that they match the weather a colony sees.
 4. Average storms over years 0–19. Above 90, ease toward 105 and scale every birth chance by the same factor.
-5. Guards. A storm about to cross the equator fades over its last day and ends there. Peaks above 96 m/s ease toward 100. No year takes more than 120 births.
+5. Guards. A storm about to cross the equator fades over its last day and ends there. Peaks above 96 m/s ease toward 100. No year takes more than 120 births. Since 6B-2 the limit [grows when a player asks for more typhoons](6b2-storm-settings.md#as-built--31-december-2026), awaiting the owner.
 
 **Worlds.** Untouched set: ERA5, Real Earth, both default Planetsmith worlds and their 30% and 40% land variants. Extreme set, on the six Planetsmith inputs: seas 7, 14 and 20 °C warmer, season range 3 and 4 times, no fall, and 14 °C warmer with 3 times the season and no fall. Eighty years each.
 

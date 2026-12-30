@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 31 December 2026 · [Typhoon settings](docs/atmosphere/6b2-storm-settings.md) for 1.2. Two sliders set how many typhoons form and how strong they are, with the planet's yearly number below. Each save keeps its own, and a change affects only typhoons that have not formed yet. Release builds, one targeted check and one windowed run with a reload passed.
+- 31 December 2026 · [Typhoon settings](docs/atmosphere/6b2-storm-settings.md) for 1.2. Two sliders set how many typhoons form and how strong they are, with the planet's yearly number below. Each save keeps its own, and a change affects only typhoons that have not formed yet. The limit of 120 typhoons a year rises for players who ask for more, awaiting the owner. Release builds, one targeted check and one windowed run with a reload passed.
 
 - 31 December 2026 · The Weather tab no longer understates storms due just after a new colony's first eight days. A typhoon's map symbol now stays through its last affected hour. Release build and `typhoon-approach` passed. Not checked in the game.
 
