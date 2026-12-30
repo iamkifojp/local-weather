@@ -40,6 +40,49 @@ public static class Forecast5D5Steps
     [Then("the landing screen describes a coast with a typhoon on the way", TimeoutSeconds = 280)]
     public static async Task Landing(PickleContext ctx)
     {
+        await ChooseCoast(ctx);
+        var init = Find.GameInitData;
+        var chosen = init.startingSeason;
+        var surface = Find.WorldGrid.Surface;
+        long landing = GenTicks.TicksAbs;
+        string text = new StormPreview(site).Read();
+        Say("ship says: " + text);
+        string period = ((int)(arrival - landing)).ToStringTicksToPeriod(allowSeconds: false);
+        ctx.Assert(text.Contains((strong ? "LocalWeather_LandingStrong" : "LocalWeather_LandingWeak").Translate(period)), "The landing text misses the typhoon: " + text);
+        ctx.Assert(LiveTyphoonMap.BeforeLanding(landing)!.Count > 0, "No storm on the ship's map");
+
+        await Tab(ctx, site, 300f);
+        await Shot(ctx, "01-ship-typhoon-coast");
+        await Frames(ctx, "ship, tab open");
+        // Three unlike places, chosen by their own climate.
+        PlanetTile Find1(Func<int, bool> ok) => new(Enumerable.Range(0, surface.TilesCount).First(i => i % 11 == 0 && !surface.Tiles[i].WaterCovered && ok(i) && TileFinder.IsValidTileForNewSettlement(new PlanetTile(i))));
+        float[] damp = Planetsmith.Generation.PlanetsmithClimateCache.AridityIndex!, monsoon = Planetsmith.Generation.PlanetsmithClimateCache.MonsoonStrength!, inland = Planetsmith.Generation.PlanetsmithClimateCache.Continentality!;
+        float Lat(int i) => Mathf.Abs(surface.LongLatOf(new PlanetTile(i)).y);
+        foreach (var (name, tile) in new[]
+        {
+            ("02-ship-dry-inland", Find1(i => damp[i] < .2f && inland[i] > .5f && Lat(i) is > 15 and < 45)),
+            ("03-ship-monsoon", Find1(i => monsoon[i] > .6f && damp[i] > .7f)),
+            ("04-ship-cold-coast", Find1(i => damp[i] > 1f && inland[i] < .15f && Lat(i) is > 48 and < 60)),
+        })
+        {
+            long asking = Stopwatch.GetTimestamp();
+            await Tab(ctx, tile, 300f);
+            Say($"{name} tile {tile.tileId}, ready after {Stopwatch.GetElapsedTime(asking).TotalMilliseconds:F0} ms with the camera, wet half starts {SiteForecast.Read(tile, out _)?.Live?.WetStart}");
+            await Shot(ctx, name);
+        }
+        // 1.1 on the same screen, then back.
+        LocalWeatherMod.Settings!.NewWeather = false;
+        await Tab(ctx, site, 300f);
+        ctx.Assert(!SiteForecast.Applies && !WorldCloudLayer.IsReady && TileTyphoons.BeforeLanding, "1.1 should speak on the ship with the box off");
+        await Shot(ctx, "05-ship-box-off");
+        LocalWeatherMod.Settings.NewWeather = true;
+        await ctx.WaitUntil(() => LandingPlanet.Ready() != null && WorldCloudLayer.ShowsAll, 40f);
+        (init.startingSeason, init.startingTile) = (chosen, site);
+        ctx.Assert(GenTicks.TicksAbs == landing, "The landing date moved");
+    }
+
+    internal static async Task<(PlanetTile Tile, ulong Id, long Arrival)> ChooseCoast(PickleContext ctx)
+    {
         Directory.CreateDirectory(Folder);
         lessons = Prefs.AdaptiveTrainingEnabled;
         Prefs.AdaptiveTrainingEnabled = false;
@@ -111,41 +154,7 @@ public static class Forecast5D5Steps
         var coming = TyphoonApproach.Within(LandingPlanet.Hours(site, landing)!, landing, TyphoonWorldLayer.MostAhead).First();
         (stormId, arrival, strong) = (coming.Passage.Id, coming.Arrival, coming.Strong);
         Say($"{chosen}, tile {site.tileId} at {surface.LongLatOf(site)}, {site.Tile.PrimaryBiome.defName}, landing {landing}, storm {stormId} in {(arrival - landing) / (float)Hour:F1} h after {asked} asked");
-
-        string text = new StormPreview(site).Read();
-        Say("ship says: " + text);
-        string period = ((int)(arrival - landing)).ToStringTicksToPeriod(allowSeconds: false);
-        ctx.Assert(text.Contains((strong ? "LocalWeather_LandingStrong" : "LocalWeather_LandingWeak").Translate(period)), "The landing text misses the typhoon: " + text);
-        ctx.Assert(LiveTyphoonMap.BeforeLanding(landing)!.Count > 0, "No storm on the ship's map");
-
-        await Tab(ctx, site, 300f);
-        await Shot(ctx, "01-ship-typhoon-coast");
-        await Frames(ctx, "ship, tab open");
-        // Three unlike places, chosen by their own climate.
-        PlanetTile Find1(Func<int, bool> ok) => new(Enumerable.Range(0, surface.TilesCount).First(i => i % 11 == 0 && !surface.Tiles[i].WaterCovered && ok(i) && TileFinder.IsValidTileForNewSettlement(new PlanetTile(i))));
-        float[] damp = Planetsmith.Generation.PlanetsmithClimateCache.AridityIndex!, monsoon = Planetsmith.Generation.PlanetsmithClimateCache.MonsoonStrength!, inland = Planetsmith.Generation.PlanetsmithClimateCache.Continentality!;
-        float Lat(int i) => Mathf.Abs(surface.LongLatOf(new PlanetTile(i)).y);
-        foreach (var (name, tile) in new[]
-        {
-            ("02-ship-dry-inland", Find1(i => damp[i] < .2f && inland[i] > .5f && Lat(i) is > 15 and < 45)),
-            ("03-ship-monsoon", Find1(i => monsoon[i] > .6f && damp[i] > .7f)),
-            ("04-ship-cold-coast", Find1(i => damp[i] > 1f && inland[i] < .15f && Lat(i) is > 48 and < 60)),
-        })
-        {
-            long asking = Stopwatch.GetTimestamp();
-            await Tab(ctx, tile, 300f);
-            Say($"{name} tile {tile.tileId}, ready after {Stopwatch.GetElapsedTime(asking).TotalMilliseconds:F0} ms with the camera, wet half starts {SiteForecast.Read(tile, out _)?.Live?.WetStart}");
-            await Shot(ctx, name);
-        }
-        // 1.1 on the same screen, then back.
-        LocalWeatherMod.Settings!.NewWeather = false;
-        await Tab(ctx, site, 300f);
-        ctx.Assert(!SiteForecast.Applies && !WorldCloudLayer.IsReady && TileTyphoons.BeforeLanding, "1.1 should speak on the ship with the box off");
-        await Shot(ctx, "05-ship-box-off");
-        LocalWeatherMod.Settings.NewWeather = true;
-        await ctx.WaitUntil(() => LandingPlanet.Ready() != null && WorldCloudLayer.ShowsAll, 40f);
-        (init.startingSeason, init.startingTile) = (chosen, site);
-        ctx.Assert(GenTicks.TicksAbs == landing, "The landing date moved");
+        return (site, stormId, arrival);
     }
 
     [Then("the clouds thin out as the camera comes closer", TimeoutSeconds = 60)]
@@ -168,8 +177,7 @@ public static class Forecast5D5Steps
         }
     }
 
-    [Then("the colony there meets the same typhoon from first signs to passing", TimeoutSeconds = 290)]
-    public static async Task Passage(PickleContext ctx)
+    internal static async Task Settle(PickleContext ctx)
     {
         LongEventHandler.QueueLongEvent(() =>
         {
@@ -186,6 +194,14 @@ public static class Forecast5D5Steps
         Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
         Find.WindowStack.Windows.OfType<Dialog_NodeTree>().ToList().ForEach(d => d.Close(false));
         Say($"landed at {GenTicks.TicksAbs}, {(arrival - GenTicks.TicksAbs) / (float)Hour:F1} h before; planet handed over: copy {LiveAtmosphere.Took.CopyMs:F0} ms, work {LiveAtmosphere.Took.WorkMs:F0} ms");
+    }
+
+    [Then("the colony there meets the same typhoon from first signs to passing", TimeoutSeconds = 290)]
+    public static async Task Passage(PickleContext ctx)
+    {
+        await Settle(ctx);
+        Map map = Find.CurrentMap;
+        ctx.Require(AtmosphereColonies.Controls(map, out var source), "The new weather does not run the colony");
         var next = TyphoonApproach.Next(source!, arrival - Hour);
         ctx.Require(next is { } same && same.Passage.Id == stormId && same.Arrival == arrival && same.Strong == strong,
             $"The colony's typhoon is not the ship's: {next?.Passage.Id} at {next?.Arrival}, expected {stormId} at {arrival}");
@@ -342,13 +358,13 @@ public static class Forecast5D5Steps
         Say($"box on again: worked out in {LiveAtmosphere.Took.WorkMs:F0} ms, same warning");
     }
 
-    private static void Jump(long abs)
+    internal static void Jump(long abs)
     {
         Find.TickManager.DebugSetTicksGame((int)(GenTicks.TicksGame + abs - GenTicks.TicksAbs));
         Find.World.tileTemperatures.ClearCaches();
     }
 
-    private static void Tick(int count)
+    internal static void Tick(int count)
     {
         for (int i = 0; i < count; i++)
             Find.TickManager.DoSingleTick();
@@ -368,7 +384,7 @@ public static class Forecast5D5Steps
     }
 
     /// <summary>Opens the Weather tab on a site and waits until the site is described.</summary>
-    private static async Task Tab(PickleContext ctx, PlanetTile tile, float height)
+    internal static async Task Tab(PickleContext ctx, PlanetTile tile, float height)
     {
         if (Current.ProgramState == ProgramState.Playing)
             Find.MainTabsRoot.EscapeCurrentTab(playSound: false);

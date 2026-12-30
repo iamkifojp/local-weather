@@ -101,7 +101,7 @@ public static class Typhoon5C5Steps
         return (times[count / 2], times[^1]);
     }
 
-    private static void ClearConditions(Map map)
+    internal static void ClearConditions(Map map)
     {
         foreach (GameCondition c in map.gameConditionManager.ActiveConditions.ToList())
             c.End();
@@ -125,7 +125,7 @@ public static class Typhoon5C5Steps
     private static string Tip(string name) =>
         ((string)AccessTools.DeclaredMethod(typeof(LiveSkyHud), name).Invoke(null, null)!).Replace("\r", "").Replace("\n", " | ");
 
-    private static WeatherMoment[] GetYearHours(PickleContext ctx, PlanetTile tile, int year)
+    internal static WeatherMoment[] GetYearHours(PickleContext ctx, PlanetTile tile, int year)
     {
         Array colonies = (Array)ColoniesField.GetValue(null)!;
         object? colony = null;

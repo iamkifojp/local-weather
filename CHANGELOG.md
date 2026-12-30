@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [5E gameplay and visual review](docs/atmosphere/5e-coherence.md#results--30-december-2026) verified a mid-typhoon reload, pinned forecasts, world clouds for two colonies and an orbital crew, and the supercell funnel through weaker wind and clearing. Matched saves showed no repeat of the apparent tick slowdown. Release build clean, combined windowed check and focused fade capture each passed 1/1. No gameplay changes.
+
 - 30 December 2026 · Restoring cloud sight while paused now brings back the colony circle. Hourly cloud transitions use the current zoom opacity. Release build clean, windowed `world-clouds.feature` passed 1/1 with the paused visibility check. The fade in motion remains for 5E.
 
 - 30 December 2026 · Completed the [5D-5 combined windowed check](docs/atmosphere/5d-presentation.md#5d-5-results-30-december-2026) (`pickle-ld47txy0`, **1/1 passed**, 0 errors). One typhoon was the same storm on the landing screen, in the colony's signs and 12-hour warning, on the world map and in the Weather tab, and 1.1 returned with the box off. Closed an empty strip in the Weather tab that hid its last cards in the new weather. World map clouds now thin out steadily as you zoom in, so the ground shows through up close.
