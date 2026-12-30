@@ -1,6 +1,6 @@
 # W2 · Winter cyclone local weather
 
-**Marks registered 31 December 2026 · before any W2 model code.** Builds on the owner-accepted [W1 winter cyclone model](w1-winter-cyclones.md) (`WindRules.Current.Winter = 0.5`). Do not retune W1 wind parameters (`Deepen`, `Favour`, `Winter`). Limit tuning to at most two general rounds (Round 1 plus one optional pre-registered Round 2); then stop and report for owner acceptance before W3.
+**Scored 31 December 2026 · accepted by the owner with [two recorded misses](#residual-misses--notes).** Do not retune. Builds on the owner-accepted [W1 winter cyclone model](w1-winter-cyclones.md) (`WindRules.Current.Winter = 0.5`). Do not retune W1 wind parameters (`Deepen`, `Favour`, `Winter`). Limit tuning to at most two general rounds (Round 1 plus one optional pre-registered Round 2); then stop and report for owner acceptance before W3.
 
 ## Rules
 
@@ -51,7 +51,7 @@ Score once and save to `.local/atmosphere/w2/round2.txt`, then stop regardless o
 
 ## Round 2 results · 31 December 2026
 
-Output saved to `.local/atmosphere/w2/round2.txt` (`17.1 s`), with New York traces in `ny_equatorward_trace.txt` and `ny_poleward_trace.txt`. Tuning stopped here as registered; awaiting owner acceptance before W3.
+Output saved to `.local/atmosphere/w2/round2.txt` (`17.1 s`), with New York traces in `ny_equatorward_trace.txt` and `ny_poleward_trace.txt`. Tuning stopped here as registered; **accepted by the owner on 31 December 2026** with the two recorded misses below. Do not retune.
 
 | # | Mark | Round 2 result | Status |
 |---|---|---|---|
@@ -72,4 +72,4 @@ Output saved to `.local/atmosphere/w2/round2.txt` (`17.1 s`), with New York trac
 - **Mark 10 (`11-dev` `|lat| < 15°` `17,555` site-hours):** `WinterAt` is strictly `0` below `15°`, so no winter-cyclone frontal/wrap lift or squall reaches the tropics. The remaining hourly diffs come from the outer bowl of W1's `lowWind` (from deepening lows centered near `27°`) feeding `rainU`/`rainV` between `~2°` and `14.9°`, with yearly totals unchanged (`0.000000 mm/yr`).
 - **Verification (offline only, no game launch, no full suite):** Release builds clean (`0` warnings / `0` errors) for `src/LocalWeather.csproj`, `tests/Climate.Tests/LocalWeather.Climate.Tests.csproj`, `tools/atmosphere/study_w1/Study.csproj`, and `tools/atmosphere/study_w2/StudyW2.csproj`. Targeted `Climate.Tests` (`planet-clouds`, `site-climate`, `planet-check`, `orbital-filter`, `sky-readout`, `live-tornado`) all passed.
 - **Not tested:** in-game rendering, warnings, HUD, Weather tab, and reload/clearing (W3), plus W4 recheck of `WhiteoutMs`, `HeavySnowMm`, and `Windy`/`Calm`/snow filters.
-- **Next:** owner accepts W2 (with its two residual misses) or redirects before **W3 (Claude Code)**.
+- **Next:** **W3 (Claude Code, fresh session)** — winter cyclones in the game (name, warning, map symbol, `deep_low` icon, Weather tab line, wind damage, one windowed storm with reload and clearing).
