@@ -1,0 +1,7 @@
+arm,regional_error,passed,misses
+level50,2.5914,False,JJA central cell | JJA east | SON east
+level0,2.38,False,JJA central cell | JJA east | SON central cell | SON east | SON east cell
+belt80,2.4469,False,JJA central cell | SON central cell
+belt60,2.1531,False,JJA west | JJA west cell | JJA central cell | SON west | SON west cell | SON central cell | SON east
+advance2,2.8231,False,JJA west | JJA central | JJA east | JJA southern
+advance4,2.7857,False,JJA west | JJA central | JJA east | JJA southern | SON west cell | SON central cell

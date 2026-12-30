@@ -509,3 +509,46 @@ tool=tools/atmosphere/check_6c5/weather
 "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" validate-taper
 .local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.validate_taper
 ```
+
+### Separate tropical wind trials · 31 December 2026
+
+**Before scoring.** Compare the unchanged surface wind with half and zero equatorial levelling, 80% and 60% base belt strength, and base belt phase advanced two and four model days. Change one term at a time at day 20 and day 35. Keep monsoon timing, heat, drag, transport, levelling in the belt trials, storm inputs and ocean fixed. Apply the resulting everyday vector difference across all longitudes, fading in from 0 to 10°S and out from 16 to 20°S. Smooth the hourly adjustment to zero at the June–November boundaries to leave every December–May hour intact. No city overrides.
+
+**Selection.** Require smaller vector error in both June–August and September–November over the previous 48 cells and smaller Darwin hourly mean and P95 errors in both seasons. Require no mean vector error increase in either season on mixed coast cells (20–80% land) in each of 100–120, 120–150 and 150–165°E within 0–20°S or across the full southern tropical coastal belt. Flag any nearby mixed cell losing more than 0.25 m/s as a veto. Compare vectors at the four seasonal anchors against the archived monthly ERA5 grid. Check Darwin years 0–9 against hourly ERA5 with the saved validated taper, frozen cloud and moving systems. Require identical wet-season speeds, baseline parity and identical archived tracks. If several qualify prefer the smallest mean regional vector error over the two target seasons. Keep failures offline.
+
+#### Tropical trial findings
+
+**None of the six candidates passed the coastal safeguards.** Keep the current everyday winds and the validated 250–1,000 km storm taper as the offline baseline. [Selection results](6c5/tropics/selection.csv) list each missed criterion.
+
+| Independent change | Northern Australia vector error | Darwin June–August mean | Darwin September–November mean | Coastal reason to reject |
+|---|---:|---:|---:|---|
+| Unchanged | 2.857 | 7.22 | 3.79 | Reference run |
+| Half levelling | 2.591 | 6.64 | 3.49 | Central cell and eastern mean |
+| No levelling | 2.380 | 6.07 | 3.19 | Central and eastern cells, eastern mean |
+| Belt strength 80% | 2.447 | 6.51 | 3.11 | Two central cells |
+| Belt strength 60% | 2.153 | 5.80 | 2.45 | Western and eastern means, western and central cells |
+| Belt phase 2 days earlier | 2.823 | 7.19 | 3.65 | All four June–August coastal means |
+| Belt phase 4 days earlier | 2.786 | 7.16 | 3.47 | All four June–August coastal means and two sectors with individual losses |
+| ERA5 | 0 | 2.56 | 1.94 | Observations |
+
+Speeds are in m/s. Regional error averages the two seasonal mean vector errors over 48 cells. [Darwin hourly results](6c5/tropics/darwin.csv) include the unchanged tapered storms. All six changes improved its mean and P95 in both target seasons. Even the strongest belt reduction left just 1.58% of June–August hours below 3 m/s against 63.50% observed. The December–February mean remains low at 1.52 against 2.46 m/s.
+
+[Coastal and regional vectors](6c5/tropics/vectors.csv) cover 72 mixed cells across the southern tropical belt. The nearby western, central and eastern groups contain 14, 29 and just one cell respectively. Treat the eastern result as a single location. The 80% belt trial improved all group means. Its largest nearby loss was 0.578 m/s at 16.25°S, 146.25°E in September–November. [Component comparison](6c5/tropics/components.csv) shows the westward wind was already weak at 3.13 versus 4.57 m/s there and weakened further to 2.56. Reducing the northward bias alone would avoid some of that cost.
+
+**Exploratory follow-up.** [Saved-vector blends](6c5/tropics/sensitivity.csv) measure fractions of the response to the 80% strength trial. A quarter of that response lowered regional error by 0.125 and 0.098 m/s, with maximum individual losses of 0.226 and 0.127 across all 72 coastal cells. A 40% blend kept nearby losses below 0.25 but lost 0.362 elsewhere. These post-selection estimates do not establish an hourly result or an equivalent pressure coefficient. Next test 95% belt strength directly and compare a separate adjustment to the northward component that preserves the westward flow. Keep the wet-season lock and include the wider coastal screen.
+
+#### Scope and reproduction
+
+The checker solves the existing tropical drag and momentum equations on private pressure fields. Levelling trials scale the difference between timed and levelled surface pressure. Belt trials change only the original smoothed belt contribution. Advancing the belt phase evaluates its seasonal shift and pressure profile at a later date on the same thermal field. Days 22 and 24 are symmetric about the day-23 seasonal peak, so the two phase trials have identical day-20 anchor vectors. The differing day-35 vectors affect interpolated hours.
+
+Only the seasonal surface wind difference enters the diagnostic. It uses the ordinary seasonal interpolation and smooth ramps over days 12.5–20 and 35–42.5. Moving systems, cloud, terrain and the shared 27–37° ocean remain fixed. Of 14,400 Darwin hours, six in the affected window had no reliable wind bearing and kept their baseline speed. The prior Darwin replay, cloudy local winds, 192 regional baseline vectors and 20-year track export matched. All 7,200 December–May Darwin hours and both protected seasonal grid fields remained identical for every trial. Coastal checks compare grid anchors, without hourly replays outside Darwin. No gameplay changes or game launch.
+
+With the earlier taper exports and ERA5 archives available, run from the repository root
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+tool=tools/atmosphere/check_6c5/weather
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" tropics
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.tropics
+```

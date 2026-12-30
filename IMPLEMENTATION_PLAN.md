@@ -3144,3 +3144,13 @@ For the final version. The trial build stays as it is for T3.
 - [Evidence and commands](docs/atmosphere/6c5-checker.md#separate-year-validation-and-pressure-trace--31-december-2026). Release checker clean, years 60–79 track export identical, 518,400 site-hours and 192 seasonal vectors checked. No game launch, full suite or runtime adoption.
 - The 250–1,000 km taper passed both decades and retained all 646 gale hours. Gains concentrate at Numazu. Four site-decade P95 errors worsened. Shared ocean and storm evolution unchanged.
 - Darwin’s excess northward flow begins in the pressure belts and grows under equatorial levelling. Await owner direction on separate everyday levelling and belt trials. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.
+
+**6C-5 / everyday tropical wind trials approved / 31 December 2026 / Codex**
+
+- Test levelling, belt strength and timing independently. Preserve wet-season wind, nearby coasts, the shared 27–37° ocean, storm evolution and the validated 250–1,000 km wind taper.
+
+**6C-5 / independent tropical wind trials complete / 31 December 2026 / Codex**
+
+- [Commands and evidence](docs/atmosphere/6c5-checker.md#separate-tropical-wind-trials--31-december-2026). Release checker clean, original track export identical, validated taper and ocean fixed. All 7,200 protected Darwin hours identical per arm. No runtime change, full suite or game launch.
+- All six independent adjustments improved northern Australia and Darwin in both seasons. None passed every coastal safeguard. The 80% belt improved group means but weakened already deficient westward flow in two central cells.
+- Await owner direction on a direct 95% belt trial and a separate northward correction with wider coastal protection. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.

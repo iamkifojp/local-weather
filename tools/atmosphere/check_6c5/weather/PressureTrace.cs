@@ -5,17 +5,18 @@ using static PlanetsmithLocalWeather.AtmosphereGrid;
 
 // Invoke the original intermediate functions only in the offline checker.
 // Do not add trace hooks to the game or duplicate the tropical wind solver.
-internal static class PressureTrace
+internal sealed class PressureTrace(AtmosphereWinds winds)
 {
-    internal static void Write(string path, AtmosphereWinds winds)
+    internal T Step<T>(string name, params object[] args)
     {
-        T Step<T>(string name, params object[] args)
-        {
-            var method = typeof(AtmosphereWinds).GetMethod(name,
-                BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
-                ?? throw new MissingMethodException(name);
-            return (T)method.Invoke(winds, args)!;
-        }
+        var method = typeof(AtmosphereWinds).GetMethod(name,
+            BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static)
+            ?? throw new MissingMethodException(name);
+        return (T)method.Invoke(winds, args)!;
+    }
+
+    internal void Write(string path)
+    {
         WindField Ground(WindDate date) => Step<WindField>("Ground", date);
         var change = winds.SeaChangeC;
         var mean = Field((_, k) => (change[0][k]+change[1][k]+change[2][k]+change[3][k])/4);

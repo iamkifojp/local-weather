@@ -81,12 +81,14 @@ string cityFile = $"{output}/cities.csv";
 const string bands = output + "/bands";
 var paired = new Dictionary<string, AtmosphereWorld>();
 AtmosphereStorms? exposure = null;
+const string tropics = output + "/tropics";
+TropicalTrial? tropical = null;
 bool radius = args is ["radius"];
 bool validation = args is ["validate-taper"];
 bool taper = validation || args is ["taper"];
 int firstYear = validation ? 60 : 0, yearCount = validation ? 20 : 10;
 string experiment = validation ? "validation" : "taper";
-if (radius || taper || args is ["exposure"])
+if (radius || taper || args is ["exposure"] or ["tropics"])
 {
     var ocean = Ocean("shelf-partial", 27);
     var wind = new AtmosphereWinds(AtmosphereGrid.Build(ocean));
@@ -95,12 +97,19 @@ if (radius || taper || args is ["exposure"])
     paired.Add("27-shared", new(wind, earthSeed, exposure));
     Directory.CreateDirectory($"{output}/exposure");
     cityFile = $"{output}/exposure/replay.csv";
-    if (taper)
+    if (args is ["tropics"])
+    {
+        Directory.CreateDirectory(tropics);
+        WriteTracks("tropics/fixed", exposure, 0);
+        cityFile = $"{tropics}/replay.csv";
+        tropical = new(tropics, wind);
+    }
+    else if (taper)
     {
         Directory.CreateDirectory($"{output}/{experiment}");
         WriteTracks($"{experiment}/fixed", exposure, firstYear);
         cityFile = $"{output}/{experiment}/replay.csv";
-        if (validation) PressureTrace.Write($"{output}/{experiment}/trace.csv", wind);
+        if (validation) new PressureTrace(wind).Write($"{output}/{experiment}/trace.csv");
         else WindTrial.Region($"{output}/taper/north.csv", ocean, wind, Load("era5").Raw);
     }
     else if (radius)
@@ -168,7 +177,7 @@ else if (args.Length == 0)
     Tracks("real-regional", regional, earthSeed);
     cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
 }
-else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper, validate-taper or holdout FADE.");
+else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper, validate-taper, tropics or holdout FADE.");
 
 using var rows = new StreamWriter(cityFile);
 rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c" +
@@ -190,6 +199,7 @@ foreach (var (name, tiles) in cases)
             near[n] = new(tiles.LongitudeDeg[j], tiles.LatitudeDeg[j], tiles.ElevationM[j], hill,
                 !tiles.IsLand[j], tiles.WinterC[j], tiles.SummerC[j], step);
         }
+        if (tropical != null && i != 572593) continue;
         if (!taper && exposure != null && i is not (418944 or 395229 or 572593)) continue;
         var p = sites[i];
         var place = new AtmospherePlace(tiles.LongitudeDeg[i], tiles.LatitudeDeg[i], tiles.ElevationM[i],
@@ -197,7 +207,9 @@ foreach (var (name, tiles) in cases)
         var local = new AtmosphereLocalWind(place, hills, near);
         double expected = world.Expected(place);
         var hours = Enumerable.Range(firstYear, yearCount).SelectMany(y => world.Year(place, expected, y, local)).ToArray();
-        if (taper)
+        if (tropical != null)
+            tropical.Darwin(tropics, world, place, local, hours);
+        else if (taper)
         {
             Exposure.Write($"{output}/{experiment}/{i}.csv", world, exposure!, place, local, hours, firstYear);
             WindTrial.Passes($"{output}/{experiment}/{i}-passes.csv", exposure!, place, hours.Length, firstYear);

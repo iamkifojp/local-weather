@@ -238,6 +238,8 @@ Baseline rescore and diagnostics in [6c4-baseline.md](6c4-baseline.md); pre-regi
 
 **31 December 2026 · [Separate-year validation](6c5-checker.md#separate-year-validation-and-pressure-trace--31-december-2026).** The 250–1,000 km fade passed both decades and preserved all 646 gale hours. The northern Australia trace identified pressure-belt and levelling contributions. Storm evolution, ocean and runtime remain unchanged.
 
+**31 December 2026 · [Independent tropical trials](6c5-checker.md#separate-tropical-wind-trials--31-december-2026).** Six adjustments improved Darwin while preserving December–May winds. Coastal regressions ruled out all six. Retain the validated taper and shared ocean offline.
+
 1. **Real Earth mod, unchanged at source.** Start with its own values. Assess winds, precipitation, temperature and storm behaviour against observations and the ERA5 climate run. Exact agreement with ERA5 input values is unnecessary.
 2. **Default Planetsmith worlds.** Use the same settings on several worlds. No equator crossings or runaway speeds, typhoon paths that differ, and both calm and volatile places. Set the birth rate and yearly cap here.
 3. Report how many values each world has eased. If ordinary worlds are eased often, the range is too narrow. Eased values must leave no visible edge.
