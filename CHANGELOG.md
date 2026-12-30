@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [6C-2 formation study](docs/atmosphere/6c2-formations.md) compared ordinary passage frequency, pressure differences, lifetime and travel speed offline. The control matched 158,400 saved regional wind hours. No gameplay changes.
+
 - 30 December 2026 · [6C-2 pressure investigation](docs/atmosphere/6c2-ordinary-pressure.md) traced ordinary highs and lows over 158,400 city hours. The offline reconstruction matched regional wind speed within 0.00012 m/s. No gameplay changes.
 
 - 30 December 2026 · [6C-2](docs/atmosphere/6c2-wind-diagnosis.md) compared unchanged winds at 320 terrain sites and 11 calibration cities, scored four seasonal maps and measured 189 low-pressure passages at five cities. Offline Release replay completed. No gameplay changes.

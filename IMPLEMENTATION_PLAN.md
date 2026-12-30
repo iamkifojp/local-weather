@@ -2987,3 +2987,10 @@ For the final version. The trial build stays as it is for T3.
 - Owner chose winter cyclones for 1.2 as a separate feature from ordinary wind recalibration. This supersedes the recommendation above. [Release plan](docs/atmosphere/6-release-plan.md#cold-cyclones).
 - [Ordinary pressure trace and commands](docs/atmosphere/6c2-ordinary-pressure.md). Offline Release, seed 0, 158,400 calibration hours. Vector effect ≥0.1 m/s in 13.30% of hours, active mean gain 1.407 m/s, overall gain 0.187 m/s.
 - No runtime changes, game tests or held-out scores. 6C-3 has not started. Await owner direction on ordinary wind scope and targets. Local main, unpushed.
+
+**6C-2 formation investigation / complete / 30 December 2026 / Codex**
+
+- [Experiments and commands](docs/atmosphere/6c2-formations.md). Ordinary passages averaged 4.70 per year across 320 sites and 9.62 in the midlatitude subset. 46.9% of sampled site-years had at most two.
+- Offline Release, 11 calibration cities × 3 seeds × 10 years per case. Seed-0 control matched all 158,400 original regional speeds. Twice the formation chance with slower travel extended typical wind effects from 11.3 to 15.8 h. No runtime changes or game tests.
+- Three New York storm windows missed the local 990 hPa screen. Keep the separate 1.2 winter cyclone work focused on tracked systems and local impacts.
+- No coefficients selected. Await owner direction before 6C-3. Local main, unpushed.

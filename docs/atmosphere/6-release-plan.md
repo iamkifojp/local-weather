@@ -177,7 +177,7 @@ So the rules must be chosen again with the better climate, and the changing part
 
 **Stop** with a recommendation.
 
-**30 December 2026 · Owner decision and follow-up.** [Diagnosis, proposed targets and cold-cyclone study](6c2-wind-diagnosis.md). The replay supersedes the original 4 m/s estimate. Low-only gains exceed 4 m/s in 1.49% of calibration hours. The core depth draw is 10–16 hPa. The owner chose winter cyclones for 1.2, separately from 6C-3. See the [ordinary pressure investigation](6c2-ordinary-pressure.md). The tuning choices and targets remain proposals.
+**30 December 2026 · Owner decision and follow-up.** [Diagnosis, proposed targets and cold-cyclone study](6c2-wind-diagnosis.md). The replay supersedes the original 4 m/s estimate. Low-only gains exceed 4 m/s in 1.49% of calibration hours. The core depth draw is 10–16 hPa. The owner chose winter cyclones for 1.2, separately from 6C-3. See the [ordinary pressure investigation](6c2-ordinary-pressure.md). The [formation and duration experiments](6c2-formations.md) support investigating more frequent formations with slower movement. The tuning choices and targets remain proposals.
 
 ### 6C-3 · Recalibration
 
@@ -210,7 +210,7 @@ Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site fil
 
 **Yearly rain is not short today.** We set aside only the typhoon rain our own storms bring. Over twenty years all 24 cities average within 5% of normal. The 8–15% gaps in Sapporo, Numazu, Halifax and New York came from a version we did not adopt, which set aside the *real* typhoon share.
 
-**Owner decision · 30 December 2026.** Include winter cyclones in 1.2 separately from wind recalibration. Keep their precipitation within the existing annual budget. Assess event rain, snow, wind peaks, warning and impact behaviour independently. The [study](6c2-wind-diagnosis.md#cold-cyclone-decision) found 189 cold-season low-pressure passages. In the follow-up, their 25-hour windows accounted for 2.6–20.3% of October–March precipitation across five cities. These are associations with local pressure minima, not confirmed bomb cyclones. Matching those hours to ordinary monthly wind changed annual means by only 0.006–0.060 m/s.
+**Owner decision · 30 December 2026.** Include winter cyclones in 1.2 separately from wind recalibration. Keep their precipitation within the existing annual budget. Assess event rain, snow, wind peaks, warning and impact behaviour independently. The [study](6c2-wind-diagnosis.md#cold-cyclone-decision) found 189 cold-season low-pressure passages. In the follow-up, their 25-hour windows accounted for 2.6–20.3% of October–March precipitation across five cities. These are associations with local pressure minima, not confirmed bomb cyclones. Matching those hours to ordinary monthly wind changed annual means by only 0.006–0.060 m/s. These figures cover only the selected windows. [Three New York examples](6c2-formations.md#why-local-pressure-alone-undercounts-storm-impacts) show why a local 990 hPa cutoff misses substantial precipitation. Track the centre and assess local impacts separately.
 
 | Part | State |
 |---|---|
