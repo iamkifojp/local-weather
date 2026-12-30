@@ -26,3 +26,85 @@ Committed before any candidate was run. The day-to-day limit and Casey Station's
 - **Check cities** stay sealed. Scripts drop them before reading any series. They are scored once, after one candidate is locked and committed, under the same limits.
 - **Choice.** Take the smallest change that meets the limits. If two targeted corrections fail to close a gap, stop and show it.
 - **No city or region multipliers.** Rain, typhoon steering and the 250 hPa seasonal winds stay fixed. Report wet hours and dry spells.
+
+## Result · 30 December 2026 · awaiting the owner
+
+**Wind now changes from day to day, but three calibration limits are still missed.** Across the ten cities the typical daily change rises from 0.15 to 1.37 m/s (target 0.6, ERA5 1.14) and the average speed is right to 0.02 m/s. Calm share, strong-hour share and direction miss. The seven check cities, scored once after the candidate was locked in `707331b`, improve in the same way and also miss some limits.
+
+| Measure | Limit | Before | Now | Check cities before | Check cities now |
+|---|---|---:|---:|---:|---:|
+| Mean speed bias, m/s | ±0.3 | −1.14 | −0.02 | −0.54 | 0.26 |
+| Mean speed error, m/s | 0.6 | 1.14 | 0.54 | 0.96 | **0.66** |
+| Calm share error, points | 10 | 27.4 | **12.5** | 23.2 | **14.0** |
+| Hours ≥5 m/s error, points | 8 | 15.6 | **9.0** | 9.5 | **8.1** |
+| P95 error, m/s | 1.5 | 2.45 | 1.10 | 1.72 | 1.42 |
+| Calm spell error, h | 3 | 19.3 | 1.8 | 27.4 | **3.5** |
+| Strong spell error, h | 3 | 1.3, 3 cities missing | 1.8 | 5.3, 3 cities missing | **3.3, 3 cities missing** |
+| Day-to-day change, m/s | ≥0.6 | 0.15 | 1.37 | 0.17 | 0.98 |
+| Direction error, ° | 35 | 40.8 | **39.3** | 27.2 | 25.1 |
+
+Bold means a miss. The missing cities are Anchorage, Singapore and Antofagasta, which have fewer than 30 strong spells in ten short model years.
+
+| Terrain, m/s against ERA5 | Before | Now |
+|---|---:|---:|
+| Mountain edge | +0.11 | +0.16 |
+| Mountainous | +0.48 | +0.35 |
+| Hill edge | −1.21 | −0.39 |
+| Open | −1.61 | −0.48 |
+| Coast | −1.26 | −0.28 |
+
+All five groups pass the 0.5 limit. The seasonal global maps are unchanged and still pass, because the base winds were not touched and the background averages out to nothing. **Casey Station**, reported separately, goes from 2.05 to 3.60 m/s against 5.34, with a P95 of 6.9 against 16.6.
+
+## What changed
+
+1. **Twice as many highs and lows, moving at two-thirds speed.** Ordinary passages rise from 7.6 to 10.6 a year.
+2. **A drifting background** at 0.65 strength, in [AtmosphereBackground](../../src/Climate/AtmosphereBackground.cs). It is a sum of plain waves fixed by the world's seed, so any hour can be read first and reloads agree. It reaches the surface and 850 hPa. Its sizes, drift and fading were [fitted to ERA5's correlations](../../tools/atmosphere/fit_6c3.py), and its strength by latitude is [what highs and lows leave over](../../tools/atmosphere/profile_6c3.py). Only the overall strength was chosen from city and terrain scores.
+3. **Pressure slopes of 90% at 850 hPa and 60% at 250 hPa,** up from 75% and 35%. Changes now run 1 : 1.48 : 2.12 at 35–60°, against ERA5's 1 : 1.48 : 3.52. The upper level stays low because the background does not reach it.
+4. **More shelter on rugged ground.** Rough tiles all around slow the wind from every direction. Small hills barely count.
+
+Rain reads the lower wind without the background, so the background leaves rain alone. The extra systems and fuller slopes do move it. Yearly totals are unchanged, wet hours go from 20.7% to 21.8% and the median dry spell from 63 to 57 h.
+
+## What each part does
+
+Ten calibration cities, final wind. Terrain is the bias in m/s.
+
+| Case | Speed bias | Calm error | Strong error | Daily change | Mountainous | Open |
+|---|---:|---:|---:|---:|---:|---:|
+| Before | −1.14 | 27.4 | 15.6 | 0.15 | +0.48 | −1.61 |
+| 2× systems, slower, no background | −0.96 | 23.8 | 13.1 | 0.23 | +0.63 | −1.44 |
+| Background, normal systems | −0.15 | 13.0 | 9.3 | 1.30 | +0.29 | −0.59 |
+| Background, 2× systems, normal speed | −0.03 | 12.9 | 9.3 | 1.37 | +0.36 | −0.47 |
+| **Chosen** | −0.02 | 12.5 | 9.0 | 1.37 | +0.35 | −0.48 |
+
+The background does most of the work. The extra systems bring open flats inside their limit.
+
+## Why the misses remain
+
+- **Calm and strong shares.** Sydney and Cape Town are too calm. Miami, Tromsø and Hamburg are too windy. One worldwide strength cannot fix both. At 0.55 the strong share passes at 7.9, but open flats fail at −0.69. Two general corrections, the wave shape and the strength by latitude, did not close the gap, so tuning stopped as registered.
+- **Direction.** The worst seasons are at Cape Town, Buenos Aires, Mumbai and Ulaanbaatar. The seasonal base winds set them. Removing our sea-current correction, the first suspect in 6C-2, moved the median only from 39.1° to 38.9°. Going further would change the winds that steer typhoons.
+- **Darwin** has steady trade winds that were already 1.5 m/s too strong. It weighs on several of the check scores.
+
+## Checks and limits
+
+- The study reproduced the 6C-2 control (158,400 regional and final hours, 320 terrain means) and the saved 2× slower case before any new trial.
+- Release build clean. Planet cloud check passed, 260 of 260 sheets and 484 of 484 open skies. Offline `save-6a` passed. Year 40 read backwards hour by hour equals the whole year exactly.
+- With the old rules, the Python comparison matches all winds. Its everyday and local parts report 70 and 5 misses, identical with the code from before 6C-3. The tool needed one build fix, unrelated to this work.
+- A colony year takes about 7 ms to calculate, from about 3 ms.
+- **Not tested:** nothing was run in the game. Typhoons, warnings, turbines, snow and whiteouts wait for 6C-4 and 6C-6. Existing 1.2 test colonies will see different weather.
+- ERA5's wave shape comes from 2018 alone, on a 5.6° grid.
+
+## Reproduction
+
+```sh
+D=/opt/homebrew/opt/dotnet@10/bin/dotnet; P=.local/atmosphere/1c/venv/bin/python
+"$D" build tools/atmosphere/study_6c3 -c Release
+"$D" tools/atmosphere/study_6c3/bin/Release/net10.0/Study.dll .local/atmosphere/6c3 calibration layers control:1,1,.75,.35,0,0 slow2:2,.6666666666666666,.75,.35,0,0 locked:2,.6666666666666666,.9,.6,.65,1.5
+"$P" -B -m tools.atmosphere.score_6c3 verify
+"$P" -B -m tools.atmosphere.score_6c3 calibration control locked full
+"$D" tools/atmosphere/study_6c3/bin/Release/net10.0/Study.dll .local/atmosphere/6c3 calibration check
+"$P" -B -m tools.atmosphere.shape_6c3
+"$P" -B -m tools.atmosphere.fit_6c3
+"$P" -B -m tools.atmosphere.profile_6c3
+```
+
+The numbers after each name are births, travel, slope at 850 and 250 hPa, background and shelter. The one-time score used `check` in place of `calibration layers`. The call ending in `calibration check` tests repeatability and cost.

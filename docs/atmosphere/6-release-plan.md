@@ -36,7 +36,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | 6B-1 complete | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
 | [6C-1 complete](6c1-earth-era5.md) | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
 | [6C-2 complete](6c2-wind-diagnosis.md) | Codex | Diagnose weak wind and evaluate cold cyclones | Owner chose more frequent, slower ordinary systems and separate winter cyclones |
-| [6C-3 ready](#6c-3--recalibration) | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
+| [6C-3 candidate locked, awaiting the owner](6c3-recalibration.md) | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
 | 6C-4 | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
 | 6C-5 | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
 | 6C-6 | Claude Code | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
@@ -181,7 +181,7 @@ So the rules must be chosen again with the better climate, and the changing part
 
 ### 6C-3 · Recalibration
 
-**Ready for Claude Code · 30 December 2026 · Not started.** The owner prioritised more frequent, slower-moving ordinary highs and lows. Winter cyclones are a separate 1.2 feature. Keep the current freeze as the control. No coefficients have been adopted.
+**30 December 2026 · Candidate locked, waiting for the owner to accept it.** [Results, misses and limits](6c3-recalibration.md). The brief below is what it was built from. The owner prioritised more frequent, slower-moving ordinary highs and lows. Winter cyclones are a separate 1.2 feature. Keep the current freeze as the control. No coefficients have been adopted.
 
 Start a fresh session on main. Check the phase gate and read the [formation study](6c2-formations.md), reviewed on 30 December, with its [scores](../../tools/atmosphere/score_6c2.py), the [pressure trace](6c2-ordinary-pressure.md) and the [layer check](6c2-layers.md). Use the [corrected ERA5 Earth](6c1-earth-era5.md) and the saved 6C-2 inputs. [Offline replay](../../tools/atmosphere/formation_6c2/Program.cs) isolates ordinary weather. The earlier all-weather baseline includes typhoons, so report the two separately.
 

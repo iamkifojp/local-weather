@@ -3008,3 +3008,11 @@ For the final version. The trial build stays as it is for T3.
 - [Layer check](docs/atmosphere/6c2-layers.md) on one year of ERA5 (298 MB, owner approved). City surface wind rests within 0.5 m/s of its seasonal average 3% of the time in ERA5 and 77% in the model. Surface changes follow 850 hPa closely. The 250 hPa pattern accounts for up to about half in mid-latitudes and almost none in the tropics.
 - Owner added a [constant moving background, layer ratios and a mountain shelter check](docs/atmosphere/6-release-plan.md#moving-background) to 6C-3, tested on top of the chosen 2× slower systems, with and without it.
 - Next is 6C-3, Claude Code, fresh session. Owner approved a day-to-day change of at least 0.6 m/s and reporting Casey Station separately. 6C-3 not started. No game launch or tests. Local main, unpushed.
+
+**6C-3 / candidate locked, awaiting owner acceptance / 30 December 2026 / Claude Code**
+
+- Gate clear, no open PRs, prior deferrals stand. Limits registered in `d8975b7`, candidate locked in `707331b`, seven check cities scored once afterwards. [Results and commands](docs/atmosphere/6c3-recalibration.md).
+- 2× systems at two-thirds speed, a drifting background at 0.65, slopes of 90% and 60% aloft, more shelter on rugged ground. Speed bias −1.14 to −0.02 m/s, daily change 0.15 to 1.37 m/s, all five terrain groups within 0.5 m/s.
+- Misses: calm share 12.5 (limit 10), strong hours 9.0 (8), direction 39.3° (35). Check cities also miss mean error 0.66 (0.6) and both spell limits. Two general corrections did not close them, so tuning stopped.
+- `WindRules.Frozen` keeps the old winds for offline comparisons. The game uses `WindRules.Current`. No game launch. Base winds and typhoon steering unchanged.
+- **Stop.** Owner accepts or redirects. Then 6C-4, Antigravity, fresh session. Local main, unpushed.

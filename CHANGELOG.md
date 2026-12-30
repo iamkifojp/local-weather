@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [6C-3](docs/atmosphere/6c3-recalibration.md) gives the new weather winds that change from day to day. Weak pressure patterns now drift everywhere, highs and lows are twice as common and slower, and rugged ground shelters more. Average speed at ten cities is within 0.02 m/s of ERA5. Calm share, strong-hour share and direction still miss their limits. Release build, planet clouds, repeatability and offline comparison passed. Not yet run in the game, and awaiting the owner's acceptance.
+
 - 30 December 2026 · [6C-2 layer check](docs/atmosphere/6c2-layers.md) compared surface, 850 hPa and 250 hPa winds with one year of six-hourly ERA5 at 11 cities and 600 points. Offline only. No gameplay changes.
 
 - 30 December 2026 · [6C-2 formation study](docs/atmosphere/6c2-formations.md) compared ordinary passage frequency, pressure differences, lifetime and travel speed offline. The control matched 158,400 saved regional wind hours. No gameplay changes.
