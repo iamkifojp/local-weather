@@ -80,4 +80,4 @@ Both projects built cleanly. Two earlier attempts stopped in the fixture. `pickl
 
 Local evidence under `.local/atmosphere/5e/` includes `20261230-111019/` (combined pictures, tooltip text and tick samples) and `20261230-111228/` (corrected fade and local feature). Reports and logs are under `.local/test-runs/<run ID>/`. Saves `LW-5E-start` and `LW-5E-storm` are in the isolated profile.
 
-**Gate E recommendation.** Accept 5E with these measurement limits. No outstanding mod defect found. Owner decision pending before 6A.
+**Gate E passed · 30 December 2026.** The owner accepted the 5E results and measurement limits at `3be7e33`. Phase 5 is closed with no outstanding mod defect found.
