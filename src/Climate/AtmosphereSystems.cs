@@ -205,7 +205,12 @@ internal sealed class AtmosphereSystems
     internal AtmosphereWinds Winds { get; }
     internal int Seed { get; }
 
-    internal AtmosphereSystems(AtmosphereWinds winds, int seed) => (Winds, Seed) = (winds, seed);
+    internal WindRules Rules { get; }
+    /// <summary>The weak drifting changes between the highs and lows.</summary>
+    internal AtmosphereBackground Background { get; }
+
+    internal AtmosphereSystems(AtmosphereWinds winds, int seed, WindRules? rules = null) =>
+        (Winds, Seed, Rules, Background) = (winds, seed, rules ?? WindRules.Current, new(seed));
 
     private static BirthCell[] MakeCells()
     {
@@ -254,6 +259,7 @@ internal sealed class AtmosphereSystems
         double Mix(double[] x, double[] y) => spot.Of(x, true) * (1 - share) + spot.Of(y, true) * share;
         double east = low * Mix(one.LowerWind.East, two.LowerWind.East) + high * Mix(one.UpperWind.East, two.UpperWind.East);
         double north = low * Mix(one.LowerWind.North, two.LowerWind.North) + high * Mix(one.UpperWind.North, two.UpperWind.North);
+        (east, north) = (Rules.Travel * east, Rules.Travel * north);
         double speed = Math.Sqrt(east * east + north * north);
         return speed > 1.6 ? (east * 1.6 / speed, north * 1.6 / speed) : (east, north);
     }
@@ -298,7 +304,7 @@ internal sealed class AtmosphereSystems
         // Most form where the storm track runs and temperature falls quickly towards the pole.
         double off = (Math.Abs(new GridSpot(lon, lat).Of(Winds.Grid.BeltLatitude)) - 47) / 13;
         double slope = Math.Clamp(Math.Abs(TemperatureSlope(hour, lon, lat)) / .45, .6, 1.4);
-        double chance = Math.Min(.25, .023 * (.03 + .97 * Math.Exp(-.5 * off * off)) * slope);
+        double chance = Math.Min(.25, Rules.Births * .023 * (.03 + .97 * Math.Exp(-.5 * off * off)) * slope);
         var random = new AtmosphereRandom(AtmosphereRandom.Hash($"{Seed}|{slot}|{cell}|0", 8));
         if (random.Uniform() >= chance)
             return null;

@@ -22,11 +22,11 @@ var sea = Read(size).Select(v => v > 0).ToArray();
 var tiles = new AtmosphereTiles(lon, lat, land, sea, height, winter, summer, Read(360), Read(360));
 if (args.Length > 1 && args[1] == "passages")
 {
-    var ordinary = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), 0);
+    var ordinary = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), 0, WindRules.Frozen);
     PassageTrace.Write(ordinary, tiles, PathInRun("passages.csv"), args.Skip(2).Select(int.Parse));
     return;
 }
-var world = new AtmosphereWorld(tiles, 0);
+var world = new AtmosphereWorld(tiles, 0, WindRules.Frozen);
 var systems = world.PreviewSystems();
 var winds = systems.Winds;
 using (var grid = new BinaryWriter(File.Create(PathInRun("grid.bin"))))
@@ -55,7 +55,7 @@ while (file.BaseStream.Position < file.BaseStream.Length)
         int i = file.ReadInt32(), step = file.ReadInt32(), hills = file.ReadInt32();
         near.Add(new(lon[i], lat[i], height[i], hills, !land[i], winter[i], summer[i], step));
     }
-    var local = new AtmosphereLocalWind(place, hill, near);
+    var local = new AtmosphereLocalWind(place, hill, near, WindRules.Frozen);
     var terrain = typeof(AtmosphereLocalWind).GetMethod("Terrain",
         System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
         .CreateDelegate<Func<double, double, double, (double, double)>>(local);

@@ -14,7 +14,7 @@ int size = file.ReadInt32();
 double[] lon = Read(size), lat = Read(size), height = Read(size), winter = Read(size), summer = Read(size);
 bool[] land = [.. Read(size).Select(v => v > 0)], sea = [.. Read(size).Select(v => v > 0)];
 var tiles = new AtmosphereTiles(lon, lat, land, sea, height, winter, summer, Read(360), Read(360));
-var systems = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), 0);
+var systems = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), 0, WindRules.Frozen);
 int hours = int.Parse(args[3]) * AtmosphereSystems.YearHours;
 var all = systems.Between(0, hours);
 using var output = new BinaryWriter(File.Create(args[2]));

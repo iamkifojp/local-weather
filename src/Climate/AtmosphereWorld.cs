@@ -19,13 +19,14 @@ internal sealed class AtmosphereWorld
     internal int Seed { get; }
 
     // Share the immutable wind fields without retaining the colony's moving systems.
-    internal AtmosphereSystems PreviewSystems() => new(systems.Winds, Seed);
+    internal AtmosphereSystems PreviewSystems() => new(systems.Winds, Seed, systems.Rules);
 
-    internal AtmosphereWorld(AtmosphereTiles tiles, int seed)
+    /// <param name="rules">Only for offline comparisons. The game leaves it out.</param>
+    internal AtmosphereWorld(AtmosphereTiles tiles, int seed, WindRules? rules = null)
     {
         Seed = seed;
         var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles));
-        systems = new(winds, seed);
+        systems = new(winds, seed, rules);
         storms = new(winds, tiles, seed);
         storms.Through(AtmosphereStormSite.ExpectedYears - 1);
         storms.Rest();

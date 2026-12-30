@@ -29,15 +29,15 @@ internal sealed class AtmosphereLocalWind
 
     // One entry for each nearby tile: its direction, its weight and how far it rises above the colony.
     private readonly double[] east, north, weight, wall;
-    private readonly double exposed, slope, coast, upEast, upNorth, inEast, inNorth, seaWinterC, seaSummerC, latitude, longitude;
+    private readonly double rugged, exposed, slope, coast, upEast, upNorth, inEast, inNorth, seaWinterC, seaSummerC, latitude, longitude;
 
-    internal AtmosphereLocalWind(in AtmospherePlace place, int hills, IReadOnlyList<NearbyTile> nearby)
+    internal AtmosphereLocalWind(in AtmospherePlace place, int hills, IReadOnlyList<NearbyTile> nearby, WindRules? rules = null)
     {
         int count = nearby.Count;
         (east, north, weight, wall) = (new double[count], new double[count], new double[count], new double[count]);
         (longitude, latitude) = (place.LongitudeDeg, place.LatitudeDeg);
         // A colony stands on its tile's ground, part of the way up its hills.
-        double own = Max(place.ElevationM, 0) + .5 * Relief(hills), all = 0, rises = 0, wet = 0;
+        double own = Max(place.ElevationM, 0) + .5 * Relief(hills), all = 0, rises = 0, wet = 0, rough = Relief(hills);
         double slopeEast = 0, slopeNorth = 0, seaEast = 0, seaNorth = 0;
         for (int i = 0; i < count; i++)
         {
@@ -47,6 +47,7 @@ internal sealed class AtmosphereLocalWind
             double rise = (tile.Water ? 0 : Max(tile.ElevationM, 0) + Relief(tile.Hills)) - own;
             wall[i] = Max(rise, 0) * w;
             all += w;
+            rough += w * (tile.Water ? 0 : Relief(tile.Hills));
             rises += rise * w;
             (slopeEast, slopeNorth) = (slopeEast + rise * w * east[i], slopeNorth + rise * w * north[i]);
             if (!tile.Water)
@@ -55,6 +56,8 @@ internal sealed class AtmosphereLocalWind
             (seaEast, seaNorth) = (seaEast - w * east[i], seaNorth - w * north[i]);
             (seaWinterC, seaSummerC) = (seaWinterC + w * tile.WinterC, seaSummerC + w * tile.SummerC);
         }
+        // Hills all around slow the wind whichever way it blows.
+        rugged = 1 / (1 + (rules ?? WindRules.Current).Rugged * Pow(rough / (1 + all) / 500, 2));
         if (all == 0)
             return;
         double above = Max(-rises / all, 0);
@@ -97,6 +100,7 @@ internal sealed class AtmosphereLocalWind
         (wallEast, wallNorth, _) = Unit(wallEast, wallNorth);
         double into = Turning * ahead * Max(e * wallEast + n * wallNorth, 0);
         (e, n, _) = Unit(e - into * wallEast, n - into * wallNorth);
+        speed *= rugged;
         return (speed * factor * e, speed * factor * n);
     }
 

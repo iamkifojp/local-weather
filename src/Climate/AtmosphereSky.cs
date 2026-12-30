@@ -142,10 +142,10 @@ internal sealed class SiteSky
     {
         // A front's lift reaches several hours to either side.
         const int around = 9;
-        SiteAir near = SiteAir.Read(world, systems, place, hour - around, 2 * around + 1);
-        SiteAir air = near.Only(around);
+        SiteAir near = SiteAir.Read(world, systems, place, hour - around, 2 * around + 1, background: false);
+        SiteAir air = SiteAir.Read(world, systems, place, hour, 1);
         var rules = new PlaceRules(world, place, timing: true);
-        RisingAir up = rules.At(hour, air.LowEast[0], air.LowNorth[0], Shield(near.Lift)[around]);
+        RisingAir up = rules.At(hour, air.RainEast[0], air.RainNorth[0], Shield(near.Lift)[around]);
         double ascent = up.Lift * Math.Sqrt(up.Moisture) / rules.Threshold, h = up.Heat / (up.Heat + up.Other + .05);
         var (carriedLow, carriedMiddle, carriedHigh) = Carried(systems, place, air, hour, new double[1], new double[1]);
         double gate = Gate(up.Moisture);

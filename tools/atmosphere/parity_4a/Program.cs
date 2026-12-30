@@ -139,7 +139,7 @@ void Everyday(string world)
     var winds = new AtmosphereWinds(Given(Load($"{folder}/{world}.bin")));
     var x = Load($"{folder}/systems-{world}.bin");
     int seed = (int)x["seed"][0];
-    var systems = new AtmosphereSystems(winds, seed);
+    var systems = new AtmosphereSystems(winds, seed, WindRules.Frozen);
     List<MovingSystem> all = systems.Between(0, hours);
     Compare($"{world}.systems", x["system.index"], all.SelectMany(s => new double[] { s.Slot, s.Cell, s.IsLow ? 1 : 0 }).ToArray(), 0);
     Compare($"{world}.births", x["system.birth"], all.SelectMany(s => new[] { s.BirthHour, s.LifeHours, s.RadiusDeg, s.PeakHpa, s.FrontStrength }).ToArray(), 1e-6);
@@ -201,7 +201,7 @@ void Everyday(string world)
 
     // The same answer in reverse, from two threads, after clearing and after a rebuild.
     SiteWeather[] forward = [.. Enumerable.Range(0, 3).Select(y => AtmosphereWeather.Year(systems, last, y))];
-    var fresh = new AtmosphereSystems(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin"))), seed);
+    var fresh = new AtmosphereSystems(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin"))), seed, WindRules.Frozen);
     Shares($"{world} reverse, rebuilt", new[] { 2, 1, 0 }.Count(y => Same(forward[y], AtmosphereWeather.Year(fresh, last, y))), 3, 1);
     for (int y = -1; y < 4; y++)
         systems.Forget(y);
@@ -210,12 +210,12 @@ void Everyday(string world)
     Shares($"{world} two threads, cleared", both.Where((b, i) => Same(b, forward[i % 3])).Count(), 6, 1);
 
     long before = GC.GetTotalMemory(true);
-    var timed = new AtmosphereSystems(winds, seed);
+    var timed = new AtmosphereSystems(winds, seed, WindRules.Frozen);
     long start = Stopwatch.GetTimestamp();
     Parallel.For(0, 40, new ParallelOptions { MaxDegreeOfParallelism = 4 }, y => timed.BornIn(y));
     Console.WriteLine($"time {world} highs and lows for 40 years, 4 threads {Stopwatch.GetElapsedTime(start).TotalMilliseconds:f0} ms, keeps {(GC.GetTotalMemory(true) - before) / 1048576.0:f1} MiB");
     GC.KeepAlive(timed);
-    Time($"{world} highs and lows, 1 year", () => new AtmosphereSystems(winds, seed).BornIn(5));
+    Time($"{world} highs and lows, 1 year", () => new AtmosphereSystems(winds, seed, WindRules.Frozen).BornIn(5));
     Time($"{world} one place, one year", () => AtmosphereWeather.Year(systems, last, 1));
 }
 
@@ -492,7 +492,7 @@ void Colony(string mode)
     var sites = Directory.GetFiles(folder, $"site-{world}-*.bin").Order(StringComparer.Ordinal)
         .Select(f => (Name: Path.GetFileNameWithoutExtension(f)[(6 + world.Length)..], Place: Rounded(Load(f)["place"]))).ToArray();
     WeatherMoment[][] All(AtmosphereWorld w) => [.. sites.Select(s => w.Year(s.Place, w.Expected(s.Place), 0))];
-    WeatherMoment[][] plain = All(new AtmosphereWorld(Saved(tiles, null), seed));
+    WeatherMoment[][] plain = All(new AtmosphereWorld(Saved(tiles, null), seed, WindRules.Frozen));
     for (int i = 0; i < sites.Length; i++)
     {
         int tile = Enumerable.Range(0, tiles.LongitudeDeg.Length).First(t => Math.Abs(tiles.LongitudeDeg[t] - sites[i].Place.LongitudeDeg) + Math.Abs(tiles.LatitudeDeg[t] - sites[i].Place.LatitudeDeg) < 1e-3);
@@ -506,7 +506,7 @@ void Colony(string mode)
     // The file also rounds each site: place to 0.001 degrees, height to 1 m, temperature 0.01, dampness and inland 0.001.
     for (int i = 0; mode == "places" && i < sites.Length; i++)
     {
-        var w = new AtmosphereWorld(Saved(tiles, null), seed);
+        var w = new AtmosphereWorld(Saved(tiles, null), seed, WindRules.Frozen);
         AtmospherePlace p = sites[i].Place;
         string Worst(string what, Func<double, AtmospherePlace> change)
         {
@@ -534,7 +534,7 @@ void Colony(string mode)
     // Every mix of rounding up and down at the stormy coast.
     if (mode == "corners")
     {
-        var w = new AtmosphereWorld(Saved(tiles, null), seed);
+        var w = new AtmosphereWorld(Saved(tiles, null), seed, WindRules.Frozen);
         int at = Array.FindIndex(sites, q => q.Name == "coast-primary");
         AtmospherePlace p = sites[at].Place;
         double[] most = new double[4];
@@ -551,7 +551,7 @@ void Colony(string mode)
     }
     for (int n = 1; mode == "sensitivity" && n <= 6; n++)
     {
-        WeatherMoment[][] other = All(new AtmosphereWorld(Saved(tiles, new Random(n)), seed));
+        WeatherMoment[][] other = All(new AtmosphereWorld(Saved(tiles, new Random(n)), seed, WindRules.Frozen));
         for (int i = 0; i < sites.Length; i++)
         {
             var pairs = plain[i].Zip(other[i]).ToArray();
@@ -577,7 +577,7 @@ void Memory(string world)
     var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles)); Kept("winds");
     var storms = new AtmosphereStorms(winds, tiles, seed); Kept("storm set up");
     storms.Through(19); Kept("20 years of storms");
-    var systems = new AtmosphereSystems(winds, seed);
+    var systems = new AtmosphereSystems(winds, seed, WindRules.Frozen);
     systems.BornIn(-1); systems.BornIn(0); systems.BornIn(1); Kept("three years of highs and lows");
     storms.Rest(); Kept("after resting");
     storms.Through(39); storms.Rest(); Kept("20 more years of storms");
@@ -596,7 +596,7 @@ static (AtmosphereWorld World, WeatherMoment[] Hours, WeakReference Tiles) Plane
     AtmospherePlace place = Rounded(Load($"{folder}/site-{world}-coast-primary.bin")["place"]);
     var made = Task.Run(() =>
     {
-        var w = new AtmosphereWorld(tiles, seed);
+        var w = new AtmosphereWorld(tiles, seed, WindRules.Frozen);
         WeatherMoment[] hours = w.Year(place, w.Expected(place), 0);
         w.Rest();
         return (w, hours);
@@ -622,7 +622,7 @@ static NearbyTile[] Nearby(double[] x) => [.. x.Chunk(8).Select(n => new NearbyT
 void Game(string from)
 {
     var x = Load($"{from}/world.bin");
-    var w = new AtmosphereWorld(Tiles(x), (int)x["seed"][0]);
+    var w = new AtmosphereWorld(Tiles(x), (int)x["seed"][0], WindRules.Frozen);
     foreach (string path in Directory.GetFiles(from, "colony-*.tsv").Order(StringComparer.Ordinal))
     {
         string tile = Path.GetFileNameWithoutExtension(path)[7..];
@@ -645,7 +645,7 @@ void Game(string from)
 void Words(string from)
 {
     var x = Load($"{from}/world.bin");
-    var w = new AtmosphereWorld(Tiles(x), (int)x["seed"][0]);
+    var w = new AtmosphereWorld(Tiles(x), (int)x["seed"][0], WindRules.Frozen);
     var text = System.Xml.Linq.XDocument.Load("Mod/Languages/English/Keyed/SkyHud.xml").Root!.Elements().ToDictionary(e => e.Name.LocalName, e => e.Value);
     Console.WriteLine("tile\thours\tnight\ticon\tfalls\theadline\tlow\tcover");
     foreach (string path in Directory.GetFiles(from, "colony-*.tsv").Order(StringComparer.Ordinal))
@@ -673,7 +673,7 @@ void Local(string world)
 {
     var x = Load($"{folder}/{(world == "earth" ? "storms-earth" : world)}.bin");
     int seed = (int)Load($"{folder}/systems-{world}.bin")["seed"][0];
-    var planet = new AtmosphereWorld(Tiles(x), seed);
+    var planet = new AtmosphereWorld(Tiles(x), seed, WindRules.Frozen);
     int places = 0, others = 0, off = 0, storms = 0;
     var times = new List<double>();
     foreach (string path in Directory.GetFiles(folder, $"local-{world}-*.bin").Order(StringComparer.Ordinal))
@@ -684,7 +684,7 @@ void Local(string world)
         var r = Load(path);
         var site = Load($"{folder}/site-{name}.bin");
         AtmospherePlace Place(double[] p) => new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
-        var local = new AtmosphereLocalWind(Place(r["place"]), (int)r["hills"][0], Nearby(r["near"]));
+        var local = new AtmosphereLocalWind(Place(r["place"]), (int)r["hills"][0], Nearby(r["near"]), WindRules.Frozen);
         var wind = site["hour.wind_ms"].Select((ms, h) => local.At(h, ms, site["hour.wind_from"][h], site["hour.cover"][h], site["hour.baseline_c"][h])).ToArray();
         Compare($"{name} local wind", r["local.ms"], wind.Select(w => w.Ms).ToArray(), 1e-2);
         Compare($"{name} local from", new double[wind.Length], r["local.from"].Zip(wind.Select(w => w.From), Around).ToArray(), .1);
@@ -748,7 +748,7 @@ if (args.Contains("lookup"))
     // What the game's hooks ask of a colony, without the game around them.
     var x = Load($"{args[1]}/world.bin");
     double[] p = x["place.72375"];
-    var w = new AtmosphereWorld(Tiles(x), (int)x["seed"][0]);
+    var w = new AtmosphereWorld(Tiles(x), (int)x["seed"][0], WindRules.Frozen);
     AtmospherePlace place = new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
     var source = new YearSource(w.Year(place, w.Expected(place), 0));
     float sum = 0;
@@ -766,7 +766,7 @@ if (args.Contains("lookup"))
 if (args is ["wind-preview", var archive])
 {
     var x = Load($"{archive}/world.bin");
-    var systems = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(Tiles(x))), (int)x["seed"][0]);
+    var systems = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(Tiles(x))), (int)x["seed"][0], WindRules.Frozen);
     var paths = Directory.GetFiles(archive, "colony-*.tsv");
     if (paths.Length == 0) throw new InvalidDataException("Missing colony traces.");
     foreach (string path in paths)
@@ -774,7 +774,7 @@ if (args is ["wind-preview", var archive])
         string tile = Path.GetFileNameWithoutExtension(path)[7..];
         double[] p = x[$"place.{tile}"];
         var place = new AtmospherePlace(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
-        var local = new AtmosphereLocalWind(place, (int)x[$"hills.{tile}"][0], Nearby(x[$"near.{tile}"]));
+        var local = new AtmosphereLocalWind(place, (int)x[$"hills.{tile}"][0], Nearby(x[$"near.{tile}"]), WindRules.Frozen);
         var trace = File.ReadLines(path).Select(line => line.Split('\t'))
             .Select(r => (float.Parse(r[6]), float.Parse(r[7]))).ToArray();
         foreach (var speed in Enum.GetValues<TurbineMode>())

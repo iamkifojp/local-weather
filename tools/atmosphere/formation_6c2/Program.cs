@@ -35,7 +35,7 @@ while (file.BaseStream.Position < file.BaseStream.Length)
     }
     bool city = index++ < 18;
     if (!city || ids.Contains(id))
-        sites.Add((id, place, new AtmosphereLocalWind(place, hill, near), city));
+        sites.Add((id, place, new AtmosphereLocalWind(place, hill, near, WindRules.Frozen), city));
 }
 var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles));
 const int hours = AtmosphereSystems.YearHours;
@@ -54,7 +54,7 @@ foreach (var arm in combined ? new[] {"twiceSlow", "twiceDepth"} : new[] {"base"
     Trial.Motion = arm is "slow" or "twiceSlow" ? 2.0 / 3 : 1;
     for (int seed = 0; seed < 3; seed++)
     {
-        var sys = new AtmosphereSystems(winds, seed);
+        var sys = new AtmosphereSystems(winds, seed, WindRules.Frozen);
         var all = sys.Between(0, 10 * hours);
         Console.WriteLine($"{arm} {seed} births {all.Count(s => s.BirthHour >= 0 && s.BirthHour < 10 * hours)}");
         foreach (var (id, place, local, city) in sites)

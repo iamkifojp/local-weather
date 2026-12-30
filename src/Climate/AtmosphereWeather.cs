@@ -100,7 +100,7 @@ internal static class AtmosphereWeather
         double[] frontal = Shield(air.Lift), heat = new double[count], other = new double[count];
         for (int i = 0; i < count; i++)
         {
-            RisingAir up = rules.At(first + i, air.LowEast[i], air.LowNorth[i], frontal[i]);
+            RisingAir up = rules.At(first + i, air.RainEast[i], air.RainNorth[i], frontal[i]);
             usual[i] = up.UsualC;
             solar[i] = up.Solar;
             (moisture[i], lift[i], heat[i], other[i]) = (up.Moisture, up.Lift, up.Heat, up.Other);
@@ -471,19 +471,10 @@ internal static class AtmosphereWeather
 internal sealed class SiteAir
 {
     internal required double[] Pressure, Passing, LowEast, LowNorth, HighEast, HighNorth, WindMs, WindFrom, HighMs;
+    /// <summary>The lower wind without the drifting background. Rain reads this one, so that the background leaves rain alone.</summary>
+    internal required double[] RainEast, RainNorth;
     /// <summary>How hard the most important system lifts the air.</summary>
     internal required double[] Lift;
-
-    /// <summary>One hour alone.</summary>
-    internal SiteAir Only(int at)
-    {
-        double[] One(double[] all) => [all[at]];
-        return new()
-        {
-            Pressure = One(Pressure), Passing = One(Passing), LowEast = One(LowEast), LowNorth = One(LowNorth), HighEast = One(HighEast),
-            HighNorth = One(HighNorth), WindMs = One(WindMs), WindFrom = One(WindFrom), HighMs = One(HighMs), Lift = One(Lift),
-        };
-    }
 
     /// <summary>A system that only brushes past with no pressure change and no front is left out, as offline.</summary>
     private static bool Reaches(MovingSystem system, Direction site)
@@ -499,9 +490,11 @@ internal sealed class SiteAir
         return false;
     }
 
-    internal static SiteAir Read(AtmosphereSystems world, List<MovingSystem> systems, in AtmospherePlace place, long first, int count)
+    /// <param name="background">Whether to add the drifting background. Lift and rain never need it.</param>
+    internal static SiteAir Read(AtmosphereSystems world, List<MovingSystem> systems, in AtmospherePlace place, long first, int count, bool background = true)
     {
         AtmosphereWinds winds = world.Winds;
+        WindRules rules = world.Rules;
         var spot = new GridSpot(place.LongitudeDeg, place.LatitudeDeg);
         double[] Four(Func<WindDate, double[]> part, bool wind = true)
         {
@@ -548,9 +541,9 @@ internal sealed class SiteAir
                 passing[i] += dip;
                 var wind = AtmosphereWinds.Wind(slopeEast, slopeNorth, drag, sin);
                 (u[i], v[i]) = (u[i] + wind.East, v[i] + wind.North);
-                wind = AtmosphereWinds.Wind(.75 * slopeEast, .75 * slopeNorth, lowDrag, sin);
+                wind = AtmosphereWinds.Wind(rules.LowerSlope * slopeEast, rules.LowerSlope * slopeNorth, lowDrag, sin);
                 (lowU[i], lowV[i]) = (lowU[i] + wind.East, lowV[i] + wind.North);
-                wind = AtmosphereWinds.Wind(.35 * slopeEast, .35 * slopeNorth, highDrag, sin);
+                wind = AtmosphereWinds.Wind(rules.UpperSlope * slopeEast, rules.UpperSlope * slopeNorth, highDrag, sin);
                 (highU[i], highV[i]) = (highU[i] + wind.East, highV[i] + wind.North);
 
                 double up = 0;
@@ -568,16 +561,34 @@ internal sealed class SiteAir
             }
         }
 
+        double[] rainU = lowU, rainV = lowV, drifting = new double[count];
+        if (background && rules.Background > 0)
+        {
+            (rainU, rainV) = ((double[])lowU.Clone(), (double[])lowV.Clone());
+            double[] slopeEast = new double[count], slopeNorth = new double[count];
+            world.Background.Add(rules.Background, place.LongitudeDeg, place.LatitudeDeg, first, drifting, slopeEast, slopeNorth);
+            for (int i = 0; i < count; i++)
+            {
+                var wind = AtmosphereWinds.Wind(slopeEast[i], slopeNorth[i], drag, sin);
+                (u[i], v[i]) = (u[i] + wind.East, v[i] + wind.North);
+                wind = AtmosphereWinds.Wind(rules.LowerSlope * slopeEast[i], rules.LowerSlope * slopeNorth[i], lowDrag, sin);
+                (lowU[i], lowV[i]) = (lowU[i] + wind.East, lowV[i] + wind.North);
+            }
+        }
+
         double[] speed = new double[count], from = new double[count], highSpeed = new double[count];
         for (int i = 0; i < count; i++)
         {
             var (a, b, share) = AtmosphereSystems.Season(first + i);
             double Mix(double[] x) => x[a] * (1 - share) + x[b] * share;
-            pressure[i] = Mix(usual) + passing[i];
+            pressure[i] = Mix(usual) + passing[i] + drifting[i];
             u[i] += Mix(east);
             v[i] += Mix(north);
-            lowU[i] += Mix(lowEast);
-            lowV[i] += Mix(lowNorth);
+            double usualEast = Mix(lowEast), usualNorth = Mix(lowNorth);
+            lowU[i] += usualEast;
+            lowV[i] += usualNorth;
+            if (rainU != lowU)
+                (rainU[i], rainV[i]) = (rainU[i] + usualEast, rainV[i] + usualNorth);
             highU[i] += Mix(highEast);
             highV[i] += Mix(highNorth);
             double size = Math.Sqrt(u[i] * u[i] + v[i] * v[i]);
@@ -589,7 +600,7 @@ internal sealed class SiteAir
         return new()
         {
             Pressure = pressure, Passing = passing, LowEast = lowU, LowNorth = lowV, HighEast = highU, HighNorth = highV,
-            WindMs = speed, WindFrom = from, HighMs = highSpeed, Lift = lift,
+            WindMs = speed, WindFrom = from, HighMs = highSpeed, Lift = lift, RainEast = rainU, RainNorth = rainV,
         };
     }
 }
