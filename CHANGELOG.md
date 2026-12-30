@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [6C-2 pressure investigation](docs/atmosphere/6c2-ordinary-pressure.md) traced ordinary highs and lows over 158,400 city hours. The offline reconstruction matched regional wind speed within 0.00012 m/s. No gameplay changes.
+
 - 30 December 2026 · [6C-2](docs/atmosphere/6c2-wind-diagnosis.md) compared unchanged winds at 320 terrain sites and 11 calibration cities, scored four seasonal maps and measured 189 low-pressure passages at five cities. Offline Release replay completed. No gameplay changes.
 
 - 30 December 2026 · Corrected 6C-1 to count each Earth tile once. Matched Halifax wind and pressure over 87,648 hours. Offline checks passed 199/199.

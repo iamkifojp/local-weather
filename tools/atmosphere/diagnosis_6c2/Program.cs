@@ -20,6 +20,12 @@ var summer = Read(size);
 var land = Read(size).Select(v => v > 0).ToArray();
 var sea = Read(size).Select(v => v > 0).ToArray();
 var tiles = new AtmosphereTiles(lon, lat, land, sea, height, winter, summer, Read(360), Read(360));
+if (args.Length > 1 && args[1] == "passages")
+{
+    var ordinary = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), 0);
+    PassageTrace.Write(ordinary, tiles, PathInRun("passages.csv"), args.Skip(2).Select(int.Parse));
+    return;
+}
 var world = new AtmosphereWorld(tiles, 0);
 var systems = world.PreviewSystems();
 var winds = systems.Winds;

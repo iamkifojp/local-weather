@@ -2981,3 +2981,9 @@ For the final version. The trial build stays as it is for T3.
 - [Commands, targets and results](docs/atmosphere/6c2-wind-diagnosis.md). Seed 0 offline Release replay, 320 terrain sites, four global dates, 11 calibration cities and five matched pressure records. No check-city scoring, runtime edits or game tests.
 - Mean 2.26 vs 3.61 m/s. Lows change speed by <0.1 m/s in 92.2% of hours. Recommend ordinary variability first and no dedicated cold cyclones in 1.2.
 - Stop for owner decision on targets, scope and cold cyclones. 6C-3 (Claude Code) has not started. Local main, unpushed.
+
+**6C-2 follow-up / investigation complete / 30 December 2026 / Codex**
+
+- Owner chose winter cyclones for 1.2 as a separate feature from ordinary wind recalibration. This supersedes the recommendation above. [Release plan](docs/atmosphere/6-release-plan.md#cold-cyclones).
+- [Ordinary pressure trace and commands](docs/atmosphere/6c2-ordinary-pressure.md). Offline Release, seed 0, 158,400 calibration hours. Vector effect ≥0.1 m/s in 13.30% of hours, active mean gain 1.407 m/s, overall gain 0.187 m/s.
+- No runtime changes, game tests or held-out scores. 6C-3 has not started. Await owner direction on ordinary wind scope and targets. Local main, unpushed.

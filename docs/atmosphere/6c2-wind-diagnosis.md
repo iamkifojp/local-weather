@@ -1,6 +1,6 @@
 # 6C-2 · Wind diagnosis and cold cyclones
 
-**30 December 2026 · Codex · Decision requested.** Recalibrate ordinary wind variability first. I recommend leaving a distinct cold-cyclone feature out of 1.2. Keep the current freeze as the control. No runtime code or settings changed.
+**30 December 2026 · Owner decision.** Include winter cyclones in 1.2 separately from ordinary wind recalibration. See the [ordinary pressure follow-up](6c2-ordinary-pressure.md). Keep the current freeze as the control. No runtime code or settings changed.
 
 Across 11 cities the model gives **2.26 m/s against 3.61**. It already has slightly stronger seasonal resultant winds at those sites, yet only half the observed variation around them. Even on open flats, where terrain takes away just 0.01 m/s, the shortfall is 1.61 m/s. A universal increase would overshoot the mountain edges and amplify some seasonal winds that point the wrong way.
 
@@ -34,7 +34,7 @@ The five records contain **189** qualifying minima in ten years, **40** at or be
 
 The original 4 m/s estimate is too low as a ceiling. The code draws a 10–16 hPa core depth before life-cycle strength, with an extra frontal trough and possible overlapping lows. The largest hourly increase with lows was 17.21 m/s at Buenos Aires. Increases above 4 m/s occur in only 1.49% of calibration hours. Model pressure anomalies are relative to a moving seasonal background. The ERA5 local deficits of about 30–32 hPa are relative to the cold-season median. Do not substitute one directly for the other.
 
-**If a dedicated feature is chosen**, allow roughly four stages. The moving system already has an ID, travel, strength and fronts. The extra work extends beyond making the pressure dip larger.
+**For the separate winter cyclone feature**, allow roughly four stages. The moving system already has an ID, travel, strength and fronts. The extra work extends beyond making the pressure dip larger.
 
 1. Model an evolving deep subset of existing lows and exclude duplicate events during tropical transition. Check the five observed passage distributions and ordinary wind scores.
 2. Integrate gradients, cloud, rain and snow in [AtmosphereWeather](../../src/Climate/AtmosphereWeather.cs). Redistribute within its existing annual amounts. [AtmosphereWorld](../../src/Climate/AtmosphereWorld.cs) already combines typhoon rain separately. Guard against double counting.

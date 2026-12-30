@@ -11,7 +11,7 @@ At the end of this phase, a 1.1 player can update without losing anything, turn 
 3. **Redo the wind model against ERA5.** Take the planet from the Real Earth mod, replace its climate with ERA5, and calibrate with cities spread over every continent.
 4. **Then the value checker,** first for the Real Earth mod's own values, then for default Planetsmith worlds. Stop there. Vanilla planets wait for the standalone release.
 5. **Work left waiting for the wind model comes back in** once it is settled.
-6. **Evaluate cold (extratropical) cyclones** for this release before translation and Workshop work.
+6. **Include winter (extratropical) cyclones in 1.2** as a separate feature from ordinary wind recalibration.
 7. **Organise the settings** more logically and make them look better.
 
 ## Entry gate
@@ -35,8 +35,8 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | 6A complete | Codex | Saves, flood history, fallback, API | A 1.1 colony updates unchanged, and every save keeps its own weather |
 | 6B-1 complete | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
 | [6C-1 complete](6c1-earth-era5.md) | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
-| [6C-2 diagnosis complete](6c2-wind-diagnosis.md) | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
-| 6C-3 | Claude Code | Recalibrate the wind, with cold cyclones if chosen | **Stop.** The owner accepts the new freeze |
+| [6C-2 diagnosis and follow-up](6c2-wind-diagnosis.md) | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
+| 6C-3 | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
 | 6C-4 | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
 | 6C-5 | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
 | 6C-6 | Claude Code | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
@@ -46,7 +46,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | 6F | Antigravity | Final visual review | The owner accepts the look in ordinary play |
 | 6G | Codex | Package and handoff | The staged package loads by itself. **Gate F:** the owner approves and uploads |
 
-Turns are defaults and can swap on quota limits. If the owner chooses cold cyclones, their stages are added around 6C-3.
+Turns are defaults and can swap on quota limits. Winter cyclones are in scope for 1.2. Their separate implementation sequence is still to be decided.
 
 **Two changes from the owner's first order, approved.** The cold cyclone decision moves from after the checker to the end of 6C-2, because deeper lows may supply part of the missing wind. Typhoons are rescored before the checker, because the checker is judged partly on their paths.
 
@@ -177,7 +177,7 @@ So the rules must be chosen again with the better climate, and the changing part
 
 **Stop** with a recommendation.
 
-**30 December 2026 · Awaiting owner.** [Diagnosis, proposed targets and cold-cyclone study](6c2-wind-diagnosis.md). The replay supersedes the original 4 m/s estimate. Low-only gains exceed 4 m/s in 1.49% of calibration hours. The core depth draw is 10–16 hPa. Recommend ordinary wind variability first and deferring a dedicated cyclone feature.
+**30 December 2026 · Owner decision and follow-up.** [Diagnosis, proposed targets and cold-cyclone study](6c2-wind-diagnosis.md). The replay supersedes the original 4 m/s estimate. Low-only gains exceed 4 m/s in 1.49% of calibration hours. The core depth draw is 10–16 hPa. The owner chose winter cyclones for 1.2, separately from 6C-3. See the [ordinary pressure investigation](6c2-ordinary-pressure.md). The tuning choices and targets remain proposals.
 
 ### 6C-3 · Recalibration
 
@@ -210,7 +210,7 @@ Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site fil
 
 **Yearly rain is not short today.** We set aside only the typhoon rain our own storms bring. Over twenty years all 24 cities average within 5% of normal. The 8–15% gaps in Sapporo, Numazu, Halifax and New York came from a version we did not adopt, which set aside the *real* typhoon share.
 
-**What is missing is strength.** Outside the tropics, winter rain already comes from passing lows and fronts. Those lows are only 9–18 hPa deep and add at most about 4 m/s. There are no real winter storms. If we add them, their rain must come from the rain those lows already bring. Otherwise it counts twice.
+**Owner decision · 30 December 2026.** Include winter cyclones in 1.2 separately from wind recalibration. Keep their precipitation within the existing annual budget. Assess event rain, snow, wind peaks, warning and impact behaviour independently. The [study](6c2-wind-diagnosis.md#cold-cyclone-decision) found 189 cold-season low-pressure passages. In the follow-up, their 25-hour windows accounted for 2.6–20.3% of October–March precipitation across five cities. These are associations with local pressure minima, not confirmed bomb cyclones. Matching those hours to ordinary monthly wind changed annual means by only 0.006–0.060 m/s.
 
 | Part | State |
 |---|---|
@@ -223,9 +223,7 @@ Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site fil
 | World map, warnings, damage and Weather tab | Extend what typhoons use |
 | Fronts and squalls postponed from 5C-1 | Return with this work |
 
-**First guess, not checked against the code: medium to large, about four stages.** Model, game code, presentation, then one windowed check. Smaller than typhoons were, because the lows already exist. The study in 6C-2 must confirm this with ERA5 pressure records at Hamburg, Halifax, Sapporo, Seattle and New York: how often deep lows pass, how deep they get and how much wind they bring.
-
-**Recommended timing: decide at the end of 6C-2 and build within 6C-3.** Deeper lows may supply part of the missing wind. Adding them after the calibration would mean calibrating twice. If the study shows too much work, release without them and note the gap.
+The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the model, game integration, presentation and a focused windowed check. Dates and handoffs remain open.
 
 ## 6B-2 · Claude Code · Storm settings and translation
 
