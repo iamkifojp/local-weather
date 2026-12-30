@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [6C-5 wind duration](docs/atmosphere/6c5-checker.md#wind-radius-results--31-december-2026) traced high winds at Numazu to distant storm winds and isolated Darwin’s dry-season bias. Miami also has high ordinary winds. The offline Release checker reproduced the saved tracks and city summaries. No runtime change.
+
 - 30 December 2026 · [6C-5 storm exposure](docs/atmosphere/6c5-checker.md#storm-exposure-at-three-cities--30-december-2026) separated ordinary and typhoon winds at three cities. The offline Release replay reproduced all 43,200 hourly speeds. The shared 27–37° ocean and runtime rules are unchanged.
 
 - 30 December 2026 · [6C-5 narrower warming trial](docs/atmosphere/6c5-checker.md#narrower-band-results--30-december-2026) compared shared and separate ocean inputs. In reserved years, 30.42% of storms reached 30° and 58.79% survived five days. Coastal high-wind error improved slightly with narrower warming. Release tool built cleanly. Offline only.

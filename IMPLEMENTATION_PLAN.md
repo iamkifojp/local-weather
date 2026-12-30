@@ -3113,3 +3113,14 @@ For the final version. The trial build stays as it is for T3.
 - [Commands, findings and evidence](docs/atmosphere/6c5-checker.md#storm-exposure-at-three-cities--30-december-2026). Kept the shared 27–37° ocean. Release tool clean, 43,200 hourly speeds reproduced across the three sites, saved ERA5 and IBTrACS comparisons. No game launch, full suite or runtime change.
 - Storms dominated 687/720 top hours at Numazu, 440/720 at Miami and 45/720 at Darwin. Everyday winds already run high at Miami and Darwin. No blanket wind change recommended.
 - Next decision is whether to compare storm wind duration and reach first. Keep everyday calibration, tracks and survival fixed. Generated-world settings and runtime adoption still open in 6C-5. Local main, unpushed.
+
+**6C-5 / site wind investigation approved / 30 December 2026 / Codex**
+
+- Keep the shared 27–37° input, all tracks, storm survival and climate coefficients fixed. Compare Numazu and Miami passage lengths and radii with the saved IBTrACS records. Diagnose Darwin seasonality independently.
+- Offline scope in `tools/atmosphere/check_6c5/weather` and the 6C-5 evidence. No runtime adoption.
+
+**6C-5 / wind duration and seasonal diagnosis complete / 31 December 2026 / Codex**
+
+- [Evidence and reproduction](docs/atmosphere/6c5-checker.md#wind-radius-results--31-december-2026). Offline Release replay matched the previous 20-year tracks and three city summaries byte for byte. Shared ocean, survival, runtime and gameplay unchanged. No full suite or game launch.
+- Distant winds inflate Numazu’s P95. Miami retains excess ordinary wind. Reducing Darwin’s day-20 vector by 75% reproduced the dry-season mean but left too many light hours.
+- Await owner direction on a smooth outer wind trial and a separate northern Australian seasonal diagnosis. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.

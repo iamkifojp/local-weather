@@ -1,0 +1,21 @@
+city,source,measure,storms,storm_hours,unique_hours,time_pct,median_per_storm,runs,median_run,longest_run,unknown_within500,unknown_within1000
+Miami,model,5 m/s,17,522,522,3.625,27.0,17,27.0,81,0,0
+Miami,model,12 m/s,13,358,358,2.486,26.0,15,23.0,54,0,0
+Miami,model,17.5 m/s,6,85,85,0.59,12.0,8,7.0,26,0,0
+Miami,model,25.7222 m/s,3,21,21,0.146,8.0,3,8.0,12,0,0
+Miami,model,R34,6,88,88,0.611,12.0,6,12.0,26,0,0
+Miami,IBTrACS,R34,4,73,73,0.083,15.0,4,15.0,42,0,0
+Miami,complete tracks,R34,4,73,73,0.083,15.0,4,15.0,42,0,0
+Miami,model,R50,4,28,28,0.194,6.0,4,6.0,12,0,0
+Miami,IBTrACS,R50,1,19,19,0.022,19.0,1,19.0,19,0,0
+Miami,complete tracks,R50,1,19,19,0.022,19.0,1,19.0,19,0,0
+Numazu,model,5 m/s,19,841,841,5.84,35.0,19,35.0,165,0,0
+Numazu,model,12 m/s,16,663,663,4.604,34.0,16,34.0,135,0,0
+Numazu,model,17.5 m/s,8,163,163,1.132,21.5,8,21.5,27,0,0
+Numazu,model,25.7222 m/s,6,48,48,0.333,9.5,6,9.5,12,0,0
+Numazu,model,R34,8,164,164,1.139,22.0,8,22.0,27,0,0
+Numazu,IBTrACS,R34,25,197,197,0.225,6.0,25,6.0,30,309,1202
+Numazu,complete tracks,R34,9,85,85,0.097,7.0,9,7.0,30,0,0
+Numazu,model,R50,6,48,48,0.333,9.5,6,9.5,12,0,0
+Numazu,IBTrACS,R50,12,53,53,0.06,4.0,12,4.0,15,299,1374
+Numazu,complete tracks,R50,4,25,25,0.029,4.5,4,4.5,15,0,0

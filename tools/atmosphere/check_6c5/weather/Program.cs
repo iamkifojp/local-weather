@@ -81,7 +81,8 @@ string cityFile = $"{output}/cities.csv";
 const string bands = output + "/bands";
 var paired = new Dictionary<string, AtmosphereWorld>();
 AtmosphereStorms? exposure = null;
-if (args is ["exposure"])
+bool radius = args is ["radius"];
+if (radius || args is ["exposure"])
 {
     var ocean = Ocean("shelf-partial", 27);
     var wind = new AtmosphereWinds(AtmosphereGrid.Build(ocean));
@@ -90,6 +91,12 @@ if (args is ["exposure"])
     paired.Add("27-shared", new(wind, earthSeed, exposure));
     Directory.CreateDirectory($"{output}/exposure");
     cityFile = $"{output}/exposure/replay.csv";
+    if (radius)
+    {
+        Directory.CreateDirectory($"{output}/radius");
+        WriteTracks("radius/fixed", exposure, 0);
+        cityFile = $"{output}/radius/replay.csv";
+    }
 }
 else if (args is ["bands"] or ["holdout", _])
 {
@@ -149,7 +156,7 @@ else if (args.Length == 0)
     Tracks("real-regional", regional, earthSeed);
     cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
 }
-else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure or holdout FADE.");
+else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius or holdout FADE.");
 
 using var rows = new StreamWriter(cityFile);
 rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c" +
@@ -178,7 +185,9 @@ foreach (var (name, tiles) in cases)
         var local = new AtmosphereLocalWind(place, hills, near);
         double expected = world.Expected(place);
         var hours = Enumerable.Range(0, 10).SelectMany(y => world.Year(place, expected, y, local)).ToArray();
-        if (exposure != null)
+        if (radius)
+            WindRadius.Write($"{output}/radius", i, world, exposure!, place, local, hours);
+        else if (exposure != null)
             Exposure.Write($"{output}/exposure/{i}.csv", world, exposure, place, local, hours);
         double[] speeds = hours.Select(h => (double)h.LocalMs).Order().ToArray();
         double calm = 100d * speeds.Count(v => v < 3) / speeds.Length;

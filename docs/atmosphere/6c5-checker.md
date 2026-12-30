@@ -333,3 +333,72 @@ tool=tools/atmosphere/check_6c5/weather
 "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" exposure
 .local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.exposure
 ```
+
+## Wind radius, passage duration and Darwin · 30 December 2026
+
+**Design.** Reconstruct the unchanged 27–37° shared catalogue and compare its full first 20 years of fixes with the saved file. Use years 0–9 for local exposure against 2010–2019 as before. Derive actual radii from the wind at distance, including the outer taper. Report storm wind events and durations at 5, 12 and 17.5 m/s, and compare 34 and 50 kt reaches with IBTrACS near each city. Use 1,000 km as the local sampling radius, separate strength classes and distinguish missing data from zero. Compare how long each city falls within the reported quadrant facing it. Use the previous ERA5 comparison for local wind context. Radii describe the storm footprint and do not measure a land station directly.
+
+**Darwin separately.** Inspect seasonal vectors, ordinary wind and final wind. As a diagnostic, reduce only the day-20 (June–August) seasonal vector contribution by 25%, 50% and 75% at this site, with the model’s existing seasonal interpolation. Keep hourly moving systems, cloud, local terrain and all storm winds unchanged. This bounds the contribution of that seasonal peak. No local exception is proposed for the game.
+
+### Wind radius results · 31 December 2026
+
+The Release checker rebuilt the shared ocean case. The 20-year track export and three ten-year site summaries matched the previous files byte for byte. Hourly maxima over individual storms reproduced the previous storm series at both sites. Darwin's zero-change calculation reproduced local speeds within 0.0001 m/s. No gameplay or climate settings changed.
+
+#### How long the winds last
+
+[Duration by threshold](6c5/radius/duration.csv) counts distinct storms, total hours and continuous runs. R34 and R50 include the eye inside the outer wind radius. Actual wind counts use the wind curve at the site and can split around an eye. Compare hours per storm separately from the percentage of time exposed. Ten 60-day years contain 14,400 hours against 87,648 hours in the reference decade.
+
+| City and radius | Model storms × median hours | IBTrACS storms × median known hours | Model / observed total hours | Model / observed time |
+|---|---:|---:|---:|---:|
+| Numazu R34 | 8 × 22 | 25 × 6 | 164 / 197 | 1.14% / 0.22% |
+| Numazu R50 | 6 × 9.5 | 12 × 4 | 48 / 53 | 0.33% / 0.06% |
+| Miami R34 | 6 × 12 | 4 × 15 | 88 / 73 | 0.61% / 0.08% |
+| Miami R50 | 4 × 6 | 1 × 19 | 28 / 19 | 0.19% / 0.02% |
+
+Use main tracks from the first TS classification onward, including later transitions. Within 1,000 km of each tile, interpolate positions and USA quadrants between consecutive six-hour fixes. Select the quadrant toward the tile each hour. A reported peak below threshold implies no reach. Otherwise retain reported zeros and leave missing radii unknown. Uncovered gaps between fixes are excluded. At Numazu 309 storm-hours within 500 km lacked R34, so observed totals are lower bounds. Restricting to storms with complete R34 while sampled within 1,000 km leaves nine encounters with a seven-hour median. Miami had no missing facing radii in sampled hours, but just one historical R50 encounter. These are footprint estimates, distinct from ERA5 local wind measurements.
+
+#### Where the high winds come from
+
+[Radius by strength](6c5/radius/widths.csv) compares the model’s tapered wind curve at site latitude with the mean of four reported quadrants at each fix. The strongest class (at least 55 m/s) stands out. Median R34 was 536 versus 282 km at Numazu (42 model and 16 historical fixes) and 327 versus 236 km at Miami (58 and 51). Median R50 was 223 versus 130 km and 137 versus 116 km respectively. Fixes repeat within storms. Below 43 m/s Numazu’s model median R34 was smaller in every class. A uniform radius reduction would worsen those comparisons.
+
+[Individual storms](6c5/radius/events.csv) show that Numazu's longest spell above 12 m/s lasted 135 hours. Storm 532914249933942040 came no closer than 1,124 km, yet its 12 m/s radius reached 1,740 km. It never delivered a gale. Miami's two longest gale events supplied 52 of 85 gale hours.
+
+[Distance sensitivity](6c5/radius/distance.csv) recomputes the hourly maximum using existing local wind under unchanged cloud and storms inside each distance. The cutoffs isolate contributions on saved data only.
+
+| City | All winds P95 | Within 1,000 km | Within 500 km | Storm wind removed | ERA5 P95 |
+|---|---:|---:|---:|---:|---:|
+| Numazu | 11.13 | 7.50 | 5.93 | 5.02 | 5.86 |
+| Miami | 9.03 | 9.03 | 7.86 | 7.10 | 5.41 |
+
+All speeds are m/s. At Numazu, 217 of 663 hours at or above 12 m/s came from beyond 1,000 km. All 163 gale hours survived that exclusion, but only 141 survived the 500 km cutoff. Miami kept all 85 gale hours even at 250 km. Its ordinary winds alone exceed the reference P95.
+
+**Recommendation.** Trial a smooth reduction of distant sub-gale winds on fixed tracks, preserving the inner profile and checking gale hours, rain and pressure independently. The current shape derives the outer edge from the 12 m/s reach and tapers only the last quarter. Audit the strongest storms separately before changing gale radii. Miami gives little support for shortening every passage.
+
+#### Darwin seasonal response
+
+[Darwin by season](6c5/radius/darwin-seasons.csv) uses the same season boundaries as the exposure study. The day-20 surface vector was 7.94 m/s from 143°. The June–August ERA5 vector average was 1.72 m/s from 110°. The first is a seasonal anchor and the second averages three months. No affected hours lacked a bearing.
+
+| Day-20 reduction | June–August mean | June–August P95 | Hours below 3 m/s in June–August | Annual P95 |
+|---|---:|---:|---:|---:|
+| None | 7.22 | 8.78 | 0.3% | 8.17 |
+| 25% | 5.62 | 6.95 | 1.1% | 6.43 |
+| 50% | 4.04 | 5.34 | 17.3% | 5.16 |
+| 75% | 2.55 | 4.01 | 78.3% | 4.71 |
+| ERA5 | 2.56 | 4.74 | 63.5% | 4.63 |
+
+The 75% reduction matches the dry-season mean closely but produces too many light hours. September–November still averages 3.26 versus 1.94 m/s. December–February remains weak at 1.52 versus 2.46 m/s. Next inspect how the regional seasonal vectors turn and vary across northern Australia, using Darwin as a check site. Keep storm winds fixed and avoid applying a city multiplier.
+
+#### Reproduction
+
+After the preceding bands and exposure exports, from the repository root run
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+tool=tools/atmosphere/check_6c5/weather
+out=.local/atmosphere/6c5/weather
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" radius
+cmp "$out/bands/27-0.csv" "$out/radius/fixed.csv"
+cmp "$out/exposure/replay.csv" "$out/radius/replay.csv"
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.radius
+```
