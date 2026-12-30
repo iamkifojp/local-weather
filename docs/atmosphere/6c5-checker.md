@@ -816,7 +816,7 @@ These are changes made after seeing results. The final run below uses both.
 
 ### Results
 
-[All 50 cases](6c5/easing/results.csv). Two marks are missed in small ways and the rest pass.
+[All 50 cases](6c5/easing/results.csv). Three marks are missed in small ways and the rest pass.
 
 | Mark | Result |
 |---|---|
@@ -824,12 +824,13 @@ These are changes made after seeing results. The final run below uses both.
 | Arithmetic | Pass. Largest error below 0.0001 °C |
 | Safe | Pass. No crossings, fastest travel 23.9 m/s, highest peak 99.1 m/s, no year over 120 |
 | Count | Pass. Within 1.7% of target on all thinned worlds |
-| Order | Pass. Seas 7, 14 and 20 °C warmer keep rising in eased warmth and in target count on every world. The realised averages sit within 1 storm of each other, too close to tell apart |
+| Order | Pass. Seas 7, 14 and 20 °C warmer keep rising in eased warmth and in target count on every world. Realised averages also rise on the two worlds that needed no thinning. On the four thinned worlds they sit within 1 storm of each other, too close to tell apart |
+| Guard use | **Miss on 1 of 50.** `11-dev` 30% land with everything extreme needed a guard for 12 of 8,270 storms, 1.5 in 1,000 against a limit of 1. Ten were peak winds |
 | Evenness | **Miss on 2 of 42.** The most extreme mix on the two `11-dev` variants shifts a ten-day block by 2.3 and 2.6 points against a limit of 2 |
 | No edges | Pass. Largest step between neighbouring sea cells 0.94 °C, close to the limit of 1. No new poleward warming |
 | Cost | Rough only. 4–7 s for thinned worlds and 2–4 s for others, including the usual storms, with eight worlds running at once |
 
-**Easing the typhoon inputs alone is enough.** Without it, 17 of the 42 extreme cases had at least one crossing, up to 56 in 80 years. With it, only two storms in all those runs needed the equator guard. The backstop refused two births.
+**Easing the typhoon inputs alone is enough.** Without it, 18 of the 42 extreme cases had at least one crossing, up to 56 in 80 years. With it, only two storms in all those runs needed the equator guard. The backstop refused two births.
 
 | World, 80 years | Before: storms a year | After | Busiest year after |
 |---|---:|---:|---:|

@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 31 December 2026 · [6C-5 offline easing](docs/atmosphere/6c5-checker.md#offline-easing--31-december-2026) kept ERA5 Earth, Real Earth and both default Planetsmith worlds identical over 80 years and removed equator crossings from 42 extreme cases. Two small misses recorded. Release checker clean. No runtime change.
+- 31 December 2026 · [6C-5 offline easing](docs/atmosphere/6c5-checker.md#offline-easing--31-december-2026) kept ERA5 Earth, Real Earth and both default Planetsmith worlds identical over 80 years and removed equator crossings from 42 extreme cases. Three small misses recorded. Release checker clean. No runtime change.
 
 - 31 December 2026 · [6C-5 checker ranges](docs/atmosphere/6c5-checker.md#draft-checker-ranges--31-december-2026) drafted from 80-year stress runs on six worlds. Earth and both default Planetsmith worlds stay untouched. The owner approved the three tropical sea ranges and easing average yearly storm counts from 90 toward 105. The offline Release checker built cleanly. No runtime change.
 
