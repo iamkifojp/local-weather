@@ -3225,3 +3225,8 @@ For the final version. The trial build stays as it is for T3.
 - [Parity result](docs/atmosphere/6c5-checker.md#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026): both repeat the scored trials, with tracks, rain, December–May winds and gales unchanged. Added on the owner's approval on top of the 6C-3 winds. Four targeted checks and one windowed run passed.
 - Weak typhoons can be noticed up to 39 hours later or not at all. The world map circle keeps the old edge.
 - Saved trials need commit `07799ab` to repeat. Still an owner decision: the 27–37° ocean, for Real Earth only. Then 6C-6. Local main, unpushed.
+
+**6C-5 / 27–37° ocean not built / 31 December 2026 / Claude Code**
+
+- The owner approved it for Real Earth planets, but [1.2 weather cannot run there](docs/atmosphere/6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026): Planetsmith stores no climate for that preset. Code reading only, no code changed.
+- Awaiting the owner: move Real Earth support and this correction to the standalone release, which would close 6C-5. Then 6C-6. Local main, unpushed.

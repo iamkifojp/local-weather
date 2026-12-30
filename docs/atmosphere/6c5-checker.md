@@ -965,3 +965,15 @@ The longest delay is 39 hours. Two visits start earlier, both at Numazu, not tra
 **Known limits.** The world map circle still marks the old, wider edge, so faint outer wind stops before it. Both changes were scored on the 27–37° ocean, which is not in the game. Darwin’s dry season stays too windy. Warnings and the storm preview were not watched in the game with a passing typhoon. No full suite.
 
 **Reproduce.** `Weather.dll game` compares with the saved `taper`, `validation` and `northward` exports. Make those with commit `07799ab`: the older trial commands would now apply the changes twice. `parity_4a` and `study_6c3` still build.
+
+## Real Earth cannot run 1.2 weather yet · 31 December 2026
+
+The owner approved adding the 27–37° ocean for Real Earth planets. Reading the code first showed that it would never run, so nothing was built.
+
+- **No Planetsmith climate.** The Real Earth preset (`primor.realearth`) saves its own terrain. For such presets Planetsmith 2.3.1 [stands aside](https://github.com/aspctt/planetsmith/blob/bfeb7170ea2f12d549889dda9b60cb5241dbd32e/src/Patches/Patch_WorldGenStep_Terrain.cs) and never stores its climate fields. [Our reader](../../src/Game/PlanetsmithWorldTiles.cs) needs them and stops with “this world has no Planetsmith climate”. The colony falls back from 1.2, and 1.1 reads the same fields.
+- **The offline runs hid this.** They read the preset’s files directly and filled missing seasons with an assumed formula. Every Real Earth result on this page is offline. The [December 25 review](../DYNAMIC_WIND_PROPOSAL.md#real-earth-worldbuilder-compatibility) had already noted that live support was untested.
+- **It is more than a latitude band.** It starts from sea temperatures moved 85% toward ERA5 region by region, then blends the seasons and adds 1.5 °C between 10° and 37°. The game would need a small ERA5 table with attribution.
+
+**What live support needs.** Seasonal temperatures, yearly rain, dampness, distance inland, monsoon strength and a storm track from the preset’s own data. Then a way to recognise the planet, the ERA5 table and the correction, applied after the check. That is an adapter for a planet without Planetsmith’s climate, which the owner has placed in the standalone release.
+
+This comes from reading code. No Real Earth world was launched. The calibration itself is unaffected: it used Earth to choose rules that every planet shares.
