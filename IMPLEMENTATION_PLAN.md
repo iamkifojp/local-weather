@@ -3284,3 +3284,14 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved both fixes. WinterNotice uses settlement ticks for the eight-day cutoff. WinterApproach keeps the map symbol through the last affected hour.
 - .NET 10 `build src/LocalWeather.csproj -c Release --no-restore` clean. `run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -- winter-approach` passed with the stronger final-hour assertion, 41 storms. Day-eight warning reviewed in code only.
 - Earlier stages clear, no open PRs. W1/W2 accepted misses and existing deferrals stand. Next W4, visual check first.
+
+### W4 active · 31 December 2026 · Codex
+
+- Scope: WinterW3Steps and winter-w4.feature for a natural sky panel and blizzard check, then measure_6c6 and docs/atmosphere for threshold and filter evidence.
+- Compare the current 3 mm/h and 8 m/s with 6C-6 on the same fixtures. Score snow, windy and calm against ten-year site weather, and check whether heavy snow and blizzard can beat always saying no. Owner decision before final values.
+
+### W4 measurements · 31 December 2026 · Codex · open
+
+- [W4 evidence](docs/atmosphere/w4-recheck.md). .NET 10 `run --project tools/atmosphere/measure_6c6 -c Release --no-restore -- w4` completed. Keep 3 mm/h and 8 m/s provisionally. Retired severe filters still fail to beat always answering no. Owner approval pending.
+- `build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` clean. Two discovery failures, then the approved windowed `winter-w4.feature` launch found the local steps but no qualifying storm (pickle-8ysrezsp). No screenshots. No full suite.
+- Next, with approval, separate natural cirrus and full blizzard into different storms in one windowed run. Use a temporary link in RimWorld.app/Mods. Current W4 scenario retains the failed selection for diagnosis.

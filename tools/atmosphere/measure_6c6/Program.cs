@@ -7,7 +7,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using PlanetsmithLocalWeather;
 
-const string OutDir = ".local/atmosphere/6c6";
+// "w4" runs only snow and filter measurements, preserving the 6C-6 baseline.
+bool winter = args is ["w4"];
+string OutDir = winter ? ".local/atmosphere/w4" : ".local/atmosphere/6c6";
 const int EarthSeed = -1401110502;
 const int YearHours = AtmosphereSystems.YearHours;
 var Inv = CultureInfo.InvariantCulture;
@@ -161,7 +163,7 @@ var sys6c1Frz = world6c1Frz.PreviewSystems();
 var sys11 = world11.PreviewSystems();
 Console.WriteLine($"Worlds ready in {totalClock.Elapsed.TotalSeconds:F1}s. 11-dev report: changed={world11.Report!.Changed}, storms={world11.Report.StormsUsed:F1}/yr");
 
-if (!filtersOnly)
+if (!filtersOnly && !winter)
 {
 // =========================================================================
 // PART A: TURBINES
@@ -267,6 +269,9 @@ foreach (string grp in new[] { "All 600", "Flat/Small open", "Flat/Small beside 
 }
 
 // =========================================================================
+}
+if (!filtersOnly)
+{
 // PART B: HEAVY SNOW & WHITEOUTS
 // =========================================================================
 Console.WriteLine("\n=== PART B: HEAVY SNOW & WHITEOUTS ===");
@@ -295,6 +300,8 @@ var snowSites4f = snow4fNames.Select(name =>
     return (Name: name, Place: new AtmospherePlace(lon4[best], lat4[best], elev4[best], win4[best], sum4[best], p[5], p[6], p[7], p[8]), Hill: (int)r["hills"][0], Near: NearbyFromFlat(r["near"]));
 }).ToArray();
 
+using var extremes = winter ? new StreamWriter(Path.Combine(OutDir, "extremes.csv")) : null;
+extremes?.WriteLine("set,city,year,hour,mm,ms,winter,anomaly_c");
 using (var sf = new StreamWriter(Path.Combine(OutDir, "snow.csv")))
 {
     sf.WriteLine("set,city,snow_h_yr,mean_ms_snow,mean_ms_h3,h3_0_yr,h3_5_yr,h4_0_yr,wo_3_6_yr,wo_3_7_yr,wo_3_8_yr,wo_3_9_yr,wo_35_6_yr,wo_4_6_yr,wo_3_6_pct,wo_3_8_pct");
@@ -312,6 +319,8 @@ using (var sf = new StreamWriter(Path.Combine(OutDir, "snow.csv")))
             {
                 if (hrs[h].Falling != FallingKind.Snow) continue;
                 float mm = hrs[h].Mm, ms = hrs[h].LocalMs;
+                if (mm >= 20)
+                    extremes?.WriteLine($"{set},{name},{y},{h},{mm},{ms},{hrs[h].InWinter},{hrs[h].AnomalyC}");
                 snowH++; msAll += ms;
                 if (mm >= 3.0f) { h30++; msH3 += ms; if (ms >= 6f) w36++; if (ms >= 7f) w37++; if (ms >= 8f) w38++; if (ms >= 9f) w39++; }
                 if (mm >= 3.5f) { h35++; if (ms >= 6f) w35_6++; }
@@ -359,6 +368,9 @@ using (var sf = new StreamWriter(Path.Combine(OutDir, "snow.csv")))
 }
 
 // =========================================================================
+}
+if (!filtersOnly && !winter)
+{
 // PART C: TORNADOES (SUPERCELLS + TYPHOON SPIN-UPS)
 // =========================================================================
 Console.WriteLine("\n=== PART C: TORNADOES ===");
@@ -478,6 +490,7 @@ Console.WriteLine("\n=== PART D: FAST 1.2 ORBITAL SITE-FILTER ===");
 var filterSites = sites11; // Every third site fitted the wind line. The other 400 are held out.
 
 // Ground truth: 10-year SiteClimate (sand=true, WhiteoutMs=8)
+var severe = new (bool Heavy, bool Blizzard)[filterSites.Length];
 var gtClock = Stopwatch.StartNew();
 var gtTraits = new OrbitalTraits[filterSites.Length];
 var gtMeanMs = new double[filterSites.Length];
@@ -510,6 +523,7 @@ Parallel.For(0, filterSites.Length, i =>
     if (sc[HourKind.Dust].Days >= 1) t |= OrbitalTraits.Dust;
     if (sc.Typhoons.Days >= 0.75) t |= OrbitalTraits.Typhoons;
     else if (sc.Typhoons.Days >= 0.05) t |= OrbitalTraits.RareTyphoons;
+    severe[i] = (sc[HourKind.HeavySnow].Days >= 1, sc[HourKind.Blizzard].Days >= 1);
     gtTraits[i] = t;
 });
 double gtMsPerTile = gtClock.Elapsed.TotalMilliseconds / filterSites.Length;
@@ -553,6 +567,30 @@ using (var ff = new StreamWriter(Path.Combine(OutDir, "filters_sample.csv")))
             ff.WriteLine(line);
             Console.WriteLine("  " + line);
         }
+    }
+}
+
+if (winter)
+{
+    // Recreate the two retired filters from c8cdd47^ for comparison only.
+    using var output = new StreamWriter(Path.Combine(OutDir, "severe.csv"));
+    output.WriteLine("tile,held_out,heavy,heavy_guess,blizzard,blizzard_guess");
+    var winds = sys11.Winds;
+    for (int i = 0; i < filterSites.Length; i++)
+    {
+        var s = filterSites[i];
+        var p = s.Place;
+        bool heavy = p.WinterC <= -2 && p.AnnualRainMm >= 750 && p.Dampness >= .85;
+        int k = AtmosphereStormSea.CellAt(p.LongitudeDeg, p.LatitudeDeg);
+        double lat = AtmosphereGrid.Latitude[k / AtmosphereGrid.Columns];
+        double bg = .65 * (1.3 + 5 * AtmosphereGrid.Ramp(Math.Abs(lat), 5, 50) - 1.5 * AtmosphereGrid.Ramp(Math.Abs(lat), 54, 76)) * .72;
+        int d = lat >= 0 ? 3 : 1;
+        var w = winds.Dates[d].SurfaceWind;
+        double v = w.North[k] + (WindRules.Current.SouthEase && d == 1 ? winds.SouthEase[d][k] : 0);
+        double ms = AtmosphereWinds.SurfaceMs * Math.Sqrt(w.East[k] * w.East[k] + v * v);
+        float shelter = s.Hill switch { <= 1 => 1f, 2 => .9f, 3 => .72f, _ => .35f };
+        bool blizzard = heavy && (float)Math.Sqrt(ms * ms + bg * bg) * shelter * 2.4f >= StormLooks.WhiteoutMs;
+        output.WriteLine($"{s.Id},{i % 3 != 0},{severe[i].Heavy},{heavy},{severe[i].Blizzard},{blizzard}");
     }
 }
 

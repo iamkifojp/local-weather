@@ -87,18 +87,9 @@ public static class WinterW3Steps
     public static async Task Landing(PickleContext ctx)
     {
         folder = Directory.CreateDirectory($".local/atmosphere/w3/{DateTime.Now:yyyyMMdd-HHmmss}").FullName;
-        lessons = Prefs.AdaptiveTrainingEnabled;
-        Prefs.AdaptiveTrainingEnabled = false;
+        var coasts = await ColdCoasts(ctx);
         var init = Find.GameInitData;
         var surface = Find.WorldGrid.Surface;
-        await ctx.WaitUntil(() => LandingPlanet.Ready() != null, 60f);
-        // Places much like New York: 32 to 50 degrees from the equator, by the sea, with cold winters.
-        var coasts = Enumerable.Range(0, surface.TilesCount).Select(i => new PlanetTile(i)).Where(t =>
-            !surface.Tiles[t.tileId].WaterCovered && surface.Tiles[t.tileId].hilliness <= Hilliness.LargeHills &&
-            Mathf.Abs(surface.LongLatOf(t).y) is > 32 and < 50 && GenTemperature.MinTemperatureAtTile(t) < 0 &&
-            Enumerable.Range(0, surface.GetTileNeighborCount(t)).Any(n => surface.GetTileNeighbor(t, n).Tile.PrimaryBiome == BiomeDefOf.Ocean) &&
-            TileFinder.IsValidTileForNewSettlement(t)).ToList();
-        init.startingSeason = Season.Winter;
         // The ship describes any coast whose storm is already on its way. The colony goes where the sky shows the signs best.
         PlanetTile soon = PlanetTile.Invalid;
         float best = -1;
@@ -374,5 +365,78 @@ public static class WinterW3Steps
         await Ground(ctx, map, "20-panel-cirrus");
         ctx.Assert(LiveSkyHud.Cloud == CloudType.Cirrus, $"The panel shows {LiveSkyHud.Cloud} for the streaks");
         WinterSky.Test = null;
+    }
+
+    private static async Task<List<PlanetTile>> ColdCoasts(PickleContext ctx)
+    {
+        lessons = Prefs.AdaptiveTrainingEnabled;
+        Prefs.AdaptiveTrainingEnabled = false;
+        var init = Find.GameInitData;
+        var surface = Find.WorldGrid.Surface;
+        await ctx.WaitUntil(() => LandingPlanet.Ready() != null, 60f);
+        // Places much like New York: 32 to 50 degrees from the equator, by the sea, with cold winters.
+        var coasts = Enumerable.Range(0, surface.TilesCount).Select(i => new PlanetTile(i)).Where(t =>
+            !surface.Tiles[t.tileId].WaterCovered && surface.Tiles[t.tileId].hilliness <= Hilliness.LargeHills &&
+            Mathf.Abs(surface.LongLatOf(t).y) is > 32 and < 50 && GenTemperature.MinTemperatureAtTile(t) < 0 &&
+            Enumerable.Range(0, surface.GetTileNeighborCount(t)).Any(n => surface.GetTileNeighbor(t, n).Tile.PrimaryBiome == BiomeDefOf.Ocean) &&
+            TileFinder.IsValidTileForNewSettlement(t)).ToList();
+        init.startingSeason = Season.Winter;
+        return coasts;
+    }
+
+    [Then("the colony sees cirrus before a winter storm and a blizzard during it", TimeoutSeconds = 300)]
+    public static async Task WinterSkyCheck(PickleContext ctx)
+    {
+        folder = Directory.CreateDirectory($".local/atmosphere/w4/{DateTime.Now:yyyyMMdd-HHmmss}").FullName;
+        var coasts = await ColdCoasts(ctx);
+        long start = (GenTicks.TicksAbs / Hour + 250L) * Hour;
+        long cirrus = 0, snow = 0;
+        float until = Time.realtimeSinceStartup + 90f;
+        foreach (var tile in coasts.OrderBy(t => Gen.HashCombineInt(t.tileId, 77)))
+        {
+            if (snow != 0 || Time.realtimeSinceStartup > until)
+                break;
+            Find.GameInitData.startingTile = tile;
+            if (LandingPlanet.Hours(tile, GenTicks.TicksAbs) is not { } hours)
+                continue;
+            for (long t = start; hours.Covers(t + Hour); t += Hour)
+            {
+                var m = hours.HourAt(t);
+                if (m.Winter is not { } low || m.Mm < 6 || m.LocalMs < 10 || m.Sun < .05f ||
+                    GenTemperature.GetTemperatureFromSeasonAtTile((int)t, tile) + m.AnomalyC > -5)
+                    continue;
+                for (long before = (low.FirstHour - 35) * Hour; before < (low.FirstHour - 25) * Hour; before += Hour)
+                    if (before > low.Formed && hours.Covers(before) &&
+                        hours.HourAt(before) is { Falling: FallingKind.None, Low: < .35f, High: > .16f, InTyphoon: false, Sun: > .1f } &&
+                        WinterApproach.Next(hours, before)?.Passage.Id == low.Id)
+                    {
+                        (site, cirrus, snow, storm) = (tile, before, t, low.Id);
+                        break;
+                    }
+                if (snow != 0) break;
+            }
+            await ctx.WaitFrames(1);
+        }
+        ctx.Require(snow != 0, "No coast with daylight cirrus and strong snowy wind");
+        await Settle(ctx, site);
+        Map map = Find.CurrentMap;
+        var source = Source(map);
+        foreach (var (time, name) in new[] { (cirrus, "cirrus"), (snow, "blizzard") })
+        {
+            Jump(time);
+            Tick(950);
+            Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+            await ctx.WaitFrames(120);
+            Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+            await Ground(ctx, map, name);
+            int now = GenTicks.TicksAbs;
+            var m = source.HourAt(now);
+            var look = LiveStorms.At(map, source, now);
+            Log.Message($"[W4] {folder} {site.tileId} storm {storm:X} {name} tick {now} day {GenDate.DaysPassedSinceSettleFloat:F2} {map.mapTemperature.OutdoorTemp:F1} C {m.Mm:F2} mm/h {m.LocalMs:F1} m/s {look} {map.weatherManager.curWeather.defName} {WinterNotice.Signs(map)} panel {LiveSkyHud.Cloud}");
+            if (name == "cirrus")
+                ctx.Assert(WinterNotice.Signs(map).Streaks >= WinterSigns.Seen && LiveSkyHud.Cloud == CloudType.Cirrus, "Missing natural cirrus");
+            else
+                ctx.Assert(m.Winter?.Id == storm && look.Type == StormType.InlandSnow && map.weatherManager.SnowRate > 0, "Missing blizzard");
+        }
     }
 }
