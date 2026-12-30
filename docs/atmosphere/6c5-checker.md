@@ -596,7 +596,7 @@ Speeds and errors are in m/s. [Vectors](6c5/northward/vectors.csv), [Darwin hour
 
 **Monthly report, not used for selection.** [June–November losses](6c5/northward/monthly.csv) for the three passing arms stay below 0.25 m/s in all 72 cells. The largest are 0.222 in August for the 95% belt and 0.198 in September for the first-ranked cut.
 
-**Recommendation, owner decision pending.** Prefer the northward part of the 95% belt as the offline candidate and stop tuning Darwin. This departs from the ranking above. Its gain is smaller but similar in both seasons, and it has the fewest large losses over the wider ocean. The cut above 3 m/s gives about twice the regional gain, nearly all in June–August. Its threshold was chosen after seeing the baseline and sits just above northern Madagascar’s 2.94 m/s, so it passes there partly by design. Every arm was scored on the same ERA5 climatology that informed its size, with no independent check.
+**Owner decision · 31 December 2026.** Keep the northward part of the 95% belt as the offline candidate. The recommendation was also to stop tuning Darwin. This departs from the ranking above. Its gain is smaller but similar in both seasons, and it has the fewest large losses over the wider ocean. The cut above 3 m/s gives about twice the regional gain, nearly all in June–August. Its threshold was chosen after seeing the baseline and sits just above northern Madagascar’s 2.94 m/s, so it passes there partly by design. Every arm was scored on the same ERA5 climatology that informed its size, with no independent check.
 
 #### Scope and reproduction of the northward trials
 
