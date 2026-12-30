@@ -14,13 +14,13 @@ ARMS = ("baseline", "level50", "level0", "belt80", "belt60", "advance2", "advanc
 COASTS = ("west", "central", "east", "southern")
 
 
-def darwin():
-    if (DEST / "fixed.csv").read_bytes() != (OUT / "bands/27-0.csv").read_bytes():
+def darwin(dest=DEST, arms=ARMS):
+    if (dest / "fixed.csv").read_bytes() != (OUT / "bands/27-0.csv").read_bytes():
         raise ValueError("Storm catalogue mismatch")
     prior = [r for r in read(OUT / "taper/replay.csv") if r["tile"] == "572593"]
-    if list(read(DEST / "replay.csv")) != prior:
+    if list(read(dest / "replay.csv")) != prior:
         raise ValueError("Darwin replay mismatch")
-    data = np.genfromtxt(DEST / "darwin.csv", delimiter=",", names=True)
+    data = np.genfromtxt(dest / "darwin.csv", delimiter=",", names=True)
     np.testing.assert_array_equal(data["hour"], np.arange(10*YEAR))
     cloud = np.loadtxt(OUT / "taper/572593.csv", delimiter=",", skiprows=1, usecols=5)
     np.testing.assert_array_equal(data["baseline"], cloud)
@@ -33,19 +33,19 @@ def darwin():
     for i, label in enumerate(SEASONS):
         ix = season == i
         ref = np.array(era["wind_speed_10m"])[((months-2)%12)//3 == i]
-        for arm in ARMS:
+        for arm in arms:
             if i in (0, 3):
                 np.testing.assert_array_equal(data[arm][ix], cloud[ix])
             x = np.maximum(data[arm][ix], storm[ix])
             rows.append(dict(season=label, arm=arm, mean_ms=x.mean(), ref_mean=ref.mean(),
                              p95_ms=p95(x), ref_p95=p95(ref), below3_pct=100*np.mean(x<3),
                              ref_below3=100*np.mean(ref<3), calm_kept=int(data["calm"][ix].sum())))
-    save("darwin.csv", rows, DEST / "scores")
+    save("darwin.csv", rows, dest / "scores")
     return rows
 
 
-def fields():
-    data = np.genfromtxt(DEST / "fields.csv", names=True, delimiter=",", dtype=None, encoding="utf8")
+def fields(dest=DEST, arms=ARMS):
+    data = np.genfromtxt(dest / "fields.csv", names=True, delimiter=",", dtype=None, encoding="utf8")
     prior = np.genfromtxt(OUT / "taper/north.csv", names=True, delimiter=",")
     ref = np.load(ROOT.parent / "1c/era5_monthly.npz")
     rows, diagnosis, blends = [], [], []
@@ -64,7 +64,7 @@ def fields():
         u, v = [interpolate(season_mean(ref[k], ref["month_days"], months),
                             ref["lat"], ref["lon"], lat, lon) for k in ("u10", "v10")]
         original = np.hypot(base["u"]-u, base["v"]-v)
-        for arm in ARMS:
+        for arm in arms:
             part = sample[sample["arm"] == arm]
             for k in (("lat","lon","land","u","v") if i in (0,3) else ("lat","lon","land")):
                 np.testing.assert_array_equal(part[k], base[k])
@@ -96,17 +96,16 @@ def fields():
                     blends.append(dict(season=SEASONS[i], fraction=fraction, north_delta=delta(north),
                                        nearby_max_loss=max(diff[nearby]), coast_max_loss=max(diff[mixed]),
                                        **{zone: delta(zones[zone]) for zone in COASTS}))
-    save("components.csv", diagnosis, DEST / "scores")
-    save("sensitivity.csv", blends, DEST / "scores")
-    save("vectors.csv", rows, DEST / "scores")
+    save("components.csv", diagnosis, dest / "scores")
+    save("sensitivity.csv", blends, dest / "scores")
+    save("vectors.csv", rows, dest / "scores")
     return rows
 
 
-def main():
-    (DEST / "scores").mkdir(exist_ok=True)
-    local, region = darwin(), fields()
+def select(local, region, dest=DEST, arms=ARMS, veto=COASTS[:3]):
+    """Zones in veto fail on any single cell losing more than 0.25 m/s."""
     scores = []
-    for arm in ARMS[1:]:
+    for arm in arms[1:]:
         errors, failures = [], []
         for s in ("JJA", "SON"):
             subset = {r["zone"]: r for r in region if r["arm"] == arm and r["season"] == s}
@@ -122,11 +121,17 @@ def main():
             for zone in COASTS:
                 if subset[zone]["delta_ms"] > 0:
                     failures.append(f"{s} {zone}")
-                if zone != "southern" and subset[zone]["over025"]:
+                if zone in veto and subset[zone]["over025"]:
                     failures.append(f"{s} {zone} cell")
         scores.append(dict(arm=arm, regional_error=np.mean(errors), passed=not failures,
                            misses=" | ".join(failures)))
-    save("selection.csv", scores, DEST / "scores")
+    save("selection.csv", scores, dest / "scores")
+    return scores
+
+
+def main():
+    (DEST / "scores").mkdir(exist_ok=True)
+    select(darwin(), fields())
 
 
 if __name__ == "__main__":

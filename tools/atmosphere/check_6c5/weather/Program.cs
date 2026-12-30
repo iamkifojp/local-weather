@@ -81,14 +81,15 @@ string cityFile = $"{output}/cities.csv";
 const string bands = output + "/bands";
 var paired = new Dictionary<string, AtmosphereWorld>();
 AtmosphereStorms? exposure = null;
-const string tropics = output + "/tropics";
+bool northward = args is ["northward"], tropicalRun = northward || args is ["tropics"];
+string tropicFolder = northward ? "northward" : "tropics", tropics = $"{output}/{tropicFolder}";
 TropicalTrial? tropical = null;
 bool radius = args is ["radius"];
 bool validation = args is ["validate-taper"];
 bool taper = validation || args is ["taper"];
 int firstYear = validation ? 60 : 0, yearCount = validation ? 20 : 10;
 string experiment = validation ? "validation" : "taper";
-if (radius || taper || args is ["exposure"] or ["tropics"])
+if (radius || taper || tropicalRun || args is ["exposure"])
 {
     var ocean = Ocean("shelf-partial", 27);
     var wind = new AtmosphereWinds(AtmosphereGrid.Build(ocean));
@@ -97,12 +98,12 @@ if (radius || taper || args is ["exposure"] or ["tropics"])
     paired.Add("27-shared", new(wind, earthSeed, exposure));
     Directory.CreateDirectory($"{output}/exposure");
     cityFile = $"{output}/exposure/replay.csv";
-    if (args is ["tropics"])
+    if (tropicalRun)
     {
         Directory.CreateDirectory(tropics);
-        WriteTracks("tropics/fixed", exposure, 0);
+        WriteTracks($"{tropicFolder}/fixed", exposure, 0);
         cityFile = $"{tropics}/replay.csv";
-        tropical = new(tropics, wind);
+        tropical = new(tropics, wind, northward);
     }
     else if (taper)
     {
@@ -177,7 +178,7 @@ else if (args.Length == 0)
     Tracks("real-regional", regional, earthSeed);
     cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
 }
-else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper, validate-taper, tropics or holdout FADE.");
+else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper, validate-taper, tropics, northward or holdout FADE.");
 
 using var rows = new StreamWriter(cityFile);
 rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c" +

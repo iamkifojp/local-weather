@@ -552,3 +552,62 @@ tool=tools/atmosphere/check_6c5/weather
 "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" tropics
 .local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.tropics
 ```
+
+### 95% belt strength and northward-only trials · 31 December 2026
+
+**Review of the previous trials.** The `be0ca4e` checker reproduced all five committed result files byte for byte. The levelling, belt and phase arms change one term each, and the wet-season lock holds. One gap in the screen: the 0.25 m/s single-cell veto covered the 44 cells nearest Australia and Indonesia, while the other 28 southern coastal cells counted only through their mean. The 80% belt lost 0.91 m/s at 13.75°S, 48.75°E in northern Madagascar in June–August, larger than the 0.58 m/s quoted for the nearby cells. No earlier verdict changes, since all six arms had already failed.
+
+**Before scoring.** Test the following on the same private wind fields, latitude fades and June–November window as before. Keep the 250–1,000 km taper, storm evolution, 27–37° ocean, monsoon and levelling fixed. All coefficients apply at every longitude.
+
+- **Belt 95%.** Solve directly with 95% of the original belt pressure. Compare against the earlier 25% blend estimate.
+- **Northward part of the belt response.** Solve belts at 95%, 90% and 80%, keep the northward difference and set the eastward difference to zero.
+- **Uniform northward cut.** Scale northward flow by 90% and 80%. Leave southward flow unchanged.
+- **Strong northward cut.** Remove 25% or 50% of the northward flow above 3 m/s only.
+
+The saved baseline and 80% vectors informed the size of these steps and the 3 m/s threshold, so this is calibration on the same reference, not independent validation.
+
+**Selection.** Keep every earlier regional, Darwin and group-mean requirement for both June–August and September–November. Extend the veto to all 72 coastal cells. No cell may lose more than 0.25 m/s of vector accuracy in either season. Northward-only arms must leave the eastward component identical in every cell. Require identical December–May hours and grid fields, tracks, Darwin baseline and earlier baseline and 80% scores. If several qualify, prefer the smallest mean regional vector error. For qualifying arms also report monthly June–November cell losses, without using them for selection. Do not move the threshold after scoring.
+
+#### 95% belt and northward findings
+
+**Three of eight new adjustments passed, including the direct 95% belt.** The best is the 25% cut to northward flow above 3 m/s. It has the lowest regional error of the three and the fewest coastal cells made worse. [Selection results](6c5/northward/selection.csv) list every missed criterion.
+
+| Change | Regional vector error | Darwin June–August mean | Darwin September–November mean | Largest coastal loss | Coastal cells worse, June–August / September–November | Result |
+|---|---:|---:|---:|---:|---:|---|
+| Unchanged | 2.857 | 7.22 | 3.79 | | | Reference run |
+| Belt 95% | 2.746 | 7.04 | 3.62 | 0.226 | 17 / 20 | Pass |
+| Belt 95%, northward part | 2.751 | 7.11 | 3.69 | 0.151 | 13 / 16 | Pass |
+| Belt 90%, northward part | 2.648 | 7.00 | 3.59 | 0.311 | 14 / 16 | Two cells |
+| Belt 80%, northward part | 2.450 | 6.79 | 3.40 | 0.640 | 15 / 19 | Four cells, then one |
+| Northward cut 10% | 2.587 | 6.89 | 3.61 | 0.268 | 14 / 16 | Two cells, then one |
+| Northward cut 20% | 2.335 | 6.58 | 3.43 | 0.553 | 16 / 18 | Four cells, then three |
+| **Above 3 m/s, cut 25%** | **2.617** | **6.81** | **3.72** | **0.147** | **5 / 2** | **Pass, preferred** |
+| Above 3 m/s, cut 50% | 2.406 | 6.43 | 3.65 | 0.293 | 7 / 3 | One cell |
+| ERA5 | 0 | 2.56 | 1.94 | | | Observations |
+
+Speeds and errors are in m/s. [Vectors](6c5/northward/vectors.csv), [Darwin hours](6c5/northward/darwin.csv) and [every coastal cell that worsened](6c5/northward/cells.csv) carry the detail.
+
+- **The direct 95% belt matched its estimate.** It lowered northern Australian error by 0.125 and 0.098 m/s in the two seasons, equal to the earlier 25% blend. Its largest coastal loss, 0.226 at 13.75°S, 48.75°E in northern Madagascar, is close to the limit. It also shifted the wind eastward in every coastal cell, against the goal of preserving westward flow.
+- **Preserving westward flow helps the coast.** At 95% strength the northward part alone gave nearly the same regional gain with a smaller largest loss. All northward-only arms left the eastward component identical in every cell.
+- **Northern Madagascar and northern Peru set the limit.** Northward flow there is already near or below the reference, so a uniform cut makes it worse. Cutting only strong northward flow largely avoids Madagascar. Its largest losses are at 6.25°S, 81.25°W in northern Peru.
+- **The preferred cut mostly helps the dry season.** Regional error fell by 0.452 m/s in June–August but by only 0.028 in September–November. The 95% belt is more even at 0.125 and 0.098.
+- **Darwin stays too windy.** The preferred cut removes 0.40 m/s of a 4.66 m/s June–August excess. Hours below 3 m/s remain near 0.3% against 63.5% observed. Every larger cut tested broke the coastal limit elsewhere while leaving Darwin above 6.4 m/s in June–August.
+- **Some open-ocean cells lose more than coastal ones.** The veto covers coasts only. Across all 1,152 cells from 0 to 20°S, the preferred cut lowered mean error by 0.170 and 0.049 m/s in the two seasons, but 17 and then 6 cells lost more than 0.25, up to 0.566. The 95% belt lowered it by 0.039 and 0.022, with 79 and 69 such cells and a largest loss of 0.399. [Results by surface type](6c5/northward/wide.csv) were computed after selection.
+
+**Monthly report, not used for selection.** [June–November losses](6c5/northward/monthly.csv) for the three passing arms stay below 0.25 m/s in all 72 cells. The largest are 0.222 in August for the 95% belt and 0.198 in September for the preferred cut.
+
+**Recommendation.** Keep the 25% cut above 3 m/s as the offline candidate for everyday southern tropical winds and stop tuning Darwin. Its size and threshold were chosen against the same ERA5 climatology that scored it, with no independent check.
+
+#### Scope and reproduction of the northward trials
+
+The 20-year track export, Darwin replay, taper, baseline and 80% fields all matched the previous run. Every December–May Darwin hour and both protected grid fields stayed identical in every arm. The coastal checks compare seasonal and monthly mean vectors. Darwin is the only site replayed hourly. The strong-flow cut acts on the seasonal wind before moving systems are added, not on each hour. The belt arms change surface pressure alone. A belt change in the game would also alter the lower and upper pressure that steers storms. No gameplay changes, game launch or full suite.
+
+After the tropical trial above, run from the repository root
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+tool=tools/atmosphere/check_6c5/weather
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" northward
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.northward
+```

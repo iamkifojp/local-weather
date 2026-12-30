@@ -8,7 +8,7 @@ internal sealed class TropicalTrial
     // Differences only. Never replace the fields used by storms or moving systems.
     private readonly Dictionary<string, WindField[]> offsets = new();
 
-    internal TropicalTrial(string dir, AtmosphereWinds winds)
+    internal TropicalTrial(string dir, AtmosphereWinds winds, bool northward = false)
     {
         var trace = new PressureTrace(winds);
         var change = winds.SeaChangeC;
@@ -30,9 +30,11 @@ internal sealed class TropicalTrial
                 return Smooth(trace.Step<double[]>("Belts", grid, lat, season, date.TemperatureC, annual), 3);
             }
             var original = Belts(date.BeltSeason);
-            void Arm(string name, double[] surface)
+            WindField Solve(double[] surface) =>
+                trace.Step<WindField>("Carried", date with { Surface = surface }, exposure);
+            double[] Strength(int percent) => Field((_,k) => date.Surface[k]-(1-percent/100.0)*original[k]);
+            void Arm(string name, WindField solved)
             {
-                var solved = trace.Step<WindField>("Carried", date with { Surface = surface }, exposure);
                 double[] Difference(double[] after, double[] before) => Field((i,k) =>
                 {
                     if (date.Day is not (20 or 35)) return 0;
@@ -54,15 +56,31 @@ internal sealed class TropicalTrial
                     file.WriteLine($"{date.Day},{lat},{lon},{grid.Land[k]},{name},{u},{v}");
                 }
             }
-            Arm("baseline", date.Surface);
-            Arm("level50", Field((_,k) => .5*(date.Surface[k]+timed.Surface[k])));
-            Arm("level0", timed.Surface);
+            Arm("baseline", Solve(date.Surface));
+            if (northward)
+            {
+                // Reuse the original eastward array so only the northward component can change.
+                var wind = date.SurfaceWind;
+                void North(string name, double[] north) => Arm(name, new(wind.East, north));
+                Arm("belt95", Solve(Strength(95)));
+                Arm("belt80", Solve(Strength(80)));
+                foreach (int percent in new[] { 95, 90, 80 })
+                    North($"beltnorth{percent}", Solve(Strength(percent)).North);
+                foreach (int percent in new[] { 90, 80 })
+                    North($"north{percent}", Field((_,k) => wind.North[k]-(1-percent/100.0)*Max(wind.North[k],0)));
+                foreach (int percent in new[] { 25, 50 })
+                    North($"strong{percent}", Field((_,k) =>
+                        wind.North[k]-percent/100.0*Max(wind.North[k]-3/AtmosphereWinds.SurfaceMs,0)));
+                continue;
+            }
+            Arm("level50", Solve(Field((_,k) => .5*(date.Surface[k]+timed.Surface[k]))));
+            Arm("level0", Solve(timed.Surface));
             foreach (int percent in new[] { 80, 60 })
-                Arm($"belt{percent}", Field((_,k) => date.Surface[k]-(1-percent/100.0)*original[k]));
+                Arm($"belt{percent}", Solve(Strength(percent)));
             foreach (int days in new[] { 2, 4 })
             {
                 var earlier = Belts(WindDate.Season(date.Day+days, 3));
-                Arm($"advance{days}", Field((_,k) => date.Surface[k]+(earlier[k]-original[k])));
+                Arm($"advance{days}", Solve(Field((_,k) => date.Surface[k]+(earlier[k]-original[k]))));
             }
         }
     }

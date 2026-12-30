@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [6C-5 northward wind trials](docs/atmosphere/6c5-checker.md#95-belt-strength-and-northward-only-trials--31-december-2026) tested a 95% belt and separate northward cuts with all 72 coastal cells protected. Three of eight passed. A 25% cut to northward flow above 3 m/s is the offline candidate. The offline Release checker confirmed unchanged tracks and December–May winds. No runtime change.
+
 - 31 December 2026 · [6C-5 tropical wind trials](docs/atmosphere/6c5-checker.md#separate-tropical-wind-trials--31-december-2026) compared levelling, belt strength and timing independently. The offline Release checker confirmed unchanged storm tracks and December–May Darwin winds. No candidate passed every coastal safeguard. No runtime change.
 
 - 31 December 2026 · [6C-5 separate-year validation](docs/atmosphere/6c5-checker.md#separate-year-validation-and-pressure-trace--31-december-2026) confirmed lower high-wind error in two more decades with all 646 gale hours intact. The offline Release checker matched the archived tracks and traced excessive northern Australian winds to pressure belts and equatorial levelling. No runtime change.

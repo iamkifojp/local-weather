@@ -1,0 +1,10 @@
+arm,regional_error,passed,misses
+belt95,2.7455,True,
+belt80,2.4469,False,JJA central cell | JJA southern cell | SON central cell | SON southern cell
+beltnorth95,2.7512,True,
+beltnorth90,2.648,False,JJA southern cell
+beltnorth80,2.4501,False,JJA southern cell | SON southern cell
+north90,2.5865,False,JJA southern cell | SON southern cell
+north80,2.335,False,JJA southern cell | SON southern cell
+strong25,2.6168,True,
+strong50,2.4056,False,SON southern cell

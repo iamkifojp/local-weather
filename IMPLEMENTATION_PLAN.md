@@ -3154,3 +3154,10 @@ For the final version. The trial build stays as it is for T3.
 - [Commands and evidence](docs/atmosphere/6c5-checker.md#separate-tropical-wind-trials--31-december-2026). Release checker clean, original track export identical, validated taper and ocean fixed. All 7,200 protected Darwin hours identical per arm. No runtime change, full suite or game launch.
 - All six independent adjustments improved northern Australia and Darwin in both seasons. None passed every coastal safeguard. The 80% belt improved group means but weakened already deficient westward flow in two central cells.
 - Await owner direction on a direct 95% belt trial and a separate northward correction with wider coastal protection. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.
+
+**6C-5 / 95% belt and northward trials complete / 31 December 2026 / Claude Code**
+
+- Reviewed `be0ca4e`. All five result files reproduced byte for byte. Its single-cell veto covered 44 of the 72 coastal cells, now extended to all 72. No earlier verdict changes. Gate clear, no open PRs. Existing waivers and deferrals stand.
+- [Commands and evidence](docs/atmosphere/6c5-checker.md#95-belt-strength-and-northward-only-trials--31-december-2026). Release checker clean. Tracks, taper, ocean and all December–May winds identical. No runtime change, full suite or game launch. Hourly winds checked at Darwin only.
+- The 95% belt passed. A 25% cut to northward flow above 3 m/s passed with a larger regional gain (2.857 → 2.617 m/s, against 2.746) and unchanged westward flow, mostly in June–August. Darwin still averages 6.81 m/s against 2.56.
+- Await owner direction on keeping that cut as the offline candidate and ending Darwin tuning. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.
