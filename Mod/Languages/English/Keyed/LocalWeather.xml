@@ -45,7 +45,9 @@
   <LocalWeather_GroupAdvanced>Advanced</LocalWeather_GroupAdvanced>
   <LocalWeather_Version>{0}</LocalWeather_Version>
   <LocalWeather_VersionTip>Look at this version's options. Your colony keeps its weather until you confirm a change.</LocalWeather_VersionTip>
-  <LocalWeather_VersionMenuTip>Use this version's weather for new games and show its options.</LocalWeather_VersionMenuTip>
+  <LocalWeather_VersionMenuTip>Use this version's weather for new games and show its options.
+
+For the most accurate weather, generate 100% of the planet. The 1.2 wind model needs the full planet to work as intended.</LocalWeather_VersionMenuTip>
   <LocalWeather_Looking>Showing {0} options. Nothing has changed yet.</LocalWeather_Looking>
   <LocalWeather_UseHere>Use {0} in this colony</LocalWeather_UseHere>
   <LocalWeather_NewGamesModel>New games use {0} weather</LocalWeather_NewGamesModel>
@@ -83,7 +85,9 @@ This colony keeps its 1.1 weather and nothing has changed. To see what 1.2 adds,
   <LocalWeather_ConfirmOld>Return every colony in this save to 1.1 weather? Regional storms and local weather settings will replace the planet-wide forecast. Storms and warnings may change immediately.</LocalWeather_ConfirmOld>
   <LocalWeather_Fallback>Local Weather could not start 1.2 weather. This game will use 1.1 weather instead.</LocalWeather_Fallback>
   <LocalWeather_NewWeather>Use 1.2 weather for new games (in testing)</LocalWeather_NewWeather>
-  <LocalWeather_NewWeatherTip>New games start with 1.2 weather, and the landing screen describes it. Colonies you already have keep theirs. The planet's weather is worked out when a game starts or loads, which takes a little longer. Site filters cannot search for its storms yet.</LocalWeather_NewWeatherTip>
+  <LocalWeather_NewWeatherTip>New games start with 1.2 weather, and the landing screen describes it. Colonies you already have keep theirs. The planet's weather is worked out when a game starts or loads, which takes a little longer. Site filters cannot search for its storms yet.
+
+For the most accurate weather, generate 100% of the planet. The 1.2 wind model needs the full planet to work as intended.</LocalWeather_NewWeatherTip>
   <LocalWeather_PreparingWeather>Working out the planet's weather</LocalWeather_PreparingWeather>
   <LocalWeather_SeasonalRain>Seasonal rain</LocalWeather_SeasonalRain>
   <LocalWeather_SeasonalRainTip>Where Planetsmith's monsoon brings part of the year's rain, rain is more likely in summer and less likely in winter.</LocalWeather_SeasonalRainTip>

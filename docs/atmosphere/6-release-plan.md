@@ -126,6 +126,8 @@ Also: API only moved from the presets to Advanced, and grays out the other optio
 
 **Renamed.** The owner found "Regional wind" unclear, so the 1.1 option is now "Local wind for turbines". Its default and saved key are unchanged. The Japanese and Chinese names still say regional wind and change in 6B-2.
 
+**Full planet advice.** At the owner's request, the tooltips for choosing 1.2 for new games, in play and in the main menu, now say that the wind model needs 100% of the planet. On smaller planets the missing part copies the nearest known tiles.
+
 Japanese and Chinese show English for the new text until 6B-2.
 
 ## 6C · Wind model and calibration
