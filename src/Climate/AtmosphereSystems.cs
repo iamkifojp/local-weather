@@ -98,6 +98,13 @@ internal readonly record struct SystemHour(
     internal bool HasFronts => Strength >= .15 && Turning >= .15;
 }
 
+/// <summary>
+/// The extra depth of a low that grows into a winter cyclone. Kept apart from the low itself, whose path and strength typhoons read.
+/// </summary>
+/// <param name="Hpa">Extra pressure at the centre for each of the low's hours, 0 or below.</param>
+/// <param name="RadiusDeg">How far it reaches, farther than the ordinary low.</param>
+internal sealed record WinterDepth(double[] Hpa, double RadiusDeg);
+
 /// <summary>One travelling high or low. Lows carry a warm front ahead and a longer cold front behind.</summary>
 internal sealed class MovingSystem
 {
@@ -117,6 +124,8 @@ internal sealed class MovingSystem
     /// <summary>The hour of the first entry in <see cref="Hours"/>.</summary>
     internal required long FirstHour { get; init; }
     internal required SystemHour[] Hours { get; init; }
+    /// <summary>Null for all but winter cyclones.</summary>
+    internal WinterDepth? Winter { get; init; }
     internal Direction Middle { get; init; }
     /// <summary>Nothing farther than this from <see cref="Middle"/> ever feels it.</summary>
     internal double ReachDeg { get; init; }
@@ -145,9 +154,11 @@ internal sealed class MovingSystem
     }
 
     /// <summary>1 at the centre, smoothly 0 at the radius, and how fast it falls per radius.</summary>
-    internal (double Share, double Fall) Core(double distance)
+    internal (double Share, double Fall) Core(double distance) => Bowl(distance, RadiusDeg);
+
+    internal static (double Share, double Fall) Bowl(double distance, double radius)
     {
-        double r = distance / RadiusDeg;
+        double r = distance / radius;
         if (r >= 1)
             return (0, 0);
         double left = 1 - r;
@@ -331,9 +342,62 @@ internal sealed class AtmosphereSystems
         return new()
         {
             Slot = slot, Cell = cell, IsLow = low, BirthHour = birth, LifeHours = life, RadiusDeg = radius, PeakHpa = peak,
+            Winter = low && Rules.Winter > 0 ? Deepen(slot, cell, birth, life, radius, hours) : null,
             FrontStrength = front, FirstHour = (long)Math.Floor(birth), Hours = hours, Middle = middle,
             ReachDeg = reach + 1.35 * radius + 2 * MovingSystem.ColdHalfWidth + .5,
         };
+    }
+
+    /// <summary>
+    /// Whether a low becomes a winter cyclone, and how deep it gets. It needs the cold season and a sharp temperature contrast, and does
+    /// best along a coast. Has its own draws, so that every low is born and travels as it would without this.
+    /// </summary>
+    private WinterDepth? Deepen(int slot, int cell, double birth, double life, double radius, SystemHour[] hours)
+    {
+        var random = new AtmosphereRandom(AtmosphereRandom.Hash($"{Seed}|{slot}|{cell}|winter", 8));
+        double pick = random.Uniform();
+        if (pick >= Rules.Winter)
+            return null;
+        double grow = 18 + 18 * random.Uniform(), hold = 8 + 16 * random.Uniform(), fill = 36 + 36 * random.Uniform();
+        double deep = 12 + 20 * Math.Pow(random.Uniform(), 1.5);
+        long first = (long)Math.Floor(birth);
+        double best = 0, start = 0;
+        for (int k = 6; k < hours.Length && first + k - birth < .5 * life; k += 6)
+            if (Favour(first + k, hours[k].Centre) is var favour && favour > best)
+                (best, start) = (favour, Math.Max(first, first + k - .8 * grow));
+        if (pick >= Rules.Winter * best)
+            return null;
+        var hpa = new double[hours.Length];
+        for (int k = 0; k < hpa.Length; k++)
+        {
+            double hour = first + k;
+            // Nearer the equator the same pressure drop would drive a stronger wind, so less of it builds.
+            double turning = Math.Min(1, Math.Abs(Math.Sin(hours[k].Centre.Latitude * Math.PI / 180)) / Math.Sin(Math.PI / 4));
+            hpa[k] = -deep * turning * Ramp(hour, start, start + grow) * (1 - Ramp(hour, start + grow + hold, start + grow + hold + fill)) *
+                Ramp(birth + life - hour, 0, 18);
+        }
+        return new(hpa, 1.9 * radius);
+    }
+
+    /// <summary>How well a place feeds a winter cyclone, from 0 to 1.</summary>
+    private double Favour(double hour, Direction centre)
+    {
+        double lon = centre.Longitude, lat = centre.Latitude, away = Math.Abs(lat);
+        double cold = .5 - .5 * Math.Cos(2 * Math.PI * (hour / 24 - 20) / 60) * Math.Sign(lat);
+        double season = Ramp(cold, .35, .8), belt = Ramp(away, 26, 36) * (1 - Ramp(away, 65, 78));
+        if (season * belt == 0)
+            return 0;
+        double wide = 5 / Math.Max(.2, Math.Cos(lat * Math.PI / 180));
+        double east = (Temperature(hour, lon + wide, lat) - Temperature(hour, lon - wide, lat)) / 10;
+        double north = (Temperature(hour, lon, Math.Min(89, lat + 5)) - Temperature(hour, lon, Math.Max(-89, lat - 5))) / 10;
+        double contrast = Ramp(Math.Sqrt(east * east + north * north), .4, 1.4);
+        // Best where land and sea meet, fair over open sea, poor inland.
+        double sea = 0;
+        for (int x = -1; x <= 1; x++)
+            for (int y = -1; y <= 1; y++)
+                sea += new GridSpot(lon + x * wide, Math.Clamp(lat + 5 * y, -89, 89)).Of(Winds.Grid.Ocean) / 9;
+        double coast = Ramp(4 * sea * (1 - sea), .2, .8);
+        return season * belt * contrast * Math.Max(.1, Math.Max(coast, .5 * sea));
     }
 
     private SystemHour[] Travel(double birth, double life, double radius, double lon, double lat)

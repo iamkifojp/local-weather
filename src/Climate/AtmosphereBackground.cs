@@ -11,20 +11,21 @@ namespace PlanetsmithLocalWeather;
 /// <param name="LowerSlope">Their pressure slope at 850 hPa as a share of the surface.</param>
 /// <param name="UpperSlope">The same at 250 hPa.</param>
 /// <param name="Background">Strength of <see cref="AtmosphereBackground"/>, against what ERA5 has over open sea.</param>
+/// <param name="Winter">The chance that a low in the best place and season deepens into a winter cyclone. 0 for none.</param>
 /// <param name="Rugged">How much rough ground around a colony slows its wind.</param>
 internal sealed record WindRules(
     double Births = 1, double Travel = 1, double LowerSlope = .75, double UpperSlope = .35, double Background = 0, double Rugged = 0,
     bool LevelSea = false, int StormLate = 2, double StormSeaDecayH = 192, double StormAirDecayH = 60, int StormOldestH = 576,
     double StormApartDeg = 13.5, double StormRise = .7, double StormRate = AtmosphereStormBirths.Rate,
-    bool SouthEase = false)
+    bool SouthEase = false, double Winter = 0)
 {
     /// <summary>The climate as accepted before 6C-3 and 6C-4.</summary>
     internal static readonly WindRules Frozen = new();
-    /// <summary>Winds chosen in 6C-3 (docs/atmosphere/6c3-recalibration.md); sea levelling and storm births chosen in 6C-4 (docs/atmosphere/6c4b-births.md); gentler northward wind in the southern tropics chosen in 6C-5 (docs/atmosphere/6c5-checker.md).</summary>
+    /// <summary>Winds chosen in 6C-3 (docs/atmosphere/6c3-recalibration.md); sea levelling and storm births chosen in 6C-4 (docs/atmosphere/6c4b-births.md); gentler northward wind in the southern tropics chosen in 6C-5 (docs/atmosphere/6c5-checker.md); winter cyclones added in W1 (docs/atmosphere/w1-winter-cyclones.md).</summary>
     internal static readonly WindRules Current = new(
         Births: 2, Travel: 2.0 / 3, LowerSlope: .9, UpperSlope: .6, Background: .65, Rugged: 1.5,
         LevelSea: true, StormLate: 5, StormSeaDecayH: 48, StormAirDecayH: 24, StormOldestH: 144,
-        StormApartDeg: 10.0, StormRise: 1.0, StormRate: .0678125, SouthEase: true);
+        StormApartDeg: 10.0, StormRise: 1.0, StormRate: .0678125, SouthEase: true, Winter: .5);
 }
 
 /// <summary>

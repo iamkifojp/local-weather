@@ -581,6 +581,32 @@ internal sealed class SiteAir
             }
         }
 
+        if (background)
+            foreach (MovingSystem system in systems)
+            {
+                if (system.Winter is not { } winter || system.Middle.Dot(site) < Math.Cos(Math.Min(179.9, system.ReachDeg + winter.RadiusDeg) * Math.PI / 180))
+                    continue;
+                // Rain does not read the extra depth yet. That is the next stage.
+                if (ReferenceEquals(rainU, lowU))
+                    (rainU, rainV) = ((double[])lowU.Clone(), (double[])lowV.Clone());
+                for (int k = (int)Math.Max(0, first - system.FirstHour); k < system.Hours.Length && system.FirstHour + k - first < count; k++)
+                {
+                    int i = (int)(system.FirstHour + k - first);
+                    MovingSystem.Position at = MovingSystem.Locate(system.Hours[k], site);
+                    var (share, fall) = MovingSystem.Bowl(at.Distance, winter.RadiusDeg);
+                    if (share == 0 || winter.Hpa[k] == 0)
+                        continue;
+                    drifting[i] += winter.Hpa[k] * share;
+                    double steep = winter.Hpa[k] * fall / winter.RadiusDeg, slopeEast = steep * at.Away.Dot(siteEast), slopeNorth = steep * at.Away.Dot(siteNorth);
+                    var wind = AtmosphereWinds.Wind(slopeEast, slopeNorth, drag, sin);
+                    (u[i], v[i]) = (u[i] + wind.East, v[i] + wind.North);
+                    wind = AtmosphereWinds.Wind(rules.LowerSlope * slopeEast, rules.LowerSlope * slopeNorth, lowDrag, sin);
+                    (lowU[i], lowV[i]) = (lowU[i] + wind.East, lowV[i] + wind.North);
+                    wind = AtmosphereWinds.Wind(rules.UpperSlope * slopeEast, rules.UpperSlope * slopeNorth, highDrag, sin);
+                    (highU[i], highV[i]) = (highU[i] + wind.East, highV[i] + wind.North);
+                }
+            }
+
         double[] speed = new double[count], from = new double[count], highSpeed = new double[count];
         for (int i = 0; i < count; i++)
         {

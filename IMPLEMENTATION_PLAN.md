@@ -3246,3 +3246,11 @@ For the final version. The trial build stays as it is for T3.
 - [6C-6 measurements and decisions](docs/atmosphere/6c6-final-values.md): kept Balanced/Realistic turbines, `HeavySnowMm = 3.0`, `LiveSupercellChance = 0.7`; raised `StormLooks.WhiteoutMs` from `6.0` to **`8.0 m/s`** (re-check after winter cyclones); added fast orbital-scan 1.2 site filters ([OrbitalFilter.cs](src/Climate/OrbitalFilter.cs) + [TileTraits.cs](src/Filters/TileTraits.cs), `51.3 ms` build + `1.15 µs/tile` → `493 ms` full planet single-threaded; 100% on `SeaWind`/`Monsoon`, 98.5% `Snow`, 99.5% `Typhoons`, 95% `RareTyphoons`, 93% `Calm`/`Dust`, 90% `HeavySnow`, 89.5% `Windy`).
 - Verified (offline, no game launch, no full suite): Release builds of `LocalWeather`, `LocalWeather.Steps`, `Climate.Tests`, and `Measure` (`0` warnings/errors); targeted `Climate.Tests` (`orbital-filter`, `sky-readout`, `site-climate`, `planet-check`, `turbine`, `live-tornado`) all passed.
 - Carry into 6D: live **Rim Embark** / **Landing Tile Filter** verification on 1.2. Next: **winter cyclones** (owner noted next after 6C-6) or **6B-2** (Claude Code). Local `main`, unpushed.
+
+### 6C-6 review and W1 · 31 December 2026 · Claude Code
+
+- **Review.** 6C-6 gameplay values stand. Five site filter problems were [fixed](docs/atmosphere/6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026) in `c8cdd47`, with the owner's approval.
+- **W1.** [Winter cyclone model](docs/atmosphere/w1-winter-cyclones.md): `WindRules.Winter`, `MovingSystem.Winter`, `AtmosphereSystems.Deepen` and the added wind in `SiteAir.Read`. Off in `Frozen`. Typhoons and rain are identical.
+- **Checks.** Release build clean, `site-climate` and `orbital-filter` passed, `study_w1` scored 24 Earth sites and `11-dev`.
+- **Open.** The owner decides on Sapporo's extra wind, Beijing's tie with New York, short passages at some cities and the quiet far north. Not run in the game or timed.
+- **Next: W2, Codex, once the owner accepts W1.** Start from `system.Winter` in `SiteAir.Read`, which rain does not read yet. Local `main`, unpushed.

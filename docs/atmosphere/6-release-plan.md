@@ -40,13 +40,17 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [6C-4 complete](6c4b-births.md) | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
 | [6C-5 complete](6c5-checker.md) | Codex, Claude Code | Value checker: Real Earth, then default Planetsmith | Closed by the owner. Default Planetsmith worlds pass. Real Earth was tested offline only and moves to the standalone release |
 | [6C-6 complete](6c6-final-values.md) | Antigravity (owner's choice) | Final turbine, snow and tornado values, site filters | Owner approved final values (`WhiteoutMs = 8.0`) and fast orbital-scan 1.2 site filters (`493 ms` full planet) |
+| [W1 scored](w1-winter-cyclones.md) | Claude Code | Winter cyclones: which lows deepen, where and when | Waiting for the owner on the recorded misses |
+| W2 | Codex | Winter cyclones: fronts, squall, rain and snow at a colony | Yearly rain unchanged, no double counting with typhoons |
+| W3 | Claude Code | Winter cyclones in the game: name, warning, map, HUD, Weather tab, damage | One windowed storm at a test colony, with reload and clearing |
+| W4 | Antigravity | Recheck `WhiteoutMs`, `HeavySnowMm` and the snow filters | The owner approves the final values |
 | 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
 | 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
 | 6F | Antigravity | Final visual review | The owner accepts the look in ordinary play |
 | 6G | Codex | Package and handoff | The staged package loads by itself. **Gate F:** the owner approves and uploads |
 
-Turns are defaults and can swap on quota limits. Winter cyclones are in scope for 1.2. Their separate implementation sequence is still to be decided.
+Turns are defaults and can swap on quota limits. The owner approved W1–W4 and their [defaults](w1-winter-cyclones.md#approved-plan) on 31 December 2026.
 
 **Two changes from the owner's first order, approved.** The cold cyclone decision moves from after the checker to the end of 6C-2, because deeper lows may supply part of the missing wind. Typhoons are rescored before the checker, because the checker is judged partly on their paths.
 
@@ -288,7 +292,7 @@ One set of settings may not suit both. If so, stop and show the owner the trade-
 | World map, warnings, damage and Weather tab | Extend what typhoons use |
 | Fronts and squalls postponed from 5C-1 | Return with this work |
 
-The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the model, game integration, presentation and a focused windowed check. Dates and handoffs remain open.
+The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the model, game integration, presentation and a focused windowed check. The approved stages are W1–W4 in the table above.
 
 ## 6B-2 · Claude Code · Storm settings and translation
 

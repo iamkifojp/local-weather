@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [Winter cyclone model](docs/atmosphere/w1-winter-cyclones.md). Some cold-season lows now deepen quickly near coasts and bring stronger, wider wind in 1.2. Typhoons, rain and snow are unchanged. Offline scores, build and one targeted check passed. Sapporo is windier than intended, awaiting the owner. Not run in the game.
+
 - 31 December 2026 · [Site filter corrections](docs/atmosphere/6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026). 1.2 filters now check where the wind comes from and how nearby mountains shelter a site. Heavy snow and blizzard filters are held back in 1.2. Old presets and early searches work. Build and one targeted check passed; not run in the game.
 
 - 31 December 2026 · [6C-6 final values and orbital site filters](docs/atmosphere/6c6-final-values.md). Kept Balanced and Realistic turbine modes, `HeavySnowMm = 3.0 mm/h`, and `LiveSupercellChance = 0.7`. Raised blizzard wind threshold (`WhiteoutMs`) from `6.0` to `8.0 m/s` (to be re-checked after winter cyclones). Added fast orbital-scan 1.2 site filters (`OrbitalFilter`, ~`0.5 s` for a full planet) wired into Rim Embark / Landing Tile Filter. Fixed two `Your planet` page/report bugs (`c2c26c6`). Release builds and targeted `Climate.Tests` passed; no game launch.
