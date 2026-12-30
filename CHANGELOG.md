@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [6C-5 separate-year validation](docs/atmosphere/6c5-checker.md#separate-year-validation-and-pressure-trace--31-december-2026) confirmed lower high-wind error in two more decades with all 646 gale hours intact. The offline Release checker matched the archived tracks and traced excessive northern Australian winds to pressure belts and equatorial levelling. No runtime change.
+
 - 31 December 2026 · [6C-5 outer wind trial](docs/atmosphere/6c5-checker.md#gradual-outer-winds-and-northern-australia--31-december-2026) reduced coastal high-wind error while preserving all 360 gale hours. The offline Release checker matched previous tracks and city summaries. A separate northern Australia comparison found excessive northward winds through November. No runtime change.
 
 - 31 December 2026 · [6C-5 wind duration](docs/atmosphere/6c5-checker.md#wind-radius-results--31-december-2026) traced high winds at Numazu to distant storm winds and isolated Darwin’s dry-season bias. Miami also has high ordinary winds. The offline Release checker reproduced the saved tracks and city summaries. No runtime change.

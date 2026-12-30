@@ -453,3 +453,59 @@ tool=tools/atmosphere/check_6c5/weather
 "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" taper
 .local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.taper
 ```
+
+### Separate-year validation and pressure trace · 31 December 2026
+
+**Before scoring.** Compare baseline with only the full 250–1,000 km sub-gale fade in years 60–69 and 70–79. These tracks were scored for ocean calibration, but their site winds were never used to choose the fade. Require byte parity with the 27–37° shared track export for years 60–79, unchanged inner and gale winds and no increases. For a repeatable improvement require lower coastal and all-site P95 mean absolute error in both decades and no increase in check-site P95 error in either. Report individual regressions, light winds and weaker storm hours. No retuning on these years.
+
+**Trace.** Keep ocean temperatures and storm evolution fixed. Reconstruct seasonal pressure and wind at the previous 48 cells from the model’s pressure belts, thermal pattern, monsoon, timing, equatorial levelling, drag and momentum transport. Verify the final vectors against the saved shared run. Compare both gradient components with the archived ERA5 mean sea level pressure and both surface wind components with the 10 m reference.
+
+#### Validation outcome
+
+**Passed both decades.** The [error table](6c5/validation/errors.csv) reports mean absolute errors in m/s for the same 16 coastal, seven check and 18 total sites. All six P95 comparisons improved. The 20-year storm export matched `bands/27-60.csv` byte for byte, retaining 58.79% five-day survival and 30.42% reaching 30°. The taper runs on saved wind samples after evolution. The shared 27–37° ocean, track generation, rainfall, cloud and pressure remain fixed.
+
+| Years | Coastal P95 error | Check P95 error | All-site P95 error | Storm hours ≥12 m/s | Gale hours |
+|---|---:|---:|---:|---:|---:|
+| 60–69 | 2.047 → 1.951 | 1.493 → 1.453 | 1.878 → 1.792 | 1,252 → 826 | 321 → 321 |
+| 70–79 | 1.985 → 1.875 | 1.551 → 1.523 | 1.862 → 1.763 | 1,342 → 900 | 325 → 325 |
+
+The checker reproduced storm maxima and checked the local wind combination across 518,400 site-hours. No individual storm wind increased. Core samples, winds inside 250 km and all winds at or above 34 kt stayed identical. The table counts 17.5 m/s gale hours as in previous trials. Hours with storm winds of at least 5 m/s fell from 3,510 to 2,726. The error in the share of hours below 3 m/s increased by 0.055 and 0.024 percentage points across the two decades.
+
+[City detail](6c5/validation/sites.csv) shows that Numazu drove most of the improvement. Its P95 fell from 8.15 to 6.94 and 8.97 to 7.27 m/s against 5.86. Miami fell from 7.50 to 7.21 and 7.14 to 7.07 against 5.41. Excluding Numazu, mean P95 error still fell by 0.019 and 0.005 m/s. Four site-decade P95 errors worsened. In years 60–69 Mumbai lost 0.220 m/s, Casey Station 0.025 and Anchorage 0.002. In years 70–79 Sydney lost 0.201 m/s. These sites already ran low in those decades.
+
+**Decision.** Retain the full 250–1,000 km fade as the validated offline wind candidate. Avoid tuning it further on these years. A future gameplay implementation should apply it to site wind alone, preserving the shared pressure and rain profile. Integration with warnings, forecasts and other wind consumers remains untested.
+
+#### Where the seasonal wind error enters
+
+[Pressure and wind trace](6c5/validation/pressure.csv) uses the same 48 cells, four seasons and area weighting as the previous regional comparison. The checker invoked the existing model functions on the unchanged wind object. It recovered all 192 final pressure samples and wind vectors exactly and matched the earlier saved vectors. The first five rows per model sequence use the same ground wind calculation as pressure changes. The pressure-belt diagnostic substitutes only the surface field. The drag row runs the tropical calculation with momentum transport disabled. The last row restores that transport.
+
+Slopes use centred 2.5° grid differences with the eastward distance corrected for latitude. ERA5 mean sea level pressure is in hPa and the model uses relative pressure units. Compare the sign and pattern of slopes per degree. A negative northward slope means lower pressure toward the north. Wind components below are in m/s, positive northward, for the four cells around Darwin.
+
+| Calculation | June–August north slope | June–August wind | September–November north slope | September–November wind |
+|---|---:|---:|---:|---:|
+| ERA5 | −0.383 | 1.67 | ≈0 | −0.40 |
+| Pressure belts | −0.525 | 3.89 | −0.508 | 3.74 |
+| With thermal contrast | −0.668 | 4.70 | −0.513 | 3.70 |
+| With monsoon lows | −0.656 | 4.73 | −0.513 | 3.70 |
+| With seasonal timing | −0.656 | 4.73 | −0.320 | 2.40 |
+| With equatorial levelling | −0.834 | 6.16 | −0.396 | 3.01 |
+| With tropical drag | −0.834 | 6.17 | −0.396 | 3.01 |
+| With momentum transport | −0.834 | 6.27 | −0.396 | 3.04 |
+
+- **Dry season.** The belts alone produce excess northward wind. Heat contrast adds 0.81 m/s. Equatorial levelling adds another 1.44 m/s near Darwin and 0.98 m/s over the full region. Drag and transport together add only 0.10 m/s near Darwin.
+- **Transition.** Seasonal timing removes 1.30 m/s near Darwin in September–November, then levelling restores 0.61 m/s. Across all 48 cells the final northward component is 2.76 versus 0.62 m/s. The model retains a strong northward pressure force when the local reference gradient is nearly flat.
+- **Wet season.** Monsoon lows reverse the Darwin-area pressure slope from −0.156 to +0.192, close to ERA5’s +0.182. The final eastward wind remains weak at 1.38 versus 2.54 m/s. A year-round reduction would risk weakening this flow further.
+
+**Next comparison.** Isolate the contribution of equatorial levelling to everyday surface winds across the dry and transition seasons, with the original storm and ocean inputs. Check neighbouring tropical coasts and wet-season flow. Even removing the entire levelling contribution would leave excess northward flow, so assess pressure-belt strength and timing separately. No correction was applied in this trace.
+
+#### Reproduce the validation
+
+With the saved 27–37° holdout tracks, prior taper regional export and 1C monthly archive, run from the repository root
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+tool=tools/atmosphere/check_6c5/weather
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" validate-taper
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.validate_taper
+```

@@ -6,13 +6,13 @@ using PlanetsmithLocalWeather;
 internal static class Exposure
 {
     internal static void Write(string path, AtmosphereWorld world, AtmosphereStorms storms,
-        AtmospherePlace place, AtmosphereLocalWind local, WeatherMoment[] hours)
+        AtmospherePlace place, AtmosphereLocalWind local, WeatherMoment[] hours, int firstYear = 0)
     {
         const int yearHours = AtmosphereSystems.YearHours;
         var systems = world.PreviewSystems();
         using var file = new StreamWriter(path);
         file.WriteLine("hour,seasonal,systems,regional,everyday,under_cloud,storm,final,resolved,in_typhoon,id,distance_deg");
-        for (int y = 0; y < hours.Length / yearHours; y++)
+        for (int y = firstYear; y < firstYear + hours.Length / yearHours; y++)
         {
             var site = AtmosphereWeather.Year(systems, place, y);
             var seasonal = SiteAir.Read(systems, [], place, site.FirstHour, yearHours, background: false);
@@ -23,7 +23,7 @@ internal static class Exposure
             for (int h = 0; h < yearHours; h++)
             {
                 long hour = site.FirstHour + h, tick = hour * AtmosphereStorm.Hour;
-                var m = hours[hour];
+                var m = hours[hour - firstYear * yearHours];
                 double Local(double cover) => local.At(hour, site.WindMs[h], site.WindFrom[h], cover, site.UsualC[h]).Ms;
                 double everyday = Local(site.Sky.Cover[h]), cloud = Local(m.Cover);
                 if (Math.Abs(Math.Max(cloud, storm[h]) - m.LocalMs) > 1e-4 ||

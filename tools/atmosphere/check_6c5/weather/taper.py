@@ -12,8 +12,8 @@ GALE = 34 * .514444
 METRICS = ("p95_ms", "mean_ms", "at_least_5_pct", "below_3_pct")
 
 
-def save(name, rows):
-    with (DEST / name).open("w") as f:
+def save(name, rows, dest=DEST):
+    with (dest / name).open("w") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
         for row in rows:
@@ -26,10 +26,10 @@ def smooth(x):
     return s*s*(3-2*s)
 
 
-def trial(tile):
-    storm, cloud, baseline = np.loadtxt(DEST / f"{tile}.csv", delimiter=",", skiprows=1,
+def trial(tile, dest=DEST, validate=False):
+    storm, cloud, baseline = np.loadtxt(dest / f"{tile}.csv", delimiter=",", skiprows=1,
                                         usecols=(6, 5, 7), unpack=True)
-    passes = list(read(DEST / f"{tile}-passes.csv"))
+    passes = list(read(dest / f"{tile}-passes.csv"))
     h = np.array([int(r["hour"]) for r in passes], dtype=int)
     km, wind, peak = [np.array([float(r[k]) for r in passes]) for k in ("km", "wind", "peak_km")]
     maximum = np.zeros_like(storm)
@@ -37,10 +37,11 @@ def trial(tile):
     np.testing.assert_array_equal(maximum, storm)
     np.testing.assert_allclose(np.maximum(cloud, storm), baseline, atol=.0001)
     yield "baseline", baseline, storm
-    for start, end in ((500, 1500), (250, 1000)):
+    bands = ((250, 1000),) if validate else ((500, 1500), (250, 1000))
+    for start, end in bands:
         # Begin outside the strongest ring even for an unusually broad weak storm.
         fade = smooth((km-np.maximum(start, peak))/(end-start)) * smooth((GALE-wind)/(GALE-12))
-        for fraction in (.5, 1.):
+        for fraction in ((1.,) if validate else (.5, 1.)):
             changed = wind*(1-fraction*fade)
             protected = (km <= peak) | (wind >= GALE) | (km <= start)
             np.testing.assert_array_equal(changed[protected], wind[protected])

@@ -4,16 +4,18 @@ using static PlanetsmithLocalWeather.AtmosphereStormWinds;
 
 internal static class WindTrial
 {
-    internal static void Passes(string file, AtmosphereStorms catalogue, AtmospherePlace place, int length)
+    internal static void Passes(string file, AtmosphereStorms catalogue, AtmospherePlace place, int length, int firstYear)
     {
         using var rows = new StreamWriter(file);
         rows.WriteLine("hour,km,wind,peak_km");
-        foreach (var storm in catalogue.Through(9))
+        long offset = firstYear * AtmosphereSystems.YearHours;
+        foreach (var storm in catalogue.Through(firstYear + length / AtmosphereSystems.YearHours - 1))
         {
+            if (storm.FirstHour + storm.Hours.Length <= offset) continue;
             double own = OwnSize(storm);
             foreach (var h in AtmosphereStormSite.Pass(storm, place.LongitudeDeg, place.LatitudeDeg))
             {
-                if (h.At < 0 || h.At >= length || h.WindMs <= 0) continue;
+                if (h.At < offset || h.At >= offset + length || h.WindMs <= 0) continue;
                 long since = h.At * AtmosphereStorm.Hour - storm.Start;
                 long i = Math.DivRem(since, AtmosphereStorm.Step, out long rem);
                 var a = storm.Path[i];
@@ -21,7 +23,7 @@ internal static class WindTrial
                 double f = rem / (double)AtmosphereStorm.Step;
                 double width = Width(own, a.SizeDeg + f * (b.SizeDeg - a.SizeDeg), place.LatitudeDeg);
                 double peak = Shape(a.WindMs + f * (b.WindMs - a.WindMs), width).Peak;
-                rows.WriteLine($"{h.At},{111.2*h.Distance},{h.WindMs},{111.2*peak}");
+                rows.WriteLine($"{h.At - offset},{111.2*h.Distance},{h.WindMs},{111.2*peak}");
             }
         }
     }

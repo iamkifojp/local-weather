@@ -82,7 +82,10 @@ const string bands = output + "/bands";
 var paired = new Dictionary<string, AtmosphereWorld>();
 AtmosphereStorms? exposure = null;
 bool radius = args is ["radius"];
-bool taper = args is ["taper"];
+bool validation = args is ["validate-taper"];
+bool taper = validation || args is ["taper"];
+int firstYear = validation ? 60 : 0, yearCount = validation ? 20 : 10;
+string experiment = validation ? "validation" : "taper";
 if (radius || taper || args is ["exposure"])
 {
     var ocean = Ocean("shelf-partial", 27);
@@ -94,10 +97,11 @@ if (radius || taper || args is ["exposure"])
     cityFile = $"{output}/exposure/replay.csv";
     if (taper)
     {
-        Directory.CreateDirectory($"{output}/taper");
-        WriteTracks("taper/fixed", exposure, 0);
-        cityFile = $"{output}/taper/replay.csv";
-        WindTrial.Region($"{output}/taper/north.csv", ocean, wind, Load("era5").Raw);
+        Directory.CreateDirectory($"{output}/{experiment}");
+        WriteTracks($"{experiment}/fixed", exposure, firstYear);
+        cityFile = $"{output}/{experiment}/replay.csv";
+        if (validation) PressureTrace.Write($"{output}/{experiment}/trace.csv", wind);
+        else WindTrial.Region($"{output}/taper/north.csv", ocean, wind, Load("era5").Raw);
     }
     else if (radius)
     {
@@ -164,7 +168,7 @@ else if (args.Length == 0)
     Tracks("real-regional", regional, earthSeed);
     cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
 }
-else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper or holdout FADE.");
+else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper, validate-taper or holdout FADE.");
 
 using var rows = new StreamWriter(cityFile);
 rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c" +
@@ -192,11 +196,11 @@ foreach (var (name, tiles) in cases)
             tiles.WinterC[i], tiles.SummerC[i], p[0], p[1], p[2], p[3]);
         var local = new AtmosphereLocalWind(place, hills, near);
         double expected = world.Expected(place);
-        var hours = Enumerable.Range(0, 10).SelectMany(y => world.Year(place, expected, y, local)).ToArray();
+        var hours = Enumerable.Range(firstYear, yearCount).SelectMany(y => world.Year(place, expected, y, local)).ToArray();
         if (taper)
         {
-            Exposure.Write($"{output}/taper/{i}.csv", world, exposure!, place, local, hours);
-            WindTrial.Passes($"{output}/taper/{i}-passes.csv", exposure!, place, hours.Length);
+            Exposure.Write($"{output}/{experiment}/{i}.csv", world, exposure!, place, local, hours, firstYear);
+            WindTrial.Passes($"{output}/{experiment}/{i}-passes.csv", exposure!, place, hours.Length, firstYear);
         }
         else if (radius)
             WindRadius.Write($"{output}/radius", i, world, exposure!, place, local, hours);
@@ -205,9 +209,9 @@ foreach (var (name, tiles) in cases)
         double[] speeds = hours.Select(h => (double)h.LocalMs).Order().ToArray();
         double calm = 100d * speeds.Count(v => v < 3) / speeds.Length;
         double strong = 100d * speeds.Count(v => v >= 5) / speeds.Length;
-        double rain = hours.Sum(h => (double)h.Mm) / 10;
-        double snow = hours.Count(h => h.Falling == FallingKind.Snow) / 10d;
-        double wet = hours.Count(h => h.Mm > 0) / 10d;
+        double rain = hours.Sum(h => (double)h.Mm) / yearCount;
+        double snow = hours.Count(h => h.Falling == FallingKind.Snow) / (double)yearCount;
+        double wet = hours.Count(h => h.Mm > 0) / (double)yearCount;
         string diagnostics = "";
         if (paired.Count != 0)
         {

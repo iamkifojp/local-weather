@@ -3134,3 +3134,13 @@ For the final version. The trial build stays as it is for T3.
 - [Commands and evidence](docs/atmosphere/6c5-checker.md#gradual-outer-winds-and-northern-australia--31-december-2026). Release build clean. The fixed 20-year tracks and 18 baseline rows matched. Four saved-data variants preserved all inner winds and 360 gale hours. No runtime change, game launch or full suite.
 - The 250–1,000 km full fade reduced coastal P95 error from 2.293 to 1.987 m/s. Mumbai and Sydney slipped slightly. Northern Australia retained excess northward flow even with ERA5 land temperatures.
 - Await owner direction on separate-year validation and tracing the seasonal pressure and surface wind calculations. Generated-world settings and runtime adoption remain open in 6C-5. Local main, unpushed.
+
+**6C-5 / separate-year taper validation and pressure trace approved / 31 December 2026 / Codex**
+
+- Freeze the 250–1,000 km candidate. Use years 60–79 and trace northern Australian winds on the same shared 27–37° climate. No new tuning or runtime changes.
+
+**6C-5 / separate-year validation and pressure trace complete / 31 December 2026 / Codex**
+
+- [Evidence and commands](docs/atmosphere/6c5-checker.md#separate-year-validation-and-pressure-trace--31-december-2026). Release checker clean, years 60–79 track export identical, 518,400 site-hours and 192 seasonal vectors checked. No game launch, full suite or runtime adoption.
+- The 250–1,000 km taper passed both decades and retained all 646 gale hours. Gains concentrate at Numazu. Four site-decade P95 errors worsened. Shared ocean and storm evolution unchanged.
+- Darwin’s excess northward flow begins in the pressure belts and grows under equatorial levelling. Await owner direction on separate everyday levelling and belt trials. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.
