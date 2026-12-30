@@ -1,6 +1,6 @@
 # Phase 6 · Compatibility and release
 
-**Direction approved by the owner on 30 December 2026.** In 6A, the save and typhoon rain choices are decided. The API recommendation, settings layout, 6C steps and cities, and cold cyclone timing still await approval. Each stage still needs its own phase check before work begins. No 6A work has begun.
+**Direction approved by the owner on 30 December 2026.** The owner approved this plan as written, including API version 1 with one new flag, the 6C steps and cities, and the two order changes. The settings layout still needs a mockup. Each stage still needs its own phase check before work begins. No 6A work has begun.
 
 At the end of this phase, a 1.1 player can update without losing anything, turn on the new weather knowing what it does, and get sensible weather on any Planetsmith planet, in English, Japanese and Simplified Chinese.
 
@@ -20,7 +20,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 
 **Closed · the Sky HUD clears after a typhoon.** The first `clearing.png` was taken on the opening frame of the HUD's fade. The [test](../../tests/Pickle.Steps/Coherence5ESteps.cs) now waits for it. Release build clean, windowed `coherence-5e.feature` passed 1/1 (`pickle-25um9edg`, 70.4 s, exit 0). The new picture shows calm wind, scattered cloud and the temperature icon, with no typhoon (`.local/atmosphere/5e/20261230-113841/clearing.png`). Test code only.
 
-**Open, needs the owner · 5C-5 pictures.** The plan still marks them "awaiting owner review". Confirm that passing Gate E covers them, or look at them before 6A.
+**Closed · 5C-5 pictures.** The owner looked at them on 30 December 2026 and finds them fine. It was a light look, because recalibration will change much of what they show. Look again after 6C.
 
 **Status only**
 
@@ -48,14 +48,14 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 
 Turns are defaults and can swap on quota limits. If the owner chooses cold cyclones, their stages are added around 6C-3.
 
-**Two changes from the owner's order, awaiting approval.** The cold cyclone decision moves from after the checker to the end of 6C-2, because deeper lows may supply part of the missing wind. Typhoons are rescored before the checker, because the checker is judged partly on their paths.
+**Two changes from the owner's first order, approved.** The cold cyclone decision moves from after the checker to the end of 6C-2, because deeper lows may supply part of the missing wind. Typhoons are rescored before the checker, because the checker is judged partly on their paths.
 
 ## 6A · Codex · Saves, fallback and API
 
 1. **Which weather a save uses.** Save the model version with the game. Saves without one stay on 1.1. New games follow the setting. Show "This colony uses 1.2 weather" at the top of the settings, separate from the choice for new games. Switching an existing colony asks first and says what will change.
 2. **Typhoon rain.** Save each active typhoon's last six hours of rain and whether its flood chance is used. Drop both when the storm leaves.
 3. **Fallback.** If the new weather cannot run, show the player one short message. Today only the log says so.
-4. **API. Recommended, awaiting the owner:** keep version 1 and add one flag.
+4. **API.** Keep version 1 and add one flag.
    - **Added since 1.1.0:** one item, `CloudSightKm`. It sets how far a colony sees clouds on the world map. Nothing was removed.
    - **Behaves differently with the new weather on:** `TryGetStormClimate` returns false, because 1.1's storm belts no longer apply. The `RegionalStorms` and `Typhoons` flags describe the new storms.
    - **Wrong today:** with the new weather on, `TryGetWind` still reports the 1.1 regional factor and `TryGetModifiers` the 1.1 rain and fog factors, although neither drives the weather. Return neutral values. Check the daily temperature flag too.

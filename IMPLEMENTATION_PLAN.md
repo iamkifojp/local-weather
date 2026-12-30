@@ -2940,3 +2940,11 @@ For the final version. The trial build stays as it is for T3.
 - **Awaiting the owner before 6A:** the API recommendation (keep version 1, add one flag for the new weather) and the 5C-5 picture review.
 - Also awaiting the owner: the 6C steps and cities, deciding on cold cyclones at the end of 6C-2, and rescoring typhoons before the checker.
 - After approval, next is 6A (Codex, fresh session). No 6A work has begun. Local `main`, unpushed.
+
+**Phase 6 plan approved / 6A assigned to Codex / 30 December 2026 / Claude Code**
+
+- Owner approved the [Phase 6 plan](docs/atmosphere/6-release-plan.md) as written and accepted the 5C-5 pictures after a light look. Look again after 6C. This settles everything the previous handoff listed as awaiting the owner.
+- Phase check clear: clean checkout, no open pull requests, nothing blocking 6A.
+- Owner gave 6A to Codex. Claude Code only read the code. No 6A changes were made.
+- For 6A: `NewWeather` is read straight from the settings in `LiveAtmosphere.Wanted`, four checks in `StormSwitches`, `TyphoonWindDamage` and the settings window. All of them need the save's own choice. The landing screen uses `Wanted` before a colony exists, so it follows the choice for new games. Many Pickle steps set `NewWeather` and call `SettingsChanged()` to switch a running game.
+- Local `main`, unpushed.
