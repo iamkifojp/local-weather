@@ -703,7 +703,7 @@ py=.local/atmosphere/1c/venv/bin/python
 
 ## Draft checker ranges · 31 December 2026
 
-**Awaiting owner approval.** No checker code is written. The ranges say which worlds are left exactly as they are. Outside them, values ease toward a limit and keep their order.
+**Awaiting owner approval.** No checker code is written. The land height, land temperature and rain rows are placeholders and are not up for approval yet. The ranges say which worlds are left exactly as they are. Outside them, values ease toward a limit and keep their order.
 
 ### Draft
 
@@ -711,21 +711,23 @@ An excess of x beyond an edge becomes x / (1 + x / w), so the change starts gent
 
 | Value | Left alone | Furthest it can reach | What the edge prevents | Source of the edge |
 |---|---|---|---|---|
-| Mean sea temperature within 25° of the equator | up to 30 °C | 32 °C | Too many storms | Judgement. ERA5 is 26.7, default Planetsmith 26.1–26.6 |
+| Mean sea temperature within 25° of the equator | up to 30 °C | 32 °C | Keeps the sea near where storm strength stops rising with warmth. Does not control the storm count | Judgement. The model’s warm-sea support tops out at a local 32 °C. ERA5 is 26.7, default Planetsmith 26.1–26.6 |
 | Fall in sea temperature from the equator to 20° | 2.5 °C or more | 1.5 °C | Equator crossings | ERA5 2.51, the flattest observed case |
 | Winter-to-summer range of the sea within 25° | up to 17 °C | 21 °C | Equator crossings | 1.5 times default Planetsmith’s 11.2, or about a 35° tilt |
 | Storm track shift from its usual latitude | up to 16° | 20° | None found. Margin for other mods | Planetsmith’s own maximum |
-| Land height | up to 6,500 m | 8,000 m | Extreme mountain-edge winds | ERA5 and Real Earth 6,155 m |
-| Land winter and summer temperature | −80 to 50 °C | −90 to 60 °C | Impossible air temperatures. Not stressed | Saved worlds span −77 to 48 °C |
-| Yearly rain on land | up to 6,000 mm | 8,000 mm | Not stressed. Provisional | `11-dev` reaches 5,222 mm |
+| Land height | up to 6,500 m | 8,000 m | None found at double height. Strong winds at triple height | ERA5 and Real Earth 6,155 m. Placeholder |
+| Land winter and summer temperature | −80 to 50 °C | −90 to 60 °C | Impossible air temperatures. Placeholder, not stressed | Saved worlds span −77 to 48 °C |
+| Yearly rain on land | up to 6,000 mm | 8,000 mm | Placeholder, not stressed | `11-dev` reaches 5,222 mm |
 
-**No edge at the cold end.** Colder seas, a steeper fall and weaker seasons only make storms fewer or shorter-lived, apart from the crossings below. At 8 °C below default there are about 5 storms a year, and at 12 °C below there are none. That is the planet’s own character. The same goes for land share.
+**No edge at the cold end.** Colder seas, a steeper fall and weaker seasons only make storms fewer or shorter-lived, apart from the crossings below. At 8 °C below default there are about 5 storms a year, and at 12 °C below there are none. That is the planet’s own character. Land share has no edge either, but it strongly affects the storm count, which is handled below.
 
-**Limits on results.** Inputs alone cannot prevent these, so the runtime also needs three guards already foreseen in the plan.
+**Limits on results.** Inputs alone cannot prevent these, so the runtime also needs three guards. The plan already asks for limits on speeds and the equator.
 
 - **Equator.** A storm fades out before it can cross.
 - **Peak wind.** Ease storm peaks near 100 m/s. The largest in any run was 101.0.
-- **Yearly cap of 120.** When a planet’s expected yearly count is above the cap, thin births evenly through the year rather than stopping at the 120th storm. A small backstop may still be needed for single busy years.
+- **Yearly storm count.** The owner chose the cap of 120 as a guard for extreme worlds. These runs show that less extreme worlds reach it too. `11-dev` with 40% land passed 120 in 47 of 80 years at 30 °C and in every year at 32. One hotter temperature setting eases to about 31.3. Cutting every such world to 120 would make them all alike, against the plan’s rule. **Proposal:** leave a planet’s average alone up to 90 storms a year, then ease it toward 105, thinning births evenly through the year. An average of 100 becomes 96, 133 becomes 101 and 168 becomes 103. The cap of 120 stays as a backstop. In these runs, planets averaging 80–95 a year never passed 120, and those averaging 95–106 did in 7 of 2,240 years.
+
+**Which rules read the eased values needs approval.** The plan applies easing to typhoon steering first on generated worlds. The sea-mean row does nothing unless storm birth and strength read it too. Proposed: typhoon steering, birth and strength all read the eased copy, while everyday winds and rain keep the world’s own values until tested.
 
 ### How saved worlds fare
 
@@ -744,7 +746,7 @@ RimWorld’s temperature setting moves Planetsmith’s equator 7 °C a step. One
 
 ### Evidence
 
-A [20-year sweep](6c5/ranges/stress.csv) changed one value at a time on both default worlds. It was too short for rare events and both worlds are about 60% land. The edges were therefore checked over 80 years on six worlds with 34–70% ocean: [first points](6c5/ranges/edges80.csv), [limits](6c5/ranges/limits80.csv) and [corners](6c5/ranges/box80.csv). Later points were chosen after seeing earlier results, so this is exploration and not a registered test.
+A [20-year sweep](6c5/ranges/stress.csv) changed one value at a time on both default worlds. It was too short for rare events and both worlds are about 60% land. The edges were therefore checked over 80 years on six worlds with 34–70% ocean: [first points](6c5/ranges/edges80.csv), [limits](6c5/ranges/limits80.csv), [corners](6c5/ranges/box80.csv) and [eased end points](6c5/ranges/eased80.csv). Later points were chosen after seeing earlier results, so this is exploration and not a registered test.
 
 - **Warmth sets the storm count, together with ocean area.** With default fall and seasons:
 
@@ -755,20 +757,20 @@ A [20-year sweep](6c5/ranges/stress.csv) changed one value at a time on both def
 | 32 °C | 88, 101 | 75, 92 | 109–152 | 200 |
 | 34 °C | 99, 115 | 83, 96 | 120–168 | 278 |
 
-- **Crossings are rare inside the ranges.** Twelve among about 756,000 storms. Eleven came with almost no seasons and a sea at 30 °C. ERA5 Earth has equally weak seasons at 26.7 °C and had none in 80 years. Outside the ranges, a flat tropical sea gave 69 in 454,000 storms and a 28 °C season gave 34 in 174,000. The equator guard is still needed.
+- **Crossings are rare inside the ranges.** Twelve among about 756,000 storms. Eleven came with almost no seasons and a sea at 30 °C. ERA5 Earth has equally weak seasons at 26.7 °C and had none in 80 years. Outside the ranges, a flat tropical sea gave 69 in 454,000 storms and a 28 °C season gave 34 in 174,000. At the points that easing can reach, a 1.5 °C fall gave one crossing with normal seasons and three with 32 °C seas and a 21 °C range, across six worlds. The equator guard is still needed. A planet without tilt but otherwise default had none and 22–52 storms a year.
 - **Peak wind does not depend on the ranges.** Storms just over 100 m/s appeared on ocean-heavy worlds throughout. None did on the two default worlds inside the ranges.
 - **Travel speed was never close to unsafe.** The fastest was 24.3 m/s against the 30 m/s limit.
 - **Mountains.** Doubling land height raised the strongest regional surface wind on `11-dev` from 15.5 to 16.6 m/s. Tripling it gave 24.8.
 
 ### Land share
 
-Planetsmith’s land target of 40% is off by default, so RimWorld decides. The 59–65% land on the two saved worlds fits default settings. A player who switches the target on gets a much wetter planet, as in the 30% and 40% variants.
+Planetsmith’s land target of 40% is off by default, so RimWorld decides. The 59–65% land on the two saved worlds fits default settings but does not confirm them, so that item stays open. A player who switches the target on gets a much wetter planet, as in the 30% and 40% variants.
 
 ### Limits and reproduction
 
-Rain, dampness and monsoon inputs were not stressed. Neither were land temperatures apart from sea ones, land shares outside 30–65%, or a planet with several edges crossed beyond the listed points. The easing formula itself, map edges and loading cost are untested. Vanilla and other planet mods wait for the next release. Release checker clean. No runtime change, game launch or full suite.
+The runs changed the whole planet at once, winds included. They show where trouble starts, not that easing only the typhoon inputs removes it. Rain, dampness and monsoon inputs were not stressed. Neither were land temperatures apart from sea ones, land shares outside 30–65%, or a planet with several edges crossed beyond the listed points. The easing formula itself, map edges and loading cost are untested. Vanilla and other planet mods wait for the next release. Release checker clean. No runtime change, game launch or full suite.
 
 ```sh
 "$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
-for part in sweep edges limits box; do "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" stress $part; done
+for part in sweep edges limits box eased; do "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" stress $part; done
 ```

@@ -3181,5 +3181,5 @@ For the final version. The trial build stays as it is for T3.
 **6C-5 / checker ranges drafted, owner decision pending / 31 December 2026 / Claude Code**
 
 - [Draft ranges and evidence](docs/atmosphere/6c5-checker.md#draft-checker-ranges--31-december-2026). ERA5 Earth, Real Earth and both default Planetsmith worlds would be left untouched. Tropical sea mean up to 30 °C, fall to 20° at least 2.5 °C, seasonal range up to 17 °C. No edge at the cold end. Equator, peak wind and yearly cap guards act on results.
-- Warm, ocean-heavy worlds reach the cap of 120 inside the ranges, so births should be thinned evenly through the year. Rain and land temperature rows are provisional and not stressed.
+- Warm, ocean-heavy worlds reach the cap of 120 inside the ranges. Proposed: ease the average yearly count from 90 toward 105 and keep 120 as a backstop. Also needs approval: storm birth and strength read the eased sea, beyond the steering-first rule. Rain, land temperature and land height rows are placeholders.
 - After approval: finish the provisional rows, then the runtime checker and map continuity. Offline Release checker clean, no runtime change, full suite or game launch. Local main, unpushed.

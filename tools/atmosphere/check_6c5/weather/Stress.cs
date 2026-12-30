@@ -38,6 +38,9 @@ internal static class Stress
         // The corners of the drafted box, then two steps outside it.
         if (part == "box")
             points = [(30, 2.5, 1.4), (30, 12, 1.4), (30, 2.5, 14), (30, 12, 14), (22, 2.5, 1.4), (22, 2.5, 14), (30, 5, 17), (30, 7, 17)];
+        // Where eased worlds can end up, and a planet without tilt.
+        if (part == "eased")
+            points = [(30, 1.5, 11), (32, 1.5, 21), (26, 7, 1.4)];
         var edges = points.ToArray();
         var wide = worlds.Concat(new[] { "11-dev-earth30", "11-dev-earth40", "parity-beta-earth30", "parity-beta-earth40" }.Select(n => (Name: n, World: load(n))));
         Sweep(wide.SelectMany(w => edges.Select((_, c) => (w.Name, w.World, "corner", (double)c, edges))).ToArray(), 80, $"{output}/planets/scores/{part}80.csv");

@@ -74,7 +74,7 @@ AtmosphereTiles Ocean(string arm, int fade = 35)
     return regional with { WinterC = winter, SummerC = summer };
 }
 
-if (args is ["planets"] or ["stress", "sweep" or "edges" or "limits" or "box"])
+if (args is ["planets"] or ["stress", "sweep" or "edges" or "limits" or "box" or "eased"])
 {
     (AtmosphereTiles, AtmosphereTiles, int) Planet(string name)
     {
