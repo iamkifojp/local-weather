@@ -27,7 +27,9 @@ Committed before any candidate was run. The day-to-day limit and Casey Station's
 - **Choice.** Take the smallest change that meets the limits. If two targeted corrections fail to close a gap, stop and show it.
 - **No city or region multipliers.** Rain, typhoon steering and the 250 hPa seasonal winds stay fixed. Report wet hours and dry spells.
 
-## Result · 30 December 2026 · awaiting the owner
+## Result · accepted by the owner, 30 December 2026
+
+The owner accepted these winds as the new freeze, with the misses below. They are closed, not open work.
 
 **Wind now changes from day to day, but three calibration limits are still missed.** Across the ten cities the typical daily change rises from 0.15 to 1.37 m/s (target 0.6, ERA5 1.14) and the average over all ten matches ERA5, with a typical error of 0.54 m/s at each city. Calm share, strong-hour share and direction miss. The seven check cities, scored once after the candidate was locked in `707331b`, improve in the same way and also miss some limits.
 
