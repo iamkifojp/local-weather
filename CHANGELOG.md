@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 31 December 2026 · [W4 offline recheck](docs/atmosphere/w4-recheck.md). Measured snow, whiteouts and site filters with winter storms enabled. No gameplay changes. The windowed check found no matching storm and remains open.
+- 31 December 2026 · [W4 offline recheck](docs/atmosphere/w4-recheck.md). Measured snow, whiteouts and site filters with winter storms enabled. No gameplay changes. The revised two-storm check passed. Cirrus was visible in the sky panel. The blizzard reached full strength but its screenshot was missing. Added a wait for saved screenshots, build checked only.
 
 - 31 December 2026 · Winter storm warnings now account for the exact end of the first eight days. Map symbols stay through the last affected hour. Release build and `winter-approach` passed.
 

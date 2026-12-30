@@ -3295,3 +3295,10 @@ For the final version. The trial build stays as it is for T3.
 - [W4 evidence](docs/atmosphere/w4-recheck.md). .NET 10 `run --project tools/atmosphere/measure_6c6 -c Release --no-restore -- w4` completed. Keep 3 mm/h and 8 m/s provisionally. Retired severe filters still fail to beat always answering no. Owner approval pending.
 - `build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore` clean. Two discovery failures, then the approved windowed `winter-w4.feature` launch found the local steps but no qualifying storm (pickle-8ysrezsp). No screenshots. No full suite.
 - Next, with approval, separate natural cirrus and full blizzard into different storms in one windowed run. Use a temporary link in RimWorld.app/Mods. Current W4 scenario retains the failed selection for diagnosis.
+
+### W4 two-storm check · 31 December 2026 · Codex
+
+- Owner approved one windowed run. Revised winter-w4.feature and WinterW3Steps to find separate natural storms at the same colony. [Observations](docs/atmosphere/w4-recheck.md#two-storms-at-the-same-colony--31-december-2026).
+- `python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS/RimWorld" --profile .local/w4-profile --reports .local/test-runs --filter winter-w4.feature --scenario-seconds 480` passed 1/1, pickle-yd3el149. Temporary link removed.
+- Cirrus image verified. Blizzard confirmed in live state only. Missing final PNG, added end-chunk wait and built with .NET 10 `build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore --disable-build-servers` clean. No second launch.
+- W4 open for the blizzard visual and owner decision on thresholds and filters. Ask before another windowed run.

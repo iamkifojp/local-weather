@@ -47,4 +47,13 @@ Release runtime and steps built cleanly. Two launches found only Pickle's built-
 
 `winter-w4.feature`, Pickle seed 42, Core and Planetsmith, `local-weather-11-dev`, 100% coverage, normal temperature and rain. Report `.local/test-runs/pickle-8ysrezsp/` records a setup failure. The search required visible daylight cirrus before the same storm as a daylight hour with at least 6 mm/h, 10 m/s and a forecast at or below −5 °C. No qualifying coast was found. No colony was launched and no screenshots were taken.
 
-Proposed next check, subject to approval: allow two different storms at the same colony over multiple years. Verify the natural cirrus sign against the panel, then capture a snow hour after day eight with at least 6 mm/h and 8 m/s. Require live InlandSnow and actual snowfall. The intensity reaches its maximum at 6 mm/h, and 8 m/s is the current wind cutoff.
+### Two storms at the same colony · 31 December 2026
+
+The owner approved one revised windowed check. The scenario searched 60 site-years, settled tile 2768 on the same seed and jumped to the two natural events. No clouds, wind or precipitation were forced. Pickle passed 1/1 on its first attempt, exit 0, in `.local/test-runs/pickle-yd3el149/`.
+
+| Event | Storm | Live observation |
+|---|---|---|
+| Cirrus, tick 49803721 | `C01D00000006794B` | −9.3 °C, dry, 2.4 m/s. Streaks 1, Cirrus icon confirmed in the sky panel. |
+| Blizzard, tick 53276222 | `C01D00000006E84A` | −8.9 °C, 14.18 mm/h, 14.2 m/s. SnowHard with positive snowfall, InlandSnow strength and level both 1, Nimbostratus panel. |
+
+The first image is in `.local/atmosphere/w4/20261231-054757/cirrus.png`. The second did not persist. Pickle logged its exit 61 ms after the last observation. The scenario now waits for the PNG end chunk before continuing. That change built cleanly and has not been run. The blizzard's appearance remains unverified. Another game launch requires approval.

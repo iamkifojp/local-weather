@@ -384,59 +384,102 @@ public static class WinterW3Steps
         return coasts;
     }
 
-    [Then("the colony sees cirrus before a winter storm and a blizzard during it", TimeoutSeconds = 300)]
+    [Then("the colony sees cirrus before a winter storm and a blizzard during a different storm", TimeoutSeconds = 300)]
     public static async Task WinterSkyCheck(PickleContext ctx)
     {
         folder = Directory.CreateDirectory($".local/atmosphere/w4/{DateTime.Now:yyyyMMdd-HHmmss}").FullName;
         var coasts = await ColdCoasts(ctx);
         long start = (GenTicks.TicksAbs / Hour + 250L) * Hour;
         long cirrus = 0, snow = 0;
-        float until = Time.realtimeSinceStartup + 90f;
+        ulong firstStorm = 0;
+        float until = Time.realtimeSinceStartup + 150f;
+        int searched = 0;
         foreach (var tile in coasts.OrderBy(t => Gen.HashCombineInt(t.tileId, 77)))
         {
             if (snow != 0 || Time.realtimeSinceStartup > until)
                 break;
-            Find.GameInitData.startingTile = tile;
-            if (LandingPlanet.Hours(tile, GenTicks.TicksAbs) is not { } hours)
+            if (!PlanetsmithWorldTiles.TrySite(tile, out var place, out _) || place.AnnualRainMm < 500)
                 continue;
-            for (long t = start; hours.Covers(t + Hour); t += Hour)
+            Find.GameInitData.startingTile = tile;
+            cirrus = 0;
+            // Read natural weather in time order. Keep the first clear sign while looking for a later storm.
+            for (long year = start / GenDate.TicksPerYear; year < start / GenDate.TicksPerYear + 15 && snow == 0; year++)
             {
-                var m = hours.HourAt(t);
-                if (m.Winter is not { } low || m.Mm < 6 || m.LocalMs < 10 || m.Sun < .05f ||
-                    GenTemperature.GetTemperatureFromSeasonAtTile((int)t, tile) + m.AnomalyC > -5)
-                    continue;
-                for (long before = (low.FirstHour - 35) * Hour; before < (low.FirstHour - 25) * Hour; before += Hour)
-                    if (before > low.Formed && hours.Covers(before) &&
-                        hours.HourAt(before) is { Falling: FallingKind.None, Low: < .35f, High: > .16f, InTyphoon: false, Sun: > .1f } &&
-                        WinterApproach.Next(hours, before)?.Passage.Id == low.Id)
+                long from = year * GenDate.TicksPerYear;
+                if (LandingPlanet.Hours(tile, from) is not { } hours)
+                    break;
+                searched++;
+                for (long t = Math.Max(start, from); hours.Covers(t + Hour); t += Hour)
+                {
+                    var m = hours.HourAt(t);
+                    if (cirrus == 0)
                     {
-                        (site, cirrus, snow, storm) = (tile, before, t, low.Id);
+                        if (m.Winter != null || m.InTyphoon || m.Falling != FallingKind.None || m.Sun < .1f)
+                            continue;
+                        long mid = t + Hour / 2;
+                        var sky = hours.At(mid);
+                        if (sky.Low > .36f || sky.High < .15f || sky.Mid > .45f ||
+                            WinterApproach.Next(hours, mid) is not { } next || next.Arrival >= from + GenDate.TicksPerYear ||
+                            WinterApproach.Fade(mid, next.Signs, next.Rings) < .8f)
+                            continue;
+                        (cirrus, firstStorm) = (t, next.Passage.Id);
+                    }
+                    else if (m.Winter is { } low && low.Id != firstStorm && t > cirrus + 36 * Hour &&
+                        m.Mm >= 6 && m.LocalMs >= StormLooks.WhiteoutMs && m.Sun > .08f &&
+                        GenTemperature.GetTemperatureFromSeasonAtTile((int)t, tile) + hours.At(t + Hour / 2).AnomalyC < -3)
+                    {
+                        (site, snow, storm) = (tile, t, low.Id);
                         break;
                     }
-                if (snow != 0) break;
+                }
+                if (searched % 5 == 0) await ctx.WaitFrames(1);
             }
-            await ctx.WaitFrames(1);
         }
-        ctx.Require(snow != 0, "No coast with daylight cirrus and strong snowy wind");
+        ctx.Require(snow != 0, $"No pair of storms in {searched} site-years");
+        Log.Message($"[W4] {searched} site-years, tile {site.tileId}, cirrus {firstStorm:X} at {cirrus}, blizzard {storm:X} at {snow}");
         await Settle(ctx, site);
         Map map = Find.CurrentMap;
         var source = Source(map);
-        foreach (var (time, name) in new[] { (cirrus, "cirrus"), (snow, "blizzard") })
+        foreach (var (time, name, id) in new[] { (cirrus, "cirrus", firstStorm), (snow, "blizzard", storm) })
         {
             Jump(time);
-            Tick(950);
+            await ctx.WaitUntil(() =>
+            {
+                LiveAtmosphere.Prepare(map);
+                return source.Covers(time + Hour);
+            }, 30f);
+            Tick(1100);
             Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
             await ctx.WaitFrames(120);
             Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
             await Ground(ctx, map, name);
+            // CaptureScreenshot writes asynchronously. Keep Pickle alive through the final PNG chunk.
+            await ctx.WaitUntil(() => CompletePng(Path.Combine(folder, name + ".png")), 15f);
             int now = GenTicks.TicksAbs;
             var m = source.HourAt(now);
             var look = LiveStorms.At(map, source, now);
-            Log.Message($"[W4] {folder} {site.tileId} storm {storm:X} {name} tick {now} day {GenDate.DaysPassedSinceSettleFloat:F2} {map.mapTemperature.OutdoorTemp:F1} C {m.Mm:F2} mm/h {m.LocalMs:F1} m/s {look} {map.weatherManager.curWeather.defName} {WinterNotice.Signs(map)} panel {LiveSkyHud.Cloud}");
+            Log.Message($"[W4] {folder} {site.tileId} storm {id:X} {name} tick {now} day {GenDate.DaysPassedSinceSettleFloat:F2} {map.mapTemperature.OutdoorTemp:F1} C {m.Mm:F2} mm/h {m.LocalMs:F1} m/s {look} {map.weatherManager.curWeather.defName} {WinterNotice.Signs(map)} panel {LiveSkyHud.Cloud}");
             if (name == "cirrus")
-                ctx.Assert(WinterNotice.Signs(map).Streaks >= WinterSigns.Seen && LiveSkyHud.Cloud == CloudType.Cirrus, "Missing natural cirrus");
+                ctx.Assert(WinterApproach.Next(source, now)?.Passage.Id == id && WinterNotice.Signs(map).Streaks >= WinterSigns.Seen && LiveSkyHud.Cloud == CloudType.Cirrus, "Missing natural cirrus");
             else
-                ctx.Assert(m.Winter?.Id == storm && look.Type == StormType.InlandSnow && map.weatherManager.SnowRate > 0, "Missing blizzard");
+                ctx.Assert(m.Winter?.Id == id && id != firstStorm && m.Mm >= 6 && look.Type == StormType.InlandSnow && map.weatherManager.SnowRate > 0, "Missing blizzard");
+        }
+    }
+
+    private static bool CompletePng(string path)
+    {
+        try
+        {
+            using var file = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            if (file.Length < 12) return false;
+            file.Seek(-12, SeekOrigin.End);
+            Span<byte> end = stackalloc byte[12];
+            file.ReadExactly(end);
+            return end[4..8].SequenceEqual("IEND"u8);
+        }
+        catch (IOException)
+        {
+            return false;
         }
     }
 }
