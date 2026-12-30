@@ -651,8 +651,7 @@ public static class AtmosphereAuthoritySteps
         Log.Message($"[4C-2] Hooks: median tick {with.Average():F4} ms with, {without.Average():F4} without. Adds {each:F2} microseconds for each colony.");
         ctx.Assert(each <= 3, $"The authority hooks add {each:F2} microseconds a tick for each colony.");
 
-        LocalWeatherMod.Settings.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(false);
         ctx.Assert(!AtmosphereColonies.Active && !AtmospherePatches.Installed && StormSwitches.Storms(false),
             "Clearing NewWeather left hooks or paused 1.1 storms.");
         Log.Message("[4C-2] Hook cost within limit and clearing NewWeather restored 1.1.");

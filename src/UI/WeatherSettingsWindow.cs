@@ -17,6 +17,20 @@ internal sealed class WeatherSettingsWindow
     {
         Listing_Standard header = new() { maxOneColumn = true };
         header.Begin(area);
+        bool playing = Current.ProgramState == ProgramState.Playing;
+        if (playing)
+        {
+            bool chosen = ColonyWeather.Chosen;
+            Rect row = header.GetRect(32f);
+            string label = settings.IsApiOnly ? "LocalWeather_ApiModel" :
+                chosen && !LiveAtmosphere.Active ? "LocalWeather_PausedModel" : "LocalWeather_CurrentModel";
+            Widgets.Label(row.LeftPart(.62f), label.Translate(chosen ? "1.2" : "1.1"));
+            string next = chosen ? "1.1" : "1.2";
+            if (Widgets.ButtonText(row.RightPart(.37f), "LocalWeather_Switch".Translate(next)))
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                    (chosen ? "LocalWeather_ConfirmOld" : "LocalWeather_ConfirmNew").Translate(),
+                    () => ColonyWeather.Switch(!chosen)));
+        }
         header.Label("LocalWeather_SettingsNote".Translate());
         Rect buttons = header.GetRect(30f);
         Rect preset = buttons.LeftPart(0.57f);
@@ -45,7 +59,7 @@ internal sealed class WeatherSettingsWindow
 
         // Kept apart from presets and resets.
         Option("LocalWeather_NewWeather", ref settings.NewWeather);
-        if (settings.NewWeather && !settings.IsApiOnly)
+        if (ColonyWeather.Chosen && !settings.IsApiOnly)
         {
             settings.TurbineSpeed = TurbineSlider("LocalWeather_TurbineSpeed", settings.TurbineSpeed);
             settings.TurbineDirection = TurbineSlider("LocalWeather_TurbineDirection", settings.TurbineDirection);
@@ -76,7 +90,7 @@ internal sealed class WeatherSettingsWindow
         // Both weather models share the storm appearance controls.
         Option("LocalWeather_RegionalStorms", ref settings.RegionalStorms);
         Option("LocalWeather_Typhoons", ref settings.Typhoons, storm: true);
-        if (settings.NewWeather && !settings.IsApiOnly && settings.RegionalStorms && settings.Typhoons)
+        if (ColonyWeather.Chosen && !settings.IsApiOnly && settings.RegionalStorms && settings.Typhoons)
         {
             string DamageLabel(WindDamageMode mode) => ("LocalWeather_WindDamage" + mode).Translate();
             Rect row = listing.GetRect(30f);
@@ -183,7 +197,7 @@ internal sealed class WeatherSettingsWindow
             if (storm || sharedStorm) row.xMin += 24f;
             Widgets.DrawHighlightIfMouseover(row);
             TooltipHandler.TipRegion(row, (key + "Tip").Translate());
-            bool disabled = !settings.RegionalStorms && (storm || (sharedStorm && !settings.NewWeather));
+            bool disabled = !settings.RegionalStorms && (storm || (sharedStorm && !ColonyWeather.Chosen));
             Widgets.CheckboxLabeled(row, key.Translate(), ref value, disabled: disabled);
         }
 

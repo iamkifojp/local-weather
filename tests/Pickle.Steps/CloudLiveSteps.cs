@@ -187,8 +187,7 @@ public static class CloudLiveSteps
     [Then("clearing the new weather box removes the cloud shadows")]
     public static void Off(PickleContext ctx)
     {
-        LocalWeatherMod.Settings!.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(false);
         ctx.Assert(!LiveAtmosphere.Active && !AtmospherePatches.Installed, "The new weather's hooks are still there.");
     }
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [6A](docs/atmosphere/6-release-plan.md#6a-results) keeps existing games on 1.1 until you confirm a switch. Saves remember their model and recent typhoon rain, including rain bans. A message explains fallback. API v1 exposes `NewWeather` and neutral 1.1 factors while 1.2 runs. Release builds, XML, offline flood record, independent API consumer, migration and removal checks passed.
+
 - 30 December 2026 · Confirmed that the Sky HUD drops its typhoon icon after the storm passes. The earlier [5E picture](docs/atmosphere/5e-coherence.md#results--30-december-2026) was taken during the fade. Release build clean, windowed `coherence-5e.feature` passed 1/1. Test code only.
 
 - 30 December 2026 · [5E gameplay and visual review](docs/atmosphere/5e-coherence.md#results--30-december-2026) verified a mid-typhoon reload, pinned forecasts, world clouds for two colonies and an orbital crew, and the supercell funnel through weaker wind and clearing. Matched saves showed no repeat of the apparent tick slowdown. Release build clean, combined windowed check and focused fade capture each passed 1/1. No gameplay changes.

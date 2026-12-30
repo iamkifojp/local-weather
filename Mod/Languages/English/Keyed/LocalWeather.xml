@@ -40,7 +40,14 @@
   <LocalWeather_SwingMaxTip>The highest multiple of the usual day–night temperature difference a local climate can produce.</LocalWeather_SwingMaxTip>
   <LocalWeather_Diagnostics>Show developer diagnostics</LocalWeather_Diagnostics>
   <LocalWeather_DiagnosticsTip>Show climate data, current factors and the weather odds log action while developer mode is on.</LocalWeather_DiagnosticsTip>
-  <LocalWeather_NewWeather>New weather model (1.2, in testing)</LocalWeather_NewWeather>
+  <LocalWeather_CurrentModel>This colony uses {0} weather</LocalWeather_CurrentModel>
+  <LocalWeather_ApiModel>API only (saved weather {0})</LocalWeather_ApiModel>
+  <LocalWeather_PausedModel>Using 1.1 until {0} is available</LocalWeather_PausedModel>
+  <LocalWeather_Switch>Switch to {0}</LocalWeather_Switch>
+  <LocalWeather_ConfirmNew>Use 1.2 weather for every colony in this save? Moving fronts and storms will replace regional forecasts and change rain, wind and temperatures. Loading takes longer. API only pauses weather changes.</LocalWeather_ConfirmNew>
+  <LocalWeather_ConfirmOld>Return every colony in this save to 1.1 weather? Regional storms and local weather settings will replace the planet-wide forecast. Storms and warnings may change immediately.</LocalWeather_ConfirmOld>
+  <LocalWeather_Fallback>Local Weather could not start 1.2 weather. This game will use 1.1 weather instead.</LocalWeather_Fallback>
+  <LocalWeather_NewWeather>Use 1.2 weather for new games (in testing)</LocalWeather_NewWeather>
   <LocalWeather_NewWeatherTip>Moving highs, lows, fronts and typhoons cross the whole planet and decide each colony's rain, snow, wind, temperature and clouds. The planet's weather is worked out when a game is started or loaded, which makes loading a little longer. While this is on, it replaces the regional storms below. The Weather tab and world map describe it too. Site filters cannot search for its storms. Off by default. Presets and resets leave it alone, and API only turns it off.</LocalWeather_NewWeatherTip>
   <LocalWeather_PreparingWeather>Working out the planet's weather</LocalWeather_PreparingWeather>
   <LocalWeather_SeasonalRain>Seasonal rain</LocalWeather_SeasonalRain>

@@ -206,8 +206,7 @@ public static class SkyHudSteps
     [Then("clearing the box removes the sky panel", TimeoutSeconds = 60)]
     public static async Task Off(PickleContext ctx)
     {
-        LocalWeatherMod.Settings.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(false);
         await ctx.WaitFrames(5);
         await Shoot(ctx, "off");
         ctx.Assert(!AtmospherePatches.Installed && Mathf.Approximately(HelperTop, 8f), $"Something is left. The Learning Helper starts at {HelperTop}.");

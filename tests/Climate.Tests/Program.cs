@@ -11,6 +11,22 @@ const int TicksPerDay = 60000;
 const int Year = 60 * TicksPerDay;
 int passed = 0, failed = 0;
 
+if (args is ["save-6a"])
+{
+    TyphoonRain rain = new();
+    rain.Record(1438, 12);
+    rain.Record(1439, 0);
+    rain.Record(1440, 12);
+    string record = rain.Save(ulong.MaxValue, 4000000);
+    if (!TyphoonRain.TryLoad(record, out var loaded) || loaded.Id != ulong.MaxValue || loaded.End != 4000000 ||
+        loaded.Rain.Record(1440, 24) || loaded.Rain.Record(1444, 12) || !loaded.Rain.Record(1445, 12) ||
+        !TyphoonRain.TryLoad(loaded.Rain.Save(1, loaded.End), out var spent) || spent.Rain.Record(1446, 24) ||
+        TyphoonRain.TryLoad("bad", out _))
+        throw new Exception("Flood record failed");
+    Console.WriteLine("6A flood record passed.");
+    return 0;
+}
+
 if (args is ["live-tornado"])
 {
     LiveTornadoChecks.Check();

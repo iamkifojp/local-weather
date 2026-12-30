@@ -43,7 +43,7 @@ For the widest range of weather:
 
 Good to know:
 - Local Weather doesn't change biomes, the planet's rainfall or settlements.
-- You can add it to a game in progress. It keeps no data of its own in your save. Before removing it, wait for any storm or tornado to end, then save and keep a backup.
+- You can add it to a game in progress. It saves your weather model and recent typhoon rain for river floods. Before removing it, wait for any storm or tornado to end, then save and keep a backup.
 - Optional visual mods to try: Realistic Rain, Weather Reimagined and Weathering.
 
 Not compatible with:

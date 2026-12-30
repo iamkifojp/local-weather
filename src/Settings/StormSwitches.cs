@@ -34,16 +34,16 @@ internal static class StormSwitches
     internal static bool StormFloods(bool trial) => TestsDecide ? trial : Stormy is { StormFloods: true };
 
     internal static bool LiveStorms(bool trial) => TestsDecide ? trial :
-        Player is { NewWeather: true, RegionalStorms: true };
+        ColonyWeather.Chosen && Player is { RegionalStorms: true };
 
     internal static bool LiveTornadoes(bool trial) => TestsDecide ? trial :
-        Player is { NewWeather: true, RegionalStorms: true, Tornadoes: true };
+        ColonyWeather.Chosen && Player is { RegionalStorms: true, Tornadoes: true };
 
     internal static bool LiveTyphoons(bool trial) => TestsDecide ? trial :
-        Player is { NewWeather: true, RegionalStorms: true, Typhoons: true };
+        ColonyWeather.Chosen && Player is { RegionalStorms: true, Typhoons: true };
 
     internal static bool LiveTyphoonFloods(bool trial) => TestsDecide ? trial :
-        Player is { NewWeather: true, RegionalStorms: true, Typhoons: true, StormFloods: true };
+        ColonyWeather.Chosen && Player is { RegionalStorms: true, Typhoons: true, StormFloods: true };
 
     // These three work without storms.
     internal static bool FloodSeasons(bool trial) => TestsDecide ? trial : Player is { FloodSeasons: true };

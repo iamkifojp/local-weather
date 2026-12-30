@@ -1,6 +1,6 @@
 # Phase 6 · Compatibility and release
 
-**Direction approved by the owner on 30 December 2026.** The owner approved this plan as written, including API version 1 with one new flag, the 6C steps and cities, and the two order changes. The settings layout still needs a mockup. Each stage still needs its own phase check before work begins. No 6A work has begun.
+**Direction approved by the owner on 30 December 2026.** The owner approved this plan as written, including API version 1 with one new flag, the 6C steps and cities, and the two order changes. The settings layout still needs a mockup. Each stage still needs its own phase check before work begins. [6A complete on 30 December](#6a-results).
 
 At the end of this phase, a 1.1 player can update without losing anything, turn on the new weather knowing what it does, and get sensible weather on any Planetsmith planet, in English, Japanese and Simplified Chinese.
 
@@ -32,7 +32,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 
 | Stage | Turn | Work | Done when |
 |---|---|---|---|
-| 6A | Codex | Saves, flood history, fallback, API | A 1.1 colony updates unchanged, and every save keeps its own weather |
+| 6A complete | Codex | Saves, flood history, fallback, API | A 1.1 colony updates unchanged, and every save keeps its own weather |
 | 6B-1 | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
 | 6C-1 | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
 | 6C-2 | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
@@ -65,6 +65,30 @@ Turns are defaults and can swap on quota limits. If the owner chooses cold cyclo
 The record holds the choice and the recent rain, never the weather itself. A later change to the calculation will still change the weather in old 1.2 saves.
 
 **Checks.** Release build, one offline check of the record and the existing API consumer test. One windowed scenario covers an untouched 1.1 save, a switched save, two saves with different weather, a reload in a typhoon after suppressed rain, and loading without the mod. No full suite.
+
+### 6A results
+
+30 December 2026 · Codex. Checked the 5E diff and later HUD correction against the accepted gates. No outstanding findings or open PRs. Earlier accepted deferrals and watch items stand. See [save safety](../COMPATIBILITY.md#save-safety--lifecycle) and [API v1](../API.md).
+
+RimWorld 1.7.5041 rev1065, local developer assembly, Balanced, Pickle seed 42. Isolated windowed profiles in `.local/atmosphere/6a`. Migration used Harmony, Core, all expansions through Odyssey, Planetsmith, Settlements, RimLogging, Pickle and Local Weather. Consumer added ConsumerSmoke. Removal used ConsumerSmoke without Local Weather. Exact versions and order are in profile Config and the save headers. All three runs passed 1/1 on the first attempt, exit 0, no errors, skips or flakes.
+
+- Independent v1 binding `pickle-x5xa677o` (2.64 s). Offline `save-6a` passed for rain bands, year crossing, expiry, duplicate hours, used chance and malformed input.
+- [Migration](../../Mod/Pickle/Features/save-6a.feature) `pickle-a9jg9q5x` (13.94 s). Copied the untouched 11i-1 storm removal save from `.local/11a/profiles/all-dlcs/Saves` to `migration/Saves/legacy.rws`. World `local-weather-11-dev` stayed on 1.1 with 1.2 selected for new games. Switched, checked neutral API factors and flags, reloaded both saves under opposite defaults. Confirmed tags 11 and 12 in the files. Controlled typhoon 6201 on river tile 176 at hour 993 recorded six zero bands under a rain ban. After reload two more 24 mm hours consumed exactly one chance. This used a supplied track and the game's weather authority, not a naturally occurring typhoon.
+- Copied the switched `local-weather-storm-removal.rws` to `absent/Saves`. [Removal](../../tests/ConsumerSmoke/Mod/Pickle/Features/storm-removal.feature) `pickle-18e29imv` (14.33 s) loaded, ran 12,000 ticks and round-tripped without the mod. Legacy fixture warnings about funeral precepts and a missing pawn relation did not block loading.
+- Release builds clean. After the runs, continued updating the bands after a spent chance, clarified fallback and API-only labels and restored the world-cloud test's default on cleanup. Build and XML check only for those edits. No full suite, visual check, forced fallback, fresh colony run or earlier scenario reruns. Settings mockup goes to the owner in 6B-1.
+
+Commands from the repository root, with local runner links removed on exit. Reports under `.local/test-runs`.
+
+```sh
+D=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$D" build tests/ConsumerSmoke -c Release --no-restore -p:UseSharedCompilation=false
+"$D" build tests/Pickle.Steps -c Release --no-restore -p:UseSharedCompilation=false
+"$D" run --project tests/Climate.Tests -c Release --no-restore -p:UseSharedCompilation=false -- save-6a
+sh .local/atmosphere/6a/run.sh consumer 'consumer-smoke.feature::Bind the v1 API and read a tile without a map'
+sh .local/atmosphere/6a/run.sh migration save-6a.feature
+sh .local/atmosphere/6a/run.sh absent storm-removal.feature
+xmllint --noout Mod/About/About.xml Mod/Languages/English/Keyed/LocalWeather.xml
+```
 
 ## 6B-1 · Claude Code · Settings and upgrade
 

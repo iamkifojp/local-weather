@@ -83,8 +83,7 @@ public static class LiveAtmosphereSteps
         missed.Clear();
         double before = Mebibytes();
         long start = Stopwatch.GetTimestamp();
-        LocalWeatherMod.Settings.NewWeather = true;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(true);
         await ctx.WaitUntil(() => LiveAtmosphere.Active && !LongEventHandler.AnyEventNowOrWaiting, 40f);
         double waited = Stopwatch.GetElapsedTime(start).TotalMilliseconds, kept = Mebibytes() - before;
         var (copy, work) = LiveAtmosphere.Took;
@@ -244,14 +243,12 @@ public static class LiveAtmosphereSteps
 
         // The same colonies and hours with and without, one after the other.
         var on = TimeTicks(2500);
-        LocalWeatherMod.Settings.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(false);
         var off = TimeTicks(2500);
         // The game has its own catching up to do after a jump, so measure that without the new weather too.
         GoTo(YearHours + 30 * 24);
         var jump = TimeTicks(1500);
-        LocalWeatherMod.Settings.NewWeather = true;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(true);
         await ctx.WaitUntil(() => LiveAtmosphere.Active && !LongEventHandler.AnyEventNowOrWaiting, 40f);
         // Working out a year while the game runs. A new colony object starts with only this year.
         GoTo(YearHours + 50 * 24);
@@ -297,8 +294,7 @@ public static class LiveAtmosphereSteps
     public static void ClearBox(PickleContext ctx)
     {
         double with = Mebibytes();
-        LocalWeatherMod.Settings.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(false);
         Log.Message($"[4A-5] Stopping the weather of both colonies frees {with - Mebibytes():F1} MiB.");
         ctx.Assert(!AtmosphereColonies.Active && !AtmospherePatches.Installed && StormSwitches.Storms(false), "Something of the new weather is left.");
         FieldInfo duration = AccessTools.Field(typeof(WeatherDecider), "curWeatherDuration");
@@ -362,11 +358,12 @@ public static class LiveAtmosphereSteps
         double[] longest = [double.MaxValue, double.MaxValue], median = [0, 0];
         foreach (bool on in new[] { true, false, false, true })
         {
-            LocalWeatherMod.Settings.NewWeather = on;
             Game? before = Current.Game;
             LongEventHandler.QueueLongEvent(() => GameDataSaveLoader.LoadGame(TimingSave), "LoadingGame", false, null);
             await ctx.WaitUntil(() => Current.Game != null && !ReferenceEquals(Current.Game, before) && Current.ProgramState == ProgramState.Playing &&
-                !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null && LiveAtmosphere.Active == on, 60f);
+                !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null, 60f);
+            if (ColonyWeather.Chosen != on) ColonyWeather.Switch(on);
+            await ctx.WaitUntil(() => LiveAtmosphere.Active == on && !LongEventHandler.AnyEventNowOrWaiting, 60f);
             // Loaded in the last days of a year, so the next one has to come from the loading screen.
             ctx.Assert(!on || new[] { Twin, Coast }.All(t => Source(ctx, t).Covers(YearHours * 2500L)), "The next year was not ready after loading.");
             Ticks(100);
@@ -392,16 +389,14 @@ public static class LiveAtmosphereSteps
             if (on)
                 Mark(Math.Abs(cell - air) < 1, $"The ground outside reads {cell:F1} C with {air:F1} C outdoors.");
         }
-        LocalWeatherMod.Settings.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(false);
         Log.Message($"[4A-5] Same save: longest tick {longest[0]:F2} ms on, {longest[1]:F2} off. Median {median[0]:F4} on, {median[1]:F4} off.");
         Mark(longest[0] - longest[1] <= 5, $"The longest tick is {longest[0]:F2} ms with the new weather and {longest[1]:F2} without.");
     }
 
     private static async Task Restart(PickleContext ctx)
     {
-        LocalWeatherMod.Settings.NewWeather = true;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(true);
         await ctx.WaitUntil(() => LiveAtmosphere.Active && !LongEventHandler.AnyEventNowOrWaiting, 40f);
     }
 
@@ -417,8 +412,7 @@ public static class LiveAtmosphereSteps
         try
         {
             dryness[Coast] = float.NaN;
-            LocalWeatherMod.Settings.NewWeather = true;
-            LiveAtmosphere.SettingsChanged();
+            ColonyWeather.Switch(true);
             await ctx.WaitUntil(() => !LongEventHandler.AnyEventNowOrWaiting, 40f);
             ctx.Assert(Stopped() && StormSwitches.Storms(false), "The new weather started with an incomplete colony.");
 

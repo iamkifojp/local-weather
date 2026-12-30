@@ -13,7 +13,9 @@ Package ID: `iamkifojp.localweather` (RimWorld 1.7)
 - **No permanent negative caching:** If a query returns `false` (for example, too early during world generation), retry later once `Find.World` and Planetsmith's climate cache are ready.
 - **`API only` preset:** Selecting `API only` disables all gameplay weather/temperature changes and player-facing UI additions while keeping `TryGetTileClimate`, `TryGetSeason`, `TryGetConditions`, `TryGetModifiers` and `TryGetWind` active (`Modifiers` reports `WeatherFactor = 1f` and `DailySwingFactor = 1f`, and `WindSample` reports `RegionalWindEnabled = false` with `RegionalFactor = 1f`). `TryGetStormClimate` keeps reporting the climate with empty `Active` flags. The reason is usually `FactorReason.FeatureOff`. A weather Local Weather never adjusts, such as `Clear`, reports `WeatherNotAdjusted` whatever the settings.
 
-While the new weather model (1.2) is in use, `TryGetStormClimate` returns false. The `RegionalStorms` and `Typhoons` capabilities still report whether the new model's storms are active.
+Check `Capabilities.Active` for `WeatherCapabilities.NewWeather` (bit 15). It reports the running 1.2 model and clears during fallback or API only. The stored preference can differ. Version 1 also gained `CloudSightKm` after 1.1.0.
+
+While 1.2 runs, `TryGetStormClimate` returns false. `RegionalStorms` and `Typhoons` describe the new storms. The 1.1 capabilities `SeasonalRain`, `CoastalFog`, `RegionalWind`, `DailyTemperature` and `TemperatureVariation` are inactive. `TryGetModifiers` reports disabled factors of 1 for weather odds and daily swing. `TryGetWind` reports regional wind disabled and a factor of 1 while retaining observed speed and prevailing direction where available.
 
 ## Safe Load Timing
 
@@ -46,6 +48,7 @@ public static CapabilitySnapshot Capabilities { get; }
 - `WeatherCapabilities` flags:
   - Queries: `TileClimate`, `Seasons`, `Conditions`, `Modifiers` (always active in v1)
   - Queries: `Wind` (the `TryGetWind` query, added within v1; always active)
+  - `NewWeather` reports active 1.2 weather. The following rain, fog, daily swing and regional wind flags apply to 1.1 only.
   - Gameplay features: `SeasonalRain`, `CoastalFog`, `DailyTemperature` (active when both the player setting and its Harmony hook are enabled)
   - Gameplay feature: `RegionalWind` (added within v1; active when the player has regional wind on, the strength is above zero and the wind hook is installed)
 

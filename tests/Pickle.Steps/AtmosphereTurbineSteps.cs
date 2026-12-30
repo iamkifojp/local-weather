@@ -305,8 +305,7 @@ public static class AtmosphereTurbineSteps
     {
         LocalWeatherMod.Settings.TurbineSpeed = TurbineMode.Vanilla;
         LocalWeatherMod.Settings.TurbineDirection = TurbineMode.Balanced;
-        LocalWeatherMod.Settings.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(false);
         ctx.Assert(!LiveAtmosphere.Active && !AtmospherePatches.Installed, "LiveAtmosphere failed to stop on cleanup.");
     }
 }

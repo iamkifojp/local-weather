@@ -13,7 +13,7 @@ namespace PlanetsmithLocalWeather;
 
 /// <summary>
 /// The new weather in a running game. The planet is worked out on the loading screen when the player has ticked the box,
-/// and each colony keeps its current year by the hour. Nothing is saved. Without it, or if anything is missing, 1.1 applies.
+/// and each colony keeps its current year by the hour. The forecast is rebuilt on load. Without it, or if anything is missing, 1.1 applies.
 /// </summary>
 internal static class LiveAtmosphere
 {
@@ -117,7 +117,7 @@ internal static class LiveAtmosphere
 
     internal static AtmosphereSystems? PreviewSystems() => Active ? atmosphere!.PreviewSystems() : null;
 
-    internal static bool Wanted => LocalWeatherMod.Settings is { NewWeather: true, IsApiOnly: false };
+    internal static bool Wanted => ColonyWeather.Chosen && !LocalWeatherMod.Settings.IsApiOnly;
 
     /// <summary>True while the new weather runs on the current world.</summary>
     internal static bool Active
@@ -187,6 +187,7 @@ internal static class LiveAtmosphere
     /// <summary>A game was started or loaded. The world is read once the loading steps before this one are over.</summary>
     internal static void GameReady()
     {
+        ColonyWeather.Begin(Current.Game);
         Stop();
         if (Wanted)
             LongEventHandler.ExecuteWhenFinished(Start);
@@ -215,6 +216,7 @@ internal static class LiveAtmosphere
         if (!PlanetsmithWorldTiles.TryCopy(out var tiles, out string why))
         {
             LandingPlanet.Clear();
+            ColonyWeather.Fallback();
             Log.Warning($"[Local Weather] The new weather cannot run here: {why}. The 1.1 weather applies.");
             return;
         }
@@ -294,12 +296,16 @@ internal static class LiveAtmosphere
             AtmospherePatches.Remove();
     }
 
-    private static void WarnIncomplete(PlanetTile tile) =>
+    private static void WarnIncomplete(PlanetTile tile)
+    {
+        ColonyWeather.Fallback();
         Log.Warning($"[Local Weather] The new weather cannot run here: colony tile {tile} has no complete climate. The 1.1 weather applies to the whole world.");
+    }
 
     internal static void Fail(Exception exception)
     {
         Stop();
+        ColonyWeather.Fallback();
         Log.Warning($"[Local Weather] The new weather stopped. The 1.1 weather applies. {exception}");
     }
 }

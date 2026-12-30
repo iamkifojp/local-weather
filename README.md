@@ -16,7 +16,8 @@ Every place has its own weather. Planetsmith generates your planet's climate—m
 - **Weather tab** with a 12-month climograph, rain/snow/wind/storm outlook, and pinned site comparison.
 - **Site filter integration** for **Rim Embark** and **Landing Tile Filter**.
 - **Configurable presets** (`Gentle`, `Balanced`, `Realistic`, `Extreme`, `API only`, and `Custom`) with independent toggles per system.
-- **Zero extra save state** and a read-only **Public API (v1)** for other mods.
+- **Per-save weather** in the 1.2 developer build. [Existing colonies keep 1.1](docs/COMPATIBILITY.md#save-safety--lifecycle) until you switch. Active typhoons remember recent rain for river floods.
+- A [public API (v1)](docs/API.md) for other mods.
 
 Features marked **Odyssey** (blizzards, dust storms, torrential rain, river floods, and gravship tracking) are optional and require the Odyssey DLC.
 

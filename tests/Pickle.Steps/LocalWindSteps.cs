@@ -143,8 +143,7 @@ public static class LocalWindSteps
     [Then("clearing the box for a moment gives the twin its 1.1 wind back", TimeoutSeconds = 60)]
     public static async Task OldAgain(PickleContext ctx)
     {
-        LocalWeatherMod.Settings.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(false);
         var now = OldWind(MapAt(ctx, Twin));
         ctx.Assert(Harmony.GetPatchInfo(BaseWind)?.Postfixes.All(p => p.PatchMethod.DeclaringType != typeof(AtmospherePatches)) != false, "The new wind hook is still there.");
         // A 1.1 storm may have come or gone, so only moments with the same storm wind are compared.
@@ -152,8 +151,7 @@ public static class LocalWindSteps
         float worst = pairs.Length == 0 ? 0 : pairs.Max(p => Math.Abs(p.a.Wind - p.b.Wind));
         Log.Message($"[4B-3] 1.1 wind at the twin within {worst:E1} at {pairs.Length} of {before.Length} moments.");
         ctx.Assert(pairs.Length >= 30 && worst < 1e-4f, $"1.1 wind differs by {worst} at {pairs.Length} comparable moments.");
-        LocalWeatherMod.Settings.NewWeather = true;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(true);
         await ctx.WaitUntil(() => LiveAtmosphere.Active && !LongEventHandler.AnyEventNowOrWaiting, 40f);
     }
 }

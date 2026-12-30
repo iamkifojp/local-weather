@@ -10,7 +10,7 @@ namespace PlanetsmithLocalWeather;
 
 /// <summary>
 /// Starts Odyssey's own river flood from a scheduled storm or live typhoon, and gives
-/// the storyteller's random river floods the region's season. Nothing is saved. The game owns the flood once it
+/// the storyteller's random river floods the region's season. Only live typhoon rain is saved. The game owns the flood once it
 /// begins.
 /// </summary>
 internal static class RiverFlood
@@ -43,10 +43,32 @@ internal static class RiverFlood
 
     private static readonly ConditionalWeakTable<Map, List<(ulong Id, long End, TyphoonRain Rain)>> windows = new();
 
+    internal static void Expose(Map __instance)
+    {
+        if (Scribe.mode is not (LoadSaveMode.Saving or LoadSaveMode.LoadingVars)) return;
+        List<string>? records = null;
+        if (Scribe.mode == LoadSaveMode.Saving)
+        {
+            if (!windows.TryGetValue(__instance, out var active)) return;
+            foreach (var (id, end, rain) in active)
+                if (end > GenTicks.TicksAbs)
+                    (records ??= []).Add(rain.Save(id, end));
+            if (records == null) return;
+        }
+        Scribe_Collections.Look(ref records, "localWeatherTyphoonRain", LookMode.Value);
+        if (Scribe.mode == LoadSaveMode.LoadingVars && records != null)
+            foreach (string record in records)
+                if (record != null && TyphoonRain.TryLoad(record, out var entry))
+                    windows.GetOrCreateValue(__instance).Add(entry);
+    }
+
     /// <summary>Sample the completed hour after the live weather decision, including holds and overrides.</summary>
     internal static void LiveHour(Map map, WeatherSource source)
     {
         int tick = GenTicks.TicksAbs;
+        if (windows.TryGetValue(map, out var existing))
+            for (int i = existing.Count - 1; i >= 0; i--)
+                if (existing[i].End <= tick) existing.RemoveAt(i);
         WeatherMoment m = source.HourAt(tick);
         if (m.RainPassage is not { } passage || passage.FloodStrength < TyphoonSchedule.Weakest || !HasRiver(map))
             return;
@@ -56,9 +78,7 @@ internal static class RiverFlood
         TyphoonRain? rain = null;
         for (int i = active.Count - 1; i >= 0; i--)
         {
-            if (active[i].End <= tick)
-                active.RemoveAt(i);
-            else if (active[i].Id == passage.Id)
+            if (active[i].Id == passage.Id)
                 rain = active[i].Rain;
         }
         if (rain == null)

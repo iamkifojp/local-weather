@@ -33,6 +33,8 @@ public enum WeatherCapabilities
     TemperatureVariation = 1 << 13,
     /// <summary>Local strength of heat waves, cold snaps and volcanic winters. Added within v1.</summary>
     TemperatureIncidents = 1 << 14,
+    /// <summary>The planet-wide 1.2 model is running.</summary>
+    NewWeather = 1 << 15,
 }
 
 public readonly record struct CapabilitySnapshot(WeatherCapabilities Supported, WeatherCapabilities Active);
@@ -81,7 +83,7 @@ public static class LocalWeatherAPI
             const WeatherCapabilities supported = queries | WeatherCapabilities.SeasonalRain |
                 WeatherCapabilities.CoastalFog | WeatherCapabilities.DailyTemperature | WeatherCapabilities.RegionalWind |
                 WeatherCapabilities.RegionalStorms | WeatherCapabilities.Typhoons |
-                WeatherCapabilities.TemperatureVariation | WeatherCapabilities.TemperatureIncidents;
+                WeatherCapabilities.TemperatureVariation | WeatherCapabilities.TemperatureIncidents | WeatherCapabilities.NewWeather;
             WeatherCapabilities active = queries;
             if (LocalWeatherMod.Settings is { } settings)
             {
@@ -106,6 +108,12 @@ public static class LocalWeatherAPI
                 active |= WeatherCapabilities.TemperatureVariation;
             if (TemperatureExtremesPatch.IncidentsActive && TemperatureExtremes.IncidentsEnabled)
                 active |= WeatherCapabilities.TemperatureIncidents;
+            if (LiveAtmosphere.Active)
+            {
+                active &= ~(WeatherCapabilities.SeasonalRain | WeatherCapabilities.CoastalFog |
+                    WeatherCapabilities.RegionalWind | WeatherCapabilities.DailyTemperature | WeatherCapabilities.TemperatureVariation);
+                active |= WeatherCapabilities.NewWeather;
+            }
             return new CapabilitySnapshot(supported, active);
         }
     }
@@ -203,6 +211,11 @@ public static class LocalWeatherAPI
             !TemperatureSwing.TryGetModifier(map, out SwingModifier swing))
             return false;
 
+        if (LiveAtmosphere.Active)
+        {
+            modifiers = new Modifiers(odds.Feature, false, 1f, FactorReason.FeatureOff, false, 1f, FactorReason.FeatureOff);
+            return true;
+        }
         WeatherCapabilities active = Capabilities.Active;
         bool weatherEnabled = odds.Feature switch
         {
@@ -223,7 +236,7 @@ public static class LocalWeatherAPI
             return false;
 
         bool hasDirection = TileWindReader.TryGetFromHeading(map!.Tile, out float from);
-        float k = WindSpeedPatch.IsActive ? TileWindFactor.ActiveStrength : 0f;
+        float k = !LiveAtmosphere.Active && WindSpeedPatch.IsActive ? TileWindFactor.ActiveStrength : 0f;
         bool hasInputs = TileWindFactor.TryGetScores(map.Tile, out _);
         float factor = k > 0f && hasInputs ? TileWindFactor.ForMap(map, sample.SampleAbsTick, k) : 1f;
         wind = new WindSample(sample.SampleAbsTick, hasDirection, hasDirection ? from : float.NaN,

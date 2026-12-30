@@ -13,6 +13,10 @@ internal static class GameReadyPatch
     {
         try
         {
+            harmony.Patch(AccessTools.DeclaredMethod(typeof(Game), "ExposeSmallComponents"),
+                postfix: new HarmonyMethod(typeof(ColonyWeather), nameof(ColonyWeather.Expose)));
+            harmony.Patch(AccessTools.DeclaredMethod(typeof(Map), nameof(Map.ExposeData)),
+                postfix: new HarmonyMethod(typeof(RiverFlood), nameof(RiverFlood.Expose)));
             var target = AccessTools.DeclaredMethod(typeof(Game), "FinalizeInit", Type.EmptyTypes) ??
                 throw new MissingMethodException("Game.FinalizeInit was not found.");
             harmony.Patch(target, postfix: new HarmonyMethod(AccessTools.DeclaredMethod(typeof(GameReadyPatch), nameof(Ready))));

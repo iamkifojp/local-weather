@@ -49,7 +49,6 @@ public static class Coherence5ESteps
 
     private static async Task Load(PickleContext ctx, string name, bool on)
     {
-        LocalWeatherMod.Settings!.NewWeather = on;
         Game old = Current.Game;
         var harmony = new Harmony("localweather.pickle.5e.pause");
         var load = AccessTools.Method(typeof(Game), nameof(Game.LoadGame));
@@ -58,7 +57,9 @@ public static class Coherence5ESteps
         {
             LongEventHandler.QueueLongEvent(() => GameDataSaveLoader.LoadGame(name), "LoadingGame", false, null);
             await ctx.WaitUntil(() => Current.Game != null && Current.Game != old && Current.ProgramState == ProgramState.Playing &&
-                !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null && LiveAtmosphere.Active == on, 120f);
+                !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null, 120f);
+            if (ColonyWeather.Chosen != on) ColonyWeather.Switch(on);
+            await ctx.WaitUntil(() => LiveAtmosphere.Active == on && !LongEventHandler.AnyEventNowOrWaiting, 60f);
         }
         finally
         {

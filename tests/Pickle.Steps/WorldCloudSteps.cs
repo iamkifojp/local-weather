@@ -30,8 +30,8 @@ public static class WorldCloudSteps
             return;
         started = false;
         WorldCloudLayer.SightKm = WorldCloudLayer.UsualSightKm;
-        LocalWeatherMod.Settings!.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        LocalWeatherMod.Settings.NewWeather = false;
+        if (Current.Game != null) ColonyWeather.Switch(false);
         Prefs.DevMode = devMode;
         if (Find.ScreenshotModeHandler is { } hidden)
             hidden.Active = false;

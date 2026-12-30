@@ -338,8 +338,7 @@ public static class Forecast5D5Steps
     {
         Map map = Find.CurrentMap;
         Jump(arrival - 10 * Hour);
-        LocalWeatherMod.Settings!.NewWeather = false;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(false);
         ctx.Assert(!LiveAtmosphere.Active && !AtmosphereColonies.Controls(map, out _) && !LiveTyphoonMap.Applies && !SiteForecast.Applies, "The new weather still runs");
         var old = Timed(600);
         CameraJumper.TryShowWorld();
@@ -350,8 +349,7 @@ public static class Forecast5D5Steps
         await Shot(ctx, "12-colony-box-off");
         Say($"1.1 ticks: middle {old.Middle:F3} ms, slowest {old.Slowest:F1}");
 
-        LocalWeatherMod.Settings.NewWeather = true;
-        LiveAtmosphere.SettingsChanged();
+        ColonyWeather.Switch(true);
         await ctx.WaitUntil(() => LiveAtmosphere.Active && !LongEventHandler.AnyEventNowOrWaiting, 60f);
         Jump(arrival - 10 * Hour);
         ctx.Assert(TyphoonNotice.Read(map).Warning is { } again && again.Id == stormId && again.Arrival == arrival, "Another typhoon after working the planet out again");

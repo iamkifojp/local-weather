@@ -14,7 +14,7 @@ internal static class TyphoonWindDamage
     internal static void Tick(Map map, WeatherSource source)
     {
         if (failed || !map.IsPlayerHome || !ScheduledWeather.LiveTyphoons ||
-            LocalWeatherMod.Settings is not { IsApiOnly: false, NewWeather: true, TyphoonDamage: var mode } ||
+            LocalWeatherMod.Settings is not { IsApiOnly: false, TyphoonDamage: var mode } ||
             mode == WindDamageMode.None)
             return;
         try
