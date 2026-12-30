@@ -122,7 +122,8 @@ internal static class WorldCloudLayer
                 (owner, surface) = (planet, Find.WorldGrid.Surface);
             }
             Work(planet);
-            float opacity = Mathf.Lerp(.6f, .95f, Mathf.InverseLerp(.03f, .3f, Find.WorldCameraDriver.AltitudePercent));
+            // Thick from space, and thin enough to read the ground through when close.
+            float opacity = Mathf.Lerp(.25f, .95f, Mathf.InverseLerp(0f, .5f, Find.WorldCameraDriver.AltitudePercent));
             foreach (var (tile, view) in views)
                 if (view.Filled && tile.Valid != whole)
                     view.Draw(surface!.Origin, opacity);

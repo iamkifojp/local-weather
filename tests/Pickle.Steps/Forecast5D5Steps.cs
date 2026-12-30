@@ -148,6 +148,26 @@ public static class Forecast5D5Steps
         ctx.Assert(GenTicks.TicksAbs == landing, "The landing date moved");
     }
 
+    [Then("the clouds thin out as the camera comes closer", TimeoutSeconds = 60)]
+    public static async Task Zoom(PickleContext ctx)
+    {
+        Directory.CreateDirectory(Folder);
+        PlanetTile tile = new(1276);
+        Find.WorldSelector.ClearSelection();
+        Find.WorldCameraDriver.JumpTo(tile);
+        foreach (float height in new[] { 900f, 500f, 250f, 125f })
+        {
+            for (int i = 0; i < 60; i++)
+            {
+                Find.WorldCameraDriver.altitude = height;
+                AccessTools.Field(typeof(WorldCameraDriver), "desiredAltitude").SetValue(Find.WorldCameraDriver, height);
+                await ctx.WaitFrames(1);
+            }
+            Say($"zoom {height}: {Find.WorldCameraDriver.AltitudePercent:P0} of the way out");
+            await Shot(ctx, $"zoom-{height:F0}");
+        }
+    }
+
     [Then("the colony there meets the same typhoon from first signs to passing", TimeoutSeconds = 290)]
     public static async Task Passage(PickleContext ctx)
     {

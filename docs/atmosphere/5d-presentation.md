@@ -1,6 +1,6 @@
 # 5D · Forecasts, warnings and the planet view
 
-Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 to 5D-4 are built and the owner approved the cloud look on 30 December. 5D-5 passed in the game on 30 December. The owner has not yet reviewed its pictures.**
+Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 to 5D-4 are built and the owner approved the cloud look on 30 December. 5D-5 passed in the game on 30 December. The owner approved its pictures the same day.**
 
 **Goal.** With the new weather on, everything a player reads before and during a colony describes the weather that colony will really get.
 
@@ -204,6 +204,8 @@ One strong typhoon was followed on one planet, at a coast at 29°S:
 The two tick rows are not a controlled comparison, because they were timed at different moments of the same colony. The new weather's extra 0.14 ms is a figure to watch in 5E.
 
 **Not seen:** an eye or a damaging wind in this run (5C-5 covers them), a pinned comparison, a real gravship view, several colonies at once, the hourly cloud fade and hover text. At night the colony's cloud circle shows as a dim blue haze.
+
+**Zoom, owner request, 30 December:** clouds thin out steadily as the camera comes closer, from 95% solid from halfway out to 25% at the closest view. Before, they stopped at 60%. The same fade applies to a colony's circle. `cloud-zoom.feature` 1/1 windowed (`pickle-89dfmv9i`), pictures `zoom-*.png`.
 
 ## Testing
 
