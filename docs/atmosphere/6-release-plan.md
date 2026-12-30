@@ -37,8 +37,8 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [6C-1 complete](6c1-earth-era5.md) | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
 | [6C-2 complete](6c2-wind-diagnosis.md) | Codex | Diagnose weak wind and evaluate cold cyclones | Owner chose more frequent, slower ordinary systems and separate winter cyclones |
 | [6C-3 complete](6c3-recalibration.md) | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
-| [6C-4 reopened](6c4b-births.md) | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
-| 6C-5 blocked | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
+| [6C-4 complete](6c4b-births.md) | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
+| 6C-5 ready | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
 | 6C-6 | Claude Code | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
 | 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
@@ -217,7 +217,8 @@ The other limits in the 6C-2 table are still proposals. Register them before tun
 
 ### 6C-4 · What was waiting for the wind
 
-**30 December 2026 · Reopened after [warning reassessment](6c4b-births.md#warning-and-forecast-reassessment--30-december-2026).** Exact warning and forecast times pass. Cached alerts and outlooks can miss nearby storms. Await owner decision.
+**30 December 2026 · Closed after [cache fixes and replay](6c4b-births.md#cache-fix-and-replay--30-december-2026).** All 718 arrivals passed.
+
 
 Baseline rescore and diagnostics in [6c4-baseline.md](6c4-baseline.md); pre-registered birth/autumn trial and applied Option 1 verification in [6c4b-births.md](6c4b-births.md). Owner approved **Option 1** (`B5_wake_spin` + Option B `AtmosphereWinds.SeaC` levelling), waiving the `−0.66 pt` `Alive 120 h` miss (`57.06%` vs `57.72%`). `WindRules.Frozen` keeps pre-6C-3/pre-6C-4 parity; `WindRules.Current` runs Option 1. Option D (wide-ocean trades) skipped. 24-city and 18-city rain and monsoon marks hold; downstream shifts for turbines, heavy snow/whiteouts, and supercell squalls are recorded for 6C-6.
 

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · Typhoon alerts and the Weather tab now refresh when a nearby storm forms. Both Release builds passed and the offline replay missed no warning or forecast windows across 718 arrivals.
+
 - 30 December 2026 · Corrected the offline 6C-4 audit to count local arrivals. Across 718 arrivals, forecast timing passed but UI refresh intervals can hide short warnings. Runtime unchanged.
 
 - 30 December 2026 · [6C-4](docs/atmosphere/6c4b-births.md#applied--30-december-2026) applies owner-approved Option 1 to the new weather (`WindRules.Current`): levelled ocean temperatures now live in `AtmosphereWinds.SeaC` (removing the `−1.23 °C` tropical cooling while leaving base winds untouched), and typhoon births adopt `B5_wake_spin` (`Late = 5` days, wake `48/24/144 h`, `Apart = 10.0°`, `Rise = 1.0`, `Rate = 0.0678125`). The `−0.66 pt` `Alive 120 h` miss (`57.06%` vs `57.72%`) is waived; `WindRules.Frozen` keeps pre-6C-3/pre-6C-4 parity. Verified offline: Release builds (0 warnings/errors), `Climate.Tests` (`13,820 passed, 0 failed`), `Parity` (`default`, `storms`, `wind-preview` passed; `everyday` 0 non-edge misses), and post-apply `audit_6c4` (`6c1_current` byte-for-byte identical to `B5_wake_spin`, `winds.SeaC == storm.SeaC`, 24/18-city rain & monsoon hold). Not yet run in the game.

@@ -192,3 +192,19 @@ dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
 "$dotnet10" tools/atmosphere/audit_6c4/bin/Release/net10.0/Audit.dll .local/atmosphere/6c4/notice --warnings
 .local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.report_6c4 .local/atmosphere/6c4/notice --warnings
 ```
+
+### Cache fix and replay · 30 December 2026
+
+**6C-4 closed.** The owner approved both fixes. The alert and Weather tab now share the same cache logic. Each keeps its normal refresh interval but expires early when an approaching storm forms. A changed weather source or a backwards time jump also forces a fresh read.
+
+The replay primed the runtime caches before the warning and read them one tick before, at eligibility and at arrival. All 718 arrivals in the four rows above passed. Zero timing disagreements, early disclosures, stale arrivals or missed windows. This includes both short Mumbai warnings. The 120-hour ship forecast and map timing checks also passed. The UI must still be read during the window. The replay does not establish actual frame or alert polling frequency.
+
+Both Release builds had zero warnings and errors. Offline only, no game or full suite. Results in `.local/atmosphere/6c4/cache/report.txt`.
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$dotnet10" build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false
+"$dotnet10" build tools/atmosphere/audit_6c4 -c Release --no-restore -p:UseSharedCompilation=false
+"$dotnet10" tools/atmosphere/audit_6c4/bin/Release/net10.0/Audit.dll .local/atmosphere/6c4/cache --warnings
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.report_6c4 .local/atmosphere/6c4/cache --warnings
+```

@@ -546,7 +546,7 @@ void WritePassages(string name, AtmosphereTiles tiles, WindRules rules)
     using var pf = new StreamWriter(Path.Combine(OutDir, $"passages-{name}.csv"));
     using var log = new StreamWriter(Path.Combine(OutDir, $"warnings-{name}.csv"));
     pf.WriteLine("city,lon,lat,storms_hit,direct_hits,gale_hours,core_hours,eye_hits,warn_lead_h_sum,sign_lead_h_sum,gale_passages,avg_gale_dur_h");
-    log.WriteLine("city,id,formed,arrival,sign_h,warning_h,hourly_outlook_h,alert_poll_h,gale");
+    log.WriteLine("city,id,formed,arrival,sign_h,warning_h,outlook_h,alert_h,gale");
     int total = 0, errors = 0, stale = 0, outlookMisses = 0;
     foreach (var (city, place) in cities24)
     {
@@ -567,7 +567,6 @@ void WritePassages(string name, AtmosphereTiles tiles, WindRules rules)
         foreach (var a in arrivals.Values.OrderBy(a => a.Arrival))
             for (long h = Math.Max(0, a.Arrival / HourTicks - TyphoonApproach.SignHours); h * HourTicks < a.Arrival; h++)
                 if (a.Passage.Formed <= h * HourTicks) due.TryAdd(h, a);
-        var named = new Dictionary<ulong, long>();
         for (long h = 0; h < 20 * YearHours + 14 * 24; h++)
         {
             long tick = h * HourTicks;
@@ -580,7 +579,6 @@ void WritePassages(string name, AtmosphereTiles tiles, WindRules rules)
             bool outlook = n.Arrival - 12 * HourTicks <= tick;
             if (outlook != (tick >= pass.Warning) || tick < n.Passage.Formed)
                 throw new InvalidDataException($"{name} {city} hour {h}: outlook disagrees with warning");
-            if (outlook) named.TryAdd(n.Passage.Id, tick);
         }
 
         int hit = 0, direct = 0, galeH = 0, coreH = 0, eyes = 0, gales = 0;
@@ -597,7 +595,6 @@ void WritePassages(string name, AtmosphereTiles tiles, WindRules rules)
                 throw new InvalidDataException($"{name} {city} storm {s.Id}: map or forecast time mismatch");
             double sign = Math.Min(TyphoonApproach.SignHours, (a.Arrival - s.Start) / (double)HourTicks);
             double warn = (a.Arrival - warning) / (double)HourTicks;
-            double first = named.TryGetValue(s.Id, out long seen) ? (a.Arrival - seen) / (double)HourTicks : 0;
             // Birth ticks need not fall on an hour. Check the exact boundaries
             // separately from the UI caches, assuming reads at each bucket start.
             bool Matches(long tick) => TyphoonApproach.Next(source, tick) is { } next &&
@@ -613,9 +610,26 @@ void WritePassages(string name, AtmosphereTiles tiles, WindRules rules)
             if (!TyphoonApproach.Within(source, forecast, 120).Any(x => x.Passage.Id == s.Id && x.Arrival == a.Arrival) ||
                 TyphoonApproach.Within(source, forecast - 1, 120).Any(x => x.Passage.Id == s.Id))
                 throw new InvalidDataException($"{name} {city} storm {s.Id}: ship forecast mismatch");
-            const long poll = HourTicks / 10;
-            long refresh = ((warning + poll - 1) / poll) * poll;
-            double alert = refresh < a.Arrival && Matches(refresh) ? (a.Arrival - refresh) / (double)HourTicks : 0;
+            // Prime each real cache at the last interval before warning. Read it
+            // again before and at eligibility, then at arrival to catch stale text.
+            bool CachedWarning(int interval)
+            {
+                var cache = new TyphoonApproach.Cache(interval);
+                bool Named(long tick)
+                {
+                    cache.Refresh(source, tick);
+                    return cache.Value is { } n && n.Passage.Id == s.Id && n.Arrival == a.Arrival &&
+                        tick >= n.Arrival - 12 * HourTicks;
+                }
+                if (warning > 0 && (Named((warning - 1) / interval * interval) || Named(warning - 1)))
+                    throw new InvalidDataException($"{name} {city} storm {s.Id}: early cached forecast");
+                bool visible = Named(warning);
+                if (Named(a.Arrival))
+                    throw new InvalidDataException($"{name} {city} storm {s.Id}: stale after arrival");
+                return visible;
+            }
+            double alert = CachedWarning((int)HourTicks / 10) ? warn : 0;
+            double first = CachedWarning((int)HourTicks) ? warn : 0;
             if (warn > 0 && alert == 0) stale++;
             if (warn > 0 && first == 0) outlookMisses++;
             warnSum += warn;
@@ -649,7 +663,7 @@ void WritePassages(string name, AtmosphereTiles tiles, WindRules rules)
         total += hit;
         pf.WriteLine($"{city},{F(place.LongitudeDeg, "F2")},{F(place.LatitudeDeg, "F2")},{hit},{direct},{galeH},{coreH},{eyes},{F(warnSum)},{F(signSum)},{gales},{F((double)galeH / gales, "F2")}");
     }
-    Console.WriteLine($"{name}: {total} arrivals, {errors} timing mismatches, {stale} alert and {outlookMisses} outlook windows missed at refresh boundaries");
+    Console.WriteLine($"{name}: {total} arrivals, {errors} timing mismatches, {stale} alert and {outlookMisses} outlook windows missed by caches");
     if (total == 0 || errors > 0 || stale > 0 || outlookMisses > 0) Environment.ExitCode = 1;
 }
 

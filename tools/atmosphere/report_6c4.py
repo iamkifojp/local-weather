@@ -368,9 +368,9 @@ def section_passages():
         sign_m = sum(float(r["sign_lead_h_sum"]) for r in ps) / max(hits, 1)
         print(f"  {a:<12}: hits={hits} direct={direct} gale_passages={gale_p} avg_gale_h={gale_h/max(gale_p,1):.1f} "
               f"core_h={core_h} eyes={eyes} mean_warning_window={warn_m:.2f}h mean_sign_window={sign_m:.2f}h")
-        for key in ("alert_poll_h", "hourly_outlook_h"):
+        for key in (("alert_h", "outlook_h") if "alert_h" in windows[0] else ("alert_poll_h", "hourly_outlook_h")):
             missed = [w for w in windows if float(w["warning_h"]) > 0 and float(w[key]) == 0]
-            print(f"    {key}: missed at refresh boundaries={len(missed)}, gales={sum(w['gale'] == 'True' for w in missed)}")
+            print(f"    {key}: missed={len(missed)}, gales={sum(w['gale'] == 'True' for w in missed)}")
 
 
 def section_sea_trades():

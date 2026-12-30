@@ -3053,3 +3053,9 @@ For the final version. The trial build stays as it is for T3.
 - Fixed local arrival counting in `audit_6c4` and `report_6c4.py`. [Commands and evidence](docs/atmosphere/6c4b-births.md#warning-and-forecast-reassessment--30-december-2026). Release build clean, offline replay exited 1. No game launch or full suite.
 - Exact warning, map and forecast timing passed for 718 arrivals. On current ERA5 tracks, reads at refresh boundaries can miss 2 of 184 alerts and 11 outlook windows, including 4 gale outlooks. The frozen comparison also shows misses.
 - Await owner approval to address cache timing in TyphoonNotice and StormPreview before 6C-5. Runtime unchanged. Existing waivers and deferrals stand.
+
+**6C-4 cache fixes / closed / 30 December 2026 / Codex**
+
+- Owner approved both cache fixes. TyphoonNotice and StormPreview use TyphoonApproach.Cache and refresh when a storm forms. [Commands and results](docs/atmosphere/6c4b-births.md#cache-fix-and-replay--30-december-2026).
+- Runtime and Audit Release builds clean. Offline replay passed 718 arrivals with no timing or cache misses. No game launch or full suite. UI polling frequency unmeasured.
+- Gate clear through 6C-4. No open PRs or recent CI runs. Existing waivers and deferrals stand. Next is 6C-5, unchanged Real Earth first.

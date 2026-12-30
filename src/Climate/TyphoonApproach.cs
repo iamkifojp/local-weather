@@ -70,9 +70,32 @@ internal readonly record struct TyphoonApproach(TyphoonPassage Passage, long Arr
         return found;
     }
 
-    /// <summary>The first storm that has formed but not touched the colony yet, or null when none comes within the signs' reach.</summary>
-    internal static TyphoonApproach? Next(WeatherSource source, long tick)
+    // A storm can form and arrive within one refresh interval. Remember when
+    // to look again without exposing a future storm to either display.
+    internal sealed class Cache(int interval)
     {
+        private WeatherSource? source;
+        private long from, until;
+        internal TyphoonApproach? Value { get; private set; }
+
+        internal bool Refresh(WeatherSource current, long tick)
+        {
+            if (ReferenceEquals(source, current) && tick >= from && tick < until)
+                return false;
+            Value = Next(current, tick, out long formation);
+            source = current;
+            from = tick;
+            until = Math.Min((tick / interval + 1) * interval, formation);
+            return true;
+        }
+    }
+
+    /// <summary>The first storm that has formed but not touched the colony yet, or null when none comes within the signs' reach.</summary>
+    internal static TyphoonApproach? Next(WeatherSource source, long tick) => Next(source, tick, out _);
+
+    private static TyphoonApproach? Next(WeatherSource source, long tick, out long formation)
+    {
+        formation = long.MaxValue;
         const int hour = WeatherSource.TicksPerHour;
         long now = Math.DivRem(tick, hour).Quotient;
         TyphoonPassage? last = null;
@@ -82,7 +105,9 @@ internal readonly record struct TyphoonApproach(TyphoonPassage Passage, long Arr
             if (!m.InTyphoon || m.Passage is not { } passage || passage.Id == last?.Id)
                 continue;
             last = passage;
-            if (passage.Formed <= tick && !Touched(source, passage, now))
+            if (passage.Formed > tick)
+                formation = Math.Min(formation, passage.Formed);
+            else if (!Touched(source, passage, now))
                 return new(passage, h * hour);
         }
         return null;

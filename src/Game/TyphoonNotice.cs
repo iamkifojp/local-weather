@@ -32,8 +32,7 @@ internal static class TyphoonNotice
     // The new weather's storms, as 1.1 passes so that the alerts and the sunset are the same for both.
     private sealed class Watch
     {
-        internal WeatherSource? Source;
-        internal long Checked = long.MinValue;
+        internal TyphoonApproach.Cache Approach = new(Hour / 10);
         internal TyphoonPass? Next;
         internal PlanetTile Tile = PlanetTile.Invalid;
         internal bool Coast;
@@ -51,11 +50,10 @@ internal static class TyphoonNotice
         int now = GenTicks.TicksAbs;
         var watch = Watches.GetOrCreateValue(map);
         if (watch.Tile != map.Tile)
-            (watch.Tile, watch.Coast, watch.Source) = (map.Tile, BesideOcean(map.Tile), null);
-        if (!ReferenceEquals(watch.Source, source) || watch.Checked != now / (Hour / 10))
+            (watch.Tile, watch.Coast, watch.Approach) = (map.Tile, BesideOcean(map.Tile), new TyphoonApproach.Cache(Hour / 10));
+        if (watch.Approach.Refresh(source, now))
         {
-            (watch.Source, watch.Checked) = (source, now / (Hour / 10));
-            watch.Next = TyphoonApproach.Next(source, now) is { } a
+            watch.Next = watch.Approach.Value is { } a
                 ? new TyphoonPass(a.Passage.Id, 0, a.Arrival, a.Strong ? 1f : 0f, a.HasEye(source), a.Passage.Formed) : null;
         }
         if (watch.Next is not { } pass || now >= pass.Arrival)

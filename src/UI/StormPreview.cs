@@ -156,7 +156,8 @@ internal sealed class StormPreview(PlanetTile tile)
         return text = string.Join("\n", lines);
     }
 
-    private (long Hour, bool Blocked)? told;
+    private readonly TyphoonApproach.Cache approach = new(Hour);
+    private bool? toldBlocked;
 
     // From the hours the colony will live through, in words that leave room for surprises. A typhoon is only named once warned of.
     private string LiveOutlook()
@@ -166,8 +167,8 @@ internal sealed class StormPreview(PlanetTile tile)
         if (authority.Reason == AuthorityReason.ExternalWeatherMod) return "";
         long now = GenTicks.TicksAbs;
         bool blocked = authority.Mode != AuthorityMode.Controlled;
-        if (told == (now / Hour, blocked)) return text;
-        told = (now / Hour, blocked);
+        if (!approach.Refresh(source, now) && toldBlocked == blocked) return text;
+        toldBlocked = blocked;
         midnight = FloorDiv(now + offset, Day) * Day - offset;
         if (blocked)
             return text = "LocalWeather_LocalOutlook".Translate() + "\n" + "LocalWeather_StormBlocked".Translate();
@@ -184,7 +185,7 @@ internal sealed class StormPreview(PlanetTile tile)
         var outlook = SiteOutlook.Read(source, now, midnight + 2 * Day, Kind);
         var lines = new List<string>();
         WeatherMoment moment = source.HourAt(now);
-        TyphoonApproach? coming = ScheduledWeather.LiveTyphoons && TyphoonApproach.Next(source, now) is { } near &&
+        TyphoonApproach? coming = ScheduledWeather.LiveTyphoons && approach.Value is { } near &&
             near.Arrival - 12 * Hour <= now ? near : null;
         if (ScheduledWeather.LiveTyphoons && moment.InTyphoon)
             lines.Add((moment.EyeClear > 0 ? "LocalWeather_PassageEye" : moment.LocalMs >= TyphoonApproach.GaleMs ? "LocalWeather_PassageCore" :
