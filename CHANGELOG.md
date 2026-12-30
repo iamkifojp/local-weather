@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · Winter storm warnings now account for the exact end of the first eight days. Map symbols stay through the last affected hour. Release build and `winter-approach` passed.
+
 - 31 December 2026 · [Longer fronts](docs/atmosphere/w3-in-the-game.md#longer-fronts--31-december-2026). A winter storm's warm and cold fronts on the world map now reach as far as their weather, usually about 1,500 and 2,200 km. The storms themselves are unchanged. Release build, one targeted check and one windowed storm passed.
 
 - 31 December 2026 · [Wind streaks](docs/atmosphere/w3-in-the-game.md#wind-streaks--31-december-2026). Small, thin lines now blow across the places where a typhoon or winter storm is doing wind damage. High cirrus before a winter storm shows only in the sky panel, no longer on the colony map. Release build, three targeted checks and one windowed storm passed. Not seen in a real typhoon.

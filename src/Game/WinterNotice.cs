@@ -51,7 +51,7 @@ internal static class WinterNotice
     {
         float? same = tile.Tile.PrimaryBiome.constantOutdoorTemperature;
         // A new colony's heavy snow is softened, so it is not told of a blizzard it will not get.
-        float settled = Current.ProgramState == ProgramState.Playing ? GenDate.DaysPassedSinceSettle - GenTicks.TicksAbs / (float)Day : float.PositiveInfinity;
+        long settled = Current.ProgramState == ProgramState.Playing ? (long)GenTicks.TicksAbs - Find.TickManager.TicksSinceSettle : -8L * Day;
         HourKind worst = HourKind.Dry;
         for (long tick = storm.Arrival; tick <= storm.Passage.LastHour * Hour && source.Covers(tick); tick += Hour)
         {
@@ -59,7 +59,7 @@ internal static class WinterNotice
             if (m.Winter?.Id != storm.Passage.Id)
                 continue;
             float celsius = same ?? GenTemperature.GetTemperatureFromSeasonAtTile((int)tick, tile) + m.AnomalyC;
-            HourKind kind = SiteClimate.Kind(m, source.Place, celsius, early: settled + tick / (float)Day < 8f, sand: false);
+            HourKind kind = SiteClimate.Kind(m, source.Place, celsius, early: tick < settled + 8L * Day, sand: false);
             if (kind > worst)
                 worst = kind;
         }

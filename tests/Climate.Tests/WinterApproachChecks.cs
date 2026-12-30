@@ -69,7 +69,7 @@ internal static class WinterApproachChecks
             Require(WinterApproach.Visits(source, arrival - 12 * Hour - 1).Count == 0, "On the map before the warning");
             var visit = WinterApproach.Visits(source, arrival - 12 * Hour).Single();
             long lost = visit.LostAt(place);
-            Require(visit.Last == end * (long)Hour && lost > visit.Last && lost <= visit.Passage.Track.End, "Lost at the wrong time");
+            Require(visit.Last == end * (long)Hour && lost >= visit.Last + Hour && lost <= visit.Passage.Track.End, "Lost at the wrong time");
             Require(visit.Passage.Track.SizeAt(arrival).RadiusDeg is > 8 and < 22, "Wrong size");
         }
 

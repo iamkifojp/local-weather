@@ -3278,3 +3278,9 @@ For the final version. The trial build stays as it is for T3.
 - **After the owner's look.** Cirrus only in the sky panel, and [small wind streaks](docs/atmosphere/w3-in-the-game.md#wind-streaks--31-december-2026) where typhoons and winter storms do damage (`WindStreaks`). One windowed storm and three targeted checks passed.
 - **Fronts on the map lengthened** at the owner's request, [drawing only](docs/atmosphere/w3-in-the-game.md#longer-fronts--31-december-2026). `winter-approach` and one windowed storm passed.
 - **Next: W4, Antigravity.** Review this diff, then recheck `WhiteoutMs`, `HeavySnowMm` and the held-back snow, windy and calm filters. W2's whiteout baseline had winter cyclones off. One New York storm has 20–29 mm/h for four hours near −4 °C. Also look at the sky panel before a real storm and at a full blizzard, which W3 did not see. Tick cost is for 6D. Local `main`, unpushed.
+
+### W3 review fixes · 31 December 2026 · Codex
+
+- Owner approved both fixes. WinterNotice uses settlement ticks for the eight-day cutoff. WinterApproach keeps the map symbol through the last affected hour.
+- .NET 10 `build src/LocalWeather.csproj -c Release --no-restore` clean. `run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -- winter-approach` passed with the stronger final-hour assertion, 41 storms. Day-eight warning reviewed in code only.
+- Earlier stages clear, no open PRs. W1/W2 accepted misses and existing deferrals stand. Next W4, visual check first.

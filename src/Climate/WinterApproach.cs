@@ -32,7 +32,7 @@ internal readonly record struct WinterApproach(WinterPassage Passage, long Arriv
         {
             WinterTrack track = Passage.Track;
             double range = track.CentreAt(Warning).Dot(place);
-            for (long t = Last; t < track.End; t += Hour / 2)
+            for (long t = Last + Hour; t < track.End; t += Hour / 2)
                 if (track.CentreAt(t).Dot(place) < range)
                     return t;
             return Math.Max(track.End, Last + Hour);
