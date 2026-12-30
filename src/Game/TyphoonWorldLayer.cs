@@ -135,6 +135,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         shown.Clear();
         foreach (var (id, until) in VisibleStorms()) shown.Add(id, until);
         if (!drawn.Ship && shown.Count == 0) yield break;
+        var charts = new List<WinterChart>();
         foreach (var (storm, remaining) in Storms(now, drawn.Ship))
         {
             long until = now + (long)MostAhead * GenDate.TicksPerHour;
@@ -150,7 +151,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             if (!storm.At(Math.Min(now, storm.End - 1), out Vector3 centre, out float strength, out Vector3 middle, out float radius)) continue;
             if (storm.Winter is { } winter)
             {
-                Chart(winter.ChartAt(Math.Min(now, storm.End - 1)));
+                charts.Add(winter.ChartAt(Math.Min(now, storm.End - 1)));
                 continue;
             }
             radius *= remaining;
@@ -164,6 +165,13 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             Forecast(storm, new Disc(centre, dot), new Disc(middle, radius), now, until);
             Band(centre, dot, dot + .075f, shadow);
             Band(centre, 0, dot, marker);
+        }
+        // Deepest first. The lines of the others stop before they reach it.
+        charts.Sort(static (a, b) => b.Hpa.CompareTo(a.Hpa));
+        for (int i = 0; i < charts.Count; i++)
+        {
+            for (int j = 0; j < i; j++) charts[i] = charts[i].Beside(charts[j]);
+            Chart(charts[i]);
         }
         FinalizeMesh(MeshParts.All);
     }

@@ -14,7 +14,7 @@
 
 Signs need the right clouds, so many storms come without any. The Storm events setting turns off warnings, map and damage together. The first eight days soften heavy snow as before, and the advice follows that.
 
-**Map.** A simple weather map instead of a typhoon's circle and track (owner): a red L, larger for deeper storms, then a purple, a red and a blue front with the usual bumps and triangles. No pressure lines. The fronts lie along the lines that bring the colony its weather, drawn a little shorter.
+**Map.** A simple weather map instead of a typhoon's circle and track (owner): a red L, larger for deeper storms, then a purple, a red and a blue front with the usual bumps and triangles. No pressure lines. The fronts lie along the lines that bring the colony its weather, and [end where that weather ends](#longer-fronts--31-december-2026).
 
 ## Distance between storms
 
@@ -66,3 +66,17 @@ The owner found the cirrus streaks on the colony map distracting, so they moved 
 - **Unchanged.** Damage, its limits and its pattern. Nothing is saved.
 - **Checks.** One windowed winter storm passed with set winds: none at 20 m/s, up to 9 at once at 35 m/s, up to 24 at 55 m/s, none at 55 m/s with damage off. Lines follow west and south-west winds. `wind-damage`, `winter-approach` and `sky-readout` passed.
 - **Not checked.** A real typhoon, night, heavy rain, fast game speeds, and frame cost.
+
+## Longer fronts · 31 December 2026
+
+The owner found the fronts short for a storm this big. The storms were the right size, with low pressure reaching 2,200 to 2,850 km from the centre, but the lines stopped before the fronts' own weather did. They now run to its end.
+
+| Middle storm of 30 years, Earth | Length |
+|---|---:|
+| Cold front | 2,170 km |
+| Warm front | 1,510 km |
+| Joined front | 510 km |
+
+- **Two storms at once.** At this length the lines would come within 170 km of each other on 0.4% of storm maps on Earth and 0.7% on `11-dev`. Keeping storms 2,440 km apart would still leave 0.4% on `11-dev` and cost more storms, so the 2,000 km rule stays. Instead the shallower storm's lines stop 2.5° (280 km) short of the deeper one's.
+- **Drawing only.** Storms, weather, warnings and scores are unchanged.
+- **Checks.** `winter-approach` now covers the lengths and the gap. One windowed winter storm passed. Two storms side by side were checked offline only, not seen on the map.

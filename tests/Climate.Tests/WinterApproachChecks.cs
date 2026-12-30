@@ -87,6 +87,12 @@ internal static class WinterApproachChecks
         WinterChart chart = new WinterTrack(Low(300, -45)).ChartAt(350L * Hour);
         Require(chart.Joined[^1] == chart.Warm[0] && chart.Warm[0] == chart.Cold[0] && chart.Joined[0] == chart.Centre, "The fronts do not meet");
         Require(chart.Warm[^1].Dot(chart.Ahead) > .15 && chart.Cold[^1].Dot(chart.Ahead) < -.05 && chart.Cold[^1].Latitude < 35, "The fronts lie the wrong way");
+        // As long as the front's own weather, and cut short beside a deeper storm.
+        static double Degrees(Direction a, Direction b) => Math.Acos(Math.Clamp(a.Dot(b), -1, 1)) * 180 / Math.PI;
+        Require(Degrees(chart.Centre, chart.Cold[^1]) is > 20.5 and < 21.3 && Degrees(chart.Centre, chart.Warm[^1]) is > 15.5 and < 16.2, "The fronts are too short or too long");
+        WinterChart behind = new WinterTrack(Low(300, -66, cell: 4, deep: 20)).ChartAt(350L * Hour), cut = behind.Beside(chart);
+        Require(cut.Warm.Length < behind.Warm.Length && new[] { cut.Joined, cut.Warm, cut.Cold }.SelectMany(l => l).All(p =>
+            new[] { chart.Joined, chart.Warm, chart.Cold }.SelectMany(l => l).All(q => Degrees(p, q) >= WinterChart.Clear)), $"Lines of two storms touch, or none was cut: {behind.Warm.Length} to {cut.Warm.Length}, nearest before {behind.Warm.Min(p => chart.Cold.Min(q => Degrees(p, q))):F2}");
         // Two storms never come within 2,000 km, also across New Year, and the years may be asked for in any order.
         var winds = new AtmosphereWinds(AtmosphereGrid.Build(PlanetCloudChecks.Tiles()));
         AtmosphereSystems one = new(winds, 77), other = new(winds, 77), free = new(winds, 77, WindRules.Current with { Winter = 0 });

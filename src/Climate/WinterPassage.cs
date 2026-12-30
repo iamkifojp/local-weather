@@ -9,7 +9,24 @@ namespace PlanetsmithLocalWeather;
 /// <param name="Joined">From the centre to where the two fronts meet, once the cold front has caught up with the warm one there.</param>
 /// <param name="Warm">The leading, warm front.</param>
 /// <param name="Cold">The cold front behind it.</param>
-internal sealed record WinterChart(Direction Centre, double Hpa, Direction[] Joined, Direction[] Warm, Direction[] Cold, Direction Ahead);
+internal sealed record WinterChart(Direction Centre, double Hpa, Direction[] Joined, Direction[] Warm, Direction[] Cold, Direction Ahead)
+{
+    /// <summary>The least distance in degrees between the lines of two storms, with room for the marks on them.</summary>
+    internal const double Clear = 2.5;
+
+    /// <summary>The same map with its fronts ending before they reach those of a deeper storm.</summary>
+    internal WinterChart Beside(WinterChart deeper)
+    {
+        double near = Math.Cos(Clear * Math.PI / 180);
+        Direction[] theirs = [deeper.Centre, .. deeper.Joined, .. deeper.Warm, .. deeper.Cold];
+        Direction[] Cut(Direction[] line)
+        {
+            int end = Array.FindIndex(line, p => Array.Exists(theirs, q => p.Dot(q) > near));
+            return end < 0 ? line : end < 2 ? [] : line[..end];
+        }
+        return this with { Joined = Cut(Joined), Warm = Cut(Warm), Cold = Cut(Cold) };
+    }
+}
 
 /// <summary>One winter storm across the planet: a travelling low, while it is deep enough to matter.</summary>
 internal sealed class WinterTrack(MovingSystem system)
@@ -58,7 +75,8 @@ internal sealed class WinterTrack(MovingSystem system)
         SystemHour hour = system.Hours[t < .5 ? k : k + 1];
         Direction centre = CentreAt(tick);
         double wide = system.Winter!.RadiusDeg;
-        // Degrees ahead and equatorward of the centre. The outer ends lie on the lines that WinterAt measures from.
+        // Degrees ahead and equatorward of the centre. The outer ends lie on the lines that WinterAt measures from, where the
+        // front's own weather ends.
         static (double X, double Y) At(double degrees, double far) =>
             (far * Math.Cos(degrees * Math.PI / 180), far * Math.Sin(degrees * Math.PI / 180));
         var meet = At(72, .2 * wide);
@@ -77,7 +95,7 @@ internal sealed class WinterTrack(MovingSystem system)
         }
         double hpa = SizeAt(tick).Hpa;
         return !hour.HasFronts ? new(centre, hpa, [], [], [], hour.Ahead)
-            : new(centre, hpa, Curve((0, 0), meet, -.015, .01), Curve(meet, At(30, .55 * wide), 0, .05), Curve(meet, At(125, .66 * wide), .05, .03), hour.Ahead);
+            : new(centre, hpa, Curve((0, 0), meet, -.015, .01), Curve(meet, At(30, .72 * wide), 0, .07), Curve(meet, At(125, .95 * wide), .08, .05), hour.Ahead);
     }
 
     private (int Hour, double Share) Between(long tick)
