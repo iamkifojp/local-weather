@@ -357,8 +357,8 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_PlanetUntouched>Your planet works well as it is. Local Weather uses its values without any adjustment.</LocalWeather_PlanetUntouched>
   <LocalWeather_PlanetChanged>Your planet is unusual, so Local Weather adjusted some of its calculations to keep the weather believable. Your map, temperatures, everyday wind and yearly rain are not changed.</LocalWeather_PlanetChanged>
   <LocalWeather_PlanetHot>The tropical sea is very hot ({0}). Typhoons are calculated as if it were {1}.</LocalWeather_PlanetHot>
-  <LocalWeather_PlanetEven>The tropical sea cools by only {0} away from the equator, which can push typhoons across it. They are calculated with {1} instead.</LocalWeather_PlanetEven>
-  <LocalWeather_PlanetSeasons>The tropical sea changes by {0} between summer and winter, which can push typhoons across the equator. They are calculated with {1} instead.</LocalWeather_PlanetSeasons>
+  <LocalWeather_PlanetEven>The tropical sea cools by only {0} away from the equator, which would steer typhoons too close to it. Typhoons lose their spin near the equator and cannot cross it, so they are calculated with {1} instead.</LocalWeather_PlanetEven>
+  <LocalWeather_PlanetSeasons>The tropical sea changes by {0} between summer and winter, which would steer typhoons too close to the equator. They lose their spin there and cannot cross it, so they are calculated with {1} instead.</LocalWeather_PlanetSeasons>
   <LocalWeather_PlanetNoSea>There is too little tropical sea to compare with other planets. Expect few typhoons or none.</LocalWeather_PlanetNoSea>
   <LocalWeather_PlanetStorms>This planet would have about {0} typhoons a year. Some are left out, evenly through the year, to leave about {1}.</LocalWeather_PlanetStorms>
   <LocalWeather_PlanetCold>This planet is so cold that some places would get almost no rain or snow. It now falls on more days. The cold and the yearly amount stay the same.</LocalWeather_PlanetCold>
