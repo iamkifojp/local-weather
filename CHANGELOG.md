@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · Confirmed that the Sky HUD drops its typhoon icon after the storm passes. The earlier [5E picture](docs/atmosphere/5e-coherence.md#results--30-december-2026) was taken during the fade. Release build clean, windowed `coherence-5e.feature` passed 1/1. Test code only.
+
 - 30 December 2026 · [5E gameplay and visual review](docs/atmosphere/5e-coherence.md#results--30-december-2026) verified a mid-typhoon reload, pinned forecasts, world clouds for two colonies and an orbital crew, and the supercell funnel through weaker wind and clearing. Matched saves showed no repeat of the apparent tick slowdown. Release build clean, combined windowed check and focused fade capture each passed 1/1. No gameplay changes.
 
 - 30 December 2026 · Restoring cloud sight while paused now brings back the colony circle. Hourly cloud transitions use the current zoom opacity. Release build clean, windowed `world-clouds.feature` passed 1/1 with the paused visibility check. The fade in motion remains for 5E.

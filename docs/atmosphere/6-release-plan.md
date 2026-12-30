@@ -1,113 +1,189 @@
 # Phase 6 · Compatibility and release
 
-**Proposed 30 December 2026 by Claude Code, awaiting owner approval.** Planning only. No Phase 6 code or game runs. Each stage still needs its own short plan and phase check before work begins.
+**Direction approved by the owner on 30 December 2026.** 6A and 6B-1 are settled apart from the settings layout. The detailed 6C steps, cities and cold cyclone timing below turn the owner's direction into a plan and await approval. Each stage still needs its own phase check before work begins. No 6A work has begun.
 
 At the end of this phase, a 1.1 player can update without losing anything, turn on the new weather knowing what it does, and get sensible weather on any Planetsmith planet, in English, Japanese and Simplified Chinese.
 
+## Owner decisions · 30 December 2026
+
+1. **Each save remembers whether it uses 1.1 or 1.2 weather**, and the player can see clearly which one.
+2. **Recent typhoon rain is saved too**, because it decides floods.
+3. **Redo the wind model against ERA5.** Take the planet from the Real Earth mod, replace its climate with ERA5, and calibrate with cities spread over every continent.
+4. **Then the value checker,** first for the Real Earth mod's own values, then for default Planetsmith worlds. Stop there. Vanilla planets wait for the standalone release.
+5. **Work left waiting for the wind model comes back in** once it is settled.
+6. **Evaluate cold (extratropical) cyclones** for this release before translation and Workshop work.
+7. **Organise the settings** more logically and make them look better.
+
 ## Entry gate
 
-Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against the code, raw timings, logs and pictures. No mod defect found. The Release build is clean, both 5E runs passed 1/1, and neither log shows the new weather stopping or falling back to 1.1. No pull requests or remote check runs exist. `main` is 408 commits ahead of `origin/main` at `f16d9dc`.
+Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against the code, raw timings, logs and pictures. No mod defect found and no fallback to 1.1. No pull requests or remote check runs exist.
 
-**Needs the owner's word**
-
-1. **The Sky HUD clearing after a typhoon has not been seen.** `clearing.png` still shows the typhoon icon and north wind. The test jumped through the last hours without drawing, then took the picture on the first frame of the HUD's 0.8 s fade. It is the same picture timing fault that 5E corrected for the tornado, and the results do not mention it. The fault is in the test. `funnel-ended.png` shows the same box dropping a tornado warning correctly. Recommended: fix the test's timing and rerun the one 5E scenario in a window before 6A. The alternative is to record it as deferred and take the picture during 6A's windowed run.
-2. **The 5C-5 pictures are still marked "awaiting owner review".** Gate E closed Phase 5 but does not mention them. Recommended: confirm that Gate E covers them.
+**Closed · the Sky HUD clears after a typhoon.** The first `clearing.png` was taken on the opening frame of the HUD's fade. The [test](../../tests/Pickle.Steps/Coherence5ESteps.cs) now waits for it. Release build clean, windowed `coherence-5e.feature` passed 1/1 (`pickle-25um9edg`, 70.4 s, exit 0). The new picture shows calm wind, scattered cloud and the temperature icon, with no typhoon (`.local/atmosphere/5e/20261230-113841/clearing.png`). Test code only.
 
 **Status only**
 
-- **Tick cost is inconclusive.** The new weather's median was 0.05 ms in one 5E run and 0.18 ms in the next. 1.1 stayed at 0.20–0.21 ms. Something outside the comparison matters more than the model, and 1.1 always ran first. The window was one calm game hour. The owner accepted these limits. 6D takes this up.
-- The hourly cloud fade was judged from stills, and motion has not been filmed. The storm pictures say "Cloudy" in the rain because the test jumped into the middle of a weather change. That label only replaces "Clear".
-- 5E also reorganised the 5D test steps in `Forecast5D5Steps.cs`. They build, but `forecast-5d5.feature` was not run again.
-- The summary at the top of the implementation plan still ends at Gate D.
-- Approved deferrals stand: 4E comfort review, HUD mouse checks, cold cyclones, storm birthplaces and Japan's autumn. Memory (up to 112.6 MiB) and the single 674 ms tick stay on watch.
+- The 5C-5 pictures are still marked "awaiting owner review". The owner has not commented on them.
+- **Tick cost.** Three 5E runs gave 1.1 a median of 0.19–0.21 ms and the new weather 0.05, 0.18 and 0.05 ms. The new weather was never slower, but its own figure changes between runs for an unknown reason, and 1.1 always ran first. 6D takes this up.
+- The hourly cloud fade was judged from stills. `forecast-5d5.feature` was not rerun after 5E reorganised its steps.
+- Approved deferrals stand: 4E comfort review and HUD mouse checks. Memory (up to 112.6 MiB) and the single 674 ms tick stay on watch.
 
 ## Order of work
 
-Two changes from the roadmap. Harness turns are the same.
-
-- **Split 6B.** The settings and upgrade screen come early. Translation waits until 6C has settled the English, because the owner translates last.
-- **Move the typhoon path, frequency and strength settings after the checker.** They act on 6C's results.
-
 | Stage | Turn | Work | Done when |
 |---|---|---|---|
-| 6A | Codex | Saves, fallback, flood history, API | A 1.1 colony updates unchanged, and a save keeps its weather after a reload |
-| 6B-1 | Claude Code | Settings layout and upgrade notice, in English | A 1.1 player can tell what the new weather is and what turning it on changes |
-| 6C | Antigravity | Wind review, recalibration, value checker, site filters | Default Planetsmith worlds give believable weather, and calm and volatile places both remain |
-| 6B-2 | Claude Code | Storm settings and preview, checker note, Japanese and Chinese | No missing text, and the layout fits in all three languages |
-| 6D | Codex | Performance and compatibility | Costs are measured under fair conditions, and the supported mod list is current |
-| 6E | Claude Code | Workshop text and art | The owner approves the raw clips, then the finished media |
+| 6A | Codex | Saves, flood history, fallback, API | A 1.1 colony updates unchanged, and every save keeps its own weather |
+| 6B-1 | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
+| 6C-1 | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
+| 6C-2 | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
+| 6C-3 | Claude Code | Recalibrate the wind, with cold cyclones if chosen | **Stop.** The owner accepts the new freeze |
+| 6C-4 | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
+| 6C-5 | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
+| 6C-6 | Claude Code | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
+| 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
+| 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
+| 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
 | 6F | Antigravity | Final visual review | The owner accepts the look in ordinary play |
 | 6G | Codex | Package and handoff | The staged package loads by itself. **Gate F:** the owner approves and uploads |
 
-On 28 December the owner kept one choice for when all stages are done: refine the wind model or add cold cyclones. Making it right after 6C is proposed here, so that nothing is translated twice.
+Turns are defaults and can swap on quota limits.
 
 ## 6A · Codex · Saves, fallback and API
 
-### Three decisions before code
+1. **Which weather a save uses.** Save the model version with the game. Saves without one stay on 1.1. New games follow the setting. Show "This colony uses 1.2 weather" at the top of the settings, separate from the choice for new games. Switching an existing colony asks first and says what will change.
+2. **Typhoon rain.** Save each active typhoon's last six hours of rain and whether its flood chance is used. Drop both when the storm leaves.
+3. **Fallback.** If the new weather cannot run, show the player one short message. Today only the log says so.
+4. **API.** Keep version 1.
+   - **Added since 1.1.0:** one item, `CloudSightKm`. It sets how far a colony sees clouds on the world map. Nothing was removed.
+   - **Wrong today:** with the new weather on, `TryGetWind` still reports the 1.1 regional factor and `TryGetModifiers` the 1.1 rain and fog factors, although neither drives the weather. Return neutral values. Check the daily temperature flag too.
+   - **Add** one flag that says the new weather is running. Older mods keep working, so version 2 is unnecessary.
+5. **Documents.** The mod has promised that it saves nothing. Rewrite [save safety](../COMPATIBILITY.md#save-safety--lifecycle) and test removal again.
 
-**1. Should each save remember which weather it uses?**
+The record holds the choice and the recent rain, never the weather itself. A later change to the calculation will still change the weather in old 1.2 saves.
 
-Today one checkbox covers every save. A player who turns on 1.2 for a new colony also changes the old 1.1 colony the next time it loads. Local Weather currently promises that it saves nothing.
-
-| Choice | Result |
-|---|---|
-| **A. Remember it in each save (recommended)** | Old colonies stay on 1.1 until the player switches them. New games use the checkbox. The mod now saves one small record, so removing it must be tested again and the save safety page rewritten |
-| **B. Keep one checkbox** | Nothing is saved. Changing it affects every colony, and the option must say so |
-
-The record would hold the model version only, never the weather itself. It cannot preserve old weather if a later update changes the calculation. It only lets us tell the player.
-
-**2. How should flood history survive a reload?**
-
-After a reload the mod rebuilds the past few hours of typhoon rain from its own forecast. It cannot know that a drought or another event stopped the rain, so one flood can be gained or lost.
-
-- With **A**, also save the recent rain and whether that typhoon has used its flood chance. Drop both when the storm leaves. This fixes the problem.
-- With **B**, accept the limit and document it.
-
-**3. Does the API stay at version 1?**
-
-The [4C plan](4c-storyteller-authority.md) expected version 2 here. The changes in step 4 are corrections and one addition, so version 1 is recommended. First check whether any published mod uses the API.
-
-### Steps
-
-1. **Save record**, if A is chosen. Cover new games, untagged saves, switching a colony, two saves with different models, and a missing or unreadable record.
-2. **Flood history**, following decision 2.
-3. **Fallback.** If the new weather cannot run, the game returns to 1.1 and only the log says so. Show the player one short message as well.
-4. **API answers.** With the new weather on, `TryGetWind` still reports the 1.1 regional factor and `TryGetModifiers` the 1.1 rain and fog factors, although neither drives the weather. Return neutral values and add a flag for the new weather. Check the daily temperature flag too. Leave new forecast or live wind queries for a mod that needs them.
-
-**Checks.** Release build and one offline check of the saved record. One windowed scenario: load a 1.1 save, switch it, reload in a typhoon after suppressed rain, let the storm pass, then load without the mod. Existing API consumer test. No full suite.
+**Checks.** Release build, one offline check of the record and the existing API consumer test. One windowed scenario covers an untouched 1.1 save, a switched save, two saves with different weather, a reload in a typhoon after suppressed rain, and loading without the mod. No full suite.
 
 ## 6B-1 · Claude Code · Settings and upgrade
 
-- Show only the options that affect the chosen weather. Today 1.1's rain, fog, temperature, wind and storm switches sit together with the new ones.
-- Tell existing players once that the new weather exists, without turning it on.
-- **Owner decision:** whether new players start with 1.2 on, and when the label drops "in testing". The current decision is off by default.
+Today 1.1's rain, fog, wind and storm switches sit in one long list with the new ones. Proposed groups:
+
+| Group | Holds |
+|---|---|
+| **Weather** | What this colony uses, the choice for new games, and presets where they apply |
+| **Storms** | Storms, typhoons, wind damage, tornadoes, floods and storm looks |
+| **Wind and temperature** | Turbines, regional wind, daily temperatures, heat waves and wild animals |
+| **Display** | Weather tab, Sky HUD and its size, cloud shadows and notices |
+| **Advanced** | Strength sliders, protections and diagnostics |
+
+Show only what affects the chosen weather. Send the owner a mockup before building it. Tell existing players once that 1.2 exists, without turning it on.
+
+**Owner decision at release:** whether new games start on 1.2, and when "in testing" goes.
 
 **Checks.** Build, XML syntax and one look at the settings window.
 
-## 6C · Antigravity · Calibration
+## 6C · Wind model and calibration
 
-Follow the [existing 6C order](../../IMPLEMENTATION_PLAN.md#planet-calibration-last). It is the largest stage, so split it and stop for the owner at each point below. Judge mountain and hill edges first.
+### What we already know
 
-1. **Wind review.** Report the Phase 1 audit and hourly speed comparison before changing any frozen rule. **Stop.**
-2. **Wind-dependent rules, provisional until step 5.** Turbine curves, heavy snow, whiteouts and tornado rates. The worst tornado site has 0.88 a year against 0.45 in 1.1, and 3% are the strongest kind against 14%.
-3. **Default Planetsmith planet.** Test the finished model without tuning, then set the birth rate and yearly cap. **Stop.**
-4. **Value checker.** Register ranges and sources first, then build it behind the neutral input. Eased values must leave no visible edge.
-5. **Several Planetsmith worlds.** No equator crossings or runaway speeds, and typhoon paths that differ. Repeat the step 2 comparisons after any checker change, then fix those values.
-6. **Site filters.** Find a cheap way to answer for the whole planet, since ten years for every land tile takes about 100 minutes. Compare a sample with the Weather tab. **Stop.**
+- **The owner's suspicion about the data is right.** The Real Earth mod's seasons are too strong, because its land figures run from winter nights to summer afternoons. Its sea temperature is a simple formula. Its tropical sea is 22.7 °C against 27.1 °C in reality, and it has no warm pool in the west Pacific.
+- **Its monsoon result was partly luck.** Some versions reversed the Arabian Sea wind only because the mod's land was too hot. With ERA5 land temperatures they failed.
+- **Changing the temperatures alone will not fix wind speed.** We have tried it on the finished model. Across five cities ERA5 averages 3.88 m/s. We give 2.48 with the mod's temperatures and 2.47 with ERA5's.
+- **The steady wind is not too weak.** At 24 cities the seasonal average, with directions cancelling out, is already a little stronger than ERA5's. What is missing is day-to-day change. The passing lows are a likely cause, at most 4 m/s of added wind, but this is untested.
 
-**Checks.** Offline calculations on saved data where possible. One read-only game probe per task under the repository rules.
+So the rules must be chosen again with the better climate, and the changing part of the wind needs as much attention as the steady part.
+
+### 6C-1 · Earth with ERA5 climate
+
+- Keep the mod's coastlines, elevation and tiles. Replace air and sea temperature, seasons and rainfall with ERA5. Seasonal averages must match what Planetsmith means by winter and summer, without the daily swing.
+- Prepare ten years of hourly ERA5 wind for the cities below. Three of the check cities and two of the calibration cities are already saved. The other 13 need a small download each. The finer climate fields also need one. List sources and sizes and get the owner's approval first.
+
+**Cities used for calibration**
+
+| Place | Why |
+|---|---|
+| Numazu, Japan | Owner's reference. Monsoon coast beside mountains, with rain records already here |
+| Mumbai, India | Summer monsoon and its reversal |
+| Ulaanbaatar, Mongolia | Far inland. Beijing is only about 150 km from the sea |
+| Sydney, Australia | East coast, southern mid-latitudes |
+| Cape Town, South Africa | Strong coastal wind and cold current. Our largest known shortfall, 3.0 against 5.3 m/s |
+| Buenos Aires, Argentina | Open plains and the South Atlantic |
+| Seattle, USA | West coast with ocean westerlies |
+| Miami, USA | Gulf Stream and trade winds |
+| Hamburg, Germany | Flat land near the North Sea. Italy's mountains would confuse the result |
+| Tromsø, Norway | Inside the Arctic Circle |
+| Casey Station, Antarctica | Edge of the ice sheet |
+
+**Cities kept only for checking:** London, New York, Beijing, Anchorage, Darwin, Singapore and Antofagasta on Chile's dry west coast. No number is chosen from them.
+
+**Why cities are not enough.** Eleven points cannot shape winds for a whole planet, and a model tuned to them could be wrong everywhere between. Choose the broad wind pattern on the global ERA5 map, by season. Use the cities for what the map cannot show: hourly speed, strong spells, calm spells and direction. Report mountain and hill edges first, using the saved finer ERA5 sample, because most colonies sit there.
+
+### 6C-2 · Diagnosis and cold cyclone study
+
+1. Run the finished model unchanged on the new Earth. Separate steady wind, passing lows, surface drag, terrain and breezes.
+2. Say which Phase 1 choices depended on the mod's climate. Choose only those again.
+3. Register the target for each measure before tuning. An exact match with ERA5 is not possible in a model this simple. Propose what counts as close enough for speed, strong wind, calm share and direction.
+4. Complete the [cold cyclone study](#cold-cyclones).
+
+**Stop** with a recommendation.
+
+### 6C-3 · Recalibration
+
+Change the smallest set of rules that explains the errors. No multiplier for a single city or region. Score the check cities once. Keep the present freeze as the comparison, and update the game code to match the offline model.
+
+### 6C-4 · What was waiting for the wind
+
+- **Typhoons.** Their steering reads these winds, so the 3C-6 freeze must be scored again. Then return to Japan's weak autumn, too few storms in the north Pacific, too many in the north Indian Ocean, and storm birthplaces.
+- **Warnings and forecasts,** if tracks change.
+- **Sea and trades.** Our ocean layer cools the tropics by about 1.4 °C, which was corrected for typhoons only. The trade winds over wide oceans are also waiting.
+- **Rain and the monsoon.** Yearly totals and wet and dry seasons must hold.
+- **Turbines, heavy snow, whiteouts and tornadoes.** Report the effect only. Final values wait for 6C-6.
+
+### 6C-5 · Value checker
+
+1. **Real Earth mod, unchanged.** Pass its own values through the checker. The winds should stay close to the result with ERA5 climate. This shows whether the checker can repair poor input.
+2. **Default Planetsmith worlds.** Use the same settings on several worlds. No equator crossings or runaway speeds, typhoon paths that differ, and both calm and volatile places. Set the birth rate and yearly cap here.
+3. Report how many values each world has eased. If ordinary worlds are eased often, the range is too narrow. Eased values must leave no visible edge.
+
+One set of settings may not suit both. If so, stop and show the owner the trade-off. Never tune Earth again to rescue Planetsmith.
+
+### 6C-6 · Final values and site filters
+
+Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site filters need a cheaper method, since ten years for every land tile takes about 100 minutes. Compare a sample with the Weather tab.
+
+**Checks for all of 6C.** Offline work on saved data where possible. One read-only game probe per task under the repository rules.
+
+<a id="cold-cyclones"></a>
+## Cold cyclones · evaluation
+
+**Yearly rain is not short today.** We set aside only the typhoon rain our own storms bring. Over twenty years all 24 cities average within 5% of normal. The 8–15% gaps in Sapporo, Numazu, Halifax and New York came from a version we did not adopt, which set aside the *real* typhoon share.
+
+**What is missing is strength.** Outside the tropics, winter rain already comes from passing lows and fronts. Those lows are only 9–18 hPa deep and add at most about 4 m/s. There are no real winter storms. If we add them, their rain must come from the rain those lows already bring. Otherwise it counts twice.
+
+| Part | State |
+|---|---|
+| Moving lows and fronts | Exist |
+| Typhoons changing into mid-latitude storms | Exist |
+| Sky HUD icon for a deep low | Drawn, unused |
+| Letting some lows deepen, travel and fade | New |
+| Their wind, rain and snow at a colony | New, can reuse typhoon code |
+| Moving rain over from ordinary lows | New |
+| World map, warnings, damage and Weather tab | Extend what typhoons use |
+| Fronts and squalls postponed from 5C-1 | Return with this work |
+
+**First estimate: medium to large, about four stages.** Model, game code, presentation, then one windowed check. Smaller than typhoons were, because the lows already exist. The study in 6C-2 must confirm this with ERA5 pressure records at Hamburg, Halifax, Sapporo, Seattle and New York: how often deep lows pass, how deep they get and how much wind they bring.
+
+**Recommended timing: decide at the end of 6C-2 and build within 6C-3.** Deeper lows may supply part of the missing wind. Adding them after the calibration would mean calibrating twice. If the study shows too much work, release without them and note the gap.
 
 ## 6B-2 · Claude Code · Storm settings and translation
 
 - Typhoon paths, westward push, frequency, storm strength and wind strength, with a year of tracks on the world map. Changes affect future storms only.
 - One plain line when the checker has adjusted a planet.
-- Japanese and Simplified Chinese. 184 of 533 text keys are missing in each today. "Cloudy" is written directly in [the code](../../src/Patches/AtmospherePatches.cs), so it needs a key first. The old tornado tooltips still say squall lines. Use the game's own terms. The owner reviews the Chinese.
+- Japanese and Simplified Chinese. 184 of 533 text keys are missing in each today, and later stages will add more. "Cloudy" is written directly in [the code](../../src/Patches/AtmospherePatches.cs), so it needs a key first. The old tornado tooltips still say squall lines. Use the game's own terms. The owner reviews the Chinese.
 
 **Checks.** Compare keys across languages, XML syntax, and one windowed look at the Weather tab, HUD and settings in each language.
 
 ## 6D · Codex · Performance and compatibility
 
-- **Tick cost.** Alternate which model runs first and repeat each. Cover a calm hour, a typhoon hour and late in the year, when the next year is prepared. Report the hidden 0.05 and 0.2 ms split and any repeat of the 674 ms tick.
+- **Tick cost.** Alternate which model runs first and repeat each. Cover a calm hour, a typhoon hour and late in the year, when the next year is prepared. Explain the 0.05 and 0.18 ms results and report any repeat of the 674 ms tick.
 - **Memory and loading.** One and three colonies, and the open world map with clouds.
 - **Mods.** Supported visual mods, both filter mods, Location Matters and another mod that controls weather. Update the [compatibility page](../COMPATIBILITY.md).
 - **Real gravship flight.** 5E placed the ship directly in orbit.
@@ -122,10 +198,15 @@ Agree the exact list with the owner first. The full suite runs only if the owner
 
 ## Not in this release
 
-Standalone planets, the day–night temperature cycle, extra front types, Weather Tech and modded turbines.
+Standalone and vanilla planets, the day–night temperature cycle, Weather Tech and modded turbines.
 
 ## Main risks
 
-- **6C can reopen finished work.** New wind speeds affect rain, snow, damage, turbines and text. The stops keep each change small.
+- **6C reopens frozen work.** New winds affect rain, clouds, fronts, typhoons, damage, turbines and text. The stops keep each change small, and the present model stays available for comparison.
+- **It may not reach ERA5.** If two targeted corrections fail to close a gap, stop and show the owner what remains.
 - **A saved record is new for this mod.** Test removal before anything else depends on it.
 - **Worlds may shift during development.** Any 6C change alters the weather in existing 1.2 test colonies.
+
+## Evidence
+
+ERA5 against the mod: [temperatures and monsoon](1c-earth-comparison.md), [pressure diagnosis](1r4-diagnosis.md), [typhoon seas](3e-earth.md#how-much-real-temperatures-change-the-wind-model), [city speeds](4f-gameplay.md#provisional-turbine-settings-and-6c-review). Rain: [the adopted split](c3-rain-split.md), [gaps in the other version](c2-storm-width.md#which-places-would-be-too-dry-and-can-cold-cyclones-help), [existing lows](c1-storm-rain.md#splitting-the-years-rain-between-ordinary-weather-and-storms).

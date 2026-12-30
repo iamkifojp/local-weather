@@ -80,4 +80,6 @@ Both projects built cleanly. Two earlier attempts stopped in the fixture. `pickl
 
 Local evidence under `.local/atmosphere/5e/` includes `20261230-111019/` (combined pictures, tooltip text and tick samples) and `20261230-111228/` (corrected fade and local feature). Reports and logs are under `.local/test-runs/<run ID>/`. Saves `LW-5E-start` and `LW-5E-storm` are in the isolated profile.
 
+**Clearing picture corrected · 30 December 2026.** The first `clearing.png` caught the Sky HUD at the start of its fade and still showed the typhoon icon. With a wait added to the test, windowed `pickle-25um9edg` passed 1/1 and the HUD shows ordinary weather after the storm. That run's medians were 0.1874 ms with the box off and 0.0485 ms with it on, so the new weather's figure varies between runs.
+
 **Gate E passed · 30 December 2026.** The owner accepted the 5E results and measurement limits at `3be7e33`. Phase 5 is closed with no outstanding mod defect found.

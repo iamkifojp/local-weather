@@ -225,6 +225,8 @@ public static class Coherence5ESteps
         Tick(120);
         Note($"last local hour {last}, after {GenTicks.TicksAbs}: {new StormPreview(coast).Read()}");
         ctx.Assert(Source(home).At(GenTicks.TicksAbs).Passage?.Id != storm && TyphoonNotice.Read(home).Warning?.Id != storm, "Storm returned");
+        // The jumps above draw nothing, so the sky panel only starts its 0.8 s fade now.
+        await ctx.WaitFrames(120);
         await Shot(ctx, "clearing");
     }
 
