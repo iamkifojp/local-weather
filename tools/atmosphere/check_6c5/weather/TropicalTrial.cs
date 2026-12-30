@@ -85,13 +85,32 @@ internal sealed class TropicalTrial
         }
     }
 
+    /// <summary>One arm's seasonal change in m/s at a place, for the four dates.</summary>
+    internal (double U, double V)[] At(string arm, double lon, double lat)
+    {
+        var spot = new GridSpot(lon, lat);
+        return offsets[arm].Select(d => (spot.Of(d.East,true)*AtmosphereWinds.SurfaceMs,
+            spot.Of(d.North,true)*AtmosphereWinds.SurfaceMs)).ToArray();
+    }
+
+    /// <summary>The regional wind of one hour with a seasonal change. December to May and still air stay as they were.</summary>
+    internal static (double Ms, double From) Adjust(long t, double speed, double from, (double U, double V)[] vector)
+    {
+        var (a,b,f) = AtmosphereSystems.Season(t);
+        double day = t/24.0%60;
+        double weight = Ramp(day,12.5,20)*(1-Ramp(day,35,42.5));
+        double du = weight*((1-f)*vector[a].U+f*vector[b].U);
+        double dv = weight*((1-f)*vector[a].V+f*vector[b].V);
+        if ((du == 0 && dv == 0) || double.IsNaN(from)) return (speed, from);
+        double u = -speed*Sin(from*PI/180)+du, v = -speed*Cos(from*PI/180)+dv;
+        double ms = double.Hypot(u,v);
+        return (ms, ms < .08*AtmosphereWinds.SurfaceMs ? double.NaN : (Atan2(-u,-v)*180/PI+360)%360);
+    }
+
     internal void Darwin(string dir, AtmosphereWorld world, AtmospherePlace place, AtmosphereLocalWind local,
         WeatherMoment[] hours)
     {
-        var spot = new GridSpot(place.LongitudeDeg, place.LatitudeDeg);
-        var vectors = offsets.Values.Select(dates => dates.Select(d =>
-            (u: spot.Of(d.East,true)*AtmosphereWinds.SurfaceMs,
-             v: spot.Of(d.North,true)*AtmosphereWinds.SurfaceMs)).ToArray()).ToArray();
+        var vectors = offsets.Keys.Select(arm => At(arm, place.LongitudeDeg, place.LatitudeDeg)).ToArray();
         using var file = new StreamWriter($"{dir}/darwin.csv");
         file.WriteLine("hour,calm,"+string.Join(",", offsets.Keys));
         for (int y = 0; y < hours.Length/AtmosphereSystems.YearHours; y++)
@@ -100,27 +119,14 @@ internal sealed class TropicalTrial
             for (int h = 0; h < site.Count; h++)
             {
                 long t = site.FirstHour+h;
-                var (a,b,f) = AtmosphereSystems.Season(t);
-                double day = t/24.0%60;
-                double weight = Ramp(day,12.5,20)*(1-Ramp(day,35,42.5));
                 double from = site.WindFrom[h], speed = site.WindMs[h];
                 double Local(double ms, double bearing) => local.At(t, ms, bearing, hours[t].Cover, site.UsualC[h]).Ms;
                 double baseline = Local(speed, from);
                 file.Write($"{t},{(double.IsNaN(from) ? 1 : 0)}");
                 foreach (var vector in vectors)
                 {
-                    double du = weight*((1-f)*vector[a].u+f*vector[b].u);
-                    double dv = weight*((1-f)*vector[a].v+f*vector[b].v);
-                    double value = baseline;
-                    if ((du != 0 || dv != 0) && !double.IsNaN(from))
-                    {
-                        double u = -speed*Sin(from*PI/180)+du, v = -speed*Cos(from*PI/180)+dv;
-                        double ms = double.Hypot(u,v);
-                        double bearing = ms < .08*AtmosphereWinds.SurfaceMs ? double.NaN :
-                            (Atan2(-u,-v)*180/PI+360)%360;
-                        value = Local(ms,bearing);
-                    }
-                    file.Write($",{value}");
+                    var (ms, bearing) = Adjust(t, speed, from, vector);
+                    file.Write($",{Local(ms, bearing)}");
                 }
                 file.WriteLine();
             }

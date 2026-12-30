@@ -8,12 +8,27 @@ internal static class WindTrial
     {
         using var rows = new StreamWriter(file);
         rows.WriteLine("hour,km,wind,peak_km");
+        foreach (var (hour, km, wind, peak) in Each(catalogue.Through(firstYear + length / AtmosphereSystems.YearHours - 1),
+            place.LongitudeDeg, place.LatitudeDeg, length, firstYear))
+            rows.WriteLine($"{hour},{km},{wind},{peak}");
+    }
+
+    /// <summary>The validated 250 to 1,000 km fade below gale force. Repeats trial() in taper.py.</summary>
+    internal static double Tapered(double km, double wind, double peakKm)
+    {
+        const double gale = 34 * .514444;
+        return wind * (1 - AtmosphereGrid.Ramp(km - Math.Max(250, peakKm), 0, 750) * AtmosphereGrid.Ramp(gale - wind, 0, gale - 12));
+    }
+
+    internal static IEnumerable<(long Hour, double Km, double Wind, double PeakKm)> Each(
+        AtmosphereStorm[] storms, double lon, double lat, int length, int firstYear)
+    {
         long offset = firstYear * AtmosphereSystems.YearHours;
-        foreach (var storm in catalogue.Through(firstYear + length / AtmosphereSystems.YearHours - 1))
+        foreach (var storm in storms)
         {
             if (storm.FirstHour + storm.Hours.Length <= offset) continue;
             double own = OwnSize(storm);
-            foreach (var h in AtmosphereStormSite.Pass(storm, place.LongitudeDeg, place.LatitudeDeg))
+            foreach (var h in AtmosphereStormSite.Pass(storm, lon, lat))
             {
                 if (h.At < offset || h.At >= offset + length || h.WindMs <= 0) continue;
                 long since = h.At * AtmosphereStorm.Hour - storm.Start;
@@ -21,9 +36,9 @@ internal static class WindTrial
                 var a = storm.Path[i];
                 var b = storm.Path[Math.Min(i + 1, storm.Shown - 1)];
                 double f = rem / (double)AtmosphereStorm.Step;
-                double width = Width(own, a.SizeDeg + f * (b.SizeDeg - a.SizeDeg), place.LatitudeDeg);
+                double width = Width(own, a.SizeDeg + f * (b.SizeDeg - a.SizeDeg), lat);
                 double peak = Shape(a.WindMs + f * (b.WindMs - a.WindMs), width).Peak;
-                rows.WriteLine($"{h.At - offset},{111.2*h.Distance},{h.WindMs},{111.2*peak}");
+                yield return (h.At - offset, 111.2*h.Distance, h.WindMs, 111.2*peak);
             }
         }
     }

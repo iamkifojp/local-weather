@@ -611,3 +611,79 @@ tool=tools/atmosphere/check_6c5/weather
 "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" northward
 .local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.check_6c5.weather.northward
 ```
+
+## Default Planetsmith worlds · 31 December 2026
+
+### Planet comparison registered before scoring
+
+**What carries over from Earth.** All model coefficients, the storm rate, the 250–1,000 km site wind taper and the northward part of the 95% belt (0–20°S, June–November) apply unchanged. The 27–37° ocean does not. Its mean temperature correction removes a bias measured on Earth’s own geography. These planets keep their own ocean, following the rule that the world wins.
+
+**Worlds.** The two saved default exports, `11-dev` and `parity-beta`, for years 0–79. `11-dev` is recorded with default Planetsmith settings and normal sliders in the [fixtures](../STORM_FIXTURES.md). Reproduce the earlier 1,001 and 925 storms in years 0–19 first. The calibrated Real Earth run is the reference. Five edited variants (30% and 40% land, one of them warmed) are reported only as extra breadth.
+
+**Gates on both default worlds.**
+
+- **Safe.** Every fix finite, no equator crossings, travel below 30 m/s, peak wind no more than 100 m/s and no births within 10° of a living storm.
+- **Paths differ.** Take each storm’s direction from birth to 48 hours, with poleward counted the same way in both hemispheres. The directions must be at least as spread as on Earth, measured by the length of their mean unit vector.
+- **Calm and volatile places.** Sample 600 settleable land tiles within 60° on each planet and compute ten years of hourly regional wind with typhoons. On Earth, call the lowest quarter by mean speed calm and the highest quarter by P95 volatile. Each planet needs at least 10% of its sample in each group using those same two limits.
+
+Survival, poleward reach, strength and westward share are reported without a mark, since a planet need not resemble Earth. The westward shares of 51% and 55% were already known before this registration.
+
+**Report only.**
+
+- Local winds at the `11-dev` sample, using its saved rain, hills and monsoon. `parity-beta` lacks those fields, so only regional wind is available there. First confirm that regional wind does not depend on them.
+- One sensitivity run on each default world with Earth’s average ocean season correction by latitude and the 1.5 °C warm band fading at 27–37°, without any mean temperature correction. No adoption from this run.
+
+**Rate and cap.** Keep the Earth rate if births per area of ocean at 8–30° fall within a third below or a half above the calibrated Earth value. Propose a yearly cap by raising the largest annual count on Earth and both default worlds by 10% and rounding up to the next ten. It is a guard against extreme worlds and should never act on ordinary ones. Propose only.
+
+Stop at any failed gate. No Earth retuning, runtime change or game launch.
+
+### Planet results
+
+**Both default worlds passed every gate with Earth’s settings.** No Earth retuning is needed. [Gates](6c5/planets/gates.csv), [storms](6c5/planets/tracks.csv) and [yearly counts](6c5/planets/years.csv) cover years 0–79. Years 0–19 repeated the earlier 1,001 and 925 storms.
+
+| World | Births/year (range) | Births per million km² of ocean at 8–30° | Direction spread, 0 widest | West at 48 h | Alive at 120 h | Past 30° | Median / largest peak m/s | Fastest travel m/s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Calibrated Real Earth | 79.9 (66–95) | 0.601 | 0.758 | 87.8% | 58.4% | 31.3% | 32.5 / 92.9 | 20.1 |
+| 11-dev | 48.9 (41–61) | 0.646 | 0.576 | 51.6% | 43.6% | 22.6% | 29.3 / 95.9 | 16.3 |
+| parity-beta | 44.3 (36–55) | 0.608 | 0.650 | 55.2% | 42.3% | 21.5% | 32.2 / 95.9 | 15.9 |
+
+- **Safe.** No crossings, spacing violations or broken fixes.
+- **Paths differ.** Storms head in more varied directions than on Earth. About half move east of their birthplace by 48 hours, and fewer last five days.
+- **Birth rate.** These planets have about 55% of Earth’s tropical ocean and get 55–61% as many storms. Births per area are 1.07 and 1.01 times Earth’s, so the same rate holds.
+
+#### Calm and volatile places
+
+Limits from the Earth sample are a mean of 2.15 m/s or less for calm and a P95 of 7.54 m/s or more for volatile. These are regional winds with typhoons, before local terrain. [All latitude groups](6c5/planets/places.csv).
+
+| World | Calm sites | Volatile sites | Median mean wind m/s | Sites with a gale in ten years | Most gale hours at a site in ten years |
+|---|---:|---:|---:|---:|---:|
+| Real Earth | 25.0% | 25.0% | 2.77 | 9.7% | 286 |
+| 11-dev | 22.3% | 19.3% | 2.96 | 2.8% | 576 |
+| parity-beta | 29.8% | 23.2% | 2.69 | 4.0% | 363 |
+
+Calm sites are mostly within 15° of the equator and volatile sites mostly beyond 45°, as on Earth. Typhoon gales reach fewer land sites than on Earth but come more often at the worst ones. [Local wind on 11-dev](6c5/planets/local.csv) ranges from a median of 2.91 m/s on flat ground to 0.92 among mountains, where 95% of hours stay below 3 m/s. That comes from the shelter accepted in 6C-3 and is not changed here.
+
+#### Extra breadth and sensitivity
+
+- **Peak wind.** Two edited variants, `11-dev` with 30% and 40% land, each had one storm slightly above 100 m/s in 80 years, at 100.5 and 100.4. They are outside the gates, but show that the planned limit on extreme results has a job to do.
+- **Earth’s ocean season correction.** Applying it by latitude cut births to 43.0 and 40.8 a year and barely changed survival or direction. It brings no benefit, so these worlds should keep their own ocean.
+- **Northward wind change.** Mean wind at sampled sites within 20°S changed by about −0.03 m/s with the 95% belt and taper together. There is no observed reference for a generated planet, so this shows a small effect, not an improvement.
+
+#### Proposed rate and cap, owner decision pending
+
+- **Rate.** Keep `StormRate` at 0.0678125 for every world.
+- **Cap.** The registered rule gives **110** a year, from Earth’s largest count of 95. No default world came near it. The warmed 40% variant averaged 100 and passed 110 in 4 of 80 years, reaching 112. A cap of **120** would leave that world alone too. Recommend 120, a change from the registered rule made after seeing this result.
+
+#### Limits and reproduction
+
+Two default planets are a thin sample, and `11-dev` and Real Earth share a weather seed. Site winds cover one ten-year period. Regional wind was confirmed not to depend on rain, dampness, distance inland or monsoon at five sites per world. Rainfall, warnings and gameplay were not tested. The fade in the checker matched the validated Python version at Darwin. The earlier northward and taper outputs still reproduce. No runtime change, game launch or full suite.
+
+```sh
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+tool=tools/atmosphere/check_6c5/weather
+py=.local/atmosphere/1c/venv/bin/python
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$py" -B -m tools.atmosphere.check_6c5.weather.planets prepare
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" planets
+"$py" -B -m tools.atmosphere.check_6c5.weather.planets
+```

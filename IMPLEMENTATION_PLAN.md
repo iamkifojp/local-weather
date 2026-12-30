@@ -3166,3 +3166,9 @@ For the final version. The trial build stays as it is for T3.
 
 - Owner chose the northward part of the 95% belt for everyday southern tropical winds in June–November. Offline candidate only, alongside the 250–1,000 km taper and shared 27–37° ocean. Darwin’s remaining dry-season excess is a known miss.
 - Next in 6C-5 is the default Planetsmith worlds with these same settings, then birth rate and yearly cap. Runtime adoption remains open. Documentation only, no tests. Local main, unpushed.
+
+**6C-5 / default Planetsmith worlds compared, owner decision pending / 31 December 2026 / Claude Code**
+
+- [Commands and evidence](docs/atmosphere/6c5-checker.md#default-planetsmith-worlds--31-december-2026). Release checker clean. `11-dev` and `parity-beta` passed all gates over 80 years with Earth’s settings and their own oceans. No crossings, fastest travel 16.3 m/s, largest peak 95.9 m/s. No runtime change, full suite or game launch.
+- Births per area of tropical ocean are 1.07 and 1.01 times Earth’s. Calm sites 22–30% and volatile sites 19–23%. Two edited variants outside the gates each had one storm just over 100 m/s, which the planned result limit should handle.
+- Await owner decision on keeping the rate and a yearly cap of 120. Still open in 6C-5: checker ranges, map continuity, wider default-world sample, runtime integration and the player note. Local main, unpushed.
