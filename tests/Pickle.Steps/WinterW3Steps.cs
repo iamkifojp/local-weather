@@ -298,6 +298,49 @@ public static class WinterW3Steps
             LocalWeatherMod.Settings.TyphoonDamage = WindDamageMode.Balanced;
         }
 
+        // What the player sees while the wind does damage, in daylight during the same storm.
+        long bright = arrival;
+        for (long t = arrival; t < last; t += Hour)
+            if (source.HourAt(t).Winter?.Id == storm && source.HourAt(t).Sun > source.HourAt(bright).Sun)
+                bright = t;
+        at = (int)(bright / Hour % AtmosphereSystems.YearHours);
+        kept = (hours[at], hours[at + 1]);
+        try
+        {
+            foreach (var (ms, from, mode) in new[] { (20f, 270f, WindDamageMode.Balanced), (35f, 270f, WindDamageMode.Balanced), (55f, 215f, WindDamageMode.Realistic), (55f, 0f, WindDamageMode.None) })
+            {
+                LocalWeatherMod.Settings.TyphoonDamage = mode;
+                (hours[at], hours[at + 1]) = (kept.Item1 with { LocalMs = ms, LocalFrom = from }, kept.Item2 with { LocalMs = ms, LocalFrom = from });
+                WindStreaks.Clear();
+                Jump(bright);
+                Tick(60);
+                await Ground(ctx, map, $"12-wind-{ms:F0}-from-{from:F0}-{mode}-still");
+                int most = 0, hits = 0;
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+                for (int i = 0; i < 150; i++)
+                {
+                    await ctx.WaitFrames(1);
+                    (most, hits) = (Math.Max(most, WindStreaks.Shown.All), Math.Max(hits, WindStreaks.Shown.Hits));
+                }
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+                await Shot(ctx, $"13-wind-{ms:F0}-from-{from:F0}-{mode}");
+                Find.CameraDriver.SetRootPosAndSize(map.Center.ToVector3Shifted(), 20f);
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+                await ctx.WaitFrames(90);
+                Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+                await Shot(ctx, $"14-near-{ms:F0}-from-{from:F0}-{mode}");
+                Say($"wind {ms} m/s from {from}, {mode}: at most {most} streaks at once, {hits} of them hits, {WindStreaks.Shown} in the picture; light {map.skyManager.CurSkyGlow:F2}");
+                ctx.Assert(ms < 33 || mode == WindDamageMode.None ? most == 0 : most > 0, "Streaks without damage, or damage without streaks");
+                Tick(1);
+                await ctx.WaitFrames(2);
+            }
+        }
+        finally
+        {
+            (hours[at], hours[at + 1]) = kept;
+            LocalWeatherMod.Settings.TyphoonDamage = WindDamageMode.Balanced;
+        }
+
         for (long t = (GenTicks.TicksAbs / Hour + 1) * Hour; t <= last + 2 * Hour; t += Hour)
         {
             Jump(t);
@@ -326,16 +369,10 @@ public static class WinterW3Steps
         }
         Say($"looks at {GenLocalDate.HourOfDay(map)} h, {(noon - last) / Hour} h after the storm, low cloud {source.HourAt(noon).Low:F2}");
         Tick(5000 / 25);
-        WinterSky.Test = (new(1f, 0f, 0f), 270f);
-        await Ground(ctx, map, "20-looks-streaks-west");
-        Tick(400);
-        await Shot(ctx, "21-looks-streaks-west-later");
-        WinterSky.Test = (new(1f, 0f, 0f), 215f);
-        await ctx.WaitFrames(10);
-        await Shot(ctx, "22-looks-streaks-southwest");
-        WinterSky.Test = (default, 270f);
-        await ctx.WaitFrames(10);
-        await Shot(ctx, "24-looks-none");
+        WinterSky.Test = new(1f, 0f, 0f);
+        Tick(1);
+        await Ground(ctx, map, "20-panel-cirrus");
+        ctx.Assert(LiveSkyHud.Cloud == CloudType.Cirrus, $"The panel shows {LiveSkyHud.Cloud} for the streaks");
         WinterSky.Test = null;
     }
 }

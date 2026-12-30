@@ -183,7 +183,7 @@ internal static class CloudShadows
         return sheets[shade] = NewSheet(picture);
     }
 
-    internal static Material NewSheet(Texture2D picture)
+    private static Material NewSheet(Texture2D picture)
     {
         Material sheet = new(MatLoader.LoadMat("Weather/FogOverlayWorld")) { mainTexture = picture };
         sheet.SetTexture(SecondTexture, Texture2D.whiteTexture);

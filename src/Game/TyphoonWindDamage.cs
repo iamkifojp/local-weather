@@ -79,8 +79,11 @@ internal static class TyphoonWindDamage
             if (roof)
             {
                 bool edge = !front.InBounds(map) || !map.roofGrid.Roofed(front);
-                if ((edge || selected) && WindDamage.Lift(mode, edge, score, speed, Exposure(cell, null)))
+                if ((edge || selected) && WindDamage.Lift(mode, edge, score, speed, Exposure(cell, null, roof: true)))
+                {
                     map.roofGrid.SetRoof(cell, null);
+                    WindStreaks.Add(map, cell, dx, dz, hit: true);
+                }
             }
 
             if (wall)
@@ -96,6 +99,10 @@ internal static class TyphoonWindDamage
             }
             if (!selected)
                 return;
+
+            // The same cells all storm long, so the streaks show where the wind can do harm even when nothing stands there.
+            if (WindStreaks.InView(map, cell) && !cell.Roofed(map) && Exposure(cell, null) > 0f)
+                WindStreaks.Add(map, cell, dx, dz, hit: false);
 
             // Anchor multi-cell equipment at its origin so it cannot take several hits in one pass.
             var things = cell.GetThingList(map);
@@ -132,11 +139,13 @@ internal static class TyphoonWindDamage
             if (!target.def.destroyable || !target.def.useHitPoints || speed < WindDamage.Minimum(mode, kind))
                 return;
             int loss = WindDamage.Loss(mode, kind, score, speed, Exposure(cell, target));
-            if (loss > 0)
-                target.TakeDamage(new DamageInfo(DamageDefOf.Crush, loss));
+            if (loss <= 0)
+                return;
+            WindStreaks.Add(map, cell, dx, dz, hit: true);
+            target.TakeDamage(new DamageInfo(DamageDefOf.Crush, loss));
         }
 
-        private float Exposure(IntVec3 cell, Thing? target)
+        private float Exposure(IntVec3 cell, Thing? target, bool roof = false)
         {
             float exposure = 1;
             for (int n = 1; n <= 8; n++)
@@ -144,7 +153,7 @@ internal static class TyphoonWindDamage
                 IntVec3 c = cell + Step(n);
                 if (!c.InBounds(map))
                     break;
-                if (target == null)
+                if (roof)
                 {
                     if (c.GetRoof(map) is { isThickRoof: true } ||
                         (c.GetEdifice(map) is { } rock && (rock.def.building?.isNaturalRock == true || rock.def.IsSmoothed)))
@@ -158,7 +167,7 @@ internal static class TyphoonWindDamage
             }
             // A short ray in a large intact room can stop before reaching its outer wall.
             IntVec3 front = cell + upwind;
-            if (target != null && front.InBounds(map) && front.Roofed(map) && front.GetRoom(map) is { UsesOutdoorTemperature: false })
+            if (!roof && front.InBounds(map) && front.Roofed(map) && front.GetRoom(map) is { UsesOutdoorTemperature: false })
                 return 0;
             return exposure;
         }

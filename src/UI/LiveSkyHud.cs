@@ -288,9 +288,12 @@ internal static class LiveSkyHud
         // Keep the hourly sky and resolved precipitation. The compass follows the same live wind as falling rain.
         WeatherMoment live = source.At(tick);
         WeatherMoment display = now with { LocalMs = live.LocalMs, LocalFrom = live.LocalFrom };
-        // The alert names the ring, so the panel shows the veil that makes it, not a scrap of lower cloud.
-        if (WinterSky.Signs(map).Ring >= WinterSigns.Seen)
+        // A winter storm's signs show here and not on the map, so the panel shows the high cloud that makes them, not a scrap of lower cloud.
+        WinterSigns signs = WinterSky.Signs(map);
+        if (signs.Ring >= WinterSigns.Seen)
             display = display with { Low = 0f, Mid = 0f, Heaped = 0f, High = Mathf.Max(display.High, CloudTypes.Sheet) };
+        else if (signs.Streaks >= WinterSigns.Seen)
+            display = display with { Low = 0f, Mid = 0f, Heaped = 0f, High = CloudTypes.Streaks + .03f };
         SkyReadout sky = SkyReadout.Evaluate(display, look, Control(authority.Mode), Reason(authority.Reason), Style, weather.RainRate, weather.SnowRate);
 
         // Opening another map, or this one for the first time, is not a change of weather.

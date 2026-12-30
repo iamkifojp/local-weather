@@ -7,10 +7,10 @@
 | When | What |
 |---|---|
 | Choosing a site | "A winter storm will arrive about 2 days after landing", and the storm on the map. The Weather tab has a Winter storms card, such as "About 2 a year" |
-| 36 to 24 hours before | Faint high streaks drifting one way across the colony map. Never named |
+| 36 to 24 hours before | The cirrus icon in the sky panel. Nothing on the colony map, and never named in an alert |
 | 24 to 12 hours before | A ring round the sun or moon, or a red sunrise, each with a quiet alert. The ring shows **only in the sky panel**, as its cirrostratus, never on the map (owner) |
 | From 12 hours before | Alert "Winter storm" with a countdown and advice for the worst weather coming |
-| During the storm | The `deep_low` icon in the sky panel, "A winter storm is passing" in the outlook, and wind damage at the same limits as typhoons |
+| During the storm | The `deep_low` icon in the sky panel, "A winter storm is passing" in the outlook, and wind damage at the same limits as typhoons, marked by small wind streaks |
 
 Signs need the right clouds, so many storms come without any. The Storm events setting turns off warnings, map and damage together. The first eight days soften heavy snow as before, and the advice follows that.
 
@@ -55,4 +55,14 @@ Every other mark keeps its result. Nothing was tuned to win London back.
 - `Climate.Tests`: the new `winter-approach`, then `typhoon-approach`, `site-climate`, `wind-damage`, `planet-clouds`, `sky-readout`, `planet-check`, `orbital-filter` and `live-tornado`. Release builds clean.
 - **Found by the reload.** The game keeps the outdoor temperature for 60 ticks, and on loading it was read before this weather was ready. Snow near freezing could turn to rain for a moment. Fixed for all 1.2 weather.
 
-**Not checked:** streaks before a real storm (the test storm had none, so their looks were staged), a real ring at night, a full-strength blizzard on screen, frame and tick cost in play, and Chinese and Japanese text, which waits for 6B-2.
+**Not checked:** cirrus before a real storm (the test storm had none, so the sky panel's icon was staged), a real ring at night, a full-strength blizzard on screen, frame and tick cost in play, and Chinese and Japanese text, which waits for 6B-2.
+
+## Wind streaks · 31 December 2026
+
+The owner found the cirrus streaks on the colony map distracting, so they moved to the sky panel. The map now shows wind only where it does damage.
+
+- **Look.** Three thin pale lines, about three cells long, crossing a cell downwind in under a second. Brighter when that gust damaged something. At most 90 on screen, never under a roof or in full shelter.
+- **Where and when.** `TyphoonWindDamage` starts them (`WindStreaks`) on the same cells as the storm's damage pattern, for typhoons and winter storms alike. They need wind over the lowest damage limit, 25 m/s in Realistic and 33 in Balanced. None with wind damage off.
+- **Unchanged.** Damage, its limits and its pattern. Nothing is saved.
+- **Checks.** One windowed winter storm passed with set winds: none at 20 m/s, up to 9 at once at 35 m/s, up to 24 at 55 m/s, none at 55 m/s with damage off. Lines follow west and south-west winds. `wind-damage`, `winter-approach` and `sky-readout` passed.
+- **Not checked.** A real typhoon, night, heavy rain, fast game speeds, and frame cost.

@@ -11,7 +11,7 @@ using static PlanetsmithLocalWeather.StormSchedule;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>How much of each early sign shows, from 0 to 1.</summary>
-/// <param name="Streaks">High cirrus streaks. Only seen, never named, like a typhoon's.</param>
+/// <param name="Streaks">High cirrus streaks. Shown only by the sky panel's cirrus, and never named in an alert.</param>
 /// <param name="Ring">A ring round the sun or moon. Shown by the sky panel's cirrostratus, never over the map.</param>
 /// <param name="Sunrise">A red sunrise. A typhoon's is a red sunset.</param>
 internal readonly record struct WinterSigns(float Streaks, float Ring, float Sunrise)
