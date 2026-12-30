@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ShaderDef>
+    <defName>LocalWeatherClouds</defName>
+    <shaderProgram>
+      <fragmentShaderFileName>LocalWeatherClouds.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+    </shaderProgram>
+  </ShaderDef>
+</Defs>

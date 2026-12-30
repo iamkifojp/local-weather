@@ -78,7 +78,8 @@ internal static class WorldCloudLayer
             UnityEngine.Object.Destroy(Mesh);
         }
 
-        private static Material Ink() => new(ShaderDatabase.WorldOverlayTransparentLit) { renderQueue = Queue };
+        // The game's lit map shader drops everything less than a tenth solid, which cuts a hard line around each cloud.
+        private static Material Ink() => new(DefDatabase<ShaderDef>.GetNamedSilentFail("LocalWeatherClouds")?.Shader ?? ShaderDatabase.WorldOverlayTransparentLit) { renderQueue = Queue };
     }
 
     private readonly record struct Wanted(AtmosphereWorld Planet, long Hour, bool Whole, float Sight, int Homes);
