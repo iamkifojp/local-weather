@@ -16,7 +16,8 @@ internal sealed class WeatherSettingsWindow
     private enum Group { Weather, Storms, Climate, Display, Advanced }
 
     private static readonly string[] Brings = ["Systems", "Typhoons", "Clouds", "Panel"];
-    private static readonly Color Faded = new(.55f, .55f, .55f);
+    // Gray is kept for what cannot be used here, so headings have a color of their own.
+    private static readonly Color Faded = new(.55f, .55f, .55f), Title = new(.93f, .78f, .47f);
 
     private Group group;
     private Vector2 scroll;
@@ -289,9 +290,13 @@ internal sealed class WeatherSettingsWindow
         {
             if (!first)
                 listing.Gap(10f);
-            GUI.color = Color.gray;
-            listing.Label(key.Translate());
+            Rect row = listing.GetRect(Text.LineHeight + 2f);
+            GUI.color = Title;
+            Widgets.Label(row, key.Translate());
+            GUI.color = Title with { a = .35f };
+            Widgets.DrawLineHorizontal(row.x, row.yMax, row.width);
             GUI.color = Color.white;
+            listing.Gap(6f);
         }
 
         // Named presets hold these, so changing one makes the preset Custom.
@@ -331,7 +336,7 @@ internal sealed class WeatherSettingsWindow
             Gray(row, label);
             GUI.color = Faded;
             Text.Anchor = TextAnchor.UpperRight;
-            Widgets.Label(row, "LocalWeather_Version".Translate("1.2"));
+            Widgets.Label(row, "LocalWeather_NewOnly".Translate());
             Text.Anchor = TextAnchor.UpperLeft;
             GUI.color = Color.white;
             TooltipHandler.TipRegion(row, tip.Translate() + "\n\n" + "LocalWeather_NeedsNew".Translate());
@@ -390,7 +395,9 @@ internal sealed class WeatherSettingsWindow
             if (!first)
                 listing.GapLine();
             Rect row = listing.GetRect(26f);
+            GUI.color = Title;
             Widgets.Label(row.LeftPart(0.58f), key.Translate());
+            GUI.color = Color.white;
             return Widgets.ButtonText(row.RightPart(0.40f), resetKey.Translate());
         }
 

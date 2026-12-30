@@ -50,6 +50,7 @@
   <LocalWeather_UseHere>Use {0} in this colony</LocalWeather_UseHere>
   <LocalWeather_NewGamesModel>New games use {0} weather</LocalWeather_NewGamesModel>
   <LocalWeather_NewAvailable>New weather is available (in testing). In 1.2, highs, lows, fronts and typhoons move across the whole planet and bring each colony its weather. Grayed-out options come with it. Click 1.2 at the top to see them.</LocalWeather_NewAvailable>
+  <LocalWeather_NewOnly>1.2 only</LocalWeather_NewOnly>
   <LocalWeather_NeedsNew>Comes with 1.2 weather.</LocalWeather_NeedsNew>
   <LocalWeather_NewLetter>New weather available</LocalWeather_NewLetter>
   <LocalWeather_NewLetterText>Local Weather 1.2 can move highs, lows, fronts and typhoons across the whole planet. It is still in testing.

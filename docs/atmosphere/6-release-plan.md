@@ -122,6 +122,8 @@ Also: API only moved from the presets to Advanced, and grays out the other optio
 
 [Look](../../Mod/Pickle/Features/settings-6b1.feature) `pickle-zojicwe3` passed 1/1, windowed, all expansions, from the untouched 1.1 save. Pictures in `.local/atmosphere/6b/look`. It checked the menu choice, one letter over two loads, no change from only looking, the confirmed switch and the saved cloud value. The first attempt (`pickle-g7uq89cr`) failed on a wrong button name in the test. Afterwards one line of text and a heading gap changed, build only. `settings.feature` was updated for the new layout but not run.
 
+**Owner feedback, same day.** The layout looks good, but gray headings read like grayed-out options. Headings are now gold with a line below, and the tag says "1.2 only". The same look passed again 1/1 (`pickle-vqr1vr05`). The slider titles under Advanced got the gold color afterwards, build only.
+
 Japanese and Chinese show English for the new text until 6B-2.
 
 ## 6C · Wind model and calibration
