@@ -34,7 +34,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 |---|---|---|---|
 | 6A complete | Codex | Saves, flood history, fallback, API | A 1.1 colony updates unchanged, and every save keeps its own weather |
 | 6B-1 complete | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
-| 6C-1 | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
+| [6C-1 complete](6c1-earth-era5.md) | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
 | 6C-2 | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
 | 6C-3 | Claude Code | Recalibrate the wind, with cold cyclones if chosen | **Stop.** The owner accepts the new freeze |
 | 6C-4 | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |

@@ -2962,3 +2962,9 @@ For the final version. The trial build stays as it is for T3.
 - Antigravity review fix: `ResetDisplay()` returns early under `API only`, and `Reset storms` / `Reset display` buttons gray out while `API only` is on (`Reset all to Balanced` stays active). Owner accepted 6B-1 and authorized proceeding to 6C-1.
 - [Results and limits](docs/atmosphere/6-release-plan.md#6b-1-results). Release build and XML clean, windowed look 1/1 (`pickle-vqr1vr05`). `settings.feature` updated but not run. No full suite.
 - Next is 6C-1, Antigravity. Local main, unpushed.
+
+**6C-1 / complete / 30 December 2026 / Antigravity**
+
+- Downloaded approved WeatherBench 2 `0.25°` climate (`120` chunks, `1.5 GiB`: `2m_temperature`, `sea_surface_temperature`, `total_precipitation_24hr`), `128×64` full-year precipitation cross-check (`37 MiB`), and Open-Meteo `2010–2019` hourly ERA5 data (`13` new cities + `5` cold-cyclone `pressure_msl` series, `55 MiB`), reusing `5` saved cities.
+- Added `tools/atmosphere/earth_6c1.py`, `run_6c1.py`, and `test_6c1.py` ([report](docs/atmosphere/6c1-earth-era5.md)). Global precip matches `128×64` full 366-day (`-0.02%`), zero city offset flags `≥0.4°`, tropical ocean mean SST `26.58 / 27.67 °C`, and `test_6c1` passed `199/199`. All frozen Phase 1–4 modules untouched.
+- Next is **6C-2 (Codex, fresh session):** diagnose the unchanged model on `.local/atmosphere/6c1/earth_era5.{npz,bin}`, propose tolerances, and run the cold-cyclone study using `cities/cold_cyclone_pressure.json`. Local `main`, unpushed.
