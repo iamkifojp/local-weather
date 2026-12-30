@@ -95,21 +95,26 @@ LIMITS = "bias .3 | mean .6 | calm% 10 | >=5% 8 | P95 1.5 | calm h 3 | strong h 
 
 def summary(arm, split, ref):
     line = []
+    final_missing = None
+    final_m = None
     for column in (3, 2):
         rows = {n: r for n, r in score(arm, split, ref, column).items() if n != "Casey Station"}
         d = np.array([r["m"] - ref[n][0] for n, r in rows.items()])
         m = np.array([r["m"] for r in rows.values()])
         missing = [n for n, r in rows.items() if np.isnan(r["m"][5]) and not np.isnan(ref[n][0][5])]
+        if column == 3:
+            final_missing = missing
+            final_m = m
         line.append([d[:, 0].mean(), *abs(d[:, :4]).mean(0), *np.nanmedian(abs(d[:, 4:6]), 0), m[:, 6].mean(),
                      np.median(np.concatenate([r["angle"] for r in rows.values()]))])
-    print(f"{arm:12} final    ", *(f"{v:6.2f}" for v in line[0]), "| missing strong spells", missing or "none")
+    print(f"{arm:12} final    ", *(f"{v:6.2f}" for v in line[0]), "| missing strong spells", final_missing or "none")
     print(f"{'':12} ordinary ", *(f"{v:6.2f}" for v in line[1][:-1]))
     if split == "calibration":
         t = terrain(arm)
         print(f"{'':12} terrain bias ", *(f"{g} {(a[:, 2] - a[:, 3]).mean():+.2f}," for g, a in t.items()))
     extra = [np.mean([r[k] for r in rows.values()]) for k in ("wet", "dry", "longest", "passes", "empty", "cover", "annual")]
     print(f"{'':12} wet h % {extra[0]:.1f}, dry spell {extra[1]:.1f} h, P95 {extra[2]:.0f} h, passages/yr {extra[3]:.1f}, empty yrs {extra[4]:.0f}%, "
-          f"cover {extra[5]:.2f}, mm {extra[6]:.0f}, P99 {m[:, 7].mean():.1f}, max {m[:, 8].max():.1f}")
+          f"cover {extra[5]:.2f}, mm {extra[6]:.0f}, P99 {final_m[:, 7].mean():.1f}, max {final_m[:, 8].max():.1f}")
 
 
 def full(arm, split, ref):

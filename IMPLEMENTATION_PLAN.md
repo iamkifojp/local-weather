@@ -3022,3 +3022,9 @@ For the final version. The trial build stays as it is for T3.
 - The owner accepted the winds locked in `707331b` as the new freeze, with every miss recorded in the [results](docs/atmosphere/6c3-recalibration.md). Do not reopen them or tune them again in 6C-4.
 - Next is [6C-4](docs/atmosphere/6-release-plan.md#6c-4--what-was-waiting-for-the-wind), Antigravity, fresh session. Review `d8975b7..015db04` first. The seasonal winds that steer typhoons are unchanged, so tracks should match the 3C-6 freeze before any new trial. Check that first.
 - Not yet looked at: the new winds in the game, and how the fuller upper slopes move cloud. Local main, unpushed.
+
+**6C-3 review fixes / complete, 6C-4 ready / 30 December 2026 / Antigravity**
+
+- Fixed all three review findings ([details](docs/atmosphere/6c3-recalibration.md#review-fixes--30-december-2026)): forwarded `WindRules` into `AtmosphereStorms` from `AtmosphereWorld`, added missing `WindRules.Frozen` args in `parity_4a`, keyed `study_6c3` typhoon caches by `(Births, Travel)`, and fixed `score_6c3.py` overwriting `final` `missing`/P99/max with `ordinary` (correcting `Before` to `2 cities missing` and Casey `2.07`).
+- Verified (Release, 0 warnings/errors, offline only): `Climate.Tests` `13,820 passed, 0 failed`, `Parity.dll storms` `all matched`, `Parity.dll wind-preview` passed, `Parity.dll game` `34166` `1440/1440` (`72375` `1404/1440`, same 36-hour `all else as without` diff), `Study.dll` regenerated cleanly (`0.0e+000` backwards-read diff), and `score_6c3 verify` passed.
+- **Note for 6C-4:** Live `AtmosphereStorms` keeps `WindRules.Current` passing lows (`1350/1354` Earth storms vs 3C-6), so tracks no longer match 3C-6 identically before new trials. Score that delta first at the start of 6C-4. Local main, unpushed.

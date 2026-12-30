@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 30 December 2026 · [6C-3](docs/atmosphere/6c3-recalibration.md) gives the new weather winds that change from day to day. Weak pressure patterns now drift everywhere, highs and lows are twice as common and slower, and rugged ground shelters more. The average over ten cities matches ERA5, with a typical error of 0.54 m/s at each. Calm share, strong-hour share and direction still miss their limits. Release build, planet clouds, repeatability and offline comparison passed. The owner accepted these winds with those misses. Not yet run in the game.
+- 30 December 2026 · [6C-3](docs/atmosphere/6c3-recalibration.md) gives the new weather winds that change from day to day. Weak pressure patterns now drift everywhere, highs and lows are twice as common and slower, and rugged ground shelters more. The average over ten cities matches ERA5, with a typical error of 0.53 m/s at each. Calm share, strong-hour share and direction still miss their limits. Release build, planet clouds, repeatability and offline comparison passed. The owner accepted these winds with those misses. Not yet run in the game.
 
 - 30 December 2026 · [6C-2 layer check](docs/atmosphere/6c2-layers.md) compared surface, 850 hPa and 250 hPa winds with one year of six-hourly ERA5 at 11 cities and 600 points. Offline only. No gameplay changes.
 

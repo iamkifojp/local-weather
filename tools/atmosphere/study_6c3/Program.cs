@@ -105,62 +105,70 @@ if (args[2] == "check")
 }
 var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles));
 
-// Typhoons read only the base winds, so one set serves every arm.
-var typhoons = new (double[] Ms, double[] From, double[] Mm, double Usual)[seeds, cities.Length];
-var placeStorms = new (double[] Ms, double[] From, double[] Mm, double Usual)[places.Length];
-// They are kept on disk. Delete typhoons-*.bin after any change to the base winds or typhoons.
-string kept = Path.Combine(args[0], $"typhoons-{split}.bin");
-bool ready = File.Exists(kept);
-void Keep(Stream stream, bool reading)
+// Typhoons read the base winds plus passing lows (which depend on Births and Travel), so cache by (Births, Travel).
+var typhoonCache = new Dictionary<(double Births, double Travel), ((double[] Ms, double[] From, double[] Mm, double Usual)[,] Cities, (double[] Ms, double[] From, double[] Mm, double Usual)[] Places)>();
+((double[] Ms, double[] From, double[] Mm, double Usual)[,] Cities, (double[] Ms, double[] From, double[] Mm, double Usual)[] Places) GetTyphoons(WindRules rules)
 {
-    void Block(ref (double[] Ms, double[] From, double[] Mm, double Usual) x, int count)
+    var key = (rules.Births, rules.Travel);
+    if (typhoonCache.TryGetValue(key, out var cached))
+        return cached;
+    var typhoons = new (double[] Ms, double[] From, double[] Mm, double Usual)[seeds, cities.Length];
+    var placeStorms = new (double[] Ms, double[] From, double[] Mm, double Usual)[places.Length];
+    string b = rules.Births.ToString("G", CultureInfo.InvariantCulture), t = rules.Travel.ToString("G", CultureInfo.InvariantCulture);
+    string kept = Path.Combine(args[0], $"typhoons-{split}-{b}-{t}.bin");
+    bool ready = File.Exists(kept);
+    void Keep(Stream stream, bool reading)
     {
-        double[] usual = [x.Usual];
-        if (reading)
-            x = (new double[count], new double[count], new double[count], 0);
-        foreach (double[] part in new[] { x.Ms, x.From, x.Mm, usual })
-            if (reading)
-                stream.ReadExactly(MemoryMarshal.AsBytes(part.AsSpan()));
-            else
-                stream.Write(MemoryMarshal.AsBytes(part.AsSpan()));
-        x.Usual = usual[0];
-    }
-    for (int seed = 0; seed < seeds; seed++)
-        for (int c = 0; c < cities.Length; c++)
-            Block(ref typhoons[seed, c], years * hours);
-    for (int c = 0; c < places.Length; c++)
-        Block(ref placeStorms[c], 3 * hours);
-}
-if (ready)
-    using (var stream = File.OpenRead(kept))
-        Keep(stream, true);
-for (int seed = 0; seed < seeds && !ready; seed++)
-{
-    var storms = new AtmosphereStorms(winds, tiles, seed);
-    storms.Through(AtmosphereStormSite.ExpectedYears - 1);
-    (double[], double[], double[], double) Storm(AtmospherePlace p, int count)
-    {
-        double[] ms = new double[count * hours], from = new double[count * hours], mm = new double[count * hours];
-        for (int y = 0; y < count; y++)
+        void Block(ref (double[] Ms, double[] From, double[] Mm, double Usual) x, int count)
         {
-            var way = new double[hours];
-            var (rain, wind) = AtmosphereStormSite.Year(storms.Through(y), p.LongitudeDeg, p.LatitudeDeg, y, way);
-            wind.CopyTo(ms, y * hours);
-            rain.CopyTo(mm, y * hours);
-            way.CopyTo(from, y * hours);
+            double[] usual = [x.Usual];
+            if (reading)
+                x = (new double[count], new double[count], new double[count], 0);
+            foreach (double[] part in new[] { x.Ms, x.From, x.Mm, usual })
+                if (reading)
+                    stream.ReadExactly(MemoryMarshal.AsBytes(part.AsSpan()));
+                else
+                    stream.Write(MemoryMarshal.AsBytes(part.AsSpan()));
+            x.Usual = usual[0];
         }
-        return (ms, from, mm, AtmosphereStormSite.Expected(storms.Through(AtmosphereStormSite.ExpectedYears - 1), p.LongitudeDeg, p.LatitudeDeg));
-    }
-    for (int c = 0; c < cities.Length; c++)
-        typhoons[seed, c] = Storm(cities[c].Place, years);
-    if (seed == 0)
+        for (int seed = 0; seed < seeds; seed++)
+            for (int c = 0; c < cities.Length; c++)
+                Block(ref typhoons[seed, c], years * hours);
         for (int c = 0; c < places.Length; c++)
-            placeStorms[c] = Storm(places[c].Place, 3);
+            Block(ref placeStorms[c], 3 * hours);
+    }
+    if (ready)
+        using (var stream = File.OpenRead(kept))
+            Keep(stream, true);
+    for (int seed = 0; seed < seeds && !ready; seed++)
+    {
+        var storms = new AtmosphereStorms(winds, tiles, seed, rules);
+        storms.Through(AtmosphereStormSite.ExpectedYears - 1);
+        (double[], double[], double[], double) Storm(AtmospherePlace p, int count)
+        {
+            double[] ms = new double[count * hours], from = new double[count * hours], mm = new double[count * hours];
+            for (int y = 0; y < count; y++)
+            {
+                var way = new double[hours];
+                var (rain, wind) = AtmosphereStormSite.Year(storms.Through(y), p.LongitudeDeg, p.LatitudeDeg, y, way);
+                wind.CopyTo(ms, y * hours);
+                rain.CopyTo(mm, y * hours);
+                way.CopyTo(from, y * hours);
+            }
+            return (ms, from, mm, AtmosphereStormSite.Expected(storms.Through(AtmosphereStormSite.ExpectedYears - 1), p.LongitudeDeg, p.LatitudeDeg));
+        }
+        for (int c = 0; c < cities.Length; c++)
+            typhoons[seed, c] = Storm(cities[c].Place, years);
+        if (seed == 0)
+            for (int c = 0; c < places.Length; c++)
+                placeStorms[c] = Storm(places[c].Place, 3);
+    }
+    if (!ready)
+        using (var stream = File.Create(kept))
+            Keep(stream, false);
+    Console.WriteLine($"Typhoons ({b}, {t}) ready {watch.Elapsed.TotalSeconds:f1} s");
+    return typhoonCache[key] = (typhoons, placeStorms);
 }
-if (!ready)
-    using (var stream = File.Create(kept))
-        Keep(stream, false);
-Console.WriteLine($"Typhoons ready {watch.Elapsed.TotalSeconds:f1} s");
 
 // The thick cloud of a typhoon's rain hides the breeze, as in AtmosphereWorld.Year.
 static double[] Cover(SiteWeather weather, in AtmospherePlace place, int seed, int year, double[] storm, double usual)
@@ -177,6 +185,7 @@ foreach (string arm in args.Skip(2).Where(a => a != "layers"))
     string name = arm.Split(':')[0];
     double[] v = [.. arm.Split(':')[1].Split(',').Select(x => double.Parse(x, CultureInfo.InvariantCulture))];
     var rules = new WindRules(v[0], v[1], v[2], v[3], v[4], v[5]);
+    var (typhoons, placeStorms) = GetTyphoons(rules);
     var data = new double[seeds * cities.Length][];
     var passages = new int[seeds * cities.Length][];
     var worlds = Enumerable.Range(0, seeds).Select(s => new AtmosphereSystems(winds, s, rules)).ToArray();

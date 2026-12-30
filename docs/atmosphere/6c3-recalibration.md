@@ -31,21 +31,21 @@ Committed before any candidate was run. The day-to-day limit and Casey Station's
 
 The owner accepted these winds as the new freeze, with the misses below. They are closed, not open work.
 
-**Wind now changes from day to day, but three calibration limits are still missed.** Across the ten cities the typical daily change rises from 0.15 to 1.37 m/s (target 0.6, ERA5 1.14) and the average over all ten matches ERA5, with a typical error of 0.54 m/s at each city. Calm share, strong-hour share and direction miss. The seven check cities, scored once after the candidate was locked in `707331b`, improve in the same way and also miss some limits.
+**Wind now changes from day to day, but three calibration limits are still missed.** Across the ten cities the typical daily change rises from 0.15 to 1.37 m/s (target 0.6, ERA5 1.14) and the average over all ten matches ERA5, with a typical error of 0.53 m/s at each city. Calm share, strong-hour share and direction miss. The seven check cities, scored once after the candidate was locked in `707331b`, improve in the same way and also miss some limits.
 
 | Measure | Limit | Before | Now | Check cities before | Check cities now |
 |---|---|---:|---:|---:|---:|
-| Mean speed bias, m/s | ±0.3 | −1.14 | −0.02 | −0.54 | 0.26 |
-| Mean speed error, m/s | 0.6 | 1.14 | 0.54 | 0.96 | **0.66** |
+| Mean speed bias, m/s | ±0.3 | −1.14 | −0.03 | −0.54 | 0.26 |
+| Mean speed error, m/s | 0.6 | 1.14 | 0.53 | 0.96 | **0.66** |
 | Calm share error, points | 10 | 27.4 | **12.5** | 23.2 | **14.0** |
 | Hours ≥5 m/s error, points | 8 | 15.6 | **9.0** | 9.5 | **8.1** |
-| P95 error, m/s | 1.5 | 2.45 | 1.10 | 1.72 | 1.42 |
+| P95 error, m/s | 1.5 | 2.45 | 1.09 | 1.73 | 1.42 |
 | Calm spell error, h | 3 | 19.3 | 1.8 | 27.4 | **3.5** |
-| Strong spell error, h | 3 | 1.3, 3 cities missing | 1.8 | 5.3, 3 cities missing | **3.3, 3 cities missing** |
+| Strong spell error, h | 3 | 1.3, 2 cities missing | 1.8 | 5.3, 3 cities missing | **3.3, 3 cities missing** |
 | Day-to-day change, m/s | ≥0.6 | 0.15 | 1.37 | 0.17 | 0.98 |
 | Direction error, ° | 35 | 40.8 | **39.3** | 27.2 | 25.1 |
 
-Bold means a miss. The missing cities are Anchorage, Singapore and Antofagasta, which have fewer than 30 strong spells in ten short model years.
+Bold means a miss. The missing cities on calibration `Before` are Miami and Tromsø; on check they are Anchorage, Singapore and Antofagasta, which have fewer than 30 strong spells in ten short model years.
 
 | Terrain, m/s against ERA5 | Before | Now |
 |---|---:|---:|
@@ -55,7 +55,7 @@ Bold means a miss. The missing cities are Anchorage, Singapore and Antofagasta, 
 | Open | −1.61 | −0.48 |
 | Coast | −1.26 | −0.28 |
 
-All five groups pass the 0.5 limit. The seasonal global maps are unchanged and still pass, because the base winds were not touched and the background averages out to nothing. **Casey Station**, reported separately, goes from 2.05 to 3.60 m/s against 5.34, with a P95 of 6.9 against 16.6.
+All five groups pass the 0.5 limit. The seasonal global maps are unchanged and still pass, because the base winds were not touched and the background averages out to nothing. **Casey Station**, reported separately, goes from 2.07 to 3.60 m/s against 5.34, with a P95 of 6.9 against 16.6.
 
 ## What changed
 
@@ -107,6 +107,17 @@ The background does most of the work. The extra systems bring open flats inside 
 - A colony year takes about 7 ms to calculate, from about 3 ms.
 - **Not tested:** nothing was run in the game. Typhoons, warnings, turbines, snow and whiteouts wait for 6C-4 and 6C-6. Existing 1.2 test colonies will see different weather.
 - ERA5's wave shape comes from 2018 alone, on a 5.6° grid.
+
+## Review fixes · 30 December 2026
+
+After the handoff review, three 6C-3 defects were fixed on `main`:
+
+1. **`AtmosphereStorms` now accepts `WindRules? rules = null`** (and `AtmosphereWorld` forwards `rules`). Live runs continue to use `WindRules.Current` (so typhoons interact with the new 2× slower passing lows; `1350/1354` Earth storms match 3C-6 — 6C-4 scores that delta first). Offline parity passes `WindRules.Frozen`.
+2. **Remaining `WindRules.Frozen` sites added in `parity_4a`** (`Corrected`, `Typhoons`, `Generated`, `Memory`, `Game`, `Words`).
+3. **`study_6c3` caches typhoons by `(Births, Travel)`** and passes each arm's `rules` into `AtmosphereStorms`, instead of sharing one `typhoons-{split}.bin` file across arms.
+4. **`score_6c3.py` preserves `final` (`column = 3`) `missing` and `m`** instead of letting `ordinary` (`column = 2`) overwrite them. That corrected `Before` final strong-spell missing cities from 3 to 2 (`Miami`, `Tromsø`), the footer P99/max, and Casey Station's `Before` baseline (`2.05` → `2.07`).
+
+Verification (Release, 0 warnings/errors, no game launch): `LocalWeather.Climate.Tests` `13,820 passed, 0 failed`; `Parity.dll storms` `all matched`; `Parity.dll wind-preview` passed; `Parity.dll game` matched `colony 34166` `1440/1440` (`colony 72375` `1404/1440`, matching the pre-existing 36-hour `all else as without` difference); `Study.dll` regenerated calibration and check arms (`0.0e+000` backwards-read diff); `score_6c3 verify` passed. Regenerated table shifts were tiny (`locked` bias `−0.02 → −0.03`, mean `0.54 → 0.53`, P95 `1.10 → 1.09`; `control` check P95 `1.72 → 1.73`).
 
 ## Reproduction
 

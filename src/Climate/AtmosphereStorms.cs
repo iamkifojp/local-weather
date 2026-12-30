@@ -95,7 +95,7 @@ internal sealed class AtmosphereStorm
 /// <summary>
 /// Every typhoon of a world, in order of birth from 40 days before year 0. Each one cools the sea and dries the air for those
 /// that follow, so years can only be worked out in order. Asking again, or for an earlier year, costs nothing.
-/// Repeats the accepted offline storms (tools/atmosphere/start_c2b.py). Uses no game objects. Safe on any thread.
+/// Repeats the accepted offline storms (tools/atmosphere/start_c2b.py) with <see cref="WindRules.Frozen"/>. Uses no game objects. Safe on any thread.
 /// </summary>
 internal sealed class AtmosphereStorms
 {
@@ -132,13 +132,13 @@ internal sealed class AtmosphereStorms
     internal AtmosphereStormBirths Births => births;
     internal AtmosphereStormSea Sea => sea;
 
-    internal AtmosphereStorms(AtmosphereWinds winds, AtmosphereTiles tiles, int seed)
+    internal AtmosphereStorms(AtmosphereWinds winds, AtmosphereTiles tiles, int seed, WindRules? rules = null)
     {
         this.seed = seed;
         sea = new(winds);
         births = new(tiles, winds.Grid, sea);
         // Its own copy, so that dropping past years never touches the weather a colony is using.
-        systems = new(winds, seed);
+        systems = new(winds, seed, rules);
     }
 
     /// <summary>

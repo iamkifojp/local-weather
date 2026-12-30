@@ -228,7 +228,7 @@ void Corrected(WeatherCorrections[] arms)
     var worlds = new Dictionary<string, AtmosphereSystems>();
     foreach (string world in new[] { "earth", "11-dev", "11-dev-earth30", "11-dev-earth40" })
     {
-        worlds[world] = new(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin"))), (int)Load($"{folder}/systems-{world}.bin")["seed"][0]);
+        worlds[world] = new(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin"))), (int)Load($"{folder}/systems-{world}.bin")["seed"][0], WindRules.Frozen);
         foreach (string path in Directory.GetFiles(folder, $"site-{world}-*.bin").Order(StringComparer.Ordinal))
         {
             string name = Path.GetFileNameWithoutExtension(path)[(6 + world.Length)..];
@@ -381,7 +381,7 @@ void Typhoons()
         Compare($"storm grid.{name}", a, b, 1e-6);
     var winds = new AtmosphereWinds(grid);
     int seed = (int)x["seed"][0];
-    var storms = new AtmosphereStorms(winds, tiles, seed);
+    var storms = new AtmosphereStorms(winds, tiles, seed, WindRules.Frozen);
     AtmosphereStormSea sea = storms.Sea;
     AtmosphereStormBirths births = storms.Births;
     Compare("storm sea", x["seas"], sea.SeaC.SelectMany(f => f).ToArray(), 1e-3);
@@ -434,25 +434,25 @@ void Typhoons()
     }
 
     // The same storms whether years are asked for one at a time, all at once, backwards or from two threads.
-    AtmosphereStorm[] whole = new AtmosphereStorms(winds, tiles, seed).Through(years - 1);
-    var step = new AtmosphereStorms(winds, tiles, seed);
+    AtmosphereStorm[] whole = new AtmosphereStorms(winds, tiles, seed, WindRules.Frozen).Through(years - 1);
+    var step = new AtmosphereStorms(winds, tiles, seed, WindRules.Frozen);
     for (int n = 0; n < years; n++)
         step.Through(n);
     Shares("storms year by year", Alike(whole, step.Through(years - 1)) ? 1 : 0, 1, 1);
     Shares("storms, early year asked late", Alike([.. whole.Where(s => s.Start < 5L * 60 * 60000)], step.Through(4)) ? 1 : 0, 1, 1);
-    var shared = new AtmosphereStorms(winds, tiles, seed);
+    var shared = new AtmosphereStorms(winds, tiles, seed, WindRules.Frozen);
     var both = new AtmosphereStorm[2][];
     Parallel.For(0, 2, n => both[n] = shared.Through(years - 1 - 10 * n));
     Shares("storms from two threads", Alike(whole, both[0]) && Alike([.. whole.Where(s => s.Start < 10L * 60 * 60000)], both[1]) ? 1 : 0, 1, 1);
 
     Time("storm sea and wind", () => new AtmosphereStormSea(winds));
     Time("storm births", () => new AtmosphereStormBirths(tiles, grid, sea));
-    Time("storms, set up and 20 years", () => new AtmosphereStorms(winds, tiles, seed).Through(years - 1));
+    Time("storms, set up and 20 years", () => new AtmosphereStorms(winds, tiles, seed, WindRules.Frozen).Through(years - 1));
     Time("typhoon share at Taiwan", () => AtmosphereStormSite.Expected(whole, 121.2, 23.8));
     Time("typhoon year at Taiwan", () => AtmosphereStormSite.Year(whole, 121.2, 23.8, 7));
     long before = GC.GetTotalMemory(true);
     start = Stopwatch.GetTimestamp();
-    var forty = new AtmosphereStorms(winds, tiles, seed);
+    var forty = new AtmosphereStorms(winds, tiles, seed, WindRules.Frozen);
     int born = forty.Through(39).Length;
     double took = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     Console.WriteLine($"time storms, 40 years {took:f0} ms, {born} storms, keeps {(GC.GetTotalMemory(true) - before) / 1048576.0:f1} MiB");
@@ -464,7 +464,7 @@ void Generated(string world)
 {
     var x = Load($"{folder}/{world}.bin");
     AtmosphereTiles tiles = Tiles(x);
-    var storms = new AtmosphereStorms(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), tiles, (int)Load($"{folder}/systems-{world}.bin")["seed"][0]);
+    var storms = new AtmosphereStorms(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), tiles, (int)Load($"{folder}/systems-{world}.bin")["seed"][0], WindRules.Frozen);
     AtmosphereStorm[] found = storms.Through(19);
     bool ok = found.SelectMany(s => s.Path).All(f => double.IsFinite(f.Longitude + f.Latitude + f.WindMs + f.SizeDeg + f.Damp + f.East + f.North));
     failed |= !ok;
@@ -575,7 +575,7 @@ void Memory(string world)
         last = now;
     }
     var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles)); Kept("winds");
-    var storms = new AtmosphereStorms(winds, tiles, seed); Kept("storm set up");
+    var storms = new AtmosphereStorms(winds, tiles, seed, WindRules.Frozen); Kept("storm set up");
     storms.Through(19); Kept("20 years of storms");
     var systems = new AtmosphereSystems(winds, seed, WindRules.Frozen);
     systems.BornIn(-1); systems.BornIn(0); systems.BornIn(1); Kept("three years of highs and lows");
@@ -629,7 +629,7 @@ void Game(string from)
         double[] p = x[$"place.{tile}"];
         AtmospherePlace place = new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
         // Runs from before 4B-3 saved no surroundings and no local wind.
-        AtmosphereLocalWind? local = x.TryGetValue($"near.{tile}", out double[]? near) ? new(place, (int)x[$"hills.{tile}"][0], Nearby(near)) : null;
+        AtmosphereLocalWind? local = x.TryGetValue($"near.{tile}", out double[]? near) ? new(place, (int)x[$"hills.{tile}"][0], Nearby(near), WindRules.Frozen) : null;
         WeatherMoment[] hours = w.Year(place, w.Expected(place), 0, local);
         string R(float v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
         string[] ours = [.. hours.Select((m, h) => Line(h, m) + (local == null ? "" : $"\t{R(m.LocalMs)}\t{R(m.LocalFrom)}"))], theirs = File.ReadAllLines(path);
@@ -653,7 +653,7 @@ void Words(string from)
         string tile = Path.GetFileNameWithoutExtension(path)[7..];
         double[] p = x[$"place.{tile}"];
         AtmospherePlace place = new(p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
-        AtmosphereLocalWind? local = x.TryGetValue($"near.{tile}", out double[]? near) ? new(place, (int)x[$"hills.{tile}"][0], Nearby(near)) : null;
+        AtmosphereLocalWind? local = x.TryGetValue($"near.{tile}", out double[]? near) ? new(place, (int)x[$"hills.{tile}"][0], Nearby(near), WindRules.Frozen) : null;
         StormPlace storm = new((float)p[6], (float)p[7], (float)p[8], (float)p[1]);
         var rows = w.Year(place, w.Expected(place), 0, local).Select((m, h) =>
         {
