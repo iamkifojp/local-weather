@@ -183,7 +183,7 @@ So the rules must be chosen again with the better climate, and the changing part
 
 **Ready for Claude Code · 30 December 2026 · Not started.** The owner prioritised more frequent, slower-moving ordinary highs and lows. Winter cyclones are a separate 1.2 feature. Keep the current freeze as the control. No coefficients have been adopted.
 
-Start a fresh session on main. Check the phase gate and review the [formation study](6c2-formations.md) and its diff at `73d7738` against the [pressure trace](6c2-ordinary-pressure.md). Use the [corrected ERA5 Earth](6c1-earth-era5.md) and the saved 6C-2 inputs. [Offline replay](../../tools/atmosphere/formation_6c2/Program.cs) isolates ordinary weather. The earlier all-weather baseline includes typhoons, so report the two separately.
+Start a fresh session on main. Check the phase gate and read the [formation study](6c2-formations.md), reviewed on 30 December, with its [scores](../../tools/atmosphere/score_6c2.py), the [pressure trace](6c2-ordinary-pressure.md) and the [layer check](6c2-layers.md). Use the [corrected ERA5 Earth](6c1-earth-era5.md) and the saved 6C-2 inputs. [Offline replay](../../tools/atmosphere/formation_6c2/Program.cs) isolates ordinary weather. The earlier all-weather baseline includes typhoons, so report the two separately.
 
 | Question | Recommended first comparison |
 |---|---|
@@ -191,6 +191,17 @@ Start a fresh session on main. Check the phase gate and review the [formation st
 | How long does a town feel the wind? | Try 65–85% of current steering speed before the cap. Start with the saved 2× formation and two-thirds speed case. Typical runs of a ≥1 m/s regional speed change increased from 11.3 to 15.8 hours. |
 | Should systems deepen or live longer? | Keep the current pressure range and 72–192 h lifetime initially. Consider modest pressure changes only if warranted. Twice the formations plus 50% more depth raised P99 to 11.44 m/s against ERA5’s 9.73 while typical daily changes remained small. |
 | Where are the remaining gaps? | Check whether the 47° belt preference leaves other latitudes too quiet. If needed, compare broader outer gradients separately, tracking peak strength and terrain effects. Avoid city or region multipliers. |
+
+<a id="moving-background"></a>
+**Added by the owner · 30 December 2026 · Constant moving background.** The [layer check](6c2-layers.md) found our city surface wind within 0.5 m/s of its seasonal average 77% of the time, against 3% in ERA5. More systems alone leave most of those quiet hours. Test the chosen systems with and without this background. All values are starting points, not adopted coefficients.
+
+1. **Background.** Add weak, moving pressure changes everywhere, felt at the surface and 850 hPa together. Aim for changes that keep about half their pattern after a day and fade within about 17° of longitude. Like the highs and lows, they must depend only on the world's seed and the date, so forecasts and reloads agree. Highs, lows and fronts stay the events players notice. Hold rain fixed at first.
+2. **Strength by latitude.** Set it from ERA5, counting what the highs and lows already supply. The total distance from the seasonal wind is about 2.1 m/s within 20° of the equator and 5.5 m/s at 35–60°. No city or region multipliers.
+3. **Layer ratios.** ERA5 moves in the ratio 1 : 1.5 : 3.6 at the surface, 850 and 250 hPa. Start the pressure slopes at 80–95% for 850 hPa and 55–65% for 250 hPa, against 75% and 35% now. Test them on existing highs and lows separately, since clouds read these winds. Do not multiply existing changes by the gap to ERA5. [That failed](6c2-layers.md#can-the-measured-ratios-be-applied).
+4. **250 hPa partly on its own.** The surrounding upper pattern accounts for about 46% of surface change at 35–60° and 5% in the tropics. Steering keeps its fixed seasonal winds in this trial. Letting it vary would move storm paths, so ask the owner first.
+5. **Mountain shelter in the same step.** Mountainous tiles are already 0.48 m/s too windy against a proposed limit of 0.5, and mountain edges 0.11. Terrain removes only about 5% of the wind on mountainous tiles. Report both groups first for every candidate, and adjust shelter by a general terrain rule if they overshoot.
+
+**Settle with the owner when registering targets.** Day-to-day change has no limit yet. The hourly city records give a typical 24-hour change of 1.26 m/s, against 0.15 now. Also decide whether Casey Station is scored separately, since one ice-edge tile (P95 of 16.6 against 3.7 m/s) weighs heavily on the average.
 
 **Evidence and stopping point**
 
