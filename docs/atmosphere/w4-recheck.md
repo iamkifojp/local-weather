@@ -41,7 +41,7 @@ Windy finds only 39 of 77 windy sites. Of the 47 sites it recommends, 39 are win
 
 Run `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tools/atmosphere/measure_6c6 -c Release --no-restore -- w4` from the repository root. Outputs in `.local/atmosphere/w4/` are `snow.csv`, `extremes.csv`, `filters_sample.csv` and `severe.csv`. The game can resolve rain or snow differently using actual outdoor temperature.
 
-## Visual check still open
+## Visual check passed
 
 Release runtime and steps built cleanly. Two launches found only Pickle's built-in scenarios. The approved retry used a temporary link in `RimWorld.app/Mods` and a separate windowed profile. It found all 80 local features. The link was removed on exit.
 
@@ -56,4 +56,10 @@ The owner approved one revised windowed check. The scenario searched 60 site-yea
 | Cirrus, tick 49803721 | `C01D00000006794B` | −9.3 °C, dry, 2.4 m/s. Streaks 1, Cirrus icon confirmed in the sky panel. |
 | Blizzard, tick 53276222 | `C01D00000006E84A` | −8.9 °C, 14.18 mm/h, 14.2 m/s. SnowHard with positive snowfall, InlandSnow strength and level both 1, Nimbostratus panel. |
 
-The first image is in `.local/atmosphere/w4/20261231-054757/cirrus.png`. The second did not persist. Pickle logged its exit 61 ms after the last observation. The scenario now waits for the PNG end chunk before continuing. That change built cleanly and has not been run. The blizzard's appearance remains unverified. Another game launch requires approval.
+The first image is in `.local/atmosphere/w4/20261231-054757/cirrus.png`. The second did not persist. Pickle logged its exit 61 ms after the last observation. The scenario now waits for the PNG end chunk before continuing.
+
+### Blizzard screenshot verified · 31 December 2026
+
+One further owner-approved windowed run with the PNG wait passed 1/1, exit 0, no skips or flakes (`.local/test-runs/pickle-eq2vxjzx/`). Both PNGs saved in `.local/atmosphere/w4/20261231-055049/`. The temporary mod link was removed on exit.
+
+The 5120 × 2764 blizzard screenshot shows blowing snow over the shore and forest, reduced visibility with colony labels still readable, the winter storm icon and the game's “Hard snow” readout at −9 °C. The same storm at tile 2768 reached InlandSnow strength and level 1 at tick 53276223, −8.9 °C, 14.18 mm/h, wind 14.2 m/s, panel Nimbostratus. This closes the visual check. Final values still await owner approval.

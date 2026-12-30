@@ -3302,3 +3302,9 @@ For the final version. The trial build stays as it is for T3.
 - `python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS/RimWorld" --profile .local/w4-profile --reports .local/test-runs --filter winter-w4.feature --scenario-seconds 480` passed 1/1, pickle-yd3el149. Temporary link removed.
 - Cirrus image verified. Blizzard confirmed in live state only. Missing final PNG, added end-chunk wait and built with .NET 10 `build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore --disable-build-servers` clean. No second launch.
 - W4 open for the blizzard visual and owner decision on thresholds and filters. Ask before another windowed run.
+
+### W4 blizzard visual verified · 31 December 2026 · Codex
+
+- One owner-approved windowed run using the two-storm command above passed 1/1, no skips or flakes, exit 0 (`pickle-eq2vxjzx`). Temporary link removed.
+- [Both PNGs saved](docs/atmosphere/w4-recheck.md#blizzard-screenshot-verified--31-december-2026). Visually confirmed blowing snow, reduced visibility, storm icon and Hard snow at tile 2768. Live strength and level both 1. No gameplay changes.
+- Visual check closed. W4 awaits owner approval of 3 mm/h, 8 m/s and the existing site filter choices.
