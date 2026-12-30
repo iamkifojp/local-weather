@@ -1,6 +1,6 @@
 # W1 · Winter cyclone model
 
-**Scored 31 December 2026 · Claude Code · four marks not fully met, [waiting for the owner](#result).** Marks were registered before any model code. The owner approved the four-stage plan and its defaults on 31 December 2026, and asked for the [site filter fixes](6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026) first.
+**Scored 31 December 2026 · Claude Code · accepted by the owner with [four marks not fully met](#result) and a quiet far north.** Do not retune. Marks were registered before any model code. The owner approved the four-stage plan and its defaults on 31 December 2026, and asked for the [site filter fixes](6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026) first.
 
 ## Approved plan
 
