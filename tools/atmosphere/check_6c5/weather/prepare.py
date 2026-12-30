@@ -8,6 +8,7 @@ import numpy as np
 from ...earth_6c1 import load_earth_era5, _lookalikes_standalone, EARTH_BIN
 from ...readers.real_earth import read_real_earth
 from ..inputs import OUT
+from .split_world import main as prepare_split_world
 
 DEST = OUT / "weather"
 
@@ -49,6 +50,7 @@ def sites(name, world, cold, warm, rain, ids):
 
 def main():
     DEST.mkdir(exist_ok=True, parents=True)
+    prepare_split_world()
     # Only the offline project compiles this variant. Fail if the hook moves.
     source = Path("src/Climate/AtmosphereStorms.cs").read_text()
     for before, after in [

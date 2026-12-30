@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../../.local/atmosphere/6c5/weather/TrialStorms.cs" />
-    <Compile Include="../../../../src/Climate/*.cs" Exclude="../../../../src/Climate/AtmosphereStorms.cs" />
+    <Compile Include="../../../../.local/atmosphere/6c5/weather/TrialWorld.cs" />
+    <Compile Include="../../../../src/Climate/*.cs" Exclude="../../../../src/Climate/AtmosphereStorms.cs;../../../../src/Climate/AtmosphereWorld.cs" />
   </ItemGroup>
 </Project>

@@ -214,3 +214,66 @@ tool=tools/atmosphere/check_6c5/weather
 "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" compare mean shelf-partial
 "$py" -B -m tools.atmosphere.check_6c5.weather.ocean --later
 ```
+
+## Narrower warming and separate oceans
+
+**30 December 2026 · design before scoring.** Keep the previous 75% range correction, 1.5 °C warming, 10–20° ramp and coast-aware rainfall. Move the smooth poleward fade from 35–45° to 27–37°, 24–34° or 21–31° in both hemispheres. Keep the game seed, land, birth and lifetime rules fixed. The shared arm applies that ocean to both weather systems. The split arm gives everyday weather, including local sea breezes, the regional ocean without added warmth and with full range correction. Typhoons keep their own ocean throughout, including their moving systems. Compare each pair on identical storm paths.
+
+Use the two previous periods (years 0–19 and 40–59) for selection. Reuse saved wide-band results. Prefer an arm with no crossings, invalid fixes or speed violations, 63.7–85.5 births/year, mean five-day survival at least 57.72% and no more than two percentage points below the wide control, and fewer tracks reaching 30° in each period. Average the two periods equally. Among candidates meeting those marks, prefer the closest mean reach to the observed 27.43%, then higher survival. Report the 32.43% upper reference in each period. If none qualify, report the trade-off. Reserve years 60–79 for a comparison with the original wide band.
+
+Use the first ten years of hourly weather at the same 18 sites. Define coastal sites before scoring as those with at least 0.05 local ocean exposure from the terrain trial. Compare P95 and mean wind errors with the matched records, plus strong-hour share, rain and the seven-city check group. Evaluate actual winds including typhoons. Separate ordinary hours to help explain changes. The observed wind statistics include all hours, so use ordinary-hour figures only for diagnosis.
+
+### Narrower band results · 30 December 2026
+
+**Recommendation.** Keep the 27–37° fade with a shared ocean as the next offline baseline. The narrower band reduced the share reaching 30° in all three periods, at a cost of 0.56–0.82 percentage points of five-day survival. Splitting the inputs had little effect on coastal high winds and would require another set of wind fields. No candidate has been adopted.
+
+**Remaining decision.** Before adjusting the ocean again, compare typhoon hours and ordinary hours separately at Numazu, Miami and Darwin. Measure how often storm winds reach each site, how long they last and their strength at the site. Numazu's high winds are concentrated in storm hours. Darwin is windy even outside storms. Keep the previously accepted wind calibration fixed.
+
+#### Storm selection and validation
+
+[Selection periods](6c5/bands/selection.csv) and [reserved years](6c5/bands/validation.csv). Each entry in the middle columns pairs five-day survival with the share reaching 30° absolute latitude. Each period is 20 years on the same Real Earth seed. The observed references are 64.72% and 27.43%.
+
+| Fade | Years 0–19 | Years 40–59 | Mean survival across selection periods | Years 60–79 |
+|---|---:|---:|---:|---:|
+| 35–45° control | 57.48% / 30.89% | 60.62% / 34.28% | 59.05% | 59.60% / 30.96% |
+| 27–37° | 56.92% / 30.30% | 59.80% / 33.21% | 58.36% | 58.79% / 30.42% |
+| 24–34° | 55.90% / 29.15% | 59.13% / 33.33% | 57.52% | — |
+| 21–31° | 56.11% / 28.63% | 58.52% / 31.55% | 57.31% | — |
+
+The narrowest band met the 32.43% poleward reference in both selection periods but missed the mean survival floor of 57.72%. Only 27–37° qualified. It still exceeded 32.43% in years 40–59 and fell below 57.72% survival in years 0–19. Its 3.05% share past 55° in years 0–19 also slightly exceeds the old 3.03% reference. There is no new waiver.
+
+In years 60–79, 488 of 1,604 storms reached 30° with the selected band versus 508 of 1,641 with the control. Both the number of births and the fraction travelling that far changed. Five-day survivors numbered 943 versus 978. The selected band produced 80.2 births/year, a median peak of 31.99 m/s and median travel of 5.36 m/s. All tested periods had zero equator crossings and spacing violations, finite fixes, travel below 30 m/s and peaks below 100 m/s. The smaller difference in the reserved period warrants caution.
+
+#### Coastal weather
+
+[Group errors](6c5/bands/scores.csv) and [site winds](6c5/bands/sites.csv) cover 16 coastal sites of the 18 total. The seven original check cities form a separate, overlapping group. The table gives mean absolute errors. P95 measures the high end of the hourly wind distribution. The regional row retains the earlier coastal rainfall estimate without extra ocean warming.
+
+| Ocean and fade | Coastal P95 m/s | Coastal mean m/s | Coastal strong hours, points | Seven-city P95 m/s | All-city rain mm/year |
+|---|---:|---:|---:|---:|---:|
+| Regional | 1.896 | 0.721 | 10.15 | 1.458 | 122.7 |
+| Shared 35–45° | 2.388 | 0.761 | 10.35 | 1.560 | 133.4 |
+| Split 35–45° | 2.362 | 0.758 | 10.24 | 1.520 | 133.5 |
+| Shared 27–37° | 2.293 | 0.763 | 10.28 | 1.513 | 135.4 |
+| Split 27–37° | 2.297 | 0.758 | 10.24 | 1.496 | 135.4 |
+| Shared 24–34° | 2.279 | 0.761 | 10.28 | 1.492 | 133.0 |
+| Split 24–34° | 2.284 | 0.755 | 10.21 | 1.492 | 133.0 |
+| Shared 21–31° | 2.284 | 0.763 | 10.31 | 1.504 | 131.5 |
+| Split 21–31° | 2.288 | 0.756 | 10.23 | 1.507 | 131.6 |
+
+The shared 27–37° band improved P95 error at nine of 16 coasts compared with the shared control. Numazu accounted for about two thirds of the total reduction. Its P95 went from 12.10 to 11.13 m/s against 5.86 m/s. Splitting the ocean gave 11.01 m/s, or 5.06 m/s outside the 1,067 hours classified as typhoon weather over ten years. Darwin gave 8.12 m/s with split inputs and 8.07 m/s outside storms, against 4.63 m/s overall. Miami gave 9.31 and 7.24 m/s against 5.41 m/s. The ordinary-hour numbers are diagnostic only. Identical tracks can have slightly different local arrival hours because the rain threshold includes everyday rain.
+
+#### Reproduction
+
+The [offline constructor](../../tools/atmosphere/check_6c5/weather/split_world.py) shares one storm catalogue across each pair. The shared wide-band control reuses its saved scores and lacks an ordinary-hour breakdown. Run after the preceding ocean comparison. Release build clean. No changes to runtime, game launch, full suite or additional generated-world runs. Output is under `.local/atmosphere/6c5/weather/bands/`.
+
+```sh
+py=.local/atmosphere/1c/venv/bin/python
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+tool=tools/atmosphere/check_6c5/weather
+"$py" -B -m tools.atmosphere.check_6c5.weather.split_world
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" bands
+"$py" -B -m tools.atmosphere.check_6c5.weather.bands
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" holdout 27
+"$py" -B -m tools.atmosphere.check_6c5.weather.bands --holdout
+```

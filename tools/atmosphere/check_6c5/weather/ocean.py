@@ -14,6 +14,10 @@ def measure(arm, later):
     path = DEST / (arm + ("-40" if later else "") + ".csv")
     if arm == "regional" and not later:
         path = OUT / "real-regional.csv"
+    return measure_file(path)
+
+
+def measure_file(path):
     paths = defaultdict(list)
     maximum = 0
     for r in read(path):

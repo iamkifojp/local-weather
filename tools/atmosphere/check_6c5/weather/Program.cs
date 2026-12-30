@@ -23,6 +23,11 @@ void Tracks(string label, AtmosphereTiles tiles, int seed, AtmosphereTiles? stee
 {
     var storms = new AtmosphereStorms(new(AtmosphereGrid.Build(tiles)), tiles, seed);
     if (steering != null) storms.Steering = new(new AtmosphereWinds(AtmosphereGrid.Build(steering)));
+    WriteTracks(label, storms, firstYear);
+}
+
+void WriteTracks(string label, AtmosphereStorms storms, int firstYear)
+{
     using var f = new StreamWriter($"{output}/{label}.csv");
     f.WriteLine("id,tick,lon,lat,wind_ms,land,travel");
     foreach (var s in storms.Through(firstYear + 19).Where(s => s.Start >= firstYear * 1440L * AtmosphereStorm.Hour))
@@ -41,7 +46,7 @@ int size = earth.LatitudeDeg.Length;
 var regional = earth with { WinterC = Read(fields, size), SummerC = Read(fields, size) };
 
 // Vary only the ocean, retaining the previous regional land and lake fields.
-AtmosphereTiles Ocean(string arm)
+AtmosphereTiles Ocean(string arm, int fade = 35)
 {
     var (mean, span, extra) = arm switch
     {
@@ -60,7 +65,7 @@ AtmosphereTiles Ocean(string arm)
     {
         if (!earth.IsOcean[i]) continue;
         double lat = Math.Abs(earth.LatitudeDeg[i]);
-        double rise = AtmosphereGrid.Ramp(lat, 10, 20) * (1 - AtmosphereGrid.Ramp(lat, 35, 45));
+        double rise = AtmosphereGrid.Ramp(lat, 10, 20) * (1 - AtmosphereGrid.Ramp(lat, fade, fade + 10));
         double mid = .5 * ((1 - mean) * (earth.SummerC[i] + earth.WinterC[i]) + mean * (summer[i] + winter[i])) + extra * rise;
         double half = .5 * ((1 - span) * (earth.SummerC[i] - earth.WinterC[i]) + span * (summer[i] - winter[i]));
         winter[i] = mid - half;
@@ -73,7 +78,42 @@ const string trial = output + "/ocean";
 Directory.CreateDirectory(trial);
 var cases = new List<(string Name, AtmosphereTiles Tiles)>();
 string cityFile = $"{output}/cities.csv";
-if (args is ["ocean"])
+const string bands = output + "/bands";
+var paired = new Dictionary<string, AtmosphereWorld>();
+if (args is ["bands"] or ["holdout", _])
+{
+    Directory.CreateDirectory(bands);
+    cityFile = $"{bands}/cities.csv";
+    bool holdout = args.Length == 2;
+    int[] fades = holdout ? [35, int.Parse(args[1])] : [35, 27, 24, 21];
+    var everyday = new AtmosphereWinds(AtmosphereGrid.Build(regional));
+    foreach (int fade in fades)
+    {
+        var ocean = Ocean("shelf-partial", fade);
+        var wind = new AtmosphereWinds(AtmosphereGrid.Build(ocean));
+        var catalogue = new AtmosphereStorms(wind, ocean, earthSeed);
+        if (holdout)
+        {
+            WriteTracks($"bands/{fade}-60", catalogue, 60);
+            continue;
+        }
+        if (fade != 35)
+        {
+            WriteTracks($"bands/{fade}-0", catalogue, 0);
+            WriteTracks($"bands/{fade}-40", catalogue, 40);
+        }
+        // The wide shared result is already saved as secondary.
+        if (fade != 35)
+        {
+            cases.Add(($"{fade}-shared", ocean));
+            paired.Add($"{fade}-shared", new(wind, earthSeed, catalogue));
+        }
+        cases.Add(($"{fade}-split", regional));
+        paired.Add($"{fade}-split", new(everyday, earthSeed, catalogue));
+    }
+    if (holdout) return;
+}
+else if (args is ["ocean"])
 {
     foreach (var arm in new[] { "original", "mean", "span", "partial", "shelf", "shelf-partial" })
         Tracks($"ocean/{arm}", Ocean(arm), earthSeed);
@@ -98,14 +138,15 @@ else if (args.Length == 0)
     Tracks("real-regional", regional, earthSeed);
     cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
 }
-else throw new ArgumentException("Expected no arguments, ocean or compare ARM SECONDARY.");
+else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands or holdout FADE.");
 
 using var rows = new StreamWriter(cityFile);
-rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c");
+rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c" +
+    (paired.Count == 0 ? "" : ",ordinary_p95,typhoon_hours"));
 foreach (var (name, tiles) in cases)
 {
-    string siteFile = name is "coast" or "combined" or "secondary" ? $"{trial}/coast-sites.csv" : $"{output}/{name}-sites.csv";
-    var world = new AtmosphereWorld(tiles, earthSeed);
+    string siteFile = paired.ContainsKey(name) || name is "coast" or "combined" or "secondary" ? $"{trial}/coast-sites.csv" : $"{output}/{name}-sites.csv";
+    var world = paired.GetValueOrDefault(name) ?? new AtmosphereWorld(tiles, earthSeed);
     var sites = File.ReadLines(siteFile).Select(l => l.Split(','))
         .ToDictionary(a => int.Parse(a[0]), a => a.Skip(1).Select(double.Parse).ToArray());
     using var r = new BinaryReader(File.OpenRead($"{output}/terrain.bin"));
@@ -131,7 +172,13 @@ foreach (var (name, tiles) in cases)
         double rain = hours.Sum(h => (double)h.Mm) / 10;
         double snow = hours.Count(h => h.Falling == FallingKind.Snow) / 10d;
         double wet = hours.Count(h => h.Mm > 0) / 10d;
-        rows.WriteLine($"{name},{i},{speeds.Average()},{calm},{strong},{speeds[(int)(.95 * speeds.Length)]},{rain},{snow},{wet},{place.WinterC},{place.SummerC}");
+        string diagnostics = "";
+        if (paired.Count != 0)
+        {
+            var ordinary = hours.Where(h => !h.InTyphoon).Select(h => h.LocalMs).Order().ToArray();
+            diagnostics = $",{ordinary[(int)(.95 * ordinary.Length)]},{hours.Length - ordinary.Length}";
+        }
+        rows.WriteLine($"{name},{i},{speeds.Average()},{calm},{strong},{speeds[(int)(.95 * speeds.Length)]},{rain},{snow},{wet},{place.WinterC},{place.SummerC}{diagnostics}");
     }
     Console.WriteLine($"{name} cities");
 }

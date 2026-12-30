@@ -3092,3 +3092,14 @@ For the final version. The trial build stays as it is for T3.
 - [Results, commands and city scores](docs/atmosphere/6c5-checker.md#results-and-next-decision). Offline Release build clean. Six new ocean screens, three later-period runs, three ten-year city comparisons. No game launch or full suite.
 - The primary selection produced too many births. The secondary 75% range adjustment plus subtropical warming gave 81.25 births/year, 60.62% five-day survival versus 52.83% in years 40–59, but 34.28% passed 30°. No crossings or unsafe speeds. Coastal rain reduced check-city error from 146 to 122 mm/year.
 - Keep the trial offline. Recommend testing a narrower warming band and separating storm ocean inputs from everyday winds. Runtime adoption, generated-world calibration, rate and cap remain open in 6C-5. Local main, unpushed.
+
+**6C-5 / narrower ocean warming and separate inputs approved / 30 December 2026 / Codex**
+
+- Compare the previous 35–45° fade with three earlier fades. Keep the coast-aware rainfall and trial climate coefficients fixed. Pair shared and separate ocean inputs in the offline weather tool.
+- Priorities are five-day survival, fewer storms past 30° and more realistic coastal winds. [Design](docs/atmosphere/6c5-checker.md#narrower-warming-and-separate-oceans).
+
+**6C-5 / narrower ocean bands and split inputs compared / 30 December 2026 / Codex**
+
+- [Commands, results and limitations](docs/atmosphere/6c5-checker.md#narrower-band-results--30-december-2026). Release tool clean. Three narrower fades, seven new ten-year city runs and a separate 20-year comparison. No runtime changes, game launch or full suite.
+- Only 27–37° qualified. Reserved years gave 58.79% survival vs 59.60%, 30.42% past 30° vs 30.96%. Coastal P95 error 2.388 → 2.293 m/s shared, 2.297 split. No crossings or unsafe speeds.
+- Await owner direction. Recommend the shared 27–37° band as the offline baseline and a storm exposure comparison at Numazu, Miami and Darwin. No rate, cap or adoption decision. Local main, unpushed.
