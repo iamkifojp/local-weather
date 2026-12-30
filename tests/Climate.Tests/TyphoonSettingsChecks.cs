@@ -11,6 +11,7 @@ namespace PlanetsmithLocalWeather.Tests;
 internal static class TyphoonSettingsChecks
 {
     private const int Hours = AtmosphereSystems.YearHours;
+    private static readonly TyphoonDial Most = new(TyphoonNumber.Unlimited, TyphoonStrength.Unlimited), Least = new(TyphoonNumber.Half, TyphoonStrength.Weak);
     private const long Year = Hours * (long)AtmosphereStorm.Hour;
 
     private static void Require(bool ok, string what)
@@ -21,7 +22,7 @@ internal static class TyphoonSettingsChecks
 
     internal static void Check()
     {
-        foreach (string? bad in new[] { null, "", "9,2", "2", "2,2;5000", "2,2;7500:3,3;5000:2,2", "2,2;2501:3,3", "x,y", "2,2;-2500:1,1", "100:2,2" })
+        foreach (string? bad in new[] { null, "", "2,2", "Half", "Half,Weak;5000", "Half,Weak;7500:Half,Balanced;5000:Half,Weak", "Half,Weak;2501:Half,Balanced", "x,y", "Half,Weak;-2500:Half,Balanced", "100:Half,Weak" })
             Require(TyphoonHistory.Load(bad).Same(TyphoonHistory.Normal), $"'{bad}' is not read as normal");
         Require(TyphoonHistory.Normal.Save() == null, "Normal typhoons are written to the save");
 
@@ -30,13 +31,13 @@ internal static class TyphoonSettingsChecks
         AtmosphereWorld planet = AtmosphereWorld.Checked(tiles, 77);
         Require(ReferenceEquals(planet, planet.With(TyphoonHistory.Load(null))), "Normal settings make another planet");
         // Worked out separately, normal settings must give the very same storms.
-        AtmosphereWorld strongAll = planet.With(new(new TyphoonDial(2, 4)));
+        AtmosphereWorld strongAll = planet.With(new(new TyphoonDial(TyphoonNumber.Realistic, TyphoonStrength.Unlimited)));
         AtmosphereWorld back = strongAll.With(TyphoonHistory.Normal);
         Require(Paths(planet.Storms(2)).SequenceEqual(Paths(back.Storms(2))) && planet.Storms(2).Length > 0, "Normal storms differ");
 
-        double[] counts = [.. Enumerable.Range(0, 5).Select(n => planet.TyphoonsAYear(new(n, 2)))];
+        double[] counts = [.. Enum.GetValues<TyphoonNumber>().Select(n => planet.TyphoonsAYear(new(n, TyphoonStrength.Realistic)))];
         Require(counts.Zip(counts.Skip(1)).All(p => p.First < p.Second) && counts[2] == planet.Report!.StormsUsed, $"Counts: {string.Join(", ", counts)}");
-        double[] winds = [.. Enumerable.Range(0, 5).Select(n => planet.With(new(new TyphoonDial(2, n))).Storms(9).Average(s => s.Path.Max(f => f.WindMs)))];
+        double[] winds = [.. Enum.GetValues<TyphoonStrength>().Select(n => planet.With(new(new TyphoonDial(TyphoonNumber.Realistic, n))).Storms(9).Average(s => s.Path.Max(f => f.WindMs)))];
         Require(winds.Zip(winds.Skip(1)).All(p => p.First < p.Second), $"Winds: {string.Join(", ", winds)}");
 
         // On the path of a storm in the middle of some year, so that storms pass on both sides of the change.
@@ -53,12 +54,13 @@ internal static class TyphoonSettingsChecks
 
         // A change in the middle of a typhoon, then another.
         long first = wet[wet.Length / 2], second = Math.Min(Hours - 100, first + 200);
-        TyphoonHistory one = TyphoonHistory.Normal.Change(origin + (first - 1) * AtmosphereStorm.Hour + 700, new(4, 4));
-        TyphoonHistory two = one.Change(origin + (second - 1) * AtmosphereStorm.Hour, new(0, 0));
+        TyphoonHistory one = TyphoonHistory.Normal.Change(origin + (first - 1) * AtmosphereStorm.Hour + 700, Most);
+        TyphoonHistory two = one.Change(origin + (second - 1) * AtmosphereStorm.Hour, Least);
         Require(one.Changed == origin + first * AtmosphereStorm.Hour && two.Count == 3, "A change starts at the wrong hour");
-        Require(two.Change(two.Changed - 1, new(4, 4)).Same(one), "A change taken back before it began is still there");
+        Require(two.Change(two.Changed - 1, Most).Same(one), "A change taken back before it began is still there");
         AtmosphereWorld after = planet.With(one), later = after.With(two);
         WeatherMoment[] a = Lived(after, at), b = Lived(later, at);
+        Require(a.All(m => float.IsFinite(m.Mm + m.WindMs + m.LocalMs)), "The strongest typhoons have a broken hour");
         Same(old[..(int)first], a[..(int)first], "The past changed");
         Same(a[..(int)second], b[..(int)second], "The past changed the second time");
         Require(Differ(old, a, (int)first) && Differ(a, b, (int)second), "A change did nothing");
@@ -74,13 +76,13 @@ internal static class TyphoonSettingsChecks
         for (int year = at - 1; year <= at + 1; year++)
             Same(Lived(later, year), Lived(loaded, year), $"Loading changed year {year}");
         // The usual weather of a place knows only today's settings.
-        Require(later.Expected(place) == planet.With(new(new TyphoonDial(0, 0))).Expected(place) &&
-            later.Usual().Storms(at).Length == planet.With(new(new TyphoonDial(0, 0))).Storms(at).Length, "Usual weather mixes settings");
+        Require(later.Expected(place) == planet.With(new(Least)).Expected(place) &&
+            later.Usual().Storms(at).Length == planet.With(new(Least)).Storms(at).Length, "Usual weather mixes settings");
 
         // A colony ten years in, with three changes this year.
         TyphoonHistory busy = TyphoonHistory.Normal;
         for (int n = 1; n <= 3; n++)
-            busy = busy.Change(10 * Year + n * 200 * AtmosphereStorm.Hour, new(n, 4 - n));
+            busy = busy.Change(10 * Year + n * 200 * AtmosphereStorm.Hour, new((TyphoonNumber)(n % 3), (TyphoonStrength)(3 - n)));
         long start = Stopwatch.GetTimestamp();
         Lived(planet.With(busy), 10);
         Console.WriteLine($"Typhoon settings passed. A year {string.Join(", ", counts.Select(c => c.ToString("F0")))}; strongest wind {string.Join(", ", winds.Select(w => w.ToString("F0")))} m/s. " +

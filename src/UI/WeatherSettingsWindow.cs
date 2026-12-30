@@ -175,9 +175,9 @@ internal sealed class WeatherSettingsWindow
         void DrawTyphoons()
         {
             TyphoonDial dial = ColonyWeather.Picked;
-            int many = Level("LocalWeather_TyphoonMany", dial.Many), strong = Level("LocalWeather_TyphoonStrong", dial.Strong);
-            if ((many, strong) != (dial.Many, dial.Strong))
-                ColonyWeather.Picked = dial = new(many, strong);
+            TyphoonDial picked = new(Level("LocalWeather_TyphoonMany", dial.Many), Level("LocalWeather_TyphoonStrong", dial.Strong));
+            if (picked != dial)
+                ColonyWeather.Picked = dial = picked;
             if (!modern || apiOnly || TyphoonCount.Line(PlanetPage.World, dial) is not { } line)
                 return;
             Rect row = listing.GetRect(Text.LineHeight);
@@ -186,8 +186,24 @@ internal sealed class WeatherSettingsWindow
             Widgets.Label(row, line);
         }
 
-        int Level(string key, int level) => Mathf.RoundToInt(NewSlider(key + "Tip", key.Translate((key + level).Translate()),
-            level, 0f, TyphoonDial.Most, true, 1f, 24f));
+        // A slider through named steps, with what the chosen one means below it.
+        T Level<T>(string key, T level) where T : struct, Enum
+        {
+            T[] steps = Enum.GetValues<T>();
+            level = steps[Mathf.RoundToInt(NewSlider(key + "Tip", key.Translate((key + level).Translate()), Array.IndexOf(steps, level),
+                0f, steps.Length - 1, true, 1f, 24f))];
+            if (modern && !apiOnly)
+            {
+                string text = (key + level + "Means").Translate();
+                Text.Font = GameFont.Tiny;
+                Rect row = listing.GetRect(Text.CalcHeight(text, listing.ColumnWidth - 24f));
+                row.xMin += 24f;
+                Widgets.Label(row, text);
+                Text.Font = GameFont.Small;
+                listing.Gap(6f);
+            }
+            return level;
+        }
 
         void ResetWith(Action reset)
         {

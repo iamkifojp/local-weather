@@ -7,26 +7,29 @@ using System.Linq;
 
 namespace PlanetsmithLocalWeather;
 
-/// <summary>The player's two typhoon settings, each from 0 to 4. 2 is normal and changes nothing.</summary>
-internal readonly record struct TyphoonDial(int Many, int Strong)
+internal enum TyphoonNumber : byte { Half, ThreeQuarters, Realistic, Unlimited }
+internal enum TyphoonStrength : byte { Weak, Balanced, Realistic, Unlimited }
+
+/// <summary>The player's two typhoon settings. Realistic changes nothing. The names are written to saves.</summary>
+internal readonly record struct TyphoonDial(TyphoonNumber Many, TyphoonStrength Strong)
 {
-    internal const int Most = 4;
-    // Twice the chance gives only about a third more storms, because each one cools the sea for the next.
-    private static readonly double[] Chances = [.5, .75, 1, 1.5, 2], Strengths = [.7, .85, 1, 1.15, 1.3];
+    internal static readonly TyphoonDial Normal = new(TyphoonNumber.Realistic, TyphoonStrength.Realistic);
 
-    internal static readonly TyphoonDial Normal = new(2, 2);
-
-    internal double Chance => Chances[Many];
-    internal double Strength => Strengths[Strong];
+    /// <summary>
+    /// Each storm cools the sea for the next, so the count changes less than the chance. A third of it leaves half the storms,
+    /// and twice as much gives about a third more. See docs/atmosphere/6b2-storm-settings.md.
+    /// </summary>
+    internal double Chance => Many switch { TyphoonNumber.Half => .33, TyphoonNumber.ThreeQuarters => .6, TyphoonNumber.Unlimited => 2, _ => 1 };
+    internal double Strength => Strong switch { TyphoonStrength.Weak => .7, TyphoonStrength.Balanced => .85, TyphoonStrength.Unlimited => 1.3, _ => 1 };
 
     /// <summary>What was saved, or null when it cannot be read.</summary>
     internal static TyphoonDial? Read(string? text) =>
-        text?.Split(',') is [var many, var strong] && Level(many) is { } m && Level(strong) is { } s ? new(m, s) : null;
+        text?.Split(',') is [var many, var strong] && Named(many, out TyphoonNumber m) && Named(strong, out TyphoonStrength s) ? new(m, s) : null;
 
-    private static int? Level(string text) =>
-        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int level) && level <= Most ? level : null;
+    // Enum.TryParse alone would take a number too.
+    private static bool Named<T>(string text, out T value) where T : struct, Enum => Enum.TryParse(text, out value) && value.ToString() == text;
 
-    public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{Many},{Strong}");
+    public override string ToString() => $"{Many},{Strong}";
 }
 
 /// <summary>

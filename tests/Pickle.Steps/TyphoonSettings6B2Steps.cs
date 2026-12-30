@@ -17,7 +17,8 @@ namespace PlanetsmithLocalWeather.Tests;
 [PickleSteps]
 public static class TyphoonSettings6B2Steps
 {
-    private const string Folder = ".local/atmosphere/6b2/look";
+    private const string Folder = ".local/atmosphere/6b2/look-named";
+    private static readonly TyphoonDial First = new(TyphoonNumber.ThreeQuarters, TyphoonStrength.Balanced), Most = new(TyphoonNumber.Unlimited, TyphoonStrength.Unlimited);
 
     [Then("the typhoon settings reach the ship, the colony, the next hours and the save", TimeoutSeconds = 290)]
     public static async Task Run(PickleContext ctx)
@@ -31,14 +32,14 @@ public static class TyphoonSettings6B2Steps
             await ctx.WaitUntil(() => LandingPlanet.Ready() != null, 60f);
             AtmosphereWorld normal = LandingPlanet.Ready()!;
             ctx.Require(normal.Typhoons.Same(TyphoonHistory.Normal), "The ship does not start with normal typhoons");
-            settings.NewTyphoons = new(3, 1);
-            await ctx.WaitUntil(() => LandingPlanet.Ready() is { } p && p.Typhoons.Now == new TyphoonDial(3, 1), 60f);
+            settings.NewTyphoons = First;
+            await ctx.WaitUntil(() => LandingPlanet.Ready() is { } p && p.Typhoons.Now == First, 60f);
             ctx.Assert(!LandingPlanet.Ready()!.Storms(0).Select(s => s.Id).SequenceEqual(normal.Storms(0).Select(s => s.Id)), "The ship's typhoons did not change");
             PlanetTile home = Enumerable.Range(0, Find.WorldGrid.TilesCount).Select(i => new PlanetTile(i)).Where(t => TileFinder.IsValidTileForNewSettlement(t))
                 .OrderBy(t => Math.Abs(Math.Abs(Find.WorldGrid.LongLatOf(t).y) - 25)).First();
             await Forecast5D5Steps.Settle(ctx, home);
             settings.NewTyphoons = TyphoonDial.Normal;
-            ctx.Assert(ColonyWeather.Typhoons.Save() == "3,1" && Planet().Typhoons.Now == new TyphoonDial(3, 1), $"The colony has {ColonyWeather.Typhoons.Save()}");
+            ctx.Assert(ColonyWeather.Typhoons.Save() == First.ToString() && Planet().Typhoons.Now == First, $"The colony has {ColonyWeather.Typhoons.Save()}");
 
             Map map = Find.CurrentMap;
             ctx.Require(AtmosphereColonies.Controls(map, out var before), "The new weather does not run the colony");
@@ -53,22 +54,25 @@ public static class TyphoonSettings6B2Steps
             string past = Hours(before!, year, hour + 1), coming = Hours(before!, hour + 1, year + 1440);
 
             await Open(ctx);
-            await ctx.WaitUntil(() => TyphoonCount.Line(Planet(), new(3, 1)) != "LocalWeather_TyphoonsCounting".Translate(), 30f);
+            await ctx.WaitUntil(() => TyphoonCount.Line(Planet(), First) != "LocalWeather_TyphoonsCounting".Translate(), 30f);
             await Shot(ctx, "1-colony");
-            ColonyWeather.Picked = new(4, 4);
-            await Shot(ctx, "2-counting");
-            await ctx.WaitUntil(() => TyphoonCount.Line(Planet(), new(4, 4)) != "LocalWeather_TyphoonsCounting".Translate(), 30f);
-            await Shot(ctx, "3-most");
-            Say($"{TyphoonCount.Line(Planet(), new(3, 1))} / {TyphoonCount.Line(Planet(), new(4, 4))}");
+            await ctx.Click("btn:" + "LocalWeather_ResetStorms".Translate().Resolve());
+            ctx.Assert(ColonyWeather.Picked == TyphoonDial.Normal, "Reset storms left the typhoon settings");
+            await Shot(ctx, "2-realistic");
+            ColonyWeather.Picked = Most;
+            await Shot(ctx, "3-counting");
+            await ctx.WaitUntil(() => TyphoonCount.Line(Planet(), Most) != "LocalWeather_TyphoonsCounting".Translate(), 30f);
+            await Shot(ctx, "4-unlimited");
+            Say($"{TyphoonCount.Line(Planet(), First)} / {TyphoonCount.Line(Planet(), Most)}");
             await ctx.Click("btn:" + "LocalWeather_Version".Translate("1.1").Resolve());
-            await Shot(ctx, "4-looking-at-1.1");
+            await Shot(ctx, "5-looking-at-1.1");
             ctx.Assert(ColonyWeather.Typhoons.Count == 1, "A change was applied before the window closed");
             long start = Stopwatch.GetTimestamp();
             Find.WindowStack.TryRemove(typeof(Dialog_ModSettings));
-            await ctx.WaitUntil(() => LiveAtmosphere.Active && !LiveAtmosphere.Working && Planet().Typhoons.Now == new TyphoonDial(4, 4) && !LongEventHandler.AnyEventNowOrWaiting, 60f);
+            await ctx.WaitUntil(() => LiveAtmosphere.Active && !LiveAtmosphere.Working && Planet().Typhoons.Now == Most && !LongEventHandler.AnyEventNowOrWaiting, 60f);
             string saved = ColonyWeather.Typhoons.Save()!;
             Say($"changed in {Stopwatch.GetElapsedTime(start).TotalSeconds:F1} s, work {LiveAtmosphere.Took.WorkMs:F0} ms, saved as {saved}");
-            ctx.Assert(settings.NewTyphoons == TyphoonDial.Normal && saved == $"3,1;{(hour + 1) * 2500}:4,4", "The change reached new games or began at the wrong hour");
+            ctx.Assert(settings.NewTyphoons == TyphoonDial.Normal && saved == $"{First};{(hour + 1) * 2500}:{Most}", "The change reached new games or began at the wrong hour");
             ctx.Require(AtmosphereColonies.Controls(map, out var after), "The new weather stopped after the change");
             string next = Hours(after!, hour + 1, year + 1440);
             ctx.Assert(Hours(after!, year, hour + 1) == past, "The past changed");

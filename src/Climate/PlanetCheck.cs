@@ -80,7 +80,7 @@ internal sealed class PlanetCheck
         var ordinary = new AtmosphereWinds(AtmosphereGrid.Build(tiles), rules.LevelSea);
         var winds = ReferenceEquals(eased, tiles) ? ordinary : new AtmosphereWinds(AtmosphereGrid.Build(eased), rules.LevelSea);
 
-        AtmosphereStorms Try(double rate, bool guard) => new(winds, eased, seed, rate == 1 ? rules : rules with { StormRate = rules.StormRate * rate }, ordinary, guard);
+        AtmosphereStorms Try(double rate, bool guard) => new(winds, eased, seed, rate == 1 ? rules : rules with { StormRate = rules.StormRate * rate }, ordinary, guard) { Eased = rate };
         static double Average(AtmosphereStorms storms) => storms.Through(Years - 1).Length / (double)Years;
 
         AtmosphereStorms final = Try(1, true);

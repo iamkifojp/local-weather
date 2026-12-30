@@ -11,15 +11,30 @@
 
 ## As built · 31 December 2026
 
-- **Storms page, under Typhoons:** how many (far fewer to many more), how strong (much weaker to much stronger), and "About 50 typhoons a year on this planet". The number is a 20-year average of every storm, weaker ones included. It needs a planet, so the main menu shows none.
-- **What they set.** Chance of a storm × 0.5, 0.75, 1, 1.5, 2. Strength × 0.7, 0.85, 1, 1.15, 1.3. In the main menu they set new games, in a game only that save. They stay usable with storm events off, because typhoons still bring wind and rain then.
+- **Storms page, under Typhoons.** The owner named the steps on 31 December 2026 and asked for one between Half and Realistic. A short line under each slider says what the step means, then "About 50 typhoons a year on this planet". That number is a 20-year average of every storm, weaker ones included. It needs a planet, so the main menu shows none.
+- In the main menu they set new games, in a game only that save. They stay usable with storm events off, because typhoons still bring wind and rain then.
+
+| How many | Chance of a storm | Storms a year, `11-dev` / `parity-beta` / both with a sea 10 °C warmer |
+|---|---|---|
+| Half | × 0.33 | 25 / 23 / 48 / 38 |
+| Three quarters | × 0.6 | about 37 / 34 / 67 / 56, between trials at 0.58 and 0.62 |
+| Realistic, the default | × 1 | 50 / 46 / 88 / 74 |
+| Unlimited | × 2, no yearly limit, no easing by the planet check | 67 / 63 / 118 / 101 |
+
+| How strong | Target strength | Median / largest peak on `11-dev`, m/s |
+|---|---|---|
+| Weak | × 0.7 | 23 / 67 |
+| Balanced | × 0.85 | 26 / 82 |
+| Realistic, the default | × 1 | 29 / 96 |
+| Unlimited | × 1.3, without the easing above 98 m/s | 35 / 125 |
+
 - **The save** keeps every setting with the tick it began (`localWeatherTyphoons`). Without it, typhoons are normal. A change starts at the next whole hour when the window closes, after about 1 s of loading.
 - **The past stays exact.** Each stretch of a year comes from that year calculated with only the settings known then, including its own usual typhoon rain. The Weather tab, landing screen and site filters describe the present settings.
-- **Yearly limit.** The planet check stops at 120 storms a year. With "Many more" on a very stormy planet (`11-dev` with a sea 10 °C warmer) that blocked 102 storms in 20 years, each after its year was already full. The limit now grows with the slider and blocked none. Normal and lower keep 120, "More" allows 180 and "Many more" 240, though the fullest year measured was 129. **The owner chose 120 in 6C-5, so this awaits the owner.**
+- **Yearly limit.** The planet check's limit of 120 storms a year applies to every step except Unlimited. With it, twice the chance on `11-dev` with a sea 10 °C warmer lost 102 storms in 20 years, each after its year was already full.
 
-**Checks.** Release builds clean. `typhoon-settings` passed: normal repeats the same storms, a change in mid-typhoon and a second one leave every earlier hour and older path the same, and a planet loaded from the saved text gives the same three years. `planet-check`, `typhoon-approach`, `site-climate` and `orbital-filter` still pass. Year 10 with three changes took 2.9 s on the very stormy planet. One windowed run of `typhoon-settings-6b2.feature` passed 1/1 (`pickle-hrcmsk_4`): landing screen, colony, change, save and reload, with screenshots in `.local/atmosphere/6b2/look`. After it, only the gray line at the top was shortened and the yearly limit changed.
+**Checks.** Release builds clean. `typhoon-settings` passed: normal repeats the same storms, a change in mid-typhoon and a second one leave every earlier hour and older path the same, and a planet loaded from the saved text gives the same three years. `planet-check`, `typhoon-approach`, `site-climate` and `orbital-filter` still pass. Year 10 with three changes took 2.9 s on the very stormy planet. `typhoon-settings-6b2.feature` passed 1/1 in two windowed runs, the second with the named steps (`pickle-au3zv11l`): landing screen, colony, reset, change, save and reload. Screenshots are in `.local/atmosphere/6b2/look-named`.
 
-**Not checked in the game:** those two last changes, the sliders in the main menu, a change during a typhoon over the colony, and a changed setting's note on the Your planet page.
+**Not checked:** in the game, the sliders in the main menu, a change during a typhoon over the colony, and the note on the Your planet page. Unlimited on a planet whose typhoons the check had thinned out was not run anywhere, as none of the four test planets needed it.
 
 The rest of this page is the proposal as reviewed. The mockup is `.local/atmosphere/6b2/mockup.html`. Every slider position shows storms calculated for `11-dev`. The trial ran on a scratch copy of the climate code, kept as `trial.patch` and `Program.cs` beside it.
 

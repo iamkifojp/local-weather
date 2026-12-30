@@ -142,6 +142,9 @@ internal sealed class AtmosphereStorms
     internal AtmosphereStormBirths Births => births;
     internal AtmosphereStormSea Sea => sea;
 
+    /// <summary>What the planet check multiplied every chance by. Unlimited typhoons go without it.</summary>
+    internal double Eased { get; init; } = 1;
+
     /// <param name="ordinary">The planet's own winds for passing lows, when typhoons read an eased copy.</param>
     /// <param name="guard">Whether the safety limits apply. Only <see cref="PlanetCheck"/> asks for them.</param>
     internal AtmosphereStorms(AtmosphereWinds winds, AtmosphereTiles tiles, int seed, WindRules? rules = null, AtmosphereWinds? ordinary = null, bool guard = false)
@@ -160,6 +163,7 @@ internal sealed class AtmosphereStorms
     internal AtmosphereStorms(AtmosphereStorms planet, TyphoonHistory history)
     {
         (guard, rules, seed, apartCos, sea, births, History) = (planet.guard, planet.rules, planet.seed, planet.apartCos, planet.sea, planet.births, history);
+        Eased = planet.Eased;
         systems = new(planet.systems.Winds, seed, planet.systems.Rules);
     }
 
@@ -228,7 +232,10 @@ internal sealed class AtmosphereStorms
         var (region, first, end) = births.Regions[r];
         string name = id.ToString(CultureInfo.InvariantCulture);
         double Draw(string tag) => AtmosphereRandom.Share(string.Create(CultureInfo.InvariantCulture, $"{seed}:{tick}:{region}:{name}:{tag}"));
-        double chance = Draw("opp"), rate = rules.StormRate * History.At(tick).Chance;
+        double chance = Draw("opp");
+        TyphoonDial dial = History.At(tick);
+        bool limited = dial.Many != TyphoonNumber.Unlimited;
+        double rate = rules.StormRate * dial.Chance / (limited ? 1 : Eased);
         if (chance >= Min(.95, rate * births.Plain[r * YearDays + date]))
             return;
         SettleTo(tick);
@@ -263,7 +270,7 @@ internal sealed class AtmosphereStorms
             if (s.CentreAt(tick).Dot(at) > apartCos)
                 return;
 
-        if (guard && Full(tick))
+        if (guard && limited && Full(tick))
         {
             Guards = Guards with { Refused = Guards.Refused + 1 };
             return;
@@ -295,8 +302,7 @@ internal sealed class AtmosphereStorms
         int born = 0;
         for (int i = all.Count - 1; tick >= 0 && i >= 0 && all[i].Start >= tick / year * year; i--)
             born++;
-        // A player who asks for more gets a higher limit. Otherwise a stormy planet would have none left for the end of the year.
-        return born >= PlanetCheck.MostStorms * Max(1, History.At(tick).Chance);
+        return born >= PlanetCheck.MostStorms;
     }
 
     private static long FloorHour(long tick) => (tick - AtmosphereStormSea.Mod(tick, Hour)) / Hour;
@@ -523,7 +529,9 @@ internal sealed class AtmosphereStorms
         // What makes this storm different from others: vigour, natural age, passing gusts and its own wandering.
         double vigour = .82 + .36 * AtmosphereRandom.Share($"{seed}:{name}:vigour");
         byte[] span = AtmosphereRandom.Hash($"{seed}|{name}|span", 8), spell = AtmosphereRandom.Hash($"{seed}|{name}|spell", 12);
-        double strength = History.At(start).Strength;
+        TyphoonDial dial = History.At(start);
+        double strength = dial.Strength;
+        bool limited = guard && dial.Strong != TyphoonStrength.Unlimited;
         double life = Span * Exp(Vary * Sqrt(6) * (Part(span, 0) + Part(span, 1) - 1));
         double GustAt(int h) => Gust * Min(1, h / 48d) * Sqrt(2d / 3) * (Sin(2 * PI * (h / 120d + Part(spell, 0))) +
             Sin(2 * PI * (h / 192d + Part(spell, 1))) + Sin(2 * PI * (h / 312d + Part(spell, 2))));
@@ -557,7 +565,7 @@ internal sealed class AtmosphereStorms
                 damp = Clamp(damp * (1 - dried), .05, 1);
             air = air with { SeaC = water, Damp = damp, ShearMs = Max(0, air.ShearMs + GustAt(h)) };
 
-            double wind = Peak(s.Wind * Clamp((Longest - h) / 24d, 0, 1)), away = Clamp((Abs(lat) - 4) / 8, 0, 1), gain = away * away * (3 - 2 * away);
+            double wind = Peak(limited, s.Wind * Clamp((Longest - h) / 24d, 0, 1)), away = Clamp((Abs(lat) - 4) / 8, 0, 1), gain = away * away * (3 - 2 * away);
             var (east, north) = Regional(lon, lat, tick);
             (east, north) = Steer(lat, flow, wind, s.Size, east + gain * wander[h / 6].East, north + gain * wander[h / 6].North);
             if (h > 0)
@@ -578,12 +586,12 @@ internal sealed class AtmosphereStorms
                 break;
             }
         }
-        if (guard && path.Exists(f => f.WindMs > HighPeakMs))
+        if (limited && path.Exists(f => f.WindMs > HighPeakMs))
             Guards = Guards with { Eased = Guards.Eased + 1 };
         return [.. path];
     }
 
-    private double Peak(double wind) => guard ? PlanetCheck.Above(wind, HighPeakMs, PeakRoomMs) : wind;
+    private static double Peak(bool limited, double wind) => limited ? PlanetCheck.Above(wind, HighPeakMs, PeakRoomMs) : wind;
 
     /// <summary>Slow and quick random pushes, each fading into the next.</summary>
     private (double East, double North)[] Wander(string name)

@@ -3333,6 +3333,6 @@ For the final version. The trial build stays as it is for T3.
 
 - [Typhoon settings as built](docs/atmosphere/6b2-storm-settings.md#as-built--31-december-2026): two sliders and the yearly number on the Storms page. No track map, classic paths, westward push or wind strength, as the owner decided.
 - `TyphoonHistory` holds the settings and their start ticks, `AtmosphereWorld.With` applies them and `Lived` keeps past hours exact. A save without the value has normal typhoons.
-- Also fixed: the limit of 120 storms a year left no late typhoons for "Many more" on a very stormy planet. It now grows with the slider. The owner chose 120 in 6C-5, so **the higher limit awaits the owner**.
-- **Checks.** Release builds clean, `typhoon-settings`, `planet-check`, `typhoon-approach`, `site-climate` and `orbital-filter` passed, one windowed run passed 1/1 (`pickle-hrcmsk_4`). The limit was fixed after that run and measured offline. No full suite. Not checked in the game: the main menu sliders and a change during a typhoon.
+- **Owner's steps, same day.** How many: Half, Three quarters, Realistic, Unlimited. How strong: Weak, Balanced, Realistic, Unlimited. The limit of 120 storms a year stays for all but Unlimited. Rerun after the change: `typhoon-settings`, `planet-check`, `orbital-filter` and one windowed run (`pickle-au3zv11l`).
+- **Checks.** Release builds clean, `typhoon-settings`, `planet-check`, `typhoon-approach`, `site-climate` and `orbital-filter` passed, one windowed run passed 1/1 (`pickle-hrcmsk_4`). No full suite. Not checked in the game: the main menu sliders and a change during a typhoon.
 - **Next: 6D, Codex**, after the phase gate. Local `main`, unpushed.

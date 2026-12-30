@@ -110,20 +110,26 @@ For the full climate, generate 100% of the planet. Planets with more ocean and l
   <LocalWeather_Typhoons>Typhoons</LocalWeather_Typhoons>
   <LocalWeather_TyphoonsTip>Typhoons form over warm seas, cross the planet and bring gales, torrential rain and sometimes a calm eye. The ship forecasts up to five days ahead. Colonies begin tracking a typhoon when warned, up to 12 hours before arrival. After it passes, they lose track when it moves farther away than it was at the warning. Typhoons are most common in summer and autumn, so choose one of those as your starting season if you want to meet one.</LocalWeather_TyphoonsTip>
   <LocalWeather_TyphoonMany>How many typhoons: {0}</LocalWeather_TyphoonMany>
-  <LocalWeather_TyphoonMany0>Far fewer</LocalWeather_TyphoonMany0>
-  <LocalWeather_TyphoonMany1>Fewer</LocalWeather_TyphoonMany1>
-  <LocalWeather_TyphoonMany2>Normal</LocalWeather_TyphoonMany2>
-  <LocalWeather_TyphoonMany3>More</LocalWeather_TyphoonMany3>
-  <LocalWeather_TyphoonMany4>Many more</LocalWeather_TyphoonMany4>
+  <LocalWeather_TyphoonManyHalf>Half</LocalWeather_TyphoonManyHalf>
+  <LocalWeather_TyphoonManyHalfMeans>About half as many as this planet's warm seas would normally make.</LocalWeather_TyphoonManyHalfMeans>
+  <LocalWeather_TyphoonManyThreeQuarters>Three quarters</LocalWeather_TyphoonManyThreeQuarters>
+  <LocalWeather_TyphoonManyThreeQuartersMeans>About three quarters as many as this planet's warm seas would normally make.</LocalWeather_TyphoonManyThreeQuartersMeans>
+  <LocalWeather_TyphoonManyRealistic>Realistic</LocalWeather_TyphoonManyRealistic>
+  <LocalWeather_TyphoonManyRealisticMeans>As many as this planet's warm seas would normally make, up to 120 a year.</LocalWeather_TyphoonManyRealisticMeans>
+  <LocalWeather_TyphoonManyUnlimited>Unlimited</LocalWeather_TyphoonManyUnlimited>
+  <LocalWeather_TyphoonManyUnlimitedMeans>More typhoons than normal, with no yearly limit.</LocalWeather_TyphoonManyUnlimitedMeans>
   <LocalWeather_TyphoonManyTip>How often typhoons form over the planet's warm seas. Places far from those seas may notice no difference.
 
 Each save keeps its own setting. In a game this changes only the save you are playing, and only typhoons that have not formed yet. In the main menu it sets new games.</LocalWeather_TyphoonManyTip>
   <LocalWeather_TyphoonStrong>How strong they are: {0}</LocalWeather_TyphoonStrong>
-  <LocalWeather_TyphoonStrong0>Much weaker</LocalWeather_TyphoonStrong0>
-  <LocalWeather_TyphoonStrong1>Weaker</LocalWeather_TyphoonStrong1>
-  <LocalWeather_TyphoonStrong2>Normal</LocalWeather_TyphoonStrong2>
-  <LocalWeather_TyphoonStrong3>Stronger</LocalWeather_TyphoonStrong3>
-  <LocalWeather_TyphoonStrong4>Much stronger</LocalWeather_TyphoonStrong4>
+  <LocalWeather_TyphoonStrongWeak>Weak</LocalWeather_TyphoonStrongWeak>
+  <LocalWeather_TyphoonStrongWeakMeans>Much weaker winds than real typhoons. Few are dangerous to a colony.</LocalWeather_TyphoonStrongWeakMeans>
+  <LocalWeather_TyphoonStrongBalanced>Balanced</LocalWeather_TyphoonStrongBalanced>
+  <LocalWeather_TyphoonStrongBalancedMeans>A little weaker than real typhoons.</LocalWeather_TyphoonStrongBalancedMeans>
+  <LocalWeather_TyphoonStrongRealistic>Realistic</LocalWeather_TyphoonStrongRealistic>
+  <LocalWeather_TyphoonStrongRealisticMeans>As strong as real typhoons over the same seas.</LocalWeather_TyphoonStrongRealisticMeans>
+  <LocalWeather_TyphoonStrongUnlimited>Unlimited</LocalWeather_TyphoonStrongUnlimited>
+  <LocalWeather_TyphoonStrongUnlimitedMeans>Stronger than real typhoons, with no limit on their winds.</LocalWeather_TyphoonStrongUnlimitedMeans>
   <LocalWeather_TyphoonStrongTip>How strong the winds of typhoons can grow. Stronger ones also bring heavier rain.
 
 Each save keeps its own setting. In a game this changes only the save you are playing, and only typhoons that have not formed yet. In the main menu it sets new games.</LocalWeather_TyphoonStrongTip>
