@@ -24,7 +24,16 @@ internal static class WorldCloudLayer
     internal const float UsualSightKm = 230f;
     /// <summary>Sight this far or farther shows the whole planet.</summary>
     internal const float MostSightKm = 2000f;
-    internal static float SightKm { get; set; } = UsualSightKm;
+    internal static float SightKm
+    {
+        get;
+        set
+        {
+            if (field != value)
+                looked = -1;
+            field = value;
+        }
+    } = UsualSightKm;
 
     private const int TilesAFrame = 16384, Queue = 3541;
     // Above hills and below storm signs and settlements, which it would otherwise hide. The net must be fine to lie this low.
@@ -55,8 +64,8 @@ internal static class WorldCloudLayer
         internal void Draw(Vector3 origin, float opacity)
         {
             float t = HasOld ? Mathf.Clamp01((Time.realtimeSinceStartup - Since) / FadeSeconds) : 1f;
-            // Two half-clear pictures let more ground through than either alone. This keeps thick cloud thick all the way.
-            Put(1 - Newest, (1f - t) / (1f - .9f * t));
+            // The new layer covers opacity * t of an opaque cloud. Compensate only for that much at this zoom.
+            Put(1 - Newest, (1f - t) / (1f - opacity * t));
             Put(Newest, t);
 
             void Put(int which, float share)
@@ -98,6 +107,7 @@ internal static class WorldCloudLayer
     /// <summary>For tests: how long the last pictures took in the background, and putting them on screen.</summary>
     internal static (double WorkMs, double ShowMs) Took { get; private set; }
     internal static bool IsReady => views.Count > 0;
+    internal static bool ShowsCircle(PlanetTile tile) => !whole && tile.Valid && views.TryGetValue(tile, out var view) && view.Filled;
     internal static bool ShowsAll => whole && views.ContainsKey(Everywhere);
 
     internal static void Draw()
@@ -141,7 +151,9 @@ internal static class WorldCloudLayer
         if (work is { IsCompleted: true } done)
         {
             work = null;
-            Show(done.GetAwaiter().GetResult());
+            Made made = done.GetAwaiter().GetResult();
+            if (made.For.Sight == SightKm)
+                Show(made);
         }
         if (looked < 0 || Time.frameCount - looked >= 30)
             Look();
@@ -191,6 +203,8 @@ internal static class WorldCloudLayer
             {
                 views[tile].Destroy();
                 views.Remove(tile);
+                // Restoring sight while paused needs a fresh picture even at the same hour.
+                shown = default;
             }
     }
 

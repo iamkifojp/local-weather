@@ -131,11 +131,14 @@ public static class WorldCloudSteps
             Log.Message($"[5D-4] {name}: hour {at}, colony sky low {m.Low:F2} middle {m.Mid:F2} high {m.High:F2} {CloudTypes.Leading(m)}, " +
                 $"picture {WorldCloudLayer.Took.WorkMs:F0} ms, shown {WorldCloudLayer.Took.ShowMs:F1} ms");
         }
-        ctx.Assert(WorldCloudLayer.IsReady && !WorldCloudLayer.ShowsAll, "A colony should see only its own circle");
+        ctx.Assert(WorldCloudLayer.ShowsCircle(new(Coast)), "A colony should see only its own circle");
         await Frames(ctx, "colony, clouds on");
         LocalWeatherAPI.CloudSightKm = 0;
         await ctx.WaitFrames(60);
+        ctx.Assert(!WorldCloudLayer.ShowsCircle(new(Coast)), "The colony's cloud circle stayed visible at zero sight");
         await Frames(ctx, "colony, clouds hidden");
+        LocalWeatherAPI.CloudSightKm = WorldCloudLayer.UsualSightKm;
+        await ctx.WaitUntil(() => WorldCloudLayer.ShowsCircle(new(Coast)), 10f);
     }
 
     [Then("the whole planet shows when sight is unlimited", TimeoutSeconds = 120)]

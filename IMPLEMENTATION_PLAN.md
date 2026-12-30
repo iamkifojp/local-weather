@@ -2895,3 +2895,10 @@ For the final version. The trial build stays as it is for T3.
 - Never seen in the game: a pinned comparison in the Weather tab, a real gravship's view, several colonies at once, the hourly cloud fade, reloading mid-typhoon, and a colony's cloud circle with the new zoom fade.
 - Not 5E: 6A flood history after a reload, 6B Japanese and Chinese, 6C wind, tornado and site filter calibration, HUD mouse checks after the mod is finished.
 - To run: build `tests/Pickle.Steps`, then `sh .local/atmosphere/5d/clouds/run.sh <feature> '<log pattern>'` (local, ignored). It links this checkout into `RimWorld.app/Mods` for the run and removes the link after. Without the link the game loads the Workshop copy and Pickle finds no scenarios. `forecast-5d5.feature` is the best template.
+
+**5D review fixes complete / 30 December 2026 / Codex**
+
+- Reviewed 5D through `24f4cf4`. Owner approved both fixes. `WorldCloudLayer` invalidates removed views, ignores outdated sight results and uses the zoom opacity during hourly fades.
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` built both projects with zero warnings or errors.
+- `sh .local/atmosphere/5d/clouds/run.sh world-clouds.feature '5D-4'` windowed, `pickle-l1m2_r8g` 1/1, exit 0, no skips or flakes. The first assertion counted the cached ship view (`pickle-73czycpu`). Corrected it to check the colony tile at 230 → 0 → 230 km while paused.
+- No full suite per scope. Stills follow the fade, so judge motion in 5E. Gate clear through 5D, no open PRs. Approved deferrals stand.
