@@ -230,9 +230,9 @@ Baseline rescore and diagnostics in [6c4-baseline.md](6c4-baseline.md); pre-regi
 
 ### 6C-5 · Value checker
 
-**30 December 2026 · [First trial and decision](6c5-checker.md#results-and-decision).** No crossings or runaway speeds. Surface vector error rose and births fell. Await owner direction before changing the model.
+**30 December 2026 · [Wind and climate comparison](6c5-checker.md#results-of-the-wind-and-climate-comparison).** The owner allows adjustment of all Real Earth climate fields on the private copy. Judge the resulting weather even where inputs depart from ERA5. The steering-only trial preserved births but left Earth storms weak. Regional correction improved storm growth and snow hours but cut survival and worsened check-city rainfall. Await direction on the trade-off.
 
-1. **Real Earth mod, unchanged.** Pass its own values through the checker. The winds should stay close to the result with ERA5 climate. This shows whether the checker can repair poor input.
+1. **Real Earth mod, unchanged at source.** Start with its own values. Assess winds, precipitation, temperature and storm behaviour against observations and the ERA5 climate run. Exact agreement with ERA5 input values is unnecessary.
 2. **Default Planetsmith worlds.** Use the same settings on several worlds. No equator crossings or runaway speeds, typhoon paths that differ, and both calm and volatile places. Set the birth rate and yearly cap here.
 3. Report how many values each world has eased. If ordinary worlds are eased often, the range is too narrow. Eased values must leave no visible edge.
 

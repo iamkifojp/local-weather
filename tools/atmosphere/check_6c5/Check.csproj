@@ -7,6 +7,7 @@
     <NoWarn>CS0649</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="weather/**/*.cs" />
     <Compile Include="../../../src/Climate/*.cs" />
   </ItemGroup>
 </Project>

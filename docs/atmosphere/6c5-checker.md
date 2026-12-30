@@ -62,3 +62,70 @@ dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
 "$dotnet10" build tools/atmosphere/check_6c5 -c Release -p:UseSharedCompilation=false
 "$dotnet10" tools/atmosphere/check_6c5/bin/Release/net10.0/Check.dll
 ```
+
+## Wind and climate comparison · 30 December 2026
+
+The owner opened **all Real Earth climate inputs** to adjustment. Judge the resulting weather. Differences from ERA5 input values are acceptable. The mod works on its own copy. The original terrain, geography and the 6C-3 model coefficients stay fixed. The earlier steering-only restriction no longer applies to Real Earth.
+
+**Design before scoring.** Use the previous controls and the same seeds, weather rules and years. First change only the flow read by the steering equation on each world. Birth, shear, sea temperature, intensification and moving lows still use the raw world. A changed track can encounter different water or affect later births through spacing and wakes.
+
+For Real Earth also try a broad regional correction. Smooth local mean and seasonal temperature biases and precipitation ratios over roughly 5° with separate land and water averages. Remove 85% of the broad difference as a sensitivity trial. Derive dampness, inland influence and monsoon strength again from comparable climates using the 6C-1 method. Daily amplitude is available for some tiles but the current atmosphere input has no daily-amplitude field. No new game dependency on ERA5 is proposed.
+
+Score local mean wind, calm and strong hour shares, P95, rain and snow at the 18 matched cities over ten years. Separate the original calibration and check cities. Use the same track limits and compare frequency, movement, peak wind and survival to the observed 3C-6 record. Treat the ERA5 climate run as a model comparison. The broad correction uses historical climate data from the same geography, so its temperature and rain results are diagnostics, not independent validation.
+
+### Results of the wind and climate comparison
+
+**Keep both trials offline.** Changing only steering largely preserved the number of births but left Real Earth storms weak. The regional climate trial improved storm growth, seasonal temperatures and wet and snowy hours. Five-day survival fell, and the rain correction made Anchorage too wet. The difference between Earth and generated planets also persists. The same steering change moved median travel speed closer to observations on Earth and farther away on both generated worlds.
+
+**Recommended next comparison.** Keep the wind coefficients fixed. On Real Earth, separate the effects of ocean mean temperature and seasonal range on storm growth and survival. Keep the raw land rainfall control beside a regional estimate that also accounts for elevation and distance from the coast. Judge those runs on storm outcomes and the seven check cities, retaining Anchorage. Avoid increasing birth rates to offset storms that die early. Planetsmith needs its own comparison against the unchanged base exports before choosing settings.
+
+#### What the storms did
+
+Each run spans 20 years. The [observed row](3c6/results.csv) is the existing storm record. ERA5 is a simulation with ERA5 climate inputs. The 48-hour westward share is among survivors. The model uses one weather seed per planet. The results are a sensitivity comparison.
+
+| Input | Births/year | Median travel m/s | Median peak m/s | Peak P90 m/s | Alive at 120 h | West at 48 h |
+|---|---:|---:|---:|---:|---:|---:|
+| Observed | 77.77 | 4.51 | 33.44 | 64.31 | 64.72% | — |
+| ERA5 simulation | 69.40 | 5.02 | 29.56 | 56.88 | 55.69% | 85.68% |
+| Real Earth original | 51.10 | 5.64 | 21.72 | 40.41 | 55.97% | 94.83% |
+| Real Earth steering only | 51.35 | 5.14 | 21.18 | 39.62 | 55.50% | 90.01% |
+| Real Earth regional | 57.20 | 4.92 | 25.89 | 49.81 | 51.66% | 84.28% |
+| 11-dev original | 50.05 | 4.17 | 29.26 | 56.90 | 41.86% | 50.97% |
+| 11-dev steering only | 50.25 | 4.08 | 29.57 | 57.74 | 42.79% | 52.07% |
+| parity-beta original | 46.25 | 3.84 | 30.72 | 59.40 | 40.11% | 55.49% |
+| parity-beta steering only | 46.00 | 3.74 | 31.05 | 59.53 | 42.07% | 58.77% |
+
+All four new runs had finite fixes and zero equator crossings. Maximum travel was 18.16 m/s and maximum peak wind was 95.30 m/s. On Real Earth the fraction reaching 33 m/s rose from 20.9% to 32.6% with regional correction. Among storms still tracked at 48 hours the median gain rose from 6.5 to 9.8 m/s. The ERA5 simulation gives 42.8% and 12.3 m/s. Growth improved while longevity worsened.
+
+#### What the cities experienced
+
+Mean absolute errors across ten simulated years per city. Wind targets are the [matched city records](6c1-earth-era5.md). Rain is yearly liquid equivalent compared with the ERA5 normal. Wet and snow hours use the ERA5 **simulation** as a reference because the game year lasts 60 days. The regional and raw city runs use their own full climate inputs. Steering only was evaluated on tracks.
+
+| Sites and input | Mean speed m/s | Calm share error, points | Strong share error, points | P95 m/s | Annual rain mm | Wet hours/year | Snow hours/year |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 11 calibration, raw | 0.699 | 12.01 | 10.05 | 1.89 | 249 | 50.6 | 46.5 |
+| 11 calibration, regional | 0.687 | 12.12 | 9.80 | 1.98 | 171 | 23.9 | 11.4 |
+| 7 check, raw | 0.715 | 16.83 | 8.55 | 1.52 | 110 | 33.3 | 24.9 |
+| 7 check, regional | 0.704 | 15.37 | 8.92 | 1.46 | 146 | 14.0 | 8.0 |
+| All 18, raw | 0.705 | 13.89 | 9.47 | 1.74 | 195 | 43.9 | 38.1 |
+| All 18, regional | 0.694 | 13.38 | 9.46 | 1.78 | 161 | 20.1 | 10.1 |
+| All 18, ERA5 simulation | 0.689 | 13.22 | 9.45 | 1.92 | 35 | — | — |
+
+- **Anchorage** went from 928 to 1,405 mm/year against 1,003 mm. Its error alone grew by 327 mm. The other six check cities averaged 116 → 103 mm absolute error. Anchorage stays in every reported check score.
+- **Darwin** still has excessively strong local winds, 3.77 → 3.95 m/s against 2.31. **Casey Station** gives 3.74 → 3.64 against 5.34. Without Casey, the ten calibration cities' mean wind error was 0.609 → 0.586 m/s.
+- Winter and summer **input** errors across the 18 cities went from 5.59 and 5.31 °C to 0.93 and 1.10 °C. The trial did not measure in-game thermometer readings.
+
+#### Scope and reproduction
+
+[Preparation](../../tools/atmosphere/check_6c5/weather/prepare.py) computes regional differences from a matched grid with separate masks for land and water. It changes the mean temperature and seasonal span on all 590,492 tiles. Median absolute changes are 1.73 °C and 13.05 °C. Land rainfall changes on 171,662 tiles, with a median absolute change of 69 mm/year. Multiplicative scaling keeps zero rain at zero and water rainfall is unused. This prototype requires the saved Earth reference for fitting. It does not provide a universal runtime rule or edit a preset.
+
+Preparation also generates a private copy of the storm solver under ignored storage, substituting only the steering flow at the call to Steer. The [offline project](../../tools/atmosphere/check_6c5/weather/Weather.csproj) excludes the original solver. The regional run uses the original flow throughout. No trial code enters the mod assembly. Run after the first comparison above. The two Release projects built cleanly. No game, full suite or map simulation. Inputs and detailed outputs are under `.local/atmosphere/6c5/weather/`.
+
+```sh
+py=.local/atmosphere/1c/venv/bin/python
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+"$py" -B -m tools.atmosphere.check_6c5.weather.prepare
+"$dotnet10" build tools/atmosphere/check_6c5/weather/Weather.csproj -c Release -p:UseSharedCompilation=false
+"$dotnet10" tools/atmosphere/check_6c5/weather/bin/Release/net10.0/Weather.dll
+"$py" -B -m tools.atmosphere.check_6c5.weather.score
+```

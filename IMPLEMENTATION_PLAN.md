@@ -699,7 +699,7 @@ Local Weather checks each world's values when it loads and brings extremes into 
 - **Check patterns as well as single values.** The typhoon problem came from how fast the tropics cool away from the equator. Every single temperature was plausible. Start with that slope, seasonal range, sea warmth, land share, rainfall and elevation, and add others only where a weather rule reads them.
 - **Check results too.** Good inputs can still combine badly. Limit wind and storm speeds, and keep typhoons on their own side of the equator.
 - **Keep worlds different.** Calm and volatile places are both wanted. Set wide limits, and report how many values each world has eased. If ordinary worlds are eased often, the range is too narrow.
-- **Scope.** Eased slopes feed typhoon steering first. The frozen everyday winds keep their current input unless the owner reopens them.
+- **Scope.** Eased slopes feed typhoon steering first. The owner reopened all Real Earth climate inputs on 30 December 2026, including those used for everyday winds. Keep the wind coefficients fixed. The steering-first restriction still applies to the generated worlds.
 - **Same result every time.** Calculate from the world on load. Save nothing, and give the same answer after a reload.
 - **Tell the player simply.** One line in the mod options, such as "This planet's tropics cool unusually fast. Typhoon paths were adjusted." Full details stay in developer diagnostics.
 
@@ -3070,3 +3070,14 @@ For the final version. The trial build stays as it is for T3.
 - [Checker trial, commands and results](docs/atmosphere/6c5-checker.md) in `tools/atmosphere/check_6c5`. Release build clean. Seven offline runs over 20 years each. No game launch, runtime adjustment or full suite.
 - Real Earth surface vector error rose 1.086 → 1.142 m/s despite lower and upper improvements. Births fell 51.1 → 31.6/year and declined on both default examples. Zero crossings and no speed violations.
 - Stop per 6C-5. Recommend isolating steering from birth and intensity inputs. Await owner decision. No rate or yearly cap set. Local main, unpushed.
+
+**6C-5 / resumed / 30 December 2026 / Codex**
+
+- Owner authorizes adjustment of every climate input on the private Real Earth copy. Aim for realistic weather even where the inputs differ from ERA5. Start with steering winds and compare broader climate adjustment. The earlier restriction to steering alone is superseded on Real Earth.
+- Offline scope in `tools/atmosphere/check_6c5`. [Design and evidence](docs/atmosphere/6c5-checker.md#wind-and-climate-comparison--30-december-2026). Keep Planetsmith and preset files read-only.
+
+**6C-5 / wind and regional trials scored, owner decision pending / 30 December 2026 / Codex**
+
+- [Trial code](tools/atmosphere/check_6c5/weather) and [results, commands and limits](docs/atmosphere/6c5-checker.md#results-of-the-wind-and-climate-comparison). Both offline Release builds clean. Four new 20-year track runs and 18 matched cities over ten years. No game launch, full suite or mod changes.
+- Steering alone preserved births. Regional adjustment improved storm strength but survival fell to 51.66%. Seven-city rain error rose from 110 to 146 mm/year, driven by Anchorage. No crossings or unsafe speeds.
+- Stop at the trade-off. Recommend separating sea warmth from seasonality and evaluating coastal rainfall before setting rates or caps. Existing deferrals stand. Local main, unpushed.
