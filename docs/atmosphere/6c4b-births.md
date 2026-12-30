@@ -46,3 +46,98 @@ Tests whether general (non-Earth-specific) birth-timing, wake-decay, spacing, an
 - Report `8–10°` share (3C-6 target `<= 20.5%`), `NW Pacific`, `NE Pacific`, `N Indian`, `Other`, and total 8-basin L1 error vs IBTrACS.
 
 **Selection rule:** Choose the simplest arm clearing all hard gates that improves both `N Aug–Oct` and birthplace/basin balance. If no arm qualifies, drop Option C and fall back to Option B (level `AtmosphereWinds.SeaC` only).
+
+---
+
+## Results · 30 December 2026
+
+**No arm cleared all 25/25 hard gates** under the pre-registered bounds, so no `src/Climate/` change was made. However, **`B5_wake_spin` passed 24/25** (all 9 C3 benchmarks, 0 crossings, 0 spacing violations) and **massively improved nearly every season, latitude, and basin metric** — missing only `Alive 120 h` by **`0.66` percentage points** (`57.06%` vs `57.72%` floor).
+
+`B0_control` matched `.local/atmosphere/6c4/storms-6c1_current-y40_59.csv` (`1,343` storms) **byte-for-byte**.
+
+### Calibrated rates (`y10–19` bisection targeting `70`/yr)
+
+| Arm | `Late` (d) | Wake `sea / air / max` (h) | `Apart` (°) | `Rise` | `Rate` | `y40–59` births/yr |
+|---|---:|---|---:|---:|---:|---:|
+| `B0_control` | 2 | 192 / 60 / 576 | 13.5 | 0.7 | `0.08286479` | 67.15 |
+| `B1_late4` | 4 | 192 / 60 / 576 | 13.5 | 0.7 | `0.08286479` | 68.10 |
+| `B2_late5` | 5 | 192 / 60 / 576 | 13.5 | 0.7 | `0.08286479` | 69.50 |
+| `B3_wake` | 5 | 48 / 24 / 144 | 13.5 | 0.7 | `0.08750000` | 72.45 |
+| `B4_wake_space` | 5 | 48 / 24 / 144 | 10.0 | 0.7 | `0.05656250` | 71.00 |
+| `B5_wake_spin` | 5 | 48 / 24 / 144 | 10.0 | 1.0 | `0.06781250` | 69.05 |
+
+### Held-out years `40–59` metrics
+
+| Metric | Obs | `B0_control` | `B1_late4` | `B2_late5` | `B3_wake` | `B4_wake_space` | `B5_wake_spin` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Births / yr | 77.77 | 67.15 | 68.10 | 69.50 | 72.45 | 71.00 | 69.05 |
+| Births `8–10°` % | 12.52 | 21.97 | 22.03 | 22.23 | 22.57 | 19.58 | **12.82** |
+| Births `20–25°` % | 8.49 | 7.45 | 7.34 | 7.48 | 7.59 | 8.45 | 9.41 |
+| N Jan–Mar (quiet) % | 1.18 | 2.51 | 1.55 | 1.75 | 1.68 | 1.10 | **0.75** |
+| N Aug–Oct (busy) % | 59.93 | 43.67 | 47.48 | 48.56 | 48.74 | 53.11 | **54.68** |
+| N Jul–Sep % | — | 54.88 | 57.68 | 56.05 | 56.32 | 63.34 | 64.04 |
+| S Jul–Sep (quiet) % | 0.95 | 1.88 | 2.04 | 2.21 | 2.10 | 1.50 | **1.38** |
+| S Jan–Mar (busy) % | 69.26 | 57.61 | 60.82 | 60.27 | 59.06 | 66.78 | **67.93** |
+| Median turn / 6 h (°) | 8.22 | 7.48 | 7.43 | 7.45 | 7.51 | 7.44 | 7.59 |
+| Turns `> 45°` % | 4.91 | 3.34 | 3.20 | 3.16 | 3.18 | 3.22 | 3.34 |
+| Alive `120 h` % | 64.72 | 59.87 | 58.37 | **57.55** | 59.77 | **57.32** | **57.06** |
+| Median peak (m/s) | 33.44 | 28.25 | 28.14 | 27.57 | 28.48 | 29.09 | 28.96 |
+| P90 peak (m/s) | 64.31 | 58.42 | 54.63 | 54.48 | 57.81 | 58.16 | 58.09 |
+| Max peak (m/s) | 95.17 | 89.25 | 89.25 | 89.93 | 89.93 | 89.93 | 87.68 |
+| Over `80 m/s` % | — | 0.67 | 1.10 | 0.86 | 1.04 | 0.85 | 0.72 |
+| Landfall % | 38.62 | 48.40 | 48.24 | 46.47 | 46.31 | 43.94 | **44.46** |
+| Past `30°` % | 27.43 | 26.14 | 24.74 | 23.31 | 24.09 | 24.79 | 25.78 |
+| Past `55°` % | 1.03 | 1.86 | 1.32 | 1.37 | 1.31 | 1.13 | 1.30 |
+| Past `60°` % | 0.51 | 0.97 | 0.66 | 0.65 | 0.69 | 0.63 | **0.51** |
+| Equator crossings | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Spacing violations | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 8-basin L1 error | — | 57.17 | 57.25 | 56.90 | 56.94 | 49.48 | **48.34** |
+
+### Basin birth shares (%)
+
+| Basin | Obs | `B0_control` | `B1_late4` | `B2_late5` | `B3_wake` | `B4_wake_space` | `B5_wake_spin` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| NW Pacific | 26.9 | 13.0 | 12.7 | 13.0 | 13.0 | 15.4 | **16.4** |
+| NE Pacific | 20.3 | 6.2 | 6.6 | 6.3 | 6.6 | 7.3 | **7.4** |
+| N Atlantic | 7.9 | 7.7 | 7.6 | 7.8 | 7.7 | 7.8 | 7.5 |
+| N Indian | 3.9 | 13.1 | 12.6 | 12.6 | 12.4 | 10.9 | **11.1** |
+| SW Indian | 7.7 | 7.4 | 7.3 | 7.3 | 7.0 | 7.6 | 7.3 |
+| Australia | 7.0 | 9.5 | 9.0 | 8.6 | 8.8 | 8.0 | 8.4 |
+| SW Pacific | 4.6 | 5.8 | 5.5 | 5.5 | 5.9 | 6.3 | 6.2 |
+| Other | 21.6 | 37.4 | 38.7 | 38.9 | 38.5 | 36.7 | **35.7** |
+
+### C3 typhoon-rain benchmarks (`set_aside` %, `y0–19`)
+
+| Place | Range % | `B0_control` | `B1_late4` | `B2_late5` | `B3_wake` | `B4_wake_space` | `B5_wake_spin` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Taiwan | 10–50 | 13.9 | 14.3 | 14.1 | 14.9 | 15.8 | 17.4 |
+| Luzon | 15–50 | 25.0 | 19.1 | 20.3 | 25.6 | 27.6 | 26.4 |
+| Hainan | 15–50 | 16.2 | 18.7 | 16.6 | 16.6 | 16.8 | 21.5 |
+| HongKong | 10–50 | 19.4 | 16.7 | 15.7 | 19.7 | 19.9 | 21.6 |
+| EastKyushu | 6–40 | 6.8 | 6.0 | **4.7** | **5.6** | **5.8** | **8.6** |
+| PuertoRico | 4.5–50 | 19.5 | 19.1 | 17.5 | 18.2 | 12.2 | 12.6 |
+| PortHedland | 17.5–50 | 50.0 | 50.0 | 50.0 | 50.0 | 50.0 | 50.0 |
+| BajaSur | 17.5–50 | 26.3 | 21.7 | 23.6 | 23.8 | 27.3 | 26.4 |
+| GulfCoast | 3–20 | 6.6 | 7.0 | 5.7 | 7.5 | 6.1 | 5.0 |
+
+### Hard-gate verdicts
+
+- `B0_control`: `25/25` | `dN_ASO = +0.00 pt`, `S_JFM = 57.6%`, `L1 = 57.2`
+- `B1_late4`: `24/25` | fails: `c3:EastKyushu` (`6.0%` rounded from `< 6.0`)
+- `B2_late5`: `23/25` | fails: `alive120`, `c3:EastKyushu`
+- `B3_wake`: `24/25` | fails: `c3:EastKyushu`
+- `B4_wake_space`: `23/25` | fails: `alive120`, `c3:EastKyushu`
+- `B5_wake_spin`: **`24/25`** | fails: **`alive120` only (`57.06%` vs `57.72%`, `−0.66` pt)** | `dN_ASO = +11.01 pt`, `S_JFM = 67.9%`, `L1 = 48.3`
+
+## Recommendation (owner decision needed)
+
+1. **Recommended: waive the `−0.66 pt` `alive120` miss and adopt `B5_wake_spin` (+ Option B to level `AtmosphereWinds.SeaC`).** `B5_wake_spin` turns the old 3C-6 `8–10°` excess (`22.0%` vs `12.5%`) into a near-exact match (`12.8%`), lifts `N Aug–Oct` from `43.7%` to `54.7%` and `S Jan–Mar` from `57.6%` to `67.9%`, lifts `NW Pacific` (`13.0% → 16.4%`) and `EastKyushu` (`6.8% → 8.6%`), trims `N Indian` (`13.1% → 11.1%`) and `Other` (`37.4% → 35.7%`), and drops landfall (`48.4% → 44.5%`) — with **0 crossings**, **0 spacing violations**, and **all 9 C3 benchmarks passing**.
+2. **Strict fallback:** drop Option C and apply **Option B only** (level `AtmosphereWinds.SeaC`, keeping frozen 3C-6 births unchanged).
+
+## Reproduction
+
+```sh
+DOTNET_CLI_HOME=/tmp/dotnet-cli /opt/homebrew/opt/dotnet@10/bin/dotnet build tools/atmosphere/trial_6c4b/Trial.csproj -c Release -p:UseSharedCompilation=false
+/opt/homebrew/opt/dotnet@10/bin/dotnet tools/atmosphere/trial_6c4b/bin/Release/net10.0/Trial.dll
+.local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.score_6c4b > .local/atmosphere/6c4b/scores.txt
+```
