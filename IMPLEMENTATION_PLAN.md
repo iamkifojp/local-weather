@@ -3230,3 +3230,12 @@ For the final version. The trial build stays as it is for T3.
 
 - The owner approved it for Real Earth planets, but [1.2 weather cannot run there](docs/atmosphere/6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026): Planetsmith stores no climate for that preset. Code reading only, no code changed.
 - Awaiting the owner: move Real Earth support and this correction to the standalone release, which would close 6C-5. Then 6C-6. Local main, unpushed.
+
+**6C-5 closed, handoff to 6C-6 / 31 December 2026 / Claude Code → Antigravity**
+
+- Owner closed 6C-5, moved Real Earth support and the 27–37° ocean to the [standalone release](docs/atmosphere/6-release-plan.md#not-in-this-release), and gave 6C-6 to Antigravity.
+- **Review first:** `git diff c22f3ec..HEAD`. Planet check and settings page, everyday wind numbers, northward belt change, outer typhoon wind fade.
+- **Then [6C-6](docs/atmosphere/6-release-plan.md#6c-6--final-values-and-site-filters):** measure turbines, heavy snow, whiteouts and tornadoes again on the current winds, fix the numbers, and find a cheaper way to fill the site filters. `tools/atmosphere/audit_6c4` and `power_4f` made the earlier figures. Neither has been rebuilt since the wind changes.
+- **Keep fixed:** 6C-3 winds, storm rules, checker ranges and the 120 cap. Ask the owner before final gameplay numbers.
+- **Status only, do not reopen:** map edges on an eased planet (deferred by the owner), small easing misses in the most extreme test worlds, Darwin's windy dry season, land model review (later release), page text in English until 6B-2. Not watched in the game: a passing typhoon with the new fade.
+- Nothing blocks 6C-6. Local main, unpushed.

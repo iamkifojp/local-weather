@@ -977,3 +977,5 @@ The owner approved adding the 27–37° ocean for Real Earth planets. Reading th
 **What live support needs.** Seasonal temperatures, yearly rain, dampness, distance inland, monsoon strength and a storm track from the preset’s own data. Then a way to recognise the planet, the ERA5 table and the correction, applied after the check. That is an adapter for a planet without Planetsmith’s climate, which the owner has placed in the standalone release.
 
 This comes from reading code. No Real Earth world was launched. The calibration itself is unaffected: it used Earth to choose rules that every planet shares.
+
+**Owner decision · 31 December 2026.** Real Earth support and the 27–37° ocean go to the standalone release. 6C-5 is closed.

@@ -38,8 +38,8 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [6C-2 complete](6c2-wind-diagnosis.md) | Codex | Diagnose weak wind and evaluate cold cyclones | Owner chose more frequent, slower ordinary systems and separate winter cyclones |
 | [6C-3 complete](6c3-recalibration.md) | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
 | [6C-4 complete](6c4b-births.md) | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
-| [6C-5 check in the game, stage open](6c5-checker.md) | Codex, Claude Code | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
-| 6C-6 | Claude Code | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
+| [6C-5 complete](6c5-checker.md) | Codex, Claude Code | Value checker: Real Earth, then default Planetsmith | Closed by the owner. Default Planetsmith worlds pass. Real Earth was tested offline only and moves to the standalone release |
+| 6C-6 | Antigravity (owner's choice) | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
 | 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
 | 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
@@ -256,13 +256,15 @@ One set of settings may not suit both. If so, stop and show the owner the trade-
 
 **31 December 2026 · [Height, temperature and rain](6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026), approved by the owner.** Land height, land temperature and rain need no range. On very cold planets the timing of rain reads a milder planet, because some places otherwise get none.
 
-**31 December 2026 · [In the game](6c5-checker.md#the-check-in-the-game--31-december-2026).** The check runs on every 1.2 planet and matches the offline version. The owner added a settings page that shows what was adjusted, with a report for support. The look at map edges in the game is deferred by the owner. The 27–37° ocean [cannot run in the game yet](6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026), because 1.2 weather does not run on Real Earth planets. Moving it to the standalone release awaits the owner.
+**31 December 2026 · [In the game](6c5-checker.md#the-check-in-the-game--31-december-2026).** The check runs on every 1.2 planet and matches the offline version. The owner added a settings page that shows what was adjusted, with a report for support. The look at map edges in the game is deferred by the owner. The 27–37° ocean [cannot run in the game yet](6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026), because 1.2 weather does not run on Real Earth planets. The owner moved it and Real Earth support to the [standalone release](#not-in-this-release) and closed 6C-5.
 
 **31 December 2026 · [Belt change and outer fade in the game](6c5-checker.md#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026).** The owner added both. The game repeats the scored trials with tracks, rain and gales unchanged. Some weak typhoons are noticed later.
 
 ### 6C-6 · Final values and site filters
 
 Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site filters need a cheaper method, since ten years for every land tile takes about 100 minutes. Compare a sample with the Weather tab.
+
+**Starting points, 31 December 2026.** The [6C-4 gameplay figures](6c4-baseline.md#5-downstream-gameplay-effects-report-only--final-values-wait-for-6c-6) came before three changes to the winds, so measure again before choosing numbers: gentler northward wind at 0–20°S in June–November, faint typhoon wind fading from 250 to 1,000 km, and rain timing on very cold planets. Places in the mountains’ shelter are very calm (80% of low sites beside mountains on `11-dev`), which matters for turbines.
 
 **Checks for all of 6C.** Offline work on saved data where possible. One read-only game probe per task under the repository rules.
 
@@ -314,6 +316,8 @@ Agree the exact list with the owner first. The full suite runs only if the owner
 ## Not in this release
 
 Standalone and vanilla planets, the day–night temperature cycle, Weather Tech and modded turbines.
+
+**Real Earth support (owner, 31 December 2026).** Goes with the standalone release. Planetsmith stores no climate for that preset, so neither 1.1 nor 1.2 weather runs there. It needs seasons, rain, dampness, distance inland, monsoon strength and a storm track from the preset’s own data, a way to recognise the planet, and a small ERA5 sea table with attribution. Then add the 27–37° ocean correction, after the planet check. [What was found](6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026).
 
 **Land model review (owner, 31 December 2026).** Doubling every mountain left the average colony wind unchanged, which surprised the owner. Review how land shapes wind in a later release. The 6C-3 winds stay frozen for this one. Starting points from the code:
 
