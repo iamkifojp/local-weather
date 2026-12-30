@@ -3172,3 +3172,8 @@ For the final version. The trial build stays as it is for T3.
 - [Commands and evidence](docs/atmosphere/6c5-checker.md#default-planetsmith-worlds--31-december-2026). Release checker clean. `11-dev` and `parity-beta` passed all gates over 80 years with Earth’s settings and their own oceans. No crossings, fastest travel 16.3 m/s, largest peak 95.9 m/s. No runtime change, full suite or game launch.
 - Births per area of tropical ocean are 1.07 and 1.01 times Earth’s. Calm sites 22–30% and volatile sites 19–23% by regional wind. With local terrain on `11-dev`, 80% of low sites beside mountains are calm and none volatile. The 6C-3 shelter behind this is frozen. Two edited variants outside the gates each had one storm just over 100 m/s, which the planned result limit should handle.
 - Await owner decision on the yearly cap, 110 by the registered rule or 120 to clear the warmed variant, with the rate unchanged. Still open in 6C-5: export settings of the two default worlds, checker ranges, map continuity, wider default-world sample, runtime integration and the player note. Local main, unpushed.
+
+**6C-5 / yearly cap chosen / 31 December 2026 / Claude Code**
+
+- Owner set a yearly cap of 120 storms for every world. `StormRate` stays at 0.0678125. The cap is not in the game yet. Add it with the runtime checker, and decide there how it acts within a year so that it does not simply cut off the last months.
+- Next in 6C-5 is choosing the checker ranges and their sources, then map continuity, runtime integration and the player note. The export settings of the two worlds, a wider default-world sample and the calm sites beside mountains stay on record. Documentation only, no tests. Local main, unpushed.

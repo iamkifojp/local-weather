@@ -682,10 +682,10 @@ This comes from the shelter accepted in 6C-3, which stays frozen. Typhoon gales 
 - **Earth’s ocean season correction.** Applying it by latitude cut births to 43.0 and 40.8 a year and barely changed survival or direction. It brings no benefit, so these worlds should keep their own ocean.
 - **Northward wind change.** Mean wind at sampled sites within 20°S changed by about −0.03 m/s with the 95% belt and taper together. There is no observed reference for a generated planet, so this shows a small effect, not an improvement.
 
-#### Proposed rate and cap, owner decision pending
+#### Rate and cap
 
 - **Rate.** Keep `StormRate` at 0.0678125 for every world.
-- **Cap.** The registered result is **110** a year, from Earth’s largest count of 95. No default world came near it. The warmed 40% variant averaged 100 and passed 110 in 4 of 80 years, reaching 112. A cap of **120** would leave that world alone too. Recommend 120, a change from the registered rule made after seeing this result.
+- **Cap.** The registered result is **110** a year, from Earth’s largest count of 95. No default world came near it. The warmed 40% variant averaged 100 and passed 110 in 4 of 80 years, reaching 112. A cap of **120** would leave that world alone too. **Owner decision · 31 December 2026: use 120.** This departs from the registered rule and was chosen after seeing the result. Not yet in the game.
 
 #### Limits and reproduction
 
