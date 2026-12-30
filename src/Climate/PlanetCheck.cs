@@ -33,12 +33,13 @@ internal readonly record struct SeaPattern(double MeanC, double FallC, double Ra
 }
 
 /// <summary>What the check found and changed, for the settings page and support. Temperatures in °C, storms in an average year.</summary>
+/// <param name="Winds">Everyday wind and lows, which are never adjusted. Null without land.</param>
 /// <param name="Own">The planet's own tropical sea, or null when there is too little to measure.</param>
 /// <param name="Used">The tropical sea that typhoons feel. The same as <paramref name="Own"/> on most planets.</param>
 /// <param name="MilderC">How much milder a planet the timing of rain and snow reads.</param>
 /// <param name="Rate">What every chance of a typhoon was multiplied by.</param>
 internal sealed record PlanetReport(int Seed, int Tiles, ulong Print, double Land, double Ocean, double ColdestC, double HottestC,
-    double HighestM, SeaPattern? Own, SeaPattern? Used, double MilderC, double StormsFound, double StormsGoal, double StormsUsed, double Rate, double Seconds)
+    double HighestM, PlanetWinds? Winds, SeaPattern? Own, SeaPattern? Used, double MilderC, double StormsFound, double StormsGoal, double StormsUsed, double Rate, double Seconds)
 {
     internal bool SeaChanged => Own != Used;
     internal bool StormsChanged => Rate != 1;
@@ -104,6 +105,7 @@ internal sealed class PlanetCheck
             Winds = ordinary, Storms = final, StormTiles = eased,
             Report = new(seed, count, tiles.Fingerprint(), tiles.IsLand.Count(v => v) / (double)count, tiles.IsOcean.Count(v => v) / (double)count,
                 Math.Min(tiles.WinterC.Min(), tiles.SummerC.Min()), Math.Max(tiles.WinterC.Max(), tiles.SummerC.Max()), tiles.ElevationM.Max(),
+                PlanetWinds.Of(new(ordinary, seed), tiles),
                 own, own is { } before && SeaPattern.Of(eased) is { } after ? Kept(before, after) : null, own is { } warmth ? Milder(warmth.MeanC) : 0,
                 found, goal, used, rate, Stopwatch.GetElapsedTime(start).TotalSeconds),
         };

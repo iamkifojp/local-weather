@@ -37,6 +37,10 @@ internal static class PlanetCheckChecks
             Require(world.Year(home, world.Expected(home), 0).All(m => float.IsFinite(m.Mm + m.WindMs + m.AnomalyC)), "Dry planet has a missing hour");
         }
 
+        // Half a planet is described by its own land alone.
+        PlanetWinds whole = plain.Report.Winds!.Value, half = PlanetCheck.Run(Only(own, i => own.LatitudeDeg[i] < 0), 77).Report.Winds!.Value;
+        Require(whole.CalmMs <= whole.MeanMs && whole.MeanMs <= whole.WindyMs && whole.Lows > 0 && half.Places < .7 * whole.Places, $"Winds: {whole}, {half}");
+
         // A frozen planet: the cold and the snow are its own, and the colony, a preview and the clouds share one timing.
         AtmosphereTiles frozen = PlanetCheck.Warmer(own, -30);
         AtmosphereWorld cold = AtmosphereWorld.Checked(frozen, 77), bare = new(frozen, 77);

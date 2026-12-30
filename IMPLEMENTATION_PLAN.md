@@ -3213,3 +3213,9 @@ For the final version. The trial build stays as it is for T3.
 - Fixed an ocean current error found on a made-up planet without tropical sea.
 - Owner asked for the settings page and support report. English only until 6B-2.
 - Next: compare the world map in the game on an eased planet, then the owner decides whether the northward belt, outer wind fade and 27–37° ocean enter the game. Gate otherwise clear, existing waivers stand. Local main, unpushed.
+
+**6C-5 / Your planet page reworded, everyday wind and lows added / 31 December 2026 / Claude Code**
+
+- [What changed](docs/atmosphere/6c5-checker.md#the-check-in-the-game--31-december-2026), after the owner's review. Calculations unchanged. `planet-check` and one windowed scenario passed.
+- Owner deferred the look at map edges on an eased planet. Report it as a deferral, not as open work.
+- Next: owner decides whether the northward belt, outer wind fade and 27–37° ocean enter the game. Local main, unpushed.

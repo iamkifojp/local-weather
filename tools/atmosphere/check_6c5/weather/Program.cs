@@ -74,7 +74,7 @@ AtmosphereTiles Ocean(string arm, int fade = 35)
     return regional with { WinterC = winter, SummerC = summer };
 }
 
-if (args is ["planets"] or ["easing"] or ["sites", "land" or "planet" or "eased" or "cooling"] or ["stress", "sweep" or "edges" or "limits" or "box" or "eased" or "predict"])
+if (args is ["planets"] or ["winds"] or ["easing"] or ["sites", "land" or "planet" or "eased" or "cooling"] or ["stress", "sweep" or "edges" or "limits" or "box" or "eased" or "predict"])
 {
     (AtmosphereTiles, AtmosphereTiles, int) Planet(string name)
     {
@@ -88,6 +88,32 @@ if (args is ["planets"] or ["easing"] or ["sites", "land" or "planet" or "eased"
     {
         var (tiles, _, seed) = Planet("11-dev");
         SiteStress.Run(output, tiles, seed, args[1]);
+    }
+    else if (args is ["winds"])
+    {
+        // Numbers for the settings page, on Earth and on ordinary and extreme planets.
+        using var f = new StreamWriter($"{output}/easing/page.csv");
+        f.WriteLine("world,wind_mean,wind_calm,wind_windy,lows,places,seconds");
+        void Page(string name, AtmosphereTiles t, int seed)
+        {
+            var systems = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(t)), seed);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var w = PlanetWinds.Of(systems, t)!.Value;
+            f.WriteLine(FormattableString.Invariant($"{name},{w.MeanMs:F2},{w.CalmMs:F2},{w.WindyMs:F2},{w.Lows:F1},{w.Places},{clock.Elapsed.TotalSeconds:F2}"));
+        }
+        var era = Load("era5");
+        foreach (int seed in new[] { era.Seed, 1, 2, 3, 4, 5, 6, 7 }) Page($"era5 seed {seed}", era.Raw, seed);
+        Page("real", earth, earthSeed);
+        foreach (string name in new[] { "11-dev", "parity-beta", "11-dev-earth30", "parity-beta-earth40" })
+        {
+            var (t, _, seed) = Planet(name);
+            Page(name, t, seed);
+            if (name != "11-dev") continue;
+            foreach (double by in new[] { -20d, -10, 14 }) Page($"{name} {by:+0;-0}", PlanetCheck.Warmer(t, by), seed);
+            Page($"{name} season x3", PlanetCheck.Seasons(t, 3), seed);
+            Page($"{name} season x0", PlanetCheck.Seasons(t, 0), seed);
+            Page($"{name} flat", PlanetCheck.Fall(t, 0), seed);
+        }
     }
     else if (args is ["easing"])
         Checker.Run(output, name =>

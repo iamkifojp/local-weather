@@ -19,6 +19,8 @@ internal static class PlanetPage
     // ERA5 and the observed yearly storms over the same ocean. See docs/atmosphere/6c5-checker.md.
     private static readonly SeaPattern Earth = new(26.7, 2.5, 1.4);
     private const int EarthStorms = 78;
+    // What this mod makes of ERA5's climate, over eight seeds. Docs as above, page.csv.
+    private static readonly PlanetWinds EarthWinds = new(3.1, 1.7, 4.4, 4, 0);
     private static readonly Color Changed = new(.55f, .85f, .55f);
 
     private enum State { NoPlanet, Old, ApiOnly, Working, Stopped, Ready }
@@ -52,9 +54,9 @@ internal static class PlanetPage
         listing.Label((report.Changed ? "LocalWeather_PlanetChanged" : "LocalWeather_PlanetUntouched").Translate());
         if (report is { Own: { } own, Used: { } used })
         {
-            if (used.MeanC != own.MeanC) Point("Hot");
-            if (used.FallC != own.FallC) Point("Even");
-            if (used.RangeC != own.RangeC) Point("Seasons");
+            if (used.MeanC != own.MeanC) Point("Hot", Degrees(own.MeanC), Degrees(used.MeanC));
+            if (used.FallC != own.FallC) Point("Even", Difference(own.FallC), Difference(used.FallC));
+            if (used.RangeC != own.RangeC) Point("Seasons", Difference(own.RangeC), Difference(used.RangeC));
         }
         else
             Point("NoSea");
@@ -62,8 +64,18 @@ internal static class PlanetPage
         if (report.MilderC != 0) Point("Cold");
         if (Find.World.PlanetCoverage < 1f) Point("Partial");
 
+        if (report.Winds is { } wind)
+        {
+            heading("LocalWeather_PlanetEveryday", false);
+            Row("", "LocalWeather_PlanetYours".Translate(), "", "LocalWeather_PlanetEarth".Translate(), false, null);
+            Row("LocalWeather_PlanetWind".Translate(), Speed(wind.MeanMs), "", Speed(EarthWinds.MeanMs), false, "LocalWeather_PlanetWindTip");
+            Row("LocalWeather_PlanetCalm".Translate(), Speed(wind.CalmMs), "", Speed(EarthWinds.CalmMs), false, "LocalWeather_PlanetCalmTip");
+            Row("LocalWeather_PlanetWindy".Translate(), Speed(wind.WindyMs), "", Speed(EarthWinds.WindyMs), false, "LocalWeather_PlanetWindyTip");
+            Row("LocalWeather_PlanetPassing".Translate(), Storms(wind.Lows), "", Storms(EarthWinds.Lows), false, "LocalWeather_PlanetPassingTip");
+        }
+
         heading("LocalWeather_PlanetNumbers", false);
-        Row("", "LocalWeather_PlanetYours".Translate(), "LocalWeather_PlanetTyphoonsUse".Translate(), "LocalWeather_PlanetEarth".Translate(), false, null);
+        Row("", "LocalWeather_PlanetYours".Translate(), "LocalWeather_PlanetCalculated".Translate(), "LocalWeather_PlanetEarth".Translate(), false, null);
         if (report is { Own: { } sea, Used: { } felt })
         {
             Row("LocalWeather_PlanetSea".Translate(), Degrees(sea.MeanC), Degrees(felt.MeanC), Degrees(Earth.MeanC), felt.MeanC != sea.MeanC, "LocalWeather_PlanetSeaTip");
@@ -89,7 +101,7 @@ internal static class PlanetPage
         void Row(string label, string yours, string use, string earth, bool changed, string? tip)
         {
             Rect row = listing.GetRect(Text.LineHeight + 2f);
-            float width = row.width * .19f, x = row.x + row.width - 3f * width;
+            float width = row.width * .2f, x = row.x + row.width - 3f * width;
             Widgets.Label(new(row.x, row.y, x - row.x, row.height), label);
             Text.Anchor = TextAnchor.UpperRight;
             Color plain = tip == null ? Color.gray : Color.white;
@@ -101,7 +113,7 @@ internal static class PlanetPage
             if (tip == null)
                 return;
             Widgets.DrawHighlightIfMouseover(row);
-            TooltipHandler.TipRegion(row, tip.Translate());
+            TooltipHandler.TipRegion(row, tip.Translate(26f.ToStringTemperature("F0")));
 
             void Cell(string text, Color color)
             {
@@ -126,6 +138,7 @@ internal static class PlanetPage
 
     private static string Degrees(double c) => ((float)c).ToStringTemperature("F1");
     private static string Difference(double c) => ((float)c).ToStringTemperatureOffset("F1").TrimStart('+');
+    private static string Speed(double ms) => ms.ToString("F1") + " m/s";
     private static string Storms(double count) => Math.Round(count).ToString("N0");
     private static string? Trouble() => Current.ProgramState == ProgramState.Playing ? LiveAtmosphere.Trouble : LandingPlanet.Trouble;
 
@@ -151,6 +164,8 @@ internal static class PlanetPage
         {
             Line($"Tiles: {report.Tiles}, land {report.Land:P1}, ocean {report.Ocean:P1}, code {report.Print:x16}");
             Line($"Tile temperatures {report.ColdestC:F1} to {report.HottestC:F1} C, highest tile {report.HighestM:F0} m");
+            if (report.Winds is { } wind)
+                Line($"Everyday wind on land: mean {wind.MeanMs:F2} m/s, calm places {wind.CalmMs:F2}, windy places {wind.WindyMs:F2}. Lows past a place each year {wind.Lows:F1}. From {wind.Places} places, never adjusted");
             if (report is { Own: { } own, Used: { } used })
             {
                 Line($"Tropical sea, own: mean {own.MeanC:F3} C, fall to 20 degrees {own.FallC:F3}, seasonal range {own.RangeC:F3}");
