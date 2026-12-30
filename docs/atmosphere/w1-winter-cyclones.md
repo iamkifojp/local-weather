@@ -1,6 +1,6 @@
 # W1 · Winter cyclone model
 
-**Scored 31 December 2026 · Claude Code · Sapporo misses two marks, short passages elsewhere, and Beijing ties New York, [waiting for the owner](#result).** Marks were registered before any model code. The owner approved the four-stage plan and its defaults on 31 December 2026, and asked for the [site filter fixes](6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026) first.
+**Scored 31 December 2026 · Claude Code · four marks not fully met, [waiting for the owner](#result).** Marks were registered before any model code. The owner approved the four-stage plan and its defaults on 31 December 2026, and asked for the [site filter fixes](6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026) first.
 
 ## Approved plan
 
@@ -73,10 +73,10 @@ Choose the variant that meets the most marks, the lower chance if tied.
 | Rain, snow and wind beyond reach, 24 sites | Identical | Met |
 | New York, Halifax, Sapporo, 1–3 a year | 1.18 (1.43 on the older map), 1.93, 2.50 | Met |
 | London, Hamburg, Numazu, 0.3–3 | 0.30, 0.40, 1.60 | Met, London only just |
-| Below New York | Ulaanbaatar 0.15. **Beijing ties at 1.18** (1.30 against 1.43 on the older map) | Tied |
+| Below New York | Ulaanbaatar 0.15. **Beijing ties at 1.18** (1.30 against 1.43 on the older map) | Missed by a tie |
 | Mumbai, Singapore, Darwin | 0 | Met |
 | Variety at New York | 14 years with none, 2 with four or more | Met |
-| Time at a site, median 18–60 h | New York 18, Sapporo 26, Halifax 24, London 24, Hamburg 32. Beijing 13, Buenos Aires 15, Sydney 16, Cape Town 11 and Miami 9 are shorter | Met on the main coasts only |
+| Time at a site, median 18–60 h | New York 18, Sapporo 26, Halifax 24, London 24, Hamburg 32. Beijing 13, Ulaanbaatar 14, Buenos Aires 15, Sydney 16, Cape Town 11 and Miami 9 are shorter | Missed outside the main coasts |
 | Peak against ordinary lows, at least 1.3 | 1.52, 1.43, 1.61 | Met |
 | Gales in 5–40% of events | New York 15%, Halifax 14%, **Sapporo 41%** | Missed by a point |
 | 25 m/s in under 5% of events, none above 35 | Most is Sapporo, 4%. Highest at any city 27.1 | Met |
@@ -86,7 +86,10 @@ Choose the variant that meets the most marks, the lower chance if tied.
 
 - **Sapporo** lies where cold Asia meets the sea, so it gets the most storms and carries both misses. The extra wind comes from those storms alone.
 - **Flat land beside mountains** on the Planetsmith world gets 1.22 a year with a typical peak of 5.6 m/s, against 10.7 on its coasts.
-- **Inland there** is close to the coast, 0.89 against 1.03 a year, partly because only 18 of the sites are coastal.
+- **"Fewer inland" holds only partly.** Inland sites on the Planetsmith world get 0.89 a year against 1.03 on its 18 coastal sites. Harbin gets 1.93, more than New York's 1.43 on the same map, but its storms are only 1.18 times as windy as ordinary lows.
+- **On the limit:** New York's 18 h, London's 0.30 a year and Halifax's +0.149 m/s.
+- **Pressure** at the site shows the storms, by up to 29 hPa at Sapporo and 26 at New York. W3 can use it for the warning and icon.
+- **Typhoon overlap** is under an hour a year at every city. The strongest such hour is 14.7 m/s, from 13.0 without the winter storm.
 - **Tromsø** gets one every six years. It stays quiet unless new lows are added there.
 - **Peaks at the site** leave out typhoon hours. They do not measure snow, which W2 connects.
 

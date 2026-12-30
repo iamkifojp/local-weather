@@ -215,6 +215,26 @@ foreach (var r in results)
     Console.WriteLine($"{r.Name,-18}{r.PerYear.Average(),4:F2} {r.PerYear.Count(x => x == 0),5} {r.PerYear.Count(x => x >= 4),4} | {At(r.Hours, .5),9:F0} | {At(r.Peaks, .5),8:F1} {At(r.Peaks, .9),4:F1} {r.Top,4:F1} | " +
         $"{At(r.Usual, .5),13:F1} {At(r.Peaks, .5) / At(r.Usual, .5),6:F2} | {100.0 * r.Peaks.Count(p => p >= 17.5) / Math.Max(1, r.Peaks.Count),5:F0} {100.0 * r.Peaks.Count(p => p >= 25) / Math.Max(1, r.Peaks.Count),5:F1} | {r.Change,6:F3}");
 
+// Whether the extra depth shows in the pressure at the site, and what happens in hours that also belong to a typhoon.
+Parallel.For(0, jobs.Length, i =>
+{
+    var (w, name, place, hill, near) = jobs[i];
+    var local = new AtmosphereLocalWind(place, hill, near);
+    double expected = worlds[w].Expected(place), drop = 0, stormWith = 0, stormWithout = 0;
+    int both = 0;
+    for (int y = 0; y < Years; y++)
+    {
+        double[] a = AtmosphereWeather.Year(systems[w - 1], place, y).PressureHpa, b = AtmosphereWeather.Year(systems[w], place, y).PressureHpa;
+        for (int h = 0; h < YearHours; h++) drop = Math.Max(drop, a[h] - b[h]);
+        WeatherMoment[] old = worlds[w - 1].Year(place, expected, y, local), now = worlds[w].Year(place, expected, y, local);
+        for (int h = 0; h < YearHours; h++)
+            if (now[h].InTyphoon && now[h].WindMs != old[h].WindMs)
+                (both, stormWith, stormWithout) = (both + 1, Math.Max(stormWith, now[h].LocalMs), Math.Max(stormWithout, old[h].LocalMs));
+    }
+    lock (clock)
+        Console.WriteLine($"overlap {name,-18} largest pressure drop {drop,5:F1} hPa; typhoon hours changed {both / (double)Years,5:F1}/yr, highest {stormWith:F1} against {stormWithout:F1}");
+});
+
 var dev = new Result[sites11.Length];
 Parallel.For(0, dev.Length, i => dev[i] = Measure(5, sites11[i].Id.ToString(Inv), sites11[i].Place, sites11[i].Hill, sites11[i].Near, 10, false));
 void Group(string name, Func<int, bool> pick)

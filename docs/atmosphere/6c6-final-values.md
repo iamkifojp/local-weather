@@ -173,4 +173,4 @@ Beside mountains (51 sites), calm finds 28 of 30, from 11, and windy wrongly pic
 
 A tile takes about 6.5 µs to judge offline. Reading its neighbours in the game adds to that and has not been timed. Release build clean, `orbital-filter` passed. Not run in the game: both filter mods stay in 6D, with the restart, the skipped choice and the scan time.
 
-Repeat with `Measure.dll filters`. `.local/atmosphere/6c6/filters_sample.csv` holds the corrected run.
+Repeat with `Measure.dll filters` at `c8cdd47`. Later commits add winter cyclone wind, so W4 also rechecks windy and calm. `.local/atmosphere/6c6/filters_sample.csv` holds the corrected run.

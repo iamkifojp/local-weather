@@ -43,7 +43,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [W1 scored](w1-winter-cyclones.md) | Claude Code | Winter cyclones: which lows deepen, where and when | Waiting for the owner on the recorded misses |
 | W2 | Codex | Winter cyclones: fronts, squall, rain and snow at a colony | Yearly rain unchanged, no double counting with typhoons |
 | W3 | Claude Code | Winter cyclones in the game: name, warning, map, HUD, Weather tab, damage | One windowed storm at a test colony, with reload and clearing |
-| W4 | Antigravity | Recheck `WhiteoutMs`, `HeavySnowMm` and the snow filters | The owner approves the final values |
+| W4 | Antigravity | Recheck `WhiteoutMs`, `HeavySnowMm`, and the snow, windy and calm filters | The owner approves the final values |
 | 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
 | 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
