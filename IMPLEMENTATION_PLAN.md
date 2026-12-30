@@ -699,7 +699,7 @@ Local Weather checks each world's values when it loads and brings extremes into 
 - **Check patterns as well as single values.** The typhoon problem came from how fast the tropics cool away from the equator. Every single temperature was plausible. Start with that slope, seasonal range, sea warmth, land share, rainfall and elevation, and add others only where a weather rule reads them.
 - **Check results too.** Good inputs can still combine badly. Limit wind and storm speeds, and keep typhoons on their own side of the equator.
 - **Keep worlds different.** Calm and volatile places are both wanted. Set wide limits, and report how many values each world has eased. If ordinary worlds are eased often, the range is too narrow.
-- **Scope.** Eased slopes feed typhoon steering first. The owner reopened all Real Earth climate inputs on 30 December 2026, including those used for everyday winds. Keep the wind coefficients fixed. The steering-first restriction still applies to the generated worlds.
+- **Scope.** Eased slopes feed typhoon steering first. On 31 December 2026 the owner extended this to typhoon birth and strength. Everyday winds and rain keep the world’s own values until tested. The owner reopened all Real Earth climate inputs on 30 December 2026, including those used for everyday winds. Keep the wind coefficients fixed. The steering-first restriction still applies to the generated worlds.
 - **Same result every time.** Calculate from the world on load. Save nothing, and give the same answer after a reload.
 - **Tell the player simply.** One line in the mod options, such as "This planet's tropics cool unusually fast. Typhoon paths were adjusted." Full details stay in developer diagnostics.
 
@@ -3183,3 +3183,8 @@ For the final version. The trial build stays as it is for T3.
 - [Draft ranges and evidence](docs/atmosphere/6c5-checker.md#draft-checker-ranges--31-december-2026). ERA5 Earth, Real Earth and both default Planetsmith worlds would be left untouched. Tropical sea mean up to 30 °C, fall to 20° at least 2.5 °C, seasonal range up to 17 °C. No edge at the cold end. Equator, peak wind and yearly cap guards act on results.
 - Warm, ocean-heavy worlds reach the cap of 120 inside the ranges. Proposed: ease the average yearly count from 90 toward 105 and keep 120 as a backstop. Also needs approval: storm birth and strength read the eased sea, beyond the steering-first rule. Rain, land temperature and land height rows are placeholders.
 - After approval: finish the provisional rows, then the runtime checker and map continuity. Offline Release checker clean, no runtime change, full suite or game launch. Local main, unpushed.
+
+**6C-5 / checker ranges approved / 31 December 2026 / Claude Code**
+
+- Owner approved the three tropical sea ranges, typhoon steering, birth and strength reading the eased sea, and average yearly storms easing from 90 toward 105 with 120 as a backstop. Land height, land temperature and rain rows are not approved.
+- Next: build the easing offline first. Confirm that Earth and both default worlds are unchanged, that easing only the typhoon inputs works on extreme worlds, and that maps show no edges. Then settle the placeholder rows, the runtime checker and the player note. Documentation only, no tests. Local main, unpushed.

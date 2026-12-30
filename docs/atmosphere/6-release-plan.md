@@ -250,7 +250,7 @@ Baseline rescore and diagnostics in [6c4-baseline.md](6c4-baseline.md); pre-regi
 
 One set of settings may not suit both. If so, stop and show the owner the trade-off. Never tune Earth again to rescue Planetsmith.
 
-**31 December 2026 · [Checker ranges drafted](6c5-checker.md#draft-checker-ranges--31-december-2026), awaiting the owner.** Earth and both default Planetsmith worlds stay untouched. The main edges are a tropical sea above 30 °C, a very flat tropical sea and seasons beyond 1.5 times normal. Warm, ocean-heavy worlds can still pass 120 storms a year, so easing the average count from 90 toward 105 is proposed.
+**31 December 2026 · [Checker ranges](6c5-checker.md#draft-checker-ranges--31-december-2026), main rows approved by the owner.** Earth and both default Planetsmith worlds stay untouched. The main edges are a tropical sea above 30 °C, a very flat tropical sea and seasons beyond 1.5 times normal. Warm, ocean-heavy worlds can still pass 120 storms a year, so the average count eases from 90 toward 105. Typhoon birth and strength read the eased sea too. Land height, land temperature and rain rows remain placeholders.
 
 ### 6C-6 · Final values and site filters
 

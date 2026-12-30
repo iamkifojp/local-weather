@@ -703,7 +703,7 @@ py=.local/atmosphere/1c/venv/bin/python
 
 ## Draft checker ranges · 31 December 2026
 
-**Awaiting owner approval.** No checker code is written. The land height, land temperature and rain rows are placeholders and are not up for approval yet. The ranges say which worlds are left exactly as they are. Outside them, values ease toward a limit and keep their order.
+**Owner approved, 31 December 2026:** the three tropical sea rows, typhoon birth and strength reading the eased sea as well as steering, and easing the average yearly storm count from 90 toward 105 with 120 as a backstop. The land height, land temperature and rain rows are placeholders and are not approved. The storm track row was not put to the owner separately. No checker code is written. The ranges say which worlds are left exactly as they are. Outside them, values ease toward a limit and keep their order.
 
 ### Draft
 
@@ -725,9 +725,9 @@ An excess of x beyond an edge becomes x / (1 + x / w), so the change starts gent
 
 - **Equator.** A storm fades out before it can cross.
 - **Peak wind.** Ease storm peaks near 100 m/s. The largest in any run was 101.0.
-- **Yearly storm count.** The owner chose the cap of 120 as a guard for extreme worlds. These runs show that less extreme worlds reach it too. `11-dev` with 40% land passed 120 in 47 of 80 years at 30 °C and in every year at 32. One hotter temperature setting eases to about 31.3. Cutting every such world to 120 would make them all alike, against the plan’s rule. **Proposal:** leave a planet’s average alone up to 90 storms a year, then ease it toward 105, thinning births evenly through the year. An average of 100 becomes 96, 133 becomes 101 and 168 becomes 103. The cap of 120 stays as a backstop. In these runs, planets averaging 80–95 a year never passed 120, and those averaging 95–106 did in 7 of 2,240 years.
+- **Yearly storm count.** The owner chose the cap of 120 as a guard for extreme worlds. These runs show that less extreme worlds reach it too. `11-dev` with 40% land passed 120 in 47 of 80 years at 30 °C and in every year at 32. One hotter temperature setting eases to about 31.3. Cutting every such world to 120 would make them all alike, against the plan’s rule. **Approved:** leave a planet’s average alone up to 90 storms a year, then ease it toward 105, thinning births evenly through the year. An average of 100 becomes 96, 133 becomes 101 and 168 becomes 103. The cap of 120 stays as a backstop. In these runs, planets averaging 80–95 a year never passed 120, and those averaging 95–106 did in 7 of 2,240 years.
 
-**Which rules read the eased values needs approval.** The plan applies easing to typhoon steering first on generated worlds. The sea-mean row does nothing unless storm birth and strength read it too. Proposed: typhoon steering, birth and strength all read the eased copy, while everyday winds and rain keep the world’s own values until tested.
+**Which rules read the eased values, approved.** The plan applied easing to typhoon steering first on generated worlds. The sea-mean row does nothing unless storm birth and strength read it too. Typhoon steering, birth and strength now all read the eased copy, while everyday winds and rain keep the world’s own values until tested.
 
 ### How saved worlds fare
 

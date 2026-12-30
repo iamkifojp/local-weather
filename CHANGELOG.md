@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 31 December 2026 · [6C-5 checker ranges](docs/atmosphere/6c5-checker.md#draft-checker-ranges--31-december-2026) drafted from 80-year stress runs on six worlds. Earth and both default Planetsmith worlds stay untouched. Awaiting the owner. The offline Release checker built cleanly. No runtime change.
+- 31 December 2026 · [6C-5 checker ranges](docs/atmosphere/6c5-checker.md#draft-checker-ranges--31-december-2026) drafted from 80-year stress runs on six worlds. Earth and both default Planetsmith worlds stay untouched. The owner approved the three tropical sea ranges and easing average yearly storm counts from 90 toward 105. The offline Release checker built cleanly. No runtime change.
 
 - 31 December 2026 · [6C-5 default Planetsmith worlds](docs/atmosphere/6c5-checker.md#default-planetsmith-worlds--31-december-2026) passed the storm safety, path variety and calm and volatile place checks with Earth’s settings over 80 years. The offline Release checker reproduced the earlier storms. Birth rate unchanged. The owner set a yearly cap of 120 storms, not yet in the game. No runtime change.
 
