@@ -3194,3 +3194,8 @@ For the final version. The trial build stays as it is for T3.
 - [Method, marks and results](docs/atmosphere/6c5-checker.md#offline-easing--31-december-2026). ERA5, Real Earth and both default worlds identical over 80 years. 42 extreme cases had no crossings, no year over 120 and counts within 1.7% of target. One correction round, disclosed.
 - Small misses: guards acted on 1.5 in 1,000 storms in the most extreme case against a mark of 1, the peak guard lowers 2 storms on each of three ocean-heavy variants, and births shift by up to 2.6 points in a ten-day block on two of 42 cases.
 - For runtime: check supplied values before any Earth-only ocean correction, keep passing lows on the planet’s own winds, and add a fallback for planets with little tropical ocean. Still open: placeholder rows, site weather on eased worlds, loading time, saves and the player note. No full suite or game launch. Local main, unpushed.
+
+**6C-5 / last checker ranges drafted, owner decision pending / 31 December 2026 / Claude Code**
+
+- [Draft and evidence](docs/atmosphere/6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026). No range for rain or land temperature. Height left alone to 8,000 m and at most 10,000. New: below an 18 °C tropical sea, only rain timing reads a milder planet. This touches everyday rain, so it needs the owner’s approval.
+- After approval, 6C-5 moves to the runtime checker, a fallback for planets with little tropical ocean and the player note. Offline Release checker clean, no full suite or game launch. Local main, unpushed.

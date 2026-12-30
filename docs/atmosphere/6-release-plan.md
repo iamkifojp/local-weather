@@ -254,6 +254,8 @@ One set of settings may not suit both. If so, stop and show the owner the trade-
 
 **31 December 2026 · [Offline easing](6c5-checker.md#offline-easing--31-december-2026).** Normal worlds are identical and extreme ones become safe with typhoon inputs alone. The Earth-only ocean correction must come after the checker, because it flattens the tropics past the approved range.
 
+**31 December 2026 · [Height, temperature and rain](6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026), awaiting the owner.** Rain and land temperature need no range. Height is left alone to 8,000 m. On very cold planets the timing of rain reads a milder planet, because some places otherwise get none.
+
 ### 6C-6 · Final values and site filters
 
 Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site filters need a cheaper method, since ten years for every land tile takes about 100 minutes. Compare a sample with the Weather tab.

@@ -703,7 +703,7 @@ py=.local/atmosphere/1c/venv/bin/python
 
 ## Draft checker ranges · 31 December 2026
 
-**Owner approved, 31 December 2026:** the three tropical sea rows, typhoon birth and strength reading the eased sea as well as steering, and easing the average yearly storm count from 90 toward 105 with 120 as a backstop. The land height, land temperature and rain rows are placeholders and are not approved. The storm track row was not put to the owner separately. No checker code is written. The ranges say which worlds are left exactly as they are. Outside them, values ease toward a limit and keep their order.
+**Owner approved, 31 December 2026:** the three tropical sea rows, typhoon birth and strength reading the eased sea as well as steering, and easing the average yearly storm count from 90 toward 105 with 120 as a backstop. The land height, land temperature and rain rows are placeholders and are not approved. A [later draft](#land-height-land-temperature-and-rain--31-december-2026) replaces them. The storm track row was not put to the owner separately. No checker code is written. The ranges say which worlds are left exactly as they are. Outside them, values ease toward a limit and keep their order.
 
 ### Draft
 
@@ -850,4 +850,49 @@ The placeholder rows are not included. Passing lows around typhoons use the plan
 "$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
 "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" easing
 "$py" -B -m tools.atmosphere.check_6c5.weather.easing_map
+```
+
+## Land height, land temperature and rain · 31 December 2026
+
+**Draft, awaiting owner approval.** This replaces the three placeholder rows. No checker code in the game.
+
+| Value | Placeholder | New draft | Why |
+|---|---|---|---|
+| Land height | 6,500 m, at most 8,000 | Left alone to 8,000 m, at most 10,000 | No trouble up to 1.5 times `11-dev`’s heights, which puts its tallest tile near 8,900 m. At 2 and 3 times, mountain winds climb |
+| Yearly rain on land | 6,000 mm, at most 8,000 | **No range** | Nothing broke at up to 24,190 mm. The rain rules already stop at 100 mm an hour. The placeholder would have changed Real Earth, whose wettest tile has 7,863 mm |
+| Land temperature | −80 to 50 °C, at most −90 to 60 | **No range** | Heat broke nothing. Easing the temperature used for rain or snow could make snow fall on a day the game shows as warm |
+| **New: rain timing on cold planets** | – | When the mean sea within 25° is below 18 °C, only the timing of rain reads a milder planet, never milder than 18 and approaching 16 °C for the coldest | Without it, some colonies get no rain or snow at all |
+
+ERA5 Earth (26.7), Real Earth (23.8) and all saved Planetsmith worlds (26.1–30.8) are above 18 °C, and their tallest tile is 6,155 m. None of them changes.
+
+### What the runs did
+
+Four years of hourly weather with typhoons at 200 `11-dev` colony sites, spread over the planet. Separate runs changed [land alone](6c5/easing/sites-land.csv) and the [whole planet](6c5/easing/sites-planet.csv), then [tried the draft](6c5/easing/sites-eased.csv). No pass marks were registered, because the aim was to find where things break. The timing rule and the 8,000 m edge were chosen after seeing the results.
+
+**Cold planets lose their rain.** Away from the poles the model times rain mostly by daytime heat, since few fronts reach there. When that heat is gone, dry inland places have almost no wet hours and wet places pour out the year in a few.
+
+| Planet | Tropical sea | Sites with under half their rain: now, with draft | Sites with 60 mm in an hour: now, with draft |
+|---|---:|---:|---:|
+| `11-dev` as saved | 26.1 °C | 0, 0 | 0, 0 |
+| Temperature setting one step colder | 18.7 | 0, 0 | 0, 0 |
+| Two steps colder | 11.2 | 11, 1 | 1, 0 |
+| Three steps colder | 3.8 | 23, 2 | 50, 0 |
+| 10 °C colder | 16.1 | 1, 1 | 0, 0 |
+| 15 °C colder | 11.1 | 9, 1 | 0, 0 |
+| 30 °C colder | −3.9 | 33, 1 | 54, 0 |
+
+One dry site or two still get well under half. Snow and rain are decided by the true temperature, so these planets stay as snowy as they should be. Cold planets still have few or no typhoons, as approved.
+
+**Heat.** Planets 10 to 30 °C warmer kept their rain at every site, with no errors.
+
+**Height.** With mountains cooled as Planetsmith does, the strongest regional surface wind was 15.5 m/s as saved, 14.4 at 1.5 times, 20.1 at double and 29.6 at triple height. The draft brings the last two to 19.3 and 23.6. Colony winds barely changed, because hills shelter them. RimWorld and Planetsmith do not normally make such mountains, so this is a margin for other mods. It eases each tall tile alone and leaves lower ground as it is.
+
+**Rain.** At 1.75 times, 1 of 200 sites passed 60 mm in an hour. At 3.5 times, 86 did. Planetsmith’s highest rainfall setting with its slider at the top gives 3.5 times. Such planets have violent downpours, but keep at least 91% of their yearly total and have no more wet hours than before. That is the planet the player chose.
+
+### Limits and reproduction
+
+One planet only. Sites on ice-free lowland, coast and mountains are included, but no other mod’s worlds. The cold trial shifted one copy of the whole planet to stand in for the rain rules alone. The real rule must keep everyday winds on true values. A drier year than the world says can already happen on normal worlds: the lowest saved site got 68% over these four years, partly because rain is set aside for typhoons that did not come. Clouds, sky text, floods and gameplay on eased planets were not tested. Offline Release checker clean. No runtime change, game launch or full suite.
+
+```sh
+for part in land planet eased; do "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" sites $part; done
 ```

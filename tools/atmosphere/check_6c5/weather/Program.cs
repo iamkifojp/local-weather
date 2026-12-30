@@ -74,7 +74,7 @@ AtmosphereTiles Ocean(string arm, int fade = 35)
     return regional with { WinterC = winter, SummerC = summer };
 }
 
-if (args is ["planets"] or ["easing"] or ["stress", "sweep" or "edges" or "limits" or "box" or "eased" or "predict"])
+if (args is ["planets"] or ["easing"] or ["sites", "land" or "planet" or "eased"] or ["stress", "sweep" or "edges" or "limits" or "box" or "eased" or "predict"])
 {
     (AtmosphereTiles, AtmosphereTiles, int) Planet(string name)
     {
@@ -84,7 +84,12 @@ if (args is ["planets"] or ["easing"] or ["stress", "sweep" or "edges" or "limit
             Read(r, n).Select(x => x > 0).ToArray(), Read(r, n), Read(r, n), Read(r, n), Read(r, 360), Read(r, 360));
         return (raw, raw with { WinterC = Read(r, n), SummerC = Read(r, n) }, seed);
     }
-    if (args is ["easing"])
+    if (args[0] == "sites")
+    {
+        var (tiles, _, seed) = Planet("11-dev");
+        SiteStress.Run(output, tiles, seed, args[1]);
+    }
+    else if (args is ["easing"])
         Checker.Run(output, name =>
         {
             if (name == "real") return (earth, earthSeed);
@@ -207,7 +212,7 @@ else if (args.Length == 0)
     Tracks("real-regional", regional, earthSeed);
     cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
 }
-else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper, validate-taper, tropics, northward, planets, stress PART, easing or holdout FADE.");
+else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper, validate-taper, tropics, northward, planets, stress PART, easing, sites PART or holdout FADE.");
 
 using var rows = new StreamWriter(cityFile);
 rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c" +
