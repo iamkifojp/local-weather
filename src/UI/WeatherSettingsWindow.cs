@@ -154,7 +154,7 @@ internal sealed class WeatherSettingsWindow
             Check(modern ? "LocalWeather_StormEvents" : "LocalWeather_RegionalStorms", ref settings.RegionalStorms);
             Check("LocalWeather_Typhoons", ref settings.Typhoons, storm: true);
             Choice("LocalWeather_WindDamage", settings.TyphoonDamage, mode => settings.TyphoonDamage = mode,
-                settings.RegionalStorms && settings.Typhoons, 24f);
+                settings.RegionalStorms && (modern || settings.Typhoons), 24f);
             Check("LocalWeather_Tornadoes", ref settings.Tornadoes, storm: true);
             Check("LocalWeather_StormFloods", ref settings.StormFloods, storm: true);
             if (!modern)

@@ -776,7 +776,7 @@ if __name__ == '__main__':
         # The set the mod ships. Deep lows, pressure and the good "more" mark have no use yet.
         mod = Path(sys.argv[2])
         mod.mkdir(parents=True, exist_ok=True)
-        skip = {'deep_low', 'held_thunder', 'mark-more_good'}
+        skip = {'held_thunder', 'mark-more_good'}
         for file in out.glob('*.png'):
             if not file.stem.startswith('preview') and file.stem not in skip:
                 (mod / file.name).write_bytes(file.read_bytes())

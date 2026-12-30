@@ -61,6 +61,12 @@ if (args is ["typhoon-approach"])
     return 0;
 }
 
+if (args is ["winter-approach"])
+{
+    WinterApproachChecks.Check();
+    return 0;
+}
+
 if (args is ["typhoon-flood"])
 {
     TyphoonFloodChecks.Check();

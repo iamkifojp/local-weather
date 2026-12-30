@@ -3269,3 +3269,10 @@ For the final version. The trial build stays as it is for T3.
 - **Fixed with the owner's approval.** Winter cyclones' upper wind used the wrong component. [Mark 4's temperature evidence](docs/atmosphere/w2-local-weather.md#correction-after-review--31-december-2026) is corrected, with no model change.
 - **`FeltAt` accepted by the owner, 31 December 2026.** The outer typhoon wind fade stays as built. This closes 6C-5 review finding #3.
 - **Earlier phases.** Nothing else open. No pull requests.
+
+### W3 · 31 December 2026 · Claude Code
+
+- **Built.** [Winter storms in the game](docs/atmosphere/w3-in-the-game.md): warning, early signs, weather-map symbol, `deep_low` icon, Weather tab card and wind damage. The owner chose the signs and times, the L with fronts and no pressure lines, and the halo in the sky panel only.
+- **Model change by the owner.** Winter storms stay 2,000 km apart (`AtmosphereSystems.Settle`). Typhoons are identical. London falls to 0.28 a year, just under W1's 0.3, and Harbin's wet hours now meet W2's limit. Do not retune.
+- **Checks.** One windowed storm with reload and clearing passed, nine targeted checks passed, builds clean. The reload showed snow turning to rain for a moment after loading, now fixed.
+- **Next: W4, Antigravity.** Review this diff, then recheck `WhiteoutMs`, `HeavySnowMm` and the held-back snow, windy and calm filters. W2's whiteout baseline had winter cyclones off. One New York storm has 20–29 mm/h for four hours near −4 °C. Also look at real streaks and a full blizzard, which W3 did not see. Tick cost is for 6D. Local `main`, unpushed.

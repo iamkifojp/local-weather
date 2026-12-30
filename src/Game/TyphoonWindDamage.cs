@@ -13,7 +13,7 @@ internal static class TyphoonWindDamage
 
     internal static void Tick(Map map, WeatherSource source)
     {
-        if (failed || !map.IsPlayerHome || !ScheduledWeather.LiveTyphoons ||
+        if (failed || !map.IsPlayerHome ||
             LocalWeatherMod.Settings is not { IsApiOnly: false, TyphoonDamage: var mode } ||
             mode == WindDamageMode.None)
             return;
@@ -21,11 +21,14 @@ internal static class TyphoonWindDamage
         {
             int tick = GenTicks.TicksAbs;
             WeatherMoment now = source.At(tick);
-            if (now.Passage == null || !float.IsFinite(now.LocalFrom) || !float.IsFinite(now.LocalMs)
+            // The number keeps the pattern of damage the same for the whole storm. Winter gales rarely reach even the lowest limit.
+            ulong? storm = now.Passage != null && ScheduledWeather.LiveTyphoons ? now.Passage.Id
+                : now.Winter != null && ScheduledWeather.LiveStorms ? now.Winter.Id : null;
+            if (storm is not { } id || !float.IsFinite(now.LocalFrom) || !float.IsFinite(now.LocalMs)
                 || now.LocalMs < WindDamage.Minimum(mode, WindTarget.Plant))
                 return;
 
-            var gust = new Gust(map, now.LocalFrom, now.LocalMs, mode, now.Passage.Id);
+            var gust = new Gust(map, now.LocalFrom, now.LocalMs, mode, id);
             int width = map.Size.x, height = map.Size.z;
             for (int i = tick % WeatherSource.TicksPerHour; i < width * height; i += WeatherSource.TicksPerHour)
             {
@@ -36,7 +39,7 @@ internal static class TyphoonWindDamage
         catch (Exception error)
         {
             failed = true;
-            Log.Error($"[Local Weather] Typhoon wind damage disabled until restart. {error}");
+            Log.Error($"[Local Weather] Storm wind damage disabled until restart. {error}");
         }
     }
 

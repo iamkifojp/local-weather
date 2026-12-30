@@ -161,6 +161,7 @@ internal static class AtmospherePatches
         try
         {
             CloudShadows.Draw(__instance.map);
+            WinterSky.Draw(__instance.map);
         }
         catch (Exception exception)
         {

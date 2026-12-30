@@ -160,6 +160,9 @@ internal sealed class WeatherPanel
         if (site.Typhoons.Days >= .1 || site.GalesAYear > 0)
             Add(Storms, "typhoon", L("Typhoons"), SiteWords.Typhoons(site.Typhoons.Days),
                 SiteWords.Gales(site.GalesAYear) + (site.Typhoons.Days > 0 ? "\n" + SiteWords.When(tile, site.Typhoons) : ""));
+        if (site.WinterStorms.Days >= .1)
+            Add(Storms, "deep_low", L("WinterStorms"), SiteWords.Typhoons(site.WinterStorms.Days),
+                L("WinterStormsBring") + "\n" + SiteWords.When(tile, site.WinterStorms));
         Hazard(HourKind.Blizzard, .5, "blizzard", "Blizzards");
         Hazard(HourKind.Thunder, .5, "thunder", "Thunder");
         Hazard(HourKind.Dust, .5, "dust", "Dust");

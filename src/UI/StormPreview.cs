@@ -14,7 +14,7 @@ internal sealed class StormPreview(PlanetTile tile)
     private readonly bool typhoons = ScheduledWeather.TyphoonTrial;
     private readonly bool enabled = ScheduledWeather.IsActive;
     // The landing screen speaks for whichever weather the game will have.
-    private readonly (bool Applies, bool Typhoons) live = (SiteForecast.Applies, ScheduledWeather.LiveTyphoons);
+    private readonly (bool Applies, bool Storms, bool Typhoons) live = (SiteForecast.Applies, ScheduledWeather.LiveStorms, ScheduledWeather.LiveTyphoons);
     private readonly bool seaWind = WindTab.Read(tile).Scores is { Exposure: > 0 };
     private readonly long offset = GenDate.LocalTicksOffsetFromLongitude(Find.WorldGrid.LongLatOf(tile).x);
     internal readonly string ClimateText = Climate(tile);
@@ -27,7 +27,7 @@ internal sealed class StormPreview(PlanetTile tile)
     private string text = "";
 
     internal bool Matches => enabled == ScheduledWeather.IsActive && typhoons == ScheduledWeather.TyphoonTrial &&
-        live == (SiteForecast.Applies, ScheduledWeather.LiveTyphoons);
+        live == (SiteForecast.Applies, ScheduledWeather.LiveStorms, ScheduledWeather.LiveTyphoons);
 
     private static string Climate(PlanetTile tile)
     {
@@ -140,23 +140,34 @@ internal sealed class StormPreview(PlanetTile tile)
     // The same storms and hours the colony will get, once the planet is ready.
     private string LiveLanding()
     {
-        if (!ScheduledWeather.LiveTyphoons || tile != Current.Game.InitData.startingTile) return "";
+        if (!(ScheduledWeather.LiveStorms || ScheduledWeather.LiveTyphoons) || tile != Current.Game.InitData.startingTile) return "";
         long now = GenTicks.TicksAbs;
         if (landing == now) return text;
         if (LandingPlanet.Ready() == null)
-            return LandingPlanet.Applies ? "LocalWeather_LandingWait".Translate() : "";
+            return LandingPlanet.Applies ? "LocalWeather_LandingWaitStorms".Translate() : "";
         landing = now;
         text = "";
         if (StormStagePatch.HasOtherOwner() || LandingPlanet.Hours(tile, now) is not { } hours) return text;
         var lines = new List<string>();
-        foreach (var storm in TyphoonApproach.Within(hours, now, TyphoonWorldLayer.MostAhead))
-            lines.Add(LandingLine(storm.Strong, storm.Arrival - now));
+        if (ScheduledWeather.LiveTyphoons)
+            foreach (var storm in TyphoonApproach.Within(hours, now, TyphoonWorldLayer.MostAhead))
+                lines.Add(LandingLine(storm.Strong, storm.Arrival - now));
+        int typhoons = lines.Count;
+        if (ScheduledWeather.LiveStorms)
+            foreach (var storm in WinterApproach.Within(hours, now, TyphoonWorldLayer.MostAhead))
+                lines.Add(storm.Arrival - now < Hour / 2 ? "LocalWeather_LandingWinterNow".Translate()
+                    : "LocalWeather_LandingWinter".Translate(((int)(storm.Arrival - now)).ToStringTicksToPeriod(allowSeconds: false)));
         if (lines.Count == 0) return text;
-        lines.Add("LocalWeather_LandingNote".Translate());
+        bool winter = lines.Count > typhoons;
+        if (typhoons > 0)
+            lines.Add("LocalWeather_LandingNote".Translate());
+        if (winter)
+            lines.Add("LocalWeather_LandingNoteWinter".Translate());
         return text = string.Join("\n", lines);
     }
 
     private readonly TyphoonApproach.Cache approach = new(Hour);
+    private readonly WinterApproach.Cache winter = new(Hour);
     private bool? toldBlocked;
 
     // From the hours the colony will live through, in words that leave room for surprises. A typhoon is only named once warned of.
@@ -167,7 +178,7 @@ internal sealed class StormPreview(PlanetTile tile)
         if (authority.Reason == AuthorityReason.ExternalWeatherMod) return "";
         long now = GenTicks.TicksAbs;
         bool blocked = authority.Mode != AuthorityMode.Controlled;
-        if (!approach.Refresh(source, now) && toldBlocked == blocked) return text;
+        if (!(approach.Refresh(source, now) | winter.Refresh(source, now)) && toldBlocked == blocked) return text;
         toldBlocked = blocked;
         midnight = FloorDiv(now + offset, Day) * Day - offset;
         if (blocked)
@@ -190,13 +201,17 @@ internal sealed class StormPreview(PlanetTile tile)
         if (ScheduledWeather.LiveTyphoons && moment.InTyphoon)
             lines.Add((moment.EyeClear > 0 ? "LocalWeather_PassageEye" : moment.LocalMs >= TyphoonApproach.GaleMs ? "LocalWeather_PassageCore" :
                 "LocalWeather_PassageOuter").Translate());
-        else if (outlook.Now != HourKind.Dry)
+        else if (ScheduledWeather.LiveStorms && moment.InWinter)
+            lines.Add("LocalWeather_PassageWinter".Translate());
+        if (!moment.InTyphoon && outlook.Now != HourKind.Dry)
             lines.Add(outlook.Ends is { } ends
                 ? "LocalWeather_OutlookEases".Translate(("LocalWeather_Outlook" + outlook.Now).Translate(), Window(ends))
                 : "LocalWeather_OutlookLasts".Translate(("LocalWeather_Outlook" + outlook.Now).Translate()));
         if (coming is { } typhoon)
             lines.Add((typhoon.HasEye(source) ? "LocalWeather_TyphoonEyeDue" : typhoon.Strong ? "LocalWeather_TyphoonCoreDue" : "LocalWeather_TyphoonDue")
                 .Translate(Window(typhoon.Arrival)));
+        if (ScheduledWeather.LiveStorms && winter.Value is { } low && low.Warning <= now)
+            lines.Add("LocalWeather_WinterDue".Translate(Window(low.Arrival)));
         // The typhoon's own line already covers its rain.
         if (outlook.Next != HourKind.Dry && (coming == null || outlook.Starts < coming.Value.Arrival))
             lines.Add("LocalWeather_OutlookLikely".Translate(("LocalWeather_Outlook" + outlook.Next).Translate(), Window(outlook.Starts)));

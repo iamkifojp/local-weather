@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using static PlanetsmithLocalWeather.AtmosphereGrid;
 
@@ -242,6 +243,7 @@ internal sealed class AtmosphereSystems
     private static readonly BirthCell[] BirthCells = MakeCells();
 
     private readonly ConcurrentDictionary<int, Lazy<MovingSystem[]>> years = new();
+    private readonly ConcurrentDictionary<(bool North, int Year), Lazy<Dictionary<(int, int), double[]>>> winters = new();
 
     internal AtmosphereWinds Winds { get; }
     internal int Seed { get; }
@@ -326,8 +328,17 @@ internal sealed class AtmosphereSystems
     internal MovingSystem[] BornIn(int year) =>
         years.GetOrAdd(year, y => new(() => Make(y), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
 
-    internal bool Forget(int year) => years.TryRemove(year, out _);
-    internal void ForgetAll() => years.Clear();
+    internal bool Forget(int year)
+    {
+        winters.TryRemove((true, year), out _);
+        winters.TryRemove((false, year), out _);
+        return years.TryRemove(year, out _);
+    }
+    internal void ForgetAll()
+    {
+        years.Clear();
+        winters.Clear();
+    }
 
     private MovingSystem[] Make(int year)
     {
@@ -340,11 +351,71 @@ internal sealed class AtmosphereSystems
         return [.. born];
     }
 
-    private MovingSystem? Born(int slot, int cell)
+    /// <summary>The least distance between two winter cyclones: 2,000 km at 111 km a degree (owner decision). Their fronts are long, and at
+    /// 1,500 km the lines on the weather map still touched now and then.</summary>
+    internal const double WinterApartDeg = 18;
+    /// <summary>Extra pressure drop from which one counts as a storm, and how long the weaker of two takes to fade before they meet.</summary>
+    internal const double WinterLeastHpa = 5;
+    private const int WinterFade = 12;
+
+    /// <summary>
+    /// The winter cyclones that lose their extra depth because a deeper one is within 2,000 km, with what is left of it. Settles one
+    /// hemisphere's whole cold season at once, from its first birth to its last. None live through a summer, so no season depends on another.
+    /// </summary>
+    private Dictionary<(int, int), double[]> Settle(bool north, int season)
+    {
+        // The cold season peaks on day 50 in the north and day 20 in the south. This runs from midsummer to midsummer.
+        int first = season * YearSlots + (north ? 40 : -20);
+        var all = new List<MovingSystem>();
+        for (int slot = first; slot < first + YearSlots; slot++)
+            for (int cell = 0; cell < BirthCells.Length; cell++)
+                if (BirthCells[cell].South >= 0 == north && Born(slot, cell, winterOnly: true) is { Winter: not null } system)
+                    all.Add(system);
+        var ends = new Dictionary<(int, int), double[]>();
+        if (all.Count < 2)
+            return ends;
+        double apart = Math.Cos(WinterApartDeg * Math.PI / 180);
+        var living = new List<(MovingSystem System, double Hpa, Direction Centre)>();
+        for (long hour = all.Min(s => s.FirstHour), last = all.Max(s => s.FirstHour + s.Hours.Length); hour < last; hour++)
+        {
+            living.Clear();
+            foreach (MovingSystem s in all)
+                if (hour - s.FirstHour is >= 0 and var k && k < s.Hours.Length && !ends.ContainsKey((s.Slot, s.Cell)) && -s.Winter!.Hpa[k] >= WinterLeastHpa)
+                    living.Add((s, -s.Winter.Hpa[k], s.Hours[k].Centre));
+            // Deepest first, so a storm that has just lost cannot end another.
+            living.Sort(static (a, b) => a.Hpa != b.Hpa ? b.Hpa.CompareTo(a.Hpa) :
+                a.System.Slot != b.System.Slot ? a.System.Slot.CompareTo(b.System.Slot) : a.System.Cell.CompareTo(b.System.Cell));
+            for (int i = 1; i < living.Count; i++)
+            {
+                if (living.FindIndex(0, i, s => s.Centre.Dot(living[i].Centre) > apart) < 0)
+                    continue;
+                MovingSystem loser = living[i].System;
+                double[] hpa = [.. loser.Winter!.Hpa];
+                for (int k = 0; k < hpa.Length; k++)
+                    hpa[k] *= 1 - Ramp(loser.FirstHour + k, hour - WinterFade, hour);
+                ends.Add((loser.Slot, loser.Cell), hpa);
+                living.RemoveAt(i--);
+            }
+        }
+        return ends;
+    }
+
+    private WinterDepth? Spaced(WinterDepth winter, int slot, int cell)
+    {
+        bool north = BirthCells[cell].South >= 0;
+        int season = (int)FloorDiv(slot - (north ? 40 : -20), YearSlots);
+        var ends = winters.GetOrAdd((north, season), k => new(() => Settle(k.North, k.Year), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+        return !ends.TryGetValue((slot, cell), out double[]? left) ? winter : left.Min() > -WinterLeastHpa ? null : winter with { Hpa = left };
+    }
+
+    /// <param name="winterOnly">Skip lows that cannot become a winter cyclone, and leave out the distance between them.</param>
+    private MovingSystem? Born(int slot, int cell, bool winterOnly = false)
     {
         BirthCell at = BirthCells[cell];
         double lon = .5 * (at.West + at.East), lat = .5 * (at.South + at.North);
         double hour = (double)slot * SlotHours;
+        if (winterOnly && new AtmosphereRandom(AtmosphereRandom.Hash($"{Seed}|{slot}|{cell}|winter", 8)).Uniform() >= Rules.Winter)
+            return null;
         // Most form where the storm track runs and temperature falls quickly towards the pole.
         double off = (Math.Abs(new GridSpot(lon, lat).Of(Winds.Grid.BeltLatitude)) - 47) / 13;
         double slope = Math.Clamp(Math.Abs(TemperatureSlope(hour, lon, lat)) / .45, .6, 1.4);
@@ -370,6 +441,8 @@ internal sealed class AtmosphereSystems
         foreach (SystemHour h in hours)
             reach = Math.Max(reach, Math.Acos(Math.Clamp(h.Centre.Dot(middle), -1, 1)) * 180 / Math.PI);
         WinterDepth? winter = low && Rules.Winter > 0 ? Deepen(slot, cell, birth, life, radius, hours) : null;
+        if (winter != null && !winterOnly)
+            winter = Spaced(winter, slot, cell);
         return new()
         {
             Slot = slot, Cell = cell, IsLow = low, BirthHour = birth, LifeHours = life, RadiusDeg = radius, PeakHpa = peak,

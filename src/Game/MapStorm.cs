@@ -15,6 +15,8 @@ internal abstract class MapStorm
 {
     internal abstract ulong Id { get; }
     internal abstract long End { get; }
+    /// <summary>The weather map to draw instead of a typhoon's circle and track, or null for a typhoon.</summary>
+    internal virtual WinterTrack? Winter => null;
 
     /// <summary>Centre, strength from 0 to 1, and the middle and radius in degrees of its rain, or false when the storm is not alive.</summary>
     internal abstract bool At(long tick, out Vector3 centre, out float strength, out Vector3 middle, out float radius);
@@ -55,10 +57,30 @@ internal sealed class LiveMapStorm(AtmosphereStorm storm) : MapStorm
         return true;
     }
 
-    private static Vector3 Point(Direction at) => TileTyphoons.Direction(new Vector2((float)at.Longitude, (float)at.Latitude));
+    internal static Vector3 Point(Direction at) => TileTyphoons.Direction(new Vector2((float)at.Longitude, (float)at.Latitude));
 }
 
-/// <summary>Which of the new weather's typhoons the player may see on the world map.</summary>
+/// <summary>A winter storm. Its circle is where it lowers the pressure by enough to matter.</summary>
+internal sealed class WinterMapStorm(WinterTrack track) : MapStorm
+{
+    internal override ulong Id => track.Id;
+    internal override long End => track.End;
+    internal override WinterTrack? Winter => track;
+
+    internal override bool At(long tick, out Vector3 centre, out float strength, out Vector3 middle, out float radius)
+    {
+        (centre, strength, middle, radius) = (default, 0f, default, 0f);
+        if (tick < track.Formed || tick >= End)
+            return false;
+        var (hpa, reach) = track.SizeAt(tick);
+        centre = middle = LiveMapStorm.Point(track.CentreAt(tick));
+        // The deepest of them lower the pressure by about 32 hPa.
+        (strength, radius) = (Mathf.Clamp01((float)hpa / 32f), (float)reach);
+        return true;
+    }
+}
+
+/// <summary>Which of the new weather's typhoons and winter storms the player may see on the world map.</summary>
 internal static class LiveTyphoonMap
 {
     private const int HalfHour = GenDate.TicksPerHour / 2;
@@ -68,7 +90,8 @@ internal static class LiveTyphoonMap
     {
         internal WeatherSource? Source;
         internal long Checked = long.MinValue;
-        internal readonly List<(AtmosphereStorm Storm, long Warned, long Lost)> Storms = [];
+        internal (bool, bool) Shows;
+        internal readonly List<(MapStorm Storm, long Warned, long Lost)> Storms = [];
     }
 
     private static readonly ConditionalWeakTable<Map, Contacts> Known = new();
@@ -86,11 +109,14 @@ internal static class LiveTyphoonMap
             return landing.Storms;
         List<MapStorm> found = [];
         int year = (int)(now / GenDate.TicksPerYear);
-        if (!StormStagePatch.HasOtherOwner())
+        if (!StormStagePatch.HasOtherOwner() && ScheduledWeather.LiveTyphoons)
             // Every storm since year 0, so one from the end of last year is included.
             foreach (AtmosphereStorm storm in planet.Storms(year))
                 if (storm.Start <= now && now < storm.ShownEnd)
                     found.Add(new LiveMapStorm(storm));
+        if (!StormStagePatch.HasOtherOwner() && ScheduledWeather.LiveStorms)
+            foreach (WinterTrack storm in planet.WinterStorms(now))
+                found.Add(new WinterMapStorm(storm));
         landing = (planet, now / HalfHour, found);
         return found;
     }
@@ -104,16 +130,21 @@ internal static class LiveTyphoonMap
             return;
         long now = GenTicks.TicksAbs;
         Contacts known = Known.GetOrCreateValue(map);
-        if (!ReferenceEquals(known.Source, source) || known.Checked != now / HalfHour)
+        if (!ReferenceEquals(known.Source, source) || known.Checked != now / HalfHour || known.Shows != (ScheduledWeather.LiveStorms, ScheduledWeather.LiveTyphoons))
         {
-            (known.Source, known.Checked) = (source, now / HalfHour);
+            (known.Source, known.Checked, known.Shows) = (source, now / HalfHour, (ScheduledWeather.LiveStorms, ScheduledWeather.LiveTyphoons));
             known.Storms.Clear();
             Vector3 home = map.Tile.Layer.GetTileCenter(map.Tile).normalized;
             Direction place = Direction.At(Mathf.Atan2(home.x, -home.z) * Mathf.Rad2Deg, Mathf.Asin(home.y) * Mathf.Rad2Deg);
             long settled = now - GenTicks.TicksGame + map.generationTick;
-            foreach (var visit in TyphoonApproach.Visits(source, now))
-                if (visit.Last >= settled && visit.LostAt(place) is var lost && now < lost)
-                    known.Storms.Add((visit.Passage.Storm, visit.Warning, lost));
+            if (ScheduledWeather.LiveTyphoons)
+                foreach (var visit in TyphoonApproach.Visits(source, now))
+                    if (visit.Last >= settled && visit.LostAt(place) is var lost && now < lost)
+                        known.Storms.Add((new LiveMapStorm(visit.Passage.Storm), visit.Warning, lost));
+            if (ScheduledWeather.LiveStorms)
+                foreach (var visit in WinterApproach.Visits(source, now))
+                    if (visit.Last >= settled && visit.LostAt(place) is var lost && now < lost)
+                        known.Storms.Add((new WinterMapStorm(visit.Passage.Track), visit.Warning, lost));
         }
         foreach (var (storm, warned, lost) in known.Storms)
         {
@@ -122,7 +153,7 @@ internal static class LiveTyphoonMap
             // Another colony can keep watching a storm this one has lost.
             if (!visible.TryGetValue(storm.Id, out long until) || lost > until)
                 visible[storm.Id] = lost;
-            storms.TryAdd(storm.Id, new LiveMapStorm(storm));
+            storms.TryAdd(storm.Id, storm);
         }
     }
 }

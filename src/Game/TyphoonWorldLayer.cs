@@ -43,13 +43,18 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private readonly Material shadow = Ink(new(.18f, .04f, .08f), .80f, 3);
     private readonly Material forecast = Ink(Color.white, .58f, 4);
     private readonly Material marker = Ink(Color.white, 1f, 5);
+    // A winter storm's weather map, in the usual colours. The pale line under each stroke keeps it clear over dark ground and sea.
+    private readonly Material under = Ink(new(.95f, .97f, 1f), .80f, 6);
+    private readonly Material joined = Ink(new(.52f, .24f, .68f), 1f, 7);
+    private readonly Material warm = Ink(new(.86f, .13f, .16f), 1f, 8);
+    private readonly Material cold = Ink(new(.12f, .36f, .84f), 1f, 8);
     private const int AboveClouds = 32;
     private const float OverClouds = .027f;
     private (long HalfHour, int Ahead, bool Whole, long Grace, bool Ship, object? Planet, object? Track, object? Summer, object? Winter) drawn;
 
     internal static void Draw()
     {
-        if (!(LiveTyphoonMap.Applies ? ScheduledWeather.LiveTyphoons : TrialEnabled))
+        if (!(LiveTyphoonMap.Applies ? ScheduledWeather.LiveStorms || ScheduledWeather.LiveTyphoons : TrialEnabled))
         {
             Clear();
             return;
@@ -75,7 +80,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         void Release()
         {
             layer.Dispose();
-            foreach (Material material in new[] { layer.rain, layer.edge, layer.shadow, layer.forecast, layer.marker })
+            foreach (Material material in new[] { layer.rain, layer.edge, layer.shadow, layer.forecast, layer.marker, layer.under, layer.joined, layer.warm, layer.cold })
             {
                 if (material == null) continue;
                 UnityEngine.Object.Destroy(material.mainTexture);
@@ -125,6 +130,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         // The new weather draws clouds above rivers and roads, and the storm signs go above those.
         int lift = WorldMaterials.DebugTileRenderQueue + (LiveTyphoonMap.Applies ? AboveClouds : 0);
         (rain.renderQueue, edge.renderQueue, shadow.renderQueue, forecast.renderQueue, marker.renderQueue) = (lift + 1, lift + 2, lift + 3, lift + 4, lift + 5);
+        (under.renderQueue, joined.renderQueue, warm.renderQueue, cold.renderQueue) = (lift + 6, lift + 7, lift + 8, lift + 8);
         long now = GenTicks.TicksAbs;
         shown.Clear();
         foreach (var (id, until) in VisibleStorms()) shown.Add(id, until);
@@ -142,6 +148,11 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
                 until = Math.Min(lost - 1, now + (long)drawn.Ahead * GenDate.TicksPerHour);
             }
             if (!storm.At(Math.Min(now, storm.End - 1), out Vector3 centre, out float strength, out Vector3 middle, out float radius)) continue;
+            if (storm.Winter is { } winter)
+            {
+                Chart(winter.ChartAt(Math.Min(now, storm.End - 1)));
+                continue;
+            }
             radius *= remaining;
             if (radius > .4f)
             {
@@ -206,6 +217,101 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         // The current disc already has its own solid rim. Draw only the exposed arcs
         // of the future discs, so bends and shrinking storms have no interior seams.
         for (int i = 1; i < count; i++) RainOutline(rainBands[..count], i);
+    }
+
+    // A simple version of a forecast's weather map: a red L, then the joined, warm and cold fronts in purple, red and blue.
+    private void Chart(WinterChart chart)
+    {
+        const float half = .17f, rim = .09f, apart = 2.5f;
+        Vector3 centre = LiveMapStorm.Point(chart.Centre), ahead = Unit(chart.Ahead);
+        // A deeper storm has a larger letter.
+        float size = Mathf.Lerp(.85f, 1.35f, Mathf.Clamp01((float)chart.Hpa / 32f));
+        Front(chart.Joined, joined, 2.4f * size, k => k % 2 == 1);
+        Front(chart.Warm, warm, 1.2f, _ => true);
+        Front(chart.Cold, cold, 1.2f, _ => false);
+
+        // The letter stands upright, north up.
+        if (Mathf.Abs(centre.y) > .999f)
+            return;
+        Vector3 east = Vector3.Cross(centre, Vector3.up).normalized, north = Vector3.Cross(east, centre);
+        Vector3 At(float x, float y) => (centre + (east * x + north * y) * (size * Mathf.Deg2Rad)).normalized;
+        Vector3 top = At(-.6f, 1.25f), corner = At(-.6f, -1f), end = At(.75f, -1f);
+        float pen = .24f * size;
+        foreach (var (ink, wide) in new[] { (under, pen + rim), (warm, pen) })
+        {
+            Stroke(top, corner, wide, ink);
+            Stroke(corner, end, wide, ink);
+            foreach (Vector3 tip in new[] { top, corner, end })
+                Band(tip, 0f, wide, ink);
+        }
+
+        void Front(Direction[] line, Material ink, float first, Func<int, bool> round)
+        {
+            Vector3[] points = Array.ConvertAll(line, LiveMapStorm.Point);
+            for (int i = 1; i < points.Length; i++)
+            {
+                Stroke(points[i - 1], points[i], half + rim, under);
+                Stroke(points[i - 1], points[i], half, ink);
+            }
+            float walked = 0f, next = first;
+            int count = 0;
+            for (int i = 1; i < points.Length; i++)
+            {
+                Vector3 a = points[i - 1], along = (points[i] - a).normalized;
+                float step = Vector3.Angle(a, points[i]);
+                for (; next < walked + step && i < points.Length - 1; next += apart)
+                {
+                    Vector3 at = Vector3.Slerp(a, points[i], (next - walked) / step).normalized;
+                    // Bumps and triangles point the way the front is moving.
+                    Vector3 away = Vector3.Cross(at, along).normalized;
+                    if (Vector3.Dot(away, ahead) < 0f)
+                        away = -away;
+                    Vector3 Spot(float x, float y) => (at + (along * x + away * y) * Mathf.Deg2Rad).normalized;
+                    bool bump = round(count++);
+                    foreach (var (paint, grow) in new[] { (under, rim), (ink, 0f) })
+                    {
+                        if (!bump)
+                        {
+                            Patch(Spot(-.62f - 1.6f * grow, 0f), Spot(0f, 1.15f + 2f * grow), Spot(.62f + 1.6f * grow, 0f), at, paint);
+                            continue;
+                        }
+                        const int slices = 12;
+                        float r = .68f + grow;
+                        for (int k = 0; k < slices; k++)
+                        {
+                            float p = Mathf.PI * k / slices, q = Mathf.PI * (k + 1) / slices;
+                            Patch(Spot(r * Mathf.Cos(p), r * Mathf.Sin(p)), Spot(r * Mathf.Cos(q), r * Mathf.Sin(q)), at, at, paint);
+                        }
+                    }
+                }
+                walked += step;
+            }
+        }
+    }
+
+    // A way along the ground, turned like the places are.
+    private static Vector3 Unit(Direction way) => LiveMapStorm.Point(way);
+
+    /// <summary>A line of the given half width, following the planet.</summary>
+    private void Stroke(Vector3 from, Vector3 to, float half, Material ink)
+    {
+        Vector3 side = Vector3.Cross(from, to).normalized * (half * Mathf.Deg2Rad), last = from;
+        int pieces = Math.Max(1, Mathf.CeilToInt(Vector3.Angle(from, to) / .75f));
+        for (int i = 1; i <= pieces; i++)
+        {
+            Vector3 next = Vector3.Slerp(from, to, i / (float)pieces);
+            Patch(last - side, next - side, next + side, last + side, ink);
+            last = next;
+        }
+    }
+
+    /// <summary>A small area whose corners may run either way round.</summary>
+    private void Patch(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Material ink)
+    {
+        if (Vector3.Dot(Vector3.Cross(b - a, c - a), a) > 0f)
+            Quad(a, b, c, d, ink);
+        else
+            Quad(d, c, b, a, ink);
     }
 
     // Leave a stroke of daylight between symbols, even when a track bends

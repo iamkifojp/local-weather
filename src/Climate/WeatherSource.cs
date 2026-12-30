@@ -9,13 +9,17 @@ namespace PlanetsmithLocalWeather;
 /// <param name="WindMs">The region's wind, which clouds follow.</param>
 /// <param name="LocalMs">The wind on the ground at the colony, after its hills and coast.</param>
 /// <param name="HighMs">The upper wind, which carries high cloud.</param>
+/// <param name="HighFrom">Where the upper wind comes from, in degrees.</param>
 /// <param name="Text">The trial's words for this hour, or -1.</param>
 internal readonly record struct WeatherMoment(
     FallingKind Falling, string Sign, int Text, float AnomalyC, float Mm, float WindMs, float WindFrom,
     float Low, float Mid, float High, float Cover, float Dark, float Heaped, float Depth, float Sun, float Shade,
     float LocalMs, float LocalFrom, bool InTyphoon = false, float HighMs = 0f,
-    TyphoonPassage? Passage = null, float EyeClear = 0f, TyphoonPassage? RainPassage = null, bool InWinter = false)
+    TyphoonPassage? Passage = null, float EyeClear = 0f, TyphoonPassage? RainPassage = null, WinterPassage? Winter = null, float HighFrom = float.NaN)
 {
+    /// <summary>Whether a winter storm has this hour. Never together with a typhoon.</summary>
+    internal bool InWinter => Winter != null;
+
     internal WeatherMoment Resolve(long tick) => Passage == null ? this : Passage.Resolve(this, tick);
 }
 

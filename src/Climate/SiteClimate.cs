@@ -43,6 +43,8 @@ internal sealed class SiteClimate
     internal DaysAYear Typhoons { get; private set; }
     /// <summary>Those with gales here, counted over a longer time because they are rare.</summary>
     internal double GalesAYear { get; private set; }
+    /// <summary>Winter storms that reach the site in a year, and the time of year most do.</summary>
+    internal DaysAYear WinterStorms { get; private set; }
     /// <summary>The longest run of whole days without rain or snow in a middling year.</summary>
     internal int DryDays { get; private set; }
     /// <summary>The first twelfth of the wetter half of the year, or null when the halves are much alike.</summary>
@@ -95,7 +97,7 @@ internal sealed class SiteClimate
         var seen = new int[total / 24];
         var outdoor = new float[total];
         var season = new float[YearHours];
-        var storms = new Dictionary<ulong, int>();
+        Dictionary<ulong, int> storms = [], winter = [];
         for (int i = 0; i < total; i++)
         {
             int hour = i % YearHours;
@@ -121,6 +123,8 @@ internal sealed class SiteClimate
                 monthSnow[inYear / Month]++;
             if (m is { InTyphoon: true, Passage: { } passage })
                 storms.TryAdd(passage.Id, quarter);
+            if (m.Winter is { } low)
+                winter.TryAdd(low.Id, quarter);
         }
 
         for (int i = 0; i < 12; i++)
@@ -147,10 +151,15 @@ internal sealed class SiteClimate
                     by[d % 60 / 15]++;
             days[k] = Spread(by, n);
         }
-        var visits = new double[4];
-        foreach (int q in storms.Values)
-            visits[q]++;
-        Typhoons = Spread(visits, n);
+        Typhoons = Visits(storms);
+        WinterStorms = Visits(winter);
+        DaysAYear Visits(Dictionary<ulong, int> met)
+        {
+            var visits = new double[4];
+            foreach (int q in met.Values)
+                visits[q]++;
+            return Spread(visits, n);
+        }
 
         DryDays = Longest(seen, n);
         WetStart = Wettest();

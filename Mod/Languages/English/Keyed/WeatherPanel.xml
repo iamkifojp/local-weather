@@ -54,6 +54,8 @@
   <LocalWeather_PanelTyphoonSeason>Mostly summer and autumn</LocalWeather_PanelTyphoonSeason>
   <LocalWeather_PanelTyphoonRare>Rare here</LocalWeather_PanelTyphoonRare>
   <LocalWeather_PanelWarmSeas>From warm seas</LocalWeather_PanelWarmSeas>
+  <LocalWeather_PanelWinterStorms>Winter storms</LocalWeather_PanelWinterStorms>
+  <LocalWeather_PanelWinterStormsBring>Deep storms that can bring strong wind and heavy rain or snow.</LocalWeather_PanelWinterStormsBring>
   <LocalWeather_PanelBlizzards>Blizzards</LocalWeather_PanelBlizzards>
   <LocalWeather_PanelWinterRisk>Possible in winter</LocalWeather_PanelWinterRisk>
   <LocalWeather_PanelMonsoon>Monsoon rain</LocalWeather_PanelMonsoon>

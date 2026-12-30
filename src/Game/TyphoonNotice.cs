@@ -161,22 +161,25 @@ internal static class TyphoonNotice
         // The sign already brackets dusk. Locate the crossing once, then fade
         // on both sides, shortening the fade if the hint itself starts or ends.
         if (Math.Abs((long)now - dusk) > Hour / 2)
-            dusk = FindDusk(map, now);
+            dusk = FindCrossing(map, now, rising: false);
         long edge = Math.Min(now - Math.Max(p.Formed, p.Arrival - HintLead), p.Warning - now);
         float t = Math.Clamp(Math.Min(edge, Hour / 2 - Math.Abs(now - dusk)) / (Hour / 2f), 0f, 1f);
         return t * t * (3f - 2f * t);
     }
 
-    private static int FindDusk(Map map, int now)
+    internal static bool Daytime(Map map, int tick) => GenCelestial.IsDaytime(GenCelestial.CelestialSunGlow(map, tick));
+
+    /// <summary>The first tick of night, or of day, in the hour around a moment that is known to hold one.</summary>
+    internal static int FindCrossing(Map map, int now, bool rising)
     {
-        int day = now - Hour / 2, night = now + Hour / 2;
-        while (night - day > 1)
+        int before = now - Hour / 2, after = now + Hour / 2;
+        while (after - before > 1)
         {
-            int mid = day + (night - day) / 2;
-            if (GenCelestial.IsDaytime(GenCelestial.CelestialSunGlow(map, mid))) day = mid;
-            else night = mid;
+            int mid = before + (after - before) / 2;
+            if (Daytime(map, mid) != rising) before = mid;
+            else after = mid;
         }
-        return night;
+        return after;
     }
 
     private static bool BesideOcean(PlanetTile tile)
@@ -187,12 +190,18 @@ internal static class TyphoonNotice
         return false;
     }
 
+    /// <summary>Whether nothing falls or hangs in the air between the colony and the clouds.</summary>
+    internal static bool SkyIsOpen(Map map)
+    {
+        var weather = map.weatherManager;
+        return !(weather.RainRate > 0f || weather.SnowRate > 0f || ObscuresSky(weather.curWeather) ||
+            weather.TransitionLerpFactor < 1f && ObscuresSky(weather.lastWeather) || SkyDarkened(map));
+    }
+
     internal static TyphoonSigns VisibleSigns(Map map, bool coast, int now)
     {
         var result = coast ? TyphoonSigns.Swells : TyphoonSigns.None;
-        var weather = map.weatherManager;
-        if (weather.RainRate > 0f || weather.SnowRate > 0f || ObscuresSky(weather.curWeather) ||
-            weather.TransitionLerpFactor < 1f && ObscuresSky(weather.lastWeather) || SkyDarkened(map))
+        if (!SkyIsOpen(map))
             return result;
 
         // Bracket the game's daylight-to-dusk crossing at this latitude and season.

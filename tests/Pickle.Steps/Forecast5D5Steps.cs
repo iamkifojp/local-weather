@@ -177,12 +177,13 @@ public static class Forecast5D5Steps
         }
     }
 
-    internal static async Task Settle(PickleContext ctx)
+    internal static async Task Settle(PickleContext ctx, PlanetTile? at = null)
     {
+        PlanetTile home = at ?? site;
         LongEventHandler.QueueLongEvent(() =>
         {
             Find.WindowStack.TryRemove(typeof(Page_SelectStartingSite), doCloseSound: false);
-            Find.GameInitData.startingTile = site;
+            Find.GameInitData.startingTile = home;
             Find.GameInitData.mapSize = 150;
             Find.Scenario.PostIdeoChosen();
             PageUtility.InitGameStart();

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 
 namespace PlanetsmithLocalWeather;
 
@@ -82,6 +83,7 @@ internal sealed class AtmosphereWorld
         var rainPassages = new TyphoonPassage?[AtmosphereSystems.YearHours];
         var (stormMm, stormMs) = AtmosphereStormSite.Year(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year, stormFrom, passages, rainPassages, stormHigh);
         bool[] transitioning = TransitioningNear(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year);
+        WinterPassage?[] winter = WinterPassage.Year(systems.Between(site.FirstHour, site.FirstHour + site.Count), place.LongitudeDeg, place.LatitudeDeg, site.FirstHour, site.Count);
         double[] mm = AtmosphereStormSite.Combine(site.RainMm, stormMm, place.AnnualRainMm,
             place.AnnualRainMm * AtmosphereWeather.YearFactor(Seed, place, year), expected);
         double ordinaryShare = 1 - AtmosphereStormSite.Share(expected, place.AnnualRainMm).SetAside;
@@ -112,7 +114,7 @@ internal sealed class AtmosphereWorld
                 (float)sky.Heaped[i], (float)sky.Depth[i], (float)sky.Sun[i], (float)shade,
                 (float)Math.Max(ms, stormMs[i]), (float)AtmosphereStormSite.Together(ms, from, stormMs[i], stormFrom[i]), inTyphoon, (float)site.HighMs[i], inTyphoon ? passages[i] : null,
                 RainPassage: mm[i] > site.RainMm[i] * ordinaryShare ? rainPassages[i] : null,
-                InWinter: !inTyphoon && !transitioning[i] && site.WinterDropHpa.Length > i && site.WinterDropHpa[i] >= 5);
+                Winter: inTyphoon || transitioning[i] ? null : winter[i], HighFrom: (float)site.HighFrom[i]);
         }
         return hours;
     }
@@ -159,6 +161,17 @@ internal sealed class AtmosphereWorld
     }
 
     internal AtmosphereStorm[] Storms(int year) => storms.Through(year);
+
+    /// <summary>Every winter storm on the planet at one moment.</summary>
+    internal List<WinterTrack> WinterStorms(long tick)
+    {
+        long hour = tick / AtmosphereStorm.Hour;
+        var found = new List<WinterTrack>();
+        foreach (MovingSystem system in systems.Between(hour, hour))
+            if (system.Winter != null && new WinterTrack(system) is var track && track.Formed <= tick && tick < track.End && track.SizeAt(tick).RadiusDeg > 0)
+                found.Add(track);
+        return found;
+    }
 
     /// <summary>Fast orbital-scan filter lookup built once per planet from the wind grid and 20-year typhoon tracks.</summary>
     internal OrbitalFilter Orbital() => orbital ??= new(systems.Winds, storms.Through(AtmosphereStormSite.ExpectedYears - 1));

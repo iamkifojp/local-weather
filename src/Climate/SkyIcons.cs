@@ -112,7 +112,7 @@ internal static class SkyIcons
         "cold_snap" or "heat_wave" => 2,
         "eclipse" or "dark_sky" => 3,
         "monsoon" => 4,
-        "solar_flare" => 5,
+        "solar_flare" or "deep_low" => 5,
         "squall" => 6,
         "thunder" or "dry_lightning" or "dust" => 7,
         "blizzard" => 8,

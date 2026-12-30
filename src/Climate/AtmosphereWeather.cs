@@ -46,6 +46,8 @@ internal sealed class SiteWeather
     /// <summary>The seasonal average, and how far this hour is from it.</summary>
     internal required double[] UsualC { get; init; }
     internal required double[] ChangeC { get; init; }
+    /// <summary>Where the upper wind comes from, in degrees.</summary>
+    internal double[] HighFrom { get; init; } = [];
     internal required double[] WindMs { get; init; }
     /// <summary>The direction the wind comes from, clockwise from north. Not a number in still air.</summary>
     internal required double[] WindFrom { get; init; }
@@ -146,7 +148,7 @@ internal static class AtmosphereWeather
         return new()
         {
             FirstHour = from, RainMm = Kept(mm), Falling = Kept(falling), UsualC = Kept(usual), ChangeC = Kept(change),
-            WindMs = Kept(air.WindMs), WindFrom = Kept(air.WindFrom), HighMs = Kept(air.HighMs), PressureHpa = Kept(air.Pressure), Moisture = Kept(moisture),
+            WindMs = Kept(air.WindMs), WindFrom = Kept(air.WindFrom), HighMs = Kept(air.HighMs), HighFrom = Kept(air.HighFrom()), PressureHpa = Kept(air.Pressure), Moisture = Kept(moisture),
             Lift = Kept(lift), WinterDropHpa = Kept(air.WinterDropHpa), Sky = sky.Kept(keepFrom, keep),
             Passings = passings.FindAll(p => p.ClearingHour > from && p.ApproachHour < from + keep),
         };
@@ -499,6 +501,14 @@ internal sealed class SiteAir
     /// <summary>How hard the most important system lifts the air.</summary>
     internal required double[] Lift;
     internal required double[] Squall, WarmBreak, DrySlot, WinterShield, WinterDropHpa;
+
+    internal double[] HighFrom()
+    {
+        var from = new double[HighEast.Length];
+        for (int i = 0; i < from.Length; i++)
+            from[i] = (Math.Atan2(-HighEast[i], -HighNorth[i]) * 180 / Math.PI + 360) % 360;
+        return from;
+    }
 
     /// <summary>A system that only brushes past with no pressure change and no front is left out, as offline.</summary>
     private static bool Reaches(MovingSystem system, Direction site)

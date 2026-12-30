@@ -42,7 +42,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [6C-6 complete](6c6-final-values.md) | Antigravity (owner's choice) | Final turbine, snow and tornado values, site filters | Owner approved final values (`WhiteoutMs = 8.0`) and fast orbital-scan 1.2 site filters (`493 ms` full planet) |
 | [W1 complete](w1-winter-cyclones.md) | Claude Code | Winter cyclones: which lows deepen, where and when | Accepted by the owner with its recorded misses, 31 December 2026 |
 | [W2 complete](w2-local-weather.md) | Codex | Winter cyclones: fronts, squall, rain and snow at a colony | Accepted by the owner on 31 December 2026 with two recorded misses (`4f Harbin +15.3%` wet hours; `11-dev` `|lat| < 15°` indirect `lowWind` diffs) |
-| W3 | Claude Code | Winter cyclones in the game: name, warning, map, HUD, Weather tab, damage | One windowed storm at a test colony, with reload and clearing |
+| [W3 built](w3-in-the-game.md) | Claude Code | Winter cyclones in the game: name, warning, map, HUD, Weather tab, damage | One windowed storm at a test colony, with reload and clearing |
 | W4 | Antigravity | Recheck `WhiteoutMs`, `HeavySnowMm`, and the snow, windy and calm filters | The owner approves the final values |
 | 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |

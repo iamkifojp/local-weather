@@ -183,6 +183,7 @@ internal static class LiveAtmosphere
             Colony colony = new(atmosphere!, map.Tile, place, local, workCount);
             colonies = [.. Array.FindAll(colonies, c => Find.Maps.Exists(m => m.Tile == c.Tile)), colony];
             colony.Prepare(GenTicks.TicksAbs);
+            Find.World.tileTemperatures.ClearCaches();
         }
         catch (Exception exception)
         {
@@ -285,6 +286,8 @@ internal static class LiveAtmosphere
                 AtmosphereTrial.Disable();
                 AtmospherePatches.Install();
                 (owner, colonies, atmosphere, workCount) = (new(world), [.. found], made, count);
+                // The game keeps a temperature for 60 ticks. One from before this weather could turn snow into rain on loading.
+                world.tileTemperatures.ClearCaches();
                 Log.Message($"[Local Weather] New weather ready for {found.Count} map(s). Read the world in {Took.CopyMs:F0} ms, worked out the weather in {Took.WorkMs:F0} ms. The planet check {(made.Report!.Changed ? "made changes, listed in the settings" : "changed nothing")}.");
             }
             catch (Exception exception)

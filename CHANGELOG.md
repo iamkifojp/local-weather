@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [Winter storms in the game](docs/atmosphere/w3-in-the-game.md). They now have early signs in the sky, a warning 12 hours ahead, a simple weather map with fronts, a sky panel icon, a Weather tab card and wind damage. Two never come within 2,000 km, so there are slightly fewer. Fixed snow turning to rain for a moment after loading. Nine targeted checks and one windowed storm with a reload passed.
+
 - 31 December 2026 · [W2 review fix](docs/atmosphere/w2-local-weather.md#correction-after-review--31-december-2026). Winter cyclones now add their upper wind in the right direction, so high cloud near them is placed correctly. Rain, surface wind and the recorded scores are unchanged. Build and `planet-clouds` passed.
 
 - 31 December 2026 · [Winter cyclone local weather](docs/atmosphere/w2-local-weather.md). Added warm front, mild break, cold front squall, dry slot, and poleward wrap-around precipitation shields with offshore tracking and typhoon overlap suppression (`WeatherMoment.InWinter`). Yearly rain and 20-year typhoon tracks remain unchanged. `AtmosphereStorms` now skips unused winter deepening. Offline builds, targeted checks, and Round 2 scoring passed (8/10 marks met); accepted by the owner with two recorded misses. Not run in the game.

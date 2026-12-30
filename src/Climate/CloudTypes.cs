@@ -21,7 +21,9 @@ internal static class CloudTypes
     internal const float StormMm = 8f;
     // A tower this tall is about to rain, or its rain dries up on the way down.
     private const float DryTower = .38f;
-    private const float Trace = .06f, Streaks = .12f, Sheet = .35f;
+    private const float Trace = .06f, Streaks = .12f;
+    /// <summary>From here a cloud layer is a veil or sheet.</summary>
+    internal const float Sheet = .35f;
 
     /// <summary>The low cloud, or thick rain cloud, or Clear. Rain and snow always have one.</summary>
     internal static CloudType Low(in WeatherMoment m)

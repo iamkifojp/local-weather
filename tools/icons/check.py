@@ -30,7 +30,7 @@ ROWS = {
              [["sky", "fall-heavy_rain", "cloud-cumulonimbus"], ["sky", "fall-rain", "cloud-cumulus"]],
     "third": [["rain", "mark-less_good"], ["rain"], ["rain", "mark-more_bad"], ["snow", "mark-less_good"], ["snow"], ["snow", "mark-more_bad"], ["no_rain", "mark-locked"],
               ["fog"], ["freezing"], ["temperature"], ["temperature", "mark-more_bad"], ["temperature", "mark-locked"]],
-    "warning": [[n] for n in ("typhoon", "tornado", "monsoon", "thunder", "squall", "blizzard", "dust", "dry_lightning", "flood", "drought", "heat_wave",
+    "warning": [[n] for n in ("typhoon", "deep_low", "tornado", "monsoon", "thunder", "squall", "blizzard", "dust", "dry_lightning", "flood", "drought", "heat_wave",
                               "cold_snap", "alert", "flashstorm", "solar_flare", "eclipse", "dark_sky", "toxic", "volcano", "blood_rain", "pall")],
 }
 

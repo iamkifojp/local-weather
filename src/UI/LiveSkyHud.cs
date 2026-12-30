@@ -135,6 +135,9 @@ internal static class LiveSkyHud
     private static Vector2? grabbed;
     private static bool moved, failed;
 
+    /// <summary>The cloud the panel shows now.</summary>
+    internal static CloudType Cloud => state.Cloud;
+
     /// <summary>The rain or snow the panel shows now.</summary>
     internal static SkyPrecipVisual Falls => state.Falls;
 
@@ -285,6 +288,9 @@ internal static class LiveSkyHud
         // Keep the hourly sky and resolved precipitation. The compass follows the same live wind as falling rain.
         WeatherMoment live = source.At(tick);
         WeatherMoment display = now with { LocalMs = live.LocalMs, LocalFrom = live.LocalFrom };
+        // The alert names the ring, so the panel shows the veil that makes it, not a scrap of lower cloud.
+        if (WinterSky.Signs(map).Ring >= WinterSigns.Seen)
+            display = display with { Low = 0f, Mid = 0f, Heaped = 0f, High = Mathf.Max(display.High, CloudTypes.Sheet) };
         SkyReadout sky = SkyReadout.Evaluate(display, look, Control(authority.Mode), Reason(authority.Reason), Style, weather.RainRate, weather.SnowRate);
 
         // Opening another map, or this one for the first time, is not a change of weather.
@@ -327,6 +333,8 @@ internal static class LiveSkyHud
             Warn(SkyIcons.Weather(current.defName) ?? (IsUnknownDanger(current) ? "alert" : null), current.LabelCap);
         else if (!held)
             Warn(SkyIcons.Storm(look), sky.HeadlineKey.Translate());
+        if (now.InWinter && ScheduledWeather.LiveStorms)
+            Warn("deep_low", "LocalWeather_WinterStorm".Translate());
         if (TyphoonTornado.Def is { } tornado && map.listerThings.ThingsOfDef(tornado).Count > 0)
             Warn("tornado", tornado.LabelCap);
         if (ThingDefOf.SeasonalFlood != null && RiverFlood.IsActive(map))

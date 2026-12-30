@@ -241,6 +241,9 @@ internal static class StormSkyPatch
                 __result.colors.shadow = BlendRgb(__result.colors.shadow, new Rgb(.69f, .34f, .38f), .37f * sunset);
             }
 
+            if (StormPresentationState.VisualTrialEnabled && UnityData.IsInMainThread && Current.ProgramState == ProgramState.Playing)
+                WinterSky.Colour(map, ref __result);
+
             if (sample.OverlayDensityBoost > 1f)
             {
                 Color ov = __result.colors.overlay;

@@ -66,7 +66,7 @@ This colony keeps its 1.1 weather and nothing has changed. To see what 1.2 adds,
   <LocalWeather_BringsClouds>Moving clouds on the world map, and their shadows over the colony</LocalWeather_BringsClouds>
   <LocalWeather_BringsPanel>A small sky panel showing the clouds, wind and coming weather</LocalWeather_BringsPanel>
   <LocalWeather_StormEvents>Storm events</LocalWeather_StormEvents>
-  <LocalWeather_StormEventsTip>Typhoon warnings and tracks, wind damage, storm floods and tornadoes. Storms still bring their wind and rain when this is off.</LocalWeather_StormEventsTip>
+  <LocalWeather_StormEventsTip>Typhoon and winter storm warnings and tracks, wind damage, storm floods and tornadoes. Storms still bring their wind and rain when this is off.</LocalWeather_StormEventsTip>
   <LocalWeather_StormLooks>How storms look</LocalWeather_StormLooks>
   <LocalWeather_Rivers>Rivers</LocalWeather_Rivers>
   <LocalWeather_Wind>Wind</LocalWeather_Wind>
@@ -109,7 +109,7 @@ For the most accurate weather, generate 100% of the planet. The 1.2 wind model n
 For the full climate, generate 100% of the planet. Planets with more ocean and land in both hemispheres have more kinds of storm country, and a gravship can take you there. Larger planets can cost performance.</LocalWeather_RegionalStormsTip>
   <LocalWeather_Typhoons>Typhoons</LocalWeather_Typhoons>
   <LocalWeather_TyphoonsTip>Typhoons form over warm seas, cross the planet and bring gales, torrential rain and sometimes a calm eye. The ship forecasts up to five days ahead. Colonies begin tracking a typhoon when warned, up to 12 hours before arrival. After it passes, they lose track when it moves farther away than it was at the warning. Typhoons are most common in summer and autumn, so choose one of those as your starting season if you want to meet one.</LocalWeather_TyphoonsTip>
-  <LocalWeather_WindDamage>Typhoon wind damage: {0}</LocalWeather_WindDamage>
+  <LocalWeather_WindDamage>Storm wind damage: {0}</LocalWeather_WindDamage>
   <LocalWeather_WindDamageNone>No damage</LocalWeather_WindDamageNone>
   <LocalWeather_WindDamageBalanced>Balanced</LocalWeather_WindDamageBalanced>
   <LocalWeather_WindDamageRealistic>Realistic</LocalWeather_WindDamageRealistic>
@@ -148,6 +148,18 @@ Balanced reduces damage. Realistic also lets winds tear off constructed roofs. N
   <LocalWeather_WarningBands>Expect rain and gusts as the outer bands pass.</LocalWeather_WarningBands>
   <LocalWeather_WarningCore>Expect heavy rain and gales. Move people and animals under cover before the storm arrives.</LocalWeather_WarningCore>
   <LocalWeather_WarningEye>Expect heavy rain and gales. Stay under cover during the calm eye. Strong winds will return.</LocalWeather_WarningEye>
+  <LocalWeather_WinterStorm>Winter storm</LocalWeather_WinterStorm>
+  <LocalWeather_WinterStormBlizzard>Expect a blizzard. Bring people and animals inside before the storm arrives, and have fuel and food at hand.</LocalWeather_WinterStormBlizzard>
+  <LocalWeather_WinterStormHeavySnow>Expect heavy snow and strong wind. Finish work outside and bring in the harvest before the storm arrives.</LocalWeather_WinterStormHeavySnow>
+  <LocalWeather_WinterStormSnow>Expect snow and strong wind.</LocalWeather_WinterStormSnow>
+  <LocalWeather_WinterStormRain>Expect rain and strong wind.</LocalWeather_WinterStormRain>
+  <LocalWeather_WinterStormWind>Expect strong wind, with little rain or snow.</LocalWeather_WinterStormWind>
+  <LocalWeather_SunRing>Ring around the sun</LocalWeather_SunRing>
+  <LocalWeather_SunRingTip>Thin high cloud has put a pale ring around the sun. In winter this can mean that a storm is on its way.</LocalWeather_SunRingTip>
+  <LocalWeather_MoonRing>Ring around the moon</LocalWeather_MoonRing>
+  <LocalWeather_MoonRingTip>Thin high cloud has put a pale ring around the moon. In winter this can mean that a storm is on its way.</LocalWeather_MoonRingTip>
+  <LocalWeather_RedSunrise>Red sunrise</LocalWeather_RedSunrise>
+  <LocalWeather_RedSunriseTip>The rising sun lights up distant clouds in red. Winter storms often come after a sky like this.</LocalWeather_RedSunriseTip>
   <LocalWeather_StormClimate>Seasonal weather</LocalWeather_StormClimate>
   <LocalWeather_StormUnknown>Regional storm data unavailable.</LocalWeather_StormUnknown>
   <LocalWeather_ThunderYear>Hot, humid afternoons can bring thunderstorms year-round.</LocalWeather_ThunderYear>
@@ -229,6 +241,12 @@ Balanced reduces damage. Realistic also lets winds tear off constructed roofs. N
   <LocalWeather_LandingWeak>A weak typhoon will arrive about {0} after landing, with rain and gusts.</LocalWeather_LandingWeak>
   <LocalWeather_LandingStrongNow>A strong typhoon is already over this site. You would land in the storm.</LocalWeather_LandingStrongNow>
   <LocalWeather_LandingWeakNow>A weak typhoon is already over this site. You would land in its rain.</LocalWeather_LandingWeakNow>
+  <LocalWeather_LandingWaitStorms>Looking for storms…</LocalWeather_LandingWaitStorms>
+  <LocalWeather_LandingWinter>A winter storm will arrive about {0} after landing.</LocalWeather_LandingWinter>
+  <LocalWeather_LandingWinterNow>A winter storm is already over this site. You would land in the storm.</LocalWeather_LandingWinterNow>
+  <LocalWeather_LandingNoteWinter>Winter storms are drawn as on a weather map. The red L marks the centre, larger for stronger storms. The red line with bumps is the warm front that leads, and the blue line with triangles is the cold front behind it. They point the way the storm is moving.</LocalWeather_LandingNoteWinter>
+  <LocalWeather_PassageWinter>A winter storm is passing.</LocalWeather_PassageWinter>
+  <LocalWeather_WinterDue>A winter storm is expected {0}.</LocalWeather_WinterDue>
   <LocalWeather_LandingNote>Red shading shows the storm now. The white dot marks the centre. Larger dots mean stronger storms. Dashed circles show possible future centres. The red outline shows possible rain. Changing sites can change the landing date and the storms.</LocalWeather_LandingNote>
   <LocalWeather_TodayBeforeDawn>early this morning</LocalWeather_TodayBeforeDawn>
   <LocalWeather_TodayMorning>this morning</LocalWeather_TodayMorning>

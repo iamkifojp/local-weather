@@ -1,5 +1,7 @@
 # W2 · Winter cyclone local weather
 
+**Changed in W3:** storms now stay 2,000 km apart, which [moves some of these scores](w3-in-the-game.md#w1-and-w2-scores-with-the-rule).
+
 **Scored 31 December 2026 · accepted by the owner with [two recorded misses](#residual-misses--notes).** Do not retune. Builds on the owner-accepted [W1 winter cyclone model](w1-winter-cyclones.md) (`WindRules.Current.Winter = 0.5`). Do not retune W1 wind parameters (`Deepen`, `Favour`, `Winter`). Limit tuning to at most two general rounds (Round 1 plus one optional pre-registered Round 2); then stop and report for owner acceptance before W3.
 
 ## Rules
