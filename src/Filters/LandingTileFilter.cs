@@ -165,7 +165,7 @@ internal static class LandingTileFilter
         if (!TileTraits.Available) return;
         Searches.Add(__instance, new(Flags(choice.Include), Flags(choice.Exclude)));
 
-        static WeatherTraits Flags(List<string> keys) => TileTraits.Options.Where(o => keys.Contains(o.Key))
+        static WeatherTraits Flags(List<string> keys) => TileTraits.Options.Where(o => keys.Contains(o.Key) && TileTraits.Answers(o.Trait))
             .Aggregate(WeatherTraits.None, static (all, o) => all | o.Trait);
     }
 
@@ -198,7 +198,8 @@ internal static class LandingTileFilter
     }
 
     private static string Label(string key) =>
-        Array.Find(TileTraits.Options, o => o.Key == key) is { Label: { } label } ? label.Translate().ToString() : key;
+        Array.Find(TileTraits.Options, o => o.Key == key) is not { Label: { } label } option ? key :
+            TileTraits.Answers(option.Trait) ? label.Translate().ToString() : "LocalWeather_FilterNotUsed".Translate(label.Translate()).ToString();
 
     private static void OpenMenu(Choice choice, List<string> target)
     {

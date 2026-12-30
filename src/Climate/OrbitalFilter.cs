@@ -21,8 +21,6 @@ internal enum OrbitalTraits
     Calm = 1 << 4,
     Monsoon = 1 << 5,
     Snow = 1 << 6,
-    HeavySnow = 1 << 7,
-    Blizzard = 1 << 8,
     Dust = 1 << 9,
     Typhoons = 1 << 10,
     RareTyphoons = 1 << 11,
@@ -35,38 +33,21 @@ internal enum OrbitalTraits
 internal sealed class OrbitalFilter
 {
     private const double Vary = .395, NearDeg = 12;
-    private readonly float[] meanWindMs = new float[AtmosphereGrid.Cells];
-    private readonly float[] coldWindMs = new float[AtmosphereGrid.Cells];
-    private readonly float[] warmWindMs = new float[AtmosphereGrid.Cells];
+    // Straight-line fit on 200 sites against ten years of local wind (docs/atmosphere/6c6-final-values.md).
+    private const double FitMs = -.03, FitTimes = 1.11, WindyMs = 3.6, CalmMs = 1.8;
+    private const int NorthSummer = 1, SouthSummer = 3;
+    private readonly WindField[] steady;
     private readonly float[] typhoonsPerYear = new float[AtmosphereGrid.Cells];
 
     internal OrbitalFilter(AtmosphereWinds winds, AtmosphereStorm[] storms20y)
     {
-        double southEase = WindRules.Current.SouthEase ? 1 : 0;
-        for (int k = 0; k < AtmosphereGrid.Cells; k++)
+        // The usual wind on each of the four dates, with the change the game makes in the southern tropics.
+        steady = new WindField[winds.Dates.Length];
+        for (int d = 0; d < steady.Length; d++)
         {
-            double lat = AtmosphereGrid.Latitude[k / AtmosphereGrid.Columns];
-            double absLat = Abs(lat);
-            double bg = BgMs(absLat);
-            double sum = 0;
-            double[] dateMs = new double[winds.Dates.Length];
-            for (int d = 0; d < winds.Dates.Length; d++)
-            {
-                var w = winds.Dates[d].SurfaceWind;
-                double v = w.North[k];
-                if (southEase > 0 && AtmosphereWinds.Days[d] is 20 or 35)
-                    v += winds.SouthEase[d][k];
-                double ms = AtmosphereWinds.SurfaceMs * Sqrt(w.East[k] * w.East[k] + v * v);
-                // Combine steady seasonal wind with the synoptic/drifting RMS envelope in quadrature.
-                dateMs[d] = Sqrt(ms * ms + bg * bg);
-                sum += dateMs[d];
-            }
-            meanWindMs[k] = (float)(sum / winds.Dates.Length);
-            // Winds.Days are [5, 20, 35, 50]; NH summer is day 20 (idx 1) and NH winter is day 50 (idx 3).
-            int warmIdx = lat >= 0 ? 1 : 3;
-            int coldIdx = lat >= 0 ? 3 : 1;
-            warmWindMs[k] = (float)dateMs[warmIdx];
-            coldWindMs[k] = (float)dateMs[coldIdx];
+            WindField w = winds.Dates[d].SurfaceWind;
+            double[] ease = winds.SouthEase[d];
+            steady[d] = !WindRules.Current.SouthEase ? w : new(w.East, AtmosphereGrid.Field((_, k) => w.North[k] + ease[k]));
         }
 
         // Stamp 20 years of actual storm footprints (wind edge or real rain reach) onto the 2.5° grid.
@@ -121,36 +102,55 @@ internal sealed class OrbitalFilter
         return .65 * (1.3 + 5.0 * e - 1.5 * p) * .72;
     }
 
-    private static float Shelter(int hilliness) => hilliness switch
+    /// <summary>Whether the usual wind over the year reaches a tile from the sea or a lake right beside it.</summary>
+    internal bool OffSea(double lon, double lat, IReadOnlyList<NearbyTile> nearby)
     {
-        <= 1 => 1.0f,
-        2 => 0.90f,
-        3 => 0.72f,
-        _ => 0.35f,
-    };
+        var spot = new GridSpot(lon, lat);
+        double east = 0, north = 0, best = 0;
+        foreach (WindField w in steady)
+            (east, north) = (east + spot.Of(w.East, true), north + spot.Of(w.North, true));
+        var (e, n) = Direction.At(lon, lat).Basis();
+        bool water = false;
+        foreach (NearbyTile tile in nearby)
+        {
+            if (tile.Steps != 1)
+                continue;
+            Direction to = Direction.At(tile.LongitudeDeg, tile.LatitudeDeg);
+            double x = to.Dot(e), y = to.Dot(n), against = -(x * east + y * north) / Max(Sqrt(x * x + y * y), 1e-12);
+            if (against > best)
+                (best, water) = (against, tile.Water);
+        }
+        return water;
+    }
 
-    /// <summary>Evaluates broad orbital weather traits for one land tile in O(1).</summary>
-    internal OrbitalTraits Evaluate(
-        double lon, double lat, double winterC, double summerC, double annualRainMm,
-        double dampness, double inland, double monsoon, int hilliness,
-        bool sandAllowed, bool typhoonsEnabled, bool stormsEnabled)
+    /// <summary>Evaluates broad orbital weather traits for one land tile. Heavy snow and blizzards need the hours themselves.</summary>
+    /// <param name="kept">The share of the region's wind that reaches the ground, from <see cref="AtmosphereLocalWind.Kept"/>.</param>
+    internal OrbitalTraits Evaluate(in AtmospherePlace place, double kept, bool offSea, bool sandAllowed, bool typhoonsEnabled, bool stormsEnabled)
     {
-        if (!double.IsFinite(lon + lat + winterC + summerC + annualRainMm + dampness + inland + monsoon))
+        var (lon, lat, winterC, summerC) = (place.LongitudeDeg, place.LatitudeDeg, place.WinterC, place.SummerC);
+        var (annualRainMm, dampness, monsoon) = (place.AnnualRainMm, place.Dampness, place.Monsoon);
+        if (!double.IsFinite(lon + lat + winterC + summerC + annualRainMm + dampness + monsoon + kept))
             return OrbitalTraits.None;
 
         OrbitalTraits traits = OrbitalTraits.None;
-        int cell = AtmosphereStormSea.CellAt(lon, lat);
-        float shelter = Shelter(hilliness);
-        float meanMs = meanWindMs[cell] * shelter;
-        float coldMs = coldWindMs[cell] * shelter;
-        float warmMs = warmWindMs[cell] * shelter;
+        // The steady wind of each season, with the passing changes added in quadrature.
+        var spot = new GridSpot(lon, lat);
+        double passing = BgMs(Abs(lat)), meanMs = 0, warmMs = 0;
+        for (int d = 0; d < steady.Length; d++)
+        {
+            double east = AtmosphereWinds.SurfaceMs * spot.Of(steady[d].East, true), north = AtmosphereWinds.SurfaceMs * spot.Of(steady[d].North, true);
+            double ms = kept * Sqrt(east * east + north * north + passing * passing);
+            meanMs += ms / steady.Length;
+            if (d == (lat >= 0 ? NorthSummer : SouthSummer))
+                warmMs = ms;
+        }
+        meanMs = FitMs + FitTimes * meanMs;
 
-        // Wind traits
-        if (inland <= .15)
+        if (offSea)
             traits |= OrbitalTraits.SeaWind;
-        if (meanMs >= 3.3f)
+        if (meanMs >= WindyMs)
             traits |= OrbitalTraits.Windy;
-        else if (meanMs < 1.95f)
+        else if (meanMs < CalmMs)
             traits |= OrbitalTraits.Calm;
 
         // Seasonal rain contrast (mirrors 1.2's warm-season monsoon / convective seasonality).
@@ -171,31 +171,21 @@ internal sealed class OrbitalFilter
         if (monsoon >= StormLooks.MonsoonPlace && annualRainMm >= 350 && summerC > 1)
             traits |= OrbitalTraits.Monsoon;
 
-        // Snow, heavy snow (>= 3 mm/h) and blizzards (>= 3 mm/h and >= 8 m/s).
         if (winterC <= 3.0 && annualRainMm >= 80 && dampness >= .25)
-        {
             traits |= OrbitalTraits.Snow;
-            if (winterC <= -2.0 && annualRainMm >= 750 && dampness >= .85)
-            {
-                traits |= OrbitalTraits.HeavySnow;
-                // Storm gusts roughly 2.4x the seasonal RMS reach 8 m/s in blizzards.
-                if (coldMs * 2.4f >= StormLooks.WhiteoutMs)
-                    traits |= OrbitalTraits.Blizzard;
-            }
-        }
 
         // Dust storms on dry warm terrain when winds can reach the dust threshold.
         if (sandAllowed && dampness < StormLooks.DryPlace && summerC >= StormLooks.DustC)
         {
             float raises = 6f + 5f * (float)Math.Clamp((dampness - .2) / (StormLooks.DryPlace - .2), 0, 1);
-            if (warmMs * 2.8f >= raises)
+            if (warmMs * 2.8 >= raises)
                 traits |= OrbitalTraits.Dust;
         }
 
         // Typhoons from the stamped 20-year planet tracks.
         if (typhoonsEnabled)
         {
-            float rate = typhoonsPerYear[cell];
+            float rate = typhoonsPerYear[AtmosphereStormSea.CellAt(lon, lat)];
             if (rate >= .75f)
                 traits |= OrbitalTraits.Typhoons;
             else if (rate >= .05f)

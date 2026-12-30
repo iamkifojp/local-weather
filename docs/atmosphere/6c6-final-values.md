@@ -1,6 +1,6 @@
 # 6C-6 · Final gameplay values and fast site filters
 
-**Measured 31 December 2026 · Antigravity · Offline only, awaiting owner approval.** Zero `src/` or `Mod/` edits and no game launch. All runs use the post-6C-5 `src/Climate/` code (`WindRules.Current`, `AtmosphereWorld.Checked`, northward belt ease, and 250–1,000 km outer typhoon wind fade).
+**Measured 31 December 2026 · Antigravity · Offline only, approved by the owner.** [Site filters corrected after review](#5-site-filter-corrections-after-review--31-december-2026), which replaces the figures in section 4. All runs use the post-6C-5 `src/Climate/` code (`WindRules.Current`, `AtmosphereWorld.Checked`, northward belt ease, and 250–1,000 km outer typhoon wind fade).
 
 - **Tool:** [Measure.csproj](../../tools/atmosphere/measure_6c6/Measure.csproj) / [Program.cs](../../tools/atmosphere/measure_6c6/Program.cs)
 - **Outputs:** `.local/atmosphere/6c6/` (`turbines_cities.csv`, `turbines_11dev.csv`, `snow.csv`, `tornadoes_supercell.csv`, `tornadoes_typhoon.csv`, `filters_sample.csv`)
@@ -145,3 +145,32 @@ Current settings: `WeatherTransitions.HeavySnowMm = 3.0f`, `StormLooks.WhiteoutM
 - Release builds clean (`0` warnings, `0` errors): `src/LocalWeather.csproj`, `tests/Pickle.Steps/LocalWeather.Steps.csproj`, `tests/Climate.Tests/LocalWeather.Climate.Tests.csproj`, `tools/atmosphere/measure_6c6/Measure.csproj`.
 - Targeted `Climate.Tests` all passed: `orbital-filter` (new [OrbitalFilterChecks.cs](../../tests/Climate.Tests/OrbitalFilterChecks.cs)), `sky-readout`, `site-climate`, `planet-check`, `turbine`, `live-tornado`.
 - Not tested live in RimWorld: **Rim Embark** / **Landing Tile Filter** UI integration with 1.2 orbital traits (add to 6D compatibility check), and `WhiteoutMs = 8.0` visual feel in colony play (re-check after winter cyclones).
+
+## 5. Site filter corrections after review · 31 December 2026
+
+Claude Code. The review rescored the filters on the 400 `11-dev` sites section 4 did not use. The owner approved fixing all five findings.
+
+| Finding | Correction |
+|---|---|
+| "Wind off the sea" compared distance to the coast with itself, hence 100% | Checks whether the neighbour the year's usual wind crosses is water, as 1.1 does |
+| Flat ground beside mountains was judged by its own hills only | Uses the game's own shelter rule over the three rings of tiles around the site |
+| Heavy snow and blizzard did no better than always answering no | Not offered in 1.2 until the recheck after winter cyclones |
+| A saved Landing Tile Filter preset with a choice 1.2 cannot answer found nothing | The choice is skipped and marked "1.1 only, ignored" |
+| A search begun before the planet was ready left the weather out for good | It starts again once the planet is ready |
+
+| Held-out sites (400) | True | Found | Correct | Accuracy % | Always answering no % |
+|---|---:|---:|---:|---:|---:|
+| Wind off the sea | 7 | 10 | 7 | 99.2 | 98.2 |
+| Windy | 67 | 47 | 38 | 90.5 | 83.2 |
+| Calm | 109 | 101 | 89 | 92.0 | 72.8 |
+| Snow | 170 | 177 | 168 | 97.2 | 57.5 |
+| Dust | 65 | 47 | 34 | 89.0 | 83.8 |
+| Typhoons | 7 | 14 | 7 | 98.2 | 98.2 |
+| Rare typhoons | 46 | 61 | 39 | 92.8 | 88.5 |
+| Wet summer | 295 | 266 | 228 | 73.8 | 26.2 |
+
+Beside mountains (51 sites), calm finds 28 of 30, from 11, and windy wrongly picks 0, from 7. Windy still misses 4 in 10 windy sites, and "typhoons" picks some places where they are rare. True means ten years of the site's own weather. The wind line was fitted on the other 200 sites.
+
+A tile takes about 6.5 µs to judge offline. Reading its neighbours in the game adds to that and has not been timed. Release build clean, `orbital-filter` passed. Not run in the game: both filter mods stay in 6D, with the restart, the skipped choice and the scan time.
+
+Repeat with `Measure.dll filters`. `.local/atmosphere/6c6/filters_sample.csv` holds the corrected run.

@@ -2,6 +2,8 @@
 <LanguageData>
   <!-- Shown inside Rim Embark and Landing Tile Filter. Other choices reuse the Weather tab's names. Two choices must never share a name: Rim Embark would merge them. -->
   <LocalWeather_FilterTitle>Local weather</LocalWeather_FilterTitle>
+  <!-- A choice saved under 1.1 that a 1.2 search skips. {0} is its name. -->
+  <LocalWeather_FilterNotUsed>{0} (1.1 only, ignored)</LocalWeather_FilterNotUsed>
   <LocalWeather_FilterWetSummerTip>Rain is more likely in summer.</LocalWeather_FilterWetSummerTip>
   <LocalWeather_FilterDryWinterTip>Expect longer dry spells in winter.</LocalWeather_FilterDryWinterTip>
   <LocalWeather_FilterSeaWind>Wind off the sea</LocalWeather_FilterSeaWind>

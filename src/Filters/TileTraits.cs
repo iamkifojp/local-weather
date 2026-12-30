@@ -88,6 +88,13 @@ internal static class TileTraits
     private sealed record Table(System.WeakReference<World> World, System.WeakReference<float[]> Climate,
         System.WeakReference<AtmosphereWorld>? Planet, Rules Rules, int[] Tiles);
 
+    /// <summary>What 1.2 can answer from orbit. The rest would need every hour of every tile.</summary>
+    private const WeatherTraits Live = WeatherTraits.WetSummer | WeatherTraits.DryWinter | WeatherTraits.SeaWind | WeatherTraits.WindyBelt |
+        WeatherTraits.CalmBelt | WeatherTraits.Monsoon | WeatherTraits.SnowShowers | WeatherTraits.Dust | WeatherTraits.Typhoons | WeatherTraits.RareTyphoons;
+
+    /// <summary>Whether a choice can be answered now. One saved under 1.1 may not be in 1.2, and must not empty a search.</summary>
+    internal static bool Answers(WeatherTraits trait) => !Rules.Now.Live || (Live & trait) != 0;
+
     private const int Known = 1 << 30;
     private static Table? table;
 
@@ -99,6 +106,21 @@ internal static class TileTraits
     {
         var found = WeatherTraits.None;
         int count = Find.WorldGrid.Surface.TilesCount;
+        // In 1.2 the ground around a tile takes the longest to read, and both answers it gives turn up early.
+        if (Rules.Now.Live && (LiveAtmosphere.Planet ?? LandingPlanet.Ready()) != null)
+        {
+            Rules rules = Rules.Now;
+            const WeatherTraits ground = WeatherTraits.WindyBelt | WeatherTraits.CalmBelt | WeatherTraits.SeaWind;
+            for (int i = 0; i < count && found != Live; i++)
+            {
+                PlanetTile tile = new(i);
+                if ((found & ground) != ground)
+                    found |= Read(tile);
+                else if (TileClimateReader.TryGetTileClimate(tile, out _))
+                    found |= Shown(tile, WorkLive(tile, Find.WorldGrid.Surface.Tiles[i], (LiveAtmosphere.Planet ?? LandingPlanet.Ready())!, rules, ground: false));
+            }
+            return found;
+        }
         for (int i = 0; i < count; i++) found |= Read(new PlanetTile(i));
         return found;
     }
@@ -127,7 +149,11 @@ internal static class TileTraits
                 ? WorkLive(tile, surface.Tiles[tile.tileId], planet!, rules)
                 : Work(tile, surface.Tiles[tile.tileId], rules)) | Known;
         }
-        var traits = (WeatherTraits)(value & ~Known);
+        return Shown(tile, (WeatherTraits)(value & ~Known));
+    }
+
+    private static WeatherTraits Shown(PlanetTile tile, WeatherTraits traits)
+    {
         // Another mod can keep parts of the forecast from the player. A filter must not give them away.
         if (traits != WeatherTraits.None && WeatherInformation.Rule != null)
         {
@@ -145,13 +171,21 @@ internal static class TileTraits
         }
     }
 
-    private static WeatherTraits WorkLive(PlanetTile tile, Tile data, AtmosphereWorld planet, in Rules rules)
+    /// <param name="ground">Whether to read the tiles around it, which wind needs.</param>
+    private static WeatherTraits WorkLive(PlanetTile tile, Tile data, AtmosphereWorld planet, in Rules rules, bool ground = true)
     {
         if (data.WaterCovered || !PlanetsmithWorldTiles.TryPlace(tile, out var place))
             return WeatherTraits.None;
-        OrbitalTraits found = planet.Orbital().Evaluate(place.LongitudeDeg, place.LatitudeDeg,
-            place.WinterC, place.SummerC, place.AnnualRainMm, place.Dampness, place.Inland, place.Monsoon,
-            (int)data.hilliness, rules.Sand, rules.Typhoons, rules.Storms);
+        double kept = 1;
+        bool offSea = false;
+        if (ground)
+        {
+            if (!PlanetsmithWorldTiles.TryNearby(tile, out int hills, out var nearby))
+                return WeatherTraits.None;
+            kept = new AtmosphereLocalWind(place, hills, nearby).Kept;
+            offSea = planet.Orbital().OffSea(place.LongitudeDeg, place.LatitudeDeg, nearby);
+        }
+        OrbitalTraits found = planet.Orbital().Evaluate(place, kept, offSea, rules.Sand, rules.Typhoons, rules.Storms);
         WeatherTraits traits = WeatherTraits.None;
         void Add(OrbitalTraits src, WeatherTraits dst)
         {
@@ -164,8 +198,6 @@ internal static class TileTraits
         Add(OrbitalTraits.Calm, WeatherTraits.CalmBelt);
         Add(OrbitalTraits.Monsoon, WeatherTraits.Monsoon);
         Add(OrbitalTraits.Snow, WeatherTraits.SnowShowers);
-        Add(OrbitalTraits.HeavySnow, WeatherTraits.HeavySnow);
-        Add(OrbitalTraits.Blizzard, WeatherTraits.Blizzard);
         Add(OrbitalTraits.Dust, WeatherTraits.Dust);
         Add(OrbitalTraits.Typhoons, WeatherTraits.Typhoons);
         Add(OrbitalTraits.RareTyphoons, WeatherTraits.RareTyphoons);

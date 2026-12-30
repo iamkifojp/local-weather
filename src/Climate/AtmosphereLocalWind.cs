@@ -84,6 +84,21 @@ internal sealed class AtmosphereLocalWind
         return (size, size < LeastMs ? double.NaN : from < 0 ? from + 360 : from);
     }
 
+    /// <summary>The share of the region's wind that the ground lets through, averaged over eight directions. Breezes left out.</summary>
+    internal double Kept
+    {
+        get
+        {
+            double all = 0;
+            for (int d = 0; d < 8; d++)
+            {
+                var (e, n) = Terrain(Sin(d * PI / 4), Cos(d * PI / 4), 1);
+                all += Sqrt(e * e + n * n) / 8;
+            }
+            return all;
+        }
+    }
+
     private (double East, double North) Terrain(double e, double n, double speed)
     {
         double behind = Barrier(-e, -n), ahead = Barrier(e, n), left = Barrier(-n, e), right = Barrier(n, -e);

@@ -127,6 +127,8 @@ static float[] BuildSeasonC(in AtmospherePlace place)
     return arr;
 }
 
+// "filters" repeats only the site filter comparison.
+bool filtersOnly = args is ["filters"];
 Console.WriteLine("Loading worlds...");
 var (tiles6c1, sampleSites) = LoadSampleBin(".local/atmosphere/6c2/sample.bin");
 var cityNames6c1 = File.ReadLines(".local/atmosphere/6c1/cities_summary.csv")
@@ -159,6 +161,8 @@ var sys6c1Frz = world6c1Frz.PreviewSystems();
 var sys11 = world11.PreviewSystems();
 Console.WriteLine($"Worlds ready in {totalClock.Elapsed.TotalSeconds:F1}s. 11-dev report: changed={world11.Report!.Changed}, storms={world11.Report.StormsUsed:F1}/yr");
 
+if (!filtersOnly)
+{
 // =========================================================================
 // PART A: TURBINES
 // =========================================================================
@@ -465,11 +469,13 @@ foreach (string set in new[] { "6c1", "11dev" })
     Console.WriteLine($"  Typhoon spin-ups ({set}): {sub.Length} gale-hit sites, {tot:F2} exp/20y total ({tot/sub.Length/20:F4}/site/yr), tiers T0={100*t[0]/Math.Max(1e-9,tot):F1}% T1={100*t[1]/Math.Max(1e-9,tot):F1}% T2={100*t[2]/Math.Max(1e-9,tot):F1}% T3={100*t[3]/Math.Max(1e-9,tot):F1}%");
 }
 
+} // !filtersOnly
+
 // =========================================================================
 // PART D: FAST 1.2 ORBITAL SITE-FILTER BENCHMARK
 // =========================================================================
 Console.WriteLine("\n=== PART D: FAST 1.2 ORBITAL SITE-FILTER ===");
-var filterSites = sites11.Where((_, idx) => idx % 3 == 0).ToArray(); // 200 stratified sites
+var filterSites = sites11; // Every third site fitted the wind line. The other 400 are held out.
 
 // Ground truth: 10-year SiteClimate (sand=true, WhiteoutMs=8)
 var gtClock = Stopwatch.StartNew();
@@ -481,23 +487,26 @@ Parallel.For(0, filterSites.Length, i =>
     var local = new AtmosphereLocalWind(s.Place, s.Hill, s.Near);
     double exp = world11.Expected(s.Place);
     double msSum = 0;
+    int offWater = 0;
     for (int y = 0; y < 10; y++)
     {
         var hrs = world11.Year(s.Place, exp, y, local);
-        for (int h = 0; h < YearHours; h++) msSum += hrs[h].LocalMs;
+        for (int h = 0; h < YearHours; h++)
+        {
+            msSum += hrs[h].LocalMs;
+            if (OverWater(s.Place, s.Near, hrs[h].WindFrom)) offWater++;
+        }
     }
     gtMeanMs[i] = msSum / (10.0 * YearHours);
     var inputs = new SiteInputs(s.Place, local, BuildSeasonC(s.Place), null, (long)(s.Place.LongitudeDeg / 15 * 2500), true, 0, 0, 0);
     var sc = SiteClimate.Of(world11, inputs);
     OrbitalTraits t = OrbitalTraits.None;
     if (sc.WetStart != null) t |= OrbitalTraits.WetSummer | OrbitalTraits.DryWinter;
-    if (s.Place.Inland <= .15) t |= OrbitalTraits.SeaWind;
+    if (offWater >= 5 * YearHours) t |= OrbitalTraits.SeaWind; // at least half the hours
     if (gtMeanMs[i] >= 3.6) t |= OrbitalTraits.Windy;
     else if (gtMeanMs[i] < 1.8) t |= OrbitalTraits.Calm;
     if (sc[HourKind.Monsoon].Days >= 1) t |= OrbitalTraits.Monsoon;
     if (sc[HourKind.Snow].Days >= 1) t |= OrbitalTraits.Snow;
-    if (sc[HourKind.HeavySnow].Days >= 1) t |= OrbitalTraits.HeavySnow;
-    if (sc[HourKind.Blizzard].Days >= 1) t |= OrbitalTraits.Blizzard;
     if (sc[HourKind.Dust].Days >= 1) t |= OrbitalTraits.Dust;
     if (sc.Typhoons.Days >= 0.75) t |= OrbitalTraits.Typhoons;
     else if (sc.Typhoons.Days >= 0.05) t |= OrbitalTraits.RareTyphoons;
@@ -518,9 +527,8 @@ var estTraits = new OrbitalTraits[filterSites.Length];
 for (int i = 0; i < filterSites.Length; i++)
 {
     var s = filterSites[i];
-    estTraits[i] = orbital.Evaluate(s.Place.LongitudeDeg, s.Place.LatitudeDeg, s.Place.WinterC, s.Place.SummerC,
-        s.Place.AnnualRainMm, s.Place.Dampness, s.Place.Inland, s.Place.Monsoon, s.Hill,
-        sandAllowed: true, typhoonsEnabled: true, stormsEnabled: true);
+    estTraits[i] = orbital.Evaluate(s.Place, new AtmosphereLocalWind(s.Place, s.Hill, s.Near).Kept,
+        orbital.OffSea(s.Place.LongitudeDeg, s.Place.LatitudeDeg, s.Near), sandAllowed: true, typhoonsEnabled: true, stormsEnabled: true);
 }
 double stage2UsPerTile = est2Clock.Elapsed.TotalMilliseconds * 1000.0 / filterSites.Length;
 double projTotalMs = stage1Ms + stage2UsPerTile * landTiles11 / 1000.0;
@@ -528,26 +536,41 @@ Console.WriteLine($"OrbitalFilter: Stage 1 (wind grid + 20y typhoon stamp) = {st
 
 OrbitalTraits[] checkTraits = [OrbitalTraits.WetSummer, OrbitalTraits.DryWinter, OrbitalTraits.SeaWind,
     OrbitalTraits.Windy, OrbitalTraits.Calm, OrbitalTraits.Monsoon, OrbitalTraits.Snow,
-    OrbitalTraits.HeavySnow, OrbitalTraits.Blizzard, OrbitalTraits.Dust,
+    OrbitalTraits.Dust,
     OrbitalTraits.Typhoons, OrbitalTraits.RareTyphoons];
 using (var ff = new StreamWriter(Path.Combine(OutDir, "filters_sample.csv")))
 {
-    ff.WriteLine("trait,gt_pos,est_pos,tp,fp,fn,tn,accuracy_pct,precision_pct,recall_pct,f1_pct");
-    foreach (var tr in checkTraits)
+    ff.WriteLine("sites,trait,gt_pos,est_pos,tp,accuracy_pct,always_no_pct,precision_pct,recall_pct");
+    foreach (var (group, pick) in new (string, Func<int, bool>)[] { ("fitted", i => i % 3 == 0), ("held out", i => i % 3 != 0),
+        ("beside mountains", i => filterSites[i].Hill <= 2 && filterSites[i].BesideMtn) })
     {
-        int tp = 0, fp = 0, fn = 0, tn = 0;
-        for (int i = 0; i < filterSites.Length; i++)
+        int[] of = [.. Enumerable.Range(0, filterSites.Length).Where(pick)];
+        foreach (var tr in checkTraits)
         {
-            bool g = (gtTraits[i] & tr) != 0, e = (estTraits[i] & tr) != 0;
-            if (g && e) tp++; else if (!g && e) fp++; else if (g && !e) fn++; else tn++;
+            int g = of.Count(i => (gtTraits[i] & tr) != 0), e = of.Count(i => (estTraits[i] & tr) != 0), tp = of.Count(i => (gtTraits[i] & estTraits[i] & tr) != 0);
+            string line = $"{group},{tr},{g},{e},{tp},{F(100.0 * (of.Length - g - e + 2 * tp) / of.Length, "F1")},{F(100.0 * (of.Length - g) / of.Length, "F1")}," +
+                $"{F(e > 0 ? 100.0 * tp / e : double.NaN, "F0")},{F(g > 0 ? 100.0 * tp / g : double.NaN, "F0")}";
+            ff.WriteLine(line);
+            Console.WriteLine("  " + line);
         }
-        double acc = 100.0 * (tp + tn) / filterSites.Length;
-        double prec = tp + fp > 0 ? 100.0 * tp / (tp + fp) : double.NaN;
-        double rec = tp + fn > 0 ? 100.0 * tp / (tp + fn) : double.NaN;
-        double f1 = double.IsFinite(prec) && double.IsFinite(rec) && prec + rec > 0 ? 2 * prec * rec / (prec + rec) : double.NaN;
-        ff.WriteLine($"{tr},{tp+fn},{tp+fp},{tp},{fp},{fn},{tn},{F(acc,"F1")},{F(prec,"F1")},{F(rec,"F1")},{F(f1,"F1")}");
-        Console.WriteLine($"  {tr,-14} gt={tp+fn,3} est={tp+fp,3}  TP={tp,3} FP={fp,2} FN={fn,2}  acc={acc,5:F1}%  prec={F(prec,"F1"),5}%  rec={F(rec,"F1"),5}%  F1={F(f1,"F1"),5}%");
     }
+}
+
+// Whether the neighbour a wind comes over is water.
+static bool OverWater(in AtmospherePlace p, NearbyTile[] near, double from)
+{
+    if (!double.IsFinite(from)) return false;
+    Direction centre = Direction.At(p.LongitudeDeg, p.LatitudeDeg);
+    var (e, n) = centre.Basis();
+    double best = 0; bool water = false;
+    foreach (NearbyTile t in near)
+    {
+        if (t.Steps != 1) continue;
+        Direction to = Direction.At(t.LongitudeDeg, t.LatitudeDeg);
+        double x = to.Dot(e), y = to.Dot(n), along = (x * Math.Sin(from * Math.PI / 180) + y * Math.Cos(from * Math.PI / 180)) / Math.Sqrt(x * x + y * y);
+        if (along > best) (best, water) = (along, t.Water);
+    }
+    return water;
 }
 
 Console.WriteLine($"\nDone in {totalClock.Elapsed.TotalSeconds:F1}s. Outputs in {OutDir}/");

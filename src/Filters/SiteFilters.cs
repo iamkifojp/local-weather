@@ -33,6 +33,18 @@ internal static class SiteFilters
         if (LandingTileFilter.Installed) Try("Landing Tile Filter", LandingTileFilter.Refresh);
     }
 
+    private static bool wasReady;
+
+    /// <summary>Asked every frame. A search that began before the planet was ready left the weather out, so it starts again.</summary>
+    internal static void Watch()
+    {
+        if (!RimEmbarkFilter.Installed && !LandingTileFilter.Installed) return;
+        bool ready = TileTraits.Rules.Now.Live;
+        if (ready == wasReady) return;
+        wasReady = ready;
+        if (ready) SettingsChanged();
+    }
+
     private static void Try(string name, Action action)
     {
         try

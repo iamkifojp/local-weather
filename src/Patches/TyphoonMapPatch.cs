@@ -39,6 +39,7 @@ internal static class TyphoonMapPatch
     private static void DrawStripes()
     {
         if (!IsActive) return;
+        SiteFilters.Watch();
         WorldCloudLayer.Draw();
         try
         {
