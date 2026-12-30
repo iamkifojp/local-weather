@@ -2937,6 +2937,6 @@ For the final version. The trial build stays as it is for T3.
 
 - Owner approved fixing the clearing picture. `Coherence5ESteps.cs` now waits for the HUD's fade. Release build clean, windowed `coherence-5e.feature` 1/1 (`pickle-25um9edg`, exit 0). The typhoon icon clears. Test code only, no full suite.
 - Owner decided: each save remembers 1.1 or 1.2 weather, recent typhoon rain is saved, the wind model is redone against ERA5, the checker covers Real Earth then default Planetsmith, and cold cyclones are evaluated for this release. [Updated plan](docs/atmosphere/6-release-plan.md).
-- API stays at version 1. `CloudSightKm` is the only addition since 1.1.0.
-- Awaiting the owner: the 6C steps and cities, and deciding on cold cyclones at the end of 6C-2. The 5C-5 pictures are still marked as awaiting review. None of these stops 6A.
-- Next is 6A (Codex, fresh session). No 6A work has begun. Local `main`, unpushed.
+- **Awaiting the owner before 6A:** the API recommendation (keep version 1, add one flag for the new weather) and the 5C-5 picture review.
+- Also awaiting the owner: the 6C steps and cities, deciding on cold cyclones at the end of 6C-2, and rescoring typhoons before the checker.
+- After approval, next is 6A (Codex, fresh session). No 6A work has begun. Local `main`, unpushed.

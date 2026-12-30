@@ -1,6 +1,6 @@
 # Phase 6 · Compatibility and release
 
-**Direction approved by the owner on 30 December 2026.** 6A and 6B-1 are settled apart from the settings layout. The detailed 6C steps, cities and cold cyclone timing below turn the owner's direction into a plan and await approval. Each stage still needs its own phase check before work begins. No 6A work has begun.
+**Direction approved by the owner on 30 December 2026.** In 6A, the save and typhoon rain choices are decided. The API recommendation, settings layout, 6C steps and cities, and cold cyclone timing still await approval. Each stage still needs its own phase check before work begins. No 6A work has begun.
 
 At the end of this phase, a 1.1 player can update without losing anything, turn on the new weather knowing what it does, and get sensible weather on any Planetsmith planet, in English, Japanese and Simplified Chinese.
 
@@ -20,9 +20,10 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 
 **Closed · the Sky HUD clears after a typhoon.** The first `clearing.png` was taken on the opening frame of the HUD's fade. The [test](../../tests/Pickle.Steps/Coherence5ESteps.cs) now waits for it. Release build clean, windowed `coherence-5e.feature` passed 1/1 (`pickle-25um9edg`, 70.4 s, exit 0). The new picture shows calm wind, scattered cloud and the temperature icon, with no typhoon (`.local/atmosphere/5e/20261230-113841/clearing.png`). Test code only.
 
+**Open, needs the owner · 5C-5 pictures.** The plan still marks them "awaiting owner review". Confirm that passing Gate E covers them, or look at them before 6A.
+
 **Status only**
 
-- The 5C-5 pictures are still marked "awaiting owner review". The owner has not commented on them.
 - **Tick cost.** Three 5E runs gave 1.1 a median of 0.19–0.21 ms and the new weather 0.05, 0.18 and 0.05 ms. The new weather was never slower, but its own figure changes between runs for an unknown reason, and 1.1 always ran first. 6D takes this up.
 - The hourly cloud fade was judged from stills. `forecast-5d5.feature` was not rerun after 5E reorganised its steps.
 - Approved deferrals stand: 4E comfort review and HUD mouse checks. Memory (up to 112.6 MiB) and the single 674 ms tick stay on watch.
@@ -45,15 +46,18 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | 6F | Antigravity | Final visual review | The owner accepts the look in ordinary play |
 | 6G | Codex | Package and handoff | The staged package loads by itself. **Gate F:** the owner approves and uploads |
 
-Turns are defaults and can swap on quota limits.
+Turns are defaults and can swap on quota limits. If the owner chooses cold cyclones, their stages are added around 6C-3.
+
+**Two changes from the owner's order, awaiting approval.** The cold cyclone decision moves from after the checker to the end of 6C-2, because deeper lows may supply part of the missing wind. Typhoons are rescored before the checker, because the checker is judged partly on their paths.
 
 ## 6A · Codex · Saves, fallback and API
 
 1. **Which weather a save uses.** Save the model version with the game. Saves without one stay on 1.1. New games follow the setting. Show "This colony uses 1.2 weather" at the top of the settings, separate from the choice for new games. Switching an existing colony asks first and says what will change.
 2. **Typhoon rain.** Save each active typhoon's last six hours of rain and whether its flood chance is used. Drop both when the storm leaves.
 3. **Fallback.** If the new weather cannot run, show the player one short message. Today only the log says so.
-4. **API.** Keep version 1.
+4. **API. Recommended, awaiting the owner:** keep version 1 and add one flag.
    - **Added since 1.1.0:** one item, `CloudSightKm`. It sets how far a colony sees clouds on the world map. Nothing was removed.
+   - **Behaves differently with the new weather on:** `TryGetStormClimate` returns false, because 1.1's storm belts no longer apply. The `RegionalStorms` and `Typhoons` flags describe the new storms.
    - **Wrong today:** with the new weather on, `TryGetWind` still reports the 1.1 regional factor and `TryGetModifiers` the 1.1 rain and fog factors, although neither drives the weather. Return neutral values. Check the daily temperature flag too.
    - **Add** one flag that says the new weather is running. Older mods keep working, so version 2 is unnecessary.
 5. **Documents.** The mod has promised that it saves nothing. Rewrite [save safety](../COMPATIBILITY.md#save-safety--lifecycle) and test removal again.
@@ -169,7 +173,7 @@ Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site fil
 | World map, warnings, damage and Weather tab | Extend what typhoons use |
 | Fronts and squalls postponed from 5C-1 | Return with this work |
 
-**First estimate: medium to large, about four stages.** Model, game code, presentation, then one windowed check. Smaller than typhoons were, because the lows already exist. The study in 6C-2 must confirm this with ERA5 pressure records at Hamburg, Halifax, Sapporo, Seattle and New York: how often deep lows pass, how deep they get and how much wind they bring.
+**First guess, not checked against the code: medium to large, about four stages.** Model, game code, presentation, then one windowed check. Smaller than typhoons were, because the lows already exist. The study in 6C-2 must confirm this with ERA5 pressure records at Hamburg, Halifax, Sapporo, Seattle and New York: how often deep lows pass, how deep they get and how much wind they bring.
 
 **Recommended timing: decide at the end of 6C-2 and build within 6C-3.** Deeper lows may supply part of the missing wind. Adding them after the calibration would mean calibrating twice. If the study shows too much work, release without them and note the gap.
 
