@@ -93,70 +93,22 @@ internal static class AtmosphereWeather
         SiteAir air = SiteAir.Read(world, systems, place, first, count);
         List<Passing> passings = Passings(systems, place, first - AtmosphereSystems.LongestLife, first + count + AtmosphereSystems.LongestLife);
 
-        double lat = place.LatitudeDeg, humid = Unit(place.Dampness / 1.2), inland = place.Inland, gale = Unit(place.Monsoon);
-        double side = Math.Sign(lat), hottest = double.MinValue;
-        double coldPlace = Unit((-3 - Math.Min(place.WinterC, place.SummerC)) / 12);
-        double dry = .45 * Unit((.85 - humid) / .45) + .12 * Unit((.2 - humid) / .1);
-        double belt = 1 - .6 * Unit((Math.Abs(lat) - 10) / 20);
-        byte[] spells = AtmosphereRandom.Hash($"{world.Seed}|spells", 8);
-        double shift = Part(spells, 0), slowShift = Part(spells, 4);
-        bool timing = corrections.HasFlag(WeatherCorrections.Timing);
-        long localDay = long.MinValue;
-        double delay = 0;
-
+        var rules = new PlaceRules(world, place, corrections.HasFlag(WeatherCorrections.Timing));
+        double humid = rules.Humid, inland = place.Inland, hottest = double.MinValue;
         double[] usual = new double[count], moisture = new double[count], lift = new double[count], raw = new double[count];
         double[] range = new double[count], change = new double[count], solar = new double[count];
-        double[] frontal = Shield(air.Lift), sea = new double[count], heat = new double[count], other = new double[count];
+        double[] frontal = Shield(air.Lift), heat = new double[count], other = new double[count];
         for (int i = 0; i < count; i++)
         {
-            double day = (first + i) / 24.0;
-            double season = Math.Cos(Tau * (day - 20) / 60) * side, warm = Unit(.5 + .5 * season);
-            double baseline = usual[i] = place.WinterC * (1 - warm) + place.SummerC * warm;
-            hottest = Math.Max(hottest, baseline);
-            double local = SolarHour(first + i, place.LongitudeDeg), heating = solar[i] = Math.Cos(Tau * (local - 15) / 24);
-            if (timing)
-            {
-                // The delay changes at 3:00, when there is never any heating to shift.
-                long today = (long)Math.Floor((first + i + place.LongitudeDeg / 15 - 3) / 24);
-                if (today != localDay)
-                    (localDay, delay) = (today, ShowerDelay(world.Seed, place, today));
-                heating = Math.Cos(Tau * (local - 15 - delay) / 24);
-            }
-            double speed = Math.Sqrt(air.LowEast[i] * air.LowEast[i] + air.LowNorth[i] * air.LowNorth[i]) * AtmosphereWinds.LowerMs;
-
-            var (supply, slope, ocean, warmestSea, ridge) = Supply(world.Winds, place, air.LowEast[i], air.LowNorth[i], first + i);
-            sea[i] = ocean;
-            double flux = supply * (.45 + .55 * Unit(speed / 9)) * (1 - .65 * ridge);
-            double moist = moisture[i] = Unit(.08 + .45 * humid + (.20 + .33 * humid) * flux);
-            // Wet and quiet spells travel around the planet in two overlapping waves.
-            double wave = .5 + .3 * Math.Sin(Tau * (day / 3.7 - place.LongitudeDeg / 90 + shift)) +
-                .2 * Math.Sin(Tau * (day / 2.15 + lat / 73 + slowShift));
-            double surge = place.Monsoon * warm * (.3 + .7 * wave) * (.55 + .45 * Unit(speed / 8));
-            double instability = Unit((baseline + 3) / 28) * Math.Max(0, heating) * (.25 + .75 * wave);
-            double terrain = slope * Unit(speed / 8) * (.15 + .35 * wave);
-
-            // The warm, humid tropics and an active monsoon keep a steady rhythm. Other places have longer quiet spells.
-            double wait = Unit(1 - 1.5 * gale * (1 - warm));
-            double rhythm = humid * Unit((baseline - 5) / 15) * Math.Max(belt * wait, gale * warm);
-            // Where winters are bitter, the short warm season is the rainy one even if it stays cool.
-            rhythm = Math.Max(rhythm, .8 * coldPlace * Unit((warm - .35) / .4));
-            double activity = Unit((wave - .30 * (1 - dry) - .50 * (1 - dry) * (1 - rhythm)) / .45);
-            // Weak lows in sea air bring light rain, and freezing air over warmer sea brings showers of snow.
-            double drizzle = .30 * Unit((Math.Abs(lat) - 38) / 5) * Unit(ocean / .4) * wave;
-            double seaSnow = Unit((warmestSea - baseline - 4) / 8) * Unit((3 - baseline) / 5) * Unit(ocean / .4);
-            double showers = Math.Max(drizzle, .45 * seaSnow * (.4 + .6 * wave)) * Unit((.6 - inland) / .4);
-
-            double calm = 1;
-            foreach (double force in (ReadOnlySpan<double>)[frontal[i], surge * activity, instability * activity,
-                terrain * activity, Math.Max(.32 * wave * wave * wave * activity, showers)])
-                calm *= 1 - Unit(force);
-            lift[i] = 1 - calm;
-            double amount = Math.Max(0, lift[i] * Math.Sqrt(moist) - (.14 + .12 * (1 - humid)));
-            raw[i] = moist * (amount > 0 ? .2 * Math.Pow(amount / .2, .6) : 0) * (1 + 3 * surge);
-            range[i] = Math.Clamp((11 + 6 * inland + 6 * (1 - humid)) * (1 + .32 * season * Math.Sin(Math.Abs(lat) * Math.PI / 180)) *
-                (1 - .35 * moist) * (1 - .38 * Unit(lift[i]) * moist - .10 * Unit(speed / 10)), 3, 26);
-            heat[i] = instability * activity;
-            other[i] = Math.Max(Math.Max(frontal[i], surge), Math.Max(slope, showers));
+            RisingAir up = rules.At(first + i, air.LowEast[i], air.LowNorth[i], frontal[i]);
+            usual[i] = up.UsualC;
+            solar[i] = up.Solar;
+            (moisture[i], lift[i], heat[i], other[i]) = (up.Moisture, up.Lift, up.Heat, up.Other);
+            hottest = Math.Max(hottest, usual[i]);
+            double amount = Math.Max(0, lift[i] * Math.Sqrt(moisture[i]) - rules.Threshold);
+            raw[i] = moisture[i] * (amount > 0 ? .2 * Math.Pow(amount / .2, .6) : 0) * (1 + 3 * up.Surge);
+            range[i] = Math.Clamp((11 + 6 * inland + 6 * (1 - humid)) * (1 + .32 * up.Season * Math.Sin(Math.Abs(place.LatitudeDeg) * Math.PI / 180)) *
+                (1 - .35 * moisture[i]) * (1 - .38 * Unit(lift[i]) * moisture[i] - .10 * Unit(up.LowMs / 10)), 3, 26);
         }
 
         foreach (Passing p in passings)
@@ -183,7 +135,7 @@ internal static class AtmosphereWeather
         for (int i = 0; i < count; i++)
             falling[i] = !(mm[i] > 0) ? FallingKind.None : usual[i] + change[i] <= melt ? FallingKind.Snow : FallingKind.Rain;
 
-        SiteSky sky = SiteSky.Read(world, systems, place, air, first, .14 + .12 * (1 - humid), moisture, lift, heat, other, mm,
+        SiteSky sky = SiteSky.Read(world, systems, place, air, first, rules.Threshold, moisture, lift, heat, other, mm,
             corrections.HasFlag(WeatherCorrections.Buildup));
         T[] Kept<T>(T[] all) => all.AsSpan(keepFrom, keep).ToArray();
         long from = first + keepFrom;
@@ -194,6 +146,92 @@ internal static class AtmosphereWeather
             Lift = Kept(lift), Sky = sky.Kept(keepFrom, keep),
             Passings = passings.FindAll(p => p.ClearingHour > from && p.ApproachHour < from + keep),
         };
+    }
+
+    /// <summary>What lifts the air at a place in one hour, and how damp that air is.</summary>
+    /// <param name="Solar">The sun's daily rhythm, from -1 to 1.</param>
+    /// <param name="Heat">The part of the lift that comes from daytime heat and makes separate heaps.</param>
+    /// <param name="Other">The strongest of the forces that make even cloud.</param>
+    internal readonly record struct RisingAir(
+        double UsualC, double Season, double Solar, double LowMs, double Moisture, double Surge, double Lift, double Heat, double Other);
+
+    /// <summary>
+    /// The rising air at one place. The colony's weather and the planet's cloud both ask here, so they never disagree. Ask for
+    /// hours in order. Not safe to share between threads.
+    /// </summary>
+    internal sealed class PlaceRules
+    {
+        private readonly AtmosphereSystems world;
+        private readonly AtmospherePlace place;
+        private readonly bool timing;
+        private readonly double lat, gale, side, coldPlace, dry, belt, shift, slowShift;
+        private long localDay = long.MinValue;
+        private double delay;
+
+        internal double Humid { get; }
+        /// <summary>The lift of damp air at which rain begins.</summary>
+        internal double Threshold => .14 + .12 * (1 - Humid);
+
+        internal PlaceRules(AtmosphereSystems world, in AtmospherePlace place, bool timing)
+        {
+            (this.world, this.place, this.timing) = (world, place, timing);
+            (lat, Humid, gale) = (place.LatitudeDeg, Unit(place.Dampness / 1.2), Unit(place.Monsoon));
+            side = Math.Sign(lat);
+            coldPlace = Unit((-3 - Math.Min(place.WinterC, place.SummerC)) / 12);
+            dry = .45 * Unit((.85 - Humid) / .45) + .12 * Unit((.2 - Humid) / .1);
+            belt = 1 - .6 * Unit((Math.Abs(lat) - 10) / 20);
+            byte[] spells = AtmosphereRandom.Hash($"{world.Seed}|spells", 8);
+            (shift, slowShift) = (Part(spells, 0), Part(spells, 4));
+        }
+
+        /// <param name="east">The lower wind, in the model's own units.</param>
+        /// <param name="frontal">Lift from the nearest front or low.</param>
+        internal RisingAir At(long hour, double east, double north, double frontal)
+        {
+            double humid = Humid, inland = place.Inland;
+            double day = hour / 24.0;
+            double season = Math.Cos(Tau * (day - 20) / 60) * side, warm = Unit(.5 + .5 * season);
+            double baseline = place.WinterC * (1 - warm) + place.SummerC * warm;
+            double local = SolarHour(hour, place.LongitudeDeg), solar = Math.Cos(Tau * (local - 15) / 24), heating = solar;
+            if (timing)
+            {
+                // The delay changes at 3:00, when there is never any heating to shift.
+                long today = (long)Math.Floor((hour + place.LongitudeDeg / 15 - 3) / 24);
+                if (today != localDay)
+                    (localDay, delay) = (today, ShowerDelay(world.Seed, place, today));
+                heating = Math.Cos(Tau * (local - 15 - delay) / 24);
+            }
+            double speed = Math.Sqrt(east * east + north * north) * AtmosphereWinds.LowerMs;
+
+            var (supply, slope, ocean, warmestSea, ridge) = Supply(world.Winds, place, east, north, hour);
+            double flux = supply * (.45 + .55 * Unit(speed / 9)) * (1 - .65 * ridge);
+            double moist = Unit(.08 + .45 * humid + (.20 + .33 * humid) * flux);
+            // Wet and quiet spells travel around the planet in two overlapping waves.
+            double wave = .5 + .3 * Math.Sin(Tau * (day / 3.7 - place.LongitudeDeg / 90 + shift)) +
+                .2 * Math.Sin(Tau * (day / 2.15 + lat / 73 + slowShift));
+            double surge = place.Monsoon * warm * (.3 + .7 * wave) * (.55 + .45 * Unit(speed / 8));
+            double instability = Unit((baseline + 3) / 28) * Math.Max(0, heating) * (.25 + .75 * wave);
+            double terrain = slope * Unit(speed / 8) * (.15 + .35 * wave);
+
+            // The warm, humid tropics and an active monsoon keep a steady rhythm. Other places have longer quiet spells.
+            double wait = Unit(1 - 1.5 * gale * (1 - warm));
+            double rhythm = humid * Unit((baseline - 5) / 15) * Math.Max(belt * wait, gale * warm);
+            // Where winters are bitter, the short warm season is the rainy one even if it stays cool.
+            rhythm = Math.Max(rhythm, .8 * coldPlace * Unit((warm - .35) / .4));
+            double activity = Unit((wave - .30 * (1 - dry) - .50 * (1 - dry) * (1 - rhythm)) / .45);
+            // Weak lows in sea air bring light rain, and freezing air over warmer sea brings showers of snow.
+            double drizzle = .30 * Unit((Math.Abs(lat) - 38) / 5) * Unit(ocean / .4) * wave;
+            double seaSnow = Unit((warmestSea - baseline - 4) / 8) * Unit((3 - baseline) / 5) * Unit(ocean / .4);
+            double showers = Math.Max(drizzle, .45 * seaSnow * (.4 + .6 * wave)) * Unit((.6 - inland) / .4);
+
+            double calm = 1;
+            foreach (double force in (ReadOnlySpan<double>)[frontal, surge * activity, instability * activity,
+                terrain * activity, Math.Max(.32 * wave * wave * wave * activity, showers)])
+                calm *= 1 - Unit(force);
+            double lift = 1 - calm;
+            return new(baseline, season, solar, speed, moist, surge, lift, instability * activity,
+                Math.Max(Math.Max(frontal, surge), Math.Max(slope, showers)));
+        }
     }
 
     internal static double SolarHour(long hour, double lon)
@@ -223,7 +261,7 @@ internal static class AtmosphereWeather
     }
 
     /// <summary>A front's rain reaches several hours to either side of its strongest lift.</summary>
-    private static double[] Shield(double[] lift)
+    internal static double[] Shield(double[] lift)
     {
         var wide = new double[lift.Length];
         for (int i = 0; i < lift.Length; i++)
@@ -435,6 +473,17 @@ internal sealed class SiteAir
     internal required double[] Pressure, Passing, LowEast, LowNorth, HighEast, HighNorth, WindMs, WindFrom, HighMs;
     /// <summary>How hard the most important system lifts the air.</summary>
     internal required double[] Lift;
+
+    /// <summary>One hour alone.</summary>
+    internal SiteAir Only(int at)
+    {
+        double[] One(double[] all) => [all[at]];
+        return new()
+        {
+            Pressure = One(Pressure), Passing = One(Passing), LowEast = One(LowEast), LowNorth = One(LowNorth), HighEast = One(HighEast),
+            HighNorth = One(HighNorth), WindMs = One(WindMs), WindFrom = One(WindFrom), HighMs = One(HighMs), Lift = One(Lift),
+        };
+    }
 
     /// <summary>A system that only brushes past with no pressure change and no front is left out, as offline.</summary>
     private static bool Reaches(MovingSystem system, Direction site)

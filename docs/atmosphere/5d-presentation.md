@@ -1,6 +1,6 @@
 # 5D · Forecasts, warnings and the planet view
 
-Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 to 5D-3 are built and checked offline, not yet seen in the game.**
+Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 to 5D-3 are built and checked offline, not yet seen in the game. 5D-4 is built and has been seen in the game. The owner has not yet approved its look.**
 
 **Goal.** With the new weather on, everything a player reads before and during a colony describes the weather that colony will really get.
 
@@ -123,10 +123,10 @@ The most serious gap, so it comes first.
 - **Season letters** follow the wetter half wherever it falls in the year. A cold half with less rain because it snows is not called dry.
 - **Agreement:** at 15 sites (wet coast, dry inland, monsoon, temperate, typhoon coast) the tab's years 0–9 were compared with years 10–29. Rain in each quadrum was within 4 points of the time, typhoons within 0.7 a year, and snow days within 0.7. Thunderstorm days were 2.9 against 4.1 a year at worst. `.local/atmosphere/5d/tab`. Season temperatures there are the model's own, not the game's.
 - **Cost:** about 35 ms a site, plus 0.2 s for the first. About 40 MiB is kept while choosing a site and released after each site in play. Frame times are not measured.
-- **Site filters:** describing all 384,184 land tiles would take about 100 minutes on ten threads. Storm, typhoon, fog and day-night filters are hidden while the box is ticked. Wetter summer, drier winter and wind filters remain and still use 1.1's rules.
+- **Site filters:** describing all 384,184 land tiles would take about 100 minutes on ten threads. All site filters are hidden while the box is ticked, because they use 1.1's rules.
 - **Other mods:** storms and typhoons are reported as active. `TryGetStormClimate` returns false.
 - **Checks:** Release build 0 warnings, 0 errors. `site-climate` passed. No game launch. Layout, wording in place, letters and 1.1 with the box off are for 5D-5. Japanese and Chinese wait for 6B.
-- **Open, for the owner:** what to do with the remaining 1.1 site filters.
+- **Decided by the owner, 30 December 2026:** hide the remaining filters too, and return to them after the [wind review in 6C](../../IMPLEMENTATION_PLAN.md#planet-calibration-last).
 
 ### 5D-4 · Clouds on the world map
 
@@ -159,6 +159,18 @@ How it is built:
 - RimWorld's own cloud layer fades out when the surface is selected and uses a fixed picture, so this needs a layer of its own.
 
 **Done when:** an offline comparison with `CloudTypes` at several colonies follows the one sky rule, and the owner approves the look. If the cost is too high, stop and bring the figures to the owner.
+
+#### 5D-4 results, 30 December 2026
+
+- **What is drawn:** [PlanetClouds](../../src/Climate/PlanetClouds.cs) reads wide cloud with the colony's own sky rule (`SiteSky.Wide`) on a 1.25° grid, and adds each typhoon with its eye and spiral arms. [WorldCloudLayer](../../src/Game/WorldCloudLayer.cs) shows it.
+- **Who sees it:** as in the table above. The game's own fixed clouds step aside when the whole real sky is shown. Other mods set the sight through [`CloudSightKm`](../API.md#cloudsightkm).
+- **Cost:** one picture per game hour, worked out in the background and only while the map is open. In the game the first whole planet took 469 and 897 ms in two runs, and a colony circle 40 to 79 ms. Putting a picture on screen took 5 to 16 ms on the main thread, so a frame can be dropped once per game hour. The middle frame was 16.7 ms with clouds on and with them hidden. The slowest was about 34 ms both ways.
+- **One sky rule:** 40 sites in five climates over 180 hours. When a colony has a wide sheet, its own circle shows it 95 to 100% of the time and the ship's picture 90 to 100%. The lowest figures are dry inland sites, with only 21 sheets. Open skies agree 98 to 100%, and typhoon rain 100% in 104 hours. The ship is slightly lower because its cloud edges are bent by up to a degree to hide the straight edges of the wind grid.
+- **Colony weather is unchanged:** splitting the shared rules left 60 sites over two years identical.
+- **Checks:** release build clean, `planet-clouds` passed, `world-clouds.feature` 1/1 windowed (`pickle-2oa1lv9i`).
+- **Fixed after the first look** (`pickle-krsinjj8`): the colony's circle looked like a glass bubble, sheets had straight edges, and cloud covered settlements and storm marks.
+- **Limits:** one planet and one Mac. The gravship view was tested by raising the sight to the whole planet, not by flying one. Several colonies at once and the hourly fade were not watched. At night the clouds are drawn dim blue.
+- **Test setup:** the project folder was renamed, so the `PlanetsmithLocalWeather` link in the game's outer `Mods` folder points nowhere. The game reads `RimWorld.app/Mods`, which was empty, and loaded the Workshop copy instead. Both runs used a temporary `LocalWeather` link there to this checkout's `Mod` folder, removed afterwards.
 
 ### 5D-5 · One combined windowed check (Antigravity)
 

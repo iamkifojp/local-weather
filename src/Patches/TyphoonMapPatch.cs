@@ -8,7 +8,7 @@ using Verse.Profile;
 
 namespace PlanetsmithLocalWeather;
 
-/// <summary>Draws the typhoon forecast after the game's own world layers. Does nothing while typhoons are off.</summary>
+/// <summary>Draws the new weather's clouds and the typhoon forecast after the game's own world layers. Does nothing while typhoons are off.</summary>
 internal static class TyphoonMapPatch
 {
     internal static bool IsActive { get; private set; }
@@ -26,6 +26,8 @@ internal static class TyphoonMapPatch
             if (leave is not { IsStatic: true })
                 throw new MissingMethodException(typeof(MemoryUtility).FullName, nameof(MemoryUtility.ClearAllMapsAndWorld));
             harmony.Patch(leave, prefix: new HarmonyMethod(typeof(TyphoonWorldLayer), nameof(TyphoonWorldLayer.Clear)));
+            harmony.Patch(leave, prefix: new HarmonyMethod(typeof(WorldCloudLayer), nameof(WorldCloudLayer.Clear)));
+            GameCloudPatch.Install(harmony);
             IsActive = true;
         }
         catch (Exception exception)
@@ -37,6 +39,7 @@ internal static class TyphoonMapPatch
     private static void DrawStripes()
     {
         if (!IsActive) return;
+        WorldCloudLayer.Draw();
         try
         {
             TyphoonWorldLayer.Draw();

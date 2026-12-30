@@ -55,14 +55,17 @@ internal static class TileTraits
         new(WeatherTraits.RareTyphoons, WeatherSection.Storms, "LocalWeather_FilterRareTyphoons", "LocalWeather_RareTyphoons"),
     ];
 
-    /// <summary>Everything in the settings that can change an answer. Off hides the filters altogether.</summary>
+    /// <summary>
+    /// Everything in the settings that can change an answer. Off hides the filters altogether, as the new weather does: these are
+    /// 1.1's rules, and working out a whole planet from the new weather takes over an hour.
+    /// </summary>
     internal readonly record struct Rules(bool On, WeatherTuning Tuning, bool Rain, bool Fog, bool Swing, bool Wind,
-        bool Storms, bool Typhoons, bool Live)
+        bool Storms, bool Typhoons)
     {
-        internal static Rules Now => LocalWeatherMod.Settings is { ShowWeatherPreview: true, IsApiOnly: false } s
+        internal static Rules Now => LocalWeatherMod.Settings is { ShowWeatherPreview: true, IsApiOnly: false } s && !SiteForecast.Applies
             ? new(true, s.Tuning, s.RainActive && WeatherOddsPatch.IsActive, s.FogActive && WeatherOddsPatch.IsActive,
                 s.SwingActive && TemperatureSwingPatch.IsActive, WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f,
-                ScheduledWeather.IsActive, ScheduledWeather.IsActive && ScheduledWeather.TyphoonTrial, SiteForecast.Applies)
+                ScheduledWeather.IsActive, ScheduledWeather.IsActive && ScheduledWeather.TyphoonTrial)
             : default;
     }
 
@@ -134,10 +137,9 @@ internal static class TileTraits
         {
             Add(preview.Rain != RainPreviewKind.None, WeatherTraits.WetSummer);
             Add(preview.Rain is RainPreviewKind.ModerateSeasonal or RainPreviewKind.StrongSeasonal, WeatherTraits.DryWinter);
-            Add(!rules.Live && preview.Fog == FogPreviewKind.MoreFrequent, WeatherTraits.CoastalFog);
+            Add(preview.Fog == FogPreviewKind.MoreFrequent, WeatherTraits.CoastalFog);
         }
-        // The new weather has no fog, and its own days, nights and storms. Reading those for a whole planet takes over an hour.
-        if (!rules.Live && data.PrimaryBiome?.constantOutdoorTemperature == null &&
+        if (data.PrimaryBiome?.constantOutdoorTemperature == null &&
             TemperatureSwing.ForTile(tile).Factor is var swing && TemperatureTendency.IsNoticeable(swing))
             traits |= swing > 1f ? WeatherTraits.WideSwing : WeatherTraits.MildSwing;
 
@@ -148,7 +150,7 @@ internal static class TileTraits
             Add(rules.Wind && wind.Belt <= -WindTab.BeltNeutralBand, WeatherTraits.CalmBelt);
         }
 
-        if (rules.Live || !rules.Storms || !TileStormReader.TryRead(tile, out var inputs, out _)) return traits;
+        if (!rules.Storms || !TileStormReader.TryRead(tile, out var inputs, out _)) return traits;
         if (TileStormClimate.TryGet(tile, inputs, out var climate))
         {
             var all = climate.Spring.Active | climate.Summer.Active | climate.Autumn.Active | climate.Winter.Active;

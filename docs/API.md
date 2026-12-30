@@ -208,6 +208,10 @@ public enum WeatherSection
 
 [OptionalForecast.cs](../tests/ConsumerSmoke/OptionalForecast.cs) is a working sample that also runs without Local Weather.
 
+### `CloudSightKm`
+
+How far a colony sees the new weather's clouds on the world map, in kilometres. The default is `230`, `0` hides them, and `2000` or more shows the whole planet. The starting ship and colonists in space always see everything. The value is not saved, so set it again after each load. It has no effect on 1.1 weather.
+
 ## Optional Dependency Binding Example
 
 Do **not** take a hard assembly reference if your mod should also run when Local Weather is absent. Check `ModLister.GetActiveModWithIdentifier`, isolate `LocalWeatherAPI` references inside a `[MethodImpl(MethodImplOptions.NoInlining)]` helper, verify `ApiVersion == 1`, and bind a delegate once at startup (no per-query reflection). This exact pattern is tested in [OptionalClimate.cs](../tests/ConsumerSmoke/OptionalClimate.cs).

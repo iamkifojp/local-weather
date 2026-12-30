@@ -50,21 +50,8 @@ internal sealed class SiteSky
     {
         int count = mm.Length;
         double sinLat = Math.Sin(place.LatitudeDeg * Math.PI / 180), cosLat = Math.Cos(place.LatitudeDeg * Math.PI / 180);
-        // Cloud moves with the wind at its own height, in degrees per hour on the same quick clock as the systems.
-        const double lowScale = AtmosphereWinds.LowerMs * 1.55 * .11, highScale = AtmosphereWinds.UpperMs / 1.36 * .11;
-        double[] lowEast = new double[count], lowNorth = new double[count], highEast = new double[count], highNorth = new double[count];
-        double[] middleEast = new double[count], middleNorth = new double[count];
-        for (int i = 0; i < count; i++)
-        {
-            (lowEast[i], lowNorth[i]) = (air.LowEast[i] * lowScale, air.LowNorth[i] * lowScale);
-            double east = air.HighEast[i] * highScale, north = air.HighNorth[i] * highScale;
-            double slower = Math.Min(1, 3 / Math.Max(Math.Sqrt(east * east + north * north), 1e-9));
-            (highEast[i], highNorth[i]) = (east * slower, north * slower);
-            (middleEast[i], middleNorth[i]) = ((lowEast[i] + highEast[i]) / 2, (lowNorth[i] + highNorth[i]) / 2);
-        }
-        double[] carriedLow = Carried(systems, place, first, lowEast, lowNorth, 3, 2, true);
-        double[] carriedMiddle = Carried(systems, place, first, middleEast, middleNorth, 8, 5, false);
-        double[] carriedHigh = Carried(systems, place, first, highEast, highNorth, 14, 9, false);
+        double[] highEast = new double[count], highNorth = new double[count];
+        var (carriedLow, carriedMiddle, carriedHigh) = Carried(systems, place, air, first, highEast, highNorth);
 
         double[] low = new double[count], middle = new double[count], high = new double[count], dark = new double[count];
         double[] heaped = new double[count], depth = new double[count], mist = new double[count], sun = new double[count];
@@ -90,18 +77,17 @@ internal sealed class SiteSky
                         break;
                     }
             heaped[i] = h;
-            double gate = .35 + .65 * Ramp(moisture[i], .1, .6);
-            double sinking = Unit(air.Passing[i] / 6) * Unit(2 * (1 - ascent));
+            double gate = Gate(moisture[i]), sinking = Sinking(air.Passing[i], ascent);
             double heaps = .50 * Ramp(ascent, .25, 1) + .40 * Ramp(ascent, 1, 2.2);
-            low[i] = Math.Max(Math.Max(layer, (1 - h) * (.95 * Ramp(ascent, .35, 1)) + h * heaps), .6 * (gate * Ramp(carriedLow[i], .03, .40))) * (1 - .5 * sinking);
+            low[i] = Math.Max(Math.Max(layer, (1 - h) * (.95 * Ramp(ascent, .35, 1)) + h * heaps), .6 * (gate * Arrived(carriedLow[i]))) * (1 - .5 * sinking);
             depth[i] = Unit((ascent - .35) / 1.5) * (.55 + .45 * h);
             dark[i] = Ramp(ascent, .6, 1.3);
-            middle[i] = Math.Max(.85 * (gate * Ramp(carriedMiddle[i], .03, .40)), .5 * (1 - h) * Ramp(ascent, .7, 1.3));
+            middle[i] = MiddleOf(gate, carriedMiddle[i], h, ascent);
             // Tall shower tops spread at height and blow away with the upper wind.
             double aloft = Math.Sqrt(highEast[i] * highEast[i] + highNorth[i] * highNorth[i]);
             double top = .6 * h * Ramp(depth[i], .55, .95);
             anvil = i == 0 ? top : Math.Max(top, anvil * Math.Exp(-(aloft / 3 + .15)));
-            high[i] = Math.Max(.9 * (gate * Ramp(carriedHigh[i], .03, .40)), anvil);
+            high[i] = Math.Max(.9 * (gate * Arrived(carriedHigh[i])), anvil);
 
             double local = SolarHour(hour, place.LongitudeDeg);
             double tilt = 23.44 * Math.PI / 180 * Math.Cos(2 * Math.PI * (hour / 24.0 - 20) / 60);
@@ -113,7 +99,7 @@ internal sealed class SiteSky
             // What someone standing outside can notice, from this hour and earlier ones only.
             bool day = sun[i] > .02;
             double open = 1 - low[i];
-            seenHigh[i] = day && !(doubtful(hour) || air.HighMs[i] / 1.36 < 8) ? high[i] * Ramp(open, .15, .45) : 0;
+            seenHigh[i] = day && !(doubtful(hour) || TooSlow(air.HighMs[i])) ? high[i] * Ramp(open, .15, .45) : 0;
             seenMiddle[i] = day ? middle[i] * Ramp(open, .1, .4) : 0;
             cover[i] = 1 - (1 - low[i]) * (1 - .7 * middle[i]);
             sinceWet = mm[i] > 0 ? 0 : sinceWet + 1;
@@ -135,6 +121,37 @@ internal sealed class SiteSky
             Low = low, Middle = middle, High = high, SeenMiddle = seenMiddle, SeenHigh = seenHigh, Cover = cover, Dark = dark,
             Heaped = heaped, Depth = depth, Mist = mist, Sun = sun, Shade = shade, Sign = sign,
         };
+    }
+
+    // Damp air keeps the cloud that is carried into it, and air sinking under a high clears it.
+    private static double Gate(double moisture) => .35 + .65 * Ramp(moisture, .1, .6);
+    private static double Sinking(double passingHpa, double ascent) => Unit(passingHpa / 6) * Unit(2 * (1 - ascent));
+    private static double Arrived(double carried) => Ramp(carried, .03, .40);
+    private static double MiddleOf(double gate, double carried, double heaps, double ascent) =>
+        Math.Max(.85 * (gate * Arrived(carried)), .5 * (1 - heaps) * Ramp(ascent, .7, 1.3));
+    /// <summary>Upper wind too weak to trust where it carries high cloud.</summary>
+    private static bool TooSlow(double highMs) => highMs / 1.36 < 8;
+
+    /// <summary>
+    /// The wide cloud over a place in one hour, for the planet view: what fronts, lows, monsoons and damp air lifted together
+    /// make, by the same rules as above. Leaves out the separate heaps and shower tops of a warm day, too small to see from space.
+    /// </summary>
+    /// <param name="systems">Every system alive from 14 hours before to 9 hours after.</param>
+    internal static (double Low, double Middle, double High, double Dark) Wide(
+        AtmosphereSystems world, List<MovingSystem> systems, in AtmospherePlace place, long hour)
+    {
+        // A front's lift reaches several hours to either side.
+        const int around = 9;
+        SiteAir near = SiteAir.Read(world, systems, place, hour - around, 2 * around + 1);
+        SiteAir air = near.Only(around);
+        var rules = new PlaceRules(world, place, timing: true);
+        RisingAir up = rules.At(hour, air.LowEast[0], air.LowNorth[0], Shield(near.Lift)[around]);
+        double ascent = up.Lift * Math.Sqrt(up.Moisture) / rules.Threshold, h = up.Heat / (up.Heat + up.Other + .05);
+        var (carriedLow, carriedMiddle, carriedHigh) = Carried(systems, place, air, hour, new double[1], new double[1]);
+        double gate = Gate(up.Moisture);
+        double low = Math.Max((1 - h) * (.95 * Ramp(ascent, .35, 1)), .6 * (gate * Arrived(carriedLow[0]))) * (1 - .5 * Sinking(air.Passing[0], ascent));
+        double high = Doubtful(world.Winds, place)(hour) || TooSlow(air.HighMs[0]) ? 0 : .9 * (gate * Arrived(carriedHigh[0]));
+        return (low, MiddleOf(gate, carriedMiddle[0], h, ascent), high, (1 - h) * Ramp(ascent, .6, 1.3));
     }
 
     /// <summary>
@@ -170,6 +187,26 @@ internal sealed class SiteSky
         };
     }
 
+    /// <summary>Low, middle and high cloud made upwind and carried here. Fills in the upper wind that carries the high cloud.</summary>
+    private static (double[] Low, double[] Middle, double[] High) Carried(List<MovingSystem> systems, in AtmospherePlace place, SiteAir air,
+        long first, double[] highEast, double[] highNorth)
+    {
+        // Cloud moves with the wind at its own height, in degrees per hour on the same quick clock as the systems.
+        const double lowScale = AtmosphereWinds.LowerMs * 1.55 * .11, highScale = AtmosphereWinds.UpperMs / 1.36 * .11;
+        int count = highEast.Length;
+        double[] lowEast = new double[count], lowNorth = new double[count], middleEast = new double[count], middleNorth = new double[count];
+        for (int i = 0; i < count; i++)
+        {
+            (lowEast[i], lowNorth[i]) = (air.LowEast[i] * lowScale, air.LowNorth[i] * lowScale);
+            double east = air.HighEast[i] * highScale, north = air.HighNorth[i] * highScale;
+            double slower = Math.Min(1, 3 / Math.Max(Math.Sqrt(east * east + north * north), 1e-9));
+            (highEast[i], highNorth[i]) = (east * slower, north * slower);
+            (middleEast[i], middleNorth[i]) = ((lowEast[i] + highEast[i]) / 2, (lowNorth[i] + highNorth[i]) / 2);
+        }
+        return (Carried(systems, place, first, lowEast, lowNorth, 3, 2, true), Carried(systems, place, first, middleEast, middleNorth, 8, 5, false),
+            Carried(systems, place, first, highEast, highNorth, 14, 9, false));
+    }
+
     /// <summary>Cloud made by lift upwind, carried here and fading with age.</summary>
     private static double[] Carried(List<MovingSystem> systems, in AtmospherePlace place, long first,
         double[] east, double[] north, int longest, double fade, bool useStrength)
@@ -199,7 +236,8 @@ internal sealed class SiteSky
                 continue;
             double front = useStrength ? system.FrontStrength : 1;
             double edge = Math.Cos((system.ColdLength + 2 * MovingSystem.WarmHalfWidth) * Math.PI / 180);
-            for (int k = 0; k < system.Hours.Length; k++)
+            int from = (int)Math.Max(0, first - longest - system.FirstHour), to = (int)Math.Min(system.Hours.Length, first + count - system.FirstHour);
+            for (int k = from; k < to; k++)
             {
                 ref readonly SystemHour hour = ref system.Hours[k];
                 if (!hour.HasFronts)

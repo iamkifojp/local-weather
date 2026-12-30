@@ -43,6 +43,8 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private readonly Material shadow = Ink(new(.18f, .04f, .08f), .80f, 3);
     private readonly Material forecast = Ink(Color.white, .58f, 4);
     private readonly Material marker = Ink(Color.white, 1f, 5);
+    private const int AboveClouds = 32;
+    private const float OverClouds = .027f;
     private (long HalfHour, int Ahead, bool Whole, long Grace, bool Ship, object? Planet, object? Track, object? Summer, object? Winter) drawn;
 
     internal static void Draw()
@@ -120,6 +122,9 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     {
         foreach (object item in base.Regenerate()) yield return item;
         drawn = Key;
+        // The new weather draws clouds above rivers and roads, and the storm signs go above those.
+        int lift = WorldMaterials.DebugTileRenderQueue + (LiveTyphoonMap.Applies ? AboveClouds : 0);
+        (rain.renderQueue, edge.renderQueue, shadow.renderQueue, forecast.renderQueue, marker.renderQueue) = (lift + 1, lift + 2, lift + 3, lift + 4, lift + 5);
         long now = GenTicks.TicksAbs;
         shown.Clear();
         foreach (var (id, until) in VisibleStorms()) shown.Add(id, until);
@@ -327,7 +332,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
             Vector3.Angle(planetLayer.ViewCenter, a + b + c + d) > planetLayer.ViewAngle) return;
         LayerSubMesh mesh = GetSubMesh(ink);
         int first = mesh.verts.Count;
-        float radius = planetLayer.Radius + WorldAltitudeOffsets.MiscTileOverlay;
+        float radius = planetLayer.Radius + (LiveTyphoonMap.Applies ? OverClouds : WorldAltitudeOffsets.MiscTileOverlay);
         mesh.verts.Add(a.normalized * radius);
         mesh.verts.Add(b.normalized * radius);
         mesh.verts.Add(c.normalized * radius);

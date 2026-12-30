@@ -98,6 +98,15 @@ internal sealed class AtmosphereWorld
         return hours;
     }
 
+    /// <summary>The planet's wide cloud in one whole hour, ready to be read anywhere.</summary>
+    internal PlanetClouds Clouds(long hour)
+    {
+        long tick = hour * AtmosphereStorm.Hour;
+        var near = systems.Between(hour - PlanetClouds.Before, hour + PlanetClouds.After)
+            .FindAll(s => s.FirstHour < hour + PlanetClouds.After && s.FirstHour + s.Hours.Length > hour - PlanetClouds.Before);
+        return new(systems, near, Array.FindAll(storms.Through((int)(hour / AtmosphereSystems.YearHours)), s => s.Start <= tick && tick < s.ShownEnd), hour);
+    }
+
     internal AtmosphereStorm[] Storms(int year) => storms.Through(year);
 
     /// <summary>Drops what is only needed while years are being made. Anything asked for again is worked out to the same answer.</summary>

@@ -171,6 +171,16 @@ public static class LocalWeatherAPI
         set => TyphoonWorldLayer.HoursAhead = Math.Clamp(value, 0, TyphoonWorldLayer.MostAhead);
     }
 
+    /// <summary>
+    /// How far a colony sees the new weather's clouds on the world map, in kilometres. 230 is the default, 0 hides them and 2000 or
+    /// more shows the whole planet. The starting ship and colonists in space always see everything. Set again on load.
+    /// </summary>
+    public static float CloudSightKm
+    {
+        get => WorldCloudLayer.SightKm;
+        set => WorldCloudLayer.SightKm = float.IsFinite(value) ? Math.Clamp(value, 0f, WorldCloudLayer.MostSightKm) : WorldCloudLayer.UsualSightKm;
+    }
+
     /// <summary>Samples the current observed weather on an initialized surface map.</summary>
     public static bool TryGetConditions(Map? map, out Conditions conditions)
     {

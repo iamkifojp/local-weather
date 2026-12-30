@@ -246,6 +246,33 @@ internal static class AtmosphereStormSite
     }
 
     /// <summary>
+    /// A living storm's cloud over a place, seen from above: how many degrees the place lies beyond the thick rain cloud, how far
+    /// out it is against that cloud's edge, the high cloud around it, how open the eye is, and the spiral arms from 0 to 1.
+    /// </summary>
+    /// <param name="leastEyeDeg">The smallest eye a picture can show.</param>
+    internal static (double Beyond, double Out, double High, double Eye, double Spiral) CloudAt(AtmosphereStorm storm, long tick, Direction place, double leastEyeDeg = 0)
+    {
+        Direction centre = storm.CentreAt(tick);
+        double d = AtmosphereStorm.Distance(centre, place), lat = place.Latitude;
+        if (d >= NearDeg + AtmosphereStormWinds.CloudDeg)
+            return (d, 9, 0, 0, 0);
+        long index = DivRem(tick - storm.Start, AtmosphereStorm.Step, out long left);
+        StormFix a = storm.Path[index], b = storm.Path[Min(index + 1, storm.Path.Length - 1)];
+        double f = left / (double)AtmosphereStorm.Step, own = AtmosphereStormWinds.OwnSize(storm), luck = AtmosphereStormWinds.Luck(storm);
+        double Mix(double x, double y) => x + f * (y - x);
+        double wind = Mix(a.WindMs, b.WindMs), width = AtmosphereStormWinds.Width(own, Mix(a.SizeDeg, b.SizeDeg), lat);
+        var shape = AtmosphereStormWinds.Shape(wind, width);
+        double edge = Edge(wind, width, lat, Mix(a.Damp, b.Damp), own, luck, NearDeg), beyond = d - edge;
+        var (east, north) = centre.Basis();
+        double angle = Atan2(place.Dot(north), place.Dot(east));
+        // The same eye as a colony sees in TyphoonPassage.
+        bool open = wind >= 33 && Mix(a.Northern, b.Northern) < .55 && Mix(a.Land, b.Land) < .5;
+        return (beyond, d / edge, AtmosphereStormWinds.HighCloudAt(beyond, d, angle, lat),
+            open ? Clamp((.55 - d / Max(shape.Peak, leastEyeDeg / .45)) / .2, 0, 1) : 0,
+            .5 + .5 * Cos(2 * (angle + (lat >= 0 ? 1.5 : -1.5) * Log(Max(d, .1)))));
+    }
+
+    /// <summary>
     /// Where a storm's wind comes from, for a centre that lies this far east and north. It circles anticlockwise in the north and
     /// clockwise in the south, and leans in towards the centre near the ground.
     /// </summary>
