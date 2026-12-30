@@ -56,22 +56,37 @@ internal static class TileTraits
     ];
 
     /// <summary>
-    /// Everything in the settings that can change an answer. Off hides the filters altogether, as the new weather does: these are
-    /// 1.1's rules, and working out a whole planet from the new weather takes over an hour.
+    /// Everything in the settings that can change an answer. In 1.2, reads the fast orbital scan
+    /// (<see cref="OrbitalFilter"/>) once the planet is ready; in 1.1, uses the existing static rules unchanged.
     /// </summary>
     internal readonly record struct Rules(bool On, WeatherTuning Tuning, bool Rain, bool Fog, bool Swing, bool Wind,
-        bool Storms, bool Typhoons)
+        bool Storms, bool Typhoons, bool Live = false, bool Sand = false)
     {
-        internal static Rules Now => LocalWeatherMod.Settings is { ShowWeatherPreview: true, IsApiOnly: false } s && !SiteForecast.Applies
-            ? new(true, s.Tuning, s.RainActive && WeatherOddsPatch.IsActive, s.FogActive && WeatherOddsPatch.IsActive,
-                s.SwingActive && TemperatureSwingPatch.IsActive, WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f,
-                ScheduledWeather.IsActive, ScheduledWeather.IsActive && ScheduledWeather.TyphoonTrial)
-            : default;
+        internal static Rules Now
+        {
+            get
+            {
+                if (LocalWeatherMod.Settings is not { ShowWeatherPreview: true, IsApiOnly: false } s)
+                    return default;
+                if (SiteForecast.Applies)
+                {
+                    bool ready = (LiveAtmosphere.Planet ?? LandingPlanet.Ready()) != null;
+                    return ready
+                        ? new(true, s.Tuning, false, false, false, false, s.RegionalStorms,
+                            s.RegionalStorms && s.Typhoons, Live: true, Sand: KnownWeather.ForStage(StormWeather.Sandstorm) != null)
+                        : default;
+                }
+                return new(true, s.Tuning, s.RainActive && WeatherOddsPatch.IsActive, s.FogActive && WeatherOddsPatch.IsActive,
+                    s.SwingActive && TemperatureSwingPatch.IsActive, WindSpeedPatch.IsActive && TileWindFactor.ActiveStrength > 0f,
+                    ScheduledWeather.IsActive, ScheduledWeather.IsActive && ScheduledWeather.TyphoonTrial);
+            }
+        }
     }
 
-    internal static bool Available => PlanetsmithClimateCache.IsValid && Rules.Now.On;
+    internal static bool Available => Rules.Now is { On: true } r && (r.Live || PlanetsmithClimateCache.IsValid);
 
-    private sealed record Table(System.WeakReference<World> World, System.WeakReference<float[]> Climate, Rules Rules, int[] Tiles);
+    private sealed record Table(System.WeakReference<World> World, System.WeakReference<float[]> Climate,
+        System.WeakReference<AtmosphereWorld>? Planet, Rules Rules, int[] Tiles);
 
     private const int Known = 1 << 30;
     private static Table? table;
@@ -95,16 +110,22 @@ internal static class TileTraits
             PlanetsmithClimateCache.Continentality is not { } climate)
             return WeatherTraits.None;
         Rules rules = Rules.Now;
+        if (!rules.On) return WeatherTraits.None;
+        AtmosphereWorld? planet = rules.Live ? LiveAtmosphere.Planet ?? LandingPlanet.Ready() : null;
+        if (rules.Live && planet == null) return WeatherTraits.None;
         if (table is not { } kept || kept.Rules != rules || kept.Tiles.Length != surface.TilesCount ||
             !kept.World.TryGetTarget(out var before) || !ReferenceEquals(before, world) ||
-            !kept.Climate.TryGetTarget(out var old) || !ReferenceEquals(old, climate))
-            table = kept = new(new(world), new(climate), rules, new int[surface.TilesCount]);
+            !kept.Climate.TryGetTarget(out var old) || !ReferenceEquals(old, climate) ||
+            (rules.Live && (kept.Planet == null || !kept.Planet.TryGetTarget(out var oldPlanet) || !ReferenceEquals(oldPlanet, planet))))
+            table = kept = new(new(world), new(climate), planet != null ? new(planet) : null, rules, new int[surface.TilesCount]);
 
         int value = kept.Tiles[tile.tileId];
         if (value == 0)
         {
-            if (!rules.On || !TileClimateReader.TryGetTileClimate(tile, out _)) return WeatherTraits.None;
-            value = kept.Tiles[tile.tileId] = (int)Work(tile, surface.Tiles[tile.tileId], rules) | Known;
+            if (!TileClimateReader.TryGetTileClimate(tile, out _)) return WeatherTraits.None;
+            value = kept.Tiles[tile.tileId] = (int)(rules.Live
+                ? WorkLive(tile, surface.Tiles[tile.tileId], planet!, rules)
+                : Work(tile, surface.Tiles[tile.tileId], rules)) | Known;
         }
         var traits = (WeatherTraits)(value & ~Known);
         // Another mod can keep parts of the forecast from the player. A filter must not give them away.
@@ -122,6 +143,33 @@ internal static class TileTraits
             foreach (var option in Options)
                 if (option.Section == section) traits &= ~option.Trait;
         }
+    }
+
+    private static WeatherTraits WorkLive(PlanetTile tile, Tile data, AtmosphereWorld planet, in Rules rules)
+    {
+        if (data.WaterCovered || !PlanetsmithWorldTiles.TryPlace(tile, out var place))
+            return WeatherTraits.None;
+        OrbitalTraits found = planet.Orbital().Evaluate(place.LongitudeDeg, place.LatitudeDeg,
+            place.WinterC, place.SummerC, place.AnnualRainMm, place.Dampness, place.Inland, place.Monsoon,
+            (int)data.hilliness, rules.Sand, rules.Typhoons, rules.Storms);
+        WeatherTraits traits = WeatherTraits.None;
+        void Add(OrbitalTraits src, WeatherTraits dst)
+        {
+            if ((found & src) != 0) traits |= dst;
+        }
+        Add(OrbitalTraits.WetSummer, WeatherTraits.WetSummer);
+        Add(OrbitalTraits.DryWinter, WeatherTraits.DryWinter);
+        Add(OrbitalTraits.SeaWind, WeatherTraits.SeaWind);
+        Add(OrbitalTraits.Windy, WeatherTraits.WindyBelt);
+        Add(OrbitalTraits.Calm, WeatherTraits.CalmBelt);
+        Add(OrbitalTraits.Monsoon, WeatherTraits.Monsoon);
+        Add(OrbitalTraits.Snow, WeatherTraits.SnowShowers);
+        Add(OrbitalTraits.HeavySnow, WeatherTraits.HeavySnow);
+        Add(OrbitalTraits.Blizzard, WeatherTraits.Blizzard);
+        Add(OrbitalTraits.Dust, WeatherTraits.Dust);
+        Add(OrbitalTraits.Typhoons, WeatherTraits.Typhoons);
+        Add(OrbitalTraits.RareTyphoons, WeatherTraits.RareTyphoons);
+        return traits;
     }
 
     private static WeatherTraits Work(PlanetTile tile, Tile data, in Rules rules)

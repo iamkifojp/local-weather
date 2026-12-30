@@ -34,6 +34,11 @@ if (args is ["live-tornado"])
     return 0;
 }
 
+if (args is ["orbital-filter"])
+{
+    OrbitalFilterChecks.Check();
+    return 0;
+}
 if (args is ["planet-check"])
 {
     PlanetCheckChecks.Check();

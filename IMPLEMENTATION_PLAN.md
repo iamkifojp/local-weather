@@ -3239,3 +3239,10 @@ For the final version. The trial build stays as it is for T3.
 - **Keep fixed:** 6C-3 winds, storm rules, checker ranges and the 120 cap. Ask the owner before final gameplay numbers.
 - **Status only, do not reopen:** map edges on an eased planet (deferred by the owner), small easing misses in the most extreme test worlds, Darwin's windy dry season, land model review (later release), page text in English until 6B-2. Not watched in the game: a passing typhoon with the new fade.
 - Nothing blocks 6C-6. Local main, unpushed.
+
+**6C-6 complete / 31 December 2026 / Antigravity**
+
+- Fixed 6C-5 review bugs #1 and #2 in `c2c26c6` (`PlanetPage` `Find.World == null` guard, `LiveAtmosphere.Stop()` clearing `Trouble`, `Last loading` timing shown only in play). Finding #3 (`FeltAt` unconditional) left as-is.
+- [6C-6 measurements and decisions](docs/atmosphere/6c6-final-values.md): kept Balanced/Realistic turbines, `HeavySnowMm = 3.0`, `LiveSupercellChance = 0.7`; raised `StormLooks.WhiteoutMs` from `6.0` to **`8.0 m/s`** (re-check after winter cyclones); added fast orbital-scan 1.2 site filters ([OrbitalFilter.cs](src/Climate/OrbitalFilter.cs) + [TileTraits.cs](src/Filters/TileTraits.cs), `51.3 ms` build + `1.15 µs/tile` → `493 ms` full planet single-threaded; 100% on `SeaWind`/`Monsoon`, 98.5% `Snow`, 99.5% `Typhoons`, 95% `RareTyphoons`, 93% `Calm`/`Dust`, 90% `HeavySnow`, 89.5% `Windy`).
+- Verified (offline, no game launch, no full suite): Release builds of `LocalWeather`, `LocalWeather.Steps`, `Climate.Tests`, and `Measure` (`0` warnings/errors); targeted `Climate.Tests` (`orbital-filter`, `sky-readout`, `site-climate`, `planet-check`, `turbine`, `live-tornado`) all passed.
+- Carry into 6D: live **Rim Embark** / **Landing Tile Filter** verification on 1.2. Next: **winter cyclones** (owner noted next after 6C-6) or **6B-2** (Claude Code). Local `main`, unpushed.

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [6C-6 final values and orbital site filters](docs/atmosphere/6c6-final-values.md). Kept Balanced and Realistic turbine modes, `HeavySnowMm = 3.0 mm/h`, and `LiveSupercellChance = 0.7`. Raised blizzard wind threshold (`WhiteoutMs`) from `6.0` to `8.0 m/s` (to be re-checked after winter cyclones). Added fast orbital-scan 1.2 site filters (`OrbitalFilter`, ~`0.5 s` for a full planet) wired into Rim Embark / Landing Tile Filter. Fixed two `Your planet` page/report bugs (`c2c26c6`). Release builds and targeted `Climate.Tests` passed; no game launch.
+
 - 31 December 2026 · [6C-5 winds in the game](docs/atmosphere/6c5-checker.md#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026). June–November winds in the southern tropics are slightly calmer, and faint typhoon winds fade between 250 and 1,000 km. Both match the scored trials, with tracks, rain and gales unchanged. Some weak typhoons are now noticed later. The settings page says why typhoons cannot cross the equator. Four targeted checks and one windowed run passed.
 
 - 31 December 2026 · [6C-5 planet check](docs/atmosphere/6c5-checker.md#the-check-in-the-game--31-december-2026) now runs in the game. Ordinary planets keep their weather exactly. Very hot planets get believable typhoons and very cold ones keep their rain and snow. A new Your planet page in the settings shows everyday wind, lows and typhoons beside Earth’s, says what was adjusted, and copies a report for support. Fixed an error on a test planet without tropical sea. All 50 offline cases match, one console check and one windowed scenario passed.

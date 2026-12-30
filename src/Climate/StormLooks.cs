@@ -24,7 +24,7 @@ internal readonly record struct StormLook(StormType Type, StormWeather Weather, 
 /// </summary>
 internal static class StormLooks
 {
-    internal const float WhiteoutMs = 6f, SquallMs = 5f, DustC = 10f, DryLightningC = 15f, MonsoonPlace = .5f, MonsoonMm = 4f;
+    internal const float WhiteoutMs = 8f, SquallMs = 5f, DustC = 10f, DryLightningC = 15f, MonsoonPlace = .5f, MonsoonMm = 4f;
     // Below this the ground is too dry to hold its dust, and showers can dry up before they land.
     internal const float DryPlace = .65f;
 

@@ -15,6 +15,7 @@ internal sealed class AtmosphereWorld
 
     private readonly AtmosphereSystems systems;
     private readonly AtmosphereStorms storms;
+    private OrbitalFilter? orbital;
 
     internal int Seed { get; }
 
@@ -124,6 +125,9 @@ internal sealed class AtmosphereWorld
     }
 
     internal AtmosphereStorm[] Storms(int year) => storms.Through(year);
+
+    /// <summary>Fast orbital-scan filter lookup built once per planet from the wind grid and 20-year typhoon tracks.</summary>
+    internal OrbitalFilter Orbital() => orbital ??= new(systems.Winds, storms.Through(AtmosphereStormSite.ExpectedYears - 1));
 
     /// <summary>Drops what is only needed while years are being made. Anything asked for again is worked out to the same answer.</summary>
     internal void Rest()

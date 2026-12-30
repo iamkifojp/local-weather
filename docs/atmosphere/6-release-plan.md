@@ -39,7 +39,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [6C-3 complete](6c3-recalibration.md) | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
 | [6C-4 complete](6c4b-births.md) | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
 | [6C-5 complete](6c5-checker.md) | Codex, Claude Code | Value checker: Real Earth, then default Planetsmith | Closed by the owner. Default Planetsmith worlds pass. Real Earth was tested offline only and moves to the standalone release |
-| 6C-6 | Antigravity (owner's choice) | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
+| [6C-6 complete](6c6-final-values.md) | Antigravity (owner's choice) | Final turbine, snow and tornado values, site filters | Owner approved final values (`WhiteoutMs = 8.0`) and fast orbital-scan 1.2 site filters (`493 ms` full planet) |
 | 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
 | 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
@@ -262,7 +262,7 @@ One set of settings may not suit both. If so, stop and show the owner the trade-
 
 ### 6C-6 · Final values and site filters
 
-Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site filters need a cheaper method, since ten years for every land tile takes about 100 minutes. Compare a sample with the Weather tab.
+**31 December 2026 · Complete.** [Measurements, decisions, and verification](6c6-final-values.md). Owner kept Balanced/Realistic turbines, `HeavySnowMm = 3.0 mm/h`, and `LiveSupercellChance = 0.7`, raised `StormLooks.WhiteoutMs` from `6.0` to **`8.0 m/s`** (re-check both after winter cyclones), and adopted the fast orbital-scan 1.2 site filter (`OrbitalFilter`, `51.3 ms` build + `1.15 µs/tile` → `493 ms` single-threaded for `384,184` land tiles). Live **Rim Embark** / **Landing Tile Filter** testing carries into 6D.
 
 **Starting points, 31 December 2026.** The [6C-4 gameplay figures](6c4-baseline.md#5-downstream-gameplay-effects-report-only--final-values-wait-for-6c-6) came before three changes to the winds, so measure again before choosing numbers: gentler northward wind at 0–20°S in June–November, faint typhoon wind fading from 250 to 1,000 km, and rain timing on very cold planets. Places in the mountains’ shelter are very calm (80% of low sites beside mountains on `11-dev`), which matters for turbines.
 
