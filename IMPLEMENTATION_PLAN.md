@@ -3188,3 +3188,9 @@ For the final version. The trial build stays as it is for T3.
 
 - Owner approved the three tropical sea ranges, typhoon steering, birth and strength reading the eased sea, and average yearly storms easing from 90 toward 105 with 120 as a backstop. Land height, land temperature and rain rows are not approved.
 - Next: build the easing offline first. Confirm that Earth and both default worlds are unchanged, that easing only the typhoon inputs works on extreme worlds, and that maps show no edges. Then settle the placeholder rows, the runtime checker and the player note. Documentation only, no tests. Local main, unpushed.
+
+**6C-5 / easing built and tested offline / 31 December 2026 / Claude Code**
+
+- [Method, marks and results](docs/atmosphere/6c5-checker.md#offline-easing--31-december-2026). ERA5, Real Earth and both default worlds identical over 80 years. 42 extreme cases had no crossings, no year over 120 and counts within 1.7% of target. One correction round, disclosed.
+- Small misses: the peak guard lowers 2 storms on each of three ocean-heavy variants, and births shift by up to 2.6 points in a ten-day block on two of 42 cases.
+- For runtime: check supplied values before any Earth-only ocean correction, keep passing lows on the planet’s own winds, and add a fallback for planets with little tropical ocean. Still open: placeholder rows, site weather on eased worlds, loading time, saves and the player note. No full suite or game launch. Local main, unpushed.

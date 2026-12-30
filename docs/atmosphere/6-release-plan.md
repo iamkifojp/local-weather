@@ -252,6 +252,8 @@ One set of settings may not suit both. If so, stop and show the owner the trade-
 
 **31 December 2026 · [Checker ranges](6c5-checker.md#draft-checker-ranges--31-december-2026), main rows approved by the owner.** Earth and both default Planetsmith worlds stay untouched. The main edges are a tropical sea above 30 °C, a very flat tropical sea and seasons beyond 1.5 times normal. Warm, ocean-heavy worlds can still pass 120 storms a year, so the average count eases from 90 toward 105. Typhoon birth and strength read the eased sea too. Land height, land temperature and rain rows remain placeholders.
 
+**31 December 2026 · [Offline easing](6c5-checker.md#offline-easing--31-december-2026).** Normal worlds are identical and extreme ones become safe with typhoon inputs alone. The Earth-only ocean correction must come after the checker, because it flattens the tropics past the approved range.
+
 ### 6C-6 · Final values and site filters
 
 Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site filters need a cheaper method, since ten years for every land tile takes about 100 minutes. Compare a sample with the Weather tab.

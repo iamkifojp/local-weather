@@ -48,19 +48,53 @@ def sites(name, world, cold, warm, rain, ids):
             print(i, rain[i], v["aridity_moisture"], v["continentality"], v["monsoon_strength"], sep=",", file=file)
 
 
-def main():
-    DEST.mkdir(exist_ok=True, parents=True)
-    prepare_split_world()
-    # Only the offline project compiles this variant. Fail if the hook moves.
+def storm_variant():
+    # Only the offline project compiles this variant. Fail if a hook moves.
     source = Path("src/Climate/AtmosphereStorms.cs").read_text()
+    guard = """double wind = s.Wind * Clamp((Longest - h) / 24d, 0, 1)"""
+    move = """(lon, lat, oldEast, oldNorth) = AtmosphereStorm.Move(lon, lat, east, north, 6 * AtmosphereStorm.Pace);"""
     for before, after in [
-        ("private readonly AtmosphereStormSea sea;", "internal AtmosphereStormSea? Steering;\n    private readonly AtmosphereStormSea sea;"),
+        ("private readonly AtmosphereStormSea sea;", """internal AtmosphereStormSea? Steering;
+    // The checker's guards on results, and how often each acted.
+    internal bool Guard;
+    internal int Turned, Eased, Refused;
+    private readonly AtmosphereStormSea sea;"""),
         ("= Steer(lat, flow,", "= Steer(lat, Steering?.Flow(spot, tick) ?? flow,"),
+        ("AtmosphereTiles tiles, int seed, WindRules? rules = null)", "AtmosphereTiles tiles, int seed, WindRules? rules = null, AtmosphereWinds? ordinary = null)"),
+        ("systems = new(winds, seed, this.rules);", "systems = new(ordinary ?? winds, seed, this.rules);"),
+        (guard, guard.replace("double wind = ", "double wind = Peak(") + ")"),
+        (move, move + """
+            if (Guard && lat * path[0].Latitude < 0)
+            {
+                for (int n = 1; n <= Min(4, path.Count); n++)
+                    path[^n] = path[^n] with { WindMs = path[^n].WindMs * (n - 1) / 4 };
+                Turned++;
+                break;
+            }"""),
+        ("        return [.. path];\n    }\n", """        if (Guard && path.Exists(f => f.WindMs > 98)) Eased++;
+        return [.. path];
+    }
+
+    private double Peak(double wind) => Guard && wind > 98 ? 98 + (wind - 98) / (1 + (wind - 98) / 2) : wind;
+"""),
+        ("        var storm = new AtmosphereStorm { Id", """        long yearTicks = YearDays * (long)Day;
+        if (Guard && tick >= 0 && all.FindAll(s => s.Start >= 0 && s.Start / yearTicks == tick / yearTicks).Count >= 120)
+        {
+            Refused++;
+            return;
+        }
+        var storm = new AtmosphereStorm { Id"""),
     ]:
         if source.count(before) != 1:
             raise ValueError(before)
         source = source.replace(before, after)
     (DEST / "TrialStorms.cs").write_text(source)
+
+
+def main():
+    DEST.mkdir(exist_ok=True, parents=True)
+    prepare_split_world()
+    storm_variant()
 
     world, _, data = read_real_earth()
     era = load_earth_era5()

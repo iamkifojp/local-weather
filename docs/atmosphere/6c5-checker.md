@@ -774,3 +774,79 @@ The runs changed the whole planet at once, winds included. They show where troub
 "$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
 for part in sweep edges limits box eased; do "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" stress $part; done
 ```
+
+## Offline easing · 31 December 2026
+
+### Registered before the run
+
+**Two measurements came first.** They shaped the design.
+
+- The calibrated Earth input, `Ocean("shelf-partial", 27)`, has a fall of 1.26 °C. That is outside the approved edge of 2.5 and past its limit of 1.5. ERA5 (2.51) and Real Earth (2.54) are inside. The checker therefore reads a world’s supplied values, and the Earth-only ocean correction must come after it. The calibrated Earth had no crossings in 80 years, so 2.5 is a cautious edge and not the point where storms fail.
+- Birth chances alone predict the yearly count poorly. Over 240 saved cases a power fit had errors up to 28%, because the share of tries that become storms runs from about 0.31 to 0.45 between worlds. Count easing therefore measures years 0–19, which the game already works out on load.
+
+**Method.**
+
+1. Measure the sea within 25° for mean, fall and seasonal range. Ease each beyond its edge with x / (1 + x / w), using the approved rows.
+2. If nothing is outside, pass the same input through without copying it. Otherwise change the season, then the fall, then the mean on a private copy, with the same shapes as the stress runs.
+3. Build typhoon winds, sea, births and tracks from the copy. Passing lows near typhoons still come from the planet’s own winds, so that they match the weather a colony sees.
+4. Average storms over years 0–19. Above 90, ease toward 105 and scale every birth chance by the same factor.
+5. Guards. A storm about to cross the equator fades over its last day and ends there. Peaks above 96 m/s ease toward 100. No year takes more than 120 births.
+
+**Worlds.** Untouched set: ERA5, Real Earth, both default Planetsmith worlds and their 30% and 40% land variants. Extreme set, on the six Planetsmith inputs: seas 7, 14 and 20 °C warmer, season range 3 and 4 times, no fall, and 14 °C warmer with 3 times the season and no fall. Eighty years each.
+
+**Pass marks.**
+
+- **Untouched.** Same input object, factor 1, and tracks identical to a run without the checker, over 80 years with guards on. Those with saved tracks must match the files.
+- **Arithmetic.** Each eased world’s measured mean, fall and range match the formula within 0.01 °C.
+- **Safe.** No nonfinite values or crossings, travel below 30 m/s, peaks at or below 100 m/s, no year over 120. Report how often each guard acted. If guards act on more than 1 storm in 1,000, the easing is not doing its job.
+- **Count.** The 80-year average is within 5% of its target.
+- **Order.** Hotter inputs keep hotter seas and higher count targets. Realised averages are reported only, because the targets are closer together than sampling noise.
+- **Evenness.** No ten-day block’s share of births moves by more than 2 percentage points when births are thinned.
+- **No edges.** Between neighbouring 2.5° cells the adjustment to the annual sea temperature changes by less than 1 °C. The zonal mean sea never becomes warmer toward the pole where it was not before.
+- **Cost.** Report the extra loading time. The owner accepts up to 15 s in all.
+
+### First run and one correction
+
+The [first run](6c5/easing/results-first.csv) failed two marks.
+
+- **Count.** Scaling chances by target over measured was too weak. Fewer storms cool less sea and get in each other’s way less, so the count falls more slowly than the chances. The worst world came back to 120 a year and the backstop refused 2,850 births, shifting one ten-day block by 11 points. The factor is now tried once and corrected from the count it gives, still using years 0–19.
+- **Untouched.** The peak guard began at 96 m/s and changed a few storms on all four land variants. It now begins at 98, still easing toward 100.
+
+These are changes made after seeing results. The final run below uses both.
+
+### Results
+
+[All 50 cases](6c5/easing/results.csv). Two marks are missed in small ways and the rest pass.
+
+| Mark | Result |
+|---|---|
+| Untouched | **Pass for ERA5, Real Earth, both default worlds and `parity-beta-earth30`.** Every storm identical over 80 years. **Miss for three land variants.** Their inputs and counts are untouched, but the peak guard lowered 2 storms on each. Two of them exceeded 100 m/s, so this mark and the peak mark could not both pass |
+| Arithmetic | Pass. Largest error below 0.0001 °C |
+| Safe | Pass. No crossings, fastest travel 23.9 m/s, highest peak 99.1 m/s, no year over 120 |
+| Count | Pass. Within 1.7% of target on all thinned worlds |
+| Order | Pass. Seas 7, 14 and 20 °C warmer keep rising in eased warmth and in target count on every world. The realised averages sit within 1 storm of each other, too close to tell apart |
+| Evenness | **Miss on 2 of 42.** The most extreme mix on the two `11-dev` variants shifts a ten-day block by 2.3 and 2.6 points against a limit of 2 |
+| No edges | Pass. Largest step between neighbouring sea cells 0.94 °C, close to the limit of 1. No new poleward warming |
+| Cost | Rough only. 4–7 s for thinned worlds and 2–4 s for others, including the usual storms, with eight worlds running at once |
+
+**Easing the typhoon inputs alone is enough.** Without it, 17 of the 42 extreme cases had at least one crossing, up to 56 in 80 years. With it, only two storms in all those runs needed the equator guard. The backstop refused two births.
+
+| World, 80 years | Before: storms a year | After | Busiest year after |
+|---|---:|---:|---:|
+| `11-dev`, 7 °C warmer | 96 | 86 | 101 |
+| `parity-beta`, 7 °C warmer | 80 | 71 | 85 |
+| `11-dev` 40% land, 7 °C warmer | 153 | 100 | 117 |
+| `11-dev` 30% land, everything extreme | 223 | 103 | 120 |
+
+**Map.** [One extreme world before and after](6c5/easing/extreme-world.png): sea on top, typhoon tracks in the middle, the change at the bottom left. The change is smooth bands of latitude with no jump at coasts. The same seas stay stormy and quiet ones stay quiet.
+
+### Limits and reproduction
+
+The placeholder rows are not included. Passing lows around typhoons use the planet’s own winds, but typhoon steering uses the eased ones, so on an eased world a typhoon’s path can differ a little from the wind shown on the map. Site weather on eased worlds, warnings, forecasts, saves and real loading time were not tested. The easing measures the sea pattern from ocean tiles only. A planet with little or no tropical ocean needs a fallback, not yet written. No runtime change, game launch or full suite.
+
+```sh
+"$py" -B -c "from tools.atmosphere.check_6c5.weather.prepare import storm_variant as f; f()"
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" easing
+"$py" -B -m tools.atmosphere.check_6c5.weather.easing_map
+```

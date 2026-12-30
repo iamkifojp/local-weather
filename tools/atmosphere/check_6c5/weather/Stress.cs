@@ -46,6 +46,28 @@ internal static class Stress
         Sweep(wide.SelectMany(w => edges.Select((_, c) => (w.Name, w.World, "corner", (double)c, edges))).ToArray(), 80, $"{output}/planets/scores/{part}80.csv");
     }
 
+    /// <summary>Tries a year from the birth chances alone, beside the counts already saved for each 80-year case.</summary>
+    internal static void Predict(string output, Func<string, (AtmosphereTiles Own, AtmosphereTiles Season, int Seed)> load)
+    {
+        var worlds = new[] { "11-dev", "parity-beta", "11-dev-earth30", "11-dev-earth40", "parity-beta-earth30", "parity-beta-earth40" }.ToDictionary(n => n, n => load(n).Own);
+        var cases = new[] { "edges80", "limits80", "box80", "eased80" }.SelectMany(f => File.ReadLines($"{output}/planets/scores/{f}.csv").Skip(1)).Select(l => l.Split(',')).ToArray();
+        var lines = new string[cases.Length];
+        Parallel.For(0, cases.Length, new ParallelOptions { MaxDegreeOfParallelism = 5 }, n =>
+        {
+            var a = cases[n];
+            var t = Change(worlds[a[0]], "corner", 0, [(double.Parse(a[3]), double.Parse(a[4]), double.Parse(a[5]))]);
+            lines[n] = $"{string.Join(",", a[..1].Concat(a[3..7]))},{Tries(t)}";
+        });
+        File.WriteAllLines($"{output}/planets/scores/predict.csv", lines.Prepend("world,tropical_c,drop_c,season_c,births_yr,tries"));
+    }
+
+    internal static double Tries(AtmosphereTiles t)
+    {
+        var grid = Build(t);
+        var births = new AtmosphereStormBirths(t, grid, new AtmosphereStormSea(new AtmosphereWinds(grid)), WindRules.Current.StormLate, WindRules.Current.StormRise);
+        return births.Plain.Sum(p => Math.Min(.95, WindRules.Current.StormRate * p));
+    }
+
     private static void Sweep((string Name, (AtmosphereTiles Own, AtmosphereTiles Season, int Seed) World, string Kind, double Value, (double, double, double)[] Points)[] jobs, int Years, string path)
     {
         var lines = new string[jobs.Length];
@@ -93,7 +115,7 @@ internal static class Stress
     }
 
     /// <summary>Mean, fall from 0 to 20° and seasonal range of the ocean within 25°, as in inputs.py.</summary>
-    private static (double Mean, double Drop, double Span) Pattern(AtmosphereTiles t)
+    internal static (double Mean, double Drop, double Span) Pattern(AtmosphereTiles t)
     {
         double n = 0, x = 0, y = 0, xx = 0, xy = 0, s = 0;
         for (int i = 0; i < t.LatitudeDeg.Length; i++)
@@ -105,7 +127,7 @@ internal static class Stress
         return (y / n, -(xy - x * y / n) / (xx - x * x / n), s / n);
     }
 
-    private static AtmosphereTiles Change(AtmosphereTiles t, string kind, double value, (double, double, double)[] points)
+    internal static AtmosphereTiles Change(AtmosphereTiles t, string kind, double value, (double, double, double)[] points)
     {
         if (kind == "none") return t;
         if (kind == "corner")
