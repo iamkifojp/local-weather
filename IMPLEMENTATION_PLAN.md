@@ -3197,5 +3197,6 @@ For the final version. The trial build stays as it is for T3.
 
 **6C-5 / last checker ranges drafted, owner decision pending / 31 December 2026 / Claude Code**
 
-- [Draft and evidence](docs/atmosphere/6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026). No range for rain or land temperature. Height left alone to 8,000 m and at most 10,000. New: below an 18 °C tropical sea, only rain timing reads a milder planet. This touches everyday rain, so it needs the owner’s approval.
+- [Draft and evidence](docs/atmosphere/6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026). No range for land height, land temperature or rain. New: below an 18 °C tropical sea, only rain timing reads a milder planet. This touches everyday rain, so it needs the owner’s approval.
+- For the next release: land much hotter or colder than its own sea strengthens winds and can starve sites of rain. No Planetsmith setting tested does this, but other planet mods might.
 - After approval, 6C-5 moves to the runtime checker, a fallback for planets with little tropical ocean and the player note. Offline Release checker clean, no full suite or game launch. Local main, unpushed.

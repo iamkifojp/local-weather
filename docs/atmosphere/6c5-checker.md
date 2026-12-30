@@ -719,7 +719,7 @@ An excess of x beyond an edge becomes x / (1 + x / w), so the change starts gent
 | Land winter and summer temperature | −80 to 50 °C | −90 to 60 °C | Impossible air temperatures. Placeholder, not stressed | Saved worlds span −77 to 48 °C |
 | Yearly rain on land | up to 6,000 mm | 8,000 mm | Placeholder, not stressed | `11-dev` reaches 5,222 mm |
 
-**No edge at the cold end.** Colder seas, a steeper fall and weaker seasons only make storms fewer or shorter-lived, apart from the crossings below. At 8 °C below default there are about 5 storms a year, and at 12 °C below there are none. That is the planet’s own character. Land share has no edge either, but it strongly affects the storm count, which is handled below.
+**No edge at the cold end for typhoons.** Rain timing on cold planets is [handled separately](#land-height-land-temperature-and-rain--31-december-2026). Colder seas, a steeper fall and weaker seasons only make storms fewer or shorter-lived, apart from the crossings below. At 8 °C below default there are about 5 storms a year, and at 12 °C below there are none. That is the planet’s own character. Land share has no edge either, but it strongly affects the storm count, which is handled below.
 
 **Limits on results.** Inputs alone cannot prevent these, so the runtime also needs three guards. The plan already asks for limits on speeds and the equator.
 
@@ -858,16 +858,16 @@ The placeholder rows are not included. Passing lows around typhoons use the plan
 
 | Value | Placeholder | New draft | Why |
 |---|---|---|---|
-| Land height | 6,500 m, at most 8,000 | Left alone to 8,000 m, at most 10,000 | No trouble up to 1.5 times `11-dev`’s heights, which puts its tallest tile near 8,900 m. At 2 and 3 times, mountain winds climb |
-| Yearly rain on land | 6,000 mm, at most 8,000 | **No range** | Nothing broke at up to 24,190 mm. The rain rules already stop at 100 mm an hour. The placeholder would have changed Real Earth, whose wettest tile has 7,863 mm |
-| Land temperature | −80 to 50 °C, at most −90 to 60 | **No range** | Heat broke nothing. Easing the temperature used for rain or snow could make snow fall on a day the game shows as warm |
+| Land height | 6,500 m, at most 8,000 | **No range** | Colony winds were unchanged at double height, near 11,900 m for the tallest tile. A tested range of 8,000 to 10,000 m helped little |
+| Yearly rain on land | 6,000 mm, at most 8,000 | **No range** | Totals held up to 24,190 mm, with more downpours. The rain rules already stop at 100 mm an hour. The placeholder would have changed Real Earth, whose wettest tile has 7,863 mm |
+| Land temperature | −80 to 50 °C, at most −90 to 60 | **No range** | Warmer planets and Planetsmith’s full mountain-cooling slider caused no trouble. Easing the temperature used for rain or snow could make snow fall on a day the game shows as warm |
 | **New: rain timing on cold planets** | – | When the mean sea within 25° is below 18 °C, only the timing of rain reads a milder planet, never milder than 18 and approaching 16 °C for the coldest | Without it, some colonies get no rain or snow at all |
 
-ERA5 Earth (26.7), Real Earth (23.8) and all saved Planetsmith worlds (26.1–30.8) are above 18 °C, and their tallest tile is 6,155 m. None of them changes.
+ERA5 Earth (26.7), Real Earth (23.8) and all saved Planetsmith worlds (26.1–30.8) are above 18 °C. None of them changes.
 
 ### What the runs did
 
-Four years of hourly weather with typhoons at 200 `11-dev` colony sites, spread over the planet. Separate runs changed [land alone](6c5/easing/sites-land.csv) and the [whole planet](6c5/easing/sites-planet.csv), then [tried the draft](6c5/easing/sites-eased.csv). No pass marks were registered, because the aim was to find where things break. The timing rule and the 8,000 m edge were chosen after seeing the results.
+Four years of hourly weather with typhoons at 200 `11-dev` colony sites, spread over the planet. Separate runs changed [land alone](6c5/easing/sites-land.csv) and the [whole planet](6c5/easing/sites-planet.csv), then [tried the draft](6c5/easing/sites-eased.csv) and [mountain cooling](6c5/easing/sites-cooling.csv). No pass marks were registered, because the aim was to find where things break. The timing rule was chosen after seeing the results.
 
 **Cold planets lose their rain.** Away from the poles the model times rain mostly by daytime heat, since few fronts reach there. When that heat is gone, dry inland places have almost no wet hours and wet places pour out the year in a few.
 
@@ -885,14 +885,16 @@ One dry site or two still get well under half. Snow and rain are decided by the 
 
 **Heat.** Planets 10 to 30 °C warmer kept their rain at every site, with no errors.
 
-**Height.** With mountains cooled as Planetsmith does, the strongest regional surface wind was 15.5 m/s as saved, 14.4 at 1.5 times, 20.1 at double and 29.6 at triple height. The draft brings the last two to 19.3 and 23.6. Colony winds barely changed, because hills shelter them. RimWorld and Planetsmith do not normally make such mountains, so this is a margin for other mods. It eases each tall tile alone and leaves lower ground as it is.
+**Land against sea.** What does cause trouble is land much hotter or colder than its own sea. The strongest regional wind, 15.5 m/s as saved, reached 19.3 with land 10 °C colder, 23.4 at 20 and 32.4 at 40, where a colony saw 40.7 m/s without a typhoon. Land 20 and 40 °C hotter gave 19.8 and 28.0. Land 20 °C colder also left 14 sites short of rain, and the new timing rule would not catch that, because it looks at the sea. No Planetsmith setting tested makes such a planet. Its mountain-cooling slider, from none to double, gave 14.6 to 16.7 m/s and no short sites. Other planet mods might, so check land against sea when their ranges are set for the next release.
 
-**Rain.** At 1.75 times, 1 of 200 sites passed 60 mm in an hour. At 3.5 times, 86 did. Planetsmith’s highest rainfall setting with its slider at the top gives 3.5 times. Such planets have violent downpours, but keep at least 91% of their yearly total and have no more wet hours than before. That is the planet the player chose.
+**Height.** With mountains cooled as Planetsmith does, the strongest regional surface wind was 15.5 m/s as saved, 14.4 at 1.5 times, 20.1 at double and 29.6 at triple height. A range of 8,000 to 10,000 m brought the last two only to 19.3 and 23.6. Average colony wind was the same at double height and 5% higher at triple. Such a range would also ease each tall tile alone, against the rule to ease broad patterns, and would change everyday winds. It is not worth adding.
+
+**Rain.** At 1.75 times, 1 of 200 sites passed 60 mm in an hour. At 3.5 times, 86 did. Planetsmith’s highest rainfall setting with its slider at the top gives 3.5 times. Such planets have violent downpours, but keep at least 91% of their yearly total and have no more wet hours than before. That is the planet the player chose. At a quarter of normal rain, one site received 44% of its already small total.
 
 ### Limits and reproduction
 
 One planet only. Sites on ice-free lowland, coast and mountains are included, but no other mod’s worlds. The cold trial shifted one copy of the whole planet to stand in for the rain rules alone. The real rule must keep everyday winds on true values. A drier year than the world says can already happen on normal worlds: the lowest saved site got 68% over these four years, partly because rain is set aside for typhoons that did not come. Clouds, sky text, floods and gameplay on eased planets were not tested. Offline Release checker clean. No runtime change, game launch or full suite.
 
 ```sh
-for part in land planet eased; do "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" sites $part; done
+for part in land planet eased cooling; do "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" sites $part; done
 ```

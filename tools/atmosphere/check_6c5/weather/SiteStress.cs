@@ -58,6 +58,17 @@ internal static class SiteStress
             foreach (double k in new[] { 1.5, 2, 2.5 }) cases.Add(($"height x{k}", Height(k, true), 1));
             foreach (double k in new[] { 2, 2.5 }) cases.Add(($"rain x{k}", own, k));
         }
+        if (part == "cooling")
+        {
+            // Planetsmith's elevation cooling slider, from none to double.
+            AtmosphereTiles Cooling(double k) => Land(i =>
+            {
+                double less = Math.Min(LapseMostC, Math.Max(0, own.ElevationM[i] - LapseBaseM) * LapsePerM * k) - Lapse(own.ElevationM[i]);
+                return (own.ElevationM[i], own.WinterC[i] - less, own.SummerC[i] - less);
+            });
+            cases = [("own", own, 1), .. new[] { 0, .5, 1.5, 2 }.Select(k => ($"elevation cooling x{k}", Cooling(k), 1d)),
+                ("land -10 C", Heat(-10, 1), 1), ("land +10 C", Heat(10, 1), 1)];
+        }
         if (part == "eased")
         {
             // Cold planets whose rain timing reads a milder one, and tall ones with eased heights.
