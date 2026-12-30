@@ -1,6 +1,6 @@
 # 5D · Forecasts, warnings and the planet view
 
-Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 to 5D-3 are built and checked offline, not yet seen in the game. 5D-4 is built and has been seen in the game. The owner has not yet approved its look.**
+Plan written 30 December 2026 by Claude Code. Revised the same day with the owner's decisions. **5D-1 to 5D-4 are built and the owner approved the cloud look on 30 December. 5D-5 passed in the game on 30 December. The owner has not yet reviewed its pictures.**
 
 **Goal.** With the new weather on, everything a player reads before and during a colony describes the weather that colony will really get.
 
@@ -175,9 +175,35 @@ How it is built:
 - **Limits:** one planet and one Mac. The gravship view was tested by raising the sight to the whole planet, not by flying one. Several colonies at once and the hourly fade were not watched. At night the clouds are drawn dim blue.
 - **Test setup:** the project folder was renamed, so the `PlanetsmithLocalWeather` link in the game's outer `Mods` folder points nowhere. The game reads `RimWorld.app/Mods`, which was empty, and loaded the Workshop copy instead. All runs used a temporary `LocalWeather` link there to this checkout's `Mod` folder, removed afterwards.
 
-### 5D-5 · One combined windowed check (Antigravity)
+### 5D-5 · One combined windowed check (Claude Code, at the owner's request)
 
 One run covers the landing screen, a typhoon from first signs to passing, the Weather tab, the clouds and 1.1 with the box off. Record tick, frame and loading cost. Send raw pictures or clips to the owner before 5E.
+
+#### 5D-5 results, 30 December 2026
+
+`forecast-5d5.feature` passed 1/1 windowed (`pickle-ld47txy0`, and `pickle-9w7awl4b` before the layout fix). Two earlier runs stopped in the test's own site search and showed nothing about the mod. Raw pictures are in the ignored `.local/atmosphere/5d/final/`.
+
+One strong typhoon was followed on one planet, at a coast at 29°S:
+
+- **Ship:** the landing text named the typhoon 56 hours ahead. After landing, the colony's typhoon had the same identity, strength and arrival tick.
+- **Signs:** nothing before 36 hours, then swells, and a red sunset once. The alert never named cirrus. High cloud led the sky in 45 of 51 daylight quarter hours.
+- **Warning:** at exactly 12 hours, for the same storm. The world map mark and the Weather tab outlook agreed. It ended on arrival and did not return after the storm passed, 55 hours later. The strongest local wind was 18 m/s.
+- **Weather tab:** four unlike sites, all readable. **Fixed:** an empty strip under the chart, where 1.1 explains its storm extras, pushed the last cards out of view.
+- **Season letter:** the dry season letter came in the twelfth opposite the site's own wet half.
+- **Box off:** 1.1's tab, outlook and text returned on the ship and in the colony, with no new clouds. Box on again gave the same storm and arrival.
+- **No errors were logged.**
+
+| Cost | Result |
+|---|---|
+| Frames: landing screen, world map with tab, colony in the typhoon | middle 16.7 ms, slowest 33–34 ms |
+| Whole game tick, new weather | middle 0.19 ms, slowest 13.8 ms, no higher in the storm |
+| Whole game tick, 1.1 later in the same colony | middle 0.05 ms, slowest 33.2 ms |
+| Starting a game with the ship's planet | 18 ms copy, 275 ms work |
+| Working the planet out again | 826 ms (first passing run) |
+
+The two tick rows are not a controlled comparison, because they were timed at different moments of the same colony. The new weather's extra 0.14 ms is a figure to watch in 5E.
+
+**Not seen:** an eye or a damaging wind in this run (5C-5 covers them), a pinned comparison, a real gravship view, several colonies at once, the hourly cloud fade and hover text. At night the colony's cloud circle shows as a dim blue haze.
 
 ## Testing
 

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · Completed the [5D-5 combined windowed check](docs/atmosphere/5d-presentation.md#5d-5-results-30-december-2026) (`pickle-ld47txy0`, **1/1 passed**, 0 errors). One typhoon was the same storm on the landing screen, in the colony's signs and 12-hour warning, on the world map and in the Weather tab, and 1.1 returned with the box off. Closed an empty strip in the Weather tab that hid its last cards in the new weather.
+
 - 30 December 2026 · The world map now shows the [new weather's clouds](docs/atmosphere/5d-presentation.md#5d-4-results-30-december-2026), including spiral typhoons with an eye and soft cloud edges. The starting ship and colonists in space see the whole planet, and a colony sees about 230 km around it. Other mods can widen this through `CloudSightKm`. All site filters are now hidden while the new weather is ticked, until the wind review in 6C. Release build, the focused `planet-clouds` check and the final windowed run passed.
 
 - 30 December 2026 · The Weather tab, Terrain line, local outlook and season letters now describe the [new weather's own rain, temperatures and storms](docs/atmosphere/5d-presentation.md#5d-3-results-30-december-2026) at each site. Filters for storms, typhoons, fog and day-night swings are hidden while it is ticked. Release build and the focused `site-climate` check passed. In-game verification remains in 5D-5.

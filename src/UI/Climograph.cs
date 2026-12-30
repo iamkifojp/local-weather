@@ -10,7 +10,10 @@ namespace PlanetsmithLocalWeather;
 
 internal sealed class Climograph
 {
-    internal const float Height = 260f;
+    private readonly bool live = SiteForecast.Applies;
+
+    /// <summary>The new weather has no storm extras to explain, so the cards below get that row.</summary>
+    internal float Height => live && !hasExtraRain && !hasExtraSnow ? 220f : 260f;
     private static readonly Color Rain = new Color32(51, 158, 255, 255);
     private static readonly Color Snow = new Color32(214, 220, 227, 255);
     private static readonly Color ExtraRain = new(Rain.r, Rain.g, Rain.b, .45f);

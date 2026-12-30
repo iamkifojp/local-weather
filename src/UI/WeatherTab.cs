@@ -332,7 +332,7 @@ internal sealed class WeatherTab : WITab
         {
             if (chart.Kind != WeatherAccessKind.Shown) return 0;
             graph!.Draw(x, y, width, scale, HasRanges, quarters);
-            return Climograph.Height;
+            return graph.Height;
         }
     }
 
