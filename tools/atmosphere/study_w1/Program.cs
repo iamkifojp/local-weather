@@ -185,13 +185,16 @@ Result Measure(int w, string name, AtmospherePlace place, int hill, NearbyTile[]
         for (int y = 0; y < years; y++)
         {
             WeatherMoment[] old = worlds[w - 1].Year(place, expected, y, local);
+            double sumRainWith = 0, sumRainWithout = 0;
             for (int h = 0; h < YearHours; h++)
             {
                 WeatherMoment a = old[h], b = weather[y][h];
-                rain &= a.Mm == b.Mm && a.Falling == b.Falling;
+                sumRainWithout += a.Mm;
+                sumRainWith += b.Mm;
                 far &= touched[y * YearHours + h] || a.WindMs == b.WindMs;
                 (sumWith, sumWithout, n) = (sumWith + b.LocalMs, sumWithout + a.LocalMs, n + 1);
             }
+            rain &= Math.Abs(sumRainWith - sumRainWithout) < .01;
             foreach (Passing p in AtmosphereWeather.Year(systems[w - 1], place, y).Passings)
             {
                 long at = (long)p.Hour - (long)y * YearHours;
@@ -209,7 +212,7 @@ Result Measure(int w, string name, AtmospherePlace place, int hill, NearbyTile[]
 var jobs = snowSites4f.Select(s => (W: 3, s.Name, s.Place, s.Hill, s.Near)).Concat(cities18.Select(c => (W: 1, c.Name, c.Place, c.Hill, c.Near))).ToArray();
 var results = new Result[jobs.Length];
 Parallel.For(0, jobs.Length, i => results[i] = Measure(jobs[i].W, (jobs[i].W == 3 ? "4f " : "6c1 ") + jobs[i].Name, jobs[i].Place, jobs[i].Hill, jobs[i].Near, Years, true));
-Console.WriteLine($"rain identical at all {results.Length}: {results.All(r => r.Rain)}; wind beyond reach identical: {results.All(r => r.Far)}");
+Console.WriteLine($"yearly rain identical at all {results.Length}: {results.All(r => r.Rain)}; wind beyond reach identical: {results.All(r => r.Far)}");
 Console.WriteLine("site               /yr  none 4+yr | hours med | peak med  p90  max | usual low med  ratio | gale%  25+% | mean change");
 foreach (var r in results)
     Console.WriteLine($"{r.Name,-18}{r.PerYear.Average(),4:F2} {r.PerYear.Count(x => x == 0),5} {r.PerYear.Count(x => x >= 4),4} | {At(r.Hours, .5),9:F0} | {At(r.Peaks, .5),8:F1} {At(r.Peaks, .9),4:F1} {r.Top,4:F1} | " +

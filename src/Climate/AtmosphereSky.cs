@@ -145,7 +145,7 @@ internal sealed class SiteSky
         SiteAir near = SiteAir.Read(world, systems, place, hour - around, 2 * around + 1, background: false);
         SiteAir air = SiteAir.Read(world, systems, place, hour, 1);
         var rules = new PlaceRules(world, place, timing: true);
-        RisingAir up = rules.At(hour, air.RainEast[0], air.RainNorth[0], Shield(near.Lift)[around]);
+        RisingAir up = rules.At(hour, air.RainEast[0], air.RainNorth[0], FrontalLift(near.Lift, near.WarmBreak, near.DrySlot)[around], air.Squall[0]);
         double ascent = up.Lift * Math.Sqrt(up.Moisture) / rules.Threshold, h = up.Heat / (up.Heat + up.Other + .05);
         var (carriedLow, carriedMiddle, carriedHigh) = Carried(systems, place, air, hour, new double[1], new double[1]);
         double gate = Gate(up.Moisture);
@@ -235,13 +235,14 @@ internal sealed class SiteSky
                 Math.Acos(Math.Clamp(system.Middle.Dot(site), -1, 1)) * 180 / Math.PI > system.ReachDeg + reach)
                 continue;
             double front = useStrength ? system.FrontStrength : 1;
-            double edge = Math.Cos((system.ColdLength + 2 * MovingSystem.WarmHalfWidth) * Math.PI / 180);
+            double edge = Math.Cos(((system.Winter is { } w ? Math.Max(system.ColdLength, w.RadiusDeg) : system.ColdLength) + 2 * MovingSystem.WarmHalfWidth) * Math.PI / 180);
             int from = (int)Math.Max(0, first - longest - system.FirstHour), to = (int)Math.Min(system.Hours.Length, first + count - system.FirstHour);
             for (int k = from; k < to; k++)
             {
                 ref readonly SystemHour hour = ref system.Hours[k];
                 if (!hour.HasFronts)
                     continue;
+                double winterHpa = system.Winter is { } wh ? wh.Hpa[k] : 0;
                 for (int age = 0; age <= longest; age++)
                 {
                     long i = system.FirstHour + k + age - first;
@@ -250,18 +251,23 @@ internal sealed class SiteSky
                     double angle = age * speed[i] * Math.PI / 180;
                     Direction source = Math.Cos(angle) * site - Math.Sin(angle) * toward[i];
                     if (hour.Centre.Dot(source) >= edge)
-                        best[i] = Math.Max(best[i], LiftAt(system, hour, source, front) * weight[age]);
+                        best[i] = Math.Max(best[i], LiftAt(system, hour, source, front, winterHpa) * weight[age]);
                 }
             }
         }
         return best;
     }
 
-    private static double LiftAt(MovingSystem system, in SystemHour hour, Direction place, double front)
+    private static double LiftAt(MovingSystem system, in SystemHour hour, Direction place, double front, double winterHpa)
     {
         MovingSystem.Position at = MovingSystem.Locate(hour, place);
         double up = Math.Max(system.InWarm(at) ? MovingSystem.WarmLift(hour, at, front) : 0,
             system.InCold(at) ? system.ColdLift(hour, at, front) : 0);
+        if (system.Winter is { } winter && winterHpa < 0)
+        {
+            var ww = MovingSystem.WinterAt(hour, at, winter.RadiusDeg, winterHpa, place.Latitude);
+            up = Math.Max(up, Math.Max(ww.WarmLift, Math.Max(ww.ColdLift, Math.Max(ww.WrapLift, ww.Squall))));
+        }
         if (up > 0)
             return up;
         double core = system.Core(at.Distance).Share;

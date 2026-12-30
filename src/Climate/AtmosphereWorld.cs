@@ -81,6 +81,7 @@ internal sealed class AtmosphereWorld
         var passages = new TyphoonPassage?[AtmosphereSystems.YearHours];
         var rainPassages = new TyphoonPassage?[AtmosphereSystems.YearHours];
         var (stormMm, stormMs) = AtmosphereStormSite.Year(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year, stormFrom, passages, rainPassages, stormHigh);
+        bool[] transitioning = TransitioningNear(storms.Through(year), place.LongitudeDeg, place.LatitudeDeg, year);
         double[] mm = AtmosphereStormSite.Combine(site.RainMm, stormMm, place.AnnualRainMm,
             place.AnnualRainMm * AtmosphereWeather.YearFactor(Seed, place, year), expected);
         double ordinaryShare = 1 - AtmosphereStormSite.Share(expected, place.AnnualRainMm).SetAside;
@@ -110,9 +111,42 @@ internal sealed class AtmosphereWorld
                 (float)AtmosphereStormSite.Together(site.WindMs[i], site.WindFrom[i], stormMs[i], stormFrom[i]), (float)low, (float)sky.SeenMiddle[i], (float)high, (float)cover, (float)dark,
                 (float)sky.Heaped[i], (float)sky.Depth[i], (float)sky.Sun[i], (float)shade,
                 (float)Math.Max(ms, stormMs[i]), (float)AtmosphereStormSite.Together(ms, from, stormMs[i], stormFrom[i]), inTyphoon, (float)site.HighMs[i], inTyphoon ? passages[i] : null,
-                RainPassage: mm[i] > site.RainMm[i] * ordinaryShare ? rainPassages[i] : null);
+                RainPassage: mm[i] > site.RainMm[i] * ordinaryShare ? rainPassages[i] : null,
+                InWinter: !inTyphoon && !transitioning[i] && site.WinterDropHpa.Length > i && site.WinterDropHpa[i] >= 5);
         }
         return hours;
+    }
+
+    private static bool[] TransitioningNear(AtmosphereStorm[] yearStorms, double lon, double lat, int year)
+    {
+        var near = new bool[AtmosphereSystems.YearHours];
+        long first = (long)year * AtmosphereSystems.YearHours;
+        double cos15 = Math.Cos(15 * Math.PI / 180);
+        Direction at = Direction.At(lon, lat);
+        foreach (AtmosphereStorm storm in yearStorms)
+        {
+            if (storm.FirstHour >= first + near.Length || storm.FirstHour + storm.Hours.Length <= first)
+                continue;
+            int shown = storm.Shown;
+            for (int n = 0; n < storm.Hours.Length; n++)
+            {
+                long hour = storm.FirstHour + n;
+                if (hour < first || hour >= first + near.Length || storm.Hours[n].Dot(at) < cos15)
+                    continue;
+                long since = hour * AtmosphereStorm.Hour - storm.Start;
+                if (since < 0)
+                    continue;
+                int idx = (int)(since / AtmosphereStorm.Step);
+                if (idx >= shown)
+                    continue;
+                ref readonly StormFix a = ref storm.Path[idx];
+                ref readonly StormFix b = ref storm.Path[Math.Min(idx + 1, shown - 1)];
+                double f = since % AtmosphereStorm.Step / (double)AtmosphereStorm.Step;
+                if (a.Northern + f * (b.Northern - a.Northern) >= .25)
+                    near[hour - first] = true;
+            }
+        }
+        return near;
     }
 
     /// <summary>The planet's wide cloud in one whole hour, ready to be read anywhere.</summary>

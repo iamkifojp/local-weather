@@ -48,3 +48,28 @@ Two general adjustments (zero city-specific rules, W1 wind parameters untouched)
 2. **Smooth tropical precipitation cutoff:** scale `WinterAt` output by `Ramp(|siteLat|, 15, 22)` (applied identically in `SiteAir.Read` and `SiteSky.LiftAt`) so winter-cyclone precipitation effects vanish smoothly before `15°` latitude.
 
 Score once and save to `.local/atmosphere/w2/round2.txt`, then stop regardless of remaining misses.
+
+## Round 2 results · 31 December 2026
+
+Output saved to `.local/atmosphere/w2/round2.txt` (`17.1 s`), with New York traces in `ny_equatorward_trace.txt` and `ny_poleward_trace.txt`. Tuning stopped here as registered; awaiting owner acceptance before W3.
+
+| # | Mark | Round 2 result | Status |
+|---|---|---|---|
+| 1 | Typhoon tracks (20 yr, 3 planets) | `6c1` `1,388`, `4f` `1,339`, `11-dev` `1,001`, all identical | Met |
+| 2 | Yearly precipitation total | Ordinary `max diff 0.000000 mm/yr` at all 24; combined 40-yr mean max diff `0.0196%` | Met |
+| 3 | Outside reach wind & wet hours | Wind identical outside reach at all 24. Wet hours within `±11.1%` at 23 cities; **`4f Harbin +15.3%`** (`Beijing +10.6%`, `NY +11.1%`, `Halifax +8.8%`, `Sapporo +4.1%`, `Numazu +3.5%`, `Sydney +1.4%`) | Missed by `0.3 pt` |
+| 4 | Equatorward side sequence (NY, Halifax, Numazu, London) | `n=162`, `warm<cold 65%`, `warmRise +4.70 °C`, `breakRatio 0.00`, `coldDrop 3.28 °C`; NY+Numazu squalls `65.3%` | Met |
+| 5 | Poleward side sequence (NY, Halifax, Sapporo) | `n=129`, `warmJump +0.00 °C`, `wetHrs 34.0 h`, `heavySnow 97.5%`; whiteouts `Sapporo 0.79% → 3.19%`, `Halifax 0.98% → 2.30%`, `NY 0.14% → 0.62%` (all `< 15%`) | Met |
+| 6 | Offshore centre tracking (`4°–14°`) | `n=250`, `>= 5 mm` in `96.8%`; eq `16.0 h / 135.4 mm` vs pol `32.0 h / 179.8 mm` | Met |
+| 7 | SH mirror (Sydney, Buenos Aires, Cape Town) | Eq `n=57` (`warmRise +4.47 °C`, `breakRatio 0.00`, `coldDrop 3.27 °C`, squalls `36.8%`, `10.0 h / 28.9 mm`) vs pol `n=2` (`warmJump +0.00 °C`, `22.0 h / 176.3 mm`) | Met |
+| 8 | Typhoon overlap & double counting | `0` `InWinter && InTyphoon` violations across `48` overlap hours (`Numazu 36`, `Sapporo 5`, `Sydney 5`, `Halifax 2`) | Met |
+| 9 | Planet clouds & frozen parity | `planet-clouds` (`257/257` sheets, `484/484` open skies), `site-climate`, `planet-check`, `orbital-filter`, `sky-readout`, `live-tornado` all passed | Met |
+| 10 | Default Planetsmith world (`11-dev`, 10 yr) | `0` non-finite, `0.000000 mm/yr` ord yearly diff, coasts eq `13.0 h / +5.82 °C` vs pol `29.0 h`; **`17,555` tropical `|lat| < 15°` site-hours differ from W1** | Missed (indirect wind tail) |
+
+### Residual misses & notes
+
+- **Mark 3 (`4f Harbin +15.3%` vs `<= 15%`):** dry inland winter has few ordinary wet hours, so narrowed winter-cyclone shields still add `15.3%` light wet hours (down from `+20.0%` in Round 1). Every other city is within `±11.1%`.
+- **Mark 10 (`11-dev` `|lat| < 15°` `17,555` site-hours):** `WinterAt` is strictly `0` below `15°`, so no winter-cyclone frontal/wrap lift or squall reaches the tropics. The remaining hourly diffs come from the outer bowl of W1's `lowWind` (from deepening lows centered near `27°`) feeding `rainU`/`rainV` between `~2°` and `14.9°`, with yearly totals unchanged (`0.000000 mm/yr`).
+- **Verification (offline only, no game launch, no full suite):** Release builds clean (`0` warnings / `0` errors) for `src/LocalWeather.csproj`, `tests/Climate.Tests/LocalWeather.Climate.Tests.csproj`, `tools/atmosphere/study_w1/Study.csproj`, and `tools/atmosphere/study_w2/StudyW2.csproj`. Targeted `Climate.Tests` (`planet-clouds`, `site-climate`, `planet-check`, `orbital-filter`, `sky-readout`, `live-tornado`) all passed.
+- **Not tested:** in-game rendering, warnings, HUD, Weather tab, and reload/clearing (W3), plus W4 recheck of `WhiteoutMs`, `HeavySnowMm`, and `Windy`/`Calm`/snow filters.
+- **Next:** owner accepts W2 (with its two residual misses) or redirects before **W3 (Claude Code)**.

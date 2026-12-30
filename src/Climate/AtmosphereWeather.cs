@@ -53,6 +53,8 @@ internal sealed class SiteWeather
     internal required double[] PressureHpa { get; init; }
     internal required double[] Moisture { get; init; }
     internal required double[] Lift { get; init; }
+    /// <summary>Extra pressure drop from winter cyclones at this site, 0 or positive in hPa.</summary>
+    internal double[] WinterDropHpa { get; init; } = [];
     internal required List<Passing> Passings { get; init; }
     internal required SiteSky Sky { get; init; }
 
@@ -98,16 +100,17 @@ internal static class AtmosphereWeather
         double humid = rules.Humid, inland = place.Inland, hottest = double.MinValue;
         double[] usual = new double[count], moisture = new double[count], lift = new double[count], raw = new double[count];
         double[] range = new double[count], change = new double[count], solar = new double[count];
-        double[] frontal = Shield(air.Lift), heat = new double[count], other = new double[count];
+        double[] frontal = FrontalLift(air.Lift, air.WarmBreak, air.DrySlot), heat = new double[count], other = new double[count];
         for (int i = 0; i < count; i++)
         {
-            RisingAir up = rules.At(first + i, air.RainEast[i], air.RainNorth[i], frontal[i]);
+            RisingAir up = rules.At(first + i, air.RainEast[i], air.RainNorth[i], frontal[i], air.Squall[i]);
             usual[i] = up.UsualC;
             solar[i] = up.Solar;
             (moisture[i], lift[i], heat[i], other[i]) = (up.Moisture, up.Lift, up.Heat, up.Other);
             hottest = Math.Max(hottest, usual[i]);
             double amount = Math.Max(0, lift[i] * Math.Sqrt(moisture[i]) - rules.Threshold);
-            raw[i] = moisture[i] * (amount > 0 ? .2 * Math.Pow(amount / .2, .6) : 0) * (1 + 3 * up.Surge);
+            raw[i] = moisture[i] * (amount > 0 ? .2 * Math.Pow(amount / .2, .6) : 0) * (1 + 3 * up.Surge) *
+                (1 + 2.0 * air.Squall[i] + .9 * air.WinterShield[i]);
             range[i] = Math.Clamp((11 + 6 * inland + 6 * (1 - humid)) * (1 + .32 * up.Season * Math.Sin(Math.Abs(place.LatitudeDeg) * Math.PI / 180)) *
                 (1 - .35 * moisture[i]) * (1 - .38 * Unit(lift[i]) * moisture[i] - .10 * Unit(up.LowMs / 10)), 3, 26);
         }
@@ -144,7 +147,7 @@ internal static class AtmosphereWeather
         {
             FirstHour = from, RainMm = Kept(mm), Falling = Kept(falling), UsualC = Kept(usual), ChangeC = Kept(change),
             WindMs = Kept(air.WindMs), WindFrom = Kept(air.WindFrom), HighMs = Kept(air.HighMs), PressureHpa = Kept(air.Pressure), Moisture = Kept(moisture),
-            Lift = Kept(lift), Sky = sky.Kept(keepFrom, keep),
+            Lift = Kept(lift), WinterDropHpa = Kept(air.WinterDropHpa), Sky = sky.Kept(keepFrom, keep),
             Passings = passings.FindAll(p => p.ClearingHour > from && p.ApproachHour < from + keep),
         };
     }
@@ -187,7 +190,8 @@ internal static class AtmosphereWeather
 
         /// <param name="east">The lower wind, in the model's own units.</param>
         /// <param name="frontal">Lift from the nearest front or low.</param>
-        internal RisingAir At(long hour, double east, double north, double frontal)
+        /// <param name="squall">Narrow convective squall lift from a winter cyclone cold front.</param>
+        internal RisingAir At(long hour, double east, double north, double frontal, double squall = 0)
         {
             double humid = Humid, inland = place.Inland;
             double day = hour / 24.0;
@@ -229,11 +233,11 @@ internal static class AtmosphereWeather
 
             double calm = 1;
             foreach (double force in (ReadOnlySpan<double>)[frontal, surge * activity, instability * activity,
-                terrain * activity, Math.Max(.32 * wave * wave * wave * activity, showers)])
+                terrain * activity, Math.Max(.32 * wave * wave * wave * activity, showers), squall])
                 calm *= 1 - Unit(force);
             double lift = 1 - calm;
-            return new(usual, season, solar, speed, moist, surge, lift, instability * activity,
-                Math.Max(Math.Max(frontal, surge), Math.Max(slope, showers)));
+            return new(usual, season, solar, speed, moist, surge, lift, Math.Max(instability * activity, squall),
+                Math.Max(Math.Max(frontal * (1 - .85 * squall), surge), Math.Max(slope, showers)));
         }
     }
 
@@ -274,6 +278,15 @@ internal static class AtmosphereWeather
                 near = Math.Max(near, lift[i + k] * (1 - Math.Abs(k) / 10.0));
             wide[i] = Math.Max(lift[i], .5 * near);
         }
+        return wide;
+    }
+
+    /// <summary>Frontal shield damped in a winter cyclone's warm-sector mild break and post-cold-front dry slot.</summary>
+    internal static double[] FrontalLift(double[] lift, double[] warmBreak, double[] drySlot)
+    {
+        double[] wide = Shield(lift);
+        for (int i = 0; i < wide.Length; i++)
+            wide[i] *= (1 - .80 * warmBreak[i]) * (1 - .85 * drySlot[i]);
         return wide;
     }
 
@@ -426,17 +439,22 @@ internal static class AtmosphereWeather
         var felt = new double[count];
         MovingSystem.Position before = default;
         bool wasWarm = false, wasCold = false;
-        double warmHour = 0, coldHour = 0;
+        double warmHour = 0, coldHour = 0, peakWinterHpa = 0;
+        WinterDepth? winter = system.Winter;
         for (int k = 0; k < count; k++)
         {
             ref readonly SystemHour hour = ref system.Hours[k];
             MovingSystem.Position at = MovingSystem.Locate(hour, site);
             double core = system.Core(at.Distance).Share;
-            felt[k] = Math.Abs(system.PeakHpa * hour.Strength * core + system.Trough(hour, at, core));
+            double extra = winter is { } w ? -w.Hpa[k] * MovingSystem.Bowl(at.Distance, w.RadiusDeg).Share : 0;
+            peakWinterHpa = Math.Max(peakWinterHpa, extra);
+            felt[k] = Math.Abs(system.PeakHpa * hour.Strength * core + system.Trough(hour, at, core)) + extra;
             if (felt[k] > felt[peak])
                 peak = k;
             bool fronts = system.IsLow && hour.HasFronts;
-            bool alongWarm = fronts && system.AlongWarm(at), alongCold = fronts && system.AlongCold(at);
+            bool deepWinter = winter is { } wd && wd.Hpa[k] < -2;
+            bool alongWarm = fronts && (deepWinter ? MovingSystem.AlongWinterWarm(at, winter!.RadiusDeg) : system.AlongWarm(at));
+            bool alongCold = fronts && (deepWinter ? MovingSystem.AlongWinterCold(at, winter!.RadiusDeg) : system.AlongCold(at));
             if (felt[k] >= 1 || alongWarm && Math.Abs(at.WarmAhead) <= MovingSystem.WarmHalfWidth ||
                 alongCold && Math.Abs(at.ColdAhead) <= MovingSystem.ColdHalfWidth)
             {
@@ -457,10 +475,11 @@ internal static class AtmosphereWeather
             return null;
 
         double when = system.FirstHour + peak, change = 0;
+        double winterScale = 1 + .35 * Math.Clamp(peakWinterHpa / 20.0, 0, 1);
         if (cold >= 0)
-            (when, change) = (coldHour, -system.Hours[cold].ContrastC * system.ContrastShare);
+            (when, change) = (coldHour, -system.Hours[cold].ContrastC * system.ContrastShare * winterScale);
         else if (warm >= 0)
-            (when, change) = (warmHour, system.Hours[warm].ContrastC * system.ContrastShare);
+            (when, change) = (warmHour, system.Hours[warm].ContrastC * system.ContrastShare * winterScale);
         else if (peak > 0 && peak < count - 1 && felt[peak - 1] - 2 * felt[peak] + felt[peak + 1] is var bend && Math.Abs(bend) > 1e-12)
             when += Math.Clamp(.5 * (felt[peak - 1] - felt[peak + 1]) / bend, -.5, .5);
         return new(system, when, warm >= 0 ? warmHour : null, cold >= 0 ? coldHour : null,
@@ -479,6 +498,7 @@ internal sealed class SiteAir
     internal required double[] RainEast, RainNorth;
     /// <summary>How hard the most important system lifts the air.</summary>
     internal required double[] Lift;
+    internal required double[] Squall, WarmBreak, DrySlot, WinterShield, WinterDropHpa;
 
     /// <summary>A system that only brushes past with no pressure change and no front is left out, as offline.</summary>
     private static bool Reaches(MovingSystem system, Direction site)
@@ -567,6 +587,8 @@ internal sealed class SiteAir
         }
 
         double[] rainU = lowU, rainV = lowV, drifting = new double[count];
+        double[] squall = new double[count], warmBreak = new double[count], drySlot = new double[count];
+        double[] winterShield = new double[count], winterDrop = new double[count];
         if (background && rules.Background > 0)
         {
             (rainU, rainV) = ((double[])lowU.Clone(), (double[])lowV.Clone());
@@ -581,31 +603,42 @@ internal sealed class SiteAir
             }
         }
 
-        if (background)
-            foreach (MovingSystem system in systems)
+        foreach (MovingSystem system in systems)
+        {
+            if (system.Winter is not { } winter || system.Middle.Dot(site) < Math.Cos(Math.Min(179.9, system.ReachDeg) * Math.PI / 180))
+                continue;
+            if (background && ReferenceEquals(rainU, lowU))
+                (rainU, rainV) = ((double[])lowU.Clone(), (double[])lowV.Clone());
+            for (int k = (int)Math.Max(0, first - system.FirstHour); k < system.Hours.Length && system.FirstHour + k - first < count; k++)
             {
-                if (system.Winter is not { } winter || system.Middle.Dot(site) < Math.Cos(Math.Min(179.9, system.ReachDeg + winter.RadiusDeg) * Math.PI / 180))
+                int i = (int)(system.FirstHour + k - first);
+                if (winter.Hpa[k] == 0)
                     continue;
-                // Rain does not read the extra depth yet. That is the next stage.
-                if (ReferenceEquals(rainU, lowU))
-                    (rainU, rainV) = ((double[])lowU.Clone(), (double[])lowV.Clone());
-                for (int k = (int)Math.Max(0, first - system.FirstHour); k < system.Hours.Length && system.FirstHour + k - first < count; k++)
-                {
-                    int i = (int)(system.FirstHour + k - first);
-                    MovingSystem.Position at = MovingSystem.Locate(system.Hours[k], site);
-                    var (share, fall) = MovingSystem.Bowl(at.Distance, winter.RadiusDeg);
-                    if (share == 0 || winter.Hpa[k] == 0)
-                        continue;
-                    drifting[i] += winter.Hpa[k] * share;
-                    double steep = winter.Hpa[k] * fall / winter.RadiusDeg, slopeEast = steep * at.Away.Dot(siteEast), slopeNorth = steep * at.Away.Dot(siteNorth);
-                    var wind = AtmosphereWinds.Wind(slopeEast, slopeNorth, drag, sin);
-                    (u[i], v[i]) = (u[i] + wind.East, v[i] + wind.North);
-                    wind = AtmosphereWinds.Wind(rules.LowerSlope * slopeEast, rules.LowerSlope * slopeNorth, lowDrag, sin);
-                    (lowU[i], lowV[i]) = (lowU[i] + wind.East, lowV[i] + wind.North);
-                    wind = AtmosphereWinds.Wind(rules.UpperSlope * slopeEast, rules.UpperSlope * slopeNorth, highDrag, sin);
-                    (highU[i], highV[i]) = (highU[i] + wind.East, highV[i] + wind.North);
-                }
+                MovingSystem.Position at = MovingSystem.Locate(system.Hours[k], site);
+                var (share, fall) = MovingSystem.Bowl(at.Distance, winter.RadiusDeg);
+                // Computed even when background is false so SiteSky.Wide matches colony skies.
+                var ww = MovingSystem.WinterAt(system.Hours[k], at, winter.RadiusDeg, winter.Hpa[k], place.LatitudeDeg);
+                double strat = Math.Max(ww.WarmLift, Math.Max(ww.ColdLift * (1 - .85 * ww.Squall), ww.WrapLift));
+                if (strat > lift[i])
+                    lift[i] = strat;
+                squall[i] = Math.Max(squall[i], ww.Squall);
+                warmBreak[i] = Math.Max(warmBreak[i], ww.WarmBreak);
+                drySlot[i] = Math.Max(drySlot[i], ww.DrySlot);
+                winterShield[i] = Math.Max(winterShield[i], Math.Max(ww.WarmLift, ww.WrapLift));
+                winterDrop[i] = Math.Max(winterDrop[i], -winter.Hpa[k] * share);
+                if (!background || share == 0)
+                    continue;
+                drifting[i] += winter.Hpa[k] * share;
+                double steep = winter.Hpa[k] * fall / winter.RadiusDeg, slopeEast = steep * at.Away.Dot(siteEast), slopeNorth = steep * at.Away.Dot(siteNorth);
+                var wind = AtmosphereWinds.Wind(slopeEast, slopeNorth, drag, sin);
+                (u[i], v[i]) = (u[i] + wind.East, v[i] + wind.North);
+                var lowWind = AtmosphereWinds.Wind(rules.LowerSlope * slopeEast, rules.LowerSlope * slopeNorth, lowDrag, sin);
+                (lowU[i], lowV[i]) = (lowU[i] + lowWind.East, lowV[i] + lowWind.North);
+                (rainU[i], rainV[i]) = (rainU[i] + lowWind.East, rainV[i] + lowWind.North);
+                wind = AtmosphereWinds.Wind(rules.UpperSlope * slopeEast, rules.UpperSlope * slopeNorth, highDrag, sin);
+                (highU[i], highV[i]) = (highU[i] + wind.East, highU[i] + wind.North);
             }
+        }
 
         double[] speed = new double[count], from = new double[count], highSpeed = new double[count];
         for (int i = 0; i < count; i++)
@@ -634,6 +667,7 @@ internal sealed class SiteAir
         {
             Pressure = pressure, Passing = passing, LowEast = lowU, LowNorth = lowV, HighEast = highU, HighNorth = highV,
             WindMs = speed, WindFrom = from, HighMs = highSpeed, Lift = lift, RainEast = rainU, RainNorth = rainV,
+            Squall = squall, WarmBreak = warmBreak, DrySlot = drySlot, WinterShield = winterShield, WinterDropHpa = winterDrop,
         };
     }
 }

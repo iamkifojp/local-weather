@@ -141,7 +141,8 @@ internal sealed class MovingSystem
 
     /// <summary>Where a place lies against the centre and both fronts at one hour. Distances in degrees.</summary>
     internal readonly record struct Position(
-        double Distance, double WarmAlong, double WarmAhead, double ColdAlong, double ColdAhead, Direction Away);
+        double Distance, double WarmAlong, double WarmAhead, double ColdAlong, double ColdAhead, Direction Away,
+        double Ahead = 0, double Equatorward = 0);
 
     internal static Position Locate(in SystemHour hour, Direction place)
     {
@@ -150,7 +151,7 @@ internal sealed class MovingSystem
         Direction away = 1 / Math.Sqrt(Math.Max(1e-24, 1 - dot * dot)) * (place - dot * hour.Centre);
         double x = away.Dot(hour.Ahead) * distance, y = away.Dot(hour.Equatorward) * distance;
         return new(distance, x * WarmAlongX + y * WarmAlongY, x * WarmAheadX + y * WarmAheadY,
-            x * ColdAlongX + y * ColdAlongY, x * ColdAheadX + y * ColdAheadY, away);
+            x * ColdAlongX + y * ColdAlongY, x * ColdAheadX + y * ColdAheadY, away, x, y);
     }
 
     /// <summary>1 at the centre, smoothly 0 at the radius, and how fast it falls per radius.</summary>
@@ -183,6 +184,35 @@ internal sealed class MovingSystem
     internal bool AlongCold(in Position at) => at.ColdAlong >= -ColdBack && at.ColdAlong <= ColdLength;
     internal bool InWarm(in Position at) => AlongWarm(at) && Math.Abs(at.WarmAhead) <= 2 * WarmHalfWidth;
     internal bool InCold(in Position at) => AlongCold(at) && Math.Abs(at.ColdAhead) <= 2 * ColdHalfWidth;
+
+    internal static bool AlongWinterWarm(in Position at, double winterRadius) => at.WarmAlong >= 0 && at.WarmAlong <= .85 * winterRadius;
+    internal static bool AlongWinterCold(in Position at, double winterRadius) => at.ColdAlong >= -.25 * winterRadius && at.ColdAlong <= .95 * winterRadius;
+
+    /// <summary>Winter cyclone frontal, squall, warm-sector break, dry-slot, and poleward wrap-around forcing at one hour.</summary>
+    internal readonly record struct WinterWeather(
+        double WarmLift, double ColdLift, double WrapLift, double Squall, double WarmBreak, double DrySlot);
+
+    internal static WinterWeather WinterAt(in SystemHour hour, in Position at, double winterRadius, double winterHpa, double siteLatDeg = 45)
+    {
+        double w = Math.Clamp(-winterHpa / 20.0, 0, 1.25), turn = hour.Turning, r = winterRadius;
+        double latBand = Ramp(Math.Abs(siteLatDeg), 15, 22);
+        if (w <= 0 || turn < .15 || latBand <= 0)
+            return default;
+        double warmTaper = Ramp(at.WarmAlong, -.5, 1.5) * (1 - Ramp(at.WarmAlong, .45 * r, .72 * r));
+        double warmLift = .72 * Math.Min(1, w) * turn * latBand * warmTaper * Math.Exp(-.5 * Math.Pow((at.WarmAhead - 1.0) / 2.2, 2));
+        double warmBreak = latBand * Ramp(at.Equatorward, .06 * r, .16 * r) * Ramp(-at.WarmAhead, .8, 2.2) *
+            Ramp(at.ColdAhead, 1.0, 2.4) * (1 - Ramp(at.Distance, .75 * r, .95 * r)) * Ramp(w, .15, .45);
+        double coldTaper = Ramp(at.ColdAlong, -.25 * r, 0) * (1 - Ramp(at.ColdAlong, .70 * r, .95 * r));
+        double coldLift = .65 * Math.Min(1, w) * turn * latBand * coldTaper * Math.Exp(-.5 * Math.Pow(at.ColdAhead / 1.4, 2));
+        double squallTaper = Ramp(at.ColdAlong, .05 * r, .18 * r) * (1 - Ramp(at.ColdAlong, .75 * r, .95 * r));
+        double squall = .95 * Ramp(w, .20, .55) * turn * latBand * squallTaper * Math.Exp(-.5 * Math.Pow(at.ColdAhead / .75, 2));
+        double drySlot = latBand * Ramp(at.Equatorward, .06 * r, .18 * r) * Ramp(-at.ColdAhead, 1.0, 2.5) *
+            (1 - Ramp(-at.ColdAhead, 6.0, 10.0)) * Ramp(w, .20, .50);
+        double ax = (at.Ahead + .05 * r) / (.52 * r), ay = (at.Equatorward + .20 * r) / (.40 * r);
+        double commaR = Math.Sqrt(ax * ax + ay * ay);
+        double wrapLift = .82 * Math.Min(1, w) * turn * latBand * (1 - Ramp(commaR, .35, 1.0)) * (1 - Ramp(at.Equatorward, .02 * r, .16 * r));
+        return new(warmLift, coldLift, wrapLift, squall, warmBreak, drySlot);
+    }
 
     /// <summary>How hard each front lifts the air at a place inside it.</summary>
     internal static double WarmLift(in SystemHour hour, in Position at, double front) =>
@@ -339,12 +369,14 @@ internal sealed class AtmosphereSystems
         double reach = 0;
         foreach (SystemHour h in hours)
             reach = Math.Max(reach, Math.Acos(Math.Clamp(h.Centre.Dot(middle), -1, 1)) * 180 / Math.PI);
+        WinterDepth? winter = low && Rules.Winter > 0 ? Deepen(slot, cell, birth, life, radius, hours) : null;
         return new()
         {
             Slot = slot, Cell = cell, IsLow = low, BirthHour = birth, LifeHours = life, RadiusDeg = radius, PeakHpa = peak,
-            Winter = low && Rules.Winter > 0 ? Deepen(slot, cell, birth, life, radius, hours) : null,
+            Winter = winter,
             FrontStrength = front, FirstHour = (long)Math.Floor(birth), Hours = hours, Middle = middle,
-            ReachDeg = reach + 1.35 * radius + 2 * MovingSystem.ColdHalfWidth + .5,
+            ReachDeg = reach + Math.Max(1.35 * radius + 2 * MovingSystem.ColdHalfWidth + .5,
+                winter is { } w ? w.RadiusDeg + 2 * MovingSystem.WarmHalfWidth : 0),
         };
     }
 

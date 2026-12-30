@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [Winter cyclone local weather](docs/atmosphere/w2-local-weather.md). Added warm front, mild break, cold front squall, dry slot, and poleward wrap-around precipitation shields with offshore tracking and typhoon overlap suppression (`WeatherMoment.InWinter`). Yearly rain and 20-year typhoon tracks remain unchanged. `AtmosphereStorms` now skips unused winter deepening. Offline builds, targeted checks, and Round 2 scoring passed (8/10 marks met; two small misses recorded). Not run in the game.
+
 - 31 December 2026 · [Winter cyclone model](docs/atmosphere/w1-winter-cyclones.md). Some cold-season lows now deepen quickly near coasts and bring stronger, wider wind in 1.2. Typhoons, rain and snow are unchanged. Offline scores, build and one targeted check passed. Sapporo is windier than intended, accepted by the owner. Not run in the game.
 
 - 31 December 2026 · [Site filter corrections](docs/atmosphere/6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026). 1.2 filters now check where the wind comes from and how nearby mountains shelter a site. Heavy snow and blizzard filters are held back in 1.2. Old presets and early searches work. Build and one targeted check passed; not run in the game.
