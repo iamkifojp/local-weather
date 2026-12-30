@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · Invalid numeric typhoon settings now fall back to Realistic for both sliders. This prevents a broken Storms page when a save or settings file contains an unknown slider position. Release build and `typhoon-settings` passed.
+
 - 31 December 2026 · [Typhoon settings](docs/atmosphere/6b2-storm-settings.md) for 1.2. Two sliders set how many typhoons form and how strong they are, with the planet's yearly number below. Each save keeps its own, and a change affects only typhoons that have not formed yet. How many: Half, Three quarters, Realistic or Unlimited. How strong: Weak, Balanced, Realistic or Unlimited. Unlimited lifts the limit of 120 typhoons a year. Release builds, targeted checks and two windowed runs with a reload passed.
 
 - 31 December 2026 · The Weather tab no longer understates storms due just after a new colony's first eight days. A typhoon's map symbol now stays through its last affected hour. Release build and `typhoon-approach` passed. Not checked in the game.

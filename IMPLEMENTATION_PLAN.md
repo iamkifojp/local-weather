@@ -3336,3 +3336,9 @@ For the final version. The trial build stays as it is for T3.
 - **Owner's steps, same day.** How many: Half, Three quarters, Realistic, Unlimited. How strong: Weak, Balanced, Realistic, Unlimited. The limit of 120 storms a year stays for all but Unlimited. Rerun after the change: `typhoon-settings`, `planet-check`, `orbital-filter` and one windowed run (`pickle-au3zv11l`).
 - **Checks.** Release builds clean, `typhoon-settings`, `planet-check`, `typhoon-approach`, `site-climate` and `orbital-filter` passed, one windowed run passed 1/1 (`pickle-hrcmsk_4`). No full suite. Not checked in the game: the main menu sliders and a change during a typhoon.
 - **Next: 6D, Codex**, after the phase gate. Local `main`, unpushed.
+
+### 6B-2 review closed · 31 December 2026 · Codex
+
+- Reviewed `936b095..fa5d23a`. With owner approval, `TyphoonHistory.cs` now rejects undefined numeric enum values before they can reach the sliders. `TyphoonSettingsChecks.cs` covers both fields and a later invalid entry.
+- `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release` passed with zero warnings and errors. `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release -- typhoon-settings` passed. No game launch or suite run for this fix.
+- No earlier blockers remain. Accepted misses, policy skips and owner deferrals stand. Next is 6D, Codex, awaiting owner agreement on the exact checks.

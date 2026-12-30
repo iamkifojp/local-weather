@@ -27,7 +27,8 @@ internal readonly record struct TyphoonDial(TyphoonNumber Many, TyphoonStrength 
         text?.Split(',') is [var many, var strong] && Named(many, out TyphoonNumber m) && Named(strong, out TyphoonStrength s) ? new(m, s) : null;
 
     // Enum.TryParse alone would take a number too.
-    private static bool Named<T>(string text, out T value) where T : struct, Enum => Enum.TryParse(text, out value) && value.ToString() == text;
+    private static bool Named<T>(string text, out T value) where T : struct, Enum =>
+        Enum.TryParse(text, out value) && Enum.IsDefined(value) && value.ToString() == text;
 
     public override string ToString() => $"{Many},{Strong}";
 }

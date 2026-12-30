@@ -22,7 +22,8 @@ internal static class TyphoonSettingsChecks
 
     internal static void Check()
     {
-        foreach (string? bad in new[] { null, "", "2,2", "Half", "Half,Weak;5000", "Half,Weak;7500:Half,Balanced;5000:Half,Weak", "Half,Weak;2501:Half,Balanced", "x,y", "Half,Weak;-2500:Half,Balanced", "100:Half,Weak" })
+        foreach (string? bad in new[] { null, "", "2,2", "99,Weak", "Half,99", "Half,Weak;5000:99,Balanced",
+            "Half", "Half,Weak;5000", "Half,Weak;7500:Half,Balanced;5000:Half,Weak", "Half,Weak;2501:Half,Balanced", "x,y", "Half,Weak;-2500:Half,Balanced", "100:Half,Weak" })
             Require(TyphoonHistory.Load(bad).Same(TyphoonHistory.Normal), $"'{bad}' is not read as normal");
         Require(TyphoonHistory.Normal.Save() == null, "Normal typhoons are written to the save");
 
