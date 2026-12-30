@@ -38,7 +38,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [6C-2 complete](6c2-wind-diagnosis.md) | Codex | Diagnose weak wind and evaluate cold cyclones | Owner chose more frequent, slower ordinary systems and separate winter cyclones |
 | [6C-3 complete](6c3-recalibration.md) | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
 | [6C-4 complete](6c4b-births.md) | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
-| 6C-5 ready | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
+| [6C-5 awaiting decision](6c5-checker.md) | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
 | 6C-6 | Claude Code | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
 | 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
@@ -229,6 +229,8 @@ Baseline rescore and diagnostics in [6c4-baseline.md](6c4-baseline.md); pre-regi
 - **Turbines, heavy snow, whiteouts and tornadoes.** Report the effect only. Final values wait for 6C-6.
 
 ### 6C-5 · Value checker
+
+**30 December 2026 · [First trial and decision](6c5-checker.md#results-and-decision).** No crossings or runaway speeds. Surface vector error rose and births fell. Await owner direction before changing the model.
 
 1. **Real Earth mod, unchanged.** Pass its own values through the checker. The winds should stay close to the result with ERA5 climate. This shows whether the checker can repair poor input.
 2. **Default Planetsmith worlds.** Use the same settings on several worlds. No equator crossings or runaway speeds, typhoon paths that differ, and both calm and volatile places. Set the birth rate and yearly cap here.

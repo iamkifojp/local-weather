@@ -3059,3 +3059,14 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved both cache fixes. TyphoonNotice and StormPreview use TyphoonApproach.Cache and refresh when a storm forms. [Commands and results](docs/atmosphere/6c4b-births.md#cache-fix-and-replay--30-december-2026).
 - Runtime and Audit Release builds clean. Offline replay passed 718 arrivals with no timing or cache misses. No game launch or full suite. UI polling frequency unmeasured.
 - Gate clear through 6C-4. No open PRs or recent CI runs. Existing waivers and deferrals stand. Next is 6C-5, unchanged Real Earth first.
+
+**6C-5 / active / 30 December 2026 / Codex**
+
+- Start with an offline comparison under `tools/atmosphere/check_6c5` and `docs/atmosphere/6c5-checker.md`. Compare the installed Real Earth input to ERA5 first, then apply the same rules to saved default worlds.
+- Keep the everyday wind freeze. Scope the trial to the copy used for storm steering and formation. Stop on a trade-off before runtime adoption.
+
+**6C-5 / first comparison complete, awaiting owner decision / 30 December 2026 / Codex**
+
+- [Checker trial, commands and results](docs/atmosphere/6c5-checker.md) in `tools/atmosphere/check_6c5`. Release build clean. Seven offline runs over 20 years each. No game launch, runtime adjustment or full suite.
+- Real Earth surface vector error rose 1.086 → 1.142 m/s despite lower and upper improvements. Births fell 51.1 → 31.6/year and declined on both default examples. Zero crossings and no speed violations.
+- Stop per 6C-5. Recommend isolating steering from birth and intensity inputs. Await owner decision. No rate or yearly cap set. Local main, unpushed.

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [6C-5 offline trial](docs/atmosphere/6c5-checker.md) compared Real Earth and two Planetsmith worlds with ERA5. Travel and peak speeds stayed within bounds. Surface wind error increased and births fell. The checker remains offline.
+
 - 30 December 2026 · Typhoon alerts and the Weather tab now refresh when a nearby storm forms. Both Release builds passed and the offline replay missed no warning or forecast windows across 718 arrivals.
 
 - 30 December 2026 · Corrected the offline 6C-4 audit to count local arrivals. Across 718 arrivals, forecast timing passed but UI refresh intervals can hide short warnings. Runtime unchanged.
