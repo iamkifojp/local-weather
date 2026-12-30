@@ -133,6 +133,8 @@ internal sealed class AtmosphereStorms
     // The planet check's last safety limits. They touch about one storm in a thousand on extreme planets.
     private const double HighPeakMs = 98, PeakRoomMs = 2;
     private readonly bool guard;
+    /// <summary>The player's settings. A storm keeps those of its birth.</summary>
+    internal TyphoonHistory History { get; } = TyphoonHistory.Normal;
 
     /// <summary>How many storms so far faded before the equator, had their strongest wind eased, or came after a year was full.</summary>
     internal (int Turned, int Eased, int Refused) Guards { get; private set; }
@@ -152,6 +154,13 @@ internal sealed class AtmosphereStorms
         births = new(tiles, winds.Grid, sea, this.rules.StormLate, this.rules.StormRise);
         // Its own copy, so that dropping past years never touches the weather a colony is using.
         systems = new(ordinary ?? winds, seed, this.rules with { Winter = 0 });
+    }
+
+    /// <summary>The same sea and rules with other typhoon settings. Works its storms out again from the beginning.</summary>
+    internal AtmosphereStorms(AtmosphereStorms planet, TyphoonHistory history)
+    {
+        (guard, rules, seed, apartCos, sea, births, History) = (planet.guard, planet.rules, planet.seed, planet.apartCos, planet.sea, planet.births, history);
+        systems = new(planet.systems.Winds, seed, planet.systems.Rules);
     }
 
     /// <summary>
@@ -219,8 +228,8 @@ internal sealed class AtmosphereStorms
         var (region, first, end) = births.Regions[r];
         string name = id.ToString(CultureInfo.InvariantCulture);
         double Draw(string tag) => AtmosphereRandom.Share(string.Create(CultureInfo.InvariantCulture, $"{seed}:{tick}:{region}:{name}:{tag}"));
-        double chance = Draw("opp");
-        if (chance >= Min(.95, rules.StormRate * births.Plain[r * YearDays + date]))
+        double chance = Draw("opp"), rate = rules.StormRate * History.At(tick).Chance;
+        if (chance >= Min(.95, rate * births.Plain[r * YearDays + date]))
             return;
         SettleTo(tick);
         living.RemoveAll(s => s.Death != null || s.End <= tick);
@@ -239,7 +248,7 @@ internal sealed class AtmosphereStorms
             var (dt, dq) = Trailed(Direction.At(births.Longitude(centre), births.Latitude(centre)), tick);
             sum += cooled[p - first] = births.Chance(p, date, dt, dq);
         }
-        if (chance >= Min(.95, rules.StormRate * sum))
+        if (chance >= Min(.95, rate * sum))
             return;
         double target = Draw("loc") * sum, passed = 0;
         int pick = first;
@@ -286,7 +295,8 @@ internal sealed class AtmosphereStorms
         int born = 0;
         for (int i = all.Count - 1; tick >= 0 && i >= 0 && all[i].Start >= tick / year * year; i--)
             born++;
-        return born >= PlanetCheck.MostStorms;
+        // A player who asks for more gets a higher limit. Otherwise a stormy planet would have none left for the end of the year.
+        return born >= PlanetCheck.MostStorms * Max(1, History.At(tick).Chance);
     }
 
     private static long FloorHour(long tick) => (tick - AtmosphereStormSea.Mod(tick, Hour)) / Hour;
@@ -455,7 +465,7 @@ internal sealed class AtmosphereStorms
     private static double Moist(double damp) => Clamp((damp - .28) / .30, 0, 1);
 
     /// <summary>Six hours of growth or decay.</summary>
-    private static void Advance(ref State s, in StormAir air, double front, double lat, double vigour, double life)
+    private static void Advance(ref State s, in StormAir air, double front, double lat, double vigour, double life, double strength)
     {
         const double dt = 6;
         double land = air.Land, sst = air.SeaC, q = air.Damp, shear = air.ShearMs, v = s.Wind, away = Abs(lat), phase = s.Northern, next = v;
@@ -469,7 +479,7 @@ internal sealed class AtmosphereStorms
             double target = (1 + (vigour - 1) * Spread) * support * (.45 + .55 * Pow(Clamp((q - .15) / .70, 0, 1), .7)) / (1 + hard * hard);
             if (target > PeakMs - 30)
                 target = PeakMs - 30 * Exp(-(target - PeakMs + 30) / 30);
-            target *= Pow(Min(1, away / SpinDeg), Curl);
+            target *= Pow(Min(1, away / SpinDeg), Curl) * strength;
             target = Max(target, NorthernMs * phase * Exp(-s.NorthernHours / (Spent * Pow(life / Span, Carry / Vary))));
             double fresh = 1 / (1 + Pow(s.Age / life, 4));
             target *= fresh;
@@ -513,6 +523,7 @@ internal sealed class AtmosphereStorms
         // What makes this storm different from others: vigour, natural age, passing gusts and its own wandering.
         double vigour = .82 + .36 * AtmosphereRandom.Share($"{seed}:{name}:vigour");
         byte[] span = AtmosphereRandom.Hash($"{seed}|{name}|span", 8), spell = AtmosphereRandom.Hash($"{seed}|{name}|spell", 12);
+        double strength = History.At(start).Strength;
         double life = Span * Exp(Vary * Sqrt(6) * (Part(span, 0) + Part(span, 1) - 1));
         double GustAt(int h) => Gust * Min(1, h / 48d) * Sqrt(2d / 3) * (Sin(2 * PI * (h / 120d + Part(spell, 0))) +
             Sin(2 * PI * (h / 192d + Part(spell, 1))) + Sin(2 * PI * (h / 312d + Part(spell, 2))));
@@ -556,7 +567,7 @@ internal sealed class AtmosphereStorms
             path.Add(new(tick, lon, lat, east, north, wind, s.Size, s.Northern, air.Land, air.Damp));
             if (h == Longest || wind < 10 && h <= Longest - 24)
                 break;
-            Advance(ref s, air, front, lat, vigour, life);
+            Advance(ref s, air, front, lat, vigour, life, strength);
             (lon, lat, oldEast, oldNorth) = AtmosphereStorm.Move(lon, lat, east, north, 6 * AtmosphereStorm.Pace);
             if (guard && lat * path[0].Latitude < 0)
             {

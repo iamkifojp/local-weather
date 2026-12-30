@@ -44,7 +44,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [W2 complete](w2-local-weather.md) | Codex | Winter cyclones: fronts, squall, rain and snow at a colony | Accepted by the owner on 31 December 2026 with two recorded misses (`4f Harbin +15.3%` wet hours; `11-dev` `|lat| < 15°` indirect `lowWind` diffs) |
 | [W3 built](w3-in-the-game.md) | Claude Code | Winter cyclones in the game: name, warning, map, HUD, Weather tab, damage | One windowed storm at a test colony, with reload and clearing |
 | [W4 complete](w4-recheck.md) | Codex | Rechecked snow, whiteouts and site filters. Verified natural cirrus and a blizzard. | Owner approved 3 mm/h, 8 m/s and the existing 1.2 filters on 31 December 2026 |
-| 6B-2 | Claude Code | Storm settings and preview, in English | The owner approves a mockup, then the page in the game. Changes reach future storms only |
+| 6B-2 · complete | Claude Code | [Typhoon settings](6b2-storm-settings.md), in English | Two sliders and a yearly number, no track map (owner). Changes reach future storms only |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
 | 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
 | 6B-3 | Claude Code | Japanese and Chinese, once the English text is final | No missing text, and the layout fits in all three languages |
@@ -129,11 +129,11 @@ Also: API only moved from the presets to Advanced, and grays out the other optio
 
 **Owner feedback, same day.** The layout looks good, but gray headings read like grayed-out options. Headings are now gold with a line below, and the tag says "1.2 only". The same look passed again 1/1 (`pickle-vqr1vr05`). The slider titles under Advanced got the gold color afterwards, build only.
 
-**Renamed.** The owner found "Regional wind" unclear, so the 1.1 option is now "Local wind for turbines". Its default and saved key are unchanged. The Japanese and Chinese names still say regional wind and change in 6B-2.
+**Renamed.** The owner found "Regional wind" unclear, so the 1.1 option is now "Local wind for turbines". Its default and saved key are unchanged. The Japanese and Chinese names still say regional wind and change in 6B-3.
 
 **Full planet advice.** At the owner's request, the tooltips for choosing 1.2 for new games, in play and in the main menu, now say that the wind model needs 100% of the planet. On smaller planets the missing part copies the nearest known tiles.
 
-Japanese and Chinese show English for the new text until 6B-2.
+Japanese and Chinese show English for the new text until 6B-3.
 
 **Review fix (30 December 2026, Antigravity).** `ResetDisplay()` now returns early under `API only` so it cannot silently exit `API only` by re-enabling the preview and calling `MarkCustom()`, and both `Reset storms` and `Reset display` gray out under `API only` (while `Reset all to Balanced` remains active). Owner accepted 6B-1 and cleared 6C-1. Release builds (`LocalWeather`, `LocalWeather.Steps`) and XML syntax checks passed; no game launch rerun.
 
@@ -299,7 +299,7 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 
 **Translation moved (owner, 31 December 2026).** Japanese and Chinese wait until 6D and 6E have finished changing the English text. They are now 6B-3, just before 6F.
 
-**Status.** [Mockup reviewed](6b2-storm-settings.md). Nothing is built in the game yet.
+**Status.** [Complete, 31 December 2026](6b2-storm-settings.md#as-built--31-december-2026).
 
 - Typhoon number and strength, with the yearly quantity in words. Changes affect future storms only. The owner dropped the map of tracks and classic paths on 31 December 2026.
 - One plain line when the checker has adjusted a planet. Done in 6C-5 as the top of the Your planet page, English only.

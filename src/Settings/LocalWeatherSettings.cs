@@ -54,6 +54,8 @@ internal sealed class LocalWeatherSettings : ModSettings
     /// so a file without the key stays on 1.1.
     /// </summary>
     internal bool NewWeather;
+    /// <summary>How many typhoons new games have and how strong they are. Each save then keeps its own.</summary>
+    internal TyphoonDial NewTyphoons = TyphoonDial.Normal;
     /// <summary>True once an existing player has been told about 1.2. New players are never told.</summary>
     internal bool ToldOfNewWeather;
     internal TurbineMode TurbineDirection = TurbineMode.Balanced;
@@ -141,6 +143,9 @@ internal sealed class LocalWeatherSettings : ModSettings
         // A file without this key predates regional wind, so it belongs to an existing installation: keep wind off.
         Scribe_Values.Look(ref RegionalWind, "regionalWind", false, forceSave: true);
         Scribe_Values.Look(ref NewWeather, "newWeather", false, forceSave: true);
+        string? newTyphoons = NewTyphoons.ToString();
+        Scribe_Values.Look(ref newTyphoons, "newTyphoons", null, forceSave: true);
+        NewTyphoons = TyphoonDial.Read(newTyphoons) ?? TyphoonDial.Normal;
         // Existing turbinePower selections controlled direction only.
         TurbineDirection = TurbineSetting("turbinePower", TurbineDirection, TurbineMode.Balanced);
         TurbineSpeed = TurbineSetting("turbineSpeed", TurbineSpeed, TurbineMode.Vanilla);

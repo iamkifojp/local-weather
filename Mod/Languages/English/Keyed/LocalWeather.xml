@@ -37,7 +37,7 @@
   <LocalWeather_SwingMaxTip>The highest multiple of the usual day–night temperature difference a local climate can produce.</LocalWeather_SwingMaxTip>
   <LocalWeather_Diagnostics>Show developer diagnostics</LocalWeather_Diagnostics>
   <LocalWeather_DiagnosticsTip>Show climate data, current factors and the weather odds log action while developer mode is on.</LocalWeather_DiagnosticsTip>
-  <LocalWeather_SettingsScope>Options apply to every save. Each save remembers whether it uses 1.1 or 1.2.</LocalWeather_SettingsScope>
+  <LocalWeather_SettingsScope>Options apply to every save. Each save keeps its own weather version and typhoon settings.</LocalWeather_SettingsScope>
   <LocalWeather_GroupWeather>Weather</LocalWeather_GroupWeather>
   <LocalWeather_GroupStorms>Storms</LocalWeather_GroupStorms>
   <LocalWeather_GroupClimate>Wind and temperature</LocalWeather_GroupClimate>
@@ -109,6 +109,29 @@ For the most accurate weather, generate 100% of the planet. The 1.2 wind model n
 For the full climate, generate 100% of the planet. Planets with more ocean and land in both hemispheres have more kinds of storm country, and a gravship can take you there. Larger planets can cost performance.</LocalWeather_RegionalStormsTip>
   <LocalWeather_Typhoons>Typhoons</LocalWeather_Typhoons>
   <LocalWeather_TyphoonsTip>Typhoons form over warm seas, cross the planet and bring gales, torrential rain and sometimes a calm eye. The ship forecasts up to five days ahead. Colonies begin tracking a typhoon when warned, up to 12 hours before arrival. After it passes, they lose track when it moves farther away than it was at the warning. Typhoons are most common in summer and autumn, so choose one of those as your starting season if you want to meet one.</LocalWeather_TyphoonsTip>
+  <LocalWeather_TyphoonMany>How many typhoons: {0}</LocalWeather_TyphoonMany>
+  <LocalWeather_TyphoonMany0>Far fewer</LocalWeather_TyphoonMany0>
+  <LocalWeather_TyphoonMany1>Fewer</LocalWeather_TyphoonMany1>
+  <LocalWeather_TyphoonMany2>Normal</LocalWeather_TyphoonMany2>
+  <LocalWeather_TyphoonMany3>More</LocalWeather_TyphoonMany3>
+  <LocalWeather_TyphoonMany4>Many more</LocalWeather_TyphoonMany4>
+  <LocalWeather_TyphoonManyTip>How often typhoons form over the planet's warm seas. Places far from those seas may notice no difference.
+
+Each save keeps its own setting. In a game this changes only the save you are playing, and only typhoons that have not formed yet. In the main menu it sets new games.</LocalWeather_TyphoonManyTip>
+  <LocalWeather_TyphoonStrong>How strong they are: {0}</LocalWeather_TyphoonStrong>
+  <LocalWeather_TyphoonStrong0>Much weaker</LocalWeather_TyphoonStrong0>
+  <LocalWeather_TyphoonStrong1>Weaker</LocalWeather_TyphoonStrong1>
+  <LocalWeather_TyphoonStrong2>Normal</LocalWeather_TyphoonStrong2>
+  <LocalWeather_TyphoonStrong3>Stronger</LocalWeather_TyphoonStrong3>
+  <LocalWeather_TyphoonStrong4>Much stronger</LocalWeather_TyphoonStrong4>
+  <LocalWeather_TyphoonStrongTip>How strong the winds of typhoons can grow. Stronger ones also bring heavier rain.
+
+Each save keeps its own setting. In a game this changes only the save you are playing, and only typhoons that have not formed yet. In the main menu it sets new games.</LocalWeather_TyphoonStrongTip>
+  <LocalWeather_TyphoonsCounting>Counting this planet's typhoons…</LocalWeather_TyphoonsCounting>
+  <LocalWeather_TyphoonsMany>About {0} typhoons a year on this planet.</LocalWeather_TyphoonsMany>
+  <LocalWeather_TyphoonsOne>About one typhoon a year on this planet.</LocalWeather_TyphoonsOne>
+  <LocalWeather_TyphoonsFew>Less than one typhoon a year on this planet.</LocalWeather_TyphoonsFew>
+  <LocalWeather_TyphoonsNone>This planet's seas are too cool or too small for typhoons.</LocalWeather_TyphoonsNone>
   <LocalWeather_WindDamage>Storm wind damage: {0}</LocalWeather_WindDamage>
   <LocalWeather_WindDamageNone>No damage</LocalWeather_WindDamageNone>
   <LocalWeather_WindDamageBalanced>Balanced</LocalWeather_WindDamageBalanced>
@@ -380,6 +403,7 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_PlanetNoSea>There is too little tropical sea to compare with other planets. Expect few typhoons or none.</LocalWeather_PlanetNoSea>
   <LocalWeather_PlanetStorms>This planet would have about {0} typhoons a year. Some are left out, evenly through the year, to leave about {1}.</LocalWeather_PlanetStorms>
   <LocalWeather_PlanetCold>This planet is so cold that some places would get almost no rain or snow. It now falls on more days. The cold and the yearly amount stay the same.</LocalWeather_PlanetCold>
+  <LocalWeather_PlanetDial>You have changed how many typhoons form or how strong they are. This page shows the planet's normal typhoons.</LocalWeather_PlanetDial>
   <LocalWeather_PlanetPartial>Only part of this planet was generated. Winds and typhoons have to guess the rest, so they are less accurate than on a full planet.</LocalWeather_PlanetPartial>
   <LocalWeather_PlanetEveryday>Everyday wind and lows</LocalWeather_PlanetEveryday>
   <LocalWeather_PlanetWind>Average wind on land</LocalWeather_PlanetWind>

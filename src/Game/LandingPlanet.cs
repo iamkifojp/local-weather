@@ -17,8 +17,9 @@ namespace PlanetsmithLocalWeather;
 /// </summary>
 internal static class LandingPlanet
 {
-    private sealed class SiteYears(PlanetTile tile, int first, WeatherMoment[][] years) : WeatherSource
+    private sealed class SiteYears(AtmosphereWorld planet, PlanetTile tile, int first, WeatherMoment[][] years) : WeatherSource
     {
+        internal readonly AtmosphereWorld Planet = planet;
         internal readonly PlanetTile Tile = tile;
         internal readonly int First = first;
         private readonly long start = (long)first * AtmosphereSystems.YearHours;
@@ -35,6 +36,8 @@ internal static class LandingPlanet
     private static int start, frame = -1;
     private static ulong print;
     private static Task<AtmosphereWorld>? work;
+    // The same planet with the typhoon settings of new games, when they are not normal.
+    private static Task<AtmosphereWorld>? tuned;
     private static SiteYears? site;
     private static bool failed;
 
@@ -61,7 +64,7 @@ internal static class LandingPlanet
         try
         {
             if (work != null)
-                return work.IsCompleted ? work.GetAwaiter().GetResult() : null;
+                return work.IsCompleted ? Tuned(work.GetAwaiter().GetResult()) : null;
             if (frame == Time.frameCount)
                 return null;
             frame = Time.frameCount;
@@ -81,13 +84,26 @@ internal static class LandingPlanet
         return null;
     }
 
+    private static AtmosphereWorld? Tuned(AtmosphereWorld planet)
+    {
+        TyphoonHistory wanted = ColonyWeather.Typhoons;
+        if (planet.Typhoons.Same(wanted))
+            return planet;
+        if (tuned is { IsCompleted: false })
+            return null;
+        if (tuned?.GetAwaiter().GetResult() is { } made && made.Typhoons.Same(wanted))
+            return made;
+        tuned = Task.Run(() => planet.With(wanted));
+        return null;
+    }
+
     /// <summary>The hours a colony on this tile would live through, for the year of landing and the next. Null while unknown.</summary>
     internal static WeatherSource? Hours(PlanetTile tile, long tick)
     {
         if (Ready() is not { } planet || tick < 0)
             return null;
         int year = (int)(tick / GenDate.TicksPerYear);
-        if (site is { } known && known.Tile == tile && known.First == year)
+        if (site is { } known && known.Tile == tile && known.First == year && ReferenceEquals(known.Planet, planet))
             return known;
         try
         {
@@ -98,7 +114,7 @@ internal static class LandingPlanet
             bool late = tick % GenDate.TicksPerYear >= GenDate.TicksPerYear - 6L * GenDate.TicksPerDay;
             WeatherMoment[][] years = late ? [planet.Year(place, usual, year, local), planet.Year(place, usual, year + 1, local)]
                 : [planet.Year(place, usual, year, local)];
-            return site = new(tile, year, years);
+            return site = new(planet, tile, year, years);
         }
         catch (Exception exception)
         {
@@ -117,7 +133,7 @@ internal static class LandingPlanet
 
     internal static void Clear()
     {
-        (owner, climate, copy, start, frame, print, work, site, failed) = (null, null, null, 0, -1, 0, null, null, false);
+        (owner, climate, copy, start, frame, print, work, tuned, site, failed) = (null, null, null, 0, -1, 0, null, null, null, false);
         Trouble = null;
         LiveTyphoonMap.Forget();
         SiteForecast.Clear();
@@ -125,7 +141,7 @@ internal static class LandingPlanet
 
     private static void Fail(Exception exception)
     {
-        (copy, work, site, failed) = (null, null, null, true);
+        (copy, work, tuned, site, failed) = (null, null, null, null, true);
         Trouble = exception.ToString();
         Log.Warning($"[Local Weather] The new weather could not be worked out for the landing screen, which shows the 1.1 weather. {exception}");
     }

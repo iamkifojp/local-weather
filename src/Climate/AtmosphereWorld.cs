@@ -15,13 +15,18 @@ internal sealed class AtmosphereWorld
         ["rain", "dark_bank", "towers", "veil", "streaks", "clearing", "wind_turn", "puffs", "mist", "grey", "clear"];
 
     private readonly AtmosphereSystems systems;
-    private readonly AtmosphereStorms storms;
+    // The storms there are, and those there would be if the settings of today had always applied. Without a change they are the same object.
+    private readonly AtmosphereStorms storms, steady;
+    // The planet as it was up to the last change of the typhoon settings, or null.
+    private readonly AtmosphereWorld? before;
     private OrbitalFilter? orbital;
 
     internal int Seed { get; }
 
     /// <summary>What the check of this planet found, or null for an offline comparison without one.</summary>
     internal PlanetReport? Report { get; }
+    /// <summary>The typhoon settings this planet has had.</summary>
+    internal TyphoonHistory Typhoons => storms.History;
     internal (int Turned, int Eased, int Refused) Guards => storms.Guards;
 
     // Share the immutable wind fields without retaining the colony's moving systems.
@@ -32,7 +37,7 @@ internal sealed class AtmosphereWorld
 
     private AtmosphereWorld(PlanetCheck check, int seed)
     {
-        (Seed, Report, storms) = (seed, check.Report, check.Storms);
+        (Seed, Report, storms, steady) = (seed, check.Report, check.Storms, check.Storms);
         systems = new(check.Winds, seed, milderC: check.Report.MilderC);
         storms.Rest();
     }
@@ -43,22 +48,62 @@ internal sealed class AtmosphereWorld
         Seed = seed;
         var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles), (rules ?? WindRules.Current).LevelSea);
         systems = new(winds, seed, rules);
-        storms = new(winds, tiles, seed, rules);
+        storms = steady = new(winds, tiles, seed, rules);
         storms.Through(AtmosphereStormSite.ExpectedYears - 1);
         storms.Rest();
     }
 
-    private AtmosphereWorld(AtmosphereWorld planet) =>
-        (Seed, Report, systems, storms) = (planet.Seed, planet.Report, planet.PreviewSystems(), planet.storms);
+    private AtmosphereWorld(AtmosphereWorld planet, bool usual = false)
+    {
+        (Seed, Report, systems, steady) = (planet.Seed, planet.Report, planet.PreviewSystems(), planet.steady);
+        (storms, before) = usual ? (steady, null) : (planet.storms, planet.before);
+    }
+
+    private AtmosphereWorld(AtmosphereWorld planet, TyphoonHistory history)
+    {
+        (Seed, Report) = (planet.Seed, planet.Report);
+        if (history.Count > 1)
+            before = new(planet, history.Before);
+        systems = before?.systems ?? planet.PreviewSystems();
+        storms = planet.Known(history);
+        steady = history.Count > 1 ? planet.Known(new(history.Now)) : storms;
+    }
+
+    private AtmosphereStorms Known(TyphoonHistory history)
+    {
+        for (AtmosphereWorld? at = this; at != null; at = at.before)
+            foreach (AtmosphereStorms known in (AtmosphereStorms[])[at.storms, at.steady])
+                if (known.History.Same(history))
+                    return known;
+        return new(storms, history);
+    }
+
+    /// <summary>The same planet with these typhoon settings, whichever it has now. Takes about half a second.</summary>
+    internal AtmosphereWorld With(TyphoonHistory history)
+    {
+        if (Typhoons.Same(history))
+            return this;
+        var made = new AtmosphereWorld(this, history);
+        made.steady.Through(AtmosphereStormSite.ExpectedYears - 1);
+        made.steady.Rest();
+        return made;
+    }
+
+    /// <summary>Typhoons in an average year on the whole planet, if these settings had always applied.</summary>
+    internal double TyphoonsAYear(TyphoonDial dial) => dial == TyphoonDial.Normal && Report is { } report ? report.StormsUsed :
+        Known(new(dial)).Through(AtmosphereStormSite.ExpectedYears - 1).Length / (double)AtmosphereStormSite.ExpectedYears;
 
     /// <summary>The same planet with its own working memory, so that reading other places never disturbs a colony.</summary>
     internal AtmosphereWorld Preview() => new(this);
+
+    /// <summary>A preview for describing a place's usual weather, where today's typhoon settings have always applied.</summary>
+    internal AtmosphereWorld Usual() => new(this, true);
 
     /// <summary>Typhoons a year that bring gales to a place, over as many years as its usual typhoon rain.</summary>
     internal double Gales(in AtmospherePlace place)
     {
         int found = 0;
-        foreach (AtmosphereStorm storm in storms.Through(AtmosphereStormSite.ExpectedYears - 1))
+        foreach (AtmosphereStorm storm in steady.Through(AtmosphereStormSite.ExpectedYears - 1))
             foreach (var hour in AtmosphereStormSite.Pass(storm, place.LongitudeDeg, place.LatitudeDeg))
                 if (hour.WindMs >= TyphoonApproach.GaleMs)
                 {
@@ -70,7 +115,25 @@ internal sealed class AtmosphereWorld
 
     /// <summary>Typhoon rain in an average year. Ask once for each place and pass it to <see cref="Year"/>.</summary>
     internal double Expected(in AtmospherePlace place) =>
-        AtmosphereStormSite.Expected(storms.Through(AtmosphereStormSite.ExpectedYears - 1), place.LongitudeDeg, place.LatitudeDeg);
+        AtmosphereStormSite.Expected(steady.Through(AtmosphereStormSite.ExpectedYears - 1), place.LongitudeDeg, place.LatitudeDeg);
+
+    /// <summary>
+    /// One year as a colony lives it. The hours before a change of the typhoon settings stay exactly as they were, though a
+    /// year's storms and its usual typhoon rain otherwise touch every hour of it.
+    /// </summary>
+    /// <param name="usual">Usual typhoon rain at this place by settings. Filled when needed. Keep one for each place.</param>
+    internal WeatherMoment[] Lived(in AtmospherePlace place, int year, AtmosphereLocalWind? local, Dictionary<TyphoonDial, double> usual)
+    {
+        long changed = before == null ? 0 : Typhoons.Changed / AtmosphereStorm.Hour - (long)year * AtmosphereSystems.YearHours;
+        if (changed >= AtmosphereSystems.YearHours)
+            return before!.Lived(place, year, local, usual);
+        if (!usual.TryGetValue(Typhoons.Now, out double expected))
+            usual[Typhoons.Now] = expected = Expected(place);
+        WeatherMoment[] hours = Year(place, expected, year, local);
+        if (changed > 0)
+            Array.Copy(before!.Lived(place, year, local, usual), hours, changed);
+        return hours;
+    }
 
     /// <summary>Every hour of one year at a place, typhoons included.</summary>
     /// <param name="local">The colony's surroundings. Without them the local wind is the region's.</param>
@@ -174,12 +237,16 @@ internal sealed class AtmosphereWorld
     }
 
     /// <summary>Fast orbital-scan filter lookup built once per planet from the wind grid and 20-year typhoon tracks.</summary>
-    internal OrbitalFilter Orbital() => orbital ??= new(systems.Winds, storms.Through(AtmosphereStormSite.ExpectedYears - 1));
+    internal OrbitalFilter Orbital() => orbital ??= new(systems.Winds, steady.Through(AtmosphereStormSite.ExpectedYears - 1));
 
     /// <summary>Drops what is only needed while years are being made. Anything asked for again is worked out to the same answer.</summary>
     internal void Rest()
     {
-        storms.Rest();
+        for (AtmosphereWorld? at = this; at != null; at = at.before)
+        {
+            at.storms.Rest();
+            at.steady.Rest();
+        }
         systems.ForgetAll();
     }
 }

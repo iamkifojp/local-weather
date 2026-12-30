@@ -32,10 +32,11 @@ internal static class LiveAtmosphere
         private const int YearHours = AtmosphereSystems.YearHours;
 
         private volatile Tuple<int, WeatherMoment[]>[] years = [];
-        private double? expected;
+        private readonly Dictionary<TyphoonDial, double> usual = [];
         private Task? work;
 
         internal readonly PlanetTile Tile = tile;
+        internal (PlanetTile, AtmospherePlace, AtmosphereLocalWind) Site => (Tile, place, local);
 
         internal override StormPlace Place { get; } = new((float)place.Dampness, (float)place.Inland, (float)place.Monsoon, (float)place.LatitudeDeg);
 
@@ -57,14 +58,13 @@ internal static class LiveAtmosphere
 
         internal void Make(int year)
         {
-            double usual = expected ??= atmosphere.Expected(place);
-            var made = Tuple.Create(year, atmosphere.Year(place, usual, year, local));
+            var made = Tuple.Create(year, atmosphere.Lived(place, year, local, usual));
             // A reload just after New Year can land in a storm that already had its flood or tornado opportunity.
             // Only recover the earlier year when the starting colony actually has a cross-year passage.
             long first = (long)year * YearHours;
             if (year > 0 && years.Length == 0 && (TornadoThresholds.Thunderstorm(made.Item2[0]) ||
                 Array.Exists(made.Item2, m => m.RainPassage?.FirstHour < first || m.Passage?.FirstHour < first)))
-                years = [Tuple.Create(year - 1, atmosphere.Year(place, usual, year - 1, local))];
+                years = [Tuple.Create(year - 1, atmosphere.Lived(place, year - 1, local, usual))];
             // The year before stays until the one after is ready.
             years = [.. Array.FindAll(years, y => Math.Abs(y.Item1 - year) == 1), made];
         }
@@ -208,10 +208,15 @@ internal static class LiveAtmosphere
     /// <summary>The settings window was closed.</summary>
     internal static void SettingsChanged()
     {
+        bool changed = ColonyWeather.ApplyTyphoons();
         if (!Wanted)
             Stop();
-        else if (Current.ProgramState == ProgramState.Playing && !Active && !working)
+        else if (Current.ProgramState != ProgramState.Playing)
+            return;
+        else if (working ? changed : !Active)
             Start();
+        else if (changed)
+            Change();
     }
 
     private static void Start()
@@ -220,9 +225,7 @@ internal static class LiveAtmosphere
         if (!Wanted || Current.ProgramState != ProgramState.Playing || Find.World is not { } world)
             return;
         long start = Stopwatch.GetTimestamp();
-        List<Colony> found = [];
         List<(PlanetTile Tile, AtmospherePlace Place, AtmosphereLocalWind Local)> places = [];
-        WorkCount count = new();
         if (!PlanetsmithWorldTiles.TryCopy(out var tiles, out string why))
         {
             LandingPlanet.Clear();
@@ -243,13 +246,10 @@ internal static class LiveAtmosphere
                 }
                 places.Add((map.Tile, place, local));
             }
-        int seed = world.info.Seed, tick = Math.Max(0, GenTicks.TicksAbs), year = tick / TicksPerDay / 60, day = tick / TicksPerDay % 60, mine = ++run;
+        int seed = world.info.Seed;
         double copied = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        AtmosphereWorld? made = null;
-        working = true;
-        LongEventHandler.QueueLongEvent(() =>
+        Work(world, places, copied, () =>
         {
-            long from = Stopwatch.GetTimestamp();
             AtmosphereWorld calculated;
             try
             {
@@ -260,6 +260,34 @@ internal static class LiveAtmosphere
                 calculated = AtmosphereWorld.Checked(tiles, seed);
             }
             (tiles, begun) = (null, null);      // the game may hold on to this step for a while
+            return calculated;
+        });
+    }
+
+    /// <summary>The typhoon settings changed. The same planet goes on, and only what comes next is different.</summary>
+    private static void Change()
+    {
+        AtmosphereWorld? planet = atmosphere;
+        Work(Find.World, [.. Array.ConvertAll(colonies, c => c.Site)], 0, () =>
+        {
+            var from = planet!;
+            planet = null;
+            return from;
+        });
+    }
+
+    private static void Work(World world, List<(PlanetTile Tile, AtmospherePlace Place, AtmosphereLocalWind Local)> places, double copied, Func<AtmosphereWorld> read)
+    {
+        List<Colony> found = [];
+        WorkCount count = new();
+        TyphoonHistory typhoons = ColonyWeather.Typhoons;
+        int tick = Math.Max(0, GenTicks.TicksAbs), year = tick / TicksPerDay / 60, day = tick / TicksPerDay % 60, mine = ++run;
+        AtmosphereWorld? made = null;
+        working = true;
+        LongEventHandler.QueueLongEvent(() =>
+        {
+            long from = Stopwatch.GetTimestamp();
+            AtmosphereWorld calculated = read().With(typhoons);
             foreach (var (tile, place, local) in places)
             {
                 Colony colony = new(calculated, tile, place, local, count);

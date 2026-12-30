@@ -25,7 +25,7 @@ internal static class PlanetPage
 
     private enum State { NoPlanet, Old, ApiOnly, Working, Stopped, Ready }
 
-    private static AtmosphereWorld? World => Current.ProgramState == ProgramState.Playing ? LiveAtmosphere.Planet : LandingPlanet.Ready();
+    internal static AtmosphereWorld? World => Current.ProgramState == ProgramState.Playing ? LiveAtmosphere.Planet : LandingPlanet.Ready();
 
     private static State Now(PlanetReport? report) =>
         Find.World == null || (Current.ProgramState != ProgramState.Playing && !TileTyphoons.BeforeLanding) ? State.NoPlanet :
@@ -63,6 +63,7 @@ internal static class PlanetPage
         if (report.StormsChanged) Point("Storms", Storms(report.StormsFound), Storms(report.StormsUsed));
         if (report.MilderC != 0) Point("Cold");
         if (Find.World.PlanetCoverage < 1f) Point("Partial");
+        if (ColonyWeather.Typhoons.Now != TyphoonDial.Normal) Point("Dial");
 
         if (report.Winds is { } wind)
         {
@@ -174,6 +175,7 @@ internal static class PlanetPage
             else
                 Line($"Tropical sea: too little to check");
             Line($"Typhoons a year: found {report.StormsFound:F2}, goal {report.StormsGoal:F2}, used {report.StormsUsed:F2}, chance x{report.Rate:F4}{(report.StormsChanged ? " (CHANGED)" : " (unchanged)")}");
+            Line($"Typhoon settings (number, strength, 2,2 is normal), with the tick of each change: {ColonyWeather.Typhoons.Save() ?? "2,2"}");
             var (turned, eased, refused) = world!.Guards;
             Line($"Safety limits used so far: equator {turned}, strongest wind {eased}, full year {refused}");
             Line($"Rain timing reads a planet {report.MilderC:F2} C milder{(report.MilderC != 0 ? " (CHANGED)" : " (unchanged)")}");

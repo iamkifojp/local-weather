@@ -145,7 +145,7 @@ internal sealed class WeatherSettingsWindow
             }
             listing.Gap(18f);
             if (ResetButton("LocalWeather_ResetAll", always: true))
-                settings.ResetAll();
+                ResetWith(settings.ResetAll);
         }
 
         void DrawStorms()
@@ -153,6 +153,7 @@ internal sealed class WeatherSettingsWindow
             // 1.2 storms are part of the moving weather, so its switch covers only what they do to a colony.
             Check(modern ? "LocalWeather_StormEvents" : "LocalWeather_RegionalStorms", ref settings.RegionalStorms);
             Check("LocalWeather_Typhoons", ref settings.Typhoons, storm: true);
+            DrawTyphoons();
             Choice("LocalWeather_WindDamage", settings.TyphoonDamage, mode => settings.TyphoonDamage = mode,
                 settings.RegionalStorms && (modern || settings.Typhoons), 24f);
             Check("LocalWeather_Tornadoes", ref settings.Tornadoes, storm: true);
@@ -167,7 +168,31 @@ internal sealed class WeatherSettingsWindow
             Check("LocalWeather_FloodSeasons", ref settings.FloodSeasons);
             listing.Gap(18f);
             if (ResetButton("LocalWeather_ResetStorms"))
-                settings.ResetStorms();
+                ResetWith(settings.ResetStorms);
+        }
+
+        // These change the weather itself, so they work even while the warnings and damage above are off.
+        void DrawTyphoons()
+        {
+            TyphoonDial dial = ColonyWeather.Picked;
+            int many = Level("LocalWeather_TyphoonMany", dial.Many), strong = Level("LocalWeather_TyphoonStrong", dial.Strong);
+            if ((many, strong) != (dial.Many, dial.Strong))
+                ColonyWeather.Picked = dial = new(many, strong);
+            if (!modern || apiOnly || TyphoonCount.Line(PlanetPage.World, dial) is not { } line)
+                return;
+            Rect row = listing.GetRect(Text.LineHeight);
+            listing.Gap(listing.verticalSpacing);
+            row.xMin += 24f;
+            Widgets.Label(row, line);
+        }
+
+        int Level(string key, int level) => Mathf.RoundToInt(NewSlider(key + "Tip", key.Translate((key + level).Translate()),
+            level, 0f, TyphoonDial.Most, true, 1f, 24f));
+
+        void ResetWith(Action reset)
+        {
+            reset();
+            ColonyWeather.Picked = TyphoonDial.Normal;
         }
 
         void DrawClimate()
@@ -371,14 +396,15 @@ internal sealed class WeatherSettingsWindow
             }
         }
 
-        float NewSlider(string tip, string label, float value, float min, float max, bool usable)
+        float NewSlider(string tip, string label, float value, float min, float max, bool usable, float step = .05f, float indent = 0f)
         {
             if (!modern)
             {
-                New(label, tip);
+                New(label, tip, indent);
                 return value;
             }
             Rect row = listing.GetRect(30f);
+            row.xMin += indent;
             TooltipHandler.TipRegion(row, tip.Translate());
             if (!usable || apiOnly)
             {
@@ -386,7 +412,7 @@ internal sealed class WeatherSettingsWindow
                 return value;
             }
             Widgets.Label(row.LeftPart(.5f), label);
-            return Widgets.HorizontalSlider(row.RightPart(.46f), value, min, max, middleAlignment: true, roundTo: .05f);
+            return Widgets.HorizontalSlider(row.RightPart(.46f), value, min, max, middleAlignment: true, roundTo: step);
         }
 
         bool ResetButton(string key, bool always = false)

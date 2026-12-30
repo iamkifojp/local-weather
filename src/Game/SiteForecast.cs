@@ -72,7 +72,7 @@ internal static class SiteForecast
                 Save(tile.tileId, new(null, reason = why));
                 return null;
             }
-            AtmosphereWorld from = preview ??= planet.Preview();
+            AtmosphereWorld from = preview ??= planet.Usual();
             working = tile.tileId;
             work = Task.Run(() => SiteClimate.Of(from, site));
         }

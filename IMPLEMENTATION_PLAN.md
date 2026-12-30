@@ -3328,3 +3328,11 @@ For the final version. The trial build stays as it is for T3.
 - [Typhoon settings mockup and offline trial](docs/atmosphere/6b2-storm-settings.md): number, strength and westward push, with a year of real tracks. Changes can reach future storms only. No game code changed, no game launch.
 - **Awaiting the owner:** the mockup, and whether to leave out classic paths and wind strength as recommended. Local `main`, unpushed.
 - **Owner review, same day.** No track map, because it spoils exploration and a later forecast technology. Quantity only, no classic paths in 1.2. Leaving out the westward push is recommended and awaits the owner.
+
+### 6B-2 complete · 31 December 2026 · Claude Code
+
+- [Typhoon settings as built](docs/atmosphere/6b2-storm-settings.md#as-built--31-december-2026): two sliders and the yearly number on the Storms page. No track map, classic paths, westward push or wind strength, as the owner decided.
+- `TyphoonHistory` holds the settings and their start ticks, `AtmosphereWorld.With` applies them and `Lived` keeps past hours exact. A save without the value has normal typhoons.
+- Also fixed: the limit of 120 storms a year left no late typhoons for "Many more" on a very stormy planet. It now grows with the slider.
+- **Checks.** Release builds clean, `typhoon-settings` passed, one windowed run passed 1/1 (`pickle-hrcmsk_4`). The limit was fixed after that run and measured offline. No full suite. Not checked in the game: the main menu sliders and a change during a typhoon.
+- **Next: 6D, Codex**, after the phase gate. Local `main`, unpushed.
