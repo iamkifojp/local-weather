@@ -29,7 +29,7 @@ Committed before any candidate was run. The day-to-day limit and Casey Station's
 
 ## Result · 30 December 2026 · awaiting the owner
 
-**Wind now changes from day to day, but three calibration limits are still missed.** Across the ten cities the typical daily change rises from 0.15 to 1.37 m/s (target 0.6, ERA5 1.14) and the average speed is right to 0.02 m/s. Calm share, strong-hour share and direction miss. The seven check cities, scored once after the candidate was locked in `707331b`, improve in the same way and also miss some limits.
+**Wind now changes from day to day, but three calibration limits are still missed.** Across the ten cities the typical daily change rises from 0.15 to 1.37 m/s (target 0.6, ERA5 1.14) and the average over all ten matches ERA5, with a typical error of 0.54 m/s at each city. Calm share, strong-hour share and direction miss. The seven check cities, scored once after the candidate was locked in `707331b`, improve in the same way and also miss some limits.
 
 | Measure | Limit | Before | Now | Check cities before | Check cities now |
 |---|---|---:|---:|---:|---:|
@@ -62,7 +62,19 @@ All five groups pass the 0.5 limit. The seasonal global maps are unchanged and s
 3. **Pressure slopes of 90% at 850 hPa and 60% at 250 hPa,** up from 75% and 35%. Changes now run 1 : 1.48 : 2.12 at 35–60°, against ERA5's 1 : 1.48 : 3.52. The upper level stays low because the background does not reach it.
 4. **More shelter on rugged ground.** Rough tiles all around slow the wind from every direction. Small hills barely count.
 
-Rain reads the lower wind without the background, so the background leaves rain alone. The extra systems and fuller slopes do move it. Yearly totals are unchanged, wet hours go from 20.7% to 21.8% and the median dry spell from 63 to 57 h.
+Rain reads the lower wind without the background, so the background leaves rain alone. Checked exactly: adding it changed no hour of rain. The extra systems and fuller slopes do move rain. Yearly totals are unchanged, wet hours go from 20.7% to 21.8% and the median dry spell from 63 to 57 h.
+
+## The aims for the background
+
+| Aim | ERA5 | Before | Now |
+|---|---:|---:|---:|
+| Hours within 0.5 m/s of the seasonal wind, cities | 3% | 77% | 2.6% |
+| Pattern kept at one place after a day, cities | 0.46 | 0.06 | **0.23** |
+| The same at 35–60° | 0.39 | −0.01 | **0.20** |
+| Match with places 11° and 17° east, storm belts | 0.38, 0.09 | – | 0.51, 0.13 |
+| The same in the tropics | 0.34, 0.15 | – | 0.20, −0.16 |
+
+Quiet hours and reach are close to ERA5, though the tropical pattern ends sooner. **The wind forgets yesterday faster than intended:** the aim was about half after a day. The background alone was fitted to 0.39 at one place in the storm belts, but short-lived systems pass on top of it. The last two rows measure the background alone in the game code.
 
 ## What each part does
 
@@ -76,7 +88,7 @@ Ten calibration cities, final wind. Terrain is the bias in m/s.
 | Background, 2× systems, normal speed | −0.03 | 12.9 | 9.3 | 1.37 | +0.36 | −0.47 |
 | **Chosen** | −0.02 | 12.5 | 9.0 | 1.37 | +0.35 | −0.48 |
 
-The background does most of the work. The extra systems bring open flats inside their limit.
+The background does most of the work. The extra systems bring open flats inside their limit. **Slower travel and the layer slopes do not move any registered limit.** Slower travel is there because the owner chose longer passages. The slopes are there to match ERA5's layers. They change the rain in 3.7% of hours and leave average cloud cover at 0.31, but their effect on cloud drift has not been looked at.
 
 ## Why the misses remain
 
@@ -88,7 +100,8 @@ The background does most of the work. The extra systems bring open flats inside 
 
 - The study reproduced the 6C-2 control (158,400 regional and final hours, 320 terrain means) and the saved 2× slower case before any new trial.
 - Release build clean. Planet cloud check passed, 260 of 260 sheets and 484 of 484 open skies. Offline `save-6a` passed. Year 40 read backwards hour by hour equals the whole year exactly.
-- With the old rules, the Python comparison matches all winds. Its everyday and local parts report 70 and 5 misses, identical with the code from before 6C-3. The tool needed one build fix, unrelated to this work.
+- With the old rules, the Python comparison matches all winds. Its everyday and local parts report 70 and 5 misses, identical with the code from before 6C-3. The tool needed one build fix, unrelated to this work. It now guards the old rules only. The new parts have no Python twin.
+- The Pickle test steps and the older 6C-2 tools build. The 6C-2 layer tool still reproduces its saved output.
 - A colony year takes about 7 ms to calculate, from about 3 ms.
 - **Not tested:** nothing was run in the game. Typhoons, warnings, turbines, snow and whiteouts wait for 6C-4 and 6C-6. Existing 1.2 test colonies will see different weather.
 - ERA5's wave shape comes from 2018 alone, on a 5.6° grid.

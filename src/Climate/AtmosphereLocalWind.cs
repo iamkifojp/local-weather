@@ -14,7 +14,7 @@ internal readonly record struct NearbyTile(
 
 /// <summary>
 /// How the ground within three tiles of a colony changes the region's wind: shelter, gaps, slope winds and sea breezes.
-/// The same rule as tools/atmosphere/local_4b.py. Uses no game objects. Safe on any thread.
+/// With <see cref="WindRules.Frozen"/> the same rule as tools/atmosphere/local_4b.py. 6C-3 added shelter among hills. Uses no game objects. Safe on any thread.
 /// </summary>
 internal sealed class AtmosphereLocalWind
 {

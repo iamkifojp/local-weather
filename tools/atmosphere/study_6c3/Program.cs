@@ -59,6 +59,33 @@ if (args[2] == "check")
         }
     });
     Console.WriteLine($"Year 40 read backwards, hour by hour. Largest difference {worst:e1}");
+    // How far the background keeps its pattern: slopes at places east of each other, five seeds, 400 days, 12 starting longitudes.
+    foreach (double y in new[] { 10.0, 47 })
+    {
+        double[] apart = [0, 5.625, 11.25, 16.875, 28.125], sums = new double[5];
+        for (int seed = 0; seed < 5; seed++)
+        {
+            var field = new AtmosphereBackground(seed);
+            Parallel.For(0, 12, start =>
+            {
+                var slopes = apart.Select(x =>
+                {
+                    double[] east = new double[9600], north = new double[9600];
+                    field.Add(1, -180 + 30 * start + x, y, 0, new double[9600], east, north);
+                    return (east, north);
+                }).ToArray();
+                for (int k = 0; k < apart.Length; k++)
+                {
+                    double sum = 0;
+                    for (int h = 0; h < 9600; h++)
+                        sum += slopes[0].east[h] * slopes[k].east[h] + slopes[0].north[h] * slopes[k].north[h];
+                    lock (sums)
+                        sums[k] += sum;
+                }
+            });
+        }
+        Console.WriteLine($"Background at {y}°, correlation {string.Join(", ", apart.Select((x, k) => $"{x}°: {sums[k] / sums[0]:f2}"))}");
+    }
     foreach (var (label, rules) in new[] { ("freeze", WindRules.Frozen), ("current", WindRules.Current), ("freeze", WindRules.Frozen), ("current", WindRules.Current) })
     {
         var world = new AtmosphereSystems(fresh, 0, rules);

@@ -61,7 +61,8 @@ internal sealed class SiteWeather
 
 /// <summary>
 /// Rain, snow, temperature, wind and sky at a place, hour by hour. The world decides how much falls in a year and this
-/// decides when. Repeats the accepted offline rules (fronts_v2 in tools/atmosphere/weather_2b.py) step for step, apart from
+/// decides when. With <see cref="WindRules.Frozen"/> it repeats the accepted offline rules (fronts_v2 in
+/// tools/atmosphere/weather_2b.py) step for step, apart from
 /// <see cref="WeatherCorrections"/>.
 /// Uses no game objects. Safe on any thread.
 /// </summary>
