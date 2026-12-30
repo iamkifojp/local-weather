@@ -1,6 +1,13 @@
 # 6B-2 · Typhoon settings
 
-31 December 2026 · Claude Code · **Mockup waiting for the owner. No game code changed.**
+31 December 2026 · Claude Code · **Mockup reviewed by the owner. No game code changed.**
+
+## Owner review · 31 December 2026
+
+- **No map of tracks.** It would spoil exploration and defeat the purpose of a later weather forecast technology. Show only the quantity.
+- **No classic paths in 1.2.**
+- **Push to the west** is confusing without a map. Recommended to leave out, owner to confirm.
+- Left: how many and how strong, on the existing Storms page. The rest of this page is the proposal as reviewed.
 
 The mockup is `.local/atmosphere/6b2/mockup.html`. Every slider position shows storms calculated for `11-dev`. The trial ran on a scratch copy of the climate code, kept as `trial.patch` and `Program.cs` beside it.
 

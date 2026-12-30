@@ -299,9 +299,9 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 
 **Translation moved (owner, 31 December 2026).** Japanese and Chinese wait until 6D and 6E have finished changing the English text. They are now 6B-3, just before 6F.
 
-**Status.** [Mockup and trial](6b2-storm-settings.md) wait for the owner. Nothing is built in the game yet.
+**Status.** [Mockup reviewed](6b2-storm-settings.md). Nothing is built in the game yet.
 
-- Typhoon paths, westward push, frequency, storm strength and wind strength, with a year of tracks on the world map. Changes affect future storms only.
+- Typhoon number and strength, with the yearly quantity in words. Changes affect future storms only. The owner dropped the map of tracks and classic paths on 31 December 2026.
 - One plain line when the checker has adjusted a planet. Done in 6C-5 as the top of the Your planet page, English only.
 
 **6B-3 · Translation.** Japanese and Simplified Chinese. 184 of 533 text keys are missing in each today, and later stages will add more. "Cloudy" is written directly in [the code](../../src/Patches/AtmospherePatches.cs), so it needs a key first. The old tornado tooltips still say squall lines. Use the game's own terms. The owner reviews the Chinese.

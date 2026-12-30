@@ -3327,3 +3327,4 @@ For the final version. The trial build stays as it is for T3.
 - Owner moved Japanese and Chinese to [6B-3](docs/atmosphere/6-release-plan.md#6b-2--claude-code--storm-settings), after 6D and 6E and before 6F.
 - [Typhoon settings mockup and offline trial](docs/atmosphere/6b2-storm-settings.md): number, strength and westward push, with a year of real tracks. Changes can reach future storms only. No game code changed, no game launch.
 - **Awaiting the owner:** the mockup, and whether to leave out classic paths and wind strength as recommended. Local `main`, unpushed.
+- **Owner review, same day.** No track map, because it spoils exploration and a later forecast technology. Quantity only, no classic paths in 1.2. Leaving out the westward push is recommended and awaits the owner.
