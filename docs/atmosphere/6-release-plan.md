@@ -254,7 +254,7 @@ One set of settings may not suit both. If so, stop and show the owner the trade-
 
 **31 December 2026 · [Offline easing](6c5-checker.md#offline-easing--31-december-2026).** Normal worlds are identical and extreme ones become safe with typhoon inputs alone. The Earth-only ocean correction must come after the checker, because it flattens the tropics past the approved range.
 
-**31 December 2026 · [Height, temperature and rain](6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026), awaiting the owner.** Land height, land temperature and rain need no range. On very cold planets the timing of rain reads a milder planet, because some places otherwise get none.
+**31 December 2026 · [Height, temperature and rain](6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026), approved by the owner.** Land height, land temperature and rain need no range. On very cold planets the timing of rain reads a milder planet, because some places otherwise get none.
 
 ### 6C-6 · Final values and site filters
 
@@ -310,6 +310,13 @@ Agree the exact list with the owner first. The full suite runs only if the owner
 ## Not in this release
 
 Standalone and vanilla planets, the day–night temperature cycle, Weather Tech and modded turbines.
+
+**Land model review (owner, 31 December 2026).** Doubling every mountain left the average colony wind unchanged, which surprised the owner. Review how land shapes wind in a later release. The 6C-3 winds stay frozen for this one. Starting points from the code:
+
+- Regional winds see land averaged over 2.5° cells, about 275 km, so single ranges are blurred. Drag from height stops growing at 3,000 m and from roughness at 800 m.
+- Shelter around a colony levels off as the surrounding ground rises. Hills count by RimWorld’s hilliness class, each with a fixed height, on top of the tile’s elevation.
+- Low ground beside mountains was calm at 80% of sites and volatile at none on `11-dev`. Compare mountain edges, valleys, passes and summits with real stations, by terrain type and not as one average.
+- Land much hotter or colder than its own sea strengthens winds and can starve sites of rain.
 
 ## Main risks
 

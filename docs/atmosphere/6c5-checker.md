@@ -854,7 +854,7 @@ The placeholder rows are not included. Passing lows around typhoons use the plan
 
 ## Land height, land temperature and rain · 31 December 2026
 
-**Draft, awaiting owner approval.** This replaces the three placeholder rows. No checker code in the game.
+**Owner approved, 31 December 2026:** drop the three ranges and add the rain timing rule for cold planets. This replaces the three placeholder rows. No checker code in the game.
 
 | Value | Placeholder | New draft | Why |
 |---|---|---|---|
@@ -888,6 +888,8 @@ One dry site or two still get well under half. Snow and rain are decided by the 
 **Land against sea.** What does cause trouble is land much hotter or colder than its own sea. The strongest regional wind, 15.5 m/s as saved, reached 19.3 with land 10 °C colder, 23.4 at 20 and 32.4 at 40, where a colony saw 40.7 m/s without a typhoon. Land 20 and 40 °C hotter gave 19.8 and 28.0. Land 20 °C colder also left 14 sites short of rain, and the new timing rule would not catch that, because it looks at the sea. No Planetsmith setting tested makes such a planet. Its mountain-cooling slider, from none to double, gave 14.6 to 16.7 m/s and no short sites. Other planet mods might, so check land against sea when their ranges are set for the next release.
 
 **Height.** With mountains cooled as Planetsmith does, the strongest regional surface wind was 15.5 m/s as saved, 14.4 at 1.5 times, 20.1 at double and 29.6 at triple height. A range of 8,000 to 10,000 m brought the last two only to 19.3 and 23.6. Average colony wind was the same at double height and 5% higher at triple. Such a range would also ease each tall tile alone, against the rule to ease broad patterns, and would change everyday winds. It is not worth adding.
+
+**Height matters less than expected.** The owner asked for the land model to be reviewed in a [later release](6-release-plan.md#not-in-this-release). This run does not show that height has no effect. It compares averages over 200 sites, of which 138 are flat and half lie below about 410 m.
 
 **Rain.** At 1.75 times, 1 of 200 sites passed 60 mm in an hour. At 3.5 times, 86 did. Planetsmith’s highest rainfall setting with its slider at the top gives 3.5 times. Such planets have violent downpours, but keep at least 91% of their yearly total and have no more wet hours than before. That is the planet the player chose. At a quarter of normal rain, one site received 44% of its already small total.
 
