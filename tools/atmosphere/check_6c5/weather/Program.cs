@@ -19,13 +19,13 @@ double[] Read(BinaryReader reader, int n)
     return (raw, raw with { WinterC = Read(r, n), SummerC = Read(r, n) }, seed);
 }
 
-void Tracks(string label, AtmosphereTiles tiles, int seed, AtmosphereTiles? steering = null)
+void Tracks(string label, AtmosphereTiles tiles, int seed, AtmosphereTiles? steering = null, int firstYear = 0)
 {
     var storms = new AtmosphereStorms(new(AtmosphereGrid.Build(tiles)), tiles, seed);
     if (steering != null) storms.Steering = new(new AtmosphereWinds(AtmosphereGrid.Build(steering)));
     using var f = new StreamWriter($"{output}/{label}.csv");
     f.WriteLine("id,tick,lon,lat,wind_ms,land,travel");
-    foreach (var s in storms.Through(19))
+    foreach (var s in storms.Through(firstYear + 19).Where(s => s.Start >= firstYear * 1440L * AtmosphereStorm.Hour))
         foreach (var fix in s.Path.Take(s.Shown))
         {
             if (!double.IsFinite(fix.Longitude + fix.Latitude + fix.WindMs + fix.East + fix.North + fix.Damp + fix.SizeDeg + fix.Land))
@@ -35,24 +35,78 @@ void Tracks(string label, AtmosphereTiles tiles, int seed, AtmosphereTiles? stee
     Console.WriteLine(label);
 }
 
-foreach (var name in new[] { "real", "11-dev", "parity-beta" })
-{
-    var (raw, trial, seed) = Load(name);
-    Tracks(name + "-steer", raw, seed, trial);
-}
-
 var (earth, _, earthSeed) = Load("real");
 using var fields = new BinaryReader(File.OpenRead($"{output}/regional.bin"));
 int size = earth.LatitudeDeg.Length;
 var regional = earth with { WinterC = Read(fields, size), SummerC = Read(fields, size) };
-Tracks("real-regional", regional, earthSeed);
 
-using var rows = new StreamWriter($"{output}/cities.csv");
-rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c");
-foreach (var (name, tiles) in new[] { ("raw", earth), ("regional", regional), ("era5", Load("era5").Raw) })
+// Vary only the ocean, retaining the previous regional land and lake fields.
+AtmosphereTiles Ocean(string arm)
 {
+    var (mean, span, extra) = arm switch
+    {
+        "original" => (0d, 0d, 0d),
+        "mean" => (1d, 0d, 0d),
+        "span" => (0d, 1d, 0d),
+        "partial" => (1d, .75, 0d),
+        "shelf" => (1d, 1d, 1.5),
+        "shelf-partial" => (1d, .75, 1.5),
+        "regional" => (1d, 1d, 0d),
+        _ => throw new ArgumentException(arm)
+    };
+    if (arm == "regional") return regional;
+    double[] winter = [..regional.WinterC], summer = [..regional.SummerC];
+    for (int i = 0; i < size; i++)
+    {
+        if (!earth.IsOcean[i]) continue;
+        double lat = Math.Abs(earth.LatitudeDeg[i]);
+        double rise = AtmosphereGrid.Ramp(lat, 10, 20) * (1 - AtmosphereGrid.Ramp(lat, 35, 45));
+        double mid = .5 * ((1 - mean) * (earth.SummerC[i] + earth.WinterC[i]) + mean * (summer[i] + winter[i])) + extra * rise;
+        double half = .5 * ((1 - span) * (earth.SummerC[i] - earth.WinterC[i]) + span * (summer[i] - winter[i]));
+        winter[i] = mid - half;
+        summer[i] = mid + half;
+    }
+    return regional with { WinterC = winter, SummerC = summer };
+}
+
+const string trial = output + "/ocean";
+Directory.CreateDirectory(trial);
+var cases = new List<(string Name, AtmosphereTiles Tiles)>();
+string cityFile = $"{output}/cities.csv";
+if (args is ["ocean"])
+{
+    foreach (var arm in new[] { "original", "mean", "span", "partial", "shelf", "shelf-partial" })
+        Tracks($"ocean/{arm}", Ocean(arm), earthSeed);
+    return;
+}
+else if (args is ["compare", var chosen, var secondary])
+{
+    foreach (var arm in new[] { "regional", chosen, secondary }.Distinct())
+        Tracks($"ocean/{arm}-40", Ocean(arm), earthSeed, firstYear: 40);
+    cases.Add(("coast", regional));
+    if (chosen != "regional") cases.Add(("combined", Ocean(chosen)));
+    cases.Add(("secondary", Ocean(secondary)));
+    cityFile = $"{trial}/cities.csv";
+}
+else if (args.Length == 0)
+{
+    foreach (var name in new[] { "real", "11-dev", "parity-beta" })
+    {
+        var (raw, trialTiles, seed) = Load(name);
+        Tracks(name + "-steer", raw, seed, trialTiles);
+    }
+    Tracks("real-regional", regional, earthSeed);
+    cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
+}
+else throw new ArgumentException("Expected no arguments, ocean or compare ARM SECONDARY.");
+
+using var rows = new StreamWriter(cityFile);
+rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c");
+foreach (var (name, tiles) in cases)
+{
+    string siteFile = name is "coast" or "combined" or "secondary" ? $"{trial}/coast-sites.csv" : $"{output}/{name}-sites.csv";
     var world = new AtmosphereWorld(tiles, earthSeed);
-    var sites = File.ReadLines($"{output}/{name}-sites.csv").Select(l => l.Split(','))
+    var sites = File.ReadLines(siteFile).Select(l => l.Split(','))
         .ToDictionary(a => int.Parse(a[0]), a => a.Skip(1).Select(double.Parse).ToArray());
     using var r = new BinaryReader(File.OpenRead($"{output}/terrain.bin"));
     while (r.BaseStream.Position < r.BaseStream.Length)

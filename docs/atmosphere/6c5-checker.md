@@ -129,3 +129,88 @@ dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
 "$dotnet10" tools/atmosphere/check_6c5/weather/bin/Release/net10.0/Weather.dll
 "$py" -B -m tools.atmosphere.check_6c5.weather.score
 ```
+
+## Ocean and coastal terrain trial · 30 December 2026
+
+### Design before scoring
+
+Keep the regional land and lake inputs, steering equations, birth rate, loss rates and maximum life fixed. On ocean tiles cross the original and regional mean with the original and regional half-range. Include a 75% blend towards the regional range with the regional mean. For both 75% and full range adjustment, also try adding 1.5 °C to the mean in the subtropics. This is a smaller sensitivity adjustment than the 2 °C [3C-2 trial](3c2-lifecycle.md), with the same smooth rise from 10° to 20°, full effect to 35° and a fade to 45°. It tests whether cool water along poleward paths shortens life. No local overrides.
+
+Screen years 0–19 using seed −1401110502. Reuse the saved regional result. Exclude any crossing, nonfinite fix, travel at or above 30 m/s or peak over 100 m/s. Among candidates with at least the regional frequency and median peak, prefer the closest five-day survival to the observed 64.72%. Break ties by median peak error. Compare the winner with the regional input on years 40–59, with the same safety checks. Report frequency, peak, poleward reach, seasonal timing, land encounters and survival. The earlier 57.72% survival floor remains a useful reference. No new waiver is assumed.
+
+For rainfall, compare the regional control with a terrain estimate using nearby land of similar elevation, local relief and ocean exposure. Exclude a 1° radius around all 18 cities from the reference rainfall used to fit the terrain estimate. Keep the same regional temperature fields for the rain-only comparison, then check the combined candidate. Compare ten years of hourly weather, including the original seven check sites and Anchorage. Report absolute rain errors on both city groups, wet and snow hours and wind. The city sample has been seen before. This is a diagnostic comparison.
+
+**After screening, before years 40–59.** The registered rule picked the regional mean with the original ocean range (57.59% survival), but it produced 97.15 births/year. Retain that selection and also report the best survival among candidates meeting the older [6C-4b frequency range](6c4b-births.md) of 63.7–85.5 per year. This secondary comparison, chosen after seeing the screen, uses subtropical warming and 75% range adjustment (57.48%, 81.25 births/year). Score both against the regional control in the same later period and keep both city results.
+
+### Results and next decision
+
+**Carry the 75% seasonal adjustment and subtropical warming forward as an offline candidate.** In years 40–59, five-day survival rose from 52.83% to 60.62% with 81.25 births a year. This clears the historical survival floor in that period. It is still 4.10 percentage points short of the observed rate. In the earlier period it missed the floor by 0.24 points. No new waiver or runtime change.
+
+**Before adoption**, I recommend narrowing the warming toward the equator and comparing storm-only use with applying it to the whole atmosphere. Preserve the coast-aware rainfall comparison. The questions are whether fewer storms travel past 30° and whether the strongest local winds improve without losing the survival gains. Leave the existing birth and lifetime rules unchanged.
+
+#### Why separate ocean warmth and seasonality
+
+[Screening results, years 0–19](6c5/screen.csv). Original here means the original ocean on the same regionally adjusted land. All rows used the same model.
+
+| Ocean input | Births/year | Alive at 120 h | Median peak m/s | Past 30° |
+|---|---:|---:|---:|---:|
+| Original mean and range | 54.15 | 56.97% | 22.28 | 27.52% |
+| Regional mean only | 97.15 | 57.59% | 36.26 | 30.26% |
+| Regional range only | 2.95 | 28.81% | 16.05 | 1.69% |
+| Regional mean and range, control | 57.20 | 51.66% | 25.89 | 21.15% |
+| Regional mean, 75% range adjustment | 65.35 | 55.09% | 29.15 | 25.71% |
+| Control plus subtropical warming | 72.95 | 56.20% | 30.01 | 28.92% |
+| 75% range adjustment plus subtropical warming | 81.25 | 57.48% | 31.95 | 30.89% |
+
+Reducing seasonal variation while keeping the original cool ocean nearly eliminated births. Raising the mean alone produced too many. The 75% adjustment retains one quarter of the original range and three quarters of the regional range. The added 1.5 °C applies equally to winter and summer at 20–35°, with smooth transitions at each side.
+
+#### Survival in the separate period
+
+[Years 40–59](6c5/later.csv), compared with the [observed record](3c6/results.csv). These are different weather years on the same planet and seed. The candidates change which storms are born, so the comparisons describe populations.
+
+| Measure | Regional control | Mean only | 75% plus warming | Observed |
+|---|---:|---:|---:|---:|
+| Births/year | 56.60 | 95.65 | 81.25 | 77.77 |
+| Alive at 48 h | 90.99% | 88.60% | 90.95% | — |
+| Still alive at 120 h among 48 h survivors | 58.06% | 67.79% | 66.64% | — |
+| Alive at 120 h among all births | 52.83% | 60.06% | 60.62% | 64.72% |
+| Median peak m/s | 25.43 | 36.83 | 32.50 | 33.44 |
+| Median travel m/s | 4.92 | 5.65 | 5.43 | 4.51 |
+| Crossed 30° latitude | 23.41% | 30.89% | 34.28% | 27.43% |
+| Land encounter | 46.91% | 41.04% | 43.88% | 38.62% |
+
+The 75% candidate improved survival in 17 of 20 later years. Its early survival was essentially unchanged. The gain came between days two and five. All tested tracks were finite and stayed on their side of the equator. No spacing or speed violation appeared. The candidate exceeded the [6C-4b](6c4b-births.md) 32.43% upper bound on reaching 30°. The mean-only run also exceeded earlier frequency, high-latitude and extreme-wind bounds. The nine rain-share benchmarks were outside this comparison.
+
+#### Rainfall and the rest of the weather
+
+The [terrain estimator](../../tools/atmosphere/check_6c5/weather/coast.py) uses a 2.5° distance scale, ocean fraction, elevation, local relief and height relative to nearby ground. It blends a local rain ratio with the typical rainfall in similar terrain. Sparse matches receive less weight. Only the 18 study sites were fitted. The original land temperature and rainfall study areas informed the design, so the check cities are diagnostic even with their one-degree rainfall exclusion.
+
+[City results](6c5/cities.csv) show ten-year mean absolute errors. Rain is liquid equivalent in mm/year against ERA5. Wind is in m/s against matched records. Wet and snow hours compare with the ERA5-input simulation.
+
+| Input | Calibration rain | Check rain | All rain | Wet hours | Snow hours | Mean wind | Wind P95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original preset | 249 | 110 | 195 | 43.9 | 38.1 | 0.705 | 1.742 |
+| Regional control | 171 | 146 | 161 | 20.1 | 10.1 | 0.694 | 1.777 |
+| Coastal rainfall only (coast) | 123 | 122 | 123 | 17.2 | 10.0 | 0.694 | 1.777 |
+| Coastal rainfall and mean only (combined) | 143 | 117 | 133 | 35.9 | 25.2 | 0.767 | 2.505 |
+| Coastal rainfall and 75% plus warming (secondary) | 141 | 122 | 133 | 19.1 | 11.3 | 0.730 | 2.215 |
+
+- Anchorage improved from 1,405 to 1,222 mm with the rainfall correction alone and 1,240 mm with the 75% candidate. The target is 1,003 mm. The raw preset gave 928 mm. All seven check cities remain in the score.
+- The combined 75% candidate leaves Numazu dry at 1,748 mm against 2,354 mm. Its P95 wind reaches 12.10 m/s against 5.86 m/s. Darwin and Miami also remain too windy. This limits the case for applying the warmer ocean to everyday weather.
+- This trial used saved Real Earth inputs only. No map or game launch, full suite, new Planetsmith evaluation or change to the mod. The offline Release build passed with zero warnings or errors.
+
+#### Reproduce the comparison
+
+Use the files prepared by the preceding weather run, including its regional tracks. The six new screens plus the saved control select `mean`. The extra frequency comparison is `shelf-partial`. Detailed outputs are in `.local/atmosphere/6c5/weather/ocean/`.
+
+```sh
+py=.local/atmosphere/1c/venv/bin/python
+dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
+tool=tools/atmosphere/check_6c5/weather
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" ocean
+"$py" -B -m tools.atmosphere.check_6c5.weather.coast
+"$py" -B -m tools.atmosphere.check_6c5.weather.ocean
+"$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" compare mean shelf-partial
+"$py" -B -m tools.atmosphere.check_6c5.weather.ocean --later
+```

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [6C-5 ocean and rainfall trial](docs/atmosphere/6c5-checker.md#results-and-next-decision) improved Real Earth five-day survival from 52.83% to 60.62% in a separate 20-year comparison. Coastal rainfall alone reduced 18-city annual rain error from 161 to 123 mm. Release tool built cleanly. The trial remains offline because of poleward tracks and strong coastal winds.
+
 - 30 December 2026 · [6C-5 wind and climate trials](docs/atmosphere/6c5-checker.md#results-of-the-wind-and-climate-comparison) compared 20 years of storm tracks and ten years of hourly weather at 18 cities. Regional corrections improved storm growth and snow hours but reduced survival and increased rainfall error at the check cities. Both Release tools built cleanly. No runtime changes.
 
 - 30 December 2026 · [6C-5 offline trial](docs/atmosphere/6c5-checker.md) compared Real Earth and two Planetsmith worlds with ERA5. Travel and peak speeds stayed within bounds. Surface wind error increased and births fell. The checker remains offline.

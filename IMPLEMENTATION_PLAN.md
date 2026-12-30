@@ -3081,3 +3081,14 @@ For the final version. The trial build stays as it is for T3.
 - [Trial code](tools/atmosphere/check_6c5/weather) and [results, commands and limits](docs/atmosphere/6c5-checker.md#results-of-the-wind-and-climate-comparison). Both offline Release builds clean. Four new 20-year track runs and 18 matched cities over ten years. No game launch, full suite or mod changes.
 - Steering alone preserved births. Regional adjustment improved storm strength but survival fell to 51.66%. Seven-city rain error rose from 110 to 146 mm/year, driven by Anchorage. No crossings or unsafe speeds.
 - Stop at the trade-off. Recommend separating sea warmth from seasonality and evaluating coastal rainfall before setting rates or caps. Existing deferrals stand. Local main, unpushed.
+
+**6C-5 / broader calibration resumed / 30 December 2026 / Codex**
+
+- Owner approved separating ocean mean and seasonality, accounting for coastal terrain in rainfall and prioritizing storm survival. Scope is the offline weather comparison in `tools/atmosphere/check_6c5/weather` and [6C-5 evidence](docs/atmosphere/6c5-checker.md).
+- Hold model coefficients, geography and storm birth rates fixed. Screen on years 0–19, then compare the leading input with the regional control on years 40–59.
+
+**6C-5 / ocean and coastal terrain comparison complete, awaiting owner decision / 30 December 2026 / Codex**
+
+- [Results, commands and city scores](docs/atmosphere/6c5-checker.md#results-and-next-decision). Offline Release build clean. Six new ocean screens, three later-period runs, three ten-year city comparisons. No game launch or full suite.
+- The primary selection produced too many births. The secondary 75% range adjustment plus subtropical warming gave 81.25 births/year, 60.62% five-day survival versus 52.83% in years 40–59, but 34.28% passed 30°. No crossings or unsafe speeds. Coastal rain reduced check-city error from 146 to 122 mm/year.
+- Keep the trial offline. Recommend testing a narrower warming band and separating storm ocean inputs from everyday winds. Runtime adoption, generated-world calibration, rate and cap remain open in 6C-5. Local main, unpushed.

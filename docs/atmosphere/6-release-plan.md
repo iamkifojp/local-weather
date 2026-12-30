@@ -230,7 +230,7 @@ Baseline rescore and diagnostics in [6c4-baseline.md](6c4-baseline.md); pre-regi
 
 ### 6C-5 · Value checker
 
-**30 December 2026 · [Wind and climate comparison](6c5-checker.md#results-of-the-wind-and-climate-comparison).** The owner allows adjustment of all Real Earth climate fields on the private copy. Judge the resulting weather even where inputs depart from ERA5. The steering-only trial preserved births but left Earth storms weak. Regional correction improved storm growth and snow hours but cut survival and worsened check-city rainfall. Await direction on the trade-off.
+**30 December 2026 · [Ocean and coastal terrain results](6c5-checker.md#results-and-next-decision).** The owner allows adjustment of all Real Earth climate fields on the private copy. Judge the resulting weather even where inputs depart from ERA5. With a partial seasonal correction and warmer subtropics, five-day survival rose from 52.83% to 60.62% in years 40–59. Coastal terrain improved rainfall against the regional control. Too many storms reached 30° and high-wind errors grew. Await owner direction before runtime adoption.
 
 1. **Real Earth mod, unchanged at source.** Start with its own values. Assess winds, precipitation, temperature and storm behaviour against observations and the ERA5 climate run. Exact agreement with ERA5 input values is unnecessary.
 2. **Default Planetsmith worlds.** Use the same settings on several worlds. No equator crossings or runaway speeds, typhoon paths that differ, and both calm and volatile places. Set the birth rate and yearly cap here.
