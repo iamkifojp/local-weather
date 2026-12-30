@@ -256,7 +256,9 @@ One set of settings may not suit both. If so, stop and show the owner the trade-
 
 **31 December 2026 · [Height, temperature and rain](6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026), approved by the owner.** Land height, land temperature and rain need no range. On very cold planets the timing of rain reads a milder planet, because some places otherwise get none.
 
-**31 December 2026 · [In the game](6c5-checker.md#the-check-in-the-game--31-december-2026).** The check runs on every 1.2 planet and matches the offline version. The owner added a settings page that shows what was adjusted, with a report for support. The look at map edges in the game is deferred by the owner. Still open in 6C-5: whether the wind and ocean candidates enter the game.
+**31 December 2026 · [In the game](6c5-checker.md#the-check-in-the-game--31-december-2026).** The check runs on every 1.2 planet and matches the offline version. The owner added a settings page that shows what was adjusted, with a report for support. The look at map edges in the game is deferred by the owner. Still open in 6C-5: whether the 27–37° ocean enters the game for Real Earth only.
+
+**31 December 2026 · [Belt change and outer fade in the game](6c5-checker.md#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026).** The owner added both. The game repeats the scored trials with tracks, rain and gales unchanged. Some weak typhoons are noticed later.
 
 ### 6C-6 · Final values and site filters
 

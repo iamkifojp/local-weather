@@ -15,15 +15,16 @@ namespace PlanetsmithLocalWeather;
 internal sealed record WindRules(
     double Births = 1, double Travel = 1, double LowerSlope = .75, double UpperSlope = .35, double Background = 0, double Rugged = 0,
     bool LevelSea = false, int StormLate = 2, double StormSeaDecayH = 192, double StormAirDecayH = 60, int StormOldestH = 576,
-    double StormApartDeg = 13.5, double StormRise = .7, double StormRate = AtmosphereStormBirths.Rate)
+    double StormApartDeg = 13.5, double StormRise = .7, double StormRate = AtmosphereStormBirths.Rate,
+    bool SouthEase = false)
 {
     /// <summary>The climate as accepted before 6C-3 and 6C-4.</summary>
     internal static readonly WindRules Frozen = new();
-    /// <summary>Winds chosen in 6C-3 (docs/atmosphere/6c3-recalibration.md); sea levelling and storm births chosen in 6C-4 (docs/atmosphere/6c4b-births.md).</summary>
+    /// <summary>Winds chosen in 6C-3 (docs/atmosphere/6c3-recalibration.md); sea levelling and storm births chosen in 6C-4 (docs/atmosphere/6c4b-births.md); gentler northward wind in the southern tropics chosen in 6C-5 (docs/atmosphere/6c5-checker.md).</summary>
     internal static readonly WindRules Current = new(
         Births: 2, Travel: 2.0 / 3, LowerSlope: .9, UpperSlope: .6, Background: .65, Rugged: 1.5,
         LevelSea: true, StormLate: 5, StormSeaDecayH: 48, StormAirDecayH: 24, StormOldestH: 144,
-        StormApartDeg: 10.0, StormRise: 1.0, StormRate: .0678125);
+        StormApartDeg: 10.0, StormRise: 1.0, StormRate: .0678125, SouthEase: true);
 }
 
 /// <summary>

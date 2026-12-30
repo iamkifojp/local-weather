@@ -509,6 +509,7 @@ internal sealed class SiteAir
         }
         double[] usual = Four(d => d.Surface, false);
         double[] east = Four(d => d.SurfaceWind.East), north = Four(d => d.SurfaceWind.North);
+        double[]? ease = rules.SouthEase ? Array.ConvertAll(winds.SouthEase, e => spot.Of(e, true)) : null;
         double[] lowEast = Four(d => d.LowerWind.East), lowNorth = Four(d => d.LowerWind.North);
         double[] highEast = Four(d => d.UpperWind.East), highNorth = Four(d => d.UpperWind.North);
         double drag = spot.Of(winds.SurfaceDrag), lowDrag = spot.Of(winds.LowerDrag), highDrag = spot.Of(winds.UpperDrag);
@@ -588,6 +589,8 @@ internal sealed class SiteAir
             pressure[i] = Mix(usual) + passing[i] + drifting[i];
             u[i] += Mix(east);
             v[i] += Mix(north);
+            if (ease != null)
+                v[i] += AtmosphereWinds.SouthSeason(first + i) * Mix(ease);
             double usualEast = Mix(lowEast), usualNorth = Mix(lowNorth);
             lowU[i] += usualEast;
             lowV[i] += usualNorth;

@@ -141,6 +141,16 @@ string cityFile = $"{output}/cities.csv";
 const string bands = output + "/bands";
 var paired = new Dictionary<string, AtmosphereWorld>();
 AtmosphereStorms? exposure = null;
+if (args is ["game"])
+{
+    var shared = Ocean("shelf-partial", 27);
+    var wind = new AtmosphereWinds(AtmosphereGrid.Build(shared));
+    var catalogue = new AtmosphereStorms(wind, shared, earthSeed);
+    Directory.CreateDirectory($"{output}/game");
+    WriteTracks("game/fixed", catalogue, 0);
+    Game.Check(output, shared, earthSeed, wind, catalogue);
+    return;
+}
 bool northward = args is ["northward"], tropicalRun = northward || args is ["tropics"];
 string tropicFolder = northward ? "northward" : "tropics", tropics = $"{output}/{tropicFolder}";
 TropicalTrial? tropical = null;

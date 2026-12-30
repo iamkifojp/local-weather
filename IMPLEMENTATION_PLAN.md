@@ -3219,3 +3219,9 @@ For the final version. The trial build stays as it is for T3.
 - [What changed](docs/atmosphere/6c5-checker.md#the-check-in-the-game--31-december-2026), after the owner's review. Calculations unchanged. `planet-check` and one windowed scenario passed.
 - Owner deferred the look at map edges on an eased planet. Report it as a deferral, not as open work.
 - Next: owner decides whether the northward belt, outer wind fade and 27–37° ocean enter the game. Local main, unpushed.
+
+**6C-5 / Northward belt change and outer wind fade in the game / 31 December 2026 / Claude Code**
+
+- [Parity result](docs/atmosphere/6c5-checker.md#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026): both repeat the scored trials, with tracks, rain, December–May winds and gales unchanged. Added on the owner's approval on top of the 6C-3 winds. Four targeted checks and one windowed run passed.
+- Weak typhoons can be noticed up to 39 hours later or not at all. The world map circle keeps the old edge.
+- Saved trials need commit `07799ab` to repeat. Still an owner decision: the 27–37° ocean, for Real Earth only. Then 6C-6. Local main, unpushed.

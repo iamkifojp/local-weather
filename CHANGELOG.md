@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [6C-5 winds in the game](docs/atmosphere/6c5-checker.md#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026). June–November winds in the southern tropics are slightly calmer, and faint typhoon winds fade between 250 and 1,000 km. Both match the scored trials, with tracks, rain and gales unchanged. Some weak typhoons are now noticed later. The settings page says why typhoons cannot cross the equator. Four targeted checks and one windowed run passed.
+
 - 31 December 2026 · [6C-5 planet check](docs/atmosphere/6c5-checker.md#the-check-in-the-game--31-december-2026) now runs in the game. Ordinary planets keep their weather exactly. Very hot planets get believable typhoons and very cold ones keep their rain and snow. A new Your planet page in the settings shows everyday wind, lows and typhoons beside Earth’s, says what was adjusted, and copies a report for support. Fixed an error on a test planet without tropical sea. All 50 offline cases match, one console check and one windowed scenario passed.
 
 - 31 December 2026 · [6C-5 height, temperature and rain](docs/atmosphere/6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026) stressed at 200 colony sites. Draft drops all three ranges and restores missing rain on very cold planets. Approved by the owner, not yet in the game. Offline Release checker clean. No runtime change.

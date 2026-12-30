@@ -84,6 +84,18 @@ internal static class AtmosphereStormWinds
         return At(distance, wind, 1 / (P + Q * Scaled(wind)), peak, edge);
     }
 
+    /// <summary>
+    /// The wind a place feels from a storm. Beyond 250 km, winds below gale force fade away towards 1,000 km. Pressure and rain
+    /// keep the full curve.
+    /// </summary>
+    internal static double FeltAt(double distance, double wind, double width)
+    {
+        const double gale = 34 * .514444;
+        var (peak, edge) = Shape(wind, width);
+        double value = At(distance, wind, 1 / (P + Q * Scaled(wind)), peak, edge);
+        return value * (1 - AtmosphereGrid.Ramp(distance * KmPerDeg - Max(250, peak * KmPerDeg), 0, 750) * AtmosphereGrid.Ramp(gale - value, 0, gale - EdgeMs));
+    }
+
     private static double At(double d, double wind, double fall, double peak, double edge)
     {
         d = Max(d, 1e-9);
@@ -189,7 +201,7 @@ internal static class AtmosphereStormSite
             double f = since % AtmosphereStorm.Step / (double)AtmosphereStorm.Step;
             double wind = a.WindMs + f * (b.WindMs - a.WindMs), size = a.SizeDeg + f * (b.SizeDeg - a.SizeDeg), damp = a.Damp + f * (b.Damp - a.Damp);
             double d = AtmosphereStorm.Distance(storm.Hours[n], place), width = AtmosphereStormWinds.Width(own, size, lat);
-            hours[n] = new(storm.FirstHour + n, d, AtmosphereStormWinds.WindAt(d, wind, width),
+            hours[n] = new(storm.FirstHour + n, d, AtmosphereStormWinds.FeltAt(d, wind, width),
                 d < NearDeg ? AtmosphereStormWinds.RainAt(d, wind, width, lat, damp, own) * luck : 0,
                 withPressure ? 1010 - AtmosphereStormWinds.PressureDrop(wind, width, lat) : 0,
                 FromCentre(storm.Hours[n].Dot(east), storm.Hours[n].Dot(north), lat),

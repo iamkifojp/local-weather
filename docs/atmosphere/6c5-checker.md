@@ -922,7 +922,7 @@ The approved rules now run in the game, in [PlanetCheck.cs](../../src/Climate/Pl
 
 **Not tested.** The page on the landing screen, while still loading, after a failure and with API only. Loading time for a thinned world in the game (4 to 10 s offline with eight running at once). Real Earth and other planet mods in the game. The line about left-out typhoons, since neither test planet had enough. The 1.2 report does not list Planetsmith’s sliders or other mods, and has no planet numbers when 1.2 could not run. Warnings and floods on an eased world in play. English text only, so Japanese and Chinese wait for 6B-2.
 
-**Not included.** The northward 95% belt, the 250–1,000 km fade and the 27–37° ocean are still offline candidates. The storm track row was never approved. Sea adjustments leave no edge offline, but the world map in the game was not compared. The owner chose to skip that look for now.
+**Not included.** The 27–37° ocean is still an offline candidate. The northward belt change and the outer fade [followed later the same day](#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026). The storm track row was never approved. Sea adjustments leave no edge offline, but the world map in the game was not compared. The owner chose to skip that look for now.
 
 The finished 6C-4 trial tool (`trial_6c4b`) replaces two storm files with its own copies and no longer builds against the current code. Use commit `c22f3ec` to repeat it. `parity_4a` and `study_6c3` still build.
 
@@ -940,3 +940,28 @@ The finished 6C-4 trial tool (`trial_6c4b`) replaces two storm files with its ow
 - **Outer fade.** Apply it to a storm’s wind at a place only. The wind curve behind pressure and rain, the edge behind cloud and floods, and the map circle keep the old shape. Each storm hour must equal `Tapered()` of the saved wind. Expect 908, 826 and 900 hours at 12 m/s or more in years 0–9, 60–69 and 70–79, with gale hours unchanged at 360, 321 and 325.
 - **Locks.** December–May everyday wind, places outside 0–20°S, rain, cloud, temperature and tracks identical to `07799ab`. Gales and warnings of strong typhoons unchanged.
 - **Report.** Typhoon hours and warning times at Numazu, Miami and Darwin, and loading time.
+
+### Result
+
+**Both match the scored trials, and every lock held.** [Site results](6c5/game/sites.csv), [every storm visit](6c5/game/visits.csv).
+
+- **Belt change.** All 4,608 saved cells and Darwin’s 14,400 hours agree with `beltnorth95` to rounding. In the 254 hours without a direction the local wind also agrees within 0.0005 m/s.
+- **Outer fade.** Every storm hour at the 18 sites equals the trial. Hours at 12 m/s or more fell from 1,425 to 908 in years 0–9 and from 2,594 to 1,726 in years 60–79 (826 and 900 together). Gale hours are unchanged, at 362 and 647. The earlier 360 and 646 used 17.5 m/s instead of 34 kt.
+- **Locks.** The 20-year track export is identical byte for byte. December–May wind, sites outside 0–20°S, ordinary rain, cloud and pressure are unchanged. Winds of 34 kt or more are untouched, so strong typhoon warnings stay the same.
+
+**Weaker storms arrive later and some no longer count.** Over 30 years a place counts as inside a typhoon from its first storm wind or real rain, and the warning comes 12 hours before.
+
+| Site | Storm visits before | No longer counted | Start later | Average delay of those |
+|---|---:|---:|---:|---:|
+| Numazu | 71 | 2 | 20 | 14 h |
+| Miami | 54 | 0 | 3 | 3 h |
+| Darwin | 13 | 0 | 0 | – |
+| All 18 | 243 | 10 | 33 | 13 h |
+
+The longest delay is 39 hours. Two visits start earlier, both at Numazu, not traced. Typhoon hours fell from 3,552 to 3,219 and from 5,807 to 5,305.
+
+**The game.** `planet-check`, `typhoon-passage`, `typhoon-approach` and `typhoon-flood` passed. One windowed run passed (`pickle-dtrum78c`). Loading took 2.4 s with three colonies, as before. The Earth numbers on the settings page did not move at one decimal.
+
+**Known limits.** The world map circle still marks the old, wider edge, so faint outer wind stops before it. Both changes were scored on the 27–37° ocean, which is not in the game. Darwin’s dry season stays too windy. Warnings and the storm preview were not watched in the game with a passing typhoon. No full suite.
+
+**Reproduce.** `Weather.dll game` compares with the saved `taper`, `validation` and `northward` exports. Make those with commit `07799ab`: the older trial commands would now apply the changes twice. `parity_4a` and `study_6c3` still build.

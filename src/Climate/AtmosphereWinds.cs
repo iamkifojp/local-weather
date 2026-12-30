@@ -53,6 +53,11 @@ internal sealed class AtmosphereWinds
     internal double[][] SeaChangeC { get; }
     /// <summary>How strongly the ground and air slow the wind, the same on every date.</summary>
     internal double[] SurfaceDrag => surfaceDrag;
+    /// <summary>
+    /// What 5% weaker pressure belts take off the northward surface wind between the equator and 20°S, on each of
+    /// <see cref="Days"/>. Only the wind at a place reads it, from June to November. Storms and rain never do.
+    /// </summary>
+    internal double[][] SouthEase { get; }
     internal double[] LowerDrag => lowerDrag;
     internal double[] UpperDrag => upperDrag;
 
@@ -95,6 +100,8 @@ internal sealed class AtmosphereWinds
             AtmosphereGrid sea = Warmed(change[Array.IndexOf(Days, day)]);
             return Upper(Corrected(Broad(sea, Pressure(sea, day, adjusted), adjusted), adjusted, exposure));
         });
+        SouthEase = new double[Days.Length][];
+        Parallel.For(0, Days.Length, n => SouthEase[n] = Days[n] is 20 or 35 ? NorthwardEase(Dates[n], adjusted, exposure) : new double[Cells]);
         SeaC = Days.Select((_, n) =>
         {
             double[] raw = Sea(Dates[n], change[n]);
@@ -617,12 +624,33 @@ internal sealed class AtmosphereWinds
         return level with { SurfaceWind = new(Join(x => x.East), Join(x => x.North)) };
     }
 
+    /// <summary>The northward part alone of what weaker belts change. The westward trades keep their strength.</summary>
+    private double[] NorthwardEase(WindDate date, double[] annual, double[] exposure)
+    {
+        double[] belts = Smooth(BeltsOf(date, annual), 3);
+        double[] north = Carried(date with { Surface = Field((_, k) => date.Surface[k] - .05 * belts[k]) }, exposure).North;
+        return Field((i, k) => Ramp(-Latitude[i], 0, 10) * (1 - Ramp(-Latitude[i], 16, EquatorEnd)) * (north[k] - date.SurfaceWind.North[k]));
+    }
+
+    /// <summary>How much of <see cref="SouthEase"/> applies in an hour: none from December to May.</summary>
+    internal static double SouthSeason(long hour)
+    {
+        double day = (hour / 24.0 % 60 + 60) % 60;
+        return Ramp(day, 12.5, 20) * (1 - Ramp(day, 35, 42.5));
+    }
+
+    private double[] BeltsOf(WindDate date, double[] annual)
+    {
+        double shift = 6 * date.BeltSeason;
+        return Belts(grid, Field((i, k) => Math.Clamp(grid.BeltLatitude[k] - shift * Cos[i], -90, 90)),
+            date.BeltSeason, date.TemperatureC, annual);
+    }
+
     /// <summary>Evens out the belts beside the equator, where the turning is too weak to hold a sharp slope.</summary>
     private WindDate Levelled(WindDate date, double[] annual, double[] exposure)
     {
         double shift = 6 * date.BeltSeason;
-        double[] now = Belts(grid, Field((i, k) => Math.Clamp(grid.BeltLatitude[k] - shift * Cos[i], -90, 90)),
-            date.BeltSeason, date.TemperatureC, annual);
+        double[] now = BeltsOf(date, annual);
         double[] flat = Belts(grid, Field((i, k) =>
             Math.Clamp(grid.BeltLatitude[k] - shift * Cos[i] * (1 - .9 * Bump(i, 16)), -90, 90) * (1 - .45 * Bump(i, 16))),
             date.BeltSeason, date.TemperatureC, annual);
