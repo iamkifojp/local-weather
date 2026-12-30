@@ -35,8 +35,8 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | 6A complete | Codex | Saves, flood history, fallback, API | A 1.1 colony updates unchanged, and every save keeps its own weather |
 | 6B-1 complete | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
 | [6C-1 complete](6c1-earth-era5.md) | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
-| [6C-2 diagnosis and follow-up](6c2-wind-diagnosis.md) | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
-| 6C-3 | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
+| [6C-2 complete](6c2-wind-diagnosis.md) | Codex | Diagnose weak wind and evaluate cold cyclones | Owner chose more frequent, slower ordinary systems and separate winter cyclones |
+| [6C-3 ready](#6c-3--recalibration) | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
 | 6C-4 | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
 | 6C-5 | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
 | 6C-6 | Claude Code | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
@@ -177,11 +177,27 @@ So the rules must be chosen again with the better climate, and the changing part
 
 **Stop** with a recommendation.
 
-**30 December 2026 · Owner decision and follow-up.** [Diagnosis, proposed targets and cold-cyclone study](6c2-wind-diagnosis.md). The replay supersedes the original 4 m/s estimate. Low-only gains exceed 4 m/s in 1.49% of calibration hours. The core depth draw is 10–16 hPa. The owner chose winter cyclones for 1.2, separately from 6C-3. See the [ordinary pressure investigation](6c2-ordinary-pressure.md). The [formation and duration experiments](6c2-formations.md) support investigating more frequent formations with slower movement. The tuning choices and targets remain proposals.
+**30 December 2026 · Owner decision and follow-up.** [Diagnosis, proposed targets and cold-cyclone study](6c2-wind-diagnosis.md). The replay supersedes the original 4 m/s estimate. Low-only gains exceed 4 m/s in 1.49% of calibration hours. The core depth draw is 10–16 hPa. The owner chose winter cyclones for 1.2, separately from 6C-3. See the [ordinary pressure investigation](6c2-ordinary-pressure.md). The [formation and duration experiments](6c2-formations.md) support investigating more frequent formations with slower movement. The owner chose this direction. The trial ranges and targets below remain proposals.
 
 ### 6C-3 · Recalibration
 
-Change the smallest set of rules that explains the errors. No multiplier for a single city or region. Score the check cities once. Keep the present freeze as the comparison, and update the game code to match the offline model.
+**Ready for Claude Code · 30 December 2026 · Not started.** The owner prioritised more frequent, slower-moving ordinary highs and lows. Winter cyclones are a separate 1.2 feature. Keep the current freeze as the control. No coefficients have been adopted.
+
+Start a fresh session on main. Check the phase gate and review the [formation study](6c2-formations.md) and its diff at `73d7738` against the [pressure trace](6c2-ordinary-pressure.md). Use the [corrected ERA5 Earth](6c1-earth-era5.md) and the saved 6C-2 inputs. [Offline replay](../../tools/atmosphere/formation_6c2/Program.cs) isolates ordinary weather. The earlier all-weather baseline includes typhoons, so report the two separately.
+
+| Question | Recommended first comparison |
+|---|---|
+| How often do systems form? | Investigate 2–4× the current formation probability. Treat 4× as an upper comparison. It already produced roughly daily midlatitude crossings and still left many tropical sites quiet. |
+| How long does a town feel the wind? | Try 65–85% of current steering speed before the cap. Start with the saved 2× formation and two-thirds speed case. Typical runs of a ≥1 m/s regional speed change increased from 11.3 to 15.8 hours. |
+| Should systems deepen or live longer? | Keep the current pressure range and 72–192 h lifetime initially. Consider modest pressure changes only if warranted. Twice the formations plus 50% more depth raised P99 to 11.44 m/s against ERA5’s 9.73 while typical daily changes remained small. |
+| Where are the remaining gaps? | Check whether the 47° belt preference leaves other latitudes too quiet. If needed, compare broader outer gradients separately, tracking peak strength and terrain effects. Avoid city or region multipliers. |
+
+**Evidence and stopping point**
+
+- Register the [proposed measures and tolerances](6c2-wind-diagnosis.md#proposed-targets-before-tuning--30-december-2026) before tuning. Use the seasonal global ERA5 fields, the five matched terrain groups with mountain and hill edges first, and the 11 calibration cities. Check the climate-dependent Phase 1 choices identified in the diagnosis only where the errors warrant it.
+- Compare same-hour changes 24 hours apart, wind spell lengths, quiet intervals, passage counts including empty years, upper-tail speeds and the timing of precipitation. Keep the annual rain budget. Report wet hours and dry spells since a fixed total can hide redistribution. The 2A three-to-five-day target pooled ordinary midlatitude crossings and did not count major storms.
+- Choose the smallest justified rule change, lock one candidate, then score the seven held-out cities once. Align the game code with the offline model. Record checks, misses and remaining limits under the repository verification policy.
+- **Stop for owner acceptance of the new freeze.** Leave typhoon rescoring to 6C-4 and winter cyclone development to its own work.
 
 ### 6C-4 · What was waiting for the wind
 
@@ -207,6 +223,8 @@ Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site fil
 
 <a id="cold-cyclones"></a>
 ## Cold cyclones · evaluation
+
+[Owner’s bomb cyclone writeup](winter-cyclone-reference.md) covers intensification, decay, fronts, possible marine hazards and the sequence at tiles on either side of the track or under the centre. Keep it with this separate feature.
 
 **Yearly rain is not short today.** We set aside only the typhoon rain our own storms bring. Over twenty years all 24 cities average within 5% of normal. The 8–15% gaps in Sapporo, Numazu, Halifax and New York came from a version we did not adopt, which set aside the *real* typhoon share.
 
