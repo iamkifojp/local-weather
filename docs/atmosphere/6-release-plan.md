@@ -201,11 +201,16 @@ Start a fresh session on main. Check the phase gate and read the [formation stud
 4. **250 hPa partly on its own.** The surrounding upper pattern accounts for about 46% of surface change at 35–60° and 5% in the tropics. Steering keeps its fixed seasonal winds in this trial. Letting it vary would move storm paths, so ask the owner first.
 5. **Mountain shelter in the same step.** Mountainous tiles are already 0.48 m/s too windy against a proposed limit of 0.5, and mountain edges 0.11. Terrain removes only about 5% of the wind on mountainous tiles. Report both groups first for every candidate, and adjust shelter by a general terrain rule if they overshoot.
 
-**Settle with the owner when registering targets.** Day-to-day change has no limit yet. The hourly city records give a typical 24-hour change of 1.26 m/s, against 0.15 now. Also decide whether Casey Station is scored separately, since one ice-edge tile (P95 of 16.6 against 3.7 m/s) weighs heavily on the average.
+**Targets approved by the owner · 30 December 2026.**
+
+- **Day-to-day change.** Take each city's median absolute change in final wind speed from the same hour a day earlier, then average the cities equally. It must reach at least 0.6 m/s. With Casey left out, ERA5 gives 1.14 and the current model 0.15.
+- **Casey Station.** Report it separately. Every calibration city limit applies to the other ten. One ice-edge tile (P95 of 16.6 against 3.7 m/s) would otherwise pull the settings too high elsewhere.
+
+The other limits in the 6C-2 table are still proposals. Register them before tuning.
 
 **Evidence and stopping point**
 
-- Register the [proposed measures and tolerances](6c2-wind-diagnosis.md#proposed-targets-before-tuning--30-december-2026) before tuning. Use the seasonal global ERA5 fields, the five matched terrain groups with mountain and hill edges first, and the 11 calibration cities. Check the climate-dependent Phase 1 choices identified in the diagnosis only where the errors warrant it.
+- Register the [proposed measures and tolerances](6c2-wind-diagnosis.md#proposed-targets-before-tuning--30-december-2026) before tuning. Use the seasonal global ERA5 fields, the five matched terrain groups with mountain and hill edges first, and the ten calibration cities, with Casey reported separately. Check the climate-dependent Phase 1 choices identified in the diagnosis only where the errors warrant it.
 - Compare same-hour changes 24 hours apart, wind spell lengths, quiet intervals, passage counts including empty years, upper-tail speeds and the timing of precipitation. Keep the annual rain budget. Report wet hours and dry spells since a fixed total can hide redistribution. The 2A three-to-five-day target pooled ordinary midlatitude crossings and did not count major storms.
 - Choose the smallest justified rule change, lock one candidate, then score the seven held-out cities once. Align the game code with the offline model. Record checks, misses and remaining limits under the repository verification policy.
 - **Stop for owner acceptance of the new freeze.** Leave typhoon rescoring to 6C-4 and winter cyclone development to its own work.

@@ -6,7 +6,9 @@ Across 11 cities the model gives **2.26 m/s against 3.61**. It already has sligh
 
 ## Proposed targets before tuning · 30 December 2026
 
-Use the 11 calibration cities equally. Lock one candidate before scoring the seven check cities once in 6C-3. Apply the same limits to each set separately. No city or region multipliers.
+**Updated by the owner:** Casey Station is reported separately and day-to-day change now has a [target](6-release-plan.md#moving-background).
+
+Use the other ten calibration cities equally. Lock one candidate before scoring the seven check cities once in 6C-3. Apply the same limits to each set separately. No city or region multipliers.
 
 | Measure | Proposed limit |
 |---|---|

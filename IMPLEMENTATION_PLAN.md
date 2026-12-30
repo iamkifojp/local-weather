@@ -3004,7 +3004,7 @@ For the final version. The trial build stays as it is for T3.
 
 **6C-2 review and layer check / complete, 6C-3 ready / 30 December 2026 / Claude Code**
 
-- Reviewed 6C-2 through `6576967`. Saved summaries reproduce exactly and no runtime code changed. Earlier phases clear, no open PRs, deferrals stand. No trial meets the proposed targets ([scores](tools/atmosphere/score_6c2.py)), mountainous tiles are 0.48 m/s too windy against a limit of 0.5, and day-to-day change has no target yet.
+- Reviewed 6C-2 through `6576967`. Saved summaries reproduce exactly and no runtime code changed. Earlier phases clear, no open PRs, deferrals stand. No trial meets the proposed targets ([scores](tools/atmosphere/score_6c2.py)), mountainous tiles are 0.48 m/s too windy against a limit of 0.5.
 - [Layer check](docs/atmosphere/6c2-layers.md) on one year of ERA5 (298 MB, owner approved). City surface wind rests within 0.5 m/s of its seasonal average 3% of the time in ERA5 and 77% in the model. Surface changes follow 850 hPa closely. The 250 hPa pattern accounts for up to about half in mid-latitudes and almost none in the tropics.
 - Owner added a [constant moving background, layer ratios and a mountain shelter check](docs/atmosphere/6-release-plan.md#moving-background) to 6C-3, tested on top of the chosen 2× slower systems, with and without it.
-- Next is 6C-3, Claude Code, fresh session. First settle the day-to-day target and Casey Station with the owner. 6C-3 not started. No game launch or tests. Local main, unpushed.
+- Next is 6C-3, Claude Code, fresh session. Owner approved a day-to-day change of at least 0.6 m/s and reporting Casey Station separately. 6C-3 not started. No game launch or tests. Local main, unpushed.
