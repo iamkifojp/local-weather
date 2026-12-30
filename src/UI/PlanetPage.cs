@@ -28,7 +28,7 @@ internal static class PlanetPage
     private static AtmosphereWorld? World => Current.ProgramState == ProgramState.Playing ? LiveAtmosphere.Planet : LandingPlanet.Ready();
 
     private static State Now(PlanetReport? report) =>
-        Current.ProgramState != ProgramState.Playing && !TileTyphoons.BeforeLanding ? State.NoPlanet :
+        Find.World == null || (Current.ProgramState != ProgramState.Playing && !TileTyphoons.BeforeLanding) ? State.NoPlanet :
         LocalWeatherMod.Settings.IsApiOnly ? State.ApiOnly :
         !ColonyWeather.Chosen ? State.Old :
         report != null ? State.Ready :
@@ -177,7 +177,10 @@ internal static class PlanetPage
             var (turned, eased, refused) = world!.Guards;
             Line($"Safety limits used so far: equator {turned}, strongest wind {eased}, full year {refused}");
             Line($"Rain timing reads a planet {report.MilderC:F2} C milder{(report.MilderC != 0 ? " (CHANGED)" : " (unchanged)")}");
-            Line($"Worked out in {report.Seconds:F1} s. Last loading: world read {LiveAtmosphere.Took.CopyMs:F0} ms, weather {LiveAtmosphere.Took.WorkMs:F0} ms");
+            if (Current.ProgramState == ProgramState.Playing)
+                Line($"Worked out in {report.Seconds:F1} s. Last loading: world read {LiveAtmosphere.Took.CopyMs:F0} ms, weather {LiveAtmosphere.Took.WorkMs:F0} ms");
+            else
+                Line($"Worked out in {report.Seconds:F1} s");
         }
         if (Current.ProgramState == ProgramState.Playing)
         {

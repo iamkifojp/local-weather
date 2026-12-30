@@ -195,7 +195,6 @@ internal static class LiveAtmosphere
     {
         ColonyWeather.Begin(Current.Game);
         Stop();
-        Trouble = null;
         if (Wanted)
             LongEventHandler.ExecuteWhenFinished(Start);
         else
@@ -217,7 +216,6 @@ internal static class LiveAtmosphere
     private static void Start()
     {
         Stop();
-        Trouble = null;
         if (!Wanted || Current.ProgramState != ProgramState.Playing || Find.World is not { } world)
             return;
         long start = Stopwatch.GetTimestamp();
@@ -300,6 +298,7 @@ internal static class LiveAtmosphere
     {
         run++;
         working = false;
+        Trouble = null;
         bool was = atmosphere != null;
         (owner, colonies, atmosphere, workCount) = (null, [], null, new());
         AtmosphereAuthority.Clear();
