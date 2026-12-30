@@ -7,25 +7,26 @@ Feature: Local Weather presets and settings migration
     And presets and zero custom strengths reach the live calculations
     When I select Gentle and turn seasonal rain off
     And I open the Local Weather settings
-    And I click button keyed "LocalWeather_ShowAdvanced"
+    And I click button keyed "LocalWeather_GroupAdvanced"
     And I take a screenshot "task08-advanced-settings"
     And I click button keyed "LocalWeather_ResetRain"
     Then the section reset restores only seasonal rain
-    When I disable the weather preview
-    And I enable Local Weather diagnostics
-    And I scroll to the display reset
+    When I enable Local Weather diagnostics
+    And I click button keyed "LocalWeather_GroupDisplay"
+    And I disable the weather preview
     And I click button keyed "LocalWeather_ResetDisplay"
-    Then the display reset turns diagnostics off and restores the preview
-    When I scroll to the top of the Local Weather settings
-    And I click button keyed "LocalWeather_HideAdvanced"
+    Then the display reset restores the preview and keeps diagnostics
+    When I click button keyed "LocalWeather_GroupWeather"
     And I click button "Preset (Custom)"
-    And I select API only from the Local Weather preset menu
-    And I enable Local Weather diagnostics
+    Then the Local Weather preset menu lists four choices
+    When I click button keyed "LocalWeather_GroupAdvanced"
+    And I tick API only in the Local Weather settings
     And I close all dialogs
     Then API-only mode preserves observations and uses the game's odds
     When I save and reload
     Then API-only mode preserves observations and uses the game's odds
     When I open the Local Weather settings
+    And I click button keyed "LocalWeather_GroupWeather"
     And I click button keyed "LocalWeather_ResetAll"
     And I close all dialogs
     Then the reset restores Balanced on disk and in the live calculations

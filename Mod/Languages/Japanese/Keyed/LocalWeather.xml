@@ -19,10 +19,7 @@
   <LocalWeather_ResetTemperature>昼夜の気温をリセット</LocalWeather_ResetTemperature>
   <LocalWeather_ResetProtections>保護設定をリセット</LocalWeather_ResetProtections>
   <LocalWeather_ResetDisplay>表示をリセット</LocalWeather_ResetDisplay>
-  <LocalWeather_ShowAdvanced>詳細設定を表示</LocalWeather_ShowAdvanced>
-  <LocalWeather_HideAdvanced>詳細設定を隠す</LocalWeather_HideAdvanced>
   <LocalWeather_Protections>天気の保護設定</LocalWeather_Protections>
-  <LocalWeather_Display>天気の表示</LocalWeather_Display>
   <LocalWeather_Value>{0}（{1}）</LocalWeather_Value>
   <LocalWeather_RainContrast>季節の差</LocalWeather_RainContrast>
   <LocalWeather_RainContrastTip>モンスーンが一年の雨の確率をどれだけ変えるかを調整します。0にすると、雨の確率は通常のままです。</LocalWeather_RainContrastTip>
@@ -143,7 +140,6 @@
   <LocalWeather_TomorrowMorning>明日の午前</LocalWeather_TomorrowMorning>
   <LocalWeather_TomorrowAfternoon>明日の午後</LocalWeather_TomorrowAfternoon>
   <LocalWeather_TomorrowEvening>明日の夜</LocalWeather_TomorrowEvening>
-  <LocalWeather_StormsSection>嵐と極端な気温</LocalWeather_StormsSection>
   <LocalWeather_ResetStorms>嵐をリセット</LocalWeather_ResetStorms>
   <LocalWeather_TornadoLetter>竜巻</LocalWeather_TornadoLetter>
   <LocalWeather_TornadoTyphoon>{0}を襲う台風から竜巻が発生しました。竜巻は屋根を吹き飛ばし、触れたものをすべて壊します。全員を進路から避難させ、もろい建物から離れさせてください。

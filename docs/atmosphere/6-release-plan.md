@@ -33,7 +33,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | Stage | Turn | Work | Done when |
 |---|---|---|---|
 | 6A complete | Codex | Saves, flood history, fallback, API | A 1.1 colony updates unchanged, and every save keeps its own weather |
-| 6B-1 | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
+| 6B-1 complete, look awaiting owner | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
 | 6C-1 | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
 | 6C-2 | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
 | 6C-3 | Claude Code | Recalibrate the wind, with cold cyclones if chosen | **Stop.** The owner accepts the new freeze |
@@ -107,6 +107,22 @@ Show only what affects the chosen weather. Send the owner a mockup before buildi
 **Owner decision at release:** whether new games start on 1.2, and when "in testing" goes.
 
 **Checks.** Build, XML syntax and one look at the settings window.
+
+### 6B-1 results
+
+30 December 2026 · Claude Code. Reviewed 6A (`7edd51e`) first and found no defects. Release build clean, offline `save-6a` passed on the final code. Still not tested in the game from 6A: the fallback message and a fresh 1.2 colony. For 6D: the 4A-5 load-timing step now loads and then switches, so it no longer times 1.2 on the loading screen.
+
+The owner approved the mockup with three changes, all built:
+
+- **1.2 options show grayed out in 1.1,** marked 1.2, with a short list of what 1.2 brings and a write-up at the bottom. Options only 1.1 has are hidden in 1.2.
+- **Two buttons, 1.1 and 1.2, at the top.** In a game they only choose which options to look at. "Use 1.2 in this colony" then asks before changing the save. In the main menu they set the choice for new games.
+- **Cloud opacity** on the world map, from solid to hidden. It multiplies the existing thinning with zoom. Hidden clouds also keep the game's own orbit clouds away.
+
+Also: API only moved from the presets to Advanced, and grays out the other options while on. Reset storms no longer touches temperatures, and Reset display no longer touches diagnostics. One letter tells existing players about 1.2 in the first 1.1 game they open. New players and API only do not get it.
+
+[Look](../../Mod/Pickle/Features/settings-6b1.feature) `pickle-zojicwe3` passed 1/1, windowed, all expansions, from the untouched 1.1 save. Pictures in `.local/atmosphere/6b/look`. It checked the menu choice, one letter over two loads, no change from only looking, the confirmed switch and the saved cloud value. The first attempt (`pickle-g7uq89cr`) failed on a wrong button name in the test. Afterwards one line of text and a heading gap changed, build only. `settings.feature` was updated for the new layout but not run.
+
+Japanese and Chinese show English for the new text until 6B-2.
 
 ## 6C · Wind model and calibration
 

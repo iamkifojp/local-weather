@@ -133,7 +133,11 @@ internal static class WorldCloudLayer
             }
             Work(planet);
             // Thick from space, and thin enough to read the ground through when close.
-            float opacity = Mathf.Lerp(.25f, .95f, Mathf.InverseLerp(0f, .5f, Find.WorldCameraDriver.AltitudePercent));
+            float opacity = Mathf.Lerp(.25f, .95f, Mathf.InverseLerp(0f, .5f, Find.WorldCameraDriver.AltitudePercent)) *
+                LocalWeatherMod.Settings.CloudOpacity;
+            // Hidden clouds are still kept ready, so the game's fixed ones stay away and the player's return at once.
+            if (opacity <= 0f)
+                return;
             foreach (var (tile, view) in views)
                 if (view.Filled && tile.Valid != whole)
                     view.Draw(surface!.Origin, opacity);

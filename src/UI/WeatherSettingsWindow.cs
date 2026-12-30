@@ -7,132 +7,229 @@ using Verse;
 
 namespace PlanetsmithLocalWeather;
 
+/// <summary>
+/// The mod settings, in five groups. The two buttons at the top choose whose options to look at. In a game that changes
+/// nothing until the player confirms it for the colony. Looking at 1.1 also shows, grayed out, what 1.2 would add.
+/// </summary>
 internal sealed class WeatherSettingsWindow
 {
-    private bool expanded;
+    private enum Group { Weather, Storms, Climate, Display, Advanced }
+
+    private static readonly string[] Brings = ["Systems", "Typhoons", "Clouds", "Panel"];
+    private static readonly Color Faded = new(.55f, .55f, .55f);
+
+    private Group group;
     private Vector2 scroll;
     private float contentHeight = 300f;
+    // Null follows the weather in use. It is forgotten when the window has been closed.
+    private bool? looking;
+    private int lastFrame = -10;
 
     internal void Draw(Rect area, LocalWeatherSettings settings)
     {
-        Listing_Standard header = new() { maxOneColumn = true };
-        header.Begin(area);
+        if (Time.frameCount - lastFrame > 2)
+            looking = null;
+        lastFrame = Time.frameCount;
+
         bool playing = Current.ProgramState == ProgramState.Playing;
-        if (playing)
+        bool chosen = playing ? ColonyWeather.Chosen : settings.NewWeather;
+        bool modern = looking ?? chosen, apiOnly = settings.IsApiOnly;
+
+        float y = area.y;
+        Rect top = new(area.x, y, area.width, 34f);
+        Text.Anchor = TextAnchor.MiddleLeft;
+        Widgets.Label(top.LeftPartPixels(area.width - 230f), Status());
+        Text.Anchor = TextAnchor.UpperLeft;
+        VersionButton(new(area.xMax - 220f, y, 106f, 34f), false);
+        VersionButton(new(area.xMax - 106f, y, 106f, 34f), true);
+        y += 40f;
+
+        Rect second = new(area.x, y, area.width, 30f);
+        if (playing && modern != chosen)
         {
-            bool chosen = ColonyWeather.Chosen;
-            Rect row = header.GetRect(32f);
-            string label = settings.IsApiOnly ? "LocalWeather_ApiModel" :
-                chosen && !LiveAtmosphere.Active ? "LocalWeather_PausedModel" : "LocalWeather_CurrentModel";
-            Widgets.Label(row.LeftPart(.62f), label.Translate(chosen ? "1.2" : "1.1"));
-            string next = chosen ? "1.1" : "1.2";
-            if (Widgets.ButtonText(row.RightPart(.37f), "LocalWeather_Switch".Translate(next)))
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(second.LeftPartPixels(area.width - 230f), "LocalWeather_Looking".Translate(Name(modern)));
+            Text.Anchor = TextAnchor.UpperLeft;
+            if (Widgets.ButtonText(second.RightPartPixels(220f), "LocalWeather_UseHere".Translate(Name(modern))))
                 Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                    (chosen ? "LocalWeather_ConfirmOld" : "LocalWeather_ConfirmNew").Translate(),
-                    () => ColonyWeather.Switch(!chosen)));
+                    (modern ? "LocalWeather_ConfirmNew" : "LocalWeather_ConfirmOld").Translate(), () =>
+                    {
+                        ColonyWeather.Switch(modern);
+                        looking = null;
+                    }));
         }
-        header.Label("LocalWeather_SettingsNote".Translate());
-        Rect buttons = header.GetRect(30f);
-        Rect preset = buttons.LeftPart(0.57f);
-        Rect reset = buttons.RightPart(0.40f);
-        if (Widgets.ButtonText(preset, "LocalWeather_Preset".Translate(PresetLabel(settings.Preset))))
+        else
         {
-            List<FloatMenuOption> options = [];
-            foreach (WeatherPreset selection in new[] { WeatherPreset.ApiOnly, WeatherPreset.Gentle, WeatherPreset.Balanced, WeatherPreset.Realistic, WeatherPreset.Extreme })
-                options.Add(new FloatMenuOption(PresetLabel(selection), () => settings.ApplyPreset(selection))
-                {
-                    tooltip = new TipSignal(("LocalWeather_Preset" + selection + "Tip").Translate()),
-                });
-            Find.WindowStack.Add(new FloatMenu(options));
+            GUI.color = Color.gray;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(second, "LocalWeather_SettingsScope".Translate());
+            Text.Anchor = TextAnchor.UpperLeft;
+            GUI.color = Color.white;
+            if (!modern)
+                TooltipHandler.TipRegion(second, "LocalWeather_SettingsNote".Translate());
         }
-        if (Widgets.ButtonText(reset, "LocalWeather_ResetAll".Translate()))
-            settings.ResetAll();
-        header.GapLine();
-        header.End();
+        y += 34f;
+        Widgets.DrawLineHorizontal(area.x, y, area.width);
+        y += 8f;
 
-        Rect viewport = new(area.x, area.y + header.CurHeight, area.width, area.height - header.CurHeight);
-        // Reserve the scrollbar width so the controls do not shift when opening Advanced.
+        float bottom = area.yMax;
+        if (!modern)
+        {
+            string text = "LocalWeather_NewAvailable".Translate();
+            float height = Text.CalcHeight(text, area.width - 20f) + 12f;
+            Rect note = new(area.x, bottom - height, area.width, height);
+            Widgets.DrawLightHighlight(note);
+            Widgets.Label(note.ContractedBy(10f, 6f), text);
+            bottom = note.y - 8f;
+        }
+
+        Rect side = new(area.x, y, 170f, bottom - y);
+        foreach (Group each in Enum.GetValues<Group>())
+        {
+            Rect row = new(side.x, side.y + (int)each * 38f, side.width, 34f);
+            Widgets.DrawOptionBackground(row, each == group);
+            if (Widgets.ButtonText(row.ContractedBy(10f, 0f), ("LocalWeather_Group" + each).Translate(), drawBackground: false))
+                (group, scroll) = (each, Vector2.zero);
+        }
+
+        Rect viewport = new(side.xMax + 18f, y, area.xMax - side.xMax - 18f, bottom - y);
+        // Reserve the scrollbar width so the controls do not shift between groups.
         Listing_Standard listing = new() { maxOneColumn = true };
-        Rect content = new(0f, 0f, viewport.width - 20f, contentHeight);
-        Widgets.BeginScrollView(viewport, ref scroll, content);
-        listing.Begin(content);
-
-        // Kept apart from presets and resets.
-        Option("LocalWeather_NewWeather", ref settings.NewWeather);
-        if (ColonyWeather.Chosen && !settings.IsApiOnly)
+        Widgets.BeginScrollView(viewport, ref scroll, new(0f, 0f, viewport.width - 20f, contentHeight));
+        listing.Begin(new(0f, 0f, viewport.width - 20f, Mathf.Max(contentHeight, viewport.height)));
+        switch (group)
         {
-            settings.TurbineSpeed = TurbineSlider("LocalWeather_TurbineSpeed", settings.TurbineSpeed);
-            settings.TurbineDirection = TurbineSlider("LocalWeather_TurbineDirection", settings.TurbineDirection);
-            if (settings.ShowWeatherPreview)
+            case Group.Weather: DrawWeather(); break;
+            case Group.Storms: DrawStorms(); break;
+            case Group.Climate: DrawClimate(); break;
+            case Group.Display: DrawDisplay(); break;
+            default: DrawAdvanced(); break;
+        }
+        contentHeight = listing.CurHeight;
+        listing.End();
+        Widgets.EndScrollView();
+
+        void DrawWeather()
+        {
+            if (playing)
+                Check("LocalWeather_NewWeather", ref settings.NewWeather, always: true);
+            if (!modern)
             {
-                float size = LiveSkyHud.Size;
-                listing.Label("LocalWeather_SkyHudSize".Translate(size.ToString("P0")));
+                Heading("LocalWeather_OldOptions", first: !playing);
                 Rect row = listing.GetRect(30f);
-                float chosen = Widgets.HorizontalSlider(row, size, LocalWeatherSettings.SkyHudSmallest, LocalWeatherSettings.SkyHudLargest, middleAlignment: true,
-                    leftAlignedLabel: LocalWeatherSettings.SkyHudSmallest.ToString("P0"), rightAlignedLabel: LocalWeatherSettings.SkyHudLargest.ToString("P0"), roundTo: .05f);
-                TooltipHandler.TipRegion(row, "LocalWeather_SkyHudSizeTip".Translate());
-                // Left alone, the size stays automatic.
-                if (Math.Abs(chosen - size) > .01f)
-                    settings.SkyHudSize = chosen;
+                if (apiOnly)
+                    Gray(row, "LocalWeather_Preset".Translate(PresetLabel(settings.Preset)));
+                else if (Widgets.ButtonText(row.LeftPart(.6f), "LocalWeather_Preset".Translate(PresetLabel(settings.Preset))))
+                {
+                    List<FloatMenuOption> options = [];
+                    foreach (WeatherPreset selection in new[] { WeatherPreset.Gentle, WeatherPreset.Balanced, WeatherPreset.Realistic, WeatherPreset.Extreme })
+                        options.Add(new FloatMenuOption(PresetLabel(selection), () => settings.ApplyPreset(selection))
+                        {
+                            tooltip = new TipSignal(("LocalWeather_Preset" + selection + "Tip").Translate()),
+                        });
+                    Find.WindowStack.Add(new FloatMenu(options));
+                }
+                listing.Gap(6f);
+                Preset("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
+                Preset("LocalWeather_CoastalFog", ref settings.CoastalFog);
             }
-            Option("LocalWeather_CloudShadows", ref settings.ShowCloudShadows);
-        }
-        listing.GapLine();
-        Toggle("LocalWeather_SeasonalRain", ref settings.SeasonalRain);
-        Toggle("LocalWeather_CoastalFog", ref settings.CoastalFog);
-        Toggle("LocalWeather_DailyTemperature", ref settings.DailyTemperature);
-        listing.CheckboxLabeled("LocalWeather_WildlifeTemperature".Translate(), ref settings.WildlifeTemperature,
-            "LocalWeather_WildlifeTemperatureTip".Translate());
-        // The wind opt-in is separate from presets, so changing it keeps the current preset.
-        listing.CheckboxLabeled("LocalWeather_RegionalWind".Translate(), ref settings.RegionalWind,
-            "LocalWeather_RegionalWindTip".Translate());
-        listing.GapLine();
-        // Both weather models share the storm appearance controls.
-        Option("LocalWeather_RegionalStorms", ref settings.RegionalStorms);
-        Option("LocalWeather_Typhoons", ref settings.Typhoons, storm: true);
-        if (ColonyWeather.Chosen && !settings.IsApiOnly && settings.RegionalStorms && settings.Typhoons)
-        {
-            string DamageLabel(WindDamageMode mode) => ("LocalWeather_WindDamage" + mode).Translate();
-            Rect row = listing.GetRect(30f);
-            row.xMin += 48f;
-            if (Widgets.ButtonText(row, "LocalWeather_WindDamage".Translate(DamageLabel(settings.TyphoonDamage))))
+            Heading("LocalWeather_Brings", first: modern && !playing);
+            foreach (string part in Brings)
             {
-                List<FloatMenuOption> modes = [];
-                foreach (WindDamageMode mode in Enum.GetValues<WindDamageMode>())
-                    modes.Add(new FloatMenuOption(DamageLabel(mode), () => settings.TyphoonDamage = mode));
-                Find.WindowStack.Add(new FloatMenu(modes));
+                string text = "• " + ("LocalWeather_Brings" + part).Translate();
+                Rect row = listing.GetRect(Text.CalcHeight(text, listing.ColumnWidth));
+                if (modern) Widgets.Label(row, text);
+                else Gray(row, text);
             }
-            TooltipHandler.TipRegion(row, "LocalWeather_WindDamageTip".Translate());
-            listing.Gap(listing.verticalSpacing);
+            listing.Gap(18f);
+            if (ResetButton("LocalWeather_ResetAll"))
+                settings.ResetAll();
         }
-        Option("LocalWeather_Tornadoes", ref settings.Tornadoes, storm: true);
-        Option("LocalWeather_StormFloods", ref settings.StormFloods, storm: true);
-        Option("LocalWeather_StormWind", ref settings.StormWind, storm: true);
-        Option("LocalWeather_StormColours", ref settings.StormColours, sharedStorm: true);
-        Option("LocalWeather_StormDimming", ref settings.StormDimming, sharedStorm: true);
-        Option("LocalWeather_HeavyThunderRain", ref settings.HeavyThunderRain, sharedStorm: true);
-        Option("LocalWeather_FloodSeasons", ref settings.FloodSeasons);
-        Option("LocalWeather_TemperatureVariation", ref settings.TemperatureVariation);
-        Option("LocalWeather_IncidentStrength", ref settings.IncidentStrength);
-        listing.GapLine();
-        Toggle("LocalWeather_ProtectLargeFires", ref settings.ProtectLargeFires);
-        Toggle("LocalWeather_ProtectDroughts", ref settings.ProtectDroughts);
-        listing.GapLine();
-        Toggle("LocalWeather_ShowWeatherPreview", ref settings.ShowWeatherPreview);
-        listing.CheckboxLabeled("LocalWeather_Diagnostics".Translate(), ref settings.Diagnostics,
-            "LocalWeather_DiagnosticsTip".Translate());
-        listing.CheckboxLabeled("LocalWeather_SeasonNotices".Translate(), ref settings.SeasonNotices,
-            "LocalWeather_SeasonNoticesTip".Translate());
-        listing.Gap();
-        if (listing.ButtonText((expanded ? "LocalWeather_HideAdvanced" : "LocalWeather_ShowAdvanced").Translate()))
-            expanded = !expanded;
 
-        if (expanded)
+        void DrawStorms()
         {
-            WeatherTuning current = settings.Tuning;
-            WeatherTuning defaults = WeatherTuning.Balanced;
+            // 1.2 storms are part of the moving weather, so its switch covers only what they do to a colony.
+            Check(modern ? "LocalWeather_StormEvents" : "LocalWeather_RegionalStorms", ref settings.RegionalStorms);
+            Check("LocalWeather_Typhoons", ref settings.Typhoons, storm: true);
+            Choice("LocalWeather_WindDamage", settings.TyphoonDamage, mode => settings.TyphoonDamage = mode,
+                settings.RegionalStorms && settings.Typhoons, 24f);
+            Check("LocalWeather_Tornadoes", ref settings.Tornadoes, storm: true);
+            Check("LocalWeather_StormFloods", ref settings.StormFloods, storm: true);
+            if (!modern)
+                Check("LocalWeather_StormWind", ref settings.StormWind, storm: true);
+            Heading("LocalWeather_StormLooks");
+            Check("LocalWeather_StormColours", ref settings.StormColours, looks: true);
+            Check("LocalWeather_StormDimming", ref settings.StormDimming, looks: true);
+            Check("LocalWeather_HeavyThunderRain", ref settings.HeavyThunderRain, looks: true);
+            Heading("LocalWeather_Rivers");
+            Check("LocalWeather_FloodSeasons", ref settings.FloodSeasons);
+            listing.Gap(18f);
+            if (ResetButton("LocalWeather_ResetStorms"))
+                settings.ResetStorms();
+        }
 
-            bool resetRain = Section("LocalWeather_SeasonalRain", "LocalWeather_ResetRain");
+        void DrawClimate()
+        {
+            Heading("LocalWeather_Wind", first: true);
+            // The wind opt-in is separate from presets, so changing it keeps the current preset.
+            if (!modern)
+                Check("LocalWeather_RegionalWind", ref settings.RegionalWind);
+            Choice("LocalWeather_TurbineSpeed", settings.TurbineSpeed, mode => settings.TurbineSpeed = mode);
+            Choice("LocalWeather_TurbineDirection", settings.TurbineDirection, mode => settings.TurbineDirection = mode);
+            Heading("LocalWeather_Temperature");
+            if (!modern)
+            {
+                Preset("LocalWeather_DailyTemperature", ref settings.DailyTemperature);
+                Check("LocalWeather_TemperatureVariation", ref settings.TemperatureVariation);
+            }
+            Check("LocalWeather_IncidentStrength", ref settings.IncidentStrength);
+            Check("LocalWeather_WildlifeTemperature", ref settings.WildlifeTemperature);
+        }
+
+        void DrawDisplay()
+        {
+            Preset("LocalWeather_ShowWeatherPreview", ref settings.ShowWeatherPreview);
+            Check("LocalWeather_SeasonNotices", ref settings.SeasonNotices);
+            Heading("LocalWeather_WorldMap");
+            float seen = settings.CloudOpacity;
+            string clouds = "LocalWeather_CloudOpacity".Translate(seen <= 0f ? "LocalWeather_CloudsHidden".Translate() : seen.ToString("P0"));
+            settings.CloudOpacity = NewSlider("LocalWeather_CloudOpacityTip", clouds, seen, 0f, 1f, true);
+            Heading("LocalWeather_ColonyMap");
+            float size = LiveSkyHud.Size;
+            float picked = NewSlider("LocalWeather_SkyHudSizeTip", "LocalWeather_SkyHudSize".Translate(size.ToString("P0")), size,
+                LocalWeatherSettings.SkyHudSmallest, LocalWeatherSettings.SkyHudLargest, settings.ShowWeatherPreview);
+            // Left alone, the size stays automatic.
+            if (Math.Abs(picked - size) > .01f)
+                settings.SkyHudSize = picked;
+            if (modern)
+                Check("LocalWeather_CloudShadows", ref settings.ShowCloudShadows);
+            else
+                New("LocalWeather_CloudShadows".Translate(), "LocalWeather_CloudShadowsTip");
+            listing.Gap(18f);
+            if (ResetButton("LocalWeather_ResetDisplay"))
+                settings.ResetDisplay();
+        }
+
+        void DrawAdvanced()
+        {
+            if (!modern && !apiOnly)
+                DrawStrengths();
+            Heading("LocalWeather_Protections", first: modern || apiOnly);
+            Preset("LocalWeather_ProtectLargeFires", ref settings.ProtectLargeFires);
+            Preset("LocalWeather_ProtectDroughts", ref settings.ProtectDroughts);
+            Heading("LocalWeather_ForMods");
+            bool only = apiOnly;
+            Check("LocalWeather_ApiOnly", ref only, always: true);
+            if (only != apiOnly)
+                settings.ApplyPreset(only ? WeatherPreset.ApiOnly : WeatherPreset.Balanced);
+            Check("LocalWeather_Diagnostics", ref settings.Diagnostics, always: true);
+        }
+
+        void DrawStrengths()
+        {
+            WeatherTuning current = settings.Tuning, defaults = WeatherTuning.Balanced;
+
+            bool resetRain = Section("LocalWeather_SeasonalRain", "LocalWeather_ResetRain", first: true);
             float contrast = Slider("LocalWeather_RainContrast", current.RainContrast, 0f, WeatherTuning.RainContrastLimit, "0.00");
             float rainMin = Slider("LocalWeather_RainMin", current.MinimumRainFactor, WeatherTuning.RainFactorFloor, 1f, "0.00'×'");
             float rainMax = Slider("LocalWeather_RainMax", current.MaximumRainFactor, 1f, WeatherTuning.RainFactorCeiling, "0.00'×'");
@@ -159,16 +256,6 @@ internal sealed class WeatherSettingsWindow
             float wind = Slider("LocalWeather_WindStrength", settings.WindStrength, 0f, RegionalWind.MaximumStrength, "P0");
             settings.SetWindStrength(resetWind ? LocalWeatherSettings.PresetWindStrength(WeatherPreset.Balanced) : wind);
 
-            if (Section("LocalWeather_StormsSection", "LocalWeather_ResetStorms"))
-                settings.ResetStorms();
-            if (Section("LocalWeather_Protections", "LocalWeather_ResetProtections"))
-            {
-                settings.ProtectLargeFires = settings.ProtectDroughts = true;
-                settings.MarkCustom();
-            }
-            if (Section("LocalWeather_Display", "LocalWeather_ResetDisplay"))
-                settings.ResetDisplay();
-
             if (resetRain || resetFog || resetSwing)
             {
                 settings.SeasonalRain |= resetRain;
@@ -176,48 +263,135 @@ internal sealed class WeatherSettingsWindow
                 settings.DailyTemperature |= resetSwing;
                 settings.MarkCustom();
             }
+            listing.Gap();
         }
 
-        contentHeight = listing.CurHeight;
-        listing.End();
-        Widgets.EndScrollView();
+        string Status() => !playing ? "LocalWeather_NewGamesModel".Translate(Name(chosen)) :
+            apiOnly ? "LocalWeather_ApiModel".Translate(Name(chosen)) :
+            chosen && !LiveAtmosphere.Active ? "LocalWeather_PausedModel".Translate(Name(chosen)) :
+            "LocalWeather_CurrentModel".Translate(Name(chosen));
 
-        void Toggle(string key, ref bool value)
+        void VersionButton(Rect rect, bool version)
+        {
+            if (Widgets.ButtonText(rect, "LocalWeather_Version".Translate(Name(version))))
+            {
+                (looking, scroll) = (version, Vector2.zero);
+                // Before a game there is no colony to protect, so the button is the choice itself.
+                if (!playing)
+                    settings.NewWeather = version;
+            }
+            if (modern == version)
+                Widgets.DrawBox(rect, 2);
+            TooltipHandler.TipRegion(rect, (playing ? "LocalWeather_VersionTip" : "LocalWeather_VersionMenuTip").Translate());
+        }
+
+        void Heading(string key, bool first = false)
+        {
+            if (!first)
+                listing.Gap(10f);
+            GUI.color = Color.gray;
+            listing.Label(key.Translate());
+            GUI.color = Color.white;
+        }
+
+        // Named presets hold these, so changing one makes the preset Custom.
+        void Preset(string key, ref bool value)
         {
             bool previous = value;
-            listing.CheckboxLabeled(key.Translate(), ref value, (key + "Tip").Translate());
+            Check(key, ref value);
             if (previous != value)
                 settings.MarkCustom();
         }
 
-        void Option(string key, ref bool value, bool storm = false, bool sharedStorm = false)
+        void Check(string key, ref bool value, bool storm = false, bool looks = false, bool always = false)
         {
             Rect row = listing.GetRect(Text.LineHeight);
             listing.Gap(listing.verticalSpacing);
-            if (storm || sharedStorm) row.xMin += 24f;
+            if (storm) row.xMin += 24f;
             Widgets.DrawHighlightIfMouseover(row);
             TooltipHandler.TipRegion(row, (key + "Tip").Translate());
-            bool disabled = !settings.RegionalStorms && (storm || (sharedStorm && !ColonyWeather.Chosen));
+            // API only pauses the rest. Changing a preset's option there would quietly end it.
+            bool disabled = !always && apiOnly || !settings.RegionalStorms && (storm || looks && !modern);
             Widgets.CheckboxLabeled(row, key.Translate(), ref value, disabled: disabled);
         }
 
-        bool Section(string key, string resetKey)
+        void Gray(Rect row, string text)
         {
-            listing.GapLine();
-            Rect row = listing.GetRect(26f);
-            Widgets.Label(row.LeftPart(0.68f), key.Translate());
-            return Widgets.ButtonText(row.RightPart(0.30f), resetKey.Translate());
+            GUI.color = Faded;
+            Widgets.Label(row, text);
+            GUI.color = Color.white;
         }
 
-        TurbineMode TurbineSlider(string key, TurbineMode value)
+        // An option that only 1.2 has, shown to someone looking at 1.1.
+        void New(string label, string tip, float indent = 0f)
         {
-            string Label(TurbineMode mode) => ("LocalWeather_Turbine" + mode).Translate();
-            listing.Label(key.Translate(Label(value)));
-            var row = listing.GetRect(30f);
-            float position = Widgets.HorizontalSlider(row, (float)value, 0f, 2f, middleAlignment: true,
-                leftAlignedLabel: Label(TurbineMode.Vanilla), rightAlignedLabel: Label(TurbineMode.Realistic), roundTo: 1f);
+            Rect row = listing.GetRect(Text.LineHeight);
+            listing.Gap(listing.verticalSpacing);
+            row.xMin += indent;
+            Gray(row, label);
+            GUI.color = Faded;
+            Text.Anchor = TextAnchor.UpperRight;
+            Widgets.Label(row, "LocalWeather_Version".Translate("1.2"));
+            Text.Anchor = TextAnchor.UpperLeft;
+            GUI.color = Color.white;
+            TooltipHandler.TipRegion(row, tip.Translate() + "\n\n" + "LocalWeather_NeedsNew".Translate());
+        }
+
+        void Choice<T>(string key, T value, Action<T> set, bool usable = true, float indent = 0f) where T : struct, Enum
+        {
+            string stem = typeof(T) == typeof(TurbineMode) ? "LocalWeather_Turbine" : key;
+            string Label(T mode) => (stem + mode).Translate();
+            string label = key.Translate(Label(value));
+            if (!modern)
+            {
+                New(label, key + "Tip", indent);
+                return;
+            }
+            Rect row = listing.GetRect(30f);
+            listing.Gap(listing.verticalSpacing);
+            row.xMin += indent;
             TooltipHandler.TipRegion(row, (key + "Tip").Translate());
-            return (TurbineMode)Math.Round(position);
+            if (!usable || apiOnly)
+            {
+                Gray(row, label);
+                return;
+            }
+            if (Widgets.ButtonText(row, label))
+            {
+                List<FloatMenuOption> modes = [];
+                foreach (T mode in Enum.GetValues<T>())
+                    modes.Add(new FloatMenuOption(Label(mode), () => set(mode)));
+                Find.WindowStack.Add(new FloatMenu(modes));
+            }
+        }
+
+        float NewSlider(string tip, string label, float value, float min, float max, bool usable)
+        {
+            if (!modern)
+            {
+                New(label, tip);
+                return value;
+            }
+            Rect row = listing.GetRect(30f);
+            TooltipHandler.TipRegion(row, tip.Translate());
+            if (!usable || apiOnly)
+            {
+                Gray(row, label);
+                return value;
+            }
+            Widgets.Label(row.LeftPart(.5f), label);
+            return Widgets.HorizontalSlider(row.RightPart(.46f), value, min, max, middleAlignment: true, roundTo: .05f);
+        }
+
+        bool ResetButton(string key) => Widgets.ButtonText(listing.GetRect(30f).LeftPart(.6f), key.Translate());
+
+        bool Section(string key, string resetKey, bool first = false)
+        {
+            if (!first)
+                listing.GapLine();
+            Rect row = listing.GetRect(26f);
+            Widgets.Label(row.LeftPart(0.58f), key.Translate());
+            return Widgets.ButtonText(row.RightPart(0.40f), resetKey.Translate());
         }
 
         float Slider(string key, float value, float min, float max, string format)
@@ -229,6 +403,8 @@ internal sealed class WeatherSettingsWindow
             return adjusted == value ? value : MathF.Round(adjusted * 100f) / 100f;
         }
     }
+
+    private static string Name(bool modern) => modern ? "1.2" : "1.1";
 
     private static string PresetLabel(WeatherPreset preset) => ("LocalWeather_Preset" + preset).Translate();
 }

@@ -19,10 +19,7 @@
   <LocalWeather_ResetTemperature>重置昼夜温度</LocalWeather_ResetTemperature>
   <LocalWeather_ResetProtections>重置天气保护</LocalWeather_ResetProtections>
   <LocalWeather_ResetDisplay>重置显示</LocalWeather_ResetDisplay>
-  <LocalWeather_ShowAdvanced>显示高级设定</LocalWeather_ShowAdvanced>
-  <LocalWeather_HideAdvanced>隐藏高级设定</LocalWeather_HideAdvanced>
   <LocalWeather_Protections>天气保护</LocalWeather_Protections>
-  <LocalWeather_Display>天气显示</LocalWeather_Display>
   <LocalWeather_Value>{0}（{1}）</LocalWeather_Value>
   <LocalWeather_RainContrast>季节反差</LocalWeather_RainContrast>
   <LocalWeather_RainContrastTip>调整季风对全年降雨几率的影响强度。设为零时，降雨几率保持平常数值。</LocalWeather_RainContrastTip>
@@ -143,7 +140,6 @@
   <LocalWeather_TomorrowMorning>明天上午</LocalWeather_TomorrowMorning>
   <LocalWeather_TomorrowAfternoon>明天下午</LocalWeather_TomorrowAfternoon>
   <LocalWeather_TomorrowEvening>明天晚上</LocalWeather_TomorrowEvening>
-  <LocalWeather_StormsSection>风暴与极端温度</LocalWeather_StormsSection>
   <LocalWeather_ResetStorms>重置风暴</LocalWeather_ResetStorms>
   <LocalWeather_TornadoLetter>龙卷风</LocalWeather_TornadoLetter>
   <LocalWeather_TornadoTyphoon>{0}上空的台风引发了龙卷风。它会掀掉屋顶，毁坏碰到的一切。请让所有人离开它的路径，并远离不坚固的建筑。

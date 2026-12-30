@@ -338,19 +338,6 @@ public static partial class WeatherOddsSteps
         ctx.Assert(!Settings.ShowWeatherPreview, "The preview must be off before testing Reset Display.");
     }
 
-    [When("I scroll to the display reset")]
-    public static Task ScrollToDisplayReset(PickleContext ctx) => ScrollSettings(ctx, 1000f);
-
-    [When("I scroll to the top of the Local Weather settings")]
-    public static Task ScrollToSettingsTop(PickleContext ctx) => ScrollSettings(ctx, 0f);
-
-    private static async Task ScrollSettings(PickleContext ctx, float position)
-    {
-        object window = AccessTools.DeclaredField(typeof(LocalWeatherMod), "settingsWindow").GetValue(WeatherMod)!;
-        AccessTools.DeclaredField(typeof(WeatherSettingsWindow), "scroll").SetValue(window, new Vector2(0f, position));
-        await ctx.WaitFrames(3);
-    }
-
     private static async Task ClickSetting(PickleContext ctx, string key)
     {
         var target = AccessTools.DeclaredMethod(typeof(Widgets), nameof(Widgets.CheckboxLabeled));
@@ -373,6 +360,8 @@ public static partial class WeatherOddsSteps
             key = "LocalWeather_Diagnostics";
         else if (__1 == "LocalWeather_ShowWeatherPreview".Translate())
             key = "LocalWeather_ShowWeatherPreview";
+        else if (__1 == "LocalWeather_ApiOnly".Translate())
+            key = "LocalWeather_ApiOnly";
         else
             return;
 
@@ -383,11 +372,11 @@ public static partial class WeatherOddsSteps
             __2 = !__2;
     }
 
-    [Then("the display reset turns diagnostics off and restores the preview")]
+    [Then("the display reset restores the preview and keeps diagnostics")]
     public static void CheckDisplayReset(PickleContext ctx)
     {
-        ctx.Assert(Settings.SeasonNotices && Settings.ShowWeatherPreview && !Settings.Diagnostics && Settings.Preset == WeatherPreset.Custom,
-            "Reset Display should restore the preview and turn diagnostics off while keeping the other custom settings.");
+        ctx.Assert(Settings.SeasonNotices && Settings.ShowWeatherPreview && Settings.Diagnostics && Settings.Preset == WeatherPreset.Custom,
+            "Reset Display should restore the preview while keeping diagnostics and the other custom settings.");
     }
 
     [Then("the section reset restores only seasonal rain")]
@@ -403,26 +392,25 @@ public static partial class WeatherOddsSteps
             $"The rain reset should restore that section to Balanced and keep the other Gentle values. Got {Settings.Preset}, {Settings.Tuning}.");
     }
 
-    [When("I select API only from the Local Weather preset menu")]
-    public static void SelectApiOnly(PickleContext ctx)
+    [Then("the Local Weather preset menu lists four choices")]
+    public static void CheckPresetMenu(PickleContext ctx)
     {
         FloatMenu menu = Find.WindowStack.FloatMenu;
         ctx.Require(menu != null, "The preset button should open a menu.");
         var options = (List<FloatMenuOption>)AccessTools.Field(typeof(FloatMenu), "options").GetValue(menu)!;
-        ctx.Assert(options.Select(o => o.Label).SequenceEqual(new[]
-        {
-            "LocalWeather_PresetApiOnly".Translate().Resolve(),
-            "LocalWeather_PresetGentle".Translate().Resolve(),
-            "LocalWeather_PresetBalanced".Translate().Resolve(),
-            "LocalWeather_PresetRealistic".Translate().Resolve(),
-            "LocalWeather_PresetExtreme".Translate().Resolve(),
-        }), "The preset menu should show all five choices in order.");
-        Map map = Find.CurrentMap;
-        var manager = map.weatherManager;
-        var prior = (manager.curWeather, manager.curWeatherAge);
-        options.Single(o => o.Label == "LocalWeather_PresetApiOnly".Translate().Resolve()).Chosen(false, menu);
+        ctx.Assert(options.Select(o => o.Label).SequenceEqual(new[] { "Gentle", "Balanced", "Realistic", "Extreme" }
+            .Select(p => ("LocalWeather_Preset" + p).Translate().Resolve())), "The preset menu should show four choices in order.");
         menu!.Close();
-        ctx.Assert(prior == (manager.curWeather, manager.curWeatherAge), "Selecting the preset must leave the active weather and its age alone.");
+    }
+
+    [When("I tick API only in the Local Weather settings")]
+    public static async Task SelectApiOnly(PickleContext ctx)
+    {
+        var manager = Find.CurrentMap.weatherManager;
+        var prior = (manager.curWeather, manager.curWeatherAge);
+        await ClickSetting(ctx, "LocalWeather_ApiOnly");
+        ctx.Assert(Settings.IsApiOnly && prior == (manager.curWeather, manager.curWeatherAge),
+            "API only should be on and leave the active weather and its age alone.");
     }
 
     [Then("API-only mode preserves observations and uses the game's odds")]

@@ -192,7 +192,10 @@ internal static class LiveAtmosphere
         if (Wanted)
             LongEventHandler.ExecuteWhenFinished(Start);
         else
+        {
             LandingPlanet.Clear();
+            ColonyWeather.TellOnce();
+        }
     }
 
     /// <summary>The settings window was closed.</summary>

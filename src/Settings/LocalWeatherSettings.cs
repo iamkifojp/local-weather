@@ -54,6 +54,8 @@ internal sealed class LocalWeatherSettings : ModSettings
     /// so a file without the key stays on 1.1.
     /// </summary>
     internal bool NewWeather;
+    /// <summary>True once an existing player has been told about 1.2. New players are never told.</summary>
+    internal bool ToldOfNewWeather;
     internal TurbineMode TurbineDirection = TurbineMode.Balanced;
     internal TurbineMode TurbineSpeed = TurbineMode.Vanilla;
     // Unset (NaN) keeps the 1.2 Sky HUD docked at the default top-right corner.
@@ -65,6 +67,8 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal float SkyHudSize = float.NaN;
     // The new weather's moving shadows on the ground. Overcast days are dull either way.
     internal bool ShowCloudShadows = true;
+    /// <summary>How solid the new weather's clouds are on the world map. 0 hides them.</summary>
+    internal float CloudOpacity = 1f;
     internal void ResetSkyHudPosition() => (SkyHudX, SkyHudY) = (float.NaN, float.NaN);
 
     /// <summary>
@@ -140,7 +144,10 @@ internal sealed class LocalWeatherSettings : ModSettings
         // Existing turbinePower selections controlled direction only.
         TurbineDirection = TurbineSetting("turbinePower", TurbineDirection, TurbineMode.Balanced);
         TurbineSpeed = TurbineSetting("turbineSpeed", TurbineSpeed, TurbineMode.Vanilla);
+        Scribe_Values.Look(ref ToldOfNewWeather, "toldOfNewWeather", false, forceSave: true);
         Scribe_Values.Look(ref ShowCloudShadows, "showCloudShadows", true, forceSave: true);
+        CloudOpacity = Strength(CloudOpacity, "cloudOpacity", 1f);
+        CloudOpacity = float.IsFinite(CloudOpacity) ? Math.Clamp(CloudOpacity, 0f, 1f) : 1f;
         SkyHudX = OptionalCoordinate(SkyHudX, "skyHudX");
         SkyHudY = OptionalCoordinate(SkyHudY, "skyHudY");
         SkyHudSize = OptionalCoordinate(SkyHudSize, "skyHudSize");
@@ -231,19 +238,17 @@ internal sealed class LocalWeatherSettings : ModSettings
         ApplyPreset(WeatherPreset.Balanced);
         WildlifeTemperature = true;
         ResetStorms();
-        SeasonNotices = true;
+        TemperatureVariation = IncidentStrength = true;
         Diagnostics = false;
-        ResetSkyHudPosition();
-        SkyHudSize = float.NaN;
-        ShowCloudShadows = true;
+        ResetDisplay();
     }
 
-    /// <summary>Storms, floods and temperature extremes back on. The preset stays as it is.</summary>
+    /// <summary>Storms and floods back on. The preset stays as it is.</summary>
     internal void ResetStorms()
     {
         TyphoonDamage = WindDamageMode.Balanced;
         RegionalStorms = Typhoons = Tornadoes = StormWind = StormColours = StormDimming = HeavyThunderRain =
-            StormFloods = FloodSeasons = TemperatureVariation = IncidentStrength = true;
+            StormFloods = FloodSeasons = true;
     }
 
     internal void ResetDisplay()
@@ -254,10 +259,10 @@ internal sealed class LocalWeatherSettings : ModSettings
             MarkCustom();
         }
         SeasonNotices = true;
-        Diagnostics = false;
         ResetSkyHudPosition();
         SkyHudSize = float.NaN;
         ShowCloudShadows = true;
+        CloudOpacity = 1f;
     }
 
     internal void MarkCustom() => preset = WeatherPreset.Custom;
@@ -335,6 +340,8 @@ internal sealed class LocalWeatherSettings : ModSettings
             result = FirstRun.Unknown;
         }
         RegionalWind = result == FirstRun.Fresh;
+        // An unreadable file is left alone, and telling the player would write over it.
+        ToldOfNewWeather = result is FirstRun.Fresh or FirstRun.Unknown;
         return result;
     }
 

@@ -39,6 +39,21 @@ internal sealed class ColonyWeather
         });
     }
 
+    /// <summary>One letter for players who had the mod before 1.2, in the first 1.1 game they open. It changes nothing.</summary>
+    internal static void TellOnce()
+    {
+        var settings = LocalWeatherMod.Settings;
+        if (settings.ToldOfNewWeather || settings.IsApiOnly || Chosen) return;
+        Game game = Current.Game;
+        LongEventHandler.ExecuteWhenFinished(() =>
+        {
+            if (Current.Game != game || Current.ProgramState != ProgramState.Playing || settings.ToldOfNewWeather) return;
+            settings.ToldOfNewWeather = true;
+            settings.Write();
+            Find.LetterStack.ReceiveLetter("LocalWeather_NewLetter".Translate(), "LocalWeather_NewLetterText".Translate(), LetterDefOf.NeutralEvent);
+        });
+    }
+
     // Game.LoadGame reads this directly, bypassing Game.ExposeData.
     internal static void Expose(Game __instance)
     {
