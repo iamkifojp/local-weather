@@ -45,7 +45,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [W3 built](w3-in-the-game.md) | Claude Code | Winter cyclones in the game: name, warning, map, HUD, Weather tab, damage | One windowed storm at a test colony, with reload and clearing |
 | [W4 complete](w4-recheck.md) | Codex | Rechecked snow, whiteouts and site filters. Verified natural cirrus and a blizzard. | Owner approved 3 mm/h, 8 m/s and the existing 1.2 filters on 31 December 2026 |
 | 6B-2 · complete | Claude Code | [Typhoon settings](6b2-storm-settings.md), in English | Two sliders and a yearly number, no track map (owner). Changes reach future storms only |
-| 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
+| [6D complete](6d-performance.md) | Codex | Performance and compatibility | Seven checks passed, [compatibility](../COMPATIBILITY.md) updated |
 | 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
 | 6B-3 | Claude Code | Japanese and Chinese, once the English text is final | No missing text, and the layout fits in all three languages |
 | 6F | Antigravity | Final visual review | The owner accepts the look in ordinary play |
@@ -315,7 +315,7 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 - **Mods.** Supported visual mods, both filter mods, Location Matters and another mod that controls weather. Update the [compatibility page](../COMPATIBILITY.md).
 - **Real gravship flight.** 5E placed the ship directly in orbit.
 
-Agree the exact list with the owner first. The full suite runs only if the owner says "release check".
+**31 December 2026 · Complete.** The owner approved [all seven checks](6d-performance.md). Warm ticks settled near 0.05 ms in both models. The 674 ms tick did not recur. Direct 1.2 loads took 1.8–2.1 seconds longer and peak managed memory rose by 316–353 MiB. Both filters, three visual mods, Location Matters, Predictable Weather safeguards and a crewed Odyssey round trip passed. No full suite. Next is 6E after the phase gate.
 
 ## 6E to 6G
 

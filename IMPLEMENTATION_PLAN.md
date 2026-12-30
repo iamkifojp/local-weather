@@ -3342,3 +3342,11 @@ For the final version. The trial build stays as it is for T3.
 - Reviewed `936b095..fa5d23a`. With owner approval, `TyphoonHistory.cs` now rejects undefined numeric enum values before they can reach the sliders. `TyphoonSettingsChecks.cs` covers both fields and a later invalid entry.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release` passed with zero warnings and errors. `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release -- typhoon-settings` passed. No game launch or suite run for this fix.
 - No earlier blockers remain. Accepted misses, policy skips and owner deferrals stand. Next is 6D, Codex, awaiting owner agreement on the exact checks.
+
+### 6D complete · 31 December 2026 · Codex
+
+- Owner approved all seven checks. Reviewed `48f6b8f`, no outstanding findings or open PRs. Recorded exceptions stand.
+- Scope is Pickle steps and features for timing, memory, visuals, filters, competing weather and flight, the independent Location Matters harness, compatibility notes and evidence.
+- [All seven checks passed](docs/atmosphere/6d-performance.md). Release builds of the steps and parity harness clean. Ten final windowed scenarios passed individually. [Compatibility](docs/COMPATIBILITY.md) updated. Only checks and documentation changed.
+- Warm ticks near 0.05 ms, no 674 ms recurrence. Budget an extra 1.8–2.1 seconds and 316–353 MiB peak managed memory for loading. Whole-game heap readings cannot isolate retained mod memory. No full suite.
+- Next is 6E, Claude Code, after reviewing this diff and the phase gate. Temporary test links removed. Local main, unpushed.

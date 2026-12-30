@@ -7,13 +7,23 @@
   1. `brrainz.harmony` — Harmony (`3.0.5.0` tested)
   2. `ludeon.rimworld` — Core (and official DLCs)
   3. `aspctt.planetsmith` — Planetsmith (`2.0.1` at `63a723e`, `2.2.0` at `1ca627b`, `2.3.1` verified across Task 10g and Task 11a–11i-2)
-  4. `iamkifojp.localweather` — Local Weather (`1.0.0`)
+  4. `iamkifojp.localweather` — Local Weather
 
 Load any optional consumer mods after `iamkifojp.localweather` if they bind at static initialization time.
 
 The [Task 10 regression gate (10g)](TEST_RESULTS.md#task-10-regional-wind-regression-gate-10g--17-december-2026) ran the whole matrix again on RimWorld `1.7.5041 rev1065` and Planetsmith `2.3.1` with regional wind on.
 
 The original compatibility runs used Planetsmith 2.0.1. The [2.2.0 rerun](TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026) records the updated profiles and coverage. On 2.2.0, Local Weather accepts raw monsoon strengths above 1 on wet planets and keeps the derived rainfall share within 0–1.
+
+## 1.2 developer trial
+
+[6D measurements and test profiles](atmosphere/6d-performance.md) cover the new weather on RimWorld 1.7.5041 with Planetsmith 2.3.1. Earlier results below apply to the versions indicated. At the same colony, a 1.2 save took about 1.8 seconds longer to open, rising to 2.1 seconds with three settlements. Peak managed memory during loading rose by about 316–353 MiB. Warm tick times were close to 1.1.
+
+- **Location Matters** preserved NPC settlement placement and sampled desirability across three seeds in API only and 1.2 Balanced. This held with default biome weights and with Temperate Forest excluded.
+- **Odyssey** left local weather off on a crewed gravship in orbit. Surface weather resumed for the same crew on return to an anchored colony. The test used actual flight and landings with launch prerequisites supplied.
+- **Rim Embark and Landing Tile Filter** agreed on Snow, Windy, Calm and Typhoons across 177,916 possible sites. Both refreshed after the typhoon sliders changed. Heavy Snow and Blizzard are unavailable in the 1.2 filters.
+- **Realistic Rain, Weather Reimagined and Weathering** each ran separately through a dry-to-rain transition and a loaded typhoon. Ground precipitation and the sky panel agreed in all three runs.
+- **Predictable Weather** remains incompatible. Local Weather displayed its notice and yielded weather selection and typhoon warnings before and after reload.
 
 ## Tested DLCs
 
