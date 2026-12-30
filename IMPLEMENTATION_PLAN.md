@@ -3159,5 +3159,5 @@ For the final version. The trial build stays as it is for T3.
 
 - Reviewed `be0ca4e`. All five result files reproduced byte for byte. Its single-cell veto covered 44 of the 72 coastal cells, now extended to all 72. No earlier verdict changes. Gate clear, no open PRs. Existing waivers and deferrals stand.
 - [Commands and evidence](docs/atmosphere/6c5-checker.md#95-belt-strength-and-northward-only-trials--31-december-2026). Release checker clean. Tracks, taper, ocean and all December–May winds identical. No runtime change, full suite or game launch. Hourly winds checked at Darwin only.
-- The 95% belt passed. A 25% cut to northward flow above 3 m/s passed with a larger regional gain (2.857 → 2.617 m/s, against 2.746) and unchanged westward flow, mostly in June–August. Darwin still averages 6.81 m/s against 2.56.
-- Await owner direction on keeping that cut as the offline candidate and ending Darwin tuning. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.
+- Three arms kept every coastal cell within 0.25 m/s. Regional error fell from 2.857 to 2.746 m/s with the 95% belt, 2.751 with its northward part alone and 2.617 with a 25% cut above 3 m/s. The last gains mostly in June–August and has larger open-ocean losses. Darwin still averages 6.81–7.11 m/s against 2.56 in June–August.
+- Await owner choice between the northward part of the 95% belt (recommended) and the cut above 3 m/s, then end Darwin tuning. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.

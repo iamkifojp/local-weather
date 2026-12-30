@@ -570,7 +570,7 @@ The saved baseline and 80% vectors informed the size of these steps and the 3 m/
 
 #### 95% belt and northward findings
 
-**Three of eight new adjustments passed, including the direct 95% belt.** The best is the 25% cut to northward flow above 3 m/s. It has the lowest regional error of the three and the fewest coastal cells made worse. [Selection results](6c5/northward/selection.csv) list every missed criterion.
+**Three of eight new adjustments passed, including the direct 95% belt.** The 25% cut to northward flow above 3 m/s ranks first under the rule set before scoring, with the lowest regional error. It also has the fewest worsened coastal cells. Passing means no coastal cell loses more than 0.25 m/s. Every arm made some coastal cells slightly worse, so none would pass a rule allowing no loss at all. [Selection results](6c5/northward/selection.csv) list every missed criterion.
 
 | Change | Regional vector error | Darwin June–August mean | Darwin September–November mean | Largest coastal loss | Coastal cells worse, June–August / September–November | Result |
 |---|---:|---:|---:|---:|---:|---|
@@ -581,7 +581,7 @@ The saved baseline and 80% vectors informed the size of these steps and the 3 m/
 | Belt 80%, northward part | 2.450 | 6.79 | 3.40 | 0.640 | 15 / 19 | Four cells, then one |
 | Northward cut 10% | 2.587 | 6.89 | 3.61 | 0.268 | 14 / 16 | Two cells, then one |
 | Northward cut 20% | 2.335 | 6.58 | 3.43 | 0.553 | 16 / 18 | Four cells, then three |
-| **Above 3 m/s, cut 25%** | **2.617** | **6.81** | **3.72** | **0.147** | **5 / 2** | **Pass, preferred** |
+| **Above 3 m/s, cut 25%** | **2.617** | **6.81** | **3.72** | **0.147** | **5 / 2** | **Pass, ranked first** |
 | Above 3 m/s, cut 50% | 2.406 | 6.43 | 3.65 | 0.293 | 7 / 3 | One cell |
 | ERA5 | 0 | 2.56 | 1.94 | | | Observations |
 
@@ -590,17 +590,17 @@ Speeds and errors are in m/s. [Vectors](6c5/northward/vectors.csv), [Darwin hour
 - **The direct 95% belt matched its estimate.** It lowered northern Australian error by 0.125 and 0.098 m/s in the two seasons, equal to the earlier 25% blend. Its largest coastal loss, 0.226 at 13.75°S, 48.75°E in northern Madagascar, is close to the limit. It also shifted the wind eastward in every coastal cell, against the goal of preserving westward flow.
 - **Preserving westward flow helps the coast.** At 95% strength the northward part alone gave nearly the same regional gain with a smaller largest loss. All northward-only arms left the eastward component identical in every cell.
 - **Northern Madagascar and northern Peru set the limit.** Northward flow there is already near or below the reference, so a uniform cut makes it worse. Cutting only strong northward flow largely avoids Madagascar. Its largest losses are at 6.25°S, 81.25°W in northern Peru.
-- **The preferred cut mostly helps the dry season.** Regional error fell by 0.452 m/s in June–August but by only 0.028 in September–November. The 95% belt is more even at 0.125 and 0.098.
-- **Darwin stays too windy.** The preferred cut removes 0.40 m/s of a 4.66 m/s June–August excess. Hours below 3 m/s remain near 0.3% against 63.5% observed. Every larger cut tested broke the coastal limit elsewhere while leaving Darwin above 6.4 m/s in June–August.
-- **Some open-ocean cells lose more than coastal ones.** The veto covers coasts only. Across all 1,152 cells from 0 to 20°S, the preferred cut lowered mean error by 0.170 and 0.049 m/s in the two seasons, but 17 and then 6 cells lost more than 0.25, up to 0.566. The 95% belt lowered it by 0.039 and 0.022, with 79 and 69 such cells and a largest loss of 0.399. [Results by surface type](6c5/northward/wide.csv) were computed after selection.
+- **The first-ranked cut mostly helps the dry season.** Regional error fell by 0.452 m/s in June–August but by only 0.028 in September–November. The 95% belt is more even at 0.125 and 0.098.
+- **Darwin stays too windy.** The first-ranked cut removes 0.40 m/s of a 4.66 m/s June–August excess. Hours below 3 m/s remain near 0.3% against 63.5% observed. Every larger cut tested broke the coastal limit elsewhere while leaving Darwin above 6.4 m/s in June–August.
+- **Some open-ocean cells lose more than coastal ones.** The veto covers coasts only. Across all 1,152 cells from 0 to 20°S, the first-ranked cut lowered mean error by 0.170 and 0.049 m/s in the two seasons, but 17 and then 6 cells lost more than 0.25, up to 0.566. The northward part of the 95% belt lowered it by 0.068 and 0.055 with just 4 and 0 such cells, up to 0.266. The 95% belt lowered it by 0.039 and 0.022, with 79 and 69 such cells and a largest loss of 0.399. [Results by surface type](6c5/northward/wide.csv) were computed after selection.
 
-**Monthly report, not used for selection.** [June–November losses](6c5/northward/monthly.csv) for the three passing arms stay below 0.25 m/s in all 72 cells. The largest are 0.222 in August for the 95% belt and 0.198 in September for the preferred cut.
+**Monthly report, not used for selection.** [June–November losses](6c5/northward/monthly.csv) for the three passing arms stay below 0.25 m/s in all 72 cells. The largest are 0.222 in August for the 95% belt and 0.198 in September for the first-ranked cut.
 
-**Recommendation.** Keep the 25% cut above 3 m/s as the offline candidate for everyday southern tropical winds and stop tuning Darwin. Its size and threshold were chosen against the same ERA5 climatology that scored it, with no independent check.
+**Recommendation, owner decision pending.** Prefer the northward part of the 95% belt as the offline candidate and stop tuning Darwin. This departs from the ranking above. Its gain is smaller but similar in both seasons, and it has the fewest large losses over the wider ocean. The cut above 3 m/s gives about twice the regional gain, nearly all in June–August. Its threshold was chosen after seeing the baseline and sits just above northern Madagascar’s 2.94 m/s, so it passes there partly by design. Every arm was scored on the same ERA5 climatology that informed its size, with no independent check.
 
 #### Scope and reproduction of the northward trials
 
-The 20-year track export, Darwin replay, taper, baseline and 80% fields all matched the previous run. Every December–May Darwin hour and both protected grid fields stayed identical in every arm. The coastal checks compare seasonal and monthly mean vectors. Darwin is the only site replayed hourly. The strong-flow cut acts on the seasonal wind before moving systems are added, not on each hour. The belt arms change surface pressure alone. A belt change in the game would also alter the lower and upper pressure that steers storms. No gameplay changes, game launch or full suite.
+The 20-year track export, Darwin replay, taper, baseline and 80% fields all matched the previous run. Every December–May Darwin hour and both protected grid fields stayed identical in every arm. Two inland Andean cells gained less than 0.00002 m/s of northward flow in the belt-response arms, so that check allows 0.0001. No coastal cell gained any. The coastal checks compare seasonal and monthly mean vectors. Darwin is the only site replayed hourly. The strong-flow cut acts on the seasonal wind before moving systems are added, not on each hour. The belt arms change surface pressure alone. A belt change in the game would also alter the lower and upper pressure that steers storms. No gameplay changes, game launch or full suite.
 
 After the tropical trial above, run from the repository root
 
