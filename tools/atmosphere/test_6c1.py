@@ -44,8 +44,7 @@ def main() -> None:
 
     # 3. Tropical ocean SST & hemisphere polarity
     trop = world.is_ocean & (np.abs(world.lat_deg) <= 20.0)
-    w_t = np.cos(np.radians(world.lat_deg[trop]))
-    trop_sst = float(np.average(0.5 * (world.winter_temp_c[trop] + world.summer_temp_c[trop]), weights=w_t))
+    trop_sst = float(np.mean(0.5 * (world.winter_temp_c[trop] + world.summer_temp_c[trop])))
     check(25.5 <= trop_sst <= 28.5, f"Tropical ocean mean SST out of expected range: {trop_sst:.2f} C")
 
     nh_mid = world.is_land & (world.lat_deg >= 30.0) & (world.lat_deg <= 60.0)

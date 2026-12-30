@@ -293,16 +293,16 @@ def build_earth_era5(climate: dict[str, np.ndarray] | None = None, preset: Path 
 
 def _compare_world_stats(re_world: WorldInput, re_ref: dict, era_world: WorldInput) -> dict:
     def row(mask: np.ndarray) -> dict:
-        w = np.cos(np.radians(re_world.lat_deg[mask]))
-        wmean = lambda a: float(np.average(a[mask], weights=w))
+        # The spherical tiles already sample approximately equal areas.
+        tile_mean = lambda a: float(np.mean(a[mask]))
         return {
             "count": int(mask.sum()),
-            "re_winter_c": round(wmean(re_world.winter_temp_c), 2),
-            "era_winter_c": round(wmean(era_world.winter_temp_c), 2),
-            "re_summer_c": round(wmean(re_world.summer_temp_c), 2),
-            "era_summer_c": round(wmean(era_world.summer_temp_c), 2),
-            "re_rain_mm": round(wmean(re_ref["rainfall_mm"]), 1),
-            "era_rain_mm": round(wmean(era_world.annual_rainfall_mm), 1),
+            "re_winter_c": round(tile_mean(re_world.winter_temp_c), 2),
+            "era_winter_c": round(tile_mean(era_world.winter_temp_c), 2),
+            "re_summer_c": round(tile_mean(re_world.summer_temp_c), 2),
+            "era_summer_c": round(tile_mean(era_world.summer_temp_c), 2),
+            "re_rain_mm": round(tile_mean(re_ref["rainfall_mm"]), 1),
+            "era_rain_mm": round(tile_mean(era_world.annual_rainfall_mm), 1),
         }
     return {
         "land": row(re_world.is_land),

@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · Corrected 6C-1 to count each Earth tile once. Matched Halifax wind and pressure over 87,648 hours. Offline checks passed 199/199.
+
 - 30 December 2026 · [6C-1](docs/atmosphere/6c1-earth-era5.md) builds the canonical `590,492`-tile Earth input from Real Earth terrain and ERA5 `0.25°` daily-free seasonal air/sea temperatures and annual rainfall, plus `18` ten-year hourly ERA5 city records (`11` calibration, `7` check-only), `5` cold-cyclone `pressure_msl` series, and the `0.25°` terrain-edge wind baseline. Global precip matches full-year `128×64` (`-0.02%`); `test_6c1` passed `199/199`.
 
 - 30 December 2026 · [6B-1](docs/atmosphere/6-release-plan.md#6b-1-results) sorts the settings into five groups. Buttons at the top show the options of 1.1 or 1.2, and 1.1 shows what 1.2 adds, grayed out. A new slider thins or hides the clouds on the world map. API only moved to Advanced, and `Reset display` / `Reset storms` now stay disabled while it is on. Existing players get one letter about 1.2. Release builds and XML clean, windowed `settings-6b1.feature` passed 1/1.

@@ -207,6 +207,16 @@ def _collect_pressure(tile_map: dict) -> dict[str, dict]:
             "median_hpa": round(float(np.median(p)), 2),
             "max_hpa": round(float(p.max()), 2),
         }
+    # Supplementary record only, outside both wind scoring sets.
+    wind = json.loads((CITIES_DIR / "halifax_wind.json").read_text())
+    if any(wind[k] != out["Halifax"][k] for k in ("latitude", "longitude", "utc_offset_seconds")) or (
+        wind["hourly"]["time"] != out["Halifax"]["hourly"]["time"]
+        or wind["hourly_units"]["wind_speed_10m"] != "m/s"
+    ):
+        raise ValueError("Halifax wind and pressure must match by cell and UTC hour")
+    speed = np.asarray(wind["hourly"]["wind_speed_10m"], dtype=float)
+    if speed.shape != EXPECTED_HOURS.shape or not np.isfinite(speed).all() or np.any(speed < 0):
+        raise ValueError("Invalid Halifax wind record")
     (CITIES_DIR / "cold_cyclone_pressure.json").write_text(json.dumps(out, separators=(",", ":")))
     return summary
 
@@ -244,18 +254,18 @@ def _terrain_edges_baseline(world) -> list[dict]:
         ("coast", study & coast),
         ("mountainous", study & g["mountainous"]),
     ):
-        w = np.cos(np.radians(world.lat_deg[mask]))
-        wmean = lambda a: float(np.average(a[mask], weights=w))
+        # The spherical tiles already sample approximately equal areas.
+        tile_mean = lambda a: float(np.mean(a[mask]))
         rows.append({
             "group": label,
             "tiles": int(mask.sum()),
-            "era5_mean_ms": round(wmean(speed_t), 3),
+            "era5_mean_ms": round(tile_mean(speed_t), 3),
             "era5_median_ms": round(float(np.median(speed_t[mask])), 3),
-            "era5_vector_ms": round(wmean(vec_t), 3),
-            "era5_mam_ms": round(wmean(sp_seas_t[0]), 3),
-            "era5_jja_ms": round(wmean(sp_seas_t[1]), 3),
-            "era5_son_ms": round(wmean(sp_seas_t[2]), 3),
-            "era5_djf_ms": round(wmean(sp_seas_t[3]), 3),
+            "era5_vector_ms": round(tile_mean(vec_t), 3),
+            "era5_mam_ms": round(tile_mean(sp_seas_t[0]), 3),
+            "era5_jja_ms": round(tile_mean(sp_seas_t[1]), 3),
+            "era5_son_ms": round(tile_mean(sp_seas_t[2]), 3),
+            "era5_djf_ms": round(tile_mean(sp_seas_t[3]), 3),
         })
     with (ROOT / "terrain_edges_era5.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator="\n")
@@ -339,6 +349,7 @@ def main() -> None:
 
     # Manifest with SHA-256 hashes of inputs and outputs
     input_hashes = {
+        "halifax_wind.json": compute_sha256(CITIES_DIR / "halifax_wind.json"),
         "4f_cities_era5.json": compute_sha256(PREV_CITIES_JSON),
         "4b_hourly.npz": compute_sha256(Path(".local/atmosphere/4b/hourly.npz")),
         "1c_era5_monthly.npz": compute_sha256(Path(".local/atmosphere/1c/era5_monthly.npz")),

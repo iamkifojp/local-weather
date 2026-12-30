@@ -22,26 +22,26 @@ All temperatures average `00/06/12/18 UTC` per 3-day block so seasonal winter/su
 | Global mean 2 m air temperature (°C) | `14.35` | `14.36` | `-0.01 °C` |
 | Global mean SST (°C) | `18.26` | `17.96` | `+0.30 °C` |
 
-Area-weighted comparison on the `590,492` Real Earth tiles:
+Each of the 590,492 approximately equal-area tiles counts once. Only the regular latitude–longitude source grids above need cosine weights.
 
 | Mask | Tiles | Winter °C (RE → ERA5) | Summer °C (RE → ERA5) | Rain mm/yr (RE → ERA5) |
 |---|---:|---:|---:|---:|
-| Land | `171,893` | `0.44 → 7.81` | `29.38 → 22.00` | `851.6 → 954.8` |
-| Ocean | `408,457` | `11.25 → 19.60` | `28.00 → 22.03` | `0.0 → 1,229.1` |
-| Ocean (`|lat| ≤ 20°`) | `153,921` | `19.17 → 26.58` | `29.22 → 27.67` | `0.0 → 1,514.0` |
-| Other water (lake/sea ice) | `10,142` | `-21.95 → 0.67` | `5.82 → 3.58` | `315.1 → 583.6` |
+| Land | 171,893 | -6.69 → 0.67 | 24.70 → 17.65 | 737.6 → 836.7 |
+| Ocean | 408,457 | 8.84 → 17.44 | 27.42 → 19.98 | 0.0 → 1,183.9 |
+| Ocean within 20° of equator | 153,921 | 19.13 → 26.56 | 29.23 → 27.67 | 0.0 → 1,507.4 |
+| Other water (lake/sea ice) | 10,142 | -26.72 → -1.09 | 2.65 → 0.18 | 203.9 → 414.6 |
 
 ## Finer ERA5 (`0.25°`) terrain-edge wind baseline
 
-Reported first because most RimWorld colonies sit on mountain edges, hill edges, or coasts (area-weighted means from saved `.local/atmosphere/4b/hourly.npz`, `|lat|` in `(-60°, 70°)` land tiles):
+Reported first because most RimWorld colonies sit on mountain edges, hill edges, or coasts (equal-tile means from saved `.local/atmosphere/4b/hourly.npz`, latitude in `(-60°, 70°)` land tiles):
 
 | Terrain group | Tiles | Mean (m/s) | Median (m/s) | Vector (m/s) | MAM | JJA | SON | DJF |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Mountain edge | `9,374` | `1.818` | `1.759` | `0.713` | `1.873` | `1.850` | `1.765` | `1.783` |
-| Hill edge | `22,702` | `3.001` | `3.022` | `1.242` | `3.023` | `3.084` | `2.946` | `2.952` |
-| Open flat (inland) | `50,017` | `3.345` | `3.583` | `1.216` | `3.405` | `3.269` | `3.277` | `3.428` |
-| Coast | `10,550` | `3.541` | `3.542` | `1.473` | `3.443` | `3.492` | `3.513` | `3.714` |
-| Mountainous | `6,517` | `1.440` | `1.360` | `0.573` | `1.457` | `1.457` | `1.410` | `1.437` |
+| Mountain edge | 9,374 | 1.845 | 1.759 | 0.724 | 1.905 | 1.867 | 1.795 | 1.813 |
+| Hill edge | 22,702 | 3.102 | 3.022 | 1.224 | 3.141 | 3.138 | 3.059 | 3.068 |
+| Open flat (inland) | 50,017 | 3.441 | 3.583 | 1.187 | 3.513 | 3.324 | 3.388 | 3.538 |
+| Coast | 10,550 | 3.691 | 3.542 | 1.455 | 3.598 | 3.557 | 3.699 | 3.908 |
+| Mountainous | 6,517 | 1.458 | 1.360 | 0.581 | 1.476 | 1.467 | 1.430 | 1.459 |
 
 ## Calibration cities (`11`, `2010–2019` hourly ERA5)
 
@@ -82,6 +82,12 @@ Every city mapped to a land tile within `2.6–27.0 km` and an ERA5 grid cell wi
 | Sapporo | `177853` | `43.00, 141.25` | `87,648` | `968.0` | `993.5` | `1,013.0` | `1,037.5` |
 | Seattle | `216829` | `47.50, -122.50` | `87,648` | `979.3` | `996.3` | `1,016.8` | `1,044.5` |
 | New York | `65821` | `40.75, -74.00` | `87,648` | `965.9` | `996.7` | `1,016.6` | `1,044.5` |
+
+### Review · 30 December 2026
+
+Corrected both tile tables and the tropical SST check. The regenerated input files and city outputs retain their original hashes. The offline checks passed 199/199. The SST cross-check excludes all-missing land cells, which produce two NumPy empty-slice warnings.
+
+Halifax now has a separate 2,439,534-byte [Open-Meteo ERA5 wind record](https://archive-api.open-meteo.com/v1/archive?latitude=44.75&longitude=-63.5&start_date=2010-01-01&end_date=2019-12-31&hourly=wind_speed_10m,wind_direction_10m&models=era5&wind_speed_unit=ms&cell_selection=nearest&timezone=GMT) in `cities/halifax_wind.json`. The runner verifies the pressure cell (44.75° N, 63.50° W), all 87,648 UTC hours and finite speeds in m/s. Its input hash is in the manifest. It stays outside the 18 wind cities.
 
 ## Reproduction and outputs
 
