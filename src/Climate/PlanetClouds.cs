@@ -88,7 +88,7 @@ internal sealed class PlanetCells
                     double turn = (a + .5 * ring) * Math.PI / 4, far = 1.1 * ring * Math.PI / 180;
                     Direction at = (middle + far * Math.Cos(turn) * east + far * Math.Sin(turn) * north).Unit;
                     WideCloud near = Read(field, at.Longitude, at.Latitude);
-                    float weight = ring == 1 ? .7f : .35f;
+                    float weight = ring == 1 ? .4f : .15f;
                     (low, mid, high, dark, sum) = (low + weight * near.Low, mid + weight * near.Middle, high + weight * near.High, dark + weight * near.Dark, sum + weight);
                 }
             soft[k] = new(low / sum, mid / sum, high / sum, dark / sum);
@@ -165,10 +165,10 @@ internal sealed class PlanetClouds(AtmosphereSystems world, List<MovingSystem> s
         return picture;
     }
 
-    /// <summary>Lets every edge of a whole-planet picture fade over about a degree, keeping a little of the fine detail.</summary>
+    /// <summary>Lets every edge of a whole-planet picture fade a little, keeping most of the fine detail.</summary>
     private static void Blur(Picture picture)
     {
-        const double sigma = 1.7, keep = .2;
+        const double sigma = .8, keep = .35;
         var (width, height, rgba) = picture;
         var across = new float[width * height];
         Parallel.For(0, height, Share, y =>
@@ -249,7 +249,7 @@ internal sealed class PlanetClouds(AtmosphereSystems world, List<MovingSystem> s
                 }
                 Direction at = Point(right, up);
                 // Sight ends in haze, not in a drawn circle.
-                double seen = 1 - AtmosphereGrid.Ramp(far * (1 + .3 * (Pattern(at, 40, 3, 51) - .5) * (1 - far)), .1, 1);
+                double seen = 1 - AtmosphereGrid.Ramp(far * (1 + .3 * (Pattern(at, 40, 3, 51) - .5) * (1 - far)), .3, 1);
                 double u = (right + 1) * steps, v = (up + 1) * steps;
                 int i = Math.Min((int)u, nodes - 2), j = Math.Min((int)v, nodes - 2);
                 WideCloud Row(int row) => WideCloud.Mix(field[row * nodes + i], field[row * nodes + i + 1], (float)(u - i));
@@ -284,13 +284,13 @@ internal sealed class PlanetClouds(AtmosphereSystems world, List<MovingSystem> s
         picture.Rgba.AsSpan(k, 3).Fill(250);
         Direction wound = Wound(at);
         double banks = Pattern(wound, 14, fine ? 6 : 4, 1);
-        WideCloud cloud = WithStorms(ordinary, at, 1.6 * (banks - .5), fine ? .06 : .75, out double arms);
+        WideCloud cloud = WithStorms(ordinary, at, 1.6 * (banks - .5), fine ? .06 : .55, out double arms);
         if (cloud.Low + cloud.Middle + cloud.High < .02f)
             return;
         double rows = Pattern(new(wound.X, wound.Y, 2.5 * wound.Z), 18, fine ? 5 : 3, 7);
-        double low = .92 * CloudPattern.Shadow((float)banks, cloud.Low, .85f) * (1 - .55 * (1 - arms));
-        double middle = .60 * CloudPattern.Shadow((float)(.6 * banks + .4 * rows), cloud.Middle, 1f);
-        double high = .5 * CloudPattern.Shadow((float)rows, cloud.High, 1.1f);
+        double low = .92 * CloudPattern.Shadow((float)banks, cloud.Low, .6f) * (1 - .55 * (1 - arms));
+        double middle = .60 * CloudPattern.Shadow((float)(.6 * banks + .4 * rows), cloud.Middle, .8f);
+        double high = .5 * CloudPattern.Shadow((float)rows, cloud.High, .95f);
         double solid = (1 - (1 - low) * (1 - middle) * (1 - high)) * seen;
         double bright = 1 - low * (.12 * cloud.Dark + .12 * (1 - banks) + .26 * (1 - arms));
         picture.Rgba[k] = (byte)(250 * bright);
