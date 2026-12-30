@@ -689,7 +689,7 @@ This comes from the shelter accepted in 6C-3, which stays frozen. Typhoon gales 
 
 #### Limits and reproduction
 
-Two planets are a thin sample. No saved record confirms the settings used for these full exports. The fixtures record covers the 50% `11-dev` save only. Also, `11-dev` and Real Earth share a weather seed. Site winds cover one ten-year period. Regional wind was confirmed not to depend on rain, dampness, distance inland or monsoon at five sites per world. Rainfall, warnings and gameplay were not tested. The fade in the checker matched the validated Python version at Darwin. The earlier northward and taper outputs still reproduce. No runtime change, game launch or full suite.
+Two planets are a thin sample. No saved record confirms the settings used for these full exports, though their land share fits Planetsmith’s defaults. The fixtures record covers the 50% `11-dev` save only. Also, `11-dev` and Real Earth share a weather seed. Site winds cover one ten-year period. Regional wind was confirmed not to depend on rain, dampness, distance inland or monsoon at five sites per world. Rainfall, warnings and gameplay were not tested. The fade in the checker matched the validated Python version at Darwin. The earlier northward and taper outputs still reproduce. No runtime change, game launch or full suite.
 
 ```sh
 dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet
@@ -699,4 +699,76 @@ py=.local/atmosphere/1c/venv/bin/python
 "$py" -B -m tools.atmosphere.check_6c5.weather.planets prepare
 "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" planets
 "$py" -B -m tools.atmosphere.check_6c5.weather.planets
+```
+
+## Draft checker ranges · 31 December 2026
+
+**Awaiting owner approval.** No checker code is written. The ranges say which worlds are left exactly as they are. Outside them, values ease toward a limit and keep their order.
+
+### Draft
+
+An excess of x beyond an edge becomes x / (1 + x / w), so the change starts gently and never passes the limit, which is the edge plus or minus w. Each row uses one broad adjustment across the planet, with local differences kept on top.
+
+| Value | Left alone | Furthest it can reach | What the edge prevents | Source of the edge |
+|---|---|---|---|---|
+| Mean sea temperature within 25° of the equator | up to 30 °C | 32 °C | Too many storms | Judgement. ERA5 is 26.7, default Planetsmith 26.1–26.6 |
+| Fall in sea temperature from the equator to 20° | 2.5 °C or more | 1.5 °C | Equator crossings | ERA5 2.51, the flattest observed case |
+| Winter-to-summer range of the sea within 25° | up to 17 °C | 21 °C | Equator crossings | 1.5 times default Planetsmith’s 11.2, or about a 35° tilt |
+| Storm track shift from its usual latitude | up to 16° | 20° | None found. Margin for other mods | Planetsmith’s own maximum |
+| Land height | up to 6,500 m | 8,000 m | Extreme mountain-edge winds | ERA5 and Real Earth 6,155 m |
+| Land winter and summer temperature | −80 to 50 °C | −90 to 60 °C | Impossible air temperatures. Not stressed | Saved worlds span −77 to 48 °C |
+| Yearly rain on land | up to 6,000 mm | 8,000 mm | Not stressed. Provisional | `11-dev` reaches 5,222 mm |
+
+**No edge at the cold end.** Colder seas, a steeper fall and weaker seasons only make storms fewer or shorter-lived, apart from the crossings below. At 8 °C below default there are about 5 storms a year, and at 12 °C below there are none. That is the planet’s own character. The same goes for land share.
+
+**Limits on results.** Inputs alone cannot prevent these, so the runtime also needs three guards already foreseen in the plan.
+
+- **Equator.** A storm fades out before it can cross.
+- **Peak wind.** Ease storm peaks near 100 m/s. The largest in any run was 101.0.
+- **Yearly cap of 120.** When a planet’s expected yearly count is above the cap, thin births evenly through the year rather than stopping at the 120th storm. A small backstop may still be needed for single busy years.
+
+### How saved worlds fare
+
+| World | Sea mean °C | Fall °C | Season °C | Eased |
+|---|---:|---:|---:|---|
+| ERA5 Earth | 26.67 | 2.51 | 1.38 | Nothing |
+| Real Earth mod | 23.76 | 2.54 | 11.05 | Nothing |
+| `11-dev` | 26.07 | 6.70 | 11.22 | Nothing |
+| `parity-beta` | 26.64 | 7.45 | 11.15 | Nothing |
+| Both at 30% and 40% land | 26.25–26.78 | 6.73–7.16 | 11.04–11.11 | Nothing |
+| `parity-beta` 40% land, 4 °C warmer | 30.76 | 7.16 | 11.11 | Mean, to 30.55 |
+
+ERA5 and Real Earth sit just inside the fall edge, by 0.01 and 0.04 °C. That is deliberate, but a small change to either input would start a very slight easing.
+
+RimWorld’s temperature setting moves Planetsmith’s equator 7 °C a step. One step hotter gives a sea mean near 33 °C, eased to about 31.3. One step colder is left alone. Planetsmith’s own +20 °C slider would ease from 46 to about 31.8. Its tilt and season sliders can push the range far past 17, and these ease below 21.
+
+### Evidence
+
+A [20-year sweep](6c5/ranges/stress.csv) changed one value at a time on both default worlds. It was too short for rare events and both worlds are about 60% land. The edges were therefore checked over 80 years on six worlds with 34–70% ocean: [first points](6c5/ranges/edges80.csv), [limits](6c5/ranges/limits80.csv) and [corners](6c5/ranges/box80.csv). Later points were chosen after seeing earlier results, so this is exploration and not a registered test.
+
+- **Warmth sets the storm count, together with ocean area.** With default fall and seasons:
+
+| Sea mean | `11-dev`, 34% ocean: average, most | `parity-beta`, 39%: average, most | Four worlds with 60–70% ocean: average | Years over 120, of 320 |
+|---|---:|---:|---:|---:|
+| 28 °C | 62, 77 | 53, 65 | 78–110 | 6 |
+| 30 °C | 77, 94 | 65, 79 | 95–133 | 124 |
+| 32 °C | 88, 101 | 75, 92 | 109–152 | 200 |
+| 34 °C | 99, 115 | 83, 96 | 120–168 | 278 |
+
+- **Crossings are rare inside the ranges.** Twelve among about 756,000 storms. Eleven came with almost no seasons and a sea at 30 °C. ERA5 Earth has equally weak seasons at 26.7 °C and had none in 80 years. Outside the ranges, a flat tropical sea gave 69 in 454,000 storms and a 28 °C season gave 34 in 174,000. The equator guard is still needed.
+- **Peak wind does not depend on the ranges.** Storms just over 100 m/s appeared on ocean-heavy worlds throughout. None did on the two default worlds inside the ranges.
+- **Travel speed was never close to unsafe.** The fastest was 24.3 m/s against the 30 m/s limit.
+- **Mountains.** Doubling land height raised the strongest regional surface wind on `11-dev` from 15.5 to 16.6 m/s. Tripling it gave 24.8.
+
+### Land share
+
+Planetsmith’s land target of 40% is off by default, so RimWorld decides. The 59–65% land on the two saved worlds fits default settings. A player who switches the target on gets a much wetter planet, as in the 30% and 40% variants.
+
+### Limits and reproduction
+
+Rain, dampness and monsoon inputs were not stressed. Neither were land temperatures apart from sea ones, land shares outside 30–65%, or a planet with several edges crossed beyond the listed points. The easing formula itself, map edges and loading cost are untested. Vanilla and other planet mods wait for the next release. Release checker clean. No runtime change, game launch or full suite.
+
+```sh
+"$dotnet10" build "$tool/Weather.csproj" -c Release -p:UseSharedCompilation=false
+for part in sweep edges limits box; do "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" stress $part; done
 ```

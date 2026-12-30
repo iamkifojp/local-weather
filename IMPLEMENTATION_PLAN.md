@@ -3177,3 +3177,9 @@ For the final version. The trial build stays as it is for T3.
 
 - Owner set a yearly cap of 120 storms for every world. `StormRate` stays at 0.0678125. The cap is not in the game yet. Add it with the runtime checker, and decide there how it acts within a year so that it does not simply cut off the last months.
 - Next in 6C-5 is choosing the checker ranges and their sources, then map continuity, runtime integration and the player note. The export settings of the two worlds, a wider default-world sample and the calm sites beside mountains stay on record. Documentation only, no tests. Local main, unpushed.
+
+**6C-5 / checker ranges drafted, owner decision pending / 31 December 2026 / Claude Code**
+
+- [Draft ranges and evidence](docs/atmosphere/6c5-checker.md#draft-checker-ranges--31-december-2026). ERA5 Earth, Real Earth and both default Planetsmith worlds would be left untouched. Tropical sea mean up to 30 °C, fall to 20° at least 2.5 °C, seasonal range up to 17 °C. No edge at the cold end. Equator, peak wind and yearly cap guards act on results.
+- Warm, ocean-heavy worlds reach the cap of 120 inside the ranges, so births should be thinned evenly through the year. Rain and land temperature rows are provisional and not stressed.
+- After approval: finish the provisional rows, then the runtime checker and map continuity. Offline Release checker clean, no runtime change, full suite or game launch. Local main, unpushed.

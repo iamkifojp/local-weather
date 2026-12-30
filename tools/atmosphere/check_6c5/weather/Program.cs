@@ -74,16 +74,18 @@ AtmosphereTiles Ocean(string arm, int fade = 35)
     return regional with { WinterC = winter, SummerC = summer };
 }
 
-if (args is ["planets"])
+if (args is ["planets"] or ["stress", "sweep" or "edges" or "limits" or "box"])
 {
-    Planets.Run(output, Ocean("shelf-partial", 27), earthSeed, name =>
+    (AtmosphereTiles, AtmosphereTiles, int) Planet(string name)
     {
         using var r = new BinaryReader(File.OpenRead($"{output}/planets/{name}.bin"));
         int n = r.ReadInt32(), seed = r.ReadInt32();
         var raw = new AtmosphereTiles(Read(r, n), Read(r, n), Read(r, n).Select(x => x > 0).ToArray(),
             Read(r, n).Select(x => x > 0).ToArray(), Read(r, n), Read(r, n), Read(r, n), Read(r, 360), Read(r, 360));
         return (raw, raw with { WinterC = Read(r, n), SummerC = Read(r, n) }, seed);
-    });
+    }
+    if (args[0] == "stress") Stress.Run(output, args[1], Planet);
+    else Planets.Run(output, Ocean("shelf-partial", 27), earthSeed, Planet);
     return;
 }
 
@@ -191,7 +193,7 @@ else if (args.Length == 0)
     Tracks("real-regional", regional, earthSeed);
     cases.AddRange([("raw", earth), ("regional", regional), ("era5", Load("era5").Raw)]);
 }
-else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper, validate-taper, tropics, northward, planets or holdout FADE.");
+else throw new ArgumentException("Expected no arguments, ocean, compare ARM SECONDARY, bands, exposure, radius, taper, validate-taper, tropics, northward, planets, stress or holdout FADE.");
 
 using var rows = new StreamWriter(cityFile);
 rows.WriteLine("arm,tile,mean_ms,below_3_pct,at_least_5_pct,p95_ms,rain_mm,snow_hours,wet_hours,winter_c,summer_c" +

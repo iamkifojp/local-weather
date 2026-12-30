@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [6C-5 checker ranges](docs/atmosphere/6c5-checker.md#draft-checker-ranges--31-december-2026) drafted from 80-year stress runs on six worlds. Earth and both default Planetsmith worlds stay untouched. Awaiting the owner. The offline Release checker built cleanly. No runtime change.
+
 - 31 December 2026 · [6C-5 default Planetsmith worlds](docs/atmosphere/6c5-checker.md#default-planetsmith-worlds--31-december-2026) passed the storm safety, path variety and calm and volatile place checks with Earth’s settings over 80 years. The offline Release checker reproduced the earlier storms. Birth rate unchanged. The owner set a yearly cap of 120 storms, not yet in the game. No runtime change.
 
 - 31 December 2026 · [6C-5 northward wind trials](docs/atmosphere/6c5-checker.md#95-belt-strength-and-northward-only-trials--31-december-2026) tested a 95% belt and separate northward cuts with all 72 coastal cells protected. Three of eight passed. No coastal cell lost more than 0.25 m/s in those three. The owner chose the northward part of the 95% belt as the offline candidate. The offline Release checker confirmed unchanged tracks and December–May winds. No runtime change.
