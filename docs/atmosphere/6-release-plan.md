@@ -242,7 +242,7 @@ Baseline rescore and diagnostics in [6c4-baseline.md](6c4-baseline.md); pre-regi
 
 **31 December 2026 · [Northward trials](6c5-checker.md#95-belt-strength-and-northward-only-trials--31-december-2026).** The direct 95% belt, its northward part alone and a 25% cut to northward flow above 3 m/s kept all 72 coastal cells within 0.25 m/s of their earlier error. The last two leave westward flow unchanged. The owner chose the northward part of the 95% belt as the offline candidate. Darwin remains too windy in the dry season. Offline only.
 
-**31 December 2026 · [Default Planetsmith worlds](6c5-checker.md#default-planetsmith-worlds--31-december-2026).** Both saved default worlds passed with Earth’s settings and their own oceans. Births per area of tropical ocean match Earth within 8%. Proposed: keep the rate and set a cap of 120 storms a year.
+**31 December 2026 · [Default Planetsmith worlds](6c5-checker.md#default-planetsmith-worlds--31-december-2026).** Both saved default worlds passed with Earth’s settings and their own oceans. Births per area of tropical ocean match Earth within 8%. Proposed: keep the rate and set a yearly cap of 110 by the registered rule, or 120 to clear a warmed variant. Local terrain leaves most sites beside mountains calm.
 
 1. **Real Earth mod, unchanged at source.** Start with its own values. Assess winds, precipitation, temperature and storm behaviour against observations and the ERA5 climate run. Exact agreement with ERA5 input values is unnecessary.
 2. **Default Planetsmith worlds.** Use the same settings on several worlds. No equator crossings or runaway speeds, typhoon paths that differ, and both calm and volatile places. Set the birth rate and yearly cap here.

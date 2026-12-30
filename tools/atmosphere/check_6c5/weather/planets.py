@@ -189,6 +189,31 @@ def score():
         v = dev[ix]
         places.append(dict(ground=label, sites=len(v), **{f"mean_p{p}": np.percentile(v["local_mean"], p) for p in (10,50,90)},
                            **{f"p95_p{p}": np.percentile(v["local_p95"], p) for p in (10,50,90)}, calm_hours_pct=v["local_calm"].mean()))
+    # Report only, added after the gates were scored. Earth's regional limits applied to local wind.
+    near = {int(r["tile"]): [int(x.split(":")[2]) for x in r["near"].split(";") if x.startswith("1:")]
+            for r in read(DEST / "11-dev-sites.csv")}
+    beside = np.array([any(h >= 4 for h in near[int(t)]) for t in dev["tile"]])
+    low = dev["hill"] <= 2
+    edges = []
+    for label, ix in (("all", dev["hill"] > 0), ("flat or small hills beside mountains", low & beside),
+                      ("flat or small hills elsewhere", low & ~beside), ("large hills", dev["hill"] == 3),
+                      ("mountains", dev["hill"] == 4)):
+        v = dev[ix]
+        edges.append(dict(ground=label, sites=len(v), calm_pct=100*np.mean(v["local_mean"] <= calm),
+                          volatile_pct=100*np.mean(v["local_p95"] >= volatile), mean_ms=np.median(v["local_mean"]),
+                          p95_ms=np.median(v["local_p95"]), gale_sites_pct=100*np.mean(v["gale_hours"] > 0)))
+    save("edges.csv", edges, DEST / "scores")
+    # Shared fraction of track density on a 10° grid. 1 means the same map, 0 means no shared cells.
+    maps = {}
+    for n in ("earth",)+DEFAULTS:
+        fixes = np.loadtxt(DEST / f"{n}-tracks.csv", delimiter=",", skiprows=1, usecols=(1, 2, 3))
+        for half in (0, 1):
+            f = fixes[(fixes[:, 0]//YEAR//40).clip(0, 1) == half]
+            h = np.histogram2d(f[:, 1], f[:, 2], [np.linspace(-180, 180, 37), np.linspace(-90, 90, 19)])[0]
+            maps[n, half] = h/h.sum()
+    pairs = [(a, 0, a, 1) for a in ("earth",)+DEFAULTS]+[(a, 0, b, 0) for a, b in (DEFAULTS, ("earth", "11-dev"), ("earth", "parity-beta"))]
+    save("overlap.csv", [dict(first=a, first_years="0-39" if i == 0 else "40-79", second=b, second_years="0-39" if j == 0 else "40-79",
+                              shared=np.minimum(maps[a, i], maps[b, j]).sum()) for a, i, b, j in pairs], DEST / "scores")
     save("places.csv", groups, DEST / "scores")
     save("local.csv", places, DEST / "scores")
     whole = {g["world"]: g for g in groups if g["zone"] == "all"}

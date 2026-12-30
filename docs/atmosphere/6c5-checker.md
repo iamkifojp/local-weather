@@ -648,8 +648,9 @@ Stop at any failed gate. No Earth retuning, runtime change or game launch.
 | parity-beta | 44.3 (36–55) | 0.608 | 0.650 | 55.2% | 42.3% | 21.5% | 32.2 / 95.9 | 15.9 |
 
 - **Safe.** No crossings, spacing violations or broken fixes.
-- **Paths differ.** Storms head in more varied directions than on Earth. About half move east of their birthplace by 48 hours, and fewer last five days.
-- **Birth rate.** These planets have about 55% of Earth’s tropical ocean and get 55–61% as many storms. Births per area are 1.07 and 1.01 times Earth’s, so the same rate holds.
+- **Paths differ.** The registered gate measures variety within one world. Storms head in more varied directions than on Earth. About half move east of their birthplace by 48 hours, and fewer last five days.
+- **Birth rate.** These planets have about 55% of Earth’s tropical ocean and get 55–61% as many storms. Births per area are 1.07 and 1.01 times the offline calibrated Earth’s, or 1.10 and 1.04 times the observed 77.8 a year over the same ocean area. The same rate holds.
+- **The worlds differ from each other.** Added after scoring, [track maps](6c5/planets/overlap.csv) on a 10° grid share 21% of their density between the two planets, against 93% between the two halves of one planet’s 80 years.
 
 #### Calm and volatile places
 
@@ -661,7 +662,19 @@ Limits from the Earth sample are a mean of 2.15 m/s or less for calm and a P95 o
 | 11-dev | 22.3% | 19.3% | 2.96 | 2.8% | 576 |
 | parity-beta | 29.8% | 23.2% | 2.69 | 4.0% | 363 |
 
-Calm sites are mostly within 15° of the equator and volatile sites mostly beyond 45°, as on Earth. Typhoon gales reach fewer land sites than on Earth but come more often at the worst ones. [Local wind on 11-dev](6c5/planets/local.csv) ranges from a median of 2.91 m/s on flat ground to 0.92 among mountains, where 95% of hours stay below 3 m/s. That comes from the shelter accepted in 6C-3 and is not changed here.
+Calm sites are mostly within 15° of the equator and volatile sites mostly beyond 45°, as on Earth. Typhoon gales reach fewer land sites than on Earth but come more often at the worst ones. [Local wind on 11-dev](6c5/planets/local.csv) ranges from a median of 2.91 m/s on flat ground to 0.92 among mountains, where 95% of hours stay below 3 m/s.
+
+**Local terrain makes mountain colonies calm.** The gate used regional wind. Applying the same two limits to local wind on `11-dev`, added after scoring as a report only, gives a different picture. [All groups](6c5/planets/edges.csv).
+
+| Ground on 11-dev | Sites | Calm | Volatile | Sites with a gale in ten years |
+|---|---:|---:|---:|---:|
+| All | 600 | 37.8% | 13.3% | 2.8% |
+| Flat or small hills beside mountains | 51 | 80.4% | 0% | 7.8% |
+| Flat or small hills elsewhere | 426 | 23.5% | 18.3% | 1.9% |
+| Large hills | 55 | 41.8% | 3.6% | 7.3% |
+| Mountains | 68 | 92.6% | 0% | 1.5% |
+
+This comes from the shelter accepted in 6C-3, which stays frozen. Typhoon gales still reach sites beside mountains, because typhoon wind is not sheltered. There is no matching Earth sample with local terrain, so this does not show whether Earth’s mountain edges behave the same way.
 
 #### Extra breadth and sensitivity
 
@@ -672,11 +685,11 @@ Calm sites are mostly within 15° of the equator and volatile sites mostly beyon
 #### Proposed rate and cap, owner decision pending
 
 - **Rate.** Keep `StormRate` at 0.0678125 for every world.
-- **Cap.** The registered rule gives **110** a year, from Earth’s largest count of 95. No default world came near it. The warmed 40% variant averaged 100 and passed 110 in 4 of 80 years, reaching 112. A cap of **120** would leave that world alone too. Recommend 120, a change from the registered rule made after seeing this result.
+- **Cap.** The registered result is **110** a year, from Earth’s largest count of 95. No default world came near it. The warmed 40% variant averaged 100 and passed 110 in 4 of 80 years, reaching 112. A cap of **120** would leave that world alone too. Recommend 120, a change from the registered rule made after seeing this result.
 
 #### Limits and reproduction
 
-Two default planets are a thin sample, and `11-dev` and Real Earth share a weather seed. Site winds cover one ten-year period. Regional wind was confirmed not to depend on rain, dampness, distance inland or monsoon at five sites per world. Rainfall, warnings and gameplay were not tested. The fade in the checker matched the validated Python version at Darwin. The earlier northward and taper outputs still reproduce. No runtime change, game launch or full suite.
+Two planets are a thin sample. No saved record confirms the settings used for these full exports. The fixtures record covers the 50% `11-dev` save only. Also, `11-dev` and Real Earth share a weather seed. Site winds cover one ten-year period. Regional wind was confirmed not to depend on rain, dampness, distance inland or monsoon at five sites per world. Rainfall, warnings and gameplay were not tested. The fade in the checker matched the validated Python version at Darwin. The earlier northward and taper outputs still reproduce. No runtime change, game launch or full suite.
 
 ```sh
 dotnet10=/opt/homebrew/opt/dotnet@10/bin/dotnet

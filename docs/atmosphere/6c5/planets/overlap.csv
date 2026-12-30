@@ -1,0 +1,7 @@
+first,first_years,second,second_years,shared
+earth,0-39,earth,40-79,0.9317
+11-dev,0-39,11-dev,40-79,0.9347
+parity-beta,0-39,parity-beta,40-79,0.933
+11-dev,0-39,parity-beta,0-39,0.2107
+earth,0-39,11-dev,0-39,0.3046
+earth,0-39,parity-beta,0-39,0.3199
