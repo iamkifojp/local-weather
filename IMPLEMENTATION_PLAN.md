@@ -3206,3 +3206,10 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved no range for land height, land temperature or rain, and the rain timing rule for tropical seas below 18 °C. The checker rules are now complete.
 - Owner asked for a [land model review](docs/atmosphere/6-release-plan.md#not-in-this-release) in a later release. 6C-3 winds stay frozen here.
 - Next: the runtime checker, with a fallback for planets with little tropical ocean, then map continuity in the game and the player note. Documentation only, no tests. Local main, unpushed.
+
+**6C-5 / planet check in the game, Your planet page added / 31 December 2026 / Claude Code**
+
+- [Results](docs/atmosphere/6c5-checker.md#the-check-in-the-game--31-december-2026). `AtmosphereWorld.Checked` is the game's only entry. `new AtmosphereWorld` stays bare for offline tools. All 50 offline cases match, `planet-check` passed, and one windowed scenario passed (`pickle-s5ukwmth`). No full suite.
+- Fixed an ocean current error found on a made-up planet without tropical sea.
+- Owner asked for the settings page and support report. English only until 6B-2.
+- Next: compare the world map in the game on an eased planet, then the owner decides whether the northward belt, outer wind fade and 27–37° ocean enter the game. Gate otherwise clear, existing waivers stand. Local main, unpushed.

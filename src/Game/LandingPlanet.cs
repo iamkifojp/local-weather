@@ -38,6 +38,9 @@ internal static class LandingPlanet
     private static SiteYears? site;
     private static bool failed;
 
+    /// <summary>Why the landing screen shows the 1.1 weather, or null. In English, for support.</summary>
+    internal static string? Trouble { get; private set; }
+
     /// <summary>Whether the landing screen should speak for the new weather. False once it cannot run, because 1.1 will.</summary>
     internal static bool Applies => LiveAtmosphere.Wanted && TileTyphoons.BeforeLanding && Find.World is { } world && !(failed && Owns(world));
 
@@ -69,7 +72,7 @@ internal static class LandingPlanet
             AtmosphereTiles tiles = copy;
             int seed = world.info.Seed;
             (copy, print) = (null, tiles.Fingerprint());
-            work = Task.Run(() => new AtmosphereWorld(tiles, seed));
+            work = Task.Run(() => AtmosphereWorld.Checked(tiles, seed));
         }
         catch (Exception exception)
         {
@@ -115,6 +118,7 @@ internal static class LandingPlanet
     internal static void Clear()
     {
         (owner, climate, copy, start, frame, print, work, site, failed) = (null, null, null, 0, -1, 0, null, null, false);
+        Trouble = null;
         LiveTyphoonMap.Forget();
         SiteForecast.Clear();
     }
@@ -122,6 +126,7 @@ internal static class LandingPlanet
     private static void Fail(Exception exception)
     {
         (copy, work, site, failed) = (null, null, null, true);
+        Trouble = exception.ToString();
         Log.Warning($"[Local Weather] The new weather could not be worked out for the landing screen, which shows the 1.1 weather. {exception}");
     }
 }

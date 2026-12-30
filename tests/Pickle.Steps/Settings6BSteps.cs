@@ -112,7 +112,7 @@ public static class Settings6BSteps
 
     private static async Task Pages(PickleContext ctx, string name)
     {
-        foreach (string page in new[] { "Weather", "Storms", "Climate", "Display", "Advanced" })
+        foreach (string page in new[] { "Weather", "Storms", "Climate", "Display", "Planet", "Advanced" })
         {
             await ctx.Click("btn:" + ("LocalWeather_Group" + page).Translate().Resolve());
             await Shot(ctx, $"{name}-{page.ToLowerInvariant()}");

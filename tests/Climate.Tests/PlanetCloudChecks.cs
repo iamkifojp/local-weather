@@ -14,7 +14,7 @@ internal static class PlanetCloudChecks
     }
 
     // Two continents from north to south with a sea on either side, warm at the equator, one tile for each degree.
-    private static AtmosphereTiles Tiles()
+    internal static AtmosphereTiles Tiles()
     {
         const int across = 360, up = 180, count = across * up;
         var tiles = new AtmosphereTiles(new double[count], new double[count], new bool[count], new bool[count], new double[count],

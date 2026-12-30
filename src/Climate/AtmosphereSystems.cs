@@ -209,8 +209,11 @@ internal sealed class AtmosphereSystems
     /// <summary>The weak drifting changes between the highs and lows.</summary>
     internal AtmosphereBackground Background { get; }
 
-    internal AtmosphereSystems(AtmosphereWinds winds, int seed, WindRules? rules = null) =>
-        (Winds, Seed, Rules, Background) = (winds, seed, rules ?? WindRules.Current, new(seed));
+    /// <summary>How much milder a planet the timing of rain and snow reads. 0 on all but very cold planets. See <see cref="PlanetCheck"/>.</summary>
+    internal double MilderC { get; }
+
+    internal AtmosphereSystems(AtmosphereWinds winds, int seed, WindRules? rules = null, double milderC = 0) =>
+        (Winds, Seed, Rules, Background, MilderC) = (winds, seed, rules ?? WindRules.Current, new(seed), milderC);
 
     private static BirthCell[] MakeCells()
     {

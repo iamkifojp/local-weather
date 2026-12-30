@@ -130,19 +130,28 @@ internal sealed class AtmosphereStorms
     private readonly Dictionary<(bool, int, int, long), double> phases = [];
     private readonly Dictionary<int, (MovingSystem System, int At)[][]> lows = [];
     private int nextDay = -WarmUp;
+    // The planet check's last safety limits. They touch about one storm in a thousand on extreme planets.
+    private const double HighPeakMs = 98, PeakRoomMs = 2;
+    private readonly bool guard;
+
+    /// <summary>How many storms so far faded before the equator, had their strongest wind eased, or came after a year was full.</summary>
+    internal (int Turned, int Eased, int Refused) Guards { get; private set; }
 
     internal AtmosphereStormBirths Births => births;
     internal AtmosphereStormSea Sea => sea;
 
-    internal AtmosphereStorms(AtmosphereWinds winds, AtmosphereTiles tiles, int seed, WindRules? rules = null)
+    /// <param name="ordinary">The planet's own winds for passing lows, when typhoons read an eased copy.</param>
+    /// <param name="guard">Whether the safety limits apply. Only <see cref="PlanetCheck"/> asks for them.</param>
+    internal AtmosphereStorms(AtmosphereWinds winds, AtmosphereTiles tiles, int seed, WindRules? rules = null, AtmosphereWinds? ordinary = null, bool guard = false)
     {
+        this.guard = guard;
         this.rules = rules ?? WindRules.Current;
         this.seed = seed;
         apartCos = Cos(this.rules.StormApartDeg * PI / 180);
         sea = new(winds);
         births = new(tiles, winds.Grid, sea, this.rules.StormLate, this.rules.StormRise);
         // Its own copy, so that dropping past years never touches the weather a colony is using.
-        systems = new(winds, seed, this.rules);
+        systems = new(ordinary ?? winds, seed, this.rules);
     }
 
     /// <summary>
@@ -245,6 +254,11 @@ internal sealed class AtmosphereStorms
             if (s.CentreAt(tick).Dot(at) > apartCos)
                 return;
 
+        if (guard && Full(tick))
+        {
+            Guards = Guards with { Refused = Guards.Refused + 1 };
+            return;
+        }
         var storm = new AtmosphereStorm { Id = id, Name = name, Path = Travel(name, lon, lat, tick) };
         storm.MarkHours();
         LeaveTrail(storm);
@@ -263,6 +277,16 @@ internal sealed class AtmosphereStorms
         }
         living.Add(storm);
         all.Add(storm);
+    }
+
+    /// <summary>Whether this year already has all the storms it may have. They are kept in order of birth.</summary>
+    private bool Full(long tick)
+    {
+        const long year = YearDays * (long)Day;
+        int born = 0;
+        for (int i = all.Count - 1; tick >= 0 && i >= 0 && all[i].Start >= tick / year * year; i--)
+            born++;
+        return born >= PlanetCheck.MostStorms;
     }
 
     private static long FloorHour(long tick) => (tick - AtmosphereStormSea.Mod(tick, Hour)) / Hour;
@@ -522,7 +546,7 @@ internal sealed class AtmosphereStorms
                 damp = Clamp(damp * (1 - dried), .05, 1);
             air = air with { SeaC = water, Damp = damp, ShearMs = Max(0, air.ShearMs + GustAt(h)) };
 
-            double wind = s.Wind * Clamp((Longest - h) / 24d, 0, 1), away = Clamp((Abs(lat) - 4) / 8, 0, 1), gain = away * away * (3 - 2 * away);
+            double wind = Peak(s.Wind * Clamp((Longest - h) / 24d, 0, 1)), away = Clamp((Abs(lat) - 4) / 8, 0, 1), gain = away * away * (3 - 2 * away);
             var (east, north) = Regional(lon, lat, tick);
             (east, north) = Steer(lat, flow, wind, s.Size, east + gain * wander[h / 6].East, north + gain * wander[h / 6].North);
             if (h > 0)
@@ -534,9 +558,21 @@ internal sealed class AtmosphereStorms
                 break;
             Advance(ref s, air, front, lat, vigour, life);
             (lon, lat, oldEast, oldNorth) = AtmosphereStorm.Move(lon, lat, east, north, 6 * AtmosphereStorm.Pace);
+            if (guard && lat * path[0].Latitude < 0)
+            {
+                // It fades over its last day and is gone before the equator.
+                for (int n = 1; n <= Min(4, path.Count); n++)
+                    path[^n] = path[^n] with { WindMs = path[^n].WindMs * (n - 1) / 4 };
+                Guards = Guards with { Turned = Guards.Turned + 1 };
+                break;
+            }
         }
+        if (guard && path.Exists(f => f.WindMs > HighPeakMs))
+            Guards = Guards with { Eased = Guards.Eased + 1 };
         return [.. path];
     }
+
+    private double Peak(double wind) => guard ? PlanetCheck.Above(wind, HighPeakMs, PeakRoomMs) : wind;
 
     /// <summary>Slow and quick random pushes, each fading into the next.</summary>
     private (double East, double North)[] Wander(string name)

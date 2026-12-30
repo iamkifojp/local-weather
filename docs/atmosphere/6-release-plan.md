@@ -38,7 +38,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [6C-2 complete](6c2-wind-diagnosis.md) | Codex | Diagnose weak wind and evaluate cold cyclones | Owner chose more frequent, slower ordinary systems and separate winter cyclones |
 | [6C-3 complete](6c3-recalibration.md) | Claude Code | Recalibrate ordinary winds separately from winter cyclones | **Stop.** The owner accepts the new freeze |
 | [6C-4 complete](6c4b-births.md) | Antigravity | Typhoons and the other work waiting on wind | Tracks and warnings still pass on the new winds |
-| [6C-5 awaiting decision](6c5-checker.md) | Codex | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
+| [6C-5 check in the game, stage open](6c5-checker.md) | Codex, Claude Code | Value checker: Real Earth, then default Planetsmith | **Stop.** Both give believable weather |
 | 6C-6 | Claude Code | Final turbine, snow and tornado values, site filters | Values repeated after the checker and fixed |
 | 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
@@ -256,6 +256,8 @@ One set of settings may not suit both. If so, stop and show the owner the trade-
 
 **31 December 2026 · [Height, temperature and rain](6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026), approved by the owner.** Land height, land temperature and rain need no range. On very cold planets the timing of rain reads a milder planet, because some places otherwise get none.
 
+**31 December 2026 · [In the game](6c5-checker.md#the-check-in-the-game--31-december-2026).** The check runs on every 1.2 planet and matches the offline version. The owner added a settings page that shows what was adjusted, with a report for support. Still open in 6C-5: map continuity in the game, and whether the wind and ocean candidates enter the game.
+
 ### 6C-6 · Final values and site filters
 
 Repeat the turbine, snow and tornado comparisons, then fix the numbers. Site filters need a cheaper method, since ten years for every land tile takes about 100 minutes. Compare a sample with the Weather tab.
@@ -287,7 +289,7 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 ## 6B-2 · Claude Code · Storm settings and translation
 
 - Typhoon paths, westward push, frequency, storm strength and wind strength, with a year of tracks on the world map. Changes affect future storms only.
-- One plain line when the checker has adjusted a planet.
+- One plain line when the checker has adjusted a planet. Done in 6C-5 as the top of the Your planet page, English only.
 - Japanese and Simplified Chinese. 184 of 533 text keys are missing in each today, and later stages will add more. "Cloudy" is written directly in [the code](../../src/Patches/AtmospherePatches.cs), so it needs a key first. The old tornado tooltips still say squall lines. Use the game's own terms. The owner reviews the Chinese.
 
 **Checks.** Compare keys across languages, XML syntax, and one windowed look at the Weather tab, HUD and settings in each language.

@@ -486,7 +486,9 @@ internal sealed class AtmosphereWinds
         for (int k = 0; k < Cells; k++)
             r[k] = sea[k] ? force[k] / own[k] : 0;
         double size = Math.Sqrt(Dot(r, r)), left = 1;
-        if (size == 0)
+        // Next to no push, as on some planets with little sea. The answer is far below a millionth of a degree,
+        // and the fixed cutoffs below would take it for a failure.
+        if (size < 1e-9)
             return x;
         double[] r0 = (double[])r.Clone();
         double rho = 1, alpha = 1, omega = 1;

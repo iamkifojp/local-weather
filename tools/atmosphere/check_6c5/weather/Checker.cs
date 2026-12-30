@@ -3,27 +3,10 @@ using System.Diagnostics;
 using PlanetsmithLocalWeather;
 using static PlanetsmithLocalWeather.AtmosphereGrid;
 
-// The approved easing, tried offline. The world's own values never change: typhoons read a private copy.
+// Runs the game's own planet check on saved and extreme worlds.
 internal static class Checker
 {
-    private const int Years = 80, Measured = 20;
-
-    internal static double Above(double x, double edge, double room) => x <= edge ? x : edge + (x - edge) / (1 + (x - edge) / room);
-    internal static double Below(double x, double edge, double room) => -Above(-x, -edge, room);
-
-    internal static (double Mean, double Drop, double Span) Target((double Mean, double Drop, double Span) p) =>
-        (Above(p.Mean, 30, 2), Below(p.Drop, 2.5, 1), Above(p.Span, 17, 4));
-
-    /// <summary>The same object when the world is inside every range.</summary>
-    internal static AtmosphereTiles Ease(AtmosphereTiles t)
-    {
-        var old = Stress.Pattern(t);
-        var goal = Target(old);
-        if (goal.Span != old.Span) t = Stress.Change(t, "season", goal.Span / old.Span, []);
-        if (goal.Drop != old.Drop) t = Stress.Change(t, "drop", goal.Drop, []);
-        if (goal.Mean != old.Mean) t = Stress.Change(t, "offset", goal.Mean - old.Mean, []);
-        return t;
-    }
+    private const int Years = 80;
 
     internal static void Run(string output, Func<string, (AtmosphereTiles Own, int Seed)> load)
     {
@@ -31,6 +14,18 @@ internal static class Checker
         Directory.CreateDirectory(dir);
         string[] planets = ["11-dev", "parity-beta", "11-dev-earth30", "11-dev-earth40", "parity-beta-earth30", "parity-beta-earth40"];
         var worlds = planets.Concat(["era5", "real"]).ToDictionary(n => n, load);
+        // The game rounds temperatures the way a save does. No saved world may slip outside a range because of that.
+        using (var r = new StreamWriter($"{dir}/rounded.csv"))
+        {
+            r.WriteLine("world,mean,fall,season,rounded_mean,rounded_fall,rounded_season,untouched");
+            foreach (var (name, (t, _)) in worlds)
+            {
+                static double Half(double v) => RegionalWind.QuantizeHalf((float)v);
+                var q = t with { WinterC = [.. t.WinterC.Select(Half)], SummerC = [.. t.SummerC.Select(Half)] };
+                var (x, y) = (SeaPattern.Of(t)!.Value, SeaPattern.Of(q)!.Value);
+                r.WriteLine(FormattableString.Invariant($"{name},{x.MeanC:F4},{x.FallC:F4},{x.RangeC:F4},{y.MeanC:F4},{y.FallC:F4},{y.RangeC:F4},{ReferenceEquals(PlanetCheck.Ease(q, y), q) && PlanetCheck.Milder(y.MeanC) == 0}"));
+            }
+        }
         (string Name, (string Kind, double Value)[] Steps)[] extremes =
         [
             ("warm7", [("offset", 7)]), ("warm14", [("offset", 14)]), ("warm20", [("offset", 20)]),
@@ -45,29 +40,14 @@ internal static class Checker
             var (name, label, steps) = jobs[n];
             var (raw, seed) = worlds[name];
             foreach (var (kind, value) in steps) raw = Stress.Change(raw, kind, value, []);
-            var own = new AtmosphereWinds(Build(raw));
-
             var clock = Stopwatch.StartNew();
-            var eased = Ease(raw);
-            bool same = ReferenceEquals(eased, raw);
-            var winds = same ? own : new AtmosphereWinds(Build(eased));
-            var first = new AtmosphereStorms(winds, eased, seed, null, own) { Guard = true };
-            // Measured before the backstop, so that the thinning sees the true count.
-            var open = new AtmosphereStorms(winds, eased, seed, null, own);
-            double average = open.Through(Measured - 1).Length / (double)Measured, goal = Above(average, 90, 15), factor = 1;
-            AtmosphereStorms At(double f, bool guard) => new(winds, eased, seed, WindRules.Current with { StormRate = WindRules.Current.StormRate * f }, own) { Guard = guard };
-            if (goal < average)
-            {
-                // Fewer storms hold each other back less, so the count falls slower than the chances. Try once, then correct from what happened.
-                factor = Math.Pow(goal / average, 2);
-                double got = At(factor, false).Through(Measured - 1).Length / (double)Measured;
-                double slope = Math.Clamp(Math.Log(got / average) / Math.Log(factor), .25, 1.5);
-                factor = Math.Min(1, factor * Math.Pow(goal / got, 1 / slope));
-            }
-            var final = factor == 1 ? first : At(factor, true);
-            var storms = final.Through(Measured - 1);
+            var check = PlanetCheck.Run(raw, seed);
             double seconds = clock.Elapsed.TotalSeconds;
-            storms = final.Through(Years - 1);
+            var (own, eased, final, report) = (check.Winds, check.StormTiles, check.Storms, check.Report);
+            bool same = ReferenceEquals(eased, raw);
+            double average = report.StormsFound, goal = report.StormsGoal, factor = report.Rate;
+            var open = factor == 1 ? final : new AtmosphereStorms(new AtmosphereWinds(Build(eased)), eased, seed, null, own);
+            var storms = final.Through(Years - 1);
 
             string untouched = "";
             if (label == "own")
@@ -102,12 +82,12 @@ internal static class Checker
                 if (s.Path.Take(s.Shown).Any(f => f.Latitude * s.Path[0].Latitude < 0)) crossed++;
             }
             foreach (int c in counts) if (c > 120) over++;
-            var a = Stress.Pattern(raw);
-            var b = Stress.Pattern(eased);
-            var goals = Target(a);
-            double miss = new[] { b.Mean - goals.Mean, b.Drop - goals.Drop, b.Span - goals.Span }.Max(Math.Abs);
+            var a = SeaPattern.Of(raw)!.Value;
+            var b = SeaPattern.Of(eased)!.Value;
+            var goals = PlanetCheck.Target(a);
+            double miss = new[] { b.MeanC - goals.MeanC, b.FallC - goals.FallC, b.RangeC - goals.RangeC }.Max(Math.Abs);
             var (jump, turns) = Smoothness(raw, eased);
-            lines[n] = FormattableString.Invariant($"{name},{label},{untouched},{a.Mean:F2},{a.Drop:F2},{a.Span:F2},{b.Mean:F2},{b.Drop:F2},{b.Span:F2},{miss:E1},{before.Length/(double)Years:F1},{before.Count(s => s.Path.Take(s.Shown).Any(f => f.Latitude * s.Path[0].Latitude < 0))},{average:F2},{goal:F2},{factor:F4},{storms.Length/(double)Years:F2},{counts.Max()},{over},{crossed},{travel:F1},{peak:F1},{final.Turned},{final.Eased},{final.Refused},{shift:F2},{jump:F3},{turns},{seconds:F1}");
+            lines[n] = FormattableString.Invariant($"{name},{label},{untouched},{a.MeanC:F2},{a.FallC:F2},{a.RangeC:F2},{b.MeanC:F2},{b.FallC:F2},{b.RangeC:F2},{miss:E1},{before.Length/(double)Years:F1},{before.Count(s => s.Path.Take(s.Shown).Any(f => f.Latitude * s.Path[0].Latitude < 0))},{average:F2},{goal:F2},{factor:F4},{storms.Length/(double)Years:F2},{counts.Max()},{over},{crossed},{travel:F1},{peak:F1},{final.Guards.Turned},{final.Guards.Eased},{final.Guards.Refused},{shift:F2},{jump:F3},{turns},{seconds:F1}");
             if (name == "parity-beta-earth40" && label is ("all" or "warm14")) Map($"{dir}/{name}-{label}", raw, eased, before, storms);
         });
         using var f = new StreamWriter($"{dir}/results.csv");
@@ -120,8 +100,8 @@ internal static class Checker
         for (double v = 0; v <= 20; v += .5)
         {
             var t = Stress.Change(worlds["11-dev"].Own, "offset", v, []);
-            var e = Stress.Pattern(Ease(t));
-            g.WriteLine($"{Stress.Pattern(t).Mean},{e.Mean},{e.Drop},{e.Span}");
+            var e = SeaPattern.Of(PlanetCheck.Ease(t, SeaPattern.Of(t)!.Value))!.Value;
+            g.WriteLine($"{Stress.Pattern(t).Mean},{e.MeanC},{e.FallC},{e.RangeC}");
         }
     }
 

@@ -18,10 +18,24 @@ internal sealed class AtmosphereWorld
 
     internal int Seed { get; }
 
-    // Share the immutable wind fields without retaining the colony's moving systems.
-    internal AtmosphereSystems PreviewSystems() => new(systems.Winds, Seed, systems.Rules);
+    /// <summary>What the check of this planet found, or null for an offline comparison without one.</summary>
+    internal PlanetReport? Report { get; }
+    internal (int Turned, int Eased, int Refused) Guards => storms.Guards;
 
-    /// <param name="rules">Only for offline comparisons. The game leaves it out.</param>
+    // Share the immutable wind fields without retaining the colony's moving systems.
+    internal AtmosphereSystems PreviewSystems() => new(systems.Winds, Seed, systems.Rules, systems.MilderC);
+
+    /// <summary>The planet as the game uses it, checked first.</summary>
+    internal static AtmosphereWorld Checked(AtmosphereTiles tiles, int seed) => new(PlanetCheck.Run(tiles, seed), seed);
+
+    private AtmosphereWorld(PlanetCheck check, int seed)
+    {
+        (Seed, Report, storms) = (seed, check.Report, check.Storms);
+        systems = new(check.Winds, seed, milderC: check.Report.MilderC);
+        storms.Rest();
+    }
+
+    /// <summary>The bare rules on exactly these values, for offline comparisons. The game uses <see cref="Checked"/>.</summary>
     internal AtmosphereWorld(AtmosphereTiles tiles, int seed, WindRules? rules = null)
     {
         Seed = seed;
@@ -32,7 +46,8 @@ internal sealed class AtmosphereWorld
         storms.Rest();
     }
 
-    private AtmosphereWorld(AtmosphereWorld planet) => (Seed, systems, storms) = (planet.Seed, planet.PreviewSystems(), planet.storms);
+    private AtmosphereWorld(AtmosphereWorld planet) =>
+        (Seed, Report, systems, storms) = (planet.Seed, planet.Report, planet.PreviewSystems(), planet.storms);
 
     /// <summary>The same planet with its own working memory, so that reading other places never disturbs a colony.</summary>
     internal AtmosphereWorld Preview() => new(this);

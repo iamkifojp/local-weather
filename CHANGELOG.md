@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [6C-5 planet check](docs/atmosphere/6c5-checker.md#the-check-in-the-game--31-december-2026) now runs in the game. Ordinary planets keep their weather exactly. Very hot planets get believable typhoons and very cold ones keep their rain and snow. A new Your planet page in the settings shows what was adjusted and copies a report for support. Fixed an error on a test planet without tropical sea. All 50 offline cases match, one console check and one windowed scenario passed.
+
 - 31 December 2026 · [6C-5 height, temperature and rain](docs/atmosphere/6c5-checker.md#land-height-land-temperature-and-rain--31-december-2026) stressed at 200 colony sites. Draft drops all three ranges and restores missing rain on very cold planets. Approved by the owner, not yet in the game. Offline Release checker clean. No runtime change.
 
 - 31 December 2026 · [6C-5 offline easing](docs/atmosphere/6c5-checker.md#offline-easing--31-december-2026) kept ERA5 Earth, Real Earth and both default Planetsmith worlds identical over 80 years and removed equator crossings from 42 extreme cases. Three small misses recorded. Release checker clean. No runtime change.

@@ -178,7 +178,7 @@ internal static class AtmosphereWeather
             (this.world, this.place, this.timing) = (world, place, timing);
             (lat, Humid, gale) = (place.LatitudeDeg, Unit(place.Dampness / 1.2), Unit(place.Monsoon));
             side = Math.Sign(lat);
-            coldPlace = Unit((-3 - Math.Min(place.WinterC, place.SummerC)) / 12);
+            coldPlace = Unit((-3 - (Math.Min(place.WinterC, place.SummerC) + world.MilderC)) / 12);
             dry = .45 * Unit((.85 - Humid) / .45) + .12 * Unit((.2 - Humid) / .1);
             belt = 1 - .6 * Unit((Math.Abs(lat) - 10) / 20);
             byte[] spells = AtmosphereRandom.Hash($"{world.Seed}|spells", 8);
@@ -192,7 +192,9 @@ internal static class AtmosphereWeather
             double humid = Humid, inland = place.Inland;
             double day = hour / 24.0;
             double season = Math.Cos(Tau * (day - 20) / 60) * side, warm = Unit(.5 + .5 * season);
-            double baseline = place.WinterC * (1 - warm) + place.SummerC * warm;
+            double usual = place.WinterC * (1 - warm) + place.SummerC * warm;
+            // Only what times the rain. Snow, temperature and wind keep the true value.
+            double baseline = usual + world.MilderC;
             double local = SolarHour(hour, place.LongitudeDeg), solar = Math.Cos(Tau * (local - 15) / 24), heating = solar;
             if (timing)
             {
@@ -204,7 +206,7 @@ internal static class AtmosphereWeather
             }
             double speed = Math.Sqrt(east * east + north * north) * AtmosphereWinds.LowerMs;
 
-            var (supply, slope, ocean, warmestSea, ridge) = Supply(world.Winds, place, east, north, hour);
+            var (supply, slope, ocean, warmestSea, ridge) = Supply(world, place, east, north, hour);
             double flux = supply * (.45 + .55 * Unit(speed / 9)) * (1 - .65 * ridge);
             double moist = Unit(.08 + .45 * humid + (.20 + .33 * humid) * flux);
             // Wet and quiet spells travel around the planet in two overlapping waves.
@@ -230,7 +232,7 @@ internal static class AtmosphereWeather
                 terrain * activity, Math.Max(.32 * wave * wave * wave * activity, showers)])
                 calm *= 1 - Unit(force);
             double lift = 1 - calm;
-            return new(baseline, season, solar, speed, moist, surge, lift, instability * activity,
+            return new(usual, season, solar, speed, moist, surge, lift, instability * activity,
                 Math.Max(Math.Max(frontal, surge), Math.Max(slope, showers)));
         }
     }
@@ -372,11 +374,12 @@ internal static class AtmosphereWeather
 
     /// <summary>Follows the lower wind back over six steps of 2.5° to see what sea and mountains the air crossed.</summary>
     private static (double Supply, double Upslope, double Ocean, double WarmestSeaC, double Ridge) Supply(
-        AtmosphereWinds winds, in AtmospherePlace place, double east, double north, long hour)
+        AtmosphereSystems world, in AtmospherePlace place, double east, double north, long hour)
     {
         double speed = Math.Sqrt(east * east + north * north);
         if (speed < Calm)
             return (0, 0, 0, -999, 0);
+        AtmosphereWinds winds = world.Winds;
         AtmosphereGrid grid = winds.Grid;
         var (a, b, share) = AtmosphereSystems.Season(hour);
         double cos = Math.Max(.15, Math.Cos(place.LatitudeDeg * Math.PI / 180));
@@ -388,7 +391,7 @@ internal static class AtmosphereWeather
             int k = Math.Clamp((int)((lat + 90) / CellDeg), 0, Rows - 1) * Columns +
                 Math.Min((int)((lon < 0 ? lon + 360 : lon) / CellDeg), Columns - 1);
             double sea = grid.Ocean[k], height = grid.LandElevationM[k] * grid.Land[k];
-            double temperature = winds.SeaC[a][k] * (1 - share) + winds.SeaC[b][k] * share;
+            double temperature = winds.SeaC[a][k] * (1 - share) + winds.SeaC[b][k] * share + world.MilderC;
             double source = sea * (.35 + .65 * Unit((temperature + 5) / 35)), keep = 1 - .14 * (1 - sea) - sea;
             all = all * keep + source;
             delivered = delivered * keep + source;

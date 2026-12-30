@@ -77,7 +77,7 @@ internal static class SiteStress
             foreach (double k in new[] { 1.5, 2, 3 })
             {
                 var t = Height(k, true);
-                kept.Add(($"height x{k}", t with { ElevationM = [.. t.ElevationM.Select((z, i) => t.IsLand[i] ? Checker.Above(z, 8000, 2000) : z)] }, 1));
+                kept.Add(($"height x{k}", t with { ElevationM = [.. t.ElevationM.Select((z, i) => t.IsLand[i] ? PlanetCheck.Above(z, 8000, 2000) : z)] }, 1));
             }
             cases = kept;
         }
@@ -87,9 +87,9 @@ internal static class SiteStress
             var (name, tiles, wetter) = cases[c];
             var winds = new AtmosphereWinds(Build(tiles));
             var catalogue = new AtmosphereStorms(winds, tiles, seed);
-            // Typhoons keep the planet's own values. A uniform shift hardly changes the winds, so one shifted copy stands in for the rain rules.
-            double sea = Stress.Pattern(tiles).Mean, shift = part == "eased" ? Checker.Below(sea, 18, 2) - sea : 0;
-            var world = new AtmosphereWorld(shift == 0 ? winds : new AtmosphereWinds(Build(Stress.Change(tiles, "offset", shift, []))), seed, catalogue);
+            // Typhoons keep the planet's own values, and only the timing of rain reads the shift.
+            double sea = Stress.Pattern(tiles).Mean, shift = part == "eased" ? PlanetCheck.Milder(sea) : 0;
+            var world = new AtmosphereWorld(winds, seed, catalogue, shift);
             double grid = 0;
             foreach (var d in winds.Dates)
                 for (int k = 0; k < Cells; k++) grid = Math.Max(grid, AtmosphereWinds.SurfaceMs * double.Hypot(d.SurfaceWind.East[k], d.SurfaceWind.North[k]));
@@ -102,7 +102,7 @@ internal static class SiteStress
             {
                 int i = int.Parse(a[0]);
                 double rain = double.Parse(a[1]) * wetter, damp = Math.Min(3, double.Parse(a[2]) * wetter);
-                var place = new AtmospherePlace(tiles.LongitudeDeg[i], tiles.LatitudeDeg[i], tiles.ElevationM[i], tiles.WinterC[i] + shift, tiles.SummerC[i] + shift,
+                var place = new AtmospherePlace(tiles.LongitudeDeg[i], tiles.LatitudeDeg[i], tiles.ElevationM[i], tiles.WinterC[i], tiles.SummerC[i],
                     rain, damp, double.Parse(a[3]), double.Parse(a[4]));
                 var near = a[6].Split(';').Select(x => x.Split(':').Select(int.Parse).ToArray()).Select(x => new NearbyTile(
                     tiles.LongitudeDeg[x[1]], tiles.LatitudeDeg[x[1]], tiles.ElevationM[x[1]], x[2], !tiles.IsLand[x[1]], tiles.WinterC[x[1]], tiles.SummerC[x[1]], x[0])).ToArray();
@@ -117,13 +117,13 @@ internal static class SiteStress
                     {
                         var m = hours[h];
                         double warm = .5 + .5 * Math.Cos(2 * Math.PI * (h / 24.0 - 20) / 60) * Math.Sign(place.LatitudeDeg);
-                        double t = place.WinterC * (1 - warm) + place.SummerC * warm + m.AnomalyC - shift;
+                        double t = place.WinterC * (1 - warm) + place.SummerC * warm + m.AnomalyC;
                         if (!double.IsFinite(t + m.Mm + m.LocalMs + m.WindMs)) throw new InvalidDataException(name);
                         (total, most, top) = (total + m.Mm, Math.Max(most, m.Mm), Math.Max(top, m.Mm));
                         (low, high, swing) = (Math.Min(low, t), Math.Max(high, t), Math.Max(swing, Math.Abs(m.AnomalyC)));
                         if (m.Mm > 0) rains++;
                         if (m.Mm >= 8) pours++;
-                        if (shift == 0 ? m.Falling == FallingKind.Snow : m.Mm > 0 && t <= 1) { snow++; if (t > 1.01) wrong++; }
+                        if (m.Falling == FallingKind.Snow) { snow++; if (t > 1.01) wrong++; }
                         if (!m.InTyphoon) { speeds.Add(m.LocalMs); local = Math.Max(local, m.LocalMs); }
                     }
                 }

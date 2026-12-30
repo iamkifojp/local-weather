@@ -900,3 +900,30 @@ One planet only. Sites on ice-free lowland, coast and mountains are included, bu
 ```sh
 for part in land planet eased cooling; do "$dotnet10" "$tool/bin/Release/net10.0/Weather.dll" sites $part; done
 ```
+
+## The check in the game · 31 December 2026
+
+The approved rules now run in the game, in [PlanetCheck.cs](../../src/Climate/PlanetCheck.cs). Every 1.2 planet passes through it on loading and on the landing screen. Offline comparisons that build a world directly still skip it. The offline tool now calls the same code, so there is one version of the rules.
+
+| Check | Result |
+|---|---|
+| Same as offline | All 50 cases in [results.csv](6c5/easing/results.csv) match in every column except time |
+| Rounding | The game rounds temperatures as a save does. All eight saved worlds stay [inside every range](6c5/easing/rounded.csv), Real Earth and ERA5 included |
+| Rain timing on cold planets | New code, not the stand-in copy. Sites short of rain repeat the approved figures: 11 to 1 at two steps colder, 23 to 2 at three, 33 to 1 at 30 °C colder. Regional winds are untouched and average colony wind is within 0.01 m/s of the same cold planet without the rule. The wettest site’s wet hours differ from the trial by up to 3 points. [New run](6c5/easing/sites-timing-game.csv). `sites eased` now makes this file, and the committed `sites-eased.csv` stays as the first trial |
+| Little or no tropical sea | The sea ranges and rain timing are skipped below 2% sea in the tropics. That limit is judgement. Storm count easing and safety limits still apply |
+| Forecasts and clouds | A preview reads the same rain timing as the colony |
+| In the game | [One scenario](../../Mod/Pickle/Features/planet-page.feature), windowed, passed 1/1 twice (`pickle-_06b7fp_`, then `pickle-s5ukwmth` after text fixes). The 50% `11-dev` save was left unchanged. About 2.5 s to load with three colonies, against the 15 s limit |
+
+**A bug found on the way.** A made-up test planet without tropical sea stopped the ocean current step with an error, so the game would have fallen back to 1.1 weather. The solver now returns no current when there is almost nothing to drive one. All 50 offline cases were run again after the fix and still match.
+
+**Your planet.** A new page in the mod settings gives a one-line verdict, says in plain words what was adjusted and why, shows four numbers beside Earth’s, and lists how the weather is made. A button copies an English report for support: versions, seed, coverage, sea values before and after, storm counts, safety limits used, load time and each colony’s climate. If 1.2 could not run, the page and report give the reason. It holds no colony or colonist names.
+
+**Not tested.** The page on the landing screen, while still loading, after a failure and with API only. Loading time for a thinned world in the game (4 to 10 s offline with eight running at once). Real Earth and other planet mods in the game. The line about left-out typhoons, since neither test planet had enough. The 1.2 report does not list Planetsmith’s sliders or other mods, and has no planet numbers when 1.2 could not run. Warnings and floods on an eased world in play. English text only, so Japanese and Chinese wait for 6B-2.
+
+**Not included.** The northward 95% belt, the 250–1,000 km fade and the 27–37° ocean are still offline candidates. The storm track row was never approved. Sea adjustments leave no edge offline, but the world map in the game was not compared.
+
+The finished 6C-4 trial tool (`trial_6c4b`) replaces two storm files with its own copies and no longer builds against the current code. Use commit `c22f3ec` to repeat it. `parity_4a` and `study_6c3` still build.
+
+```sh
+"$dotnet10" tests/Climate.Tests/bin/Release/net10.0/LocalWeather.Climate.Tests.dll planet-check
+```

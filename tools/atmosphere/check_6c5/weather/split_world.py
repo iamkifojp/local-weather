@@ -11,10 +11,10 @@ def main():
     if source.count(hook) != 1:
         raise ValueError("AtmosphereWorld constructor moved")
     constructor = """    // The two trial worlds share the same storm catalogue.
-    internal AtmosphereWorld(AtmosphereWinds ordinary, int seed, AtmosphereStorms catalogue)
+    internal AtmosphereWorld(AtmosphereWinds ordinary, int seed, AtmosphereStorms catalogue, double milderC = 0)
     {
         Seed = seed;
-        systems = new(ordinary, seed, WindRules.Current);
+        systems = new(ordinary, seed, WindRules.Current, milderC);
         storms = catalogue;
         storms.Through(AtmosphereStormSite.ExpectedYears - 1);
         storms.Rest();

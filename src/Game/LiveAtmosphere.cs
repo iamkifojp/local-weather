@@ -117,6 +117,12 @@ internal static class LiveAtmosphere
 
     internal static AtmosphereSystems? PreviewSystems() => Active ? atmosphere!.PreviewSystems() : null;
 
+    /// <summary>Whether a planet is being worked out now.</summary>
+    internal static bool Working => working;
+
+    /// <summary>Why the new weather could not run in this game, or null. In English, for the log and support.</summary>
+    internal static string? Trouble { get; private set; }
+
     internal static bool Wanted => ColonyWeather.Chosen && !LocalWeatherMod.Settings.IsApiOnly;
 
     /// <summary>True while the new weather runs on the current world.</summary>
@@ -189,6 +195,7 @@ internal static class LiveAtmosphere
     {
         ColonyWeather.Begin(Current.Game);
         Stop();
+        Trouble = null;
         if (Wanted)
             LongEventHandler.ExecuteWhenFinished(Start);
         else
@@ -210,6 +217,7 @@ internal static class LiveAtmosphere
     private static void Start()
     {
         Stop();
+        Trouble = null;
         if (!Wanted || Current.ProgramState != ProgramState.Playing || Find.World is not { } world)
             return;
         long start = Stopwatch.GetTimestamp();
@@ -219,6 +227,7 @@ internal static class LiveAtmosphere
         if (!PlanetsmithWorldTiles.TryCopy(out var tiles, out string why))
         {
             LandingPlanet.Clear();
+            Trouble = why;
             ColonyWeather.Fallback();
             Log.Warning($"[Local Weather] The new weather cannot run here: {why}. The 1.1 weather applies.");
             return;
@@ -245,11 +254,11 @@ internal static class LiveAtmosphere
             AtmosphereWorld calculated;
             try
             {
-                calculated = begun?.GetAwaiter().GetResult() ?? new AtmosphereWorld(tiles, seed);
+                calculated = begun?.GetAwaiter().GetResult() ?? AtmosphereWorld.Checked(tiles, seed);
             }
             catch (Exception) when (begun is { IsFaulted: true })
             {
-                calculated = new AtmosphereWorld(tiles, seed);
+                calculated = AtmosphereWorld.Checked(tiles, seed);
             }
             (tiles, begun) = (null, null);      // the game may hold on to this step for a while
             foreach (var (tile, place, local) in places)
@@ -278,7 +287,7 @@ internal static class LiveAtmosphere
                 AtmosphereTrial.Disable();
                 AtmospherePatches.Install();
                 (owner, colonies, atmosphere, workCount) = (new(world), [.. found], made, count);
-                Log.Message($"[Local Weather] New weather ready for {found.Count} map(s). Read the world in {Took.CopyMs:F0} ms, worked out the weather in {Took.WorkMs:F0} ms.");
+                Log.Message($"[Local Weather] New weather ready for {found.Count} map(s). Read the world in {Took.CopyMs:F0} ms, worked out the weather in {Took.WorkMs:F0} ms. The planet check {(made.Report!.Changed ? "made changes, listed in the settings" : "changed nothing")}.");
             }
             catch (Exception exception)
             {
@@ -301,6 +310,7 @@ internal static class LiveAtmosphere
 
     private static void WarnIncomplete(PlanetTile tile)
     {
+        Trouble = $"colony tile {tile} has no complete climate";
         ColonyWeather.Fallback();
         Log.Warning($"[Local Weather] The new weather cannot run here: colony tile {tile} has no complete climate. The 1.1 weather applies to the whole world.");
     }
@@ -308,6 +318,7 @@ internal static class LiveAtmosphere
     internal static void Fail(Exception exception)
     {
         Stop();
+        Trouble = exception.ToString();
         ColonyWeather.Fallback();
         Log.Warning($"[Local Weather] The new weather stopped. The 1.1 weather applies. {exception}");
     }

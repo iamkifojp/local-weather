@@ -8,12 +8,12 @@ using Verse;
 namespace PlanetsmithLocalWeather;
 
 /// <summary>
-/// The mod settings, in five groups. The two buttons at the top choose whose options to look at. In a game that changes
+/// The mod settings, in six groups. The two buttons at the top choose whose options to look at. In a game that changes
 /// nothing until the player confirms it for the colony. Looking at 1.1 also shows, grayed out, what 1.2 would add.
 /// </summary>
 internal sealed class WeatherSettingsWindow
 {
-    private enum Group { Weather, Storms, Climate, Display, Advanced }
+    private enum Group { Weather, Storms, Climate, Display, Planet, Advanced }
 
     private static readonly string[] Brings = ["Systems", "Typhoons", "Clouds", "Panel"];
     // Gray is kept for what cannot be used here, so headings have a color of their own.
@@ -104,6 +104,7 @@ internal sealed class WeatherSettingsWindow
             case Group.Storms: DrawStorms(); break;
             case Group.Climate: DrawClimate(); break;
             case Group.Display: DrawDisplay(); break;
+            case Group.Planet: PlanetPage.Draw(listing, Heading); break;
             default: DrawAdvanced(); break;
         }
         contentHeight = listing.CurHeight;

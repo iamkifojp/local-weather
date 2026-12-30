@@ -42,6 +42,7 @@
   <LocalWeather_GroupStorms>Storms</LocalWeather_GroupStorms>
   <LocalWeather_GroupClimate>Wind and temperature</LocalWeather_GroupClimate>
   <LocalWeather_GroupDisplay>Display</LocalWeather_GroupDisplay>
+  <LocalWeather_GroupPlanet>Your planet</LocalWeather_GroupPlanet>
   <LocalWeather_GroupAdvanced>Advanced</LocalWeather_GroupAdvanced>
   <LocalWeather_Version>{0}</LocalWeather_Version>
   <LocalWeather_VersionTip>Look at this version's options. Your colony keeps its weather until you confirm a change.</LocalWeather_VersionTip>
@@ -347,4 +348,42 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_TurbineBalanced>Balanced</LocalWeather_TurbineBalanced>
   <LocalWeather_TurbineRealistic>Realistic</LocalWeather_TurbineRealistic>
   <LocalWeather_TurbinePlacement>Prevailing wind from {0}  ·  This quadrum from {1}</LocalWeather_TurbinePlacement>
+  <LocalWeather_PlanetNoPlanet>Start or load a game to see what the weather reads from your planet.</LocalWeather_PlanetNoPlanet>
+  <LocalWeather_PlanetOld>This colony uses 1.1 weather. It reads each place on its own and adjusts nothing on the planet. In 1.2, this page shows how your planet makes its winds and typhoons.</LocalWeather_PlanetOld>
+  <LocalWeather_PlanetApiOnly>API only is on, so Local Weather is not making weather for this planet.</LocalWeather_PlanetApiOnly>
+  <LocalWeather_PlanetWorking>Still working out this planet's weather. Look again in a few seconds.</LocalWeather_PlanetWorking>
+  <LocalWeather_PlanetStopped>The 1.2 weather could not run on this planet, so 1.1 weather is used instead. Please send us the report below.</LocalWeather_PlanetStopped>
+  <LocalWeather_PlanetWhy>Reason: {0}</LocalWeather_PlanetWhy>
+  <LocalWeather_PlanetUntouched>Your planet works well as it is. Local Weather uses its values without any adjustment.</LocalWeather_PlanetUntouched>
+  <LocalWeather_PlanetChanged>Your planet is unusual, so Local Weather adjusted a few things to keep its weather believable. Your map, temperatures and yearly rain are not changed.</LocalWeather_PlanetChanged>
+  <LocalWeather_PlanetHot>The tropical sea is very hot. Typhoons feel a cooler one.</LocalWeather_PlanetHot>
+  <LocalWeather_PlanetEven>The tropical sea is almost equally warm everywhere. Typhoons feel a little more contrast, which keeps them from drifting over the equator.</LocalWeather_PlanetEven>
+  <LocalWeather_PlanetSeasons>The tropical sea changes a lot between summer and winter. Typhoons feel milder seasons, which keeps them from drifting over the equator.</LocalWeather_PlanetSeasons>
+  <LocalWeather_PlanetNoSea>There is too little tropical sea to compare with other planets. Expect few typhoons or none.</LocalWeather_PlanetNoSea>
+  <LocalWeather_PlanetStorms>This planet would have about {0} typhoons a year. Some are left out, evenly through the year, so it has about {1}.</LocalWeather_PlanetStorms>
+  <LocalWeather_PlanetCold>This planet is so cold that some places would get almost no rain or snow. It now falls on more days. The cold and the yearly amount stay the same.</LocalWeather_PlanetCold>
+  <LocalWeather_PlanetPartial>Only part of this planet was generated. Winds and typhoons have to guess the rest, so they are less accurate than on a full planet.</LocalWeather_PlanetPartial>
+  <LocalWeather_PlanetNumbers>Your planet in numbers</LocalWeather_PlanetNumbers>
+  <LocalWeather_PlanetYours>Your planet</LocalWeather_PlanetYours>
+  <LocalWeather_PlanetTyphoonsUse>Typhoons use</LocalWeather_PlanetTyphoonsUse>
+  <LocalWeather_PlanetEarth>Earth</LocalWeather_PlanetEarth>
+  <LocalWeather_PlanetSea>Tropical sea temperature</LocalWeather_PlanetSea>
+  <LocalWeather_PlanetSeaTip>The average sea temperature near the equator over the year. Warm sea is what typhoons live on.</LocalWeather_PlanetSeaTip>
+  <LocalWeather_PlanetFall>Cooling away from the equator</LocalWeather_PlanetFall>
+  <LocalWeather_PlanetFallTip>How much cooler the sea is at 20 degrees from the equator than at the equator. This difference helps drive the winds that steer typhoons.</LocalWeather_PlanetFallTip>
+  <LocalWeather_PlanetRange>Summer to winter difference</LocalWeather_PlanetRange>
+  <LocalWeather_PlanetRangeTip>How much the tropical sea warms and cools over the year. Large changes give a planet a clear typhoon season.</LocalWeather_PlanetRangeTip>
+  <LocalWeather_PlanetTyphoons>Typhoons in an average year</LocalWeather_PlanetTyphoons>
+  <LocalWeather_PlanetTyphoonsTip>Counted over the whole planet, strong and weak. Most never come near your colony.</LocalWeather_PlanetTyphoonsTip>
+  <LocalWeather_PlanetHow>How your weather is made</LocalWeather_PlanetHow>
+  <LocalWeather_PlanetRead>Local Weather reads the land, sea, height and seasons of all {0} tiles.</LocalWeather_PlanetRead>
+  <LocalWeather_PlanetWinds>From these it works out the winds, air pressure and sea temperature for every season.</LocalWeather_PlanetWinds>
+  <LocalWeather_PlanetLows>Highs, lows and fronts then travel on those winds around the whole planet.</LocalWeather_PlanetLows>
+  <LocalWeather_PlanetGrow>Typhoons form over warm sea, grow, and fade over land or cold water. It has already followed {0} of them through the planet's first {1} years.</LocalWeather_PlanetGrow>
+  <LocalWeather_PlanetNoTyphoons>Typhoons need warm, open sea. This planet had none in the years looked at so far.</LocalWeather_PlanetNoTyphoons>
+  <LocalWeather_PlanetColony>Your colony gets the hours of whatever passes over it, shaped by its own coast, hills and climate.</LocalWeather_PlanetColony>
+  <LocalWeather_PlanetHelp>Weather looks wrong?</LocalWeather_PlanetHelp>
+  <LocalWeather_PlanetHelpText>Copy this report and paste it into your message to us. It holds your planet's seed and numbers, your mod versions, and the location and climate of your colonies.</LocalWeather_PlanetHelpText>
+  <LocalWeather_PlanetCopy>Copy planet report</LocalWeather_PlanetCopy>
+  <LocalWeather_PlanetCopied>Planet report copied.</LocalWeather_PlanetCopied>
 </LanguageData>
