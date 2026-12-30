@@ -3321,3 +3321,9 @@ For the final version. The trial build stays as it is for T3.
 - **Fixed with the owner's approval**, both from Phase 5 and the same mistakes `aa3a4c6` fixed for winter storms. `StormPreview` judges the first eight days hour by hour, so the Weather tab no longer understates weather after them. `TyphoonApproach.LostAt` keeps the map symbol through the last affected hour. The weather itself is unchanged.
 - **Checks.** Release build clean, `typhoon-approach` passed with the stronger last-hour assertion. The Weather tab fix was reviewed in code only. No game launch.
 - Earlier phases clear, no open PRs. Accepted misses and existing deferrals stand. **Next: 6B-2, Claude Code.** Local `main`, unpushed.
+
+### 6B-2 started · 31 December 2026 · Claude Code
+
+- Owner moved Japanese and Chinese to [6B-3](docs/atmosphere/6-release-plan.md#6b-2--claude-code--storm-settings), after 6D and 6E and before 6F.
+- [Typhoon settings mockup and offline trial](docs/atmosphere/6b2-storm-settings.md): number, strength and westward push, with a year of real tracks. Changes can reach future storms only. No game code changed, no game launch.
+- **Awaiting the owner:** the mockup, and whether to leave out classic paths and wind strength as recommended. Local `main`, unpushed.

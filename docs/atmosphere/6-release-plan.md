@@ -44,9 +44,10 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | [W2 complete](w2-local-weather.md) | Codex | Winter cyclones: fronts, squall, rain and snow at a colony | Accepted by the owner on 31 December 2026 with two recorded misses (`4f Harbin +15.3%` wet hours; `11-dev` `|lat| < 15°` indirect `lowWind` diffs) |
 | [W3 built](w3-in-the-game.md) | Claude Code | Winter cyclones in the game: name, warning, map, HUD, Weather tab, damage | One windowed storm at a test colony, with reload and clearing |
 | [W4 complete](w4-recheck.md) | Codex | Rechecked snow, whiteouts and site filters. Verified natural cirrus and a blizzard. | Owner approved 3 mm/h, 8 m/s and the existing 1.2 filters on 31 December 2026 |
-| 6B-2 | Claude Code | Storm settings and preview, then Japanese and Chinese | No missing text, and the layout fits in all three languages |
+| 6B-2 | Claude Code | Storm settings and preview, in English | The owner approves a mockup, then the page in the game. Changes reach future storms only |
 | 6D | Codex | Performance and compatibility | Costs measured fairly, supported mod list current |
 | 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
+| 6B-3 | Claude Code | Japanese and Chinese, once the English text is final | No missing text, and the layout fits in all three languages |
 | 6F | Antigravity | Final visual review | The owner accepts the look in ordinary play |
 | 6G | Codex | Package and handoff | The staged package loads by itself. **Gate F:** the owner approves and uploads |
 
@@ -294,13 +295,18 @@ One set of settings may not suit both. If so, stop and show the owner the trade-
 
 The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the model, game integration, presentation and a focused windowed check. The approved stages are W1–W4 in the table above.
 
-## 6B-2 · Claude Code · Storm settings and translation
+## 6B-2 · Claude Code · Storm settings
+
+**Translation moved (owner, 31 December 2026).** Japanese and Chinese wait until 6D and 6E have finished changing the English text. They are now 6B-3, just before 6F.
+
+**Status.** [Mockup and trial](6b2-storm-settings.md) wait for the owner. Nothing is built in the game yet.
 
 - Typhoon paths, westward push, frequency, storm strength and wind strength, with a year of tracks on the world map. Changes affect future storms only.
 - One plain line when the checker has adjusted a planet. Done in 6C-5 as the top of the Your planet page, English only.
-- Japanese and Simplified Chinese. 184 of 533 text keys are missing in each today, and later stages will add more. "Cloudy" is written directly in [the code](../../src/Patches/AtmospherePatches.cs), so it needs a key first. The old tornado tooltips still say squall lines. Use the game's own terms. The owner reviews the Chinese.
 
-**Checks.** Compare keys across languages, XML syntax, and one windowed look at the Weather tab, HUD and settings in each language.
+**6B-3 · Translation.** Japanese and Simplified Chinese. 184 of 533 text keys are missing in each today, and later stages will add more. "Cloudy" is written directly in [the code](../../src/Patches/AtmospherePatches.cs), so it needs a key first. The old tornado tooltips still say squall lines. Use the game's own terms. The owner reviews the Chinese.
+
+**Checks for 6B-3.** Compare keys across languages, XML syntax, and one windowed look at the Weather tab, HUD and settings in each language.
 
 ## 6D · Codex · Performance and compatibility
 
