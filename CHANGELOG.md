@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 30 December 2026 · [6C-4](docs/atmosphere/6c4b-births.md#applied--30-december-2026) applies owner-approved Option 1 to the new weather (`WindRules.Current`): levelled ocean temperatures now live in `AtmosphereWinds.SeaC` (removing the `−1.23 °C` tropical cooling while leaving base winds untouched), and typhoon births adopt `B5_wake_spin` (`Late = 5` days, wake `48/24/144 h`, `Apart = 10.0°`, `Rise = 1.0`, `Rate = 0.0678125`). The `−0.66 pt` `Alive 120 h` miss (`57.06%` vs `57.72%`) is waived; `WindRules.Frozen` keeps pre-6C-3/pre-6C-4 parity. Verified offline: Release builds (0 warnings/errors), `Climate.Tests` (`13,820 passed, 0 failed`), `Parity` (`default`, `storms`, `wind-preview` passed; `everyday` 0 non-edge misses), and post-apply `audit_6c4` (`6c1_current` byte-for-byte identical to `B5_wake_spin`, `winds.SeaC == storm.SeaC`, 24/18-city rain & monsoon hold). Not yet run in the game.
+
 - 30 December 2026 · [6C-3](docs/atmosphere/6c3-recalibration.md) gives the new weather winds that change from day to day. Weak pressure patterns now drift everywhere, highs and lows are twice as common and slower, and rugged ground shelters more. The average over ten cities matches ERA5, with a typical error of 0.53 m/s at each. Calm share, strong-hour share and direction still miss their limits. Release build, planet clouds, repeatability and offline comparison passed. The owner accepted these winds with those misses. Not yet run in the game.
 
 - 30 December 2026 · [6C-2 layer check](docs/atmosphere/6c2-layers.md) compared surface, 850 hPa and 250 hPa winds with one year of six-hourly ERA5 at 11 cities and 600 points. Offline only. No gameplay changes.

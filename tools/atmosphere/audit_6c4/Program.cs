@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using PlanetsmithLocalWeather;
 
-const string OutDir = ".local/atmosphere/6c4";
+string OutDir = args.Length > 0 ? args[0] : ".local/atmosphere/6c4";
 const int Seed = -1401110502;
 const int YearHours = AtmosphereSystems.YearHours;
 const long HourTicks = AtmosphereStorm.Hour;
@@ -146,14 +146,14 @@ var arms = new (string Name, AtmosphereWinds Winds, AtmosphereTiles Tiles, WindR
     ("6c1_current", winds6c1, tiles6c1, WindRules.Current),
 };
 
-AtmosphereStorms? storms6c1Frozen = null;
+AtmosphereStorms? storms6c1Current = null;
 var armStorms = new Dictionary<string, AtmosphereStorm[]>();
 foreach (var (name, w, t, r) in arms)
 {
     var storms = new AtmosphereStorms(w, t, Seed, r);
     var all = storms.Through(59);
     armStorms[name] = all;
-    if (name == "6c1_frozen") storms6c1Frozen = storms;
+    if (name == "6c1_current") storms6c1Current = storms;
 
     foreach (var (tag, y0, y1) in new[] { ("y40_59", 40, 60), ("y0_19", 0, 20) })
     {
@@ -296,7 +296,7 @@ foreach (var (name, w, t, r) in arms)
 
 // --- B. Sea, trades, and birthplace environment dump on 6C-1 Earth ---
 {
-    var sea = storms6c1Frozen!.Sea;
+    var sea = storms6c1Current!.Sea;
     using (var ef = new BinaryWriter(File.Create(Path.Combine(OutDir, "env_6c1.bin"))))
     {
         void WriteArr(double[] a) => ef.Write(MemoryMarshal.AsBytes(a.AsSpan()));
@@ -324,7 +324,7 @@ foreach (var (name, w, t, r) in arms)
         for (int n = 0; n < 4; n++) WriteArr(sea.Gather[n]);
     }
 
-    var births = storms6c1Frozen.Births;
+    var births = storms6c1Current.Births;
     using (var bf = new StreamWriter(Path.Combine(OutDir, "births_6c1.csv")))
     {
         bf.WriteLine("patch,region,lon,lat,tiles,openness,day,chance,sea_c,shear_ms,spin_gather,damp");
@@ -427,7 +427,8 @@ using (var tf = new StreamWriter(Path.Combine(OutDir, "turbines.csv")))
     tf.WriteLine("set,rule,site,mean_ms,best_from,vanilla_bal_eff,balanced_bal_w,balanced_weak_pct,realistic_bal_w,realistic_weak_pct,balanced_poor,realistic_poor");
     foreach (var (ruleName, rules) in new[] { ("frozen", WindRules.Frozen), ("current", WindRules.Current) })
     {
-        var sys6c1 = new AtmosphereSystems(winds6c1, 0, rules);
+        var winds6c1Rule = rules.LevelSea ? winds6c1 : new AtmosphereWinds(AtmosphereGrid.Build(tiles6c1), false);
+        var sys6c1 = new AtmosphereSystems(winds6c1Rule, 0, rules);
         foreach (var c in cities18)
         {
             var local = new AtmosphereLocalWind(c.Place, c.Hill, c.Near, rules);
@@ -436,7 +437,7 @@ using (var tf = new StreamWriter(Path.Combine(OutDir, "turbines.csv")))
             var rb = TurbineEstimate.Calculate(sys6c1, c.Place, local, TurbineMode.Realistic, TurbineMode.Balanced)!;
             tf.WriteLine($"6c1,{ruleName},{c.Name},{F(bb.MeanMs, "F2")},{bb.From},{F(vb.Best, "F1")},{F(bb.Best, "F1")},{F(100 * bb.WeakShare, "F1")},{F(rb.Best, "F1")},{F(100 * rb.WeakShare, "F1")},{bb.Poor},{rb.Poor}");
         }
-        var sys4b = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(tiles4b!)), 0, rules);
+        var sys4b = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(tiles4b!), rules.LevelSea), 0, rules);
         foreach (var s in localSites4b)
         {
             var local = ruleName == "frozen" ? s.LocalF : s.LocalC;

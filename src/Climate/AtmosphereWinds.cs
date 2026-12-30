@@ -47,6 +47,8 @@ internal sealed class AtmosphereWinds
     internal WindDate[] Dates { get; }
     /// <summary>Water temperature in °C on each of <see cref="Days"/>. Only meaningful over water.</summary>
     internal double[][] SeaC { get; }
+    /// <summary>Whether <see cref="SeaC"/> already had the belt-mean current shift removed.</summary>
+    internal bool SeaLevelled { get; }
     /// <summary>The part of <see cref="SeaC"/> that currents and drawn-up cold water add.</summary>
     internal double[][] SeaChangeC { get; }
     /// <summary>How strongly the ground and air slow the wind, the same on every date.</summary>
@@ -54,9 +56,10 @@ internal sealed class AtmosphereWinds
     internal double[] LowerDrag => lowerDrag;
     internal double[] UpperDrag => upperDrag;
 
-    internal AtmosphereWinds(AtmosphereGrid grid)
+    internal AtmosphereWinds(AtmosphereGrid grid, bool levelSea = true)
     {
         this.grid = grid;
+        SeaLevelled = levelSea;
         northOcean = StormBeltOcean(1);
         southOcean = StormBeltOcean(-1);
 
@@ -92,7 +95,11 @@ internal sealed class AtmosphereWinds
             AtmosphereGrid sea = Warmed(change[Array.IndexOf(Days, day)]);
             return Upper(Corrected(Broad(sea, Pressure(sea, day, adjusted), adjusted), adjusted, exposure));
         });
-        SeaC = Days.Select((_, n) => Sea(Dates[n], change[n])).ToArray();
+        SeaC = Days.Select((_, n) =>
+        {
+            double[] raw = Sea(Dates[n], change[n]);
+            return levelSea ? Level(raw, change[n]) : raw;
+        }).ToArray();
     }
 
     private static WindDate[] Each(Func<int, WindDate> date)
@@ -543,6 +550,26 @@ internal sealed class AtmosphereWinds
             double average = sum / Math.Max(all, 1e-8);
             return average + Math.Clamp(field[k] - average, -2, 2);
         });
+    }
+
+    /// <summary>Currents move heat along a latitude. This takes out the part that cools or warms the whole belt.</summary>
+    internal double[] Level(double[] temperature, double[] change)
+    {
+        double[] belt = Row(i =>
+        {
+            double sum = 0, water = 0;
+            for (int k = i * Columns; k < (i + 1) * Columns; k++)
+                (sum, water) = (sum + change[k] * grid.Ocean[k], water + grid.Ocean[k]);
+            return sum / Math.Max(water, 1e-9);
+        });
+        double[] smooth = Row(i =>
+        {
+            double sum = 0;
+            for (int n = -2; n <= 2; n++)
+                sum += belt[Math.Clamp(i + n, 0, Rows - 1)] / 5;
+            return sum;
+        });
+        return Field((i, k) => temperature[k] - smooth[i]);
     }
 
     // ---- Corrections near the equator, on high ground and inland

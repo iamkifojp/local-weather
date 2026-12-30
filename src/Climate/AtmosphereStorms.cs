@@ -100,8 +100,8 @@ internal sealed class AtmosphereStorm
 internal sealed class AtmosphereStorms
 {
     internal const int Day = 24 * AtmosphereStorm.Hour, YearDays = 60;
-    private const int Hour = AtmosphereStorm.Hour, WarmUp = 40, Oldest = 576, Longest = 336;
-    private const double Apart = 13.5, Meet = 9;
+    private const int Hour = AtmosphereStorm.Hour, WarmUp = 40, Longest = 336;
+    private const double Meet = 9;
 
     // How sea, shear and age set a storm's strength. Fitted on real typhoons, see docs/atmosphere/3e-earth.md.
     private const double Warm = 20.76, Cool = 22.19, ShearWidth = 13.12, Grow = 114.7, Cold = .0019, Tear = .0194, Settle = .0127, Top = 125.8,
@@ -109,7 +109,7 @@ internal sealed class AtmosphereStorms
         PeakMs = 108, Carry = 1.5, Pole = .14;
 
     private static readonly double Memory = Exp(-6d / 12);
-    private static readonly double ApartCos = Cos(Apart * PI / 180), MeetCos = Cos(Meet * PI / 180);
+    private static readonly double MeetCos = Cos(Meet * PI / 180);
 
     private readonly record struct Meeting(long Tick, AtmosphereStorm One, AtmosphereStorm Two);
     private sealed class ByTime : IComparer<Meeting>
@@ -119,10 +119,12 @@ internal sealed class AtmosphereStorms
     }
 
     private readonly object gate = new();
+    private readonly WindRules rules;
     private readonly AtmosphereStormSea sea;
     private readonly AtmosphereStormBirths births;
     private readonly AtmosphereSystems systems;
     private readonly int seed;
+    private readonly double apartCos;
     private readonly List<AtmosphereStorm> all = [], living = [], trails = [];
     private readonly PriorityQueue<Meeting, Meeting> meetings = new(new ByTime());
     private readonly Dictionary<(bool, int, int, long), double> phases = [];
@@ -134,11 +136,13 @@ internal sealed class AtmosphereStorms
 
     internal AtmosphereStorms(AtmosphereWinds winds, AtmosphereTiles tiles, int seed, WindRules? rules = null)
     {
+        this.rules = rules ?? WindRules.Current;
         this.seed = seed;
+        apartCos = Cos(this.rules.StormApartDeg * PI / 180);
         sea = new(winds);
-        births = new(tiles, winds.Grid, sea);
+        births = new(tiles, winds.Grid, sea, this.rules.StormLate, this.rules.StormRise);
         // Its own copy, so that dropping past years never touches the weather a colony is using.
-        systems = new(winds, seed, rules);
+        systems = new(winds, seed, this.rules);
     }
 
     /// <summary>
@@ -207,13 +211,13 @@ internal sealed class AtmosphereStorms
         string name = id.ToString(CultureInfo.InvariantCulture);
         double Draw(string tag) => AtmosphereRandom.Share(string.Create(CultureInfo.InvariantCulture, $"{seed}:{tick}:{region}:{name}:{tag}"));
         double chance = Draw("opp");
-        if (chance >= Min(.95, AtmosphereStormBirths.Rate * births.Plain[r * YearDays + date]))
+        if (chance >= Min(.95, rules.StormRate * births.Plain[r * YearDays + date]))
             return;
         SettleTo(tick);
         living.RemoveAll(s => s.Death != null || s.End <= tick);
         trails.RemoveAll(s =>
         {
-            if (s.Trail.Length > 0 && s.Trail[^1].Tick >= tick - Oldest * (long)Hour)
+            if (s.Trail.Length > 0 && s.Trail[^1].Tick >= tick - rules.StormOldestH * (long)Hour)
                 return false;
             s.Trail = [];      // too old to be felt by any later storm
             return true;
@@ -226,7 +230,7 @@ internal sealed class AtmosphereStorms
             var (dt, dq) = Trailed(Direction.At(births.Longitude(centre), births.Latitude(centre)), tick);
             sum += cooled[p - first] = births.Chance(p, date, dt, dq);
         }
-        if (chance >= Min(.95, AtmosphereStormBirths.Rate * sum))
+        if (chance >= Min(.95, rules.StormRate * sum))
             return;
         double target = Draw("loc") * sum, passed = 0;
         int pick = first;
@@ -238,7 +242,7 @@ internal sealed class AtmosphereStorms
         double lon = births.Longitude(tile), lat = births.Latitude(tile);
         Direction at = Direction.At(lon, lat);
         foreach (AtmosphereStorm s in living)
-            if (s.CentreAt(tick).Dot(at) > ApartCos)
+            if (s.CentreAt(tick).Dot(at) > apartCos)
                 return;
 
         var storm = new AtmosphereStorm { Id = id, Name = name, Path = Travel(name, lon, lat, tick) };
@@ -315,13 +319,13 @@ internal sealed class AtmosphereStorms
                 double age = (tick - t.Tick) / (double)Hour;
                 if (!(age > 0))
                     break;
-                if (age > Oldest || (place - t.At).Length * 180 / PI > 2.5 * t.AirWidth)
+                if (age > rules.StormOldestH || (place - t.At).Length * 180 / PI > 2.5 * t.AirWidth)
                     continue;
                 double d = AtmosphereStorm.Distance(place, t.At);
                 if (d <= 2.5 * t.SeaWidth)
-                    mostCooled = Max(mostCooled, t.Cooled * Exp(-.5 * (d / t.SeaWidth) * (d / t.SeaWidth) - age / 192));
+                    mostCooled = Max(mostCooled, t.Cooled * Exp(-.5 * (d / t.SeaWidth) * (d / t.SeaWidth) - age / rules.StormSeaDecayH));
                 if (d <= 2.5 * t.AirWidth)
-                    mostDried = Max(mostDried, t.Dried * Exp(-.5 * (d / t.AirWidth) * (d / t.AirWidth) - age / 60));
+                    mostDried = Max(mostDried, t.Dried * Exp(-.5 * (d / t.AirWidth) * (d / t.AirWidth) - age / rules.StormAirDecayH));
             }
             (cooled, dried) = (cooled + mostCooled, dried + mostDried);
         }

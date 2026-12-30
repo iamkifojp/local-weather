@@ -141,3 +141,28 @@ DOTNET_CLI_HOME=/tmp/dotnet-cli /opt/homebrew/opt/dotnet@10/bin/dotnet build too
 /opt/homebrew/opt/dotnet@10/bin/dotnet tools/atmosphere/trial_6c4b/bin/Release/net10.0/Trial.dll
 .local/atmosphere/1c/venv/bin/python -B -m tools.atmosphere.score_6c4b > .local/atmosphere/6c4b/scores.txt
 ```
+
+## Applied · 30 December 2026
+
+The owner approved **Option 1**: waive the `−0.66 pt` `Alive 120 h` miss (`57.06%` vs `57.72%` floor) and apply both **`B5_wake_spin`** and **Option B** (level `AtmosphereWinds.SeaC`) into `src/Climate/`. Option D (wide-ocean trades) remains skipped.
+
+### Code changes (`src/Climate/`)
+
+- `AtmosphereBackground.cs`: extended `WindRules` with defaulted 6C-4 fields (`LevelSea`, `StormLate`, `StormSeaDecayH`, `StormAirDecayH`, `StormOldestH`, `StormApartDeg`, `StormRise`, `StormRate`). `WindRules.Frozen` keeps pre-6C-3/pre-6C-4 defaults (`false, 2, 192, 60, 576, 13.5, 0.7, AtmosphereStormBirths.Rate`). `WindRules.Current` sets `LevelSea: true, StormLate: 5, StormSeaDecayH: 48, StormAirDecayH: 24, StormOldestH: 144, StormApartDeg: 10.0, StormRise: 1.0, StormRate: 0.0678125`.
+- `AtmosphereWinds.cs`: moved `Level(double[] temperature, double[] change)` here from `AtmosphereStormSea`, added `internal bool SeaLevelled { get; }`, and added `bool levelSea = true` to `AtmosphereWinds(AtmosphereGrid, bool)` applied to `SeaC` only (`Warmed` and base winds untouched).
+- `AtmosphereStormSea.cs`: `AtmosphereStormSea` reads `winds.SeaC[n]` directly when `winds.SeaLevelled` is true (calls `winds.Level` otherwise). `AtmosphereStormBirths` takes `int late = Late, double rise = .7` and keeps `internal const double Rate` as the frozen 3C-6 rate.
+- `AtmosphereStorms.cs`: uses `rules.StormRate`, `rules.StormOldestH`, `rules.StormSeaDecayH`, `rules.StormAirDecayH`, `rules.StormApartDeg`, `rules.StormLate`, and `rules.StormRise` (`rules ?? WindRules.Current`).
+- `AtmosphereWorld.cs`: passes `(rules ?? WindRules.Current).LevelSea` to `AtmosphereWinds`.
+- Offline tools updated: `tools/atmosphere/parity_4a/Program.cs` passes `WindRules.Frozen.LevelSea` to keep 4A Python parity exact (leaving `Plain` and `cold` on default `true`); `tools/atmosphere/audit_6c4/Program.cs` and `tools/atmosphere/report_6c4.py` accept an optional output directory and use the active `Apart` spacing (`10.0°` for `Current`, `13.5°` for `Frozen`).
+- Note: `tools/atmosphere/trial_6c4b/` is historical evidence from `0d69489` (before Option B moved `Level` into `AtmosphereWinds`) and was left untouched.
+
+### Post-apply offline verification (no game launch, no full suite)
+
+- **Release builds (0 warnings / 0 errors):** `LocalWeather`, `LocalWeather.Steps`, `LocalWeather.Climate.Tests`, `Parity`, `Audit`, `Study`.
+- **`LocalWeather.Climate.Tests.dll`:** `13,820 passed, 0 failed`.
+- **`Parity.dll`:** default (`all matched`, including `all land`/`all sea` with `levelSea: true`), `storms` (`all matched`), `wind-preview` (`wind preview checks passed`), `everyday` (`0` non-edge misses; only the known pre-existing `year 0/2 alone C` window-edge checks).
+- **Post-apply audit (`.local/atmosphere/6c4/post/report.txt`):**
+  - `cmp .local/atmosphere/6c4/post/storms-6c1_current-y40_59.csv .local/atmosphere/6c4b/storms-B5_wake_spin-y40_59.csv`: **byte-for-byte identical** (`1,381` storms, `69.05`/yr, `8–10° = 12.82%`, `N Aug–Oct = 54.68%`, `S Jan–Mar = 67.93%`, `NW Pacific = 16.4%`, `N Indian = 11.1%`, `EastKyushu = 8.6%`, `0` crossings, `0` spacing violations `< 10.0°`, all 9 C3 benchmarks in range).
+  - Sea levelling: `winds.SeaC == storm.SeaC` (`dT = +0.00 °C`, `dSupply = +0.000` in all bands; `0–20° = 27.09 °C` vs `27.25 °C` ERA5).
+  - Rain & monsoon: all 24 4A Earth cities (`20 y`, `mean_ratio=[0.81, 1.01]`, `max_yr/ceil=0.780`, `max_hr/cap=0.920`, `monsoon_min_warm=0.784`, `wd_over=none`) and 18 6C-1 cities (`10 y`, `mean_ratio=[0.95, 1.05]`, `max_yr/ceil=0.684`, `max_hr/cap=0.613`, `monsoon_min_warm=0.711`, `wd_over=none`) hold.
+  - Downstream shifts recorded for 6C-6 (report only): `terrain320` thunder runs `2.015 → 1.924`/yr, squall runs `0.075 → 0.118`/yr (`ge5% 3.8 → 5.9%`); snowy cities see higher wind in snow (`Tromsø whiteout 0.5 → 5.2`/yr, `Halifax 5.4 → 13.0`/yr, `Sapporo 4.5 → 7.9`/yr); windier sites see higher Balanced/Realistic turbine output (e.g. `Hamburg ms 2.36 → 4.39`, `colony_34166 1.68 → 1.33`).

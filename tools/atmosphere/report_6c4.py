@@ -2,6 +2,7 @@
 """Analyze 6C-4 baseline rescore and diagnostic outputs from .local/atmosphere/6c4/."""
 import csv
 import struct
+import sys
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -67,7 +68,7 @@ def load_3c6_observed():
                 return res
     raise RuntimeError("observed row missing in docs/atmosphere/3c6/results.csv")
 
-OUT = Path(".local/atmosphere/6c4")
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".local/atmosphere/6c4")
 HOUR_TICKS = 2500
 DAY_TICKS = 24 * HOUR_TICKS
 YEAR_DAYS = 60
@@ -136,7 +137,7 @@ def spacing_violations(storms, apart=13.5):
     return bad
 
 
-def storm_metrics(storms, years, observed=False):
+def storm_metrics(storms, years, observed=False, apart=13.5):
     paths = list(storms.values())
     if not paths:
         return {}
@@ -176,7 +177,7 @@ def storm_metrics(storms, years, observed=False):
         landfall = 100 * np.mean([any(q["land"] >= 0.5 for q in p) for p in paths])
         when = [((p[0]["tick"] / DAY_TICKS / YEAR_DAYS - 0.8) % 1, p[0]["lat"]) for p in paths]
         crossings = sum(any(q["lat"] * p[0]["lat"] < 0 for q in p) for p in paths)
-        viol = spacing_violations(storms)
+        viol = spacing_violations(storms, apart=apart)
 
     lats = np.array([abs(p[0]["lat"]) for p in paths])
     m = months(when)
@@ -248,7 +249,7 @@ def section_typhoons():
     print("=== 1. TYPHOON 3C-6 RESCORE (years 40-59, seed -1401110502) ===")
     obs = load_3c6_observed()
     loaded = {arm: load_storms(OUT / f"storms-{arm}-y40_59.csv") for arm in ARMS}
-    res = {arm: storm_metrics(loaded[arm], 20) for arm in ARMS}
+    res = {arm: storm_metrics(loaded[arm], 20, apart=10.0 if arm.endswith("_current") else 13.5) for arm in ARMS}
 
     keys = [
         ("births_yr", "Births/yr"),
@@ -266,7 +267,7 @@ def section_typhoons():
         ("past55", "Past 55 deg %"),
         ("past60", "Past 60 deg %"),
         ("crossings", "Equator crossings"),
-        ("spacing_viol", "Spacing viol (<13.5)"),
+        ("spacing_viol", "Spacing viol (<Apart)"),
         ("n_jan_mar", "N Jan-Mar (quiet) %"),
         ("n_aug_oct", "N Aug-Oct (busy) %"),
         ("n_jul_sep", "N Jul-Sep %"),

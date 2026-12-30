@@ -23,8 +23,9 @@ internal readonly record struct StormFlow(double East, double North, double High
 }
 
 /// <summary>
-/// Sea and wind as typhoons feel them. Three corrections, fitted on Earth, apply to typhoons only and leave everyday
-/// weather alone. Repeats tools/atmosphere/climate_3e.py and structure_3b.py.
+/// Sea and wind as typhoons feel them. Sea levelling runs in <see cref="AtmosphereWinds"/> for <see cref="WindRules.Current"/>
+/// and here only when <see cref="AtmosphereWinds.SeaLevelled"/> is false. The wind corrections apply to typhoons only.
+/// Repeats tools/atmosphere/climate_3e.py and structure_3b.py.
 /// </summary>
 internal sealed class AtmosphereStormSea
 {
@@ -52,7 +53,7 @@ internal sealed class AtmosphereStormSea
             WindDate date = winds.Dates[n];
             usual[n] = date.TemperatureC;
             pressure[n] = date.Surface;
-            sea[n] = Level(winds.SeaC[n], winds.SeaChangeC[n]);
+            sea[n] = winds.SeaLevelled ? winds.SeaC[n] : winds.Level(winds.SeaC[n], winds.SeaChangeC[n]);
 
             double[] low = Field((_, k) => date.LowerWind.East[k] * AtmosphereWinds.LowerMs);
             double[] lowNorth = Field((_, k) => date.LowerWind.North[k] * AtmosphereWinds.LowerMs);
@@ -73,26 +74,6 @@ internal sealed class AtmosphereStormSea
             // The model's lower wind blows across the equator too strongly.
             north[n] = Field((i, k) => lowNorth[k] * (.1 + .9 * Math.Clamp(Math.Abs(Latitude[i]) / 12, 0, 1)));
         });
-    }
-
-    /// <summary>Currents move heat along a latitude. This takes out the part that cools or warms the whole belt.</summary>
-    private double[] Level(double[] temperature, double[] change)
-    {
-        double[] belt = Row(i =>
-        {
-            double sum = 0, water = 0;
-            for (int k = i * Columns; k < (i + 1) * Columns; k++)
-                (sum, water) = (sum + change[k] * grid.Ocean[k], water + grid.Ocean[k]);
-            return sum / Math.Max(water, 1e-9);
-        });
-        double[] smooth = Row(i =>
-        {
-            double sum = 0;
-            for (int n = -2; n <= 2; n++)
-                sum += belt[Math.Clamp(i + n, 0, Rows - 1)] / 5;
-            return sum;
-        });
-        return Field((i, k) => temperature[k] - smooth[i]);
     }
 
     internal static int CellAt(double lon, double lat)
@@ -157,7 +138,7 @@ internal sealed record StormPatch(int Region, int Centre, int[] Tiles, double Op
 /// </summary>
 internal sealed class AtmosphereStormBirths
 {
-    /// <summary>Tries in a year for each unit of chance, from Earth's yearly number of storms.</summary>
+    /// <summary>Frozen 3C-6 tries in a year for each unit of chance. Live worlds use <see cref="WindRules.StormRate"/>.</summary>
     internal const double Rate = .08286479405803851;
     private const double SeaRoomDeg = 2.7;
     private const int Farthest = 25, Late = 2;
@@ -169,6 +150,7 @@ internal sealed class AtmosphereStormBirths
     /// <summary>Water, shear, spin and moisture of each patch on each day. Not a number where the sea is too cool.</summary>
     private readonly double[] days;
     private readonly double[] season;
+    private readonly int late;
 
     internal StormPatch[] Patches { get; }
     /// <summary>The region number and its patches, first and one past the last.</summary>
@@ -179,8 +161,9 @@ internal sealed class AtmosphereStormBirths
     internal double Longitude(int tile) => longitude[Array.BinarySearch(known, tile)];
     internal double Latitude(int tile) => latitude[Array.BinarySearch(known, tile)];
 
-    internal AtmosphereStormBirths(AtmosphereTiles tiles, AtmosphereGrid grid, AtmosphereStormSea sea)
+    internal AtmosphereStormBirths(AtmosphereTiles tiles, AtmosphereGrid grid, AtmosphereStormSea sea, int late = Late, double rise = .7)
     {
+        this.late = late;
         Patches = Find(tiles, grid, sea);
         known = [.. Patches.SelectMany(p => p.Tiles.Append(p.Centre)).Distinct().Order()];
         longitude = Array.ConvertAll(known, t => tiles.LongitudeDeg[t]);
@@ -204,7 +187,7 @@ internal sealed class AtmosphereStormBirths
             double full = tiles.LatitudeDeg.Length / 72.0 * (Math.Sin((south + 6) * Math.PI / 180) - Math.Sin(south * Math.PI / 180));
             for (int p = first; p < end; p++)
             {
-                double turning = Math.Pow(Math.Clamp((Math.Abs(Latitude(Patches[p].Centre)) - 8) / 9, .02, 1), .7);
+                double turning = Math.Pow(Math.Clamp((Math.Abs(Latitude(Patches[p].Centre)) - 8) / 9, .02, 1), rise);
                 size[p] = Patches[p].Tiles.Length / open * Math.Pow(open / full, .41) * turning;
             }
         }
@@ -241,7 +224,7 @@ internal sealed class AtmosphereStormBirths
     /// <summary>Births follow the sea and air of two days before.</summary>
     private double Favour(int patch, int day, double cooled, double dried)
     {
-        ReadOnlySpan<double> at = days.AsSpan((patch * 60 + (day - Late + 60) % 60) * 4, 4);
+        ReadOnlySpan<double> at = days.AsSpan((patch * 60 + (day - late + 60) % 60) * 4, 4);
         if (double.IsNaN(at[0]))
             return 0;
         static double Heat(double c) => Math.Clamp((c - 12) / 14, .25, 1);

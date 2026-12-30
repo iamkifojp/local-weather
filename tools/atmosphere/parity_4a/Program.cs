@@ -83,7 +83,7 @@ void Winds(string world)
             Compare($"{world}.grid.{name}", a, b, 1e-6);
         Time($"{world} grid from {lon.Length} tiles", () => AtmosphereGrid.Build(tiles));
     }
-    var winds = new AtmosphereWinds(grid);
+    var winds = new AtmosphereWinds(grid, WindRules.Frozen.LevelSea);
     double[] All(Func<WindDate, double[]> part) => winds.Dates.SelectMany(part).ToArray();
     double[] Four(double[] part) => Enumerable.Repeat(part, 4).SelectMany(p => p).ToArray();
     foreach (var (name, actual, limit) in new[]
@@ -97,10 +97,10 @@ void Winds(string world)
         ("seas", winds.SeaC.SelectMany(s => s).ToArray(), 1e-3),
     })
         Compare($"{world}.{name}", x[$"out.{name}"], actual, limit);
-    var again = new AtmosphereWinds(grid);
+    var again = new AtmosphereWinds(grid, WindRules.Frozen.LevelSea);
     Compare($"{world}.repeat", winds.SeaC[1], again.SeaC[1], 0);
     Compare($"{world}.repeat wind", winds.Dates[2].SurfaceWind.East, again.Dates[2].SurfaceWind.East, 0);
-    Time($"{world} winds", () => new AtmosphereWinds(grid));
+    Time($"{world} winds", () => new AtmosphereWinds(grid, WindRules.Frozen.LevelSea));
 }
 
 // No reference exists for a world without sea or without land. It must still give usable numbers.
@@ -136,7 +136,7 @@ bool Same(SiteWeather a, SiteWeather b) => a.RainMm.SequenceEqual(b.RainMm) && a
 void Everyday(string world)
 {
     const int hours = 4320, year = 1440;
-    var winds = new AtmosphereWinds(Given(Load($"{folder}/{world}.bin")));
+    var winds = new AtmosphereWinds(Given(Load($"{folder}/{world}.bin")), WindRules.Frozen.LevelSea);
     var x = Load($"{folder}/systems-{world}.bin");
     int seed = (int)x["seed"][0];
     var systems = new AtmosphereSystems(winds, seed, WindRules.Frozen);
@@ -201,7 +201,7 @@ void Everyday(string world)
 
     // The same answer in reverse, from two threads, after clearing and after a rebuild.
     SiteWeather[] forward = [.. Enumerable.Range(0, 3).Select(y => AtmosphereWeather.Year(systems, last, y))];
-    var fresh = new AtmosphereSystems(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin"))), seed, WindRules.Frozen);
+    var fresh = new AtmosphereSystems(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin")), WindRules.Frozen.LevelSea), seed, WindRules.Frozen);
     Shares($"{world} reverse, rebuilt", new[] { 2, 1, 0 }.Count(y => Same(forward[y], AtmosphereWeather.Year(fresh, last, y))), 3, 1);
     for (int y = -1; y < 4; y++)
         systems.Forget(y);
@@ -228,7 +228,7 @@ void Corrected(WeatherCorrections[] arms)
     var worlds = new Dictionary<string, AtmosphereSystems>();
     foreach (string world in new[] { "earth", "11-dev", "11-dev-earth30", "11-dev-earth40" })
     {
-        worlds[world] = new(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin"))), (int)Load($"{folder}/systems-{world}.bin")["seed"][0], WindRules.Frozen);
+        worlds[world] = new(new AtmosphereWinds(Given(Load($"{folder}/{world}.bin")), WindRules.Frozen.LevelSea), (int)Load($"{folder}/systems-{world}.bin")["seed"][0], WindRules.Frozen);
         foreach (string path in Directory.GetFiles(folder, $"site-{world}-*.bin").Order(StringComparer.Ordinal))
         {
             string name = Path.GetFileNameWithoutExtension(path)[(6 + world.Length)..];
@@ -379,7 +379,7 @@ void Typhoons()
     foreach (var (name, a, b) in new[] { ("land", x["grid.land_frac"], grid.Land), ("ocean", x["grid.ocean_frac"], grid.Ocean),
         ("water winter", x["grid.t_sl_water_winter"], grid.WaterWinterC), ("land summer", x["grid.t_sl_land_summer"], grid.LandSummerC) })
         Compare($"storm grid.{name}", a, b, 1e-6);
-    var winds = new AtmosphereWinds(grid);
+    var winds = new AtmosphereWinds(grid, WindRules.Frozen.LevelSea);
     int seed = (int)x["seed"][0];
     var storms = new AtmosphereStorms(winds, tiles, seed, WindRules.Frozen);
     AtmosphereStormSea sea = storms.Sea;
@@ -464,7 +464,7 @@ void Generated(string world)
 {
     var x = Load($"{folder}/{world}.bin");
     AtmosphereTiles tiles = Tiles(x);
-    var storms = new AtmosphereStorms(new AtmosphereWinds(AtmosphereGrid.Build(tiles)), tiles, (int)Load($"{folder}/systems-{world}.bin")["seed"][0], WindRules.Frozen);
+    var storms = new AtmosphereStorms(new AtmosphereWinds(AtmosphereGrid.Build(tiles), WindRules.Frozen.LevelSea), tiles, (int)Load($"{folder}/systems-{world}.bin")["seed"][0], WindRules.Frozen);
     AtmosphereStorm[] found = storms.Through(19);
     bool ok = found.SelectMany(s => s.Path).All(f => double.IsFinite(f.Longitude + f.Latitude + f.WindMs + f.SizeDeg + f.Damp + f.East + f.North));
     failed |= !ok;
@@ -574,7 +574,7 @@ void Memory(string world)
         Console.WriteLine($"{world} {what,-34} {now - last,6:f1} MiB, {now - from:f1} in all");
         last = now;
     }
-    var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles)); Kept("winds");
+    var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles), WindRules.Frozen.LevelSea); Kept("winds");
     var storms = new AtmosphereStorms(winds, tiles, seed, WindRules.Frozen); Kept("storm set up");
     storms.Through(19); Kept("20 years of storms");
     var systems = new AtmosphereSystems(winds, seed, WindRules.Frozen);
@@ -766,7 +766,7 @@ if (args.Contains("lookup"))
 if (args is ["wind-preview", var archive])
 {
     var x = Load($"{archive}/world.bin");
-    var systems = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(Tiles(x))), (int)x["seed"][0], WindRules.Frozen);
+    var systems = new AtmosphereSystems(new AtmosphereWinds(AtmosphereGrid.Build(Tiles(x)), WindRules.Frozen.LevelSea), (int)x["seed"][0], WindRules.Frozen);
     var paths = Directory.GetFiles(archive, "colony-*.tsv");
     if (paths.Length == 0) throw new InvalidDataException("Missing colony traces.");
     foreach (string path in paths)

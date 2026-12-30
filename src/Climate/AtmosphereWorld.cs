@@ -25,7 +25,7 @@ internal sealed class AtmosphereWorld
     internal AtmosphereWorld(AtmosphereTiles tiles, int seed, WindRules? rules = null)
     {
         Seed = seed;
-        var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles));
+        var winds = new AtmosphereWinds(AtmosphereGrid.Build(tiles), (rules ?? WindRules.Current).LevelSea);
         systems = new(winds, seed, rules);
         storms = new(winds, tiles, seed, rules);
         storms.Through(AtmosphereStormSite.ExpectedYears - 1);
