@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 30 December 2026 · [6B-1](docs/atmosphere/6-release-plan.md#6b-1-results) sorts the settings into five groups. Buttons at the top show the options of 1.1 or 1.2, and 1.1 shows what 1.2 adds, grayed out. A new slider thins or hides the clouds on the world map. API only moved to Advanced. Existing players get one letter about 1.2. Release build clean, windowed `settings-6b1.feature` passed 1/1.
+- 30 December 2026 · [6B-1](docs/atmosphere/6-release-plan.md#6b-1-results) sorts the settings into five groups. Buttons at the top show the options of 1.1 or 1.2, and 1.1 shows what 1.2 adds, grayed out. A new slider thins or hides the clouds on the world map. API only moved to Advanced, and `Reset display` / `Reset storms` now stay disabled while it is on. Existing players get one letter about 1.2. Release builds and XML clean, windowed `settings-6b1.feature` passed 1/1.
 
 - 30 December 2026 · [6A](docs/atmosphere/6-release-plan.md#6a-results) keeps existing games on 1.1 until you confirm a switch. Saves remember their model and recent typhoon rain, including rain bans. A message explains fallback. API v1 exposes `NewWeather` and neutral 1.1 factors while 1.2 runs. Release builds, XML, offline flood record, independent API consumer, migration and removal checks passed.
 

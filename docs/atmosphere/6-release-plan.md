@@ -33,7 +33,7 @@ Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against th
 | Stage | Turn | Work | Done when |
 |---|---|---|---|
 | 6A complete | Codex | Saves, flood history, fallback, API | A 1.1 colony updates unchanged, and every save keeps its own weather |
-| 6B-1 complete, look awaiting owner | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
+| 6B-1 complete | Claude Code | Settings layout and upgrade notice, in English | A player finds an option without hunting and knows which weather a save uses |
 | 6C-1 | Antigravity | Earth with ERA5 climate, and the city records | The same input feeds the wind model and its checks |
 | 6C-2 | Codex | Find why winds are weak, and size up cold cyclones | **Stop.** The owner chooses what to change |
 | 6C-3 | Claude Code | Recalibrate the wind, with cold cyclones if chosen | **Stop.** The owner accepts the new freeze |
@@ -129,6 +129,8 @@ Also: API only moved from the presets to Advanced, and grays out the other optio
 **Full planet advice.** At the owner's request, the tooltips for choosing 1.2 for new games, in play and in the main menu, now say that the wind model needs 100% of the planet. On smaller planets the missing part copies the nearest known tiles.
 
 Japanese and Chinese show English for the new text until 6B-2.
+
+**Review fix (30 December 2026, Antigravity).** `ResetDisplay()` now returns early under `API only` so it cannot silently exit `API only` by re-enabling the preview and calling `MarkCustom()`, and both `Reset storms` and `Reset display` gray out under `API only` (while `Reset all to Balanced` remains active). Owner accepted 6B-1 and cleared 6C-1. Release builds (`LocalWeather`, `LocalWeather.Steps`) and XML syntax checks passed; no game launch rerun.
 
 ## 6C · Wind model and calibration
 

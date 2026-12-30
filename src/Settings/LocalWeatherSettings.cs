@@ -253,6 +253,8 @@ internal sealed class LocalWeatherSettings : ModSettings
 
     internal void ResetDisplay()
     {
+        if (IsApiOnly)
+            return;
         if (!ShowWeatherPreview)
         {
             ShowWeatherPreview = true;

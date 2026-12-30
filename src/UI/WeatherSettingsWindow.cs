@@ -143,7 +143,7 @@ internal sealed class WeatherSettingsWindow
                 else Gray(row, text);
             }
             listing.Gap(18f);
-            if (ResetButton("LocalWeather_ResetAll"))
+            if (ResetButton("LocalWeather_ResetAll", always: true))
                 settings.ResetAll();
         }
 
@@ -388,7 +388,16 @@ internal sealed class WeatherSettingsWindow
             return Widgets.HorizontalSlider(row.RightPart(.46f), value, min, max, middleAlignment: true, roundTo: .05f);
         }
 
-        bool ResetButton(string key) => Widgets.ButtonText(listing.GetRect(30f).LeftPart(.6f), key.Translate());
+        bool ResetButton(string key, bool always = false)
+        {
+            Rect row = listing.GetRect(30f).LeftPart(.6f);
+            if (!always && apiOnly)
+            {
+                Gray(row, key.Translate());
+                return false;
+            }
+            return Widgets.ButtonText(row, key.Translate());
+        }
 
         bool Section(string key, string resetKey, bool first = false)
         {
