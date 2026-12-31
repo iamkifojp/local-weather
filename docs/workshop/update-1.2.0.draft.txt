@@ -1,9 +1,13 @@
-Local Weather 1.2.0 — Weather that moves
+Local Weather 1.2.0 — Wind, fronts and storms that move
 
-Highs, lows, fronts and typhoons now cross the whole planet, and each colony gets what passes over it. The world map shows their clouds. A small sky panel shows the clouds and wind over your colony.
+The whole planet now has moving weather. Highs, lows, fronts and typhoons cross it, and each colony gets what passes over it.
 
-Added winter storms, wind damage from strong storms, and settings for how many typhoons form and how strong they get. The landing screen now warns you about winter storms as well as typhoons.
+- Wind has a direction and a speed. Turbines lose power when they face across it.
+- Winter storms bring heavy snow or blizzards.
+- Typhoons have their own size, strength and path. Strong storms damage exposed buildings, crops and trees.
+- The Sky Panel, cloud shadows, and clouds on the world map.
+- Settings for how many typhoons form, how strong they get, wind damage and turbines.
 
-Colonies you already have keep their 1.1 weather until you switch them in the settings. 1.2 weather has no coastal fog, and its site searches can't look for blizzards, heavy snow or fog.
+Existing saves keep 1.1 weather until you switch them in the settings. 1.2 has no coastal fog, and site searches can't look for blizzards, heavy snow or fog.
 
 For the best results, generate 100% of the planet.

@@ -1,69 +1,71 @@
 # 6E · Workshop page and media
 
-**31 December 2026 · Claude Code · Draft, awaiting owner approval.** Nothing captured yet. The live page is unchanged.
+**31 December 2026 · Claude Code · Second draft, awaiting owner approval.** The live page is unchanged and nothing has been filmed in the game. The first draft is in commit `c7a07ee`.
 
-- [Draft page](../workshop/description-1.2.draft.en.txt), based on the [live page](../workshop/description.en.txt)
+- [Draft page](../workshop/description-1.2.draft.en.txt)
 - [Draft update note](../workshop/update-1.2.0.draft.txt)
 
-## Changes to the page
+## Owner direction, 31 December 2026
 
-| | What |
-|---|---|
-| **Kept** | Opening, the chart guide, pinning, mountains, monsoons, plains, credits, other mods, AI note |
-| **Moved up** | Storms due after landing, now the first thing under "Before you land" |
-| **Added** | Moving weather, clouds and shadows, the sky panel, winter storms, wind damage and shelter, the typhoon eye, unusual planets, typhoon settings, 1.1 and 1.2 in saves, Real Earth |
-| **Corrected** | "Several" tornadoes in a typhoon is now one or two. Darker storm sections of the bars are gone from the 1.2 chart |
-| **Cut** | Coastal fog, Odyssey blizzards and torrential rain, the four presets, regional storms, the monsoon share of rainfall, the Earth-like planet link |
+Lead with what is new: the wind and cloud simulation, fronts, typhoons that act on their own, wind damage and winter storms. Highlight the Sky Panel and cloud shadows. **Most important: wind direction and speed matter for turbines, and a location can now shape a whole game.** Point players who want a challenge to Realistic settings in difficult places. No story. Henry may appear here and there.
 
-The cuts follow the code. [StormLooks](../../src/Climate/StormLooks.cs) never chooses fog, the game's blizzard or torrential rain. [ResolveStage](../../src/Climate/WeatherTransitions.cs) gives plain rain, gentle snow or hard snow, and dry hours are clear. A 1.2 blizzard is hard snow with strong wind and works without Odyssey. The [settings window](../../src/UI/WeatherSettingsWindow.cs) shows presets only for 1.1.
+The page is new apart from the subscribe section, credits and other mods. The old opening, chart guide, monsoon, plains and "How it works" are gone. GIFs 1 to 6 all go.
 
-## The version note
+## Decisions for the owner
 
-The draft assumes new games start with 1.2. The mod still starts them with 1.1 and calls 1.2 "in testing". The owner decides at release. **The page is only true if 1.2 becomes the default.** Otherwise a new subscriber gets 1.1, with fog, presets and regional storms that the page no longer describes. In that case use this note and add back a short 1.1 section, trimming elsewhere, because the page is already close to Steam's 8,000 characters:
+1. **Turbine wind speed starts on Vanilla.** Out of the box, only a turbine's direction matters. Its strength still follows RimWorld's own wind. [Decided in 4F](4f-gameplay.md) while speeds were provisional, and [6C-6](6c6-final-values.md#1-turbines) has since kept both curves. **Recommended: start on Balanced in 1.2.** The average site makes about 1,280 W, and mountain sites about 590 W, before direction. The page now says to choose Balanced or Realistic, and would need one line changed.
+2. **1.2 for new games.** The page assumes this. The code still starts new games with 1.1 and says "in testing". Otherwise use: "[b]1.2 is still in testing.[/b] New games start with 1.1 weather, so choose 1.2 in Mod options, Local Weather, before you begin. This page describes 1.2."
+3. **Our clouds behind a ship in orbit.** They show on the world map from orbit, but the picture behind the ship's own map still has RimWorld's generic clouds. [WorldCloudLayer](../../src/Game/WorldCloudLayer.cs) draws only while the world map is open. Shot G in one view needs a small code change and one windowed check. Without it, G cuts from the ship to the world map.
 
-> [b]New in 1.2, still in testing:[/b] weather that moves across the whole planet. This page describes it. New games start with 1.1 weather, so before you begin, open Mod options, then Local Weather, and choose 1.2.
+## Realistic is hard
 
-## GIFs on the page
+On `11-dev`, 94% of 600 sites were rated poor for Realistic turbines, averaging 136 W, and all mountain sites were poor ([6C-6](6c6-final-values.md#1-turbines)). The page says so in plain words, so nobody takes a dead turbine for a bug.
 
-Files are in `.local/showcase/gifs/`, matched to the live links by SHA-1.
+## Media
 
-| Live GIF | Shows | For 1.2 |
-|---|---|---|
-| 1 | Typhoon over the rice harvest | Keep. Filmed in 1.1 |
-| 2 | Monsoon, wet and dry | Keep if its chart still matches the site in 1.2. Check first |
-| 3 | Tornado at Flatiron | Keep. Filmed in 1.1 |
-| 4 | Foggy coast, then inland seasons | **Remove.** 1.2 has no fog |
-| 5 | Hunting for a landing site | **Replace with shot A.** The Weather tab has changed |
-| 6 | Gravship leaving a typhoon | Keep. Filmed in 1.1 |
+Seven clips of up to 10 seconds, 640 × 360, about 5 MB each. Real weather only, never wind, snow or damage set by a test. The camera may be staged.
 
-## Shot list
-
-Four new GIFs, each 10 seconds, 640 × 360 and under 5 MB, with the same visual mods as before. Only storms the mod makes by itself, never wind or snow set by a test. Colonist names stay visible.
-
-| | What the viewer sees | Where | Main risk |
+| | Shows | Where | Main risk |
 |---|---|---|---|
-| **A · Choosing a site** | Clouds over the globe. Click a pretty coast: "A strong typhoon will arrive about 2 days after landing". Click a cold coast: a winter storm with its L and fronts. Click a calm valley, pin it, done | Landing screen, `local-weather-11-dev`, 100% planet | Finding three good sites on one landing date |
-| **B · The sky moves** | Sunny village. Cloud shadows slide over the garden, the sky panel changes, light rain starts | Quiet Hollow | Enough change within 10 seconds |
-| **C · Winter storm** | Ring around the sun in the sky panel, the alert, the L and fronts on the world map, then the blizzard with Henry still playing horseshoes | Last Lantern | Many storms give no ring, and a full-strength blizzard may hide the people |
-| **D · Wind damage** | Thin streaks of wind cross the exposed wall and it gives way. The houses behind the rock stand | Port Kestrel | A typhoon strong enough to break walls |
+| **A · Planet** | The whole globe with time running: cloud banks move and typhoons turn | World map from a crewed gravship in orbit, 100% planet. The landing screen shows it too, but time stands still there | Clouds change once a game hour, so the motion must be sped up smoothly |
+| **B · Wind map** | Four winter days of wind, with winter lows and typhoons | **Trial made**, see below | GIF size |
+| **C · Turbines** | Placing a turbine with the wind banner, then two turbines side by side, one facing the wind and one across it, with their power | Windy coast | Both must have clear wind paths |
+| **D · Sky Panel** | Cloud shadows cross the fields as a front arrives and the panel changes | Quiet Hollow, or a site with a front due | Enough change in 10 seconds |
+| **E · Winter storm** | The L and its fronts on the world map, the alert, then the blizzard | Last Lantern | Snow may hide the people |
+| **F · Typhoon damage** | Wind streaks cross an exposed wall, it breaks, and the sheltered house stands | Port Kestrel | Needs a real typhoon of at least 33 m/s on Balanced, or 25 on Realistic |
+| **G · Henry leaves** | Henry aboard the gravship, with the planet and its clouds below | Orbit | Decision 3 |
 
-The last beat of A is the joke: the search ends at the dullest place on the planet.
+Winter storms rarely blow hard enough to break anything. The strongest at 18 Earth cities was 23 m/s ([W3](w3-in-the-game.md#earth-cities-20-years)). So the damage clip uses a typhoon.
 
-**Saves.** The showcase colonies were saved in 1.1 on a planet generated at 50%, so they open with 1.1 weather. Use copies and switch them to 1.2. Their storm dates will change. If a site has no suitable storm, choose another site and rebuild the colony there on a 100% planet.
+The showcase colonies were saved in 1.1 on a half-generated planet. Use copies switched to 1.2, or rebuild them on a full planet if no suitable storm comes.
 
-**Order**
+### Wind map trial
 
-1. Merge `main` into `showcase-capture`, which is 537 commits behind.
+`.local/showcase/review/windmap-winter.mp4` and `windmap-summer.mp4`, 10 seconds each. `.local/atmosphere/6e/windmap/Program.cs` reads the game's own climate code, and `draw.py` draws it.
+
+- Planet `11-dev`, 100 hours from hour 2,784 (winter) and 3,498 (summer). Surface wind from highs, lows, winter storms and typhoons, combined as the game does. Shelter from hills around a colony is left out.
+- The hours were chosen for the most winter storms and the strongest typhoons, so they are busier than usual. The strongest wind is 54 m/s in winter and 63 in summer.
+- **It is not a screen in the game.** The caption says it is drawn from the mod's numbers.
+- Cropped to about three quarters of the planet. As a GIF it is 5.7 MB at 560 pixels wide, so it needs a little trimming.
+- **Winter recommended.** It shows winter lows in the north and typhoons in the south together.
+
+### Order
+
+1. Merge `main` into `showcase-capture`, which is over 530 commits behind.
 2. Search storm dates and sites by calculation, without the game.
-3. One still for each shot, in a window. **Owner approves.**
+3. One windowed still for each shot. **Owner approves.**
 4. One raw clip for each shot. **Owner approves.**
-5. GIFs, then Chinese and Japanese versions for any with words, in 6B-3.
+5. GIFs, then Chinese and Japanese versions of any with words, in 6B-3.
 
-**Not planned.** `Preview.png` stays unless the owner wants its Weather tab clip renewed with shot A. The 1.1 video is not part of this list. The showcase notes last record its final edit and music as undecided, and it includes fog at Greyhaven.
+`Preview.png` stays for now. The 1.1 video is not part of this list. The showcase notes last record its final edit and music as undecided, and it includes fog at Greyhaven.
+
+## What 1.2 no longer has
+
+[StormLooks](../../src/Climate/StormLooks.cs) and [ResolveStage](../../src/Climate/WeatherTransitions.cs) never choose fog, foggy rain, torrential rain or the game's blizzard. A 1.2 blizzard is hard snow with strong wind and works without Odyssey. Presets apply only to 1.1. The page and update note follow this.
 
 ## About.xml, after the page is approved
 
-Shorten the in-game description to match the page. Remove the fog, preset and blizzard filter lines, also from [README](../../README.md), and add winter storms, wind damage, the typhoon settings, unusual planets and Real Earth. 6G changes the version number.
+Shorten the in-game description to match the page. Remove the fog, preset and blizzard filter lines, also from [README](../../README.md). 6G changes the version number.
 
 ## In-game English to fix before translation
 
