@@ -60,3 +60,29 @@ Steam allows 8,000 bytes a page. With links in, English is about 7,966, Japanese
 Give the owner the stage path, the release commit, the file count and size, the DLL's SHA-256, the results of the load and anything not checked. Record it here, add a 3 to 5 line handoff to [the plan](../../IMPLEMENTATION_PLAN.md), and commit locally. Before each commit, follow the owner's privacy rules.
 
 **Gate F:** the owner approves and uploads. After that: check the Steam item, tag `v1.2.0` at the release revision, and push only with the owner's yes.
+
+## Results · 31 December 2026 · Antigravity
+
+- **Phase gate.** Clear through 6E, 6B-3 and 6H. 6F, 4E comfort/HUD mouse checks, strong everyday wind near the equator, and the live turbine test remain owner-deferred/waived status-only items.
+- **Release revision.** `3a13048` on local `main` (unpushed, untagged). First metadata commit `c195859` bumped `Mod/About/About.xml` and `src/LocalWeather.csproj` to `1.2.0`, added the NumPy BSD-3-Clause, PCG64 MIT and Julia ziggurat MIT notices to `Mod/NOTICE.txt`, and added a staged `1.2.0` entry to `CHANGELOG.md`.
+- **Clean-load bug caught and fixed.** On `c195859`, the isolated `-quicktest` clean load on 30%-coverage planet `gourd` (`Normal` rainfall/temperature) logged `InvalidOperationException: The ocean currents did not settle (1.4e-006)` in `AtmosphereWinds.Solve`, falling back to 1.1 weather. `3a13048` keeps the first 600 BiCGSTAB steps identical for converged planets, guards `Math.Abs(omega) < 1e-30`, allows up to 3 restarts from the true residual, and checks `double.IsFinite(left) && left <= 1e-5`.
+- **Build & checks.**
+  - `dotnet build src/LocalWeather.csproj -c Release --no-restore -p:UseSharedCompilation=false`: `0` warnings, `0` errors.
+  - `dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release --no-restore -- planet-check`: passed (`Hot 5.85 to 5.85 storms, cold 38 to 58 wet hours`).
+  - `python3 -I tools/release/check_dll.py Mod/1.7/Assemblies/LocalWeather.dll`: `clean · 259304 debug bytes`.
+  - `LocalWeather.dll` SHA-256: `39df055f2740d286b352f8287111322d95b59283b549caf46fe7e3a637b894e8`.
+- **Stage.** `.local/release-stage/release-3a13048/LocalWeather` with `manifest.sha256` beside it.
+  - `101` allowlisted files, `3,259,350` bytes (`3.11 MiB`). Zero `.DS_Store`, `Pickle`, `Steps`, or `Assets.zip*`.
+  - `19` XML files valid; `PublishedFileId.txt` = `3855699905`; `modVersion` = `1.2.0`; `Preview.png` = `1,027,498` bytes (< 1 MiB).
+  - `English`, `Japanese` and `ChineseSimplified` hold the exact same `668` unique keyed entries.
+  - Privacy check on all text files: zero username, home folder, `/Users/`, or `\Users\` hits; only email is `oneill@pcg-random.org` in the verbatim PCG64 MIT notice in `NOTICE.txt`.
+- **Clean load (copy of stage).** Windowed RimWorld 1.7.5041 rev1065 with `-quicktest` and isolated profile containing only Harmony, Core, Royalty, Ideology, Biotech, Anomaly, Odyssey, Planetsmith and Local Weather (no Pickle, RimLogging, visual mods, Settlements, or stored Local Weather settings). Planet `tapir` (`30%` coverage, `Normal` rainfall/temperature).
+  - `[Local Weather] First run: Fresh. Regional wind is on.` (once).
+  - `[Local Weather] Initialized.` (once).
+  - `[Local Weather] New weather ready for 1 map(s). Read the world in 8 ms, worked out the weather in 2675 ms. The planet check changed nothing.` (once).
+  - `0` errors, `0` exceptions, `0` Local Weather warnings.
+  - `Saves/Autosave-1.rws` holds `<localWeatherModel>12</localWeatherModel>`.
+  - Clean stage remains untouched (zero `Assets.zip*`, `manifest.sha256` verified OK).
+- **Owner's upload folder.** `.local/release-stage/release-3a13048/page/` (mirrored verbatim from untouched `.local/release-stage/release-c195859/page/`): 4 text drafts (`description-1.2.draft.{en,ja,zh-Hans}.txt`, `update-1.2.0.draft.txt`) and 10 images (`gif-A-planet.gif`, `gif-B1-wind-earthlike.gif`, `gif-B2-wind-real-earth.gif`, `gif-C-cloud-shadows.gif`, `C2-sky-panels.jpg`, `gif-D-winter-storm.gif`, `gif-E-typhoon.gif`, `F-turbines-compare.png`, `F-turbines-compare-ja.png`, `F-turbines-compare-zh.png`).
+- **Mods link.** `RimWorld.app/Mods/LocalWeather` points at `.local/release-stage/release-3a13048/LocalWeather` with RimWorld closed.
+- **Not checked.** 6F unseen scenes (deferred by owner), 4E comfort/HUD mouse checks, Windows build/load, Steam upload (Gate F belongs to owner).

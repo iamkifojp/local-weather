@@ -3426,3 +3426,11 @@ For the final version. The trial build stays as it is for T3.
 - The owner approved the [new preview](docs/atmosphere/6e-presentation.md#new-preview-31-december-2026), now in `Mod/About/`. The winter storm GIF was refilmed to match the new fronts.
 - Winter storm fronts lost their pale outline and start outside the L. Build clean, seen in the game. No other tests run.
 - **Next:** 6G, Antigravity, unchanged.
+
+### 6G staged, awaiting Gate F · 31 December 2026 · Antigravity
+
+- Release revision `3a13048` on local `main` (unpushed, untagged). Metadata/notices/changelog committed in `c195859` (1.2.0, NumPy BSD-3 + PCG64 MIT + Julia ziggurat MIT in `NOTICE.txt`, staged `CHANGELOG.md` entry).
+- Clean load of `c195859` caught `AtmosphereWinds.Solve` stalling at `1.4e-6` on 30%-coverage planet `gourd` (falling back to 1.1). Fixed in `3a13048` with up to 3 true-residual restarts and `omega` guard (`planet-check` passed, already-converged planets unchanged).
+- Staged `101` allowlisted files (`3,259,350` bytes) to `.local/release-stage/release-3a13048/LocalWeather` (`check_dll.py` clean, DLL SHA-256 `39df055f2740d286b352f8287111322d95b59283b549caf46fe7e3a637b894e8`, 19 valid XML, 668 matching EN/JA/ZH keys, `Preview.png` `1,027,498` bytes, privacy clean).
+- Clean windowed all-DLC load of a copy passed (`tapir`, 30% coverage, 0 errors/warnings, `[Local Weather] New weather ready for 1 map(s)`, `<localWeatherModel>12</localWeatherModel>` saved). Clean stage untouched (`manifest.sha256` OK) and linked at `RimWorld.app/Mods/LocalWeather`. Upload folder ready at `.local/release-stage/release-3a13048/page/` (`release-c195859/page/` preserved untouched).
+- **Next:** Owner uploads Steam Artwork images and pastes links to update the three drafts, then **Gate F** upload.
