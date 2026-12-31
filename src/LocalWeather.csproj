@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Climate/real-earth-sea.bin" LogicalName="PlanetsmithLocalWeather.real-earth-sea.bin" />
     <InternalsVisibleTo Include="LocalWeather.Steps" />
     <Reference Include="Assembly-CSharp" HintPath="$(RimWorld17Dir)/Assembly-CSharp.dll" Private="false" />
     <Reference Include="UnityStubs" HintPath="$(RimWorld17Dir)/UnityStubs.dll" Private="false" />

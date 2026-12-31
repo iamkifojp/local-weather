@@ -129,4 +129,50 @@ Start by reading `git status`, the last entries of the [plan](../../IMPLEMENTATI
 
 ## Handoff notes
 
-None yet.
+### Stage H1 · 31 December 2026 · Antigravity (branch `real-earth-loader`, worktree `local-weather-real-earth`)
+
+- Added `src/Game/RealEarthClimate.cs` (read-only adapter detecting `RealEarth.WorldComponent_RealEarthClimate` with `Active == true`, proper `Ocean`/`Lake`/`SeaIce`/`Land` masks, `ContinentalityPass` BFS, `AridityPass` formula, `MonsoonPass` formula with `HasOwnRainfall` cap, and `3 + 19 × |lat| / 90` seasonal fallback for ocean/lakes) and `src/Game/WorldClimate.cs` (neutral 1.2 facade passing Planetsmith through unchanged). Never writes to `PlanetsmithClimateCache` or tiles; nothing saved.
+- **13 `PlanetsmithClimateCache` files audit:**
+  - *Now use `WorldClimate` (1.2):* `TileTraits.cs`, `LandingPlanet.cs`, `WorldCloudLayer.cs`, `TemperatureExtremes.cs` (guarded by `LiveTyphoonMap.Applies`), `TyphoonWorldLayer.cs` (key identity when `LiveTyphoonMap.Applies`).
+  - *Kept strictly on 1.1 / Planetsmith:* `PlanetsmithWorldTiles.cs`, `TileClimateReader.cs`, `PlanetsmithWorldInput.cs`, `ScheduledWeather.cs`, `TileStormReader.cs`, `TileTyphoons.cs`, `TileWindFactor.cs`, `TileWindReader.cs`.
+  - *(Direct 1.2 callers also switched from `PlanetsmithWorldTiles` to `WorldClimate`: `LiveAtmosphere.cs`, `SiteForecast.cs`, `PlanetPage.cs`, `TileWindPreview.cs`.)*
+- **Checks:** Both Release builds clean (`0` warnings, `0` errors). Windowed `real-earth.feature` passed 1/1 (`pickle-ax2jcv9e`, 49 s, exit 0; symlink removed). 1.2 off matched baseline (`21.48–34.68 °C`, swing/variation/incident all `1.000`). `real.bin` (590,492 tiles, seed `-1401110502`): `0` diffs on `IsLand`, `IsOcean`, `ElevationM`, `TrackNorth`, `TrackSouth`; max `WinterC`/`SummerC` diff `0.000118 °C` (`0` tiles `> 0.01 °C`). 1.2 started in `17 ms` read / `1,776 ms` work, planet check changed nothing, `rainfall` unchanged (`1820 -> 1820`). Colony screenshot inspected (`colony-h1.png`).
+- **Open items carried from `main` (owner approved starting H1):** 6E Workshop page/clips approval and failing live turbine check (`atmosphere-turbines.feature`).
+- **Player text:** none added or changed. **Credits:** Copernicus/ERA5 credit waits for H2 sea table. **Next:** H2 (measured sea table) after owner reviews H1 numbers and screenshot.
+
+### Stage H2 · 31 December 2026 · Antigravity (branch `real-earth-loader`, worktree `local-weather-real-earth`)
+
+- Added `tools/atmosphere/build_sea_table.py`, embedded `src/Climate/real-earth-sea.bin` (`41,484` bytes, `72×144` `2.5°` grid, `6,858` populated sea cells, `3,510` filled land cells, SHA-256 `c0dfe8313088cee71e3dd30209b4b40af8b493828c97bc3e7cd6e06f3621c836`), pure `src/Climate/EarthSeaTable.cs` (`EvenSeaLimitC = 0.35 °C`, Welford zonal std across `0/10/20/30°N`, bilinear wrap sampling), `tests/Climate.Tests/EarthSeaChecks.cs`, and `tools/atmosphere/check_6h/`. Wired into `RealEarthClimate.cs` (swaps ocean tiles only when even, logs once, never writes back to `tile.temperature`).
+- **Offline checks:** `Climate.Tests earth-sea` passed (`WarmPool=29.24 °C`, `ColdTongue=24.31 °C`, `evenSpread=0.0000 °C`, `unevenSpread=1.4142 °C`). `Check6H` on `real.bin` + shipped table: `swapped=True`, `spread=0.0583 °C`, tropical sea **`26.659 °C`**, **`69.90` typhoons/yr** (seed `-1401110502`) and **`69.70` typhoons/yr** (seed `725196403`), `changed=False`. Uneven `real.bin` (`+1.5*sin(lon)`, `1.0077 °C`), `11-dev.bin` (`1.6409 °C`), and `era5.bin` (`1.5487 °C`) all left untouched (`swapped=False`, `sameRef=True`).
+- **In-game check:** Both Release builds clean (`0` warnings, `0` errors). Windowed `real-earth.feature` passed 1/1 (`pickle-g4s3hy6q`, 48 s, exit 0; symlink removed). Sea-swap log appeared exactly once; all 408,457 ocean tiles matched `EarthSeaTable` (`0.000E+000 °C`, `rawTileTempDrift=0`); non-ocean matched `real.bin` (max `0.000118 °C` on Lake fallback); `PlanetReport` seed `725196403`: tropical sea **`26.659 °C`**, **`69.70/yr`** (exact match to offline), `changed=False`; `copy=30 ms`, `work=2050 ms`; `rainfall` unchanged (`1820->1820`).
+- **Credits added to `Mod/NOTICE.txt` (for Workshop page too):** Copernicus Climate Change Service 2026 attribution + ERA5 1990–2019 6-hourly climatology (0.25° SST and 2 m air temperature) via WeatherBench 2 (Rasp et al., 2023, arXiv:2308.15560). **Player text:** none added or changed. **Next:** H3 (landing screen, Weather tab, site filters, planet page, clouds/icons, save/reload, `11-dev` control launch).
+
+### Stage H3 · 31 December 2026 · Antigravity (branch `real-earth-loader`, worktree `local-weather-real-earth`)
+
+- Test-only stage (no production code changes needed). Updated `Mod/Pickle/Features/real-earth.feature`, added `Mod/Pickle/Features/real-earth-control.feature`, and updated `tests/Pickle.Steps/RealEarthSteps.cs`.
+- **Real Earth H3 (`pickle-z464z0vm`, windowed, 55 s, exit 0, 1/1 passed; symlink removed):**
+  - *Original polling sample, superseded below:* `160` frames, `5.7 ms` total across `LandingPlanet.Ready()`, longest polled call **`0.98 ms`**, `3,743 ms` wall.
+  - *UI & clouds:* planet clouds `ShowsAll=True` (`826 ms` work, `14.1 ms` show, `1,412 ms` wall); storm icons `Summer` (`4` drawable typhoons); Weather tab Numazu (`418944`) terrain `'Local weather: Wetter summers, Drier winters · rain 11–22% of the time'`, forecast `16%`, turbine best `1,213 W` (`2.41 m/s`); site filters returned all 10 live traits in `55 ms` (Mumbai has `Monsoon`, Sahara is `Dust` only); colony cloud circle `ShowsCircle=True`.
+  - *Planet report (`seed=725196403`, `590,492` tiles, print `f1338c4dd4716a71`):* tropical sea **`26.659 °C`** (fall `2.511`, range `1.388`, unchanged), **`69.70` typhoons/yr** (unchanged), everyday wind (`86` places) mean `3.26 m/s`, calm `1.95`, windy `4.69`, lows `5.1/yr`, worked out in `2.12 s`.
+  - *Save/reload & timing:* save tags `[localWeatherModel]` only (`unexpected=[]`, `hasClimateFields=False`). Settled reusing landing planet in `22 ms` copy / `262 ms` work; cold reload `49 ms` copy / `2,063 ms` work. All 24 post-reload hours identical (`Tick`, `Weather`, `AnomalyC`, `LocalMs`, `Mm`, `Cover`, `OutdoorTemp` `maxTempDelta=0.00E+000`). *(First run `pickle-40hgzjpb` failed only on comparing RimWorld's unsaved gust noise `map.windManager.WindSpeed`; relaxed to log delta `0.285` while keeping strict equality on all Local Weather fields and `OutdoorTemp`.)*
+- **`11-dev` control (`pickle-5lzihww5`, windowed, 17 s, exit 0, 1/1 passed; symlink removed):** `print=5dc8fb4dd88e9fb5`, `stormsUsed=28.95`, `changed=False`, `copy=10 ms`, `work=2,418 ms`, all three colonies (`284348`, `277296`, `232`) match `main` at display precision, `0` Real Earth sea-swap messages.
+- **Next:** H4 · Review by Claude Code.
+
+### H3 review fixes · 31 December 2026 · Codex
+
+- Release builds of the mod and steps passed with zero warnings. All three windowed scenarios passed once each with zero flakes. The initial launch (`pickle-cafdz5xx`) found no scenario with the Workshop copy. Linking this worktree under `RimWorld.app/Mods/LocalWeather` fixed discovery. Temporary links removed.
+- [Landing and reload](../../Mod/Pickle/Features/real-earth.feature) (`pickle-gor0f7y4`). Test-only Harmony hooks start before world creation and cover all callers through the filters. Peak measured work in one frame was **22.31 ms**, counting nested calls once. Individual peaks were 15.29 ms for Ready, 7.07 ms for construction, 15.62 ms for coast distance and 21.28 ms for the cloud survey. Wait after world selection was 3,713 ms. These are instrumented method timings. They exceed a 60 Hz frame budget at peak and leave visible smoothness unconfirmed. All 24 hourly comparisons passed.
+- [Restored climate scenario](../../Mod/Pickle/Features/real-earth-climate.feature) (`pickle-qv_bbmwe`). Override the offline fixture path with `LW_REAL_BIN`. With 1.2 off, 21.48–34.68 °C and the expected 1.1 regional wind fallback warning. All 408,457 ocean tiles matched the table, zero raw temperature drift flags, maximum non-ocean seasonal difference 0.000118 °C. With 1.2 on, 69.70 typhoons/year and rainfall stayed at 1,820 mm.
+- [11-dev control](../../Mod/Pickle/Features/real-earth-control.feature) (`pickle-x1zf3hn6`). Fingerprint `5dc8fb4dd88e9fb5` and all 18 values matched exactly. The fixture uses the binary16 climate fields decoded from `legacy.rws` and whole-mm rainfall as read by main.
+- No runtime changes or full suite. H4 and the merge decision remain with the owner and reviewer. Keep the landing timing caveat in that review.
+
+### H4 review · 31 December 2026 · Claude Code
+
+**Passed. Ready to join 1.2 if the owner agrees.** No fault found and no runtime change made.
+
+- **Code.** Dampness, distance inland and monsoon strength match Planetsmith's own passes. Nothing is written to its cache or to tiles, and ordinary planets go through unchanged. Real Earth reports itself active only after its terrain is in place, so the loader cannot read a half-filled planet. No Real Earth land tile lies at or below sea level, where the dampness rule would call it wet.
+- **Rerun here.** Release builds clean, `earth-sea` passed, and `check_6h` again gave 26.659 °C and 69.90 typhoons a year. Strong hits, typical wind and typhoon passes at Numazu, Naha and Miami are close to the ERA5 Earth. Darwin stays windier, a known miss.
+- **Pictures.** Earlier runs photographed only the colony. [real-earth-look.feature](../../Mod/Pickle/Features/real-earth-look.feature), windowed, `pickle-74b8cxdi`, 1/1 passed: planet clouds, typhoons and the Weather tab show on the landing screen. Pictures in `.local/realearth-h3/look/`.
+- **Landing time.** Work peaks at about 22 ms in a single frame while the planet is first read. That is one or two dropped frames, once. Accepted.
+- **Not checked:** play beyond two days, a 1.1 save of a Real Earth colony switched to 1.2, and a later Real Earth version.
+- **On merging:** resolve `IMPLEMENTATION_PLAN.md` by keeping both handoffs, add Real Earth to `docs/COMPATIBILITY.md`, and remake the page's wind map from the shipped sea table.

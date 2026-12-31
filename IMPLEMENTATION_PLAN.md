@@ -3364,8 +3364,14 @@ For the final version. The trial build stays as it is for T3.
 - Release builds clean. `atmosphere-turbines.feature` in `pickle-pehg8ifk`, windowed: the settings scenario passed (Balanced for new settings, stored choices kept, old files without a speed read as Balanced).
 - **Not passed:** the live turbine scenario stopped in both launches (`pickle-3av5ggx9`, `pickle-pehg8ifk`) at "No suitable directional wind hour found in year 0 at the Beijing twin", before it reached any turbine. Lowering its 3.0 m/s limit to 2.2 did not help and was undone. **Open.** It last passed on 29 December (`pickle-nsvsjir0`), at hour 946 with 3.41 m/s, on a site that averaged only 1.20 m/s. The 6C-3 shelter among hills came later and probably calmed the site further. This is not proven. The offline `turbine` checks pass. Turbines under 1.2 have therefore not been checked live since 6C-3. Proposed: move the scenario to a windier site, have it print the strongest hour if it finds none, and run it once.
 - Owner asked what Real Earth (Worldbuilder) does with the mod. It loads without errors and gets RimWorld's normal weather, because it has no Planetsmith climate. [Run and evidence](docs/atmosphere/6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026). The page says so and recommends Earth-like planet. Full support stays with the standalone release.
-- The owner asked for a brief to bring a basic Real Earth loader into 1.2: [6H, for Antigravity](docs/atmosphere/6h-real-earth-loader.md). The owner added measured sea temperatures: offline they raise Real Earth from 51 to 70 typhoons a year, against 69 on the ERA5 Earth. Not started. It runs on its own branch beside 6E and is dropped from 1.2 if it is not accepted before 6F.
+- The owner asked for a brief to bring a basic Real Earth loader into 1.2: [6H, for Antigravity](docs/atmosphere/6h-real-earth-loader.md). The owner added measured sea temperatures: offline they raise Real Earth from 51 to 70 typhoons a year, against 69 on the ERA5 Earth. Merged, see below. It ran on its own branch beside 6E and is dropped from 1.2 if it is not accepted before 6F.
 - **Next:** on approval, merge `main` into `showcase-capture`, search storm dates offline, then one still per shot. Local `main`, unpushed.
+
+### 6H H3 review fixes · 31 December 2026 · Codex on real-earth-loader
+
+- [H3 evidence](docs/atmosphere/6h-real-earth-loader.md#h3-review-fixes--31-december-2026--codex). Restored the climate scenario, pinned exact site values and timed landing work across callers. Tests and documentation only.
+- .NET 10 `dotnet build <project> -c Release --no-restore` passed for `src/LocalWeather.csproj` and `tests/Pickle.Steps/LocalWeather.Steps.csproj`. Windowed `run_pickle.py --scenario-seconds 480` with profiles/filters `realearth-h3/real-earth.feature`, `realearth-h2/real-earth-climate.feature` and `control-11dev/real-earth-control.feature` passed 3/3. Unrelated suites skipped per scope.
+- Measured landing work peaked at 22.31 ms in a frame. Visible smoothness remains unconfirmed. No runtime tuning, H4 or merge. The approved 6E carryovers remain separate.
 
 ### 6E fourth draft · 31 December 2026 · Claude Code
 
@@ -3374,3 +3380,4 @@ For the final version. The trial build stays as it is for T3.
 - **Open for the owner:** [strong everyday wind over open sea near the equator](docs/atmosphere/6e-presentation.md#open-strong-everyday-wind-near-the-equator), rare, and rarer still on coasts. Cause unknown. Also still open: approval of this draft, and the live turbine check.
 - 6H: Antigravity reports H1 and H2 done and is on H3, on `real-earth-loader`. Not reviewed here yet; that is H4.
 - **31 December 2026, later.** The owner approved the page and picture list. 6H passed its [H4 review](docs/atmosphere/6h-real-earth-loader.md) on `real-earth-loader`, and the owner decides whether to merge it. **Next in 6E:** merge `main` into `showcase-capture`, search storm dates offline, then one windowed still per shot.
+- **6H merged into `main`** at the owner's request. Real Earth runs 1.2 weather. The owner asked for the stills to reuse the 1.1 colonies and show Henry with a name label.

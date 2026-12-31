@@ -327,7 +327,7 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 
 Standalone and vanilla planets, the day–night temperature cycle, Weather Tech and modded turbines.
 
-**Real Earth support (owner, 31 December 2026).** Goes with the standalone release. A basic loader with measured sea temperatures may join 1.2 first, as [6H](6h-real-earth-loader.md). Planetsmith stores no climate for that preset, so neither 1.1 nor 1.2 weather runs there. It needs seasons, rain, dampness, distance inland, monsoon strength and a storm track from the preset’s own data, a way to recognise the planet, and a small ERA5 sea table with attribution. Then add the 27–37° ocean correction, after the planet check. [What was found](6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026).
+**Real Earth support (owner, 31 December 2026).** Goes with the standalone release. A basic loader with measured sea temperatures joined 1.2 on 31 December 2026, as [6H](6h-real-earth-loader.md). Planetsmith stores no climate for that preset, so neither 1.1 nor 1.2 weather runs there. It needs seasons, rain, dampness, distance inland, monsoon strength and a storm track from the preset’s own data, a way to recognise the planet, and a small ERA5 sea table with attribution. Then add the 27–37° ocean correction, after the planet check. [What was found](6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026).
 
 **Land model review (owner, 31 December 2026).** Doubling every mountain left the average colony wind unchanged, which surprised the owner. Review how land shapes wind in a later release. The 6C-3 winds stay frozen for this one. Starting points from the code:
 

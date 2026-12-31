@@ -49,13 +49,13 @@ The showcase colonies were saved in 1.1 on a half-generated planet. Use copies s
 
 In `.local/atmosphere/6e/windmap/`: `earthlike/` and `real/`, each with `winter-wide.mp4` and `summer-wide.mp4`, 10 seconds. `Program.cs` reads the game's own climate code, and `draw.py` draws it.
 
-- **Earth-like** is the test planet `11-dev-earth30`. **Real Earth** is `real.bin` with every sea tile replaced by its ERA5 value. The mod will ship a 2.5° table instead, so remake the map from the finished loader.
+- **Earth-like** is the test planet `11-dev-earth30`. **Real Earth** is `real.bin` with the sea table the mod ships.
 - 100 hours from hour 4,032 (Earth-like) and 4,050 (Real Earth) in winter, 3,534 and 3,570 in summer. Surface wind from highs, lows, winter storms and typhoons, combined as the game does. Shelter from hills is left out.
 - The hours were chosen for the most storms, among those without the [equator spikes](#open-strong-everyday-wind-near-the-equator).
 - **Not a screen in the game.** The caption says the maps are drawn from the mod's data.
 - **Northern winter for both**, so they can be compared. On Real Earth it shows the trade winds, the southern westerlies and the north-easterly monsoon over the Arabian Sea, Bay of Bengal and South China Sea. In summer the monsoon turns south-westerly over the first two, but far weaker than the real one, so the page does not call the model accurate.
 
-**B2 and the Real Earth line depend on [6H](6h-real-earth-loader.md).** If it does not join 1.2, drop B2 and use: "[b]Real Earth (Worldbuilder)[/b] is an optional mod for playing on the actual Earth. It loads alongside Local Weather, but that planet keeps RimWorld's normal weather for now."
+**6H is merged**, so B2 and the Real Earth line stay. B2 is drawn from `real.bin` with the mod's own sea table.
 
 ### Open: strong everyday wind near the equator
 

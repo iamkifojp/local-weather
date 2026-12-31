@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using HarmonyLib;
-using Planetsmith.Generation;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -199,7 +198,7 @@ internal static class WorldCloudLayer
             if (map.Tile.LayerDef.isSpace)
                 whole |= map.mapPawns.FreeColonistsSpawnedCount > 0;
             else if (SightKm > 0f && map.IsPlayerHome && AtmosphereColonies.Controls(map, out _) &&
-                AtmosphereAuthority.Read(map).Reason != AuthorityReason.ExternalWeatherMod && PlanetsmithWorldTiles.TryPlace(map.Tile, out var place))
+                AtmosphereAuthority.Read(map).Reason != AuthorityReason.ExternalWeatherMod && WorldClimate.TryPlace(map.Tile, out var place))
                 homes.Add((map.Tile, place));
         }
         foreach (PlanetTile tile in new List<PlanetTile>(views.Keys))
@@ -215,30 +214,8 @@ internal static class WorldCloudLayer
     /// <summary>Reads the ground for the whole planet, some of it each frame. True when it is ready.</summary>
     private static bool Survey()
     {
-        int count = surface!.TilesCount;
-        if (nextTile >= count)
-            return true;
         cells ??= new();
-        float[]? winter = PlanetsmithClimateCache.WinterMinimumTemperature, summer = PlanetsmithClimateCache.SummerMaximumTemperature;
-        float[]? damp = PlanetsmithClimateCache.AridityIndex, inland = PlanetsmithClimateCache.Continentality, monsoon = PlanetsmithClimateCache.MonsoonStrength;
-        if (winter?.Length != count || summer?.Length != count || damp?.Length != count || inland?.Length != count || monsoon?.Length != count)
-            throw new InvalidOperationException("The planet's climate is incomplete.");
-        int end = Math.Min(count, nextTile + TilesAFrame);
-        for (int i = nextTile; i < end; i++)
-        {
-            Tile tile = surface.Tiles[i];
-            if (!float.IsFinite(tile.elevation + winter[i] + summer[i]))
-                continue;
-            Vector2 at = surface.LongLatOf(new PlanetTile(i));
-            bool sea = tile.WaterCovered;
-            float Land(float value, float sea) => tile.WaterCovered || !float.IsFinite(value) ? sea : Mathf.Max(0f, value);
-            cells.Add(at.x, at.y, sea ? 0 : tile.elevation, winter[i], summer[i], Land(damp[i], 1.2f), Land(inland[i], 0f), Land(monsoon[i], 0f));
-        }
-        nextTile = end;
-        if (end < count)
-            return false;
-        cells.Finish();
-        return true;
+        return WorldClimate.SurveyBatch(surface!, cells, ref nextTile, TilesAFrame);
     }
 
     private static void Show(in Made made)

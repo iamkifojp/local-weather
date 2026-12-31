@@ -1,7 +1,7 @@
 Feature: Real Earth (Worldbuilder) with Planetsmith and Local Weather
-  Scenario: A colony on the Real Earth planet records which weather it gets
-    Given a colony near Numazu on the Real Earth planet
-    Then the Real Earth climate that Local Weather can read is recorded
-    And switching on the 1.2 weather there is recorded
-    And two days of weather on Real Earth are recorded
+  Scenario: Real Earth supports 1.2 weather across landing, UI, clouds, storms, filters and reload
+    Given the Real Earth planet is open on the landing screen with 1.2 enabled
+    Then the landing screen shows planet clouds, storm icons, Weather tab, site filters and planet page
+    When a colony settles near Numazu on Real Earth
+    Then saving and reloading keeps the next 24 hours identical with nothing new in the save
     And no errors were logged

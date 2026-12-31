@@ -85,7 +85,7 @@ internal static class TileTraits
 
     internal static bool Available => Rules.Now is { On: true } r && (r.Live || PlanetsmithClimateCache.IsValid);
 
-    private sealed record Table(System.WeakReference<World> World, System.WeakReference<float[]> Climate,
+    private sealed record Table(System.WeakReference<World> World, System.WeakReference<object> Climate,
         System.WeakReference<AtmosphereWorld>? Planet, Rules Rules, int[] Tiles);
 
     /// <summary>What 1.2 can answer from orbit. The rest would need every hour of every tile.</summary>
@@ -116,7 +116,7 @@ internal static class TileTraits
                 PlanetTile tile = new(i);
                 if ((found & ground) != ground)
                     found |= Read(tile);
-                else if (TileClimateReader.TryGetTileClimate(tile, out _))
+                else
                     found |= Shown(tile, WorkLive(tile, Find.WorldGrid.Surface.Tiles[i], (LiveAtmosphere.Planet ?? LandingPlanet.Ready())!, rules, ground: false));
             }
             return found;
@@ -128,11 +128,12 @@ internal static class TileTraits
     /// <summary>What the player may know about a surface tile. None for water, missing climate or calls off the main thread.</summary>
     internal static WeatherTraits Read(PlanetTile tile)
     {
-        if (!TileClimateReader.TryGetRootSurface(tile, out var world, out var surface) ||
-            PlanetsmithClimateCache.Continentality is not { } climate)
+        if (!TileClimateReader.TryGetRootSurface(tile, out var world, out var surface))
             return WeatherTraits.None;
         Rules rules = Rules.Now;
         if (!rules.On) return WeatherTraits.None;
+        object? climate = rules.Live ? WorldClimate.Identity(world) : PlanetsmithClimateCache.Continentality;
+        if (climate == null) return WeatherTraits.None;
         AtmosphereWorld? planet = rules.Live ? LiveAtmosphere.Planet ?? LandingPlanet.Ready() : null;
         if (rules.Live && planet == null) return WeatherTraits.None;
         if (table is not { } kept || kept.Rules != rules || kept.Tiles.Length != surface.TilesCount ||
@@ -144,7 +145,7 @@ internal static class TileTraits
         int value = kept.Tiles[tile.tileId];
         if (value == 0)
         {
-            if (!TileClimateReader.TryGetTileClimate(tile, out _)) return WeatherTraits.None;
+            if (!rules.Live && !TileClimateReader.TryGetTileClimate(tile, out _)) return WeatherTraits.None;
             value = kept.Tiles[tile.tileId] = (int)(rules.Live
                 ? WorkLive(tile, surface.Tiles[tile.tileId], planet!, rules)
                 : Work(tile, surface.Tiles[tile.tileId], rules)) | Known;
@@ -174,13 +175,13 @@ internal static class TileTraits
     /// <param name="ground">Whether to read the tiles around it, which wind needs.</param>
     private static WeatherTraits WorkLive(PlanetTile tile, Tile data, AtmosphereWorld planet, in Rules rules, bool ground = true)
     {
-        if (data.WaterCovered || !PlanetsmithWorldTiles.TryPlace(tile, out var place))
+        if (data.WaterCovered || !WorldClimate.TryPlace(tile, out var place))
             return WeatherTraits.None;
         double kept = 1;
         bool offSea = false;
         if (ground)
         {
-            if (!PlanetsmithWorldTiles.TryNearby(tile, out int hills, out var nearby))
+            if (!WorldClimate.TryNearby(tile, out int hills, out var nearby))
                 return WeatherTraits.None;
             kept = new AtmosphereLocalWind(place, hills, nearby).Kept;
             offSea = planet.Orbital().OffSea(place.LongitudeDeg, place.LatitudeDeg, nearby);

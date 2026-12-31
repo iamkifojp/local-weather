@@ -48,7 +48,7 @@ internal sealed class TileWindPreview
                 }
             }
             var climate = systems;
-            if (!PlanetsmithWorldTiles.TrySite(tile, out var place, out var local))
+            if (!WorldClimate.TrySite(tile, out var place, out var local))
                 return Save(key, Unavailable);
             working = key;
             work = Task.Run(() => TurbineEstimate.Calculate(climate, place, local, key.TurbineSpeed, key.TurbineDirection));
