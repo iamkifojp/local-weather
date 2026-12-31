@@ -5,6 +5,8 @@
     <Deterministic>true</Deterministic>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+    <!-- Source Link writes the local checkout path into the published DLL. -->
+    <EnableSourceLink>false</EnableSourceLink>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 

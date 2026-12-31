@@ -48,8 +48,8 @@ Reviewed 5E, `44a1aca..c985fc8`, including the 5D fixes in `923a47d`, against th
 | [6D complete](6d-performance.md) | Codex | Performance and compatibility | Seven checks passed, [compatibility](../COMPATIBILITY.md) updated |
 | 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
 | 6B-3 | Claude Code | Japanese and Chinese, once the English text is final | No missing text, and the layout fits in all three languages |
-| 6F | Antigravity | Final visual review | The owner accepts the look in ordinary play |
-| 6G | Codex | Package and handoff | The staged package loads by itself. **Gate F:** the owner approves and uploads |
+| 6F | Antigravity | Final visual review | **Deferred by the owner, 31 December 2026.** [Brief](6f-visual-review.md) kept for later |
+| [6G](6g-staging.md) | Antigravity (was Codex) | Package and handoff | The staged package loads by itself. **Gate F:** the owner approves and uploads |
 
 Turns are defaults and can swap on quota limits. The owner approved W1–W4 and their [defaults](w1-winter-cyclones.md#approved-plan) on 31 December 2026.
 
@@ -330,8 +330,8 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 ## 6E to 6G
 
 - **6E · Claude Code.** Lead with what a player sees when choosing a site and living through a storm. State that Local Weather moderates planets outside its normal range. Send raw clips before making any GIF. Capture on `showcase-capture`. The Japanese page follows the final English.
-- **6F · Antigravity.** [Brief](6f-visual-review.md). Ordinary play at normal speed: cloud motion, moving shadows, squalls, dusk and sandstorms. This is also the time for the owner's 4E comfort review and HUD mouse checks.
-- **6G · Codex.** Version number, changelog, NumPy licence notice (missing from [NOTICE.txt](../../Mod/NOTICE.txt)), package without test files, and one clean load of that package.
+- **6F · Antigravity. Deferred by the owner.** [Brief](6f-visual-review.md). Ordinary play at normal speed: cloud motion, moving shadows, squalls, dusk and sandstorms. This is also the time for the owner's 4E comfort review and HUD mouse checks.
+- **6G · Antigravity.** [Brief](6g-staging.md). Version number, changelog, NumPy licence notice (missing from [NOTICE.txt](../../Mod/NOTICE.txt)), package without test files, and one clean load of that package.
 
 ## Not in this release
 

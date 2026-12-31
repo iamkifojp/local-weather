@@ -1,6 +1,6 @@
 # 6F · Final visual review
 
-**Brief for Antigravity · 31 December 2026 · Written by Claude Code. Not started.** The last look at 1.2 before Codex packages it in 6G.
+**Brief for Antigravity · 31 December 2026 · Written by Claude Code. Deferred by the owner the same day, not started.** 1.2 goes to [staging](6g-staging.md) without it. The last look at 1.2 before Codex packages it in 6G.
 
 ## Goal
 

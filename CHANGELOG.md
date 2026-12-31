@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · The build no longer writes the local folder path into the published DLL. `tools/release/check_dll.py` checks for it. Clean Release build, no game launch.
+
 - 31 December 2026 · Japanese and Simplified Chinese now cover all 1.2 text, and the "Cloudy" label can be translated. Entries, placeholders and build checked, one windowed look per language.
 
 - 31 December 2026 · New games start with 1.2 weather, and it is no longer marked as in testing. Existing saves keep their weather. Build checked, no game launch.

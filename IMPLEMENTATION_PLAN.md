@@ -3413,3 +3413,10 @@ For the final version. The trial build stays as it is for T3.
 - Checks: keys, placeholders and XML match English, build clean, one windowed run per language passed 1/1 (`languages-6b3.feature`, pictures in ignored `.local/atmosphere/6b3/look/`).
 - The owner accepted the Chinese, so 6B-3 is closed. **Next:** [6F visual review](docs/atmosphere/6f-visual-review.md), Antigravity.
 - **Owner review, same day:** storm wind damage is now 风暴伤害 in the game and on the page. The English page lists the three included languages near the bottom.
+
+### 6F deferred, 6G briefed · 31 December 2026 · Claude Code
+
+- The owner skipped the 6F visual review for now. Its unseen scenes stay listed in [the brief](docs/atmosphere/6f-visual-review.md).
+- [6G staging](docs/atmosphere/6g-staging.md) goes to Antigravity instead of Codex.
+- Source Link wrote the local folder path into the DLL's debug data, in 1.1.0 as well. It is off, and the Release build is clean by `tools/release/check_dll.py`.
+- **Next:** 6G, Antigravity. Then Gate F, the owner's upload.
