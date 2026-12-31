@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [Real Earth H3 review](docs/atmosphere/6h-real-earth-loader.md#h3-review-fixes--31-december-2026--codex). Restored climate checks, measured landing work across callers and checked three Planetsmith sites at full precision. Both builds and three windowed scenarios passed. No gameplay changes.
+
 - 31 December 2026 · Turbine wind speed now starts on Balanced in 1.2, so output follows the local wind. Saved choices are kept. The setting's note that speeds are still being calibrated is gone. Settings check passed in the game.
 - 31 December 2026 · [6E third draft](docs/atmosphere/6e-presentation.md). The English 1.2 Workshop page reads as a climate report, explains that winds come from each planet's own land and sea, and has a list of six clips and a trial wind map. The live page is unchanged.
 

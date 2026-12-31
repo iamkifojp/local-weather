@@ -3366,3 +3366,9 @@ For the final version. The trial build stays as it is for T3.
 - Owner asked what Real Earth (Worldbuilder) does with the mod. It loads without errors and gets RimWorld's normal weather, because it has no Planetsmith climate. [Run and evidence](docs/atmosphere/6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026). The page says so and recommends Earth-like planet. Full support stays with the standalone release.
 - The owner asked for a brief to bring a basic Real Earth loader into 1.2: [6H, for Antigravity](docs/atmosphere/6h-real-earth-loader.md). The owner added measured sea temperatures: offline they raise Real Earth from 51 to 70 typhoons a year, against 69 on the ERA5 Earth. Not started. It runs on its own branch beside 6E and is dropped from 1.2 if it is not accepted before 6F.
 - **Next:** on approval, merge `main` into `showcase-capture`, search storm dates offline, then one still per shot. Local `main`, unpushed.
+
+### 6H H3 review fixes · 31 December 2026 · Codex on real-earth-loader
+
+- [H3 evidence](docs/atmosphere/6h-real-earth-loader.md#h3-review-fixes--31-december-2026--codex). Restored the climate scenario, pinned exact site values and timed landing work across callers. Tests and documentation only.
+- .NET 10 `dotnet build <project> -c Release --no-restore` passed for `src/LocalWeather.csproj` and `tests/Pickle.Steps/LocalWeather.Steps.csproj`. Windowed `run_pickle.py --scenario-seconds 480` with profiles/filters `realearth-h3/real-earth.feature`, `realearth-h2/real-earth-climate.feature` and `control-11dev/real-earth-control.feature` passed 3/3. Unrelated suites skipped per scope.
+- Measured landing work peaked at 22.31 ms in a frame. Visible smoothness remains unconfirmed. No runtime tuning, H4 or merge. The approved 6E carryovers remain separate.

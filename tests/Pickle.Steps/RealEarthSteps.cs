@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
+using System.Reflection;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -21,7 +21,7 @@ namespace PlanetsmithLocalWeather.Tests;
 
 /// <summary>Stage H3 checks for Real Earth (landing, UI, clouds, storms, filters, save/reload, timing) and the 11-dev control.</summary>
 [PickleSteps]
-public static class RealEarthSteps
+public static partial class RealEarthSteps
 {
     private const string SaveName = "LW-H3-RealEarth";
     private const ulong Main11DevPrint = 0x5dc8fb4dd88e9fb5UL;
@@ -57,6 +57,7 @@ public static class RealEarthSteps
     [AfterScenario]
     public static void Cleanup()
     {
+        StopTiming();
         if (!touchedSettings)
             return;
         touchedSettings = false;
@@ -64,12 +65,8 @@ public static class RealEarthSteps
         Prefs.DevMode = savedDevMode;
     }
 
-    private static void PauseLoadedGame() => Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
-
-    [Given("the Real Earth planet is open on the landing screen with 1.2 enabled", TimeoutSeconds = 400)]
-    public static async Task OpenLanding(PickleContext ctx)
+    private static void Prepare()
     {
-        ctx.Require(ModsConfig.IsActive("primor.realearth") && ModsConfig.IsActive("ferny.worldbuilder"), "Needs Real Earth and Worldbuilder.");
         if (!touchedSettings)
         {
             savedNewWeather = LocalWeatherMod.Settings.NewWeather;
@@ -78,6 +75,80 @@ public static class RealEarthSteps
         }
         StormSwitches.TestsDecide = false;
         Prefs.DevMode = true;
+    }
+
+    // Observe all landing callers, including work done before the test first polls Ready.
+    // Count nested calls once for the frame total, retaining each operation's own peak.
+    private static readonly Harmony TimerPatches = new("localweather.pickle.h3.timing");
+    private static readonly MethodBase[] Timed =
+    [
+        AccessTools.Method(typeof(LandingPlanet), nameof(LandingPlanet.Ready)),
+        AccessTools.GetDeclaredConstructors(typeof(RealEarthClimate)).Single(c => !c.IsStatic),
+        AccessTools.Method(typeof(RealEarthClimate), "EnsureCoastDistance"),
+        AccessTools.Method(typeof(WorldClimate), nameof(WorldClimate.SurveyBatch)),
+    ];
+    private static readonly Dictionary<MethodBase, double> peaks = new();
+    private static int depth, frame;
+    private static double frameMs, peakFrameMs;
+    private static bool timing;
+
+    private static void StartTiming()
+    {
+        peaks.Clear();
+        depth = 0;
+        frame = -1;
+        peakFrameMs = frameMs = 0;
+        timing = true;
+        foreach (MethodBase method in Timed)
+            TimerPatches.Patch(method, new HarmonyMethod(typeof(RealEarthSteps), nameof(BeginRead)),
+                new HarmonyMethod(typeof(RealEarthSteps), nameof(EndRead)));
+    }
+
+    private static void BeginRead(out long __state)
+    {
+        depth++;
+        __state = Stopwatch.GetTimestamp();
+    }
+
+    private static void EndRead(MethodBase __originalMethod, long __state)
+    {
+        double ms = Stopwatch.GetElapsedTime(__state).TotalMilliseconds;
+        peaks[__originalMethod] = Math.Max(peaks.GetValueOrDefault(__originalMethod), ms);
+        if (--depth != 0)
+            return;
+        if (frame != Time.frameCount)
+            (frame, frameMs) = (Time.frameCount, 0);
+        frameMs += ms;
+        peakFrameMs = Math.Max(peakFrameMs, frameMs);
+    }
+
+    private static void ReportTiming(PickleContext ctx)
+    {
+        Note($"landing peak instrumented main-thread work per frame={peakFrameMs:F2} ms");
+        foreach (MethodBase method in Timed)
+        {
+            ctx.Assert(peaks.TryGetValue(method, out double ms), $"Missing landing timing for {method.Name}");
+            Note($"landing {method.DeclaringType!.Name}.{method.Name} peak call={ms:F2} ms");
+        }
+    }
+
+    private static void StopTiming()
+    {
+        if (!timing)
+            return;
+        foreach (MethodBase method in Timed)
+            TimerPatches.Unpatch(method, HarmonyPatchType.All, TimerPatches.Id);
+        timing = false;
+    }
+
+    private static void PauseLoadedGame() => Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+
+    [Given("the Real Earth planet is open on the landing screen with 1.2 enabled", TimeoutSeconds = 400)]
+    public static async Task OpenLanding(PickleContext ctx)
+    {
+        ctx.Require(ModsConfig.IsActive("primor.realearth") && ModsConfig.IsActive("ferny.worldbuilder"), "Needs Real Earth and Worldbuilder.");
+        Prepare();
+        StartTiming();
         await ctx.WaitUntil(() => !LongEventHandler.AnyEventNowOrWaiting, 60f);
         Game? previous = Current.Game;
 
@@ -105,24 +176,8 @@ public static class RealEarthSteps
         await ctx.WaitUntil(() => WorldRendererUtility.WorldSelected && Find.WorldInterface.everReset, 30f);
 
         long wallStart = Stopwatch.GetTimestamp();
-        int frames = 0;
-        double totalReadyMs = 0, maxFrameMs = 0;
-        float deadline = Time.realtimeSinceStartup + 60f;
-        while (Time.realtimeSinceStartup < deadline)
-        {
-            long f0 = Stopwatch.GetTimestamp();
-            AtmosphereWorld? ready = LandingPlanet.Ready();
-            double elapsed = Stopwatch.GetElapsedTime(f0).TotalMilliseconds;
-            frames++;
-            totalReadyMs += elapsed;
-            if (elapsed > maxFrameMs)
-                maxFrameMs = elapsed;
-            if (ready != null)
-                break;
-            await ctx.WaitFrames(1);
-        }
-        double wallMs = Stopwatch.GetElapsedTime(wallStart).TotalMilliseconds;
-        Note($"landing read: ready={LandingPlanet.Ready() != null}, trouble={LandingPlanet.Trouble ?? "none"}, frames={frames}, totalReadyCallMs={totalReadyMs:F1}, maxSingleFrameMs={maxFrameMs:F2}, wallMs={wallMs:F0}");
+        await ctx.WaitUntil(() => LandingPlanet.Ready() != null || LandingPlanet.Trouble != null, 60f);
+        Note($"landing wait after world selection: {Stopwatch.GetElapsedTime(wallStart).TotalMilliseconds:F0} ms");
         ctx.Assert(LandingPlanet.Ready() != null && LandingPlanet.Trouble == null, $"LandingPlanet failed: {LandingPlanet.Trouble ?? "timeout"}");
         ctx.Require(RealEarthClimate.TryGet(Find.World, Find.WorldGrid.Surface, out RealEarthClimate? re, out string why), $"RealEarthClimate.TryGet failed: {why}");
         ctx.Assert(re!.UsesMeasuredSea, $"Expected UsesMeasuredSea == true (spread {re.SeaSpreadC:F4} C).");
@@ -205,6 +260,9 @@ public static class RealEarthSteps
         ctx.Assert((mumbaiTraits & WeatherTraits.Monsoon) != 0, $"Mumbai should have Monsoon trait, got {mumbaiTraits}.");
         ctx.Assert((saharaTraits & WeatherTraits.Monsoon) == 0, $"Sahara should not have Monsoon trait, got {saharaTraits}.");
         ctx.Assert(!TileClimateReader.TryGetTileClimate(numazuTile, out _), "1.1 TileClimateReader must stay false on Real Earth.");
+
+        ReportTiming(ctx);
+        StopTiming();
 
         // 5. Planet page
         ctx.Require(PlanetPage.World?.Report != null, "PlanetPage.World.Report is null.");
@@ -361,24 +419,19 @@ public static class RealEarthSteps
         ctx.Assert(!report.Changed, $"Expected 11-dev Changed == false, got {report.Changed}.");
         ctx.Assert(Math.Abs(report.StormsUsed - Main11DevStorms) < 1e-6, $"11-dev stormsUsed {report.StormsUsed:F4} != main {Main11DevStorms:F4}.");
 
-        (int Tile, string Winter, string Summer, string Rain, string Damp, string Inland, string Monsoon)[] expected =
+        // Exact binary16 values decoded from legacy.rws climateFields. Main rounds rainfall to whole mm.
+        (int Tile, double Winter, double Summer, double Rain, double Damp, double Inland, double Monsoon)[] expected =
         [
-            (284348, "20.0", "34.4", "2376", "1.48", "0.05", "0.94"),
-            (277296, "-14.4", "26.4", "694", "1.96", "1.00", "0.00"),
-            (232, "26.8", "36.4", "2924", "1.65", "0.05", "0.36"),
+            (284348, 20.046875, 34.375, 2376, 1.4814453125, 0.04998779296875, 0.94140625),
+            (277296, -14.3671875, 26.390625, 694, 1.958984375, 1, 0),
+            (232, 26.796875, 36.4375, 2924, 1.6533203125, 0.04998779296875, 0.35595703125),
         ];
         foreach (var exp in expected)
         {
             ctx.Require(WorldClimate.TryPlace(new PlanetTile(exp.Tile), out AtmospherePlace p), $"WorldClimate.TryPlace failed on 11-dev tile {exp.Tile}.");
-            string wi = p.WinterC.ToString("F1", CultureInfo.InvariantCulture);
-            string su = p.SummerC.ToString("F1", CultureInfo.InvariantCulture);
-            string rn = p.AnnualRainMm.ToString("F0", CultureInfo.InvariantCulture);
-            string dp = p.Dampness.ToString("F2", CultureInfo.InvariantCulture);
-            string il = p.Inland.ToString("F2", CultureInfo.InvariantCulture);
-            string mn = p.Monsoon.ToString("F2", CultureInfo.InvariantCulture);
-            Note($"11-dev tile {exp.Tile}: wi={wi}, su={su}, rain={rn}, damp={dp}, inland={il}, monsoon={mn}");
-            ctx.Assert(wi == exp.Winter && su == exp.Summer && rn == exp.Rain && dp == exp.Damp && il == exp.Inland && mn == exp.Monsoon,
-                $"11-dev tile {exp.Tile} differed from main: got ({wi}, {su}, {rn}, {dp}, {il}, {mn}), expected ({exp.Winter}, {exp.Summer}, {exp.Rain}, {exp.Damp}, {exp.Inland}, {exp.Monsoon}).");
+            var actual = (exp.Tile, p.WinterC, p.SummerC, p.AnnualRainMm, p.Dampness, p.Inland, p.Monsoon);
+            Note($"11-dev site {actual}");
+            ctx.Assert(actual == exp, $"11-dev site differed from main: got {actual}, expected {exp}.");
         }
     }
 
