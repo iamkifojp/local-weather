@@ -3,6 +3,7 @@
 ## Unreleased · Developer trial
 
 - 31 December 2026 · Turbine wind speed now starts on Balanced in 1.2, so output follows the local wind. Saved choices are kept. The setting's note that speeds are still being calibrated is gone. Settings check passed in the game.
+- 31 December 2026 · [6E fourth draft](docs/atmosphere/6e-presentation.md). The page names Planetsmith at the top, explains the Sky Panel, and plans two wind maps, one of Real Earth. Length and formatting checked. Text only, no game launch.
 - 31 December 2026 · [6E third draft](docs/atmosphere/6e-presentation.md). The English 1.2 Workshop page reads as a climate report, explains that winds come from each planet's own land and sea, and has a list of six clips and a trial wind map. The live page is unchanged.
 
 - 31 December 2026 · [6D follow-up](docs/atmosphere/6d-performance.md#follow-up-from-the-6d-review). Winter storms add no measurable tick cost. Site searches begun before the planet is ready start over in Rim Embark and are cleared in Landing Tile Filter, and 1.1-only choices in saved presets are ignored. Two windowed runs passed. No gameplay changes.

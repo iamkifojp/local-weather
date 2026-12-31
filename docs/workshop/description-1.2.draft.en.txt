@@ -1,42 +1,48 @@
 Local Weather 1.2 simulates the wind and clouds of your entire planet. Weather systems form and travel on their own, and each colony receives the conditions that pass over it.
 
-[b]Every planet has its own climate.[/b] The wind is calculated from the actual land, sea and mountains on your world map. A different planet has different winds and storm tracks.
+[b]Every planet created by the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url] mod has its own climate.[/b] The wind is calculated from the actual land, sea and mountains on your world map.
 
 [b]New games start with 1.2 weather.[/b] Existing saves keep 1.1 weather until you switch them in the settings.
 
-[img]{{A: the planet's clouds in motion, with typhoons}}[/img]
+[img]{{A: the planet's clouds in motion on the world map, with typhoons}}[/img]
 
 [h2]Planetary wind[/h2]
 
-Land and sea warm and cool at different rates. The resulting pressure differences drive the wind, and mountains and coastlines redirect it. Local Weather calculates this for your planet through all four seasons, then adds the highs, lows and storms that cross it from day to day.
+Land and sea warm and cool at different rates. The pressure differences drive the wind, and mountains and coastlines redirect it. Local Weather calculates this through all four seasons, then adds the highs, lows and storms that cross the planet.
 
 Around each colony, the nearby terrain changes the wind again. High ground gives shelter from one direction and may leave another exposed.
 
-[img]{{B: wind map, winter}}[/img]
-[i]Surface wind over four winter days on one generated planet, drawn from the mod's own data. The two large systems at upper left are winter storms. The small orange systems further south are typhoons.[/i]
+[img]{{B1: wind map of an Earth-like planet, winter}}[/img]
+[i]Four winter days on an Earth-like planet, drawn from the mod's own wind data.[/i]
+
+[img]{{B2: wind map of Real Earth, winter}}[/img]
+[i]The same on Real Earth. Look for the trade winds, the westerlies of the Southern Ocean and Asia's winter monsoon.[/i]
 
 [h2]How the model fits your planet[/h2]
 
-When a planet loads, Local Weather reads its terrain and seasonal temperatures, and estimates how many typhoons it would produce in a year. Ordinary planets are used exactly as they are.
+Local Weather reads the terrain and seasonal temperatures of each planet and estimates its typhoons per year. Ordinary planets are used exactly as they are. For a planet far outside the usual range, it finds the closest values that still give believable typhoons and rain. Your map, temperatures, everyday wind and yearly rain are not changed. The settings page reports any adjustment.
 
-If a planet is far outside the usual range, the mod finds the closest values that still give believable typhoons and rain. Your map, temperatures, everyday wind and yearly rain are not changed. The settings page reports what was measured and what was adjusted.
+[h2]Fronts and clouds over your colony[/h2]
 
-[h2]Fronts and cloud[/h2]
+A warm front brings thickening cloud, then steady rain. A cold front brings heavier showers, a shift in the wind and cooler air. Cloud shadows drift across the ground, and the Sky Panel shows what is overhead.
 
-A warm front brings thickening cloud, then steady rain. A cold front brings heavier showers, a shift in the wind and cooler air.
+[img]{{C1: cloud shadows crossing the colony}}[/img]
+
+The [b]Sky Panel[/b] has three icons:
 [list]
-[*][b]Sky Panel.[/b] Shows the current cloud and wind above the colony, and the signs of approaching weather.
-[*][b]Cloud shadows.[/b] Drift across the ground as clouds pass overhead.
-[*][b]World map.[/b] From orbit, the clouds of the whole planet are visible. From the ground, only those around your colony.
+[*][b]Wind.[/b] The direction it blows from. An arrow marks strong or light wind.
+[*][b]Clouds.[/b] Ten cloud types, by day and by night. High, thin cloud is often the first sign of a front.
+[*][b]Weather.[/b] Current conditions, or a red warning icon in dangerous weather.
 [/list]
+Point at an icon to learn what it means and what to watch for next.
 
-[img]{{C: cloud shadows and the Sky Panel as a front arrives}}[/img]
+[img]{{C2: a selection of Sky Panel icons}}[/img]
 
 [h2]Winter storms[/h2]
 
-In the colder months, some lows deepen into large storms. Most bring rain or snow, and the coldest can bring blizzards. Alerts are issued up to 12 hours ahead. The world map marks the centre with a red L and shows its warm and cold fronts.
+In the colder months, some lows deepen rapidly into large storms known as bomb cyclones. Most bring rain or snow, and the coldest can bring blizzards. A ring around the sun in the Sky Panel, or a red sunrise, may appear a day ahead. The alert follows up to 12 hours before the storm. The world map marks the centre with a red L and shows its warm and cold fronts.
 
-[img]{{D: winter storm}}[/img]
+[img]{{D: left, a winter storm's front reaches the colony on the world map; right, the blizzard and the Sky Panel warning}}[/img]
 
 [h2]Typhoons[/h2]
 
@@ -44,9 +50,9 @@ Typhoons form over warm sea, are carried by the planet's winds, and weaken over 
 
 Strong wind damages exposed buildings, crops and trees. Rock, walls and mature trees provide shelter. After the eye passes, the wind returns from the opposite side.
 
-[img]{{E: typhoon wind and damage}}[/img]
+[img]{{E: left, a typhoon reaches the colony on the world map; right, wind damage and the Sky Panel warning}}[/img]
 
-[h2]Challenges in the mod[/h2]
+[h2]Challenges for you in Local Weather[/h2]
 
 The location of a colony now affects how it is built and powered.
 [list]
@@ -63,24 +69,24 @@ The location of a colony now affects how it is built and powered.
 
 [h2]Choosing a site[/h2]
 
-The Weather tab reports temperature, rain, snow, wind and storms for the whole year, with an estimate for wind turbines. It also warns of a storm due soon after landing. [b]Rim Embark[/b] and [b]Landing Tile Filter[/b] can search for windy, calm, snowy, monsoon or typhoon regions.
+The Weather tab reports temperature, rain, snow, wind and storms for the whole year, with an estimate for wind turbines. It also warns of a storm due soon after landing. [b]Rim Embark[/b] and [b]Landing Tile Filter[/b] can search for windy, calm, snowy, monsoon or typhoon regions. To keep searches fast, they use a quick estimate of each site's usual climate, so treat the results as candidates. Check the Weather tab before you land.
 
-Generate 100% of the planet for the best results. The wind calculation needs all of its land and sea. Planetsmith still sets the yearly rainfall of each location.
+Generate 100% of the planet for the best results. The wind calculation needs all of its land and sea.
 
 [h2]Before you subscribe[/h2]
 [list]
-[*][b]Planetsmith is required.[/b] Local Weather runs on planets generated by [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url].
+[*][b]Planetsmith is required.[/b]
 [*][b]Load order.[/b] RimWorld 1.7, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url], Planetsmith, then Local Weather.
 [*][b]Odyssey is optional.[/b] It adds dust storms, river floods and gravships.
 [*][b]Existing colonies.[/b] Local Weather can be added mid-game. Your biomes, annual rainfall and settlements stay as they are. To remove it, wait for any active storm or tornado to pass, then save and keep a backup.
-[*][b]For an Earth-like world,[/b] try [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url] (optional). It works with Planetsmith and gives larger oceans, which bring more typhoons to temperate coasts.
-[*][b]Real Earth (Worldbuilder)[/b] is an optional mod for playing on the actual Earth. It loads alongside Local Weather, but that planet keeps RimWorld's normal weather for now.
+[*][b]For an Earth-like world,[/b] try [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url] (optional). Its larger oceans bring more typhoons to temperate coasts.
+[*][b]Real Earth (Worldbuilder)[/b] is optional and needs 1.2 weather. Sea temperatures there come from ERA5 (Copernicus Climate Change Service).
 [*][b]Incompatible mods.[/b] Atmosphere Overhaul, Dynamic Atmosphere, Seasonal Weather, Nature's Pretty Sweet: Weather Effects, and Predictable Weather also control the weather and cannot be used with Local Weather.
 [/list]
 
 [h2]Visuals and credits[/h2]
 
-Local Weather uses the game's weather effects. Filmed with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]. All five are optional. ReGrowth 2 also adds biome content. Thank you to their authors.
+Filmed with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]. All five are optional. Thank you to their authors.
 
 [h2]Other mods by iamkifojp[/h2]
 [list]

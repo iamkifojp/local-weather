@@ -3366,3 +3366,10 @@ For the final version. The trial build stays as it is for T3.
 - Owner asked what Real Earth (Worldbuilder) does with the mod. It loads without errors and gets RimWorld's normal weather, because it has no Planetsmith climate. [Run and evidence](docs/atmosphere/6c5-checker.md#real-earth-cannot-run-12-weather-yet--31-december-2026). The page says so and recommends Earth-like planet. Full support stays with the standalone release.
 - The owner asked for a brief to bring a basic Real Earth loader into 1.2: [6H, for Antigravity](docs/atmosphere/6h-real-earth-loader.md). The owner added measured sea temperatures: offline they raise Real Earth from 51 to 70 typhoons a year, against 69 on the ERA5 Earth. Not started. It runs on its own branch beside 6E and is dropped from 1.2 if it is not accepted before 6F.
 - **Next:** on approval, merge `main` into `showcase-capture`, search storm dates offline, then one still per shot. Local `main`, unpushed.
+
+### 6E fourth draft · 31 December 2026 · Claude Code
+
+- [Page](docs/workshop/description-1.2.draft.en.txt) revised on the owner's notes: Planetsmith named at the top, two wind maps, the Sky Panel explained, bomb cyclones, map and colony pictures for storms, and site searches described as estimates. About 7,900 characters with real image links, limit 8,000. [Media list](docs/atmosphere/6e-presentation.md).
+- Trial wind maps made offline for an Earth-like planet and Real Earth. **B2 and the Real Earth line go in only if 6H joins 1.2**; the fallback line is in the media list. No code changed and no game launched.
+- **Open for the owner:** [strong everyday wind over open sea near the equator](docs/atmosphere/6e-presentation.md#open-strong-everyday-wind-near-the-equator), rare and almost never on land. Cause unknown. Also still open: approval of this draft, and the live turbine check.
+- 6H: Antigravity reports H1 and H2 done and is on H3, on `real-earth-loader`. Not reviewed here yet; that is H4.
