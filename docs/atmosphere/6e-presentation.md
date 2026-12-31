@@ -119,3 +119,21 @@ Everyone in view must be doing something sensible. Check each person's job befor
 | D2 | Luge carries firewood home, Henry plays horseshoes |
 | E2 | People haul rice in or run for shelter. Nobody stands in the kitchen |
 | F | Henry builds the turbine, others work the fields |
+
+## Raw clips, 31 December 2026
+
+Filmed inside the game in a window, frame by frame, at 1920 x 1080 and 30 frames a second. Raw files stay in ignored local storage. **Awaiting the owner's approval. No GIFs made yet.**
+
+| Clip | Length | Shows |
+|---|---:|---|
+| A | 8.9 s | Three days of clouds from hour 3556, 8 hours a second, two typhoons. Day and night off |
+| C | 9.8 s | Flatiron, hour 4762.28. A shadow crosses the fields during the harvest |
+| D | 9.8 s | Last Lantern. Luge brings firewood, Henry plays horseshoes |
+| E | 9.8 s | Port Kestrel (moved copy), **Realistic** damage. Rice hauled in while walls and roofs go. The caption must name the setting |
+| F | 15 s | Flatiron. Placing a turbine, Henry building it, then 1,735-1,744 W across the wind and 3,450 W facing it |
+
+- **Checked:** each final take passed 1/1. Nobody in view was idle at any logged check. People facing the wrong way appeared only on the first frame, which is trimmed.
+- **Facing fault (owner's report):** the capture's own frame stepping skipped the game's turning step. It was never in the mod.
+- **Mod fault found:** Weather Reimagined makes the game's weather drawing pass through our hook twice a frame. Cloud shadows, storm mist and wind streaks were drawn twice, so shadows were too dark and streaks ran at double speed. Fixed in `cbc4860`. The streak clock now gains 2 s per 60 frames.
+- **Effect on the approved stills:** C1, D and E were taken before the fix. Use frames from these clips where the page needs a still.
+- **Not tested:** the fix without Weather Reimagined, where the game draws once and nothing should change.
