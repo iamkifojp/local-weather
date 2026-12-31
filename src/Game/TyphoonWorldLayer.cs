@@ -43,8 +43,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     private readonly Material shadow = Ink(new(.18f, .04f, .08f), .80f, 3);
     private readonly Material forecast = Ink(Color.white, .58f, 4);
     private readonly Material marker = Ink(Color.white, 1f, 5);
-    // A winter storm's weather map, in the usual colours. The pale line under each stroke keeps it clear over dark ground and sea.
-    private readonly Material under = Ink(new(.95f, .97f, 1f), .80f, 6);
+    // A winter storm's weather map, in the usual colours.
     private readonly Material joined = Ink(new(.52f, .24f, .68f), 1f, 7);
     private readonly Material warm = Ink(new(.86f, .13f, .16f), 1f, 8);
     private readonly Material cold = Ink(new(.12f, .36f, .84f), 1f, 8);
@@ -80,7 +79,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         void Release()
         {
             layer.Dispose();
-            foreach (Material material in new[] { layer.rain, layer.edge, layer.shadow, layer.forecast, layer.marker, layer.under, layer.joined, layer.warm, layer.cold })
+            foreach (Material material in new[] { layer.rain, layer.edge, layer.shadow, layer.forecast, layer.marker, layer.joined, layer.warm, layer.cold })
             {
                 if (material == null) continue;
                 UnityEngine.Object.Destroy(material.mainTexture);
@@ -131,7 +130,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         // The new weather draws clouds above rivers and roads, and the storm signs go above those.
         int lift = WorldMaterials.DebugTileRenderQueue + (LiveTyphoonMap.Applies ? AboveClouds : 0);
         (rain.renderQueue, edge.renderQueue, shadow.renderQueue, forecast.renderQueue, marker.renderQueue) = (lift + 1, lift + 2, lift + 3, lift + 4, lift + 5);
-        (under.renderQueue, joined.renderQueue, warm.renderQueue, cold.renderQueue) = (lift + 6, lift + 7, lift + 8, lift + 8);
+        (joined.renderQueue, warm.renderQueue, cold.renderQueue) = (lift + 7, lift + 8, lift + 8);
         long now = GenTicks.TicksAbs;
         shown.Clear();
         foreach (var (id, until) in VisibleStorms()) shown.Add(id, until);
@@ -231,7 +230,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
     // A simple version of a forecast's weather map: a red L, then the joined, warm and cold fronts in purple, red and blue.
     private void Chart(WinterChart chart)
     {
-        const float half = .17f, rim = .09f, apart = 2.5f;
+        const float half = .17f, apart = 2.5f;
         Vector3 centre = LiveMapStorm.Point(chart.Centre), ahead = Unit(chart.Ahead);
         // A deeper storm has a larger letter.
         float size = Mathf.Lerp(.85f, 1.35f, Mathf.Clamp01((float)chart.Hpa / 32f));
@@ -246,22 +245,16 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         Vector3 At(float x, float y) => (centre + (east * x + north * y) * (size * Mathf.Deg2Rad)).normalized;
         Vector3 top = At(-.6f, 1.25f), corner = At(-.6f, -1f), end = At(.75f, -1f);
         float pen = .24f * size;
-        foreach (var (ink, wide) in new[] { (under, pen + rim), (warm, pen) })
-        {
-            Stroke(top, corner, wide, ink);
-            Stroke(corner, end, wide, ink);
-            foreach (Vector3 tip in new[] { top, corner, end })
-                Band(tip, 0f, wide, ink);
-        }
+        Stroke(top, corner, pen, warm);
+        Stroke(corner, end, pen, warm);
+        foreach (Vector3 tip in new[] { top, corner, end })
+            Band(tip, 0f, pen, warm);
 
         void Front(Direction[] line, Material ink, float first, Func<int, bool> round)
         {
             Vector3[] points = Array.ConvertAll(line, LiveMapStorm.Point);
             for (int i = 1; i < points.Length; i++)
-            {
-                Stroke(points[i - 1], points[i], half + rim, under);
                 Stroke(points[i - 1], points[i], half, ink);
-            }
             float walked = 0f, next = first;
             int count = 0;
             for (int i = 1; i < points.Length; i++)
@@ -277,20 +270,17 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
                         away = -away;
                     Vector3 Spot(float x, float y) => (at + (along * x + away * y) * Mathf.Deg2Rad).normalized;
                     bool bump = round(count++);
-                    foreach (var (paint, grow) in new[] { (under, rim), (ink, 0f) })
+                    if (!bump)
                     {
-                        if (!bump)
-                        {
-                            Patch(Spot(-.62f - 1.6f * grow, 0f), Spot(0f, 1.15f + 2f * grow), Spot(.62f + 1.6f * grow, 0f), at, paint);
-                            continue;
-                        }
-                        const int slices = 12;
-                        float r = .68f + grow;
-                        for (int k = 0; k < slices; k++)
-                        {
-                            float p = Mathf.PI * k / slices, q = Mathf.PI * (k + 1) / slices;
-                            Patch(Spot(r * Mathf.Cos(p), r * Mathf.Sin(p)), Spot(r * Mathf.Cos(q), r * Mathf.Sin(q)), at, at, paint);
-                        }
+                        Patch(Spot(-.62f, 0f), Spot(0f, 1.15f), Spot(.62f, 0f), at, ink);
+                        continue;
+                    }
+                    const int slices = 12;
+                    const float r = .68f;
+                    for (int k = 0; k < slices; k++)
+                    {
+                        float p = Mathf.PI * k / slices, q = Mathf.PI * (k + 1) / slices;
+                        Patch(Spot(r * Mathf.Cos(p), r * Mathf.Sin(p)), Spot(r * Mathf.Cos(q), r * Mathf.Sin(q)), at, at, ink);
                     }
                 }
                 walked += step;
