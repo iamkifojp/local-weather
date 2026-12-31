@@ -62,7 +62,7 @@ Each stage ends with a commit on the branch and a 3–5 line handoff note at the
 Build the input and make 1.2 start for a colony near Numazu.
 
 - 1.2 is active with no trouble message, and the colony is controlled by it.
-- Land, sea, height, winter and summer match `<project>/.local/atmosphere/6c5/real.bin`, the offline copy of the same planet. The header is two 32-bit integers, tile count and seed. Then come longitude, latitude, land, ocean, height, winter and summer, then 360 northern and 360 southern track values. `.local/atmosphere/6e/windmap/Program.cs` reads it. Report the number of differing tiles and the largest difference. Explain any difference and do not hide it with a wide limit.
+- Land, sea, height, winter and summer match `<project>/.local/atmosphere/6c5/real.bin`, the offline copy of the same planet. The header is two 32-bit integers, tile count and seed. Everything after it is 64-bit numbers: longitude, latitude, land, ocean, height, winter and summer, then 360 northern and 360 southern track values. `.local/atmosphere/6e/windmap/Program.cs` reads it. Report the number of differing tiles and the largest difference. Explain any difference and do not hide it with a wide limit.
 - Print yearly rain, winter, summer, distance inland, dampness and monsoon strength for Numazu, Naha, Miami, London, Singapore, Mumbai and a Sahara tile. Mumbai should be monsoonal and the Sahara dry.
 - Outdoor temperature with 1.2 off is the same as before the change.
 
