@@ -162,7 +162,7 @@ internal static class StormSkyPatch
     private static OffsetRainOverlay? rainOverlay1;
     private static OffsetRainOverlay? rainOverlay2;
     private static Material? veilMaterial;
-    private static int lastOverlayTick = -1;
+    private static int lastOverlayTick = -1, mistFrame = -1;
 
     /// <summary>False if the game's methods could not be patched, or if the patch failed while running.</summary>
     internal static bool IsActive { get; private set; }
@@ -307,8 +307,10 @@ internal static class StormSkyPatch
 
     private static void DrawMistOverlay(Map ___map)
     {
-        if (!StormPresentationState.VisualTrialEnabled || !IsActive || ___map != Find.CurrentMap)
+        if (!StormPresentationState.VisualTrialEnabled || !IsActive || ___map != Find.CurrentMap || mistFrame == Time.frameCount)
             return;
+        // Another mod may send the game's weather drawing through here twice a frame.
+        mistFrame = Time.frameCount;
 
         try
         {

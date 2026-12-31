@@ -156,8 +156,14 @@ internal static class AtmospherePatches
         CloudShadows.Light(CloudShadows.Under(map, sky.Even), sky.Flat, clear, ref __result);
     }
 
+    private static int drawnFrame = -1;
+
     private static void DrawShadows(WeatherManager __instance)
     {
+        // Weather Reimagined stops the game's own call and makes another, and both reach this. Twice over, shadows are too dark and streaks too fast.
+        if (drawnFrame == Time.frameCount)
+            return;
+        drawnFrame = Time.frameCount;
         try
         {
             CloudShadows.Draw(__instance.map);

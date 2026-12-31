@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · Fixed cloud shadows, storm mist and wind streaks being drawn twice a frame with Weather Reimagined, which made shadows too dark and streaks too fast. Found while filming for 6E.
+
 - 31 December 2026 · [First 6E stills](docs/atmosphere/6e-presentation.md#first-stills-31-december-2026) for the 1.2 page, from the 1.1 colonies. Awaiting approval. No mod code changed.
 
 - 31 December 2026 · [Real Earth H3 review](docs/atmosphere/6h-real-earth-loader.md#h3-review-fixes--31-december-2026--codex). Restored climate checks, measured landing work across callers and checked three Planetsmith sites at full precision. Both builds and three windowed scenarios passed. No gameplay changes.
