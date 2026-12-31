@@ -137,3 +137,9 @@ Filmed inside the game in a window, frame by frame, at 1920 x 1080 and 30 frames
 - **Mod fault found:** Weather Reimagined makes the game's weather drawing pass through our hook twice a frame. Cloud shadows, storm mist and wind streaks were drawn twice, so shadows were too dark and streaks ran at double speed. Fixed in `cbc4860`. The streak clock now gains 2 s per 60 frames.
 - **Effect on the approved stills:** C1, D and E were taken before the fix. Use frames from these clips where the page needs a still.
 - **Not tested:** the fix without Weather Reimagined, where the game draws once and nothing should change.
+
+### Owner review of the raw clips
+
+- **Cloud shadows:** the owner asked for a wider view so the shape shows. Flatiron at that width reached the map edge, and its mottled grass hid the outlines. Now filmed at **Red Basin**, hour 6585.1, broken stratocumulus, 52 cells tall. Henry and Volga carry steel in, Blonde harvests indoors. A second hour, 6616, was a sandstorm and is rejected. The sun is low in the chosen hour, so the shadows are soft. **Awaiting approval.**
+- **Turbines:** the clip was too slow to compare. Replaced by one side-by-side picture made from frames of clip F, with the power output written large. Both turbines stand in the same west wind on the Balanced setting.
+- Clips A, D and E: no comments yet.
