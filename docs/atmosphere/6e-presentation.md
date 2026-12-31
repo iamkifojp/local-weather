@@ -1,6 +1,6 @@
 # 6E · Workshop page and media
 
-**31 December 2026 · Claude Code · Fourth draft, page and picture list approved by the owner.** The live page is unchanged and nothing has been filmed in the game. The first draft is in commit `c7a07ee`.
+**31 December 2026 · Claude Code · Fourth draft, page and picture list approved by the owner.** The live page is unchanged. First stills taken, waiting for the owner; no clips yet. The first draft is in commit `c7a07ee`.
 
 - [Draft page](../workshop/description-1.2.draft.en.txt)
 - [Draft update note](../workshop/update-1.2.0.draft.txt)
@@ -93,3 +93,29 @@ Shorten the in-game description to match the page. Remove the fog, preset and bl
 - `TurbineSpeedTip` said speeds were still being calibrated. Removed in all three languages.
 - `NewWeatherTip` says "Site filters cannot search for its storms yet". They can find typhoon coasts, but not blizzards or heavy snow.
 - "In testing" in three places, if the owner drops it at release.
+
+## First stills, 31 December 2026
+
+Taken in a windowed game from copies of the 1.1 colonies, running 1.2 weather with real storms. Waiting for the owner's approval.
+
+| Shot | Colony | Hour | Notes |
+|---|---|---:|---|
+| A | Planet | 3592 | Two typhoons in view, settlement icons hidden for the picture |
+| C1 | Flatiron | 4762.5 | A cloud edge over the fields, light wind. Replaces Quiet Hollow, where two searches found no suitable hour |
+| C2 | Several | | Six real panels: fair, high cloud, night, thunderstorm, winter storm, typhoon |
+| D | Last Lantern | 6107.6 | Snow, -37 C, the front beside the colony |
+| E | Port Kestrel | about 2962 | Copy of the colony moved about 450 km to a coast that a 62 m/s typhoon crosses. Its own coast stays below 17 m/s in 60 years |
+| F | Flatiron | 7404.5 | 10.3 m/s from the west: 3,450 W facing the wind, 1,757 W across it |
+
+**E uses Realistic wind damage.** On Balanced the same storm cracked walls but broke none. On Realistic it broke seven of the walls listed and took constructed roof from 530 to 289 cells. The caption must say Realistic.
+
+### People in the clips (owner, 31 December 2026)
+
+Everyone in view must be doing something sensible. Check each person's job before and during a take, and reject a take with anyone standing idle.
+
+| Clip | Activity |
+|---|---|
+| C1 | Henry and others harvest and haul the crop while the shadow crosses |
+| D2 | Luge carries firewood home, Henry plays horseshoes |
+| E2 | People haul rice in or run for shelter. Nobody stands in the kitchen |
+| F | Henry builds the turbine, others work the fields |
