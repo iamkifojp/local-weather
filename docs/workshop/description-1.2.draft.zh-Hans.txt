@@ -4,7 +4,7 @@
 
 [b]新游戏默认使用1.2版天气。[/b]已有存档仍使用1.1版，直到你在设置中切换。
 
-[img]{{gif-A-planet.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/9569547105809937007/FB31FBA388B717DD3086F4664D0CB5F9FA5283F9/[/img]
 
 [h2]行星风系[/h2]
 
@@ -12,10 +12,10 @@
 
 殖民地周围的地形会再次改变风。高地能挡住一个方向的风，另一个方向却可能毫无遮挡。
 
-[img]{{gif-B1-wind-earthlike.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/17461134465874935921/5E41B68E5E5C4F6B0C72CD6F40CB2D5751DBBC69/[/img]
 [i]类地星球上北半球冬季的四天，根据模组自身的风力数据绘制。[/i]
 
-[img]{{gif-B2-wind-real-earth.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/11987833553310959098/711B70869AB51BEE32B2911A3F1A2DD5FB16FEA2/[/img]
 [i]Real Earth 上的同一季节。可以看到信风、南大洋的西风带和亚洲的冬季风。[/i]
 
 [h2]模型如何适应你的星球[/h2]
@@ -26,7 +26,7 @@
 
 暖锋带来逐渐增厚的云层，随后是持续降雨。冷锋带来更强的阵雨、风向转变和较凉的空气。云影会从地面上掠过。
 
-[img]{{gif-C-cloud-shadows.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/9831832151901174682/DC16DB2C043DB2972B07B14B3FC4F19B77DA78A8/[/img]
 
 [b]天空面板[/b]有三个图标：
 [list]
@@ -36,13 +36,13 @@
 [/list]
 把鼠标移到图标上即可查看说明。
 
-[img]{{C2-sky-panels.jpg}}[/img]
+[img]https://images.steamusercontent.com/ugc/9899380099824285954/E89726C68095132ECD4ADB52F678E5B44595BFA7/[/img]
 
 [h2]冬季风暴[/h2]
 
 在较冷的月份，有些低压会迅速增强，形成被称为“炸弹气旋”的大型风暴。大多数带来雨或雪，最寒冷的地方可能出现暴雪。提前一天，天空面板上可能出现日晕或赤红朝霞。警报最早在风暴到来前12小时发出。世界地图用红色的“L”标出中心，并显示暖锋和冷锋。
 
-[img]{{gif-D-winter-storm.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/9658609003868436276/52925ADE754A4AACCE93AAE1267EA3D7F1A4E22E/[/img]
 
 [h2]台风[/h2]
 
@@ -50,7 +50,7 @@
 
 强风会损坏暴露在外的建筑、作物和树木。岩石、墙壁和成熟的树木可以挡风。台风眼过后，风会从相反方向再次来袭。
 
-[img]{{gif-E-typhoon.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/18107416717574669892/7748D5B7B17A173AEFD312E652016944D2587C0F/[/img]
 [i]拍摄时，风暴伤害设为“写实”。[/i]
 
 [h2]一方天气带来的挑战[/h2]
@@ -64,7 +64,7 @@
 [*][b]干燥内陆。[/b]白天炎热，夜晚寒冷，旱天雷可能引发火灾。
 [/list]
 
-[img]{{F-turbines-compare-zh.png}}[/img]
+[img]https://images.steamusercontent.com/ugc/12340108021882353600/93180E4C9430D6B60BDA2A129EA15E3EEC8B29AF/[/img]
 
 [b]想要更高难度，[/b]可将发电机风速、发电机风向和风暴伤害都设为“写实”，并在气候恶劣的地方定居。这样一来，大多数地点的风力发电会很少，侧对风的发电机完全不发电，风暴还能掀掉屋顶。台风的数量和强度也可以调整。
 

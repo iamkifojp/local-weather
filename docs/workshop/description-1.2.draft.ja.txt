@@ -4,7 +4,7 @@
 
 [b]新しいゲームは1.2の天気で始まります。[/b]既存のセーブは、設定で切り替えるまで1.1のままです。
 
-[img]{{gif-A-planet.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/9569547105809937007/FB31FBA388B717DD3086F4664D0CB5F9FA5283F9/[/img]
 
 [h2]惑星の風[/h2]
 
@@ -12,10 +12,10 @@
 
 コロニー周辺の地形も風を変えます。高地は、ある方向の風を遮っても、別の方向には無防備かもしれません。
 
-[img]{{gif-B1-wind-earthlike.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/17461134465874935921/5E41B68E5E5C4F6B0C72CD6F40CB2D5751DBBC69/[/img]
 [i]地球に似た惑星の、北半球の冬の4日間。MODの風データから描いた図です。[/i]
 
-[img]{{gif-B2-wind-real-earth.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/11987833553310959098/711B70869AB51BEE32B2911A3F1A2DD5FB16FEA2/[/img]
 [i]Real Earthの同じ季節。貿易風、南極海の偏西風、アジアの冬の季節風が見られます。[/i]
 
 [h2]惑星に合わせた計算[/h2]
@@ -26,7 +26,7 @@
 
 温暖前線が近づくと雲が厚くなり、雨が降り続きます。寒冷前線は強いにわか雨と風向きの変化、涼しい空気をもたらします。地面には雲の影が流れます。
 
-[img]{{gif-C-cloud-shadows.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/9831832151901174682/DC16DB2C043DB2972B07B14B3FC4F19B77DA78A8/[/img]
 
 [b]空のパネル[/b]には3つのアイコンがあります。
 [list]
@@ -36,13 +36,13 @@
 [/list]
 アイコンにカーソルを合わせると説明が出ます。
 
-[img]{{C2-sky-panels.jpg}}[/img]
+[img]https://images.steamusercontent.com/ugc/9899380099824285954/E89726C68095132ECD4ADB52F678E5B44595BFA7/[/img]
 
 [h2]冬の嵐[/h2]
 
 寒い時期には、低気圧が急速に発達し、「爆弾低気圧」と呼ばれる大きな嵐になることがあります。多くは雨や雪を、特に寒い土地では吹雪をもたらします。前日に太陽のかさや赤い朝焼けが見えることも。警報は最大12時間前に出ます。ワールドマップでは赤い「L」が中心で、温暖前線と寒冷前線も表示されます。
 
-[img]{{gif-D-winter-storm.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/9658609003868436276/52925ADE754A4AACCE93AAE1267EA3D7F1A4E22E/[/img]
 
 [h2]台風[/h2]
 
@@ -50,7 +50,7 @@
 
 強風は、むき出しの建物、作物、木に被害を与えます。岩、壁、大きな木は風よけになります。台風の目が過ぎると、反対側から風が戻ってきます。
 
-[img]{{gif-E-typhoon.gif}}[/img]
+[img]https://images.steamusercontent.com/ugc/18107416717574669892/7748D5B7B17A173AEFD312E652016944D2587C0F/[/img]
 [i]嵐の風による被害を「リアル」にして撮影。[/i]
 
 [h2]「土地の天気」での挑戦[/h2]
@@ -62,7 +62,7 @@
 [*][b]乾いた内陸[/b]　暑い昼、寒い夜、火災を招く雷。
 [/list]
 
-[img]{{F-turbines-compare-ja.png}}[/img]
+[img]https://images.steamusercontent.com/ugc/10831755282277630077/21C0CC1B7A24E7E3FFFFD68C3F0FAE566E61200F/[/img]
 
 [b]さらに難しくするには、[/b]風力発電機の風速と風向、嵐の風による被害を「リアル」にし、気候の厳しい土地へ。ほとんどの土地で風力発電はごくわずかになり、横向きの発電機は止まり、屋根も飛ばされます。台風の数と強さも変えられます。
 

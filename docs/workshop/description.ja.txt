@@ -1,89 +1,98 @@
-入植地選びに30分もかけたのに、結局また温帯森林。そんなこと、ありませんか？
+[b]土地の天気（Local Weather）[/b]1.2は、惑星全体の風と雲をシミュレートします。高気圧や低気圧、前線、嵐は自ら生まれて移動し、上空を通るとコロニーの天気が変わります。
 
-バニラで私が気にするのは、バイオーム、山の多さ、それに作物を育てられる日数くらいです。でも、これから5年も山を掘って暮らすなら、[b]雨がよく降るのは山のどっち側か、知っておきたいですよね。[/b]
+[b]Planetsmithで生成した惑星には、それぞれ固有の気候があります。[/b]風は、ワールドマップ上の実際の陸、海、山から計算されます。
 
-そんなとき、山の風下でどれだけ雨が減るか、海流が沿岸の気候にどう影響するかまで計算してくれる惑星生成MODに出会いました。その違いを降り立った後の暮らしでも感じたくて、[b]土地の天気（Local Weather）[/b]を作りました。
+[b]新しいゲームは1.2の天気で始まります。[/b]既存のセーブは、設定で切り替えるまで1.1のままです。
 
-[img]https://images.steamusercontent.com/ugc/15512547130183249279/70CDE51529DDA0FF224E399E9E4B6D668387DD08/[/img]
+[img]https://images.steamusercontent.com/ugc/9569547105809937007/FB31FBA388B717DD3086F4664D0CB5F9FA5283F9/[/img]
 
-[h2]「天気」タブの見方[/h2]
+[h2]惑星の風[/h2]
 
-ワールドマップでタイルを選び、[b]天気[/b]タブを開きます。まずはグラフから。
+陸と海では暖まり方も冷え方も違います。そこで生まれる気圧の差が風を起こし、山や海岸線が向きを変えます。四季を通して計算した風に、惑星を横切る高気圧、低気圧、嵐が加わります。
+
+コロニー周辺の地形も風を変えます。高地は、ある方向の風を遮っても、別の方向には無防備かもしれません。
+
+[img]https://images.steamusercontent.com/ugc/17461134465874935921/5E41B68E5E5C4F6B0C72CD6F40CB2D5751DBBC69/[/img]
+[i]地球に似た惑星の、北半球の冬の4日間。MODの風データから描いた図です。[/i]
+
+[img]https://images.steamusercontent.com/ugc/11987833553310959098/711B70869AB51BEE32B2911A3F1A2DD5FB16FEA2/[/img]
+[i]Real Earthの同じ季節。貿易風、南極海の偏西風、アジアの冬の季節風が見られます。[/i]
+
+[h2]惑星に合わせた計算[/h2]
+
+地形と季節ごとの気温を読み取り、年間の台風の数を見積もります。普通の惑星なら値はそのまま。極端な惑星では、台風と雨が不自然にならない最も近い値を探します。マップ、気温、普段の風、年間の雨量は変わりません。調整した場合は設定画面に表示されます。
+
+[h2]コロニーの前線と雲[/h2]
+
+温暖前線が近づくと雲が厚くなり、雨が降り続きます。寒冷前線は強いにわか雨と風向きの変化、涼しい空気をもたらします。地面には雲の影が流れます。
+
+[img]https://images.steamusercontent.com/ugc/9831832151901174682/DC16DB2C043DB2972B07B14B3FC4F19B77DA78A8/[/img]
+
+[b]空のパネル[/b]には3つのアイコンがあります。
 [list]
-[*][b]2本の折れ線[/b]は、日中と夜間それぞれの平均気温です。
-[*][b]金色のひげもお見逃しなく。[/b]各季節の普段の最低・最高気温を示します。両端の淡い部分は、寒波や熱波でさらにどこまで気温が変わりうるかの目安です。稲を植える前には下端をチェック。夜の平均が8°Cでも、霜が降りる日はあります。
-[*][b]棒グラフ[/b]は雨（青）や雪（白色）が降っている時間の割合です。色の濃い部分は嵐で増えた分。棒にカーソルを合わせると数値がわかります。
-[*][b]ひと目でわかる土地の天気。[/b]グラフの下のアイコンには、数字だけではわからない情報も。普段の風向きは？ 蒸し暑い午後には雷雨が来る？ 台風の季節はある？
+[*][b]風[/b]　吹いてくる方向。矢印は強風や弱風のしるしです。
+[*][b]雲[/b]　昼夜それぞれ10種類。高く薄い雲は、前線の最初の兆しかもしれません。
+[*][b]天気[/b]　現在の天気。危険なときは赤い警告に変わります。
+[/list]
+アイコンにカーソルを合わせると説明が出ます。
+
+[img]https://images.steamusercontent.com/ugc/9899380099824285954/E89726C68095132ECD4ADB52F678E5B44595BFA7/[/img]
+
+[h2]冬の嵐[/h2]
+
+寒い時期には、低気圧が急速に発達し、「爆弾低気圧」と呼ばれる大きな嵐になることがあります。多くは雨や雪を、特に寒い土地では吹雪をもたらします。前日に太陽のかさや赤い朝焼けが見えることも。警報は最大12時間前に出ます。ワールドマップでは赤い「L」が中心で、温暖前線と寒冷前線も表示されます。
+
+[img]https://images.steamusercontent.com/ugc/9658609003868436276/52925ADE754A4AACCE93AAE1267EA3D7F1A4E22E/[/img]
+
+[h2]台風[/h2]
+
+暖かい海で生まれ、惑星の風に運ばれ、陸や冷たい海で弱まります。強さも進路も毎回違います。遠くを通り過ぎることも、直撃することもあります。
+
+強風は、むき出しの建物、作物、木に被害を与えます。岩、壁、大きな木は風よけになります。台風の目が過ぎると、反対側から風が戻ってきます。
+
+[img]https://images.steamusercontent.com/ugc/18107416717574669892/7748D5B7B17A173AEFD312E652016944D2587C0F/[/img]
+[i]嵐の風による被害を「リアル」にして撮影。[/i]
+
+[h2]「土地の天気」での挑戦[/h2]
+[list]
+[*][b]風速[/b]　風力発電の出力は土地の風で決まります。平原や風の強い海岸は多く、山地はかなり少なめです。
+[*][b]風向[/b]　風に対して横向きの発電機は、出力が最大で半減します。設置時に、普段の風向きが表示されます。
+[*][b]台風の多い海岸[/b]　むき出しの壁、作物、設備が危険にさらされます。
+[*][b]寒く荒れる海岸[/b]　発電向きの強い風と、冬の吹雪。
+[*][b]乾いた内陸[/b]　暑い昼、寒い夜、火災を招く雷。
 [/list]
 
-[b]地点を固定[/b]を押して別のタイルを選ぶと、2か所を並べて比較できます。冷凍庫いっぱいの食料を風力発電機2基に託す前に、私はまず夏の風を確認します。
+[img]https://images.steamusercontent.com/ugc/10831755282277630077/21C0CC1B7A24E7E3FFFFD68C3F0FAE566E61200F/[/img]
 
-[img]https://images.steamusercontent.com/ugc/14368670340556149496/0AE196476C132469BB8E29040FED47E5A254CE6E/[/img]
+[b]さらに難しくするには、[/b]風力発電機の風速と風向、嵐の風による被害を「リアル」にし、気候の厳しい土地へ。ほとんどの土地で風力発電はごくわずかになり、横向きの発電機は止まり、屋根も飛ばされます。台風の数と強さも変えられます。
 
-[b]Rim Embark[/b]や[b]Landing Tile Filter[/b]なら、天気を条件に入植地を探せます。
+[h2]入植地選び[/h2]
 
-[h2]入植してみると[/h2]
+「天気」タブで、一年の気温、雨、雪、風、嵐と、風力発電の目安を確認できます。着陸直後に来る嵐も警告します。[b]Rim Embark[/b]と[b]Landing Tile Filter[/b]では天気から土地を探せます。結果は簡易的な推定なので、着陸前に「天気」タブで確かめてください。
 
-[b]山の風下[/b]では、何日も雨が降らず、ようやく来たのは雨を伴わない雷。おかげで森が燃え始めます。
-
-[b]モンスーン地帯[/b]では、乾いた冬が過ぎると、夏には何日も雨が続きます。太陽光発電が頼りなら、予備の電源をお忘れなく。
-
-[img]https://images.steamusercontent.com/ugc/10640029497783965976/CD969E6E1F5776B156A7791E940A1C2C914B55FC/[/img]
-
-[b]平原[/b]では、蒸し暑い午後に雷雲が列をなしてコロニーを通過することがあります。激しい雷雨には竜巻が伴うことも。
-
-[img]https://images.steamusercontent.com/ugc/15683662163872865266/CFBFDEB57C66038E127B288ADBA56C11FDB33780/[/img]
-
-[b]沿岸部[/b]では寒流の影響で霧が出やすく、海のおかげで夜も冷え込みにくくなります。内陸に入るほど寒暖差が大きく、冬は何日も雪が降り続くことがあります。
-
-[img]https://images.steamusercontent.com/ugc/15732338009508947324/C8857CADDE141E87DFFC45E9FF70E83EA3C24F42/[/img]
-
-[h2]台風警報[/h2]
-
-台風接近の前兆に注意しましょう。見逃しても、到達の最大12時間前にカウントダウン警報が出ます。
-
-警報が出たらワールドマップで追跡できます。白い点が中心、破線の円が予報円、赤い輪郭が雨の予想範囲です。進路上に2つのコロニーがあれば、両方を襲うこともあります。
-
-短時間の竜巻にもご注意ください。1つの台風で複数発生し、屋根を吹き飛ばし建物を壊します。警告は最初の1つだけです。
-
-[img]https://images.steamusercontent.com/ugc/11342379618543132966/C9E7C83B4CFFAA561B6E15CE24073938867DFDE5/[/img]
-
-[h2]天気が決まる仕組み[/h2]
-
-[b]雨。[/b]年間降水量が同じ1,000mmでも、モンスーンがもたらす割合は土地ごとに違います。惑星の生成時に決まるモンスーンの強さからこの割合を推定し、割合が高いほど夏に雨が降りやすく、冬に降りにくくします。
-
-[b]風。[/b]風力発電の出力は、惑星の風帯、風上の海の広さ、夏のモンスーンの強さで変わります。
-
-[b]地域の嵐。[/b]ワールドのシード値、地域、日付から嵐の発生候補地を割り出し、各タイルの気候で嵐が届くかを決めます。嵐のデータを保存せずに、近くのコロニーで同じ長雨を再現できます。
-
-[b]台風。[/b]水温が26°C以上の外洋で発生します。惑星の風に乗って西へ進み、極の方へ向きを変え、やがて東へ。暖かい海で勢力を増し、陸地や冷たい海では弱まります。
-
-[h2]設定[/h2]
-
-プリセットは「控えめ」「バランス」「リアル」「極端」の4つ。機能ごとにオフにもできます。
-
-多彩な天気を楽しむなら生成範囲は100%、海は多めに。大きな惑星は動作が重くなることがあります。台風を増やすなら[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]もおすすめです（新規ワールドのみ）。
+惑星は100%生成がおすすめです。風の計算には、すべての陸と海が必要です。
 
 [h2]サブスクライブの前に[/h2]
 [list]
-[*][b]読み込み順[/b]　RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]、Local Weather。
-[*][b]Odysseyは任意です。[/b]導入すると吹雪、砂嵐、豪雨、川の氾濫、グラヴシップが加わります。
-[*][b]既存のセーブにも導入できます。[/b]バイオーム、年間降水量、集落は変わりません。外すときは嵐や竜巻が過ぎてからセーブし、バックアップを残してください。
-[*][b]併用できないMOD[/b]　以下のMODも独自に天気を決めるため競合します。
-Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects、Predictable Weather
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]が必須です。[/b]
+[*][b]読み込み順[/b]　RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]、Planetsmith、Local Weather。
+[*][b]Odysseyは任意[/b]　砂嵐、川の洪水、グラヴシップが加わります。
+[*][b]既存のコロニー[/b]　途中から導入できます。外すときは嵐や竜巻が過ぎてからセーブし、バックアップを残してください。
+[*][b]地球に似た惑星[/b]　[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]（任意）がおすすめです。
+[*][b]Real Earth (Worldbuilder)[/b]　任意。1.2の天気が必要です。海水温はERA5（Copernicus Climate Change Service）によります。
+[*][b]併用できないMOD[/b]　Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects、Predictable Weather。
 [/list]
 
-[h2]撮影に使用したMODと謝辞[/h2]
+[h2]謝辞[/h2]
 
-Local Weatherはゲームの天気エフェクトを使います。撮影には任意の[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]を使用（ReGrowth 2はバイオーム要素も追加）。各作者に感謝します。
+撮影に使用（すべて任意）：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]。各作者に感謝します。
 
 [h2]iamkifojpのほかのMOD[/h2]
 [list]
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851115665]Just Pedal[/url]：人力の自転車。
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695]Glycogen[/url]：入植者の筋肉が疲れるようになり、食事や休息が大切になります。
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616]Job Posting[/url]：入植者はテレパシーに頼らず、人づてや掲示板で仕事を知ります。
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533]Paper Memories[/url]：入植者自身が書く日誌。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695]Glycogen[/url]：疲れる筋肉。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616]Job Posting[/url]：人づてや掲示板で知る仕事。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533]Paper Memories[/url]：入植者が書く日誌。
 [/list]
 
-[hr][/hr]
-[i]土地の天気（Local Weather）は、AI支援のコードとアートワークで開発されました。[/i]
+[i]AI支援のコードとアートワークで開発しました。[/i]

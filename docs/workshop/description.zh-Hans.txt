@@ -1,89 +1,100 @@
-花了半小时挑开局地点，最后又选了温带森林？我也一样。
+[b]一方天气（Local Weather）[/b]1.2版模拟整个星球的风和云。天气系统自行形成并移动，经过哪个殖民地，就给哪里带来天气。
 
-玩原版时，我主要看生物群落、有多少山、庄稼一年能种多少天。不过，既然打算在山里挖上五年，[b]我还真想先弄清楚，雨都下在山的哪一边。[/b]
+[b]由 Planetsmith 生成的每个星球都有自己的气候。[/b]风由世界地图上真实的陆地、海洋和山脉计算得出。
 
-这就是 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url] 吸引我的地方。它已经算出了哪里有山脉挡雨，洋流又怎样影响沿海气候。我做了[b]一方天气（Local Weather）[/b]，就是想让你落地后也能感受到这些差别。
+[b]新游戏默认使用1.2版天气。[/b]已有存档仍使用1.1版，直到你在设置中切换。
 
-[img]https://images.steamusercontent.com/ugc/14556003965219367687/FCE9FC0C3F157F596604933FEF4637D901950D1E/[/img]
+[img]https://images.steamusercontent.com/ugc/9569547105809937007/FB31FBA388B717DD3086F4664D0CB5F9FA5283F9/[/img]
 
-[h2]怎么看「天气」选项卡[/h2]
+[h2]行星风系[/h2]
 
-在世界地图上选一个地块，打开[b]天气[/b]，先看图表。
+陆地和海洋升温、降温的快慢不同，由此产生的气压差推动了风，山脉和海岸线又改变风的方向。一方天气计算四季的风，再加上横越星球的高压、低压和风暴。
+
+殖民地周围的地形会再次改变风。高地能挡住一个方向的风，另一个方向却可能毫无遮挡。
+
+[img]https://images.steamusercontent.com/ugc/17461134465874935921/5E41B68E5E5C4F6B0C72CD6F40CB2D5751DBBC69/[/img]
+[i]类地星球上北半球冬季的四天，根据模组自身的风力数据绘制。[/i]
+
+[img]https://images.steamusercontent.com/ugc/11987833553310959098/711B70869AB51BEE32B2911A3F1A2DD5FB16FEA2/[/img]
+[i]Real Earth 上的同一季节。可以看到信风、南大洋的西风带和亚洲的冬季风。[/i]
+
+[h2]模型如何适应你的星球[/h2]
+
+一方天气读取星球的地形和各季温度，估算每年的台风数量。普通星球的数值原样使用。对于远超常规的星球，它会寻找最接近、又能产生可信台风和降雨的数值。你的地图、温度、日常风力和年降雨量都不会改变。如有调整，设置页面会说明。
+
+[h2]殖民地上空的锋面和云[/h2]
+
+暖锋带来逐渐增厚的云层，随后是持续降雨。冷锋带来更强的阵雨、风向转变和较凉的空气。云影会从地面上掠过。
+
+[img]https://images.steamusercontent.com/ugc/9831832151901174682/DC16DB2C043DB2972B07B14B3FC4F19B77DA78A8/[/img]
+
+[b]天空面板[/b]有三个图标：
 [list]
-[*][b]两条曲线[/b]分别表示白天和夜间的平均气温。
-[*][b]别漏看金色须线。[/b]它们标出每个季度平常的最低和最高气温。两端的浅色部分表示遇上寒潮或热浪时，气温还可能再降或再升多少。种水稻前，我会先看下限。夜间平均有 8°C，也可能有几晚会结霜。
-[*][b]蓝色和白色柱条[/b]分别表示下雨和下雪的时间占比。深色部分是风暴额外带来的雨雪。把鼠标移到柱条上就能看到具体数字。
-[*][b]当地天气一览。[/b]图表下方的图标会告诉你更多细节。风通常从哪儿吹来？闷热的午后常有雷雨吗？这里有台风季吗？
+[*][b]风。[/b]风吹来的方向。箭头表示风特别强或特别弱。
+[*][b]云。[/b]十种云，昼夜各有图标。又高又薄的云往往是锋面的最初征兆。
+[*][b]天气。[/b]当前天气。遇到危险天气时，会变成红色警告图标。
+[/list]
+把鼠标移到图标上即可查看说明。
+
+[img]https://images.steamusercontent.com/ugc/9899380099824285954/E89726C68095132ECD4ADB52F678E5B44595BFA7/[/img]
+
+[h2]冬季风暴[/h2]
+
+在较冷的月份，有些低压会迅速增强，形成被称为“炸弹气旋”的大型风暴。大多数带来雨或雪，最寒冷的地方可能出现暴雪。提前一天，天空面板上可能出现日晕或赤红朝霞。警报最早在风暴到来前12小时发出。世界地图用红色的“L”标出中心，并显示暖锋和冷锋。
+
+[img]https://images.steamusercontent.com/ugc/9658609003868436276/52925ADE754A4AACCE93AAE1267EA3D7F1A4E22E/[/img]
+
+[h2]台风[/h2]
+
+台风在暖海上形成，随星球的风移动，在陆地或冷水上减弱。每个台风的强度和路径都不相同。有的远离所有殖民地，有的正面来袭。
+
+强风会损坏暴露在外的建筑、作物和树木。岩石、墙壁和成熟的树木可以挡风。台风眼过后，风会从相反方向再次来袭。
+
+[img]https://images.steamusercontent.com/ugc/18107416717574669892/7748D5B7B17A173AEFD312E652016944D2587C0F/[/img]
+[i]拍摄时，风暴伤害设为“写实”。[/i]
+
+[h2]一方天气带来的挑战[/h2]
+
+殖民地的位置会影响你如何建造和供电。
+[list]
+[*][b]风速。[/b]风力发电机的输出取决于当地风力。开阔平原和多风海岸最高，山地低得多。
+[*][b]风向。[/b]侧对风的发电机最多损失一半输出。放置时会显示盛行风向。
+[*][b]台风海岸。[/b]风暴季节里，暴露在外的墙壁、作物和设备都有风险。
+[*][b]寒冷多风暴的海岸。[/b]强风适合发电，冬季则有暴雪。
+[*][b]干燥内陆。[/b]白天炎热，夜晚寒冷，旱天雷可能引发火灾。
 [/list]
 
-点[b]固定地点[/b]，再选另一块地就能并排比较。要靠两台风力发电机保住满满一冷库的食物，我得先看看夏天的风怎么样。
+[img]https://images.steamusercontent.com/ugc/12340108021882353600/93180E4C9430D6B60BDA2A129EA15E3EEC8B29AF/[/img]
 
-[img]https://images.steamusercontent.com/ugc/16360351195581434364/D05D5DF08001910751E664A927B0FF5514928F41/[/img]
+[b]想要更高难度，[/b]可将发电机风速、发电机风向和风暴伤害都设为“写实”，并在气候恶劣的地方定居。这样一来，大多数地点的风力发电会很少，侧对风的发电机完全不发电，风暴还能掀掉屋顶。台风的数量和强度也可以调整。
 
-用 [b]Rim Embark[/b] 或 [b]Landing Tile Filter[/b] 还能按天气筛选地块。
+[h2]选择地点[/h2]
 
-[h2]落地之后[/h2]
+“天气”标签页列出全年的温度、雨、雪、风和风暴，并估算风力发电。如果着陆后不久就有风暴，也会提醒你。[b]Rim Embark[/b] 和 [b]Landing Tile Filter[/b] 可以按天气筛选地点。筛选用的是快速估算，着陆前请在“天气”标签页中确认。
 
-[b]山脉背风面[/b]可能一连好几天不下雨，接着一道干雷就把林子点着了。
-
-[b]季风区[/b]的冬天干燥，到了夏天，雨一下就是好几天。靠太阳能供电的话，记得备个后手。
-
-[img]https://images.steamusercontent.com/ugc/10640029497783965976/CD969E6E1F5776B156A7791E940A1C2C914B55FC/[/img]
-
-[b]平原上[/b]，闷热的午后可能迎来一整排雷暴，横扫殖民地。强烈的雷暴还可能引发龙卷风。
-
-[img]https://images.steamusercontent.com/ugc/13243920835376482286/3D9288CA88750197E09EC7904D93EBAD6A508275/[/img]
-
-[b]沿海地区[/b]受寒流影响容易起雾，夜里有海洋调节，降温没那么快。深入内陆，昼夜温差更大，冬天的雪也可能连下几天。
-
-[img]https://images.steamusercontent.com/ugc/15732338009508947324/C8857CADDE141E87DFFC45E9FF70E83EA3C24F42/[/img]
-
-[h2]台风警报[/h2]
-
-留意台风逼近的前兆。错过了也没关系，台风来袭前最多12小时仍会弹出倒计时警报。
-
-收到警报后，可在世界地图上追踪台风。白点表示台风中心，白色虚线圈表示它可能经过的范围，红色轮廓表示可能降雨的区域。如果它的路径上有两个殖民地，同一场风暴可能会先后袭击两处。
-
-当心短暂出现的龙卷风。一场台风可能引发多个龙卷风，它们会掀掉屋顶、毁坏建筑。只有第一个出现时会触发警告。
-
-[img]https://images.steamusercontent.com/ugc/12790836864905153343/F25424C1DBC50BBB1EB5B68F4DE4AA160FE02D20/[/img]
-
-[h2]天气是怎么算出来的？[/h2]
-
-[b]降雨。[/b]两个地块的年降雨量都可能是 1,000 毫米。一方天气会根据 Planetsmith 的季风强度，估算其中有多少雨来自季风。占比越高，游戏在选择天气时就越倾向于夏季多雨、冬季干燥。
-
-[b]风力。[/b]风力发电机的出力受行星风带、上风方向的开阔海域面积和夏季风强度影响。
-
-[b]区域风暴。[/b]世界种子、区域和日期决定哪里可能出现风暴，地块气候则决定风暴能否波及当地。邻近的殖民地可能一起淋上好几天雨，存档里也不用额外记录风暴数据。
-
-[b]台风。[/b]台风在水温至少 26°C 的开阔海域形成，受风带引导先向西移动，再转向两极，最后折向东方。暖海让台风增强，登陆或进入较冷的海域后就会减弱。
-
-[h2]设置[/h2]
-
-可选「温和」「平衡」「写实」「极端」四种预设，也可以单独关闭各项功能。
-
-想体验更多天气，可以试试生成 100% 的星球，多留些海洋。星球越大，性能开销也可能越高。想多遇到几次台风，可以试试 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]，仅对新生成的世界生效。
+建议生成100%的星球。风的计算需要全部陆地和海洋。
 
 [h2]订阅前请看[/h2]
 [list]
-[*][b]加载顺序[/b]　RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]、Local Weather。
-[*][b]Odyssey 可选。[/b]启用后会有暴雪、沙尘暴、暴雨、河流洪水和逆重飞船。
-[*][b]已有存档。[/b]可以中途加入，不会改变生物群落、年降雨量或定居点。移除前，请等风暴和龙卷风结束，再保存并备份。
-[*][b]不兼容的模组。[/b]以下模组也会控制天气选择。
-Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects、Predictable Weather
+[*][b]必须安装 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]。[/b]
+[*][b]加载顺序。[/b]RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]、Planetsmith、Local Weather。
+[*][b]Odyssey 可选。[/b]启用后会有沙暴、河流洪水和逆重飞船。
+[*][b]已有殖民地。[/b]可以中途加入，不会改变生物群落、年降雨量或定居点。移除前，请等风暴和龙卷风结束，再保存并备份。
+[*][b]想要类地星球，[/b]可以试试 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]（可选）。更大的海洋会给温带海岸带来更多台风。
+[*][b]Real Earth (Worldbuilder)[/b] 可选，需要1.2版天气。海水温度来自 ERA5（Copernicus Climate Change Service）。
+[*][b]不兼容的模组。[/b]Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects、Predictable Weather。
 [/list]
 
 [h2]画面与致谢[/h2]
 
-一方天气使用游戏自带的天气效果。录制画面使用了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]。这五款均为可选项（ReGrowth 2 还会增加生物群落内容）。感谢各位作者！
+拍摄时使用了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]，均为可选。感谢各位作者！
 
 [h2]iamkifojp 的其他模组[/h2]
 [list]
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851115665][b]Just Pedal[/b][/url]：人力自行车。
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695][b]Glycogen[/b][/url]：殖民者的肌肉会耗尽体力，让劳作、饮食与休息真正重要。
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616][b]Job Posting[/b][/url]：殖民者通过交谈和告示板了解工作，而不是靠心灵感应。
-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533][b]Paper Memories[/b][/url]：由殖民者亲笔写下的日志簿。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851115665]Just Pedal[/url]：人力自行车。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695]Glycogen[/url]：殖民者的肌肉会疲劳。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616]Job Posting[/url]：通过交谈和告示板了解工作。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533]Paper Memories[/url]：殖民者亲笔写的日志。
 [/list]
 
-[hr][/hr]
-[i]一方天气（Local Weather）的开发使用了 AI 辅助编写代码与制作美术。[/i]
+[i]本模组的开发使用了 AI 辅助编写代码与制作美术。[/i]
