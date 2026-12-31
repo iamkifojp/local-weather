@@ -306,6 +306,16 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 
 **6B-3 · Translation.** Japanese and Simplified Chinese. 184 of 533 text keys are missing in each today, and later stages will add more. "Cloudy" is written directly in [the code](../../src/Patches/AtmospherePatches.cs), so it needs a key first. The old tornado tooltips still say squall lines. Use the game's own terms. The owner reviews the Chinese.
 
+**Status, 31 December 2026 · Claude Code.** Translated and checked, waiting for the owner's review of the Chinese.
+
+- 322 of 667 entries were missing in each language, and six more were out of date. All 668 now exist in both, in the same files as English. "Cloudy" has its own entry.
+- Realistic is now 写实 everywhere in Chinese. The turbine options said 拟真.
+- RimWorld names the quadrums 第一 to 第四 in Japanese and 翠象 to 素象 in Chinese. Text that names one follows that.
+- The Workshop pages are a little shorter than English, because the limit was measured in bytes: 7,852 in Japanese and 7,153 in Chinese with links.
+- The compass letters on the wind icon stay as N, NE and so on. They are part of the art.
+- One windowed run in each language passed. All settings pages, the switch dialog, the Sky Panel and two Weather tabs showed no cut or overlapping text. The season name, storm count and quadrum label wording was corrected afterwards and not seen in the game.
+- Not seen in the game: tooltips as drawn, storm alerts and letters, the landing screen, and the filter mods.
+
 **Checks for 6B-3.** Compare keys across languages, XML syntax, and one windowed look at the Weather tab, HUD and settings in each language.
 
 ## 6D · Codex · Performance and compatibility

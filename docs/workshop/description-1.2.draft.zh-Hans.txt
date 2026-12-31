@@ -1,0 +1,100 @@
+[b]一方天气（Local Weather）[/b]1.2版模拟整个星球的风和云。天气系统自行形成并移动，经过哪个殖民地，就给哪里带来天气。
+
+[b]由 Planetsmith 生成的每个星球都有自己的气候。[/b]风由世界地图上真实的陆地、海洋和山脉计算得出。
+
+[b]新游戏默认使用1.2版天气。[/b]已有存档仍使用1.1版，直到你在设置中切换。
+
+[img]{{gif-A-planet.gif}}[/img]
+
+[h2]行星风系[/h2]
+
+陆地和海洋升温、降温的快慢不同，由此产生的气压差推动了风，山脉和海岸线又改变风的方向。一方天气计算四季的风，再加上横越星球的高压、低压和风暴。
+
+殖民地周围的地形会再次改变风。高地能挡住一个方向的风，另一个方向却可能毫无遮挡。
+
+[img]{{gif-B1-wind-earthlike.gif}}[/img]
+[i]类地星球上北半球冬季的四天，根据模组自身的风力数据绘制。[/i]
+
+[img]{{gif-B2-wind-real-earth.gif}}[/img]
+[i]Real Earth 上的同一季节。可以看到信风、南大洋的西风带和亚洲的冬季风。[/i]
+
+[h2]模型如何适应你的星球[/h2]
+
+一方天气读取星球的地形和各季温度，估算每年的台风数量。普通星球的数值原样使用。对于远超常规的星球，它会寻找最接近、又能产生可信台风和降雨的数值。你的地图、温度、日常风力和年降雨量都不会改变。如有调整，设置页面会说明。
+
+[h2]殖民地上空的锋面和云[/h2]
+
+暖锋带来逐渐增厚的云层，随后是持续降雨。冷锋带来更强的阵雨、风向转变和较凉的空气。云影会从地面上掠过。
+
+[img]{{gif-C-cloud-shadows.gif}}[/img]
+
+[b]天空面板[/b]有三个图标：
+[list]
+[*][b]风。[/b]风吹来的方向。箭头表示风特别强或特别弱。
+[*][b]云。[/b]十种云，昼夜各有图标。又高又薄的云往往是锋面的最初征兆。
+[*][b]天气。[/b]当前天气。遇到危险天气时，会变成红色警告图标。
+[/list]
+把鼠标移到图标上即可查看说明。
+
+[img]{{C2-sky-panels.jpg}}[/img]
+
+[h2]冬季风暴[/h2]
+
+在较冷的月份，有些低压会迅速增强，形成被称为“炸弹气旋”的大型风暴。大多数带来雨或雪，最寒冷的地方可能出现暴雪。提前一天，天空面板上可能出现日晕或赤红朝霞。警报最早在风暴到来前12小时发出。世界地图用红色的“L”标出中心，并显示暖锋和冷锋。
+
+[img]{{gif-D-winter-storm.gif}}[/img]
+
+[h2]台风[/h2]
+
+台风在暖海上形成，随星球的风移动，在陆地或冷水上减弱。每个台风的强度和路径都不相同。有的远离所有殖民地，有的正面来袭。
+
+强风会损坏暴露在外的建筑、作物和树木。岩石、墙壁和成熟的树木可以挡风。台风眼过后，风会从相反方向再次来袭。
+
+[img]{{gif-E-typhoon.gif}}[/img]
+[i]拍摄时，风暴风灾设为“写实”。[/i]
+
+[h2]一方天气带来的挑战[/h2]
+
+殖民地的位置会影响你如何建造和供电。
+[list]
+[*][b]风速。[/b]风力发电机的输出取决于当地风力。开阔平原和多风海岸最高，山地低得多。
+[*][b]风向。[/b]侧对风的发电机最多损失一半输出。放置时会显示盛行风向。
+[*][b]台风海岸。[/b]风暴季节里，暴露在外的墙壁、作物和设备都有风险。
+[*][b]寒冷多风暴的海岸。[/b]强风适合发电，冬季则有暴雪。
+[*][b]干燥内陆。[/b]白天炎热，夜晚寒冷，旱天雷可能引发火灾。
+[/list]
+
+[img]{{F-turbines-compare-zh.png}}[/img]
+
+[b]想要更高难度，[/b]可将发电机风速、发电机风向和风暴风灾都设为“写实”，并在气候恶劣的地方定居。这样一来，大多数地点的风力发电会很少，侧对风的发电机完全不发电，风暴还能掀掉屋顶。台风的数量和强度也可以调整。
+
+[h2]选择地点[/h2]
+
+“天气”标签页列出全年的温度、雨、雪、风和风暴，并估算风力发电。如果着陆后不久就有风暴，也会提醒你。[b]Rim Embark[/b] 和 [b]Landing Tile Filter[/b] 可以按天气筛选地点。筛选用的是快速估算，着陆前请在“天气”标签页中确认。
+
+建议生成100%的星球。风的计算需要全部陆地和海洋。
+
+[h2]订阅前请看[/h2]
+[list]
+[*][b]必须安装 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]。[/b]
+[*][b]加载顺序。[/b]RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]、Planetsmith、Local Weather。
+[*][b]Odyssey 可选。[/b]启用后会有沙暴、河流洪水和逆重飞船。
+[*][b]已有殖民地。[/b]可以中途加入，不会改变生物群落、年降雨量或定居点。移除前，请等风暴和龙卷风结束，再保存并备份。
+[*][b]想要类地星球，[/b]可以试试 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]（可选）。更大的海洋会给温带海岸带来更多台风。
+[*][b]Real Earth (Worldbuilder)[/b] 可选，需要1.2版天气。海水温度来自 ERA5（Copernicus Climate Change Service）。
+[*][b]不兼容的模组。[/b]Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects、Predictable Weather。
+[/list]
+
+[h2]画面与致谢[/h2]
+
+拍摄时使用了 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url] 和 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]，均为可选。感谢各位作者！
+
+[h2]iamkifojp 的其他模组[/h2]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851115665]Just Pedal[/url]：人力自行车。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695]Glycogen[/url]：殖民者的肌肉会疲劳。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616]Job Posting[/url]：通过交谈和告示板了解工作。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533]Paper Memories[/url]：殖民者亲笔写的日志。
+[/list]
+
+[i]本模组的开发使用了 AI 辅助编写代码与制作美术。[/i]

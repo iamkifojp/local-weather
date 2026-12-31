@@ -214,7 +214,7 @@ internal static class AtmospherePatches
         GameFont font = Text.Font;
         Text.Anchor = TextAnchor.MiddleRight;
         Text.Font = GameFont.Small;
-        Widgets.Label(new Rect(__0.x, __0.y, __0.width - 15f, __0.height), "Cloudy");
+        Widgets.Label(new Rect(__0.x, __0.y, __0.width - 15f, __0.height), "LocalWeather_Cloudy".Translate());
         if (!WeatherDefOf.Clear.description.NullOrEmpty())
             TooltipHandler.TipRegion(__0, WeatherDefOf.Clear.description);
         Text.Anchor = anchor;

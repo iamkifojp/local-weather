@@ -1,0 +1,98 @@
+[b]土地の天気（Local Weather）[/b]1.2は、惑星全体の風と雲をシミュレートします。高気圧や低気圧、前線、嵐は自ら生まれて移動し、上空を通るとコロニーの天気が変わります。
+
+[b]Planetsmithで生成した惑星には、それぞれ固有の気候があります。[/b]風は、ワールドマップ上の実際の陸、海、山から計算されます。
+
+[b]新しいゲームは1.2の天気で始まります。[/b]既存のセーブは、設定で切り替えるまで1.1のままです。
+
+[img]{{gif-A-planet.gif}}[/img]
+
+[h2]惑星の風[/h2]
+
+陸と海では暖まり方も冷え方も違います。そこで生まれる気圧の差が風を起こし、山や海岸線が向きを変えます。四季を通して計算した風に、惑星を横切る高気圧、低気圧、嵐が加わります。
+
+コロニー周辺の地形も風を変えます。高地は、ある方向の風を遮っても、別の方向には無防備かもしれません。
+
+[img]{{gif-B1-wind-earthlike.gif}}[/img]
+[i]地球に似た惑星の、北半球の冬の4日間。MODの風データから描いた図です。[/i]
+
+[img]{{gif-B2-wind-real-earth.gif}}[/img]
+[i]Real Earthの同じ季節。貿易風、南極海の偏西風、アジアの冬の季節風が見られます。[/i]
+
+[h2]惑星に合わせた計算[/h2]
+
+地形と季節ごとの気温を読み取り、年間の台風の数を見積もります。普通の惑星なら値はそのまま。極端な惑星では、台風と雨が不自然にならない最も近い値を探します。マップ、気温、普段の風、年間の雨量は変わりません。調整した場合は設定画面に表示されます。
+
+[h2]コロニーの前線と雲[/h2]
+
+温暖前線が近づくと雲が厚くなり、雨が降り続きます。寒冷前線は強いにわか雨と風向きの変化、涼しい空気をもたらします。地面には雲の影が流れます。
+
+[img]{{gif-C-cloud-shadows.gif}}[/img]
+
+[b]空のパネル[/b]には3つのアイコンがあります。
+[list]
+[*][b]風[/b]　吹いてくる方向。矢印は強風や弱風のしるしです。
+[*][b]雲[/b]　昼夜それぞれ10種類。高く薄い雲は、前線の最初の兆しかもしれません。
+[*][b]天気[/b]　現在の天気。危険なときは赤い警告に変わります。
+[/list]
+アイコンにカーソルを合わせると説明が出ます。
+
+[img]{{C2-sky-panels.jpg}}[/img]
+
+[h2]冬の嵐[/h2]
+
+寒い時期には、低気圧が急速に発達し、「爆弾低気圧」と呼ばれる大きな嵐になることがあります。多くは雨や雪を、特に寒い土地では吹雪をもたらします。前日に太陽のかさや赤い朝焼けが見えることも。警報は最大12時間前に出ます。ワールドマップでは赤い「L」が中心で、温暖前線と寒冷前線も表示されます。
+
+[img]{{gif-D-winter-storm.gif}}[/img]
+
+[h2]台風[/h2]
+
+暖かい海で生まれ、惑星の風に運ばれ、陸や冷たい海で弱まります。強さも進路も毎回違います。遠くを通り過ぎることも、直撃することもあります。
+
+強風は、むき出しの建物、作物、木に被害を与えます。岩、壁、大きな木は風よけになります。台風の目が過ぎると、反対側から風が戻ってきます。
+
+[img]{{gif-E-typhoon.gif}}[/img]
+[i]嵐の風による被害を「リアル」にして撮影。[/i]
+
+[h2]「土地の天気」での挑戦[/h2]
+[list]
+[*][b]風速[/b]　風力発電の出力は土地の風で決まります。平原や風の強い海岸は多く、山地はかなり少なめです。
+[*][b]風向[/b]　風に対して横向きの発電機は、出力が最大で半減します。設置時に、普段の風向きが表示されます。
+[*][b]台風の多い海岸[/b]　むき出しの壁、作物、設備が危険にさらされます。
+[*][b]寒く荒れる海岸[/b]　発電向きの強い風と、冬の吹雪。
+[*][b]乾いた内陸[/b]　暑い昼、寒い夜、火災を招く雷。
+[/list]
+
+[img]{{F-turbines-compare-ja.png}}[/img]
+
+[b]さらに難しくするには、[/b]風力発電機の風速と風向、嵐の風による被害を「リアル」にし、気候の厳しい土地へ。ほとんどの土地で風力発電はごくわずかになり、横向きの発電機は止まり、屋根も飛ばされます。台風の数と強さも変えられます。
+
+[h2]入植地選び[/h2]
+
+「天気」タブで、一年の気温、雨、雪、風、嵐と、風力発電の目安を確認できます。着陸直後に来る嵐も警告します。[b]Rim Embark[/b]と[b]Landing Tile Filter[/b]では天気から土地を探せます。結果は簡易的な推定なので、着陸前に「天気」タブで確かめてください。
+
+惑星は100%生成がおすすめです。風の計算には、すべての陸と海が必要です。
+
+[h2]サブスクライブの前に[/h2]
+[list]
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url]が必須です。[/b]
+[*][b]読み込み順[/b]　RimWorld 1.7、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url]、Planetsmith、Local Weather。
+[*][b]Odysseyは任意[/b]　砂嵐、川の洪水、グラヴシップが加わります。
+[*][b]既存のコロニー[/b]　途中から導入できます。外すときは嵐や竜巻が過ぎてからセーブし、バックアップを残してください。
+[*][b]地球に似た惑星[/b]　[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url]（任意）がおすすめです。
+[*][b]Real Earth (Worldbuilder)[/b]　任意。1.2の天気が必要です。海水温はERA5（Copernicus Climate Change Service）によります。
+[*][b]併用できないMOD[/b]　Atmosphere Overhaul、Dynamic Atmosphere、Seasonal Weather、Nature's Pretty Sweet: Weather Effects、Predictable Weather。
+[/list]
+
+[h2]謝辞[/h2]
+
+撮影に使用（すべて任意）：[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url]、[url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]。各作者に感謝します。
+
+[h2]iamkifojpのほかのMOD[/h2]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851115665]Just Pedal[/url]：人力の自転車。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695]Glycogen[/url]：疲れる筋肉。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616]Job Posting[/url]：人づてや掲示板で知る仕事。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533]Paper Memories[/url]：入植者が書く日誌。
+[/list]
+
+[i]AI支援のコードとアートワークで開発しました。[/i]

@@ -3,6 +3,7 @@
 **31 December 2026 · Claude Code · Page, GIFs and turbine picture approved by the owner.** The live page is unchanged. 1.2 is the default for new games. The first draft is in commit `20e5646`.
 
 - [Draft page](../workshop/description-1.2.draft.en.txt)
+- [Japanese](../workshop/description-1.2.draft.ja.txt) and [Chinese](../workshop/description-1.2.draft.zh-Hans.txt) pages
 - [Draft update note](../workshop/update-1.2.0.draft.txt)
 
 ## Owner direction, 31 December 2026
@@ -91,7 +92,7 @@ Winter storms are not the cause: with them off (33 and 32 of them, then none) th
 ## In-game English to fix before translation
 
 - `TurbineSpeedTip` said speeds were still being calibrated. Removed in all three languages.
-- `NewWeatherTip` said site filters could not search for 1.2 storms. **Fixed in English.** Chinese and Japanese still say the old thing, for 6B-3.
+- `NewWeatherTip` said site filters could not search for 1.2 storms. **Fixed in English.** Chinese and Japanese follow in 6B-3, done.
 - "In testing" is **removed** from the settings and the letter for 1.1 players.
 
 ## First stills, 31 December 2026
@@ -161,4 +162,4 @@ Filmed inside the game in a window, frame by frame, at 1920 x 1080 and 30 frames
 
 - D and E open with about two seconds of the world map, then fade to the colony.
 - The typhoon caption names the Realistic setting. The page is 7931 characters with links of the usual length, against a limit of 8,000.
-- The turbine picture has English words, so it needs Chinese and Japanese versions in 6B-3. So does any GIF where the names on the map matter.
+- `F-turbines-compare-ja.png` and `F-turbines-compare-zh.png` are the Japanese and Chinese versions, made in 6B-3. The other pictures are shared.

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LocalWeather_WindFrom>普段は{0}からの風が多い</LocalWeather_WindFrom>
+  <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
+  <LocalWeather_WindDirection1>北東</LocalWeather_WindDirection1>
+  <LocalWeather_WindDirection2>東</LocalWeather_WindDirection2>
+  <LocalWeather_WindDirection3>南東</LocalWeather_WindDirection3>
+  <LocalWeather_WindDirection4>南</LocalWeather_WindDirection4>
+  <LocalWeather_WindDirection5>南西</LocalWeather_WindDirection5>
+  <LocalWeather_WindDirection6>西</LocalWeather_WindDirection6>
+  <LocalWeather_WindDirection7>北西</LocalWeather_WindDirection7>
+  <LocalWeather_WindUnknown>風向きが定まらない土地です</LocalWeather_WindUnknown>
+  <LocalWeather_WindLive>現在のマップの風：ゲームの風の値で{0}</LocalWeather_WindLive>
+  <LocalWeather_WindOff>風力発電機に土地の風を使う設定がオフです。「土地の天気」のMOD設定でオンにできます。</LocalWeather_WindOff>
+  <LocalWeather_WindMissing>この地点の風の情報はありません</LocalWeather_WindMissing>
+  <LocalWeather_WindStrong>風の強い地帯</LocalWeather_WindStrong>
+  <LocalWeather_WindWeak>風の弱い地帯</LocalWeather_WindWeak>
+  <LocalWeather_WindNeutral>風帯の間</LocalWeather_WindNeutral>
+  <LocalWeather_WindSea>海から風が吹く</LocalWeather_WindSea>
+  <LocalWeather_WindInland>陸から風が吹く</LocalWeather_WindInland>
+  <LocalWeather_WindStronger>通常より{0}%強い</LocalWeather_WindStronger>
+  <LocalWeather_WindWeaker>通常より{0}%弱い</LocalWeather_WindWeaker>
+  <LocalWeather_WindNormal>通常どおり</LocalWeather_WindNormal>
+  <LocalWeather_WindBase>風は一年を通して{0}</LocalWeather_WindBase>
+  <LocalWeather_WindSeason>風は冬に{0}、夏に{1}</LocalWeather_WindSeason>
+  <LocalWeather_WindToday>今日：{0}</LocalWeather_WindToday>
+</LanguageData>

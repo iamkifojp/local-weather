@@ -3406,3 +3406,9 @@ For the final version. The trial build stays as it is for T3.
 - Settings without a stored choice now use 1.2. Saves without a recorded model still load as 1.1 (read in `ColonyWeather.Expose`).
 - Checks: XML valid, mod and test steps build clean. No game launch. Older scenarios for 1.1 weather that rely on the default need a profile with 1.2 switched off.
 - 6E has nothing open. **Next:** 6B-3 translation.
+
+### 6B-3 translation · 31 December 2026 · Claude Code
+
+- Japanese and Simplified Chinese are complete for the game text and the 1.2 Workshop page, with their own turbine pictures. [Details and what was not seen](docs/atmosphere/6-release-plan.md).
+- Checks: keys, placeholders and XML match English, build clean, one windowed run per language passed 1/1 (`languages-6b3.feature`, pictures in ignored `.local/atmosphere/6b3/look/`).
+- **Open:** the owner reviews the Chinese. **Next:** 6F visual review, Antigravity.

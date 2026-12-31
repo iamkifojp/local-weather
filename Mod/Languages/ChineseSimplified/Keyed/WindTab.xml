@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LocalWeather_WindFrom>常年多吹{0}风</LocalWeather_WindFrom>
+  <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
+  <LocalWeather_WindDirection1>东北</LocalWeather_WindDirection1>
+  <LocalWeather_WindDirection2>东</LocalWeather_WindDirection2>
+  <LocalWeather_WindDirection3>东南</LocalWeather_WindDirection3>
+  <LocalWeather_WindDirection4>南</LocalWeather_WindDirection4>
+  <LocalWeather_WindDirection5>西南</LocalWeather_WindDirection5>
+  <LocalWeather_WindDirection6>西</LocalWeather_WindDirection6>
+  <LocalWeather_WindDirection7>西北</LocalWeather_WindDirection7>
+  <LocalWeather_WindUnknown>这里没有稳定的风向</LocalWeather_WindUnknown>
+  <LocalWeather_WindLive>地图当前风力：{0}（游戏风力数值）</LocalWeather_WindLive>
+  <LocalWeather_WindOff>“风力发电机使用当地风力”已关闭。可在一方天气的模组设置中开启。</LocalWeather_WindOff>
+  <LocalWeather_WindMissing>没有此地点的当地风力信息</LocalWeather_WindMissing>
+  <LocalWeather_WindStrong>位于多风带</LocalWeather_WindStrong>
+  <LocalWeather_WindWeak>位于少风带</LocalWeather_WindWeak>
+  <LocalWeather_WindNeutral>位于风带之间</LocalWeather_WindNeutral>
+  <LocalWeather_WindSea>风从海上吹来</LocalWeather_WindSea>
+  <LocalWeather_WindInland>风从陆地吹来</LocalWeather_WindInland>
+  <LocalWeather_WindStronger>比平常强{0}%</LocalWeather_WindStronger>
+  <LocalWeather_WindWeaker>比平常弱{0}%</LocalWeather_WindWeaker>
+  <LocalWeather_WindNormal>与平常相同</LocalWeather_WindNormal>
+  <LocalWeather_WindBase>全年风力{0}</LocalWeather_WindBase>
+  <LocalWeather_WindSeason>风力冬季{0}，夏季{1}</LocalWeather_WindSeason>
+  <LocalWeather_WindToday>今天：{0}</LocalWeather_WindToday>
+</LanguageData>

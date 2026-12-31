@@ -25,6 +25,7 @@
   <LocalWeather_CloudEveryday_Cumulonimbus>Storm cloud</LocalWeather_CloudEveryday_Cumulonimbus>
 
   <!-- Headlines -->
+  <LocalWeather_Cloudy>Cloudy</LocalWeather_Cloudy>
   <LocalWeather_SkyHead_Clear>Clear sky</LocalWeather_SkyHead_Clear>
   <LocalWeather_SkyHead_ClearNight>The stars are out</LocalWeather_SkyHead_ClearNight>
   <LocalWeather_SkyHead_Few>A few clouds</LocalWeather_SkyHead_Few>

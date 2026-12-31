@@ -2,6 +2,8 @@
 <LanguageData>
   <!-- Shown inside Rim Embark and Landing Tile Filter. Other choices reuse the Weather tab's names. Two choices must never share a name: Rim Embark would merge them. -->
   <LocalWeather_FilterTitle>この土地の天気</LocalWeather_FilterTitle>
+  <!-- A choice saved under 1.1 that a 1.2 search skips. {0} is its name. -->
+  <LocalWeather_FilterNotUsed>{0}（1.1のみ、無視されます）</LocalWeather_FilterNotUsed>
   <LocalWeather_FilterWetSummerTip>夏は雨が降りやすくなります。</LocalWeather_FilterWetSummerTip>
   <LocalWeather_FilterDryWinterTip>冬は雨の少ない時期が長く続きます。</LocalWeather_FilterDryWinterTip>
   <LocalWeather_FilterSeaWind>海からの風</LocalWeather_FilterSeaWind>

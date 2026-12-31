@@ -54,6 +54,8 @@
   <LocalWeather_PanelTyphoonSeason>主に夏と秋</LocalWeather_PanelTyphoonSeason>
   <LocalWeather_PanelTyphoonRare>ここではまれ</LocalWeather_PanelTyphoonRare>
   <LocalWeather_PanelWarmSeas>暖かい海から</LocalWeather_PanelWarmSeas>
+  <LocalWeather_PanelWinterStorms>冬の嵐</LocalWeather_PanelWinterStorms>
+  <LocalWeather_PanelWinterStormsBring>発達した低気圧による嵐で、強風や、大雨または大雪をもたらすことがあります。</LocalWeather_PanelWinterStormsBring>
   <LocalWeather_PanelBlizzards>吹雪</LocalWeather_PanelBlizzards>
   <LocalWeather_PanelWinterRisk>冬に起こりうる</LocalWeather_PanelWinterRisk>
   <LocalWeather_PanelMonsoon>モンスーンの雨</LocalWeather_PanelMonsoon>
@@ -65,6 +67,9 @@
   <LocalWeather_PanelSnow>降雪</LocalWeather_PanelSnow>
   <LocalWeather_PanelColdWeather>寒いときに</LocalWeather_PanelColdWeather>
   <LocalWeather_PanelEvenings>夏の夕方に</LocalWeather_PanelEvenings>
+  <LocalWeather_PanelSnowDays>雪</LocalWeather_PanelSnowDays>
+  <LocalWeather_PanelDrySpells>雨のない期間</LocalWeather_PanelDrySpells>
+  <LocalWeather_PanelDryDays>最長{0}日間、雨なし</LocalWeather_PanelDryDays>
   <LocalWeather_PanelClear>晴れ続き</LocalWeather_PanelClear>
   <LocalWeather_PanelClearSpells>何日も続くことがある</LocalWeather_PanelClearSpells>
   <LocalWeather_PanelWindTitle>風</LocalWeather_PanelWindTitle>
@@ -82,6 +87,6 @@
   <LocalWeather_PanelWindRetention>バニラの風速では局地風の強さは発電量に影響しません。各時間を同じ重みで平均し、有利な向きで維持できる出力の割合を示します。</LocalWeather_PanelWindRetention>
   <LocalWeather_PanelWindLulls>有利な向きでも全体の{0}%の時間で出力が345 Wを下回ります。</LocalWeather_PanelWindLulls>
   <LocalWeather_PanelWindAxes>南北 {0}　東西 {1}</LocalWeather_PanelWindAxes>
-  <LocalWeather_PanelWindQuarters>第1節からの各季の平均風速</LocalWeather_PanelWindQuarters>
+  <LocalWeather_PanelWindQuarters>第一節からの各季の平均風速</LocalWeather_PanelWindQuarters>
   <LocalWeather_PanelWindBasis>障害物のない場所での1年分の推定です。台風、故障、強制的な風を除きます。</LocalWeather_PanelWindBasis>
 </LanguageData>

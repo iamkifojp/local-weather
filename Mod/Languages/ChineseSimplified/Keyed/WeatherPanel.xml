@@ -54,6 +54,8 @@
   <LocalWeather_PanelTyphoonSeason>主要在夏秋两季</LocalWeather_PanelTyphoonSeason>
   <LocalWeather_PanelTyphoonRare>这里很少见</LocalWeather_PanelTyphoonRare>
   <LocalWeather_PanelWarmSeas>来自暖海</LocalWeather_PanelWarmSeas>
+  <LocalWeather_PanelWinterStorms>冬季风暴</LocalWeather_PanelWinterStorms>
+  <LocalWeather_PanelWinterStormsBring>强烈的低压风暴，可能带来强风和大雨或大雪。</LocalWeather_PanelWinterStormsBring>
   <LocalWeather_PanelBlizzards>暴雪</LocalWeather_PanelBlizzards>
   <LocalWeather_PanelWinterRisk>冬季可能出现</LocalWeather_PanelWinterRisk>
   <LocalWeather_PanelMonsoon>季风雨</LocalWeather_PanelMonsoon>
@@ -65,6 +67,9 @@
   <LocalWeather_PanelSnow>降雪</LocalWeather_PanelSnow>
   <LocalWeather_PanelColdWeather>在寒冷天气</LocalWeather_PanelColdWeather>
   <LocalWeather_PanelEvenings>在夏季傍晚</LocalWeather_PanelEvenings>
+  <LocalWeather_PanelSnowDays>雪</LocalWeather_PanelSnowDays>
+  <LocalWeather_PanelDrySpells>无雨期</LocalWeather_PanelDrySpells>
+  <LocalWeather_PanelDryDays>最长{0}天无雨</LocalWeather_PanelDryDays>
   <LocalWeather_PanelClear>连续晴天</LocalWeather_PanelClear>
   <LocalWeather_PanelClearSpells>可能持续数日</LocalWeather_PanelClearSpells>
   <LocalWeather_PanelWindTitle>风力</LocalWeather_PanelWindTitle>
@@ -82,6 +87,6 @@
   <LocalWeather_PanelWindRetention>原版风速不受本地风力影响。百分比表示选择较佳朝向时保留的平均输出比例，每小时权重相同。</LocalWeather_PanelWindRetention>
   <LocalWeather_PanelWindLulls>选择较佳朝向时，约有{0}%的时间输出低于345 W。</LocalWeather_PanelWindLulls>
   <LocalWeather_PanelWindAxes>南北 {0}　东西 {1}</LocalWeather_PanelWindAxes>
-  <LocalWeather_PanelWindQuarters>从第一象限开始的各季平均风速</LocalWeather_PanelWindQuarters>
+  <LocalWeather_PanelWindQuarters>从翠象开始的各季平均风速</LocalWeather_PanelWindQuarters>
   <LocalWeather_PanelWindBasis>按无遮挡条件下的一个模拟年估算，不计台风、故障和强制风力。</LocalWeather_PanelWindBasis>
 </LanguageData>

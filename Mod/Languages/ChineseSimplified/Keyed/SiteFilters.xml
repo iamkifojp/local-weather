@@ -2,6 +2,8 @@
 <LanguageData>
   <!-- Shown inside Rim Embark and Landing Tile Filter. Other choices reuse the Weather tab's names. Two choices must never share a name: Rim Embark would merge them. -->
   <LocalWeather_FilterTitle>当地天气</LocalWeather_FilterTitle>
+  <!-- A choice saved under 1.1 that a 1.2 search skips. {0} is its name. -->
+  <LocalWeather_FilterNotUsed>{0}（仅限1.1版，已忽略）</LocalWeather_FilterNotUsed>
   <LocalWeather_FilterWetSummerTip>夏季更容易下雨。</LocalWeather_FilterWetSummerTip>
   <LocalWeather_FilterDryWinterTip>冬季的少雨期会更长。</LocalWeather_FilterDryWinterTip>
   <LocalWeather_FilterSeaWind>海上来风</LocalWeather_FilterSeaWind>

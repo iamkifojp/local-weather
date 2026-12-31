@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · Japanese and Simplified Chinese now cover all 1.2 text, and the "Cloudy" label can be translated. Entries, placeholders and build checked, one windowed look per language.
+
 - 31 December 2026 · New games start with 1.2 weather, and it is no longer marked as in testing. Existing saves keep their weather. Build checked, no game launch.
 - 31 December 2026 · [6E media and text](docs/atmosphere/6e-presentation.md#final-media-31-december-2026) finished. The mod description, README, Workshop draft and new-weather tip describe 1.2. XML and build checked, no game launch.
 

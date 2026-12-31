@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LocalWeather_SettingsNote>これらの設定はすべてのセーブに適用されます。雨と霧の確率は、次に天気が選ばれるときに更新されます。屋外の気温は、次の気温更新時に反映されます。嵐の設定はすぐに反映されます。牧草の生長の推定を更新するには、マップを読み込み直してください。</LocalWeather_SettingsNote>
+  <LocalWeather_SettingsNote>雨と霧の確率は、次に天気が選ばれるときに更新されます。屋外の気温は、次の気温更新時に反映されます。嵐の設定はすぐに反映されます。牧草の生長の推定を更新するには、マップを読み込み直してください。</LocalWeather_SettingsNote>
   <LocalWeather_Preset>プリセット（{0}）</LocalWeather_Preset>
   <LocalWeather_PresetBalanced>バランス</LocalWeather_PresetBalanced>
   <LocalWeather_PresetGentle>控えめ</LocalWeather_PresetGentle>
@@ -37,6 +37,59 @@
   <LocalWeather_SwingMaxTip>土地の気候によって、昼夜の気温差が通常の何倍まで大きくなるかを決めます。</LocalWeather_SwingMaxTip>
   <LocalWeather_Diagnostics>開発者向けの診断情報を表示</LocalWeather_Diagnostics>
   <LocalWeather_DiagnosticsTip>開発者モードがオンのとき、気候データ、現在の係数、天気の確率をログに出す操作を表示します。</LocalWeather_DiagnosticsTip>
+  <LocalWeather_SettingsScope>設定はすべてのセーブに適用されます。1.1と1.2のどちらの天気を使うかと、台風の設定は、セーブごとに記録されます。</LocalWeather_SettingsScope>
+  <LocalWeather_GroupWeather>天気</LocalWeather_GroupWeather>
+  <LocalWeather_GroupStorms>嵐</LocalWeather_GroupStorms>
+  <LocalWeather_GroupClimate>風と気温</LocalWeather_GroupClimate>
+  <LocalWeather_GroupDisplay>表示</LocalWeather_GroupDisplay>
+  <LocalWeather_GroupPlanet>この惑星</LocalWeather_GroupPlanet>
+  <LocalWeather_GroupAdvanced>詳細設定</LocalWeather_GroupAdvanced>
+  <LocalWeather_Version>{0}</LocalWeather_Version>
+  <LocalWeather_VersionTip>このバージョンの設定を見ます。変更を確定するまで、コロニーの天気はそのままです。</LocalWeather_VersionTip>
+  <LocalWeather_VersionMenuTip>新しいゲームでこのバージョンの天気を使い、その設定を表示します。
+
+最も正確な天気にするには、惑星を100%生成してください。1.2の風のモデルが本来の働きをするには、惑星全体が必要です。</LocalWeather_VersionMenuTip>
+  <LocalWeather_Looking>{0}の設定を表示中です。まだ何も変わっていません。</LocalWeather_Looking>
+  <LocalWeather_UseHere>このコロニーで{0}を使う</LocalWeather_UseHere>
+  <LocalWeather_NewGamesModel>新しいゲームでは{0}の天気を使います</LocalWeather_NewGamesModel>
+  <LocalWeather_NewAvailable>新しい天気を利用できます。1.2では、高気圧、低気圧、前線、台風が惑星全体を移動し、それぞれのコロニーに天気をもたらします。灰色の項目は1.2で使えるようになります。上の「1.2」をクリックすると確認できます。</LocalWeather_NewAvailable>
+  <LocalWeather_NewOnly>1.2のみ</LocalWeather_NewOnly>
+  <LocalWeather_NeedsNew>1.2の天気で使えます。</LocalWeather_NeedsNew>
+  <LocalWeather_NewLetter>新しい天気を利用できます</LocalWeather_NewLetter>
+  <LocalWeather_NewLetterText>「土地の天気」1.2では、高気圧、低気圧、前線、台風が惑星全体を移動します。新しいゲームは1.2の天気で始まります。
+
+このコロニーは1.1の天気のままで、何も変わっていません。1.2で増える内容を見たり、このコロニーで使ったりするには、「オプション」→「MODオプション」→「Local Weather」を開いてください。</LocalWeather_NewLetterText>
+  <LocalWeather_OldOptions>1.1の天気</LocalWeather_OldOptions>
+  <LocalWeather_Brings>1.2で加わるもの</LocalWeather_Brings>
+  <LocalWeather_BringsSystems>惑星を横切り、各コロニーの雨、風、気温を決める高気圧、低気圧、前線</LocalWeather_BringsSystems>
+  <LocalWeather_BringsTyphoons>大きさ、強さ、進路がそれぞれ異なる台風と、建物を壊すこともある風</LocalWeather_BringsTyphoons>
+  <LocalWeather_BringsClouds>ワールドマップを流れる雲と、コロニーに落ちる雲の影</LocalWeather_BringsClouds>
+  <LocalWeather_BringsPanel>雲、風、これからの天気を示す小さな空のパネル</LocalWeather_BringsPanel>
+  <LocalWeather_StormEvents>嵐のイベント</LocalWeather_StormEvents>
+  <LocalWeather_StormEventsTip>台風と冬の嵐の警報と進路、風による被害、嵐による洪水、竜巻です。オフにしても、嵐は雨と風をもたらします。</LocalWeather_StormEventsTip>
+  <LocalWeather_StormLooks>嵐の見た目</LocalWeather_StormLooks>
+  <LocalWeather_Rivers>川</LocalWeather_Rivers>
+  <LocalWeather_Wind>風</LocalWeather_Wind>
+  <LocalWeather_Temperature>気温</LocalWeather_Temperature>
+  <LocalWeather_WorldMap>ワールドマップ</LocalWeather_WorldMap>
+  <LocalWeather_ColonyMap>コロニーのマップ</LocalWeather_ColonyMap>
+  <LocalWeather_CloudOpacity>雲：{0}</LocalWeather_CloudOpacity>
+  <LocalWeather_CloudsHidden>非表示</LocalWeather_CloudsHidden>
+  <LocalWeather_CloudOpacityTip>ワールドマップの雲の濃さです。下げると陸地が見やすくなり、左端まで動かすと雲が消えます。天気は変わりません。</LocalWeather_CloudOpacityTip>
+  <LocalWeather_ForMods>他のMODと開発者向け</LocalWeather_ForMods>
+  <LocalWeather_ApiOnly>APIのみ</LocalWeather_ApiOnly>
+  <LocalWeather_ApiOnlyTip>天気の変更、嵐、天気情報の表示をオフにします。他のMODは引き続き土地の気候を読み取れます。これをオフに戻すと、プリセットは「バランス」になります。</LocalWeather_ApiOnlyTip>
+  <LocalWeather_CurrentModel>このコロニーは{0}の天気を使っています</LocalWeather_CurrentModel>
+  <LocalWeather_ApiModel>APIのみ（記録されている天気：{0}）</LocalWeather_ApiModel>
+  <LocalWeather_PausedModel>{0}が使えるようになるまで1.1を使います</LocalWeather_PausedModel>
+  <LocalWeather_ConfirmNew>このセーブのすべてのコロニーで1.2の天気を使いますか？移動する前線と嵐が地域ごとの予報に代わり、雨、風、気温が変わります。読み込みに時間がかかるようになります。「APIのみ」では天気の変更が止まります。</LocalWeather_ConfirmNew>
+  <LocalWeather_ConfirmOld>このセーブのすべてのコロニーを1.1の天気に戻しますか？地域の嵐と土地の天気の設定が、惑星全体の予報に代わります。嵐や警報がすぐに変わることがあります。</LocalWeather_ConfirmOld>
+  <LocalWeather_Fallback>「土地の天気」は1.2の天気を開始できませんでした。このゲームでは代わりに1.1の天気を使います。</LocalWeather_Fallback>
+  <LocalWeather_NewWeather>新しいゲームで1.2の天気を使う</LocalWeather_NewWeather>
+  <LocalWeather_NewWeatherTip>新しいゲームは1.2の天気で始まり、着陸地点の画面にもその天気が表示されます。すでにあるコロニーの天気は変わりません。惑星の天気はゲームの開始時や読み込み時に計算されるため、少し時間がかかります。地点検索では台風の多い海岸を探せますが、吹雪や大雪は探せません。
+
+最も正確な天気にするには、惑星を100%生成してください。1.2の風のモデルが本来の働きをするには、惑星全体が必要です。</LocalWeather_NewWeatherTip>
+  <LocalWeather_PreparingWeather>惑星の天気を計算中</LocalWeather_PreparingWeather>
   <LocalWeather_SeasonalRain>季節の雨</LocalWeather_SeasonalRain>
   <LocalWeather_SeasonalRainTip>Planetsmithのモンスーンが年間の雨の一部をもたらす地域では、夏は雨が降りやすく、冬は降りにくくなります。</LocalWeather_SeasonalRainTip>
   <LocalWeather_CoastalFog>沿岸の霧</LocalWeather_CoastalFog>
@@ -45,19 +98,55 @@
   <LocalWeather_DailyTemperatureTip>海岸や湿った土地では、昼と夜の変化が小さくなります。海から遠い乾燥した土地では、昼はより暖かく、夜はより寒くなります。日ごとと月ごとの平均は変わりません。</LocalWeather_DailyTemperatureTip>
   <LocalWeather_WildlifeTemperature>野生動物の出現時に屋外の気温を確認</LocalWeather_WildlifeTemperature>
   <LocalWeather_WildlifeTemperatureTip>マップの生成時や野生動物が来るときに、現在の屋外の気温に安全に耐えられる種だけを選びます。すでにいる動物や、クエストやMODが直接配置する動物には影響しません。「APIのみ」ではこの設定は無視されます。</LocalWeather_WildlifeTemperatureTip>
-  <LocalWeather_RegionalWind>地域の風</LocalWeather_RegionalWind>
+  <LocalWeather_RegionalWind>風力発電機に土地の風を使う</LocalWeather_RegionalWind>
   <LocalWeather_RegionalWindTip>風力発電機が受ける風の強さは、風帯、風上に開けた海があるか、モンスーンの季節など、場所によって変わります。オフにすると、ゲームの通常の風のままです。プリセットやリセットでオンになることはありません。「APIのみ」では常にオフになります。</LocalWeather_RegionalWindTip>
-  <LocalWeather_WindStrength>地域の風の強さ</LocalWeather_WindStrength>
+  <LocalWeather_WindStrength>風力発電機への土地の風の強さ</LocalWeather_WindStrength>
   <LocalWeather_WindStrengthTip>その地点の風が、ゲームの通常の風と最大でどれだけ変わるかを決めます。「控えめ」は5%、「バランス」は10%、「リアル」は20%、「極端」は30%です。10%の場合、風力発電機の年間発電量は、通常の風のときと比べて最大で約10%増減します。</LocalWeather_WindStrengthTip>
-  <LocalWeather_ResetWind>地域の風をリセット</LocalWeather_ResetWind>
+  <LocalWeather_ResetWind>風力発電機の風をリセット</LocalWeather_ResetWind>
   <LocalWeather_RegionalStorms>地域の嵐</LocalWeather_RegionalStorms>
   <LocalWeather_RegionalStormsTip>嵐は土地の気候に従います。熱帯の暴風雨、モンスーンの雨、雨を伴う前線、吹雪、スコールライン、砂嵐、長い晴れ続きがあります。嵐の季節は場所ごとに異なります。オフにすると、マップ上の天気はゲームに引き継がれ、通常どおり終わります。
 
 気候を完全に再現するには、惑星を100%生成してください。海が多く、南北両半球に陸地がある惑星には、より多様な嵐の地域があり、グラヴシップで訪れることができます。大きな惑星では動作が重くなることがあります。</LocalWeather_RegionalStormsTip>
   <LocalWeather_Typhoons>台風</LocalWeather_Typhoons>
   <LocalWeather_TyphoonsTip>台風は暖かい海で発生し、惑星を横切りながら暴風と豪雨をもたらします。静かな台風の目が通ることもあります。着陸前は宇宙船が最長5日先までの進路を予測します。着陸後は、台風が到達する最大12時間前に警報が出ると追跡が始まります。通過後、警報時よりもコロニーから遠ざかると追跡が終わります。台風は夏と秋に多いため、体験したい場合は、開始時の季節に夏か秋を選んでください。</LocalWeather_TyphoonsTip>
+  <LocalWeather_TyphoonMany>台風の数：{0}</LocalWeather_TyphoonMany>
+  <LocalWeather_TyphoonManyHalf>半分</LocalWeather_TyphoonManyHalf>
+  <LocalWeather_TyphoonManyHalfMeans>この惑星の暖かい海で普通に発生する数の、約半分になります。</LocalWeather_TyphoonManyHalfMeans>
+  <LocalWeather_TyphoonManyThreeQuarters>4分の3</LocalWeather_TyphoonManyThreeQuarters>
+  <LocalWeather_TyphoonManyThreeQuartersMeans>この惑星の暖かい海で普通に発生する数の、約4分の3になります。</LocalWeather_TyphoonManyThreeQuartersMeans>
+  <LocalWeather_TyphoonManyRealistic>リアル</LocalWeather_TyphoonManyRealistic>
+  <LocalWeather_TyphoonManyRealisticMeans>この惑星の暖かい海で普通に発生する数です。上限は年間120個です。</LocalWeather_TyphoonManyRealisticMeans>
+  <LocalWeather_TyphoonManyUnlimited>無制限</LocalWeather_TyphoonManyUnlimited>
+  <LocalWeather_TyphoonManyUnlimitedMeans>普通より多くの台風が発生し、年間の上限はありません。</LocalWeather_TyphoonManyUnlimitedMeans>
+  <LocalWeather_TyphoonManyTip>惑星の暖かい海で、台風がどれくらい発生するかを決めます。そうした海から遠い場所では、違いがわからないこともあります。
+
+設定はセーブごとに記録されます。ゲーム中に変えると、プレイ中のセーブだけに、まだ発生していない台風から反映されます。メインメニューでは、新しいゲームの設定になります。</LocalWeather_TyphoonManyTip>
+  <LocalWeather_TyphoonStrong>台風の強さ：{0}</LocalWeather_TyphoonStrong>
+  <LocalWeather_TyphoonStrongWeak>弱い</LocalWeather_TyphoonStrongWeak>
+  <LocalWeather_TyphoonStrongWeakMeans>風は現実の台風よりずっと弱くなります。コロニーにとって危険な台風はわずかです。</LocalWeather_TyphoonStrongWeakMeans>
+  <LocalWeather_TyphoonStrongBalanced>バランス</LocalWeather_TyphoonStrongBalanced>
+  <LocalWeather_TyphoonStrongBalancedMeans>現実の台風より少し弱くなります。</LocalWeather_TyphoonStrongBalancedMeans>
+  <LocalWeather_TyphoonStrongRealistic>リアル</LocalWeather_TyphoonStrongRealistic>
+  <LocalWeather_TyphoonStrongRealisticMeans>同じような海で発生する現実の台風と同じ強さです。</LocalWeather_TyphoonStrongRealisticMeans>
+  <LocalWeather_TyphoonStrongUnlimited>無制限</LocalWeather_TyphoonStrongUnlimited>
+  <LocalWeather_TyphoonStrongUnlimitedMeans>現実の台風より強く、風の強さに上限はありません。</LocalWeather_TyphoonStrongUnlimitedMeans>
+  <LocalWeather_TyphoonStrongTip>台風の風がどこまで強くなるかを決めます。強い台風ほど雨も激しくなります。
+
+設定はセーブごとに記録されます。ゲーム中に変えると、プレイ中のセーブだけに、まだ発生していない台風から反映されます。メインメニューでは、新しいゲームの設定になります。</LocalWeather_TyphoonStrongTip>
+  <LocalWeather_TyphoonsCounting>この惑星の台風を数えています…</LocalWeather_TyphoonsCounting>
+  <LocalWeather_TyphoonsMany>この惑星では、年間約{0}個の台風が発生します。</LocalWeather_TyphoonsMany>
+  <LocalWeather_TyphoonsOne>この惑星では、年に1個ほど台風が発生します。</LocalWeather_TyphoonsOne>
+  <LocalWeather_TyphoonsFew>この惑星では、台風の発生は年に1個未満です。</LocalWeather_TyphoonsFew>
+  <LocalWeather_TyphoonsNone>この惑星の海は、台風が発生するには冷たすぎるか、狭すぎます。</LocalWeather_TyphoonsNone>
+  <LocalWeather_WindDamage>嵐の風による被害：{0}</LocalWeather_WindDamage>
+  <LocalWeather_WindDamageNone>被害なし</LocalWeather_WindDamageNone>
+  <LocalWeather_WindDamageBalanced>バランス</LocalWeather_WindDamageBalanced>
+  <LocalWeather_WindDamageRealistic>リアル</LocalWeather_WindDamageRealistic>
+  <LocalWeather_WindDamageTip>強風は、風にさらされた建物、作物、木に被害を与えることがあります。壁、岩、大きく育った木は風よけになります。次の突風が来る前に、壊れた壁を直すか、風よけを作ってください。
+
+「バランス」では被害が小さくなります。「リアル」では、建てた屋根も風で吹き飛ばされます。「被害なし」でも風は吹きます。竜巻と洪水の設定は別にあります。</LocalWeather_WindDamageTip>
   <LocalWeather_Tornadoes>竜巻</LocalWeather_Tornadoes>
-  <LocalWeather_TornadoesTip>台風や内陸の激しいスコールラインは竜巻を伴うことがあり、屋根を吹き飛ばし、建物を壊します。竜巻は山を避けます。警告は、嵐ごとに最初の竜巻で一度だけ出ます。オフにすると、新しい竜巻は発生しません。すでにマップ上にある竜巻は、嵐とともに消えます。</LocalWeather_TornadoesTip>
+  <LocalWeather_TornadoesTip>台風や内陸の激しい暴風雨は竜巻を伴うことがあり、屋根を吹き飛ばし、建物を壊します。竜巻は山を避けます。警告は、嵐ごとに最初の竜巻で一度だけ出ます。オフにすると、新しい竜巻は発生しません。すでにマップ上にある竜巻は、嵐とともに消えます。</LocalWeather_TornadoesTip>
   <LocalWeather_StormFloods>嵐による川の洪水</LocalWeather_StormFloods>
   <LocalWeather_StormFloodsTip>激しい嵐で、コロニーのマップの川が氾濫することがあります。Odysseyが必要です。</LocalWeather_StormFloodsTip>
   <LocalWeather_StormWind>嵐の風</LocalWeather_StormWind>
@@ -88,6 +177,18 @@
   <LocalWeather_WarningBands>外側の雨雲が通過する間、雨と突風に注意してください。</LocalWeather_WarningBands>
   <LocalWeather_WarningCore>大雨と暴風に警戒してください。嵐が来る前に、人と動物を屋内へ避難させてください。</LocalWeather_WarningCore>
   <LocalWeather_WarningEye>大雨と暴風に警戒してください。台風の目で静かになっても、屋内にとどまってください。再び強風になります。</LocalWeather_WarningEye>
+  <LocalWeather_WinterStorm>冬の嵐</LocalWeather_WinterStorm>
+  <LocalWeather_WinterStormBlizzard>吹雪になる見込みです。嵐が来る前に人と動物を屋内へ避難させ、燃料と食料を手元に用意してください。</LocalWeather_WinterStormBlizzard>
+  <LocalWeather_WinterStormHeavySnow>大雪と強風になる見込みです。嵐が来る前に屋外の作業を終え、収穫物を取り込んでください。</LocalWeather_WinterStormHeavySnow>
+  <LocalWeather_WinterStormSnow>雪と強風になる見込みです。</LocalWeather_WinterStormSnow>
+  <LocalWeather_WinterStormRain>雨と強風になる見込みです。</LocalWeather_WinterStormRain>
+  <LocalWeather_WinterStormWind>強風になる見込みです。雨や雪は少ないでしょう。</LocalWeather_WinterStormWind>
+  <LocalWeather_SunRing>太陽のかさ</LocalWeather_SunRing>
+  <LocalWeather_SunRingTip>高い空の薄い雲が、太陽のまわりに淡い光の輪を作っています。冬には、嵐が近づいているしるしかもしれません。</LocalWeather_SunRingTip>
+  <LocalWeather_MoonRing>月のかさ</LocalWeather_MoonRing>
+  <LocalWeather_MoonRingTip>高い空の薄い雲が、月のまわりに淡い光の輪を作っています。冬には、嵐が近づいているしるしかもしれません。</LocalWeather_MoonRingTip>
+  <LocalWeather_RedSunrise>真っ赤な朝焼け</LocalWeather_RedSunrise>
+  <LocalWeather_RedSunriseTip>昇る太陽が、遠くの雲を赤く照らしています。このような空のあとには、冬の嵐がよく来ます。</LocalWeather_RedSunriseTip>
   <LocalWeather_StormClimate>季節の天気</LocalWeather_StormClimate>
   <LocalWeather_StormUnknown>地域の嵐のデータがありません。</LocalWeather_StormUnknown>
   <LocalWeather_ThunderYear>一年を通して、蒸し暑い午後には暴風雨になることがあります。</LocalWeather_ThunderYear>
@@ -127,10 +228,54 @@
   <LocalWeather_PassageEye>台風の目が通過中です。再び強風になることがあります。</LocalWeather_PassageEye>
   <LocalWeather_PassageRear>台風の後ろ側の雨雲が通過中です。</LocalWeather_PassageRear>
   <LocalWeather_PassageRecovery>台風は遠ざかっています。</LocalWeather_PassageRecovery>
+  <LocalWeather_SiteWait>この地点の天気を計算中…</LocalWeather_SiteWait>
+  <LocalWeather_SiteOtherMod>他のMODが天気を決めているため、推定できません。</LocalWeather_SiteOtherMod>
+  <LocalWeather_SiteSeasons>{0}、{1}</LocalWeather_SiteSeasons>
+  <LocalWeather_SiteEven>雨は一年を通して降る</LocalWeather_SiteEven>
+  <LocalWeather_SiteArid>一年を通して雨はまれ</LocalWeather_SiteArid>
+  <LocalWeather_SiteWetSeason>雨季</LocalWeather_SiteWetSeason>
+  <LocalWeather_SiteWettest>雨が最も多いのは{0}節のころ</LocalWeather_SiteWettest>
+  <LocalWeather_SiteWetAutumn>雨の多い秋</LocalWeather_SiteWetAutumn>
+  <LocalWeather_SiteDrySpring>雨の少ない春</LocalWeather_SiteDrySpring>
+  <LocalWeather_SiteWetWinter>雨の多い冬</LocalWeather_SiteWetWinter>
+  <LocalWeather_SiteDrySummer>雨の少ない夏</LocalWeather_SiteDrySummer>
+  <LocalWeather_SiteWetSpring>雨の多い春</LocalWeather_SiteWetSpring>
+  <LocalWeather_SiteDryAutumn>雨の少ない秋</LocalWeather_SiteDryAutumn>
+  <LocalWeather_SiteNotYearly>ない年もある</LocalWeather_SiteNotYearly>
+  <LocalWeather_SiteOneDay>年に1日ほど</LocalWeather_SiteOneDay>
+  <LocalWeather_SiteDays>年に約{0}日</LocalWeather_SiteDays>
+  <LocalWeather_SiteAnyTime>一年中いつでも。</LocalWeather_SiteAnyTime>
+  <LocalWeather_SiteMostly>主に{0}節のころ（{1}）。</LocalWeather_SiteMostly>
+  <LocalWeather_SiteTyphoons>年に約{0}回</LocalWeather_SiteTyphoons>
+  <LocalWeather_SiteOneTyphoon>年に1回ほど</LocalWeather_SiteOneTyphoon>
+  <LocalWeather_SiteFewTyphoons>数年に一度</LocalWeather_SiteFewTyphoons>
+  <LocalWeather_SiteGales>年に約{0}回は、暴風を伴う強い台風が来ます。それ以外は雨と突風をもたらします。</LocalWeather_SiteGales>
+  <LocalWeather_SiteGalesMostYears>暴風を伴う強い台風が、ほぼ毎年来ます。それ以外は雨と突風をもたらします。</LocalWeather_SiteGalesMostYears>
+  <LocalWeather_SiteGalesEvery>暴風を伴う強い台風は、約{0}年に一度来ます。それ以外は雨と突風をもたらします。</LocalWeather_SiteGalesEvery>
+  <LocalWeather_SiteGalesNone>雨と突風をもたらします。強い台風がこの地点に来ることは、ほとんどありません。</LocalWeather_SiteGalesNone>
+  <LocalWeather_OutlookEases>現在 · {0}。{1}におさまる見込みです。</LocalWeather_OutlookEases>
+  <LocalWeather_OutlookLasts>現在 · {0}。明日いっぱい続く見込みです。</LocalWeather_OutlookLasts>
+  <LocalWeather_OutlookLikely>{1}の見込み：{0}。</LocalWeather_OutlookLikely>
+  <LocalWeather_OutlookDry>明日いっぱい、雨や雪は降らない見込みです。</LocalWeather_OutlookDry>
+  <LocalWeather_OutlookRain>雨</LocalWeather_OutlookRain>
+  <LocalWeather_OutlookSnow>雪</LocalWeather_OutlookSnow>
+  <LocalWeather_OutlookMonsoon>モンスーンの雨</LocalWeather_OutlookMonsoon>
+  <LocalWeather_OutlookHeavySnow>大雪</LocalWeather_OutlookHeavySnow>
+  <LocalWeather_OutlookDryLightning>雷</LocalWeather_OutlookDryLightning>
+  <LocalWeather_OutlookDust>砂嵐</LocalWeather_OutlookDust>
+  <LocalWeather_OutlookThunder>暴風雨</LocalWeather_OutlookThunder>
+  <LocalWeather_OutlookBlizzard>吹雪</LocalWeather_OutlookBlizzard>
+  <LocalWeather_LandingWait>台風を探しています…</LocalWeather_LandingWait>
   <LocalWeather_LandingStrong>着陸の約{0}後に強い台風が到来し、大雨と暴風になります。</LocalWeather_LandingStrong>
   <LocalWeather_LandingWeak>着陸の約{0}後に弱い台風が到来し、雨と突風になります。</LocalWeather_LandingWeak>
   <LocalWeather_LandingStrongNow>すでに強い台風がこの地点を覆っています。嵐の中に着陸することになります。</LocalWeather_LandingStrongNow>
   <LocalWeather_LandingWeakNow>すでに弱い台風がこの地点を覆っています。雨の中に着陸することになります。</LocalWeather_LandingWeakNow>
+  <LocalWeather_LandingWaitStorms>嵐を探しています…</LocalWeather_LandingWaitStorms>
+  <LocalWeather_LandingWinter>着陸の約{0}後に冬の嵐が到来します。</LocalWeather_LandingWinter>
+  <LocalWeather_LandingWinterNow>すでに冬の嵐がこの地点を覆っています。嵐の中に着陸することになります。</LocalWeather_LandingWinterNow>
+  <LocalWeather_LandingNoteWinter>冬の嵐は天気図と同じように描かれます。赤い「L」は嵐の中心で、強いほど大きくなります。半円の付いた赤い線は先に進む温暖前線、三角の付いた青い線はその後ろの寒冷前線です。半円と三角は、嵐の進む方向を向いています。</LocalWeather_LandingNoteWinter>
+  <LocalWeather_PassageWinter>冬の嵐が通過中です。</LocalWeather_PassageWinter>
+  <LocalWeather_WinterDue>{0}に冬の嵐が来る見込みです。</LocalWeather_WinterDue>
   <LocalWeather_LandingNote>赤い塗りは現在の台風、赤い輪郭は雨が予想される範囲です。白い点は台風の中心で、強いほど大きくなります。白い破線の円は今後、中心が入ると予想される範囲です。着陸地点を変えると、着陸日や台風が変わることがあります。</LocalWeather_LandingNote>
   <LocalWeather_TodayBeforeDawn>今日の未明</LocalWeather_TodayBeforeDawn>
   <LocalWeather_TodayMorning>今日の午前</LocalWeather_TodayMorning>
@@ -250,13 +395,52 @@
   <LocalWeather_TurbineBalanced>バランス</LocalWeather_TurbineBalanced>
   <LocalWeather_TurbineRealistic>リアル</LocalWeather_TurbineRealistic>
   <LocalWeather_TurbinePlacement>年間の卓越風向 · {0}　今季 · {1}</LocalWeather_TurbinePlacement>
-  <LocalWeather_WindFrom>普段は{0}からの風が多い</LocalWeather_WindFrom>
-  <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
-  <LocalWeather_WindDirection1>北東</LocalWeather_WindDirection1>
-  <LocalWeather_WindDirection2>東</LocalWeather_WindDirection2>
-  <LocalWeather_WindDirection3>南東</LocalWeather_WindDirection3>
-  <LocalWeather_WindDirection4>南</LocalWeather_WindDirection4>
-  <LocalWeather_WindDirection5>南西</LocalWeather_WindDirection5>
-  <LocalWeather_WindDirection6>西</LocalWeather_WindDirection6>
-  <LocalWeather_WindDirection7>北西</LocalWeather_WindDirection7>
+  <LocalWeather_PlanetNoPlanet>ゲームを始めるか読み込むと、天気が惑星から読み取った内容を確認できます。</LocalWeather_PlanetNoPlanet>
+  <LocalWeather_PlanetOld>このコロニーは1.1の天気を使っています。1.1は場所ごとの気候を個別に読み取り、惑星に合わせた調整はしません。1.2では、惑星が生み出す風、低気圧、台風がここに表示されます。</LocalWeather_PlanetOld>
+  <LocalWeather_PlanetApiOnly>「APIのみ」がオンのため、「土地の天気」はこの惑星の天気を作っていません。</LocalWeather_PlanetApiOnly>
+  <LocalWeather_PlanetWorking>この惑星の天気をまだ計算しています。数秒後にもう一度見てください。</LocalWeather_PlanetWorking>
+  <LocalWeather_PlanetStopped>この惑星では1.2の天気を動かせなかったため、代わりに1.1の天気を使っています。下のレポートをお送りください。</LocalWeather_PlanetStopped>
+  <LocalWeather_PlanetWhy>理由：{0}</LocalWeather_PlanetWhy>
+  <LocalWeather_PlanetUntouched>この惑星はそのままで問題ありません。「土地の天気」は、値を調整せずに使っています。</LocalWeather_PlanetUntouched>
+  <LocalWeather_PlanetChanged>この惑星は特殊なため、天気が不自然にならないよう、「土地の天気」が計算の一部を調整しました。マップ、気温、普段の風、年間の雨量は変わりません。</LocalWeather_PlanetChanged>
+  <LocalWeather_PlanetHot>熱帯の海が非常に熱くなっています（{0}）。台風は{1}として計算されます。</LocalWeather_PlanetHot>
+  <LocalWeather_PlanetEven>熱帯の海は、赤道から離れても{0}しか下がりません。このままでは台風が赤道に近づきすぎます。台風は赤道付近で回転を失い、赤道を越えられないため、代わりに{1}で計算されます。</LocalWeather_PlanetEven>
+  <LocalWeather_PlanetSeasons>熱帯の海は、夏と冬で{0}変わります。このままでは台風が赤道に近づきすぎます。台風は赤道付近で回転を失い、赤道を越えられないため、代わりに{1}で計算されます。</LocalWeather_PlanetSeasons>
+  <LocalWeather_PlanetNoSea>熱帯の海が少なすぎるため、他の惑星と比べられません。台風はほとんど、またはまったく発生しないでしょう。</LocalWeather_PlanetNoSea>
+  <LocalWeather_PlanetStorms>この惑星では、年間約{0}個の台風が発生する計算です。一年を通して均等に間引き、約{1}個にしています。</LocalWeather_PlanetStorms>
+  <LocalWeather_PlanetCold>この惑星は非常に寒く、雨や雪がほとんど降らない場所ができてしまいます。そのため、降る日を増やしました。寒さと年間の降水量は変わりません。</LocalWeather_PlanetCold>
+  <LocalWeather_PlanetDial>台風の数または強さが変更されています。このページには、この惑星の通常の台風が表示されます。</LocalWeather_PlanetDial>
+  <LocalWeather_PlanetPartial>この惑星は一部しか生成されていません。残りの部分の風と台風は推測になるため、惑星全体を生成した場合より正確さが下がります。</LocalWeather_PlanetPartial>
+  <LocalWeather_PlanetEveryday>普段の風と低気圧</LocalWeather_PlanetEveryday>
+  <LocalWeather_PlanetWind>陸上の平均の風</LocalWeather_PlanetWind>
+  <LocalWeather_PlanetWindTip>台風を除いた、開けた陸地での風です。多くのコロニーは丘や山が風よけになるため、これより穏やかなことがあります。「土地の天気」が普段の風を調整することはありません。地球の数値は、このMODが地球の実際の気候から計算したものです。</LocalWeather_PlanetWindTip>
+  <LocalWeather_PlanetCalm>風の弱い地域</LocalWeather_PlanetCalm>
+  <LocalWeather_PlanetCalmTip>陸地で最も風の弱い地域の平均の風です。丘による風よけは含みません。風力発電機には不向きです。</LocalWeather_PlanetCalmTip>
+  <LocalWeather_PlanetWindy>風の強い地域</LocalWeather_PlanetWindy>
+  <LocalWeather_PlanetWindyTip>陸地で最も風の強い地域の平均の風です。風の弱い地域の数値に近ければ、この惑星の風はどこでもあまり変わりません。</LocalWeather_PlanetWindyTip>
+  <LocalWeather_PlanetPassing>年間に通過する低気圧</LocalWeather_PlanetPassing>
+  <LocalWeather_PlanetPassingTip>陸上の平均的な場所を、一年に通過する低気圧の数です。低気圧は前線、風の変化、長めの雨をもたらします。普通は赤道から遠いほど多く、熱帯では少なくなります。</LocalWeather_PlanetPassingTip>
+  <LocalWeather_PlanetNumbers>台風</LocalWeather_PlanetNumbers>
+  <LocalWeather_PlanetYours>この惑星</LocalWeather_PlanetYours>
+  <LocalWeather_PlanetCalculated>計算に使う値</LocalWeather_PlanetCalculated>
+  <LocalWeather_PlanetEarth>地球</LocalWeather_PlanetEarth>
+  <LocalWeather_PlanetSea>熱帯の海水温</LocalWeather_PlanetSea>
+  <LocalWeather_PlanetSeaTip>赤道付近の海の年間平均水温です。台風は約{0}以上の海で発生します。海が冷たいと、台風はほとんど、またはまったく発生しません。</LocalWeather_PlanetSeaTip>
+  <LocalWeather_PlanetFall>赤道から離れたときの低下</LocalWeather_PlanetFall>
+  <LocalWeather_PlanetFallTip>赤道と比べて、赤道から20度離れた海がどれだけ冷たいかを示します。この差は、台風を運ぶ風を生む要因の一つです。</LocalWeather_PlanetFallTip>
+  <LocalWeather_PlanetRange>夏と冬の海水温の差</LocalWeather_PlanetRange>
+  <LocalWeather_PlanetRangeTip>熱帯の海が、一年でどれだけ暖まり、冷えるかを示します。差が大きい惑星では、台風の季節がはっきりします。</LocalWeather_PlanetRangeTip>
+  <LocalWeather_PlanetTyphoons>平均的な年の台風</LocalWeather_PlanetTyphoons>
+  <LocalWeather_PlanetTyphoonsTip>強いものも弱いものも含めた、惑星全体での数です。ほとんどはコロニーの近くには来ません。台風が少ないときは、たいてい熱帯の海が冷たいか狭いためです。</LocalWeather_PlanetTyphoonsTip>
+  <LocalWeather_PlanetHow>天気のでき方</LocalWeather_PlanetHow>
+  <LocalWeather_PlanetRead>「土地の天気」は、{0}個のタイルすべてから陸、海、標高、季節を読み取ります。</LocalWeather_PlanetRead>
+  <LocalWeather_PlanetWinds>それをもとに、季節ごとの風、気圧、海水温を計算します。</LocalWeather_PlanetWinds>
+  <LocalWeather_PlanetLows>高気圧、低気圧、前線が、その風に乗って惑星全体を移動します。</LocalWeather_PlanetLows>
+  <LocalWeather_PlanetGrow>台風は暖かい海で発生して発達し、陸や冷たい海で弱まります。すでに、この惑星の最初の{1}年間に発生する{0}個を追跡しました。</LocalWeather_PlanetGrow>
+  <LocalWeather_PlanetNoTyphoons>台風には、暖かく開けた海が必要です。これまでに調べた年には、この惑星で台風は発生しませんでした。</LocalWeather_PlanetNoTyphoons>
+  <LocalWeather_PlanetColony>コロニーには、上空を通過するものが時間ごとに天気をもたらします。その天気は、海岸、丘、気候によって変わります。</LocalWeather_PlanetColony>
+  <LocalWeather_PlanetHelp>天気がおかしいと感じたら</LocalWeather_PlanetHelp>
+  <LocalWeather_PlanetHelpText>このレポートをコピーして、お問い合わせのメッセージに貼り付けてください。惑星のシード値と数値、MODのバージョン、コロニーの位置と気候が含まれます。</LocalWeather_PlanetHelpText>
+  <LocalWeather_PlanetCopy>惑星のレポートをコピー</LocalWeather_PlanetCopy>
+  <LocalWeather_PlanetCopied>惑星のレポートをコピーしました。</LocalWeather_PlanetCopied>
 </LanguageData>

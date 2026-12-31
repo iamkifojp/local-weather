@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Official NOAA cloud names (Industrial and later) -->
+  <LocalWeather_CloudOfficial_Cirrus>巻雲</LocalWeather_CloudOfficial_Cirrus>
+  <LocalWeather_CloudOfficial_Cirrocumulus>巻積雲</LocalWeather_CloudOfficial_Cirrocumulus>
+  <LocalWeather_CloudOfficial_Cirrostratus>巻層雲</LocalWeather_CloudOfficial_Cirrostratus>
+  <LocalWeather_CloudOfficial_Altocumulus>高積雲</LocalWeather_CloudOfficial_Altocumulus>
+  <LocalWeather_CloudOfficial_Altostratus>高層雲</LocalWeather_CloudOfficial_Altostratus>
+  <LocalWeather_CloudOfficial_Nimbostratus>乱層雲</LocalWeather_CloudOfficial_Nimbostratus>
+  <LocalWeather_CloudOfficial_Cumulus>積雲</LocalWeather_CloudOfficial_Cumulus>
+  <LocalWeather_CloudOfficial_Stratocumulus>層積雲</LocalWeather_CloudOfficial_Stratocumulus>
+  <LocalWeather_CloudOfficial_Stratus>層雲</LocalWeather_CloudOfficial_Stratus>
+  <LocalWeather_CloudOfficial_Cumulonimbus>積乱雲</LocalWeather_CloudOfficial_Cumulonimbus>
+
+  <!-- Plain everyday cloud names (Neolithic and Medieval) -->
+  <LocalWeather_CloudEveryday_Cirrus>すじ雲</LocalWeather_CloudEveryday_Cirrus>
+  <LocalWeather_CloudEveryday_Cirrocumulus>うろこ雲</LocalWeather_CloudEveryday_Cirrocumulus>
+  <LocalWeather_CloudEveryday_Cirrostratus>うす雲</LocalWeather_CloudEveryday_Cirrostratus>
+  <LocalWeather_CloudEveryday_Altocumulus>ひつじ雲</LocalWeather_CloudEveryday_Altocumulus>
+  <LocalWeather_CloudEveryday_Altostratus>おぼろ雲</LocalWeather_CloudEveryday_Altostratus>
+  <LocalWeather_CloudEveryday_Nimbostratus>暗い雨雲</LocalWeather_CloudEveryday_Nimbostratus>
+  <LocalWeather_CloudEveryday_Cumulus>わた雲</LocalWeather_CloudEveryday_Cumulus>
+  <LocalWeather_CloudEveryday_Stratocumulus>うね雲</LocalWeather_CloudEveryday_Stratocumulus>
+  <LocalWeather_CloudEveryday_Stratus>低く広がる雲</LocalWeather_CloudEveryday_Stratus>
+  <LocalWeather_CloudEveryday_Cumulonimbus>入道雲</LocalWeather_CloudEveryday_Cumulonimbus>
+
+  <!-- Headlines -->
+  <LocalWeather_Cloudy>曇り</LocalWeather_Cloudy>
+  <LocalWeather_SkyHead_Clear>快晴</LocalWeather_SkyHead_Clear>
+  <LocalWeather_SkyHead_ClearNight>満天の星</LocalWeather_SkyHead_ClearNight>
+  <LocalWeather_SkyHead_Few>雲が少しある</LocalWeather_SkyHead_Few>
+  <LocalWeather_SkyHead_FewNight>流れる雲の間に星が見える</LocalWeather_SkyHead_FewNight>
+  <LocalWeather_SkyHead_Grey>一面の灰色の空</LocalWeather_SkyHead_Grey>
+  <LocalWeather_SkyHead_GreyNight>雲が空を覆い、星は見えない</LocalWeather_SkyHead_GreyNight>
+  <LocalWeather_SkyHead_Mostly>雲が多く、青空ものぞく</LocalWeather_SkyHead_Mostly>
+  <LocalWeather_SkyHead_MostlyNight>雲が多く、星が少し見える</LocalWeather_SkyHead_MostlyNight>
+  <LocalWeather_SkyHead_Mist>地面近くのもや</LocalWeather_SkyHead_Mist>
+  <LocalWeather_SkyHead_Puffs>小さなわた雲</LocalWeather_SkyHead_Puffs>
+  <LocalWeather_SkyHead_WindTurn>風向きが変わった</LocalWeather_SkyHead_WindTurn>
+  <LocalWeather_SkyHead_WindTurnNight>夜の間に風向きが変わった</LocalWeather_SkyHead_WindTurnNight>
+  <LocalWeather_SkyHead_Clearing>雲が切れてきた</LocalWeather_SkyHead_Clearing>
+  <LocalWeather_SkyHead_ClearingNight>星がまた見えてきた</LocalWeather_SkyHead_ClearingNight>
+  <LocalWeather_SkyHead_Streaks>とても高い空の細いすじ雲</LocalWeather_SkyHead_Streaks>
+  <LocalWeather_SkyHead_Veil>薄い雲が空に広がっている</LocalWeather_SkyHead_Veil>
+  <LocalWeather_SkyHead_Towers>雲が高く盛り上がっている</LocalWeather_SkyHead_Towers>
+  <LocalWeather_SkyHead_PaleBank>白っぽい低い雲が空の大半を覆う</LocalWeather_SkyHead_PaleBank>
+  <LocalWeather_SkyHead_DarkBank>暗い雲が空の大半を覆う</LocalWeather_SkyHead_DarkBank>
+  <LocalWeather_SkyHead_LightRain>小雨</LocalWeather_SkyHead_LightRain>
+  <LocalWeather_SkyHead_SteadyRain>降り続く雨</LocalWeather_SkyHead_SteadyRain>
+  <LocalWeather_SkyHead_HeavyRain>大雨</LocalWeather_SkyHead_HeavyRain>
+  <LocalWeather_SkyHead_Sunshower>日が差したまま降る雨</LocalWeather_SkyHead_Sunshower>
+  <LocalWeather_SkyHead_LightSnow>小雪</LocalWeather_SkyHead_LightSnow>
+  <LocalWeather_SkyHead_HeavySnow>大雪</LocalWeather_SkyHead_HeavySnow>
+  <LocalWeather_SkyHead_Whiteout>吹雪</LocalWeather_SkyHead_Whiteout>
+  <LocalWeather_SkyHead_TaperingRain>雨が弱まってきた</LocalWeather_SkyHead_TaperingRain>
+  <LocalWeather_SkyHead_TaperingSnow>雪が弱まってきた</LocalWeather_SkyHead_TaperingSnow>
+  <LocalWeather_SkyHead_Eye>台風の目</LocalWeather_SkyHead_Eye>
+  <LocalWeather_SkyWatch_Eye>静かな間も屋内にとどまってください。</LocalWeather_SkyWatch_Eye>
+  <LocalWeather_SkyChange_Eye>反対の方向から、再び強風になることがあります。</LocalWeather_SkyChange_Eye>
+  <LocalWeather_SkyHead_Typhoon>台風</LocalWeather_SkyHead_Typhoon>
+  <LocalWeather_SkyHead_Squall>スコール</LocalWeather_SkyHead_Squall>
+  <LocalWeather_SkyHead_Thunder>暴風雨</LocalWeather_SkyHead_Thunder>
+  <LocalWeather_SkyHead_Monsoon>モンスーンの雨</LocalWeather_SkyHead_Monsoon>
+  <LocalWeather_SkyHead_Marine>沿岸の雨</LocalWeather_SkyHead_Marine>
+  <LocalWeather_SkyHead_Dust>砂ぼこり</LocalWeather_SkyHead_Dust>
+  <LocalWeather_SkyHead_DryLightning>雷</LocalWeather_SkyHead_DryLightning>
+  <LocalWeather_SkyHead_Held>雨が抑えられている</LocalWeather_SkyHead_Held>
+  <LocalWeather_SkyHead_HeldSnow>雪が抑えられている</LocalWeather_SkyHead_HeldSnow>
+  <LocalWeather_SkyHead_HeldDry>乾いた嵐が抑えられている</LocalWeather_SkyHead_HeldDry>
+  <LocalWeather_SkyHead_Yielding>ゲームの天気が優先中</LocalWeather_SkyHead_Yielding>
+
+  <!-- What to watch -->
+  <LocalWeather_SkyWatch_Clear>高いすじ雲や風の変化に注目してください。</LocalWeather_SkyWatch_Clear>
+  <LocalWeather_SkyWatch_Grey>暗くなるところや、最初の切れ間に注目してください。</LocalWeather_SkyWatch_Grey>
+  <LocalWeather_SkyWatch_Mostly>雲が空を閉ざすか、切れていくかに注目してください。</LocalWeather_SkyWatch_Mostly>
+  <LocalWeather_SkyWatch_Mist>たいていは、日が高くなると晴れます。</LocalWeather_SkyWatch_Mist>
+  <LocalWeather_SkyWatch_Puffs>横幅より高く育つと、にわか雨になるかもしれません。</LocalWeather_SkyWatch_Puffs>
+  <LocalWeather_SkyWatch_WindTurn>違う空気が入ってきたのかもしれません。まもなく暖かく、または涼しくなることがあります。</LocalWeather_SkyWatch_WindTurn>
+  <LocalWeather_SkyWatch_Clearing>日の差す時間が長くなれば、天気の崩れは遠ざかっています。</LocalWeather_SkyWatch_Clearing>
+  <LocalWeather_SkyWatch_ClearingNight>見える星が増えれば、天気の崩れは遠ざかっています。</LocalWeather_SkyWatch_ClearingNight>
+  <LocalWeather_SkyWatch_Streaks>厚くなって、空を覆う薄い雲に変わるか注目してください。</LocalWeather_SkyWatch_Streaks>
+  <LocalWeather_SkyWatch_Veil>次に低く暗い雲が来ると、たいてい雨や雪になります。</LocalWeather_SkyWatch_Veil>
+  <LocalWeather_SkyWatch_Towers>雲の底が暗く平らなら、にわか雨が近づいています。</LocalWeather_SkyWatch_Towers>
+  <LocalWeather_SkyWatch_PaleBank>暗くなって最後の切れ間も閉じると、雨や雪になりそうです。</LocalWeather_SkyWatch_PaleBank>
+  <LocalWeather_SkyWatch_DarkBank>最後の切れ間が閉じてさらに暗くなると、雨や雪になりそうです。</LocalWeather_SkyWatch_DarkBank>
+  <LocalWeather_SkyWatch_Rain>雲の明るいところや切れ間を探してください。</LocalWeather_SkyWatch_Rain>
+  <LocalWeather_SkyWatch_Dust>空気が澄むまで、入植者を激しい突風から避難させてください。</LocalWeather_SkyWatch_Dust>
+  <LocalWeather_SkyWatch_DryLightning>乾いた草や木から急に火が出ないか注意してください。</LocalWeather_SkyWatch_DryLightning>
+  <LocalWeather_SkyWatch_Held>雲と風はいつもどおり通り過ぎます。</LocalWeather_SkyWatch_Held>
+  <LocalWeather_SkyWatch_Yielding>上空を通る天気とは別のものが、この空を決めています。</LocalWeather_SkyWatch_Yielding>
+
+  <!-- What may still change -->
+  <LocalWeather_SkyChange_Clear>晴れは何日も続くことがあります。</LocalWeather_SkyChange_Clear>
+  <LocalWeather_SkyChange_Grey>灰色の空でも、一日中降らないことがあります。</LocalWeather_SkyChange_Grey>
+  <LocalWeather_SkyChange_Mostly>雲が多くても、一日中降らないことがあります。</LocalWeather_SkyChange_Mostly>
+  <LocalWeather_SkyChange_Mist>風がないと、長く残ることがあります。</LocalWeather_SkyChange_Mist>
+  <LocalWeather_SkyChange_Puffs>多くの日は、小さいまま夕方までに消えます。</LocalWeather_SkyChange_Puffs>
+  <LocalWeather_SkyChange_WindTurn>風の変化は雨を伴うことも、まったく降らないこともあります。</LocalWeather_SkyChange_WindTurn>
+  <LocalWeather_SkyChange_Clearing>もう一度、にわか雨が来ることもあります。</LocalWeather_SkyChange_Clearing>
+  <LocalWeather_SkyChange_Streaks>何も起こらないこともよくあります。</LocalWeather_SkyChange_Streaks>
+  <LocalWeather_SkyChange_Veil>いちばん荒れる部分は、わきへそれるかもしれません。</LocalWeather_SkyChange_Veil>
+  <LocalWeather_SkyChange_Towers>多くは一滴も降らせずに、夕方にはしぼんでいきます。</LocalWeather_SkyChange_Towers>
+  <LocalWeather_SkyChange_DarkBank>下の空気が乾きすぎていることもあります。風と日陰だけで通り過ぎるかもしれません。</LocalWeather_SkyChange_DarkBank>
+  <LocalWeather_SkyChange_Rain>本当に終わる前に、切れ間がまた閉じることもあります。</LocalWeather_SkyChange_Rain>
+  <LocalWeather_SkyChange_Dust>風が弱まると、砂ぼこりはすぐにおさまることがあります。</LocalWeather_SkyChange_Dust>
+  <LocalWeather_SkyChange_DryLightning>雲は雨を降らせずに通り過ぎることも、短いにわか雨になることもあります。</LocalWeather_SkyChange_DryLightning>
+  <LocalWeather_SkyChange_Held>これが終わったあとに来るのは、まだこちらへ向かっている天気だけです。</LocalWeather_SkyChange_Held>
+  <LocalWeather_SkyChange_Yielding>これが終わると、いつもの兆しがまた当てになります。</LocalWeather_SkyChange_Yielding>
+
+  <!-- Wind and upper layer -->
+  <LocalWeather_SkyWindCalm>ほぼ無風</LocalWeather_SkyWindCalm>
+  <LocalWeather_SkyWindLight>弱い風</LocalWeather_SkyWindLight>
+  <LocalWeather_SkyWindModerate>適度な風</LocalWeather_SkyWindModerate>
+  <LocalWeather_SkyWindStrong>強い風</LocalWeather_SkyWindStrong>
+  <LocalWeather_SkyWindVeryStrong>非常に強い風</LocalWeather_SkyWindVeryStrong>
+  <LocalWeather_SkyWindFrom>{1}からの{0}</LocalWeather_SkyWindFrom>
+  <LocalWeather_SkyWindShift>風向きが変わりました</LocalWeather_SkyWindShift>
+  <LocalWeather_SkyAbove>上空：{0}</LocalWeather_SkyAbove>
+
+  <!-- Override reasons -->
+  <LocalWeather_SkyReason_ExternalWeatherMod>他の天気MODが制御中</LocalWeather_SkyReason_ExternalWeatherMod>
+  <LocalWeather_SkyReason_MissingWeatherDef>必要な天気の定義がありません</LocalWeather_SkyReason_MissingWeatherDef>
+  <LocalWeather_SkyReason_Tutorial>チュートリアル中のため停止</LocalWeather_SkyReason_Tutorial>
+  <LocalWeather_SkyReason_ForcedWeather>イベントによる強制的な天気</LocalWeather_SkyReason_ForcedWeather>
+  <LocalWeather_SkyReason_AnomalyBrightness>異常な空の変化</LocalWeather_SkyReason_AnomalyBrightness>
+  <LocalWeather_SkyReason_LargeFire>大規模な火災への対応</LocalWeather_SkyReason_LargeFire>
+  <LocalWeather_SkyReason_RainBan>雨が一時的に止められています</LocalWeather_SkyReason_RainBan>
+  <LocalWeather_SkyReason_Drought>干ばつの保護</LocalWeather_SkyReason_Drought>
+  <LocalWeather_SkyReason_ConditionVeto>現在のマップの状態により停止</LocalWeather_SkyReason_ConditionVeto>
+
+  <!-- Third box -->
+  <LocalWeather_SkyOutdoors>外気温：{0}</LocalWeather_SkyOutdoors>
+  <LocalWeather_SkyAlso>その他：{0}</LocalWeather_SkyAlso>
+
+  <!-- Controls -->
+  <LocalWeather_SkyHudHint>ドラッグで移動 · 右クリックで元の位置へ</LocalWeather_SkyHudHint>
+  <LocalWeather_SkyHudSize>空のパネルの大きさ：{0}</LocalWeather_SkyHudSize>
+  <LocalWeather_SkyHudSizeTip>コロニーのマップに表示する天気パネルの大きさです。Steam Deckなどの小さな画面では、最初から小さめに表示されます。自動の大きさに戻すには、表示設定をリセットしてください。</LocalWeather_SkyHudSizeTip>
+  <LocalWeather_CloudShadows>雲の影</LocalWeather_CloudShadows>
+  <LocalWeather_CloudShadowsTip>流れる雲の影が地面を動く様子を表示します。オフにしても、曇りの日は暗めに見えます。天気そのものは変わりません。</LocalWeather_CloudShadowsTip>
+</LanguageData>

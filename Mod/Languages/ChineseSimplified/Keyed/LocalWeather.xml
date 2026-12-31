@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LocalWeather_SettingsNote>这些设置适用于所有存档。降雨和起雾几率会在下次选择天气时更新。室外温度会在下次温度刷新时更新。风暴选项立即生效。重新载入地图后，牧草生长估算才会更新。</LocalWeather_SettingsNote>
+  <LocalWeather_SettingsNote>降雨和起雾几率会在下次选择天气时更新。室外温度会在下次温度刷新时更新。风暴选项立即生效。重新载入地图后，牧草生长估算才会更新。</LocalWeather_SettingsNote>
   <LocalWeather_Preset>预设（{0}）</LocalWeather_Preset>
   <LocalWeather_PresetBalanced>平衡</LocalWeather_PresetBalanced>
   <LocalWeather_PresetGentle>温和</LocalWeather_PresetGentle>
@@ -37,6 +37,59 @@
   <LocalWeather_SwingMaxTip>当地气候最高可将昼夜温差升至平常的多少倍。</LocalWeather_SwingMaxTip>
   <LocalWeather_Diagnostics>显示开发者诊断信息</LocalWeather_Diagnostics>
   <LocalWeather_DiagnosticsTip>开启开发者模式时，显示气候数据、当前系数和天气几率日志操作。</LocalWeather_DiagnosticsTip>
+  <LocalWeather_SettingsScope>这些选项适用于所有存档。每个存档各自保留所用的天气版本和台风设置。</LocalWeather_SettingsScope>
+  <LocalWeather_GroupWeather>天气</LocalWeather_GroupWeather>
+  <LocalWeather_GroupStorms>风暴</LocalWeather_GroupStorms>
+  <LocalWeather_GroupClimate>风和温度</LocalWeather_GroupClimate>
+  <LocalWeather_GroupDisplay>显示</LocalWeather_GroupDisplay>
+  <LocalWeather_GroupPlanet>你的星球</LocalWeather_GroupPlanet>
+  <LocalWeather_GroupAdvanced>高级</LocalWeather_GroupAdvanced>
+  <LocalWeather_Version>{0}</LocalWeather_Version>
+  <LocalWeather_VersionTip>查看此版本的选项。在你确认更改之前，殖民地的天气保持不变。</LocalWeather_VersionTip>
+  <LocalWeather_VersionMenuTip>新游戏使用此版本的天气，并显示它的选项。
+
+要获得最准确的天气，请生成100%的星球。1.2版的风力模型需要完整的星球才能正常发挥作用。</LocalWeather_VersionMenuTip>
+  <LocalWeather_Looking>正在查看{0}版选项，尚未做任何更改。</LocalWeather_Looking>
+  <LocalWeather_UseHere>在此殖民地使用{0}版</LocalWeather_UseHere>
+  <LocalWeather_NewGamesModel>新游戏使用{0}版天气</LocalWeather_NewGamesModel>
+  <LocalWeather_NewAvailable>新天气现已可用。在1.2版中，高压、低压、锋面和台风会在整个星球上移动，为每个殖民地带来天气。灰色的选项属于1.2版。点击上方的“1.2”即可查看。</LocalWeather_NewAvailable>
+  <LocalWeather_NewOnly>仅限1.2版</LocalWeather_NewOnly>
+  <LocalWeather_NeedsNew>需要使用1.2版天气。</LocalWeather_NeedsNew>
+  <LocalWeather_NewLetter>新天气可用</LocalWeather_NewLetter>
+  <LocalWeather_NewLetterText>在一方天气1.2版中，高压、低压、锋面和台风会在整个星球上移动。新游戏会直接使用1.2版天气。
+
+此殖民地仍使用1.1版天气，没有任何变化。要查看1.2版的新内容，或在这里使用它，请依次打开“选项”、“Mod选项”、“Local Weather”。</LocalWeather_NewLetterText>
+  <LocalWeather_OldOptions>1.1版天气</LocalWeather_OldOptions>
+  <LocalWeather_Brings>1.2版的新内容</LocalWeather_Brings>
+  <LocalWeather_BringsSystems>横越星球的高压、低压和锋面，决定每个殖民地的降雨、风力和温度</LocalWeather_BringsSystems>
+  <LocalWeather_BringsTyphoons>大小、强度和路径各不相同的台风，以及能损坏建筑的强风</LocalWeather_BringsTyphoons>
+  <LocalWeather_BringsClouds>世界地图上移动的云，以及云在殖民地投下的影子</LocalWeather_BringsClouds>
+  <LocalWeather_BringsPanel>显示云、风和未来天气的小型天空面板</LocalWeather_BringsPanel>
+  <LocalWeather_StormEvents>风暴事件</LocalWeather_StormEvents>
+  <LocalWeather_StormEventsTip>台风和冬季风暴的警报与路径、风灾、风暴洪水和龙卷风。关闭后，风暴仍会带来风雨。</LocalWeather_StormEventsTip>
+  <LocalWeather_StormLooks>风暴外观</LocalWeather_StormLooks>
+  <LocalWeather_Rivers>河流</LocalWeather_Rivers>
+  <LocalWeather_Wind>风</LocalWeather_Wind>
+  <LocalWeather_Temperature>温度</LocalWeather_Temperature>
+  <LocalWeather_WorldMap>世界地图</LocalWeather_WorldMap>
+  <LocalWeather_ColonyMap>殖民地地图</LocalWeather_ColonyMap>
+  <LocalWeather_CloudOpacity>云：{0}</LocalWeather_CloudOpacity>
+  <LocalWeather_CloudsHidden>隐藏</LocalWeather_CloudsHidden>
+  <LocalWeather_CloudOpacityTip>世界地图上云的浓淡。调低可以更清楚地看到陆地，拖到最左侧则隐藏云。天气不会改变。</LocalWeather_CloudOpacityTip>
+  <LocalWeather_ForMods>供其他模组和开发者使用</LocalWeather_ForMods>
+  <LocalWeather_ApiOnly>仅 API</LocalWeather_ApiOnly>
+  <LocalWeather_ApiOnlyTip>关闭天气改动、风暴和天气信息。其他模组仍可读取当地气候。再次关闭此选项后，预设会恢复为“平衡”。</LocalWeather_ApiOnlyTip>
+  <LocalWeather_CurrentModel>此殖民地使用{0}版天气</LocalWeather_CurrentModel>
+  <LocalWeather_ApiModel>仅 API（存档中的天气：{0}版）</LocalWeather_ApiModel>
+  <LocalWeather_PausedModel>在{0}版可用之前使用1.1版</LocalWeather_PausedModel>
+  <LocalWeather_ConfirmNew>要让此存档中的所有殖民地使用1.2版天气吗？移动的锋面和风暴会取代区域预报，并改变降雨、风力和温度。载入时间会变长。“仅 API”会暂停天气改动。</LocalWeather_ConfirmNew>
+  <LocalWeather_ConfirmOld>要让此存档中的所有殖民地恢复1.1版天气吗？区域风暴和当地天气设置会取代全星球的预报。风暴和警报可能立即改变。</LocalWeather_ConfirmOld>
+  <LocalWeather_Fallback>一方天气无法启动1.2版天气。本局游戏将改用1.1版天气。</LocalWeather_Fallback>
+  <LocalWeather_NewWeather>新游戏使用1.2版天气</LocalWeather_NewWeather>
+  <LocalWeather_NewWeatherTip>新游戏使用1.2版天气，着陆画面也会显示这种天气。已有的殖民地保持原来的天气。游戏开始或载入时会计算星球的天气，因此需要稍长时间。地点筛选可以查找台风海岸，但不能查找暴雪或大雪。
+
+要获得最准确的天气，请生成100%的星球。1.2版的风力模型需要完整的星球才能正常发挥作用。</LocalWeather_NewWeatherTip>
+  <LocalWeather_PreparingWeather>正在计算星球的天气</LocalWeather_PreparingWeather>
   <LocalWeather_SeasonalRain>季节性降雨</LocalWeather_SeasonalRain>
   <LocalWeather_SeasonalRainTip>在 Planetsmith 的季风带来部分年降雨的地区，夏季更容易下雨，冬季较少下雨。</LocalWeather_SeasonalRainTip>
   <LocalWeather_CoastalFog>沿海的雾</LocalWeather_CoastalFog>
@@ -45,19 +98,55 @@
   <LocalWeather_DailyTemperatureTip>海岸和潮湿地区的昼夜变化较小。远离海洋的干燥地区白天更暖，夜晚更冷。日平均和月平均温度保持不变。</LocalWeather_DailyTemperatureTip>
   <LocalWeather_WildlifeTemperature>为野生动物检查室外温度</LocalWeather_WildlifeTemperature>
   <LocalWeather_WildlifeTemperatureTip>生成地图或野生动物到来时，只选择能安全承受当前室外温度的物种。已有的动物，以及由任务或模组直接放置的动物不受影响。“仅 API”模式会忽略此设置。</LocalWeather_WildlifeTemperatureTip>
-  <LocalWeather_RegionalWind>区域风力</LocalWeather_RegionalWind>
+  <LocalWeather_RegionalWind>风力发电机使用当地风力</LocalWeather_RegionalWind>
   <LocalWeather_RegionalWindTip>风力发电机获得的风力强弱取决于地点：所处风带、上风向是否有开阔海面，以及季风季节。关闭时保持游戏的正常风力。预设和重置不会开启此选项。“仅 API”会始终将其关闭。</LocalWeather_RegionalWindTip>
-  <LocalWeather_WindStrength>区域风力强度</LocalWeather_WindStrength>
+  <LocalWeather_WindStrength>风力发电机的当地风力强度</LocalWeather_WindStrength>
   <LocalWeather_WindStrengthTip>一个地点的风力与游戏正常风力的最大差距。“温和”为5%，“平衡”为10%，“写实”为20%，“极端”为30%。设为10%时，风力发电机的全年发电量与正常风力相比，最多约增减10%。</LocalWeather_WindStrengthTip>
-  <LocalWeather_ResetWind>重置区域风力</LocalWeather_ResetWind>
+  <LocalWeather_ResetWind>重置风力发电机的风力</LocalWeather_ResetWind>
   <LocalWeather_RegionalStorms>区域风暴</LocalWeather_RegionalStorms>
   <LocalWeather_RegionalStormsTip>风暴取决于当地气候：热带暴风雨、季风雨、降雨锋面、暴雪、飑线、沙暴和长时间的连续晴天。每个地方都有自己的风暴季节。关闭此选项后，地图上现有的天气交由游戏处理，并照常结束。
 
 要获得完整的气候，请生成100%的星球。海洋更多、南北半球都有陆地的星球，风暴地带的种类更多，你可以乘逆重飞船前往。较大的星球可能影响性能。</LocalWeather_RegionalStormsTip>
   <LocalWeather_Typhoons>台风</LocalWeather_Typhoons>
   <LocalWeather_TyphoonsTip>台风在暖海上形成，横越星球，带来狂风和暴雨，有时还会出现平静的台风眼。着陆前，飞船可预测未来5天内的台风路径。着陆后，殖民地收到警报时开始追踪台风，最早可提前12小时。台风过境后，一旦距离超过警报发出时的距离，追踪就会结束。台风在夏秋两季最常见，想体验台风的话，可将其中一季选为起始季节。</LocalWeather_TyphoonsTip>
+  <LocalWeather_TyphoonMany>台风数量：{0}</LocalWeather_TyphoonMany>
+  <LocalWeather_TyphoonManyHalf>一半</LocalWeather_TyphoonManyHalf>
+  <LocalWeather_TyphoonManyHalfMeans>约为此星球的暖海正常产生数量的一半。</LocalWeather_TyphoonManyHalfMeans>
+  <LocalWeather_TyphoonManyThreeQuarters>四分之三</LocalWeather_TyphoonManyThreeQuarters>
+  <LocalWeather_TyphoonManyThreeQuartersMeans>约为此星球的暖海正常产生数量的四分之三。</LocalWeather_TyphoonManyThreeQuartersMeans>
+  <LocalWeather_TyphoonManyRealistic>写实</LocalWeather_TyphoonManyRealistic>
+  <LocalWeather_TyphoonManyRealisticMeans>与此星球的暖海正常产生的数量相同，每年最多120个。</LocalWeather_TyphoonManyRealisticMeans>
+  <LocalWeather_TyphoonManyUnlimited>无限制</LocalWeather_TyphoonManyUnlimited>
+  <LocalWeather_TyphoonManyUnlimitedMeans>台风比正常更多，每年数量没有上限。</LocalWeather_TyphoonManyUnlimitedMeans>
+  <LocalWeather_TyphoonManyTip>决定台风在星球的暖海上形成的频率。远离这些海域的地方可能感觉不到差别。
+
+每个存档各自保留设置。在游戏中更改只影响当前存档，而且只影响尚未形成的台风。在主菜单中更改则用于新游戏。</LocalWeather_TyphoonManyTip>
+  <LocalWeather_TyphoonStrong>台风强度：{0}</LocalWeather_TyphoonStrong>
+  <LocalWeather_TyphoonStrongWeak>弱</LocalWeather_TyphoonStrongWeak>
+  <LocalWeather_TyphoonStrongWeakMeans>风力远弱于现实中的台风，很少对殖民地构成危险。</LocalWeather_TyphoonStrongWeakMeans>
+  <LocalWeather_TyphoonStrongBalanced>平衡</LocalWeather_TyphoonStrongBalanced>
+  <LocalWeather_TyphoonStrongBalancedMeans>略弱于现实中的台风。</LocalWeather_TyphoonStrongBalancedMeans>
+  <LocalWeather_TyphoonStrongRealistic>写实</LocalWeather_TyphoonStrongRealistic>
+  <LocalWeather_TyphoonStrongRealisticMeans>与现实中同类海域上的台风一样强。</LocalWeather_TyphoonStrongRealisticMeans>
+  <LocalWeather_TyphoonStrongUnlimited>无限制</LocalWeather_TyphoonStrongUnlimited>
+  <LocalWeather_TyphoonStrongUnlimitedMeans>强于现实中的台风，风力没有上限。</LocalWeather_TyphoonStrongUnlimitedMeans>
+  <LocalWeather_TyphoonStrongTip>决定台风的风力能达到多强。越强的台风雨势也越大。
+
+每个存档各自保留设置。在游戏中更改只影响当前存档，而且只影响尚未形成的台风。在主菜单中更改则用于新游戏。</LocalWeather_TyphoonStrongTip>
+  <LocalWeather_TyphoonsCounting>正在统计此星球的台风…</LocalWeather_TyphoonsCounting>
+  <LocalWeather_TyphoonsMany>此星球每年约有{0}个台风。</LocalWeather_TyphoonsMany>
+  <LocalWeather_TyphoonsOne>此星球每年约有一个台风。</LocalWeather_TyphoonsOne>
+  <LocalWeather_TyphoonsFew>此星球平均每年不到一个台风。</LocalWeather_TyphoonsFew>
+  <LocalWeather_TyphoonsNone>此星球的海洋太冷或太小，无法形成台风。</LocalWeather_TyphoonsNone>
+  <LocalWeather_WindDamage>风暴风灾：{0}</LocalWeather_WindDamage>
+  <LocalWeather_WindDamageNone>无损坏</LocalWeather_WindDamageNone>
+  <LocalWeather_WindDamageBalanced>平衡</LocalWeather_WindDamageBalanced>
+  <LocalWeather_WindDamageRealistic>写实</LocalWeather_WindDamageRealistic>
+  <LocalWeather_WindDamageTip>强风会损坏暴露在外的建筑、作物和树木。墙壁、岩石和成熟的树木可以挡风。请在下一阵强风到来前修补缺口或建造防风墙。
+
+“平衡”会减轻损坏。“写实”还会让风掀掉建造的屋顶。“无损坏”时风仍然会吹。龙卷风和洪水另有设置。</LocalWeather_WindDamageTip>
   <LocalWeather_Tornadoes>龙卷风</LocalWeather_Tornadoes>
-  <LocalWeather_TornadoesTip>台风和内陆的强烈飑线可能带来龙卷风，掀掉屋顶、毁坏建筑。龙卷风会避开山地。每场风暴的第一个龙卷风出现时，会发出一次警告。关闭此选项后不再产生新的龙卷风，地图上已有的会随风暴一起消失。</LocalWeather_TornadoesTip>
+  <LocalWeather_TornadoesTip>台风和内陆的强烈暴风雨可能带来龙卷风，掀掉屋顶、毁坏建筑。龙卷风会避开山地。每场风暴的第一个龙卷风出现时，会发出一次警告。关闭此选项后不再产生新的龙卷风，地图上已有的会随风暴一起消失。</LocalWeather_TornadoesTip>
   <LocalWeather_StormFloods>风暴引发的河流洪水</LocalWeather_StormFloods>
   <LocalWeather_StormFloodsTip>强烈风暴可能使殖民地地图上的河流泛滥。需要 Odyssey。</LocalWeather_StormFloodsTip>
   <LocalWeather_StormWind>风暴风力</LocalWeather_StormWind>
@@ -88,6 +177,18 @@
   <LocalWeather_WarningBands>外围雨带过境时，预计有雨和阵风。</LocalWeather_WarningBands>
   <LocalWeather_WarningCore>预计将有大雨和狂风。请在风暴到来前将人和动物转移到室内。</LocalWeather_WarningCore>
   <LocalWeather_WarningEye>预计将有大雨和狂风。台风眼经过时虽然平静，也请留在室内。强风还会再次来袭。</LocalWeather_WarningEye>
+  <LocalWeather_WinterStorm>冬季风暴</LocalWeather_WinterStorm>
+  <LocalWeather_WinterStormBlizzard>预计将有暴雪。请在风暴到来前将人和动物转移到室内，并备好燃料和食物。</LocalWeather_WinterStormBlizzard>
+  <LocalWeather_WinterStormHeavySnow>预计将有大雪和强风。请在风暴到来前完成室外工作，并收好农作物。</LocalWeather_WinterStormHeavySnow>
+  <LocalWeather_WinterStormSnow>预计将有降雪和强风。</LocalWeather_WinterStormSnow>
+  <LocalWeather_WinterStormRain>预计将有降雨和强风。</LocalWeather_WinterStormRain>
+  <LocalWeather_WinterStormWind>预计将有强风，雨雪较少。</LocalWeather_WinterStormWind>
+  <LocalWeather_SunRing>日晕</LocalWeather_SunRing>
+  <LocalWeather_SunRingTip>高空的薄云在太阳周围形成了淡淡的光环。在冬季，这可能意味着风暴即将到来。</LocalWeather_SunRingTip>
+  <LocalWeather_MoonRing>月晕</LocalWeather_MoonRing>
+  <LocalWeather_MoonRingTip>高空的薄云在月亮周围形成了淡淡的光环。在冬季，这可能意味着风暴即将到来。</LocalWeather_MoonRingTip>
+  <LocalWeather_RedSunrise>赤红朝霞</LocalWeather_RedSunrise>
+  <LocalWeather_RedSunriseTip>初升的太阳把远处的云染成红色。这样的天空之后，常会有冬季风暴到来。</LocalWeather_RedSunriseTip>
   <LocalWeather_StormClimate>季节天气</LocalWeather_StormClimate>
   <LocalWeather_StormUnknown>没有可用的区域风暴数据。</LocalWeather_StormUnknown>
   <LocalWeather_ThunderYear>全年炎热潮湿的午后都可能出现暴风雨。</LocalWeather_ThunderYear>
@@ -127,10 +228,54 @@
   <LocalWeather_PassageEye>台风眼正在过境，强风可能再次来袭。</LocalWeather_PassageEye>
   <LocalWeather_PassageRear>台风的后部雨带正在过境。</LocalWeather_PassageRear>
   <LocalWeather_PassageRecovery>台风正在远离。</LocalWeather_PassageRecovery>
+  <LocalWeather_SiteWait>正在计算此地点的天气…</LocalWeather_SiteWait>
+  <LocalWeather_SiteOtherMod>天气由其他模组控制，无法估算。</LocalWeather_SiteOtherMod>
+  <LocalWeather_SiteSeasons>{0}，{1}</LocalWeather_SiteSeasons>
+  <LocalWeather_SiteEven>全年都可能下雨</LocalWeather_SiteEven>
+  <LocalWeather_SiteArid>全年很少下雨</LocalWeather_SiteArid>
+  <LocalWeather_SiteWetSeason>雨季</LocalWeather_SiteWetSeason>
+  <LocalWeather_SiteWettest>{0}前后雨水最多</LocalWeather_SiteWettest>
+  <LocalWeather_SiteWetAutumn>秋季多雨</LocalWeather_SiteWetAutumn>
+  <LocalWeather_SiteDrySpring>春季少雨</LocalWeather_SiteDrySpring>
+  <LocalWeather_SiteWetWinter>冬季多雨</LocalWeather_SiteWetWinter>
+  <LocalWeather_SiteDrySummer>夏季少雨</LocalWeather_SiteDrySummer>
+  <LocalWeather_SiteWetSpring>春季多雨</LocalWeather_SiteWetSpring>
+  <LocalWeather_SiteDryAutumn>秋季少雨</LocalWeather_SiteDryAutumn>
+  <LocalWeather_SiteNotYearly>并非每年都有</LocalWeather_SiteNotYearly>
+  <LocalWeather_SiteOneDay>每年约1天</LocalWeather_SiteOneDay>
+  <LocalWeather_SiteDays>每年约{0}天</LocalWeather_SiteDays>
+  <LocalWeather_SiteAnyTime>全年任何时候。</LocalWeather_SiteAnyTime>
+  <LocalWeather_SiteMostly>主要在{0}前后（{1}）。</LocalWeather_SiteMostly>
+  <LocalWeather_SiteTyphoons>每年约{0}次</LocalWeather_SiteTyphoons>
+  <LocalWeather_SiteOneTyphoon>每年约一次</LocalWeather_SiteOneTyphoon>
+  <LocalWeather_SiteFewTyphoons>几年一次</LocalWeather_SiteFewTyphoons>
+  <LocalWeather_SiteGales>每年约有{0}次是带来狂风的强台风。其余的带来雨和阵风。</LocalWeather_SiteGales>
+  <LocalWeather_SiteGalesMostYears>大多数年份会有一个带来狂风的强台风。其余的带来雨和阵风。</LocalWeather_SiteGalesMostYears>
+  <LocalWeather_SiteGalesEvery>带来狂风的强台风约{0}年一次。其余的带来雨和阵风。</LocalWeather_SiteGalesEvery>
+  <LocalWeather_SiteGalesNone>台风会带来雨和阵风。强台风几乎不会到达此地点。</LocalWeather_SiteGalesNone>
+  <LocalWeather_OutlookEases>现在 · {0}，预计{1}结束。</LocalWeather_OutlookEases>
+  <LocalWeather_OutlookLasts>现在 · {0}，预计持续到明天结束。</LocalWeather_OutlookLasts>
+  <LocalWeather_OutlookLikely>预计{1}：{0}。</LocalWeather_OutlookLikely>
+  <LocalWeather_OutlookDry>预计到明天结束前没有雨雪。</LocalWeather_OutlookDry>
+  <LocalWeather_OutlookRain>雨</LocalWeather_OutlookRain>
+  <LocalWeather_OutlookSnow>雪</LocalWeather_OutlookSnow>
+  <LocalWeather_OutlookMonsoon>季风雨</LocalWeather_OutlookMonsoon>
+  <LocalWeather_OutlookHeavySnow>大雪</LocalWeather_OutlookHeavySnow>
+  <LocalWeather_OutlookDryLightning>旱天雷</LocalWeather_OutlookDryLightning>
+  <LocalWeather_OutlookDust>沙暴</LocalWeather_OutlookDust>
+  <LocalWeather_OutlookThunder>暴风雨</LocalWeather_OutlookThunder>
+  <LocalWeather_OutlookBlizzard>暴雪</LocalWeather_OutlookBlizzard>
+  <LocalWeather_LandingWait>正在查找台风…</LocalWeather_LandingWait>
   <LocalWeather_LandingStrong>强台风将在着陆后约{0}到来，带来大雨和狂风。</LocalWeather_LandingStrong>
   <LocalWeather_LandingWeak>弱台风将在着陆后约{0}到来，带来雨和阵风。</LocalWeather_LandingWeak>
   <LocalWeather_LandingStrongNow>强台风已在此地上空。你会在风暴中着陆。</LocalWeather_LandingStrongNow>
   <LocalWeather_LandingWeakNow>弱台风已在此地上空。你会在雨中着陆。</LocalWeather_LandingWeakNow>
+  <LocalWeather_LandingWaitStorms>正在查找风暴…</LocalWeather_LandingWaitStorms>
+  <LocalWeather_LandingWinter>冬季风暴将在着陆后约{0}到来。</LocalWeather_LandingWinter>
+  <LocalWeather_LandingWinterNow>冬季风暴已在此地上空。你会在风暴中着陆。</LocalWeather_LandingWinterNow>
+  <LocalWeather_LandingNoteWinter>冬季风暴按天气图的方式绘制。红色的“L”表示风暴中心，越强则越大。带半圆的红线是在前面的暖锋，带三角的蓝线是后面的冷锋。半圆和三角都指向风暴移动的方向。</LocalWeather_LandingNoteWinter>
+  <LocalWeather_PassageWinter>冬季风暴正在过境。</LocalWeather_PassageWinter>
+  <LocalWeather_WinterDue>预计{0}有冬季风暴来袭。</LocalWeather_WinterDue>
   <LocalWeather_LandingNote>红色阴影表示台风当前所在的区域，红色轮廓表示可能降雨的范围，白点表示台风中心，白点越大，台风越强。白色虚线圈表示未来台风中心可能出现的范围。选择其他地点可能会改变着陆日期和台风。</LocalWeather_LandingNote>
   <LocalWeather_TodayBeforeDawn>今天凌晨</LocalWeather_TodayBeforeDawn>
   <LocalWeather_TodayMorning>今天上午</LocalWeather_TodayMorning>
@@ -244,19 +389,58 @@
   <LocalWeather_IncompatibleAdvice>请关闭一方天气或上列模组。</LocalWeather_IncompatibleAdvice>
   <LocalWeather_TurbineSpeed>风力发电机风速 · {0}</LocalWeather_TurbineSpeed>
   <LocalWeather_TurbineDirection>风力发电机风向 · {0}</LocalWeather_TurbineDirection>
-  <LocalWeather_TurbineSpeedTip>原版使用游戏默认风速。平衡使用本地风速，达到6米/秒时满功率发电。拟真在风速超过2米/秒时开始发电，在背风处可能几乎无法发电。</LocalWeather_TurbineSpeedTip>
-  <LocalWeather_TurbineDirectionTip>原版忽略风向。平衡和拟真在风机正面或背面45°以内没有损失。正侧风时，平衡保留一半输出，拟真输出为零。</LocalWeather_TurbineDirectionTip>
+  <LocalWeather_TurbineSpeedTip>原版使用游戏默认风速。平衡使用本地风速，达到6米/秒时满功率发电。写实在风速超过2米/秒时开始发电，在背风处可能几乎无法发电。</LocalWeather_TurbineSpeedTip>
+  <LocalWeather_TurbineDirectionTip>原版忽略风向。平衡和写实在风机正面或背面45°以内没有损失。正侧风时，平衡保留一半输出，写实输出为零。</LocalWeather_TurbineDirectionTip>
   <LocalWeather_TurbineVanilla>原版</LocalWeather_TurbineVanilla>
   <LocalWeather_TurbineBalanced>平衡</LocalWeather_TurbineBalanced>
-  <LocalWeather_TurbineRealistic>拟真</LocalWeather_TurbineRealistic>
+  <LocalWeather_TurbineRealistic>写实</LocalWeather_TurbineRealistic>
   <LocalWeather_TurbinePlacement>全年盛行风向 · {0}　本季盛行风向 · {1}</LocalWeather_TurbinePlacement>
-  <LocalWeather_WindFrom>常年多吹{0}风</LocalWeather_WindFrom>
-  <LocalWeather_WindDirection0>北</LocalWeather_WindDirection0>
-  <LocalWeather_WindDirection1>东北</LocalWeather_WindDirection1>
-  <LocalWeather_WindDirection2>东</LocalWeather_WindDirection2>
-  <LocalWeather_WindDirection3>东南</LocalWeather_WindDirection3>
-  <LocalWeather_WindDirection4>南</LocalWeather_WindDirection4>
-  <LocalWeather_WindDirection5>西南</LocalWeather_WindDirection5>
-  <LocalWeather_WindDirection6>西</LocalWeather_WindDirection6>
-  <LocalWeather_WindDirection7>西北</LocalWeather_WindDirection7>
+  <LocalWeather_PlanetNoPlanet>开始或载入游戏后，即可查看天气系统从你的星球读取的内容。</LocalWeather_PlanetNoPlanet>
+  <LocalWeather_PlanetOld>此殖民地使用1.1版天气。它单独读取每个地点，不针对星球做任何调整。在1.2版中，此页会显示你的星球产生的风、低压和台风。</LocalWeather_PlanetOld>
+  <LocalWeather_PlanetApiOnly>“仅 API”已开启，因此一方天气不会为此星球生成天气。</LocalWeather_PlanetApiOnly>
+  <LocalWeather_PlanetWorking>仍在计算此星球的天气。请几秒后再来查看。</LocalWeather_PlanetWorking>
+  <LocalWeather_PlanetStopped>1.2版天气无法在此星球上运行，因此改用1.1版天气。请把下面的报告发给我们。</LocalWeather_PlanetStopped>
+  <LocalWeather_PlanetWhy>原因：{0}</LocalWeather_PlanetWhy>
+  <LocalWeather_PlanetUntouched>你的星球无需调整。一方天气直接使用它的数值。</LocalWeather_PlanetUntouched>
+  <LocalWeather_PlanetChanged>你的星球比较特殊，因此一方天气调整了部分计算，让天气保持可信。你的地图、温度、日常风力和年降雨量都不会改变。</LocalWeather_PlanetChanged>
+  <LocalWeather_PlanetHot>热带海洋非常热（{0}）。台风按{1}计算。</LocalWeather_PlanetHot>
+  <LocalWeather_PlanetEven>离开赤道后，热带海水只降低{0}，这会让台风过于靠近赤道。台风在赤道附近会失去旋转，也无法越过赤道，因此改用{1}计算。</LocalWeather_PlanetEven>
+  <LocalWeather_PlanetSeasons>热带海水在冬夏之间变化{0}，这会让台风过于靠近赤道。台风在赤道附近会失去旋转，也无法越过赤道，因此改用{1}计算。</LocalWeather_PlanetSeasons>
+  <LocalWeather_PlanetNoSea>热带海洋太少，无法与其他星球比较。预计台风很少，甚至没有。</LocalWeather_PlanetNoSea>
+  <LocalWeather_PlanetStorms>此星球每年本应约有{0}个台风。全年均匀地减去一部分后，约剩{1}个。</LocalWeather_PlanetStorms>
+  <LocalWeather_PlanetCold>此星球非常寒冷，有些地方会几乎没有雨雪。现在雨雪会分布在更多日子里，寒冷程度和全年总量保持不变。</LocalWeather_PlanetCold>
+  <LocalWeather_PlanetDial>你更改了台风的数量或强度。此页显示的是此星球的正常台风。</LocalWeather_PlanetDial>
+  <LocalWeather_PlanetPartial>此星球只生成了一部分。其余部分的风和台风只能推测，因此不如完整的星球准确。</LocalWeather_PlanetPartial>
+  <LocalWeather_PlanetEveryday>日常的风和低压</LocalWeather_PlanetEveryday>
+  <LocalWeather_PlanetWind>陆地平均风速</LocalWeather_PlanetWind>
+  <LocalWeather_PlanetWindTip>开阔陆地上的风速，不含台风。许多殖民地有丘陵和山脉挡风，因此你的殖民地可能更平静。一方天气从不调整日常风力。地球的数值是本模组根据地球的真实气候算出的。</LocalWeather_PlanetWindTip>
+  <LocalWeather_PlanetCalm>少风地区</LocalWeather_PlanetCalm>
+  <LocalWeather_PlanetCalmTip>陆地上风最弱的地区的平均风速，未计丘陵的遮挡。风力发电机在那里效果很差。</LocalWeather_PlanetCalmTip>
+  <LocalWeather_PlanetWindy>多风地区</LocalWeather_PlanetWindy>
+  <LocalWeather_PlanetWindyTip>陆地上风最强的地区的平均风速。如果与少风地区的数值接近，说明此星球各地的风力相差不大。</LocalWeather_PlanetWindyTip>
+  <LocalWeather_PlanetPassing>每年过境的低压</LocalWeather_PlanetPassing>
+  <LocalWeather_PlanetPassingTip>一年中经过陆地普通地点的低压数量。它们带来锋面、风的变化和一阵阵降雨。离赤道较远的地方通常较多，热带则很少。</LocalWeather_PlanetPassingTip>
+  <LocalWeather_PlanetNumbers>台风</LocalWeather_PlanetNumbers>
+  <LocalWeather_PlanetYours>你的星球</LocalWeather_PlanetYours>
+  <LocalWeather_PlanetCalculated>计算所用</LocalWeather_PlanetCalculated>
+  <LocalWeather_PlanetEarth>地球</LocalWeather_PlanetEarth>
+  <LocalWeather_PlanetSea>热带海水温度</LocalWeather_PlanetSea>
+  <LocalWeather_PlanetSeaTip>赤道附近海水的全年平均温度。台风在约{0}或更暖的海面上形成。海水较冷则台风很少，甚至没有。</LocalWeather_PlanetSeaTip>
+  <LocalWeather_PlanetFall>离开赤道后的降温</LocalWeather_PlanetFall>
+  <LocalWeather_PlanetFallTip>离赤道20度处的海水比赤道处低多少。这一差异有助于产生引导台风的风。</LocalWeather_PlanetFallTip>
+  <LocalWeather_PlanetRange>海水冬夏温差</LocalWeather_PlanetRange>
+  <LocalWeather_PlanetRangeTip>热带海水在一年中升温和降温的幅度。变化越大，星球的台风季节越分明。</LocalWeather_PlanetRangeTip>
+  <LocalWeather_PlanetTyphoons>平均每年台风数</LocalWeather_PlanetTyphoons>
+  <LocalWeather_PlanetTyphoonsTip>整个星球上所有强弱台风的数量。大多数不会靠近你的殖民地。台风较少通常说明热带海洋偏冷或偏小。</LocalWeather_PlanetTyphoonsTip>
+  <LocalWeather_PlanetHow>天气如何产生</LocalWeather_PlanetHow>
+  <LocalWeather_PlanetRead>一方天气读取全部{0}个地块的陆地、海洋、高度和季节。</LocalWeather_PlanetRead>
+  <LocalWeather_PlanetWinds>据此计算出每个季节的风、气压和海水温度。</LocalWeather_PlanetWinds>
+  <LocalWeather_PlanetLows>高压、低压和锋面随后乘着这些风在整个星球上移动。</LocalWeather_PlanetLows>
+  <LocalWeather_PlanetGrow>台风在暖海上形成并增强，在陆地或冷水上减弱。目前已追踪了星球最初{1}年中的{0}个台风。</LocalWeather_PlanetGrow>
+  <LocalWeather_PlanetNoTyphoons>台风需要温暖开阔的海洋。在目前查看过的年份里，此星球没有台风。</LocalWeather_PlanetNoTyphoons>
+  <LocalWeather_PlanetColony>经过殖民地上空的一切会逐小时带来天气，并受当地海岸、丘陵和气候的影响。</LocalWeather_PlanetColony>
+  <LocalWeather_PlanetHelp>天气看起来不对？</LocalWeather_PlanetHelp>
+  <LocalWeather_PlanetHelpText>请复制此报告，并粘贴到发给我们的信息中。其中包含星球的种子和数值、你的模组版本，以及殖民地的位置和气候。</LocalWeather_PlanetHelpText>
+  <LocalWeather_PlanetCopy>复制星球报告</LocalWeather_PlanetCopy>
+  <LocalWeather_PlanetCopied>星球报告已复制。</LocalWeather_PlanetCopied>
 </LanguageData>

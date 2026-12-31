@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <!-- Official NOAA cloud names (Industrial and later) -->
+  <LocalWeather_CloudOfficial_Cirrus>卷云</LocalWeather_CloudOfficial_Cirrus>
+  <LocalWeather_CloudOfficial_Cirrocumulus>卷积云</LocalWeather_CloudOfficial_Cirrocumulus>
+  <LocalWeather_CloudOfficial_Cirrostratus>卷层云</LocalWeather_CloudOfficial_Cirrostratus>
+  <LocalWeather_CloudOfficial_Altocumulus>高积云</LocalWeather_CloudOfficial_Altocumulus>
+  <LocalWeather_CloudOfficial_Altostratus>高层云</LocalWeather_CloudOfficial_Altostratus>
+  <LocalWeather_CloudOfficial_Nimbostratus>雨层云</LocalWeather_CloudOfficial_Nimbostratus>
+  <LocalWeather_CloudOfficial_Cumulus>积云</LocalWeather_CloudOfficial_Cumulus>
+  <LocalWeather_CloudOfficial_Stratocumulus>层积云</LocalWeather_CloudOfficial_Stratocumulus>
+  <LocalWeather_CloudOfficial_Stratus>层云</LocalWeather_CloudOfficial_Stratus>
+  <LocalWeather_CloudOfficial_Cumulonimbus>积雨云</LocalWeather_CloudOfficial_Cumulonimbus>
+
+  <!-- Plain everyday cloud names (Neolithic and Medieval) -->
+  <LocalWeather_CloudEveryday_Cirrus>丝缕状的云</LocalWeather_CloudEveryday_Cirrus>
+  <LocalWeather_CloudEveryday_Cirrocumulus>高空波纹云</LocalWeather_CloudEveryday_Cirrocumulus>
+  <LocalWeather_CloudEveryday_Cirrostratus>乳白色薄云</LocalWeather_CloudEveryday_Cirrostratus>
+  <LocalWeather_CloudEveryday_Altocumulus>鱼鳞云</LocalWeather_CloudEveryday_Altocumulus>
+  <LocalWeather_CloudEveryday_Altostratus>灰蒙蒙的云幕</LocalWeather_CloudEveryday_Altostratus>
+  <LocalWeather_CloudEveryday_Nimbostratus>昏暗的雨云</LocalWeather_CloudEveryday_Nimbostratus>
+  <LocalWeather_CloudEveryday_Cumulus>棉花云</LocalWeather_CloudEveryday_Cumulus>
+  <LocalWeather_CloudEveryday_Stratocumulus>成卷的云</LocalWeather_CloudEveryday_Stratocumulus>
+  <LocalWeather_CloudEveryday_Stratus>低矮的云层</LocalWeather_CloudEveryday_Stratus>
+  <LocalWeather_CloudEveryday_Cumulonimbus>雷雨云</LocalWeather_CloudEveryday_Cumulonimbus>
+
+  <!-- Headlines -->
+  <LocalWeather_Cloudy>多云</LocalWeather_Cloudy>
+  <LocalWeather_SkyHead_Clear>晴空</LocalWeather_SkyHead_Clear>
+  <LocalWeather_SkyHead_ClearNight>繁星满天</LocalWeather_SkyHead_ClearNight>
+  <LocalWeather_SkyHead_Few>几朵云</LocalWeather_SkyHead_Few>
+  <LocalWeather_SkyHead_FewNight>浮云间露出星星</LocalWeather_SkyHead_FewNight>
+  <LocalWeather_SkyHead_Grey>灰蒙蒙的天空</LocalWeather_SkyHead_Grey>
+  <LocalWeather_SkyHead_GreyNight>云层遮天，不见星星</LocalWeather_SkyHead_GreyNight>
+  <LocalWeather_SkyHead_Mostly>云量较多，露出些许蓝天</LocalWeather_SkyHead_Mostly>
+  <LocalWeather_SkyHead_MostlyNight>云量较多，露出几颗星星</LocalWeather_SkyHead_MostlyNight>
+  <LocalWeather_SkyHead_Mist>近地面的薄雾</LocalWeather_SkyHead_Mist>
+  <LocalWeather_SkyHead_Puffs>小朵棉花云</LocalWeather_SkyHead_Puffs>
+  <LocalWeather_SkyHead_WindTurn>风向变了</LocalWeather_SkyHead_WindTurn>
+  <LocalWeather_SkyHead_WindTurnNight>夜里风向变了</LocalWeather_SkyHead_WindTurnNight>
+  <LocalWeather_SkyHead_Clearing>云层正在散开</LocalWeather_SkyHead_Clearing>
+  <LocalWeather_SkyHead_ClearingNight>星星重新露了出来</LocalWeather_SkyHead_ClearingNight>
+  <LocalWeather_SkyHead_Streaks>极高处的细丝状云</LocalWeather_SkyHead_Streaks>
+  <LocalWeather_SkyHead_Veil>云幕正在天空铺开</LocalWeather_SkyHead_Veil>
+  <LocalWeather_SkyHead_Towers>云堆正在越长越高</LocalWeather_SkyHead_Towers>
+  <LocalWeather_SkyHead_PaleBank>浅色低云遮住了大半天空</LocalWeather_SkyHead_PaleBank>
+  <LocalWeather_SkyHead_DarkBank>乌云遮住了大半天空</LocalWeather_SkyHead_DarkBank>
+  <LocalWeather_SkyHead_LightRain>小雨</LocalWeather_SkyHead_LightRain>
+  <LocalWeather_SkyHead_SteadyRain>持续降雨</LocalWeather_SkyHead_SteadyRain>
+  <LocalWeather_SkyHead_HeavyRain>大雨</LocalWeather_SkyHead_HeavyRain>
+  <LocalWeather_SkyHead_Sunshower>太阳雨</LocalWeather_SkyHead_Sunshower>
+  <LocalWeather_SkyHead_LightSnow>小雪</LocalWeather_SkyHead_LightSnow>
+  <LocalWeather_SkyHead_HeavySnow>大雪</LocalWeather_SkyHead_HeavySnow>
+  <LocalWeather_SkyHead_Whiteout>暴雪</LocalWeather_SkyHead_Whiteout>
+  <LocalWeather_SkyHead_TaperingRain>雨势渐弱</LocalWeather_SkyHead_TaperingRain>
+  <LocalWeather_SkyHead_TaperingSnow>雪势渐弱</LocalWeather_SkyHead_TaperingSnow>
+  <LocalWeather_SkyHead_Eye>台风眼</LocalWeather_SkyHead_Eye>
+  <LocalWeather_SkyWatch_Eye>平静期间也请留在室内。</LocalWeather_SkyWatch_Eye>
+  <LocalWeather_SkyChange_Eye>强风可能从另一个方向再次来袭。</LocalWeather_SkyChange_Eye>
+  <LocalWeather_SkyHead_Typhoon>台风</LocalWeather_SkyHead_Typhoon>
+  <LocalWeather_SkyHead_Squall>飑</LocalWeather_SkyHead_Squall>
+  <LocalWeather_SkyHead_Thunder>暴风雨</LocalWeather_SkyHead_Thunder>
+  <LocalWeather_SkyHead_Monsoon>季风雨</LocalWeather_SkyHead_Monsoon>
+  <LocalWeather_SkyHead_Marine>沿海降雨</LocalWeather_SkyHead_Marine>
+  <LocalWeather_SkyHead_Dust>扬沙</LocalWeather_SkyHead_Dust>
+  <LocalWeather_SkyHead_DryLightning>旱天雷</LocalWeather_SkyHead_DryLightning>
+  <LocalWeather_SkyHead_Held>降雨受到抑制</LocalWeather_SkyHead_Held>
+  <LocalWeather_SkyHead_HeldSnow>降雪受到抑制</LocalWeather_SkyHead_HeldSnow>
+  <LocalWeather_SkyHead_HeldDry>干燥风暴受到抑制</LocalWeather_SkyHead_HeldDry>
+  <LocalWeather_SkyHead_Yielding>正由游戏控制天气</LocalWeather_SkyHead_Yielding>
+
+  <!-- What to watch -->
+  <LocalWeather_SkyWatch_Clear>留意高空的细丝状云或风的变化。</LocalWeather_SkyWatch_Clear>
+  <LocalWeather_SkyWatch_Grey>留意颜色变深的地方，或最先出现的缝隙。</LocalWeather_SkyWatch_Grey>
+  <LocalWeather_SkyWatch_Mostly>留意云层是合拢还是散开。</LocalWeather_SkyWatch_Mostly>
+  <LocalWeather_SkyWatch_Mist>太阳升高后通常会散去。</LocalWeather_SkyWatch_Mist>
+  <LocalWeather_SkyWatch_Puffs>如果云长得比宽度还高，可能会形成阵雨。</LocalWeather_SkyWatch_Puffs>
+  <LocalWeather_SkyWatch_WindTurn>可能有不同的空气到来，很快会感到变暖或变凉。</LocalWeather_SkyWatch_WindTurn>
+  <LocalWeather_SkyWatch_Clearing>晴朗的时间越来越长，说明坏天气正在远去。</LocalWeather_SkyWatch_Clearing>
+  <LocalWeather_SkyWatch_ClearingNight>星星越来越多，说明坏天气正在远去。</LocalWeather_SkyWatch_ClearingNight>
+  <LocalWeather_SkyWatch_Streaks>留意它们是否变厚，连成云幕。</LocalWeather_SkyWatch_Streaks>
+  <LocalWeather_SkyWatch_Veil>如果随后出现更低更暗的云，通常会下雨或下雪。</LocalWeather_SkyWatch_Veil>
+  <LocalWeather_SkyWatch_Towers>云底又暗又平，说明阵雨临近。</LocalWeather_SkyWatch_Towers>
+  <LocalWeather_SkyWatch_PaleBank>如果云层变暗，最后的缝隙也合拢，预计会下雨或下雪。</LocalWeather_SkyWatch_PaleBank>
+  <LocalWeather_SkyWatch_DarkBank>如果最后的缝隙合拢，云层变得更暗，预计会下雨或下雪。</LocalWeather_SkyWatch_DarkBank>
+  <LocalWeather_SkyWatch_Rain>留意云层中较亮的地方和缝隙。</LocalWeather_SkyWatch_Rain>
+  <LocalWeather_SkyWatch_Dust>在空气变清之前，让殖民者避开最强的阵风。</LocalWeather_SkyWatch_Dust>
+  <LocalWeather_SkyWatch_DryLightning>留意干草和树木突然起火。</LocalWeather_SkyWatch_DryLightning>
+  <LocalWeather_SkyWatch_Held>云和风仍会照常经过。</LocalWeather_SkyWatch_Held>
+  <LocalWeather_SkyWatch_Yielding>当前的天空由过境天气以外的因素决定。</LocalWeather_SkyWatch_Yielding>
+
+  <!-- What may still change -->
+  <LocalWeather_SkyChange_Clear>晴好天气可能持续数日。</LocalWeather_SkyChange_Clear>
+  <LocalWeather_SkyChange_Grey>灰暗的天空也可能整天无雨。</LocalWeather_SkyChange_Grey>
+  <LocalWeather_SkyChange_Mostly>多云的天空也可能整天无雨。</LocalWeather_SkyChange_Mostly>
+  <LocalWeather_SkyChange_Mist>无风时可能久久不散。</LocalWeather_SkyChange_Mist>
+  <LocalWeather_SkyChange_Puffs>多数日子里，它们不会长大，傍晚前就会消散。</LocalWeather_SkyChange_Puffs>
+  <LocalWeather_SkyChange_WindTurn>风向变化可能伴随降雨，也可能完全无雨。</LocalWeather_SkyChange_WindTurn>
+  <LocalWeather_SkyChange_Clearing>之后仍可能再下一场阵雨。</LocalWeather_SkyChange_Clearing>
+  <LocalWeather_SkyChange_Streaks>之后往往什么也不会发生。</LocalWeather_SkyChange_Streaks>
+  <LocalWeather_SkyChange_Veil>最恶劣的部分可能从旁边经过。</LocalWeather_SkyChange_Veil>
+  <LocalWeather_SkyChange_Towers>许多云到傍晚就会回落，一滴雨也不下。</LocalWeather_SkyChange_Towers>
+  <LocalWeather_SkyChange_DarkBank>下方的空气可能太干燥，云经过时也许只带来风和阴影。</LocalWeather_SkyChange_DarkBank>
+  <LocalWeather_SkyChange_Rain>在雨雪真正结束前，缝隙可能再次合拢。</LocalWeather_SkyChange_Rain>
+  <LocalWeather_SkyChange_Dust>风减弱后，沙尘可能很快落下。</LocalWeather_SkyChange_Dust>
+  <LocalWeather_SkyChange_DryLightning>云可能不下雨就过去，也可能带来短暂的阵雨。</LocalWeather_SkyChange_DryLightning>
+  <LocalWeather_SkyChange_Held>此状况结束后，只有仍在途中的天气才会到来。</LocalWeather_SkyChange_Held>
+  <LocalWeather_SkyChange_Yielding>此状况结束后，平时的征兆才重新可靠。</LocalWeather_SkyChange_Yielding>
+
+  <!-- Wind and upper layer -->
+  <LocalWeather_SkyWindCalm>无风</LocalWeather_SkyWindCalm>
+  <LocalWeather_SkyWindLight>微风</LocalWeather_SkyWindLight>
+  <LocalWeather_SkyWindModerate>和风</LocalWeather_SkyWindModerate>
+  <LocalWeather_SkyWindStrong>强风</LocalWeather_SkyWindStrong>
+  <LocalWeather_SkyWindVeryStrong>大风</LocalWeather_SkyWindVeryStrong>
+  <LocalWeather_SkyWindFrom>{0}，来自{1}方</LocalWeather_SkyWindFrom>
+  <LocalWeather_SkyWindShift>风向已改变</LocalWeather_SkyWindShift>
+  <LocalWeather_SkyAbove>上方：{0}</LocalWeather_SkyAbove>
+
+  <!-- Override reasons -->
+  <LocalWeather_SkyReason_ExternalWeatherMod>由其他天气模组控制</LocalWeather_SkyReason_ExternalWeatherMod>
+  <LocalWeather_SkyReason_MissingWeatherDef>缺少所需的天气定义</LocalWeather_SkyReason_MissingWeatherDef>
+  <LocalWeather_SkyReason_Tutorial>教程期间暂停</LocalWeather_SkyReason_Tutorial>
+  <LocalWeather_SkyReason_ForcedWeather>事件强制的天气</LocalWeather_SkyReason_ForcedWeather>
+  <LocalWeather_SkyReason_AnomalyBrightness>异常的天空变化</LocalWeather_SkyReason_AnomalyBrightness>
+  <LocalWeather_SkyReason_LargeFire>大火保护</LocalWeather_SkyReason_LargeFire>
+  <LocalWeather_SkyReason_RainBan>降雨暂时被阻止</LocalWeather_SkyReason_RainBan>
+  <LocalWeather_SkyReason_Drought>干旱保护</LocalWeather_SkyReason_Drought>
+  <LocalWeather_SkyReason_ConditionVeto>被当前的地图状况阻止</LocalWeather_SkyReason_ConditionVeto>
+
+  <!-- Third box -->
+  <LocalWeather_SkyOutdoors>室外：{0}</LocalWeather_SkyOutdoors>
+  <LocalWeather_SkyAlso>此外：{0}</LocalWeather_SkyAlso>
+
+  <!-- Controls -->
+  <LocalWeather_SkyHudHint>拖动可移动 · 右键点击可复位</LocalWeather_SkyHudHint>
+  <LocalWeather_SkyHudSize>天空面板大小：{0}</LocalWeather_SkyHudSize>
+  <LocalWeather_SkyHudSizeTip>殖民地地图上天气面板的大小。在 Steam Deck 等小屏幕上，初始尺寸较小。重置显示设置可恢复自动大小。</LocalWeather_SkyHudSizeTip>
+  <LocalWeather_CloudShadows>云影</LocalWeather_CloudShadows>
+  <LocalWeather_CloudShadowsTip>显示云经过时在地面上移动的影子。关闭后，阴天看起来仍会较暗。天气本身不会改变。</LocalWeather_CloudShadowsTip>
+</LanguageData>
