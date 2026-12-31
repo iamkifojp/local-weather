@@ -66,11 +66,11 @@ The location of a colony now affects how it is built and powered.
 
 [img]{{F-turbines-compare.png}}[/img]
 
-[b]For a harder game,[/b] set turbine speed, turbine direction and storm wind damage to Realistic, and settle in a difficult climate. Most sites then produce very little wind power, a turbine facing across the wind produces none, and storms can remove roofs. The number and strength of typhoons can also be raised, lowered or left without a limit.
+[b]For a harder game,[/b] set turbine speed, turbine direction and storm wind damage to Realistic, and settle in a difficult climate. Most sites then produce very little wind power, a turbine facing across the wind produces none, and storms can remove roofs. The number and strength of typhoons can also be changed.
 
 [h2]Choosing a site[/h2]
 
-The Weather tab reports temperature, rain, snow, wind and storms for the whole year, with an estimate for wind turbines. It also warns of a storm due soon after landing. [b]Rim Embark[/b] and [b]Landing Tile Filter[/b] can search for windy, calm, snowy, monsoon or typhoon regions. To keep searches fast, they use a quick estimate of each site's usual climate, so treat the results as candidates. Check the Weather tab before you land.
+The Weather tab reports temperature, rain, snow, wind and storms for the whole year, with an estimate for wind turbines. It also warns of a storm due soon after landing. [b]Rim Embark[/b] and [b]Landing Tile Filter[/b] can search for windy, calm, snowy, monsoon or typhoon regions. To stay fast, they use a quick estimate of each site, so check the Weather tab before you land.
 
 Generate 100% of the planet for the best results. The wind calculation needs all of its land and sea.
 
@@ -97,5 +97,6 @@ Filmed with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=38357372
 [*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533][b]Paper Memories[/b][/url] — logbooks your colonists write themselves.
 [/list]
 
-[hr][/hr]
+[b]Languages included:[/b] English, 简体中文 (Simplified Chinese) and 日本語 (Japanese). No translation mod is needed.
+
 [i]Local Weather was developed with AI-assisted code and artwork.[/i]

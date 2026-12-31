@@ -3412,3 +3412,4 @@ For the final version. The trial build stays as it is for T3.
 - Japanese and Simplified Chinese are complete for the game text and the 1.2 Workshop page, with their own turbine pictures. [Details and what was not seen](docs/atmosphere/6-release-plan.md).
 - Checks: keys, placeholders and XML match English, build clean, one windowed run per language passed 1/1 (`languages-6b3.feature`, pictures in ignored `.local/atmosphere/6b3/look/`).
 - **Open:** the owner reviews the Chinese. **Next:** 6F visual review, Antigravity.
+- **Owner review, same day:** storm wind damage is now 风暴伤害 in the game and on the page. The English page lists the three included languages near the bottom.
