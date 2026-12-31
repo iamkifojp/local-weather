@@ -1,6 +1,6 @@
 # 6E · Workshop page and media
 
-**31 December 2026 · Claude Code · Page, GIFs and turbine picture approved by the owner.** The live page is unchanged. Only the 1.2 default is left to decide, at release. The first draft is in commit `20e5646`.
+**31 December 2026 · Claude Code · Page, GIFs and turbine picture approved by the owner.** The live page is unchanged. 1.2 is the default for new games. The first draft is in commit `20e5646`.
 
 - [Draft page](../workshop/description-1.2.draft.en.txt)
 - [Draft update note](../workshop/update-1.2.0.draft.txt)
@@ -18,7 +18,7 @@ The page is new apart from the subscribe section, credits and other mods. The ol
 ## Decisions
 
 1. **Turbine wind speed starts on Balanced. Decided and done.** New settings, and settings files without a stored speed, use Balanced. A stored choice is kept, so a test profile that already saved Vanilla stays on Vanilla. This replaces the [4F](4f-gameplay.md) default. The average site makes about 1,280 W and mountain sites about 590 W, before direction ([6C-6](6c6-final-values.md#1-turbines)).
-2. **1.2 for new games. Open, decided at release.** The page assumes it. The code still starts new games with 1.1 and says "in testing". Otherwise use: "[b]1.2 is still in testing.[/b] New games start with 1.1 weather, so choose 1.2 in Mod options, Local Weather, before you begin. This page describes 1.2."
+2. **1.2 is the default for new games. Decided and done, 31 December 2026.** Also for players updating from 1.1, whose settings files have no stored choice. A stored choice is kept. Saves without a recorded model stay on 1.1, including a save that adds the mod later.
 3. **Clouds behind a ship in orbit. Dropped.** RimWorld already draws its own clouds there, so our clouds would not stand out. No code change. Ours still show on the world map from orbit.
 
 ## Realistic is hard
@@ -68,7 +68,7 @@ Found while making the maps. Outside typhoons, the wind over open sea near the e
 
 **Coasts feel it a little.** Raw wind at about 650 coastal land tiles within 12.5° of the equator, before shelter, passes 20 m/s in 0.02% of hours on `11-dev` and 0.09% on Real Earth, up to 31 and 35 m/s. The land column above counts mostly-land cells only.
 
-Winter storms are not the cause: with them off (33 and 32 of them, then none) the figures are identical. The cause is not known. It cannot break anything by itself, because `TyphoonWindDamage` needs a typhoon or winter storm at the colony. Turbines and the panel's wind icon do follow it. The wind model is accepted and frozen, so nothing was changed. **The owner decides** whether to look into it.
+Winter storms are not the cause: with them off (33 and 32 of them, then none) the figures are identical. The cause is not known. It cannot break anything by itself, because `TyphoonWindDamage` needs a typhoon or winter storm at the colony. Turbines and the panel's wind icon do follow it. The wind model is accepted and frozen, so nothing was changed. **Deferred by the owner, 31 December 2026,** until after 1.2.
 
 ### Order
 
@@ -86,13 +86,13 @@ Winter storms are not the cause: with them off (33 and 32 of them, then none) th
 
 ## About.xml, after the page is approved
 
-**Done.** The description and [README](../../README.md) follow the page. Fog, presets, blizzard searches and typhoon tracking from orbit are gone. The last was not confirmed for 1.2. 6G changes the version number, and the README line about new games starting with 1.1 if 1.2 becomes the default.
+**Done.** The description and [README](../../README.md) follow the page. Fog, presets, blizzard searches and typhoon tracking from orbit are gone. The last was not confirmed for 1.2. 6G changes the version number.
 
 ## In-game English to fix before translation
 
 - `TurbineSpeedTip` said speeds were still being calibrated. Removed in all three languages.
 - `NewWeatherTip` said site filters could not search for 1.2 storms. **Fixed in English.** Chinese and Japanese still say the old thing, for 6B-3.
-- "In testing" in three places, if the owner drops it at release.
+- "In testing" is **removed** from the settings and the letter for 1.1 players.
 
 ## First stills, 31 December 2026
 

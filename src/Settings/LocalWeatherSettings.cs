@@ -50,10 +50,10 @@ internal sealed class LocalWeatherSettings : ModSettings
     internal bool IncidentStrength = true;
 
     /// <summary>
-    /// The player's choice to replace 1.1 weather with the new model. Presets and resets leave it alone. Off unless ticked,
-    /// so a file without the key stays on 1.1.
+    /// Whether new games start with 1.2 weather. Presets and resets leave it alone. On by default, also for a file
+    /// without the key. Saves carry their own choice, and one without it stays on 1.1.
     /// </summary>
-    internal bool NewWeather;
+    internal bool NewWeather = true;
     /// <summary>How many typhoons new games have and how strong they are. Each save then keeps its own.</summary>
     internal TyphoonDial NewTyphoons = TyphoonDial.Normal;
     /// <summary>True once an existing player has been told about 1.2. New players are never told.</summary>
@@ -142,7 +142,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         Scribe_Values.Look(ref Diagnostics, "developerDiagnostics", false, forceSave: true);
         // A file without this key predates regional wind, so it belongs to an existing installation: keep wind off.
         Scribe_Values.Look(ref RegionalWind, "regionalWind", false, forceSave: true);
-        Scribe_Values.Look(ref NewWeather, "newWeather", false, forceSave: true);
+        Scribe_Values.Look(ref NewWeather, "newWeather", true, forceSave: true);
         string? newTyphoons = NewTyphoons.ToString();
         Scribe_Values.Look(ref newTyphoons, "newTyphoons", null, forceSave: true);
         NewTyphoons = TyphoonDial.Read(newTyphoons) ?? TyphoonDial.Normal;

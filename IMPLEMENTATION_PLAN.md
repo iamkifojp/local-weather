@@ -3399,3 +3399,10 @@ For the final version. The trial build stays as it is for T3.
 - The path cleanup was checked and pushed: `main` on GitHub matched `7f89366`.
 - **Still open, owner decides:** the [turbine test](docs/atmosphere/6e-presentation.md) needs a windier site, rare [strong wind near the equator](docs/atmosphere/6e-presentation.md#open-strong-everyday-wind-near-the-equator), and 1.2 as the default at release.
 - **Next:** 6B-3 translation.
+
+### 1.2 is the default · 31 December 2026 · Claude Code
+
+- **Owner's decisions.** New games start with 1.2 and the "in testing" wording is gone. The live turbine test is not needed. The equator winds are [deferred until after 1.2](docs/atmosphere/6e-presentation.md#open-strong-everyday-wind-near-the-equator).
+- Settings without a stored choice now use 1.2. Saves without a recorded model still load as 1.1 (read in `ColonyWeather.Expose`).
+- Checks: XML valid, mod and test steps build clean. No game launch. Older scenarios for 1.1 weather that rely on the default need a profile with 1.2 switched off.
+- 6E has nothing open. **Next:** 6B-3 translation.

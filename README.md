@@ -4,7 +4,7 @@ An addon mod for [Planetsmith](https://github.com/aspctt/planetsmith) ([Steam Wo
 
 Local Weather simulates the wind and clouds of the whole planet. Weather systems form and travel on their own, and each colony receives the conditions that pass over it. Biomes, annual rainfall and settlements stay as Planetsmith made them.
 
-The features below describe 1.2 weather. Existing saves [keep 1.1 weather](docs/COMPATIBILITY.md#save-safety--lifecycle) until you switch them, and new games still start with 1.1 while 1.2 is in testing.
+The features below describe 1.2 weather. Existing saves [keep 1.1 weather](docs/COMPATIBILITY.md#save-safety--lifecycle) until you switch them.
 
 ## Features
 

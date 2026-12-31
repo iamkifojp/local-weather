@@ -15,7 +15,7 @@ The [Task 10 regression gate (10g)](TEST_RESULTS.md#task-10-regional-wind-regres
 
 The original compatibility runs used Planetsmith 2.0.1. The [2.2.0 rerun](TEST_RESULTS.md#planetsmith-220-rerun--14-december-2026) records the updated profiles and coverage. On 2.2.0, Local Weather accepts raw monsoon strengths above 1 on wet planets and keeps the derived rainfall share within 0–1.
 
-## 1.2 developer trial
+## 1.2 weather
 
 [6D measurements and test profiles](atmosphere/6d-performance.md) cover the new weather on RimWorld 1.7.5041 with Planetsmith 2.3.1. Earlier results below apply to the versions indicated. At the same colony, a 1.2 save took about 1.8 seconds longer to open, rising to 2.1 seconds with three settlements. Peak managed memory during loading rose by about 316–353 MiB. Warm tick times were close to 1.1.
 
@@ -75,7 +75,7 @@ The original compatibility runs used Planetsmith 2.0.1. The [2.2.0 rerun](TEST_R
 
 ## Save Safety & Lifecycle
 
-- **Weather choice.** Each save records one model for all colonies in `localWeatherModel`. Untagged saves keep 1.1 even if new games use 1.2. The new-game setting also controls the landing preview. To switch an existing game, open Local Weather settings in that game, click the other version at the top, choose to use it in this colony, confirm and save. API only and a temporary fallback leave the choice intact.
+- **Weather choice.** Each save records one model for all colonies in `localWeatherModel`. New games start with 1.2 by default. Untagged saves keep 1.1, including a save that adds Local Weather later. The new-game setting also controls the landing preview. To switch an existing game, open Local Weather settings in that game, click the other version at the top, choose to use it in this colony, confirm and save. API only and a temporary fallback leave the choice intact.
 - **Flood history.** Each river map keeps `localWeatherTyphoonRain` for active tracks. Entries hold the storm ID, expiry tick, last sample hour, whether its flood chance was spent and six hourly rain bands. A rain ban counts as dry. Tracks expire at their last sampled hour. The forecast itself is rebuilt, so model updates may change weather in existing 1.2 saves.
 - **Removal.** The two fields contain plain values. No custom components or objects need resolving. Saving without the mod drops the fields, so reinstalling after that starts the colony on 1.1 and loses its flood history. Keep a backup to retain both.
 - **Safe to add mid-save:** Dropping Local Weather into an existing Planetsmith save loaded cleanly in testing, and climate, condition and modifier queries worked at once on all existing surface maps. On 2.2.0 the three-map Balanced test also detected active seasonal rain, fog and temperature effects before and after reload, and on 2.3.1 regional wind as well.
