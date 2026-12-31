@@ -1,6 +1,6 @@
 Local Weather 1.2 simulates the wind and clouds of your entire planet. Weather systems form and travel on their own, and each colony receives the conditions that pass over it.
 
-[b]Every planet created by the Planetsmith mod has its own climate.[/b] The wind is calculated from the actual land, sea and mountains on your world map.
+[b]Every Planetsmith planet has its own climate.[/b] Wind is calculated from the land, sea and mountains on your world map.
 
 [b]New games start with 1.2 weather.[/b] Existing saves keep 1.1 weather until you switch them in the settings.
 
@@ -8,7 +8,7 @@ Local Weather 1.2 simulates the wind and clouds of your entire planet. Weather s
 
 [h2]Planetary wind[/h2]
 
-Land and sea warm and cool at different rates. The pressure differences drive the wind, and mountains and coastlines redirect it. Local Weather calculates this through all four seasons, then adds the highs, lows and storms that cross the planet.
+Land and sea warm and cool at different rates. Pressure differences drive the wind, and mountains and coastlines redirect it. Local Weather computes this across all four seasons, then adds the highs, lows and storms crossing the planet.
 
 Around each colony, the nearby terrain changes the wind again. High ground gives shelter from one direction and may leave another exposed.
 
@@ -20,7 +20,7 @@ Around each colony, the nearby terrain changes the wind again. High ground gives
 
 [h2]How the model fits your planet[/h2]
 
-Local Weather reads the terrain and seasonal temperatures of each planet and estimates its typhoons per year. Ordinary planets are used exactly as they are. For a planet far outside the usual range, it finds the closest values that still give believable typhoons and rain. Your map, temperatures, everyday wind and yearly rain are not changed. The settings page reports any adjustment.
+Local Weather reads each planet's terrain and seasonal temperatures to estimate yearly typhoons. Ordinary planets are used as-is. For extreme planets, it finds the closest values that still give believable typhoons and rain without changing your map, temperatures, everyday wind or yearly rain. Settings report any adjustment.
 
 [h2]Fronts and clouds over your colony[/h2]
 
@@ -48,7 +48,7 @@ In the colder months, some lows deepen rapidly into large storms known as bomb c
 
 Typhoons form over warm sea, are carried by the planet's winds, and weaken over land or cold water. No two have the same strength or track. Some pass far from any colony. Others make a direct hit.
 
-Strong wind damages exposed buildings, crops and trees. Rock, walls and mature trees provide shelter. After the eye passes, the wind returns from the opposite side.
+Strong wind damages exposed buildings, crops and trees; rock, walls and mature trees give shelter. After the eye passes, wind returns from the opposite side.
 
 [img]https://images.steamusercontent.com/ugc/18107416717574669892/7748D5B7B17A173AEFD312E652016944D2587C0F/[/img]
 [i]Filmed with storm wind damage set to Realistic.[/i]
@@ -72,14 +72,14 @@ The location of a colony now affects how it is built and powered.
 
 The Weather tab reports temperature, rain, snow, wind and storms for the whole year, with an estimate for wind turbines. It also warns of a storm due soon after landing. [b]Rim Embark[/b] and [b]Landing Tile Filter[/b] can search for windy, calm, snowy, monsoon or typhoon regions. To stay fast, they use a quick estimate of each site, so check the Weather tab before you land.
 
-Generate 100% of the planet for the best results. The wind calculation needs all of its land and sea.
+Generate 100% of the planet for best results; the wind model needs all land and sea.
 
 [h2]Before you subscribe[/h2]
 [list]
 [*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url] is required.[/b]
 [*][b]Load order.[/b] RimWorld 1.7, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url], Planetsmith, then Local Weather.
 [*][b]Odyssey is optional.[/b] It adds dust storms, river floods and gravships.
-[*][b]Existing colonies.[/b] Local Weather can be added mid-game. Your biomes, annual rainfall and settlements stay as they are. To remove it, wait for any active storm or tornado to pass, then save and keep a backup.
+[*][b]Existing colonies.[/b] Safe to add mid-game; biomes, rainfall and settlements stay unchanged. To remove it, wait for any storm or tornado to pass, then save and keep a backup.
 [*][b]For an Earth-like world,[/b] try [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url] (optional). Its larger oceans bring more typhoons to temperate coasts.
 [*][b]Real Earth (Worldbuilder)[/b] is optional and needs 1.2 weather. Sea temperatures there come from ERA5 (Copernicus Climate Change Service).
 [*][b]Incompatible mods.[/b] Atmosphere Overhaul, Dynamic Atmosphere, Seasonal Weather, Nature's Pretty Sweet: Weather Effects, and Predictable Weather also control the weather and cannot be used with Local Weather.
