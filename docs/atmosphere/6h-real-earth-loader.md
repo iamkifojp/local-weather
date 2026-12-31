@@ -15,7 +15,10 @@ A colony on the planet of [Real Earth (Worldbuilder)](https://steamcommunity.com
 ## Where to work
 
 - Branch `real-earth-loader` in its own worktree, from the current `main`. Claude Code keeps working on 6E in the main checkout. Do not commit to `main` or `showcase-capture`, and do not push.
-- `.local` is ignored, so a new worktree has none of it. Read it from `<project>/.local/`. The ready test profile is `.local/atmosphere/6e/realearth` there. Copy its `Config` folder and leave the original alone.
+- `.local` is ignored, so a new worktree has none of it. Read it from `.local/` in the main checkout (`../local-weather/.local/` from a sibling worktree). The ready test profile is `.local/atmosphere/6e/realearth` there. Copy its `Config` folder and leave the original alone. For tools run from another worktree without `.local`, set:
+  - `LW_REAL_BIN` — path to `real.bin` for `tests/Pickle.Steps/RealEarthClimateSteps.cs` (default `.local/atmosphere/6c5/real.bin`)
+  - `LW_ERA5_BIN` — path to `era5.bin` for `tools/atmosphere/build_sea_table.py` (default `.local/atmosphere/6c5/era5.bin`)
+  - `LW_REAL_EARTH_DATA` — path to the `.local/atmosphere/6c5` directory for `tools/atmosphere/check_6h/Program.cs` (default `.local/atmosphere/6c5`)
 - **One game at a time on this computer.** Check that RimWorld is not running and that `Mods/LocalWeather` does not exist before each launch. Link your own worktree's `Mod` folder and remove only your own link afterwards. Windowed only.
 - Leave `docs/workshop`, `6e-presentation.md` and the translation files to Claude Code. List any new or changed player text in the handoff instead.
 
@@ -44,7 +47,7 @@ Real Earth gives every sea tile a temperature that depends only on its latitude.
 | **Real Earth with the measured sea** | **26.7 °C** | **70.2** |
 | ERA5 Earth | 26.7 °C | 69.4 |
 
-The value checker changed nothing on any of the three. The trial is `<project>/.local/atmosphere/6h/sea-swap/Program.cs`, run with `6c5/real.bin` and `6c5/era5.bin`. It compared typhoon numbers only, not tracks, strength or local wind.
+The value checker changed nothing on any of the three. The trial is `.local/atmosphere/6h/sea-swap/Program.cs`, run with `6c5/real.bin` and `6c5/era5.bin`. It compared typhoon numbers only, not tracks, strength or local wind.
 
 - **Swap in the loader, never in the checker.** Measured values fit only the real map. Other planets keep their own sea, which the wind model already adjusts for currents.
 - **Swap only when the sea is even.** Real Earth's sea varies by less than 0.1 °C along a latitude (measured at 0, 10, 20 and 30° N), against roughly 1 to 2 °C on ERA5 and `11-dev`. If a later Real Earth version brings its own sea data, keep that and log it.
@@ -81,7 +84,7 @@ H1 and H2 are separate so that a fault in the loader and a fault in the sea tabl
 Build the input and make 1.2 start for a colony near Numazu.
 
 - 1.2 is active with no trouble message, and the colony is controlled by it.
-- Land, sea, height, winter and summer match `<project>/.local/atmosphere/6c5/real.bin`, the offline copy of the same planet. The header is two 32-bit integers, tile count and seed. Everything after it is 64-bit numbers: longitude, latitude, land, ocean, height, winter and summer, then 360 northern and 360 southern track values. `.local/atmosphere/6e/windmap/Program.cs` reads it. Report the number of differing tiles and the largest difference. Explain any difference and do not hide it with a wide limit. This compares the planet before the sea swap.
+- Land, sea, height, winter and summer match `.local/atmosphere/6c5/real.bin`, the offline copy of the same planet. The header is two 32-bit integers, tile count and seed. Everything after it is 64-bit numbers: longitude, latitude, land, ocean, height, winter and summer, then 360 northern and 360 southern track values. `.local/atmosphere/6e/windmap/Program.cs` reads it. Report the number of differing tiles and the largest difference. Explain any difference and do not hide it with a wide limit. This compares the planet before the sea swap.
 - Print yearly rain, winter, summer, distance inland, dampness and monsoon strength for Numazu, Naha, Miami, London, Singapore, Mumbai and a Sahara tile. Mumbai should be monsoonal and the Sahara dry.
 - Outdoor temperature with 1.2 off is the same as before the change.
 

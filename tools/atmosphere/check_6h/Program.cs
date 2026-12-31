@@ -8,7 +8,10 @@ using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using PlanetsmithLocalWeather;
 
-const string DataDir = "<project>/.local/atmosphere/6c5";
+// Set LW_REAL_EARTH_DATA when running from another worktree without ignored .local data.
+string DataDir = Environment.GetEnvironmentVariable("LW_REAL_EARTH_DATA") is string envDir && !string.IsNullOrWhiteSpace(envDir)
+    ? envDir
+    : ".local/atmosphere/6c5";
 const int EarthPresetSeed = 725196403; // GenText.StableStringHash("Earth")
 const int Years = 20;
 const int YearHours = AtmosphereSystems.YearHours;

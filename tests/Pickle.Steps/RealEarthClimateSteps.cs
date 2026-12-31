@@ -20,8 +20,11 @@ namespace PlanetsmithLocalWeather.Tests;
 /// <summary>Real Earth climate and disabled-weather regression checks.</summary>
 public static partial class RealEarthSteps
 {
-    private static string RealBinPath => Environment.GetEnvironmentVariable("LW_REAL_BIN") ??
-        "<project>/.local/atmosphere/6c5/real.bin";
+    // Set LW_REAL_BIN when running from another worktree without ignored .local data.
+    private static string RealBinPath =>
+        Environment.GetEnvironmentVariable("LW_REAL_BIN") is string env && !string.IsNullOrWhiteSpace(env)
+            ? env
+            : ".local/atmosphere/6c5/real.bin";
     private const double ExpectedOfflineEarthStormsUsed = 69.70; // From Check6H on real.bin + shipped sea table, seed 725196403 ('Earth')
 
     private static float rainfallBeforeSwitch;

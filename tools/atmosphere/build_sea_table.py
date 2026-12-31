@@ -6,10 +6,12 @@ Bins ocean tiles (sea > 0) onto the 72 x 144 grid matching AtmosphereGrid.Build,
 fills empty/land cells from the nearest populated sea cell on the unit sphere so
 coasts never mix in land or missing values, and writes a 41,484-byte binary table
 with header "LWSEA001" + uint16 rows + uint16 cols + int16 winter/summer (0.01 C).
+Set LW_ERA5_BIN when running from another worktree without ignored .local data.
 """
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 import struct
 import sys
@@ -21,8 +23,9 @@ COLS = 144
 CELLS = ROWS * COLS
 CELL_DEG = 2.5
 MAGIC = b"LWSEA001"
-DEFAULT_SRC = Path("<project>/.local/atmosphere/6c5/era5.bin")
-DEFAULT_OUT = Path(__file__).resolve().parents[2] / "src" / "Climate" / "real-earth-sea.bin"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_SRC = Path(os.environ.get("LW_ERA5_BIN", "").strip() or (REPO_ROOT / ".local" / "atmosphere" / "6c5" / "era5.bin"))
+DEFAULT_OUT = REPO_ROOT / "src" / "Climate" / "real-earth-sea.bin"
 
 
 def read_era5_bin(path: Path):
