@@ -156,7 +156,7 @@ Claude Code. The review rescored the filters on the 400 `11-dev` sites section 4
 | Flat ground beside mountains was judged by its own hills only | Uses the game's own shelter rule over the three rings of tiles around the site |
 | Heavy snow and blizzard did no better than always answering no | Not offered in 1.2 until the recheck after winter cyclones |
 | A saved Landing Tile Filter preset with a choice 1.2 cannot answer found nothing | The choice is skipped and marked "1.1 only, ignored" |
-| A search begun before the planet was ready left the weather out for good | It starts again once the planet is ready |
+| A search begun before the planet was ready left the weather out for good | Rim Embark starts again once the planet is ready. Landing Tile Filter clears the results and the player searches again |
 
 | Held-out sites (400) | True | Found | Correct | Accuracy % | Always answering no % |
 |---|---:|---:|---:|---:|---:|

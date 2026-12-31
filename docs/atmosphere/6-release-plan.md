@@ -315,7 +315,7 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 - **Mods.** Supported visual mods, both filter mods, Location Matters and another mod that controls weather. Update the [compatibility page](../COMPATIBILITY.md).
 - **Real gravship flight.** 5E placed the ship directly in orbit.
 
-**31 December 2026 · Complete.** The owner approved [all seven checks](6d-performance.md). Warm ticks settled near 0.05 ms in both models. The 674 ms tick did not recur. Direct 1.2 loads took 1.8–2.1 seconds longer and peak managed memory rose by 316–353 MiB. Both filters, three visual mods, Location Matters, Predictable Weather safeguards and a crewed Odyssey round trip passed. No full suite. Next is 6E after the phase gate.
+**31 December 2026 · Complete.** The owner approved [all seven checks](6d-performance.md). Warm ticks settled near 0.05 ms in both models. The 674 ms tick did not recur. Direct 1.2 loads took 1.8–2.1 seconds longer and peak managed memory rose by 316–353 MiB. Both filters, three visual mods, Location Matters, Predictable Weather safeguards and a crewed Odyssey round trip passed. No full suite. The review added [winter storm ticks and early filter searches](6d-performance.md#follow-up-from-the-6d-review), both passed. Next is 6E.
 
 ## 6E to 6G
 

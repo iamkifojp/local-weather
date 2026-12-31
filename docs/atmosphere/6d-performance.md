@@ -89,3 +89,27 @@ Generated the 30% worlds `local-weather-parity-alpha`, `-beta` and `-gamma` twic
 [Odyssey round trip](../../tests/Pickle.Steps/Flight6DSteps.cs) · `flight` · `flight-6d.feature` · `pickle-nbhzolpw` passed 1/1. Staged the Odyssey sketch, a pilot and a grav anchor on the surface. Prepared an uncrewed asteroid map nearby. The fixture supplies launch quality and a pilot, skipping ceremony, fuel and cooldown checks. It starts the game's takeoff, waits for the moving world object to reach each map, chooses a valid cell with the landing designator and lets the landing sequence finish.
 
 The same pilot (Human13911) and engine left tile 189560 at tick 2,763,105, landed at orbital tile 238 at 2,763,421 and returned home at 2,763,667. The orbital map had no local weather source. The surface simulation remained active and controlled Clear on return. The home map stayed loaded because of the anchor.
+
+## Follow-up from the 6D review
+
+31 December 2026 · Claude Code. Earlier stages left two points to 6D that the seven checks did not cover. The owner approved one windowed run for each. Test code and documents only.
+
+### Winter storm ticks
+
+[Paired ticks](../../tests/Pickle.Steps/Winter6DSteps.cs) · `winter` · `winter-6d.feature` · `pickle-u7pzprqy` passed 1/1. Harmony, Core, Planetsmith, RimLogging, Pickle, Local Weather. The save is W3's `LW-W3-storm`, a natural winter storm at its peak on tile 59959, 17 pawns, copied with only the model number changed. Same method as 6D-1, with one extra pair first as a warmup. In 1.2 the whole sample had hard snow at 7.6 mm/h with light wind near 2 m/s. In 1.1 the weather was clear, so the two differ in weather as well as model. The [per-run data](6d/winter-ticks.csv) include the warmup.
+
+| Pairs 1–4 | Median | p95 | p99 | Maximum |
+|---|---:|---:|---:|---:|
+| 1.1 | 0.0341 | 0.0850 | 0.1869 | 6.96 |
+| 1.2 | 0.0363 | 0.1603 | 0.2712 | 0.64 |
+
+The first 1.2 load after the warmup was still slow, 0.1171. In the last three pairs the medians were 0.0334–0.0348 for 1.1 and 0.0338–0.0347 for 1.2. A winter storm adds no measurable tick cost. Wind strong enough for damage was not timed, and drawing the snow is outside a tick. A first launch (`pickle-rt0gzxrj`) ran no check because the test build had failed.
+
+### Filters before the planet is ready
+
+[Early searches](../../tests/Pickle.Steps/FilterStart6DSteps.cs) · `filterstart` · `filter-start-6d.feature` · `pickle-ejzvr77o` passed 1/1. Mods as in 6D-4. The presets were in Landing Tile Filter's settings file before the game started. The test clears the finished planet to return to the state of a newly opened landing screen, which then took 2.6 s to be ready.
+
+- **Rim Embark** began without the weather, started over once the planet was ready and had its 10 choices 4.6 s later.
+- **Landing Tile Filter** drops the results of an early search, finished or still running. It does not search again by itself, so the player has to press the button again. No message says so.
+- **1.1 choices.** A preset asking for Snow and Heavy snow, without Blizzard, found the 113,483 snow sites. One asking only for Heavy snow found all 177,916. The label reads "Heavy snow (1.1 only, ignored)", checked as text. The screenshot had scrolled past that section, so its look in the panel was not seen.
+- **Scan time, main thread, nothing kept.** Preparing the scan 66 ms, all 590,492 tiles 1,012 ms and 42 ms once kept. Opening the weather menu took under 1 ms. A first weather search took 1.9 s of work, which the window spreads over frames.
