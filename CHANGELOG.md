@@ -2,7 +2,8 @@
 
 ## Unreleased · Developer trial
 
-- 31 December 2026 · [6E second draft](docs/atmosphere/6e-presentation.md). The English 1.2 Workshop page now leads with moving weather, wind for turbines, fronts, winter storms, typhoon damage and the Sky Panel. Includes a list of seven clips and a trial wind map drawn from the mod's own winds. No gameplay change. The live page is unchanged.
+- 31 December 2026 · Turbine wind speed now starts on Balanced in 1.2, so output follows the local wind. Saved choices are kept. The setting's note that speeds are still being calibrated is gone. Settings check passed in the game.
+- 31 December 2026 · [6E third draft](docs/atmosphere/6e-presentation.md). The English 1.2 Workshop page reads as a climate report, explains that winds come from each planet's own land and sea, and has a list of six clips and a trial wind map. The live page is unchanged.
 
 - 31 December 2026 · [6D follow-up](docs/atmosphere/6d-performance.md#follow-up-from-the-6d-review). Winter storms add no measurable tick cost. Site searches begun before the planet is ready start over in Rim Embark and are cleared in Landing Tile Filter, and 1.1-only choices in saved presets are ignored. Two windowed runs passed. No gameplay changes.
 

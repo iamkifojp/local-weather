@@ -207,6 +207,9 @@ public static class AtmosphereTurbineSteps
         string legacyPath = Path.Combine(ShotDir, "settings-legacy.xml");
         try
         {
+            var fresh = new LocalWeatherSettings();
+            ctx.Assert(fresh.TurbineSpeed == TurbineMode.Balanced && fresh.TurbineDirection == TurbineMode.Balanced,
+                $"New settings start at speed={fresh.TurbineSpeed}, dir={fresh.TurbineDirection}");
             var saved = new LocalWeatherSettings
             {
                 TurbineSpeed = TurbineMode.Realistic,
@@ -233,7 +236,7 @@ public static class AtmosphereTurbineSteps
             Scribe.loader.InitLoading(legacyPath);
             migrated.ExposeData();
             Scribe.loader.FinalizeLoading();
-            ctx.Assert(migrated.TurbineDirection == TurbineMode.Realistic && migrated.TurbineSpeed == TurbineMode.Vanilla,
+            ctx.Assert(migrated.TurbineDirection == TurbineMode.Realistic && migrated.TurbineSpeed == TurbineMode.Balanced,
                 $"Legacy migration failed: speed={migrated.TurbineSpeed}, dir={migrated.TurbineDirection}");
             Log.Message("[4F-Verify] Settings round-trip and legacy turbinePower migration passed.");
         }
@@ -303,7 +306,7 @@ public static class AtmosphereTurbineSteps
     [Then("turbine test settings are restored cleanly")]
     public static void RestoreSettings(PickleContext ctx)
     {
-        LocalWeatherMod.Settings.TurbineSpeed = TurbineMode.Vanilla;
+        LocalWeatherMod.Settings.TurbineSpeed = TurbineMode.Balanced;
         LocalWeatherMod.Settings.TurbineDirection = TurbineMode.Balanced;
         ColonyWeather.Switch(false);
         ctx.Assert(!LiveAtmosphere.Active && !AtmospherePatches.Installed, "LiveAtmosphere failed to stop on cleanup.");

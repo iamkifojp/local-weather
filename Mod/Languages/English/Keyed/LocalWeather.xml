@@ -389,7 +389,7 @@ It will fade when the storm does.</LocalWeather_TornadoSquall>
   <LocalWeather_IncompatibleAdvice>Turn off Local Weather or the mods listed.</LocalWeather_IncompatibleAdvice>
   <LocalWeather_TurbineSpeed>Turbine wind speed · {0}</LocalWeather_TurbineSpeed>
   <LocalWeather_TurbineDirection>Turbine wind direction · {0}</LocalWeather_TurbineDirection>
-  <LocalWeather_TurbineSpeedTip>Vanilla uses RimWorld wind. Balanced uses local wind and reaches full power at 6 m/s. Realistic starts above 2 m/s and can produce very little in sheltered areas. Local speeds are still being calibrated.</LocalWeather_TurbineSpeedTip>
+  <LocalWeather_TurbineSpeedTip>Vanilla uses RimWorld wind. Balanced uses local wind and reaches full power at 6 m/s. Realistic starts above 2 m/s and can produce very little in sheltered areas.</LocalWeather_TurbineSpeedTip>
   <LocalWeather_TurbineDirectionTip>Vanilla ignores direction. Balanced and Realistic allow 45° from either end of the turbine. In a direct crosswind Balanced keeps half the output and Realistic produces none.</LocalWeather_TurbineDirectionTip>
   <LocalWeather_TurbineVanilla>Vanilla</LocalWeather_TurbineVanilla>
   <LocalWeather_TurbineBalanced>Balanced</LocalWeather_TurbineBalanced>

@@ -1,6 +1,6 @@
 # 6E · Workshop page and media
 
-**31 December 2026 · Claude Code · Second draft, awaiting owner approval.** The live page is unchanged and nothing has been filmed in the game. The first draft is in commit `c7a07ee`.
+**31 December 2026 · Claude Code · Third draft, awaiting owner approval.** The live page is unchanged and nothing has been filmed in the game. The first draft is in commit `c7a07ee`.
 
 - [Draft page](../workshop/description-1.2.draft.en.txt)
 - [Draft update note](../workshop/update-1.2.0.draft.txt)
@@ -9,13 +9,15 @@
 
 Lead with what is new: the wind and cloud simulation, fronts, typhoons that act on their own, wind damage and winter storms. Highlight the Sky Panel and cloud shadows. **Most important: wind direction and speed matter for turbines, and a location can now shape a whole game.** Point players who want a challenge to Realistic settings in difficult places. No story. Henry may appear here and there.
 
+**Third draft, same day.** The owner asked for the tone of a WMO or NOAA climate report, the header "Challenges in the mod" with turbine speed and direction covered there only, and more on winds made from each planet's own land and sea, then how the mod fits its calculations to the planet. The gravship clip is dropped.
+
 The page is new apart from the subscribe section, credits and other mods. The old opening, chart guide, monsoon, plains and "How it works" are gone. GIFs 1 to 6 all go.
 
-## Decisions for the owner
+## Decisions
 
-1. **Turbine wind speed starts on Vanilla.** Out of the box, only a turbine's direction matters. Its strength still follows RimWorld's own wind. [Decided in 4F](4f-gameplay.md) while speeds were provisional, and [6C-6](6c6-final-values.md#1-turbines) has since kept both curves. **Recommended: start on Balanced in 1.2.** The average site makes about 1,280 W, and mountain sites about 590 W, before direction. The page now says to choose Balanced or Realistic, and would need one line changed.
-2. **1.2 for new games.** The page assumes this. The code still starts new games with 1.1 and says "in testing". Otherwise use: "[b]1.2 is still in testing.[/b] New games start with 1.1 weather, so choose 1.2 in Mod options, Local Weather, before you begin. This page describes 1.2."
-3. **Our clouds behind a ship in orbit.** They show on the world map from orbit, but the picture behind the ship's own map still has RimWorld's generic clouds. [WorldCloudLayer](../../src/Game/WorldCloudLayer.cs) draws only while the world map is open. Shot G in one view needs a small code change and one windowed check. Without it, G cuts from the ship to the world map.
+1. **Turbine wind speed starts on Balanced. Decided and done.** New settings, and settings files without a stored speed, use Balanced. A stored choice is kept, so a test profile that already saved Vanilla stays on Vanilla. This replaces the [4F](4f-gameplay.md) default. The average site makes about 1,280 W and mountain sites about 590 W, before direction ([6C-6](6c6-final-values.md#1-turbines)).
+2. **1.2 for new games. Open, decided at release.** The page assumes it. The code still starts new games with 1.1 and says "in testing". Otherwise use: "[b]1.2 is still in testing.[/b] New games start with 1.1 weather, so choose 1.2 in Mod options, Local Weather, before you begin. This page describes 1.2."
+3. **Clouds behind a ship in orbit. Dropped.** RimWorld already draws its own clouds there, so our clouds would not stand out. No code change. Ours still show on the world map from orbit.
 
 ## Realistic is hard
 
@@ -23,17 +25,16 @@ On `11-dev`, 94% of 600 sites were rated poor for Realistic turbines, averaging 
 
 ## Media
 
-Seven clips of up to 10 seconds, 640 × 360, about 5 MB each. Real weather only, never wind, snow or damage set by a test. The camera may be staged.
+Six clips of up to 10 seconds, 640 × 360, about 5 MB each. Real weather only, never wind, snow or damage set by a test. The camera may be staged.
 
 | | Shows | Where | Main risk |
 |---|---|---|---|
 | **A · Planet** | The whole globe with time running: cloud banks move and typhoons turn | World map from a crewed gravship in orbit, 100% planet. The landing screen shows it too, but time stands still there | Clouds change once a game hour, so the motion must be sped up smoothly |
 | **B · Wind map** | Four winter days of wind, with winter lows and typhoons | **Trial made**, see below | GIF size |
-| **C · Turbines** | Placing a turbine with the wind banner, then two turbines side by side, one facing the wind and one across it, with their power | Windy coast | Both must have clear wind paths |
-| **D · Sky Panel** | Cloud shadows cross the fields as a front arrives and the panel changes | Quiet Hollow, or a site with a front due | Enough change in 10 seconds |
-| **E · Winter storm** | The L and its fronts on the world map, the alert, then the blizzard | Last Lantern | Snow may hide the people |
-| **F · Typhoon damage** | Wind streaks cross an exposed wall, it breaks, and the sheltered house stands | Port Kestrel | Needs a real typhoon of at least 33 m/s on Balanced, or 25 on Realistic |
-| **G · Henry leaves** | Henry aboard the gravship, with the planet and its clouds below | Orbit | Decision 3 |
+| **C · Sky Panel** | Cloud shadows cross the fields as a front arrives and the panel changes | Quiet Hollow, or a site with a front due | Enough change in 10 seconds |
+| **D · Winter storm** | The L and its fronts on the world map, the alert, then the blizzard | Last Lantern | Snow may hide the people |
+| **E · Typhoon damage** | Wind streaks cross an exposed wall, it breaks, and the sheltered house stands | Port Kestrel | Needs a real typhoon of at least 33 m/s on Balanced, or 25 on Realistic |
+| **F · Turbines** | Placing a turbine with the wind banner, then two turbines side by side, one facing the wind and one across it, with their power | Windy coast | Both must have clear wind paths |
 
 Winter storms rarely blow hard enough to break anything. The strongest at 18 Earth cities was 23 m/s ([W3](w3-in-the-game.md#earth-cities-20-years)). So the damage clip uses a typhoon.
 
@@ -69,6 +70,6 @@ Shorten the in-game description to match the page. Remove the fog, preset and bl
 
 ## In-game English to fix before translation
 
-- `TurbineSpeedTip` ends with "Local speeds are still being calibrated". Calibration is finished.
+- `TurbineSpeedTip` said speeds were still being calibrated. Removed in all three languages.
 - `NewWeatherTip` says "Site filters cannot search for its storms yet". They can find typhoon coasts, but not blizzards or heavy snow.
 - "In testing" in three places, if the owner drops it at release.

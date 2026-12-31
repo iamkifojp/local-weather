@@ -1,77 +1,78 @@
-In vanilla, wind is a number that goes up and down. In Local Weather 1.2, [b]it blows from somewhere.[/b]
+Local Weather 1.2 simulates wind, cloud and storms across your entire planet. Weather systems form, move and fade on their own, and each colony receives the conditions that pass over it.
 
-Your whole planet now has moving weather. Winds circle highs and lows, fronts sweep across continents, and typhoons cross the oceans whether or not anyone is in the way. Your colony gets whatever passes over it, so where you settle, and which way your turbines face, can decide how the year goes.
+[b]Every planet has its own climate.[/b] The wind is calculated from the actual land, sea and mountains on your world map. A different planet has different winds and storm tracks.
 
 [b]New games start with 1.2 weather.[/b] Existing saves keep 1.1 weather until you switch them in the settings.
 
 [img]{{A: the planet's clouds in motion, with typhoons}}[/img]
 
-[h2]Wind you can plan around[/h2]
+[h2]Planetary wind[/h2]
+
+Land and sea warm and cool at different rates. The resulting pressure differences drive the wind, and mountains and coastlines redirect it. Local Weather calculates this for your planet through all four seasons, then adds the highs, lows and storms that cross it from day to day.
+
+Around each colony, nearby hills, valleys and coasts change the wind again. High ground gives shelter from one direction and may leave another exposed.
 
 [img]{{B: wind map, winter}}[/img]
-[i]Four days of winter wind, drawn from the mod's own numbers. The two big swirls at the top left are winter lows. The small orange ones further south are typhoons.[/i]
+[i]Surface wind over four winter days on one generated planet, drawn from the mod's own data. The two large systems at upper left are winter storms. The small orange systems further south are typhoons.[/i]
 
-Local Weather works out your planet's wind from its land, sea, mountains and seasons. Hills, valleys and coasts then change it around your colony. A mountain can shelter you from one side and leave you open on the other.
+[h2]How the model fits your planet[/h2]
 
-[b]This matters most for wind turbines.[/b]
+When a planet loads, Local Weather reads its terrain, sea temperatures and seasons, and estimates how many typhoons it would produce in a year. Ordinary planets are used exactly as they are.
+
+If a planet is far outside the usual range, the mod finds the closest settings that still give believable typhoons and rain. Your map, temperatures, everyday wind and yearly rain are not changed. The settings page reports what was measured and what was adjusted.
+
+[h2]Fronts and cloud[/h2]
+
+A warm front brings thickening cloud, then steady rain. A cold front brings heavier showers, a shift in the wind and cooler air.
 [list]
-[*][b]Direction.[/b] A turbine facing across the wind loses up to half its power. When you place one, the game shows where the wind usually comes from, over the year and this quadrum.
-[*][b]Speed.[/b] Set turbine wind speed to Balanced or Realistic, and your power follows the real wind outside. A windy coast can keep the lights on. A sheltered valley may need another plan.
-[*][b]Check before you land.[/b] The Weather tab shows each site's wind and how well a turbine would do there. Pin a site to compare two.
+[*][b]Sky Panel.[/b] Shows the current cloud and wind above the colony, and the signs of approaching weather.
+[*][b]Cloud shadows.[/b] Drift across the ground as clouds pass overhead.
+[*][b]World map.[/b] From orbit, the clouds of the whole planet are visible. From the ground, only those around your colony.
 [/list]
 
-[img]{{C: two turbines, one facing the wind and one across it}}[/img]
-
-[h2]Fronts, clouds and the Sky Panel[/h2]
-
-A warm front brings a veil of cloud, then steady rain. A cold front brings heavier showers, a change of wind and cooler air.
-
-You can watch it happen. Cloud shadows drift over your fields. The new [b]Sky Panel[/b] shows the clouds and wind above you, and what to look for next. From your ship or a gravship in orbit, you see the clouds of the whole planet. From the ground, you see only the sky around your colony.
-
-[img]{{D: cloud shadows and the Sky Panel}}[/img]
+[img]{{C: cloud shadows and the Sky Panel as a front arrives}}[/img]
 
 [h2]Winter storms[/h2]
 
-In the colder months, some lows deepen into large storms with rain, heavy snow or a blizzard. You get up to 12 hours of warning. The world map shows the storm like a weather map: a red L, with its warm and cold fronts.
+In the colder months, some lows deepen into large storms with rain, heavy snow or blizzards. Alerts are issued up to 12 hours ahead. The world map marks the centre with a red L and shows its warm and cold fronts.
 
-[img]{{E: winter storm}}[/img]
+[img]{{D: winter storm}}[/img]
 
-[h2]Typhoons that go their own way[/h2]
+[h2]Typhoons[/h2]
 
-Every typhoon has its own size, strength and path. It forms over warm sea, travels on the planet's winds, and fades over land or cold water. One may miss you by a day's walk. The next may bring its eye right over your dining room.
+Typhoons form over warm sea, are carried by the planet's winds, and weaken over land or cold water. Each has its own size, strength and track. Some pass far from any colony. Others make a direct hit.
 
-[b]Strong storms now break things.[/b] Wind damages exposed buildings, crops and trees. Rock, walls and mature trees give shelter. After the eye passes, the wind comes back from the other side.
+Strong wind damages exposed buildings, crops and trees. Rock, walls and mature trees provide shelter. After the eye passes, the wind returns from the opposite side.
 
-[img]{{F: typhoon wind and damage}}[/img]
+[img]{{E: typhoon wind and damage}}[/img]
 
-[h2]Want a challenge?[/h2]
+[h2]Challenges in the mod[/h2]
 
-Set turbine speed, turbine direction and storm wind damage to [b]Realistic[/b]. Most places will then make very little wind power, a turbine facing across the wind makes none, and storms can tear off roofs. Now pick somewhere difficult:
+The location of a colony now affects its power, its crops and its buildings.
 [list]
-[*][b]A typhoon coast.[/b] Build behind rock, and keep spare walls.
-[*][b]A sheltered mountain valley.[/b] Safe from the wind, with almost no wind power.
-[*][b]A cold, stormy coast.[/b] Plenty of wind, and blizzards to go with it.
-[*][b]A dry interior.[/b] Hot days, cold nights, and dry lightning that starts fires.
+[*][b]Wind speed.[/b] Turbine output follows the local wind. Open plains and windy coasts produce the most. Mountain sites produce much less.
+[*][b]Wind direction.[/b] A turbine facing across the wind loses up to half its output. The prevailing wind is shown when you place one.
+[*][b]Typhoon coasts.[/b] Exposed walls, crops and equipment are at risk in the storm season.
+[*][b]Cold, stormy coasts.[/b] Strong wind for power, with blizzards in winter.
+[*][b]Dry interiors.[/b] Hot days, cold nights, and dry lightning that can start fires.
 [/list]
 
-You can also choose how many typhoons form and how strong they get, all the way up to no limit. Prefer a quiet life? Turn them down, or switch off the damage.
+[img]{{F: two turbines, one facing the wind and one across it}}[/img]
 
-And if it all goes wrong, there's always the gravship.
+[b]For a harder game,[/b] set turbine speed, turbine direction and storm wind damage to Realistic, and settle in a difficult climate. Most sites then produce very little wind power, a turbine facing across the wind produces none, and storms can remove roofs. The number and strength of typhoons can also be raised, lowered or left without a limit.
 
-[img]{{G: Henry leaves, with the clouds below}}[/img]
+[h2]Choosing a site[/h2]
 
-[h2]Good to know[/h2]
+The Weather tab reports temperature, rain, snow, wind and storms for the whole year, with an estimate for wind turbines. It also warns of a storm due soon after landing. [b]Rim Embark[/b] and [b]Landing Tile Filter[/b] can search for windy, calm, snowy, monsoon or typhoon regions.
 
-[b]Finding a site.[/b] The Weather tab shows temperatures, rain, snow, wind and storms for the whole year, and warns you if a storm is due soon after landing. [b]Rim Embark[/b] and [b]Landing Tile Filter[/b] can search for windy, calm, snowy, monsoon or typhoon country.
-
-[b]Your planet.[/b] Generate 100% of it, because the winds need all of it. Planetsmith still decides how much rain each place gets in a year. If your planet is far outside the usual range, Local Weather adjusts its storm or rain calculations to keep the weather believable. The settings show what it changed.
+Generate 100% of the planet for the best results. The wind calculation needs all of its land and sea. Planetsmith still sets the yearly rainfall of each location.
 
 [h2]Before you subscribe[/h2]
 [list]
 [*][b]Load order[/b] — RimWorld 1.7, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url], then Local Weather.
 [*][b]Odyssey is optional.[/b] It adds dust storms, river floods and gravships.
 [*][b]Existing colonies[/b] — You can add Local Weather mid-game. Your biomes, annual rainfall and settlements stay as they are. To remove it, wait for any active storm or tornado to pass, then save and keep a backup.
-[*][b]Real Earth[/b] — Local Weather doesn't work with Planetsmith's Real Earth planet yet.
+[*][b]Real Earth[/b] — Local Weather does not work with Planetsmith's Real Earth planet yet.
 [*][b]Incompatible mods[/b] — Atmosphere Overhaul, Dynamic Atmosphere, Seasonal Weather, Nature's Pretty Sweet: Weather Effects, and Predictable Weather all try to choose the weather too.
 [/list]
 

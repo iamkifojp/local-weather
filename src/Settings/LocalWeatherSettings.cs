@@ -59,7 +59,7 @@ internal sealed class LocalWeatherSettings : ModSettings
     /// <summary>True once an existing player has been told about 1.2. New players are never told.</summary>
     internal bool ToldOfNewWeather;
     internal TurbineMode TurbineDirection = TurbineMode.Balanced;
-    internal TurbineMode TurbineSpeed = TurbineMode.Vanilla;
+    internal TurbineMode TurbineSpeed = TurbineMode.Balanced;
     // Unset (NaN) keeps the 1.2 Sky HUD docked at the default top-right corner.
     internal float SkyHudX = float.NaN;
     internal float SkyHudY = float.NaN;
@@ -148,7 +148,7 @@ internal sealed class LocalWeatherSettings : ModSettings
         NewTyphoons = TyphoonDial.Read(newTyphoons) ?? TyphoonDial.Normal;
         // Existing turbinePower selections controlled direction only.
         TurbineDirection = TurbineSetting("turbinePower", TurbineDirection, TurbineMode.Balanced);
-        TurbineSpeed = TurbineSetting("turbineSpeed", TurbineSpeed, TurbineMode.Vanilla);
+        TurbineSpeed = TurbineSetting("turbineSpeed", TurbineSpeed, TurbineMode.Balanced);
         Scribe_Values.Look(ref ToldOfNewWeather, "toldOfNewWeather", false, forceSave: true);
         Scribe_Values.Look(ref ShowCloudShadows, "showCloudShadows", true, forceSave: true);
         CloudOpacity = Strength(CloudOpacity, "cloudOpacity", 1f);

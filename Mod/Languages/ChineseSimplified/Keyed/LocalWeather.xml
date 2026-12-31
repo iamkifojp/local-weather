@@ -244,7 +244,7 @@
   <LocalWeather_IncompatibleAdvice>请关闭一方天气或上列模组。</LocalWeather_IncompatibleAdvice>
   <LocalWeather_TurbineSpeed>风力发电机风速 · {0}</LocalWeather_TurbineSpeed>
   <LocalWeather_TurbineDirection>风力发电机风向 · {0}</LocalWeather_TurbineDirection>
-  <LocalWeather_TurbineSpeedTip>原版使用游戏默认风速。平衡使用本地风速，达到6米/秒时满功率发电。拟真在风速超过2米/秒时开始发电，在背风处可能几乎无法发电。本地风速仍在校准中。</LocalWeather_TurbineSpeedTip>
+  <LocalWeather_TurbineSpeedTip>原版使用游戏默认风速。平衡使用本地风速，达到6米/秒时满功率发电。拟真在风速超过2米/秒时开始发电，在背风处可能几乎无法发电。</LocalWeather_TurbineSpeedTip>
   <LocalWeather_TurbineDirectionTip>原版忽略风向。平衡和拟真在风机正面或背面45°以内没有损失。正侧风时，平衡保留一半输出，拟真输出为零。</LocalWeather_TurbineDirectionTip>
   <LocalWeather_TurbineVanilla>原版</LocalWeather_TurbineVanilla>
   <LocalWeather_TurbineBalanced>平衡</LocalWeather_TurbineBalanced>
