@@ -3420,3 +3420,9 @@ For the final version. The trial build stays as it is for T3.
 - [6G staging](docs/atmosphere/6g-staging.md) goes to Antigravity instead of Codex.
 - Source Link wrote the local folder path into the DLL's debug data, in 1.1.0 as well. It is off, and the Release build is clean by `tools/release/check_dll.py`.
 - **Next:** 6G, Antigravity. Then Gate F, the owner's upload.
+
+### New preview · 31 December 2026 · Claude Code
+
+- The owner approved the [new preview](docs/atmosphere/6e-presentation.md#new-preview-31-december-2026), now in `Mod/About/`. The winter storm GIF was refilmed to match the new fronts.
+- Winter storm fronts lost their pale outline and start outside the L. Build clean, seen in the game. No other tests run.
+- **Next:** 6G, Antigravity, unchanged.

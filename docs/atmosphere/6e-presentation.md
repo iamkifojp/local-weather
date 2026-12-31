@@ -79,7 +79,7 @@ Winter storms are not the cause: with them off (33 and 32 of them, then none) th
 4. One raw clip for each shot. **Owner approves.**
 5. GIFs, then Chinese and Japanese versions of any with words, in 6B-3.
 
-`Preview.png` stays for now. The 1.1 video is not part of this list. The showcase notes last record its final edit and music as undecided, and it includes fog at Greyhaven.
+`Preview.png` was replaced on 31 December 2026, see [below](#new-preview-31-december-2026). The 1.1 video is not part of this list. The showcase notes last record its final edit and music as undecided, and it includes fog at Greyhaven.
 
 ## What 1.2 no longer has
 
@@ -163,3 +163,12 @@ Filmed inside the game in a window, frame by frame, at 1920 x 1080 and 30 frames
 - D and E open with about two seconds of the world map, then fade to the colony.
 - The typhoon caption names the Realistic setting. The page is 7931 characters with links of the usual length, against a limit of 8,000.
 - `F-turbines-compare-ja.png` and `F-turbines-compare-zh.png` are the Japanese and Chinese versions, made in 6B-3. The other pictures are shared.
+
+## New preview (31 December 2026)
+
+**Approved by the owner.** `Mod/About/Preview.png` is an 18-second loop, 640 x 360 and 1,027,498 bytes.
+
+- Left: the English, Chinese and Japanese titles, 6 seconds each. Right: a typhoon at sea with its forecast path, then a bomb cyclone crossing land with its fronts, 9 seconds each.
+- Both are real storms on seed `local-weather-11-dev`, from hours 6340 and 7018. The camera is turned to show the horizon, with day and night on.
+- The storm symbols were drawn larger for filming only. The patch is in ignored `.local/showcase/preview/v12/` and is not in either branch.
+- The winter storm GIF has a new map opening, with the fronts as the game now draws them. The colony part is unchanged. 4,720,320 bytes.
