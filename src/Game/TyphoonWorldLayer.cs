@@ -120,8 +120,9 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         (GenTicks.TicksAbs / (GenDate.TicksPerHour / 2), HoursAhead, WholePath, TileTyphoons.GraceKey, TileTyphoons.BeforeLanding,
             // Redraws when the planet is ready, and when the choice of weather changes.
             LandingPlanet.Applies ? (object?)LandingPlanet.Ready() ?? Waiting : LiveAtmosphere.Active ? Playing : null,
-            PlanetsmithClimateCache.StormTrack, PlanetsmithClimateCache.SummerMaximumTemperature,
-            PlanetsmithClimateCache.WinterMinimumTemperature);
+            LiveTyphoonMap.Applies ? WorldClimate.Identity(Find.World) : PlanetsmithClimateCache.StormTrack,
+            LiveTyphoonMap.Applies ? null : PlanetsmithClimateCache.SummerMaximumTemperature,
+            LiveTyphoonMap.Applies ? null : PlanetsmithClimateCache.WinterMinimumTemperature);
 
     public override IEnumerable Regenerate()
     {

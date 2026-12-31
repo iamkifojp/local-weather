@@ -173,7 +173,7 @@ internal static class LiveAtmosphere
                 }
             if (!Fits(map))
                 return;
-            if (!PlanetsmithWorldTiles.TrySite(map.Tile, out var place, out var local))
+            if (!WorldClimate.TrySite(map.Tile, out var place, out var local))
             {
                 // The two kinds of weather never share a world, because 1.1 storms are on or off for all of it.
                 Stop();
@@ -226,7 +226,7 @@ internal static class LiveAtmosphere
             return;
         long start = Stopwatch.GetTimestamp();
         List<(PlanetTile Tile, AtmospherePlace Place, AtmosphereLocalWind Local)> places = [];
-        if (!PlanetsmithWorldTiles.TryCopy(out var tiles, out string why))
+        if (!WorldClimate.TryCopy(out var tiles, out string why))
         {
             LandingPlanet.Clear();
             Trouble = why;
@@ -239,7 +239,7 @@ internal static class LiveAtmosphere
         foreach (Map map in Find.Maps)
             if (Fits(map) && !places.Exists(p => p.Tile == map.Tile))
             {
-                if (!PlanetsmithWorldTiles.TrySite(map.Tile, out var place, out var local))
+                if (!WorldClimate.TrySite(map.Tile, out var place, out var local))
                 {
                     WarnIncomplete(map.Tile);
                     return;

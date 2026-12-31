@@ -129,4 +129,13 @@ Start by reading `git status`, the last entries of the [plan](../../IMPLEMENTATI
 
 ## Handoff notes
 
-None yet.
+### Stage H1 · 31 December 2026 · Antigravity (branch `real-earth-loader`, worktree `local-weather-real-earth`)
+
+- Added `src/Game/RealEarthClimate.cs` (read-only adapter detecting `RealEarth.WorldComponent_RealEarthClimate` with `Active == true`, proper `Ocean`/`Lake`/`SeaIce`/`Land` masks, `ContinentalityPass` BFS, `AridityPass` formula, `MonsoonPass` formula with `HasOwnRainfall` cap, and `3 + 19 × |lat| / 90` seasonal fallback for ocean/lakes) and `src/Game/WorldClimate.cs` (neutral 1.2 facade passing Planetsmith through unchanged). Never writes to `PlanetsmithClimateCache` or tiles; nothing saved.
+- **13 `PlanetsmithClimateCache` files audit:**
+  - *Now use `WorldClimate` (1.2):* `TileTraits.cs`, `LandingPlanet.cs`, `WorldCloudLayer.cs`, `TemperatureExtremes.cs` (guarded by `LiveTyphoonMap.Applies`), `TyphoonWorldLayer.cs` (key identity when `LiveTyphoonMap.Applies`).
+  - *Kept strictly on 1.1 / Planetsmith:* `PlanetsmithWorldTiles.cs`, `TileClimateReader.cs`, `PlanetsmithWorldInput.cs`, `ScheduledWeather.cs`, `TileStormReader.cs`, `TileTyphoons.cs`, `TileWindFactor.cs`, `TileWindReader.cs`.
+  - *(Direct 1.2 callers also switched from `PlanetsmithWorldTiles` to `WorldClimate`: `LiveAtmosphere.cs`, `SiteForecast.cs`, `PlanetPage.cs`, `TileWindPreview.cs`.)*
+- **Checks:** Both Release builds clean (`0` warnings, `0` errors). Windowed `real-earth.feature` passed 1/1 (`pickle-ax2jcv9e`, 49 s, exit 0; symlink removed). 1.2 off matched baseline (`21.48–34.68 °C`, swing/variation/incident all `1.000`). `real.bin` (590,492 tiles, seed `-1401110502`): `0` diffs on `IsLand`, `IsOcean`, `ElevationM`, `TrackNorth`, `TrackSouth`; max `WinterC`/`SummerC` diff `0.000118 °C` (`0` tiles `> 0.01 °C`). 1.2 started in `17 ms` read / `1,776 ms` work, planet check changed nothing, `rainfall` unchanged (`1820 -> 1820`). Colony screenshot inspected (`colony-h1.png`).
+- **Open items carried from `main` (owner approved starting H1):** 6E Workshop page/clips approval and failing live turbine check (`atmosphere-turbines.feature`).
+- **Player text:** none added or changed. **Credits:** Copernicus/ERA5 credit waits for H2 sea table. **Next:** H2 (measured sea table) after owner reviews H1 numbers and screenshot.

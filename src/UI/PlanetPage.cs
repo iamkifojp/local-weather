@@ -195,7 +195,7 @@ internal static class PlanetPage
 
         void Site(PlanetTile tile)
         {
-            if (!PlanetsmithWorldTiles.TryPlace(tile, out var p))
+            if (!WorldClimate.TryPlace(tile, out var p))
             {
                 Line($"Colony tile {tile.tileId}: climate incomplete");
                 return;

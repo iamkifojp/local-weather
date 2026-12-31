@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Planetsmith.Generation;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -48,7 +47,7 @@ internal static class LandingPlanet
     internal static bool Applies => LiveAtmosphere.Wanted && TileTyphoons.BeforeLanding && Find.World is { } world && !(failed && Owns(world));
 
     private static bool Owns(World world) => owner != null && owner.TryGetTarget(out var mine) && ReferenceEquals(mine, world) &&
-        ReferenceEquals(climate, PlanetsmithClimateCache.StormTrack);
+        ReferenceEquals(climate, WorldClimate.Identity(world));
 
     /// <summary>The planet, or null while it is still being worked out. Asking moves the work on by one step a frame.</summary>
     internal static AtmosphereWorld? Ready()
@@ -59,7 +58,7 @@ internal static class LandingPlanet
         if (!Owns(world))
         {
             Clear();
-            (owner, climate) = (new(world), PlanetsmithClimateCache.StormTrack);
+            (owner, climate) = (new(world), WorldClimate.Identity(world));
         }
         try
         {
@@ -68,7 +67,7 @@ internal static class LandingPlanet
             if (frame == Time.frameCount)
                 return null;
             frame = Time.frameCount;
-            if (!PlanetsmithWorldTiles.CopyBatch(ref copy, ref start, TilesAFrame, out string why) || copy == null)
+            if (!WorldClimate.CopyBatch(ref copy, ref start, TilesAFrame, out string why) || copy == null)
                 throw new InvalidOperationException(why);
             if (start < copy.LatitudeDeg.Length)
                 return null;
@@ -107,7 +106,7 @@ internal static class LandingPlanet
             return known;
         try
         {
-            if (!PlanetsmithWorldTiles.TrySite(tile, out var place, out var local))
+            if (!WorldClimate.TrySite(tile, out var place, out var local))
                 return null;
             double usual = planet.Expected(place);
             // The next year only when a five-day look ahead can reach it.

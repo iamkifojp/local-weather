@@ -93,7 +93,7 @@ internal static class SiteForecast
         if ((why = TileRain.PermanentCondition(tile.Tile)) != null)
             return null;
         why = "LocalWeather_RainClimate";
-        if (!PlanetsmithWorldTiles.TrySite(tile, out var place, out var local) || !TemperatureExtremes.TryMultiplier(tile, out float m))
+        if (!WorldClimate.TrySite(tile, out var place, out var local) || !TemperatureExtremes.TryMultiplier(tile, out float m))
             return null;
         var season = new float[AtmosphereSystems.YearHours];
         for (int h = 0; h < season.Length; h++)

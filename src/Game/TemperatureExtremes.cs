@@ -25,6 +25,7 @@ internal static class TemperatureExtremes
 
     // Weak references let the game release a world and its arrays even if nobody asks again.
     private static System.WeakReference<World>? world;
+    private static System.WeakReference<object>? source;
     private static System.WeakReference<float[]>? inland;
     private static System.WeakReference<StormTrack>? track;
     private static readonly Dictionary<int, float> known = [];
@@ -52,28 +53,50 @@ internal static class TemperatureExtremes
             return false;
         float[]? values = PlanetsmithClimateCache.Continentality;
         StormTrack bend = PlanetsmithClimateCache.StormTrack;
-        if (!PlanetsmithClimateCache.IsValid || values == null || bend == null)
-            return false;
-
-        if (!Same(world, current) || !Same(inland, values) || !Same(track, bend))
+        if (PlanetsmithClimateCache.IsValid && values != null && bend != null)
         {
-            known.Clear();
-            world = new(current);
-            inland = new(values);
-            track = new(bend);
-        }
-        int id = tile.tileId;
-        if (known.TryGetValue(id, out multiplier))
-            return true;
+            if (!Same(world, current) || !Same(inland, values) || !Same(track, bend))
+            {
+                known.Clear();
+                world = new(current);
+                source = null;
+                inland = new(values);
+                track = new(bend);
+            }
+            int id = tile.tileId;
+            if (known.TryGetValue(id, out multiplier))
+                return true;
 
-        multiplier = 1f;
-        if (values.Length != surface.TilesCount || surface.Tiles[id] is not { WaterCovered: false })
-            return false;
-        float belt = TileWindFactor.SavedTrack(bend).BeltLatitude(surface.LongLatOf(tile));
-        if (!TemperatureRange.TryModel(belt, values[id], out TemperatureExtremesModel model))
-            return false;
-        multiplier = known[id] = model.Variation;
-        return true;
+            multiplier = 1f;
+            if (values.Length != surface.TilesCount || surface.Tiles[id] is not { WaterCovered: false })
+                return false;
+            float belt = TileWindFactor.SavedTrack(bend).BeltLatitude(surface.LongLatOf(tile));
+            if (!TemperatureRange.TryModel(belt, values[id], out TemperatureExtremesModel model))
+                return false;
+            multiplier = known[id] = model.Variation;
+            return true;
+        }
+        if (LiveTyphoonMap.Applies &&
+            WorldClimate.TryRealEarthExtremes(tile, out World? reWorld, out object? reId, out float reBelt, out float reInland))
+        {
+            if (!Same(world, reWorld) || !Same(source, reId))
+            {
+                known.Clear();
+                world = new(reWorld);
+                source = new(reId);
+                inland = null;
+                track = null;
+            }
+            int id = tile.tileId;
+            if (known.TryGetValue(id, out multiplier))
+                return true;
+            multiplier = 1f;
+            if (!TemperatureRange.TryModel(reBelt, reInland, out TemperatureExtremesModel model))
+                return false;
+            multiplier = known[id] = model.Variation;
+            return true;
+        }
+        return false;
     }
 
     private static bool Same<T>(System.WeakReference<T>? held, T value) where T : class =>
