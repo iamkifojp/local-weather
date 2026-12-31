@@ -1,6 +1,6 @@
 # 6E · Workshop page and media
 
-**31 December 2026 · Claude Code · Fourth draft, awaiting owner approval.** The live page is unchanged and nothing has been filmed in the game. The first draft is in commit `c7a07ee`.
+**31 December 2026 · Claude Code · Fourth draft, page and picture list approved by the owner.** The live page is unchanged and nothing has been filmed in the game. The first draft is in commit `c7a07ee`.
 
 - [Draft page](../workshop/description-1.2.draft.en.txt)
 - [Draft update note](../workshop/update-1.2.0.draft.txt)
