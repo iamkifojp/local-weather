@@ -1,4 +1,4 @@
-Local Weather 1.2 simulates wind, cloud and storms across your entire planet. Weather systems form, move and fade on their own, and each colony receives the conditions that pass over it.
+Local Weather 1.2 simulates the wind and clouds of your entire planet. Weather systems form and travel on their own, and each colony receives the conditions that pass over it.
 
 [b]Every planet has its own climate.[/b] The wind is calculated from the actual land, sea and mountains on your world map. A different planet has different winds and storm tracks.
 
@@ -10,16 +10,16 @@ Local Weather 1.2 simulates wind, cloud and storms across your entire planet. We
 
 Land and sea warm and cool at different rates. The resulting pressure differences drive the wind, and mountains and coastlines redirect it. Local Weather calculates this for your planet through all four seasons, then adds the highs, lows and storms that cross it from day to day.
 
-Around each colony, nearby hills, valleys and coasts change the wind again. High ground gives shelter from one direction and may leave another exposed.
+Around each colony, the nearby terrain changes the wind again. High ground gives shelter from one direction and may leave another exposed.
 
 [img]{{B: wind map, winter}}[/img]
 [i]Surface wind over four winter days on one generated planet, drawn from the mod's own data. The two large systems at upper left are winter storms. The small orange systems further south are typhoons.[/i]
 
 [h2]How the model fits your planet[/h2]
 
-When a planet loads, Local Weather reads its terrain, sea temperatures and seasons, and estimates how many typhoons it would produce in a year. Ordinary planets are used exactly as they are.
+When a planet loads, Local Weather reads its terrain and seasonal temperatures, and estimates how many typhoons it would produce in a year. Ordinary planets are used exactly as they are.
 
-If a planet is far outside the usual range, the mod finds the closest settings that still give believable typhoons and rain. Your map, temperatures, everyday wind and yearly rain are not changed. The settings page reports what was measured and what was adjusted.
+If a planet is far outside the usual range, the mod finds the closest values that still give believable typhoons and rain. Your map, temperatures, everyday wind and yearly rain are not changed. The settings page reports what was measured and what was adjusted.
 
 [h2]Fronts and cloud[/h2]
 
@@ -34,13 +34,13 @@ A warm front brings thickening cloud, then steady rain. A cold front brings heav
 
 [h2]Winter storms[/h2]
 
-In the colder months, some lows deepen into large storms with rain, heavy snow or blizzards. Alerts are issued up to 12 hours ahead. The world map marks the centre with a red L and shows its warm and cold fronts.
+In the colder months, some lows deepen into large storms. Most bring rain or snow, and the coldest can bring blizzards. Alerts are issued up to 12 hours ahead. The world map marks the centre with a red L and shows its warm and cold fronts.
 
 [img]{{D: winter storm}}[/img]
 
 [h2]Typhoons[/h2]
 
-Typhoons form over warm sea, are carried by the planet's winds, and weaken over land or cold water. Each has its own size, strength and track. Some pass far from any colony. Others make a direct hit.
+Typhoons form over warm sea, are carried by the planet's winds, and weaken over land or cold water. No two have the same strength or track. Some pass far from any colony. Others make a direct hit.
 
 Strong wind damages exposed buildings, crops and trees. Rock, walls and mature trees provide shelter. After the eye passes, the wind returns from the opposite side.
 
@@ -48,7 +48,7 @@ Strong wind damages exposed buildings, crops and trees. Rock, walls and mature t
 
 [h2]Challenges in the mod[/h2]
 
-The location of a colony now affects its power, its crops and its buildings.
+The location of a colony now affects how it is built and powered.
 [list]
 [*][b]Wind speed.[/b] Turbine output follows the local wind. Open plains and windy coasts produce the most. Mountain sites produce much less.
 [*][b]Wind direction.[/b] A turbine facing across the wind loses up to half its output. The prevailing wind is shown when you place one.
@@ -69,11 +69,11 @@ Generate 100% of the planet for the best results. The wind calculation needs all
 
 [h2]Before you subscribe[/h2]
 [list]
-[*][b]Load order[/b] — RimWorld 1.7, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url], then Local Weather.
+[*][b]Load order.[/b] RimWorld 1.7, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url], then Local Weather.
 [*][b]Odyssey is optional.[/b] It adds dust storms, river floods and gravships.
-[*][b]Existing colonies[/b] — You can add Local Weather mid-game. Your biomes, annual rainfall and settlements stay as they are. To remove it, wait for any active storm or tornado to pass, then save and keep a backup.
-[*][b]Real Earth[/b] — Local Weather does not work with Planetsmith's Real Earth planet yet.
-[*][b]Incompatible mods[/b] — Atmosphere Overhaul, Dynamic Atmosphere, Seasonal Weather, Nature's Pretty Sweet: Weather Effects, and Predictable Weather all try to choose the weather too.
+[*][b]Existing colonies.[/b] Local Weather can be added mid-game. Your biomes, annual rainfall and settlements stay as they are. To remove it, wait for any active storm or tornado to pass, then save and keep a backup.
+[*][b]Real Earth.[/b] Local Weather does not work with Planetsmith's Real Earth planet yet.
+[*][b]Incompatible mods.[/b] Atmosphere Overhaul, Dynamic Atmosphere, Seasonal Weather, Nature's Pretty Sweet: Weather Effects, and Predictable Weather also control the weather and cannot be used with Local Weather.
 [/list]
 
 [h2]Visuals and credits[/h2]
