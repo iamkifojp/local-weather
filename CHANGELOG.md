@@ -2,7 +2,7 @@
 
 ## Unreleased · Developer trial
 
-- 31 December 2026 · The fronts and the red L of a winter storm no longer have a pale outline on the world map, to match the typhoon symbols (owner's request). Clean Release build.
+- 31 December 2026 · The fronts and the red L of a winter storm no longer have a pale outline on the world map, to match the typhoon symbols (owner's request). The fronts now begin just outside the L instead of underneath it. Clean Release build, seen in one windowed look.
 
 - 31 December 2026 · The build no longer writes the local folder path into the published DLL. `tools/release/check_dll.py` checks for it. Clean Release build, no game launch.
 

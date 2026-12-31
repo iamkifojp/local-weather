@@ -234,7 +234,9 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
         Vector3 centre = LiveMapStorm.Point(chart.Centre), ahead = Unit(chart.Ahead);
         // A deeper storm has a larger letter.
         float size = Mathf.Lerp(.85f, 1.35f, Mathf.Clamp01((float)chart.Hpa / 32f));
-        Front(chart.Joined, joined, 2.4f * size, k => k % 2 == 1);
+        // The letter marks the centre, where the lines begin, so they start just outside it.
+        float clear = 1.7f * size;
+        Front(chart.Joined, joined, .7f * size, k => k % 2 == 1);
         Front(chart.Warm, warm, 1.2f, _ => true);
         Front(chart.Cold, cold, 1.2f, _ => false);
 
@@ -252,7 +254,7 @@ internal sealed class TyphoonWorldLayer : WorldDrawLayer
 
         void Front(Direction[] line, Material ink, float first, Func<int, bool> round)
         {
-            Vector3[] points = Array.ConvertAll(line, LiveMapStorm.Point);
+            Vector3[] points = Array.FindAll(Array.ConvertAll(line, LiveMapStorm.Point), p => Vector3.Angle(centre, p) >= clear);
             for (int i = 1; i < points.Length; i++)
                 Stroke(points[i - 1], points[i], half, ink);
             float walked = 0f, next = first;
