@@ -3434,3 +3434,9 @@ For the final version. The trial build stays as it is for T3.
 - Staged `101` allowlisted files (`3,259,350` bytes) to `.local/release-stage/release-3a13048/LocalWeather` (`check_dll.py` clean, DLL SHA-256 `39df055f2740d286b352f8287111322d95b59283b549caf46fe7e3a637b894e8`, 19 valid XML, 668 matching EN/JA/ZH keys, `Preview.png` `1,027,498` bytes, privacy clean).
 - Clean windowed all-DLC load of a copy passed (`tapir`, 30% coverage, 0 errors/warnings, `[Local Weather] New weather ready for 1 map(s)`, `<localWeatherModel>12</localWeatherModel>` saved). Clean stage untouched (`manifest.sha256` OK) and linked at `RimWorld.app/Mods/LocalWeather`. Upload folder ready at `.local/release-stage/release-3a13048/page/` (`release-c195859/page/` preserved untouched).
 - **Next:** Owner uploads Steam Artwork images and pastes links to update the three drafts, then **Gate F** upload.
+
+### 1.2.0 released · 31 December 2026 · Claude Code
+
+- **Gate F passed.** The owner uploaded 1.2.0. The Steam item is public, updated 16:06 JST, with no image placeholders left in the English page. The staged files still match their manifest. The Steam download was not compared.
+- Release revision `3a13048`, tagged `v1.2.0`. [Change note](docs/workshop/update-1.2.0.txt).
+- **Deferred by the owner:** the [6F visual review](docs/atmosphere/6f-visual-review.md) and the rare strong wind near the equator.

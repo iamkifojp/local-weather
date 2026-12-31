@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.2.0 — 31 December 2026 (staged)
+## 1.2.0 — 31 December 2026
 
-Local Weather 1.2.0 is staged for Steam Workshop upload (not yet published). The whole planet now has moving weather: highs, lows, fronts and typhoons cross it, and each colony gets what passes over it.
+The whole planet now has moving weather: highs, lows, fronts and typhoons cross it, and each colony gets what passes over it.
 
 - Wind is calculated from your planet's own land, sea and mountains.
 - Turbine output follows the local wind speed, and falls when a turbine faces across the wind. Both can be changed in the settings.
