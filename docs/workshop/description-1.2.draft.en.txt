@@ -1,6 +1,6 @@
 Local Weather 1.2 simulates the wind and clouds of your entire planet. Weather systems form and travel on their own, and each colony receives the conditions that pass over it.
 
-[b]Every planet created by the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url] mod has its own climate.[/b] The wind is calculated from the actual land, sea and mountains on your world map.
+[b]Every planet created by the Planetsmith mod has its own climate.[/b] The wind is calculated from the actual land, sea and mountains on your world map.
 
 [b]New games start with 1.2 weather.[/b] Existing saves keep 1.1 weather until you switch them in the settings.
 
@@ -13,7 +13,7 @@ Land and sea warm and cool at different rates. The pressure differences drive th
 Around each colony, the nearby terrain changes the wind again. High ground gives shelter from one direction and may leave another exposed.
 
 [img]{{B1: wind map of an Earth-like planet, winter}}[/img]
-[i]Four winter days on an Earth-like planet, drawn from the mod's own wind data.[/i]
+[i]Four days of northern winter on an Earth-like planet, drawn from the mod's own wind data.[/i]
 
 [img]{{B2: wind map of Real Earth, winter}}[/img]
 [i]The same on Real Earth. Look for the trade winds, the westerlies of the Southern Ocean and Asia's winter monsoon.[/i]
@@ -75,7 +75,7 @@ Generate 100% of the planet for the best results. The wind calculation needs all
 
 [h2]Before you subscribe[/h2]
 [list]
-[*][b]Planetsmith is required.[/b]
+[*][b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url] is required.[/b]
 [*][b]Load order.[/b] RimWorld 1.7, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url], Planetsmith, then Local Weather.
 [*][b]Odyssey is optional.[/b] It adds dust storms, river floods and gravships.
 [*][b]Existing colonies.[/b] Local Weather can be added mid-game. Your biomes, annual rainfall and settlements stay as they are. To remove it, wait for any active storm or tornado to pass, then save and keep a backup.

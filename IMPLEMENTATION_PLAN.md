@@ -3371,5 +3371,5 @@ For the final version. The trial build stays as it is for T3.
 
 - [Page](docs/workshop/description-1.2.draft.en.txt) revised on the owner's notes: Planetsmith named at the top, two wind maps, the Sky Panel explained, bomb cyclones, map and colony pictures for storms, and site searches described as estimates. About 7,900 characters with real image links, limit 8,000. [Media list](docs/atmosphere/6e-presentation.md).
 - Trial wind maps made offline for an Earth-like planet and Real Earth. **B2 and the Real Earth line go in only if 6H joins 1.2**; the fallback line is in the media list. No code changed and no game launched.
-- **Open for the owner:** [strong everyday wind over open sea near the equator](docs/atmosphere/6e-presentation.md#open-strong-everyday-wind-near-the-equator), rare and almost never on land. Cause unknown. Also still open: approval of this draft, and the live turbine check.
+- **Open for the owner:** [strong everyday wind over open sea near the equator](docs/atmosphere/6e-presentation.md#open-strong-everyday-wind-near-the-equator), rare, and rarer still on coasts. Cause unknown. Also still open: approval of this draft, and the live turbine check.
 - 6H: Antigravity reports H1 and H2 done and is on H3, on `real-earth-loader`. Not reviewed here yet; that is H4.

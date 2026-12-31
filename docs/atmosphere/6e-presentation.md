@@ -11,7 +11,7 @@ Lead with what is new: the wind and cloud simulation, fronts, typhoons that act 
 
 **Third draft, same day.** The owner asked for the tone of a WMO or NOAA climate report, the header "Challenges in the mod" with turbine speed and direction covered there only, and more on winds made from each planet's own land and sea, then how the mod fits its calculations to the planet. The gravship clip is dropped.
 
-**Fourth draft, same day.** Planetsmith named at the top. Two wind maps, one Earth-like and one Real Earth. The cloud section is now about the colony screen: shadows, and how the Sky Panel works. No mention of clouds from orbit, since players would expect them on a gravship. Header "Challenges for you in Local Weather". Winter storms named as bomb cyclones: the median fastest deepening is 22.7 hPa in 24 hours ([W1](w1-winter-cyclones.md)), about the usual limit for that name. Map and colony pictures for winter storms and typhoons. A note that site searches are estimates.
+**Fourth draft, same day.** Planetsmith named at the top. Two wind maps, one Earth-like and one Real Earth. The cloud section is now about the colony screen: shadows, and how the Sky Panel works. Steam does not allow the same link twice (owner), so Planetsmith is linked only under "Before you subscribe". No mention of clouds from orbit, since players would expect them on a gravship. Header "Challenges for you in Local Weather". Winter storms named as bomb cyclones: the median fastest deepening is 22.7 hPa in 24 hours ([W1](w1-winter-cyclones.md)), about the usual limit for that name. Map and colony pictures for winter storms and typhoons. A note that site searches are estimates.
 
 The page is new apart from the subscribe section, credits and other mods. The old opening, chart guide, monsoon, plains and "How it works" are gone. GIFs 1 to 6 all go.
 
@@ -35,7 +35,7 @@ Eight pictures or clips to capture and two wind maps. D1 with D2, and E1 with E2
 | **B1, B2 · Wind maps** | Four winter days on an Earth-like planet and on Real Earth | **Trials made**, see below | GIF size |
 | **C1 · Cloud shadows**, clip | Shadows cross the fields as a front arrives, with the Sky Panel in view | Quiet Hollow, or a site with a front due | Enough change in 10 seconds |
 | **C2 · Sky Panel**, still | Real panels side by side: clear, high cloud, rain, snow, night, storm warning | Cropped from the other shots where possible | Needs varied weather |
-| **D1 · Winter storm map**, still | The L, with a front reaching the colony | Last Lantern | The front must be at the colony at the same hour as D2 |
+| **D1 · Winter storm map**, still | The L, with a front reaching the colony | Last Lantern | The front must be at the colony at the same hour as D2. Joined side by side, so the Sky Panel needs an enlarged inset to be readable |
 | **D2 · Blizzard**, still | The blizzard, with the warning in the Sky Panel | Last Lantern | Snow may hide the people |
 | **E1 · Typhoon map**, still | The typhoon's circle and track reaching the colony | Port Kestrel | As D1 |
 | **E2 · Typhoon damage**, clip | Wind streaks cross an exposed wall, it breaks, and the sheltered house stands. The Sky Panel shows the typhoon | Port Kestrel | Needs a real typhoon of at least 43 m/s for walls on Balanced |
@@ -53,7 +53,7 @@ In `.local/atmosphere/6e/windmap/`: `earthlike/` and `real/`, each with `winter-
 - 100 hours from hour 4,032 (Earth-like) and 4,050 (Real Earth) in winter, 3,534 and 3,570 in summer. Surface wind from highs, lows, winter storms and typhoons, combined as the game does. Shelter from hills is left out.
 - The hours were chosen for the most storms, among those without the [equator spikes](#open-strong-everyday-wind-near-the-equator).
 - **Not a screen in the game.** The caption says the maps are drawn from the mod's data.
-- **Winter for both**, so they can be compared. On Real Earth it shows the trade winds, the southern westerlies and the north-easterly monsoon over the Arabian Sea, Bay of Bengal and South China Sea. In summer the monsoon turns south-westerly over the first two, but far weaker than the real one, so the page does not call the model accurate.
+- **Northern winter for both**, so they can be compared. On Real Earth it shows the trade winds, the southern westerlies and the north-easterly monsoon over the Arabian Sea, Bay of Bengal and South China Sea. In summer the monsoon turns south-westerly over the first two, but far weaker than the real one, so the page does not call the model accurate.
 
 **B2 and the Real Earth line depend on [6H](6h-real-earth-loader.md).** If it does not join 1.2, drop B2 and use: "[b]Real Earth (Worldbuilder)[/b] is an optional mod for playing on the actual Earth. It loads alongside Local Weather, but that planet keeps RimWorld's normal weather for now."
 
@@ -66,7 +66,9 @@ Found while making the maps. Outside typhoons, the wind over open sea near the e
 | `11-dev`, hours over 20 m/s | 0.34% | 0.27% | 0.005% or less |
 | Real Earth, same | 0.48% | 0.36% | 0.005% or less |
 
-Winter storms are not the cause: the figures are identical with them off. The cause is not known. It cannot break anything, because only storms do. The wind model is accepted and frozen, so nothing was changed. **The owner decides** whether to look into it.
+**Coasts feel it a little.** Raw wind at about 650 coastal land tiles within 12.5° of the equator, before shelter, passes 20 m/s in 0.02% of hours on `11-dev` and 0.09% on Real Earth, up to 31 and 35 m/s. The land column above counts mostly-land cells only.
+
+Winter storms are not the cause: with them off (33 and 32 of them, then none) the figures are identical. The cause is not known. It cannot break anything by itself, because `TyphoonWindDamage` needs a typhoon or winter storm at the colony. Turbines and the panel's wind icon do follow it. The wind model is accepted and frozen, so nothing was changed. **The owner decides** whether to look into it.
 
 ### Order
 
