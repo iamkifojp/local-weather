@@ -86,3 +86,9 @@ Give the owner the stage path, the release commit, the file count and size, the 
 - **Owner's upload folder.** `.local/release-stage/release-3a13048/page/` (mirrored verbatim from untouched `.local/release-stage/release-c195859/page/`): 4 text drafts (`description-1.2.draft.{en,ja,zh-Hans}.txt`, `update-1.2.0.draft.txt`) and 10 images (`gif-A-planet.gif`, `gif-B1-wind-earthlike.gif`, `gif-B2-wind-real-earth.gif`, `gif-C-cloud-shadows.gif`, `C2-sky-panels.jpg`, `gif-D-winter-storm.gif`, `gif-E-typhoon.gif`, `F-turbines-compare.png`, `F-turbines-compare-ja.png`, `F-turbines-compare-zh.png`).
 - **Mods link.** `RimWorld.app/Mods/LocalWeather` points at `.local/release-stage/release-3a13048/LocalWeather` with RimWorld closed.
 - **Not checked.** 6F unseen scenes (deferred by owner), 4E comfort/HUD mouse checks, Windows build/load, Steam upload (Gate F belongs to owner).
+
+### Gate F verified · 31 December 2026 · Antigravity
+
+- **Steam Workshop item `3855699905`** (`GetPublishedFileDetails`): `result: 1`, `visibility: 0` (Public), `title: Local Weather`, `time_updated: 1798700818` (`2026-12-31T16:06:58+09:00`), `hcontent_file: 3213009992505104630`, `file_size: 3834960`, `preview_url: https://images.steamusercontent.com/ugc/11058746524347551467/3E59A6B3448ACA0A632D45275350DB61BE5F808C/`.
+- **Description & media.** Live Steam English description is `7,883` chars / `7,905` bytes (matching `docs/workshop/description.en.txt` with CRLF) with `8` `images.steamusercontent.com` embeds. All 10 Steam Artwork URLs verified against local SHA-1 hashes.
+- **Local wrap-up.** `Mod/About/PublishedFileId.txt` confirmed (`3855699905`). Local subscribed Workshop copy synced `1.2.0`. Unlinked `RimWorld.app/Mods/LocalWeather` (restoring the pre-6G empty `Mods/` folder). Created local annotated tag `v1.2.0` at release revision `3a13048`. Local `main` and `v1.2.0` remain unpushed awaiting owner approval.

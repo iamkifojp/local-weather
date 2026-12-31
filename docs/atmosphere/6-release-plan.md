@@ -49,7 +49,7 @@ Reviewed 5E, `44a1aca..c985fc8`, including the 5D fixes in `923a47d`, against th
 | 6E | Claude Code | Workshop text and art | The owner approves raw clips, then finished media |
 | 6B-3 | Claude Code | Japanese and Chinese, once the English text is final | No missing text, and the layout fits in all three languages |
 | 6F | Antigravity | Final visual review | **Deferred by the owner, 31 December 2026.** [Brief](6f-visual-review.md) kept for later |
-| [6G](6g-staging.md) | Antigravity (was Codex) | Package and handoff | **Staged (`3a13048`), awaiting Gate F.** Clean load passed (`<localWeatherModel>12</localWeatherModel>`, 0 errors) |
+| [6G](6g-staging.md) | Antigravity (was Codex) | Package and handoff | **Complete, 31 December 2026.** `v1.2.0` (`3a13048`) published & verified on Steam (`3855699905`, manifest `3213009992505104630`) |
 
 Turns are defaults and can swap on quota limits. The owner approved W1–W4 and their [defaults](w1-winter-cyclones.md#approved-plan) on 31 December 2026.
 

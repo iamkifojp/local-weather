@@ -3435,6 +3435,12 @@ For the final version. The trial build stays as it is for T3.
 - Clean windowed all-DLC load of a copy passed (`tapir`, 30% coverage, 0 errors/warnings, `[Local Weather] New weather ready for 1 map(s)`, `<localWeatherModel>12</localWeatherModel>` saved). Clean stage untouched (`manifest.sha256` OK) and linked at `RimWorld.app/Mods/LocalWeather`. Upload folder ready at `.local/release-stage/release-3a13048/page/` (`release-c195859/page/` preserved untouched).
 - **Next:** Owner uploads Steam Artwork images and pastes links to update the three drafts, then **Gate F** upload.
 
+### Gate F verified, 1.2.0 published · 31 December 2026 · Antigravity
+
+- Owner uploaded `1.2.0` to Steam Workshop item `3855699905`. Verified via `GetPublishedFileDetails`: Public (`visibility: 0`), `time_updated: 1798700818` (`2026-12-31T16:06:58+09:00`), manifest `3213009992505104630`, `file_size: 3834960`, updated description (`7,883` chars / `7,905` bytes, 8 Steam Artwork embeds) and preview. Local subscribed copy synced `1.2.0`.
+- All 10 SHA-1-verified Steam Artwork URLs inserted into `docs/workshop/description.{en,ja,zh-Hans}.txt` (`63ed0a0`); English trimmed under 8,000 CRLF bytes (`801e5e6`).
+- Confirmed `Mod/About/PublishedFileId.txt` (`3855699905`), unlinked `RimWorld.app/Mods/LocalWeather` (restoring the pre-6G empty `Mods/` folder), and created annotated tag `v1.2.0` at release revision `3a13048`. Local `main` and `v1.2.0` remain unpushed awaiting owner approval.
+
 ### 1.2.0 released · 31 December 2026 · Claude Code
 
 - **Gate F passed.** The owner uploaded 1.2.0. The Steam item is public, updated 16:06 JST, with no image placeholders left in the English page. The staged files still match their manifest. The Steam download was not compared.

@@ -1,8 +1,10 @@
 # Changelog
 
-## 1.2.0 — 31 December 2026
+## 1.2.0 — [published on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905) on 31 December 2026
 
-The whole planet now has moving weather: highs, lows, fronts and typhoons cross it, and each colony gets what passes over it.
+Local Weather 1.2.0 is published on Steam Workshop. The whole planet now has moving weather: highs, lows, fronts and typhoons cross it, and each colony gets what passes over it.
+
+- **Verified on Steam:** item `3855699905` is Public (`visibility: 0`), `time_updated: 1798700818` (`2026-12-31T16:06:58+09:00`), manifest `3213009992505104630`, `file_size: 3834960`, updated English description (`7,883` chars / `7,905` bytes with 8 Steam Artwork embeds) and preview image. Local subscribed copy synced `1.2.0`. `Mod/About/PublishedFileId.txt` confirmed (`3855699905`), `RimWorld.app/Mods/LocalWeather` unlinked back to clean state, and annotated tag `v1.2.0` points to release revision `3a13048`.
 
 - Wind is calculated from your planet's own land, sea and mountains.
 - Turbine output follows the local wind speed, and falls when a turbine faces across the wind. Both can be changed in the settings.
