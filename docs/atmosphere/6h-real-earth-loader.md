@@ -165,3 +165,14 @@ Start by reading `git status`, the last entries of the [plan](../../IMPLEMENTATI
 - [Restored climate scenario](../../Mod/Pickle/Features/real-earth-climate.feature) (`pickle-qv_bbmwe`). Override the offline fixture path with `LW_REAL_BIN`. With 1.2 off, 21.48–34.68 °C and the expected 1.1 regional wind fallback warning. All 408,457 ocean tiles matched the table, zero raw temperature drift flags, maximum non-ocean seasonal difference 0.000118 °C. With 1.2 on, 69.70 typhoons/year and rainfall stayed at 1,820 mm.
 - [11-dev control](../../Mod/Pickle/Features/real-earth-control.feature) (`pickle-x1zf3hn6`). Fingerprint `5dc8fb4dd88e9fb5` and all 18 values matched exactly. The fixture uses the binary16 climate fields decoded from `legacy.rws` and whole-mm rainfall as read by main.
 - No runtime changes or full suite. H4 and the merge decision remain with the owner and reviewer. Keep the landing timing caveat in that review.
+
+### H4 review · 31 December 2026 · Claude Code
+
+**Passed. Ready to join 1.2 if the owner agrees.** No fault found and no runtime change made.
+
+- **Code.** Dampness, distance inland and monsoon strength match Planetsmith's own passes. Nothing is written to its cache or to tiles, and ordinary planets go through unchanged. Real Earth reports itself active only after its terrain is in place, so the loader cannot read a half-filled planet. No Real Earth land tile lies at or below sea level, where the dampness rule would call it wet.
+- **Rerun here.** Release builds clean, `earth-sea` passed, and `check_6h` again gave 26.659 °C and 69.90 typhoons a year. Strong hits, typical wind and typhoon passes at Numazu, Naha and Miami are close to the ERA5 Earth. Darwin stays windier, a known miss.
+- **Pictures.** Earlier runs photographed only the colony. [real-earth-look.feature](../../Mod/Pickle/Features/real-earth-look.feature), windowed, `pickle-74b8cxdi`, 1/1 passed: planet clouds, typhoons and the Weather tab show on the landing screen. Pictures in `.local/realearth-h3/look/`.
+- **Landing time.** Work peaks at about 22 ms in a single frame while the planet is first read. That is one or two dropped frames, once. Accepted.
+- **Not checked:** play beyond two days, a 1.1 save of a Real Earth colony switched to 1.2, and a later Real Earth version.
+- **On merging:** resolve `IMPLEMENTATION_PLAN.md` by keeping both handoffs, add Real Earth to `docs/COMPATIBILITY.md`, and remake the page's wind map from the shipped sea table.
