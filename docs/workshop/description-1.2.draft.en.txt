@@ -10,7 +10,7 @@ That's why [url=https://steamcommunity.com/sharedfiles/filedetails/?id=377363461
 
 [h2]Before you land[/h2]
 
-Select a tile on the world map and open [b]Weather[/b]. If a storm is on its way, it tells you first: "A strong typhoon will arrive about 2 days after landing." You can move along the coast, or land anyway.
+Select a tile on the world map and open [b]Weather[/b]. If a storm is on its way, it tells you first, such as a strong typhoon due about two days after landing. You can move along the coast, or land anyway.
 
 [img]{{NEW GIF: choosing a site}}[/img]
 

@@ -15,11 +15,11 @@
 | **Corrected** | "Several" tornadoes in a typhoon is now one or two. Darker storm sections of the bars are gone from the 1.2 chart |
 | **Cut** | Coastal fog, Odyssey blizzards and torrential rain, the four presets, regional storms, the monsoon share of rainfall, the Earth-like planet link |
 
-The cuts follow the code. [StormLooks](../../src/Climate/StormLooks.cs) never chooses fog, the game's blizzard or torrential rain. A 1.2 blizzard is hard snow with strong wind and works without Odyssey. The [settings window](../../src/UI/WeatherSettingsWindow.cs) shows presets only for 1.1.
+The cuts follow the code. [StormLooks](../../src/Climate/StormLooks.cs) never chooses fog, the game's blizzard or torrential rain. [ResolveStage](../../src/Climate/WeatherTransitions.cs) gives plain rain, gentle snow or hard snow, and dry hours are clear. A 1.2 blizzard is hard snow with strong wind and works without Odyssey. The [settings window](../../src/UI/WeatherSettingsWindow.cs) shows presets only for 1.1.
 
 ## The version note
 
-The draft assumes new games start with 1.2. The mod still starts them with 1.1 and calls 1.2 "in testing". The owner decides at release. If that stays, use this note instead:
+The draft assumes new games start with 1.2. The mod still starts them with 1.1 and calls 1.2 "in testing". The owner decides at release. **The page is only true if 1.2 becomes the default.** Otherwise a new subscriber gets 1.1, with fog, presets and regional storms that the page no longer describes. In that case use this note and add back a short 1.1 section, trimming elsewhere, because the page is already close to Steam's 8,000 characters:
 
 > [b]New in 1.2, still in testing:[/b] weather that moves across the whole planet. This page describes it. New games start with 1.1 weather, so before you begin, open Mod options, then Local Weather, and choose 1.2.
 
@@ -59,11 +59,11 @@ The last beat of A is the joke: the search ends at the dullest place on the plan
 4. One raw clip for each shot. **Owner approves.**
 5. GIFs, then Chinese and Japanese versions for any with words, in 6B-3.
 
-**Not planned.** `Preview.png` stays unless the owner wants its Weather tab clip renewed with shot A. The 1.1 video stays as it is.
+**Not planned.** `Preview.png` stays unless the owner wants its Weather tab clip renewed with shot A. The 1.1 video is not part of this list. The showcase notes last record its final edit and music as undecided, and it includes fog at Greyhaven.
 
 ## About.xml, after the page is approved
 
-Shorten the in-game description to match the page. Remove the fog, preset and blizzard filter lines, and add winter storms, wind damage, the typhoon settings, unusual planets and Real Earth. 6G changes the version number.
+Shorten the in-game description to match the page. Remove the fog, preset and blizzard filter lines, also from [README](../../README.md), and add winter storms, wind damage, the typhoon settings, unusual planets and Real Earth. 6G changes the version number.
 
 ## In-game English to fix before translation
 
