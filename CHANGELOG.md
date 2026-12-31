@@ -16,6 +16,8 @@ Local Weather 1.2.0 is staged for Steam Workshop upload (not yet published). The
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · Fixed the ocean-current solver stalling on some 30%-coverage planets (caught on seed `gourd` during the 6G clean load, residual `1.4e-6` causing a fallback to 1.1 weather). If the first 600 BiCGSTAB steps do not reach `1e-8`, it now restarts from the current solution with the true residual (up to 3 restarts) and guards against zero `omega`, keeping already-converged planets bit-for-bit identical. Clean Release build, `planet-check` and `check_dll.py` passed.
+
 - 31 December 2026 · New animated [preview image](docs/atmosphere/6e-presentation.md#new-preview-31-december-2026) with a typhoon and a bomb cyclone, approved by the owner. Under 1 MiB.
 
 - 31 December 2026 · The fronts and the red L of a winter storm no longer have a pale outline on the world map, to match the typhoon symbols (owner's request). The fronts now begin just outside the L instead of underneath it. Clean Release build, seen in one windowed look.

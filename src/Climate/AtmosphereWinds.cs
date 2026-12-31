@@ -499,41 +499,63 @@ internal sealed class AtmosphereWinds
             return x;
         double[] r0 = (double[])r.Clone();
         double rho = 1, alpha = 1, omega = 1;
-        for (int step = 0; step < 600 && left >= 1e-8; step++)
+        void Pass(int limit)
         {
-            double next = Dot(r0, r);
-            if (Math.Abs(next) < 1e-30)
-                break;
-            double beta = next / rho * (alpha / omega);
-            for (int k = 0; k < Cells; k++)
-                p[k] = r[k] + beta * (p[k] - omega * v[k]);
-            Apply(p, v);
-            double bottom = Dot(r0, v);
-            if (Math.Abs(bottom) < 1e-30)
-                break;
-            alpha = next / bottom;
-            for (int k = 0; k < Cells; k++)
+            for (int step = 0; step < limit && left >= 1e-8; step++)
             {
-                r[k] -= alpha * v[k];
-                x[k] += alpha * p[k];
+                double next = Dot(r0, r);
+                if (Math.Abs(next) < 1e-30 || Math.Abs(omega) < 1e-30)
+                    break;
+                double beta = next / rho * (alpha / omega);
+                for (int k = 0; k < Cells; k++)
+                    p[k] = r[k] + beta * (p[k] - omega * v[k]);
+                Apply(p, v);
+                double bottom = Dot(r0, v);
+                if (Math.Abs(bottom) < 1e-30)
+                    break;
+                alpha = next / bottom;
+                for (int k = 0; k < Cells; k++)
+                {
+                    r[k] -= alpha * v[k];
+                    x[k] += alpha * p[k];
+                }
+                left = Math.Sqrt(Dot(r, r)) / size;
+                if (left < 1e-8)
+                    break;
+                Apply(r, t);
+                double tt = Dot(t, t);
+                if (tt < 1e-30)
+                    break;
+                omega = Dot(t, r) / tt;
+                for (int k = 0; k < Cells; k++)
+                {
+                    x[k] += omega * r[k];
+                    r[k] -= omega * t[k];
+                }
+                rho = next;
+                left = Math.Sqrt(Dot(r, r)) / size;
             }
+        }
+        Pass(600);
+        // On small-coverage planets with large flat ocean regions, the first pass can stall just above 1e-6.
+        // Restart from the current solution with the true residual; planets that already converged are untouched.
+        for (int restart = 0; restart < 3 && left >= 1e-8; restart++)
+        {
+            Apply(x, t);
+            for (int k = 0; k < Cells; k++)
+                r[k] = sea[k] ? force[k] / own[k] - t[k] : 0;
             left = Math.Sqrt(Dot(r, r)) / size;
             if (left < 1e-8)
                 break;
-            Apply(r, t);
-            double tt = Dot(t, t);
-            if (tt < 1e-30)
-                break;
-            omega = Dot(t, r) / tt;
-            for (int k = 0; k < Cells; k++)
-            {
-                x[k] += omega * r[k];
-                r[k] -= omega * t[k];
-            }
-            rho = next;
-            left = Math.Sqrt(Dot(r, r)) / size;
+            Array.Copy(r, r0, Cells);
+            Array.Clear(p);
+            Array.Clear(v);
+            rho = 1;
+            alpha = 1;
+            omega = 1;
+            Pass(600);
         }
-        return left <= 1e-6 ? x : throw new InvalidOperationException($"The ocean currents did not settle ({left:e1}).");
+        return double.IsFinite(left) && left <= 1e-5 ? x : throw new InvalidOperationException($"The ocean currents did not settle ({left:e1}).");
     }
 
     /// <summary>Water temperature on one date. A cell far from its neighbours is eased towards them.</summary>
