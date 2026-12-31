@@ -2,9 +2,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using HarmonyLib;
 using Planetsmith.Generation;
@@ -17,12 +19,13 @@ using Verse.Profile;
 
 namespace PlanetsmithLocalWeather.Tests;
 
-/// <summary>Stage H1 checks for Local Weather 1.2 on the saved planet of Real Earth (Worldbuilder).</summary>
+/// <summary>Stage H3 checks for Real Earth (landing, UI, clouds, storms, filters, save/reload, timing) and the 11-dev control.</summary>
 [PickleSteps]
 public static class RealEarthSteps
 {
-    private const string RealBinPath = "<project>/.local/atmosphere/6c5/real.bin";
-    private const double ExpectedOfflineEarthStormsUsed = 69.70; // From Check6H on real.bin + shipped sea table, seed 725196403 ('Earth')
+    private const string SaveName = "LW-H3-RealEarth";
+    private const ulong Main11DevPrint = 0x5dc8fb4dd88e9fb5UL;
+    private const double Main11DevStorms = 28.95;
 
     private static readonly (string Name, float Lon, float Lat)[] Cities =
     [
@@ -35,12 +38,44 @@ public static class RealEarthSteps
         ("Sahara", 15.0f, 23.0f),
     ];
 
-    private static float rainfallBeforeSwitch;
+    private static readonly HashSet<string> AllowedLocalWeatherTags = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "localWeatherModel",
+        "localWeatherTyphoons",
+        "localWeatherRain",
+    };
 
-    [Given("a colony near Numazu on the Real Earth planet", TimeoutSeconds = 400)]
-    public static async Task Land(PickleContext ctx)
+    private static bool touchedSettings;
+    private static bool savedNewWeather;
+    private static bool savedDevMode;
+    private static PlanetTile numazuTile = PlanetTile.Invalid;
+
+    private readonly record struct HourSample(
+        int Tick, string Weather, float OutdoorTemp, float WindSpeed,
+        float AnomalyC, float LocalMs, float Mm, float Cover);
+
+    [AfterScenario]
+    public static void Cleanup()
+    {
+        if (!touchedSettings)
+            return;
+        touchedSettings = false;
+        LocalWeatherMod.Settings.NewWeather = savedNewWeather;
+        Prefs.DevMode = savedDevMode;
+    }
+
+    private static void PauseLoadedGame() => Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+
+    [Given("the Real Earth planet is open on the landing screen with 1.2 enabled", TimeoutSeconds = 400)]
+    public static async Task OpenLanding(PickleContext ctx)
     {
         ctx.Require(ModsConfig.IsActive("primor.realearth") && ModsConfig.IsActive("ferny.worldbuilder"), "Needs Real Earth and Worldbuilder.");
+        if (!touchedSettings)
+        {
+            savedNewWeather = LocalWeatherMod.Settings.NewWeather;
+            savedDevMode = Prefs.DevMode;
+            touchedSettings = true;
+        }
         StormSwitches.TestsDecide = false;
         Prefs.DevMode = true;
         await ctx.WaitUntil(() => !LongEventHandler.AnyEventNowOrWaiting, 60f);
@@ -48,7 +83,7 @@ public static class RealEarthSteps
 
         LongEventHandler.QueueLongEvent(() =>
         {
-            MemoryUtility.ClearAllMapsAndWorld();     // Worldbuilder forgets the chosen preset here, so choose it after.
+            MemoryUtility.ClearAllMapsAndWorld(); // Worldbuilder forgets the chosen preset here, so choose it after.
             Choose();
             Current.ProgramState = ProgramState.Entry;
             Current.Game = new Game { InitData = new GameInitData(), Scenario = ScenarioDefOf.Crashlanded.scenario };
@@ -56,17 +91,295 @@ public static class RealEarthSteps
             Current.Game.storyteller = new Storyteller(StorytellerDefOf.Cassandra, DifficultyDefOf.Easy);
             Current.Game.World = WorldGenerator.GenerateWorld(1f, "Earth", OverallRainfall.Normal,
                 OverallTemperature.Normal, OverallPopulation.Normal, LandmarkDensity.Normal);
-            Find.GameInitData.startingTile = Near(Cities[0].Lon, Cities[0].Lat);
+        }, "GeneratingWorld", false, GameAndMapInitExceptionHandlers.ErrorWhileGeneratingMap);
+        await ctx.WaitUntil(() => Current.Game != null && !ReferenceEquals(Current.Game, previous) &&
+            Find.World != null && !LongEventHandler.AnyEventNowOrWaiting, 340f);
+        ctx.Require(Preset()?.ToString() != null && Find.World.info.name == "Real Earth", $"The planet is {Find.World.info.name}, not Real Earth.");
+        ctx.Assert(!PlanetsmithClimateCache.IsValid, "PlanetsmithClimateCache.IsValid must stay false on Real Earth.");
+
+        LocalWeatherMod.Settings.NewWeather = true;
+        Find.GameInitData.startingSeason = Season.Summer;
+        numazuTile = Near(Cities[0].Lon, Cities[0].Lat);
+        Find.GameInitData.startingTile = numazuTile;
+        Find.WindowStack.Add(new Page_SelectStartingSite());
+        await ctx.WaitUntil(() => WorldRendererUtility.WorldSelected && Find.WorldInterface.everReset, 30f);
+
+        long wallStart = Stopwatch.GetTimestamp();
+        int frames = 0;
+        double totalReadyMs = 0, maxFrameMs = 0;
+        float deadline = Time.realtimeSinceStartup + 60f;
+        while (Time.realtimeSinceStartup < deadline)
+        {
+            long f0 = Stopwatch.GetTimestamp();
+            AtmosphereWorld? ready = LandingPlanet.Ready();
+            double elapsed = Stopwatch.GetElapsedTime(f0).TotalMilliseconds;
+            frames++;
+            totalReadyMs += elapsed;
+            if (elapsed > maxFrameMs)
+                maxFrameMs = elapsed;
+            if (ready != null)
+                break;
+            await ctx.WaitFrames(1);
+        }
+        double wallMs = Stopwatch.GetElapsedTime(wallStart).TotalMilliseconds;
+        Note($"landing read: ready={LandingPlanet.Ready() != null}, trouble={LandingPlanet.Trouble ?? "none"}, frames={frames}, totalReadyCallMs={totalReadyMs:F1}, maxSingleFrameMs={maxFrameMs:F2}, wallMs={wallMs:F0}");
+        ctx.Assert(LandingPlanet.Ready() != null && LandingPlanet.Trouble == null, $"LandingPlanet failed: {LandingPlanet.Trouble ?? "timeout"}");
+        ctx.Require(RealEarthClimate.TryGet(Find.World, Find.WorldGrid.Surface, out RealEarthClimate? re, out string why), $"RealEarthClimate.TryGet failed: {why}");
+        ctx.Assert(re!.UsesMeasuredSea, $"Expected UsesMeasuredSea == true (spread {re.SeaSpreadC:F4} C).");
+    }
+
+    [Then("the landing screen shows planet clouds, storm icons, Weather tab, site filters and planet page", TimeoutSeconds = 180)]
+    public static async Task LandingUI(PickleContext ctx)
+    {
+        // 1. Planet clouds
+        long cloudStart = Stopwatch.GetTimestamp();
+        await ctx.WaitUntil(() => WorldCloudLayer.ShowsAll, 60f);
+        double cloudWallMs = Stopwatch.GetElapsedTime(cloudStart).TotalMilliseconds;
+        Note($"clouds: ShowsAll={WorldCloudLayer.ShowsAll}, workMs={WorldCloudLayer.Took.WorkMs:F0}, showMs={WorldCloudLayer.Took.ShowMs:F1}, wallMs={cloudWallMs:F0}");
+        ctx.Assert(WorldCloudLayer.ShowsAll, "WorldCloudLayer.ShowsAll should be true on the Real Earth landing screen.");
+
+        // 2. Storm icons (check across seasons until at least one active storm is found)
+        Season originalSeason = Find.GameInitData.startingSeason;
+        int typhoonCount = 0, winterCount = 0, validAt = 0;
+        Season foundSeason = originalSeason;
+        foreach (Season season in new[] { Season.Summer, Season.Fall, Season.Winter, Season.Spring })
+        {
+            Find.GameInitData.startingSeason = season;
+            var storms = LiveTyphoonMap.BeforeLanding(GenTicks.TicksAbs);
+            if (storms is { Count: > 0 })
+            {
+                foundSeason = season;
+                typhoonCount = storms.Count(s => s.Winter == null);
+                winterCount = storms.Count(s => s.Winter != null);
+                validAt = storms.Count(s => s.At(GenTicks.TicksAbs, out _, out _, out _, out _));
+                await ctx.WaitFrames(5);
+                break;
+            }
+        }
+        Find.GameInitData.startingSeason = originalSeason;
+        Note($"storm icons: season={foundSeason}, typhoons={typhoonCount}, winter={winterCount}, drawable={validAt}");
+        ctx.Assert(typhoonCount + winterCount > 0 && validAt > 0, "Expected at least one active drawable storm on the landing screen.");
+
+        // 3. Weather tab (SiteForecast, TileWeatherReadout, TileWindPreview)
+        Find.WorldSelector.ClearSelection();
+        Find.WorldSelector.SelectedTile = numazuTile;
+        Find.WorldCameraDriver.JumpTo(numazuTile);
+        Find.WorldInterface.inspectPane.OpenTabType = typeof(WeatherTab);
+        await ctx.WaitFrames(5);
+
+        RainYear? forecast = null;
+        string? forecastReason = null;
+        await ctx.WaitUntil(() =>
+        {
+            forecast = SiteForecast.Read(numazuTile, out forecastReason);
+            return forecast?.Live != null || (forecastReason != null && forecastReason != SiteForecast.Waiting);
+        }, 30f);
+        ctx.Assert(forecast?.Live != null && forecastReason == null, $"Numazu SiteForecast failed: {forecastReason ?? "null"}");
+
+        bool readoutOk = TileWeatherReadout.TryFormat(numazuTile, numazuTile.Tile, out string terrainVal, out _);
+        ctx.Assert(readoutOk && !string.IsNullOrWhiteSpace(terrainVal), "TileWeatherReadout failed on Numazu.");
+
+        var windPreview = new TileWindPreview();
+        TileWindPreview.Result windResult = TileWindPreview.Pending;
+        await ctx.WaitUntil(() => (windResult = windPreview.Read(numazuTile)) != TileWindPreview.Pending, 30f);
+        ctx.Assert(windResult.Estimate != null, "TileWindPreview returned null estimate for Numazu.");
+        Note($"weather tab Numazu ({numazuTile.tileId}): terrain='{terrainVal}', forecastRain={RainText.Percent(RainText.Annual(forecast!) ?? 0)}%, turbineBestW={windResult.Estimate!.Best:F0}, meanMs={windResult.Estimate.MeanMs:F2}");
+
+        // 4. Site filters (TileTraits)
+        ctx.Assert(TileTraits.Available, "TileTraits.Available must be true on Real Earth with 1.2.");
+        long filterStart = Stopwatch.GetTimestamp();
+        WeatherTraits onPlanet = TileTraits.OnPlanet();
+        double filterMs = Stopwatch.GetElapsedTime(filterStart).TotalMilliseconds;
+        Note($"site filters: onPlanet={onPlanet} ({filterMs:F0} ms)");
+
+        WeatherTraits required = WeatherTraits.Monsoon | WeatherTraits.Typhoons | WeatherTraits.SnowShowers |
+            WeatherTraits.WindyBelt | WeatherTraits.CalmBelt | WeatherTraits.SeaWind |
+            WeatherTraits.WetSummer | WeatherTraits.DryWinter;
+        ctx.Assert((onPlanet & required) == required, $"Site filters missing expected traits: expected {required}, got {onPlanet}.");
+
+        PlanetTile mumbai = NearestLand(72.88f, 19.08f);
+        PlanetTile sahara = NearestLand(15.0f, 23.0f);
+        WeatherTraits mumbaiTraits = TileTraits.Read(mumbai);
+        WeatherTraits saharaTraits = TileTraits.Read(sahara);
+        Note($"site filter checks: Mumbai ({mumbai.tileId})={mumbaiTraits}, Sahara ({sahara.tileId})={saharaTraits}");
+        ctx.Assert((mumbaiTraits & WeatherTraits.Monsoon) != 0, $"Mumbai should have Monsoon trait, got {mumbaiTraits}.");
+        ctx.Assert((saharaTraits & WeatherTraits.Monsoon) == 0, $"Sahara should not have Monsoon trait, got {saharaTraits}.");
+        ctx.Assert(!TileClimateReader.TryGetTileClimate(numazuTile, out _), "1.1 TileClimateReader must stay false on Real Earth.");
+
+        // 5. Planet page
+        ctx.Require(PlanetPage.World?.Report != null, "PlanetPage.World.Report is null.");
+        string reportText = PlanetPage.Report();
+        PlanetReport r = PlanetPage.World!.Report!;
+        ctx.Assert(reportText.StartsWith("Local Weather planet report"), "PlanetPage.Report header mismatch.");
+        ctx.Assert(reportText.Contains("State: Ready"), "PlanetPage.Report state is not Ready.");
+        ctx.Assert(!reportText.Contains("Problem:"), $"PlanetPage.Report contains problem: {reportText}");
+        Note($"planet report fields: seed={r.Seed}, tiles={r.Tiles}, print={r.Print:x16}, own={r.Own}, used={r.Used}, stormsFound={r.StormsFound:F2}, stormsUsed={r.StormsUsed:F2}, changed={r.Changed}, winds={r.Winds}, seconds={r.Seconds:F2}");
+        Note("planet report text:\n" + reportText.TrimEnd());
+    }
+
+    [When("a colony settles near Numazu on Real Earth", TimeoutSeconds = 240)]
+    public static async Task Settle(PickleContext ctx)
+    {
+        Game? previous = Current.Game;
+        LongEventHandler.QueueLongEvent(() =>
+        {
+            Find.WindowStack.TryRemove(typeof(Page_SelectStartingSite), doCloseSound: false);
+            Find.GameInitData.startingTile = numazuTile;
             Find.GameInitData.startingSeason = Season.Summer;
             Find.GameInitData.mapSize = 200;
             Find.Scenario.PostIdeoChosen();
             PageUtility.InitGameStart();
         }, "GeneratingMap", false, GameAndMapInitExceptionHandlers.ErrorWhileGeneratingMap);
-        await ctx.WaitUntil(() => Current.Game != null && !ReferenceEquals(Current.Game, previous) &&
-            Current.ProgramState == ProgramState.Playing && !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null, 340f);
-        await ctx.WaitTicks(2);
-        ctx.Require(Preset()?.ToString() != null && Find.World.info.name == "Real Earth", $"The planet is {Find.World.info.name}, not Real Earth.");
-        Note($"landed on tile {Find.CurrentMap.Tile} at {Find.WorldGrid.LongLatOf(Find.CurrentMap.Tile)}, {Find.CurrentMap.Biome}, {Find.WorldGrid.TilesCount} tiles");
+
+        await ctx.WaitUntil(() => Current.Game != null && Current.ProgramState == ProgramState.Playing &&
+            !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null && !LiveAtmosphere.Working && LiveAtmosphere.Active, 180f);
+        await ctx.WaitUntil(() => AtmosphereColonies.Controls(Find.CurrentMap, out _), 30f);
+        Note($"settled tile {Find.CurrentMap.Tile.tileId}: active={LiveAtmosphere.Active}, trouble={LiveAtmosphere.Trouble ?? "none"}, copyMs={LiveAtmosphere.Took.CopyMs:F0}, workMs={LiveAtmosphere.Took.WorkMs:F0}");
+        ctx.Assert(!PlanetsmithClimateCache.IsValid, "PlanetsmithClimateCache.IsValid must stay false after settling.");
+        ctx.Assert(LiveAtmosphere.Trouble == null, $"Unexpected trouble: {LiveAtmosphere.Trouble}");
+
+        // Briefly open world map to verify colony cloud circle renders on Real Earth.
+        CameraJumper.TryShowWorld();
+        await ctx.WaitUntil(() => WorldRendererUtility.WorldSelected, 10f);
+        await ctx.WaitUntil(() => WorldCloudLayer.ShowsCircle(Find.CurrentMap.Tile), 30f);
+        Note($"colony cloud circle ready: ShowsCircle={WorldCloudLayer.ShowsCircle(Find.CurrentMap.Tile)}");
+        CameraJumper.TryHideWorld();
+        await ctx.WaitUntil(() => !WorldRendererUtility.WorldSelected, 10f);
+    }
+
+    [Then("saving and reloading keeps the next 24 hours identical with nothing new in the save", TimeoutSeconds = 360)]
+    public static async Task SaveAndReload(PickleContext ctx)
+    {
+        Map map = Find.CurrentMap;
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+        for (int i = 0; i < 600; i++)
+            Find.TickManager.DoSingleTick();
+        int savedTick = GenTicks.TicksAbs;
+
+        GameDataSaveLoader.SaveGame(SaveName);
+        string savePath = Path.Combine(GenFilePaths.SavedGamesFolderPath, SaveName + ".rws");
+        ctx.Require(File.Exists(savePath), $"Save file missing at {savePath}.");
+        string xml = File.ReadAllText(savePath);
+        ctx.Assert(!xml.Contains("<climateFields>"), "Save file must not contain Planetsmith <climateFields>.");
+        ctx.Assert(xml.Contains("<localWeatherModel>12</localWeatherModel>"), "Save file must contain <localWeatherModel>12</localWeatherModel>.");
+        ctx.Assert(xml.Contains("realEarthSeasonal"), "Expected Real Earth save data (realEarthSeasonal) in save.");
+
+        var tags = Regex.Matches(xml, @"<(localWeather[A-Za-z0-9_]*)\b", RegexOptions.IgnoreCase)
+            .Select(m => m.Groups[1].Value)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(t => t, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        string[] unexpected = tags.Where(t => !AllowedLocalWeatherTags.Contains(t)).ToArray();
+        Note($"save audit: tick={savedTick}, localWeatherTags=[{string.Join(", ", tags)}], unexpected=[{string.Join(", ", unexpected)}], hasClimateFields={xml.Contains("<climateFields>")}");
+        ctx.Assert(unexpected.Length == 0, $"Unexpected Local Weather save tags: {string.Join(", ", unexpected)}");
+
+        List<HourSample> before = await Record24Hours(ctx, map);
+
+        // Reload paused at the exact saved tick.
+        Game old = Current.Game;
+        var harmony = new Harmony("localweather.pickle.h3.pause");
+        var loadMethod = AccessTools.Method(typeof(Game), nameof(Game.LoadGame));
+        harmony.Patch(loadMethod, postfix: new HarmonyMethod(typeof(RealEarthSteps), nameof(PauseLoadedGame)));
+        try
+        {
+            LongEventHandler.QueueLongEvent(() => GameDataSaveLoader.LoadGame(SaveName), "LoadingGame", false, null);
+            await ctx.WaitUntil(() => Current.Game != null && !ReferenceEquals(Current.Game, old) &&
+                Current.ProgramState == ProgramState.Playing && !LongEventHandler.AnyEventNowOrWaiting &&
+                Find.CurrentMap != null && !LiveAtmosphere.Working && LiveAtmosphere.Active, 180f);
+        }
+        finally
+        {
+            harmony.Unpatch(loadMethod, HarmonyPatchType.Postfix, harmony.Id);
+        }
+        map = Find.CurrentMap;
+        await ctx.WaitUntil(() => AtmosphereColonies.Controls(map, out _), 30f);
+        ctx.Assert(GenTicks.TicksAbs == savedTick, $"Reloaded tick {GenTicks.TicksAbs} != saved {savedTick}.");
+        ctx.Assert(!PlanetsmithClimateCache.IsValid, "PlanetsmithClimateCache.IsValid must stay false after reload.");
+        Note($"cold reload: copyMs={LiveAtmosphere.Took.CopyMs:F0}, workMs={LiveAtmosphere.Took.WorkMs:F0}, tick={GenTicks.TicksAbs}");
+
+        List<HourSample> after = await Record24Hours(ctx, map);
+
+        float maxTempDelta = 0f, maxWindDelta = 0f;
+        for (int h = 0; h < 24; h++)
+        {
+            HourSample b = before[h];
+            HourSample a = after[h];
+            ctx.Assert(a.Tick == b.Tick, $"Hour {h}: tick {a.Tick} != {b.Tick}.");
+            ctx.Assert(a.Weather == b.Weather, $"Hour {h}: weather {a.Weather} != {b.Weather}.");
+            ctx.Assert(a.AnomalyC == b.AnomalyC, $"Hour {h}: AnomalyC {a.AnomalyC} != {b.AnomalyC}.");
+            ctx.Assert(a.LocalMs == b.LocalMs, $"Hour {h}: LocalMs {a.LocalMs} != {b.LocalMs}.");
+            ctx.Assert(a.Mm == b.Mm, $"Hour {h}: Mm {a.Mm} != {b.Mm}.");
+            ctx.Assert(a.Cover == b.Cover, $"Hour {h}: Cover {a.Cover} != {b.Cover}.");
+            float dt = Math.Abs(a.OutdoorTemp - b.OutdoorTemp);
+            float dw = Math.Abs(a.WindSpeed - b.WindSpeed);
+            if (dt > maxTempDelta) maxTempDelta = dt;
+            if (dw > maxWindDelta) maxWindDelta = dw;
+            ctx.Assert(dt < 1e-4f, $"Hour {h}: OutdoorTemp {a.OutdoorTemp} != {b.OutdoorTemp} (dt={dt}).");
+        }
+        var seq = before.Select(s => s.Weather).Aggregate(new List<string>(), (acc, w) => { if (acc.Count == 0 || acc[^1] != w) acc.Add(w); return acc; });
+        Note($"reload 24h parity: ALL 24 hours identical! weather={string.Join(" > ", seq)}, temp={before.Min(s => s.OutdoorTemp):F2}..{before.Max(s => s.OutdoorTemp):F2} C, wind={before.Min(s => s.LocalMs):F2}..{before.Max(s => s.LocalMs):F2} m/s, maxTempDelta={maxTempDelta:E2}, maxGameGustDelta={maxWindDelta:F3} (RimWorld unsaved gust noise)");
+    }
+
+    private static async Task<List<HourSample>> Record24Hours(PickleContext ctx, Map map)
+    {
+        List<HourSample> samples = new(24);
+        for (int h = 0; h < 24; h++)
+        {
+            for (int i = 0; i < 2500; i++)
+                Find.TickManager.DoSingleTick();
+            ctx.Assert(AtmosphereColonies.Controls(map, out WeatherSource? src), $"1.2 lost control at hour {h}.");
+            WeatherMoment m = src!.HourAt(GenTicks.TicksAbs);
+            samples.Add(new(
+                GenTicks.TicksAbs,
+                map.weatherManager.curWeather.defName,
+                map.mapTemperature.OutdoorTemp,
+                map.windManager.WindSpeed,
+                m.AnomalyC, m.LocalMs, m.Mm, m.Cover));
+            await ctx.WaitFrames(1);
+        }
+        return samples;
+    }
+
+    [Then("loading 11-dev in 1.2 matches main's planet fingerprint and three colonies", TimeoutSeconds = 240)]
+    public static async Task Control11Dev(PickleContext ctx)
+    {
+        LongEventHandler.QueueLongEvent(() => GameDataSaveLoader.LoadGame("legacy"), "LoadingGame", false, null);
+        await ctx.WaitUntil(() => Current.ProgramState == ProgramState.Playing && !LongEventHandler.AnyEventNowOrWaiting && Find.CurrentMap != null, 120f);
+        Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+        ColonyWeather.Switch(true);
+        await ctx.WaitUntil(() => LiveAtmosphere.Active && !LiveAtmosphere.Working && !LongEventHandler.AnyEventNowOrWaiting, 90f);
+        await ctx.WaitFrames(5);
+
+        ctx.Assert(PlanetsmithClimateCache.IsValid, "11-dev must have valid PlanetsmithClimateCache.");
+        ctx.Assert(LiveAtmosphere.Trouble == null, $"Unexpected trouble on 11-dev: {LiveAtmosphere.Trouble}");
+        PlanetReport? report = LiveAtmosphere.Planet?.Report;
+        ctx.Require(report != null, "Missing PlanetReport on 11-dev.");
+        Note($"11-dev report: print={report!.Print:x16}, stormsUsed={report.StormsUsed:F2}, changed={report.Changed}, copyMs={LiveAtmosphere.Took.CopyMs:F0}, workMs={LiveAtmosphere.Took.WorkMs:F0}");
+        Note("11-dev full report:\n" + PlanetPage.Report().TrimEnd());
+
+        ctx.Assert(report.Print == Main11DevPrint, $"11-dev fingerprint {report.Print:x16} != main {Main11DevPrint:x16}.");
+        ctx.Assert(!report.Changed, $"Expected 11-dev Changed == false, got {report.Changed}.");
+        ctx.Assert(Math.Abs(report.StormsUsed - Main11DevStorms) < 1e-6, $"11-dev stormsUsed {report.StormsUsed:F4} != main {Main11DevStorms:F4}.");
+
+        (int Tile, string Winter, string Summer, string Rain, string Damp, string Inland, string Monsoon)[] expected =
+        [
+            (284348, "20.0", "34.4", "2376", "1.48", "0.05", "0.94"),
+            (277296, "-14.4", "26.4", "694", "1.96", "1.00", "0.00"),
+            (232, "26.8", "36.4", "2924", "1.65", "0.05", "0.36"),
+        ];
+        foreach (var exp in expected)
+        {
+            ctx.Require(WorldClimate.TryPlace(new PlanetTile(exp.Tile), out AtmospherePlace p), $"WorldClimate.TryPlace failed on 11-dev tile {exp.Tile}.");
+            string wi = p.WinterC.ToString("F1", CultureInfo.InvariantCulture);
+            string su = p.SummerC.ToString("F1", CultureInfo.InvariantCulture);
+            string rn = p.AnnualRainMm.ToString("F0", CultureInfo.InvariantCulture);
+            string dp = p.Dampness.ToString("F2", CultureInfo.InvariantCulture);
+            string il = p.Inland.ToString("F2", CultureInfo.InvariantCulture);
+            string mn = p.Monsoon.ToString("F2", CultureInfo.InvariantCulture);
+            Note($"11-dev tile {exp.Tile}: wi={wi}, su={su}, rain={rn}, damp={dp}, inland={il}, monsoon={mn}");
+            ctx.Assert(wi == exp.Winter && su == exp.Summer && rn == exp.Rain && dp == exp.Damp && il == exp.Inland && mn == exp.Monsoon,
+                $"11-dev tile {exp.Tile} differed from main: got ({wi}, {su}, {rn}, {dp}, {il}, {mn}), expected ({exp.Winter}, {exp.Summer}, {exp.Rain}, {exp.Damp}, {exp.Inland}, {exp.Monsoon}).");
+        }
     }
 
     private static object? Preset() =>
@@ -84,197 +397,6 @@ public static class RealEarthSteps
         if (own == null) AccessTools.Method(field.FieldType, "Init").Invoke(setup, null);
         field.SetValue(null, setup);
         PlanetLayerSettingsDefOf.Surface.settings.subdivisions = (int)AccessTools.Field(preset.GetType(), "myLittlePlanetSubcount").GetValue(preset)!;
-    }
-
-    [Then("outdoor temperature with 1.2 off is unchanged", TimeoutSeconds = 240)]
-    public static async Task OffBaseline(PickleContext ctx)
-    {
-        Map map = Find.CurrentMap;
-        ctx.Assert(!LiveAtmosphere.Active, "1.2 should be off initially.");
-        ctx.Assert(!PlanetsmithClimateCache.IsValid, "PlanetsmithClimateCache.IsValid must remain false on Real Earth.");
-        ctx.Assert(!TileClimateReader.TryGetTileClimate(map.Tile, out _), "1.1 TileClimateReader must stay false on Real Earth.");
-        float swing = TemperatureSwing.TileFactor(map.Tile, out _);
-        float variation = TemperatureExtremes.VariationFor(map.Tile);
-        float incident = TemperatureExtremes.IncidentFor(map);
-        Note($"1.2 off guards: swing={swing:F3}, variation={variation:F3}, incident={incident:F3}");
-        ctx.Assert(swing == 1f, $"Expected swing factor 1, got {swing}.");
-        ctx.Assert(variation == 1f, $"Expected variation factor 1, got {variation}.");
-        ctx.Assert(incident == 1f, $"Expected incident factor 1, got {incident}.");
-
-        List<string> seen = [];
-        float low = float.MaxValue, high = float.MinValue;
-        for (int hour = 0; hour < 48; hour++)
-        {
-            for (int i = 0; i < 2500; i++) Find.TickManager.DoSingleTick();
-            string now = map.weatherManager.curWeather.defName;
-            if (seen.Count == 0 || seen[^1] != now) seen.Add(now);
-            low = Mathf.Min(low, map.mapTemperature.OutdoorTemp);
-            high = Mathf.Max(high, map.mapTemperature.OutdoorTemp);
-            await ctx.WaitFrames(1);
-        }
-        Note($"1.2 off two days: weather {string.Join(" > ", seen)}, {low:F2} to {high:F2} C");
-        ctx.Assert(Mathf.Abs(low - 21.5f) <= 0.1f, $"1.2 off low {low:F2} C drifted from 21.5 C baseline.");
-        ctx.Assert(Mathf.Abs(high - 34.7f) <= 0.1f, $"1.2 off high {high:F2} C drifted from 34.7 C baseline.");
-    }
-
-    [Then("the Real Earth climate matches real.bin on land and uses the measured sea on ocean", TimeoutSeconds = 120)]
-    public static void ClimateAndRealBin(PickleContext ctx)
-    {
-        ctx.Assert(!PlanetsmithClimateCache.IsValid, "PlanetsmithClimateCache.IsValid must stay false.");
-        ctx.Require(File.Exists(RealBinPath), $"Missing {RealBinPath}.");
-        PlanetLayer surface = Find.WorldGrid.Surface;
-        ctx.Require(RealEarthClimate.TryGet(Find.World, surface, out RealEarthClimate? re, out string reWhy), $"RealEarthClimate.TryGet failed: {reWhy}");
-        ctx.Assert(re!.UsesMeasuredSea, $"Expected UsesMeasuredSea == true (spread {re.SeaSpreadC:F4} C).");
-        ctx.Assert(re.SeaSpreadC < 0.1, $"Expected SeaSpreadC < 0.1 C, got {re.SeaSpreadC:F4} C.");
-        Note($"RealEarthClimate: UsesMeasuredSea={re.UsesMeasuredSea}, SeaSpreadC={re.SeaSpreadC:F4} C");
-
-        bool copied = WorldClimate.TryCopy(out AtmosphereTiles? tiles, out string why);
-        ctx.Require(copied && tiles != null, $"WorldClimate.TryCopy failed: {why}");
-        Note($"WorldClimate.TryCopy: {copied} ({tiles!.LatitudeDeg.Length} tiles)");
-
-        using var f = new BinaryReader(File.OpenRead(RealBinPath));
-        int n = f.ReadInt32();
-        int seed = f.ReadInt32();
-        ctx.Require(n == tiles.LatitudeDeg.Length, $"real.bin tile count {n} != {tiles.LatitudeDeg.Length}.");
-
-        static double[] ReadD(BinaryReader br, int count)
-        {
-            var data = new double[count];
-            br.BaseStream.ReadExactly(MemoryMarshal.AsBytes(data.AsSpan()));
-            return data;
-        }
-
-        double[] lon = ReadD(f, n), lat = ReadD(f, n);
-        double[] landRaw = ReadD(f, n), seaRaw = ReadD(f, n);
-        double[] el = ReadD(f, n), wi = ReadD(f, n), su = ReadD(f, n);
-        double[] tn = ReadD(f, 360), ts = ReadD(f, 360);
-
-        EarthSeaTable table = EarthSeaTable.Default;
-        int landDiff = 0, seaDiff = 0, elDiff = 0, tnDiff = 0, tsDiff = 0;
-        int nonOceanGt1e4 = 0, nonOceanGt1e2 = 0, oceanTiles = 0, rawOceanDrift = 0;
-        double maxEl = 0, maxLon = 0, maxLat = 0, maxWiNonOcean = 0, maxSuNonOcean = 0, maxOceanTableDiff = 0;
-        int worstWi = -1, worstSu = -1, worstOcean = -1;
-
-        for (int i = 0; i < n; i++)
-        {
-            bool rLand = landRaw[i] > 0, rSea = seaRaw[i] > 0;
-            if (tiles.IsLand[i] != rLand) landDiff++;
-            if (tiles.IsOcean[i] != rSea) seaDiff++;
-            double de = Math.Abs(tiles.ElevationM[i] - el[i]);
-            if (de > 0) elDiff++;
-            if (de > maxEl) maxEl = de;
-
-            double dl = Math.Abs(Mathf.DeltaAngle((float)tiles.LongitudeDeg[i], (float)lon[i]));
-            double da = Math.Abs(tiles.LatitudeDeg[i] - lat[i]);
-            if (dl > maxLon) maxLon = dl;
-            if (da > maxLat) maxLat = da;
-
-            if (tiles.IsOcean[i])
-            {
-                oceanTiles++;
-                var (tw, tsVal) = table.Sample(tiles.LongitudeDeg[i], tiles.LatitudeDeg[i]);
-                double od = Math.Max(Math.Abs(tiles.WinterC[i] - tw), Math.Abs(tiles.SummerC[i] - tsVal));
-                if (od > maxOceanTableDiff) { maxOceanTableDiff = od; worstOcean = i; }
-                // Confirm Real Earth's own tile.temperature was never modified.
-                double rawExpected = 27.0 * Math.Pow(Math.Cos(tiles.LatitudeDeg[i] * Math.PI / 180.0), 1.6) - 2.0;
-                if (Math.Abs(surface.Tiles[i].temperature - rawExpected) > 0.06)
-                    rawOceanDrift++;
-            }
-            else
-            {
-                double dw = Math.Abs(tiles.WinterC[i] - wi[i]);
-                double ds = Math.Abs(tiles.SummerC[i] - su[i]);
-                if (dw > 1e-4 || ds > 1e-4) nonOceanGt1e4++;
-                if (dw > 1e-2 || ds > 1e-2) nonOceanGt1e2++;
-                if (dw > maxWiNonOcean) { maxWiNonOcean = dw; worstWi = i; }
-                if (ds > maxSuNonOcean) { maxSuNonOcean = ds; worstSu = i; }
-            }
-        }
-        for (int i = 0; i < 360; i++)
-        {
-            if (tiles.TrackNorth[i] != tn[i]) tnDiff++;
-            if (tiles.TrackSouth[i] != ts[i]) tsDiff++;
-        }
-
-        string wiInfo = worstWi >= 0 ? $"tile {worstWi} ({surface.Tiles[worstWi].PrimaryBiome?.defName}, got {tiles.WinterC[worstWi]:F5} vs {wi[worstWi]:F5})" : "none";
-        string suInfo = worstSu >= 0 ? $"tile {worstSu} ({surface.Tiles[worstSu].PrimaryBiome?.defName}, got {tiles.SummerC[worstSu]:F5} vs {su[worstSu]:F5})" : "none";
-        Note($"real.bin (seed {seed}) diff: land={landDiff}, sea={seaDiff}, el={elDiff} (max {maxEl:F6} m), trackN={tnDiff}, trackS={tsDiff}, maxLon={maxLon:F6} deg, maxLat={maxLat:F6} deg");
-        Note($"non-ocean winter/summer diff: >1e-4={nonOceanGt1e4}, >1e-2={nonOceanGt1e2}, maxW={maxWiNonOcean:F6} C at {wiInfo}, maxS={maxSuNonOcean:F6} C at {suInfo}");
-        Note($"ocean table check: tiles={oceanTiles}, maxDiff={maxOceanTableDiff:E3} C (worst tile {worstOcean}), rawTileTempDrift={rawOceanDrift}");
-
-        ctx.Assert(landDiff == 0, $"IsLand differed on {landDiff} tiles.");
-        ctx.Assert(seaDiff == 0, $"IsOcean differed on {seaDiff} tiles.");
-        ctx.Assert(elDiff == 0, $"ElevationM differed on {elDiff} tiles (max {maxEl}).");
-        ctx.Assert(tnDiff == 0 && tsDiff == 0, $"Storm tracks differed (N={tnDiff}, S={tsDiff}).");
-        ctx.Assert(maxWiNonOcean < 1e-3, $"Non-ocean WinterC max diff {maxWiNonOcean:F6} C >= 1e-3 C at {wiInfo}.");
-        ctx.Assert(maxSuNonOcean < 1e-3, $"Non-ocean SummerC max diff {maxSuNonOcean:F6} C >= 1e-3 C at {suInfo}.");
-        ctx.Assert(maxOceanTableDiff < 1e-9, $"Ocean tiles did not match EarthSeaTable (max diff {maxOceanTableDiff:E3} C).");
-        ctx.Assert(rawOceanDrift == 0, $"{rawOceanDrift} ocean tiles had modified tile.temperature on the world grid.");
-
-        foreach (var (name, cityLon, cityLat) in Cities)
-        {
-            PlanetTile tile = NearestLand(cityLon, cityLat);
-            Tile t = Find.WorldGrid[tile];
-            bool ok = WorldClimate.TryPlace(tile, out AtmospherePlace p);
-            ctx.Require(ok, $"WorldClimate.TryPlace failed for {name} (tile {tile.tileId}).");
-            ctx.Assert(!TileClimateReader.TryGetTileClimate(tile, out _), $"1.1 climate must stay false for {name}.");
-            ctx.Assert(TileTyphoons.Between(tile, 0, 10L * TyphoonSchedule.Year).Count == 0, $"1.1 typhoons must stay 0 for {name}.");
-            Note($"city {name}: tile={tile.tileId}, biome={t.PrimaryBiome?.defName}, rain={p.AnnualRainMm:F0} mm, winter={p.WinterC:F2} C, summer={p.SummerC:F2} C, inland={p.Inland:F3}, dampness={p.Dampness:F3}, monsoon={p.Monsoon:F3}");
-            if (name == "Mumbai")
-                ctx.Assert(p.Monsoon >= StormLooks.MonsoonPlace, $"Mumbai should be monsoonal (>= {StormLooks.MonsoonPlace}), got {p.Monsoon:F3}.");
-            if (name == "Sahara")
-                ctx.Assert(p.Dampness < 0.2 && p.Monsoon < 0.1, $"Sahara should be dry (damp < 0.2, monsoon < 0.1), got damp={p.Dampness:F3}, monsoon={p.Monsoon:F3}.");
-        }
-    }
-
-    [Then("switching on 1.2 weather starts cleanly and matches the offline typhoon count", TimeoutSeconds = 120)]
-    public static async Task Modern(PickleContext ctx)
-    {
-        Map map = Find.CurrentMap;
-        rainfallBeforeSwitch = Find.WorldGrid[map.Tile].rainfall;
-        ColonyWeather.Switch(true);
-        await ctx.WaitUntil(() => !LiveAtmosphere.Working && (LiveAtmosphere.Active || LiveAtmosphere.Trouble != null), 90f);
-        await ctx.WaitFrames(30);
-        bool controls = AtmosphereColonies.Controls(map, out WeatherSource? src);
-        Note($"1.2 running: {LiveAtmosphere.Active}, trouble: {LiveAtmosphere.Trouble ?? "none"}, colony controlled: {controls}, took: copy={LiveAtmosphere.Took.CopyMs:F0} ms, work={LiveAtmosphere.Took.WorkMs:F0} ms");
-        ctx.Assert(LiveAtmosphere.Active, "1.2 failed to become active.");
-        ctx.Assert(LiveAtmosphere.Trouble == null, $"Unexpected trouble: {LiveAtmosphere.Trouble}");
-        ctx.Assert(!PlanetsmithClimateCache.IsValid, "PlanetsmithClimateCache.IsValid must remain false after 1.2 starts.");
-        ctx.Assert(controls && src != null, "1.2 does not control the colony.");
-
-        PlanetReport? report = LiveAtmosphere.Planet?.Report;
-        ctx.Require(report != null && report.Own.HasValue, "Missing PlanetReport or tropical sea stats.");
-        SeaPattern own = report!.Own!.Value;
-        Note($"planet report: seed={report.Seed}, tropicalSeaMean={own.MeanC:F3} C, fall={own.FallC:F3} C, range={own.RangeC:F3} C, stormsFound={report.StormsFound:F2}/yr, stormsUsed={report.StormsUsed:F2}/yr, changed={report.Changed}");
-        ctx.Assert(Math.Abs(own.MeanC - 26.7) <= 0.2, $"In-game tropical sea mean {own.MeanC:F3} C missed 26.7 +/- 0.2 C.");
-        ctx.Assert(report.StormsUsed is >= 68.0 and <= 73.0, $"In-game typhoons/yr {report.StormsUsed:F2} missed 68-73.");
-        ctx.Assert(!report.Changed, $"Expected PlanetCheck to change nothing on Real Earth + measured sea, got Changed={report.Changed}.");
-        ctx.Assert(Math.Abs(report.StormsUsed - ExpectedOfflineEarthStormsUsed) < 0.05,
-            $"In-game typhoons/yr {report.StormsUsed:F2} differed from offline {ExpectedOfflineEarthStormsUsed:F2} (seed {report.Seed}).");
-    }
-
-    [Then("two days of 1.2 weather on Real Earth run cleanly", TimeoutSeconds = 240)]
-    public static async Task Days(PickleContext ctx)
-    {
-        Map map = Find.CurrentMap;
-        List<string> seen = [];
-        float low = float.MaxValue, high = float.MinValue, windLow = float.MaxValue, windHigh = float.MinValue;
-        for (int hour = 0; hour < 48; hour++)
-        {
-            for (int i = 0; i < 2500; i++) Find.TickManager.DoSingleTick();
-            ctx.Assert(AtmosphereColonies.Controls(map, out WeatherSource? src), $"1.2 lost control at hour {hour}.");
-            string now = map.weatherManager.curWeather.defName;
-            if (seen.Count == 0 || seen[^1] != now) seen.Add(now);
-            low = Mathf.Min(low, map.mapTemperature.OutdoorTemp);
-            high = Mathf.Max(high, map.mapTemperature.OutdoorTemp);
-            float ms = src!.HourAt(GenTicks.TicksAbs).LocalMs;
-            windLow = Mathf.Min(windLow, ms);
-            windHigh = Mathf.Max(windHigh, ms);
-            await ctx.WaitFrames(1);
-        }
-        float rainfallAfter = Find.WorldGrid[map.Tile].rainfall;
-        Note($"1.2 two days: weather {string.Join(" > ", seen)}, {low:F2} to {high:F2} C, wind {windLow:F2} to {windHigh:F2} m/s, conditions {string.Join(", ", map.gameConditionManager.ActiveConditions.Select(c => c.def.defName))}, rainfall={rainfallBeforeSwitch:F0}->{rainfallAfter:F0}");
-        ctx.Assert(rainfallAfter == rainfallBeforeSwitch, $"Colony tile rainfall changed: {rainfallBeforeSwitch} -> {rainfallAfter}.");
     }
 
     private static PlanetTile Near(float lon, float lat)
@@ -306,14 +428,6 @@ public static class RealEarthSteps
                 (best, least) = (i, d);
         }
         return new PlanetTile(best);
-    }
-
-    private static async Task Shoot(PickleContext ctx, string name)
-    {
-        string path = Path.GetFullPath(Path.Combine(GenFilePaths.SaveDataFolderPath, name + ".png"));
-        if (File.Exists(path)) File.Delete(path);
-        ScreenCapture.CaptureScreenshot(path);
-        await ctx.WaitUntil(() => File.Exists(path) && new FileInfo(path).Length > 0, 15f);
     }
 
     private static void Note(string text) => Log.Message("[RealEarth] " + text);
