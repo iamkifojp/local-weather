@@ -8,7 +8,7 @@ A colony on the planet of [Real Earth (Worldbuilder)](https://steamcommunity.com
 
 **The value checker is not the loader.** [PlanetCheck](../../src/Climate/PlanetCheck.cs) adjusts values the mod already has, and on Real Earth it receives none. This task supplies them. The checker then runs by itself, as on any 1.2 planet, and needs no changes.
 
-**In scope:** 1.2 weather on the unmodified Real Earth preset. **Out of scope:** 1.1 weather there, the 27–37° ocean correction, ERA5 data, other Worldbuilder presets, vanilla planets, and any change to the wind, rain, storm or checker rules. The accepted calibration stays frozen. If the weather looks wrong, report it and do not tune.
+**In scope:** 1.2 weather on the unmodified Real Earth preset, with measured sea temperatures (added by the owner, 31 December 2026). **Out of scope:** 1.1 weather there, the older 27–37° ocean correction, any other ERA5 data, other Worldbuilder presets, vanilla planets, and any change to the wind, rain, storm or checker rules. The accepted calibration stays frozen. If the weather looks wrong, report it and do not tune.
 
 **This must not hold up 1.2.** If it is not reviewed and accepted before 6F starts, 1.2 ships without it and the Workshop page stays as it is.
 
@@ -27,11 +27,30 @@ Planetsmith 2.3.1 sees that the preset has saved terrain and leaves the planet a
 |---|---|
 | Position, land, ocean, height, hills, average temperature, yearly rain | The world grid, as on any planet |
 | Winter and summer, land | Average ∓ the seasonal range. Real Earth patches `GenTemperature.SeasonalShiftAmplitudeAt`, which gives the range without touching its private fields. It is negative in the south, so use its size |
-| Winter and summer, sea and lakes | Range of `3 + 19 × abs(latitude) / 90`, as in [the offline reader](../../tools/atmosphere/readers/real_earth.py). Real Earth has no value for most water, and RimWorld's own range overheats summer seas |
+| Winter and summer, sea | Stage H1: the same rule as lakes. From H2: measured values, [below](#the-measured-sea) |
+| Winter and summer, lakes | Range of `3 + 19 × abs(latitude) / 90`, as in [the offline reader](../../tools/atmosphere/readers/real_earth.py). Real Earth has no value for most water, and RimWorld's own range overheats summer seas |
 | Distance inland | Planetsmith's `ContinentalityPass`: steps from the sea, over 20 tile lengths, from 0 to 1 |
 | Dampness | Planetsmith's `AridityPass`: rain ÷ max(60, 58.93 × temperature held to 0–30 °C), from 0 to 3, and 3 over sea |
 | Monsoon strength | The formula in Planetsmith's `MonsoonPass`, as a value only |
 | Storm track | Straight (all zeros), as in every offline Real Earth run |
+
+## The measured sea
+
+Real Earth gives every sea tile a temperature that depends only on its latitude. The real ocean differs from east to west and is warmer in the tropics. A trial replaced the winter and summer temperatures of all 408,457 sea tiles with the ERA5 values we calibrated on:
+
+| Planet, offline | Tropical sea | Typhoons a year |
+|---|---:|---:|
+| Real Earth as it is | 23.8 °C | 51.1 |
+| **Real Earth with the measured sea** | **26.7 °C** | **70.2** |
+| ERA5 Earth | 26.7 °C | 69.4 |
+
+The value checker changed nothing on any of the three. The trial is `<project>/.local/atmosphere/6h/sea-swap/Program.cs`, run with `6c5/real.bin` and `6c5/era5.bin`. It compared typhoon numbers only, not tracks, strength or local wind.
+
+- **Swap in the loader, never in the checker.** Measured values fit only the real map. Other planets keep their own sea, which the wind model already adjusts for currents.
+- **Swap only when the sea is even.** Real Earth's sea varies by less than 0.1 °C along a latitude (measured at 0, 10, 20 and 30° N), against roughly 1 to 2 °C on ERA5 and `11-dev`. If a later Real Earth version brings its own sea data, keep that and log it.
+- **Use it for everything 1.2 calculates**, everyday wind as well as storms. Land and lakes stay as Real Earth gives them. Never write the values to the planet's tiles, so the temperatures a player sees do not change.
+- **Ship a small table**, not a value for every tile. A 2.5° grid of winter and summer matches the grid the winds use. Fill land cells from the nearest sea, so coasts do not mix in land or missing values. Make it with a script under `tools/atmosphere` from `6c5/era5.bin`, and keep the file under about 100 KB.
+- **Credit.** Add the [Copernicus wording](1c-earth-comparison.md#credits) and the [ERA5 source and licence](6c1-earth-era5.md) to `Mod/NOTICE.txt`. List it in the handoff, so the Workshop page can carry the credit too.
 
 ## Traps
 
@@ -55,27 +74,34 @@ If this needs a change to more than how 1.2 gets its climate, stop and ask.
 
 ## Stages
 
-Each stage ends with a commit on the branch and a 3–5 line handoff note at the end of this page.
+H1 and H2 are separate so that a fault in the loader and a fault in the sea table can be told apart. Each stage ends with a commit on the branch and a 3–5 line handoff note at the end of this page.
 
 ### H1 · A colony with 1.2 weather
 
 Build the input and make 1.2 start for a colony near Numazu.
 
 - 1.2 is active with no trouble message, and the colony is controlled by it.
-- Land, sea, height, winter and summer match `<project>/.local/atmosphere/6c5/real.bin`, the offline copy of the same planet. The header is two 32-bit integers, tile count and seed. Everything after it is 64-bit numbers: longitude, latitude, land, ocean, height, winter and summer, then 360 northern and 360 southern track values. `.local/atmosphere/6e/windmap/Program.cs` reads it. Report the number of differing tiles and the largest difference. Explain any difference and do not hide it with a wide limit.
+- Land, sea, height, winter and summer match `<project>/.local/atmosphere/6c5/real.bin`, the offline copy of the same planet. The header is two 32-bit integers, tile count and seed. Everything after it is 64-bit numbers: longitude, latitude, land, ocean, height, winter and summer, then 360 northern and 360 southern track values. `.local/atmosphere/6e/windmap/Program.cs` reads it. Report the number of differing tiles and the largest difference. Explain any difference and do not hide it with a wide limit. This compares the planet before the sea swap.
 - Print yearly rain, winter, summer, distance inland, dampness and monsoon strength for Numazu, Naha, Miami, London, Singapore, Mumbai and a Sahara tile. Mumbai should be monsoonal and the Sahara dry.
 - Outdoor temperature with 1.2 off is the same as before the change.
 
 **Stop here and show the owner the numbers and one screenshot of the colony.** Continue only when the owner agrees.
 
-### H2 · The rest of what a player sees
+### H2 · The measured sea
+
+- First offline, with the shipped table on `real.bin`: tropical sea within 0.2 °C of 26.7 and between 68 and 73 typhoons a year. If it misses, look for a fault in the table. Do not tune the weather.
+- Offline as well, for the three planets above: how many typhoons pass near Numazu, Naha, Miami and Darwin in 20 years, how strong they are, and the usual wind there. Report only.
+- Then in the game: the sea is recognised as even, the swap is logged once, and the game's own planet check gives the same typhoon number as the offline run for the same seed.
+- An ordinary planet and a Real Earth planet with an uneven sea are left alone. The second can be a small offline check.
+
+### H3 · The rest of what a player sees
 
 - Landing screen before a colony exists, Weather tab, site filters, planet page, planet clouds and storm icons.
 - Save, reload and compare the next hours. They must be identical, and nothing new may be in the save.
 - What the planet check reports for this planet, and how many typhoons it gives in an average year. Report only.
 - Reading the planet adds no visible stall. Record the time.
 
-### H3 · Review · Claude Code
+### H4 · Review · Claude Code
 
 Claude Code reviews the branch against this page, then the owner decides whether it joins `main`. After that, Claude Code changes the Real Earth line on the Workshop page, and `COMPATIBILITY.md` gets the result.
 
@@ -85,15 +111,16 @@ This is a core change, so build plus the directly affected checks. No full suite
 
 | When | Check |
 |---|---|
-| H1 and H2 | Release builds of the mod and the steps, without warnings |
-| H1 and H2 | [real-earth.feature](../../Mod/Pickle/Features/real-earth.feature), windowed. It now records that 1.2 does **not** start. Turn the new expected results into assertions |
-| H2 | One control launch on an ordinary Planetsmith planet, `11-dev`. The planet check's fingerprint (`PlanetReport.Print`) and the site values of three colonies must equal those from `main` |
+| H1 to H3 | Release builds of the mod and the steps, without warnings |
+| H1 to H3, one launch each | [real-earth.feature](../../Mod/Pickle/Features/real-earth.feature), windowed. It now records that 1.2 does **not** start. Turn the new expected results into assertions |
+| H2 | The offline sea table checks above |
+| H3 | One control launch on an ordinary Planetsmith planet, `11-dev`. The planet check's fingerprint (`PlanetReport.Print`) and the site values of three colonies must equal those from `main` |
 
 In `real-earth.feature`, the preset must be chosen **after** `MemoryUtility.ClearAllMapsAndWorld`, because Worldbuilder forgets it there. The step already does this and checks the planet's name. Without that check, an ordinary Planetsmith planet passes unnoticed.
 
 ## Known limits to accept
 
-- Without the ocean correction, typhoon numbers and tracks will be less accurate than on the real Earth. Offline, the uncorrected planet had about 18 fewer storms a year than the ERA5 comparison under the rules of that time.
+- Known misses of the accepted calibration on the ERA5 Earth will appear here too. Tracks and local winds with the swapped sea have not been checked yet.
 - Vanilla Expanded Framework is needed by Worldbuilder and is already in the test profile.
 
 ## Phase gate
