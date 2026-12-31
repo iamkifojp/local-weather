@@ -1,6 +1,6 @@
 # 6C-4 · Baseline rescore and diagnostic after 6C-3
 
-**30 December 2026 · Antigravity** · Offline baseline audit on `main` (`4766182`) with zero changes to `src/` or `Mod/`. Measures all five items in [6C-4](6-release-plan.md#6c-4--what-was-waiting-for-the-wind) across `WindRules.Frozen` vs `WindRules.Current` and both Earth inputs (`3e` from 4A and `6c1` ERA5 `0.25°`), so the owner can choose the scoped `6C-4b` work before any climate code changes.
+**30 December 2026 · Antigravity** · Offline baseline audit on `main` (`52e2613`) with zero changes to `src/` or `Mod/`. Measures all five items in [6C-4](6-release-plan.md#6c-4--what-was-waiting-for-the-wind) across `WindRules.Frozen` vs `WindRules.Current` and both Earth inputs (`3e` from 4A and `6c1` ERA5 `0.25°`), so the owner can choose the scoped `6C-4b` work before any climate code changes.
 
 ## Key findings
 

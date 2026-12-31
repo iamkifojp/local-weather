@@ -1,6 +1,6 @@
 # 3A-1 · Steering before tracks
 
-Registered 27 December 2026 against 4e9ba69. One offline round. The two exploratory looks in [§5](../../IMPLEMENTATION_PLAN.md#typhoon-band) were already known. No motion scores seen. No track integration or refitting.
+Registered 27 December 2026 against 6a75029. One offline round. The two exploratory looks in [§5](../../IMPLEMENTATION_PLAN.md#typhoon-band) were already known. No motion scores seen. No track integration or refitting.
 
 ## Inputs and run
 
@@ -92,7 +92,7 @@ Cold reverse rebuild and seam checks passed. Sixteen prior survivors and sixteen
 <a id="claude-review"></a>
 ## Claude Code review · 27 December 2026
 
-**Agree with conditions: carry fixed 3/8, 1/4 and 5/12, but do not treat 3/8 as the leader.** Reviewed `4e9ba69..49ab35c`. No code defect found. The owner accepted all three conditions on 27 December 2026. They are now in the [3A-2 plan](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2-conditions).
+**Agree with conditions: carry fixed 3/8, 1/4 and 5/12, but do not treat 3/8 as the leader.** Reviewed `6a75029..3b0b1d1`. No code defect found. The owner accepted all three conditions on 27 December 2026. They are now in the [3A-2 plan](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2-conditions).
 
 **Confirmed.** All CSVs and maps reproduced byte for byte in a temporary folder. Separate code rebuilt the 40,745 storm pairs from IBTrACS and recomputed the fixed-band scores from the saved sampled winds. It did not check the wind sampling itself. The calendar port matches the game code, its belt formula matches the exported belts on all 590,492 tiles of each world within 0.002° (export rounding), and its season formula matches RimWorld's. The registered rules do give these three weights.
 

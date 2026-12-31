@@ -23,7 +23,7 @@ Run `python3 -B -m tools.atmosphere.run_1u2` once. [Runner](../../tools/atmosphe
 
 ## Results · 27 December 2026 · Codex
 
-**Retain FZ.** Registered at `8e72c50`, scored once with the command above. Neither addition met the NW Pacific opposition limit. The row means moved by at most 7.41 × 10⁻¹⁶ m/s. All jet checks passed with exact lower winds and pressures, no seam or wrap errors and no nonfinite values.
+**Retain FZ.** Registered at `5036788`, scored once with the command above. Neither addition met the NW Pacific opposition limit. The row means moved by at most 7.41 × 10⁻¹⁶ m/s. All jet checks passed with exact lower winds and pressures, no seam or wrap errors and no nonfinite values.
 
 Each pair below gives the percentage within 45° / over 90° wrong. The steering blend uses equal weights on both sides of the comparison. Rounded values are for display only.
 
@@ -59,9 +59,9 @@ Verified all hashes in `manifest.json` (SHA-256 `318b54b557d4b427a62397481fa300c
 <a id="claude-review"></a>
 ## Claude Code review · 27 December 2026
 
-**Agree: keep `FZ`. The reason needs correcting: the `water` trial had almost no warm water to work with on Earth.** Reviewed `ebbc242..8448011`.
+**Agree: keep `FZ`. The reason needs correcting: the `water` trial had almost no warm water to work with on Earth.** Reviewed `c0ac6cf..e5f3337`.
 
-**Confirmed.** All ten saved output files, including maps and manifest, reproduced byte for byte in a temporary folder. The model and runner have not changed since registration at `8e72c50`, and the outputs were written after that commit. The gates match the registered rules, the added wind turns the right way in both hemispheres and the gain units are as stated. No blocking defect in the code.
+**Confirmed.** All ten saved output files, including maps and manifest, reproduced byte for byte in a temporary folder. The model and runner have not changed since registration at `5036788`, and the outputs were written after that commit. The gates match the registered rules, the added wind turns the right way in both hemispheres and the gain units are as stated. No blocking defect in the code.
 
 **The heat source was nearly empty on Earth.** Reproduce with:
 

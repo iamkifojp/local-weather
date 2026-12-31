@@ -117,7 +117,7 @@ Owner direction, 29 December 2026: the cloud a tile gets must tie in with the cl
 
 ## Phase gate · 29 December 2026
 
-**Nothing is open.** 4C was reviewed, fixed and closed at `0e0c5e4`. The tree is clean and there are no open pull requests.
+**Nothing is open.** 4C was reviewed, fixed and closed at `46481d7`. The tree is clean and there are no open pull requests.
 
 Status only:
 

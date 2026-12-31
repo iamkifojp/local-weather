@@ -1,6 +1,6 @@
 # 3C review · 28 December 2026
 
-**Decision stands.** Neither variant qualifies for 3D. Codex reviewed `411440b..3bf06fb` against the [registration](3c-comparison.md), [results](3c-results.md), committed tables and saved tracks. This is a self-review. Antigravity takes the independent review at [3C-1 entry](../../IMPLEMENTATION_PLAN.md#atmosphere-3c-1).
+**Decision stands.** Neither variant qualifies for 3D. Codex reviewed `e8fd8aa..4a30cc6` against the [registration](3c-comparison.md), [results](3c-results.md), committed tables and saved tracks. This is a self-review. Antigravity takes the independent review at [3C-1 entry](../../IMPLEMENTATION_PLAN.md#atmosphere-3c-1).
 
 All 20 [pinned inputs](3c/inputs.json) matched. The three [overlap rows](3c/overlap.csv) report zero differences. Direct inspection of saved latitudes confirms the same eight active Earth crossings per variant. Two with both trails and one with none first crossed on the terminal sample. Excluding those still leaves six and seven crossings respectively. The 42 unrestricted crossings per arm include the eight. No change to the registered verdict or thresholds.
 

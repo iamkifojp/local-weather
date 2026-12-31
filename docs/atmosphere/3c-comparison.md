@@ -4,7 +4,7 @@
 
 ## Design freeze · 28 December 2026
 
-Start from the [corrected 3B replay](3b-review.md) at `b2de29a`. The owner assigned the long comparison to Claude Code. This freezes the choices below ahead of implementation. No long-window scores or maps have been opened.
+Start from the [corrected 3B replay](3b-review.md) at `3489f46`. The owner assigned the long comparison to Claude Code. This freezes the choices below ahead of implementation. No long-window scores or maps have been opened.
 
 ### Comparisons
 

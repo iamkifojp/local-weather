@@ -6,7 +6,7 @@ Can a player use the Weather tab, clouds and warning to anticipate what happens 
 
 ## Entry gate
 
-Clear through `92d815c`. Both 5D findings fixed. Release build clean and the windowed colony visibility check passed. No open PRs. Earlier approved exceptions and policy skips stand. The owner authorized 5D while the 5C-5 screenshot review was still marked pending.
+Clear through `923a47d`. Both 5D findings fixed. Release build clean and the windowed colony visibility check passed. No open PRs. Earlier approved exceptions and policy skips stand. The owner authorized 5D while the 5C-5 screenshot review was still marked pending.
 
 ## Combined check
 
@@ -82,4 +82,4 @@ Local evidence under `.local/atmosphere/5e/` includes `20261230-111019/` (combin
 
 **Clearing picture corrected · 30 December 2026.** The first `clearing.png` caught the Sky HUD at the start of its fade and still showed the typhoon icon. With a wait added to the test, windowed `pickle-25um9edg` passed 1/1 and the HUD shows ordinary weather after the storm. That run's medians were 0.1874 ms with the box off and 0.0485 ms with it on, so the new weather's figure varies between runs.
 
-**Gate E passed · 30 December 2026.** The owner accepted the 5E results and measurement limits at `3be7e33`. Phase 5 is closed with no outstanding mod defect found.
+**Gate E passed · 30 December 2026.** The owner accepted the 5E results and measurement limits at `ea553dd`. Phase 5 is closed with no outstanding mod defect found.

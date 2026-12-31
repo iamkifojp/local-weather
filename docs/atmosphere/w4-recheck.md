@@ -27,7 +27,7 @@ The W2 New York trace shows 20.83–29.11 mm/h for four hours at −3.6 to −4.
 
 ## Site search
 
-400 held-out 11-dev sites, ten years each. The other 200 fitted the existing wind line. The old severe-weather rules from `c8cdd47^` were evaluated offline only. The truth for each snow category is at least one day per year on average. Snow includes all types, while heavy snow and blizzard are separate categories here.
+400 held-out 11-dev sites, ten years each. The other 200 fitted the existing wind line. The old severe-weather rules from `ca76ddb^` were evaluated offline only. The truth for each snow category is at least one day per year on average. Snow includes all types, while heavy snow and blizzard are separate categories here.
 
 | Filter | Actual | Selected | True positives | Accuracy | Always no |
 |---|---:|---:|---:|---:|---:|

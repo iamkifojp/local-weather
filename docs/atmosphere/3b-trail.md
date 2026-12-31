@@ -4,7 +4,7 @@
 
 ## Registration · 28 December 2026
 
-Base: accepted **3B-1** (`525bb84`). Approved by the owner on 28 December 2026. Leave `tools/atmosphere/structure_3b.py`, `tools/atmosphere/run_3b.py`, `src/`, `Mod/`, `tests/`, `tools/atmosphere/reference_3a/`, frozen Phase 1/2/3A modules, and `parity-beta*` untouched. No RimWorld launch or remote push.
+Base: accepted **3B-1** (`19026f3`). Approved by the owner on 28 December 2026. Leave `tools/atmosphere/structure_3b.py`, `tools/atmosphere/run_3b.py`, `src/`, `Mod/`, `tests/`, `tools/atmosphere/reference_3a/`, frozen Phase 1/2/3A modules, and `parity-beta*` untouched. No RimWorld launch or remote push.
 
 ### Pinned inputs
 

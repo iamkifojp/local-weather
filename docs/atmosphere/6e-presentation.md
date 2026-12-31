@@ -1,6 +1,6 @@
 # 6E · Workshop page and media
 
-**31 December 2026 · Claude Code · Fourth draft, page and picture list approved by the owner.** The live page is unchanged. First stills taken, waiting for the owner; no clips yet. The first draft is in commit `c7a07ee`.
+**31 December 2026 · Claude Code · Fourth draft, page and picture list approved by the owner.** The live page is unchanged. First stills taken, waiting for the owner; no clips yet. The first draft is in commit `20e5646`.
 
 - [Draft page](../workshop/description-1.2.draft.en.txt)
 - [Draft update note](../workshop/update-1.2.0.draft.txt)
@@ -134,7 +134,7 @@ Filmed inside the game in a window, frame by frame, at 1920 x 1080 and 30 frames
 
 - **Checked:** each final take passed 1/1. Nobody in view was idle at any logged check. People facing the wrong way appeared only on the first frame, which is trimmed.
 - **Facing fault (owner's report):** the capture's own frame stepping skipped the game's turning step. It was never in the mod.
-- **Mod fault found:** Weather Reimagined makes the game's weather drawing pass through our hook twice a frame. Cloud shadows, storm mist and wind streaks were drawn twice, so shadows were too dark and streaks ran at double speed. Fixed in `cbc4860`. The streak clock now gains 2 s per 60 frames.
+- **Mod fault found:** Weather Reimagined makes the game's weather drawing pass through our hook twice a frame. Cloud shadows, storm mist and wind streaks were drawn twice, so shadows were too dark and streaks ran at double speed. Fixed in `505e313`. The streak clock now gains 2 s per 60 frames.
 - **Effect on the approved stills:** C1, D and E were taken before the fix. Use frames from these clips where the page needs a still.
 - **Not tested:** the fix without Weather Reimagined, where the game draws once and nothing should change.
 

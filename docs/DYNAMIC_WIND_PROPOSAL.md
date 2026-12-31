@@ -185,4 +185,4 @@ Start with Japan, the Philippines and Taiwan for steering, seasonal winds, mount
 
 ## Review history
 
-This document supersedes the [original brief](https://github.com/iamkifojp/local-weather/commit/ffa3627), [Claude's foundation review](https://github.com/iamkifojp/local-weather/commit/3a637c3) and [Antigravity's review](https://github.com/iamkifojp/local-weather/commit/1f942b3). The [implementation plan](../IMPLEMENTATION_PLAN.md#dynamic-wind-proposal) records the handoff.
+This document supersedes the [original brief](https://github.com/iamkifojp/local-weather/commit/4b3c215), [Claude's foundation review](https://github.com/iamkifojp/local-weather/commit/df30323) and [Antigravity's review](https://github.com/iamkifojp/local-weather/commit/fa5ff53). The [implementation plan](../IMPLEMENTATION_PLAN.md#dynamic-wind-proposal) records the handoff.

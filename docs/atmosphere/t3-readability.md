@@ -4,10 +4,10 @@
 
 ## 1. Phase Gate & Method
 
-- **Phase Gate at T3 entry:** **Clear.** Phase 1 (`SC+M2+I` + `FZ`), Phase 2 / Gate B (`fronts_v2`), T1 (`bf89ef0`), T2 (`9ec100b`, `d1e7c8e`, `ee04db7`), and the T2 review fixes (`58a9422`, `pickle-04rdnt7l` 1/1 passed) had no open blockers. Earlier owner-accepted exceptions and carryovers stand.
+- **Phase Gate at T3 entry:** **Clear.** Phase 1 (`SC+M2+I` + `FZ`), Phase 2 / Gate B (`fronts_v2`), T1 (`084049e`), T2 (`c6fcf17`, `9626d9c`, `f85e01e`), and the T2 review fixes (`b9530a7`, `pickle-04rdnt7l` 1/1 passed) had no open blockers. Earlier owner-accepted exceptions and carryovers stand.
 - **Run:** `atmosphere-t3-review.feature` / [AtmosphereT3Steps.cs](../../tests/Pickle.Steps/AtmosphereT3Steps.cs) loaded `.local/atmosphere/t2/profile/Saves/T2 Beijing twin.rws` without overwriting it (`pickle-yj22if_5`: **1/1 passed**, `20.4 s`, exit `0`, `0` errors/exceptions in `stdout.log`). Reports and all 19 screenshots live under `.local/atmosphere/t3/reports/pickle-yj22if_5/`.
 - **Continuous playback:** Changeover blocks ticked continuously without overwriting `curWeatherAge` or `lastWeather` so RimWorld's real 4,000-tick weather fade, `CurWeatherPerceived` lag, and `RainRate`/`SnowRate` interpolation were observed directly.
-- **Known owner notes (not re-reported as new findings):** The owner's T2 review notes (`ee04db7`) already assign smaller HUD size, moving text into tooltips, closer vanilla RimWorld styling, and visible ground cloud shadows to **4D / 5A**.
+- **Known owner notes (not re-reported as new findings):** The owner's T2 review notes (`f85e01e`) already assign smaller HUD size, moving text into tooltips, closer vanilla RimWorld styling, and visible ground cloud shadows to **4D / 5A**.
 
 ## 2. Can the Sky Picture and Map Be Understood Without Panel Text? (For 5A)
 

@@ -76,7 +76,7 @@ Raw tracks go to `.local/atmosphere/3c2/`, tables and maps to `docs/atmosphere/3
 
 ## Results · 28 December 2026
 
-**`full` misses the registered marks. Nothing is accepted.** It passed safety, overcorrection, cutoffs and Earth. It missed the lifetime gain on two of three worlds and temperate landfall on all three. Registered at `1480381`, run once in 84 s, no retuning. The precondition passed again before the new rules were read. [All marks](3c2/gates.csv).
+**`full` misses the registered marks. Nothing is accepted.** It passed safety, overcorrection, cutoffs and Earth. It missed the lifetime gain on two of three worlds and temperate landfall on all three. Registered at `17de70e`, run once in 84 s, no retuning. The precondition passed again before the new rules were read. [All marks](3c2/gates.csv).
 
 | Mark for `full` with trails | 11-dev | earth30 | earth40 |
 |---|---:|---:|---:|

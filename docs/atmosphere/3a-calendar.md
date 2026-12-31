@@ -2,7 +2,7 @@
 
 ## Registration · 28 December 2026
 
-Base 447559a. Use the [Path A](3a-trades.md) 15 SHA-256 inputs verified by revision_3a2.inputs, three full exports, seed −1401110502, UV only, 1× wobble, physical speed, original [integration](3a-tracks.md) and fixed steering. Earth wind comparisons stand unchanged. No intensity feedback until 3B. No changes to the game.
+Base 8c58244. Use the [Path A](3a-trades.md) 15 SHA-256 inputs verified by revision_3a2.inputs, three full exports, seed −1401110502, UV only, 1× wobble, physical speed, original [integration](3a-tracks.md) and fixed steering. Earth wind comparisons stand unchanged. No intensity feedback until 3B. No changes to the game.
 
 - Compare the existing seasonal control and 2C on identical six-hour positions, first with the 1.1 calendar. Use trace_2b.prepare water states (one anomaly, wet-neighbour trim), containing geographic grid cell, raised cosine over days 5/20/35/50 at absolute time. Keep fine land fractions. Require wet support on both grids for heat. Report equatorial west/east pools, isolated trims, short land crossings (island proxy, ≤12 h), land loss, water re-entry and mixed coasts at 36–44° absolute latitude. Check wrap and knots within 1e−8 °C.
 - Then start from raw 1.1 rolls. Use the 1.1 distance rules in belt coordinates, spherical interpolation of geographic position followed by belt conversion and linear strength. Space at birth below 13.5° against kept storms and all prior-year rolls. Resolve encounters below 9° at whole hours in time and start/ID order, weaker ends, larger ID loses ties. Settle each year with adjacent spaced years as in 1.1. Include rolls −2 through 3 for buffers. Report formation years 0–2, follow tails to expiry and retain prior survivors. Compare IDs with actual 1.1 spacing and meeting outcomes.
@@ -53,7 +53,7 @@ Each top pair uses the [same 20 natural starts](3a2/calendar/sources.csv), inclu
 
 ### Evidence and limits
 
-[Reference exporter](../../tools/atmosphere/reference_3a/Program.cs) built with .NET 10, zero warnings or errors. [Runner](../../tools/atmosphere/calendar_3a2.py) used the commands above, registrations ee79cb1 and 75235cf. One scoring run took 19.11 seconds. All 19 hashes matched. Cold winds in reverse birth order reproduced both sets of steps and calendar decisions exactly, reusing surface and ocean fields. The original [bend fixtures, stationary decay and timestep checks](3a-tracks.md) stand. No game, regression suite or new Earth run.
+[Reference exporter](../../tools/atmosphere/reference_3a/Program.cs) built with .NET 10, zero warnings or errors. [Runner](../../tools/atmosphere/calendar_3a2.py) used the commands above, registrations 123c1bd and fc477ee. One scoring run took 19.11 seconds. All 19 hashes matched. Cold winds in reverse birth order reproduced both sets of steps and calendar decisions exactly, reusing surface and ocean fields. The original [bend fixtures, stationary decay and timestep checks](3a-tracks.md) stand. No game, regression suite or new Earth run.
 
 The local manifest and per-world compressed steps retain motion beyond expiry for diagnosis. Stop at the first reason or the earlier meeting tick in decisions.csv, omit blocked IDs, and use point() for an intermediate end. Audit rows and flags.csv include prior tails. The source close-ups, movement summary, island and outcome tables were produced from saved data after scoring with the same PYTHONPATH and `python3 -B -c 'from tools.atmosphere.calendar_3a2 import publish; publish()'`. The final runner applies the zoom at drawing time and publishes tables directly. All three SVGs parsed and all 120 source polylines fit their panels.
 
@@ -62,7 +62,7 @@ These are related worlds on one seed. The [seed 17 exception and seasonal errors
 <a id="claude-review"></a>
 ## Claude Code review · 28 December 2026
 
-**The work is correct and every registered check passes. Settle one thing before 3B: on the generated worlds most storms drift east, and almost half of the long-lived ones never move west at all.** Review of `447559a..c321d69`. Tables below come from saved rows:
+**The work is correct and every registered check passes. Settle one thing before 3B: on the generated worlds most storms drift east, and almost half of the long-lived ones never move west at all.** Review of `8c58244..2af9782`. Tables below come from saved rows:
 
 ```sh
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.review_calendar_3a2

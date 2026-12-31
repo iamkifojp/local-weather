@@ -1,6 +1,6 @@
 # 3A-2 · Latitude-dependent steering
 
-Registered 27 December 2026 on 2cc727f. Owner approved one comparison after [the steering revision](3a-steering-revision.md). Two persistent crossings, the three fixed controls, their split errors and the 79 shared outer fixes were already known. This is exploratory. The crossing stop remains open.
+Registered 27 December 2026 on 66472a9. Owner approved one comparison after [the steering revision](3a-steering-revision.md). Two persistent crossings, the three fixed controls, their split errors and the 79 shared outer fixes were already known. This is exploratory. The crossing stop remains open.
 
 ## Protocol
 

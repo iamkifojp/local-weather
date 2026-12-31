@@ -2,7 +2,7 @@
 
 ## Registration · 28 December 2026
 
-One offline round on 661e7f8, as [approved](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2-tropics). Run by Claude Code in Codex's place at the owner's request. Committed before any trial wind, heading or track was computed. The [wind check](3a-tropics.md) had already shown the size of the problem, and both Earth year splits were seen in earlier rounds.
+One offline round on 2445e62, as [approved](../../IMPLEMENTATION_PLAN.md#atmosphere-3a-2-tropics). Run by Claude Code in Codex's place at the owner's request. Committed before any trial wind, heading or track was computed. The [wind check](3a-tropics.md) had already shown the size of the problem, and both Earth year splits were seen in earlier rounds.
 
 **The slope separates cleanly.** Temperature enters each level's pressure as one added term, `alpha × smooth(T)`. Smoothing keeps the average around a latitude, and the wind solution is linear. So the wind from the average slope is
 
@@ -132,7 +132,7 @@ T1 and T0 without UV miss on odd SW Indian years alone, by +0.116 and +0.122 aga
 
 ### Evidence and limits
 
-[Runner](../../tools/atmosphere/tropics_3a2.py), registration e442541. `--check` first matched Path A's saved W1 and UV rows exactly on all 21 seeds. The registered command then ran once in 56 seconds. Input hashes, saved winds, no change from 30° poleward, saved Earth columns and scores, seams and cold reverse replay all passed. The patched exporter reproduced the saved years −2 to 3 exactly. The runner's independent parts were set to run together before scoring, which does not affect results. All three pages were viewed. After scoring, the grid settings used by the runner were confirmed equal to those in the registered separation check, on Earth and all three worlds. The registration above is unchanged since e442541.
+[Runner](../../tools/atmosphere/tropics_3a2.py), registration 3fd91fc. `--check` first matched Path A's saved W1 and UV rows exactly on all 21 seeds. The registered command then ran once in 56 seconds. Input hashes, saved winds, no change from 30° poleward, saved Earth columns and scores, seams and cold reverse replay all passed. The patched exporter reproduced the saved years −2 to 3 exactly. The runner's independent parts were set to run together before scoring, which does not affect results. All three pages were viewed. After scoring, the grid settings used by the runner were confirmed equal to those in the registered separation check, on Earth and all three worlds. The registration above is unchanged since 3fd91fc.
 
 The three worlds share a seed. No calendar, spacing, meetings, ocean, game or regression checks ran.
 
@@ -150,7 +150,7 @@ The registered round is spent and the current version stays. The cause found by 
 
 ### Checks reproduced
 
-- **Registration and scope:** `git diff e442541..ab9e139` confirms the registered formulas, thresholds, seeds, and selection order above were not altered after `e442541`, and zero edits landed in `src/`, `Mod/`, `tests/`, `tools/atmosphere/reference_3a/`, or frozen Phase 1/2/3A modules.
+- **Registration and scope:** `git diff 3fd91fc..44e1874` confirms the registered formulas, thresholds, seeds, and selection order above were not altered after `3fd91fc`, and zero edits landed in `src/`, `Mod/`, `tests/`, `tools/atmosphere/reference_3a/`, or frozen Phase 1/2/3A modules.
 - **Hashes and thermal-slope separation:** All `15/15` input SHA-256 hashes match `.local/atmosphere/3a/tropics/manifest.json`. Independent `alpha_low = alpha_upp = 0` runs across Earth and all three dev worlds matched the row-mean pressure term within `≤ 8.88e−15 hPa` (lower) and `≤ 4.26e−14 hPa` (upper), with `dt_sl = 0.000e+00`. Direct `FZ` recomputation using `s²` on the zonal-mean upper thermal slope matched `versions()['T2']` within `≤ 2.13e−14 m/s`. Recomputed `versions(grid)` matched all three cached `.npz` files to `0.000e+00`.
 - **Replay check (`--check`):** Ran `PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.tropics_3a2 --check` (22 s, without rerunning the trial). All `21` seeds × `2,582` rows (`54,222` rows) matched Path A `W1`/`UV` exactly, seam and cold reverse replay passed, and all three `.npz` SHA-256 hashes remained bit-for-bit identical.
 - **Tables and SVGs:** Independently verified Earth `T0` interpolation (`0.000e+00` vs saved `pairs.csv`/`bend.csv`), protected basin deltas (`T0`/`T1` fail odd SW Indian at `+0.122`/`+0.116`; `T1+UV` passes at `≤ −0.001`; `T2`/`T2+UV` fail Australia and SW Indian), SW Pacific UV-drop costs (`+0.116–0.184 m/s`), Earth and dev ocean winds, `425`-birth audit counts (`223/48`, `238/49`, `324/48`; zero loops, oscillations, or all-land gains), `T1+UV` `11-dev` `west48` across all 21 seeds (`30.3%–40.2%`), and `T2+UV` max pooled turn share (`83.6%`). Structurally verified all three SVGs (`6` panels each, `20` top-row polylines, valid headers/viewBoxes, zero broken relative links). *Not raster-viewed: no SVG rasterizer is installed in this sandbox.*
@@ -165,5 +165,5 @@ The untested explanation under *Crossings and movement* above suggested that wea
 
 ### Minor non-blocking notes
 
-- Commit `e442541` locked the registration text here while [tropics_3a2.py](../../tools/atmosphere/tropics_3a2.py) was committed alongside the results at `1666da0` (all formulas and thresholds match `e442541` verbatim).
+- Commit `3fd91fc` locked the registration text here while [tropics_3a2.py](../../tools/atmosphere/tropics_3a2.py) was committed alongside the results at `be4d5f4` (all formulas and thresholds match `3fd91fc` verbatim).
 - [CHANGELOG.md](../../CHANGELOG.md) still ended the trial bullet with `"Awaiting owner decision."`; updated in the same commit as this review.

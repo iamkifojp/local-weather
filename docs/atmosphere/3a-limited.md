@@ -60,7 +60,7 @@ W1 raises the mean by 0.012 and 0.047 m/s, below the registered threshold but cl
 
 ### Reproduction
 
-Registration 4dee416. The four functions ran once in order, in separate invocations for tracks, Earth plus seeds, and reporting. Equivalent command from the root
+Registration dea3891. The four functions ran once in order, in separate invocations for tracks, Earth plus seeds, and reporting. Equivalent command from the root
 
 ```sh
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.limited_3a2
@@ -71,7 +71,7 @@ Raw tracks, repeat endpoints and manifest in .local/atmosphere/3a/limited. No re
 <a id="claude-review"></a>
 ## Claude Code review · 28 December 2026
 
-**W1 is the right choice, but its equator safeguard holds only for the seed that was tested.** Reviewed `40dc7f1..a4b59b2`. Rerunning all four functions gave identical tracks, tables and maps. The code matches the registration and I found no defect in it. Every claim checked in the result holds as written.
+**W1 is the right choice, but its equator safeguard holds only for the seed that was tested.** Reviewed `657aa72..755fd03`. Rerunning all four functions gave identical tracks, tables and maps. The code matches the registration and I found no defect in it. Every claim checked in the result holds as written.
 
 ### W1 crosses the equator on some other seeds
 

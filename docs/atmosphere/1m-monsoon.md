@@ -8,11 +8,11 @@ M4 now passes the South Asia mark on 1B inputs. Correcting the water reference r
 
 Owner approved all three review fixes within 1M. Keep the original run in `.local/atmosphere/1m/`. Write the revision to `.local/atmosphere/1m-v2/`.
 
-- Repeat the same five candidates and all original marks from `d3ecc34`. Only M3 and M4 change equations (v2). Compute the zonal water mean from `t_water` weighted by `1 - land_frac`, including lakes as in 1A. Keep the 20% fallback blend, all coefficients, dates, masks and calm rules.
+- Repeat the same five candidates and all original marks from `64aaf0f`. Only M3 and M4 change equations (v2). Compute the zonal water mean from `t_water` weighted by `1 - land_frac`, including lakes as in 1A. Keep the 20% fallback blend, all coefficients, dates, masks and calm rules.
 - Score only 1B for acceptance. Substitute seasonal ERA5 temperature on land only, ocean only, and all tiles separately. Leave lakes at 1B in both isolated controls. Report South Asian errors and turns alongside the original controls. Do not tune against them.
 - Render M4 explicitly and hash each map. Preserve the simplest-passing selection rule. Stop before 1D.
 
-The original settings were committed at `d3ecc34`, the original results at `3d57ae5` and this revision protocol at `671f161`. The first run used mixed land and water temperatures in the water mean. Its joint temperature substitution could not separate their effects. Its runner rendered M1 and omitted the separately produced M4 maps from the manifest.
+The original settings were committed at `64aaf0f`, the original results at `09704b2` and this revision protocol at `0cce2e3`. The first run used mixed land and water temperatures in the water mean. Its joint temperature substitution could not separate their effects. Its runner rendered M1 and omitted the separately produced M4 maps from the manifest.
 
 ## Pre-registered candidates
 
@@ -66,7 +66,7 @@ All candidates had zero non-finite values and zero flagged seams across 11-dev, 
 
 ## Reproduce and verify
 
-These instructions refer to revision `2101137`. The current runner covers [M5–M8](1m-m5-m8.md).
+These instructions refer to revision `d5aeeb3`. The current runner covers [M5–M8](1m-m5-m8.md).
 
 Use the existing [1C inputs and unchanged run](1c-earth-comparison.md#reproduce) and the three development exports. Run from the repository root.
 

@@ -2,7 +2,7 @@
 
 ## Registration · 28 December 2026
 
-Owner accepted the [corrected 4c reference](3e-earth.md#corrected-4c-comparison--28-december-2026). Keep the corrected code at `6bf99dd`, seed, corrected all-Earth climate, edge rules, trails, cancellations and 200/82 attempts. Score once on years 40–59. Use a continuous 20-year run per calendar with 40 days of prior history to include interactions across every internal boundary. The earlier four-year blocks are retained for reproducing corrected 4c. These are new draws on the same climate and against the same observations.
+Owner accepted the [corrected 4c reference](3e-earth.md#corrected-4c-comparison--28-december-2026). Keep the corrected code at `e426f2b`, seed, corrected all-Earth climate, edge rules, trails, cancellations and 200/82 attempts. Score once on years 40–59. Use a continuous 20-year run per calendar with 40 days of prior history to include interactions across every internal boundary. The earlier four-year blocks are retained for reproducing corrected 4c. These are new draws on the same climate and against the same observations.
 
 Use 4c's 1990–2019 IBTrACS subset starting at 8° ≤ |latitude| < 20°, through the last 20 kt fix or 336 h. Use 4c month bins and unrounded values. All percentage differences below are absolute percentage points unless relative.
 
@@ -26,7 +26,7 @@ Also require an identical game repeat and real cancellations at most 15% of raw 
 
 ## Results · 28 December 2026
 
-**32 of 36 passed. Hold the freeze for owner review.** Registered in `487f498` before scoring. The game calendar passed 15/18 and the real calendar 17/18. The three corrected 4c exceptions all met their registered limits. No tuning or rescoring.
+**32 of 36 passed. Hold the freeze for owner review.** Registered in `4027a8f` before scoring. The game calendar passed 15/18 and the real calendar 17/18. The three corrected 4c exceptions all met their registered limits. No tuning or rescoring.
 
 [All marks and bounds](3c4/marks.csv) · [Calendar comparisons](3c4/results.json) · [Repeat and restart evidence](3c4/checks.json) · [Runner](../../tools/atmosphere/check_3c4.py)
 
@@ -98,9 +98,9 @@ python3 -B -m tools.atmosphere.check_3c4 score
 
 **Clear to proceed to 3D-1 — no blocking code or scoring defects found.**
 
-Audited `2f3023b..8c06bb3` (3C-4, 3C-5, 3C-6) against the registrations, saved pickles, hashes, maps, and unit tests:
+Audited `0615a9d..56d0985` (3C-4, 3C-5, 3C-6) against the registrations, saved pickles, hashes, maps, and unit tests:
 
 - **Reproduced with `0.00e+00` max diff:** all 36 3C-4 marks (`32/36`), cold rebuild matching corrected 4c (`saved_delta = [0, 0, 0]`), byte-for-byte repeat parity, restart deltas, audit checks (`0` errors, `0` spacing violations), blind map key (`["1990", "real", "1.1", "game"]`), both 3C-5 `20°` controls matching 3C-4 byte-for-byte, all 123 3C-6 arm marks (`39/41` on `taper`), `3c6/inputs.sha256` (`11/11`), `3c6/manifest.sha256` (`12/12`), and unit tests (`test_3e`, `test_births_3e`, `test_3c1b`: `12/12`).
 - **Key non-blocking finding for 3D-1 and 4A (restart warm-up on 3C-6 `taper`):** 3C-4 tested restart stability only on the old `20°` regional-only run (`30` game / `20` real days). Running the same year-44 restart check on frozen 3C-6 `taper` (`8–25°`) leaks chained wakes at `warm=30/40` (`18/78` game, `1/62` real; max `dlon=0.00006°`, `dlat=0.00005°`, `dv=0.03850 m/s`, `dsea=0.02745 °C`) and `warm=60` (`5/78` game, `1/62` real), reaching `[0, 0, 0]` at `warm=120`. Therefore 3D-1 and 4A reload/eviction determinism must use a derived checkpoint (active storms + wake ledger) rather than assuming a 30–40 day stateless warm-up.
 - **Inherited `births_3e.season` merger behavior:** merged tracks truncate at the last six-hour fix `<= when` with `reason == ""` (`54/14` in 3C-4; `83/22` in 3C-6 `taper`, `0` unsettled contacts). Forecasts must keep wake ledgers strictly causal (`seg_tick <= issue_tick`) and handle `reason == ""` merged endings explicitly.
-- **Minor hygiene notes (no action needed):** `check_3c4.py` was committed with scoring (`7f467f5`) rather than registration (`487f498`), though the registered prose matches the 36 marks; `births_3e.prepare()` omits `formation_3c1b.py` from its cache key and defaults to `20°` (bypassed by `trial_3c6.py`); and all 6 `real-taper` near-equator wind fixes come from one weakening storm (`18282188332050773084`).
+- **Minor hygiene notes (no action needed):** `check_3c4.py` was committed with scoring (`328a7e2`) rather than registration (`4027a8f`), though the registered prose matches the 36 marks; `births_3e.prepare()` omits `formation_3c1b.py` from its cache key and defaults to `20°` (bypassed by `trial_3c6.py`); and all 6 `real-taper` near-equator wind fixes come from one weakening storm (`18282188332050773084`).

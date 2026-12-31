@@ -85,7 +85,7 @@ e44f093773d3cd70bac641ce2e6bce1f0df90afdef7b0bc701e109e5d5cee482  tools/atmosphe
 db44e5e0078b6cb1548fdceb272157e268874f8c31c99be8e4e13470fa6738c9  tools/atmosphere/sky_2c.py
 ```
 
-## Gate B revision (`FRONTS`) run 1 results · 27 December 2026 · `fd40ec8`
+## Gate B revision (`FRONTS`) run 1 results · 27 December 2026 · `1de8c15`
 
 Passed `81/81` ledger (`±18%` `year_factor`), `27/27` concentration, `27/27` sky sites, `both_endings`, `masks_used`, `scenes`, `52/52` paired coast→interior arrivals (`+10.1` to `+21.5 h`, 18 wet/dry splits), `0` cold-front warming reversals, and legacy `RUN1` parity. Front counts: coast `66` (`18.2%` dry), interior `65` (`40.0%` dry), mountain edge `150` (`22.7%` dry). Earth cities (seed 0): London `4.7/yr` (`21%` dry; 3-seed mean `5.4`), Numazu `7.3/yr` (`32%` dry), Beijing `8.7/yr` (`42%` dry; 3-seed mean `7.3`), Singapore `0.0/yr`. 2A pacing: `11-dev` `17.0 h / 81.7 h`, `earth30` `16.0 h / 70.4 h` (1.6 h below 72 h), `earth40` `16.0 h / 76.0 h`, tropical ratios `0.041–0.046`.
 
@@ -107,13 +107,13 @@ b67e24b99de1b0183c2bdaeb891836a09338fff129e01b71d8cd87440792146b  tools/atmosphe
 5dbef5a862afe27ee9aa4505570cd7c23d7172d0a51a2016a17c1cfffcf58226  tools/atmosphere/weather_2b.py
 ```
 
-## Gate B revision (`fronts_v2`) results · 27 December 2026 · `cb9abe5`
+## Gate B revision (`fronts_v2`) results · 27 December 2026 · `dec9a8b`
 
 **Every registered mark passed on the single run:** **`81/81`** ledger (`±18%` `year_factor`, `samples_kept: true`, `year_end_smooth: true`), **`27/27`** concentration, **`27/27`** cloud sites, and **`5/5`** cloud marks (`ledger_and_rain`, `notice`, `both_endings`, `masks_used`, `scenes`). This is now the accepted Phase 2 weather (`.local/atmosphere/2c/fronts_v2/`).
 
 **Front warnings (`≥ 3 h` lead before first rain/snow) and ordinary-hour base rates**
 
-| Place | `fronts` (`fd40ec8`) any | `fronts_v2` (`cb9abe5`) any (vs ordinary) | `fronts_v2` `streaks`/`veil` (vs ordinary) |
+| Place | `fronts` (`1de8c15`) any | `fronts_v2` (`dec9a8b`) any (vs ordinary) | `fronts_v2` `streaks`/`veil` (vs ordinary) |
 |---|---:|---:|---:|
 | Coast | 28/54 (52%, med 3.0 h) | **31/54 (57%, med 3.0 h)** vs 18.6% | 20/54 (37%) vs 1.6% |
 | Interior | 17/39 (44%, med 1.0 h) — *miss* | **24/39 (62%, med 6.0 h)** vs 8.9% | 20/39 (51%) vs 0.6% |

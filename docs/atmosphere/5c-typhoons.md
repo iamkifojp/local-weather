@@ -4,7 +4,7 @@ Approved by the owner on 30 December 2026. Keep the 1.2 track physics and the ex
 
 ## Entry review
 
-Reviewed `5d5703c^..98ac1f8`. The 5B fixes, saved 1/1 report and owner approval of both clips close 5B. No open PRs or unresolved earlier gates. The Learning Helper overlap was accepted. Prior calibration misses, memory and isolated tick watches stand. Long-play 4E and real mouse checks remain deferred. World clouds and forecast presentation stay in 5D, translations in 6B and planet tuning in 6C.
+Reviewed `735aba8^..ebf23b4`. The 5B fixes, saved 1/1 report and owner approval of both clips close 5B. No open PRs or unresolved earlier gates. The Learning Helper overlap was accepted. Prior calibration misses, memory and isolated tick watches stand. Long-play 4E and real mouse checks remain deferred. World clouds and forecast presentation stay in 5D, translations in 6B and planet tuning in 6C.
 
 ## 5C-1 · Deferred by owner
 
@@ -108,7 +108,7 @@ At most two per tile per typhoon, outside the eye. Use two fixed draws per tile 
 
 ### 5C-4 evidence
 
-30 December 2026 · Reviewed 5C-3 through `fa30178`. No open PRs. Overlap corrected first. The owner deferred pre-load flood overrides to 6A.
+30 December 2026 · Reviewed 5C-3 through `87279c1`. No open PRs. Overlap corrected first. The owner deferred pre-load flood overrides to 6A.
 
 - [Formation](../../src/Climate/TornadoThresholds.cs) uses world, tile and track identity. At 70 m/s the two draws give a 9% chance of two if both placements are possible and the storm stays strong for another sample. No retries after a failed placement or suppressed opportunity. The first formation sends the warning. On reload or New Year, reconstruct past crossings from modelled winds. If the first warning cannot be matched by colony, label and tick in the archive, suppress the second. No new save fields.
 - [Live tornadoes](../../src/Game/TyphoonTornado.cs) follow the downwind heading and fade in the eye or on loss of weather control. Normalize speed at formation by 80 m/s for the unchanged four tiers (steps at 44, 56 and 68 m/s). Both types require regional storms and tornadoes, with typhoons also required for spin-ups. Direct wind damage remains independent.
@@ -117,7 +117,7 @@ At most two per tile per typhoon, outside the eye. Use two fixed draws per tile 
 
 ### 5C-1 to 5C-4 review fixes · 30 December 2026
 
-Reviewed `98ac1f8..b30c557` before 5C-5 and fixed all six findings:
+Reviewed `ebf23b4..e243fd9` before 5C-5 and fixed all six findings:
 
 1. **Roof lift shelter (`TyphoonWindDamage.cs`):** Roof lift (`target == null`) is no longer blocked by artificial walls or closed doors; only natural/smoothed rock, overhead mountain (`isThickRoof`), and mature trees shelter roofs.
 2. **Flood window expiry (`TyphoonPassage.cs`, `RiverFlood.cs`):** Added `SampleEndTick = HourAfter(end) * Hour` so live `TyphoonRain` windows are not evicted and rebuilt on the final sampled hour of non-hour-aligned storms.

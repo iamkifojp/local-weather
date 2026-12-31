@@ -52,7 +52,7 @@ Ran the registered command once. Validated seven SVGs as XML. Raw paths, repeate
 <a id="claude-review"></a>
 ## Claude Code review · 27 December 2026
 
-**Keep the wobble. Do not adopt the moving systems it was paired with until their wind is limited.** Reviewed `66f18a4..114d5ec`, both rounds. Rerunning both registered commands gave identical tracks, scores and audits. A separate calculation from the saved endpoints matched the separations. The wobble matches its registration, and the controls match the first round. Reproduce the figures below with
+**Keep the wobble. Do not adopt the moving systems it was paired with until their wind is limited.** Reviewed `9e2a4a0..c0dd654`, both rounds. Rerunning both registered commands gave identical tracks, scores and audits. A separate calculation from the saved endpoints matched the separations. The wobble matches its registration, and the controls match the first round. Reproduce the figures below with
 
 ```sh
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.review_wobble_3a2

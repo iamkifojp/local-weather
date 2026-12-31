@@ -49,7 +49,7 @@ python3 -B -m tools.atmosphere.run_1t5
 
 ## Results · 26 December 2026
 
-**`seasonal_with_mountain` passed every mark and is the registered choice.** `seasonal` also passed. Scored once at `cf448e4` into `.local/atmosphere/1t5/`. Nothing was changed after scoring.
+**`seasonal_with_mountain` passed every mark and is the registered choice.** `seasonal` also passed. Scored once at `8978d8a` into `.local/atmosphere/1t5/`. Nothing was changed after scoring.
 
 | | Within 45° | Similarity | Vector RMSE, m/s | Mean speed, m/s |
 |---|---:|---:|---:|---:|
@@ -100,4 +100,4 @@ Add `seasonal_with_mountain` to the tentative freeze. The candidate becomes `P3_
 
 ### Owner decision · 26 December 2026
 
-The owner approved adding `seasonal_with_mountain` to the **tentative freeze**, now `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain`. The ice rule is `ice_1t5.OPTIONS[3]`, scored at `cf448e4`. After the Codex review, the owner approved the [final freeze and handoff to 1E](../../IMPLEMENTATION_PLAN.md#final-1e-freeze). The plan records the Greenland region and frozen summit limitations.
+The owner approved adding `seasonal_with_mountain` to the **tentative freeze**, now `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain`. The ice rule is `ice_1t5.OPTIONS[3]`, scored at `8978d8a`. After the Codex review, the owner approved the [final freeze and handoff to 1E](../../IMPLEMENTATION_PLAN.md#final-1e-freeze). The plan records the Greenland region and frozen summit limitations.

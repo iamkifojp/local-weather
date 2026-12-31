@@ -1,6 +1,6 @@
 # Stage 2D · Independent Review and Gate B Recommendation
 
-**27 December 2026 · Antigravity.** Offline review of [`.local/atmosphere/2c/clean/`](2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--285a85d) (`476f71d`, registered at `285a85d`). No runtime code, saves, settings, or model equations changed.
+**27 December 2026 · Antigravity.** Offline review of [`.local/atmosphere/2c/clean/`](2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--e338b13) (`5abc1d3`, registered at `e338b13`). No runtime code, saves, settings, or model equations changed.
 
 ## 1. Phase Gate & Method
 
@@ -105,6 +105,6 @@ T1 retains its existing prerequisites: Planetsmith-only runtime reader behind a 
 ## 8. Owner Gate B Decisions & Post-2D Revision · 27 December 2026
 
 - **4-day `disturbance` rhythm:** Accepted as-is for play.
-- **Front variety (Option 1) & ±18% yearly rainfall variation (Option 3) & grazing-low `cf < wf` clamp:** Approved, implemented as opt-in (`weather_2b.FRONTS` + `sky_2c` `fronts_v2`), and **passed every mark** ([results](front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5), `.local/atmosphere/2c/fronts_v2/`). Recorded 2A pacing note: `earth30` median interval `70.4 h` (1.6 h below 72 h).
+- **Front variety (Option 1) & ±18% yearly rainfall variation (Option 3) & grazing-low `cf < wf` clamp:** Approved, implemented as opt-in (`weather_2b.FRONTS` + `sky_2c` `fronts_v2`), and **passed every mark** ([results](front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--dec9a8b), `.local/atmosphere/2c/fronts_v2/`). Recorded 2A pacing note: `earth30` median interval `70.4 h` (1.6 h below 72 h).
 - **Day–night temperature cycle:** Items #1/#2 (sunrise/sunset timing, seasonal day length) are left to *Realistic Axial Tilt* / *Tilt the Planet!*. Items #3/#4/#5 (clear winter night cooling, cloud-cover dampening, polar fallback) stay deferred to Phase 4.
 - **Selected T1/T2 trial colony:** **Beijing twin** (`11-dev-earth30`, `tile 314338`, `40.1°N, +27.6°`, `277 m`, `526.4 mm/yr`, `−11.8..+38.7 °C`, `18%` snow, `6.7` fronts/yr, `30%` dry fronts; previews in `.local/atmosphere/2c/fronts_v2/trial_beijing/`).

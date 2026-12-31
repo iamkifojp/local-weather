@@ -555,7 +555,7 @@ tool=tools/atmosphere/check_6c5/weather
 
 ### 95% belt strength and northward-only trials · 31 December 2026
 
-**Review of the previous trials.** The `be0ca4e` checker reproduced all five committed result files byte for byte. The levelling, belt and phase arms change one term each, and the wet-season lock holds. One gap in the screen: the 0.25 m/s single-cell veto covered the 44 cells nearest Australia and Indonesia, while the other 28 southern coastal cells counted only through their mean. The 80% belt lost 0.91 m/s at 13.75°S, 48.75°E in northern Madagascar in June–August, larger than the 0.58 m/s quoted for the nearby cells. No earlier verdict changes, since all six arms had already failed.
+**Review of the previous trials.** The `474d21a` checker reproduced all five committed result files byte for byte. The levelling, belt and phase arms change one term each, and the wet-season lock holds. One gap in the screen: the 0.25 m/s single-cell veto covered the 44 cells nearest Australia and Indonesia, while the other 28 southern coastal cells counted only through their mean. The 80% belt lost 0.91 m/s at 13.75°S, 48.75°E in northern Madagascar in June–August, larger than the 0.58 m/s quoted for the nearby cells. No earlier verdict changes, since all six arms had already failed.
 
 **Before scoring.** Test the following on the same private wind fields, latitude fades and June–November window as before. Keep the 250–1,000 km taper, storm evolution, 27–37° ocean, monsoon and levelling fixed. All coefficients apply at every longitude.
 
@@ -924,7 +924,7 @@ The approved rules now run in the game, in [PlanetCheck.cs](../../src/Climate/Pl
 
 **Not included.** The 27–37° ocean is still an offline candidate. The northward belt change and the outer fade [followed later the same day](#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026). The storm track row was never approved. Sea adjustments leave no edge offline, but the world map in the game was not compared. The owner chose to skip that look for now.
 
-The finished 6C-4 trial tool (`trial_6c4b`) replaces two storm files with its own copies and no longer builds against the current code. Use commit `c22f3ec` to repeat it. `parity_4a` and `study_6c3` still build.
+The finished 6C-4 trial tool (`trial_6c4b`) replaces two storm files with its own copies and no longer builds against the current code. Use commit `30a75bd` to repeat it. `parity_4a` and `study_6c3` still build.
 
 ```sh
 "$dotnet10" tests/Climate.Tests/bin/Release/net10.0/LocalWeather.Climate.Tests.dll planet-check
@@ -938,7 +938,7 @@ The finished 6C-4 trial tool (`trial_6c4b`) replaces two storm files with its ow
 
 - **Belt change.** Keep it as a separate northward field for days 20 and 35 and add it by the hour in the June–November window. `Dates` stays as it was, so storms, moving systems, sea temperature and rain cannot change. Darwin’s hourly local wind must equal the `beltnorth95` column to rounding. One intended difference: the trial skipped hours too calm to have a direction and the game does not.
 - **Outer fade.** Apply it to a storm’s wind at a place only. The wind curve behind pressure and rain, the edge behind cloud and floods, and the map circle keep the old shape. Each storm hour must equal `Tapered()` of the saved wind. Expect 908, 826 and 900 hours at 12 m/s or more in years 0–9, 60–69 and 70–79, with gale hours unchanged at 360, 321 and 325.
-- **Locks.** December–May everyday wind, places outside 0–20°S, rain, cloud, temperature and tracks identical to `07799ab`. Gales and warnings of strong typhoons unchanged.
+- **Locks.** December–May everyday wind, places outside 0–20°S, rain, cloud, temperature and tracks identical to `f54becc`. Gales and warnings of strong typhoons unchanged.
 - **Report.** Typhoon hours and warning times at Numazu, Miami and Darwin, and loading time.
 
 ### Result
@@ -964,7 +964,7 @@ The longest delay is 39 hours. Two visits start earlier, both at Numazu, not tra
 
 **Known limits.** The world map circle still marks the old, wider edge, so faint outer wind stops before it. Both changes were scored on the 27–37° ocean, which is not in the game. Darwin’s dry season stays too windy. Warnings and the storm preview were not watched in the game with a passing typhoon. No full suite.
 
-**Reproduce.** `Weather.dll game` compares with the saved `taper`, `validation` and `northward` exports. Make those with commit `07799ab`: the older trial commands would now apply the changes twice. `parity_4a` and `study_6c3` still build.
+**Reproduce.** `Weather.dll game` compares with the saved `taper`, `validation` and `northward` exports. Make those with commit `f54becc`: the older trial commands would now apply the changes twice. `parity_4a` and `study_6c3` still build.
 
 ## Real Earth cannot run 1.2 weather yet · 31 December 2026
 

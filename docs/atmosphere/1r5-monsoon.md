@@ -2,13 +2,13 @@
 
 ## Registered protocol · 26 December 2026
 
-Codex substituting for Claude Code. The [roadmap](../../IMPLEMENTATION_PLAN.md#atmosphere-1r-5) and preceding diff at `1e9e32a` were reviewed. No new blockers or open PRs. Prior carryovers and the two P3 exceptions stand. The owner skipped the ocean drag trial. No new worlds, game work, reserved seeds, currents or ridge deflection.
+Codex substituting for Claude Code. The [roadmap](../../IMPLEMENTATION_PLAN.md#atmosphere-1r-5) and preceding diff at `42470a2` were reviewed. No new blockers or open PRs. Prior carryovers and the two P3 exceptions stand. The owner skipped the ocean drag trial. No new worlds, game work, reserved seeds, currents or ridge deflection.
 
 ### Hypothesis and fixed ladder
 
 A heated landmass can move the pressure minimum away from the equator across a whole longitude sector, including coastal water. A broad high plateau might strengthen the gradient without applying the same deep low to every hot desert. Test the low first, then an upper high and winter ridge. This is a pressure approximation to seasonal convergence migration. It does not calculate precipitation or transport moisture. No momentum adjustment in this run because a residual after correcting pressure has yet to be established.
 
-[Equations](../../tools/atmosphere/regional_1r5.py) operate on frozen P3 at `394dc75`. All widths are degrees, heights metres and pressure increments relative hPa. S is P3 spherical Gaussian smoothing. R(x,a,b) is smoothstep on the clipped fraction (x−a)/(b−a). For each hemisphere h = ±1 let y = h × latitude, s = max(0,h × land phase)² and w = max(0,−h × land phase)². G(c,b) = exp(−0.5((y−c)/b)²). B(x,c,b) averages a field over latitude at each longitude with weights cos(latitude) × G(c,b).
+[Equations](../../tools/atmosphere/regional_1r5.py) operate on frozen P3 at `1538a05`. All widths are degrees, heights metres and pressure increments relative hPa. S is P3 spherical Gaussian smoothing. R(x,a,b) is smoothstep on the clipped fraction (x−a)/(b−a). For each hemisphere h = ±1 let y = h × latitude, s = max(0,h × land phase)² and w = max(0,−h × land phase)². G(c,b) = exp(−0.5((y−c)/b)²). B(x,c,b) averages a field over latitude at each longitude with weights cos(latitude) × G(c,b).
 
 With land fraction L and P3 seasonal sea-level temperature minus its annual mean D, define H = L × R(D,0,5).
 
@@ -36,7 +36,7 @@ Run `python3 -B -m tools.atmosphere.run_1r5` once after registration. The [runne
 
 ## Results and recommendation · 26 December 2026
 
-**No freeze.** Scored once at `7e52a6c`. Every T candidate restored the South Asian summer winds and both external surface reversals. All failed the open-ocean 850 hPa belt check, two winter recovery checks and the strict North Pacific comparison. Keep P3 as the accepted planetary base. Stop before 1O.
+**No freeze.** Scored once at `3dc13f3`. Every T candidate restored the South Asian summer winds and both external surface reversals. All failed the open-ocean 850 hPa belt check, two winter recovery checks and the strict North Pacific comparison. Keep P3 as the accepted planetary base. Stop before 1O.
 
 **T3 is the best starting point for further diagnosis.** T1 already reverses the circulation. T2 brings the northwest Indian low close to ERA5 and improves all four South Asian summer direction errors. T3 restores both upper winds without changing the two lower layers. T4 reduces the number of failing ocean cases from three to one, but worsens the Indian winter error and recovers no additional row. No evidence here calls for a momentum adjustment.
 
@@ -149,7 +149,7 @@ Evidence lives in `.local/atmosphere/1r5/` with 25 seasonal maps, nine CSVs, `re
 
 ## Review · 26 December 2026 · Claude Code
 
-**No freeze stands.** The code matches the registered equations and the 1R-5 session log shows no scoring before `7e52a6c`. The findings below correct parts of the interpretation above. The registered protocol and results are unchanged.
+**No freeze stands.** The code matches the registered equations and the 1R-5 session log shows no scoring before `3dc13f3`. The findings below correct parts of the interpretation above. The registered protocol and results are unchanged.
 
 1. **The two winter misses come from 1P's drag change.** Arabian Sea surface DJF error is 3.75° in P0, 19.55° in P1_drag and 19.95° in P3. India 850 hPa DJF is 2.46°, 13.09° and 13.08°. T1–T3 have no winter term for the cooled hemisphere, and T4 worsens India to 15.06°. With drag frozen, winter pressure gradients are unlikely to be the right lever.
 2. **The 29–40° taper creates a false easterly jet.** Averaged over 60–120°E at 33.75°N in JJA, T3's 850 hPa zonal wind is −1.66 relative (about −9.7 m/s at P3 scale) against −0.1 m/s in ERA5. With the taper removed it is −0.82. 11-dev shows the same bands on days 20 and 50. No registered check covers this.

@@ -2,9 +2,9 @@
 
 ## Registered protocol · 26 December 2026 · Antigravity
 
-General gyre-aware western/eastern boundary currents and coastal Ekman upwelling on top of frozen [`U2_broad`](1r5b-monsoon.md#revised-owner-decision--26-december-2026) (`regional_1r5b.LADDER[1]` at `d167944`). `P3_belts` remains the fixed comparison.
+General gyre-aware western/eastern boundary currents and coastal Ekman upwelling on top of frozen [`U2_broad`](1r5b-monsoon.md#revised-owner-decision--26-december-2026) (`regional_1r5b.LADDER[1]` at `3e17470`). `P3_belts` remains the fixed comparison.
 
-**Phase gate.** Clear: `1A`–`1C`, `1M`, `1D`, `1R`, `1R-2`, `1R-3`, `1R-4-1`, `1R-4-2`, `1P`, `1R-5`, and `1R-5b` (reviewed by Antigravity and switched to `U2_broad` at `94cd370`) have no unapproved blockers. Recorded carryovers/exceptions stand (1.1 carryovers, 1P NH surface westerly exceptions, 1R-5b DJF winter exceptions, revised away-from-monsoon-coast ocean check, `0.01°` P3 cap tolerance, `U2_broad` limits). `1E` and `parity-beta*` remain blocked until after `1T`. No earlier modules, `src/`, `Mod/`, or `.local/` archives are modified.
+**Phase gate.** Clear: `1A`–`1C`, `1M`, `1D`, `1R`, `1R-2`, `1R-3`, `1R-4-1`, `1R-4-2`, `1P`, `1R-5`, and `1R-5b` (reviewed by Antigravity and switched to `U2_broad` at `13f57aa`) have no unapproved blockers. Recorded carryovers/exceptions stand (1.1 carryovers, 1P NH surface westerly exceptions, 1R-5b DJF winter exceptions, revised away-from-monsoon-coast ocean check, `0.01°` P3 cap tolerance, `U2_broad` limits). `1E` and `parity-beta*` remain blocked until after `1T`. No earlier modules, `src/`, `Mod/`, or `.local/` archives are modified.
 
 ### Model equations (`tools/atmosphere/ocean_1o.py`)
 
@@ -48,7 +48,7 @@ Run `python3 -B -m tools.atmosphere.run_1o` once into `.local/atmosphere/1o/`.
 
 ## Results and recommendation · 26 December 2026 · Antigravity
 
-Scored once at `ddabbdb` into `.local/atmosphere/1o/` (following the pre-registration commit `393da6a` and import fix `ddabbdb`). **`recommendation = None`.** Every candidate **passed all 3 SST marks** and **passed 12 of 14 atmospheric checks**, failing only the two tight P3 DJF exception caps by `+0.09°` to `+0.79°` when coupled back into air temperature. Nothing is frozen until the owner decides.
+Scored once at `6044840` into `.local/atmosphere/1o/` (following the pre-registration commit `8893257` and import fix `6044840`). **`recommendation = None`.** Every candidate **passed all 3 SST marks** and **passed 12 of 14 atmospheric checks**, failing only the two tight P3 DJF exception caps by `+0.09°` to `+0.79°` when coupled back into air temperature. Nothing is frozen until the owner decides.
 
 ### Integrity & solver convergence
 
@@ -121,7 +121,7 @@ Inspected `sst_annual.png`, `sst_seasonal.png`, `sst_dev_worlds.png`, `O2_gyre_u
 
 ## Owner decision · 26 December 2026
 
-**`O3_soft` (`ocean_1o.LADDER[3]`, `α_air = 0.25`) is frozen at `ddabbdb` as the atmospheric+ocean base for `1T`.** `P3_belts` remains the fixed comparison. The owner chose `O3_soft` to retain ocean–atmosphere coupling (all 3 SST marks passed, global and tropical SLP correlation improved in all four seasons, `North Pacific westerlies` JJA cleared back under the original `+10°` limit at `21.10°`, Japan surface winds improved) while preserving comfortable `250 hPa` speed margin (`1.465×` vs `O2`'s `1.499×`) and smaller upper-wind side shifts (`≤ 4.5°` vs `8.9°`).
+**`O3_soft` (`ocean_1o.LADDER[3]`, `α_air = 0.25`) is frozen at `6044840` as the atmospheric+ocean base for `1T`.** `P3_belts` remains the fixed comparison. The owner chose `O3_soft` to retain ocean–atmosphere coupling (all 3 SST marks passed, global and tropical SLP correlation improved in all four seasons, `North Pacific westerlies` JJA cleared back under the original `+10°` limit at `21.10°`, Japan surface winds improved) while preserving comfortable `250 hPa` speed margin (`1.465×` vs `O2`'s `1.499×`) and smaller upper-wind side shifts (`≤ 4.5°` vs `8.9°`).
 
 **Updated exceptions and carried-forward limits.**
 - `Arabian Sea` surface DJF cap updated from `19.95°` (`P3`) to `20.34°` (`+0.39°`).
@@ -129,4 +129,4 @@ Inspected `sst_annual.png`, `sst_seasonal.png`, `sst_dev_worlds.png`, `O2_gyre_u
 - `North Pacific westerlies` surface JJA cleared back under the original `P0 + 10°` limit (`21.10°` vs `21.14°`).
 - Remaining limits carried forward: false jet `4.84 m/s` (limit `5.0`), `11-dev` away-from-coast 850 hPa `+9.14°` (limit `10°`), `India & Bay` 250 hPa JJA speed `1.465×` (limit `1.50×`), `Western Europe` SST `−0.61°C` vs ERA5 `+3.14°C`, and `Japan` JJA 850 hPa `18.62°`.
 
-Codex reviewed `94cd370..ecb5154` on 26 December. All 45 code and 36 output hashes matched, and all 312 control rows matched U2. Corrected the Arabian Sea control (19.93° for U2, 19.95° for P3) and Japan summer lower error (18.62° for O3, 18.40° for U2). `1E` and `parity-beta*` remain blocked.
+Codex reviewed `13f57aa..e677108` on 26 December. All 45 code and 36 output hashes matched, and all 312 control rows matched U2. Corrected the Arabian Sea control (19.93° for U2, 19.95° for P3) and Japan summer lower error (18.62° for O3, 18.40° for U2). `1E` and `parity-beta*` remain blocked.

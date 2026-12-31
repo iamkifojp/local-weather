@@ -6,7 +6,7 @@ Registered before running or scoring the 20-year forecast comparison. No retunin
 
 ### Frozen inputs
 
-Uses the owner-frozen [3C-6 `taper` typhoon model](3c6-taper.md#owner-freeze) at `6223da4` on Earth (game calendar, 60-day year, seed `-1401110502`), with no edits to any frozen Phase 1–3C module, `src/`, or `Mod/`:
+Uses the owner-frozen [3C-6 `taper` typhoon model](3c6-taper.md#owner-freeze) at `19a55cf` on Earth (game calendar, 60-day year, seed `-1401110502`), with no edits to any frozen Phase 1–3C module, `src/`, or `Mod/`:
 
 - Birth pools: `.local/atmosphere/3c6/pools.pkl` (`8° ≤ |latitude| < 25°`, `132` regions, `LATE=2`, `SHARP["game"]=1.0`, `TRIES["game"]=200`).
 - Steering: `Trade(env.winds, "UV", OWN)` wrapped with `trial_3c6.Taper` (`tau = 36 h, sigma = 1.2 m/s` and `tau = 9 h, sigma = 2.4 m/s`, tapered by `x²(3−2x)` from `12°` to `0` at `4°`).
@@ -55,7 +55,7 @@ Input hashes: [docs/atmosphere/3d1/inputs.sha256](3d1/inputs.sha256).
 
 **Owner accepted · 28 December 2026.** Adopted **`extrapolate_systems`** for `0–120 h` with `0–48 h` reliable for strike warnings, `48–72 h` as a broad watch corridor, and `96–120 h` as wide cone/outlook only. Cleared to proceed to **3D-2 · Codex**. (Minor caption note on `example_issues.png` — `"Star: colony"` vs red-dot marker — skipped by owner.)
 
-**`extrapolate_systems` is clearly the best method at every lead time (`12–120 h`)**, beating `constant_velocity`, `persistence_steering` and the `seasonal_climate` diagnostic ablation in track error, landfall detection and dissipation timing. It also beats the first two on colony false alarms and consecutive-issue stability. The seasonal ablation is slightly better on `r_outer` false alarms (`0.332` against `0.336`) and steadier between issues (`0.96°` against `1.20°` median correction). No retuning was performed. After registration (`852b154`), `score_3d1.py` required two non-physics fixes only: passing `"valid_tick"` to `_first_landfall_tick` for forecast rows, and replacing `matplotlib` plotting with `PIL` rendering (all 10 other files in `inputs.sha256` remain byte-for-byte unchanged).
+**`extrapolate_systems` is clearly the best method at every lead time (`12–120 h`)**, beating `constant_velocity`, `persistence_steering` and the `seasonal_climate` diagnostic ablation in track error, landfall detection and dissipation timing. It also beats the first two on colony false alarms and consecutive-issue stability. The seasonal ablation is slightly better on `r_outer` false alarms (`0.332` against `0.336`) and steadier between issues (`0.96°` against `1.20°` median correction). No retuning was performed. After registration (`a2f6c1f`), `score_3d1.py` required two non-physics fixes only: passing `"valid_tick"` to `_first_landfall_tick` for forecast rows, and replacing `matplotlib` plotting with `PIL` rendering (all 10 other files in `inputs.sha256` remain byte-for-byte unchanged).
 
 ### Parity & invariance checks
 

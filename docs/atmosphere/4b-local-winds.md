@@ -25,7 +25,7 @@ Two colonies in the same region should have different wind because of the ground
 - **Accepted:** the 4A-2 single-year temperature, 4A-4 shower timing, about 100 MiB of memory, and the 1T-4 selection misses.
 - **Deferred:** narrower-storm floods (5C), planet tuning (6C), cold cyclones (after the mod).
 - **Watch:** one unexplained 674 ms tick, not repeated.
-- **Not reviewed by another tool:** `5fe7373..33cad37`, the 4A closing fix and records. For the next incoming agent.
+- **Not reviewed by another tool:** `fc7e385..0a072b9`, the 4A closing fix and records. For the next incoming agent.
 
 ## What was found
 
@@ -143,7 +143,7 @@ Code: [rule](../../tools/atmosphere/local_4b.py), [idealized places](../../tools
 
 ## 4B-1 results · 29 December 2026
 
-**No version passed every mark, so 4B-1 stops for the owner's decision.** Registered at `b5f8cd7`, scored once, no number changed afterwards. Breezes and direction work. The average speed at mountain edges does not.
+**No version passed every mark, so 4B-1 stops for the owner's decision.** Registered at `c53a573`, scored once, no number changed afterwards. Breezes and direction work. The average speed at mountain edges does not.
 
 | Chosen on | Version | Tested on | Missed |
 |---|---|---|---|
@@ -221,7 +221,7 @@ The owner approved one revised version and one more run. Same data, so a pass is
 
 ### Revision results · 29 December 2026
 
-**One mark missed: average speed at eastern mountain edges.** Registered at `4dee61d`, scored once. **The owner accepted it the same day**, with the missed mark and shelter strength as a design choice.
+**One mark missed: average speed at eastern mountain edges.** Registered at `c07d63d`, scored once. **The owner accepted it the same day**, with the missed mark and shelter strength as a design choice.
 
 | No local layer → before → revised | West | East |
 |---|---|---|

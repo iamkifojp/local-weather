@@ -93,7 +93,7 @@ East Asia is land at 28–45°N, 105–122°E. Northwest Pacific is ocean at 28�
 
 **Limits for 1C.** On day 20 water is still warmer than land along most coasts at 45–60°N. Treat summer contrasts there as an input limitation before blaming the model. Land seasons span winter nights to summer afternoons, with a median amplitude of 15.4 °C against about 9.3 °C after subtracting the daily part. Earth's deeper bathymetry can also increase the frozen model's within-cell elevation spread and surface drag. Retain these effects in the first unchanged run and distinguish them from errors in circulation. Do not add a second coastal temperature adjustment.
 
-Three synthetic checks passed for decoding, local seasons and biome hashes. The frozen grid produced finite inputs in 10,332 populated cells plus 36 filled cells. Contract and model files match `0fb0ab1`, and the serialized ModelConfig matches 1A exactly. No wind calculation, Earth fitting, live compatibility check, game launch or reserved-world access in 1B. Next is 1C with independent seasonal observations.
+Three synthetic checks passed for decoding, local seasons and biome hashes. The frozen grid produced finite inputs in 10,332 populated cells plus 36 filled cells. Contract and model files match `8833862`, and the serialized ModelConfig matches 1A exactly. No wind calculation, Earth fitting, live compatibility check, game launch or reserved-world access in 1B. Next is 1C with independent seasonal observations.
 
 ## Source credits
 

@@ -1,6 +1,6 @@
 # 3A-2 · Steering revision after the crossing stop
 
-Registered 27 December 2026 against 0849be1. The owner accepted [Antigravity's recommendation](3a-tracks.md#antigravity-review-result) with the following qualifications. The 19 physical and 18 matched crossings remain open. There were 79 shared fixes at exactly 25°. Initial directions at all weights and the deduplicated bend ranking were seen before registration. A rising weight has no full-track result. Environmental growth and decay, pressure, size and intensity coupling stay in 3B. Calibrate against IBTrACS, including early deaths, with ERA5 for environmental context. 1.1 supplies a gameplay control. No equator cutoff or latitude exclusion.
+Registered 27 December 2026 against 84476b6. The owner accepted [Antigravity's recommendation](3a-tracks.md#antigravity-review-result) with the following qualifications. The 19 physical and 18 matched crossings remain open. There were 79 shared fixes at exactly 25°. Initial directions at all weights and the deduplicated bend ranking were seen before registration. A rising weight has no full-track result. Environmental growth and decay, pressure, size and intensity coupling stay in 3B. Calibrate against IBTrACS, including early deaths, with ERA5 for environmental context. 1.1 supplies a gameplay control. No equator cutoff or latitude exclusion.
 
 ## Inputs and command
 

@@ -4,7 +4,7 @@
 
 ## Entry check
 
-Clear through `44f216d`. The owner approved [4D](4d-clouds-shadows.md). Its final scenario passed 1/1 in `pickle-u0vp08bj`. The shared checkbox fix passed its Tier 0 Release build. Live and regression checks were skipped per Tier 0. GitHub showed no open PRs and no statuses on the tracked remote commit. Local changes are unpushed.
+Clear through `45fc547`. The owner approved [4D](4d-clouds-shadows.md). Its final scenario passed 1/1 in `pickle-u0vp08bj`. The shared checkbox fix passed its Tier 0 Release build. Live and regression checks were skipped per Tier 0. GitHub showed no open PRs and no statuses on the tracked remote commit. Local changes are unpushed.
 
 Earlier accepted misses and deferrals stand, including 4A and 4B speed and memory, the 4C rain fade, world clouds in 5D and planet calibration in 6C. During ordinary observations, note any repeat of the 674 ms tick and any available memory readings alongside 4D’s 98.6–112.6 MiB range.
 

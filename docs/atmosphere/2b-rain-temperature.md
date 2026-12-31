@@ -2,7 +2,7 @@
 
 ## Registration · 27 December 2026 · Codex
 
-2A replay cleared in 4d96d4f. No open PRs or listed CI runs. Prior accepted limits and policy skips unchanged. Offline only. Use the exact [2A inputs and controls](2a-systems-and-fronts.md), no reserved worlds. Preserve SC+M2+I, FZ and blend_bounded at moderate pacing. Relative wind to m/s multipliers 3.792324, 5.871622 and 23.193407 from 1E (full precision in runner). All directions from, system motion toward. Calm below 0.08 relative units has no bearing.
+2A replay cleared in 48cec41. No open PRs or listed CI runs. Prior accepted limits and policy skips unchanged. Offline only. Use the exact [2A inputs and controls](2a-systems-and-fronts.md), no reserved worlds. Preserve SC+M2+I, FZ and blend_bounded at moderate pacing. Relative wind to m/s multipliers 3.792324, 5.871622 and 23.193407 from 1E (full precision in runner). All directions from, system motion toward. Calm below 0.08 relative units has no bearing.
 
 ### Calibration
 
@@ -33,7 +33,7 @@ e7ca77334ba4d6ccc857c5fc62ef12a5349014c6aee7ffe95429cd26aea1d2c5  tools/atmosphe
 - Daily solar range 3–26°C, maximum 15 local, modulated by latitude, season, continentality, aridity, moisture, lift and speed. Front transitions span four hours with 14 h relaxation, combined air effect limited to ±6°C. Rain cooling up to 3°C. Remove a continuous piecewise linear baseline fitted to each 15-day mean. Require ≤0.1°C drift each block. Snow at or below 0°C, rain above, using the same corrected temperature. No inferred cloud layers.
 - Diagnostic masks in trace_2b.py. Compare days 5/20/35/50, ocean fraction >0.5 at 10–25° for trades. Earth uses verified 1B inputs and cached seasonal ERA5 winds only. Daily flux and migration are model proxies. No daily observational claims. First miss goes to owner before any correction.
 
-## First pass · b2d9f88 · stopped for owner review
+## First pass · c13cff7 · stopped for owner review
 
 The registered command completed in 26.44 s. **79 of 81 site-years passed.** No corrections or retries. The two misses are concentration failures in year 1. Both peaks came from fronts. A single multiplier preserved a disproportionate share of the year's raw weight in one hour.
 
@@ -97,7 +97,7 @@ Proposed single correction, subject to approval. Cap each hour at the registered
 
 ## Registered correction · 27 December 2026
 
-Owner approved the one correction for concentration and excessive tropical frequency. Reviewed 4d96d4f..7f0a0de and the saved replay. No other open gate items. Earlier deferrals and skips stand. Retain the first pass under pass1 and use pass2 for the single `python3 -B -m tools.atmosphere.run_2b` run. All original inputs, locations, atmospheric fields, clock, replay tolerances, concentration limits and pass marks remain fixed. Reuse the verified raw export, no game launch.
+Owner approved the one correction for concentration and excessive tropical frequency. Reviewed 48cec41..be8908d and the saved replay. No other open gate items. Earlier deferrals and skips stand. Retain the first pass under pass1 and use pass2 for the single `python3 -B -m tools.atmosphere.run_2b` run. All original inputs, locations, atmospheric fields, clock, replay tolerances, concentration limits and pass marks remain fixed. Reuse the verified raw export, no game launch.
 
 1. Apply a continuous suppression factor to nonfrontal lift. Sensitivity is local humidity index times a ramp from 5 to 20°C seasonal temperature. At full sensitivity the existing wave drives activity from zero at 0.30 to full at 0.75. Leave frontal lift intact. No site classes, new random rolls or wet-day quotas. Temperature equations stay fixed, with updated lift and raw precipitation feeding the range and cooling. Report wet hours, wet calendar days and longest dry runs against the first pass for both monsoon controls, tropical and island sites. These are frequency diagnostics, without a new pass threshold.
 2. Fix excessive hours at min(100 mm, 10% of budget) and iteratively scale the remaining positive weights to the remaining amount. A lack of capacity fails without creating new wet hours. The ledger scale applies to unsaturated hours and capped marks hours at the ceiling. Include synthetic zero, surplus and infeasible checks. Compare amounts and timing before and after scaling.
@@ -110,7 +110,7 @@ d41920ed866a2c864266b81c0e690a62079c3dd12692cb54e332c11222c90310  tools/atmosphe
 51cf27e54734bb614a91462577dd4256df3653ecb6530e79397da429b5d97b9e  .local/atmosphere/2b/pass1/audit.csv
 ```
 
-## Correction results · 27 December 2026 · 3881cfe
+## Correction results · 27 December 2026 · fe1a7c8
 
 **81/81 site-years passed.** The single registered run took 26.07 s. All 27 sites retained their original three-year clocks and annual inputs. Cold, switched and shuffled coast replay and synthetic allocation checks passed. Maximum budget error was 9.1e−13 mm and maximum 15-day mean anomaly was 7.5e−16°C or less. Every desert had fewer wet hours than its paired moist site each year. All 18 monsoon site-years received at least 65.38% in their local warm half before and after scaling.
 
@@ -155,7 +155,7 @@ The wet front cooled from −4.22 to −10.12°C over the five samples. The dry 
 
 ### Handoff
 
-Keep .local/atmosphere/2b/pass1 and pass2. Each has the 27 ledgers, nine primary windows for each interval, supplements, crossing examples, diagnostic CSVs and manifest. The comparison used saved data only. Review 7f0a0de through the handoff commit before 2C. Preserve pass2 as the provisional baseline for sea temperature interpolation. Use a new output directory for 2C.
+Keep .local/atmosphere/2b/pass1 and pass2. Each has the 27 ledgers, nine primary windows for each interval, supplements, crossing examples, diagnostic CSVs and manifest. The comparison used saved data only. Review be8908d through the handoff commit before 2C. Preserve pass2 as the provisional baseline for sea temperature interpolation. Use a new output directory for 2C.
 
 ## Second registered correction · 27 December 2026 · Claude Code
 
@@ -178,7 +178,7 @@ cefce9ea4bd4a967c81e918b6f4575fc75beef79cc1806bcffcc71bba85fdbf4  .local/atmosph
 3d1bacd0efa6796f122e349ec2cae2a2787b2b5d9a75a66aeaae41e53ec0f959  .local/atmosphere/2b/pass2/audit.csv
 ```
 
-## Second correction results · 27 December 2026 · 254ad76
+## Second correction results · 27 December 2026 · 7dd3aca
 
 **81/81 site-years passed** in one registered run of 27.26 s, including cold, switched and shuffled coast replay. Maximum budget error was 9.1e−13 mm and maximum 15-day mean anomaly 9.9e−16 °C. Monsoon sites kept at least 66.8% of rain in their local warm half. The budget and drift marks hold by construction, so they confirm the bookkeeping, not the weather.
 
@@ -240,7 +240,7 @@ c7015da1816127f3834b6aca63609b3d5b3b3f1c6b26272b69d4f5678b699490  tools/atmosphe
 2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
 ```
 
-## Third correction results · 27 December 2026 · 72e7194
+## Third correction results · 27 December 2026 · ce47745
 
 **Missed: 72 of 81 site-years passed. All nine desert years failed.** Stopped for the owner, with no rerun. The rule stays off, so 2C's first run remains the accepted weather.
 
@@ -294,7 +294,7 @@ aa58f777c4df41fc52939ee783a460d332a4bdba99af6b15ee388ac4d11a29f9  tools/atmosphe
 2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
 ```
 
-## Fourth correction results · 27 December 2026 · dd00455
+## Fourth correction results · 27 December 2026 · 02b7b43
 
 **Missed: 80 of 81 site-years and 19 of 27 sites on rain concentration.** All 27 cloud sites and the five cloud marks passed. Stopped for the owner, with no rerun. The rule stays off, so 2C's first run remains the accepted weather.
 
@@ -347,7 +347,7 @@ dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphe
 2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
 ```
 
-## Fifth correction results · 27 December 2026 · 8c0625e
+## Fifth correction results · 27 December 2026 · 17b9cc4
 
 **Everything passed on the single run:** 81 of 81 site-years, 27 of 27 sites on rain concentration, 27 of 27 cloud sites and all five cloud marks. Front crossings and the earlier ledger reproduced. This is now the accepted weather. Run it with `quiet=weather_2b.COLD`. Earlier rules stay available for replays.
 
@@ -399,7 +399,7 @@ dfd1e4431040b2fe1796908c9cc8454733a6540901206356282d70d590303815  tools/atmosphe
 2f88a5f5c43646e49d2a9499f5e5c3b1764661fff86a021f987e81f9ea2c95c9  tools/atmosphere/sky_2c.py
 ```
 
-## Seeded rain spells, results · 27 December 2026 · a97e356
+## Seeded rain spells, results · 27 December 2026 · f7e8e6c
 
 **Everything passed on the single run:** 81 of 81 site-years, 27 of 27 sites on rain concentration, 27 of 27 cloud sites and all five cloud marks. This is now the accepted weather. Run it with `quiet=weather_2b.SEEDED`.
 
@@ -440,7 +440,7 @@ cb5149e9595fe53213ddc21f51f7cb7ab8b191bfbecdfcf4e2c5fa6a4260776e  tools/atmosphe
 2ed021346b2d44a26505e92a08548d482be0a8257aef77f017e8b01edb737404  tools/atmosphere/render_2c.py
 ```
 
-## 2C review fixes (`CLEAN`), results · 27 December 2026 · 285a85d
+## 2C review fixes (`CLEAN`), results · 27 December 2026 · e338b13
 
 **Everything passed on the single run:** **81 of 81** site-years (`samples_kept: true`, `year_end_smooth: true`), **27 of 27** sites on rain concentration (max median `30.9%`, max single year `44.7%`, down from `54.2%`), **27 of 27** cloud sites, and all five cloud marks. This is now the accepted weather. Run it with `quiet=weather_2b.CLEAN`. Earlier rules remain available for replays.
 

@@ -2,7 +2,7 @@
 
 ## Owner freeze
 
-On 28 December 2026 the owner froze the offline typhoon model at `6223da4` for 3D-1. Use the **taper** arm of [trial_3c6.py](../../tools/atmosphere/trial_3c6.py), including its pool construction and storm-specific steering. The generic birth runner defaults to the older 20° limit and omits this added motion.
+On 28 December 2026 the owner froze the offline typhoon model at `19a55cf` for 3D-1. Use the **taper** arm of [trial_3c6.py](../../tools/atmosphere/trial_3c6.py), including its pool construction and storm-specific steering. The generic birth runner defaults to the older 20° limit and omits this added motion.
 
 - Build pools with `births_3e.pools(env, 25)`. Include 8° and exclude 25° in either hemisphere. This only restricts new tropical births. Keep the existing identity and transition rules as storms move beyond 25°.
 - Use `births_3e.season` with `storm_band=Taper`, regional UV steering, `calibrate_3e.edge()`, existing structure, wakes, spacing and meetings. Keep the [two drift components](3c5-trial.md) and the six-hour taper below. Leave the regional waves and beta drift unchanged.
@@ -20,7 +20,7 @@ Owner approved one offline trial. Keep [3C-5](3c5-trial.md) rules, seed −14011
 
 ## Results · 28 December 2026
 
-**Tapered wobble passed 39 of 41 marks** (18/20 game, 21/21 real). Registered at `df416bb`. The owner accepted the taper and both exceptions on 28 December 2026. This was one paired comparison on previously used years, not independent validation.
+**Tapered wobble passed 39 of 41 marks** (18/20 game, 21/21 real). Registered at `3968725`. The owner accepted the taper and both exceptions on 28 December 2026. This was one paired comparison on previously used years, not independent validation.
 
 [Year 40 maps](3c6/tracks.png) · [All scores](3c6/marks.csv) · [Measurements](3c6/results.csv) · [Crossing IDs](3c6/crossings.csv) · [Runner](../../tools/atmosphere/trial_3c6.py) · [Scorer](../../tools/atmosphere/score_3c6.py)
 

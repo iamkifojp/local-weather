@@ -35,7 +35,7 @@ Report Arabian Sea south and north errors, the Saharan low and Japan 850 hPa bes
 
 ## Results and recommendation · 26 December 2026
 
-**Recommend U2_broad.** Scored once at `d167944`. U2 is the first tier to pass every registered check. U1 fails only the jet limit (5.11 m/s). U3 also passes. Nothing is frozen until the owner accepts.
+**Recommend U2_broad.** Scored once at `3e17470`. U2 is the first tier to pass every registered check. U1 fails only the jet limit (5.11 m/s). U3 also passes. Nothing is frozen until the owner accepts.
 
 Daily-free Earth, JJA unless noted. Errors are degrees from ERA5. Speeds are ratios to ERA5 at P3 scale.
 
@@ -75,7 +75,7 @@ U3 improves pressure, the Sahara and West African speed, but lowers Arabian Sea 
 
 ## Owner decision · 26 December 2026
 
-**U3_reach is frozen at `d167944` as the atmospheric base for 1O.** The registered order recommended U2. Both tiers passed every check, and the owner chose U3 after seeing the scores because it performs slightly better overall. This is a post-score choice between two passing tiers, not a new threshold or tuning.
+**U3_reach is frozen at `3e17470` as the atmospheric base for 1O.** The registered order recommended U2. Both tiers passed every check, and the owner chose U3 after seeing the scores because it performs slightly better overall. This is a post-score choice between two passing tiers, not a new threshold or tuning.
 
 A check of saved scores plus an in-memory comparison on the four scored worlds found no blocker:
 
@@ -87,9 +87,9 @@ A check of saved scores plus an in-memory comparison on the four scored worlds f
 
 ## Review · 26 December 2026 · Antigravity
 
-Reviewed `bc4f976..b1d022d` against the registered protocol, saved outputs, code, and maps.
+Reviewed `5494863..5bc44b4` against the registered protocol, saved outputs, code, and maps.
 
-- **Integrity verified.** `43/43` code hashes and `37/37` output hashes match `.local/atmosphere/1r5b/manifest.json` at `d167944`. Input hashes match 1R-5, all `1,248` overlapping control rows (`P0`, `P3`, `T3`, `M5`) match `.local/atmosphere/1r5/regions.csv` with zero differences, and `regional_1r5b.py` / `run_1r5b.py` match the registered protocol. Both `U2_broad` and `U3_reach` pass all 14 registered checks (while still failing the original 1P `midlat_non_regression` and `dev_belts` gates as written).
+- **Integrity verified.** `43/43` code hashes and `37/37` output hashes match `.local/atmosphere/1r5b/manifest.json` at `3e17470`. Input hashes match 1R-5, all `1,248` overlapping control rows (`P0`, `P3`, `T3`, `M5`) match `.local/atmosphere/1r5/regions.csv` with zero differences, and `regional_1r5b.py` / `run_1r5b.py` match the registered protocol. Both `U2_broad` and `U3_reach` pass all 14 registered checks (while still failing the original 1P `midlat_non_regression` and `dev_belts` gates as written).
 - **Minor reporting gaps.** `run_1r5b.py` omitted the `*_vs_p3` delta columns in `pressure.csv`, `turning.csv`, and `regions.csv` that `run_1r5.py` wrote. Only `U2_broad`'s Asia and `11-dev` maps had been visually inspected prior to acceptance; `U3_reach`'s maps were not checked before the initial freeze.
 - **`U3_reach` claim audit and mechanism decomposition.** Headline whole-box errors and `[5°, 30°]` area-weighted turn figures reproduce (`67.5%` rounds to `68%` rather than `67%`), while on `[0°, 30°]` summer land speed drops up to `−15.3%` and `earth40` surface reversal is flat (`59.0% → 58.8%`). Splitting `U3`'s two edits on Earth JJA (`1b_seasonal`, day 20) shows:
   1. **Equatorial rise (`0.40G(3,9) → 0.25G(5,6)`):** drives the SLP correlation gain and `11-dev` d20 open-ocean improvement (`+9.09° → +2.73°`), but `U3`'s Arabian Sea 850 hPa whole-box gain (`7.97° → 4.18°`) comes from opposite-signed north/south cancellation (`−14.0° / +16.5°`). Force-bearing error worsens everywhere (`12.20° → 16.45°` whole, `3.37° → 6.70°` south, `23.61° → 29.91°` north), north-half wind error worsens (`10.45° → 16.48°`), surface `within_45` drops `97.6% → 88.3%`, and 850 hPa speed falls to `0.53×`.
@@ -97,6 +97,6 @@ Reviewed `bc4f976..b1d022d` against the registered protocol, saved outputs, code
 
 ### Revised owner decision · 26 December 2026
 
-After reviewing these findings and downstream trade-offs, the owner switched the frozen 1R-5b atmospheric base for 1O from `U3_reach` to **`U2_broad`** (`regional_1r5b.LADDER[1]`) at `d167944`. `P3_belts` remains the fixed comparison.
+After reviewing these findings and downstream trade-offs, the owner switched the frozen 1R-5b atmospheric base for 1O from `U3_reach` to **`U2_broad`** (`regional_1r5b.LADDER[1]`) at `3e17470`. `P3_belts` remains the fixed comparison.
 
 **Carried forward with `U2_broad`.** False jet `4.81 m/s` (limit `5`), India 250 hPa JJA `23.7°` / `1.43×`, `11-dev` away-from-coast ocean `+9.09°` (limit `10°`), Japan JJA 850 hPa error `18.4°` (`+11.4°` vs `P3`), Saharan low `−4.1 hPa` (ERA5 `−1.62 hPa`), and West Africa 850 hPa speed `3.4×` on a weak `1.26 m/s` reference. Arabian Sea 850 hPa JJA speed retains more margin (`0.60×` vs `0.50×` floor).

@@ -27,7 +27,7 @@ Run `python3 -B -m tools.atmosphere.run_1t6b` once. It runs structure before sco
 
 **No pass. Keep 1E on hold.** C+M2 ranked first because it preserved all inherited checks. It passed 19 of the original 22 and one new safeguard. PC+LI passed more checks overall but broke two inherited checks. Neither is ready to freeze.
 
-The registered command ran once at `fed2ff8` with Python 3.14.8 and NumPy 2.5.5. Verified 60/60 source and 6/6 output hashes against the saved manifest. All pairs and components passed structural checks on Earth and the three development worlds. No nonfinite values or seams. Maximum added mirror error was 1.67e−9. The zero-momentum control, cutoff and solstice differences were zero. The corrected E3+M2 retains all 14 inherited passes and the same three Arabian Sea misses.
+The registered command ran once at `eb6dd1f` with Python 3.14.8 and NumPy 2.5.5. Verified 60/60 source and 6/6 output hashes against the saved manifest. All pairs and components passed structural checks on Earth and the three development worlds. No nonfinite values or seams. Maximum added mirror error was 1.67e−9. The zero-momentum control, cutoff and solstice differences were zero. The corrected E3+M2 retains all 14 inherited passes and the same three Arabian Sea misses.
 
 ### Direction within 45° of ERA5
 

@@ -128,7 +128,7 @@ In `real-earth.feature`, the preset must be chosen **after** `MemoryUtility.Clea
 
 ## Phase gate
 
-Start by reading `git status`, the last entries of the [plan](../../IMPLEMENTATION_PLAN.md) and the diff of `5e83c60`. Report the gate to the owner. Open when this was written: approval of the 6E page and clips, and the [live turbine check](../../IMPLEMENTATION_PLAN.md), which stopped for lack of wind at its site. Both belong to Claude Code and neither touches the loader. The owner decides whether to start with them open.
+Start by reading `git status`, the last entries of the [plan](../../IMPLEMENTATION_PLAN.md) and the diff of `d93da97`. Report the gate to the owner. Open when this was written: approval of the 6E page and clips, and the [live turbine check](../../IMPLEMENTATION_PLAN.md), which stopped for lack of wind at its site. Both belong to Claude Code and neither touches the loader. The owner decides whether to start with them open.
 
 ## Handoff notes
 

@@ -13,7 +13,7 @@ python3 -m tools.atmosphere.run_1a --variants
 
 | Item | Value |
 |---|---|
-| Model revision | `1a-baseline-v1` (review run on working tree based on `b2879fa`) |
+| Model revision | `1a-baseline-v1` (review run on working tree based on `13bb977`) |
 | Environment | Python `3.14.8`, `macOS-27.3-arm64`, NumPy `2.5.5`, Pillow `13.0.0` (no `scipy`, `matplotlib`, or `pandas`) |
 | Primary input | `.local/11g-typhoon/full-local-weather-11-dev.tsv` (SHA-256 `2a9886d42cdaa6139a6f1eb3e32ba8a36f31e11445a3826242c1e76fbb5f6bee`) |
 | Dev variants (non-tuned) | `full-local-weather-11-dev-earth30.tsv` (`37678b47416f2b17f3301c0e30f040302d30800a240580107583ff35bee68f31`), `full-local-weather-11-dev-earth40.tsv` (`28c7d7c3a4e51581d5f6021c0b9d76f47ab83b6cb7955cc183bae8cc430d99da`) |

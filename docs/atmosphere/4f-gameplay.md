@@ -4,7 +4,7 @@
 
 ## Entry check
 
-Clear through `654312a`. The 4E deferral and 4F planning diffs were documentation only. The owner deferred [visual review](4e-readability.md) to colony play and player feedback. No open PRs or statuses on the tracked remote commit. The 4D checkbox fix passed its Tier 0 build. Regression and live checks were skipped per Tier 0.
+Clear through `20f445a`. The 4E deferral and 4F planning diffs were documentation only. The owner deferred [visual review](4e-readability.md) to colony play and player feedback. No open PRs or statuses on the tracked remote commit. The 4D checkbox fix passed its Tier 0 build. Regression and live checks were skipped per Tier 0.
 
 Status only. Earlier accepted calibration, speed, memory and rain fade misses stand. The isolated 674 ms tick remains on watch. Narrower storm floods and the typhoon eye stay in 5C, world clouds in 5D, visual mod compatibility in 6D and planet tuning in 6C. Earlier release and research deferrals are unchanged.
 
@@ -76,7 +76,7 @@ The enclosed, roofed battery and hidden conduits had zero exposed readings or un
 
 ## 4F-2 · Wind turbine settings · 29 December 2026
 
-Gate clear through `d0c8518`. The three final 4F-1 runs passed. Previous deferrals and skips stand. Following the solar discussion, the proposed separate solar selector is deferred. Panels keep using RimWorld sky glow, including existing Darker storms dimming when enabled. The separate crop question stays in 4F-3.
+Gate clear through `19ac383`. The three final 4F-1 runs passed. Previous deferrals and skips stand. Following the solar discussion, the proposed separate solar selector is deferred. Panels keep using RimWorld sky glow, including existing Darker storms dimming when enabled. The separate crop question stays in 4F-3.
 
 **Balanced is the default** when no turbine preference is saved. The selector appears under New weather outside API only. Presets and resets preserve it. Only the stock WindTurbine on live 1.2 maps uses the change. The game still handles the 250-tick refresh, obstruction losses, orbit and breakdowns. Placement shows the most frequent wind origin for the model year and current model quadrum.
 
@@ -118,7 +118,7 @@ Keep Vanilla speed and Balanced direction as defaults. Preserve the stored `turb
 
 ### Offline findings
 
-Gate clear through `79ab6f8`. Run `python3 -B -m tools.atmosphere.power_4f.resource` from the project root. Results in `.local/atmosphere/4f/resource.csv` and console output saved as `resource.txt`. No game launch. Compared the 24 Earth city fixtures from 4A/4B at their land tile centres. Each has 4,320 simulated hourly winds over three game years. Reference is the 4B WeatherBench2 ERA5 1990–2019 10 m speed sample, bilinearly interpolated and equally weighted across four seasonal windows and four UTC hours. It contains climatological means. It cannot validate individual gusts, calm spells or the full speed distribution. The fixtures omit the live typhoon overlay and only approximate the site at a tile centre.
+Gate clear through `b30209e`. Run `python3 -B -m tools.atmosphere.power_4f.resource` from the project root. Results in `.local/atmosphere/4f/resource.csv` and console output saved as `resource.txt`. No game launch. Compared the 24 Earth city fixtures from 4A/4B at their land tile centres. Each has 4,320 simulated hourly winds over three game years. Reference is the 4B WeatherBench2 ERA5 1990–2019 10 m speed sample, bilinearly interpolated and equally weighted across four seasonal windows and four UTC hours. It contains climatological means. It cannot validate individual gusts, calm spells or the full speed distribution. The fixtures omit the live typhoon overlay and only approximate the site at a tile centre.
 
 | Wind source | Site mean m/s | Mean absolute error m/s | Sites below reference |
 |---|---:|---:|---:|
@@ -207,7 +207,7 @@ At each handoff review the preceding diff and gate. Codex owns 4F, with Claude C
 
 **Recommendation for Gate D.** Keep the current storm settings. Dimming matters most on the wet coast. Heavy snow affects travel even where the ground would eventually reach the same depth. There is no observed fire-loss evidence to justify reducing lightning. The owner decides whether to accept these limits. No gameplay changes.
 
-The entry review through `3468682` found no blockers, open PRs or reported remote checks. The latest change moved the vanilla turbine estimate to the tooltip and left the weather calculations intact. Earlier skips, accepted misses and deferrals stand, including 4E and the 6C wind review.
+The entry review through `380b49e` found no blockers, open PRs or reported remote checks. The latest change moved the vanilla turbine estimate to the tooltip and left the weather calculations intact. Earlier skips, accepted misses and deferrals stand, including 4E and the 6C wind review.
 
 ### Exposure over one 60-day year per site
 
@@ -236,7 +236,7 @@ Other sites had no snow. Heavy snow sets outdoor movement speed to 80% while fal
 
 Estimate one exposed snow-holding cell starting empty, with 1.5 expected visits/hour, fixed deposition noise factor 0.5, and depth capped at 1. Each hour subtract temperature melt first (0.0058 × positive °C × min(1, positive °C / 10) per visit), then add 0.046 × noise × snow rate (0.8 gentle or 1.2 heavy) per visit. This is a low-deposition example. Local noise, roofs, path clearing, weather blending and live outdoor temperature can change the results.
 
-**Evidence.** Local files in `.local/atmosphere/4f/storms/` include the offline extractor adapted from [4A](../../tools/atmosphere/parity_4a/Program.cs), five hourly CSVs, `effects.py` and `effects.txt`. Run the local Hours project with arguments `game .local/atmosphere/4a/profile/LocalWind` from repository root, then run the Python calculation from the output directory. Both archived colonies matched falling type, amount and local speed for every hour. Coastal wind bearing differed in 36 hours after 4D's typhoon direction change in `fd57751`. These comparisons do not use bearing. No game launch, regression suite or runtime edits.
+**Evidence.** Local files in `.local/atmosphere/4f/storms/` include the offline extractor adapted from [4A](../../tools/atmosphere/parity_4a/Program.cs), five hourly CSVs, `effects.py` and `effects.txt`. Run the local Hours project with arguments `game .local/atmosphere/4a/profile/LocalWind` from repository root, then run the Python calculation from the output directory. Both archived colonies matched falling type, amount and local speed for every hour. Coastal wind bearing differed in 36 hours after 4D's typhoon direction change in `36cdb5c`. These comparisons do not use bearing. No game launch, regression suite or runtime edits.
 
 ## 4F review fixes and live verification · 29 December 2026
 
@@ -252,6 +252,6 @@ Three scoped defects found before Gate D were fixed:
 
 **Gate D passed by owner.** Phase 4 is closed and Phase 5 (`5A · Claude Code`) may begin.
 
-- **Storm dimming:** Accepted as designed (`e8145b4`).
+- **Storm dimming:** Accepted as designed (`7aa5fa9`).
 - **Lightning:** Accepted as-is under current 4C/4D rules (unmeasured live fire losses accepted unless playtesting shows unmanageable fires).
 - **Heavy snow cutoff raised from `2.0` to `3.0 mm/h`:** Updated `WeatherTransitions.HeavySnowMm = 3f`, aligned `StormLooks` whiteout intensity range (`Part(m.Mm, WeatherTransitions.HeavySnowMm, 6f)`), and updated `WeatherTransitionsChecks`. Grounded in the offline 6-city comparison (`.local/atmosphere/4f/snow/`: 1.2 on ERA5-adjusted `corrected.bin` over 10 model years vs 2010–2019 hourly Open-Meteo ERA5 across Sapporo, Halifax, Berlin, Harbin, Beijing, New York): `2.0 mm/h` classified `32.9%` of pooled snow hours as `SnowHard` (`9.0%` whiteout at `1.0×` wind, `16.1–18.9%` at `1.5–1.8×`), whereas `3.0 mm/h` yields `22.4%` (`11.9%` Sapporo, `20.2%` Beijing, `2.3%` Berlin, `6.1%` whiteout now / `11.1–12.9%` at `1.5–1.8×`). Tier 0 verification: Release builds of `LocalWeather` and `LocalWeather.Climate.Tests` (`0` warnings/errors) and `Climate.Tests` (`13,820 passed, 0 failed`). No game launch. Revisit both `HeavySnowMm` and `WhiteoutMs` in **6C** once base wind is retuned.

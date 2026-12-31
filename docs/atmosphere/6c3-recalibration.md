@@ -31,7 +31,7 @@ Committed before any candidate was run. The day-to-day limit and Casey Station's
 
 The owner accepted these winds as the new freeze, with the misses below. They are closed, not open work.
 
-**Wind now changes from day to day, but three calibration limits are still missed.** Across the ten cities the typical daily change rises from 0.15 to 1.37 m/s (target 0.6, ERA5 1.14) and the average over all ten matches ERA5, with a typical error of 0.53 m/s at each city. Calm share, strong-hour share and direction miss. The seven check cities, scored once after the candidate was locked in `707331b`, improve in the same way and also miss some limits.
+**Wind now changes from day to day, but three calibration limits are still missed.** Across the ten cities the typical daily change rises from 0.15 to 1.37 m/s (target 0.6, ERA5 1.14) and the average over all ten matches ERA5, with a typical error of 0.53 m/s at each city. Calm share, strong-hour share and direction miss. The seven check cities, scored once after the candidate was locked in `a79af39`, improve in the same way and also miss some limits.
 
 | Measure | Limit | Before | Now | Check cities before | Check cities now |
 |---|---|---:|---:|---:|---:|

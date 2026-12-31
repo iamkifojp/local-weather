@@ -121,7 +121,7 @@ Use one calculation path for tile preview, live patches, API and diagnostics. Re
 
 **Owner direction · 25 December 2026.** Establish a basic wind model on Planetsmith worlds, then evaluate the same model on Real Earth. The [design proposal](docs/DYNAMIC_WIND_PROPOSAL.md) explains the five layers and three heights. This section governs assignments and sequencing. Phase 1 covers planetary and seasonal circulation only. Pressure and directional flow are in scope for offline research. The released 1.1 rules stay intact.
 
-**Entry check · 25 December 2026.** Tasks 01–13 through the verified 1.1.0 release, preview and design reviews through `5b2be47` have no outstanding blockers. Main matched origin, with no open PRs, listed Actions runs or head check runs. The owner cleared 1.1.x polish. Windows verification and forecasts for storms suppressed by other mods remain owner-approved carryovers. The [two-colony passage](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md#passage-accepted) remains an accepted test limitation. ForestRainCounts was skipped as unrelated. No earlier checks are reopened.
+**Entry check · 25 December 2026.** Tasks 01–13 through the verified 1.1.0 release, preview and design reviews through `36ddc91` have no outstanding blockers. Main matched origin, with no open PRs, listed Actions runs or head check runs. The owner cleared 1.1.x polish. Windows verification and forecasts for storms suppressed by other mods remain owner-approved carryovers. The [two-colony passage](docs/archive/IMPLEMENTATION_PLAN_1.0.0.md#passage-accepted) remains an accepted test limitation. ForestRainCounts was skipped as unrelated. No earlier checks are reopened.
 
 | Stage | Default turn | Needs | Status and output |
 |---|---|---|---|
@@ -211,7 +211,7 @@ Then try at most one combination. Commit the settings to be tried before scoring
 
 **Exit.** Deliver a table of every candidate against the marks, including failures, with paired summer and winter maps for South Asia, East Asia and one Planetsmith world. Freeze the simplest passing candidate for 1D. If none passes, stop and give the owner the closest result with the choice to proceed, revise or accept the limitation. Keep `parity-beta` closed.
 
-**Owner decision · 25 December 2026.** Conditionally accept 1M and freeze [`M5_heat` / `m5-heat-v1`](docs/atmosphere/1m-m5-m8.md#provisional-freeze) from `a53e2fd` for 1D. The only deferred mark is the Arabian Sea June–August 850 hPa regional wind direction error on 1B inputs (48.8° against ≤45°). This remains a measured failure. The owner approved proceeding to 1D with it open.
+**Owner decision · 25 December 2026.** Conditionally accept 1M and freeze [`M5_heat` / `m5-heat-v1`](docs/atmosphere/1m-m5-m8.md#provisional-freeze) from `d4843f9` for 1D. The only deferred mark is the Arabian Sea June–August 850 hPa regional wind direction error on 1B inputs (48.8° against ≤45°). This remains a measured failure. The owner approved proceeding to 1D with it open.
 
 <a id="atmosphere-1d"></a>
 #### 1D · Antigravity · Mountains and ocean warmth
@@ -242,7 +242,7 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Owner decision · 25 December 2026.** Hand the 1R failures to Antigravity for a fresh perspective. Carry forward the [two failed 1R requirements](docs/atmosphere/1r-regional.md#what-failed) and the [1D review findings](docs/atmosphere/1d-terrain-ocean.md#review--25-december-2026--claude-code).
 
-**Review first.** Read the 1R results, maps and `git diff 4d44f5a..HEAD`. Form your own explanation of the pressure, upper-wind, winter and Northern Australia failures before reading the proposals below. Say where you disagree.
+**Review first.** Read the 1R results, maps and `git diff 233f571..HEAD`. Form your own explanation of the pressure, upper-wind, winter and Northern Australia failures before reading the proposals below. Say where you disagree.
 
 **Claude Code's proposals, untested.** Adopt, change or reject each with a reason.
 
@@ -257,7 +257,7 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Exit.** Record the review, the result against every requirement and the recommendation for the regional layer. Stop for owner review. No reserved seeds, game launch, general freeze or 1E work.
 
-**Result · 25 December 2026.** Audited 1R (`f956942`) and pre-registered `1r-earth-consistent-v1` (`e6bb3a3`, helper fix `a6c1abd`). The single [1R-2 scoring run](docs/atmosphere/1r2-regional.md#results--25-december-2026--antigravity) met **10 of 10 requirements** with zero 1C or M5 regressions, 850 hPa force bearing error `6.38°` (down from `38.27°` in 1R and `22.92°` in M5), JJA pressure RMSE `2.11 hPa`, and 4-box SST MAE `1.10°C` (including fixing Labrador's sign and Japan's profile). With currents and upwelling retained, `no_push` clears all four South Asian JJA direction checks (`18.86–42.44°`). No freeze, reserved seeds or 1E work; stopped for owner review with a regional-layer recommendation.
+**Result · 25 December 2026.** Audited 1R (`f8db191`) and pre-registered `1r-earth-consistent-v1` (`0b3de27`, helper fix `9f013c4`). The single [1R-2 scoring run](docs/atmosphere/1r2-regional.md#results--25-december-2026--antigravity) met **10 of 10 requirements** with zero 1C or M5 regressions, 850 hPa force bearing error `6.38°` (down from `38.27°` in 1R and `22.92°` in M5), JJA pressure RMSE `2.11 hPa`, and 4-box SST MAE `1.10°C` (including fixing Labrador's sign and Japan's profile). With currents and upwelling retained, `no_push` clears all four South Asian JJA direction checks (`18.86–42.44°`). No freeze, reserved seeds or 1E work; stopped for owner review with a regional-layer recommendation.
 
 **Owner decision · 25 December 2026.** Accepted `1R-2` as complete. Keep `1D` and `1R` carryovers recorded with no waiver of `1M` limits, and hand the `1R-2` review plus atmospheric-only `1R-3` to Codex.
 
@@ -266,7 +266,7 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Owner decision · 25 December 2026.** Limit `1R-3` to **atmospheric simulation only** (defer gyre-aware ocean boundary currents to a separate follow-up). Keep `1D` and `1R` carryovers recorded with no waiver of `1M` limits. `1E` and `parity-beta*` stay blocked.
 
-**Review complete.** Codex reviewed `1R-2` (`f956942..b5c8460`) against its exit criteria and protocol on 25 December 2026.
+**Review complete.** Codex reviewed `1R-2` (`f8db191..e11e9d5`) against its exit criteria and protocol on 25 December 2026.
 
 **Isolation and pre-registration.** Leave `model.py`, `contract.py`, `monsoon.py`, `regional.py`, `regional_1r2.py`, and `run_1r*.py` untouched. Put `1R-3` in `tools/atmosphere/regional_1r3.py` and `tools/atmosphere/run_1r3.py`, writing outputs to `.local/atmosphere/1r3/`. Commit `docs/atmosphere/1r3-regional.md`, exact settings, and the runner before scoring once. No post-hoc tuning, no `parity-beta*`, no game launches, and no `src/`/`Mod/` edits.
 
@@ -287,14 +287,14 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 
 **Exit.** Record the `1R-2` review, full `1R-3` candidate table, paired Earth and dev-world maps, and freeze recommendation. Stop for owner review. No reserved seeds, game launch, or `1E` work.
 
-**Result · 25 December 2026.** The [registered ladder](docs/atmosphere/1r3-regional.md#results-and-recommendation) at `fd12ddd` produced no passing candidate. G3 and G5 cleared the South Asian wind checks but lost 0.1215 and 0.1004 in JJA and SON pressure correlation respectively against the 0.02 limit. All six preserved 1C wind agreements and passed all dev checks. M5 remains provisional.
+**Result · 25 December 2026.** The [registered ladder](docs/atmosphere/1r3-regional.md#results-and-recommendation) at `00da84f` produced no passing candidate. G3 and G5 cleared the South Asian wind checks but lost 0.1215 and 0.1004 in JJA and SON pressure correlation respectively against the 0.02 limit. All six preserved 1C wind agreements and passed all dev checks. M5 remains provisional.
 
 <a id="atmosphere-1r-4"></a>
 #### 1R-4-1 · Claude Code · Diagnose planetary and regional pressure
 
 **Owner decision · 25 December 2026.** Proceed with the [1R-3 failures](docs/atmosphere/1r3-regional.md#results-and-recommendation) recorded. G0, G1, G2 and G4 missed South Asian wind targets. G3 and G5 missed seasonal pressure correlation. Keep the 1M limits, provisional M5 and 1D/1R carryovers. No candidate is frozen for 1E.
 
-**Review and diagnose first.** Claude Code reviews `git diff 6af4781..1e6ddc4` against the [registered protocol](docs/atmosphere/1r3-regional.md#protocol-registered-before-scoring), results and paired maps. Check the phase gate and report any new findings. Use the saved evidence under `.local/atmosphere/1r3/`. The CSVs contain summaries, so reconstruct missing fields only as needed from the unchanged registered equations and inputs. Check reconstructed scores against the saved summaries. Preserve earlier outputs and keep new work under `.local/atmosphere/1r4/`.
+**Review and diagnose first.** Claude Code reviews `git diff 16a6f88..09bb947` against the [registered protocol](docs/atmosphere/1r3-regional.md#protocol-registered-before-scoring), results and paired maps. Check the phase gate and report any new findings. Use the saved evidence under `.local/atmosphere/1r3/`. The CSVs contain summaries, so reconstruct missing fields only as needed from the unchanged registered equations and inputs. Check reconstructed scores against the saved summaries. Preserve earlier outputs and keep new work under `.local/atmosphere/1r4/`.
 
 1. Locate the JJA and SON pressure losses. Compare 1C, G0 and G3 against ERA5 across all four seasons by latitude band and land/ocean. Separate the zonal mean from deviations within each latitude on matched masks. Quantify which component accounts for the error, using area-weighted squared errors and the original global correlations. Use G4 versus G5 to isolate the reference change with momentum active.
 2. Trace the Arabian Sea summer pressure gradient and 850 hPa wind through the original, observed-land, observed-ocean and all-observed temperature inputs. Compare whole, southern and northern force vectors, regional direction and moving area within 45°. Explain why G3 passes at 41.03° with only 44.8% coverage, yet reaches 168.91° error with observed land. Distinguish measured causes from hypotheses.
@@ -307,7 +307,7 @@ Compare a persistent offshore thermal influence with independent sea-surface tem
 <a id="atmosphere-1r-4-2"></a>
 #### 1R-4-2 · Claude Code · Register and score the regional corrections
 
-**Owner decision · 25 December 2026.** Add H5. The owner first assigned the run to Antigravity, then reassigned it to Claude Code before any work started. Claude Code recommends an independent Antigravity review after the results. Before scoring, review `git diff 1e6ddc4..HEAD` (the 1R-3 review and [1R-4-1 diagnosis](docs/atmosphere/1r4-diagnosis.md)) against the 1R-4-1 instructions and check the phase gate.
+**Owner decision · 25 December 2026.** Add H5. The owner first assigned the run to Antigravity, then reassigned it to Claude Code before any work started. Claude Code recommends an independent Antigravity review after the results. Before scoring, review `git diff 09bb947..HEAD` (the 1R-3 review and [1R-4-1 diagnosis](docs/atmosphere/1r4-diagnosis.md)) against the 1R-4-1 instructions and check the phase gate.
 
 **Candidate tests after diagnosis.** Keep M5 as the planetary background. Add a separate regional pressure correction before solving winds. Keep all earlier modules unchanged. Use new `tools/atmosphere/regional_1r4.py` and `tools/atmosphere/run_1r4.py`. No Earth-specific triggers, G1 shallow adjustment, G2 drag changes, upstream momentum, ocean prescriptions or local weather feedback.
 
@@ -362,9 +362,9 @@ Deliver a full candidate table, pressure decomposition, paired seasonal Earth an
 
 **Exit.** Deliver the `P0–P3` table, zonal-mean SLP profiles vs ERA5, paired global SLP and seasonal wind maps (Earth + `11-dev`), and a freeze recommendation for the new planetary base feeding `1R-5`. Stop for owner review.
 
-**Result · 25 December 2026.** Scored once at `394dc75` ([evidence](docs/atmosphere/1p-core-physics.md#results-and-recommendation)). `P3_belts` passed **6 of 7 gates**: global SLP correlation `0.840–0.897` (up from `0.596–0.681`), `60–75°S`/`60–75°N` biases cut from `14.95/10.87` to `3.33/3.27 hPa`, all four surface trade-wind boxes improved `17–19°`, ocean turning improved in both bands, opposing 250 hPa upper trades dropped from `9/16` to `0/16`, `0` health/seam flags, and all dev-world belt checks passed (`+1.81°/+0.46°` annual, `+1.36°/+2.69°` open-ocean). Only `midlat_non_regression` missed strictly on two agreeing NH westerly surface cells (`5.5° → 17.9°` N. Atlantic DJF, `11.1° → 22.0°` N. Pacific JJA). The automatic selection remains empty.
+**Result · 25 December 2026.** Scored once at `1538a05` ([evidence](docs/atmosphere/1p-core-physics.md#results-and-recommendation)). `P3_belts` passed **6 of 7 gates**: global SLP correlation `0.840–0.897` (up from `0.596–0.681`), `60–75°S`/`60–75°N` biases cut from `14.95/10.87` to `3.33/3.27 hPa`, all four surface trade-wind boxes improved `17–19°`, ocean turning improved in both bands, opposing 250 hPa upper trades dropped from `9/16` to `0/16`, `0` health/seam flags, and all dev-world belt checks passed (`+1.81°/+0.46°` annual, `+1.36°/+2.69°` open-ocean). Only `midlat_non_regression` missed strictly on two agreeing NH westerly surface cells (`5.5° → 17.9°` N. Atlantic DJF, `11.1° → 22.0°` N. Pacific JJA). The automatic selection remains empty.
 
-**Owner decision · 26 December 2026.** Following independent review, freeze `P3_belts` at `394dc75` for `1R-5` with only the North Atlantic DJF (+12.48°) and North Pacific JJA (+10.85°) surface exceptions. Retain the 10° limit and `R_SFC_OCEAN = 0.13`. Skip the 0.16 trial. [Corrected evidence](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) separates seasonal ERA5 observations from gate targets and completes the Arabian Sea diagnostics. Earlier carryovers stand. `1E` and `parity-beta*` remain blocked.
+**Owner decision · 26 December 2026.** Following independent review, freeze `P3_belts` at `1538a05` for `1R-5` with only the North Atlantic DJF (+12.48°) and North Pacific JJA (+10.85°) surface exceptions. Retain the 10° limit and `R_SFC_OCEAN = 0.13`. Skip the 0.16 trial. [Corrected evidence](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) separates seasonal ERA5 observations from gate targets and completes the Arabian Sea diagnostics. Earlier carryovers stand. `1E` and `parity-beta*` remain blocked.
 
 ### Remaining Phase 1 comparisons · 26 December 2026
 
@@ -377,9 +377,9 @@ At every stage report the [1P gates](docs/atmosphere/1p-core-physics.md#pre-regi
 <a id="atmosphere-1r-5"></a>
 #### 1R-5 · Claude Code · General monsoon and regional recovery
 
-**26 December 2026 · Scored at `7e52a6c`.** Scope is `tools/atmosphere/{regional_1r5,run_1r5}.py` and the [1R-5 protocol](docs/atmosphere/1r5-monsoon.md).
+**26 December 2026 · Scored at `3dc13f3`.** Scope is `tools/atmosphere/{regional_1r5,run_1r5}.py` and the [1R-5 protocol](docs/atmosphere/1r5-monsoon.md).
 
-Use frozen `P3_belts` at `394dc75` as the control. Investigate continent-scale ITCZ and pressure trough migration. Test whether elevation, continental extent or a moisture proxy separates monsoon lows from heated deserts. Consider light upwind momentum relaxation only if the pressure force improves but the wind direction still misses. Leave ocean currents and ridge responses off.
+Use frozen `P3_belts` at `1538a05` as the control. Investigate continent-scale ITCZ and pressure trough migration. Test whether elevation, continental extent or a moisture proxy separates monsoon lows from heated deserts. Consider light upwind momentum relaxation only if the pressure force improves but the wind direction still misses. Leave ocean currents and ridge responses off.
 
 **Regional recovery checks.** The following direction errors in degrees come from the saved 1P `regions.csv` on daily-free land. Smaller is better. Report each candidate beside P3 and the indicated reference, with its agreement label, moving-cell coverage within 45° and calm share. Evaluate each row separately. A calm result cannot establish recovery.
 
@@ -424,9 +424,9 @@ Fix the exact equations, proposed ranges, jet limit and masks at registration, b
 
 **Exit.** Score once and stop for owner review. Recommend the first passing candidate. If none passes, the owner chooses between the best candidate with its misses recorded and plain P3. Hand the accepted configuration to 1O.
 
-**Result · 26 December 2026.** Registered and scored once at `d167944`. [U2_broad](docs/atmosphere/1r5b-monsoon.md#results-and-recommendation--26-december-2026) is the first tier to pass every check. U3 also passes and U1 misses only the jet limit. U2 keeps the monsoon reversal in all four regions, removes T3's false jet and brings South Asian summer speeds to 0.60–1.43 times ERA5. Margins are thin on the jet, India 250 hPa and ocean limits. Japan's JJA 850 hPa error rises 11.4° from P3 and the Saharan low remains too deep.
+**Result · 26 December 2026.** Registered and scored once at `3e17470`. [U2_broad](docs/atmosphere/1r5b-monsoon.md#results-and-recommendation--26-december-2026) is the first tier to pass every check. U3 also passes and U1 misses only the jet limit. U2 keeps the monsoon reversal in all four regions, removes T3's false jet and brings South Asian summer speeds to 0.60–1.43 times ERA5. Margins are thin on the jet, India 250 hPa and ocean limits. Japan's JJA 850 hPa error rises 11.4° from P3 and the Saharan low remains too deep.
 
-**Owner decision · 26 December 2026.** The owner initially accepted [U3_reach](docs/atmosphere/1r5b-monsoon.md#owner-decision--26-december-2026) at `d167944` and, after Antigravity's [independent review](docs/atmosphere/1r5b-monsoon.md#review--26-december-2026--antigravity), switched the freeze to **[U2_broad](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026)** (`regional_1r5b.LADDER[1]`) at `d167944` for 1O. `P3_belts` stays as the fixed comparison. `U2_broad` preserves the registered selection order, keeps more Arabian Sea 850 hPa speed margin (`0.60×` vs `0.53×`), and avoids `U3`'s Arabian Sea force-bearing regression and Sahara calm-hole quirk.
+**Owner decision · 26 December 2026.** The owner initially accepted [U3_reach](docs/atmosphere/1r5b-monsoon.md#owner-decision--26-december-2026) at `3e17470` and, after Antigravity's [independent review](docs/atmosphere/1r5b-monsoon.md#review--26-december-2026--antigravity), switched the freeze to **[U2_broad](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026)** (`regional_1r5b.LADDER[1]`) at `3e17470` for 1O. `P3_belts` stays as the fixed comparison. `U2_broad` preserves the registered selection order, keeps more Arabian Sea 850 hPa speed margin (`0.60×` vs `0.53×`), and avoids `U3`'s Arabian Sea force-bearing regression and Sahara calm-hole quirk.
 
 <a id="atmosphere-1o"></a>
 #### 1O · Antigravity · General gyre-aware ocean currents
@@ -435,9 +435,9 @@ Compare currents off and on using the accepted post-1R-5b winds and coastlines. 
 
 **Exit.** Report matched SST and wind maps, changes in the 1R-5 regional checks and the shared planetary checks. Recommend retaining or omitting currents for owner review. Hand the accepted configuration to 1T.
 
-**Result · 26 December 2026.** Registered at `393da6a` (import fix `ddabbdb`) and scored once into `.local/atmosphere/1o/`. [All three gyre candidates](docs/atmosphere/1o-ocean-currents.md#results-and-recommendation--26-december-2026--antigravity) passed all 3 SST marks (`O2_gyre_upwell`/`O3_soft`: 4-box MAE `2.014°C` vs `3.015°C` zero and `2.607°C` 1D, global valid ocean MAE `1.183°C`, Labrador flipped to `−1.02°C`, seasonal Somali upwelling swing `−1.08°C`) and passed 12 of 14 atmospheric checks. Coupling back into air temperature tripped only the two pre-pinned P3 DJF exception caps by `+0.09°` to `+0.79°` (`Arabian Sea` sfc DJF `19.95°→20.34–20.75°`, `N. Atlantic` sfc DJF `17.95°→18.05–18.17°`). No auto-freeze (`recommendation = None`).
+**Result · 26 December 2026.** Registered at `8893257` (import fix `6044840`) and scored once into `.local/atmosphere/1o/`. [All three gyre candidates](docs/atmosphere/1o-ocean-currents.md#results-and-recommendation--26-december-2026--antigravity) passed all 3 SST marks (`O2_gyre_upwell`/`O3_soft`: 4-box MAE `2.014°C` vs `3.015°C` zero and `2.607°C` 1D, global valid ocean MAE `1.183°C`, Labrador flipped to `−1.02°C`, seasonal Somali upwelling swing `−1.08°C`) and passed 12 of 14 atmospheric checks. Coupling back into air temperature tripped only the two pre-pinned P3 DJF exception caps by `+0.09°` to `+0.79°` (`Arabian Sea` sfc DJF `19.95°→20.34–20.75°`, `N. Atlantic` sfc DJF `17.95°→18.05–18.17°`). No auto-freeze (`recommendation = None`).
 
-**Owner decision · 26 December 2026.** Freeze **[O3_soft](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026)** (`ocean_1o.LADDER[3]`, `α_air = 0.25`) at `ddabbdb` as the base for `1T`, retaining `P3_belts` as the fixed comparison. Updated DJF exception caps: `Arabian Sea` surface DJF `20.34°` (`+0.39°` vs P3) and `North Atlantic westerlies` surface DJF `18.06°` (`+0.11°` vs P3); `North Pacific westerlies` surface JJA cleared back under `P0 + 10°` (`21.10°`). Remaining limits are recorded in `1o-ocean-currents.md`.
+**Owner decision · 26 December 2026.** Freeze **[O3_soft](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026)** (`ocean_1o.LADDER[3]`, `α_air = 0.25`) at `6044840` as the base for `1T`, retaining `P3_belts` as the fixed comparison. Updated DJF exception caps: `Arabian Sea` surface DJF `20.34°` (`+0.39°` vs P3) and `North Atlantic westerlies` surface DJF `18.06°` (`+0.11°` vs P3); `North Pacific westerlies` surface JJA cleared back under `P0 + 10°` (`21.10°`). Remaining limits are recorded in `1o-ocean-currents.md`.
 
 <a id="atmosphere-1t"></a>
 #### 1T · Codex · Directional mountain effects and combined evaluation
@@ -450,7 +450,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Exit.** Run the [1C Earth comparison](#atmosphere-1c) on the proposed combined configuration, including the terrain-off fallback. Use the same four dates, three heights, masks and calm rules, with daily-free Earth and observed-temperature results separate. Present regional and global errors, pressure and wind maps, development-world checks, retained effects and outstanding misses. Stop for owner review. Pin the approved general candidate, parameters and input hashes before 1E.
 
-**Result · 26 December 2026.** [Registered and scored](docs/atmosphere/1t-terrain.md) at `e9b452f`. Deflection passed 14/14 and lowered pooled median error 24.82° → 23.74° on 146 moving samples, with no regional median gain. Shelter improved lee speed but missed the Arabian Sea winter cap alone. Both passed but required separate qualification. Off and deflection have full 1C comparisons. Awaiting owner decision.
+**Result · 26 December 2026.** [Registered and scored](docs/atmosphere/1t-terrain.md) at `e0b236d`. Deflection passed 14/14 and lowered pooled median error 24.82° → 23.74° on 146 moving samples, with no regional median gain. Shelter improved lee speed but missed the Arabian Sea winter cap alone. Both passed but required separate qualification. Off and deflection have full 1C comparisons. Awaiting owner decision.
 
 <a id="atmosphere-1t-2"></a>
 #### 1T-2 · Antigravity (Codex substituting) · Locate the Rockies error
@@ -470,7 +470,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Owner direction · 26 December 2026.** Establish how elevation and the air above a range influence the winds a settlement experiences. Give an independent assessment before changing the wind model. Keep the 1T terrain decision open. Use frozen `O3_soft` with the 1T additions off. Scope is offline diagnostics under `tools/atmosphere/`, a report under `docs/atmosphere/`, local evidence under `.local/atmosphere/1t3/`, this plan and the changelog. Preserve earlier runs and model code. No tuning, new wind layers, gameplay changes or freeze.
 
-1. **Review and register.** Independently review `cbb9ecc..c0919dd` against [1T-2](docs/atmosphere/1t2-rockies.md), check the phase gate and report any disagreement. Reconcile the original 57/144 moving Rockies surface samples (53.03° median) with 250 hPa (10.13° on those 57) and 850 hPa (27.10° on only 25, surface 59.98° on those 25). Before new scoring, record hypotheses, reference availability, masks, upstream sampling, comparisons and what evidence would support or weaken each explanation.
+1. **Review and register.** Independently review `2891347..14a1b1f` against [1T-2](docs/atmosphere/1t2-rockies.md), check the phase gate and report any disagreement. Reconcile the original 57/144 moving Rockies surface samples (53.03° median) with 250 hPa (10.13° on those 57) and 850 hPa (27.10° on only 25, surface 59.98° on those 25). Before new scoring, record hypotheses, reference availability, masks, upstream sampling, comparisons and what evidence would support or weaken each explanation.
 2. **Identify playable edges first.** Verify RimWorld 1.7 settlement eligibility, hilliness and tile adjacency. Start with eligible land bordering impassable mountain tiles. Include separately identified passable valleys, passes and foothills where possible. Compare with nearby eligible land away from barriers, matched for region, season and elevation where feasible. Keep impassable interiors in the barrier and upstream geometry. They need no settlement-scale weather. Audit Real Earth’s `tileHilliness` and the development exports for missing eligibility or adjacency data. Label proxies explicitly. Report mixed 2.5° cells, edge coverage and distinct cell-dates. Do not count multiple tiles sharing one ERA5 wind as independent observations.
 3. **Separate height above ground from pressure level.** ERA5 surface wind is 10 m above local ground. The model’s lower and upper winds are proxies. Compare surface vectors with local and upstream flow at valid heights, retaining the [1C masks and calm rules](docs/atmosphere/1c-earth-comparison.md). Exclude below-ground levels and report sample loss. Assess whether 700 or 500 hPa, terrain-following levels, surface pressure or vertical velocity data would resolve gaps in the cached 850/250 hPa comparison. Document sources, units, averaging and hashes for any additional data. Distinguish direct evidence for ascent, descent or mixing from directional alignment. Seasonal horizontal winds alone cannot trace an air parcel.
 4. **Test competing explanations.** Compare exposed ridges, sheltered edges and windward versus lee sites using reference flow independent of the model. Examine vertical turning, speed changes, cross-ridge flow and whether current elevation and roughness drag coincide with excessive slowing. Check the P3 autumn/winter pressure gradients and U2 summer trough against earlier controls on identical samples. Separate weak winds, seasonal temperature and unresolved relief from evidence of vertical exchange. Note limits from missing humidity, snow and glacier feedback. Start in the Rockies and check whether findings recur in the Andes, Himalaya and maritime controls where coverage permits.
@@ -492,7 +492,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Scope.** Offline work in new files under `tools/atmosphere/`, a report at `docs/atmosphere/1t4-mountain-wind.md`, evidence in `.local/atmosphere/1t4/`, this plan and the changelog. Keep O3, runtime code, earlier runs and reserved worlds unchanged. Keep 1T deflection and shelter off.
 
-1. **Review first.** Read `git diff 22cbc16..b63d38a` and form a view before reading 1T-3's recommendation. Check the tile graph, edge groups, broad and local split, seasonal sampling and Stage 2 selection. Look at `.local/atmosphere/1t3/views/sections.svg` against the claims made from it. Report disagreements, and fix scoped defects under the handoff rules.
+1. **Review first.** Read `git diff e931655..0ccf47f` and form a view before reading 1T-3's recommendation. Check the tile graph, edge groups, broad and local split, seasonal sampling and Stage 2 selection. Look at `.local/atmosphere/1t3/views/sections.svg` against the claims made from it. Report disagreements, and fix scoped defects under the handoff rules.
 2. **Register before scoring.** Commit equations, options, masks, thresholds and the choice rule. Both halves have now been seen by 1T-3, so neither is a clean holdout. Fit in both directions, also leave out one named range at a time, and call results development evidence.
 3. **Separate the cause.** On high ground compare four surface winds: O3, the lower layer's pressure with surface drag, sea-level pressure with the lower layer's drag, and the full lower wind. Report by season. Explain the summer loss before building on any winner.
 4. **High-ground rule.** Build it from the winner, on land only and without a slowing term. Choose on vector similarity, not RMSE, because weaker wind lowers RMSE by itself. Include the unchanged O3 and *slow only* controls.
@@ -521,9 +521,9 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 **Result · 26 December 2026.** [`seasonal_with_mountain`](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026) passed every mark and all 14 inherited checks. Surface wind within 45° rose from 42% to 87% in Antarctica and 12% to 63% in the Greenland region. Blizzards carry to Phases 2 and 4.
 
 <a id="final-1e-freeze"></a>
-**Historical 1T-5 control · owner approved, then reopened for [1T-6](#atmosphere-1t-6) · 26 December 2026.** Baseline for 1T-6: `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain` as scored at `cf448e4`. Pass the O3 state to [`ice_1t5.apply`](tools/atmosphere/ice_1t5.py#L45) with `OPTIONS[3]`. It applies e5 internally. Keep 1T deflection and shelter off, omit upstream blocking and leave local modifiers to 4B. The owner-approved 1P exceptions and 1T-4 misses stand.
+**Historical 1T-5 control · owner approved, then reopened for [1T-6](#atmosphere-1t-6) · 26 December 2026.** Baseline for 1T-6: `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain` as scored at `8978d8a`. Pass the O3 state to [`ice_1t5.apply`](tools/atmosphere/ice_1t5.py#L45) with `OPTIONS[3]`. It applies e5 internally. Keep 1T deflection and shelter off, omit upstream blocking and leave local modifiers to 4B. The owner-approved 1P exceptions and 1T-4 misses stand.
 
-**Codex review · 26 December 2026.** Reviewed `git diff 75ed106..70fc3f9` and verified the input, code and output hashes against `.local/atmosphere/1t5/manifest.json`. The saved scores support the registered choice at the existing caps. Drainage has the correct downhill sign and pressure units. It uses O3 drag while e5 uses its adjusted drag for the background wind. All four observed-temperature dates use the fixed seasonal ice mask. No blocking defect found.
+**Codex review · 26 December 2026.** Reviewed `git diff 04c3ba7..f300412` and verified the input, code and output hashes against `.local/atmosphere/1t5/manifest.json`. The saved scores support the registered choice at the existing caps. Drainage has the correct downhill sign and pressure units. It uses O3 drag while e5 uses its adjusted drag for the background wind. All four observed-temperature dates use the fixed seasonal ice mask. No blocking defect found.
 
 **Two limitations carried into confirmation**
 
@@ -537,7 +537,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 
 **Diagnosis.** [No model change](docs/atmosphere/1t6-equator-monsoon.md). Spring and autumn over the Bay of Bengal and Arabian Sea have been mostly wrong since 1A and no mark tested them. Rebuilding from 1A in 1P also lost some spring gains from 1M. The summer trough is too short. Near the equator the seasonal pressure and the friction are both too strong, and a westward push is missing.
 
-**Result · 26 December 2026 · Antigravity.** Pre-registered at `e2c8ff8` and scored once into `.local/atmosphere/1t6/` ([results](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity)). Selection picked **`E3_strong+M2_contrast`**, which passed **19 of 22 checks** (all 14 inherited checks, Equatorial sea `41 → 62%`, Equatorial Pacific `21 → 69%`, Bay of Bengal MAM/SON `0/0 → 94/54%`, India land MAM `13 → 78%`, World `73 → 76%`, Antarctica/Greenland unchanged, 850/250 hPa `32/27%`) and **missed 3 Arabian Sea checks** (`MAM 32.0%`, `SON 0.0%`, `JJA 69.1%` vs `75.6%`). No freeze. Awaiting owner decision; 1E stays on hold and `parity-beta*` sealed.
+**Result · 26 December 2026 · Antigravity.** Pre-registered at `8c38feb` and scored once into `.local/atmosphere/1t6/` ([results](docs/atmosphere/1t6-equator-monsoon.md#results--26-december-2026--antigravity)). Selection picked **`E3_strong+M2_contrast`**, which passed **19 of 22 checks** (all 14 inherited checks, Equatorial sea `41 → 62%`, Equatorial Pacific `21 → 69%`, Bay of Bengal MAM/SON `0/0 → 94/54%`, India land MAM `13 → 78%`, World `73 → 76%`, Antarctica/Greenland unchanged, 850/250 hPa `32/27%`) and **missed 3 Arabian Sea checks** (`MAM 32.0%`, `SON 0.0%`, `JJA 69.1%` vs `75.6%`). No freeze. Awaiting owner decision; 1E stays on hold and `parity-beta*` sealed.
 
 <a id="atmosphere-1t-6b"></a>
 #### 1T-6b · Codex · Equatorial and monsoon follow-up
@@ -549,7 +549,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 <a id="atmosphere-1t-6c"></a>
 #### 1T-6c · Claude Code · Arabian Sea wind diagnosis
 
-**Ready for handoff · 26 December 2026.** Review `git diff 9ad67d0..23ad4ee` against the [1T-6b registration and results](docs/atmosphere/1t6b-followup.md). Keep Final (1T-5) as the baseline. Use the corrected 1T-6b controls. The owner requested diagnosis planning while the regional misses remain open. No acceptance thresholds have changed.
+**Ready for handoff · 26 December 2026.** Review `git diff 915a103..fe20c82` against the [1T-6b registration and results](docs/atmosphere/1t6b-followup.md). Keep Final (1T-5) as the baseline. Use the corrected 1T-6b controls. The owner requested diagnosis planning while the regional misses remain open. No acceptance thresholds have changed.
 
 **Scope widened by the owner · 26 December 2026.** A review of 1T-6b agreed with its verdict and found the eastward shortfall in regional-mean Arabian wind in all 12 months, largest in summer. Question 1 now covers the full year with Bengal as control and traces the weak summer flow first. Report the share of reversed winds for every region and season. The open misses stay open until 1T-6c reports.
 
@@ -587,7 +587,7 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 **Scope and exit.** Offline only. Put new code in `tools/atmosphere/fix_1t6d.py` and `tools/atmosphere/run_1t6d.py`, leaving all earlier atmosphere modules untouched. Preserve `.local/atmosphere/1t6d/planning.txt`. Verify structure and commit pre-registration before scoring once into `.local/atmosphere/1t6d/`. Record mechanism verdicts (`S`, `D`, `H`), what got worse, and a recommendation for the owner. No auto-freeze, downloads, game launch, or `parity-beta*` access during 1T-6d.
 
 <a id="freeze-1t6d"></a>
-**1E freeze · owner approved 27 December 2026.** Pin `SC+M2+I` at `e24dbe8`. The [registered trial](docs/atmosphere/1t6d-shelter-drag-heating.md) ranked it first with 24/31 checks (20/22 including the 14/14 inherited gate, 4/8 safeguards, reversed-wind guard failed). The formal `S` verdict remains false. Exclude `D` and `H`. Codex verified the saved code, output and planning file hashes against `.local/atmosphere/1t6d/manifest.json`. The recorded 112 states had zero seams and zero non-finite values.
+**1E freeze · owner approved 27 December 2026.** Pin `SC+M2+I` at `f239ef8`. The [registered trial](docs/atmosphere/1t6d-shelter-drag-heating.md) ranked it first with 24/31 checks (20/22 including the 14/14 inherited gate, 4/8 safeguards, reversed-wind guard failed). The formal `S` verdict remains false. Exclude `D` and `H`. Codex verified the saved code, output and planning file hashes against `.local/atmosphere/1t6d/manifest.json`. The recorded 112 states had zero seams and zero non-finite values.
 
 **Reproduce the candidate.** Follow the [development-world calculation](tools/atmosphere/run_1t6d.py#L227). Use `P3_belts + U2_broad + O3_soft` via `run_1t6._base_o3` and the ocean-adjusted annual mean via `adjusted_annual`. Pass each O3 state once to [`fix_1t6d.apply`](tools/atmosphere/fix_1t6d.py) with `OPTIONS["SC+M2+I"]`. This includes e5 and seasonal ice drainage, smooth shelter for pressure and momentum, M2 timing and inland blending. Keep the saved common scales. The runner's `Final` is the old 1T-5 control. Use the original `M0_baseline` for the 1E comparison.
 
@@ -596,13 +596,13 @@ The [1D ridge experiment](docs/atmosphere/1d-terrain-ocean.md#broad-terrain-resp
 <a id="atmosphere-1e"></a>
 #### 1E · Claude Code · Confirmation and cost
 
-**Next · Claude Code · 27 December 2026.** Check the phase gate and review `git diff f398c8e..e24dbe8` against the [owner-approved freeze](#freeze-1t6d) before opening any reserved exports. Record the pinned configurations, [1D criteria](docs/atmosphere/1d-terrain-ocean.md), [1P exceptions](#atmosphere-1p) and numeric tolerances before measurement. Open `parity-beta*` only for 1E confirmation. Keep the model fixed through Gate A.
+**Next · Claude Code · 27 December 2026.** Check the phase gate and review `git diff 23e4f9b..f239ef8` against the [owner-approved freeze](#freeze-1t6d) before opening any reserved exports. Record the pinned configurations, [1D criteria](docs/atmosphere/1d-terrain-ocean.md), [1P exceptions](#atmosphere-1p) and numeric tolerances before measurement. Open `parity-beta*` only for 1E confirmation. Keep the model fixed through Gate A.
 
 Compare the original and frozen candidate on the reserved full `parity-beta` family, reporting variants as related cases. Apply the predeclared 1D confirmation criteria with the owner-approved 1P annual and open-ocean belt measure. Report per-date full-world differences separately. Do not tune on confirmation results. Check repeated queries, reversed tile order, switching worlds and seasonal wrap. Compare numeric outputs within declared tolerances and isolate any differences.
 
 Measure cold preparation, warmed sample cost, memory, allocations and batch cost for representative landing queries. Record machine, sample count, median and tail timings. Separate input decoding, calculation and rendering. Estimate the cost for the 20-year outlook with explicit assumptions. Actual steered-track timing belongs to Phase 3. The proposed 50 ms is unverified.
 
-**Result · 27 December 2026.** Registered at `87cf54d`, run once ([evidence](docs/atmosphere/1e-confirmation.md)). `parity-beta` misses the 850 hPa ocean mark on day 50 (12.30° against 10°). Its three variants pass every mark. Repeat, world switching, tile order and year wrap all pass. Preparation takes 211 ms per world in Python and a landing query 0.044 ms. The follow-up found the strongest 250 hPa wind at 14° latitude on all seven generated worlds, against about 30° on Earth. Mountain-edge direction error improved from 46.4° to 31.5°.
+**Result · 27 December 2026.** Registered at `27f5810`, run once ([evidence](docs/atmosphere/1e-confirmation.md)). `parity-beta` misses the 850 hPa ocean mark on day 50 (12.30° against 10°). Its three variants pass every mark. Repeat, world switching, tile order and year wrap all pass. Preparation takes 211 ms per world in Python and a landing query 0.044 ms. The follow-up found the strongest 250 hPa wind at 14° latitude on all seven generated worlds, against about 30° on Earth. Mountain-edge direction error improved from 46.4° to 31.5°.
 
 **Owner decision · 27 December 2026.** Accepted the miss and asked to fix 250 hPa first ("Accept and fix first"). Keep the frozen surface and 850 hPa winds and fix 250 hPa in one short stage ([1U](#atmosphere-1u)) before Phase 2. **Still proposed:** calibrate midlatitude 850 hPa speed in 2B, watch winter trade-wind peaks in 2C, and interpolate the four seasonal ocean states before 2D.
 
@@ -721,7 +721,7 @@ Each phase needs a detailed plan and earlier-phase check before work begins.
 | T · One-colony trial, in the game | **[T1 Codex passed, 27 December](#t1-evidence)** neutral world input at runtime, with the Planetsmith reader · **[T2 Claude Code passed, 27 December](#t2-evidence)** one colony living through Phase 2 weather with simple sky and HUD signs · **[T3 Antigravity passed, 27 December](docs/atmosphere/t3-readability.md)** readability review · **[Gate T passed by owner, 27 December](#gate-t-passed)** | T · Is it readable and fun? |
 | [3 · Tropical systems](#atmosphere-phase-3) · proposed | **3A Codex** steering weights, then storms that move by themselves · **3B Antigravity** independent size and intensity, eye and decay · **3C** initial comparison and [four correction rounds](#atmosphere-3c-1) · **3D Codex** five-day forecasts, then passage timing, rain, floods and performance | C · Storm behaviour and cost |
 | 4 · RimWorld integration | **4A Claude Code** full runtime field and interfaces, built on T1 · **4B Antigravity** local winds, mountain and hill edges first, then coasts and valleys · **4C Codex** hybrid authority, vanilla protections and storyteller · **4D Claude Code** clouds, shadows and directional effects ([owner notes](#t2-owner-review)) · **[4E Antigravity](docs/atmosphere/4e-readability.md)** visual review deferred by owner · **[4F Codex](docs/atmosphere/4f-gameplay.md)** wind power and storm effects (**Gate D passed, 29 December 2026**) | D · Passed |
-| 5 · Player experience | **[5A](docs/atmosphere/5a-hud.md)** (**5A-1 Antigravity complete**, **5A-2 Claude Code complete**, **5A-3 Antigravity complete** · `sky-hud-5a3.feature` 1/1, middle-level tooltips locked; Codex skipped due to quota) · **[5B Antigravity](docs/atmosphere/5b-accessibility.md)** accessibility and shadow review (complete, clips approved) · **[5C](docs/atmosphere/5c-typhoons.md)** 5C-1 fronts deferred to extratropical cyclones, 5C-2a–5C-4 complete (reviewed and fixed at `85357fd`), 5C-5 Antigravity complete (`pickle-u8e9gppr` 1/1, accepted 30 December, revisit after 6C), supercell rate corrected at `8fbbe2e` · **[5D Claude Code](docs/atmosphere/5d-presentation.md)** presentation, warnings and forecast consistency (5D-1 to 5D-3 complete offline, 5D-4 complete, look approved, 5D-5 complete (`pickle-ld47txy0` 1/1, pictures approved)) · **[5E Codex](docs/atmosphere/5e-coherence.md)** gameplay and visual coherence (Gate E passed 30 December 2026) | E · Player experience |
+| 5 · Player experience | **[5A](docs/atmosphere/5a-hud.md)** (**5A-1 Antigravity complete**, **5A-2 Claude Code complete**, **5A-3 Antigravity complete** · `sky-hud-5a3.feature` 1/1, middle-level tooltips locked; Codex skipped due to quota) · **[5B Antigravity](docs/atmosphere/5b-accessibility.md)** accessibility and shadow review (complete, clips approved) · **[5C](docs/atmosphere/5c-typhoons.md)** 5C-1 fronts deferred to extratropical cyclones, 5C-2a–5C-4 complete (reviewed and fixed at `9a27336`), 5C-5 Antigravity complete (`pickle-u8e9gppr` 1/1, accepted 30 December, revisit after 6C), supercell rate corrected at `61b8933` · **[5D Claude Code](docs/atmosphere/5d-presentation.md)** presentation, warnings and forecast consistency (5D-1 to 5D-3 complete offline, 5D-4 complete, look approved, 5D-5 complete (`pickle-ld47txy0` 1/1, pictures approved)) · **[5E Codex](docs/atmosphere/5e-coherence.md)** gameplay and visual coherence (Gate E passed 30 December 2026) | E · Player experience |
 | [6 · Compatibility and release](docs/atmosphere/6-release-plan.md) · owner direction approved 30 December 2026, the linked plan replaces the order in this row | **[6A Codex complete](docs/atmosphere/6-release-plan.md#6a-results)** save tags, migration, fallback, API and [pre-load flood overrides](docs/atmosphere/5c-typhoons.md#5c-3-review-correction--30-december-2026) · **[6B-1 Claude Code complete](docs/atmosphere/6-release-plan.md#6b-1-results)** settings, upgrade notice and API-only reset guard · **[6B-2 Claude Code complete](docs/atmosphere/6b2-storm-settings.md)** typhoon settings, localization moved to 6B-3 · **6C-1 and 6C-2 complete** · **[6C-3 complete, 6C-4 ready](docs/atmosphere/6c3-recalibration.md)** more frequent, slower ordinary pressure systems and a constant moving background · **6C-4 to 6C-6** typhoon rescore, value checker and final values · **[Winter cyclones](docs/atmosphere/winter-cyclone-reference.md)** separate 1.2 work · **[6D Codex complete](docs/atmosphere/6d-performance.md)** performance and compatibility · **6E Claude Code** Workshop text and art · **6F Antigravity** final visual review · **6G Codex** packaging and handoff | F · Owner approves and uploads |
 
 **Labels changed on 27 December 2026.** Documents written before then use the old Phase 2 letters: clouds were 2A (now 2C), pressure systems 2B (now 2A), moisture and rain 2C (now 2B), ten-day sequences 2D (now 2C) and review 2E (now 2D). Phases 3–6 keep their letters.
@@ -756,7 +756,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 
 **Owner decision · 27 December 2026.** Approved the offline 2A–2D plan with **moderate pacing** under the [Planetsmith-only roadmap](#atmosphere-roadmap). At Gate B the owner decides whether the weather is worth trying in one colony.
 
-**Entry check through `beed305`.** No open items found. Checked the archived releases, §5 and §9 decisions, tags through `v1.1.0`, runtime diff since that tag (preview only), Phase 1 tools and evidence, and the preceding assumptions diff. No open GitHub issues or PRs returned. No combined statuses or push runs listed at `origin/main` (`30dc28f`). The 86 local commits have no remote verification.
+**Entry check through `9289533`.** No open items found. Checked the archived releases, §5 and §9 decisions, tags through `v1.1.0`, runtime diff since that tag (preview only), Phase 1 tools and evidence, and the preceding assumptions diff. No open GitHub issues or PRs returned. No combined statuses or push runs listed at `origin/main` (`7b31843`). The 86 local commits have no remote verification.
 
 **Status only.** Earlier release exceptions in the [Phase 1 entry check](#atmosphere-phase-1) stand, including Windows and suppressed forecasts, the accepted two-colony test limitation and unrelated ForestRainCounts skip. The owner accepted the [surface and regional limitations](#freeze-1t6d) and [1E day 50 miss](docs/atmosphere/1e-confirmation.md). Keep [FZ](docs/atmosphere/1u2-steering.md) and carry tropical steering to 3A. No further Phase 1 tuning. Bring a scoped proposal first if a visible sequence or track failure implicates the base wind.
 
@@ -765,7 +765,7 @@ Keep `SC+M2+I` with `FZ` as the comparison for later changes. Use Earth and deve
 | [2A](#atmosphere-2a) | Antigravity | **Complete · Pass 2 passed, 27 December 2026** (`blend_bounded` selected; [report](docs/atmosphere/2a-systems-and-fronts.md)) | Fixed sites and clock, moving systems, crossing records |
 | [2B](#atmosphere-2b) | Codex | **Complete** ([81/81 after second correction](docs/atmosphere/2b-rain-temperature.md)) | Moisture, temperature and timed precipitation at each site |
 | [2C](#atmosphere-2c) | Claude Code | **Complete · 27 December 2026** ([rules and results](docs/atmosphere/2c-clouds-and-sequences.md)) | Cloud layers, ten-day strips and low-tech HUD mockups |
-| [2D](#atmosphere-2d) | Antigravity | **Complete · Gate B passed by owner, 27 December 2026** (`fronts_v2`; `earth30` `70.4 h` interval note accepted; [2D review](docs/atmosphere/2d-review.md), [results](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5)) | Independent reading of the strips and Gate B recommendation |
+| [2D](#atmosphere-2d) | Antigravity | **Complete · Gate B passed by owner, 27 December 2026** (`fronts_v2`; `earth30` `70.4 h` interval note accepted; [2D review](docs/atmosphere/2d-review.md), [results](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--dec9a8b)) | Independent reading of the strips and Gate B recommendation |
 
 #### Decisions on the [assumptions review](docs/atmosphere/assumptions-review.md#phase-2-recommendations)
 
@@ -844,15 +844,15 @@ Compare ten-day impressions with three-year seasonal averages and the [regional 
 
 **The question for [Gate C](#gate-c).** Do storms now look like individuals, move believably and stay affordable?
 
-#### Entry check · clear through `8679f94`
+#### Entry check · clear through `ce27ddc`
 
-Reviewed Git history, the T3 changes since `58a9422` including the final handoff diff, implementation and saved evidence. The changes after `f1082d3` are plan text only. Clean local main, 132 commits ahead of origin before this revision. No open GitHub PRs, issues or listed Actions runs. Local work has no remote CI result.
+Reviewed Git history, the T3 changes since `b9530a7` including the final handoff diff, implementation and saved evidence. The changes after `4271d7f` are plan text only. Clean local main, 132 commits ahead of origin before this revision. No open GitHub PRs, issues or listed Actions runs. Local work has no remote CI result.
 
 | Earlier work | Evidence and disposition |
 |---|---|
 | Releases through 1.1.0 | [Release entry audit](#atmosphere-phase-1) stands. The track and flood calculations still match tag `v1.1.0`. |
 | Phase 1 | [Freeze](#freeze-1t6d) and [1U-2 decision](docs/atmosphere/1u2-steering.md) stand. [2A](tools/atmosphere/systems_2a.py) applies FZ to the frozen fields. |
-| Phase 2 and Gate B | [Owner accepted fronts_v2](docs/atmosphere/front-variety-proposal.md). Saved ledgers cover 27 sites and 81 site-years. The replay selector correction landed in `5235325`. |
+| Phase 2 and Gate B | [Owner accepted fronts_v2](docs/atmosphere/front-variety-proposal.md). Saved ledgers cover 27 sites and 81 site-years. The replay selector correction landed in `e76ff46`. |
 | Trial and Gate T | T1 `pickle-god_skgn`, T2 `pickle-04rdnt7l` and T3 `pickle-crjvt1g5` each passed 1/1 without skips or flakes. [T3](docs/atmosphere/t3-readability.md) now brackets shot 16, counts the complete 5,060 perceived ticks and cleans up after the scenario. [Gate T remains passed](#gate-t-passed). |
 
 **Status only.** Windows and suppressed forecasts remain owner-deferred, two-colony coverage accepted, ForestRainCounts skipped as unrelated. Phase 1 regional, ice and confirmation misses stand. Keep the accepted Gate B pacing, rainfall variation and day/night decisions. Drag, hover and extended human play remain manual. T3 did not inject a failure. The [Phase 4–5 assignments](#gate-t-passed) stand, including weather fades, snow phase, timing, shadows, HUD and caching. Policy skips remain closed.
@@ -1135,7 +1135,7 @@ Use the shared Phase 3 experiment rules. Each incoming tool checks the phase gat
 
 **Complete · 28 December 2026.** Owner accepted the [3C-1b revision](docs/atmosphere/3c1-formation.md#3c-1b-results--28-december-2026). [Claude Code review](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026) confirmed the cohort and corrected the handoff.
 
-**Next handoff.** Independently review `411440b..3bf06fb` and the subsequent plan and [Codex review](docs/atmosphere/3c-review.md) before implementation. Reconcile the registered rules with the calendar, saved tracks and maps. Report agreement or new findings at the gate. Start with [TileTyphoons](src/Game/TileTyphoons.cs), [the reference calendar](tools/atmosphere/reference_3a/Program.cs), [3C inputs](tools/atmosphere/inputs_3c.py) and [the trail](tools/atmosphere/trail_3b2.py). Scope new work to offline formation tooling and evidence.
+**Next handoff.** Independently review `e8fd8aa..4a30cc6` and the subsequent plan and [Codex review](docs/atmosphere/3c-review.md) before implementation. Reconcile the registered rules with the calendar, saved tracks and maps. Report agreement or new findings at the gate. Start with [TileTyphoons](src/Game/TileTyphoons.cs), [the reference calendar](tools/atmosphere/reference_3a/Program.cs), [3C inputs](tools/atmosphere/inputs_3c.py) and [the trail](tools/atmosphere/trail_3b2.py). Scope new work to offline formation tooling and evidence.
 
 - Retain multiple eligible warm, deep, open-water tiles per region. Separate the chance of a formation opportunity from the weighted choice of its location. Account for water temperature, pressure, moisture, shear, rotation or convergence, and existing cooling and drying. Avoid counting a wake twice. Do not add a blanket rejection roll or multiply regional chances by tile count.
 - Draw reproducibly from world seed, absolute date, region and opportunity ID. Preserve event identity across controls even when the selected tile changes. Include eligible opportunities the old fixed tile would have rejected. Keep the original 1.1 reference intact and compare fixed versus weighted selection at matched opportunities, then quantify any separate rate change with trails off and on. Keep growth and steering fixed.
@@ -1170,7 +1170,7 @@ The original task was written for generated worlds, which have not been run with
 
 **Review completed 28 December.** Both fixes were approved. The [corrected 4c results](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026) were accepted by the owner on 28 December before registration.
 
-**Review first.** Read [3E](docs/atmosphere/3e-earth.md) and review the code and results in `117aca9..66cb9b3` against its registrations. Report the phase gate before any edits. Fix scoped bugs only. Stop if a fix would change a rule or an accepted result.
+**Review first.** Read [3E](docs/atmosphere/3e-earth.md) and review the code and results in `10ce0aa..0790e35` against its registrations. Report the phase gate before any edits. Fix scoped bugs only. Stop if a fix would change a rule or an accepted result.
 
 **Frozen for this stage**
 
@@ -1178,7 +1178,7 @@ The original task was written for generated worlds, which have not been run with
 |---|---|
 | Strength, movement and lifetime | `calibrate_3e.edge()` |
 | Typhoon-only sea and wind corrections | `climate_3e.environment("all", level=True, upper=True, low=True)` |
-| Births, spacing, season and rate | `births_3e.py` at `6bf99dd`, 200 tries on the game calendar and 82 on the real one |
+| Births, spacing, season and rate | `births_3e.py` at `e426f2b`, 200 tries on the game calendar and 82 on the real one |
 
 **Do**
 
@@ -1201,7 +1201,7 @@ Owner direction, 28 December 2026. Allow for future extratropical cyclone births
 <a id="atmosphere-3c-6"></a>
 #### 3C-6 · Typhoon model frozen by owner · 28 December 2026
 
-Use the [frozen specification and evidence](docs/atmosphere/3c6-taper.md#owner-freeze) at `6223da4`. The accepted arm is `taper` in [trial_3c6.py](tools/atmosphere/trial_3c6.py). Tropical births require 8° ≤ |latitude| < 25°. Existing storms may move past 25°. The added wobble fades from full at 12° to zero at 4° in both hemispheres.
+Use the [frozen specification and evidence](docs/atmosphere/3c6-taper.md#owner-freeze) at `19a55cf`. The accepted arm is `taper` in [trial_3c6.py](tools/atmosphere/trial_3c6.py). Tropical births require 8° ≤ |latitude| < 25°. Existing storms may move past 25°. The added wobble fades from full at 12° to zero at 4° in both hemispheres.
 
 **Owner-accepted exceptions, 39/41.** On the game calendar the 8–10° birth share exceeded observations by 9.73 points against 8 allowed. No game fixes inside 5° were available for the wind check. Both are closed for this freeze. Planet calibration remains deferred to 6C.
 
@@ -1237,7 +1237,7 @@ Open with the two pictures that matter most: many storms from one birthplace and
 
 #### 4A · Claude Code · Full weather in the game · proposed 28 December 2026
 
-[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. [4B plan](docs/atmosphere/4b-local-winds.md) approved and closed 29 December 2026. [4C plan](docs/atmosphere/4c-storyteller-authority.md) approved and closed 29 December 2026. [4D plan](docs/atmosphere/4d-clouds-shadows.md) closed 29 December 2026, including the shared controls fix in `44f216d`. The owner deferred [4E](docs/atmosphere/4e-readability.md) to colony play and player feedback. [4F](docs/atmosphere/4f-gameplay.md) complete and **Gate D passed by owner, 29 December 2026** (`HeavySnowMm = 3.0 mm/h`). When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
+[Detailed plan, marks and risks](docs/atmosphere/4a-runtime.md). **Approved with changes, 28 December 2026:** the mod loads in 1.1 mode with a checkbox for the new 1.2 weather, and may spend up to 15 s on the loading screen. [4B plan](docs/atmosphere/4b-local-winds.md) approved and closed 29 December 2026. [4C plan](docs/atmosphere/4c-storyteller-authority.md) approved and closed 29 December 2026. [4D plan](docs/atmosphere/4d-clouds-shadows.md) closed 29 December 2026, including the shared controls fix in `45fc547`. The owner deferred [4E](docs/atmosphere/4e-readability.md) to colony play and player feedback. [4F](docs/atmosphere/4f-gameplay.md) complete and **Gate D passed by owner, 29 December 2026** (`HeavySnowMm = 3.0 mm/h`). When all stages are done, the owner decides whether to refine the wind model or add cold cyclones.
 
 | Step | Work | Status |
 |---|---|---|
@@ -1372,7 +1372,7 @@ Next task and first action
 <a id="dynamic-wind-proposal"></a>
 ### Dynamic wind proposal · 25 December 2026 · Codex
 
-[Consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) replaces the separate brief and reviews at `ffa3627`, `3a637c3` and `1f942b3`. The owner selected five layers, controlled hybrid weather, educational cloud cues and three atmospheric heights for offline comparison.
+[Consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) replaces the separate brief and reviews at `4b3c215`, `df30323` and `fa5ff53`. The owner selected five layers, controlled hybrid weather, educational cloud cues and three atmospheric heights for offline comparison.
 The owner cleared 1.1.x polish. Windows verification and forecasts for storms suppressed by other mods remain carried forward. Planetsmith stays required and standalone remains on hold.
 Checked the installed Real Earth (Worldbuilder) preset, climate files and assembly against Planetsmith 2.3.1 and Local Weather 1.1. Its saved terrain bypasses Planetsmith generation. Live compatibility remains untested.
 Documentation only. Checked local Markdown links and staged whitespace. No build, regression tests or game launch. The owner chose the [order for demonstration A](docs/DYNAMIC_WIND_PROPOSAL.md#demonstration-a-in-order) on 25 December 2026. Build and review the basic wind model on Planetsmith exports first, compare the same model with Real Earth offline, then check changes on reserved procedural worlds. Live adapter support remains a separate decision.
@@ -1389,7 +1389,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Left implementation uncommitted pending the separate plan split.
 
 **Stage 1A review and handoff · 25 December 2026 · Codex**
-- Closed all three findings in `tools/atmosphere/`. Polar queries converge to one value, the seam check compares adjacent cells and gray marks undefined turning. The plan split is separate at `b2879fa`.
+- Closed all three findings in `tools/atmosphere/`. Polar queries converge to one value, the seam check compares adjacent cells and gray marks undefined turning. The plan split is separate at `13bb977`.
 - `python3 -m unittest -v tools/atmosphere/test_baseline.py` passed 8/8. `python3 -m tools.atmosphere.run_1a --variants` flagged 0/7,776 seam comparisons. Regenerated eight maps and inspected map 08. [Evidence](docs/atmosphere/1a-planetsmith-baseline.md).
 - No runtime changes, game launch, Real Earth input or reserved worlds. Freeze `1a-baseline-v1` with unchanged pressure and wind equations.
 - [1B · Codex](#atmosphere-1b) is ready on owner launch. Inspect Real Earth inputs and build the reader against `WorldInput` without changing the baseline.
@@ -1406,7 +1406,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Left for 1C as [input limits](docs/atmosphere/1b-real-earth.md#comparison-and-handoff): warm summer water at 45–60°N, wide land seasons and seafloor roughness drag. 1C is ready on owner launch.
 
 **Stage 1C handoff · 25 December 2026 · Claude Code**
-- Ran the unchanged model on Real Earth and scored 12 regions against ERA5 1990–2019, with the protocol committed first (`0592704`). [Evidence](docs/atmosphere/1c-earth-comparison.md). Baseline for 1D is `.local/atmosphere/1c/unchanged_run.npz`.
+- Ran the unchanged model on Real Earth and scored 12 regions against ERA5 1990–2019, with the protocol committed first (`20c0f72`). [Evidence](docs/atmosphere/1c-earth-comparison.md). Baseline for 1D is `.local/atmosphere/1c/unchanged_run.npz`.
 - Westerlies and trades agree at 850 hPa. Surface trades are 22–45° off. Japan's winter works broadly, but its surface wind turns 53° between seasons against 128° observed. Summer winds over the Arabian Sea and India are reversed, even with observed temperatures.
 - Fixed pressure belts nearly cancel seasonal land heating. The remedy is untested, and so is 1B's straight-belt estimate. **Owner decision before 1D:** put monsoon work inside 1D or give it its own stage. Surface turning is also too strong, and tropical upper winds are often reversed.
 - `python3 -m unittest tools.atmosphere.test_run_1c` passed 3/3 and all ERA5 reader checks passed. 1A model unchanged. No tuning, game launch or reserved worlds.
@@ -1415,32 +1415,32 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 **Stage 1C review · 25 December 2026 · Antigravity**
 - Separated seafloor bathymetry roughness drag in `tools/atmosphere/run_1c.py` (`bathymetry_roughness` in `results.json`): underwater depth variance inflates tropical ocean `r_sfc_eff` (`0.236 → 0.310`) and causes roughly half of the excess ocean surface-to-lower turning (`23.0–23.1° → 18.0°`), without changing the monsoon failure. Carry restricting `elev_std_m` to land/above-sea-level terrain into 1D before tuning `r_sfc_ocean`.
 - Fixed `tools/atmosphere/render_1c.py` to mask `> 1,500 m` high ground symmetrically on both Model and ERA5 `lower / 850 hPa` panels (global and regional), clip regional arrows inside panel frames, and apply protocol calm thresholds on global sheets.
-- Verified `python3 -m unittest -v tools.atmosphere.test_run_1c` (3/3), regenerated `.local/atmosphere/1c/` with `python3 -m tools.atmosphere.run_1c` (hashes for `unchanged_run.npz`, `regions.csv` and `globe.csv` unchanged; frozen `model.py`/`contract.py` match `0fb0ab1`), and visually inspected maps `02`, `05` and `06`.
+- Verified `python3 -m unittest -v tools.atmosphere.test_run_1c` (3/3), regenerated `.local/atmosphere/1c/` with `python3 -m tools.atmosphere.run_1c` (hashes for `unchanged_run.npz`, `regions.csv` and `globe.csv` unchanged; frozen `model.py`/`contract.py` match `8833862`), and visually inspected maps `02`, `05` and `06`.
 - [1M · Codex](#atmosphere-1m) is clear to start on owner launch.
 
 **Stage 1M handoff · 25 December 2026 · Antigravity (substituting for Codex)**
-- Pre-registered and committed `M0_baseline`, `M1_belt`, `M2_bent`, `M3_heat` and `M4_combo` in `tools/atmosphere/monsoon.py` and [1m-monsoon.md](docs/atmosphere/1m-monsoon.md) at `d3ecc34` before scoring against ERA5. Frozen `model.py`/`contract.py` unchanged from `0fb0ab1`; `M0_baseline` matched 1C `unchanged_run.npz` (`0.00e+00`).
+- Pre-registered and committed `M0_baseline`, `M1_belt`, `M2_bent`, `M3_heat` and `M4_combo` in `tools/atmosphere/monsoon.py` and [1m-monsoon.md](docs/atmosphere/1m-monsoon.md) at `64aaf0f` before scoring against ERA5. Frozen `model.py`/`contract.py` unchanged from `8833862`; `M0_baseline` matched 1C `unchanged_run.npz` (`0.00e+00`).
 - **No candidate passed all marks (`frozen=None`).** Closest is `M4_combo` (`1m-combo-v1`): reverses South Asia (`32.2° / 49.0°` Arabian Sea, `36.9° / 39.8°` India, `163–166°` turning), passes both check regions (`scope=general`), Japan (`0.7°` winter sfc, `92.8°` turning), Siberian High (`+18.9` vs `+16.2`), and all 3 Planetsmith dev worlds (`0` seams, max `+8.29°`). Misses: Arabian Sea 850 hPa by `4°`, 2 minor Mark 2 cells (`Japan lower d35` `+14.2°`, `N. Australia sfc d35` `45.2°`), and SLP corr `d5: −0.034` / `d20: −0.036`. All candidates revert to reversed South Asia on ERA5 2 m `observed_temperature`.
 - Verified `python3 -m unittest -v tools.atmosphere.test_monsoon` (4/4), ran `python3 -m tools.atmosphere.run_1m`, and visually inspected `M1_belt` and `M4_combo` maps under `.local/atmosphere/1m/`.
 - **Stopped for owner decision** before 1D: adopt `M4_combo`, run a targeted 1M revision, or accept the limitation.
 
 **Stage 1M targeted revision · 25 December 2026 · Codex**
-- Owner approved all three review fixes. Registered `671f161`, corrected the water mean, separated land and ocean controls and generated M4 maps with hashes. [Evidence and exact commands](docs/atmosphere/1m-monsoon.md#reproduce-and-verify).
+- Owner approved all three review fixes. Registered `0cce2e3`, corrected the water mean, separated land and ocean controls and generated M4 maps with hashes. [Evidence and exact commands](docs/atmosphere/1m-monsoon.md#reproduce-and-verify).
 - Coastal test passed, M0 wind difference zero, eight output hashes verified. M4 v2 passes South Asia and all dev worlds but fails three wind comparisons and two pressure dates. Land-only substitution removes the reversal.
 - No threshold changes, candidate freeze, reserved seeds, runtime tests or 1D work. Stopped for owner decision.
 
 **Stage 1M M5–M8 · 25 December 2026 · Codex**
-- Owner approved the four experiments with unchanged thresholds. Registered equations and all three diagnostics at `04d2e3f`. [Results and commands](docs/atmosphere/1m-m5-m8.md#verification-and-handoff).
+- Owner approved the four experiments with unchanged thresholds. Registered equations and all three diagnostics at `6d1658c`. [Results and commands](docs/atmosphere/1m-m5-m8.md#verification-and-handoff).
 - Thermal limits test passed. M0 and M4 marks reproduced, 26 output hashes verified. M5 cleared non-regression and all dev worlds but missed Arabian Sea 850 hPa (48.8°). M6 and M8 had seam flags. M7 exceeded belt limits.
 - No candidate frozen. No reserved seeds or gameplay tests. Stopped before 1D for owner decision.
 
 **Stage 1M conditional acceptance · 25 December 2026 · Codex**
-- Owner approved provisional M5 from `a53e2fd`. Only the 48.8° Arabian Sea lower error is deferred to 1D exit. The 45° limit stands.
+- Owner approved provisional M5 from `d4843f9`. Only the 48.8° Arabian Sea lower error is deferred to 1D exit. The 45° limit stands.
 - Verified 11 source and 26 output hashes. `python3 -m tools.atmosphere.freeze_1m` exported and verified 42 arrays ([evidence](docs/atmosphere/1m-m5-m8.md#provisional-freeze)).
 - No rescoring, gameplay tests, reserved seeds or 1D experiments. Next turn is Antigravity on owner launch.
 
 **Stage 1D / owner review pending / 25 December 2026 / Codex substituting for Antigravity**
-- Reviewed the provisional freeze and registered `6ede9f6`. Added offline ridge and offshore effects, an SST reader and [matched runner and evidence](docs/atmosphere/1d-terrain-ocean.md#reproduction-and-evidence).
+- Reviewed the provisional freeze and registered `b6b9cc7`. Added offline ridge and offshore effects, an SST reader and [matched runner and evidence](docs/atmosphere/1d-terrain-ocean.md#reproduction-and-evidence).
 - All 42 M5 arrays and 18 output hashes matched. Three development worlds passed. Terrain worsened pooled ridge direction. Offshore SST error improved overall but worsened in the North Atlantic.
 - All four missed Arabian Sea 850 hPa. Recommend reviewing lower pressure-gradient orientation before retuning. No 1E freeze, reserved inputs or game launch. Wait for the owner.
 
@@ -1455,7 +1455,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - M5 remains at 48.85° vs 45°. No model edits or 1E work. Review the latitude-reference contribution before any tuning. Await owner decision.
 
 **Stage 1R / owner review pending / 25 December 2026 / Claude Code substituting for Codex**
-- [Reviewed 1D](docs/atmosphere/1d-terrain-ocean.md#review--25-december-2026--claude-code) (`4d44f5a`), then scored the unchanged `f7d5c31` prescription once with [run_1r.py](tools/atmosphere/run_1r.py) (`2621f1b`).
+- [Reviewed 1D](docs/atmosphere/1d-terrain-ocean.md#review--25-december-2026--claude-code) (`233f571`), then scored the unchanged `de334b1` prescription once with [run_1r.py](tools/atmosphere/run_1r.py) (`435f741`).
 - Entry check: no open PRs or listed Actions runs. The owner started 1R with the 1D review findings recorded but unfixed (offshore wrong-sign areas, untested lee shelter, record-keeping gaps).
 - Passed 8 of 10 requirements. Failed 1C non-regression (three winds) and the Arabian Sea lower force bearing. All 42 M5 arrays and 10 output hashes matched.
 - Summer wind agreement is largely prescribed, so it is not evidence of a working mechanism. No tuning, freeze, reserved inputs, development worlds or game launch.
@@ -1466,35 +1466,35 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - 1D and 1R failures stay open by owner decision. 1E stays blocked.
 
 **Stage 1R-2 / owner review pending / 25 December 2026 / Antigravity**
-- Committed the [1R review and component audit](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) (`f956942`), isolating upper-pressure propagation (`100%` of upper-wind regressions), Arabia window overwrite, winter target regressions, East Australian onset (`97%` of N. Australia miss) and Japan's inverted SST profile.
-- Pre-registered `1r-earth-consistent-v1` in `tools/atmosphere/regional_1r2.py` and `tools/atmosphere/run_1r2.py` (`e6bb3a3`, helper fix `a6c1abd`), leaving `regional.py` and `run_1r.py` untouched. Ran `python3 -m tools.atmosphere.run_1r2` once into `.local/atmosphere/1r2/`.
+- Committed the [1R review and component audit](docs/atmosphere/1r-regional.md#review--25-december-2026--antigravity) (`f8db191`), isolating upper-pressure propagation (`100%` of upper-wind regressions), Arabia window overwrite, winter target regressions, East Australian onset (`97%` of N. Australia miss) and Japan's inverted SST profile.
+- Pre-registered `1r-earth-consistent-v1` in `tools/atmosphere/regional_1r2.py` and `tools/atmosphere/run_1r2.py` (`0b3de27`, helper fix `9f013c4`), leaving `regional.py` and `run_1r.py` untouched. Ran `python3 -m tools.atmosphere.run_1r2` once into `.local/atmosphere/1r2/`.
 - **10 of 10 requirements passed** with zero 1C/M5 regressions, `6.38°` 850 hPa force error, `2.11 hPa` JJA RMSE, `1.10°C` 4-box SST MAE, and `no_push` passing all four South Asian JJA direction checks with ocean changes retained (`18.86–42.44°`). All manifest hashes match and all four maps were inspected.
 - No tuning, freeze, reserved seeds, development worlds or game launch. Stopped for owner review with the [regional-layer recommendation](docs/atmosphere/1r2-regional.md#recommendation-for-the-next-stage-general-regional-layer). 1E stays blocked.
 
 **1R-2 to 1R-3 handoff / 25 December 2026 / Antigravity to Codex**
-- Owner accepted `1R-2` as complete and handed `1R-2` review (`f956942..HEAD`) plus atmospheric-only [1R-3](#atmosphere-1r-3) to Codex. Gyre-aware ocean currents are deferred to a separate follow-up.
+- Owner accepted `1R-2` as complete and handed `1R-2` review (`f8db191..HEAD`) plus atmospheric-only [1R-3](#atmosphere-1r-3) to Codex. Gyre-aware ocean currents are deferred to a separate follow-up.
 - First action: review `1R-2` against its exit criteria, then pre-register `tools/atmosphere/regional_1r3.py`, `tools/atmosphere/run_1r3.py`, and `docs/atmosphere/1r3-regional.md` (`G0`–`G5`) before scoring once into `.local/atmosphere/1r3/`.
 - Leave `model.py`, `contract.py`, `monsoon.py`, `regional.py`, `regional_1r2.py`, and `run_1r*.py` untouched. `1D`/`1R` carryovers stay open with no waiver of `1M` limits; `parity-beta*` and `1E` stay blocked.
 
 **1R-2 review complete / 25 December 2026 / Codex**
-- Reviewed `f956942..b5c8460` against the protocol. All ten gates passed and all 45 manifest hashes matched. No open PRs.
+- Reviewed `f8db191..e11e9d5` against the protocol. All ten gates passed and all 45 manifest hashes matched. No open PRs.
 - Corrected the [component interpretation and speed comparison](docs/atmosphere/1r2-regional.md#south-asian-winds-and-momentum-balance-push). The pressure-only effect remains unmeasured.
 - Checked mean cell speeds against the frozen M5 arrays and saved 1R-2 diagnostics with `python3 -B` and checked formatting with `git diff --check`. No scoring rerun or game launch.
 - Both findings closed. 1R-3 pre-registration remains next. Existing deferrals and 1E restrictions stand.
 
 **1R-3 / owner review pending / 25 December 2026 / Codex**
-- Phase gate clear after `6af4781`. No open PRs, Actions runs or remote main checks. Earlier accepted limits and skips stand, including 1M, 1D and 1R carryovers.
-- Registered `regional_1r3.py`, `run_1r3.py` and [protocol](docs/atmosphere/1r3-regional.md) at `fd12ddd`. Ran `python3 -m tools.atmosphere.run_1r3` once. Verified 42 M5 arrays and 59 code/output hashes, including 18 seasonal maps in `.local/atmosphere/1r3/maps/`.
+- Phase gate clear after `16a6f88`. No open PRs, Actions runs or remote main checks. Earlier accepted limits and skips stand, including 1M, 1D and 1R carryovers.
+- Registered `regional_1r3.py`, `run_1r3.py` and [protocol](docs/atmosphere/1r3-regional.md) at `00da84f`. Ran `python3 -m tools.atmosphere.run_1r3` once. Verified 42 M5 arrays and 59 code/output hashes, including 18 seasonal maps in `.local/atmosphere/1r3/maps/`.
 - G3 and G5 passed South Asia but failed pressure correlation. G0, G1, G2 and G4 failed South Asia. No freeze, tuning, reserved seeds, ocean work, game launch or 1E.
 - Stop for owner review. A latitude-mean-preserving pressure change remains an untested proposal.
 
 **1R-3 to 1R-4 handoff / 25 December 2026 / Codex to Claude Code**
 - Owner authorized [1R-4](#atmosphere-1r-4) with the 1R-3 wind and pressure misses recorded. No new blockers, open PRs or listed remote checks. All 59 code/output hashes matched.
-- Review `6af4781..1e6ddc4` and the 1R-3 maps. Diagnose pressure loss and temperature sensitivity, then commit the diagnosis before implementing H0–H4.
+- Review `16a6f88..09bb947` and the 1R-3 maps. Diagnose pressure loss and temperature sensitivity, then commit the diagnosis before implementing H0–H4.
 - Pre-register the ladder separately before scoring. This handoff changes the plan only. M5 stays provisional, ocean work deferred and 1E blocked.
 
 **1R-3 review complete / 25 December 2026 / Claude Code**
-- [Review](docs/atmosphere/1r3-regional.md#review--25-december-2026--claude-code) of `6af4781..1e6ddc4` confirms the results and no-freeze recommendation. All 25 outputs reproduced exactly in scratch storage.
+- [Review](docs/atmosphere/1r3-regional.md#review--25-december-2026--claude-code) of `16a6f88..09bb947` confirms the results and no-freeze recommendation. All 25 outputs reproduced exactly in scratch storage.
 - Added findings: three 250 hPa agreements lost against M5, land-temperature sensitivity already present in M5, a measured latitude-mean source for the pressure loss, and fewer reversals on 11-dev.
 - Phase gate: only the 1R-3 misses are open, already accepted by the owner for 1R-4. The 1M, 1D and 1R carryovers, ocean deferral and 1E block stand. No open PRs.
 - Next: commit the [1R-4](#atmosphere-1r-4) diagnosis before any H candidate.
@@ -1505,38 +1505,38 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Found that Planetsmith's seasonal values exclude the daily cycle while 1B's Earth land values include it.
 
 **1R-4-1 to 1R-4-2 handoff / 25 December 2026 / Claude Code to Antigravity**
-- Owner added H5 and assigned [1R-4-2](#atmosphere-1r-4-2) to Antigravity. Start with `git status`, the phase gate and a review of `1e6ddc4..HEAD`.
+- Owner added H5 and assigned [1R-4-2](#atmosphere-1r-4-2) to Antigravity. Start with `git status`, the phase gate and a review of `09bb947..HEAD`.
 - Then commit `tools/atmosphere/regional_1r4.py`, `tools/atmosphere/run_1r4.py` and `docs/atmosphere/1r4-regional.md` before scoring once into `.local/atmosphere/1r4/`. Leave earlier modules, `run_1r4_diagnosis.py` and `.local/atmosphere/1r4/diagnosis/` unchanged.
 - Nothing in H0–H5 is implemented or scored. The diagnosis script holds reusable checks and force terms. Only 1R-3's accepted misses are open. The 1M, 1D and 1R carryovers, ocean deferral and 1E block stand.
 - Stop for owner review after the results.
 
 **1R-4-2 / owner review pending / 25 December 2026 / Claude Code**
-- Owner reassigned the run from Antigravity. Registered at `811191e`, scored once. [Results](docs/atmosphere/1r4-regional.md#results-and-recommendation) in `.local/atmosphere/1r4/ladder/`.
+- Owner reassigned the run from Antigravity. Registered at `465eeae`, scored once. [Results](docs/atmosphere/1r4-regional.md#results-and-recommendation) in `.local/atmosphere/1r4/ladder/`.
 - H1, H3, H4 and H5 met South Asian marks on 1B, then failed pressure, 250 hPa winds or dev belts. All candidates and M5 failed South Asia on daily-free land. No freeze.
 - Owner decisions: adopt the daily-free Earth land input, and whether to run the proposed single belt test. 1E stays blocked.
 - No further candidate work before the review and the owner's decisions.
 
 **1R-4 review handoff / 25 December 2026 / Claude Code to Antigravity**
-- Owner assigned an independent review of `1e6ddc4..3e371b4` before any other work. It covers the 1R-3 review, the 1R-4-1 [diagnosis](docs/atmosphere/1r4-diagnosis.md) and the 1R-4-2 [registration and results](docs/atmosphere/1r4-regional.md). Start with `git status` and the phase gate.
-- Check that `regional_1r4.py` matches the protocol registered at `811191e`, that code and settings did not change after scoring, and that the tables match `.local/atmosphere/1r4/ladder/`. Reproduce into scratch storage only. Leave the saved outputs unchanged.
+- Owner assigned an independent review of `09bb947..0d23e73` before any other work. It covers the 1R-3 review, the 1R-4-1 [diagnosis](docs/atmosphere/1r4-diagnosis.md) and the 1R-4-2 [registration and results](docs/atmosphere/1r4-regional.md). Start with `git status` and the phase gate.
+- Check that `regional_1r4.py` matches the protocol registered at `465eeae`, that code and settings did not change after scoring, and that the tables match `.local/atmosphere/1r4/ladder/`. Reproduce into scratch storage only. Leave the saved outputs unchanged.
 - Test the main claims: the daily-free formula and its match to Planetsmith's `SeasonalityPass`, M5's failure on that input, H3's gains and misses, and the corrected latitude-mean conclusion. Inspect the 18 maps in `ladder/maps/`. Claude Code viewed only H3's South Asia and 11-dev maps.
 - Give a view on the two open owner decisions: adopting daily-free Earth land with a fresh M5 baseline, and the proposed 12° belt test.
 - Record findings in a dated review section of `docs/atmosphere/1r4-regional.md`, commit, then stop for the owner. Scoped documentation fixes are fine. No tuning, new candidates, input change, belt test, reserved seeds, game launch or 1E work.
 
 **1R-4 review complete and 1P planned / 25 December 2026 / Antigravity to Codex**
-- Reviewed `1e6ddc4..3e371b4` in [1r4-regional.md](docs/atmosphere/1r4-regional.md#review--25-december-2026--antigravity). Verified all manifest hashes (`5/11` diagnosis, `37/27` ladder), zero post-registration code changes, all 18 ladder maps, Planetsmith `SeasonalityPass` match, and exact (`0.00e+00`) in-memory reproduction from cached `.local/atmosphere/1b/`. Identified the `S30(T)` meridional curvature artifact behind the `H1–H5` latitude-mean failure and six structural core gaps against ERA5.
+- Reviewed `09bb947..0d23e73` in [1r4-regional.md](docs/atmosphere/1r4-regional.md#review--25-december-2026--antigravity). Verified all manifest hashes (`5/11` diagnosis, `37/27` ladder), zero post-registration code changes, all 18 ladder maps, Planetsmith `SeasonalityPass` match, and exact (`0.00e+00`) in-memory reproduction from cached `.local/atmosphere/1b/`. Identified the `S30(T)` meridional curvature artifact behind the `H1–H5` latitude-mean failure and six structural core gaps against ERA5.
 - Recorded owner decisions (25 December 2026): adopt daily-free Earth land input (`1b_seasonal`), revise the dev-world `10°` belt gate to annual-mean / open-ocean winds, skip the proposed `12°` M5 belt-shift test, and plan [1P](#atmosphere-1p) (core planetary physics) ahead of `1R-5`, `1O`, and blocked `1E`.
 - Documentation only; no code edits, new runs, reserved seeds, game launch or push. Existing carryovers (`1M`, `1D`, `1R`, `1R-3`, `1R-4`) and `1E`/`parity-beta*` blocks stand.
 - Next (Codex): check `git status` and phase gate, review the `1R-4` review and `1P` plan, then pre-register `tools/atmosphere/planetary_1p.py`, `tools/atmosphere/run_1p.py`, and `docs/atmosphere/1p-core-physics.md` (`P0–P3`) before scoring once into `.local/atmosphere/1p/`.
 
 **Stage 1P / owner review pending / 25 December 2026 / Antigravity (substituting for Codex) to Claude Code or Codex**
-- Pre-registered `tools/atmosphere/planetary_1p.py`, `tools/atmosphere/run_1p.py`, and [1p-core-physics.md](docs/atmosphere/1p-core-physics.md) at `394dc75` (added `DRAG_SMOOTH_DEG = 2.5°` before scoring after `--check` flagged a sharp coastal step at `±180°` on `11-dev`; verified `0` seams across `1b_seasonal` and all 3 dev worlds).
+- Pre-registered `tools/atmosphere/planetary_1p.py`, `tools/atmosphere/run_1p.py`, and [1p-core-physics.md](docs/atmosphere/1p-core-physics.md) at `1538a05` (added `DRAG_SMOOTH_DEG = 2.5°` before scoring after `--check` flagged a sharp coastal step at `±180°` on `11-dev`; verified `0` seams across `1b_seasonal` and all 3 dev worlds).
 - Scored once into `.local/atmosphere/1p/` (`39/39` code hashes, `22/22` output hashes match). `P3_belts` passed 6/7 gates: SLP corr `0.840–0.897`, `60–75°S`/`N` biases `3.33/3.27` (down from `14.95/10.87`), trades `−17° to −19°`, upper trades `0/16` opposing (down from `9/16`), dev belts `≤ +2.69°`. Missed only `midlat_non_regression` on two agreeing NH westerly surface cells (`+12.5°`, `+10.8°`).
 - Visually inspected 7 key maps (`global_slp`, `global_250`, `South_Asia`, `East_Asia`, `11-dev`). No auto-freeze, zero tuning, zero edits to earlier modules, no reserved seeds, game launch or push.
-- Next: independent review of `394dc75..HEAD` and owner decision on accepting `P3_belts` as-is for `1R-5` vs one narrow `R_SFC_OCEAN` (`0.13 → 0.16`) tweak.
+- Next: independent review of `1538a05..HEAD` and owner decision on accepting `P3_belts` as-is for `1R-5` vs one narrow `R_SFC_OCEAN` (`0.13 → 0.16`) tweak.
 
 **Stage 1P / reviewed and owner-accepted / 26 December 2026 / Codex to Claude Code**
-- Froze `P3_belts` at `394dc75` for planetary physics with the two recorded surface exceptions. The owner skipped the drag trial. No physics or gate changes.
+- Froze `P3_belts` at `1538a05` for planetary physics with the two recorded surface exceptions. The owner skipped the drag trial. No physics or gate changes.
 - Corrected P0 correlations and documented vertical attenuation. Updated `run_1p.py` diagnostics and saved [review tables](docs/atmosphere/1p-core-physics.md#owner-decision-and-review) separately under `.local/atmosphere/1p/review/`.
 - Targeted `python3 -B` comparison of `_turning_row` and `_arabian_diagnostics` against 1C and 1P evidence passed 20 turning and 10 diagnostic rows. No rescoring, game tests or reserved seeds.
 - Next, check the phase gate before planning 1R-5 on daily-free land. Arabian Sea JJA 850 hPa coverage remains 0% in both halves on both inputs. Keep 1E blocked.
@@ -1548,72 +1548,72 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - Next, review the preceding diff and phase gate before registering the 1R-5 protocol on P3.
 
 **1R-5 / scored, awaiting independent review and owner decision / 26 December 2026 / Codex substituting for Claude Code**
-- Registered the [protocol](docs/atmosphere/1r5-monsoon.md), `regional_1r5.py` and `run_1r5.py` at `7e52a6c`. Ran `python3 -B -m tools.atmosphere.run_1r5` once into `.local/atmosphere/1r5/`.
+- Registered the [protocol](docs/atmosphere/1r5-monsoon.md), `regional_1r5.py` and `run_1r5.py` at `3dc13f3`. Ran `python3 -B -m tools.atmosphere.run_1r5` once into `.local/atmosphere/1r5/`.
 - Verified 41 source and 35 output hashes and exact agreement with 984 archived control rows. Inspected T3 Asia and 11-dev maps. No tuning, game tests, reserved seeds or full suites.
 - T3/T4 recovered all summer rows. Both winter rows, the strict North Pacific cap and open-ocean lower winds remain open. No freeze or new exceptions.
 - Next, independently review the registered diff and evidence. Wait for the owner before further experiments or 1O.
 
 **1R-5 review complete and 1R-5b planned / 26 December 2026 / Claude Code**
-- Reviewed `1e9e32a..eb549c7`. No freeze stands. [Findings](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) correct the winter and open-ocean explanations and add the taper jet and wind speeds.
+- Reviewed `42470a2..960eae7`. No freeze stands. [Findings](docs/atmosphere/1r5-monsoon.md#review--26-december-2026--claude-code) correct the winter and open-ocean explanations and add the taper jet and wind speeds.
 - Owner approved [1R-5b](#atmosphere-1r-5b) with two winter exceptions and revised checks. Documentation only. No candidate run, game launch or reserved seeds.
 - Next, check the phase gate and register 1R-5b before scoring. 1O and 1E stay on hold.
 
 **1R-5b / scored, awaiting owner acceptance / 26 December 2026 / Claude Code**
 - Phase gate clear. No open PRs or Actions runs. Earlier carryovers and exceptions stand.
-- Registered `regional_1r5b.py`, `run_1r5b.py` and the [protocol](docs/atmosphere/1r5b-monsoon.md) at `d167944`, then ran `python3 -B -m tools.atmosphere.run_1r5b` once. Verified all hashes and matching control rows.
+- Registered `regional_1r5b.py`, `run_1r5b.py` and the [protocol](docs/atmosphere/1r5b-monsoon.md) at `3e17470`, then ran `python3 -B -m tools.atmosphere.run_1r5b` once. Verified all hashes and matching control rows.
 - U2_broad is recommended. No tuning after scoring, game launch, reserved seeds or push.
-- Next, independent review of `bc4f976..HEAD` and the owner's decision on freezing U2 for 1O.
+- Next, independent review of `5494863..HEAD` and the owner's decision on freezing U2 for 1O.
 
 **1R-5b to 1O handoff / 26 December 2026 / Claude Code to Antigravity**
-- Owner froze U3_reach at `d167944`. A U2/U3 comparison on saved scores and the scored worlds found no blocker. No code change or push.
-- First, independently review `bc4f976..HEAD`, since Claude Code designed, ran and judged 1R-5b. Then check the phase gate and register 1O before scoring.
+- Owner froze U3_reach at `3e17470`. A U2/U3 comparison on saved scores and the scored worlds found no blocker. No code change or push.
+- First, independently review `5494863..HEAD`, since Claude Code designed, ran and judged 1R-5b. Then check the phase gate and register 1O before scoring.
 - Use `regional_1r5b.LADDER[2]` on P3. Watch Arabian Sea 850 hPa JJA speed. 1E stays blocked.
 
 **1R-5b review and switch to U2_broad / 26 December 2026 / Antigravity**
-- Reviewed `bc4f976..b1d022d` in [1r5b-monsoon.md](docs/atmosphere/1r5b-monsoon.md#review--26-december-2026--antigravity). Verified `43/43` code and `37/37` output hashes, input parity, and `1,248` control rows.
-- Identified Arabian Sea north/south bias cancellation and force-bearing regression plus a Sahara calm hole from `U3`'s `dry_interior` cutout. Owner switched the frozen 1O base from `U3_reach` to `U2_broad` (`regional_1r5b.LADDER[1]`) at `d167944`.
+- Reviewed `5494863..5bc44b4` in [1r5b-monsoon.md](docs/atmosphere/1r5b-monsoon.md#review--26-december-2026--antigravity). Verified `43/43` code and `37/37` output hashes, input parity, and `1,248` control rows.
+- Identified Arabian Sea north/south bias cancellation and force-bearing regression plus a Sahara calm hole from `U3`'s `dry_interior` cutout. Owner switched the frozen 1O base from `U3_reach` to `U2_broad` (`regional_1r5b.LADDER[1]`) at `3e17470`.
 - Documentation only; no code, saved output, or push changes.
 - Next: check the phase gate and register 1O on frozen `U2_broad` with `P3_belts` as fixed comparison. `1E` remains blocked.
 
 **1O / scored, awaiting owner decision / 26 December 2026 / Antigravity**
-- Pre-registered pure-NumPy Stommel gyre + Ekman upwelling in `tools/atmosphere/ocean_1o.py`, `run_1o.py`, and [1o-ocean-currents.md](docs/atmosphere/1o-ocean-currents.md) at `393da6a` (import fix `ddabbdb`), then scored once into `.local/atmosphere/1o/`.
+- Pre-registered pure-NumPy Stommel gyre + Ekman upwelling in `tools/atmosphere/ocean_1o.py`, `run_1o.py`, and [1o-ocean-currents.md](docs/atmosphere/1o-ocean-currents.md) at `8893257` (import fix `6044840`), then scored once into `.local/atmosphere/1o/`.
 - Verified `45/45` code hashes, `36/36` output hashes, `O0_off == U2_broad` (`0` diffs), `stommel rel_res ≤ 7.71e-9`, `0` non-finite/seam flags, and `0.0` land/lake delta. Inspected all 6 key maps.
 - All 3 SST marks passed (`O2_gyre_upwell`/`O3_soft`: `2.014°C` 4-box MAE, `1.183°C` global MAE, Labrador flipped to `−1.02°C`, seasonal Somali upwelling `−1.08°C`). Coupled winds passed 12/14 checks and bumped only the two P3 DJF caps by `+0.09–0.79°` (`recommendation = None`).
 - Next: owner decides between uncoupled `O2_gyre_upwell` SST, coupled `O3_soft`, or coupled `O2_gyre_upwell` before `1T`. `1E` remains blocked.
 
 **1O to 1T handoff / 26 December 2026 / Antigravity to Codex**
-- Owner froze `O3_soft` (`ocean_1o.LADDER[3]`, `α_air = 0.25`) at `ddabbdb` as the base for `1T`, updating the two DJF exception caps (`Arabian Sea` sfc `20.34°`, `N. Atlantic` sfc `18.06°`). `P3_belts` stays as the fixed comparison.
-- First, independently review `94cd370..HEAD`, since Antigravity designed and scored `1O`. Then check the phase gate and pre-register `1T` before scoring.
+- Owner froze `O3_soft` (`ocean_1o.LADDER[3]`, `α_air = 0.25`) at `6044840` as the base for `1T`, updating the two DJF exception caps (`Arabian Sea` sfc `20.34°`, `N. Atlantic` sfc `18.06°`). `P3_belts` stays as the fixed comparison.
+- First, independently review `13f57aa..HEAD`, since Antigravity designed and scored `1O`. Then check the phase gate and pre-register `1T` before scoring.
 - Use `ocean_1o.LADDER[3]` over `regional_1r5b.LADDER[1]` and `P3_belts`. `1E` and `parity-beta*` remain blocked.
 
 **1T / awaiting owner review / 26 December 2026 / Codex**
-- Corrected both 1O figures at `deda919`. Registered terrain_1t.py and run_1t.py at `e9b452f` after a clear gate.
+- Corrected both 1O figures at `323b682`. Registered terrain_1t.py and run_1t.py at `e0b236d` after a clear gate.
 - Ran `python3 -B -m tools.atmosphere.run_1t` once. Verified 47 code and 46 output hashes in `.local/atmosphere/1t/`. No runtime or reserved-world checks.
 - Review [the mixed terrain evidence](docs/atmosphere/1t-terrain.md) with the owner. After approval pin the configuration and hashes before 1E. Keep parity-beta* sealed.
 
 **1T-2 / diagnosis complete, awaiting review / 26 December 2026 / Codex**
-- Registered at `bf00fbe`. Ran `python3 -B -m tools.atmosphere.run_1t2`, then the exploratory `trace_1t2` and `view_1t2` modules. Verified 236 control rows and four CSV hashes.
+- Registered at `00fd7f2`. Ran `python3 -B -m tools.atmosphere.run_1t2`, then the exploratory `trace_1t2` and `view_1t2` modules. Verified 236 control rows and four CSV hashes.
 - [Evidence](docs/atmosphere/1t2-rockies.md) and local `.local/atmosphere/1t2/rockies.html` separate P3 and U2 effects. No gameplay tests or model edits.
 - Owner review next. Keep terrain choice and combined freeze open, 1E and reserved worlds blocked.
 
 **1T-3 / planned · 26 December 2026 / Codex to Claude Code**
-- Owner requested an independent [vertical airflow and playable mountain-edge investigation](#atmosphere-1t-3). Start with `git diff cbb9ecc..c0919dd`, the 1T-2 report and the phase gate.
+- Owner requested an independent [vertical airflow and playable mountain-edge investigation](#atmosphere-1t-3). Start with `git diff 2891347..14a1b1f`, the 1T-2 report and the phase gate.
 - Plan only. Rechecked both 1T-2 runner hashes and four CSV hashes. No open PR or remote-tip push run listed. Earlier approved exceptions and skips stand.
 - Register diagnostics before scoring. Keep O3 unchanged, terrain choice deferred, 1E and all parity-beta worlds sealed. Return findings to the owner.
 
 **1T-3 / complete, awaiting owner review · 26 December 2026 / Claude Code**
-- Reviewed 1T and 1T-2 at `344d608`. Registered stage 1 at `1030814` and stage 2 at `1968393`, one run each. [Report](docs/atmosphere/1t3-mountain-edges.md).
+- Reviewed 1T and 1T-2 at `ac23cba`. Registered stage 1 at `23db7a2` and stage 2 at `2a7b31d`, one run each. [Report](docs/atmosphere/1t3-mountain-edges.md).
 - Owner approved the 1.5 GB ERA5 sample in `.local/atmosphere/1t3/era5_025/`. No model, gameplay or reserved-world change. No game tests, not needed for offline work.
 - 1T terrain choice, freeze and 1E remain open.
 
 **1T-4 / planned · 26 December 2026 / Claude Code to Antigravity**
-- Owner wants another perspective on 1T-3 and a trial of [1T-4](#atmosphere-1t-4). Start with `git diff 22cbc16..b63d38a`, the phase gate and your own reading of the evidence.
+- Owner wants another perspective on 1T-3 and a trial of [1T-4](#atmosphere-1t-4). Start with `git diff e931655..0ccf47f`, the phase gate and your own reading of the evidence.
 - Phase gate status: nothing blocking. The 1T choice is owner-deferred. Earlier exceptions and policy skips stand. No open PR. `main` is unpushed.
 - Weakest points of 1T-3, worth pressing: the hypothesis came from data in both halves, the Himalaya result rests on 40 cell-dates, and Stage 2 chose the edge of its parameter range using RMSE.
 - The 0.5° cap allowance and any download still need the owner's word.
 
 **1T-4 / tentative freeze approved · 26 December 2026 / Antigravity**
-- Recorded the independent 1T-3 review at `dbce350`. Registered 1T-4 at `23af95d`, fixed pure-ocean clamping (`4f8d1ab`) and the conditional `jets` table (`7adffcd`), then ran `run_1t4` and `view_1t4` once into `.local/atmosphere/1t4/` (results committed at `cdadf87`).
+- Recorded the independent 1T-3 review at `3f7b97d`. Registered 1T-4 at `48031d7`, fixed pure-ocean clamping (`caabe7d`) and the conditional `jets` table (`c03ee02`), then ran `run_1t4` and `view_1t4` once into `.local/atmosphere/1t4/` (results committed at `4d0fffc`).
 - Owner approved a **tentative freeze** on `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5` ([decision](docs/atmosphere/1t4-mountain-wind.md#owner-decision--26-december-2026)): `1T` deflection/shelter stay off, upstream blocking is dropped, and tile-scale local modifiers are deferred to Phase 4B.
 - Verified `0.0` pure-ocean delta, `O3` control parity, `11` output hashes, and `14/14` exact-cap inherited checks (no `+0.5°` allowance needed). No runtime edits, downloads, or `1E`/`parity-beta*` access.
 - Next: read-only independent reviews by **Codex** and **Claude Code** before proceeding to `1E`. `1E` and `parity-beta*` stay blocked/sealed until those reviews finish.
@@ -1621,7 +1621,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 **1T-4 / Codex review complete · 26 December 2026 / Codex to Claude Code**
 - Owner accepted the [selection misses](docs/atmosphere/1t4-mountain-wind.md#codex-review) and kept the tentative P3/U2/O3/e5 freeze. No model changes. Local effects remain deferred to 4B and daily speed remains unresolved.
 - Corrected the report and changelog. `python3 -B -m tools.atmosphere.report_1t4` verified 11 output hashes and reconstructed 15 matched rows. Windward local penalties are 2.80° east and 3.52° west. No scoring sweep, game tests or reserved-world access.
-- Claude Code, review independently and read-only. Start with `git diff dbce350..7adffcd` and `git diff ae2add6..HEAD`. Check the split choices, near-tie in Japan and Korea, matched samples and inherited caps against the cached 1T-4 evidence.
+- Claude Code, review independently and read-only. Start with `git diff 3f7b97d..c03ee02` and `git diff 432c98e..HEAD`. Check the split choices, near-tie in Japan and Korea, matched samples and inherited caps against the cached 1T-4 evidence.
 - Report your verdict to the owner and stop. Keep 1E blocked and `parity-beta*` sealed pending review and final freeze approval.
 
 **1T-4 / Claude Code review complete · 26 December 2026 / Claude Code**
@@ -1631,59 +1631,59 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 - No game tests, not needed for offline work. Next is the owner's final freeze confirmation. 1E and `parity-beta*` stay blocked until then.
 
 **1T-5 / tentative freeze approved, review next · 26 December 2026 / Claude Code to Codex**
-- Owner asked for better ice-sheet wind before the freeze. Registered and scored once at `cf448e4`. [Results](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026).
+- Owner asked for better ice-sheet wind before the freeze. Registered and scored once at `8978d8a`. [Results](docs/atmosphere/1t5-ice-sheets.md#results--26-december-2026).
 - Cold-air drainage passes with e5 left on. e5, O3 and runtime code unchanged. No game tests, not needed for offline work.
-- Codex, review independently and read-only. Start with `git diff 75ed106..HEAD`. Check the drainage units in `ice_1t5.py`, the fixed ice mask used for observed-temperature input, and frozen summits outside 60° latitude on development worlds.
+- Codex, review independently and read-only. Start with `git diff 04c3ba7..HEAD`. Check the drainage units in `ice_1t5.py`, the fixed ice mask used for observed-temperature input, and frozen summits outside 60° latitude on development worlds.
 - Report your verdict to the owner and stop. The final freeze, 1E and `parity-beta*` stay on hold.
 
 **1T-5 / final freeze approved · 26 December 2026 / Codex to Claude Code**
-- Review `git diff 75ed106..HEAD` against the [frozen configuration and limitations](#final-1e-freeze). No model or runtime changes since scoring.
+- Review `git diff 04c3ba7..HEAD` against the [frozen configuration and limitations](#final-1e-freeze). No model or runtime changes since scoring.
 - Verified the manifest, observed-temperature masks and development-world ice maxima. No Earth rescore or game tests for this offline review. Reserved worlds remain untouched.
 - Start [1E](#atmosphere-1e) with the original and frozen candidates. Report confirmation, determinism and costs without tuning. Stop at Gate A for owner review.
 
 **1T-6 / fix approved, 1E on hold · 26 December 2026 / Claude Code to Antigravity**
 - Checked the Codex 1T-5 review. No blocking defect. On Greenland alone, by an approximate coastline, direction within 45° is 64% and mean speed 2.3 against 3.7 m/s. The strongest seasonal winds on polar ice are 5.6–6.4 m/s. The 8 m/s values are frozen summits near 54°.
 - Ranked the planet by region and season, then [diagnosed](docs/atmosphere/1t6-equator-monsoon.md) the equator and monsoon timing. Added `diagnose_1t6.py`. No model change, game launch or reserved world.
-- Antigravity, follow the [protocol](docs/atmosphere/1t6-equator-monsoon.md#protocol-for-antigravity). Review `git diff 49316a7..HEAD` first. Commit equations and constants before scoring, score once, then stop for the owner.
+- Antigravity, follow the [protocol](docs/atmosphere/1t6-equator-monsoon.md#protocol-for-antigravity). Review `git diff b58922e..HEAD` first. Commit equations and constants before scoring, score once, then stop for the owner.
 - The missing westward push is a hypothesis. Causes at 850 and 250 hPa are not diagnosed.
 
 **1T-6 / scored, awaiting owner decision · 26 December 2026 / Antigravity**
-- Reviewed `49316a7..7189d95` (no blocking defect) and pre-registered `equator_1t6.py`, `run_1t6.py` and [protocol](docs/atmosphere/1t6-equator-monsoon.md#pre-registration--26-december-2026--antigravity) at `e2c8ff8`. Structural checks passed (`0.0` outside `|lat| ≥ 20°`, `0.0` solstice diff, `lam=0` exact, delta mirror `1.67e-9`, `0` seams).
+- Reviewed `b58922e..dda4979` (no blocking defect) and pre-registered `equator_1t6.py`, `run_1t6.py` and [protocol](docs/atmosphere/1t6-equator-monsoon.md#pre-registration--26-december-2026--antigravity) at `8c38feb`. Structural checks passed (`0.0` outside `|lat| ≥ 20°`, `0.0` solstice diff, `lam=0` exact, delta mirror `1.67e-9`, `0` seams).
 - Scored once into `.local/atmosphere/1t6/` (`7/7` code, `8/8` output hashes verified). **`E3_strong+M2_contrast`** passed **19/22 checks** including all 14 inherited checks: Eq sea `41→62%`, Eq Pacific `21→69%`, BoB MAM/SON `0/0→94/54%`, India MAM `13→78%`, World `73→76%`.
 - Missed 3 Arabian Sea checks (`MAM 32.0%`, `SON 0.0%`, `JJA 69.1%` vs `75.6%`); Eq Indian Ocean regressed (`JJA 77→44%`) and AS/BoB DJF speeds rose to `6.6–6.8 m/s`. Earlier model files untouched; no freeze, no game launch or `1E`/`parity-beta*` access.
 - Next: owner decides whether to accept `E3_strong+M2_contrast` with recorded misses, authorize a narrow follow-up, or keep the `1T-5` freeze.
 
 **1T-6b / scored, owner decision pending · 26 December 2026 / Codex**
-- Reviewed `7189d95..9ad67d0`. Corrected annual fields, combined cutoff, structural coverage and winter attribution. Registered at `fed2ff8`.
+- Reviewed `dda4979..915a103`. Corrected annual fields, combined cutoff, structural coverage and winter attribution. Registered at `eb6dd1f`.
 - `python3 -B -m tools.atmosphere.run_1t6b` once. Structure passed, 60 code and 6 output hashes verified in `.local/atmosphere/1t6b/`. [Results](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex).
 - C+M2 ranked first at 20/30. PC+LI recovered East Asia but failed the inherited winter cap. No freeze, game launch or reserved worlds.
 - Keep 1E blocked. Recommend diagnosing Arabian transition direction and winter pressure gradients before any further tuning, pending owner approval.
 
 **1T-6c / ready for diagnosis · 26 December 2026 / Codex to Claude Code**
-- Review `git diff 9ad67d0..23ad4ee` and the [1T-6c plan](#atmosphere-1t-6c). The [1T-6b findings](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex) are committed at `23ad4ee`.
+- Review `git diff 915a103..fe20c82` and the [1T-6c plan](#atmosphere-1t-6c). The [1T-6b findings](docs/atmosphere/1t6b-followup.md#results--26-december-2026--codex) are committed at `fe20c82`.
 - Start with saved monthly and seasonal evidence. Diagnose Arabian transition winds and the winter speed versus direction trade-off. No new scores or tests in this planning handoff.
 - All three Arabian misses and regional regressions remain open. Keep Final as baseline, 1E on hold and reserved worlds sealed. Stop after reporting the diagnosis.
 
 **1T-6c / diagnosed, owner decision pending · 26 December 2026 / Claude Code**
-- Reviewed `9ad67d0..23ad4ee`. No blocking defect. The owner widened the scope to the full year and reversed winds in every region.
+- Reviewed `915a103..fe20c82`. No blocking defect. The owner widened the scope to the full year and reversed winds in every region.
 - `python3 -B -m tools.atmosphere.diagnose_1t6c` matched 120 monthly, 1,088 seasonal and 8 cap values, then wrote `.local/atmosphere/1t6c/`. [Findings](docs/atmosphere/1t6c-arabian-sea.md).
 - Weak summer wind is a response fault shared with Bengal. April and October are a pressure fault. They need separate fixes. The recorded hypothesis covers April, October and winter direction, not summer speed.
 - No candidate search, game launch or reserved worlds. The Arabian misses and regional losses remain open. Keep Final as baseline and 1E on hold until the owner decides on a further trial.
 
 **1T-6d / scored, awaiting owner decision · 26 December 2026 / Antigravity**
-- Pre-registered revised Option 1 at `ca60ab7` (dropped `R` and 4-season Arabian sign gate; added `S`, `D`, `H`). Fixed two runner typos (`ice_1t5` → `ice`, `anomalies[day]` → `anomalies[0]`) with no physics changes.
+- Pre-registered revised Option 1 at `f196161` (dropped `R` and 4-season Arabian sign gate; added `S`, `D`, `H`). Fixed two runner typos (`ice_1t5` → `ice`, `anomalies[day]` → `anomalies[0]`) with no physics changes.
 - Structural checks passed (`112` states, `0` seams/non-finite, `0.0` cutoff/solstice, `1.97e−16` row mean, `1.12e−9` mirror err). `Final`/`C+M2` reproduced `1T-6b`; all hashes match and `planning.txt` intact.
 - **`SC+M2+I` ranked #1 at `24/31`** (`14/14` inherited, `AS DJF 20.04° ≤ 20.34°`, `20/22` original, `4/8` safeguards, `EqS 63.7%`, `EqP 67.4%`, `AS JJA 80.6%`, `BoB 84.1/95.4%`, `EA SON 80.9%`, `W 76.4%`, `AS/BoB DJF 5.42/5.34 m/s`). Only `Eq Indian MAM` failed the reversed-wind guard (`+11.4 pts`). **`D` and `H` rejected.**
 - Recommend freezing **`SC+M2+I`** for `1E` with the recorded limits. No freeze, game launch, or `parity-beta*` access. Wait for owner decision.
 
 **1T-6d / frozen · 27 December 2026 / Codex to Claude Code**
-- Owner accepted the [seven misses and remaining risks](#freeze-1t6d). Pin `SC+M2+I` at `e24dbe8`. Plan and changelog only. [Later reviews](#circulation-reviews) are recorded.
+- Owner accepted the [seven misses and remaining risks](#freeze-1t6d). Pin `SC+M2+I` at `f239ef8`. Plan and changelog only. [Later reviews](#circulation-reviews) are recorded.
 - Saved hashes matched, 24/31 and 14/14 inherited confirmed from saved evidence. No rescore, game launch or reserved-world access. Generalization and cost remain unknown.
-- Start a fresh session on `main`. Check `git status`, the gate and `git diff f398c8e..e24dbe8`. Follow [1E](#atmosphere-1e) for original vs frozen confirmation, determinism and costs.
+- Start a fresh session on `main`. Check `git status`, the gate and `git diff 23e4f9b..f239ef8`. Follow [1E](#atmosphere-1e) for original vs frozen confirmation, determinism and costs.
 - No tuning. Record the evidence and stop at Gate A for owner review.
 
 **1E / measured, miss accepted by owner · 27 December 2026 / Claude Code**
-- Phase gate clear. Reviewed `f398c8e..e24dbe8`, no blocking defect. Added `run_1e.py`, `cost_1e.py` and `diagnose_1e.py`. No model change.
+- Phase gate clear. Reviewed `23e4f9b..f239ef8`, no blocking defect. Added `run_1e.py`, `cost_1e.py` and `diagnose_1e.py`. No model change.
 - `python3 -B -m tools.atmosphere.run_1e` matched 228 saved 1T-6d values, then [3 of 4 reserved worlds passed](docs/atmosphere/1e-confirmation.md#results--27-december-2026--claude-code). `parity-beta` missed 850 hPa ocean belts at 12.30°. Determinism passed.
 - The plan named the 1P ocean measure. Scored on the later 1R-5b rule, chosen before opening the worlds. Both are reported and both miss on `parity-beta`.
 - The 250 hPa jet sits in the tropics on every generated world. Recommend fixing it before 2A. No gameplay tests, not needed for offline work. The reserved family is no longer unseen.
@@ -1691,14 +1691,14 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 
 **1U / `FZ` tentatively accepted, to Codex · 27 December 2026 / Claude Code**
 
-- Owner accepted the 1E miss and asked for the 250 hPa fix first. Registered at `541b9be`, scored once ([evidence](docs/atmosphere/1u-upper-wind.md)).
+- Owner accepted the 1E miss and asked for the 250 hPa fix first. Registered at `b0facbe`, scored once ([evidence](docs/atmosphere/1u-upper-wind.md)).
 - Recommend `FZ`. Apply `upper_1u.apply(grid, state, OPTIONS["FZ"])` after the frozen `SC+M2+I`. It changes only the 250 hPa wind. Do not feed it back into pressure, since high-ground surface wind reads that.
 - Codex next: do the read-only [1U review](#atmosphere-1u-2), report a verdict and stop. After owner approval, register and run 1U-2.
 - Open: the NW Pacific steering miss (planned as 1U-2). Still proposed: 850 hPa speed in 2B, trade-wind peaks in 2C, ocean dates before 2D. `main` is unpushed.
 
 **1U review and 1U-2 / FZ retained · 27 December 2026 / Codex**
 
-- Owner froze FZ and accepted 1U's confirmation limitation. Registered the steering module, runner and [rules](docs/atmosphere/1u2-steering.md) at `8e72c50`.
+- Owner froze FZ and accepted 1U's confirmation limitation. Registered the steering module, runner and [rules](docs/atmosphere/1u2-steering.md) at `5036788`.
 - Ran `python3 -B -m tools.atmosphere.run_1u2` once. Verified output hashes. Both candidates preserved the jet, pressures, lower winds and equatorial Atlantic. Neither passed NW Pacific steering.
 - Keep SC+M2+I followed by FZ alone. No second round, reserved worlds or game launch. Carry steering to 3A and flag cloud transport limitations for 2A.
 - Stop for owner review before Phase 2 planning. Main remains unpushed.
@@ -1720,7 +1720,7 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 
 **Phase 2 plan · 27 December 2026 · Codex · Awaiting approval**
 
-- Reviewed `git diff 5e8f8c0..beed305`, earlier decisions, code, tags and GitHub status. [Entry check and proposed 2A–2D plan](#atmosphere-phase-2) in `IMPLEMENTATION_PLAN.md` only.
+- Reviewed `git diff 67d9e41..9289533`, earlier decisions, code, tags and GitHub status. [Entry check and proposed 2A–2D plan](#atmosphere-phase-2) in `IMPLEMENTATION_PLAN.md` only.
 - Recommend moderate pacing. The full TSV lacks annual mm. Identify a matching source in 2A before scoring 2B. Planetsmith remains required.
 - `git diff --check` and local Phase 2 link check passed. Documentation only. No model run, build, regression or game launch.
 - Stop for owner approval of plan and pace. Then Antigravity reviews this diff, checks the gate and registers the 2A sites and comparisons before scoring.
@@ -1728,23 +1728,23 @@ Documentation only. Checked local Markdown links and staged whitespace. No build
 **Phase 2 approved · 2A ready for Antigravity · 27 December 2026 · Codex**
 
 - Owner approved [2A–2D](#atmosphere-phase-2) with moderate pacing. Target a median passage of 12–24 game hours and a median interval of 3–5 days at 35–60° absolute latitude. The example days are illustrative.
-- Gate clear through `2b86378`. No open PRs. Accepted exceptions stand, including steering carried to 3A. Only `IMPLEMENTATION_PLAN.md` changed. `git diff --check` passed. No model or game checks for this documentation change.
-- **Antigravity takes [2A](#atmosphere-2a).** Start with `git status -sb`, review `git diff beed305..HEAD -- IMPLEMENTATION_PLAN.md` against the roadmap and recheck the gate. Mark 2A active and list files in scope.
+- Gate clear through `28f48a8`. No open PRs. Accepted exceptions stand, including steering carried to 3A. Only `IMPLEMENTATION_PLAN.md` changed. `git diff --check` passed. No model or game checks for this documentation change.
+- **Antigravity takes [2A](#atmosphere-2a).** Start with `git status -sb`, review `git diff 9289533..HEAD -- IMPLEMENTATION_PLAN.md` against the roadmap and recheck the gate. Mark 2A active and list files in scope.
 - Lock the nine sites, controls and transport comparisons before scoring. Keep `SC+M2+I` and `FZ` frozen. Identify the annual rainfall source for 2B. Stay offline and keep Planetsmith required.
 
 **Stage 2A / scored once, owner review pending · 27 December 2026 / Antigravity**
 
-- Pre-registered at `af471c7` (6/6 unit tests, replay/wrap check passed, 9 primary + 18 control sites locked with 0 missing classes, 2B rainfall source audited). [Results](docs/atmosphere/2a-systems-and-fronts.md).
+- Pre-registered at `4ed292c` (6/6 unit tests, replay/wrap check passed, 9 primary + 18 control sites locked with 0 missing classes, 2B rainfall source audited). [Results](docs/atmosphere/2a-systems-and-fronts.md).
 - Fixed a 1-line rectangle edge-clip guard in `render_2a.py` (no physics changes) and scored once into `.local/atmosphere/2a/`. Zero skipped boundaries and zero non-finite values on all 9 runs; seamless year wrap verified.
 - No single arm passed all 3 worlds: `850_alone` passed `earth30`/`earth40` but missed `11-dev` (`25.0 h`, `142.7 h`, `8.2%` stall); `blend_bounded` passed `11-dev`/`earth40` (`0.7–1.9%` stall) and missed `earth30` interval by `2.6 h` (`69.4 h` vs `72 h`). Visual review caught inverted front-ray sign (`-20°`/`-125°` poleward instead of equatorward) and minor PNG text clipping.
 - Stopped without retuning per the stopping rule. Recommend owner approve the single 2A correction round (`+20°/+125°` front rays, slight pacing nudge for `blend_bounded`, label padding). No Phase 1, C#, or `parity-beta*` files touched.
 
 **Stage 2A / complete (Pass 2 passed) · 27 December 2026 / Antigravity to Codex**
 
-- Owner approved the single correction round (`ce776d9`): equatorward front rays (`+30°/+125°`, exact perpendicular normals `-60°/+35°`), `P_BIRTH_BASE = 0.023`, `warm_front_hour`/`cold_front_hour` on `CrossingRecord`, paired frontal preference, and strip/track layout fixes. Pass 1 preserved under `.local/atmosphere/2a/`; Pass 2 saved to `.local/atmosphere/2a/pass2/`.
+- Owner approved the single correction round (`8ab5569`): equatorward front rays (`+30°/+125°`, exact perpendicular normals `-60°/+35°`), `P_BIRTH_BASE = 0.023`, `warm_front_hour`/`cold_front_hour` on `CrossingRecord`, paired frontal preference, and strip/track layout fixes. Pass 1 preserved under `.local/atmosphere/2a/`; Pass 2 saved to `.local/atmosphere/2a/pass2/`.
 - `test_2a.py` passed 8/8, `--check` passed (`shuf_xyz=1.76e-11`, `year_wrap_dp=0.0079 hPa`). Single Pass 2 run selected **`blend_bounded`** (passed every mark on all 3 worlds: `11-dev` `17.0 h / 107.0 h`, `earth30` `15.0 h / 86.5 h`, `earth40` `16.0 h / 94.5 h`; `tr/mid = 0.016–0.021`; `0.5–1.8%` stalls; `0.0–0.6%` caps; `0` skipped boundaries).
 - Every world showed 3–4 shared frontal Low passages sweeping coast → interior in order with `0.000 h` geometric error (`+19.46 h`, `+10.72 h`, `+19.15 h` lag). Visually verified NH (south) and SH (north) equatorward fronts and clean PNG layout.
-- **Next: Codex takes [2B](#atmosphere-2b).** First review `git diff cf9c18b..HEAD`, then fulfill the annual rainfall prerequisite (`SurfaceTile.rainfall` export at 100% coverage for the 3 dev worlds) before scoring 2B. Keep `SC+M2+I`, `FZ`, `blend_bounded`, and `locked_sites.json` fixed.
+- **Next: Codex takes [2B](#atmosphere-2b).** First review `git diff da4127d..HEAD`, then fulfill the annual rainfall prerequisite (`SurfaceTile.rainfall` export at 100% coverage for the 3 dev worlds) before scoring 2B. Keep `SC+M2+I`, `FZ`, `blend_bounded`, and `locked_sites.json` fixed.
 
 <a id="daily-temperature-hold"></a>
 ### On hold · day–night temperature cycle · 27 December 2026
@@ -1790,36 +1790,36 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 
 **2A review complete · 27 December 2026 · Codex**
 
-- Reviewed cf9c18b..9b745d9 and Pass 2 results. Owner approved closing replay gap before 2B. No open PRs or listed CI runs.
+- Reviewed da4127d..24ec417 and Pass 2 results. Owner approved closing replay gap before 2B. No open PRs or listed CI runs.
 - Extended run_2a.py verification only. `python3 -B -m tools.atmosphere.run_2a --check` passed on blend_bounded, 11-dev coast days [15,65), 111 systems and four events. Cold and world-switch identical, shuffled crossing times within 1.3e-10 h, seam 0.0079 hPa. Log in .local/atmosphere/2a/review.log.
 - No rescoring or gameplay tests. Earlier skips and accepted limitations stand. Begin 2B with one isolated raw calibration export.
 
 **2B first pass paused · 27 December 2026 · Codex**
 
-- [Registration and results](docs/atmosphere/2b-rain-temperature.md) at b2d9f88. One windowed raw export pickle-0lwshsvd. Empty-content message for Pickle-only probe. All 1,771,476 tiles matched. New level 3 timing input is monsoon strength.
+- [Registration and results](docs/atmosphere/2b-rain-temperature.md) at c13cff7. One windowed raw export pickle-0lwshsvd. Empty-content message for Pickle-only probe. All 1,771,476 tiles matched. New level 3 timing input is monsoon strength.
 - `python3 -B -m tools.atmosphere.budget_2b` and `python3 -B -m tools.atmosphere.run_2b`. Replay, budgets, seasonal temperature and timing passed. Year 1 desert peaks reached 11.72% and 23.39% of annual mm in one hour. 79/81 overall. Frequent tropical rain remains a concern.
 - No changes to 1.1.0, no gameplay tests or retuning. Preserve .local/atmosphere/2b/pass1. Await owner decision on one bounded allocation correction before 2C.
 
 **2B complete · 27 December 2026 · Codex to Claude Code**
 
-- Owner approved one correction for both issues. Registered at 3881cfe in weather_2b.py, run_2b.py and [2B evidence](docs/atmosphere/2b-rain-temperature.md). Nonfrontal lift now weakens during quiet warm humid spells. Allocation caps peaks and shares excess across eligible hours.
+- Owner approved one correction for both issues. Registered at fe1a7c8 in weather_2b.py, run_2b.py and [2B evidence](docs/atmosphere/2b-rain-temperature.md). Nonfrontal lift now weakens during quiet warm humid spells. Allocation caps peaks and shares excess across eligible hours.
 - `python3 -B -m tools.atmosphere.run_2b` passed 81/81, replay and allocation checks in 26.07 s. Monsoon wet hours averaged 668 versus 1,084. Both desert peaks at 10%. Saved .local/atmosphere/2b/pass1 and pass2.
 - One monsoon year still wet on all 60 calendar days. Highest hour 74.54 mm. No observational calibration of frequency or daily ranges, no gameplay changes or new probe. Monsoon strength remains a supplied dependency.
-- 2C starts with review of 7f0a0de..HEAD, then cyclic sea temperature interpolation and comparison against pass2 before clouds. No further 2B tuning.
+- 2C starts with review of be8908d..HEAD, then cyclic sea temperature interpolation and comparison against pass2 before clouds. No further 2B tuning.
 
 **2B review and second correction · 27 December 2026 · Claude Code**
 
-- Reviewed 4d96d4f..09b96d2. Pass 2 reproduced byte for byte. Owner approved one more correction, registered at 254ad76: the wave now joins at 180°, moisture follows sea temperature and ridges act in path order. [Results](docs/atmosphere/2b-rain-temperature.md).
+- Reviewed 48cec41..befd844. Pass 2 reproduced byte for byte. Owner approved one more correction, registered at 7dd3aca: the wave now joins at 180°, moisture follows sea temperature and ridges act in path order. [Results](docs/atmosphere/2b-rain-temperature.md).
 - `python3 -B -m unittest tools.atmosphere.test_2b` 3/3 and `python3 -B -m tools.atmosphere.run_2b` 81/81. Saved .local/atmosphere/2b/pass3 beside pass1 and pass2. Offline only.
 - Rare fronts (1.3–4.0 a year at coasts and interiors) and few dry ones (2 of 131) are [on hold by the owner](#front-variety-hold), not blocking. Identical yearly totals are noted for later.
 - 2C uses pass3 as its baseline, in a new output directory. Judge sea temperature changes on supply and moisture as well as rain.
 
 **2C / complete / 27 December 2026 / Claude Code**
 
-- Added `sea_2c`, `sky_2c`, `words_2c`, `render_2c`, `run_2c`, `hud_2c.html` and `test_2c`. Registered in 91e8ef3 and c6f5983 before scoring. Outputs are in `.local/atmosphere/2c/sea` and `.local/atmosphere/2c/sky`.
+- Added `sea_2c`, `sky_2c`, `words_2c`, `render_2c`, `run_2c`, `hud_2c.html` and `test_2c`. Registered in c8d4e9c and e7b4fc2 before scoring. Outputs are in `.local/atmosphere/2c/sea` and `.local/atmosphere/2c/sky`.
 - Checks: 81/81 site-years on the sea run, 27/27 sites and all cloud marks, 7/7 synthetic tests, all pictures inspected. Wording and one example pair changed after scoring with identical marks. No game launch.
 - For Gate B: rain falls on 5–8 of ten days in the first window and often starts near midday. Mountain-edge warning is the narrowest pass (35 of 62), and at the main mountain sites only 13 of 33 had streaks or a veil. Dry fronts remain rare ([proposal](docs/atmosphere/front-variety-proposal.md)). `main` is unpushed.
-- 2D starts with review of `b3127e7..HEAD`, then reads `player/` and the nine colonies in `hud.html` before the scenes, `diagnostic/` or `key.json`.
+- 2D starts with review of `b54dd65..HEAD`, then reads `player/` and the nine colonies in `hud.html` before the scenes, `diagnostic/` or `key.json`.
 
 **2C follow-up / 27 December 2026 / Claude Code**
 
@@ -1830,34 +1830,34 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 **2B third correction / missed, stopped / 27 December 2026 / Claude Code**
 
 - Owner decisions: the player must be able to move the weather card in the final version (5A). Numazu's winter was too wet, Singapore feels right, and Beijing's February should snow.
-- Registered in 72e7194 and run once: 72/81 site-years, all nine desert years failed. Clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
+- Registered in ce47745 and run once: 72/81 site-years, all nine desert years failed. Clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
 - Rain days now fit Numazu and Beijing far better, but rain is too concentrated, worst at mountain edges. The rule is opt-in and stays off. Outputs are in `.local/atmosphere/2c/rain`.
-- Next: owner decides on the [proposed fourth correction](docs/atmosphere/2b-rain-temperature.md#third-correction-results--27-december-2026--72e7194). 2D waits. `main` is unpushed.
+- Next: owner decides on the [proposed fourth correction](docs/atmosphere/2b-rain-temperature.md#third-correction-results--27-december-2026--ce47745). 2D waits. `main` is unpushed.
 
 **2B fourth correction / missed, stopped / 27 December 2026 / Claude Code**
 
-- Owner approved an exception to the one-correction limit. Registered in dd00455 and run once: 80/81 site-years, 19/27 sites on the new rain concentration mark, clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
+- Owner approved an exception to the one-correction limit. Registered in 02b7b43 and run once: 80/81 site-years, 19/27 sites on the new rain concentration mark, clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
 - Deserts are mostly fixed (8 of 9 years). Five of six mountain-edge sites get too much of their rain in single storms, because cold inland climates were missing from the calibration.
 - The rule is opt-in and stays off. Outputs are in `.local/atmosphere/2c/balanced`. The new pictures there were not inspected.
-- Next: owner decides on the [proposed fifth correction](docs/atmosphere/2b-rain-temperature.md#fourth-correction-results--27-december-2026--dd00455). 2D waits. `main` is unpushed.
+- Next: owner decides on the [proposed fifth correction](docs/atmosphere/2b-rain-temperature.md#fourth-correction-results--27-december-2026--02b7b43). 2D waits. `main` is unpushed.
 
 **2B fifth correction / passed / 27 December 2026 / Claude Code**
 
-- Owner approved a second exception. Registered in 8c0625e and run once: 81/81 site-years, 27/27 on rain concentration, clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
+- Owner approved a second exception. Registered in 17b9cc4 and run once: 81/81 site-years, 27/27 on rain concentration, clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
 - New `screen_2c` checks a rule on hundreds of unscored tiles in every climate. Use it before registering any further rain change.
 - Accepted weather is `weather_2b.COLD`, with outputs in `.local/atmosphere/2c/cold`. 2D reads `sky/player` and `sky/hud.html` there first, then scenes, `diagnostic/` and `key.json`.
 - Known issue: wet and quiet spells ignore the world seed, so colonies 2 and 7 share most rainy days. Fix before T1 at the latest. `main` is unpushed.
 
 **2B seeded spells / passed / 27 December 2026 / Claude Code**
 
-- Owner asked for this before 2D. Registered in a97e356 and run once: 81/81 site-years, 27/27 on rain concentration, clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
+- Owner asked for this before 2D. Registered in f7e8e6c and run once: 81/81 site-years, 27/27 on rain concentration, clouds 27/27 with all five marks. Synthetic tests 7/7. No game launch.
 - Two seeds now share 19% of rainy days at the same spot (60% before, 17% by chance). The three test worlds share one seed, so colonies 2 and 7 still look alike. That is expected and not a finding for 2D.
-- **2D, Antigravity:** review `10ce634..HEAD`, then read `.local/atmosphere/2c/seeded/sky/player` and the nine colonies in `sky/hud.html` before the scenes, `diagnostic/` or `key.json`. This replaces the earlier 2D file list.
+- **2D, Antigravity:** review `e37b05a..HEAD`, then read `.local/atmosphere/2c/seeded/sky/player` and the nine colonies in `sky/hud.html` before the scenes, `diagnostic/` or `key.json`. This replaces the earlier 2D file list.
 - Judge especially: interior warning passed at exactly half (11 of 22), afternoon rain may feel regular, and Beijing's winter, Sapporo's summer, deserts and cold inland summers are still too wet. `main` is unpushed.
 
 **2C review and `CLEAN` fixes / passed / 27 December 2026 / Antigravity**
 
-- Reviewed `b3127e7..526fa7c` (no blockers) and registered/scored opt-in `weather_2b.CLEAN` at `285a85d`: frontal shield moved to `frontal` (with `frontal_lift`/`belt_lows` exported for stratiform cloud separation), `sea_snow` land mask (`mask_sea=True`), `lift_at` `active` guard on `core`, overcast guard on `"sun still shining"`, `held` label on blocked interruption strips, and doc threshold/parity notes.
+- Reviewed `b54dd65..f09a56e` (no blockers) and registered/scored opt-in `weather_2b.CLEAN` at `e338b13`: frontal shield moved to `frontal` (with `frontal_lift`/`belt_lows` exported for stratiform cloud separation), `sea_snow` land mask (`mask_sea=True`), `lift_at` `active` guard on `core`, overcast guard on `"sun still shining"`, `held` label on blocked interruption strips, and doc threshold/parity notes.
 - Checks: `test_2b`/`test_2c` **10/10 OK**; `screen_2c` (510 unscored tiles) **0** short years, **3** (0.6%) concentrated; single `CLEAN` run **81/81** ledger, **27/27** concentration (max single 44.7%), **27/27** cloud sites, all 5 marks (interior warning **12/22**, median 3.5 h; `streaks`/`veil` 50% vs 4.0% ordinary); `0` overcast `"sun still shining"`; inspected 5 regenerated PNGs.
 - **2D, Antigravity (fresh session):** read `.local/atmosphere/2c/clean/sky/player` and the nine colonies in `sky/hud.html` before opening `scenes/`, `diagnostic/`, or `key.json`. This replaces the `seeded` file list above. `main` is unpushed.
 
@@ -1871,13 +1871,13 @@ Historical ideas. The [consolidated proposal](docs/DYNAMIC_WIND_PROPOSAL.md) now
 **Gate B passed / T1 ready for Codex / 27 December 2026 / Antigravity**
 
 - Owner accepted the 4-day rhythm, left day–night #1/#2 to *Realistic Axial Tilt* / *Tilt the Planet!* (#3/#4/#5 deferred to Phase 4), approved front variety + ±18% yearly rainfall + grazing-low `cf < wf` fix, and picked **Beijing twin (`11-dev-earth30`, `tile 314338`)** for T1/T2.
-- First `FRONTS` run (`fd40ec8`) passed core/city/paired/reversal checks but missed `interior` notice (`17/39 = 43.6%`). Option B (`cb9abe5`, `fronts_v2`) decoupled upper/mid cloud advection from `front_strength` and **passed every mark**: `81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks (`coast 31/54 = 57%`, `interior 24/39 = 62%` med `6.0 h`, `mountain edge 90/116 = 78%`), `52/52` paired arrivals, `0` cold-front reversals, `21/21` unit tests.
-- Recorded notes: `earth30` 2A median interval `70.4 h` (vs `72 h`); Earth seed-0 cities London `4.7/yr` (`21%` dry; 3-seed `5.4`), Numazu `7.3/yr` (`32%`), Beijing `8.7/yr` (`42%`; 3-seed `7.3`), Singapore `0.0/yr`. Full evidence: [front-variety-proposal.md](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5).
-- **Next:** start **T1 (Codex)** in a fresh session — review `526fa7c..HEAD` (2C `CLEAN` fixes, 2D review, and `fronts_v2`) as the standard stage-handoff check, then plan/build the neutral `WorldInput` + Planetsmith reader behind a dev switch, confirming the seasonal curve in game code, using **Beijing twin (`11-dev-earth30`, `tile 314338`)** and `.local/atmosphere/2c/fronts_v2/`. `main` is unpushed.
+- First `FRONTS` run (`1de8c15`) passed core/city/paired/reversal checks but missed `interior` notice (`17/39 = 43.6%`). Option B (`dec9a8b`, `fronts_v2`) decoupled upper/mid cloud advection from `front_strength` and **passed every mark**: `81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks (`coast 31/54 = 57%`, `interior 24/39 = 62%` med `6.0 h`, `mountain edge 90/116 = 78%`), `52/52` paired arrivals, `0` cold-front reversals, `21/21` unit tests.
+- Recorded notes: `earth30` 2A median interval `70.4 h` (vs `72 h`); Earth seed-0 cities London `4.7/yr` (`21%` dry; 3-seed `5.4`), Numazu `7.3/yr` (`32%`), Beijing `8.7/yr` (`42%`; 3-seed `7.3`), Singapore `0.0/yr`. Full evidence: [front-variety-proposal.md](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--dec9a8b).
+- **Next:** start **T1 (Codex)** in a fresh session — review `f09a56e..HEAD` (2C `CLEAN` fixes, 2D review, and `fronts_v2`) as the standard stage-handoff check, then plan/build the neutral `WorldInput` + Planetsmith reader behind a dev switch, confirming the seasonal curve in game code, using **Beijing twin (`11-dev-earth30`, `tile 314338`)** and `.local/atmosphere/2c/fronts_v2/`. `main` is unpushed.
 
 **Gate B replay review / closed / 27 December 2026 / Codex**
 
-- Reviewed 526fa7c..26dc171 and verified the five registered hashes and saved results. Owner approved fixing the replay selector before T1.
+- Reviewed f09a56e..4b464d9 and verified the five registered hashes and saved results. Owner approved fixing the replay selector before T1.
 - Restored strength on all layers for `fronts` only. Fixed the missing belt array fallback for pre-CLEAN inputs.
 - One synthetic Python check with mocked transport confirmed low/mid/high flags TTT for fronts, TFF for fronts_v2 and seeded. No rescoring or game launch. Accepted evidence unchanged.
 - No earlier blockers remain. Owner exceptions stand. Proceed to T1 on Beijing twin 314338.
@@ -1903,14 +1903,14 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$HOME/Library/A
 
 **T1 / passed / 27 December 2026 / Codex**
 
-- Gate B replay fixed in 5235325. Added the single-site neutral input and opt-in reader above. No open findings.
+- Gate B replay fixed in e76ff46. Added the single-site neutral input and opt-in reader above. No open findings.
 - Runtime and steps built with 0 warnings/errors. Windowed pickle-god_skgn passed 1/1 in 7.526 s, exit 0. Checked off/on, repeat, adjacent tile, export values and game seasons within 0.001 °C on days 5, 20, 35, 50, 60 and 80.
 - World generation only. No colony, debug menu interaction, save/reload, broader regression or offline rescoring. T1 does not simulate weather.
-- T2 · Claude Code · Review `5235325..HEAD` after the phase gate. Use tile 314338 and `.local/atmosphere/2c/fronts_v2/` for the weather, sky and HUD trial. Local main unpushed.
+- T2 · Claude Code · Review `e76ff46..HEAD` after the phase gate. Use tile 314338 and `.local/atmosphere/2c/fronts_v2/` for the weather, sky and HUD trial. Local main unpushed.
 
 **T1 review / passed, two Phase 2 items closed / 27 December 2026 / Claude Code**
 
-- Reviewed `5235325..bf89ef0`. No blockers. The seasonal formula matches the decompiled RimWorld and Planetsmith code. Runtime, Pickle steps and climate tests build with 0 warnings. No game launch.
+- Reviewed `e76ff46..084049e`. No blockers. The seasonal formula matches the decompiled RimWorld and Planetsmith code. Runtime, Pickle steps and climate tests build with 0 warnings. No game launch.
 - **Closed, twin data.** The Beijing twin had pictures only. `python3 -B -m tools.atmosphere.trial_t2` now exports its hourly weather and reproduces the recorded 476.1 / 533.1 / 621.1 mm.
 - **Accepted by the owner for the trial, 27 December 2026.** Daytime rain often starts between 10:00 and 14:00 (49–62% of wet starts at colonies 4, 5 and 8), and 16 wet fronts gave no visible notice. Both counts are from `CLEAN`, before `fronts_v2`. T3 judges them in play.
 - For 4A: T1 reads Planetsmith's storm track unrounded, while 1.1 rounds it to what a save keeps (`TileWindFactor.SavedTrack`).
@@ -1948,7 +1948,7 @@ python3 docs/rimworld-mod-workflow/scripts/run_pickle.py --game "$HOME/Library/A
 
 **T2 / passed / 27 December 2026 / Claude Code to Antigravity (T3)**
 
-- Review `bf89ef0..HEAD`, then play the saved colony "T2 Beijing twin" in `.local/atmosphere/t2/profile`. It lands on 2 Jugust during rain, with more rain on the 6th, 8th and 9th, and a high veil before rain on the 12th.
+- Review `084049e..HEAD`, then play the saved colony "T2 Beijing twin" in `.local/atmosphere/t2/profile`. It lands on 2 Jugust during rain, with more rain on the 6th, 8th and 9th, and a high veil before rain on the 12th.
 - Start: link `Mod/` as `RimWorld.app/Mods/LocalWeatherT1`, launch with `-savedatafolder=` set to that profile, turn on developer mode, then **Local Weather → Toggle Beijing atmosphere trial**. The trial is off again after every load. Remove the link afterwards. Rerunning the scenario overwrites this save.
 - Watch the changeovers, which the screenshots skip. The game fades weather over about an hour and a half, so the map can still show rain after the panel says the cloud is breaking up, and a one-hour shower never reaches full strength.
 - Judge whether the sky and panel make sense before rain arrives, how the 10:00–14:00 starts and unannounced night fronts feel, and the untested items above. `main` is unpushed.
@@ -1991,7 +1991,7 @@ For the final version. The trial build stays as it is for T3.
   - **4C / 4D / 5A:** eliminate the mid-fade upward `SnowRate`/`RainRate` spike when ending `< 1.6 h` spells and reconcile the `1.3–1.6 h` `Rain → Clear` fade-out lag between the map and HUD.
   - **4D:** prioritize visible drifting ground cloud shadows on broken convective clouds (`puffs`/`towers`/`clearing`), pre-rain darkening ramps (`dark_bank`/`grey`), and sunshowers, keeping high `veil`/`streaks` and nighttime subtle or off.
   - **5A:** alongside the smaller, vanilla-styled, tooltip-driven movable HUD, visually differentiate `puffs`, `grey`, and `dark_bank`, boost daytime rain-streak and dusk overcast contrast, add a `Yielding`/`Held` override badge, and consider night wind-shift cues.
-- **Next (Codex, fresh session):** review `58a9422..HEAD` (T2 fixes + T3 review + Gate T decision), run the Phase Gate check, and write the detailed **Phase 3 plan** (starting with **3A**: wind-bent 1.1 tropical tracks on frozen `SC+M2+I` + `FZ`, comparing 850 hPa alone vs 850/250 blend; ask the owner before downloading 700/500 hPa ERA5 winds). Stop for owner approval before 3A code. `main` is unpushed.
+- **Next (Codex, fresh session):** review `b9530a7..HEAD` (T2 fixes + T3 review + Gate T decision), run the Phase Gate check, and write the detailed **Phase 3 plan** (starting with **3A**: wind-bent 1.1 tropical tracks on frozen `SC+M2+I` + `FZ`, comparing 850 hPa alone vs 850/250 blend; ask the owner before downloading 700/500 hPa ERA5 winds). Stop for owner approval before 3A code. `main` is unpushed.
 
 **T3 review fixes / complete, Gate T remains passed / 27 December 2026 / Codex**
 
@@ -2009,12 +2009,12 @@ For the final version. The trial build stays as it is for T3.
 **Phase 3 revision / awaiting owner approval / 27 December 2026 / Codex**
 
 - [Updated §5](#atmosphere-phase-3) with dynamic steering as the lead, rolling five-day forecasts and separate size and intensity evolution. Gate T stands.
-- Reviewed `f1082d3..e7394a3`, earlier evidence and GitHub status. No open items. Documentation only. Checked Markdown targets and `git diff --check`.
+- Reviewed `4271d7f..c73f0b4`, earlier evidence and GitHub status. No open items. Documentation only. Checked Markdown targets and `git diff --check`.
 - Stop before 3A code. After approval, establish the 1.1 control and try local 700/500 hPa estimates against equivalent direct weights first. No downloads authorized.
 
 **Phase 3 review and revision / awaiting owner approval / 27 December 2026 / Claude Code**
 
-- Reviewed the plan at `8679f94` against the code and saved results. Gate clear. The owner chose storms with their own tracks and asked for steering weight tests and other regional corrections. [Rewrote §5 Phase 3](#atmosphere-phase-3), split 3A and 3D, and moved forecasts after 3C.
+- Reviewed the plan at `ce27ddc` against the code and saved results. Gate clear. The owner chose storms with their own tracks and asked for steering weight tests and other regional corrections. [Rewrote §5 Phase 3](#atmosphere-phase-3), split 3A and 3D, and moved forecasts after 3C.
 - Added weakening over time, a 14-day limit, a declared speed scale, sources of track variety and variety marks. Dropped the 700/500 hPa estimate and the bent 1.1 curve.
 - Read-only scoring of saved ERA5 winds, disclosed in 3A-1. No model, runtime or game checks. Plan links and `git diff --check` checked.
 - Next, after approval: Codex starts 3A-1 with the 1.1 reference. `main` is unpushed.
@@ -2028,14 +2028,14 @@ For the final version. The trial build stays as it is for T3.
 
 **3A-1 / scored, awaiting owner / 27 December 2026 / Codex**
 
-- Gate clear through 4e9ba69. Reviewed the steering revision, unchanged 1.1 schedule, frozen inputs, Gate B and T evidence. No open GitHub issues or PRs. Local commits have no remote CI. Status-only items above stand.
+- Gate clear through 6a75029. Reviewed the steering revision, unchanged 1.1 schedule, frozen inputs, Gate B and T evidence. No open GitHub issues or PRs. Local commits have no remote CI. Status-only items above stand.
 - Added tools/atmosphere/reference_3a and run_3a.py. [Commands, checks, interpolation fix and outputs](docs/atmosphere/3a-steering.md). .NET 10 Release clean, cold reverse and seam checks passed. 425 births and 40,745 observed pairs. No gameplay or live parity checks.
 - Fixed 3/8 led at 2.15/2.27 m/s even/odd. Keep 1/4 and 5/12 alongside it. Atlantic speed and Pacific and Indian headings need work. No retuning.
 - Stop for owner. If approved, fresh Codex session reviews this diff and registers 3A-2 before track code.
 
 **3A-1 review / agree with conditions, awaiting owner / 27 December 2026 / Claude Code**
 
-- Reviewed `4e9ba69..49ab35c`. Added `tools/atmosphere/review_3a.py` and the [review](docs/atmosphere/3a-steering.md#claude-review). No code defect, no changes to Codex's results or the 3A-2 plan text.
+- Reviewed `6a75029..3b0b1d1`. Added `tools/atmosphere/review_3a.py` and the [review](docs/atmosphere/3a-steering.md#claude-review). No code defect, no changes to Codex's results or the 3A-2 plan text.
 - Reran 3A-1 into a temporary folder, all CSVs and maps identical. Harness build 0 warnings/errors. Separately recomputed pairs and fixed-band scores, and checked the belt and season formulas. Wind sampling was not independently checked. No game, runtime or regression checks.
 - Open for the owner, as conditions on 3A-2: judge corrections by basin at both 1/4 and 3/8, cross weights with drift, and score storm motion at 20–35°, where the bend happens.
 - Next: after the owner decides, a fresh Codex session registers 3A-2 with the accepted conditions, commits that registration, then starts track code. `main` is unpushed.
@@ -2047,7 +2047,7 @@ For the final version. The trial build stays as it is for T3.
 
 **3A-2 / crossing safeguard failed, awaiting owner / 27 December 2026 / Codex**
 
-- Gate clear through be4ccb1. Reviewed the accepted conditions, score and reference code, earlier gates and GitHub open items. Earlier status-only items stand. Registration committed separately as 572306a.
+- Gate clear through 2ae7423. Reviewed the accepted conditions, score and reference code, earlier gates and GitHub open items. Earlier status-only items stand. Registration committed separately as 55b9838.
 - [Commands and evidence](docs/atmosphere/3a-tracks.md). Added motion_3a2.py, tracks_3a2.py and optional boxes in run_3a.py. Fixed 1/4 and 2 m/s drift led the combined score. Four bend fixtures passed.
 - 19 new geographic crossings at each speed. No retuning, further corrections, ocean or interaction trials, final variety or track review, runtime or game checks.
 - Owner decision on the scoped weakening comparison before resuming 3A-2. Keep 3B closed. Local commits only.
@@ -2057,32 +2057,32 @@ For the final version. The trial build stays as it is for T3.
 - [Review brief and saved-data comparisons](docs/atmosphere/3a-tracks.md#antigravity-review). Recommend moving intensity growth and decay into 3A-2 before final steering selection. Keep size, pressure and wind profiles in 3B.
 - Use IBTrACS for intensity and motion and ERA5 for environmental context. Keep 1.1 as a gameplay benchmark. The automatic equator cutoff proposal is withdrawn.
 - Documentation only. Checked links and `git diff --check`. No new simulations or model changes. The 19 crossings remain open.
-- Next, Antigravity reviews `be4ccb1..cba5328` and the proposal read-only. Return findings to the owner before registration or implementation.
+- Next, Antigravity reviews `2ae7423..2c97c63` and the proposal read-only. Return findings to the owner before registration or implementation.
 
 **3A-2 review, fixes and revised recommendation / awaiting owner decision / 27 December 2026 / Antigravity**
 
-- Audited `be4ccb1..6980908` in [3a-tracks.md](docs/atmosphere/3a-tracks.md#antigravity-review-result). Fixed `self.tile` degree conversion (`0.4957625` → `0.284051°`) in `tracks_3a2.py` (`19` physical / `18` matched crossings; `214/425` / `153/425` reaching 14 days; `0` other safeguard failures) and added non-overlapping `25–35°` and ERA5 `bend` diagnostics in `motion_3a2.py` (`bend_diagnostics.csv`: `ERA5 1/4` beats `3/8`, `5/12`, and `600 hPa`).
+- Audited `2ae7423..7266cf4` in [3a-tracks.md](docs/atmosphere/3a-tracks.md#antigravity-review-result). Fixed `self.tile` degree conversion (`0.4957625` → `0.284051°`) in `tracks_3a2.py` (`19` physical / `18` matched crossings; `214/425` / `153/425` reaching 14 days; `0` other safeguard failures) and added non-overlapping `25–35°` and ERA5 `bend` diagnostics in `motion_3a2.py` (`bend_diagnostics.csv`: `ERA5 1/4` beats `3/8`, `5/12`, and `600 hPa`).
 - All unchanged registered outputs (`rank.csv`, `scores.csv`, `basins.csv`, `fixtures.csv`, and all three `11-dev*.png` maps) reproduced byte-for-byte. Verified local links and `git diff --check`. No runtime, game, or 3B changes.
 - Recommend **against** moving 3B intensity into 3A-2: all 19 crossings are winter/shoulder low-latitude steering cases (`|lat|` `p50 = 7.35°`), vertical shear does not separate them (`15.16` vs `16.15 m/s`), rising `w` worsens crossings, and the `+24 h` jump is from the stripped-down `tracks_3a2.py` stub (`1.1` has `0/425 ≥ 0.55` at `+24 h`).
 - Next: owner decides on keeping steering first in 3A-2 (three-weight full-track diagnostic, `÷1.36` scaling, geographic-vs-belt audit, and regional steering corrections) and keeping environmental intensity in 3B before re-registration. Local `main` unpushed.
 
 **3A-2 steering revision / crossing safeguard failed / 27 December 2026 / Codex**
 
-- Earlier gate clear through 3A-1. Reviewed 0849be1 and GitHub open items. Owner accepted the steering revision with the existing crossing failure open. Registered separately in 7cfdf8a.
+- Earlier gate clear through 3A-1. Reviewed 84476b6 and GitHub open items. Owner accepted the steering revision with the existing crossing failure open. Registered separately in 1635283.
 - [Command, results and decision](docs/atmosphere/3a-steering-revision.md). Corrected the 79 shared fixes, isolated steering corrections and saved unrestricted tracks. Reverse replay matched. No gameplay checks.
 - All 36 configurations crossed. Two earth30 storms crossed while active in every case. Fixed 5/12 reduced crossings to two but missed variety. No intensity coupling or automatic cutoff.
 - Stop for owner decision on a single latitude-dependent comparison. No further tuning, ocean, interaction or 3B work yet. Local commits only.
 
 **3A-2 latitude comparison / stopped on variety / 27 December 2026 / Codex**
 
-- Reviewed 7cfdf8a..2cc727f and earlier gate evidence. Owner authorized one comparison with crossings open. Registered separately in ef31b86.
+- Reviewed 1635283..66472a9 and earlier gate evidence. Owner authorized one comparison with crossings open. Registered separately in 24a521e.
 - [Command, evidence and next decision](docs/atmosphere/3a-latitude.md). Zero crossings at both speeds through unrestricted tails. Improved overall IBTrACS motion but underestimated westward motion for NW Pacific typhoons.
 - 11-dev turned 7/100 physical and 7/91 matched. Replay and fixed-control checks passed. No game, ocean, interaction or 3B work.
 - Owner reaffirmed one shared typhoon-only 600 hPa band throughout every path. Await decision on the east/west component trial before further tuning.
 
 **3A-2 independent components / awaiting owner review / 27 December 2026 / Codex**
 
-- Gate clear through 3A-1. Reviewed ef31b86..8d56d7e. Owner approved this trial with variety open. Registered separately in 123346c.
+- Gate clear through 3A-1. Reviewed 24a521e..d85f410. Owner approved this trial with variety open. Registered separately in 8203d78.
 - [Commands, IBTrACS comparison and charts](docs/atmosphere/3a-band.md). Shared band passed movement and pooled variety in all worlds at both speeds. NW typhoons improved, combined error rose relative to latitude. No runtime or game changes.
 - Open 20-storm same-source comparison. Busiest sources had 6, 6 and 4 births. Review the physical-speed charts and decide on coverage before proceeding. No ocean, spacing, meetings or 3B work in this trial.
 
@@ -2099,7 +2099,7 @@ For the final version. The trial build stays as it is for T3.
 
 **3A-2 / band reviewed / 27 December 2026 / Claude Code**
 
-- [Review](docs/atmosphere/3a-pacific-review.md#claude-review) of `123346c..5eaf87b`. Results reproduced, no code defect. Keep the band without a regional correction.
+- [Review](docs/atmosphere/3a-pacific-review.md#claude-review) of `8203d78..34620a0`. Results reproduced, no code defect. Keep the band without a regional correction.
 - Same birthplace and similar date nearly repeats the track (0.10° apart at day five, 1.1 gives 4.22°). Proposed next: moving systems and wobble on the band. Not authorized yet.
 - Added the owner's storm trail idea, sea temperature and moisture, to [3B](#atmosphere-3b) as a proposed trial.
 - Offline review script and registered command only. No model changes, game or regression checks. Ocean, spacing and meetings stay open in 3A-2.
@@ -2111,31 +2111,31 @@ For the final version. The trial build stays as it is for T3.
 
 **3A-2 / variety registered / 27 December 2026 / Codex**
 
-- Reviewed 5eaf87b..66f18a4. Clear through 3A-1. No open PRs. Owner approved this round with same-source coverage, ocean, spacing and meetings still open.
+- Reviewed 34620a0..9e2a4a0. Clear through 3A-1. No open PRs. Owner approved this round with same-source coverage, ocean, spacing and meetings still open.
 - [Protocol](docs/atmosphere/3a-variety.md) fixes one grid cell for all three separation measures before scoring.
 - Scope covers tools/atmosphere/variety_3a2.py, shared evidence rendering, docs/atmosphere/3a-variety.md and 3a2/variety evidence, plan and changelog. Stop for owner after one round.
 
 **3A-2 / variety trial stopped for owner / 27 December 2026 / Codex**
 
-- Registered in a3e9642. [Commands, results and paired charts](docs/atmosphere/3a-variety.md). Both effects cleared natural bins but reached 1.09° against 2.5° over 996 fixed pairs. No variant qualified.
+- Registered in e0d7b1a. [Commands, results and paired charts](docs/atmosphere/3a-variety.md). Both effects cleared natural bins but reached 1.09° against 2.5° over 996 fixed pairs. No variant qualified.
 - All pooled turn and unrestricted movement checks passed. Saved-data exporter handles ineligible basins. Offline only, no game or regression checks.
 - Owner reviews the charts before further action. No second round or refit. Natural coverage, ocean, spacing and meetings stay open. 3B remains closed.
 
 **3A-2 / stronger wobble registered / 27 December 2026 / Codex**
 
-- Gate clear through 3A-1. Reviewed a3e9642..c6733c1. Owner approved one more trial with the fixed-date miss and natural coverage open. Ocean, spacing and meetings stay open.
+- Gate clear through 3A-1. Reviewed e0d7b1a..c144952. Owner approved one more trial with the fixed-date miss and natural coverage open. Ocean, spacing and meetings stay open.
 - [Registration](docs/atmosphere/3a-wobble.md) targets 4–6° after five days over years 0–2. Keep the retained band and moving systems.
 - Active scope covers regional_3a2.py, shared variety runner and evidence scripts, 3a-wobble.md, 3a2/regional, plan and changelog. Stop after one round.
 
 **3A-2 / stronger wobble target met, awaiting owner / 27 December 2026 / Codex**
 
-- Registered in 8856954. [Command, chart, maps and scores](docs/atmosphere/3a-wobble.md). Median 5.71° on 954 matched comparisons versus 1.13° previously. All three worlds in range.
+- Registered in 9fc2d7d. [Command, chart, maps and scores](docs/atmosphere/3a-wobble.md). Median 5.71° on 954 matched comparisons versus 1.13° previously. All three worlds in range.
 - Pooled turns passed, zero crossings. More fast tracks and larger IBTrACS errors. Controls matched. Offline only, no runtime changes or regression checks.
 - Owner reviews the trade-off before adoption. No further tuning. Natural coverage, ocean, spacing and meetings remain open. 3B stays closed.
 
 **3A-2 / wobble reviewed / 27 December 2026 / Claude Code**
 
-- [Review](docs/atmosphere/3a-wobble.md#claude-review) of `66f18a4..114d5ec`. Results reproduced. Keep the wobble. Hold the moving systems, which push a few storms to the 30 m/s cap.
+- [Review](docs/atmosphere/3a-wobble.md#claude-review) of `9e2a4a0..c0dd654`. Results reproduced. Keep the wobble. Hold the moving systems, which push a few storms to the 30 m/s cap.
 - The larger Earth error is mostly one draw of the wobble repeated over three synthetic years, not a steady bias.
 - Proposed next: the wobble alone, and with limited moving systems. Not authorized yet.
 - Restored the heading of the wobble registration entry. Added `tools/atmosphere/review_wobble_3a2.py`, saved data only. No game or regression checks. Natural coverage, ocean, spacing and meetings stay open. 3B stays closed.
@@ -2154,25 +2154,25 @@ For the final version. The trial build stays as it is for T3.
 
 **3A-2 / limited systems active / 27 December 2026 / Codex**
 
-- Reviewed 0957e8d..40dc7f1 and prior review. Earlier gate clear, no open PRs or listed Actions runs. Existing deferrals stand.
+- Reviewed a64a40e..657aa72 and prior review. Earlier gate clear, no open PRs or listed Actions runs. Existing deferrals stand.
 - [Registration](docs/atmosphere/3a-limited.md). Scope limited_3a2.py, shared evidence helpers, 3a2/limited, report, plan and changelog.
 - One offline round only. Stop for owner review.
 
 **3A-2 / limited round complete, awaiting owner / 27 December 2026 / Codex**
 
-- [Command, maps and results](docs/atmosphere/3a-limited.md#result--27-december-2026). Registered 4dee416. Recommend W1 at 5.18°, zero crossings and 18.67 m/s peak. L1 added 0.15°. Both stronger settings crossed.
+- [Command, maps and results](docs/atmosphere/3a-limited.md#result--27-december-2026). Registered dea3891. Recommend W1 at 5.18°, zero crossings and 18.67 m/s peak. L1 added 0.15°. Both stronger settings crossed.
 - All 24 replays matched. Five additional seeds cleared 4°. Earth error rose slightly. Offline only, no game or regression runs.
 - Owner decision next. Natural coverage, ocean, spacing and meetings remain open in 3A-2. No refit or 3B.
 
 **3A-2 / W1 retained / 28 December 2026 / Codex**
 
-- Owner accepted 1× wobble alone after reviewing the [comparison](docs/atmosphere/3a-limited.md) in 928ecd7.
+- Owner accepted 1× wobble alone after reviewing the [comparison](docs/atmosphere/3a-limited.md) in ae2aa27.
 - Plan, report and changelog only. Checked `git diff --check`. No reruns or gameplay changes.
 - Natural coverage, ocean effects, spacing and meetings remain open. No further trial or 3B work authorized.
 
 **3A-2 / limited round reviewed / 28 December 2026 / Claude Code**
 
-- [Review](docs/atmosphere/3a-limited.md#claude-review) of `40dc7f1..a4b59b2`. Results reproduced, no code defect. W1 without moving systems is the right choice.
+- [Review](docs/atmosphere/3a-limited.md#claude-review) of `657aa72..755fd03`. Results reproduced, no code defect. W1 without moving systems is the right choice.
 - Open safeguard miss: on the five extra seeds, 3 of 6,375 living W1 storms crossed the equator. The trial seed has none.
 - Proposed next: fade the wobble's north–south part farther from the equator and check at least 20 seeds. Not authorized yet.
 - Added `tools/atmosphere/review_limited_3a2.py`, which repeats registered tracks only. No tuning, game or regression checks. Natural coverage, ocean, spacing and meetings stay open. 3B stays closed.
@@ -2201,7 +2201,7 @@ For the final version. The trial build stays as it is for T3.
 
 **3A-2 / Path A scored once, awaiting owner / 28 December 2026 / Codex**
 
-- Earlier gate clear through 3A-1. Reviewed a888790..2cc6246, no open PRs or listed Actions runs. Existing skips and deferrals stand. Registered separately in 55b2842.
+- Earlier gate clear through 3A-1. Reviewed 704649a..c077e71, no open PRs or listed Actions runs. Existing skips and deferrals stand. Registered separately in ef78993.
 - [Runner, exact commands, tables and paired maps](docs/atmosphere/3a-trades.md#path-a-result--28-december-2026). Hashes, seam, reverse replay and SVG parsing passed. Both corrections cleared crossings, separation, speed and basin gates.
 - 11-dev seed 17 missed 6° pooled turn spread in all versions. UV reached 5.946°. Owner to decide whether to accept that miss and retain UV. No retune, runtime or regression checks.
 - Natural coverage, ocean, spacing and meetings stay open. Wide-ocean trades and the SW Pacific residual remain deferred. 3B stays closed. Local only.
@@ -2210,11 +2210,11 @@ For the final version. The trial build stays as it is for T3.
 
 - Owner retained UV for offline steering and accepted only the 11-dev seed 17 turn spread of 5.946°. Keep the measured miss and the 6° threshold. UV had zero crossings through 336 hours in 27,111 paths.
 - Updated plan, report and changelog. Checked `git diff --check`. No model changes or reruns.
-- Next is [Claude Code review](docs/atmosphere/3a-trades.md#claude-code-review-brief) of `2cc6246..1c35d16`. Report findings only. Natural coverage, ocean, spacing and meetings remain open. Existing regional deferrals stand. 3B stays closed.
+- Next is [Claude Code review](docs/atmosphere/3a-trades.md#claude-code-review-brief) of `c077e71..5a31c40`. Report findings only. Natural coverage, ocean, spacing and meetings remain open. Existing regional deferrals stand. 3B stays closed.
 
 **3A-2 / trade wind round reviewed / 28 December 2026 / Claude Code**
 
-- [Review](docs/atmosphere/3a-trades.md#claude-review) of `2cc6246..1c35d16`. Results reproduced from saved rows, no code defect. UV stays retained.
+- [Review](docs/atmosphere/3a-trades.md#claude-review) of `c077e71..5a31c40`. Results reproduced from saved rows, no code defect. UV stays retained.
 - Added to the record: UV raises NW Pacific typhoon error in December–February by 0.56 / 0.47 m/s (even / odd) and SW Indian error in September–November by 0.40 / 0.23. Full-year gates still pass. Suggest looking at both with the deferred 850 + 250 hPa winds.
 - Before any game use, smooth the correction's jump at the equator. All 12 W1 crossings came from four births, so new worlds remain untested.
 - Report and plan only. No track runs, tuning, game or regression checks. Natural coverage, ocean, spacing and meetings stay open in 3A-2. 3B stays closed. `main` is unpushed.
@@ -2222,14 +2222,14 @@ For the final version. The trial build stays as it is for T3.
 
 **3A-2 / offline work complete, owner map review pending / 28 December 2026 / Codex**
 
-- Clear through 3A-1. Reviewed de7c184..447559a. No open PRs or listed Actions runs. Existing skips, regional deferrals and seed 17 exception stand.
-- [Commands and evidence](docs/atmosphere/3a-calendar.md). Registered ee79cb1 and 75235cf. Reference built cleanly. Hashes, reverse replay, seams, ocean continuity, movement and pooled turns passed. No game or regression run.
+- Clear through 3A-1. Reviewed 61acd31..8c58244. No open PRs or listed Actions runs. Existing skips, regional deferrals and seed 17 exception stand.
+- [Commands and evidence](docs/atmosphere/3a-calendar.md). Registered 123c1bd and fc477ee. Reference built cleanly. Hashes, reverse replay, seams, ocean continuity, movement and pooled turns passed. No game or regression run.
 - Compare [11-dev](docs/atmosphere/3a2/calendar/11-dev.svg), [Earth30](docs/atmosphere/3a2/calendar/11-dev-earth30.svg) and [Earth40](docs/atmosphere/3a2/calendar/11-dev-earth40.svg). Years 20–59 supplied natural map births only. Keep the 49 fast flags and higher meeting count visible.
 - Stop for owner before 3B. Intensity coupling waits for 3B and equatorial smoothing for game use. Local only.
 
 **3A-2 / calendar reviewed, owner decision on eastward storms / 28 December 2026 / Claude Code**
 
-- [Review](docs/atmosphere/3a-calendar.md#claude-review) of `447559a..c321d69`. Every registered check passes and reproduces. No code defect.
+- [Review](docs/atmosphere/3a-calendar.md#claude-review) of `8c58244..2af9782`. Every registered check passes and reproduces. No code defect.
 - Open for the owner: 133 of 281 five-day storms never move west, and the variety mark counts them as "never turns". Cause is weak lower and strong upper wind across the tropical oceans of generated worlds, which Earth scores cannot show. 1.1's choice of birthplaces is not the cause. Suggested a read-only wind diagnosis before 3B.
 - For 3B: 2C water is 1.7–1.9°C colder than 1.1's at birth. Use one source for formation and growth.
 - Added `review_calendar_3a2.py` (saved rows only). Scratch copies re-ran the scoring, fixtures, time steps and 1.1 spacing. No refit, game or regression checks. 3B stays closed. `main` is unpushed.
@@ -2246,12 +2246,12 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved [one round](#atmosphere-3a-2-tropics) for Codex, in a fresh session. Two strengths, each with and without UV, beside the current band.
 - New requirement on storm direction, since the turn check let storms that always go east pass. Strengths reuse the shape of the `FZ` rule, so no download is needed.
 - Plan text only. No trial has run. Checked `git diff --check`. 3B stays closed. `main` is unpushed.
-- Next: Codex reviews `c321d69..HEAD`, commits the registration, then runs once.
+- Next: Codex reviews `2af9782..HEAD`, commits the registration, then runs once.
 
 **3A-2 / tropical temperature trial run, awaiting owner / 28 December 2026 / Claude Code**
 
-- Clear through 3A-1. Reviewed `c321d69..661e7f8`, no defect. No open PRs or Actions runs. Existing skips, regional deferrals and the seed 17 exception stand. Owner asked Claude Code to take Codex's turn.
-- Registered in e442541, then [scored once](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026). No version passed. T1 + UV fails only direction (35 / 53 / 45% west). T2 + UV passes direction (65 / 73 / 71%) but crosses 82 times and adds up to 0.49 m/s in the SW Indian Ocean.
+- Clear through 3A-1. Reviewed `2af9782..2445e62`, no defect. No open PRs or Actions runs. Existing skips, regional deferrals and the seed 17 exception stand. Owner asked Claude Code to take Codex's turn.
+- Registered in 3fd91fc, then [scored once](docs/atmosphere/3a-tropics-trial.md#result--28-december-2026). No version passed. T1 + UV fails only direction (35 / 53 / 45% west). T2 + UV passes direction (65 / 73 / 71%) but crosses 82 times and adds up to 0.49 m/s in the SW Indian Ocean.
 - Added `tropics_3a2.py`. Hashes, saved-row match, seams and reverse replay passed. No calendar replay, game or regression checks. Local only.
 - Owner decides: one more round with a correction tied to each world's own slope, or keep the current band and open 3B. A different harness should review this round. 3B stays closed.
 
@@ -2265,7 +2265,7 @@ For the final version. The trial build stays as it is for T3.
 
 - Owner accepted the calendar maps and the current band's eastward storms, and opened [3B](#atmosphere-3b) with Antigravity. 3C moves to Claude Code. The value checker is always on and must ease smoothly, never as a cut-off.
 - Phase gate: nothing blocks. Status only: SW Pacific and wide-ocean trades deferred, seed 17 exception, UV smoothing at the equator before game use, 49 fast storms flagged. No open PRs or Actions runs at last check.
-- Antigravity first reviews `661e7f8..HEAD`: the [trial registration and result](docs/atmosphere/3a-tropics-trial.md) and [runner](tools/atmosphere/tropics_3a2.py). `--check` replays the current band in about 25 seconds. Don't rerun the trial itself.
+- Antigravity first reviews `2445e62..HEAD`: the [trial registration and result](docs/atmosphere/3a-tropics-trial.md) and [runner](tools/atmosphere/tropics_3a2.py). `--check` replays the current band in about 25 seconds. Don't rerun the trial itself.
 - Then register 3B's ranges, water source and comparisons in their own commit before scoring. Offline only, `main` is unpushed.
 
 **3a-tropics-trial review complete, 3B split into 3B-1 & 3B-2 / 28 December 2026 / Antigravity**
@@ -2275,7 +2275,7 @@ For the final version. The trial build stays as it is for T3.
 - Owner approved splitting 3B into **3B-1** (structure + ablations + coupled steering) followed by **3B-2** (storm trail). Registering 3B-1 next.
 
 **3B-1 / scored once, awaiting owner review before 3B-2 / 28 December 2026 / Antigravity**
-- Registered at `a803c3e` and scored once (`128.3 s`, `10/10` hashes, `6/6` pure unit tests in `tools.atmosphere.test_3b`, cold reverse replay and `±180°` seam `< 1e−8`, `3/3` SVGs XML-valid). Two minor runner-only fixes in `tools/atmosphere/run_3b.py` (no physics changes).
+- Registered at `7faf2b2` and scored once (`128.3 s`, `10/10` hashes, `6/6` pure unit tests in `tools.atmosphere.test_3b`, cold reverse replay and `±180°` seam `< 1e−8`, `3/3` SVGs XML-valid). Two minor runner-only fixes in `tools/atmosphere/run_3b.py` (no physics changes).
 - Settled world seed passed `4/4` marks (`0` crossings, `0` safeguards, `11.64 m/s` peak, `3/3` variety). Fixed 21 seeds: `0` crossings, `0` invalid/land-gain, max `12.27 m/s`, separation `4.10–5.58°`, `62/63` variety checks; `17/21` seeds passed every check (`11-dev` seeds 3/6/12 had 1 benign `0.01 m/s` `u`-grazing `osc` flag each; seed 15 spread `5.50°` vs `6.0°`).
 - Independent size/intensity verified (`corr = 0.391` vs `0.999` control); all 4 canonical classes appeared naturally (`177/15/218/73`) with `54` broad storms spanning `ΔP 7.6–94.6 hPa`. [Full results](docs/atmosphere/3b-structure.md#results--28-december-2026).
 - Stop for owner approval to accept 3B-1 (with the 4 `11-dev` fixed-seed flags noted) before registering **3B-2 (storm trail)**. Offline only, `main` is unpushed.
@@ -2294,7 +2294,7 @@ For the final version. The trial build stays as it is for T3.
 **3B accepted, 3C opened / ready for Claude Code / 28 December 2026 / Antigravity**
 - Owner accepted **3B-2 (`both`, 24-day bounded look-back)** alongside `none` as control and opened **[3C](#atmosphere-3c) · Claude Code** (fresh session).
 - Carry on record (status-only): 3B-1's 4 minor `11-dev` fixed-seed flags (seeds 3/6/12 benign `0.01 m/s` `u`-grazing `osc`; seed 15 spread `5.50°`), weak `inflow` size scaling (`max 0.14°`), and checking birth shear + meridional `v` / equator crossings once the world value checker eases tropical `dT/dlat`.
-- `main` is clean and unpushed. Next: Claude Code reviews `0c7f855..HEAD`, runs the Phase Gate check, and freezes 3C's 20-year comparison plan before scoring.
+- `main` is clean and unpushed. Next: Claude Code reviews `1591bf5..HEAD`, runs the Phase Gate check, and freezes 3C's 20-year comparison plan before scoring.
 
 **3B review corrections / cleared for 3C / 28 December 2026 / Codex**
 - Owner authorized all five fixes. [Corrected evidence and commands](docs/atmosphere/3b-review.md) supersede the original baseline, jump, parity and coupled-trail claims. No runtime changes.
@@ -2303,30 +2303,30 @@ For the final version. The trial build stays as it is for T3.
 - Next freeze the 3C comparison design before scoring. Preserve blinded map review.
 
 **3C / design started / 28 December 2026 / Codex**
-- Reviewed `b2de29a` against the five corrections and registered the [comparison design](docs/atmosphere/3c-comparison.md). Original owner-approved exceptions remain closed.
+- Reviewed `3489f46` against the five corrections and registered the [comparison design](docs/atmosphere/3c-comparison.md). Original owner-approved exceptions remain closed.
 - Planning only. No long-window tracks, maps or scores generated. No game tests.
 - Claude Code next extends the short calendar and low index, registers the executable protocol, then presents anonymous maps before diagnostics.
 
 **3C / scored, no qualifying variant / 28 December 2026 / Codex**
-- Gate clear on entry through `411440b`. Registered `875e18a`, extended the isolated 1.1 calendar and atmospheric window, then completed the [blind review](docs/atmosphere/3c/blind.md) before opening scores.
+- Gate clear on entry through `e8fd8aa`. Registered `6d28f74`, extended the isolated 1.1 calendar and atmospheric window, then completed the [blind review](docs/atmosphere/3c/blind.md) before opening scores.
 - [Commands and evidence](docs/atmosphere/3c-results.md#reproduction-and-limits) cover inputs, generation, scoring, tables, maps and saved-row audit. Exact 3B-2 overlap. Offline only, no game changes.
 - All three generated worlds passed pooled movement checks. No source reached 20 five-day tracks. Each arm crossed on 42 unrestricted Earth tracks including eight live cases. Landfall MAE 17.73 / 24.92 / 25.23 points for 1.1 / none / both.
 - Await owner decision on shared steering and temperate-coast reach. No retuning, fallback, variant freeze or 3D work.
 
 **3C-1b accepted, 3C-2 ready for Codex · 28 December 2026 / Antigravity to Codex**
 - Owner confirmed **3C-1b `dynamic_rate_both`** (all `24,537 / 62,974 / 54,225` warm, deep, open-water tiles, softened contrast, `2.6% / 0.0% / 1.5%` repeat share, `0` crossings/safeguards/`yr -1..2` spacing violations, `0.0` rebuild diffs) replaces 3C-1 as the accepted cohort. `PLANET_TARGET_RAW = 63` held per Option 2 (~2× rate revisit deferred after 3C-2).
-- Codex, start a fresh session on `main`: check `git status` and the phase gate, review `git diff 1529730..HEAD`, and read `.local/atmosphere/3c1b/handoff_births.csv`.
+- Codex, start a fresh session on `main`: check `git status` and the phase gate, review `git diff 11d5aea..HEAD`, and read `.local/atmosphere/3c1b/handoff_births.csv`.
 - Implement [3C-2](#atmosphere-3c-2) with the accepted birth cohort fixed, including separating the Earth wake clock from seasonal phase and advancing intra-storm Earth seasonal phase at `1/365.25` yr/day rather than `1/60` yr/day.
 - Documentation only in this handoff commit; no reruns, game tests, or push. Local `main` is unpushed.
 
 **3C-1 and 3C-1b reviewed, 3C-2 ready / 28 December 2026 / Claude Code to Codex**
-- Reviewed `1529730..5f81431`. A from-scratch rebuild matched every accepted, rejected and located birth on all three worlds, and `10/10` unit tests pass. [Findings and corrections](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026). Owner approved recording them and correcting the handoff.
+- Reviewed `11d5aea..8e1d33e`. A from-scratch rebuild matched every accepted, rejected and located birth on all three worlds, and `10/10` unit tests pass. [Findings and corrections](docs/atmosphere/3c1-formation.md#claude-code-review--28-december-2026). Owner approved recording them and correcting the handoff.
 - Use `.local/atmosphere/3c1b/handoff_3c2.csv` (`492` births, years `-1..2`), which replaces the `handoff_births.csv` instruction above. Report spacing conflicts from longer lifetimes and save track rows.
 - Left open on record: `11-dev` concentration (accepted by owner at `37.0%`, now `36.2%`), the control crossing (3C-3) and the deferred birth rate, which needs a base-rate change on `11-dev`.
 - Movement results were not rechecked because no tracks were saved. Documentation and local evidence only. No physics, runtime or game tests. `main` is unpushed. No open PRs or CI runs listed.
 
 **3C-2 / scored once, owner decision needed / 28 December 2026 / Claude Code (substituting for Codex)**
-- Gate clear through the 3C-1b review. Registered at `1480381` before scoring, then ran once. The control reproduced the accepted 3C-1b cohort exactly. `6/6` unit tests.
+- Gate clear through the 3C-1b review. Registered at `17de70e` before scoring, then ran once. The control reproduced the accepted 3C-1b cohort exactly. `6/6` unit tests.
 - [Results](docs/atmosphere/3c2-lifecycle.md#results--28-december-2026): 120 h survival rose 7 / 14 / 7 points (needed 10). Temperate landfall 3.4 / 1.5 / 2.2% (needed 5%). Zero generated crossings. Earth landfall error fell from 22.5 to 18.1 points on the corrected clock.
 - Storms take twice as long as 1.1 to reach 30°. On earth30, stronger storms also shift east and miss temperate coasts. On Earth, reach is close to observed only because lives are too long and movement too slow.
 - Open: owner acceptance, lingering weak storms, 31 live Earth crossings for 3C-3, and 7 / 5 / 7 crowded births. No retuning. Offline only, `main` unpushed.
@@ -2382,30 +2382,30 @@ For the final version. The trial build stays as it is for T3.
 
 **3E closed, 3C-4 ready / 28 December 2026 / Claude Code to Antigravity**
 - Owner accepted the three 4c misses and closed Earth calibration. 3C-3 is closed, and 3C-4 is rewritten as a [final Earth check](#atmosphere-3c-4).
-- Start in a fresh session. Review `117aca9..66cb9b3` first, then register marks before scoring years 40–59.
+- Start in a fresh session. Review `10ce0aa..0790e35` first, then register marks before scoring years 40–59.
 - Watch for: `births_3e.py` overwrites the 4c evidence, the birth-chance cache ignores code changes, and results may depend on the year a run starts.
 - 3D-1 (Codex) waits for the owner to accept the freeze. No code changed in this handoff. `main` unpushed.
 
 **3C-3 review / corrected 4c awaiting owner / 28 December 2026 / Codex**
-- Reviewed `117aca9..66cb9b3`. Owner approved integer climate days and extended weather coverage. No other earlier blockers or open PRs. Generated worlds stay deferred to 6C.
+- Reviewed `10ce0aa..0790e35`. Owner approved integer climate days and extended weather coverage. No other earlier blockers or open PRs. Generated worlds stay deferred to 6C.
 - [Commands and evidence](docs/atmosphere/3e-earth.md#corrected-4c-comparison--28-december-2026) for the boundary test and years 6–25. Same 23/26, zero crossings and spacing violations. Rebuilt chance cache loads across processes.
 - Request acceptance of 63.70 game births/year and northern shortfalls of 18.319 and 10.348 points as the corrected reference. No tuning, game tests or 3C-4 scoring.
 - Once accepted, use the corrected calendar and weather coverage with the frozen rules and register 3C-4 before scoring years 40–59.
 
 **3C-4 registered / 28 December 2026 / Codex**
-- Owner accepted corrected 4c including all three misses. Reviewed the correction diff through `2f3023b`, earlier gate clear, no open PRs. Generated worlds remain deferred to 6C.
+- Owner accepted corrected 4c including all three misses. Reviewed the correction diff through `0615a9d`, earlier gate clear, no open PRs. Generated worlds remain deferred to 6C.
 - [Registration](docs/atmosphere/3c4-earth-check.md) uses corrected unrounded limits. No outcome scoring yet.
 - Next run anonymous maps, record verdict, then score once and stop for the owner.
 
 **3C-4 / 32 of 36, awaiting owner / 28 December 2026 / Codex**
-- [Runner, commands, blind maps and results](docs/atmosphere/3c4-earth-check.md#results--28-december-2026). Registered at `487f498`, scored once. Both calendars reproduced. No crossings or spacing violations.
+- [Runner, commands, blind maps and results](docs/atmosphere/3c4-earth-check.md#results--28-december-2026). Registered at `4027a8f`, scored once. Both calendars reproduced. No crossings or spacing violations.
 - Game births at 8–10° were 10.53 points high, none reached 60°, neither calendar sampled wind within 5°. All three corrected 4c exceptions met the new bounds.
 - Year 44 matched with 30 game or 20 real days of warm-up in this sample. Preserve history for reloads. No tuning or runtime changes.
 - Recommend holding the freeze. Await owner decision before further work or 3D-1. Generated worlds stay deferred to 6C.
 
 **3C-5 exploratory comparison registered / 28 December 2026 / Codex**
 - Owner requested wider births and more variable tracks. Keep 3C-4 open for low-latitude births, game reach to 60° and both empty equatorial wind samples. No freeze or 3D-1.
-- Reviewed 7f467f5 and 4b. No other earlier blockers or open PRs. Planet calibration remains deferred to 6C.
+- Reviewed 328a7e2 and 4b. No other earlier blockers or open PRs. Planet calibration remains deferred to 6C.
 - [One paired Earth comparison](docs/atmosphere/3c5-trial.md) of 20°, 26° and 30°, each with and without storm-specific drift. Keep accepted rules as controls.
 
 **3C-5 / exploratory results, freeze on hold / 28 December 2026 / Codex**
@@ -2415,28 +2415,28 @@ For the final version. The trial build stays as it is for T3.
 - Await owner decision before a 25° trial or latitude taper. 3D-1 remains on hold. Generated worlds deferred to 6C.
 
 **3C-6 registered / 28 December 2026 / Codex**
-- Owner approved [8–25° births and an equatorial taper](docs/atmosphere/3c6-taper.md). Reviewed the 3C-5 handoff through a93e67e. No other blockers or open PRs.
+- Owner approved [8–25° births and an equatorial taper](docs/atmosphere/3c6-taper.md). Reviewed the 3C-5 handoff through 14d828e. No other blockers or open PRs.
 - Carry forward 3C-4/5 low-latitude excess, high-latitude reach, equatorial wind and drift crossings. The 30° rate miss remains recorded. Generated worlds deferred to 6C.
 - Compare regional, full and tapered motion on both calendars. No freeze or runtime changes.
 
 **3C-6 / tapered wobble 39 of 41, awaiting owner / 28 December 2026 / Codex**
-- [Registration df416bb, commands, maps and evidence](docs/atmosphere/3c6-taper.md). Upper birth cutoff 25° exclusive. Added wobble fades from 12° to zero at 4°. No runtime edits.
+- [Registration 3968725, commands, maps and evidence](docs/atmosphere/3c6-taper.md). Upper birth cutoff 25° exclusive. Added wobble fades from 12° to zero at 4°. No runtime edits.
 - Both calendars had zero crossings and spacing violations. Typical game turns 7.47° against 8.22° observed. All nine previous crossing IDs stayed in their original hemisphere.
 - Game misses remain at 8–10° (9.73 points excess against 8) and wind inside 5° (no samples). Real calendar passed 21/21 with six near-equator wind fixes.
 - Recommend the tapered candidate. Await owner decision on the two marks and freeze before 3D-1. Generated planets remain deferred to 6C.
 
 **3C-6 frozen / 28 December 2026 / Codex to Antigravity**
-- Owner accepted both game-calendar misses and froze [3C-6](#atmosphere-3c-6) at `6223da4`. The 8–10° excess and unavailable wind inside 5° are status only. Planet calibration remains deferred to 6C.
+- Owner accepted both game-calendar misses and froze [3C-6](#atmosphere-3c-6) at `19a55cf`. The 8–10° excess and unavailable wind inside 5° are status only. Planet calibration remains deferred to 6C.
 - Documentation only. Checked the frozen input hashes and recorded scores against the saved evidence. No simulations rerun or runtime changes. Local main, unpushed.
-- Antigravity takes [3D-1](#atmosphere-3d) in a fresh session. Check the phase gate and review `a93e67e..6223da4` against the registration before edits. Register the forecast comparison before scoring.
+- Antigravity takes [3D-1](#atmosphere-3d) in a fresh session. Check the phase gate and review `14d828e..19a55cf` against the registration before edits. Register the forecast comparison before scoring.
 
 **3C-4/5/6 review complete, 3D-1 registered / 28 December 2026 / Antigravity**
-- Phase gate clear through `8c06bb3`. Audited `2f3023b..8c06bb3` in [3c4-earth-check.md](docs/atmosphere/3c4-earth-check.md#antigravity-review--28-december-2026): all 36 3C-4 marks, 123 3C-6 arm marks, cold rebuild, repeat parity, blind map key, hashes and `12/12` unit tests reproduced with `0.00e+00` max diff. No blocking defects.
+- Phase gate clear through `56d0985`. Audited `0615a9d..56d0985` in [3c4-earth-check.md](docs/atmosphere/3c4-earth-check.md#antigravity-review--28-december-2026): all 36 3C-4 marks, 123 3C-6 arm marks, cold rebuild, repeat parity, blind map key, hashes and `12/12` unit tests reproduced with `0.00e+00` max diff. No blocking defects.
 - Non-blocking finding for 3D-1/4A: frozen 3C-6 `taper` leaks chained wakes past `warm=30/40/60` days in year 44 (`[0, 0, 0]` at `warm=120`), so reload/eviction determinism uses a derived checkpoint (active storms + wake ledger).
 - Scope for [3D-1](#atmosphere-3d): `tools/atmosphere/forecast_3d1.py`, `run_3d1.py`, `score_3d1.py`, `test_3d1.py`, [3d1-forecasts.md](docs/atmosphere/3d1-forecasts.md) and `docs/atmosphere/3d1/`. All frozen Phase 1–3C modules, `src/` and `Mod/` stay untouched. Local main, unpushed.
 
 **3D-1 / scored once, awaiting owner review before 3D-2 / 28 December 2026 / Antigravity**
-- Registered at `852b154`, `test_3d1` **6/6 passed**, `run_3d1` exact frozen 3C-6 parity (years `0–2`, `213` storms) and exact derived checkpoint reload parity (years `3` and `10`), `18,103` causal issues per method across `1,346` storms (`60.61 s`). Two non-physics `score_3d1.py` fixes (`valid_tick` key for forecast landfall, `PIL` plotters replacing unavailable `matplotlib`).
+- Registered at `a2f6c1f`, `test_3d1` **6/6 passed**, `run_3d1` exact frozen 3C-6 parity (years `0–2`, `213` storms) and exact derived checkpoint reload parity (years `3` and `10`), `18,103` causal issues per method across `1,346` storms (`60.61 s`). Two non-physics `score_3d1.py` fixes (`valid_tick` key for forecast landfall, `PIL` plotters replacing unavailable `matplotlib`).
 - [Full results](docs/atmosphere/3d1-forecasts.md#results--28-december-2026): **`extrapolate_systems`** wins at every lead (`12–120 h`): `0.19–5.47°` med (`+12%` to `+47%` vs `constant_velocity` / `persistence_steering`), `R67`/`R90` coverage `65.5–68.1%` / `89.0–90.9%` on held-out years `3–19`, landfall CSI `0.721`, `r_outer` colony CSI `0.664` (`FAR = 0.336`, `POD = 1.00`, `0` pre-birth alerts, med lead `54 h`), `12 h` corr. `1.20°`, `≥45°` rev. `3.31%`.
 - Recommend `extrapolate_systems` for `0–120 h`, with `0–48 h` reliable for colony strikes, `48–72 h` broad watch corridor, and `96–120 h` wide cone/outlook only (`R67 = 5.5–7.0°`, `cone67` `FAR = 0.593`).
 - Offline only, no frozen modules, `src/` or `Mod/` touched. Await owner approval before **3D-2 · Codex**. Local main, unpushed.
@@ -2444,7 +2444,7 @@ For the final version. The trial build stays as it is for T3.
 **3D-1 accepted / 3D-2 ready for Codex / 28 December 2026 / Antigravity to Codex**
 - Owner accepted [3D-1](docs/atmosphere/3d1-forecasts.md#results--28-december-2026) and froze **`extrapolate_systems`** (`0–48 h` strike warnings, `48–72 h` watch corridor, `96–120 h` outlook/cone only). Minor `example_issues.png` caption (`"Star: colony"` vs red dot) skipped by owner.
 - Documentation only in this handoff commit. No code, plots or simulations changed. Local main, unpushed.
-- Codex, start a fresh session on `main`: check `git status` and the phase gate, review `8c06bb3..HEAD`, and register [3D-2](#atmosphere-3d-2) (passage, rain/floods, and C# cost harness on frozen 3C-6 `taper` + 3D-1 `extrapolate_systems`).
+- Codex, start a fresh session on `main`: check `git status` and the phase gate, review `56d0985..HEAD`, and register [3D-2](#atmosphere-3d-2) (passage, rain/floods, and C# cost harness on frozen 3C-6 `taper` + 3D-1 `extrapolate_systems`).
 
 **3D-1 reviewed and corrected / 3D-2 started / 28 December 2026 / Claude Code, substituting for Codex**
 - Phase gate clear apart from the 3D-1 review findings, which the owner approved for correction. Rerun matched all nine files byte for byte, tests 6/6, no future inputs found.
@@ -2558,7 +2558,7 @@ For the final version. The trial build stays as it is for T3.
 - Next: 4B, local winds, starting with mountain and hill edges. It needs a plan the owner approves. Local main, unpushed.
 
 **4A complete / 4B planning ready for Antigravity / 28 December 2026 / Claude Code to Antigravity**
-- The owner assigned 4B to Antigravity. Start a fresh session, run the phase gate, and review `cdf3a84^..ccbbaaf` (4A) against [4a-runtime.md](docs/atmosphere/4a-runtime.md). Then write a 4B plan with marks and wait for the owner's approval before any code.
+- The owner assigned 4B to Antigravity. Start a fresh session, run the phase gate, and review `747feba^..ca950f8` (4A) against [4a-runtime.md](docs/atmosphere/4a-runtime.md). Then write a 4B plan with marks and wait for the owner's approval before any code.
 - Scope: mountain and hill edges first, then coasts and valleys, with the regional flow held fixed. Still open from 1T-4: edges below 1,500 m, windward direction and wind strength ([notes](docs/atmosphere/1t4-mountain-wind.md)). `1T` deflection and shelter are off, and upstream blocking is dropped.
 - Code: `AtmosphereWorld.Year` joins ordinary and typhoon wind into each colony's hours, and `AtmospherePatches` turns them into map wind, capped at 2 before the game's weather factor. 1.1's `TileWindFactor` is skipped while the new weather controls a map. `AtmosphereSky` also reads ordinary wind, so changing it earlier can change mist and sky signs.
 - Not open: accepted 4A misses, floods with narrower storms (5C), planet tuning (6C), and cold cyclones, birthplaces and Japan's autumn (after the mod). Watch: one unexplained 674 ms tick. Keep 1.1 unchanged with the box off. Local main, unpushed.
@@ -2569,27 +2569,27 @@ For the final version. The trial build stays as it is for T3.
 - Next: write the 4B local winds plan with marks and wait for owner approval before 4B code. Local main, unpushed.
 
 **4A reviewed and closed / ready for 4B planning / 28 December 2026 / Claude Code**
-- Reviewed all of 4A and `5fe7373`. Two items were open: the review fixes had never run in the game, and skipping one incomplete tile left it without 1.1 storms. The owner approved the fix and one launch.
-- `b0fb64f`: an incomplete colony tile keeps the whole world on 1.1 again (rule 7). [One windowed launch](docs/atmosphere/4a-runtime.md#closing-run-results--28-december-2026) passed every new check: late-year load, incomplete climate, main menu. Only known misses remain.
+- Reviewed all of 4A and `fc7e385`. Two items were open: the review fixes had never run in the game, and skipping one incomplete tile left it without 1.1 storms. The owner approved the fix and one launch.
+- `eddc9fc`: an incomplete colony tile keeps the whole world on 1.1 again (rule 7). [One windowed launch](docs/atmosphere/4a-runtime.md#closing-run-results--28-december-2026) passed every new check: late-year load, incomplete climate, main menu. Only known misses remain.
 - Status only: accepted 4A misses, floods with narrower storms (5C), planet tuning (6C), cold cyclones (after the mod). Watch: the 674 ms tick, not repeated.
-- Review `5fe7373..8fcf2dc` at the handoff. Untested: the missing storm track guard and typhoon rain near the poles.
+- Review `fc7e385..6c635da` at the handoff. Untested: the missing storm track guard and typhoon rain near the poles.
 - Next: Antigravity writes the 4B local winds plan with marks and waits for the owner's approval before code. Local main, unpushed.
 
 **4B planned / awaiting owner / 29 December 2026 / Claude Code**
 - The owner started 4B in a Claude Code session, so Claude Code wrote the [plan](docs/atmosphere/4b-local-winds.md) in Antigravity's place. Phase gate: nothing open.
 - Three steps: choose the rule on Earth, write it in C#, then connect it to the game. Rain, sky and typhoons stay identical.
 - Owner decides: approve the plan, and whether to download about 0.75 GB of average wind speed. No code and no scoring before that.
-- For the next incoming agent: `5fe7373..33cad37` has had no review by another tool. Local main, unpushed.
+- For the next incoming agent: `fc7e385..0a072b9` has had no review by another tool. Local main, unpushed.
 
 **4B-1 scored / awaiting owner / 29 December 2026 / Claude Code**
-- The owner approved 4B with the 0.69 GB wind speed download. Nine rules registered at `b5f8cd7` and [scored once](docs/atmosphere/4b-local-winds.md#4b-1-results--29-december-2026). None passed every mark.
+- The owner approved 4B with the 0.69 GB wind speed download. Nine rules registered at `c53a573` and [scored once](docs/atmosphere/4b-local-winds.md#4b-1-results--29-december-2026). None passed every mark.
 - Breezes and turning work on both halves of Earth. Average speed at mountain edges misses in the East, and ERA5 gives no support for how much mountains shelter.
 - Owner decides: accept shelter 0.62 with breeze 2.5 and its one miss, drop shelter, or look for better evidence. No C# before that.
 - Offline only. No game code changed and no launch. Local main, unpushed.
 
 **4B-1 revision scored / awaiting owner / 29 December 2026 / Claude Code**
 - Checked shelter [by wind direction](docs/atmosphere/4b-local-winds.md#shelter-by-wind-direction--29-december-2026). Mountains slow the wind on both sides, and the surface wind serves as well as 850 hPa.
-- The owner approved one revision, registered at `4dee61d` and [scored once](docs/atmosphere/4b-local-winds.md#revision-results--29-december-2026). It misses only average speed at eastern mountain edges (0.72 → 0.73 m/s).
+- The owner approved one revision, registered at `c07d63d` and [scored once](docs/atmosphere/4b-local-winds.md#revision-results--29-december-2026). It misses only average speed at eastern mountain edges (0.72 → 0.73 m/s).
 - Next, if accepted: 4B-2, `REVISED` in `local_4b.py` to C#. No game code changed. Local main, unpushed.
 
 **4B-2 built / 4B-3 next / 29 December 2026 / Claude Code**
@@ -2608,18 +2608,18 @@ For the final version. The trial build stays as it is for T3.
 
 **4B closed / 4C next / 29 December 2026 / Claude Code**
 - The owner accepted the 106.5 MiB memory reading and closed 4B. Accepted with it: one missed 4B-1 speed mark, shelter strength as a design choice, and 7-8 ms once while .NET warms up in 4B-2.
-- **Review first:** no other tool has reviewed `5fe7373..33cad37` (4A closing fix) or 4B (`git log --grep=4B`). Start with [LiveAtmosphere](src/Game/LiveAtmosphere.cs), [PlanetsmithWorldTiles](src/Game/PlanetsmithWorldTiles.cs) and [AtmosphereLocalWind](src/Climate/AtmosphereLocalWind.cs).
+- **Review first:** no other tool has reviewed `fc7e385..0a072b9` (4A closing fix) or 4B (`git log --grep=4B`). Start with [LiveAtmosphere](src/Game/LiveAtmosphere.cs), [PlanetsmithWorldTiles](src/Game/PlanetsmithWorldTiles.cs) and [AtmosphereLocalWind](src/Climate/AtmosphereLocalWind.cs).
 - **For 4C:** the hooks are in [AtmospherePatches](src/Patches/AtmospherePatches.cs). Rain bans already hold live rain back. Write the plan and wait for the owner's approval before code.
 - **Left for later:** turbine balance, including very calm closed valleys (4F), drifting cloud shadows (4D). Local main, unpushed.
 
 **4C planned / awaiting owner / 29 December 2026 / Antigravity**
-- Reviewed `5fe7373..33cad37` (4A closing) and `33cad37..df28adc` (4B) read-only: clear, no blocking defects (`13,820` `Climate.Tests`, `52/52` `Parity -- local`, `1,440/1,440` `Parity -- game`, all hashes verified).
+- Reviewed `fc7e385..0a072b9` (4A closing) and `0a072b9..bbfa1da` (4B) read-only: clear, no blocking defects (`13,820` `Climate.Tests`, `52/52` `Parity -- local`, `1,440/1,440` `Parity -- game`, all hashes verified).
 - Wrote [4C plan](docs/atmosphere/4c-storyteller-authority.md): per-map authority and reasons, vanilla protections, external mod yield, live temperature phase, and T3 reversal-mirroring / 2× wet→dry fade fixes.
 - Owner decides: approve plan + 2× wet→dry fade, drought holding + first-8-day `SnowHard` downgrade, and folding two minor 4B review cleanups into 4C-1.
 - Plan only; no `src/`, `tests/`, `Mod/`, builds, or game launches. Local `main`, unpushed.
 
 **4C closed / 4D next / 29 December 2026 / Antigravity**
-- Owner approved all three 4C recommendations. Implemented 4C-1 at `c389376` (per-map `AtmosphereAuthority`, pure `WeatherTransitions`, external mod yield, live temperature phase, `ProtectLargeFires`/`ProtectDroughts`/world `preventRain`/`WeatherCommonalityFactor` checks, reversal mirroring, 2× wet→dry fade, and both 4B review cleanups).
+- Owner approved all three 4C recommendations. Implemented 4C-1 at `afd65c8` (per-map `AtmosphereAuthority`, pure `WeatherTransitions`, external mod yield, live temperature phase, `ProtectLargeFires`/`ProtectDroughts`/world `preventRain`/`WeatherCommonalityFactor` checks, reversal mirroring, 2× wet→dry fade, and both 4B review cleanups).
 - Verified: Release builds 0 warnings/errors, `Climate.Tests` `13,820 passed, 0 failed`, `Parity -- local` `52/52` match (accepted `7.78 ms` JIT warmup), and windowed `atmosphere-authority.feature` (`pickle-ryjkgjrm`, **1/1 passed**, `0` errors, `+0.95 µs`/colony, 1 h reversal `0.6248 → 0.6250` at age `1500`, `Rain → Clear` perceived at `1,640` ticks and `0` at `1,998` ticks across mid-fade reload). [Results](docs/atmosphere/4c-storyteller-authority.md#4c-1-and-4c-2-results--29-december-2026).
 - **For 4D / 5A:** read per-map state via `AtmosphereAuthority.Read(map)` (`Mode`, `Reason`, `Planned`, `Applied`). `AtmospherePatches.ShadeSky` and `NameOvercast` already skip while `Yielding`.
 - **Next:** **4D (Claude Code)** — clouds, shadows and directional effects (write plan and wait for owner approval before code). Local `main`, unpushed.
@@ -2675,13 +2675,13 @@ For the final version. The trial build stays as it is for T3.
 - Next is the 4E entry check and review plan on local main.
 
 **4E planned / awaiting owner approval / 29 December 2026 / Codex**
-- Gate clear through `44f216d`. Reviewed the 4D diff, saved reports and checkbox fix. No open PRs. Tier 0 skips, accepted misses, deferrals and performance watch items are listed in the [4E plan](docs/atmosphere/4e-readability.md).
+- Gate clear through `45fc547`. Reviewed the 4D diff, saved reports and checkbox fix. No open PRs. Tier 0 skips, accepted misses, deferrals and performance watch items are listed in the [4E plan](docs/atmosphere/4e-readability.md).
 - Proposed a review of pawn visibility, dusk, squalls, orange sandstorms, high speed, comfort and one visual mod. Planning only. No new game runs.
 - After approval, Antigravity reviews the handoff diff and inventories the 4D frames before filling gaps. Local main, unpushed.
 
 **4E deferred by owner / 4F planned / 29 December 2026 / Codex**
 - Owner chose colony play after development and player feedback for 4E. Keep 5B and 6F, with visual mod compatibility in 6D. No 4E runs required.
-- Gate clear through `d4c1d83`. Reviewed the documentation-only handoff. Existing accepted misses, Tier 0 skips and deferrals stand.
+- Gate clear through `f8bfdf0`. Reviewed the documentation-only handoff. Existing accepted misses, Tier 0 skips and deferrals stand.
 - [4F plan](docs/atmosphere/4f-gameplay.md) covers wind power, gusts, turbine direction, lightning fires, dimming and heavy snow. No code, builds or launches. Local main, unpushed.
 - Next after approval is 4F-1 with Codex, starting with installed rules and saved 4B data.
 
@@ -2691,7 +2691,7 @@ For the final version. The trial build stays as it is for T3.
 - Proposed independent selectors, Balanced wind and Vanilla solar. Next is owner review before 4F-1 measurements.
 
 **4F-1 started / 29 December 2026 / Codex**
-- Gate clear through `654312a`. Owner approved a ±45° margin for both wind modes. Updated the [4F plan and preliminary results](docs/atmosphere/4f-gameplay.md) and wind proposal. No runtime changes.
+- Gate clear through `20f445a`. Owner approved a ±45° margin for both wind modes. Updated the [4F plan and preliminary results](docs/atmosphere/4f-gameplay.md) and wind proposal. No runtime changes.
 - Inspected RimWorld 1.7.5041 rev1065 classes and XML. Ran `python3 .local/atmosphere/4f/survey.py` on the 4B export and 4D save. Full thunder sets at least 2,875 W on a clear, working turbine even at minimum base wind.
 - The three matched annual measurements remain open. No builds, probes or launches. Await owner approval for the three windowed map simulations before proceeding. Local main, unpushed.
 
@@ -2701,7 +2701,7 @@ For the final version. The trial build stays as it is for T3.
 - Owner prefers annual energy and player experimentation over further battery or placement testing. No extra launches. The 4F-2 settings are still a proposal. Check the gate and review this diff before implementation.
 
 **4F-2 turbine settings / 29 December 2026 / Codex**
-- Clear through `d0c8518`. Added Vanilla, Balanced (default) and Realistic for stock turbines on live 1.2 maps, with prevailing and seasonal placement hints. Left solar and storm dimming unchanged.
+- Clear through `19ac383`. Added Vanilla, Balanced (default) and Realistic for stock turbines on live 1.2 maps, with prevailing and seasonal placement hints. Left solar and storm dimming unchanged.
 - [Saved coastal comparison](docs/atmosphere/4f-gameplay.md) estimates east–west annual generation of 1,839, 1,549 and 32 kWh respectively. Realistic is a demanding opt-in.
 - Release build, focused turbine check and translation XML checks passed. No new launches or live hook, settings reload or UI verification. Local main, unpushed.
 - Next is the gate and diff review before 4F-3 storm consequences. Leave further charging and placement experiments to players.
@@ -2713,7 +2713,7 @@ For the final version. The trial build stays as it is for T3.
 - 4F-3 paused during the wind discussion. Review this diff and the gate before resuming. Local main, unpushed.
 
 **4F-2B controls and tile summary complete / 29 December 2026 / Codex**
-- Gate clear through `79ab6f8`. Owner approved independent speed and direction sliders and wants poor wind sites visible beside temperature in the Weather tab summary.
+- Gate clear through `b30209e`. Owner approved independent speed and direction sliders and wants poor wind sites visible beside temperature in the Weather tab summary.
 - [Offline audit](docs/atmosphere/4f-gameplay.md) found 22 of 24 Earth fixtures below the ERA5 sample, averaging 1.79 m/s regionally and 1.78 locally against 3.18. Saved energy comparisons for 1, 2 and 3 kW machines.
 - No runtime changes, new simulations or tests. Accuracy remains unresolved. Review regional wind before speed controls and pre-settlement suitability estimates. 4F-3 stays paused.
 
@@ -2724,7 +2724,7 @@ For the final version. The trial build stays as it is for T3.
 - Weather tab suitability beside temperature remains open in 4F-2B. 4F-3 remains paused. Local main, unpushed.
 
 **4F-2B Weather tab wind summary complete / 29 December 2026 / Codex**
-- Gate clear through `ca6c6de`. Wind follows temperature in slot two for selected and pinned sites. The 1.2 preview estimates the better turbine orientation, average speed and seasonal winds.
+- Gate clear through `650ebd1`. Wind follows temperature in slot two for selected and pinned sites. The 1.2 preview estimates the better turbine orientation, average speed and seasonal winds.
 - [Verification and limits](docs/atmosphere/4f-gameplay.md#weather-tab-wind-summary--29-december-2026). Release build, three translation sets and focused checks passed. Saved colony wind agreed on prevailing sector and site classification for all nine combinations. No live UI or timing checks.
 - Revisit ordinary-year estimates and the poor-site threshold with wind calibration in 6C. Earlier skips and deferrals stand. Next is gate and diff review before 4F-3. Local main, unpushed.
 
@@ -2734,7 +2734,7 @@ For the final version. The trial build stays as it is for T3.
 - Owner deferred modded turbine compatibility. No change to wind or power calculations. 4F-3 remains paused.
 
 **4F-3 storm comparisons complete / Gate D awaiting owner / 29 December 2026 / Codex**
-- Entry check clear through `3468682`. No open PRs or reported remote checks. Earlier skips, accepted misses and deferrals stand, including 4E.
+- Entry check clear through `380b49e`. No open PRs or reported remote checks. Earlier skips, accepted misses and deferrals stand, including 4E.
 - [Five saved-input years](docs/atmosphere/4f-gameplay.md#4f-3-results--29-december-2026) cover lightning, dimming and snow. Fire losses, actual harvests and pawn travel remain unmeasured. No live simulations or gameplay changes.
 - Recommend retaining current settings. Stop at 4F per owner. Gate D is pending and no subsequent stage has started.
 - Owner accepted storm dimming as designed. Players manage additional light changes from mods such as Realistic Axial Tilt. Rain-related fertility bonuses from other mods may offset some growth losses. The light comparison does not predict net harvests for those combinations.
@@ -2749,16 +2749,16 @@ For the final version. The trial build stays as it is for T3.
 - Owner passed **Gate D** and closed Phase 4: storm dimming and lightning accepted as-is; `WeatherTransitions.HeavySnowMm` raised from `2.0` to `3.0 mm/h` (`StormLooks` whiteout range aligned; `WeatherTransitionsChecks` updated) after the 6-city ERA5-adjusted 1.2 vs 2010–2019 Open-Meteo ERA5 snow comparison (`.local/atmosphere/4f/snow/`).
 - Tier 0 verification: Release builds of `LocalWeather` and `LocalWeather.Climate.Tests` (`0` warnings/errors) and `Climate.Tests` (`13,820 passed, 0 failed`). No game launch.
 - Watch items/deferrals carry forward: `98.6–112.6 MiB` memory watch (`107.2 MiB` last run), isolated `674 ms` tick, 4E deferred to colony play/feedback, `HeavySnowMm`/`WhiteoutMs`/wind/turbine recalibration in 6C, floods/eye in 5C, world clouds in 5D, full localization in 6B.
-- **Next (5A · Claude Code, fresh session):** review `e8145b4..HEAD`, run the Phase Gate, and write the 5A plan (smaller vanilla-styled tooltip-driven movable HUD at top of screen, `puffs`/`grey`/`dark_bank` separation, `Yielding`/`Held` badge, field guide) for owner approval before code. Local `main`, unpushed.
+- **Next (5A · Claude Code, fresh session):** review `7aa5fa9..HEAD`, run the Phase Gate, and write the 5A plan (smaller vanilla-styled tooltip-driven movable HUD at top of screen, `puffs`/`grey`/`dark_bank` separation, `Yielding`/`Held` badge, field guide) for owner approval before code. Local `main`, unpushed.
 
 **5A-1 complete / 5A-2 ready for Claude Code / 29 December 2026 / Antigravity**
 - Codex skipped for 5A due to quota; Antigravity took 5A-1 and Claude Code owns all graphics, textures, HUD layout, and the `LearningReadout` shift in 5A-2 ([spec](docs/atmosphere/5a-hud.md)). Field Guide deferred to Weather Tech add-on.
 - Added pure zero-allocation `src/Climate/SkyReadout.cs`, `Mod/Languages/English/Keyed/SkyHud.xml` (approved everyday names: `Altocumulus` = `Mackerel sky`, `Cirrocumulus` = `Rippled high clouds`), persisted `SkyHudX`/`SkyHudY` in `LocalWeatherSettings`, and `tests/Climate.Tests/SkyReadoutChecks.cs`.
 - Verified: Release builds of `LocalWeather`, `Climate.Tests`, and `LocalWeather.Steps` (`0` warnings/errors), `Climate.Tests` (`13,820 passed, 0 failed`), English XML parity (`473` unique keys, `101/101` resolved). No game launch in 5A-1.
-- **Next (5A-2 · Claude Code, fresh session):** review `30141fc..HEAD`, build the 6-family custom weather-silhouette 3-layer icon set across `Hud/` and `Panel/` (5 drawn in 5A-2: curved-horizon sky dome, 4-point compass rose, wide raindrop, short-ray sunburst, rounded red warning triangle; inward-arrows Pressure reserved for Weather Tech; zero Biotech shapes reused + 3 universal modifiers `▲`, `▼`, `🔒`; work systematically: 5 active frames → 3 corner modifiers → glyphs one family at a time → HUD wiring) and `src/UI/LiveSkyHud.cs` as a `200 × 72 px` 3-icon row (Clouds · Current Condition · Wind, zero face text; Slot 2 always shows active weather/event icon under `Held`/`Yielding`, `WindShifted` in tooltip) docked top-right with `LearningReadout.LearningReadoutOnGUI()` shifted beneath it, then hand off to Antigravity for 5A-3 windowed verification. Local `main`, unpushed.
+- **Next (5A-2 · Claude Code, fresh session):** review `2aafe68..HEAD`, build the 6-family custom weather-silhouette 3-layer icon set across `Hud/` and `Panel/` (5 drawn in 5A-2: curved-horizon sky dome, 4-point compass rose, wide raindrop, short-ray sunburst, rounded red warning triangle; inward-arrows Pressure reserved for Weather Tech; zero Biotech shapes reused + 3 universal modifiers `▲`, `▼`, `🔒`; work systematically: 5 active frames → 3 corner modifiers → glyphs one family at a time → HUD wiring) and `src/UI/LiveSkyHud.cs` as a `200 × 72 px` 3-icon row (Clouds · Current Condition · Wind, zero face text; Slot 2 always shows active weather/event icon under `Held`/`Yielding`, `WindShifted` in tooltip) docked top-right with `LearningReadout.LearningReadoutOnGUI()` shifted beneath it, then hand off to Antigravity for 5A-3 windowed verification. Local `main`, unpushed.
 
 **5A-1 reviewed and fixed / 5A-2 next / 29 December 2026 / Claude Code**
-- Gate clear for Phases 1–4 through `eba0a42`. No open PRs. Existing deferrals and watch items stand.
+- Gate clear for Phases 1–4 through `ab48eb8`. No open PRs. Existing deferrals and watch items stand.
 - Fixed three `SkyReadout` bugs with owner approval: planned instead of resolved rain or snow, rain vanishing when a ban begins, and a surface wind direction given for upper cloud ([details](docs/atmosphere/5a-hud.md#5a-1-review-fixes--29-december-2026--claude-code)).
 - Release build clean and `Climate.Tests -- sky-readout` passed. Full suite, Steps build and game not run.
 - **Next:** 5A-2 as specified above. Owner may still choose the early "Thunderstorm" wording. Local `main`, unpushed.
@@ -2787,7 +2787,7 @@ For the final version. The trial build stays as it is for T3.
 - Fixed the outdated typhoon and rain ban checks in `LiveAtmosphereSteps`. Release builds clean and `sky-readout` passed. `atmosphere-live.feature` has not been rerun.
 - [5B plan](docs/atmosphere/5b-accessibility.md): offline colour and wording checks, three small fixes, then one windowed launch.
 - Status only: mouse checks deferred by the owner until the mod is finished, earlier deferrals and watch items stand. No open PRs.
-- **Next (5B-1 · Antigravity, fresh session):** the owner approved the 5B plan and its cloud wording. Review `03ea47f..HEAD`, then start the offline checks. Local `main`, unpushed.
+- **Next (5B-1 · Antigravity, fresh session):** the owner approved the 5B plan and its cloud wording. Review `597de1b..HEAD`, then start the offline checks. Local `main`, unpushed.
 
 **5B-1 complete / two owner choices before 5B-2 / 30 December 2026 / Claude Code**
 - Claude Code took 5B-1 at the owner's request. [Results](docs/atmosphere/5b-accessibility.md#5b-1-results--30-december-2026--claude-code): shapes, letters and flashing pass. Red arrows are faint, and three kinds of tooltip and icon mismatch cover 237 of 2,880 hours.
@@ -2803,12 +2803,12 @@ For the final version. The trial build stays as it is for T3.
 - One windowed launch passed 1/1 with no errors logged (`pickle-rkkim3i9`). [Results](docs/atmosphere/5b-accessibility.md#5b-3-results--30-december-2026--claude-code): larger interface, dusk, night, snowy ground, 3x speed, checkbox, puffy cloud rain and a typhoon in rain all look right.
 - Corrected the HUD size example: the game refuses 125% at 1600 x 900, so the old bug needed an enlarged interface 768 to 800 px tall.
 - The owner approved the raw dusk and 3x clips on 30 December 2026, which closes 5B. The Learning Helper can cover the top of a long alert list, left as is.
-- **Next (5C · Codex, fresh session):** fronts, typhoons and tornado integration, including the carried flood chances. It has no detailed plan yet. Run the Phase Gate and review `5d5703c^..HEAD` first. Local `main`, unpushed.
+- **Next (5C · Codex, fresh session):** fronts, typhoons and tornado integration, including the carried flood chances. It has no detailed plan yet. Run the Phase Gate and review `735aba8^..HEAD` first. Local `main`, unpushed.
 
 **5C-2a complete / 5C-2b next / 30 December 2026 / Codex**
-- Reviewed `5d5703c^..98ac1f8`. No open earlier gates or PRs. Owner deferred 5C-1 to extratropical cyclones and narrowed 5C-3 to trigger verification. [Approved plan and evidence](docs/atmosphere/5c-typhoons.md).
+- Reviewed `735aba8^..ebf23b4`. No open earlier gates or PRs. Owner deferred 5C-1 to extratropical cyclones and narrowed 5C-3 to trigger verification. [Approved plan and evidence](docs/atmosphere/5c-typhoons.md).
 - Climate and game weather now resolve a passing eye between hours. The Sky HUD warns of returning winds. Release runtime and steps built cleanly and `typhoon-passage` passed. Live check in 5C-5.
-- Next (Claude Code, fresh session) review the diff from `98ac1f8` and check the gate before 5C-2b. Keep the owner-approved damage pattern fixed for the entire typhoon, including after breaches. Edge weighting remains proposed. Local main, unpushed.
+- Next (Claude Code, fresh session) review the diff from `ebf23b4` and check the gate before 5C-2b. Keep the owner-approved damage pattern fixed for the entire typhoon, including after breaches. Edge weighting remains proposed. Local main, unpushed.
 
 **5C-2a compass correction / 5C-2b planning / 30 December 2026 / Codex**
 - Owner approved the review fix. The HUD compass now follows live local wind while sky and precipitation retain their hourly rules. [Evidence and damage decisions](docs/atmosphere/5c-typhoons.md).
@@ -2816,9 +2816,9 @@ For the final version. The trial build stays as it is for T3.
 - Next review the hourly damage proposal with the owner. Ignore young trees and fences as shelter. Keep the fixed pattern through repairs and recompute exposed edges.
 
 **5C-2b complete / 5C-3 next / 30 December 2026 / Codex**
-- Reviewed `4d9c903..b39ea7d` after the approved compass fix. Gate clear, no open PRs. Owner chose option B and variable 5–20% scattered coverage. [Implementation and evidence](docs/atmosphere/5c-typhoons.md#5c-2b-evidence).
+- Reviewed `b9ac6dc..39c69b2` after the approved compass fix. Gate clear, no open PRs. Owner chose option B and variable 5–20% scattered coverage. [Implementation and evidence](docs/atmosphere/5c-typhoons.md#5c-2b-evidence).
 - Added wind damage rules, map visits and settings. Runtime and steps built cleanly, English XML parsed and `wind-damage` passed. In-game verification and timing remain in 5C-5.
-- Next (Antigravity, fresh session) review the diff from `b39ea7d` and gate before 5C-3. Connect the existing flood trigger without recalibration. Local main, unpushed.
+- Next (Antigravity, fresh session) review the diff from `39c69b2` and gate before 5C-3. Connect the existing flood trigger without recalibration. Local main, unpushed.
 
 **5C-2b Realistic tuning / 30 December 2026 / Codex**
 - Owner approved [240 HP at 80 m/s](docs/atmosphere/5c-typhoons.md#hourly-damage) before shelter and edge multipliers. Balanced and roof rules unchanged.
@@ -2831,9 +2831,9 @@ For the final version. The trial build stays as it is for T3.
 - Next remains 5C-3 after handoff review and gate. Local main, unpushed.
 
 **5C-3 complete / 5C-4 next / 30 December 2026 / Codex**
-- Reviewed `b39ea7d..6e89aaf`, no blocking findings or open PRs. Owner approved four rainfall bands and three units within six hours. [Flood trigger and evidence](docs/atmosphere/5c-typhoons.md#5c-3-evidence).
+- Reviewed `39c69b2..300061c`, no blocking findings or open PRs. Owner approved four rainfall bands and three units within six hours. [Flood trigger and evidence](docs/atmosphere/5c-typhoons.md#5c-3-evidence).
 - Connected live typhoon rain to the existing odds and Odyssey checks. Release builds clean and `typhoon-flood` passed. Pre-load weather overrides cannot be reconstructed. Live flood and duplicate check in 5C-5.
-- Next (Codex, fresh session) review the diff from `6e89aaf` and gate before 5C-4. Local main, unpushed.
+- Next (Codex, fresh session) review the diff from `300061c` and gate before 5C-4. Local main, unpushed.
 
 **5C-3 review correction / 30 December 2026 / Codex**
 - Owner approved separating the rain and wind tracks and deferred historical weather overrides on reload to 6A.
@@ -2841,12 +2841,12 @@ For the final version. The trial build stays as it is for T3.
 - Next 5C-4 after gate, using live wind thresholds. Local main, unpushed.
 
 **5C-4 complete / 5C-5 next / 30 December 2026 / Codex**
-- Reviewed 5C-3 including overlap correction `fa30178`. No open PRs. Pre-load flood overrides deferred by owner to 6A.
+- Reviewed 5C-3 including overlap correction `87279c1`. No open PRs. Pre-load flood overrides deferred by owner to 6A.
 - [Live tornadoes and evidence](docs/atmosphere/5c-typhoons.md#5c-4-evidence) cover two wind thresholds per track and tile, existing tiers and shared 1.1 supercell rules. Release builds clean, `live-tornado` passed.
-- Next Antigravity in a fresh session after owner approval. Review from `fa30178` and gate before the combined windowed check. Local main, unpushed.
+- Next Antigravity in a fresh session after owner approval. Review from `87279c1` and gate before the combined windowed check. Local main, unpushed.
 
 **5C-1 to 5C-4 review fixes / ready for 5C-5 / 30 December 2026 / Antigravity**
-- Reviewed `98ac1f8..b30c557` and fixed all 6 findings with owner approval ([details](docs/atmosphere/5c-typhoons.md#5c-1-to-5c-4-review-fixes--30-december-2026)): roof lift exposure, `SampleEndTick` flood window expiry, 1.2 supercell `LiveStorms`/first-8-day gate, land/transition eyewall wind resolution, wind-damage barrier/conduit/wall-fallthrough fixes, and `TyphoonTornado` NaN heading guard plus `(Map, Id)` opportunity tracking.
+- Reviewed `ebf23b4..e243fd9` and fixed all 6 findings with owner approval ([details](docs/atmosphere/5c-typhoons.md#5c-1-to-5c-4-review-fixes--30-december-2026)): roof lift exposure, `SampleEndTick` flood window expiry, 1.2 supercell `LiveStorms`/first-8-day gate, land/transition eyewall wind resolution, wind-damage barrier/conduit/wall-fallthrough fixes, and `TyphoonTornado` NaN heading guard plus `(Map, Id)` opportunity tracking.
 - Release builds of `LocalWeather` and `LocalWeather.Steps` passed (0 warnings/errors). Focused `Climate.Tests` (`typhoon-passage`, `wind-damage`, `typhoon-flood`, `live-tornado`, `sky-readout`) all passed. No game launch or full suite.
 - Ready for 5C-5 (combined windowed check). Local `main`, unpushed.
 
@@ -2862,7 +2862,7 @@ For the final version. The trial build stays as it is for T3.
 - Next 5D (Claude Code). Local `main`, unpushed.
 
 **5D-1 complete, not seen in game / 30 December 2026 / Claude Code**
-- Gate clear through `8fbbe2e`. [5D plan](docs/atmosphere/5d-presentation.md) revised with the owner: signs at 36 h, warning at 12 h as in 1.1, and the uncertain forecast kept for Weather Tech. World clouds show 230 km around a colony, or the whole planet from the ship and from a gravship in space.
+- Gate clear through `61b8933`. [5D plan](docs/atmosphere/5d-presentation.md) revised with the owner: signs at 36 h, warning at 12 h as in 1.1, and the uncertain forecast kept for Weather Tech. World clouds show 230 km around a colony, or the whole planet from the ship and from a gravship in space.
 - Typhoon signs and warnings now work with the new weather, and spiral cirrus runs ahead of the storm in the Sky HUD. Cirrus is only a hint, by owner decision. Release build clean, `typhoon-approach` passed. No game launch or full suite.
 - Still wrong until 5D-2 and 5D-3: the landing screen shows 1.1 typhoons, and the Weather tab describes 1.1 rain and storms.
 - Next 5D-2, typhoons on the world map and landing screen (Claude Code, or any harness). Local `main`, unpushed.
@@ -2892,7 +2892,7 @@ For the final version. The trial build stays as it is for T3.
 
 **5E handoff to Codex / 30 December 2026 / Claude Code**
 
-- 5D is finished and approved, with nothing blocking. Review `99fe69e` and `7722a54` first. 5E has no written steps yet, only "gameplay and visual coherence", so agree a short checklist with the owner before running anything.
+- 5D is finished and approved, with nothing blocking. Review `c3b5414` and `488b206` first. 5E has no written steps yet, only "gameplay and visual coherence", so agree a short checklist with the owner before running anything.
 - Carried into 5E: see a storm tornado's funnel and its longer stay ([5C notes](docs/atmosphere/5c-typhoons.md)), and compare whole-tick cost with the box on and off at the same moment of the same colony.
 - Never seen in the game: a pinned comparison in the Weather tab, a real gravship's view, several colonies at once, the hourly cloud fade, reloading mid-typhoon, and a colony's cloud circle with the new zoom fade.
 - Not 5E: 6A flood history after a reload, 6B Japanese and Chinese, 6C wind, tornado and site filter calibration, HUD mouse checks after the mod is finished.
@@ -2900,14 +2900,14 @@ For the final version. The trial build stays as it is for T3.
 
 **5D review fixes complete / 30 December 2026 / Codex**
 
-- Reviewed 5D through `24f4cf4`. Owner approved both fixes. `WorldCloudLayer` invalidates removed views, ignores outdated sight results and uses the zoom opacity during hourly fades.
+- Reviewed 5D through `44a1aca`. Owner approved both fixes. `WorldCloudLayer` invalidates removed views, ignores outdated sight results and uses the zoom opacity during hourly fades.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build tests/Pickle.Steps/LocalWeather.Steps.csproj -c Release --no-restore -p:UseSharedCompilation=false` built both projects with zero warnings or errors.
 - `sh .local/atmosphere/5d/clouds/run.sh world-clouds.feature '5D-4'` windowed, `pickle-l1m2_r8g` 1/1, exit 0, no skips or flakes. The first assertion counted the cached ship view (`pickle-73czycpu`). Corrected it to check the colony tile at 230 → 0 → 230 km while paused.
 - No full suite per scope. Stills follow the fade, so judge motion in 5E. Gate clear through 5D, no open PRs. Approved deferrals stand.
 
 **5E proposed / awaiting owner approval / 30 December 2026 / Codex**
 
-- [Checklist and exit criteria](docs/atmosphere/5e-coherence.md) follow the 5D review at `92d815c`. No new blockers, approved deferrals unchanged.
+- [Checklist and exit criteria](docs/atmosphere/5e-coherence.md) follow the 5D review at `923a47d`. No new blockers, approved deferrals unchanged.
 - Proposed order is matched saves and tick cost, player-facing checks, then evidence review with the owner.
 - Planning only. No 5E code or runs. After approval, begin 5E-1 with the 5D coast.
 
@@ -2922,13 +2922,13 @@ For the final version. The trial build stays as it is for T3.
 
 **Gate E passed / 30 December 2026 / Owner**
 
-- The owner accepted the [5E results and measurement limits](docs/atmosphere/5e-coherence.md#results--30-december-2026) at `3be7e33`. Phase 5 is closed.
+- The owner accepted the [5E results and measurement limits](docs/atmosphere/5e-coherence.md#results--30-december-2026) at `ea553dd`. Phase 5 is closed.
 - Earlier approved deferrals stand. No performance tuning is planned from this comparison.
 - Next is 6A (Codex), starting with the phase gate. No 6A work has begun.
 
 **5E reviewed / Phase 6 plan proposed, awaiting owner / 30 December 2026 / Claude Code**
 
-- Reviewed `24f4cf4..f16d9dc` against code, raw timings, logs and pictures. No mod defect and no fallback to 1.1 in either log. Release build clean. No game launch or other tests.
+- Reviewed `44a1aca..c985fc8` against code, raw timings, logs and pictures. No mod defect and no fallback to 1.1 in either log. Release build clean. No game launch or other tests.
 - Two items need the owner's word: the HUD clearing after a typhoon was pictured mid-fade (recommend one corrected windowed rerun before 6A), and the 5C-5 pictures are still marked as awaiting review. Tick cost is inconclusive and moves to 6D. [Details](docs/atmosphere/6-release-plan.md#entry-gate).
 - [Phase 6 plan](docs/atmosphere/6-release-plan.md) proposes splitting 6B so translation follows 6C. 6A needs three owner decisions first: whether each save remembers its weather, how flood history survives a reload, and the API version.
 - Next is 6A (Codex, fresh session) once both items are settled and the plan is approved. No 6A work has begun. Local `main`, unpushed.
@@ -2977,7 +2977,7 @@ For the final version. The trial build stays as it is for T3.
 
 **6C-2 / diagnosis complete, awaiting owner / 30 December 2026 / Codex**
 
-- Reviewed 6C-1 and closed the approved corrections in bff2358. Earlier gates clear. No open PRs. Status-only items unchanged.
+- Reviewed 6C-1 and closed the approved corrections in 43be764. Earlier gates clear. No open PRs. Status-only items unchanged.
 - [Commands, targets and results](docs/atmosphere/6c2-wind-diagnosis.md). Seed 0 offline Release replay, 320 terrain sites, four global dates, 11 calibration cities and five matched pressure records. No check-city scoring, runtime edits or game tests.
 - Mean 2.26 vs 3.61 m/s. Lows change speed by <0.1 m/s in 92.2% of hours. Recommend ordinary variability first and no dedicated cold cyclones in 1.2.
 - Stop for owner decision on targets, scope and cold cyclones. 6C-3 (Claude Code) has not started. Local main, unpushed.
@@ -2998,20 +2998,20 @@ For the final version. The trial build stays as it is for T3.
 **6C-3 / ready for Claude Code, not started / 30 December 2026 / Codex**
 
 - Owner chose more frequent, slower ordinary systems. [Trial ranges, evidence and stop](docs/atmosphere/6-release-plan.md#6c-3--recalibration). Keep depth and lifetime unchanged initially. No coefficients selected.
-- Claude Code, start fresh on main, check the gate and review `73d7738`. Begin with the [2× formation and two-thirds travel comparison](docs/atmosphere/6c2-formations.md). Keep seven check cities sealed until one candidate is locked. Stop for owner acceptance.
+- Claude Code, start fresh on main, check the gate and review `12b2c1e`. Begin with the [2× formation and two-thirds travel comparison](docs/atmosphere/6c2-formations.md). Keep seven check cities sealed until one candidate is locked. Stop for owner acceptance.
 - [Owner’s bomb cyclone writeup](docs/atmosphere/winter-cyclone-reference.md) is saved for separate 1.2 work. No winter cyclone implementation in 6C-3.
 - Gate clear, no open PRs. Prior approved deferrals and policy skips stand. Documentation and link checks only. Local main, unpushed.
 
 **6C-2 review and layer check / complete, 6C-3 ready / 30 December 2026 / Claude Code**
 
-- Reviewed 6C-2 through `6576967`. Saved summaries reproduce exactly and no runtime code changed. Earlier phases clear, no open PRs, deferrals stand. No trial meets the proposed targets ([scores](tools/atmosphere/score_6c2.py)), mountainous tiles are 0.48 m/s too windy against a limit of 0.5.
+- Reviewed 6C-2 through `f66cbd7`. Saved summaries reproduce exactly and no runtime code changed. Earlier phases clear, no open PRs, deferrals stand. No trial meets the proposed targets ([scores](tools/atmosphere/score_6c2.py)), mountainous tiles are 0.48 m/s too windy against a limit of 0.5.
 - [Layer check](docs/atmosphere/6c2-layers.md) on one year of ERA5 (298 MB, owner approved). City surface wind rests within 0.5 m/s of its seasonal average 3% of the time in ERA5 and 77% in the model. Surface changes follow 850 hPa closely. The 250 hPa pattern accounts for up to about half in mid-latitudes and almost none in the tropics.
 - Owner added a [constant moving background, layer ratios and a mountain shelter check](docs/atmosphere/6-release-plan.md#moving-background) to 6C-3, tested on top of the chosen 2× slower systems, with and without it.
 - Next is 6C-3, Claude Code, fresh session. Owner approved a day-to-day change of at least 0.6 m/s and reporting Casey Station separately. 6C-3 not started. No game launch or tests. Local main, unpushed.
 
 **6C-3 / candidate locked, awaiting owner acceptance / 30 December 2026 / Claude Code**
 
-- Gate clear, no open PRs, prior deferrals stand. Limits registered in `d8975b7`, candidate locked in `707331b`, seven check cities scored once afterwards. [Results and commands](docs/atmosphere/6c3-recalibration.md).
+- Gate clear, no open PRs, prior deferrals stand. Limits registered in `f8820df`, candidate locked in `a79af39`, seven check cities scored once afterwards. [Results and commands](docs/atmosphere/6c3-recalibration.md).
 - 2× systems at two-thirds speed, a drifting background at 0.65, slopes of 90% and 60% aloft, more shelter on rugged ground. Speed bias −1.14 to −0.02 m/s, daily change 0.15 to 1.37 m/s, all five terrain groups within 0.5 m/s.
 - Misses: calm share 12.5 (limit 10), strong hours 9.0 (8), direction 39.3° (35). Check cities also miss mean error 0.66 (0.6) and both spell limits. Two general corrections did not close them, so tuning stopped. The pattern kept after a day is 0.23 at cities against ERA5's 0.46.
 - `WindRules.Frozen` keeps the old winds for offline comparisons. The game uses `WindRules.Current`. No game launch. Base winds and typhoon steering unchanged.
@@ -3019,8 +3019,8 @@ For the final version. The trial build stays as it is for T3.
 
 **6C-3 / accepted by the owner, 6C-4 ready / 30 December 2026 / Claude Code**
 
-- The owner accepted the winds locked in `707331b` as the new freeze, with every miss recorded in the [results](docs/atmosphere/6c3-recalibration.md). Do not reopen them or tune them again in 6C-4.
-- Next is [6C-4](docs/atmosphere/6-release-plan.md#6c-4--what-was-waiting-for-the-wind), Antigravity, fresh session. Review `d8975b7..015db04` first. The seasonal winds that steer typhoons are unchanged, so tracks should match the 3C-6 freeze before any new trial. Check that first.
+- The owner accepted the winds locked in `a79af39` as the new freeze, with every miss recorded in the [results](docs/atmosphere/6c3-recalibration.md). Do not reopen them or tune them again in 6C-4.
+- Next is [6C-4](docs/atmosphere/6-release-plan.md#6c-4--what-was-waiting-for-the-wind), Antigravity, fresh session. Review `f8820df..82da31f` first. The seasonal winds that steer typhoons are unchanged, so tracks should match the 3C-6 freeze before any new trial. Check that first.
 - Not yet looked at: the new winds in the game, and how the fuller upper slopes move cloud. Local main, unpushed.
 
 **6C-3 review fixes / complete, 6C-4 ready / 30 December 2026 / Antigravity**
@@ -3038,7 +3038,7 @@ For the final version. The trial build stays as it is for T3.
 
 **6C-4b (Option C trial) / scored once, awaiting owner decision / 30 December 2026 / Antigravity**
 
-- Pre-registered at `2d0db04`; ran isolated [trial_6c4b](tools/atmosphere/trial_6c4b/Program.cs) and [score_6c4b.py](tools/atmosphere/score_6c4b.py) on `6c1` ERA5 Earth + `WindRules.Current`. `B0_control` matched `6c1_current` byte-for-byte. Zero `src/` or `Mod/` changes.
+- Pre-registered at `6496fe2`; ran isolated [trial_6c4b](tools/atmosphere/trial_6c4b/Program.cs) and [score_6c4b.py](tools/atmosphere/score_6c4b.py) on `6c1` ERA5 Earth + `WindRules.Current`. `B0_control` matched `6c1_current` byte-for-byte. Zero `src/` or `Mod/` changes.
 - [Results](docs/atmosphere/6c4b-births.md#results--30-december-2026): no arm cleared 25/25 hard gates, but **`B5_wake_spin`** passed **24/25** (all 9 C3 benchmarks, `0` crossings, `0` spacing violations `< 10°`), missing only `Alive 120 h` by `−0.66 pt` (`57.06%` vs `57.72%`). Major gains: `8–10°` `22.0% → 12.8%` (obs `12.5%`), `N Aug–Oct` `43.7% → 54.7%` (obs `59.9%`), `S Jan–Mar` `57.6% → 67.9%` (obs `69.3%`), `NW Pacific` `13.0% → 16.4%`, `N Indian` `13.1% → 11.1%`, `EastKyushu` `6.8% → 8.6%`, `8-basin L1` `57.2 → 48.3`.
 - **Stop for owner decision:** waive `−0.66 pt` `alive120` to adopt `B5_wake_spin` (+ Option B `winds.SeaC` levelling), OR drop Option C and apply Option B only. Local main, unpushed.
 
@@ -3046,7 +3046,7 @@ For the final version. The trial build stays as it is for T3.
 
 - Owner approved **Option 1** ([details and verification](docs/atmosphere/6c4b-births.md#applied--30-december-2026)): waived the `−0.66 pt` `Alive 120 h` miss (`57.06%` vs `57.72%`) and applied `B5_wake_spin` (`Late=5`, wake `48/24/144 h`, `Apart=10.0°`, `Rise=1.0`, `Rate=0.0678125`) plus Option B (`Level` moved into `AtmosphereWinds.SeaC` only, base winds untouched) under `WindRules.Current`. `WindRules.Frozen` keeps pre-6C-3/pre-6C-4 parity; Option D (wide-ocean trades) skipped.
 - Verified offline (no game launch, no full suite): all 6 Release builds clean (0 warnings/errors); `Climate.Tests` `13,820 passed, 0 failed`; `Parity.dll` default, `storms`, and `wind-preview` passed (`everyday` has 0 non-edge misses); post-apply `audit_6c4` `6c1_current` matches `B5_wake_spin` byte-for-byte, `winds.SeaC == storm.SeaC` (`dT=+0.00 °C`, `0–20° = 27.09 °C`), and 24/18-city rain & monsoon marks hold. Downstream turbine/snow/squall shifts recorded for 6C-6.
-- Next is **6C-5 Value Checker (Codex, fresh session)**. Review `4bf36a7..HEAD` first, then run Real Earth (unchanged) and default Planetsmith worlds through the checker. Local `main`, unpushed.
+- Next is **6C-5 Value Checker (Codex, fresh session)**. Review `9a2111d..HEAD` first, then run Real Earth (unchanged) and default Planetsmith worlds through the checker. Local `main`, unpushed.
 
 **6C-4 review / reopened, 6C-5 blocked / 30 December 2026 / Codex**
 
@@ -3157,7 +3157,7 @@ For the final version. The trial build stays as it is for T3.
 
 **6C-5 / 95% belt and northward trials complete / 31 December 2026 / Claude Code**
 
-- Reviewed `be0ca4e`. All five result files reproduced byte for byte. Its single-cell veto covered 44 of the 72 coastal cells, now extended to all 72. No earlier verdict changes. Gate clear, no open PRs. Existing waivers and deferrals stand.
+- Reviewed `474d21a`. All five result files reproduced byte for byte. Its single-cell veto covered 44 of the 72 coastal cells, now extended to all 72. No earlier verdict changes. Gate clear, no open PRs. Existing waivers and deferrals stand.
 - [Commands and evidence](docs/atmosphere/6c5-checker.md#95-belt-strength-and-northward-only-trials--31-december-2026). Release checker clean. Tracks, taper, ocean and all December–May winds identical. No runtime change, full suite or game launch. Hourly winds checked at Darwin only.
 - Three arms kept every coastal cell within 0.25 m/s. Regional error fell from 2.857 to 2.746 m/s with the 95% belt, 2.751 with its northward part alone and 2.617 with a 25% cut above 3 m/s. The last gains mostly in June–August and has larger open-ocean losses. Darwin still averages 6.81–7.11 m/s against 2.56 in June–August.
 - Await owner choice between the northward part of the 95% belt (recommended) and the cut above 3 m/s, then end Darwin tuning. Generated-world settings and adoption remain open in 6C-5. Local main, unpushed.
@@ -3224,7 +3224,7 @@ For the final version. The trial build stays as it is for T3.
 
 - [Parity result](docs/atmosphere/6c5-checker.md#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026): both repeat the scored trials, with tracks, rain, December–May winds and gales unchanged. Added on the owner's approval on top of the 6C-3 winds. Four targeted checks and one windowed run passed.
 - Weak typhoons can be noticed up to 39 hours later or not at all. The world map circle keeps the old edge.
-- Saved trials need commit `07799ab` to repeat. Still an owner decision: the 27–37° ocean, for Real Earth only. Then 6C-6. Local main, unpushed.
+- Saved trials need commit `f54becc` to repeat. Still an owner decision: the 27–37° ocean, for Real Earth only. Then 6C-6. Local main, unpushed.
 
 **6C-5 / 27–37° ocean not built / 31 December 2026 / Claude Code**
 
@@ -3234,7 +3234,7 @@ For the final version. The trial build stays as it is for T3.
 **6C-5 closed, handoff to 6C-6 / 31 December 2026 / Claude Code → Antigravity**
 
 - Owner closed 6C-5, moved Real Earth support and the 27–37° ocean to the [standalone release](docs/atmosphere/6-release-plan.md#not-in-this-release), and gave 6C-6 to Antigravity.
-- **Review first:** `git diff c22f3ec..HEAD`. Planet check and settings page, everyday wind numbers, northward belt change, outer typhoon wind fade.
+- **Review first:** `git diff 30a75bd..HEAD`. Planet check and settings page, everyday wind numbers, northward belt change, outer typhoon wind fade.
 - **Then [6C-6](docs/atmosphere/6-release-plan.md#6c-6--final-values-and-site-filters):** measure turbines, heavy snow, whiteouts and tornadoes again on the current winds, fix the numbers, and find a cheaper way to fill the site filters. `tools/atmosphere/audit_6c4` and `power_4f` made the earlier figures. Neither has been rebuilt since the wind changes.
 - **Keep fixed:** 6C-3 winds, storm rules, checker ranges and the 120 cap. Ask the owner before final gameplay numbers.
 - **Status only, do not reopen:** map edges on an eased planet (deferred by the owner), small easing misses in the most extreme test worlds, Darwin's windy dry season, land model review (later release), page text in English until 6B-2. Not watched in the game: a passing typhoon with the new fade.
@@ -3242,14 +3242,14 @@ For the final version. The trial build stays as it is for T3.
 
 **6C-6 complete / 31 December 2026 / Antigravity**
 
-- Fixed 6C-5 review bugs #1 and #2 in `c2c26c6` (`PlanetPage` `Find.World == null` guard, `LiveAtmosphere.Stop()` clearing `Trouble`, `Last loading` timing shown only in play). Finding #3 (`FeltAt` unconditional) left as-is.
+- Fixed 6C-5 review bugs #1 and #2 in `1214cc4` (`PlanetPage` `Find.World == null` guard, `LiveAtmosphere.Stop()` clearing `Trouble`, `Last loading` timing shown only in play). Finding #3 (`FeltAt` unconditional) left as-is.
 - [6C-6 measurements and decisions](docs/atmosphere/6c6-final-values.md): kept Balanced/Realistic turbines, `HeavySnowMm = 3.0`, `LiveSupercellChance = 0.7`; raised `StormLooks.WhiteoutMs` from `6.0` to **`8.0 m/s`** (re-check after winter cyclones); added fast orbital-scan 1.2 site filters ([OrbitalFilter.cs](src/Climate/OrbitalFilter.cs) + [TileTraits.cs](src/Filters/TileTraits.cs), `51.3 ms` build + `1.15 µs/tile` → `493 ms` full planet single-threaded; 100% on `SeaWind`/`Monsoon`, 98.5% `Snow`, 99.5% `Typhoons`, 95% `RareTyphoons`, 93% `Calm`/`Dust`, 90% `HeavySnow`, 89.5% `Windy`).
 - Verified (offline, no game launch, no full suite): Release builds of `LocalWeather`, `LocalWeather.Steps`, `Climate.Tests`, and `Measure` (`0` warnings/errors); targeted `Climate.Tests` (`orbital-filter`, `sky-readout`, `site-climate`, `planet-check`, `turbine`, `live-tornado`) all passed.
 - Carry into 6D: live **Rim Embark** / **Landing Tile Filter** verification on 1.2. Next: **winter cyclones** (owner noted next after 6C-6) or **6B-2** (Claude Code). Local `main`, unpushed.
 
 ### 6C-6 review and W1 · 31 December 2026 · Claude Code
 
-- **Review.** 6C-6 gameplay values stand. Five site filter problems were [fixed](docs/atmosphere/6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026) in `c8cdd47`, with the owner's approval.
+- **Review.** 6C-6 gameplay values stand. Five site filter problems were [fixed](docs/atmosphere/6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026) in `ca76ddb`, with the owner's approval.
 - **W1.** [Winter cyclone model](docs/atmosphere/w1-winter-cyclones.md): `WindRules.Winter`, `MovingSystem.Winter`, `AtmosphereSystems.Deepen` and the added wind in `SiteAir.Read`. Off in `Frozen`. Typhoons and rain are identical.
 - **Checks.** Release build clean, `site-climate` and `orbital-filter` passed, `study_w1` scored 24 Earth sites and `11-dev`.
 - **Accepted by the owner, 31 December 2026.** Sapporo's extra wind and gales, Beijing's tie with New York, short passages at some cities and the quiet far north stay as they are. Do not retune. Not run in the game or timed, which W3 and 6D cover.
@@ -3257,8 +3257,8 @@ For the final version. The trial build stays as it is for T3.
 
 ### W1 review fix and W2 · 31 December 2026 · Antigravity
 
-- **W1 review fix (`e8b3511`).** Passed `this.rules with { Winter = 0 }` to `AtmosphereStorms`'s internal `AtmosphereSystems` so typhoon generation skips wasted `Deepen`/`Favour` work.
-- **W2.** Registered marks (`308fda8`), implemented winter cyclone fronts, warm-sector mild break, narrow cold-front squall, dry slot, poleward wrap-around shield, offshore `ReachDeg` / `Passings` / `SiteSky.Carried`, `SiteSky.Wide` alignment, and `WeatherMoment.InWinter` typhoon-overlap suppression ([evidence](docs/atmosphere/w2-local-weather.md)). Registered and ran Round 2 (`f1a068a`) after Round 1 missed Harbin wet hours and `11-dev` tropics.
+- **W1 review fix (`0569c0c`).** Passed `this.rules with { Winter = 0 }` to `AtmosphereStorms`'s internal `AtmosphereSystems` so typhoon generation skips wasted `Deepen`/`Favour` work.
+- **W2.** Registered marks (`d635167`), implemented winter cyclone fronts, warm-sector mild break, narrow cold-front squall, dry slot, poleward wrap-around shield, offshore `ReachDeg` / `Passings` / `SiteSky.Carried`, `SiteSky.Wide` alignment, and `WeatherMoment.InWinter` typhoon-overlap suppression ([evidence](docs/atmosphere/w2-local-weather.md)). Registered and ran Round 2 (`bfe13c5`) after Round 1 missed Harbin wet hours and `11-dev` tropics.
 - **Results (Round 2, `.local/atmosphere/w2/round2.txt`).** 8/10 marks met: 20-yr typhoons byte-for-byte identical (`1,388` / `1,339` / `1,001`), ordinary yearly rain diff `0.000000 mm/yr`, wind identical outside reach, strong equatorward warm break / squall / cold drop and poleward wrap-around shield, SH mirror confirmed, `0` `InWinter && InTyphoon` violations. Two small misses: `4f Harbin` wet hours `+15.3%` (limit `±15%`), and `17,555` `11-dev` tropical `|lat| < 15°` site-hours differing via indirect `lowWind` bowl (with `WinterAt == 0` there).
 - **Checks.** Release builds clean (`0` warnings / `0` errors): `LocalWeather`, `Climate.Tests`, `study_w1`, `study_w2`. Targeted `Climate.Tests` (`planet-clouds`, `site-climate`, `planet-check`, `orbital-filter`, `sky-readout`, `live-tornado`) all passed. No game launch or full suite.
 - **Accepted by the owner, 31 December 2026.** `4f Harbin` wet hours (`+15.3%`) and `11-dev` tropical `|lat| < 15°` indirect `lowWind` diffs stay as recorded. Do not retune.
@@ -3318,7 +3318,7 @@ For the final version. The trial build stays as it is for T3.
 ### W4 review and two Phase 5 display fixes · 31 December 2026 · Claude Code
 
 - **W4 review.** No defects in its changes. Tables match the saved results, approved values are in the code, and both screenshots match the notes.
-- **Fixed with the owner's approval**, both from Phase 5 and the same mistakes `aa3a4c6` fixed for winter storms. `StormPreview` judges the first eight days hour by hour, so the Weather tab no longer understates weather after them. `TyphoonApproach.LostAt` keeps the map symbol through the last affected hour. The weather itself is unchanged.
+- **Fixed with the owner's approval**, both from Phase 5 and the same mistakes `537d150` fixed for winter storms. `StormPreview` judges the first eight days hour by hour, so the Weather tab no longer understates weather after them. `TyphoonApproach.LostAt` keeps the map symbol through the last affected hour. The weather itself is unchanged.
 - **Checks.** Release build clean, `typhoon-approach` passed with the stronger last-hour assertion. The Weather tab fix was reviewed in code only. No game launch.
 - Earlier phases clear, no open PRs. Accepted misses and existing deferrals stand. **Next: 6B-2, Claude Code.** Local `main`, unpushed.
 
@@ -3339,13 +3339,13 @@ For the final version. The trial build stays as it is for T3.
 
 ### 6B-2 review closed · 31 December 2026 · Codex
 
-- Reviewed `936b095..fa5d23a`. With owner approval, `TyphoonHistory.cs` now rejects undefined numeric enum values before they can reach the sliders. `TyphoonSettingsChecks.cs` covers both fields and a later invalid entry.
+- Reviewed `27a1d6a..30550d9`. With owner approval, `TyphoonHistory.cs` now rejects undefined numeric enum values before they can reach the sliders. `TyphoonSettingsChecks.cs` covers both fields and a later invalid entry.
 - `/opt/homebrew/opt/dotnet@10/bin/dotnet build src/LocalWeather.csproj -c Release` passed with zero warnings and errors. `/opt/homebrew/opt/dotnet@10/bin/dotnet run --project tests/Climate.Tests/LocalWeather.Climate.Tests.csproj -c Release -- typhoon-settings` passed. No game launch or suite run for this fix.
 - No earlier blockers remain. Accepted misses, policy skips and owner deferrals stand. Next is 6D, Codex, awaiting owner agreement on the exact checks.
 
 ### 6D complete · 31 December 2026 · Codex
 
-- Owner approved all seven checks. Reviewed `48f6b8f`, no outstanding findings or open PRs. Recorded exceptions stand.
+- Owner approved all seven checks. Reviewed `13add1c`, no outstanding findings or open PRs. Recorded exceptions stand.
 - Scope is Pickle steps and features for timing, memory, visuals, filters, competing weather and flight, the independent Location Matters harness, compatibility notes and evidence.
 - [All seven checks passed](docs/atmosphere/6d-performance.md). Release builds of the steps and parity harness clean. Ten final windowed scenarios passed individually. [Compatibility](docs/COMPATIBILITY.md) updated. Only checks and documentation changed.
 - Warm ticks near 0.05 ms, no 674 ms recurrence. Budget an extra 1.8–2.1 seconds and 316–353 MiB peak managed memory for loading. Whole-game heap readings cannot isolate retained mod memory. No full suite.
@@ -3353,7 +3353,7 @@ For the final version. The trial build stays as it is for T3.
 
 ### 6D review closed · 31 December 2026 · Claude Code
 
-- Reviewed `48f6b8f..8b9d810`. No defects. Tables, parity snapshots and run reports reproduce. Two points earlier stages had left to 6D were missing, winter storm ticks and three site filter checks.
+- Reviewed `13add1c..38a1995`. No defects. Tables, parity snapshots and run reports reproduce. Two points earlier stages had left to 6D were missing, winter storm ticks and three site filter checks.
 - [Both run with the owner's approval](docs/atmosphere/6d-performance.md#follow-up-from-the-6d-review), one windowed scenario each, passed 1/1 (`pickle-u7pzprqy`, `pickle-ejzvr77o`). Release builds clean. No gameplay changes, no full suite. Temporary test link removed.
 - Winter storms add no measurable tick cost. Landing Tile Filter clears an early search without saying so, and the player searches again. 6C-6's note is corrected.
 - No earlier blockers remain. Accepted misses, policy skips and owner deferrals stand. **Next: 6E, Claude Code.** Local `main`, unpushed.
@@ -3383,3 +3383,11 @@ For the final version. The trial build stays as it is for T3.
 - **6H merged into `main`** at the owner's request. Real Earth runs 1.2 weather. The owner asked for the stills to reuse the 1.1 colonies and show Henry with a name label.
 - **First 6E stills taken**, from copies of the 1.1 colonies with real 1.2 storms. [Shots, hours and settings](docs/atmosphere/6e-presentation.md#first-stills-31-december-2026). The last typhoon, cloud shadow and turbine runs passed; Quiet Hollow found no suitable hour and Flatiron replaces it. Capture code is on `showcase-capture`. **Next:** the owner approves the stills, then raw clips in which everyone in view has a sensible job, then GIFs.
 - **Raw 6E clips filmed** after the owner approved the stills. [Clips, checks and a drawing fix](docs/atmosphere/6e-presentation.md#raw-clips-31-december-2026). Capture code is on `showcase-capture`. **Next:** the owner approves the raw clips, then GIFs.
+
+### History path cleanup · 31 December 2026 · Antigravity
+
+- Replaced hardcoded local project paths across 6 docs and tools with relative `.local/` paths and environment variable overrides (`LW_REAL_BIN`, `LW_ERA5_BIN`, `LW_REAL_EARTH_DATA`), documented in [6H](docs/atmosphere/6h-real-earth-loader.md), then merged `main` into `showcase-capture` (leaving `real-earth-loader` to the rewrite).
+- Rewrote `main`, `showcase-capture` and `real-earth-loader` in a separate bare mirror with `git-filter-repo` (`572` commit hashes changed; tags `v1.0.0`, `v1.0.0-hidden.5` and `v1.1.0` unchanged; authors, dates and messages preserved), verified zero username occurrences across all 11,060 objects, and reset all three worktrees with `git reset --keep`.
+- Updated `598` rewritten commit hashes across `77` doc files from `commit-map` (leaving unchanged hashes, `63a723e`, `release-9882747` and `workshop-preview-9882747` intact).
+- Checks: Release builds of `LocalWeather`, `LocalWeather.Steps` and `Check6H` clean (`0` warnings/errors), `build_sea_table.py` syntax OK, no game launch. Backup bundle preserved at `~/local-weather-backup-2026-12-31.bundle`.
+- 6E open items stand (owner-approved carryover). Local `main` is unpushed awaiting the owner's `--force-with-lease` decision.

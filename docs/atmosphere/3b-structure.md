@@ -4,7 +4,7 @@
 
 ## Registration · 28 December 2026
 
-Base commit `0c7f855`. Offline round **3B-1** as approved by the owner on 28 December 2026: verify independent intensity and outer circulation size, environmental ablations, physically consistent radial pressure/wind/rain structure, a pure exposure sampler, and coupled steering replay **before** adding the storm trail in **3B-2**.
+Base commit `1591bf5`. Offline round **3B-1** as approved by the owner on 28 December 2026: verify independent intensity and outer circulation size, environmental ablations, physically consistent radial pressure/wind/rain structure, a pure exposure sampler, and coupled steering replay **before** adding the storm trail in **3B-2**.
 
 No changes to `src/`, `Mod/`, `tests/`, `tools/atmosphere/reference_3a/`, frozen Phase 1/2/3A modules, or `parity-beta*`. No RimWorld launch or remote push.
 

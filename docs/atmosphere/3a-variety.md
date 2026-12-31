@@ -2,7 +2,7 @@
 
 ## Registration · 27 December 2026
 
-One owner-approved offline round on 66f18a4. Inherit [band inputs and rules](3a-band.md#protocol) at physical speed only. Keep the 425 births and 16 prior tails, six-hour steps, drift, inertia, weights and lifetime marker. No refit.
+One owner-approved offline round on 9e2a4a0. Inherit [band inputs and rules](3a-band.md#protocol) at physical speed only. Keep the 425 births and 16 prior tails, six-hour steps, drift, inertia, weights and lifetime marker. No refit.
 
 - Compare retained band, moving, wobble and both. Add [2A core winds](../../tools/atmosphere/forcing_3a2.py) with the same component weights as background. Add only the high field's offset channels times its original seeded 11-day sine. No static high. At any fixed seasonal date the sine sums to zero over 11 game years because 60 and 11 are coprime. It repeats in year 11. Use the revision's Earth season snapshots and synthetic weather ticks, seed zero. Repeat all six IBTrACS samples, basin and parity splits including NW typhoons. Flag increases versus band. These dates measure sensitivity only.
 - Require **≥2.5° median great-circle separation at 120 h in each** of the review's two closest same-source bins (circular date gap ≤2 and >2 through 5 days) and the pooled fixed-date sample. One atmospheric grid cell is a meaningful displacement, about 60% of the two 1.1 medians. Report counts and medians on common day-five survivors across all arms, including 1.1 for natural pairs. Also report each arm on its own survivors with 1.1 to reproduce the review. Show wider gaps for context.

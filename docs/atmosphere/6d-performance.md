@@ -1,6 +1,6 @@
 # 6D · Performance and compatibility
 
-31 December 2026 · Codex · Runtime at `48f6b8f`. The owner approved the seven checks below. No change to gameplay.
+31 December 2026 · Codex · Runtime at `13add1c`. The owner approved the seven checks below. No change to gameplay.
 
 ## Setup
 

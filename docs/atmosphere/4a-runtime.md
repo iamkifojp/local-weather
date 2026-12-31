@@ -271,7 +271,7 @@ No correction had been run when these marks were written.
 
 ## 4A-4 results · 28 December 2026
 
-**Every mark passed except one about shower timing. The owner accepted it on 28 December 2026.** Scored once at `95a1f52`. Nothing was retuned. The corrections are on by default in the new code, and nothing is connected to the game yet.
+**Every mark passed except one about shower timing. The owner accepted it on 28 December 2026.** Scored once at `9bc360d`. Nothing was retuned. The corrections are on by default in the new code, and nothing is connected to the game yet.
 
 | All three corrections, 52 places, three years | Before | After | Mark |
 |---|---|---|---|
@@ -429,7 +429,7 @@ Four scoped runtime robustness fixes from the pre-4B review of 4A:
 
 ### Closing run results · 28 December 2026
 
-**Every new check passed, and the only misses are the known ones listed above.** Run at `b0fb64f`, one launch. The first scenario ends as failed for those known numbers alone. The second passed.
+**Every new check passed, and the only misses are the known ones listed above.** Run at `eddc9fc`, one launch. The first scenario ends as failed for those known numbers alone. The second passed.
 
 | Check | Result |
 |---|---|

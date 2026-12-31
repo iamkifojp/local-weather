@@ -1,6 +1,6 @@
 # 3A-2 · Independent components in the typhoon band
 
-Registered on 8d56d7e, 27 December 2026. The owner authorized one experiment with the 11-dev variety miss still open. Prior fixed and latitude results, including the NW Pacific westward deficit, informed the choice. This is exploratory. No refitting.
+Registered on d85f410, 27 December 2026. The owner authorized one experiment with the 11-dev variety miss still open. Prior fixed and latitude results, including the NW Pacific westward deficit, informed the choice. This is exploratory. No refitting.
 
 ## Protocol
 

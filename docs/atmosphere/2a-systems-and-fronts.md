@@ -4,11 +4,11 @@
 
 ## Phase Gate and Prior-Diff Review
 
-- **Git state at entry:** `main` at `cf9c18b` (`ahead 88` of `origin/main` `30dc28f`), working tree clean.
+- **Git state at entry:** `main` at `da4127d` (`ahead 88` of `origin/main` `7b31843`), working tree clean.
 - **Runtime diff since `v1.1.0`:** `git diff --stat v1.1.0..HEAD -- src/ Mod/` shows only `Mod/About/Preview.png` (25 December 2026 preview update). Zero C#, save, or gameplay edits during Phase 1.
-- **Prior diff review (`beed305..HEAD -- IMPLEMENTATION_PLAN.md`):** Commits `2b86378` (Phase 2 plan) and `cf9c18b` (owner approval of 2A–2D with moderate pacing, handed to Antigravity) match `#atmosphere-roadmap`: Planetsmith required, offline only, `SC+M2+I` + `FZ` frozen, moderate pacing (12–24 h passage, 3–5 d median interval at 35–60° abs lat), all 8 assumptions-review decisions recorded.
+- **Prior diff review (`9289533..HEAD -- IMPLEMENTATION_PLAN.md`):** Commits `28f48a8` (Phase 2 plan) and `da4127d` (owner approval of 2A–2D with moderate pacing, handed to Antigravity) match `#atmosphere-roadmap`: Planetsmith required, offline only, `SC+M2+I` + `FZ` frozen, moderate pacing (12–24 h passage, 3–5 d median interval at 35–60° abs lat), all 8 assumptions-review decisions recorded.
 - **Open/blocking items:** **None.**
-- **Status-only items (not reopened):** 1.0/1.1 carryovers (Windows verification, suppressed-storm forecasts, accepted two-colony test limit, unrelated `ForestRainCounts` skip); Phase 1 owner-accepted limits (`SC+M2+I` seven misses in `#freeze-1t6d`, 1E `parity-beta` day-50 850 hPa ocean miss `12.30°` vs `10°`, 1T-5 Greenland regional mask & midlatitude frozen summits, 1P surface westerly exceptions, 1U-2 tropical storm steering carried to 3A). `main` is unpushed (0 open PRs/issues at `cf9c18b`).
+- **Status-only items (not reopened):** 1.0/1.1 carryovers (Windows verification, suppressed-storm forecasts, accepted two-colony test limit, unrelated `ForestRainCounts` skip); Phase 1 owner-accepted limits (`SC+M2+I` seven misses in `#freeze-1t6d`, 1E `parity-beta` day-50 850 hPa ocean miss `12.30°` vs `10°`, 1T-5 Greenland regional mask & midlatitude frozen summits, 1P surface westerly exceptions, 1U-2 tropical storm steering carried to 3A). `main` is unpushed (0 open PRs/issues at `da4127d`).
 
 ---
 
@@ -133,7 +133,7 @@ python3 -B -m tools.atmosphere.run_2a
 
 ## Results · Single Pre-Registered Scoring Pass (27 December 2026 · Antigravity)
 
-Pre-registration committed at `af471c7`. Ran `python3 -B -m tools.atmosphere.run_2a` **once** (no physics/constant changes; a 1-line rectangle edge-clip guard in `render_2a.py` was fixed so the script could finish saving `results.json` and the paired-track PNGs).
+Pre-registration committed at `4ed292c`. Ran `python3 -B -m tools.atmosphere.run_2a` **once** (no physics/constant changes; a 1-line rectangle edge-clip guard in `render_2a.py` was fixed so the script could finish saving `results.json` and the paired-track PNGs).
 
 ### Transport Comparison (3 Years `[0, 4320)` h, Fixed Births per World)
 
@@ -212,7 +212,7 @@ python3 -B -m tools.atmosphere.run_2a --round pass2
 
 ### Pass 2 Results · Single Scoring Run (`python3 -B -m tools.atmosphere.run_2a --round pass2`)
 
-Committed pre-registration at `ce776d9`. Outputs saved in `.local/atmosphere/2a/pass2/` (Pass 1 under `.local/atmosphere/2a/` preserved intact).
+Committed pre-registration at `8ab5569`. Outputs saved in `.local/atmosphere/2a/pass2/` (Pass 1 under `.local/atmosphere/2a/` preserved intact).
 
 | World | Arm | Births (3 yr) | Mid rate (/yr) | Mid dur med (h) `[12,24]` | Mid int med (h) `[72,120]` | Trop/Mid ratio `≤0.25` | Stall % | Cap % | Skipped bounds | Shared frontal pairs | Pair lag (h) | Interp err C/I (h) | Verdict |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|

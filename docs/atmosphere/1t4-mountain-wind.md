@@ -67,7 +67,7 @@ Run all 14 inherited checks on `off`, `slow_only`, each pooled-selected high-gro
 
 ## Results · 26 December 2026
 
-**Pre-registration and execution.** Registered at `23af95d`. Two bug fixes were committed before any completed score: `4f8d1ab` fixed pure-ocean clamping drift from Fourier smoothing in `mountain_1t4.py`, and `7adffcd` passed the `jets` table to the conditional check evaluator in `run_1t4.py`. `python3 -B -m tools.atmosphere.run_1t4` then ran once cleanly (`manifest.json` commit `7adffcd`, `11` output files), followed by `python3 -B -m tools.atmosphere.view_1t4` (`sections.svg` and `sections_data.csv`, `165` rows). `O3` control parity (`verify_control`), identity parity (`1e-12`), and **exact `0.0` pure-ocean delta** for every land-only high-ground option all passed.
+**Pre-registration and execution.** Registered at `48031d7`. Two bug fixes were committed before any completed score: `caabe7d` fixed pure-ocean clamping drift from Fourier smoothing in `mountain_1t4.py`, and `c03ee02` passed the `jets` table to the conditional check evaluator in `run_1t4.py`. `python3 -B -m tools.atmosphere.run_1t4` then ran once cleanly (`manifest.json` commit `c03ee02`, `11` output files), followed by `python3 -B -m tools.atmosphere.view_1t4` (`sections.svg` and `sections_data.csv`, `165` rows). `O3` control parity (`verify_control`), identity parity (`1e-12`), and **exact `0.0` pure-ocean delta** for every land-only high-ground option all passed.
 
 **Verdict.** No family passed the registered selection rule (`high_ground_choice = null`). The owner accepted the misses and retained the pooled diagnostic `p3d_1000_2500_e5` (e5) as the tentative broad wind candidate. It passed all 14 inherited checks at the exact caps. Both geographical halves had already informed development. See the [independent review](#codex-review) for the limits on interpretation.
 
@@ -192,7 +192,7 @@ I support retaining e5 for confirmation. Interpolating pressure gradients accoun
 
 **Speed remains unresolved.** Pooled broad mountain-edge vector RMSE in m/s is 1.754 for O3, 1.723 for e5, 1.524 for slowing and 1.379 for calm. Seasonal vectors cannot establish daily wind strength. Keep gameplay speed calibration open. Require 1E confirmation and Gate A before detailed Phase 2 planning.
 
-The review checked the registered protocol, scored source at `7adffcd`, saved tables and all 11 output hashes. The reporting supplement preserves the original files. It corrects the reverse comparison, separates positional direction from whole-sample similarity, and replaces differences between unmatched medians with common-sample comparisons.
+The review checked the registered protocol, scored source at `c03ee02`, saved tables and all 11 output hashes. The reporting supplement preserves the original files. It corrects the reverse comparison, separates positional direction from whole-sample similarity, and replaces differences between unmatched medians with common-sample comparisons.
 
 <a id="claude-review"></a>
 ### Independent review by Claude Code · 26 December 2026
@@ -227,7 +227,7 @@ The checks below were made after scoring, so they explain the result and select 
 
 ### Owner decision · 26 December 2026
 
-The owner approved a **tentative freeze** on **`P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5`** as the Phase 1 broad-circulation candidate, pinned at commit `cdadf87` (scored code commit `7adffcd`):
+The owner approved a **tentative freeze** on **`P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5`** as the Phase 1 broad-circulation candidate, pinned at commit `4d0fffc` (scored code commit `c03ee02`):
 
 - **High-ground layer:** `tools/atmosphere/mountain_1t4.py`, `HighGroundOption(name="p3d_1000_2500_e5", z0_m=1000.0, z_low_m=2500.0, use_upper=True, elev_drag_removed=0.5, slowing=0.0)` over frozen `O3_soft` (`ocean_1o.LADDER[3]`) / `U2_broad` (`regional_1r5b.LADDER[1]`) / `P3_belts` (`planetary_1p.LADDER[3]`).
 - **Dropped / deferred:** `1T` deflection/shelter remain **off**. `1T-4` upstream blocking is **dropped**. Tile-scale local wind modifiers (`1T-3` Stage 1) are **deferred** to Phase 4B (not part of the frozen candidate).

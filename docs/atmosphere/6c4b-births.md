@@ -154,7 +154,7 @@ The owner approved **Option 1**: waive the `−0.66 pt` `Alive 120 h` miss (`57.
 - `AtmosphereStorms.cs`: uses `rules.StormRate`, `rules.StormOldestH`, `rules.StormSeaDecayH`, `rules.StormAirDecayH`, `rules.StormApartDeg`, `rules.StormLate`, and `rules.StormRise` (`rules ?? WindRules.Current`).
 - `AtmosphereWorld.cs`: passes `(rules ?? WindRules.Current).LevelSea` to `AtmosphereWinds`.
 - Offline tools updated: `tools/atmosphere/parity_4a/Program.cs` passes `WindRules.Frozen.LevelSea` to keep 4A Python parity exact (leaving `Plain` and `cold` on default `true`); `tools/atmosphere/audit_6c4/Program.cs` and `tools/atmosphere/report_6c4.py` accept an optional output directory and use the active `Apart` spacing (`10.0°` for `Current`, `13.5°` for `Frozen`).
-- Note: `tools/atmosphere/trial_6c4b/` is historical evidence from `0d69489` (before Option B moved `Level` into `AtmosphereWinds`) and was left untouched.
+- Note: `tools/atmosphere/trial_6c4b/` is historical evidence from `d706bcd` (before Option B moved `Level` into `AtmosphereWinds`) and was left untouched.
 
 ### Post-apply offline verification (no game launch, no full suite)
 

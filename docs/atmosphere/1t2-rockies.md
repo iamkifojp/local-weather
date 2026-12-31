@@ -2,7 +2,7 @@
 
 ## Diagnostic protocol · 26 December 2026
 
-The owner deferred the terrain decision for this investigation. Review of 1T through cbb9ecc, the plan, earlier evidence, Git and GitHub found no unapproved blocker. All 47 sources and 46 outputs matched 1T. No open PRs or listed remote-tip push runs. Earlier approved release carryovers, policy skips, no-freeze outcomes, revised ocean measure and wind caps stand. No model or gameplay changes. Keep 1E sealed.
+The owner deferred the terrain decision for this investigation. Review of 1T through 2891347, the plan, earlier evidence, Git and GitHub found no unapproved blocker. All 47 sources and 46 outputs matched 1T. No open PRs or listed remote-tip push runs. Earlier approved release carryovers, policy skips, no-freeze outcomes, revised ocean measure and wind caps stand. No model or gameplay changes. Keep 1E sealed.
 
 Run `python3 -B -m tools.atmosphere.run_1t2` against the [1T evidence](1t-terrain.md). Write only to a new `.local/atmosphere/1t2/`. This is explanatory work after seeing the 1T regional results. No candidate or selection rule.
 
@@ -65,7 +65,7 @@ In the original box, 250 hPa error is 10.13° on the same 57 samples with 53.03�
 
 Keep the existing elevation effects and O3 comparison. Before choosing extra ridge deflection, investigate the continental pressure field and the summer trough's reach separately, preserving the accepted monsoon and planetary checks. Evaluate mountain-edge exposure against finer terrain and wind data before claiming valley accuracy. No parameter change, terrain selection or freeze was made.
 
-Registered at `bf00fbe`. The primary command reproduced all 236 original 1T off rows including the 57 moving Rockies samples. The subsequent stage trace is exploratory. Both runner hashes and the four CSV hashes were checked. Evidence under `.local/atmosphere/1t2/` includes `cells.csv`, `summary.csv`, `paired.csv`, `trace/stages.csv` and manifests. Signed errors use model minus reference wrapped to [−180°,180°). Blank directions are excluded. Run `python3 -B -m tools.atmosphere.view_1t2` after the trace to generate `rockies.html`. Its 24 season/stage combinations and cell selection were exercised using a Node DOM stub. Browser layout was not inspected.
+Registered at `00fd7f2`. The primary command reproduced all 236 original 1T off rows including the 57 moving Rockies samples. The subsequent stage trace is exploratory. Both runner hashes and the four CSV hashes were checked. Evidence under `.local/atmosphere/1t2/` includes `cells.csv`, `summary.csv`, `paired.csv`, `trace/stages.csv` and manifests. Signed errors use model minus reference wrapped to [−180°,180°). Blank directions are excluded. Run `python3 -B -m tools.atmosphere.view_1t2` after the trace to generate `rockies.html`. Its 24 season/stage combinations and cell selection were exercised using a Node DOM stub. Browser layout was not inspected.
 
 ## Independent review · 26 December 2026 · Claude Code
 
@@ -76,4 +76,4 @@ The stage trace is reproduced from the saved rows, including medians, means and 
 
 **Drag is a lead only.** Solving the saved O3 gradients again without the elevation and roughness drag lowers the pooled Rockies median from 53.0° to 45.1° but raises summer from 82.1° to 91.4°. This post hoc sensitivity is not an attribution. 1T-3 should test it.
 
-The trace manifest names `bf00fbe`, while `trace_1t2.py` was first committed in `c0919dd`. The runner hash matches. `rockies.html` layout remains uninspected.
+The trace manifest names `00fd7f2`, while `trace_1t2.py` was first committed in `14a1b1f`. The runner hash matches. `rockies.html` layout remains uninspected.

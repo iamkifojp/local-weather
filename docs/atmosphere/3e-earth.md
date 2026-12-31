@@ -54,7 +54,7 @@ python3 -B -m tools.atmosphere.run_3e
 
 ## Step 1 results · 28 December 2026
 
-**All 15 marks pass on the held-back years.** Registered at `1f93a59`. One unit test failed at that commit because it applied the 60 m/s land cutoff to a 75 m/s storm. The test was corrected before scoring and no rule changed. [Marks](3e/strength-marks.csv), [maps](3e/earth.png).
+**All 15 marks pass on the held-back years.** Registered at `52e2ca2`. One unit test failed at that commit because it applied the 60 m/s land cutoff to a 75 m/s storm. The test was corrected before scoring and no rule changed. [Marks](3e/strength-marks.csv), [maps](3e/earth.png).
 
 | Odd years, observed tracks, real conditions | Observed | 3C-2 rules | New rules |
 |---|---:|---:|---:|
@@ -126,7 +126,7 @@ python3 -B -m tools.atmosphere.run_3e second
 
 ## Steps 1b and 3 results · 28 December 2026
 
-**All 11 marks pass on the held-back years, but equator crossings got worse.** Registered at `fb9c722`. The upper wind numbers were corrected at `326ce96` before scoring, because the first set had been fitted on a version with only the tropical sea replaced. [Marks](3e/north-marks.csv), [maps](3e/earth-second.png), [free storms](3e/free-second.csv).
+**All 11 marks pass on the held-back years, but equator crossings got worse.** Registered at `383ca3d`. The upper wind numbers were corrected at `65fd3a4` before scoring, because the first set had been fitted on a version with only the tropical sea replaced. [Marks](3e/north-marks.csv), [maps](3e/earth-second.png), [free storms](3e/free-second.csv).
 
 ### How much real temperatures change the wind model
 
@@ -213,7 +213,7 @@ python3 -B -m tools.atmosphere.run_3e third
 
 ## Step 2 results · 28 December 2026
 
-**13 of 15 marks pass. Two miss, so step 2 stops for the owner.** Registered at `032d41c`, scored once, nothing retuned. A reporting bug crashed the marks table after the storms were saved. It was fixed and the saved storms rescored. [Marks](3e/life-marks.csv), [maps](3e/earth-third.png), [rows](3e/free-third.csv).
+**13 of 15 marks pass. Two miss, so step 2 stops for the owner.** Registered at `4765a24`, scored once, nothing retuned. A reporting bug crashed the marks table after the storms were saved. It was fixed and the saved storms rescored. [Marks](3e/life-marks.csv), [maps](3e/earth-third.png), [rows](3e/free-third.csv).
 
 - **Miss: equator crossings.** 17 of 2,921 against a limit of 10, down from 85 before this step (83 among the 2,779 storms with a usable observed end).
 - **Miss: alive at 120 h with ERA5 conditions.** 7.3 points too many against a limit of 5. With our corrected Earth it is 3.3 too few, which passes.
@@ -263,7 +263,7 @@ python3 -B -m tools.atmosphere.run_3e fourth
 
 ## Step 2b results · 28 December 2026
 
-**24 of 25 marks pass, and no storm crosses the equator.** Registered at `17c7745`, scored once, nothing retuned. [Marks](3e/edge-marks.csv), [maps](3e/earth-fourth.png), [rows](3e/free-fourth.csv).
+**24 of 25 marks pass, and no storm crosses the equator.** Registered at `a9939d3`, scored once, nothing retuned. [Marks](3e/edge-marks.csv), [maps](3e/earth-fourth.png), [rows](3e/free-fourth.csv).
 
 - **Miss: alive at 120 h with ERA5 conditions,** 7.1 points too many against a limit of 5. Step 2 missed the same mark by a similar amount. With our corrected Earth it is 4.2 too few, which passes.
 
@@ -332,7 +332,7 @@ python3 -B -m tools.atmosphere.births_3e
 
 ## Step 4 results · 28 December 2026
 
-**All 14 marks pass, after one scoring error was fixed.** Registered at `760ed4b`, scored once on years 6–25, no rule changed. The identical-repeat mark first read as a miss, because sea temperature over land is blank and a blank never equals itself. A full rerun compared 2,821 storms and 83,955 rows and found no other difference. The comparison was corrected and the table regenerated with the same storm results. [Marks](3e/births-marks.csv), [maps](3e/births.png), [rows](3e/births.csv).
+**All 14 marks pass, after one scoring error was fixed.** Registered at `e3e1ab8`, scored once on years 6–25, no rule changed. The identical-repeat mark first read as a miss, because sea temperature over land is blank and a blank never equals itself. A full rerun compared 2,821 storms and 83,955 rows and found no other difference. The comparison was corrected and the table regenerated with the same storm results. [Marks](3e/births-marks.csv), [maps](3e/births.png), [rows](3e/births.csv).
 
 | Storms born at 8–20° | Real | Ours, real calendar | Ours, game calendar |
 |---|---:|---:|---:|
@@ -386,7 +386,7 @@ Fitted on even years by region, 1.5° of latitude and month. The pattern score r
 
 ## Step 4b results · 28 December 2026
 
-**All 18 marks pass.** Registered at `c5fe8c0`, scored once, nothing retuned. [Marks](3e/births-4b-marks.csv), [maps](3e/births-4b.png), [rows](3e/births-4b.csv).
+**All 18 marks pass.** Registered at `ca5d770`, scored once, nothing retuned. [Marks](3e/births-4b-marks.csv), [maps](3e/births-4b.png), [rows](3e/births-4b.csv).
 
 | Storms born at 8–20° | Real | Real calendar, step 4 | Real calendar, now | Game calendar, step 4 | Game calendar, now |
 |---|---:|---:|---:|---:|---:|
@@ -437,7 +437,7 @@ Keep these birthplace rules, then run one more short round, 4c, to sharpen the s
 
 The saved `11-dev` world is the candidate. Its [50% version](../STORM_FIXTURES.md) is recorded with normal sliders and default Planetsmith settings. Confirm that the full-planet export used the same settings before relying on it.
 
-`births_3e.py` now runs step 4b. Step 4 reproduces at `269c76e`.
+`births_3e.py` now runs step 4b. Step 4 reproduces at `52d6c75`.
 
 ## Step 4c · Season, registered 28 December 2026
 
@@ -459,7 +459,7 @@ A patch with no season is unchanged, so worlds without seasons are not given one
 
 ## Step 4c results · 28 December 2026
 
-**23 of 26 marks pass. Quiet months are now quiet, but three marks missed.** Registered at `107d861`, scored once, nothing retuned. [Marks](3e/births-4c-marks.csv), [maps](3e/births-4c.png), [rows](3e/births-4c.csv).
+**23 of 26 marks pass. Quiet months are now quiet, but three marks missed.** Registered at `7e15dda`, scored once, nothing retuned. [Marks](3e/births-4c-marks.csv), [maps](3e/births-4c.png), [rows](3e/births-4c.csv).
 
 | Share of each hemisphere's births | Real | Real calendar, 4b | Real calendar, now | Game calendar, 4b | Game calendar, now |
 |---|---:|---:|---:|---:|---:|
@@ -488,7 +488,7 @@ The North Indian Ocean rose to 14.9% of game-calendar births (4.2% real). Other 
 
 Accept 4c with the three misses recorded and close Earth calibration. The remaining delay is specific to Earth's northern oceans, and a longer delay fitted worse overall. The birth rate has to be set again for generated worlds in any case.
 
-Step 4b reproduces at `bcb6535`.
+Step 4b reproduces at `9d59d2a`.
 
 ## Corrected 4c comparison · 28 December 2026
 

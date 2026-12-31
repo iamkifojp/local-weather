@@ -76,7 +76,7 @@ Keep summer and winter South Asia, the trades, the ice sheets and all 14 inherit
 
 ## Pre-registration · 26 December 2026 · Antigravity
 
-### Review of `git diff 49316a7..7189d95`
+### Review of `git diff b58922e..dda4979`
 
 Checked `diagnose_1t6.py` and the diagnosis document against the frozen baseline (`P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5 + seasonal_with_mountain`).
 
@@ -187,7 +187,7 @@ python3 -B -m tools.atmosphere.run_1t6
 
 ## Results · 26 December 2026 · Antigravity
 
-Pre-registered at `e2c8ff8` and scored once via `python3 -B -m tools.atmosphere.run_1t6` into `.local/atmosphere/1t6/`. No parameters or model code were modified after scoring. All `7/7` code hashes and `8/8` output hashes match `manifest.json`.
+Pre-registered at `8c38feb` and scored once via `python3 -B -m tools.atmosphere.run_1t6` into `.local/atmosphere/1t6/`. No parameters or model code were modified after scoring. All `7/7` code hashes and `8/8` output hashes match `manifest.json`.
 
 **Structural checks (`--check`):** `max_lam0_diff = 0.000e+00`, `max_outside_diff = 0.000e+00` (`|lat| ≥ 20°`), `max_solstice_diff = 0.000e+00` (days 20 & 50), `max_base_mirror_err = 3.603e-08`, `max_mirror_err = 1.673e-09` (delta hemisphere symmetry), `0` non-finite values, `0` seam flags on Earth and all three development worlds.
 
@@ -277,4 +277,4 @@ Per the protocol, **do not freeze** and **do not search further**. `E3_strong+M2
 
 ## Review · 26 December 2026 · Codex
 
-The original 19/22 count matches the saved output. The inherited adapter supplied Earth’s adjusted annual field on development worlds and each season’s temperature as the observed annual mean. Structural coverage included E2+M2 but omitted E3+M2. Use the [corrected comparison](1t6b-followup.md) for the latter combination. The original files in `.local/atmosphere/1t6/` remain the historical record at `e2c8ff8`.
+The original 19/22 count matches the saved output. The inherited adapter supplied Earth’s adjusted annual field on development worlds and each season’s temperature as the observed annual mean. Structural coverage included E2+M2 but omitted E3+M2. Use the [corrected comparison](1t6b-followup.md) for the latter combination. The original files in `.local/atmosphere/1t6/` remain the historical record at `8c38feb`.

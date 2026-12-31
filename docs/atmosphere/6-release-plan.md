@@ -16,7 +16,7 @@ At the end of this phase, a 1.1 player can update without losing anything, turn 
 
 ## Entry gate
 
-Reviewed 5E, `24f4cf4..f16d9dc`, including the 5D fixes in `92d815c`, against the code, raw timings, logs and pictures. No mod defect found and no fallback to 1.1. No pull requests or remote check runs exist.
+Reviewed 5E, `44a1aca..c985fc8`, including the 5D fixes in `923a47d`, against the code, raw timings, logs and pictures. No mod defect found and no fallback to 1.1. No pull requests or remote check runs exist.
 
 **Closed · the Sky HUD clears after a typhoon.** The first `clearing.png` was taken on the opening frame of the HUD's fade. The [test](../../tests/Pickle.Steps/Coherence5ESteps.cs) now waits for it. Release build clean, windowed `coherence-5e.feature` passed 1/1 (`pickle-25um9edg`, 70.4 s, exit 0). The new picture shows calm wind, scattered cloud and the temperature icon, with no typhoon (`.local/atmosphere/5e/20261230-113841/clearing.png`). Test code only.
 
@@ -115,7 +115,7 @@ Show only what affects the chosen weather. Send the owner a mockup before buildi
 
 ### 6B-1 results
 
-30 December 2026 · Claude Code. Reviewed 6A (`7edd51e`) first and found no defects. Release build clean, offline `save-6a` passed on the final code. Still not tested in the game from 6A: the fallback message and a fresh 1.2 colony. For 6D: the 4A-5 load-timing step now loads and then switches, so it no longer times 1.2 on the loading screen.
+30 December 2026 · Claude Code. Reviewed 6A (`d193104`) first and found no defects. Release build clean, offline `save-6a` passed on the final code. Still not tested in the game from 6A: the fallback message and a fresh 1.2 colony. For 6D: the 4A-5 load-timing step now loads and then switches, so it no longer times 1.2 on the loading screen.
 
 The owner approved the mockup with three changes, all built:
 

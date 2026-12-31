@@ -10,7 +10,7 @@ Make the new live weather (4A/4B) live cleanly alongside RimWorld's storyteller,
 
 ## Phase gate · 29 December 2026
 
-**Nothing is open.** 4A closing (`5fe7373..33cad37`) and 4B (`33cad37..df28adc`) were independently reviewed read-only on 29 December 2026 with zero blocking defects (`13,820` `Climate.Tests` passed, `52/52` `Parity -- local` matched, `1,440/1,440` `Parity -- game` matched, all manifest and revision hashes verified). Tree clean on `main`, no open local blockers.
+**Nothing is open.** 4A closing (`fc7e385..0a072b9`) and 4B (`0a072b9..bbfa1da`) were independently reviewed read-only on 29 December 2026 with zero blocking defects (`13,820` `Climate.Tests` passed, `52/52` `Parity -- local` matched, `1,440/1,440` `Parity -- game` matched, all manifest and revision hashes verified). Tree clean on `main`, no open local blockers.
 
 Status only:
 
@@ -106,7 +106,7 @@ Evaluated top to bottom in `ChooseWeather` on every tick for a controlled map:
 
 ## 4C-1 and 4C-2 results · 29 December 2026
 
-**All 4C marks were recorded as passed. The review below corrects this.** Implementation committed at `c389376` (4C-1) and verified in [atmosphere-authority.feature](../../Mod/Pickle/Features/atmosphere-authority.feature) (`pickle-ryjkgjrm`: **1/1 passed**, `20.6 s`, exit `0`, `0` logged errors).
+**All 4C marks were recorded as passed. The review below corrects this.** Implementation committed at `afd65c8` (4C-1) and verified in [atmosphere-authority.feature](../../Mod/Pickle/Features/atmosphere-authority.feature) (`pickle-ryjkgjrm`: **1/1 passed**, `20.6 s`, exit `0`, `0` logged errors).
 
 ### 4C-1 · Pure helpers, per-map authority & 4B cleanups
 - Added [WeatherTransitions](../../src/Climate/WeatherTransitions.cs) and [WeatherTransitionsChecks](../../tests/Climate.Tests/WeatherTransitionsChecks.cs), [AtmosphereAuthority](../../src/Game/AtmosphereAuthority.cs), and wired [AtmospherePatches](../../src/Patches/AtmospherePatches.cs), [AtmosphereTrial](../../src/Game/AtmosphereTrial.cs), [LiveAtmosphere](../../src/Game/LiveAtmosphere.cs), and [AtmosphereTrialHud](../../src/UI/AtmosphereTrialHud.cs).

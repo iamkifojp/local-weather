@@ -39,7 +39,7 @@ c65eab6db784687e58e84a5f1c1d1661519704f5068af5d2656a5dc8784823ab  tools/atmosphe
 9d19a0712ca8a5ab3779ed25045c3f9bd86c5ebf9044c067dca096dc1d6ffd78  .local/atmosphere/2b/pass3/crossings.csv
 ```
 
-## Run 1 · results · 91e8ef3
+## Run 1 · results · c8d4e9c
 
 **Every mark passed.** 81/81 site-years, all four sample values kept exactly, a smooth year end, crossings identical to pass 3 and matching cold and shuffled replays. Pass 3 also still reproduces from the default lookup.
 
@@ -103,7 +103,7 @@ c89b83e85853d774860841bba8fef1c35f6b51c3038cf0577279d9a057b823db  tools/atmosphe
 a9b013530e4095bab3c70b88eb8e1bd7d9f91cd5a7144fa33b386c0ff7fdbbef  .local/atmosphere/2c/sea/audit.csv
 ```
 
-## Run 2 · results · c6f5983
+## Run 2 · results · e7b4fc2
 
 **Every mark passed on the single scoring.** All 27 sites kept run 1's rain, and every wet hour has cloud. Cold, world-switch and shuffled replays agree on the 11-dev coast. An independent check matched system IDs and front hours to 2B pass 3 at all 25 sites with crossings, and matched the mockup's rain and snow to run 1 for all nine colonies.
 
@@ -190,15 +190,15 @@ The owner could not judge the rain without knowing the place and asked for Singa
 
 This was not a mark, and nothing was tuned. The 2B marks never compared the number of rain days with records.
 
-**Update · 27 December 2026.** A [rain correction](2b-rain-temperature.md#third-correction-results--27-december-2026--72e7194) for these cities missed its marks and stays off. The results above still describe the accepted weather. `sea_2c`, `run_2c` and `cities_2c` gained an opt-in switch in 72e7194, so their hashes here match 10ce634. `cities_2c` now runs ten cities with the correction on and writes to `.local/atmosphere/2c/rain/cities`.
+**Update · 27 December 2026.** A [rain correction](2b-rain-temperature.md#third-correction-results--27-december-2026--ce47745) for these cities missed its marks and stays off. The results above still describe the accepted weather. `sea_2c`, `run_2c` and `cities_2c` gained an opt-in switch in ce47745, so their hashes here match e37b05a. `cities_2c` now runs ten cities with the correction on and writes to `.local/atmosphere/2c/rain/cities`.
 
-**Update · 27 December 2026, later.** The [fifth rain correction](2b-rain-temperature.md#fifth-correction-results--27-december-2026--8c0625e) passed, so the accepted weather, pictures and mockups are now in `.local/atmosphere/2c/cold`. Use `sky/player`, `sky/hud.html`, `sky/scenes` and `sky/key.json` there for 2D. `cities_2c` writes to `cold/cities`.
+**Update · 27 December 2026, later.** The [fifth rain correction](2b-rain-temperature.md#fifth-correction-results--27-december-2026--17b9cc4) passed, so the accepted weather, pictures and mockups are now in `.local/atmosphere/2c/cold`. Use `sky/player`, `sky/hud.html`, `sky/scenes` and `sky/key.json` there for 2D. `cities_2c` writes to `cold/cities`.
 
-**Update · 27 December 2026, seeded spells.** The [accepted weather](2b-rain-temperature.md#seeded-rain-spells-results--27-december-2026--a97e356) and the files for 2D are now in `.local/atmosphere/2c/seeded`, replacing `cold`. `cities_2c` writes to `seeded/cities`.
+**Update · 27 December 2026, seeded spells.** The [accepted weather](2b-rain-temperature.md#seeded-rain-spells-results--27-december-2026--f7e8e6c) and the files for 2D are now in `.local/atmosphere/2c/seeded`, replacing `cold`. `cities_2c` writes to `seeded/cities`.
 
 ## Independent review · 27 December 2026 · Antigravity
 
-Reviewed `b3127e7..526fa7c` (both the original 2C commits and the subsequent rain-correction commits). All 7 seeded source hashes and all 7 Run 1/Run 2 output hashes matched byte-for-byte, synthetic tests passed (`7/7`), runtime mod code was untouched, and player views / `hud.html` contained no leaked ledger fields or numbers. Visually inspected 11 PNGs under `.local/atmosphere/2c/seeded/sky/`.
+Reviewed `b54dd65..f09a56e` (both the original 2C commits and the subsequent rain-correction commits). All 7 seeded source hashes and all 7 Run 1/Run 2 output hashes matched byte-for-byte, synthetic tests passed (`7/7`), runtime mod code was untouched, and player views / `hud.html` contained no leaked ledger fields or numbers. Visually inspected 11 PNGs under `.local/atmosphere/2c/seeded/sky/`.
 
 Findings carried into the [`CLEAN` follow-up](2b-rain-temperature.md#2c-review-fixes-clean-registered--27-december-2026--antigravity):
 
@@ -209,6 +209,6 @@ Findings carried into the [`CLEAN` follow-up](2b-rain-temperature.md#2c-review-f
 5. `sky_2c.lift_at` omitted the `active` guard on `core`, and the `lift_at` doc note overstated parity with 2A's primary-system selector.
 6. The seeded rain-day sentence omitted the daily threshold (`≥ 1 mm` vs `> 0 mm`).
 
-**Update · 27 December 2026, review fixes (`CLEAN`).** The [`CLEAN` run](2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--285a85d) passed every mark (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, all 5 cloud marks). The accepted weather, pictures, and mockups for 2D are now in `.local/atmosphere/2c/clean` (`sky/player`, `sky/hud.html`, `sky/scenes`, `sky/key.json`, and `clean/cities`), replacing `seeded`.
+**Update · 27 December 2026, review fixes (`CLEAN`).** The [`CLEAN` run](2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--e338b13) passed every mark (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, all 5 cloud marks). The accepted weather, pictures, and mockups for 2D are now in `.local/atmosphere/2c/clean` (`sky/player`, `sky/hud.html`, `sky/scenes`, `sky/key.json`, and `clean/cities`), replacing `seeded`.
 
-**Update · 27 December 2026, Gate B revision (`fronts_v2`).** Following the [2D review](2d-review.md) and owner Gate B direction, the [front-variety and ±18% annual-rainfall revision](front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5) passed every mark in `.local/atmosphere/2c/fronts_v2/` (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks, `52/52` paired arrivals, `0` grazing-low warming reversals). This is now the accepted Phase 2 baseline for T1.
+**Update · 27 December 2026, Gate B revision (`fronts_v2`).** Following the [2D review](2d-review.md) and owner Gate B direction, the [front-variety and ±18% annual-rainfall revision](front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--dec9a8b) passed every mark in `.local/atmosphere/2c/fronts_v2/` (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks, `52/52` paired arrivals, `0` grazing-low warming reversals). This is now the accepted Phase 2 baseline for T1.

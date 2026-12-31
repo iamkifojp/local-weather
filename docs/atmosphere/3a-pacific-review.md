@@ -6,7 +6,7 @@
 
 ## What the band gets right
 
-Review `123346c..4f8ad47` against the [registered trial and results](3a-band.md). The [sampler](../../tools/atmosphere/band_3a2.py) blends our frozen 850 and 250 hPa winds. The upper share is 25% east–west. North–south it falls smoothly from 50% at 10° absolute latitude to 25% at 20°. Every storm samples this shared field at birth and every six hours. The [integrator](../../tools/atmosphere/tracks_3a2.py) adds drift and velocity relaxation afterwards. Direct ERA5 600 hPa is a diagnostic. The released game still uses 1.1.
+Review `8203d78..ae25ffb` against the [registered trial and results](3a-band.md). The [sampler](../../tools/atmosphere/band_3a2.py) blends our frozen 850 and 250 hPa winds. The upper share is 25% east–west. North–south it falls smoothly from 50% at 10° absolute latitude to 25% at 20°. Every storm samples this shared field at birth and every six hours. The [integrator](../../tools/atmosphere/tracks_3a2.py) adds drift and velocity relaxation afterwards. Direct ERA5 600 hPa is a diagnostic. The released game still uses 1.1.
 
 - No equator crossings among 425 births or 16 prior tails through 14 days, including after the normal lifetime marker. Both speed scales passed pooled turn variety in each development world. All three worlds share a seed.
 - Against 5,408 Northwest Pacific typhoon observations, odd-year grouped motion error fell from 1.43 to 0.87 m/s versus the previous latitude blend. The combined six-basin original/bend score rose from 1.99 to 2.10 m/s. Both splits informed development. [Score comparison](3a2/band/comparison.csv) · [Basin and season detail](3a2/band/basins.csv).
@@ -55,7 +55,7 @@ No new round, expanded calendar or 3B work has been authorized. Ocean comparison
 <a id="claude-review"></a>
 ## Claude Code review · 27 December 2026
 
-**Agree: keep the band, with no regional correction.** Same-date tracks from one birthplace nearly coincide. Resolve that before 3A-2 closes. Reviewed `123346c..5eaf87b`. No code defect found. The registered command reproduced all ten committed result files, and the sector and level figures matched a separate calculation. Reproduce the tables with
+**Agree: keep the band, with no regional correction.** Same-date tracks from one birthplace nearly coincide. Resolve that before 3A-2 closes. Reviewed `8203d78..34620a0`. No code defect found. The registered command reproduced all ten committed result files, and the sector and level figures matched a separate calculation. Reproduce the tables with
 
 ```sh
 PYTHONPATH=.local/atmosphere/1c/venv/lib/python3.14/site-packages python3 -B -m tools.atmosphere.review_3a2

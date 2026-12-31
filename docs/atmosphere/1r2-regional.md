@@ -30,7 +30,7 @@ Implemented in [regional_1r2.py](../../tools/atmosphere/regional_1r2.py) and sco
 
 ## Results · 25 December 2026 · Antigravity
 
-**All 10 requirements passed on the single scoring run (`protocol_commit: a6c1abd`).** No settings were tuned after scoring. No candidate is frozen and 1E remains blocked. Because these Earth regions and scores were already seen in 1R, this shows only that the revised pieces fit together consistently on Earth—not that they generalize to fictional planets.
+**All 10 requirements passed on the single scoring run (`protocol_commit: 9f013c4`).** No settings were tuned after scoring. No candidate is frozen and 1E remains blocked. Because these Earth regions and scores were already seen in 1R, this shows only that the revised pieces fit together consistently on Earth—not that they generalize to fictional planets.
 
 | Requirement | M5 | 1R | 1R-2 | Result |
 |---|---|---|---|---|
@@ -119,4 +119,4 @@ Needs the 1B inputs, [1C climatology](1c-earth-comparison.md#reproduce), [M5 fre
 python3 -m tools.atmosphere.run_1r2
 ```
 
-Pre-registered at `e6bb3a3` with a diagnostic-helper bugfix (`a6c1abd`) committed before the single scoring run. All 42 M5 arrays matched and all manifest code/reference/output hashes in `.local/atmosphere/1r2/manifest.json` verified cleanly. `results.json` includes timings, so its hash will differ on a rerun. No game launch, development worlds, reserved seeds or 1E work.
+Pre-registered at `0b3de27` with a diagnostic-helper bugfix (`9f013c4`) committed before the single scoring run. All 42 M5 arrays matched and all manifest code/reference/output hashes in `.local/atmosphere/1r2/manifest.json` verified cleanly. `results.json` includes timings, so its hash will differ on a rerun. No game launch, development worlds, reserved seeds or 1E work.

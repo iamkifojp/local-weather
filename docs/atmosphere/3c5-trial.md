@@ -15,7 +15,7 @@ Run with the 1c environment from [3C-4](3c4-earth-check.md). Use `python3 -B -m 
 
 ## Results · 28 December 2026
 
-Registered at `510fe8e`. Both 20° controls reproduced the saved 3C-4 paths and logs exactly. Birth masks, reverse-order drift lookup and longitude seam checks passed. No spacing violations. **No variant qualifies for a freeze.** The following are the same 20 game years in each row. The observed comparison includes only births in the corresponding latitude range.
+Registered at `7c15bb5`. Both 20° controls reproduced the saved 3C-4 paths and logs exactly. Birth masks, reverse-order drift lookup and longitude seam checks passed. No spacing violations. **No variant qualifies for a freeze.** The following are the same 20 game years in each row. The observed comparison includes only births in the corresponding latitude range.
 
 | Upper edge | Added drift | Births/year | 8–10° | ≥20° | Median turn | Turns >45° | Reach 60° | Crossings |
 |---|---|---:|---:|---:|---:|---:|---:|---:|

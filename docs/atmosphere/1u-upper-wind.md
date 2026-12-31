@@ -71,7 +71,7 @@ Before registration `--check` passed on `11-dev`, and the Earth scoring was run 
 
 ## Results · 27 December 2026 · Claude Code
 
-**`FZ` fixes the jet and passes 9 of 10 marks. It misses NW Pacific steering.** Rules were committed at `541b9be` before scoring, and nothing was retuned.
+**`FZ` fixes the jet and passes 9 of 10 marks. It misses NW Pacific steering.** Rules were committed at `b0facbe` before scoring, and nothing was retuned.
 
 | Model | Marks | World within 45° | Tropics within 45° | Vector error | Misses |
 |---|---:|---:|---:|---:|---|
@@ -169,7 +169,7 @@ It would pass the missed mark while harming other basins. The even blend is itse
 
 ## Codex review
 
-27 December 2026 · Agree with conditions. Reviewed ea0c470..ebbc242. Reproduced `run_1u --check`, `run_1u` and `diagnose_1u` in a temporary output tree. Outputs and manifests matched. High-ground pressure and lower winds remain frozen. The 12% share and latitude edges give a plausible prescribed jet. The longitudinal swap supports testing the missing pattern, but does not establish its cause.
+27 December 2026 · Agree with conditions. Reviewed 6af2b36..c0ac6cf. Reproduced `run_1u --check`, `run_1u` and `diagnose_1u` in a temporary output tree. Outputs and manifests matched. High-ground pressure and lower winds remain frozen. The 12% share and latitude edges give a plausible prescribed jet. The longitudinal swap supports testing the missing pattern, but does not establish its cause.
 
 Reserved hashes matched without rerunning confirmation. The runner saved every candidate on the four reserved worlds while issuing a verdict only for FZ. The owner accepted this limitation. Do not use these as independent comparisons.
 

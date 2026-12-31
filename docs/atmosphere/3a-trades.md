@@ -149,7 +149,7 @@ Proceed with **Path A** for Codex's approved round: compare `W1` as it is, `V_ek
 
 ## Path A registration · 28 December 2026
 
-One offline round on 2cc6246. Inherit all 15 SHA-256 inputs from the [steering revision](3a-steering-revision.md) and its motion manifest, verified by revision_3a2.inputs. [Limited-round](3a-limited.md) W1 control, unchanged 1× regional anomaly, physical speed, six-hour steps, 12-hour inertia, 2 m/s drift scale and component weights. Only the sampled low wind changes before blending. V uses [v_ek_rf](../../tools/atmosphere/review_trades_3a2.py) at 0.025 on the original vector, UV adds the Path A westward reduction above, also using original u. No moving systems.
+One offline round on c077e71. Inherit all 15 SHA-256 inputs from the [steering revision](3a-steering-revision.md) and its motion manifest, verified by revision_3a2.inputs. [Limited-round](3a-limited.md) W1 control, unchanged 1× regional anomaly, physical speed, six-hour steps, 12-hour inertia, 2 m/s drift scale and component weights. Only the sampled low wind changes before blending. V uses [v_ek_rf](../../tools/atmosphere/review_trades_3a2.py) at 0.025 on the original vector, UV adds the Path A westward reduction above, also using original u. No moving systems.
 
 - Earth uses the review's Q4C climatological comparison (zero mean wobble). Both splits were seen during review. Freeze even-year sizing and report odd checks without selection or refit. For original and bend separately, group by parity, basin, season, latitude bin and intensity, ≥10 rows and ≥3 storm IDs. Count-weight vector errors of group means within basin, average six unsplit basins equally then average the two samples. Also regroup at 155°E and for NW ≥64 kt. Reject if original error exceeds W1 by more than 0.10 m/s on either split in any protected subset above. Report seasons and bend separately.
 - All three development worlds, shared seed −1401110502 and replacements 1–20. Repeat each of 425 births at its exact annual date in years 0–2 and include 16 prior tails once per seed. Require no crossing through hour 336 including after expiry and no active speed ≥30 m/s (1e−9 tolerance). Separate active and post-expiry events. Require ≥4° median day-five separation per seed across common three-year survivors, all three year pairs. Report actual-calendar pooled turns per world (≥20 five-day tracks, 15–85% turn, 90th–10th percentile span ≥6°), stalls and fast tracks. Check pooled turns on every seed. On own seed repeat seam and reverse replay and report natural close bins against 2.5° as context. No claim of independent worlds or natural coverage.
@@ -201,7 +201,7 @@ The [runner](../../tools/atmosphere/trades_3a2.py) ran in two parts during imple
 
 ## Claude Code review brief
 
-Review `2cc6246..1c35d16` in a fresh session. Compare registration `55b2842` with [the runner](../../tools/atmosphere/trades_3a2.py), [published evidence](3a2/trades/) and saved rows under `.local/atmosphere/3a/trades/`.
+Review `c077e71..5a31c40` in a fresh session. Compare registration `ef78993` with [the runner](../../tools/atmosphere/trades_3a2.py), [published evidence](3a2/trades/) and saved rows under `.local/atmosphere/3a/trades/`.
 
 - Check that UV uses the original low wind for both corrections, that the Earth and generated paths use the same correction, and that W1, frozen winds and motion settings are preserved.
 - Trace the 21-seed counts, crossing and lifetime definitions, common survivors, cap and pooled turns. Preserve the accepted seed 17 exception in the record.
@@ -211,7 +211,7 @@ Review `2cc6246..1c35d16` in a fresh session. Compare registration `55b2842` wit
 <a id="claude-review"></a>
 ## Claude Code review · 28 December 2026
 
-**No code defect, and the headline results reproduce. Keep UV, but note that it makes some seasons clearly worse.** Read-only review of `2cc6246..1c35d16` from saved data. No track runs, refit or game checks.
+**No code defect, and the headline results reproduce. Keep UV, but note that it makes some seasons clearly worse.** Read-only review of `c077e71..5a31c40` from saved data. No track runs, refit or game checks.
 
 ### Some seasons get worse
 

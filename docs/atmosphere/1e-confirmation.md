@@ -4,7 +4,7 @@
 
 **Question.** Does the frozen wind model stay stable and behave as it did in development on worlds it has never seen, and what does it cost? The reserved worlds have no observed winds, so they cannot show that the winds are *right*. Accuracy evidence comes from Earth only.
 
-**Models.** Original `M0_baseline` (`1a-baseline-v1`) against frozen [`SC+M2+I`](../../IMPLEMENTATION_PLAN.md#freeze-1t6d), pinned at `e24dbe8`. The cumulative steps between them (`P3_belts`, `U2_broad`, `O3_soft`, `Final`) are reported to show where a change comes from. None can be selected. No tuning.
+**Models.** Original `M0_baseline` (`1a-baseline-v1`) against frozen [`SC+M2+I`](../../IMPLEMENTATION_PLAN.md#freeze-1t6d), pinned at `f239ef8`. The cumulative steps between them (`P3_belts`, `U2_broad`, `O3_soft`, `Final`) are reported to show where a change comes from. None can be selected. No tuning.
 
 **Worlds.** The four full exports `parity-beta`, `-earth30`, `-earth40` and `-earth40-warm4`. They are variants of one seed, so they count as one related family, not four independent confirmations.
 
@@ -59,7 +59,7 @@ python3 -B -m tools.atmosphere.diagnose_1e
 
 ## Results · 27 December 2026 · Claude Code
 
-**Confirmation is not clean: three of four reserved worlds pass and the base world misses one mark.** Determinism passes everywhere. Rules were committed at `87cf54d` before any reserved file was read. Each run was made once and nothing was tuned.
+**Confirmation is not clean: three of four reserved worlds pass and the base world misses one mark.** Determinism passes everywhere. Rules were committed at `27f5810` before any reserved file was read. Each run was made once and nothing was tuned.
 
 ### Reserved worlds
 

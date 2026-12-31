@@ -6,7 +6,7 @@ Plan written 30 December 2026 by Claude Code. Revised the same day with the owne
 
 ## Phase gate
 
-Clear. 5C was reviewed through `8fbbe2e`, including the supercell correction, and the owner said to start 5D. No open PRs. The owner's review of the 5C-5 screenshots was still marked as awaited, and is listed here as a status item.
+Clear. 5C was reviewed through `61b8933`, including the supercell correction, and the owner said to start 5D. No open PRs. The owner's review of the 5C-5 screenshots was still marked as awaited, and is listed here as a status item.
 
 Status only: 4E deferred to colony play, storm tornado to be seen in 5E, flood history after a reload in 6A, Japanese and Chinese text in 6B, wind, planet and tornado calibration in 6C, HUD mouse checks after the mod is finished. Memory, the single 674 ms tick and one 31 ms wind damage tick stay on watch.
 

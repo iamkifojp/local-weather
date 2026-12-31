@@ -40,7 +40,7 @@
 
 - 31 December 2026 · [Site filter corrections](docs/atmosphere/6c6-final-values.md#5-site-filter-corrections-after-review--31-december-2026). 1.2 filters now check where the wind comes from and how nearby mountains shelter a site. Heavy snow and blizzard filters are held back in 1.2. Old presets and early searches work. Build and one targeted check passed; not run in the game.
 
-- 31 December 2026 · [6C-6 final values and orbital site filters](docs/atmosphere/6c6-final-values.md). Kept Balanced and Realistic turbine modes, `HeavySnowMm = 3.0 mm/h`, and `LiveSupercellChance = 0.7`. Raised blizzard wind threshold (`WhiteoutMs`) from `6.0` to `8.0 m/s` (to be re-checked after winter cyclones). Added fast orbital-scan 1.2 site filters (`OrbitalFilter`, ~`0.5 s` for a full planet) wired into Rim Embark / Landing Tile Filter. Fixed two `Your planet` page/report bugs (`c2c26c6`). Release builds and targeted `Climate.Tests` passed; no game launch.
+- 31 December 2026 · [6C-6 final values and orbital site filters](docs/atmosphere/6c6-final-values.md). Kept Balanced and Realistic turbine modes, `HeavySnowMm = 3.0 mm/h`, and `LiveSupercellChance = 0.7`. Raised blizzard wind threshold (`WhiteoutMs`) from `6.0` to `8.0 m/s` (to be re-checked after winter cyclones). Added fast orbital-scan 1.2 site filters (`OrbitalFilter`, ~`0.5 s` for a full planet) wired into Rim Embark / Landing Tile Filter. Fixed two `Your planet` page/report bugs (`1214cc4`). Release builds and targeted `Climate.Tests` passed; no game launch.
 
 - 31 December 2026 · [6C-5 winds in the game](docs/atmosphere/6c5-checker.md#northward-belt-change-and-outer-wind-fade-in-the-game--31-december-2026). June–November winds in the southern tropics are slightly calmer, and faint typhoon winds fade between 250 and 1,000 km. Both match the scored trials, with tracks, rain and gales unchanged. Some weak typhoons are now noticed later. The settings page says why typhoons cannot cross the equator. Four targeted checks and one windowed run passed.
 
@@ -228,7 +228,7 @@
 
 - 27 December 2026 · Corrected [T3 snow evidence](docs/atmosphere/t3-readability.md) and moved cleanup to a scenario hook. The one-hour spell was perceived as snow for 5,060 ticks (2.024 game hours). Release build clean, windowed T3 passed 1/1 (`pickle-crjvt1g5`). Gate T remains passed. No gameplay changes.
 
-- 27 December 2026 · Completed T2 review fixes (`58a9422`, `pickle-04rdnt7l`) and [T3 readability review](docs/atmosphere/t3-readability.md) (`pickle-yj22if_5`, 1/1 passed, 19 screenshots inspected). Owner passed **Gate T** and assigned the T3 changeover, freezing-threshold snow, sky-widget cue, cloud-shadow priority, and hourly-caching items to Phases 4–5. Phase 3 (3A · Codex) is next.
+- 27 December 2026 · Completed T2 review fixes (`b9530a7`, `pickle-04rdnt7l`) and [T3 readability review](docs/atmosphere/t3-readability.md) (`pickle-yj22if_5`, 1/1 passed, 19 screenshots inspected). Owner passed **Gate T** and assigned the T3 changeover, freezing-threshold snow, sky-widget cue, cloud-shadow priority, and hourly-caching items to Phases 4–5. Phase 3 (3A · Codex) is next.
 - 27 December 2026 · Added a developer-only weather trial for one colony. It replays the Phase 2 weather with matching temperature, wind and sky, plus a small movable panel that describes what can be seen. Off by default, never saved, and 1.1 weather is unchanged when it is off. Release build clean. The windowed trial scenario and the T1 input scenario passed. [Evidence](IMPLEMENTATION_PLAN.md#t2-evidence).
 - 27 December 2026 · Added a developer-only input reader for the Beijing twin. The trial starts off and reads one site without changing gameplay. Release build clean. One windowed Pickle scenario matched the climate exports and RimWorld seasons on six dates. [Evidence](IMPLEMENTATION_PLAN.md#t1-evidence).
 
@@ -244,11 +244,11 @@
 
 - 27 December 2026 · Restored the original `fronts` cloud replay and pre-CLEAN array fallback. Verified layer selection on synthetic inputs without rescoring Gate B.
 
-- 27 December 2026 · Completed Gate B revision [`fronts_v2`](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--cb9abe5): longer cold fronts with poleward occlusion, variable front strength (with unattenuated upper/mid cirrus), grazing-low `cf < wf` air-jump fix, ±18% seeded year-to-year rainfall variation, London benchmark, and Beijing-twin (`11-dev-earth30`, `tile 314338`) previews. Every registered mark passed (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks, `52/52` paired arrivals, `0` cold-front reversals, `21/21` unit tests). Offline only.
+- 27 December 2026 · Completed Gate B revision [`fronts_v2`](docs/atmosphere/front-variety-proposal.md#gate-b-revision-fronts_v2-results--27-december-2026--dec9a8b): longer cold fronts with poleward occlusion, variable front strength (with unattenuated upper/mid cirrus), grazing-low `cf < wf` air-jump fix, ±18% seeded year-to-year rainfall variation, London benchmark, and Beijing-twin (`11-dev-earth30`, `tile 314338`) previews. Every registered mark passed (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, `5/5` cloud marks, `52/52` paired arrivals, `0` cold-front reversals, `21/21` unit tests). Offline only.
 
 - 27 December 2026 · Completed [Stage 2D blind review and Gate B recommendation](docs/atmosphere/2d-review.md) on `.local/atmosphere/2c/clean/`. All 24 shadows-off views were read blind and reconciled against the 9 diagnostic strips, 11 paired arrivals, 3-year averages, and storyteller veto. Recommends accepting Phase 2 and proceeding to T1/T2 with `Colony 3` (`11-dev-earth30` interior; alternative `Colony 6`), awaiting owner Gate B decision. Offline only.
 
-- 27 December 2026 · Reviewed 2C and applied all fixes as [`CLEAN`](docs/atmosphere/2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--285a85d) (frontal shield attribution, `sea_snow` land mask, stratiform cloud separation, `lift_at` `active` guard, overcast `"sun still shining"` wording, and `held` sign on blocked strips). All marks passed (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, 10/10 unit tests). Offline only.
+- 27 December 2026 · Reviewed 2C and applied all fixes as [`CLEAN`](docs/atmosphere/2b-rain-temperature.md#2c-review-fixes-clean-results--27-december-2026--e338b13) (frontal shield attribution, `sea_snow` land mask, stratiform cloud separation, `lift_at` `active` guard, overcast `"sun still shining"` wording, and `held` sign on blocked strips). All marks passed (`81/81` ledger, `27/27` concentration, `27/27` cloud sites, 10/10 unit tests). Offline only.
 
 - 27 December 2026 · [Wet and dry spells now follow the world seed](docs/atmosphere/2b-rain-temperature.md), so different worlds get different rainy days. All marks passed. Offline only.
 
@@ -298,7 +298,7 @@
 
 - 26 December 2026 · [Codex reviewed 1T-4](docs/atmosphere/1t4-mountain-wind.md#codex-review). The owner accepted the missed selection criteria and retained the tentative freeze. Corrected western results, slowing and blocking comparisons, and sample counts. The reporting script verified 11 saved hashes and reconstructed matched windward penalties of 2.80° east and 3.52° west. No gameplay or model changes.
 
-- 26 December 2026 · Owner approved a **tentative freeze** on `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5` at `cdadf87` ([decision](docs/atmosphere/1t4-mountain-wind.md#owner-decision--26-december-2026)), keeping `1T` deflection/shelter off, dropping upstream blocking, and deferring tile-scale local modifiers to Phase 4B. Gameplay unchanged.
+- 26 December 2026 · Owner approved a **tentative freeze** on `P3_belts + U2_broad + O3_soft + p3d_1000_2500_e5` at `4d0fffc` ([decision](docs/atmosphere/1t4-mountain-wind.md#owner-decision--26-december-2026)), keeping `1T` deflection/shelter off, dropping upstream blocking, and deferring tile-scale local modifiers to Phase 4B. Gameplay unchanged.
 
 - 26 December 2026 · [1T-4](docs/atmosphere/1t4-mountain-wind.md) separated high-ground pressure (hypsometric thermal wind improves summer) from drag (`r_low` causes summer regressions), tested land-only horizontal pressure-gradient interpolation `G(z)` and upstream blocking, and verified `p3d_1000_2500_e5` passes 14/14 inherited checks at exact current caps with `0.0` pure-ocean change and 11/16 strict range wins for the drag family (one within roundoff). Upstream blocking failed. Wind model and gameplay unchanged.
 
@@ -308,11 +308,11 @@
 
 - 26 December 2026 · Corrected the 1O Arabian Sea control and Japan lower-wind errors. [1T](docs/atmosphere/1t-terrain.md) selected ridge deflection on O3, passing 14/14 revised checks. Pooled median direction improved by 1.08° while regional medians stayed flat or worsened. Verified the 1O control, Earth comparisons, three development worlds and manifest hashes. Awaiting owner review. Gameplay is unchanged.
 
-- 26 December 2026 · The owner accepted [`O3_soft`](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) (`α_air = 0.25`) from 1O at `ddabbdb` as the frozen atmospheric+ocean base for `1T`, updating the two DJF exception caps (`Arabian Sea` sfc `20.34°`, `N. Atlantic` sfc `18.06°`). Gameplay is unchanged.
+- 26 December 2026 · The owner accepted [`O3_soft`](docs/atmosphere/1o-ocean-currents.md#owner-decision--26-december-2026) (`α_air = 0.25`) from 1O at `6044840` as the frozen atmospheric+ocean base for `1T`, updating the two DJF exception caps (`Arabian Sea` sfc `20.34°`, `N. Atlantic` sfc `18.06°`). Gameplay is unchanged.
 
 - 26 December 2026 · [Stage 1O gyre-aware ocean currents](docs/atmosphere/1o-ocean-currents.md) scored three candidates on frozen `U2_broad`. All three passed every SST mark (`O2_gyre_upwell`/`O3_soft`: `2.014°C` 4-box MAE, `1.183°C` global MAE, Labrador sign fixed, seasonal Somali upwelling present) and 12/14 atmospheric checks, bumping only the two P3 DJF caps by `0.09–0.79°`. Verified hashes and `O0_off == U2_broad`. Awaiting owner decision. Gameplay is unchanged.
 
-- 26 December 2026 · [Reviewed 1R-5b](docs/atmosphere/1r5b-monsoon.md#review--26-december-2026--antigravity) and recorded the owner's decision to switch the frozen atmospheric base for 1O from `U3_reach` to [`U2_broad`](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026) at `d167944`. Gameplay is unchanged.
+- 26 December 2026 · [Reviewed 1R-5b](docs/atmosphere/1r5b-monsoon.md#review--26-december-2026--antigravity) and recorded the owner's decision to switch the frozen atmospheric base for 1O from `U3_reach` to [`U2_broad`](docs/atmosphere/1r5b-monsoon.md#revised-owner-decision--26-december-2026) at `3e17470`. Gameplay is unchanged.
 
 - 26 December 2026 · The owner accepted [U3_reach](docs/atmosphere/1r5b-monsoon.md#owner-decision--26-december-2026) from 1R-5b as the atmospheric base for 1O. A comparison with U2 found no blocker. Gameplay is unchanged.
 
@@ -358,7 +358,7 @@
 
 ## 1.1.0 — [published on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855699905) on 21 December 2026
 
-- 25 December 2026 · **Changed:** Updated the Steam Workshop preview image (`Mod/About/Preview.png`, 725,122 bytes, SHA-256 `66b9433e5e89b7b0b4d8508b701a2c8c83da1ed1c38e6c7bac681adeaed89254`) from revision `9882747` with no code or gameplay changes (`modVersion` remains `1.1.0`). **Verified:** Clean `Release` build (0 warnings, 0 errors), 40 allowlisted files (1,433,675 bytes), 13 valid XML files, Steam Workshop API (`visibility: 0`, `time_updated: 1798131975`, manifest `6281723889918204610`, `file_size: 1590948`), and restored `RimWorld.app/Mods/PlanetsmithLocalWeather` to `Mod/`.
+- 25 December 2026 · **Changed:** Updated the Steam Workshop preview image (`Mod/About/Preview.png`, 725,122 bytes, SHA-256 `66b9433e5e89b7b0b4d8508b701a2c8c83da1ed1c38e6c7bac681adeaed89254`) from revision `46dac04` with no code or gameplay changes (`modVersion` remains `1.1.0`). **Verified:** Clean `Release` build (0 warnings, 0 errors), 40 allowlisted files (1,433,675 bytes), 13 valid XML files, Steam Workshop API (`visibility: 0`, `time_updated: 1798131975`, manifest `6281723889918204610`, `file_size: 1590948`), and restored `RimWorld.app/Mods/PlanetsmithLocalWeather` to `Mod/`.
 
 - [Verified the release](docs/archive/IMPLEMENTATION_PLAN_1.1.0_typhoon_update.md#workshop-1-1-0). All 40 staged files matched the downloaded Workshop copy.
 

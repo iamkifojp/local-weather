@@ -2,7 +2,7 @@
 
 ## Registration · 28 December 2026
 
-Base commit: `ad87e66` (following Antigravity's independent review of 3C in [3c-review.md](3c-review.md)). Offline only — no changes to `src/`, `Mod/`, `tests/`, frozen Phase 1/2/3A/3B/3C modules, `parity-beta*`, RimWorld launches, or remote pushes.
+Base commit: `fa7945e` (following Antigravity's independent review of 3C in [3c-review.md](3c-review.md)). Offline only — no changes to `src/`, `Mod/`, `tests/`, frozen Phase 1/2/3A/3B/3C modules, `parity-beta*`, RimWorld launches, or remote pushes.
 
 ### Pinned inputs
 
@@ -205,7 +205,7 @@ Replace the 3C-1 handoff cohort with **3C-1b `dynamic_rate_both`** (`.local/atmo
 
 ## Claude Code review · 28 December 2026
 
-**3C-1b stands. No rerun needed before 3C-2.** Reviewed `1529730..5f81431`, the saved ledgers, tables and both 3C-1b maps. The original results above are preserved. This section corrects how to read them.
+**3C-1b stands. No rerun needed before 3C-2.** Reviewed `11d5aea..8e1d33e`, the saved ledgers, tables and both 3C-1b maps. The original results above are preserved. This section corrects how to read them.
 
 A read-only rebuild of `dynamic_rate_both` from empty decisions and an empty sample cache converged in 3 passes per world. All `8,885 / 13,957 / 12,476` ledger events matched the saved status, reason and tile. Blocked births, meeting deaths and chosen tiles also matched a rebuild seeded from the no-trail arm. The final passes have the same inputs, so their tracks follow deterministically. The probe's direct row comparison returned false. Missing sea temperatures over land (`NaN`) never compare equal, so that comparison is not evidence either way. All `10/10` unit tests pass. Script and output: `.local/atmosphere/3c1b/review/`.
 

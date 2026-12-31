@@ -1,6 +1,6 @@
 # 3A-2 · Steering and free tracks
 
-Registered 27 December 2026 on be4ccb1. The [review](3a-steering.md#claude-review) already showed drift results on both splits. This is an exploratory comparison. No blind validation claim. Keep all three weights through mapping.
+Registered 27 December 2026 on 2ae7423. The [review](3a-steering.md#claude-review) already showed drift results on both splits. This is an exploratory comparison. No blind validation claim. Keep all three weights through mapping.
 
 See the [owner-approved steering revision](3a-steering-revision.md) for the corrected 25–35° sample, current crossing stop and pending decision. The original review below predates the removal of 79 shared observations.
 
@@ -81,7 +81,7 @@ The rerun commands took 5.93 s and 2.50 s respectively (originally 5.32 s and 2.
 
 ### Evidence to check
 
-Review `be4ccb1..cba5328` against the registration. These exploratory calculations used saved rows after the crossing stop. They are not new acceptance thresholds.
+Review `2ae7423..2c97c63` against the registration. These exploratory calculations used saved rows after the crossing stop. They are not new acceptance thresholds.
 
 - **Steering.** All 19 crossing storms started equatorward at 1/4, with lower winds toward the equator and upper winds away. At the same birth positions, recomputing only the initial northward component as `(1−w) low_v + w high_v + dv` leaves 5 moving equatorward at 3/8 and 4 at 5/12. These are initial directions, not crossing counts. [Fixed steering](../../tools/atmosphere/tracks_3a2.py#L150) ignores strength, so changing intensity alone could hide crossings by ending tracks early.
 - **Growth and decay.** [The experiment](../../tools/atmosphere/tracks_3a2.py#L47) starts at 0.18, omits [1.1’s maturity cap](../../src/Climate/TyphoonSchedule.cs#L410), fixes vigour at 0.825 and only approaches the warm-water target from below. In local `tracks.csv`, take physical speed, years 0–2 births, consecutive six-hour steps starting before age 312 h, land = 0 and sea ≥26°C. Of 9,034 steps, 4,017 gained strength and 5,017 stayed above target unchanged. None weakened. Pressure, humidity and shear have no direct role in this update.
@@ -98,11 +98,11 @@ Read-only review requested. Return findings to the owner. The crossing stop rema
 <a id="antigravity-review-result"></a>
 ## Antigravity review and revised recommendation · 27 December 2026
 
-**Recommendation: keep steering first in 3A-2 and keep environmental intensity in 3B.** Reviewed `be4ccb1..6980908` against the `572306a` registration. Agree with withdrawing the automatic equator cutoff, but recommend **against** moving 3B intensity growth and decay into 3A-2 before finishing fixed-weight steering comparisons and regional corrections.
+**Recommendation: keep steering first in 3A-2 and keep environmental intensity in 3B.** Reviewed `2ae7423..7266cf4` against the `55b9838` registration. Agree with withdrawing the automatic equator cutoff, but recommend **against** moving 3B intensity growth and decay into 3A-2 before finishing fixed-weight steering comparisons and regional corrections.
 
 ### 1. Audit and fixes applied
 
-- **Registration and reproducibility verified.** Registration was committed separately at `572306a` with zero post-registration edits to the rules in `cba5328`. Great-circle movement and parallel-transport endpoint heading in [tracks_3a2.py](../../tools/atmosphere/tracks_3a2.py) are exact. All unchanged registered outputs (`rank.csv`, `scores.csv`, `basins.csv`, `fixtures.csv`, and all three `11-dev*.png` maps) reproduced byte-for-byte on rerun.
+- **Registration and reproducibility verified.** Registration was committed separately at `55b9838` with zero post-registration edits to the rules in `2c97c63`. Great-circle movement and parallel-transport endpoint heading in [tracks_3a2.py](../../tools/atmosphere/tracks_3a2.py) are exact. All unchanged registered outputs (`rank.csv`, `scores.csv`, `basins.csv`, `fixtures.csv`, and all three `11-dev*.png` maps) reproduced byte-for-byte on rerun.
 - **Fixed `self.tile` unit bug in [tracks_3a2.py](../../tools/atmosphere/tracks_3a2.py).** RimWorld's header `averageTileSize` (`0.4957625`) is on a radius-100 sphere, which [TileTyphoons.cs](../../src/Game/TileTyphoons.cs) and [Program.cs](../../tools/atmosphere/reference_3a/Program.cs) convert with `/ 100 * 180 / Math.PI = 0.284051°`. Reading it raw weakened land decay by `1.745×` and inflated 14-day survival (`272 → 214` physical, `227 → 153` matched). Fixing the conversion updates `new_crossing` to `19` physical / `18` matched (`37` runs, median opposing wind `5.47` vs drift `0.18 m/s`; `11-dev-earth40` storm `9476021427680360901` now dies over land before crossing at matched speed), physical warm-ocean steps (`< 312 h`, `land = 0`, `sea ≥ 26°C`) to `8,907` (`3,993` gained, `4,914` unchanged, `0` weakened), and physical `+24 h ≥ 0.55` to `245/425 (57.6%)`.
 - **Quantified `original` / `bend` overlap and added [bend_diagnostics.csv](3a2/bend_diagnostics.csv).** `original` and `bend` (`20–35°`) share `6,585` pairs (`46.8%` of `bend`) in `20–25°`. [motion_3a2.py](../../tools/atmosphere/motion_3a2.py) now also scores non-overlapping `bend_25_35` and interpolates saved ERA5 `850`, `250`, and `600 hPa` winds onto `bend` (equal-basin vector error, m/s, even / odd at `drift = 2`):
 

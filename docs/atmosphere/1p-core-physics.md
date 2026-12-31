@@ -66,7 +66,7 @@ Outputs are written to ignored `.local/atmosphere/1p/`. [ERA5 credits](1c-earth-
 
 ## Results and recommendation
 
-**25 December 2026 · Scored once at `394dc75` with no subsequent physics or gate changes. `P3_belts` passed 6 of 7 pre-registered gates (`freeze_candidate = None`).** Global SLP correlation jumped from `0.596–0.681` to `0.840–0.897` across all four seasons, opposing tropical upper trades dropped from `9/16` to `0/16`, all four surface trade-wind boxes improved by `17–19°`, and all dev-world belt checks and seam checks passed. The single missed gate (`midlat_non_regression`) first appeared at `P1_drag` alongside reduced midlatitude surface-to-850 hPa turning (`12.81° → 5.79°` vs ERA5 `7.50°`). Two agreeing NH westerly surface cells exceeded `+10°` delta (both still stay well inside `agrees` at `17.9°` and `22.0°`).
+**25 December 2026 · Scored once at `1538a05` with no subsequent physics or gate changes. `P3_belts` passed 6 of 7 pre-registered gates (`freeze_candidate = None`).** Global SLP correlation jumped from `0.596–0.681` to `0.840–0.897` across all four seasons, opposing tropical upper trades dropped from `9/16` to `0/16`, all four surface trade-wind boxes improved by `17–19°`, and all dev-world belt checks and seam checks passed. The single missed gate (`midlat_non_regression`) first appeared at `P1_drag` alongside reduced midlatitude surface-to-850 hPa turning (`12.81° → 5.79°` vs ERA5 `7.50°`). Two agreeing NH westerly surface cells exceeded `+10°` delta (both still stay well inside `agrees` at `17.9°` and `22.0°`).
 
 ### Gate summary (`1b_seasonal` primary + dev worlds)
 
@@ -141,7 +141,7 @@ Zero non-finite values, zero seam flags, and zero wrap differences across all Ea
 
 ## Owner decision and review
 
-**26 December 2026 · Accepted.** The owner froze `P3_belts` from `394dc75` as the planetary base for `1R-5`. The two exceptions apply only to the North Atlantic DJF (+12.48°) and North Pacific JJA (+10.85°) surface westerlies. The 10° gate stays in force. The original 6/7 result and null automatic selection stand. Keep `R_SFC_OCEAN = 0.13`. The owner skipped the proposed 0.16 trial.
+**26 December 2026 · Accepted.** The owner froze `P3_belts` from `1538a05` as the planetary base for `1R-5`. The two exceptions apply only to the North Atlantic DJF (+12.48°) and North Pacific JJA (+10.85°) surface westerlies. The 10° gate stays in force. The original 6/7 result and null automatic selection stand. Keep `R_SFC_OCEAN = 0.13`. The owner skipped the proposed 0.16 trial.
 
 **Vertical structure.** The preliminary plan suggested a 0.25–0.35 surface contribution at 250 hPa. The registered equation retains 0.10 of the belt and zero direct surface thermal pressure. This limits the surface trade pattern carried aloft while retaining a weak belt signal. The smoothed column temperature supplies the main upper pressure gradient. P2 changed several terms together, so the ladder cannot isolate the effect of the 0.10 coefficient.
 
@@ -161,6 +161,6 @@ Zero non-finite values, zero seam flags, and zero wrap differences across all Ea
 
 ## Handoff
 
-- Codex verified all 39 code and 22 output hashes before the reporting changes. The original manifest identifies the runner at `394dc75`. Its outputs remain intact.
+- Codex verified all 39 code and 22 output hashes before the reporting changes. The original manifest identifies the runner at `1538a05`. Its outputs remain intact.
 - A targeted Python check reconstructed days 20 and 50 for the primary input and day 20 for the temperature control. All 20 turning rows matched the original model values and 1C seasonal observations. All 10 rows in `.local/atmosphere/1p/review/diagnostics.csv` retained the original Arabian Sea metrics and added split coverage and ERA5 bearings.
 - No gate rerun, tuning, reserved worlds or game launch. The planetary freeze leaves monsoon reversal for `1R-5` and confirmation at `1E` blocked.

@@ -87,7 +87,7 @@ Run once with `python3 -B -m tools.atmosphere.run_1t6d` into `.local/atmosphere/
 
 ### Execution and integrity
 
-- Pre-registration committed at `ca60ab7` after `python3 -B -m tools.atmosphere.run_1t6d --check` passed.
+- Pre-registration committed at `f196161` after `python3 -B -m tools.atmosphere.run_1t6d --check` passed.
 - Two non-physics runner typos fixed before any scoring output was written: `ice_1t5.ice_weight` → `ice.ice_weight` in `_inherited`, and `anomalies[day]` → `anomalies[0]` in `_monthly_table` (matching `diagnose_1t6c.py`'s annual ocean convention). No equation or constant changed.
 - Structural checks (`112` states across Earth + `11-dev`, `earth30`, `earth40`): `0` non-finite values, `0` seams, cutoff parity `0.0`, solstice parity `0.0`, `H` max row mean `1.97e−16`, mirror error `1.12e−9` (`≤ 1e−7`). `H`'s largest open-ocean wind change was `0.304` (`0.274` in trades `10–25°`, rel units).
 - `Final` and `C+M2` reproduced `1T-6b` within `1e−9` (`regions.csv`) and `1e−6` (caps). All output hashes in `.local/atmosphere/1t6d/manifest.json` match (`0` mismatches) and `planning.txt` is intact and hash-verified.

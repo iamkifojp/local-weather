@@ -63,7 +63,7 @@ Direction needs ERA5 ≥1 m/s and prediction ≥0.3 m/s. Vector errors keep all 
 
 ## Stage 2 · Broad wind over high ground, registered before scoring · 26 December 2026
 
-Stage 1, run once at `1030814`, found that the broad part dominates (3.08 of 4.17 m²/s² at mountain edges against 0.84 local). The full local rule met every criterion on the registered split with a 10.5% gain, but reached only 8.7% in reverse, so it is unconfirmed. In the two higher drag quarters O3 turns the surface wind 32–34° from 850 hPa where ERA5 turns 16° and 12°, while O3's surface wind is also too strong. High ground lies closer to 850 hPa, so this supports two related faults: terrain drag that over-turns the wind, and a surface wind on plateaus driven by *sea-level* pressure although the ground sits high in the lower atmosphere.
+Stage 1, run once at `23db7a2`, found that the broad part dominates (3.08 of 4.17 m²/s² at mountain edges against 0.84 local). The full local rule met every criterion on the registered split with a 10.5% gain, but reached only 8.7% in reverse, so it is unconfirmed. In the two higher drag quarters O3 turns the surface wind 32–34° from 850 hPa where ERA5 turns 16° and 12°, while O3's surface wind is also too strong. High ground lies closer to 850 hPa, so this supports two related faults: terrain drag that over-turns the wind, and a surface wind on plateaus driven by *sea-level* pressure although the ground sits high in the lower atmosphere.
 
 These hypotheses came from diagnostics that include both halves. The parameters below are chosen on one half only.
 
@@ -85,7 +85,7 @@ Then add the frozen Stage 1 local rule and report end-to-end error at the tile a
 
 **No version yet beats a forecast of calm on vector error.** At mountain edges the observed seasonal wind has an RMS of 1.38 m/s. O3 misses by 1.75 and the best rules by 1.44–1.45. RMSE gains here mostly reflect weaker wind, as the *slow only* control shows. Direction and similarity are the meaningful gains.
 
-Stage 1 ran once at `1030814` and Stage 2 once at `1968393`. No parameter was changed after scoring.
+Stage 1 ran once at `23db7a2` and Stage 2 once at `2a7b31d`. No parameter was changed after scoring.
 
 ### Playable edges
 
