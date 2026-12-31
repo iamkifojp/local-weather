@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0 — 31 December 2026 (staged)
+
+Local Weather 1.2.0 is staged for Steam Workshop upload (not yet published). The whole planet now has moving weather: highs, lows, fronts and typhoons cross it, and each colony gets what passes over it.
+
+- Wind is calculated from your planet's own land, sea and mountains.
+- Turbine output follows the local wind speed, and falls when a turbine faces across the wind. Both can be changed in the settings.
+- Winter storms (bomb cyclones) bring heavy snow or blizzards, with early signs, a red L and fronts on the world map, and up to 12 hours of warning.
+- Typhoons have their own size, strength and path. Strong storms damage exposed buildings, crops and trees.
+- The Sky Panel, drifting cloud shadows, and clouds on the world map.
+- Settings for how many typhoons form, how strong they get, storm wind damage and turbines, in English, Japanese and Simplified Chinese.
+- Optional Real Earth (Worldbuilder) now runs 1.2 weather.
+- Existing saves keep 1.1 weather until you switch them in the settings. 1.2 has no coastal fog, and site searches cannot look for blizzards, heavy snow or fog.
+- For the best results, generate 100% of the planet.
+
 ## Unreleased · Developer trial
 
 - 31 December 2026 · New animated [preview image](docs/atmosphere/6e-presentation.md#new-preview-31-december-2026) with a typhoon and a bomb cyclone, approved by the owner. Under 1 MiB.
