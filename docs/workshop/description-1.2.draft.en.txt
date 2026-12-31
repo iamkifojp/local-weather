@@ -1,0 +1,107 @@
+Ever spent half an hour picking the perfect spot for a colony, only to settle in a temperate forest again?
+
+In vanilla, I mostly look at the biome, hills and growing days. But if I'm going to spend five years digging into a mountain, [b]I'd quite like to know which side gets all the rain.[/b]
+
+That's why [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url] caught my eye. It already works out where mountains block the rain and how ocean currents affect the coast. I made [b]Local Weather[/b] so you'd feel the difference once you land.
+
+[b]New in 1.2:[/b] highs, lows, fronts and storms now move across the whole planet. New games start with it. You can go back to 1.1 weather in the settings.
+
+[img]https://images.steamusercontent.com/ugc/14556003965219367687/FCE9FC0C3F157F596604933FEF4637D901950D1E/[/img]
+
+[h2]Before you land[/h2]
+
+Select a tile on the world map and open [b]Weather[/b]. If a storm is on its way, it tells you first: "A strong typhoon will arrive about 2 days after landing." You can move along the coast, or land anyway.
+
+[img]{{NEW GIF: choosing a site}}[/img]
+
+Below that is a year of weather.
+[list]
+[*][b]The lines[/b] show average daytime and overnight temperatures.
+[*][b]Check the gold whiskers too.[/b] They show typical lows and highs each quadrum. Pale tips show how far cold snaps or heat waves could push them. Before planting rice, check the low end. Even when nights average 8°C, you can still get frost.
+[*][b]The bars[/b] show how often it rains (blue) or snows (white). Hover over a bar for the numbers.
+[*][b]The icons[/b] fill in the details. Which way does the wind blow? How many typhoons come in a year? Do winter storms reach this far?
+[/list]
+
+Click [b]Pin site[/b] to compare two tiles. I check summer winds before trusting a full freezer to two turbines.
+
+With [b]Rim Embark[/b] or [b]Landing Tile Filter[/b], you can also search the whole planet for snow, monsoons, calm places or typhoon coasts.
+
+[h2]After you land[/h2]
+
+Your colony gets whatever passes over it. You can see clouds on the world map and their shadows sliding over your fields. A small sky panel shows the clouds and wind, and what to watch for next.
+
+[img]{{NEW GIF: clouds, shadows and the sky panel}}[/img]
+
+[b]Behind a mountain range[/b], you might go days without rain. Then a flash of dry lightning sets the forest on fire.
+
+[b]In monsoon country[/b], a dry winter gives way to days of summer rain. If you're relying on solar panels, have a backup ready.
+
+[img]https://images.steamusercontent.com/ugc/10640029497783965976/CD969E6E1F5776B156A7791E940A1C2C914B55FC/[/img]
+
+[b]On the plains[/b], a muggy afternoon can end in a line of thunderstorms sweeping through your colony. The worst can bring tornadoes.
+
+[img]https://images.steamusercontent.com/ugc/13243920835376482286/3D9288CA88750197E09EC7904D93EBAD6A508275/[/img]
+
+[b]By the sea[/b], nights stay mild. Far inland, temperatures swing more sharply and winter snow can last for days.
+
+[h2]Winter storms[/h2]
+
+In the colder months, some lows deepen into winter storms. Sometimes the sky panel shows thin, high cloud or a ring around the sun first. Up to 12 hours before the storm arrives, an alert tells you whether to expect rain, heavy snow or a blizzard.
+
+On the world map, a red L marks the centre. The red line is the warm front and the blue line is the cold front behind it.
+
+[img]{{NEW GIF: winter storm}}[/img]
+
+[h2]Typhoons[/h2]
+
+Unusual swells or a red sunset can mean a typhoon is coming. Missed them? You'll still get a countdown alert up to 12 hours before it hits.
+
+Once warned, track it on the world map. A white dot marks the storm centre, dashed circles show where it may go, and the red outline shows where rain may fall.
+
+Strong typhoons damage exposed buildings, crops and trees. Walls, rock and mature trees give shelter. If the wind suddenly drops, you may be in the eye. The other side is still to come.
+
+A strong typhoon can also bring a tornado or two. Only the first triggers a warning.
+
+[img]{{NEW GIF: typhoon wind damage}}[/img]
+
+[img]https://images.steamusercontent.com/ugc/12790836864905153343/F25424C1DBC50BBB1EB5B68F4DE4AA160FE02D20/[/img]
+
+[h2]How it works[/h2]
+
+[b]Wind.[/b] Local Weather reads your planet's land, sea, height and seasons, then works out its winds. Mountains, valleys and coasts change them again around your colony, and your turbines follow.
+
+[b]Rain.[/b] Planetsmith still decides how much rain a place gets in a year. Local Weather decides when it falls.
+
+[b]Typhoons.[/b] They form over open seas at 26°C or warmer and travel on the planet's winds. They gain strength over warm water and weaken over land or cooler seas.
+
+[b]Unusual planets.[/b] If your planet's seas are extremely hot, or its land is so cold that it would hardly ever snow, Local Weather adjusts its storm or rain calculations to keep the weather believable. Your map, temperatures, everyday wind and yearly rain stay the same. The [b]Your planet[/b] page in the settings shows what it changed. Most planets need nothing.
+
+[h2]Settings[/h2]
+
+Choose how many typhoons form and how strong they get. You can also turn off wind damage, tornadoes or floods.
+
+Generate 100% of the planet. The winds need all of it. Plenty of ocean brings more variety. Larger planets can affect performance.
+
+[h2]Before you subscribe[/h2]
+[list]
+[*][b]Load order[/b] — RimWorld 1.7, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615]Planetsmith[/url], then Local Weather.
+[*][b]Odyssey is optional.[/b] It adds dust storms, river floods and gravships.
+[*][b]Existing colonies[/b] — You can add Local Weather mid-game. Existing saves use 1.1 weather until you switch them in the settings. Your biomes, annual rainfall and settlements stay as they are. To remove it, wait for any active storm or tornado to pass, then save and keep a backup.
+[*][b]Real Earth[/b] — Local Weather doesn't work with Planetsmith's Real Earth planet yet.
+[*][b]Incompatible mods[/b] — Atmosphere Overhaul, Dynamic Atmosphere, Seasonal Weather, Nature's Pretty Sweet: Weather Effects, and Predictable Weather all try to choose the weather too.
+[/list]
+
+[h2]Visuals and credits[/h2]
+
+Local Weather uses the game's weather effects. Filmed with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3835737267]Realistic Rain[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3836456822]Realistic Water[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3838111458]Weather Reimagined[/url], [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3850358035]Weathering[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2260097569]ReGrowth 2[/url]. All five are optional. ReGrowth 2 also adds biome content. Thank you to their authors.
+
+[h2]Other mods by iamkifojp[/h2]
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3851115665][b]Just Pedal[/b][/url] — human-powered bicycles.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854890695][b]Glycogen[/b][/url] — colonists have muscles that run out, so hard work, food and rest matter.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3852057616][b]Job Posting[/b][/url] — colonists learn about work from people and notice boards, not telepathy.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3843949533][b]Paper Memories[/b][/url] — logbooks your colonists write themselves.
+[/list]
+
+[hr][/hr]
+[i]Local Weather was developed with AI-assisted code and artwork.[/i]

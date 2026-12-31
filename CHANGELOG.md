@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [6E draft](docs/atmosphere/6e-presentation.md). Drafted the English 1.2 Workshop page, update note and a list of four new GIFs for the owner's approval. Nothing captured. The live page is unchanged.
+
 - 31 December 2026 · [6D follow-up](docs/atmosphere/6d-performance.md#follow-up-from-the-6d-review). Winter storms add no measurable tick cost. Site searches begun before the planet is ready start over in Rim Embark and are cleared in Landing Tile Filter, and 1.1-only choices in saved presets are ignored. Two windowed runs passed. No gameplay changes.
 
 - 31 December 2026 · [6D performance and compatibility](docs/atmosphere/6d-performance.md). Seven checks passed, including 60,000 timed ticks, one and three settlements, the open world map, both site filters, three visual mods, Location Matters, Predictable Weather safeguards and a crewed gravship round trip. Warm ticks were close to 1.1. On this Mac, 1.2 added about two seconds to loading and raised peak managed memory. Release builds clean. No gameplay changes.

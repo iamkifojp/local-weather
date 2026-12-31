@@ -3357,3 +3357,9 @@ For the final version. The trial build stays as it is for T3.
 - [Both run with the owner's approval](docs/atmosphere/6d-performance.md#follow-up-from-the-6d-review), one windowed scenario each, passed 1/1 (`pickle-u7pzprqy`, `pickle-ejzvr77o`). Release builds clean. No gameplay changes, no full suite. Temporary test link removed.
 - Winter storms add no measurable tick cost. Landing Tile Filter clears an early search without saying so, and the player searches again. 6C-6's note is corrected.
 - No earlier blockers remain. Accepted misses, policy skips and owner deferrals stand. **Next: 6E, Claude Code.** Local `main`, unpushed.
+
+### 6E draft ready · 31 December 2026 · Claude Code
+
+- Phase gate clear after the 6D follow-up. [Draft page, update note and shot list](docs/atmosphere/6e-presentation.md) await the owner. No game launch, no code change.
+- 1.2 never shows fog on the colony map, so the page drops coastal fog and GIF 4. The page assumes 1.2 is the default for new games, with other wording ready if it is not.
+- **Next:** on approval, merge `main` into `showcase-capture`, search storm dates offline, then one still per shot. Two outdated in-game tips to fix before 6B-3. Local `main`, unpushed.
