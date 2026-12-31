@@ -306,7 +306,7 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 
 **6B-3 · Translation.** Japanese and Simplified Chinese. 184 of 533 text keys are missing in each today, and later stages will add more. "Cloudy" is written directly in [the code](../../src/Patches/AtmospherePatches.cs), so it needs a key first. The old tornado tooltips still say squall lines. Use the game's own terms. The owner reviews the Chinese.
 
-**Status, 31 December 2026 · Claude Code.** Translated and checked, waiting for the owner's review of the Chinese.
+**Status, 31 December 2026 · Claude Code.** **Complete.** The owner accepted the Chinese.
 
 - 322 of 667 entries were missing in each language, and six more were out of date. All 668 now exist in both, in the same files as English. "Cloudy" has its own entry.
 - Realistic is now 写实 everywhere in Chinese. The turbine options said 拟真.
@@ -330,7 +330,7 @@ The [scope estimate](6c2-wind-diagnosis.md#cold-cyclone-decision) covers the mod
 ## 6E to 6G
 
 - **6E · Claude Code.** Lead with what a player sees when choosing a site and living through a storm. State that Local Weather moderates planets outside its normal range. Send raw clips before making any GIF. Capture on `showcase-capture`. The Japanese page follows the final English.
-- **6F · Antigravity.** Ordinary play at normal speed: cloud motion, moving shadows, squalls, dusk and sandstorms. This is also the time for the owner's 4E comfort review and HUD mouse checks.
+- **6F · Antigravity.** [Brief](6f-visual-review.md). Ordinary play at normal speed: cloud motion, moving shadows, squalls, dusk and sandstorms. This is also the time for the owner's 4E comfort review and HUD mouse checks.
 - **6G · Codex.** Version number, changelog, NumPy licence notice (missing from [NOTICE.txt](../../Mod/NOTICE.txt)), package without test files, and one clean load of that package.
 
 ## Not in this release
