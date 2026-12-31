@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PlanetsmithLocalWeather</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../../src/Climate/real-earth-sea.bin" LogicalName="PlanetsmithLocalWeather.real-earth-sea.bin" />
+    <Compile Include="../../../src/Climate/*.cs" Link="Climate/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

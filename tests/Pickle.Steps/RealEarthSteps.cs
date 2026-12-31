@@ -22,6 +22,7 @@ namespace PlanetsmithLocalWeather.Tests;
 public static class RealEarthSteps
 {
     private const string RealBinPath = "<project>/.local/atmosphere/6c5/real.bin";
+    private const double ExpectedOfflineEarthStormsUsed = 69.70; // From Check6H on real.bin + shipped sea table, seed 725196403 ('Earth')
 
     private static readonly (string Name, float Lon, float Lat)[] Cities =
     [
@@ -116,11 +117,17 @@ public static class RealEarthSteps
         ctx.Assert(Mathf.Abs(high - 34.7f) <= 0.1f, $"1.2 off high {high:F2} C drifted from 34.7 C baseline.");
     }
 
-    [Then("the Real Earth climate matches real.bin and reports the seven cities", TimeoutSeconds = 120)]
+    [Then("the Real Earth climate matches real.bin on land and uses the measured sea on ocean", TimeoutSeconds = 120)]
     public static void ClimateAndRealBin(PickleContext ctx)
     {
         ctx.Assert(!PlanetsmithClimateCache.IsValid, "PlanetsmithClimateCache.IsValid must stay false.");
         ctx.Require(File.Exists(RealBinPath), $"Missing {RealBinPath}.");
+        PlanetLayer surface = Find.WorldGrid.Surface;
+        ctx.Require(RealEarthClimate.TryGet(Find.World, surface, out RealEarthClimate? re, out string reWhy), $"RealEarthClimate.TryGet failed: {reWhy}");
+        ctx.Assert(re!.UsesMeasuredSea, $"Expected UsesMeasuredSea == true (spread {re.SeaSpreadC:F4} C).");
+        ctx.Assert(re.SeaSpreadC < 0.1, $"Expected SeaSpreadC < 0.1 C, got {re.SeaSpreadC:F4} C.");
+        Note($"RealEarthClimate: UsesMeasuredSea={re.UsesMeasuredSea}, SeaSpreadC={re.SeaSpreadC:F4} C");
+
         bool copied = WorldClimate.TryCopy(out AtmosphereTiles? tiles, out string why);
         ctx.Require(copied && tiles != null, $"WorldClimate.TryCopy failed: {why}");
         Note($"WorldClimate.TryCopy: {copied} ({tiles!.LatitudeDeg.Length} tiles)");
@@ -142,11 +149,11 @@ public static class RealEarthSteps
         double[] el = ReadD(f, n), wi = ReadD(f, n), su = ReadD(f, n);
         double[] tn = ReadD(f, 360), ts = ReadD(f, 360);
 
+        EarthSeaTable table = EarthSeaTable.Default;
         int landDiff = 0, seaDiff = 0, elDiff = 0, tnDiff = 0, tsDiff = 0;
-        int wiGt0 = 0, wiGt1e4 = 0, wiGt1e2 = 0, suGt0 = 0, suGt1e4 = 0, suGt1e2 = 0;
-        double maxEl = 0, maxLon = 0, maxLat = 0, maxWi = 0, maxSu = 0;
-        int worstWi = -1, worstSu = -1;
-        PlanetLayer surface = Find.WorldGrid.Surface;
+        int nonOceanGt1e4 = 0, nonOceanGt1e2 = 0, oceanTiles = 0, rawOceanDrift = 0;
+        double maxEl = 0, maxLon = 0, maxLat = 0, maxWiNonOcean = 0, maxSuNonOcean = 0, maxOceanTableDiff = 0;
+        int worstWi = -1, worstSu = -1, worstOcean = -1;
 
         for (int i = 0; i < n; i++)
         {
@@ -162,17 +169,26 @@ public static class RealEarthSteps
             if (dl > maxLon) maxLon = dl;
             if (da > maxLat) maxLat = da;
 
-            double dw = Math.Abs(tiles.WinterC[i] - wi[i]);
-            if (dw > 0) wiGt0++;
-            if (dw > 1e-4) wiGt1e4++;
-            if (dw > 1e-2) wiGt1e2++;
-            if (dw > maxWi) { maxWi = dw; worstWi = i; }
-
-            double ds = Math.Abs(tiles.SummerC[i] - su[i]);
-            if (ds > 0) suGt0++;
-            if (ds > 1e-4) suGt1e4++;
-            if (ds > 1e-2) suGt1e2++;
-            if (ds > maxSu) { maxSu = ds; worstSu = i; }
+            if (tiles.IsOcean[i])
+            {
+                oceanTiles++;
+                var (tw, tsVal) = table.Sample(tiles.LongitudeDeg[i], tiles.LatitudeDeg[i]);
+                double od = Math.Max(Math.Abs(tiles.WinterC[i] - tw), Math.Abs(tiles.SummerC[i] - tsVal));
+                if (od > maxOceanTableDiff) { maxOceanTableDiff = od; worstOcean = i; }
+                // Confirm Real Earth's own tile.temperature was never modified.
+                double rawExpected = 27.0 * Math.Pow(Math.Cos(tiles.LatitudeDeg[i] * Math.PI / 180.0), 1.6) - 2.0;
+                if (Math.Abs(surface.Tiles[i].temperature - rawExpected) > 0.06)
+                    rawOceanDrift++;
+            }
+            else
+            {
+                double dw = Math.Abs(tiles.WinterC[i] - wi[i]);
+                double ds = Math.Abs(tiles.SummerC[i] - su[i]);
+                if (dw > 1e-4 || ds > 1e-4) nonOceanGt1e4++;
+                if (dw > 1e-2 || ds > 1e-2) nonOceanGt1e2++;
+                if (dw > maxWiNonOcean) { maxWiNonOcean = dw; worstWi = i; }
+                if (ds > maxSuNonOcean) { maxSuNonOcean = ds; worstSu = i; }
+            }
         }
         for (int i = 0; i < 360; i++)
         {
@@ -183,15 +199,17 @@ public static class RealEarthSteps
         string wiInfo = worstWi >= 0 ? $"tile {worstWi} ({surface.Tiles[worstWi].PrimaryBiome?.defName}, got {tiles.WinterC[worstWi]:F5} vs {wi[worstWi]:F5})" : "none";
         string suInfo = worstSu >= 0 ? $"tile {worstSu} ({surface.Tiles[worstSu].PrimaryBiome?.defName}, got {tiles.SummerC[worstSu]:F5} vs {su[worstSu]:F5})" : "none";
         Note($"real.bin (seed {seed}) diff: land={landDiff}, sea={seaDiff}, el={elDiff} (max {maxEl:F6} m), trackN={tnDiff}, trackS={tsDiff}, maxLon={maxLon:F6} deg, maxLat={maxLat:F6} deg");
-        Note($"real.bin winter diff: >0={wiGt0}, >1e-4={wiGt1e4}, >1e-2={wiGt1e2}, max={maxWi:F6} C at {wiInfo}");
-        Note($"real.bin summer diff: >0={suGt0}, >1e-4={suGt1e4}, >1e-2={suGt1e2}, max={maxSu:F6} C at {suInfo}");
+        Note($"non-ocean winter/summer diff: >1e-4={nonOceanGt1e4}, >1e-2={nonOceanGt1e2}, maxW={maxWiNonOcean:F6} C at {wiInfo}, maxS={maxSuNonOcean:F6} C at {suInfo}");
+        Note($"ocean table check: tiles={oceanTiles}, maxDiff={maxOceanTableDiff:E3} C (worst tile {worstOcean}), rawTileTempDrift={rawOceanDrift}");
 
         ctx.Assert(landDiff == 0, $"IsLand differed on {landDiff} tiles.");
         ctx.Assert(seaDiff == 0, $"IsOcean differed on {seaDiff} tiles.");
         ctx.Assert(elDiff == 0, $"ElevationM differed on {elDiff} tiles (max {maxEl}).");
         ctx.Assert(tnDiff == 0 && tsDiff == 0, $"Storm tracks differed (N={tnDiff}, S={tsDiff}).");
-        ctx.Assert(maxWi < 1e-3, $"WinterC max diff {maxWi:F6} C >= 1e-3 C at {wiInfo}.");
-        ctx.Assert(maxSu < 1e-3, $"SummerC max diff {maxSu:F6} C >= 1e-3 C at {suInfo}.");
+        ctx.Assert(maxWiNonOcean < 1e-3, $"Non-ocean WinterC max diff {maxWiNonOcean:F6} C >= 1e-3 C at {wiInfo}.");
+        ctx.Assert(maxSuNonOcean < 1e-3, $"Non-ocean SummerC max diff {maxSuNonOcean:F6} C >= 1e-3 C at {suInfo}.");
+        ctx.Assert(maxOceanTableDiff < 1e-9, $"Ocean tiles did not match EarthSeaTable (max diff {maxOceanTableDiff:E3} C).");
+        ctx.Assert(rawOceanDrift == 0, $"{rawOceanDrift} ocean tiles had modified tile.temperature on the world grid.");
 
         foreach (var (name, cityLon, cityLat) in Cities)
         {
@@ -209,7 +227,7 @@ public static class RealEarthSteps
         }
     }
 
-    [Then("switching on 1.2 weather starts cleanly and controls the colony", TimeoutSeconds = 120)]
+    [Then("switching on 1.2 weather starts cleanly and matches the offline typhoon count", TimeoutSeconds = 120)]
     public static async Task Modern(PickleContext ctx)
     {
         Map map = Find.CurrentMap;
@@ -224,16 +242,15 @@ public static class RealEarthSteps
         ctx.Assert(!PlanetsmithClimateCache.IsValid, "PlanetsmithClimateCache.IsValid must remain false after 1.2 starts.");
         ctx.Assert(controls && src != null, "1.2 does not control the colony.");
 
-        // Advance to daytime if needed so the screenshot shows the colony and Sky HUD clearly.
-        for (int i = 0; i < 24 && GenLocalDate.HourInteger(map) is < 9 or > 16; i++)
-        {
-            for (int t = 0; t < 2500; t++) Find.TickManager.DoSingleTick();
-            await ctx.WaitFrames(2);
-        }
-        await ctx.WaitFrames(30);
-        WeatherMoment m = src!.HourAt(GenTicks.TicksAbs);
-        Note($"screenshot state: hour={GenLocalDate.HourInteger(map)}, weather={map.weatherManager.curWeather.defName}, temp={map.mapTemperature.OutdoorTemp:F2} C, anomaly={m.AnomalyC:F2} C, localMs={m.LocalMs:F2}, cover={m.Cover:F2}, rainMm={m.Mm:F2}");
-        await Shoot(ctx, "colony-h1");
+        PlanetReport? report = LiveAtmosphere.Planet?.Report;
+        ctx.Require(report != null && report.Own.HasValue, "Missing PlanetReport or tropical sea stats.");
+        SeaPattern own = report!.Own!.Value;
+        Note($"planet report: seed={report.Seed}, tropicalSeaMean={own.MeanC:F3} C, fall={own.FallC:F3} C, range={own.RangeC:F3} C, stormsFound={report.StormsFound:F2}/yr, stormsUsed={report.StormsUsed:F2}/yr, changed={report.Changed}");
+        ctx.Assert(Math.Abs(own.MeanC - 26.7) <= 0.2, $"In-game tropical sea mean {own.MeanC:F3} C missed 26.7 +/- 0.2 C.");
+        ctx.Assert(report.StormsUsed is >= 68.0 and <= 73.0, $"In-game typhoons/yr {report.StormsUsed:F2} missed 68-73.");
+        ctx.Assert(!report.Changed, $"Expected PlanetCheck to change nothing on Real Earth + measured sea, got Changed={report.Changed}.");
+        ctx.Assert(Math.Abs(report.StormsUsed - ExpectedOfflineEarthStormsUsed) < 0.05,
+            $"In-game typhoons/yr {report.StormsUsed:F2} differed from offline {ExpectedOfflineEarthStormsUsed:F2} (seed {report.Seed}).");
     }
 
     [Then("two days of 1.2 weather on Real Earth run cleanly", TimeoutSeconds = 240)]

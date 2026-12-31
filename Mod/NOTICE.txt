@@ -13,3 +13,14 @@ PARTICULAR PURPOSE. See the GNU General Public License for more details.
 The full licence is in the LICENSE file next to this one.
 
 Source code: https://github.com/iamkifojp/local-weather
+
+Ocean temperature data (Real Earth loader):
+Contains modified Copernicus Climate Change Service information 2026. Neither
+the European Commission nor ECMWF is responsible for any use that may be made
+of the Copernicus information or data it contains.
+
+Derived from the ERA5 1990-2019 6-hourly climatology (0.25 degree sea surface
+temperature and 2 m air temperature) provided by the Copernicus Climate Change
+Service (C3S), accessed through WeatherBench 2 (Rasp et al., 2023,
+arXiv:2308.15560), under the Copernicus licence (CC BY 4.0 / Copernicus C3S
+licence).

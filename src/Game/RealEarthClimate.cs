@@ -40,14 +40,30 @@ internal sealed class RealEarthClimate
     private readonly System.WeakReference<WorldComponent> componentRef;
     private readonly int tileCount;
     private readonly TileScale tileScale;
+    private readonly bool useMeasuredSea;
+    private readonly double seaSpreadC;
     private ushort[]? coastDistance;
 
-    private RealEarthClimate(World world, WorldComponent component, int tileCount, TileScale tileScale)
+    internal bool UsesMeasuredSea => useMeasuredSea;
+    internal double SeaSpreadC => seaSpreadC;
+
+    private RealEarthClimate(World world, WorldComponent component, PlanetLayer surface, TileScale tileScale)
     {
         worldRef = new(world);
         componentRef = new(component);
-        this.tileCount = tileCount;
+        tileCount = surface.TilesCount;
         this.tileScale = tileScale;
+        List<Tile> tiles = surface.Tiles;
+        useMeasuredSea = EarthSeaTable.IsEvenSea(
+            tileCount,
+            i => tiles[i] != null && IsOcean(tiles[i]),
+            i => surface.LongLatOf(new PlanetTile(i, surface)).y,
+            i => tiles[i]?.temperature ?? double.NaN,
+            out seaSpreadC);
+        if (useMeasuredSea)
+            Log.Message($"[Local Weather] Real Earth sea temperatures are even along latitudes (mean spread {seaSpreadC:F2} C); using the measured ERA5 sea table for 1.2 weather.");
+        else
+            Log.Message($"[Local Weather] Real Earth sea temperatures vary along latitudes (mean spread {seaSpreadC:F2} C); keeping the planet's own sea temperatures.");
     }
 
     /// <summary>
@@ -102,7 +118,7 @@ internal sealed class RealEarthClimate
             return true;
         }
 
-        cached = climate = new RealEarthClimate(world, component, count, TileScale.Of(surface));
+        cached = climate = new RealEarthClimate(world, component, surface, TileScale.Of(surface));
         why = string.Empty;
         return true;
     }
@@ -114,12 +130,18 @@ internal sealed class RealEarthClimate
 
     private static double Height(float elevation) => Mathf.RoundToInt(elevation + 8192f) - 8192;
 
-    private static bool TrySeasonal(PlanetLayer surface, int id, Vector2 at, out double winter, out double summer)
+    private bool TrySeasonal(PlanetLayer surface, int id, Vector2 at, out double winter, out double summer)
     {
         winter = summer = 0;
         Tile? tile = surface.Tiles[id];
         if (tile?.PrimaryBiome == null || !float.IsFinite(at.x + at.y + tile.elevation + tile.temperature))
             return false;
+
+        if (useMeasuredSea && IsOcean(tile))
+        {
+            (winter, summer) = EarthSeaTable.Default.Sample(at.x, at.y);
+            return double.IsFinite(winter) && double.IsFinite(summer);
+        }
 
         double amp;
         if (IsOcean(tile) || IsLake(tile))
