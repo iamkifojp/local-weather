@@ -8,6 +8,7 @@ The whole planet now has moving weather. Highs, lows, fronts and typhoons cross 
 - Typhoons have their own size, strength and path. Strong storms damage exposed buildings, crops and trees.
 - The Sky Panel, cloud shadows, and clouds on the world map.
 - Settings for how many typhoons form, how strong they get, wind damage and turbines.
+- Real Earth (Worldbuilder) now runs 1.2 weather. It is optional.
 
 Existing saves keep 1.1 weather until you switch them in the settings. 1.2 has no coastal fog, and site searches cannot look for blizzards, heavy snow or fog.
 

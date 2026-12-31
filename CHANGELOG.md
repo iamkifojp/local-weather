@@ -2,6 +2,8 @@
 
 ## Unreleased · Developer trial
 
+- 31 December 2026 · [6E media and text](docs/atmosphere/6e-presentation.md#final-media-31-december-2026) finished. The mod description, README, Workshop draft and new-weather tip describe 1.2. XML and build checked, no game launch.
+
 - 31 December 2026 · Fixed cloud shadows, storm mist and wind streaks being drawn twice a frame with Weather Reimagined, which made shadows too dark and streaks too fast. Found while filming for 6E.
 
 - 31 December 2026 · [First 6E stills](docs/atmosphere/6e-presentation.md#first-stills-31-december-2026) for the 1.2 page, from the 1.1 colonies. Awaiting approval. No mod code changed.

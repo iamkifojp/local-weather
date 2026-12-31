@@ -4,7 +4,7 @@ Local Weather 1.2 simulates the wind and clouds of your entire planet. Weather s
 
 [b]New games start with 1.2 weather.[/b] Existing saves keep 1.1 weather until you switch them in the settings.
 
-[img]{{A: the planet's clouds in motion on the world map, with typhoons}}[/img]
+[img]{{gif-A-planet.gif}}[/img]
 
 [h2]Planetary wind[/h2]
 
@@ -12,10 +12,10 @@ Land and sea warm and cool at different rates. The pressure differences drive th
 
 Around each colony, the nearby terrain changes the wind again. High ground gives shelter from one direction and may leave another exposed.
 
-[img]{{B1: wind map of an Earth-like planet, winter}}[/img]
+[img]{{gif-B1-wind-earthlike.gif}}[/img]
 [i]Four days of northern winter on an Earth-like planet, drawn from the mod's own wind data.[/i]
 
-[img]{{B2: wind map of Real Earth, winter}}[/img]
+[img]{{gif-B2-wind-real-earth.gif}}[/img]
 [i]The same on Real Earth. Look for the trade winds, the westerlies of the Southern Ocean and Asia's winter monsoon.[/i]
 
 [h2]How the model fits your planet[/h2]
@@ -26,7 +26,7 @@ Local Weather reads the terrain and seasonal temperatures of each planet and est
 
 A warm front brings thickening cloud, then steady rain. A cold front brings heavier showers, a shift in the wind and cooler air. Cloud shadows drift across the ground, and the Sky Panel shows what is overhead.
 
-[img]{{C1: cloud shadows crossing the colony}}[/img]
+[img]{{gif-C-cloud-shadows.gif}}[/img]
 
 The [b]Sky Panel[/b] has three icons:
 [list]
@@ -34,15 +34,15 @@ The [b]Sky Panel[/b] has three icons:
 [*][b]Clouds.[/b] Ten cloud types, by day and by night. High, thin cloud is often the first sign of a front.
 [*][b]Weather.[/b] Current conditions, or a red warning icon in dangerous weather.
 [/list]
-Point at an icon to learn what it means and what to watch for next.
+Point at an icon to learn more.
 
-[img]{{C2: a selection of Sky Panel icons}}[/img]
+[img]{{C2-sky-panels.jpg}}[/img]
 
 [h2]Winter storms[/h2]
 
 In the colder months, some lows deepen rapidly into large storms known as bomb cyclones. Most bring rain or snow, and the coldest can bring blizzards. A ring around the sun in the Sky Panel, or a red sunrise, may appear a day ahead. The alert follows up to 12 hours before the storm. The world map marks the centre with a red L and shows its warm and cold fronts.
 
-[img]{{D: left, a winter storm's front reaches the colony on the world map; right, the blizzard and the Sky Panel warning}}[/img]
+[img]{{gif-D-winter-storm.gif}}[/img]
 
 [h2]Typhoons[/h2]
 
@@ -50,7 +50,8 @@ Typhoons form over warm sea, are carried by the planet's winds, and weaken over 
 
 Strong wind damages exposed buildings, crops and trees. Rock, walls and mature trees provide shelter. After the eye passes, the wind returns from the opposite side.
 
-[img]{{E: left, a typhoon reaches the colony on the world map; right, wind damage and the Sky Panel warning}}[/img]
+[img]{{gif-E-typhoon.gif}}[/img]
+[i]Filmed with storm wind damage set to Realistic.[/i]
 
 [h2]Challenges for you in Local Weather[/h2]
 
@@ -63,7 +64,7 @@ The location of a colony now affects how it is built and powered.
 [*][b]Dry interiors.[/b] Hot days, cold nights, and dry lightning that can start fires.
 [/list]
 
-[img]{{F: two turbines, one facing the wind and one across it}}[/img]
+[img]{{F-turbines-compare.png}}[/img]
 
 [b]For a harder game,[/b] set turbine speed, turbine direction and storm wind damage to Realistic, and settle in a difficult climate. Most sites then produce very little wind power, a turbine facing across the wind produces none, and storms can remove roofs. The number and strength of typhoons can also be raised, lowered or left without a limit.
 

@@ -9,42 +9,34 @@
   </supportedVersions>
   <description>An addon mod for Planetsmith
 
-Every place has its own weather.
+Local Weather 1.2 simulates the wind and clouds of your entire planet. Weather systems form and travel on their own, and each colony receives the conditions that pass over it.
 
-Planetsmith gives your planet a climate, with monsoons, ocean currents, wind belts and rain shadows. Local Weather brings that climate to your colony. Storms, fog, wind and temperature follow simplified versions of how real weather works, so where you settle decides the weather you live with.
+Every planet created by the Planetsmith mod has its own climate. The wind is calculated from the actual land, sea and mountains on your world map.
 
-How the weather works:
-- Typhoons form over open seas warmer than 26°C and draw strength from the warm water. They drift west, curve toward the pole, then swing back east. Land and cooler seas weaken them. The strongest have a calm eye.
-- Monsoons bring wetter summers, drier winters and rain that can last for days.
-- Thunderstorms build on warm, humid afternoons. On summer evenings, squall lines can cross the interior of a continent.
-- Tornadoes can form in typhoons and severe inland squalls. They keep away from mountains.
-- Passing fronts bring long spells of rain or snow. Inland winters can bring heavy snow, and blizzards with Odyssey.
-- Rain shadows bring long clear spells, and dry lightning that can start fires. With Odyssey, winds from the desert can bring dust storms.
-- Cold ocean currents cool the coast and make fog more common.
-- The sea keeps temperatures steady. Dry places far inland have hotter days, colder nights and bigger changes from one day to the next. Heat waves and cold snaps can be stronger there too.
-- Wind depends on the planet's wind belts, open sea upwind and the monsoon. It changes how much power your wind turbines make.
+Weather:
+- Fronts bring thickening cloud, long spells of rain or snow, and a shift in the wind.
+- Winter storms can deepen rapidly. The coldest bring blizzards. Early signs may appear a day ahead, and the alert follows up to 12 hours before the storm.
+- Typhoons form over warm sea, are carried by the planet's winds, and weaken over land or cold water. Strong wind damages exposed buildings, crops and trees.
+- Dry interiors have hot days, cold nights, and dry lightning that can start fires. With Odyssey, they can also have dust storms.
+- The Sky Panel shows the wind, the clouds and any danger. Point at an icon to learn what it means. Cloud shadows drift across the ground.
 
 Choosing where to land:
-- The Weather tab shows each site's temperatures, rain, snow, wind and likely storms through the year. Pin a site to compare it with another.
-- From orbit, your ship tracks every active typhoon and forecasts up to five days ahead. Land well away from them, or in the way of one if you want the challenge.
-- With Rim Embark or Landing Tile Filter, you can search the planet for local weather, such as typhoons, blizzards or coastal fog.
+- The Weather tab reports temperature, rain, snow, wind and storms for the whole year. Pin a site to compare it with another.
+- Rim Embark and Landing Tile Filter can search for windy, calm, snowy, monsoon or typhoon regions. They use a quick estimate, so check the Weather tab before you land.
 
-In your colony:
-- Watch for the early signs of a typhoon: swells, high clouds and a red sunset. An alert gives up to 12 hours of warning. The world map shows the forecast until your colony loses track of the storm.
-- Storms bring strong winds and dark skies, which cut solar power. With Odyssey, they can also flood rivers.
-- Random wild animals only arrive if they can survive the current temperature.
-
-Settings: choose Gentle, Balanced, Realistic or Extreme, or turn each part on or off yourself. Other mods can read the local climate through an API.
-
-For the widest range of weather:
-- Generate 100% of the planet. Planetsmith needs all of it for its full climate.
-- Choose plenty of ocean, with land in both hemispheres. Larger planets can cost performance.
-- With Odyssey, take a gravship all over the world and experience all the weather this planet has to offer!
+Challenges:
+- Turbine output follows the local wind speed, and falls when a turbine faces across the wind.
+- For a harder game, set turbine speed, turbine direction and storm wind damage to Realistic, and settle in a difficult climate.
+- The number and strength of typhoons can be raised or lowered in the settings.
 
 Good to know:
-- Local Weather doesn't change biomes, the planet's rainfall or settlements.
-- You can add it to a game in progress. It saves your weather model and recent typhoon rain for river floods. Before removing it, wait for any storm or tornado to end, then save and keep a backup.
+- Generate 100% of the planet for the best results. The wind calculation needs all of its land and sea.
+- Existing saves keep 1.1 weather until you switch them in the settings.
+- Local Weather does not change biomes, the planet's rainfall or settlements.
+- It can be added to a game in progress. Before removing it, wait for any storm or tornado to end, then save and keep a backup.
+- Real Earth (Worldbuilder) is optional and needs 1.2 weather.
 - Optional visual mods to try: Realistic Rain, Weather Reimagined and Weathering.
+- Other mods can read the local climate through an API.
 
 Not compatible with:
 - Atmosphere Overhaul and Dynamic Atmosphere, which simulate their own weather.

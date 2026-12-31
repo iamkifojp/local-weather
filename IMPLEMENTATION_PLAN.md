@@ -3391,3 +3391,11 @@ For the final version. The trial build stays as it is for T3.
 - Updated `598` rewritten commit hashes across `77` doc files from `commit-map` (leaving unchanged hashes, `63a723e`, `release-9882747` and `workshop-preview-9882747` intact).
 - Checks: Release builds of `LocalWeather`, `LocalWeather.Steps` and `Check6H` clean (`0` warnings/errors), `build_sea_table.py` syntax OK, no game launch. Backup bundle preserved at `~/local-weather-backup-2026-12-31.bundle`.
 - 6E open items stand (owner-approved carryover). Local `main` is unpushed awaiting the owner's `--force-with-lease` decision.
+
+### 6E finished · 31 December 2026 · Claude Code
+
+- The owner approved the GIFs and turbine picture. [Final media](docs/atmosphere/6e-presentation.md#final-media-31-december-2026). The page has its captions, and `About.xml`, README, update note and one in-game tip follow 1.2.
+- Checks: XML valid, build clean, page under Steam's limit, no link repeated. Text only, so no game launch.
+- The path cleanup was checked and pushed: `main` on GitHub matched `7f89366`.
+- **Still open, owner decides:** the [turbine test](docs/atmosphere/6e-presentation.md) needs a windier site, rare [strong wind near the equator](docs/atmosphere/6e-presentation.md#open-strong-everyday-wind-near-the-equator), and 1.2 as the default at release.
+- **Next:** 6B-3 translation.

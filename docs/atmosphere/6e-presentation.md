@@ -1,6 +1,6 @@
 # 6E · Workshop page and media
 
-**31 December 2026 · Claude Code · Fourth draft, page and picture list approved by the owner.** The live page is unchanged. First stills taken, waiting for the owner; no clips yet. The first draft is in commit `20e5646`.
+**31 December 2026 · Claude Code · Page, GIFs and turbine picture approved by the owner.** The live page is unchanged. Only the 1.2 default is left to decide, at release. The first draft is in commit `20e5646`.
 
 - [Draft page](../workshop/description-1.2.draft.en.txt)
 - [Draft update note](../workshop/update-1.2.0.draft.txt)
@@ -86,12 +86,12 @@ Winter storms are not the cause: with them off (33 and 32 of them, then none) th
 
 ## About.xml, after the page is approved
 
-Shorten the in-game description to match the page. Remove the fog, preset and blizzard filter lines, also from [README](../../README.md). 6G changes the version number.
+**Done.** The description and [README](../../README.md) follow the page. Fog, presets, blizzard searches and typhoon tracking from orbit are gone. The last was not confirmed for 1.2. 6G changes the version number, and the README line about new games starting with 1.1 if 1.2 becomes the default.
 
 ## In-game English to fix before translation
 
 - `TurbineSpeedTip` said speeds were still being calibrated. Removed in all three languages.
-- `NewWeatherTip` says "Site filters cannot search for its storms yet". They can find typhoon coasts, but not blizzards or heavy snow.
+- `NewWeatherTip` said site filters could not search for 1.2 storms. **Fixed in English.** Chinese and Japanese still say the old thing, for 6B-3.
 - "In testing" in three places, if the owner drops it at release.
 
 ## First stills, 31 December 2026
@@ -143,3 +143,22 @@ Filmed inside the game in a window, frame by frame, at 1920 x 1080 and 30 frames
 - **Cloud shadows:** the owner asked for a wider view so the shape shows. Flatiron at that width reached the map edge, and its mottled grass hid the outlines. Now filmed at **Red Basin**, hour 6585.1, broken stratocumulus, 52 cells tall. Henry and Volga carry steel in, Blonde harvests indoors. A second hour, 6616, was a sandstorm and is rejected. The sun is low in the chosen hour, so the shadows are soft. **Awaiting approval.**
 - **Turbines:** the clip was too slow to compare. Replaced by one side-by-side picture made from frames of clip F, with the power output written large. Both turbines stand in the same west wind on the Balanced setting.
 - Clips A, D and E: no comments yet.
+
+## Final media, 31 December 2026
+
+**Approved by the owner.** Files are in ignored `.local/showcase/gifs12/`. All GIFs loop, are 640 wide and under 5 MB. The page names each file where it goes, and the owner uploads them.
+
+| File | Length | Size |
+|---|---:|---:|
+| `gif-A-planet.gif` | 8.9 s | 4.7 MB |
+| `gif-B1-wind-earthlike.gif` | 7.7 s | 4.5 MB |
+| `gif-B2-wind-real-earth.gif` | 7.7 s | 4.6 MB |
+| `gif-C-cloud-shadows.gif` | 9.8 s | 4.4 MB |
+| `gif-D-winter-storm.gif` | 8.2 s | 4.8 MB |
+| `gif-E-typhoon.gif` | 8.2 s | 4.0 MB |
+| `F-turbines-compare.png` | still | 2.3 MB |
+| `C2-sky-panels.jpg` | still | 0.2 MB |
+
+- D and E open with about two seconds of the world map, then fade to the colony.
+- The typhoon caption names the Realistic setting. The page is 7931 characters with links of the usual length, against a limit of 8,000.
+- The turbine picture has English words, so it needs Chinese and Japanese versions in 6B-3. So does any GIF where the names on the map matter.

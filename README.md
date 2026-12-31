@@ -2,24 +2,24 @@
 
 An addon mod for [Planetsmith](https://github.com/aspctt/planetsmith) ([Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3773634615)) for **RimWorld 1.7**.
 
-Every place has its own weather. Planetsmith generates your planet's climate—monsoons, ocean currents, wind belts, and rain shadows—and Local Weather translates those fields into regional storms, fog, wind, and temperature patterns without altering biomes, annual rainfall, or settlement placement.
+Local Weather simulates the wind and clouds of the whole planet. Weather systems form and travel on their own, and each colony receives the conditions that pass over it. Biomes, annual rainfall and settlements stay as Planetsmith made them.
+
+The features below describe 1.2 weather. Existing saves [keep 1.1 weather](docs/COMPATIBILITY.md#save-safety--lifecycle) until you switch them, and new games still start with 1.1 while 1.2 is in testing.
 
 ## Features
 
-- **Typhoons** that form over open seas warmer than 26°C, intensify over warm water, track across the planet on the world map, weaken over land and cooler seas, and develop a calm eye when strong.
-- **Monsoons** with wetter summers, drier winters, and multi-day rain spells.
-- **Thunderstorms and inland squall lines** on warm, humid afternoons and summer evenings, with constrained vanilla tornadoes in severe squalls and typhoons (avoiding mountains).
-- **Passing fronts, snow, and blizzards** — heavy inland snow, plus blizzards when **Odyssey** is active.
-- **Rain shadows and dry lands** with long clear spells, dry lightning, and dust storms when **Odyssey** is active.
-- **Coastal fog and temperature swings** — cold ocean currents favor fog; dry continental interiors have wider day–night swings, bigger day-to-day shifts, and stronger heat waves and cold snaps.
-- **Local wind for turbines** driven by planetary wind belts, upwind open sea, and monsoons, affecting wind turbine output.
-- **Weather tab** with a 12-month climograph, rain/snow/wind/storm outlook, and pinned site comparison.
-- **Site filter integration** for **Rim Embark** and **Landing Tile Filter**.
-- **Configurable presets** (`Gentle`, `Balanced`, `Realistic`, `Extreme`, `API only`, and `Custom`) with independent toggles per system.
-- **Per-save weather** in the 1.2 developer build. [Existing colonies keep 1.1](docs/COMPATIBILITY.md#save-safety--lifecycle) until you switch. Active typhoons remember recent rain for river floods.
+- **Planetary wind** calculated from the planet's own land, sea, mountains and seasonal temperatures, with shelter from nearby hills.
+- **Fronts** that bring thickening cloud, long rain or snow, and a shift in the wind.
+- **Winter storms** with fronts on the world map, early signs, an alert and, in the coldest places, blizzards.
+- **Typhoons** that form over warm sea, follow the planet's winds and weaken over land or cold water. Their number and strength can be changed.
+- **Storm wind damage** to exposed buildings, crops and trees, with shelter behind rock, walls and mature trees.
+- **Wind turbines** that follow the local wind speed and direction.
+- **Sky Panel and cloud shadows** that show the wind, ten cloud types and any danger over the colony.
+- **Weather tab** with a year of temperature, rain, snow, wind and storms, and pinned site comparison.
+- **Site filters** for **Rim Embark** and **Landing Tile Filter**, from a quick estimate of each site.
 - A [public API (v1)](docs/API.md) for other mods.
 
-Features marked **Odyssey** (blizzards, dust storms, torrential rain, river floods, and gravship tracking) are optional and require the Odyssey DLC.
+**Odyssey** is optional and adds dust storms, river floods and gravships. **Real Earth (Worldbuilder)** is optional and [runs 1.2 weather](docs/atmosphere/6h-real-earth-loader.md).
 
 ## Requirements & Load Order
 
