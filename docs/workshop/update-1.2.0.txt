@@ -1,15 +1,25 @@
-Local Weather 1.2.0 — Wind, fronts and storms that move
+[b]Local Weather 1.2.0: moving weather across the whole planet[/b]
 
-The whole planet now has moving weather. Highs, lows, fronts and typhoons cross it, and each colony gets what passes over it.
+Highs, lows, fronts and typhoons now travel across your planet, and each colony gets the weather that passes over it.
 
-- Wind is calculated from your planet's own land, sea and mountains.
-- Turbine output follows the local wind speed, and falls when a turbine faces across the wind. Both can be changed in the settings.
-- Winter storms bring heavy snow or blizzards.
-- Typhoons have their own size, strength and path. Strong storms damage exposed buildings, crops and trees.
-- The Sky Panel, cloud shadows, and clouds on the world map.
-- Settings for how many typhoons form, how strong they get, wind damage and turbines.
-- Real Earth (Worldbuilder) now runs 1.2 weather. It is optional.
+[b]New[/b]
+[list]
+[*]Wind is calculated from your planet's own land, sea and mountains.
+[*]Wind turbines respond to local wind speed and to the direction they face. Both can be changed in the settings.
+[*]Winter storms bring heavy snow or blizzards, with fronts on the world map and a warning before they arrive.
+[*]Each typhoon has its own size, strength and path. Strong winds can damage exposed buildings, crops and trees.
+[*]A Sky Panel, cloud shadows over your colony, and moving clouds on the world map.
+[*]Settings for typhoon numbers and strength, wind damage and turbines.
+[*]Optional support for Real Earth (Worldbuilder).
+[*]All new text is in English, Simplified Chinese and Japanese.
+[/list]
 
-Existing saves keep 1.1 weather until you switch them in the settings. 1.2 has no coastal fog, and site searches cannot look for blizzards, heavy snow or fog.
+[b]Existing saves[/b]
+Your colonies keep their 1.1 weather. To switch a save to 1.2, load it, then open Options > Mod options > Local Weather. New games start with 1.2.
 
-For the best results, generate 100% of the planet.
+[b]Good to know[/b]
+[list]
+[*]Generate 100% of the planet for the most accurate weather.
+[*]Starting or loading a game takes a little longer.
+[*]1.2 has no coastal fog, and site searches cannot look for blizzards, heavy snow or fog.
+[/list]
