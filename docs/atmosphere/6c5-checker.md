@@ -978,4 +978,13 @@ The owner approved adding the 27–37° ocean for Real Earth planets. Reading th
 
 This comes from reading code. No Real Earth world was launched. The calibration itself is unaffected: it used Earth to choose rules that every planet shares.
 
+**Confirmed in the game · 31 December 2026.** The owner asked for a run with Harmony, Vanilla Expanded Framework, Worldbuilder, Planetsmith 2.3.1, Real Earth and Local Weather. [real-earth.feature](../../Mod/Pickle/Features/real-earth.feature), windowed, `pickle-jrbo08h8`, 1/1, no errors logged. Colony near Numazu on the saved planet (590,492 tiles, 478 bases at real towns).
+
+- Planetsmith logs “A Worldbuilder preset with saved terrain is loading; leaving the planet as stored”. Its climate cache is not valid.
+- 1.2 does not start: “this world has no Planetsmith climate”. The player is told the game will use 1.1 weather instead.
+- 1.1 has no climate there either: no reading at Numazu, Naha, Miami, London or Singapore, and no typhoons in ten years at any of them. The Weather tab shows temperatures, with “No estimate” for wind and rain.
+- Real Earth’s own temperatures and seasons work. Two summer days were clear, 21.5 to 34.7 °C.
+- The first launch (`pickle-w5c4hlq2`) says nothing about Real Earth. The test chose the preset too early and got an ordinary Planetsmith planet.
+- Not checked: other mods, saving and loading, and longer play.
+
 **Owner decision · 31 December 2026.** Real Earth support and the 27–37° ocean go to the standalone release. 6C-5 is closed.

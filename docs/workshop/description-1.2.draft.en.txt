@@ -74,7 +74,7 @@ Generate 100% of the planet for the best results. The wind calculation needs all
 [*][b]Odyssey is optional.[/b] It adds dust storms, river floods and gravships.
 [*][b]Existing colonies.[/b] Local Weather can be added mid-game. Your biomes, annual rainfall and settlements stay as they are. To remove it, wait for any active storm or tornado to pass, then save and keep a backup.
 [*][b]For an Earth-like world,[/b] try [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3760877232]Earth-like planet[/url] (optional). It works with Planetsmith and gives larger oceans, which bring more typhoons to temperate coasts.
-[*][b]Real Earth (Worldbuilder)[/b] is an optional mod for playing on the actual Earth. Local Weather's weather does not run on that planet yet.
+[*][b]Real Earth (Worldbuilder)[/b] is an optional mod for playing on the actual Earth. It loads alongside Local Weather, but that planet keeps RimWorld's normal weather for now.
 [*][b]Incompatible mods.[/b] Atmosphere Overhaul, Dynamic Atmosphere, Seasonal Weather, Nature's Pretty Sweet: Weather Effects, and Predictable Weather also control the weather and cannot be used with Local Weather.
 [/list]
 
